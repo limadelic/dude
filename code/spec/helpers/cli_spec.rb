@@ -137,6 +137,32 @@ describe Dude::Helpers::Cli do
       end
     end
 
+    context 'when the silo has a transcript error' do
+      let(:message) { 'compact error: no transcript for zorb-session' }
+
+      before do
+        stub(compact_silo).call { raise Dude::Compact::Transcript::Error, message }
+      end
+
+      def run_compact
+        sut.invoke(:compact, [silo])
+      rescue SystemExit
+        nil
+      end
+
+      it 'prints the error to stderr' do
+        expect { run_compact }.to output("#{message}\n").to_stderr
+      end
+
+      it 'exits with code 1' do
+        expect { sut.invoke(:compact, [silo]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end
+    end
+
     context 'when the silo raises an unexpected error' do
       let(:message) { 'boom' }
 

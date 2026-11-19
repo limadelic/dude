@@ -30,14 +30,17 @@ describe Dude::Compact::Silo do
   end
 
   describe '#call' do
+    before do
+      dont_allow(File).write
+      dont_allow(IO).write
+      dont_allow(File).open
+    end
+
     it 'returns the compact of the silo' do
       expect(sut.call).to eq(rows)
     end
 
     it 'never writes a file' do
-      dont_allow(File).write
-      dont_allow(IO).write
-      dont_allow(File).open
       sut.call
     end
 
