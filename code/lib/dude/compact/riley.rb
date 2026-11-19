@@ -28,11 +28,19 @@ module Dude
       end
 
       def dirs
-        [@cwd, silos, File.join(@cwd, '.claude', 'silos', base)]
+        [cwd_dir, silos_dir, claude_silos_dir]
       end
 
-      def silos
+      def cwd_dir
+        @cwd
+      end
+
+      def silos_dir
         File.join(@cwd, 'silos', base)
+      end
+
+      def claude_silos_dir
+        File.join(@cwd, '.claude', 'silos', base)
       end
 
       def base
