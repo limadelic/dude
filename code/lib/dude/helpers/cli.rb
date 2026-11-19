@@ -1,6 +1,6 @@
 require 'thor'
 require 'json'
-require_relative '../compact/silo'
+require_relative '../compact/command'
 
 module Dude
   module Helpers
@@ -183,9 +183,9 @@ module Dude
         puts e.message
       end
 
-      desc "compact SILO", "Print the compact of a live silo or fork"
-      def compact(silo)
-        puts Dude::Compact::Silo.new(silo).call
+      desc "compact [SILO]", "Print the compact of a silo or of this session"
+      def compact(silo = nil)
+        puts Dude::Compact::Command.new(silo, $stdin).call
       rescue Dude::Compact::Agents::Error, Dude::Compact::Transcript::Error => e
         warn e.message
         exit 1

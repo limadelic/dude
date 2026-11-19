@@ -5,12 +5,16 @@ require_relative 'turn'
 module Dude
   class Compact
     class Transcript
-      def initialize(session_id, root: File.join(Dir.home, '.claude/projects'))
+      def initialize(session_id = nil, path: nil,
+        root: File.join(Dir.home, '.claude/projects'))
         @session_id = session_id
         @root = root
+        @path = path
       end
 
       def find
+        return @path if @path
+
         paths = real_paths
         raise Error, none_message if paths.empty?
         raise Error, two_message(paths) if paths.size > 1

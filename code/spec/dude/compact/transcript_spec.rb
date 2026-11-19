@@ -18,7 +18,7 @@ describe Dude::Compact::Transcript do
   let(:listing) { "#{found}, #{twin}" }
 
   before do
-    mock(Dir).glob(pattern) { matches }
+    stub(Dir).glob(pattern) { matches }
     stub(File).realpath { |path| realpaths.fetch(path) }
   end
 
@@ -64,6 +64,16 @@ describe Dude::Compact::Transcript do
       end
     end
 
+    context 'when the log is given by path' do
+      let(:sut) { described_class.new(path: hook_path) }
+      let(:hook_path) { '/hook/zorb-session.jsonl' }
+      let(:matches) { [] }
+
+      it 'returns that path without a search' do
+        expect(sut.find).to eq(hook_path)
+      end
+    end
+
     context 'when no projects root is given' do
       let(:sut) { described_class.new(session_id) }
       let(:pattern) { '/home/zorb/.claude/projects/*/zorb-session.jsonl' }
@@ -93,6 +103,19 @@ describe Dude::Compact::Transcript do
 
     it 'returns a turn for each line of the log' do
       expect(sut.turns.map(&:text)).to eq(['ship the parser'])
+    end
+
+    context 'when the log is given by path' do
+      let(:sut) { described_class.new(path: hook_path) }
+      let(:hook_path) { '/hook/zorb-session.jsonl' }
+
+      before do
+        stub(File).foreach(hook_path) { lines }
+      end
+
+      it 'returns a turn for each line of that log' do
+        expect(sut.turns.map(&:text)).to eq(['ship the parser'])
+      end
     end
 
     context 'when the last line is cut short' do

@@ -106,4 +106,16 @@ describe Dude::Compact::Agents do
       end
     end
   end
+
+  describe '#by_session' do
+    it 'returns the session row with the session id' do
+      expect(sut.by_session('quux-session')).to eq(blorp)
+    end
+
+    context 'when no session has the session id' do
+      it 'returns nil' do
+        expect(sut.by_session('nope-session')).to be_nil
+      end
+    end
+  end
 end

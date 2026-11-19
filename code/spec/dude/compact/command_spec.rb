@@ -1,0 +1,49 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/compact/command'
+
+describe Dude::Compact::Command do
+  include RR::DSL
+
+  let(:sut) { described_class.new(silo, input) }
+  let(:silo) { 'frumble' }
+  let(:input) { Object.new }
+  let(:hook) { '{"transcript_path":"/proj/zorb.jsonl"}' }
+  let(:silo_compact) { Object.new }
+  let(:session) { Object.new }
+  let(:lines) { ['riley: ship the parser'] }
+
+  before do
+    stub(Dude::Compact::Silo).new(silo) { silo_compact }
+    stub(silo_compact).call { lines }
+    stub(Dude::Compact::Session).new(hook) { session }
+    stub(session).call { lines }
+  end
+
+  describe '#call' do
+    it 'returns the compact of the silo' do
+      expect(sut.call).to eq(lines)
+    end
+
+    context 'when no silo is given' do
+      let(:silo) { nil }
+
+      before do
+        stub(input).read { hook }
+      end
+
+      it 'returns the compact of the calling session' do
+        expect(sut.call).to eq(lines)
+      end
+    end
+
+    context 'when a silo is given' do
+      before do
+        dont_allow(input).read
+      end
+
+      it 'never reads the hook input' do
+        sut.call
+      end
+    end
+  end
+end

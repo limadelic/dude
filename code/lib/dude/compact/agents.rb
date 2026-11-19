@@ -10,7 +10,7 @@ module Dude
       FAILED = 'compact error: claude agents failed'
       BAD_JSON = 'compact error: claude agents gave bad JSON'
 
-      def initialize(name)
+      def initialize(name = nil)
         @name = name
       end
 
@@ -21,6 +21,10 @@ module Dude
         raise Error, ambiguous_message(matches) if matches.size > 1
 
         matches.first
+      end
+
+      def by_session(session_id)
+        rows.find { |row| row['sessionId'] == session_id }
       end
 
       private
