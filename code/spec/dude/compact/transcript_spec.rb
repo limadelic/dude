@@ -11,16 +11,29 @@ describe Dude::Compact::Transcript do
   let(:error) { Dude::Compact::Transcript::Error }
   let(:found) { '/fake/projects/blorp/zorb-session.jsonl' }
   let(:twin) { '/fake/projects/twin/zorb-session.jsonl' }
+  let(:third) { '/fake/projects/third/zorb-session.jsonl' }
+  let(:real) { '/real/projects/zorb-session.jsonl' }
   let(:matches) { [found] }
+  let(:realpaths) { matches.to_h { |path| [path, path] } }
   let(:listing) { "#{found}, #{twin}" }
 
   before do
     mock(Dir).glob(pattern) { matches }
+    stub(File).realpath { |path| realpaths.fetch(path) }
   end
 
   describe '#find' do
     it 'returns the one log of the session' do
       expect(sut.find).to eq(found)
+    end
+
+    context 'when the log is reached through symlinks' do
+      let(:matches) { [found, twin, third] }
+      let(:realpaths) { { found => real, twin => real, third => real } }
+
+      it 'returns the one real file behind the links' do
+        expect(sut.find).to eq(real)
+      end
     end
 
     context 'when no project folder has a log of the session' do
@@ -33,7 +46,7 @@ describe Dude::Compact::Transcript do
       end
     end
 
-    context 'when two project folders have a log of the session' do
+    context 'when two different real logs have the session' do
       let(:matches) { [found, twin] }
 
       it 'raises a compact error listing both logs' do

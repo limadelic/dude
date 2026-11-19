@@ -11,7 +11,7 @@ module Dude
       end
 
       def find
-        paths = Dir.glob(File.join(@root, '*', "#{@session_id}.jsonl"))
+        paths = real_paths
         raise Error, none_message if paths.empty?
         raise Error, two_message(paths) if paths.size > 1
 
@@ -23,6 +23,12 @@ module Dude
       end
 
       private
+
+      def real_paths
+        Dir.glob(File.join(@root, "*", "#{@session_id}.jsonl"))
+          .map { |path| File.realpath(path) }
+          .uniq
+      end
 
       def entries
         File.foreach(find).filter_map { |line| parse(line) }
