@@ -102,6 +102,7 @@ describe Dude::Helpers::Cli do
     let(:compact_silo) { Object.new }
     let(:session) { Object.new }
     let(:lines) { ['riley: ship the parser', 'Nov 18 7:33 PM blorp'] }
+    let(:printed) { "riley: ship the parser\nNov 18 7:33 PM blorp\n" }
 
     before do
       stub(Dude::Compact::Silo).new(silo) { compact_silo }
@@ -138,7 +139,7 @@ describe Dude::Helpers::Cli do
     context 'with a silo' do
       it 'prints the compact of the silo' do
         expect { invoke_compact }.to output(
-          "riley: ship the parser\nNov 18 7:33 PM blorp\n"
+          printed
         ).to_stdout
       end
 
@@ -177,7 +178,7 @@ describe Dude::Helpers::Cli do
 
       it 'prints the compact of the calling session' do
         expect { invoke_compact }.to output(
-          "riley: ship the parser\nNov 18 7:33 PM blorp\n"
+          printed
         ).to_stdout
       end
 

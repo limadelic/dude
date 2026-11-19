@@ -10,18 +10,19 @@ describe Dude::Compact::Command do
   let(:hook) { '{"transcript_path":"/proj/zorb.jsonl"}' }
   let(:silo_compact) { Object.new }
   let(:session) { Object.new }
-  let(:lines) { ['riley: ship the parser'] }
+  let(:silo_lines) { ['riley: ship the parser'] }
+  let(:session_lines) { ['riley: ship the session'] }
 
   before do
     stub(Dude::Compact::Silo).new(silo) { silo_compact }
-    stub(silo_compact).call { lines }
+    stub(silo_compact).call { silo_lines }
     stub(Dude::Compact::Session).new(hook) { session }
-    stub(session).call { lines }
+    stub(session).call { session_lines }
   end
 
   describe '#call' do
     it 'returns the compact of the silo' do
-      expect(sut.call).to eq(lines)
+      expect(sut.call).to eq(silo_lines)
     end
 
     context 'when no silo is given' do
@@ -32,7 +33,7 @@ describe Dude::Compact::Command do
       end
 
       it 'returns the compact of the calling session' do
-        expect(sut.call).to eq(lines)
+        expect(sut.call).to eq(session_lines)
       end
     end
 

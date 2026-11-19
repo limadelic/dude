@@ -28,17 +28,19 @@ module Dude
 
       def riley
         row = Agents.new.by_session(hook['session_id'])
-        return unless row && row['name']
+        return unless row && row['name'] && row['cwd']
 
         Riley.new(row['name'], row['cwd']).line
       end
 
       def path
-        hook['transcript_path']
+        value = hook['transcript_path']
+        value && File.expand_path(value)
       end
 
       def hook
-        JSON.parse(@input)
+        parsed = JSON.parse(@input)
+        parsed.is_a?(Hash) ? parsed : {}
       rescue JSON::ParserError
         {}
       end
