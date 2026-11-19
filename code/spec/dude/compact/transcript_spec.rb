@@ -64,4 +64,30 @@ describe Dude::Compact::Transcript do
       end
     end
   end
+
+  describe '#turns' do
+    let(:entry) do
+      {
+        'type' => 'user', 'timestamp' => '2026-11-18T14:03:00Z',
+        'message' => { 'content' => 'ship the parser' }
+      }
+    end
+    let(:lines) { [JSON.generate(entry)] }
+
+    before do
+      stub(File).foreach(found) { lines }
+    end
+
+    it 'returns a turn for each line of the log' do
+      expect(sut.turns.map(&:text)).to eq(['ship the parser'])
+    end
+
+    context 'when the last line is cut short' do
+      let(:lines) { [JSON.generate(entry), '{"type":"us'] }
+
+      it 'skips the cut line' do
+        expect(sut.turns.size).to eq(1)
+      end
+    end
+  end
 end

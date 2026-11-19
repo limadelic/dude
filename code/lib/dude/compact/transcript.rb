@@ -1,4 +1,6 @@
+require 'json'
 require_relative 'transcript/error'
+require_relative 'turn'
 
 module Dude
   class Compact
@@ -16,7 +18,21 @@ module Dude
         paths.first
       end
 
+      def turns
+        entries.map { |entry| Turn.new(entry) }
+      end
+
       private
+
+      def entries
+        File.foreach(find).filter_map { |line| parse(line) }
+      end
+
+      def parse(line)
+        JSON.parse(line)
+      rescue JSON::ParserError
+        nil
+      end
 
       def none_message
         "compact error: no transcript for #{@session_id}"

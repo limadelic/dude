@@ -1,0 +1,45 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/compact/silo'
+
+describe Dude::Compact::Silo do
+  include RR::DSL
+
+  let(:sut) { described_class.new(silo) }
+  let(:silo) { 'frumble' }
+  let(:cwd) { '/proj' }
+  let(:row) { { 'name' => silo, 'sessionId' => 'zorb-session', 'cwd' => cwd } }
+  let(:agents) { Object.new }
+  let(:transcript) { Object.new }
+  let(:riley) { Object.new }
+  let(:compact) { Object.new }
+  let(:ask) { Object.new }
+  let(:chatter) { Object.new }
+  let(:rows) { ['riley: ship the parser', 'header', 'Nov 18 7:33 PM blorp'] }
+
+  before do
+    stub(Dude::Compact::Agents).new(silo) { agents }
+    stub(agents).find { row }
+    stub(Dude::Compact::Transcript).new('zorb-session') { transcript }
+    stub(transcript).turns { [ask, chatter] }
+    stub(ask).ask? { true }
+    stub(chatter).ask? { false }
+    stub(Dude::Compact::Riley).new(silo, cwd) { riley }
+    stub(riley).line { 'riley: ship the parser' }
+    stub(Dude::Compact).new('riley: ship the parser', [ask]) { compact }
+    stub(compact).call { rows }
+  end
+
+  describe '#call' do
+    it 'returns the compact of the silo' do
+      expect(sut.call).to eq(rows)
+    end
+
+    context 'when the silo is a fork' do
+      let(:silo) { 'frumble ⑂ zim' }
+
+      it 'returns the compact of the fork' do
+        expect(sut.call).to eq(rows)
+      end
+    end
+  end
+end
