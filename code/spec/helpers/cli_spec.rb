@@ -105,6 +105,30 @@ describe Dude::Helpers::Cli do
       stub(compact_silo).call { lines }
     end
 
+    def run_compact
+      sut.invoke(:compact, [silo])
+    rescue SystemExit
+      nil
+    end
+
+    shared_examples 'a compact error' do
+      before do
+        stub(compact_silo).call { raise error_class, message }
+      end
+
+      it 'prints the error to stderr' do
+        expect { run_compact }.to output("#{message}\n").to_stderr
+      end
+
+      it 'exits with code 1' do
+        expect { sut.invoke(:compact, [silo]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end
+    end
+
     it 'prints the compact of the silo' do
       expect { sut.invoke(:compact, [silo]) }.to output(
         "riley: ship the parser\nNov 18 7:33 PM blorp\n"
@@ -112,55 +136,17 @@ describe Dude::Helpers::Cli do
     end
 
     context 'when the silo has a compact error' do
+      let(:error_class) { Dude::Compact::Agents::Error }
       let(:message) { 'compact error: no silo named zorb' }
 
-      before do
-        stub(compact_silo).call { raise Dude::Compact::Agents::Error, message }
-      end
-
-      def run_compact
-        sut.invoke(:compact, [silo])
-      rescue SystemExit
-        nil
-      end
-
-      it 'prints the error to stderr' do
-        expect { run_compact }.to output("#{message}\n").to_stderr
-      end
-
-      it 'exits with code 1' do
-        expect { sut.invoke(:compact, [silo]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end
+      it_behaves_like 'a compact error'
     end
 
     context 'when the silo has a transcript error' do
+      let(:error_class) { Dude::Compact::Transcript::Error }
       let(:message) { 'compact error: no transcript for zorb-session' }
 
-      before do
-        stub(compact_silo).call { raise Dude::Compact::Transcript::Error, message }
-      end
-
-      def run_compact
-        sut.invoke(:compact, [silo])
-      rescue SystemExit
-        nil
-      end
-
-      it 'prints the error to stderr' do
-        expect { run_compact }.to output("#{message}\n").to_stderr
-      end
-
-      it 'exits with code 1' do
-        expect { sut.invoke(:compact, [silo]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end
+      it_behaves_like 'a compact error'
     end
 
     context 'when the silo raises an unexpected error' do
