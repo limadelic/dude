@@ -112,10 +112,6 @@ describe Dude::Helpers::Cli do
     end
 
     shared_examples 'a compact error' do
-      before do
-        stub(compact_silo).call { raise error_class, message }
-      end
-
       it 'prints the error to stderr' do
         expect { run_compact }.to output("#{message}\n").to_stderr
       end
@@ -135,31 +131,34 @@ describe Dude::Helpers::Cli do
       ).to_stdout
     end
 
-    context 'when the silo has a compact error' do
-      let(:error_class) { Dude::Compact::Agents::Error }
-      let(:message) { 'compact error: no silo named zorb' }
-
-      it_behaves_like 'a compact error'
-    end
-
-    context 'when the silo has a transcript error' do
-      let(:error_class) { Dude::Compact::Transcript::Error }
-      let(:message) { 'compact error: no transcript for zorb-session' }
-
-      it_behaves_like 'a compact error'
-    end
-
-    context 'when the silo raises an unexpected error' do
-      let(:message) { 'boom' }
-
+    context 'when the silo raises' do
       before do
-        stub(compact_silo).call { raise RuntimeError, message }
+        stub(compact_silo).call { raise error_class, message }
       end
 
-      it 'lets the error propagate' do
-        expect { sut.invoke(:compact, [silo]) }.to(
-          raise_error(RuntimeError, message)
-        )
+      context 'with a compact error' do
+        let(:error_class) { Dude::Compact::Agents::Error }
+        let(:message) { 'compact error: no silo named zorb' }
+
+        it_behaves_like 'a compact error'
+      end
+
+      context 'with a transcript error' do
+        let(:error_class) { Dude::Compact::Transcript::Error }
+        let(:message) { 'compact error: no transcript for zorb-session' }
+
+        it_behaves_like 'a compact error'
+      end
+
+      context 'with an unexpected error' do
+        let(:error_class) { RuntimeError }
+        let(:message) { 'boom' }
+
+        it 'lets the error propagate' do
+          expect { sut.invoke(:compact, [silo]) }.to(
+            raise_error(RuntimeError, message)
+          )
+        end
       end
     end
   end
