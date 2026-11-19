@@ -19,7 +19,7 @@ describe Dude::Compact::Agents do
   let(:run) { [json, exit_status(true)] }
 
   before do
-    stub(Open3).capture2(*command) { run }
+    mock(Open3).capture2(*command) { run }
   end
 
   def row(name, session_id, cwd)
@@ -68,10 +68,6 @@ describe Dude::Compact::Agents do
 
     context 'when no session has the silo name' do
       let(:silo) { 'zorb' }
-
-      before do
-        mock(Open3).capture2(*command) { run }
-      end
 
       it 'raises an error listing the candidate names' do
         expect { sut.find }.to raise_error(error, /candidates: blorp, frumble/)
