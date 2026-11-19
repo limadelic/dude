@@ -88,7 +88,7 @@ describe Dude::Compact::Transcript do
     end
   end
 
-  describe '#turns' do
+  describe '#asks' do
     let(:entry) do
       {
         'type' => 'user', 'timestamp' => '2026-11-18T14:03:00Z',
@@ -102,14 +102,14 @@ describe Dude::Compact::Transcript do
     end
 
     it 'returns the asks of the log' do
-      expect(sut.turns.map(&:text)).to eq(['ship the parser'])
+      expect(sut.asks.map(&:text)).to eq(['ship the parser'])
     end
 
     it 'reads the log one line at a time' do
       mock(File).foreach(found) { lines }
       dont_allow(File).read
 
-      expect(sut.turns.size).to eq(1)
+      expect(sut.asks.size).to eq(1)
     end
 
     context 'when the log holds chatter' do
@@ -119,7 +119,7 @@ describe Dude::Compact::Transcript do
       end
 
       it 'keeps only the asks' do
-        expect(sut.turns.map(&:text)).to eq(['ship the parser'])
+        expect(sut.asks.map(&:text)).to eq(['ship the parser'])
       end
     end
 
@@ -132,7 +132,7 @@ describe Dude::Compact::Transcript do
       end
 
       it 'returns the asks of that log' do
-        expect(sut.turns.map(&:text)).to eq(['ship the parser'])
+        expect(sut.asks.map(&:text)).to eq(['ship the parser'])
       end
     end
 
@@ -140,7 +140,7 @@ describe Dude::Compact::Transcript do
       let(:lines) { [JSON.generate(entry), '{"type":"us'] }
 
       it 'skips the cut line' do
-        expect(sut.turns.size).to eq(1)
+        expect(sut.asks.size).to eq(1)
       end
     end
   end

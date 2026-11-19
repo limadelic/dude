@@ -22,7 +22,7 @@ module Dude
         paths.first
       end
 
-      def turns
+      def asks
         File.foreach(find).each_with_object([]) do |line, asks|
           turn = parse(line)
           asks << turn if turn&.ask?

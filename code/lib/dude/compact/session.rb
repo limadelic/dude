@@ -14,7 +14,7 @@ module Dude
       end
 
       def call
-        asks = transcript.turns.select(&:ask?)
+        asks = transcript.asks
         Compact.new(riley, asks).call
       end
 

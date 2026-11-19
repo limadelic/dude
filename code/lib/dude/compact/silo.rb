@@ -12,7 +12,7 @@ module Dude
 
       def call
         row = Agents.new(@name).find
-        asks = Transcript.new(row['sessionId']).turns.select(&:ask?)
+        asks = Transcript.new(row['sessionId']).asks
         Compact.new(Riley.new(@name, row['cwd']).line, asks).call
       end
     end

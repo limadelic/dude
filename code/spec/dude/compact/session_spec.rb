@@ -18,7 +18,6 @@ describe Dude::Compact::Session do
   let(:transcript) { Object.new }
   let(:riley) { Object.new }
   let(:ask) { Object.new }
-  let(:chatter) { Object.new }
   let(:compact) { Object.new }
   let(:rows) { [line, 'header', 'Nov 18 7:33 PM blorp'] }
   let(:message) { 'compact error: no transcript' }
@@ -26,9 +25,7 @@ describe Dude::Compact::Session do
   before do
     stub(File).file?(path) { true }
     stub(Dude::Compact::Transcript).new(path: path) { transcript }
-    stub(transcript).turns { [ask, chatter] }
-    stub(ask).ask? { true }
-    stub(chatter).ask? { false }
+    stub(transcript).asks { [ask] }
     stub(Dude::Compact::Agents).new { agents }
     stub(agents).by_session(session_id) { row }
     stub(Dude::Compact::Riley).new('frumble', '/proj') { riley }

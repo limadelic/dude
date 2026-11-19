@@ -13,16 +13,13 @@ describe Dude::Compact::Silo do
   let(:riley) { Object.new }
   let(:compact) { Object.new }
   let(:ask) { Object.new }
-  let(:chatter) { Object.new }
   let(:rows) { ['riley: ship the parser', 'header', 'Nov 18 7:33 PM blorp'] }
 
   before do
     stub(Dude::Compact::Agents).new(silo) { agents }
     stub(agents).find { row }
     stub(Dude::Compact::Transcript).new('zorb-session') { transcript }
-    stub(transcript).turns { [ask, chatter] }
-    stub(ask).ask? { true }
-    stub(chatter).ask? { false }
+    stub(transcript).asks { [ask] }
     stub(Dude::Compact::Riley).new(silo, cwd) { riley }
     stub(riley).line { 'riley: ship the parser' }
     stub(Dude::Compact).new('riley: ship the parser', [ask]) { compact }
