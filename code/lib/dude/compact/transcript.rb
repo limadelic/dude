@@ -23,7 +23,10 @@ module Dude
       end
 
       def turns
-        entries.map { |entry| Turn.new(entry) }
+        File.foreach(find).each_with_object([]) do |line, asks|
+          turn = parse(line)
+          asks << turn if turn&.ask?
+        end
       end
 
       private
@@ -34,12 +37,8 @@ module Dude
           .uniq
       end
 
-      def entries
-        File.foreach(find).filter_map { |line| parse(line) }
-      end
-
       def parse(line)
-        JSON.parse(line)
+        Turn.new(JSON.parse(line))
       rescue JSON::ParserError
         nil
       end

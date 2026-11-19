@@ -101,8 +101,26 @@ describe Dude::Compact::Transcript do
       stub(File).foreach(found) { lines }
     end
 
-    it 'returns a turn for each line of the log' do
+    it 'returns the asks of the log' do
       expect(sut.turns.map(&:text)).to eq(['ship the parser'])
+    end
+
+    it 'reads the log one line at a time' do
+      mock(File).foreach(found) { lines }
+      dont_allow(File).read
+
+      expect(sut.turns.size).to eq(1)
+    end
+
+    context 'when the log holds chatter' do
+      let(:lines) { [JSON.generate(reply), JSON.generate(entry)] }
+      let(:reply) do
+        { 'type' => 'assistant', 'message' => { 'content' => 'done' } }
+      end
+
+      it 'keeps only the asks' do
+        expect(sut.turns.map(&:text)).to eq(['ship the parser'])
+      end
     end
 
     context 'when the log is given by path' do
@@ -113,7 +131,7 @@ describe Dude::Compact::Transcript do
         stub(File).foreach(hook_path) { lines }
       end
 
-      it 'returns a turn for each line of that log' do
+      it 'returns the asks of that log' do
         expect(sut.turns.map(&:text)).to eq(['ship the parser'])
       end
     end
