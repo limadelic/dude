@@ -56,7 +56,7 @@ describe Dude::Compact::Transcript do
       let(:pattern) { '/home/zorb/.claude/projects/*/zorb-session.jsonl' }
 
       before do
-        stub(Dir).home { '/home/zorb' }
+        expect(Dir).to receive(:home).and_return('/home/zorb')
       end
 
       it 'finds the log under the home projects folder' do
