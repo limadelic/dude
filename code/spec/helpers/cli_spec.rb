@@ -136,5 +136,19 @@ describe Dude::Helpers::Cli do
         )
       end
     end
+
+    context 'when the silo raises an unexpected error' do
+      let(:message) { 'boom' }
+
+      before do
+        stub(compact_silo).call { raise RuntimeError, message }
+      end
+
+      it 'lets the error propagate' do
+        expect { sut.invoke(:compact, [silo]) }.to(
+          raise_error(RuntimeError, message)
+        )
+      end
+    end
   end
 end

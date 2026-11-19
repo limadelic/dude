@@ -34,6 +34,13 @@ describe Dude::Compact::Silo do
       expect(sut.call).to eq(rows)
     end
 
+    it 'never writes a file' do
+      dont_allow(File).write
+      dont_allow(IO).write
+      dont_allow(File).open
+      sut.call
+    end
+
     context 'when the silo is a fork' do
       let(:silo) { 'frumble ⑂ zim' }
 
