@@ -40,6 +40,22 @@ describe Dude::Compact::Session do
     dont_allow(File).open
   end
 
+  shared_examples 'a session without a riley' do
+    before do
+      dont_allow(Dude::Compact::Riley).new
+    end
+
+    it 'returns the compact without a riley' do
+      expect(sut.call).to eq(rows)
+    end
+  end
+
+  shared_examples 'a session that raises a transcript error' do
+    it 'raises a transcript error' do
+      expect { sut.call }.to raise_error(error, message)
+    end
+  end
+
   describe '#call' do
     it 'returns the compact of the calling session' do
       expect(sut.call).to eq(rows)
@@ -48,9 +64,7 @@ describe Dude::Compact::Session do
     context 'when the transcript path is missing' do
       let(:hook) { { 'session_id' => session_id } }
 
-      it 'raises a transcript error' do
-        expect { sut.call }.to raise_error(error, message)
-      end
+      it_behaves_like 'a session that raises a transcript error'
     end
 
     context 'when the transcript path starts with a tilde' do
@@ -73,64 +87,40 @@ describe Dude::Compact::Session do
         stub(File).file?(path) { false }
       end
 
-      it 'raises a transcript error' do
-        expect { sut.call }.to raise_error(error, message)
-      end
+      it_behaves_like 'a session that raises a transcript error'
     end
 
     context 'when the input is not JSON' do
       let(:input) { 'not json {{' }
 
-      it 'raises a transcript error' do
-        expect { sut.call }.to raise_error(error, message)
-      end
+      it_behaves_like 'a session that raises a transcript error'
     end
 
     context 'when the input is JSON but not an object' do
       let(:input) { '[]' }
 
-      it 'raises a transcript error' do
-        expect { sut.call }.to raise_error(error, message)
-      end
+      it_behaves_like 'a session that raises a transcript error'
     end
 
     context 'when no session row has the session id' do
       let(:row) { nil }
       let(:line) { nil }
 
-      before do
-        dont_allow(Dude::Compact::Riley).new
-      end
-
-      it 'returns the compact without a riley' do
-        expect(sut.call).to eq(rows)
-      end
+      it_behaves_like 'a session without a riley'
     end
 
     context 'when the session row has no name' do
       let(:row) { { 'sessionId' => session_id, 'cwd' => '/proj' } }
       let(:line) { nil }
 
-      before do
-        dont_allow(Dude::Compact::Riley).new
-      end
-
-      it 'returns the compact without a riley' do
-        expect(sut.call).to eq(rows)
-      end
+      it_behaves_like 'a session without a riley'
     end
 
     context 'when the session row has no cwd' do
       let(:row) { { 'name' => 'frumble', 'sessionId' => session_id } }
       let(:line) { nil }
 
-      before do
-        dont_allow(Dude::Compact::Riley).new
-      end
-
-      it 'returns the compact without a riley' do
-        expect(sut.call).to eq(rows)
-      end
+      it_behaves_like 'a session without a riley'
     end
   end
 end
