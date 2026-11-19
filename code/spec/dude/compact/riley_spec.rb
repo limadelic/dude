@@ -11,6 +11,8 @@ describe Dude::Compact::Riley do
   let(:path) { "#{cwd}/CLAUDE.local.md" }
   let(:riley) { '- Riley: blorp' }
   let(:lowercase_riley) { '- riley: blorp' }
+  let(:bare_riley) { 'Riley: blorp' }
+  let(:tight_riley) { '-Riley: blorp' }
   let(:file) { "notes\n#{riley}\n" }
 
   before do
@@ -55,6 +57,22 @@ describe Dude::Compact::Riley do
 
       it 'returns the line' do
         expect(sut.line).to eq(lowercase_riley)
+      end
+    end
+
+    context 'when the riley line has no dash' do
+      let(:file) { "notes\n#{bare_riley}\n" }
+
+      it 'returns the line' do
+        expect(sut.line).to eq(bare_riley)
+      end
+    end
+
+    context 'when the riley line has no space after the dash' do
+      let(:file) { "#{tight_riley}\n" }
+
+      it 'returns the line' do
+        expect(sut.line).to eq(tight_riley)
       end
     end
 

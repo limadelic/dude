@@ -3,7 +3,7 @@ require_relative 'local'
 module Dude
   class Compact
     class Riley
-      LINE = /\A-\s*Riley:/i
+      LINE = /\A(-\s*)?Riley:/i
 
       def initialize(name, cwd)
         @name = name
