@@ -10,6 +10,7 @@ describe Dude::Compact::Riley do
   let(:local) { Object.new }
   let(:path) { "#{cwd}/CLAUDE.local.md" }
   let(:riley) { '- Riley: blorp' }
+  let(:lowercase_riley) { '- riley: blorp' }
   let(:file) { "notes\n#{riley}\n" }
 
   before do
@@ -50,10 +51,10 @@ describe Dude::Compact::Riley do
     end
 
     context 'when the riley tag is lowercase' do
-      let(:file) { "- riley: blorp\n" }
+      let(:file) { "#{lowercase_riley}\n" }
 
       it 'returns the line' do
-        expect(sut.line).to eq('- riley: blorp')
+        expect(sut.line).to eq(lowercase_riley)
       end
     end
 

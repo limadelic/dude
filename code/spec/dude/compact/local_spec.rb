@@ -6,6 +6,7 @@ describe Dude::Compact::Local do
 
   let(:sut) { described_class.new(name, cwd) }
   let(:name) { 'frumble' }
+  let(:fork_name) { 'frumble ⑂ zim' }
   let(:cwd) { '/proj' }
   let(:root_local) { "#{cwd}/CLAUDE.local.md" }
   let(:silos_local) { "#{cwd}/silos/frumble/CLAUDE.local.md" }
@@ -80,14 +81,14 @@ describe Dude::Compact::Local do
     end
 
     context 'when the name is a fork' do
-      let(:name) { 'frumble ⑂ zim' }
+      let(:name) { fork_name }
       let(:path) { fork_root_local }
 
       it_behaves_like 'a found local'
     end
 
     context 'when the fork local is in the silo dir without the fork' do
-      let(:name) { 'frumble ⑂ zim' }
+      let(:name) { fork_name }
       let(:path) { fork_silos_local }
 
       it_behaves_like 'a found local'
