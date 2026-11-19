@@ -14,6 +14,8 @@ describe Dude::Compact::Riley do
     stub(File).exist?(anything) { false }
     stub(File).exist?(path) { true }
     stub(File).read(anything) { file }
+    dont_allow(Dir).home
+    dont_allow(File).expand_path(anything)
   end
 
   shared_examples 'a found local' do
@@ -91,19 +93,6 @@ describe Dude::Compact::Riley do
 
       it 'returns the riley line of the fork local' do
         expect(sut.line).to eq('- Riley: zim task')
-      end
-    end
-
-    context 'when the local is only under the home dir' do
-      let(:home) { '/fake/home' }
-      let(:path) { "#{home}/silos/frumble/CLAUDE.local.md" }
-
-      before do
-        stub(Dir).home { home }
-      end
-
-      it 'returns nil' do
-        expect(sut.line).to be_nil
       end
     end
 
