@@ -2,27 +2,45 @@ module Dude
   class Compact
     class Riley
       FORK = /\s*⑂\s*(.+)\z/
+      DOM = /\A[^.]+\./
       LINE = /\A-\s*Riley:/i
 
-      def initialize(silo, cwd)
-        @silo = silo
+      def initialize(name, cwd)
+        @name = name
         @cwd = cwd
       end
 
       def line
-        File.read(path).split("\n").find { |text| text.match?(LINE) }&.strip
-      rescue Errno::ENOENT
-        nil
+        local = found
+        return unless local
+
+        File.read(local).split("\n").find { |text| text.match?(LINE) }&.strip
       end
 
       private
 
-      def path
-        File.join(@cwd, file)
+      def found
+        paths.find { |path| File.exist?(path) }
+      end
+
+      def paths
+        dirs.map { |dir| File.join(dir, file) }
+      end
+
+      def dirs
+        [@cwd, silos, File.join(@cwd, '.claude', 'silos', base)]
+      end
+
+      def silos
+        File.join(@cwd, 'silos', base)
+      end
+
+      def base
+        @name.sub(FORK, '').sub(DOM, '')
       end
 
       def file
-        fork = @silo[FORK, 1]
+        fork = @name[FORK, 1]
         fork ? "CLAUDE.local.#{fork}.md" : 'CLAUDE.local.md'
       end
     end
