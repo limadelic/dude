@@ -51,7 +51,7 @@ module Dude
       def rank(job)
         return [2, job[:createdAt]] unless job[:name]
 
-        [job[:name].start_with?(@dom) ? 0 : 1, job[:name]]
+        [job[:name].start_with?(@dom) ? 0 : 1, job[:name].downcase]
       end
     end
   end

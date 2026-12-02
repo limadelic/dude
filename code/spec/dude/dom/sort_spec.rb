@@ -78,6 +78,18 @@ describe Dude::Dom::Sort do
     end
   end
 
+  describe 'case' do
+    before do
+      job('upper', name: 'zoo.B')
+      job('lower', name: 'zoo.a')
+    end
+
+    it 'sorts names case-insensitive' do
+      sut.call
+      expect(written).to eq(%w[lower upper])
+    end
+  end
+
   describe 'label' do
     let(:labels) { ["#{home}/dom/zoo", label] }
 
