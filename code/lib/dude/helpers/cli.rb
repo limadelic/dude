@@ -1,6 +1,7 @@
 require 'thor'
 require 'json'
 require_relative '../compact/command'
+require_relative '../dom/sort'
 
 module Dude
   module Helpers
@@ -88,7 +89,22 @@ module Dude
       end
     end
 
+    class DomCommand < Thor
+      desc "dom NAME ACTION", "Run an action on a dom"
+      def dom(name, action)
+        return Dude::Dom::Sort.new(name).call if action == 'sort'
+
+        raise Dude::Dom::Unknown, "dom error: unknown action #{action}"
+      rescue Dude::Dom::Unknown => e
+        warn e.message
+        exit 1
+      end
+    end
+
     class Cli < Thor
+      desc "dom NAME ACTION", "Run an action on a dom"
+      def dom(name, action) = DomCommand.new.dom(name, action)
+
       desc "status_line", "Render status line"
       def status_line
         require_relative '../status_line/runner'
@@ -117,8 +133,7 @@ module Dude
         dude = dudes.current
         raise "No dude running" unless dude
 
-        result = dude.sub(name)
-        puts result
+        puts dude.sub(name)
       end
 
       desc "unpub", "Tear down all pub dudes"
@@ -177,8 +192,7 @@ module Dude
       desc "alley-pr", "Create PR for current branch"
       def alley_pr
         require_relative '../dudes/alley_pr'
-        result = Dude::Dudes::AlleyPr.new.execute
-        puts result
+        puts Dude::Dudes::AlleyPr.new.execute
       rescue StandardError => e
         puts e.message
       end
