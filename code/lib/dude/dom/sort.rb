@@ -43,17 +43,15 @@ module Dude
       def job(dir)
         state = JSON.parse(File.read("#{dir}/state.json"))
         {
-          dir: dir, cwd: state['cwd'], createdAt: state['createdAt'],
-          order: order(dir)
+          dir: dir, cwd: state['cwd'], name: state['name'],
+          createdAt: state['createdAt']
         }
       end
 
-      def order(dir)
-        File.exist?("#{dir}/order") ? File.read("#{dir}/order").to_i : nil
-      end
-
       def rank(job)
-        job[:order] ? [0, job[:order]] : [1, job[:createdAt]]
+        return [2, job[:createdAt]] unless job[:name]
+
+        [job[:name].start_with?(@dom) ? 0 : 1, job[:name]]
       end
     end
   end

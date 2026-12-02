@@ -53,20 +53,22 @@ describe Dude::Dom::Sort do
 
   describe 'sort' do
     before do
-      job('zoo', name: 'zoo', cwd: label, order: 2, created_at: earlier)
-      job('kent', name: 'zoo.kent', cwd: "#{label}/code", created_at: created)
-      job('new', name: 'zoo.new', cwd: label, created_at: later)
+      job('zed', name: 'zed', order: 1)
+      job('b', name: 'zoo.b', order: 2)
+      job('a', name: 'zoo.a', order: 3)
+      job('ant', name: 'ant', order: 4)
+      job('nameless', name: nil, created_at: earlier)
     end
 
-    it 'numbers the dom jobs, keeps their order and puts new jobs last' do
+    it 'puts dom-name rows first, each part by name, nameless rows last' do
       sut.call
-      expect(written).to eq(%w[zoo kent new])
+      expect(written).to eq(%w[a b ant zed nameless])
     end
 
     it 'skips a job dir with no state.json and sorts the others' do
       files["#{jobs}/broken/tmp"] = ''
       sut.call
-      expect(written).to eq(%w[zoo kent new])
+      expect(written).to eq(%w[a b ant zed nameless])
     end
 
     it 'never touches a job in another dom' do
