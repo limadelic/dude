@@ -1,5 +1,8 @@
 require 'thor'
 require 'json'
+require_relative '../compact/command'
+require_relative '../dom/sort'
+require_relative '../dom/fork'
 
 module Dude
   module Helpers
@@ -32,7 +35,77 @@ module Dude
       end
     end
 
+    class TranscriptCommand < Thor
+      desc "scan", "Scan transcripts and update usage cache"
+      def scan
+        run_scan_with_cleanup
+      end
+
+      private
+
+      def run_scan_with_cleanup
+        safe_perform_scan
+      ensure
+        remove_lock_file
+      end
+
+      def safe_perform_scan
+        load_transcript_dependencies
+        perform_scan
+      rescue StandardError => e
+        handle_scan_error(e)
+      end
+
+      def load_transcript_dependencies
+        require_relative '../transcript/usage_cache_store'
+        require_relative '../transcript/usage_scanner'
+        require_relative '../status_line/price_table'
+      end
+
+      def perform_scan
+        cache = load_cache
+        scan_and_save(cache)
+      end
+
+      def load_cache
+        cache_store = Dude::Transcript::UsageCacheStore.new
+        cache_store.load(Dude::StatusLine::PriceTable.new)
+      end
+
+      def scan_and_save(cache)
+        scanner = Dude::Transcript::UsageScanner.new
+        paths = Dir.glob(File.expand_path('~/.claude/**/*.jsonl'))
+        scanner.scan(cache, paths, ['5h', '7d'])
+        Dude::Transcript::UsageCacheStore.new.save(cache)
+        puts "scan complete"
+      end
+
+      def handle_scan_error(error)
+        puts "scan error: #{error.message}"
+      end
+
+      def remove_lock_file
+        lock_path = File.expand_path('~/.claude/dude/usage_cache.json.lock')
+        File.delete(lock_path) if File.exist?(lock_path)
+      end
+    end
+
+    class DomCommand < Thor
+      desc "dom NAME ACTION [ARG]", "Run an action on a dom"
+      def dom(name, action, arg = nil)
+        return Dude::Dom::Sort.new(name).call if action == "sort"
+        return Dude::Dom::Fork.new(name, arg).call if action == "fork"
+
+        raise Dude::Dom::Unknown, "dom error: unknown action #{action}"
+      rescue Dude::Dom::Unknown => e
+        abort e.message
+      end
+    end
+
     class Cli < Thor
+      desc "dom NAME ACTION [ARG]", "Run an action on a dom"
+      def dom(name, action, arg = nil) = DomCommand.new.dom(name, action, arg)
+
       desc "status_line", "Render status line"
       def status_line
         require_relative '../status_line/runner'
@@ -61,8 +134,7 @@ module Dude
         dude = dudes.current
         raise "No dude running" unless dude
 
-        result = dude.sub(name)
-        puts result
+        puts dude.sub(name)
       end
 
       desc "unpub", "Tear down all pub dudes"
@@ -121,10 +193,17 @@ module Dude
       desc "alley-pr", "Create PR for current branch"
       def alley_pr
         require_relative '../dudes/alley_pr'
-        result = Dude::Dudes::AlleyPr.new.execute
-        puts result
+        puts Dude::Dudes::AlleyPr.new.execute
       rescue StandardError => e
         puts e.message
+      end
+
+      desc "compact [SILO]", "Print the compact of a silo or of this session"
+      def compact(silo = nil)
+        puts Dude::Compact::Command.new(silo, $stdin).call
+      rescue Dude::Compact::Agents::Error, Dude::Compact::Transcript::Error => e
+        warn e.message
+        exit 1
       end
 
       desc "dudes", "Manage dudes"
@@ -132,6 +211,9 @@ module Dude
 
       desc "background_tasks", "Manage background tasks"
       subcommand :background_tasks, BackgroundTasksCommand
+
+      desc "transcript", "Manage transcripts"
+      subcommand :transcript, TranscriptCommand
 
       private
 
