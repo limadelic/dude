@@ -2,6 +2,7 @@ require 'thor'
 require 'json'
 require_relative '../compact/command'
 require_relative '../dom/sort'
+require_relative '../dom/fork'
 
 module Dude
   module Helpers
@@ -90,20 +91,20 @@ module Dude
     end
 
     class DomCommand < Thor
-      desc "dom NAME ACTION", "Run an action on a dom"
-      def dom(name, action)
-        return Dude::Dom::Sort.new(name).call if action == 'sort'
+      desc "dom NAME ACTION [ARG]", "Run an action on a dom"
+      def dom(name, action, arg = nil)
+        return Dude::Dom::Sort.new(name).call if action == "sort"
+        return Dude::Dom::Fork.new(name, arg).call if action == "fork"
 
         raise Dude::Dom::Unknown, "dom error: unknown action #{action}"
       rescue Dude::Dom::Unknown => e
-        warn e.message
-        exit 1
+        abort e.message
       end
     end
 
     class Cli < Thor
-      desc "dom NAME ACTION", "Run an action on a dom"
-      def dom(name, action) = DomCommand.new.dom(name, action)
+      desc "dom NAME ACTION [ARG]", "Run an action on a dom"
+      def dom(name, action, arg = nil) = DomCommand.new.dom(name, action, arg)
 
       desc "status_line", "Render status line"
       def status_line
