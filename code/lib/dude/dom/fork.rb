@@ -94,7 +94,7 @@ module Dude
       end
 
       def dump(text, json)
-        pretty = text.include?("\n")
+        pretty = text.chomp.include?("\n")
         body = pretty ? JSON.pretty_generate(json) : JSON.generate(json)
         text.end_with?("\n") ? "#{body}\n" : body
       end

@@ -100,6 +100,14 @@ describe Dude::Dom::Fork do
       )
     end
 
+    it 'keeps a compact file compact with its trailing newline' do
+      files[session_path] = "#{JSON.generate(session)}\n"
+      sut.call
+      expect(files[session_path]).to eq(
+        "#{JSON.generate(session.merge(live_session))}\n"
+      )
+    end
+
     it 'sets the live session cwd and nameSource' do
       sut.call
       expect(JSON.parse(files[session_path])).to include(
