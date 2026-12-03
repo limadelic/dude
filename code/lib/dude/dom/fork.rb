@@ -83,12 +83,20 @@ module Dude
       end
 
       def rewrite(path, changes)
-        json = JSON.parse(File.read(path))
-        updated = json.merge(changes)
-        return if updated == json
+        text = File.read(path)
+        updated = JSON.parse(text).merge(changes)
+        store(path, text, updated) unless updated == JSON.parse(text)
+      end
 
-        File.write("#{path}.bak", File.read(path))
-        File.write(path, JSON.pretty_generate(updated))
+      def store(path, text, json)
+        File.write("#{path}.bak", text)
+        File.write(path, dump(text, json))
+      end
+
+      def dump(text, json)
+        pretty = text.include?("\n")
+        body = pretty ? JSON.pretty_generate(json) : JSON.generate(json)
+        text.end_with?("\n") ? "#{body}\n" : body
       end
     end
   end

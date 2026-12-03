@@ -48,7 +48,7 @@ describe Dude::Dom::Fork do
     stub(Dude::Dom::Sort).new(dom) { sort }
     stub(sort).call
     files[source] = ''
-    files[state_path] = JSON.generate(state)
+    files[state_path] = JSON.pretty_generate(state)
     files[session_path] = JSON.generate(session)
   end
 
@@ -87,7 +87,17 @@ describe Dude::Dom::Fork do
 
     it 'keeps a .bak of the state before writing it' do
       sut.call
-      expect(files["#{state_path}.bak"]).to eq(JSON.generate(state))
+      expect(files["#{state_path}.bak"]).to eq(JSON.pretty_generate(state))
+    end
+
+    it 'keeps the layout of each file, pretty state and compact session' do
+      sut.call
+      expect([files[state_path], files[session_path]]).to eq(
+        [
+          JSON.pretty_generate(state.merge(moved_state)),
+          JSON.generate(session.merge(live_session))
+        ]
+      )
     end
 
     it 'sets the live session cwd and nameSource' do
@@ -107,7 +117,7 @@ describe Dude::Dom::Fork do
   describe 'a fork already moved' do
     before do
       files[linked] = ''
-      files[state_path] = JSON.generate(state.merge(moved_state))
+      files[state_path] = JSON.pretty_generate(state.merge(moved_state))
       files[session_path] = JSON.generate(session.merge(live_session))
     end
 
