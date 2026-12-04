@@ -100,6 +100,31 @@ describe Dude::Dom::Sort do
     end
   end
 
+  describe 'don' do
+    before do
+      files["#{label}/CLAUDE.md"] = "# zoo\n\n| @el | don |\n"
+      job('zed', name: 'zoo.z')
+      job('elk', name: 'el.k')
+    end
+
+    it 'puts the rows of the don name first' do
+      sut.call
+      expect(written).to eq(%w[elk zed])
+    end
+  end
+
+  describe 'no CLAUDE.md' do
+    before do
+      job('zed', name: 'zoo.z')
+      job('elk', name: 'el.k')
+    end
+
+    it 'ranks by the dom name' do
+      sut.call
+      expect(written).to eq(%w[zed elk])
+    end
+  end
+
   describe 'label that only a longer name matches' do
     let(:dom) { 'zo' }
 
