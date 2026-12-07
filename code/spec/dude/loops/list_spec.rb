@@ -1,0 +1,188 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/loops/list'
+
+describe Dude::Loops::List do
+  include RR::DSL
+
+  let(:sut) { described_class.new }
+  let(:agents) { Object.new }
+  let(:home) { '/fixture/home' }
+  let(:jobs) { "#{home}/.claude/jobs" }
+  let(:projects) { "#{home}/.claude/projects" }
+  let(:session) { '1f23195b-1111-4222-8333-444455556666' }
+  let(:id) { '1f23195b' }
+  let(:files) { {} }
+  let(:all_rows) { [] }
+  let(:live_rows) { [{ 'id' => id }] }
+  let(:prompt) { 'read your local and respect the riley!!!' }
+  let(:ten) { '*/10 * * * *' }
+
+  before do
+    stub(Dir).home { home }
+    stub(Dir).glob { |pattern| matching(pattern) }
+    stub(File).read { |path| files.fetch(path) }
+    stub(File).foreach { |path, &block| read_lines(path, &block) }
+    stub(Dude::Loops::Agents).new { agents }
+    stub(agents).rows { |*flags| flags == ['--all'] ? all_rows : live_rows }
+  end
+
+  def matching(pattern)
+    files.keys.select { |path| File.fnmatch(pattern, path) }
+  end
+
+  def read_lines(path, &block)
+    files.fetch(path) { raise Errno::ENOENT, path }.each_line(&block)
+  end
+
+  def job(name: 'nag', kinds: ['session_cron'])
+    state = {
+      'sessionId' => session,
+      'name' => name,
+      'inFlight' => { 'kinds' => kinds }
+    }
+    files["#{jobs}/#{session}/state.json"] = JSON.generate(state)
+  end
+
+  def carry(*tasks)
+    attachment = { 'type' => 'session_cron_carry', 'tasks' => tasks }
+    files["#{jobs}/#{session}/parent-transcript.jsonl"] =
+      JSON.generate('attachment' => attachment)
+  end
+
+  def task(id_task, cron, text = prompt)
+    { 'id' => id_task, 'cron' => cron, 'prompt' => text, 'recurring' => true }
+  end
+
+  def transcript(*records)
+    lines = records.map { |record| JSON.generate(record) }
+    files["#{projects}/-proj/#{session}.jsonl"] = lines.join("\n")
+  end
+
+  def message(item)
+    { 'message' => { 'content' => [item] } }
+  end
+
+  def tool_use(tool, name, input)
+    { 'type' => 'tool_use', 'id' => tool, 'name' => name, 'input' => input }
+  end
+
+  def tool_result(tool, reply)
+    { 'type' => 'tool_result', 'tool_use_id' => tool, 'content' => reply }
+  end
+
+  def create(id_task, cron, text = prompt)
+    tool = "toolu_#{id_task}"
+    input = { 'cron' => cron, 'prompt' => text, 'recurring' => true }
+    reply = "Scheduled recurring job #{id_task} (#{cron}). Next run: soon."
+    [
+      message(tool_use(tool, 'CronCreate', input)),
+      message(tool_result(tool, reply))
+    ]
+  end
+
+  def delete(id_task)
+    message(tool_use('toolu_del', 'CronDelete', { 'id' => id_task }))
+  end
+
+  describe 'carry only' do
+    before do
+      job
+      carry(task('146042a8', ten))
+    end
+
+    it 'lists the carried cron with its period in words and its prompt' do
+      expect(sut.call).to eq(["nag  Every 10 minutes  #{prompt}"])
+    end
+  end
+
+  describe 'carry and create' do
+    before do
+      job
+      carry(task('146042a8', ten))
+      transcript(*create('b2b2b2b2', '*/15 * * * *', 'heartbeat'))
+    end
+
+    it 'lists the carried cron and the created one' do
+      expect(sut.call).to eq(
+        ["nag  Every 10 minutes  #{prompt}", 'nag  Every 15 minutes  heartbeat']
+      )
+    end
+  end
+
+  describe 'create and delete' do
+    before do
+      job
+      records = create('b2b2b2b2', '*/15 * * * *', 'heartbeat')
+      transcript(*records, delete('b2b2b2b2'))
+    end
+
+    it 'lists nothing once the created cron is deleted' do
+      expect(sut.call).to eq([])
+    end
+  end
+
+  describe 'duplicate carried crons' do
+    before do
+      job
+      carry(task('146042a8', ten), task('fa5677c0', ten))
+    end
+
+    it 'lists the same cron and prompt once' do
+      expect(sut.call).to eq(["nag  Every 10 minutes  #{prompt}"])
+    end
+  end
+
+  describe 'no carry and no transcript' do
+    before { job }
+
+    it 'lists nothing' do
+      expect(sut.call).to eq([])
+    end
+  end
+
+  describe 'cron job with no name' do
+    before do
+      job(name: nil)
+      all_rows << { 'id' => id, 'name' => 'sancho' }
+      carry(task('146042a8', ten))
+    end
+
+    it 'takes the name from claude agents --all' do
+      expect(sut.call).to eq(["sancho  Every 10 minutes  #{prompt}"])
+    end
+  end
+
+  describe 'cron job that is not live' do
+    let(:live_rows) { [] }
+
+    before do
+      job
+      carry(task('146042a8', ten))
+    end
+
+    it 'lists nothing' do
+      expect(sut.call).to eq([])
+    end
+  end
+
+  describe 'job that is not a cron loop' do
+    before do
+      job(kinds: ['bash'])
+      carry(task('146042a8', ten))
+    end
+
+    it 'skips it' do
+      expect(sut.call).to eq([])
+    end
+  end
+
+  describe 'jobs dir with no state.json' do
+    before do
+      files["#{jobs}/broken/parent-transcript.jsonl"] = ''
+    end
+
+    it 'skips it' do
+      expect(sut.call).to eq([])
+    end
+  end
+end

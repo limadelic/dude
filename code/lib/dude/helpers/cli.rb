@@ -3,6 +3,7 @@ require 'json'
 require_relative '../compact/command'
 require_relative '../dom/sort'
 require_relative '../dom/fork'
+require_relative '../loops/list'
 
 module Dude
   module Helpers
@@ -99,6 +100,15 @@ module Dude
         raise Dude::Dom::Unknown, "dom error: unknown action #{action}"
       rescue Dude::Dom::Unknown => e
         abort e.message
+      end
+    end
+
+    class LoopsCommand < Thor
+      default_task :list
+
+      desc "list", "List cron loops"
+      def list
+        puts Dude::Loops::List.new.call
       end
     end
 
@@ -226,5 +236,7 @@ module Dude
         @dudes ||= Dude::Dudes::Dudes.new
       end
     end
+
+    Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
   end
 end
