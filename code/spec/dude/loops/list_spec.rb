@@ -84,6 +84,11 @@ describe Dude::Loops::List do
     message(tool_use('toolu_del', 'CronDelete', { 'id' => id_task }))
   end
 
+  def parent_delete(id_task)
+    path = "#{jobs}/#{session}/parent-transcript.jsonl"
+    files[path] = "#{files[path]}\n#{JSON.generate(delete(id_task))}"
+  end
+
   describe 'carry only' do
     before do
       job
@@ -128,6 +133,18 @@ describe Dude::Loops::List do
     end
 
     it 'lists the same cron and prompt once' do
+      expect(sut.call).to eq(["nag  Every 10 minutes  #{prompt}"])
+    end
+  end
+
+  describe 'carried cron deleted in the parent transcript' do
+    before do
+      job
+      carry(task('146042a8', ten, 'gone'), task('fa5677c0', ten))
+      parent_delete('146042a8')
+    end
+
+    it 'drops only the deleted carried cron' do
       expect(sut.call).to eq(["nag  Every 10 minutes  #{prompt}"])
     end
   end
