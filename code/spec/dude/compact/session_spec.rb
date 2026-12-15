@@ -39,7 +39,7 @@ describe Dude::Compact::Session do
     stub(riley).line { line }
     stub(Dude::Compact::Local).new('frumble', '/proj') { local_finder }
     stub(local_finder).path { local }
-    stub(Dude::Compact::Clean).new(clean_path, local) { clean }
+    stub(Dude::Compact::Clean).new(clean_path, local, anything) { clean }
     stub(Dude::Compact).new(line, [ask], clean) { compact }
     stub(compact).call { rows }
     dont_allow(File).write
@@ -79,7 +79,7 @@ describe Dude::Compact::Session do
       end
 
       it 'cleans with the given local' do
-        mock(Dude::Compact::Clean).new(clean_path, override) { clean }
+        mock(Dude::Compact::Clean).new(clean_path, override, anything) { clean }
         sut.call
       end
     end
@@ -98,7 +98,7 @@ describe Dude::Compact::Session do
       before do
         stub(File).file?(expanded) { true }
         stub(Dude::Compact::Transcript).new(path: expanded) { transcript }
-        stub(Dude::Compact::Clean).new(File.expand_path('~/zorb-session.clean.json'), local) { clean }
+        stub(Dude::Compact::Clean).new(File.expand_path('~/zorb-session.clean.json'), local, anything) { clean }
       end
 
       it 'returns the compact of the expanded transcript' do

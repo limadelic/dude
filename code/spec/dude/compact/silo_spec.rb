@@ -28,7 +28,7 @@ describe Dude::Compact::Silo do
     stub(transcript).find { path }
     stub(Dude::Compact::Local).new(silo, cwd) { local_finder }
     stub(local_finder).path { local }
-    stub(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json', local) { clean }
+    stub(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json', local, anything) { clean }
     stub(Dude::Compact::Riley).new(silo, cwd) { riley }
     stub(riley).line { 'riley: ship the parser' }
     stub(Dude::Compact).new('riley: ship the parser', [ask], clean) { compact }
@@ -59,7 +59,7 @@ describe Dude::Compact::Silo do
       end
 
       it 'cleans with the given local' do
-        mock(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json', override) { clean }
+        mock(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json', override, anything) { clean }
         sut.call
       end
     end

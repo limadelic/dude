@@ -13,6 +13,10 @@ module Dude
         paths.find { |candidate| File.exist?(candidate) }
       end
 
+      def base
+        @name.sub(FORK, '').sub(DOM, '')
+      end
+
       private
 
       def paths
@@ -29,10 +33,6 @@ module Dude
 
       def claude_silos_dir
         File.join(@cwd, '.claude', 'silos', base)
-      end
-
-      def base
-        @name.sub(FORK, '').sub(DOM, '')
       end
 
       def file

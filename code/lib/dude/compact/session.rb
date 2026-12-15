@@ -2,6 +2,7 @@ require 'json'
 require_relative '../compact'
 require_relative 'agents'
 require_relative 'clean'
+require_relative 'minion'
 require_relative 'local'
 require_relative 'transcript'
 require_relative 'riley'
@@ -25,7 +26,11 @@ module Dude
       private
 
       def clean(row)
-        Clean.new(Clean.cache(path), local(row))
+        Clean.new(Clean.cache(path), local(row), minion(row))
+      end
+
+      def minion(row)
+        known?(row) ? Minion.new(row['name'], row['cwd']) : Minion.new
       end
 
       def local(row)

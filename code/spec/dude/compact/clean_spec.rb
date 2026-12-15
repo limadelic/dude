@@ -1,14 +1,16 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/compact/clean'
 require 'open3'
-require 'tmpdir'
 
 describe Dude::Compact::Clean do
   include RR::DSL
 
-  let(:sut) { described_class.new(path, local) }
+  let(:sut) { described_class.new(path, local, minion) }
   let(:path) { '/zorb/session.clean.json' }
   let(:local) { '/zorb/CLAUDE.local.md' }
+  let(:minion) { Object.new }
+  let(:command) { ['env', 'claude', '-p', '--model', 'haiku', '--tools', ''] }
+  let(:home) { '/zorb/home' }
   let(:local_text) { 'Riley: ship the parser' }
   let(:first_id) { 'id-first' }
   let(:second_id) { 'id-second' }
@@ -22,9 +24,7 @@ describe Dude::Compact::Clean do
   let(:cache) { {} }
   let(:cache_text) { JSON.generate(cache) }
   let(:written) { [] }
-  let(:appended) { [] }
-  let(:command) { described_class::COMMAND }
-  let(:directory) { Dir.tmpdir }
+  let(:local_written) { [] }
   let(:reply) do
     "#{first_id}\t-\t#{first_text}\n#{second_id}\t-\t#{second_text}"
   end
@@ -38,11 +38,13 @@ describe Dude::Compact::Clean do
   end
 
   before do
+    stub(minion).command { command }
+    stub(minion).home { home }
     stub(Open3).capture2 { run }
     stub(File).read(path) { cache_text }
     stub(File).read(local) { local_text }
     stub(File).write(path, anything) { |_, data| written << JSON.parse(data) }
-    stub(File).write(local, anything, mode: 'a') { |_, text| appended << text }
+    stub(File).write(local, anything) { |_, text| local_written << text }
   end
 
   def exit_status(success)
@@ -63,8 +65,8 @@ describe Dude::Compact::Clean do
       expect(sut.call(entries)).to eq([first_text, second_text])
     end
 
-    it 'runs claude with the prompt, the local and the uuid lines on stdin' do
-      mock(Open3).capture2(*command, stdin_data: input, chdir: directory) do
+    it 'runs the minion with the prompt, local and uuid lines on stdin' do
+      mock(Open3).capture2(*command, stdin_data: input, chdir: home) do
         run
       end
       sut.call(entries)
@@ -125,8 +127,8 @@ describe Dude::Compact::Clean do
       let(:sent_lines) { ["#{second_id}\t#{second_row}"] }
       let(:reply) { "#{second_id}\t-\t#{second_text}" }
 
-      it 'sends only the new ask to claude' do
-        mock(Open3).capture2(*command, stdin_data: input, chdir: directory) do
+      it 'sends only the new ask to the minion' do
+        mock(Open3).capture2(*command, stdin_data: input, chdir: home) do
           run
         end
         sut.call(entries)
@@ -153,55 +155,64 @@ describe Dude::Compact::Clean do
         )
       end
 
-      it 'appends the ruling to the local under a rulings heading' do
-        sut.call(entries)
-        expected = "\n## Rulings\n- the human, Nov 18: \"ship the parser\"\n"
-        expect(appended).to eq([expected])
-      end
-
-      context 'when the local already has the rulings heading' do
-        let(:local_text) { "Riley: ship the parser\n## Rulings\n" }
-
-        it 'appends only the ruling line' do
-          sut.call(entries)
-          expect(appended).to eq(["- the human, Nov 18: \"ship the parser\"\n"])
-        end
-      end
-
       context 'when the ruling is cached' do
         let(:cached) { { 'text' => first_text, 'ruling' => true } }
         let(:cache) { { first_id => cached } }
         let(:sent_lines) { ["#{second_id}\t#{second_row}"] }
         let(:reply) { "#{second_id}\t-\t#{second_text}" }
 
-        it 'prefixes the cached ruling without appending it again' do
+        it 'prefixes the cached ruling' do
           expect(sut.call(entries)).to eq(["RULING #{first_text}", second_text])
         end
+      end
+    end
 
-        it 'appends nothing' do
+    context 'when the reply has a LOCAL part' do
+      let(:full_local) do
+        "Riley: ship the parser\n## Rulings\n" \
+          "- the human, Nov 18: \"ship the parser\"\n"
+      end
+      let(:reply) do
+        "#{first_id}\tR\t#{first_text}\n#{second_id}\t-\t#{second_text}\n" \
+          "=== LOCAL ===\n#{full_local}"
+      end
+
+      it 'returns the cleaned rows without the LOCAL part' do
+        expect(sut.call(entries)).to eq(["RULING #{first_text}", second_text])
+      end
+
+      it 'writes the full local the minion returned' do
+        sut.call(entries)
+        expect(local_written).to eq([full_local])
+      end
+
+      context 'when the LOCAL part is blank' do
+        let(:reply) { "#{first_id}\t-\t#{first_text}\n=== LOCAL ===\n \n" }
+
+        it 'writes nothing' do
           sut.call(entries)
-          expect(appended).to be_empty
+          expect(local_written).to be_empty
         end
       end
 
-      context 'when there is no local' do
+      context 'when there is no local path' do
         let(:local) { nil }
 
-        it 'appends nothing' do
+        it 'writes nothing' do
           sut.call(entries)
-          expect(appended).to be_empty
+          expect(local_written).to be_empty
         end
       end
     end
 
-    context 'when the reply marks no ask as a ruling' do
-      it 'appends nothing to the local' do
+    context 'when the reply has no LOCAL part' do
+      it 'writes nothing to the local' do
         sut.call(entries)
-        expect(appended).to be_empty
+        expect(local_written).to be_empty
       end
     end
 
-    context 'when claude exits with a failure' do
+    context 'when the minion fails' do
       let(:run) { [reply, exit_status(false)] }
 
       it 'returns the raw rows' do
@@ -212,9 +223,14 @@ describe Dude::Compact::Clean do
         sut.call(entries)
         expect(written).to be_empty
       end
+
+      it 'writes nothing to the local' do
+        sut.call(entries)
+        expect(local_written).to be_empty
+      end
     end
 
-    context 'when claude prints nothing' do
+    context 'when the minion prints nothing' do
       let(:run) { ['', exit_status(true)] }
 
       it 'returns the raw rows' do
@@ -222,7 +238,7 @@ describe Dude::Compact::Clean do
       end
     end
 
-    context 'when claude takes too long' do
+    context 'when the minion takes too long' do
       before do
         stub(Timeout).timeout(described_class::TIMEOUT) { raise Timeout::Error }
       end
@@ -258,11 +274,28 @@ describe Dude::Compact::Clean do
       end
     end
 
-    context 'when a reply line has an empty text' do
-      let(:reply) { "#{first_id}\t-\t  \n#{second_id}\t-\t#{second_text}" }
+    context 'when the minion drops an ask with no content' do
+      let(:reply) { "#{first_id}\t-\t\n#{second_id}\t-\t#{second_text}" }
 
-      it 'returns the raw row for that ask' do
-        expect(sut.call(entries)).to eq([first_row, second_text])
+      it 'returns no row for that ask' do
+        expect(sut.call(entries)).to eq([second_text])
+      end
+
+      it 'caches that ask with empty text' do
+        sut.call(entries)
+        expect(written.last).to include(
+          first_id => { 'text' => '', 'ruling' => false }
+        )
+      end
+
+      context 'when the dropped ask is read from the cache' do
+        let(:cache) { { first_id => { 'text' => '', 'ruling' => false } } }
+        let(:sent_lines) { ["#{second_id}\t#{second_row}"] }
+        let(:reply) { "#{second_id}\t-\t#{second_text}" }
+
+        it 'returns no row for that ask' do
+          expect(sut.call(entries)).to eq([second_text])
+        end
       end
     end
 
@@ -288,7 +321,7 @@ describe Dude::Compact::Clean do
         dont_allow(Open3).capture2
       end
 
-      it 'returns no rows without calling claude' do
+      it 'returns no rows without calling the minion' do
         expect(sut.call(entries)).to eq([])
       end
     end
