@@ -4,13 +4,16 @@ require_relative '../../../lib/dude/compact/silo'
 describe Dude::Compact::Silo do
   include RR::DSL
 
-  let(:sut) { described_class.new(silo) }
+  let(:sut) { described_class.new(silo, override) }
+  let(:override) { nil }
   let(:silo) { 'frumble' }
   let(:cwd) { '/proj' }
+  let(:local) { '/proj/CLAUDE.local.md' }
   let(:row) { { 'name' => silo, 'sessionId' => 'zorb-session', 'cwd' => cwd } }
   let(:agents) { Object.new }
   let(:transcript) { Object.new }
   let(:riley) { Object.new }
+  let(:local_finder) { Object.new }
   let(:compact) { Object.new }
   let(:ask) { Object.new }
   let(:clean) { Object.new }
@@ -23,7 +26,9 @@ describe Dude::Compact::Silo do
     stub(Dude::Compact::Transcript).new('zorb-session') { transcript }
     stub(transcript).asks { [ask] }
     stub(transcript).find { path }
-    stub(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json') { clean }
+    stub(Dude::Compact::Local).new(silo, cwd) { local_finder }
+    stub(local_finder).path { local }
+    stub(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json', local) { clean }
     stub(Dude::Compact::Riley).new(silo, cwd) { riley }
     stub(riley).line { 'riley: ship the parser' }
     stub(Dude::Compact).new('riley: ship the parser', [ask], clean) { compact }
@@ -43,6 +48,20 @@ describe Dude::Compact::Silo do
 
     it 'never writes a file' do
       sut.call
+    end
+
+    context 'when a local is given' do
+      let(:override) { '/zorb/local.md' }
+      let(:local) { override }
+
+      before do
+        dont_allow(Dude::Compact::Local).new
+      end
+
+      it 'cleans with the given local' do
+        mock(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json', override) { clean }
+        sut.call
+      end
     end
 
     context 'when the silo is a fork' do

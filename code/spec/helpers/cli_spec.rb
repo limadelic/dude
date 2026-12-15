@@ -105,10 +105,10 @@ describe Dude::Helpers::Cli do
     let(:printed) { "riley: ship the parser\nNov 18 7:33 PM blorp\n" }
 
     before do
-      stub(Dude::Compact::Silo).new(silo) { compact_silo }
+      stub(Dude::Compact::Silo).new(silo, nil) { compact_silo }
       stub(compact_silo).call { lines }
       stub($stdin).read { input }
-      stub(Dude::Compact::Session).new(input) { session }
+      stub(Dude::Compact::Session).new(input, nil) { session }
       stub(session).call { lines }
     end
 
@@ -133,6 +133,18 @@ describe Dude::Helpers::Cli do
             expect(error.status).to eq(1)
           end
         )
+      end
+    end
+
+    context 'with a local option' do
+      let(:args) { [silo, '--local', '/zorb/local.md'] }
+
+      before do
+        stub(Dude::Compact::Silo).new(silo, '/zorb/local.md') { compact_silo }
+      end
+
+      it 'prints the compact of the silo with that local' do
+        expect { invoke_compact }.to output(printed).to_stdout
       end
     end
 

@@ -6,8 +6,10 @@ require 'tmpdir'
 describe Dude::Compact::Clean do
   include RR::DSL
 
-  let(:sut) { described_class.new(path) }
+  let(:sut) { described_class.new(path, local) }
   let(:path) { '/zorb/session.clean.json' }
+  let(:local) { '/zorb/CLAUDE.local.md' }
+  let(:local_text) { 'Riley: ship the parser' }
   let(:first_id) { 'id-first' }
   let(:second_id) { 'id-second' }
   let(:first_row) { 'Nov 18 7:33 PM ship the parser on Monday' }
@@ -15,22 +17,32 @@ describe Dude::Compact::Clean do
   let(:entries) { [[first_id, first_row], [second_id, second_row]] }
   let(:first_text) { 'Nov 18 7:33 PM ship the parser' }
   let(:second_text) { 'Nov 19 5:20 AM prepare the demo now' }
+  let(:first_entry) { { 'text' => first_text, 'ruling' => false } }
+  let(:second_entry) { { 'text' => second_text, 'ruling' => false } }
   let(:cache) { {} }
   let(:cache_text) { JSON.generate(cache) }
   let(:written) { [] }
+  let(:appended) { [] }
   let(:command) { described_class::COMMAND }
   let(:directory) { Dir.tmpdir }
-  let(:reply) { "#{first_id}\t#{first_text}\n#{second_id}\t#{second_text}" }
+  let(:reply) do
+    "#{first_id}\t-\t#{first_text}\n#{second_id}\t-\t#{second_text}"
+  end
   let(:run) { [reply, exit_status(true)] }
   let(:sent_lines) do
     ["#{first_id}\t#{first_row}", "#{second_id}\t#{second_row}"]
   end
-  let(:input) { [described_class::PROMPT, *sent_lines].join("\n") }
+  let(:input) do
+    [described_class::PROMPT, 'Local:', local_text, 'Asks:', *sent_lines]
+      .join("\n")
+  end
 
   before do
     stub(Open3).capture2 { run }
     stub(File).read(path) { cache_text }
-    stub(File).write { |_, data| written << JSON.parse(data) }
+    stub(File).read(local) { local_text }
+    stub(File).write(path, anything) { |_, data| written << JSON.parse(data) }
+    stub(File).write(local, anything, mode: 'a') { |_, text| appended << text }
   end
 
   def exit_status(success)
@@ -51,7 +63,7 @@ describe Dude::Compact::Clean do
       expect(sut.call(entries)).to eq([first_text, second_text])
     end
 
-    it 'runs claude with the prompt and uuid lines on stdin' do
+    it 'runs claude with the prompt, the local and the uuid lines on stdin' do
       mock(Open3).capture2(*command, stdin_data: input, chdir: directory) do
         run
       end
@@ -60,7 +72,7 @@ describe Dude::Compact::Clean do
 
     it 'writes the new cleaned texts to the cache file' do
       sut.call(entries)
-      expected = { first_id => first_text, second_id => second_text }
+      expected = { first_id => first_entry, second_id => second_entry }
       expect(written.last).to eq(expected)
     end
 
@@ -69,12 +81,13 @@ describe Dude::Compact::Clean do
 
       it 'keeps the old ask in the cache file' do
         sut.call(entries)
-        expect(written.last).to include('id-old' => 'old text')
+        expected = { 'text' => 'old text', 'ruling' => false }
+        expect(written.last).to include('id-old' => expected)
       end
 
       it 'adds the new asks to the cache file' do
         sut.call(entries)
-        expect(written.last).to include(first_id => first_text)
+        expect(written.last).to include(first_id => first_entry)
       end
     end
 
@@ -95,7 +108,7 @@ describe Dude::Compact::Clean do
     end
 
     context 'when every ask is cached' do
-      let(:cache) { { first_id => first_text, second_id => second_text } }
+      let(:cache) { { first_id => first_entry, second_id => second_entry } }
 
       before do
         dont_allow(Open3).capture2
@@ -107,9 +120,10 @@ describe Dude::Compact::Clean do
     end
 
     context 'when one ask is cached' do
-      let(:cache) { { first_id => 'cached first' } }
+      let(:cached) { { 'text' => 'cached first', 'ruling' => false } }
+      let(:cache) { { first_id => cached } }
       let(:sent_lines) { ["#{second_id}\t#{second_row}"] }
-      let(:reply) { "#{second_id}\t#{second_text}" }
+      let(:reply) { "#{second_id}\t-\t#{second_text}" }
 
       it 'sends only the new ask to claude' do
         mock(Open3).capture2(*command, stdin_data: input, chdir: directory) do
@@ -120,6 +134,70 @@ describe Dude::Compact::Clean do
 
       it 'returns the cached text first and the cleaned text second' do
         expect(sut.call(entries)).to eq(['cached first', second_text])
+      end
+    end
+
+    context 'when the reply marks an ask as a ruling' do
+      let(:reply) do
+        "#{first_id}\tR\t#{first_text}\n#{second_id}\t-\t#{second_text}"
+      end
+
+      it 'prefixes the ruling line' do
+        expect(sut.call(entries)).to eq(["RULING #{first_text}", second_text])
+      end
+
+      it 'caches the ask as a ruling' do
+        sut.call(entries)
+        expect(written.last).to include(
+          first_id => { 'text' => first_text, 'ruling' => true }
+        )
+      end
+
+      it 'appends the ruling to the local under a rulings heading' do
+        sut.call(entries)
+        expected = "\n## Rulings\n- the human, Nov 18: \"ship the parser\"\n"
+        expect(appended).to eq([expected])
+      end
+
+      context 'when the local already has the rulings heading' do
+        let(:local_text) { "Riley: ship the parser\n## Rulings\n" }
+
+        it 'appends only the ruling line' do
+          sut.call(entries)
+          expect(appended).to eq(["- the human, Nov 18: \"ship the parser\"\n"])
+        end
+      end
+
+      context 'when the ruling is cached' do
+        let(:cached) { { 'text' => first_text, 'ruling' => true } }
+        let(:cache) { { first_id => cached } }
+        let(:sent_lines) { ["#{second_id}\t#{second_row}"] }
+        let(:reply) { "#{second_id}\t-\t#{second_text}" }
+
+        it 'prefixes the cached ruling without appending it again' do
+          expect(sut.call(entries)).to eq(["RULING #{first_text}", second_text])
+        end
+
+        it 'appends nothing' do
+          sut.call(entries)
+          expect(appended).to be_empty
+        end
+      end
+
+      context 'when there is no local' do
+        let(:local) { nil }
+
+        it 'appends nothing' do
+          sut.call(entries)
+          expect(appended).to be_empty
+        end
+      end
+    end
+
+    context 'when the reply marks no ask as a ruling' do
+      it 'appends nothing to the local' do
+        sut.call(entries)
+        expect(appended).to be_empty
       end
     end
 
@@ -160,7 +238,7 @@ describe Dude::Compact::Clean do
     end
 
     context 'when the reply holds a uuid that was not sent' do
-      let(:reply) { "id-stranger\tblorp\n#{first_id}\t#{first_text}" }
+      let(:reply) { "id-stranger\t-\tblorp\n#{first_id}\t-\t#{first_text}" }
 
       it 'ignores that line' do
         expect(sut.call(entries)).to eq([first_text, second_row])
@@ -168,7 +246,7 @@ describe Dude::Compact::Clean do
     end
 
     context 'when the reply has no line for an ask' do
-      let(:reply) { "#{first_id}\t#{first_text}" }
+      let(:reply) { "#{first_id}\t-\t#{first_text}" }
 
       it 'returns the raw row for that ask' do
         expect(sut.call(entries)).to eq([first_text, second_row])
@@ -181,7 +259,7 @@ describe Dude::Compact::Clean do
     end
 
     context 'when a reply line has an empty text' do
-      let(:reply) { "#{first_id}\t  \n#{second_id}\t#{second_text}" }
+      let(:reply) { "#{first_id}\t-\t  \n#{second_id}\t-\t#{second_text}" }
 
       it 'returns the raw row for that ask' do
         expect(sut.call(entries)).to eq([first_row, second_text])
@@ -191,7 +269,7 @@ describe Dude::Compact::Clean do
     context 'when the ask has no uuid' do
       let(:entries) { [[nil, first_row]] }
       let(:sent_lines) { ["\t#{first_row}"] }
-      let(:reply) { "\t#{first_text}" }
+      let(:reply) { "\t-\t#{first_text}" }
 
       it 'returns the cleaned row' do
         expect(sut.call(entries)).to eq([first_text])

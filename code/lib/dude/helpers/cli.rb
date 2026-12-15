@@ -218,11 +218,11 @@ module Dude
       end
 
       desc "compact [SILO]", "Print the compact of a silo or of this session"
+      option :local, type: :string, desc: "Local file for rulings"
       def compact(silo = nil)
-        puts Dude::Compact::Command.new(silo, $stdin).call
+        puts Dude::Compact::Command.new(silo, $stdin, options[:local]).call
       rescue Dude::Compact::Agents::Error, Dude::Compact::Transcript::Error => e
-        warn e.message
-        exit 1
+        abort e.message
       end
 
       desc "dudes", "Manage dudes"
