@@ -4,6 +4,7 @@ module Dude
       FORK = /\s*⑂\s*(.+)\z/
       DOM = /\A[^.]+\./
       ROOT = 'CLAUDE.local.md'
+      LABEL = /\A[A-Za-z0-9._-]+/
 
       def initialize(name, cwd)
         @name = name
@@ -54,7 +55,11 @@ module Dude
       end
 
       def home_path
-        File.join(@cwd, ROOT) if File.basename(@cwd) == base
+        File.join(@cwd, ROOT) if label == base
+      end
+
+      def label
+        File.basename(@cwd)[LABEL]
       end
 
       def dirs

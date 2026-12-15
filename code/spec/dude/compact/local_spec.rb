@@ -119,6 +119,14 @@ describe Dude::Compact::Local do
       end
     end
 
+    context 'when the cwd is a dom dir with an emoji label' do
+      let(:cwd) { '/proj/frumble🔴' }
+      let(:path) { root_local }
+      let(:files) { [root_local] }
+
+      it_behaves_like 'a found local'
+    end
+
     context 'when the name is a fork with no local' do
       let(:name) { fork_name }
 
