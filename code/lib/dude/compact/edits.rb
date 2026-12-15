@@ -3,22 +3,27 @@ module Dude
     class Edits
       HEADING = '## Rulings'
       CUT = /\ACUT (.+)\z/
-      ADD = /\AADD (.+)\z/
+      ADD = /\AADD (\d+)\z/
       NEWLINE = "\n"
 
       def initialize(path)
         @path = path
       end
 
-      def apply(lines)
+      def apply(lines, rulings)
         cuts = lines.filter_map { |line| line.strip[CUT, 1] }
-        adds = lines.filter_map { |line| line.strip[ADD, 1] }
+        adds = lines.filter_map { |line| ruling(line.strip[ADD, 1], rulings) }
         return if @path.nil? || (cuts + adds).empty?
 
         change(cuts, adds)
       end
 
       private
+
+      def ruling(number, rulings)
+        position = number.to_i
+        rulings[position - 1] if position.positive?
+      end
 
       def change(cuts, adds)
         original = read

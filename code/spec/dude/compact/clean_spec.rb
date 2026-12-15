@@ -167,10 +167,10 @@ describe Dude::Compact::Clean do
     end
 
     context 'when the reply has a LOCAL part' do
-      let(:ruling) { '- the human, Nov 18: "ship the parser"' }
+      let(:ruling) { "- the human, Nov 18: \"#{first_text}\"" }
       let(:reply) do
         "1\tR\t#{first_text}\n2\t-\t#{second_text}\n" \
-          "=== LOCAL ===\nCUT Riley: ship the parser\nADD #{ruling}\n"
+          "=== LOCAL ===\nCUT Riley: ship the parser\nADD 1\n"
       end
 
       it 'returns the cleaned rows without the LOCAL part' do
@@ -180,6 +180,30 @@ describe Dude::Compact::Clean do
       it 'writes the local with the minion cuts and adds applied' do
         sut.call(entries)
         expect(local_written).to eq(["## Rulings\n#{ruling}\n"])
+      end
+
+      context 'when the ADD names a later ask' do
+        let(:reply) do
+          "1\t-\t#{first_text}\n2\tR\t#{second_text}\n" \
+            "=== LOCAL ===\nADD 2\n"
+        end
+
+        it 'dates the ruling with that ask and its cleaned text' do
+          sut.call(entries)
+          ruling = "- the human, Nov 19: \"#{second_text}\""
+          expect(local_written).to eq(
+            ["Riley: ship the parser\n## Rulings\n#{ruling}\n"]
+          )
+        end
+      end
+
+      context 'when the ADD names an index that was not sent' do
+        let(:reply) { "1\t-\t#{first_text}\n=== LOCAL ===\nADD 9\n" }
+
+        it 'writes nothing to the local' do
+          sut.call(entries)
+          expect(local_written).to be_empty
+        end
       end
 
       context 'when the LOCAL part is blank' do

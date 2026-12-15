@@ -3,6 +3,7 @@ require 'open3'
 require 'timeout'
 require_relative 'edits'
 require_relative 'minion'
+require_relative 'ruling'
 
 module Dude
   class Compact
@@ -20,9 +21,9 @@ module Dude
                "message for each line. Then reply the line === LOCAL === " \
                "and only the edits to the CLAUDE.local.md, one per line: " \
                "CUT <exact existing line> for each line that is stale, " \
-               "replaced by a newer ruling, or done; ADD - the human, " \
-               "<Mon D>: \"<text>\" for each new ruling or spec marked R. " \
-               "Output nothing else after the marker."
+               "replaced by a newer ruling, or done; ADD N for each new " \
+               "ruling or spec marked R, N the ask's index. Output " \
+               "nothing else after the marker."
       LOCAL_LABEL = 'Local:'
       ASKS_LABEL = 'Asks:'
       LOCAL_MARK = /^=== LOCAL ===\s*$/
@@ -74,8 +75,9 @@ module Dude
 
       def answer(out, fresh)
         asks, local = out.split(LOCAL_MARK, 2)
-        Edits.new(@local).apply(local.to_s.lines)
-        parse(asks.to_s, fresh)
+        learned = parse(asks.to_s, fresh)
+        Edits.new(@local).apply(local.to_s.lines, Ruling.lines(fresh, learned))
+        learned
       end
 
       def parse(out, fresh)

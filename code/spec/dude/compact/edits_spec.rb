@@ -13,6 +13,7 @@ describe Dude::Compact::Edits do
   let(:new_ruling) { '- the human, Dec 1: "new"' }
   let(:written) { [] }
   let(:lines) { [] }
+  let(:rulings) { [new_ruling] }
 
   before do
     stub(File).read(path) { local_text }
@@ -20,7 +21,7 @@ describe Dude::Compact::Edits do
   end
 
   def apply
-    sut.apply(lines)
+    sut.apply(lines, rulings)
   end
 
   describe '#apply' do
@@ -53,7 +54,7 @@ describe Dude::Compact::Edits do
     end
 
     context 'when an ADD is given and the heading is there' do
-      let(:lines) { ["ADD #{new_ruling}"] }
+      let(:lines) { ['ADD 1'] }
 
       it 'puts the ruling under the heading' do
         apply
@@ -65,13 +66,22 @@ describe Dude::Compact::Edits do
 
     context 'when an ADD is given and the heading is missing' do
       let(:local_text) { "Riley: ship the parser\n" }
-      let(:lines) { ["ADD #{new_ruling}"] }
+      let(:lines) { ['ADD 1'] }
 
       it 'adds the heading and the ruling at the end' do
         apply
         expect(written).to eq(
           ["Riley: ship the parser\n## Rulings\n#{new_ruling}\n"]
         )
+      end
+    end
+
+    context 'when an ADD names an index that does not exist' do
+      let(:lines) { ['ADD 2'] }
+
+      it 'writes nothing' do
+        apply
+        expect(written).to be_empty
       end
     end
 
@@ -86,7 +96,7 @@ describe Dude::Compact::Edits do
 
     context 'when there is no local path' do
       let(:path) { nil }
-      let(:lines) { ["ADD #{new_ruling}"] }
+      let(:lines) { ['ADD 1'] }
 
       it 'writes nothing' do
         apply
