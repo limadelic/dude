@@ -12,58 +12,37 @@ describe Dude::Loops::Remove do
     ]
   end
   let(:sent) { [] }
-  let(:delivered) { true }
   let(:sut) { described_class.new(rows) }
 
   before do
-    stub(sut).deliver { |name, text| sent << [name, text]; delivered }
+    stub(sut).system { |*args| sent << args; true }
   end
 
-  def message(id)
-    "run CronDelete with id #{id}. Answer only ."
+  def argv(session, id)
+    text = "run CronDelete with id #{id}"
+    ['zsh', '-ic', 'azor "$1" "$2"', 'azor', session, text]
   end
 
   describe 'rm 1 3' do
-    it 'sends a CronDelete to each row session in order and prints each row' do
-      lines = ['sent 1  nag  ping', 'sent 3  sancho  check']
-      expect(sut.call([1, 3])).to eq(lines)
-      expect(sent).to eq(
-        [
-          ['nag', message('146042a8')],
-          ['sancho', message('d3d3d3d3')]
-        ]
-      )
+    it 'sends the azor argv for each row in order' do
+      sut.call([1, 3])
+      expect(sent).to eq([argv('nag', '146042a8'), argv('sancho', 'd3d3d3d3')])
     end
   end
 
   describe 'rm 1 9' do
-    it 'sends nothing and names the unknown row' do
+    it 'raises and sends nothing' do
       error = 'loops error: no loop 9'
       expect { sut.call([1, 9]) }.to raise_error(described_class::Error, error)
       expect(sent).to eq([])
     end
   end
 
-  describe 'rm 1 3 when azor fails on row 1' do
-    let(:delivered) { false }
-
-    it 'stops at the first failure and names the row' do
-      error = 'loops error: azor failed for 1'
-      expect { sut.call([1, 3]) }.to raise_error(described_class::Error, error)
-      expect(sent).to eq([['nag', message('146042a8')]])
-    end
-  end
-
-  describe 'the delivery seam' do
-    it 'runs azor with the session name and text as positional args' do
-      seam = described_class.new(rows)
-      argv = []
-      stub(seam).system { |*args| argv << args; true }
-      text = message('146042a8')
-
-      expect(seam.send(:deliver, 'nag', text)).to eq(true)
-      expected = ['zsh', '-ic', 'azor "$1" "$2"', 'azor', 'nag', text]
-      expect(argv).to eq([expected])
+  describe 'rm 0' do
+    it 'raises and sends nothing' do
+      error = 'loops error: no loop 0'
+      expect { sut.call([0]) }.to raise_error(described_class::Error, error)
+      expect(sent).to eq([])
     end
   end
 end

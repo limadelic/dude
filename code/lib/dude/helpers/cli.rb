@@ -114,7 +114,7 @@ module Dude
 
       desc "rm N [N ...]", "Remove cron loops by row number"
       def rm(*numbers)
-        puts Dude::Loops::Remove.new(Dude::Loops::List.new.rows).call(numbers.map(&:to_i))
+        Dude::Loops::Remove.new(Dude::Loops::List.new.rows).call(numbers.map(&:to_i))
       rescue Dude::Loops::Remove::Error => e
         warn e.message
         exit 1

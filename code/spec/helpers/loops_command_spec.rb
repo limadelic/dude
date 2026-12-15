@@ -16,10 +16,10 @@ describe Dude::Helpers::LoopsCommand do
   end
 
   describe '#rm' do
-    it 'prints each removed row' do
-      stub(remover).call([1]) { ['sent 1  nag  ping'] }
+    it 'removes the numbered loops' do
+      mock(remover).call([1])
 
-      expect { sut.rm('1') }.to output("sent 1  nag  ping\n").to_stdout
+      sut.rm('1')
     end
 
     it 'prints the error and exits 1' do
