@@ -168,22 +168,19 @@ describe Dude::Compact::Clean do
     end
 
     context 'when the reply has a LOCAL part' do
-      let(:full_local) do
-        "Riley: ship the parser\n## Rulings\n" \
-          "- the human, Nov 18: \"ship the parser\"\n"
-      end
+      let(:ruling) { '- the human, Nov 18: "ship the parser"' }
       let(:reply) do
         "#{first_id}\tR\t#{first_text}\n#{second_id}\t-\t#{second_text}\n" \
-          "=== LOCAL ===\n#{full_local}"
+          "=== LOCAL ===\nCUT Riley: ship the parser\nADD #{ruling}\n"
       end
 
       it 'returns the cleaned rows without the LOCAL part' do
         expect(sut.call(entries)).to eq(["RULING #{first_text}", second_text])
       end
 
-      it 'writes the full local the minion returned' do
+      it 'writes the local with the minion cuts and adds applied' do
         sut.call(entries)
-        expect(local_written).to eq([full_local])
+        expect(local_written).to eq(["## Rulings\n#{ruling}\n"])
       end
 
       context 'when the LOCAL part is blank' do

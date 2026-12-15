@@ -1,0 +1,97 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/compact/edits'
+
+describe Dude::Compact::Edits do
+  include RR::DSL
+
+  let(:sut) { described_class.new(path) }
+  let(:path) { '/zorb/CLAUDE.local.md' }
+  let(:local_text) do
+    "Riley: ship the parser\n## Rulings\n- the human, Nov 18: \"old\"\n"
+  end
+  let(:old_ruling) { '- the human, Nov 18: "old"' }
+  let(:new_ruling) { '- the human, Dec 1: "new"' }
+  let(:written) { [] }
+  let(:lines) { [] }
+
+  before do
+    stub(File).read(path) { local_text }
+    stub(File).write(path, anything) { |_, text| written << text }
+  end
+
+  def apply
+    sut.apply(lines)
+  end
+
+  describe '#apply' do
+    context 'when a CUT matches a line exactly' do
+      let(:lines) { ['CUT Riley: ship the parser'] }
+
+      it 'removes that line' do
+        apply
+        expect(written).to eq(["## Rulings\n#{old_ruling}\n"])
+      end
+    end
+
+    context 'when a CUT matches no line' do
+      let(:lines) { ['CUT Riley: ship it'] }
+
+      it 'writes nothing' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when the CUT line is there twice' do
+      let(:local_text) { "x\nx\n" }
+      let(:lines) { ['CUT x'] }
+
+      it 'removes one line only' do
+        apply
+        expect(written).to eq(["x\n"])
+      end
+    end
+
+    context 'when an ADD is given and the heading is there' do
+      let(:lines) { ["ADD #{new_ruling}"] }
+
+      it 'puts the ruling under the heading' do
+        apply
+        expect(written).to eq(
+          ["Riley: ship the parser\n## Rulings\n#{new_ruling}\n#{old_ruling}\n"]
+        )
+      end
+    end
+
+    context 'when an ADD is given and the heading is missing' do
+      let(:local_text) { "Riley: ship the parser\n" }
+      let(:lines) { ["ADD #{new_ruling}"] }
+
+      it 'adds the heading and the ruling at the end' do
+        apply
+        expect(written).to eq(
+          ["Riley: ship the parser\n## Rulings\n#{new_ruling}\n"]
+        )
+      end
+    end
+
+    context 'when the lines hold no CUT or ADD' do
+      let(:lines) { ['Riley: ship the parser', ''] }
+
+      it 'writes nothing' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when there is no local path' do
+      let(:path) { nil }
+      let(:lines) { ["ADD #{new_ruling}"] }
+
+      it 'writes nothing' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+  end
+end

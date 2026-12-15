@@ -1,6 +1,7 @@
 require 'json'
 require 'open3'
 require 'timeout'
+require_relative 'edits'
 require_relative 'minion'
 
 module Dude
@@ -17,12 +18,11 @@ module Dude
                "R when the human states a ruling or spec that the Local " \
                "does not have yet, else mark -. Reply with the same uuid " \
                "TAB R or - TAB cleaned message for each line. Then reply " \
-               "the line === LOCAL === and the FULL new CLAUDE.local.md: " \
-               "add each new ruling or spec under ## Rulings as " \
-               "- the human, <Mon D>: \"<text>\", and remove the lines " \
-               "that are stale, replaced by a newer ruling, or done. Keep " \
-               "the Riley line and the other lines as they are. Output " \
-               "only those lines."
+               "the line === LOCAL === and only the edits to the " \
+               "CLAUDE.local.md, one per line: CUT <exact existing line> " \
+               "for each line that is stale, replaced by a newer ruling, " \
+               "or done; ADD - the human, <Mon D>: \"<text>\" for each new " \
+               "ruling or spec marked R. Output nothing else after the marker."
       LOCAL_LABEL = 'Local:'
       ASKS_LABEL = 'Asks:'
       LOCAL_MARK = /^=== LOCAL ===\s*$/
@@ -70,13 +70,8 @@ module Dude
 
       def answer(out, fresh)
         asks, local = out.split(LOCAL_MARK, 2)
-        write(local) if local
+        Edits.new(@local).apply(local.to_s.lines)
         parse(asks.to_s, fresh)
-      end
-
-      def write(local)
-        text = local.strip
-        File.write(@local, "#{text}#{NEWLINE}") if @local && !text.empty?
       end
 
       def parse(out, fresh)
