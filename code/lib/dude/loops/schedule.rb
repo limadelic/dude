@@ -40,7 +40,7 @@ module Dude
       end
 
       def track(tasks, line)
-        return Carry.new(line).tasks if line.include?(Carry::MARK)
+        return Carry.new(line).tasks if Carry.carry?(line)
         return tasks unless line.include?('Cron')
 
         tasks.except(deleted_id(line))

@@ -27,7 +27,7 @@ module Dude
       private
 
       def step(line, tasks, pending)
-        if line.include?(Carry::MARK)
+        if Carry.carry?(line)
           tasks.replace(Carry.new(line).tasks)
         else
           items(line).each { |item| apply(item, tasks, pending) }

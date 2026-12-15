@@ -5,6 +5,13 @@ module Dude
     class Carry
       MARK = 'session_cron_carry'
 
+      def self.carry?(line)
+        line.include?(MARK) &&
+          JSON.parse(line).dig('attachment', 'type') == MARK
+      rescue JSON::ParserError
+        false
+      end
+
       def initialize(line)
         @line = line
       end

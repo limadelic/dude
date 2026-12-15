@@ -89,9 +89,13 @@ describe Dude::Loops::List do
     message(tool_use('toolu_del', 'CronDelete', { 'id' => id_task }))
   end
 
-  def parent_delete(id_task)
+  def parent_append(record)
     path = "#{jobs}/#{session}/parent-transcript.jsonl"
-    files[path] = "#{files[path]}\n#{JSON.generate(delete(id_task))}"
+    files[path] = "#{files[path]}\n#{JSON.generate(record)}"
+  end
+
+  def parent_delete(id_task)
+    parent_append(delete(id_task))
   end
 
   describe 'carry only' do
@@ -145,6 +149,34 @@ describe Dude::Loops::List do
 
     it 'lists only the carried cron' do
       expect(sut.call).to eq(["1  nag  Every 10 minutes  stay"])
+    end
+  end
+
+  describe 'quoted carry word in own transcript keeps the create' do
+    before do
+      job
+      transcript(
+        *create('b2b2b2b2', '*/15 * * * *', 'heartbeat'),
+        message('type' => 'text', 'text' => 'grep session_cron_carry')
+      )
+    end
+
+    it 'lists the created cron' do
+      expect(sut.call).to eq(['1  nag  Every 15 minutes  heartbeat'])
+    end
+  end
+
+  describe 'quoted carry word in parent transcript keeps the carry' do
+    before do
+      job
+      carry(task('146042a8', ten))
+      parent_append(
+        message('type' => 'text', 'text' => 'grep session_cron_carry')
+      )
+    end
+
+    it 'lists the carried cron' do
+      expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
     end
   end
 
