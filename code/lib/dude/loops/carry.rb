@@ -18,7 +18,7 @@ module Dude
 
       def tasks
         Array(JSON.parse(@line).dig('attachment', 'tasks')).to_h do |task|
-          [task['id'], task.slice('cron', 'prompt')]
+          [task['id'], task.slice('cron', 'prompt', 'recurring', 'createdAt')]
         end
       end
     end

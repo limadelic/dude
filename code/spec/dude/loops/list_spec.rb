@@ -4,7 +4,9 @@ require_relative '../../../lib/dude/loops/list'
 describe Dude::Loops::List do
   include RR::DSL
 
-  let(:sut) { described_class.new }
+  let(:now) { Time.utc(2026, 12, 14, 12) }
+  let(:day) { 86_400 }
+  let(:sut) { described_class.new(now) }
   let(:agents) { Object.new }
   let(:home) { '/fixture/home' }
   let(:jobs) { "#{home}/.claude/jobs" }
@@ -71,14 +73,18 @@ describe Dude::Loops::List do
     { 'type' => 'tool_result', 'tool_use_id' => tool, 'content' => reply }
   end
 
-  def create(id_task, cron, text = prompt)
+  def create(id_task, cron, text = prompt, created: now, recurring: true)
     tool = "toolu_#{id_task}"
-    input = { 'cron' => cron, 'prompt' => text, 'recurring' => true }
-    reply = "Scheduled recurring job #{id_task} (#{cron}). Next run: soon."
+    input = { 'cron' => cron, 'prompt' => text, 'recurring' => recurring }
     [
       message(tool_use(tool, 'CronCreate', input)),
-      message(tool_result(tool, reply))
+      created_result(tool, id_task, cron, created)
     ]
+  end
+
+  def created_result(tool, id_task, cron, created)
+    reply = "Scheduled recurring job #{id_task} (#{cron}). Next run: soon."
+    message(tool_result(tool, reply)).merge('timestamp' => created.utc.iso8601)
   end
 
   def own_carry(*tasks)
@@ -123,6 +129,51 @@ describe Dude::Loops::List do
           '2  nag  Every 15 minutes  heartbeat'
         ]
       )
+    end
+  end
+
+  describe 'recurring create 31 days old' do
+    before do
+      job
+      old = now - (31 * day)
+      transcript(*create('b2b2b2b2', '*/15 * * * *', 'heartbeat', created: old))
+    end
+
+    it 'lists nothing' do
+      expect(sut.call).to eq([])
+    end
+  end
+
+  describe 'recurring create 29 days old' do
+    before do
+      job
+      recent = now - (29 * day)
+      transcript(
+        *create(
+          'b2b2b2b2', '*/15 * * * *', 'heartbeat',
+          created: recent
+        )
+      )
+    end
+
+    it 'lists the create' do
+      expect(sut.call).to eq(['1  nag  Every 15 minutes  heartbeat'])
+    end
+  end
+
+  describe 'one-shot create 31 days old' do
+    before do
+      job
+      old = now - (31 * day)
+      oneshot = create(
+        'b2b2b2b2', '*/15 * * * *', 'heartbeat', created: old,
+        recurring: false
+      )
+      transcript(*oneshot)
+    end
+
+    it 'lists the create' do
+      expect(sut.call).to eq(['1  nag  Every 15 minutes  heartbeat'])
     end
   end
 

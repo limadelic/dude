@@ -6,6 +6,12 @@ require_relative 'schedule'
 module Dude
   module Loops
     class List
+      EXPIRY_MS = 30 * 24 * 60 * 60 * 1000
+
+      def initialize(now = Time.now)
+        @now = now
+      end
+
       def call
         table(rows)
       end
@@ -49,7 +55,14 @@ module Dude
       def tasks(dir, state)
         Schedule.new(dir, state['sessionId'], state['forkParentSessionId'])
           .call
+          .reject { |_id, task| expired?(task) }
           .uniq { |_id, task| task.values_at('cron', 'prompt') }
+      end
+
+      def expired?(task)
+        return false unless task['recurring'] && task['createdAt']
+
+        @now.to_i * 1000 - task['createdAt'] > EXPIRY_MS
       end
 
       def name(state)
