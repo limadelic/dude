@@ -4,6 +4,7 @@ require_relative '../compact/command'
 require_relative '../dom/sort'
 require_relative '../dom/fork'
 require_relative '../loops/list'
+require_relative '../loops/remove'
 
 module Dude
   module Helpers
@@ -109,6 +110,14 @@ module Dude
       desc "list", "List cron loops"
       def list
         puts Dude::Loops::List.new.call
+      end
+
+      desc "rm N [N ...]", "Remove cron loops by row number"
+      def rm(*numbers)
+        puts Dude::Loops::Remove.new(Dude::Loops::List.new.rows).call(numbers.map(&:to_i))
+      rescue Dude::Loops::Remove::Error => e
+        warn e.message
+        exit 1
       end
     end
 

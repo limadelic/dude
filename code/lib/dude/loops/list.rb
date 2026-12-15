@@ -7,8 +7,12 @@ module Dude
   module Loops
     class List
       def call
-        rows = live_loops.flat_map { |dir, state| rows_for(dir, state) }
-        table(rows.sort_by { |name, _text, _prompt, id| [name.to_s, id] })
+        table(rows)
+      end
+
+      def rows
+        found = live_loops.flat_map { |dir, state| rows_for(dir, state) }
+        found.sort_by { |name, _text, _prompt, id, _session| [name.to_s, id] }
       end
 
       private
@@ -38,7 +42,7 @@ module Dude
       def rows_for(dir, state)
         name = name(state)
         tasks(dir, state).map do |id, task|
-          [name, period(task), task['prompt'], id]
+          [name, period(task), task['prompt'], id, state['sessionId']]
         end
       end
 
@@ -63,7 +67,7 @@ module Dude
       def table(rows)
         index, name, period = widths(rows)
         pattern = "%-#{index}d  %-#{name}s  %-#{period}s  %s"
-        rows.each_with_index.map do |(label, text, prompt, _id), i|
+        rows.each_with_index.map do |(label, text, prompt, _id, _session), i|
           format(pattern, i + 1, label, text, prompt)
         end
       end
