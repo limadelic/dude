@@ -27,8 +27,6 @@ module Dude
         return "sent #{number}  #{row[0]}  #{row[2]}" if deliver(row[0], text)
 
         raise Error, "loops error: azor failed for #{number}"
-
-        "sent #{number}  #{row[0]}  #{row[2]}"
       end
 
       def deliver(session_name, text)
