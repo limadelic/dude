@@ -1,3 +1,5 @@
+require_relative 'compact/clean'
+
 module Dude
   class Compact
     HEADER = "The human's own words before this compaction, newest last:"
@@ -12,10 +14,17 @@ module Dude
 
     def call
       head = [@riley, HEADER].compact
-      head + within(newest_rows, LIMIT - units(head.join(NEWLINE))).reverse
+      budget = LIMIT - units(head.join(NEWLINE))
+      rows = within(newest_rows, budget).reverse
+      head + tidy(rows, budget)
     end
 
     private
+
+    def tidy(rows, budget)
+      cleaned = Clean.new(rows).call
+      cleaned.sum { |row| cost(row) } <= budget ? cleaned : rows
+    end
 
     def newest_rows
       @asks.sort_by(&:time).reverse.map { |ask| row(ask) }

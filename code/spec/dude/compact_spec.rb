@@ -30,6 +30,18 @@ describe Dude::Compact do
     ENV['TZ'] = saved
   end
 
+  before do
+    stub(Dude::Compact::Clean).new { |lines| cleaner_for(lines) }
+  end
+
+  let(:clean_result) { nil }
+
+  def cleaner_for(lines)
+    cleaner = Object.new
+    stub(cleaner).call { clean_result || lines }
+    cleaner
+  end
+
   def ask(time, text)
     fake_ask = Object.new
     stub(fake_ask).time { time }
@@ -60,6 +72,28 @@ describe Dude::Compact do
 
     it 'puts riley, header, then asks oldest first' do
       expect(sut.call).to eq(rows)
+    end
+
+    context 'when clean rewrites the body' do
+      let(:clean_result) { ['cleaned line'] }
+
+      it 'keeps riley and header first' do
+        expect(sut.call).to eq([riley, described_class::HEADER, 'cleaned line'])
+      end
+    end
+
+    context 'when clean rewrites the body past the cap' do
+      let(:clean_result) { [filler('blorp ', over_cap)] }
+
+      it 'falls back to the raw asks' do
+        expect(sut.call).to eq(rows)
+      end
+    end
+
+    it 'sends clean only the body rows' do
+      body_rows = rows.drop(head)
+      mock(Dude::Compact::Clean).new(body_rows) { cleaner_for(body_rows) }
+      sut.call
     end
 
     context 'when there is no riley line' do
