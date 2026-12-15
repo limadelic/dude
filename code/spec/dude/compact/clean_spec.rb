@@ -179,7 +179,9 @@ describe Dude::Compact::Clean do
 
       it 'writes the local with the minion cuts and adds applied' do
         sut.call(entries)
-        expect(local_written).to eq(["## Rulings\n#{ruling}\n"])
+        expect(local_written).to eq(
+          ["Riley: ship the parser\n## Rulings\n#{ruling}\n"]
+        )
       end
 
       context 'when the ADD names a later ask' do

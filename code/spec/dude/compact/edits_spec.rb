@@ -26,11 +26,31 @@ describe Dude::Compact::Edits do
 
   describe '#apply' do
     context 'when a CUT matches a line exactly' do
-      let(:lines) { ['CUT Riley: ship the parser'] }
+      let(:local_text) { "Riley: ship the parser\nship it\n" }
+      let(:lines) { ['CUT ship it'] }
 
       it 'removes that line' do
         apply
-        expect(written).to eq(["## Rulings\n#{old_ruling}\n"])
+        expect(written).to eq(["Riley: ship the parser\n"])
+      end
+    end
+
+    context 'when a CUT matches the riley line' do
+      let(:lines) { ['CUT Riley: ship the parser'] }
+
+      it 'leaves the riley line in place' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when a CUT matches the riley line and another line' do
+      let(:local_text) { "Riley: ship the parser\nship it\n" }
+      let(:lines) { ['CUT Riley: ship the parser', 'CUT ship it'] }
+
+      it 'removes the other line only' do
+        apply
+        expect(written).to eq(["Riley: ship the parser\n"])
       end
     end
 

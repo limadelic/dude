@@ -1,3 +1,5 @@
+require_relative 'riley'
+
 module Dude
   class Compact
     class Edits
@@ -12,6 +14,7 @@ module Dude
 
       def apply(lines, rulings)
         cuts = lines.filter_map { |line| line.strip[CUT, 1] }
+        cuts = cuts.reject { |cut| cut.match?(Riley::LINE) }
         adds = lines.filter_map { |line| ruling(line.strip[ADD, 1], rulings) }
         return if @path.nil? || (cuts + adds).empty?
 
