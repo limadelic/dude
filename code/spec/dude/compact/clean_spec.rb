@@ -6,18 +6,31 @@ require 'tmpdir'
 describe Dude::Compact::Clean do
   include RR::DSL
 
-  let(:sut) { described_class.new(lines) }
-  let(:lines) { [first_line, second_line] }
-  let(:first_line) { 'Nov 18 7:33 PM ship the parser on Monday' }
-  let(:second_line) { 'Nov 19 5:20 AM prepare the demo' }
-  let(:cleaned) { [first_line, second_line] }
+  let(:sut) { described_class.new(path) }
+  let(:path) { '/zorb/session.clean.json' }
+  let(:first_id) { 'id-first' }
+  let(:second_id) { 'id-second' }
+  let(:first_row) { 'Nov 18 7:33 PM ship the parser on Monday' }
+  let(:second_row) { 'Nov 19 5:20 AM prepare the demo' }
+  let(:entries) { [[first_id, first_row], [second_id, second_row]] }
+  let(:first_text) { 'Nov 18 7:33 PM ship the parser' }
+  let(:second_text) { 'Nov 19 5:20 AM prepare the demo now' }
+  let(:cache) { {} }
+  let(:cache_text) { JSON.generate(cache) }
+  let(:written) { [] }
   let(:command) { described_class::COMMAND }
   let(:directory) { Dir.tmpdir }
-  let(:input) { [described_class::PROMPT, *lines].join("\n") }
-  let(:run) { [cleaned.join("\n"), exit_status(true)] }
+  let(:reply) { "#{first_id}\t#{first_text}\n#{second_id}\t#{second_text}" }
+  let(:run) { [reply, exit_status(true)] }
+  let(:sent_lines) do
+    ["#{first_id}\t#{first_row}", "#{second_id}\t#{second_row}"]
+  end
+  let(:input) { [described_class::PROMPT, *sent_lines].join("\n") }
 
   before do
     stub(Open3).capture2 { run }
+    stub(File).read(path) { cache_text }
+    stub(File).write { |_, data| written << JSON.parse(data) }
   end
 
   def exit_status(success)
@@ -26,31 +39,108 @@ describe Dude::Compact::Clean do
     status
   end
 
+  describe '.cache' do
+    it 'names the cache file next to the transcript' do
+      cache = described_class.cache('/zorb/session.jsonl')
+      expect(cache).to eq('/zorb/session.clean.json')
+    end
+  end
+
   describe '#call' do
-    it 'returns the cleaned lines' do
-      expect(sut.call).to eq(cleaned)
+    it 'returns the cleaned rows in order' do
+      expect(sut.call(entries)).to eq([first_text, second_text])
     end
 
-    it 'runs claude with the prompt and lines on stdin' do
+    it 'runs claude with the prompt and uuid lines on stdin' do
       mock(Open3).capture2(*command, stdin_data: input, chdir: directory) do
         run
       end
-      sut.call
+      sut.call(entries)
+    end
+
+    it 'writes the new cleaned texts to the cache file' do
+      sut.call(entries)
+      expected = { first_id => first_text, second_id => second_text }
+      expect(written.last).to eq(expected)
+    end
+
+    context 'when the cache file already holds an old ask' do
+      let(:cache) { { 'id-old' => 'old text' } }
+
+      it 'keeps the old ask in the cache file' do
+        sut.call(entries)
+        expect(written.last).to include('id-old' => 'old text')
+      end
+
+      it 'adds the new asks to the cache file' do
+        sut.call(entries)
+        expect(written.last).to include(first_id => first_text)
+      end
+    end
+
+    context 'when the cache file is missing' do
+      let(:cache_text) { raise Errno::ENOENT }
+
+      it 'returns the cleaned rows' do
+        expect(sut.call(entries)).to eq([first_text, second_text])
+      end
+    end
+
+    context 'when the cache file is not JSON' do
+      let(:cache_text) { 'not json {{' }
+
+      it 'returns the cleaned rows' do
+        expect(sut.call(entries)).to eq([first_text, second_text])
+      end
+    end
+
+    context 'when every ask is cached' do
+      let(:cache) { { first_id => first_text, second_id => second_text } }
+
+      before do
+        dont_allow(Open3).capture2
+      end
+
+      it 'returns the cached texts without calling claude' do
+        expect(sut.call(entries)).to eq([first_text, second_text])
+      end
+    end
+
+    context 'when one ask is cached' do
+      let(:cache) { { first_id => 'cached first' } }
+      let(:sent_lines) { ["#{second_id}\t#{second_row}"] }
+      let(:reply) { "#{second_id}\t#{second_text}" }
+
+      it 'sends only the new ask to claude' do
+        mock(Open3).capture2(*command, stdin_data: input, chdir: directory) do
+          run
+        end
+        sut.call(entries)
+      end
+
+      it 'returns the cached text first and the cleaned text second' do
+        expect(sut.call(entries)).to eq(['cached first', second_text])
+      end
     end
 
     context 'when claude exits with a failure' do
-      let(:run) { [cleaned.join("\n"), exit_status(false)] }
+      let(:run) { [reply, exit_status(false)] }
 
-      it 'returns the raw lines' do
-        expect(sut.call).to eq(lines)
+      it 'returns the raw rows' do
+        expect(sut.call(entries)).to eq([first_row, second_row])
+      end
+
+      it 'writes nothing' do
+        sut.call(entries)
+        expect(written).to be_empty
       end
     end
 
     context 'when claude prints nothing' do
       let(:run) { ['', exit_status(true)] }
 
-      it 'returns the raw lines' do
-        expect(sut.call).to eq(lines)
+      it 'returns the raw rows' do
+        expect(sut.call(entries)).to eq([first_row, second_row])
       end
     end
 
@@ -59,20 +149,69 @@ describe Dude::Compact::Clean do
         stub(Timeout).timeout(described_class::TIMEOUT) { raise Timeout::Error }
       end
 
-      it 'returns the raw lines' do
-        expect(sut.call).to eq(lines)
+      it 'returns the raw rows' do
+        expect(sut.call(entries)).to eq([first_row, second_row])
+      end
+
+      it 'writes nothing' do
+        sut.call(entries)
+        expect(written).to be_empty
       end
     end
 
-    context 'when there are no lines' do
-      let(:lines) { [] }
+    context 'when the reply holds a uuid that was not sent' do
+      let(:reply) { "id-stranger\tblorp\n#{first_id}\t#{first_text}" }
+
+      it 'ignores that line' do
+        expect(sut.call(entries)).to eq([first_text, second_row])
+      end
+    end
+
+    context 'when the reply has no line for an ask' do
+      let(:reply) { "#{first_id}\t#{first_text}" }
+
+      it 'returns the raw row for that ask' do
+        expect(sut.call(entries)).to eq([first_text, second_row])
+      end
+
+      it 'does not store that ask' do
+        sut.call(entries)
+        expect(written.last).not_to have_key(second_id)
+      end
+    end
+
+    context 'when a reply line has an empty text' do
+      let(:reply) { "#{first_id}\t  \n#{second_id}\t#{second_text}" }
+
+      it 'returns the raw row for that ask' do
+        expect(sut.call(entries)).to eq([first_row, second_text])
+      end
+    end
+
+    context 'when the ask has no uuid' do
+      let(:entries) { [[nil, first_row]] }
+      let(:sent_lines) { ["\t#{first_row}"] }
+      let(:reply) { "\t#{first_text}" }
+
+      it 'returns the cleaned row' do
+        expect(sut.call(entries)).to eq([first_text])
+      end
+
+      it 'stores nothing' do
+        sut.call(entries)
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when there are no asks' do
+      let(:entries) { [] }
 
       before do
         dont_allow(Open3).capture2
       end
 
-      it 'returns no lines without calling claude' do
-        expect(sut.call).to eq([])
+      it 'returns no rows without calling claude' do
+        expect(sut.call(entries)).to eq([])
       end
     end
   end

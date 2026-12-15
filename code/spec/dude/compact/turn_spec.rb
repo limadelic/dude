@@ -232,4 +232,12 @@ describe Dude::Compact::Turn do
       expect(sut.time).to eq(Time.utc(2026, 11, 18, 14, 3, 0))
     end
   end
+
+  describe '#uuid' do
+    it 'returns the entry uuid' do
+      entry['uuid'] = 'zorb-uuid'
+
+      expect(sut.uuid).to eq('zorb-uuid')
+    end
+  end
 end

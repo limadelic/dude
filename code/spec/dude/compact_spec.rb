@@ -4,7 +4,8 @@ require_relative '../../lib/dude/compact'
 describe Dude::Compact do
   include RR::DSL
 
-  let(:sut) { described_class.new(riley, asks) }
+  let(:sut) { described_class.new(riley, asks, clean) }
+  let(:clean) { Object.new }
   let(:riley) { 'riley: ship the parser' }
   let(:asks) { [later, earlier] }
   let(:earlier) { ask(early_time, 'ship the parser on Monday') }
@@ -30,23 +31,22 @@ describe Dude::Compact do
     ENV['TZ'] = saved
   end
 
-  before do
-    stub(Dude::Compact::Clean).new { |lines| cleaner_for(lines) }
-  end
-
   let(:clean_result) { nil }
 
-  def cleaner_for(lines)
-    cleaner = Object.new
-    stub(cleaner).call { clean_result || lines }
-    cleaner
+  before do
+    stub(clean).call { |entries| clean_result || entries.map(&:last) }
   end
 
   def ask(time, text)
     fake_ask = Object.new
     stub(fake_ask).time { time }
     stub(fake_ask).text { text }
+    stub(fake_ask).uuid { "id-#{time.to_i}" }
     fake_ask
+  end
+
+  def id_of(time)
+    "id-#{time.to_i}"
   end
 
   def units(text)
@@ -90,10 +90,25 @@ describe Dude::Compact do
       end
     end
 
-    it 'sends clean only the body rows' do
-      body_rows = rows.drop(head)
-      mock(Dude::Compact::Clean).new(body_rows) { cleaner_for(body_rows) }
+    it 'sends clean only the body rows with their uuids' do
+      body = [
+        [id_of(early_time), rows[2]],
+        [id_of(late_time), rows[3]]
+      ]
+      mock(clean).call(body) { body.map(&:last) }
       sut.call
+    end
+
+    context 'when the newest ask is cut to fit' do
+      let(:huge) { ask(late_time, filler('blorp ', over_cap)) }
+      let(:asks) { [huge] }
+
+      it 'sends the cut ask with no uuid' do
+        sent = nil
+        stub(clean).call { |entries| sent = entries; entries.map(&:last) }
+        sut.call
+        expect(sent.map(&:first)).to eq([nil])
+      end
     end
 
     context 'when there is no riley line' do

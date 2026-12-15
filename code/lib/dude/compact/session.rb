@@ -1,6 +1,7 @@
 require 'json'
 require_relative '../compact'
 require_relative 'agents'
+require_relative 'clean'
 require_relative 'transcript'
 require_relative 'riley'
 
@@ -15,10 +16,14 @@ module Dude
 
       def call
         asks = transcript.asks
-        Compact.new(riley, asks).call
+        Compact.new(riley, asks, clean).call
       end
 
       private
+
+      def clean
+        Clean.new(Clean.cache(path))
+      end
 
       def transcript
         raise Transcript::Error, NONE unless path && File.file?(path)

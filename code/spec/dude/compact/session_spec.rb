@@ -19,6 +19,7 @@ describe Dude::Compact::Session do
   let(:riley) { Object.new }
   let(:ask) { Object.new }
   let(:compact) { Object.new }
+  let(:clean) { Object.new }
   let(:rows) { [line, 'header', 'Nov 18 7:33 PM blorp'] }
   let(:message) { 'compact error: no transcript' }
 
@@ -30,7 +31,8 @@ describe Dude::Compact::Session do
     stub(agents).by_session(session_id) { row }
     stub(Dude::Compact::Riley).new('frumble', '/proj') { riley }
     stub(riley).line { line }
-    stub(Dude::Compact).new(line, [ask]) { compact }
+    stub(Dude::Compact::Clean).new('/home/zorb/.claude/projects/proj/zorb-session.clean.json') { clean }
+    stub(Dude::Compact).new(line, [ask], clean) { compact }
     stub(compact).call { rows }
     dont_allow(File).write
     dont_allow(IO).write
@@ -72,6 +74,7 @@ describe Dude::Compact::Session do
       before do
         stub(File).file?(expanded) { true }
         stub(Dude::Compact::Transcript).new(path: expanded) { transcript }
+        stub(Dude::Compact::Clean).new(File.expand_path('~/zorb-session.clean.json')) { clean }
       end
 
       it 'returns the compact of the expanded transcript' do

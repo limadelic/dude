@@ -1,5 +1,3 @@
-require_relative 'compact/clean'
-
 module Dude
   class Compact
     HEADER = "The human's own words before this compaction, newest last:"
@@ -7,36 +5,37 @@ module Dude
     LIMIT = 10_000
     NEWLINE = "\n"
 
-    def initialize(riley, asks)
+    def initialize(riley, asks, clean)
       @riley = riley
       @asks = asks
+      @clean = clean
     end
 
     def call
       head = [@riley, HEADER].compact
       budget = LIMIT - units(head.join(NEWLINE))
-      rows = within(newest_rows, budget).reverse
-      head + tidy(rows, budget)
+      entries = within(newest_entries, budget).reverse
+      head + tidy(entries, budget)
     end
 
     private
 
-    def tidy(rows, budget)
-      cleaned = Clean.new(rows).call
-      cleaned.sum { |row| cost(row) } <= budget ? cleaned : rows
+    def tidy(entries, budget)
+      cleaned = @clean.call(entries)
+      cleaned.sum { |row| cost(row) } <= budget ? cleaned : entries.map(&:last)
     end
 
-    def newest_rows
-      @asks.sort_by(&:time).reverse.map { |ask| row(ask) }
+    def newest_entries
+      @asks.sort_by(&:time).reverse.map { |ask| [ask.uuid, row(ask)] }
     end
 
-    def within(rows, budget)
+    def within(entries, budget)
       used = 0
-      kept = rows.take_while { |row| (used += cost(row)) <= budget }
-      return kept unless kept.empty?
-      return [] unless rows.any?
+      kept = entries.take_while { |(_, row)| (used += cost(row)) <= budget }
+      return kept if kept.any? || entries.empty?
 
-      [cut(rows.first, budget - 1)].reject(&:empty?)
+      text = cut(entries.first.last, budget - 1)
+      text.empty? ? [] : [[nil, text]]
     end
 
     def cost(row)

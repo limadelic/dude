@@ -13,6 +13,8 @@ describe Dude::Compact::Silo do
   let(:riley) { Object.new }
   let(:compact) { Object.new }
   let(:ask) { Object.new }
+  let(:clean) { Object.new }
+  let(:path) { '/zorb/zorb-session.jsonl' }
   let(:rows) { ['riley: ship the parser', 'header', 'Nov 18 7:33 PM blorp'] }
 
   before do
@@ -20,9 +22,11 @@ describe Dude::Compact::Silo do
     stub(agents).find { row }
     stub(Dude::Compact::Transcript).new('zorb-session') { transcript }
     stub(transcript).asks { [ask] }
+    stub(transcript).find { path }
+    stub(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json') { clean }
     stub(Dude::Compact::Riley).new(silo, cwd) { riley }
     stub(riley).line { 'riley: ship the parser' }
-    stub(Dude::Compact).new('riley: ship the parser', [ask]) { compact }
+    stub(Dude::Compact).new('riley: ship the parser', [ask], clean) { compact }
     stub(compact).call { rows }
   end
 
