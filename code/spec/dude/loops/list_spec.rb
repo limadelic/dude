@@ -177,6 +177,23 @@ describe Dude::Loops::List do
     end
   end
 
+  describe 'create without recurring key 31 days old' do
+    before do
+      job
+      old = now - (31 * day)
+      input = { 'cron' => '*/15 * * * *', 'prompt' => 'heartbeat' }
+      tool = 'toolu_b2b2b2b2'
+      transcript(
+        message(tool_use(tool, 'CronCreate', input)),
+        created_result(tool, 'b2b2b2b2', '*/15 * * * *', old)
+      )
+    end
+
+    it 'lists nothing, an omitted recurring counts as recurring' do
+      expect(sut.call).to eq([])
+    end
+  end
+
   describe 'create and delete' do
     before do
       job
