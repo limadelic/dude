@@ -6,7 +6,7 @@ describe Dude::Compact::Local do
 
   let(:sut) { described_class.new(name, cwd) }
   let(:name) { 'frumble' }
-  let(:cwd) { '/proj' }
+  let(:cwd) { '/proj/frumble' }
   let(:root_local) { "#{cwd}/CLAUDE.local.md" }
   let(:silos_local) { "#{cwd}/silos/frumble/CLAUDE.local.md" }
   let(:claude_local) { "#{cwd}/.claude/silos/frumble/CLAUDE.local.md" }
@@ -107,6 +107,16 @@ describe Dude::Compact::Local do
       let(:files) { [root_local, indexed_local] }
 
       it_behaves_like 'a found local'
+    end
+
+    context 'when the name is not the silo whose home is the cwd' do
+      let(:name) { 'nag' }
+      let(:cwd) { '/proj/silo' }
+      let(:files) { [root_local] }
+
+      it 'returns nil without the cwd local' do
+        expect(sut.path).to be_nil
+      end
     end
 
     context 'when the name is a fork with no local' do

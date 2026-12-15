@@ -50,11 +50,15 @@ module Dude
       end
 
       def silo_paths
-        dirs.map { |dir| File.join(dir, ROOT) }
+        [home_path, *dirs.map { |dir| File.join(dir, ROOT) }]
+      end
+
+      def home_path
+        File.join(@cwd, ROOT) if File.basename(@cwd) == base
       end
 
       def dirs
-        [@cwd, silos_dir, claude_silos_dir]
+        [silos_dir, claude_silos_dir]
       end
 
       def silos_dir
