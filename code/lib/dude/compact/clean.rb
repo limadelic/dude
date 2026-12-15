@@ -3,33 +3,18 @@ require 'open3'
 require 'timeout'
 require_relative 'edits'
 require_relative 'minion'
+require_relative 'prompt'
 require_relative 'ruling'
 
 module Dude
   class Compact
     class Clean
-      PROMPT = "Clean these messages. Remove swearing and useless asks " \
-               "(insults with no content, 'wake up', a bare '?', 'Read " \
-               "your previous response.', 'KLD: TL;DR.', 'Then what " \
-               "sense does this make?', 'Ok, too much.'). Drop such an " \
-               "ask: reply with an empty text for it. Fix speech-to-text " \
-               "spelling. Keep each message's meaning. The Local block is " \
-               "the silo's CLAUDE.local.md. Each input line is N TAB " \
-               "message, N the ask's index. Mark R when the human states " \
-               "a ruling or spec that the Local does not have yet, else " \
-               "mark -. Reply with the same N TAB R or - TAB cleaned " \
-               "message for each line. Then reply the line === LOCAL === " \
-               "and only the edits to the CLAUDE.local.md, one per line: " \
-               "CUT <exact existing line> for each line that is stale, " \
-               "replaced by a newer ruling, or done; ADD N for each new " \
-               "ruling or spec marked R, N the ask's index. Output " \
-               "nothing else after the marker."
       LOCAL_LABEL = 'Local:'
       ASKS_LABEL = 'Asks:'
       LOCAL_MARK = /^=== LOCAL ===\s*$/
       RULING = 'RULING '
       STAMP = /\A[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M /
-      TIMEOUT = 300
+      TIMEOUT = 280
       TAB = "\t"
 
       def self.cache(transcript)
@@ -100,7 +85,7 @@ module Dude
         lines = fresh.map.with_index(1) do |(_, row), number|
           "#{number}#{TAB}#{ask(row)}"
         end
-        [PROMPT, LOCAL_LABEL, local_text, ASKS_LABEL, *lines].join("\n")
+        [Prompt::PROMPT, LOCAL_LABEL, local_text, ASKS_LABEL, *lines].join("\n")
       end
 
       def local_text

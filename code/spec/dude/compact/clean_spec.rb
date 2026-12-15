@@ -33,7 +33,7 @@ describe Dude::Compact::Clean do
   let(:run) { [reply, exit_status(true)] }
   let(:sent_lines) { ["1\tship the parser on Monday", "2\tprepare the demo"] }
   let(:input) do
-    [described_class::PROMPT, 'Local:', local_text, 'Asks:', *sent_lines]
+    [Dude::Compact::Prompt::PROMPT, 'Local:', local_text, 'Asks:', *sent_lines]
       .join("\n")
   end
 
