@@ -3,6 +3,7 @@ module Dude
     class Local
       FORK = /\s*⑂\s*(.+)\z/
       DOM = /\A[^.]+\./
+      ROOT = 'CLAUDE.local.md'
 
       def initialize(name, cwd)
         @name = name
@@ -10,7 +11,7 @@ module Dude
       end
 
       def path
-        paths.find { |candidate| File.exist?(candidate) }
+        found(fork ? fork_paths : silo_paths)
       end
 
       def base
@@ -19,8 +20,37 @@ module Dude
 
       private
 
-      def paths
-        dirs.map { |dir| File.join(dir, file) }
+      def fork
+        @name[FORK, 1]
+      end
+
+      def fork_paths
+        [own_fork_path, indexed_fork_path]
+      end
+
+      def own_fork_path
+        File.join(@cwd, "CLAUDE.local.#{fork}.md")
+      end
+
+      def indexed_fork_path
+        entry = index[/^- #{Regexp.escape(fork)}: (.+)$/, 1]
+        File.expand_path(entry.strip, @cwd) if entry
+      end
+
+      def index
+        File.exist?(root_path) ? File.read(root_path) : ''
+      end
+
+      def root_path
+        File.join(@cwd, ROOT)
+      end
+
+      def found(candidates)
+        candidates.compact.find { |candidate| File.exist?(candidate) }
+      end
+
+      def silo_paths
+        dirs.map { |dir| File.join(dir, ROOT) }
       end
 
       def dirs
@@ -33,11 +63,6 @@ module Dude
 
       def claude_silos_dir
         File.join(@cwd, '.claude', 'silos', base)
-      end
-
-      def file
-        fork = @name[FORK, 1]
-        fork ? "CLAUDE.local.#{fork}.md" : 'CLAUDE.local.md'
       end
     end
   end
