@@ -61,8 +61,14 @@ module Dude
       def answer(out, fresh)
         asks, local = out.split(LOCAL_MARK, 2)
         learned = parse(asks.to_s, fresh)
-        Edits.new(@local).apply(local.to_s.lines, Ruling.lines(fresh, learned))
+        apply_edits(local.to_s, fresh, learned)
         learned
+      end
+
+      def apply_edits(local, fresh, learned)
+        rulings = Ruling.lines(fresh, learned)
+        raws = fresh.map { |_, row| ask(row) }
+        Edits.new(@local).apply(local.lines, rulings, raws)
       end
 
       def parse(out, fresh)

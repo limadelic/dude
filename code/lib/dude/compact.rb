@@ -12,13 +12,17 @@ module Dude
     end
 
     def call
-      head = [@riley, HEADER].compact
       budget = LIMIT - units(head.join(NEWLINE))
       entries = within(newest_entries, budget).reverse
-      head + tidy(entries, budget)
+      body = tidy(entries, budget)
+      head + body
     end
 
     private
+
+    def head
+      [@riley.line, HEADER].compact
+    end
 
     def tidy(entries, budget)
       cleaned = @clean.call(entries)

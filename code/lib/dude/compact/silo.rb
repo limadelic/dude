@@ -17,7 +17,7 @@ module Dude
       def call
         row = Agents.new(@name).find
         transcript = Transcript.new(row['sessionId'])
-        riley = Riley.new(@name, row['cwd']).line
+        riley = Riley.new(local(row))
         Compact.new(riley, transcript.asks, clean(row, transcript)).call
       end
 

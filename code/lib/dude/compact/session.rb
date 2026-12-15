@@ -20,7 +20,7 @@ module Dude
       def call
         asks = transcript.asks
         row = Agents.new.by_session(hook['session_id'])
-        Compact.new(riley(row), asks, clean(row)).call
+        Compact.new(Riley.new(local(row)), asks, clean(row)).call
       end
 
       private
@@ -37,12 +37,6 @@ module Dude
         return @local if @local
 
         Local.new(row['name'], row['cwd']).path if known?(row)
-      end
-
-      def riley(row)
-        return unless known?(row)
-
-        Riley.new(row['name'], row['cwd']).line
       end
 
       def known?(row)

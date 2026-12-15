@@ -35,24 +35,20 @@ describe Dude::Compact::Session do
     stub(transcript).asks { [ask] }
     stub(Dude::Compact::Agents).new { agents }
     stub(agents).by_session(session_id) { row }
-    stub(Dude::Compact::Riley).new('frumble', '/proj') { riley }
+    stub(Dude::Compact::Riley).new(local) { riley }
     stub(riley).line { line }
     stub(Dude::Compact::Local).new('frumble', '/proj') { local_finder }
     stub(local_finder).path { local }
     stub(Dude::Compact::Clean).new(clean_path, local, anything) { clean }
-    stub(Dude::Compact).new(line, [ask], clean) { compact }
+    stub(Dude::Compact).new(riley, [ask], clean) { compact }
     stub(compact).call { rows }
     dont_allow(File).write
     dont_allow(IO).write
     dont_allow(File).open
   end
 
-  shared_examples 'a session without a riley' do
+  shared_examples 'a session without a local' do
     let(:local) { nil }
-
-    before do
-      dont_allow(Dude::Compact::Riley).new
-    end
 
     it 'returns the compact without a riley' do
       expect(sut.call).to eq(rows)
@@ -130,21 +126,21 @@ describe Dude::Compact::Session do
       let(:row) { nil }
       let(:line) { nil }
 
-      it_behaves_like 'a session without a riley'
+      it_behaves_like 'a session without a local'
     end
 
     context 'when the session row has no name' do
       let(:row) { { 'sessionId' => session_id, 'cwd' => '/proj' } }
       let(:line) { nil }
 
-      it_behaves_like 'a session without a riley'
+      it_behaves_like 'a session without a local'
     end
 
     context 'when the session row has no cwd' do
       let(:row) { { 'name' => 'frumble', 'sessionId' => session_id } }
       let(:line) { nil }
 
-      it_behaves_like 'a session without a riley'
+      it_behaves_like 'a session without a local'
     end
   end
 end

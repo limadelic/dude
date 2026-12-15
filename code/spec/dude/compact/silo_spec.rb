@@ -29,9 +29,9 @@ describe Dude::Compact::Silo do
     stub(Dude::Compact::Local).new(silo, cwd) { local_finder }
     stub(local_finder).path { local }
     stub(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json', local, anything) { clean }
-    stub(Dude::Compact::Riley).new(silo, cwd) { riley }
+    stub(Dude::Compact::Riley).new(local) { riley }
     stub(riley).line { 'riley: ship the parser' }
-    stub(Dude::Compact).new('riley: ship the parser', [ask], clean) { compact }
+    stub(Dude::Compact).new(riley, [ask], clean) { compact }
     stub(compact).call { rows }
   end
 

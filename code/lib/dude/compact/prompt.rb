@@ -21,7 +21,11 @@ module Dude
                "and only the edits to the CLAUDE.local.md, one per line: " \
                "CUT <exact existing line> for each line that is stale, " \
                "replaced by a newer ruling, or done; ADD N for each new " \
-               "ruling or spec marked R, N the ask's index. Output " \
+               "ruling or spec marked R, N the ask's index. RILEY N when " \
+               "ask N sets a new riley (the human says 'riley', or clearly " \
+               "names the one main thing to work on). RILEY+ N when ask N " \
+               "adds an order to the current riley. At most one RILEY " \
+               "line. Asks without a riley give no RILEY line. Output " \
                "nothing else after the marker."
     end
   end

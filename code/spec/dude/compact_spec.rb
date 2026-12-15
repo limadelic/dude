@@ -4,7 +4,8 @@ require_relative '../../lib/dude/compact'
 describe Dude::Compact do
   include RR::DSL
 
-  let(:sut) { described_class.new(riley, asks, clean) }
+  let(:sut) { described_class.new(source, asks, clean) }
+  let(:source) { Object.new }
   let(:clean) { Object.new }
   let(:riley) { 'riley: ship the parser' }
   let(:asks) { [later, earlier] }
@@ -34,7 +35,25 @@ describe Dude::Compact do
   let(:clean_result) { nil }
 
   before do
+    stub(source).line { riley }
     stub(clean).call { |entries| clean_result || entries.map(&:last) }
+  end
+
+  context 'when the clean sets a new riley' do
+    let(:new_riley) { 'riley: ship the demo' }
+
+    before do
+      current = riley
+      stub(source).line { current }
+      stub(clean).call do |entries|
+        current = new_riley
+        entries.map(&:last)
+      end
+    end
+
+    it 'puts the riley read after the clean first' do
+      expect(sut.call.first).to eq(new_riley)
+    end
   end
 
   def ask(time, text)

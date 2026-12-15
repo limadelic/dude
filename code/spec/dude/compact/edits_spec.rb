@@ -14,6 +14,7 @@ describe Dude::Compact::Edits do
   let(:written) { [] }
   let(:lines) { [] }
   let(:rulings) { [new_ruling] }
+  let(:asks) { ['ship the demo, you know'] }
 
   before do
     stub(File).read(path) { local_text }
@@ -21,7 +22,7 @@ describe Dude::Compact::Edits do
   end
 
   def apply
-    sut.apply(lines, rulings)
+    sut.apply(lines, rulings, asks)
   end
 
   describe '#apply' do
@@ -67,12 +68,12 @@ describe Dude::Compact::Edits do
       let(:local_text) { "notes\n## Rulings\n- the human, Nov 18: \"old\"\n" }
 
       it 'does not cut a riley CUT' do
-        sut.apply(['CUT Riley: ship it'], rulings)
+        sut.apply(['CUT Riley: ship it'], rulings, asks)
         expect(written).to be_empty
       end
 
       it 'adds only the ruling' do
-        sut.apply(['ADD 1', 'CUT Riley: ship it'], rulings)
+        sut.apply(['ADD 1', 'CUT Riley: ship it'], rulings, asks)
         expect(written).to eq(
           ["notes\n## Rulings\n#{new_ruling}\n#{old_ruling}\n"]
         )
@@ -137,6 +138,94 @@ describe Dude::Compact::Edits do
       it 'writes nothing' do
         apply
         expect(written).to be_empty
+      end
+    end
+
+    context 'when RILEY names an ask' do
+      let(:lines) { ['RILEY 1'] }
+
+      it 'replaces the riley line with the raw ask text' do
+        apply
+        expect(written).to eq(
+          ["- Riley: ship the demo, you know\n## Rulings\n#{old_ruling}\n"]
+        )
+      end
+
+      context 'when the raw ask has a line break' do
+        let(:asks) { ["ship the demo\nnow"] }
+
+        it 'joins the lines with a space' do
+          apply
+          expect(written.first).to start_with("- Riley: ship the demo now\n")
+        end
+      end
+
+      context 'when the local has no riley line' do
+        let(:local_text) { "notes\n## Rulings\n#{old_ruling}\n" }
+
+        it 'inserts the riley line first' do
+          apply
+          expect(written).to eq(
+            [
+              "- Riley: ship the demo, you know\nnotes\n## Rulings\n" \
+                           "#{old_ruling}\n"
+            ]
+          )
+        end
+      end
+
+      context 'when the local has no riley line and a title' do
+        let(:local_text) { "# Dude\nnotes\n" }
+
+        it 'inserts the riley line after the title' do
+          apply
+          expect(written).to eq(
+            ["# Dude\n- Riley: ship the demo, you know\nnotes\n"]
+          )
+        end
+      end
+    end
+
+    context 'when RILEY+ names an ask' do
+      let(:lines) { ['RILEY+ 1'] }
+
+      it 'appends the raw ask text to the riley line' do
+        apply
+        expect(written).to eq(
+          [
+            "Riley: ship the parser ship the demo, you know\n" \
+                       "## Rulings\n#{old_ruling}\n"
+          ]
+        )
+      end
+
+      context 'when the local has no riley line' do
+        let(:local_text) { "notes\n" }
+
+        it 'inserts the riley line with the raw ask text' do
+          apply
+          expect(written).to eq(["- Riley: ship the demo, you know\nnotes\n"])
+        end
+      end
+    end
+
+    context 'when RILEY names an index that does not exist' do
+      let(:lines) { ['RILEY 2'] }
+
+      it 'writes nothing' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when a CUT and a RILEY are both given' do
+      let(:lines) { ['CUT Riley: ship the parser', 'RILEY 1'] }
+
+      it 'replaces the riley line and keeps it' do
+        apply
+        expect(written).to eq(
+          ["- Riley: ship the demo, you know\n## Rulings\n#{old_ruling}\n"]
+        )
       end
     end
   end
