@@ -63,6 +63,22 @@ describe Dude::Compact::Edits do
       end
     end
 
+    context 'when the local has no riley line' do
+      let(:local_text) { "notes\n## Rulings\n- the human, Nov 18: \"old\"\n" }
+
+      it 'does not cut a riley CUT' do
+        sut.apply(['CUT Riley: ship it'], rulings)
+        expect(written).to be_empty
+      end
+
+      it 'adds only the ruling' do
+        sut.apply(['ADD 1', 'CUT Riley: ship it'], rulings)
+        expect(written).to eq(
+          ["notes\n## Rulings\n#{new_ruling}\n#{old_ruling}\n"]
+        )
+      end
+    end
+
     context 'when the CUT line is there twice' do
       let(:local_text) { "x\nx\n" }
       let(:lines) { ['CUT x'] }

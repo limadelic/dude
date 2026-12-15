@@ -117,6 +117,10 @@ describe Dude::Compact do
       it 'starts with the header' do
         expect(sut.call.first).to eq(described_class::HEADER)
       end
+
+      it 'has no riley line and no blank first line' do
+        expect(sut.call).to eq(rows.drop(1))
+      end
     end
 
     context 'when there are no asks' do
