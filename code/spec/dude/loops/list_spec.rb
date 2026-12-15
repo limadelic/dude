@@ -34,10 +34,11 @@ describe Dude::Loops::List do
     files.fetch(path) { raise Errno::ENOENT, path }.each_line(&block)
   end
 
-  def job(name: 'nag', kinds: ['session_cron'])
+  def job(name: 'nag', kinds: ['session_cron'], parent: nil)
     state = {
       'sessionId' => session,
       'name' => name,
+      'forkParentSessionId' => parent,
       'inFlight' => { 'kinds' => kinds }
     }
     files["#{jobs}/#{session}/state.json"] = JSON.generate(state)
@@ -109,7 +110,10 @@ describe Dude::Loops::List do
 
     it 'lists the carried cron and the created one' do
       expect(sut.call).to eq(
-        ["nag  Every 10 minutes  #{prompt}", 'nag  Every 15 minutes  heartbeat']
+        [
+          "nag  Every 10 minutes  #{prompt}",
+          'nag  Every 15 minutes  heartbeat'
+        ]
       )
     end
   end
@@ -122,6 +126,19 @@ describe Dude::Loops::List do
     end
 
     it 'lists nothing once the created cron is deleted' do
+      expect(sut.call).to eq([])
+    end
+  end
+
+  describe 'create and failed delete' do
+    before do
+      job
+      records = create('c7e638ea', '7 * * * *', 'heartbeat')
+      reply = "No scheduled job with id 'c7e638ea'"
+      transcript(*records, delete('c7e638ea'), tool_result('toolu_del', reply))
+    end
+
+    it 'lists nothing once the delete is sent' do
       expect(sut.call).to eq([])
     end
   end
@@ -145,6 +162,21 @@ describe Dude::Loops::List do
     end
 
     it 'drops only the deleted carried cron' do
+      expect(sut.call).to eq(["nag  Every 10 minutes  #{prompt}"])
+    end
+  end
+
+  describe 'carried cron deleted in the parent session transcript' do
+    let(:parent) { 'a938a3bf-b772-4249-a406-055e1fa1b83d' }
+
+    before do
+      job(parent: parent)
+      carry(task('146042a8', ten, 'gone'), task('fa5677c0', ten))
+      path = "#{projects}/-proj/#{parent}.jsonl"
+      files[path] = JSON.generate(delete('146042a8'))
+    end
+
+    it 'drops the deleted carried cron' do
       expect(sut.call).to eq(["nag  Every 10 minutes  #{prompt}"])
     end
   end

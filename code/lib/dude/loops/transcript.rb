@@ -18,7 +18,20 @@ module Dude
         tasks
       end
 
+      def drop(tasks)
+        File.foreach(@path) do |line|
+          deleted(line).each { |id| tasks.delete(id) }
+        end
+        tasks
+      end
+
       private
+
+      def deleted(line)
+        items(line)
+          .select { |item| item['name'] == 'CronDelete' }
+          .map { |item| item.dig('input', 'id') }
+      end
 
       def items(line)
         return [] unless line.match?(MARKER)

@@ -6,19 +6,27 @@ module Dude
     class Schedule
       CARRY = 'session_cron_carry'
 
-      def initialize(dir, session_id)
+      def initialize(dir, session_id, parent_id)
         @dir = dir
         @session_id = session_id
+        @parent_id = parent_id
       end
 
       def call
         tasks = carry
-        paths = Dir.glob("#{Dir.home}/.claude/projects/*/#{@session_id}.jsonl")
-        Transcript.new(paths.first).replay(tasks) if paths.any?
+        transcript(@session_id)&.replay(tasks)
+        transcript(@parent_id)&.drop(tasks)
         tasks.values.uniq
       end
 
       private
+
+      def transcript(id)
+        return unless id
+
+        path = Dir.glob("#{Dir.home}/.claude/projects/*/#{id}.jsonl").first
+        Transcript.new(path) if path
+      end
 
       def carry
         tasks = {}

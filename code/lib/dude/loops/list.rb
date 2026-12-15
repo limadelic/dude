@@ -37,9 +37,13 @@ module Dude
 
       def rows_for(dir, state)
         name = name(state)
-        Schedule.new(dir, state['sessionId']).call.map do |task|
+        schedule(dir, state).map do |task|
           [name, period(task), task['prompt']]
         end
+      end
+
+      def schedule(dir, state)
+        Schedule.new(dir, state['sessionId'], state['forkParentSessionId']).call
       end
 
       def name(state)
