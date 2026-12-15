@@ -97,7 +97,7 @@ describe Dude::Loops::List do
     end
 
     it 'lists the carried cron with its period in words and its prompt' do
-      expect(sut.call).to eq(["nag  Every 10 minutes  #{prompt}"])
+      expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
     end
   end
 
@@ -111,8 +111,8 @@ describe Dude::Loops::List do
     it 'lists the carried cron and the created one' do
       expect(sut.call).to eq(
         [
-          "nag  Every 10 minutes  #{prompt}",
-          'nag  Every 15 minutes  heartbeat'
+          "1  nag  Every 10 minutes  #{prompt}",
+          '2  nag  Every 15 minutes  heartbeat'
         ]
       )
     end
@@ -150,7 +150,7 @@ describe Dude::Loops::List do
     end
 
     it 'lists the same cron and prompt once' do
-      expect(sut.call).to eq(["nag  Every 10 minutes  #{prompt}"])
+      expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
     end
   end
 
@@ -162,7 +162,7 @@ describe Dude::Loops::List do
     end
 
     it 'drops only the deleted carried cron' do
-      expect(sut.call).to eq(["nag  Every 10 minutes  #{prompt}"])
+      expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
     end
   end
 
@@ -177,7 +177,24 @@ describe Dude::Loops::List do
     end
 
     it 'drops the deleted carried cron' do
-      expect(sut.call).to eq(["nag  Every 10 minutes  #{prompt}"])
+      expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
+    end
+  end
+
+  describe 'rows sorted by cron id' do
+    before do
+      job
+      carry(task('fa5677c0', ten, 'later'))
+      transcript(*create('0a0a0a0a', '*/15 * * * *', 'first'))
+    end
+
+    it 'numbers the rows by cron id, the same on every call' do
+      expected = [
+        '1  nag  Every 15 minutes  first',
+        '2  nag  Every 10 minutes  later'
+      ]
+      expect(sut.call).to eq(expected)
+      expect(sut.call).to eq(expected)
     end
   end
 
@@ -197,7 +214,7 @@ describe Dude::Loops::List do
     end
 
     it 'takes the name from claude agents --all' do
-      expect(sut.call).to eq(["sancho  Every 10 minutes  #{prompt}"])
+      expect(sut.call).to eq(["1  sancho  Every 10 minutes  #{prompt}"])
     end
   end
 

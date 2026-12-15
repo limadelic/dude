@@ -16,7 +16,7 @@ module Dude
         tasks = carry
         transcript(@session_id)&.replay(tasks)
         transcript(@parent_id)&.drop(tasks)
-        tasks.values.uniq
+        tasks
       end
 
       private

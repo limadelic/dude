@@ -8,7 +8,7 @@ module Dude
     class List
       def call
         rows = live_loops.flat_map { |dir, state| rows_for(dir, state) }
-        table(rows)
+        table(rows.sort_by { |name, _text, _prompt, id| [name.to_s, id] })
       end
 
       private
@@ -37,13 +37,15 @@ module Dude
 
       def rows_for(dir, state)
         name = name(state)
-        schedule(dir, state).map do |task|
-          [name, period(task), task['prompt']]
+        tasks(dir, state).map do |id, task|
+          [name, period(task), task['prompt'], id]
         end
       end
 
-      def schedule(dir, state)
-        Schedule.new(dir, state['sessionId'], state['forkParentSessionId']).call
+      def tasks(dir, state)
+        Schedule.new(dir, state['sessionId'], state['forkParentSessionId'])
+          .call
+          .uniq { |_id, task| task.values_at('cron', 'prompt') }
       end
 
       def name(state)
@@ -59,11 +61,19 @@ module Dude
       end
 
       def table(rows)
-        name_width = rows.map { |row| row[0].to_s.size }.max.to_i
-        period_width = rows.map { |row| row[1].size }.max.to_i
-        rows.map do |name, text, prompt|
-          format("%-#{name_width}s  %-#{period_width}s  %s", name, text, prompt)
+        index, name, period = widths(rows)
+        pattern = "%-#{index}d  %-#{name}s  %-#{period}s  %s"
+        rows.each_with_index.map do |(label, text, prompt, _id), i|
+          format(pattern, i + 1, label, text, prompt)
         end
+      end
+
+      def widths(rows)
+        [
+          rows.size.to_s.size,
+          rows.map { |row| row[0].to_s.size }.max.to_i,
+          rows.map { |row| row[1].size }.max.to_i
+        ]
       end
 
       def all_rows
