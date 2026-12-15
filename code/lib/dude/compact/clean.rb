@@ -8,27 +8,27 @@ module Dude
   class Compact
     class Clean
       PROMPT = "Clean these messages. Remove swearing and useless asks " \
-               "(insults with no content, 'wake up', a bare '?', 'Read your " \
-               "previous response.', 'KLD: TL;DR.', 'Then what sense does " \
-               "this make?', 'Ok, too much.'). Drop such an ask: reply " \
-               "with an empty text for it. " \
-               "Fix speech-to-text spelling. Keep each message's meaning " \
-               "and its timestamp. The Local block is the silo's " \
-               "CLAUDE.local.md. Each input line is uuid TAB message. Mark " \
-               "R when the human states a ruling or spec that the Local " \
-               "does not have yet, else mark -. Reply with the same uuid " \
-               "TAB R or - TAB cleaned message for each line. Then reply " \
-               "the line === LOCAL === and only the edits to the " \
-               "CLAUDE.local.md, one per line: CUT <exact existing line> " \
-               "for each line that is stale, replaced by a newer ruling, " \
-               "or done; ADD - the human, <Mon D>: \"<text>\" for each new " \
-               "ruling or spec marked R. Output nothing else after the marker."
+               "(insults with no content, 'wake up', a bare '?', 'Read " \
+               "your previous response.', 'KLD: TL;DR.', 'Then what " \
+               "sense does this make?', 'Ok, too much.'). Drop such an " \
+               "ask: reply with an empty text for it. Fix speech-to-text " \
+               "spelling. Keep each message's meaning. The Local block is " \
+               "the silo's CLAUDE.local.md. Each input line is N TAB " \
+               "message, N the ask's index. Mark R when the human states " \
+               "a ruling or spec that the Local does not have yet, else " \
+               "mark -. Reply with the same N TAB R or - TAB cleaned " \
+               "message for each line. Then reply the line === LOCAL === " \
+               "and only the edits to the CLAUDE.local.md, one per line: " \
+               "CUT <exact existing line> for each line that is stale, " \
+               "replaced by a newer ruling, or done; ADD - the human, " \
+               "<Mon D>: \"<text>\" for each new ruling or spec marked R. " \
+               "Output nothing else after the marker."
       LOCAL_LABEL = 'Local:'
       ASKS_LABEL = 'Asks:'
       LOCAL_MARK = /^=== LOCAL ===\s*$/
       RULING = 'RULING '
-      TIMEOUT = 120
-      NEWLINE = "\n"
+      STAMP = /\A[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M /
+      TIMEOUT = 300
       TAB = "\t"
 
       def self.cache(transcript)
@@ -53,12 +53,16 @@ module Dude
       private
 
       def text(cache, learned, uuid, row)
-        entry = cache.fetch(uuid) do
-          learned.fetch(uuid.to_s, { 'text' => row, 'ruling' => false })
-        end
-        return if entry['text'].to_s.empty?
+        found = cache.fetch(uuid) { learned.fetch(uuid.to_s, entry(ask(row))) }
+        body = ask(found['text'].to_s)
+        return if body.empty?
 
-        entry['ruling'] ? "#{RULING}#{entry['text']}" : entry['text']
+        line = "#{row.to_s[STAMP]}#{body}"
+        found['ruling'] ? "#{RULING}#{line}" : line
+      end
+
+      def ask(row)
+        row.to_s.sub(STAMP, '')
       end
 
       def replies(fresh)
@@ -75,11 +79,13 @@ module Dude
       end
 
       def parse(out, fresh)
-        sent = fresh.map { |uuid, _| uuid.to_s }
-        rows = out.lines.map { |line| line.chomp.split(TAB, 3) }
-        rows.select { |uuid, _| sent.include?(uuid) }.to_h do |uuid, flag, text|
-          [uuid, entry(text.to_s.strip, flag == 'R')]
-        end
+        out.lines.filter_map { |line| reply(line, fresh) }.to_h
+      end
+
+      def reply(line, fresh)
+        number, flag, body = line.chomp.split(TAB, 3)
+        slot = fresh[number.to_i - 1] if number.to_i.positive?
+        [slot.first.to_s, entry(body.to_s.strip, flag == 'R')] if slot
       end
 
       def run(fresh)
@@ -89,8 +95,10 @@ module Dude
       end
 
       def input(fresh)
-        lines = fresh.map { |uuid, row| "#{uuid}#{TAB}#{row}" }
-        [PROMPT, LOCAL_LABEL, local_text, ASKS_LABEL, *lines].join(NEWLINE)
+        lines = fresh.map.with_index(1) do |(_, row), number|
+          "#{number}#{TAB}#{ask(row)}"
+        end
+        [PROMPT, LOCAL_LABEL, local_text, ASKS_LABEL, *lines].join("\n")
       end
 
       def local_text
