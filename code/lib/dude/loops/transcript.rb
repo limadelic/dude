@@ -1,5 +1,4 @@
 require 'json'
-require 'time'
 require_relative 'carry'
 
 module Dude
@@ -31,7 +30,7 @@ module Dude
         if Carry.carry?(line)
           tasks.replace(Carry.new(line).tasks)
         else
-          items(line).each { |item| apply(item, tasks, pending, line) }
+          items(line).each { |item| apply(item, tasks, pending) }
         end
       end
 
@@ -50,10 +49,10 @@ module Dude
         []
       end
 
-      def apply(item, tasks, pending, line)
+      def apply(item, tasks, pending)
         case item['type']
         when 'tool_use' then use(item, tasks, pending)
-        when 'tool_result' then result(item, tasks, pending, line)
+        when 'tool_result' then result(item, tasks, pending)
         end
       end
 
@@ -65,18 +64,13 @@ module Dude
       end
 
       def create(item, pending)
-        pending[item['id']] = item['input'].slice('cron', 'prompt', 'recurring')
+        pending[item['id']] = item['input'].slice('cron', 'prompt')
       end
 
-      def result(item, tasks, pending, line)
+      def result(item, tasks, pending)
         task = pending.delete(item['tool_use_id'])
         id = item['content'].to_s[SCHEDULED, 1]
-        tasks[id] = task.merge('createdAt' => created(line)) if task && id
-      end
-
-      def created(line)
-        stamp = JSON.parse(line)['timestamp']
-        Time.iso8601(stamp).to_i * 1000 if stamp
+        tasks[id] = task if task && id
       end
     end
   end
