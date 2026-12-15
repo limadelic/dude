@@ -60,7 +60,7 @@ module Dude
       end
 
       def expired?(task)
-        return false if task['recurring'] == false || !task['createdAt']
+        return false unless task['recurring'] && task['createdAt']
 
         @now.to_i * 1000 - task['createdAt'] > EXPIRY_MS
       end
