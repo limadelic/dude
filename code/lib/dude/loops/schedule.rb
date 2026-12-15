@@ -1,11 +1,10 @@
 require 'json'
+require_relative 'carry'
 require_relative 'transcript'
 
 module Dude
   module Loops
     class Schedule
-      CARRY = 'session_cron_carry'
-
       def initialize(dir, session_id, parent_id)
         @dir = dir
         @session_id = session_id
@@ -41,15 +40,10 @@ module Dude
       end
 
       def track(tasks, line)
-        return carried(line) if line.include?(CARRY)
+        return Carry.new(line).tasks if line.include?(Carry::MARK)
         return tasks unless line.include?('Cron')
 
         tasks.except(deleted_id(line))
-      end
-
-      def carried(line)
-        tasks = Array(JSON.parse(line).dig('attachment', 'tasks'))
-        tasks.to_h { |task| [task['id'], task.slice('cron', 'prompt')] }
       end
 
       def deleted_id(line)

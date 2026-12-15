@@ -81,6 +81,10 @@ describe Dude::Loops::List do
     ]
   end
 
+  def own_carry(*tasks)
+    { 'attachment' => { 'type' => 'session_cron_carry', 'tasks' => tasks } }
+  end
+
   def delete(id_task)
     message(tool_use('toolu_del', 'CronDelete', { 'id' => id_task }))
   end
@@ -127,6 +131,40 @@ describe Dude::Loops::List do
 
     it 'lists nothing once the created cron is deleted' do
       expect(sut.call).to eq([])
+    end
+  end
+
+  describe 'own transcript carry drops a create it does not carry' do
+    before do
+      job
+      transcript(
+        *create('73671adc', '7 * * * *', 'heartbeat'),
+        own_carry(task('fd4f24f2', ten, 'stay'))
+      )
+    end
+
+    it 'lists only the carried cron' do
+      expect(sut.call).to eq(["1  nag  Every 10 minutes  stay"])
+    end
+  end
+
+  describe 'create after own transcript carry' do
+    before do
+      job
+      transcript(
+        *create('73671adc', '7 * * * *', 'heartbeat'),
+        own_carry(task('fd4f24f2', ten, 'stay')),
+        *create('b2b2b2b2', '*/15 * * * *', 'later')
+      )
+    end
+
+    it 'lists the carried cron and the cron created after it' do
+      expect(sut.call).to eq(
+        [
+          '1  nag  Every 15 minutes  later',
+          '2  nag  Every 10 minutes  stay'
+        ]
+      )
     end
   end
 

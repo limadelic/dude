@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'carry'
 
 module Dude
   module Loops
@@ -12,9 +13,7 @@ module Dude
 
       def replay(tasks)
         pending = {}
-        File.foreach(@path) do |line|
-          items(line).each { |item| apply(item, tasks, pending) }
-        end
+        File.foreach(@path) { |line| step(line, tasks, pending) }
         tasks
       end
 
@@ -26,6 +25,14 @@ module Dude
       end
 
       private
+
+      def step(line, tasks, pending)
+        if line.include?(Carry::MARK)
+          tasks.replace(Carry.new(line).tasks)
+        else
+          items(line).each { |item| apply(item, tasks, pending) }
+        end
+      end
 
       def deleted(line)
         items(line)
