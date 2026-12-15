@@ -26,6 +26,15 @@ describe Dude::Compact::Rulings do
       expect(appended).to eq(["#{heading}#{ruling_line}"])
     end
 
+    context 'when the ruling text starts with a colon stamp' do
+      let(:text) { 'Nov 18 7:33 PM: ship the parser' }
+
+      it 'appends the ruling without the stamp' do
+        sut.add(fresh, learned)
+        expect(appended).to eq(["#{heading}#{ruling_line}"])
+      end
+    end
+
     context 'when the heading is there' do
       let(:local_text) { "Riley: ship the parser\n## Rulings\n" }
 

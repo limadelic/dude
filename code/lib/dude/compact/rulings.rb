@@ -3,7 +3,7 @@ module Dude
     class Rulings
       HEADING = '## Rulings'
       DATE = /\A[A-Z][a-z]{2} \d{1,2}/
-      STAMP = /\A[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M /
+      STAMP = /\A[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M:? /
       NEWLINE = "\n"
 
       def initialize(local)
