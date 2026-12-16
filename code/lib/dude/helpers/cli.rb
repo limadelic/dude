@@ -116,7 +116,19 @@ module Dude
 
       desc "rm N [N ...]", "Remove cron loops by row number"
       def rm(*numbers)
-        Dude::Loops::Remove.new(Dude::Loops::List.new.rows).call(numbers.map(&:to_i))
+        clear(Dude::Loops::List.new.rows, numbers.map(&:to_i))
+      end
+
+      desc "off", "Remove every listed cron loop"
+      def off
+        rows = Dude::Loops::List.new.rows
+        clear(rows, (1..rows.size).to_a)
+      end
+
+      private
+
+      def clear(rows, numbers)
+        Dude::Loops::Remove.new(rows).call(numbers)
       rescue Dude::Loops::Remove::Error => e
         warn e.message
         exit 1
@@ -133,7 +145,19 @@ module Dude
 
       desc "rm N [N ...]", "Clear blocked jobs by row number"
       def rm(*numbers)
-        Dude::Nags::Remove.new(Dude::Nags::List.new.rows).call(numbers.map(&:to_i)).each { |line| puts line }
+        clear(Dude::Nags::List.new.rows, numbers.map(&:to_i))
+      end
+
+      desc "off", "Clear every listed blocked job"
+      def off
+        rows = Dude::Nags::List.new.rows
+        clear(rows, (1..rows.size).to_a)
+      end
+
+      private
+
+      def clear(rows, numbers)
+        Dude::Nags::Remove.new(rows).call(numbers).each { |line| puts line }
       rescue Dude::Nags::Remove::Error => e
         warn e.message
         exit 1
