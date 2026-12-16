@@ -59,6 +59,29 @@ describe Dude::Nags::Remove do
     end
   end
 
+  describe 'rm on a session waiting on a prompt (nag ⑂ sancho)' do
+    let(:rows) {
+      [
+        [
+          'nag ⑂ sancho', '1h', 'permission prompt: approve Bash: ls',
+          path, true
+        ],
+        ['alpha', '2d', 'waits', other, false]
+      ]
+    }
+    let(:attach) { ['nags: 1 waits on a prompt, attach to answer'] }
+
+    it 'prints the attach line and writes nothing for it' do
+      expect(sut.call([1])).to eq(attach)
+      expect(written).to eq({})
+    end
+
+    it 'still clears the other chosen rows with exit 0' do
+      expect(sut.call([1, 2])).to eq(attach)
+      expect(written.keys).to eq([other])
+    end
+  end
+
   describe 'rm 0' do
     it 'raises and writes nothing' do
       error = 'nags error: no nag 0'

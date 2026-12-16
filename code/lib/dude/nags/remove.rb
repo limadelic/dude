@@ -4,19 +4,22 @@ module Dude
   module Nags
     class Remove
       Error = Class.new(StandardError)
+      ATTACH = 'nags: %d waits on a prompt, attach to answer'
 
       def initialize(rows) = @rows = rows
 
       def call(numbers)
-        paths = numbers.map { |number| path_for(number) }
-        paths.each { |path| clear(path) }
+        picked = numbers.map { |number| [number, row_for(number)] }
+        waiting, blocked = picked.partition { |_number, row| row[4] }
+        blocked.each { |_number, row| clear(row[3]) }
+        waiting.map { |number, _row| format(ATTACH, number) }
       end
 
       private
 
-      def path_for(number)
+      def row_for(number)
         row = number.positive? && @rows[number - 1]
-        row ? row[3] : raise(Error, "nags error: no nag #{number}")
+        row ? row : raise(Error, "nags error: no nag #{number}")
       end
 
       def clear(path)

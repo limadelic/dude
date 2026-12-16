@@ -28,13 +28,14 @@ describe Dude::Nags::List do
   end
 
   def job(dir: 'a1b2c3d4', name: 'sonos', state: 'blocked',
-    updated_at: updated, detail: 'stuck')
+    updated_at: updated, detail: 'stuck', needs: nil)
     data = {
       'sessionId' => "#{dir}-4222-8333-444455556666",
       'state' => state,
       'name' => name,
       'updatedAt' => updated_at,
-      'detail' => detail
+      'detail' => detail,
+      'needs' => needs
     }
     files["#{jobs}/#{dir}/state.json"] = JSON.generate(data)
   end
@@ -60,6 +61,30 @@ describe Dude::Nags::List do
 
     it 'takes the name from claude agents' do
       expect(sut.call).to eq(['1  nag  1h  stuck'])
+    end
+  end
+
+  describe 'a session waiting on a prompt (nag ⑂ sancho)' do
+    let(:all_rows) {
+      [
+        {
+          'id' => 'a1b2c3d4', 'name' => 'nag ⑂ sancho', 'status' => 'waiting',
+          'waitingFor' => 'permission prompt', 'startedAt' => 1_797_444_536_150
+        }
+      ]
+    }
+
+    before do
+      job(
+        dir: 'a1b2c3d4', name: 'nag ⑂ sancho', state: 'working',
+        detail: 'Running sancho Checks tick', needs: 'approve Bash: ls'
+      )
+    end
+
+    it 'is listed with the prompt and the needs text' do
+      expect(sut.call).to eq(
+        ['1  nag ⑂ sancho  1h  permission prompt: approve Bash: ls']
+      )
     end
   end
 

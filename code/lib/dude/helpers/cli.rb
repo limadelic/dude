@@ -133,7 +133,7 @@ module Dude
 
       desc "rm N [N ...]", "Clear blocked jobs by row number"
       def rm(*numbers)
-        Dude::Nags::Remove.new(Dude::Nags::List.new.rows).call(numbers.map(&:to_i))
+        Dude::Nags::Remove.new(Dude::Nags::List.new.rows).call(numbers.map(&:to_i)).each { |line| puts line }
       rescue Dude::Nags::Remove::Error => e
         warn e.message
         exit 1

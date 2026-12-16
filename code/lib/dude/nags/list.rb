@@ -13,49 +13,85 @@ module Dude
       end
 
       def rows
-        blocked_jobs.sort_by { |name, _age, _detail, path| [name.to_s, path] }
+        nags.sort_by { |name, _age, _detail, path| [name.to_s, path] }
       end
 
       private
 
-      def blocked_jobs
-        job_states.select { |_path, state| state['state'] == 'blocked' }
-          .map { |path, state|
-          [
-            name(state), age(state), state['detail'].to_s,
-            path
-          ]
-        }
+      def nags
+        (blocked_paths | waiting_paths).map { |path| nag(path) }
       end
 
-      def job_states
-        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").filter_map do |path|
-          [path, JSON.parse(File.read(path))]
-        rescue JSON::ParserError
-          nil
-        end
+      def blocked_paths
+        job_states
+          .select { |_path, state| state['state'] == 'blocked' }
+          .map(&:first)
       end
 
-      def name(state)
-        state['name'] || listed_name(state['sessionId'])
+      def waiting_paths
+        all_rows
+          .select { |row| waiting?(row) }
+          .map { |row| job_path(row['id']) }
       end
 
-      def listed_name(session_id)
-        all_rows.find { |row| row['id'] == session_id.to_s[0, 8] }&.dig('name')
+      def nag(path)
+        state = read(path) || {}
+        row = row_for(path)
+        [
+          state['name'] || row&.dig('name'), age(state, row),
+          detail(state, row), path, waiting?(row)
+        ]
       end
 
-      def age(state)
-        seconds = Time.now - Time.iso8601(state['updatedAt'])
+      def detail(state, row)
+        return "#{row['waitingFor']}: #{state['needs']}" if waiting?(row)
+
+        state['detail'].to_s
+      end
+
+      def age(state, row)
+        seconds = Time.now - since(state, row)
         return "#{(seconds / DAY).to_i}d" if seconds >= DAY
         return "#{(seconds / HOUR).to_i}h" if seconds >= HOUR
 
         "#{(seconds / 60).to_i}m"
       end
 
+      def since(state, row)
+        return Time.iso8601(state['updatedAt']) if state['updatedAt']
+
+        Time.at(row['startedAt'] / 1000)
+      end
+
+      def waiting?(row)
+        row&.dig('status') == 'waiting'
+      end
+
+      def row_for(path)
+        all_rows.find { |row| row['id'] == File.basename(File.dirname(path)) }
+      end
+
+      def job_path(id)
+        "#{Dir.home}/.claude/jobs/#{id}/state.json"
+      end
+
+      def job_states
+        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").filter_map do |path|
+          state = read(path)
+          [path, state] if state
+        end
+      end
+
+      def read(path)
+        JSON.parse(File.read(path))
+      rescue JSON::ParserError, Errno::ENOENT
+        nil
+      end
+
       def table(rows)
         index, name, age = widths(rows)
         pattern = "%-#{index}d  %-#{name}s  %-#{age}s  %s"
-        rows.each_with_index.map do |(row_name, row_age, detail, _path), i|
+        rows.each_with_index.map do |(row_name, row_age, detail, *), i|
           format(pattern, i + 1, row_name, row_age, detail)
         end
       end
