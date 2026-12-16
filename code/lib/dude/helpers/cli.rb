@@ -5,6 +5,8 @@ require_relative '../dom/sort'
 require_relative '../dom/fork'
 require_relative '../loops/list'
 require_relative '../loops/remove'
+require_relative '../nags/list'
+require_relative '../nags/remove'
 
 module Dude
   module Helpers
@@ -116,6 +118,23 @@ module Dude
       def rm(*numbers)
         Dude::Loops::Remove.new(Dude::Loops::List.new.rows).call(numbers.map(&:to_i))
       rescue Dude::Loops::Remove::Error => e
+        warn e.message
+        exit 1
+      end
+    end
+
+    class NagsCommand < Thor
+      default_task :list
+
+      desc "list", "List blocked jobs"
+      def list
+        puts Dude::Nags::List.new.call
+      end
+
+      desc "rm N [N ...]", "Clear blocked jobs by row number"
+      def rm(*numbers)
+        Dude::Nags::Remove.new(Dude::Nags::List.new.rows).call(numbers.map(&:to_i))
+      rescue Dude::Nags::Remove::Error => e
         warn e.message
         exit 1
       end
@@ -247,5 +266,6 @@ module Dude
     end
 
     Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
+    Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
   end
 end
