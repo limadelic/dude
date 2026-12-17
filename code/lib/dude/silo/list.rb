@@ -11,6 +11,7 @@ module Dude
       end
 
       def call
+        @registry.load
         dom_lines = Dom::List.new(@registry).call.lines.map(&:chomp)
         @registry.doms.keys.zip(dom_lines).flat_map do |dom, line|
           [line, *silo_lines(dom)]
@@ -20,7 +21,8 @@ module Dude
       private
 
       def silo_lines(dom)
-        roster_names.select { |name| silo_of?(name, dom) && !fork?(name) }
+        roster_names.select { |name| silo_of?(name, dom) }
+          .reject { |name| attached_fork?(name) }
           .flat_map { |name| [row(name, 2), *fork_rows(name)] }
       end
 
@@ -46,8 +48,16 @@ module Dude
         name.include?(FORK_MARK)
       end
 
+      def parent_of(name)
+        name.split(FORK_MARK).first
+      end
+
       def fork_of?(name, parent)
-        fork?(name) && name.split(FORK_MARK).first == parent
+        fork?(name) && parent_of(name) == parent
+      end
+
+      def attached_fork?(name)
+        fork?(name) && @registry.roster.key?(parent_of(name))
       end
     end
   end
