@@ -203,30 +203,29 @@ describe Dude::Local::Block do
     end
   end
 
-  context 'when the silo local is missing' do
+  context 'when the session is a pimp idol with a silo dir' do
     before do
       session('pimp')
       FileUtils.mkdir_p("#{cwd}/.claude/silos/pimp")
     end
 
-    it 'does not lint the missing local' do
-      expect(Dude::Silo::Eli).not_to receive(:new)
-      block
-    end
-  end
+    context 'when the silo local is missing' do
+      before { expect(Dude::Silo::Eli).not_to receive(:new) }
 
-  context 'when the silo dir exists without a local' do
-    before do
-      session('pimp')
-      write("#{cwd}/CLAUDE.local.md", "root\n")
-      FileUtils.mkdir_p("#{cwd}/.claude/silos/pimp")
+      it 'does not lint the missing local' do
+        block
+      end
     end
 
-    it 'names the missing local in the silo dir' do
-      expect(block).to eq(
-        "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md " \
-          "(missing, create it).\n#{rules}"
-      )
+    context 'when the silo dir exists without a local' do
+      before { write("#{cwd}/CLAUDE.local.md", "root\n") }
+
+      it 'names the missing local in the silo dir' do
+        expect(block).to eq(
+          "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md " \
+            "(missing, create it).\n#{rules}"
+        )
+      end
     end
   end
 
