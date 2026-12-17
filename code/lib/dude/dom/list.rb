@@ -15,9 +15,9 @@ module Dude
         @agents = agents
       end
 
-      def call
+      def call(rows = @agents.rows('--all'))
         doms = @store.load
-        owners = owners(doms)
+        owners = owners(doms, rows)
         rows = doms.map { |dom| row(dom, owners.count(dom['name'])) }
         widths = widths(rows)
         rows.map { |cells| line(cells, widths) }.join("\n")
@@ -25,9 +25,9 @@ module Dude
 
       private
 
-      def owners(doms)
+      def owners(doms, rows)
         assignment = Assignment.new(doms)
-        @agents.rows('--all').map { |row| assignment.dom_of(row) }
+        rows.map { |row| assignment.dom_of(row) }
       end
 
       def widths(rows)

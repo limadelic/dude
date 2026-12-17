@@ -21,23 +21,24 @@ module Dude
 
       def call
         doms = @store.load
-        groups = rows_by_dom(doms)
-        (dom_blocks(doms, groups) + no_dom_block(groups)).join("\n")
+        rows = @agents.rows('--all')
+        groups = rows_by_dom(doms, rows)
+        (dom_blocks(doms, groups, rows) + no_dom_block(groups)).join("\n")
       end
 
       private
 
-      def rows_by_dom(doms)
+      def rows_by_dom(doms, rows)
         assignment = Dom::Assignment.new(doms)
-        @agents.rows('--all').group_by { |row| assignment.dom_of(row) }
+        rows.group_by { |row| assignment.dom_of(row) }
       end
 
-      def dom_lines
-        @dom_list.call.lines.map(&:chomp)
+      def dom_lines(rows)
+        @dom_list.call(rows).lines.map(&:chomp)
       end
 
-      def dom_blocks(doms, groups)
-        doms.zip(dom_lines).flat_map do |dom, line|
+      def dom_blocks(doms, groups, rows)
+        doms.zip(dom_lines(rows)).flat_map do |dom, line|
           [line, *silo_lines(groups.fetch(dom['name'], []))]
         end
       end
@@ -63,7 +64,7 @@ module Dude
       end
 
       def line(row, indent)
-        ' ' * indent + [row['name'], row['status']].compact.join('  ')
+        ' ' * indent + [row['name'], row['state']].compact.join('  ')
       end
 
       def fork?(row)

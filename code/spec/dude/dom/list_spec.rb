@@ -46,6 +46,12 @@ describe Dude::Dom::List do
       expect(sut.call.lines.map { |line| line.split[2] }).to eq(%w[0 2])
     end
 
+    it 'counts the rows it is given without reading its own' do
+      dont_allow(agents).rows
+      expect(sut.call(live.first(1)).lines.map { |line| line.split[2] })
+        .to eq(%w[0 1])
+    end
+
     it 'shows a dash for a dom with no don' do
       expect(sut.call.lines.first.split[1]).to eq('-')
     end

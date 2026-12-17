@@ -22,17 +22,19 @@ describe Dude::Silo::List do
   end
   let(:live) do
     [
-      { 'name' => 'alpha.one', 'status' => 'idle' },
-      { 'name' => 'alpha.one ⑂ fork', 'status' => 'busy' },
-      { 'name' => 'beta.one', 'status' => 'waiting' },
-      { 'name' => 'gamma', 'status' => 'idle' }
+      { 'name' => 'alpha.one', 'state' => 'idle', 'status' => 'stale' },
+      {
+        'name' => 'alpha.one ⑂ fork', 'state' => 'busy', 'status' => 'stale'
+      },
+      { 'name' => 'beta.one', 'state' => 'waiting', 'status' => 'stale' },
+      { 'name' => 'gamma', 'state' => 'idle', 'status' => 'stale' }
     ]
   end
 
   before do
     stub(store).load { doms }
-    stub(dom_list).call { dom_lines }
-    stub(agents).rows { live }
+    stub(dom_list).call(live) { dom_lines }
+    mock(agents).rows('--all') { live }
     stub(Dude::Dom::Assignment).new { assignment }
     stub(assignment).dom_of { |row| dom_of[row['name']] }
   end
@@ -52,7 +54,9 @@ describe Dude::Silo::List do
     end
 
     context 'when a fork has no live parent' do
-      let(:live) { [{ 'name' => 'alpha ⑂ x', 'status' => 'busy' }] }
+      let(:live) do
+        [{ 'name' => 'alpha ⑂ x', 'state' => 'busy', 'status' => 'stale' }]
+      end
 
       it 'prints the fork at row level under its dom' do
         expect(sut.call.split("\n")).to include('  alpha ⑂ x  busy')
@@ -60,7 +64,9 @@ describe Dude::Silo::List do
     end
 
     context 'when every row has a dom' do
-      let(:live) { [{ 'name' => 'beta.one', 'status' => 'waiting' }] }
+      let(:live) do
+        [{ 'name' => 'beta.one', 'state' => 'waiting', 'status' => 'stale' }]
+      end
 
       it 'omits the no dom heading' do
         expect(sut.call).not_to include('- no dom')
