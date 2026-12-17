@@ -281,5 +281,13 @@ describe Dude::Silo::Report do
         expect(sut.ok?).to be true
       end
     end
+
+    context 'when the local is missing' do
+      let(:exists) { false }
+
+      it 'is false' do
+        expect(sut.ok?).to be false
+      end
+    end
   end
 end
