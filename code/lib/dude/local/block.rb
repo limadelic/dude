@@ -34,7 +34,8 @@ module Dude
       def keys
         return unless path && File.file?(path)
 
-        names = Text.read(path).lines.filter_map { |text| text[KEY, 1] }
+        names = Index.new(Text.read(path)).rulings.lines
+          .filter_map { |text| text[KEY, 1] }
         names = names.reject { |name| name.casecmp?('riley') }.uniq
         "keys: #{names.join(', ')}" if names.any?
       end

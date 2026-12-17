@@ -22,7 +22,7 @@ module Dude
       def path
         return unless home
 
-        found = indexed(name) || fork_local || don_local || idol_local
+        found = indexed([name]) || fork_local || don_local || idol_local
         return location.real(found) if found
 
         location.real(File.join(home, ROOT)) unless fork
@@ -36,6 +36,10 @@ module Dude
         name[FORK, 1]
       end
 
+      def candidates
+        [name, fork].compact
+      end
+
       def base
         name.sub(FORK, '')
       end
@@ -46,13 +50,13 @@ module Dude
         nil
       end
 
-      def indexed(key, root = home)
-        entry = table(root).locals[key]
-        File.expand_path(entry.strip, root) if entry && !key.empty?
+      def indexed(candidates, root = home)
+        entry = table(root).entry(candidates)
+        File.expand_path(entry.strip, root) if entry
       end
 
       def indexed_key(root = home)
-        table(root).key([name, fork])
+        table(root).key(candidates)
       end
 
       def line(key, root = home)
@@ -101,7 +105,7 @@ module Dude
         dir = parent
         return unless dir
 
-        indexed(indexed_key(dir), dir) ||
+        indexed(candidates, dir) ||
           File.join(dir, "CLAUDE.local.#{fork}.md")
       end
 

@@ -107,6 +107,59 @@ describe Dude::Local::Resolver do
   end
 
   describe '#path' do
+    context 'when the root local indexes another idol fork' do
+      let(:name) { 'zoo.kent ⑂ agg' }
+      let(:root_text) do
+        "# Locals\n\n- zoo.kent ⑂ agg: agg/CLAUDE.local.md\n"
+      end
+
+      it 'takes the indexed local' do
+        expect(sut.path).to eq("#{home}/agg/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the root local indexes a name without a fork' do
+      let(:name) { 'pro' }
+      let(:root_text) { "# Locals\n\n- pro: pro/CLAUDE.local.md\n" }
+
+      it 'takes the indexed local' do
+        expect(sut.path).to eq("#{home}/pro/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the index row has a note after its name' do
+      let(:name) { 'zoo.bob ⑂ pr' }
+      let(:root_text) do
+        "# Locals\n\n- zoo.bob ⑂ pr (every zoo.bob fork): " \
+          "pr/CLAUDE.local.md\n"
+      end
+
+      it 'takes the indexed local' do
+        expect(sut.path).to eq("#{home}/pr/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the index row has a placeholder in its name' do
+      let(:name) { 'zoo.bob ⑂ 123' }
+      let(:root_text) { "# Locals\n\n- zoo.bob ⑂ <pr>: pr/CLAUDE.local.md\n" }
+
+      it 'takes the indexed local of the placeholder row' do
+        expect(sut.path).to eq("#{home}/pr/CLAUDE.local.md")
+      end
+    end
+
+    context 'when an exact row and a placeholder row both match' do
+      let(:name) { 'zoo.bob ⑂ 123' }
+      let(:root_text) do
+        "# Locals\n\n- zoo.bob ⑂ <pr>: any/CLAUDE.local.md\n" \
+          "- zoo.bob ⑂ 123: exact/CLAUDE.local.md\n"
+      end
+
+      it 'takes the exact row' do
+        expect(sut.path).to eq("#{home}/exact/CLAUDE.local.md")
+      end
+    end
+
     it 'takes the root local of the home' do
       expect(sut.path).to eq(root)
     end

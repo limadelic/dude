@@ -297,6 +297,22 @@ describe Dude::Local::Block do
     end
   end
 
+  context 'when the local has a Locals row and a ruling' do
+    before do
+      session('silo')
+      write(
+        "#{cwd}/CLAUDE.local.md",
+        "# Locals\n\n- zim: zim/CLAUDE.local.md\n" \
+        "- zoo.kent ⑂ agg: agg/CLAUDE.local.md\n\n" \
+        "## Rulings\n\n- dude: ship it\n"
+      )
+    end
+
+    it 'lists only the ruling as a key' do
+      expect(described_class.new(input, claude).keys).to eq('keys: dude')
+    end
+  end
+
   context 'when the parent local index cannot be read by a fork' do
     before do
       session('silo ⑂ zim')
