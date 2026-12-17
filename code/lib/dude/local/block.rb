@@ -1,4 +1,5 @@
 require_relative 'resolver'
+require_relative 'text'
 
 module Dude
   module Local
@@ -22,7 +23,7 @@ module Dude
       def own_text
         return if path == File.join(@resolver.home, Resolver::ROOT)
 
-        File.read(path) if File.file?(path)
+        Text.read(path) if File.file?(path)
       end
 
       private
@@ -70,7 +71,7 @@ module Dude
       def own_index
         return {} unless path && File.file?(path)
 
-        File.read(path)[Resolver::LOCALS, 1].to_s.scan(Resolver::ROW).to_h
+        Text.read(path)[Resolver::LOCALS, 1].to_s.scan(Resolver::ROW).to_h
       end
     end
   end

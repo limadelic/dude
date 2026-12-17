@@ -10,6 +10,8 @@ module Dude
         return unless File.exist?(file)
 
         File.read(file)[%r{^\|\s*@(\S+)\s*\|\s*don\s*\|}, 1]
+      rescue SystemCallError
+        nil
       end
     end
   end

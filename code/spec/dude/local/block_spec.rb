@@ -230,6 +230,34 @@ describe Dude::Local::Block do
     end
   end
 
+  context 'when the own local cannot be read' do
+    before do
+      session('silo')
+      write("#{cwd}/CLAUDE.local.md", 'x')
+      File.chmod(0o000, "#{cwd}/CLAUDE.local.md")
+    end
+
+    it 'names the local and keeps the rule' do
+      expect(block).to eq("Your local: #{cwd}/CLAUDE.local.md. #{rule}")
+    end
+  end
+
+  context 'when the parent local index cannot be read by a fork' do
+    before do
+      session('silo ⑂ zim')
+      write("#{cwd}/CLAUDE.local.md", "# Locals\n\n- zim: x\n")
+      write("#{cwd}/CLAUDE.local.zim.md", 'x')
+      File.chmod(0o000, "#{cwd}/CLAUDE.local.md")
+    end
+
+    it 'takes the fork local next to the parent' do
+      expect(block).to eq(
+        "Your local: #{cwd}/CLAUDE.local.zim.md (fork of silo). " \
+        "#{described_class::PARENT} #{rule}"
+      )
+    end
+  end
+
   context 'when the idol silo dir is a symlink' do
     let(:cwd) { "#{tmp}/home" }
 

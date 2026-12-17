@@ -79,6 +79,16 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when the root local cannot be read' do
+      let(:root_text) { 'x' }
+
+      before { stub(File).read(root) { raise Errno::EACCES } }
+
+      it 'takes the root local of the home' do
+        expect(sut.path).to eq(root)
+      end
+    end
+
     context 'when the session is rec in its rec home' do
       let(:home) { '/fixture/rec' }
       let(:name) { 'rec' }

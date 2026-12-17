@@ -56,7 +56,7 @@ module Dude
 
       def read_lines(file)
         File.readlines(file)
-      rescue Errno::ENOENT, Errno::EACCES
+      rescue SystemCallError
         []
       end
 
@@ -99,8 +99,9 @@ module Dude
       def registered(file)
         return unless File.file?(file)
 
-        JSON.parse(File.read(file))[@resolver.name]
-      rescue JSON::ParserError
+        table = JSON.parse(File.read(file))
+        table[@resolver.name] if table.is_a?(Hash)
+      rescue JSON::ParserError, SystemCallError
         nil
       end
     end

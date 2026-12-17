@@ -186,6 +186,44 @@ describe Dude::Local::Warnings do
     end
   end
 
+  context 'when the own local cannot be read' do
+    before do
+      write(own, "the human says \"x\"\n" * 101)
+      File.chmod(0o000, own)
+    end
+
+    it 'is silent and does not raise' do
+      expect(warnings).to eq([])
+    end
+  end
+
+  context 'when the own CLAUDE.md is a dir' do
+    before { FileUtils.mkdir_p("#{cwd}/CLAUDE.md") }
+
+    it 'is silent and does not raise' do
+      expect(warnings).to eq([])
+    end
+  end
+
+  context 'when locals.json is not readable' do
+    before do
+      write("#{claude}/locals.json", JSON.generate('silo' => 'elsewhere'))
+      File.chmod(0o000, "#{claude}/locals.json")
+    end
+
+    it 'is silent and does not raise' do
+      expect(warnings).to eq([])
+    end
+  end
+
+  context 'when locals.json is an array' do
+    before { write("#{claude}/locals.json", '[]') }
+
+    it 'is silent and does not raise' do
+      expect(warnings).to eq([])
+    end
+  end
+
   context 'when the warnings are read' do
     before do
       write("#{cwd}/CLAUDE.md", "the human says \"no\"\n")

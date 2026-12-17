@@ -1,4 +1,5 @@
 require_relative 'session'
+require_relative 'text'
 require_relative '../dom/don'
 
 module Dude
@@ -121,7 +122,7 @@ module Dude
 
       def locals(root)
         file = File.join(root, ROOT)
-        File.exist?(file) ? File.read(file)[LOCALS, 1].to_s : ''
+        File.exist?(file) ? Text.read(file)[LOCALS, 1].to_s : ''
       end
 
       def real(path)
