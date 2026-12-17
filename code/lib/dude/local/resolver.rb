@@ -46,6 +46,17 @@ module Dude
         File.expand_path(entry.strip, root) if entry && !key.empty?
       end
 
+      def owner
+        return home if base == File.basename(home)
+
+        sibling = [
+          File.join(File.dirname(home), base),
+          File.join(home, '.claude', 'silos', base)
+        ]
+        dir = sibling.find { |path| File.exist?(File.join(path, ROOT)) }
+        dir ? File.realpath(dir) : home
+      end
+
       private
 
       def idol_home
@@ -59,17 +70,6 @@ module Dude
         indexed(fork, owner) || File.join(owner, local_name(fork))
       end
 
-      def owner
-        return home if base == File.basename(home)
-
-        sibling = [
-          File.join(File.dirname(home), base),
-          File.join(home, '.claude', 'silos', base)
-        ]
-        dir = sibling.find { |path| File.exist?(File.join(path, ROOT)) }
-        dir ? File.realpath(dir) : home
-      end
-
       def local_name(fork)
         "CLAUDE.local.#{fork}.md"
       end
@@ -77,8 +77,12 @@ module Dude
       def idol_local
         return if fork || base.empty?
 
-        file = File.join(idol_home, ROOT)
-        file if File.exist?(file)
+        [full_home, idol_home].map { |dir| File.join(dir, ROOT) }
+          .find { |file| File.exist?(file) }
+      end
+
+      def full_home
+        File.join(home, '.claude', 'silos', base)
       end
 
       def locals(root)

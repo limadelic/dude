@@ -14,6 +14,8 @@ describe Dude::Local::Resolver do
   let(:session) { Object.new }
   let(:idol_file) { "#{home}/.claude/silos/silo/CLAUDE.local.md" }
   let(:idol_exists) { false }
+  let(:full_file) { "#{home}/.claude/silos/sancho.kano/CLAUDE.local.md" }
+  let(:full_exists) { false }
 
   before do
     stub(File).exist?(anything) { false }
@@ -24,6 +26,7 @@ describe Dude::Local::Resolver do
     stub(File).realpath(home) { home }
     stub(File).exist?(root) { !root_text.nil? }
     stub(File).exist?(idol_file) { idol_exists }
+    stub(File).exist?(full_file) { full_exists }
     stub(File).read(root) { root_text }
   end
 
@@ -76,6 +79,26 @@ describe Dude::Local::Resolver do
     context 'when the name is an idol with a local' do
       let(:name) { 'dude.kent' }
       let(:idol_file) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }
+      let(:idol_exists) { true }
+
+      it 'takes the idol local under the home' do
+        expect(sut.path).to eq(idol_file)
+      end
+    end
+
+    context 'when the dotted name has a local under its full name' do
+      let(:name) { 'sancho.kano' }
+      let(:idol_file) { "#{home}/.claude/silos/kano/CLAUDE.local.md" }
+      let(:full_exists) { true }
+
+      it 'takes the local under the full name' do
+        expect(sut.path).to eq(full_file)
+      end
+    end
+
+    context 'when the dotted name has only an idol local' do
+      let(:name) { 'sancho.kano' }
+      let(:idol_file) { "#{home}/.claude/silos/kano/CLAUDE.local.md" }
       let(:idol_exists) { true }
 
       it 'takes the idol local under the home' do
