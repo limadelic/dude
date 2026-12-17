@@ -3,12 +3,14 @@ require_relative '../../../lib/dude/local/ruling'
 
 describe Dude::Local::Ruling do
   describe '.line' do
-    it 'writes the clean words as a dash line' do
-      expect(described_class.line('ship the parser')).to eq('- ship the parser')
+    it 'writes the key and the clean words as a dash line' do
+      expect(described_class.line('dude', 'ship the parser')).to eq(
+        '- dude: ship the parser'
+      )
     end
 
     it 'swaps double quotes for single quotes' do
-      expect(described_class.line('say "no"')).to eq("- say 'no'")
+      expect(described_class.line('dude', 'say "no"')).to eq("- dude: say 'no'")
     end
   end
 

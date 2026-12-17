@@ -8,7 +8,8 @@ module Dude
       RILEY_HEADING = '## Riley'
       SECTION = /\A#+ /
       CUT = /\ACUT (.+)\z/
-      ADD = /\AADD (\d+)\z/
+      ADD = /\AADD (#{Ruling::KEY}): (.+)\z/
+      KEYED = /\A(#{Ruling::KEY}):/
       REPLACE = /\ARILEY (\d+)\z/
       APPEND = /\ARILEY\+ (\d+)\z/
       NEWLINE = "\n"
@@ -20,38 +21,46 @@ module Dude
       def apply(lines, rulings)
         return if @path.nil?
 
-        change(cuts(lines), riley(lines, rulings), adds(lines, rulings))
+        adds = keyed(lines)
+        keys = adds.map(&:first)
+        change(cuts(lines, keys), riley(lines, rulings), adds)
       end
 
       private
 
       def riley(lines, rulings)
-        picks = picked(lines, REPLACE, rulings).map { Ruling.riley(_1) }
-        appends = picked(lines, APPEND, rulings).map { Ruling.riley(_1) }
-        [picks.first, appends]
+        [picked(lines, REPLACE, rulings).first, picked(lines, APPEND, rulings)]
       end
 
       def picked(lines, pattern, rulings)
         lines.filter_map { |line| pick(rulings, line.strip[pattern, 1]) }
+          .map { Ruling.riley(_1) }
       end
 
-      def cuts(lines)
-        kept = lines.filter_map { |line| line.strip[CUT, 1] }
-        kept.reject { |cut| cut.match?(Riley::LINE) || quoted?(cut) }
+      def cuts(lines, keys)
+        lines.filter_map { |line| line.strip[CUT, 1] }
+          .reject { |cut| cut.match?(Riley::LINE) || cut.include?('"') }
+          .select { |cut| keys.include?(key_of(cut)) }
       end
 
-      def quoted?(cut)
-        cut.include?('"')
+      def key_of(text)
+        bare(text)[KEYED, 1]
       end
 
-      def adds(lines, rulings)
-        lines.filter_map { |line| pick(rulings, line.strip[ADD, 1]) }
-          .map { Ruling.line(_1) }
+      def bare(text)
+        text.strip.delete_prefix('- ').strip
       end
 
       def pick(items, number)
         position = number.to_i
         items[position - 1] if position.positive?
+      end
+
+      def keyed(lines)
+        lines.filter_map do |line|
+          match = ADD.match(line.strip)
+          [match[1], match[2]] if match && !match[1].casecmp?('riley')
+        end
       end
 
       def change(cuts, riley, adds)
@@ -66,7 +75,16 @@ module Dude
 
       def edit(original, cuts, riley, adds)
         kept = riley_edit(remove(original, cuts), *riley)
-        add(kept, fresh(kept, adds))
+        adds.reduce(kept) do |lines, (key, words)|
+          upsert(lines, key, Ruling.line(key, words))
+        end
+      end
+
+      def upsert(lines, key, ruling)
+        index = lines.index { |line| key_of(line) == key }
+        return lines.dup.insert(position(lines), ruling) unless index
+
+        lines.dup.tap { |copy| copy[index] = ruling }
       end
 
       def riley_edit(lines, replace, appends)
@@ -78,6 +96,10 @@ module Dude
         lines[0..start] + body + appends + gap(lines, stop) + lines[stop..]
       end
 
+      def gap(lines, stop)
+        stop < lines.length ? [''] : []
+      end
+
       def section_end(lines, start)
         following = lines[(start + 1)..].index { |line| line.match?(SECTION) }
         following ? start + 1 + following : lines.length
@@ -85,10 +107,6 @@ module Dude
 
       def rows(lines)
         lines.reject { |line| line.strip.empty? }
-      end
-
-      def gap(lines, stop)
-        stop < lines.length ? [''] : []
       end
 
       def read
@@ -99,17 +117,9 @@ module Dude
 
       def remove(lines, cuts)
         cuts.reduce(lines) do |kept, cut|
-          index = kept.index(cut)
+          index = kept.index { |line| bare(line) == bare(cut) }
           index ? kept[0...index] + kept[index + 1..] : kept
         end
-      end
-
-      def add(lines, adds)
-        lines.dup.insert(position(lines), *adds)
-      end
-
-      def fresh(lines, adds)
-        adds.reject { |ruling| lines.include?(ruling) }
       end
 
       def position(lines)

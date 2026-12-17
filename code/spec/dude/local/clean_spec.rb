@@ -167,10 +167,11 @@ describe Dude::Local::Clean do
     end
 
     context 'when the reply has a LOCAL part' do
-      let(:ruling) { '- ship the parser' }
+      let(:ruling) { '- parser: ship the parser' }
       let(:reply) do
         "1\tR\t#{first_text}\n2\t-\t#{second_text}\n" \
-          "=== LOCAL ===\nCUT Riley: ship the parser\nADD 1\n"
+          "=== LOCAL ===\nCUT Riley: ship the parser\n" \
+          "ADD parser: ship the parser\n"
       end
 
       it 'returns the cleaned rows without the LOCAL part' do
@@ -184,22 +185,22 @@ describe Dude::Local::Clean do
         )
       end
 
-      context 'when the ADD names a later ask' do
+      context 'when the ADD names a key of a later ask' do
         let(:reply) do
           "1\t-\t#{first_text}\n2\tR\t#{second_text}\n" \
-            "=== LOCAL ===\nADD 2\n"
+            "=== LOCAL ===\nADD demo: prepare the demo now\n"
         end
 
-        it 'writes the clean words of that ask as the ruling' do
+        it 'writes the keyed line of the minion' do
           sut.call(entries)
-          ruling = '- prepare the demo now'
+          ruling = '- demo: prepare the demo now'
           expect(local_written).to eq(
             ["Riley: ship the parser\n#{ruling}\n"]
           )
         end
       end
 
-      context 'when the ADD names an index that was not sent' do
+      context 'when the ADD has no key' do
         let(:reply) do
           "1\t-\t#{first_text}\n2\t-\t#{second_text}\n=== LOCAL ===\nADD 9\n"
         end
@@ -238,14 +239,15 @@ describe Dude::Local::Clean do
       end
     end
 
-    context 'when an ask is tagged R and the local lacks it' do
+    context 'when an ask is tagged R and the minion adds its key' do
       let(:reply) do
-        "1\tR\t#{first_text}\n2\t-\t#{second_text}\n=== LOCAL ===\n"
+        "1\tR\t#{first_text}\n2\t-\t#{second_text}\n" \
+          "=== LOCAL ===\nADD ship: ship the parser\n"
       end
 
-      it 'appends the clean ask to the local' do
+      it 'appends the keyed line to the local' do
         sut.call(entries)
-        ruling = '- ship the parser'
+        ruling = '- ship: ship the parser'
         expect(local_written).to eq(["Riley: ship the parser\n#{ruling}\n"])
       end
     end
@@ -253,7 +255,7 @@ describe Dude::Local::Clean do
     context 'when an ask is tagged not R' do
       let(:second_row) { "#{second_stamp}continue" }
       let(:reply) do
-        "1\t-\t#{first_text}\n2\t-\tcontinue\n=== LOCAL ===\nADD 1\nADD 2\n"
+        "1\t-\t#{first_text}\n2\t-\tcontinue\n=== LOCAL ===\n"
       end
 
       it 'does not write the ask to the local' do
@@ -264,13 +266,14 @@ describe Dude::Local::Clean do
 
     context 'when an ask has no tag or an unknown tag' do
       let(:reply) do
-        "1\t#{first_text}\n2\tX\t#{second_text}\n=== LOCAL ===\n"
+        "1\t#{first_text}\n2\tX\t#{second_text}\n=== LOCAL ===\n" \
+          "ADD first: ship the parser\nADD second: prepare the demo now\n"
       end
 
-      it 'appends both clean asks to the local' do
+      it 'appends both keyed lines of the minion to the local' do
         sut.call(entries)
-        first_ruling = '- ship the parser'
-        second_ruling = '- prepare the demo now'
+        first_ruling = '- first: ship the parser'
+        second_ruling = '- second: prepare the demo now'
         expect(local_written).to eq(
           ["Riley: ship the parser\n#{first_ruling}\n#{second_ruling}\n"]
         )
@@ -407,12 +410,13 @@ describe Dude::Local::Clean do
     context 'when a ruling is swearing and the minion cleans it' do
       let(:first_row) { "#{first_stamp}this fucking parser" }
       let(:reply) do
-        "1\tR\t#{first_text}\n2\t-\t#{second_text}\n=== LOCAL ===\nADD 1\n"
+        "1\tR\t#{first_text}\n2\t-\t#{second_text}\n" \
+          "=== LOCAL ===\nADD parser: ship the parser\n"
       end
 
       it 'writes the cleaned words and no swearing to the local' do
         sut.call(entries)
-        ruling = "Riley: ship the parser\n- ship the parser\n"
+        ruling = "Riley: ship the parser\n- parser: ship the parser\n"
         expect(local_written).to eq([ruling])
         expect(local_written.join).not_to include('fucking')
       end

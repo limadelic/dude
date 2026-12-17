@@ -75,13 +75,7 @@ module Dude
           entry = learned[uuid.to_s]
           entry['text'] if entry && entry['ruling']
         end
-        Edits.new(@local).apply(edit_lines(local, rulings), rulings)
-      end
-
-      def edit_lines(local, rulings)
-        kept = local.lines.reject { |line| line.strip.start_with?('ADD ') }
-        adds = rulings.each_index.select { |index| rulings[index] }
-        kept + adds.map { |index| "ADD #{index + 1}" }
+        Edits.new(@local).apply(local.lines, rulings)
       end
 
       def parse(out, fresh)

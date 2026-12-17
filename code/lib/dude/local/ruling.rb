@@ -1,8 +1,10 @@
 module Dude
   module Local
     class Ruling
-      def self.line(words)
-        "- #{clean(words)}"
+      KEY = '[\w-]+(?: [\w-]+)*'
+
+      def self.line(key, words)
+        "- #{key}: #{clean(words)}"
       end
 
       def self.riley(words)
