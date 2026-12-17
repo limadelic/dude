@@ -104,7 +104,9 @@ describe Dude::Local::Line do
     end
 
     it 'prints the warning right after the block' do
-      expect(line.lines[1]).to eq("local: over 100 lines #{own}:101\n")
+      expect(line.lines[1]).to eq(
+        "local: over cap: 101/40, merge and cut #{own}\n"
+      )
     end
   end
 

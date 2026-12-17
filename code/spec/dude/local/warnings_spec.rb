@@ -132,21 +132,39 @@ describe Dude::Local::Warnings do
     end
   end
 
-  context 'when the own local is over 100 lines' do
-    before { write(own, "x\n" * 101) }
+  context 'when the own local is over 40 lines' do
+    let(:cap) { "local: over cap: 41/40, merge and cut #{own}" }
 
-    it 'names the first line past the limit' do
-      expect(warnings).to eq(["local: over 100 lines #{own}:101"])
+    before { write(own, "x\n" * 41) }
+
+    it 'prints the count and the cap' do
+      expect(warnings).to eq([cap])
     end
 
-    it 'counts only non-ruling lines' do
-      write(own, "x\n" * 100 + "the human, Dec 17: \"no\"\n" * 5)
+    it 'counts every line, ruling or not' do
+      write(own, "the human, Dec 17: \"no\"\n" * 41)
+      expect(warnings).to eq([cap])
+    end
+
+    it 'is silent at 40 lines' do
+      write(own, "x\n" * 40)
       expect(warnings).to eq([])
     end
 
-    it 'counts a ruling line with no date' do
-      write(own, "- x\n" * 101)
-      expect(warnings).to eq(["local: over 100 lines #{own}:101"])
+    context 'when the session is the compact source' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'compact' }
+      end
+
+      it 'adds the merge line' do
+        expect(warnings).to eq(
+          [
+            cap,
+            'Merge rulings that say the same thing. ' \
+            'Cut each ruling a later one replaces.'
+          ]
+        )
+      end
     end
   end
 

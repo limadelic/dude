@@ -5,10 +5,14 @@ module Dude
   module Local
     class Warnings
       QUOTE = /\A(?=.*the human)(?=.*"[^"\n]*")/
-      MAX_LINES = 100
+      MAX_LINES = 40
       MAX_CHARS = 500
+      COMPACT = 'compact'
+      MERGE = 'Merge rulings that say the same thing. ' \
+              'Cut each ruling a later one replaces.'
 
       def initialize(input, claude)
+        @input = input
         @resolver = Resolver.new(input, claude)
         @claude = claude
       end
@@ -52,7 +56,7 @@ module Dude
         return [] unless path && File.file?(path)
 
         lines = read_lines(path)
-        [too_many(lines), too_long(lines)].compact
+        [too_many(lines), too_long(lines)].flatten.compact
       end
 
       def read_lines(file)
@@ -62,13 +66,15 @@ module Dude
       end
 
       def too_many(lines)
-        return unless counted(lines).size > MAX_LINES
+        return [] if lines.size <= MAX_LINES
 
-        "local: over #{MAX_LINES} lines #{path}:#{MAX_LINES + 1}"
+        head = "local: over cap: #{lines.size}/#{MAX_LINES}, " \
+               "merge and cut #{path}"
+        [head, *merge]
       end
 
-      def counted(lines)
-        lines.reject { |line| line.match?(QUOTE) }
+      def merge
+        @input['source'] == COMPACT ? [MERGE] : []
       end
 
       def too_long(lines)
