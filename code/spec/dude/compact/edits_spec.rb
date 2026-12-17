@@ -138,7 +138,7 @@ describe Dude::Compact::Edits do
       let(:local_text) { "## Rulings\n#{old_ruling}\n" }
       let(:lines) { ['ADD 1', 'ADD 2'] }
 
-      it 'keeps their order by number' do
+      it 'keeps the inserts in line order' do
         apply
         expect(written).to eq(
           ["## Rulings\n#{new_ruling}\n#{rulings.last}\n#{old_ruling}\n"]

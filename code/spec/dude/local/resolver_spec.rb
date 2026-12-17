@@ -29,6 +29,10 @@ describe Dude::Local::Resolver do
       expect(described_class.silo('dude.kent ⑂ fandango')).to eq('kent')
     end
 
+    it 'is the last part of a dotted name' do
+      expect(described_class.silo('a.b.c')).to eq('c')
+    end
+
     it 'is the name when there is no dom or fork' do
       expect(described_class.silo('kent')).to eq('kent')
     end

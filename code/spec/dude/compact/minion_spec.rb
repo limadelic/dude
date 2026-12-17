@@ -44,11 +44,22 @@ describe Dude::Compact::Minion do
 
     context 'when the dom prefix and fork are in the name' do
       let(:name) { 'dude.kent ⑂ fandango' }
-      let(:files) { ['kent.md'] }
+      let(:files) { ['kent.md', 'other.md'] }
 
       it 'finds the sub by the silo base name' do
         expect(sut.command).to eq(
           [*base_command, '--agent', 'kent', *tail]
+        )
+      end
+    end
+
+    context 'when the name is a dotted path' do
+      let(:name) { 'a.b.c' }
+      let(:files) { ['c.md', 'other.md'] }
+
+      it 'finds the sub by the last part' do
+        expect(sut.command).to eq(
+          [*base_command, '--agent', 'c', *tail]
         )
       end
     end
