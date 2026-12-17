@@ -64,6 +64,17 @@ describe Dude::Local::Resolver do
           expect(sut.path).to eq("#{home}/CLAUDE.local.zim.md")
         end
       end
+
+      context 'when the fork is listed under a heading after Locals' do
+        let(:root_text) do
+          "# Locals\n\n- ash: ash/CLAUDE.local.md\n\n" \
+            "# Other\n\n- zim: zim/CLAUDE.local.md\n"
+        end
+
+        it 'takes the fork local in the home' do
+          expect(sut.path).to eq("#{home}/CLAUDE.local.zim.md")
+        end
+      end
     end
   end
 end

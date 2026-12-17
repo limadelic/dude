@@ -171,12 +171,14 @@ module Dude
 
       desc "line", "Print the local file of this session"
       def line
-        puts Dude::Local::Line.new(input, claude_home).call
+        data = input
+        puts Dude::Local::Line.new(data, claude_home).call if data
       end
 
       desc "guard", "Block writes to another session's local"
       def guard
-        refusal = Dude::Local::Guard.new(input, claude_home).refusal
+        data = input
+        refusal = data && Dude::Local::Guard.new(data, claude_home).refusal
         return unless refusal
 
         warn refusal
@@ -186,7 +188,14 @@ module Dude
       private
 
       def input
-        JSON.parse(STDIN.read)
+        data = JSON.parse(STDIN.read)
+        data if data.is_a?(Hash) && home?(data['cwd'])
+      rescue JSON::ParserError
+        nil
+      end
+
+      def home?(cwd)
+        cwd.is_a?(String) && File.directory?(cwd)
       end
 
       def claude_home

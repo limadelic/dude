@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/guard'
+require 'tmpdir'
 
 describe Dude::Local::Guard do
   include RR::DSL
@@ -10,18 +11,6 @@ describe Dude::Local::Guard do
   let(:own) { '/fixture/silo/CLAUDE.local.local.md' }
   let(:other) { '/fixture/kent/CLAUDE.local.md' }
   let(:input) { call_tool('Write', 'file_path' => other) }
-  let(:resolver) { Object.new }
-  let(:blocked) do
-    "Blocked: you can only write your own local: #{own}. " \
-      "Send the line to the silo that owns #{other}."
-  end
-
-  before do
-    stub(Dude::Local::Resolver).new(input, claude) { resolver }
-    stub(resolver).path { own }
-    stub(File).exist?(anything) { true }
-    stub(File).realpath(anything) { |path| path }
-  end
 
   def call_tool(tool_name, tool_input)
     { 'cwd' => cwd, 'tool_name' => tool_name, 'tool_input' => tool_input }
@@ -31,131 +20,277 @@ describe Dude::Local::Guard do
     call_tool('Bash', 'command' => command)
   end
 
+  def blocked(target)
+    "Blocked: you can only write your own local: #{own}. " \
+      "Send the line to the silo that owns #{target}."
+  end
+
   describe '#refusal' do
-    context 'when a tool writes another local' do
-      it 'refuses the write' do
-        expect(sut.refusal).to eq(blocked)
-      end
-    end
+    context 'with the files stubbed' do
+      let(:resolver) { Object.new }
 
-    context 'when the write is to its own local' do
-      let(:input) { call_tool('Write', 'file_path' => own) }
-
-      it 'allows the write' do
-        expect(sut.refusal).to be_nil
-      end
-    end
-
-    context 'when the other local is reached by another path' do
-      let(:alias_path) { '/fixture/alias/CLAUDE.local.local.md' }
-      let(:input) { call_tool('Write', 'file_path' => alias_path) }
-
-      before { stub(File).realpath(alias_path) { own } }
-
-      it 'allows the write' do
-        expect(sut.refusal).to be_nil
-      end
-    end
-
-    context 'when the other local does not exist yet' do
       before do
-        stub(File).exist?(other) { false }
-        stub(File).realpath('/fixture/kent') { '/fixture/kent' }
+        stub(Dude::Local::Resolver).new(input, claude) { resolver }
+        stub(resolver).path { own }
+        stub(File).exist?(anything) { true }
+        stub(File).realpath(anything) { |path| path }
+        stub(Dir).home { '/fixture' }
       end
 
-      it 'refuses the write' do
-        expect(sut.refusal).to eq(blocked)
+      context 'when a tool writes another local' do
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when the write is to its own local' do
+        let(:input) { call_tool('Write', 'file_path' => own) }
+
+        it 'allows the write' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when the other local is reached by another path' do
+        let(:alias_path) { '/fixture/alias/CLAUDE.local.local.md' }
+        let(:input) { call_tool('Write', 'file_path' => alias_path) }
+
+        before { stub(File).realpath(alias_path) { own } }
+
+        it 'allows the write' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when the other local does not exist yet' do
+        before do
+          stub(File).exist?(other) { false }
+          stub(File).realpath('/fixture/kent') { '/fixture/kent' }
+        end
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when the other local dir is missing' do
+        before do
+          stub(File).exist?(other) { false }
+          stub(File).realpath('/fixture/kent') { raise Errno::ENOENT }
+        end
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when the tool is Edit' do
+        let(:input) { call_tool('Edit', 'file_path' => other) }
+
+        it 'refuses the edit' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when the tool is NotebookEdit' do
+        let(:input) { call_tool('NotebookEdit', 'notebook_path' => other) }
+
+        it 'refuses the edit' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when the file is not a local' do
+        let(:input) { call_tool('Write', 'file_path' => '/fixture/a.md') }
+
+        it 'allows the write' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when the tool only reads' do
+        let(:input) { call_tool('Read', 'file_path' => other) }
+
+        it 'allows the read' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when the tool input is not an object' do
+        let(:input) { call_tool('Bash', 'nope') }
+
+        it 'allows the call' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when a bash command writes another local with >' do
+        let(:input) { bash("echo hi > #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command writes another local with >>' do
+        let(:input) { bash("echo hi >> #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command writes another local with 2>' do
+        let(:input) { bash("ls 2> #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command writes another local with &>' do
+        let(:input) { bash("ls &> #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command writes another local with tee' do
+        let(:input) { bash("echo hi | tee #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command moves onto another local' do
+        let(:input) { bash("mv /tmp/x #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command copies onto another local' do
+        let(:input) { bash("cp /tmp/x #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command edits another local with sed' do
+        let(:input) { bash("sed -i 's/a/b/' #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command runs ruby over another local' do
+        let(:input) { bash("ruby -e 'x' #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command runs node over another local' do
+        let(:input) { bash("node -e 'x' #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      [
+        "perl -i -pe 's/a/b/' /fixture/kent/CLAUDE.local.md",
+        "awk -i inplace '{ print }' /fixture/kent/CLAUDE.local.md",
+        "dd if=/tmp/x of=/fixture/kent/CLAUDE.local.md",
+        "truncate -s 0 /fixture/kent/CLAUDE.local.md",
+        "python3 edit.py /fixture/kent/CLAUDE.local.md"
+      ].each do |command|
+        context "when a bash command is #{command}" do
+          let(:input) { bash(command) }
+
+          it 'refuses the write' do
+            expect(sut.refusal).to eq(blocked(other))
+          end
+        end
+      end
+
+      context 'when a bash command writes a relative local' do
+        let(:input) { bash('echo hi > CLAUDE.local.md') }
+
+        it 'refuses the write to the local under cwd' do
+          expect(sut.refusal).to eq(blocked('/fixture/silo/CLAUDE.local.md'))
+        end
+      end
+
+      context 'when a bash command writes a local under $HOME' do
+        let(:input) { bash('echo hi > $HOME/kent/CLAUDE.local.md') }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command writes a local under ~' do
+        let(:input) { bash('echo hi > ~/kent/CLAUDE.local.md') }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command writes its own local' do
+        let(:input) { bash("tee #{own}") }
+
+        it 'allows the write' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when a bash command has no local in it' do
+        let(:input) { bash('echo hi > /tmp/x') }
+
+        it 'allows the write' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      [
+        "cat /fixture/kent/CLAUDE.local.md > /tmp/x",
+        "grep -n mv /fixture/kent/CLAUDE.local.md",
+        "grep tee /fixture/kent/CLAUDE.local.md",
+        "cat /fixture/kent/CLAUDE.local.md && echo ok > /tmp/y",
+        "cat /fixture/kent/CLAUDE.local.md 2>&1",
+        "cp /fixture/kent/CLAUDE.local.md /tmp/x"
+      ].each do |command|
+        context "when a bash command only reads another local: #{command}" do
+          let(:input) { bash(command) }
+
+          it 'allows the read' do
+            expect(sut.refusal).to be_nil
+          end
+        end
       end
     end
 
-    context 'when the other local dir is missing' do
-      before do
-        stub(File).exist?(other) { false }
-        stub(File).realpath('/fixture/kent') { raise Errno::ENOENT }
-      end
+    context 'with a symlinked home' do
+      it 'allows its own local reached through the link' do
+        Dir.mktmpdir do |dir|
+          home = File.join(dir, 'home')
+          link = File.join(dir, 'link')
+          Dir.mkdir(home)
+          File.symlink(home, link)
+          target = File.join(link, 'CLAUDE.local.md')
+          data = call_tool('Write', 'file_path' => target).merge('cwd' => link)
+          guard = described_class.new(data, File.join(dir, '.claude'))
 
-      it 'refuses the write' do
-        expect(sut.refusal).to eq(blocked)
-      end
-    end
-
-    context 'when the tool is Edit' do
-      let(:input) { call_tool('Edit', 'file_path' => other) }
-
-      it 'refuses the edit' do
-        expect(sut.refusal).to eq(blocked)
-      end
-    end
-
-    context 'when the tool is NotebookEdit' do
-      let(:input) { call_tool('NotebookEdit', 'notebook_path' => other) }
-
-      it 'refuses the edit' do
-        expect(sut.refusal).to eq(blocked)
-      end
-    end
-
-    context 'when the file is not a local' do
-      let(:input) { call_tool('Write', 'file_path' => '/fixture/a.md') }
-
-      it 'allows the write' do
-        expect(sut.refusal).to be_nil
-      end
-    end
-
-    context 'when the tool only reads' do
-      let(:input) { call_tool('Read', 'file_path' => other) }
-
-      it 'allows the read' do
-        expect(sut.refusal).to be_nil
-      end
-    end
-
-    context 'when a bash command reads another local' do
-      let(:input) { bash("cat #{other} 2>&1") }
-
-      it 'allows the read' do
-        expect(sut.refusal).to be_nil
-      end
-    end
-
-    context 'when a bash command writes another local' do
-      let(:input) { bash("echo hi > #{other}") }
-
-      it 'refuses the write' do
-        expect(sut.refusal).to eq(blocked)
-      end
-    end
-
-    context 'when a bash command edits another local with sed' do
-      let(:input) { bash("sed -i 's/a/b/' #{other}") }
-
-      it 'refuses the write' do
-        expect(sut.refusal).to eq(blocked)
-      end
-    end
-
-    context 'when a bash command runs ruby over another local' do
-      let(:input) { bash("ruby -e 'x' #{other}") }
-
-      it 'refuses the write' do
-        expect(sut.refusal).to eq(blocked)
-      end
-    end
-
-    context 'when a bash command writes its own local' do
-      let(:input) { bash("tee #{own}") }
-
-      it 'allows the write' do
-        expect(sut.refusal).to be_nil
-      end
-    end
-
-    context 'when a bash command has no local in it' do
-      let(:input) { bash('echo hi > /tmp/x') }
-
-      it 'allows the write' do
-        expect(sut.refusal).to be_nil
+          expect(guard.refusal).to be_nil
+        end
       end
     end
   end

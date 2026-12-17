@@ -8,10 +8,12 @@ describe Dude::Helpers::LocalCommand do
   let(:line) { Object.new }
   let(:guard) { Object.new }
   let(:local) { 'Your local: /fixture/silo/CLAUDE.local.md.' }
+  let(:stdin) { '{"session_id":"sid","cwd":"/fixture/silo"}' }
 
   before do
-    stub(STDIN).read { '{"session_id":"sid","cwd":"/fixture/silo"}' }
+    stub(STDIN).read { stdin }
     stub(Dir).home { '/fixture' }
+    stub(File).directory?('/fixture/silo') { true }
     stub(Dude::Local::Line).new(anything, '/fixture/.claude') { line }
     stub(line).call { local }
     stub(Dude::Local::Guard).new(anything, '/fixture/.claude') { guard }
@@ -20,6 +22,14 @@ describe Dude::Helpers::LocalCommand do
   describe '#line' do
     it 'prints the line for this session' do
       expect { sut.line }.to output("#{local}\n").to_stdout
+    end
+
+    context 'when the input is not usable' do
+      let(:stdin) { '' }
+
+      it 'prints nothing' do
+        expect { sut.line }.not_to output.to_stdout
+      end
     end
   end
 
@@ -46,6 +56,37 @@ describe Dude::Helpers::LocalCommand do
         stub(sut).warn('Blocked: nope')
 
         expect { sut.guard }.to raise_error(SystemExit)
+      end
+    end
+
+    [
+      ['empty input', ''],
+      ['bad JSON', '{"cwd":'],
+      ['a JSON array', '[]'],
+      ['a JSON string', '"/fixture/silo"'],
+      ['no cwd', '{"session_id":"sid"}'],
+      ['a cwd that is not a string', '{"cwd":5}']
+    ].each do |label, input|
+      context "when the input is #{label}" do
+        let(:stdin) { input }
+
+        it 'exits without a refusal' do
+          expect { sut.guard }.not_to raise_error
+        end
+
+        it 'prints nothing' do
+          expect { sut.guard }.not_to output.to_stderr
+        end
+      end
+    end
+
+    context 'when the cwd does not exist' do
+      let(:stdin) { '{"cwd":"/fixture/gone"}' }
+
+      before { stub(File).directory?('/fixture/gone') { false } }
+
+      it 'exits without a refusal' do
+        expect { sut.guard }.not_to raise_error
       end
     end
   end
