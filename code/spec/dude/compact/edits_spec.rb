@@ -115,10 +115,38 @@ describe Dude::Compact::Edits do
     context 'when an ADD is given and the heading is there' do
       let(:lines) { ['ADD 1'] }
 
-      it 'puts the raw ruling under the heading' do
+      it 'puts the raw ruling after the last line of the rulings' do
         apply
         expect(written).to eq(
-          ["Riley: ship the parser\n## Rulings\n#{new_ruling}\n#{old_ruling}\n"]
+          ["Riley: ship the parser\n## Rulings\n#{old_ruling}\n#{new_ruling}\n"]
+        )
+      end
+    end
+
+    context 'when the raw ask of an ADD is already in the local' do
+      let(:local_text) { "## Rulings\n- Dec 1, the human: \"new\"\n" }
+      let(:lines) { ['ADD 1'] }
+
+      it 'skips the add' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when the rulings are followed by another section and a riley' do
+      let(:local_text) do
+        "## Rulings\n#{old_ruling}\n## Other\nx\n" \
+          "## Riley\nRiley: ship the parser\n"
+      end
+      let(:lines) { ['ADD 1'] }
+
+      it 'puts the ruling in the rulings, not before the riley' do
+        apply
+        expect(written).to eq(
+          [
+            "## Rulings\n#{old_ruling}\n#{new_ruling}\n## Other\nx\n" \
+            "## Riley\nRiley: ship the parser\n"
+          ]
         )
       end
     end
@@ -141,7 +169,7 @@ describe Dude::Compact::Edits do
       it 'keeps the inserts in line order' do
         apply
         expect(written).to eq(
-          ["## Rulings\n#{new_ruling}\n#{rulings.last}\n#{old_ruling}\n"]
+          ["## Rulings\n#{old_ruling}\n#{new_ruling}\n#{rulings.last}\n"]
         )
       end
     end

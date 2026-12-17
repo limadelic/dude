@@ -8,6 +8,7 @@ module Dude
       SECTION = /\A#+ /
       CUT = /\ACUT (.+)\z/
       ADD = /\AADD (\d+)\z/
+      RAW = /: "(.*)"\z/m
       REPLACE = /\ARILEY (\d+)\z/
       APPEND = /\ARILEY\+ (\d+)\z/
       NEWLINE = "\n"
@@ -56,10 +57,14 @@ module Dude
         original = read
         return unless original
 
-        edited = add(riley_edit(remove(original, cuts), *riley), adds)
+        edited = edit(original, cuts, riley, adds)
         return if edited == original
 
         File.write(@path, "#{edited.join(NEWLINE)}#{NEWLINE}")
+      end
+
+      def edit(original, cuts, riley, adds)
+        add(riley_edit(remove(original, cuts), *riley), fresh(original, adds))
       end
 
       def riley_edit(lines, replace, appends)
@@ -101,12 +106,16 @@ module Dude
         lines.dup.insert(position(lines), *adds)
       end
 
-      def position(lines)
-        last = lines.rindex { |line| line.match?(SECTION) }
-        return last if last && lines[last].strip == RILEY_HEADING
+      def fresh(lines, adds)
+        content = lines.join(NEWLINE)
+        adds.reject { |ruling| content.include?(ruling[RAW, 1] || ruling) }
+      end
 
+      def position(lines)
         rulings = lines.index(HEADING)
-        rulings ? rulings + 1 : lines.length
+        return section_end(lines, rulings) if rulings
+
+        lines.index { |line| line.strip == RILEY_HEADING } || lines.length
       end
     end
   end
