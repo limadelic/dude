@@ -67,11 +67,7 @@ module Dude
       end
 
       def counted(lines)
-        lines.reject { |line| quote?(line) }
-      end
-
-      def quote?(line)
-        line.include?('the human') && line.match?(/"[^"\n]*"/)
+        lines.reject { |line| line.match?(QUOTE) }
       end
 
       def too_long(lines)

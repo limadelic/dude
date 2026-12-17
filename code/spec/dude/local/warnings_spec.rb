@@ -143,6 +143,11 @@ describe Dude::Local::Warnings do
       write(own, "x\n" * 100 + "the human, Dec 17: \"no\"\n" * 5)
       expect(warnings).to eq([])
     end
+
+    it 'counts a quote of the human with no date' do
+      write(own, "the human says \"x\"\n" * 101)
+      expect(warnings).to eq(["local: over 100 lines #{own}:101"])
+    end
   end
 
   context 'when an own line is over 500 chars' do
