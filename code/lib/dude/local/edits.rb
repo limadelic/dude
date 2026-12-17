@@ -7,13 +7,10 @@ module Dude
     class Edits
       HEADING = '## Rulings'
       RILEY_HEADING = '## Riley'
-      SECTION = /\A#+ /
       CUT = /\ACUT (.+)\z/
       ADD = /\AADD (#{Ruling::KEY}): (.+)\z/
-      KEYED = /\A(#{Ruling::KEY}):/
       REPLACE = /\ARILEY (\d+)\z/
       APPEND = /\ARILEY\+ (\d+)\z/
-      NEWLINE = "\n"
 
       def initialize(path)
         @path = path
@@ -45,7 +42,7 @@ module Dude
       end
 
       def key_of(text)
-        bare(text)[KEYED, 1]
+        bare(text)[/\A(#{Ruling::KEY}):/, 1]
       end
 
       def bare(text)
@@ -53,8 +50,7 @@ module Dude
       end
 
       def pick(items, number)
-        position = number.to_i
-        items[position - 1] if position.positive?
+        items[number.to_i - 1] if number.to_i.positive?
       end
 
       def keyed(lines)
@@ -71,7 +67,7 @@ module Dude
         edited = edit(original, cuts, riley, adds)
         return if edited == original
 
-        File.write(@path, "#{edited.join(NEWLINE)}#{NEWLINE}")
+        File.write(@path, "#{edited.join("\n")}\n")
       end
 
       def edit(original, cuts, riley, adds)
@@ -102,7 +98,7 @@ module Dude
       end
 
       def section_end(lines, start)
-        following = lines[(start + 1)..].index { |line| line.match?(SECTION) }
+        following = lines[(start + 1)..].index { |line| line.match?(/\A#+ /) }
         following ? start + 1 + following : lines.length
       end
 
@@ -111,7 +107,7 @@ module Dude
       end
 
       def read
-        File.read(@path).split(NEWLINE)
+        File.read(@path).split("\n")
       rescue SystemCallError
         nil
       end
@@ -126,10 +122,14 @@ module Dude
       def position(lines)
         riley = lines.index { |line| line.strip == RILEY_HEADING }
         rulings = lines.index(HEADING)
-        return riley if riley && (rulings.nil? || riley < rulings)
-        return section_end(lines, rulings) if rulings
+        return key_end(lines, riley) if riley && (!rulings || riley < rulings)
 
-        riley || lines.length
+        rulings ? section_end(lines, rulings) : lines.length
+      end
+
+      def key_end(lines, riley)
+        keyed = lines.take(riley).rindex { |line| key_of(line) }
+        keyed ? keyed + 1 : riley
       end
     end
   end

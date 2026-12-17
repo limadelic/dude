@@ -262,6 +262,25 @@ describe Dude::Local::Edits do
       end
     end
 
+    context 'when the add is new and a blank line sits above the riley' do
+      let(:local_text) do
+        "- silo: each silo has one local file\n\n" \
+          "## Riley\nRiley: ship the parser\n"
+      end
+      let(:lines) { ['ADD commit: every commit message is under 10 words'] }
+
+      it 'puts the ruling after the last keyed line, above the blank line' do
+        apply
+        expect(written).to eq(
+          [
+            "- silo: each silo has one local file\n" \
+            "- commit: every commit message is under 10 words\n\n" \
+            "## Riley\nRiley: ship the parser\n"
+          ]
+        )
+      end
+    end
+
     context 'when two keys are added' do
       let(:local_text) { "## Rulings\n- old: x\n" }
       let(:lines) { ['ADD dude: new', 'ADD two: two'] }
