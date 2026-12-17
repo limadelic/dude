@@ -341,4 +341,24 @@ describe Dude::Compact do
       expect(described_class.local('sid', '/zorb')).to eq(resolved)
     end
   end
+
+  describe '.block' do
+    let(:block) { Object.new }
+    let(:warnings) { Object.new }
+
+    before do
+      stub(Dir).home { '/fixture' }
+      stub(Dude::Local::Block).new(anything, '/fixture/.claude') { block }
+      stub(Dude::Local::Warnings).new(anything, '/fixture/.claude') { warnings }
+      stub(block).call { 'Your local: /fixture/CLAUDE.local.md.' }
+      stub(warnings).call { ['local: over 100 lines /fixture/x.md:101'] }
+    end
+
+    it 'puts the warnings right after the block' do
+      expect(described_class.block('sid', '/zorb')).to eq(
+        "Your local: /fixture/CLAUDE.local.md.\n" \
+        'local: over 100 lines /fixture/x.md:101'
+      )
+    end
+  end
 end

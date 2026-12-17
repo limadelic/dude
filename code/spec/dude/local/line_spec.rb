@@ -70,4 +70,17 @@ describe Dude::Local::Line do
       expect(line).to eq("No local for pimp: ask silo to add your row.")
     end
   end
+
+  context 'when the own local has a warning' do
+    let(:own) { "#{cwd}/.claude/silos/pimp/CLAUDE.local.md" }
+
+    before do
+      session('pimp')
+      write(own, "x\n" * 101)
+    end
+
+    it 'prints the warning right after the block' do
+      expect(line.lines[1]).to eq("local: over 100 lines #{own}:101\n")
+    end
+  end
 end

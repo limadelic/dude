@@ -1,4 +1,5 @@
 require_relative 'local/block'
+require_relative 'local/warnings'
 
 module Dude
   class Compact
@@ -16,10 +17,12 @@ module Dude
     end
 
     def self.block(session_id, cwd)
-      Dude::Local::Block.new(
-        { 'session_id' => session_id, 'cwd' => cwd },
-        File.join(Dir.home, '.claude')
-      ).call
+      input = { 'session_id' => session_id, 'cwd' => cwd }
+      claude = File.join(Dir.home, '.claude')
+      [
+        Dude::Local::Block.new(input, claude).call,
+        *Dude::Local::Warnings.new(input, claude).call
+      ].join(NEWLINE)
     end
 
     def initialize(riley, asks, clean, local = nil, block = nil)
