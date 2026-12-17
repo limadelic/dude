@@ -10,12 +10,12 @@ module Dude
       end
 
       def edit(replace, appends)
-        start = @lines.index { |line| line.strip == HEADING }
-        return @lines unless start && (replace || appends.any?)
+        section = Section.new(@lines, HEADING)
+        return @lines unless section.start && (replace || appends.any?)
 
-        stop = Section.stop(@lines, start)
-        body = replace ? [replace] : rows(@lines[start + 1...stop])
-        @lines[0..start] + body + appends + gap(stop) + @lines[stop..]
+        body = replace ? [replace] : rows(@lines[section.body])
+        head = @lines[0..section.start]
+        head + body + appends + gap(section.stop) + @lines[section.stop..]
       end
 
       private

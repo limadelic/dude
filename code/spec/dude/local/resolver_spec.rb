@@ -622,14 +622,4 @@ describe Dude::Local::Resolver do
       end
     end
   end
-
-  describe '#line' do
-    let(:root_text) do
-      "# Locals\n\n- zoo.bob ⑂ pr (every zoo.bob fork): pr/CLAUDE.local.md\n"
-    end
-
-    it 'takes the line of the row whose note is stripped' do
-      expect(sut.line('zoo.bob ⑂ pr')).to eq(3)
-    end
-  end
 end

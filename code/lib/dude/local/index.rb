@@ -1,7 +1,9 @@
+require_relative 'section'
+
 module Dude
   module Local
     class Index
-      LOCALS = /^# Locals\n(.*?)(?=^#+(\s|$)|\z)/m
+      HEADING = '# Locals'
       ROW = /^- ([^:\n]+): (.+)$/
       NOTE = / \(.*\)\z/
       PLACEHOLDER = /<[^>]*>/
@@ -11,7 +13,8 @@ module Dude
       end
 
       def initialize(text)
-        @text = text
+        @lines = text.lines
+        @section = Section.new(@lines, HEADING)
       end
 
       def rows
@@ -23,7 +26,7 @@ module Dude
       end
 
       def rulings
-        @text.sub(LOCALS, '')
+        @lines.reject.with_index { |_, i| @section.span.cover?(i) }.join
       end
 
       def key(candidates)
@@ -36,15 +39,14 @@ module Dude
       end
 
       def line(key)
-        before = @text[0, @text.match(LOCALS).begin(1)].count("\n")
-        position = body.lines.index { |row| row_key(row) == key }
-        before + position + 1
+        position = @lines[@section.body].index { |row| row_key(row) == key }
+        @section.start + position + 2
       end
 
       private
 
       def body
-        @text[LOCALS, 1].to_s
+        @lines[@section.body].join
       end
 
       def row_key(row)

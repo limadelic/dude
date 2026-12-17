@@ -107,12 +107,16 @@ module Dude
       end
 
       def position(lines)
-        riley = lines.index { |line| line.strip == RileySection::HEADING }
-        rulings = lines.index(HEADING)
-        return key_end(lines, riley) if riley && (!rulings || riley < rulings)
-        return lines.length unless rulings
+        riley = Section.new(lines, RileySection::HEADING).start
+        rulings = Section.new(lines, HEADING)
+        return key_end(lines, riley) if riley && riley_first?(riley, rulings)
+        return lines.length unless rulings.start
 
-        key_end(lines, Section.stop(lines, rulings), rulings)
+        key_end(lines, rulings.stop, rulings.start)
+      end
+
+      def riley_first?(riley, rulings)
+        !rulings.start || riley < rulings.start
       end
 
       def key_end(lines, stop, from = 0)

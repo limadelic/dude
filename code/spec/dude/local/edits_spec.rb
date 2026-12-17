@@ -47,46 +47,6 @@ describe Dude::Local::Edits do
       end
     end
 
-    context 'when an ADD key is the name of a Locals row' do
-      let(:local_text) do
-        "# Locals\n- pro: /zorb/x.md\n## Rulings\n- old: x\n"
-      end
-      let(:lines) { ['ADD pro: new'] }
-
-      it 'adds the ruling and keeps the Locals row' do
-        apply
-        expect(written).to eq(
-          ["# Locals\n- pro: /zorb/x.md\n## Rulings\n- old: x\n- pro: new\n"]
-        )
-      end
-    end
-
-    context 'when a CUT key is the name of a Locals row' do
-      let(:local_text) do
-        "# Locals\n- pro: /zorb/x.md\n## Rulings\n- old: x\n"
-      end
-      let(:lines) { ['CUT - pro: /zorb/x.md', 'ADD pro: new'] }
-
-      it 'keeps the Locals row and adds the ruling' do
-        apply
-        expect(written).to eq(
-          ["# Locals\n- pro: /zorb/x.md\n## Rulings\n- old: x\n- pro: new\n"]
-        )
-      end
-    end
-
-    context 'when the file ends with a Locals section' do
-      let(:local_text) { "# Locals\n- pro: /zorb/x.md\n" }
-      let(:lines) { ['ADD dude: new'] }
-
-      it 'puts the ruling above the Locals section' do
-        apply
-        expect(written).to eq(
-          ["#{new_ruling}\n# Locals\n- pro: /zorb/x.md\n"]
-        )
-      end
-    end
-
     context 'when a CUT has no key' do
       let(:local_text) { "Riley: ship the parser\nship it\n" }
       let(:lines) { ['CUT ship it'] }

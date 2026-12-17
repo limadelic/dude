@@ -7,32 +7,17 @@ module Dude
 
       def initialize(lines)
         @lines = lines
+        @section = Section.new(lines, HEADING)
       end
 
       def rulings
-        @lines.each_index.reject { |i| rows.cover?(i) }
+        @lines.each_index.reject { |i| @section.body.cover?(i) }
       end
 
       def outside(at)
-        return at unless start
+        return at unless @section.start
 
-        at.between?(start + 1, section_end) ? start : at
-      end
-
-      private
-
-      def rows
-        return (0...0) unless start
-
-        (start + 1)...section_end
-      end
-
-      def start
-        @lines.index { |line| line.strip == HEADING }
-      end
-
-      def section_end
-        Section.stop(@lines, start)
+        at.between?(@section.start + 1, @section.stop) ? @section.start : at
       end
     end
   end

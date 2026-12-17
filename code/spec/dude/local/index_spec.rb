@@ -60,4 +60,40 @@ describe Dude::Local::Index do
       expect(sut.key(['zooxbob ⑂ 1'])).to be_nil
     end
   end
+
+  describe '#line' do
+    let(:text) do
+      "# Locals\n\n- zoo.bob ⑂ pr (every zoo.bob fork): pr/CLAUDE.local.md\n"
+    end
+
+    it 'takes the line of the row whose note is stripped' do
+      expect(sut.line('zoo.bob ⑂ pr')).to eq(3)
+    end
+  end
+
+  describe 'a section end that Locals also reads' do
+    context 'when a bare hash line ends the Locals section' do
+      let(:text) { "# Locals\n- a: x\n#\n- b: y\n" }
+
+      it 'holds the row after the hash line as a ruling' do
+        expect(sut.rulings).to eq("#\n- b: y\n")
+      end
+
+      it 'holds no local row after the hash line' do
+        expect(sut.rows).to eq('a' => 'x')
+      end
+    end
+
+    context 'when the Locals heading has a trailing space' do
+      let(:text) { "# Locals \n- a: x\n## Rulings\n- b: y\n" }
+
+      it 'holds the row under Rulings as a ruling' do
+        expect(sut.rulings).to eq("## Rulings\n- b: y\n")
+      end
+
+      it 'holds only the Locals row as a row' do
+        expect(sut.rows).to eq('a' => 'x')
+      end
+    end
+  end
 end
