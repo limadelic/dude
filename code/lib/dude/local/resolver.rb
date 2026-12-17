@@ -54,6 +54,13 @@ module Dude
         File.expand_path(entry.strip, root) if entry && !key.empty?
       end
 
+      def parent
+        return unless fork
+        return owner unless base.include?('.')
+
+        idol_home if File.directory?(idol_home)
+      end
+
       def silo_dir
         return if fork || base.empty?
 

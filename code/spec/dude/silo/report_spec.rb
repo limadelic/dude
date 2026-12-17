@@ -1,0 +1,126 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/silo/report'
+
+describe Dude::Silo::Report do
+  include RR::DSL
+
+  let(:sut) { described_class.new(name) }
+  let(:name) { 'nag' }
+  let(:agents) { Object.new }
+  let(:resolver) { Object.new }
+  let(:rows) { [row] }
+  let(:row) do
+    {
+      'name' => name, 'sessionId' => 'sid', 'cwd' => '/fixture/nag',
+      'state' => 'working', 'pid' => 4242
+    }
+  end
+  let(:path) { '/fixture/nag/CLAUDE.local.md' }
+  let(:exists) { true }
+  let(:fork) { nil }
+  let(:parent) { nil }
+  let(:index) { {} }
+  let(:text) { '' }
+
+  before do
+    stub(Dude::Loops::Agents).new { agents }
+    stub(agents).rows { rows }
+    stub(Dude::Local::Resolver).new { resolver }
+    stub(resolver).path { path }
+    stub(resolver).fork { fork }
+    stub(resolver).parent { parent }
+    stub(resolver).index { index }
+    stub(Dude::Local::Text).read(anything) { text }
+    stub(File).exist?(anything) { false }
+    stub(File).exist?(path) { exists }
+  end
+
+  describe 'state' do
+    it 'shows the state and pid of the session' do
+      expect(sut.call.first).to eq('ok state: working pid 4242')
+    end
+
+    context 'when no session has the name' do
+      let(:rows) { [] }
+
+      it 'is bad' do
+        expect(sut.call.first).to eq('bad state: no session named nag')
+      end
+    end
+  end
+
+  describe 'local' do
+    it 'shows the path of a local that exists' do
+      expect(sut.call[1]).to eq("ok local: #{path}")
+    end
+
+    context 'when the local is missing' do
+      let(:exists) { false }
+
+      it 'shows the path as missing' do
+        expect(sut.call[1]).to eq("bad local: #{path} (missing)")
+      end
+    end
+
+    context 'when the resolver has no path' do
+      let(:path) { nil }
+
+      it 'shows none' do
+        expect(sut.call[1]).to eq('bad local: none')
+      end
+    end
+  end
+
+  describe 'index' do
+    context 'when the name is not a fork' do
+      it 'has no index line' do
+        expect(sut.call.size).to eq(2)
+      end
+    end
+
+    context 'when the name is a fork' do
+      let(:name) { 'rec.benito ⑂ fandango' }
+      let(:fork) { 'fandango' }
+      let(:parent) { '/fixture/benito' }
+      let(:parent_local) { '/fixture/benito/CLAUDE.local.md' }
+      let(:index) { { name => 'CLAUDE.local.fandango.md' } }
+      let(:text) { "# Locals\n\n- #{name}: CLAUDE.local.fandango.md\n" }
+
+      before { stub(File).exist?(parent_local) { true } }
+
+      it 'shows the line of the fork row in the parent local' do
+        expect(sut.call.last).to eq("ok index: #{parent_local}:3")
+      end
+
+      context 'when the parent local has no row for the fork' do
+        let(:index) { {} }
+
+        it 'is bad' do
+          expect(sut.call.last).to eq("bad index: no row in #{parent_local}")
+        end
+      end
+
+      context 'when the fork has no parent' do
+        let(:parent) { nil }
+
+        it 'is bad with no parent local' do
+          expect(sut.call.last).to eq('bad index: no row in none')
+        end
+      end
+    end
+  end
+
+  describe '#ok?' do
+    it 'is true when every check is ok' do
+      expect(sut.ok?).to be true
+    end
+
+    context 'when the session is missing' do
+      let(:rows) { [] }
+
+      it 'is false' do
+        expect(sut.ok?).to be false
+      end
+    end
+  end
+end

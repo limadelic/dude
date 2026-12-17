@@ -57,6 +57,32 @@ describe Dude::Local::Resolver do
     end
   end
 
+  describe '#parent' do
+    context 'when the name has no fork' do
+      it 'is nil' do
+        expect(sut.parent).to be_nil
+      end
+    end
+
+    context 'when the fork is of a dotted name with a silo dir' do
+      let(:name) { 'sancho.kano ⑂ zim' }
+
+      before { stub(File).directory?("#{home}/.claude/silos/kano") { true } }
+
+      it 'is the silo dir of the parent' do
+        expect(sut.parent).to eq("#{home}/.claude/silos/kano")
+      end
+    end
+
+    context 'when the fork is plain' do
+      let(:name) { 'silo ⑂ zim' }
+
+      it 'is the owner of the fork' do
+        expect(sut.parent).to eq(home)
+      end
+    end
+  end
+
   describe '#path' do
     it 'takes the root local of the home' do
       expect(sut.path).to eq(root)
