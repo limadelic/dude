@@ -123,13 +123,14 @@ module Dude
         riley = lines.index { |line| line.strip == RILEY_HEADING }
         rulings = lines.index(HEADING)
         return key_end(lines, riley) if riley && (!rulings || riley < rulings)
+        return lines.length unless rulings
 
-        rulings ? section_end(lines, rulings) : lines.length
+        key_end(lines, section_end(lines, rulings), rulings)
       end
 
-      def key_end(lines, riley)
-        keyed = lines.take(riley).rindex { |line| key_of(line) }
-        keyed ? keyed + 1 : riley
+      def key_end(lines, stop, from = 0)
+        keyed = lines[from...stop].rindex { |line| key_of(line) }
+        keyed ? from + keyed + 1 : stop
       end
     end
   end

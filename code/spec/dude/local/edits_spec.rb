@@ -144,6 +144,50 @@ describe Dude::Local::Edits do
       end
     end
 
+    context 'when the rulings end with a blank line above the riley' do
+      let(:local_text) do
+        "## Rulings\n- old: x\n\n## Riley\nRiley: ship\n"
+      end
+      let(:lines) { ['ADD dude: new'] }
+
+      it 'puts the ruling after the last keyed line, above the blank line' do
+        apply
+        expect(written).to eq(
+          ["## Rulings\n- old: x\n#{new_ruling}\n\n## Riley\nRiley: ship\n"]
+        )
+      end
+    end
+
+    context 'when the rulings end with a blank line above another section' do
+      let(:local_text) { "## Rulings\n- old: x\n\n## Other\nx\n" }
+      let(:lines) { ['ADD dude: new'] }
+
+      it 'puts the ruling after the last keyed line, above the blank line' do
+        apply
+        expect(written).to eq(
+          ["## Rulings\n- old: x\n#{new_ruling}\n\n## Other\nx\n"]
+        )
+      end
+    end
+
+    context 'when a keyed line sits in a section after the rulings' do
+      let(:local_text) do
+        "## Rulings\n- old: x\n## Other\n- other: y\n" \
+          "## Riley\nRiley: s\n"
+      end
+      let(:lines) { ['ADD dude: new'] }
+
+      it 'keeps the ruling inside the rulings section' do
+        apply
+        expect(written).to eq(
+          [
+            "## Rulings\n- old: x\n#{new_ruling}\n## Other\n- other: y\n" \
+            "## Riley\nRiley: s\n"
+          ]
+        )
+      end
+    end
+
     context 'when the ADD key is new and the heading is missing' do
       let(:local_text) { "Riley: ship the parser\n" }
       let(:lines) { ['ADD dude: new'] }
