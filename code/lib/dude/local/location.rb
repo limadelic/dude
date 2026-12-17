@@ -12,9 +12,10 @@ module Dude
       def real(path)
         return File.realpath(path) if File.exist?(path)
 
-        File.join(File.realpath(File.dirname(path)), File.basename(path))
-      rescue Errno::ENOENT
-        path
+        dir = File.dirname(path)
+        return path unless File.directory?(dir)
+
+        File.join(File.realpath(dir), File.basename(path))
       end
 
       private

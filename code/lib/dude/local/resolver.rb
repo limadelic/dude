@@ -1,5 +1,6 @@
 require_relative 'session'
 require_relative 'text'
+require_relative 'location'
 require_relative '../dom/don'
 
 module Dude
@@ -23,9 +24,9 @@ module Dude
         return unless home
 
         found = indexed(name) || fork_local || don_local || idol_local
-        return real(found) if found
+        return location.real(found) if found
 
-        real(File.join(home, ROOT)) unless fork
+        location.real(File.join(home, ROOT)) unless fork
       end
 
       def name
@@ -127,14 +128,8 @@ module Dude
         File.exist?(file) ? Text.read(file)[LOCALS, 1].to_s : ''
       end
 
-      def real(path)
-        return File.realpath(path) if File.exist?(path)
-
-        dir = File.dirname(path)
-        File.directory?(dir) ? File.join(
-          File.realpath(dir),
-          File.basename(path)
-        ) : path
+      def location
+        Location.new(@input['cwd'])
       end
     end
   end
