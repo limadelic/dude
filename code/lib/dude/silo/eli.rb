@@ -1,22 +1,20 @@
-require 'open3'
+require_relative '../eli'
 
 module Dude
   module Silo
     class Eli
       OK = 'ok eli'
-      NOT_FOUND = 'bad eli: not found'
+      PROFILE = 'local'
+      ERROR = 'eli: '
 
       def self.rules
-        out, err, status = Open3.capture3('eli', '--rules', 'local')
-        return out if status.exitstatus == 0
-
-        bad(status.exitstatus, err)
-      rescue Errno::ENOENT
-        NOT_FOUND
+        text(Dude::Eli.rules(PROFILE))
       end
 
-      def self.bad(code, err)
-        "bad eli: exit #{code}: #{err.strip}"
+      def self.text(lines)
+        return "bad #{lines.first}" if lines.first.to_s.start_with?(ERROR)
+
+        lines.join("\n")
       end
 
       def initialize(path)
@@ -24,19 +22,10 @@ module Dude
       end
 
       def call
-        out, err, status = Open3.capture3('eli', '--profile', 'local', @path)
-        verdict(status.exitstatus, out, err)
-      rescue Errno::ENOENT
-        NOT_FOUND
-      end
+        lines = Dude::Eli.check(PROFILE, @path)
+        return OK if lines.empty?
 
-      private
-
-      def verdict(code, out, err)
-        return OK if code == 0
-        return out if code == 1
-
-        self.class.bad(code, err)
+        self.class.text(lines)
       end
     end
   end

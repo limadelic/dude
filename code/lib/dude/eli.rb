@@ -11,14 +11,20 @@ module Dude
     end
 
     def self.run_eli(*args)
+      capture(*args)
+    rescue Errno::ENOENT
+      ['eli: not found']
+    rescue SystemCallError => e
+      ["eli: #{e.message}"]
+    end
+
+    def self.capture(*args)
       out, err, status = Open3.capture3('eli', *args)
       return out.lines(chomp: true) if [0, 1].include?(status.exitstatus)
 
       ["eli: #{err.strip}"]
-    rescue Errno::ENOENT
-      ['eli: not found']
     end
 
-    private_class_method :run_eli
+    private_class_method :run_eli, :capture
   end
 end

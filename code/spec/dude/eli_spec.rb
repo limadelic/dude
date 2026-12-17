@@ -27,6 +27,23 @@ describe Dude::Eli do
       expect(described_class.rules(profile))
         .to eq(['- dude local: words', '- nag: words'])
     end
+
+    context 'when eli exits 2' do
+      let(:exit_code) { 2 }
+      let(:err) { "bad flag\n" }
+
+      it 'returns one line with the reason' do
+        expect(described_class.rules(profile)).to eq(['eli: bad flag'])
+      end
+    end
+
+    context 'when eli is not installed' do
+      let(:result) { raise Errno::ENOENT, 'eli' }
+
+      it 'returns one line as not found' do
+        expect(described_class.rules(profile)).to eq(['eli: not found'])
+      end
+    end
   end
 
   describe '.check' do
@@ -63,6 +80,15 @@ describe Dude::Eli do
 
       it 'returns one line as not found' do
         expect(described_class.check(profile, file)).to eq(['eli: not found'])
+      end
+    end
+
+    context 'when eli is not executable' do
+      let(:result) { raise Errno::EACCES, 'eli' }
+
+      it 'returns one line with the system reason' do
+        expect(described_class.check(profile, file))
+          .to eq(['eli: Permission denied - eli'])
       end
     end
   end
