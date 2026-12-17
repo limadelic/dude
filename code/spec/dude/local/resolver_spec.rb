@@ -19,6 +19,8 @@ describe Dude::Local::Resolver do
   let(:full_exists) { false }
   let(:full_dir) { "#{home}/.claude/silos/sancho.kano" }
   let(:full_dir_exists) { false }
+  let(:kent_text) { nil }
+  let(:kent_root) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }
 
   before do
     stub(File).exist?(anything) { false }
@@ -32,6 +34,8 @@ describe Dude::Local::Resolver do
     stub(File).exist?(full_file) { full_exists }
     stub(File).directory?(full_dir) { full_dir_exists }
     stub(File).read(root) { root_text }
+    stub(File).exist?(kent_root) { !kent_text.nil? || idol_exists }
+    stub(File).read(kent_root) { kent_text }
     stub(File).exist?("#{home}/CLAUDE.md") { !don_text.nil? }
     stub(File).read("#{home}/CLAUDE.md") { don_text }
   end
@@ -179,12 +183,45 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the name is a fork of an idol with an index row' do
+    context 'when a fork of an idol has an index row in the idol local' do
+      let(:name) { 'rec.kent ⑂ fandango' }
+      let(:kent_text) { "# Locals\n\n- fandango: x\n" }
+
+      it 'takes the indexed local of the idol silo' do
+        expect(sut.path).to eq("#{home}/.claude/silos/kent/x")
+      end
+    end
+
+    context 'when the dom root indexes the bare fork of an idol fork' do
       let(:name) { 'rec.kent ⑂ fandango' }
       let(:root_text) { "# Locals\n\n- fandango: x\n" }
 
+      it 'takes the fork local under the idol silo' do
+        expect(sut.path).to eq(
+          "#{home}/.claude/silos/kent/CLAUDE.local.fandango.md"
+        )
+      end
+    end
+
+    context 'when a dotted fork has the name of a plain fork of the home' do
+      let(:home) { '/fixture/rec' }
+      let(:name) { 'rec.benito ⑂ fandango' }
+      let(:root_text) { "# Locals\n\n- fandango: fandango/CLAUDE.local.md\n" }
+
+      it 'takes the fork local under the parent silo home' do
+        expect(sut.path).to eq(
+          "#{home}/.claude/silos/benito/CLAUDE.local.fandango.md"
+        )
+      end
+    end
+
+    context 'when a plain fork of the home has the same index row' do
+      let(:home) { '/fixture/rec' }
+      let(:name) { 'rec ⑂ fandango' }
+      let(:root_text) { "# Locals\n\n- fandango: fandango/CLAUDE.local.md\n" }
+
       it 'takes the indexed local of the home' do
-        expect(sut.path).to eq("#{home}/x")
+        expect(sut.path).to eq('/fixture/rec/fandango/CLAUDE.local.md')
       end
     end
 

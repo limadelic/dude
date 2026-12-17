@@ -89,7 +89,7 @@ module Dude
       end
 
       def dotted_fork_local
-        indexed(fork) || File.join(idol_home, local_name(fork))
+        indexed(fork, idol_home) || File.join(idol_home, local_name(fork))
       end
 
       def local_name(fork)
