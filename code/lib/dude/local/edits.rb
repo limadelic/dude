@@ -1,3 +1,4 @@
+require_relative 'profanity'
 require_relative 'riley'
 require_relative 'ruling'
 
@@ -21,9 +22,8 @@ module Dude
       def apply(lines, rulings)
         return if @path.nil?
 
-        adds = keyed(lines)
-        keys = adds.map(&:first)
-        change(cuts(lines, keys), riley(lines, rulings), adds)
+        adds = keyed(lines).reject { |_, words| Profanity.in?(words) }
+        change(cuts(lines, adds.map(&:first)), riley(lines, rulings), adds)
       end
 
       private
@@ -34,6 +34,7 @@ module Dude
 
       def picked(lines, pattern, rulings)
         lines.filter_map { |line| pick(rulings, line.strip[pattern, 1]) }
+          .reject { |words| Profanity.in?(words) }
           .map { Ruling.riley(_1) }
       end
 
