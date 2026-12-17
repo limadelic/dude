@@ -142,6 +142,21 @@ describe Dude::Local::Block do
     end
   end
 
+  context 'when the silo dir exists without a local' do
+    before do
+      session('pimp')
+      write("#{cwd}/CLAUDE.local.md", "root\n")
+      FileUtils.mkdir_p("#{cwd}/.claude/silos/pimp")
+    end
+
+    it 'names the missing local in the silo dir' do
+      expect(block).to eq(
+        "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md " \
+          "(missing, create it). #{rule}"
+      )
+    end
+  end
+
   context 'when the session is an idol' do
     let(:cwd) { "#{tmp}/dev" }
 

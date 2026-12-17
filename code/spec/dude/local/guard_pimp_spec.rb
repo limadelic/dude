@@ -45,4 +45,24 @@ describe Dude::Local::Guard do
   it 'allows pimp writing its own local' do
     expect(refusal_for(own)).to be_nil
   end
+
+  context 'when the silo dir exists without a local' do
+    let(:silo) { "#{cwd}/.claude/silos/sancho.kano" }
+
+    before do
+      File.write(
+        "#{claude}/sessions/1.json",
+        JSON.generate('sessionId' => 'sid', 'name' => 'sancho.kano')
+      )
+      FileUtils.mkdir_p(silo)
+    end
+
+    it 'refuses the root local' do
+      expect(refusal_for("#{cwd}/CLAUDE.local.md")).to eq(
+        "Blocked: you can only write your own local: " \
+          "#{silo}/CLAUDE.local.md. " \
+          "Send the line to the silo that owns #{cwd}/CLAUDE.local.md."
+      )
+    end
+  end
 end

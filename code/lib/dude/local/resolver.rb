@@ -46,6 +46,13 @@ module Dude
         File.expand_path(entry.strip, root) if entry && !key.empty?
       end
 
+      def silo_dir
+        return if fork || base.empty?
+
+        dir = [full_home, idol_home].find { |path| silo?(path) }
+        File.realpath(dir) if dir
+      end
+
       def owner
         return home if base == File.basename(home)
 
@@ -75,14 +82,15 @@ module Dude
       end
 
       def idol_local
-        return if fork || base.empty?
-
-        [full_home, idol_home].map { |dir| File.join(dir, ROOT) }
-          .find { |file| File.exist?(file) }
+        File.join(silo_dir, ROOT) if silo_dir
       end
 
       def full_home
         File.join(home, '.claude', 'silos', base)
+      end
+
+      def silo?(dir)
+        File.directory?(dir) || File.exist?(File.join(dir, ROOT))
       end
 
       def locals(root)

@@ -28,10 +28,20 @@ module Dude
       private
 
       def line
-        return missing unless File.exist?(path)
-        return "Your local: #{path}. #{RULE}" unless @resolver.fork
+        return missing unless File.exist?(path) || silo_file?
 
-        "Your local: #{path} (fork of #{@resolver.base}). #{PARENT} #{RULE}"
+        head = "Your local: #{path}#{state}"
+        return "#{head}. #{RULE}" unless @resolver.fork
+
+        "#{head} (fork of #{@resolver.base}). #{PARENT} #{RULE}"
+      end
+
+      def state
+        ' (missing, create it)' unless File.exist?(path)
+      end
+
+      def silo_file?
+        @resolver.silo_dir && path == File.join(@resolver.silo_dir, Resolver::ROOT)
       end
 
       def missing

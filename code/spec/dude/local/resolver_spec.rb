@@ -16,6 +16,8 @@ describe Dude::Local::Resolver do
   let(:idol_exists) { false }
   let(:full_file) { "#{home}/.claude/silos/sancho.kano/CLAUDE.local.md" }
   let(:full_exists) { false }
+  let(:full_dir) { "#{home}/.claude/silos/sancho.kano" }
+  let(:full_dir_exists) { false }
 
   before do
     stub(File).exist?(anything) { false }
@@ -27,6 +29,7 @@ describe Dude::Local::Resolver do
     stub(File).exist?(root) { !root_text.nil? }
     stub(File).exist?(idol_file) { idol_exists }
     stub(File).exist?(full_file) { full_exists }
+    stub(File).directory?(full_dir) { full_dir_exists }
     stub(File).read(root) { root_text }
   end
 
@@ -103,6 +106,16 @@ describe Dude::Local::Resolver do
 
       it 'takes the idol local under the home' do
         expect(sut.path).to eq(idol_file)
+      end
+    end
+
+    context 'when the dotted name has a silo dir without a local' do
+      let(:name) { 'sancho.kano' }
+      let(:full_dir_exists) { true }
+      let(:root_text) { "rules\n" }
+
+      it 'takes the missing local in the silo dir, not the root local' do
+        expect(sut.path).to eq(full_file)
       end
     end
 
