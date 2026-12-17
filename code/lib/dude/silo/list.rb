@@ -1,63 +1,77 @@
-require_relative '../transcript/silo_registry'
+require_relative '../loops/agents'
+require_relative '../dom/assignment'
 require_relative '../dom/list'
+require_relative '../dom/store'
 
 module Dude
   module Silo
     class List
       FORK_MARK = ' ⑂ '
+      NO_DOM = '- no dom'
 
-      def initialize(registry = Transcript::SiloRegistry.new)
-        @registry = registry
+      def initialize(
+        agents = Loops::Agents.new,
+        store = Dom::Store.new,
+        dom_list = Dom::List.new
+      )
+        @agents = agents
+        @store = store
+        @dom_list = dom_list
       end
 
       def call
-        @registry.load
-        dom_lines = Dom::List.new(@registry).call.lines.map(&:chomp)
-        @registry.doms.keys.zip(dom_lines).flat_map do |dom, line|
-          [line, *silo_lines(dom)]
-        end.join("\n")
+        doms = @store.load
+        groups = rows_by_dom(doms)
+        (dom_blocks(doms, groups) + no_dom_block(groups)).join("\n")
       end
 
       private
 
-      def silo_lines(dom)
-        roster_names.select { |name| silo_of?(name, dom) }
-          .reject { |name| attached_fork?(name) }
-          .flat_map { |name| [row(name, 2), *fork_rows(name)] }
+      def rows_by_dom(doms)
+        assignment = Dom::Assignment.new(doms)
+        @agents.rows('--all').group_by { |row| assignment.dom_of(row) }
       end
 
-      def fork_rows(parent)
-        roster_names.select { |name| fork_of?(name, parent) }
-          .map { |name| row(name, 4) }
+      def dom_lines
+        @dom_list.call.lines.map(&:chomp)
       end
 
-      def row(name, indent)
-        role = @registry.roster[name]['role']
-        ' ' * indent + [name, role].compact.join('  ')
+      def dom_blocks(doms, groups)
+        doms.zip(dom_lines).flat_map do |dom, line|
+          [line, *silo_lines(groups.fetch(dom['name'], []))]
+        end
       end
 
-      def roster_names
-        @registry.roster.keys
+      def no_dom_block(groups)
+        return [] unless groups.key?(nil)
+
+        [NO_DOM, *silo_lines(groups[nil])]
       end
 
-      def silo_of?(name, dom)
-        @registry.roster[name]['dom'] == dom
+      def silo_lines(rows)
+        rows.reject { |row| attached_fork?(row, rows) }
+          .flat_map { |row| [line(row, 2), *fork_lines(row, rows)] }
       end
 
-      def fork?(name)
-        name.include?(FORK_MARK)
+      def fork_lines(parent, rows)
+        rows.select { |row| fork?(row) && parent_of(row) == parent['name'] }
+          .map { |row| line(row, 4) }
       end
 
-      def parent_of(name)
-        name.split(FORK_MARK).first
+      def attached_fork?(row, rows)
+        fork?(row) && rows.any? { |other| other['name'] == parent_of(row) }
       end
 
-      def fork_of?(name, parent)
-        fork?(name) && parent_of(name) == parent
+      def line(row, indent)
+        ' ' * indent + [row['name'], row['status']].compact.join('  ')
       end
 
-      def attached_fork?(name)
-        fork?(name) && @registry.roster.key?(parent_of(name))
+      def fork?(row)
+        row['name'].include?(FORK_MARK)
+      end
+
+      def parent_of(row)
+        row['name'].split(FORK_MARK).first
       end
     end
   end
