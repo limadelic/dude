@@ -212,10 +212,26 @@ module Dude
       end
     end
 
-    class SiloCommand < Thor
-      default_task :check
+    class SiloCommand
+      def run(words)
+        name = silo_name(words)
+        return usage if name.empty?
 
-      desc "check NAME", "Check a silo: state, local and index"
+        check(name)
+      end
+
+      private
+
+      def silo_name(words)
+        words = words.drop(1) if words.first == 'check'
+        words.join(' ')
+      end
+
+      def usage
+        warn 'Usage: dude silo NAME'
+        exit 1
+      end
+
       def check(name)
         report = Dude::Silo::Report.new(name)
         puts report.call
@@ -226,6 +242,9 @@ module Dude
     class Cli < Thor
       desc "dom NAME ACTION [ARG]", "Run an action on a dom"
       def dom(name, action, arg = nil) = DomCommand.new.dom(name, action, arg)
+
+      desc "silo NAME", "Check a silo: state, local and index"
+      def silo(*words) = SiloCommand.new.run(words)
 
       desc "status_line", "Render status line"
       def status_line
@@ -343,6 +362,5 @@ module Dude
     Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
     Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
-    Cli.register SiloCommand, 'silo', 'silo NAME', 'Check a silo'
   end
 end

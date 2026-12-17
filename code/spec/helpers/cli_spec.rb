@@ -94,6 +94,18 @@ describe Dude::Helpers::Cli do
     end
   end
 
+  describe '#silo' do
+    let(:silo_command) { Object.new }
+
+    before { stub(Dude::Helpers::SiloCommand).new { silo_command } }
+
+    it 'runs the silo check with the words given' do
+      mock(silo_command).run(['rec ⑂ agg']) { nil }
+
+      sut.invoke(:silo, ['rec ⑂ agg'])
+    end
+  end
+
   describe 'commands' do
     it 'has no compact command' do
       expect(described_class.commands.keys).not_to include('compact')
