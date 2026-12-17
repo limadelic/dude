@@ -45,24 +45,25 @@ module Dude
       def index_line
         return unless fork
         return 'bad index: no row in none' unless parent_dir
-        return "bad index: no row in #{parent_file}" unless key
+        return "ok index: #{where(key)}" if key
+        return "bad index: #{where(non_path)} row is not a path" if non_path
 
-        "ok index: #{parent_file}:#{line_of(key)}"
+        "bad index: no row in #{parent_file}"
       end
 
       def key
         resolver.indexed_key(parent_dir)
       end
 
-      def parent_file = File.join(parent_dir, Local::Resolver::ROOT)
-
-      def line_of(key)
-        text = Local::Text.read(parent_file)
-        match = text.match(Local::Resolver::LOCALS)
-        before = text[0, match.begin(1)].count("\n")
-        index = match[1].lines.index { |line| line.start_with?("- #{key}: ") }
-        before + index + 1
+      def non_path
+        resolver.non_path_key(parent_dir)
       end
+
+      def where(row)
+        "#{parent_file}:#{resolver.line(row, parent_dir)}"
+      end
+
+      def parent_file = File.join(parent_dir, Local::Resolver::ROOT)
 
       def bad_rows
         "bad state: #{rows.size} sessions named #{@name} (pids #{pids})"

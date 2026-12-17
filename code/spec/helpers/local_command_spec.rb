@@ -34,7 +34,7 @@ describe Dude::Helpers::LocalCommand do
         'a local row names a missing user',
         {
           '.claude/sessions/1.json' => '{"sessionId":"sid","name":"x"}',
-          'CLAUDE.local.md' => "# Locals\n\n- x: ~nosuchuser/y\n"
+          'CLAUDE.local.md' => "# Locals\n\n- x: ~nosuchuser/y.md\n"
         }
       ]
     ].each do |label, files|
@@ -54,7 +54,7 @@ describe Dude::Helpers::LocalCommand do
     let(:files) do
       {
         '.claude/sessions/1.json' => '{"sessionId":"sid","name":"silo"}',
-        'CLAUDE.local.md' => "# Locals\n\n- silo: ~nosuchuser/y\n"
+        'CLAUDE.local.md' => "# Locals\n\n- silo: ~nosuchuser/y.md\n"
       }
     end
 

@@ -31,6 +31,10 @@ describe Dude::Silo::Report do
     stub(resolver).path { path }
     stub(resolver).parent { parent }
     stub(resolver).indexed_key(anything) { index.keys.first }
+    stub(resolver).non_path_key(anything) { nil }
+    stub(resolver).line(anything, anything) do |key|
+      Dude::Local::Index.new(text).line(key)
+    end
     stub(Dude::Local::Text).read(anything) { text }
     stub(File).exist?(anything) { false }
     stub(File).exist?(path) { exists }
@@ -160,6 +164,17 @@ describe Dude::Silo::Report do
 
         it 'is bad' do
           expect(sut.call.last).to eq("bad index: no row in #{parent_local}")
+        end
+      end
+
+      context 'when the parent local row is not a path' do
+        let(:index) { {} }
+        let(:message) { "bad index: #{parent_local}:3 row is not a path" }
+
+        before { stub(resolver).non_path_key(anything) { name } }
+
+        it 'is bad as a row that is not a path' do
+          expect(sut.call.last).to eq(message)
         end
       end
 

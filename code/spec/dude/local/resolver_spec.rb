@@ -283,10 +283,10 @@ describe Dude::Local::Resolver do
 
     context 'when a fork of an idol has an index row in the idol local' do
       let(:name) { 'rec.kent ⑂ fandango' }
-      let(:kent_text) { "# Locals\n\n- fandango: x\n" }
+      let(:kent_text) { "# Locals\n\n- fandango: x.md\n" }
 
       it 'takes the indexed local of the idol silo' do
-        expect(sut.path).to eq("#{home}/.claude/silos/kent/x")
+        expect(sut.path).to eq("#{home}/.claude/silos/kent/x.md")
       end
     end
 
@@ -366,6 +366,38 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when a dotted fork has an index row of plain words' do
+      let(:name) { 'rec.kent ⑂ pro' }
+      let(:kent_text) do
+        "# Locals\n\n- pro: Pro work goes to the rec.kent ⑂ pro fork.\n"
+      end
+      let(:kent_pro) { "#{home}/.claude/silos/kent/CLAUDE.local.pro.md" }
+
+      it 'takes the fork local under the idol silo' do
+        expect(sut.path).to eq(kent_pro)
+      end
+    end
+
+    context 'when a dotted fork has an index row of a path ending in md' do
+      let(:name) { 'rec.kent ⑂ pro' }
+      let(:kent_text) { "# Locals\n\n- pro: pro/CLAUDE.local.md\n" }
+      let(:kent_pro_md) { "#{home}/.claude/silos/kent/pro/CLAUDE.local.md" }
+
+      it 'takes the indexed local' do
+        expect(sut.path).to eq(kent_pro_md)
+      end
+    end
+
+    context 'when a dotted fork has an index row of a path not ending in md' do
+      let(:name) { 'rec.kent ⑂ pro' }
+      let(:kent_text) { "# Locals\n\n- pro: pro/notes.txt\n" }
+      let(:kent_pro) { "#{home}/.claude/silos/kent/CLAUDE.local.pro.md" }
+
+      it 'takes the fork local under the idol silo' do
+        expect(sut.path).to eq(kent_pro)
+      end
+    end
+
     context 'when a plain fork has the full name row in the owner local' do
       let(:home) { '/fixture/rec' }
       let(:name) { 'pdd ⑂ fandango' }
@@ -391,11 +423,11 @@ describe Dude::Local::Resolver do
 
       before do
         stub(File).exist?(pdd_root) { true }
-        stub(File).read(pdd_root) { "# Locals\n\n- fandango: x\n" }
+        stub(File).read(pdd_root) { "# Locals\n\n- fandango: x.md\n" }
       end
 
       it 'takes the bare row of the owner local' do
-        expect(sut.path).to eq('/fixture/pdd/x')
+        expect(sut.path).to eq('/fixture/pdd/x.md')
       end
     end
 

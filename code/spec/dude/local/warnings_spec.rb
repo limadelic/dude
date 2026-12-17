@@ -184,6 +184,16 @@ describe Dude::Local::Warnings do
     end
   end
 
+  context 'when a fork has an index row of plain words' do
+    let(:name) { 'silo ⑂ zim' }
+
+    before { write(own, "# Locals\n\n- zim: Zim work goes here.\n") }
+
+    it 'names the row line as not a path' do
+      expect(warnings).to eq(["local: index row is not a path #{own}:3"])
+    end
+  end
+
   context 'when a fork has an index row' do
     let(:name) { 'silo ⑂ zim' }
 

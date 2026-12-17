@@ -1,6 +1,7 @@
 require_relative 'session'
 require_relative 'text'
 require_relative 'location'
+require_relative 'index'
 require_relative '../dom/don'
 
 module Dude
@@ -8,8 +9,8 @@ module Dude
     class Resolver
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
-      LOCALS = /^# Locals\n(.*?)(?=^#+(\s|$)|\z)/m
-      ROW = /^- ([^:\n]+): (.+)$/
+      LOCALS = Index::LOCALS
+      ROW = Index::ROW
 
       def self.silo(name)
         name.sub(FORK, '').split('.').last.to_s
@@ -47,18 +48,21 @@ module Dude
         nil
       end
 
-      def index(root = home)
-        locals(root).scan(ROW).to_h
-      end
-
       def indexed(key, root = home)
-        entry = index(root)[key]
+        entry = table(root).locals[key]
         File.expand_path(entry.strip, root) if entry && !key.empty?
       end
 
       def indexed_key(root = home)
-        rows = index(root)
-        [name, fork].find { |candidate| rows.key?(candidate) }
+        table(root).key([name, fork])
+      end
+
+      def non_path_key(root = home)
+        table(root).non_path([name, fork])
+      end
+
+      def line(key, root = home)
+        table(root).line(key)
       end
 
       def parent
@@ -78,7 +82,7 @@ module Dude
       def owner
         return home if base == File.basename(home)
 
-        dir = owner_dir || (home if indexes_fork?)
+        dir = owner_dir || (home if indexed_key)
         File.realpath(dir) if dir
       end
 
@@ -97,10 +101,6 @@ module Dude
 
       def user_idol_home
         File.join(Dir.home, '.claude', 'silos', self.class.silo(name))
-      end
-
-      def indexes_fork?
-        index.key?(name) || index.key?(fork)
       end
 
       def fork_local
@@ -129,9 +129,9 @@ module Dude
         File.directory?(dir) || File.exist?(File.join(dir, ROOT))
       end
 
-      def locals(root)
+      def table(root)
         file = File.join(root, ROOT)
-        File.exist?(file) ? Text.read(file)[LOCALS, 1].to_s : ''
+        Index.new(File.exist?(file) ? Text.read(file) : '')
       end
 
       def location

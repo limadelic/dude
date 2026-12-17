@@ -88,7 +88,16 @@ module Dude
         return [] if fork.nil? || owner.nil? || @resolver.base.include?('.')
         return [] if @resolver.indexed_key(owner)
 
-        ["local: no index row for #{fork} #{File.join(owner, Resolver::ROOT)}:1"]
+        index_problem(fork, owner)
+      end
+
+      def index_problem(fork, owner)
+        file = File.join(owner, Resolver::ROOT)
+        key = @resolver.non_path_key(owner)
+        return ["local: no index row for #{fork} #{file}:1"] unless key
+
+        line = @resolver.line(key, owner)
+        ["local: index row is not a path #{file}:#{line}"]
       end
 
       def registry
