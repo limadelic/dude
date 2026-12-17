@@ -52,16 +52,26 @@ describe Dude::Local::Block do
       expect(block).to eq('No local for silo: ask silo to add your row.')
     end
 
-    it 'lists the forks of a root index' do
+    it 'lists the forks of its own index' do
       write(
         "#{cwd}/CLAUDE.local.md",
-        "# Locals\n\n- zim: zim/CLAUDE.local.md\n- ash: ash/CLAUDE.local.md\n"
+        "# Locals\n\n- silo ⑂ zim: zim/CLAUDE.local.md\n" \
+        "- silo ⑂ ash: ash/CLAUDE.local.md\n"
       )
 
       expect(block.lines.last.chomp).to eq(
         "Your forks' locals: zim: #{cwd}/zim/CLAUDE.local.md, " \
         "ash: #{cwd}/ash/CLAUDE.local.md"
       )
+    end
+
+    it 'lists no rows of another silo' do
+      write(
+        "#{cwd}/CLAUDE.local.md",
+        "# Locals\n\n- rec ⑂ fandango: fandango/CLAUDE.local.md\n"
+      )
+
+      expect(block.lines.count).to eq(1)
     end
 
     it 'adds no forks line without an index' do
@@ -154,6 +164,44 @@ describe Dude::Local::Block do
       expect(block).to eq(
         "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md " \
           "(missing, create it). #{rule}"
+      )
+    end
+  end
+
+  context 'when the session is a pdd idol with the home index of rec forks' do
+    let(:cwd) { "#{tmp}/rec" }
+
+    before do
+      session('pdd')
+      write(
+        "#{cwd}/CLAUDE.local.md",
+        "# Locals\n\n- rec ⑂ fandango: fandango/CLAUDE.local.md\n"
+      )
+      write("#{cwd}/.claude/silos/pdd/CLAUDE.local.md", 'x')
+    end
+
+    it 'adds no forks line from the home index' do
+      expect(block).to eq(
+        "Your local: #{cwd}/.claude/silos/pdd/CLAUDE.local.md. #{rule}"
+      )
+    end
+  end
+
+  context 'when the session is a don with an index of its forks' do
+    let(:cwd) { "#{tmp}/rec" }
+
+    before do
+      session('rec')
+      write("#{cwd}/CLAUDE.md", "| @rec | don |\n")
+      write(
+        "#{cwd}/CLAUDE.local.md",
+        "# Locals\n\n- rec ⑂ fandango: fandango/CLAUDE.local.md\n"
+      )
+    end
+
+    it 'lists its forks' do
+      expect(block.lines.last.chomp).to eq(
+        "Your forks' locals: fandango: #{cwd}/fandango/CLAUDE.local.md"
       )
     end
   end

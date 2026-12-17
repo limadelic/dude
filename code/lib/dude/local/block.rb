@@ -49,15 +49,28 @@ module Dude
       end
 
       def forks
-        return if @resolver.fork || @resolver.index.empty?
+        return if @resolver.fork
 
-        "Your forks' locals: #{links}"
+        rows = own_index.select { |key, _| key.start_with?(prefix) }
+        return if rows.empty?
+
+        links = rows.map { |key, entry| link(key, entry) }
+        "Your forks' locals: #{links.join(', ')}"
       end
 
-      def links
-        @resolver.index.keys
-          .map { |key| "#{key}: #{@resolver.indexed(key)}" }
-          .join(', ')
+      def link(key, entry)
+        target = File.expand_path(entry.strip, File.dirname(path))
+        "#{key.delete_prefix(prefix)}: #{target}"
+      end
+
+      def prefix
+        "#{@resolver.name} ⑂ "
+      end
+
+      def own_index
+        return {} unless File.file?(path)
+
+        File.read(path)[Resolver::LOCALS, 1].to_s.scan(Resolver::ROW).to_h
       end
     end
   end
