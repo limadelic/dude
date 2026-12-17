@@ -18,8 +18,8 @@ describe Dude::Local::Block do
   before { allow(Dir).to receive(:home).and_return(tmp) }
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
   let(:rule) {
-    'Write each ruling of the human there, word for word, ' \
-      'with the date. Write no other local.'
+    'Write each ruling of the human there, with the date, ' \
+      'in clean words: no swearing, the meaning kept.'
   }
 
   def write(path, text = '')
