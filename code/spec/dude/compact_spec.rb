@@ -309,4 +309,21 @@ describe Dude::Compact do
       end
     end
   end
+
+  describe '.local' do
+    let(:resolver) { Object.new }
+    let(:claude) { File.join(Dir.home, '.claude') }
+    let(:resolved) { '/zorb/CLAUDE.local.md' }
+
+    before do
+      stub(Dude::Local::Resolver).new(
+        { 'session_id' => 'sid', 'cwd' => '/zorb' }, claude
+      ) { resolver }
+      stub(resolver).path { resolved }
+    end
+
+    it 'resolves the local under the home claude dir' do
+      expect(described_class.local('sid', '/zorb')).to eq(resolved)
+    end
+  end
 end

@@ -24,6 +24,16 @@ describe Dude::Local::Resolver do
     stub(File).read(root) { root_text }
   end
 
+  describe '.silo' do
+    it 'is the silo base name of a dom name with a fork' do
+      expect(described_class.silo('dude.kent ⑂ fandango')).to eq('kent')
+    end
+
+    it 'is the name when there is no dom or fork' do
+      expect(described_class.silo('kent')).to eq('kent')
+    end
+  end
+
   describe '#path' do
     it 'takes the root local of the home' do
       expect(sut.path).to eq(root)

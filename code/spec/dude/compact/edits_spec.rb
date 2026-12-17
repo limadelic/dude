@@ -72,6 +72,36 @@ describe Dude::Compact::Edits do
       end
     end
 
+    context 'when a CUT matches a line that quotes a log name' do
+      let(:local_text) { "- \"log per fork with fork name\"\n" }
+      let(:lines) { ['CUT - "log per fork with fork name"'] }
+
+      it 'keeps the quote' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when a CUT matches a line with a human label and a quote' do
+      let(:local_text) { "- Human: \"x\"\n" }
+      let(:lines) { ['CUT - Human: "x"'] }
+
+      it 'keeps the quote' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when a CUT matches a plain line with no quote' do
+      let(:local_text) { "Riley: ship the parser\n- ship it\n" }
+      let(:lines) { ['CUT - ship it'] }
+
+      it 'removes that line' do
+        apply
+        expect(written).to eq(["Riley: ship the parser\n"])
+      end
+    end
+
     context 'when the CUT line is there twice' do
       let(:local_text) { "x\nx\n" }
       let(:lines) { ['CUT x'] }
@@ -100,6 +130,19 @@ describe Dude::Compact::Edits do
       it 'adds the ruling at the end and no heading' do
         apply
         expect(written).to eq(["Riley: ship the parser\n#{new_ruling}\n"])
+      end
+    end
+
+    context 'when two ADDs are given' do
+      let(:rulings) { [new_ruling, '- Dec 2, the human: "two"'] }
+      let(:local_text) { "## Rulings\n#{old_ruling}\n" }
+      let(:lines) { ['ADD 1', 'ADD 2'] }
+
+      it 'keeps their order by number' do
+        apply
+        expect(written).to eq(
+          ["## Rulings\n#{new_ruling}\n#{rulings.last}\n#{old_ruling}\n"]
+        )
       end
     end
 
@@ -234,6 +277,18 @@ describe Dude::Compact::Edits do
       it 'appends the raw ask to the riley body' do
         apply
         expect(written).to eq(["## Riley\n#{old_ruling}\n#{new_ruling}\n"])
+      end
+    end
+
+    context 'when RILEY+ names an ask and the riley body has blank lines' do
+      let(:local_text) { "## Riley\n\n#{old_ruling}\n\n## Other\nx\n" }
+      let(:lines) { ['RILEY+ 1'] }
+
+      it 'drops the blank lines of the riley body' do
+        apply
+        expect(written).to eq(
+          ["## Riley\n#{old_ruling}\n#{new_ruling}\n\n## Other\nx\n"]
+        )
       end
     end
 

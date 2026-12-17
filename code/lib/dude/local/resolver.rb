@@ -7,6 +7,10 @@ module Dude
       ROOT = 'CLAUDE.local.md'
       LOCALS = /^# Locals\n(.*?)(?=^#+(\s|$)|\z)/m
 
+      def self.silo(name)
+        name.sub(FORK, '').split('.').last.to_s
+      end
+
       def initialize(input, claude)
         @input = input
         @claude = claude
@@ -31,7 +35,7 @@ module Dude
       end
 
       def idol_home
-        File.join(home, '.claude', 'silos', base.split('.').last.to_s)
+        File.join(home, '.claude', 'silos', self.class.silo(name))
       end
 
       def fork_local

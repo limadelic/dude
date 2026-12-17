@@ -40,7 +40,7 @@ module Dude
       end
 
       def quoted?(cut)
-        cut.include?('the human') && cut.include?('"')
+        cut.include?('"')
       end
 
       def adds(lines, rulings)
