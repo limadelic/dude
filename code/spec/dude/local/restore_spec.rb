@@ -119,21 +119,6 @@ describe Dude::Local::Restore do
       expect(sut.call).to eq(rows)
     end
 
-    context 'when a block is given' do
-      let(:sut) { described_class.new(source, asks, clean, nil, block) }
-      let(:block) { 'Your local: /proj/CLAUDE.local.md.' }
-
-      it 'puts the block before riley' do
-        expect(sut.call).to eq(
-          [
-            block, riley, described_class::HEADER,
-            'Nov 18 7:33 PM ship the parser on Monday',
-            'Nov 19 5:20 AM prepare the demo'
-          ]
-        )
-      end
-    end
-
     context 'when clean rewrites the body' do
       let(:clean_result) { ['cleaned line'] }
 
@@ -202,16 +187,6 @@ describe Dude::Local::Restore do
 
       it 'has no riley line and no blank first line' do
         expect(sut.call).to eq(rows.drop(1))
-      end
-    end
-
-    context 'when there are no asks' do
-      let(:asks) { [] }
-      let(:block) { 'Your local: /zorb/CLAUDE.local.md.' }
-      let(:sut) { described_class.new(source, asks, clean, nil, block) }
-
-      it 'prints only the block' do
-        expect(sut.call).to eq([block])
       end
     end
 

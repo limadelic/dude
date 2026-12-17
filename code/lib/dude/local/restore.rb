@@ -8,17 +8,14 @@ module Dude
       MISSING = 'no local'
       FAILED = 'local: clean pass failed'
 
-      def initialize(riley, asks, clean, local = nil, block = nil)
+      def initialize(riley, asks, clean, local = nil)
         @riley = riley
         @asks = asks
         @clean = clean
         @local = local
-        @block = block
       end
 
       def call
-        return [@block] if @asks.empty?
-
         budget = LIMIT - units(head.join(NEWLINE))
         entries = within(newest_entries, budget).reverse
         body = tidy(entries, budget)
@@ -28,7 +25,7 @@ module Dude
       private
 
       def head
-        [@block, @riley.line, missing, HEADER].compact
+        [@riley.line, missing, HEADER].compact
       end
 
       def missing
