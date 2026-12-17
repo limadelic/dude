@@ -3,7 +3,6 @@ require_relative '../compact'
 require_relative 'agents'
 require_relative 'clean'
 require_relative 'minion'
-require_relative 'local'
 require_relative 'transcript'
 require_relative 'riley'
 
@@ -20,13 +19,14 @@ module Dude
       def call
         asks = transcript.asks
         row = Agents.new.by_session(hook['session_id'])
-        Compact.new(Riley.new(local(row)), asks, clean(row)).call
+        own = local(row)
+        Compact.new(Riley.new(own), asks, clean(row, own), own).call
       end
 
       private
 
-      def clean(row)
-        Clean.new(Clean.cache(path), local(row), minion(row))
+      def clean(row, own)
+        Clean.new(Clean.cache(path), own, minion(row))
       end
 
       def minion(row)
@@ -36,7 +36,7 @@ module Dude
       def local(row)
         return @local if @local
 
-        Local.new(row['name'], row['cwd']).path if known?(row)
+        Compact.local(hook['session_id'], row['cwd']) if known?(row)
       end
 
       def known?(row)

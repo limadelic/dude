@@ -47,6 +47,8 @@ module Dude
 
       def change(cuts, adds, order)
         original = read
+        return unless original
+
         edited = place_riley(add(remove(original, cuts), adds), order)
         return if edited == original
 
@@ -56,7 +58,7 @@ module Dude
       def read
         File.read(@path).split(NEWLINE)
       rescue SystemCallError
-        []
+        nil
       end
 
       def remove(lines, cuts)

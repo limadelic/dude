@@ -1,5 +1,4 @@
 require 'tmpdir'
-require_relative 'local'
 
 module Dude
   class Compact
@@ -9,6 +8,8 @@ module Dude
       COMMAND = [*ENV_OFF, 'claude', '-p']
       MODEL = %w[--model haiku --tools]
       MARKDOWN = /\.md\z/
+      FORK = /\s*⑂\s*(.+)\z/
+      DOM = /\A[^.]+\./
 
       attr_reader :home
 
@@ -31,7 +32,7 @@ module Dude
       def sub_name
         return unless @name
 
-        base = Local.new(@name, @home).base
+        base = @name.sub(FORK, '').sub(DOM, '')
         files = agent_files.map { |file| file.delete_suffix('.md') }
         return base if files.include?(base)
 

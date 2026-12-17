@@ -2,7 +2,6 @@ require_relative '../compact'
 require_relative 'agents'
 require_relative 'clean'
 require_relative 'minion'
-require_relative 'local'
 require_relative 'transcript'
 require_relative 'riley'
 
@@ -17,19 +16,20 @@ module Dude
       def call
         row = Agents.new(@name).find
         transcript = Transcript.new(row['sessionId'])
-        riley = Riley.new(local(row))
-        Compact.new(riley, transcript.asks, clean(row, transcript)).call
+        own = local(row)
+        cleaner = clean(row, transcript, own)
+        Compact.new(Riley.new(own), transcript.asks, cleaner, own).call
       end
 
       private
 
-      def clean(row, transcript)
+      def clean(row, transcript, own)
         minion = Minion.new(@name, row['cwd'])
-        Clean.new(Clean.cache(transcript.find), local(row), minion)
+        Clean.new(Clean.cache(transcript.find), own, minion)
       end
 
       def local(row)
-        @local || Local.new(@name, row['cwd']).path
+        @local || Compact.local(row['sessionId'], row['cwd'])
       end
     end
   end

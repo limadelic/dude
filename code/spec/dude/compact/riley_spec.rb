@@ -31,6 +31,16 @@ describe Dude::Compact::Riley do
       end
     end
 
+    context 'when the local file is missing' do
+      before do
+        stub(File).read(path) { raise Errno::ENOENT }
+      end
+
+      it 'returns nil' do
+        expect(sut.line).to be_nil
+      end
+    end
+
     context 'when the riley line has trailing spaces' do
       let(:file) { "#{riley}   \n" }
 

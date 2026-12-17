@@ -13,7 +13,7 @@ describe Dude::Compact::Silo do
   let(:agents) { Object.new }
   let(:transcript) { Object.new }
   let(:riley) { Object.new }
-  let(:local_finder) { Object.new }
+  let(:resolver) { Object.new }
   let(:compact) { Object.new }
   let(:ask) { Object.new }
   let(:clean) { Object.new }
@@ -26,12 +26,12 @@ describe Dude::Compact::Silo do
     stub(Dude::Compact::Transcript).new('zorb-session') { transcript }
     stub(transcript).asks { [ask] }
     stub(transcript).find { path }
-    stub(Dude::Compact::Local).new(silo, cwd) { local_finder }
-    stub(local_finder).path { local }
+    stub(Dude::Local::Resolver).new({ 'session_id' => 'zorb-session', 'cwd' => cwd }, anything) { resolver }
+    stub(resolver).path { local }
     stub(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json', local, anything) { clean }
     stub(Dude::Compact::Riley).new(local) { riley }
     stub(riley).line { 'riley: ship the parser' }
-    stub(Dude::Compact).new(riley, [ask], clean) { compact }
+    stub(Dude::Compact).new(riley, [ask], clean, local) { compact }
     stub(compact).call { rows }
   end
 
@@ -55,7 +55,7 @@ describe Dude::Compact::Silo do
       let(:local) { override }
 
       before do
-        dont_allow(Dude::Compact::Local).new
+        dont_allow(Dude::Local::Resolver).new
       end
 
       it 'cleans with the given local' do

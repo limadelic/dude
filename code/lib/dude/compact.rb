@@ -1,14 +1,25 @@
+require_relative 'local/resolver'
+
 module Dude
   class Compact
     HEADER = "The human's own words before this compaction, newest last:"
     MONTHS = %w[Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec]
     LIMIT = 10_000
     NEWLINE = "\n"
+    MISSING = 'no local'
 
-    def initialize(riley, asks, clean)
+    def self.local(session_id, cwd)
+      Dude::Local::Resolver.new(
+        { 'session_id' => session_id, 'cwd' => cwd },
+        File.join(Dir.home, '.claude')
+      ).path
+    end
+
+    def initialize(riley, asks, clean, local = nil)
       @riley = riley
       @asks = asks
       @clean = clean
+      @local = local
     end
 
     def call
@@ -21,7 +32,11 @@ module Dude
     private
 
     def head
-      [@riley.line, HEADER].compact
+      [@riley.line, missing, HEADER].compact
+    end
+
+    def missing
+      "#{MISSING} #{@local}" if @local && !File.exist?(@local)
     end
 
     def tidy(entries, budget)

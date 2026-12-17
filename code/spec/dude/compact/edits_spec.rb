@@ -141,6 +141,19 @@ describe Dude::Compact::Edits do
       end
     end
 
+    context 'when the local file is missing' do
+      let(:lines) { ['ADD 1', 'CUT ship it'] }
+
+      before do
+        stub(File).read(path) { raise Errno::ENOENT }
+      end
+
+      it 'writes nothing' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
     context 'when RILEY names an ask' do
       let(:lines) { ['RILEY 1'] }
 

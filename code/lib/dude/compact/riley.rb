@@ -11,6 +11,8 @@ module Dude
         return unless @path
 
         File.read(@path).split("\n").find { |text| text.match?(LINE) }&.strip
+      rescue SystemCallError
+        nil
       end
     end
   end

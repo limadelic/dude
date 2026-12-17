@@ -14,15 +14,15 @@ describe Dude::Compact::Session do
   end
   let(:session_id) { 'zorb-session' }
   let(:error) { Dude::Compact::Transcript::Error }
-  let(:row) do
-    { 'name' => 'frumble', 'sessionId' => session_id, 'cwd' => '/proj' }
-  end
+  let(:name) { 'frumble' }
+  let(:cwd) { '/proj' }
+  let(:row) { { 'name' => name, 'sessionId' => session_id, 'cwd' => cwd } }
   let(:line) { 'riley: ship the parser' }
   let(:local) { '/proj/CLAUDE.local.md' }
   let(:agents) { Object.new }
   let(:transcript) { Object.new }
   let(:riley) { Object.new }
-  let(:local_finder) { Object.new }
+  let(:resolver) { Object.new }
   let(:ask) { Object.new }
   let(:compact) { Object.new }
   let(:clean) { Object.new }
@@ -37,10 +37,10 @@ describe Dude::Compact::Session do
     stub(agents).by_session(session_id) { row }
     stub(Dude::Compact::Riley).new(local) { riley }
     stub(riley).line { line }
-    stub(Dude::Compact::Local).new('frumble', '/proj') { local_finder }
-    stub(local_finder).path { local }
+    stub(Dude::Local::Resolver).new({ 'session_id' => session_id, 'cwd' => cwd }, anything) { resolver }
+    stub(resolver).path { local }
     stub(Dude::Compact::Clean).new(clean_path, local, anything) { clean }
-    stub(Dude::Compact).new(riley, [ask], clean) { compact }
+    stub(Dude::Compact).new(riley, [ask], clean, local) { compact }
     stub(compact).call { rows }
     dont_allow(File).write
     dont_allow(IO).write
@@ -52,6 +52,13 @@ describe Dude::Compact::Session do
 
     it 'returns the compact without a riley' do
       expect(sut.call).to eq(rows)
+    end
+  end
+
+  shared_examples 'a session that cleans its resolved local' do
+    it 'cleans with the local the resolver finds' do
+      mock(Dude::Compact::Clean).new(clean_path, local, anything) { clean }
+      sut.call
     end
   end
 
@@ -71,13 +78,37 @@ describe Dude::Compact::Session do
       let(:local) { override }
 
       before do
-        dont_allow(Dude::Compact::Local).new
+        dont_allow(Dude::Local::Resolver).new
       end
 
       it 'cleans with the given local' do
         mock(Dude::Compact::Clean).new(clean_path, override, anything) { clean }
         sut.call
       end
+    end
+
+    context 'when the session is an idol' do
+      let(:name) { 'sonos' }
+      let(:cwd) { '/rec' }
+      let(:local) { '/rec/.claude/silos/sonos/CLAUDE.local.md' }
+
+      it_behaves_like 'a session that cleans its resolved local'
+    end
+
+    context 'when the session is a dom home' do
+      let(:name) { 'rec' }
+      let(:cwd) { '/rec' }
+      let(:local) { '/rec/CLAUDE.local.md' }
+
+      it_behaves_like 'a session that cleans its resolved local'
+    end
+
+    context 'when the session is an idol fork' do
+      let(:name) { 'rec.kent ⑂ fandango' }
+      let(:cwd) { '/rec' }
+      let(:local) { '/rec/.claude/silos/kent/CLAUDE.local.fandango.md' }
+
+      it_behaves_like 'a session that cleans its resolved local'
     end
 
     context 'when the transcript path is missing' do

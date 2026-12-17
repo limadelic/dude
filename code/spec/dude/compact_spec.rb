@@ -56,6 +56,32 @@ describe Dude::Compact do
     end
   end
 
+  context 'when the local is missing' do
+    let(:sut) { described_class.new(source, asks, clean, local) }
+    let(:local) { '/zorb/CLAUDE.local.md' }
+
+    before do
+      stub(File).exist?(local) { false }
+    end
+
+    it 'prints no local with its path after the riley' do
+      expect(sut.call.first(3)).to eq([riley, "no local #{local}", header])
+    end
+  end
+
+  context 'when the local is there' do
+    let(:sut) { described_class.new(source, asks, clean, local) }
+    let(:local) { '/zorb/CLAUDE.local.md' }
+
+    before do
+      stub(File).exist?(local) { true }
+    end
+
+    it 'prints no missing line' do
+      expect(sut.call.first(2)).to eq([riley, header])
+    end
+  end
+
   def ask(time, text)
     fake_ask = Object.new
     stub(fake_ask).time { time }
