@@ -8,8 +8,8 @@ describe Dude::Dom::List do
   let(:registry) { Object.new }
   let(:doms) do
     {
-      'alpha' => { 'label' => '~/dom/alpha🅰', 'don' => 'alpha' },
-      'beta' => { 'label' => '~/dom/beta🅱' }
+      'beta' => { 'label' => "~/dom/beta🏝\uFE0F" },
+      'alpha' => { 'label' => '~/dom/alpha🅰', 'don' => 'alpha' }
     }
   end
   let(:silos) do
@@ -28,19 +28,24 @@ describe Dude::Dom::List do
 
   describe '#call' do
     it 'lists each dom in roster order' do
-      expect(sut.call.lines.map { |line| line[/\S+/] }).to eq(%w[alpha beta])
+      expect(sut.call.lines.map { |line| line[/\S+/] }).to eq(%w[beta alpha])
     end
 
     it 'counts the silos of each dom, forks included' do
-      expect(sut.call.lines.map { |line| line.split.last }).to eq(%w[2 0])
+      expect(sut.call.lines.map { |line| line.split[2] }).to eq(%w[0 2])
     end
 
     it 'shows a dash for a dom with no don' do
-      expect(sut.call.lines.last.split[2]).to eq('-')
+      expect(sut.call.lines.first.split[1]).to eq('-')
     end
 
-    it 'aligns the columns' do
-      expect(sut.call.lines.map { |line| line.index('~') }.uniq.size).to eq(1)
+    it 'puts the label last, even one with U+FE0F' do
+      labels = sut.call.lines.map { |line| line.split.last }
+      expect(labels).to eq(["~/dom/beta🏝\uFE0F", '~/dom/alpha🅰'])
+    end
+
+    it 'aligns the ASCII columns when a label has U+FE0F' do
+      expect(sut.call.lines.map { |line| line.index(/\d/) }.uniq.size).to eq(1)
     end
   end
 end

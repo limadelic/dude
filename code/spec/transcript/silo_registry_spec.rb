@@ -193,7 +193,9 @@ describe Dude::Transcript::SiloRegistry do
   end
 
   describe '#doms' do
-    let(:doms_data) { { 'doms' => { 'dude' => { 'label' => '~/dom/dude🎳' } } } }
+    let(:doms_data) do
+      { 'doms' => { 'alpha' => { 'label' => '~/dom/alpha🅰' } } }
+    end
 
     context 'before load is called' do
       before do

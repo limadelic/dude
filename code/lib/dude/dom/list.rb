@@ -10,14 +10,19 @@ module Dude
       def call
         @registry.load
         rows = @registry.doms.map { |name, dom| row(name, dom) }
-        widths = rows.transpose.map { |column| column.map(&:size).max }
+        widths = widths(rows)
         rows.map { |cells| line(cells, widths) }.join("\n")
       end
 
       private
 
+      def widths(rows)
+        aligned = rows.map { |cells| cells.first(3) }
+        aligned.transpose.map { |column| column.map(&:size).max }
+      end
+
       def row(name, dom)
-        [name, dom['label'], dom['don'] || '-', silo_count(name).to_s]
+        [name, dom['don'] || '-', silo_count(name).to_s, dom['label']]
       end
 
       def silo_count(name)
@@ -25,8 +30,9 @@ module Dude
       end
 
       def line(cells, widths)
-        padded = cells.zip(widths).map { |cell, width| cell.ljust(width) }
-        padded.join('  ').rstrip
+        columns = cells.first(3).zip(widths)
+        aligned = columns.map { |cell, width| cell.ljust(width) }
+        (aligned + cells.drop(3)).join('  ').rstrip
       end
     end
   end
