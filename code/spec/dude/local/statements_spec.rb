@@ -29,6 +29,14 @@ describe Dude::Local::Statements do
       end
     end
 
+    context 'when a substitution is inside a parameter expansion' do
+      let(:command) { 'echo ${x:-$(tee y)}' }
+
+      it 'breaks the command at the substitution' do
+        expect(sut.call).to eq(['echo $', 'x:-', 'tee y'])
+      end
+    end
+
     context 'when a parameter expansion is in braces' do
       let(:command) { 'echo ${HOME}' }
 

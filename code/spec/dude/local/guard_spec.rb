@@ -454,6 +454,8 @@ describe Dude::Local::Guard do
         %(echo x$(tee /fixture/kent/CLAUDE.local.md)),
         %(echo "a" "`tee /fixture/kent/CLAUDE.local.md`"),
         %(echo hi > >(tee /fixture/kent/CLAUDE.local.md)),
+        %(echo ${x:-$(tee /fixture/kent/CLAUDE.local.md)}),
+        %(echo "${x:-$(tee /fixture/kent/CLAUDE.local.md)}"),
         %(FOO=1 tee /fixture/kent/CLAUDE.local.md)
       ].each do |command|
         context "when a bash substitution writes another local: #{command}" do

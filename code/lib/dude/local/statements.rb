@@ -2,7 +2,7 @@ module Dude
   module Local
     class Statements
       SPLIT = /\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^'"\\]+|./m
-      BREAK = /\$\{[^{}]*\}|\$\(|<\(|>\(|[`(){}]/
+      BREAK = /\$\{[^{}()`]*\}|\$\(|[`(){}]/
       MARK = "\0"
 
       def initialize(command)
