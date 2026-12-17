@@ -4,7 +4,8 @@ require_relative 'resolver'
 module Dude
   module Local
     class Warnings
-      QUOTE = /the human[^"\n]*"/
+      MONTH = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/
+      QUOTE = /\A(?=.*#{MONTH})(?=.*the human)(?=.*"[^"\n]*")/
       MAX_LINES = 100
       MAX_CHARS = 500
 

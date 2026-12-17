@@ -85,8 +85,18 @@ describe Dude::Local::Warnings do
     end
   end
 
+  context 'when the own CLAUDE.md quotes a phrase with no ruling date' do
+    before do
+      write("#{cwd}/CLAUDE.md", "the human's call is \"most likely\"\n")
+    end
+
+    it 'is silent' do
+      expect(warnings).to eq([])
+    end
+  end
+
   context 'when the own CLAUDE.md quotes the human' do
-    before { write("#{cwd}/CLAUDE.md", "the human says \"no\"\n") }
+    before { write("#{cwd}/CLAUDE.md", "Dec 17, the human says \"no\"\n") }
 
     it 'names the config line' do
       expect(warnings).to eq(
@@ -96,7 +106,9 @@ describe Dude::Local::Warnings do
   end
 
   context 'when an own agent quotes the human' do
-    before { write("#{cwd}/.claude/agents/kent.md", "the human says \"no\"\n") }
+    before do
+      write("#{cwd}/.claude/agents/kent.md", "Dec 17, the human says \"no\"\n")
+    end
 
     it 'names the config line' do
       expect(warnings).to eq(
@@ -109,7 +121,7 @@ describe Dude::Local::Warnings do
     before do
       write(
         "#{cwd}/.claude/skills/x/SKILL.md",
-        "a\nthe human says \"no\"\n"
+        "a\nDec 17, the human says \"no\"\n"
       )
     end
 
@@ -125,6 +137,11 @@ describe Dude::Local::Warnings do
 
     it 'names the first line past the limit' do
       expect(warnings).to eq(["local: over 100 lines #{own}:101"])
+    end
+
+    it 'counts only non-ruling lines' do
+      write(own, "x\n" * 100 + "the human, Dec 17: \"no\"\n" * 5)
+      expect(warnings).to eq([])
     end
   end
 
