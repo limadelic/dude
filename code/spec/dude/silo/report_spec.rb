@@ -23,6 +23,7 @@ describe Dude::Silo::Report do
   let(:parent) { nil }
   let(:index) { {} }
   let(:text) { '' }
+  let(:eli) { Object.new }
   let(:no_local) { 'no local: a session at ~ has no local by rule' }
 
   before do
@@ -32,13 +33,13 @@ describe Dude::Silo::Report do
     stub(resolver).path { path }
     stub(resolver).parent { parent }
     stub(resolver).indexed_key(anything) { index.keys.first }
-    stub(resolver).non_path_key(anything) { nil }
     stub(resolver).line(anything, anything) do |key|
       Dude::Local::Index.new(text).line(key)
     end
-    stub(Dude::Local::Text).read(anything) { text }
     stub(File).exist?(anything) { false }
     stub(File).exist?(path) { exists }
+    stub(Dude::Silo::Eli).new(path) { eli }
+    stub(eli).call { 'ok eli' }
   end
 
   describe 'state' do
@@ -151,19 +152,27 @@ describe Dude::Silo::Report do
     end
   end
 
-  describe 'size' do
-    let(:text) { "x\n" * 12 }
-
-    it 'shows the line count against the cap' do
-      expect(sut.call[2]).to eq('ok size: 12/40')
+  describe 'eli' do
+    it 'shows ok when eli is clean' do
+      expect(sut.call[2]).to eq('ok eli')
     end
 
-    context 'when the local is over the cap' do
-      let(:text) { "x\n" * 41 }
+    context 'when eli finds a hit' do
+      let(:hit) { "#{path}:3 rule-x bad line\n" }
 
-      it 'is bad' do
-        expect(sut.call[2]).to eq('bad size: 41/40')
+      before { stub(eli).call { hit } }
+
+      it 'shows the lines of eli as they are' do
+        expect(sut.call[2]).to eq(hit)
       end
+
+      it 'is not ok' do
+        expect(sut.ok?).to be false
+      end
+    end
+
+    context 'when eli is bad' do
+      before { stub(eli).call { 'bad eli: not found' } }
 
       it 'is not ok' do
         expect(sut.ok?).to be false
@@ -173,8 +182,22 @@ describe Dude::Silo::Report do
     context 'when the local is missing' do
       let(:exists) { false }
 
-      it 'has no size line' do
+      it 'has no eli line' do
         expect(sut.call.size).to eq(2)
+      end
+
+      it 'does not run eli' do
+        dont_allow(Dude::Silo::Eli).new(anything)
+        sut.call
+      end
+    end
+
+    context 'when the session is at home' do
+      let(:path) { "#{Dir.home}/CLAUDE.local.md" }
+
+      it 'does not run eli' do
+        dont_allow(Dude::Silo::Eli).new(anything)
+        sut.call
       end
     end
   end
@@ -204,17 +227,6 @@ describe Dude::Silo::Report do
 
         it 'is bad' do
           expect(sut.call.last).to eq("bad index: no row in #{parent_local}")
-        end
-      end
-
-      context 'when the parent local row is not a path' do
-        let(:index) { {} }
-        let(:message) { "bad index: #{parent_local}:3 row is not a path" }
-
-        before { stub(resolver).non_path_key(anything) { name } }
-
-        it 'is bad as a row that is not a path' do
-          expect(sut.call.last).to eq(message)
         end
       end
 

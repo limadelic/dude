@@ -1,7 +1,6 @@
 require_relative '../loops/agents'
 require_relative '../local/resolver'
-require_relative '../local/text'
-require_relative '../local/warnings'
+require_relative 'eli'
 
 module Dude
   module Silo
@@ -14,7 +13,7 @@ module Dude
       end
 
       def call
-        @call ||= [state_line, local_line, size_line, index_line].compact
+        @call ||= [state_line, local_line, eli_line, index_line].compact
       end
 
       def ok?
@@ -45,30 +44,23 @@ module Dude
           File.basename(path).match?(HOME_LOCAL)
       end
 
-      def size_line
+      def eli_line
         return if home_local?
         return unless path && File.exist?(path)
 
-        count = Local::Text.read(path).lines.size
-        cap = Local::Warnings::MAX_LINES
-        "#{count <= cap ? 'ok' : 'bad'} size: #{count}/#{cap}"
+        Eli.new(path).call
       end
 
       def index_line
         return unless fork
         return 'bad index: no row in none' unless parent_dir
         return "ok index: #{where(key)}" if key
-        return "bad index: #{where(non_path)} row is not a path" if non_path
 
         "bad index: no row in #{parent_file}"
       end
 
       def key
         resolver.indexed_key(parent_dir)
-      end
-
-      def non_path
-        resolver.non_path_key(parent_dir)
       end
 
       def where(row)
