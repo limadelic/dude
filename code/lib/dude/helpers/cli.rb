@@ -173,12 +173,13 @@ module Dude
       def line
         data = input
         puts Dude::Local::Line.new(data, claude_home).call if data
+      rescue StandardError
+        nil
       end
 
       desc "guard", "Block writes to another session's local"
       def guard
-        data = input
-        refusal = data && Dude::Local::Guard.new(data, claude_home).refusal
+        refusal = guarded_refusal
         return unless refusal
 
         warn refusal
@@ -186,6 +187,13 @@ module Dude
       end
 
       private
+
+      def guarded_refusal
+        data = input
+        data && Dude::Local::Guard.new(data, claude_home).refusal
+      rescue StandardError
+        nil
+      end
 
       def input
         data = JSON.parse(STDIN.read)

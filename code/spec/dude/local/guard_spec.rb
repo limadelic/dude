@@ -100,6 +100,31 @@ describe Dude::Local::Guard do
         end
       end
 
+      context 'when a tool writes another fork local' do
+        let(:fork_local) { '/fixture/kent/CLAUDE.local.zim.md' }
+        let(:input) { call_tool('Write', 'file_path' => fork_local) }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(fork_local))
+        end
+      end
+
+      context 'when the tool input has a file path that is not a string' do
+        let(:input) { call_tool('Write', 'file_path' => 5) }
+
+        it 'allows the write' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when the tool input is an integer' do
+        let(:input) { call_tool('Write', 5) }
+
+        it 'allows the write' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
       context 'when the file is not a local' do
         let(:input) { call_tool('Write', 'file_path' => '/fixture/a.md') }
 
@@ -238,6 +263,62 @@ describe Dude::Local::Guard do
 
       context 'when a bash command writes a local under ~' do
         let(:input) { bash('echo hi > ~/kent/CLAUDE.local.md') }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command writes another local after a newline' do
+        let(:input) { bash("echo ok\ntee #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command writes another local after a single &' do
+        let(:input) { bash("echo ok & tee #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command writes another local with >|' do
+        let(:input) { bash("echo hi >| #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a redirect is attached to a word' do
+        let(:input) { bash("echo hi>#{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command greps a quoted >' do
+        let(:input) { bash("grep '>' #{other}") }
+
+        it 'allows the read' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when a bash command writes another local with ${HOME}' do
+        let(:input) { bash('echo hi > ${HOME}/kent/CLAUDE.local.md') }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command runs tee by its full path' do
+        let(:input) { bash("echo hi | /usr/bin/tee #{other}") }
 
         it 'refuses the write' do
           expect(sut.refusal).to eq(blocked(other))

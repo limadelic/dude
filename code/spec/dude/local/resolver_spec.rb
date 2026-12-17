@@ -125,6 +125,37 @@ describe Dude::Local::Resolver do
         end
       end
 
+      context 'when the index is cut by a second level heading' do
+        let(:root_text) do
+          "# Locals\n\n- ash: ash/CLAUDE.local.md\n\n" \
+            "## Notes\n\n- zim: zim/CLAUDE.local.md\n"
+        end
+
+        it 'takes the fork local in the home' do
+          expect(sut.path).to eq("#{home}/CLAUDE.local.zim.md")
+        end
+      end
+
+      context 'when the index key has a regex character' do
+        let(:name) { 'silo ⑂ a.b' }
+        let(:root_text) do
+          "# Locals\n\n- aXb: wrong/CLAUDE.local.md\n" \
+            "- a.b: right/CLAUDE.local.md\n"
+        end
+
+        it 'takes the row with the same key' do
+          expect(sut.path).to eq("#{home}/right/CLAUDE.local.md")
+        end
+      end
+
+      context 'when the index has the full fork name' do
+        let(:root_text) { "# Locals\n\n- silo ⑂ zim: full/CLAUDE.local.md\n" }
+
+        it 'takes the full name row' do
+          expect(sut.path).to eq("#{home}/full/CLAUDE.local.md")
+        end
+      end
+
       context 'when the fork is listed under a heading after Locals' do
         let(:root_text) do
           "# Locals\n\n- ash: ash/CLAUDE.local.md\n\n" \

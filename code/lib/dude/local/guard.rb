@@ -4,8 +4,9 @@ require_relative 'resolver'
 module Dude
   module Local
     class Guard
-      SEPARATOR = /;|&&|\|\|?/
-      REDIRECT = /\A(?:\d+|&)?>>?&?(.*)\z/
+      SEPARATOR = /;|&&|(?<!>)\|\|?|(?<!>)&(?!>)|\n/
+      REDIRECT = />>?&?\|?(.*)\z/
+      QUOTED = /'[^']*'|"[^"]*"/
       INPLACE = /\A-\w*i|\A--in-place|\Ainplace\z/
       LOCAL = /\ACLAUDE\.local.*\.md\z/
       WRITERS = %w[tee mv truncate ruby node python python3]
@@ -43,9 +44,13 @@ module Dude
       end
 
       def bash_paths(command)
-        command.split(SEPARATOR).flat_map do |segment|
+        unquoted(command).split(SEPARATOR).flat_map do |segment|
           segment_paths(words(segment))
         end
+      end
+
+      def unquoted(command)
+        command.gsub(QUOTED) { |quoted| quoted.delete('>') }
       end
 
       def segment_paths(tokens)
@@ -60,10 +65,10 @@ module Dude
 
       def redirects(tokens)
         tokens.each_index.filter_map do |index|
-          match = REDIRECT.match(tokens[index])
-          next unless match
+          rest = tokens[index][REDIRECT, 1]
+          next unless rest
 
-          match[1].empty? ? tokens[index + 1] : match[1]
+          rest.empty? ? tokens[index + 1] : rest
         end
       end
 
@@ -85,7 +90,7 @@ module Dude
       end
 
       def expanded(path, home)
-        path.sub(/\A~(?=\/|\z)/, home).gsub('$HOME', home)
+        path.sub(/\A~(?=\/|\z)/, home).gsub(/\$(?:\{HOME\}|HOME)/, home)
       end
 
       def real(path)

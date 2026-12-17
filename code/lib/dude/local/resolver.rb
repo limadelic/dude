@@ -5,7 +5,7 @@ module Dude
     class Resolver
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
-      LOCALS = /^# Locals\n(.*?)(?=^# |\z)/m
+      LOCALS = /^# Locals\n(.*?)(?=^#+ |\z)/m
 
       def initialize(input, claude)
         @input = input
