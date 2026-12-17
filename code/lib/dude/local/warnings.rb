@@ -5,8 +5,6 @@ module Dude
   module Local
     class Warnings
       QUOTE = /the human[^"\n]*"/
-      RULINGS = /^## Rulings/
-      FOREIGN = Regexp.union(RULINGS, QUOTE)
       MAX_LINES = 100
       MAX_CHARS = 500
 
@@ -17,7 +15,6 @@ module Dude
 
       def call
         [
-          scan(others, 'rulings outside own local', FOREIGN),
           scan(config, 'human quote in own config', QUOTE),
           size,
           fork_row,
@@ -33,15 +30,6 @@ module Dude
 
       def home
         @resolver.home
-      end
-
-      def others
-        locals.reject { |file| file == path }
-      end
-
-      def locals
-        Dir.glob(File.join(home, 'CLAUDE.local*.md')) +
-          Dir.glob(File.join(home, '.claude', 'silos', '*', 'CLAUDE.local*.md'))
       end
 
       def config

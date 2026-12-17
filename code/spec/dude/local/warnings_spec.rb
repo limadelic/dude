@@ -48,22 +48,23 @@ describe Dude::Local::Warnings do
   end
 
   context 'when another local holds a rulings header' do
-    let(:nag) { "#{cwd}/.claude/silos/nag/CLAUDE.local.md" }
+    before { write("#{cwd}/.claude/silos/nag/CLAUDE.local.md", "## Rulings\n") }
 
-    before { write(nag, "## Rulings\n") }
-
-    it 'names the foreign local line' do
-      expect(warnings).to eq(["local: rulings outside own local #{nag}:1"])
+    it 'is silent' do
+      expect(warnings).to eq([])
     end
   end
 
   context 'when another local holds a quote of the human' do
-    let(:nag) { "#{cwd}/.claude/silos/nag/CLAUDE.local.md" }
+    before do
+      write(
+        "#{cwd}/.claude/silos/nag/CLAUDE.local.md",
+        "a\nthe human, Dec 17: \"no\"\n"
+      )
+    end
 
-    before { write(nag, "a\nthe human, Dec 17: \"no\"\n") }
-
-    it 'names the foreign local line' do
-      expect(warnings).to eq(["local: rulings outside own local #{nag}:2"])
+    it 'is silent' do
+      expect(warnings).to eq([])
     end
   end
 
