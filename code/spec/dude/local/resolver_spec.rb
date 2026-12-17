@@ -179,9 +179,17 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the name is a fork of an idol' do
+    context 'when the name is a fork of an idol with an index row' do
       let(:name) { 'rec.kent ⑂ fandango' }
       let(:root_text) { "# Locals\n\n- fandango: x\n" }
+
+      it 'takes the indexed local of the home' do
+        expect(sut.path).to eq("#{home}/x")
+      end
+    end
+
+    context 'when the name is a fork of an idol without an index row' do
+      let(:name) { 'rec.kent ⑂ fandango' }
       let(:kent_fork) { "#{home}/.claude/silos/kent/CLAUDE.local.fandango.md" }
 
       it 'takes the fork local under the idol silo' do
@@ -189,8 +197,16 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when the fork parent has no local and is not the home' do
+      let(:name) { 'elle ⑂ local' }
+
+      it 'takes no path' do
+        expect(sut.path).to be_nil
+      end
+    end
+
     context 'when a plain fork is indexed' do
-      let(:name) { 'rec ⑂ fandango' }
+      let(:name) { 'silo ⑂ fandango' }
       let(:root_text) { "# Locals\n\n- fandango: fandango/CLAUDE.local.md\n" }
 
       it 'takes the indexed local' do

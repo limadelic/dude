@@ -153,6 +153,16 @@ describe Dude::Local::Block do
     end
   end
 
+  context 'when the fork parent has no local and is not the home' do
+    before { session('elle ⑂ local') }
+
+    it 'says no local for the fork' do
+      expect(block).to eq(
+        'No local for elle ⑂ local: ask silo to add your row.'
+      )
+    end
+  end
+
   context 'when the silo dir exists without a local' do
     before do
       session('pimp')

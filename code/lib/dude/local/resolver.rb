@@ -19,10 +19,10 @@ module Dude
       end
 
       def path
-        real(
-          indexed(name) || fork_local || don_local || idol_local ||
-          File.join(home, ROOT)
-        )
+        found = indexed(name) || fork_local || don_local || idol_local
+        return real(found) if found
+
+        real(File.join(home, ROOT)) unless fork
       end
 
       def name
@@ -65,7 +65,7 @@ module Dude
           File.join(home, '.claude', 'silos', base)
         ]
         dir = sibling.find { |path| File.exist?(File.join(path, ROOT)) }
-        dir ? File.realpath(dir) : home
+        File.realpath(dir) if dir
       end
 
       private
@@ -80,9 +80,16 @@ module Dude
 
       def fork_local
         return unless fork
-        return File.join(idol_home, local_name(fork)) if base.include?('.')
+        return dotted_fork_local if base.include?('.')
 
-        indexed(fork, owner) || File.join(owner, local_name(fork))
+        parent = owner
+        return unless parent
+
+        indexed(fork, parent) || File.join(parent, local_name(fork))
+      end
+
+      def dotted_fork_local
+        indexed(fork) || File.join(idol_home, local_name(fork))
       end
 
       def local_name(fork)

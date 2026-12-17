@@ -28,7 +28,7 @@ module Dude
       private
 
       def line
-        return missing unless File.exist?(path) || silo_file?
+        return missing unless path && (File.exist?(path) || silo_file?)
 
         head = "Your local: #{path}#{state}"
         return "#{head}. #{RULE}" unless @resolver.fork
@@ -68,7 +68,7 @@ module Dude
       end
 
       def own_index
-        return {} unless File.file?(path)
+        return {} unless path && File.file?(path)
 
         File.read(path)[Resolver::LOCALS, 1].to_s.scan(Resolver::ROW).to_h
       end
