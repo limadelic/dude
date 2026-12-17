@@ -54,24 +54,42 @@ describe Dude::Dom::Assignment do
       expect(sut.dom_of(row('alpha ⑂ beta.x'))).to eq('alpha')
     end
 
-    it 'resolves a symlink cwd to its real path under the dom' do
-      stub(File).realpath('/home/user/link/src') { '/home/user/dom/alpha/src' }
-      expect(sut.dom_of(row('x', '/home/user/link/src'))).to eq('alpha')
+    context 'when the cwd is a symlink' do
+      before do
+        stub(File).realpath('/home/user/link/src') do
+          '/home/user/dom/alpha/src'
+        end
+      end
+
+      it 'resolves it to its real path under the dom' do
+        expect(sut.dom_of(row('x', '/home/user/link/src'))).to eq('alpha')
+      end
     end
 
-    it 'resolves a dom path that is a symlink to its real path' do
-      stub(File).realpath('/home/user/dom/alpha') { '/mnt/real/alpha' }
-      expect(sut.dom_of(row('x', '/mnt/real/alpha/src'))).to eq('alpha')
+    context 'when a dom path is a symlink' do
+      before do
+        stub(File).realpath('/home/user/dom/alpha') { '/mnt/real/alpha' }
+      end
+
+      it 'resolves it to its real path' do
+        expect(sut.dom_of(row('x', '/mnt/real/alpha/src'))).to eq('alpha')
+      end
     end
 
-    it 'keeps a path that cannot be resolved and still matches its dom' do
-      stub(File).realpath { raise Errno::ENOENT }
-      expect(sut.dom_of(row('x', '/home/user/dom/beta/src'))).to eq('beta')
+    context 'when a path cannot be resolved' do
+      before { stub(File).realpath { raise Errno::ENOENT } }
+
+      it 'keeps the path and still matches its dom' do
+        expect(sut.dom_of(row('x', '/home/user/dom/beta/src'))).to eq('beta')
+      end
     end
 
-    it 'keeps a path that fails to resolve with any system error' do
-      stub(File).realpath { raise Errno::ENOTDIR }
-      expect(sut.dom_of(row('x', '/home/user/dom/beta/src'))).to eq('beta')
+    context 'when a path fails to resolve with a system error' do
+      before { stub(File).realpath { raise Errno::ENOTDIR } }
+
+      it 'keeps the path and still matches its dom' do
+        expect(sut.dom_of(row('x', '/home/user/dom/beta/src'))).to eq('beta')
+      end
     end
   end
 end
