@@ -315,6 +315,26 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when the owner local has the full name row and the bare row' do
+      let(:home) { '/fixture/rec' }
+      let(:name) { 'pdd ⑂ fandango' }
+      let(:pdd_root) { '/fixture/pdd/CLAUDE.local.md' }
+
+      let(:pdd_text) do
+        "# Locals\n\n- pdd ⑂ fandango: a/CLAUDE.local.md\n" \
+          "- fandango: b/CLAUDE.local.md\n"
+      end
+
+      before do
+        stub(File).exist?(pdd_root) { true }
+        stub(File).read(pdd_root) { pdd_text }
+      end
+
+      it 'takes the full name row over the bare row' do
+        expect(sut.path).to eq('/fixture/pdd/a/CLAUDE.local.md')
+      end
+    end
+
     context 'when the fork parent has no local and is not the home' do
       let(:name) { 'elle ⑂ local' }
 
