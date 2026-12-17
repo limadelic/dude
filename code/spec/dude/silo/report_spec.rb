@@ -23,6 +23,7 @@ describe Dude::Silo::Report do
   let(:parent) { nil }
   let(:index) { {} }
   let(:text) { '' }
+  let(:no_local) { 'no local: a session at ~ has no local by rule' }
 
   before do
     stub(Dude::Loops::Agents).new { agents }
@@ -107,6 +108,36 @@ describe Dude::Silo::Report do
 
       it 'shows none' do
         expect(sut.call[1]).to eq('bad local: none')
+      end
+    end
+
+    context 'when the local is the home CLAUDE.local.md' do
+      let(:path) { "#{Dir.home}/CLAUDE.local.md" }
+
+      it 'shows that a session at home has no local' do
+        expect(sut.call[1]).to eq(no_local)
+      end
+    end
+
+    context 'when the local is a home CLAUDE.local.x.md' do
+      let(:path) { "#{Dir.home}/CLAUDE.local.x.md" }
+
+      it 'shows that a session at home has no local' do
+        expect(sut.call[1]).to eq(no_local)
+      end
+
+      it 'does not stat the file' do
+        dont_allow(File).exist?(path)
+        sut.call
+      end
+    end
+
+    context 'when a subdir local is missing' do
+      let(:path) { "#{Dir.home}/nag/CLAUDE.local.md" }
+      let(:exists) { false }
+
+      it 'shows the path as missing' do
+        expect(sut.call[1]).to eq("bad local: #{path} (missing)")
       end
     end
   end
@@ -219,6 +250,14 @@ describe Dude::Silo::Report do
 
       it 'is false' do
         expect(sut.ok?).to be false
+      end
+    end
+
+    context 'when the session is at home' do
+      let(:path) { "#{Dir.home}/CLAUDE.local.md" }
+
+      it 'is true' do
+        expect(sut.ok?).to be true
       end
     end
   end

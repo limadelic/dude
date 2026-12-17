@@ -6,6 +6,9 @@ require_relative '../local/warnings'
 module Dude
   module Silo
     class Report
+      NO_LOCAL = 'no local: a session at ~ has no local by rule'
+      HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/
+
       def initialize(name)
         @name = name
       end
@@ -15,7 +18,7 @@ module Dude
       end
 
       def ok?
-        call.all? { |line| line.start_with?('ok ') }
+        call.all? { |line| line.start_with?('ok ') || line == NO_LOCAL }
       end
 
       private
@@ -29,12 +32,21 @@ module Dude
 
       def local_line
         return 'bad local: none' unless path
+        return NO_LOCAL if home_local?
         return "ok local: #{path}" if File.exist?(path)
 
         "bad local: #{path} (missing)"
       end
 
+      def home_local?
+        return false unless path
+
+        File.dirname(path) == Dir.home &&
+          File.basename(path).match?(HOME_LOCAL)
+      end
+
       def size_line
+        return if home_local?
         return unless path && File.exist?(path)
 
         count = Local::Text.read(path).lines.size
