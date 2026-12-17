@@ -201,6 +201,22 @@ describe Dude::Local::Guard do
         end
       end
 
+      context 'when a bash command runs exec on tee into another local' do
+        let(:input) { bash("exec tee #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command runs time on tee into another local' do
+        let(:input) { bash("time tee #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
       context 'when a bash command moves onto another local' do
         let(:input) { bash("mv /tmp/x #{other}") }
 
