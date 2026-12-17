@@ -42,7 +42,7 @@ module Dude
       end
 
       def home
-        File.realpath(@input['cwd'])
+        File.realpath(@input['cwd'].to_s)
       rescue SystemCallError
         nil
       end
@@ -57,7 +57,7 @@ module Dude
       end
 
       def parent
-        return unless fork
+        return unless fork && home
         return owner unless base.include?('.')
 
         idol_home if File.directory?(idol_home)

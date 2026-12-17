@@ -64,6 +64,29 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when the fork is of a dotted name without a silo dir' do
+      let(:name) { 'sancho.kano ⑂ zim' }
+
+      it 'is nil' do
+        expect(sut.parent).to be_nil
+      end
+    end
+
+    context 'when the row has no cwd' do
+      let(:input) { { 'session_id' => 'sid', 'cwd' => nil } }
+      let(:name) { 'silo ⑂ zim' }
+
+      before { stub(File).realpath('') { raise Errno::ENOENT } }
+
+      it 'is nil' do
+        expect(sut.parent).to be_nil
+      end
+
+      it 'takes no path' do
+        expect(sut.path).to be_nil
+      end
+    end
+
     context 'when the fork is of a dotted name with a silo dir' do
       let(:name) { 'sancho.kano ⑂ zim' }
 

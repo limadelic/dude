@@ -20,7 +20,8 @@ module Dude
       private
 
       def state_line
-        return "bad state: no session named #{@name}" unless row
+        return "bad state: no session named #{@name}" if rows.empty?
+        return bad_rows if rows.size > 1
 
         "ok state: #{row['state'] || row['status']} pid #{row['pid']}"
       end
@@ -33,7 +34,7 @@ module Dude
       end
 
       def index_line
-        return unless resolver.fork
+        return unless fork
         return 'bad index: no row in none' unless parent_dir
         return "bad index: no row in #{parent_file}" unless key
 
@@ -42,14 +43,25 @@ module Dude
 
       def key
         indexed = resolver.index(parent_dir)
-        [@name, resolver.fork].find { |candidate| indexed.key?(candidate) }
+        [@name, fork].find { |candidate| indexed.key?(candidate) }
       end
 
       def parent_file = File.join(parent_dir, Local::Resolver::ROOT)
 
       def line_of(key)
-        lines = Local::Text.read(parent_file).lines
-        lines.index { |text| text.start_with?("- #{key}: ") } + 1
+        text = Local::Text.read(parent_file)
+        match = text.match(Local::Resolver::LOCALS)
+        before = text[0, match.begin(1)].count("\n")
+        index = match[1].lines.index { |line| line.start_with?("- #{key}: ") }
+        before + index + 1
+      end
+
+      def bad_rows
+        "bad state: #{rows.size} sessions named #{@name} (pids #{pids})"
+      end
+
+      def fork
+        @name[Local::Resolver::FORK, 1]
       end
 
       def path
@@ -60,13 +72,18 @@ module Dude
         resolver.parent
       end
 
-      def row
-        @row = find_row unless defined?(@row)
-        @row
+      def pids
+        rows.map { |candidate| candidate['pid'] }.join(', ')
       end
 
-      def find_row
-        Loops::Agents.new.rows('--all').find { |candidate| candidate['name'] == @name }
+      def row
+        rows.first
+      end
+
+      def rows
+        @rows ||= Loops::Agents.new.rows('--all').select do |candidate|
+          candidate['name'] == @name
+        end
       end
 
       def resolver

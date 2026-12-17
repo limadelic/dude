@@ -15,9 +15,11 @@ describe Dude::Silo::Report do
       'state' => 'working', 'pid' => 4242
     }
   end
+  let(:other) do
+    { 'name' => 'other', 'sessionId' => 'x', 'state' => 'idle', 'pid' => 1 }
+  end
   let(:path) { '/fixture/nag/CLAUDE.local.md' }
   let(:exists) { true }
-  let(:fork) { nil }
   let(:parent) { nil }
   let(:index) { {} }
   let(:text) { '' }
@@ -27,7 +29,6 @@ describe Dude::Silo::Report do
     stub(agents).rows { rows }
     stub(Dude::Local::Resolver).new { resolver }
     stub(resolver).path { path }
-    stub(resolver).fork { fork }
     stub(resolver).parent { parent }
     stub(resolver).index { index }
     stub(Dude::Local::Text).read(anything) { text }
@@ -38,6 +39,41 @@ describe Dude::Silo::Report do
   describe 'state' do
     it 'shows the state and pid of the session' do
       expect(sut.call.first).to eq('ok state: working pid 4242')
+    end
+
+    context 'when the rows hold other names' do
+      let(:rows) { [other, row] }
+
+      it 'shows the state of the named session' do
+        expect(sut.call.first).to eq('ok state: working pid 4242')
+      end
+    end
+
+    context 'when the row has a status and no state' do
+      let(:row) do
+        {
+          'name' => name, 'sessionId' => 'sid', 'status' => 'blocked',
+          'pid' => 4242
+        }
+      end
+
+      it 'shows the status' do
+        expect(sut.call.first).to eq('ok state: blocked pid 4242')
+      end
+    end
+
+    context 'when two sessions have the name' do
+      let(:rows) { [row, row.merge('pid' => 5)] }
+
+      it 'is bad with both pids' do
+        expect(sut.call.first).to eq(
+          'bad state: 2 sessions named nag (pids 4242, 5)'
+        )
+      end
+
+      it 'is not ok' do
+        expect(sut.ok?).to be false
+      end
     end
 
     context 'when no session has the name' do
@@ -80,7 +116,6 @@ describe Dude::Silo::Report do
 
     context 'when the name is a fork' do
       let(:name) { 'rec.benito ⑂ fandango' }
-      let(:fork) { 'fandango' }
       let(:parent) { '/fixture/benito' }
       let(:parent_local) { '/fixture/benito/CLAUDE.local.md' }
       let(:index) { { name => 'CLAUDE.local.fandango.md' } }
@@ -105,6 +140,27 @@ describe Dude::Silo::Report do
 
         it 'is bad with no parent local' do
           expect(sut.call.last).to eq('bad index: no row in none')
+        end
+      end
+
+      context 'when the index holds only the bare fork row' do
+        let(:index) { { 'fandango' => 'CLAUDE.local.fandango.md' } }
+        let(:text) { "# Locals\n\n- fandango: CLAUDE.local.fandango.md\n" }
+
+        it 'shows the line of the bare row' do
+          expect(sut.call.last).to eq("ok index: #{parent_local}:3")
+        end
+      end
+
+      context 'when a row with the same key is above the Locals heading' do
+        let(:index) { { 'fandango' => 'CLAUDE.local.fandango.md' } }
+        let(:text) do
+          "- fandango: wrong\n# Locals\n\n" \
+            "- fandango: CLAUDE.local.fandango.md\n"
+        end
+
+        it 'shows the line inside the Locals section' do
+          expect(sut.call.last).to eq("ok index: #{parent_local}:4")
         end
       end
     end
