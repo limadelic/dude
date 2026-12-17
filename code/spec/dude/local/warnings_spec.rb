@@ -15,6 +15,7 @@ describe Dude::Local::Warnings do
   let(:tmp) { @tmp }
   let(:claude) { "#{tmp}/.claude" }
   let(:cwd) { "#{tmp}/silo" }
+  before { allow(Dir).to receive(:home).and_return(tmp) }
   let(:own) { "#{cwd}/CLAUDE.local.md" }
   let(:name) { 'silo' }
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }

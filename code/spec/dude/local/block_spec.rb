@@ -15,6 +15,7 @@ describe Dude::Local::Block do
   let(:tmp) { @tmp }
   let(:claude) { "#{tmp}/.claude" }
   let(:cwd) { "#{tmp}/silo" }
+  before { allow(Dir).to receive(:home).and_return(tmp) }
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
   let(:rule) {
     'Write each ruling of the human there, word for word, ' \

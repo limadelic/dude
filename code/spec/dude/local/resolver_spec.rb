@@ -119,6 +119,21 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when a dom home has the silo dir under the user home' do
+      let(:home) { '/fixture/dom' }
+      let(:name) { 'code' }
+      let(:user_dir) { '/user/.claude/silos/code' }
+
+      before do
+        stub(Dir).home { '/user' }
+        stub(File).directory?(user_dir) { true }
+      end
+
+      it 'takes the local in the user silo dir' do
+        expect(sut.path).to eq("#{user_dir}/CLAUDE.local.md")
+      end
+    end
+
     context 'when the name is an idol without a local' do
       let(:name) { 'dude.kent' }
       let(:idol_file) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }

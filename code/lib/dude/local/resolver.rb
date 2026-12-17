@@ -49,7 +49,7 @@ module Dude
       def silo_dir
         return if fork || base.empty?
 
-        dir = [full_home, idol_home].find { |path| silo?(path) }
+        dir = [full_home, idol_home, user_idol_home].find { |path| silo?(path) }
         File.realpath(dir) if dir
       end
 
@@ -68,6 +68,10 @@ module Dude
 
       def idol_home
         File.join(home, '.claude', 'silos', self.class.silo(name))
+      end
+
+      def user_idol_home
+        File.join(Dir.home, '.claude', 'silos', self.class.silo(name))
       end
 
       def fork_local

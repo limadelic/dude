@@ -15,6 +15,7 @@ describe Dude::Local::Guard do
   let(:tmp) { @tmp }
   let(:claude) { "#{tmp}/.claude" }
   let(:cwd) { "#{tmp}/dev" }
+  before { allow(Dir).to receive(:home).and_return(tmp) }
   let(:own) { "#{cwd}/.claude/silos/pimp/CLAUDE.local.md" }
 
   before do
