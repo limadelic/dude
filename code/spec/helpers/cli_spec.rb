@@ -106,6 +106,19 @@ describe Dude::Helpers::Cli do
     end
   end
 
+  describe '#doms' do
+    let(:dom_list) { Object.new }
+
+    before do
+      stub(Dude::Dom::List).new { dom_list }
+      stub(dom_list).call { 'alpha 2' }
+    end
+
+    it 'prints the dom list' do
+      expect { sut.invoke(:doms) }.to output("alpha 2\n").to_stdout
+    end
+  end
+
   describe 'commands' do
     it 'has no compact command' do
       expect(described_class.commands.keys).not_to include('compact')

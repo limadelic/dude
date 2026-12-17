@@ -192,6 +192,32 @@ describe Dude::Transcript::SiloRegistry do
     end
   end
 
+  describe '#doms' do
+    let(:doms_data) { { 'doms' => { 'dude' => { 'label' => '~/dom/dude🎳' } } } }
+
+    context 'before load is called' do
+      before do
+        stub(File).exist?(registry_path) { false }
+      end
+
+      it 'returns empty doms' do
+        expect(sut.doms).to eq({})
+      end
+    end
+
+    context 'after load is called' do
+      before do
+        stub(File).exist?(registry_path) { true }
+        stub(JSON).load_file(registry_path) { doms_data }
+        sut.load
+      end
+
+      it 'returns the doms from registry' do
+        expect(sut.doms).to eq(doms_data['doms'])
+      end
+    end
+  end
+
   describe 'with custom path' do
     let(:custom_path) { '/custom/path/silos.json' }
     let(:sut) { described_class.new(custom_path) }

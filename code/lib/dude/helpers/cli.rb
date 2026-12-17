@@ -2,6 +2,7 @@ require 'thor'
 require 'json'
 require_relative '../dom/sort'
 require_relative '../dom/fork'
+require_relative '../dom/list'
 require_relative '../loops/list'
 require_relative '../loops/remove'
 require_relative '../nags/list'
@@ -242,6 +243,11 @@ module Dude
     class Cli < Thor
       desc "dom NAME ACTION [ARG]", "Run an action on a dom"
       def dom(name, action, arg = nil) = DomCommand.new.dom(name, action, arg)
+
+      desc "doms", "List doms: name, label, don, silo count"
+      def doms
+        puts Dude::Dom::List.new.call
+      end
 
       desc "silo NAME", "Check a silo: state, local and index"
       def silo(*words) = SiloCommand.new.run(words)
