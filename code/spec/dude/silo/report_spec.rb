@@ -30,7 +30,7 @@ describe Dude::Silo::Report do
     stub(Dude::Local::Resolver).new { resolver }
     stub(resolver).path { path }
     stub(resolver).parent { parent }
-    stub(resolver).index { index }
+    stub(resolver).indexed_key(anything) { index.keys.first }
     stub(Dude::Local::Text).read(anything) { text }
     stub(File).exist?(anything) { false }
     stub(File).exist?(path) { exists }

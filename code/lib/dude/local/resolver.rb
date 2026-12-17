@@ -56,6 +56,11 @@ module Dude
         File.expand_path(entry.strip, root) if entry && !key.empty?
       end
 
+      def indexed_key(root = home)
+        rows = index(root)
+        [name, fork].find { |candidate| rows.key?(candidate) }
+      end
+
       def parent
         return unless fork && home
         return owner unless base.include?('.')
@@ -100,16 +105,10 @@ module Dude
 
       def fork_local
         dir = parent
-        parent_fork_local(dir) if dir
-      end
+        return unless dir
 
-      def parent_fork_local(parent)
-        indexed(name, parent) || indexed(fork, parent) ||
-          File.join(parent, local_name(fork))
-      end
-
-      def local_name(fork)
-        "CLAUDE.local.#{fork}.md"
+        indexed(indexed_key(dir), dir) ||
+          File.join(dir, "CLAUDE.local.#{fork}.md")
       end
 
       def don_local

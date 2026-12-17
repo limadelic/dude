@@ -51,8 +51,7 @@ module Dude
       end
 
       def key
-        indexed = resolver.index(parent_dir)
-        [@name, fork].find { |candidate| indexed.key?(candidate) }
+        resolver.indexed_key(parent_dir)
       end
 
       def parent_file = File.join(parent_dir, Local::Resolver::ROOT)

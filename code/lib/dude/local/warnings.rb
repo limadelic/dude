@@ -86,7 +86,7 @@ module Dude
         fork = @resolver.fork
         owner = @resolver.owner
         return [] if fork.nil? || owner.nil? || @resolver.base.include?('.')
-        return [] if @resolver.indexed(fork, owner)
+        return [] if @resolver.indexed_key(owner)
 
         ["local: no index row for #{fork} #{File.join(owner, Resolver::ROOT)}:1"]
       end

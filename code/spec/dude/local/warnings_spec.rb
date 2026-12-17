@@ -192,6 +192,14 @@ describe Dude::Local::Warnings do
     it 'is silent' do
       expect(warnings).to eq([])
     end
+
+    context 'when the row has the full fork name' do
+      before { write(own, "# Locals\n\n- silo ⑂ zim: zim/CLAUDE.local.md\n") }
+
+      it 'is silent' do
+        expect(warnings).to eq([])
+      end
+    end
   end
 
   context 'when locals.json names another path for the session' do
