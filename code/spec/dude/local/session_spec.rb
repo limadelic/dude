@@ -54,6 +54,22 @@ describe Dude::Local::Session do
       end
     end
 
+    context 'when the session file cannot be read' do
+      before { stub(File).read(session_file) { raise Errno::EACCES } }
+
+      it 'takes the name of the job state' do
+        expect(sut.name).to eq('job')
+      end
+    end
+
+    context 'when the session file is a directory' do
+      before { stub(File).read(session_file) { raise Errno::EISDIR } }
+
+      it 'takes the name of the job state' do
+        expect(sut.name).to eq('job')
+      end
+    end
+
     context 'when neither holds this session id' do
       let(:session_row) { { 'sessionId' => 'other', 'name' => 'silo' } }
       let(:files) { { session_file => session_row } }

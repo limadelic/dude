@@ -20,6 +20,8 @@ module Dude
       end
 
       def path
+        return unless home
+
         found = indexed(name) || fork_local || don_local || idol_local
         return real(found) if found
 
@@ -39,7 +41,7 @@ module Dude
       end
 
       def home
-        File.realpath(@input['cwd'])
+        File.realpath(@input['cwd']) rescue nil
       end
 
       def index(root = home)

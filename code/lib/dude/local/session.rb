@@ -42,7 +42,7 @@ module Dude
 
       def read(path)
         JSON.parse(File.read(path))
-      rescue JSON::ParserError, Errno::ENOENT
+      rescue JSON::ParserError, SystemCallError
         nil
       end
     end

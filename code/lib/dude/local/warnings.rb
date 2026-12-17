@@ -15,6 +15,8 @@ module Dude
       end
 
       def call
+        return [] unless home
+
         [
           scan(config, 'human quote in own config', QUOTE),
           size,

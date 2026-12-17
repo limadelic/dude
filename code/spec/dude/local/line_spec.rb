@@ -64,6 +64,20 @@ describe Dude::Local::Line do
     end
   end
 
+  context 'when the cwd is missing' do
+    let(:cwd) { "#{tmp}/gone" }
+
+    it 'prints nothing' do
+      expect(line).to eq('')
+    end
+  end
+
+  context 'when the session has no name and no local' do
+    it 'prints nothing' do
+      expect(line).to eq('')
+    end
+  end
+
   context 'when the own local is missing' do
     before { session('pimp') }
 

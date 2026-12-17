@@ -79,6 +79,14 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when the cwd is missing' do
+      before { stub(File).realpath(home) { raise Errno::ENOENT } }
+
+      it 'takes no path' do
+        expect(sut.path).to be_nil
+      end
+    end
+
     context 'when the root local cannot be read' do
       let(:root_text) { 'x' }
 

@@ -13,6 +13,8 @@ module Dude
       end
 
       def call
+        return unless @resolver.home
+
         [line, forks].compact.join("\n")
       end
 
@@ -21,6 +23,7 @@ module Dude
       end
 
       def own_text
+        return unless path
         return if path == File.join(@resolver.home, Resolver::ROOT)
 
         Text.read(path) if File.file?(path)
@@ -46,6 +49,8 @@ module Dude
       end
 
       def missing
+        return if @resolver.name.empty?
+
         "No local for #{@resolver.name}: ask silo to add your row."
       end
 

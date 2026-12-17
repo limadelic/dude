@@ -172,7 +172,8 @@ module Dude
       desc "line", "Print the local file of this session"
       def line
         data = input
-        puts Dude::Local::Line.new(data, claude_home).call if data
+        text = Dude::Local::Line.new(data, claude_home).call if data
+        puts text unless text.to_s.empty?
       rescue StandardError
         nil
       end
