@@ -257,6 +257,39 @@ describe Dude::Local::Guard do
         end
       end
 
+      kent = '/fixture/kent/CLAUDE.local.md'
+      [
+        %(ruby -e "File.write('#{kent}','x')"),
+        %(node -e "require('fs').writeFileSync('#{kent}')"),
+        %(python3 -c "open('#{kent}','w').write('x')")
+      ].each do |command|
+        context "when a script writes another local in its text: #{command}" do
+          let(:input) { bash(command) }
+
+          it 'refuses the write' do
+            expect(sut.refusal).to eq(blocked(other))
+          end
+        end
+      end
+
+      context 'when a script writes a relative local in its text' do
+        let(:input) { bash(%(ruby -e "File.write('CLAUDE.local.md','x')")) }
+
+        it 'refuses the write to the local under cwd' do
+          expect(sut.refusal).to eq(blocked('/fixture/silo/CLAUDE.local.md'))
+        end
+      end
+
+      context 'when a script reads its own local' do
+        let(:input) do
+          bash(%(ruby -e "puts File.read('#{own}')"))
+        end
+
+        it 'allows the read' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
       context 'when a bash command writes a relative local' do
         let(:input) { bash('echo hi > CLAUDE.local.md') }
 

@@ -17,6 +17,7 @@ module Dude
       QUOTED_RUN = /'[^']*'|"(?:\\.|[^"\\])*"|\\./
       TOKEN = /'[^']*'|"(?:\\.|[^"\\])*"|(?:\\.|[^\s'"])+/
       WRITERS = %w[tee mv truncate ruby node python python3]
+      LOCAL_PATH = %r{[^\s'"(),]*CLAUDE\.local[^\s'"(),]*\.md(?![^\s'"(),])}
       EDITORS = %w[sed perl awk]
       SHELLS = %w[bash sh zsh]
       SCRIPT_FLAG = /\A-[a-z]*c[a-z]*\z/
@@ -55,7 +56,9 @@ module Dude
         tool = @input['tool_input']
         tool = {} unless tool.is_a?(Hash)
         case @input['tool_name']
-        when 'Bash' then bash_paths(tool['command'].to_s)
+        when 'Bash'
+          bash_paths(tool['command'].to_s)
+            .flat_map { |path| path.scan(LOCAL_PATH) }
         when 'Edit', 'Write', 'MultiEdit' then [tool['file_path']]
         when 'NotebookEdit' then [tool['notebook_path']]
         else []
@@ -99,7 +102,8 @@ module Dude
 
       def redirects(tokens)
         tokens.each_index.filter_map do |index|
-          rest = tokens[index][REDIRECT, 1] unless quoted?(tokens[index])
+          token = tokens[index]
+          rest = token[REDIRECT, 1] unless token.start_with?("'", '"')
           redirect_target(rest, tokens[index + 1]) if rest
         end
       end
@@ -107,10 +111,6 @@ module Dude
       def redirect_target(rest, following)
         target = rest.empty? ? following : rest
         unquote(target) if target
-      end
-
-      def quoted?(token)
-        token.start_with?("'", '"')
       end
 
       def written(name, args)

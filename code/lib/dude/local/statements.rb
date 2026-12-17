@@ -3,6 +3,7 @@ module Dude
     class Statements
       SPLIT = /\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^'"\\]+|./m
       BREAK = /\$\{[^{}()`]*\}|\$\(|[`(){}]/
+      QUOTED_BREAK = /\$\{[^{}()`]*\}|\$\(|`/
       MARK = "\0"
 
       def initialize(command)
@@ -18,7 +19,8 @@ module Dude
       def breaks(part)
         return part if part.start_with?("'")
 
-        part.gsub(BREAK) { |hit| hit.start_with?('${') ? hit : MARK }
+        pattern = part.start_with?('"') ? QUOTED_BREAK : BREAK
+        part.gsub(pattern) { |hit| hit.start_with?('${') ? hit : MARK }
       end
     end
   end

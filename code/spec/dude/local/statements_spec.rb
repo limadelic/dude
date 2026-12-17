@@ -17,7 +17,7 @@ describe Dude::Local::Statements do
       let(:command) { 'echo "$(tee y)"' }
 
       it 'breaks the command at the substitution' do
-        expect(sut.call).to eq(['echo "', 'tee y', '"'])
+        expect(sut.call).to eq(['echo "', 'tee y)"'])
       end
     end
 
