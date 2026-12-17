@@ -181,5 +181,83 @@ describe Dude::Compact::Edits do
         expect(written).to be_empty
       end
     end
+
+    context 'when RILEY names an ask and the riley section is there' do
+      let(:local_text) do
+        "## Rulings\n#{old_ruling}\n## Riley\n#{old_ruling}\n"
+      end
+      let(:lines) { ['RILEY 1'] }
+
+      it 'replaces the riley body with the raw ask' do
+        apply
+        expect(written).to eq(
+          ["## Rulings\n#{old_ruling}\n## Riley\n#{new_ruling}\n"]
+        )
+      end
+    end
+
+    context 'when RILEY names an ask and another heading follows the riley' do
+      let(:local_text) { "## Riley\n\n#{old_ruling}\n\n## Other\nx\n" }
+      let(:lines) { ['RILEY 1'] }
+
+      it 'keeps the heading that follows' do
+        apply
+        expect(written).to eq(["## Riley\n#{new_ruling}\n\n## Other\nx\n"])
+      end
+    end
+
+    context 'when RILEY names an ask and there is no riley section' do
+      let(:local_text) { "## Rulings\n#{old_ruling}\n" }
+      let(:lines) { ['RILEY 1'] }
+
+      it 'writes nothing' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when RILEY names a raw ask with newlines' do
+      let(:rulings) { ["- Dec 1, the human: \"line one\nline two\""] }
+      let(:local_text) { "## Riley\n#{old_ruling}\n" }
+      let(:lines) { ['RILEY 1'] }
+
+      it 'writes the ask word for word' do
+        apply
+        expect(written).to eq(["## Riley\n#{rulings.first}\n"])
+      end
+    end
+
+    context 'when RILEY+ names an ask and the riley section is there' do
+      let(:local_text) { "## Riley\n#{old_ruling}\n" }
+      let(:lines) { ['RILEY+ 1'] }
+
+      it 'appends the raw ask to the riley body' do
+        apply
+        expect(written).to eq(["## Riley\n#{old_ruling}\n#{new_ruling}\n"])
+      end
+    end
+
+    context 'when RILEY+ names an ask and there is no riley section' do
+      let(:local_text) { "## Rulings\n#{old_ruling}\n" }
+      let(:lines) { ['RILEY+ 1'] }
+
+      it 'writes nothing' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when RILEY names an ask and ADD names another' do
+      let(:rulings) { [new_ruling, '- Dec 2, the human: "two"'] }
+      let(:local_text) { "## Riley\n#{old_ruling}\n" }
+      let(:lines) { ['RILEY 2', 'ADD 1'] }
+
+      it 'keeps the added ruling before the riley section' do
+        apply
+        expect(written).to eq(
+          ["#{new_ruling}\n## Riley\n#{rulings.last}\n"]
+        )
+      end
+    end
   end
 end

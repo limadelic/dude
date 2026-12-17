@@ -8,6 +8,8 @@ module Dude
       SECTION = /\A#+ /
       CUT = /\ACUT (.+)\z/
       ADD = /\AADD (\d+)\z/
+      REPLACE = /\ARILEY (\d+)\z/
+      APPEND = /\ARILEY\+ (\d+)\z/
       NEWLINE = "\n"
 
       def initialize(path)
@@ -17,10 +19,20 @@ module Dude
       def apply(lines, rulings)
         return if @path.nil?
 
-        change(cuts(lines), adds(lines, rulings))
+        change(cuts(lines), riley(lines, rulings), adds(lines, rulings))
       end
 
       private
+
+      def riley(lines, rulings)
+        picks = picked(lines, REPLACE, rulings)
+        appends = picked(lines, APPEND, rulings)
+        [picks.first, appends]
+      end
+
+      def picked(lines, pattern, rulings)
+        lines.filter_map { |line| pick(rulings, line.strip[pattern, 1]) }
+      end
 
       def cuts(lines)
         kept = lines.filter_map { |line| line.strip[CUT, 1] }
@@ -40,14 +52,36 @@ module Dude
         items[position - 1] if position.positive?
       end
 
-      def change(cuts, adds)
+      def change(cuts, riley, adds)
         original = read
         return unless original
 
-        edited = add(remove(original, cuts), adds)
+        edited = add(riley_edit(remove(original, cuts), *riley), adds)
         return if edited == original
 
         File.write(@path, "#{edited.join(NEWLINE)}#{NEWLINE}")
+      end
+
+      def riley_edit(lines, replace, appends)
+        start = lines.index { |line| line.strip == RILEY_HEADING }
+        return lines unless start && (replace || appends.any?)
+
+        stop = section_end(lines, start)
+        body = replace ? [replace] : rows(lines[start + 1...stop])
+        lines[0..start] + body + appends + gap(lines, stop) + lines[stop..]
+      end
+
+      def section_end(lines, start)
+        following = lines[(start + 1)..].index { |line| line.match?(SECTION) }
+        following ? start + 1 + following : lines.length
+      end
+
+      def rows(lines)
+        lines.reject { |line| line.strip.empty? }
+      end
+
+      def gap(lines, stop)
+        stop < lines.length ? [''] : []
       end
 
       def read
