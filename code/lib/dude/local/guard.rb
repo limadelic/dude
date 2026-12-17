@@ -4,15 +4,16 @@ require_relative 'resolver'
 module Dude
   module Local
     class Guard
-      SEPARATOR = /;|&&|(?<!>)\|\|?|(?<!>)&(?!>)|\n/
       REDIRECT = />>?&?\|?(.*)\z/
-      QUOTED = /(?<!\\)'[^']*'|(?<!\\)"[^"]*"/
       INPLACE = /\A-\w*i|\A--in-place|\Ainplace\z/
       LOCAL = /\ACLAUDE\.local.*\.md\z/
-      RAW_WRITE = /(?:>>?|\b(?:tee|cp|mv)\b)([^;&|\n]*)/
-      WORD = /[^\s'"`]+/
+      ITEM = /'[^']*'|"(?:\\.|[^"\\])*"|\\.|(?<=>)[&|]|&(?=>)|[^;&|\n'"]/
+      SEGMENT = /(?:#{ITEM})+/
+      QUOTED_RUN = /'[^']*'|"(?:\\.|[^"\\])*"|\\./
+      TOKEN = /'[^']*'|"(?:\\.|[^"\\])*"|(?:\\.|[^\s'"])+/
       WRITERS = %w[tee mv truncate ruby node python python3]
       EDITORS = %w[sed perl awk]
+      SHELLS = %w[bash sh zsh]
 
       def initialize(input, claude)
         @input = input
@@ -55,40 +56,44 @@ module Dude
       end
 
       def bash_paths(command)
-        unquoted(command).split(SEPARATOR).flat_map do |segment|
-          segment_paths(words(segment))
-        end + raw_paths(command)
+        if unbalanced?(command) && command.include?('CLAUDE.local')
+          raise ArgumentError, 'unbalanced quote'
+        end
+
+        command.scan(SEGMENT).flat_map { |segment| segment_paths(segment) }
       end
 
-      def raw_paths(command)
-        command.scan(RAW_WRITE).flatten.flat_map { |rest| rest.scan(WORD) }
+      def unbalanced?(command)
+        command.gsub(QUOTED_RUN, '').match?(/['"]/)
       end
 
-      def unquoted(command)
-        command.gsub(QUOTED) { |quoted| quoted.delete('>') }
+      def segment_paths(segment)
+        tokens = segment.scan(TOKEN)
+        words = tokens.map { |token| unquote(token) }
+        found = redirects(tokens) + nested(words)
+        found + written(File.basename(words.first.to_s), words.drop(1))
       end
 
-      def segment_paths(tokens)
-        redirects(tokens) + writes(tokens)
-      end
-
-      def words(segment)
-        Shellwords.split(segment)
+      def unquote(token)
+        Shellwords.split(token).first.to_s
       rescue ArgumentError
-        segment.split
+        token
       end
 
       def redirects(tokens)
         tokens.each_index.filter_map do |index|
-          rest = tokens[index][REDIRECT, 1]
-          next unless rest
-
-          rest.empty? ? tokens[index + 1] : rest
+          rest = tokens[index][REDIRECT, 1] unless quoted?(tokens[index])
+          redirect_target(rest, tokens[index + 1]) if rest
         end
       end
 
-      def writes(tokens)
-        written(File.basename(tokens.first.to_s), tokens.drop(1))
+      def redirect_target(rest, following)
+        target = rest.empty? ? following : rest
+        unquote(target) if target
+      end
+
+      def quoted?(token)
+        token.start_with?("'", '"')
       end
 
       def written(name, args)
@@ -97,6 +102,13 @@ module Dude
         return args.filter_map { |arg| arg[/\Aof=(.+)/, 1] } if name == 'dd'
 
         EDITORS.include?(name) && args.grep(INPLACE).any? ? args : []
+      end
+
+      def nested(words)
+        return [] unless SHELLS.include?(File.basename(words.first.to_s))
+
+        index = words.index('-c')
+        index ? bash_paths(words[index + 1].to_s) : []
       end
 
       def expand(path)

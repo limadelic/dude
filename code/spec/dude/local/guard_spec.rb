@@ -373,7 +373,31 @@ describe Dude::Local::Guard do
       context 'when a bash command greps a quoted > next to another local' do
         let(:input) { bash("grep '>' #{other}") }
 
-        it 'refuses the read as a write' do
+        it 'allows the read' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when a bash command has an unbalanced quote next to a local' do
+        let(:input) { bash("echo 'x > #{other}") }
+
+        it 'refuses the write as unresolved' do
+          expect(sut.refusal).to match(/\ABlocked: cannot resolve your local: /)
+        end
+      end
+
+      context 'when a bash command has an unbalanced quote with no local' do
+        let(:input) { bash("echo 'x > /tmp/x") }
+
+        it 'allows the write' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when a bash command moves another local away' do
+        let(:input) { bash("mv #{other} /tmp/x") }
+
+        it 'refuses the move' do
           expect(sut.refusal).to eq(blocked(other))
         end
       end
@@ -413,27 +437,16 @@ describe Dude::Local::Guard do
       [
         "cat /fixture/kent/CLAUDE.local.md > /tmp/x",
         "cat /fixture/kent/CLAUDE.local.md && echo ok > /tmp/y",
-        "cat /fixture/kent/CLAUDE.local.md 2>&1"
+        "cat /fixture/kent/CLAUDE.local.md 2>&1",
+        "grep -n mv /fixture/kent/CLAUDE.local.md",
+        "grep tee /fixture/kent/CLAUDE.local.md",
+        "cp /fixture/kent/CLAUDE.local.md /tmp/x"
       ].each do |command|
         context "when a bash command only reads another local: #{command}" do
           let(:input) { bash(command) }
 
           it 'allows the read' do
             expect(sut.refusal).to be_nil
-          end
-        end
-      end
-
-      [
-        "grep -n mv /fixture/kent/CLAUDE.local.md",
-        "grep tee /fixture/kent/CLAUDE.local.md",
-        "cp /fixture/kent/CLAUDE.local.md /tmp/x"
-      ].each do |command|
-        context "when a bash command names a write word: #{command}" do
-          let(:input) { bash(command) }
-
-          it 'refuses the read as a write' do
-            expect(sut.refusal).to eq(blocked(other))
           end
         end
       end
