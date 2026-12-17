@@ -1,0 +1,41 @@
+module Dude
+  module Dom
+    class Assignment
+      FORK = ' ⑂ '
+
+      def initialize(doms)
+        @doms = doms
+      end
+
+      def dom_of(row)
+        named(row) || placed(row)
+      end
+
+      private
+
+      def named(row)
+        base = row['name'].to_s.split(FORK).first.to_s
+        found = @doms.find do |dom|
+          base == dom['name'] || base.start_with?("#{dom['name']}.")
+        end
+        found&.dig('name')
+      end
+
+      def placed(row)
+        cwd = real(row['cwd'].to_s)
+        held = @doms.select { |dom| holds?(real(dom['path']), cwd) }
+        held.max_by { |dom| real(dom['path']).size }&.dig('name')
+      end
+
+      def holds?(path, cwd)
+        cwd == path || cwd.start_with?("#{path}/")
+      end
+
+      def real(path)
+        File.realpath(path)
+      rescue Errno::ENOENT
+        path
+      end
+    end
+  end
+end

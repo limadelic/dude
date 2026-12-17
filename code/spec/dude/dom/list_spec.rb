@@ -4,9 +4,10 @@ require_relative '../../../lib/dude/dom/list'
 describe Dude::Dom::List do
   include RR::DSL
 
-  let(:sut) { described_class.new(registry, store) }
+  let(:sut) { described_class.new(registry, store, agents) }
   let(:registry) { Object.new }
   let(:store) { Object.new }
+  let(:agents) { Object.new }
   let(:doms) do
     [
       {
@@ -22,18 +23,18 @@ describe Dude::Dom::List do
       }
     ]
   end
-  let(:silos) do
-    {
-      'one' => { 'dom' => 'alpha' },
-      'one ⑂ fork' => { 'dom' => 'alpha' },
-      'two' => { 'dom' => 'gamma' }
-    }
+  let(:live) do
+    [
+      { 'name' => 'alpha.one', 'cwd' => '/home/user/elsewhere' },
+      { 'name' => 'alpha ⑂ fork', 'cwd' => '/home/user/elsewhere' },
+      { 'name' => 'gamma', 'cwd' => '/home/user/elsewhere' }
+    ]
   end
 
   before do
-    stub(registry).load
+    stub(File).realpath { |path| path }
     stub(store).load { doms }
-    stub(registry).roster { silos }
+    stub(agents).rows { live }
   end
 
   describe '#call' do
@@ -41,7 +42,7 @@ describe Dude::Dom::List do
       expect(sut.call.lines.map { |line| line[/\S+/] }).to eq(%w[beta alpha])
     end
 
-    it 'counts the silos of each dom, forks included' do
+    it 'counts the live rows of each dom, forks included' do
       expect(sut.call.lines.map { |line| line.split[2] }).to eq(%w[0 2])
     end
 
