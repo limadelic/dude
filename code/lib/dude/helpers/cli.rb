@@ -375,7 +375,17 @@ module Dude
       end
     end
 
+    class SolosCommand < Thor
+      default_task :list
+
+      desc "list", "List solos by dom: silos with no fork"
+      def list
+        puts Dude::Silo::List.new.solos
+      end
+    end
+
     Cli.register SilosCommand, 'silos', 'silos', 'List silos by dom'
+    Cli.register SolosCommand, 'solos', 'solos', 'List solos by dom'
     Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
     Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'

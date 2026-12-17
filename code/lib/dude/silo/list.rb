@@ -20,13 +20,29 @@ module Dude
       end
 
       def call
-        doms = @store.load
-        rows = @agents.rows('--all')
-        groups = rows_by_dom(doms, rows)
-        (dom_blocks(doms, groups, rows) + no_dom_block(groups)).join("\n")
+        listing(@agents.rows('--all'), keep_empty: true)
+      end
+
+      def solos
+        listing(solo_rows(@agents.rows('--all')), keep_empty: false)
       end
 
       private
+
+      def listing(rows, keep_empty:)
+        doms = @store.load
+        groups = rows_by_dom(doms, rows)
+        blocks = dom_blocks(doms, groups, rows, keep_empty)
+        (blocks + no_dom_block(groups)).join("\n")
+      end
+
+      def solo_rows(rows)
+        rows.reject { |row| fork?(row) || forked?(row, rows) }
+      end
+
+      def forked?(row, rows)
+        rows.any? { |other| fork?(other) && parent_of(other) == row['name'] }
+      end
 
       def rows_by_dom(doms, rows)
         assignment = Dom::Assignment.new(doms)
@@ -37,9 +53,12 @@ module Dude
         @dom_list.call(rows).lines.map(&:chomp)
       end
 
-      def dom_blocks(doms, groups, rows)
+      def dom_blocks(doms, groups, rows, keep_empty)
         doms.zip(dom_lines(rows)).flat_map do |dom, line|
-          [line, *silo_lines(groups.fetch(dom['name'], []))]
+          members = groups.fetch(dom['name'], [])
+          next [] unless keep_empty || members.any?
+
+          [line, *silo_lines(members)]
         end
       end
 

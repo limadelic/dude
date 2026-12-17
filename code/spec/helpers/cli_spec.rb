@@ -133,6 +133,20 @@ describe Dude::Helpers::Cli do
     end
   end
 
+  describe 'solos' do
+    let(:silo_list) { Object.new }
+
+    before do
+      stub(Dude::Silo::List).new { silo_list }
+      stub(silo_list).solos { 'beta' }
+    end
+
+    it 'prints the solo list' do
+      expect { Dude::Helpers::SolosCommand.new.list }
+        .to output("beta\n").to_stdout
+    end
+  end
+
   describe 'commands' do
     it 'has no compact command' do
       expect(described_class.commands.keys).not_to include('compact')

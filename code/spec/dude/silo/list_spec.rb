@@ -81,4 +81,37 @@ describe Dude::Silo::List do
       end
     end
   end
+
+  describe '#solos' do
+    let(:solo_lines) { "beta  1  1  ~/dom/beta\nalpha  0  0  ~/dom/alpha" }
+
+    before { stub(dom_list).call { solo_lines } }
+
+    it 'leaves out a silo that has a live fork' do
+      expect(sut.solos.split("\n")).not_to include('  alpha.one  idle')
+    end
+
+    it 'skips a dom with no solos' do
+      expect(sut.solos.split("\n")).not_to include('alpha  0  0  ~/dom/alpha')
+    end
+
+    it 'counts only the solos on each dom line' do
+      mock(dom_list).call(live.last(2)) { solo_lines }
+
+      expect(sut.solos.split("\n")).to include('beta  1  1  ~/dom/beta')
+    end
+
+    context 'when a fork has no live parent' do
+      let(:live) do
+        [
+          { 'name' => 'alpha ⑂ x', 'state' => 'busy', 'status' => 'stale' },
+          { 'name' => 'beta.one', 'state' => 'waiting', 'status' => 'stale' }
+        ]
+      end
+
+      it 'leaves out the orphan fork' do
+        expect(sut.solos.split("\n")).not_to include('  alpha ⑂ x  busy')
+      end
+    end
+  end
 end
