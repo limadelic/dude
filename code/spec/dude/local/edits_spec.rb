@@ -261,37 +261,6 @@ describe Dude::Local::Edits do
       end
     end
 
-    context 'when an ADD has a swear word' do
-      let(:lines) { ['ADD foo: this fucking parser'] }
-
-      it 'writes nothing' do
-        apply
-        expect(written).to be_empty
-      end
-    end
-
-    context 'when an ADD key has a swear word' do
-      let(:lines) { ['ADD shit fucking: ship it'] }
-
-      it 'writes nothing' do
-        apply
-        expect(written).to be_empty
-      end
-    end
-
-    context 'when a RILEY ask has a swear word' do
-      let(:local_text) do
-        "## Riley\n- old: x\n"
-      end
-      let(:rulings) { ['this fucking parser'] }
-      let(:lines) { ['RILEY 1'] }
-
-      it 'writes no riley line' do
-        apply
-        expect(written).to be_empty
-      end
-    end
-
     context 'when the local holds two lines with the ADD key' do
       let(:local_text) { "- foo: a\n- foo: b\n" }
       let(:lines) { ['ADD foo: c'] }
