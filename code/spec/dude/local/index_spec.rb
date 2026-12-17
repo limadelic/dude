@@ -36,4 +36,28 @@ describe Dude::Local::Index do
       end
     end
   end
+
+  describe '#key' do
+    let(:text) { "# Locals\n\n- zoo.bob ⑂ <pr>: pr/CLAUDE.local.md\n" }
+
+    it 'takes the row whose placeholder matches the name' do
+      expect(sut.key(['zoo.bob ⑂ 1'])).to eq('zoo.bob ⑂ <pr>')
+    end
+
+    context 'when the row has a suffix after the placeholder' do
+      let(:text) { "# Locals\n\n- zoo.bob ⑂ <pr>-x: pr/CLAUDE.local.md\n" }
+
+      it 'holds no key when the name runs past the suffix' do
+        expect(sut.key(['zoo.bob ⑂ 1-xy'])).to be_nil
+      end
+    end
+
+    it 'holds no key when the placeholder part is empty' do
+      expect(sut.key(['zoo.bob ⑂ '])).to be_nil
+    end
+
+    it 'holds no key when the dot in the row is another character' do
+      expect(sut.key(['zooxbob ⑂ 1'])).to be_nil
+    end
+  end
 end
