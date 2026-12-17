@@ -1,5 +1,6 @@
 require 'shellwords'
 require_relative 'resolver'
+require_relative 'command'
 require_relative 'copy'
 require_relative 'location'
 require_relative 'refusal'
@@ -19,7 +20,6 @@ module Dude
       EDITORS = %w[sed perl awk]
       SHELLS = %w[bash sh zsh]
       SCRIPT_FLAG = /\A-[a-z]*c[a-z]*\z/
-      ASSIGNMENT = /\A[A-Za-z_]\w*=/
 
       def initialize(input, claude)
         @input = input
@@ -80,10 +80,15 @@ module Dude
 
       def segment_paths(segment)
         tokens = segment.scan(TOKEN)
-        words = tokens.map { |token| unquote(token) }
-        command = words.drop_while { |word| ASSIGNMENT.match?(word) }
-        found = redirects(tokens) + nested(command)
-        found + written(File.basename(command.first.to_s), command.drop(1))
+        command = Command.new(tokens.map { |token| unquote(token) }).call
+        redirects(tokens) + nested(command) + run(command)
+      end
+
+      def run(command)
+        name = File.basename(command.first.to_s)
+        return bash_paths(command.drop(1).join(' ')) if name == 'eval'
+
+        written(name, command.drop(1))
       end
 
       def unquote(token)

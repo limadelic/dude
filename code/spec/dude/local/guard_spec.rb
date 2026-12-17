@@ -468,6 +468,23 @@ describe Dude::Local::Guard do
       end
 
       [
+        'command tee /fixture/kent/CLAUDE.local.md',
+        'env FOO=1 tee /fixture/kent/CLAUDE.local.md',
+        'nohup tee /fixture/kent/CLAUDE.local.md',
+        'echo hi | sudo tee /fixture/kent/CLAUDE.local.md',
+        %(eval "tee /fixture/kent/CLAUDE.local.md"),
+        'xargs tee /fixture/kent/CLAUDE.local.md'
+      ].each do |command|
+        context "when a bash command wraps a write: #{command}" do
+          let(:input) { bash(command) }
+
+          it 'refuses the write' do
+            expect(sut.refusal).to eq(blocked(other))
+          end
+        end
+      end
+
+      [
         %(grep '>' /fixture/kent/CLAUDE.local.md),
         %[grep "(" /fixture/kent/CLAUDE.local.md],
         %(cp /fixture/kent/CLAUDE.local.md /tmp/x),
