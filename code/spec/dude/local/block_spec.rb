@@ -81,6 +81,32 @@ describe Dude::Local::Block do
     end
   end
 
+  context 'when the named session has a missing cwd' do
+    let(:cwd) { "#{tmp}/gone" }
+
+    before do
+      write(
+        "#{claude}/sessions/1.json",
+        JSON.generate('sessionId' => 'sid', 'name' => 'silo')
+      )
+    end
+
+    it 'says nothing' do
+      expect(block).to be_nil
+    end
+  end
+
+  context 'when the session has no name and an existing cwd' do
+    before do
+      FileUtils.mkdir_p(cwd)
+      write("#{claude}/sessions/1.json", JSON.generate('sessionId' => 'sid'))
+    end
+
+    it 'says nothing' do
+      expect(block).to eq('')
+    end
+  end
+
   context 'when the session is a fork in its home' do
     before { session('silo ⑂ zim') }
 
