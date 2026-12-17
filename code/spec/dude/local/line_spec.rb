@@ -67,12 +67,21 @@ describe Dude::Local::Line do
   context 'when the cwd is missing' do
     let(:cwd) { "#{tmp}/gone" }
 
+    before do
+      write(
+        "#{claude}/sessions/1.json",
+        JSON.generate('sessionId' => 'sid', 'name' => 'silo')
+      )
+    end
+
     it 'prints nothing' do
       expect(line).to eq('')
     end
   end
 
   context 'when the session has no name and no local' do
+    before { FileUtils.mkdir_p(cwd) }
+
     it 'prints nothing' do
       expect(line).to eq('')
     end
