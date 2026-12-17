@@ -6,19 +6,19 @@ module Dude
                "cleaned: no swearing, speech-to-text spelling fixed, same " \
                "meaning. Reply an empty text for a message with no content. " \
                "R = an order, a spec, a rule, or a yes or no on a design, " \
-               "that must still hold after this session and that the Local " \
-               "does not have yet. Not R: an ack, a continue, a hold on, a " \
-               "question, swearing alone, a comment on a ruling. If you are " \
+               "that must still hold after this session. Not R: an ack, a " \
+               "continue, a hold on, a question, swearing alone. If you are " \
                "not sure, tag R. " \
                "Then reply the line === LOCAL === and the edits to the " \
-               "Local, one per line. ADD <key>: <clean words> for each R, " \
-               "one ADD per key. Reuse a key that the Local has already when " \
-               "the meaning is the same, so its line is replaced. A key is " \
-               "a few words with no comma. CUT <exact line> only for a line " \
-               "whose key you ADD in this reply. Never cut a line that " \
-               "quotes the human. RILEY N when message N names the one main " \
-               "thing to work on. RILEY+ N when it adds to the current " \
-               "riley. At most one RILEY line. Reply nothing else."
+               "Local, one per line. For each R: ADD <key>: <clean words>. " \
+               "The key is a short topic of 1 to 3 words. Use an existing " \
+               "key of the Local when the ruling is on that topic, so that " \
+               "it replaces that line. Keep the meaning of the new ruling, " \
+               "and keep the old meaning only when the new one does not " \
+               "replace it. CUT <exact line> for a line that is stale or " \
+               "done. RILEY N when message N names the one main thing to " \
+               "work on. RILEY+ N when it adds to the current riley. At " \
+               "most one RILEY line. Reply nothing else."
     end
   end
 end
