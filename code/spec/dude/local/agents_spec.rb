@@ -1,14 +1,14 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/compact/agents'
+require_relative '../../../lib/dude/local/agents'
 require 'open3'
 
-describe Dude::Compact::Agents do
+describe Dude::Local::Agents do
   include RR::DSL
 
   let(:sut) { described_class.new(silo) }
   let(:silo) { 'frumble' }
   let(:command) { %w[claude agents --json] }
-  let(:error) { Dude::Compact::Agents::Error }
+  let(:error) { Dude::Local::Agents::Error }
   let(:frumble) { row('frumble', 'zorb-session', '/proj/frumble') }
   let(:upper) { row('Frumble', 'zorb-session', '/proj/upper') }
   let(:blorp) { row('blorp', 'quux-session', '/proj/blorp') }

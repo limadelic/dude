@@ -1,6 +1,5 @@
 require 'thor'
 require 'json'
-require_relative '../compact/command'
 require_relative '../dom/sort'
 require_relative '../dom/fork'
 require_relative '../loops/list'
@@ -318,14 +317,6 @@ module Dude
         puts Dude::Dudes::AlleyPr.new.execute
       rescue StandardError => e
         puts e.message
-      end
-
-      desc "compact [SILO]", "Print the compact of a silo or of this session"
-      option :local, type: :string, desc: "Local file for rulings"
-      def compact(silo = nil)
-        puts Dude::Compact::Command.new(silo, $stdin, options[:local]).call
-      rescue Dude::Compact::Agents::Error, Dude::Compact::Transcript::Error => e
-        abort e.message
       end
 
       desc "dudes", "Manage dudes"

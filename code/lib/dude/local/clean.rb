@@ -4,10 +4,9 @@ require 'timeout'
 require_relative 'edits'
 require_relative 'minion'
 require_relative 'prompt'
-require_relative 'ruling'
 
 module Dude
-  class Compact
+  module Local
     class Clean
       LOCAL_LABEL = 'Local:'
       ASKS_LABEL = 'Asks:'
@@ -15,7 +14,6 @@ module Dude
       STAMP = /\A[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M /
       TIMEOUT = 280
       TAB = "\t"
-      UNSURE = { 'ruling' => true }
 
       def self.cache(transcript)
         name = File.basename(transcript, '.jsonl')
@@ -65,8 +63,9 @@ module Dude
       end
 
       def apply_edits(local, fresh, learned)
-        rulings = fresh.map do |uuid, row|
-          Ruling.line(row) if learned.fetch(uuid.to_s, UNSURE)['ruling']
+        rulings = fresh.map do |uuid, _|
+          entry = learned[uuid.to_s]
+          entry['text'] if entry && entry['ruling']
         end
         Edits.new(@local).apply(edit_lines(local, rulings), rulings)
       end

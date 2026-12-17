@@ -3,7 +3,7 @@ require_relative 'transcript/error'
 require_relative 'turn'
 
 module Dude
-  class Compact
+  module Local
     class Transcript
       def initialize(session_id = nil, path: nil,
         root: File.join(Dir.home, '.claude/projects'))

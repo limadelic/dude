@@ -1,7 +1,7 @@
 require 'time'
 
 module Dude
-  class Compact
+  module Local
     class Turn
       NOISE_PREFIXES = [
         '<cross-session-message',

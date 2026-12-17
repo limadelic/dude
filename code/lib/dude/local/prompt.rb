@@ -1,5 +1,5 @@
 module Dude
-  class Compact
+  module Local
     module Prompt
       PROMPT = "Each Asks line is N TAB a message from the human. " \
                "Reply one line per message: N TAB R or - TAB the message " \

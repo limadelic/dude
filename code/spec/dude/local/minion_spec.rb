@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/compact/minion'
+require_relative '../../../lib/dude/local/minion'
 
-describe Dude::Compact::Minion do
+describe Dude::Local::Minion do
   include RR::DSL
 
   let(:sut) { described_class.new(name, home) }

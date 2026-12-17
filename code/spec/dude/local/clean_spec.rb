@@ -1,8 +1,8 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/compact/clean'
+require_relative '../../../lib/dude/local/clean'
 require 'open3'
 
-describe Dude::Compact::Clean do
+describe Dude::Local::Clean do
   include RR::DSL
 
   let(:sut) { described_class.new(path, local, minion) }
@@ -33,7 +33,7 @@ describe Dude::Compact::Clean do
   let(:run) { [reply, exit_status(true)] }
   let(:sent_lines) { ["1\tship the parser on Monday", "2\tprepare the demo"] }
   let(:input) do
-    [Dude::Compact::Prompt::PROMPT, 'Local:', local_text, 'Asks:', *sent_lines]
+    [Dude::Local::Prompt::PROMPT, 'Local:', local_text, 'Asks:', *sent_lines]
       .join("\n")
   end
 
@@ -167,7 +167,7 @@ describe Dude::Compact::Clean do
     end
 
     context 'when the reply has a LOCAL part' do
-      let(:ruling) { '- Nov 18, the human: "ship the parser on Monday"' }
+      let(:ruling) { '- ship the parser' }
       let(:reply) do
         "1\tR\t#{first_text}\n2\t-\t#{second_text}\n" \
           "=== LOCAL ===\nCUT Riley: ship the parser\nADD 1\n"
@@ -190,9 +190,9 @@ describe Dude::Compact::Clean do
             "=== LOCAL ===\nADD 2\n"
         end
 
-        it 'dates the ruling with that ask and its raw text' do
+        it 'writes the clean words of that ask as the ruling' do
           sut.call(entries)
-          ruling = '- Nov 19, the human: "prepare the demo"'
+          ruling = '- prepare the demo now'
           expect(local_written).to eq(
             ["Riley: ship the parser\n#{ruling}\n"]
           )
@@ -243,9 +243,9 @@ describe Dude::Compact::Clean do
         "1\tR\t#{first_text}\n2\t-\t#{second_text}\n=== LOCAL ===\n"
       end
 
-      it 'appends the ask raw to the local' do
+      it 'appends the clean ask to the local' do
         sut.call(entries)
-        ruling = '- Nov 18, the human: "ship the parser on Monday"'
+        ruling = '- ship the parser'
         expect(local_written).to eq(["Riley: ship the parser\n#{ruling}\n"])
       end
     end
@@ -267,10 +267,10 @@ describe Dude::Compact::Clean do
         "1\t#{first_text}\n2\tX\t#{second_text}\n=== LOCAL ===\n"
       end
 
-      it 'appends both asks raw to the local' do
+      it 'appends both clean asks to the local' do
         sut.call(entries)
-        first_ruling = '- Nov 18, the human: "ship the parser on Monday"'
-        second_ruling = '- Nov 19, the human: "prepare the demo"'
+        first_ruling = '- ship the parser'
+        second_ruling = '- prepare the demo now'
         expect(local_written).to eq(
           ["Riley: ship the parser\n#{first_ruling}\n#{second_ruling}\n"]
         )
@@ -392,6 +392,19 @@ describe Dude::Compact::Clean do
       it 'stores nothing' do
         sut.call(entries)
         expect(written).to be_empty
+      end
+    end
+
+    context 'when a ruling is swearing and the minion cleans it' do
+      let(:first_row) { "#{first_stamp}this fucking parser" }
+      let(:reply) do
+        "1\tR\t#{first_text}\n2\t-\t#{second_text}\n=== LOCAL ===\nADD 1\n"
+      end
+
+      it 'writes the cleaned words and no swearing to the local' do
+        sut.call(entries)
+        ruling = "Riley: ship the parser\n- ship the parser\n"
+        expect(local_written).to eq([ruling])
       end
     end
 

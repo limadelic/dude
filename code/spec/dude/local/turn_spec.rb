@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/compact/turn'
+require_relative '../../../lib/dude/local/turn'
 
-describe Dude::Compact::Turn do
+describe Dude::Local::Turn do
   let(:sut) { described_class.new(entry) }
   let(:entry) {
     {

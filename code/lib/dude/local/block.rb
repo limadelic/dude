@@ -4,8 +4,8 @@ require_relative 'text'
 module Dude
   module Local
     class Block
-      RULE = 'Write each ruling of the human there, with the date, ' \
-             'in clean words: no swearing, the meaning kept.'
+      RULE = 'Write each ruling of the human there as one line, ' \
+             '"- <key>: <clean words>": no date, no swearing, the meaning kept.'
       PARENT = "Your parent's local is not yours."
 
       def initialize(input, claude)

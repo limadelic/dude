@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/compact'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/local/restore'
 
-describe Dude::Compact do
+describe Dude::Local::Restore do
   include RR::DSL
 
   let(:sut) { described_class.new(source, asks, clean) }
@@ -185,9 +185,11 @@ describe Dude::Compact do
 
     context 'when there are no asks' do
       let(:asks) { [] }
+      let(:block) { 'Your local: /zorb/CLAUDE.local.md.' }
+      let(:sut) { described_class.new(source, asks, clean, nil, block) }
 
-      it 'keeps riley and header' do
-        expect(sut.call).to eq([riley, described_class::HEADER])
+      it 'prints only the block' do
+        expect(sut.call).to eq([block])
       end
     end
 
@@ -322,43 +324,6 @@ describe Dude::Compact do
       it 'shows twelve as the hour for both' do
         expect(sut.call).to eq(rows)
       end
-    end
-  end
-
-  describe '.local' do
-    let(:resolver) { Object.new }
-    let(:claude) { File.join(Dir.home, '.claude') }
-    let(:resolved) { '/zorb/CLAUDE.local.md' }
-
-    before do
-      stub(Dude::Local::Resolver).new(
-        { 'session_id' => 'sid', 'cwd' => '/zorb' }, claude
-      ) { resolver }
-      stub(resolver).path { resolved }
-    end
-
-    it 'resolves the local under the home claude dir' do
-      expect(described_class.local('sid', '/zorb')).to eq(resolved)
-    end
-  end
-
-  describe '.block' do
-    let(:block) { Object.new }
-    let(:warnings) { Object.new }
-
-    before do
-      stub(Dir).home { '/fixture' }
-      stub(Dude::Local::Block).new(anything, '/fixture/.claude') { block }
-      stub(Dude::Local::Warnings).new(anything, '/fixture/.claude') { warnings }
-      stub(block).call { 'Your local: /fixture/CLAUDE.local.md.' }
-      stub(warnings).call { ['local: over 100 lines /fixture/x.md:101'] }
-    end
-
-    it 'puts the warnings right after the block' do
-      expect(described_class.block('sid', '/zorb')).to eq(
-        "Your local: /fixture/CLAUDE.local.md.\n" \
-        'local: over 100 lines /fixture/x.md:101'
-      )
     end
   end
 end

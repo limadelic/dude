@@ -1,5 +1,5 @@
 module Dude
-  class Compact
+  module Local
     class Riley
       LINE = /\A(-\s*)?Riley:/i
 

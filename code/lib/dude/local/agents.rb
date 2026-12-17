@@ -3,7 +3,7 @@ require 'open3'
 require_relative 'agents/error'
 
 module Dude
-  class Compact
+  module Local
     class Agents
       COMMAND = %w[claude agents --json]
       MISSING = 'compact error: claude not found'

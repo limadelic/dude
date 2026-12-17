@@ -1,6 +1,6 @@
 module Dude
-  class Compact
-    class Agents
+  module Local
+    class Transcript
       class Error < StandardError
       end
     end

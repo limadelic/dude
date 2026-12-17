@@ -1,14 +1,14 @@
 require_relative 'riley'
+require_relative 'ruling'
 
 module Dude
-  class Compact
+  module Local
     class Edits
       HEADING = '## Rulings'
       RILEY_HEADING = '## Riley'
       SECTION = /\A#+ /
       CUT = /\ACUT (.+)\z/
       ADD = /\AADD (\d+)\z/
-      RAW = /: "(.*)"\z/m
       REPLACE = /\ARILEY (\d+)\z/
       APPEND = /\ARILEY\+ (\d+)\z/
       NEWLINE = "\n"
@@ -26,8 +26,8 @@ module Dude
       private
 
       def riley(lines, rulings)
-        picks = picked(lines, REPLACE, rulings)
-        appends = picked(lines, APPEND, rulings)
+        picks = picked(lines, REPLACE, rulings).map { Ruling.riley(_1) }
+        appends = picked(lines, APPEND, rulings).map { Ruling.riley(_1) }
         [picks.first, appends]
       end
 
@@ -46,6 +46,7 @@ module Dude
 
       def adds(lines, rulings)
         lines.filter_map { |line| pick(rulings, line.strip[ADD, 1]) }
+          .map { Ruling.line(_1) }
       end
 
       def pick(items, number)
@@ -109,12 +110,7 @@ module Dude
 
       def fresh(lines, adds)
         content = lines.join(NEWLINE)
-        adds.reject { |ruling| content.include?(quoted(ruling)) }
-      end
-
-      def quoted(ruling)
-        raw = ruling[RAW, 1]
-        raw ? "\"#{raw}\"" : ruling
+        adds.reject { |ruling| content.include?(ruling) }
       end
 
       def position(lines)

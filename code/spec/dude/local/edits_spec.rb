@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/compact/edits'
+require_relative '../../../lib/dude/local/edits'
 
-describe Dude::Compact::Edits do
+describe Dude::Local::Edits do
   include RR::DSL
 
   let(:sut) { described_class.new(path) }
@@ -10,10 +10,11 @@ describe Dude::Compact::Edits do
     "Riley: ship the parser\n## Rulings\n- Nov 18, the human: \"old\"\n"
   end
   let(:old_ruling) { '- Nov 18, the human: "old"' }
-  let(:new_ruling) { '- Dec 1, the human: "new"' }
+  let(:new_ruling) { '- new' }
+  let(:new_riley) { '"new"' }
   let(:written) { [] }
   let(:lines) { [] }
-  let(:rulings) { [new_ruling] }
+  let(:rulings) { ['new'] }
 
   before do
     stub(File).read(path) { local_text }
@@ -123,8 +124,8 @@ describe Dude::Compact::Edits do
       end
     end
 
-    context 'when the raw ask of an ADD is already in the local' do
-      let(:local_text) { "## Rulings\n- Dec 1, the human: \"new\"\n" }
+    context 'when the ask of an ADD is already in the local' do
+      let(:local_text) { "## Rulings\n- new\n" }
       let(:lines) { ['ADD 1'] }
 
       it 'skips the add' do
@@ -135,7 +136,7 @@ describe Dude::Compact::Edits do
 
     context 'when the local quotes the add words inside a longer quote' do
       let(:local_text) { "## Rulings\n- Nov 18, the human: \"not now\"\n" }
-      let(:rulings) { ['- Dec 1, the human: "no"'] }
+      let(:rulings) { ['no'] }
       let(:lines) { ['ADD 1'] }
 
       it 'writes the add' do
@@ -143,15 +144,15 @@ describe Dude::Compact::Edits do
         expect(written).to eq(
           [
             "## Rulings\n- Nov 18, the human: \"not now\"\n" \
-            "- Dec 1, the human: \"no\"\n"
+            "- no\n"
           ]
         )
       end
     end
 
     context 'when the local quotes the add words with another date' do
-      let(:local_text) { "## Rulings\n- Nov 18, the human: \"no\"\n" }
-      let(:rulings) { ['- Dec 1, the human: "no"'] }
+      let(:local_text) { "## Rulings\n- no\n" }
+      let(:rulings) { ['no'] }
       let(:lines) { ['ADD 1'] }
 
       it 'skips the add' do
@@ -168,7 +169,7 @@ describe Dude::Compact::Edits do
       it 'writes the add' do
         apply
         expect(written).to eq(
-          ["## Rulings\n- Nov 18, the human: \"\"\nplain ask\n"]
+          ["## Rulings\n- Nov 18, the human: \"\"\n- plain ask\n"]
         )
       end
     end
@@ -179,7 +180,7 @@ describe Dude::Compact::Edits do
       end
       let(:lines) { ['RILEY 1', 'ADD 1'] }
 
-      it 'writes the raw ask once' do
+      it 'writes the ask once' do
         apply
         expect(written.join.scan(new_ruling).size).to eq(1)
       end
@@ -214,14 +215,14 @@ describe Dude::Compact::Edits do
     end
 
     context 'when two ADDs are given' do
-      let(:rulings) { [new_ruling, '- Dec 2, the human: "two"'] }
+      let(:rulings) { ['new', 'two'] }
       let(:local_text) { "## Rulings\n#{old_ruling}\n" }
       let(:lines) { ['ADD 1', 'ADD 2'] }
 
       it 'keeps the inserts in line order' do
         apply
         expect(written).to eq(
-          ["## Rulings\n#{old_ruling}\n#{new_ruling}\n#{rulings.last}\n"]
+          ["## Rulings\n#{old_ruling}\n#{new_ruling}\n- two\n"]
         )
       end
     end
@@ -311,10 +312,10 @@ describe Dude::Compact::Edits do
       end
       let(:lines) { ['RILEY 1'] }
 
-      it 'replaces the riley body with the raw ask' do
+      it 'replaces the riley body with the ask' do
         apply
         expect(written).to eq(
-          ["## Rulings\n#{old_ruling}\n## Riley\n#{new_ruling}\n"]
+          ["## Rulings\n#{old_ruling}\n## Riley\n#{new_riley}\n"]
         )
       end
     end
@@ -325,7 +326,7 @@ describe Dude::Compact::Edits do
 
       it 'keeps the heading that follows' do
         apply
-        expect(written).to eq(["## Riley\n#{new_ruling}\n\n## Other\nx\n"])
+        expect(written).to eq(["## Riley\n#{new_riley}\n\n## Other\nx\n"])
       end
     end
 
@@ -339,14 +340,14 @@ describe Dude::Compact::Edits do
       end
     end
 
-    context 'when RILEY names a raw ask with newlines' do
-      let(:rulings) { ["- Dec 1, the human: \"line one\nline two\""] }
+    context 'when RILEY names a ask with newlines' do
+      let(:rulings) { ["line one\nline two"] }
       let(:local_text) { "## Riley\n#{old_ruling}\n" }
       let(:lines) { ['RILEY 1'] }
 
       it 'writes the ask word for word' do
         apply
-        expect(written).to eq(["## Riley\n#{rulings.first}\n"])
+        expect(written).to eq(["## Riley\n\"#{rulings.first}\"\n"])
       end
     end
 
@@ -354,9 +355,9 @@ describe Dude::Compact::Edits do
       let(:local_text) { "## Riley\n#{old_ruling}\n" }
       let(:lines) { ['RILEY+ 1'] }
 
-      it 'appends the raw ask to the riley body' do
+      it 'appends the ask to the riley body' do
         apply
-        expect(written).to eq(["## Riley\n#{old_ruling}\n#{new_ruling}\n"])
+        expect(written).to eq(["## Riley\n#{old_ruling}\n#{new_riley}\n"])
       end
     end
 
@@ -367,7 +368,7 @@ describe Dude::Compact::Edits do
       it 'drops the blank lines of the riley body' do
         apply
         expect(written).to eq(
-          ["## Riley\n#{old_ruling}\n#{new_ruling}\n\n## Other\nx\n"]
+          ["## Riley\n#{old_ruling}\n#{new_riley}\n\n## Other\nx\n"]
         )
       end
     end
@@ -383,14 +384,14 @@ describe Dude::Compact::Edits do
     end
 
     context 'when RILEY names an ask and ADD names another' do
-      let(:rulings) { [new_ruling, '- Dec 2, the human: "two"'] }
+      let(:rulings) { ['new', 'two'] }
       let(:local_text) { "## Riley\n#{old_ruling}\n" }
       let(:lines) { ['RILEY 2', 'ADD 1'] }
 
       it 'keeps the added ruling before the riley section' do
         apply
         expect(written).to eq(
-          ["#{new_ruling}\n## Riley\n#{rulings.last}\n"]
+          ["#{new_ruling}\n## Riley\n\"two\"\n"]
         )
       end
     end

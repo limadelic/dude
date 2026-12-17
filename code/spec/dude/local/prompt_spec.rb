@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/compact/prompt'
+require_relative '../../../lib/dude/local/prompt'
 
-describe Dude::Compact::Prompt do
+describe Dude::Local::Prompt do
   describe 'PROMPT' do
     let(:text) do
       "Each Asks line is N TAB a message from the human. " \
@@ -21,7 +21,7 @@ describe Dude::Compact::Prompt do
     end
 
     it 'is the compact prompt, one paragraph' do
-      expect(Dude::Compact::Prompt::PROMPT).to eq(text)
+      expect(Dude::Local::Prompt::PROMPT).to eq(text)
     end
   end
 end

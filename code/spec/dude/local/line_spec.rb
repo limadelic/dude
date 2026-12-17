@@ -18,8 +18,8 @@ describe Dude::Local::Line do
   before { allow(Dir).to receive(:home).and_return(tmp) }
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
   let(:rule) {
-    'Write each ruling of the human there, with the date, ' \
-      'in clean words: no swearing, the meaning kept.'
+    'Write each ruling of the human there as one line, ' \
+      '"- <key>: <clean words>": no date, no swearing, the meaning kept.'
   }
 
   def write(path, text)
@@ -105,6 +105,44 @@ describe Dude::Local::Line do
 
     it 'prints the warning right after the block' do
       expect(line.lines[1]).to eq("local: over 100 lines #{own}:101\n")
+    end
+  end
+
+  context 'when the source is compact' do
+    let(:input) do
+      { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'compact' }
+    end
+    let(:asks) { double('asks') }
+
+    before do
+      session('silo')
+      allow(Dude::Local::Asks).to receive(:new).and_return(asks)
+      allow(asks).to receive(:call).and_return('restore text')
+    end
+
+    it 'prints the restore of the asks' do
+      expect(line).to eq('restore text')
+    end
+  end
+
+  context 'when the source is startup' do
+    let(:input) do
+      { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'startup' }
+    end
+
+    before do
+      session('silo')
+      write("#{cwd}/CLAUDE.local.md", "rules\n")
+      allow(Dude::Local::Asks).to receive(:new)
+    end
+
+    it 'prints only the block without asking for the restore' do
+      expect(line).to eq("Your local: #{cwd}/CLAUDE.local.md. #{rule}")
+    end
+
+    it 'does not run the restore' do
+      line
+      expect(Dude::Local::Asks).not_to have_received(:new)
     end
   end
 end

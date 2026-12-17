@@ -1,14 +1,14 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/compact/transcript'
+require_relative '../../../lib/dude/local/transcript'
 
-describe Dude::Compact::Transcript do
+describe Dude::Local::Transcript do
   include RR::DSL
 
   let(:sut) { described_class.new(session_id, root: root) }
   let(:session_id) { 'zorb-session' }
   let(:root) { '/fake/projects' }
   let(:pattern) { "#{root}/*/#{session_id}.jsonl" }
-  let(:error) { Dude::Compact::Transcript::Error }
+  let(:error) { Dude::Local::Transcript::Error }
   let(:found) { '/fake/projects/blorp/zorb-session.jsonl' }
   let(:twin) { '/fake/projects/twin/zorb-session.jsonl' }
   let(:third) { '/fake/projects/third/zorb-session.jsonl' }

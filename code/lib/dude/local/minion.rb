@@ -1,8 +1,8 @@
 require 'tmpdir'
-require_relative '../local/resolver'
+require_relative 'resolver'
 
 module Dude
-  class Compact
+  module Local
     class Minion
       AGENTS = File.join('.claude', 'agents')
       ENV_OFF = %w[env -u ANTHROPIC_MODEL -u CLAUDE_CODE_SUBAGENT_MODEL]

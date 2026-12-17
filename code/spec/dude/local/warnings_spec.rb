@@ -85,9 +85,9 @@ describe Dude::Local::Warnings do
     end
   end
 
-  context 'when the own CLAUDE.md quotes a phrase with no ruling date' do
+  context 'when the own CLAUDE.md quotes a phrase without the human' do
     before do
-      write("#{cwd}/CLAUDE.md", "the human's call is \"most likely\"\n")
+      write("#{cwd}/CLAUDE.md", "the call is \"most likely\"\n")
     end
 
     it 'is silent' do
@@ -144,8 +144,8 @@ describe Dude::Local::Warnings do
       expect(warnings).to eq([])
     end
 
-    it 'counts a quote of the human with no date' do
-      write(own, "the human says \"x\"\n" * 101)
+    it 'counts a ruling line with no date' do
+      write(own, "- x\n" * 101)
       expect(warnings).to eq(["local: over 100 lines #{own}:101"])
     end
   end
