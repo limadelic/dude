@@ -85,11 +85,16 @@ module Dude
         parent = owner
         return unless parent
 
-        indexed(fork, parent) || File.join(parent, local_name(fork))
+        parent_fork_local(parent)
       end
 
       def dotted_fork_local
-        indexed(fork, idol_home) || File.join(idol_home, local_name(fork))
+        parent_fork_local(idol_home) if File.directory?(idol_home)
+      end
+
+      def parent_fork_local(parent)
+        indexed(name, parent) || indexed(fork, parent) ||
+          File.join(parent, local_name(fork))
       end
 
       def local_name(fork)
