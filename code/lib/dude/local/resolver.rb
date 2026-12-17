@@ -42,7 +42,9 @@ module Dude
       end
 
       def home
-        File.realpath(@input['cwd']) rescue nil
+        File.realpath(@input['cwd'])
+      rescue SystemCallError
+        nil
       end
 
       def index(root = home)
@@ -71,11 +73,10 @@ module Dude
       def owner
         return home if base == File.basename(home)
 
-        sibling = [
+        dir = [
           File.join(File.dirname(home), base),
           File.join(home, '.claude', 'silos', base)
-        ]
-        dir = sibling.find { |path| File.exist?(File.join(path, ROOT)) }
+        ].find { |path| File.exist?(File.join(path, ROOT)) }
         File.realpath(dir) if dir
       end
 
