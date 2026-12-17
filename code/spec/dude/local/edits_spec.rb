@@ -165,6 +165,16 @@ describe Dude::Local::Edits do
       end
     end
 
+    context 'when the local holds two lines with the ADD key' do
+      let(:local_text) { "- foo: a\n- foo: b\n" }
+      let(:lines) { ['ADD foo: c'] }
+
+      it 'keeps one line for the key with the new words' do
+        apply
+        expect(written).to eq(["- foo: c\n"])
+      end
+    end
+
     context 'when the ADD line is already in the local' do
       let(:local_text) { "## Rulings\n- dude: new\n" }
       let(:lines) { ['ADD dude: new'] }

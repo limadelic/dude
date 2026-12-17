@@ -84,7 +84,7 @@ module Dude
         index = lines.index { |line| key_of(line) == key }
         return lines.dup.insert(position(lines), ruling) unless index
 
-        lines.dup.tap { |copy| copy[index] = ruling }
+        lines.reject { |line| key_of(line) == key }.insert(index, ruling)
       end
 
       def riley_edit(lines, replace, appends)
