@@ -40,17 +40,23 @@ module Dude
 
       def scan(files, problem, pattern)
         files.flat_map do |file|
-          File.readlines(file).each_with_index.filter_map do |line, index|
+          read_lines(file).each_with_index.filter_map do |line, index|
             "local: #{problem} #{file}:#{index + 1}" if line.match?(pattern)
           end
         end
       end
 
       def size
-        return [] unless File.file?(path)
+        return [] unless path && File.file?(path)
 
-        lines = File.readlines(path)
+        lines = read_lines(path)
         [too_many(lines), too_long(lines)].compact
+      end
+
+      def read_lines(file)
+        File.readlines(file)
+      rescue Errno::ENOENT, Errno::EACCES
+        []
       end
 
       def too_many(lines)
@@ -66,10 +72,11 @@ module Dude
 
       def fork_row
         fork = @resolver.fork
-        return [] if fork.nil? || @resolver.base.include?('.')
-        return [] if @resolver.indexed(fork, @resolver.owner)
+        owner = @resolver.owner
+        return [] if fork.nil? || owner.nil? || @resolver.base.include?('.')
+        return [] if @resolver.indexed(fork, owner)
 
-        ["local: no index row for #{fork} #{File.join(@resolver.owner, Resolver::ROOT)}:1"]
+        ["local: no index row for #{fork} #{File.join(owner, Resolver::ROOT)}:1"]
       end
 
       def registry

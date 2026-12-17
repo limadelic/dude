@@ -48,6 +48,22 @@ describe Dude::Local::Warnings do
     expect(warnings).to eq([])
   end
 
+  context 'when the fork parent has no local and is not the home' do
+    let(:name) { 'elle ⑂ local' }
+
+    it 'is silent without a parent local to read' do
+      expect(warnings).to eq([])
+    end
+  end
+
+  context 'when a config file is a dangling symlink' do
+    before { File.symlink("#{tmp}/nowhere", "#{cwd}/CLAUDE.md") }
+
+    it 'is silent' do
+      expect(warnings).to eq([])
+    end
+  end
+
   context 'when another local holds a rulings header' do
     before { write("#{cwd}/.claude/silos/nag/CLAUDE.local.md", "## Rulings\n") }
 
