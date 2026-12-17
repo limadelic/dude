@@ -3,6 +3,7 @@ require 'json'
 require_relative '../dom/sort'
 require_relative '../dom/fork'
 require_relative '../dom/list'
+require_relative '../silo/list'
 require_relative '../loops/list'
 require_relative '../loops/remove'
 require_relative '../nags/list'
@@ -365,6 +366,16 @@ module Dude
       end
     end
 
+    class SilosCommand < Thor
+      default_task :list
+
+      desc "list", "List silos by dom, forks under their silo"
+      def list
+        puts Dude::Silo::List.new.call
+      end
+    end
+
+    Cli.register SilosCommand, 'silos', 'silos', 'List silos by dom'
     Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
     Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
