@@ -326,20 +326,29 @@ describe Dude::Local::Clean do
       let(:reply) { "9\t-\tblorp\n1\t-\t#{first_text}" }
 
       it 'ignores that line' do
-        expect(sut.call(entries)).to eq([first_line, second_row])
+        expect(sut.call(entries)).to eq([first_line])
       end
     end
 
     context 'when the reply has no line for an ask' do
       let(:reply) { "1\t-\t#{first_text}" }
 
-      it 'returns the raw row for that ask' do
-        expect(sut.call(entries)).to eq([first_line, second_row])
+      it 'returns no row for that ask' do
+        expect(sut.call(entries)).to eq([first_line])
       end
 
       it 'does not store that ask' do
         sut.call(entries)
         expect(written.last).not_to have_key(second_id)
+      end
+    end
+
+    context 'when the reply skips an ask that holds a swear word' do
+      let(:second_row) { "#{second_stamp}this fucking parser" }
+      let(:reply) { "1\t-\t#{first_text}" }
+
+      it 'prints no raw text of that ask' do
+        expect(sut.call(entries).join).not_to include('fucking')
       end
     end
 

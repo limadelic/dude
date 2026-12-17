@@ -43,8 +43,8 @@ module Dude
       end
 
       def text(cache, learned, uuid, row)
-        found = cache.fetch(uuid) { learned.fetch(uuid.to_s, entry(ask(row))) }
-        body = ask(found['text'].to_s)
+        found = cache.fetch(uuid) { learned[uuid.to_s] }
+        body = ask(found.to_h['text'].to_s)
         return if body.empty?
 
         "#{row.to_s[STAMP]}#{body}"
