@@ -1,12 +1,10 @@
 require_relative 'agents'
-require_relative 'block'
 require_relative 'clean'
 require_relative 'minion'
 require_relative 'resolver'
 require_relative 'restore'
 require_relative 'riley'
 require_relative 'transcript'
-require_relative 'warnings'
 
 module Dude
   module Local
@@ -19,7 +17,7 @@ module Dude
       end
 
       def call
-        return block unless path && File.file?(path)
+        return unless path && File.file?(path)
 
         restore.call.join(NEWLINE)
       end
@@ -29,14 +27,7 @@ module Dude
       def restore
         own = local
         asks = Transcript.new(path: path).asks
-        Restore.new(Riley.new(own), asks, clean(own), own, block)
-      end
-
-      def block
-        [
-          Block.new(@input, @claude).call,
-          *Warnings.new(@input, @claude).call
-        ].compact.join(NEWLINE)
+        Restore.new(Riley.new(own), asks, clean(own), own)
       end
 
       def clean(own)

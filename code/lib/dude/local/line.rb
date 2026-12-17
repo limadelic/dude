@@ -15,9 +15,18 @@ module Dude
       end
 
       def call
-        return Asks.new(@input, @claude).call if @input['source'] == COMPACT
+        return compact if @input['source'] == COMPACT
 
         [@block.call, *@warnings.call, @block.own_text].compact.join("\n")
+      end
+
+      private
+
+      def compact
+        [
+          @block.call, *@warnings.call, @block.own_text,
+          Asks.new(@input, @claude).call
+        ].compact.reject(&:empty?).join("\n")
       end
     end
   end

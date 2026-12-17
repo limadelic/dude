@@ -39,9 +39,9 @@ describe Dude::Local::Transcript do
     context 'when no project folder has a log of the session' do
       let(:matches) { [] }
 
-      it 'raises a compact error naming the session' do
+      it 'raises a local error naming the session' do
         expect { sut.find }.to raise_error(
-          error, 'compact error: no transcript for zorb-session'
+          error, 'local error: no transcript for zorb-session'
         )
       end
     end
@@ -49,9 +49,9 @@ describe Dude::Local::Transcript do
     context 'when two different real logs have the session' do
       let(:matches) { [found, twin] }
 
-      it 'raises a compact error listing both logs' do
+      it 'raises a local error listing both logs' do
         expect { sut.find }.to raise_error(
-          error, "compact error: two transcripts for zorb-session: #{listing}"
+          error, "local error: two transcripts for zorb-session: #{listing}"
         )
       end
     end

@@ -28,13 +28,19 @@ module Dude
 
       def call(entries)
         cache = read
-        fresh = entries.reject { |uuid, _| cache.key?(uuid) }
-        learned = fresh.empty? ? {} : replies(fresh)
+        learned = learn(cache, entries)
+        return unless learned
+
         save(cache, learned)
         entries.filter_map { |uuid, row| text(cache, learned, uuid, row) }
       end
 
       private
+
+      def learn(cache, entries)
+        fresh = entries.reject { |uuid, _| cache.key?(uuid) }
+        fresh.empty? ? {} : replies(fresh)
+      end
 
       def text(cache, learned, uuid, row)
         found = cache.fetch(uuid) { learned.fetch(uuid.to_s, entry(ask(row))) }
@@ -50,14 +56,16 @@ module Dude
 
       def replies(fresh)
         out, status = Timeout.timeout(TIMEOUT) { run(fresh) }
-        status.success? ? answer(out, fresh) : {}
+        status.success? ? answer(out, fresh) : nil
       rescue Timeout::Error, SystemCallError
-        {}
+        nil
       end
 
       def answer(out, fresh)
         asks, local = out.split(LOCAL_MARK, 2)
         learned = parse(asks.to_s, fresh)
+        return if learned.empty?
+
         apply_edits(local.to_s, fresh, learned)
         learned
       end
@@ -116,9 +124,7 @@ module Dude
       end
 
       def entry(value, ruling = false)
-        return value if value.is_a?(Hash)
-
-        { 'text' => value, 'ruling' => ruling }
+        value.is_a?(Hash) ? value : { 'text' => value, 'ruling' => ruling }
       end
 
       def save(cache, learned)

@@ -44,11 +44,11 @@ module Dude
       end
 
       def none_message
-        "compact error: no transcript for #{@session_id}"
+        "local error: no transcript for #{@session_id}"
       end
 
       def two_message(paths)
-        "compact error: two transcripts for #{@session_id}: #{paths.join(', ')}"
+        "local error: two transcripts for #{@session_id}: #{paths.join(', ')}"
       end
     end
   end

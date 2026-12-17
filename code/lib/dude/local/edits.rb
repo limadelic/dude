@@ -109,15 +109,16 @@ module Dude
       end
 
       def fresh(lines, adds)
-        content = lines.join(NEWLINE)
-        adds.reject { |ruling| content.include?(ruling) }
+        adds.reject { |ruling| lines.include?(ruling) }
       end
 
       def position(lines)
+        riley = lines.index { |line| line.strip == RILEY_HEADING }
         rulings = lines.index(HEADING)
+        return riley if riley && (rulings.nil? || riley < rulings)
         return section_end(lines, rulings) if rulings
 
-        lines.index { |line| line.strip == RILEY_HEADING } || lines.length
+        riley || lines.length
       end
     end
   end

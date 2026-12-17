@@ -284,8 +284,8 @@ describe Dude::Local::Clean do
     context 'when the minion fails' do
       let(:run) { [reply, exit_status(false)] }
 
-      it 'returns the raw rows' do
-        expect(sut.call(entries)).to eq([first_row, second_row])
+      it 'returns nothing' do
+        expect(sut.call(entries)).to be_nil
       end
 
       it 'writes nothing' do
@@ -302,8 +302,8 @@ describe Dude::Local::Clean do
     context 'when the minion prints nothing' do
       let(:run) { ['', exit_status(true)] }
 
-      it 'returns the raw rows' do
-        expect(sut.call(entries)).to eq([first_row, second_row])
+      it 'returns nothing' do
+        expect(sut.call(entries)).to be_nil
       end
     end
 
@@ -312,8 +312,8 @@ describe Dude::Local::Clean do
         stub(Timeout).timeout(described_class::TIMEOUT) { raise Timeout::Error }
       end
 
-      it 'returns the raw rows' do
-        expect(sut.call(entries)).to eq([first_row, second_row])
+      it 'returns nothing' do
+        expect(sut.call(entries)).to be_nil
       end
 
       it 'writes nothing' do
@@ -405,6 +405,7 @@ describe Dude::Local::Clean do
         sut.call(entries)
         ruling = "Riley: ship the parser\n- ship the parser\n"
         expect(local_written).to eq([ruling])
+        expect(local_written.join).not_to include('fucking')
       end
     end
 

@@ -85,7 +85,7 @@ describe Dude::Local::Agents do
     context 'when claude is not installed' do
       let(:run) { raise Errno::ENOENT }
 
-      it 'raises a compact error' do
+      it 'raises a local error' do
         expect { sut.find }.to raise_error(error, /claude not found/)
       end
     end
@@ -93,7 +93,7 @@ describe Dude::Local::Agents do
     context 'when claude exits with a failure' do
       let(:run) { [json, exit_status(false)] }
 
-      it 'raises a compact error' do
+      it 'raises a local error' do
         expect { sut.find }.to raise_error(error, /claude agents failed/)
       end
     end
@@ -101,7 +101,7 @@ describe Dude::Local::Agents do
     context 'when claude prints bad JSON' do
       let(:json) { 'not json {{' }
 
-      it 'raises a compact error' do
+      it 'raises a local error' do
         expect { sut.find }.to raise_error(error, /gave bad JSON/)
       end
     end

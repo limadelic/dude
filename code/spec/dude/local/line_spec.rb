@@ -120,8 +120,24 @@ describe Dude::Local::Line do
       allow(asks).to receive(:call).and_return('restore text')
     end
 
-    it 'prints the restore of the asks' do
-      expect(line).to eq('restore text')
+    it 'prints the block, then the restore of the asks' do
+      expect(line).to eq(
+        "No local for silo: ask silo to add your row.\nrestore text"
+      )
+    end
+
+    context 'when the own local is an idol local under the cwd' do
+      before do
+        session('pimp')
+        write("#{cwd}/.claude/silos/pimp/CLAUDE.local.md", "pimp rules\n")
+      end
+
+      it 'prints the block, then the own local, then the restore' do
+        expect(line).to eq(
+          "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md. " \
+          "#{rule}\npimp rules\n\nrestore text"
+        )
+      end
     end
   end
 

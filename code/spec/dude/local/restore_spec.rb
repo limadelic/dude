@@ -145,8 +145,30 @@ describe Dude::Local::Restore do
     context 'when clean rewrites the body past the cap' do
       let(:clean_result) { [filler('blorp ', over_cap)] }
 
-      it 'falls back to the raw asks' do
-        expect(sut.call).to eq(rows)
+      it 'keeps riley and header first' do
+        expect(sut.call.first(head)).to eq([riley, described_class::HEADER])
+      end
+
+      it 'cuts the cleaned body to the cap' do
+        expect(sut.call.last.length).to be < over_cap
+      end
+    end
+
+    context 'when the clean pass fails' do
+      let(:asks) { [ask(late_time, 'this fucking parser')] }
+
+      before do
+        stub(clean).call { nil }
+      end
+
+      it 'prints riley, header, then the failure line' do
+        expect(sut.call).to eq(
+          [riley, described_class::HEADER, 'local: clean pass failed']
+        )
+      end
+
+      it 'prints no ask text' do
+        expect(sut.call.join).not_to include('fucking')
       end
     end
 

@@ -6,6 +6,7 @@ module Dude
       LIMIT = 10_000
       NEWLINE = "\n"
       MISSING = 'no local'
+      FAILED = 'local: clean pass failed'
 
       def initialize(riley, asks, clean, local = nil, block = nil)
         @riley = riley
@@ -36,8 +37,11 @@ module Dude
 
       def tidy(entries, budget)
         cleaned = @clean.call(entries)
-        fits = cleaned.sum { |row| cost(row) } <= budget
-        fits ? cleaned : entries.map(&:last)
+        return [FAILED] unless cleaned
+
+        return cleaned if cleaned.sum { |row| cost(row) } <= budget
+
+        [cut(cleaned.join(NEWLINE), budget)].reject(&:empty?)
       end
 
       def newest_entries

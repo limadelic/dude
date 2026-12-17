@@ -26,8 +26,6 @@ describe Dude::Local::Asks do
   let(:riley) { Object.new }
   let(:clean) { Object.new }
   let(:restore) { Object.new }
-  let(:block_part) { Object.new }
-  let(:warnings) { Object.new }
 
   before do
     stub(File).file?(path) { true }
@@ -39,11 +37,7 @@ describe Dude::Local::Asks do
     stub(resolver).path { local }
     stub(Dude::Local::Riley).new(local) { riley }
     stub(Dude::Local::Clean).new(clean_path, local, anything) { clean }
-    stub(Dude::Local::Block).new(input, claude) { block_part }
-    stub(block_part).call { block }
-    stub(Dude::Local::Warnings).new(input, claude) { warnings }
-    stub(warnings).call { [] }
-    stub(Dude::Local::Restore).new(riley, asks, clean, local, block) { restore }
+    stub(Dude::Local::Restore).new(riley, asks, clean, local) { restore }
     stub(restore).call { rows }
   end
 
@@ -60,8 +54,8 @@ describe Dude::Local::Asks do
         dont_allow(Dude::Local::Clean).new
       end
 
-      it 'prints only the block' do
-        expect(sut.call).to eq(block)
+      it 'prints nothing' do
+        expect(sut.call).to be_nil
       end
     end
   end

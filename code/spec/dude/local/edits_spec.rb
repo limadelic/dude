@@ -134,6 +134,17 @@ describe Dude::Local::Edits do
       end
     end
 
+    context 'when the local has a longer line that starts with the add' do
+      let(:local_text) { "- ship the parser now\n" }
+      let(:rulings) { ['ship the parser'] }
+      let(:lines) { ['ADD 1'] }
+
+      it 'writes the add as its own line' do
+        apply
+        expect(written).to eq(["- ship the parser now\n- ship the parser\n"])
+      end
+    end
+
     context 'when the local quotes the add words inside a longer quote' do
       let(:local_text) { "## Rulings\n- Nov 18, the human: \"not now\"\n" }
       let(:rulings) { ['no'] }
@@ -199,6 +210,23 @@ describe Dude::Local::Edits do
           [
             "## Rulings\n#{old_ruling}\n#{new_ruling}\n## Other\nx\n" \
             "## Riley\nRiley: ship the parser\n"
+          ]
+        )
+      end
+    end
+
+    context 'when the riley section comes before the rulings' do
+      let(:local_text) do
+        "## Riley\nRiley: ship the parser\n## Rulings\n#{old_ruling}\n"
+      end
+      let(:lines) { ['ADD 1'] }
+
+      it 'puts the ruling before the riley section' do
+        apply
+        expect(written).to eq(
+          [
+            "#{new_ruling}\n## Riley\nRiley: ship the parser\n" \
+            "## Rulings\n#{old_ruling}\n"
           ]
         )
       end

@@ -6,9 +6,9 @@ module Dude
   module Local
     class Agents
       COMMAND = %w[claude agents --json]
-      MISSING = 'compact error: claude not found'
-      FAILED = 'compact error: claude agents failed'
-      BAD_JSON = 'compact error: claude agents gave bad JSON'
+      MISSING = 'local error: claude not found'
+      FAILED = 'local error: claude agents failed'
+      BAD_JSON = 'local error: claude agents gave bad JSON'
 
       def initialize(name = nil)
         @name = name
@@ -46,7 +46,7 @@ module Dude
 
       def unknown_message(sessions)
         candidates = names(sessions).join(', ')
-        "compact error: no silo named #{@name}, candidates: #{candidates}"
+        "local error: no silo named #{@name}, candidates: #{candidates}"
       end
 
       def names(sessions)
@@ -54,7 +54,7 @@ module Dude
       end
 
       def ambiguous_message(matches)
-        "compact error: two silos named #{@name}: #{places(matches)}"
+        "local error: two silos named #{@name}: #{places(matches)}"
       end
 
       def places(matches)
