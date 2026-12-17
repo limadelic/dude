@@ -15,6 +15,21 @@ describe Dude::Local::Prompt do
       expect(described_class::TASK).to include('Not R: an ack, a continue')
       expect(described_class::TASK).to include('If you are not sure, tag R.')
     end
+
+    it 'holds the key words' do
+      expect(described_class::TASK).to include(
+        'Use an existing key of the Local when the ruling is on that topic, ' \
+        'so that it replaces that line. Keep the meaning of the new ruling, ' \
+        'and keep the old meaning only when the new one does not replace it.'
+      )
+    end
+
+    it 'holds the RILEY words' do
+      expect(described_class::TASK).to include(
+        'RILEY N when message N names the one main thing to work on. ' \
+        'RILEY+ N when it adds to the current riley. At most one RILEY line.'
+      )
+    end
   end
 
   describe '.text' do

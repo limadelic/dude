@@ -13,8 +13,14 @@ module Dude
              "not sure, tag R. " \
              "Then reply the line === LOCAL === and the edits to the " \
              "Local, one per line: ADD <key>: <clean words> for each R, " \
-             "CUT <exact line> for a stale or done line, RILEY N or " \
-             "RILEY+ N for the riley. Reply nothing else."
+             "CUT <exact line> for a stale or done line. " \
+             "Use an existing key of the Local when the ruling is on " \
+             "that topic, so that it replaces that line. Keep the meaning " \
+             "of the new ruling, and keep the old meaning only when the " \
+             "new one does not replace it. " \
+             "RILEY N when message N names the one main thing to work on. " \
+             "RILEY+ N when it adds to the current riley. At most one " \
+             "RILEY line. Reply nothing else."
 
       def self.text
         [TASK, *rules].join("\n")
