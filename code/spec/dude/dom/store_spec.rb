@@ -32,6 +32,8 @@ describe Dude::Dom::Store do
       before do
         stub(File).exist?(path) { true }
         stub(JSON).load_file(path) { saved }
+        dont_allow(registry).doms
+        dont_allow(File).write
       end
 
       it 'returns the saved doms' do
@@ -42,7 +44,7 @@ describe Dude::Dom::Store do
     context 'when doms.json is missing' do
       before do
         stub(File).exist?(path) { false }
-        stub(File).write
+        mock(File).write(path, anything)
       end
 
       it 'seeds the doms from silos.json' do
@@ -58,8 +60,8 @@ describe Dude::Dom::Store do
       end
 
       it 'writes the seeded doms once' do
-        mock(File).write(path, anything)
         sut.load
+        RR.verify
       end
     end
   end
