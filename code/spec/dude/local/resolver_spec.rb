@@ -14,14 +14,10 @@ describe Dude::Local::Resolver do
   let(:session) { Object.new }
   let(:idol_file) { "#{home}/.claude/silos/silo/CLAUDE.local.md" }
   let(:idol_exists) { false }
-  let(:don_name) { nil }
-  let(:dom_don) { Object.new }
 
   before do
     stub(Dude::Local::Session).new('sid', claude) { session }
     stub(session).name { name }
-    stub(Dude::Dom::Don).new(home) { dom_don }
-    stub(dom_don).name { don_name }
     stub(File).realpath(home) { home }
     stub(File).exist?(root) { !root_text.nil? }
     stub(File).exist?(idol_file) { idol_exists }
@@ -50,41 +46,13 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the session is the don of its home' do
+    context 'when the session is rec in its rec home' do
       let(:home) { '/fixture/rec' }
       let(:name) { 'rec' }
-      let(:don_name) { 'rec' }
+      let(:idol_file) { "#{home}/.claude/silos/rec/CLAUDE.local.md" }
 
-      it 'takes the don local under the home' do
-        expect(sut.path).to eq('/fixture/rec/CLAUDE.local.don.md')
-      end
-
-      context 'when the root local indexes the don' do
-        let(:root_text) { "# Locals\n\n- don: ops/CLAUDE.local.md\n" }
-
-        it 'takes the indexed don local' do
-          expect(sut.path).to eq('/fixture/rec/ops/CLAUDE.local.md')
-        end
-      end
-
-      context 'when the root local indexes the full name' do
-        let(:root_text) do
-          "# Locals\n\n- rec: full/CLAUDE.local.md\n" \
-            "- don: ops/CLAUDE.local.md\n"
-        end
-
-        it 'takes the full name row' do
-          expect(sut.path).to eq('/fixture/rec/full/CLAUDE.local.md')
-        end
-      end
-    end
-
-    context 'when the session is a silo that is the don of its home' do
-      let(:name) { 'silo' }
-      let(:don_name) { 'silo' }
-
-      it 'takes the don local under the home' do
-        expect(sut.path).to eq("#{home}/CLAUDE.local.don.md")
+      it 'takes the root local of the home' do
+        expect(sut.path).to eq('/fixture/rec/CLAUDE.local.md')
       end
     end
 

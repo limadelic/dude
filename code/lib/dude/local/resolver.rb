@@ -1,5 +1,4 @@
 require_relative 'session'
-require_relative '../dom/don'
 
 module Dude
   module Local
@@ -14,25 +13,13 @@ module Dude
       end
 
       def path
-        indexed(name) || fork_local || don_local || idol_local ||
-          File.join(home, ROOT)
+        indexed(name) || fork_local || idol_local || File.join(home, ROOT)
       end
 
       private
 
       def name
         Session.new(@input['session_id'], @claude).name.to_s
-      end
-
-      def don_local
-        return unless don?
-
-        indexed('don') || File.join(home, local_name('don'))
-      end
-
-      def don?
-        don = Dom::Don.new(home).name
-        !don.nil? && don == name
       end
 
       def fork
