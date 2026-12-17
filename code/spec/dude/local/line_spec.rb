@@ -39,6 +39,20 @@ describe Dude::Local::Line do
     described_class.new(input, claude).call
   end
 
+  context 'when the own local has keyed rulings' do
+    before do
+      session('silo')
+      write(
+        "#{cwd}/CLAUDE.local.md",
+        "Riley: x\n- dude local: Y\n- rulings: X\n"
+      )
+    end
+
+    it 'prints the keys in one line right after the block' do
+      expect(line.split("\n")[1]).to eq("keys: dude local, rulings")
+    end
+  end
+
   context 'when the own local is the cwd root local' do
     before do
       session('silo')
