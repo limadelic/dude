@@ -14,19 +14,13 @@ describe Dude::Local::Text do
       expect(sut.read(file)).to eq('rules')
     end
 
-    context 'when the file cannot be read' do
-      before { stub(File).read(file) { raise Errno::EACCES } }
+    [Errno::EACCES, Errno::ENOENT].each do |error|
+      context "when the file raises #{error}" do
+        before { stub(File).read(file) { raise error } }
 
-      it 'takes an empty text' do
-        expect(sut.read(file)).to eq('')
-      end
-    end
-
-    context 'when the file is missing' do
-      before { stub(File).read(file) { raise Errno::ENOENT } }
-
-      it 'takes an empty text' do
-        expect(sut.read(file)).to eq('')
+        it 'takes an empty text' do
+          expect(sut.read(file)).to eq('')
+        end
       end
     end
   end
