@@ -50,11 +50,11 @@ describe Dude::Local::Warnings do
     end
   end
 
-  context 'when a fork has no index row' do
+  context 'when a fork has no path row' do
     let(:name) { 'silo ⑂ zim' }
 
     it 'names the parent local line one' do
-      expect(warnings).to eq(["local: no index row for zim #{own}:1"])
+      expect(warnings).to eq(["local: no path row for zim #{own}:1"])
     end
   end
 
@@ -63,8 +63,8 @@ describe Dude::Local::Warnings do
 
     before { write(own, "# Locals\n\n- zim: Zim work goes here.\n") }
 
-    it 'names the fork as having no index row' do
-      expect(warnings).to eq(["local: no index row for zim #{own}:1"])
+    it 'names the fork as having no path row' do
+      expect(warnings).to eq(["local: no path row for zim #{own}:1"])
     end
   end
 

@@ -49,8 +49,7 @@ describe Dude::Local::Block do
       write("#{cwd}/CLAUDE.local.md", 'x')
 
       expect(block).to eq(
-        "Your local: #{cwd}/CLAUDE.local.md.
-#{rules}"
+        "Your local: #{cwd}/CLAUDE.local.md.\n#{rules}"
       )
     end
 
@@ -130,8 +129,7 @@ describe Dude::Local::Block do
 
       expect(block).to eq(
         "Your local: #{cwd}/CLAUDE.local.zim.md (fork of silo). " \
-          "Your parent's local is not yours.
-#{rules}"
+          "Your parent's local is not yours.\n#{rules}"
       )
     end
 
@@ -153,8 +151,7 @@ describe Dude::Local::Block do
       expect(block).to eq(
         "Your local: #{tmp}/silos/nag/CLAUDE.local.fandango.md " \
         "(fork of nag). " \
-          "Your parent's local is not yours.
-#{rules}"
+          "Your parent's local is not yours.\n#{rules}"
       )
     end
   end
@@ -172,8 +169,7 @@ describe Dude::Local::Block do
     it 'takes the silo dir under home' do
       expect(block).to eq(
         "Your local: #{cwd}/.claude/silos/nag/CLAUDE.local.fandango.md " \
-          "(fork of nag). Your parent's local is not yours.
-#{rules}"
+          "(fork of nag). Your parent's local is not yours.\n#{rules}"
       )
     end
   end
@@ -207,6 +203,18 @@ describe Dude::Local::Block do
     end
   end
 
+  context 'when the silo local is missing' do
+    before do
+      session('pimp')
+      FileUtils.mkdir_p("#{cwd}/.claude/silos/pimp")
+    end
+
+    it 'does not lint the missing local' do
+      expect(Dude::Silo::Eli).not_to receive(:new)
+      block
+    end
+  end
+
   context 'when the silo dir exists without a local' do
     before do
       session('pimp')
@@ -217,8 +225,7 @@ describe Dude::Local::Block do
     it 'names the missing local in the silo dir' do
       expect(block).to eq(
         "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md " \
-          "(missing, create it).
-#{rules}"
+          "(missing, create it).\n#{rules}"
       )
     end
   end
@@ -237,8 +244,7 @@ describe Dude::Local::Block do
 
     it 'adds no forks line from the home index' do
       expect(block).to eq(
-        "Your local: #{cwd}/.claude/silos/pdd/CLAUDE.local.md.
-#{rules}"
+        "Your local: #{cwd}/.claude/silos/pdd/CLAUDE.local.md.\n#{rules}"
       )
     end
   end
@@ -271,8 +277,7 @@ describe Dude::Local::Block do
       write("#{cwd}/.claude/silos/pimp/CLAUDE.local.md", 'x')
 
       expect(block).to eq(
-        "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md.
-#{rules}"
+        "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md.\n#{rules}"
       )
     end
   end
@@ -286,8 +291,7 @@ describe Dude::Local::Block do
 
     it 'names the local and keeps the rule' do
       expect(block).to eq(
-        "Your local: #{cwd}/CLAUDE.local.md.
-#{rules}"
+        "Your local: #{cwd}/CLAUDE.local.md.\n#{rules}"
       )
     end
   end
@@ -303,8 +307,7 @@ describe Dude::Local::Block do
     it 'takes the fork local next to the parent' do
       expect(block).to eq(
         "Your local: #{cwd}/CLAUDE.local.zim.md (fork of silo). " \
-        "#{described_class::PARENT}
-#{rules}"
+        "#{described_class::PARENT}\n#{rules}"
       )
     end
   end
@@ -321,8 +324,7 @@ describe Dude::Local::Block do
 
     it 'names the real path of the local' do
       expect(block).to eq(
-        "Your local: #{tmp}/real/kent/CLAUDE.local.md.
-#{rules}"
+        "Your local: #{tmp}/real/kent/CLAUDE.local.md.\n#{rules}"
       )
     end
   end

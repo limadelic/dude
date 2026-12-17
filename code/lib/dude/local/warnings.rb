@@ -30,7 +30,7 @@ module Dude
         return [] unless owner && @resolver.fork && missing_row?(owner)
 
         file = File.join(owner, Resolver::ROOT)
-        ["local: no index row for #{@resolver.fork} #{file}:1"]
+        ["local: no path row for #{@resolver.fork} #{file}:1"]
       end
 
       def missing_row?(owner)

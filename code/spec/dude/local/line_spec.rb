@@ -64,8 +64,7 @@ describe Dude::Local::Line do
 
     it 'prints only the block' do
       expect(line).to eq(
-        "Your local: #{cwd}/CLAUDE.local.md.
-#{rules}"
+        "Your local: #{cwd}/CLAUDE.local.md.\n#{rules}"
       )
     end
   end
@@ -161,8 +160,7 @@ describe Dude::Local::Line do
 
     it 'prints only the block without asking for the restore' do
       expect(line).to eq(
-        "Your local: #{cwd}/CLAUDE.local.md.
-#{rules}"
+        "Your local: #{cwd}/CLAUDE.local.md.\n#{rules}"
       )
     end
 
