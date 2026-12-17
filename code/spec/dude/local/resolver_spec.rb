@@ -118,6 +118,16 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when the root and the silo home both index a fork' do
+      let(:name) { 'zoo.kent ⑂ agg' }
+      let(:root_text) { "# Locals\n\n- zoo.kent ⑂ agg: CLAUDE.local.agg.md\n" }
+      let(:kent_text) { "# Locals\n\n- agg: agg/CLAUDE.local.md\n" }
+
+      it 'takes the silo home local' do
+        expect(sut.path).to eq("#{home}/.claude/silos/kent/agg/CLAUDE.local.md")
+      end
+    end
+
     context 'when the root local indexes a name without a fork' do
       let(:name) { 'pro' }
       let(:root_text) { "# Locals\n\n- pro: pro/CLAUDE.local.md\n" }

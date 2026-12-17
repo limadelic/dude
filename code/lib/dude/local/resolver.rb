@@ -22,7 +22,7 @@ module Dude
       def path
         return unless home
 
-        found = indexed([name]) || fork_local || don_local || idol_local
+        found = locate
         return location.real(found) if found
 
         location.real(File.join(home, ROOT)) unless fork
@@ -101,12 +101,16 @@ module Dude
         File.join(Dir.home, '.claude', 'silos', self.class.silo(name))
       end
 
-      def fork_local
-        dir = parent
-        return unless dir
+      def locate
+        owner_index || indexed([name]) || fork_local || don_local || idol_local
+      end
 
-        indexed(candidates, dir) ||
-          File.join(dir, "CLAUDE.local.#{fork}.md")
+      def owner_index
+        indexed(candidates, parent) if parent
+      end
+
+      def fork_local
+        File.join(parent, "CLAUDE.local.#{fork}.md") if parent
       end
 
       def don_local
