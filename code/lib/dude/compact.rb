@@ -1,4 +1,4 @@
-require_relative 'local/resolver'
+require_relative 'local/block'
 
 module Dude
   class Compact
@@ -15,11 +15,19 @@ module Dude
       ).path
     end
 
-    def initialize(riley, asks, clean, local = nil)
+    def self.block(session_id, cwd)
+      Dude::Local::Block.new(
+        { 'session_id' => session_id, 'cwd' => cwd },
+        File.join(Dir.home, '.claude')
+      ).call
+    end
+
+    def initialize(riley, asks, clean, local = nil, block = nil)
       @riley = riley
       @asks = asks
       @clean = clean
       @local = local
+      @block = block
     end
 
     def call
@@ -32,7 +40,7 @@ module Dude
     private
 
     def head
-      [@riley.line, missing, HEADER].compact
+      [@block, @riley.line, missing, HEADER].compact
     end
 
     def missing

@@ -1,35 +1,73 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/line'
+require 'fileutils'
+require 'json'
+require 'tmpdir'
 
 describe Dude::Local::Line do
-  include RR::DSL
-
-  let(:sut) { described_class.new(input, claude) }
-  let(:input) { { 'session_id' => 'sid', 'cwd' => '/fixture/silo' } }
-  let(:claude) { '/fixture/.claude' }
-  let(:path) { '/fixture/silo/CLAUDE.local.local.md' }
-  let(:resolver) { Object.new }
-
-  before do
-    stub(Dude::Local::Resolver).new(input, claude) { resolver }
-    stub(resolver).path { path }
-    stub(File).exist?(path) { true }
+  around do |example|
+    Dir.mktmpdir do |dir|
+      @tmp = File.realpath(dir)
+      example.run
+    end
   end
 
-  describe '#call' do
-    it 'names the local and what goes in it' do
-      expect(sut.call).to eq(
-        "Your local: #{path}. " \
-          'Each ruling and the riley go there, word for word with the date.'
-      )
+  let(:tmp) { @tmp }
+  let(:claude) { "#{tmp}/.claude" }
+  let(:cwd) { "#{tmp}/dev" }
+  let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
+  let(:rule) {
+    'Write each ruling of the human there, word for word, ' \
+      'with the date. Write no other local.'
+  }
+
+  def write(path, text)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, text)
+  end
+
+  def session(name)
+    FileUtils.mkdir_p(cwd)
+    write(
+      "#{claude}/sessions/1.json",
+      JSON.generate('sessionId' => 'sid', 'name' => name)
+    )
+  end
+
+  def line
+    described_class.new(input, claude).call
+  end
+
+  context 'when the own local is the cwd root local' do
+    before do
+      session('silo')
+      write("#{cwd}/CLAUDE.local.md", "rules\n")
     end
 
-    context 'when the local is missing' do
-      before { stub(File).exist?(path) { false } }
+    it 'prints only the block' do
+      expect(line).to eq("Your local: #{cwd}/CLAUDE.local.md. #{rule}")
+    end
+  end
 
-      it 'says so at the end of the line' do
-        expect(sut.call).to end_with('with the date. (missing, create it)')
-      end
+  context 'when the own local is an idol local under the cwd' do
+    before do
+      session('pimp')
+      write("#{cwd}/.claude/silos/pimp/CLAUDE.local.md", "pimp rules\n")
+    end
+
+    it 'prints the block, then the content of the own local' do
+      expect(line).to eq(
+        "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md. " \
+        "#{rule}\npimp rules\n"
+      )
+    end
+  end
+
+  context 'when the own local is missing' do
+    before { session('pimp') }
+
+    it 'prints only the missing line' do
+      expect(line).to eq("No local for pimp: ask silo to add your row.")
     end
   end
 end

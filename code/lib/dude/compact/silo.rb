@@ -18,7 +18,10 @@ module Dude
         transcript = Transcript.new(row['sessionId'])
         own = local(row)
         cleaner = clean(row, transcript, own)
-        Compact.new(Riley.new(own), transcript.asks, cleaner, own).call
+        Compact.new(
+          Riley.new(own), transcript.asks, cleaner, own,
+          Compact.block(row['sessionId'], row['cwd'])
+        ).call
       end
 
       private

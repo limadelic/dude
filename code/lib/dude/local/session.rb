@@ -9,11 +9,26 @@ module Dude
       end
 
       def name
-        row = session_row || job_state
-        row && row['name']
+        session_name || job_name
       end
 
       private
+
+      def session_name
+        row = session_row
+        row && row['name']
+      end
+
+      def job_name
+        row = job_state
+        row && (row['name'] || flag_name(row))
+      end
+
+      def flag_name(row)
+        flags = Array(row['respawnFlags'])
+        index = flags.index('--name')
+        flags[index + 1] if index
+      end
 
       def session_row
         Dir.glob("#{@claude}/sessions/*.json")

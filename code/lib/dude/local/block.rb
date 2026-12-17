@@ -1,0 +1,54 @@
+require_relative 'resolver'
+
+module Dude
+  module Local
+    class Block
+      RULE = 'Write each ruling of the human there, word for word, ' \
+             'with the date. Write no other local.'
+      PARENT = "Your parent's local is not yours."
+
+      def initialize(input, claude)
+        @resolver = Resolver.new(input, claude)
+      end
+
+      def call
+        [line, forks].compact.join("\n")
+      end
+
+      def path
+        @resolver.path
+      end
+
+      def own_text
+        return if path == File.join(@resolver.home, Resolver::ROOT)
+
+        File.read(path) if File.file?(path)
+      end
+
+      private
+
+      def line
+        return missing unless File.exist?(path)
+        return "Your local: #{path}. #{RULE}" unless @resolver.fork
+
+        "Your local: #{path} (fork of #{@resolver.base}). #{PARENT} #{RULE}"
+      end
+
+      def missing
+        "No local for #{@resolver.name}: ask silo to add your row."
+      end
+
+      def forks
+        return if @resolver.fork || @resolver.index.empty?
+
+        "Your forks' locals: #{links}"
+      end
+
+      def links
+        @resolver.index.keys
+          .map { |key| "#{key}: #{@resolver.indexed(key)}" }
+          .join(', ')
+      end
+    end
+  end
+end

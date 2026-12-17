@@ -1,0 +1,156 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/local/block'
+require 'fileutils'
+require 'json'
+require 'tmpdir'
+
+describe Dude::Local::Block do
+  around do |example|
+    Dir.mktmpdir do |dir|
+      @tmp = File.realpath(dir)
+      example.run
+    end
+  end
+
+  let(:tmp) { @tmp }
+  let(:claude) { "#{tmp}/.claude" }
+  let(:cwd) { "#{tmp}/silo" }
+  let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
+  let(:rule) {
+    'Write each ruling of the human there, word for word, ' \
+      'with the date. Write no other local.'
+  }
+
+  def write(path, text = '')
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, text)
+  end
+
+  def session(name)
+    FileUtils.mkdir_p(cwd)
+    write(
+      "#{claude}/sessions/1.json",
+      JSON.generate('sessionId' => 'sid', 'name' => name)
+    )
+  end
+
+  def block
+    described_class.new(input, claude).call
+  end
+
+  context 'when the session is a silo' do
+    before { session('silo') }
+
+    it 'names its root local and the rule' do
+      write("#{cwd}/CLAUDE.local.md", 'x')
+
+      expect(block).to eq("Your local: #{cwd}/CLAUDE.local.md. #{rule}")
+    end
+
+    it 'says the local is missing and to ask silo' do
+      expect(block).to eq('No local for silo: ask silo to add your row.')
+    end
+
+    it 'lists the forks of a root index' do
+      write(
+        "#{cwd}/CLAUDE.local.md",
+        "# Locals\n\n- zim: zim/CLAUDE.local.md\n- ash: ash/CLAUDE.local.md\n"
+      )
+
+      expect(block.lines.last.chomp).to eq(
+        "Your forks' locals: zim: #{cwd}/zim/CLAUDE.local.md, " \
+        "ash: #{cwd}/ash/CLAUDE.local.md"
+      )
+    end
+
+    it 'adds no forks line without an index' do
+      write("#{cwd}/CLAUDE.local.md", 'x')
+
+      expect(block.lines.count).to eq(1)
+    end
+  end
+
+  context 'when the session is a fork in its home' do
+    before { session('silo ⑂ zim') }
+
+    it 'names the fork local and the parent rule' do
+      write("#{cwd}/CLAUDE.local.zim.md", 'x')
+
+      expect(block).to eq(
+        "Your local: #{cwd}/CLAUDE.local.zim.md (fork of silo). " \
+          "Your parent's local is not yours. #{rule}"
+      )
+    end
+
+    it 'says the fork local is missing' do
+      expect(block).to eq('No local for silo ⑂ zim: ask silo to add your row.')
+    end
+  end
+
+  context 'when the fork belongs to a sibling silo' do
+    let(:cwd) { "#{tmp}/silos/silo" }
+
+    before do
+      session('nag ⑂ fandango')
+      write("#{tmp}/silos/nag/CLAUDE.local.fandango.md", 'x')
+    end
+
+    it 'names the local under the parent silo home' do
+      expect(block).to eq(
+        "Your local: #{tmp}/silos/nag/CLAUDE.local.fandango.md " \
+        "(fork of nag). " \
+          "Your parent's local is not yours. #{rule}"
+      )
+    end
+  end
+
+  context 'when the fork is indexed by the parent silo home' do
+    let(:cwd) { "#{tmp}/silos/silo" }
+
+    before do
+      session('nag ⑂ fandango')
+      write(
+        "#{tmp}/silos/nag/CLAUDE.local.md",
+        "# Locals\n\n- fandango: fandango/CLAUDE.local.md\n"
+      )
+      write("#{tmp}/silos/nag/fandango/CLAUDE.local.md", 'x')
+    end
+
+    it 'names the indexed local under the parent silo home' do
+      expect(block).to start_with(
+        "Your local: #{tmp}/silos/nag/fandango/CLAUDE.local.md (fork of nag)."
+      )
+    end
+  end
+
+  context 'when the session is an idol' do
+    let(:cwd) { "#{tmp}/dev" }
+
+    before { session('pimp') }
+
+    it 'names the idol local under the home' do
+      write("#{cwd}/.claude/silos/pimp/CLAUDE.local.md", 'x')
+
+      expect(block).to eq(
+        "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md. #{rule}"
+      )
+    end
+  end
+
+  context 'when the idol silo dir is a symlink' do
+    let(:cwd) { "#{tmp}/home" }
+
+    before do
+      session('dude.kent')
+      write("#{tmp}/real/kent/CLAUDE.local.md", 'x')
+      FileUtils.mkdir_p("#{cwd}/.claude/silos")
+      File.symlink("#{tmp}/real/kent", "#{cwd}/.claude/silos/kent")
+    end
+
+    it 'names the real path of the local' do
+      expect(block).to eq(
+        "Your local: #{tmp}/real/kent/CLAUDE.local.md. #{rule}"
+      )
+    end
+  end
+end

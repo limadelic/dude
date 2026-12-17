@@ -9,6 +9,7 @@ describe Dude::Compact::Silo do
   let(:silo) { 'frumble' }
   let(:cwd) { '/proj' }
   let(:local) { '/proj/CLAUDE.local.md' }
+  let(:block) { 'Your local: /proj/CLAUDE.local.md.' }
   let(:row) { { 'name' => silo, 'sessionId' => 'zorb-session', 'cwd' => cwd } }
   let(:agents) { Object.new }
   let(:transcript) { Object.new }
@@ -31,7 +32,8 @@ describe Dude::Compact::Silo do
     stub(Dude::Compact::Clean).new('/zorb/zorb-session.clean.json', local, anything) { clean }
     stub(Dude::Compact::Riley).new(local) { riley }
     stub(riley).line { 'riley: ship the parser' }
-    stub(Dude::Compact).new(riley, [ask], clean, local) { compact }
+    stub(Dude::Compact).block('zorb-session', cwd) { block }
+    stub(Dude::Compact).new(riley, [ask], clean, local, block) { compact }
     stub(compact).call { rows }
   end
 

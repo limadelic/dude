@@ -119,6 +119,21 @@ describe Dude::Compact do
       expect(sut.call).to eq(rows)
     end
 
+    context 'when a block is given' do
+      let(:sut) { described_class.new(source, asks, clean, nil, block) }
+      let(:block) { 'Your local: /proj/CLAUDE.local.md.' }
+
+      it 'puts the block before riley' do
+        expect(sut.call).to eq(
+          [
+            block, riley, described_class::HEADER,
+            'Nov 18 7:33 PM ship the parser on Monday',
+            'Nov 19 5:20 AM prepare the demo'
+          ]
+        )
+      end
+    end
+
     context 'when clean rewrites the body' do
       let(:clean_result) { ['cleaned line'] }
 

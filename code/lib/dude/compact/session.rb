@@ -20,7 +20,7 @@ module Dude
         asks = transcript.asks
         row = Agents.new.by_session(hook['session_id'])
         own = local(row)
-        Compact.new(Riley.new(own), asks, clean(row, own), own).call
+        Compact.new(Riley.new(own), asks, clean(row, own), own, block(row)).call
       end
 
       private
@@ -31,6 +31,10 @@ module Dude
 
       def minion(row)
         known?(row) ? Minion.new(row['name'], row['cwd']) : Minion.new
+      end
+
+      def block(row)
+        Compact.block(hook['session_id'], row['cwd']) if known?(row)
       end
 
       def local(row)

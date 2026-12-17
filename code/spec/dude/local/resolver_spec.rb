@@ -16,6 +16,9 @@ describe Dude::Local::Resolver do
   let(:idol_exists) { false }
 
   before do
+    stub(File).exist?(anything) { false }
+    stub(File).directory?(anything) { false }
+    stub(File).realpath(anything) { |path| path }
     stub(Dude::Local::Session).new('sid', claude) { session }
     stub(session).name { name }
     stub(File).realpath(home) { home }

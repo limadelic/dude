@@ -19,6 +19,7 @@ describe Dude::Compact::Session do
   let(:row) { { 'name' => name, 'sessionId' => session_id, 'cwd' => cwd } }
   let(:line) { 'riley: ship the parser' }
   let(:local) { '/proj/CLAUDE.local.md' }
+  let(:block) { 'Your local: /proj/CLAUDE.local.md.' }
   let(:agents) { Object.new }
   let(:transcript) { Object.new }
   let(:riley) { Object.new }
@@ -40,7 +41,8 @@ describe Dude::Compact::Session do
     stub(Dude::Local::Resolver).new({ 'session_id' => session_id, 'cwd' => cwd }, anything) { resolver }
     stub(resolver).path { local }
     stub(Dude::Compact::Clean).new(clean_path, local, anything) { clean }
-    stub(Dude::Compact).new(riley, [ask], clean, local) { compact }
+    stub(Dude::Compact).block(session_id, cwd) { block }
+    stub(Dude::Compact).new(riley, [ask], clean, local, block) { compact }
     stub(compact).call { rows }
     dont_allow(File).write
     dont_allow(IO).write
@@ -49,6 +51,7 @@ describe Dude::Compact::Session do
 
   shared_examples 'a session without a local' do
     let(:local) { nil }
+    let(:block) { nil }
 
     it 'returns the compact without a riley' do
       expect(sut.call).to eq(rows)

@@ -35,6 +35,25 @@ describe Dude::Local::Session do
       end
     end
 
+    context 'when the session file has no name yet' do
+      let(:session_row) { { 'sessionId' => id } }
+
+      it 'takes the name of the job state' do
+        expect(sut.name).to eq('job')
+      end
+    end
+
+    context 'when the job state has only a name flag' do
+      let(:session_row) { { 'sessionId' => 'other' } }
+      let(:job_row) {
+        { 'respawnFlags' => ['--settings', '{}', '--name', 'sup'] }
+      }
+
+      it 'takes the name after the name flag' do
+        expect(sut.name).to eq('sup')
+      end
+    end
+
     context 'when neither holds this session id' do
       let(:session_row) { { 'sessionId' => 'other', 'name' => 'silo' } }
       let(:files) { { session_file => session_row } }
