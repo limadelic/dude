@@ -4,13 +4,23 @@ require_relative '../../../lib/dude/dom/list'
 describe Dude::Dom::List do
   include RR::DSL
 
-  let(:sut) { described_class.new(registry) }
+  let(:sut) { described_class.new(registry, store) }
   let(:registry) { Object.new }
+  let(:store) { Object.new }
   let(:doms) do
-    {
-      'beta' => { 'label' => "~/dom/beta🏝\uFE0F" },
-      'alpha' => { 'label' => '~/dom/alpha🅰', 'don' => 'alpha' }
-    }
+    [
+      {
+        'name' => 'beta',
+        'label' => "~/dom/beta🏝\uFE0F",
+        'path' => '/home/user/dom/beta'
+      },
+      {
+        'name' => 'alpha',
+        'label' => '~/dom/alpha🅰',
+        'path' => '/home/user/dom/alpha',
+        'don' => 'alpha'
+      }
+    ]
   end
   let(:silos) do
     {
@@ -22,12 +32,12 @@ describe Dude::Dom::List do
 
   before do
     stub(registry).load
-    stub(registry).doms { doms }
+    stub(store).load { doms }
     stub(registry).roster { silos }
   end
 
   describe '#call' do
-    it 'lists each dom in roster order' do
+    it 'lists each dom in saved order' do
       expect(sut.call.lines.map { |line| line[/\S+/] }).to eq(%w[beta alpha])
     end
 

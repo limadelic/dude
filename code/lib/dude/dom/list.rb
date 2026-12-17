@@ -1,15 +1,20 @@
 require_relative '../transcript/silo_registry'
+require_relative 'store'
 
 module Dude
   module Dom
     class List
-      def initialize(registry = Transcript::SiloRegistry.new)
+      def initialize(
+        registry = Transcript::SiloRegistry.new,
+        store = Store.new(registry)
+      )
         @registry = registry
+        @store = store
       end
 
       def call
         @registry.load
-        rows = @registry.doms.map { |name, dom| row(name, dom) }
+        rows = @store.load.map { |dom| row(dom) }
         widths = widths(rows)
         rows.map { |cells| line(cells, widths) }.join("\n")
       end
@@ -21,7 +26,8 @@ module Dude
         aligned.transpose.map { |column| column.map(&:size).max }
       end
 
-      def row(name, dom)
+      def row(dom)
+        name = dom['name']
         [name, dom['don'] || '-', silo_count(name).to_s, dom['label']]
       end
 
