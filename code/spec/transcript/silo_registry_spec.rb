@@ -9,23 +9,23 @@ describe Dude::Transcript::SiloRegistry do
   let(:silos_data) do
     {
       'silos' => {
-        'dude' => {
-          'id' => 'uuid-dude',
-          'dom' => 'dude',
-          'home' => '/Users/mike/dude',
+        'alpha' => {
+          'id' => 'uuid-alpha',
+          'dom' => 'alpha',
+          'home' => '/home/someone/alpha',
           'color' => 'orange',
           'emoji' => '🤠'
         },
-        'code' => {
-          'id' => 'uuid-code',
-          'dom' => 'dude',
-          'home' => '/Users/mike/dude/silos/code',
+        'beta' => {
+          'id' => 'uuid-beta',
+          'dom' => 'alpha',
+          'home' => '/home/someone/beta',
           'color' => 'blue'
         },
-        'dude.kent' => {
-          'id' => 'uuid-kent',
-          'dom' => 'dude',
-          'home' => '/Users/mike/dude/silos/kent',
+        'alpha.kent' => {
+          'id' => 'uuid-gamma',
+          'dom' => 'alpha',
+          'home' => '/home/someone/gamma',
           'color' => 'green',
           'emoji' => '🏅'
         }
@@ -44,16 +44,16 @@ describe Dude::Transcript::SiloRegistry do
         sut.load
 
         roster = sut.roster
-        expect(roster).to have_key('dude')
-        expect(roster).to have_key('code')
-        expect(roster).to have_key('dude.kent')
+        expect(roster).to have_key('alpha')
+        expect(roster).to have_key('beta')
+        expect(roster).to have_key('alpha.kent')
       end
 
       it 'provides silo id by name' do
         sut.load
 
-        expect(sut.silo_id('dude')).to eq('uuid-dude')
-        expect(sut.silo_id('code')).to eq('uuid-code')
+        expect(sut.silo_id('alpha')).to eq('uuid-alpha')
+        expect(sut.silo_id('beta')).to eq('uuid-beta')
       end
     end
 
@@ -107,7 +107,7 @@ describe Dude::Transcript::SiloRegistry do
       end
 
       it 'returns silo id for known name' do
-        expect(sut.silo_id('dude')).to eq('uuid-dude')
+        expect(sut.silo_id('alpha')).to eq('uuid-alpha')
       end
 
       it 'returns nil for unknown name' do
@@ -122,7 +122,7 @@ describe Dude::Transcript::SiloRegistry do
       end
 
       it 'returns nil for any name' do
-        expect(sut.silo_id('dude')).to be_nil
+        expect(sut.silo_id('alpha')).to be_nil
       end
     end
   end
@@ -137,11 +137,11 @@ describe Dude::Transcript::SiloRegistry do
       end
 
       it 'returns emoji for silo with emoji field' do
-        expect(sut.emoji('dude')).to eq('🤠')
+        expect(sut.emoji('alpha')).to eq('🤠')
       end
 
       it 'returns nil when emoji field is absent' do
-        expect(sut.emoji('code')).to be_nil
+        expect(sut.emoji('beta')).to be_nil
       end
 
       it 'returns nil for unknown name' do
@@ -156,7 +156,7 @@ describe Dude::Transcript::SiloRegistry do
       end
 
       it 'returns nil for any name' do
-        expect(sut.emoji('dude')).to be_nil
+        expect(sut.emoji('alpha')).to be_nil
       end
     end
   end
@@ -181,13 +181,13 @@ describe Dude::Transcript::SiloRegistry do
 
       it 'returns all silo names from registry' do
         roster = sut.roster
-        expect(roster.keys).to contain_exactly('dude', 'code', 'dude.kent')
+        expect(roster.keys).to contain_exactly('alpha', 'beta', 'alpha.kent')
       end
 
       it 'returns silo data for each name' do
         roster = sut.roster
-        expect(roster['dude']['id']).to eq('uuid-dude')
-        expect(roster['code']['home']).to eq('/Users/mike/dude/silos/code')
+        expect(roster['alpha']['id']).to eq('uuid-alpha')
+        expect(roster['beta']['home']).to eq('/home/someone/beta')
       end
     end
   end
@@ -232,7 +232,7 @@ describe Dude::Transcript::SiloRegistry do
     it 'uses injected path instead of default' do
       sut.load
 
-      expect(sut.roster).to have_key('dude')
+      expect(sut.roster).to have_key('alpha')
     end
   end
 
@@ -251,8 +251,8 @@ describe Dude::Transcript::SiloRegistry do
     it 'loads actual JSON file without mocking' do
       sut.load
 
-      expect(sut.roster).to have_key('dude')
-      expect(sut.silo_id('code')).to eq('uuid-code')
+      expect(sut.roster).to have_key('alpha')
+      expect(sut.silo_id('beta')).to eq('uuid-beta')
     end
   end
 end
