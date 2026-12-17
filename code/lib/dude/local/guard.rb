@@ -9,6 +9,8 @@ module Dude
       QUOTED = /(?<!\\)'[^']*'|(?<!\\)"[^"]*"/
       INPLACE = /\A-\w*i|\A--in-place|\Ainplace\z/
       LOCAL = /\ACLAUDE\.local.*\.md\z/
+      RAW_WRITE = /(?:>>?|\b(?:tee|cp|mv)\b)([^;&|\n]*)/
+      WORD = /[^\s'"`]+/
       WRITERS = %w[tee mv truncate ruby node python python3]
       EDITORS = %w[sed perl awk]
 
@@ -55,7 +57,11 @@ module Dude
       def bash_paths(command)
         unquoted(command).split(SEPARATOR).flat_map do |segment|
           segment_paths(words(segment))
-        end
+        end + raw_paths(command)
+      end
+
+      def raw_paths(command)
+        command.scan(RAW_WRITE).flatten.flat_map { |rest| rest.scan(WORD) }
       end
 
       def unquoted(command)

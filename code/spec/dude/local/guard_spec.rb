@@ -354,11 +354,27 @@ describe Dude::Local::Guard do
         end
       end
 
-      context 'when a bash command greps a quoted >' do
+      context 'when a bash command writes another local with > inside quotes' do
+        let(:input) { bash("bash -c 'echo hi > #{other}'") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command tees another local inside quotes' do
+        let(:input) { bash("sh -c 'echo hi | tee #{other}'") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command greps a quoted > next to another local' do
         let(:input) { bash("grep '>' #{other}") }
 
-        it 'allows the read' do
-          expect(sut.refusal).to be_nil
+        it 'refuses the read as a write' do
+          expect(sut.refusal).to eq(blocked(other))
         end
       end
 
@@ -396,17 +412,28 @@ describe Dude::Local::Guard do
 
       [
         "cat /fixture/kent/CLAUDE.local.md > /tmp/x",
-        "grep -n mv /fixture/kent/CLAUDE.local.md",
-        "grep tee /fixture/kent/CLAUDE.local.md",
         "cat /fixture/kent/CLAUDE.local.md && echo ok > /tmp/y",
-        "cat /fixture/kent/CLAUDE.local.md 2>&1",
-        "cp /fixture/kent/CLAUDE.local.md /tmp/x"
+        "cat /fixture/kent/CLAUDE.local.md 2>&1"
       ].each do |command|
         context "when a bash command only reads another local: #{command}" do
           let(:input) { bash(command) }
 
           it 'allows the read' do
             expect(sut.refusal).to be_nil
+          end
+        end
+      end
+
+      [
+        "grep -n mv /fixture/kent/CLAUDE.local.md",
+        "grep tee /fixture/kent/CLAUDE.local.md",
+        "cp /fixture/kent/CLAUDE.local.md /tmp/x"
+      ].each do |command|
+        context "when a bash command names a write word: #{command}" do
+          let(:input) { bash(command) }
+
+          it 'refuses the read as a write' do
+            expect(sut.refusal).to eq(blocked(other))
           end
         end
       end
