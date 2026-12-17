@@ -132,6 +132,15 @@ describe Dude::Silo::Report do
       end
     end
 
+    context 'when the local is a home CLAUDE.local.md.bak' do
+      let(:path) { "#{Dir.home}/CLAUDE.local.md.bak" }
+      let(:exists) { false }
+
+      it 'shows the path as missing' do
+        expect(sut.call[1]).to eq("bad local: #{path} (missing)")
+      end
+    end
+
     context 'when a subdir local is missing' do
       let(:path) { "#{Dir.home}/nag/CLAUDE.local.md" }
       let(:exists) { false }
@@ -258,6 +267,14 @@ describe Dude::Silo::Report do
 
       it 'is true' do
         expect(sut.ok?).to be true
+      end
+    end
+
+    context 'when a no local line is not the rule text' do
+      before { stub(sut).local_line { 'no local: elsewhere' } }
+
+      it 'is false' do
+        expect(sut.ok?).to be false
       end
     end
   end
