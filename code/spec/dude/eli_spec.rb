@@ -91,5 +91,18 @@ describe Dude::Eli do
           .to eq(['eli: Permission denied - eli'])
       end
     end
+
+    context 'when eli is killed by a signal' do
+      let(:exit_code) { nil }
+
+      before do
+        stub(status).to_s { 'pid 123 SIGKILL (signal 9)' }
+      end
+
+      it 'returns one line with the status as reason' do
+        expect(described_class.check(profile, file))
+          .to eq(['eli: pid 123 SIGKILL (signal 9)'])
+      end
+    end
   end
 end

@@ -22,9 +22,13 @@ module Dude
       out, err, status = Open3.capture3('eli', *args)
       return out.lines(chomp: true) if [0, 1].include?(status.exitstatus)
 
-      ["eli: #{err.strip}"]
+      ["eli: #{reason(err, status)}"]
     end
 
-    private_class_method :run_eli, :capture
+    def self.reason(err, status)
+      err.strip.empty? ? status.to_s : err.strip
+    end
+
+    private_class_method :run_eli, :capture, :reason
   end
 end
