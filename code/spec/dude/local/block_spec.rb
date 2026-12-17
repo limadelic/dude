@@ -74,6 +74,15 @@ describe Dude::Local::Block do
       expect(block.lines.count).to eq(1)
     end
 
+    it 'lists no plain-words fork row' do
+      write(
+        "#{cwd}/CLAUDE.local.md",
+        "# Locals\n\n- silo ⑂ zim: Zim work goes here.\n"
+      )
+
+      expect(block.lines.count).to eq(1)
+    end
+
     it 'adds no forks line without an index' do
       write("#{cwd}/CLAUDE.local.md", 'x')
 

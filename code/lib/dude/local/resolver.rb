@@ -9,8 +9,6 @@ module Dude
     class Resolver
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
-      LOCALS = Index::LOCALS
-      ROW = Index::ROW
 
       def self.silo(name)
         name.sub(FORK, '').split('.').last.to_s

@@ -1,3 +1,4 @@
+require_relative 'index'
 require_relative 'resolver'
 require_relative 'ruling'
 require_relative 'text'
@@ -86,7 +87,7 @@ module Dude
       def own_index
         return {} unless path && File.file?(path)
 
-        Text.read(path)[Resolver::LOCALS, 1].to_s.scan(Resolver::ROW).to_h
+        Index.new(Text.read(path)).locals
       end
     end
   end
