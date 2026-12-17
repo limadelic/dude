@@ -2,8 +2,8 @@ module Dude
   module Local
     class Profanity
       WORDS = [
-        'fuck(?:ing|ed)?', 'motherfucker', 'shit(?:ty)?', 'bullshit',
-        'cojon(?:es|azos)?', 'repinga', 'pinga', 'puta(?:s)?',
+        'fuck(?:ing|ed|in|s|ers)?', 'motherfucker', 'shit(?:ty)?', 'bullshit',
+        'cojon(?:es|azos)?', 'repinga', 'pinga(?:s)?', 'puta(?:s)?',
         'mierda', 'mofos?'
       ]
       PATTERN = /\b(?:#{WORDS.join('|')})\b/i

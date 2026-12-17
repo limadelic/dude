@@ -10,6 +10,7 @@ describe Dude::Local::Profanity do
     'cojonazos' => true, 'pinga' => true, 'repinga' => true,
     'puta' => true, 'putas' => true, 'mierda' => true, 'mofo' => true,
     'mofos' => true, 'this fucking parser' => true,
+    'fuckin' => true, 'fucks' => true, 'fuckers' => true, 'pingas' => true,
     'shitake' => false, 'shiitake' => false, 'mofongo' => false,
     'computation' => false, 'reputable' => false, 'putative' => false,
     'Scunthorpe' => false, 'ship the parser' => false
