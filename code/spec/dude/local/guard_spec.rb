@@ -435,6 +435,42 @@ describe Dude::Local::Guard do
       end
 
       [
+        %(echo "$(tee /fixture/kent/CLAUDE.local.md)"),
+        %(echo "$(printf x > /fixture/kent/CLAUDE.local.md)"),
+        %(echo "$(echo $(tee /fixture/kent/CLAUDE.local.md))"),
+        %(x=$(tee /fixture/kent/CLAUDE.local.md)),
+        %(FOO=$(tee /fixture/kent/CLAUDE.local.md) true),
+        %(echo x$(tee /fixture/kent/CLAUDE.local.md)),
+        %(echo "a" "`tee /fixture/kent/CLAUDE.local.md`"),
+        %(echo hi > >(tee /fixture/kent/CLAUDE.local.md)),
+        %(FOO=1 tee /fixture/kent/CLAUDE.local.md)
+      ].each do |command|
+        context "when a bash substitution writes another local: #{command}" do
+          let(:input) { bash(command) }
+
+          it 'refuses the write' do
+            expect(sut.refusal).to eq(blocked(other))
+          end
+        end
+      end
+
+      [
+        %(grep '>' /fixture/kent/CLAUDE.local.md),
+        %[grep "(" /fixture/kent/CLAUDE.local.md],
+        %(cp /fixture/kent/CLAUDE.local.md /tmp/x),
+        %(cat /fixture/kent/CLAUDE.local.md),
+        %(echo '$(tee /fixture/kent/CLAUDE.local.md)')
+      ].each do |command|
+        context "when a bash command only reads another local: #{command}" do
+          let(:input) { bash(command) }
+
+          it 'allows the read' do
+            expect(sut.refusal).to be_nil
+          end
+        end
+      end
+
+      [
         "cat /fixture/kent/CLAUDE.local.md > /tmp/x",
         "cat /fixture/kent/CLAUDE.local.md && echo ok > /tmp/y",
         "cat /fixture/kent/CLAUDE.local.md 2>&1",

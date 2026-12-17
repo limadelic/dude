@@ -2,6 +2,7 @@ require 'shellwords'
 require_relative 'resolver'
 require_relative 'copy'
 require_relative 'location'
+require_relative 'statements'
 
 module Dude
   module Local
@@ -17,8 +18,7 @@ module Dude
       EDITORS = %w[sed perl awk]
       SHELLS = %w[bash sh zsh]
       SCRIPT_FLAG = /\A-[a-z]*c[a-z]*\z/
-      LEAD = /\A(?:\$\(|[({`])+/
-      TAIL = /[)}`;]+\z/
+      ASSIGNMENT = /\A[A-Za-z_]\w*=/
 
       def initialize(input, claude)
         @input = input
@@ -65,7 +65,11 @@ module Dude
           raise ArgumentError, 'unbalanced quote'
         end
 
-        command.scan(SEGMENT).flat_map { |segment| segment_paths(segment) }
+        Statements.new(command).call.flat_map { |text| statement_paths(text) }
+      end
+
+      def statement_paths(text)
+        text.scan(SEGMENT).flat_map { |segment| segment_paths(segment) }
       end
 
       def unbalanced?(command)
@@ -73,17 +77,11 @@ module Dude
       end
 
       def segment_paths(segment)
-        segment.scan(TOKEN)
-          .slice_when { |_, token| LEAD.match?(token) }
-          .flat_map { |group| command_paths(group) }
-      end
-
-      def command_paths(group)
-        tokens = group.map { |token| token.sub(LEAD, '').sub(TAIL, '') }
-          .reject(&:empty?)
+        tokens = segment.scan(TOKEN)
         words = tokens.map { |token| unquote(token) }
-        found = redirects(tokens) + nested(words)
-        found + written(File.basename(words.first.to_s), words.drop(1))
+        command = words.drop_while { |word| ASSIGNMENT.match?(word) }
+        found = redirects(tokens) + nested(command)
+        found + written(File.basename(command.first.to_s), command.drop(1))
       end
 
       def unquote(token)
