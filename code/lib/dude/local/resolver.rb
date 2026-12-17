@@ -66,7 +66,7 @@ module Dude
           File.join(File.dirname(home), base),
           File.join(home, '.claude', 'silos', base)
         ]
-        dir = sibling.find { |path| File.directory?(path) }
+        dir = sibling.find { |path| File.exist?(File.join(path, ROOT)) }
         dir ? File.realpath(dir) : home
       end
 

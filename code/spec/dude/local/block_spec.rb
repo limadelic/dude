@@ -92,6 +92,7 @@ describe Dude::Local::Block do
 
     before do
       session('nag ⑂ fandango')
+      write("#{tmp}/silos/nag/CLAUDE.local.md", 'x')
       write("#{tmp}/silos/nag/CLAUDE.local.fandango.md", 'x')
     end
 
@@ -100,6 +101,24 @@ describe Dude::Local::Block do
         "Your local: #{tmp}/silos/nag/CLAUDE.local.fandango.md " \
         "(fork of nag). " \
           "Your parent's local is not yours. #{rule}"
+      )
+    end
+  end
+
+  context 'when the sibling dir is not a silo home' do
+    let(:cwd) { "#{tmp}/silos/silo" }
+
+    before do
+      session('nag ⑂ fandango')
+      FileUtils.mkdir_p("#{tmp}/silos/nag")
+      write("#{cwd}/.claude/silos/nag/CLAUDE.local.md", 'x')
+      write("#{cwd}/.claude/silos/nag/CLAUDE.local.fandango.md", 'x')
+    end
+
+    it 'takes the silo dir under home' do
+      expect(block).to eq(
+        "Your local: #{cwd}/.claude/silos/nag/CLAUDE.local.fandango.md " \
+          "(fork of nag). Your parent's local is not yours. #{rule}"
       )
     end
   end
