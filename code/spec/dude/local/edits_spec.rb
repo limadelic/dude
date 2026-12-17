@@ -170,6 +170,18 @@ describe Dude::Local::Edits do
       end
     end
 
+    context 'when the rulings are empty and a keyed line sits above them' do
+      let(:local_text) { "- silo: x\n## Rulings\n\n## Other\nx\n" }
+      let(:lines) { ['ADD dude: new'] }
+
+      it 'puts the ruling in the rulings, not above the heading' do
+        apply
+        expect(written).to eq(
+          ["- silo: x\n## Rulings\n\n#{new_ruling}\n## Other\nx\n"]
+        )
+      end
+    end
+
     context 'when a keyed line sits in a section after the rulings' do
       let(:local_text) do
         "## Rulings\n- old: x\n## Other\n- other: y\n" \
