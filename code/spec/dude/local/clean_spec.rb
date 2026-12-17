@@ -327,17 +327,19 @@ describe Dude::Local::Clean do
 
     context 'when the reply holds an index that was not sent' do
       let(:reply) { "9\t-\tblorp\n1\t-\t#{first_text}" }
+      let(:failed) { 'local: clean pass failed' }
 
       it 'ignores that line' do
-        expect(sut.call(entries)).to eq([first_line])
+        expect(sut.call(entries)).to eq([first_line, failed])
       end
     end
 
     context 'when the reply has no line for an ask' do
       let(:reply) { "1\t-\t#{first_text}" }
+      let(:failed) { 'local: clean pass failed' }
 
-      it 'returns no row for that ask' do
-        expect(sut.call(entries)).to eq([first_line])
+      it 'returns the row of the other ask and one failure line' do
+        expect(sut.call(entries)).to eq([first_line, failed])
       end
 
       it 'does not store that ask' do

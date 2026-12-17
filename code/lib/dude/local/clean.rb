@@ -14,6 +14,7 @@ module Dude
       STAMP = /\A[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M /
       TIMEOUT = 280
       TAB = "\t"
+      FAILED = 'local: clean pass failed'
 
       def self.cache(transcript)
         name = File.basename(transcript, '.jsonl')
@@ -32,7 +33,7 @@ module Dude
         return unless learned
 
         save(cache, learned)
-        entries.filter_map { |uuid, row| text(cache, learned, uuid, row) }
+        lines(cache.merge(learned), entries)
       end
 
       private
@@ -42,9 +43,13 @@ module Dude
         fresh.empty? ? {} : replies(fresh)
       end
 
-      def text(cache, learned, uuid, row)
-        found = cache.fetch(uuid) { learned[uuid.to_s] }
-        body = ask(found.to_h['text'].to_s)
+      def lines(known, entries)
+        rows = entries.filter_map { |uuid, row| text(known, uuid, row) }
+        entries.all? { |uuid, _| known[uuid.to_s] } ? rows : rows << FAILED
+      end
+
+      def text(known, uuid, row)
+        body = ask(known[uuid.to_s].to_h['text'].to_s)
         return if body.empty?
 
         "#{row.to_s[STAMP]}#{body}"

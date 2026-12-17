@@ -1,3 +1,5 @@
+require_relative 'clean'
+
 module Dude
   module Local
     class Restore
@@ -6,7 +8,6 @@ module Dude
       LIMIT = 10_000
       NEWLINE = "\n"
       MISSING = 'no local'
-      FAILED = 'local: clean pass failed'
 
       def initialize(riley, asks, clean, local = nil)
         @riley = riley
@@ -34,7 +35,7 @@ module Dude
 
       def tidy(entries, budget)
         cleaned = @clean.call(entries)
-        return [FAILED] unless cleaned
+        return [Clean::FAILED] unless cleaned
 
         return cleaned if cleaned.sum { |row| cost(row) } <= budget
 
