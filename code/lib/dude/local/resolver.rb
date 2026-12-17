@@ -73,14 +73,18 @@ module Dude
       def owner
         return home if base == File.basename(home)
 
-        dir = [
-          File.join(File.dirname(home), base),
-          File.join(home, '.claude', 'silos', base)
-        ].find { |path| File.exist?(File.join(path, ROOT)) }
+        dir = owner_dir || (home if indexes_fork?)
         File.realpath(dir) if dir
       end
 
       private
+
+      def owner_dir
+        [
+          File.join(File.dirname(home), base),
+          File.join(home, '.claude', 'silos', base)
+        ].find { |path| File.exist?(File.join(path, ROOT)) }
+      end
 
       def idol_home
         File.join(home, '.claude', 'silos', self.class.silo(name))
@@ -90,18 +94,13 @@ module Dude
         File.join(Dir.home, '.claude', 'silos', self.class.silo(name))
       end
 
-      def fork_local
-        return unless fork
-        return dotted_fork_local if base.include?('.')
-
-        parent = owner
-        return unless parent
-
-        parent_fork_local(parent)
+      def indexes_fork?
+        index.key?(name) || index.key?(fork)
       end
 
-      def dotted_fork_local
-        parent_fork_local(idol_home) if File.directory?(idol_home)
+      def fork_local
+        dir = parent
+        parent_fork_local(dir) if dir
       end
 
       def parent_fork_local(parent)

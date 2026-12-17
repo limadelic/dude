@@ -396,6 +396,22 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when the plain fork parent keeps its local in the home' do
+      let(:name) { 'pf ⑂ fandango' }
+      let(:root_text) do
+        "# pf local\n\n## Rulings\n\n# Locals\n\n" \
+          "- pf ⑂ fandango: CLAUDE.local.fandango.md\n"
+      end
+
+      it 'is the home' do
+        expect(sut.parent).to eq(home)
+      end
+
+      it 'takes the full name row of the home local' do
+        expect(sut.path).to eq("#{home}/CLAUDE.local.fandango.md")
+      end
+    end
+
     context 'when the fork parent has no local and is not the home' do
       let(:name) { 'elle ⑂ local' }
 
