@@ -145,6 +145,33 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when the session is the don named in the header of its dom home' do
+      let(:home) { '/fixture/elita' }
+      let(:name) { 'elita' }
+      let(:don_text) { "Dom:\n\nName: elita\nDesc: x\nDon: @elita\n" }
+
+      before { stub(File).directory?("#{home}/.claude/silos/elita") { true } }
+
+      it 'takes the root local of the dom home' do
+        expect(sut.path).to eq("#{home}/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the don has a dotted sibling silo dir' do
+      let(:home) { '/fixture/sancho' }
+      let(:name) { 'sancho' }
+      let(:don_text) { "| @sancho | don |\n" }
+
+      before do
+        stub(File).directory?("#{home}/.claude/silos/sancho") { true }
+        stub(File).directory?("#{home}/.claude/silos/sancho.kano") { true }
+      end
+
+      it 'takes the root local of the dom home' do
+        expect(sut.path).to eq("#{home}/CLAUDE.local.md")
+      end
+    end
+
     context 'when the session is an idol with a silo dir and another don' do
       let(:name) { 'cupid0' }
       let(:don_text) { "| @el | don |\n" }
