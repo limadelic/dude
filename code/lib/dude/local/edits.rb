@@ -39,7 +39,7 @@ module Dude
 
       def cuts(lines, keys)
         lines.filter_map { |line| line.strip[CUT, 1] }
-          .reject { |cut| cut.match?(Riley::LINE) || cut.include?('"') }
+          .reject { |cut| cut.match?(Riley::LINE) }
           .select { |cut| keys.include?(key_of(cut)) }
       end
 
