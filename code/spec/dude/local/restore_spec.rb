@@ -190,6 +190,14 @@ describe Dude::Local::Restore do
       end
     end
 
+    context 'when there are no asks' do
+      let(:asks) { [] }
+
+      it 'prints riley and header only' do
+        expect(sut.call).to eq([riley, described_class::HEADER])
+      end
+    end
+
     context 'when the asks pass the cap' do
       let(:new_words) { filler('frumble ', half_cap) }
       let(:old_ask) { ask(early_time, filler('blorp ', over_cap)) }

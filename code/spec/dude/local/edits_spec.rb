@@ -174,6 +174,15 @@ describe Dude::Local::Edits do
       end
     end
 
+    context 'when an ADD key has a swear word' do
+      let(:lines) { ['ADD shit fucking: ship it'] }
+
+      it 'writes nothing' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
     context 'when a RILEY ask has a swear word' do
       let(:local_text) do
         "## Riley\n- old: x\n"

@@ -1,7 +1,12 @@
 module Dude
   module Local
     class Profanity
-      PATTERN = /\b(?:fuck|cojon|pinga|repinga|puta|mierda|mofo|shit)\w{0,3}\b/i
+      WORDS = [
+        'fuck(?:ing|ed)?', 'motherfucker', 'shit(?:ty)?', 'bullshit',
+        'cojon(?:es|azos)?', 'repinga', 'pinga', 'puta(?:s)?',
+        'mierda', 'mofos?'
+      ]
+      PATTERN = /\b(?:#{WORDS.join('|')})\b/i
 
       def self.in?(words)
         words.match?(PATTERN)

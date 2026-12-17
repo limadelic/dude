@@ -22,7 +22,7 @@ module Dude
       def apply(lines, rulings)
         return if @path.nil?
 
-        adds = keyed(lines).reject { |_, words| Profanity.in?(words) }
+        adds = keyed(lines).reject { |pair| Profanity.in?(pair.join(' ')) }
         change(cuts(lines, adds.map(&:first)), riley(lines, rulings), adds)
       end
 

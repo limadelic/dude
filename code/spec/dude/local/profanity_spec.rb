@@ -2,21 +2,24 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/profanity'
 
 describe Dude::Local::Profanity do
+  let(:sut) { described_class }
+  table = {
+    'fuck' => true, 'fucking' => true, 'fucked' => true,
+    'motherfucker' => true, 'shit' => true, 'shitty' => true,
+    'Shit' => true, 'bullshit' => true, 'cojones' => true,
+    'cojonazos' => true, 'pinga' => true, 'repinga' => true,
+    'puta' => true, 'putas' => true, 'mierda' => true, 'mofo' => true,
+    'mofos' => true, 'this fucking parser' => true,
+    'shitake' => false, 'shiitake' => false, 'mofongo' => false,
+    'computation' => false, 'reputable' => false, 'putative' => false,
+    'Scunthorpe' => false, 'ship the parser' => false
+  }
+
   describe '.in?' do
-    it 'finds a swear word with a suffix' do
-      expect(described_class.in?('this fucking parser')).to be true
-    end
-
-    it 'finds a swear word in any case' do
-      expect(described_class.in?('Shit happens')).to be true
-    end
-
-    it 'ignores a word that only starts like a swear word' do
-      expect(described_class.in?('putative parser')).to be false
-    end
-
-    it 'ignores clean words' do
-      expect(described_class.in?('ship the parser')).to be false
+    table.each do |words, caught|
+      it "#{caught ? 'catches' : 'passes'} #{words}" do
+        expect(sut.in?(words)).to be(caught)
+      end
     end
   end
 end

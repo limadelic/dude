@@ -327,7 +327,7 @@ describe Dude::Local::Clean do
 
     context 'when the reply holds an index that was not sent' do
       let(:reply) { "9\t-\tblorp\n1\t-\t#{first_text}" }
-      let(:failed) { 'local: clean pass failed' }
+      let(:failed) { described_class::FAILED }
 
       it 'ignores that line' do
         expect(sut.call(entries)).to eq([first_line, failed])
@@ -336,7 +336,7 @@ describe Dude::Local::Clean do
 
     context 'when the reply has no line for an ask' do
       let(:reply) { "1\t-\t#{first_text}" }
-      let(:failed) { 'local: clean pass failed' }
+      let(:failed) { described_class::FAILED }
 
       it 'returns the row of the other ask and one failure line' do
         expect(sut.call(entries)).to eq([first_line, failed])
@@ -345,6 +345,19 @@ describe Dude::Local::Clean do
       it 'does not store that ask' do
         sut.call(entries)
         expect(written.last).not_to have_key(second_id)
+      end
+    end
+
+    context 'when the reply skips two of three asks' do
+      let(:third_id) { 'id-third' }
+      let(:third_row) { "Nov 20 6:10 AM ship it" }
+      let(:entries) do
+        [[first_id, first_row], [second_id, second_row], [third_id, third_row]]
+      end
+      let(:reply) { "1\t-\t#{first_text}" }
+
+      it 'prints the failure line exactly once' do
+        expect(sut.call(entries).count(described_class::FAILED)).to eq(1)
       end
     end
 
