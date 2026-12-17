@@ -40,6 +40,14 @@ describe Dude::Local::Section do
         expect(sut.start).to be_nil
       end
     end
+
+    context 'when a longer heading starts with the name' do
+      let(:lines) { ["# Locals notes\n", "- a: x\n"] }
+
+      it 'holds no start' do
+        expect(sut.start).to be_nil
+      end
+    end
   end
 
   describe '#stop' do
@@ -52,6 +60,14 @@ describe Dude::Local::Section do
 
       it 'stops at the bare hash line' do
         expect(sut.stop).to eq(2)
+      end
+    end
+
+    context 'when an indented hash line follows' do
+      let(:lines) { ["# Locals\n", "- a: x\n", "  #\n", "- b: y\n"] }
+
+      it 'runs past the indented hash line' do
+        expect(sut.stop).to eq(4)
       end
     end
 

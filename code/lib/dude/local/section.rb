@@ -2,7 +2,7 @@ module Dude
   module Local
     class Section
       def self.heading?(line)
-        line.match?(/\A#+ /) || line.strip == '#'
+        line.match?(/\A#+ /) || line.chomp == '#'
       end
 
       def initialize(lines, name)
