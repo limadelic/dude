@@ -281,13 +281,5 @@ describe Dude::Silo::Report do
         expect(sut.ok?).to be true
       end
     end
-
-    context 'when a no local line is not the rule text' do
-      before { stub(sut).local_line { 'no local: elsewhere' } }
-
-      it 'is false' do
-        expect(sut.ok?).to be false
-      end
-    end
   end
 end

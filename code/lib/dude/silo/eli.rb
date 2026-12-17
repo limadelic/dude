@@ -8,7 +8,7 @@ module Dude
 
       def self.rules
         out, err, status = Open3.capture3('eli', '--rules', 'local')
-        return out if status.exitstatus.zero?
+        return out if status.exitstatus == 0
 
         bad(status.exitstatus, err)
       rescue Errno::ENOENT
@@ -33,7 +33,7 @@ module Dude
       private
 
       def verdict(code, out, err)
-        return OK if code.zero?
+        return OK if code == 0
         return out if code == 1
 
         self.class.bad(code, err)

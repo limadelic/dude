@@ -10,17 +10,24 @@ describe Dude::Silo::Eli do
   let(:out) { '' }
   let(:err) { '' }
   let(:exit_code) { 0 }
+  let(:run) { [out, err, status] }
 
   before do
     stub(status).exitstatus { exit_code }
-    stub(Open3).capture3('eli', '--profile', 'local', path) do
-      [out, err, status]
-    end
+    stub(Open3).capture3('eli', '--profile', 'local', path) { run }
   end
 
   describe '#call' do
     it 'is ok when eli exits 0' do
       expect(sut.call).to eq('ok eli')
+    end
+
+    context 'when eli exits 0 with text on stderr' do
+      let(:err) { "warn\n" }
+
+      it 'is ok' do
+        expect(sut.call).to eq('ok eli')
+      end
     end
 
     context 'when eli exits 1 with hits' do
@@ -41,12 +48,17 @@ describe Dude::Silo::Eli do
       end
     end
 
-    context 'when eli is not installed' do
-      before do
-        stub(Open3).capture3('eli', '--profile', 'local', path) do
-          raise Errno::ENOENT, 'eli'
-        end
+    context 'when eli is killed by a signal' do
+      let(:exit_code) { nil }
+      let(:err) { "killed\n" }
+
+      it 'is bad with the reason' do
+        expect(sut.call).to start_with('bad eli: ')
       end
+    end
+
+    context 'when eli is not installed' do
+      let(:run) { raise Errno::ENOENT, 'eli' }
 
       it 'is bad as not found' do
         expect(sut.call).to eq('bad eli: not found')
@@ -56,11 +68,10 @@ describe Dude::Silo::Eli do
 
   describe '.rules' do
     let(:rules) { "- dude local: words\n" }
+    let(:rules_run) { [rules, err, status] }
 
     before do
-      stub(Open3).capture3('eli', '--rules', 'local') do
-        [rules, err, status]
-      end
+      stub(Open3).capture3('eli', '--rules', 'local') { rules_run }
     end
 
     it 'prints the rules of eli as they are' do
@@ -76,12 +87,17 @@ describe Dude::Silo::Eli do
       end
     end
 
-    context 'when eli is not installed' do
-      before do
-        stub(Open3).capture3('eli', '--rules', 'local') do
-          raise Errno::ENOENT, 'eli'
-        end
+    context 'when eli is killed by a signal' do
+      let(:exit_code) { nil }
+      let(:err) { "killed\n" }
+
+      it 'is bad with the reason' do
+        expect(described_class.rules).to start_with('bad eli: ')
       end
+    end
+
+    context 'when eli is not installed' do
+      let(:rules_run) { raise Errno::ENOENT, 'eli' }
 
       it 'is bad as not found' do
         expect(described_class.rules).to eq('bad eli: not found')
