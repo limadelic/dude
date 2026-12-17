@@ -13,7 +13,7 @@ module Dude
       end
 
       def path
-        indexed(name) || fork_local || File.join(home, ROOT)
+        indexed(name) || fork_local || idol_local || File.join(home, ROOT)
       end
 
       private
@@ -26,10 +26,30 @@ module Dude
         name[FORK, 1]
       end
 
+      def base
+        name.sub(FORK, '')
+      end
+
+      def idol_home
+        File.join(home, '.claude', 'silos', base.split('.').last.to_s)
+      end
+
       def fork_local
         return unless fork
+        return File.join(idol_home, local_name(fork)) if base.include?('.')
 
-        indexed(fork) || File.join(home, "CLAUDE.local.#{fork}.md")
+        indexed(fork) || File.join(home, local_name(fork))
+      end
+
+      def local_name(fork)
+        "CLAUDE.local.#{fork}.md"
+      end
+
+      def idol_local
+        return if fork || base.empty?
+
+        file = File.join(idol_home, ROOT)
+        file if File.exist?(file)
       end
 
       def home

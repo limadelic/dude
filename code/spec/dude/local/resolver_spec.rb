@@ -12,12 +12,15 @@ describe Dude::Local::Resolver do
   let(:root_text) { nil }
   let(:name) { 'silo' }
   let(:session) { Object.new }
+  let(:idol_file) { "#{home}/.claude/silos/silo/CLAUDE.local.md" }
+  let(:idol_exists) { false }
 
   before do
     stub(Dude::Local::Session).new('sid', claude) { session }
     stub(session).name { name }
     stub(File).realpath(home) { home }
     stub(File).exist?(root) { !root_text.nil? }
+    stub(File).exist?(idol_file) { idol_exists }
     stub(File).read(root) { root_text }
   end
 
@@ -40,6 +43,54 @@ describe Dude::Local::Resolver do
 
       it 'takes the indexed local' do
         expect(sut.path).to eq('/fixture/nag/CLAUDE.local.md')
+      end
+    end
+
+    context 'when the name is an idol with a local' do
+      let(:name) { 'dude.kent' }
+      let(:idol_file) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }
+      let(:idol_exists) { true }
+
+      it 'takes the idol local under the home' do
+        expect(sut.path).to eq(idol_file)
+      end
+    end
+
+    context 'when the name is an idol without a local' do
+      let(:name) { 'dude.kent' }
+      let(:idol_file) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }
+
+      it 'takes the root local of the home' do
+        expect(sut.path).to eq(root)
+      end
+    end
+
+    context 'when the plain name has a local under its silo' do
+      let(:name) { 'sonos' }
+      let(:idol_file) { "#{home}/.claude/silos/sonos/CLAUDE.local.md" }
+      let(:idol_exists) { true }
+
+      it 'takes the local under the silo' do
+        expect(sut.path).to eq(idol_file)
+      end
+    end
+
+    context 'when the name is a fork of an idol' do
+      let(:name) { 'rec.kent ⑂ fandango' }
+      let(:root_text) { "# Locals\n\n- fandango: x\n" }
+      let(:kent_fork) { "#{home}/.claude/silos/kent/CLAUDE.local.fandango.md" }
+
+      it 'takes the fork local under the idol silo' do
+        expect(sut.path).to eq(kent_fork)
+      end
+    end
+
+    context 'when a plain fork is indexed' do
+      let(:name) { 'rec ⑂ fandango' }
+      let(:root_text) { "# Locals\n\n- fandango: fandango/CLAUDE.local.md\n" }
+
+      it 'takes the indexed local' do
+        expect(sut.path).to eq("#{home}/fandango/CLAUDE.local.md")
       end
     end
 
