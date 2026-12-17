@@ -1,6 +1,7 @@
 require_relative '../loops/agents'
 require_relative '../local/resolver'
 require_relative '../local/text'
+require_relative '../local/warnings'
 
 module Dude
   module Silo
@@ -10,7 +11,7 @@ module Dude
       end
 
       def call
-        @call ||= [state_line, local_line, index_line].compact
+        @call ||= [state_line, local_line, size_line, index_line].compact
       end
 
       def ok?
@@ -31,6 +32,14 @@ module Dude
         return "ok local: #{path}" if File.exist?(path)
 
         "bad local: #{path} (missing)"
+      end
+
+      def size_line
+        return unless path && File.exist?(path)
+
+        count = Local::Text.read(path).lines.size
+        cap = Local::Warnings::MAX_LINES
+        "#{count <= cap ? 'ok' : 'bad'} size: #{count}/#{cap}"
       end
 
       def index_line

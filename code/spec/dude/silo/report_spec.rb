@@ -107,10 +107,38 @@ describe Dude::Silo::Report do
     end
   end
 
+  describe 'size' do
+    let(:text) { "x\n" * 12 }
+
+    it 'shows the line count against the cap' do
+      expect(sut.call[2]).to eq('ok size: 12/40')
+    end
+
+    context 'when the local is over the cap' do
+      let(:text) { "x\n" * 41 }
+
+      it 'is bad' do
+        expect(sut.call[2]).to eq('bad size: 41/40')
+      end
+
+      it 'is not ok' do
+        expect(sut.ok?).to be false
+      end
+    end
+
+    context 'when the local is missing' do
+      let(:exists) { false }
+
+      it 'has no size line' do
+        expect(sut.call.size).to eq(2)
+      end
+    end
+  end
+
   describe 'index' do
     context 'when the name is not a fork' do
       it 'has no index line' do
-        expect(sut.call.size).to eq(2)
+        expect(sut.call.grep(/index/)).to be_empty
       end
     end
 
