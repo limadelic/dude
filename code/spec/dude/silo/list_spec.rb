@@ -113,5 +113,18 @@ describe Dude::Silo::List do
         expect(sut.solos.split("\n")).not_to include('  alpha ⑂ x  busy')
       end
     end
+
+    context 'when a fork name only starts with a silo name' do
+      let(:live) do
+        [
+          { 'name' => 'al ⑂ x', 'state' => 'busy', 'status' => 'stale' },
+          { 'name' => 'alpha', 'state' => 'idle', 'status' => 'stale' }
+        ]
+      end
+
+      it 'keeps the silo that has no fork' do
+        expect(sut.solos.split("\n")).to include('  alpha  idle')
+      end
+    end
   end
 end
