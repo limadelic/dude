@@ -46,8 +46,31 @@ describe Dude::Dom::Assignment do
       expect(sut.dom_of(row('gamma', '/home/user/dom/alphax'))).to be_nil
     end
 
+    it 'takes no dom when the name only starts with a dom name' do
+      expect(sut.dom_of(row('alphax'))).to be_nil
+    end
+
+    it 'takes the dom of a fork whose base is a dom after the split' do
+      expect(sut.dom_of(row('alpha ⑂ beta.x'))).to eq('alpha')
+    end
+
+    it 'resolves a symlink cwd to its real path under the dom' do
+      stub(File).realpath('/home/user/link/src') { '/home/user/dom/alpha/src' }
+      expect(sut.dom_of(row('x', '/home/user/link/src'))).to eq('alpha')
+    end
+
+    it 'resolves a dom path that is a symlink to its real path' do
+      stub(File).realpath('/home/user/dom/alpha') { '/mnt/real/alpha' }
+      expect(sut.dom_of(row('x', '/mnt/real/alpha/src'))).to eq('alpha')
+    end
+
     it 'keeps a path that cannot be resolved and still matches its dom' do
       stub(File).realpath { raise Errno::ENOENT }
+      expect(sut.dom_of(row('x', '/home/user/dom/beta/src'))).to eq('beta')
+    end
+
+    it 'keeps a path that fails to resolve with any system error' do
+      stub(File).realpath { raise Errno::ENOTDIR }
       expect(sut.dom_of(row('x', '/home/user/dom/beta/src'))).to eq('beta')
     end
   end

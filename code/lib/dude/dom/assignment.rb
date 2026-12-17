@@ -33,7 +33,7 @@ module Dude
 
       def real(path)
         File.realpath(path)
-      rescue Errno::ENOENT
+      rescue SystemCallError
         path
       end
     end
