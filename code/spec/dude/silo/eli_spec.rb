@@ -53,4 +53,39 @@ describe Dude::Silo::Eli do
       end
     end
   end
+
+  describe '.rules' do
+    let(:rules) { "- dude local: words\n" }
+
+    before do
+      stub(Open3).capture3('eli', '--rules', 'local') do
+        [rules, err, status]
+      end
+    end
+
+    it 'prints the rules of eli as they are' do
+      expect(described_class.rules).to eq(rules)
+    end
+
+    context 'when eli exits 2' do
+      let(:exit_code) { 2 }
+      let(:err) { "bad flag\n" }
+
+      it 'is bad with the exit code and the reason' do
+        expect(described_class.rules).to eq('bad eli: exit 2: bad flag')
+      end
+    end
+
+    context 'when eli is not installed' do
+      before do
+        stub(Open3).capture3('eli', '--rules', 'local') do
+          raise Errno::ENOENT, 'eli'
+        end
+      end
+
+      it 'is bad as not found' do
+        expect(described_class.rules).to eq('bad eli: not found')
+      end
+    end
+  end
 end

@@ -1,3 +1,4 @@
+require_relative '../silo/eli'
 require_relative 'index'
 require_relative 'resolver'
 require_relative 'ruling'
@@ -7,8 +8,6 @@ module Dude
   module Local
     class Block
       KEY = /\A- (#{Ruling::KEY}):/
-      RULE = 'Write each ruling of the human there as one line, ' \
-             '"- <key>: <clean words>": no date, no swearing, the meaning kept.'
       PARENT = "Your parent's local is not yours."
 
       def initialize(input, claude)
@@ -45,10 +44,21 @@ module Dude
       def line
         return missing unless path && (File.exist?(path) || silo_file?)
 
-        head = "Your local: #{path}#{state}"
-        return "#{head}. #{RULE}" unless @resolver.fork
+        [sentence, Silo::Eli.rules.chomp, lint].compact.join("\n")
+      end
 
-        "#{head} (fork of #{@resolver.base}). #{PARENT} #{RULE}"
+      def sentence
+        head = "Your local: #{path}#{state}"
+        return "#{head}." unless @resolver.fork
+
+        "#{head} (fork of #{@resolver.base}). #{PARENT}"
+      end
+
+      def lint
+        return unless File.file?(path)
+
+        result = Silo::Eli.new(path).call.chomp
+        result unless result == Silo::Eli::OK
       end
 
       def state

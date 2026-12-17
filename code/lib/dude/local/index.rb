@@ -24,12 +24,6 @@ module Dude
         candidates.find { |candidate| locals.key?(candidate) }
       end
 
-      def non_path(candidates)
-        candidates.find do |candidate|
-          rows.key?(candidate) && !Index.local?(rows[candidate])
-        end
-      end
-
       def line(key)
         before = @text[0, @text.match(LOCALS).begin(1)].count("\n")
         position = body.lines.index { |row| row.start_with?("- #{key}: ") }

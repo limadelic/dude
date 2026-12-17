@@ -17,10 +17,13 @@ describe Dude::Local::Line do
   let(:cwd) { "#{tmp}/dev" }
   before { allow(Dir).to receive(:home).and_return(tmp) }
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
-  let(:rule) {
-    'Write each ruling of the human there as one line, ' \
-      '"- <key>: <clean words>": no date, no swearing, the meaning kept.'
-  }
+  let(:rules) { 'RULES' }
+  let(:eli) { double('eli', call: 'ok eli') }
+
+  before do
+    allow(Dude::Silo::Eli).to receive(:rules).and_return(rules)
+    allow(Dude::Silo::Eli).to receive(:new).and_return(eli)
+  end
 
   def write(path, text)
     FileUtils.mkdir_p(File.dirname(path))
@@ -49,7 +52,7 @@ describe Dude::Local::Line do
     end
 
     it 'prints the keys in one line right after the block' do
-      expect(line.split("\n")[1]).to eq("keys: dude local, rulings")
+      expect(line.split("\n")[2]).to eq("keys: dude local, rulings")
     end
   end
 
@@ -60,7 +63,10 @@ describe Dude::Local::Line do
     end
 
     it 'prints only the block' do
-      expect(line).to eq("Your local: #{cwd}/CLAUDE.local.md. #{rule}")
+      expect(line).to eq(
+        "Your local: #{cwd}/CLAUDE.local.md.
+#{rules}"
+      )
     end
   end
 
@@ -72,8 +78,8 @@ describe Dude::Local::Line do
 
     it 'prints the block, then the content of the own local' do
       expect(line).to eq(
-        "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md. " \
-        "#{rule}\npimp rules\n"
+        "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md.\n" \
+        "#{rules}\npimp rules\n"
       )
     end
   end
@@ -109,21 +115,6 @@ describe Dude::Local::Line do
     end
   end
 
-  context 'when the own local has a warning' do
-    let(:own) { "#{cwd}/.claude/silos/pimp/CLAUDE.local.md" }
-
-    before do
-      session('pimp')
-      write(own, "x\n" * 101)
-    end
-
-    it 'prints the warning right after the block' do
-      expect(line.lines[1]).to eq(
-        "local: over cap: 101/40, merge and cut #{own}\n"
-      )
-    end
-  end
-
   context 'when the source is compact' do
     let(:input) do
       { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'compact' }
@@ -150,8 +141,8 @@ describe Dude::Local::Line do
 
       it 'prints the block, then the own local, then the restore' do
         expect(line).to eq(
-          "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md. " \
-          "#{rule}\npimp rules\n\nrestore text"
+          "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md.\n" \
+          "#{rules}\npimp rules\n\nrestore text"
         )
       end
     end
@@ -169,7 +160,10 @@ describe Dude::Local::Line do
     end
 
     it 'prints only the block without asking for the restore' do
-      expect(line).to eq("Your local: #{cwd}/CLAUDE.local.md. #{rule}")
+      expect(line).to eq(
+        "Your local: #{cwd}/CLAUDE.local.md.
+#{rules}"
+      )
     end
 
     it 'does not run the restore' do

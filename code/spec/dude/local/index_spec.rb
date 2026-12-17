@@ -36,14 +36,4 @@ describe Dude::Local::Index do
       end
     end
   end
-
-  describe '#non_path' do
-    context 'when the row is a path not ending in md' do
-      let(:entry) { 'pro/notes.txt' }
-
-      it 'names the row key' do
-        expect(sut.non_path(['pro'])).to eq('pro')
-      end
-    end
-  end
 end

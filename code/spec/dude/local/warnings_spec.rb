@@ -25,12 +25,6 @@ describe Dude::Local::Warnings do
     File.write(path, text)
   end
 
-  def snapshot
-    Dir.glob("#{tmp}/**/*", File::FNM_DOTMATCH).sort.map { |file|
-      File.file?(file) ? [file, File.read(file)] : file
-    }
-  end
-
   def warnings
     described_class.new(input, claude).call
   end
@@ -56,126 +50,6 @@ describe Dude::Local::Warnings do
     end
   end
 
-  context 'when a config file is a dangling symlink' do
-    before { File.symlink("#{tmp}/nowhere", "#{cwd}/CLAUDE.md") }
-
-    it 'is silent' do
-      expect(warnings).to eq([])
-    end
-  end
-
-  context 'when another local holds a rulings header' do
-    before { write("#{cwd}/.claude/silos/nag/CLAUDE.local.md", "## Rulings\n") }
-
-    it 'is silent' do
-      expect(warnings).to eq([])
-    end
-  end
-
-  context 'when another local holds a quote of the human' do
-    before do
-      write(
-        "#{cwd}/.claude/silos/nag/CLAUDE.local.md",
-        "a\nthe human, Dec 17: \"no\"\n"
-      )
-    end
-
-    it 'is silent' do
-      expect(warnings).to eq([])
-    end
-  end
-
-  context 'when the own CLAUDE.md quotes a phrase without the human' do
-    before do
-      write("#{cwd}/CLAUDE.md", "the call is \"most likely\"\n")
-    end
-
-    it 'is silent' do
-      expect(warnings).to eq([])
-    end
-  end
-
-  context 'when the own CLAUDE.md quotes the human' do
-    before { write("#{cwd}/CLAUDE.md", "Dec 17, the human says \"no\"\n") }
-
-    it 'names the config line' do
-      expect(warnings).to eq(
-        ["local: human quote in own config #{cwd}/CLAUDE.md:1"]
-      )
-    end
-  end
-
-  context 'when an own agent quotes the human' do
-    before do
-      write("#{cwd}/.claude/agents/kent.md", "Dec 17, the human says \"no\"\n")
-    end
-
-    it 'names the config line' do
-      expect(warnings).to eq(
-        ["local: human quote in own config #{cwd}/.claude/agents/kent.md:1"]
-      )
-    end
-  end
-
-  context 'when an own skill quotes the human' do
-    before do
-      write(
-        "#{cwd}/.claude/skills/x/SKILL.md",
-        "a\nDec 17, the human says \"no\"\n"
-      )
-    end
-
-    it 'names the config line' do
-      expect(warnings).to eq(
-        ["local: human quote in own config #{cwd}/.claude/skills/x/SKILL.md:2"]
-      )
-    end
-  end
-
-  context 'when the own local is over 40 lines' do
-    let(:cap) { "local: over cap: 41/40, merge and cut #{own}" }
-
-    before { write(own, "x\n" * 41) }
-
-    it 'prints the count and the cap' do
-      expect(warnings).to eq([cap])
-    end
-
-    it 'counts every line, ruling or not' do
-      write(own, "the human, Dec 17: \"no\"\n" * 41)
-      expect(warnings).to eq([cap])
-    end
-
-    it 'is silent at 40 lines' do
-      write(own, "x\n" * 40)
-      expect(warnings).to eq([])
-    end
-
-    context 'when the session is the compact source' do
-      let(:input) do
-        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'compact' }
-      end
-
-      it 'adds the merge line' do
-        expect(warnings).to eq(
-          [
-            cap,
-            'Merge rulings that say the same thing. ' \
-            'Cut each ruling a later one replaces.'
-          ]
-        )
-      end
-    end
-  end
-
-  context 'when an own line is over 500 chars' do
-    before { write(own, "a\n#{'x' * 501}\n") }
-
-    it 'names the long line' do
-      expect(warnings).to eq(["local: line over 500 chars #{own}:2"])
-    end
-  end
-
   context 'when a fork has no index row' do
     let(:name) { 'silo ⑂ zim' }
 
@@ -189,8 +63,8 @@ describe Dude::Local::Warnings do
 
     before { write(own, "# Locals\n\n- zim: Zim work goes here.\n") }
 
-    it 'names the row line as not a path' do
-      expect(warnings).to eq(["local: index row is not a path #{own}:3"])
+    it 'names the fork as having no index row' do
+      expect(warnings).to eq(["local: no index row for zim #{own}:1"])
     end
   end
 
@@ -227,25 +101,6 @@ describe Dude::Local::Warnings do
     end
   end
 
-  context 'when the own local cannot be read' do
-    before do
-      write(own, "the human says \"x\"\n" * 101)
-      File.chmod(0o000, own)
-    end
-
-    it 'is silent and does not raise' do
-      expect(warnings).to eq([])
-    end
-  end
-
-  context 'when the own CLAUDE.md is a dir' do
-    before { FileUtils.mkdir_p("#{cwd}/CLAUDE.md") }
-
-    it 'is silent and does not raise' do
-      expect(warnings).to eq([])
-    end
-  end
-
   context 'when locals.json is not readable' do
     before do
       write("#{claude}/locals.json", JSON.generate('silo' => 'elsewhere'))
@@ -262,19 +117,6 @@ describe Dude::Local::Warnings do
 
     it 'is silent and does not raise' do
       expect(warnings).to eq([])
-    end
-  end
-
-  context 'when the warnings are read' do
-    before do
-      write("#{cwd}/CLAUDE.md", "the human says \"no\"\n")
-      write("#{cwd}/.claude/silos/nag/CLAUDE.local.md", "## Rulings\n")
-    end
-
-    it 'writes no file' do
-      before_state = snapshot
-      warnings
-      expect(snapshot).to eq(before_state)
     end
   end
 end

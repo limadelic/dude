@@ -55,10 +55,6 @@ module Dude
         table(root).key([name, fork])
       end
 
-      def non_path_key(root = home)
-        table(root).non_path([name, fork])
-      end
-
       def line(key, root = home)
         table(root).line(key)
       end
