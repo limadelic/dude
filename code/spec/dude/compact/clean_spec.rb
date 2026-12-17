@@ -200,7 +200,9 @@ describe Dude::Compact::Clean do
       end
 
       context 'when the ADD names an index that was not sent' do
-        let(:reply) { "1\t-\t#{first_text}\n=== LOCAL ===\nADD 9\n" }
+        let(:reply) do
+          "1\t-\t#{first_text}\n2\t-\t#{second_text}\n=== LOCAL ===\nADD 9\n"
+        end
 
         it 'writes nothing to the local' do
           sut.call(entries)
@@ -209,7 +211,9 @@ describe Dude::Compact::Clean do
       end
 
       context 'when the LOCAL part is blank' do
-        let(:reply) { "1\t-\t#{first_text}\n=== LOCAL ===\n \n" }
+        let(:reply) do
+          "1\t-\t#{first_text}\n2\t-\t#{second_text}\n=== LOCAL ===\n \n"
+        end
 
         it 'writes nothing' do
           sut.call(entries)
@@ -231,6 +235,49 @@ describe Dude::Compact::Clean do
       it 'writes nothing to the local' do
         sut.call(entries)
         expect(local_written).to be_empty
+      end
+    end
+
+    context 'when an ask is tagged R and the local lacks it' do
+      let(:reply) do
+        "1\tR\t#{first_text}\n2\t-\t#{second_text}\n=== LOCAL ===\n"
+      end
+
+      it 'appends the ask raw to the local' do
+        sut.call(entries)
+        ruling = '- Nov 18, the human: "ship the parser on Monday"'
+        expect(local_written).to eq(["Riley: ship the parser\n#{ruling}\n"])
+      end
+    end
+
+    context 'when an ask is tagged not R' do
+      let(:second_row) { "#{second_stamp}continue" }
+      let(:reply) do
+        "1\t-\t#{first_text}\n2\t-\tcontinue\n=== LOCAL ===\nADD 1\nADD 2\n"
+      end
+
+      it 'does not write the ask to the local' do
+        sut.call(entries)
+        expect(local_written).to be_empty
+      end
+    end
+
+    context 'when an ask has no tag or an unknown tag' do
+      let(:reply) do
+        "1\t#{first_text}\n2\tX\t#{second_text}\n=== LOCAL ===\n"
+      end
+
+      it 'appends both asks raw to the local' do
+        sut.call(entries)
+        first_ruling = '- Nov 18, the human: "ship the parser on Monday"'
+        second_ruling = '- Nov 19, the human: "prepare the demo"'
+        expect(local_written).to eq(
+          ["Riley: ship the parser\n#{first_ruling}\n#{second_ruling}\n"]
+        )
+      end
+
+      it 'returns the cleaned text of both asks' do
+        expect(sut.call(entries)).to eq([first_line, second_line])
       end
     end
 

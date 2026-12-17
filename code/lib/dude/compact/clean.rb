@@ -15,6 +15,7 @@ module Dude
       STAMP = /\A[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M /
       TIMEOUT = 280
       TAB = "\t"
+      UNSURE = { 'ruling' => true }
 
       def self.cache(transcript)
         name = File.basename(transcript, '.jsonl')
@@ -59,13 +60,21 @@ module Dude
       def answer(out, fresh)
         asks, local = out.split(LOCAL_MARK, 2)
         learned = parse(asks.to_s, fresh)
-        apply_edits(local.to_s, fresh)
+        apply_edits(local.to_s, fresh, learned)
         learned
       end
 
-      def apply_edits(local, fresh)
-        rulings = fresh.map { |_, row| Ruling.line(row) }
-        Edits.new(@local).apply(local.lines, rulings)
+      def apply_edits(local, fresh, learned)
+        rulings = fresh.map do |uuid, row|
+          Ruling.line(row) if learned.fetch(uuid.to_s, UNSURE)['ruling']
+        end
+        Edits.new(@local).apply(edit_lines(local, rulings), rulings)
+      end
+
+      def edit_lines(local, rulings)
+        kept = local.lines.reject { |line| line.strip.start_with?('ADD ') }
+        adds = rulings.each_index.select { |index| rulings[index] }
+        kept + adds.map { |index| "ADD #{index + 1}" }
       end
 
       def parse(out, fresh)
@@ -75,7 +84,10 @@ module Dude
       def reply(line, fresh)
         number, flag, body = line.chomp.split(TAB, 3)
         slot = fresh[number.to_i - 1] if number.to_i.positive?
-        [slot.first.to_s, entry(body.to_s.strip, flag == 'R')] if slot
+        return unless slot
+
+        text = (body.nil? ? flag : body).to_s.strip
+        [slot.first.to_s, entry(text, flag != '-')]
       end
 
       def run(fresh)

@@ -64,7 +64,8 @@ module Dude
       end
 
       def edit(original, cuts, riley, adds)
-        add(riley_edit(remove(original, cuts), *riley), fresh(original, adds))
+        kept = riley_edit(remove(original, cuts), *riley)
+        add(kept, fresh(kept, adds))
       end
 
       def riley_edit(lines, replace, appends)
@@ -108,7 +109,12 @@ module Dude
 
       def fresh(lines, adds)
         content = lines.join(NEWLINE)
-        adds.reject { |ruling| content.include?(ruling[RAW, 1] || ruling) }
+        adds.reject { |ruling| content.include?(quoted(ruling)) }
+      end
+
+      def quoted(ruling)
+        raw = ruling[RAW, 1]
+        raw ? "\"#{raw}\"" : ruling
       end
 
       def position(lines)

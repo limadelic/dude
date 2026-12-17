@@ -133,6 +133,58 @@ describe Dude::Compact::Edits do
       end
     end
 
+    context 'when the local quotes the add words inside a longer quote' do
+      let(:local_text) { "## Rulings\n- Nov 18, the human: \"not now\"\n" }
+      let(:rulings) { ['- Dec 1, the human: "no"'] }
+      let(:lines) { ['ADD 1'] }
+
+      it 'writes the add' do
+        apply
+        expect(written).to eq(
+          [
+            "## Rulings\n- Nov 18, the human: \"not now\"\n" \
+            "- Dec 1, the human: \"no\"\n"
+          ]
+        )
+      end
+    end
+
+    context 'when the local quotes the add words with another date' do
+      let(:local_text) { "## Rulings\n- Nov 18, the human: \"no\"\n" }
+      let(:rulings) { ['- Dec 1, the human: "no"'] }
+      let(:lines) { ['ADD 1'] }
+
+      it 'skips the add' do
+        apply
+        expect(written).to be_empty
+      end
+    end
+
+    context 'when the local has an empty quote and the add has no quote' do
+      let(:local_text) { "## Rulings\n- Nov 18, the human: \"\"\n" }
+      let(:rulings) { ['plain ask'] }
+      let(:lines) { ['ADD 1'] }
+
+      it 'writes the add' do
+        apply
+        expect(written).to eq(
+          ["## Rulings\n- Nov 18, the human: \"\"\nplain ask\n"]
+        )
+      end
+    end
+
+    context 'when a RILEY and an ADD name the same ask' do
+      let(:local_text) do
+        "## Riley\nRiley: old\n## Rulings\n#{old_ruling}\n"
+      end
+      let(:lines) { ['RILEY 1', 'ADD 1'] }
+
+      it 'writes the raw ask once' do
+        apply
+        expect(written.join.scan(new_ruling).size).to eq(1)
+      end
+    end
+
     context 'when the rulings are followed by another section and a riley' do
       let(:local_text) do
         "## Rulings\n#{old_ruling}\n## Other\nx\n" \
