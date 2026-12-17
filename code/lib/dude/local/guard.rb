@@ -1,5 +1,7 @@
 require 'shellwords'
 require_relative 'resolver'
+require_relative 'copy'
+require_relative 'location'
 
 module Dude
   module Local
@@ -14,6 +16,9 @@ module Dude
       WRITERS = %w[tee mv truncate ruby node python python3]
       EDITORS = %w[sed perl awk]
       SHELLS = %w[bash sh zsh]
+      SCRIPT_FLAG = /\A-[a-z]*c[a-z]*\z/
+      LEAD = /\A(?:\$\(|[({`])+/
+      TAIL = /[)}`;]+\z/
 
       def initialize(input, claude)
         @input = input
@@ -33,7 +38,7 @@ module Dude
 
       def blocked_by(found)
         own = Resolver.new(@input, @claude).path
-        target = found.find { |path| real(path) != real(own) }
+        target = found.find { |path| location.real(path) != location.real(own) }
         "Blocked: you can only write your own local: #{own}. " \
           "Send the line to the silo that owns #{target}." if target
       end
@@ -41,7 +46,7 @@ module Dude
       def targets
         paths
           .select { |path| LOCAL.match?(File.basename(path)) }
-          .map { |path| expand(path) }
+          .map { |path| location.expand(path) }
       end
 
       def paths
@@ -68,7 +73,14 @@ module Dude
       end
 
       def segment_paths(segment)
-        tokens = segment.scan(TOKEN)
+        segment.scan(TOKEN)
+          .slice_when { |_, token| LEAD.match?(token) }
+          .flat_map { |group| command_paths(group) }
+      end
+
+      def command_paths(group)
+        tokens = group.map { |token| token.sub(LEAD, '').sub(TAIL, '') }
+          .reject(&:empty?)
         words = tokens.map { |token| unquote(token) }
         found = redirects(tokens) + nested(words)
         found + written(File.basename(words.first.to_s), words.drop(1))
@@ -98,7 +110,7 @@ module Dude
 
       def written(name, args)
         return args if WRITERS.include?(name)
-        return args.last(1) if name == 'cp'
+        return Copy.new(args).targets if name == 'cp'
         return args.filter_map { |arg| arg[/\Aof=(.+)/, 1] } if name == 'dd'
 
         EDITORS.include?(name) && args.grep(INPLACE).any? ? args : []
@@ -107,25 +119,12 @@ module Dude
       def nested(words)
         return [] unless SHELLS.include?(File.basename(words.first.to_s))
 
-        index = words.index('-c')
+        index = words.index { |word| SCRIPT_FLAG.match?(word) }
         index ? bash_paths(words[index + 1].to_s) : []
       end
 
-      def expand(path)
-        home = Dir.home
-        File.expand_path(expanded(path, home), @input['cwd'])
-      end
-
-      def expanded(path, home)
-        path.sub(/\A~(?=\/|\z)/, home).gsub(/\$(?:\{HOME\}|HOME)/, home)
-      end
-
-      def real(path)
-        return File.realpath(path) if File.exist?(path)
-
-        File.join(File.realpath(File.dirname(path)), File.basename(path))
-      rescue Errno::ENOENT
-        path
+      def location
+        Location.new(@input['cwd'])
       end
     end
   end

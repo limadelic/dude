@@ -338,35 +338,35 @@ describe Dude::Local::Guard do
         end
       end
 
-      context 'when a bash command writes another local with >|' do
-        let(:input) { bash("echo hi >| #{other}") }
+      [
+        'echo hi >| /fixture/kent/CLAUDE.local.md',
+        'echo hi>/fixture/kent/CLAUDE.local.md',
+        "bash -c 'echo hi > /fixture/kent/CLAUDE.local.md'",
+        "sh -c 'echo hi | tee /fixture/kent/CLAUDE.local.md'",
+        "bash -lc 'echo hi > /fixture/kent/CLAUDE.local.md'",
+        "sh -xc 'echo hi | tee /fixture/kent/CLAUDE.local.md'",
+        "zsh -ec 'cp /tmp/x /fixture/kent/CLAUDE.local.md'",
+        '(cp /tmp/x /fixture/kent/CLAUDE.local.md)',
+        'echo a | { tee /fixture/kent/CLAUDE.local.md; }',
+        'echo $(tee /fixture/kent/CLAUDE.local.md)',
+        'echo `tee /fixture/kent/CLAUDE.local.md`',
+        'cp -t /fixture/kent /tmp/CLAUDE.local.md',
+        'cp --target-directory=/fixture/kent /tmp/CLAUDE.local.md'
+      ].each do |command|
+        context "when a bash command is #{command}" do
+          let(:input) { bash(command) }
 
-        it 'refuses the write' do
-          expect(sut.refusal).to eq(blocked(other))
+          it 'refuses the write' do
+            expect(sut.refusal).to eq(blocked(other))
+          end
         end
       end
 
-      context 'when a redirect is attached to a word' do
-        let(:input) { bash("echo hi>#{other}") }
+      context 'when cp -t copies a file with another name into the dir' do
+        let(:input) { bash('cp -t /fixture/kent /tmp/notes.md') }
 
-        it 'refuses the write' do
-          expect(sut.refusal).to eq(blocked(other))
-        end
-      end
-
-      context 'when a bash command writes another local with > inside quotes' do
-        let(:input) { bash("bash -c 'echo hi > #{other}'") }
-
-        it 'refuses the write' do
-          expect(sut.refusal).to eq(blocked(other))
-        end
-      end
-
-      context 'when a bash command tees another local inside quotes' do
-        let(:input) { bash("sh -c 'echo hi | tee #{other}'") }
-
-        it 'refuses the write' do
-          expect(sut.refusal).to eq(blocked(other))
+        it 'lets the write pass' do
+          expect(sut.refusal).to be_nil
         end
       end
 
