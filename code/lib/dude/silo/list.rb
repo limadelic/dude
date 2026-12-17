@@ -64,7 +64,11 @@ module Dude
       end
 
       def line(row, indent)
-        ' ' * indent + [row['name'], row['state']].compact.join('  ')
+        ' ' * indent + [row['name'], state(row)].compact.join('  ')
+      end
+
+      def state(row)
+        row['state'] || row['status']
       end
 
       def fork?(row)

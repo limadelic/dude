@@ -72,5 +72,13 @@ describe Dude::Silo::List do
         expect(sut.call).not_to include('- no dom')
       end
     end
+
+    context 'when a row has only a status' do
+      let(:live) { [{ 'name' => 'beta.one', 'status' => 'waiting' }] }
+
+      it 'prints the status word' do
+        expect(sut.call.split("\n")).to include('  beta.one  waiting')
+      end
+    end
   end
 end
