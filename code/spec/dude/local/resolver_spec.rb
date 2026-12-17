@@ -10,6 +10,7 @@ describe Dude::Local::Resolver do
   let(:home) { '/fixture/silo' }
   let(:root) { "#{home}/CLAUDE.local.md" }
   let(:root_text) { nil }
+  let(:don_text) { nil }
   let(:name) { 'silo' }
   let(:session) { Object.new }
   let(:idol_file) { "#{home}/.claude/silos/silo/CLAUDE.local.md" }
@@ -31,6 +32,8 @@ describe Dude::Local::Resolver do
     stub(File).exist?(full_file) { full_exists }
     stub(File).directory?(full_dir) { full_dir_exists }
     stub(File).read(root) { root_text }
+    stub(File).exist?("#{home}/CLAUDE.md") { !don_text.nil? }
+    stub(File).read("#{home}/CLAUDE.md") { don_text }
   end
 
   describe '.silo' do
@@ -76,6 +79,29 @@ describe Dude::Local::Resolver do
 
       it 'takes the root local of the home' do
         expect(sut.path).to eq('/fixture/rec/CLAUDE.local.md')
+      end
+    end
+
+    context 'when the session is the don of its dom home with a silo dir' do
+      let(:home) { '/fixture/ghost' }
+      let(:name) { 'el' }
+      let(:don_text) { "| @el | don |\n" }
+
+      before { stub(File).directory?("#{home}/.claude/silos/el") { true } }
+
+      it 'takes the root local of the dom home' do
+        expect(sut.path).to eq("#{home}/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the session is an idol with a silo dir and another don' do
+      let(:name) { 'cupid0' }
+      let(:don_text) { "| @el | don |\n" }
+
+      before { stub(File).directory?("#{home}/.claude/silos/cupid0") { true } }
+
+      it 'takes the missing local in the silo dir' do
+        expect(sut.path).to eq("#{home}/.claude/silos/cupid0/CLAUDE.local.md")
       end
     end
 

@@ -1,4 +1,5 @@
 require_relative 'session'
+require_relative '../dom/don'
 
 module Dude
   module Local
@@ -18,7 +19,10 @@ module Dude
       end
 
       def path
-        real(indexed(name) || fork_local || idol_local || File.join(home, ROOT))
+        real(
+          indexed(name) || fork_local || don_local || idol_local ||
+          File.join(home, ROOT)
+        )
       end
 
       def name
@@ -83,6 +87,12 @@ module Dude
 
       def local_name(fork)
         "CLAUDE.local.#{fork}.md"
+      end
+
+      def don_local
+        return if fork || base.empty?
+
+        File.join(home, ROOT) if Dom::Don.new(home).name == base
       end
 
       def idol_local
