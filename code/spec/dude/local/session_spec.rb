@@ -1,0 +1,47 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/local/session'
+
+describe Dude::Local::Session do
+  include RR::DSL
+
+  let(:sut) { described_class.new(id, claude) }
+  let(:id) { '7ac22365-0d71-4ee9-b1ac-ee823b8fe09e' }
+  let(:claude) { '/fixture/.claude' }
+  let(:session_file) { "#{claude}/sessions/101.json" }
+  let(:job_file) { "#{claude}/jobs/7ac22365/state.json" }
+  let(:session_row) { { 'sessionId' => id, 'name' => 'silo' } }
+  let(:job_row) { { 'name' => 'job' } }
+  let(:files) { { session_file => session_row, job_file => job_row } }
+
+  before do
+    stub(Dir).glob("#{claude}/sessions/*.json") { [session_file] }
+    stub(File).read(anything) do |path|
+      raise Errno::ENOENT unless files.key?(path)
+
+      JSON.generate(files[path])
+    end
+  end
+
+  describe '#name' do
+    it 'takes the name of the session file with this session id' do
+      expect(sut.name).to eq('silo')
+    end
+
+    context 'when no session file holds this session id' do
+      let(:session_row) { { 'sessionId' => 'other', 'name' => 'silo' } }
+
+      it 'takes the name of the job state' do
+        expect(sut.name).to eq('job')
+      end
+    end
+
+    context 'when neither holds this session id' do
+      let(:session_row) { { 'sessionId' => 'other', 'name' => 'silo' } }
+      let(:files) { { session_file => session_row } }
+
+      it 'has no name' do
+        expect(sut.name).to be_nil
+      end
+    end
+  end
+end

@@ -7,6 +7,8 @@ require_relative '../loops/list'
 require_relative '../loops/remove'
 require_relative '../nags/list'
 require_relative '../nags/remove'
+require_relative '../local/line'
+require_relative '../local/guard'
 
 module Dude
   module Helpers
@@ -164,6 +166,34 @@ module Dude
       end
     end
 
+    class LocalCommand < Thor
+      default_task :line
+
+      desc "line", "Print the local file of this session"
+      def line
+        puts Dude::Local::Line.new(input, claude_home).call
+      end
+
+      desc "guard", "Block writes to another session's local"
+      def guard
+        refusal = Dude::Local::Guard.new(input, claude_home).refusal
+        return unless refusal
+
+        warn refusal
+        exit 2
+      end
+
+      private
+
+      def input
+        JSON.parse(STDIN.read)
+      end
+
+      def claude_home
+        "#{Dir.home}/.claude"
+      end
+    end
+
     class Cli < Thor
       desc "dom NAME ACTION [ARG]", "Run an action on a dom"
       def dom(name, action, arg = nil) = DomCommand.new.dom(name, action, arg)
@@ -291,5 +321,6 @@ module Dude
 
     Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
     Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
+    Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
   end
 end
