@@ -2,6 +2,7 @@ require 'shellwords'
 require_relative 'resolver'
 require_relative 'copy'
 require_relative 'location'
+require_relative 'refusal'
 require_relative 'statements'
 
 module Dude
@@ -38,9 +39,10 @@ module Dude
 
       def blocked_by(found)
         own = Resolver.new(@input, @claude).path
-        target = found.find { |path| location.real(path) != location.real(own) }
-        "Blocked: you can only write your own local: #{own}. " \
-          "Send the line to the silo that owns #{target}." if target
+        target = found.find do |path|
+          own.nil? || location.real(path) != location.real(own)
+        end
+        Refusal.new(own, target).text if target
       end
 
       def targets

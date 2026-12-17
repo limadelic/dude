@@ -85,6 +85,17 @@ describe Dude::Local::Guard do
         end
       end
 
+      context 'when no own local resolves' do
+        before { stub(resolver).path { nil } }
+
+        it 'refuses the write as unresolved' do
+          expect(sut.refusal).to eq(
+            'Blocked: no local resolved for this session. ' \
+              "Send the line to the silo that owns #{other}."
+          )
+        end
+      end
+
       context 'when the tool is Edit' do
         let(:input) { call_tool('Edit', 'file_path' => other) }
 
