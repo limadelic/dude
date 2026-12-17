@@ -1,12 +1,14 @@
+require_relative 'locals'
 require_relative 'profanity'
 require_relative 'riley'
+require_relative 'riley_section'
 require_relative 'ruling'
+require_relative 'section'
 
 module Dude
   module Local
     class Edits
       HEADING = '## Rulings'
-      RILEY_HEADING = '## Riley'
       CUT = /\ACUT (.+)\z/
       ADD = /\AADD (#{Ruling::KEY}): (.+)\z/
       REPLACE = /\ARILEY (\d+)\z/
@@ -71,39 +73,23 @@ module Dude
       end
 
       def edit(original, cuts, riley, adds)
-        kept = riley_edit(remove(original, cuts), *riley)
+        kept = RileySection.new(remove(original, cuts)).edit(*riley)
         adds.reduce(kept) do |lines, (key, words)|
           upsert(lines, key, Ruling.line(key, words))
         end
       end
 
       def upsert(lines, key, ruling)
-        index = lines.index { |line| key_of(line) == key }
-        return lines.dup.insert(position(lines), ruling) unless index
+        rulings = Locals.new(lines).rulings
+        matches = rulings.select { |i| key_of(lines[i]) == key }
+        return add(lines, ruling) if matches.empty?
 
-        lines.reject { |line| key_of(line) == key }.insert(index, ruling)
+        lines.reject.with_index { |_, i| matches.include?(i) }
+          .insert(matches.first, ruling)
       end
 
-      def riley_edit(lines, replace, appends)
-        start = lines.index { |line| line.strip == RILEY_HEADING }
-        return lines unless start && (replace || appends.any?)
-
-        stop = section_end(lines, start)
-        body = replace ? [replace] : rows(lines[start + 1...stop])
-        lines[0..start] + body + appends + gap(lines, stop) + lines[stop..]
-      end
-
-      def gap(lines, stop)
-        stop < lines.length ? [''] : []
-      end
-
-      def section_end(lines, start)
-        following = lines[(start + 1)..].index { |line| line.match?(/\A#+ /) }
-        following ? start + 1 + following : lines.length
-      end
-
-      def rows(lines)
-        lines.reject { |line| line.strip.empty? }
+      def add(lines, ruling)
+        lines.dup.insert(Locals.new(lines).outside(position(lines)), ruling)
       end
 
       def read
@@ -114,23 +100,26 @@ module Dude
 
       def remove(lines, cuts)
         cuts.reduce(lines) do |kept, cut|
-          index = kept.index { |line| bare(line) == bare(cut) }
+          rulings = Locals.new(kept).rulings
+          index = rulings.find { |i| bare(kept[i]) == bare(cut) }
           index ? kept[0...index] + kept[index + 1..] : kept
         end
       end
 
       def position(lines)
-        riley = lines.index { |line| line.strip == RILEY_HEADING }
+        riley = lines.index { |line| line.strip == RileySection::HEADING }
         rulings = lines.index(HEADING)
         return key_end(lines, riley) if riley && (!rulings || riley < rulings)
         return lines.length unless rulings
 
-        key_end(lines, section_end(lines, rulings), rulings)
+        key_end(lines, Section.stop(lines, rulings), rulings)
       end
 
       def key_end(lines, stop, from = 0)
-        keyed = lines[from...stop].rindex { |line| key_of(line) }
-        keyed ? from + keyed + 1 : stop
+        keyed = Locals.new(lines).rulings.select do |i|
+          (from...stop).cover?(i) && key_of(lines[i])
+        end.last
+        keyed ? keyed + 1 : stop
       end
     end
   end
