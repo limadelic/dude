@@ -1,0 +1,69 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/eli'
+
+describe Dude::Eli do
+  include RR::DSL
+
+  let(:profile) { 'local' }
+  let(:file) { '/fixture/nag/CLAUDE.local.md' }
+  let(:status) { Object.new }
+  let(:out) { '' }
+  let(:err) { '' }
+  let(:exit_code) { 0 }
+  let(:result) { [out, err, status] }
+
+  before do
+    stub(status).exitstatus { exit_code }
+  end
+
+  describe '.rules' do
+    let(:out) { "- dude local: words\n- nag: words\n" }
+
+    before do
+      stub(Open3).capture3('eli', '--rules', profile) { result }
+    end
+
+    it 'returns the rules as lines' do
+      expect(described_class.rules(profile))
+        .to eq(['- dude local: words', '- nag: words'])
+    end
+  end
+
+  describe '.check' do
+    before do
+      stub(Open3).capture3('eli', '--profile', profile, file) { result }
+    end
+
+    it 'returns no lines when eli exits 0' do
+      expect(described_class.check(profile, file)).to eq([])
+    end
+
+    context 'when eli exits 1 with hits' do
+      let(:exit_code) { 1 }
+      let(:out) { "#{file}:3 rule-x bad line\n#{file}:9 rule-y bad line\n" }
+
+      it 'returns the hits as lines' do
+        expect(described_class.check(profile, file)).to eq(
+          ["#{file}:3 rule-x bad line", "#{file}:9 rule-y bad line"]
+        )
+      end
+    end
+
+    context 'when eli exits 2' do
+      let(:exit_code) { 2 }
+      let(:err) { "bad flag\n" }
+
+      it 'returns one line with the reason' do
+        expect(described_class.check(profile, file)).to eq(['eli: bad flag'])
+      end
+    end
+
+    context 'when eli is not installed' do
+      let(:result) { raise Errno::ENOENT, 'eli' }
+
+      it 'returns one line as not found' do
+        expect(described_class.check(profile, file)).to eq(['eli: not found'])
+      end
+    end
+  end
+end
