@@ -140,7 +140,7 @@ describe Dude::Local::Restore do
     end
 
     context 'when the clean pass fails' do
-      let(:asks) { [ask(late_time, 'this fucking parser')] }
+      let(:asks) { [ask(late_time, 'this zorb parser')] }
 
       before do
         stub(clean).call { nil }
@@ -153,7 +153,7 @@ describe Dude::Local::Restore do
       end
 
       it 'prints no ask text' do
-        expect(sut.call.join).not_to include('fucking')
+        expect(sut.call.join).not_to include('zorb')
       end
     end
 

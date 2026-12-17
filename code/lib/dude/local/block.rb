@@ -67,7 +67,8 @@ module Dude
       end
 
       def silo_file?
-        @resolver.silo_dir && path == File.join(@resolver.silo_dir, Resolver::ROOT)
+        @resolver.silo_dir &&
+          path == File.join(@resolver.silo_dir, Resolver::ROOT)
       end
 
       def missing

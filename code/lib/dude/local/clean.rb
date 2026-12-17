@@ -106,7 +106,7 @@ module Dude
         lines = fresh.map.with_index(1) do |(_, row), number|
           "#{number}#{TAB}#{ask(row)}"
         end
-        [Prompt::PROMPT, LOCAL_LABEL, local_text, ASKS_LABEL, *lines].join("\n")
+        [Prompt.text, LOCAL_LABEL, local_text, ASKS_LABEL, *lines].join("\n")
       end
 
       def local_text

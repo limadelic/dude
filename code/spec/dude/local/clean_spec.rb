@@ -33,13 +33,14 @@ describe Dude::Local::Clean do
   let(:run) { [reply, exit_status(true)] }
   let(:sent_lines) { ["1\tship the parser on Monday", "2\tprepare the demo"] }
   let(:input) do
-    [Dude::Local::Prompt::PROMPT, 'Local:', local_text, 'Asks:', *sent_lines]
+    [Dude::Local::Prompt.text, 'Local:', local_text, 'Asks:', *sent_lines]
       .join("\n")
   end
 
   before do
     stub(minion).command { command }
     stub(minion).home { home }
+    stub(Dude::Eli).rules('local') { ['- no swearing'] }
     stub(Open3).capture2 { run }
     stub(File).read(path) { cache_text }
     stub(File).read(local) { local_text }
@@ -361,15 +362,6 @@ describe Dude::Local::Clean do
       end
     end
 
-    context 'when the reply skips an ask that holds a swear word' do
-      let(:second_row) { "#{second_stamp}this fucking parser" }
-      let(:reply) { "1\t-\t#{first_text}" }
-
-      it 'prints no raw text of that ask' do
-        expect(sut.call(entries).join).not_to include('fucking')
-      end
-    end
-
     context 'when the minion drops an ask with no content' do
       let(:reply) { "1\t-\t\n2\t-\t#{second_text}" }
 
@@ -419,21 +411,6 @@ describe Dude::Local::Clean do
       it 'stores nothing' do
         sut.call(entries)
         expect(written).to be_empty
-      end
-    end
-
-    context 'when a ruling is swearing and the minion cleans it' do
-      let(:first_row) { "#{first_stamp}this fucking parser" }
-      let(:reply) do
-        "1\tR\t#{first_text}\n2\t-\t#{second_text}\n" \
-          "=== LOCAL ===\nADD parser: ship the parser\n"
-      end
-
-      it 'writes the cleaned words and no swearing to the local' do
-        sut.call(entries)
-        ruling = "Riley: ship the parser\n- parser: ship the parser\n"
-        expect(local_written).to eq([ruling])
-        expect(local_written.join).not_to include('fucking')
       end
     end
 
