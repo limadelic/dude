@@ -134,7 +134,9 @@ describe Dude::Local::Block do
     end
 
     it 'says the fork local is missing' do
-      expect(block).to eq('No local for silo ⑂ zim: ask silo to add your row.')
+      expect(block).to eq(
+        'No local for silo ⑂ zim: ask silo to add your row.'
+      )
     end
   end
 
