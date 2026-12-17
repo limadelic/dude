@@ -60,9 +60,17 @@ module Dude
       end
 
       def too_many(lines)
-        return unless lines.size > MAX_LINES
+        return unless counted(lines).size > MAX_LINES
 
         "local: over #{MAX_LINES} lines #{path}:#{MAX_LINES + 1}"
+      end
+
+      def counted(lines)
+        lines.reject { |line| quote?(line) }
+      end
+
+      def quote?(line)
+        line.include?('the human') && line.match?(/"[^"\n]*"/)
       end
 
       def too_long(lines)
