@@ -4,28 +4,31 @@ module Dude
   class Compact
     class Edits
       HEADING = '## Rulings'
-      TITLE = /\A# /
+      RILEY_HEADING = '## Riley'
+      SECTION = /\A#+ /
       CUT = /\ACUT (.+)\z/
       ADD = /\AADD (\d+)\z/
-      ORDER = /\ARILEY(\+?) (\d+)\z/
-      RILEY_PREFIX = '- Riley: '
       NEWLINE = "\n"
 
       def initialize(path)
         @path = path
       end
 
-      def apply(lines, rulings, asks)
+      def apply(lines, rulings)
         return if @path.nil?
 
-        change(cuts(lines), adds(lines, rulings), riley_order(lines, asks))
+        change(cuts(lines), adds(lines, rulings))
       end
 
       private
 
       def cuts(lines)
         kept = lines.filter_map { |line| line.strip[CUT, 1] }
-        kept.reject { |cut| cut.match?(Riley::LINE) }
+        kept.reject { |cut| cut.match?(Riley::LINE) || quoted?(cut) }
+      end
+
+      def quoted?(cut)
+        cut.include?('the human') && cut.include?('"')
       end
 
       def adds(lines, rulings)
@@ -37,19 +40,11 @@ module Dude
         items[position - 1] if position.positive?
       end
 
-      def riley_order(lines, asks)
-        lines.filter_map do |line|
-          match = ORDER.match(line.strip)
-          text = match && pick(asks, match[2])&.tr(NEWLINE, ' ')
-          [match[1] == '+', text] unless text.to_s.empty?
-        end.first
-      end
-
-      def change(cuts, adds, order)
+      def change(cuts, adds)
         original = read
         return unless original
 
-        edited = place_riley(add(remove(original, cuts), adds), order)
+        edited = add(remove(original, cuts), adds)
         return if edited == original
 
         File.write(@path, "#{edited.join(NEWLINE)}#{NEWLINE}")
@@ -69,36 +64,15 @@ module Dude
       end
 
       def add(lines, adds)
-        return lines if adds.empty?
-
-        index = lines.index(HEADING)
-        return lines + [HEADING, *adds] unless index
-
-        lines.dup.insert(index + 1, *adds)
+        lines.dup.insert(position(lines), *adds)
       end
 
-      def place_riley(lines, order)
-        return lines unless order
+      def position(lines)
+        last = lines.rindex { |line| line.match?(SECTION) }
+        return last if last && lines[last].strip == RILEY_HEADING
 
-        index = lines.index { |line| line.match?(Riley::LINE) }
-        return insert_riley(lines, order.last) unless index
-
-        replace_riley(lines, index, *order)
-      end
-
-      def replace_riley(lines, index, append, text)
-        edited = lines.dup
-        edited[index] = riley_line(lines[index], append, text)
-        edited
-      end
-
-      def riley_line(current, append, text)
-        append ? "#{current.rstrip} #{text}" : "#{RILEY_PREFIX}#{text}"
-      end
-
-      def insert_riley(lines, text)
-        index = lines.index { |line| line.match?(TITLE) }
-        lines.dup.insert(index ? index + 1 : 0, "#{RILEY_PREFIX}#{text}")
+        rulings = lines.index(HEADING)
+        rulings ? rulings + 1 : lines.length
       end
     end
   end

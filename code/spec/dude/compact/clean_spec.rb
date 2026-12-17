@@ -143,8 +143,8 @@ describe Dude::Compact::Clean do
     context 'when the reply marks an ask as a ruling' do
       let(:reply) { "1\tR\t#{first_text}\n2\t-\t#{second_text}" }
 
-      it 'prefixes the ruling line' do
-        expect(sut.call(entries)).to eq(["RULING #{first_line}", second_line])
+      it 'returns the cleaned ruling without a prefix' do
+        expect(sut.call(entries)).to eq([first_line, second_line])
       end
 
       it 'caches the ask as a ruling' do
@@ -160,27 +160,27 @@ describe Dude::Compact::Clean do
         let(:sent_lines) { ["1\tprepare the demo"] }
         let(:reply) { "1\t-\t#{second_text}" }
 
-        it 'prefixes the cached ruling' do
-          expect(sut.call(entries)).to eq(["RULING #{first_line}", second_line])
+        it 'returns the cached ruling without a prefix' do
+          expect(sut.call(entries)).to eq([first_line, second_line])
         end
       end
     end
 
     context 'when the reply has a LOCAL part' do
-      let(:ruling) { "- the human, Nov 18: \"#{first_text}\"" }
+      let(:ruling) { '- Nov 18, the human: "ship the parser on Monday"' }
       let(:reply) do
         "1\tR\t#{first_text}\n2\t-\t#{second_text}\n" \
           "=== LOCAL ===\nCUT Riley: ship the parser\nADD 1\n"
       end
 
       it 'returns the cleaned rows without the LOCAL part' do
-        expect(sut.call(entries)).to eq(["RULING #{first_line}", second_line])
+        expect(sut.call(entries)).to eq([first_line, second_line])
       end
 
       it 'writes the local with the minion cuts and adds applied' do
         sut.call(entries)
         expect(local_written).to eq(
-          ["Riley: ship the parser\n## Rulings\n#{ruling}\n"]
+          ["Riley: ship the parser\n#{ruling}\n"]
         )
       end
 
@@ -190,11 +190,11 @@ describe Dude::Compact::Clean do
             "=== LOCAL ===\nADD 2\n"
         end
 
-        it 'dates the ruling with that ask and its cleaned text' do
+        it 'dates the ruling with that ask and its raw text' do
           sut.call(entries)
-          ruling = "- the human, Nov 19: \"#{second_text}\""
+          ruling = '- Nov 19, the human: "prepare the demo"'
           expect(local_written).to eq(
-            ["Riley: ship the parser\n## Rulings\n#{ruling}\n"]
+            ["Riley: ship the parser\n#{ruling}\n"]
           )
         end
       end

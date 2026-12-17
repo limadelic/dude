@@ -12,7 +12,6 @@ module Dude
       LOCAL_LABEL = 'Local:'
       ASKS_LABEL = 'Asks:'
       LOCAL_MARK = /^=== LOCAL ===\s*$/
-      RULING = 'RULING '
       STAMP = /\A[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M /
       TIMEOUT = 280
       TAB = "\t"
@@ -43,8 +42,7 @@ module Dude
         body = ask(found['text'].to_s)
         return if body.empty?
 
-        line = "#{row.to_s[STAMP]}#{body}"
-        found['ruling'] ? "#{RULING}#{line}" : line
+        "#{row.to_s[STAMP]}#{body}"
       end
 
       def ask(row)
@@ -61,14 +59,13 @@ module Dude
       def answer(out, fresh)
         asks, local = out.split(LOCAL_MARK, 2)
         learned = parse(asks.to_s, fresh)
-        apply_edits(local.to_s, fresh, learned)
+        apply_edits(local.to_s, fresh)
         learned
       end
 
-      def apply_edits(local, fresh, learned)
-        rulings = Ruling.lines(fresh, learned)
-        raws = fresh.map { |_, row| ask(row) }
-        Edits.new(@local).apply(local.lines, rulings, raws)
+      def apply_edits(local, fresh)
+        rulings = fresh.map { |_, row| Ruling.line(row) }
+        Edits.new(@local).apply(local.lines, rulings)
       end
 
       def parse(out, fresh)
