@@ -34,6 +34,15 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when the root local indexes the session name' do
+      let(:name) { 'nag' }
+      let(:root_text) { "# Locals\n\n- nag: /fixture/nag/CLAUDE.local.md\n" }
+
+      it 'takes the indexed local' do
+        expect(sut.path).to eq('/fixture/nag/CLAUDE.local.md')
+      end
+    end
+
     context 'when the name has a fork' do
       let(:name) { 'silo ⑂ zim' }
 

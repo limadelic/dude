@@ -13,10 +13,7 @@ module Dude
       end
 
       def path
-        fork = name[FORK, 1]
-        return File.join(home, ROOT) unless fork
-
-        indexed(fork) || File.join(home, "CLAUDE.local.#{fork}.md")
+        indexed(name) || fork_local || File.join(home, ROOT)
       end
 
       private
@@ -25,12 +22,24 @@ module Dude
         Session.new(@input['session_id'], @claude).name.to_s
       end
 
+      def fork
+        name[FORK, 1]
+      end
+
+      def fork_local
+        return unless fork
+
+        indexed(fork) || File.join(home, "CLAUDE.local.#{fork}.md")
+      end
+
       def home
         File.realpath(@input['cwd'])
       end
 
-      def indexed(fork)
-        entry = locals[/^- #{Regexp.escape(fork)}: (.+)$/, 1]
+      def indexed(key)
+        return if key.empty?
+
+        entry = locals[/^- #{Regexp.escape(key)}: (.+)$/, 1]
         File.expand_path(entry.strip, home) if entry
       end
 
