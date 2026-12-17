@@ -50,6 +50,46 @@ describe Dude::Helpers::LocalCommand do
     end
   end
 
+  context 'with a local row that names a missing user' do
+    let(:files) do
+      {
+        '.claude/sessions/1.json' => '{"sessionId":"sid","name":"silo"}',
+        'CLAUDE.local.md' => "# Locals\n\n- silo: ~nosuchuser/y\n"
+      }
+    end
+
+    def guard_status(tool_name, tool_input)
+      with_home(files) { run_guard(tool_name, tool_input) }
+      0
+    rescue SystemExit => error
+      error.status
+    end
+
+    def run_guard(tool_name, tool_input)
+      data = { 'session_id' => 'sid', 'cwd' => Dir.home }
+      data.merge!('tool_name' => tool_name, 'tool_input' => tool_input)
+      stub(STDIN).read { JSON.generate(data) }
+      sut.guard
+    end
+
+    it 'blocks a write to a local with status 2' do
+      expect(guard_status('Write', 'file_path' => 'CLAUDE.local.md')).to eq(2)
+    end
+
+    it 'warns that the local cannot be resolved' do
+      expect { guard_status('Write', 'file_path' => 'CLAUDE.local.md') }
+        .to output(/\ABlocked: cannot resolve your local: /).to_stderr
+    end
+
+    it 'allows a tool call that has no local with status 0' do
+      expect(guard_status('Bash', 'command' => 'ls')).to eq(0)
+    end
+
+    it 'prints nothing for a tool call that has no local' do
+      expect { guard_status('Bash', 'command' => 'ls') }.not_to output.to_stderr
+    end
+  end
+
   context 'with the local stack stubbed' do
     let(:line) { Object.new }
     let(:guard) { Object.new }

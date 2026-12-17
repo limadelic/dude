@@ -146,6 +146,17 @@ describe Dude::Local::Resolver do
         end
       end
 
+      context 'when the index is cut by a bare hash line' do
+        let(:root_text) do
+          "# Locals\n\n- ash: ash/CLAUDE.local.md\n#\n" \
+            "- zim: zim/CLAUDE.local.md\n"
+        end
+
+        it 'takes the fork local in the home' do
+          expect(sut.path).to eq("#{home}/CLAUDE.local.zim.md")
+        end
+      end
+
       context 'when the index key has a regex character' do
         let(:name) { 'silo ⑂ a.b' }
         let(:root_text) do

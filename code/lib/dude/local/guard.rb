@@ -6,7 +6,7 @@ module Dude
     class Guard
       SEPARATOR = /;|&&|(?<!>)\|\|?|(?<!>)&(?!>)|\n/
       REDIRECT = />>?&?\|?(.*)\z/
-      QUOTED = /'[^']*'|"[^"]*"/
+      QUOTED = /(?<!\\)'[^']*'|(?<!\\)"[^"]*"/
       INPLACE = /\A-\w*i|\A--in-place|\Ainplace\z/
       LOCAL = /\ACLAUDE\.local.*\.md\z/
       WRITERS = %w[tee mv truncate ruby node python python3]
@@ -18,18 +18,27 @@ module Dude
       end
 
       def refusal
-        own = Resolver.new(@input, @claude).path
-        target = targets.find { |path| real(path) != real(own) }
-        "Blocked: you can only write your own local: #{own}. " \
-          "Send the line to the silo that owns #{target}." if target
+        found = targets
+        return if found.empty?
+
+        blocked_by(found)
+      rescue StandardError => error
+        "Blocked: cannot resolve your local: #{error.message}"
       end
 
       private
 
+      def blocked_by(found)
+        own = Resolver.new(@input, @claude).path
+        target = found.find { |path| real(path) != real(own) }
+        "Blocked: you can only write your own local: #{own}. " \
+          "Send the line to the silo that owns #{target}." if target
+      end
+
       def targets
         paths
-          .map { |path| expand(path) }
           .select { |path| LOCAL.match?(File.basename(path)) }
+          .map { |path| expand(path) }
       end
 
       def paths

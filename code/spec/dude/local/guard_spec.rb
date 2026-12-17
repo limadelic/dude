@@ -1,6 +1,7 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/guard'
 require 'tmpdir'
+require 'etc'
 
 describe Dude::Local::Guard do
   include RR::DSL
@@ -266,6 +267,58 @@ describe Dude::Local::Guard do
 
         it 'refuses the write' do
           expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when an escaped quote hides a redirect' do
+        let(:input) { bash("echo \\'x > #{other}; echo \\'") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when an escaped double quote hides a redirect' do
+        let(:input) { bash("echo \\\"x > #{other}; echo \\\"") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command writes a local under ~user' do
+        let(:user) { Etc.getpwuid.name }
+        let(:input) { bash("echo hi > ~#{user}/kent/CLAUDE.local.md") }
+        let(:expanded) { File.expand_path("~#{user}/kent/CLAUDE.local.md") }
+
+        it 'refuses the write to the expanded path' do
+          expect(sut.refusal).to eq(blocked(expanded))
+        end
+      end
+
+      context 'when a local target names a missing user' do
+        let(:input) { bash('echo hi > ~nosuchuser/CLAUDE.local.md') }
+
+        it 'refuses the write as unresolved' do
+          expect(sut.refusal).to match(/\ABlocked: cannot resolve your local: /)
+        end
+      end
+
+      context 'when a non-local target names a missing user' do
+        let(:input) { bash('echo hi > ~nosuchuser/x.md') }
+
+        it 'allows the write' do
+          expect(sut.refusal).to be_nil
+        end
+      end
+
+      context 'when the resolver raises for a local target' do
+        let(:unresolved) { 'Blocked: cannot resolve your local: bad row' }
+
+        before { stub(resolver).path { raise ArgumentError, 'bad row' } }
+
+        it 'refuses the write as unresolved' do
+          expect(sut.refusal).to eq(unresolved)
         end
       end
 
