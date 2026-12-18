@@ -1,3 +1,4 @@
+require 'bundler'
 require 'digest'
 require 'fileutils'
 require 'open3'
@@ -78,14 +79,14 @@ module DudeGrammar
     raise "Expected '#{word}' in:\n#{plain}" unless plain.include?(word)
   end
 
-  def line_check(prefix, text)
-    found = plain.lines.any? { |line| line_match?(line, prefix, text) }
-    raise "Expected '#{prefix}' with '#{text}' in:\n#{plain}" unless found
+  def line_check(marker, text)
+    found = plain.lines.any? { |line| line_match?(line, marker, text) }
+    raise "Expected '#{marker}' with '#{text}' in:\n#{plain}" unless found
   end
 
-  def line_match?(line, prefix, text)
+  def line_match?(line, marker, text)
     folded = line.strip.downcase
-    folded.include?(prefix.downcase) && folded.include?(text.downcase)
+    folded.include?(marker.downcase) && folded.include?(text.downcase)
   end
 
   def plain
@@ -107,10 +108,9 @@ module DudeGrammar
   end
 
   def self.installed_root
-    out, status = Open3.capture2(
-      { 'BUNDLE_GEMFILE' => nil, 'RUBYOPT' => nil },
-      RbConfig.ruby, '-e', "print Gem::Specification.find_by_name('dude').gem_dir"
-    )
+    out, status = Bundler.with_unbundled_env do
+      Open3.capture2(RbConfig.ruby, '-e', "print Gem::Specification.find_by_name('dude').gem_dir")
+    end
     out if status.success?
   end
 

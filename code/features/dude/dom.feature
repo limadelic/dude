@@ -8,7 +8,7 @@ Feature: Dude dom
       | (yank) |
       | exit 0 |
 
-  Scenario: Dom rows match by prefix and text
+  Scenario: Dom rows contain the marker and the text
     * > dude dom zulu
       | zulu | zulu.widget |
       |  | zulu.gear |
