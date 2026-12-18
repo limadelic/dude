@@ -1,0 +1,24 @@
+[
+  {
+    "id": "7f1a2b3c-0021-4000-8000-000000000021",
+    "name": "bay.reed",
+    "status": "waiting",
+    "waitingFor": "permission",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/bay"
+  },
+  {
+    "id": "7f1a2b3c-0031-4000-8000-000000000031",
+    "name": "moss.pike",
+    "status": "blocked",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/moss"
+  },
+  {
+    "id": "7f1a2b3c-0041-4000-8000-000000000041",
+    "name": "bay.sand",
+    "status": "idle",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/bay"
+  }
+]
