@@ -1,11 +1,11 @@
 require_relative 'don'
+require_relative 'store'
 
 module Dude
   module Dom
     class DonName
-      def initialize(name, label, registry)
+      def initialize(name, registry)
         @name = name
-        @label = label
         @registry = registry
       end
 
@@ -24,9 +24,9 @@ module Dude
       end
 
       def claimed_don
-        return unless @label
-
-        Don.new(File.expand_path(@label)).name
+        store = Store.new(@registry)
+        dom = store.load.find { |entry| entry['name'] == @name }
+        Don.new(store.path_of(dom)).name if dom
       end
     end
   end

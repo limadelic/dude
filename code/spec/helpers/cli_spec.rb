@@ -293,6 +293,7 @@ describe Dude::Helpers::Cli do
       stub(registry).roster { roster }
       stub(Dude::Dom::Store).new { store }
       stub(store).load { [{ 'name' => 'zulu' }] }
+      stub(store).path_of { '/nowhere/zulu' }
       stub(Dude::Loops::Agents).new { agents }
       stub(agents).rows('--all') { live }
       stub(Dude::Job::Reader).new { jobs }

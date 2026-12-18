@@ -46,3 +46,19 @@ Feature: Dude dons
     * > dude don
       | Usage: dude don DOM |
       | exit 1 |
+
+  @roster:claimed
+  Scenario: A dom with no roster don takes the don its CLAUDE.md names
+    * > dude dons
+      | 🐜 | ada |
+      | 🐝 | bee |
+
+  @roster:claimed
+  Scenario: A dom with a CLAUDE.md don shows it in the dons row format
+    * > dude don ant
+      | 🐜 | ada |
+
+  @roster:claimed
+  Scenario: A dom with no CLAUDE.md don shows its own name
+    * > dude don bee
+      | 🐝 | bee |

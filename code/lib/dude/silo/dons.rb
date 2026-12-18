@@ -11,7 +11,7 @@ module Dude
       end
 
       def don(dom)
-        Dom::DonName.new(dom['name'], dom['label'], @registry).call
+        Dom::DonName.new(dom['name'], @registry).call
       end
 
       def lines(doms, rows, colors, name = nil)

@@ -63,6 +63,8 @@ describe Dude::Silo::List do
     mock(agents).rows('--all') { live }
     stub(Dude::Dom::Assignment).new { assignment }
     stub(assignment).dom_of { |row| dom_of[row['name']] }
+    stub(Dude::Dom::Store).new { store }
+    stub(store).path_of { '/fixture/zoo' }
     stub(Dude::Dom::Don).new { don }
     stub(don).name { don_name }
   end

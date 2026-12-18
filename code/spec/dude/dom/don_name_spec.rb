@@ -4,17 +4,24 @@ require_relative '../../../lib/dude/dom/don_name'
 describe Dude::Dom::DonName do
   include RR::DSL
 
-  let(:sut) { described_class.new('zoo', '~/dom/zoo🦁', registry) }
+  let(:sut) { described_class.new('zoo', registry) }
   let(:registry) { Object.new }
+  let(:store) { Object.new }
   let(:don) { Object.new }
   let(:marks) { {} }
   let(:roster) { {} }
+  let(:saved) { [zoo_entry] }
+  let(:zoo_entry) { { 'name' => 'zoo', 'path' => '~/zoo' } }
+  let(:path) { '/home/user/zoo' }
   let(:claimed) { nil }
 
   before do
     stub(registry).doms { marks }
     stub(registry).roster { roster }
-    stub(Dude::Dom::Don).new { don }
+    stub(Dude::Dom::Store).new(registry) { store }
+    stub(store).load { saved }
+    stub(store).path_of(zoo_entry) { path }
+    stub(Dude::Dom::Don).new(path) { don }
     stub(don).name { claimed }
   end
 
@@ -33,7 +40,7 @@ describe Dude::Dom::DonName do
     context 'when no silo is marked or named as the dom' do
       let(:claimed) { 'ant' }
 
-      it 'takes the don that the CLAUDE.md of the dom names' do
+      it 'takes the don that the CLAUDE.md of the dom path names' do
         expect(sut.call).to eq('ant')
       end
     end
@@ -44,8 +51,8 @@ describe Dude::Dom::DonName do
       end
     end
 
-    context 'when the dom has no label' do
-      let(:sut) { described_class.new('zoo', nil, registry) }
+    context 'when doms.json has no entry for the dom' do
+      let(:saved) { [] }
       let(:claimed) { 'ant' }
 
       it 'skips CLAUDE.md and takes the dom name' do

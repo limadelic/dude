@@ -119,7 +119,12 @@ describe Dude::Dom::Sort do
   end
 
   describe 'don' do
+    let(:store) { Object.new }
+
     before do
+      stub(Dude::Dom::Store).new { store }
+      stub(store).load { [{ 'name' => dom, 'path' => label }] }
+      stub(store).path_of { |entry| entry['path'] }
       files["#{label}/CLAUDE.md"] = "# zoo\n\n| @el | don |\n"
       job('zed', name: 'zoo.z')
       job('elk', name: 'el.k')

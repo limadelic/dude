@@ -1,0 +1,12 @@
+[
+  {
+    "name": "ant",
+    "label": "🐜 ant",
+    "path": "~/ant"
+  },
+  {
+    "name": "bee",
+    "label": "🐝 bee",
+    "path": "~/bee"
+  }
+]

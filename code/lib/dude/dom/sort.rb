@@ -23,7 +23,7 @@ module Dude
 
       def group(label, registry)
         group = Job::Reader.new.call.select { |job| under?(job[:cwd], label) }
-        don = DonName.new(@dom, label, registry).call
+        don = DonName.new(@dom, registry).call
         group.sort_by do |job|
           Rank.of(job[:name], don, created_at: job[:createdAt])
         end

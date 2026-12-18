@@ -40,6 +40,10 @@ module Dude
         abort "unknown dom: #{name}" unless known?(name)
       end
 
+      def path_of(dom)
+        File.expand_path(dom['path'] || dom['label'].gsub(EMOJI, '').strip)
+      end
+
       private
 
       def seed
@@ -56,10 +60,6 @@ module Dude
           'path' => path_of(dom),
           'don' => dom['don']
         }
-      end
-
-      def path_of(dom)
-        File.expand_path(dom['path'] || dom['label'].gsub(EMOJI, '').strip)
       end
     end
   end
