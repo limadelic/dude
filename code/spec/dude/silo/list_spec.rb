@@ -452,5 +452,22 @@ describe Dude::Silo::List do
         expect(sut.dons.split("\n")).to include("🎳 \e[9mbeta.two\e[0m")
       end
     end
+
+    context 'when a gone don has a recorded color' do
+      let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
+      let(:roster) do
+        super().merge(
+          'beta.two' => {
+            'dom' => 'beta', 'type' => 'core', 'id' => 'sid-gone'
+          }
+        )
+      end
+      let(:job_list) { [{ color: 'red', sessionId: 'sid-gone' }] }
+
+      it 'paints it struck on the background, as its dom row' do
+        expect(sut.dons.split("\n"))
+          .to include("🎳 \e[30;48;2;255;110;110m\e[9mbeta.two\e[0m")
+      end
+    end
   end
 end

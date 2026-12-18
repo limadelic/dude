@@ -21,15 +21,13 @@ module Dude
       private
 
       def line(dom, rows, colors)
-        emoji = dom['label'].to_s.scan(Dom::Store::EMOJI).join
-        "#{emoji} #{row(don(dom), rows, colors)}".strip
+        "#{Dom::Store.emoji(dom)} #{row(don(dom), rows, colors)}".strip
       end
 
       def row(name, rows, colors)
         live = rows.find { |item| item['name'] == name }
-        return colors.paint(name, nil, '9').delete_prefix(INDENT) unless live
-
-        colors.paint(name, live['sessionId']).delete_prefix(INDENT)
+        data = @registry.roster.fetch(name, {})
+        colors.roster_line(name, data, live).delete_prefix(INDENT)
       end
     end
   end

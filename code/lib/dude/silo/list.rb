@@ -38,7 +38,10 @@ module Dude
         end
       end
 
-      def dons = @dons.lines(*gather(ANY_KIND).first(2), @colors)
+      def dons
+        doms, rows, = gather(ANY_KIND)
+        @dons.lines(doms, rows, @colors)
+      end
 
       private
 
@@ -108,14 +111,8 @@ module Dude
           next unless data['dom'] == dom && kept.call(data['type'])
 
           live = rows.find { |row| row['name'] == name }
-          [name, roster_line(name, data, live)]
+          [name, @colors.roster_line(name, data, live)]
         end
-      end
-
-      def roster_line(name, data, live)
-        return @colors.paint(name, live['sessionId']) if live
-
-        @colors.paint(name, data['id'], '9')
       end
 
       def live_line(row)

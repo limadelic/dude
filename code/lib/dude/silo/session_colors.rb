@@ -19,6 +19,12 @@ module Dude
         "  #{codes.map { |code| "\e[#{code}m" }.join}#{name}\e[0m"
       end
 
+      def roster_line(name, data, live)
+        return paint(name, live['sessionId']) if live
+
+        paint(name, data['id'], '9')
+      end
+
       private
 
       def background(session_id)

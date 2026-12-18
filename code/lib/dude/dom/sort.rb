@@ -13,23 +13,20 @@ module Dude
 
       def call
         label = Label.new(@dom).call
-        group(label).each_with_index do |job, index|
+        registry = Transcript::SiloRegistry.new.tap(&:load)
+        group(label, registry).each_with_index do |job, index|
           File.write("#{job[:dir]}/order", (index + 1).to_s)
         end
       end
 
       private
 
-      def group(label)
+      def group(label, registry)
         group = Job::Reader.new.call.select { |job| under?(job[:cwd], label) }
         don = DonName.new(@dom, label, registry).call
         group.sort_by do |job|
           Rank.of(job[:name], don, created_at: job[:createdAt])
         end
-      end
-
-      def registry
-        Transcript::SiloRegistry.new.tap(&:load)
       end
 
       def under?(cwd, label)
