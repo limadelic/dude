@@ -10,7 +10,7 @@
   {
     "id": "7f1a2b3c-0031-4000-8000-000000000031",
     "name": "moss.pike",
-    "status": "blocked",
+    "status": "idle",
     "startedAt": 1796000000000,
     "cwd": "$HOME/moss"
   },
