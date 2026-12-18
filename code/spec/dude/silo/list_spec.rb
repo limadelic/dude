@@ -30,6 +30,7 @@ describe Dude::Silo::List do
       'alpha.one' => 'alpha',
       'alpha.one ⑂ fork' => 'alpha',
       'alpha ⑂ x' => 'alpha',
+      'beta ⑂ y' => 'beta',
       'gamma' => nil
     }
   end
@@ -40,6 +41,7 @@ describe Dude::Silo::List do
         'name' => 'alpha.one ⑂ fork', 'state' => 'busy', 'status' => 'stale'
       },
       { 'name' => 'beta.one', 'state' => 'waiting', 'status' => 'stale' },
+      { 'name' => 'beta ⑂ y', 'state' => 'idle', 'status' => 'stale' },
       { 'name' => 'gamma', 'state' => 'idle', 'status' => 'stale' }
     ]
   end
@@ -119,31 +121,38 @@ describe Dude::Silo::List do
         expect(sut.call).not_to include('fork')
       end
     end
+
+    context 'when a live fork is not in the roster' do
+      it 'skips it' do
+        expect(sut.call.split("\n")).not_to include("  \e[1mbeta ⑂ y\e[0m")
+      end
+    end
   end
 
-  describe '#solos' do
+  describe 'with the solo type' do
     let(:roster) do
       super().merge('alpha.solo' => { 'dom' => 'alpha', 'type' => 'solo' })
     end
     let(:dom_of) { super().merge('alpha.solo' => 'alpha') }
 
     it 'leaves out a roster core' do
-      expect(sut.solos.split("\n")).not_to include('  alpha.one')
+      expect(sut.call('solo').split("\n")).not_to include('  alpha.one')
     end
 
     it 'leaves out a roster core that is not live' do
-      expect(sut.solos.split("\n")).not_to include("  \e[9mbeta.two\e[0m")
+      expect(sut.call('solo').split("\n"))
+        .not_to include("  \e[9mbeta.two\e[0m")
     end
 
     it 'prints a live silo that is not in the roster bold' do
-      expect(sut.solos.split("\n")).to include("  \e[1mbeta.one\e[0m")
+      expect(sut.call('solo').split("\n")).to include("  \e[1mbeta.one\e[0m")
     end
 
     context 'when a dom has no rows left' do
       let(:live) { [{ 'name' => 'alpha.one', 'state' => 'idle' }] }
 
       it 'prints no header for it' do
-        expect(sut.solos.split("\n")).not_to include('🎳 beta')
+        expect(sut.call('solo').split("\n")).not_to include('🎳 beta')
       end
     end
 
@@ -151,14 +160,63 @@ describe Dude::Silo::List do
       let(:live) { [{ 'name' => 'alpha.solo', 'state' => 'idle' }] }
 
       it 'prints its name plain' do
-        expect(sut.solos.split("\n")).to include('  alpha.solo')
+        expect(sut.call('solo').split("\n")).to include('  alpha.solo')
       end
     end
 
     context 'when a roster solo is not live' do
       it 'prints its name struck through' do
-        expect(sut.solos.split("\n")).to include("  \e[9malpha.solo\e[0m")
+        expect(sut.call('solo').split("\n"))
+          .to include("  \e[9malpha.solo\e[0m")
       end
+    end
+  end
+
+  describe 'with the fork type' do
+    let(:lines) { sut.call('fork').split("\n") }
+
+    it 'prints a live roster fork plain' do
+      expect(lines).to include('  alpha.one ⑂ fork')
+    end
+
+    it 'prints a live fork not in the roster bold' do
+      expect(lines).to include("  \e[1mbeta ⑂ y\e[0m")
+    end
+
+    it 'prints a silo with no type bold' do
+      expect(lines).to include("  \e[1mbeta.one\e[0m")
+    end
+
+    it 'leaves out a roster core' do
+      expect(lines).not_to include('  alpha.one')
+    end
+
+    context 'when a roster fork is not live' do
+      let(:live) { [] }
+
+      it 'prints its name struck through' do
+        expect(lines).to include("  \e[9malpha.one ⑂ fork\e[0m")
+      end
+    end
+  end
+
+  describe 'with the core type' do
+    let(:lines) { sut.call('core').split("\n") }
+
+    it 'prints a live roster core plain' do
+      expect(lines).to include('  alpha.one')
+    end
+
+    it 'prints a roster core that is not live struck through' do
+      expect(lines).to include("  \e[9mbeta.two\e[0m")
+    end
+
+    it 'prints a silo with no type bold' do
+      expect(lines).to include("  \e[1mbeta.one\e[0m")
+    end
+
+    it 'leaves out a roster fork' do
+      expect(lines).not_to include('  alpha.one ⑂ fork')
     end
   end
 end

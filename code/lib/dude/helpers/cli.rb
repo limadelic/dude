@@ -258,7 +258,8 @@ module Dude
         require_relative '../status_line/runner'
         input = STDIN.read
         input = '{}' if input.strip.empty?
-        Dude::StatusLine::Runner.new(input, dudes: Dude::Dudes::Dudes.new.all).run
+        dudes = Dude::Dudes::Dudes.new.all
+        Dude::StatusLine::Runner.new(input, dudes: dudes).run
       end
 
       desc "pomo", "Render pomo timer"
@@ -375,19 +376,36 @@ module Dude
       end
     end
 
-    class SolosCommand < Thor
-      default_task :list
+    class TypeCommands
+      def initialize(types)
+        @types = types
+      end
 
-      desc "list", "List solos by dom"
-      def list
-        puts Dude::Silo::List.new.solos
+      def define_on(thor)
+        @types.each do |type|
+          name = "#{type}s"
+          next if thor.commands.key?(name)
+
+          define_list(thor, name, type)
+        end
+      end
+
+      private
+
+      def define_list(thor, name, type)
+        thor.desc name, "List #{type}s by dom"
+        thor.define_method(name) { puts Dude::Silo::List.new.call(type) }
       end
     end
 
     Cli.register SilosCommand, 'silos', 'silos', 'List silos by dom'
-    Cli.register SolosCommand, 'solos', 'solos', 'List solos by dom'
     Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
     Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
+
+    silo_registry = Dude::Transcript::SiloRegistry.new
+    silo_registry.load
+    types = silo_registry.roster.values.filter_map { |data| data['type'] }
+    TypeCommands.new(types.uniq).define_on(Cli)
   end
 end

@@ -19,38 +19,44 @@ module Dude
         @registry = registry
       end
 
-      def call
-        listing { |data| data['type'] != 'fork' }
-      end
-
-      def solos
-        listing { |data| data['type'] == 'solo' }
+      def call(type = nil)
+        listing { |kind| keep?(kind, type) }
       end
 
       private
 
-      def listing(&listed)
+      def keep?(kind, type)
+        type ? kind == type || kind.nil? : kind != 'fork'
+      end
+
+      def listing(&kept)
         @registry.load
         doms = @store.load
         rows = @agents.rows('--all')
-        placed = rows_by_dom(doms, unlisted(rows))
-        blocks(doms, rows, placed, listed).join("\n")
+        placed = rows_by_dom(doms, unlisted(rows, kept))
+        blocks(doms, rows, placed, kept).join("\n")
       end
 
-      def unlisted(rows)
-        rows.reject { |row| fork?(row) || @registry.roster.key?(row['name']) }
+      def unlisted(rows, kept)
+        rows.select do |row|
+          kept.call(live_kind(row)) && !@registry.roster.key?(row['name'])
+        end
       end
 
-      def blocks(doms, rows, placed, listed)
+      def live_kind(row)
+        fork?(row) ? 'fork' : nil
+      end
+
+      def blocks(doms, rows, placed, kept)
         names = rows.map { |row| row['name'] }
         headers = doms.to_h { |dom| [dom['name'], header(dom)] }
-        dom_blocks(doms, headers, names, placed, listed) +
+        dom_blocks(doms, headers, names, placed, kept) +
           unmapped_block(placed)
       end
 
-      def dom_blocks(doms, headers, names, placed, listed)
-        dom_order(doms, placed).flat_map do |dom|
-          dom_block(dom, headers, names, placed, listed)
+      def dom_blocks(doms, headers, names, placed, kept)
+        dom_order(doms, placed, kept).flat_map do |dom|
+          dom_block(dom, headers, names, placed, kept)
         end
       end
 
@@ -64,23 +70,23 @@ module Dude
         "#{dom['label'].to_s.scan(Dom::Store::EMOJI).join} #{dom['name']}".strip
       end
 
-      def dom_order(doms, placed)
-        rostered = @registry.roster.values.reject { |d| d['type'] == 'fork' }
+      def dom_order(doms, placed, kept)
+        rostered = @registry.roster.values.select { |d| kept.call(d['type']) }
         names = doms.map { |d| d['name'] }
         rostered.map { |d| d['dom'] } | (names & placed.keys)
       end
 
-      def dom_block(dom, headers, names, placed, listed)
+      def dom_block(dom, headers, names, placed, kept)
         live = placed.fetch(dom, [])
-        lines = [*roster_lines(dom, names, listed), *bold_lines(live)]
+        lines = [*roster_lines(dom, names, kept), *bold_lines(live)]
         return [] if lines.empty?
 
         [headers.fetch(dom, dom), *lines]
       end
 
-      def roster_lines(dom, names, listed)
+      def roster_lines(dom, names, kept)
         @registry.roster.filter_map do |name, data|
-          next unless data['dom'] == dom && listed.call(data)
+          next unless data['dom'] == dom && kept.call(data['type'])
 
           names.include?(name) ? "  #{name}" : "  \e[9m#{name}\e[0m"
         end
