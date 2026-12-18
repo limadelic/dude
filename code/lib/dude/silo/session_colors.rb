@@ -24,7 +24,8 @@ module Dude
         return unless session_id
 
         job = @jobs.find { |item| matches?(item, session_id) }
-        BACKGROUNDS[job&.dig(:color)]
+        code = BACKGROUNDS[job&.dig(:color)]
+        "30;#{code}" if code
       end
 
       def matches?(job, session_id)

@@ -25,8 +25,8 @@ describe Dude::Silo::SessionColors do
     context "when the job color is #{shade}" do
       let(:color) { shade }
 
-      it "paints the name with #{code}" do
-        expect(sut.paint(name, 'sid-1')).to eq(painted(code))
+      it "paints the name black on #{code}" do
+        expect(sut.paint(name, 'sid-1')).to eq(painted("30;#{code}"))
       end
     end
   end
@@ -46,14 +46,14 @@ describe Dude::Silo::SessionColors do
   end
 
   context 'with a session matched by sessionId' do
-    it 'paints the name with the job color' do
-      expect(sut.paint(name, 'sid-1')).to eq(painted('41'))
+    it 'paints the name black on the job color' do
+      expect(sut.paint(name, 'sid-1')).to eq(painted('30;41'))
     end
   end
 
   context 'with a session matched by resumeSessionId' do
-    it 'paints the name with the job color' do
-      expect(sut.paint(name, 'sid-0')).to eq(painted('41'))
+    it 'paints the name black on the job color' do
+      expect(sut.paint(name, 'sid-0')).to eq(painted('30;41'))
     end
   end
 end
