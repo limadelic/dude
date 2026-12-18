@@ -125,15 +125,27 @@ describe Dude::Helpers::Cli do
 
   describe '#dom' do
     let(:store) { Object.new }
-    let(:registry) { Dude::Helpers::REGISTRY }
+    let(:registry) { Object.new }
     let(:silo_list) { Object.new }
+    let(:dom_usage) { 'dom NAME [sort|fork ARG] [<type>s] [NAME ...]' }
 
     before do
+      stub(Dude::Helpers).registry { registry }
       stub(Dude::Dom::Store).new { store }
       stub(Dude::Silo::List).new { silo_list }
       stub(registry).doms { {} }
       stub(registry).roster { { 'alpha.solo' => { 'type' => 'solo' } } }
       stub(store).load { [{ 'name' => 'sancho' }] }
+    end
+
+    it 'prints the usage for an action it does not know' do
+      expect do
+        expect { sut.invoke(:dom, %w[sancho on]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("Usage: dude #{dom_usage}\n").to_stderr
     end
 
     context 'when the action is sort' do
@@ -234,9 +246,14 @@ describe Dude::Helpers::Cli do
   end
 
   describe 'silos' do
+    let(:registry) { Object.new }
     let(:silo_list) { Object.new }
+    let(:silos_usage) { 'silos [dom NAME] [<type>s] [NAME ...]' }
 
     before do
+      stub(Dude::Helpers).registry { registry }
+      stub(registry).doms { {} }
+      stub(registry).roster { {} }
       stub(Dude::Silo::List).new { silo_list }
       stub(silo_list).call { 'alpha' }
     end
@@ -244,6 +261,16 @@ describe Dude::Helpers::Cli do
     it 'prints the silo list' do
       expect { Dude::Helpers::SilosCommand.new.list }
         .to output("alpha\n").to_stdout
+    end
+
+    it 'prints the usage for an action it does not know' do
+      expect do
+        expect { described_class.start(%w[silos on]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("Usage: dude #{silos_usage}\n").to_stderr
     end
   end
 

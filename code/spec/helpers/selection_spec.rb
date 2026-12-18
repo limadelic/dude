@@ -4,8 +4,8 @@ require_relative '../../lib/dude/helpers/selection'
 describe Dude::Helpers::Selection do
   include RR::DSL
 
-  let(:sut) { described_class.new(syntax, words, registry) }
-  let(:syntax) { 'silos [dom NAME] [<type>s] [NAME ...]' }
+  let(:sut) { described_class.new(command, words, registry) }
+  let(:command) { 'silos' }
   let(:words) { %w[dom rec forks] }
   let(:registry) { Object.new }
   let(:store) { Object.new }
@@ -119,7 +119,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the usage is the dom syntax' do
-      let(:syntax) { 'dom NAME [sort|fork ARG] [<type>s] [NAME ...]' }
+      let(:command) { 'dom' }
       let(:words) { %w[dom rec on] }
 
       it 'prints the dom usage' do

@@ -106,11 +106,7 @@ module Dude
         return Dude::Dom::Sort.new(name).call if words.first == "sort"
         return Dude::Dom::Fork.new(name, words[1]).call if words.first == "fork"
 
-        Dude::Helpers::Selection.new(
-          'dom NAME [sort|fork ARG] [<type>s] [NAME ...]',
-          ['dom', name, *words],
-          REGISTRY
-        ).call
+        Dude::Helpers::Selection.new('dom', ['dom', name, *words], Dude::Helpers.registry).call
       rescue Dude::Dom::Unknown => e
         abort e.message
       end
@@ -388,11 +384,7 @@ module Dude
 
       desc "list", "List silos by dom, forks under their silo"
       def list(*words)
-        Dude::Helpers::Selection.new(
-          'silos [dom NAME] [<type>s] [NAME ...]',
-          words,
-          REGISTRY
-        ).call
+        Dude::Helpers::Selection.new('silos', words, Dude::Helpers.registry).call
       end
     end
 
@@ -403,6 +395,9 @@ module Dude
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
 
     REGISTRY = Dude::Transcript::SiloRegistry.new.tap(&:load)
+
+    def self.registry = REGISTRY
+
     TypeCommands.new(REGISTRY).define_on(Cli)
   end
 end

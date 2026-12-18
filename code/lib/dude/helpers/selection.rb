@@ -7,12 +7,21 @@ require_relative '../transcript/silo_registry'
 module Dude
   module Helpers
     class Selection
+      SYNTAX = {
+        'dom' => 'dom NAME [sort|fork ARG] [<type>s] [NAME ...]',
+        'silos' => 'silos [dom NAME] [<type>s] [NAME ...]'
+      }
+
       def self.types_of(registry)
         registry.roster.values.filter_map { |data| data['type'] }.uniq
       end
 
-      def initialize(syntax, words, registry)
-        @syntax = syntax
+      def self.syntax(command)
+        SYNTAX.fetch(command) { "#{command} [dom NAME] [NAME ...]" }
+      end
+
+      def initialize(command, words, registry)
+        @command = command
         @registry = registry
         types = self.class.types_of(registry)
         @selector = Dude::Silo::Selector.new(words, types)
@@ -30,7 +39,7 @@ module Dude
       private
 
       def usage
-        "Usage: dude #{@syntax}"
+        "Usage: dude #{self.class.syntax(@command)}"
       end
 
       def unknown_dom
