@@ -38,18 +38,22 @@ Feature: Dude types
       | oak |
       | (fern) |
       | (cedar) |
+      | (oak ⑂ sprout) |
       | exit 0 |
 
   Scenario: A fork name lists only that fork
     * > dude fork oak ⑂ sprout
       | oak ⑂ sprout |
       | (fern) |
+      | (oak ⑂ bloom) |
       | exit 0 |
 
   Scenario: A core name of another type fails
     * > dude core fern
+      | no core named fern |
       | exit 1 |
 
   Scenario: An unknown idol name fails
     * > dude idol nobody
+      | no idol named nobody |
       | exit 1 |

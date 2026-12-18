@@ -10,9 +10,11 @@ describe Dude::Helpers::TypeCommands do
   let(:types) { %w[fork core] }
   let(:thor) { Class.new(Thor) }
   let(:silo_list) { Object.new }
+  let(:listing) { '' }
 
   before do
     stub(Dude::Silo::List).new { silo_list }
+    stub(silo_list).call { listing }
     stub(registry).roster { types.to_h { |type| [type, { 'type' => type }] } }
   end
 
@@ -30,10 +32,9 @@ describe Dude::Helpers::TypeCommands do
 
   context 'when the type is zeta' do
     let(:types) { %w[zeta] }
+    let(:listing) { 'beta' }
 
     before do
-      stub(silo_list).call('zeta') { 'beta' }
-      stub(silo_list).call('zeta', silos: ['alpha']) { 'beta' }
       sut.define_on(thor)
     end
 
@@ -50,7 +51,6 @@ describe Dude::Helpers::TypeCommands do
     let(:types) { %w[zeta] }
 
     before do
-      stub(silo_list).call('zeta', silos: ['nobody']) { '' }
       sut.define_on(thor)
     end
 
