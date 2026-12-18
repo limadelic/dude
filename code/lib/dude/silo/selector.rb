@@ -13,7 +13,6 @@ module Dude
       def initialize(words, types)
         @types = types
         @doms, @kinds, @silos, @globs = [], [], [], []
-        @plural = false
         @usage = false
         parse(words)
       end
@@ -48,24 +47,22 @@ module Dude
       def parse(words)
         rest = words.dup
         take(rest.shift, rest) until rest.empty?
-        @usage ||= @globs.any? && !@plural
       end
 
       def take(word, rest)
         return take_dom(rest.shift) if word == 'dom'
         return take_silo(rest.shift) if word == 'silo'
         return @usage = true if VERBS.include?(word)
-        return @globs << word if word.include?('*')
 
-        take_plural(word)
+        take_plural(word, rest)
       end
 
-      def take_plural(word)
+      def take_plural(word, rest)
         kind = kind_of(word)
         return @usage = true unless kind || word == 'silos'
 
-        @plural = true
         @kinds << kind if kind
+        @globs << rest.shift if rest.first&.include?('*')
       end
 
       def kind_of(word)
