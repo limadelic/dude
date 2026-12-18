@@ -5,6 +5,7 @@ require_relative '../dom/store'
 require_relative '../transcript/silo_registry'
 require_relative '../job/reader'
 require_relative 'dons'
+require_relative 'selector'
 require_relative 'session_colors'
 
 module Dude
@@ -12,7 +13,7 @@ module Dude
     class List
       FORK_MARK = ' ⑂ '
       UNMAPPED = '❔ no dom'
-      ANY_KIND = ->(_kind) { true }
+      ANY_KIND = ->(_name, _kind) { true }
 
       def initialize(
         agents = Loops::Agents.new,
@@ -27,8 +28,10 @@ module Dude
         @dons = Dons.new(registry)
       end
 
-      def call(type = nil, dom: nil)
-        listing(dom) { |kind| type.nil? || kind == type }
+      def call(type = nil, dom: nil, names: [])
+        listing(dom) do |name, kind|
+          (type.nil? || kind == type) && Selector.named?(name, names)
+        end
       end
 
       def counts
@@ -61,7 +64,7 @@ module Dude
 
       def unlisted(rows, kept)
         rows.reject { |row| @registry.roster.key?(row['name']) }
-          .select { |row| kept.call(fork?(row) ? 'fork' : nil) }
+          .select { |row| kept.call(row['name'], fork?(row) ? 'fork' : nil) }
       end
 
       def dom_blocks(doms, rows, placed, kept, only)
@@ -79,7 +82,8 @@ module Dude
       end
 
       def dom_order(doms, placed, kept, only, rows)
-        rostered = listed(rows).values.select { |d| kept.call(d['type']) }
+        rostered = listed(rows)
+          .select { |name, d| kept.call(name, d['type']) }.values
         names = doms.map { |d| d['name'] }
         order = rostered.map { |d| d['dom'] } | (names & placed.keys)
         only ? order & [only] : order
@@ -106,7 +110,7 @@ module Dude
 
       def roster_rows(dom, rows, kept)
         listed(rows).filter_map do |name, data|
-          next unless data['dom'] == dom && kept.call(data['type'])
+          next unless data['dom'] == dom && kept.call(name, data['type'])
 
           live = rows.find { |row| row['name'] == name }
           [name, @colors.roster_line(name, data, live)]

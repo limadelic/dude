@@ -1,5 +1,5 @@
 require 'thor'
-require_relative '../silo/list'
+require_relative 'selection'
 
 module Dude
   module Helpers
@@ -20,8 +20,11 @@ module Dude
       private
 
       def define_list(thor, name, type)
+        types = @types
         thor.desc name, "List #{type}s by dom"
-        thor.define_method(name) { puts Dude::Silo::List.new.call(type) }
+        thor.define_method(name) do |*words|
+          Dude::Helpers::Selection.new([name, *words], types).call
+        end
       end
     end
   end

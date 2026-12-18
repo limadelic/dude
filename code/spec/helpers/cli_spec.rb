@@ -161,10 +161,12 @@ describe Dude::Helpers::Cli do
       expect { sut.invoke(:dom, %w[sancho]) }.to output('').to_stdout
     end
 
-    it 'exits with the usage for an unknown action' do
+    it 'prints 0 silos for a name word that matches no row' do
+      mock(silo_list).call(nil, dom: 'sancho', names: ['bogus']) { '' }
+
       expect do
-        expect { sut.invoke(:dom, %w[sancho bogus]) }.to raise_error(SystemExit)
-      end.to output("Usage: dude dom NAME [sort|fork ARG|<type>s]\n").to_stderr
+        sut.invoke(:dom, %w[sancho bogus])
+      end.to output("0 silos\n").to_stdout
     end
   end
 

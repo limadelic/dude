@@ -12,6 +12,7 @@ require_relative '../silo/report'
 require_relative '../local/line'
 require_relative '../local/guard'
 require_relative 'type_commands'
+require_relative 'selection'
 
 module Dude
   module Helpers
@@ -100,40 +101,27 @@ module Dude
     end
 
     class DomCommand < Thor
-      USAGE = 'Usage: dude dom NAME [sort|fork ARG|<type>s]'
-
       desc "dom NAME [ACTION] [ARG]", "Run an action on a dom"
-      def dom(name, action = nil, arg = nil)
-        return Dude::Dom::Sort.new(name).call if action == "sort"
-        return Dude::Dom::Fork.new(name, arg).call if action == "fork"
+      def dom(name, *words)
+        return Dude::Dom::Sort.new(name).call if words.first == "sort"
+        return Dude::Dom::Fork.new(name, words[1]).call if words.first == "fork"
 
-        silos(name, action)
+        silos(name, words)
       rescue Dude::Dom::Unknown => e
         abort e.message
       end
 
       private
 
-      def silos(name, action)
+      def silos(name, words)
         abort "unknown dom: #{name}" unless known?(name)
-        type = type_of(action)
-        abort USAGE if action && type.nil?
 
-        text = Dude::Silo::List.new.call(type, dom: name)
-        puts text unless text.empty?
+        Dude::Helpers::Selection.new(['dom', name, *words]).call
       end
 
       def known?(name)
         Dude::Dom::Store.new.load.any? { |dom| dom['name'] == name } ||
           registry.doms.key?(name)
-      end
-
-      def type_of(action)
-        types.find { |type| "#{type}s" == action }
-      end
-
-      def types
-        registry.roster.values.filter_map { |data| data['type'] }.uniq
       end
 
       def registry
@@ -412,8 +400,8 @@ module Dude
       default_task :list
 
       desc "list", "List silos by dom, forks under their silo"
-      def list
-        puts Dude::Silo::List.new.call
+      def list(*words)
+        Dude::Helpers::Selection.new(words).call
       end
     end
 

@@ -400,6 +400,30 @@ describe Dude::Silo::List do
     end
   end
 
+  describe 'with name words' do
+    let(:live) do
+      [
+        { 'name' => 'silo ⑂ nag', 'state' => 'idle' },
+        { 'name' => 'dude.nag', 'state' => 'idle' },
+        { 'name' => 'elle.one', 'state' => 'idle' }
+      ]
+    end
+
+    it 'keeps the rows that have the word as a segment' do
+      expect(sut.call(names: ['nag']).split("\n"))
+        .to eq(["❔ no dom", "  \e[1msilo ⑂ nag\e[0m", "  \e[1mdude.nag\e[0m"])
+    end
+
+    it 'leaves out a row that has the word only as a prefix' do
+      expect(sut.call(names: ['el'])).to eq('')
+    end
+
+    it 'keeps only the rows that have every word' do
+      expect(sut.call(names: %w[silo nag]).split("\n"))
+        .to eq(["❔ no dom", "  \e[1msilo ⑂ nag\e[0m"])
+    end
+  end
+
   describe '#counts' do
     it 'counts the rows each dom listing prints, gone cores included' do
       expect(sut.counts).to eq('beta' => 3, 'alpha' => 2, 'delta' => 0)
