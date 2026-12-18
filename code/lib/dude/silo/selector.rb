@@ -2,18 +2,18 @@ module Dude
   module Silo
     class Selector
       VERBS = %w[on off wake sort]
-      SEGMENTS = /[.⑂\s]+/
 
-      def self.named?(name, words)
-        segments = name.split(SEGMENTS)
-        words.all? { |word| segments.include?(word) }
+      def self.kept?(name, silos, globs)
+        (silos.empty? || silos.include?(name)) &&
+          globs.all? { |glob| File.fnmatch(glob, name) }
       end
 
-      attr_reader :names, :doms
+      attr_reader :silos, :globs, :doms
 
       def initialize(words, types)
         @types = types
-        @doms, @kinds, @names = [], [], []
+        @doms, @kinds, @silos, @globs = [], [], [], []
+        @plural = false
         @usage = false
         parse(words)
       end
@@ -26,6 +26,10 @@ module Dude
         @doms.uniq.size > 1 || @kinds.uniq.size > 1
       end
 
+      def filtered?
+        @silos.any? || @globs.any?
+      end
+
       def dom
         @doms.first
       end
@@ -35,7 +39,8 @@ module Dude
       end
 
       def options
-        { dom: dom, names: names }.reject { |_, value| Array(value).empty? }
+        { dom: dom, silos: silos, globs: globs }.compact
+          .reject { |_, value| value.empty? }
       end
 
       private
@@ -43,14 +48,24 @@ module Dude
       def parse(words)
         rest = words.dup
         take(rest.shift, rest) until rest.empty?
+        @usage ||= @globs.any? && !@plural
       end
 
       def take(word, rest)
         return take_dom(rest.shift) if word == 'dom'
+        return take_silo(rest.shift) if word == 'silo'
         return @usage = true if VERBS.include?(word)
+        return @globs << word if word.include?('*')
 
+        take_plural(word)
+      end
+
+      def take_plural(word)
         kind = kind_of(word)
-        kind ? @kinds << kind : @names << word
+        return @usage = true unless kind || word == 'silos'
+
+        @plural = true
+        @kinds << kind if kind
       end
 
       def kind_of(word)
@@ -61,6 +76,12 @@ module Dude
         return @usage = true if name.nil? || VERBS.include?(name)
 
         @doms << name
+      end
+
+      def take_silo(name)
+        return @usage = true if name.nil? || VERBS.include?(name)
+
+        @silos << name
       end
     end
   end

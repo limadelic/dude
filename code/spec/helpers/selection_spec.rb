@@ -9,6 +9,7 @@ describe Dude::Helpers::Selection do
   let(:words) { %w[dom rec forks] }
   let(:registry) { Object.new }
   let(:store) { Object.new }
+  let(:agents) { Object.new }
   let(:silo_list) { Object.new }
   let(:listing) { '' }
 
@@ -19,6 +20,8 @@ describe Dude::Helpers::Selection do
     stub(registry).doms { { 'sun' => {} } }
     stub(Dude::Dom::Store).new { store }
     stub(store).load { [{ 'name' => 'rec' }] }
+    stub(Dude::Loops::Agents).new { agents }
+    stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
     stub(Dude::Silo::List).new { silo_list }
     stub(silo_list).call { listing }
   end
@@ -41,16 +44,16 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when a name word matches no row' do
-      let(:words) { %w[zzz] }
+    context 'when a glob matches no row' do
+      let(:words) { %w[silos *zzz] }
 
       it 'prints 0 silos' do
         expect { sut.call }.to output("0 silos\n").to_stdout
       end
     end
 
-    context 'when a name word matches a row' do
-      let(:words) { %w[nag] }
+    context 'when a silo is named exactly' do
+      let(:words) { %w[silo nag] }
       let(:listing) { 'silo ⑂ nag' }
 
       it 'prints the rows without a count' do
@@ -58,19 +61,54 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when a type and a name word are given' do
-      let(:words) { %w[forks nag] }
+    context 'when a glob is given after the plural' do
+      let(:words) { %w[silos kent*] }
 
       before do
-        mock(silo_list).call('fork', names: ['nag']) { 'silo ⑂ nag' }
+        mock(silo_list).call(nil, globs: ['kent*']) { 'dude.kent' }
       end
 
-      it 'prints the fork rows with the name' do
+      it 'prints only the rows the glob matches' do
+        expect { sut.call }.to output("dude.kent\n").to_stdout
+      end
+    end
+
+    context 'when a type, a dom and a glob are given' do
+      let(:words) { %w[dom rec forks *kent] }
+
+      before do
+        mock(silo_list).call('fork', dom: 'rec', globs: ['*kent']) do
+          'rec ⑂ kent'
+        end
+      end
+
+      it 'prints the fork rows of the dom that match' do
+        expect { sut.call }.to output("rec ⑂ kent\n").to_stdout
+      end
+    end
+
+    context 'when a type and a silo are given' do
+      let(:words) { %w[forks silo nag] }
+
+      before do
+        mock(silo_list).call('fork', silos: ['nag']) { 'silo ⑂ nag' }
+      end
+
+      it 'prints the fork rows with the silo' do
         expect { sut.call }.to output("silo ⑂ nag\n").to_stdout
       end
     end
 
     context 'when the dom and type match no row' do
+      let(:listing) { '' }
+
+      it 'prints nothing' do
+        expect { sut.call }.to output('').to_stdout
+      end
+    end
+
+    context 'when the dom and a silo match no row' do
+      let(:words) { %w[dom rec silo nag] }
       let(:listing) { '' }
 
       it 'prints nothing' do
@@ -86,11 +124,11 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when two different doms and a name word are given' do
-      let(:words) { %w[dom rec dom sun nag] }
+    context 'when two different doms and a silo are given' do
+      let(:words) { %w[dom rec dom sun silo nag] }
 
-      it 'prints 0 silos' do
-        expect { sut.call }.to output("0 silos\n").to_stdout
+      it 'prints nothing' do
+        expect { sut.call }.to output('').to_stdout
       end
     end
 
@@ -118,6 +156,30 @@ describe Dude::Helpers::Selection do
       end
     end
 
+    context 'when the silo is unknown' do
+      let(:words) { %w[silo nope] }
+
+      it 'exits 1 naming the silo' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("unknown silo: nope\n").to_stderr
+      end
+    end
+
+    context 'when a bare word follows the plural' do
+      let(:words) { %w[silos kent] }
+
+      it 'exits 1 with the usage' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output(/\AUsage: dude silos /).to_stderr
+      end
+    end
+
     context 'when the usage is the dom syntax' do
       let(:command) { 'dom' }
       let(:words) { %w[dom rec on] }
@@ -131,7 +193,7 @@ describe Dude::Helpers::Selection do
 
     %w[on off wake sort].each do |verb|
       context "when the word #{verb} is given" do
-        let(:words) { ['nag', verb] }
+        let(:words) { ['silos', verb] }
 
         it 'exits 1 with the usage' do
           expect do

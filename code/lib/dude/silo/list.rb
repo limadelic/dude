@@ -28,9 +28,9 @@ module Dude
         @dons = Dons.new(registry)
       end
 
-      def call(type = nil, dom: nil, names: [])
+      def call(type = nil, dom: nil, silos: [], globs: [])
         listing(dom) do |name, kind|
-          (type.nil? || kind == type) && Selector.named?(name, names)
+          (type.nil? || kind == type) && Selector.kept?(name, silos, globs)
         end
       end
 

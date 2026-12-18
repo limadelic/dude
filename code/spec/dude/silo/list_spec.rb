@@ -399,7 +399,7 @@ describe Dude::Silo::List do
     end
   end
 
-  describe 'with name words' do
+  describe 'with name filters' do
     let(:live) do
       [
         { 'name' => 'silo ⑂ nag', 'state' => 'idle' },
@@ -408,17 +408,22 @@ describe Dude::Silo::List do
       ]
     end
 
-    it 'keeps the rows that have the word as a segment' do
-      expect(sut.call(names: ['nag']).split("\n"))
-        .to eq(["❔ no dom", "  \e[1msilo ⑂ nag\e[0m", "  \e[1mdude.nag\e[0m"])
+    it 'keeps the rows that match the glob' do
+      expect(sut.call(globs: ['dude*']).split("\n"))
+        .to eq(["❔ no dom", "  \e[1mdude.nag\e[0m"])
     end
 
-    it 'leaves out a row that has the word only as a prefix' do
-      expect(sut.call(names: ['el'])).to eq('')
+    it 'leaves out a row that the glob does not match' do
+      expect(sut.call(globs: ['zz*'])).to eq('')
     end
 
-    it 'keeps only the rows that have every word' do
-      expect(sut.call(names: %w[silo nag]).split("\n"))
+    it 'keeps only the row with the exact silo name' do
+      expect(sut.call(silos: ['silo ⑂ nag']).split("\n"))
+        .to eq(["❔ no dom", "  \e[1msilo ⑂ nag\e[0m"])
+    end
+
+    it 'keeps only the rows that match every filter' do
+      expect(sut.call(globs: %w[*silo* *nag]).split("\n"))
         .to eq(["❔ no dom", "  \e[1msilo ⑂ nag\e[0m"])
     end
   end

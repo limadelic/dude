@@ -8,8 +8,8 @@ module Dude
   module Helpers
     class Selection
       SYNTAX = {
-        'dom' => 'dom NAME [sort|fork ARG] [<type>s] [NAME ...]',
-        'silos' => 'silos [dom NAME] [<type>s] [NAME ...]'
+        'dom' => 'dom NAME [sort|fork ARG] [silo NAME] [<type>s [GLOB]]',
+        'silos' => 'silos [GLOB] [dom NAME] [silo NAME] [<type>s [GLOB]]'
       }
 
       def self.types_of(registry)
@@ -17,7 +17,7 @@ module Dude
       end
 
       def self.syntax(command)
-        SYNTAX.fetch(command) { "#{command} [dom NAME] [NAME ...]" }
+        SYNTAX.fetch(command) { "#{command} [GLOB] [dom NAME] [silo NAME]" }
       end
 
       def initialize(command, words, registry)
@@ -29,8 +29,7 @@ module Dude
 
       def call
         abort usage if @selector.usage?
-        unknown = unknown_dom
-        abort "unknown dom: #{unknown}" if unknown
+        check_names
 
         text = rows
         puts text unless text.empty? && @selector.dom
@@ -40,6 +39,13 @@ module Dude
 
       def usage
         "Usage: dude #{self.class.syntax(@command)}"
+      end
+
+      def check_names
+        unknown = unknown_dom
+        abort "unknown dom: #{unknown}" if unknown
+        unknown = unknown_silo
+        abort "unknown silo: #{unknown}" if unknown
       end
 
       def unknown_dom
@@ -53,9 +59,20 @@ module Dude
         names | @registry.doms.keys
       end
 
+      def unknown_silo
+        return if @selector.silos.empty?
+
+        (@selector.silos - known_silos).first
+      end
+
+      def known_silos
+        names = Dude::Loops::Agents.new.rows('--all').map { |row| row['name'] }
+        names | @registry.roster.keys
+      end
+
       def rows
         text = @selector.contradictory? ? '' : listing
-        text.empty? && @selector.names.any? ? '0 silos' : text
+        text.empty? && @selector.filtered? && !@selector.dom ? '0 silos' : text
       end
 
       def listing

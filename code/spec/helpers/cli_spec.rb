@@ -127,7 +127,7 @@ describe Dude::Helpers::Cli do
     let(:store) { Object.new }
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
-    let(:dom_usage) { 'dom NAME [sort|fork ARG] [<type>s] [NAME ...]' }
+    let(:dom_usage) { 'dom NAME [sort|fork ARG] [silo NAME] [<type>s [GLOB]]' }
 
     before do
       stub(Dude::Helpers).registry { registry }
@@ -203,15 +203,15 @@ describe Dude::Helpers::Cli do
       end
     end
 
-    context 'when a name word matches no row' do
+    context 'when a glob matches no row' do
       before do
-        mock(silo_list).call(nil, dom: 'sancho', names: ['bogus']) { '' }
+        mock(silo_list).call(nil, dom: 'sancho', globs: ['bogus*']) { '' }
       end
 
-      it 'prints 0 silos' do
+      it 'prints nothing' do
         expect do
-          sut.invoke(:dom, %w[sancho bogus])
-        end.to output("0 silos\n").to_stdout
+          sut.invoke(:dom, %w[sancho silos bogus*])
+        end.to output('').to_stdout
       end
     end
   end
@@ -248,7 +248,7 @@ describe Dude::Helpers::Cli do
   describe 'silos' do
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
-    let(:silos_usage) { 'silos [dom NAME] [<type>s] [NAME ...]' }
+    let(:silos_usage) { 'silos [GLOB] [dom NAME] [silo NAME] [<type>s [GLOB]]' }
 
     before do
       stub(Dude::Helpers).registry { registry }
@@ -282,6 +282,7 @@ describe Dude::Helpers::Cli do
 
     describe 'type command usage' do
       let(:registry) { Object.new }
+      let(:forks_usage) { 'forks [GLOB] [dom NAME] [silo NAME]' }
 
       before do
         stub(registry).roster { { 'alpha' => { 'type' => 'fork' } } }
@@ -295,7 +296,7 @@ describe Dude::Helpers::Cli do
               expect(error.status).to eq(1)
             end
           )
-        end.to output("Usage: dude forks [dom NAME] [NAME ...]\n").to_stderr
+        end.to output("Usage: dude #{forks_usage}\n").to_stderr
       end
     end
   end

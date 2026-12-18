@@ -37,11 +37,68 @@ describe Dude::Silo::Selector do
     end
   end
 
-  context 'when a name word is given' do
-    let(:words) { %w[nag] }
+  context 'when a silo is given by its exact name' do
+    let(:words) { %w[silo nag] }
 
     it 'keeps the name in the options' do
-      expect(sut.options).to eq(names: ['nag'])
+      expect(sut.options).to eq(silos: ['nag'])
+    end
+  end
+
+  context 'when a glob follows a plural' do
+    let(:words) { %w[silos *kent] }
+
+    it 'keeps the glob in the options' do
+      expect(sut.options).to eq(globs: ['*kent'])
+    end
+  end
+
+  context 'when a glob follows a type' do
+    let(:words) { %w[forks dom rec *kent*] }
+
+    it 'keeps the glob and the dom' do
+      expect(sut.options).to eq(dom: 'rec', globs: ['*kent*'])
+    end
+  end
+
+  context 'when a bare word is given' do
+    let(:words) { %w[silos nag] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
+  context 'when a word without a star follows a type' do
+    let(:words) { %w[forks nag] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
+  context 'when a glob comes with no plural' do
+    let(:words) { %w[dom rec *kent] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
+  context 'when the silo has no name' do
+    let(:words) { %w[silo] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
+  context 'when the filters come in another order' do
+    let(:words) { %w[silo nag dom rec] }
+    let(:other) { described_class.new(%w[dom rec silo nag], types) }
+
+    it 'keeps the same options' do
+      expect(sut.options).to eq(other.options)
     end
   end
 
@@ -63,7 +120,7 @@ describe Dude::Silo::Selector do
 
   %w[on off wake].each do |verb|
     context "when the word is #{verb}" do
-      let(:words) { ['nag', verb] }
+      let(:words) { ['silos', verb] }
 
       it 'is a usage' do
         expect(sut.usage?).to be true
@@ -71,21 +128,21 @@ describe Dude::Silo::Selector do
     end
   end
 
-  describe '.named?' do
-    it 'matches a fork name with the word as a segment' do
-      expect(described_class.named?('silo ⑂ nag', ['nag'])).to be true
+  describe '.kept?' do
+    it 'keeps a name that matches the glob' do
+      expect(described_class.kept?('dude.kent', [], ['*kent'])).to be true
     end
 
-    it 'matches a dotted name with the word as a segment' do
-      expect(described_class.named?('dude.nag', ['nag'])).to be true
+    it 'leaves out a name that does not match the glob' do
+      expect(described_class.kept?('dude.nag', [], ['*kent'])).to be false
     end
 
-    it 'does not match a word that is only a prefix of a segment' do
-      expect(described_class.named?('elle', ['el'])).to be false
+    it 'keeps only the exact silo name' do
+      expect(described_class.kept?('nag ⑂ x', ['nag'], [])).to be false
     end
 
-    it 'matches only when every word is a segment' do
-      expect(described_class.named?('silo ⑂ nag', %w[silo el])).to be false
+    it 'keeps the exact silo name' do
+      expect(described_class.kept?('nag', ['nag'], [])).to be true
     end
   end
 end

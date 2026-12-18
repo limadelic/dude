@@ -384,7 +384,7 @@ module Dude
 
       desc "list", "List silos by dom, forks under their silo"
       def list(*words)
-        Dude::Helpers::Selection.new('silos', words, Dude::Helpers.registry).call
+        Dude::Helpers::Selection.new('silos', ['silos', *words], Dude::Helpers.registry).call
       end
     end
 
