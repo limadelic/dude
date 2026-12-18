@@ -378,7 +378,7 @@ module Dude
     class SolosCommand < Thor
       default_task :list
 
-      desc "list", "List solos by dom: silos with no fork"
+      desc "list", "List solos by dom"
       def list
         puts Dude::Silo::List.new.solos
       end

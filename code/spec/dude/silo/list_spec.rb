@@ -4,10 +4,9 @@ require_relative '../../../lib/dude/silo/list'
 describe Dude::Silo::List do
   include RR::DSL
 
-  let(:sut) { described_class.new(agents, store, dom_list, registry) }
+  let(:sut) { described_class.new(agents, store, registry) }
   let(:agents) { Object.new }
   let(:store) { Object.new }
-  let(:dom_list) { Object.new }
   let(:registry) { Object.new }
   let(:assignment) { Object.new }
   let(:doms) do
@@ -17,7 +16,6 @@ describe Dude::Silo::List do
       { 'name' => 'delta', 'label' => '~/dom/delta🌊' }
     ]
   end
-  let(:dom_lines) { "beta  -  1  ~/dom/beta\nalpha  1  2  ~/dom/alpha" }
   let(:roster) do
     {
       'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' },
@@ -50,7 +48,6 @@ describe Dude::Silo::List do
     stub(registry).load
     stub(registry).roster { roster }
     stub(store).load { doms }
-    stub(dom_list).call(live) { dom_lines }
     mock(agents).rows('--all') { live }
     stub(Dude::Dom::Assignment).new { assignment }
     stub(assignment).dom_of { |row| dom_of[row['name']] }
@@ -125,47 +122,42 @@ describe Dude::Silo::List do
   end
 
   describe '#solos' do
-    let(:solo_lines) { "beta  1  1  ~/dom/beta\nalpha  0  0  ~/dom/alpha" }
+    let(:roster) do
+      super().merge('alpha.solo' => { 'dom' => 'alpha', 'type' => 'solo' })
+    end
+    let(:dom_of) { super().merge('alpha.solo' => 'alpha') }
 
-    before { stub(dom_list).call { solo_lines } }
-
-    it 'leaves out a silo that has a live fork' do
-      expect(sut.solos.split("\n")).not_to include('  alpha.one  idle')
+    it 'leaves out a roster core' do
+      expect(sut.solos.split("\n")).not_to include('  alpha.one')
     end
 
-    it 'skips a dom with no solos' do
-      expect(sut.solos.split("\n")).not_to include('alpha  0  0  ~/dom/alpha')
+    it 'leaves out a roster core that is not live' do
+      expect(sut.solos.split("\n")).not_to include("  \e[9mbeta.two\e[0m")
     end
 
-    it 'counts only the solos on each dom line' do
-      mock(dom_list).call(live.last(2)) { solo_lines }
-
-      expect(sut.solos.split("\n")).to include('beta  1  1  ~/dom/beta')
+    it 'prints a live silo that is not in the roster bold' do
+      expect(sut.solos.split("\n")).to include("  \e[1mbeta.one\e[0m")
     end
 
-    context 'when a fork has no live parent' do
-      let(:live) do
-        [
-          { 'name' => 'alpha ⑂ x', 'state' => 'busy', 'status' => 'stale' },
-          { 'name' => 'beta.one', 'state' => 'waiting', 'status' => 'stale' }
-        ]
-      end
+    context 'when a dom has no rows left' do
+      let(:live) { [{ 'name' => 'alpha.one', 'state' => 'idle' }] }
 
-      it 'leaves out the orphan fork' do
-        expect(sut.solos.split("\n")).not_to include('  alpha ⑂ x  busy')
+      it 'prints no header for it' do
+        expect(sut.solos.split("\n")).not_to include('🎳 beta')
       end
     end
 
-    context 'when a fork name only starts with a silo name' do
-      let(:live) do
-        [
-          { 'name' => 'al ⑂ x', 'state' => 'busy', 'status' => 'stale' },
-          { 'name' => 'alpha', 'state' => 'idle', 'status' => 'stale' }
-        ]
-      end
+    context 'when a roster solo is live' do
+      let(:live) { [{ 'name' => 'alpha.solo', 'state' => 'idle' }] }
 
-      it 'keeps the silo that has no fork' do
-        expect(sut.solos.split("\n")).to include('  alpha  idle')
+      it 'prints its name plain' do
+        expect(sut.solos.split("\n")).to include('  alpha.solo')
+      end
+    end
+
+    context 'when a roster solo is not live' do
+      it 'prints its name struck through' do
+        expect(sut.solos.split("\n")).to include("  \e[9malpha.solo\e[0m")
       end
     end
   end
