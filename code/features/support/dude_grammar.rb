@@ -55,9 +55,16 @@ module DudeGrammar
   def row_check(row)
     case row.size
     when 1 then cell_check(row[0])
-    when 2 then line_check(row[0], row[1])
+    when 2 then pair_check(row[0], row[1])
     else raise "Expected 1 or 2 columns, got #{row.size}: #{row.inspect}"
     end
+  end
+
+  def pair_check(first, second)
+    negative = first[NEGATIVE, 1]
+    return absent_check(negative) if negative && second.empty?
+
+    line_check(first, second)
   end
 
   def cell_check(cell)

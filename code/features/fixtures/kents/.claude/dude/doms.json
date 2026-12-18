@@ -1,0 +1,14 @@
+[
+  {
+    "name": "dude",
+    "label": "🎳 dude",
+    "path": "~/dude",
+    "don": "dude"
+  },
+  {
+    "name": "rec",
+    "label": "🔴 rec",
+    "path": "~/rec",
+    "don": "rec"
+  }
+]
