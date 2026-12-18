@@ -78,6 +78,36 @@ describe Dude::Dom::Store do
     end
   end
 
+  describe '#saved' do
+    context 'when doms.json exists' do
+      before do
+        stub(File).exist?(path) { true }
+        stub(JSON).load_file(path) { saved }
+      end
+
+      it 'returns the saved doms' do
+        expect(sut.saved).to eq(saved)
+      end
+    end
+
+    context 'when doms.json is missing' do
+      before do
+        stub(File).exist?(path) { false }
+        dont_allow(registry).load
+        dont_allow(File).write
+      end
+
+      it 'returns no doms' do
+        expect(sut.saved).to eq([])
+      end
+
+      it 'creates no file' do
+        sut.saved
+        RR.verify
+      end
+    end
+  end
+
   describe '#known?' do
     before do
       stub(File).exist?(path) { true }

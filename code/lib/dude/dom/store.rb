@@ -28,6 +28,10 @@ module Dude
         seed
       end
 
+      def saved
+        File.exist?(@path) ? JSON.load_file(@path) : []
+      end
+
       def names
         load.map { |dom| dom['name'] } | @registry.doms.keys
       end

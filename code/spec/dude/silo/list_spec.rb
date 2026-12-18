@@ -56,6 +56,7 @@ describe Dude::Silo::List do
     stub(registry).roster { roster }
     stub(registry).doms { marks }
     stub(store).load { doms }
+    stub(store).saved { doms }
     stub(jobs).call do
       reads << :read
       job_list

@@ -19,7 +19,7 @@ describe Dude::Dom::DonName do
     stub(registry).doms { marks }
     stub(registry).roster { roster }
     stub(Dude::Dom::Store).new(registry) { store }
-    stub(store).load { saved }
+    stub(store).saved { saved }
     stub(store).path_of(zoo_entry) { path }
     stub(Dude::Dom::Don).new(path) { don }
     stub(don).name { claimed }
@@ -35,6 +35,21 @@ describe Dude::Dom::DonName do
     it 'takes the silo with the dom name when silos.json marks none' do
       roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
       expect(sut.call).to eq('zoo')
+    end
+
+    context 'when a roster don exists and CLAUDE.md claims another' do
+      let(:claimed) { 'ant' }
+
+      it 'takes the don that silos.json marks on the dom' do
+        marks['zoo'] = { 'don' => 'yak' }
+        roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
+        expect(sut.call).to eq('yak')
+      end
+
+      it 'takes the silo with the dom name over the CLAUDE.md don' do
+        roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
+        expect(sut.call).to eq('zoo')
+      end
     end
 
     context 'when no silo is marked or named as the dom' do
