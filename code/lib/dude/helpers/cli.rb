@@ -106,7 +106,11 @@ module Dude
         return Dude::Dom::Sort.new(name).call if words.first == "sort"
         return Dude::Dom::Fork.new(name, words[1]).call if words.first == "fork"
 
-        Dude::Helpers::Selection.new('dom', ['dom', name, *words]).call
+        Dude::Helpers::Selection.new(
+          'dom NAME [sort|fork ARG] [<type>s] [NAME ...]',
+          ['dom', name, *words],
+          REGISTRY
+        ).call
       rescue Dude::Dom::Unknown => e
         abort e.message
       end
@@ -384,7 +388,11 @@ module Dude
 
       desc "list", "List silos by dom, forks under their silo"
       def list(*words)
-        Dude::Helpers::Selection.new('silos', words).call
+        Dude::Helpers::Selection.new(
+          'silos [dom NAME] [<type>s] [NAME ...]',
+          words,
+          REGISTRY
+        ).call
       end
     end
 
@@ -394,6 +402,7 @@ module Dude
     Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
 
-    TypeCommands.new(Dude::Transcript::SiloRegistry.new.tap(&:load)).define_on(Cli)
+    REGISTRY = Dude::Transcript::SiloRegistry.new.tap(&:load)
+    TypeCommands.new(REGISTRY).define_on(Cli)
   end
 end

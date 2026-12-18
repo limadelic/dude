@@ -11,15 +11,11 @@ module Dude
         registry.roster.values.filter_map { |data| data['type'] }.uniq
       end
 
-      def initialize(command, words, registry = self.class.roster)
-        @command = command
+      def initialize(syntax, words, registry)
+        @syntax = syntax
         @registry = registry
         types = self.class.types_of(registry)
         @selector = Dude::Silo::Selector.new(words, types)
-      end
-
-      def self.roster
-        Dude::Transcript::SiloRegistry.new.tap(&:load)
       end
 
       def call
@@ -34,7 +30,7 @@ module Dude
       private
 
       def usage
-        "Usage: dude #{@command} [dom NAME] [<type>s] [NAME ...]"
+        "Usage: dude #{@syntax}"
       end
 
       def unknown_dom

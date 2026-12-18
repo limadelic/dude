@@ -4,7 +4,8 @@ require_relative '../../lib/dude/helpers/selection'
 describe Dude::Helpers::Selection do
   include RR::DSL
 
-  let(:sut) { described_class.new('silos', words, registry) }
+  let(:sut) { described_class.new(syntax, words, registry) }
+  let(:syntax) { 'silos [dom NAME] [<type>s] [NAME ...]' }
   let(:words) { %w[dom rec forks] }
   let(:registry) { Object.new }
   let(:store) { Object.new }
@@ -102,6 +103,29 @@ describe Dude::Helpers::Selection do
             expect(error.status).to eq(1)
           end
         end.to output("unknown dom: nope\n").to_stderr
+      end
+    end
+
+    context 'when a type comes before an unknown dom' do
+      let(:words) { %w[forks dom nope] }
+
+      it 'exits 1 naming the dom' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("unknown dom: nope\n").to_stderr
+      end
+    end
+
+    context 'when the usage is the dom syntax' do
+      let(:syntax) { 'dom NAME [sort|fork ARG] [<type>s] [NAME ...]' }
+      let(:words) { %w[dom rec on] }
+
+      it 'prints the dom usage' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit)
+        end.to output(/\AUsage: dude dom NAME /).to_stderr
       end
     end
 

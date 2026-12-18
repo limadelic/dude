@@ -25,21 +25,26 @@ describe Dude::Helpers::Cli do
       )
     end
 
-    it 'exits with code 1 on failure' do
-      stub(tcr_instance).run { false }
+    context 'when the run fails' do
+      before { stub(tcr_instance).run { false } }
 
-      expect { sut.invoke(:tcr, %w[file.rb]) }.to(
-        raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      )
+      it 'exits with code 1 on failure' do
+        expect { sut.invoke(:tcr, %w[file.rb]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end
     end
 
-    it 'passes files to Tcr' do
-      files = %w[lib/foo.rb]
-      mock(Dude::Dudes::Tcr).new(files) { tcr_instance }
+    context 'when given files' do
+      let(:files) { %w[lib/foo.rb] }
 
-      expect { sut.invoke(:tcr, files) }.to raise_error(SystemExit)
+      before { mock(Dude::Dudes::Tcr).new(files) { tcr_instance } }
+
+      it 'passes files to Tcr' do
+        expect { sut.invoke(:tcr, files) }.to raise_error(SystemExit)
+      end
     end
   end
 
@@ -49,18 +54,22 @@ describe Dude::Helpers::Cli do
       stub(dudes).current { dude }
     end
 
-    it 'calls reply on current dude with to and msg' do
-      mock(dude).reply(to: 'sender', msg: 'hello back')
+    context 'when a dude is running' do
+      before { mock(dude).reply(to: 'sender', msg: 'hello back') }
 
-      sut.invoke(:reply, ['sender', 'hello back'])
+      it 'calls reply on current dude with to and msg' do
+        sut.invoke(:reply, ['sender', 'hello back'])
+      end
     end
 
-    it 'raises error when no dude is running' do
-      stub(dudes).current { nil }
+    context 'when no dude is running' do
+      before { stub(dudes).current { nil } }
 
-      expect { sut.invoke(:reply, ['sender', 'hello']) }.to raise_error(
-        'No dude running'
-      )
+      it 'raises error when no dude is running' do
+        expect { sut.invoke(:reply, ['sender', 'hello']) }.to raise_error(
+          'No dude running'
+        )
+      end
     end
   end
 
@@ -71,26 +80,32 @@ describe Dude::Helpers::Cli do
       stub(pub_instance).pub { 'myicon' }
     end
 
-    it 'calls Pub.new with current working directory' do
-      mock(Dude::Dudes::Pub).new(target: '/proj') { pub_instance }
+    context 'when Pub is created for the working directory' do
+      before { mock(Dude::Dudes::Pub).new(target: '/proj') { pub_instance } }
 
-      sut.invoke(:pub, ['myicon'])
+      it 'calls Pub.new with current working directory' do
+        sut.invoke(:pub, ['myicon'])
+      end
     end
 
-    it 'calls pub method with name argument' do
-      mock(pub_instance).pub('/proj', 'myicon') { 'myicon' }
+    context 'when a name is given' do
+      before { mock(pub_instance).pub('/proj', 'myicon') { 'myicon' } }
 
-      sut.invoke(:pub, ['myicon'])
+      it 'calls pub method with name argument' do
+        sut.invoke(:pub, ['myicon'])
+      end
     end
 
     it 'prints the returned name' do
       expect { sut.invoke(:pub, ['myicon']) }.to output("myicon\n").to_stdout
     end
 
-    it 'uses nil as default name when not provided' do
-      mock(pub_instance).pub('/proj', nil) { '/proj' }
+    context 'when no name is given' do
+      before { mock(pub_instance).pub('/proj', nil) { '/proj' } }
 
-      sut.invoke(:pub, [])
+      it 'uses nil as default name' do
+        sut.invoke(:pub, [])
+      end
     end
   end
 
@@ -99,54 +114,67 @@ describe Dude::Helpers::Cli do
 
     before { stub(Dude::Helpers::SiloCommand).new { silo_command } }
 
-    it 'runs the silo check with the words given' do
-      mock(silo_command).run(['rec ⑂ agg']) { nil }
+    context 'when a silo is named' do
+      before { mock(silo_command).run(['rec ⑂ agg']) { nil } }
 
-      sut.invoke(:silo, ['rec ⑂ agg'])
+      it 'runs the silo check with the words given' do
+        sut.invoke(:silo, ['rec ⑂ agg'])
+      end
     end
   end
 
   describe '#dom' do
     let(:store) { Object.new }
-    let(:registry) { Object.new }
+    let(:registry) { Dude::Helpers::REGISTRY }
     let(:silo_list) { Object.new }
-    let(:sort) { Object.new }
 
     before do
       stub(Dude::Dom::Store).new { store }
-      stub(Dude::Transcript::SiloRegistry).new { registry }
       stub(Dude::Silo::List).new { silo_list }
-      stub(registry).load
       stub(registry).doms { {} }
       stub(registry).roster { { 'alpha.solo' => { 'type' => 'solo' } } }
       stub(store).load { [{ 'name' => 'sancho' }] }
     end
 
-    it 'runs the sort when the action is sort' do
-      stub(Dude::Dom::Sort).new('sancho') { sort }
-      mock(sort).call
+    context 'when the action is sort' do
+      let(:sort) { Object.new }
 
-      expect { sut.invoke(:dom, %w[sancho sort]) }.not_to raise_error
+      before do
+        stub(Dude::Dom::Sort).new('sancho') { sort }
+        mock(sort).call
+      end
+
+      it 'runs the sort' do
+        expect { sut.invoke(:dom, %w[sancho sort]) }.not_to raise_error
+      end
     end
 
-    it 'lists the silos of a known dom' do
-      mock(silo_list).call(nil, dom: 'sancho') { '' }
+    context 'when the dom is known' do
+      before { mock(silo_list).call(nil, dom: 'sancho') { '' } }
 
-      sut.invoke(:dom, %w[sancho])
+      it 'lists the silos of a known dom' do
+        sut.invoke(:dom, %w[sancho])
+      end
     end
 
-    it 'lists the silos of a dom filtered to the type' do
-      mock(silo_list).call('solo', dom: 'sancho') { '' }
+    context 'when the type is given' do
+      before { mock(silo_list).call('solo', dom: 'sancho') { '' } }
 
-      sut.invoke(:dom, %w[sancho solos])
+      it 'lists the silos of a dom filtered to the type' do
+        sut.invoke(:dom, %w[sancho solos])
+      end
     end
 
-    it 'lists a dom that only silos.json names' do
-      stub(store).load { [] }
-      stub(registry).doms { { 'sancho' => {} } }
-      mock(silo_list).call(nil, dom: 'sancho') { '' }
+    context 'when the dom is only named in silos.json' do
+      before do
+        stub(store).load { [] }
+        stub(registry).doms { { 'sancho' => {} } }
+        mock(silo_list).call(nil, dom: 'sancho') { '' }
+      end
 
-      expect { sut.invoke(:dom, %w[sancho]) }.not_to raise_error
+      it 'lists a dom that only silos.json names' do
+        expect { sut.invoke(:dom, %w[sancho]) }.not_to raise_error
+      end
     end
 
     it 'exits with an error for a dom that is not known' do
@@ -155,10 +183,12 @@ describe Dude::Helpers::Cli do
       end.to output("unknown dom: nosuch\n").to_stderr
     end
 
-    it 'prints nothing when the dom has no rows left' do
-      stub(silo_list).call { '' }
+    context 'when the dom has no rows left' do
+      before { stub(silo_list).call { '' } }
 
-      expect { sut.invoke(:dom, %w[sancho]) }.to output('').to_stdout
+      it 'prints nothing' do
+        expect { sut.invoke(:dom, %w[sancho]) }.to output('').to_stdout
+      end
     end
 
     context 'when a name word matches no row' do

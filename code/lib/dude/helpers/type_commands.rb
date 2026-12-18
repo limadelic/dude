@@ -20,11 +20,15 @@ module Dude
       private
 
       def define_list(thor, name, type)
-        registry = @registry
+        registry, syntax = @registry, usage(name)
         thor.desc name, "List #{type}s by dom"
         thor.define_method(name) do |*words|
-          Dude::Helpers::Selection.new(name, [name, *words], registry).call
+          Dude::Helpers::Selection.new(syntax, [name, *words], registry).call
         end
+      end
+
+      def usage(name)
+        "#{name} [dom NAME] [NAME ...]"
       end
     end
   end
