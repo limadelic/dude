@@ -278,6 +278,49 @@ describe Dude::Helpers::Cli do
     end
   end
 
+  describe 'silos with a glob' do
+    let(:registry) { Object.new }
+    let(:store) { Object.new }
+    let(:agents) { Object.new }
+    let(:jobs) { Object.new }
+    let(:roster) do
+      {
+        'alpha.kent' => { 'type' => 'kent', 'dom' => 'sancho' },
+        'beta.kent' => { 'type' => 'kent', 'dom' => 'sancho' },
+        'gamma' => { 'type' => 'solo', 'dom' => 'sancho' }
+      }
+    end
+    let(:live) do
+      [
+        { 'name' => 'alpha.kent', 'sessionId' => 'a1' },
+        { 'name' => 'beta.kent', 'sessionId' => 'b2' },
+        { 'name' => 'gamma', 'sessionId' => 'g3' }
+      ]
+    end
+
+    before do
+      stub(Dude::Helpers).registry { registry }
+      stub(registry).doms { {} }
+      stub(registry).roster { roster }
+      stub(Dude::Dom::Store).new { store }
+      stub(store).load { [{ 'name' => 'sancho' }] }
+      stub(Dude::Loops::Agents).new { agents }
+      stub(agents).rows('--all') { live }
+      stub(Dude::Job::Reader).new { jobs }
+      stub(jobs).call { [] }
+    end
+
+    it 'prints the kent row that matches the glob' do
+      expect { described_class.start(%w[silos *kent]) }
+        .to output(/beta\.kent/).to_stdout
+    end
+
+    it 'drops the row that does not match the glob' do
+      expect { described_class.start(%w[silos *kent]) }
+        .not_to output(/gamma/).to_stdout
+    end
+  end
+
   describe 'type commands from the roster' do
     it 'defines a plural command for each roster type' do
       expect(described_class.commands.keys)
