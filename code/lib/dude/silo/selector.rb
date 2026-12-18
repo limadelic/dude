@@ -2,17 +2,19 @@ module Dude
   module Silo
     class Selector
       VERBS = %w[on off wake sort]
+      FILTERS = %w[nags loops]
 
-      def self.kept?(name, silos, globs)
+      def self.kept?(name, silos, globs, sets = [])
         (silos.empty? || silos.include?(name)) &&
-          globs.all? { |glob| File.fnmatch(glob, name) }
+          globs.all? { |glob| File.fnmatch(glob, name) } &&
+          sets.all? { |set| set.include?(name) }
       end
 
-      attr_reader :silos, :globs, :doms
+      attr_reader :silos, :globs, :doms, :filters
 
       def initialize(words, types)
         @types = types
-        @doms, @kinds, @silos, @globs = [], [], [], []
+        @doms, @kinds, @silos, @globs, @filters = [], [], [], [], []
         @usage = false
         parse(words)
       end
@@ -26,7 +28,7 @@ module Dude
       end
 
       def filtered?
-        @silos.any? || @globs.any?
+        @silos.any? || @globs.any? || @filters.any?
       end
 
       def dom
@@ -52,6 +54,7 @@ module Dude
       def take(word, rest)
         return take_dom(rest.shift) if word == 'dom'
         return take_silo(rest.shift) if word == 'silo'
+        return @filters << word if FILTERS.include?(word)
         return @usage = true if VERBS.include?(word)
 
         take_plural(word, rest)

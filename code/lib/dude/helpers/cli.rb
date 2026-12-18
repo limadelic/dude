@@ -115,9 +115,11 @@ module Dude
     class LoopsCommand < Thor
       default_task :list
 
-      desc "list", "List cron loops"
-      def list
-        puts Dude::Loops::List.new.call
+      desc "list [FILTERS]", "List cron loops"
+      def list(*words)
+        return puts(Dude::Loops::List.new.call) if words.empty?
+
+        Dude::Helpers::Selection.new('loops', ['loops', *words], Dude::Helpers.registry).call
       end
 
       desc "rm N [N ...]", "Remove cron loops by row number"
@@ -144,9 +146,11 @@ module Dude
     class NagsCommand < Thor
       default_task :list
 
-      desc "list", "List blocked jobs"
-      def list
-        puts Dude::Nags::List.new.call
+      desc "list [FILTERS]", "List blocked jobs"
+      def list(*words)
+        return puts(Dude::Nags::List.new.call) if words.empty?
+
+        Dude::Helpers::Selection.new('nags', ['nags', *words], Dude::Helpers.registry).call
       end
 
       desc "rm N [N ...]", "Clear blocked jobs by row number"

@@ -1,5 +1,7 @@
 require_relative '../dom/store'
 require_relative '../loops/agents'
+require_relative '../loops/list'
+require_relative '../nags/list'
 require_relative '../silo/list'
 require_relative '../silo/selector'
 require_relative '../transcript/silo_registry'
@@ -8,8 +10,12 @@ module Dude
   module Helpers
     class Selection
       SYNTAX = {
-        'dom' => 'dom NAME [sort|fork ARG] [silo NAME] [<type>s [GLOB]]',
-        'silos' => 'silos [GLOB] [dom NAME] [silo NAME] [<type>s [GLOB]]'
+        'dom' => 'dom NAME [sort|fork ARG] [silo NAME] ' \
+                 '[<type>s [GLOB]] [nags|loops]',
+        'silos' => 'silos [GLOB] [dom NAME] [silo NAME] ' \
+                   '[<type>s [GLOB]] [nags|loops]',
+        'nags' => 'nags [dom NAME] [silo NAME] [<type>s [GLOB]] [loops]',
+        'loops' => 'loops [dom NAME] [silo NAME] [<type>s [GLOB]] [nags]'
       }
 
       def self.types_of(registry)
@@ -20,11 +26,16 @@ module Dude
         SYNTAX.fetch(command) { "#{command} [GLOB] [dom NAME] [silo NAME]" }
       end
 
-      def initialize(command, words, registry)
+      def initialize(command, words, registry, sources = default_sources)
         @command = command
         @registry = registry
+        @sources = sources
         types = self.class.types_of(registry)
         @selector = Dude::Silo::Selector.new(words, types)
+      end
+
+      def default_sources
+        { 'nags' => Dude::Nags::List.new, 'loops' => Dude::Loops::List.new }
       end
 
       def call
@@ -78,7 +89,17 @@ module Dude
       def listing
         store = Dude::Dom::Store.new
         Dude::Silo::List.new(Dude::Loops::Agents.new, store, @registry)
-          .call(@selector.type, **@selector.options)
+          .call(@selector.type, **options)
+      end
+
+      def options
+        return @selector.options if @selector.filters.empty?
+
+        @selector.options.merge(sets: sets)
+      end
+
+      def sets
+        @selector.filters.map { |word| @sources.fetch(word).rows.map(&:first) }
       end
     end
   end

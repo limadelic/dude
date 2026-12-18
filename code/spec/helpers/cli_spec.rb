@@ -127,7 +127,9 @@ describe Dude::Helpers::Cli do
     let(:store) { Object.new }
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
-    let(:dom_usage) { 'dom NAME [sort|fork ARG] [silo NAME] [<type>s [GLOB]]' }
+    let(:dom_usage) do
+      'dom NAME [sort|fork ARG] [silo NAME] [<type>s [GLOB]] [nags|loops]'
+    end
 
     before do
       stub(Dude::Helpers).registry { registry }
@@ -248,7 +250,9 @@ describe Dude::Helpers::Cli do
   describe 'silos' do
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
-    let(:silos_usage) { 'silos [GLOB] [dom NAME] [silo NAME] [<type>s [GLOB]]' }
+    let(:silos_usage) do
+      'silos [GLOB] [dom NAME] [silo NAME] [<type>s [GLOB]] [nags|loops]'
+    end
 
     before do
       stub(Dude::Helpers).registry { registry }

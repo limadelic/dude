@@ -187,3 +187,50 @@ describe Dude::Silo::Selector do
     end
   end
 end
+
+describe Dude::Silo::Selector do
+  let(:sut) { described_class.new(words, types) }
+  let(:types) { %w[fork core] }
+
+  context 'when nags follows a dom' do
+    let(:words) { %w[dom rec nags] }
+
+    it 'keeps the nags filter and the dom' do
+      expect(sut.filters).to eq(['nags'])
+      expect(sut.dom).to eq('rec')
+    end
+  end
+
+  context 'when nags comes before the dom' do
+    let(:words) { %w[nags dom rec] }
+    let(:other) { described_class.new(%w[dom rec nags], types) }
+
+    it 'keeps the same options' do
+      expect(sut.options).to eq(other.options)
+    end
+
+    it 'keeps the same filters' do
+      expect(sut.filters).to eq(other.filters)
+    end
+  end
+
+  context 'when loops follows silos' do
+    let(:words) { %w[silos loops] }
+
+    it 'is not a usage' do
+      expect(sut.usage?).to be false
+    end
+
+    it 'keeps the loops filter' do
+      expect(sut.filters).to eq(['loops'])
+    end
+  end
+
+  context 'when a word follows the filters' do
+    let(:words) { %w[silos nags bogus] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+end
