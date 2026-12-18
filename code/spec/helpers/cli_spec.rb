@@ -133,35 +133,10 @@ describe Dude::Helpers::Cli do
     end
   end
 
-  describe 'type commands' do
-    let(:thor) { Class.new(Thor) }
-    let(:silo_list) { Object.new }
-
-    before do
-      stub(Dude::Silo::List).new { silo_list }
-    end
-
-    it 'defines a plural command for each type' do
-      Dude::Helpers::TypeCommands.new(%w[fork core]).define_on(thor)
-      expect(thor.commands.keys).to include('forks', 'cores')
-    end
-
-    it 'prints the list of its type' do
-      stub(silo_list).call('zeta') { 'beta' }
-      Dude::Helpers::TypeCommands.new(%w[zeta]).define_on(thor)
-      expect { thor.new.zetas }.to output("beta\n").to_stdout
-    end
-
-    context 'when the plural is already a command' do
-      before do
-        thor.desc 'cores', 'hand written'
-        thor.define_method('cores') { puts 'hand' }
-      end
-
-      it 'keeps the existing command' do
-        Dude::Helpers::TypeCommands.new(%w[core]).define_on(thor)
-        expect(thor.commands['cores'].description).to eq('hand written')
-      end
+  describe 'type commands from the roster' do
+    it 'defines a plural command for each roster type' do
+      expect(described_class.commands.keys)
+        .to include('widgets', 'gizmos', 'solos')
     end
   end
 

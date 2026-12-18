@@ -43,7 +43,10 @@ module Dude
       end
 
       def default_path
-        File.expand_path('~/dude/silos/silo/.claude/skills/silo/silos.json')
+        ENV.fetch(
+          'DUDE_SILOS_JSON',
+          File.expand_path('~/dude/silos/silo/.claude/skills/silo/silos.json')
+        )
       end
     end
   end

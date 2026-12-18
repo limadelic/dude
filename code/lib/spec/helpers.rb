@@ -1,3 +1,7 @@
+ENV['DUDE_SILOS_JSON'] = File.expand_path(
+  '../../spec/fixtures/silos.json', __dir__
+)
+
 module Spec
   module Helpers
     def strip(s)

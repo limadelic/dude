@@ -11,6 +11,7 @@ require_relative '../nags/remove'
 require_relative '../silo/report'
 require_relative '../local/line'
 require_relative '../local/guard'
+require_relative 'type_commands'
 
 module Dude
   module Helpers
@@ -258,8 +259,7 @@ module Dude
         require_relative '../status_line/runner'
         input = STDIN.read
         input = '{}' if input.strip.empty?
-        dudes = Dude::Dudes::Dudes.new.all
-        Dude::StatusLine::Runner.new(input, dudes: dudes).run
+        Dude::StatusLine::Runner.new(input, dudes: Dude::Dudes::Dudes.new.all).run
       end
 
       desc "pomo", "Render pomo timer"
@@ -373,28 +373,6 @@ module Dude
       desc "list", "List silos by dom, forks under their silo"
       def list
         puts Dude::Silo::List.new.call
-      end
-    end
-
-    class TypeCommands
-      def initialize(types)
-        @types = types
-      end
-
-      def define_on(thor)
-        @types.each do |type|
-          name = "#{type}s"
-          next if thor.commands.key?(name)
-
-          define_list(thor, name, type)
-        end
-      end
-
-      private
-
-      def define_list(thor, name, type)
-        thor.desc name, "List #{type}s by dom"
-        thor.define_method(name) { puts Dude::Silo::List.new.call(type) }
       end
     end
 
