@@ -138,7 +138,6 @@ describe Dude::Dom::Sort do
       stub(Dude::Transcript::SiloRegistry).new { registry }
       stub(registry).load
       stub(registry).doms { { 'zoo' => { 'don' => 'el' } } }
-      stub(registry).roster { {} }
       job('zed', name: 'zoo.z')
       job('elk', name: 'el.k')
     end
