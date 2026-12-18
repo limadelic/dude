@@ -113,6 +113,24 @@ describe Dude::Dom::Sort do
     end
   end
 
+  describe 'don marked in silos.json' do
+    let(:registry) do
+      Struct.new(:doms, :roster).new({ 'zoo' => { 'don' => 'el' } }, {})
+    end
+
+    before do
+      stub(Dude::Transcript::SiloRegistry).new { registry }
+      stub(registry).load
+      job('zed', name: 'zoo.z')
+      job('elk', name: 'el.k')
+    end
+
+    it 'ranks the rows of the marked don first' do
+      sut.call
+      expect(written).to eq(%w[elk zed])
+    end
+  end
+
   describe 'no CLAUDE.md' do
     before do
       job('zed', name: 'zoo.z')

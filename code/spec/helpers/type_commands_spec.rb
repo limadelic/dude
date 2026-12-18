@@ -26,6 +26,19 @@ describe Dude::Helpers::TypeCommands do
     expect { thor.new.zetas }.to output("beta\n").to_stdout
   end
 
+  context 'when a type is named don' do
+    before do
+      thor.desc 'dons', 'explicit'
+      thor.define_method('dons') { puts 'explicit' }
+    end
+
+    it 'keeps the explicit dons command' do
+      described_class.new(%w[don]).define_on(thor)
+
+      expect(thor.commands['dons'].description).to eq('explicit')
+    end
+  end
+
   context 'when the plural is already a command' do
     before do
       thor.desc 'cores', 'hand written'

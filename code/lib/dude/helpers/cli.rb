@@ -399,6 +399,15 @@ module Dude
       end
     end
 
+    class DonsCommand < Thor
+      default_task :list
+
+      desc "list", "List the don of each dom"
+      def list
+        puts Dude::Silo::List.new.dons
+      end
+    end
+
     class SilosCommand < Thor
       default_task :list
 
@@ -409,6 +418,7 @@ module Dude
     end
 
     Cli.register SilosCommand, 'silos', 'silos', 'List silos by dom'
+    Cli.register DonsCommand, 'dons', 'dons', 'List the don of each dom'
     Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
     Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'

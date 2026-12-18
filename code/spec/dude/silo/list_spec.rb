@@ -13,6 +13,7 @@ describe Dude::Silo::List do
   let(:don) { Object.new }
   let(:don_name) { nil }
   let(:reads) { [] }
+  let(:marks) { {} }
   let(:job_list) { [] }
   let(:doms) do
     [
@@ -54,6 +55,7 @@ describe Dude::Silo::List do
   before do
     stub(registry).load
     stub(registry).roster { roster }
+    stub(registry).doms { marks }
     stub(store).load { doms }
     stub(jobs).call do
       reads << :read
@@ -417,6 +419,33 @@ describe Dude::Silo::List do
 
       it 'does not count it' do
         expect(sut.counts['alpha']).to eq(1)
+      end
+    end
+  end
+
+  describe '#dons' do
+    it 'prints each dom emoji and its struck don, in dom order' do
+      expect(sut.dons.split("\n"))
+        .to eq(
+          ["🎳 \e[9mbeta\e[0m", "🐶 \e[9malpha\e[0m", "🌊 \e[9mdelta\e[0m"]
+        )
+    end
+
+    context 'when the don is live with a session color' do
+      let(:live) { [{ 'name' => 'beta', 'sessionId' => 'sid-beta' }] }
+      let(:job_list) { [{ color: 'red', sessionId: 'sid-beta' }] }
+
+      it 'prints the don with its background and no strikethrough' do
+        expect(sut.dons.split("\n"))
+          .to include("🎳 \e[30;48;2;255;110;110mbeta\e[0m")
+      end
+    end
+
+    context 'when silos.json marks another silo as the don' do
+      let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
+
+      it 'prints the marked silo as the don' do
+        expect(sut.dons.split("\n")).to include("🎳 \e[9mbeta.two\e[0m")
       end
     end
   end

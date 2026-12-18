@@ -1,10 +1,10 @@
 require_relative '../loops/agents'
 require_relative '../dom/assignment'
-require_relative '../dom/don'
 require_relative '../dom/rank'
 require_relative '../dom/store'
 require_relative '../transcript/silo_registry'
 require_relative '../job/reader'
+require_relative 'dons'
 require_relative 'session_colors'
 
 module Dude
@@ -24,6 +24,7 @@ module Dude
         @store = store
         @registry = registry
         @jobs = jobs
+        @dons = Dons.new(registry)
       end
 
       def call(type = nil, dom: nil)
@@ -36,6 +37,8 @@ module Dude
           [dom['name'], dom_lines(dom, rows, placed, ANY_KIND).size]
         end
       end
+
+      def dons = @dons.lines(*gather(ANY_KIND).first(2), @colors)
 
       private
 
@@ -92,13 +95,7 @@ module Dude
           [row['name'], live_line(row)]
         end
         (roster_rows(dom['name'], rows, kept) + live)
-          .sort_by { |key, _| Dom::Rank.of(key, don(dom)) }
-      end
-
-      def don(dom)
-        return dom['name'] unless dom['label']
-
-        Dom::Don.new(File.expand_path(dom['label'])).name || dom['name']
+          .sort_by { |key, _| Dom::Rank.of(key, @dons.don(dom)) }
       end
 
       def listed(rows)

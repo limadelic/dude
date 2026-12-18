@@ -1,5 +1,6 @@
 require_relative '../job/reader'
-require_relative 'don'
+require_relative '../transcript/silo_registry'
+require_relative 'don_name'
 require_relative 'label'
 require_relative 'rank'
 
@@ -21,10 +22,14 @@ module Dude
 
       def group(label)
         group = Job::Reader.new.call.select { |job| under?(job[:cwd], label) }
-        don = Don.new(label).name || @dom
+        don = DonName.new(@dom, label, registry).call
         group.sort_by do |job|
           Rank.of(job[:name], don, created_at: job[:createdAt])
         end
+      end
+
+      def registry
+        Transcript::SiloRegistry.new.tap(&:load)
       end
 
       def under?(cwd, label)
