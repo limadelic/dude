@@ -22,16 +22,46 @@ describe Dude::Helpers::TypeCommands do
     expect(thor.commands.keys).to include('forks', 'cores')
   end
 
+  it 'defines a singular command for each type and for fork' do
+    sut.define_on(thor)
+
+    expect(thor.commands.keys).to include('fork', 'core')
+  end
+
   context 'when the type is zeta' do
     let(:types) { %w[zeta] }
 
     before do
       stub(silo_list).call('zeta') { 'beta' }
+      stub(silo_list).call('zeta', silos: ['alpha']) { 'beta' }
       sut.define_on(thor)
     end
 
     it 'prints the list of its type' do
       expect { thor.new.zetas }.to output("beta\n").to_stdout
+    end
+
+    it 'prints the one silo of its type by name' do
+      expect { thor.new.zeta('alpha') }.to output("beta\n").to_stdout
+    end
+  end
+
+  context 'when no silo of the type has the name' do
+    let(:types) { %w[zeta] }
+
+    before do
+      stub(silo_list).call('zeta', silos: ['nobody']) { '' }
+      sut.define_on(thor)
+    end
+
+    it 'aborts with exit 1' do
+      expect do
+        expect { thor.new.zeta('nobody') }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("no zeta named nobody\n").to_stderr
     end
   end
 
