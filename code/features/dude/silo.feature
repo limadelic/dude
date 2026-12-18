@@ -8,7 +8,7 @@ Feature: Silo
       | ok eli |
       | exit 0 |
 
-  @roster:kents
+  @roster:livekent
   Scenario: A partial silo name is not a match
     * > dude silo rec.ken
       | exit 1 |
