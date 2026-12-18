@@ -67,6 +67,14 @@ describe Dude::Silo::Selector do
     it 'is not a usage' do
       expect(sut.usage?).to be false
     end
+
+    it 'keeps the glob and the dom' do
+      expect(sut.options).to eq(dom: 'rec', globs: ['*kent'])
+    end
+
+    it 'keeps the type' do
+      expect(sut.type).to eq('fork')
+    end
   end
 
   context 'when a glob comes before the plural' do
@@ -77,7 +85,7 @@ describe Dude::Silo::Selector do
     end
   end
 
-  context 'when a glob comes after a plural and a glob' do
+  context 'when a glob comes right after silos and a type follows it' do
     let(:words) { %w[silos nag* forks] }
 
     it 'keeps the glob and the type' do
