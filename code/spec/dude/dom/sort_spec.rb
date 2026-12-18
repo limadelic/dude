@@ -85,13 +85,13 @@ describe Dude::Dom::Sort do
       stub(registry).load
       stub(registry).doms { {} }
       stub(registry).roster { {} }
+      mock(Dude::Transcript::SiloRegistry).new { registry }.times(1)
       job('zed', name: 'zoo.z', order: 1)
       job('a', name: 'zoo.a', order: 2)
       job('b', name: 'el.b', order: 3)
     end
 
     it 'builds one registry for the whole sort' do
-      mock(Dude::Transcript::SiloRegistry).new { registry }.times(1)
       sut.call
     end
   end
@@ -132,13 +132,13 @@ describe Dude::Dom::Sort do
   end
 
   describe 'don marked in silos.json' do
-    let(:registry) do
-      Struct.new(:doms, :roster).new({ 'zoo' => { 'don' => 'el' } }, {})
-    end
+    let(:registry) { Object.new }
 
     before do
       stub(Dude::Transcript::SiloRegistry).new { registry }
       stub(registry).load
+      stub(registry).doms { { 'zoo' => { 'don' => 'el' } } }
+      stub(registry).roster { {} }
       job('zed', name: 'zoo.z')
       job('elk', name: 'el.k')
     end
