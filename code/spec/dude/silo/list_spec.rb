@@ -4,13 +4,21 @@ require_relative '../../../lib/dude/silo/list'
 describe Dude::Silo::List do
   include RR::DSL
 
-  let(:sut) { described_class.new(agents, store, dom_list) }
+  let(:sut) { described_class.new(agents, store, dom_list, registry) }
   let(:agents) { Object.new }
   let(:store) { Object.new }
   let(:dom_list) { Object.new }
+  let(:registry) { Object.new }
   let(:assignment) { Object.new }
   let(:doms) { [{ 'name' => 'beta' }, { 'name' => 'alpha' }] }
   let(:dom_lines) { "beta  -  1  ~/dom/beta\nalpha  1  2  ~/dom/alpha" }
+  let(:roster) do
+    {
+      'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' },
+      'beta.two' => { 'dom' => 'beta', 'type' => 'core' },
+      'alpha.one ⑂ fork' => { 'dom' => 'alpha', 'type' => 'fork' }
+    }
+  end
   let(:dom_of) do
     {
       'beta.one' => 'beta',
@@ -32,6 +40,8 @@ describe Dude::Silo::List do
   end
 
   before do
+    stub(registry).load
+    stub(registry).roster { roster }
     stub(store).load { doms }
     stub(dom_list).call(live) { dom_lines }
     mock(agents).rows('--all') { live }
@@ -40,44 +50,42 @@ describe Dude::Silo::List do
   end
 
   describe '#call' do
-    it 'prints each dom with its rows, forks under their parent, no dom last' do
-      expected = [
-        'beta  -  1  ~/dom/beta',
-        '  beta.one  waiting',
-        'alpha  1  2  ~/dom/alpha',
-        '  alpha.one  idle',
-        '    alpha.one ⑂ fork  busy',
-        '- no dom',
-        '  gamma  idle'
-      ]
-      expect(sut.call.split("\n")).to eq(expected)
-    end
-
-    context 'when a fork has no live parent' do
-      let(:live) do
-        [{ 'name' => 'alpha ⑂ x', 'state' => 'busy', 'status' => 'stale' }]
-      end
-
-      it 'prints the fork at row level under its dom' do
-        expect(sut.call.split("\n")).to include('  alpha ⑂ x  busy')
+    context 'when a roster silo is live' do
+      it 'prints its name plain' do
+        expect(sut.call.split("\n")).to include('  alpha.one')
       end
     end
 
-    context 'when every row has a dom' do
-      let(:live) do
-        [{ 'name' => 'beta.one', 'state' => 'waiting', 'status' => 'stale' }]
-      end
+    context 'when a roster silo is not live' do
+      let(:live) { [{ 'name' => 'gamma', 'state' => 'idle' }] }
 
-      it 'omits the no dom heading' do
-        expect(sut.call).not_to include('- no dom')
+      it 'prints its name struck through' do
+        expect(sut.call.split("\n")).to include("  \e[9mbeta.two\e[0m")
       end
     end
 
-    context 'when a row has only a status' do
-      let(:live) { [{ 'name' => 'beta.one', 'status' => 'waiting' }] }
+    context 'when a live silo is not in the roster and maps to a dom' do
+      it 'prints its name bold under that dom' do
+        expect(sut.call.split("\n")).to include("  \e[1mbeta.one\e[0m")
+      end
+    end
 
-      it 'prints the status word' do
-        expect(sut.call.split("\n")).to include('  beta.one  waiting')
+    context 'when a live silo is not in the roster and maps to no dom' do
+      it 'prints its name bold under the no dom heading' do
+        expect(sut.call.split("\n").last(2))
+          .to eq(['❔ no dom', "  \e[1mgamma\e[0m"])
+      end
+    end
+
+    context 'when the roster lists a dom first that doms.json lists last' do
+      it 'prints the doms in roster order' do
+        expect(sut.call.split("\n").first).to eq('alpha  1  2  ~/dom/alpha')
+      end
+    end
+
+    context 'when the roster holds a fork' do
+      it 'skips the fork' do
+        expect(sut.call).not_to include('fork')
       end
     end
   end

@@ -2,38 +2,77 @@ require_relative '../loops/agents'
 require_relative '../dom/assignment'
 require_relative '../dom/list'
 require_relative '../dom/store'
+require_relative '../transcript/silo_registry'
 
 module Dude
   module Silo
     class List
       FORK_MARK = ' ⑂ '
       NO_DOM = '- no dom'
+      UNMAPPED = '❔ no dom'
 
       def initialize(
         agents = Loops::Agents.new,
         store = Dom::Store.new,
-        dom_list = Dom::List.new
+        dom_list = Dom::List.new,
+        registry = Transcript::SiloRegistry.new
       )
         @agents = agents
         @store = store
         @dom_list = dom_list
+        @registry = registry
       end
 
       def call
-        listing(@agents.rows('--all'), keep_empty: true)
+        @registry.load
+        doms = @store.load
+        rows = @agents.rows('--all')
+        placed = rows_by_dom(doms, unlisted(rows))
+        (roster_blocks(doms, rows, placed) + unmapped_lines(placed)).join("\n")
       end
 
       def solos
-        listing(solo_rows(@agents.rows('--all')), keep_empty: false)
+        rows = solo_rows(@agents.rows('--all'))
+        doms = @store.load
+        groups = rows_by_dom(doms, rows)
+        (dom_blocks(doms, groups, rows) + no_dom_block(groups)).join("\n")
       end
 
       private
 
-      def listing(rows, keep_empty:)
-        doms = @store.load
-        groups = rows_by_dom(doms, rows)
-        blocks = dom_blocks(doms, groups, rows, keep_empty)
-        (blocks + no_dom_block(groups)).join("\n")
+      def unlisted(rows)
+        rows.reject { |row| fork?(row) || @registry.roster.key?(row['name']) }
+      end
+
+      def roster_blocks(doms, rows, placed)
+        names = rows.map { |row| row['name'] }
+        headers = doms.zip(dom_lines(rows)).to_h { |d, l| [d['name'], l] }
+        dom_order.flat_map { |dom| dom_block(dom, headers, names, placed) }
+      end
+
+      def dom_order
+        @registry.roster.values.map { |data| data['dom'] }.uniq
+      end
+
+      def dom_block(dom, headers, names, placed)
+        live = placed.fetch(dom, [])
+        [headers.fetch(dom, dom), *roster_lines(dom, names), *bold_lines(live)]
+      end
+
+      def roster_lines(dom, names)
+        @registry.roster.filter_map do |name, data|
+          next unless data['dom'] == dom && data['type'] != 'fork'
+
+          names.include?(name) ? "  #{name}" : "  \e[9m#{name}\e[0m"
+        end
+      end
+
+      def bold_lines(rows)
+        rows.map { |row| "  \e[1m#{row['name']}\e[0m" }
+      end
+
+      def unmapped_lines(placed)
+        placed.key?(nil) ? [UNMAPPED, *bold_lines(placed[nil])] : []
       end
 
       def solo_rows(rows)
@@ -53,10 +92,10 @@ module Dude
         @dom_list.call(rows).lines.map(&:chomp)
       end
 
-      def dom_blocks(doms, groups, rows, keep_empty)
+      def dom_blocks(doms, groups, rows)
         doms.zip(dom_lines(rows)).flat_map do |dom, line|
           members = groups.fetch(dom['name'], [])
-          next [] unless keep_empty || members.any?
+          next [] unless members.any?
 
           [line, *silo_lines(members)]
         end
@@ -83,11 +122,8 @@ module Dude
       end
 
       def line(row, indent)
-        ' ' * indent + [row['name'], state(row)].compact.join('  ')
-      end
-
-      def state(row)
-        row['state'] || row['status']
+        state = row['state'] || row['status']
+        ' ' * indent + [row['name'], state].compact.join('  ')
       end
 
       def fork?(row)
