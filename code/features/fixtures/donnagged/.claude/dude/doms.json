@@ -1,0 +1,14 @@
+[
+  {
+    "name": "bay",
+    "label": "🌊 bay",
+    "path": "~/bay",
+    "don": "bay.reed"
+  },
+  {
+    "name": "moss",
+    "label": "🌿 moss",
+    "path": "~/moss",
+    "don": "moss"
+  }
+]

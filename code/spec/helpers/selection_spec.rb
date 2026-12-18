@@ -331,6 +331,53 @@ describe Dude::Helpers::Selection do
       end
     end
 
+    context 'when a don follows nags' do
+      let(:words) { %w[nags don rec] }
+      let(:don_name) { Object.new }
+
+      before do
+        stub(Dude::Dom::DonName).new { don_name }
+        stub(don_name).call { 'rec.one' }
+        mock(silo_list)
+          .call(nil, forks: false, sets: [['rec.one'], ['rec.one']]) do
+          'rec.one'
+        end
+      end
+
+      it 'prints the rows of the don that has a nag' do
+        expect { sut.call }.to output("rec.one\n").to_stdout
+      end
+    end
+
+    context 'when a don is given with no filter' do
+      let(:words) { %w[silos don rec] }
+      let(:don_name) { Object.new }
+
+      before do
+        stub(Dude::Dom::DonName).new { don_name }
+        stub(don_name).call { 'rec.one' }
+        mock(silo_list).call(nil, forks: false, sets: [['rec.one']]) do
+          'rec.one'
+        end
+      end
+
+      it 'prints the rows of the don' do
+        expect { sut.call }.to output("rec.one\n").to_stdout
+      end
+    end
+
+    context 'when the don dom is unknown' do
+      let(:words) { %w[nags don nope] }
+
+      it 'exits 1 naming the dom' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("unknown dom: nope\n").to_stderr
+      end
+    end
+
     context 'when a filter is followed by a bogus word' do
       let(:command) { 'silos' }
       let(:words) { %w[silos nags bogus] }

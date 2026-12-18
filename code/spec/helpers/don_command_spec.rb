@@ -7,6 +7,7 @@ describe Dude::Helpers::DonCommand do
   let(:registry) { Object.new }
   let(:store) { Object.new }
   let(:silo_list) { Object.new }
+  let(:selection) { Object.new }
 
   before do
     stub(Dude::Helpers).registry { registry }
@@ -31,6 +32,15 @@ describe Dude::Helpers::DonCommand do
         end
       )
     end.to output("Usage: dude don DOM\n").to_stderr
+  end
+
+  it 'lists the dom with the filters given after it' do
+    stub(Dude::Helpers::Selection).new('don', %w[don alpha nags], registry) do
+      selection
+    end
+    mock(selection).call
+
+    described_class.start(%w[list alpha nags])
   end
 
   it 'exits 1 for a dom that is not known' do

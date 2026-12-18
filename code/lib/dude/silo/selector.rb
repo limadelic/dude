@@ -3,6 +3,7 @@ module Dude
     class Selector
       VERBS = %w[on off wake sort]
       NAMED = %w[core idol solo]
+      SCOPES = %w[dom don silo]
 
       def self.kept?(name, silos, globs, sets = [])
         (silos.empty? || silos.include?(name)) &&
@@ -10,7 +11,7 @@ module Dude
           sets.all? { |set| set.include?(name) }
       end
 
-      attr_reader :silos, :globs, :doms, :filters, :checks
+      attr_reader :silos, :globs, :doms, :dons, :filters, :checks
 
       def initialize(words, types, known)
         @types = types
@@ -33,7 +34,7 @@ module Dude
       end
 
       def filtered?
-        @silos.any? || @globs.any? || @filters.any? || @names.any?
+        [@silos, @globs, @filters, @names, @dons].any?(&:any?)
       end
 
       def dom
@@ -57,7 +58,8 @@ module Dude
 
       def start
         @doms, @kinds, @silos, @globs = Array.new(4) { [] }
-        @filters, @names, @checks = Array.new(3) { [] }
+        @filters, @names, @checks, @dons = Array.new(4) { [] }
+        @scopes = { 'dom' => @doms, 'don' => @dons, 'silo' => @silos }
       end
 
       def parse(words)
@@ -67,8 +69,7 @@ module Dude
       end
 
       def take(word, rest)
-        return take_dom(rest.shift) if word == 'dom'
-        return take_silo(rest.shift) if word == 'silo'
+        return take_scope(word, rest.shift) if SCOPES.include?(word)
         return take_named(word, rest.shift) if NAMED.include?(word)
         return take_fork(rest) if word == 'fork' && @fork_word
 
@@ -100,16 +101,10 @@ module Dude
         @types.find { |known| "#{known}s" == word }
       end
 
-      def take_dom(name)
+      def take_scope(word, name)
         return @usage = true if name.nil? || VERBS.include?(name)
 
-        @doms << name
-      end
-
-      def take_silo(name)
-        return @usage = true if name.nil? || VERBS.include?(name)
-
-        @silos << name
+        @scopes[word] << name
       end
 
       def take_named(type, name)

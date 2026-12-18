@@ -342,6 +342,47 @@ describe Dude::Silo::Selector do
     end
   end
 
+  context 'when a don follows nags' do
+    let(:words) { %w[nags don rec] }
+
+    it 'keeps the don dom' do
+      expect(sut.dons).to eq(['rec'])
+    end
+
+    it 'keeps the nags filter' do
+      expect(sut.filters).to eq(['nags'])
+    end
+
+    it 'is not a usage' do
+      expect(sut.usage?).to be false
+    end
+  end
+
+  context 'when a don comes before nags' do
+    let(:words) { %w[don rec nags] }
+    let(:other) { described_class.new(%w[nags don rec], types, known) }
+
+    it 'keeps the same options' do
+      expect(sut.options).to eq(other.options)
+    end
+  end
+
+  context 'when the don has no name' do
+    let(:words) { %w[nags don] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
+  context 'when a verb comes after don' do
+    let(:words) { %w[don on] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
   describe '.kept?' do
     it 'keeps a name that matches the glob' do
       expect(described_class.kept?('dude.kent', [], ['*kent'])).to be true

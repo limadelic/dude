@@ -1,3 +1,4 @@
+require_relative '../dom/don_name'
 require_relative '../dom/store'
 require_relative '../loops/agents'
 require_relative '../loops/list'
@@ -61,7 +62,7 @@ module Dude
 
       def check_names
         store = Dude::Dom::Store.new(@registry)
-        @selector.doms.each { |name| store.verify!(name) }
+        (@selector.doms + @selector.dons).each { |name| store.verify!(name) }
         @selector.checks.each { |type, name| exact.verify!(type, name) }
         unknown = unknown_silo
         abort "unknown silo: #{unknown}" if unknown
@@ -103,13 +104,29 @@ module Dude
       end
 
       def options
-        return @selector.options if @selector.filters.empty?
+        return @selector.options unless filtering?
 
         @selector.options.merge(sets: sets)
       end
 
+      def filtering?
+        @selector.filters.any? || @selector.dons.any?
+      end
+
       def sets
-        @selector.filters.map { |word| @sources.fetch(word).rows.map(&:first) }
+        @selector.filters.map { |word| source_names(word) } + don_sets
+      end
+
+      def source_names(word)
+        @sources.fetch(word).rows.map(&:first)
+      end
+
+      def don_sets
+        @selector.dons.map { |dom| [don_of(dom)] }
+      end
+
+      def don_of(dom)
+        Dude::Dom::DonName.new(dom, @registry).call
       end
     end
   end
