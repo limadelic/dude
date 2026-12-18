@@ -35,16 +35,24 @@ describe Dude::Helpers::TypeCommands do
       sut.define_on(thor)
     end
 
-    it 'prints the list of its type' do
-      stub(silo_list).call('zeta') { 'beta' }
+    context 'and no name is given' do
+      before do
+        stub(silo_list).call('zeta') { 'beta' }
+      end
 
-      expect { thor.new.zetas }.to output("beta\n").to_stdout
+      it 'prints the list of its type' do
+        expect { thor.new.zetas }.to output("beta\n").to_stdout
+      end
     end
 
-    it 'lists the one silo of its type by exact name' do
-      stub(silo_list).call('zeta', silos: ['alpha']) { 'beta' }
+    context 'and a name is given' do
+      before do
+        stub(silo_list).call('zeta', silos: ['alpha']) { 'beta' }
+      end
 
-      expect { thor.new.zeta('alpha') }.to output("beta\n").to_stdout
+      it 'lists the one silo of its type by exact name' do
+        expect { thor.new.zeta('alpha') }.to output("beta\n").to_stdout
+      end
     end
   end
 
@@ -52,13 +60,30 @@ describe Dude::Helpers::TypeCommands do
     let(:types) { %w[core] }
 
     before do
+      stub(silo_list).call('core', silos: ['sort']) { 'sorted' }
       sut.define_on(thor)
     end
 
     it 'treats the word as a name' do
-      stub(silo_list).call('core', silos: ['sort']) { 'sorted' }
-
       expect { thor.new.core('sort') }.to output("sorted\n").to_stdout
+    end
+  end
+
+  context 'when no name follows the singular command' do
+    let(:types) { %w[core] }
+
+    before do
+      sut.define_on(thor)
+    end
+
+    it 'prints the usage and exits 1' do
+      expect do
+        expect { thor.new.core }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("Usage: dude core NAME\n").to_stderr
     end
   end
 

@@ -34,6 +34,8 @@ module Dude
       end
 
       def exact_listing(type, name)
+        abort "Usage: dude #{type} NAME" if name.empty?
+
         lister = Dude::Silo::List.new(
           Dude::Loops::Agents.new, Dude::Dom::Store.new, @registry
         )
