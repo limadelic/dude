@@ -124,7 +124,7 @@ describe Dude::Helpers::Cli do
   end
 
   describe '#dom' do
-    let(:store) { Dude::Dom::Store.new(registry, '/nonexistent/doms.json') }
+    let(:store) { Object.new }
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
     let(:dom_usage) do
@@ -136,7 +136,8 @@ describe Dude::Helpers::Cli do
       stub(Dude::Silo::List).new { silo_list }
       stub(registry).doms { {} }
       stub(registry).roster { { 'alpha.solo' => { 'type' => 'solo' } } }
-      stub(store).load { [{ 'name' => 'sancho' }] }
+      stub(store).verify!
+      stub(store).verify!('nosuch') { abort 'unknown dom: nosuch' }
       stub(Dude::Dom::Store).new { store }
     end
 
@@ -176,18 +177,6 @@ describe Dude::Helpers::Cli do
 
       it 'lists the silos of a dom filtered to the type' do
         sut.invoke(:dom, %w[sancho solos])
-      end
-    end
-
-    context 'when the dom is only named in silos.json' do
-      before do
-        stub(store).load { [] }
-        stub(registry).doms { { 'sancho' => {} } }
-        mock(silo_list).call(nil, dom: 'sancho') { '' }
-      end
-
-      it 'lists a dom that only silos.json names' do
-        expect { sut.invoke(:dom, %w[sancho]) }.not_to raise_error
       end
     end
 

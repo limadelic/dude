@@ -96,4 +96,31 @@ describe Dude::Dom::Store do
       expect(sut.known?('nobody')).to be(false)
     end
   end
+
+  describe 'names and verify' do
+    before do
+      stub(File).exist?(path) { true }
+      stub(JSON).load_file(path) { saved }
+    end
+
+    describe '#names' do
+      it 'lists the doms of doms.json and silos.json' do
+        expect(sut.names).to eq(%w[alpha beta])
+      end
+    end
+
+    describe '#verify!' do
+      it 'aborts with exit 1 for an unknown dom' do
+        expect do
+          expect { sut.verify!('nobody') }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("unknown dom: nobody\n").to_stderr
+      end
+
+      it 'returns quietly for a known dom' do
+        expect { sut.verify!('alpha') }.to output('').to_stderr
+      end
+    end
+  end
 end

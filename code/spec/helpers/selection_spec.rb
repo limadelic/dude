@@ -9,7 +9,7 @@ describe Dude::Helpers::Selection do
   let(:command) { 'silos' }
   let(:words) { %w[dom rec forks] }
   let(:registry) { Object.new }
-  let(:store) { Dude::Dom::Store.new(registry, '/nonexistent/doms.json') }
+  let(:store) { Object.new }
   let(:agents) { Object.new }
   let(:silo_list) { Object.new }
   let(:listing) { '' }
@@ -24,7 +24,8 @@ describe Dude::Helpers::Selection do
       { 'rec.one' => { 'type' => 'fork' }, 'sun.one' => { 'type' => 'core' } }
     end
     stub(registry).doms { { 'sun' => {} } }
-    stub(store).load { [{ 'name' => 'rec' }] }
+    stub(store).verify!
+    stub(store).verify!('nope') { abort 'unknown dom: nope' }
     stub(Dude::Dom::Store).new { store }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [{ 'name' => 'nag' }] }

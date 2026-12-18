@@ -5,13 +5,13 @@ describe Dude::Helpers::DonCommand do
   include RR::DSL
 
   let(:registry) { Object.new }
-  let(:store) { Dude::Dom::Store.new(registry, '/nonexistent/doms.json') }
+  let(:store) { Object.new }
   let(:silo_list) { Object.new }
 
   before do
     stub(Dude::Helpers).registry { registry }
-    stub(registry).doms { {} }
-    stub(store).load { [{ 'name' => 'alpha' }] }
+    stub(store).verify!
+    stub(store).verify!('nobody') { abort 'unknown dom: nobody' }
     stub(Dude::Dom::Store).new { store }
   end
 
