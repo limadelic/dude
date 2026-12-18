@@ -106,6 +106,48 @@ describe Dude::Helpers::Cli do
     end
   end
 
+  describe '#dom' do
+    let(:store) { Object.new }
+    let(:registry) { Object.new }
+    let(:silo_list) { Object.new }
+    let(:sort) { Object.new }
+
+    before do
+      stub(Dude::Dom::Store).new { store }
+      stub(Dude::Transcript::SiloRegistry).new { registry }
+      stub(Dude::Silo::List).new { silo_list }
+      stub(registry).load
+      stub(registry).doms { {} }
+      stub(registry).roster { { 'alpha.solo' => { 'type' => 'solo' } } }
+      stub(store).load { [{ 'name' => 'sancho' }] }
+    end
+
+    it 'runs the sort when the action is sort' do
+      stub(Dude::Dom::Sort).new('sancho') { sort }
+      mock(sort).call
+
+      sut.invoke(:dom, %w[sancho sort])
+    end
+
+    it 'exits with an error for a dom that is not known' do
+      expect do
+        expect { sut.invoke(:dom, %w[nosuch]) }.to raise_error(SystemExit)
+      end.to output("unknown dom: nosuch\n").to_stderr
+    end
+
+    it 'prints nothing when the dom has no rows left' do
+      stub(silo_list).call { '' }
+
+      expect { sut.invoke(:dom, %w[sancho]) }.to output('').to_stdout
+    end
+
+    it 'exits with the usage for an unknown action' do
+      expect do
+        expect { sut.invoke(:dom, %w[sancho bogus]) }.to raise_error(SystemExit)
+      end.to output(/Usage: dude dom/).to_stderr
+    end
+  end
+
   describe '#doms' do
     let(:dom_list) { Object.new }
 

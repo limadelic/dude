@@ -100,14 +100,44 @@ module Dude
     end
 
     class DomCommand < Thor
-      desc "dom NAME ACTION [ARG]", "Run an action on a dom"
-      def dom(name, action, arg = nil)
+      USAGE = 'Usage: dude dom NAME [ACTION]'
+
+      desc "dom NAME [ACTION] [ARG]", "Run an action on a dom"
+      def dom(name, action = nil, arg = nil)
         return Dude::Dom::Sort.new(name).call if action == "sort"
         return Dude::Dom::Fork.new(name, arg).call if action == "fork"
 
-        raise Dude::Dom::Unknown, "dom error: unknown action #{action}"
+        silos(name, action)
       rescue Dude::Dom::Unknown => e
         abort e.message
+      end
+
+      private
+
+      def silos(name, action)
+        abort "unknown dom: #{name}" unless known?(name)
+        type = type_of(action)
+        abort USAGE if action && type.nil?
+
+        text = Dude::Silo::List.new.call(type, dom: name)
+        puts text unless text.empty?
+      end
+
+      def known?(name)
+        Dude::Dom::Store.new.load.any? { |dom| dom['name'] == name } ||
+          registry.doms.key?(name)
+      end
+
+      def type_of(action)
+        types.find { |type| "#{type}s" == action }
+      end
+
+      def types
+        registry.roster.values.filter_map { |data| data['type'] }.uniq
+      end
+
+      def registry
+        @registry ||= Dude::Transcript::SiloRegistry.new.tap(&:load)
       end
     end
 
@@ -243,8 +273,8 @@ module Dude
     end
 
     class Cli < Thor
-      desc "dom NAME ACTION [ARG]", "Run an action on a dom"
-      def dom(name, action, arg = nil) = DomCommand.new.dom(name, action, arg)
+      desc "dom NAME [ACTION] [ARG]", "Run an action on a dom"
+      def dom(name, *args) = DomCommand.new.dom(name, *args)
 
       desc "doms", "List doms: name, label, don, silo count"
       def doms

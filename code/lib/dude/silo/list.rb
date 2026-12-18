@@ -19,8 +19,8 @@ module Dude
         @registry = registry
       end
 
-      def call(type = nil)
-        listing { |kind| keep?(kind, type) }
+      def call(type = nil, dom: nil)
+        listing(dom) { |kind| keep?(kind, type) }
       end
 
       private
@@ -29,12 +29,12 @@ module Dude
         type ? kind == type || kind.nil? : kind != 'fork'
       end
 
-      def listing(&kept)
+      def listing(dom, &kept)
         @registry.load
         doms = @store.load
         rows = @agents.rows('--all')
         placed = rows_by_dom(doms, unlisted(rows, kept))
-        blocks(doms, rows, placed, kept).join("\n")
+        blocks(doms, rows, placed, kept, dom).join("\n")
       end
 
       def unlisted(rows, kept)
@@ -47,21 +47,21 @@ module Dude
         fork?(row) ? 'fork' : nil
       end
 
-      def blocks(doms, rows, placed, kept)
+      def blocks(doms, rows, placed, kept, dom)
         names = rows.map { |row| row['name'] }
-        headers = doms.to_h { |dom| [dom['name'], header(dom)] }
-        dom_blocks(doms, headers, names, placed, kept) +
-          unmapped_block(placed)
+        headers = doms.to_h { |item| [item['name'], header(item)] }
+        dom_blocks(doms, headers, names, placed, kept, dom) +
+          unmapped_block(placed, dom)
       end
 
-      def dom_blocks(doms, headers, names, placed, kept)
-        dom_order(doms, placed, kept).flat_map do |dom|
-          dom_block(dom, headers, names, placed, kept)
+      def dom_blocks(doms, headers, names, placed, kept, dom)
+        dom_order(doms, placed, kept, dom).flat_map do |item|
+          dom_block(item, headers, names, placed, kept)
         end
       end
 
-      def unmapped_block(placed)
-        return [] unless placed.key?(nil)
+      def unmapped_block(placed, dom)
+        return [] if dom || !placed.key?(nil)
 
         [UNMAPPED, *bold_lines(placed[nil])]
       end
@@ -70,10 +70,11 @@ module Dude
         "#{dom['label'].to_s.scan(Dom::Store::EMOJI).join} #{dom['name']}".strip
       end
 
-      def dom_order(doms, placed, kept)
+      def dom_order(doms, placed, kept, dom)
         rostered = @registry.roster.values.select { |d| kept.call(d['type']) }
         names = doms.map { |d| d['name'] }
-        rostered.map { |d| d['dom'] } | (names & placed.keys)
+        order = rostered.map { |d| d['dom'] } | (names & placed.keys)
+        dom ? order & [dom] : order
       end
 
       def dom_block(dom, headers, names, placed, kept)

@@ -219,4 +219,15 @@ describe Dude::Silo::List do
       expect(lines).not_to include('  alpha.one ⑂ fork')
     end
   end
+
+  describe 'with a dom' do
+    it 'prints only the block of that dom' do
+      expect(sut.call(dom: 'alpha')).to eq("🐶 alpha\n  alpha.one")
+    end
+
+    it 'prints the block of that dom filtered to the type' do
+      expect(sut.call('core', dom: 'beta'))
+        .to eq("🎳 beta\n  \e[9mbeta.two\e[0m\n  \e[1mbeta.one\e[0m")
+    end
+  end
 end
