@@ -28,8 +28,9 @@ module Dude
         @dons = Dons.new(registry)
       end
 
-      def call(type = nil, dom: nil, silos: [], globs: [], sets: [])
-        listing(dom) do |name, kind|
+      def call(type = nil, dom: nil, silos: [], globs: [], sets: [],
+        struck: false)
+        listing(dom, struck) do |name, kind|
           (type.nil? || kind == type) && Selector.kept?(
             name, silos, globs,
             sets
@@ -40,7 +41,7 @@ module Dude
       def counts
         doms, rows, placed = gather(ANY_KIND)
         doms.to_h do |dom|
-          [dom['name'], dom_lines(dom, rows, placed, ANY_KIND).size]
+          [dom['name'], dom_lines(dom, rows, placed, ANY_KIND, false).size]
         end
       end
 
@@ -51,9 +52,9 @@ module Dude
 
       private
 
-      def listing(only, &kept)
+      def listing(only, struck, &kept)
         doms, rows, placed = gather(kept)
-        blocks = dom_blocks(doms, rows, placed, kept, only)
+        blocks = dom_blocks(doms, rows, placed, kept, only, struck)
         (blocks + unmapped_block(placed, only)).join("\n")
       end
 
@@ -69,11 +70,11 @@ module Dude
           .select { |row| kept.call(row['name'], fork?(row) ? 'fork' : nil) }
       end
 
-      def dom_blocks(doms, rows, placed, kept, only)
+      def dom_blocks(doms, rows, placed, kept, only, struck)
         byname = doms.to_h { |dom| [dom['name'], dom] }
-        dom_order(doms, placed, kept, only, rows).flat_map do |name|
+        dom_order(doms, placed, kept, only, rows, struck).flat_map do |name|
           dom = byname.fetch(name, { 'name' => name })
-          dom_block(dom, rows, placed, kept)
+          dom_block(dom, rows, placed, kept, struck)
         end
       end
 
@@ -83,35 +84,35 @@ module Dude
         [UNMAPPED, *placed[nil].map { |row| live_line(row) }]
       end
 
-      def dom_order(doms, placed, kept, only, rows)
-        rostered = listed(rows)
+      def dom_order(doms, placed, kept, only, rows, struck)
+        rostered = listed(rows, struck)
           .select { |name, d| kept.call(name, d['type']) }.values
         names = doms.map { |d| d['name'] }
         order = rostered.map { |d| d['dom'] } | (names & placed.keys)
         only ? order & [only] : order
       end
 
-      def dom_block(dom, rows, placed, kept)
-        lines = dom_lines(dom, rows, placed, kept)
+      def dom_block(dom, rows, placed, kept, struck)
+        lines = dom_lines(dom, rows, placed, kept, struck)
         return [] if lines.empty?
 
         [Dom::Store.header(dom, dom['name']), *lines.map(&:last)]
       end
 
-      def dom_lines(dom, rows, placed, kept)
+      def dom_lines(dom, rows, placed, kept, struck)
         live = placed.fetch(dom['name'], []).map do |row|
           [row['name'], live_line(row)]
         end
-        (roster_rows(dom['name'], rows, kept) + live)
+        (roster_rows(dom['name'], rows, kept, struck) + live)
           .sort_by { |key, _| Dom::Rank.of(key, @dons.don(dom)) }
       end
 
-      def listed(rows)
-        @registry.roster.reject { |name, _| @dons.gone?(name, rows) }
+      def listed(rows, struck)
+        @registry.roster.reject { |name, _| @dons.gone?(name, rows) && !struck }
       end
 
-      def roster_rows(dom, rows, kept)
-        listed(rows).filter_map do |name, data|
+      def roster_rows(dom, rows, kept, struck)
+        listed(rows, struck).filter_map do |name, data|
           next unless data['dom'] == dom && kept.call(name, data['type'])
 
           live = rows.find { |row| row['name'] == name }

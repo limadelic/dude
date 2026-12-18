@@ -129,6 +129,11 @@ describe Dude::Silo::List do
       it 'leaves out the gone fork' do
         expect(sut.call.split("\n")).not_to include("  \e[9mecho ⑂ x\e[0m")
       end
+
+      it 'prints the gone fork struck in the forks view' do
+        expect(sut.call('fork', struck: true).split("\n"))
+          .to include("  \e[9mecho ⑂ x\e[0m")
+      end
     end
 
     context 'when a gone fork is first in the roster' do

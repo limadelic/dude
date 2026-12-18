@@ -84,7 +84,11 @@ module Dude
       def listing
         store = Dude::Dom::Store.new
         Dude::Silo::List.new(Dude::Loops::Agents.new, store, @registry)
-          .call(@selector.type, **options)
+          .call(@selector.type, **options, struck: struck?)
+      end
+
+      def struck?
+        @selector.type == 'fork' && %w[forks dom].include?(@command)
       end
 
       def options

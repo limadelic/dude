@@ -23,6 +23,12 @@
       "emoji": "🌱",
       "dom": "oak",
       "type": "fork"
+    },
+    "oak ⑂ thorn": {
+      "id": "7f1a2b3c-0035-4000-8000-000000000035",
+      "emoji": "🌵",
+      "dom": "oak",
+      "type": "fork"
     }
   },
   "doms": {}

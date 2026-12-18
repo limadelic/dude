@@ -165,7 +165,7 @@ describe Dude::Helpers::Cli do
     end
 
     context 'when the dom is known' do
-      before { mock(silo_list).call(nil, dom: 'sancho') { '' } }
+      before { mock(silo_list).call(nil, dom: 'sancho', struck: false) { '' } }
 
       it 'lists the silos of a known dom' do
         sut.invoke(:dom, %w[sancho])
@@ -173,7 +173,11 @@ describe Dude::Helpers::Cli do
     end
 
     context 'when the type is given' do
-      before { mock(silo_list).call('solo', dom: 'sancho') { '' } }
+      before {
+        mock(silo_list).call('solo', dom: 'sancho', struck: false) {
+          ''
+        }
+      }
 
       it 'lists the silos of a dom filtered to the type' do
         sut.invoke(:dom, %w[sancho solos])
@@ -196,7 +200,12 @@ describe Dude::Helpers::Cli do
 
     context 'when a glob matches no row' do
       before do
-        mock(silo_list).call(nil, dom: 'sancho', globs: ['bogus*']) { '' }
+        mock(silo_list).call(
+          nil, dom: 'sancho', globs: ['bogus*'],
+          struck: false
+        ) {
+          ''
+        }
       end
 
       it 'prints nothing' do

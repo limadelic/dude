@@ -33,6 +33,26 @@ Feature: Dude types
       | (cedar) |
       | exit 0 |
 
+  Scenario: Gone forks list struck in the forks list
+    * > dude forks
+      | ~oak ⑂ thorn |
+      | exit 0 |
+
+  Scenario: Gone forks list struck in a dom forks list
+    * > dude dom oak forks
+      | ~oak ⑂ thorn |
+      | exit 0 |
+
+  Scenario: Gone forks stay out of the silos list
+    * > dude silos
+      | (oak ⑂ thorn) |
+      | exit 0 |
+
+  Scenario: Gone forks stay out of a dom list
+    * > dude dom oak
+      | (oak ⑂ thorn) |
+      | exit 0 |
+
   Scenario: A core name lists only that core
     * > dude core oak
       | oak |
