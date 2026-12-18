@@ -89,7 +89,7 @@ module Dude
         lines = dom_lines(dom, rows, placed, kept)
         return [] if lines.empty?
 
-        ["#{Dom::Store.emoji(dom)} #{dom['name']}".strip, *lines.map(&:last)]
+        [Dom::Store.header(dom, dom['name']), *lines.map(&:last)]
       end
 
       def dom_lines(dom, rows, placed, kept)
@@ -101,9 +101,7 @@ module Dude
       end
 
       def listed(rows)
-        @registry.roster.reject do |name, data|
-          data['type'] == 'fork' && rows.none? { |row| row['name'] == name }
-        end
+        @registry.roster.reject { |name, _| @dons.gone?(name, rows) }
       end
 
       def roster_rows(dom, rows, kept)

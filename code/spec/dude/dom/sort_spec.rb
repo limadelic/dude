@@ -78,6 +78,22 @@ describe Dude::Dom::Sort do
     end
   end
 
+  describe 'registry' do
+    let(:registry) { Struct.new(:doms, :roster).new({}, {}) }
+
+    before do
+      stub(registry).load
+      job('zed', name: 'zoo.z', order: 1)
+      job('a', name: 'zoo.a', order: 2)
+      job('b', name: 'el.b', order: 3)
+    end
+
+    it 'builds one registry for the whole sort' do
+      mock(Dude::Transcript::SiloRegistry).new { registry }.times(1)
+      sut.call
+    end
+  end
+
   describe 'case' do
     before do
       job('upper', name: 'zoo.B')

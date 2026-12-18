@@ -15,13 +15,21 @@ module Dude
       end
 
       def lines(doms, rows, colors)
-        doms.map { |dom| line(dom, rows, colors) }.join("\n")
+        doms.filter_map { |dom| line(dom, rows, colors) }.join("\n")
+      end
+
+      def gone?(name, rows)
+        @registry.roster.dig(name, 'type') == 'fork' &&
+          rows.none? { |row| row['name'] == name }
       end
 
       private
 
       def line(dom, rows, colors)
-        "#{Dom::Store.emoji(dom)} #{row(don(dom), rows, colors)}".strip
+        name = don(dom)
+        return if gone?(name, rows)
+
+        Dom::Store.header(dom, row(name, rows, colors))
       end
 
       def row(name, rows, colors)

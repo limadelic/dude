@@ -10,6 +10,10 @@ module Dude
         dom['label'].to_s.scan(EMOJI).join
       end
 
+      def self.header(dom, text)
+        "#{emoji(dom)} #{text}".strip
+      end
+
       def initialize(
         registry = Transcript::SiloRegistry.new,
         path = File.expand_path('~/.claude/dude/doms.json')

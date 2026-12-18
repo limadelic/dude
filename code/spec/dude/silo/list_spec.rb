@@ -453,6 +453,18 @@ describe Dude::Silo::List do
       end
     end
 
+    context 'when the don is a gone fork' do
+      let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
+      let(:roster) do
+        super().merge('beta.two' => { 'dom' => 'beta', 'type' => 'fork' })
+      end
+
+      it 'prints no line for that dom' do
+        expect(sut.dons.split("\n"))
+          .to eq(["🐶 \e[9malpha\e[0m", "🌊 \e[9mdelta\e[0m"])
+      end
+    end
+
     context 'when a gone don has a recorded color' do
       let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
       let(:roster) do

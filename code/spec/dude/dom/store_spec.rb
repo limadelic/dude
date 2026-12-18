@@ -27,6 +27,18 @@ describe Dude::Dom::Store do
     stub(registry).doms { silo_doms }
   end
 
+  describe '.header' do
+    it 'puts the dom emoji before the text' do
+      expect(described_class.header(silo_doms['beta'], 'beta'))
+        .to eq("🏝\uFE0F beta")
+    end
+
+    it 'drops the space when the dom has no emoji' do
+      expect(described_class.header({ 'label' => 'plain' }, 'plain'))
+        .to eq('plain')
+    end
+  end
+
   describe '#load' do
     context 'when doms.json exists' do
       before do
