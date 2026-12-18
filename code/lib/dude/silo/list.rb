@@ -26,7 +26,7 @@ module Dude
       private
 
       def keep?(kind, type)
-        type ? kind == type || kind.nil? : kind != 'fork'
+        type ? kind == type : kind != 'fork'
       end
 
       def listing(only, &kept)

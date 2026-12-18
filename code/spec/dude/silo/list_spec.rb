@@ -144,8 +144,9 @@ describe Dude::Silo::List do
         .not_to include("  \e[9mbeta.two\e[0m")
     end
 
-    it 'prints a live silo that is not in the roster bold' do
-      expect(sut.call('solo').split("\n")).to include("  \e[1mbeta.one\e[0m")
+    it 'leaves out a live silo that is not in the roster' do
+      expect(sut.call('solo').split("\n"))
+        .not_to include("  \e[1mbeta.one\e[0m")
     end
 
     context 'when a dom has no rows left' do
@@ -183,8 +184,8 @@ describe Dude::Silo::List do
       expect(lines).to include("  \e[1mbeta ⑂ y\e[0m")
     end
 
-    it 'prints a silo with no type bold' do
-      expect(lines).to include("  \e[1mbeta.one\e[0m")
+    it 'leaves out a silo with no type' do
+      expect(lines).not_to include("  \e[1mbeta.one\e[0m")
     end
 
     it 'leaves out a roster core' do
@@ -211,8 +212,8 @@ describe Dude::Silo::List do
       expect(lines).to include("  \e[9mbeta.two\e[0m")
     end
 
-    it 'prints a silo with no type bold' do
-      expect(lines).to include("  \e[1mbeta.one\e[0m")
+    it 'leaves out a silo with no type' do
+      expect(lines).not_to include("  \e[1mbeta.one\e[0m")
     end
 
     it 'leaves out a roster fork' do
@@ -227,6 +228,11 @@ describe Dude::Silo::List do
 
     it 'prints the block of that dom filtered to the type' do
       expect(sut.call('core', dom: 'beta'))
+        .to eq("🎳 beta\n  \e[9mbeta.two\e[0m")
+    end
+
+    it 'keeps a silo with no type bold in the block of that dom' do
+      expect(sut.call(dom: 'beta'))
         .to eq("🎳 beta\n  \e[9mbeta.two\e[0m\n  \e[1mbeta.one\e[0m")
     end
   end
