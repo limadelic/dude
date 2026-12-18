@@ -79,10 +79,12 @@ describe Dude::Dom::Sort do
   end
 
   describe 'registry' do
-    let(:registry) { Struct.new(:doms, :roster).new({}, {}) }
+    let(:registry) { Object.new }
 
     before do
       stub(registry).load
+      stub(registry).doms { {} }
+      stub(registry).roster { {} }
       job('zed', name: 'zoo.z', order: 1)
       job('a', name: 'zoo.a', order: 2)
       job('b', name: 'el.b', order: 3)
