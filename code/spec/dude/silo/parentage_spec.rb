@@ -116,6 +116,10 @@ describe Dude::Silo::Parentage do
       expect(sut.named?('pine.dash', 'kent', false)).to be false
     end
 
+    it 'leaves out a partial role' do
+      expect(sut.named?('pine.kent', 'ken', false)).to be false
+    end
+
     it 'leaves out a fork when forks are not asked' do
       expect(sut.named?('pine.kent ⑂ mint', 'kent', false)).to be false
     end

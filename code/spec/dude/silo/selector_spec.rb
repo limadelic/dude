@@ -127,6 +127,14 @@ describe Dude::Silo::Selector do
     end
   end
 
+  context 'when a verb word follows a plural' do
+    let(:words) { %w[silos sort] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
   context 'when a word without a star follows a type' do
     let(:words) { %w[forks nag] }
 

@@ -2,6 +2,7 @@ require_relative '../dom/store'
 require_relative '../loops/agents'
 require_relative '../loops/list'
 require_relative '../nags/list'
+require_relative '../silo/exact'
 require_relative '../silo/list'
 require_relative '../silo/selector'
 require_relative '../transcript/silo_registry'
@@ -63,6 +64,11 @@ module Dude
         @selector.doms.each { |name| store.verify!(name) }
         unknown = unknown_silo
         abort "unknown silo: #{unknown}" if unknown
+        exact.verify!('idol', @selector.named) if @selector.named
+      end
+
+      def exact
+        Dude::Silo::Exact.new(@registry.roster)
       end
 
       def unknown_silo

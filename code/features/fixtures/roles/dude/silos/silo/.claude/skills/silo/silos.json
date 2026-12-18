@@ -41,6 +41,12 @@
       "emoji": "🌵",
       "dom": "rec",
       "parent": "rec.dash"
+    },
+    "rec.sage": {
+      "id": "7f1a2b3c-0108-4000-8000-000000000108",
+      "emoji": "🌾",
+      "dom": "rec",
+      "type": "idol"
     }
   },
   "doms": {}

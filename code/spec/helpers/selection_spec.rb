@@ -56,6 +56,39 @@ describe Dude::Helpers::Selection do
       end
     end
 
+    context 'when a known idol has no forks' do
+      let(:words) { %w[forks idol oak] }
+      let(:exact) { Object.new }
+      let(:listing) { '' }
+
+      before do
+        stub(Dude::Silo::Exact).new { exact }
+        stub(exact).verify!('idol', 'oak')
+      end
+
+      it 'prints 0 silos' do
+        expect { sut.call }.to output("0 silos\n").to_stdout
+      end
+    end
+
+    context 'when an idol name in the chain is unknown' do
+      let(:words) { %w[forks idol gecko] }
+      let(:exact) { Object.new }
+
+      before do
+        stub(Dude::Silo::Exact).new { exact }
+        stub(exact).verify!('idol', 'gecko') { abort 'no idol named gecko' }
+      end
+
+      it 'exits 1 naming the idol' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("no idol named gecko\n").to_stderr
+      end
+    end
+
     context 'when a glob matches no row' do
       let(:words) { %w[silos *zzz] }
 

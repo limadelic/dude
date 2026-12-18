@@ -1,5 +1,6 @@
 require 'thor'
 require_relative 'selection'
+require_relative '../silo/exact'
 
 module Dude
   module Helpers
@@ -24,9 +25,14 @@ module Dude
       end
 
       def listing_of(lister, type, name)
-        return lister.call(type, named: name) if type == 'idol'
+        return named_listing(lister, type, name) if type == 'idol'
 
         lister.call(type, silos: [name])
+      end
+
+      def named_listing(lister, type, name)
+        Dude::Silo::Exact.new(@registry.roster).verify!(type, name)
+        lister.call(type, named: name)
       end
 
       def define_fork(thor)
@@ -74,7 +80,7 @@ module Dude
           Dude::Loops::Agents.new, Dude::Dom::Store.new, @registry
         )
         text = yield(lister, name)
-        abort "no #{type} named #{name}" if text.empty?
+        Dude::Silo::Exact.abort_missing(type, name) if text.empty?
 
         puts text
       end

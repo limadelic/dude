@@ -49,3 +49,13 @@ Feature: Dude idols by name or role
     * > dude idol gecko
       | no idol named gecko |
       | exit 1 |
+
+  Scenario: An unknown idol role in a chain fails
+    * > dude forks idol gecko
+      | no idol named gecko |
+      | exit 1 |
+
+  Scenario: A known idol with no forks lists nothing
+    * > dude forks idol sage
+      | 0 silos |
+      | exit 0 |

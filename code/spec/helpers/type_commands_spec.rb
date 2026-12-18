@@ -159,14 +159,39 @@ describe Dude::Helpers::TypeCommands do
   context 'when the type is idol' do
     let(:types) { %w[idol] }
     let(:name) { 'kent' }
+    let(:exact) { Object.new }
 
     before do
+      stub(Dude::Silo::Exact).new { exact }
+      stub(exact).verify!('idol', name)
       stub(silo_list).call('idol', named: name) { 'beta.kent' }
       sut.define_on(thor)
     end
 
     it 'lists the idols with the role' do
       expect { thor.new.idol(name) }.to output("beta.kent\n").to_stdout
+    end
+  end
+
+  context 'when the type is idol and the name is unknown' do
+    let(:types) { %w[idol] }
+    let(:name) { 'gecko' }
+    let(:exact) { Object.new }
+
+    before do
+      stub(Dude::Silo::Exact).new { exact }
+      stub(exact).verify!('idol', name) { abort "no idol named #{name}" }
+      sut.define_on(thor)
+    end
+
+    it 'aborts with exit 1' do
+      expect do
+        expect { thor.new.idol(name) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("no idol named #{name}\n").to_stderr
     end
   end
 
