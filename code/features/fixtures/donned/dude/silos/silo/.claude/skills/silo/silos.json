@@ -1,0 +1,41 @@
+{
+  "silos": {
+    "dude": {
+      "id": "7f1a2b3c-0011-4000-8000-000000000011",
+      "emoji": "🎳",
+      "dom": "dude",
+      "type": "silo"
+    },
+    "dude.kent": {
+      "id": "7f1a2b3c-0012-4000-8000-000000000012",
+      "emoji": "🧑",
+      "dom": "dude",
+      "type": "silo"
+    },
+    "gito": {
+      "id": "7f1a2b3c-0013-4000-8000-000000000013",
+      "emoji": "🐙",
+      "dom": "dude",
+      "type": "silo"
+    },
+    "rec": {
+      "id": "7f1a2b3c-0014-4000-8000-000000000014",
+      "emoji": "🔴",
+      "dom": "rec",
+      "type": "silo"
+    },
+    "rec.kent": {
+      "id": "7f1a2b3c-0015-4000-8000-000000000015",
+      "emoji": "🧑",
+      "dom": "rec",
+      "type": "silo"
+    },
+    "rec.benito": {
+      "id": "7f1a2b3c-0016-4000-8000-000000000016",
+      "emoji": "🧔",
+      "dom": "rec",
+      "type": "silo"
+    }
+  },
+  "doms": {"rec": {"don": "rec.kent"}}
+}
