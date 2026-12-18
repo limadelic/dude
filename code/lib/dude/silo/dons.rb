@@ -5,6 +5,7 @@ module Dude
   module Silo
     class Dons
       INDENT = '  '
+      FORK_MARK = ' ⑂ '
 
       def initialize(registry)
         @registry = registry
@@ -22,6 +23,16 @@ module Dude
       def gone?(name, rows)
         @registry.roster.dig(name, 'type') == 'fork' &&
           rows.none? { |row| row['name'] == name }
+      end
+
+      def without_gone(roster, rows)
+        roster.reject do |name, data|
+          data['type'] == 'fork' && rows.none? { |row| row['name'] == name }
+        end
+      end
+
+      def fork?(row)
+        row['name'].include?(FORK_MARK)
       end
 
       private

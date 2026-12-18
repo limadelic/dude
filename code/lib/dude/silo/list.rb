@@ -11,7 +11,6 @@ require_relative 'session_colors'
 module Dude
   module Silo
     class List
-      FORK_MARK = ' ⑂ '
       UNMAPPED = '❔ no dom'
       ANY_KIND = ->(_name, _kind) { true }
 
@@ -19,7 +18,8 @@ module Dude
         agents = Loops::Agents.new,
         store = Dom::Store.new,
         registry = Transcript::SiloRegistry.new.tap(&:load),
-        jobs = Job::Reader.new, struck: false
+        jobs = Job::Reader.new,
+        struck: false
       )
         @agents = agents
         @store = store
@@ -66,7 +66,9 @@ module Dude
 
       def unlisted(rows, kept)
         rows.reject { |row| @registry.roster.key?(row['name']) }
-          .select { |row| kept.call(row['name'], fork?(row) ? 'fork' : nil) }
+          .select do |row|
+            kept.call(row['name'], lookup.fork?(row) ? 'fork' : nil)
+          end
       end
 
       def dom_blocks(doms, rows, placed, kept, only)
@@ -107,7 +109,9 @@ module Dude
       end
 
       def listed(rows)
-        @registry.roster.reject { |n, _| lookup.gone?(n, rows) && !@struck }
+        return @registry.roster if @struck
+
+        lookup.without_gone(@registry.roster, rows)
       end
 
       def roster_rows(dom, rows, kept)
@@ -126,10 +130,6 @@ module Dude
       def rows_by_dom(doms, rows)
         assignment = Dom::Assignment.new(doms)
         rows.group_by { |row| assignment.dom_of(row) }
-      end
-
-      def fork?(row)
-        row['name'].include?(FORK_MARK)
       end
 
       def lookup = @dons ||= Dons.new(@registry)

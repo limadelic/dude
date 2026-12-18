@@ -135,6 +135,11 @@ describe Dude::Silo::List do
         expect(view.call('fork').split("\n"))
           .to include("  \e[9mecho ⑂ x\e[0m")
       end
+
+      it 'keeps the cores in the struck view' do
+        view = described_class.new(agents, store, registry, jobs, struck: true)
+        expect(view.call.split("\n")).to include("  \e[9mbeta.two\e[0m")
+      end
     end
 
     context 'when a gone fork is first in the roster' do
