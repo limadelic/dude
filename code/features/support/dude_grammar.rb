@@ -29,10 +29,10 @@ module DudeGrammar
 
   def claude_stub(name)
     path = ->(kind) { File.join(FIXTURES, "#{name}.#{kind}.json") }
-    agents = File.read(path['agents']).gsub('$HOME', @home)
+    expand = ->(kind) { File.read(path[kind]).gsub('$HOME', @home) }
     <<~SH
       #!/bin/sh
-      if [ "$*" = "agents --all --json" ]; then printf '%s' '#{agents}'; elif [ "$*" = "agents --json" ] && [ -f '#{path['live']}' ]; then cat '#{path['live']}'; else echo '[]'; fi
+      if [ "$*" = "agents --all --json" ]; then printf '%s' '#{expand['agents']}'; elif [ "$*" = "agents --json" ]; then printf '%s' '#{File.exist?(path['live']) ? expand['live'] : '[]'}'; else echo '[]'; fi
     SH
   end
 
