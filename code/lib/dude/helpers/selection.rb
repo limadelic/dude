@@ -62,13 +62,13 @@ module Dude
       def check_names
         store = Dude::Dom::Store.new(@registry)
         @selector.doms.each { |name| store.verify!(name) }
+        @selector.checks.each { |type, name| exact.verify!(type, name) }
         unknown = unknown_silo
         abort "unknown silo: #{unknown}" if unknown
-        exact.verify!('idol', @selector.named) if @selector.named
       end
 
       def exact
-        Dude::Silo::Exact.new(@registry.roster)
+        @exact ||= Dude::Silo::Exact.new(@registry.roster, known_silos)
       end
 
       def unknown_silo
@@ -78,8 +78,10 @@ module Dude
       end
 
       def known_silos
-        names = Dude::Loops::Agents.new.rows('--all').map { |row| row['name'] }
-        names | @registry.roster.keys
+        @known_silos ||= begin
+          names = Dude::Loops::Agents.new.rows('--all').map { |row| row['name'] }
+          names | @registry.roster.keys
+        end
       end
 
       def rows

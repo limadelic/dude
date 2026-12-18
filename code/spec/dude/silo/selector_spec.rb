@@ -226,6 +226,106 @@ describe Dude::Silo::Selector do
     end
   end
 
+  %w[core solo].each do |type|
+    context "when a #{type} name follows forks" do
+      let(:words) { ['forks', type, 'oak'] }
+
+      it 'keeps the type and the name' do
+        expect(sut.options).to eq(named: 'oak')
+        expect(sut.type).to eq(type)
+      end
+
+      it 'keeps the forks filter' do
+        expect(sut.forks?).to be true
+      end
+
+      it 'checks the name for its type' do
+        expect(sut.checks).to eq([[type, 'oak']])
+      end
+    end
+
+    context "when a #{type} name comes before forks" do
+      let(:words) { [type, 'oak', 'forks'] }
+      let(:other) { described_class.new(['forks', type, 'oak'], types, known) }
+
+      it 'keeps the same options as the other order' do
+        expect(sut.options).to eq(other.options)
+      end
+
+      it 'is not a usage' do
+        expect(sut.usage?).to be false
+      end
+    end
+
+    context "when the #{type} has no name" do
+      let(:words) { ['forks', type] }
+
+      it 'is a usage' do
+        expect(sut.usage?).to be true
+      end
+    end
+  end
+
+  context 'when a solo name follows dom' do
+    let(:words) { %w[dom moss solo fern] }
+
+    it 'keeps the dom and the name' do
+      expect(sut.options).to eq(dom: 'moss', named: 'fern')
+    end
+  end
+
+  context 'when two names of different types are given' do
+    let(:words) { %w[core oak solo fern] }
+
+    it 'is contradictory' do
+      expect(sut.contradictory?).to be true
+    end
+  end
+
+  context 'when a fork name follows a plural' do
+    let(:words) { ['silos', 'fork', 'oak ⑂ sprout'] }
+
+    it 'keeps the fork name as the silo' do
+      expect(sut.options).to eq(silos: ['oak ⑂ sprout'])
+    end
+
+    it 'keeps the forks filter' do
+      expect(sut.forks?).to be true
+    end
+
+    it 'checks the fork name' do
+      expect(sut.checks).to eq([['fork', 'oak ⑂ sprout']])
+    end
+
+    it 'is not a usage' do
+      expect(sut.usage?).to be false
+    end
+  end
+
+  context 'when a fork name comes after dom' do
+    let(:words) { %w[dom oak fork sprout] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
+  context 'when the fork has no name' do
+    let(:words) { %w[silos fork] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
+  context 'when the fork is followed by a verb' do
+    let(:words) { %w[silos fork on] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
   context 'when the idol has no name' do
     let(:words) { %w[forks idol] }
 

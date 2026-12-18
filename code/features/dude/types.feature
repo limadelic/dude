@@ -119,6 +119,49 @@ Feature: Dude types
       | no fork named oak ⑂ thorn |
       | exit 1 |
 
+  Scenario: Forks of a core name list only that core's forks
+    * > dude forks core oak
+      | oak ⑂ sprout |
+      | oak ⑂ bloom |
+      | (cedar ⑂ birch) |
+      | (fern) |
+      | exit 0 |
+
+  Scenario: Forks of a core name take the words in either order
+    * > dude core oak forks
+      | oak ⑂ sprout |
+      | oak ⑂ bloom |
+      | (cedar ⑂ birch) |
+      | exit 0 |
+
+  Scenario: A solo name in a dom lists the one row
+    * > dude dom moss solo fern
+      | fern |
+      | (oak) |
+      | exit 0 |
+
+  Scenario: A fork name in a chain lists only that fork
+    * > dude silos fork oak ⑂ sprout
+      | oak ⑂ sprout |
+      | (oak ⑂ bloom) |
+      | (fern) |
+      | exit 0 |
+
+  Scenario: An unknown core name in a chain fails
+    * > dude forks core gecko
+      | no core named gecko |
+      | exit 1 |
+
+  Scenario: An unknown solo name in a chain fails
+    * > dude silos solo gecko
+      | no solo named gecko |
+      | exit 1 |
+
+  Scenario: An unknown fork name in a chain fails
+    * > dude silos fork gecko
+      | no fork named gecko |
+      | exit 1 |
+
   Scenario: Gone forks stay out of the dons list
     * > dude dons
       | (oak ⑂ thorn) |

@@ -27,10 +27,15 @@ module Dude
 
       def named?(name, query, forks)
         owner = parent(name) || name
-        fork?(name) == forks && (owner == query || role(owner) == query)
+        fork?(name) == forks &&
+          (owner == query || idol_role(name, owner) == query)
       end
 
       private
+
+      def idol_role(name, owner)
+        role(owner) if kind(name) == 'idol'
+      end
 
       def role(name)
         name.split('.', 2).last if name.include?('.')

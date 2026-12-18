@@ -60,16 +60,16 @@ module Dude
       end
 
       def singular_listing(type, words, &select)
-        if type == 'idol' && words.include?('forks')
-          idol_forks(words - ['forks'])
+        if type != 'fork' && words.include?('forks')
+          typed_forks(type, words - ['forks'])
         else
           exact_listing(type, words.join(' '), &select)
         end
       end
 
-      def idol_forks(words)
+      def typed_forks(type, words)
         Dude::Helpers::Selection.new(
-          'forks', ['forks', 'idol', *words], @registry
+          'forks', ['forks', type, *words], @registry
         ).call
       end
 

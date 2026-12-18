@@ -2,14 +2,17 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/exact'
 
 describe Dude::Silo::Exact do
-  let(:sut) { described_class.new(roster) }
   let(:roster) do
     {
       'rec.kent' => { 'dom' => 'rec', 'type' => 'idol' },
       'rec.kent ⑂ sprig' => { 'dom' => 'rec', 'parent' => 'rec.kent' },
-      'oak' => { 'dom' => 'oak', 'type' => 'core' }
+      'oak' => { 'dom' => 'oak', 'type' => 'core' },
+      'oak ⑂ sprout' => { 'dom' => 'oak', 'parent' => 'oak' },
+      'fern' => { 'dom' => 'moss', 'type' => 'solo' }
     }
   end
+  let(:names) { roster.keys + ['oak ⑂ bloom'] }
+  let(:sut) { described_class.new(roster, names) }
 
   describe '#verify!' do
     it 'passes an idol by its full name' do
@@ -38,6 +41,47 @@ describe Dude::Silo::Exact do
     it 'aborts an idol name given for another type' do
       expect { sut.verify!('core', 'rec.kent') }
         .to raise_error(SystemExit, 'no core named rec.kent')
+    end
+
+    it 'passes a core by its exact name' do
+      expect { sut.verify!('core', 'oak') }.not_to raise_error
+    end
+
+    it 'aborts a core given by a role' do
+      expect { sut.verify!('core', 'kent') }
+        .to raise_error(SystemExit, 'no core named kent')
+    end
+
+    it 'aborts a solo given as a core' do
+      expect { sut.verify!('core', 'fern') }
+        .to raise_error(SystemExit, 'no core named fern')
+    end
+
+    it 'passes a solo by its exact name' do
+      expect { sut.verify!('solo', 'fern') }.not_to raise_error
+    end
+
+    it 'aborts an unknown solo name' do
+      expect { sut.verify!('solo', 'gecko') }
+        .to raise_error(SystemExit, 'no solo named gecko')
+    end
+
+    it 'passes a fork by its full name' do
+      expect { sut.verify!('fork', 'oak ⑂ sprout') }.not_to raise_error
+    end
+
+    it 'passes a live fork by its full name' do
+      expect { sut.verify!('fork', 'oak ⑂ bloom') }.not_to raise_error
+    end
+
+    it 'aborts a fork given by its parent' do
+      expect { sut.verify!('fork', 'oak') }
+        .to raise_error(SystemExit, 'no fork named oak')
+    end
+
+    it 'aborts an unknown fork name' do
+      expect { sut.verify!('fork', 'gecko') }
+        .to raise_error(SystemExit, 'no fork named gecko')
     end
   end
 end

@@ -100,8 +100,17 @@ describe Dude::Silo::Parentage do
         'pine.kent' => { 'dom' => 'pine', 'type' => 'idol' },
         'pine.kent ⑂ mint' => { 'dom' => 'pine', 'parent' => 'pine.kent' },
         'pine.dash' => { 'dom' => 'pine', 'type' => 'idol' },
-        'pine.dash ⑂ spark' => { 'dom' => 'pine', 'parent' => 'pine.dash' }
+        'pine.dash ⑂ spark' => { 'dom' => 'pine', 'parent' => 'pine.dash' },
+        'pine.oak' => { 'dom' => 'pine', 'type' => 'core' }
       )
+    end
+
+    it 'leaves out a core by its role' do
+      expect(sut.named?('pine.oak', 'oak', false)).to be false
+    end
+
+    it 'matches a core by its full name' do
+      expect(sut.named?('pine.oak', 'pine.oak', false)).to be true
     end
 
     it 'matches a silo by its full name' do

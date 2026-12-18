@@ -55,6 +55,27 @@ describe Dude::Helpers::TypeCommands do
     end
   end
 
+  context 'when forks follows a core name' do
+    let(:types) { %w[core] }
+    let(:exact) { Object.new }
+    let(:agents) { Object.new }
+
+    before do
+      stub(Dude::Silo::Exact).new { exact }
+      stub(exact).verify!('core', 'oak')
+      stub(Dude::Loops::Agents).new { agents }
+      stub(agents).rows('--all') { [] }
+      stub(Dude::Dom::Store).new { Object.new }
+      stub(silo_list).call('core', forks: true, named: 'oak') { 'oak ⑂ sprout' }
+      sut.define_on(thor)
+    end
+
+    it 'lists the forks of that core' do
+      expect { thor.new.core('oak', 'forks') }
+        .to output("oak ⑂ sprout\n").to_stdout
+    end
+  end
+
   context 'when the type is zeta' do
     let(:types) { %w[zeta] }
 

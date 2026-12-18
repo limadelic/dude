@@ -3,8 +3,9 @@ require_relative 'parentage'
 module Dude
   module Silo
     class Exact
-      def initialize(roster)
+      def initialize(roster, names = roster.keys)
         @roster = roster
+        @names = names
         @parentage = Parentage.new(roster)
       end
 
@@ -19,9 +20,15 @@ module Dude
       private
 
       def known?(type, name)
+        return fork?(name) if type == 'fork'
+
         @roster.any? do |silo, data|
           data['type'] == type && @parentage.named?(silo, name, false)
         end
+      end
+
+      def fork?(name)
+        @names.include?(name) && @parentage.fork?(name)
       end
     end
   end

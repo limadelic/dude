@@ -2,6 +2,7 @@ module Dude
   module Silo
     class Selector
       VERBS = %w[on off wake sort]
+      NAMED = %w[core idol solo]
 
       def self.kept?(name, silos, globs, sets = [])
         (silos.empty? || silos.include?(name)) &&
@@ -9,13 +10,13 @@ module Dude
           sets.all? { |set| set.include?(name) }
       end
 
-      attr_reader :silos, :globs, :doms, :filters
+      attr_reader :silos, :globs, :doms, :filters, :checks
 
       def initialize(words, types, known)
         @types = types
         @known = known
-        @doms, @kinds, @silos, @globs, @filters, @names = [], [], [], [], [], []
         @usage = @forks = false
+        start
         parse(words)
       end
 
@@ -28,7 +29,7 @@ module Dude
       end
 
       def contradictory?
-        @doms.uniq.size > 1 || @kinds.uniq.size > 1
+        @doms.uniq.size > 1 || @kinds.uniq.size > 1 || @names.uniq.size > 1
       end
 
       def filtered?
@@ -54,7 +55,13 @@ module Dude
 
       private
 
+      def start
+        @doms, @kinds, @silos, @globs = Array.new(4) { [] }
+        @filters, @names, @checks = Array.new(3) { [] }
+      end
+
       def parse(words)
+        @fork_word = words.first != 'dom'
         rest = words.dup
         take(rest.shift, rest) until rest.empty?
       end
@@ -62,7 +69,13 @@ module Dude
       def take(word, rest)
         return take_dom(rest.shift) if word == 'dom'
         return take_silo(rest.shift) if word == 'silo'
-        return take_idol(rest.shift) if word == 'idol'
+        return take_named(word, rest.shift) if NAMED.include?(word)
+        return take_fork(rest) if word == 'fork' && @fork_word
+
+        take_word(word, rest)
+      end
+
+      def take_word(word, rest)
         return @filters << word if @known.include?(word)
 
         take_plural(word, rest)
@@ -99,11 +112,21 @@ module Dude
         @silos << name
       end
 
-      def take_idol(name)
+      def take_named(type, name)
         return @usage = true if name.nil? || VERBS.include?(name)
 
-        @kinds << 'idol'
+        @kinds << type
         @names << name
+        @checks << [type, name]
+      end
+
+      def take_fork(rest)
+        return @usage = true if rest.empty? || VERBS.include?(rest.first)
+
+        @forks = true
+        name = rest.slice!(0..).join(' ')
+        @checks << ['fork', name]
+        @silos << name
       end
     end
   end
