@@ -3,7 +3,17 @@ require 'json'
 module Dude
   module Transcript
     class SiloRegistry
-      def initialize(path = default_path)
+      class << self
+        attr_writer :path
+
+        def path
+          @path || File.expand_path(
+            '~/dude/silos/silo/.claude/skills/silo/silos.json'
+          )
+        end
+      end
+
+      def initialize(path = self.class.path)
         @path = path
         @roster = {}
         @doms = {}
@@ -40,13 +50,6 @@ module Dude
       def assign(data)
         @roster = data.dig('silos') || {}
         @doms = data.dig('doms') || {}
-      end
-
-      def default_path
-        ENV.fetch(
-          'DUDE_SILOS_JSON',
-          File.expand_path('~/dude/silos/silo/.claude/skills/silo/silos.json')
-        )
       end
     end
   end

@@ -98,10 +98,18 @@ describe Dude::Transcript::SiloRegistry do
   end
 
   describe 'default path' do
-    it 'reads the roster from DUDE_SILOS_JSON' do
-      path = ENV.fetch('DUDE_SILOS_JSON')
-      stub(File).exist?(path) { true }
-      stub(JSON).load_file(path) { silos_data }
+    let(:class_path) { '/class/path/silos.json' }
+
+    before do
+      @default_path = described_class.path
+      described_class.path = class_path
+      stub(File).exist?(class_path) { true }
+      stub(JSON).load_file(class_path) { silos_data }
+    end
+
+    after { described_class.path = @default_path }
+
+    it 'reads the roster from the class path' do
       registry = described_class.new.tap(&:load)
 
       expect(registry.roster).to have_key('alpha')
