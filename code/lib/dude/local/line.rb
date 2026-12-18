@@ -6,6 +6,7 @@ module Dude
   module Local
     class Line
       COMPACT = 'compact'
+      PROMPT = 'UserPromptSubmit'
 
       def initialize(input, claude)
         @input = input
@@ -15,6 +16,7 @@ module Dude
       end
 
       def call
+        return prompt if @input['hook_event_name'] == PROMPT
         return compact if @input['source'] == COMPACT
 
         [@block.call, @block.keys, *@warnings.call, @block.own_text]
@@ -22,6 +24,10 @@ module Dude
       end
 
       private
+
+      def prompt
+        "Your local: #{@block.path}" if @block.path
+      end
 
       def compact
         [

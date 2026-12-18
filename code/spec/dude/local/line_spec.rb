@@ -114,9 +114,41 @@ describe Dude::Local::Line do
     end
   end
 
+  context 'when the event is a prompt' do
+    let(:input) do
+      {
+        'session_id' => 'sid', 'cwd' => cwd,
+        'hook_event_name' => 'UserPromptSubmit'
+      }
+    end
+
+    before do
+      session('silo')
+      write("#{cwd}/CLAUDE.local.md", "- dude local: Y\n")
+      allow(Dude::Local::Asks).to receive(:new)
+    end
+
+    it 'prints only the local path' do
+      expect(line).to eq("Your local: #{cwd}/CLAUDE.local.md")
+    end
+
+    it 'leaves the local unchanged' do
+      line
+      expect(File.read("#{cwd}/CLAUDE.local.md")).to eq("- dude local: Y\n")
+    end
+
+    it 'does not run the restore' do
+      line
+      expect(Dude::Local::Asks).not_to have_received(:new)
+    end
+  end
+
   context 'when the source is compact' do
     let(:input) do
-      { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'compact' }
+      {
+        'session_id' => 'sid', 'cwd' => cwd, 'source' => 'compact',
+        'hook_event_name' => 'SessionStart'
+      }
     end
     let(:asks) { double('asks') }
 
