@@ -2,6 +2,7 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/exact'
 
 describe Dude::Silo::Exact do
+  let(:sut) { described_class.new(roster, names) }
   let(:roster) do
     {
       'rec.kent' => { 'dom' => 'rec', 'type' => 'idol' },
@@ -12,7 +13,6 @@ describe Dude::Silo::Exact do
     }
   end
   let(:names) { roster.keys + ['oak ⑂ bloom'] }
-  let(:sut) { described_class.new(roster, names) }
 
   describe '#verify!' do
     it 'passes an idol by its full name' do
