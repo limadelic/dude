@@ -10,7 +10,13 @@ describe Dude::Silo::List do
   let(:dom_list) { Object.new }
   let(:registry) { Object.new }
   let(:assignment) { Object.new }
-  let(:doms) { [{ 'name' => 'beta' }, { 'name' => 'alpha' }] }
+  let(:doms) do
+    [
+      { 'name' => 'beta', 'label' => '~/dom/beta🎳' },
+      { 'name' => 'alpha', 'label' => '~/dom/alpha🐶' },
+      { 'name' => 'delta', 'label' => '~/dom/delta🌊' }
+    ]
+  end
   let(:dom_lines) { "beta  -  1  ~/dom/beta\nalpha  1  2  ~/dom/alpha" }
   let(:roster) do
     {
@@ -22,6 +28,7 @@ describe Dude::Silo::List do
   let(:dom_of) do
     {
       'beta.one' => 'beta',
+      'delta.one' => 'delta',
       'alpha.one' => 'alpha',
       'alpha.one ⑂ fork' => 'alpha',
       'alpha ⑂ x' => 'alpha',
@@ -79,7 +86,34 @@ describe Dude::Silo::List do
 
     context 'when the roster lists a dom first that doms.json lists last' do
       it 'prints the doms in roster order' do
-        expect(sut.call.split("\n").first).to eq('alpha  1  2  ~/dom/alpha')
+        expect(sut.call.split("\n").first).to eq('🐶 alpha')
+      end
+    end
+
+    context 'when a dom has a live silo' do
+      it 'prints the dom header as its label emoji and name only' do
+        expect(sut.call.split("\n")).to include('🎳 beta')
+      end
+    end
+
+    context 'when a live silo maps to a dom the roster does not list' do
+      let(:live) do
+        [{ 'name' => 'delta.one', 'state' => 'idle', 'status' => 'stale' }]
+      end
+
+      it 'prints that dom after the roster doms' do
+        expect(sut.call.split("\n").last(2))
+          .to eq(['🌊 delta', "  \e[1mdelta.one\e[0m"])
+      end
+    end
+
+    context 'when the roster holds a dom with only a fork' do
+      let(:roster) do
+        super().merge('echo ⑂ x' => { 'dom' => 'echo', 'type' => 'fork' })
+      end
+
+      it 'prints no header for that dom' do
+        expect(sut.call.split("\n")).not_to include('echo')
       end
     end
 

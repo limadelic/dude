@@ -28,7 +28,7 @@ module Dude
         doms = @store.load
         rows = @agents.rows('--all')
         placed = rows_by_dom(doms, unlisted(rows))
-        (roster_blocks(doms, rows, placed) + unmapped_lines(placed)).join("\n")
+        blocks(doms, rows, placed).join("\n")
       end
 
       def solos
@@ -44,14 +44,21 @@ module Dude
         rows.reject { |row| fork?(row) || @registry.roster.key?(row['name']) }
       end
 
-      def roster_blocks(doms, rows, placed)
+      def blocks(doms, rows, placed)
         names = rows.map { |row| row['name'] }
-        headers = doms.zip(dom_lines(rows)).to_h { |d, l| [d['name'], l] }
-        dom_order.flat_map { |dom| dom_block(dom, headers, names, placed) }
+        headers = doms.to_h { |dom| [dom['name'], header(dom)] }
+        unmapped = placed.key?(nil) ? [UNMAPPED, *bold_lines(placed[nil])] : []
+        dom_order(doms, placed)
+          .flat_map { |dom| dom_block(dom, headers, names, placed) } + unmapped
       end
 
-      def dom_order
-        @registry.roster.values.map { |data| data['dom'] }.uniq
+      def header(dom)
+        "#{dom['label'].to_s.scan(Dom::Store::EMOJI).join} #{dom['name']}".strip
+      end
+
+      def dom_order(doms, placed)
+        listed = @registry.roster.values.reject { |d| d['type'] == 'fork' }
+        listed.map { |d| d['dom'] } | doms.map { |d| d['name'] } & placed.keys
       end
 
       def dom_block(dom, headers, names, placed)
@@ -71,10 +78,6 @@ module Dude
         rows.map { |row| "  \e[1m#{row['name']}\e[0m" }
       end
 
-      def unmapped_lines(placed)
-        placed.key?(nil) ? [UNMAPPED, *bold_lines(placed[nil])] : []
-      end
-
       def solo_rows(rows)
         rows.reject { |row| fork?(row) || forked?(row, rows) }
       end
@@ -88,12 +91,8 @@ module Dude
         rows.group_by { |row| assignment.dom_of(row) }
       end
 
-      def dom_lines(rows)
-        @dom_list.call(rows).lines.map(&:chomp)
-      end
-
       def dom_blocks(doms, groups, rows)
-        doms.zip(dom_lines(rows)).flat_map do |dom, line|
+        doms.zip(@dom_list.call(rows).split("\n")).flat_map do |dom, line|
           members = groups.fetch(dom['name'], [])
           next [] unless members.any?
 
