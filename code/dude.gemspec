@@ -3,7 +3,7 @@ Gem::Specification.new do |s|
   s.version     = '0.1.1'
   s.summary     = 'The Dude abides'
   s.authors     = ['maykel']
-  s.files       = Dir['lib/**/*.rb', 'bin/*']
+  s.files       = Dir['lib/**/*.{rb,json}', 'bin/*']
   s.executables = ['dude']
   s.bindir      = 'bin'
   s.required_ruby_version = '>= 3.0'
