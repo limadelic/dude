@@ -3,22 +3,36 @@ require 'json'
 module Dude
   module Transcript
     class SiloRegistry
-      def initialize(path = default_path)
+      class << self
+        attr_writer :path
+
+        def path
+          @path || File.expand_path(
+            '~/dude/silos/silo/.claude/skills/silo/silos.json'
+          )
+        end
+      end
+
+      def initialize(path = self.class.path)
         @path = path
         @roster = {}
+        @doms = {}
       end
 
       def load
         return unless File.exist?(@path)
 
-        data = JSON.load_file(@path)
-        @roster = data.dig('silos') || {}
+        assign(JSON.load_file(@path))
       rescue JSON::ParserError, StandardError
-        @roster = {}
+        assign({})
       end
 
       def roster
         @roster
+      end
+
+      def doms
+        @doms
       end
 
       def silo_id(name)
@@ -33,8 +47,9 @@ module Dude
 
       private
 
-      def default_path
-        File.expand_path('~/dude/silos/silo/.claude/skills/silo/silos.json')
+      def assign(data)
+        @roster = data.dig('silos') || {}
+        @doms = data.dig('doms') || {}
       end
     end
   end

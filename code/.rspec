@@ -1,1 +1,2 @@
 --require spec_helper
+--require helpers/silo_registry_fixture

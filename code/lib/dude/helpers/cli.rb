@@ -1,10 +1,17 @@
 require 'thor'
 require 'json'
-require_relative '../compact/command'
 require_relative '../dom/sort'
 require_relative '../dom/fork'
+require_relative '../dom/list'
+require_relative '../silo/list'
 require_relative '../loops/list'
 require_relative '../loops/remove'
+require_relative '../nags/list'
+require_relative '../nags/remove'
+require_relative '../silo/report'
+require_relative '../local/line'
+require_relative '../local/guard'
+require_relative 'type_commands'
 
 module Dude
   module Helpers
@@ -93,14 +100,44 @@ module Dude
     end
 
     class DomCommand < Thor
-      desc "dom NAME ACTION [ARG]", "Run an action on a dom"
-      def dom(name, action, arg = nil)
+      USAGE = 'Usage: dude dom NAME [sort|fork ARG|<type>s]'
+
+      desc "dom NAME [ACTION] [ARG]", "Run an action on a dom"
+      def dom(name, action = nil, arg = nil)
         return Dude::Dom::Sort.new(name).call if action == "sort"
         return Dude::Dom::Fork.new(name, arg).call if action == "fork"
 
-        raise Dude::Dom::Unknown, "dom error: unknown action #{action}"
+        silos(name, action)
       rescue Dude::Dom::Unknown => e
         abort e.message
+      end
+
+      private
+
+      def silos(name, action)
+        abort "unknown dom: #{name}" unless known?(name)
+        type = type_of(action)
+        abort USAGE if action && type.nil?
+
+        text = Dude::Silo::List.new.call(type, dom: name)
+        puts text unless text.empty?
+      end
+
+      def known?(name)
+        Dude::Dom::Store.new.load.any? { |dom| dom['name'] == name } ||
+          registry.doms.key?(name)
+      end
+
+      def type_of(action)
+        types.find { |type| "#{type}s" == action }
+      end
+
+      def types
+        registry.roster.values.filter_map { |data| data['type'] }.uniq
+      end
+
+      def registry
+        @registry ||= Dude::Transcript::SiloRegistry.new.tap(&:load)
       end
     end
 
@@ -114,16 +151,140 @@ module Dude
 
       desc "rm N [N ...]", "Remove cron loops by row number"
       def rm(*numbers)
-        Dude::Loops::Remove.new(Dude::Loops::List.new.rows).call(numbers.map(&:to_i))
+        clear(Dude::Loops::List.new.rows, numbers.map(&:to_i))
+      end
+
+      desc "off", "Remove every listed cron loop"
+      def off
+        rows = Dude::Loops::List.new.rows
+        clear(rows, (1..rows.size).to_a)
+      end
+
+      private
+
+      def clear(rows, numbers)
+        Dude::Loops::Remove.new(rows).call(numbers)
       rescue Dude::Loops::Remove::Error => e
         warn e.message
         exit 1
       end
     end
 
+    class NagsCommand < Thor
+      default_task :list
+
+      desc "list", "List blocked jobs"
+      def list
+        puts Dude::Nags::List.new.call
+      end
+
+      desc "rm N [N ...]", "Clear blocked jobs by row number"
+      def rm(*numbers)
+        clear(Dude::Nags::List.new.rows, numbers.map(&:to_i))
+      end
+
+      desc "off", "Clear every listed blocked job"
+      def off
+        rows = Dude::Nags::List.new.rows
+        clear(rows, (1..rows.size).to_a)
+      end
+
+      private
+
+      def clear(rows, numbers)
+        Dude::Nags::Remove.new(rows).call(numbers).each { |line| puts line }
+      rescue Dude::Nags::Remove::Error => e
+        warn e.message
+        exit 1
+      end
+    end
+
+    class LocalCommand < Thor
+      default_task :line
+
+      desc "line", "Print the local file of this session"
+      def line
+        data = input
+        text = Dude::Local::Line.new(data, claude_home).call if data
+        puts text unless text.to_s.empty?
+      rescue StandardError
+        nil
+      end
+
+      desc "guard", "Block writes to another session's local"
+      def guard
+        refusal = guarded_refusal
+        return unless refusal
+
+        warn refusal
+        exit 2
+      end
+
+      private
+
+      def guarded_refusal
+        data = input
+        data && Dude::Local::Guard.new(data, claude_home).refusal
+      rescue StandardError
+        nil
+      end
+
+      def input
+        data = JSON.parse(STDIN.read)
+        data if data.is_a?(Hash) && home?(data['cwd'])
+      rescue JSON::ParserError
+        nil
+      end
+
+      def home?(cwd)
+        cwd.is_a?(String) && File.directory?(cwd)
+      end
+
+      def claude_home
+        "#{Dir.home}/.claude"
+      end
+    end
+
+    class SiloCommand
+      def run(words)
+        name = silo_name(words)
+        return usage if name.empty?
+
+        check(name)
+      end
+
+      private
+
+      def silo_name(words)
+        words = words.drop(1) if words.first == 'check'
+        words.join(' ')
+      end
+
+      def usage
+        warn 'Usage: dude silo NAME'
+        exit 1
+      end
+
+      def check(name)
+        report = Dude::Silo::Report.new(name)
+        puts report.call
+        exit 1 unless report.ok?
+      end
+    end
+
     class Cli < Thor
-      desc "dom NAME ACTION [ARG]", "Run an action on a dom"
-      def dom(name, action, arg = nil) = DomCommand.new.dom(name, action, arg)
+      def self.exit_on_failure? = true
+
+      desc "dom [NAME] [ACTION] [ARG]", "Run an action on a dom"
+      def dom(*args) = args.empty? ? doms : DomCommand.new.dom(*args)
+
+      desc "doms", "List doms: name, label, don, silo count"
+      def doms
+        puts Dude::Dom::List.new.call
+      end
+
+      desc "silo NAME", "Check a silo: state, local and index"
+      def silo(*words) = SiloCommand.new.run(words)
 
       desc "status_line", "Render status line"
       def status_line
@@ -217,14 +378,6 @@ module Dude
         puts e.message
       end
 
-      desc "compact [SILO]", "Print the compact of a silo or of this session"
-      def compact(silo = nil)
-        puts Dude::Compact::Command.new(silo, $stdin).call
-      rescue Dude::Compact::Agents::Error, Dude::Compact::Transcript::Error => e
-        warn e.message
-        exit 1
-      end
-
       desc "dudes", "Manage dudes"
       subcommand :dudes, DudesCommand
 
@@ -246,6 +399,23 @@ module Dude
       end
     end
 
+    class SilosCommand < Thor
+      default_task :list
+
+      desc "list", "List silos by dom, forks under their silo"
+      def list
+        puts Dude::Silo::List.new.call
+      end
+    end
+
+    Cli.register SilosCommand, 'silos', 'silos', 'List silos by dom'
     Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
+    Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
+    Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
+
+    silo_registry = Dude::Transcript::SiloRegistry.new
+    silo_registry.load
+    types = silo_registry.roster.values.filter_map { |data| data['type'] }
+    TypeCommands.new(types.uniq).define_on(Cli)
   end
 end

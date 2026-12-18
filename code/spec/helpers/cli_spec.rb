@@ -1,7 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
 require_relative '../../lib/dude/dudes/tcr'
-require_relative '../../lib/dude/compact/silo'
 
 describe Dude::Helpers::Cli do
   include RR::DSL
@@ -95,102 +94,133 @@ describe Dude::Helpers::Cli do
     end
   end
 
-  describe '#compact' do
-    let(:silo) { 'frumble ⑂ zim' }
-    let(:args) { [silo] }
-    let(:input) { '{"transcript_path":"/proj/zorb.jsonl"}' }
-    let(:compact_silo) { Object.new }
-    let(:session) { Object.new }
-    let(:lines) { ['riley: ship the parser', 'Nov 18 7:33 PM blorp'] }
-    let(:printed) { "riley: ship the parser\nNov 18 7:33 PM blorp\n" }
+  describe '#silo' do
+    let(:silo_command) { Object.new }
+
+    before { stub(Dude::Helpers::SiloCommand).new { silo_command } }
+
+    it 'runs the silo check with the words given' do
+      mock(silo_command).run(['rec ⑂ agg']) { nil }
+
+      sut.invoke(:silo, ['rec ⑂ agg'])
+    end
+  end
+
+  describe '#dom' do
+    let(:store) { Object.new }
+    let(:registry) { Object.new }
+    let(:silo_list) { Object.new }
+    let(:sort) { Object.new }
 
     before do
-      stub(Dude::Compact::Silo).new(silo) { compact_silo }
-      stub(compact_silo).call { lines }
-      stub($stdin).read { input }
-      stub(Dude::Compact::Session).new(input) { session }
-      stub(session).call { lines }
+      stub(Dude::Dom::Store).new { store }
+      stub(Dude::Transcript::SiloRegistry).new { registry }
+      stub(Dude::Silo::List).new { silo_list }
+      stub(registry).load
+      stub(registry).doms { {} }
+      stub(registry).roster { { 'alpha.solo' => { 'type' => 'solo' } } }
+      stub(store).load { [{ 'name' => 'sancho' }] }
     end
 
-    def invoke_compact
-      sut.invoke(:compact, args)
+    it 'runs the sort when the action is sort' do
+      stub(Dude::Dom::Sort).new('sancho') { sort }
+      mock(sort).call
+
+      expect { sut.invoke(:dom, %w[sancho sort]) }.not_to raise_error
     end
 
-    def run_compact
-      invoke_compact
-    rescue SystemExit
-      nil
+    it 'lists the silos of a known dom' do
+      mock(silo_list).call(nil, dom: 'sancho') { '' }
+
+      sut.invoke(:dom, %w[sancho])
     end
 
-    shared_examples 'a compact error' do
-      it 'prints the error to stderr' do
-        expect { run_compact }.to output("#{message}\n").to_stderr
-      end
+    it 'lists the silos of a dom filtered to the type' do
+      mock(silo_list).call('solo', dom: 'sancho') { '' }
 
-      it 'exits with code 1' do
-        expect { invoke_compact }.to(
+      sut.invoke(:dom, %w[sancho solos])
+    end
+
+    it 'lists a dom that only silos.json names' do
+      stub(store).load { [] }
+      stub(registry).doms { { 'sancho' => {} } }
+      mock(silo_list).call(nil, dom: 'sancho') { '' }
+
+      expect { sut.invoke(:dom, %w[sancho]) }.not_to raise_error
+    end
+
+    it 'exits with an error for a dom that is not known' do
+      expect do
+        expect { sut.invoke(:dom, %w[nosuch]) }.to raise_error(SystemExit)
+      end.to output("unknown dom: nosuch\n").to_stderr
+    end
+
+    it 'prints nothing when the dom has no rows left' do
+      stub(silo_list).call { '' }
+
+      expect { sut.invoke(:dom, %w[sancho]) }.to output('').to_stdout
+    end
+
+    it 'exits with the usage for an unknown action' do
+      expect do
+        expect { sut.invoke(:dom, %w[sancho bogus]) }.to raise_error(SystemExit)
+      end.to output("Usage: dude dom NAME [sort|fork ARG|<type>s]\n").to_stderr
+    end
+  end
+
+  describe '#doms' do
+    let(:dom_list) { Object.new }
+
+    before do
+      stub(Dude::Dom::List).new { dom_list }
+      stub(dom_list).call { 'alpha 2' }
+    end
+
+    it 'prints the dom list' do
+      expect { sut.invoke(:doms) }.to output("alpha 2\n").to_stdout
+    end
+
+    it 'prints the same output for a bare dom' do
+      expect { sut.invoke(:dom, []) }.to output("alpha 2\n").to_stdout
+    end
+  end
+
+  describe 'Thor usage errors' do
+    it 'exits 1 with no deprecation warning' do
+      expect do
+        expect { described_class.start(%w[doms extra]) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         )
-      end
+      end.to output(/\AERROR[^\n]*\nUsage[^\n]*\n\z/).to_stderr
+    end
+  end
+
+  describe 'silos' do
+    let(:silo_list) { Object.new }
+
+    before do
+      stub(Dude::Silo::List).new { silo_list }
+      stub(silo_list).call { 'alpha' }
     end
 
-    context 'with a silo' do
-      it 'prints the compact of the silo' do
-        expect { invoke_compact }.to output(
-          printed
-        ).to_stdout
-      end
-
-      context 'when the silo raises' do
-        before do
-          stub(compact_silo).call { raise error_class, message }
-        end
-
-        context 'with a compact error' do
-          let(:error_class) { Dude::Compact::Agents::Error }
-          let(:message) { 'compact error: no silo named zorb' }
-
-          it_behaves_like 'a compact error'
-        end
-
-        context 'with a transcript error' do
-          let(:error_class) { Dude::Compact::Transcript::Error }
-          let(:message) { 'compact error: no transcript for zorb-session' }
-
-          it_behaves_like 'a compact error'
-        end
-
-        context 'with an unexpected error' do
-          let(:error_class) { RuntimeError }
-          let(:message) { 'boom' }
-
-          it 'lets the error propagate' do
-            expect { invoke_compact }.to raise_error(RuntimeError, message)
-          end
-        end
-      end
+    it 'prints the silo list' do
+      expect { Dude::Helpers::SilosCommand.new.list }
+        .to output("alpha\n").to_stdout
     end
+  end
 
-    context 'without a silo' do
-      let(:args) { [] }
+  describe 'type commands from the roster' do
+    it 'defines a plural command for each roster type' do
+      expect(described_class.commands.keys)
+        .to include('widgets', 'gizmos', 'solos')
+    end
+  end
 
-      it 'prints the compact of the calling session' do
-        expect { invoke_compact }.to output(
-          printed
-        ).to_stdout
-      end
-
-      context 'when the session raises a transcript error' do
-        let(:message) { 'compact error: no transcript' }
-
-        before do
-          stub(session).call { raise Dude::Compact::Transcript::Error, message }
-        end
-
-        it_behaves_like 'a compact error'
-      end
+  describe 'commands' do
+    it 'has no compact command' do
+      expect(described_class.commands.keys).not_to include('compact')
     end
   end
 end

@@ -1,0 +1,399 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/silo/list'
+
+describe Dude::Silo::List do
+  include RR::DSL
+
+  let(:sut) { described_class.new(agents, store, registry, jobs) }
+  let(:agents) { Object.new }
+  let(:store) { Object.new }
+  let(:registry) { Object.new }
+  let(:jobs) { Object.new }
+  let(:assignment) { Object.new }
+  let(:don) { Object.new }
+  let(:don_name) { nil }
+  let(:reads) { [] }
+  let(:job_list) { [] }
+  let(:doms) do
+    [
+      { 'name' => 'beta', 'label' => '~/dom/beta🎳' },
+      { 'name' => 'alpha', 'label' => '~/dom/alpha🐶' },
+      { 'name' => 'delta', 'label' => '~/dom/delta🌊' }
+    ]
+  end
+  let(:roster) do
+    {
+      'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' },
+      'beta.two' => { 'dom' => 'beta', 'type' => 'core' },
+      'alpha.one ⑂ fork' => { 'dom' => 'alpha', 'type' => 'fork' }
+    }
+  end
+  let(:dom_of) do
+    {
+      'beta.one' => 'beta',
+      'delta.one' => 'delta',
+      'alpha.one' => 'alpha',
+      'alpha.one ⑂ fork' => 'alpha',
+      'alpha ⑂ x' => 'alpha',
+      'beta ⑂ y' => 'beta',
+      'gamma' => nil
+    }
+  end
+  let(:live) do
+    [
+      { 'name' => 'alpha.one', 'state' => 'idle', 'status' => 'stale' },
+      {
+        'name' => 'alpha.one ⑂ fork', 'state' => 'busy', 'status' => 'stale'
+      },
+      { 'name' => 'beta.one', 'state' => 'waiting', 'status' => 'stale' },
+      { 'name' => 'beta ⑂ y', 'state' => 'idle', 'status' => 'stale' },
+      { 'name' => 'gamma', 'state' => 'idle', 'status' => 'stale' }
+    ]
+  end
+
+  before do
+    stub(registry).load
+    stub(registry).roster { roster }
+    stub(store).load { doms }
+    stub(jobs).call do
+      reads << :read
+      job_list
+    end
+    mock(agents).rows('--all') { live }
+    stub(Dude::Dom::Assignment).new { assignment }
+    stub(assignment).dom_of { |row| dom_of[row['name']] }
+    stub(Dude::Dom::Don).new { don }
+    stub(don).name { don_name }
+  end
+
+  describe '#call' do
+    context 'when a roster silo is live' do
+      it 'prints its name plain' do
+        expect(sut.call.split("\n")).to include('  alpha.one')
+      end
+    end
+
+    context 'when a roster silo is not live' do
+      let(:live) { [{ 'name' => 'gamma', 'state' => 'idle' }] }
+
+      it 'prints its name struck through' do
+        expect(sut.call.split("\n")).to include("  \e[9mbeta.two\e[0m")
+      end
+    end
+
+    context 'when a live silo is not in the roster and maps to a dom' do
+      it 'prints its name bold under that dom' do
+        expect(sut.call.split("\n")).to include("  \e[1mbeta.one\e[0m")
+      end
+    end
+
+    context 'when a live silo is not in the roster and maps to no dom' do
+      it 'prints its name bold under the no dom heading' do
+        expect(sut.call.split("\n").last(2))
+          .to eq(['❔ no dom', "  \e[1mgamma\e[0m"])
+      end
+    end
+
+    context 'when the roster lists a dom first that doms.json lists last' do
+      it 'prints the doms in roster order' do
+        expect(sut.call.split("\n").first).to eq('🐶 alpha')
+      end
+    end
+
+    context 'when a dom has a live silo' do
+      it 'prints the dom header as its label emoji and name only' do
+        expect(sut.call.split("\n")).to include('🎳 beta')
+      end
+    end
+
+    context 'when a live silo maps to a dom the roster does not list' do
+      let(:live) do
+        [{ 'name' => 'delta.one', 'state' => 'idle', 'status' => 'stale' }]
+      end
+
+      it 'prints that dom after the roster doms' do
+        expect(sut.call.split("\n").last(2))
+          .to eq(['🌊 delta', "  \e[1mdelta.one\e[0m"])
+      end
+    end
+
+    context 'when the roster holds a dom with only a gone fork' do
+      let(:roster) do
+        super().merge('echo ⑂ x' => { 'dom' => 'echo', 'type' => 'fork' })
+      end
+
+      it 'leaves out the gone fork' do
+        expect(sut.call.split("\n")).not_to include("  \e[9mecho ⑂ x\e[0m")
+      end
+    end
+
+    context 'when a gone fork is first in the roster' do
+      let(:live) { [] }
+      let(:roster) do
+        {
+          'delta ⑂ x' => { 'dom' => 'delta', 'type' => 'fork' },
+          'beta.two' => { 'dom' => 'beta', 'type' => 'core' },
+          'delta.k' => { 'dom' => 'delta', 'type' => 'core' }
+        }
+      end
+
+      it 'prints the doms in roster order without the gone fork' do
+        expect(sut.call)
+          .to eq(
+            "🎳 beta\n  \e[9mbeta.two\e[0m\n🌊 delta\n  \e[9mdelta.k\e[0m"
+          )
+      end
+    end
+
+    context 'when the roster holds a live fork' do
+      it 'prints it plain' do
+        expect(sut.call.split("\n")).to include('  alpha.one ⑂ fork')
+      end
+    end
+
+    context 'when a live fork is not in the roster' do
+      it 'prints it bold' do
+        expect(sut.call.split("\n")).to include("  \e[1mbeta ⑂ y\e[0m")
+      end
+    end
+
+    context 'when a live fork has its parent in the dom' do
+      let(:live) do
+        [
+          { 'name' => 'alpha ⑂ x', 'state' => 'idle' },
+          { 'name' => 'alpha', 'state' => 'idle' }
+        ]
+      end
+      let(:roster) { { 'alpha' => { 'dom' => 'alpha', 'type' => 'core' } } }
+
+      it 'prints the fork right after its parent' do
+        expect(sut.call(dom: 'alpha').split("\n"))
+          .to eq(['🐶 alpha', '  alpha', "  \e[1malpha ⑂ x\e[0m"])
+      end
+    end
+
+    context 'when the CLAUDE.md of a dom names a don' do
+      let(:don_name) { 'yak' }
+      let(:doms) { [{ 'name' => 'zoo', 'label' => '~/dom/zoo🦁' }] }
+      let(:roster) do
+        {
+          'ant.a' => { 'dom' => 'zoo', 'type' => 'core' },
+          'yak.k' => { 'dom' => 'zoo', 'type' => 'core' }
+        }
+      end
+      let(:live) { [] }
+
+      it 'prints the rows of the don first' do
+        expect(sut.call(dom: 'zoo').split("\n"))
+          .to eq(['🦁 zoo', "  \e[9myak.k\e[0m", "  \e[9mant.a\e[0m"])
+      end
+    end
+
+    context 'when a gone fork sits between two live rows' do
+      let(:roster) do
+        { 'b ⑂ z' => { 'dom' => 'alpha', 'type' => 'fork' } }
+      end
+      let(:live) do
+        [
+          { 'name' => 'b.c', 'state' => 'idle' },
+          { 'name' => 'b', 'state' => 'idle' }
+        ]
+      end
+      let(:dom_of) { super().merge('b' => 'alpha', 'b.c' => 'alpha') }
+
+      it 'prints only the two live rows' do
+        expect(sut.call(dom: 'alpha').split("\n"))
+          .to eq(['🐶 alpha', "  \e[1mb\e[0m", "  \e[1mb.c\e[0m"])
+      end
+    end
+  end
+
+  describe 'with the solo type' do
+    let(:roster) do
+      super().merge('alpha.solo' => { 'dom' => 'alpha', 'type' => 'solo' })
+    end
+    let(:dom_of) { super().merge('alpha.solo' => 'alpha') }
+
+    it 'leaves out a roster core' do
+      expect(sut.call('solo').split("\n")).not_to include('  alpha.one')
+    end
+
+    it 'leaves out a roster core that is not live' do
+      expect(sut.call('solo').split("\n"))
+        .not_to include("  \e[9mbeta.two\e[0m")
+    end
+
+    it 'leaves out a live silo that is not in the roster' do
+      expect(sut.call('solo').split("\n"))
+        .not_to include("  \e[1mbeta.one\e[0m")
+    end
+
+    context 'when a dom has no rows left' do
+      let(:live) { [{ 'name' => 'alpha.one', 'state' => 'idle' }] }
+
+      it 'prints no header for it' do
+        expect(sut.call('solo').split("\n")).not_to include('🎳 beta')
+      end
+    end
+
+    context 'when a roster solo is live' do
+      let(:live) { [{ 'name' => 'alpha.solo', 'state' => 'idle' }] }
+
+      it 'prints its name plain' do
+        expect(sut.call('solo').split("\n")).to include('  alpha.solo')
+      end
+    end
+
+    context 'when a roster solo is not live' do
+      it 'prints its name struck through' do
+        expect(sut.call('solo').split("\n"))
+          .to include("  \e[9malpha.solo\e[0m")
+      end
+    end
+  end
+
+  describe 'with the fork type' do
+    let(:lines) { sut.call('fork').split("\n") }
+
+    it 'prints a live roster fork plain' do
+      expect(lines).to include('  alpha.one ⑂ fork')
+    end
+
+    it 'prints a live fork not in the roster bold' do
+      expect(lines).to include("  \e[1mbeta ⑂ y\e[0m")
+    end
+
+    it 'leaves out a silo with no type' do
+      expect(lines).not_to include("  \e[1mbeta.one\e[0m")
+    end
+
+    it 'leaves out a roster core' do
+      expect(lines).not_to include('  alpha.one')
+    end
+
+    context 'when a roster fork is not live' do
+      let(:live) { [] }
+
+      it 'leaves it out' do
+        expect(lines).not_to include("  \e[9malpha.one ⑂ fork\e[0m")
+      end
+    end
+  end
+
+  describe 'with the core type' do
+    let(:lines) { sut.call('core').split("\n") }
+
+    it 'prints a live roster core plain' do
+      expect(lines).to include('  alpha.one')
+    end
+
+    it 'prints a roster core that is not live struck through' do
+      expect(lines).to include("  \e[9mbeta.two\e[0m")
+    end
+
+    it 'leaves out a silo with no type' do
+      expect(lines).not_to include("  \e[1mbeta.one\e[0m")
+    end
+
+    it 'leaves out a roster fork' do
+      expect(lines).not_to include('  alpha.one ⑂ fork')
+    end
+
+    it 'leaves out a live fork not in the roster' do
+      expect(lines).not_to include("  \e[1mbeta ⑂ y\e[0m")
+    end
+  end
+
+  describe 'with a dom' do
+    it 'prints only the block of that dom' do
+      expect(sut.call(dom: 'alpha'))
+        .to eq("🐶 alpha\n  alpha.one\n  alpha.one ⑂ fork")
+    end
+
+    it 'prints the block of that dom filtered to the type' do
+      expect(sut.call('core', dom: 'beta'))
+        .to eq("🎳 beta\n  \e[9mbeta.two\e[0m")
+    end
+
+    it 'keeps a silo with no type bold in the block of that dom' do
+      expect(sut.call(dom: 'beta'))
+        .to eq(
+          "🎳 beta\n  \e[1mbeta ⑂ y\e[0m\n  \e[1mbeta.one\e[0m" \
+          "\n  \e[9mbeta.two\e[0m"
+        )
+    end
+  end
+
+  describe 'session colors' do
+    let(:doms) { [{ 'name' => 'rec', 'label' => '~/dom/rec🎳' }] }
+    let(:roster) do
+      {
+        'rec.one' => { 'dom' => 'rec', 'type' => 'core', 'id' => 'sid-one' },
+        'rec.gone' => { 'dom' => 'rec', 'type' => 'core', 'id' => 'sid-gone' }
+      }
+    end
+    let(:dom_of) { { 'rec.one' => 'rec', 'rec ⑂ new' => 'rec' } }
+    let(:live) do
+      [
+        { 'name' => 'rec.one', 'sessionId' => 'sid-one', 'state' => 'idle' },
+        { 'name' => 'rec ⑂ new', 'sessionId' => 'sid-new', 'state' => 'busy' }
+      ]
+    end
+
+    context 'when the color is known' do
+      let(:job_list) { [{ color: 'red', sessionId: 'sid-one' }] }
+
+      it 'gives the row its background' do
+        expect(sut.call.split("\n")).to include("  \e[30;41mrec.one\e[0m")
+      end
+    end
+
+    context 'when the color is unknown' do
+      let(:job_list) { [{ color: 'mauve', sessionId: 'sid-one' }] }
+
+      it 'prints the row plain' do
+        expect(sut.call.split("\n")).to include('  rec.one')
+      end
+    end
+
+    context 'when the color is missing' do
+      let(:job_list) { [{ sessionId: 'sid-one' }] }
+
+      it 'prints the row plain' do
+        expect(sut.call.split("\n")).to include('  rec.one')
+      end
+    end
+
+    context 'when a gone row has a found color' do
+      let(:job_list) { [{ color: 'blue', sessionId: 'sid-gone' }] }
+
+      it 'keeps the strikethrough on top of the background' do
+        expect(sut.call.split("\n"))
+          .to include("  \e[30;44m\e[9mrec.gone\e[0m")
+      end
+    end
+
+    context 'when a new row has a found color' do
+      let(:job_list) { [{ color: 'red', sessionId: 'sid-new' }] }
+
+      it 'keeps the bold on top of the background' do
+        expect(sut.call.split("\n"))
+          .to include("  \e[30;41m\e[1mrec ⑂ new\e[0m")
+      end
+    end
+
+    context 'when the job matches by resumeSessionId' do
+      let(:job_list) { [{ color: 'green', resumeSessionId: 'sid-new' }] }
+
+      it 'gives the row its background' do
+        expect(sut.call.split("\n"))
+          .to include("  \e[30;42m\e[1mrec ⑂ new\e[0m")
+      end
+    end
+
+    it 'reads the jobs one time per run' do
+      sut.call
+      expect(reads).to eq([:read])
+    end
+  end
+end

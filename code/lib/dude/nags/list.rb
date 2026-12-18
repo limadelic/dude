@@ -1,0 +1,112 @@
+require 'json'
+require 'time'
+require_relative '../loops/agents'
+
+module Dude
+  module Nags
+    class List
+      DAY = 86_400
+      HOUR = 3600
+
+      def call
+        table(rows)
+      end
+
+      def rows
+        nags.sort_by { |name, _age, _detail, path| [name.to_s, path] }
+      end
+
+      private
+
+      def nags
+        (blocked_paths | waiting_paths).map { |path| nag(path) }
+      end
+
+      def blocked_paths
+        job_states
+          .select { |_path, state| state['state'] == 'blocked' }
+          .map(&:first)
+      end
+
+      def waiting_paths
+        all_rows
+          .select { |row| waiting?(row) }
+          .map { |row| job_path(row['id']) }
+      end
+
+      def nag(path)
+        state = read(path) || {}
+        row = row_for(path)
+        [
+          state['name'] || row&.dig('name'), age(state, row),
+          detail(state, row), path, waiting?(row)
+        ]
+      end
+
+      def detail(state, row)
+        return "#{row['waitingFor']}: #{state['needs']}" if waiting?(row)
+
+        state['detail'].to_s
+      end
+
+      def age(state, row)
+        seconds = Time.now - since(state, row)
+        return "#{(seconds / DAY).to_i}d" if seconds >= DAY
+        return "#{(seconds / HOUR).to_i}h" if seconds >= HOUR
+
+        "#{(seconds / 60).to_i}m"
+      end
+
+      def since(state, row)
+        return Time.iso8601(state['updatedAt']) if state['updatedAt']
+
+        Time.at(row['startedAt'] / 1000)
+      end
+
+      def waiting?(row)
+        row&.dig('status') == 'waiting'
+      end
+
+      def row_for(path)
+        all_rows.find { |row| row['id'] == File.basename(File.dirname(path)) }
+      end
+
+      def job_path(id)
+        "#{Dir.home}/.claude/jobs/#{id}/state.json"
+      end
+
+      def job_states
+        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").filter_map do |path|
+          state = read(path)
+          [path, state] if state
+        end
+      end
+
+      def read(path)
+        JSON.parse(File.read(path))
+      rescue JSON::ParserError, Errno::ENOENT
+        nil
+      end
+
+      def table(rows)
+        index, name, age = widths(rows)
+        pattern = "%-#{index}d  %-#{name}s  %-#{age}s  %s"
+        rows.each_with_index.map do |(row_name, row_age, detail, *), i|
+          format(pattern, i + 1, row_name, row_age, detail)
+        end
+      end
+
+      def widths(rows)
+        [
+          rows.size.to_s.size,
+          rows.map { |row| row[0].to_s.size }.max.to_i,
+          rows.map { |row| row[1].size }.max.to_i
+        ]
+      end
+
+      def all_rows
+        @all_rows ||= Loops::Agents.new.rows('--all')
+      end
+    end
+  end
+end

@@ -1,0 +1,7 @@
+{
+  "silos": {
+    "ada": { "id": "uuid-ada", "dom": "made", "type": "widget" },
+    "bo": { "id": "uuid-bo", "dom": "made", "type": "gizmo" },
+    "cy": { "id": "uuid-cy", "dom": "made", "type": "solo" }
+  }
+}
