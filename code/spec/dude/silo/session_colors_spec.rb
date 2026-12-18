@@ -2,12 +2,27 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/session_colors'
 
 backgrounds = {
-  'red' => '41', 'green' => '42', 'yellow' => '43', 'blue' => '44',
-  'purple' => '45', 'cyan' => '46', 'orange' => '48;5;208',
-  'pink' => '48;5;205'
+  'red' => '48;2;255;110;110', 'green' => '42', 'yellow' => '48;2;255;215;0',
+  'blue' => '48;2;95;175;255', 'purple' => '45', 'cyan' => '46',
+  'orange' => '48;5;208', 'pink' => '48;5;205'
+}
+
+fixed_rgb = {
+  'red' => [255, 110, 110], 'yellow' => [255, 215, 0], 'blue' => [95, 175, 255],
+  'orange' => [255, 135, 0], 'pink' => [255, 95, 175]
 }
 
 describe Dude::Silo::SessionColors do
+  def contrast_with_black(rgb)
+    lum = rgb.map { |channel| linear(channel / 255.0) }
+    luminance = 0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2]
+    (luminance + 0.05) / 0.05
+  end
+
+  def linear(c)
+    c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055)**2.4
+  end
+
   let(:sut) { described_class.new(jobs) }
   let(:jobs) { [job] }
   let(:job) do
@@ -31,6 +46,12 @@ describe Dude::Silo::SessionColors do
     end
   end
 
+  fixed_rgb.each do |shade, rgb|
+    it "keeps black text on #{shade} at a contrast of 7.5 or more" do
+      expect(contrast_with_black(rgb)).to be >= 7.5
+    end
+  end
+
   context 'with an unknown color' do
     let(:color) { 'mauve' }
 
@@ -47,13 +68,13 @@ describe Dude::Silo::SessionColors do
 
   context 'with a session matched by sessionId' do
     it 'paints the name black on the job color' do
-      expect(sut.paint(name, 'sid-1')).to eq(painted('30;41'))
+      expect(sut.paint(name, 'sid-1')).to eq(painted('30;48;2;255;110;110'))
     end
   end
 
   context 'with a session matched by resumeSessionId' do
     it 'paints the name black on the job color' do
-      expect(sut.paint(name, 'sid-0')).to eq(painted('30;41'))
+      expect(sut.paint(name, 'sid-0')).to eq(painted('30;48;2;255;110;110'))
     end
   end
 end

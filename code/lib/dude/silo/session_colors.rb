@@ -2,7 +2,8 @@ module Dude
   module Silo
     class SessionColors
       BACKGROUNDS = {
-        'red' => '41', 'green' => '42', 'yellow' => '43', 'blue' => '44',
+        'red' => '48;2;255;110;110', 'green' => '42',
+        'yellow' => '48;2;255;215;0', 'blue' => '48;2;95;175;255',
         'purple' => '45', 'cyan' => '46', 'orange' => '48;5;208',
         'pink' => '48;5;205'
       }

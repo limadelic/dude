@@ -344,7 +344,8 @@ describe Dude::Silo::List do
       let(:job_list) { [{ color: 'red', sessionId: 'sid-one' }] }
 
       it 'gives the row its background' do
-        expect(sut.call.split("\n")).to include("  \e[30;41mrec.one\e[0m")
+        expect(sut.call.split("\n"))
+          .to include("  \e[30;48;2;255;110;110mrec.one\e[0m")
       end
     end
 
@@ -369,7 +370,7 @@ describe Dude::Silo::List do
 
       it 'keeps the strikethrough on top of the background' do
         expect(sut.call.split("\n"))
-          .to include("  \e[30;44m\e[9mrec.gone\e[0m")
+          .to include("  \e[30;48;2;95;175;255m\e[9mrec.gone\e[0m")
       end
     end
 
@@ -378,7 +379,7 @@ describe Dude::Silo::List do
 
       it 'keeps the bold on top of the background' do
         expect(sut.call.split("\n"))
-          .to include("  \e[30;41m\e[1mrec ⑂ new\e[0m")
+          .to include("  \e[30;48;2;255;110;110m\e[1mrec ⑂ new\e[0m")
       end
     end
 
