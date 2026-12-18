@@ -13,6 +13,7 @@ require_relative '../local/line'
 require_relative '../local/guard'
 require_relative 'type_commands'
 require_relative 'selection'
+require_relative 'don_command'
 
 module Dude
   module Helpers
@@ -389,20 +390,6 @@ module Dude
       desc "list", "List silos by dom, forks under their silo"
       def list(*words)
         Dude::Helpers::Selection.new('silos', ['silos', *words], Dude::Helpers.registry).call
-      end
-    end
-
-    class DonCommand < Thor
-      default_task :list
-
-      desc "list DOM", "Show the don of a dom"
-      def list(dom = nil)
-        abort "Usage: dude don DOM" unless dom
-
-        store = Dude::Dom::Store.new(Dude::Helpers.registry)
-        abort "unknown dom: #{dom}" unless store.known?(dom)
-
-        puts Dude::Silo::List.new.dons(dom)
       end
     end
 

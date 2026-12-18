@@ -59,21 +59,10 @@ module Dude
       end
 
       def check_names
-        unknown = unknown_dom
-        abort "unknown dom: #{unknown}" if unknown
+        store = Dude::Dom::Store.new(@registry)
+        @selector.doms.each { |name| store.verify!(name) }
         unknown = unknown_silo
         abort "unknown silo: #{unknown}" if unknown
-      end
-
-      def unknown_dom
-        return if @selector.doms.empty?
-
-        (@selector.doms - known_doms).first
-      end
-
-      def known_doms
-        names = Dude::Dom::Store.new.load.map { |dom| dom['name'] }
-        names | @registry.doms.keys
       end
 
       def unknown_silo

@@ -28,8 +28,16 @@ module Dude
         seed
       end
 
+      def names
+        load.map { |dom| dom['name'] } | @registry.doms.keys
+      end
+
       def known?(name)
-        (load.map { |dom| dom['name'] } | @registry.doms.keys).include?(name)
+        names.include?(name)
+      end
+
+      def verify!(name)
+        abort "unknown dom: #{name}" unless known?(name)
       end
 
       private

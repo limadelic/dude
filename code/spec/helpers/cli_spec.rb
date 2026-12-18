@@ -124,7 +124,7 @@ describe Dude::Helpers::Cli do
   end
 
   describe '#dom' do
-    let(:store) { Object.new }
+    let(:store) { Dude::Dom::Store.new(registry, '/nonexistent/doms.json') }
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
     let(:dom_usage) do
@@ -133,11 +133,11 @@ describe Dude::Helpers::Cli do
 
     before do
       stub(Dude::Helpers).registry { registry }
-      stub(Dude::Dom::Store).new { store }
       stub(Dude::Silo::List).new { silo_list }
       stub(registry).doms { {} }
       stub(registry).roster { { 'alpha.solo' => { 'type' => 'solo' } } }
       stub(store).load { [{ 'name' => 'sancho' }] }
+      stub(Dude::Dom::Store).new { store }
     end
 
     it 'prints the usage for an action it does not know' do
