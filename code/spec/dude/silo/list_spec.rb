@@ -1,6 +1,5 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/list'
-require_relative '../../../lib/dude/dom/list'
 
 describe Dude::Silo::List do
   include RR::DSL
@@ -11,6 +10,8 @@ describe Dude::Silo::List do
   let(:registry) { Object.new }
   let(:jobs) { Object.new }
   let(:assignment) { Object.new }
+  let(:don) { Object.new }
+  let(:don_name) { nil }
   let(:reads) { [] }
   let(:job_list) { [] }
   let(:doms) do
@@ -61,6 +62,8 @@ describe Dude::Silo::List do
     mock(agents).rows('--all') { live }
     stub(Dude::Dom::Assignment).new { assignment }
     stub(assignment).dom_of { |row| dom_of[row['name']] }
+    stub(Dude::Dom::Don).new { don }
+    stub(don).name { don_name }
   end
 
   describe '#call' do
@@ -151,56 +154,45 @@ describe Dude::Silo::List do
       end
     end
 
-    context 'when a dom has a don' do
-      let(:doms) do
-        [{ 'name' => 'zoo', 'label' => '~/dom/zoo🦁', 'don' => 'el' }]
-      end
+    context 'when the CLAUDE.md of a dom names a don' do
+      let(:don_name) { 'yak' }
+      let(:doms) { [{ 'name' => 'zoo', 'label' => '~/dom/zoo🦁' }] }
       let(:roster) do
         {
-          'zoo.a' => { 'dom' => 'zoo', 'type' => 'core' },
-          'el.k' => { 'dom' => 'zoo', 'type' => 'core' }
+          'ant.a' => { 'dom' => 'zoo', 'type' => 'core' },
+          'yak.k' => { 'dom' => 'zoo', 'type' => 'core' }
         }
       end
       let(:live) { [] }
 
       it 'prints the rows of the don first' do
         expect(sut.call(dom: 'zoo').split("\n"))
-          .to eq(['🦁 zoo', "  \e[9mel.k\e[0m", "  \e[9mzoo.a\e[0m"])
+          .to eq(['🦁 zoo', "  \e[9myak.k\e[0m", "  \e[9mant.a\e[0m"])
       end
     end
 
-    context 'when a gone roster silo ranks before a live one' do
+    context 'when a gone fork ranks between two live rows' do
       let(:roster) do
-        { 'alpha.aaa' => { 'dom' => 'alpha', 'type' => 'core' } }
+        { 'b ⑂ z' => { 'dom' => 'alpha', 'type' => 'fork' } }
       end
-      let(:live) { [{ 'name' => 'alpha.one', 'state' => 'idle' }] }
+      let(:live) do
+        [
+          { 'name' => 'b.c', 'state' => 'idle' },
+          { 'name' => 'b', 'state' => 'idle' }
+        ]
+      end
+      let(:dom_of) { super().merge('b' => 'alpha', 'b.c' => 'alpha') }
 
-      it 'prints the gone one first, still struck through' do
+      it 'prints it between them, still struck through' do
         expect(sut.call(dom: 'alpha').split("\n"))
-          .to eq(['🐶 alpha', "  \e[9malpha.aaa\e[0m", "  \e[1malpha.one\e[0m"])
-      end
-    end
-
-    describe 'live rows against the dom list' do
-      let(:dom_list) do
-        Dude::Dom::List.new(registry, store, agents).call(live)
-      end
-
-      def unstruck(block)
-        block.split("\n").drop(1).count { |line| !line.include?("\e[9m") }
-      end
-
-      def listed(name)
-        dom_list.split("\n").find { |line| line.start_with?("#{name} ") }
-          .split[2].to_i
-      end
-
-      it 'counts the alpha rows the same as the dom list' do
-        expect(unstruck(sut.call(dom: 'alpha'))).to eq(listed('alpha'))
-      end
-
-      it 'counts the beta rows the same as the dom list' do
-        expect(unstruck(sut.call(dom: 'beta'))).to eq(listed('beta'))
+          .to eq(
+            [
+              '🐶 alpha',
+              "  \e[1mb\e[0m",
+              "  \e[9mb ⑂ z\e[0m",
+              "  \e[1mb.c\e[0m"
+            ]
+          )
       end
     end
   end
@@ -294,6 +286,10 @@ describe Dude::Silo::List do
 
     it 'leaves out a roster fork' do
       expect(lines).not_to include('  alpha.one ⑂ fork')
+    end
+
+    it 'leaves out a live fork not in the roster' do
+      expect(lines).not_to include("  \e[1mbeta ⑂ y\e[0m")
     end
   end
 

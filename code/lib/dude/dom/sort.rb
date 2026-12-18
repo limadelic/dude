@@ -22,7 +22,9 @@ module Dude
       def group(label)
         group = Job::Reader.new.call.select { |job| under?(job[:cwd], label) }
         don = Don.new(label).name || @dom
-        group.sort_by { |job| Rank.of(job[:name], job[:createdAt], don) }
+        group.sort_by do |job|
+          Rank.of(job[:name], don, created_at: job[:createdAt])
+        end
       end
 
       def under?(cwd, label)

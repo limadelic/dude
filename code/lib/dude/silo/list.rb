@@ -1,5 +1,6 @@
 require_relative '../loops/agents'
 require_relative '../dom/assignment'
+require_relative '../dom/don'
 require_relative '../dom/rank'
 require_relative '../dom/store'
 require_relative '../transcript/silo_registry'
@@ -90,14 +91,16 @@ module Dude
       def dom_block(dom, rows, placed, kept)
         name = dom['name']
         lines = roster_rows(name, rows, kept) + live_rows(placed, name)
-        lines = lines.sort_by { |key, _| Dom::Rank.of(key, nil, don(dom)) }
+        lines = lines.sort_by { |key, _| Dom::Rank.of(key, don(dom)) }
         return [] if lines.empty?
 
         [header(dom), *lines.map(&:last)]
       end
 
       def don(dom)
-        dom['don'] || dom['name']
+        return dom['name'] unless dom['label']
+
+        Dom::Don.new(File.expand_path(dom['label'])).name || dom['name']
       end
 
       def roster_rows(dom, rows, kept)
