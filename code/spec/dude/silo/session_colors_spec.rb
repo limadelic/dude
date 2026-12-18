@@ -7,10 +7,12 @@ backgrounds = {
   'orange' => '48;5;208', 'pink' => '48;5;205'
 }
 
-fixed_rgb = {
-  'red' => [255, 110, 110], 'yellow' => [255, 215, 0], 'blue' => [95, 175, 255],
-  'orange' => [255, 135, 0], 'pink' => [255, 95, 175]
-}
+xterm = { '48;5;208' => [255, 135, 0], '48;5;205' => [255, 95, 175] }
+rgb_of = lambda do |code|
+  next xterm[code] if xterm.key?(code)
+
+  code.match(/\A48;2;(\d+);(\d+);(\d+)\z/)&.captures&.map(&:to_i)
+end
 
 describe Dude::Silo::SessionColors do
   def contrast_with_black(rgb)
@@ -46,7 +48,10 @@ describe Dude::Silo::SessionColors do
     end
   end
 
-  fixed_rgb.each do |shade, rgb|
+  Dude::Silo::SessionColors::BACKGROUNDS.each do |shade, code|
+    rgb = rgb_of.call(code)
+    next unless rgb
+
     it "keeps black text on #{shade} at a contrast of 7.5 or more" do
       expect(contrast_with_black(rgb)).to be >= 7.5
     end
