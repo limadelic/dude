@@ -1,0 +1,29 @@
+{
+  "silos": {
+    "oak": {
+      "id": "7f1a2b3c-0031-4000-8000-000000000031",
+      "emoji": "🌳",
+      "dom": "oak",
+      "type": "core"
+    },
+    "fern": {
+      "id": "7f1a2b3c-0032-4000-8000-000000000032",
+      "emoji": "🌿",
+      "dom": "moss",
+      "type": "solo"
+    },
+    "cedar": {
+      "id": "7f1a2b3c-0033-4000-8000-000000000033",
+      "emoji": "🪵",
+      "dom": "pine",
+      "type": "idol"
+    },
+    "oak ⑂ sprout": {
+      "id": "7f1a2b3c-0034-4000-8000-000000000034",
+      "emoji": "🌱",
+      "dom": "oak",
+      "type": "fork"
+    }
+  },
+  "doms": {}
+}
