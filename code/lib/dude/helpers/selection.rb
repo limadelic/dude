@@ -52,15 +52,6 @@ module Dude
         puts text unless text.empty? && @selector.dom
       end
 
-      def exact(missing)
-        abort usage if @selector.usage?
-
-        text = listing
-        abort missing if text.empty?
-
-        puts text
-      end
-
       private
 
       def usage

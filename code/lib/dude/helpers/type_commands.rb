@@ -34,9 +34,13 @@ module Dude
       end
 
       def exact_listing(type, name)
-        plural = "#{type}s"
-        Dude::Helpers::Selection.new(plural, [plural, 'silo', name], @registry)
-          .exact("no #{type} named #{name}")
+        lister = Dude::Silo::List.new(
+          Dude::Loops::Agents.new, Dude::Dom::Store.new, @registry
+        )
+        text = lister.call(type, silos: [name])
+        abort "no #{type} named #{name}" if text.empty?
+
+        puts text
       end
 
       def define(thor, name, description, &run)

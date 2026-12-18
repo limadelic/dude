@@ -10,11 +10,9 @@ describe Dude::Helpers::TypeCommands do
   let(:types) { %w[fork core] }
   let(:thor) { Class.new(Thor) }
   let(:silo_list) { Object.new }
-  let(:listing) { '' }
 
   before do
     stub(Dude::Silo::List).new { silo_list }
-    stub(silo_list).call { listing }
     stub(registry).roster { types.to_h { |type| [type, { 'type' => type }] } }
   end
 
@@ -32,18 +30,35 @@ describe Dude::Helpers::TypeCommands do
 
   context 'when the type is zeta' do
     let(:types) { %w[zeta] }
-    let(:listing) { 'beta' }
 
     before do
       sut.define_on(thor)
     end
 
     it 'prints the list of its type' do
+      stub(silo_list).call('zeta') { 'beta' }
+
       expect { thor.new.zetas }.to output("beta\n").to_stdout
     end
 
-    it 'prints the one silo of its type by name' do
+    it 'lists the one silo of its type by exact name' do
+      stub(silo_list).call('zeta', silos: ['alpha']) { 'beta' }
+
       expect { thor.new.zeta('alpha') }.to output("beta\n").to_stdout
+    end
+  end
+
+  context 'when the name is a verb word' do
+    let(:types) { %w[core] }
+
+    before do
+      sut.define_on(thor)
+    end
+
+    it 'treats the word as a name' do
+      stub(silo_list).call('core', silos: ['sort']) { 'sorted' }
+
+      expect { thor.new.core('sort') }.to output("sorted\n").to_stdout
     end
   end
 
@@ -51,6 +66,7 @@ describe Dude::Helpers::TypeCommands do
     let(:types) { %w[zeta] }
 
     before do
+      stub(silo_list).call('zeta', silos: ['nobody']) { '' }
       sut.define_on(thor)
     end
 
