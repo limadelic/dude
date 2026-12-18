@@ -270,6 +270,20 @@ describe Dude::Helpers::Selection do
     end
   end
 
+  describe 'when no sources are given' do
+    let(:sut) { described_class.new('silos', %w[silos nags], registry) }
+
+    before do
+      stub(Dude::Nags::List).new { nags }
+      stub(Dude::Loops::List).new { loops }
+      mock(silo_list).call(nil, sets: [['rec.one']]) { 'rec.one' }
+    end
+
+    it 'reads the nags double for the nags filter' do
+      expect { sut.call }.to output("rec.one\n").to_stdout
+    end
+  end
+
   describe 'default sources' do
     let(:sources) { described_class.default_sources }
 

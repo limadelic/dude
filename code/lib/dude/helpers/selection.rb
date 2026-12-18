@@ -9,7 +9,8 @@ require_relative '../transcript/silo_registry'
 module Dude
   module Helpers
     class Selection
-      FILTERS = Dude::Silo::Selector::FILTERS
+      SOURCES = { 'nags' => Dude::Nags::List, 'loops' => Dude::Loops::List }
+      FILTERS = SOURCES.keys
 
       SYNTAX = {
         'dom' => 'dom NAME [sort|fork ARG] [silo NAME] ' \
@@ -31,7 +32,7 @@ module Dude
       end
 
       def self.default_sources
-        Dude::Silo::Selector::SOURCES.transform_values(&:new)
+        SOURCES.transform_values(&:new)
       end
 
       def initialize(command, words, registry,
@@ -40,7 +41,7 @@ module Dude
         @registry = registry
         @sources = sources
         types = self.class.types_of(registry)
-        @selector = Dude::Silo::Selector.new(words, types)
+        @selector = Dude::Silo::Selector.new(words, types, FILTERS)
       end
 
       def call

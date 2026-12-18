@@ -2,8 +2,9 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/selector'
 
 describe Dude::Silo::Selector do
-  let(:sut) { described_class.new(words, types) }
+  let(:sut) { described_class.new(words, types, known) }
   let(:types) { %w[fork core] }
+  let(:known) { %w[nags loops] }
 
   context 'when a dom and a type are given' do
     let(:words) { %w[forks dom rec] }
@@ -136,7 +137,7 @@ describe Dude::Silo::Selector do
 
   context 'when the filters come in another order' do
     let(:words) { %w[silo nag dom rec] }
-    let(:other) { described_class.new(%w[dom rec silo nag], types) }
+    let(:other) { described_class.new(%w[dom rec silo nag], types, known) }
 
     it 'keeps the same options' do
       expect(sut.options).to eq(other.options)
@@ -198,16 +199,25 @@ describe Dude::Silo::Selector do
 
   context 'when nags comes before the dom' do
     let(:words) { %w[nags dom rec] }
-    let(:other) { described_class.new(%w[dom rec nags], types) }
+    let(:other) { described_class.new(%w[dom rec nags], types, known) }
 
     it 'keeps the same options' do
       expect(sut.options).to eq(other.options)
     end
 
-    it 'keeps the nags filter and the same dom' do
+    it 'keeps the nags filter' do
       expect(sut.filters).to eq(['nags'])
-      expect(other.filters).to eq(['nags'])
+    end
+
+    it 'gives the same filters' do
+      expect(sut.filters).to eq(other.filters)
+    end
+
+    it 'keeps the dom' do
       expect(sut.dom).to eq('rec')
+    end
+
+    it 'gives the same dom' do
       expect(sut.dom).to eq(other.dom)
     end
   end

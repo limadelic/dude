@@ -1,12 +1,7 @@
-require_relative '../nags/list'
-require_relative '../loops/list'
-
 module Dude
   module Silo
     class Selector
       VERBS = %w[on off wake sort]
-      SOURCES = { 'nags' => Dude::Nags::List, 'loops' => Dude::Loops::List }
-      FILTERS = SOURCES.keys
 
       def self.kept?(name, silos, globs, sets = [])
         (silos.empty? || silos.include?(name)) &&
@@ -16,8 +11,9 @@ module Dude
 
       attr_reader :silos, :globs, :doms, :filters
 
-      def initialize(words, types)
+      def initialize(words, types, known)
         @types = types
+        @known = known
         @doms, @kinds, @silos, @globs, @filters = [], [], [], [], []
         @usage = false
         parse(words)
@@ -58,7 +54,7 @@ module Dude
       def take(word, rest)
         return take_dom(rest.shift) if word == 'dom'
         return take_silo(rest.shift) if word == 'silo'
-        return @filters << word if FILTERS.include?(word)
+        return @filters << word if @known.include?(word)
         return @usage = true if VERBS.include?(word)
 
         take_plural(word, rest)
