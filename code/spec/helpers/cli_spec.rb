@@ -181,6 +181,31 @@ describe Dude::Helpers::Cli do
     end
   end
 
+  describe 'bare dom' do
+    let(:dom_list) { Object.new }
+
+    before do
+      stub(Dude::Dom::List).new { dom_list }
+      stub(dom_list).call { 'alpha 2' }
+    end
+
+    it 'prints the same output as doms' do
+      expect { sut.invoke(:dom, []) }.to output("alpha 2\n").to_stdout
+    end
+  end
+
+  describe 'Thor usage errors' do
+    it 'exits 1 with no deprecation warning' do
+      expect do
+        expect { described_class.start(%w[doms extra]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output(/\AERROR[^\n]*\nUsage[^\n]*\n\z/).to_stderr
+    end
+  end
+
   describe 'silos' do
     let(:silo_list) { Object.new }
 

@@ -16,6 +16,8 @@ require_relative 'type_commands'
 module Dude
   module Helpers
     class DudesCommand < Thor
+      def self.exit_on_failure? = true
+
       desc "list", "List all dudes"
       def list
         require 'json'
@@ -31,6 +33,8 @@ module Dude
     end
 
     class BackgroundTasksCommand < Thor
+      def self.exit_on_failure? = true
+
       desc "list", "List all background tasks"
       def list
         require_relative '../dudes/background_tasks_cli'
@@ -45,6 +49,8 @@ module Dude
     end
 
     class TranscriptCommand < Thor
+      def self.exit_on_failure? = true
+
       desc "scan", "Scan transcripts and update usage cache"
       def scan
         run_scan_with_cleanup
@@ -100,6 +106,8 @@ module Dude
     end
 
     class DomCommand < Thor
+      def self.exit_on_failure? = true
+
       USAGE = 'Usage: dude dom NAME [sort|fork ARG|<type>s]'
 
       desc "dom NAME [ACTION] [ARG]", "Run an action on a dom"
@@ -142,6 +150,8 @@ module Dude
     end
 
     class LoopsCommand < Thor
+      def self.exit_on_failure? = true
+
       default_task :list
 
       desc "list", "List cron loops"
@@ -171,6 +181,8 @@ module Dude
     end
 
     class NagsCommand < Thor
+      def self.exit_on_failure? = true
+
       default_task :list
 
       desc "list", "List blocked jobs"
@@ -200,6 +212,8 @@ module Dude
     end
 
     class LocalCommand < Thor
+      def self.exit_on_failure? = true
+
       default_task :line
 
       desc "line", "Print the local file of this session"
@@ -273,8 +287,10 @@ module Dude
     end
 
     class Cli < Thor
-      desc "dom NAME [ACTION] [ARG]", "Run an action on a dom"
-      def dom(name, *args) = DomCommand.new.dom(name, *args)
+      def self.exit_on_failure? = true
+
+      desc "dom [NAME] [ACTION] [ARG]", "Run an action on a dom"
+      def dom(*args) = args.empty? ? doms : DomCommand.new.dom(*args)
 
       desc "doms", "List doms: name, label, don, silo count"
       def doms
@@ -398,6 +414,8 @@ module Dude
     end
 
     class SilosCommand < Thor
+      def self.exit_on_failure? = true
+
       default_task :list
 
       desc "list", "List silos by dom, forks under their silo"
