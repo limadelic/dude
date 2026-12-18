@@ -1,0 +1,16 @@
+[
+  {
+    "id": "9a1e0c01",
+    "name": "reef.kelp",
+    "status": "idle",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/reef"
+  },
+  {
+    "id": "8b3f1d02",
+    "name": "dune.sage",
+    "status": "idle",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/dune"
+  }
+]

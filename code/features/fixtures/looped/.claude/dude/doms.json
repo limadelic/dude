@@ -1,0 +1,14 @@
+[
+  {
+    "name": "reef",
+    "label": "🌊 reef",
+    "path": "~/reef",
+    "don": "reef"
+  },
+  {
+    "name": "dune",
+    "label": "🏜 dune",
+    "path": "~/dune",
+    "don": "dune"
+  }
+]

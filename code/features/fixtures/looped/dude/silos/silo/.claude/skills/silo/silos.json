@@ -1,0 +1,35 @@
+{
+  "silos": {
+    "reef": {
+      "id": "7c4a2e03-0001-4000-8000-000000000001",
+      "emoji": "🌊",
+      "dom": "reef",
+      "type": "silo"
+    },
+    "reef.kelp": {
+      "id": "9a1e0c01-0011-4000-8000-000000000011",
+      "emoji": "🐚",
+      "dom": "reef",
+      "type": "silo"
+    },
+    "reef.tide": {
+      "id": "7c4a2e03-0031-4000-8000-000000000031",
+      "emoji": "🦀",
+      "dom": "reef",
+      "type": "silo"
+    },
+    "dune": {
+      "id": "8b3f1d02-0001-4000-8000-000000000001",
+      "emoji": "🏜",
+      "dom": "dune",
+      "type": "silo"
+    },
+    "dune.sage": {
+      "id": "8b3f1d02-0021-4000-8000-000000000021",
+      "emoji": "🌵",
+      "dom": "dune",
+      "type": "silo"
+    }
+  },
+  "doms": {}
+}
