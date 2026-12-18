@@ -86,8 +86,7 @@ module Dude
         lines = dom_lines(dom, rows, placed, kept)
         return [] if lines.empty?
 
-        emoji = dom['label'].to_s.scan(Dom::Store::EMOJI).join
-        ["#{emoji} #{dom['name']}".strip, *lines.map(&:last)]
+        ["#{Dom::Store.emoji(dom)} #{dom['name']}".strip, *lines.map(&:last)]
       end
 
       def dom_lines(dom, rows, placed, kept)

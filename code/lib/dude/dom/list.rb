@@ -20,11 +20,7 @@ module Dude
       private
 
       def row(dom, count)
-        [emoji(dom), dom['name'], count.to_s]
-      end
-
-      def emoji(dom)
-        dom['label'].to_s.scan(Store::EMOJI).join
+        [Store.emoji(dom), dom['name'], count.to_s]
       end
 
       def line(row, name_width, count_width)

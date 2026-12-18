@@ -6,6 +6,10 @@ module Dude
     class Store
       EMOJI = /[\p{So}\uFE0F]/
 
+      def self.emoji(dom)
+        dom['label'].to_s.scan(EMOJI).join
+      end
+
       def initialize(
         registry = Transcript::SiloRegistry.new,
         path = File.expand_path('~/.claude/dude/doms.json')

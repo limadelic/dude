@@ -406,10 +406,14 @@ describe Dude::Silo::List do
     end
 
     it 'counts the same rows as the dom listing prints' do
-      expect(sut.call(dom: 'beta').lines.size - 1).to eq(3)
+      stub(agents).rows('--all') { live }
+      %w[beta alpha delta].each do |dom|
+        listed = sut.call(dom: dom).split("\n").drop(1).size
+        expect(sut.counts[dom]).to eq(listed)
+      end
     end
 
-    it 'reads the agents and jobs one time for all doms' do
+    it 'reads the jobs one time for all doms' do
       sut.counts
       expect(reads).to eq([:read])
     end
