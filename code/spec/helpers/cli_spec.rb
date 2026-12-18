@@ -279,26 +279,6 @@ describe Dude::Helpers::Cli do
       expect(described_class.commands.keys)
         .to include('widgets', 'gizmos', 'solos')
     end
-
-    describe 'type command usage' do
-      let(:registry) { Object.new }
-      let(:forks_usage) { 'forks [GLOB] [dom NAME] [silo NAME]' }
-
-      before do
-        stub(registry).roster { { 'alpha' => { 'type' => 'fork' } } }
-        Dude::Helpers::TypeCommands.new(registry).define_on(described_class)
-      end
-
-      it 'prints the usage when a reserved word follows the type' do
-        expect do
-          expect { described_class.start(%w[forks on]) }.to(
-            raise_error(SystemExit) do |error|
-              expect(error.status).to eq(1)
-            end
-          )
-        end.to output("Usage: dude #{forks_usage}\n").to_stderr
-      end
-    end
   end
 
   describe 'commands' do

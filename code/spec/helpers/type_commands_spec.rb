@@ -35,6 +35,25 @@ describe Dude::Helpers::TypeCommands do
     end
   end
 
+  context 'when a reserved word follows the type' do
+    let(:types) { %w[zeta] }
+    let(:zetas_usage) { 'zetas [GLOB] [dom NAME] [silo NAME]' }
+
+    before do
+      sut.define_on(thor)
+    end
+
+    it 'prints the usage and exits 1' do
+      expect do
+        expect { thor.start(%w[zetas on]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("Usage: dude #{zetas_usage}\n").to_stderr
+    end
+  end
+
   context 'when a type is named don' do
     let(:types) { %w[don] }
 
