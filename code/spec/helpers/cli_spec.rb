@@ -285,15 +285,15 @@ describe Dude::Helpers::Cli do
     let(:jobs) { Object.new }
     let(:roster) do
       {
-        'alpha.kent' => { 'type' => 'kent', 'dom' => 'sancho' },
-        'beta.kent' => { 'type' => 'kent', 'dom' => 'sancho' },
-        'gamma' => { 'type' => 'solo', 'dom' => 'sancho' }
+        'alpha.widget' => { 'type' => 'widget', 'dom' => 'zulu' },
+        'beta.widget' => { 'type' => 'widget', 'dom' => 'zulu' },
+        'gamma' => { 'type' => 'solo', 'dom' => 'zulu' }
       }
     end
     let(:live) do
       [
-        { 'name' => 'alpha.kent', 'sessionId' => 'a1' },
-        { 'name' => 'beta.kent', 'sessionId' => 'b2' },
+        { 'name' => 'alpha.widget', 'sessionId' => 'a1' },
+        { 'name' => 'beta.widget', 'sessionId' => 'b2' },
         { 'name' => 'gamma', 'sessionId' => 'g3' }
       ]
     end
@@ -303,21 +303,16 @@ describe Dude::Helpers::Cli do
       stub(registry).doms { {} }
       stub(registry).roster { roster }
       stub(Dude::Dom::Store).new { store }
-      stub(store).load { [{ 'name' => 'sancho' }] }
+      stub(store).load { [{ 'name' => 'zulu' }] }
       stub(Dude::Loops::Agents).new { agents }
       stub(agents).rows('--all') { live }
       stub(Dude::Job::Reader).new { jobs }
       stub(jobs).call { [] }
     end
 
-    it 'prints the kent row that matches the glob' do
-      expect { described_class.start(%w[silos *kent]) }
-        .to output(/beta\.kent/).to_stdout
-    end
-
-    it 'drops the row that does not match the glob' do
-      expect { described_class.start(%w[silos *kent]) }
-        .not_to output(/gamma/).to_stdout
+    it 'prints only the rows that match the glob' do
+      expect { described_class.start(%w[silos *widget]) }
+        .to output("zulu\n  alpha.widget\n  beta.widget\n").to_stdout
     end
   end
 
