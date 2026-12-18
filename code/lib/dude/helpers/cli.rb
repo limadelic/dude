@@ -278,7 +278,7 @@ module Dude
       desc "dom [NAME] [ACTION] [ARG]", "Run an action on a dom"
       def dom(*args) = args.empty? ? doms : DomCommand.new.dom(*args)
 
-      desc "doms", "List doms: name, label, don, silo count"
+      desc "doms", "List doms: emoji, name, row count"
       def doms
         puts Dude::Dom::List.new.call
       end

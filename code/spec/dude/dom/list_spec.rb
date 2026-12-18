@@ -4,65 +4,42 @@ require_relative '../../../lib/dude/dom/list'
 describe Dude::Dom::List do
   include RR::DSL
 
-  let(:sut) { described_class.new(registry, store, agents) }
-  let(:registry) { Object.new }
+  let(:sut) { described_class.new(store, silos) }
   let(:store) { Object.new }
-  let(:agents) { Object.new }
+  let(:silos) { Object.new }
   let(:doms) do
     [
-      {
-        'name' => 'beta',
-        'label' => "~/dom/beta🏝\uFE0F",
-        'path' => '/home/user/dom/beta'
-      },
-      {
-        'name' => 'alpha',
-        'label' => '~/dom/alpha🅰',
-        'path' => '/home/user/dom/alpha',
-        'don' => 'alpha'
-      }
+      { 'name' => 'dude', 'label' => '~/dom/dude🎳' },
+      { 'name' => 'rec', 'label' => '~/dom/rec🔴' }
     ]
   end
-  let(:live) do
-    [
-      { 'name' => 'alpha.one', 'cwd' => '/home/user/elsewhere' },
-      { 'name' => 'alpha ⑂ fork', 'cwd' => '/home/user/elsewhere' },
-      { 'name' => 'gamma', 'cwd' => '/home/user/elsewhere' }
-    ]
-  end
+  let(:counts) { { 'dude' => 6, 'rec' => 27 } }
 
   before do
-    stub(File).realpath { |path| path }
     stub(store).load { doms }
-    stub(agents).rows { live }
+    stub(silos).counts { counts }
   end
 
   describe '#call' do
-    it 'lists each dom in saved order' do
-      expect(sut.call.lines.map { |line| line[/\S+/] }).to eq(%w[beta alpha])
+    it 'prints the emoji, name and row count of each dom in saved order' do
+      expect(sut.call).to eq("🎳 dude  6\n🔴 rec  27")
     end
 
-    it 'counts the live rows of each dom, forks included' do
-      expect(sut.call.lines.map { |line| line.split[2] }).to eq(%w[0 2])
+    context 'when a dom has no rows' do
+      let(:counts) { { 'dude' => 6, 'rec' => 0 } }
+
+      it 'prints a zero count for it' do
+        expect(sut.call).to eq("🎳 dude 6\n🔴 rec  0")
+      end
     end
 
-    it 'counts the rows it is given without reading its own' do
-      dont_allow(agents).rows
-      expect(sut.call(live.first(1)).lines.map { |line| line.split[2] })
-        .to eq(%w[0 1])
-    end
+    context 'when a dom has no label' do
+      let(:doms) { [{ 'name' => 'dude' }] }
+      let(:counts) { { 'dude' => 3 } }
 
-    it 'shows a dash for a dom with no don' do
-      expect(sut.call.lines.first.split[1]).to eq('-')
-    end
-
-    it 'puts the label last, even one with U+FE0F' do
-      labels = sut.call.lines.map { |line| line.split.last }
-      expect(labels).to eq(["~/dom/beta🏝\uFE0F", '~/dom/alpha🅰'])
-    end
-
-    it 'aligns the ASCII columns when a label has U+FE0F' do
-      expect(sut.call.lines.map { |line| line.index(/\d/) }.uniq.size).to eq(1)
+      it 'prints the name without a leading space' do
+        expect(sut.call).to eq('dude 3')
+      end
     end
   end
 end

@@ -12,6 +12,7 @@ module Dude
     class List
       FORK_MARK = ' ⑂ '
       UNMAPPED = '❔ no dom'
+      ANY_KIND = ->(_kind) { true }
 
       def initialize(
         agents = Loops::Agents.new,
@@ -29,34 +30,32 @@ module Dude
         listing(dom) { |kind| type.nil? || kind == type }
       end
 
-      private
-
-      def listing(only, &kept)
-        load_run
-        doms = @store.load
-        rows = @agents.rows('--all')
-        placed = rows_by_dom(doms, unlisted(rows, kept))
-        blocks(doms, rows, placed, kept, only).join("\n")
-      end
-
-      def load_run
-        @registry.load
-        @colors = SessionColors.new(@jobs.call)
-      end
-
-      def unlisted(rows, kept)
-        rows.select do |row|
-          kept.call(live_kind(row)) && !@registry.roster.key?(row['name'])
+      def counts
+        doms, rows, placed = gather(ANY_KIND)
+        doms.to_h do |dom|
+          [dom['name'], dom_lines(dom, rows, placed, ANY_KIND).size]
         end
       end
 
-      def live_kind(row)
-        fork?(row) ? 'fork' : nil
+      private
+
+      def listing(only, &kept)
+        doms, rows, placed = gather(kept)
+        blocks = dom_blocks(doms, rows, placed, kept, only)
+        (blocks + unmapped_block(placed, only)).join("\n")
       end
 
-      def blocks(doms, rows, placed, kept, only)
-        dom_blocks(doms, rows, placed, kept, only) +
-          unmapped_block(placed, only)
+      def gather(kept)
+        @registry.load
+        @colors = SessionColors.new(@jobs.call)
+        doms = @store.load
+        rows = @agents.rows('--all')
+        [doms, rows, rows_by_dom(doms, unlisted(rows, kept))]
+      end
+
+      def unlisted(rows, kept)
+        rows.reject { |row| @registry.roster.key?(row['name']) }
+          .select { |row| kept.call(fork?(row) ? 'fork' : nil) }
       end
 
       def dom_blocks(doms, rows, placed, kept, only)
@@ -73,10 +72,6 @@ module Dude
         [UNMAPPED, *placed[nil].map { |row| live_line(row) }]
       end
 
-      def header(dom)
-        "#{dom['label'].to_s.scan(Dom::Store::EMOJI).join} #{dom['name']}".strip
-      end
-
       def dom_order(doms, placed, kept, only, rows)
         rostered = listed(rows).values.select { |d| kept.call(d['type']) }
         names = doms.map { |d| d['name'] }
@@ -85,12 +80,19 @@ module Dude
       end
 
       def dom_block(dom, rows, placed, kept)
-        name = dom['name']
-        lines = roster_rows(name, rows, kept) + live_rows(placed, name)
-        lines = lines.sort_by { |key, _| Dom::Rank.of(key, don(dom)) }
+        lines = dom_lines(dom, rows, placed, kept)
         return [] if lines.empty?
 
-        [header(dom), *lines.map(&:last)]
+        emoji = dom['label'].to_s.scan(Dom::Store::EMOJI).join
+        ["#{emoji} #{dom['name']}".strip, *lines.map(&:last)]
+      end
+
+      def dom_lines(dom, rows, placed, kept)
+        live = placed.fetch(dom['name'], []).map do |row|
+          [row['name'], live_line(row)]
+        end
+        (roster_rows(dom['name'], rows, kept) + live)
+          .sort_by { |key, _| Dom::Rank.of(key, don(dom)) }
       end
 
       def don(dom)
@@ -118,10 +120,6 @@ module Dude
         return @colors.paint(name, live['sessionId']) if live
 
         @colors.paint(name, data['id'], '9')
-      end
-
-      def live_rows(placed, name)
-        placed.fetch(name, []).map { |row| [row['name'], live_line(row)] }
       end
 
       def live_line(row)

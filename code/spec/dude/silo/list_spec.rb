@@ -397,4 +397,27 @@ describe Dude::Silo::List do
       expect(reads).to eq([:read])
     end
   end
+
+  describe '#counts' do
+    it 'counts the rows each dom listing prints, gone cores included' do
+      expect(sut.counts).to eq('beta' => 3, 'alpha' => 2, 'delta' => 0)
+    end
+
+    it 'counts the same rows as the dom listing prints' do
+      expect(sut.call(dom: 'beta').lines.size - 1).to eq(3)
+    end
+
+    it 'reads the agents and jobs one time for all doms' do
+      sut.counts
+      expect(reads).to eq([:read])
+    end
+
+    context 'when a roster fork is gone' do
+      let(:live) { [{ 'name' => 'alpha.one', 'state' => 'idle' }] }
+
+      it 'does not count it' do
+        expect(sut.counts['alpha']).to eq(1)
+      end
+    end
+  end
 end
