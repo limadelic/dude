@@ -77,3 +77,13 @@ Feature: Dude types
     * > dude idol nobody
       | no idol named nobody |
       | exit 1 |
+
+  Scenario: A gone fork named alone fails
+    * > dude fork oak ⑂ thorn
+      | no fork named oak ⑂ thorn |
+      | exit 1 |
+
+  Scenario: Gone forks stay out of the dons list
+    * > dude dons
+      | (oak ⑂ thorn) |
+      | exit 0 |

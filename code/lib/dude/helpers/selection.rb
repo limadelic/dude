@@ -83,8 +83,11 @@ module Dude
 
       def listing
         store = Dude::Dom::Store.new
-        Dude::Silo::List.new(Dude::Loops::Agents.new, store, @registry)
-          .call(@selector.type, **options, struck: struck?)
+        Dude::Silo::List.new(
+          Dude::Loops::Agents.new, store, @registry,
+          struck: struck?
+        )
+          .call(@selector.type, **options)
       end
 
       def struck?

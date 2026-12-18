@@ -19,18 +19,17 @@ module Dude
         agents = Loops::Agents.new,
         store = Dom::Store.new,
         registry = Transcript::SiloRegistry.new.tap(&:load),
-        jobs = Job::Reader.new
+        jobs = Job::Reader.new, struck: false
       )
         @agents = agents
         @store = store
         @registry = registry
         @jobs = jobs
-        @dons = Dons.new(registry)
+        @struck = struck
       end
 
-      def call(type = nil, dom: nil, silos: [], globs: [], sets: [],
-        struck: false)
-        listing(dom, struck) do |name, kind|
+      def call(type = nil, dom: nil, silos: [], globs: [], sets: [])
+        listing(dom) do |name, kind|
           (type.nil? || kind == type) && Selector.kept?(
             name, silos, globs,
             sets
@@ -41,20 +40,20 @@ module Dude
       def counts
         doms, rows, placed = gather(ANY_KIND)
         doms.to_h do |dom|
-          [dom['name'], dom_lines(dom, rows, placed, ANY_KIND, false).size]
+          [dom['name'], dom_lines(dom, rows, placed, ANY_KIND).size]
         end
       end
 
       def dons(name = nil)
         doms, rows, = gather(ANY_KIND)
-        @dons.lines(doms, rows, @colors, name)
+        lookup.lines(doms, rows, @colors, name)
       end
 
       private
 
-      def listing(only, struck, &kept)
+      def listing(only, &kept)
         doms, rows, placed = gather(kept)
-        blocks = dom_blocks(doms, rows, placed, kept, only, struck)
+        blocks = dom_blocks(doms, rows, placed, kept, only)
         (blocks + unmapped_block(placed, only)).join("\n")
       end
 
@@ -70,11 +69,11 @@ module Dude
           .select { |row| kept.call(row['name'], fork?(row) ? 'fork' : nil) }
       end
 
-      def dom_blocks(doms, rows, placed, kept, only, struck)
+      def dom_blocks(doms, rows, placed, kept, only)
         byname = doms.to_h { |dom| [dom['name'], dom] }
-        dom_order(doms, placed, kept, only, rows, struck).flat_map do |name|
+        dom_order(doms, placed, kept, only, rows).flat_map do |name|
           dom = byname.fetch(name, { 'name' => name })
-          dom_block(dom, rows, placed, kept, struck)
+          dom_block(dom, rows, placed, kept)
         end
       end
 
@@ -84,35 +83,35 @@ module Dude
         [UNMAPPED, *placed[nil].map { |row| live_line(row) }]
       end
 
-      def dom_order(doms, placed, kept, only, rows, struck)
-        rostered = listed(rows, struck)
+      def dom_order(doms, placed, kept, only, rows)
+        rostered = listed(rows)
           .select { |name, d| kept.call(name, d['type']) }.values
         names = doms.map { |d| d['name'] }
         order = rostered.map { |d| d['dom'] } | (names & placed.keys)
         only ? order & [only] : order
       end
 
-      def dom_block(dom, rows, placed, kept, struck)
-        lines = dom_lines(dom, rows, placed, kept, struck)
+      def dom_block(dom, rows, placed, kept)
+        lines = dom_lines(dom, rows, placed, kept)
         return [] if lines.empty?
 
         [Dom::Store.header(dom, dom['name']), *lines.map(&:last)]
       end
 
-      def dom_lines(dom, rows, placed, kept, struck)
+      def dom_lines(dom, rows, placed, kept)
         live = placed.fetch(dom['name'], []).map do |row|
           [row['name'], live_line(row)]
         end
-        (roster_rows(dom['name'], rows, kept, struck) + live)
-          .sort_by { |key, _| Dom::Rank.of(key, @dons.don(dom)) }
+        (roster_rows(dom['name'], rows, kept) + live)
+          .sort_by { |key, _| Dom::Rank.of(key, lookup.don(dom)) }
       end
 
-      def listed(rows, struck)
-        @registry.roster.reject { |name, _| @dons.gone?(name, rows) && !struck }
+      def listed(rows)
+        @registry.roster.reject { |n, _| lookup.gone?(n, rows) && !@struck }
       end
 
-      def roster_rows(dom, rows, kept, struck)
-        listed(rows, struck).filter_map do |name, data|
+      def roster_rows(dom, rows, kept)
+        listed(rows).filter_map do |name, data|
           next unless data['dom'] == dom && kept.call(name, data['type'])
 
           live = rows.find { |row| row['name'] == name }
@@ -132,6 +131,8 @@ module Dude
       def fork?(row)
         row['name'].include?(FORK_MARK)
       end
+
+      def lookup = @dons ||= Dons.new(@registry)
     end
   end
 end

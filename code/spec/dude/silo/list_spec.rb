@@ -131,7 +131,8 @@ describe Dude::Silo::List do
       end
 
       it 'prints the gone fork struck in the forks view' do
-        expect(sut.call('fork', struck: true).split("\n"))
+        view = described_class.new(agents, store, registry, jobs, struck: true)
+        expect(view.call('fork').split("\n"))
           .to include("  \e[9mecho ⑂ x\e[0m")
       end
     end

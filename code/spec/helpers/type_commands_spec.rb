@@ -37,7 +37,7 @@ describe Dude::Helpers::TypeCommands do
 
     context 'and no name is given' do
       before do
-        stub(silo_list).call('zeta', struck: false) { 'beta' }
+        stub(silo_list).call('zeta') { 'beta' }
       end
 
       it 'prints the list of its type' do
