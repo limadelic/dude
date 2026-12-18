@@ -117,13 +117,31 @@ describe Dude::Silo::List do
       end
     end
 
-    context 'when the roster holds a dom with only a fork' do
+    context 'when the roster holds a dom with only a gone fork' do
       let(:roster) do
         super().merge('echo ⑂ x' => { 'dom' => 'echo', 'type' => 'fork' })
       end
 
-      it 'prints the struck fork under that dom' do
-        expect(sut.call.split("\n")).to include("  \e[9mecho ⑂ x\e[0m")
+      it 'leaves out the gone fork' do
+        expect(sut.call.split("\n")).not_to include("  \e[9mecho ⑂ x\e[0m")
+      end
+    end
+
+    context 'when a gone fork is first in the roster' do
+      let(:live) { [] }
+      let(:roster) do
+        {
+          'delta ⑂ x' => { 'dom' => 'delta', 'type' => 'fork' },
+          'beta.two' => { 'dom' => 'beta', 'type' => 'core' },
+          'delta.k' => { 'dom' => 'delta', 'type' => 'core' }
+        }
+      end
+
+      it 'prints the doms in roster order without the gone fork' do
+        expect(sut.call)
+          .to eq(
+            "🎳 beta\n  \e[9mbeta.two\e[0m\n🌊 delta\n  \e[9mdelta.k\e[0m"
+          )
       end
     end
 
@@ -171,7 +189,7 @@ describe Dude::Silo::List do
       end
     end
 
-    context 'when a gone fork ranks between two live rows' do
+    context 'when a gone fork sits between two live rows' do
       let(:roster) do
         { 'b ⑂ z' => { 'dom' => 'alpha', 'type' => 'fork' } }
       end
@@ -183,16 +201,9 @@ describe Dude::Silo::List do
       end
       let(:dom_of) { super().merge('b' => 'alpha', 'b.c' => 'alpha') }
 
-      it 'prints it between them, still struck through' do
+      it 'prints only the two live rows' do
         expect(sut.call(dom: 'alpha').split("\n"))
-          .to eq(
-            [
-              '🐶 alpha',
-              "  \e[1mb\e[0m",
-              "  \e[9mb ⑂ z\e[0m",
-              "  \e[1mb.c\e[0m"
-            ]
-          )
+          .to eq(['🐶 alpha', "  \e[1mb\e[0m", "  \e[1mb.c\e[0m"])
       end
     end
   end
@@ -263,8 +274,8 @@ describe Dude::Silo::List do
     context 'when a roster fork is not live' do
       let(:live) { [] }
 
-      it 'prints its name struck through' do
-        expect(lines).to include("  \e[9malpha.one ⑂ fork\e[0m")
+      it 'leaves it out' do
+        expect(lines).not_to include("  \e[9malpha.one ⑂ fork\e[0m")
       end
     end
   end

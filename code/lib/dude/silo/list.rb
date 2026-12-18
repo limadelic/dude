@@ -26,14 +26,10 @@ module Dude
       end
 
       def call(type = nil, dom: nil)
-        listing(dom) { |kind| keep?(kind, type) }
+        listing(dom) { |kind| type.nil? || kind == type }
       end
 
       private
-
-      def keep?(kind, type)
-        type.nil? || kind == type
-      end
 
       def listing(only, &kept)
         load_run
@@ -65,7 +61,7 @@ module Dude
 
       def dom_blocks(doms, rows, placed, kept, only)
         byname = doms.to_h { |dom| [dom['name'], dom] }
-        dom_order(doms, placed, kept, only).flat_map do |name|
+        dom_order(doms, placed, kept, only, rows).flat_map do |name|
           dom = byname.fetch(name, { 'name' => name })
           dom_block(dom, rows, placed, kept)
         end
@@ -81,8 +77,8 @@ module Dude
         "#{dom['label'].to_s.scan(Dom::Store::EMOJI).join} #{dom['name']}".strip
       end
 
-      def dom_order(doms, placed, kept, only)
-        rostered = @registry.roster.values.select { |d| kept.call(d['type']) }
+      def dom_order(doms, placed, kept, only, rows)
+        rostered = listed(rows).values.select { |d| kept.call(d['type']) }
         names = doms.map { |d| d['name'] }
         order = rostered.map { |d| d['dom'] } | (names & placed.keys)
         only ? order & [only] : order
@@ -103,8 +99,14 @@ module Dude
         Dom::Don.new(File.expand_path(dom['label'])).name || dom['name']
       end
 
+      def listed(rows)
+        @registry.roster.reject do |name, data|
+          data['type'] == 'fork' && rows.none? { |row| row['name'] == name }
+        end
+      end
+
       def roster_rows(dom, rows, kept)
-        @registry.roster.filter_map do |name, data|
+        listed(rows).filter_map do |name, data|
           next unless data['dom'] == dom && kept.call(data['type'])
 
           live = rows.find { |row| row['name'] == name }
