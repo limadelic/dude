@@ -19,6 +19,8 @@ module Dude
                  "[<type>s [GLOB]] [#{FILTERS.join('|')}]",
         'silos' => 'silos [GLOB] [dom NAME] [silo NAME] ' \
                    "[<type>s [GLOB]] [#{FILTERS.join('|')}]",
+        'don' => 'don DOM [silo NAME] [<type>s [GLOB]] ' \
+                 "[#{FILTERS.join('|')}]",
         'nags' => 'nags [dom NAME] [silo NAME] [<type>s [GLOB]] ' \
                   "[#{(FILTERS - ['nags']).join('|')}]",
         'loops' => 'loops [dom NAME] [silo NAME] [<type>s [GLOB]] ' \

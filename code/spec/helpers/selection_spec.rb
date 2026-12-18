@@ -272,6 +272,17 @@ describe Dude::Helpers::Selection do
       end
     end
 
+    context 'when the usage is the don syntax' do
+      let(:command) { 'don' }
+      let(:words) { %w[don alpha bogus] }
+
+      it 'prints the don usage' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit)
+        end.to output(/\AUsage: dude don DOM /).to_stderr
+      end
+    end
+
     %w[on off wake sort].each do |verb|
       context "when the word #{verb} is given" do
         let(:words) { ['silos', verb] }

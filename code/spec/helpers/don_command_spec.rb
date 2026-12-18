@@ -34,13 +34,15 @@ describe Dude::Helpers::DonCommand do
     end.to output("Usage: dude don DOM\n").to_stderr
   end
 
-  it 'lists the dom with the filters given after it' do
-    stub(Dude::Helpers::Selection).new('don', %w[don alpha nags], registry) do
-      selection
+  context 'when filters follow the dom' do
+    before do
+      stub(Dude::Helpers::Selection).new('don', %w[don alpha nags], registry) { selection }
+      mock(selection).call
     end
-    mock(selection).call
 
-    described_class.start(%w[list alpha nags])
+    it 'lists the dom with the filters' do
+      described_class.start(%w[list alpha nags])
+    end
   end
 
   it 'exits 1 for a dom that is not known' do
