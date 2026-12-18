@@ -3,6 +3,8 @@ require_relative '../dom/assignment'
 require_relative '../dom/rank'
 require_relative '../dom/store'
 require_relative '../transcript/silo_registry'
+require_relative '../job/reader'
+require_relative 'session_colors'
 
 module Dude
   module Silo
@@ -13,11 +15,13 @@ module Dude
       def initialize(
         agents = Loops::Agents.new,
         store = Dom::Store.new,
-        registry = Transcript::SiloRegistry.new
+        registry = Transcript::SiloRegistry.new,
+        jobs = Job::Reader.new
       )
         @agents = agents
         @store = store
         @registry = registry
+        @jobs = jobs
       end
 
       def call(type = nil, dom: nil)
@@ -31,11 +35,16 @@ module Dude
       end
 
       def listing(only, &kept)
-        @registry.load
+        load_run
         doms = @store.load
         rows = @agents.rows('--all')
         placed = rows_by_dom(doms, unlisted(rows, kept))
         blocks(doms, rows, placed, kept, only).join("\n")
+      end
+
+      def load_run
+        @registry.load
+        @colors = SessionColors.new(@jobs.call)
       end
 
       def unlisted(rows, kept)
@@ -49,23 +58,22 @@ module Dude
       end
 
       def blocks(doms, rows, placed, kept, only)
-        names = rows.map { |row| row['name'] }
-        dom_blocks(doms, names, placed, kept, only) +
+        dom_blocks(doms, rows, placed, kept, only) +
           unmapped_block(placed, only)
       end
 
-      def dom_blocks(doms, names, placed, kept, only)
+      def dom_blocks(doms, rows, placed, kept, only)
         byname = doms.to_h { |dom| [dom['name'], dom] }
         dom_order(doms, placed, kept, only).flat_map do |name|
           dom = byname.fetch(name, { 'name' => name })
-          dom_block(dom, names, placed, kept)
+          dom_block(dom, rows, placed, kept)
         end
       end
 
       def unmapped_block(placed, only)
         return [] if only || !placed.key?(nil)
 
-        [UNMAPPED, *bold_lines(placed[nil])]
+        [UNMAPPED, *placed[nil].map { |row| live_line(row) }]
       end
 
       def header(dom)
@@ -79,10 +87,10 @@ module Dude
         only ? order & [only] : order
       end
 
-      def dom_block(dom, names, placed, kept)
+      def dom_block(dom, rows, placed, kept)
         name = dom['name']
-        rows = roster_rows(name, names, kept) + live_rows(placed, name)
-        lines = rows.sort_by { |key, _| Dom::Rank.of(key, nil, don(dom)) }
+        lines = roster_rows(name, rows, kept) + live_rows(placed, name)
+        lines = lines.sort_by { |key, _| Dom::Rank.of(key, nil, don(dom)) }
         return [] if lines.empty?
 
         [header(dom), *lines.map(&:last)]
@@ -92,25 +100,27 @@ module Dude
         dom['don'] || dom['name']
       end
 
-      def roster_rows(dom, names, kept)
+      def roster_rows(dom, rows, kept)
         @registry.roster.filter_map do |name, data|
           next unless data['dom'] == dom && kept.call(data['type'])
 
-          line = names.include?(name) ? "  #{name}" : "  \e[9m#{name}\e[0m"
-          [name, line]
+          live = rows.find { |row| row['name'] == name }
+          [name, roster_line(name, data, live)]
         end
       end
 
+      def roster_line(name, data, live)
+        return @colors.paint(name, live['sessionId']) if live
+
+        @colors.paint(name, data['id'], '9')
+      end
+
       def live_rows(placed, name)
-        placed.fetch(name, []).map { |row| [row['name'], bold(row['name'])] }
+        placed.fetch(name, []).map { |row| [row['name'], live_line(row)] }
       end
 
-      def bold_lines(rows)
-        rows.map { |row| bold(row['name']) }
-      end
-
-      def bold(name)
-        "  \e[1m#{name}\e[0m"
+      def live_line(row)
+        @colors.paint(row['name'], row['sessionId'], '1')
       end
 
       def rows_by_dom(doms, rows)

@@ -5,11 +5,14 @@ require_relative '../../../lib/dude/dom/list'
 describe Dude::Silo::List do
   include RR::DSL
 
-  let(:sut) { described_class.new(agents, store, registry) }
+  let(:sut) { described_class.new(agents, store, registry, jobs) }
   let(:agents) { Object.new }
   let(:store) { Object.new }
   let(:registry) { Object.new }
+  let(:jobs) { Object.new }
   let(:assignment) { Object.new }
+  let(:reads) { [] }
+  let(:job_list) { [] }
   let(:doms) do
     [
       { 'name' => 'beta', 'label' => '~/dom/beta🎳' },
@@ -51,6 +54,10 @@ describe Dude::Silo::List do
     stub(registry).load
     stub(registry).roster { roster }
     stub(store).load { doms }
+    stub(jobs).call do
+      reads << :read
+      job_list
+    end
     mock(agents).rows('--all') { live }
     stub(Dude::Dom::Assignment).new { assignment }
     stub(assignment).dom_of { |row| dom_of[row['name']] }
@@ -307,6 +314,79 @@ describe Dude::Silo::List do
           "🎳 beta\n  \e[1mbeta ⑂ y\e[0m\n  \e[1mbeta.one\e[0m" \
           "\n  \e[9mbeta.two\e[0m"
         )
+    end
+  end
+
+  describe 'session colors' do
+    let(:doms) { [{ 'name' => 'rec', 'label' => '~/dom/rec🎳' }] }
+    let(:roster) do
+      {
+        'rec.one' => { 'dom' => 'rec', 'type' => 'core', 'id' => 'sid-one' },
+        'rec.gone' => { 'dom' => 'rec', 'type' => 'core', 'id' => 'sid-gone' }
+      }
+    end
+    let(:dom_of) { { 'rec.one' => 'rec', 'rec ⑂ new' => 'rec' } }
+    let(:live) do
+      [
+        { 'name' => 'rec.one', 'sessionId' => 'sid-one', 'state' => 'idle' },
+        { 'name' => 'rec ⑂ new', 'sessionId' => 'sid-new', 'state' => 'busy' }
+      ]
+    end
+
+    context 'when the color is known' do
+      let(:job_list) { [{ color: 'red', sessionId: 'sid-one' }] }
+
+      it 'gives the row its background' do
+        expect(sut.call.split("\n")).to include("  \e[41mrec.one\e[0m")
+      end
+    end
+
+    context 'when the color is unknown' do
+      let(:job_list) { [{ color: 'mauve', sessionId: 'sid-one' }] }
+
+      it 'prints the row plain' do
+        expect(sut.call.split("\n")).to include('  rec.one')
+      end
+    end
+
+    context 'when the color is missing' do
+      let(:job_list) { [{ sessionId: 'sid-one' }] }
+
+      it 'prints the row plain' do
+        expect(sut.call.split("\n")).to include('  rec.one')
+      end
+    end
+
+    context 'when a gone row has a found color' do
+      let(:job_list) { [{ color: 'blue', sessionId: 'sid-gone' }] }
+
+      it 'keeps the strikethrough on top of the background' do
+        expect(sut.call.split("\n"))
+          .to include("  \e[44m\e[9mrec.gone\e[0m")
+      end
+    end
+
+    context 'when a new row has a found color' do
+      let(:job_list) { [{ color: 'red', sessionId: 'sid-new' }] }
+
+      it 'keeps the bold on top of the background' do
+        expect(sut.call.split("\n"))
+          .to include("  \e[41m\e[1mrec ⑂ new\e[0m")
+      end
+    end
+
+    context 'when the job matches by resumeSessionId' do
+      let(:job_list) { [{ color: 'green', resumeSessionId: 'sid-new' }] }
+
+      it 'gives the row its background' do
+        expect(sut.call.split("\n"))
+          .to include("  \e[42m\e[1mrec ⑂ new\e[0m")
+      end
+    end
+
+    it 'reads the jobs one time per run' do
+      sut.call
+      expect(reads).to eq([:read])
     end
   end
 end
