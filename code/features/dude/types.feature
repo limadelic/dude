@@ -28,6 +28,7 @@ Feature: Dude types
   Scenario: Forks list only the live fork rows
     * > dude forks
       | oak ⑂ sprout |
+      | oak ⑂ bloom |
       | (fern) |
       | (cedar) |
       | exit 0 |
