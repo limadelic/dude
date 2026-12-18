@@ -13,27 +13,44 @@ module DudeGrammar
   EXIT = /\Aexit (\d+)\z/
   NEGATIVE = /\A\((.+)\)\z/
 
+  module ClaudeStub
+    def write_claude_stub(name)
+      write_bin('all.json', fixture_json(name, 'agents').gsub('$HOME', @home))
+      write_bin('live.json', fixture_json(name, 'live') || '[]')
+      write_bin('claude', claude_stub, 0o755)
+    end
+
+    def write_bin(file, text, mode = 0o644)
+      path = File.join(@bin, file)
+      File.write(path, text)
+      File.chmod(mode, path)
+    end
+
+    def fixture_json(name, kind)
+      path = File.join(FIXTURES, "#{name}.#{kind}.json")
+      File.read(path) if File.exist?(path)
+    end
+
+    def claude_stub
+      <<~SH
+        #!/bin/sh
+        case "$*" in
+          "agents --all --json") cat '#{File.join(@bin, 'all.json')}' ;;
+          "agents --json") cat '#{File.join(@bin, 'live.json')}' ;;
+          *) echo '[]' ;;
+        esac
+      SH
+    end
+  end
+
+  include ClaudeStub
+
   def roster_setup(name)
     @home = Dir.mktmpdir('home', DudeGrammar.run_root)
     FileUtils.cp_r(File.join(FIXTURES, name, '.'), @home)
     @bin = Dir.mktmpdir('bin', DudeGrammar.run_root)
     write_claude_stub(name)
     write_zshrc
-  end
-
-  def write_claude_stub(name)
-    path = File.join(@bin, 'claude')
-    File.write(path, claude_stub(name))
-    File.chmod(0o755, path)
-  end
-
-  def claude_stub(name)
-    path = ->(kind) { File.join(FIXTURES, "#{name}.#{kind}.json") }
-    expand = ->(kind) { File.read(path[kind]).gsub('$HOME', @home) }
-    <<~SH
-      #!/bin/sh
-      if [ "$*" = "agents --all --json" ]; then printf '%s' '#{expand['agents']}'; elif [ "$*" = "agents --json" ]; then printf '%s' '#{File.exist?(path['live']) ? expand['live'] : '[]'}'; else echo '[]'; fi
-    SH
   end
 
   def write_zshrc
