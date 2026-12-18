@@ -100,7 +100,7 @@ module Dude
     end
 
     class DomCommand < Thor
-      USAGE = 'Usage: dude dom NAME [ACTION]'
+      USAGE = 'Usage: dude dom NAME [sort|fork ARG|<type>s]'
 
       desc "dom NAME [ACTION] [ARG]", "Run an action on a dom"
       def dom(name, action = nil, arg = nil)

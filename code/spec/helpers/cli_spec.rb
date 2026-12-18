@@ -126,7 +126,27 @@ describe Dude::Helpers::Cli do
       stub(Dude::Dom::Sort).new('sancho') { sort }
       mock(sort).call
 
-      sut.invoke(:dom, %w[sancho sort])
+      expect { sut.invoke(:dom, %w[sancho sort]) }.not_to raise_error
+    end
+
+    it 'lists the silos of a known dom' do
+      mock(silo_list).call(nil, dom: 'sancho') { '' }
+
+      sut.invoke(:dom, %w[sancho])
+    end
+
+    it 'lists the silos of a dom filtered to the type' do
+      mock(silo_list).call('solo', dom: 'sancho') { '' }
+
+      sut.invoke(:dom, %w[sancho solos])
+    end
+
+    it 'lists a dom that only silos.json names' do
+      stub(store).load { [] }
+      stub(registry).doms { { 'sancho' => {} } }
+      mock(silo_list).call(nil, dom: 'sancho') { '' }
+
+      expect { sut.invoke(:dom, %w[sancho]) }.not_to raise_error
     end
 
     it 'exits with an error for a dom that is not known' do
@@ -144,7 +164,7 @@ describe Dude::Helpers::Cli do
     it 'exits with the usage for an unknown action' do
       expect do
         expect { sut.invoke(:dom, %w[sancho bogus]) }.to raise_error(SystemExit)
-      end.to output(/Usage: dude dom/).to_stderr
+      end.to output("Usage: dude dom NAME [sort|fork ARG|<type>s]\n").to_stderr
     end
   end
 

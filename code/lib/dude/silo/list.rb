@@ -29,12 +29,12 @@ module Dude
         type ? kind == type || kind.nil? : kind != 'fork'
       end
 
-      def listing(dom, &kept)
+      def listing(only, &kept)
         @registry.load
         doms = @store.load
         rows = @agents.rows('--all')
         placed = rows_by_dom(doms, unlisted(rows, kept))
-        blocks(doms, rows, placed, kept, dom).join("\n")
+        blocks(doms, rows, placed, kept, only).join("\n")
       end
 
       def unlisted(rows, kept)
@@ -47,21 +47,21 @@ module Dude
         fork?(row) ? 'fork' : nil
       end
 
-      def blocks(doms, rows, placed, kept, dom)
+      def blocks(doms, rows, placed, kept, only)
         names = rows.map { |row| row['name'] }
-        headers = doms.to_h { |item| [item['name'], header(item)] }
-        dom_blocks(doms, headers, names, placed, kept, dom) +
-          unmapped_block(placed, dom)
+        headers = doms.to_h { |dom| [dom['name'], header(dom)] }
+        dom_blocks(doms, headers, names, placed, kept, only) +
+          unmapped_block(placed, only)
       end
 
-      def dom_blocks(doms, headers, names, placed, kept, dom)
-        dom_order(doms, placed, kept, dom).flat_map do |item|
-          dom_block(item, headers, names, placed, kept)
+      def dom_blocks(doms, headers, names, placed, kept, only)
+        dom_order(doms, placed, kept, only).flat_map do |dom|
+          dom_block(dom, headers, names, placed, kept)
         end
       end
 
-      def unmapped_block(placed, dom)
-        return [] if dom || !placed.key?(nil)
+      def unmapped_block(placed, only)
+        return [] if only || !placed.key?(nil)
 
         [UNMAPPED, *bold_lines(placed[nil])]
       end
@@ -70,11 +70,11 @@ module Dude
         "#{dom['label'].to_s.scan(Dom::Store::EMOJI).join} #{dom['name']}".strip
       end
 
-      def dom_order(doms, placed, kept, dom)
+      def dom_order(doms, placed, kept, only)
         rostered = @registry.roster.values.select { |d| kept.call(d['type']) }
         names = doms.map { |d| d['name'] }
         order = rostered.map { |d| d['dom'] } | (names & placed.keys)
-        dom ? order & [dom] : order
+        only ? order & [only] : order
       end
 
       def dom_block(dom, headers, names, placed, kept)
