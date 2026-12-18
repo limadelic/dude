@@ -23,14 +23,16 @@ module DudeGrammar
 
   def write_claude_stub(name)
     path = File.join(@bin, 'claude')
-    File.write(path, claude_stub(File.join(FIXTURES, "#{name}.agents.json")))
+    File.write(path, claude_stub(name))
     File.chmod(0o755, path)
   end
 
-  def claude_stub(agents)
+  def claude_stub(name)
+    file = File.join(FIXTURES, "#{name}.agents.json")
+    agents = File.read(file).gsub('$HOME', @home)
     <<~SH
       #!/bin/sh
-      if [ "$*" = "agents --all --json" ]; then cat '#{agents}'; else echo '[]'; fi
+      if [ "$*" = "agents --all --json" ]; then printf '%s' '#{agents}'; else echo '[]'; fi
     SH
   end
 
