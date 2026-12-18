@@ -346,6 +346,43 @@ describe Dude::Silo::List do
     end
   end
 
+  describe 'with a name' do
+    let(:roster) do
+      super().merge(
+        'beta.kent' => { 'dom' => 'beta', 'type' => 'idol' },
+        'beta.kent ⑂ kid' => { 'dom' => 'beta', 'parent' => 'beta.kent' },
+        'beta.dash' => { 'dom' => 'beta', 'type' => 'idol' },
+        'beta.dash ⑂ spark' => { 'dom' => 'beta', 'parent' => 'beta.dash' }
+      )
+    end
+    let(:dom_of) do
+      super().merge('beta.kent ⑂ kid' => 'beta', 'beta.dash ⑂ spark' => 'beta')
+    end
+    let(:live) do
+      super() + [
+        { 'name' => 'beta.kent', 'state' => 'idle' },
+        { 'name' => 'beta.kent ⑂ kid', 'state' => 'idle' },
+        { 'name' => 'beta.dash', 'state' => 'idle' },
+        { 'name' => 'beta.dash ⑂ spark', 'state' => 'idle' }
+      ]
+    end
+
+    it 'keeps the silos of the type with the role' do
+      expect(sut.call('idol', named: 'kent').split("\n"))
+        .to eq(["🎳 beta", "  beta.kent"])
+    end
+
+    it 'keeps the forks of the type whose parent has the role' do
+      expect(sut.call('idol', forks: true, named: 'kent').split("\n"))
+        .to eq(["🎳 beta", "  beta.kent ⑂ kid"])
+    end
+
+    it 'keeps the forks of the silo with the full name' do
+      expect(sut.call('idol', forks: true, named: 'beta.dash').split("\n"))
+        .to eq(["🎳 beta", "  beta.dash ⑂ spark"])
+    end
+  end
+
   describe 'with a dom' do
     it 'prints only the block of that dom' do
       expect(sut.call(dom: 'alpha'))

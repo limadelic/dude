@@ -1,0 +1,51 @@
+[
+  {
+    "name": "oak.kent",
+    "state": "idle",
+    "pid": 4501,
+    "sessionId": "7f1a2b3c-0201-4000-8000-000000000201",
+    "cwd": "$HOME/oak"
+  },
+  {
+    "name": "rec.kent",
+    "state": "idle",
+    "pid": 4502,
+    "sessionId": "7f1a2b3c-0202-4000-8000-000000000202",
+    "cwd": "$HOME/rec"
+  },
+  {
+    "name": "dev.kent",
+    "state": "idle",
+    "pid": 4503,
+    "sessionId": "7f1a2b3c-0203-4000-8000-000000000203",
+    "cwd": "$HOME/dev"
+  },
+  {
+    "name": "rec.dash",
+    "state": "idle",
+    "pid": 4504,
+    "sessionId": "7f1a2b3c-0204-4000-8000-000000000204",
+    "cwd": "$HOME/rec"
+  },
+  {
+    "name": "rec.kent ⑂ sprig",
+    "state": "idle",
+    "pid": 4505,
+    "sessionId": "7f1a2b3c-0205-4000-8000-000000000205",
+    "cwd": "$HOME/rec"
+  },
+  {
+    "name": "dev.kent ⑂ mint",
+    "state": "idle",
+    "pid": 4506,
+    "sessionId": "7f1a2b3c-0206-4000-8000-000000000206",
+    "cwd": "$HOME/dev"
+  },
+  {
+    "name": "rec.dash ⑂ spark",
+    "state": "idle",
+    "pid": 4507,
+    "sessionId": "7f1a2b3c-0207-4000-8000-000000000207",
+    "cwd": "$HOME/rec"
+  }
+]

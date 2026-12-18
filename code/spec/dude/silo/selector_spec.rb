@@ -186,6 +186,54 @@ describe Dude::Silo::Selector do
     end
   end
 
+  context 'when an idol role follows forks' do
+    let(:words) { %w[forks idol kent] }
+
+    it 'keeps the idol type' do
+      expect(sut.type).to eq('idol')
+    end
+
+    it 'keeps the forks filter' do
+      expect(sut.forks?).to be true
+    end
+
+    it 'keeps the role as the name' do
+      expect(sut.options).to eq(named: 'kent')
+    end
+
+    it 'is not a usage' do
+      expect(sut.usage?).to be false
+    end
+  end
+
+  context 'when an idol role comes before forks' do
+    let(:words) { %w[idol kent forks] }
+
+    it 'keeps the forks filter' do
+      expect(sut.forks?).to be true
+    end
+
+    it 'keeps the role as the name' do
+      expect(sut.options).to eq(named: 'kent')
+    end
+  end
+
+  context 'when the idol has no name' do
+    let(:words) { %w[forks idol] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
+  context 'when the idol is followed by a verb' do
+    let(:words) { %w[forks idol on] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
   describe '.kept?' do
     it 'keeps a name that matches the glob' do
       expect(described_class.kept?('dude.kent', [], ['*kent'])).to be true

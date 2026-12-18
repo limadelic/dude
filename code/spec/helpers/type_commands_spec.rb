@@ -156,6 +156,58 @@ describe Dude::Helpers::TypeCommands do
     end
   end
 
+  context 'when the type is idol' do
+    let(:types) { %w[idol] }
+    let(:name) { 'kent' }
+
+    before do
+      stub(silo_list).call('idol', named: name) { 'beta.kent' }
+      sut.define_on(thor)
+    end
+
+    it 'lists the idols with the role' do
+      expect { thor.new.idol(name) }.to output("beta.kent\n").to_stdout
+    end
+  end
+
+  context 'when the type is core and the name is a role' do
+    let(:types) { %w[core] }
+    let(:name) { 'kent' }
+
+    before do
+      stub(silo_list).call('core', silos: [name]) { '' }
+      sut.define_on(thor)
+    end
+
+    it 'aborts with exit 1' do
+      expect do
+        expect { thor.new.core(name) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("no core named #{name}\n").to_stderr
+    end
+  end
+
+  context 'when forks follow the idol role' do
+    let(:types) { %w[idol] }
+    let(:selection) { Object.new }
+
+    before do
+      stub(Dude::Helpers::Selection).new(
+        'forks', ['forks', 'idol', 'kent'], registry
+      ) { selection }
+      mock(selection).call { puts 'kent forks' }
+      sut.define_on(thor)
+    end
+
+    it 'lists the forks of the idols with the role' do
+      expect { thor.new.idol('kent', 'forks') }
+        .to output("kent forks\n").to_stdout
+    end
+  end
+
   context 'when a type is named don' do
     let(:types) { %w[don] }
 

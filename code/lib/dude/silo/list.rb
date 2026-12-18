@@ -30,10 +30,11 @@ module Dude
       end
 
       def call(type = nil, forks: false, dom: nil, silos: [], globs: [],
-        sets: [])
+        sets: [], named: nil)
         listing(dom) do |name|
           parentage.matches?(name, type, forks) &&
-            Selector.kept?(name, silos, globs, sets)
+            Selector.kept?(name, silos, globs, sets) &&
+            (named.nil? || parentage.named?(name, named, forks))
         end
       end
 

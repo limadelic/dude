@@ -24,6 +24,17 @@ module Dude
       def matches?(name, type, forks)
         (!forks || fork?(name)) && (type.nil? || kind(name) == type)
       end
+
+      def named?(name, query, forks)
+        owner = parent(name) || name
+        fork?(name) == forks && (owner == query || role(owner) == query)
+      end
+
+      private
+
+      def role(name)
+        name.split('.', 2).last if name.include?('.')
+      end
     end
   end
 end

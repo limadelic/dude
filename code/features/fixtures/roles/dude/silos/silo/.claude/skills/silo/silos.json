@@ -1,0 +1,47 @@
+{
+  "silos": {
+    "oak.kent": {
+      "id": "7f1a2b3c-0101-4000-8000-000000000101",
+      "emoji": "🌳",
+      "dom": "oak",
+      "type": "core"
+    },
+    "rec.kent": {
+      "id": "7f1a2b3c-0102-4000-8000-000000000102",
+      "emoji": "🪵",
+      "dom": "rec",
+      "type": "idol"
+    },
+    "dev.kent": {
+      "id": "7f1a2b3c-0103-4000-8000-000000000103",
+      "emoji": "🪵",
+      "dom": "dev",
+      "type": "idol"
+    },
+    "rec.dash": {
+      "id": "7f1a2b3c-0104-4000-8000-000000000104",
+      "emoji": "🌲",
+      "dom": "rec",
+      "type": "idol"
+    },
+    "rec.kent ⑂ sprig": {
+      "id": "7f1a2b3c-0105-4000-8000-000000000105",
+      "emoji": "🌱",
+      "dom": "rec",
+      "parent": "rec.kent"
+    },
+    "dev.kent ⑂ mint": {
+      "id": "7f1a2b3c-0106-4000-8000-000000000106",
+      "emoji": "🌿",
+      "dom": "dev",
+      "parent": "dev.kent"
+    },
+    "rec.dash ⑂ spark": {
+      "id": "7f1a2b3c-0107-4000-8000-000000000107",
+      "emoji": "🌵",
+      "dom": "rec",
+      "parent": "rec.dash"
+    }
+  },
+  "doms": {}
+}

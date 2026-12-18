@@ -19,8 +19,14 @@ module Dude
       def define_type(thor, type)
         define_plural(thor, type)
         define_singular(thor, type) do |lister, name|
-          lister.call(type, silos: [name])
+          listing_of(lister, type, name)
         end
+      end
+
+      def listing_of(lister, type, name)
+        return lister.call(type, named: name) if type == 'idol'
+
+        lister.call(type, silos: [name])
       end
 
       def define_fork(thor)
@@ -43,8 +49,22 @@ module Dude
         return if thor.commands.key?(type)
 
         define(thor, type, "List the #{type} with this exact name") do |words|
+          singular_listing(type, words, &select)
+        end
+      end
+
+      def singular_listing(type, words, &select)
+        if type == 'idol' && words.include?('forks')
+          idol_forks(words - ['forks'])
+        else
           exact_listing(type, words.join(' '), &select)
         end
+      end
+
+      def idol_forks(words)
+        Dude::Helpers::Selection.new(
+          'forks', ['forks', 'idol', *words], @registry
+        ).call
       end
 
       def exact_listing(type, name)

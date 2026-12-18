@@ -1,0 +1,20 @@
+[
+  {
+    "name": "oak",
+    "label": "🌳 oak",
+    "path": "~/oak",
+    "don": "oak"
+  },
+  {
+    "name": "rec",
+    "label": "rec",
+    "path": "~/rec",
+    "don": "rec"
+  },
+  {
+    "name": "dev",
+    "label": "dev",
+    "path": "~/dev",
+    "don": "dev"
+  }
+]

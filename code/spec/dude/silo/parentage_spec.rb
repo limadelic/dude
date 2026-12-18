@@ -93,4 +93,47 @@ describe Dude::Silo::Parentage do
       expect(sut.matches?('oak ⑂ sprout', nil, true)).to be true
     end
   end
+
+  describe '#named?' do
+    let(:roster) do
+      super().merge(
+        'pine.kent' => { 'dom' => 'pine', 'type' => 'idol' },
+        'pine.kent ⑂ mint' => { 'dom' => 'pine', 'parent' => 'pine.kent' },
+        'pine.dash' => { 'dom' => 'pine', 'type' => 'idol' },
+        'pine.dash ⑂ spark' => { 'dom' => 'pine', 'parent' => 'pine.dash' }
+      )
+    end
+
+    it 'matches a silo by its full name' do
+      expect(sut.named?('pine.kent', 'pine.kent', false)).to be true
+    end
+
+    it 'matches a silo by its role' do
+      expect(sut.named?('pine.kent', 'kent', false)).to be true
+    end
+
+    it 'leaves out a silo with another role' do
+      expect(sut.named?('pine.dash', 'kent', false)).to be false
+    end
+
+    it 'leaves out a fork when forks are not asked' do
+      expect(sut.named?('pine.kent ⑂ mint', 'kent', false)).to be false
+    end
+
+    it 'matches a fork by the role of its parent when forks are asked' do
+      expect(sut.named?('pine.kent ⑂ mint', 'kent', true)).to be true
+    end
+
+    it 'matches a fork by the full name of its parent when forks are asked' do
+      expect(sut.named?('pine.kent ⑂ mint', 'pine.kent', true)).to be true
+    end
+
+    it 'leaves out a fork of another role when forks are asked' do
+      expect(sut.named?('pine.dash ⑂ spark', 'kent', true)).to be false
+    end
+
+    it 'leaves out a silo that is not a fork when forks are asked' do
+      expect(sut.named?('pine.kent', 'kent', true)).to be false
+    end
+  end
 end

@@ -14,7 +14,7 @@ module Dude
       def initialize(words, types, known)
         @types = types
         @known = known
-        @doms, @kinds, @silos, @globs, @filters = [], [], [], [], []
+        @doms, @kinds, @silos, @globs, @filters, @names = [], [], [], [], [], []
         @usage = @forks = false
         parse(words)
       end
@@ -32,7 +32,7 @@ module Dude
       end
 
       def filtered?
-        @silos.any? || @globs.any? || @filters.any?
+        @silos.any? || @globs.any? || @filters.any? || @names.any?
       end
 
       def dom
@@ -43,8 +43,12 @@ module Dude
         @kinds.first
       end
 
+      def named
+        @names.first
+      end
+
       def options
-        { dom: dom, silos: silos, globs: globs }.compact
+        { dom: dom, silos: silos, globs: globs, named: named }.compact
           .reject { |_, value| value.empty? }
       end
 
@@ -58,8 +62,8 @@ module Dude
       def take(word, rest)
         return take_dom(rest.shift) if word == 'dom'
         return take_silo(rest.shift) if word == 'silo'
+        return take_idol(rest.shift) if word == 'idol'
         return @filters << word if @known.include?(word)
-        return @usage = true if VERBS.include?(word)
 
         take_plural(word, rest)
       end
@@ -93,6 +97,13 @@ module Dude
         return @usage = true if name.nil? || VERBS.include?(name)
 
         @silos << name
+      end
+
+      def take_idol(name)
+        return @usage = true if name.nil? || VERBS.include?(name)
+
+        @kinds << 'idol'
+        @names << name
       end
     end
   end
