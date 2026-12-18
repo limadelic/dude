@@ -1,8 +1,12 @@
+require_relative '../nags/list'
+require_relative '../loops/list'
+
 module Dude
   module Silo
     class Selector
       VERBS = %w[on off wake sort]
-      FILTERS = %w[nags loops]
+      SOURCES = { 'nags' => Dude::Nags::List, 'loops' => Dude::Loops::List }
+      FILTERS = SOURCES.keys
 
       def self.kept?(name, silos, globs, sets = [])
         (silos.empty? || silos.include?(name)) &&

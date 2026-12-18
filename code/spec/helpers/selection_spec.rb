@@ -271,7 +271,7 @@ describe Dude::Helpers::Selection do
   end
 
   describe 'default sources' do
-    let(:sut) { described_class.new(command, words, registry) }
+    let(:sources) { described_class.default_sources }
 
     before do
       stub(Dude::Nags::List).new { nags }

@@ -203,6 +203,13 @@ describe Dude::Silo::Selector do
     it 'keeps the same options' do
       expect(sut.options).to eq(other.options)
     end
+
+    it 'keeps the nags filter and the same dom' do
+      expect(sut.filters).to eq(['nags'])
+      expect(other.filters).to eq(['nags'])
+      expect(sut.dom).to eq('rec')
+      expect(sut.dom).to eq(other.dom)
+    end
   end
 
   context 'when both filters are given' do

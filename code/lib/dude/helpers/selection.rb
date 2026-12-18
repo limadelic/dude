@@ -30,7 +30,12 @@ module Dude
         SYNTAX.fetch(command) { "#{command} [GLOB] [dom NAME] [silo NAME]" }
       end
 
-      def initialize(command, words, registry, sources = default_sources)
+      def self.default_sources
+        Dude::Silo::Selector::SOURCES.transform_values(&:new)
+      end
+
+      def initialize(command, words, registry,
+        sources = self.class.default_sources)
         @command = command
         @registry = registry
         @sources = sources
@@ -47,10 +52,6 @@ module Dude
       end
 
       private
-
-      def default_sources
-        { 'nags' => Dude::Nags::List.new, 'loops' => Dude::Loops::List.new }
-      end
 
       def usage
         "Usage: dude #{self.class.syntax(@command)}"
