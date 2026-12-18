@@ -20,15 +20,13 @@ module Dude
           .filter_map { |dom| line(dom, rows, colors) }.join("\n")
       end
 
-      def gone?(name, rows)
-        @registry.roster.dig(name, 'type') == 'fork' &&
+      def gone?(roster, name, rows)
+        roster.dig(name, 'type') == 'fork' &&
           rows.none? { |row| row['name'] == name }
       end
 
       def without_gone(roster, rows)
-        roster.reject do |name, data|
-          data['type'] == 'fork' && rows.none? { |row| row['name'] == name }
-        end
+        roster.reject { |name, _data| gone?(roster, name, rows) }
       end
 
       def fork?(row)
@@ -39,7 +37,7 @@ module Dude
 
       def line(dom, rows, colors)
         name = don(dom)
-        return if gone?(name, rows)
+        return if gone?(@registry.roster, name, rows)
 
         Dom::Store.header(dom, row(name, rows, colors))
       end
