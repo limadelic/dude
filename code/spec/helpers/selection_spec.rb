@@ -4,7 +4,8 @@ require_relative '../../lib/dude/helpers/selection'
 describe Dude::Helpers::Selection do
   include RR::DSL
 
-  let(:sut) { described_class.new(command, words, registry, sources) }
+  let(:sut) { described_class.new(command, *args) }
+  let(:args) { [words, registry, sources] }
   let(:command) { 'silos' }
   let(:words) { %w[dom rec forks] }
   let(:registry) { Object.new }
@@ -271,7 +272,7 @@ describe Dude::Helpers::Selection do
   end
 
   describe 'when no sources are given' do
-    let(:sut) { described_class.new('silos', %w[silos nags], registry) }
+    let(:args) { [%w[silos nags], registry] }
 
     before do
       stub(Dude::Nags::List).new { nags }
