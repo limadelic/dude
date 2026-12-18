@@ -26,7 +26,7 @@ describe Dude::Silo::List do
     {
       'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' },
       'beta.two' => { 'dom' => 'beta', 'type' => 'core' },
-      'alpha.one ⑂ fork' => { 'dom' => 'alpha', 'type' => 'fork' }
+      'alpha.one ⑂ fork' => { 'dom' => 'alpha', 'parent' => 'alpha.one' }
     }
   end
   let(:dom_of) do
@@ -123,7 +123,7 @@ describe Dude::Silo::List do
 
     context 'when the roster holds a dom with only a gone fork' do
       let(:roster) do
-        super().merge('echo ⑂ x' => { 'dom' => 'echo', 'type' => 'fork' })
+        super().merge('echo ⑂ x' => { 'dom' => 'echo', 'parent' => 'echo' })
       end
 
       it 'leaves out the gone fork' do
@@ -132,7 +132,7 @@ describe Dude::Silo::List do
 
       it 'prints the gone fork struck in the forks view' do
         view = described_class.new(agents, store, registry, jobs, struck: true)
-        expect(view.call('fork').split("\n"))
+        expect(view.call(forks: true).split("\n"))
           .to include("  \e[9mecho ⑂ x\e[0m")
       end
 
@@ -146,7 +146,7 @@ describe Dude::Silo::List do
       let(:live) { [] }
       let(:roster) do
         {
-          'delta ⑂ x' => { 'dom' => 'delta', 'type' => 'fork' },
+          'delta ⑂ x' => { 'dom' => 'delta', 'parent' => 'delta' },
           'beta.two' => { 'dom' => 'beta', 'type' => 'core' },
           'delta.k' => { 'dom' => 'delta', 'type' => 'core' }
         }
@@ -206,7 +206,7 @@ describe Dude::Silo::List do
 
     context 'when a gone fork sits between two live rows' do
       let(:roster) do
-        { 'b ⑂ z' => { 'dom' => 'alpha', 'type' => 'fork' } }
+        { 'b ⑂ z' => { 'dom' => 'alpha', 'parent' => 'b' } }
       end
       let(:live) do
         [
@@ -267,8 +267,8 @@ describe Dude::Silo::List do
     end
   end
 
-  describe 'with the fork type' do
-    let(:lines) { sut.call('fork').split("\n") }
+  describe 'with the forks filter' do
+    let(:lines) { sut.call(forks: true).split("\n") }
 
     it 'prints a live roster fork plain' do
       expect(lines).to include('  alpha.one ⑂ fork')
@@ -310,12 +310,39 @@ describe Dude::Silo::List do
       expect(lines).not_to include("  \e[1mbeta.one\e[0m")
     end
 
-    it 'leaves out a roster fork' do
-      expect(lines).not_to include('  alpha.one ⑂ fork')
+    it 'keeps a roster fork of a core' do
+      expect(lines).to include('  alpha.one ⑂ fork')
     end
 
     it 'leaves out a live fork not in the roster' do
       expect(lines).not_to include("  \e[1mbeta ⑂ y\e[0m")
+    end
+  end
+
+  describe 'with forks of a type' do
+    let(:roster) do
+      super().merge(
+        'beta.idol' => { 'dom' => 'beta', 'type' => 'idol' },
+        'beta.idol ⑂ kid' => { 'dom' => 'beta', 'parent' => 'beta.idol' }
+      )
+    end
+    let(:dom_of) { super().merge('beta.idol ⑂ kid' => 'beta') }
+    let(:live) do
+      super() + [{ 'name' => 'beta.idol ⑂ kid', 'state' => 'idle' }]
+    end
+
+    it 'keeps the forks of the type' do
+      expect(sut.call('idol', forks: true).split("\n"))
+        .to eq(["🎳 beta", "  beta.idol ⑂ kid"])
+    end
+
+    it 'leaves out the forks of another type' do
+      expect(sut.call('core', forks: true).split("\n"))
+        .not_to include('  beta.idol ⑂ kid')
+    end
+
+    it 'lists a fork under the type of its parent' do
+      expect(sut.call('idol').split("\n")).to include('  beta.idol ⑂ kid')
     end
   end
 
@@ -508,7 +535,7 @@ describe Dude::Silo::List do
     context 'when the don is a gone fork' do
       let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
       let(:roster) do
-        super().merge('beta.two' => { 'dom' => 'beta', 'type' => 'fork' })
+        super().merge('beta.two' => { 'dom' => 'beta', 'parent' => 'beta' })
       end
 
       it 'prints no line for that dom' do

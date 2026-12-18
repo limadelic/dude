@@ -87,11 +87,11 @@ module Dude
           Dude::Loops::Agents.new, store, @registry,
           struck: struck?
         )
-          .call(@selector.type, **options)
+          .call(@selector.type, forks: @selector.forks?, **options)
       end
 
       def struck?
-        @selector.type == 'fork' && %w[forks dom].include?(@command)
+        @selector.forks? && %w[forks dom].include?(@command)
       end
 
       def options

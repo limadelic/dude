@@ -15,12 +15,16 @@ module Dude
         @types = types
         @known = known
         @doms, @kinds, @silos, @globs, @filters = [], [], [], [], []
-        @usage = false
+        @usage = @forks = false
         parse(words)
       end
 
       def usage?
         @usage
+      end
+
+      def forks?
+        @forks
       end
 
       def contradictory?
@@ -61,10 +65,17 @@ module Dude
       end
 
       def take_plural(word, rest)
+        return take_forks(rest) if word == 'forks'
+
         kind = kind_of(word)
         return @usage = true unless kind || word == 'silos'
 
         @kinds << kind if kind
+        @globs << rest.shift if rest.first&.include?('*')
+      end
+
+      def take_forks(rest)
+        @forks = true
         @globs << rest.shift if rest.first&.include?('*')
       end
 

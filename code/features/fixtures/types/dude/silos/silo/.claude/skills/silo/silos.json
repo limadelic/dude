@@ -22,13 +22,19 @@
       "id": "7f1a2b3c-0034-4000-8000-000000000034",
       "emoji": "🌱",
       "dom": "oak",
-      "type": "fork"
+      "parent": "oak"
     },
     "oak ⑂ thorn": {
       "id": "7f1a2b3c-0035-4000-8000-000000000035",
       "emoji": "🌵",
       "dom": "oak",
-      "type": "fork"
+      "parent": "oak"
+    },
+    "cedar ⑂ birch": {
+      "id": "7f1a2b3c-0036-4000-8000-000000000036",
+      "emoji": "🌲",
+      "dom": "pine",
+      "parent": "cedar"
     }
   },
   "doms": {}

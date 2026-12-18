@@ -21,7 +21,10 @@ describe Dude::Helpers::Selection do
 
   before do
     stub(registry).roster do
-      { 'rec.one' => { 'type' => 'fork' }, 'sun.one' => { 'type' => 'core' } }
+      {
+        'rec.one' => { 'parent' => 'sun.one' },
+        'sun.one' => { 'type' => 'core' }
+      }
     end
     stub(registry).doms { { 'sun' => {} } }
     stub(store).verify!
@@ -74,7 +77,9 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[silos kent*] }
 
       before do
-        mock(silo_list).call(nil, globs: ['kent*']) { 'dude.kent' }
+        mock(silo_list).call(nil, forks: false, globs: ['kent*']) do
+          'dude.kent'
+        end
       end
 
       it 'prints only the rows the glob matches' do
@@ -86,7 +91,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom rec forks *kent] }
 
       before do
-        mock(silo_list).call('fork', dom: 'rec', globs: ['*kent']) do
+        mock(silo_list).call(nil, forks: true, dom: 'rec', globs: ['*kent']) do
           'rec ⑂ kent'
         end
       end
@@ -100,7 +105,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[forks silo nag] }
 
       before do
-        mock(silo_list).call('fork', silos: ['nag']) { 'silo ⑂ nag' }
+        mock(silo_list).call(nil, forks: true, silos: ['nag']) { 'silo ⑂ nag' }
       end
 
       it 'prints the fork rows with the silo' do
@@ -116,7 +121,7 @@ describe Dude::Helpers::Selection do
         mock(Dude::Silo::List).new(anything, store, registry, struck: true) do
           silo_list
         end
-        mock(silo_list).call('fork') { 'oak ⑂ thorn' }
+        mock(silo_list).call(nil, forks: true) { 'oak ⑂ thorn' }
       end
 
       it 'prints the gone forks struck' do
@@ -134,7 +139,7 @@ describe Dude::Helpers::Selection do
         mock(Dude::Silo::List).new(anything, store, registry, struck: true) do
           silo_list
         end
-        mock(silo_list).call('fork', dom: 'oak') { 'oak ⑂ thorn' }
+        mock(silo_list).call(nil, forks: true, dom: 'oak') { 'oak ⑂ thorn' }
       end
 
       it 'prints the gone forks of the dom struck' do
@@ -269,7 +274,8 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom rec nags] }
 
       before do
-        mock(silo_list).call(nil, dom: 'rec', sets: [['rec.one']]) do
+        mock(silo_list)
+          .call(nil, forks: false, dom: 'rec', sets: [['rec.one']]) do
           'rec ⑂ one'
         end
       end
@@ -284,7 +290,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[silos loops] }
 
       before do
-        mock(silo_list).call(nil, sets: [['gamma']]) { 'gamma' }
+        mock(silo_list).call(nil, forks: false, sets: [['gamma']]) { 'gamma' }
       end
 
       it 'prints the loop rows' do
@@ -312,7 +318,7 @@ describe Dude::Helpers::Selection do
     before do
       stub(Dude::Nags::List).new { nags }
       stub(Dude::Loops::List).new { loops }
-      mock(silo_list).call(nil, sets: [['rec.one']]) { 'rec.one' }
+      mock(silo_list).call(nil, forks: false, sets: [['rec.one']]) { 'rec.one' }
     end
 
     it 'reads the nags double for the nags filter' do
@@ -332,7 +338,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[silos loops] }
 
       before do
-        mock(silo_list).call(nil, sets: [['gamma']]) { 'gamma' }
+        mock(silo_list).call(nil, forks: false, sets: [['gamma']]) { 'gamma' }
       end
 
       it 'prints the loops rows' do
@@ -344,7 +350,8 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[silos nags] }
 
       before do
-        mock(silo_list).call(nil, sets: [['rec.one']]) { 'rec.one' }
+        mock(silo_list)
+          .call(nil, forks: false, sets: [['rec.one']]) { 'rec.one' }
       end
 
       it 'prints the nags rows' do

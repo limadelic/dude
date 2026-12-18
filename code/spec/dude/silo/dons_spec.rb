@@ -6,8 +6,8 @@ describe Dude::Silo::Dons do
   let(:roster) do
     {
       'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' },
-      'alpha.one ⑂ live' => { 'dom' => 'alpha', 'type' => 'fork' },
-      'alpha.one ⑂ gone' => { 'dom' => 'alpha', 'type' => 'fork' }
+      'alpha.one ⑂ live' => { 'dom' => 'alpha', 'parent' => 'alpha.one' },
+      'alpha.one ⑂ gone' => { 'dom' => 'alpha', 'parent' => 'alpha.one' }
     }
   end
   let(:rows) { [{ 'name' => 'alpha.one ⑂ live' }] }

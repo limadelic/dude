@@ -7,7 +7,7 @@ describe Dude::Helpers::TypeCommands do
 
   let(:sut) { described_class.new(registry) }
   let(:registry) { Object.new }
-  let(:types) { %w[fork core] }
+  let(:types) { %w[core idol] }
   let(:thor) { Class.new(Thor) }
   let(:silo_list) { Object.new }
 
@@ -28,6 +28,33 @@ describe Dude::Helpers::TypeCommands do
     expect(thor.commands.keys).to include('fork', 'core')
   end
 
+  context 'when forks is the plural' do
+    let(:types) { %w[core] }
+
+    before do
+      stub(silo_list).call(nil, forks: true) { 'oak ⑂ sprout' }
+      sut.define_on(thor)
+    end
+
+    it 'prints the forks of every type' do
+      expect { thor.new.forks }.to output("oak ⑂ sprout\n").to_stdout
+    end
+  end
+
+  context 'when the singular is fork' do
+    let(:types) { %w[core] }
+    let(:name) { 'oak ⑂ sprout' }
+
+    before do
+      stub(silo_list).call(forks: true, silos: [name]) { 'oak ⑂ sprout' }
+      sut.define_on(thor)
+    end
+
+    it 'lists the one fork by exact name' do
+      expect { thor.new.fork(name) }.to output("oak ⑂ sprout\n").to_stdout
+    end
+  end
+
   context 'when the type is zeta' do
     let(:types) { %w[zeta] }
 
@@ -37,7 +64,7 @@ describe Dude::Helpers::TypeCommands do
 
     context 'and no name is given' do
       before do
-        stub(silo_list).call('zeta') { 'beta' }
+        stub(silo_list).call('zeta', forks: false) { 'beta' }
       end
 
       it 'prints the list of its type' do

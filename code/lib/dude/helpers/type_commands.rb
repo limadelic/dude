@@ -10,11 +10,25 @@ module Dude
 
       def define_on(thor)
         types = Dude::Helpers::Selection.types_of(@registry)
-        types.each { |type| define_plural(thor, type) }
-        (types | %w[fork]).each { |type| define_singular(thor, type) }
+        types.each { |type| define_type(thor, type) }
+        define_fork(thor)
       end
 
       private
+
+      def define_type(thor, type)
+        define_plural(thor, type)
+        define_singular(thor, type) do |lister, name|
+          lister.call(type, silos: [name])
+        end
+      end
+
+      def define_fork(thor)
+        define_plural(thor, 'fork')
+        define_singular(thor, 'fork') do |lister, name|
+          lister.call(forks: true, silos: [name])
+        end
+      end
 
       def define_plural(thor, type)
         name = "#{type}s"
@@ -25,11 +39,11 @@ module Dude
         end
       end
 
-      def define_singular(thor, type)
+      def define_singular(thor, type, &select)
         return if thor.commands.key?(type)
 
         define(thor, type, "List the #{type} with this exact name") do |words|
-          exact_listing(type, words.join(' '))
+          exact_listing(type, words.join(' '), &select)
         end
       end
 
@@ -39,7 +53,7 @@ module Dude
         lister = Dude::Silo::List.new(
           Dude::Loops::Agents.new, Dude::Dom::Store.new, @registry
         )
-        text = lister.call(type, silos: [name])
+        text = yield(lister, name)
         abort "no #{type} named #{name}" if text.empty?
 
         puts text

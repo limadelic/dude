@@ -1,12 +1,13 @@
 @roster:types
 Feature: Dude types
 
-  Scenario: Cores list only the core silos
+  Scenario: Cores list the core silos and their forks
     * > dude cores
       | oak |
       | (fern) |
       | (cedar) |
-      | (oak ⑂ sprout) |
+      | oak ⑂ sprout |
+      | oak ⑂ bloom |
       | exit 0 |
 
   Scenario: Solos list only the solo silos
@@ -17,20 +18,55 @@ Feature: Dude types
       | (oak ⑂ sprout) |
       | exit 0 |
 
-  Scenario: Idols list only the idol silos
+  Scenario: Idols list the idol silos and their forks
     * > dude idols
       | cedar |
+      | cedar ⑂ birch |
+      | cedar ⑂ fir |
       | (oak) |
       | (fern) |
       | (oak ⑂ sprout) |
       | exit 0 |
 
-  Scenario: Forks list only the live fork rows
+  Scenario: Forks list the fork rows of every type
     * > dude forks
       | oak ⑂ sprout |
       | oak ⑂ bloom |
+      | cedar ⑂ birch |
+      | cedar ⑂ fir |
       | (fern) |
-      | (cedar) |
+      | exit 0 |
+
+  Scenario: Forks of idols list only the idol forks
+    * > dude forks idols
+      | cedar ⑂ birch |
+      | cedar ⑂ fir |
+      | (oak ⑂ sprout) |
+      | (oak ⑂ bloom) |
+      | exit 0 |
+
+  Scenario: Idols with forks list only the idol forks
+    * > dude idols forks
+      | cedar ⑂ birch |
+      | cedar ⑂ fir |
+      | (oak ⑂ sprout) |
+      | (oak ⑂ bloom) |
+      | exit 0 |
+
+  Scenario: Forks of cores list only the core forks
+    * > dude forks cores
+      | oak ⑂ sprout |
+      | oak ⑂ bloom |
+      | (cedar ⑂ birch) |
+      | (cedar ⑂ fir) |
+      | exit 0 |
+
+  Scenario: Cores with forks list only the core forks
+    * > dude cores forks
+      | oak ⑂ sprout |
+      | oak ⑂ bloom |
+      | (cedar ⑂ birch) |
+      | (cedar ⑂ fir) |
       | exit 0 |
 
   Scenario: Gone forks list struck in the forks list

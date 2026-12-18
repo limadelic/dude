@@ -1,11 +1,11 @@
 require_relative '../dom/don_name'
 require_relative '../dom/store'
+require_relative 'parentage'
 
 module Dude
   module Silo
     class Dons
       INDENT = '  '
-      FORK_MARK = ' ⑂ '
 
       def initialize(registry)
         @registry = registry
@@ -21,16 +21,12 @@ module Dude
       end
 
       def gone?(roster, name, rows)
-        roster.dig(name, 'type') == 'fork' &&
+        roster.key?(name) && Parentage.new(roster).fork?(name) &&
           rows.none? { |row| row['name'] == name }
       end
 
       def without_gone(roster, rows)
         roster.reject { |name, _data| gone?(roster, name, rows) }
-      end
-
-      def fork?(row)
-        row['name'].include?(FORK_MARK)
       end
 
       private

@@ -3,7 +3,7 @@ require_relative '../../../lib/dude/silo/selector'
 
 describe Dude::Silo::Selector do
   let(:sut) { described_class.new(words, types, known) }
-  let(:types) { %w[fork core] }
+  let(:types) { %w[core idol] }
   let(:known) { %w[nags loops] }
 
   context 'when a dom and a type are given' do
@@ -14,7 +14,7 @@ describe Dude::Silo::Selector do
     end
 
     it 'keeps the type' do
-      expect(sut.type).to eq('fork')
+      expect(sut.forks?).to be true
     end
 
     it 'is not contradictory' do
@@ -31,10 +31,26 @@ describe Dude::Silo::Selector do
   end
 
   context 'when two different types are given' do
-    let(:words) { %w[forks cores] }
+    let(:words) { %w[cores idols] }
 
     it 'is contradictory' do
       expect(sut.contradictory?).to be true
+    end
+  end
+
+  context 'when forks are given with a type' do
+    let(:words) { %w[forks cores] }
+
+    it 'keeps the type' do
+      expect(sut.type).to eq('core')
+    end
+
+    it 'keeps the forks filter' do
+      expect(sut.forks?).to be true
+    end
+
+    it 'is not contradictory' do
+      expect(sut.contradictory?).to be false
     end
   end
 
@@ -74,7 +90,7 @@ describe Dude::Silo::Selector do
     end
 
     it 'keeps the type' do
-      expect(sut.type).to eq('fork')
+      expect(sut.forks?).to be true
     end
   end
 
@@ -91,7 +107,7 @@ describe Dude::Silo::Selector do
 
     it 'keeps the glob and the type' do
       expect(sut.options).to eq(globs: ['nag*'])
-      expect(sut.type).to eq('fork')
+      expect(sut.forks?).to be true
     end
   end
 
