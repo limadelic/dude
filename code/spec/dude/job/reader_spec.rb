@@ -17,7 +17,8 @@ describe Dude::Job::Reader do
     }
   end
 
-  let(:home) { Dir.mktmpdir }
+  around { |ex| Dir.mktmpdir { |dir| @home = dir; ex.run } }
+  let(:home) { @home }
 
   before do
     stub(Dir).home { home }
