@@ -9,7 +9,7 @@ module Dude
         words.all? { |word| segments.include?(word) }
       end
 
-      attr_reader :names
+      attr_reader :names, :doms
 
       def initialize(words, types)
         @types = types
@@ -22,7 +22,7 @@ module Dude
         @usage
       end
 
-      def empty?
+      def contradictory?
         @doms.uniq.size > 1 || @kinds.uniq.size > 1
       end
 
@@ -58,7 +58,7 @@ module Dude
       end
 
       def take_dom(name)
-        return @usage = true unless name
+        return @usage = true if name.nil? || VERBS.include?(name)
 
         @doms << name
       end

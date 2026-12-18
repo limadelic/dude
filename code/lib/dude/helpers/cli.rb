@@ -106,26 +106,9 @@ module Dude
         return Dude::Dom::Sort.new(name).call if words.first == "sort"
         return Dude::Dom::Fork.new(name, words[1]).call if words.first == "fork"
 
-        silos(name, words)
+        Dude::Helpers::Selection.new('dom', ['dom', name, *words]).call
       rescue Dude::Dom::Unknown => e
         abort e.message
-      end
-
-      private
-
-      def silos(name, words)
-        abort "unknown dom: #{name}" unless known?(name)
-
-        Dude::Helpers::Selection.new(['dom', name, *words]).call
-      end
-
-      def known?(name)
-        Dude::Dom::Store.new.load.any? { |dom| dom['name'] == name } ||
-          registry.doms.key?(name)
-      end
-
-      def registry
-        @registry ||= Dude::Transcript::SiloRegistry.new.tap(&:load)
       end
     end
 
@@ -401,7 +384,7 @@ module Dude
 
       desc "list", "List silos by dom, forks under their silo"
       def list(*words)
-        Dude::Helpers::Selection.new(words).call
+        Dude::Helpers::Selection.new('silos', words).call
       end
     end
 
@@ -411,9 +394,6 @@ module Dude
     Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
 
-    silo_registry = Dude::Transcript::SiloRegistry.new
-    silo_registry.load
-    types = silo_registry.roster.values.filter_map { |data| data['type'] }
-    TypeCommands.new(types.uniq).define_on(Cli)
+    TypeCommands.new(Dude::Transcript::SiloRegistry.new.tap(&:load)).define_on(Cli)
   end
 end

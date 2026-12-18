@@ -53,7 +53,6 @@ describe Dude::Silo::List do
   end
 
   before do
-    stub(registry).load
     stub(registry).roster { roster }
     stub(registry).doms { marks }
     stub(store).load { doms }

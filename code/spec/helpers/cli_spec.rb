@@ -161,12 +161,16 @@ describe Dude::Helpers::Cli do
       expect { sut.invoke(:dom, %w[sancho]) }.to output('').to_stdout
     end
 
-    it 'prints 0 silos for a name word that matches no row' do
-      mock(silo_list).call(nil, dom: 'sancho', names: ['bogus']) { '' }
+    context 'when a name word matches no row' do
+      before do
+        mock(silo_list).call(nil, dom: 'sancho', names: ['bogus']) { '' }
+      end
 
-      expect do
-        sut.invoke(:dom, %w[sancho bogus])
-      end.to output("0 silos\n").to_stdout
+      it 'prints 0 silos' do
+        expect do
+          sut.invoke(:dom, %w[sancho bogus])
+        end.to output("0 silos\n").to_stdout
+      end
     end
   end
 

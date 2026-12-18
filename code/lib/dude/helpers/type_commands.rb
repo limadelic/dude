@@ -4,12 +4,12 @@ require_relative 'selection'
 module Dude
   module Helpers
     class TypeCommands
-      def initialize(types)
-        @types = types
+      def initialize(registry)
+        @registry = registry
       end
 
       def define_on(thor)
-        @types.each do |type|
+        Dude::Helpers::Selection.types_of(@registry).each do |type|
           name = "#{type}s"
           next if thor.commands.key?(name)
 
@@ -20,10 +20,10 @@ module Dude
       private
 
       def define_list(thor, name, type)
-        types = @types
+        registry = @registry
         thor.desc name, "List #{type}s by dom"
         thor.define_method(name) do |*words|
-          Dude::Helpers::Selection.new([name, *words], types).call
+          Dude::Helpers::Selection.new(name, [name, *words], registry).call
         end
       end
     end

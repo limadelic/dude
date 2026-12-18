@@ -16,24 +16,24 @@ describe Dude::Silo::Selector do
       expect(sut.type).to eq('fork')
     end
 
-    it 'is not empty' do
-      expect(sut.empty?).to be false
+    it 'is not contradictory' do
+      expect(sut.contradictory?).to be false
     end
   end
 
   context 'when two different doms are given' do
     let(:words) { %w[dom rec dom sun] }
 
-    it 'is empty' do
-      expect(sut.empty?).to be true
+    it 'is contradictory' do
+      expect(sut.contradictory?).to be true
     end
   end
 
   context 'when two different types are given' do
     let(:words) { %w[forks cores] }
 
-    it 'is empty' do
-      expect(sut.empty?).to be true
+    it 'is contradictory' do
+      expect(sut.contradictory?).to be true
     end
   end
 
@@ -47,6 +47,14 @@ describe Dude::Silo::Selector do
 
   context 'when the dom comes with no name' do
     let(:words) { %w[dom] }
+
+    it 'is a usage' do
+      expect(sut.usage?).to be true
+    end
+  end
+
+  context 'when a verb comes after dom' do
+    let(:words) { %w[dom on] }
 
     it 'is a usage' do
       expect(sut.usage?).to be true

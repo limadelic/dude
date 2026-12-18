@@ -18,7 +18,7 @@ module Dude
       def initialize(
         agents = Loops::Agents.new,
         store = Dom::Store.new,
-        registry = Transcript::SiloRegistry.new,
+        registry = Transcript::SiloRegistry.new.tap(&:load),
         jobs = Job::Reader.new
       )
         @agents = agents
@@ -55,7 +55,6 @@ module Dude
       end
 
       def gather(kept)
-        @registry.load
         @colors = SessionColors.new(@jobs.call)
         doms = @store.load
         rows = @agents.rows('--all')

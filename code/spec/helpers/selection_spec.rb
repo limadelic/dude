@@ -4,30 +4,38 @@ require_relative '../../lib/dude/helpers/selection'
 describe Dude::Helpers::Selection do
   include RR::DSL
 
-  let(:sut) { described_class.new(words, types) }
+  let(:sut) { described_class.new('silos', words, registry) }
   let(:words) { %w[dom rec forks] }
-  let(:types) { %w[fork core] }
+  let(:registry) { Object.new }
+  let(:store) { Object.new }
   let(:silo_list) { Object.new }
+  let(:listing) { '' }
 
   before do
+    stub(registry).roster do
+      { 'rec.one' => { 'type' => 'fork' }, 'sun.one' => { 'type' => 'core' } }
+    end
+    stub(registry).doms { { 'sun' => {} } }
+    stub(Dude::Dom::Store).new { store }
+    stub(store).load { [{ 'name' => 'rec' }] }
     stub(Dude::Silo::List).new { silo_list }
+    stub(silo_list).call { listing }
   end
 
   describe '#call' do
     context 'when the type comes before the dom' do
       let(:words) { %w[forks dom rec] }
+      let(:listing) { "🎳 rec\n  rec ⑂ new" }
 
       it 'prints the dom and type rows' do
-        stub(silo_list).call('fork', dom: 'rec') { "🎳 rec\n  rec ⑂ new" }
-
         expect { sut.call }.to output("🎳 rec\n  rec ⑂ new\n").to_stdout
       end
     end
 
     context 'when the dom comes before the type' do
-      it 'prints the dom and type rows' do
-        stub(silo_list).call('fork', dom: 'rec') { "🎳 rec\n  rec ⑂ new" }
+      let(:listing) { "🎳 rec\n  rec ⑂ new" }
 
+      it 'prints the dom and type rows' do
         expect { sut.call }.to output("🎳 rec\n  rec ⑂ new\n").to_stdout
       end
     end
@@ -36,26 +44,35 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[zzz] }
 
       it 'prints 0 silos' do
-        stub(silo_list).call(nil, names: ['zzz']) { '' }
-
         expect { sut.call }.to output("0 silos\n").to_stdout
       end
     end
 
     context 'when a name word matches a row' do
       let(:words) { %w[nag] }
+      let(:listing) { 'silo ⑂ nag' }
 
       it 'prints the rows without a count' do
-        stub(silo_list).call(nil, names: ['nag']) { 'silo ⑂ nag' }
+        expect { sut.call }.to output("silo ⑂ nag\n").to_stdout
+      end
+    end
 
+    context 'when a type and a name word are given' do
+      let(:words) { %w[forks nag] }
+
+      before do
+        mock(silo_list).call('fork', names: ['nag']) { 'silo ⑂ nag' }
+      end
+
+      it 'prints the fork rows with the name' do
         expect { sut.call }.to output("silo ⑂ nag\n").to_stdout
       end
     end
 
     context 'when the dom and type match no row' do
-      it 'prints nothing' do
-        stub(silo_list).call('fork', dom: 'rec') { '' }
+      let(:listing) { '' }
 
+      it 'prints nothing' do
         expect { sut.call }.to output('').to_stdout
       end
     end
@@ -76,7 +93,19 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    %w[on off wake].each do |verb|
+    context 'when the dom is unknown' do
+      let(:words) { %w[dom nope] }
+
+      it 'exits 1 naming the dom' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("unknown dom: nope\n").to_stderr
+      end
+    end
+
+    %w[on off wake sort].each do |verb|
       context "when the word #{verb} is given" do
         let(:words) { ['nag', verb] }
 
@@ -87,7 +116,21 @@ describe Dude::Helpers::Selection do
                 expect(error.status).to eq(1)
               end
             )
-          end.to output(/\AUsage/).to_stderr
+          end.to output(/\AUsage: dude silos/).to_stderr
+        end
+      end
+
+      context "when the dom is #{verb}" do
+        let(:words) { ['dom', verb] }
+
+        it 'exits 1 with the usage' do
+          expect do
+            expect { sut.call }.to(
+              raise_error(SystemExit) do |error|
+                expect(error.status).to eq(1)
+              end
+            )
+          end.to output(/\AUsage: dude silos/).to_stderr
         end
       end
     end

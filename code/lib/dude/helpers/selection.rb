@@ -1,3 +1,5 @@
+require_relative '../dom/store'
+require_relative '../loops/agents'
 require_relative '../silo/list'
 require_relative '../silo/selector'
 require_relative '../transcript/silo_registry'
@@ -5,20 +7,25 @@ require_relative '../transcript/silo_registry'
 module Dude
   module Helpers
     class Selection
-      USAGE = 'Usage: dude dom NAME [sort|fork ARG|<type>s]'
-
-      def self.registry_types
-        registry = Dude::Transcript::SiloRegistry.new
-        registry.load
+      def self.types_of(registry)
         registry.roster.values.filter_map { |data| data['type'] }.uniq
       end
 
-      def initialize(words, types = self.class.registry_types)
+      def initialize(command, words, registry = self.class.roster)
+        @command = command
+        @registry = registry
+        types = self.class.types_of(registry)
         @selector = Dude::Silo::Selector.new(words, types)
       end
 
+      def self.roster
+        Dude::Transcript::SiloRegistry.new.tap(&:load)
+      end
+
       def call
-        abort USAGE if @selector.usage?
+        abort usage if @selector.usage?
+        unknown = unknown_dom
+        abort "unknown dom: #{unknown}" if unknown
 
         text = rows
         puts text unless text.empty? && @selector.dom
@@ -26,13 +33,30 @@ module Dude
 
       private
 
+      def usage
+        "Usage: dude #{@command} [dom NAME] [<type>s] [NAME ...]"
+      end
+
+      def unknown_dom
+        return if @selector.doms.empty?
+
+        (@selector.doms - known_doms).first
+      end
+
+      def known_doms
+        names = Dude::Dom::Store.new.load.map { |dom| dom['name'] }
+        names | @registry.doms.keys
+      end
+
       def rows
-        text = @selector.empty? ? '' : listing
+        text = @selector.contradictory? ? '' : listing
         text.empty? && @selector.names.any? ? '0 silos' : text
       end
 
       def listing
-        Dude::Silo::List.new.call(@selector.type, **@selector.options)
+        store = Dude::Dom::Store.new
+        Dude::Silo::List.new(Dude::Loops::Agents.new, store, @registry)
+          .call(@selector.type, **@selector.options)
       end
     end
   end
