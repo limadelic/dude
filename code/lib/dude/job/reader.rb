@@ -4,12 +4,19 @@ module Dude
   module Job
     class Reader
       def call
-        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").map do |path|
-          job(File.dirname(path), JSON.parse(File.read(path)))
+        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").filter_map do |path|
+          state = read(path)
+          job(File.dirname(path), state) if state
         end
       end
 
       private
+
+      def read(path)
+        JSON.parse(File.read(path))
+      rescue JSON::ParserError
+        nil
+      end
 
       def job(dir, state)
         {
