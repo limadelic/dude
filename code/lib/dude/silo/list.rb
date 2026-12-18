@@ -1,5 +1,6 @@
 require_relative '../loops/agents'
 require_relative '../dom/assignment'
+require_relative '../dom/rank'
 require_relative '../dom/store'
 require_relative '../transcript/silo_registry'
 
@@ -26,7 +27,7 @@ module Dude
       private
 
       def keep?(kind, type)
-        type ? kind == type : kind != 'fork'
+        type.nil? || kind == type
       end
 
       def listing(only, &kept)
@@ -49,14 +50,15 @@ module Dude
 
       def blocks(doms, rows, placed, kept, only)
         names = rows.map { |row| row['name'] }
-        headers = doms.to_h { |dom| [dom['name'], header(dom)] }
-        dom_blocks(doms, headers, names, placed, kept, only) +
+        dom_blocks(doms, names, placed, kept, only) +
           unmapped_block(placed, only)
       end
 
-      def dom_blocks(doms, headers, names, placed, kept, only)
-        dom_order(doms, placed, kept, only).flat_map do |dom|
-          dom_block(dom, headers, names, placed, kept)
+      def dom_blocks(doms, names, placed, kept, only)
+        byname = doms.to_h { |dom| [dom['name'], dom] }
+        dom_order(doms, placed, kept, only).flat_map do |name|
+          dom = byname.fetch(name, { 'name' => name })
+          dom_block(dom, names, placed, kept)
         end
       end
 
@@ -77,24 +79,38 @@ module Dude
         only ? order & [only] : order
       end
 
-      def dom_block(dom, headers, names, placed, kept)
-        live = placed.fetch(dom, [])
-        lines = [*roster_lines(dom, names, kept), *bold_lines(live)]
+      def dom_block(dom, names, placed, kept)
+        name = dom['name']
+        rows = roster_rows(name, names, kept) + live_rows(placed, name)
+        lines = rows.sort_by { |key, _| Dom::Rank.of(key, nil, don(dom)) }
         return [] if lines.empty?
 
-        [headers.fetch(dom, dom), *lines]
+        [header(dom), *lines.map(&:last)]
       end
 
-      def roster_lines(dom, names, kept)
+      def don(dom)
+        dom['don'] || dom['name']
+      end
+
+      def roster_rows(dom, names, kept)
         @registry.roster.filter_map do |name, data|
           next unless data['dom'] == dom && kept.call(data['type'])
 
-          names.include?(name) ? "  #{name}" : "  \e[9m#{name}\e[0m"
+          line = names.include?(name) ? "  #{name}" : "  \e[9m#{name}\e[0m"
+          [name, line]
         end
       end
 
+      def live_rows(placed, name)
+        placed.fetch(name, []).map { |row| [row['name'], bold(row['name'])] }
+      end
+
       def bold_lines(rows)
-        rows.map { |row| "  \e[1m#{row['name']}\e[0m" }
+        rows.map { |row| bold(row['name']) }
+      end
+
+      def bold(name)
+        "  \e[1m#{name}\e[0m"
       end
 
       def rows_by_dom(doms, rows)

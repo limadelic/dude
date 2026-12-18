@@ -1,6 +1,7 @@
 require 'json'
 require_relative 'don'
 require_relative 'label'
+require_relative 'rank'
 
 module Dude
   module Dom
@@ -23,7 +24,7 @@ module Dude
         jobs = states.map { |path| job(File.dirname(path)) }
         group = jobs.select { |job| under?(job[:cwd], label) }
         don = Don.new(label).name || @dom
-        group.sort_by { |job| rank(job, don) }
+        group.sort_by { |job| Rank.of(job[:name], job[:createdAt], don) }
       end
 
       def under?(cwd, label)
@@ -36,12 +37,6 @@ module Dude
           dir: dir, cwd: state['cwd'], name: state['name'],
           createdAt: state['createdAt']
         }
-      end
-
-      def rank(job, don)
-        return [2, job[:createdAt]] unless job[:name]
-
-        [job[:name].start_with?(don) ? 0 : 1, job[:name].downcase]
       end
     end
   end

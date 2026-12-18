@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/list'
+require_relative '../../../lib/dude/dom/list'
 
 describe Dude::Silo::List do
   include RR::DSL
@@ -111,20 +112,88 @@ describe Dude::Silo::List do
         super().merge('echo ⑂ x' => { 'dom' => 'echo', 'type' => 'fork' })
       end
 
-      it 'prints no header for that dom' do
-        expect(sut.call.split("\n")).not_to include('echo')
+      it 'prints the struck fork under that dom' do
+        expect(sut.call.split("\n")).to include("  \e[9mecho ⑂ x\e[0m")
       end
     end
 
-    context 'when the roster holds a fork' do
-      it 'skips the fork' do
-        expect(sut.call).not_to include('fork')
+    context 'when the roster holds a live fork' do
+      it 'prints it plain' do
+        expect(sut.call.split("\n")).to include('  alpha.one ⑂ fork')
       end
     end
 
     context 'when a live fork is not in the roster' do
-      it 'skips it' do
-        expect(sut.call.split("\n")).not_to include("  \e[1mbeta ⑂ y\e[0m")
+      it 'prints it bold' do
+        expect(sut.call.split("\n")).to include("  \e[1mbeta ⑂ y\e[0m")
+      end
+    end
+
+    context 'when a live fork has its parent in the dom' do
+      let(:live) do
+        [
+          { 'name' => 'alpha ⑂ x', 'state' => 'idle' },
+          { 'name' => 'alpha', 'state' => 'idle' }
+        ]
+      end
+      let(:roster) { { 'alpha' => { 'dom' => 'alpha', 'type' => 'core' } } }
+
+      it 'prints the fork right after its parent' do
+        expect(sut.call(dom: 'alpha').split("\n"))
+          .to eq(['🐶 alpha', '  alpha', "  \e[1malpha ⑂ x\e[0m"])
+      end
+    end
+
+    context 'when a dom has a don' do
+      let(:doms) do
+        [{ 'name' => 'zoo', 'label' => '~/dom/zoo🦁', 'don' => 'el' }]
+      end
+      let(:roster) do
+        {
+          'zoo.a' => { 'dom' => 'zoo', 'type' => 'core' },
+          'el.k' => { 'dom' => 'zoo', 'type' => 'core' }
+        }
+      end
+      let(:live) { [] }
+
+      it 'prints the rows of the don first' do
+        expect(sut.call(dom: 'zoo').split("\n"))
+          .to eq(['🦁 zoo', "  \e[9mel.k\e[0m", "  \e[9mzoo.a\e[0m"])
+      end
+    end
+
+    context 'when a gone roster silo ranks before a live one' do
+      let(:roster) do
+        { 'alpha.aaa' => { 'dom' => 'alpha', 'type' => 'core' } }
+      end
+      let(:live) { [{ 'name' => 'alpha.one', 'state' => 'idle' }] }
+
+      it 'prints the gone one first, still struck through' do
+        expect(sut.call(dom: 'alpha').split("\n"))
+          .to eq(['🐶 alpha', "  \e[9malpha.aaa\e[0m", "  \e[1malpha.one\e[0m"])
+      end
+    end
+
+    describe 'live rows against the dom list' do
+      let(:dom_list) do
+        Dude::Dom::List.new(registry, store, agents).call(live)
+      end
+
+      def unstruck(block)
+        block.split("\n").drop(1).count { |line| !line.include?("\e[9m") }
+      end
+
+      def listed(name)
+        dom_list.split("\n").find { |line| line.start_with?("#{name} ") }
+          .split[2].to_i
+      end
+
+      it 'counts the alpha rows the same as the dom list' do
+        expect(unstruck(sut.call(dom: 'alpha'))).to eq(listed('alpha'))
+      end
+
+      it 'counts the beta rows the same as the dom list' do
+        expect(unstruck(sut.call(dom: 'beta'))).to eq(listed('beta'))
       end
     end
   end
@@ -223,7 +292,8 @@ describe Dude::Silo::List do
 
   describe 'with a dom' do
     it 'prints only the block of that dom' do
-      expect(sut.call(dom: 'alpha')).to eq("🐶 alpha\n  alpha.one")
+      expect(sut.call(dom: 'alpha'))
+        .to eq("🐶 alpha\n  alpha.one\n  alpha.one ⑂ fork")
     end
 
     it 'prints the block of that dom filtered to the type' do
@@ -233,7 +303,10 @@ describe Dude::Silo::List do
 
     it 'keeps a silo with no type bold in the block of that dom' do
       expect(sut.call(dom: 'beta'))
-        .to eq("🎳 beta\n  \e[9mbeta.two\e[0m\n  \e[1mbeta.one\e[0m")
+        .to eq(
+          "🎳 beta\n  \e[1mbeta ⑂ y\e[0m\n  \e[1mbeta.one\e[0m" \
+          "\n  \e[9mbeta.two\e[0m"
+        )
     end
   end
 end
