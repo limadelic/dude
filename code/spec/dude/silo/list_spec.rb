@@ -428,6 +428,16 @@ describe Dude::Silo::List do
     end
   end
 
+  describe 'with sets' do
+    it 'keeps a live silo that is not in the roster' do
+      expect(sut.call(sets: [['gamma']])).to include('gamma')
+    end
+
+    it 'leaves out a roster silo outside the sets' do
+      expect(sut.call(sets: [['gamma']])).not_to include('alpha.one')
+    end
+  end
+
   describe '#counts' do
     it 'counts the rows each dom listing prints, gone cores included' do
       expect(sut.counts).to eq('beta' => 3, 'alpha' => 2, 'delta' => 0)

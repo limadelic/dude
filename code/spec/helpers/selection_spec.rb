@@ -4,7 +4,7 @@ require_relative '../../lib/dude/helpers/selection'
 describe Dude::Helpers::Selection do
   include RR::DSL
 
-  let(:sut) { described_class.new(command, words, registry) }
+  let(:sut) { described_class.new(command, words, registry, sources) }
   let(:command) { 'silos' }
   let(:words) { %w[dom rec forks] }
   let(:registry) { Object.new }
@@ -12,6 +12,11 @@ describe Dude::Helpers::Selection do
   let(:agents) { Object.new }
   let(:silo_list) { Object.new }
   let(:listing) { '' }
+  let(:nags) { Object.new }
+  let(:loops) { Object.new }
+  let(:sources) { { 'nags' => nags, 'loops' => loops } }
+  let(:waiting) { [['rec.one', '1h', 'waits', '/fixture/a/state.json', true]] }
+  let(:looping) { [['gamma', 'Every hour', 'beat', 'c7e638ea', 'sess']] }
 
   before do
     stub(registry).roster do
@@ -24,6 +29,8 @@ describe Dude::Helpers::Selection do
     stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
     stub(Dude::Silo::List).new { silo_list }
     stub(silo_list).call { listing }
+    stub(nags).rows { waiting }
+    stub(loops).rows { looping }
   end
 
   describe '#call' do
@@ -220,36 +227,11 @@ describe Dude::Helpers::Selection do
         end
       end
     end
-  end
-end
 
-describe Dude::Helpers::Selection do
-  include RR::DSL
-
-  let(:sut) { described_class.new(command, words, registry, sources) }
-  let(:command) { 'dom' }
-  let(:words) { %w[dom rec nags] }
-  let(:registry) { Object.new }
-  let(:store) { Object.new }
-  let(:silo_list) { Object.new }
-  let(:nags) { Object.new }
-  let(:loops) { Object.new }
-  let(:sources) { { 'nags' => nags, 'loops' => loops } }
-  let(:waiting) { [['rec.one', '1h', 'waits', '/fixture/a/state.json', true]] }
-  let(:looping) { [['gamma', 'Every hour', 'beat', 'c7e638ea', 'sess']] }
-
-  before do
-    stub(registry).roster { {} }
-    stub(registry).doms { {} }
-    stub(Dude::Dom::Store).new { store }
-    stub(store).load { [{ 'name' => 'rec' }] }
-    stub(Dude::Silo::List).new { silo_list }
-    stub(nags).rows { waiting }
-    stub(loops).rows { looping }
-  end
-
-  describe '#call' do
     context 'when a dom and nags are given' do
+      let(:command) { 'dom' }
+      let(:words) { %w[dom rec nags] }
+
       before do
         mock(silo_list).call(nil, dom: 'rec', sets: [['rec.one']]) do
           'rec ⑂ one'
@@ -284,6 +266,39 @@ describe Dude::Helpers::Selection do
             expect(error.status).to eq(1)
           end
         end.to output(/\AUsage: dude silos /).to_stderr
+      end
+    end
+  end
+
+  describe 'default sources' do
+    let(:sut) { described_class.new(command, words, registry) }
+
+    before do
+      stub(Dude::Nags::List).new { nags }
+      stub(Dude::Loops::List).new { loops }
+    end
+
+    context 'when the loops filter is given' do
+      let(:words) { %w[silos loops] }
+
+      before do
+        mock(silo_list).call(nil, sets: [['gamma']]) { 'gamma' }
+      end
+
+      it 'prints the loops rows' do
+        expect { sut.call }.to output("gamma\n").to_stdout
+      end
+    end
+
+    context 'when the nags filter is given' do
+      let(:words) { %w[silos nags] }
+
+      before do
+        mock(silo_list).call(nil, sets: [['rec.one']]) { 'rec.one' }
+      end
+
+      it 'prints the nags rows' do
+        expect { sut.call }.to output("rec.one\n").to_stdout
       end
     end
   end

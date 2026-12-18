@@ -186,11 +186,6 @@ describe Dude::Silo::Selector do
       expect(described_class.kept?('nag', ['nag'], [])).to be true
     end
   end
-end
-
-describe Dude::Silo::Selector do
-  let(:sut) { described_class.new(words, types) }
-  let(:types) { %w[fork core] }
 
   context 'when nags follows a dom' do
     let(:words) { %w[dom rec nags] }
@@ -208,9 +203,13 @@ describe Dude::Silo::Selector do
     it 'keeps the same options' do
       expect(sut.options).to eq(other.options)
     end
+  end
 
-    it 'keeps the same filters' do
-      expect(sut.filters).to eq(other.filters)
+  context 'when both filters are given' do
+    let(:words) { %w[nags dom rec loops] }
+
+    it 'keeps both filters in the order given' do
+      expect(sut.filters).to eq(%w[nags loops])
     end
   end
 

@@ -48,24 +48,18 @@ describe Dude::Helpers::NagsCommand do
       expect { sut.off }.not_to output.to_stdout
     end
   end
-end
-
-describe Dude::Helpers::NagsCommand do
-  include RR::DSL
-
-  let(:sut) { described_class.new }
-  let(:selection) { Object.new }
-  let(:registry) { Object.new }
-
-  before do
-    stub(Dude::Helpers).registry { registry }
-    stub(selection).call
-  end
 
   describe '#list with filters' do
-    it 'runs the nags selection with the words' do
-      mock(Dude::Helpers::Selection).new('nags', %w[nags dom rec], registry) { selection }
+    let(:selection) { Object.new }
+    let(:registry) { Object.new }
 
+    before do
+      stub(Dude::Helpers).registry { registry }
+      stub(selection).call
+      mock(Dude::Helpers::Selection).new('nags', %w[nags dom rec], registry) { selection }
+    end
+
+    it 'runs the nags selection with the words' do
       sut.list('dom', 'rec')
     end
   end

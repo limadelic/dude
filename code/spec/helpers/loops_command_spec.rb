@@ -57,24 +57,18 @@ describe Dude::Helpers::LoopsCommand do
       expect { sut.off }.not_to output.to_stderr
     end
   end
-end
-
-describe Dude::Helpers::LoopsCommand do
-  include RR::DSL
-
-  let(:sut) { described_class.new }
-  let(:selection) { Object.new }
-  let(:registry) { Object.new }
-
-  before do
-    stub(Dude::Helpers).registry { registry }
-    stub(selection).call
-  end
 
   describe '#list with filters' do
-    it 'runs the loops selection with the words' do
-      mock(Dude::Helpers::Selection).new('loops', %w[loops silos], registry) { selection }
+    let(:selection) { Object.new }
+    let(:registry) { Object.new }
 
+    before do
+      stub(Dude::Helpers).registry { registry }
+      stub(selection).call
+      mock(Dude::Helpers::Selection).new('loops', %w[loops silos], registry) { selection }
+    end
+
+    it 'runs the loops selection with the words' do
       sut.list('silos')
     end
   end

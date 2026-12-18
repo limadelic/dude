@@ -9,13 +9,17 @@ require_relative '../transcript/silo_registry'
 module Dude
   module Helpers
     class Selection
+      FILTERS = Dude::Silo::Selector::FILTERS
+
       SYNTAX = {
         'dom' => 'dom NAME [sort|fork ARG] [silo NAME] ' \
-                 '[<type>s [GLOB]] [nags|loops]',
+                 "[<type>s [GLOB]] [#{FILTERS.join('|')}]",
         'silos' => 'silos [GLOB] [dom NAME] [silo NAME] ' \
-                   '[<type>s [GLOB]] [nags|loops]',
-        'nags' => 'nags [dom NAME] [silo NAME] [<type>s [GLOB]] [loops]',
-        'loops' => 'loops [dom NAME] [silo NAME] [<type>s [GLOB]] [nags]'
+                   "[<type>s [GLOB]] [#{FILTERS.join('|')}]",
+        'nags' => 'nags [dom NAME] [silo NAME] [<type>s [GLOB]] ' \
+                  "[#{(FILTERS - ['nags']).join('|')}]",
+        'loops' => 'loops [dom NAME] [silo NAME] [<type>s [GLOB]] ' \
+                   "[#{(FILTERS - ['loops']).join('|')}]"
       }
 
       def self.types_of(registry)
@@ -34,10 +38,6 @@ module Dude
         @selector = Dude::Silo::Selector.new(words, types)
       end
 
-      def default_sources
-        { 'nags' => Dude::Nags::List.new, 'loops' => Dude::Loops::List.new }
-      end
-
       def call
         abort usage if @selector.usage?
         check_names
@@ -47,6 +47,10 @@ module Dude
       end
 
       private
+
+      def default_sources
+        { 'nags' => Dude::Nags::List.new, 'loops' => Dude::Loops::List.new }
+      end
 
       def usage
         "Usage: dude #{self.class.syntax(@command)}"
