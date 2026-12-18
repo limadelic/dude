@@ -44,9 +44,9 @@ module Dude
         end
       end
 
-      def dons
+      def dons(name = nil)
         doms, rows, = gather(ANY_KIND)
-        @dons.lines(doms, rows, @colors)
+        @dons.lines(doms, rows, @colors, name)
       end
 
       private

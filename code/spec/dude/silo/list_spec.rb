@@ -519,5 +519,11 @@ describe Dude::Silo::List do
           .to include("🎳 \e[30;48;2;255;110;110m\e[9mbeta.two\e[0m")
       end
     end
+
+    context 'when a dom name is given' do
+      it 'prints only that dom' do
+        expect(sut.dons('alpha')).to eq("🐶 \e[9malpha\e[0m")
+      end
+    end
   end
 end

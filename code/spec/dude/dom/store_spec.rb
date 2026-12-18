@@ -77,4 +77,23 @@ describe Dude::Dom::Store do
       end
     end
   end
+
+  describe '#known?' do
+    before do
+      stub(File).exist?(path) { true }
+      stub(JSON).load_file(path) { saved }
+    end
+
+    it 'is true for a dom in doms.json' do
+      expect(sut.known?('alpha')).to be(true)
+    end
+
+    it 'is true for a dom only in silos.json' do
+      expect(sut.known?('beta')).to be(true)
+    end
+
+    it 'is false for an unknown dom' do
+      expect(sut.known?('nobody')).to be(false)
+    end
+  end
 end

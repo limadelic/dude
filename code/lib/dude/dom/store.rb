@@ -28,6 +28,10 @@ module Dude
         seed
       end
 
+      def known?(name)
+        (load.map { |dom| dom['name'] } | @registry.doms.keys).include?(name)
+      end
+
       private
 
       def seed
