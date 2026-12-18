@@ -23,9 +23,7 @@ module Dude
       end
 
       def load
-        return JSON.load_file(@path) if File.exist?(@path)
-
-        seed
+        File.exist?(@path) ? saved : seed
       end
 
       def saved
