@@ -92,20 +92,21 @@ describe Dude::Helpers::TypeCommands do
 
   context 'when no silo of the type has the name' do
     let(:types) { %w[zeta] }
+    let(:name) { 'nobody' }
 
     before do
-      stub(silo_list).call('zeta', silos: ['nobody']) { '' }
+      stub(silo_list).call('zeta', silos: [name]) { '' }
       sut.define_on(thor)
     end
 
     it 'aborts with exit 1' do
       expect do
-        expect { thor.new.zeta('nobody') }.to(
+        expect { thor.new.zeta(name) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         )
-      end.to output("no zeta named nobody\n").to_stderr
+      end.to output("no zeta named #{name}\n").to_stderr
     end
   end
 
