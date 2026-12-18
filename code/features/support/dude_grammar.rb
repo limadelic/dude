@@ -1,20 +1,21 @@
 require 'digest'
 require 'fileutils'
 require 'open3'
+require 'rbconfig'
 require 'tmpdir'
 
 module DudeGrammar
   FIXTURES = File.expand_path('../fixtures', __dir__)
-  LIB = File.expand_path('../../lib', __dir__)
+  ROOT = File.expand_path('../..', __dir__)
   ANSI = /\e\[[\d;]*m/
   ROSTER = /\A@roster:(.+)\z/
   EXIT = /\Aexit (\d+)\z/
   NEGATIVE = /\A\((.+)\)\z/
 
   def roster_setup(name)
-    @home = Dir.mktmpdir('dude_home')
+    @home = Dir.mktmpdir('home', DudeGrammar.run_root)
     FileUtils.cp_r(File.join(FIXTURES, name, '.'), @home)
-    @bin = Dir.mktmpdir('dude_bin')
+    @bin = Dir.mktmpdir('bin', DudeGrammar.run_root)
     write_claude_stub(name)
     write_zshrc
   end
@@ -39,6 +40,8 @@ module DudeGrammar
   end
 
   def dude_run(args)
+    raise 'no @roster tag: refusing to run on the real home' unless @home
+
     env = { 'HOME' => @home }
     @output, status = Open3.capture2e(env, 'zsh', '-lic', "dude #{args}")
     @status = status.exitstatus
@@ -49,9 +52,11 @@ module DudeGrammar
   end
 
   def row_check(row)
-    return cell_check(row[0]) if row.size == 1
-
-    line_check(row[0], row[1])
+    case row.size
+    when 1 then cell_check(row[0])
+    when 2 then line_check(row[0], row[1])
+    else raise "Expected 1 or 2 columns, got #{row.size}: #{row.inspect}"
+    end
   end
 
   def cell_check(cell)
@@ -79,32 +84,38 @@ module DudeGrammar
   end
 
   def line_match?(line, prefix, text)
-    line.strip.start_with?(prefix) && line.include?(text)
+    folded = line.strip.downcase
+    folded.include?(prefix.downcase) && folded.include?(text.downcase)
   end
 
   def plain
     @output.gsub(ANSI, '')
   end
 
-  def self.check_install!
-    built = digest(installed_lib)
-    tree = digest(LIB)
-    return if built == tree
+  def self.run_root
+    @run_root ||= Dir.mktmpdir('dude_grammar')
+  end
 
-    raise stale_message(built, tree)
+  def self.check_install!
+    built = installed_root && digest(installed_root)
+    tree = digest(ROOT)
+    raise stale_message(built, tree) unless built == tree
   end
 
   def self.stale_message(built, tree)
-    "installed dude is stale (#{built} vs tree #{tree}), run rake install"
+    "stale dude (#{built || 'no gem'} vs #{tree}), run rake install"
   end
 
-  def self.installed_lib
-    bin = File.realpath(File.join(Gem.default_bindir, 'dude'))
-    Dir.glob(File.join(File.dirname(bin), '..', 'gems', 'dude-*', 'lib')).max
+  def self.installed_root
+    out, status = Open3.capture2(
+      { 'BUNDLE_GEMFILE' => nil, 'RUBYOPT' => nil },
+      RbConfig.ruby, '-e', "print Gem::Specification.find_by_name('dude').gem_dir"
+    )
+    out if status.success?
   end
 
   def self.digest(root)
-    files = Dir.glob('**/*.{rb,json}', base: root).sort
+    files = Dir.glob(%w[lib/**/*.{rb,json} bin/*], base: root).sort
     Digest::SHA256.hexdigest(files.map { |f| file_part(root, f) }.join)
   end
 

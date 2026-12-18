@@ -8,6 +8,12 @@ Feature: Dude dom
       | (yank) |
       | exit 0 |
 
+  Scenario: Dom rows match by prefix and text
+    * > dude dom zulu
+      | zulu | zulu.widget |
+      |  | zulu.gear |
+      | ZULU | ZULU.WIDGET |
+
   Scenario: Unknown dom fails
     * > dude dom nope
       | exit 1 |
