@@ -46,26 +46,29 @@ describe Dude::Helpers::TypeCommands do
     end
 
     context 'and a name is given' do
+      let(:name) { 'alpha' }
+
       before do
-        stub(silo_list).call('zeta', silos: ['alpha']) { 'beta' }
+        stub(silo_list).call('zeta', silos: [name]) { 'beta' }
       end
 
       it 'lists the one silo of its type by exact name' do
-        expect { thor.new.zeta('alpha') }.to output("beta\n").to_stdout
+        expect { thor.new.zeta(name) }.to output("beta\n").to_stdout
       end
     end
   end
 
   context 'when the name is a verb word' do
     let(:types) { %w[core] }
+    let(:name) { 'sort' }
 
     before do
-      stub(silo_list).call('core', silos: ['sort']) { 'sorted' }
+      stub(silo_list).call('core', silos: [name]) { 'sorted' }
       sut.define_on(thor)
     end
 
     it 'treats the word as a name' do
-      expect { thor.new.core('sort') }.to output("sorted\n").to_stdout
+      expect { thor.new.core(name) }.to output("sorted\n").to_stdout
     end
   end
 
