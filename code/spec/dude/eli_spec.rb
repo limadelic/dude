@@ -53,6 +53,28 @@ describe Dude::Eli do
         expect(described_class.rules(profile)).to eq(['eli: not found'])
       end
     end
+
+    context 'when eli is killed by a signal' do
+      let(:exit_code) { nil }
+
+      before do
+        stub(status).to_s { 'pid 123 SIGKILL (signal 9)' }
+      end
+
+      it 'returns one line with the status as reason' do
+        expect(described_class.rules(profile))
+          .to eq(['eli: pid 123 SIGKILL (signal 9)'])
+      end
+    end
+
+    context 'when eli exits 1 with lines' do
+      let(:exit_code) { 1 }
+      let(:out) { "- dude local: words\n" }
+
+      it 'returns the lines' do
+        expect(described_class.rules(profile)).to eq(['- dude local: words'])
+      end
+    end
   end
 
   describe '.check' do
@@ -143,6 +165,15 @@ describe Dude::Eli do
       it 'returns one line with the status as reason' do
         expect(described_class.check(profile, file))
           .to eq(['eli: pid 123 SIGKILL (signal 9)'])
+      end
+
+      context 'with hits on stdout' do
+        let(:out) { "#{file}:3 plum/pit too ripe\n" }
+
+        it 'returns one line with the status as reason' do
+          expect(described_class.check(profile, file))
+            .to eq(['eli: pid 123 SIGKILL (signal 9)'])
+        end
       end
     end
   end
