@@ -505,6 +505,13 @@ describe Dude::Silo::List do
     end
   end
 
+  describe 'with a type and a glob' do
+    it 'keeps the rows of the type that match the glob' do
+      expect(sut.call('core', globs: ['alpha*']))
+        .to eq("🐶 alpha\n  alpha.one\n  alpha.one ⑂ fork")
+    end
+  end
+
   describe 'with sets' do
     it 'keeps a live silo that is not in the roster' do
       expect(sut.call(sets: [['gamma']])).to include('gamma')

@@ -5,12 +5,6 @@ module Dude
       NAMED = %w[core idol solo]
       SCOPES = %w[dom don silo]
 
-      def self.kept?(name, silos, globs, sets = [])
-        (silos.empty? || silos.include?(name)) &&
-          globs.all? { |glob| File.fnmatch(glob, name) } &&
-          sets.all? { |set| set.include?(name) }
-      end
-
       attr_reader :silos, :globs, :doms, :dons, :filters, :checks
 
       def initialize(words, types, known)

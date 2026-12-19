@@ -383,24 +383,6 @@ describe Dude::Silo::Selector do
     end
   end
 
-  describe '.kept?' do
-    it 'keeps a name that matches the glob' do
-      expect(described_class.kept?('dude.kent', [], ['*kent'])).to be true
-    end
-
-    it 'leaves out a name that does not match the glob' do
-      expect(described_class.kept?('dude.nag', [], ['*kent'])).to be false
-    end
-
-    it 'keeps only the exact silo name' do
-      expect(described_class.kept?('nag ⑂ x', ['nag'], [])).to be false
-    end
-
-    it 'keeps the exact silo name' do
-      expect(described_class.kept?('nag', ['nag'], [])).to be true
-    end
-  end
-
   context 'when nags follows a dom' do
     let(:words) { %w[dom rec nags] }
 
