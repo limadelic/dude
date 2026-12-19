@@ -1,25 +1,25 @@
-@roster:kents
+@roster:finches
 Feature: Dude doms
 
   Scenario: Each dom shows its emoji and its count, with no don or path
     * > dude doms
-      | 🎳 dude | 3 |
-      | 🔴 rec | 3 |
+      | 🎳 plum | 3 |
+      | 🔴 fig  | 3 |
     * > dude doms
-      | (dude.kent) |
-      | (~/) |
-      | (bowl) |
-      | exit 0 |
+      | (plum.finch) |
+      | (~/)         |
+      | (bowl)       |
+      | exit 0       |
 
   Scenario: Each count is the rows of dude dom
-    * > dude dom dude
-      | dude |
-      | dude.kent |
-      | gito |
-    * > dude dom rec
-      | rec |
-      | rec.kent |
-      | rec.benito |
+    * > dude dom plum
+      | plum       |
+      | plum.finch |
+      | otter      |
+    * > dude dom fig
+      | fig       |
+      | fig.finch |
+      | fig.heron |
     * > dude doms
-      | 🎳 dude | 3 |
-      | 🔴 rec | 3 |
+      | 🎳 plum | 3 |
+      | 🔴 fig  | 3 |

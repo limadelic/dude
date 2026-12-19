@@ -1,27 +1,27 @@
 Feature: Silo
 
-  @roster:livekent
+  @roster:livefinch
   Scenario: A live silo passes the health check
-    * > dude silo rec.kent
-      | ok state: idle pid 4242 |
-      | ok local: rec/CLAUDE.local.md |
-      | ok eli |
-      | exit 0 |
+    * > dude silo fig.finch
+      | ok state: idle pid 4242       |
+      | ok local: fig/CLAUDE.local.md |
+      | ok eli                        |
+      | exit 0                        |
 
-  @roster:livekent
+  @roster:livefinch
   Scenario: A partial silo name is not a match
-    * > dude silo rec.ken
+    * > dude silo fig.finc
       | exit 1 |
 
-  @roster:kents
+  @roster:finches
   Scenario: An unknown silo name fails
     * > dude silo nobody
       | exit 1 |
 
-  @roster:kents
+  @roster:finches
   Scenario: A dom filter with a silo name lists that silo
-    * > dude dom rec silo rec.kent
-      | 🔴 | rec |
-      |    | rec.kent |
-      | (rec.benito) | |
-      | (dude.kent) | |
+    * > dude dom fig silo fig.finch
+      | 🔴           | fig       |
+      |              | fig.finch |
+      | (fig.heron)  |           |
+      | (plum.finch) |           |

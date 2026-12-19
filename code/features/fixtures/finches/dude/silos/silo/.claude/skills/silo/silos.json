@@ -3,42 +3,42 @@
     "dude": {
       "id": "7f1a2b3c-0011-4000-8000-000000000011",
       "emoji": "🎳",
-      "dom": "dude",
+      "dom": "plum",
       "type": "silo"
     },
-    "dude.kent": {
+    "plum.finch": {
       "id": "7f1a2b3c-0012-4000-8000-000000000012",
       "emoji": "🧑",
-      "dom": "dude",
+      "dom": "plum",
       "type": "silo"
     },
-    "gito": {
+    "otter": {
       "id": "7f1a2b3c-0013-4000-8000-000000000013",
       "emoji": "🐙",
-      "dom": "dude",
+      "dom": "plum",
       "type": "silo"
     },
-    "rec": {
+    "fig": {
       "id": "7f1a2b3c-0014-4000-8000-000000000014",
       "emoji": "🔴",
-      "dom": "rec",
+      "dom": "fig",
       "type": "silo"
     },
-    "rec.kent": {
+    "fig.finch": {
       "id": "7f1a2b3c-0015-4000-8000-000000000015",
       "emoji": "🧑",
-      "dom": "rec",
+      "dom": "fig",
       "type": "silo"
     },
-    "rec.benito": {
+    "fig.heron": {
       "id": "7f1a2b3c-0016-4000-8000-000000000016",
       "emoji": "🧔",
-      "dom": "rec",
+      "dom": "fig",
       "type": "silo"
     }
   },
   "doms": {
-    "dude": { "label": "🎳 dude", "path": "~/bowl" },
-    "rec": { "label": "🔴 rec", "path": "~/rec", "don": "rec" }
+    "plum": { "label": "🎳 plum", "path": "~/bowl" },
+    "fig": { "label": "🔴 fig", "path": "~/fig", "don": "fig" }
   }
 }
