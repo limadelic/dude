@@ -11,6 +11,7 @@ require_relative '../nags/remove'
 require_relative '../silo/report'
 require_relative '../local/line'
 require_relative '../local/guard'
+require_relative '../local/check'
 require_relative 'type_commands'
 require_relative 'selection'
 require_relative 'don_command'
@@ -196,7 +197,20 @@ module Dude
         exit 2
       end
 
+      desc "check [NAME]", "Block a stop when the local fails eli"
+      def check(*words)
+        reason = checked_reason(words.join(' '))
+        puts JSON.generate(decision: 'block', reason: reason) if reason
+      rescue StandardError
+        nil
+      end
+
       private
+
+      def checked_reason(name)
+        data = input
+        data && Dude::Local::Check.new(data, claude_home, name).reason
+      end
 
       def guarded_refusal
         data = input

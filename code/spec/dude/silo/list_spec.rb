@@ -56,7 +56,6 @@ describe Dude::Silo::List do
     stub(registry).roster { roster }
     stub(registry).doms { marks }
     stub(store).load { doms }
-    stub(store).saved { doms }
     stub(jobs).call do
       reads << :read
       job_list
@@ -98,7 +97,7 @@ describe Dude::Silo::List do
       end
     end
 
-    context 'when the roster lists a dom first that doms.json lists last' do
+    context 'when the roster lists a dom first that silos.json lists last' do
       it 'prints the doms in roster order' do
         expect(sut.call.split("\n").first).to eq('🐶 alpha')
       end

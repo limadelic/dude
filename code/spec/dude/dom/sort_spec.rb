@@ -123,7 +123,7 @@ describe Dude::Dom::Sort do
 
     before do
       stub(Dude::Dom::Store).new { store }
-      stub(store).saved { [{ 'name' => dom, 'path' => label }] }
+      stub(store).load { [{ 'name' => dom, 'path' => label }] }
       stub(store).path_of { |entry| entry['path'] }
       files["#{label}/CLAUDE.md"] = "# zoo\n\n| @el | don |\n"
       job('zed', name: 'zoo.z')

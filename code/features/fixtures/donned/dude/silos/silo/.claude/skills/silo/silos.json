@@ -37,5 +37,8 @@
       "type": "silo"
     }
   },
-  "doms": {"rec": {"don": "rec.kent"}}
+  "doms": {
+    "rec": { "label": "🔴 rec", "path": "~/rec", "don": "rec.kent" },
+    "dude": { "label": "🎳 dude", "path": "~/bowl", "don": "dude.kent" }
+  }
 }

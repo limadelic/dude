@@ -1,0 +1,74 @@
+{
+  "silos": {
+    "zed": {
+      "id": "7f1a2b3c-0201-4000-8000-000000000201",
+      "emoji": "⚡",
+      "dom": "zed",
+      "type": "solo",
+      "home": "$HOME/zed"
+    },
+    "zed ⑂ spark": {
+      "id": "7f1a2b3c-0202-4000-8000-000000000202",
+      "emoji": "🌱",
+      "dom": "zed",
+      "parent": "zed"
+    },
+    "reef.sage": {
+      "id": "7f1a2b3c-0203-4000-8000-000000000203",
+      "emoji": "🪵",
+      "dom": "reef",
+      "type": "idol"
+    },
+    "dune.sage": {
+      "id": "7f1a2b3c-0204-4000-8000-000000000204",
+      "emoji": "🪵",
+      "dom": "dune",
+      "type": "idol"
+    },
+    "bay.reed": {
+      "id": "7f1a2b3c-0205-4000-8000-000000000205",
+      "emoji": "🌊",
+      "dom": "bay",
+      "home": "$HOME/reed"
+    },
+    "bay.reed ⑂ tide": {
+      "id": "7f1a2b3c-0206-4000-8000-000000000206",
+      "emoji": "🌊",
+      "dom": "bay",
+      "parent": "bay.reed"
+    },
+    "moss.fern": {
+      "id": "7f1a2b3c-0207-4000-8000-000000000207",
+      "emoji": "🌿",
+      "dom": "moss",
+      "type": "idol"
+    },
+    "elm.wren": {
+      "id": "7f1a2b3c-0208-4000-8000-000000000208",
+      "emoji": "🌳",
+      "dom": "elm",
+      "home": "$HOME/wren"
+    },
+    "fir.lark": {
+      "id": "7f1a2b3c-0209-4000-8000-000000000209",
+      "emoji": "🔥",
+      "dom": "fir",
+      "type": "idol"
+    },
+    "lark": {
+      "id": "7f1a2b3c-0210-4000-8000-000000000210",
+      "emoji": "🐦",
+      "dom": "fir",
+      "type": "idol",
+      "home": "$HOME/personas/lark"
+    }
+  },
+  "doms": {
+    "reef": { "path": "$HOME/reef" },
+    "dune": { "path": "$HOME/dune" },
+    "bay": { "path": "$HOME/bay", "don": "bay.reed" },
+    "moss": { "path": "$HOME/moss" },
+    "elm": { "path": "$HOME/elm", "don": "elm.wren" },
+    "fir": { "path": "$HOME/fir" }
+  }
+}

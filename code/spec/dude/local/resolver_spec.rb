@@ -23,8 +23,15 @@ describe Dude::Local::Resolver do
   let(:kent_root) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }
   let(:kent_dir) { "#{home}/.claude/silos/kent" }
   let(:kent_dir_exists) { true }
+  let(:registry) { Object.new }
+  let(:roster) { {} }
+  let(:doms) { {} }
 
   before do
+    stub(Dude::Transcript::SiloRegistry).new { registry }
+    stub(registry).load
+    stub(registry).roster { roster }
+    stub(registry).doms { doms }
     stub(File).exist?(anything) { false }
     stub(File).directory?(anything) { false }
     stub(File).directory?(kent_dir) { kent_dir_exists }
@@ -102,6 +109,399 @@ describe Dude::Local::Resolver do
 
       it 'is the owner of the fork' do
         expect(sut.parent).to eq(home)
+      end
+    end
+  end
+
+  describe 'a fork of a silo in silos.json with no folder' do
+    let(:name) { 'wren ⑂ moss' }
+    let(:roster) { { 'wren' => { 'type' => 'core' } } }
+    let(:sibling_file) { '/fixture/wren/CLAUDE.local.md' }
+
+    before do
+      stub(File).exist?(sibling_file) { true }
+      stub(File).read(sibling_file) { "# Locals\n\n- wren ⑂ moss: x.md\n" }
+    end
+
+    it 'has no parent, not the sibling folder of the parent' do
+      expect(sut.parent).to be_nil
+    end
+
+    it 'has no owned local' do
+      expect(sut.owned_path).to be_nil
+    end
+  end
+
+  describe '#path of a session in silos.json' do
+    let(:cwd) { "#{home}/.claude/skills/silo" }
+    let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
+
+    context 'when the session is a solo with a row home' do
+      let(:name) { 'moss' }
+      let(:roster) do
+        { 'moss' => { 'type' => 'solo', 'home' => '/fixture/moss' } }
+      end
+
+      it 'takes the local of the row home, not the cwd' do
+        expect(sut.path).to eq('/fixture/moss/CLAUDE.local.md')
+      end
+    end
+
+    context 'when the local is in a dom silo dir and the cwd is a subfolder' do
+      let(:name) { 'moss' }
+      let(:roster) do
+        {
+          'moss' => {
+            'type' => 'solo', 'dom' => 'bay', 'home' => '/fixture/moss'
+          }
+        }
+      end
+      let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
+
+      let(:silo_file) { '/fixture/dom/bay/.claude/silos/moss/CLAUDE.local.md' }
+
+      before do
+        stub(File).exist?(silo_file) { true }
+        stub(File).read(silo_file) { '' }
+      end
+
+      it 'takes the dom silo dir local, not the cwd' do
+        expect(sut.path).to eq(
+          '/fixture/dom/bay/.claude/silos/moss/CLAUDE.local.md'
+        )
+      end
+    end
+
+    context 'when the session is an idol of a dom' do
+      let(:name) { 'bay.oak' }
+      let(:roster) do
+        {
+          'bay.oak' => { 'type' => 'idol', 'dom' => 'bay', 'home' => '/bob' }
+        }
+      end
+      let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
+
+      it 'takes the local of the silo dir under the dom path, not the home' do
+        expect(sut.path).to eq(
+          '/fixture/dom/bay/.claude/silos/oak/CLAUDE.local.md'
+        )
+      end
+    end
+
+    context 'when two idols of the same role are in two doms' do
+      let(:roster) do
+        {
+          'bay.oak' => { 'type' => 'idol', 'dom' => 'bay' },
+          'reed.oak' => { 'type' => 'idol', 'dom' => 'reed' }
+        }
+      end
+      let(:doms) do
+        {
+          'bay' => { 'path' => '/fixture/dom/bay' },
+          'reed' => { 'path' => '/fixture/dom/reed' }
+        }
+      end
+
+      context 'when the session is in the first dom' do
+        let(:name) { 'bay.oak' }
+
+        it 'takes the local under the first dom' do
+          expect(sut.path).to eq(
+            '/fixture/dom/bay/.claude/silos/oak/CLAUDE.local.md'
+          )
+        end
+      end
+
+      context 'when the session is in the second dom' do
+        let(:name) { 'reed.oak' }
+
+        it 'takes the local under the second dom' do
+          expect(sut.path).to eq(
+            '/fixture/dom/reed/.claude/silos/oak/CLAUDE.local.md'
+          )
+        end
+      end
+    end
+
+    context 'when the fork has a row with its parent' do
+      let(:name) { 'wren ⑂ moss' }
+      let(:roster) do
+        {
+          'wren' => { 'type' => 'core', 'home' => '/fixture/wren/home' },
+          'wren ⑂ moss' => { 'parent' => 'wren' }
+        }
+      end
+
+      it 'takes the fork local in the parent home, not the cwd' do
+        expect(sut.path).to eq('/fixture/wren/home/CLAUDE.local.moss.md')
+      end
+    end
+
+    context 'when the fork has no row and its parent is in silos.json' do
+      let(:name) { 'wren ⑂ moss' }
+      let(:roster) do
+        { 'wren' => { 'type' => 'core', 'home' => '/fixture/wren/home' } }
+      end
+
+      it 'takes the fork local in the parent home, not the cwd' do
+        expect(sut.path).to eq('/fixture/wren/home/CLAUDE.local.moss.md')
+      end
+    end
+
+    context 'when the fork is of an idol in a dom' do
+      let(:name) { 'bay.oak ⑂ fern' }
+      let(:roster) { { 'bay.oak' => { 'type' => 'idol', 'dom' => 'bay' } } }
+      let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
+
+      it 'takes the fork local under the idol silo dir of the dom' do
+        expect(sut.path).to eq(
+          '/fixture/dom/bay/.claude/silos/oak/CLAUDE.local.fern.md'
+        )
+      end
+    end
+
+    context 'when the session is a solo with no folder' do
+      let(:name) { 'moss' }
+      let(:roster) { { 'moss' => { 'type' => 'solo' } } }
+
+      it 'takes no path, not the cwd' do
+        expect(sut.path).to be_nil
+      end
+    end
+
+    context 'when the folder of the session holds its index' do
+      let(:name) { 'moss' }
+      let(:roster) do
+        { 'moss' => { 'type' => 'solo', 'home' => '/fixture/moss' } }
+      end
+      let(:index) { "# Locals\n\n- moss: notes/CLAUDE.local.md\n" }
+
+      before do
+        stub(File).exist?('/fixture/moss/CLAUDE.local.md') { true }
+        stub(File).read('/fixture/moss/CLAUDE.local.md') { index }
+      end
+
+      it 'takes the file that the folder index names, not the cwd' do
+        expect(sut.path).to eq('/fixture/moss/notes/CLAUDE.local.md')
+      end
+    end
+
+    context 'when the session is not in silos.json' do
+      let(:name) { 'nobody' }
+
+      it 'takes the root local of the cwd' do
+        expect(sut.path).to eq("#{home}/.claude/skills/silo/CLAUDE.local.md")
+      end
+    end
+  end
+
+  describe 'a silo in silos.json with no folder' do
+    let(:name) { 'alpha' }
+    let(:roster) { { 'alpha' => { 'type' => 'solo', 'dom' => 'bay' } } }
+    let(:doms) { { 'bay' => {} } }
+    let(:cwd_file) { "#{home}/.claude/silos/alpha/CLAUDE.local.md" }
+    let(:user_file) { '/user/.claude/silos/alpha/CLAUDE.local.md' }
+
+    before do
+      stub(Dir).home { '/user' }
+      stub(File).exist?(cwd_file) { true }
+      stub(File).exist?(user_file) { true }
+    end
+
+    it 'takes no path, not the cwd or the user home' do
+      expect(sut.path).to be_nil
+    end
+
+    it 'has no owned local' do
+      expect(sut.owned_path).to be_nil
+    end
+
+    context 'when it is the don of a dom with no path' do
+      let(:name) { 'kd' }
+      let(:roster) { { 'kd' => { 'type' => 'core', 'dom' => 'kd' } } }
+      let(:doms) { { 'kd' => {} } }
+      let(:don_text) { "Don: @kd\n" }
+      let(:root_text) { "# Locals\n" }
+
+      it 'has no owned local, not the local of the cwd' do
+        expect(sut.owned_path).to be_nil
+      end
+    end
+  end
+
+  describe '#owned_path' do
+    context 'when the root local indexes the session' do
+      let(:name) { 'wren' }
+      let(:root_text) { "# Locals\n\n- wren: wren/CLAUDE.local.md\n" }
+
+      it 'takes the indexed local' do
+        expect(sut.owned_path).to eq("#{home}/wren/CLAUDE.local.md")
+      end
+    end
+
+    context 'when a session not in silos.json is the don of its dom home' do
+      let(:name) { 'brix' }
+      let(:don_text) { "| @brix | don |\n" }
+      let(:root_text) { "# Locals\n" }
+
+      it 'has no owned local' do
+        expect(sut.owned_path).to be_nil
+      end
+    end
+
+    context 'when an unlisted session is named as don in its dom home' do
+      let(:name) { 'kd' }
+      let(:don_text) { "Don: @kd\n" }
+      let(:root_text) { "# Locals\n" }
+
+      it 'has no owned local' do
+        expect(sut.owned_path).to be_nil
+      end
+    end
+
+    context 'when the cwd local indexes a fork of a silo with no folder' do
+      let(:name) { 'wren ⑂ moss' }
+      let(:roster) { { 'wren' => { 'type' => 'core' } } }
+      let(:root_text) { "# Locals\n\n- wren ⑂ moss: CLAUDE.local.md\n" }
+
+      it 'has no owned local' do
+        expect(sut.owned_path).to be_nil
+      end
+    end
+
+    context 'when silos.json names another don of the dom' do
+      let(:name) { 'bay' }
+      let(:don_text) { "Don: @bay\n" }
+      let(:root_text) { "# Locals\n" }
+      let(:doms) { { 'bay' => { 'don' => 'bay.reed' } } }
+
+      it 'has no owned local' do
+        expect(sut.owned_path).to be_nil
+      end
+    end
+
+    context 'when an unlisted session is indexed to its own local' do
+      let(:name) { 'zed' }
+      let(:don_text) { "Don: @kd\n" }
+      let(:root_text) { "# Locals\n\n- zed: CLAUDE.local.md\n" }
+
+      it 'takes the indexed local' do
+        expect(sut.owned_path).to eq(root)
+      end
+    end
+
+    context 'when another listed silo has the same folder' do
+      let(:home) { '/fixture/shared' }
+      let(:name) { 'p' }
+      let(:root_text) { "# Locals\n" }
+      let(:roster) do
+        {
+          'p' => { 'type' => 'solo', 'home' => home },
+          'q' => { 'type' => 'solo', 'home' => home }
+        }
+      end
+
+      it 'takes its own local in the shared folder' do
+        expect(sut.owned_path).to eq(root)
+      end
+    end
+
+    context 'when the session has no row' do
+      let(:name) { 'nobody' }
+
+      it 'has no owned local' do
+        expect(sut.owned_path).to be_nil
+      end
+    end
+
+    context 'when a fork has a row to the local of its parent' do
+      let(:name) { 'wren ⑂ moss' }
+      let(:root_text) do
+        "# Locals\n\n- wren ⑂ moss: CLAUDE.local.md\n"
+      end
+      let(:roster) do
+        {
+          'wren' => { 'type' => 'core', 'home' => '/fixture/silo' },
+          'wren ⑂ moss' => { 'parent' => 'wren' }
+        }
+      end
+
+      it 'has no owned local, the parent owns it' do
+        expect(sut.owned_path).to be_nil
+      end
+    end
+
+    context 'when the parent has a row to its own local' do
+      let(:name) { 'wren' }
+      let(:root_text) { "# Locals\n\n- wren: CLAUDE.local.md\n" }
+      let(:roster) do
+        {
+          'wren' => { 'type' => 'core', 'home' => '/fixture/silo' },
+          'wren ⑂ moss' => { 'parent' => 'wren' }
+        }
+      end
+
+      it 'takes its own local' do
+        expect(sut.owned_path).to eq("#{home}/CLAUDE.local.md")
+      end
+    end
+
+    context 'when a fork has a row to its own local' do
+      let(:name) { 'wren ⑂ moss' }
+      let(:root_text) do
+        "# Locals\n\n- wren ⑂ moss: CLAUDE.local.moss.md\n"
+      end
+      let(:roster) do
+        {
+          'wren' => { 'type' => 'core', 'home' => '/fixture/silo' },
+          'wren ⑂ moss' => { 'parent' => 'wren' }
+        }
+      end
+
+      it 'takes the fork local' do
+        expect(sut.owned_path).to eq("#{home}/CLAUDE.local.moss.md")
+      end
+    end
+
+    context 'when a don has a bad local in its home' do
+      let(:home) { '/fixture/bay' }
+      let(:name) { 'bay' }
+      let(:root_text) { "# Locals\n" }
+      let(:roster) do
+        { 'bay' => { 'type' => 'core', 'dom' => 'bay', 'home' => home } }
+      end
+
+      it 'takes the local of the home' do
+        expect(sut.owned_path).to eq("#{home}/CLAUDE.local.md")
+      end
+    end
+
+    context 'when a don has a bad local in its dom folder' do
+      let(:home) { '/fixture/dom/bay' }
+      let(:name) { 'bay' }
+      let(:root_text) { "# Locals\n" }
+      let(:roster) { { 'bay' => { 'type' => 'core', 'dom' => 'bay' } } }
+      let(:doms) { { 'bay' => { 'path' => home } } }
+
+      it 'takes the local of the dom folder' do
+        expect(sut.owned_path).to eq("#{home}/CLAUDE.local.md")
+      end
+    end
+
+    context 'when a session with no row resolves in a dom with a don' do
+      let(:home) { '/fixture/dom/bay' }
+      let(:name) { 'oak' }
+      let(:root_text) { "# Locals\n" }
+      let(:roster) do
+        {
+          'bay' => { 'type' => 'core', 'dom' => 'bay' },
+          'oak' => { 'type' => 'core' }
+        }
+      end
+      let(:doms) { { 'bay' => { 'path' => home } } }
+
+      it 'has no owned local' do
+        expect(sut.owned_path).to be_nil
       end
     end
   end
@@ -266,6 +666,21 @@ describe Dude::Local::Resolver do
 
       it 'takes the missing local in the silo dir' do
         expect(sut.path).to eq("#{home}/.claude/silos/cupid0/CLAUDE.local.md")
+      end
+    end
+
+    context 'when a listed silo is the don and its folder is elsewhere' do
+      let(:home) { '/fixture/bay' }
+      let(:name) { 'bay' }
+      let(:elsewhere) { '/fixture/elsewhere' }
+      let(:don_text) { "| @bay | don |\n" }
+      let(:roster) do
+        { 'bay' => { 'type' => 'core', 'dom' => 'bay', 'home' => elsewhere } }
+      end
+      let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
+
+      it 'takes the local of its folder, not the cwd' do
+        expect(sut.path).to eq('/fixture/elsewhere/CLAUDE.local.md')
       end
     end
 

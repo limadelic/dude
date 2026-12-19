@@ -42,6 +42,16 @@ describe Dude::Dom::Assignment do
       expect(sut.dom_of(row('x', '/home/user/dom/shared/src'))).to eq('first')
     end
 
+    it 'skips a dom with no path and takes the dom that holds the cwd' do
+      doms.unshift({ 'name' => 'pine' })
+      expect(sut.dom_of(row('x', '/home/user/dom/alpha/src'))).to eq('alpha')
+    end
+
+    it 'takes no dom for a cwd when every dom has no path' do
+      doms.replace([{ 'name' => 'pine' }])
+      expect(sut.dom_of(row('x', '/home/user/elsewhere'))).to be_nil
+    end
+
     it 'takes no dom when neither name nor cwd matches a path boundary' do
       expect(sut.dom_of(row('gamma', '/home/user/dom/alphax'))).to be_nil
     end

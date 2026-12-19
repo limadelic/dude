@@ -25,8 +25,9 @@ module Dude
 
       def claimed_don
         store = Store.new(@registry)
-        dom = store.saved.find { |entry| entry['name'] == @name }
-        Don.new(store.path_of(dom)).name if dom
+        dom = store.load.find { |entry| entry['name'] == @name }
+        path = store.path_of(dom) if dom
+        Don.new(path).name if path
       end
     end
   end

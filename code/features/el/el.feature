@@ -1,3 +1,4 @@
+@el @live
 Feature: El
 
   Scenario: Send a message, get a response

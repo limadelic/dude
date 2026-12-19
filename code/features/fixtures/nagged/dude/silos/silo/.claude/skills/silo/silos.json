@@ -31,5 +31,8 @@
       "type": "silo"
     }
   },
-  "doms": {}
+  "doms": {
+    "bay": { "label": "🌊 bay", "path": "~/bay", "don": "bay" },
+    "moss": { "label": "🌿 moss", "path": "~/moss", "don": "moss" }
+  }
 }

@@ -23,7 +23,9 @@ module Dude
 
       def placed(row)
         cwd = real(row['cwd'].to_s)
-        held = @doms.select { |dom| holds?(real(dom['path']), cwd) }
+        held = @doms.select do |dom|
+          dom['path'] && holds?(real(dom['path']), cwd)
+        end
         held.max_by { |dom| real(dom['path']).size }&.dig('name')
       end
 

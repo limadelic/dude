@@ -1,4 +1,5 @@
 require 'json'
+require 'tmpdir'
 require_relative '../../lib/cuke/status_line'
 require_relative '../../lib/cuke/dude'
 require_relative '../../lib/dude/status_line/format'
@@ -10,18 +11,20 @@ World(Cuke::Dude)
 World(Cuke::StatusLine)
 World(StatusLineHelpers)
 
-Before do
+Before('@status_line') do
+  @real_home = ENV['HOME']
+  ENV['HOME'] = Dir.mktmpdir('status_line_home')
   Cuke::StatusLine.world = self
-  reset_checkpoint_file
 end
 
-def reset_checkpoint_file
-  checkpoint_path = File.expand_path('~/.claude/status.json')
-  File.delete(checkpoint_path) if File.exist?(checkpoint_path)
+After('@status_line') do
+  ENV['HOME'] = @real_home
 end
 
-MODELS_PATTERN = %r{^(\d+) haiku at \$(\d+), (\d+) sonnet at \$(\d+), \
-                     (\d+) opus at (\d+)\$ requests$}
+MODELS_PATTERN = Regexp.new(
+  '^(\d+) haiku at \$(\d+), (\d+) sonnet at \$(\d+), ' \
+  '(\d+) opus at (\d+)\$ requests$'
+)
 
 Given('{int}% context usage') do |percent|
   @context_percent = percent
@@ -33,7 +36,9 @@ Given('the {word} model') do |model|
 end
 
 Given(MODELS_PATTERN) do |*counts|
-  set_activity_response(build_models_from_counts(counts))
+  models = build_models_from_counts(counts)
+  set_activity_response(models)
+  write_models_transcript(models)
 end
 
 Then(

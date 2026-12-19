@@ -119,6 +119,54 @@ describe Dude::Helpers::LocalCommand do
       end
     end
 
+    describe '#check' do
+      let(:check) { Object.new }
+      let(:reason) { 'Your local: /fixture/silo/CLAUDE.local.md' }
+      let(:json) { JSON.generate(decision: 'block', reason: reason) }
+
+      before do
+        stub(Dude::Local::Check)
+          .new(anything, '/fixture/.claude', 'bay.oak') { check }
+        stub(check).reason { reason }
+      end
+
+      it 'prints the block as the stop hook JSON' do
+        expect { sut.check('bay.oak') }.to output("#{json}\n").to_stdout
+      end
+
+      context 'when the local passes' do
+        before { stub(check).reason { nil } }
+
+        it 'prints nothing' do
+          expect { sut.check('bay.oak') }.not_to output.to_stdout
+        end
+      end
+
+      context 'when the input is empty' do
+        let(:stdin) { '' }
+
+        it 'prints nothing' do
+          expect { sut.check('bay.oak') }.not_to output.to_stdout
+        end
+      end
+
+      context 'when the cwd is missing' do
+        let(:stdin) { '{"session_id":"sid","cwd":"/fixture/gone"}' }
+
+        it 'prints nothing' do
+          expect { sut.check('bay.oak') }.not_to output.to_stdout
+        end
+      end
+
+      context 'when the check raises' do
+        before { stub(check).reason { raise 'eli broke' } }
+
+        it 'prints nothing' do
+          expect { sut.check('bay.oak') }.not_to output.to_stdout
+        end
+      end
+    end
+
     describe '#guard' do
       it 'allows the tool call when there is no refusal' do
         stub(guard).refusal { nil }

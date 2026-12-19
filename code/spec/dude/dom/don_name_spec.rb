@@ -10,7 +10,7 @@ describe Dude::Dom::DonName do
   let(:don) { Object.new }
   let(:marks) { {} }
   let(:roster) { {} }
-  let(:saved) { [zoo_entry] }
+  let(:listed) { [zoo_entry] }
   let(:zoo_entry) { { 'name' => 'zoo', 'path' => '~/zoo' } }
   let(:path) { '/home/user/zoo' }
   let(:claimed) { nil }
@@ -19,7 +19,7 @@ describe Dude::Dom::DonName do
     stub(registry).doms { marks }
     stub(registry).roster { roster }
     stub(Dude::Dom::Store).new(registry) { store }
-    stub(store).saved { saved }
+    stub(store).load { listed }
     stub(store).path_of(zoo_entry) { path }
     stub(Dude::Dom::Don).new(path) { don }
     stub(don).name { claimed }
@@ -66,8 +66,8 @@ describe Dude::Dom::DonName do
       end
     end
 
-    context 'when doms.json has no entry for the dom' do
-      let(:saved) { [] }
+    context 'when silos.json has no entry for the dom' do
+      let(:listed) { [] }
       let(:claimed) { 'ant' }
 
       it 'skips CLAUDE.md and takes the dom name' do

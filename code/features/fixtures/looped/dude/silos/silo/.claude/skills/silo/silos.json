@@ -31,5 +31,8 @@
       "type": "silo"
     }
   },
-  "doms": {}
+  "doms": {
+    "dune": { "label": "🏜 dune", "path": "~/dune", "don": "dune" },
+    "reef": { "label": "🌊 reef", "path": "~/reef", "don": "reef" }
+  }
 }

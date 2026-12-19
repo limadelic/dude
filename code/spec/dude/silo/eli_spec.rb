@@ -42,6 +42,30 @@ describe Dude::Silo::Eli do
     end
   end
 
+  describe '#hits' do
+    let(:lines) { ["#{path}:3 rule-x bad line"] }
+
+    it 'is the lines of eli when it finds hits' do
+      expect(sut.hits).to eq(lines)
+    end
+
+    context 'when eli fails' do
+      let(:lines) { ['eli: bad flag'] }
+
+      it 'has no hits' do
+        expect(sut.hits).to eq([])
+      end
+    end
+
+    context 'when eli is not installed' do
+      let(:lines) { ['eli: not found'] }
+
+      it 'has no hits' do
+        expect(sut.hits).to eq([])
+      end
+    end
+  end
+
   describe '.rules' do
     let(:lines) { ['- dude local: words'] }
 

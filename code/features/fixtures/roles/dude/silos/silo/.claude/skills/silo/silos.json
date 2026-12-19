@@ -49,5 +49,9 @@
       "type": "idol"
     }
   },
-  "doms": {}
+  "doms": {
+    "oak": { "label": "🌳 oak", "path": "~/oak", "don": "oak" },
+    "rec": { "label": "rec", "path": "~/rec", "don": "rec" },
+    "dev": { "label": "dev", "path": "~/dev", "don": "dev" }
+  }
 }

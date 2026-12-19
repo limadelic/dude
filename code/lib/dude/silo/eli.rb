@@ -27,6 +27,11 @@ module Dude
 
         self.class.text(lines)
       end
+
+      def hits
+        lines = Dude::Eli.check(PROFILE, @path)
+        lines.reject { |line| line.start_with?(ERROR) }
+      end
     end
   end
 end

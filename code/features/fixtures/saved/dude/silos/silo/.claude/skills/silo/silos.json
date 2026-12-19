@@ -1,0 +1,20 @@
+{
+  "silos": {
+    "hill.goat": {
+      "id": "7f1a2b3c-0301-4000-8000-000000000301",
+      "emoji": "🐐",
+      "dom": "hill",
+      "type": "silo"
+    },
+    "pond.frog": {
+      "id": "7f1a2b3c-0302-4000-8000-000000000302",
+      "emoji": "🐸",
+      "dom": "pond",
+      "type": "silo"
+    }
+  },
+  "doms": {
+    "hill": { "label": "⛰ hill" },
+    "pond": { "label": "🐸 pond" }
+  }
+}

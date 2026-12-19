@@ -15,7 +15,7 @@ module Dude
       end
 
       def call
-        return unless @resolver.home
+        return unless @resolver.root
 
         [line, forks].compact.join("\n")
       end
@@ -26,7 +26,7 @@ module Dude
 
       def own_text
         return unless path
-        return if path == File.join(@resolver.home, Resolver::ROOT)
+        return if path == File.join(@resolver.root, Resolver::ROOT)
 
         Text.read(path) if File.file?(path)
       end

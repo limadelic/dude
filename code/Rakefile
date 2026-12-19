@@ -13,7 +13,7 @@ end
 
 desc 'Run cucumber features'
 task :features do
-  sh 'bundle exec cucumber --tags "not @wip"'
+  sh 'bundle exec cucumber --tags "not @wip and not @live"'
 end
 
 desc 'Run rubocop with auto-correct on lib'

@@ -24,5 +24,8 @@
       "type": "solo"
     }
   },
-  "doms": {}
+  "doms": {
+    "zulu": { "label": "zulu", "path": "~/zulu", "don": "zulu.gear" },
+    "yank": { "label": "yank", "path": "~/yank", "don": "yank.widget" }
+  }
 }

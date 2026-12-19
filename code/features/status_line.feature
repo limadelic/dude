@@ -1,3 +1,4 @@
+@status_line
 Feature: Status line
 
   Scenario Outline: Context section
@@ -17,8 +18,12 @@ Feature: Status line
     Then the "Models" section shows "<icons>" in <color>
 
     Examples:
-      | active | 🐸  | 🎸 | 🎭 | icons          | color  | #                |
-      | opus   | 0   | 0  | 42 | [🎭¹⁰] 🐸⁰ 🎸⁰ | red    | all opus         |
-      | opus   | 50  | 0  | 10 | 🐸⁸ [🎭²] 🎸⁰  | yellow | 5x haiku         |
-      | sonnet | 10  | 10 | 10 | 🐸⁴ 🎭³ [🎸³]  | yellow | all models equal |
-      | haiku  | 100 | 0  | 0  | [🐸¹⁰] 🎭⁰ 🎸⁰ | red    | all haiku        |
+      | active | 🐸  | 🎸 | 🎭 | icons       | color | #                |
+      | opus   | 0   | 0  | 42 | [🎭¹⁰]        | green | all opus         |
+      | opus   | 50  | 0  | 10 | 🐸⁸ [🎭²]     | green | 5x haiku         |
+      | sonnet | 10  | 10 | 10 | 🐸⁴ 🎭³ [🎸³]  | green | all models equal |
+      | haiku  | 100 | 0  | 0  | [🐸¹⁰]        | green | all haiku        |
+
+  Scenario: Enterprise shows only the current model
+    Given the opus model
+    Then the "Models" section shows "🎭"

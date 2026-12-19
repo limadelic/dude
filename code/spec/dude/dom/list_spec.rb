@@ -21,7 +21,7 @@ describe Dude::Dom::List do
   end
 
   describe '#call' do
-    it 'prints the emoji, name and row count of each dom in saved order' do
+    it 'prints the emoji, name and row count of each dom in silos.json order' do
       expect(sut.call).to eq("🎳 dude  6\n🔴 rec  27")
     end
 

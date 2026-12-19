@@ -3,6 +3,8 @@ require_relative 'text'
 require_relative 'location'
 require_relative 'index'
 require_relative '../dom/don'
+require_relative 'folder'
+require_relative 'ownership'
 
 module Dude
   module Local
@@ -10,9 +12,7 @@ module Dude
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
 
-      def self.silo(name)
-        name.sub(FORK, '').split('.').last.to_s
-      end
+      def self.silo(name) = name.sub(FORK, '').split('.').last.to_s
 
       def initialize(input, claude)
         @input = input
@@ -20,29 +20,30 @@ module Dude
       end
 
       def path
-        return unless home
+        return unless root
 
-        found = locate
-        return location.real(found) if found
+        found = locate || (File.join(root, ROOT) unless fork)
+        location.real(found) if found
+      end
 
-        location.real(File.join(home, ROOT)) unless fork
+      def root = folder || (home unless listed?)
+
+      def owned_path = Ownership.new(self).path
+
+      def located
+        found = locate if home
+        location.real(found) if found
       end
 
       def name
         Session.new(@input['session_id'], @claude).name.to_s
       end
 
-      def fork
-        name[FORK, 1]
-      end
+      def fork = name[FORK, 1]
 
-      def candidates
-        [name, fork].compact
-      end
+      def candidates = [name, fork].compact
 
-      def base
-        name.sub(FORK, '')
-      end
+      def base = name.sub(FORK, '')
 
       def home
         File.realpath(@input['cwd'].to_s)
@@ -51,20 +52,18 @@ module Dude
       end
 
       def indexed(candidates, root = home)
-        entry = table(root).entry(candidates)
+        entry = table(root).entry(candidates) if root
         File.expand_path(entry.strip, root) if entry
       end
 
-      def indexed_key(root = home)
-        table(root).key(candidates)
-      end
+      def indexed_key(root = home) = table(root).key(candidates)
 
-      def line(key, root = home)
-        table(root).line(key)
-      end
+      def line(key, root = home) = table(root).line(key)
 
       def parent
-        return unless fork && home
+        return unless fork
+        return folder if folder
+        return if listed? || !home
         return owner unless base.include?('.')
 
         idol_home if File.directory?(idol_home)
@@ -73,8 +72,14 @@ module Dude
       def silo_dir
         return if fork || base.empty?
 
-        dir = [full_home, idol_home, user_idol_home].find { |path| silo?(path) }
-        File.realpath(dir) if dir
+        dir = folder || (silo_homes.find { |path| silo?(path) } unless listed?)
+        location.real(dir) if dir
+      end
+
+      def don_local
+        return if fork || base.empty? || listed?
+
+        File.join(home, ROOT) if Dom::Don.new(home).name == base
       end
 
       def owner
@@ -85,6 +90,10 @@ module Dude
       end
 
       private
+
+      def folder = Folder.new(name).path
+
+      def listed? = Folder.new(name).listed?
 
       def owner_dir
         [
@@ -97,12 +106,16 @@ module Dude
         File.join(home, '.claude', 'silos', self.class.silo(name))
       end
 
-      def user_idol_home
-        File.join(Dir.home, '.claude', 'silos', self.class.silo(name))
+      def silo_homes
+        [
+          File.join(home, '.claude', 'silos', base), idol_home,
+          File.join(Dir.home, '.claude', 'silos', self.class.silo(name))
+        ]
       end
 
       def locate
-        owner_index || indexed([name]) || fork_local || don_local || idol_local
+        owner_index || indexed([name], root) || fork_local ||
+          don_local || idol_local
       end
 
       def owner_index
@@ -113,18 +126,8 @@ module Dude
         File.join(parent, "CLAUDE.local.#{fork}.md") if parent
       end
 
-      def don_local
-        return if fork || base.empty?
-
-        File.join(home, ROOT) if Dom::Don.new(home).name == base
-      end
-
       def idol_local
         File.join(silo_dir, ROOT) if silo_dir
-      end
-
-      def full_home
-        File.join(home, '.claude', 'silos', base)
       end
 
       def silo?(dir)

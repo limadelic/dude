@@ -7,5 +7,8 @@
       "type": "silo"
     }
   },
-  "doms": {}
+  "doms": {
+    "ant": { "label": "🐜 ant", "path": "~/ant" },
+    "bee": { "label": "🐝 bee", "path": "~/bee" }
+  }
 }

@@ -26,7 +26,7 @@ module Dude
       end
 
       def fork_row
-        owner = @resolver.owner
+        owner = @resolver.parent
         return [] unless owner && @resolver.fork && missing_row?(owner)
 
         file = File.join(owner, Resolver::ROOT)
