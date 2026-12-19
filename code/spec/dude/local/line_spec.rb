@@ -310,4 +310,40 @@ describe Dude::Local::Line do
       expect(Dude::Local::Asks).not_to have_received(:new)
     end
   end
+
+  context 'when the own local fails eli on startup or resume' do
+    let(:asks) { double('asks', call: 'restore text') }
+
+    before do
+      session('silo')
+      write("#{cwd}/CLAUDE.local.md", "rules\n")
+      allow(Dude::Local::Asks).to receive(:new).and_return(asks)
+      allow_any_instance_of(Dude::Local::Resolver)
+        .to receive(:owned_path).and_return("#{cwd}/CLAUDE.local.md")
+      allow(eli).to receive(:call).and_return('hit:3 bad')
+      allow(eli).to receive(:hits).and_return(['hit:3 bad'])
+    end
+
+    context 'when the source is startup' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'startup' }
+      end
+
+      it 'prints no fix order' do
+        expect(line).not_to include('Fix your local now')
+      end
+    end
+
+    context 'when the source is resume' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'resume' }
+      end
+
+      it 'prints the block and the eli lines without the restore' do
+        expect(line).to eq(
+          "Your local: #{cwd}/CLAUDE.local.md.\n#{rules}\nhit:3 bad"
+        )
+      end
+    end
+  end
 end
