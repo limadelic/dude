@@ -43,17 +43,15 @@ describe Dude::Silo::Eli do
   end
 
   describe '#hits' do
-    let(:lines) { ["#{path}:3 rule-x bad line"] }
-
-    it 'is the lines of eli when it finds hits' do
-      expect(sut.hits).to eq(lines)
+    it 'has no hits when eli finds none' do
+      expect(sut.hits).to eq([])
     end
 
-    context 'when eli finds no hits' do
-      let(:lines) { [] }
+    context 'when eli finds hits' do
+      let(:lines) { ["#{path}:3 rule-x bad line"] }
 
-      it 'has no hits' do
-        expect(sut.hits).to eq([])
+      it 'is the lines of eli when it finds hits' do
+        expect(sut.hits).to eq(lines)
       end
     end
 
