@@ -22,6 +22,11 @@ describe Dude::StatusLine::Runner do
   end
 
   describe 'Structure and order' do
+    before do
+      allow_any_instance_of(Dude::Transcript::ScannerSpawner)
+        .to receive(:spawn)
+    end
+
     it 'includes brain context section' do
       output = capture_output { sut.run }
 

@@ -10,6 +10,10 @@ describe Dude::StatusLine::SunBand do
 
   ScannerSpawner = Dude::Transcript::ScannerSpawner
 
+  before do
+    allow_any_instance_of(ScannerSpawner).to receive(:spawn)
+  end
+
   context 'when no session_name, customTitle, or agentName' do
     let(:session_data) { {} }
     let(:sut) do

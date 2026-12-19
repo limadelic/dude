@@ -113,6 +113,11 @@ describe Dude::StatusLine::WeekBand do
   end
 
   context 'when only 1 active silo in 7d' do
+    before do
+      allow_any_instance_of(Dude::Transcript::ScannerSpawner)
+        .to receive(:spawn)
+    end
+
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
