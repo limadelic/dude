@@ -128,7 +128,7 @@ describe Dude::Helpers::Cli do
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
     let(:dom_usage) do
-      'dom NAME [sort|fork ARG] [silo NAME] [<type>s [GLOB]] [nags|loops]'
+      'dom NAME [sort] [silo NAME] [<type>s [GLOB]] [nags|loops]'
     end
 
     before do
@@ -161,6 +161,43 @@ describe Dude::Helpers::Cli do
 
       it 'runs the sort' do
         expect { sut.invoke(:dom, %w[sancho sort]) }.not_to raise_error
+      end
+    end
+
+    context 'when the action is fork' do
+      before do
+        dont_allow(Dude::Dom::Fork).new
+        dont_allow(File).write
+      end
+
+      it 'prints the usage for fork with a name' do
+        expect do
+          expect { sut.invoke(:dom, %w[sancho fork wren]) }.to(
+            raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          )
+        end.to output("Usage: dude #{dom_usage}\n").to_stderr
+      end
+
+      it 'prints the usage for fork alone' do
+        expect do
+          expect { sut.invoke(:dom, %w[sancho fork]) }.to(
+            raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          )
+        end.to output("Usage: dude #{dom_usage}\n").to_stderr
+      end
+
+      it 'prints the usage for a fork name of more words' do
+        expect do
+          expect { sut.invoke(:dom, %w[sancho fork wren dew]) }.to(
+            raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          )
+        end.to output("Usage: dude #{dom_usage}\n").to_stderr
       end
     end
 

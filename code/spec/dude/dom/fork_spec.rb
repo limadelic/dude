@@ -1,6 +1,5 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dom/fork'
-require_relative '../../../lib/dude/helpers/cli'
 
 describe Dude::Dom::Fork do
   include RR::DSL
@@ -149,21 +148,5 @@ describe Dude::Dom::Fork do
         sut.call
       }.to raise_error(Dude::Dom::Unknown, 'dom error: no job named nobody')
     end
-  end
-end
-
-describe Dude::Helpers::DomCommand do
-  include RR::DSL
-
-  let(:sut) { described_class.new }
-  let(:fork_call) { Object.new }
-
-  before do
-    stub(Dude::Dom::Fork).new('rec', 'fandango') { fork_call }
-  end
-
-  it 'runs the fork for the named dom and job' do
-    mock(fork_call).call
-    sut.dom('rec', 'fork', 'fandango')
   end
 end

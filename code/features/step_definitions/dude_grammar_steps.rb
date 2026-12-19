@@ -1,9 +1,15 @@
 require 'open3'
 require_relative '../support/compact_write'
 require_relative '../support/dude_grammar'
+require_relative '../support/folder_run'
+require_relative '../support/order_check'
+require_relative '../support/sessions_check'
 
 World(DudeGrammar)
 World(CompactWrite)
+World(SessionsCheck)
+World(OrderCheck)
+World(FolderRun)
 
 When(/^the model replies$/) do |table|
   write_model_reply(table.raw)
@@ -15,6 +21,18 @@ end
 
 Then(/^the local "([^"]+)" is unchanged$/) do |path|
   local_unchanged(path)
+end
+
+Given(/^the sessions are saved$/) do
+  remember_sessions
+end
+
+Then(/^the sessions are unchanged$/) do
+  sessions_unchanged
+end
+
+Given(/^in the folder "([^"]+)"$/) do |name|
+  enter_folder(name)
 end
 
 When(/^> dude (.+)$/) do |args, *rest|
@@ -38,9 +56,15 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
   raise "Expected local #{expected} in:\n#{plain}" unless found
 end
 
-Before('@roster:folders or @roster:stops or @roster:checked') do
+HOME_ROSTERS = %w[folders stops checked moving].map { |name| "@roster:#{name}" }
+
+Before(HOME_ROSTERS.join(' or ')) do
   files = Dir.glob(File.join(@home, '**', '*.{json,md}'), File::FNM_DOTMATCH)
   files.each do |path|
     File.write(path, File.read(path).gsub('$HOME', File.realpath(@home)))
   end
+end
+
+Then(/^the rows come in this order$/) do |table|
+  order_check(table)
 end

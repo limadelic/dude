@@ -1,7 +1,6 @@
 require 'thor'
 require 'json'
 require_relative '../dom/sort'
-require_relative '../dom/fork'
 require_relative '../dom/list'
 require_relative '../silo/list'
 require_relative '../loops/list'
@@ -105,7 +104,6 @@ module Dude
       desc "dom NAME [ACTION] [ARG]", "Run an action on a dom"
       def dom(name, *words)
         return Dude::Dom::Sort.new(name).call if words.first == "sort"
-        return Dude::Dom::Fork.new(name, words[1]).call if words.first == "fork"
 
         Dude::Helpers::Selection.new('dom', ['dom', name, *words], Dude::Helpers.registry).call
       rescue Dude::Dom::Unknown => e

@@ -1,4 +1,5 @@
 require_relative 'claude_stub_helpers'
+require_relative 'paint_check'
 require 'bundler'
 require 'digest'
 require 'fileutils'
@@ -14,7 +15,7 @@ module DudeGrammar
   EXIT = /\Aexit (\d+)\z/
   NEGATIVE = /\A\((.+)\)\z/
   STRUCK = /\A~(.+)\z/
-
+  include PaintCheck
   include ClaudeStubHelpers
 
   def roster_setup(name)
@@ -35,7 +36,8 @@ module DudeGrammar
     raise 'no @roster tag: refusing to run on the real home' unless @home
 
     env = { 'HOME' => @home }
-    @output, status = Open3.capture2e(env, 'zsh', '-lic', "dude #{args}")
+    shell = ['zsh', '-lic', "dude #{args}"]
+    @output, status = Open3.capture2e(env, *shell, chdir: @folder || Dir.pwd)
     @status = status.exitstatus
   end
 
@@ -54,6 +56,7 @@ module DudeGrammar
   def pair_check(first, second)
     negative = first[NEGATIVE, 1]
     return absent_check(negative) if negative && second.empty?
+    return paint_check(first, second) if paint?(second)
 
     line_check(first, second)
   end

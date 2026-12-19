@@ -15,7 +15,7 @@ module Dude
       FILTERS = SOURCES.keys
 
       SYNTAX = {
-        'dom' => 'dom NAME [sort|fork ARG] [silo NAME] ' \
+        'dom' => 'dom NAME [sort] [silo NAME] ' \
                  "[<type>s [GLOB]] [#{FILTERS.join('|')}]",
         'silos' => 'silos [GLOB] [dom NAME] [silo NAME] ' \
                    "[<type>s [GLOB]] [#{FILTERS.join('|')}]",
