@@ -72,28 +72,6 @@ describe Dude::Silo::Parentage do
     end
   end
 
-  describe '#matches?' do
-    it 'keeps any silo when no type and no forks are asked' do
-      expect(sut.matches?('oak', nil, false)).to be true
-    end
-
-    it 'keeps a fork of the asked type' do
-      expect(sut.matches?('cedar ⑂ kid', 'idol', false)).to be true
-    end
-
-    it 'leaves out a silo of another type' do
-      expect(sut.matches?('oak', 'idol', false)).to be false
-    end
-
-    it 'leaves out a silo that is not a fork when forks are asked' do
-      expect(sut.matches?('oak', nil, true)).to be false
-    end
-
-    it 'keeps a fork of any type when only forks are asked' do
-      expect(sut.matches?('oak ⑂ sprout', nil, true)).to be true
-    end
-  end
-
   describe '#named?' do
     let(:roster) do
       super().merge(

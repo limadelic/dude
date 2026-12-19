@@ -21,10 +21,6 @@ module Dude
         @roster.dig(parent(name) || name, 'type')
       end
 
-      def matches?(name, type, forks)
-        (!forks || fork?(name)) && (type.nil? || kind(name) == type)
-      end
-
       def named?(name, query, forks)
         owner = parent(name) || name
         fork?(name) == forks &&
