@@ -61,6 +61,15 @@ describe Dude::Local::Merge do
       end
     end
 
+    context 'when a second word at the same time is over the budget' do
+      let(:second) { { time: first[:time], text: 'tidewater at noon' } }
+      let(:budget) { first_row.length + 1 + 20 }
+
+      it 'gives the first word, then the second cut to the rest' do
+        expect(sut.rows(budget)).to eq([first_row, 'Jan 6 9:00 AM tidew'])
+      end
+    end
+
     context 'when there is no transcript' do
       let(:transcript) { nil }
 

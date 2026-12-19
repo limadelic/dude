@@ -7,7 +7,7 @@ describe Dude::Local::Marker do
 
   let(:sut) { described_class.new(cache) }
   let(:cache) { '/zorb/session.clean.json' }
-  let(:temp) { '/zorb/session.clean.json.tmp' }
+  let(:temp) { "/zorb/session.clean.json.#{Process.pid}.tmp" }
   let(:merged) { '2035-01-05T12:00:00.000Z' }
   let(:default) { '2026-12-19T19:16:12.262Z' }
   let(:text) { JSON.generate('merged' => merged, 'id-1' => 'ship') }

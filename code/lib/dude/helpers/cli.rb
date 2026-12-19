@@ -198,6 +198,7 @@ module Dude
         local = Dude::Local::Line.new(data, claude_home)
         text = local.call
         puts text unless text.to_s.empty?
+        $stdout.flush
         local.mark
       end
 

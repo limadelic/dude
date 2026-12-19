@@ -18,24 +18,24 @@ module Dude
       def call
         return [] unless File.file?(@path)
 
-        unpaired = []
-        ordered.each_with_object([]) do |word, kept|
-          kept << word unless repeat?(unpaired, word)
+        pending = Hash.new { |hash, text| hash[text] = [] }
+        ordered.each_with_object([]) do |(at, word), kept|
+          kept << word unless repeat?(pending[word[:text]], at, word)
         end
       end
 
       private
 
       def ordered
-        entries.sort_by.with_index do |word, index|
-          [Time.parse(word[:time]), index]
+        entries.sort_by.with_index do |(at, _), index|
+          [at, index]
         end
       end
 
       def entries
         File.foreach(@path).each_with_object([]) do |line, words|
-          word = entry(parse(line))
-          words << word if word
+          found = entry(parse(line))
+          words << found if found
         end
       end
 
@@ -100,9 +100,10 @@ module Dude
       end
 
       def word(row, text, source)
-        return if text.empty? || moment(row['timestamp']).nil?
+        at = moment(row['timestamp'])
+        return if text.empty? || at.nil?
 
-        { time: row['timestamp'], text: text, source: source }
+        [at, { time: row['timestamp'], text: text, source: source }]
       end
 
       def moment(value)
@@ -111,22 +112,15 @@ module Dude
         nil
       end
 
-      def repeat?(unpaired, word)
-        twin = unpaired.index { |earlier| twins?(earlier, word) }
-        twin ? unpaired.delete_at(twin) : unpaired << word
+      def repeat?(unpaired, at, word)
+        unpaired.shift while unpaired.any? && at - unpaired.first[0] > WINDOW
+        twin = unpaired.index { |earlier| twins?(earlier, at, word) }
+        twin ? unpaired.delete_at(twin) : unpaired << [at, word]
         !twin.nil?
       end
 
-      def twins?(earlier, word)
-        same?(earlier, word) && within?(earlier, word)
-      end
-
-      def same?(earlier, word)
-        earlier[:text] == word[:text] && earlier[:source] != word[:source]
-      end
-
-      def within?(earlier, word)
-        Time.parse(word[:time]) - Time.parse(earlier[:time]) <= WINDOW
+      def twins?(earlier, at, word)
+        earlier[1][:source] != word[:source] && at - earlier[0] <= WINDOW
       end
     end
   end

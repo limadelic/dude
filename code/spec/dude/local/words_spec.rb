@@ -367,6 +367,17 @@ describe Dude::Local::Words do
       end
     end
 
+    context 'when one typed word has two queued twins' do
+      let(:last_later) { '2026-12-01T10:00:40.000Z' }
+      let(:rows) do
+        [typed(words), queued(words, at: later), queued(words, at: last_later)]
+      end
+
+      it 'takes out one twin only and keeps the second queued word' do
+        expect(sut.call).to eq([entry, queued_entry.merge(time: last_later)])
+      end
+    end
+
     context 'when the same words are queued twice within the window' do
       let(:rows) { [queued(words), queued(words, at: later)] }
 

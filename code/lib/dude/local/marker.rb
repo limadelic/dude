@@ -22,7 +22,7 @@ module Dude
       end
 
       def write(time)
-        temp = "#{@cache}.tmp"
+        temp = "#{@cache}.#{Process.pid}.tmp"
         File.write(temp, JSON.generate(data.merge(KEY => stamp(time))))
         File.rename(temp, @cache)
       rescue SystemCallError
