@@ -10,9 +10,6 @@ describe 'Runner spend_section integration' do
   before do
     allow_any_instance_of(Dude::Transcript::ScannerSpawner)
       .to receive(:spawn)
-  end
-
-  before do
     stub(Dude::StatusLine::Dudes).new(anything, anything, anything, anything) { dudes_instance }
     stub(dudes_instance).write_status { nil }
     stub(dudes_instance).to_s { '' }
