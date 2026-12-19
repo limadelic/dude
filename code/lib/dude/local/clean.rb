@@ -1,6 +1,7 @@
 require 'json'
 require 'open3'
 require 'timeout'
+require_relative 'marker'
 require_relative 'minion'
 require_relative 'prompt'
 
@@ -104,7 +105,9 @@ module Dude
 
       def read
         data = JSON.parse(File.read(@path))
-        data.is_a?(Hash) ? data.transform_values { |value| entry(value) } : {}
+        return {} unless data.is_a?(Hash)
+
+        data.transform_values { |value| entry(value) }
       rescue JSON::ParserError, SystemCallError
         {}
       end
@@ -115,7 +118,10 @@ module Dude
 
       def save(cache, learned)
         stored = learned.reject { |uuid, _| uuid.empty? }
-        File.write(@path, JSON.generate(cache.merge(stored))) if stored.any?
+        kept = Marker.new(@path).kept
+        return unless stored.any?
+
+        File.write(@path, JSON.generate(cache.merge(stored).merge(kept)))
       end
     end
   end

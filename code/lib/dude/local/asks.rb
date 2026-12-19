@@ -1,5 +1,6 @@
 require_relative 'agents'
 require_relative 'clean'
+require_relative 'merge'
 require_relative 'minion'
 require_relative 'resolver'
 require_relative 'restore'
@@ -26,8 +27,14 @@ module Dude
 
       def restore
         own = local
-        asks = Transcript.new(path: path).asks
-        Restore.new(Riley.new(own), asks, clean(own), own)
+        Restore.new(Riley.new(own), old_asks, clean(own), own)
+      end
+
+      def old_asks
+        fresh = Merge.new(path).fresh_times
+        Transcript.new(path: path).asks.reject do |ask|
+          fresh.include?(ask.time)
+        end
       end
 
       def clean(own)

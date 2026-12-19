@@ -1,10 +1,11 @@
 require_relative 'clean'
+require_relative 'size'
+require_relative 'stamp'
 
 module Dude
   module Local
     class Restore
       HEADER = "The human's own words before this compaction, newest last:"
-      MONTHS = %w[Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec]
       LIMIT = 10_000
       NEWLINE = "\n"
       MISSING = 'no local'
@@ -17,7 +18,7 @@ module Dude
       end
 
       def call
-        budget = LIMIT - units(head.join(NEWLINE))
+        budget = LIMIT - Size.of(head.join(NEWLINE))
         entries = within(newest_entries, budget).reverse
         body = tidy(entries, budget)
         head + body
@@ -39,7 +40,7 @@ module Dude
 
         return cleaned if cleaned.sum { |row| cost(row) } <= budget
 
-        [cut(cleaned.join(NEWLINE), budget)].reject(&:empty?)
+        [Size.cut(cleaned.join(NEWLINE), budget)].reject(&:empty?)
       end
 
       def newest_entries
@@ -51,39 +52,16 @@ module Dude
         kept = entries.take_while { |(_, row)| (used += cost(row)) <= budget }
         return kept if kept.any? || entries.empty?
 
-        text = cut(entries.first.last, budget - 1)
+        text = Size.cut(entries.first.last, budget - 1)
         text.empty? ? [] : [[nil, text]]
       end
 
       def cost(row)
-        units(row) + 1
-      end
-
-      def cut(text, limit)
-        used = 0
-        text.each_char.take_while { |char| (used += width(char)) <= limit }.join
-      end
-
-      def units(text)
-        text.each_char.sum { |char| width(char) }
-      end
-
-      def width(char)
-        char.ord > 0xFFFF ? 2 : 1
+        Size.of(row) + 1
       end
 
       def row(ask)
-        "#{stamp(ask.time.localtime)} #{ask.text}"
-      end
-
-      def stamp(time)
-        "#{MONTHS[time.month - 1]} #{time.day} #{clock(time)}"
-      end
-
-      def clock(time)
-        hour = time.hour % 12
-        hour = 12 if hour.zero?
-        format('%d:%02d %s', hour, time.min, time.hour < 12 ? 'AM' : 'PM')
+        "#{Stamp.new(ask.time.localtime).call} #{ask.text}"
       end
     end
   end

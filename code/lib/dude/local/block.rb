@@ -1,21 +1,29 @@
 require_relative '../silo/eli'
 require_relative 'index'
 require_relative 'resolver'
+require_relative 'restore'
+require_relative 'size'
 require_relative 'text'
 
 module Dude
   module Local
     class Block
       PARENT = "Your parent's local is not yours."
+      FIX_ORDER = 'Fix your local now. Keep the meaning of each ruling that ' \
+        'still holds; cut one that is done or replaced by a newer one.'
+      MERGE_ORDER = 'Your minion merges these new words into your local now. ' \
+        'Keep every ruling that they do not end. Write clean words, with no ' \
+        'swearing.'
+      NEWLINE = "\n"
 
       def initialize(input, claude)
         @resolver = Resolver.new(input, claude)
       end
 
-      def call(fix: false)
+      def call(fix: false, merge: nil)
         return unless @resolver.root
 
-        [line(fix), forks].compact.join("\n")
+        [line(fix, merge), forks].compact.join("\n")
       end
 
       def path
@@ -31,18 +39,31 @@ module Dude
 
       private
 
-      def line(fix)
+      def line(fix, merge)
         return missing unless path && (File.exist?(path) || silo_file?)
-        return with_fix if fix && owned?
+        return with_fix(merge) if fix && owned?
 
-        [sentence, rules, lint].compact.join("\n")
+        [sentence, *merged(merge, [sentence]), rules, lint].compact.join("\n")
       end
 
-      def with_fix = [sentence, fix_order, lint, rules].compact.join("\n")
+      def with_fix(merge)
+        order = merged(merge, [sentence, FIX_ORDER])
+        [sentence, fix_order(order), *order, lint, rules].compact.join("\n")
+      end
 
-      def fix_order
-        "Fix your local now. Keep the meaning of each ruling that still " \
-          "holds; cut one that is done or replaced by a newer one. #{finish}"
+      def fix_order(order)
+        return FIX_ORDER if order
+
+        "#{FIX_ORDER} #{finish}"
+      end
+
+      def merged(merge, head)
+        return unless merge
+
+        order = "#{MERGE_ORDER} #{finish}"
+        room = Restore::LIMIT - Size.of([*head, order].join(NEWLINE))
+        rows = merge.rows(room)
+        [order, *rows] unless rows.empty?
       end
 
       def finish

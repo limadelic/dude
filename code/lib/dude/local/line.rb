@@ -1,5 +1,6 @@
 require_relative 'asks'
 require_relative 'block'
+require_relative 'merge'
 require_relative 'warnings'
 
 module Dude
@@ -23,6 +24,10 @@ module Dude
           .compact.join("\n")
       end
 
+      def mark
+        @merge&.mark
+      end
+
       private
 
       def prompt
@@ -30,8 +35,9 @@ module Dude
       end
 
       def compact
+        @merge = Merge.new(@input['transcript_path'])
         [
-          @block.call(fix: true), *@warnings.call,
+          @block.call(fix: true, merge: @merge), *@warnings.call,
           @block.own_text, Asks.new(@input, @claude).call
         ].compact.reject(&:empty?).join("\n")
       end

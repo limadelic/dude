@@ -110,6 +110,16 @@ describe Dude::Local::Clean do
       end
     end
 
+    context 'when the cache file holds the merged time' do
+      let(:merged) { '2035-01-05T12:00:00.000Z' }
+      let(:cache) { { 'merged' => merged } }
+
+      it 'keeps the merged time as it is in the cache file' do
+        sut.call(entries)
+        expect(written.last).to include('merged' => merged)
+      end
+    end
+
     context 'when every ask is cached' do
       let(:cache) { { first_id => first_entry, second_id => second_entry } }
 

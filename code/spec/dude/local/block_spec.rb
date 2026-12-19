@@ -409,4 +409,66 @@ describe Dude::Local::Block do
       end
     end
   end
+
+  describe 'merge order' do
+    let(:owned) { "#{cwd}/CLAUDE.local.md" }
+    let(:merge) { double('merge', rows: rows) }
+    let(:rows) { ['Jan 6 9:00 AM sale at nune'] }
+    let(:sentence) { "Your local: #{cwd}/CLAUDE.local.md." }
+    let(:order) do
+      "#{described_class::MERGE_ORDER} " \
+        "Then run `eli #{owned}` until it passes. " \
+        'Say nothing to the human about it.'
+    end
+
+    before do
+      session('silo')
+      write(owned, 'x')
+      allow_any_instance_of(Dude::Local::Resolver)
+        .to receive(:owned_path).and_return(owned)
+      allow(eli).to receive(:hits).and_return(['hit:3 bad'])
+    end
+
+    def fixed
+      described_class.new(input, claude).call(fix: true, merge: merge)
+    end
+
+    it 'prints the merge order and the words after the fix order' do
+      expect(fixed).to eq(
+        "#{sentence}\n#{described_class::FIX_ORDER}\n#{order}\n" \
+        "#{rows.first}\nRULES"
+      )
+    end
+
+    it 'prints the finish once' do
+      expect(fixed.scan('Then run').size).to eq(1)
+    end
+
+    it 'gives the rows the room left under the limit' do
+      head = [sentence, described_class::FIX_ORDER, order].join("\n")
+      room = Dude::Local::Restore::LIMIT - Dude::Local::Size.of(head)
+      expect(merge).to receive(:rows).with(room).and_return([])
+      fixed
+    end
+
+    context 'when the merge has no rows' do
+      let(:rows) { [] }
+
+      it 'tells the fix order with its finish' do
+        expect(fixed).to eq(
+          "#{sentence}\n#{described_class::FIX_ORDER} " \
+          "Then run `eli #{owned}` until it passes. " \
+          "Say nothing to the human about it.\nRULES"
+        )
+      end
+    end
+
+    context 'when there is no fix' do
+      it 'prints the merge order after the sentence' do
+        expect(described_class.new(input, claude).call(merge: merge)).to eq(
+          "#{sentence}\n#{order}\n#{rows.first}\nRULES"
+        )
+      end
+    end
+  end
 end

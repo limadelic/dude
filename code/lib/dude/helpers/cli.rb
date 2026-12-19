@@ -179,10 +179,8 @@ module Dude
       desc "line", "Print the local file of this session"
       def line
         data = input
-        text = Dude::Local::Line.new(data, claude_home).call if data
-        puts text unless text.to_s.empty?
-      rescue StandardError
-        nil
+        show(data) if data
+      rescue StandardError then nil
       end
 
       desc "guard", "Block writes to another session's local"
@@ -195,6 +193,13 @@ module Dude
       end
 
       private
+
+      def show(data)
+        local = Dude::Local::Line.new(data, claude_home)
+        text = local.call
+        puts text unless text.to_s.empty?
+        local.mark
+      end
 
       def guarded_refusal
         data = input

@@ -396,4 +396,33 @@ describe Dude::Local::Line do
       end
     end
   end
+
+  context 'when the source is compact and the words are new' do
+    let(:input) do
+      {
+        'session_id' => 'sid', 'cwd' => cwd, 'source' => 'compact',
+        'hook_event_name' => 'SessionStart', 'transcript_path' => 'x.jsonl'
+      }
+    end
+    let(:merge) { double('merge', mark: nil) }
+
+    before do
+      session('silo')
+      allow(Dude::Local::Merge).to receive(:new).and_return(merge)
+      allow(Dude::Local::Asks).to receive(:new)
+        .and_return(double('asks', call: nil))
+    end
+
+    it 'marks the merge' do
+      local = described_class.new(input, claude)
+      local.call
+      local.mark
+      expect(merge).to have_received(:mark)
+    end
+
+    it 'marks nothing before the call' do
+      described_class.new(input, claude).mark
+      expect(merge).not_to have_received(:mark)
+    end
+  end
 end
