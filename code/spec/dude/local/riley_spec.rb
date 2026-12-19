@@ -142,6 +142,46 @@ describe Dude::Local::Riley do
       end
     end
 
+    context 'when an inline code row is in the body' do
+      let(:file) { "## Riley\n```x```\n#{riley}\n## Todo\n" }
+
+      it 'stops the body at the next heading' do
+        expect(sut.line).to eq("```x```\n#{riley}")
+      end
+    end
+
+    context 'when an inline code row is above the riley heading' do
+      let(:file) { "```x```\n## Riley\n#{riley}\n## Todo\n" }
+
+      it 'returns the body' do
+        expect(sut.line).to eq(riley)
+      end
+    end
+
+    context 'when a backtick fence has a backtick after the marks' do
+      let(:file) { "## Riley\n```a`b\n#{riley}\n## Todo\n" }
+
+      it 'opens no fence' do
+        expect(sut.line).to eq("```a`b\n#{riley}")
+      end
+    end
+
+    context 'when a tilde fence has a backtick after the marks' do
+      let(:file) { "## Riley\n~~~a`b\n# x\n~~~\n#{riley}\n## Todo\n" }
+
+      it 'keeps the fenced rows in the body' do
+        expect(sut.line).to eq("~~~a`b\n# x\n~~~\n#{riley}")
+      end
+    end
+
+    context 'when a closing row has trailing spaces' do
+      let(:file) { "## Riley\n```\n# x\n```   \n#{riley}\n## Todo\n" }
+
+      it 'closes the fence' do
+        expect(sut.line).to eq("```\n# x\n```\n#{riley}")
+      end
+    end
+
     context 'when a fence is not closed' do
       let(:file) { "## Riley\n```\n# x\n#{riley}\n" }
 

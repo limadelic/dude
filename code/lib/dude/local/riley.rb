@@ -4,7 +4,7 @@ module Dude
       LINE = /\A(-\s*)?Riley:/i
       HEADING = '## Riley'
       TITLE = /\A#+( |\z)/
-      OPEN = /\A\s*(`{3,}|~{3,})/
+      OPEN = /\A\s*(`{3,}(?!.*`)|~{3,})/
       CLOSE = /\A\s*(`{3,}|~{3,})\s*\z/
 
       def initialize(path)
