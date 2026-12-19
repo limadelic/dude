@@ -1,13 +1,11 @@
 require_relative '../silo/eli'
 require_relative 'index'
 require_relative 'resolver'
-require_relative 'ruling'
 require_relative 'text'
 
 module Dude
   module Local
     class Block
-      KEY = /\A- (#{Ruling::KEY}):/
       PARENT = "Your parent's local is not yours."
 
       def initialize(input, claude)
@@ -29,15 +27,6 @@ module Dude
         return if path == File.join(@resolver.root, Resolver::ROOT)
 
         Text.read(path) if File.file?(path)
-      end
-
-      def keys
-        return unless path && File.file?(path)
-
-        names = Index.new(Text.read(path)).rulings.lines
-          .filter_map { |text| text[KEY, 1] }
-        names = names.reject { |name| name.casecmp?('riley') }.uniq
-        "keys: #{names.join(', ')}" if names.any?
       end
 
       private

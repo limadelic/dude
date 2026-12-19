@@ -58,8 +58,58 @@ describe Dude::Local::Line do
       )
     end
 
-    it 'prints the keys in one line right after the block' do
-      expect(line.split("\n")[2]).to eq("keys: dude local, rulings")
+    it 'prints no keys line' do
+      expect(line).to eq("Your local: #{cwd}/CLAUDE.local.md.\n#{rules}")
+    end
+
+    context 'when the source is startup' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'startup' }
+      end
+
+      it 'prints no keys line' do
+        expect(line).to eq("Your local: #{cwd}/CLAUDE.local.md.\n#{rules}")
+      end
+    end
+
+    context 'when the source is resume' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'resume' }
+      end
+
+      it 'prints no keys line' do
+        expect(line).to eq("Your local: #{cwd}/CLAUDE.local.md.\n#{rules}")
+      end
+    end
+
+    context 'when the source is clear' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'clear' }
+      end
+
+      it 'prints no keys line' do
+        expect(line).to eq("Your local: #{cwd}/CLAUDE.local.md.\n#{rules}")
+      end
+    end
+
+    context 'when the source is compact' do
+      let(:input) do
+        {
+          'session_id' => 'sid', 'cwd' => cwd, 'source' => 'compact',
+          'hook_event_name' => 'SessionStart'
+        }
+      end
+
+      before do
+        allow(Dude::Local::Asks).to receive(:new)
+          .and_return(double('asks', call: 'restore text'))
+      end
+
+      it 'prints no keys line before the restore' do
+        expect(line).to eq(
+          "Your local: #{cwd}/CLAUDE.local.md.\n#{rules}\nrestore text"
+        )
+      end
     end
   end
 

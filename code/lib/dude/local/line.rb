@@ -19,7 +19,7 @@ module Dude
         return prompt if @input['hook_event_name'] == PROMPT
         return compact if @input['source'] == COMPACT
 
-        [@block.call, @block.keys, *@warnings.call, @block.own_text]
+        [@block.call, *@warnings.call, @block.own_text]
           .compact.join("\n")
       end
 
@@ -31,7 +31,7 @@ module Dude
 
       def compact
         [
-          @block.call(fix: true), @block.keys, *@warnings.call,
+          @block.call(fix: true), *@warnings.call,
           @block.own_text, Asks.new(@input, @claude).call
         ].compact.reject(&:empty?).join("\n")
       end
