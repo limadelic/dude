@@ -7,19 +7,20 @@ module Dude
     end
 
     def self.check(profile, file)
-      run_eli('--profile', profile, file)
+      run_eli('--profile', profile, file, clean: [])
     end
 
-    def self.run_eli(*args)
-      capture(*args)
+    def self.run_eli(*args, **opts)
+      capture(*args, **opts)
     rescue Errno::ENOENT
       ['eli: not found']
     rescue SystemCallError => e
       ["eli: #{e.message}"]
     end
 
-    def self.capture(*args)
+    def self.capture(*args, clean: nil)
       out, err, status = Open3.capture3('eli', *args)
+      return clean if clean && status.exitstatus == 0
       return out.lines(chomp: true) if [0, 1].include?(status.exitstatus)
 
       ["eli: #{reason(err, status)}"]

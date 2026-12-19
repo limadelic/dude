@@ -55,13 +55,21 @@ describe Dude::Eli do
       expect(described_class.check(profile, file)).to eq([])
     end
 
+    context 'when eli exits 0 and says the file is clean' do
+      let(:out) { "#{file} is clean\n" }
+
+      it 'returns no lines' do
+        expect(described_class.check(profile, file)).to eq([])
+      end
+    end
+
     context 'when eli exits 1 with hits' do
       let(:exit_code) { 1 }
-      let(:out) { "#{file}:3 rule-x bad line\n#{file}:9 rule-y bad line\n" }
+      let(:out) { "#{file}:3 plum/pit too ripe\n#{file}:9 fig/jam too sweet\n" }
 
       it 'returns the hits as lines' do
         expect(described_class.check(profile, file)).to eq(
-          ["#{file}:3 rule-x bad line", "#{file}:9 rule-y bad line"]
+          ["#{file}:3 plum/pit too ripe", "#{file}:9 fig/jam too sweet"]
         )
       end
     end
