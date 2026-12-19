@@ -6,11 +6,8 @@ describe Dude::Local::Riley do
 
   let(:sut) { described_class.new(path) }
   let(:path) { '/proj/CLAUDE.local.md' }
-  let(:riley) { '- Riley: blorp' }
-  let(:lowercase_riley) { '- riley: blorp' }
-  let(:bare_riley) { 'Riley: blorp' }
-  let(:tight_riley) { '-Riley: blorp' }
-  let(:file) { "notes\n#{riley}\n" }
+  let(:riley) { '- riley: blorp' }
+  let(:file) { "## Riley\n#{riley}\n## Todo\n- todo: x\n" }
 
   before do
     stub(File).read(path) { file }
@@ -18,7 +15,7 @@ describe Dude::Local::Riley do
 
   describe '#line' do
     context 'when a local is found' do
-      it 'returns the riley line of that local' do
+      it 'returns the body under the riley heading' do
         expect(sut.line).to eq(riley)
       end
     end
@@ -41,48 +38,112 @@ describe Dude::Local::Riley do
       end
     end
 
-    context 'when the riley line has trailing spaces' do
-      let(:file) { "#{riley}   \n" }
+    context 'when the body has more than one row' do
+      let(:file) { "## Riley\n- a: 1\n- b: 2\n## Todo\n" }
 
-      it 'returns the line stripped' do
+      it 'returns the rows as they are' do
+        expect(sut.line).to eq("- a: 1\n- b: 2")
+      end
+    end
+
+    context 'when the riley heading has trailing spaces' do
+      let(:file) { "## Riley   \n#{riley}\n## Todo\n" }
+
+      it 'returns the body' do
         expect(sut.line).to eq(riley)
       end
     end
 
-    context 'when riley is not at the start of a line' do
-      let(:file) { "notes - Riley: x\n" }
+    context 'when the local has CRLF line endings' do
+      let(:file) { "## Riley\r\n#{riley}\r\n## Todo\r\n" }
+
+      it 'returns the body without carriage returns' do
+        expect(sut.line).to eq(riley)
+      end
+    end
+
+    context 'when the heading is another case' do
+      let(:file) { "## riley\n#{riley}\n" }
 
       it 'returns nil' do
         expect(sut.line).to be_nil
       end
     end
 
-    context 'when the riley tag is lowercase' do
-      let(:file) { "#{lowercase_riley}\n" }
+    context 'when the heading is level 1' do
+      let(:file) { "# Riley\n#{riley}\n" }
 
-      it 'returns the line' do
-        expect(sut.line).to eq(lowercase_riley)
+      it 'returns nil' do
+        expect(sut.line).to be_nil
       end
     end
 
-    context 'when the riley line has no dash' do
-      let(:file) { "notes\n#{bare_riley}\n" }
+    context 'when the heading is level 3' do
+      let(:file) { "### Riley\n#{riley}\n" }
 
-      it 'returns the line' do
-        expect(sut.line).to eq(bare_riley)
+      it 'returns nil' do
+        expect(sut.line).to be_nil
       end
     end
 
-    context 'when the riley line has no space after the dash' do
-      let(:file) { "#{tight_riley}\n" }
+    context 'when a level 1 heading follows the body' do
+      let(:file) { "## Riley\n#{riley}\n# Other\n- other: y\n" }
 
-      it 'returns the line' do
-        expect(sut.line).to eq(tight_riley)
+      it 'stops the body there' do
+        expect(sut.line).to eq(riley)
       end
     end
 
-    context 'when the local has no riley line' do
-      let(:file) { "notes\nnothing here" }
+    context 'when a level 3 heading follows the body' do
+      let(:file) { "## Riley\n#{riley}\n### Notes\n- note: z\n" }
+
+      it 'stops the body there' do
+        expect(sut.line).to eq(riley)
+      end
+    end
+
+    context 'when a # row is inside a code fence' do
+      let(:file) { "## Riley\n```\n# not a heading\n```\n#{riley}\n## Todo\n" }
+
+      it 'keeps the fenced rows in the body' do
+        expect(sut.line).to eq("```\n# not a heading\n```\n#{riley}")
+      end
+    end
+
+    context 'when the body has blank lines at its edges' do
+      let(:file) { "## Riley\n\n#{riley}\n\n## Todo\n" }
+
+      it 'returns the body without the blank edges' do
+        expect(sut.line).to eq(riley)
+      end
+    end
+
+    context 'when riley is the last section' do
+      let(:file) { "## Todo\n- todo: x\n## Riley\n#{riley}\n" }
+
+      it 'returns the body' do
+        expect(sut.line).to eq(riley)
+      end
+    end
+
+    context 'when the riley section is absent' do
+      let(:file) { "notes\n## Todo\n- todo: x\n" }
+
+      it 'returns nil' do
+        expect(sut.line).to be_nil
+      end
+    end
+
+    context 'when the riley section is empty' do
+      let(:file) { "## Riley\n\n\n## Todo\n" }
+
+      it 'returns nil' do
+        expect(sut.line).to be_nil
+      end
+    end
+
+    context 'when the local has only the old riley line' do
+      let(:file) { "Riley: blorp\n" }
 
       it 'returns nil' do
         expect(sut.line).to be_nil
