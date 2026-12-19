@@ -1,4 +1,5 @@
 require_relative '../silo/eli'
+require_relative 'check'
 require_relative 'index'
 require_relative 'resolver'
 require_relative 'ruling'
@@ -14,10 +15,10 @@ module Dude
         @resolver = Resolver.new(input, claude)
       end
 
-      def call
+      def call(fix: false)
         return unless @resolver.root
 
-        [line, forks].compact.join("\n")
+        [line(fix), forks].compact.join("\n")
       end
 
       def path
@@ -42,11 +43,28 @@ module Dude
 
       private
 
-      def line
+      def line(fix)
         return missing unless path && (File.exist?(path) || silo_file?)
+        return with_fix if fix && owned?
 
-        [sentence, Silo::Eli.rules.chomp, lint].compact.join("\n")
+        [sentence, rules, lint].compact.join("\n")
       end
+
+      def with_fix = [sentence, Check::FIX, lint, rules].compact.join("\n")
+
+      def owned?
+        @resolver.owned_path && hits.any?
+      end
+
+      def rules = Silo::Eli.rules.chomp
+
+      def hits
+        return [] unless File.file?(path)
+
+        eli.hits
+      end
+
+      def eli = @eli ||= Silo::Eli.new(path)
 
       def sentence
         head = "Your local: #{path}#{state}"
@@ -58,7 +76,7 @@ module Dude
       def lint
         return unless File.file?(path)
 
-        result = Silo::Eli.new(path).call.chomp
+        result = eli.call.chomp
         result unless result == Silo::Eli::OK
       end
 

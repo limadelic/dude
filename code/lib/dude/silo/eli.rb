@@ -22,16 +22,18 @@ module Dude
       end
 
       def call
-        lines = Dude::Eli.check(PROFILE, @path)
-        return OK if lines.empty?
+        return OK if checked.empty?
 
-        self.class.text(lines)
+        self.class.text(checked)
       end
 
       def hits
-        lines = Dude::Eli.check(PROFILE, @path)
-        lines.reject { |line| line.start_with?(ERROR) }
+        checked.reject { |line| line.start_with?(ERROR) }
       end
+
+      private
+
+      def checked = @checked ||= Dude::Eli.check(PROFILE, @path)
     end
   end
 end

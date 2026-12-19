@@ -39,3 +39,5 @@
 - rule39: keep plain words
 - rule40: keep plain words
 - rule41: keep plain words
+# Locals
+- dune.sage ⑂ ember: $HOME/dune/.claude/silos/sage/CLAUDE.local.md

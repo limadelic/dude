@@ -31,8 +31,8 @@ module Dude
 
       def compact
         [
-          @block.call, @block.keys, *@warnings.call, @block.own_text,
-          Asks.new(@input, @claude).call
+          @block.call(fix: true), @block.keys, *@warnings.call,
+          @block.own_text, Asks.new(@input, @claude).call
         ].compact.reject(&:empty?).join("\n")
       end
     end

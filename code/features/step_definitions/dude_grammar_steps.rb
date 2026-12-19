@@ -25,6 +25,8 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
 end
 
 Before('@roster:folders or @roster:stops') do
-  path = File.join(@home, 'dude/silos/silo/.claude/skills/silo/silos.json')
-  File.write(path, File.read(path).gsub('$HOME', File.realpath(@home)))
+  files = Dir.glob(File.join(@home, '**', '*.{json,md}'), File::FNM_DOTMATCH)
+  files.each do |path|
+    File.write(path, File.read(path).gsub('$HOME', File.realpath(@home)))
+  end
 end

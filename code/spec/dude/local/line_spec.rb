@@ -18,7 +18,7 @@ describe Dude::Local::Line do
   before { allow(Dir).to receive(:home).and_return(tmp) }
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
   let(:rules) { 'RULES' }
-  let(:eli) { double('eli', call: 'ok eli') }
+  let(:eli) { double('eli', call: 'ok eli', hits: []) }
 
   before do
     allow(Dude::Silo::Eli).to receive(:rules).and_return(rules)
@@ -174,6 +174,78 @@ describe Dude::Local::Line do
         expect(line).to eq(
           "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md.\n" \
           "#{rules}\npimp rules\n\nrestore text"
+        )
+      end
+    end
+
+    context 'when the own local fails eli' do
+      before do
+        session('silo')
+        write("#{cwd}/CLAUDE.local.md", "rules\n")
+        allow_any_instance_of(Dude::Local::Resolver)
+          .to receive(:owned_path).and_return("#{cwd}/CLAUDE.local.md")
+        allow(eli).to receive(:call).and_return('hit:3 bad')
+        allow(eli).to receive(:hits).and_return(['hit:3 bad'])
+      end
+
+      it 'prints the fix order right after the local, then the eli lines' do
+        expect(line).to eq(
+          "Your local: #{cwd}/CLAUDE.local.md.\n" \
+          "#{Dude::Local::Check::FIX}\nhit:3 bad\n#{rules}\nrestore text"
+        )
+      end
+    end
+
+    context 'when the own local passes eli' do
+      before do
+        session('silo')
+        write("#{cwd}/CLAUDE.local.md", "rules\n")
+        allow_any_instance_of(Dude::Local::Resolver)
+          .to receive(:owned_path).and_return("#{cwd}/CLAUDE.local.md")
+      end
+
+      it 'prints the block and the restore without a fix order' do
+        expect(line).to eq(
+          "Your local: #{cwd}/CLAUDE.local.md.\n#{rules}\nrestore text"
+        )
+      end
+    end
+
+    context 'when eli fails to run on the own local' do
+      before do
+        session('silo')
+        write("#{cwd}/CLAUDE.local.md", "rules\n")
+        allow_any_instance_of(Dude::Local::Resolver)
+          .to receive(:owned_path).and_return("#{cwd}/CLAUDE.local.md")
+        allow(eli).to receive(:call).and_return('bad eli: not found')
+      end
+
+      it 'prints the bad eli under the rules without a fix order' do
+        expect(line).to eq(
+          "Your local: #{cwd}/CLAUDE.local.md.\n#{rules}\n" \
+          "bad eli: not found\nrestore text"
+        )
+      end
+    end
+
+    context 'when the local is a fork of a parent local that fails eli' do
+      let(:cwd) { "#{tmp}/silo" }
+
+      before do
+        session('silo ⑂ zim')
+        write("#{cwd}/CLAUDE.local.zim.md", 'x')
+        allow_any_instance_of(Dude::Local::Resolver)
+          .to receive(:owned_path).and_return(nil)
+        allow(eli).to receive(:call).and_return('hit:3 bad')
+        allow(eli).to receive(:hits).and_return(['hit:3 bad'])
+      end
+
+      it 'prints the eli lines without a fix order' do
+        expect(line).to eq(
+          "Your local: #{cwd}/CLAUDE.local.zim.md (fork of silo). " \
+          "#{Dude::Local::Block::PARENT}\n#{rules}\nhit:3 bad\n" \
+          "local: no path row for zim #{cwd}/CLAUDE.local.md:1\n" \
+          "x\nrestore text"
         )
       end
     end

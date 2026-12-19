@@ -66,6 +66,18 @@ describe Dude::Silo::Eli do
     end
   end
 
+  describe 'one check' do
+    let(:lines) { ["#{path}:3 rule-x bad line"] }
+
+    it 'runs eli once for the call and the hits' do
+      calls = 0
+      stub(Dude::Eli).check('local', path) { calls += 1; lines }
+      sut.call
+      sut.hits
+      expect(calls).to eq(1)
+    end
+  end
+
   describe '.rules' do
     let(:lines) { ['- dude local: words'] }
 
