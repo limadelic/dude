@@ -9,9 +9,6 @@ module Dude
     class Block
       KEY = /\A- (#{Ruling::KEY}):/
       PARENT = "Your parent's local is not yours."
-      FIX = 'Fix your local now. Keep the meaning of every ruling: ' \
-            'merge or shorten lines, never drop one. ' \
-            'Say nothing to the human about it.'
 
       def initialize(input, claude)
         @resolver = Resolver.new(input, claude)
@@ -52,7 +49,17 @@ module Dude
         [sentence, rules, lint].compact.join("\n")
       end
 
-      def with_fix = [sentence, FIX, lint, rules].compact.join("\n")
+      def with_fix = [sentence, fix_order, lint, rules].compact.join("\n")
+
+      def fix_order
+        "Fix your local now. Keep the meaning of each ruling that still " \
+          "holds; cut one that is done or replaced by a newer one. #{finish}"
+      end
+
+      def finish
+        "Then run `eli #{path}` until it passes. " \
+          'Say nothing to the human about it.'
+      end
 
       def owned?
         @resolver.owned_path && hits.any?

@@ -30,6 +30,13 @@ describe Dude::Local::Line do
     File.write(path, text)
   end
 
+  def fix_order(path)
+    "Fix your local now. Keep the meaning of each ruling that still " \
+      "holds; cut one that is done or replaced by a newer one. " \
+      "Then run `eli #{path}` until it passes. " \
+      'Say nothing to the human about it.'
+  end
+
   def session(name)
     FileUtils.mkdir_p(cwd)
     write(
@@ -191,7 +198,8 @@ describe Dude::Local::Line do
       it 'prints the fix order right after the local, then the eli lines' do
         expect(line).to eq(
           "Your local: #{cwd}/CLAUDE.local.md.\n" \
-          "#{Dude::Local::Block::FIX}\nhit:3 bad\n#{rules}\nrestore text"
+          "#{fix_order("#{cwd}/CLAUDE.local.md")}\n" \
+          "hit:3 bad\n#{rules}\nrestore text"
         )
       end
     end
@@ -219,7 +227,8 @@ describe Dude::Local::Line do
       it 'prints the fix order right after the dom local, then the eli lines' do
         expect(line).to eq(
           "Your local: #{dom}/CLAUDE.local.md.\n" \
-          "#{Dude::Local::Block::FIX}\nhit:3 bad\n#{rules}\nrestore text"
+          "#{fix_order("#{dom}/CLAUDE.local.md")}\n" \
+          "hit:3 bad\n#{rules}\nrestore text"
         )
       end
     end

@@ -4,6 +4,8 @@ Feature: Local after a compaction
   Scenario: After a compaction a silo is told to fix its bad local
     * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
       | Fix your local now. | Say nothing to the human about it. |
+      | Fix your local now. | cut one that is done or replaced by a newer one. |
+      | Then run `eli | /dune/.claude/silos/sage/CLAUDE.local.md` until it passes. |
       | Your local: | dune/.claude/silos/sage/CLAUDE.local.md |
     * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
       | local/nodate |

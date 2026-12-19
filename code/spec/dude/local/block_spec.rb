@@ -375,15 +375,54 @@ describe Dude::Local::Block do
     end
   end
 
-  describe 'FIX' do
-    let(:sut) { described_class::FIX }
+  describe 'fix order' do
+    let(:owned) { "#{cwd}/CLAUDE.local.md" }
 
-    it 'tells the fix without a word for the human' do
-      expect(sut).to eq(
-        'Fix your local now. Keep the meaning of every ruling: ' \
-        'merge or shorten lines, never drop one. ' \
-        'Say nothing to the human about it.'
+    before do
+      session('silo')
+      write(owned, 'x')
+      allow_any_instance_of(Dude::Local::Resolver)
+        .to receive(:owned_path).and_return(owned)
+      allow(eli).to receive(:hits).and_return(['hit:3 bad'])
+    end
+
+    def fixed
+      described_class.new(input, claude).call(fix: true)
+    end
+
+    it 'tells the fix with the path of the local' do
+      expect(fixed).to eq(
+        "Your local: #{cwd}/CLAUDE.local.md.\n" \
+        "Fix your local now. Keep the meaning of each ruling that still " \
+        "holds; cut one that is done or replaced by a newer one. " \
+        "Then run `eli #{cwd}/CLAUDE.local.md` until it passes. " \
+        "Say nothing to the human about it.\nRULES"
       )
+    end
+
+    context 'when the session is a fork' do
+      let(:owned) { "#{cwd}/CLAUDE.local.zim.md" }
+
+      before { session('silo ⑂ zim') }
+
+      it 'tells the fix with the path of the fork local' do
+        expect(fixed).to eq(
+          "Your local: #{cwd}/CLAUDE.local.zim.md (fork of silo). " \
+          "#{described_class::PARENT}\n" \
+          "Fix your local now. Keep the meaning of each ruling that still " \
+          "holds; cut one that is done or replaced by a newer one. " \
+          "Then run `eli #{cwd}/CLAUDE.local.zim.md` until it passes. " \
+          "Say nothing to the human about it.\nRULES"
+        )
+      end
+    end
+
+    context 'when eli has no hits' do
+      before { allow(eli).to receive(:hits).and_return([]) }
+
+      it 'tells no fix order' do
+        expect(fixed).to eq("Your local: #{cwd}/CLAUDE.local.md.\nRULES")
+      end
     end
   end
 end
