@@ -79,8 +79,12 @@ module Dude
         return content if content.is_a?(String)
         return '' unless content.is_a?(Array)
 
-        parts = content.select { |part| fields(part)['type'] == 'text' }
+        parts = content.select { |part| text_part?(fields(part)) }
         parts.map { |part| part['text'] }.join("\n")
+      end
+
+      def text_part?(part)
+        part['type'] == 'text' && part['text'].is_a?(String)
       end
 
       def words(raw)
@@ -88,10 +92,11 @@ module Dude
       end
 
       def command(text)
-        return text unless text.match?(ENVELOPE)
+        name = text[COMMAND_NAME, 1]
+        return text unless name && text.match?(ENVELOPE)
 
         args = text[COMMAND_ARGS, 1].to_s.strip
-        args.empty? ? '' : "#{text[COMMAND_NAME, 1]} #{args}"
+        args.empty? ? '' : "#{name} #{args}"
       end
 
       def word(row, text, source)

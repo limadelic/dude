@@ -41,6 +41,21 @@ describe Dude::Local::Words do
   let(:mention) { 'please check <command-name>/loop</command-name> now' }
   let(:second) { { time: later, text: 'second', source: 'typed' } }
   let(:scrubbed) { "ship \uFFFD the parser on Monday" }
+  let(:at_window) { '2026-12-01T10:01:00.000Z' }
+  let(:past_window) { '2026-12-01T10:01:01.000Z' }
+  let(:padded_slash) do
+    "<command-name>/loop</command-name>\n" \
+      "<command-args>  30 mins  </command-args>"
+  end
+  let(:nameless) { '<command-args>30 mins</command-args>' }
+  let(:text_parts) do
+    [
+      { 'type' => 'text', 'text' => 'alpha' },
+      { 'type' => 'text', 'text' => nil },
+      { 'type' => 'text', 'text' => 7 },
+      { 'type' => 'text', 'text' => 'beta' }
+    ]
+  end
 
   before do
     stub(File).file?(path) { exists }
@@ -78,6 +93,28 @@ describe Dude::Local::Words do
       let(:rows) { [typed([{ 'type' => 'text', 'text' => words }])] }
 
       it 'returns the text part' do
+        expect(sut.call).to eq([entry])
+      end
+    end
+
+    context 'when the text parts have nil and number texts' do
+      let(:rows) { [typed(text_parts)] }
+
+      it 'skips them and joins the rest with no empty line' do
+        expect(sut.call).to eq([entry.merge(text: "alpha\nbeta")])
+      end
+    end
+
+    context 'when a part has text but is not a text part' do
+      let(:captioned) do
+        [
+          { 'type' => 'image', 'text' => 'caption' },
+          { 'type' => 'text', 'text' => words }
+        ]
+      end
+      let(:rows) { [typed(captioned)] }
+
+      it 'gives no text for it' do
         expect(sut.call).to eq([entry])
       end
     end
@@ -242,6 +279,38 @@ describe Dude::Local::Words do
       end
     end
 
+    context 'when the command envelope has words after it' do
+      let(:rows) { [typed("#{slash} trailing words")] }
+
+      it 'keeps the text as typed' do
+        expect(sut.call).to eq([entry.merge(text: "#{slash} trailing words")])
+      end
+    end
+
+    context 'when the command envelope has words before it' do
+      let(:rows) { [typed("hello #{slash}")] }
+
+      it 'keeps the text as typed' do
+        expect(sut.call).to eq([entry.merge(text: "hello #{slash}")])
+      end
+    end
+
+    context 'when the command args have spaces around them' do
+      let(:rows) { [typed(padded_slash)] }
+
+      it 'cuts the spaces' do
+        expect(sut.call).to eq([entry.merge(text: '/loop 30 mins')])
+      end
+    end
+
+    context 'when the command envelope has no command name' do
+      let(:rows) { [typed(nameless)] }
+
+      it 'keeps the text as typed' do
+        expect(sut.call).to eq([entry.merge(text: nameless)])
+      end
+    end
+
     context 'when the text only mentions a command tag' do
       let(:rows) { [typed(mention)] }
 
@@ -319,6 +388,22 @@ describe Dude::Local::Words do
 
       it 'counts both' do
         expect(sut.call).to eq([queued_entry, much_later_entry])
+      end
+    end
+
+    context 'when the same words are typed and queued at the window edge' do
+      let(:rows) { [typed(words), queued(words, at: at_window)] }
+
+      it 'counts the first one only' do
+        expect(sut.call).to eq([entry])
+      end
+    end
+
+    context 'when the same words are typed and queued past the window' do
+      let(:rows) { [typed(words), queued(words, at: past_window)] }
+
+      it 'counts both' do
+        expect(sut.call).to eq([entry, queued_entry.merge(time: past_window)])
       end
     end
 
