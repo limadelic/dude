@@ -38,7 +38,7 @@ module Dude
         @merge = Merge.new(@input['transcript_path'])
         [
           @block.call(fix: true, merge: @merge), *@warnings.call,
-          @block.own_text, Asks.new(@input, @claude).call
+          @block.own_text, Asks.new(@input, @claude, @merge).call
         ].compact.reject(&:empty?).join("\n")
       end
     end

@@ -10,16 +10,19 @@ module Dude
     class Merge
       def initialize(transcript)
         @transcript = transcript && File.expand_path(transcript)
-      end
-
-      def fresh_times
-        fresh.map { |word| Time.parse(word[:time]) }
+        @given = []
       end
 
       def rows(budget)
-        printed = within(fresh, budget)
-        @newest = printed.last && printed.last[:time]
-        printed.map { |word| row(word) }
+        @given = within(fresh, budget)
+        @newest = @given.last && @given.last[:time]
+        @given.map { |word| row(word) }
+      end
+
+      def given?(ask)
+        @given.any? do |word|
+          Time.parse(word[:time]) == ask.time || twin?(word, ask)
+        end
       end
 
       def mark
@@ -41,16 +44,31 @@ module Dude
 
       def within(words, budget)
         used = 0
-        words.take_while do |word|
-          (used += Size.of(row(word)) + 1) <= budget
-        end
+        kept = words.take_while { |word| (used += cost(word)) <= budget }
+        return kept if kept.any? || words.empty?
+
+        cut(words.first, budget)
       end
+
+      def cut(word, budget)
+        text = Size.cut(word[:text], budget - Size.of(stamp(word)) - 2)
+        text.empty? ? [] : [word.merge(text: text)]
+      end
+
+      def twin?(word, ask)
+        word[:source] == 'queued' && word[:text] == ask.text &&
+          (ask.time - Time.parse(word[:time])).abs <= Words::WINDOW
+      end
+
+      def cost(word) = Size.of(row(word)) + 1
 
       def marker = Marker.new(Clean.cache(@transcript))
 
       def row(word)
-        "#{Stamp.new(Time.parse(word[:time]).localtime).call} #{word[:text]}"
+        "#{stamp(word)} #{word[:text]}"
       end
+
+      def stamp(word) = Stamp.new(Time.parse(word[:time]).localtime).call
     end
   end
 end

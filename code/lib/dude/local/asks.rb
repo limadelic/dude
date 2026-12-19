@@ -1,6 +1,5 @@
 require_relative 'agents'
 require_relative 'clean'
-require_relative 'merge'
 require_relative 'minion'
 require_relative 'resolver'
 require_relative 'restore'
@@ -12,9 +11,10 @@ module Dude
     class Asks
       NEWLINE = "\n"
 
-      def initialize(input, claude)
+      def initialize(input, claude, merge)
         @input = input
         @claude = claude
+        @merge = merge
       end
 
       def call
@@ -31,10 +31,7 @@ module Dude
       end
 
       def old_asks
-        fresh = Merge.new(path).fresh_times
-        Transcript.new(path: path).asks.reject do |ask|
-          fresh.include?(ask.time)
-        end
+        Transcript.new(path: path).asks.reject { |ask| @merge.given?(ask) }
       end
 
       def clean(own)

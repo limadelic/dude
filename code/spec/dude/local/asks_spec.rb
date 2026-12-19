@@ -4,7 +4,7 @@ require_relative '../../../lib/dude/local/asks'
 describe Dude::Local::Asks do
   include RR::DSL
 
-  let(:sut) { described_class.new(input, claude) }
+  let(:sut) { described_class.new(input, claude, merge) }
   let(:claude) { '/home/zorb/.claude' }
   let(:session_id) { 'zorb-session' }
   let(:cwd) { '/proj' }
@@ -23,7 +23,7 @@ describe Dude::Local::Asks do
   let(:ask_time) { Time.utc(2026, 11, 18, 14, 3) }
   let(:asks) { [ask] }
   let(:merge) { Object.new }
-  let(:fresh) { [] }
+  let(:given) { false }
   let(:transcript) { Object.new }
   let(:agents) { Object.new }
   let(:resolver) { Object.new }
@@ -36,8 +36,7 @@ describe Dude::Local::Asks do
     stub(Dude::Local::Transcript).new(path: path) { transcript }
     stub(transcript).asks { asks }
     stub(ask).time { ask_time }
-    stub(Dude::Local::Merge).new(path) { merge }
-    stub(merge).fresh_times { fresh }
+    stub(merge).given?(ask) { given }
     stub(Dude::Local::Agents).new { agents }
     stub(agents).by_session(session_id) { row }
     stub(Dude::Local::Resolver).new(input, claude) { resolver }
@@ -53,8 +52,8 @@ describe Dude::Local::Asks do
       expect(sut.call).to eq(rows.join("\n"))
     end
 
-    context 'when the ask is a new word' do
-      let(:fresh) { [ask_time] }
+    context 'when the merge order gave the ask' do
+      let(:given) { true }
 
       before do
         dont_allow(Dude::Local::Restore).new(riley, asks, clean, local)

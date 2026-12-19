@@ -51,6 +51,16 @@ describe Dude::Local::Merge do
       end
     end
 
+    context 'when the first new word is over the budget' do
+      let(:first) do
+        { time: '2035-01-06T09:00:00.000Z', text: 'sale at nune and the tide' }
+      end
+
+      it 'gives the first word cut to the budget' do
+        expect(sut.rows(31)).to eq(['Jan 6 9:00 AM sale at nune and'])
+      end
+    end
+
     context 'when there is no transcript' do
       let(:transcript) { nil }
 
@@ -62,11 +72,65 @@ describe Dude::Local::Merge do
     end
   end
 
-  describe '#fresh_times' do
-    it 'gives the times of the words after the merged time' do
-      expect(sut.fresh_times).to eq(
-        [Time.parse(first[:time]), Time.parse(second[:time])]
-      )
+  describe '#given?' do
+    let(:ask) { Object.new }
+    let(:ask_time) { Time.parse(first[:time]) }
+    let(:ask_text) { first[:text] }
+
+    before do
+      stub(ask).time { ask_time }
+      stub(ask).text { ask_text }
+      sut.rows(budget)
+    end
+
+    it 'is true for an ask at the time of a printed word' do
+      expect(sut.given?(ask)).to be(true)
+    end
+
+    context 'when the word was not printed' do
+      let(:budget) { first_row.length + 1 }
+      let(:ask_time) { Time.parse(second[:time]) }
+      let(:ask_text) { second[:text] }
+
+      it 'is false' do
+        expect(sut.given?(ask)).to be(false)
+      end
+    end
+
+    context 'when no row was printed' do
+      let(:budget) { 0 }
+
+      it 'is false' do
+        expect(sut.given?(ask)).to be(false)
+      end
+    end
+
+    context 'when a queued word was typed again soon after' do
+      let(:first) do
+        {
+          time: '2035-01-06T09:00:00.000Z', text: 'sale at nune',
+          source: 'queued'
+        }
+      end
+      let(:ask_time) { Time.parse('2035-01-06T09:00:30.000Z') }
+
+      it 'is true for the typed twin' do
+        expect(sut.given?(ask)).to be(true)
+      end
+    end
+
+    context 'when the same text came at a clearly other time' do
+      let(:first) do
+        {
+          time: '2035-01-06T09:00:00.000Z', text: 'sale at nune',
+          source: 'queued'
+        }
+      end
+      let(:ask_time) { Time.parse('2035-01-06T09:10:00.000Z') }
+
+      it 'is false' do
+        expect(sut.given?(ask)).to be(false)
+      end
     end
   end
 
@@ -76,6 +140,18 @@ describe Dude::Local::Merge do
     it 'writes the time of the newest printed word' do
       sut.mark
       expect(written).to eq([Time.parse(second[:time])])
+    end
+
+    context 'when the first new word is over the budget' do
+      let(:first) do
+        { time: '2035-01-06T09:00:00.000Z', text: 'sale at nune and the tide' }
+      end
+      let(:budget) { 31 }
+
+      it 'writes the time of the cut word' do
+        sut.mark
+        expect(written).to eq([Time.parse(first[:time])])
+      end
     end
 
     context 'when the budget cuts the newest word' do
