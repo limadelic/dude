@@ -14,6 +14,11 @@ describe Dude::Local::Words do
   let(:later) { '2026-12-01T10:00:30.000Z' }
   let(:much_later) { '2026-12-02T10:00:00.000Z' }
   let(:entry) { { time: stamp, text: words, source: 'typed' } }
+  let(:later_entry) { entry.merge(time: later) }
+  let(:much_later_entry) { entry.merge(time: much_later) }
+  let(:queued_entry) { entry.merge(source: 'queued') }
+  let(:queued_later_entry) { queued_entry.merge(time: later) }
+  let(:queued_much_later_entry) { queued_entry.merge(time: much_later) }
   let(:human) { { 'kind' => 'human' } }
   let(:peer) { { 'kind' => 'peer' } }
   let(:coordinator) { { 'kind' => 'coordinator' } }
@@ -28,8 +33,14 @@ describe Dude::Local::Words do
       "<command-name>/loop</command-name>\n" \
       "<command-args>30 mins check the build</command-args>"
   end
+  let(:reversed_slash) do
+    "<command-args>30 mins</command-args>\n" \
+      "<command-name>/loop</command-name>"
+  end
   let(:slash_text) { '/loop 30 mins check the build' }
+  let(:mention) { 'please check <command-name>/loop</command-name> now' }
   let(:second) { { time: later, text: 'second', source: 'typed' } }
+  let(:scrubbed) { "ship \uFFFD the parser on Monday" }
 
   before do
     stub(File).file?(path) { exists }
@@ -42,6 +53,10 @@ describe Dude::Local::Words do
       'promptSource' => 'typed',
       'message' => { 'role' => 'user', 'content' => content }
     }.merge(extra)
+  end
+
+  def attachment(value)
+    { 'type' => 'attachment', 'timestamp' => stamp, 'attachment' => value }
   end
 
   def queued(prompt, at: stamp, origin: 'human', type: 'queued_command')
@@ -78,6 +93,15 @@ describe Dude::Local::Words do
       let(:rows) { [typed(parts)] }
 
       it 'gives no text for them' do
+        expect(sut.call).to eq([entry])
+      end
+    end
+
+    context 'when the list has a nil and a string part' do
+      let(:parts) { [nil, 'junk', { 'type' => 'text', 'text' => words }] }
+      let(:rows) { [typed(parts)] }
+
+      it 'skips them and keeps the text part' do
         expect(sut.call).to eq([entry])
       end
     end
@@ -202,11 +226,27 @@ describe Dude::Local::Words do
       end
     end
 
+    context 'when the slash command tags come in another order' do
+      let(:rows) { [typed(reversed_slash)] }
+
+      it 'returns the command as typed' do
+        expect(sut.call).to eq([entry.merge(text: '/loop 30 mins')])
+      end
+    end
+
     context 'when a slash command has no words after it' do
       let(:rows) { [typed(compact)] }
 
       it 'stays out' do
         expect(sut.call).to eq([])
+      end
+    end
+
+    context 'when the text only mentions a command tag' do
+      let(:rows) { [typed(mention)] }
+
+      it 'keeps the text as typed' do
+        expect(sut.call).to eq([entry.merge(text: mention)])
       end
     end
 
@@ -238,7 +278,75 @@ describe Dude::Local::Words do
       let(:rows) { [queued(words), typed(words, later)] }
 
       it 'counts the first one only' do
-        expect(sut.call).to eq([entry.merge(source: 'queued')])
+        expect(sut.call).to eq([queued_entry])
+      end
+    end
+
+    context 'when other words are queued within the window' do
+      let(:rows) { [typed(words), queued('second', at: later)] }
+
+      it 'counts both' do
+        expect(sut.call).to eq([entry, second.merge(source: 'queued')])
+      end
+    end
+
+    context 'when the same words are typed twice within the window' do
+      let(:rows) { [typed(words), typed(words, later)] }
+
+      it 'counts both' do
+        expect(sut.call).to eq([entry, later_entry])
+      end
+    end
+
+    context 'when the same words are queued twice within the window' do
+      let(:rows) { [queued(words), queued(words, at: later)] }
+
+      it 'counts both' do
+        expect(sut.call).to eq([queued_entry, queued_later_entry])
+      end
+    end
+
+    context 'when the same words are typed and queued after the window' do
+      let(:rows) { [typed(words), queued(words, at: much_later)] }
+
+      it 'counts both' do
+        expect(sut.call).to eq([entry, queued_much_later_entry])
+      end
+    end
+
+    context 'when the same words are queued and typed after the window' do
+      let(:rows) { [queued(words), typed(words, much_later)] }
+
+      it 'counts both' do
+        expect(sut.call).to eq([queued_entry, much_later_entry])
+      end
+    end
+
+    context 'when two typed entries meet one queued entry' do
+      let(:rows) do
+        [typed(words), typed(words, later), queued(words, at: later)]
+      end
+
+      it 'the queued entry takes out one typed entry only' do
+        expect(sut.call).to eq([entry, later_entry])
+      end
+    end
+
+    context 'when two queued entries meet one typed entry' do
+      let(:rows) do
+        [typed(words), queued(words, at: later), queued(words, at: later)]
+      end
+
+      it 'the typed entry takes out one queued entry only' do
+        expect(sut.call).to eq([entry, queued_later_entry])
+      end
+    end
+
+    context 'when two queued entries meet one typed entry in the other order' do
+      let(:rows) { [queued(words), typed(words, later), typed(words, later)] }
+
+      it 'the queued entry takes out one typed entry only' do
+        expect(sut.call).to eq([queued_entry, later_entry])
       end
     end
 
@@ -246,7 +354,7 @@ describe Dude::Local::Words do
       let(:rows) { [typed(words), typed(words, much_later)] }
 
       it 'counts both' do
-        expect(sut.call).to eq([entry, entry.merge(time: much_later)])
+        expect(sut.call).to eq([entry, much_later_entry])
       end
     end
 
@@ -282,6 +390,38 @@ describe Dude::Local::Words do
       end
     end
 
+    context 'when a queued attachment has a string origin' do
+      let(:queued_row) do
+        {
+          'type' => 'attachment', 'timestamp' => stamp,
+          'attachment' => {
+            'type' => 'queued_command', 'prompt' => words, 'origin' => 'human'
+          }
+        }
+      end
+      let(:rows) { [queued_row] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
+      end
+    end
+
+    context 'when an attachment is a string' do
+      let(:rows) { [attachment(words)] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
+      end
+    end
+
+    context 'when an attachment is nil' do
+      let(:rows) { [attachment(nil)] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
+      end
+    end
+
     context 'when an attachment from the human is not a queued command' do
       let(:rows) { [queued(words, type: 'file')] }
 
@@ -294,7 +434,39 @@ describe Dude::Local::Words do
       let(:rows) { [queued(words)] }
 
       it 'returns it as queued' do
-        expect(sut.call).to eq([entry.merge(source: 'queued')])
+        expect(sut.call).to eq([queued_entry])
+      end
+    end
+
+    context 'when the queued prompt is a list of parts' do
+      let(:rows) { [queued([{ 'type' => 'text', 'text' => words }])] }
+
+      it 'returns the text of the text part' do
+        expect(sut.call).to eq([queued_entry])
+      end
+    end
+
+    context 'when the origin is a string' do
+      let(:rows) { [typed(words, stamp, 'origin' => 'human')] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
+      end
+    end
+
+    context 'when the message is a string' do
+      let(:rows) { [typed(words, stamp, 'message' => words)] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
+      end
+    end
+
+    context 'when the message is nil' do
+      let(:rows) { [typed(words, stamp, 'message' => nil)] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
       end
     end
 
@@ -318,6 +490,40 @@ describe Dude::Local::Words do
       let(:rows) { [typed(words, nil)] }
 
       it 'stays out' do
+        expect(sut.call).to eq([])
+      end
+    end
+
+    context 'when the timestamp is not a time' do
+      let(:rows) { [typed(words, 'not a time')] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
+      end
+    end
+
+    context 'when the timestamp is a number' do
+      let(:rows) { [typed(words, 1_000)] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
+      end
+    end
+
+    context 'when a line has invalid UTF-8 bytes' do
+      let(:lines) do
+        [JSON.generate(typed(words)).b.sub('ship', "ship \xFF".b)]
+      end
+
+      it 'scrubs them and keeps the row' do
+        expect(sut.call).to eq([entry.merge(text: scrubbed)])
+      end
+    end
+
+    context 'when the file is empty' do
+      let(:lines) { [] }
+
+      it 'returns an empty list' do
         expect(sut.call).to eq([])
       end
     end
