@@ -17,8 +17,8 @@ Feature: Dude dons
   @roster:donned
   Scenario: A roster don from silos.json wins over the dom name
     * > dude dons
-      | 🔴 | fig.finch |
-      | 🎳 | plum      |
+      | 🔴 | fig.finch  |
+      | 🎳 | plum.finch |
 
   @roster:donned
   Scenario: A dom shows its don in the dons row format
