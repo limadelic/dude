@@ -28,6 +28,15 @@ describe Dude::Eli do
         .to eq(['- dude local: words', '- nag: words'])
     end
 
+    context 'when eli exits 1 with no output' do
+      let(:exit_code) { 1 }
+      let(:out) { '' }
+
+      it 'returns no lines' do
+        expect(described_class.rules(profile)).to eq([])
+      end
+    end
+
     context 'when eli exits 2' do
       let(:exit_code) { 2 }
       let(:err) { "bad flag\n" }
@@ -74,8 +83,9 @@ describe Dude::Eli do
       end
     end
 
-    context 'when eli exits 2' do
+    context 'when eli exits 2 with output' do
       let(:exit_code) { 2 }
+      let(:out) { "#{file}:3 plum/pit too ripe\n" }
       let(:err) { "bad flag\n" }
 
       it 'returns one line with the reason' do
