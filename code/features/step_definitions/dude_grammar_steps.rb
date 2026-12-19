@@ -3,12 +3,14 @@ require_relative '../support/compact_write'
 require_relative '../support/dude_grammar'
 require_relative '../support/folder_run'
 require_relative '../support/order_check'
+require_relative '../support/sentence_check'
 require_relative '../support/sessions_check'
 
 World(DudeGrammar)
 World(CompactWrite)
 World(SessionsCheck)
 World(OrderCheck)
+World(SentenceCheck)
 World(FolderRun)
 
 When(/^the model replies$/) do |table|
@@ -56,7 +58,7 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
   raise "Expected local #{expected} in:\n#{plain}" unless found
 end
 
-HOME_ROSTERS = %w[folders stops checked moving merging]
+HOME_ROSTERS = %w[folders stops checked moving merging retired]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
   files = Dir.glob(File.join(@home, '**', '*.{json,md}'), File::FNM_DOTMATCH)
@@ -67,4 +69,8 @@ end
 
 Then(/^the rows come in this order$/) do |table|
   order_check(table)
+end
+
+Then(/^these sentences read as$/) do |table|
+  sentence_check(table)
 end

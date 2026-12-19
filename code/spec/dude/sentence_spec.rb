@@ -1,0 +1,81 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/sentence'
+
+describe Dude::Sentence do
+  let(:sut) { described_class.new(sentence.split) }
+  let(:reading) { [sut.filters, sut.command, sut.words] }
+
+  [
+    ['silos', ['silos'], 'list', []],
+    ['dom fig forks', ['dom fig', 'forks'], 'list', []],
+    ['forks dom fig', ['forks', 'dom fig'], 'list', []],
+    ['silos -color', ['silos', '-color'], 'list', []],
+    ['silos color forks', ['silos', 'color', 'forks'], 'list', []],
+    ['dom fig on', ['dom fig'], 'on', []],
+    ['on dom fig', ['dom fig'], 'on', []],
+    ['dom fig -forks off', ['dom fig', '-forks'], 'off', []],
+    ['silo otter rm', ['silo otter'], 'rm', []],
+    ['silo otter -rm', ['silo otter'], '-rm', []],
+    ['dom fig forks rm', ['dom fig', 'forks'], 'rm', []],
+    ['loops rm 1 3 4', ['loops'], 'rm', %w[1 3 4]],
+    ['nags off', ['nags'], 'off', []],
+    ['dom fig nags forks off', ['dom fig', 'nags', 'forks'], 'off', []],
+    ['dom fig sort', ['dom fig'], 'sort', []],
+    ['idols *kent* color green', ['idols', '*kent*'], 'color', %w[green]],
+    ['silos -color color green', ['silos', '-color'], 'color', %w[green]],
+    ['silo wren move plum', ['silo wren'], 'move', %w[plum]],
+    ['dom fig eli', ['dom fig'], 'eli', []],
+    ['new solo robin dom fig', ['dom fig'], 'new', %w[solo robin]],
+    ['dom fig new solo robin', ['dom fig'], 'new', %w[solo robin]],
+    ['new fork feat silo otter', ['silo otter'], 'new', %w[fork feat]],
+    ['silo otter new fork feat', ['silo otter'], 'new', %w[fork feat]],
+    ['new dom zulu 🦓', [], 'new', ['dom', 'zulu', '🦓']],
+    ['nags on it', ['nags'], 'message', %w[on it]],
+    [
+      'nags I just logged in again, continue', ['nags'], 'message',
+      ['I', 'just', 'logged', 'in', 'again,', 'continue']
+    ],
+    ['dom fig off please', ['dom fig'], 'message', %w[off please]],
+    ['dom fig robin new solo', ['dom fig'], 'message', %w[robin new solo]]
+  ].each do |text, filters, command, words|
+    context "when the sentence is #{text}" do
+      let(:sentence) { text }
+
+      it 'reads the filters, command and words' do
+        expect(reading).to eq([filters, command, words])
+      end
+    end
+  end
+
+  context 'when a command comes first and a word is left over' do
+    let(:sentence) { 'on it' }
+
+    it 'is the usage' do
+      expect(sut.command).to eq('usage')
+    end
+  end
+
+  context 'when a color is not one of the colors' do
+    let(:sentence) { 'silo otter color mauve' }
+
+    it 'is a message' do
+      expect(sut.command).to eq('message')
+    end
+  end
+
+  context 'when move has no dom' do
+    let(:sentence) { 'silo wren move' }
+
+    it 'is a message' do
+      expect(sut.command).to eq('message')
+    end
+  end
+
+  context 'when new solo has no name' do
+    let(:sentence) { 'dom fig new solo' }
+
+    it 'is a message' do
+      expect(sut.command).to eq('message')
+    end
+  end
+end
