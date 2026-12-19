@@ -25,10 +25,6 @@ module Dude
         rows.select { |_, entry| Index.local?(entry) }
       end
 
-      def rulings
-        @lines.reject.with_index { |_, i| @section.span.cover?(i) }.join
-      end
-
       def key(candidates)
         candidates.find { |candidate| locals.key?(candidate) } ||
           locals.keys.find { |row| matches?(row, candidates) }

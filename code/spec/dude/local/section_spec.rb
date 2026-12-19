@@ -85,10 +85,4 @@ describe Dude::Local::Section do
       expect(sut.body).to eq(1...2)
     end
   end
-
-  describe '#span' do
-    it 'holds the heading and the rows' do
-      expect(sut.span).to eq(0...2)
-    end
-  end
 end

@@ -20,10 +20,6 @@ module Dude
         following ? start + 1 + following : @lines.length
       end
 
-      def span
-        start ? start...stop : (0...0)
-      end
-
       def body
         start ? (start + 1)...stop : (0...0)
       end

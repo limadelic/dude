@@ -1,7 +1,6 @@
 module Dude
   module Local
     class Riley
-      LINE = /\A(-\s*)?Riley:/i
       HEADING = '## Riley'
       TITLE = /\A#+( |\z)/
       OPEN = /\A\s*(`{3,}(?!.*`)|~{3,})/
