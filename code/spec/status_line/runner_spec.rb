@@ -4,6 +4,11 @@ require_relative '../../lib/dude/status_line/runner'
 describe Dude::StatusLine::Runner do
   include RR::DSL
 
+  before do
+    allow_any_instance_of(Dude::Transcript::ScannerSpawner)
+      .to receive(:spawn)
+  end
+
   describe 'context bar rendering' do
     let(:sut) { described_class.new(input.to_json) }
 
