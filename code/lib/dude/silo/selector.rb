@@ -5,7 +5,8 @@ module Dude
       NAMED = %w[core idol solo]
       SCOPES = %w[dom don silo]
 
-      attr_reader :silos, :globs, :doms, :dons, :filters, :checks
+      attr_reader :silos, :globs, :doms, :dons, :filters, :checks, :minus,
+        :unknown
 
       def initialize(words, types, known)
         @types = types
@@ -15,37 +16,38 @@ module Dude
         parse(words)
       end
 
-      def usage?
-        @usage
-      end
+      def usage? = @usage
 
-      def forks?
-        @forks
-      end
+      def forks? = @forks
 
       def contradictory?
         @doms.uniq.size > 1 || @kinds.uniq.size > 1 || @names.uniq.size > 1
       end
 
       def filtered?
-        [@silos, @globs, @filters, @names, @dons].any?(&:any?)
+        [@silos, @globs, @filters, @names, @dons].any?(&:any?) || @minus.any?
       end
 
-      def dom
-        @doms.first
-      end
+      def dom = @doms.first
 
-      def type
-        @kinds.first
-      end
+      def type = @kinds.first
 
-      def named
-        @names.first
-      end
+      def named = @names.first
 
       def options
         { dom: dom, silos: silos, globs: globs, named: named }.compact
           .reject { |_, value| value.empty? }
+      end
+
+      protected
+
+      def take(word, rest)
+        return take_minus(word, rest) if minus?(word)
+        return take_scope(word, rest.shift) if SCOPES.include?(word)
+        return take_named(word, rest.shift) if NAMED.include?(word)
+        return take_fork(rest) if word == 'fork' && @fork_word
+
+        take_word(word, rest)
       end
 
       private
@@ -53,6 +55,7 @@ module Dude
       def start
         @doms, @kinds, @silos, @globs = Array.new(4) { [] }
         @filters, @names, @checks, @dons = Array.new(4) { [] }
+        @minus = []
         @scopes = { 'dom' => @doms, 'don' => @dons, 'silo' => @silos }
       end
 
@@ -62,12 +65,21 @@ module Dude
         take(rest.shift, rest) until rest.empty?
       end
 
-      def take(word, rest)
-        return take_scope(word, rest.shift) if SCOPES.include?(word)
-        return take_named(word, rest.shift) if NAMED.include?(word)
-        return take_fork(rest) if word == 'fork' && @fork_word
+      def minus?(word) = word.start_with?('-')
 
-        take_word(word, rest)
+      def glob?(word) = word&.include?('*') && !minus?(word)
+
+      def take_minus(word, rest)
+        words = minus_words(word, rest)
+        clause = self.class.new([], @types, @known)
+        clause.take(words.shift, words)
+        rest.replace(words)
+        clause.usage? ? (@unknown ||= word) : (@minus << clause)
+      end
+
+      def minus_words(word, rest)
+        name = word.delete_prefix('-')
+        name.include?('*') ? ['silos', name, *rest] : [name, *rest]
       end
 
       def take_word(word, rest)
@@ -83,17 +95,15 @@ module Dude
         return @usage = true unless kind || word == 'silos'
 
         @kinds << kind if kind
-        @globs << rest.shift if rest.first&.include?('*')
+        @globs << rest.shift if glob?(rest.first)
       end
 
       def take_forks(rest)
         @forks = true
-        @globs << rest.shift if rest.first&.include?('*')
+        @globs << rest.shift if glob?(rest.first)
       end
 
-      def kind_of(word)
-        @types.find { |known| "#{known}s" == word }
-      end
+      def kind_of(word) = @types.find { |known| "#{known}s" == word }
 
       def take_scope(word, name)
         return @usage = true if name.nil? || VERBS.include?(name)
@@ -110,10 +120,14 @@ module Dude
       end
 
       def take_fork(rest)
-        return @usage = true if rest.empty? || VERBS.include?(rest.first)
+        words = rest.take_while { |word| !minus?(word) }
+        return @usage = true if words.empty? || VERBS.include?(words.first)
 
+        add_fork(rest.shift(words.size).join(' '))
+      end
+
+      def add_fork(name)
         @forks = true
-        name = rest.slice!(0..).join(' ')
         @checks << ['fork', name]
         @silos << name
       end

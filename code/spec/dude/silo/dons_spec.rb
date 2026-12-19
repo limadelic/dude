@@ -21,6 +21,10 @@ describe Dude::Silo::Dons do
       expect(sut.gone?(roster, 'alpha.one ⑂ live', rows)).to be false
     end
 
+    it 'is false for a fork name that is not in the roster' do
+      expect(sut.gone?(roster, 'alpha.one ⑂ missing', rows)).to be false
+    end
+
     it 'is true for a gone fork by full name' do
       expect(sut.gone?(roster, 'alpha.one ⑂ gone', rows)).to be true
     end

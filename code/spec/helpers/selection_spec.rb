@@ -403,6 +403,67 @@ describe Dude::Helpers::Selection do
     end
   end
 
+  describe 'with minus filters' do
+    context 'when a minus type is given' do
+      let(:words) { %w[silos -cores] }
+
+      before do
+        minus = [{ type: 'core', forks: false, sets: [] }]
+        mock(silo_list).call(nil, forks: false, minus: minus) do
+          'elm.wren'
+        end
+      end
+
+      it 'prints the rows the type does not keep' do
+        expect { sut.call }.to output("elm.wren\n").to_stdout
+      end
+    end
+
+    context 'when the minus filters take out every row' do
+      let(:words) { %w[cores -cores] }
+
+      it 'prints 0 silos' do
+        expect { sut.call }.to output("0 silos\n").to_stdout
+      end
+    end
+
+    context 'when a minus word is unknown' do
+      let(:words) { %w[silos -gecko] }
+
+      it 'exits 1 naming the filter' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("unknown filter: -gecko\n").to_stderr
+      end
+    end
+
+    context 'when the minus word is a command word' do
+      let(:words) { %w[silos -rm] }
+
+      it 'exits 1 naming the filter' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("unknown filter: -rm\n").to_stderr
+      end
+    end
+
+    context 'when a minus dom is unknown' do
+      let(:words) { %w[silos -dom nope] }
+
+      it 'exits 1 naming the dom' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("unknown dom: nope\n").to_stderr
+      end
+    end
+  end
+
   describe 'when no sources are given' do
     let(:args) { [%w[silos nags], registry] }
 

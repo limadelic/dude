@@ -128,7 +128,7 @@ describe Dude::Helpers::Cli do
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
     let(:dom_usage) do
-      'dom NAME [sort] [silo NAME] [<type>s [GLOB]] [nags|loops]'
+      'dom NAME [sort] [silo NAME] [<type>s [GLOB]] [nags|loops] [-FILTER]'
     end
 
     before do
@@ -274,13 +274,24 @@ describe Dude::Helpers::Cli do
         )
       end.to output(/\AERROR[^\n]*\nUsage[^\n]*\n\z/).to_stderr
     end
+
+    it 'prints the silos usage and exits 1 for a minus word first' do
+      expect do
+        expect { described_class.start(%w[-forks]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output(/\AUsage: dude silos /).to_stderr
+    end
   end
 
   describe 'silos' do
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
     let(:silos_usage) do
-      'silos [GLOB] [dom NAME] [silo NAME] [<type>s [GLOB]] [nags|loops]'
+      'silos [GLOB] [dom NAME] [silo NAME] [<type>s [GLOB]] ' \
+        '[nags|loops] [-FILTER]'
     end
 
     before do

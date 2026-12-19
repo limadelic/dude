@@ -12,6 +12,7 @@ require_relative '../local/line'
 require_relative '../local/guard'
 require_relative 'type_commands'
 require_relative 'selection'
+require_relative 'minus_first'
 require_relative 'don_command'
 
 module Dude
@@ -409,5 +410,6 @@ module Dude
     def self.registry = REGISTRY
 
     TypeCommands.new(REGISTRY).define_on(Cli)
+    Cli.extend(MinusFirst)
   end
 end

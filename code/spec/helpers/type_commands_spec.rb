@@ -160,7 +160,7 @@ describe Dude::Helpers::TypeCommands do
 
   context 'when a reserved word follows the type' do
     let(:types) { %w[zeta] }
-    let(:zetas_usage) { 'zetas [GLOB] [dom NAME] [silo NAME]' }
+    let(:zetas_usage) { 'zetas [GLOB] [dom NAME] [silo NAME] [-FILTER]' }
 
     before do
       sut.define_on(thor)

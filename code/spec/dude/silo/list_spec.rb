@@ -556,6 +556,116 @@ describe Dude::Silo::List do
     end
   end
 
+  describe 'with minus filters' do
+    let(:doms) do
+      [
+        { 'name' => 'oak', 'label' => '~/dom/oak🌳' },
+        { 'name' => 'pine', 'label' => '~/dom/pine🌲' }
+      ]
+    end
+    let(:roster) do
+      {
+        'oak.kent' => { 'dom' => 'oak', 'type' => 'idol' },
+        'oak.kent ⑂ fern' => { 'dom' => 'oak', 'parent' => 'oak.kent' },
+        'oak.wren' => { 'dom' => 'oak', 'type' => 'core' },
+        'oak.wren ⑂ gone' => { 'dom' => 'oak', 'parent' => 'oak.wren' },
+        'oak.raw' => { 'dom' => 'oak' },
+        'pine.moth' => { 'dom' => 'pine', 'type' => 'idol' }
+      }
+    end
+    let(:dom_of) do
+      {
+        'oak.kent' => 'oak', 'oak.kent ⑂ fern' => 'oak', 'oak.wren' => 'oak',
+        'oak.raw' => 'oak', 'pine.moth' => 'pine', 'drift' => 'oak'
+      }
+    end
+    let(:live) do
+      [
+        { 'name' => 'oak.kent', 'state' => 'idle' },
+        { 'name' => 'oak.kent ⑂ fern', 'state' => 'idle' },
+        { 'name' => 'oak.wren', 'state' => 'idle' },
+        { 'name' => 'oak.raw', 'state' => 'idle' },
+        { 'name' => 'pine.moth', 'state' => 'idle' },
+        { 'name' => 'drift', 'state' => 'idle' }
+      ]
+    end
+    let(:everything) { rows_of(sut.call) }
+
+    before { stub(agents).rows('--all') { live } }
+
+    def rows_of(text)
+      text.gsub(/\e\[[\d;]*m/, '').lines.grep(/\A  /).map(&:strip)
+    end
+
+    it 'leaves out an idol and its fork' do
+      expect(rows_of(sut.call(minus: [{ type: 'idol' }])))
+        .not_to include('oak.kent', 'oak.kent ⑂ fern')
+    end
+
+    it 'keeps a session with no type' do
+      expect(rows_of(sut.call(minus: [{ type: 'idol' }])))
+        .to include('oak.raw', 'drift')
+    end
+
+    it 'leaves out each fork' do
+      expect(rows_of(sut.call(minus: [{ forks: true }])))
+        .not_to include('oak.kent ⑂ fern')
+    end
+
+    it 'keeps the silo that a fork hangs from' do
+      expect(rows_of(sut.call(minus: [{ forks: true }]))).to include('oak.kent')
+    end
+
+    it 'leaves out the rows of the dom' do
+      expect(rows_of(sut.call(minus: [{ dom: 'oak' }])))
+        .to eq(['pine.moth'])
+    end
+
+    it 'leaves out the rows of every minus group' do
+      expect(rows_of(sut.call(minus: [{ dom: 'oak' }, { type: 'idol' }])))
+        .to eq([])
+    end
+
+    it 'leaves out only the rows of the named idol' do
+      expect(rows_of(sut.call(minus: [{ type: 'idol', named: 'kent' }])))
+        .to include('oak.kent ⑂ fern')
+    end
+
+    shared_examples 'a minus filter that splits the rows' do
+      it 'puts every row in exactly one of the two parts' do
+        expect((rows_of(positive) + rows_of(taken)).sort).to eq(everything.sort)
+      end
+    end
+
+    context 'when the filter is an idol' do
+      let(:positive) { sut.call('idol') }
+      let(:taken) { sut.call(minus: [{ type: 'idol' }]) }
+
+      it_behaves_like 'a minus filter that splits the rows'
+    end
+
+    context 'when the filter is forks' do
+      let(:positive) { sut.call(forks: true) }
+      let(:taken) { sut.call(minus: [{ forks: true }]) }
+
+      it_behaves_like 'a minus filter that splits the rows'
+    end
+
+    context 'when the filter is a dom' do
+      let(:positive) { sut.call(dom: 'oak') }
+      let(:taken) { sut.call(minus: [{ dom: 'oak' }]) }
+
+      it_behaves_like 'a minus filter that splits the rows'
+    end
+
+    context 'when the filter is an idol with a name' do
+      let(:positive) { sut.call('idol', named: 'kent') }
+      let(:taken) { sut.call(minus: [{ type: 'idol', named: 'kent' }]) }
+
+      it_behaves_like 'a minus filter that splits the rows'
+    end
+  end
+
   describe '#counts' do
     it 'counts the rows each dom listing prints, gone cores included' do
       expect(sut.counts).to eq('beta' => 3, 'alpha' => 2, 'delta' => 0)

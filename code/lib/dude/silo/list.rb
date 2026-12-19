@@ -30,12 +30,11 @@ module Dude
         @struck = struck
       end
 
-      def call(type = nil, forks: false, dom: nil, silos: [], globs: [],
-        sets: [], named: nil)
-        found = predicates.call(
-          type, forks, dom, silos, globs, sets, named
-        )
-        listing(Keep.new(found))
+      def call(type = nil, minus: [], **query)
+        kept = minus.reduce(of(type: type, **query)) do |acc, group|
+          acc.without(of(**group))
+        end
+        listing(kept)
       end
 
       def counts
@@ -127,6 +126,8 @@ module Dude
       def rows_by_dom(assignment, rows)
         rows.group_by { |row| assignment.dom_of(row) }
       end
+
+      def of(**query) = Keep.new(predicates.call(**query))
 
       def predicates = @predicates ||= Predicates.new(@registry.roster, lookup)
 

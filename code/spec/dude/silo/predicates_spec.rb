@@ -22,7 +22,12 @@ describe Dude::Silo::Predicates do
   let(:sets) { [] }
   let(:named) { nil }
   let(:kept) do
-    Dude::Silo::Keep.new(sut.call(type, forks, dom, silos, globs, sets, named))
+    Dude::Silo::Keep.new(
+      sut.call(
+        type: type, forks: forks, dom: dom, silos: silos, globs: globs,
+        sets: sets, named: named
+      )
+    )
   end
 
   describe '#call' do

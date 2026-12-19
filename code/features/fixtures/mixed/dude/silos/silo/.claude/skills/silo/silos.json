@@ -1,0 +1,36 @@
+{
+  "silos": {
+    "elm": {
+      "id": "7f1a2b3c-0301-4000-8000-000000000301",
+      "emoji": "🌳",
+      "dom": "elm",
+      "type": "core"
+    },
+    "elm.wren": {
+      "id": "7f1a2b3c-0302-4000-8000-000000000302",
+      "emoji": "🐦",
+      "dom": "elm",
+      "type": "solo"
+    },
+    "elm.moth": {
+      "id": "7f1a2b3c-0303-4000-8000-000000000303",
+      "emoji": "🦋",
+      "dom": "elm"
+    },
+    "elm.fern": {
+      "id": "7f1a2b3c-0304-4000-8000-000000000304",
+      "emoji": "🌿",
+      "dom": "elm",
+      "type": "idol"
+    },
+    "elm.fern ⑂ dew": {
+      "id": "7f1a2b3c-0305-4000-8000-000000000305",
+      "emoji": "💧",
+      "dom": "elm",
+      "parent": "elm.fern"
+    }
+  },
+  "doms": {
+    "elm": { "label": "🌳 elm", "path": "~/elm", "don": "elm" }
+  }
+}

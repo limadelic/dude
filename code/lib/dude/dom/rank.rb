@@ -4,7 +4,7 @@ module Dude
       def self.of(name, don, created_at: nil)
         return [2, created_at] unless name
 
-        [name.start_with?(don) ? 0 : 1, name.downcase]
+        [(don && name.start_with?(don)) ? 0 : 1, name.downcase]
       end
     end
   end

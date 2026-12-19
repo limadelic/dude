@@ -18,6 +18,14 @@ describe Dude::Dom::Rank do
     end
   end
 
+  describe 'dom with no don' do
+    let(:don) { nil }
+
+    it 'sorts the rows by name' do
+      expect(order([['zoo.b'], ['zoo.a']])).to eq([['zoo.a'], ['zoo.b']])
+    end
+  end
+
   describe 'case' do
     it 'sorts names by downcase' do
       expect(order([['zoo.B'], ['zoo.a']])).to eq([['zoo.a'], ['zoo.B']])

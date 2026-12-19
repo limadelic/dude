@@ -1,4 +1,3 @@
-require_relative '../dom/don_name'
 require_relative '../dom/store'
 require_relative '../loops/agents'
 require_relative '../loops/list'
@@ -7,24 +6,26 @@ require_relative '../silo/exact'
 require_relative '../silo/list'
 require_relative '../silo/selector'
 require_relative '../transcript/silo_registry'
+require_relative 'sets'
 
 module Dude
   module Helpers
     class Selection
       SOURCES = { 'nags' => Dude::Nags::List, 'loops' => Dude::Loops::List }
       FILTERS = SOURCES.keys
+      MINUS = '[-FILTER]'
 
       SYNTAX = {
         'dom' => 'dom NAME [sort] [silo NAME] ' \
-                 "[<type>s [GLOB]] [#{FILTERS.join('|')}]",
+                 "[<type>s [GLOB]] [#{FILTERS.join('|')}] #{MINUS}",
         'silos' => 'silos [GLOB] [dom NAME] [silo NAME] ' \
-                   "[<type>s [GLOB]] [#{FILTERS.join('|')}]",
+                   "[<type>s [GLOB]] [#{FILTERS.join('|')}] #{MINUS}",
         'don' => 'don DOM [silo NAME] [<type>s [GLOB]] ' \
-                 "[#{FILTERS.join('|')}]",
+                 "[#{FILTERS.join('|')}] #{MINUS}",
         'nags' => 'nags [dom NAME] [silo NAME] [<type>s [GLOB]] ' \
-                  "[#{(FILTERS - ['nags']).join('|')}]",
+                  "[#{(FILTERS - ['nags']).join('|')}] #{MINUS}",
         'loops' => 'loops [dom NAME] [silo NAME] [<type>s [GLOB]] ' \
-                   "[#{(FILTERS - ['loops']).join('|')}]"
+                   "[#{(FILTERS - ['loops']).join('|')}] #{MINUS}"
       }
 
       def self.types_of(registry)
@@ -32,7 +33,9 @@ module Dude
       end
 
       def self.syntax(command)
-        SYNTAX.fetch(command) { "#{command} [GLOB] [dom NAME] [silo NAME]" }
+        SYNTAX.fetch(command) {
+          "#{command} [GLOB] [dom NAME] [silo NAME] #{MINUS}"
+        }
       end
 
       def self.default_sources
@@ -43,13 +46,14 @@ module Dude
         sources = self.class.default_sources)
         @command = command
         @registry = registry
-        @sources = sources
+        @sets = Sets.new(sources, registry)
         types = self.class.types_of(registry)
         @selector = Dude::Silo::Selector.new(words, types, FILTERS)
       end
 
       def call
         abort usage if @selector.usage?
+        abort "unknown filter: #{@selector.unknown}" if @selector.unknown
         check_names
 
         text = rows
@@ -62,22 +66,31 @@ module Dude
         "Usage: dude #{self.class.syntax(@command)}"
       end
 
+      def selectors
+        [@selector, *@selector.minus]
+      end
+
       def check_names
         store = Dude::Dom::Store.new(@registry)
-        (@selector.doms + @selector.dons).each { |name| store.verify!(name) }
-        @selector.checks.each { |type, name| exact.verify!(type, name) }
+        names.each { |name| store.verify!(name) }
+        pairs.each { |type, name| exact.verify!(type, name) }
         unknown = unknown_silo
         abort "unknown silo: #{unknown}" if unknown
       end
+
+      def names = selectors.flat_map { |s| s.doms + s.dons }
+
+      def pairs = selectors.flat_map(&:checks)
 
       def exact
         @exact ||= Dude::Silo::Exact.new(@registry.roster, known_silos)
       end
 
       def unknown_silo
-        return if @selector.silos.empty?
+        silos = selectors.flat_map(&:silos)
+        return if silos.empty?
 
-        (@selector.silos - known_silos).first
+        (silos - known_silos).first
       end
 
       def known_silos
@@ -106,29 +119,14 @@ module Dude
       end
 
       def options
-        return @selector.options unless filtering?
-
-        @selector.options.merge(sets: sets)
+        extra = {}
+        extra[:sets] = @sets.call(@selector) if filtering?
+        extra[:minus] = @sets.minus(@selector) if @selector.minus.any?
+        @selector.options.merge(extra)
       end
 
       def filtering?
         @selector.filters.any? || @selector.dons.any?
-      end
-
-      def sets
-        @selector.filters.map { |word| source_names(word) } + don_sets
-      end
-
-      def source_names(word)
-        @sources.fetch(word).rows.map(&:first)
-      end
-
-      def don_sets
-        @selector.dons.map { |dom| [don_of(dom)] }
-      end
-
-      def don_of(dom)
-        Dude::Dom::DonName.new(dom, @registry).call
       end
     end
   end

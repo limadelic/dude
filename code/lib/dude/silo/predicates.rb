@@ -9,7 +9,8 @@ module Dude
         @parentage = Parentage.new(roster)
       end
 
-      def call(type, forks, dom, silos, globs, sets, named)
+      def call(type: nil, forks: false, dom: nil, silos: [], globs: [],
+        sets: [], named: nil)
         [
           *words(type, forks, dom, silos, named),
           *globs.map { |glob| of_glob(glob) },

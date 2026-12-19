@@ -437,6 +437,119 @@ describe Dude::Silo::Selector do
     end
   end
 
+  context 'when a minus type is given' do
+    let(:words) { %w[-idols] }
+
+    it 'keeps the type in a minus filter' do
+      expect(sut.minus.map(&:type)).to eq(['idol'])
+    end
+
+    it 'keeps no plain type' do
+      expect(sut.type).to be_nil
+    end
+  end
+
+  context 'when a minus forks filter follows silos' do
+    let(:words) { %w[silos -forks] }
+
+    it 'keeps the forks in a minus filter' do
+      expect(sut.minus.map(&:forks?)).to eq([true])
+    end
+
+    it 'keeps no plain forks filter' do
+      expect(sut.forks?).to be false
+    end
+
+    it 'is filtered' do
+      expect(sut.filtered?).to be true
+    end
+  end
+
+  context 'when a minus name follows a plain type word' do
+    let(:words) { %w[-idol kent] }
+
+    it 'keeps the type and the name in the minus filter' do
+      expect(sut.minus.map(&:options)).to eq([{ named: 'kent' }])
+      expect(sut.minus.map(&:type)).to eq(['idol'])
+    end
+
+    it 'is not a usage' do
+      expect(sut.usage?).to be false
+    end
+  end
+
+  context 'when a minus glob follows silos' do
+    let(:words) { %w[silos -*finch*] }
+
+    it 'keeps the glob in a minus filter' do
+      expect(sut.minus.map(&:options)).to eq([{ globs: ['*finch*'] }])
+    end
+
+    it 'keeps no plain glob' do
+      expect(sut.globs).to be_empty
+    end
+  end
+
+  context 'when a plain word follows a minus word' do
+    let(:words) { %w[silos -forks dom rec] }
+
+    it 'keeps the dom as a plain filter' do
+      expect(sut.dom).to eq('rec')
+    end
+
+    it 'keeps the forks in the minus filter' do
+      expect(sut.minus.map(&:forks?)).to eq([true])
+    end
+  end
+
+  context 'when a fork name ends at a minus word' do
+    let(:words) { %w[silos fork oak -forks dom rec] }
+
+    it 'keeps the fork name as the silo' do
+      expect(sut.silos).to eq(['oak'])
+    end
+
+    it 'keeps the dom after the minus word' do
+      expect(sut.dom).to eq('rec')
+    end
+  end
+
+  context 'when two minus words are given' do
+    let(:words) { %w[-idols -forks] }
+
+    it 'keeps both minus filters' do
+      expect(sut.minus.size).to eq(2)
+    end
+  end
+
+  context 'when a minus word is not a filter' do
+    let(:words) { %w[silos -gecko] }
+
+    it 'keeps the word as unknown' do
+      expect(sut.unknown).to eq('-gecko')
+    end
+
+    it 'keeps no minus filter' do
+      expect(sut.minus).to be_empty
+    end
+  end
+
+  context 'when the minus word is rm' do
+    let(:words) { %w[silos -rm] }
+
+    it 'keeps the word as unknown' do
+      expect(sut.unknown).to eq('-rm')
+    end
+  end
+
+  context 'when the minus word has no name' do
+    let(:words) { %w[silos -dom] }
+
+    it 'keeps the word as unknown' do
+      expect(sut.unknown).to eq('-dom')
+    end
+  end
+
   context 'when a word follows the filters' do
     let(:words) { %w[silos nags bogus] }
 
