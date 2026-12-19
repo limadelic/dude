@@ -1,7 +1,6 @@
 require 'json'
 require 'open3'
 require 'timeout'
-require_relative 'edits'
 require_relative 'minion'
 require_relative 'prompt'
 
@@ -67,20 +66,8 @@ module Dude
       end
 
       def answer(out, fresh)
-        asks, local = out.split(LOCAL_MARK, 2)
-        learned = parse(asks.to_s, fresh)
-        return if learned.empty?
-
-        apply_edits(local.to_s, fresh, learned)
-        learned
-      end
-
-      def apply_edits(local, fresh, learned)
-        rulings = fresh.map do |uuid, _|
-          entry = learned[uuid.to_s]
-          entry['text'] if entry && entry['ruling']
-        end
-        Edits.new(@local).apply(local.lines, rulings)
+        learned = parse(out.split(LOCAL_MARK, 2).first.to_s, fresh)
+        learned unless learned.empty?
       end
 
       def parse(out, fresh)
