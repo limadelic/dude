@@ -11,6 +11,9 @@ module Dude
   module Local
     class Asks
       NEWLINE = "\n"
+      PASTE = %r{<pasted_content[^>]*>.*?</pasted_content>}m
+      PASTE_MARK = '[paste]'
+      IMAGE_TAG = /\s*\[Image #\d+\]/
       Ask = Struct.new(:time, :text, :uuid)
 
       def initialize(input, claude, merge)
@@ -35,6 +38,12 @@ module Dude
       def old_asks
         Words.new(path).call.map { |word| to_ask(word) }
           .reject { |ask| @merge.given?(ask) }
+          .map { |ask| Ask.new(ask.time, tidy(ask.text), ask.uuid) }
+          .reject { |ask| ask.text.empty? }
+      end
+
+      def tidy(text)
+        text.gsub(PASTE, PASTE_MARK).gsub(IMAGE_TAG, '').strip
       end
 
       def to_ask(word)

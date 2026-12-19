@@ -19,17 +19,26 @@ describe Dude::Local::Asks do
   let(:row) { { 'name' => 'frumble', 'sessionId' => session_id, 'cwd' => cwd } }
   let(:block) { 'Your local: /proj/CLAUDE.local.md.' }
   let(:rows) { [block, 'riley: ship the parser', 'header', 'blorp'] }
+  let(:text) { 'ship the parser' }
   let(:word) do
     {
-      time: '2026-11-18T14:03:00.000Z', text: 'ship the parser',
+      time: '2026-11-18T14:03:00.000Z', text: text,
       source: 'queued', uuid: 'queued-uuid'
     }
   end
-  let(:ask_time) { Time.utc(2026, 11, 18, 14, 3) }
-  let(:ask) do
-    Dude::Local::Asks::Ask.new(ask_time, 'ship the parser', 'queued-uuid')
+  let(:older_word) do
+    {
+      time: '2026-11-18T14:02:00.000Z', text: 'older words',
+      source: 'typed', uuid: 'older-uuid'
+    }
   end
-  let(:asks) { [ask] }
+  let(:words_read) { [word] }
+  let(:ask_time) { Time.utc(2026, 11, 18, 14, 3) }
+  let(:ask) { asked(text) }
+  let(:shown) { ask }
+  let(:asks) { [shown].compact }
+  let(:paste) { '<pasted_content>long</pasted_content>' }
+  let(:long_paste) { "<pasted_content>#{'x' * 12_000}</pasted_content>" }
   let(:words) { Object.new }
   let(:merge) { Object.new }
   let(:given) { false }
@@ -39,10 +48,14 @@ describe Dude::Local::Asks do
   let(:clean) { Object.new }
   let(:restore) { Object.new }
 
+  def asked(words)
+    Dude::Local::Asks::Ask.new(ask_time, words, 'queued-uuid')
+  end
+
   before do
     stub(File).file?(path) { true }
     stub(Dude::Local::Words).new(path) { words }
-    stub(words).call { [word] }
+    stub(words).call { words_read }
     stub(merge).given?(ask) { given }
     stub(Dude::Local::Agents).new { agents }
     stub(agents).by_session(session_id) { row }
@@ -68,6 +81,84 @@ describe Dude::Local::Asks do
       end
 
       it 'restores without the new word' do
+        expect(sut.call).to eq(rows.join("\n"))
+      end
+    end
+
+    context 'when the merge order gave the ask with a paste' do
+      let(:text) { "#{paste} after words" }
+      let(:given) { true }
+
+      before do
+        dont_allow(Dude::Local::Restore).new(riley, asks, clean, local)
+        stub(Dude::Local::Restore).new(riley, [], clean, local) { restore }
+      end
+
+      it 'restores without the new word' do
+        expect(sut.call).to eq(rows.join("\n"))
+      end
+    end
+
+    context 'when the ask has a paste with words after it' do
+      let(:text) { "#{paste} after words" }
+      let(:shown) { asked('[paste] after words') }
+
+      it 'restores the ask with the paste marked' do
+        expect(sut.call).to eq(rows.join("\n"))
+      end
+    end
+
+    context 'when the ask has two pastes' do
+      let(:text) { "#{paste} and #{paste}" }
+      let(:shown) { asked('[paste] and [paste]') }
+
+      it 'marks each paste' do
+        expect(sut.call).to eq(rows.join("\n"))
+      end
+    end
+
+    context 'when the paste tag has attributes' do
+      let(:text) { '<pasted_content id="3">long</pasted_content>' }
+      let(:shown) { asked('[paste]') }
+
+      it 'marks the paste' do
+        expect(sut.call).to eq(rows.join("\n"))
+      end
+    end
+
+    context 'when the ask is an image tag alone' do
+      let(:text) { '[Image #1]' }
+      let(:shown) { nil }
+
+      it 'restores no ask' do
+        expect(sut.call).to eq(rows.join("\n"))
+      end
+    end
+
+    context 'when the ask has an image tag with words' do
+      let(:text) { 'look [Image #1] here' }
+      let(:shown) { asked('look here') }
+
+      it 'restores the words without the tag' do
+        expect(sut.call).to eq(rows.join("\n"))
+      end
+    end
+
+    context 'when a long paste comes after an older word' do
+      let(:text) { "#{long_paste} after words" }
+      let(:words_read) { [older_word, word] }
+      let(:older_time) { Time.utc(2026, 11, 18, 14, 2) }
+      let(:older_ask) do
+        Dude::Local::Asks::Ask.new(older_time, 'older words', 'older-uuid')
+      end
+      let(:shown) { asked('[paste] after words') }
+      let(:asks) { [older_ask, shown] }
+
+      before do
+        stub(merge).given?(older_ask) { false }
+      end
+
+      it 'restores the older word beside the marked paste' do
         expect(sut.call).to eq(rows.join("\n"))
       end
     end

@@ -104,6 +104,17 @@ describe Dude::Local::Clean do
       end
     end
 
+    context 'when the minion replies in US-ASCII' do
+      let(:reply) do
+        "1\t-\tcaf\u00e9\n2\t-\t#{second_text}".force_encoding('US-ASCII')
+      end
+
+      it 'keeps the non-ASCII text of the reply' do
+        expected = ["#{first_stamp}caf\u00e9", second_line]
+        expect(sut.call(entries)).to eq(expected)
+      end
+    end
+
     context 'when the cache file holds the merged time' do
       let(:merged) { '2035-01-05T12:00:00.000Z' }
       let(:cache) { { 'merged' => merged } }

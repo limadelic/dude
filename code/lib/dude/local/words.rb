@@ -1,4 +1,3 @@
-require 'digest'
 require 'json'
 require 'time'
 
@@ -104,9 +103,8 @@ module Dude
         at = moment(row['timestamp'])
         return if body.empty? || at.nil?
 
-        key = "#{row['timestamp']}-#{Digest::SHA1.hexdigest(body)[0, 12]}"
         found = { time: row['timestamp'], text: body, source: source }
-        [at, found.merge(uuid: row['uuid'] || key)]
+        [at, found.merge(uuid: row['uuid'])]
       end
 
       def moment(value)

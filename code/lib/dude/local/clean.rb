@@ -82,9 +82,10 @@ module Dude
       end
 
       def run(fresh)
-        Open3.capture2(
+        out, status = Open3.capture2(
           *@minion.command, stdin_data: input(fresh), chdir: @minion.home
         )
+        [out.force_encoding(Encoding::UTF_8), status]
       end
 
       def input(fresh)

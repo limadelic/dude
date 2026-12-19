@@ -1,4 +1,3 @@
-require 'digest'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/words'
 
@@ -88,10 +87,6 @@ describe Dude::Local::Words do
         'origin' => origin && { 'kind' => origin }
       }
     }
-  end
-
-  def digest_of(text)
-    Digest::SHA1.hexdigest(text)[0, 12]
   end
 
   describe '#call' do
@@ -465,22 +460,6 @@ describe Dude::Local::Words do
 
       it 'counts both' do
         expect(sut.call).to eq([entry, much_later_entry])
-      end
-    end
-
-    context 'when a queued row has no uuid' do
-      let(:rows) { [queued(words, uuid: nil)] }
-
-      it 'keys it by its time and a digest of the text' do
-        expect(sut.call.first[:uuid]).to eq("#{stamp}-#{digest_of(words)}")
-      end
-    end
-
-    context 'when two queued rows with no uuid share a time' do
-      let(:rows) { [queued('first', uuid: nil), queued('second', uuid: nil)] }
-
-      it 'keys each one apart' do
-        expect(sut.call.map { |word| word[:uuid] }.uniq.size).to eq(2)
       end
     end
 

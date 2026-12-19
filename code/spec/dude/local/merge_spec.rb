@@ -50,6 +50,22 @@ describe Dude::Local::Merge do
       expect(sut.rows(budget)).to eq([first_row, second_row])
     end
 
+    context 'when a word has a paste' do
+      let(:first) do
+        {
+          time: '2035-01-06T09:00:00.000Z',
+          text: 'sale <pasted_content>x</pasted_content> at nune'
+        }
+      end
+      let(:first_row) do
+        'Jan 6 9:00 AM sale <pasted_content>x</pasted_content> at nune'
+      end
+
+      it 'gives the paste raw' do
+        expect(sut.rows(budget)).to eq([first_row, second_row])
+      end
+    end
+
     it 'leaves out a word at exactly the merged time' do
       expect(sut.rows(budget)).not_to include(same[:text])
     end
