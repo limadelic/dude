@@ -7,7 +7,7 @@ module Dude
     end
 
     def self.check(profile, file)
-      run_eli('--profile', profile, file, clean: [])
+      run_eli('--profile', profile, file, check: true)
     end
 
     def self.run_eli(*args, **opts)
@@ -18,10 +18,12 @@ module Dude
       ["eli: #{e.message}"]
     end
 
-    def self.capture(*args, clean: nil)
+    def self.capture(*args, check: false)
       out, err, status = Open3.capture3('eli', *args)
-      return clean if clean && status.exitstatus == 0
-      return out.lines(chomp: true) if [0, 1].include?(status.exitstatus)
+      return [] if check && status.exitstatus == 0
+
+      lines = out.lines(chomp: true)
+      return lines if (0..1).cover?(status.exitstatus) && (lines.any? || !check)
 
       ["eli: #{reason(err, status)}"]
     end

@@ -83,6 +83,29 @@ describe Dude::Eli do
       end
     end
 
+    context 'when eli exits 1 with no output and a reason on stderr' do
+      let(:exit_code) { 1 }
+      let(:err) { "bad plum file\n" }
+
+      it 'returns one line with the reason' do
+        expect(described_class.check(profile, file))
+          .to eq(['eli: bad plum file'])
+      end
+    end
+
+    context 'when eli exits 1 with no output and no reason' do
+      let(:exit_code) { 1 }
+
+      before do
+        stub(status).to_s { 'pid 123 exit 1' }
+      end
+
+      it 'returns one line with the status as reason' do
+        expect(described_class.check(profile, file))
+          .to eq(['eli: pid 123 exit 1'])
+      end
+    end
+
     context 'when eli is not installed' do
       let(:result) { raise Errno::ENOENT, 'eli' }
 
