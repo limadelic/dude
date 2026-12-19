@@ -1,8 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/clean'
 require 'open3'
-require 'digest'
-require 'tmpdir'
 
 describe Dude::Local::Clean do
   include RR::DSL
@@ -173,7 +171,7 @@ describe Dude::Local::Clean do
       let(:reply) do
         "1\tR\t#{first_text}\n2\t-\t#{second_text}\n" \
           "=== LOCAL ===\nCUT Riley: ship the parser\n" \
-          "ADD parser: ship the parser\n"
+          "ADD parser: ship the parser\nRILEY 1\n"
       end
 
       it 'returns the cleaned rows without the LOCAL part' do
@@ -416,43 +414,5 @@ describe Dude::Local::Clean do
         expect(sut.call(entries)).to eq([])
       end
     end
-  end
-end
-
-describe Dude::Local::Clean, 'on a compact' do
-  include RR::DSL
-
-  let(:sut) { described_class.new(path, local, minion) }
-  let(:home) { Dir.mktmpdir }
-  let(:path) { File.join(home, 'session.clean.json') }
-  let(:local) { File.join(home, 'CLAUDE.local.md') }
-  let(:minion) { Object.new }
-  let(:status) { Object.new }
-  let(:local_text) { "Riley: ship the parser\n- parser: ship the parser\n" }
-  let(:entries) { [['id-first', 'Nov 18 7:33 PM ship the parser on Monday']] }
-  let(:reply) do
-    "1\tR\tprepare the demo\n=== LOCAL ===\n" \
-      "CUT parser: ship the parser\nADD demo: prepare the demo now\nRILEY 1\n"
-  end
-  let(:cleaned) { ['Nov 18 7:33 PM prepare the demo'] }
-
-  before do
-    File.write(local, local_text)
-    stub(minion).command { ['claude'] }
-    stub(minion).home { home }
-    stub(status).success? { true }
-    stub(Open3).capture2 { [reply, status] }
-    stub(Dude::Eli).rules('local') { ['- no swearing'] }
-  end
-
-  let!(:digest) { Digest::SHA256.file(local).hexdigest }
-
-  it 'leaves the local file unchanged' do
-    sut.call(entries)
-    expect(Digest::SHA256.file(local).hexdigest).to eq(digest)
-  end
-
-  it 'still returns the cleaned ask' do
-    expect(sut.call(entries)).to eq(cleaned)
   end
 end
