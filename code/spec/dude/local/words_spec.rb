@@ -1,3 +1,4 @@
+require 'digest'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/words'
 
@@ -13,10 +14,12 @@ describe Dude::Local::Words do
   let(:stamp) { '2026-12-01T10:00:00.000Z' }
   let(:later) { '2026-12-01T10:00:30.000Z' }
   let(:much_later) { '2026-12-02T10:00:00.000Z' }
-  let(:entry) { { time: stamp, text: words, source: 'typed' } }
+  let(:entry) do
+    { time: stamp, text: words, source: 'typed', uuid: 'typed-uuid' }
+  end
   let(:later_entry) { entry.merge(time: later) }
   let(:much_later_entry) { entry.merge(time: much_later) }
-  let(:queued_entry) { entry.merge(source: 'queued') }
+  let(:queued_entry) { entry.merge(source: 'queued', uuid: 'queued-uuid') }
   let(:queued_later_entry) { queued_entry.merge(time: later) }
   let(:queued_much_later_entry) { queued_entry.merge(time: much_later) }
   let(:human) { { 'kind' => 'human' } }
@@ -39,7 +42,9 @@ describe Dude::Local::Words do
   end
   let(:slash_text) { '/loop 30 mins check the build' }
   let(:mention) { 'please check <command-name>/loop</command-name> now' }
-  let(:second) { { time: later, text: 'second', source: 'typed' } }
+  let(:second) do
+    { time: later, text: 'second', source: 'typed', uuid: 'typed-uuid' }
+  end
   let(:scrubbed) { "ship \uFFFD the parser on Monday" }
   let(:at_window) { '2026-12-01T10:01:00.000Z' }
   let(:past_window) { '2026-12-01T10:01:01.000Z' }
@@ -65,7 +70,7 @@ describe Dude::Local::Words do
   def typed(content, at = stamp, extra = {})
     {
       'type' => 'user', 'timestamp' => at, 'origin' => human,
-      'promptSource' => 'typed',
+      'promptSource' => 'typed', 'uuid' => 'typed-uuid',
       'message' => { 'role' => 'user', 'content' => content }
     }.merge(extra)
   end
@@ -74,14 +79,19 @@ describe Dude::Local::Words do
     { 'type' => 'attachment', 'timestamp' => stamp, 'attachment' => value }
   end
 
-  def queued(prompt, at: stamp, origin: 'human', type: 'queued_command')
+  def queued(prompt, at: stamp, origin: 'human', uuid: 'queued-uuid',
+    type: 'queued_command')
     {
-      'type' => 'attachment', 'timestamp' => at,
+      'type' => 'attachment', 'timestamp' => at, 'uuid' => uuid,
       'attachment' => {
         'type' => type, 'prompt' => prompt,
         'origin' => origin && { 'kind' => origin }
       }
     }
+  end
+
+  def digest_of(text)
+    Digest::SHA1.hexdigest(text)[0, 12]
   end
 
   describe '#call' do
@@ -346,8 +356,8 @@ describe Dude::Local::Words do
     context 'when the same words are queued first and typed after' do
       let(:rows) { [queued(words), typed(words, later)] }
 
-      it 'counts the first one only' do
-        expect(sut.call).to eq([queued_entry])
+      it 'counts the first one with the typed uuid' do
+        expect(sut.call).to eq([queued_entry.merge(uuid: 'typed-uuid')])
       end
     end
 
@@ -355,7 +365,9 @@ describe Dude::Local::Words do
       let(:rows) { [typed(words), queued('second', at: later)] }
 
       it 'counts both' do
-        expect(sut.call).to eq([entry, second.merge(source: 'queued')])
+        expect(sut.call).to eq(
+          [entry, queued_entry.merge(text: 'second', time: later)]
+        )
       end
     end
 
@@ -442,7 +454,9 @@ describe Dude::Local::Words do
       let(:rows) { [queued(words), typed(words, later), typed(words, later)] }
 
       it 'the queued entry takes out one typed entry only' do
-        expect(sut.call).to eq([queued_entry, later_entry])
+        expect(sut.call).to eq(
+          [queued_entry.merge(uuid: 'typed-uuid'), later_entry]
+        )
       end
     end
 
@@ -451,6 +465,49 @@ describe Dude::Local::Words do
 
       it 'counts both' do
         expect(sut.call).to eq([entry, much_later_entry])
+      end
+    end
+
+    context 'when a queued row has no uuid' do
+      let(:rows) { [queued(words, uuid: nil)] }
+
+      it 'keys it by its time and a digest of the text' do
+        expect(sut.call.first[:uuid]).to eq("#{stamp}-#{digest_of(words)}")
+      end
+    end
+
+    context 'when two queued rows with no uuid share a time' do
+      let(:rows) { [queued('first', uuid: nil), queued('second', uuid: nil)] }
+
+      it 'keys each one apart' do
+        expect(sut.call.map { |word| word[:uuid] }.uniq.size).to eq(2)
+      end
+    end
+
+    context 'when the file is read as US-ASCII' do
+      let(:dashed) { "ship the parser \u2014 Monday" }
+      let(:lines) do
+        [JSON.generate(typed(dashed)).force_encoding('US-ASCII')]
+      end
+
+      it 'reads the UTF-8 text' do
+        expect(sut.call).to eq([entry.merge(text: dashed)])
+      end
+    end
+
+    context 'when a peer message is a user row with no meta flag' do
+      let(:rows) { [typed(words, stamp, 'origin' => peer)] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
+      end
+    end
+
+    context 'when a cron run is a user row' do
+      let(:rows) { [typed(words, stamp, 'origin' => { 'kind' => 'cron' })] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
       end
     end
 

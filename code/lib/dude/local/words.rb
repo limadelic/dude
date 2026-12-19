@@ -1,3 +1,4 @@
+require 'digest'
 require 'json'
 require 'time'
 
@@ -99,11 +100,13 @@ module Dude
         args.empty? ? '' : "#{name} #{args}"
       end
 
-      def word(row, text, source)
+      def word(row, body, source)
         at = moment(row['timestamp'])
-        return if text.empty? || at.nil?
+        return if body.empty? || at.nil?
 
-        [at, { time: row['timestamp'], text: text, source: source }]
+        key = "#{row['timestamp']}-#{Digest::SHA1.hexdigest(body)[0, 12]}"
+        found = { time: row['timestamp'], text: body, source: source }
+        [at, found.merge(uuid: row['uuid'] || key)]
       end
 
       def moment(value)
@@ -115,8 +118,12 @@ module Dude
       def repeat?(unpaired, at, word)
         unpaired.shift while unpaired.any? && at - unpaired.first[0] > WINDOW
         twin = unpaired.index { |earlier| twins?(earlier, at, word) }
-        twin ? unpaired.delete_at(twin) : unpaired << [at, word]
+        twin ? adopt(unpaired.delete_at(twin), word) : unpaired << [at, word]
         !twin.nil?
+      end
+
+      def adopt(pair, word)
+        pair[1][:uuid] = word[:uuid] if word[:source] == 'typed'
       end
 
       def twins?(earlier, at, word)

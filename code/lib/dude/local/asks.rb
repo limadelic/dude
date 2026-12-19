@@ -1,15 +1,17 @@
+require 'time'
 require_relative 'agents'
 require_relative 'clean'
 require_relative 'minion'
 require_relative 'resolver'
 require_relative 'restore'
 require_relative 'riley'
-require_relative 'transcript'
+require_relative 'words'
 
 module Dude
   module Local
     class Asks
       NEWLINE = "\n"
+      Ask = Struct.new(:time, :text, :uuid)
 
       def initialize(input, claude, merge)
         @input = input
@@ -31,7 +33,12 @@ module Dude
       end
 
       def old_asks
-        Transcript.new(path: path).asks.reject { |ask| @merge.given?(ask) }
+        Words.new(path).call.map { |word| to_ask(word) }
+          .reject { |ask| @merge.given?(ask) }
+      end
+
+      def to_ask(word)
+        Ask.new(Time.parse(word[:time]), word[:text], word[:uuid])
       end
 
       def clean

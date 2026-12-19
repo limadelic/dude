@@ -19,12 +19,20 @@ describe Dude::Local::Asks do
   let(:row) { { 'name' => 'frumble', 'sessionId' => session_id, 'cwd' => cwd } }
   let(:block) { 'Your local: /proj/CLAUDE.local.md.' }
   let(:rows) { [block, 'riley: ship the parser', 'header', 'blorp'] }
-  let(:ask) { Object.new }
+  let(:word) do
+    {
+      time: '2026-11-18T14:03:00.000Z', text: 'ship the parser',
+      source: 'queued', uuid: 'queued-uuid'
+    }
+  end
   let(:ask_time) { Time.utc(2026, 11, 18, 14, 3) }
+  let(:ask) do
+    Dude::Local::Asks::Ask.new(ask_time, 'ship the parser', 'queued-uuid')
+  end
   let(:asks) { [ask] }
+  let(:words) { Object.new }
   let(:merge) { Object.new }
   let(:given) { false }
-  let(:transcript) { Object.new }
   let(:agents) { Object.new }
   let(:resolver) { Object.new }
   let(:riley) { Object.new }
@@ -33,9 +41,8 @@ describe Dude::Local::Asks do
 
   before do
     stub(File).file?(path) { true }
-    stub(Dude::Local::Transcript).new(path: path) { transcript }
-    stub(transcript).asks { asks }
-    stub(ask).time { ask_time }
+    stub(Dude::Local::Words).new(path) { words }
+    stub(words).call { [word] }
     stub(merge).given?(ask) { given }
     stub(Dude::Local::Agents).new { agents }
     stub(agents).by_session(session_id) { row }
@@ -69,7 +76,7 @@ describe Dude::Local::Asks do
       let(:input) { { 'session_id' => session_id, 'cwd' => cwd } }
 
       before do
-        dont_allow(Dude::Local::Transcript).new
+        dont_allow(Dude::Local::Words).new
         dont_allow(Dude::Local::Clean).new
       end
 
