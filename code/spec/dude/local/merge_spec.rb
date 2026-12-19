@@ -70,6 +70,14 @@ describe Dude::Local::Merge do
       end
     end
 
+    context 'when the new words fill the budget exactly' do
+      let(:budget) { (first_row.length + 1) + (second_row.length + 1) }
+
+      it 'gives both words whole' do
+        expect(sut.rows(budget)).to eq([first_row, second_row])
+      end
+    end
+
     context 'when there is no transcript' do
       let(:transcript) { nil }
 
