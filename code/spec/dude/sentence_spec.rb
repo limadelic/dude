@@ -36,7 +36,16 @@ describe Dude::Sentence do
       ['I', 'just', 'logged', 'in', 'again,', 'continue']
     ],
     ['dom fig off please', ['dom fig'], 'message', %w[off please]],
-    ['dom fig robin new solo', ['dom fig'], 'message', %w[robin new solo]]
+    ['dom fig robin new solo', ['dom fig'], 'message', %w[robin new solo]],
+    ['fork wren ⑂ feat off', ['fork wren ⑂ feat'], 'off', []],
+    ['off fork wren ⑂ feat', ['fork wren ⑂ feat'], 'off', []],
+    [
+      'silo wren ⑂ feat hi there', ['silo wren ⑂ feat'], 'message', %w[hi there]
+    ],
+    ['silos -fork wren ⑂ feat', ['silos', '-fork wren ⑂ feat'], 'list', []],
+    ['silo wren ⑂ feat move plum', ['silo wren ⑂ feat'], 'move', %w[plum]],
+    ['move wren ⑂ feat', [], 'move', %w[wren ⑂ feat]],
+    ['dom fig new fork wren ⑂ feat', ['dom fig'], 'new', %w[fork wren ⑂ feat]]
   ].each do |text, filters, command, words|
     context "when the sentence is #{text}" do
       let(:sentence) { text }
@@ -44,6 +53,14 @@ describe Dude::Sentence do
       it 'reads the filters, command and words' do
         expect(reading).to eq([filters, command, words])
       end
+    end
+  end
+
+  context 'when the full name is one quoted word' do
+    let(:sut) { described_class.new(['silo', 'wren ⑂ feat', 'off']) }
+
+    it 'reads the filter and the command' do
+      expect(reading).to eq([['silo wren ⑂ feat'], 'off', []])
     end
   end
 

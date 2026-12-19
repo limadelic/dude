@@ -2,6 +2,7 @@ module Dude
   class Sentence
     COLORS = %w[red blue green yellow purple orange pink cyan default]
     NUMBER = /\A\d+\z/
+    JOIN = '⑂'
     FILTERS = {
       'silos' => false, 'cores' => false, 'solos' => false, 'idols' => false,
       'forks' => false, 'nags' => false, 'loops' => false, 'color' => false,
@@ -50,13 +51,12 @@ module Dude
     end
 
     def filter_at(words)
-      head, name = words
-      word = head.delete_prefix('-')
-      return [head, 1] if word.include?('*') || FILTERS[word] == false
+      word = words.first.delete_prefix('-')
+      return [words.first, 1] if word.include?('*') || FILTERS[word] == false
+      return unless FILTERS[word] && words[1]
 
-      takes = FILTERS[word]
-
-      takes && name && [[head, name].join(' '), 2]
+      used = 1 + name_size(words.drop(1))
+      [words.take(used).join(' '), used]
     end
 
     def command_at(words)
@@ -85,12 +85,17 @@ module Dude
       if slot == :numbers
         return words.take_while { |word| word.match?(NUMBER) }.size
       end
+      return name_size(words) if slot == :name && words.first
 
-      words.first && word_fits?(slot, words.first) ? 1 : nil
+      word_fits?(slot, words.first) ? 1 : nil
+    end
+
+    def name_size(words)
+      words[1] == JOIN ? 3 : 1
     end
 
     def word_fits?(slot, word)
-      slot == :name || slot == word || (slot == :color && COLORS.include?(word))
+      slot == word || (slot == :color && COLORS.include?(word))
     end
   end
 end
