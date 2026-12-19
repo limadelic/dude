@@ -20,8 +20,8 @@ Feature: Status line
     Examples:
       | active | 🐸  | 🎸 | 🎭 | icons       | color | #                |
       | opus   | 0   | 0  | 42 | [🎭¹⁰]        | green | all opus         |
-      | opus   | 50  | 0  | 10 | 🐸⁸ [🎭²]     | green | 5x haiku         |
-      | sonnet | 10  | 10 | 10 | 🐸⁴ 🎭³ [🎸³]  | green | all models equal |
+      | opus   | 50  | 0  | 10 | 🐸⁸[🎭²]      | green | 5x haiku         |
+      | sonnet | 10  | 10 | 10 | 🐸⁴[🎸³]🎭³   | green | all models equal |
       | haiku  | 100 | 0  | 0  | [🐸¹⁰]        | green | all haiku        |
 
   Scenario: Enterprise shows only the current model
