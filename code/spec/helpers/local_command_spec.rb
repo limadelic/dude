@@ -117,6 +117,18 @@ describe Dude::Helpers::LocalCommand do
           expect { sut.line }.not_to output.to_stdout
         end
       end
+
+      context 'when the work raises' do
+        before { stub(line).call { raise 'boom' } }
+
+        it 'prints nothing' do
+          expect { sut.line }.not_to output.to_stdout
+        end
+
+        it 'exits 0' do
+          expect { sut.line }.not_to raise_error
+        end
+      end
     end
 
     describe '#guard' do

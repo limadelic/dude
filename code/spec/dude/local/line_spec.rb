@@ -191,7 +191,35 @@ describe Dude::Local::Line do
       it 'prints the fix order right after the local, then the eli lines' do
         expect(line).to eq(
           "Your local: #{cwd}/CLAUDE.local.md.\n" \
-          "#{Dude::Local::Check::FIX}\nhit:3 bad\n#{rules}\nrestore text"
+          "#{Dude::Local::Block::FIX}\nhit:3 bad\n#{rules}\nrestore text"
+        )
+      end
+    end
+
+    context 'when the don own local fails eli' do
+      let(:cwd) { "#{tmp}/rec" }
+      let(:dom) { "#{tmp}/dom" }
+      let(:registry) do
+        double('registry', load: nil, roster: roster, doms: doms)
+      end
+      let(:roster) do
+        { 'rec' => { 'type' => 'core', 'dom' => 'rec', 'home' => cwd } }
+      end
+      let(:doms) { { 'rec' => { 'path' => dom, 'don' => 'rec' } } }
+
+      before do
+        session('rec')
+        write("#{dom}/CLAUDE.local.md", "rules\n")
+        allow(Dude::Transcript::SiloRegistry).to receive(:new)
+          .and_return(registry)
+        allow(eli).to receive(:call).and_return('hit:3 bad')
+        allow(eli).to receive(:hits).and_return(['hit:3 bad'])
+      end
+
+      it 'prints the fix order right after the dom local, then the eli lines' do
+        expect(line).to eq(
+          "Your local: #{dom}/CLAUDE.local.md.\n" \
+          "#{Dude::Local::Block::FIX}\nhit:3 bad\n#{rules}\nrestore text"
         )
       end
     end

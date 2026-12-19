@@ -374,4 +374,16 @@ describe Dude::Local::Block do
       )
     end
   end
+
+  describe 'FIX' do
+    let(:sut) { described_class::FIX }
+
+    it 'tells the fix without a word for the human' do
+      expect(sut).to eq(
+        'Fix your local now. Keep the meaning of every ruling: ' \
+        'merge or shorten lines, never drop one. ' \
+        'Say nothing to the human about it.'
+      )
+    end
+  end
 end

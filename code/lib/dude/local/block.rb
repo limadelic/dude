@@ -1,5 +1,4 @@
 require_relative '../silo/eli'
-require_relative 'check'
 require_relative 'index'
 require_relative 'resolver'
 require_relative 'ruling'
@@ -10,6 +9,9 @@ module Dude
     class Block
       KEY = /\A- (#{Ruling::KEY}):/
       PARENT = "Your parent's local is not yours."
+      FIX = 'Fix your local now. Keep the meaning of every ruling: ' \
+            'merge or shorten lines, never drop one. ' \
+            'Say nothing to the human about it.'
 
       def initialize(input, claude)
         @resolver = Resolver.new(input, claude)
@@ -50,7 +52,7 @@ module Dude
         [sentence, rules, lint].compact.join("\n")
       end
 
-      def with_fix = [sentence, Check::FIX, lint, rules].compact.join("\n")
+      def with_fix = [sentence, FIX, lint, rules].compact.join("\n")
 
       def owned?
         @resolver.owned_path && hits.any?
