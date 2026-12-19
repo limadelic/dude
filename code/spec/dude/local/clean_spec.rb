@@ -5,13 +5,11 @@ require 'open3'
 describe Dude::Local::Clean do
   include RR::DSL
 
-  let(:sut) { described_class.new(path, local, minion) }
+  let(:sut) { described_class.new(path, minion) }
   let(:path) { '/zorb/session.clean.json' }
-  let(:local) { '/zorb/CLAUDE.local.md' }
   let(:minion) { Object.new }
   let(:command) { ['env', 'claude', '-p', '--model', 'haiku', '--tools', ''] }
   let(:home) { '/zorb/home' }
-  let(:local_text) { 'Riley: ship the parser' }
   let(:first_id) { 'id-first' }
   let(:second_id) { 'id-second' }
   let(:first_stamp) { 'Nov 18 7:33 PM ' }
@@ -28,13 +26,11 @@ describe Dude::Local::Clean do
   let(:cache) { {} }
   let(:cache_text) { JSON.generate(cache) }
   let(:written) { [] }
-  let(:local_written) { [] }
   let(:reply) { "1\t-\t#{first_text}\n2\t-\t#{second_text}" }
   let(:run) { [reply, exit_status(true)] }
   let(:sent_lines) { ["1\tship the parser on Monday", "2\tprepare the demo"] }
   let(:input) do
-    [Dude::Local::Prompt.text, 'Local:', local_text, 'Asks:', *sent_lines]
-      .join("\n")
+    [Dude::Local::Prompt.text, 'Asks:', *sent_lines].join("\n")
   end
 
   before do
@@ -43,9 +39,7 @@ describe Dude::Local::Clean do
     stub(Dude::Eli).rules('local') { ['- no swearing'] }
     stub(Open3).capture2 { run }
     stub(File).read(path) { cache_text }
-    stub(File).read(local) { local_text }
     stub(File).write(path, anything) { |_, data| written << JSON.parse(data) }
-    stub(File).write(local, anything) { |_, text| local_written << text }
   end
 
   def exit_status(success)
@@ -177,107 +171,20 @@ describe Dude::Local::Clean do
       end
     end
 
-    context 'when the reply has a LOCAL part' do
+    context 'when the reply still holds a LOCAL mark and its edits' do
       let(:reply) do
         "1\tR\t#{first_text}\n2\t-\t#{second_text}\n" \
           "=== LOCAL ===\nCUT Riley: ship the parser\n" \
           "ADD parser: ship the parser\nRILEY 1\n"
       end
 
-      it 'returns the cleaned rows without the LOCAL part' do
+      it 'returns the cleaned rows and ignores the mark and its edits' do
         expect(sut.call(entries)).to eq([first_line, second_line])
-      end
-
-      it 'writes nothing to the local with the minion cuts and adds' do
-        sut.call(entries)
-        expect(local_written).to be_empty
-      end
-
-      context 'when the ADD names a key of a later ask' do
-        let(:reply) do
-          "1\t-\t#{first_text}\n2\tR\t#{second_text}\n" \
-            "=== LOCAL ===\nADD demo: prepare the demo now\n"
-        end
-
-        it 'writes nothing to the local' do
-          sut.call(entries)
-          expect(local_written).to be_empty
-        end
-      end
-
-      context 'when the ADD has no key' do
-        let(:reply) do
-          "1\t-\t#{first_text}\n2\t-\t#{second_text}\n=== LOCAL ===\nADD 9\n"
-        end
-
-        it 'writes nothing to the local' do
-          sut.call(entries)
-          expect(local_written).to be_empty
-        end
-      end
-
-      context 'when the LOCAL part is blank' do
-        let(:reply) do
-          "1\t-\t#{first_text}\n2\t-\t#{second_text}\n=== LOCAL ===\n \n"
-        end
-
-        it 'writes nothing' do
-          sut.call(entries)
-          expect(local_written).to be_empty
-        end
-      end
-
-      context 'when there is no local path' do
-        let(:local) { nil }
-
-        it 'writes nothing' do
-          sut.call(entries)
-          expect(local_written).to be_empty
-        end
-      end
-    end
-
-    context 'when the reply has no LOCAL part' do
-      it 'writes nothing to the local' do
-        sut.call(entries)
-        expect(local_written).to be_empty
-      end
-    end
-
-    context 'when an ask is tagged R and the minion adds its key' do
-      let(:reply) do
-        "1\tR\t#{first_text}\n2\t-\t#{second_text}\n" \
-          "=== LOCAL ===\nADD ship: ship the parser\n"
-      end
-
-      it 'writes nothing to the local' do
-        sut.call(entries)
-        expect(local_written).to be_empty
-      end
-    end
-
-    context 'when an ask is tagged not R' do
-      let(:second_row) { "#{second_stamp}continue" }
-      let(:reply) do
-        "1\t-\t#{first_text}\n2\t-\tcontinue\n=== LOCAL ===\n"
-      end
-
-      it 'does not write the ask to the local' do
-        sut.call(entries)
-        expect(local_written).to be_empty
       end
     end
 
     context 'when an ask has no tag or an unknown tag' do
-      let(:reply) do
-        "1\t#{first_text}\n2\tX\t#{second_text}\n=== LOCAL ===\n" \
-          "ADD first: ship the parser\nADD second: prepare the demo now\n"
-      end
-
-      it 'writes nothing to the local' do
-        sut.call(entries)
-        expect(local_written).to be_empty
-      end
+      let(:reply) { "1\t#{first_text}\n2\tX\t#{second_text}" }
 
       it 'returns the cleaned text of both asks' do
         expect(sut.call(entries)).to eq([first_line, second_line])
@@ -294,11 +201,6 @@ describe Dude::Local::Clean do
       it 'writes nothing' do
         sut.call(entries)
         expect(written).to be_empty
-      end
-
-      it 'writes nothing to the local' do
-        sut.call(entries)
-        expect(local_written).to be_empty
       end
     end
 

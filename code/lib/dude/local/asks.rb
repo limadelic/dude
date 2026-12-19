@@ -27,15 +27,15 @@ module Dude
 
       def restore
         own = local
-        Restore.new(Riley.new(own), old_asks, clean(own), own)
+        Restore.new(Riley.new(own), old_asks, clean, own)
       end
 
       def old_asks
         Transcript.new(path: path).asks.reject { |ask| @merge.given?(ask) }
       end
 
-      def clean(own)
-        Clean.new(Clean.cache(path), own, minion)
+      def clean
+        Clean.new(Clean.cache(path), minion)
       end
 
       def minion

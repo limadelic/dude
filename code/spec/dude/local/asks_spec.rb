@@ -42,7 +42,7 @@ describe Dude::Local::Asks do
     stub(Dude::Local::Resolver).new(input, claude) { resolver }
     stub(resolver).path { local }
     stub(Dude::Local::Riley).new(local) { riley }
-    stub(Dude::Local::Clean).new(clean_path, local, anything) { clean }
+    stub(Dude::Local::Clean).new(clean_path, anything) { clean }
     stub(Dude::Local::Restore).new(riley, asks, clean, local) { restore }
     stub(restore).call { rows }
   end

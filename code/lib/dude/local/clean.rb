@@ -8,9 +8,7 @@ require_relative 'prompt'
 module Dude
   module Local
     class Clean
-      LOCAL_LABEL = 'Local:'
       ASKS_LABEL = 'Asks:'
-      LOCAL_MARK = /^=== LOCAL ===\s*$/
       STAMP = /\A[A-Z][a-z]{2} \d{1,2} \d{1,2}:\d{2} [AP]M /
       TIMEOUT = 280
       TAB = "\t"
@@ -21,9 +19,8 @@ module Dude
         File.join(File.dirname(transcript), "#{name}.clean.json")
       end
 
-      def initialize(path, local, minion)
+      def initialize(path, minion)
         @path = path
-        @local = local
         @minion = minion
       end
 
@@ -67,7 +64,7 @@ module Dude
       end
 
       def answer(out, fresh)
-        learned = parse(out.split(LOCAL_MARK, 2).first.to_s, fresh)
+        learned = parse(out, fresh)
         learned unless learned.empty?
       end
 
@@ -94,13 +91,7 @@ module Dude
         lines = fresh.map.with_index(1) do |(_, row), number|
           "#{number}#{TAB}#{ask(row)}"
         end
-        [Prompt.text, LOCAL_LABEL, local_text, ASKS_LABEL, *lines].join("\n")
-      end
-
-      def local_text
-        @local ? File.read(@local) : ''
-      rescue SystemCallError
-        ''
+        [Prompt.text, ASKS_LABEL, *lines].join("\n")
       end
 
       def read
