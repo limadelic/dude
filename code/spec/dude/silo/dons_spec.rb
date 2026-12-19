@@ -12,19 +12,17 @@ describe Dude::Silo::Dons do
   end
   let(:rows) { [{ 'name' => 'alpha.one ⑂ live' }] }
 
-  describe '#without_gone' do
-    it 'keeps the core silos' do
-      expect(sut.without_gone(roster, rows)).to include('alpha.one')
+  describe '#gone?' do
+    it 'is false for a core silo' do
+      expect(sut.gone?(roster, 'alpha.one', rows)).to be false
     end
 
-    it 'keeps the live forks by full name' do
-      expect(sut.without_gone(roster, rows)).to include('alpha.one ⑂ live')
+    it 'is false for a live fork by full name' do
+      expect(sut.gone?(roster, 'alpha.one ⑂ live', rows)).to be false
     end
 
-    it 'drops the gone forks by full name' do
-      expect(sut.without_gone(roster, rows).keys).to eq(
-        ['alpha.one', 'alpha.one ⑂ live']
-      )
+    it 'is true for a gone fork by full name' do
+      expect(sut.gone?(roster, 'alpha.one ⑂ gone', rows)).to be true
     end
   end
 end

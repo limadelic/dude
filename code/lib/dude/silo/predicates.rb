@@ -1,0 +1,65 @@
+require_relative 'parentage'
+
+module Dude
+  module Silo
+    class Predicates
+      def initialize(roster, dons)
+        @roster = roster
+        @dons = dons
+        @parentage = Parentage.new(roster)
+      end
+
+      def call(type, forks, dom, silos, globs, sets, named)
+        [
+          *words(type, forks, dom, silos, named),
+          *globs.map { |glob| of_glob(glob) },
+          *sets.map { |set| of_set(set) }
+        ]
+      end
+
+      def of_dom(dom)
+        ->(_name, owner) { owner == dom }
+      end
+
+      def of_live(rows)
+        ->(name, _owner) { !@dons.gone?(@roster, name, rows) }
+      end
+
+      private
+
+      def words(type, forks, dom, silos, named)
+        [
+          (of_kind(type) if type),
+          (of_forks if forks),
+          (of_silos(silos) unless silos.empty?),
+          (of_name(named, forks) if named),
+          (of_dom(dom) if dom)
+        ].compact
+      end
+
+      def of_kind(type)
+        ->(name, _owner) { @parentage.kind(name) == type }
+      end
+
+      def of_forks
+        ->(name, _owner) { @parentage.fork?(name) }
+      end
+
+      def of_silos(silos)
+        ->(name, _owner) { silos.include?(name) }
+      end
+
+      def of_name(named, forks)
+        ->(name, _owner) { @parentage.named?(name, named, forks) }
+      end
+
+      def of_glob(glob)
+        ->(name, _owner) { File.fnmatch(glob, name) }
+      end
+
+      def of_set(set)
+        ->(name, _owner) { set.include?(name) }
+      end
+    end
+  end
+end

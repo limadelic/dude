@@ -25,10 +25,6 @@ module Dude
           rows.none? { |row| row['name'] == name }
       end
 
-      def without_gone(roster, rows)
-        roster.reject { |name, _data| gone?(roster, name, rows) }
-      end
-
       private
 
       def line(dom, rows, colors)

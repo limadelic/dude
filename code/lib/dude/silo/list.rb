@@ -6,7 +6,7 @@ require_relative '../transcript/silo_registry'
 require_relative '../job/reader'
 require_relative 'dons'
 require_relative 'keep'
-require_relative 'parentage'
+require_relative 'predicates'
 require_relative 'selector'
 require_relative 'session_colors'
 
@@ -14,7 +14,7 @@ module Dude
   module Silo
     class List
       UNMAPPED = '❔ no dom'
-      EVERY = ->(_name, _owner) { true }
+      EVERY = Keep.new([])
 
       def initialize(
         agents = Loops::Agents.new,
@@ -32,8 +32,10 @@ module Dude
 
       def call(type = nil, forks: false, dom: nil, silos: [], globs: [],
         sets: [], named: nil)
-        keep = Keep.new(parentage, type, forks, silos, globs, sets, named, dom)
-        listing(keep)
+        found = predicates.call(
+          type, forks, dom, silos, globs, sets, named
+        )
+        listing(Keep.new(found))
       end
 
       def counts
@@ -84,8 +86,7 @@ module Dude
       end
 
       def dom_order(doms, placed, kept, rows)
-        rostered = listed(rows)
-          .select { |name, data| kept.call(name, data['dom']) }.values
+        rostered = listed(rows, kept).values
         names = doms.map { |d| d['name'] }
         rostered.map { |d| d['dom'] } | (names & placed.keys)
       end
@@ -105,16 +106,15 @@ module Dude
           .sort_by { |key, _| Dom::Rank.of(key, lookup.don(dom)) }
       end
 
-      def listed(rows)
-        return @registry.roster if @struck
-
-        lookup.without_gone(@registry.roster, rows)
+      def listed(rows, kept)
+        roster_kept = @struck ? kept : kept.with(predicates.of_live(rows))
+        @registry.roster.select do |name, data|
+          roster_kept.call(name, data['dom'])
+        end
       end
 
       def roster_rows(dom, rows, kept)
-        listed(rows).filter_map do |name, data|
-          next unless data['dom'] == dom && kept.call(name, dom)
-
+        listed(rows, kept.with(predicates.of_dom(dom))).map do |name, data|
           live = rows.find { |row| row['name'] == name }
           [name, @colors.roster_line(name, data, live)]
         end
@@ -128,7 +128,7 @@ module Dude
         rows.group_by { |row| assignment.dom_of(row) }
       end
 
-      def parentage = @parentage ||= Parentage.new(@registry.roster)
+      def predicates = @predicates ||= Predicates.new(@registry.roster, lookup)
 
       def lookup = @dons ||= Dons.new(@registry)
     end
