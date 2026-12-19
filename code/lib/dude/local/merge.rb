@@ -52,26 +52,27 @@ module Dude
       def fitting(groups, budget)
         used = 0
         groups.take_while do |group|
-          (used += group.sum { |word| cost(word) }) <= budget
+          (used += cost_of(group)) <= budget
         end
       end
 
       def overflow(group, budget)
-        shown = fill(group, budget)
-        give(shown.empty? ? [] : group, shown)
+        at = cut_at(group, budget)
+        shown = at ? fill(group, at, budget) : []
+        return give([], []) if shown.empty?
+
+        give(group, shown, group[at])
       end
 
-      def fill(group, budget)
-        kept = whole(group, budget)
-        rest = group[kept.size]
-        return kept unless rest
-
-        kept + [part(rest, budget - kept.sum { |word| cost(word) })].compact
+      def cut_at(group, budget)
+        (0...group.size).select do |index|
+          cost_of(group.first(index)) + notice_cost(group[index]) <= budget
+        end.last
       end
 
-      def whole(words, budget)
-        used = 0
-        words.take_while { |word| (used += cost(word)) <= budget }
+      def fill(group, at, budget)
+        left = budget - cost_of(group.first(at)) - notice_cost(group[at])
+        group.first(at) + [part(group[at], left)].compact
       end
 
       def part(word, left)
@@ -79,10 +80,13 @@ module Dude
         word.merge(text: text) unless text.empty?
       end
 
-      def give(given, shown)
+      def give(given, shown, rest = nil)
         remember(given)
         @newest = shown.last&.fetch(:at)
-        shown.map { |word| row(word) }
+        rows = shown.map { |word| row(word) }
+        return rows unless rest
+
+        rows + [line(rest)]
       end
 
       def remember(words)
@@ -98,6 +102,12 @@ module Dude
       end
 
       def cost(word) = Size.of(row(word)) + 1
+
+      def cost_of(words) = words.sum { |word| cost(word) }
+
+      def notice_cost(word) = Size.of(line(word)) + 1
+
+      def line(word) = "cut: read the rest in #{@transcript}, at #{word[:time]}"
 
       def marker = Marker.new(Clean.cache(@transcript))
 

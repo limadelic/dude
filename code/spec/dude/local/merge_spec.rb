@@ -23,6 +23,13 @@ describe Dude::Local::Merge do
   let(:list) { [same, first, second] }
   let(:first_row) { 'Jan 6 9:00 AM sale at nune' }
   let(:second_row) { 'Jan 7 10:30 AM tide at noon' }
+  let(:notice) do
+    "cut: read the rest in /zorb/session.jsonl, at #{first[:time]}"
+  end
+  let(:notice_cost) { notice.length + 1 }
+  let(:long_text) { 'sale at nune and the tide ' * 5 }
+  let(:cut_row) { 'Jan 6 9:00 AM sale at nune and' }
+  let(:tidew_row) { 'Jan 6 9:00 AM tidew' }
   let(:budget) { 1_000 }
   let(:written) { [] }
 
@@ -32,6 +39,10 @@ describe Dude::Local::Merge do
     stub(marker).write { |time| written << time }
     stub(Dude::Local::Words).new(transcript) { words }
     stub(words).call { list }
+  end
+
+  def total(rows)
+    rows.sum { |row| Dude::Local::Size.of(row) + 1 }
   end
 
   describe '#rows' do
@@ -46,35 +57,72 @@ describe Dude::Local::Merge do
     context 'when the budget fits one row' do
       let(:budget) { first_row.length + 1 }
 
-      it 'gives only the oldest word that fits' do
+      it 'gives only the oldest word that fits, with no line' do
         expect(sut.rows(budget)).to eq([first_row])
       end
     end
 
     context 'when the first new word is over the budget' do
       let(:first) do
-        { time: '2035-01-06T09:00:00.000Z', text: 'sale at nune and the tide' }
+        { time: '2035-01-06T09:00:00.000Z', text: long_text }
+      end
+      let(:budget) { cut_row.length + 1 + notice_cost }
+
+      it 'gives the first word cut to the budget, then the line' do
+        expect(sut.rows(budget)).to eq([cut_row, notice])
       end
 
-      it 'gives the first word cut to the budget' do
-        expect(sut.rows(31)).to eq(['Jan 6 9:00 AM sale at nune and'])
+      it 'keeps the rows inside the budget' do
+        expect(total(sut.rows(budget))).to be <= budget
       end
     end
 
-    context 'when a second word at the same time is over the budget' do
-      let(:second) { { time: first[:time], text: 'tidewater at noon' } }
-      let(:budget) { first_row.length + 1 + 20 }
+    context 'when the cut word has an emoji at the cut' do
+      let(:first) do
+        { time: '2035-01-06T09:00:00.000Z', text: "ab🎈cd#{'e' * 100}" }
+      end
+      let(:budget) { 18 + notice_cost }
 
-      it 'gives the first word, then the second cut to the rest' do
-        expect(sut.rows(budget)).to eq([first_row, 'Jan 6 9:00 AM tidew'])
+      it 'gives the text before the emoji, then the line' do
+        expect(sut.rows(budget)).to eq(['Jan 6 9:00 AM ab', notice])
+      end
+
+      it 'keeps the rows inside the budget' do
+        expect(total(sut.rows(budget))).to be <= budget
+      end
+    end
+
+    context 'when the cut group has a second word with a raw time of its own' do
+      let(:first) { { time: '2035-01-06T09:00:00Z', text: 'sale at nune' } }
+      let(:second) do
+        { time: '2035-01-06T09:00:00.000Z', text: 'tidewater at noon ' * 5 }
+      end
+      let(:notice) do
+        "cut: read the rest in /zorb/session.jsonl, at #{second[:time]}"
+      end
+      let(:budget) { first_row.length + 1 + 20 + notice_cost }
+
+      it 'gives the first, the cut second, and the line to it' do
+        expect(sut.rows(budget)).to eq([first_row, tidew_row, notice])
       end
     end
 
     context 'when the new words fill the budget exactly' do
       let(:budget) { (first_row.length + 1) + (second_row.length + 1) }
 
-      it 'gives both words whole' do
+      it 'gives both words whole, with no line' do
         expect(sut.rows(budget)).to eq([first_row, second_row])
+      end
+    end
+
+    context 'when the budget holds the line but no text of the first word' do
+      let(:first) do
+        { time: '2035-01-06T09:00:00.000Z', text: long_text }
+      end
+      let(:budget) { notice_cost + 15 }
+
+      it 'gives no rows' do
+        expect(sut.rows(budget)).to eq([])
       end
     end
 
@@ -161,11 +209,11 @@ describe Dude::Local::Merge do
 
     context 'when the first new word is over the budget' do
       let(:first) do
-        { time: '2035-01-06T09:00:00.000Z', text: 'sale at nune and the tide' }
+        { time: '2035-01-06T09:00:00.000Z', text: long_text }
       end
-      let(:budget) { 31 }
+      let(:budget) { cut_row.length + 1 + notice_cost }
 
-      it 'writes the time of the cut word' do
+      it 'writes the time of the cut group' do
         sut.mark
         expect(written).to eq([Time.parse(first[:time])])
       end
@@ -177,6 +225,18 @@ describe Dude::Local::Merge do
       it 'writes the time of the last word that was printed' do
         sut.mark
         expect(written).to eq([Time.parse(first[:time])])
+      end
+    end
+
+    context 'when the budget is too small for the line and some text' do
+      let(:first) do
+        { time: '2035-01-06T09:00:00.000Z', text: long_text }
+      end
+      let(:budget) { notice_cost + 15 }
+
+      it 'writes nothing' do
+        sut.mark
+        expect(written).to be_empty
       end
     end
 
