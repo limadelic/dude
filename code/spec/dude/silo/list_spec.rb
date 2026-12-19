@@ -400,6 +400,40 @@ describe Dude::Silo::List do
           "\n  \e[9mbeta.two\e[0m"
         )
     end
+
+    it 'keeps a live silo outside silos.json whose cwd is in the dom' do
+      expect(sut.call(dom: 'beta')).to include("  \e[1mbeta.one\e[0m")
+    end
+
+    it 'leaves out a live silo outside silos.json whose cwd is elsewhere' do
+      expect(sut.call(dom: 'alpha')).not_to include('beta.one')
+    end
+
+    it 'leaves out a live silo outside silos.json with no dom' do
+      expect(sut.call(dom: 'beta')).not_to include('gamma')
+    end
+
+    context 'when the roster holds a gone fork of each dom' do
+      let(:roster) do
+        super().merge(
+          'alpha ⑂ gone' => { 'dom' => 'alpha', 'parent' => 'alpha' },
+          'beta ⑂ gone' => { 'dom' => 'beta', 'parent' => 'beta' }
+        )
+      end
+      let(:view) do
+        described_class.new(agents, store, registry, jobs, struck: true)
+      end
+
+      it 'keeps the gone fork of the dom in the forks view' do
+        expect(view.call(forks: true, dom: 'alpha'))
+          .to include("  \e[9malpha ⑂ gone\e[0m")
+      end
+
+      it 'leaves out the gone fork of another dom in the forks view' do
+        expect(view.call(forks: true, dom: 'alpha'))
+          .not_to include('beta ⑂ gone')
+      end
+    end
   end
 
   describe 'session colors' do

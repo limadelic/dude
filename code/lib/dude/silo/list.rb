@@ -14,7 +14,7 @@ module Dude
   module Silo
     class List
       UNMAPPED = '❔ no dom'
-      EVERY = ->(_name) { true }
+      EVERY = ->(_name, _owner) { true }
 
       def initialize(
         agents = Loops::Agents.new,
@@ -32,8 +32,8 @@ module Dude
 
       def call(type = nil, forks: false, dom: nil, silos: [], globs: [],
         sets: [], named: nil)
-        keep = Keep.new(parentage, type, forks, silos, globs, sets, named)
-        listing(dom) { |name| keep.call(name) }
+        keep = Keep.new(parentage, type, forks, silos, globs, sets, named, dom)
+        listing(keep)
       end
 
       def counts
@@ -50,44 +50,44 @@ module Dude
 
       private
 
-      def listing(only, &kept)
+      def listing(kept)
         doms, rows, placed = gather(kept)
-        blocks = dom_blocks(doms, rows, placed, kept, only)
-        (blocks + unmapped_block(placed, only)).join("\n")
+        blocks = dom_blocks(doms, rows, placed, kept)
+        (blocks + unmapped_block(placed)).join("\n")
       end
 
       def gather(kept)
         @colors = SessionColors.new(@jobs.call)
         doms = @store.load
         rows = @agents.rows('--all')
-        [doms, rows, rows_by_dom(doms, unlisted(rows, kept))]
+        assignment = Dom::Assignment.new(doms)
+        [doms, rows, rows_by_dom(assignment, unlisted(rows, kept, assignment))]
       end
 
-      def unlisted(rows, kept)
+      def unlisted(rows, kept, assignment)
         rows.reject { |row| @registry.roster.key?(row['name']) }
-          .select { |row| kept.call(row['name']) }
+          .select { |row| kept.call(row['name'], assignment.dom_of(row)) }
       end
 
-      def dom_blocks(doms, rows, placed, kept, only)
+      def dom_blocks(doms, rows, placed, kept)
         byname = doms.to_h { |dom| [dom['name'], dom] }
-        dom_order(doms, placed, kept, only, rows).flat_map do |name|
+        dom_order(doms, placed, kept, rows).flat_map do |name|
           dom = byname.fetch(name, { 'name' => name })
           dom_block(dom, rows, placed, kept)
         end
       end
 
-      def unmapped_block(placed, only)
-        return [] if only || !placed.key?(nil)
+      def unmapped_block(placed)
+        return [] unless placed.key?(nil)
 
         [UNMAPPED, *placed[nil].map { |row| live_line(row) }]
       end
 
-      def dom_order(doms, placed, kept, only, rows)
+      def dom_order(doms, placed, kept, rows)
         rostered = listed(rows)
-          .select { |name, _data| kept.call(name) }.values
+          .select { |name, data| kept.call(name, data['dom']) }.values
         names = doms.map { |d| d['name'] }
-        order = rostered.map { |d| d['dom'] } | (names & placed.keys)
-        only ? order & [only] : order
+        rostered.map { |d| d['dom'] } | (names & placed.keys)
       end
 
       def dom_block(dom, rows, placed, kept)
@@ -113,7 +113,7 @@ module Dude
 
       def roster_rows(dom, rows, kept)
         listed(rows).filter_map do |name, data|
-          next unless data['dom'] == dom && kept.call(name)
+          next unless data['dom'] == dom && kept.call(name, dom)
 
           live = rows.find { |row| row['name'] == name }
           [name, @colors.roster_line(name, data, live)]
@@ -124,8 +124,7 @@ module Dude
         @colors.paint(row['name'], row['sessionId'], '1')
       end
 
-      def rows_by_dom(doms, rows)
-        assignment = Dom::Assignment.new(doms)
+      def rows_by_dom(assignment, rows)
         rows.group_by { |row| assignment.dom_of(row) }
       end
 
