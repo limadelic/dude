@@ -110,6 +110,72 @@ describe Dude::Local::Riley do
       end
     end
 
+    context 'when a ~~~ row is inside a ``` fence' do
+      let(:file) { "## Riley\n```\n~~~\n# x\n```\n#{riley}\n## Todo\n" }
+
+      it 'keeps the fenced rows in the body' do
+        expect(sut.line).to eq("```\n~~~\n# x\n```\n#{riley}")
+      end
+    end
+
+    context 'when a ``` row is inside a ~~~ fence' do
+      let(:file) { "## Riley\n~~~\n```\n# x\n~~~\n#{riley}\n## Todo\n" }
+
+      it 'keeps the fenced rows in the body' do
+        expect(sut.line).to eq("~~~\n```\n# x\n~~~\n#{riley}")
+      end
+    end
+
+    context 'when a shorter mark is inside a longer fence' do
+      let(:file) { "## Riley\n````\n```\n# x\n````\n#{riley}\n## Todo\n" }
+
+      it 'keeps the fenced rows in the body' do
+        expect(sut.line).to eq("````\n```\n# x\n````\n#{riley}")
+      end
+    end
+
+    context 'when a fence opens with a language word' do
+      let(:file) { "## Riley\n```ruby\n# x\n```\n#{riley}\n## Todo\n" }
+
+      it 'keeps the fenced rows in the body' do
+        expect(sut.line).to eq("```ruby\n# x\n```\n#{riley}")
+      end
+    end
+
+    context 'when a fence is not closed' do
+      let(:file) { "## Riley\n```\n# x\n#{riley}\n" }
+
+      it 'keeps every row after it in the body' do
+        expect(sut.line).to eq("```\n# x\n#{riley}")
+      end
+    end
+
+    context 'when a closing row has text after the marks' do
+      let(:file) { "## Riley\n```\n```ruby\n# x\n```\n#{riley}\n## Todo\n" }
+
+      it 'keeps the fence open past that row' do
+        expect(sut.line).to eq("```\n```ruby\n# x\n```\n#{riley}")
+      end
+    end
+
+    context 'when two fences sit in the body before a heading' do
+      let(:file) do
+        "## Riley\n```\n# a\n```\n~~~\n# b\n~~~\n#{riley}\n## Todo\n"
+      end
+
+      it 'keeps both fences in the body' do
+        expect(sut.line).to eq("```\n# a\n```\n~~~\n# b\n~~~\n#{riley}")
+      end
+    end
+
+    context 'when a body row has trailing spaces' do
+      let(:file) { "## Riley\n#{riley}   \n## Todo\n" }
+
+      it 'returns the row without them' do
+        expect(sut.line).to eq(riley)
+      end
+    end
+
     context 'when the body has blank lines at its edges' do
       let(:file) { "## Riley\n\n#{riley}\n\n## Todo\n" }
 
