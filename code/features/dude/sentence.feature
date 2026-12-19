@@ -24,7 +24,7 @@ Feature: What a dude sentence says
       | silo otter -rm           | silo otter           | -rm     |       |
       | dom fig sort             | dom fig              | sort    |       |
       | dom fig eli              | dom fig              | eli     |       |
-      | idols *kent* color green | idols, *kent*        | color   | green |
+      | idols *wren* color green | idols, *wren*        | color   | green |
       | silos -color color green | silos, -color        | color   | green |
       | silo wren move plum      | silo wren            | move    | plum  |
 
