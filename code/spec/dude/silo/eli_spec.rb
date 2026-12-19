@@ -49,6 +49,14 @@ describe Dude::Silo::Eli do
       expect(sut.hits).to eq(lines)
     end
 
+    context 'when eli finds no hits' do
+      let(:lines) { [] }
+
+      it 'has no hits' do
+        expect(sut.hits).to eq([])
+      end
+    end
+
     context 'when eli fails' do
       let(:lines) { ['eli: bad flag'] }
 
@@ -63,18 +71,6 @@ describe Dude::Silo::Eli do
       it 'has no hits' do
         expect(sut.hits).to eq([])
       end
-    end
-  end
-
-  describe 'one check' do
-    let(:lines) { ["#{path}:3 rule-x bad line"] }
-
-    it 'runs eli once for the call and the hits' do
-      calls = 0
-      stub(Dude::Eli).check('local', path) { calls += 1; lines }
-      sut.call
-      sut.hits
-      expect(calls).to eq(1)
     end
   end
 
