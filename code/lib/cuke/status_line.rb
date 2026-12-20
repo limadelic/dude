@@ -66,6 +66,7 @@ module Cuke
     def status_json
       json = { context_window: { used_percentage: @context_percent } }
       json[:model] = { id: @active_model } if @active_model
+      json[:transcript_path] = @context_transcript if @context_transcript
       json.to_json
     end
 

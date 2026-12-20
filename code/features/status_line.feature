@@ -12,6 +12,11 @@ Feature: Status line
       | 50      | 🧠 █████░░░░ | yellow |
       | 90      | 🧠 ████████░ | red    |
 
+  Scenario: Context bar paints the base after a clear
+    Given a context base of 10%
+    And 90% context usage
+    Then the "Context" section shows "🧠  ███████░" in red
+
   Scenario Outline: Models section
     Given the <active> model
     And <🐸> haiku at $1, <🎸> sonnet at $3, <🎭> opus at 5$ requests
