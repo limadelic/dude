@@ -1,7 +1,38 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/sentence_command'
 require_relative '../../lib/dude/helpers/rm_command'
+require_relative '../../lib/dude/helpers/on_command'
+require_relative '../../lib/dude/helpers/off_command'
+require_relative '../../lib/dude/helpers/sort_command'
+require_relative '../../lib/dude/helpers/eli_command'
+require_relative '../../lib/dude/helpers/restore_command'
+require_relative '../../lib/dude/helpers/color_command'
+require_relative '../../lib/dude/helpers/move_command'
+require_relative '../../lib/dude/helpers/new_command'
+require_relative '../../lib/dude/helpers/show_command'
+require_relative '../../lib/dude/helpers/message_command'
 require_relative 'usage_examples'
+
+ROUTES = {
+  'on' => Dude::Helpers::OnCommand,
+  'off' => Dude::Helpers::OffCommand,
+  'sort' => Dude::Helpers::SortCommand,
+  'eli' => Dude::Helpers::EliCommand,
+  '-rm' => Dude::Helpers::RestoreCommand,
+  'rm' => Dude::Helpers::RmCommand,
+  'color' => Dude::Helpers::ColorCommand,
+  'mv' => Dude::Helpers::MoveCommand,
+  'new' => Dude::Helpers::NewCommand,
+  'list' => Dude::Helpers::ShowCommand,
+  'message' => Dude::Helpers::MessageCommand
+}.freeze
+
+SAMPLES = {
+  'color' => %w[idol fig.finch color green],
+  'mv' => %w[silo wren mv plum],
+  'new' => %w[new dom zulu],
+  'list' => []
+}.freeze
 
 describe Dude::Helpers::SentenceCommand do
   include RR::DSL
@@ -33,6 +64,32 @@ describe Dude::Helpers::SentenceCommand do
     end
   end
 
+  describe 'routes' do
+    let(:command) { Object.new }
+
+    it 'pins every command word' do
+      expect(ROUTES.keys).to match_array(Dude::Commands::COMMANDS.words)
+    end
+
+    ROUTES.each do |word, klass|
+      context "when the word is #{word}" do
+        let(:words) { SAMPLES.fetch(word, [word]) }
+
+        before do
+          (ROUTES.values - [klass]).each do |other|
+            stub(other).new { Object.new }
+          end
+          mock(klass).new(words, registry) { command }
+          mock(command).call
+        end
+
+        it "calls #{klass} for it" do
+          sut.call
+        end
+      end
+    end
+  end
+
   describe '#call' do
     context 'when the sentence is silo otter rm' do
       let(:words) { %w[silo otter rm] }
@@ -40,10 +97,10 @@ describe Dude::Helpers::SentenceCommand do
 
       before do
         stub(Dude::Helpers::RmCommand).new(words, registry) { command }
+        mock(command).call
       end
 
       it 'calls the command of the word' do
-        mock(command).call
         sut.call
       end
     end
