@@ -1,5 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/color_command'
+require_relative 'usage_examples'
 
 describe Dude::Helpers::ColorCommand do
   include RR::DSL
@@ -31,6 +32,12 @@ describe Dude::Helpers::ColorCommand do
 
   def painter(ok)
     Object.new.tap { |object| stub(object).call { ok } }
+  end
+
+  describe 'without a filter' do
+    let(:words) { %w[color green] }
+
+    it_behaves_like 'the usage'
   end
 
   describe '#call' do

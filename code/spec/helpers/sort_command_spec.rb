@@ -1,5 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/sort_command'
+require_relative 'usage_examples'
 
 describe Dude::Helpers::SortCommand do
   include RR::DSL
@@ -25,6 +26,12 @@ describe Dude::Helpers::SortCommand do
   end
 
   describe '#call' do
+    context 'when sort has no filter' do
+      let(:words) { %w[sort] }
+
+      it_behaves_like 'the usage'
+    end
+
     it 'sorts the dom of the silos once' do
       sut.call
       expect(calls).to eq([[:sort, 'fig']])

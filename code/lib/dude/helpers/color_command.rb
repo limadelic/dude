@@ -2,17 +2,23 @@ require_relative '../sentence'
 require_relative '../silo/paint'
 require_relative 'selection'
 require_relative 'targets'
+require_relative 'usage'
 
 module Dude
   module Helpers
     class ColorCommand
+      include Usage
+
       def initialize(words, registry)
         @words = words
         @registry = registry
-        @color = Dude::Sentence.new(words).words.first
+        @sentence = Dude::Sentence.new(words)
+        @color = @sentence.words.first
       end
 
       def call
+        return usage if @sentence.terms.empty?
+
         silos = Targets.new(@words, @registry).call
         failed = silos.reject { |silo| paint(silo) }
         Selection.new(@words, @registry).call

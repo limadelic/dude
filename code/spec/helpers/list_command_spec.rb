@@ -46,6 +46,22 @@ describe Dude::Helpers::ListCommand do
         expect(sut.listed?).to be false
       end
     end
+
+    context 'when color is a filter' do
+      let(:words) { %w[silos color] }
+
+      it 'is not listed' do
+        expect(sut.listed?).to be false
+      end
+    end
+
+    context 'when off is given to color' do
+      let(:words) { %w[silos color off] }
+
+      it 'is not listed' do
+        expect(sut.listed?).to be false
+      end
+    end
   end
 
   describe '#list' do

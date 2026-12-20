@@ -1,5 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/move_command'
+require_relative 'usage_examples'
 
 describe Dude::Helpers::MoveCommand do
   include RR::DSL
@@ -42,6 +43,12 @@ describe Dude::Helpers::MoveCommand do
     stub(mover).call
     stub(Dude::Dom::Sort).new { |dom| calls << [:sort, dom] && sort }
     stub(sort).call
+  end
+
+  describe 'without a filter' do
+    let(:words) { %w[mv plum] }
+
+    it_behaves_like 'the usage'
   end
 
   describe '#call' do

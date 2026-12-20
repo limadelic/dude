@@ -3,11 +3,13 @@ require_relative '../dom/list'
 require_relative '../dom/selection'
 require_relative '../dom/store'
 require_relative '../silo/list'
+require_relative 'usage'
 
 module Dude
   module Helpers
     class DomsCommand
-      USAGE = 'Usage: dude FILTERS [COMMAND]'
+      include Usage
+
       DOM_WORDS = %w[forks fork dom]
 
       def initialize(words, registry)
@@ -44,11 +46,6 @@ module Dude
         return !term.minus? if term.kind == 'doms'
 
         DOM_WORDS.include?(term.kind) || term.kind.include?('*')
-      end
-
-      def usage
-        warn USAGE
-        exit 1
       end
     end
   end

@@ -1,0 +1,23 @@
+require_relative '../sentence'
+require_relative 'retire_command'
+require_relative 'usage'
+
+module Dude
+  module Helpers
+    class RestoreCommand
+      include Usage
+
+      def initialize(words, registry)
+        @words = words
+        @registry = registry
+        @sentence = Dude::Sentence.new(words)
+      end
+
+      def call
+        return usage if @sentence.terms.empty?
+
+        RetireCommand.new(@words, @registry).restore
+      end
+    end
+  end
+end

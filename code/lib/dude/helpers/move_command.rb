@@ -5,18 +5,23 @@ require_relative '../sentence'
 require_relative '../silo/rename'
 require_relative '../silo/roster'
 require_relative 'targets'
+require_relative 'usage'
 
 module Dude
   module Helpers
     class MoveCommand
+      include Usage
+
       def initialize(words, registry)
         @words = words
         @registry = registry
-        @typed = Dude::Sentence.new(words).words
+        @sentence = Dude::Sentence.new(words)
+        @typed = @sentence.words
         @dom = target(@typed)
       end
 
       def call
+        return usage if @sentence.terms.empty?
         return rename unless dom?
 
         Dude::Dom::Store.new(@registry).verify!(@dom)

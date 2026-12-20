@@ -3,11 +3,13 @@ require_relative '../dom/creation'
 require_relative '../dom/fork_creation'
 require_relative '../dom/store'
 require_relative '../silo/creation'
+require_relative 'usage'
 
 module Dude
   module Helpers
     class NewCommand
-      USAGE = 'Usage: dude FILTERS [COMMAND]'
+      include Usage
+
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
 
@@ -66,11 +68,6 @@ module Dude
       def dom = store.load.find { |entry| entry['name'] == dom_name }
 
       def store = Dude::Dom::Store.new(@registry)
-
-      def usage
-        warn USAGE
-        exit 1
-      end
     end
   end
 end

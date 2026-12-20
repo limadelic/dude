@@ -2,6 +2,7 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/selection'
 require_relative '../../lib/dude/nags/list'
 require_relative '../../lib/dude/loops/list'
+require_relative '../../lib/dude/silo/colored'
 
 describe Dude::Helpers::Selection do
   include RR::DSL
@@ -633,6 +634,21 @@ describe Dude::Helpers::Selection do
 
       it 'prints the nags rows' do
         expect { sut.call }.to output("rec.one\n").to_stdout
+      end
+    end
+
+    context 'when the color filter is given' do
+      let(:words) { %w[silos color] }
+      let(:colored) { Object.new }
+
+      before do
+        stub(Dude::Silo::Colored).new { colored }
+        stub(colored).names { ['tan'] }
+        mock(silo_list).call(nil, forks: false, sets: [['tan']]) { 'tan' }
+      end
+
+      it 'prints the colored rows' do
+        expect { sut.call }.to output("tan\n").to_stdout
       end
     end
   end

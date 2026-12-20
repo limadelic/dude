@@ -1,0 +1,29 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/helpers/restore_command'
+require_relative 'usage_examples'
+
+describe Dude::Helpers::RestoreCommand do
+  include RR::DSL
+
+  let(:sut) { described_class.new(words, registry) }
+  let(:words) { %w[silo otter -rm] }
+  let(:registry) { Object.new }
+  let(:retire) { Object.new }
+
+  before do
+    stub(Dude::Helpers::RetireCommand).new(words, registry) { retire }
+  end
+
+  describe '#call' do
+    it 'brings the silos back' do
+      mock(retire).restore
+      sut.call
+    end
+
+    context 'when -rm has no filter' do
+      let(:words) { %w[-rm] }
+
+      it_behaves_like 'the usage'
+    end
+  end
+end
