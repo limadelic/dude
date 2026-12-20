@@ -136,9 +136,9 @@ describe Dude::StatusLine::Runner do
 
       it 'renders 7 filled blocks from tokens (74%)' do
         output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█░]+)/, 1]
+        bar_match = strip(output)[/🧠 ([▓░]+)/, 1]
 
-        expect(bar_match.count('█')).to eq(7)
+        expect(bar_match.count('▓')).to eq(7)
       end
     end
 
@@ -153,9 +153,9 @@ describe Dude::StatusLine::Runner do
 
       it 'renders 1 filled block from used_percentage (9%, min-fill)' do
         output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█░]+)/, 1]
+        bar_match = strip(output)[/🧠 ([▓░]+)/, 1]
 
-        expect(bar_match.count('█')).to eq(1)
+        expect(bar_match.count('▓')).to eq(1)
       end
     end
 
@@ -164,9 +164,9 @@ describe Dude::StatusLine::Runner do
 
       it 'renders 0 filled blocks (0%)' do
         output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█░]+)/, 1]
+        bar_match = strip(output)[/🧠 ([▓░]+)/, 1]
 
-        expect(bar_match.count('█')).to eq(0)
+        expect(bar_match.count('▓')).to eq(0)
       end
     end
 
@@ -184,9 +184,9 @@ describe Dude::StatusLine::Runner do
 
       it 'renders 1 filled block from fallback (9%, min-fill)' do
         output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█░]+)/, 1]
+        bar_match = strip(output)[/🧠 ([▓░]+)/, 1]
 
-        expect(bar_match.count('█')).to eq(1)
+        expect(bar_match.count('▓')).to eq(1)
       end
     end
   end
@@ -242,7 +242,7 @@ describe Dude::StatusLine::Runner do
       it 'still renders context bar' do
         output = capture_output { sut.run }
 
-        expect(output).to include('█')
+        expect(output).to include('▓')
         expect(output).to include('🧠')
         expect(output).to include('🎭')
       end
@@ -464,9 +464,11 @@ describe Dude::StatusLine::Runner do
 
     it 'renders rate limits without background band on sun emoji' do
       output = capture_output { sut.run }
+      colors = Dude::StatusLine::Format::COLORS
       expected_output = (
-        "\e[38;5;226m🧠 ████░░░░░\e[0m \e[32m🌞 ████░░░░░\e[0m " \
-        "\e[32m🌛 █░░░░░░░░\e[0m 🎭 \n"
+        "#{colors[:yellow]}🧠 ▓▓▓▓░░░░░#{colors[:reset]} " \
+        "#{colors[:green]}🌞 ████░░░░░#{colors[:reset]} " \
+        "#{colors[:green]}🌛 █░░░░░░░░#{colors[:reset]} 🎭 \n"
       )
 
       expect(output).to eq(expected_output)

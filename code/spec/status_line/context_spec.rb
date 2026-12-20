@@ -13,7 +13,7 @@ describe Dude::StatusLine::Context do
     let(:sut) {
       described_class.new(percentage)
     }
-    let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 ([█░]+)/, 1] }
+    let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 ([▓░]+)/, 1] }
 
     context 'at 0%' do
       let(:percentage) { 0 }
@@ -23,7 +23,7 @@ describe Dude::StatusLine::Context do
       end
 
       it 'shows 0 filled blocks' do
-        expect(bar.count("█")).to eq(0)
+        expect(bar.count("▓")).to eq(0)
       end
     end
 
@@ -35,7 +35,7 @@ describe Dude::StatusLine::Context do
       end
 
       it 'shows 3 filled blocks' do
-        expect(bar.count("█")).to eq(3)
+        expect(bar.count("▓")).to eq(3)
       end
     end
 
@@ -47,7 +47,7 @@ describe Dude::StatusLine::Context do
       end
 
       it 'shows 6 filled blocks' do
-        expect(bar.count("█")).to eq(6)
+        expect(bar.count("▓")).to eq(6)
       end
     end
 
@@ -59,7 +59,7 @@ describe Dude::StatusLine::Context do
       end
 
       it 'shows 9 filled blocks' do
-        expect(bar.count("█")).to eq(9)
+        expect(bar.count("▓")).to eq(9)
       end
     end
 
@@ -78,24 +78,12 @@ describe Dude::StatusLine::Context do
     let(:percentage) { 50 }
     let(:base) { 10 }
 
-    context 'with a small base' do
-      let(:percentage) { 10 }
-
-      it 'paints the base cell in the base background' do
-        expect(sut.to_s).to include(Dude::StatusLine::Format::COLORS[:bg_green])
-      end
-    end
-
     context 'with a big base' do
       let(:percentage) { 90 }
       let(:base) { 80 }
 
-      it 'paints the base cells in the red base background' do
-        expect(sut.to_s).to include(Dude::StatusLine::Format::COLORS[:bg_red])
-      end
-
-      it 'draws the base cells before the growth' do
-        expect(bar).to eq("#{' ' * 7}█░")
+      it 'draws the base cells before the total' do
+        expect(bar).to eq('███████▓░')
       end
     end
 
@@ -103,14 +91,19 @@ describe Dude::StatusLine::Context do
       let(:percentage) { 50 }
       let(:base) { 80 }
 
-      it 'never paints more cells than the context' do
-        expect(bar).to eq("#{' ' * 5}░░░░")
+      it 'never draws more cells than the context' do
+        expect(bar).to eq('█████░░░░')
+      end
+
+      it 'paints the whole bar in the context color' do
+        colors = Dude::StatusLine::Format::COLORS
+        expect(sut.to_s).to eq("#{colors[:yellow]}🧠 █████░░░░#{colors[:reset]}")
       end
     end
 
-    context 'with base plus growth' do
-      it 'draws the base, then the growth, then the rest' do
-        expect(bar).to eq(' ████░░░░')
+    context 'with base plus total' do
+      it 'draws the base, then the total, then the rest' do
+        expect(bar).to eq('█▓▓▓▓░░░░')
       end
     end
 
