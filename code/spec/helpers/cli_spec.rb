@@ -217,6 +217,7 @@ describe Dude::Helpers::Cli do
       stub(Dude::Helpers).registry { registry }
       stub(registry).doms { {} }
       stub(registry).roster { roster }
+      stub(registry).removed { [] }
       stub(Dude::Dom::Store).new { store }
       stub(store).load { [{ 'name' => 'zulu' }] }
       stub(store).path_of { '/nowhere/zulu' }

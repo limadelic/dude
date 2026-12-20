@@ -32,11 +32,17 @@ module Dude
         puts text unless text.empty? && @selector.dom
       end
 
-      def blocks
+      def blocks(struck: @selector.forks?)
         check_names
         return [] if @selector.contradictory?
 
-        list.blocks(@selector.type, forks: @selector.forks?, **options)
+        list(struck).blocks(@selector.type, forks: @selector.forks?, **options)
+      end
+
+      def silo_names
+        blocks(struck: true)
+          .flat_map { |_header, pairs| pairs.map(&:first) }
+          .select { |name| @registry.roster.key?(name) }
       end
 
       private
@@ -50,7 +56,7 @@ module Dude
         names.each { |name| store.verify!(name) }
         pairs.each { |type, name| exact.verify!(type, name) }
         unknown = unknown_silo
-        abort "unknown silo: #{unknown}" if unknown
+        Dude::Silo::Exact.abort_missing('silo', unknown) if unknown
       end
 
       def names = selectors.flat_map { |s| s.doms + s.dons }
@@ -58,7 +64,7 @@ module Dude
       def pairs = selectors.flat_map(&:checks)
 
       def exact
-        @exact ||= Dude::Silo::Exact.new(@registry.roster, known_silos)
+        @exact ||= Dude::Silo::Exact.new(@registry.known_rows, known_silos)
       end
 
       def unknown_silo
@@ -69,11 +75,12 @@ module Dude
       end
 
       def known_silos
-        @known_silos ||= live_names | @registry.roster.keys
+        @known_silos ||= live_names | @registry.known
       end
 
       def live_names
-        Dude::Loops::Agents.new.rows('--all').map { |row| row['name'] }
+        rows = Dude::Loops::Agents.new.rows('--all')
+        rows.map { |row| row['name'] } - @registry.removed
       end
 
       def rows
@@ -85,11 +92,11 @@ module Dude
         list.call(@selector.type, forks: @selector.forks?, **options)
       end
 
-      def list
+      def list(struck = @selector.forks?)
         store = Dude::Dom::Store.new
         Dude::Silo::List.new(
           Dude::Loops::Agents.new, store, @registry,
-          struck: @selector.forks?
+          struck: struck
         )
       end
 

@@ -11,6 +11,7 @@ describe Dude::Silo::Creation do
   let(:home_path) { "#{folder}/.claude/silos/robin" }
   let(:registry) { Object.new }
   let(:roster) { {} }
+  let(:removed) { [] }
   let(:rows) { [] }
   let(:home_exists) { false }
   let(:agents) { Object.new }
@@ -25,6 +26,7 @@ describe Dude::Silo::Creation do
 
   before do
     stub(registry).roster { roster }
+    stub(registry).removed { removed }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { rows }
     stub(File).exist?(home_path) { home_exists }
@@ -117,6 +119,12 @@ describe Dude::Silo::Creation do
 
     context 'when the home folder exists' do
       let(:home_exists) { true }
+
+      it_behaves_like 'a name that is there'
+    end
+
+    context 'when a removed silo has the name and no home folder' do
+      let(:removed) { ['robin'] }
 
       it_behaves_like 'a name that is there'
     end

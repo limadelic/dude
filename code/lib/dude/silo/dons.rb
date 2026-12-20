@@ -29,6 +29,7 @@ module Dude
 
       def line(dom, rows, colors)
         name = don(dom)
+        return if @registry.removed.include?(name)
         return if gone?(@registry.roster, name, rows)
 
         Dom::Store.header(dom, row(name, rows, colors))

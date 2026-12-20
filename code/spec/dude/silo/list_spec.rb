@@ -14,6 +14,7 @@ describe Dude::Silo::List do
   let(:don_name) { nil }
   let(:reads) { [] }
   let(:marks) { {} }
+  let(:removed) { [] }
   let(:job_list) { [] }
   let(:doms) do
     [
@@ -55,6 +56,7 @@ describe Dude::Silo::List do
   before do
     stub(registry).roster { roster }
     stub(registry).doms { marks }
+    stub(registry).removed { removed }
     stub(store).load { doms }
     stub(jobs).call do
       reads << :read
@@ -110,6 +112,16 @@ describe Dude::Silo::List do
       it 'prints its name bold under the no dom heading' do
         expect(sut.call.split("\n").last(2))
           .to eq(['❔ no dom', "  \e[1mgamma\e[0m"])
+      end
+    end
+
+    context 'when a removed silo is live and has no roster row' do
+      let(:removed) { ['otter'] }
+      let(:live) { [{ 'name' => 'otter', 'state' => 'idle' }] }
+      let(:dom_of) { { 'otter' => 'alpha' } }
+
+      it 'does not print it' do
+        expect(sut.call).not_to include('otter')
       end
     end
 
@@ -733,6 +745,18 @@ describe Dude::Silo::List do
         expect(sut.counts['alpha']).to eq(1)
       end
     end
+
+    context 'when a removed silo is live' do
+      let(:removed) { ['otter'] }
+      let(:roster) { {} }
+      let(:doms) { [{ 'name' => 'plum', 'label' => '~/dom/plum🍑' }] }
+      let(:live) { [{ 'name' => 'otter', 'state' => 'idle' }] }
+      let(:dom_of) { { 'otter' => 'plum' } }
+
+      it 'does not count it' do
+        expect(sut.counts).to eq('plum' => 0)
+      end
+    end
   end
 
   describe '#dons' do
@@ -787,6 +811,17 @@ describe Dude::Silo::List do
       it 'paints it struck on the background, as its dom row' do
         expect(sut.dons.split("\n"))
           .to include("🎳 \e[30;48;2;255;110;110m\e[9mbeta.two\e[0m")
+      end
+    end
+
+    context 'when the don is a removed silo' do
+      let(:removed) { ['beta.two'] }
+      let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
+      let(:roster) { super().except('beta.two') }
+
+      it 'prints no line for that dom' do
+        expect(sut.dons.split("\n"))
+          .to eq(["🐶 \e[9malpha\e[0m", "🌊 \e[9mdelta\e[0m"])
       end
     end
 

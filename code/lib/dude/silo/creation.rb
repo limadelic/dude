@@ -24,7 +24,8 @@ module Dude
       private
 
       def taken?
-        @registry.roster.key?(@name) || live? || File.exist?(home.path)
+        @registry.roster.key?(@name) || @registry.removed.include?(@name) ||
+          live? || File.exist?(home.path)
       end
 
       def live?

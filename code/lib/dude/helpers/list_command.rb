@@ -45,8 +45,11 @@ module Dude
       def source = @sources.fetch(@kind)
 
       def narrowed
-        return source.rows if @terms.one?
+        rows = @terms.one? ? source.rows : picked
+        rows.reject { |row| @registry.removed.include?(row.first) }
+      end
 
+      def picked
         names = set_names
         source.rows.select { |row| names.include?(row.first) }
       end

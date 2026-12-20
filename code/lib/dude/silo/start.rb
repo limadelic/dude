@@ -1,14 +1,12 @@
 require 'json'
-require 'open3'
+require_relative 'claude'
 
 module Dude
   module Silo
     class Start
-      class Failed < StandardError
-      end
+      Failed = Claude::Failed
 
       PROMPT = 'Say your name and your job in one line.'
-      UNSET = { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
 
       def initialize(name, folder, home)
         @name = name
@@ -17,9 +15,7 @@ module Dude
       end
 
       def call
-        out, status = Open3.capture2e(UNSET, *command, chdir: @folder)
-        out.force_encoding(Encoding::UTF_8)
-        status.success? ? session(job(out)) : raise(Failed, last_line(out))
+        session(job(Claude.run(*command, chdir: @folder)))
       end
 
       private
@@ -28,13 +24,9 @@ module Dude
         out[/backgrounded\W+(\h+)/, 1]
       end
 
-      def last_line(out)
-        out.lines.last.to_s.strip
-      end
-
       def command
         [
-          'claude', '--bg', '--name', @name, '--add-dir', @home,
+          '--bg', '--name', @name, '--add-dir', @home,
           '--dangerously-skip-permissions', PROMPT
         ]
       end

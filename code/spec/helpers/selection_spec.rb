@@ -17,15 +17,19 @@ describe Dude::Helpers::Selection do
   let(:sources) { { 'nags' => nags, 'loops' => loops } }
   let(:waiting) { [['rec.one', '1h', 'waits', '/fixture/a/state.json', true]] }
   let(:looping) { [['gamma', 'Every hour', 'beat', 'c7e638ea', 'sess']] }
+  let(:roster_rows) do
+    {
+      'rec.one' => { 'parent' => 'sun.one' },
+      'sun.one' => { 'type' => 'core' }
+    }
+  end
 
   before do
-    stub(registry).roster do
-      {
-        'rec.one' => { 'parent' => 'sun.one' },
-        'sun.one' => { 'type' => 'core' }
-      }
-    end
+    stub(registry).roster { roster_rows }
     stub(registry).doms { { 'sun' => {} } }
+    stub(registry).removed { [] }
+    stub(registry).known { ['rec.one', 'sun.one'] }
+    stub(registry).known_rows { roster_rows }
     stub(store).verify!
     stub(store).verify!('nope') { abort 'unknown dom: nope' }
     stub(Dude::Dom::Store).new { store }
@@ -307,6 +311,47 @@ describe Dude::Helpers::Selection do
       end
     end
 
+    context 'when the silo is a removed silo that is live' do
+      let(:words) { %w[silo otter] }
+
+      before do
+        stub(registry).removed { ['otter'] }
+        stub(agents).rows('--all') { [{ 'name' => 'otter' }] }
+      end
+
+      it 'exits 1 naming the silo as unknown' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("no silo named otter\n").to_stderr
+      end
+    end
+
+    context 'when a minus solo is known only to the registry rows' do
+      let(:words) { %w[dom rec -solo heron] }
+
+      before do
+        stub(registry).known_rows { { 'heron' => { 'type' => 'solo' } } }
+      end
+
+      it 'takes the solo as a known name' do
+        dont_allow(Dude::Silo::Exact).abort_missing
+        expect { sut.call }.to output('').to_stdout
+      end
+    end
+
+    context 'when the registry knows a silo that is not in its roster' do
+      let(:words) { %w[silo otter] }
+
+      before { stub(registry).known { ['otter'] } }
+
+      it 'takes the silo as a known name' do
+        dont_allow(Dude::Silo::Exact).abort_missing
+        expect { sut.call }.to output("0 silos\n").to_stdout
+      end
+    end
+
     context 'when the silo is unknown' do
       let(:words) { %w[silo nope] }
 
@@ -315,7 +360,27 @@ describe Dude::Helpers::Selection do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("unknown silo: nope\n").to_stderr
+        end.to output("no silo named nope\n").to_stderr
+      end
+    end
+
+    context 'when silo_names is asked for' do
+      let(:words) { %w[dom rec] }
+      let(:silo_list) { Object.new }
+      let(:blocks) { [['🎳 rec', [['rec.one', 'a'], ['gull', 'b']]]] }
+
+      before do
+        stub(silo_list).blocks { blocks }
+      end
+
+      it 'gives the names of the set that are in the roster' do
+        expect(sut.silo_names).to eq(['rec.one'])
+      end
+
+      it 'asks the list for the silos with no session too' do
+        mock(Dude::Silo::List)
+          .new(anything, anything, registry, struck: true) { silo_list }
+        sut.silo_names
       end
     end
 
@@ -502,6 +567,21 @@ describe Dude::Helpers::Selection do
 
     it 'gives the blocks of the set' do
       expect(sut.blocks).to eq(blocks)
+    end
+
+    context 'when the forks are asked with no struck option' do
+      let(:words) { %w[forks] }
+
+      before do
+        dont_allow(Dude::Silo::List)
+          .new(anything, store, registry, struck: false)
+        mock(Dude::Silo::List)
+          .new(anything, store, registry, struck: true) { silo_list }
+      end
+
+      it 'lists the forks with no session too' do
+        sut.blocks
+      end
     end
 
     context 'when the filters contradict each other' do

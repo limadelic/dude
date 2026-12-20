@@ -269,6 +269,52 @@ describe Dude::Helpers::SentenceCommand do
       it_behaves_like 'the usage'
     end
 
+    context 'when rm takes silos out without a list' do
+      let(:words) { %w[silo otter rm] }
+      let(:retire) { Object.new }
+
+      before do
+        stub(Dude::Helpers::RetireCommand).new(words, registry) { retire }
+      end
+
+      it 'takes the silos out' do
+        mock(retire).remove
+        sut.call
+      end
+    end
+
+    context 'when -rm brings silos back' do
+      let(:words) { %w[silo otter -rm] }
+      let(:retire) { Object.new }
+
+      before do
+        stub(Dude::Helpers::RetireCommand).new(words, registry) { retire }
+      end
+
+      it 'brings the silos back' do
+        mock(retire).restore
+        sut.call
+      end
+    end
+
+    context 'when -rm has no filter' do
+      let(:words) { %w[-rm] }
+
+      it_behaves_like 'the usage'
+    end
+
+    context 'when rm has no filter' do
+      let(:words) { %w[rm] }
+
+      it_behaves_like 'the usage'
+    end
+
+    context 'when rm has a number and no list' do
+      let(:words) { %w[silo otter rm 3] }
+
+      it_behaves_like 'the usage'
+    end
+
     context 'when a minus filter is the only word' do
       let(:words) { %w[-forks] }
 

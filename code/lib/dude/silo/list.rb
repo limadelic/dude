@@ -66,12 +66,14 @@ module Dude
         doms = @store.load
         rows = @agents.rows('--all')
         assignment = Dom::Assignment.new(doms)
-        [doms, rows, rows_by_dom(assignment, unlisted(rows, kept, assignment))]
+        [doms, rows, unlisted(rows, kept, assignment)]
       end
 
       def unlisted(rows, kept, assignment)
         rows.reject { |row| @registry.roster.key?(row['name']) }
+          .reject { |row| @registry.removed.include?(row['name']) }
           .select { |row| kept.call(row['name'], assignment.dom_of(row)) }
+          .group_by { |row| assignment.dom_of(row) }
       end
 
       def dom_blocks(doms, rows, placed, kept)
@@ -125,10 +127,6 @@ module Dude
 
       def live_line(row)
         @colors.paint(row['name'], row['sessionId'], '1')
-      end
-
-      def rows_by_dom(assignment, rows)
-        rows.group_by { |row| assignment.dom_of(row) }
       end
 
       def of(**query) = Keep.new(predicates.call(**query))

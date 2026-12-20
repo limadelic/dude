@@ -1,0 +1,83 @@
+[
+  {
+    "id": "7f1a2b00",
+    "name": "plum",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5000,
+    "sessionId": "7f1a2b00-1000-4000-8000-000000001000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/plum"
+  },
+  {
+    "id": "7f1a2b01",
+    "name": "otter",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5001,
+    "sessionId": "7f1a2b01-1000-4000-8000-000000001000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/otter"
+  },
+  {
+    "id": "7f1a2b02",
+    "name": "heron",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5002,
+    "sessionId": "7f1a2b02-1000-4000-8000-000000001000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/heron"
+  },
+  {
+    "id": "7f1a2b03",
+    "name": "gull",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5003,
+    "sessionId": "7f1a2b03-1000-4000-8000-000000001000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/gull",
+    "stuck": true
+  },
+  {
+    "id": "7f1a2b04",
+    "name": "heron ⑂ dew",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5004,
+    "sessionId": "7f1a2b04-1000-4000-8000-000000001000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/heron"
+  },
+  {
+    "id": "7f1a2b05",
+    "name": "heron ⑂ mist",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5005,
+    "sessionId": "7f1a2b05-1000-4000-8000-000000001000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/heron"
+  },
+  {
+    "id": "7f1a2b06",
+    "name": "elm",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5006,
+    "sessionId": "7f1a2b06-1000-4000-8000-000000001000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/elm/.claude/silos/elm"
+  },
+  {
+    "id": "7f1a2b07",
+    "name": "elm.fern",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5007,
+    "sessionId": "7f1a2b07-1000-4000-8000-000000001000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/elm/.claude/silos/fern"
+  }
+]

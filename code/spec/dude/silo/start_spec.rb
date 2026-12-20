@@ -64,14 +64,6 @@ describe Dude::Silo::Start do
     end
   end
 
-  context 'when the output is US-ASCII' do
-    let(:out) { "backgrounded · #{job} · robin\n".force_encoding('US-ASCII') }
-
-    it 'returns the session id of the job' do
-      expect(sut.call).to eq session
-    end
-  end
-
   context 'when the state file has emoji and the locale is US-ASCII' do
     around do |example|
       locale = Encoding.default_external
@@ -96,15 +88,6 @@ describe Dude::Silo::Start do
 
     it 'raises the last line that claude printed' do
       expect { sut.call }.to raise_error(Dude::Silo::Start::Failed, 'no room')
-    end
-  end
-
-  context 'when the failed line has a non-ASCII character' do
-    let(:ok) { false }
-    let(:out) { "starting\nfull ⑂\n".force_encoding('US-ASCII') }
-
-    it 'raises the last line that claude printed' do
-      expect { sut.call }.to raise_error(Dude::Silo::Start::Failed, 'full ⑂')
     end
   end
 end

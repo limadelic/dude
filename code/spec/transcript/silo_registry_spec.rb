@@ -255,6 +255,106 @@ describe Dude::Transcript::SiloRegistry do
     end
   end
 
+  describe 'removed rows' do
+    let(:marked_data) do
+      {
+        'silos' => {
+          'otter' => {
+            'id' => 'uuid-otter', 'dom' => 'plum', 'removed' => true
+          },
+          'heron' => { 'id' => 'uuid-heron', 'dom' => 'plum' }
+        },
+        'doms' => {
+          'plum' => { 'label' => '~/dom/plum🍑' },
+          'gull' => { 'label' => '~/dom/gull🐦', 'removed' => true }
+        }
+      }
+    end
+
+    before do
+      stub(File).exist?(registry_path) { true }
+      stub(JSON).load_file(registry_path) { marked_data }
+    end
+
+    it 'leaves the marked silo out of the roster' do
+      sut.load
+
+      expect(sut.roster.keys).to eq(['heron'])
+    end
+
+    it 'leaves the marked dom out of the doms' do
+      sut.load
+
+      expect(sut.doms.keys).to eq(['plum'])
+    end
+
+    it 'gives the names of the marked silos' do
+      sut.load
+
+      expect(sut.removed).to eq(['otter'])
+    end
+  end
+
+  describe '#retired' do
+    let(:marked_data) do
+      {
+        'silos' => {
+          'otter' => {
+            'id' => 'uuid-otter', 'dom' => 'plum', 'removed' => true
+          },
+          'heron' => { 'id' => 'uuid-heron', 'dom' => 'plum' }
+        },
+        'doms' => { 'plum' => { 'label' => '~/dom/plum🍑' } }
+      }
+    end
+    let(:retired) { sut.retired }
+
+    before do
+      stub(File).exist?(registry_path) { true }
+      stub(JSON).load_file(registry_path) { marked_data }
+    end
+
+    it 'has the removed silos as its roster' do
+      expect(retired.roster.keys).to eq(['otter'])
+    end
+
+    it 'has the other silos as its removed names' do
+      expect(retired.removed).to eq(['heron'])
+    end
+
+    it 'keeps the doms' do
+      expect(retired.doms.keys).to eq(['plum'])
+    end
+  end
+
+  describe '#known' do
+    let(:marked_data) do
+      {
+        'silos' => {
+          'otter' => {
+            'id' => 'uuid-otter', 'dom' => 'plum', 'removed' => true
+          },
+          'heron' => { 'id' => 'uuid-heron', 'dom' => 'plum' }
+        },
+        'doms' => {}
+      }
+    end
+
+    before do
+      stub(File).exist?(registry_path) { true }
+      stub(JSON).load_file(registry_path) { marked_data }
+    end
+
+    it 'has the roster names' do
+      sut.load
+      expect(sut.known).to eq(['heron'])
+    end
+
+    it 'has every silo of the file in the retired view' do
+      expect(sut.retired.known).to eq(['otter', 'heron'])
+    end
+  end
+
   describe 'loading real JSON file' do
     let(:temp_file) { "/tmp/silos_#{$$}_#{Time.now.to_i}.json" }
     let(:sut) { described_class.new(temp_file) }

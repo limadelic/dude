@@ -8,6 +8,7 @@ require_relative '../silo/report'
 require_relative 'doms_command'
 require_relative 'list_command'
 require_relative 'new_command'
+require_relative 'retire_command'
 require_relative 'selection'
 
 module Dude
@@ -15,8 +16,8 @@ module Dude
     class SentenceCommand
       USAGE = 'Usage: dude FILTERS [COMMAND]'
       ACTIONS = {
-        'list' => :list, 'off' => :off, 'rm' => :rm, 'sort' => :sort,
-        'eli' => :eli, 'new' => :new
+        'list' => :list, 'off' => :off, 'rm' => :rm, '-rm' => :restore,
+        'sort' => :sort, 'eli' => :eli, 'new' => :new
       }
 
       def initialize(words, registry)
@@ -60,11 +61,22 @@ module Dude
       end
 
       def rm
+        return RetireCommand.new(@words, @registry).remove if retiring?
         return usage unless @lists.listed?
 
         return @lists.off if @sentence.words.empty?
 
         @lists.rm(@sentence.words.map(&:to_i))
+      end
+
+      def restore
+        return usage if @sentence.terms.empty?
+
+        RetireCommand.new(@words, @registry).restore
+      end
+
+      def retiring?
+        !@lists.listed? && @sentence.words.empty? && @sentence.terms.any?
       end
 
       def new
