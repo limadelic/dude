@@ -20,8 +20,6 @@ describe Dude::Helpers::ShowCommand do
 
   describe '#call' do
     context 'when the silos are listed' do
-      let(:words) { %w[silos] }
-
       it 'gives the selection the silo list as its renderer' do
         mock(Dude::Helpers::Selection)
           .new(words, registry, renderer: Dude::Silo::List) { selection }

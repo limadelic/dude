@@ -412,7 +412,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when silo_names is asked for' do
-      let(:words) { %w[dom rec] }
+      let(:words) { %w[dom fig] }
       let(:silo_list) { Object.new }
       let(:blocks) { [['🎳 rec', [['rec.one', 'a'], ['gull', 'b']]]] }
 
@@ -554,7 +554,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when a set without forks is listed' do
-      let(:words) { %w[dom rec] }
+      let(:words) { %w[dom fig] }
 
       before do
         mock(renderer)
@@ -563,6 +563,19 @@ describe Dude::Helpers::Selection do
 
       it 'lists the silos without struck rows' do
         sut.call
+      end
+    end
+
+    context 'when no renderer is given' do
+      let(:words) { %w[dom fig] }
+
+      before do
+        mock(Dude::Silo::List)
+          .new(anything, anything, registry, struck: false) { silo_list }
+      end
+
+      it 'lists the silos with the plain list' do
+        described_class.new(words, registry).call
       end
     end
   end
