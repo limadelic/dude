@@ -301,14 +301,14 @@ describe Dude::Helpers::Selection do
       context "when the dom is #{verb}" do
         let(:words) { ['dom', verb] }
 
-        it 'exits 1 with the usage' do
+        before { stub(store).verify!(verb) { abort "unknown dom: #{verb}" } }
+
+        it 'reads the word as a dom name and exits 1' do
           expect do
-            expect { sut.call }.to(
-              raise_error(SystemExit) do |error|
-                expect(error.status).to eq(1)
-              end
-            )
-          end.to output(/\AUsage: dude silos/).to_stderr
+            expect { sut.call }.to raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          end.to output("unknown dom: #{verb}\n").to_stderr
         end
       end
     end
@@ -430,24 +430,24 @@ describe Dude::Helpers::Selection do
     context 'when a minus word is unknown' do
       let(:words) { %w[silos -gecko] }
 
-      it 'exits 1 naming the filter' do
+      it 'exits 1 with the usage' do
         expect do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("unknown filter: -gecko\n").to_stderr
+        end.to output(/\AUsage: dude silos/).to_stderr
       end
     end
 
     context 'when the minus word is a command word' do
       let(:words) { %w[silos -rm] }
 
-      it 'exits 1 naming the filter' do
+      it 'exits 1 with the usage' do
         expect do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("unknown filter: -rm\n").to_stderr
+        end.to output(/\AUsage: dude silos/).to_stderr
       end
     end
 

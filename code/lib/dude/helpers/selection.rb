@@ -4,6 +4,7 @@ require_relative '../loops/list'
 require_relative '../nags/list'
 require_relative '../silo/exact'
 require_relative '../silo/list'
+require_relative '../sentence'
 require_relative '../silo/selector'
 require_relative '../transcript/silo_registry'
 require_relative 'sets'
@@ -47,13 +48,12 @@ module Dude
         @command = command
         @registry = registry
         @sets = Sets.new(sources, registry)
-        types = self.class.types_of(registry)
-        @selector = Dude::Silo::Selector.new(words, types, FILTERS)
+        @sentence = Dude::Sentence.new(words)
+        @selector = Dude::Silo::Selector.new(@sentence.filters)
       end
 
       def call
-        abort usage if @selector.usage?
-        abort "unknown filter: #{@selector.unknown}" if @selector.unknown
+        abort usage unless listable?
         check_names
 
         text = rows
@@ -64,6 +64,11 @@ module Dude
 
       def usage
         "Usage: dude #{self.class.syntax(@command)}"
+      end
+
+      def listable?
+        @sentence.command == 'list' &&
+          @sentence.filters.none? { |text| text.delete_prefix('-') == 'color' }
       end
 
       def selectors

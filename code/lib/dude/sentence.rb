@@ -7,7 +7,7 @@ module Dude
       'silos' => false, 'cores' => false, 'solos' => false, 'idols' => false,
       'forks' => false, 'nags' => false, 'loops' => false, 'color' => false,
       'silo' => true, 'core' => true, 'solo' => true, 'idol' => true,
-      'fork' => true, 'dom' => true
+      'fork' => true, 'dom' => true, 'don' => true
     }
     COMMANDS = {
       'on' => [[]], 'off' => [[]], 'sort' => [[]], 'eli' => [[]], '-rm' => [[]],

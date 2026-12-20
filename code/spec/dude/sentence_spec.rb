@@ -45,7 +45,11 @@ describe Dude::Sentence do
     ['silos -fork wren ⑂ feat', ['silos', '-fork wren ⑂ feat'], 'list', []],
     ['silo wren ⑂ feat move plum', ['silo wren ⑂ feat'], 'move', %w[plum]],
     ['move wren ⑂ feat', [], 'move', %w[wren ⑂ feat]],
-    ['dom fig new fork wren ⑂ feat', ['dom fig'], 'new', %w[fork wren ⑂ feat]]
+    ['dom fig new fork wren ⑂ feat', ['dom fig'], 'new', %w[fork wren ⑂ feat]],
+    ['dom', [], 'message', ['dom']],
+    ['move', [], 'message', ['move']],
+    ['silos don fig', ['silos', 'don fig'], 'list', []],
+    ['dom on', ['dom on'], 'list', []]
   ].each do |text, filters, command, words|
     context "when the sentence is #{text}" do
       let(:sentence) { text }

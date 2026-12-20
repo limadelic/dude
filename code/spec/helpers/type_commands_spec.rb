@@ -76,8 +76,8 @@ describe Dude::Helpers::TypeCommands do
     end
   end
 
-  context 'when the type is zeta' do
-    let(:types) { %w[zeta] }
+  context 'when the type is core' do
+    let(:types) { %w[core] }
 
     before do
       sut.define_on(thor)
@@ -85,11 +85,11 @@ describe Dude::Helpers::TypeCommands do
 
     context 'and no name is given' do
       before do
-        stub(silo_list).call('zeta', forks: false) { 'beta' }
+        stub(silo_list).call('core', forks: false) { 'beta' }
       end
 
       it 'prints the list of its type' do
-        expect { thor.new.zetas }.to output("beta\n").to_stdout
+        expect { thor.new.cores }.to output("beta\n").to_stdout
       end
     end
 
@@ -97,11 +97,11 @@ describe Dude::Helpers::TypeCommands do
       let(:name) { 'alpha' }
 
       before do
-        stub(silo_list).call('zeta', silos: [name]) { 'beta' }
+        stub(silo_list).call('core', silos: [name]) { 'beta' }
       end
 
       it 'lists the one silo of its type by exact name' do
-        expect { thor.new.zeta(name) }.to output("beta\n").to_stdout
+        expect { thor.new.core(name) }.to output("beta\n").to_stdout
       end
     end
   end
@@ -139,28 +139,28 @@ describe Dude::Helpers::TypeCommands do
   end
 
   context 'when no silo of the type has the name' do
-    let(:types) { %w[zeta] }
+    let(:types) { %w[core] }
     let(:name) { 'nobody' }
 
     before do
-      stub(silo_list).call('zeta', silos: [name]) { '' }
+      stub(silo_list).call('core', silos: [name]) { '' }
       sut.define_on(thor)
     end
 
     it 'aborts with exit 1' do
       expect do
-        expect { thor.new.zeta(name) }.to(
+        expect { thor.new.core(name) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         )
-      end.to output("no zeta named #{name}\n").to_stderr
+      end.to output("no core named #{name}\n").to_stderr
     end
   end
 
   context 'when a reserved word follows the type' do
-    let(:types) { %w[zeta] }
-    let(:zetas_usage) { 'zetas [GLOB] [dom NAME] [silo NAME] [-FILTER]' }
+    let(:types) { %w[core] }
+    let(:cores_usage) { 'cores [GLOB] [dom NAME] [silo NAME] [-FILTER]' }
 
     before do
       sut.define_on(thor)
@@ -168,12 +168,12 @@ describe Dude::Helpers::TypeCommands do
 
     it 'prints the usage and exits 1' do
       expect do
-        expect { thor.start(%w[zetas on]) }.to(
+        expect { thor.start(%w[cores on]) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         )
-      end.to output("Usage: dude #{zetas_usage}\n").to_stderr
+      end.to output("Usage: dude #{cores_usage}\n").to_stderr
     end
   end
 

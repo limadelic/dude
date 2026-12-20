@@ -170,14 +170,13 @@ describe Dude::Helpers::Cli do
         dont_allow(File).write
       end
 
-      it 'prints the usage for fork with a name' do
-        expect do
-          expect { sut.invoke(:dom, %w[sancho fork wren]) }.to(
-            raise_error(SystemExit) do |error|
-              expect(error.status).to eq(1)
-            end
-          )
-        end.to output("Usage: dude #{dom_usage}\n").to_stderr
+      it 'lists the fork of the dom' do
+        selection = Object.new
+        mock(Dude::Helpers::Selection).new(
+          'dom', %w[dom sancho fork wren], registry
+        ) { selection }
+        mock(selection).call
+        sut.invoke(:dom, %w[sancho fork wren])
       end
 
       it 'prints the usage for fork alone' do

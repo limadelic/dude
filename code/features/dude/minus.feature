@@ -48,10 +48,10 @@ Feature: Dude minus filters
       | exit 0              |
 
   @roster:types
-  Scenario: A minus word that is no filter fails
+  Scenario: A minus word that is no filter shows the usage
     * > dude idols -gecko
-      | unknown filter: -gecko |
-      | exit 1                 |
+      | Usage: |
+      | exit 1 |
 
   @roster:types
   Scenario: A minus filter with no set fails
