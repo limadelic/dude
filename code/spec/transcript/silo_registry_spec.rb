@@ -293,6 +293,60 @@ describe Dude::Transcript::SiloRegistry do
 
       expect(sut.removed).to eq(['otter'])
     end
+
+    context 'when the dom of a silo is removed' do
+      let(:marked_data) do
+        {
+          'silos' => {
+            'fern' => { 'id' => 'uuid-fern', 'dom' => 'gull' },
+            'otter' => {
+              'id' => 'uuid-otter', 'dom' => 'plum', 'removed' => true
+            },
+            'heron' => { 'id' => 'uuid-heron', 'dom' => 'plum' }
+          },
+          'doms' => {
+            'plum' => { 'label' => '~/dom/plum🍑' },
+            'gull' => { 'label' => '~/dom/gull🐦', 'removed' => true }
+          }
+        }
+      end
+
+      it 'leaves the silo of the removed dom out of the roster' do
+        sut.load
+
+        expect(sut.roster.keys).to eq(['heron'])
+      end
+
+      it 'gives the silo of the removed dom as removed' do
+        sut.load
+
+        expect(sut.removed).to eq(['fern', 'otter'])
+      end
+    end
+
+    context 'when the dom of a silo has no row' do
+      let(:marked_data) do
+        {
+          'silos' => {
+            'kite' => { 'id' => 'uuid-kite', 'dom' => 'moss' },
+            'wren' => { 'id' => 'uuid-wren' }
+          },
+          'doms' => { 'plum' => { 'label' => '~/dom/plum🍑' } }
+        }
+      end
+
+      it 'keeps the silo in the roster' do
+        sut.load
+
+        expect(sut.roster.keys).to contain_exactly('kite', 'wren')
+      end
+
+      it 'gives no removed names' do
+        sut.load
+
+        expect(sut.removed).to eq([])
+      end
+    end
   end
 
   describe '#retired' do
@@ -338,6 +392,27 @@ describe Dude::Transcript::SiloRegistry do
 
       it 'keeps the marked dom too' do
         expect(retired.doms.keys).to eq(['gull'])
+      end
+    end
+
+    context 'when the dom of a silo is removed' do
+      let(:marked_data) do
+        {
+          'silos' => {
+            'fern' => { 'id' => 'uuid-fern', 'dom' => 'gull' },
+            'otter' => {
+              'id' => 'uuid-otter', 'dom' => 'plum', 'removed' => true
+            }
+          },
+          'doms' => {
+            'plum' => { 'label' => '~/dom/plum🍑' },
+            'gull' => { 'label' => '~/dom/gull🐦', 'removed' => true }
+          }
+        }
+      end
+
+      it 'leaves the silo of the removed dom out of the retired roster' do
+        expect(retired.roster.keys).to eq(['otter'])
       end
     end
   end

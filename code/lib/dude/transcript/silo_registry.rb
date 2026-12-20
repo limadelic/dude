@@ -72,8 +72,12 @@ module Dude
       end
 
       def views(silos)
-        gone = silos.select { |_, row| row['removed'] }
-        [silos.reject { |_, row| row['removed'] }, gone.keys]
+        gone = silos.select { |_, row| gone?(row) }
+        [silos.reject { |_, row| gone?(row) }, gone.keys]
+      end
+
+      def gone?(row)
+        row['removed'] || @all_doms.dig(row['dom'], 'removed')
       end
 
       class Retired < SiloRegistry
@@ -86,6 +90,10 @@ module Dude
         end
 
         private
+
+        def gone?(row)
+          row['removed']
+        end
 
         def views(silos)
           kept, gone = super
