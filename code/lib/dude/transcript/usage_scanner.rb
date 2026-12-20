@@ -38,10 +38,14 @@ module Dude
       end
 
       def process_lines(path, content, start_offset, mtime, last_newline)
-        lines = content[0..last_newline].split("\n").reject(&:empty?)
+        lines = lines_of(content[0..last_newline])
         session = @extractor.call(path)
         lines.each { |line| process_line(line, session) }
         @cache.set_file_state(path, mtime, start_offset + last_newline + 1)
+      end
+
+      def lines_of(content)
+        content.force_encoding('UTF-8').scrub.split("\n").reject(&:empty?)
       end
 
       def process_line(line, session)
@@ -63,7 +67,7 @@ module Dude
         f.seek(offset) if offset > 0
         content = f.read
         f.close
-        content.force_encoding('UTF-8')
+        content.b
       end
     end
   end

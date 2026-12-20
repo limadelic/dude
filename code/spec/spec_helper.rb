@@ -46,6 +46,8 @@ RSpec.configure do |config|
   end
 
   config.after(:each) do
+    RR.verify
+  ensure
     RR.reset
   end
 

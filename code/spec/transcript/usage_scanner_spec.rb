@@ -73,10 +73,7 @@ describe Dude::Transcript::UsageScanner do
 
     stub(cache).file_state { nil }
     stub(cache).set_file_state { nil }
-    mock(cache).add('5h', parsed_record_1)
-    mock(cache).add('week', parsed_record_1)
-    mock(cache).add('5h', parsed_record_2)
-    mock(cache).add('week', parsed_record_2)
+    stub(cache).add { nil }
   end
 
   describe '#scan' do
@@ -86,6 +83,10 @@ describe Dude::Transcript::UsageScanner do
       end
 
       it 'reads and parses lines from file' do
+        mock(cache).add('5h', parsed_record_1)
+        mock(cache).add('week', parsed_record_1)
+        mock(cache).add('5h', parsed_record_2)
+        mock(cache).add('week', parsed_record_2)
         sut.scan(cache, [file_path], windows)
       end
 
@@ -112,17 +113,17 @@ describe Dude::Transcript::UsageScanner do
     context 'when file mtime has changed' do
       let(:cached_mtime) { 900 }
       let(:cached_offset) { 100 }
+      let(:file_obj) { double }
 
       before do
         stub(cache).file_state { [cached_mtime, cached_offset] }
-        file_obj = double
-        stub(file_obj).seek(cached_offset) { nil }
         stub(file_obj).read { file_content }
         stub(file_obj).close { nil }
         stub(File).open(file_path, 'rb') { file_obj }
       end
 
       it 'reads from cached offset' do
+        mock(file_obj).seek(cached_offset)
         sut.scan(cache, [file_path], windows)
       end
     end
@@ -140,6 +141,7 @@ describe Dude::Transcript::UsageScanner do
       end
 
       it 'starts from beginning' do
+        mock(cache).add('5h', parsed_record_1)
         sut.scan(cache, [file_path], windows)
       end
 
@@ -165,7 +167,7 @@ describe Dude::Transcript::UsageScanner do
     end
 
     context 'with multibyte UTF-8 characters' do
-      let(:file_content) { '{"msg":"🌞"}\n' }
+      let(:file_content) { %({"msg":"🌞"}\n) }
 
       before do
         stub(cache).file_state { nil }
@@ -183,20 +185,19 @@ describe Dude::Transcript::UsageScanner do
     context 'with byte offset resume' do
       let(:cached_mtime) { 900 }
       let(:cached_offset) { line_1.bytesize + 1 }
+      let(:file_obj) { double }
 
       before do
         stub(cache).file_state { [cached_mtime, cached_offset] }
-        file_obj = double
-        stub(file_obj).seek(cached_offset) { nil }
-        stub(file_obj).read { file_content }
+        stub(file_obj).read { line_2 + "\n" }
         stub(file_obj).close { nil }
         stub(File).open(file_path, 'rb') { file_obj }
-
-        mock(cache).add('5h', parsed_record_2)
-        mock(cache).add('week', parsed_record_2)
       end
 
       it 'second scan adds only the new line record' do
+        mock(file_obj).seek(cached_offset)
+        mock(cache).add('5h', parsed_record_2)
+        mock(cache).add('week', parsed_record_2)
         sut.scan(cache, [file_path], windows)
       end
     end
@@ -244,7 +245,39 @@ describe Dude::Transcript::UsageScanner do
       end
 
       it 'processes all files' do
+        offset = line_1.bytesize + 1
+        mock(cache).set_file_state(file_path_2, current_mtime + 1, offset)
         sut.scan(cache, [file_path, file_path_2], windows)
+      end
+    end
+
+    context 'when the cached offset is inside a character' do
+      let(:cached_offset) { 5 }
+      let(:broken_content) { 'é"}'.byteslice(1..) + "\n" + line_2 + "\n" }
+
+      before do
+        stub(cache).file_state { [900, cached_offset] }
+        transcript_usage = double
+        stub(transcript_usage).parse { nil }
+        stub(transcript_usage).parse(line_2) { parsed_record_2 }
+        stub(Dude::Transcript::TranscriptUsage).new { transcript_usage }
+        file_obj = double
+        stub(file_obj).seek(cached_offset)
+        stub(file_obj).read { broken_content }
+        stub(file_obj).close { nil }
+        stub(File).open(file_path, 'rb') { file_obj }
+      end
+
+      it 'adds the complete line after the broken one' do
+        mock(cache).add('5h', parsed_record_2)
+        mock(cache).add('week', parsed_record_2)
+        sut.scan(cache, [file_path], windows)
+      end
+
+      it 'stores the offset after the last line' do
+        offset = cached_offset + broken_content.bytesize
+        mock(cache).set_file_state(file_path, current_mtime, offset)
+        sut.scan(cache, [file_path], windows)
       end
     end
 
@@ -265,6 +298,12 @@ describe Dude::Transcript::UsageScanner do
       it 'skips incomplete lines' do
         dont_allow(cache).add.with('5h', parsed_record_2)
         dont_allow(cache).add.with('week', parsed_record_2)
+        sut.scan(cache, [file_path], windows)
+      end
+
+      it 'adds the complete line' do
+        mock(cache).add('5h', parsed_record_1)
+        mock(cache).add('week', parsed_record_1)
         sut.scan(cache, [file_path], windows)
       end
 

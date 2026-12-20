@@ -55,8 +55,9 @@ describe Dude::Dudes::Pub do
       stub(Dir).children { ['rec', 'smith'] }
       stub(File).symlink? { true }
       stub(File).readlink { '/proj/.claude/' }
-      mock(FileUtils).rm_rf.times(2)
-      mock(File).delete.times(2)
+      mock(FileUtils).rm_rf('/proj/.claude/dudes').times(2)
+      mock(File).delete(File.join(::Dude::GLOBAL_DIR, 'rec'))
+      mock(File).delete(File.join(::Dude::GLOBAL_DIR, 'smith'))
 
       sut.unpub(unpub_target)
     end
@@ -83,7 +84,7 @@ describe Dude::Dudes::Pub do
     end
 
     it 'finds parent pub' do
-      mock(Dude::Dudes::PubFinder).find_nearest_pub { parent_pub }
+      mock(Dude::Dudes::PubFinder).find_nearest_pub(sub_target) { parent_pub }
 
       sut.sub(sub_target, sub_name)
     end
