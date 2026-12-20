@@ -54,7 +54,7 @@ jobs:
           CUCUMBER_PUBLISH_ENABLED: "false"
         run: |
           mkdir -p reports
-          bundle exec cucumber -P --publish-quiet --tags 'not @wip and not @live' \
+          bundle exec cucumber -P --publish-quiet --tags 'not @wip' \
             --require lib/cuke/env.rb \
             --require features/step_definitions/dude_grammar_steps.rb \
             --require features/step_definitions/status_line_steps.rb \
