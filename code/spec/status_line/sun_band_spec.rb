@@ -8,12 +8,6 @@ require_relative '../../lib/dude/transcript/silo_registry'
 describe Dude::StatusLine::SunBand do
   include_context 'band spec setup'
 
-  ScannerSpawner = Dude::Transcript::ScannerSpawner
-
-  before do
-    allow_any_instance_of(ScannerSpawner).to receive(:spawn)
-  end
-
   context 'when no session_name, customTitle, or agentName' do
     let(:session_data) { {} }
     let(:sut) do
@@ -405,13 +399,7 @@ describe Dude::StatusLine::SunBand do
       described_class.new(session_data, **sut_opts)
     end
 
-    it 'spawns scanner in background' do
-      expect_any_instance_of(ScannerSpawner).to receive(:spawn)
-      sut.call
-    end
-
     it 'returns nil (no band until cache is warm)' do
-      allow_any_instance_of(ScannerSpawner).to receive(:spawn)
       expect(sut.call).to be_nil
     end
   end
@@ -477,13 +465,7 @@ describe Dude::StatusLine::SunBand do
       described_class.new(session_data, **sut_opts)
     end
 
-    it 'spawns scanner in background' do
-      expect_any_instance_of(ScannerSpawner).to receive(:spawn)
-      sut.call
-    end
-
     it 'returns nil (no band until cache is warm)' do
-      allow_any_instance_of(ScannerSpawner).to receive(:spawn)
       expect(sut.call).to be_nil
     end
   end
@@ -565,11 +547,6 @@ describe Dude::StatusLine::SunBand do
       described_class.new(session_data, **sut_opts)
     end
 
-    it 'does not spawn another scanner' do
-      expect_any_instance_of(ScannerSpawner).not_to receive(:spawn)
-      sut.call
-    end
-
     context 'with yellow band' do
       let(:cache_data_content) do
         {
@@ -592,7 +569,6 @@ describe Dude::StatusLine::SunBand do
       end
 
       it 'returns yellow band' do
-        allow_any_instance_of(ScannerSpawner).to receive(:spawn)
         expect(sut.call).to eq(:yellow)
       end
     end

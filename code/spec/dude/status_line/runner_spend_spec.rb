@@ -8,8 +8,6 @@ describe 'Runner spend_section integration' do
   let(:models_instance) { Object.new }
 
   before do
-    allow_any_instance_of(Dude::Transcript::ScannerSpawner)
-      .to receive(:spawn)
     stub(Dude::StatusLine::Dudes).new(anything, anything, anything, anything) { dudes_instance }
     stub(dudes_instance).write_status { nil }
     stub(dudes_instance).to_s { '' }

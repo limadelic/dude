@@ -4,7 +4,6 @@ require_relative '../transcript/current_silo'
 require_relative '../transcript/silo_usage'
 require_relative '../transcript/band'
 require_relative '../transcript/cache_staleness_checker'
-require_relative '../transcript/scanner_spawner'
 require_relative 'price_table'
 
 module Dude
@@ -41,19 +40,7 @@ module Dude
       private
 
       def cache_is_stale?
-        return false unless check_staleness
-
-        spawn_scanner
-        true
-      end
-
-      def check_staleness
-        checker = Dude::Transcript::CacheStalenessChecker.new(@cache_path)
-        checker.stale?
-      end
-
-      def spawn_scanner
-        Dude::Transcript::ScannerSpawner.new(@cache_path).spawn
+        Dude::Transcript::CacheStalenessChecker.new(@cache_path).stale?
       end
 
       def band_for_silo(silo_id)

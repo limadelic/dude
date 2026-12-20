@@ -19,6 +19,20 @@ describe Dude::StatusLine::WindowBand do
   let(:registry) { Object.new }
   let(:cache_path) { '/tmp/cache.json' }
 
+  describe '#call' do
+    let(:checker) { Object.new }
+
+    before do
+      stub(Dude::Transcript::CacheStalenessChecker).new { checker }
+      stub(checker).stale? { true }
+    end
+
+    it 'starts no scanner process when cache is stale' do
+      stub(Process).spawn { raise SpawnGuardError, 'scanner started' }
+      sut.call
+    end
+  end
+
   describe '#silo_list_data' do
     let(:silo_usage_double) { Object.new }
     let(:registry_double) { Object.new }
