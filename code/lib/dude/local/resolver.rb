@@ -36,7 +36,7 @@ module Dude
       end
 
       def name
-        Session.new(@input['session_id'], @claude).name.to_s
+        @input['name'] || Session.new(@input['session_id'], @claude).name.to_s
       end
 
       def fork = name[FORK, 1]

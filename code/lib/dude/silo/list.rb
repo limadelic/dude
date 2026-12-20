@@ -31,10 +31,15 @@ module Dude
       end
 
       def call(type = nil, minus: [], **query)
+        text(blocks(type, minus: minus, **query))
+      end
+
+      def blocks(type = nil, minus: [], **query)
         kept = minus.reduce(of(type: type, **query)) do |acc, group|
           acc.without(of(**group))
         end
-        listing(kept)
+        doms, rows, placed = gather(kept)
+        dom_blocks(doms, rows, placed, kept) + unmapped_block(placed)
       end
 
       def counts
@@ -51,10 +56,9 @@ module Dude
 
       private
 
-      def listing(kept)
-        doms, rows, placed = gather(kept)
-        blocks = dom_blocks(doms, rows, placed, kept)
-        (blocks + unmapped_block(placed)).join("\n")
+      def text(blocks)
+        blocks.flat_map { |header, pairs| [header, *pairs.map(&:last)] }
+          .join("\n")
       end
 
       def gather(kept)
@@ -81,7 +85,7 @@ module Dude
       def unmapped_block(placed)
         return [] unless placed.key?(nil)
 
-        [UNMAPPED, *placed[nil].map { |row| live_line(row) }]
+        [[UNMAPPED, placed[nil].map { |row| [row['name'], live_line(row)] }]]
       end
 
       def dom_order(doms, placed, kept, rows)
@@ -94,7 +98,7 @@ module Dude
         lines = dom_lines(dom, rows, placed, kept)
         return [] if lines.empty?
 
-        [Dom::Store.header(dom, dom['name']), *lines.map(&:last)]
+        [[Dom::Store.header(dom, dom['name']), lines]]
       end
 
       def dom_lines(dom, rows, placed, kept)

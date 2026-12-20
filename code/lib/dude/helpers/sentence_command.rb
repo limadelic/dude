@@ -6,6 +6,7 @@ require_relative '../loops/list'
 require_relative '../loops/remove'
 require_relative '../nags/list'
 require_relative '../nags/remove'
+require_relative '../silo/eli_check'
 require_relative '../silo/list'
 require_relative '../silo/report'
 require_relative 'selection'
@@ -14,7 +15,10 @@ module Dude
   module Helpers
     class SentenceCommand
       USAGE = 'Usage: dude FILTERS [COMMAND]'
-      ACTIONS = { 'list' => :list, 'off' => :off, 'rm' => :rm, 'sort' => :sort }
+      ACTIONS = {
+        'list' => :list, 'off' => :off, 'rm' => :rm, 'sort' => :sort,
+        'eli' => :eli
+      }
       LISTS = { 'nags' => Dude::Nags::List, 'loops' => Dude::Loops::List }
 
       def initialize(words, registry)
@@ -67,6 +71,15 @@ module Dude
         return usage unless single&.start_with?('dom ')
 
         Dude::Dom::Sort.new(single.delete_prefix('dom ')).call
+      end
+
+      def eli
+        return usage if color?
+
+        blocks = Selection.new(@words, @registry).blocks
+        check = Dude::Silo::EliCheck.new(blocks)
+        puts check.lines
+        exit 1 if check.failed?
       end
 
       def check(name)

@@ -69,6 +69,22 @@ describe Dude::Silo::List do
     stub(don).name { don_name }
   end
 
+  describe '#blocks' do
+    it 'gives each dom heading with its name and line pairs' do
+      expect(sut.blocks.first.first).to eq('🐶 alpha')
+    end
+
+    it 'gives the name of each row in the dom with its line' do
+      expect(sut.blocks.first.last.map(&:first))
+        .to eq(['alpha.one', 'alpha.one ⑂ fork'])
+    end
+
+    it 'gives the rows that map to no dom under the no dom heading' do
+      expect(sut.blocks.last)
+        .to eq(['❔ no dom', [['gamma', "  \e[1mgamma\e[0m"]]])
+    end
+  end
+
   describe '#call' do
     context 'when a roster silo is live' do
       it 'prints its name plain' do

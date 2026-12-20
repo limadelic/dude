@@ -1,0 +1,61 @@
+{
+  "silos": {
+    "moth.gnat": {
+      "id": "7f1a2b3c-0401-4000-8000-000000000401",
+      "emoji": "🦟",
+      "dom": "moth",
+      "type": "solo",
+      "home": "$HOME/gnat"
+    },
+    "moth.ant": {
+      "id": "7f1a2b3c-0402-4000-8000-000000000402",
+      "emoji": "🐜",
+      "dom": "moth",
+      "type": "solo",
+      "home": "$HOME/ant"
+    },
+    "moth.wasp": {
+      "id": "7f1a2b3c-0403-4000-8000-000000000403",
+      "emoji": "🐝",
+      "dom": "moth",
+      "type": "idol",
+      "home": "$HOME/wasp"
+    },
+    "moth.wasp ⑂ sting": {
+      "id": "7f1a2b3c-0404-4000-8000-000000000404",
+      "emoji": "🌿",
+      "dom": "moth",
+      "parent": "moth.wasp"
+    },
+    "lichen.fern": {
+      "id": "7f1a2b3c-0405-4000-8000-000000000405",
+      "emoji": "🌱",
+      "dom": "lichen",
+      "type": "idol",
+      "home": "$HOME/fern"
+    },
+    "lichen.moss": {
+      "id": "7f1a2b3c-0406-4000-8000-000000000406",
+      "emoji": "🪨",
+      "dom": "lichen",
+      "type": "idol",
+      "home": "$HOME/moss"
+    },
+    "lichen.fern ⑂ frond": {
+      "id": "7f1a2b3c-0407-4000-8000-000000000407",
+      "emoji": "🍃",
+      "dom": "lichen",
+      "parent": "lichen.fern"
+    }
+  },
+  "doms": {
+    "moth": {
+      "label": "🦋 moth",
+      "path": "$HOME/moth"
+    },
+    "lichen": {
+      "label": "🍄 lichen",
+      "path": "$HOME/lichen"
+    }
+  }
+}

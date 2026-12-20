@@ -50,6 +50,24 @@ describe Dude::Local::Resolver do
     stub(File).read("#{home}/CLAUDE.md") { don_text }
   end
 
+  describe '#name' do
+    let(:name) { 'session' }
+
+    context 'when the input has a name' do
+      let(:input) { { 'name' => 'silo', 'cwd' => home } }
+
+      it 'takes the name of the input' do
+        expect(sut.name).to eq('silo')
+      end
+    end
+
+    context 'when the input has only a session id' do
+      it 'takes the name of the session' do
+        expect(sut.name).to eq('session')
+      end
+    end
+  end
+
   describe '.silo' do
     it 'is the silo base name of a dom name with a fork' do
       expect(described_class.silo('dude.kent ⑂ fandango')).to eq('kent')

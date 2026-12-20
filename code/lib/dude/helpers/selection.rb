@@ -32,6 +32,13 @@ module Dude
         puts text unless text.empty? && @selector.dom
       end
 
+      def blocks
+        check_names
+        return [] if @selector.contradictory?
+
+        list.blocks(@selector.type, forks: @selector.forks?, **options)
+      end
+
       private
 
       def selectors
@@ -75,12 +82,15 @@ module Dude
       end
 
       def listing
+        list.call(@selector.type, forks: @selector.forks?, **options)
+      end
+
+      def list
         store = Dude::Dom::Store.new
         Dude::Silo::List.new(
           Dude::Loops::Agents.new, store, @registry,
           struck: @selector.forks?
         )
-          .call(@selector.type, forks: @selector.forks?, **options)
       end
 
       def options

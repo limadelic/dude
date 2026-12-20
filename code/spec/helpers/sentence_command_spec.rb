@@ -25,6 +25,49 @@ describe Dude::Helpers::SentenceCommand do
     end
   end
 
+  describe 'eli' do
+    let(:words) { %w[silos eli] }
+    let(:blocks) { [['🦋 moth', [['moth.wasp', '  moth.wasp']]]] }
+    let(:check) { Object.new }
+    let(:lines) do
+      ['🦋 moth', '  moth.wasp', '    local/x has a date', '1 of 2 fail']
+    end
+
+    before do
+      stub(selection).blocks { blocks }
+      stub(Dude::Silo::EliCheck).new(blocks) { check }
+      stub(check).lines { lines }
+    end
+
+    context 'when a silo fails' do
+      before { stub(check).failed? { true } }
+
+      it 'prints the lines and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("#{lines.join("\n")}\n").to_stdout
+      end
+    end
+
+    context 'when no silo fails' do
+      let(:lines) { ['0 of 1 fail'] }
+
+      before { stub(check).failed? { false } }
+
+      it 'prints the count and exits 0' do
+        expect { sut.call }.to output("0 of 1 fail\n").to_stdout
+      end
+    end
+
+    context 'when a color is a filter' do
+      let(:words) { %w[color eli] }
+
+      it_behaves_like 'the usage'
+    end
+  end
+
   describe '#call' do
     context 'when filters only narrow the silos' do
       let(:words) { %w[dom fig forks] }

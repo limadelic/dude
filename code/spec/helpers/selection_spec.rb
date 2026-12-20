@@ -452,4 +452,34 @@ describe Dude::Helpers::Selection do
       end
     end
   end
+
+  describe '#blocks' do
+    let(:blocks) { [['🎳 rec', [['rec.one', '  rec.one']]]] }
+
+    before { stub(silo_list).blocks { blocks } }
+
+    it 'gives the blocks of the set' do
+      expect(sut.blocks).to eq(blocks)
+    end
+
+    context 'when the filters contradict each other' do
+      let(:words) { %w[dom rec dom sun eli] }
+
+      it 'gives no blocks' do
+        expect(sut.blocks).to eq([])
+      end
+    end
+
+    context 'when the dom is unknown' do
+      let(:words) { %w[dom nope eli] }
+
+      it 'exits 1 naming the dom' do
+        expect do
+          expect { sut.blocks }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("unknown dom: nope\n").to_stderr
+      end
+    end
+  end
 end
