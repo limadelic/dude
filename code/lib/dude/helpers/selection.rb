@@ -39,12 +39,13 @@ module Dude
         list(struck).blocks(@selector.type, forks: @selector.forks?, **options)
       end
 
-      def all_names
-        blocks(struck: true).flat_map { |_header, pairs| pairs.map(&:first) }
+      def all_names(every: false)
+        struck = every || @selector.forks? || @selector.silos.any?
+        blocks(struck: struck).flat_map { |_header, pairs| pairs.map(&:first) }
       end
 
-      def silo_names
-        all_names.select { |name| @registry.roster.key?(name) }
+      def silo_names(every: false)
+        all_names(every: every).select { |name| @registry.roster.key?(name) }
       end
 
       private

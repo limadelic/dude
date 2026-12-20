@@ -377,14 +377,42 @@ describe Dude::Helpers::Selection do
         expect(sut.silo_names).to eq(['rec.one'])
       end
 
-      it 'gives every name of the set, with or without a row' do
+      it 'gives the names the list shows' do
+        mock(Dude::Silo::List)
+          .new(anything, anything, registry, struck: false) { silo_list }
         expect(sut.all_names).to eq(['rec.one', 'gull'])
       end
 
-      it 'asks the list for the silos with no session too' do
+      it 'gives every row of the set when asked for every' do
         mock(Dude::Silo::List)
           .new(anything, anything, registry, struck: true) { silo_list }
-        sut.silo_names
+        expect(sut.silo_names(every: true)).to eq(['rec.one'])
+      end
+    end
+
+    context 'when the gone rows are asked for' do
+      let(:blocks) { [['🎳 rec', [['rec.one', 'a']]]] }
+
+      before { stub(silo_list).blocks { blocks } }
+
+      context 'when the set is forks' do
+        let(:words) { %w[forks] }
+
+        it 'gives the gone forks too' do
+          mock(Dude::Silo::List)
+            .new(anything, anything, registry, struck: true) { silo_list }
+          expect(sut.all_names).to eq(['rec.one'])
+        end
+      end
+
+      context 'when a silo is named' do
+        let(:words) { %w[silo rec.one] }
+
+        it 'gives the gone row of the silo too' do
+          mock(Dude::Silo::List)
+            .new(anything, anything, registry, struck: true) { silo_list }
+          expect(sut.all_names).to eq(['rec.one'])
+        end
       end
     end
 

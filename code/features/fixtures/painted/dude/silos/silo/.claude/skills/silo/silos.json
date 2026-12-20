@@ -41,6 +41,12 @@
       "emoji": "🌾",
       "dom": "fig",
       "type": "idol"
+    },
+    "plum.wren ⑂ moth": {
+      "id": "5e7c0a10-0108-4000-8000-000000000108",
+      "emoji": "🍂",
+      "dom": "plum",
+      "parent": "plum.wren"
     }
   },
   "doms": {

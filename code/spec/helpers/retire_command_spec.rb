@@ -43,6 +43,11 @@ describe Dude::Helpers::RetireCommand do
   end
 
   describe '#remove' do
+    it 'asks for the shown silos only' do
+      mock(selection).silo_names(every: false) { names }
+      sut.remove
+    end
+
     it 'marks the silo, stops it, then prints it' do
       expect { sut.remove }.to output("removed: otter\n").to_stdout
       expect(calls).to eq([[:mark, 'otter'], [:stop, 'o1']])
@@ -188,6 +193,14 @@ describe Dude::Helpers::RetireCommand do
       end
 
       it 'restores the names that the retired registry gives' do
+        expect { sut.restore }.to output("back: otter\n").to_stdout
+      end
+    end
+
+    context 'when the set is asked for every row' do
+      before { mock(selection).silo_names(every: true) { names } }
+
+      it 'restores the rows that no session shows' do
         expect { sut.restore }.to output("back: otter\n").to_stdout
       end
     end

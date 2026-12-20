@@ -70,6 +70,21 @@ Feature: Dude color paints silos
         | fig.finch ⑂ egret | green |
         | fig.lark | default |
 
+  Rule: A command works on the silos that the set shows
+
+    Scenario: A command on a set leaves out a fork that the set does not show
+      * > dude idols plum.*
+        | plum.finch | red |
+        | plum.wren | default |
+      * > dude idols plum.*
+        | (moth) |
+      * > dude idols plum.* color green
+        | (moth) |
+        | exit 0 |
+      * > dude idols plum.*
+        | plum.finch | green |
+        | plum.wren | green |
+
   Rule: Color and its filters
 
     Scenario: Each silo with no color takes the color

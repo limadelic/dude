@@ -23,7 +23,7 @@ module Dude
 
       def restore
         retired = @registry.retired
-        targets = pending(retired)
+        targets = pending(retired, every: true)
         dom_row(retired).restore if dom_name
         run(targets) { |name, id, row| restore_silo(name, id, retired, row) }
       end
@@ -63,8 +63,8 @@ module Dude
         exit 1 if results.include?(false)
       end
 
-      def pending(registry)
-        names = Selection.new(@words, registry).silo_names
+      def pending(registry, every: false)
+        names = Selection.new(@words, registry).silo_names(every: every)
         ordered(names.map { |name| [name, registry.roster[name]] })
           .map { |name, row| [name, row['id'], row] }
       end
