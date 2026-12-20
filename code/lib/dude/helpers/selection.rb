@@ -11,8 +11,9 @@ require_relative 'sets'
 module Dude
   module Helpers
     class Selection
-      def initialize(words, registry, sources = Filters.sources)
+      def initialize(words, registry, sources = Filters.sources, renderer: Dude::Silo::List)
         @registry = registry
+        @renderer = renderer
         @sets = Sets.new(sources, registry)
         @sentence = Dude::Sentence.new(words)
         @selector = Dude::Silo::Selector.new(@sentence.terms)
@@ -91,7 +92,7 @@ module Dude
 
       def silo_list(struck = @selector.forks?)
         store = Dude::Dom::Store.new
-        Dude::Silo::List.new(
+        @renderer.new(
           Dude::Loops::Agents.new, store, @registry,
           struck: struck
         )

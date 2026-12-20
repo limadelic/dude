@@ -11,13 +11,24 @@ describe Dude::Helpers::ShowCommand do
   let(:lists) { Object.new }
 
   before do
-    stub(Dude::Helpers::Selection).new(words, registry) { selection }
+    stub(Dude::Helpers::Selection)
+      .new(words, registry, renderer: Dude::Silo::List) { selection }
     stub(selection).call
     stub(Dude::Helpers::ListCommand).new(words, registry) { lists }
     stub(lists).listed? { false }
   end
 
   describe '#call' do
+    context 'when the silos are listed' do
+      let(:words) { %w[silos] }
+
+      it 'gives the selection the silo list as its renderer' do
+        mock(Dude::Helpers::Selection)
+          .new(words, registry, renderer: Dude::Silo::List) { selection }
+        sut.call
+      end
+    end
+
     context 'when filters only narrow the silos' do
       let(:words) { %w[dom fig forks] }
 

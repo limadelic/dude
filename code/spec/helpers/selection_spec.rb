@@ -7,12 +7,13 @@ require_relative '../../lib/dude/silo/colored'
 describe Dude::Helpers::Selection do
   include RR::DSL
 
-  let(:sut) { described_class.new(*args) }
+  let(:sut) { described_class.new(*args, renderer: renderer) }
   let(:args) { [words, registry, sources] }
   let(:words) { %w[dom rec forks] }
   let(:registry) { Object.new }
   let(:store) { Object.new }
   let(:agents) { Object.new }
+  let(:renderer) { Object.new }
   let(:silo_list) { Object.new }
   let(:listing) { '' }
   let(:nags) { Object.new }
@@ -38,7 +39,7 @@ describe Dude::Helpers::Selection do
     stub(Dude::Dom::Store).new { store }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
-    stub(Dude::Silo::List).new { silo_list }
+    stub(renderer).new { silo_list }
     stub(silo_list).call { listing }
     stub(nags).names { waiting.map(&:first) }
     stub(loops).names { looping.map(&:first) }
@@ -253,7 +254,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[forks] }
 
       before do
-        mock(Dude::Silo::List).new(anything, store, registry, struck: true) do
+        mock(renderer).new(anything, store, registry, struck: true) do
           silo_list
         end
         mock(silo_list).call(nil, forks: true) { 'oak ⑂ thorn' }
@@ -268,9 +269,9 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom oak forks] }
 
       before do
-        dont_allow(Dude::Silo::List)
+        dont_allow(renderer)
           .new(anything, store, registry, struck: false)
-        mock(Dude::Silo::List).new(anything, store, registry, struck: true) do
+        mock(renderer).new(anything, store, registry, struck: true) do
           silo_list
         end
         mock(silo_list).call(nil, forks: true, dom: 'oak') { 'oak ⑂ thorn' }
@@ -285,9 +286,9 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[core sun.one forks] }
 
       before do
-        dont_allow(Dude::Silo::List)
+        dont_allow(renderer)
           .new(anything, store, registry, struck: false)
-        mock(Dude::Silo::List).new(anything, store, registry, struck: true) do
+        mock(renderer).new(anything, store, registry, struck: true) do
           silo_list
         end
         mock(silo_list).call('core', forks: true, named: 'sun.one') do
@@ -424,13 +425,13 @@ describe Dude::Helpers::Selection do
       end
 
       it 'gives the names the list shows' do
-        mock(Dude::Silo::List)
+        mock(renderer)
           .new(anything, anything, registry, struck: false) { silo_list }
         expect(sut.all_names).to eq(['rec.one', 'gull'])
       end
 
       it 'gives every row of the set when asked for every' do
-        mock(Dude::Silo::List)
+        mock(renderer)
           .new(anything, anything, registry, struck: true) { silo_list }
         expect(sut.silo_names(every: true)).to eq(['rec.one'])
       end
@@ -445,7 +446,7 @@ describe Dude::Helpers::Selection do
         let(:words) { %w[forks] }
 
         it 'gives the gone forks too' do
-          mock(Dude::Silo::List)
+          mock(renderer)
             .new(anything, anything, registry, struck: true) { silo_list }
           expect(sut.all_names).to eq(['rec.one'])
         end
@@ -455,7 +456,7 @@ describe Dude::Helpers::Selection do
         let(:words) { %w[silo rec.one] }
 
         it 'gives the gone row of the silo too' do
-          mock(Dude::Silo::List)
+          mock(renderer)
             .new(anything, anything, registry, struck: true) { silo_list }
           expect(sut.all_names).to eq(['rec.one'])
         end
@@ -556,7 +557,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom rec] }
 
       before do
-        mock(Dude::Silo::List)
+        mock(renderer)
           .new(anything, anything, registry, struck: false) { silo_list }
       end
 
@@ -679,9 +680,9 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[forks] }
 
       before do
-        dont_allow(Dude::Silo::List)
+        dont_allow(renderer)
           .new(anything, store, registry, struck: false)
-        mock(Dude::Silo::List)
+        mock(renderer)
           .new(anything, store, registry, struck: true) { silo_list }
       end
 
