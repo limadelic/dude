@@ -132,6 +132,22 @@ describe Dude::Sentence do
     end
   end
 
+  [
+    ['new solo x color red', 'new'],
+    ['new solo x color default', 'new'],
+    ['new solo x color reddish', 'usage'],
+    ['new solo x color xred', 'usage'],
+    ['new solo x color ⑂ red', 'usage']
+  ].each do |text, command|
+    context "when the sentence is #{text}" do
+      let(:sentence) { text }
+
+      it "is the #{command}" do
+        expect(sut.command).to eq(command)
+      end
+    end
+  end
+
   context 'when a color is the last filter and the words are no color' do
     let(:sentence) { 'silos color gren' }
 
