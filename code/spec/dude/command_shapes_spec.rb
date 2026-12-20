@@ -12,14 +12,20 @@ describe Dude::CommandShapes do
       'mv' => command([['dom', :name, 'fork', :name], ['dom', :name], [:name]]),
       'new' => command(
         [
-          ['solo', :name, 'color', Dude::Silo::Paint::COLOR], ['solo', :name],
-          ['fork', :name], ['dom', :name, :name], ['dom', :name]
-        ]
+          ['solo', :name], ['fork', :name],
+          ['dom', :name, :name], ['dom', :name]
+        ],
+        { 'solo' => ['color', Dude::Silo::Paint::COLOR] }
       )
     }
   end
 
-  def command(shapes) = Module.new { const_set(:SHAPES, shapes) }
+  def command(shapes, tail = nil)
+    Module.new do
+      const_set(:SHAPES, shapes)
+      const_set(:TAIL, tail) if tail
+    end
+  end
 
   describe '#command_at' do
     [
@@ -94,6 +100,44 @@ describe Dude::CommandShapes do
 
     it 'is false when the first word is no command' do
       expect(sut.whole_command?(%w[nobody fig])).to be_falsey
+    end
+  end
+
+  describe '#tail_started?' do
+    it 'is true when the tail follows the shape and does not fit' do
+      expect(sut.tail_started?(%w[new solo robin color gren])).to be(true)
+    end
+
+    it 'is true when the tail follows the shape and a word is left over' do
+      expect(
+        sut.tail_started?(%w[new solo robin color orange please])
+      ).to be(true)
+    end
+
+    it 'is false when the word after the shape is not the tail' do
+      expect(sut.tail_started?(%w[new solo robin please])).to be(false)
+    end
+
+    it 'is false when the command has no tail' do
+      expect(sut.tail_started?(%w[on color])).to be(false)
+    end
+  end
+
+  describe '#tail_last?' do
+    it 'is true when the rest is the tail of the shape' do
+      expect(
+        sut.tail_last?('new', %w[solo robin], %w[color orange])
+      ).to be(true)
+    end
+
+    it 'is false when the rest is not the whole tail' do
+      expect(sut.tail_last?('new', %w[solo robin], %w[color gren])).to be(false)
+    end
+
+    it 'is false when the shape already has the tail' do
+      expect(
+        sut.tail_last?('new', %w[solo robin color orange], %w[color red])
+      ).to be(false)
     end
   end
 

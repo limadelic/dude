@@ -76,33 +76,17 @@ module Dude
 
     def usage?(filters, rest)
       SHAPES.command?(filters[-1]) || rest[0].match?(MINUS) ||
-        new_solo_color?(rest)
-    end
-
-    def new_solo_color?(words)
-      return false unless words.take(2) == %w[new solo]
-
-      words[2 + SHAPES.name_size(words.drop(2))] == 'color'
+        SHAPES.tail_started?(rest)
     end
 
     def command_first(words)
       name, count = SHAPES.command_at(words)
       filters, rest = take_filters(words.drop(count + 1))
       solo = words.slice(1, count)
-      return [filters, name, solo + rest] if color_last?(name, solo, rest)
+      return [filters, name, solo + rest] if SHAPES.tail_last?(name, solo, rest)
 
       rest.empty? ? [filters, name, solo] : [[], 'usage', []]
     end
-
-    def color_last?(name, solo, rest)
-      name == 'new' && plain_solo?(solo) && color?(rest)
-    end
-
-    def plain_solo?(solo)
-      solo.first == 'solo' && solo.size == 1 + SHAPES.name_size(solo.drop(1))
-    end
-
-    def color?(words) = words.first == 'color' && SHAPES.whole_command?(words)
 
     def take_filters(words, filters = [])
       return [filters, words] if words.empty? || SHAPES.whole_command?(words)

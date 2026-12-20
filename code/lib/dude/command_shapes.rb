@@ -14,11 +14,10 @@ module Dude
     def command_words = @commands.words.select { |word| command?(word) }
 
     def command_at(words)
-      shapes(words.first).each do |shape|
-        count = fit(shape, words.drop(1))
-        return [words.first, count] if count
-      end
-      nil
+      found = shape_at(words)
+      return unless found
+
+      [found.first, found.last + tail_size(words, found.last)]
     end
 
     def whole_command?(words)
@@ -26,14 +25,53 @@ module Dude
       found && found.last == words.size - 1
     end
 
+    def tail_started?(words)
+      found = shape_at(words)
+      return false unless found
+
+      tail = tail_of(words.first, words[1])
+      return false unless tail
+
+      tail.first === words[1 + found.last]
+    end
+
+    def tail_last?(name, solo, rest)
+      tail = tail_of(name, solo.first)
+      return false unless tail && fit(tail, rest) == rest.size
+
+      whole_command?([name, *solo, *rest])
+    end
+
     def name_size(words) = words[1] == JOIN ? 3 : 1
 
     private
+
+    def shape_at(words)
+      shapes(words.first).each do |shape|
+        count = fit(shape, words.drop(1))
+        return [words.first, count] if count
+      end
+      nil
+    end
 
     def shapes(word)
       return [] unless @commands.key?(word)
 
       @commands[word]::SHAPES
+    end
+
+    def tail_size(words, used)
+      tail = tail_of(words.first, words[1])
+      return 0 unless tail
+
+      fit(tail, words.drop(1 + used)) || 0
+    end
+
+    def tail_of(name, head)
+      klass = @commands[name]
+      return unless klass.const_defined?(:TAIL)
+
+      klass::TAIL[head]
     end
 
     def fit(shape, words)

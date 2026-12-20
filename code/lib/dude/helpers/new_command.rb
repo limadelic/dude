@@ -14,9 +14,9 @@ module Dude
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
       SHAPES = [
-        ['solo', :name, 'color', Dude::Silo::Paint::COLOR], ['solo', :name],
-        ['fork', :name], ['dom', :name, :name], ['dom', :name]
+        ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name]
       ]
+      TAIL = { 'solo' => ['color', Dude::Silo::Paint::COLOR] }
 
       def initialize(words, registry)
         @registry = registry
