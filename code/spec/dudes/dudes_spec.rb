@@ -104,16 +104,6 @@ describe Dude::Dudes::Dudes do
     end
   end
 
-  describe '#read_self_name' do
-    it 'reads name from status.json' do
-      status_file = '/proj/.claude/dudes/status.json'
-      stub(JSON).load_file(status_file) { { 'name' => 'smith' } }
-
-      expect(sut.read_self_name('/proj/.claude/dudes'))
-        .to eq('smith')
-    end
-  end
-
   describe '#is_current?' do
     let(:process_tree) { Object.new }
 

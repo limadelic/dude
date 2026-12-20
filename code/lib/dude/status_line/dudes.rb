@@ -6,8 +6,6 @@ module Dude
     class Dudes
       include Dude::StatusLine::Format
 
-      COLOR_NAMES = { 'green' => 'green', 'yellow' => 'yellow', 'red' => 'red' }
-
       def initialize(session_data, dudes_data, dude_dir, context_percentage)
         @session = parse_session(session_data)
         @dudes = dudes_data || []

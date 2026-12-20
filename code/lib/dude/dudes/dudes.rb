@@ -31,7 +31,6 @@ module Dude
 
       def initialize
         @home = ::Dude::Dudes::Home.new
-        @tasks = ::Dude::Dudes::Tasks.new
         @pids = nil
       end
 
@@ -45,11 +44,6 @@ module Dude
 
       def resolve_inbox(name)
         InboxResolver.new.resolve(name)
-      end
-
-      def read_self_name(dude_dir)
-        status = File.join(dude_dir, 'status.json')
-        JSON.load_file(status)['name']
       end
 
       def is_current?(pid)
@@ -131,6 +125,5 @@ module Dude
 end
 
 require_relative './home'
-require_relative './tasks'
 require_relative './inbox'
 require_relative './dude'

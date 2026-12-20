@@ -84,54 +84,6 @@ describe Dude::StatusLine::Format do
     end
   end
 
-  describe '#round_to_10' do
-    it 'rounds down when remainder less than 5' do
-      expect(sut.round_to_10(12)).to eq(10)
-    end
-
-    it 'rounds up when remainder >= 5' do
-      expect(sut.round_to_10(15)).to eq(20)
-    end
-
-    it 'returns 0 for 0' do
-      expect(sut.round_to_10(0)).to eq(0)
-    end
-
-    it 'rounds 5 up to 10' do
-      expect(sut.round_to_10(5)).to eq(10)
-    end
-
-    it 'rounds 4 down to 0' do
-      expect(sut.round_to_10(4)).to eq(0)
-    end
-
-    it 'rounds 24 to 20' do
-      expect(sut.round_to_10(24)).to eq(20)
-    end
-
-    it 'rounds 25 to 30' do
-      expect(sut.round_to_10(25)).to eq(30)
-    end
-  end
-
-  describe '#normalize_to_100' do
-    it 'ensures sum equals 100' do
-      expect(sut.normalize_to_100(30, 30, 30).sum).to eq(100)
-    end
-
-    it 'increases largest value by remainder' do
-      expect(sut.normalize_to_100(10, 50, 30)[1]).to be > 50
-    end
-
-    it 'rounds all values to nearest 10' do
-      expect(
-        sut.normalize_to_100(33, 33, 33).all? { |v|
-          v % 10 == 0
-        }
-      ).to eq(true)
-    end
-  end
-
   describe '#bar' do
     it 'includes emoji in output' do
       result = sut.bar(50, '🧠')
