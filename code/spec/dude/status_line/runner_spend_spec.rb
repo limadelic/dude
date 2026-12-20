@@ -3,6 +3,7 @@ require_relative '../../../lib/dude/status_line/runner'
 
 describe 'Runner spend_section integration' do
   include RR::DSL
+  include_context 'made-up home'
   let(:dudes_instance) { Object.new }
 
   let(:models_instance) { Object.new }

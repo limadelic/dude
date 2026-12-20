@@ -5,6 +5,7 @@ require_relative '../examples/shared'
 
 describe Dude::StatusLine::Models do
   include RR::DSL
+  include_context 'made-up home'
 
   describe 'to_s' do
     let :request_counter do
@@ -206,6 +207,46 @@ describe Dude::StatusLine::Models do
       end
 
       it 'returns current model emoji only, ignoring usage counts' do
+        expect(sut.to_s).to eq('🎭')
+      end
+    end
+
+    context 'on Max before the first API answer' do
+      let :session do
+        {
+          'model' => { 'id' => 'claude-opus-4-8' },
+          'transcript_path' => transcript_path
+        }
+      end
+
+      let :counts do
+        { 'haiku' => 47, 'opus' => 12, 'sonnet' => 41 }
+      end
+
+      before do
+        write_organization_type('claude_max')
+      end
+
+      it 'renders per-model usage counters' do
+        result = strip(sut.to_s)
+        expect(result).to include('🐸⁵')
+        expect(result).to include('🎸⁴')
+        expect(result).to include('🎭¹')
+      end
+    end
+
+    context 'on Max before the first API answer without transcript' do
+      let :session do
+        {
+          'model' => { 'id' => 'claude-opus-4-8' }
+        }
+      end
+
+      before do
+        write_organization_type('claude_max')
+      end
+
+      it 'returns current model emoji' do
         expect(sut.to_s).to eq('🎭')
       end
     end

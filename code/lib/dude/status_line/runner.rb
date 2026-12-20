@@ -6,6 +6,7 @@ require_relative '../dudes/dudes'
 require_relative 'context'
 require_relative 'context_percentage'
 require_relative 'models'
+require_relative 'account'
 require_relative 'dudes'
 require_relative 'rate_limit'
 require_relative 'enterprise_spend_provider'
@@ -80,7 +81,7 @@ module Dude
       end
 
       def build
-        if @session['rate_limits']
+        if Dude::StatusLine::Account.new(@session).subscription?
           rate_limit_sections
         else
           enterprise_sections
@@ -120,8 +121,6 @@ module Dude
       end
 
       def five_hour_section
-        return unless @session['rate_limits']
-
         Dude::StatusLine::RateLimit.new(
           used_pct: @session.dig(
             'rate_limits', 'five_hour',
@@ -144,8 +143,6 @@ module Dude
       end
 
       def seven_day_section
-        return unless @session['rate_limits']
-
         Dude::StatusLine::RateLimit.new(
           used_pct: @session.dig(
             'rate_limits', 'seven_day',
@@ -185,7 +182,7 @@ module Dude
       end
 
       def band_if_present(window)
-        yield if @session['rate_limits'][window]
+        yield if @session.dig('rate_limits', window)
       end
     end
   end

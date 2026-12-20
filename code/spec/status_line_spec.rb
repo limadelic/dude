@@ -5,6 +5,7 @@ require_relative 'examples/shared'
 describe Dude::StatusLine::Runner do
   include RR::DSL
   include_context 'StatusLine helpers'
+  include_context 'made-up home'
 
   let(:sut) { Dude::StatusLine::Runner.new(session_input, activity: activity_data, dudes: dudes_data) }
   let(:dudes_instance) { Object.new }

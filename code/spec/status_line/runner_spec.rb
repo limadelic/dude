@@ -3,6 +3,112 @@ require_relative '../../lib/dude/status_line/runner'
 
 describe Dude::StatusLine::Runner do
   include RR::DSL
+  include_context 'made-up home'
+
+  describe 'account type' do
+    let(:sut) { described_class.new(input.to_json) }
+    let(:input) do
+      {
+        'context_window' => { 'used_percentage' => 30 },
+        'model' => { 'id' => 'claude-opus-4-8' }
+      }
+    end
+
+    context 'on Max before the first API answer' do
+      before do
+        write_organization_type('claude_max')
+        dont_allow(Dude::StatusLine::AnthropicToken).fetch
+        dont_allow(Dude::StatusLine::AnthropicSpendClient).new
+        dont_allow(Dude::StatusLine::EnterpriseSpendProvider).new
+      end
+
+      it 'shows empty sun and moon bars' do
+        output = strip(capture_output { sut.run })
+
+        expect(output).to include('🌞 ░░░░░░░░░')
+        expect(output).to include('🌛 ░░░░░░░░░')
+      end
+    end
+
+    context 'on Max after the first API answer' do
+      let(:input) do
+        {
+          'context_window' => { 'used_percentage' => 30 },
+          'model' => { 'id' => 'claude-opus-4-8' },
+          'rate_limits' => {
+            'five_hour' => {
+              'used_percentage' => 41,
+              'resets_at' => (Time.now.to_i + 3600)
+            },
+            'seven_day' => {
+              'used_percentage' => 4,
+              'resets_at' => (Time.now.to_i + 86400 * 3)
+            }
+          }
+        }
+      end
+
+      before do
+        write_organization_type('claude_max')
+        dont_allow(Dude::StatusLine::AnthropicToken).fetch
+      end
+
+      it 'shows the rate limit bars' do
+        output = strip(capture_output { sut.run })
+
+        expect(output).to include('🌞')
+        expect(output).to include('🌛')
+      end
+    end
+
+    context 'on an organization type that is not a subscription' do
+      let(:spend) { Object.new }
+      let(:provider) { Object.new }
+
+      before do
+        write_organization_type('claude_other')
+        stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
+        stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything, anything) { provider }
+        stub(provider).get { spend }
+        stub(spend).daily_bar { '🌞 enterprise_daily' }
+        stub(spend).monthly_bar { '🌛 enterprise_monthly' }
+      end
+
+      it 'shows the enterprise spend bars' do
+        output = strip(capture_output { sut.run })
+
+        expect(output).to include('🌞 enterprise_daily')
+        expect(output).to include('🌛 enterprise_monthly')
+      end
+    end
+
+    context 'when the claude file is missing' do
+      before do
+        stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      end
+
+      it 'shows no sun or moon bars' do
+        output = strip(capture_output { sut.run })
+
+        expect(output).not_to include('🌞')
+        expect(output).not_to include('🌛')
+      end
+    end
+
+    context 'when the claude file is broken' do
+      before do
+        write_claude_json('{ "oauthAccount": ')
+        stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      end
+
+      it 'shows no sun or moon bars' do
+        output = strip(capture_output { sut.run })
+
+        expect(output).not_to include('🌞')
+        expect(output).not_to include('🌛')
+      end
+    end
+  end
 
   describe 'context bar rendering' do
     let(:sut) { described_class.new(input.to_json) }
