@@ -1,0 +1,44 @@
+{
+  "silos": {
+    "plum": {
+      "id": "7f1a2b3c-0011-4000-8000-000000000011",
+      "emoji": "🎳",
+      "dom": "plum",
+      "type": "silo"
+    },
+    "plum.finch": {
+      "id": "7f1a2b3c-0012-4000-8000-000000000012",
+      "emoji": "🧑",
+      "dom": "plum",
+      "type": "silo"
+    },
+    "otter": {
+      "id": "7f1a2b3c-0013-4000-8000-000000000013",
+      "emoji": "🐙",
+      "dom": "plum",
+      "type": "silo"
+    },
+    "fig": {
+      "id": "7f1a2b3c-0014-4000-8000-000000000014",
+      "emoji": "🔴",
+      "dom": "fig",
+      "type": "silo"
+    },
+    "fig.finch": {
+      "id": "7f1a2b3c-0015-4000-8000-000000000015",
+      "emoji": "🧑",
+      "dom": "fig",
+      "type": "silo"
+    },
+    "fig.heron": {
+      "id": "7f1a2b3c-0016-4000-8000-000000000016",
+      "emoji": "🧔",
+      "dom": "fig",
+      "type": "silo"
+    }
+  },
+  "doms": {
+    "fig": { "label": "🔴 fig", "path": "~/fig", "don": "fig.finch" },
+    "plum": { "label": "🎳 plum", "path": "~/bowl", "don": "plum.finch" }
+  }
+}
