@@ -106,6 +106,36 @@ describe Dude::Helpers::MoveCommand do
       end
     end
 
+    context 'when the dom is given after the word dom' do
+      let(:words) { %w[silo wren mv dom fig] }
+      let(:silos) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
+
+      it 'moves the silo to the dom' do
+        expect { sut.call }
+          .to output("moved wren: dom/plum🎳 → dom/fig🔴\n").to_stdout
+        expect(calls).to eq(
+          [[:move, 'wren', 'fig'], [:roster, 'wren', 'fig'], [:sort, 'fig']]
+        )
+      end
+    end
+
+    context 'when the fork is given after the word dom' do
+      let(:words) { %w[silo wren mv dom fig fork feat] }
+      let(:silos) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
+
+      it 'moves the silo to the fork' do
+        expect { sut.call }
+          .to output("moved wren: dom/plum🎳 → dom/fig🔴⑂feat\n").to_stdout
+        expect(calls).to eq(
+          [
+            [:move, 'wren', 'fig ⑂ feat'],
+            [:roster, 'wren', 'fig ⑂ feat'],
+            [:sort, 'fig ⑂ feat']
+          ]
+        )
+      end
+    end
+
     context 'when the silo is live with no row' do
       let(:silos) { [Dude::Helpers::MoveTarget.new('heron', 'h1', 'fig')] }
 
@@ -138,6 +168,18 @@ describe Dude::Helpers::MoveCommand do
       let(:words) { %w[silo wren mv gecko] }
 
       before { stub(store).verify! { abort 'unknown dom: gecko' } }
+
+      it 'aborts before anything moves' do
+        expect { expect { sut.call }.to raise_error(SystemExit) }
+          .to output("unknown dom: gecko\n").to_stderr
+        expect(calls).to eq([])
+      end
+    end
+
+    context 'when the unknown dom is given after the word dom' do
+      let(:words) { %w[silo wren mv dom gecko] }
+
+      before { stub(store).verify!('gecko') { abort 'unknown dom: gecko' } }
 
       it 'aborts before anything moves' do
         expect { expect { sut.call }.to raise_error(SystemExit) }

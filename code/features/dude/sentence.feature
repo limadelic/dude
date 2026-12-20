@@ -11,22 +11,24 @@ Feature: What a dude sentence says
 
   Scenario: A command acts on the set, and can come before or after it
     * these sentences read as
-      | sentence                 | filters              | command | words |
-      | dom fig on               | dom fig              | on      |       |
-      | on dom fig               | dom fig              | on      |       |
-      | dom fig -forks off       | dom fig, -forks      | off     |       |
-      | dom fig nags forks off   | dom fig, nags, forks | off     |       |
-      | nags off                 | nags                 | off     |       |
-      | silo otter rm            | silo otter           | rm      |       |
-      | dom fig forks rm         | dom fig, forks       | rm      |       |
-      | fork wren ⑂ feat off     | fork wren ⑂ feat     | off     |       |
-      | loops rm 1 3 4           | loops                | rm      | 1 3 4 |
-      | silo otter -rm           | silo otter           | -rm     |       |
-      | dom fig sort             | dom fig              | sort    |       |
-      | dom fig eli              | dom fig              | eli     |       |
-      | idols *wren* color green | idols, *wren*        | color   | green |
-      | silos -color color green | silos, -color        | color   | green |
-      | silo wren mv plum        | silo wren            | mv      | plum  |
+      | sentence                      | filters              | command | words             |
+      | dom fig on                    | dom fig              | on      |                   |
+      | on dom fig                    | dom fig              | on      |                   |
+      | dom fig -forks off            | dom fig, -forks      | off     |                   |
+      | dom fig nags forks off        | dom fig, nags, forks | off     |                   |
+      | nags off                      | nags                 | off     |                   |
+      | silo otter rm                 | silo otter           | rm      |                   |
+      | dom fig forks rm              | dom fig, forks       | rm      |                   |
+      | fork wren ⑂ feat off          | fork wren ⑂ feat     | off     |                   |
+      | loops rm 1 3 4                | loops                | rm      | 1 3 4             |
+      | silo otter -rm                | silo otter           | -rm     |                   |
+      | dom fig sort                  | dom fig              | sort    |                   |
+      | dom fig eli                   | dom fig              | eli     |                   |
+      | idols *wren* color green      | idols, *wren*        | color   | green             |
+      | silos -color color green      | silos, -color        | color   | green             |
+      | silo wren mv plum             | silo wren            | mv      | plum              |
+      | forks d* mv dom fig fork feat | forks, d*            | mv      | dom fig fork feat |
+      | silo wren mv dom fig          | silo wren            | mv      | dom fig           |
 
   Scenario: New makes a silo, a fork or a dom
     * these sentences read as

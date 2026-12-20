@@ -52,3 +52,18 @@ Feature: Move a silo to another dom
   Scenario: A fork moves by its fork name
     * > dude fork dew mv plum
       | moved wren ⑂ dew: | dom/plum  🎳 |
+
+  Scenario: The words dom and fork name the place
+    * > dude forks wren* mv dom fig fork feat
+      | moved wren ⑂ dew: | dom/fig  🔴 → |
+      | → | dom/fig ⑂ feat |
+    * > dude dom fig ⑂ feat
+      | wren ⑂ dew |
+
+  Scenario: A dom that does not exist changes nothing
+    * > dude silo wren mv dom gecko
+      | unknown dom: gecko |
+      | exit 1 |
+    * > dude dom fig
+      | wren |
+      | (gecko) |

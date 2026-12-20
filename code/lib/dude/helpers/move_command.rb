@@ -11,7 +11,7 @@ module Dude
       def initialize(words, registry)
         @words = words
         @registry = registry
-        @dom = Dude::Sentence.new(words).words.join(' ')
+        @dom = target(Dude::Sentence.new(words).words)
       end
 
       def call
@@ -21,6 +21,12 @@ module Dude
       end
 
       private
+
+      def target(words)
+        return words.join(' ') unless words.first == 'dom' && words.size > 1
+
+        words.drop(1).map { |word| word == 'fork' ? '⑂' : word }.join(' ')
+      end
 
       def move(silo)
         return puts("#{silo.name} is in #{@dom} already") if silo.dom == @dom

@@ -12,7 +12,8 @@ module Dude
     }
     COMMANDS = {
       'on' => [[]], 'off' => [[]], 'sort' => [[]], 'eli' => [[]], '-rm' => [[]],
-      'rm' => [[:numbers]], 'color' => [[:color]], 'mv' => [[:name]],
+      'rm' => [[:numbers]], 'color' => [[:color]],
+      'mv' => [['dom', :name, 'fork', :name], ['dom', :name], [:name]],
       'new' => [
         ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name]
       ]
@@ -50,9 +51,8 @@ module Dude
     private
 
     def term(text)
-      minus = text.start_with?('-')
       kind, name = text.delete_prefix('-').split(' ', 2)
-      Filter.new(kind, name, minus)
+      Filter.new(kind, name, text.start_with?('-'))
     end
 
     def read(words)

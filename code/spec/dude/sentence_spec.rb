@@ -46,6 +46,18 @@ describe Dude::Sentence do
     ['silos -fork wren ⑂ feat', ['silos', '-fork wren ⑂ feat'], 'list', []],
     ['silo wren ⑂ feat mv plum', ['silo wren ⑂ feat'], 'mv', %w[plum]],
     ['mv wren ⑂ feat', [], 'mv', %w[wren ⑂ feat]],
+    ['silo wren mv dom fig', ['silo wren'], 'mv', %w[dom fig]],
+    ['mv dom fig silo wren', ['silo wren'], 'mv', %w[dom fig]],
+    ['silo wren mv dom fig ⑂ feat', ['silo wren'], 'mv', %w[dom fig ⑂ feat]],
+    [
+      'forks d* mv dom fig fork feat', ['forks', 'd*'], 'mv',
+      %w[dom fig fork feat]
+    ],
+    ['mv dom fig fork feat', [], 'mv', %w[dom fig fork feat]],
+    [
+      'silo otter mv dom fig please', ['silo otter'], 'message',
+      %w[mv dom fig please]
+    ],
     ['dom fig new fork wren ⑂ feat', ['dom fig'], 'new', %w[fork wren ⑂ feat]],
     ['dom', [], 'message', ['dom']],
     ['move', [], 'message', ['move']],
