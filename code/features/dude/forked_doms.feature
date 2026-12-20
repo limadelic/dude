@@ -1,15 +1,27 @@
 @roster:branched
 Feature: A dom can have forks
 
-  Scenario: A forked dom stands directly after its parent, with its own count
+  Scenario: The forks of a dom hang under it like a tree
     * > dude doms
       | exit 0 |
-    * the rows come in this order
-      | 🔴 fig        3 |
-      | 🔴 fig ⑂ dew  1 |
-      | 🔴 fig ⑂ feat 2 |
-      | 🌳 oak        1 |
-      | 🌳 oak ⑂ feat 1 |
+    * the screen shows
+      """
+      🔴 fig  3
+      ├─ dew  1
+      └─ feat 2
+      🌳 oak  1
+      └─ feat 1
+      """
+
+  Scenario: The last fork in the list closes the tree
+    * > dude doms -fork feat
+      | exit 0 |
+    * the screen shows
+      """
+      🔴 fig 3
+      └─ dew 1
+      🌳 oak 1
+      """
 
   Scenario: Doms with forks lists only the forked doms
     * > dude doms forks

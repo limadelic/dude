@@ -5,6 +5,7 @@ require_relative '../support/folder_run'
 require_relative '../support/history_check'
 require_relative '../support/number_check'
 require_relative '../support/order_check'
+require_relative '../support/screen_text'
 require_relative '../support/sentence_check'
 require_relative '../support/sessions_check'
 
@@ -13,6 +14,7 @@ World(CompactWrite)
 World(SessionsCheck)
 World(NumberCheck)
 World(OrderCheck)
+World(ScreenText)
 World(SentenceCheck)
 World(FolderRun)
 World(HistoryCheck)
@@ -89,4 +91,8 @@ end
 
 Then(/^these sentences read as$/) do |table|
   sentence_check(table)
+end
+
+Then(/^the screen shows$/) do |text|
+  screen_text(text)
 end

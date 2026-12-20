@@ -42,6 +42,114 @@ describe Dude::Dom::List do
       end
     end
 
+    context 'when a fork has its parent in the list' do
+      let(:doms) do
+        [
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ dew', 'label' => '~/dom/fig🔴' }
+        ]
+      end
+      let(:counts) { { 'fig' => 4, 'fig ⑂ dew' => 4 } }
+
+      it 'prints the fork under its parent with a last branch mark' do
+        expect(sut.call).to eq("🔴 fig 4\n└─ dew 4")
+      end
+    end
+
+    context 'when a parent has three forks in the list' do
+      let(:doms) do
+        [
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ dew', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ reed', 'label' => '~/dom/fig🔴' }
+        ]
+      end
+      let(:counts) do
+        { 'fig' => 4, 'fig ⑂ dew' => 4, 'fig ⑂ feat' => 5, 'fig ⑂ reed' => 2 }
+      end
+
+      it 'prints a middle branch mark for each fork but the last' do
+        expect(sut.call).to eq("🔴 fig  4\n├─ dew  4\n├─ feat 5\n└─ reed 2")
+      end
+    end
+
+    context 'when two parents have forks in the list' do
+      let(:doms) do
+        [
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ dew', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'oak', 'label' => '~/dom/oak🌳' },
+          { 'name' => 'oak ⑂ ash', 'label' => '~/dom/oak🌳' }
+        ]
+      end
+      let(:counts) do
+        {
+          'fig' => 4,
+          'fig ⑂ dew' => 4,
+          'fig ⑂ feat' => 5,
+          'oak' => 13,
+          'oak ⑂ ash' => 1
+        }
+      end
+
+      it 'prints a last branch mark for the last fork of each parent' do
+        expect(sut.call).to eq(
+          "🔴 fig   4\n├─ dew   4\n└─ feat  5\n🌳 oak  13\n└─ ash   1"
+        )
+      end
+    end
+
+    context 'when the last fork of a parent is hidden' do
+      let(:sut) { described_class.new(store, silos, selection) }
+      let(:selection) { Object.new }
+      let(:doms) do
+        [
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ dew', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ reed', 'label' => '~/dom/fig🔴' }
+        ]
+      end
+      let(:counts) { { 'fig' => 4, 'fig ⑂ dew' => 4, 'fig ⑂ feat' => 5 } }
+
+      before do
+        stub(selection).keep?('fig') { true }
+        stub(selection).keep?('fig ⑂ dew') { true }
+        stub(selection).keep?('fig ⑂ feat') { true }
+        stub(selection).keep?('fig ⑂ reed') { false }
+      end
+
+      it 'prints the last shown fork with the last branch mark' do
+        expect(sut.call).to eq("🔴 fig  4\n├─ dew  4\n└─ feat 5")
+      end
+    end
+
+    context 'when the parent of a fork is not in the list' do
+      let(:doms) { [{ 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' }] }
+      let(:counts) { { 'fig ⑂ feat' => 3 } }
+
+      it 'prints the fork with its icon and full name' do
+        expect(sut.call).to eq('🔴 fig ⑂ feat 3')
+      end
+    end
+
+    context 'when one fork has its parent in the list and one does not' do
+      let(:doms) do
+        [
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ dew', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'elm ⑂ cut', 'label' => '~/dom/elm🌳' }
+        ]
+      end
+      let(:counts) { { 'fig' => 4, 'fig ⑂ dew' => 4, 'elm ⑂ cut' => 3 } }
+
+      it 'prints the orphan fork with its icon and full name' do
+        expect(sut.call).to eq("🔴 fig       4\n└─ dew       4\n🌳 elm ⑂ cut 3")
+      end
+    end
+
     context 'when the selection keeps one dom' do
       let(:sut) { described_class.new(store, silos, selection) }
       let(:selection) { Object.new }

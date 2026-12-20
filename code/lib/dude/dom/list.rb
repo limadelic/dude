@@ -17,9 +17,9 @@ module Dude
 
       def call
         counts = @silos.counts
-        rows = kept.map { |dom| row(dom, counts[dom['name']]) }
-        widths = rows.transpose.drop(1).map { |column| column.map(&:size).max }
-        name_width, count_width = widths
+        doms = kept
+        rows = doms.map { |dom| row(dom, counts[dom['name']], doms) }
+        name_width, count_width = widths(rows)
         rows.map { |row| line(row, name_width, count_width) }.join("\n")
       end
 
@@ -27,8 +27,24 @@ module Dude
 
       def kept = @store.load.select { |dom| @selection.keep?(dom['name']) }
 
-      def row(dom, count)
-        [Store.emoji(dom), dom['name'], count.to_s]
+      def row(dom, count, doms)
+        name = dom['name']
+        parent = Store.parent(name)
+        return [Store.emoji(dom), name, count.to_s] unless shown?(doms, parent)
+
+        label = name.split(Silo::Parentage::MARK, 2).last
+        [branch(doms, name, parent), label, count.to_s]
+      end
+
+      def shown?(doms, name) = doms.any? { |dom| dom['name'] == name }
+
+      def branch(doms, name, parent)
+        siblings = doms.select { |dom| Store.parent(dom['name']) == parent }
+        siblings.last['name'] == name ? '└─' : '├─'
+      end
+
+      def widths(rows)
+        rows.transpose.drop(1).map { |column| column.map(&:size).max }
       end
 
       def line(row, name_width, count_width)

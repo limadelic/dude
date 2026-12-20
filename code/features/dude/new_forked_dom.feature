@@ -1,17 +1,19 @@
 @roster:finches
 Feature: New makes a forked dom
 
-  Scenario: The forked dom stands after its parent, with the emoji of its parent
+  Scenario: The forked dom hangs under its parent
     * in the folder "zulu"
     * > dude new dom plum ⑂ feat
       | made: 🎳 plum ⑂ feat |
       | exit 0 |
     * > dude doms
       | exit 0 |
-    * the rows come in this order
-      | 🎳 plum        3 |
-      | 🎳 plum ⑂ feat 0 |
-      | 🔴 fig         3 |
+    * the screen shows
+      """
+      🎳 plum 3
+      └─ feat 0
+      🔴 fig  3
+      """
 
   Scenario: A new silo in the forked dom is not in its parent
     * > dude new dom plum ⑂ feat
