@@ -131,6 +131,7 @@ Feature: Dude types
     * > dude core oak forks
       | oak ⑂ sprout |
       | oak ⑂ bloom |
+      | ~oak ⑂ thorn |
       | (cedar ⑂ birch) |
       | exit 0 |
 

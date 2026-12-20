@@ -189,6 +189,25 @@ describe Dude::Helpers::Selection do
       end
     end
 
+    context 'when the forks of a core are given' do
+      let(:words) { %w[core sun.one forks] }
+
+      before do
+        dont_allow(Dude::Silo::List)
+          .new(anything, store, registry, struck: false)
+        mock(Dude::Silo::List).new(anything, store, registry, struck: true) do
+          silo_list
+        end
+        mock(silo_list).call('core', forks: true, named: 'sun.one') do
+          'oak ⑂ thorn'
+        end
+      end
+
+      it 'prints the gone forks of the core struck' do
+        expect { sut.call }.to output("oak ⑂ thorn\n").to_stdout
+      end
+    end
+
     context 'when the dom and type match no row' do
       let(:listing) { '' }
 

@@ -78,16 +78,10 @@ module Dude
         store = Dude::Dom::Store.new
         Dude::Silo::List.new(
           Dude::Loops::Agents.new, store, @registry,
-          struck: struck?
+          struck: @selector.forks?
         )
           .call(@selector.type, forks: @selector.forks?, **options)
       end
-
-      def struck?
-        @selector.forks? && %w[forks dom].include?(first_word)
-      end
-
-      def first_word = @sentence.filters.first.split.first
 
       def options
         extra = {}
