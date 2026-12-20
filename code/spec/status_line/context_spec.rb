@@ -11,7 +11,7 @@ describe Dude::StatusLine::Context do
 
   describe '#to_s' do
     let(:sut) {
-      described_class.new(mock_session('opus', percentage).to_json, percentage)
+      described_class.new(percentage)
     }
     let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 ([█░]+)/, 1] }
 
@@ -65,10 +65,61 @@ describe Dude::StatusLine::Context do
 
     describe 'color coding' do
       def output_at_percentage(pct)
-        described_class.new(mock_session('opus', pct).to_json, pct).to_s
+        described_class.new(pct).to_s
       end
 
       include_examples 'color threshold', 25, 50, 80
+    end
+  end
+
+  describe '#to_s with a base' do
+    let(:sut) { described_class.new(percentage, base) }
+    let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 (.+)/, 1] }
+    let(:percentage) { 50 }
+    let(:base) { 10 }
+
+    context 'with a small base' do
+      let(:percentage) { 10 }
+
+      it 'paints the base cell in the base background' do
+        expect(sut.to_s).to include(Dude::StatusLine::Format::COLORS[:bg_green])
+      end
+    end
+
+    context 'with a big base' do
+      let(:percentage) { 90 }
+      let(:base) { 80 }
+
+      it 'paints the base cells in the red base background' do
+        expect(sut.to_s).to include(Dude::StatusLine::Format::COLORS[:bg_red])
+      end
+
+      it 'draws the base cells before the growth' do
+        expect(bar).to eq("#{' ' * 7}█░")
+      end
+    end
+
+    context 'with a base bigger than the context' do
+      let(:percentage) { 50 }
+      let(:base) { 80 }
+
+      it 'never paints more cells than the context' do
+        expect(bar).to eq("#{' ' * 5}░░░░")
+      end
+    end
+
+    context 'with base plus growth' do
+      it 'draws the base, then the growth, then the rest' do
+        expect(bar).to eq(' ████░░░░')
+      end
+    end
+
+    context 'without a base' do
+      let(:base) { 0 }
+
+      it 'is the plain bar' do
+        expect(sut.to_s).to eq(described_class.new(percentage).to_s)
+      end
     end
   end
 end

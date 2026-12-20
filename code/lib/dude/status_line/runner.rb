@@ -5,6 +5,7 @@ require_relative '../pomo/pomo'
 require_relative '../dudes/dudes'
 require_relative 'context'
 require_relative 'context_percentage'
+require_relative 'context_base'
 require_relative 'models'
 require_relative 'account'
 require_relative 'dudes'
@@ -105,7 +106,8 @@ module Dude
       end
 
       def context_section
-        Dude::StatusLine::Context.new(@session, @context_pct).to_s
+        base_pct = Dude::StatusLine::ContextBase.new(@session).percentage
+        Dude::StatusLine::Context.new(@context_pct, base_pct).to_s
       end
 
       def pomo_section
