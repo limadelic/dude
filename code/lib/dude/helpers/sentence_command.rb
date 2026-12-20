@@ -5,6 +5,7 @@ require_relative '../dom/unknown'
 require_relative '../silo/eli_check'
 require_relative '../silo/list'
 require_relative '../silo/report'
+require_relative 'doms_command'
 require_relative 'list_command'
 require_relative 'selection'
 
@@ -25,12 +26,18 @@ module Dude
       end
 
       def call
+        return DomsCommand.new(@words, @registry).call if doms?
+
         send(ACTIONS.fetch(@sentence.command, :usage))
       rescue Dude::Dom::Unknown => e
         abort e.message
       end
 
       private
+
+      def doms?
+        @sentence.terms.any? { |term| term.kind == 'doms' }
+      end
 
       def list
         return @lists.list if @lists.listed?

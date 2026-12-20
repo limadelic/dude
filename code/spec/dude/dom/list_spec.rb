@@ -41,5 +41,33 @@ describe Dude::Dom::List do
         expect(sut.call).to eq('dude 3')
       end
     end
+
+    context 'when the selection keeps one dom' do
+      let(:sut) { described_class.new(store, silos, selection) }
+      let(:selection) { Object.new }
+
+      before do
+        stub(selection).keep?('dude') { false }
+        stub(selection).keep?('rec') { true }
+      end
+
+      it 'prints only the kept dom, with widths of its row' do
+        expect(sut.call).to eq('🔴 rec 27')
+      end
+    end
+
+    context 'when the selection keeps no dom' do
+      let(:sut) { described_class.new(store, silos, selection) }
+      let(:selection) { Object.new }
+
+      before do
+        stub(selection).keep?('dude') { false }
+        stub(selection).keep?('rec') { false }
+      end
+
+      it 'prints nothing' do
+        expect(sut.call).to eq('')
+      end
+    end
   end
 end

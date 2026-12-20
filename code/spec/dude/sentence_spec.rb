@@ -49,7 +49,13 @@ describe Dude::Sentence do
     ['dom', [], 'message', ['dom']],
     ['move', [], 'message', ['move']],
     ['silos don fig', ['silos', 'don fig'], 'list', []],
-    ['dom on', ['dom on'], 'list', []]
+    ['dom on', ['dom on'], 'list', []],
+    ['doms', ['doms'], 'list', []],
+    ['forks doms', ['forks', 'doms'], 'list', []],
+    ['doms fork feat', ['doms', 'fork feat'], 'list', []],
+    ['doms -fig* dom fig', ['doms', '-fig*', 'dom fig'], 'list', []],
+    ['doms dom fig off', ['doms', 'dom fig'], 'off', []],
+    ['doms fig', ['doms'], 'message', ['fig']]
   ].each do |text, filters, command, words|
     context "when the sentence is #{text}" do
       let(:sentence) { text }
@@ -117,7 +123,7 @@ describe Dude::Sentence do
       ['rm', true],
       ['dom', false],
       ['don', false],
-      ['doms', false],
+      ['doms', true],
       ['dons', false],
       ['local', false],
       ['help', false],
@@ -155,8 +161,8 @@ describe Dude::Sentence do
 
     it 'lists each filter, with NAME where it takes one' do
       expect(sut.filter_words).to eq(
-        'silos cores solos idols forks nags loops color silo NAME core NAME ' \
-        'solo NAME idol NAME fork NAME dom NAME don NAME'
+        'doms silos cores solos idols forks nags loops color silo NAME ' \
+        'core NAME solo NAME idol NAME fork NAME dom NAME don NAME'
       )
     end
   end

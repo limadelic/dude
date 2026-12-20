@@ -125,7 +125,7 @@ describe Dude::Helpers::Cli do
   describe 'Thor usage errors' do
     it 'exits 1 with no deprecation warning' do
       expect do
-        expect { described_class.start(%w[doms extra]) }.to(
+        expect { described_class.start(%w[pomo extra]) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end

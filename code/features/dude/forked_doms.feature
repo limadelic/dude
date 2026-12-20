@@ -1,0 +1,61 @@
+@roster:branched
+Feature: A dom can have forks
+
+  Scenario: A forked dom stands directly after its parent, with its own count
+    * > dude doms
+      | exit 0 |
+    * the rows come in this order
+      | 🔴 fig        3 |
+      | 💧 fig ⑂ dew  1 |
+      | 🌱 fig ⑂ feat 2 |
+      | 🌳 oak        1 |
+      | 🍂 oak ⑂ feat 1 |
+
+  Scenario: Doms with forks lists only the forked doms
+    * > dude doms forks
+      | 🌱 fig ⑂ feat |
+      | 💧 fig ⑂ dew |
+      | 🍂 oak ⑂ feat |
+      | (🔴) |
+      | (🌳) |
+      | exit 0 |
+
+  Scenario: Doms with -forks lists only the doms that are no fork
+    * > dude doms -forks
+      | 🔴 fig |
+      | 🌳 oak |
+      | (⑂) |
+      | exit 0 |
+
+  Scenario: Doms with a fork suffix lists the forked doms with that suffix
+    * > dude doms fork feat
+      | 🌱 fig ⑂ feat |
+      | 🍂 oak ⑂ feat |
+      | (dew) |
+      | (🔴) |
+      | (🌳) |
+      | exit 0 |
+
+  Scenario: A dom does not show the silos of its forked dom
+    * > dude dom fig
+      | 🔴 fig |
+      | fig.finch |
+      | fig.heron ⑂ reed |
+      | (robin) |
+      | (feat) |
+      | exit 0 |
+
+  Scenario: A forked dom shows only its own silos, under its full name
+    * > dude dom fig ⑂ feat
+      | (fig.finch) |
+      | (reed) |
+      | exit 0 |
+    * the rows come in this order
+      | 🌱 fig ⑂ feat |
+      | robin |
+      | fig.heron ⑂ feat |
+
+  Scenario: An unknown forked dom fails with its full name
+    * > dude dom fig ⑂ gecko
+      | unknown dom: fig ⑂ gecko |
+      | exit 1 |

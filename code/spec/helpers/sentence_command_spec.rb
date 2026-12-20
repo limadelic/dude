@@ -76,6 +76,28 @@ describe Dude::Helpers::SentenceCommand do
     end
   end
 
+  describe 'doms' do
+    let(:words) { %w[doms] }
+    let(:doms) { Object.new }
+
+    before { stub(Dude::Helpers::DomsCommand).new(words, registry) { doms } }
+
+    it 'calls the doms command' do
+      mock(doms).call
+      sut.call
+    end
+
+    context 'when the doms command exits 1' do
+      before { stub(doms).call { exit 1 } }
+
+      it 'exits 1' do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end
+    end
+  end
+
   describe '#call' do
     context 'when filters only narrow the silos' do
       let(:words) { %w[dom fig forks] }

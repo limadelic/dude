@@ -4,6 +4,7 @@ module Dude
     NUMBER = /\A\d+\z/
     JOIN = '⑂'
     FILTERS = {
+      'doms' => false,
       'silos' => false, 'cores' => false, 'solos' => false, 'idols' => false,
       'forks' => false, 'nags' => false, 'loops' => false, 'color' => false,
       'silo' => true, 'core' => true, 'solo' => true, 'idol' => true,
