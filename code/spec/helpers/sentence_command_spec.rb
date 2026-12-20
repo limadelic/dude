@@ -283,8 +283,8 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
-    context 'when move is given a dom' do
-      let(:words) { %w[silo wren move plum] }
+    context 'when mv is given a dom' do
+      let(:words) { %w[silo wren mv plum] }
       let(:move) { Object.new }
 
       before { stub(Dude::Helpers::MoveCommand).new(words, registry) { move } }
@@ -295,8 +295,8 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
-    context 'when move has no filter' do
-      let(:words) { %w[move plum] }
+    context 'when mv has no filter' do
+      let(:words) { %w[mv plum] }
 
       it_behaves_like 'the usage'
     end

@@ -21,7 +21,7 @@ module Dude
       USAGE = 'Usage: dude FILTERS [COMMAND]'
       ACTIONS = {
         'list' => :list, 'off' => :off, 'rm' => :rm, '-rm' => :restore,
-        'sort' => :sort, 'eli' => :eli, 'new' => :new, 'move' => :move,
+        'sort' => :sort, 'eli' => :eli, 'new' => :new, 'mv' => :move,
         'color' => :color, 'on' => :on, 'message' => :message
       }
 

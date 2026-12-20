@@ -26,7 +26,7 @@ Feature: What a dude sentence says
       | dom fig eli              | dom fig              | eli     |       |
       | idols *wren* color green | idols, *wren*        | color   | green |
       | silos -color color green | silos, -color        | color   | green |
-      | silo wren move plum      | silo wren            | move    | plum  |
+      | silo wren mv plum        | silo wren            | mv      | plum  |
 
   Scenario: New makes a silo, a fork or a dom
     * these sentences read as

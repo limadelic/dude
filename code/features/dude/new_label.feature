@@ -2,7 +2,7 @@
 Feature: New puts the silo in the place of its dom
 
   Scenario: A new silo in a forked dom is in the folder of that dom, in its order
-    * > dude silo wren move fig ⑂ feat
+    * > dude silo wren mv fig ⑂ feat
     * > dude new solo robin dom fig ⑂ feat
       | made: robin |
       | (moved) |

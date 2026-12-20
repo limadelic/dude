@@ -23,7 +23,7 @@ describe Dude::Sentence do
     ['dom fig sort', ['dom fig'], 'sort', []],
     ['idols *kent* color green', ['idols', '*kent*'], 'color', %w[green]],
     ['silos -color color green', ['silos', '-color'], 'color', %w[green]],
-    ['silo wren move plum', ['silo wren'], 'move', %w[plum]],
+    ['silo wren mv plum', ['silo wren'], 'mv', %w[plum]],
     ['dom fig eli', ['dom fig'], 'eli', []],
     ['new solo robin dom fig', ['dom fig'], 'new', %w[solo robin]],
     ['dom fig new solo robin', ['dom fig'], 'new', %w[solo robin]],
@@ -44,11 +44,12 @@ describe Dude::Sentence do
       'silo wren ⑂ feat hi there', ['silo wren ⑂ feat'], 'message', %w[hi there]
     ],
     ['silos -fork wren ⑂ feat', ['silos', '-fork wren ⑂ feat'], 'list', []],
-    ['silo wren ⑂ feat move plum', ['silo wren ⑂ feat'], 'move', %w[plum]],
-    ['move wren ⑂ feat', [], 'move', %w[wren ⑂ feat]],
+    ['silo wren ⑂ feat mv plum', ['silo wren ⑂ feat'], 'mv', %w[plum]],
+    ['mv wren ⑂ feat', [], 'mv', %w[wren ⑂ feat]],
     ['dom fig new fork wren ⑂ feat', ['dom fig'], 'new', %w[fork wren ⑂ feat]],
     ['dom', [], 'message', ['dom']],
     ['move', [], 'message', ['move']],
+    ['silo otter move fig', ['silo otter'], 'message', %w[move fig]],
     ['silos don fig', ['silos', 'don fig'], 'list', []],
     ['dom on', ['dom on'], 'list', []],
     ['doms', ['doms'], 'list', []],
@@ -123,8 +124,8 @@ describe Dude::Sentence do
     end
   end
 
-  context 'when move has no dom' do
-    let(:sentence) { 'silo wren move' }
+  context 'when mv has no dom' do
+    let(:sentence) { 'silo wren mv' }
 
     it 'is a message' do
       expect(sut.command).to eq('message')
@@ -205,7 +206,7 @@ describe Dude::Sentence do
 
     it 'lists each command' do
       expect(sut.command_words).to eq(
-        'on off sort eli -rm rm color move new'
+        'on off sort eli -rm rm color mv new'
       )
     end
   end

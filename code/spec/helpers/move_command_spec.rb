@@ -5,7 +5,7 @@ describe Dude::Helpers::MoveCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silo wren move plum] }
+  let(:words) { %w[silo wren mv plum] }
   let(:registry) { Object.new }
   let(:targets) { Object.new }
   let(:store) { Object.new }
@@ -91,7 +91,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the dom is a fork of a dom' do
-      let(:words) { %w[silo wren move fig ⑂ feat] }
+      let(:words) { %w[silo wren mv fig ⑂ feat] }
 
       it 'moves the silo to the fork' do
         expect { sut.call }
@@ -135,7 +135,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the dom is unknown' do
-      let(:words) { %w[silo wren move gecko] }
+      let(:words) { %w[silo wren mv gecko] }
 
       before { stub(store).verify! { abort 'unknown dom: gecko' } }
 

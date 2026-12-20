@@ -12,7 +12,7 @@ module Dude
     }
     COMMANDS = {
       'on' => [[]], 'off' => [[]], 'sort' => [[]], 'eli' => [[]], '-rm' => [[]],
-      'rm' => [[:numbers]], 'color' => [[:color]], 'move' => [[:name]],
+      'rm' => [[:numbers]], 'color' => [[:color]], 'mv' => [[:name]],
       'new' => [
         ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name]
       ]

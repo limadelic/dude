@@ -50,7 +50,7 @@ Feature: Words after a set are a message to its silos
     * no silo got a message
 
   Scenario: A command that fails sends no message
-    * > dude silo otter move gecko
+    * > dude silo otter mv gecko
       | unknown dom: gecko |
       | exit 1 |
     * no silo got a message
