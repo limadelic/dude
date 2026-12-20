@@ -2,7 +2,7 @@ name: Cukes
 
 on:
   push:
-    branches: [wip]
+    branches: [wip, done]
 
 permissions:
   contents: read
