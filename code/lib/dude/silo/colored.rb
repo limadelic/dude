@@ -5,24 +5,21 @@ require_relative 'session_colors'
 module Dude
   module Silo
     class Colored
-      def initialize(
-        registry, agents = Loops::Agents.new, jobs = Job::Reader.new
-      )
-        @registry = registry
+      def initialize(agents = Loops::Agents.new, jobs = Job::Reader.new)
         @agents = agents
         @jobs = jobs
       end
 
-      def names
+      def names(registry)
         colors = SessionColors.new(@jobs.call)
         rows = @agents.rows('--all')
-        rostered(colors, rows) | live(colors, rows)
+        rostered(registry, colors, rows) | live(colors, rows)
       end
 
       private
 
-      def rostered(colors, rows)
-        @registry.roster.select do |name, data|
+      def rostered(registry, colors, rows)
+        registry.roster.select do |name, data|
           colors.roster_colored?(data, rows.find { |row| row['name'] == name })
         end.keys
       end

@@ -4,8 +4,8 @@ require_relative '../../lib/dude/helpers/sets'
 describe Dude::Helpers::Sets do
   include RR::DSL
 
-  let(:sut) { described_class.new(sources, registry, colored) }
-  let(:sources) { { 'nags' => nags } }
+  let(:sut) { described_class.new(sources, registry) }
+  let(:sources) { { 'nags' => nags, 'color' => colored } }
   let(:nags) { Object.new }
   let(:registry) { Object.new }
   let(:colored) { Object.new }
@@ -20,7 +20,7 @@ describe Dude::Helpers::Sets do
     context 'when a color is a filter' do
       let(:filter) { 'color' }
 
-      before { stub(colored).names { ['fig.finch'] } }
+      before { stub(colored).names(registry) { ['fig.finch'] } }
 
       it 'gives the colored silos as the set' do
         expect(sut.call(selector)).to eq([['fig.finch']])
@@ -30,9 +30,9 @@ describe Dude::Helpers::Sets do
     context 'when a list is a filter' do
       let(:filter) { 'nags' }
 
-      before { stub(nags).rows { [['plum.wren', 'waits']] } }
+      before { stub(nags).names(registry) { ['plum.wren'] } }
 
-      it 'gives the names of the rows as the set' do
+      it 'gives the names of the list as the set' do
         expect(sut.call(selector)).to eq([['plum.wren']])
       end
     end

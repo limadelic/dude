@@ -10,7 +10,6 @@ describe Dude::Helpers::ListCommand do
   let(:selection) { Object.new }
   let(:nags) { Object.new }
   let(:loops) { Object.new }
-  let(:remover) { Object.new }
   let(:nag_row) { ['bay.reed', '1h', 'stuck', '/fixture/a/state.json', false] }
   let(:other_nag) {
     ['moss.pike', '2d', 'login', '/fixture/b/state.json', false]
@@ -26,7 +25,9 @@ describe Dude::Helpers::ListCommand do
     stub(selection).blocks { blocks }
     stub(registry).removed { [] }
     stub(nags).rows { [nag_row, other_nag] }
+    stub(nags).clear { true }
     stub(loops).rows { [loop_row, other_loop] }
+    stub(loops).clear { true }
   end
 
   describe '#listed?' do
@@ -120,41 +121,27 @@ describe Dude::Helpers::ListCommand do
     context 'when nags is the list' do
       let(:words) { %w[dom bay nags off] }
 
-      before { stub(Dude::Nags::Remove).new([nag_row]) { remover } }
-
       it 'clears every nag of the set' do
-        mock(remover).call([1]) { [] }
+        mock(nags).clear([nag_row], [1]) { true }
         sut.off
       end
     end
 
-    context 'when a waiting nag is cleared' do
+    context 'when nags is cleared' do
       let(:words) { %w[dom bay nags off] }
 
-      before do
-        stub(Dude::Nags::Remove).new([nag_row]) { remover }
-        stub(remover).call([1]) {
-          ['nags: 1 waits on a prompt, attach to answer']
-        }
-      end
-
-      it 'prints the attach line' do
-        expect { sut.off }.to output(
-          "nags: 1 waits on a prompt, attach to answer\n"
-        ).to_stdout
+      it 'does not exit' do
+        expect { sut.off }.not_to raise_error
       end
     end
 
     context 'when a silo is removed and nags is the list' do
       let(:words) { %w[nags off] }
 
-      before do
-        stub(registry).removed { ['moss.pike'] }
-        stub(Dude::Nags::Remove).new([nag_row]) { remover }
-      end
+      before { stub(registry).removed { ['moss.pike'] } }
 
       it 'clears the nags of the silos that are not removed' do
-        mock(remover).call([1]) { [] }
+        mock(nags).clear([nag_row], [1]) { true }
         sut.off
       end
     end
@@ -162,15 +149,13 @@ describe Dude::Helpers::ListCommand do
     context 'when loops is the last list word' do
       let(:words) { %w[nags loops off] }
 
-      before { stub(Dude::Loops::Remove).new([loop_row]) { remover } }
-
-      it 'removes every loop of the set' do
-        mock(remover).call([1]) { [true] }
+      it 'clears every loop of the set' do
+        mock(loops).clear([loop_row], [1]) { true }
         sut.off
       end
 
-      context 'when a loop is not removed' do
-        before { stub(remover).call { [false] } }
+      context 'when a loop is not cleared' do
+        before { stub(loops).clear { false } }
 
         it 'exits 1' do
           expect { sut.off }.to raise_error(SystemExit) do |error|
@@ -185,10 +170,8 @@ describe Dude::Helpers::ListCommand do
     context 'when numbers are given to nags' do
       let(:words) { %w[dom bay nags rm 1] }
 
-      before { stub(Dude::Nags::Remove).new([nag_row]) { remover } }
-
       it 'clears the numbered nags' do
-        mock(remover).call([1]) { [] }
+        mock(nags).clear([nag_row], [1]) { true }
         sut.rm([1])
       end
     end
@@ -196,43 +179,31 @@ describe Dude::Helpers::ListCommand do
     context 'when a silo is removed and a nag number is given' do
       let(:words) { %w[nags rm 1] }
 
-      before do
-        stub(registry).removed { ['bay.reed'] }
-        stub(Dude::Nags::Remove).new([other_nag]) { remover }
-      end
+      before { stub(registry).removed { ['bay.reed'] } }
 
       it 'numbers the nags of the silos that are not removed' do
-        mock(remover).call([1]) { [] }
+        mock(nags).clear([other_nag], [1]) { true }
         sut.rm([1])
       end
     end
 
-    context 'when a nag number is not listed' do
+    context 'when a nag number is not cleared' do
       let(:words) { %w[dom bay nags rm 9] }
 
-      before do
-        stub(Dude::Nags::Remove).new([nag_row]) { remover }
-        stub(remover).call([9]) do
-          raise Dude::Nags::Remove::Error, 'nags error: no nag 9'
-        end
-      end
+      before { stub(nags).clear { false } }
 
-      it 'prints the error and exits 1' do
-        expect do
-          expect { sut.rm([9]) }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("nags error: no nag 9\n").to_stderr
+      it 'exits 1' do
+        expect { sut.rm([9]) }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
       end
     end
 
     context 'when numbers are given to loops' do
       let(:words) { %w[dom bay loops rm 1] }
 
-      before { stub(Dude::Loops::Remove).new([loop_row]) { remover } }
-
-      it 'removes the numbered loops' do
-        mock(remover).call([1]) { [true] }
+      it 'clears the numbered loops' do
+        mock(loops).clear([loop_row], [1]) { true }
         sut.rm([1])
       end
     end

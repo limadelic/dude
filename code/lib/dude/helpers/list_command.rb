@@ -1,8 +1,4 @@
 require_relative '../sentence'
-require_relative '../loops/list'
-require_relative '../loops/remove'
-require_relative '../nags/list'
-require_relative '../nags/remove'
 require_relative 'selection'
 
 module Dude
@@ -37,9 +33,13 @@ module Dude
 
       def list_kind
         term = @terms.reverse.find do |found|
-          !found.minus? && @sources.key?(found.kind)
+          !found.minus? && numbered?(found.kind)
         end
         term&.kind
+      end
+
+      def numbered?(kind)
+        @sources[kind].respond_to?(:clear)
       end
 
       def source = @sources.fetch(@kind)
@@ -60,17 +60,7 @@ module Dude
       end
 
       def clear(found, numbers)
-        return remove_loops(found, numbers) if @kind == 'loops'
-
-        Dude::Nags::Remove.new(found).call(numbers).each { |line| puts line }
-      rescue Dude::Nags::Remove::Error, Dude::Loops::Remove::Error => e
-        warn e.message
-        exit 1
-      end
-
-      def remove_loops(found, numbers)
-        results = Dude::Loops::Remove.new(found).call(numbers)
-        exit 1 if results.include?(false)
+        exit 1 unless source.clear(found, numbers)
       end
     end
   end

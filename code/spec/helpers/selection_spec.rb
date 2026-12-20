@@ -37,8 +37,8 @@ describe Dude::Helpers::Selection do
     stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
     stub(Dude::Silo::List).new { silo_list }
     stub(silo_list).call { listing }
-    stub(nags).rows { waiting }
-    stub(loops).rows { looping }
+    stub(nags).names { waiting.map(&:first) }
+    stub(loops).names { looping.map(&:first) }
   end
 
   describe 'fork globs through the words' do

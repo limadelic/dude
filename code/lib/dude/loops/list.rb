@@ -1,6 +1,7 @@
 require 'json'
 require 'cronex'
 require_relative 'agents'
+require_relative 'remove'
 require_relative 'schedule'
 
 module Dude
@@ -8,6 +9,17 @@ module Dude
     class List
       def call(picked = rows)
         table(picked)
+      end
+
+      def names(_registry)
+        rows.map(&:first)
+      end
+
+      def clear(found, numbers)
+        !Remove.new(found).call(numbers).include?(false)
+      rescue Remove::Error => e
+        warn e.message
+        false
       end
 
       def rows

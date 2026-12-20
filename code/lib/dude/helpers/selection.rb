@@ -2,6 +2,7 @@ require_relative '../dom/store'
 require_relative '../loops/agents'
 require_relative '../loops/list'
 require_relative '../nags/list'
+require_relative '../silo/colored'
 require_relative '../silo/exact'
 require_relative '../silo/list'
 require_relative '../sentence'
@@ -12,7 +13,10 @@ require_relative 'sets'
 module Dude
   module Helpers
     class Selection
-      SOURCES = { 'nags' => Dude::Nags::List, 'loops' => Dude::Loops::List }
+      SOURCES = {
+        'nags' => Dude::Nags::List, 'loops' => Dude::Loops::List,
+        'color' => Dude::Silo::Colored
+      }
 
       def self.default_sources
         SOURCES.transform_values(&:new)

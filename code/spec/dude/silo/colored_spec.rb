@@ -4,7 +4,7 @@ require_relative '../../../lib/dude/silo/colored'
 describe Dude::Silo::Colored do
   include RR::DSL
 
-  let(:sut) { described_class.new(registry, agents, jobs) }
+  let(:sut) { described_class.new(agents, jobs) }
   let(:registry) { Object.new }
   let(:agents) { Object.new }
   let(:jobs) { Object.new }
@@ -26,7 +26,7 @@ describe Dude::Silo::Colored do
       before { stub(colors).roster_colored? { true } }
 
       it 'lists the rostered silo' do
-        expect(sut.names).to eq(['fig.finch'])
+        expect(sut.names(registry)).to eq(['fig.finch'])
       end
     end
 
@@ -36,7 +36,7 @@ describe Dude::Silo::Colored do
 
       it 'reads the color of its live session' do
         mock(colors).roster_colored?(roster['fig.finch'], row) { true }
-        expect(sut.names).to eq(['fig.finch'])
+        expect(sut.names(registry)).to eq(['fig.finch'])
       end
     end
 
@@ -44,13 +44,13 @@ describe Dude::Silo::Colored do
       before { stub(colors).colored? { true } }
 
       it 'lists the live silo' do
-        expect(sut.names).to eq(['plum.finch'])
+        expect(sut.names(registry)).to eq(['plum.finch'])
       end
     end
 
     context 'when no silo is colored' do
       it 'lists no silo' do
-        expect(sut.names).to eq([])
+        expect(sut.names(registry)).to eq([])
       end
     end
   end
