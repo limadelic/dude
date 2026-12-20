@@ -16,7 +16,10 @@ describe Dude::Silo::Parentage do
         'dom' => 'pine', 'parent' => 'cedar', 'fork' => 'kid'
       },
       'pine ⑂ old' => { 'dom' => 'pine', 'type' => 'solo' },
-      'cedar.kin' => { 'dom' => 'pine', 'parent' => 'cedar', 'fork' => 'kin' }
+      'cedar.kin' => { 'dom' => 'pine', 'parent' => 'cedar', 'fork' => 'kin' },
+      'otter ⑂ feat' => {
+        'dom' => 'otter', 'parent' => 'otter', 'fork' => 'feat'
+      }
     }
   end
 
@@ -95,6 +98,22 @@ describe Dude::Silo::Parentage do
 
     it 'leaves out a live fork with no row' do
       expect(sut.fork_named?('oak ⑂ bloom', 'bloom')).to be false
+    end
+
+    it 'matches a fork by a glob on its fork' do
+      expect(sut.fork_named?('otter ⑂ feat', 'fe*')).to be true
+    end
+
+    it 'matches a fork by a glob on its full name' do
+      expect(sut.fork_named?('otter ⑂ feat', 'ott*')).to be true
+    end
+
+    it 'leaves out a fork by a glob that matches neither name' do
+      expect(sut.fork_named?('otter ⑂ feat', 'fi*')).to be false
+    end
+
+    it 'leaves out a silo that is not a fork by a glob' do
+      expect(sut.fork_named?('oak', 'o*')).to be false
     end
   end
 

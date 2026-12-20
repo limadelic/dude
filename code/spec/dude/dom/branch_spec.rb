@@ -39,6 +39,18 @@ describe Dude::Dom::Branch do
     it 'leaves out a dom without the mark' do
       expect(described_class.fork_named?('oak', 'oak')).to be false
     end
+
+    it 'matches a dom fork by a glob on the text after the mark' do
+      expect(described_class.fork_named?('fig ⑂ feat', 'fe*')).to be true
+    end
+
+    it 'matches a dom fork by a glob on its full name' do
+      expect(described_class.fork_named?('fig ⑂ feat', 'fig*')).to be true
+    end
+
+    it 'leaves out a dom fork by a glob that matches neither name' do
+      expect(described_class.fork_named?('fig ⑂ dew', 'fe*')).to be false
+    end
   end
 
   describe '.label' do

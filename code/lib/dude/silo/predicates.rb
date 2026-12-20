@@ -10,10 +10,11 @@ module Dude
       end
 
       def call(type: nil, forks: false, dom: nil, silos: [], globs: [],
-        sets: [], named: nil, groups: [])
+        fork_globs: [], sets: [], named: nil, groups: [])
         [
           *words(type, forks, dom, silos, named, groups),
           *globs.map { |glob| of_glob(glob) },
+          *fork_globs.map { |glob| of_fork_glob(glob) },
           *sets.map { |set| of_set(set) }
         ]
       end
@@ -63,6 +64,10 @@ module Dude
 
       def of_glob(glob)
         ->(name, _owner) { File.fnmatch(glob, name) }
+      end
+
+      def of_fork_glob(glob)
+        ->(name, _owner) { @parentage.fork_named?(name, glob) }
       end
 
       def of_set(set)

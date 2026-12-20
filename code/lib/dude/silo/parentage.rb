@@ -16,7 +16,9 @@ module Dude
       end
 
       def fork_named?(name, query)
-        fork?(name) && [name, @roster[name]['fork']].include?(query)
+        fork?(name) && [name, @roster[name]['fork']].any? do |value|
+          File.fnmatch(query, value)
+        end
       end
 
       def kind(name)

@@ -70,7 +70,7 @@ describe Dude::Silo::Selector do
     let(:filters) { ['dom rec', 'forks', '*kent*'] }
 
     it 'keeps the glob and the dom' do
-      expect(sut.options).to eq(dom: 'rec', globs: ['*kent*'])
+      expect(sut.options).to eq(dom: 'rec', fork_globs: ['*kent*'])
     end
   end
 
@@ -85,12 +85,64 @@ describe Dude::Silo::Selector do
   context 'when a glob with a star in the middle follows silos' do
     let(:filters) { ['silos', 'nag*', 'forks'] }
 
-    it 'keeps the glob' do
-      expect(sut.options).to eq(globs: ['nag*'])
+    it 'keeps the glob as a fork glob' do
+      expect(sut.options).to eq(fork_globs: ['nag*'])
     end
 
     it 'keeps the forks filter' do
       expect(sut.forks?).to be true
+    end
+  end
+
+  context 'when a glob comes before forks' do
+    let(:filters) { %w[fe* forks] }
+
+    it 'keeps the glob as a fork glob' do
+      expect(sut.options).to eq(fork_globs: ['fe*'])
+    end
+  end
+
+  context 'when a fork glob is given' do
+    let(:filters) { %w[forks fe*] }
+
+    it 'is filtered' do
+      expect(sut.filtered?).to be true
+    end
+  end
+
+  context 'when a glob is taken out of forks' do
+    let(:filters) { %w[forks -fe*] }
+
+    it 'keeps the glob as a fork glob in the minus filter' do
+      expect(sut.minus.map(&:options)).to eq([{ fork_globs: ['fe*'] }])
+    end
+
+    it 'keeps no plain glob' do
+      expect(sut.globs).to be_empty
+    end
+  end
+
+  context 'when a glob is taken out before forks' do
+    let(:filters) { %w[-fe* forks] }
+
+    it 'keeps the glob as a fork glob in the minus filter' do
+      expect(sut.minus.map(&:options)).to eq([{ fork_globs: ['fe*'] }])
+    end
+  end
+
+  context 'when forks is taken out of a glob' do
+    let(:filters) { %w[-forks fe*] }
+
+    it 'keeps the glob as a whole name glob' do
+      expect(sut.options).to eq(globs: ['fe*'])
+    end
+  end
+
+  context 'when a glob comes with silos and no forks' do
+    let(:filters) { %w[silos fe*] }
+
+    it 'keeps the glob as a whole name glob' do
+      expect(sut.options).to eq(globs: ['fe*'])
     end
   end
 
@@ -155,6 +207,18 @@ describe Dude::Silo::Selector do
 
     it 'is contradictory' do
       expect(sut.contradictory?).to be true
+    end
+  end
+
+  context 'when a fork name is followed by a fork glob' do
+    let(:filters) { %w[fork feat fe*] }
+
+    it 'keeps the glob as a fork glob and the name as a group' do
+      expect(sut.options).to eq(groups: ['feat'], fork_globs: ['fe*'])
+    end
+
+    it 'keeps no plain glob' do
+      expect(sut.globs).to be_empty
     end
   end
 

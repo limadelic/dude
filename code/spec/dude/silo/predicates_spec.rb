@@ -23,6 +23,7 @@ describe Dude::Silo::Predicates do
   let(:dom) { nil }
   let(:silos) { [] }
   let(:globs) { [] }
+  let(:fork_globs) { [] }
   let(:sets) { [] }
   let(:named) { nil }
   let(:groups) { [] }
@@ -30,7 +31,7 @@ describe Dude::Silo::Predicates do
     Dude::Silo::Keep.new(
       sut.call(
         type: type, forks: forks, dom: dom, silos: silos, globs: globs,
-        sets: sets, named: named, groups: groups
+        fork_globs: fork_globs, sets: sets, named: named, groups: groups
       )
     )
   end
@@ -145,6 +146,26 @@ describe Dude::Silo::Predicates do
 
       it 'leaves out a row the glob does not match' do
         expect(kept.call('oak', 'oak')).to be false
+      end
+    end
+
+    context 'with a fork glob on the fork' do
+      let(:fork_globs) { ['spr*'] }
+
+      it 'keeps a fork whose fork the glob matches' do
+        expect(kept.call('oak ⑂ sprout', 'oak')).to be true
+      end
+
+      it 'leaves out a row the glob does not match' do
+        expect(kept.call('pine.dash', 'pine')).to be false
+      end
+    end
+
+    context 'with a fork glob on the full name' do
+      let(:fork_globs) { ['oak*'] }
+
+      it 'keeps a fork whose full name the glob matches' do
+        expect(kept.call('oak ⑂ sprout', 'oak')).to be true
       end
     end
 

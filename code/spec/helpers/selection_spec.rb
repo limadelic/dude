@@ -41,6 +41,49 @@ describe Dude::Helpers::Selection do
     stub(loops).rows { looping }
   end
 
+  describe 'fork globs through the words' do
+    let(:roster_rows) do
+      super().merge(
+        'otter ⑂ feat' => {
+          'dom' => 'sun', 'parent' => 'otter', 'fork' => 'feat'
+        },
+        'otter' => { 'dom' => 'sun', 'type' => 'core' }
+      )
+    end
+
+    before do
+      stub(registry).known { ['rec.one', 'sun.one', 'otter ⑂ feat'] }
+    end
+
+    {
+      %w[forks fe*] => { forks: true, fork_globs: ['fe*'] },
+      %w[fe* forks] => { forks: true, fork_globs: ['fe*'] },
+      %w[fork fe*] => { forks: true, groups: ['fe*'] },
+      %w[forks ott*] => { forks: true, fork_globs: ['ott*'] },
+      %w[forks -fe*] => {
+        forks: true,
+        minus: [{ type: nil, forks: false, sets: [], fork_globs: ['fe*'] }]
+      },
+      %w[-forks fe*] => {
+        forks: false, globs: ['fe*'],
+        minus: [{ type: nil, forks: true, sets: [] }]
+      },
+      %w[silos fe*] => { forks: false, globs: ['fe*'] }
+    }.each do |text, args|
+      context "when the words are #{text.join(' ')}" do
+        let(:words) { text }
+
+        before do
+          mock(silo_list).call(nil, **args) { 'otter ⑂ feat' }
+        end
+
+        it 'prints the rows the words keep' do
+          expect { sut.call }.to output("otter ⑂ feat\n").to_stdout
+        end
+      end
+    end
+  end
+
   describe '#call' do
     context 'when the type comes before the dom' do
       let(:words) { %w[forks dom rec] }
@@ -179,7 +222,9 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom rec forks *kent] }
 
       before do
-        mock(silo_list).call(nil, forks: true, dom: 'rec', globs: ['*kent']) do
+        mock(silo_list).call(
+          nil, forks: true, dom: 'rec', fork_globs: ['*kent']
+        ) do
           'rec ⑂ kent'
         end
       end

@@ -5,14 +5,14 @@ module Dude
       SETS = %w[nags loops color]
       PLURALS = { 'cores' => 'core', 'idols' => 'idol', 'solos' => 'solo' }
 
-      attr_reader :silos, :globs, :doms, :dons, :filters, :checks, :minus,
-        :groups
+      attr_reader :silos, :globs, :fork_globs, :doms, :dons, :filters, :checks,
+        :minus, :groups
 
-      def initialize(terms)
-        @doms, @kinds, @silos, @globs = Array.new(4) { [] }
+      def initialize(terms, fork_set = false)
+        @doms, @kinds, @silos, @globs, @fork_globs = Array.new(5) { [] }
         @filters, @names, @checks, @dons = Array.new(4) { [] }
-        @minus, @groups = [], []
-        @forks = false
+        @minus, @groups, @forks = [], [], false
+        @fork_set = fork_set || terms.any? { |term| fork_word?(term) }
         terms.each { |term| take(term) }
       end
 
@@ -23,8 +23,8 @@ module Dude
       end
 
       def filtered?
-        [@silos, @globs, @filters, @names, @dons, @groups].any?(&:any?) ||
-          @minus.any?
+        [@silos, @globs, @fork_globs, @filters, @names, @dons, @groups]
+          .any?(&:any?) || @minus.any?
       end
 
       def dom = @doms.first
@@ -34,7 +34,10 @@ module Dude
       def named = @names.first
 
       def options
-        { dom: dom, silos: silos, globs: globs, named: named, groups: groups }
+        {
+          dom: dom, silos: silos, globs: globs, fork_globs: fork_globs,
+          named: named, groups: groups
+        }
           .compact
           .reject { |_, value| value.empty? }
       end
@@ -47,10 +50,16 @@ module Dude
         take_kind(term.kind, term.name)
       end
 
-      def clause(term) = self.class.new([term.plain])
+      def clause(term) = self.class.new([term.plain], @fork_set)
+
+      def fork_word?(term)
+        !term.minus? && %w[forks fork].include?(term.kind)
+      end
+
+      def glob_list = @fork_set ? @fork_globs : @globs
 
       def take_kind(kind, name)
-        return @globs << kind if kind.include?('*')
+        return glob_list << kind if kind.include?('*')
         return scopes.fetch(kind) << name if scopes.key?(kind)
         return take_named(kind, name) if NAMED.include?(kind)
         return take_fork(name) if kind == 'fork'

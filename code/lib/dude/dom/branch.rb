@@ -14,7 +14,9 @@ module Dude
       end
 
       def self.fork_named?(name, query)
-        fork?(name) && [name, label(name)].include?(query)
+        fork?(name) && [name, label(name)].any? do |value|
+          File.fnmatch(query, value)
+        end
       end
 
       def self.label(name)

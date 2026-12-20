@@ -48,6 +48,12 @@ Feature: A dom can have forks
       | (🌳 oak  ) |
       | exit 0 |
 
+  Scenario: After forks, a name with a star finds a dom fork by its own name
+    * > dude doms forks fe*
+      | 🔴 fig ⑂ feat |
+      | 🌳 oak ⑂ feat |
+      | (dew) |
+
   Scenario: A dom does not show the silos of its forked dom
     * > dude dom fig
       | 🔴 fig |

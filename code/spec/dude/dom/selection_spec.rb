@@ -25,8 +25,18 @@ describe Dude::Dom::Selection do
     ['doms fig*', 'oak', false],
     ['doms -fig*', 'oak', true],
     ['doms -fig*', 'fig', false],
+    ['doms forks fe*', 'fig ⑂ feat', true],
+    ['doms forks fe*', 'fig ⑂ dew', false],
+    ['doms fe*', 'fig ⑂ feat', false],
+    ['doms fe* forks', 'fig ⑂ feat', true],
+    ['doms -forks fe*', 'fe', true],
+    ['doms fork fe*', 'fig ⑂ feat', true],
     ['forks doms fork feat', 'fig ⑂ feat', true],
-    ['forks doms fork feat', 'fig ⑂ dew', false]
+    ['forks doms fork feat', 'fig ⑂ dew', false],
+    ['doms forks fig*', 'fig ⑂ feat', true],
+    ['doms forks -fe*', 'fig ⑂ feat', false],
+    ['doms forks -fe*', 'fig ⑂ dew', true],
+    ['doms fork feat fe*', 'fig ⑂ feat', true]
   ].each do |text, name, expected|
     context "when the sentence is #{text} and the dom is #{name}" do
       let(:sentence) { text }

@@ -5,6 +5,7 @@ module Dude
     class Selection
       def initialize(terms)
         @terms = terms.reject { |term| term.kind == 'doms' }
+        @forks = @terms.any? { |term| fork_word?(term) }
       end
 
       def keep?(name)
@@ -18,7 +19,17 @@ module Dude
         return Branch.fork_named?(name, term.name) if term.kind == 'fork'
         return Branch.fork?(name) if term.kind == 'forks'
 
-        File.fnmatch(term.kind, name)
+        glob?(term, name)
+      end
+
+      def glob?(term, name)
+        return File.fnmatch(term.kind, name) unless @forks
+
+        Branch.fork_named?(name, term.kind)
+      end
+
+      def fork_word?(term)
+        !term.minus? && %w[forks fork].include?(term.kind)
       end
     end
   end
