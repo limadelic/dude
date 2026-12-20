@@ -1,8 +1,9 @@
+require_relative '../filters'
+
 module Dude
   module Silo
     class Selector
       NAMED = %w[core idol solo]
-      SETS = %w[nags loops color]
       PLURALS = { 'cores' => 'core', 'idols' => 'idol', 'solos' => 'solo' }
 
       attr_reader :silos, :globs, :fork_globs, :doms, :dons, :filters, :checks,
@@ -82,7 +83,7 @@ module Dude
       end
 
       def take_plain(kind)
-        return @filters << kind if SETS.include?(kind)
+        return @filters << kind if Filters::SETS.key?(kind)
         return @forks = true if kind == 'forks'
 
         @kinds << PLURALS[kind] if PLURALS.key?(kind)

@@ -1,5 +1,7 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/list_command'
+require_relative '../../lib/dude/nags/list'
+require_relative '../../lib/dude/loops/list'
 
 describe Dude::Helpers::ListCommand do
   include RR::DSL

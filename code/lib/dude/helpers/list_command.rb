@@ -1,3 +1,4 @@
+require_relative '../filters'
 require_relative '../sentence'
 require_relative 'selection'
 
@@ -7,7 +8,7 @@ module Dude
       def initialize(words, registry)
         @words = words
         @registry = registry
-        @sources = Selection.default_sources
+        @sources = Filters.sources
         @terms = Dude::Sentence.new(words).terms
         @kind = list_kind
       end
@@ -39,10 +40,10 @@ module Dude
       end
 
       def numbered?(kind)
-        @sources[kind].respond_to?(:clear)
+        Filters::SETS.key?(kind) && @sources[kind].respond_to?(:clear)
       end
 
-      def source = @sources.fetch(@kind)
+      def source = @sources[@kind]
 
       def narrowed
         rows = @terms.one? ? source.rows : picked

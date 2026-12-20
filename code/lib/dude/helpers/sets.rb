@@ -24,7 +24,7 @@ module Dude
       private
 
       def names(word)
-        @sources.fetch(word).names(@registry)
+        @sources[word].names(@registry)
       end
 
       def dons(selector)

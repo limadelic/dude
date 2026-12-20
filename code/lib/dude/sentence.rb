@@ -1,4 +1,5 @@
 require_relative 'command_shapes'
+require_relative 'filters'
 
 module Dude
   class Sentence
@@ -6,7 +7,7 @@ module Dude
     FILTERS = {
       'doms' => false,
       'silos' => false, 'cores' => false, 'solos' => false, 'idols' => false,
-      'forks' => false, 'nags' => false, 'loops' => false, 'color' => false,
+      'forks' => false,
       'silo' => true, 'core' => true, 'solo' => true, 'idol' => true,
       'fork' => true, 'dom' => true, 'don' => true
     }
@@ -24,13 +25,24 @@ module Dude
       word = words.first
       return false unless word
       return false if words.size == 1 && %w[dom don].include?(word)
-      return true if FILTERS.key?(word) || CommandShapes::COMMANDS.key?(word)
+      return true if known?(word)
 
       word.include?('*') || word.match?(MINUS)
     end
 
+    def self.known?(word)
+      FILTERS.key?(word) || Filters::SETS.key?(word) ||
+        CommandShapes::COMMANDS.key?(word)
+    end
+
     def self.filter_words
-      FILTERS.map { |text, takes| takes ? "#{text} NAME" : text }.join(' ')
+      [*plain_words, *Filters::SETS.words, *named_words].join(' ')
+    end
+
+    def self.plain_words = FILTERS.reject { |_, takes| takes }.keys
+
+    def self.named_words
+      FILTERS.select { |_, takes| takes }.keys.map { |text| "#{text} NAME" }
     end
 
     def self.command_words = CommandShapes::COMMANDS.keys.join(' ')
@@ -97,11 +109,13 @@ module Dude
 
     def filter_at(words)
       word = words.first.delete_prefix('-')
-      return [words.first, 1] if word.include?('*') || FILTERS[word] == false
+      return [words.first, 1] if word.include?('*') || plain?(word)
       return unless FILTERS[word] && words[1]
 
       used = 1 + SHAPES.name_size(words.drop(1))
       [words.take(used).join(' '), used]
     end
+
+    def plain?(word) = FILTERS[word] == false || Filters::SETS.key?(word)
   end
 end

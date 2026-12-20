@@ -1,5 +1,7 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/selection'
+require_relative '../../lib/dude/nags/list'
+require_relative '../../lib/dude/loops/list'
 
 describe Dude::Helpers::Selection do
   include RR::DSL
@@ -602,7 +604,7 @@ describe Dude::Helpers::Selection do
   end
 
   describe 'default sources' do
-    let(:sources) { described_class.default_sources }
+    let(:sources) { Dude::Filters.sources }
 
     before do
       stub(Dude::Nags::List).new { nags }
