@@ -1,5 +1,6 @@
 require_relative '../sentence'
 require_relative '../dom/creation'
+require_relative '../dom/fork_creation'
 require_relative '../dom/store'
 require_relative '../silo/creation'
 
@@ -7,6 +8,8 @@ module Dude
   module Helpers
     class NewCommand
       USAGE = 'Usage: dude FILTERS [COMMAND]'
+      PLAIN = /\A\S+ \S+\z/
+      FORK = /\A\S+ ⑂ \S+\z/
 
       def initialize(words, registry)
         @registry = registry
@@ -14,7 +17,7 @@ module Dude
       end
 
       def call
-        return dom_creation.call if new_dom?
+        return new_dom if new_dom?
         return usage unless solo_of_dom?
 
         store.verify!(dom_name)
@@ -24,15 +27,19 @@ module Dude
       private
 
       def new_dom?
-        @sentence.words.first == 'dom' && @sentence.terms.empty? &&
-          @sentence.words.size == 3 && fork_free?
+        @sentence.words.first == 'dom' && @sentence.terms.empty?
       end
 
-      def fork_free? = !@sentence.words.join.include?(Dude::Sentence::JOIN)
+      def new_dom
+        return fork_dom if FORK.match?(name)
+        return usage unless PLAIN.match?(name)
 
-      def dom_creation
-        name, emoji = @sentence.words.drop(1)
-        Dude::Dom::Creation.new(name, emoji, @registry)
+        Dude::Dom::Creation.new(*name.split(' '), @registry).call
+      end
+
+      def fork_dom
+        store.verify!(Dude::Dom::Store.parent(name))
+        Dude::Dom::ForkCreation.new(name, @registry).call
       end
 
       def solo_of_dom?

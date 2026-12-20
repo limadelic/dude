@@ -30,6 +30,7 @@ describe Dude::Sentence do
     ['new fork feat silo otter', ['silo otter'], 'new', %w[fork feat]],
     ['silo otter new fork feat', ['silo otter'], 'new', %w[fork feat]],
     ['new dom zulu 🦓', [], 'new', ['dom', 'zulu', '🦓']],
+    ['new dom fig ⑂ feat', [], 'new', ['dom', 'fig', '⑂', 'feat']],
     ['nags on it', ['nags'], 'message', %w[on it]],
     [
       'nags I just logged in again, continue', ['nags'], 'message',

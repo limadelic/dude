@@ -25,10 +25,13 @@ module Dude
 
       def make
         FileUtils.mkdir_p(dir)
-        File.symlink(Dir.pwd, File.join(dir, @name))
-        File.symlink(@name, File.join(dir, "#{@name}#{@emoji}"))
+        links.each { |target, link| File.symlink(target, File.join(dir, link)) }
         Silo::Roster.new.add('doms', @name, row)
         puts "made: #{Store.header({ 'label' => label }, @name)}"
+      end
+
+      def links
+        [[Dir.pwd, @name], [@name, "#{@name}#{@emoji}"]]
       end
 
       def row

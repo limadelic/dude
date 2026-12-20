@@ -66,6 +66,58 @@ describe Dude::Helpers::NewCommand do
     end
   end
 
+  context 'when a fork of a dom is made' do
+    let(:words) { %w[new dom fig ⑂ feat] }
+    let(:fork) { Object.new }
+
+    before do
+      stub(Dude::Dom::ForkCreation).new('fig ⑂ feat', registry) { fork }
+      stub(fork).call
+    end
+
+    it 'makes the fork of the dom' do
+      mock(fork).call
+      sut.call
+    end
+
+    it 'makes no plain dom' do
+      dont_allow(Dude::Dom::Creation).new
+      sut.call
+    end
+  end
+
+  context 'when the fork name is one quoted word' do
+    let(:words) { ['new', 'dom', 'fig ⑂ feat'] }
+    let(:fork) { Object.new }
+
+    before do
+      stub(Dude::Dom::ForkCreation).new('fig ⑂ feat', registry) { fork }
+      stub(fork).call
+    end
+
+    it 'makes the fork of the dom' do
+      mock(fork).call
+      sut.call
+    end
+  end
+
+  context 'when the fork has an unknown dom' do
+    let(:words) { %w[new dom gecko ⑂ feat] }
+
+    before do
+      stub(store).verify!('gecko') { abort 'unknown dom: gecko' }
+      dont_allow(Dude::Dom::ForkCreation).new
+    end
+
+    it 'aborts with the unknown dom' do
+      expect do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output("unknown dom: gecko\n").to_stderr
+    end
+  end
+
   context 'when the name has a fork mark' do
     let(:words) { %w[new solo robin ⑂ feat dom fig] }
 
@@ -122,6 +174,9 @@ describe Dude::Helpers::NewCommand do
     %w[new dom zulu 🦓 gull],
     ['new', 'dom', 'zulu ⑂ feat', '🦓'],
     %w[new dom zulu ⑂ feat 🦓],
+    %w[new dom fig ⑂ feat 🦓],
+    ['new', 'dom', 'fig ⑂ feat', '🦓'],
+    %w[new dom fig ⑂ feat extra],
     %w[dom fig new dom zulu 🦓]
   ].each do |sentence|
     context "when the sentence is #{sentence.join(' ')}" do

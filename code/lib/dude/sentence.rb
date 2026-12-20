@@ -13,7 +13,9 @@ module Dude
     COMMANDS = {
       'on' => [[]], 'off' => [[]], 'sort' => [[]], 'eli' => [[]], '-rm' => [[]],
       'rm' => [[:numbers]], 'color' => [[:color]], 'move' => [[:name]],
-      'new' => [['solo', :name], ['fork', :name], ['dom', :name, :name]]
+      'new' => [
+        ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name]
+      ]
     }
 
     MINUS = /\A-(?!-|h\z)/
@@ -120,9 +122,7 @@ module Dude
       word_fits?(slot, words.first) ? 1 : nil
     end
 
-    def name_size(words)
-      words[1] == JOIN ? 3 : 1
-    end
+    def name_size(words) = words[1] == JOIN ? 3 : 1
 
     def word_fits?(slot, word)
       slot == word || (slot == :color && COLORS.include?(word))
