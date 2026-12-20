@@ -551,6 +551,19 @@ describe Dude::Helpers::Selection do
         end.to output("unknown dom: nope\n").to_stderr
       end
     end
+
+    context 'when a set without forks is listed' do
+      let(:words) { %w[dom rec] }
+
+      before do
+        mock(Dude::Silo::List)
+          .new(anything, anything, registry, struck: false) { silo_list }
+      end
+
+      it 'lists the silos without struck rows' do
+        sut.call
+      end
+    end
   end
 
   describe 'with minus filters' do
