@@ -160,14 +160,14 @@ describe Dude::Helpers::Cli do
       expect { described_class.start(%w[silos]) }.to output("alpha\n").to_stdout
     end
 
-    it 'prints the sentence usage for an action it does not know' do
+    it 'fails as too wide for a word that is no action' do
       expect do
         expect { described_class.start(%w[silos bogus]) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         )
-      end.to output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr
+      end.to output("failed: set too wide\n").to_stdout
     end
   end
 

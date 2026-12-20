@@ -1,3 +1,4 @@
+require_relative '../helpers/attempt'
 require_relative '../silo/message'
 
 module Dude
@@ -9,7 +10,7 @@ module Dude
 
       def call(numbers)
         rows = numbers.map { |number| row_for(number) }
-        rows.each { |row| send_cron_delete(row) }
+        rows.map { |row| send_cron_delete(row) }
       end
 
       private
@@ -20,7 +21,11 @@ module Dude
       end
 
       def send_cron_delete(row)
-        Dude::Silo::Message.new(row[0], "run CronDelete with id #{row[3]}").call
+        Dude::Helpers::Attempt.call(row[0]) { message(row).call }
+      end
+
+      def message(row)
+        Dude::Silo::Message.new(row[0], "run CronDelete with id #{row[3]}")
       end
     end
   end

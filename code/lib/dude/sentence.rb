@@ -62,8 +62,10 @@ module Dude
       return [filters, 'list', []] if rest.empty?
       return [filters, rest.first, rest.drop(1)] if whole_command?(rest)
 
-      [filters, 'message', rest]
+      usage?(filters, rest) ? [[], 'usage', []] : [filters, 'message', rest]
     end
+
+    def usage?(filters, rest) = filters[-1] == 'color' || rest[0].match?(MINUS)
 
     def command_first(words)
       name, count = command_at(words)

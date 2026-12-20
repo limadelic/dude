@@ -301,12 +301,6 @@ describe Dude::Helpers::SentenceCommand do
       it_behaves_like 'the usage'
     end
 
-    context 'when move has no dom' do
-      let(:words) { %w[silo wren move] }
-
-      it_behaves_like 'the usage'
-    end
-
     context 'when a color name is given' do
       let(:words) { %w[color green] }
 
@@ -382,10 +376,18 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
-    context 'when a word left over is no command' do
+    context 'when the words after a set are a message' do
       let(:words) { %w[nags on it] }
+      let(:message) { Object.new }
 
-      it_behaves_like 'the usage'
+      before do
+        stub(Dude::Helpers::MessageCommand).new(words, registry) { message }
+      end
+
+      it 'sends the message to the set' do
+        mock(message).call
+        sut.call
+      end
     end
 
     context 'when off is given to silos' do
@@ -524,12 +526,6 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
-    context 'when silo has check before the name' do
-      let(:words) { %w[silo check fig.finch] }
-
-      it_behaves_like 'the usage'
-    end
-
     context 'when new is given' do
       let(:words) { %w[new solo robin dom fig] }
       let(:new_command) { Object.new }
@@ -545,12 +541,8 @@ describe Dude::Helpers::SentenceCommand do
     end
 
     [
-      %w[silo fig bogus],
-      %w[forks core],
-      %w[forks idol],
-      %w[silos fork],
-      %w[nags don],
-      %w[forks nag]
+      %w[silos color gren],
+      %w[silo otter color gren]
     ].each do |sentence|
       context "when the sentence is #{sentence.join(' ')}" do
         let(:words) { sentence }

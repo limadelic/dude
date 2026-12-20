@@ -15,10 +15,8 @@ module Dude
       end
 
       def self.last_line(out)
-        out.lines.last.to_s.strip
+        out.lines.map(&:strip).reject(&:empty?).last.to_s
       end
-
-      private_class_method :last_line
     end
   end
 end

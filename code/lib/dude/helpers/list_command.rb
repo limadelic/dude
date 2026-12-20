@@ -60,12 +60,17 @@ module Dude
       end
 
       def clear(found, numbers)
-        return Dude::Loops::Remove.new(found).call(numbers) if @kind == 'loops'
+        return remove_loops(found, numbers) if @kind == 'loops'
 
         Dude::Nags::Remove.new(found).call(numbers).each { |line| puts line }
       rescue Dude::Nags::Remove::Error, Dude::Loops::Remove::Error => e
         warn e.message
         exit 1
+      end
+
+      def remove_loops(found, numbers)
+        results = Dude::Loops::Remove.new(found).call(numbers)
+        exit 1 if results.include?(false)
       end
     end
   end

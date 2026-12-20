@@ -86,8 +86,40 @@ describe Dude::Sentence do
   context 'when a color is not one of the colors' do
     let(:sentence) { 'silo otter color mauve' }
 
-    it 'is a message' do
-      expect(sut.command).to eq('message')
+    it 'is the usage' do
+      expect(sut.command).to eq('usage')
+    end
+  end
+
+  context 'when a color is the last filter and the words are no color' do
+    let(:sentence) { 'silos color gren' }
+
+    it 'has no filters and is the usage' do
+      expect(reading).to eq([[], 'usage', []])
+    end
+  end
+
+  context 'when a minus color is followed by words' do
+    let(:sentence) { 'silos -color hi' }
+
+    it 'is a message to the silos' do
+      expect(reading).to eq([['silos', '-color'], 'message', ['hi']])
+    end
+  end
+
+  context 'when a minus word that is no filter follows a filter' do
+    let(:sentence) { 'idols -gecko' }
+
+    it 'is the usage' do
+      expect(reading).to eq([[], 'usage', []])
+    end
+  end
+
+  context 'when a minus word that is no filter is in a message' do
+    let(:sentence) { 'dom elm please -x now' }
+
+    it 'is a message to the dom' do
+      expect(reading).to eq([['dom elm'], 'message', %w[please -x now]])
     end
   end
 

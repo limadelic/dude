@@ -59,6 +59,15 @@ describe Dude::Silo::Claude do
       expect { sut.run(*arguments, chdir: folder) }
         .to raise_error(sut::Failed, 'no room')
     end
+
+    context 'when the output ends with empty lines' do
+      let(:out) { "starting\nno room\n\n" }
+
+      it 'raises the last line that is not empty' do
+        expect { sut.run(*arguments, chdir: folder) }
+          .to raise_error(sut::Failed, 'no room')
+      end
+    end
   end
 
   context 'when the failed line has a non-ASCII character' do

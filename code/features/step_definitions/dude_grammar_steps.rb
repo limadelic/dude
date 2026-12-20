@@ -104,3 +104,16 @@ end
 Then(/^the screen shows$/) do |text|
   screen_text(text)
 end
+
+Then(/^these silos got a message$/) do |table|
+  expected = table.raw.map { |name, text| "#{name}\t#{text}\n" }.join
+  log = File.join(@bin, 'azor.log')
+  actual = File.exist?(log) ? File.read(log) : ''
+  raise "messages were #{actual.inspect}" unless actual == expected
+end
+
+Then(/^no silo got a message$/) do
+  log = File.join(@bin, 'azor.log')
+  actual = File.exist?(log) ? File.read(log) : ''
+  raise "messages were #{actual.inspect}" unless actual.empty?
+end

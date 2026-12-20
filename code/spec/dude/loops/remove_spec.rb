@@ -6,7 +6,7 @@ describe Dude::Loops::Remove do
 
   let(:rows) do
     [
-      ['nag', 'Every 10 minutes', 'ping', '146042a8', 'one'],
+      ['wren', 'Every 10 minutes', 'ping', 'c0ffee42', 'one'],
       ['silo', 'At 07 minutes past the hour', 'beat', 'c7e638ea', 'two'],
       ['sancho', 'Every hour', 'check', 'd3d3d3d3', 'three']
     ]
@@ -16,20 +16,46 @@ describe Dude::Loops::Remove do
   let(:sut) { described_class.new(rows) }
   let(:expected) do
     [
-      ['nag', 'run CronDelete with id 146042a8'],
+      ['wren', 'run CronDelete with id c0ffee42'],
       ['sancho', 'run CronDelete with id d3d3d3d3']
     ]
   end
 
+  let(:failed) { {} }
+
   before do
-    stub(Dude::Silo::Message).new { |name, text| sent << [name, text]; message }
-    stub(message).call
+    stub(Dude::Silo::Message).new do |name, text|
+      sent << [name, text]
+      sender(name)
+    end
+  end
+
+  def sender(name)
+    reason = failed[name]
+    Object.new.tap do |object|
+      stub(object).call { raise Dude::Silo::Claude::Failed, reason if reason }
+    end
   end
 
   describe 'rm 1 3' do
     it 'makes a message for each row in order' do
       sut.call([1, 3])
       expect(sent).to eq(expected)
+    end
+
+    it 'returns true for each message that is sent' do
+      expect(sut.call([1, 3])).to eq([true, true])
+    end
+  end
+
+  describe 'rm 1 3 when the message to wren fails' do
+    let(:failed) { { 'wren' => 'no answer from wren' } }
+
+    it 'prints the failure, sends the other row and returns false for it' do
+      result = nil
+      expect { result = sut.call([1, 3]) }
+        .to output("failed: wren: no answer from wren\n").to_stdout
+      expect([sent, result]).to eq([expected, [false, true]])
     end
   end
 

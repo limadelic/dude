@@ -7,6 +7,7 @@ require_relative '../silo/report'
 require_relative 'color_command'
 require_relative 'doms_command'
 require_relative 'list_command'
+require_relative 'message_command'
 require_relative 'move_command'
 require_relative 'new_command'
 require_relative 'retire_command'
@@ -21,7 +22,7 @@ module Dude
       ACTIONS = {
         'list' => :list, 'off' => :off, 'rm' => :rm, '-rm' => :restore,
         'sort' => :sort, 'eli' => :eli, 'new' => :new, 'move' => :move,
-        'color' => :color, 'on' => :on
+        'color' => :color, 'on' => :on, 'message' => :message
       }
 
       def initialize(words, registry)
@@ -106,6 +107,10 @@ module Dude
         return usage if @sentence.terms.empty?
 
         ColorCommand.new(@words, @registry).call
+      end
+
+      def message
+        MessageCommand.new(@words, @registry).call
       end
 
       def sort

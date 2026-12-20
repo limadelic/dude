@@ -165,8 +165,18 @@ describe Dude::Helpers::ListCommand do
       before { stub(Dude::Loops::Remove).new([loop_row]) { remover } }
 
       it 'removes every loop of the set' do
-        mock(remover).call([1])
+        mock(remover).call([1]) { [true] }
         sut.off
+      end
+
+      context 'when a loop is not removed' do
+        before { stub(remover).call { [false] } }
+
+        it 'exits 1' do
+          expect { sut.off }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end
       end
     end
   end
@@ -222,7 +232,7 @@ describe Dude::Helpers::ListCommand do
       before { stub(Dude::Loops::Remove).new([loop_row]) { remover } }
 
       it 'removes the numbered loops' do
-        mock(remover).call([1])
+        mock(remover).call([1]) { [true] }
         sut.rm([1])
       end
     end
