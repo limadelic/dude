@@ -5,6 +5,7 @@ require_relative '../dom/unknown'
 require_relative '../silo/eli_check'
 require_relative '../silo/list'
 require_relative '../silo/report'
+require_relative 'color_command'
 require_relative 'doms_command'
 require_relative 'list_command'
 require_relative 'move_command'
@@ -18,7 +19,8 @@ module Dude
       USAGE = 'Usage: dude FILTERS [COMMAND]'
       ACTIONS = {
         'list' => :list, 'off' => :off, 'rm' => :rm, '-rm' => :restore,
-        'sort' => :sort, 'eli' => :eli, 'new' => :new, 'move' => :move
+        'sort' => :sort, 'eli' => :eli, 'new' => :new, 'move' => :move,
+        'color' => :color
       }
 
       def initialize(words, registry)
@@ -88,6 +90,12 @@ module Dude
         return usage if @sentence.terms.empty?
 
         MoveCommand.new(@words, @registry).call
+      end
+
+      def color
+        return usage if @sentence.terms.empty?
+
+        ColorCommand.new(@words, @registry).call
       end
 
       def sort

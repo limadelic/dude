@@ -1,0 +1,78 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/helpers/targets'
+
+describe Dude::Helpers::Targets do
+  include RR::DSL
+
+  let(:sut) { described_class.new(words, registry) }
+  let(:words) { %w[silo wren move plum] }
+  let(:registry) { Object.new }
+  let(:selection) { Object.new }
+  let(:store) { Object.new }
+  let(:agents) { Object.new }
+  let(:assignment) { Object.new }
+  let(:names) { ['wren'] }
+  let(:caller_id) { nil }
+  let(:agent_rows) { [{ 'name' => 'heron', 'sessionId' => 'h1' }] }
+  let(:calls) { [] }
+  let(:roster) { { 'wren' => { 'id' => 'w1', 'dom' => 'fig' } } }
+
+  before do
+    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { caller_id }
+    stub(Dude::Helpers::Selection).new(words, registry) { selection }
+    stub(selection).all_names { names }
+    stub(registry).roster { roster }
+    stub(Dude::Dom::Store).new(registry) { store }
+    stub(store).load { [] }
+    stub(Dude::Loops::Agents).new { agents }
+    stub(agents).rows('--all') { calls << [:rows] && agent_rows }
+    stub(Dude::Dom::Assignment).new do |loaded|
+      calls << [:assignment, loaded]
+      assignment
+    end
+    stub(assignment).dom_of { |row| calls << [:dom_of, row['name']] && 'plum' }
+  end
+
+  describe '#call' do
+    it 'gives the name, id and dom of a silo with a roster row' do
+      expect(sut.call).to eq(
+        [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')]
+      )
+      expect(calls).to eq([])
+    end
+
+    context 'when the silo is live with no roster row' do
+      let(:names) { ['heron'] }
+
+      it 'gives the id from the agents and the dom from the assignment' do
+        expect(sut.call).to eq(
+          [Dude::Helpers::MoveTarget.new('heron', 'h1', 'plum')]
+        )
+        expect(calls).to eq([[:rows], [:assignment, []], [:dom_of, 'heron']])
+      end
+    end
+
+    context 'when the caller is in the set' do
+      let(:names) { %w[wren dew] }
+      let(:caller_id) { 'w1' }
+      let(:roster) do
+        {
+          'wren' => { 'id' => 'w1', 'dom' => 'fig' },
+          'dew' => { 'id' => 'd1', 'dom' => 'fig' }
+        }
+      end
+
+      it 'puts the caller last' do
+        expect(sut.call.map(&:name)).to eq(%w[dew wren])
+      end
+    end
+
+    context 'when the set is empty' do
+      let(:names) { [] }
+
+      it 'gives an empty list' do
+        expect(sut.call).to eq([])
+      end
+    end
+  end
+end

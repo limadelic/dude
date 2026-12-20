@@ -7,17 +7,12 @@ describe Dude::Helpers::MoveCommand do
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[silo wren move plum] }
   let(:registry) { Object.new }
-  let(:selection) { Object.new }
+  let(:targets) { Object.new }
   let(:store) { Object.new }
   let(:writer) { Object.new }
   let(:mover) { Object.new }
   let(:sort) { Object.new }
-  let(:agents) { Object.new }
-  let(:assignment) { Object.new }
-  let(:names) { ['wren'] }
-  let(:live_dom) { 'fig' }
-  let(:agent_rows) { [{ 'name' => 'heron', 'sessionId' => 'h1' }] }
-  let(:caller_id) { nil }
+  let(:silos) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')] }
   let(:calls) { [] }
   let(:roster) do
     {
@@ -34,18 +29,12 @@ describe Dude::Helpers::MoveCommand do
   end
 
   before do
-    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { caller_id }
-    stub(Dude::Helpers::Selection).new(words, registry) { selection }
-    stub(selection).all_names { names }
+    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(targets).call { silos }
     stub(registry).roster { roster }
     stub(registry).doms { doms }
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).verify!
-    stub(store).load { [] }
-    stub(Dude::Loops::Agents).new { agents }
-    stub(agents).rows('--all') { agent_rows }
-    stub(Dude::Dom::Assignment).new { assignment }
-    stub(assignment).dom_of { live_dom }
     stub(Dude::Silo::Roster).new { writer }
     stub(writer).move { |_, name, dom| calls << [:roster, name, dom] }
     stub(Dude::Dom::Move).new { |dom, name| calls << [:move, name, dom] && mover }
@@ -64,9 +53,14 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the set has two silos' do
-      let(:names) { %w[wren dew] }
+      let(:silos) do
+        [
+          Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig'),
+          Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
+        ]
+      end
 
-      it 'moves each silo, then sorts the dom once' do
+      it 'moves each silo in the order of the list, then sorts the dom once' do
         expect { sut.call }.to output(/moved wren.*moved dew/m).to_stdout
         expect(calls).to eq(
           [
@@ -78,17 +72,8 @@ describe Dude::Helpers::MoveCommand do
       end
     end
 
-    context 'when the caller is in the set' do
-      let(:names) { %w[wren dew] }
-      let(:caller_id) { 'w1' }
-
-      it 'moves the caller last' do
-        expect { sut.call }.to output(/moved dew.*moved wren/m).to_stdout
-      end
-    end
-
     context 'when the silo is in the dom already' do
-      let(:roster) { { 'wren' => { 'id' => 'w1', 'dom' => 'plum' } } }
+      let(:silos) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
 
       it 'says so and changes nothing' do
         expect { sut.call }.to output("wren is in plum already\n").to_stdout
@@ -97,7 +82,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the set is empty' do
-      let(:names) { [] }
+      let(:silos) { [] }
 
       it 'moves nothing and sorts nothing' do
         expect { sut.call }.not_to output.to_stdout
@@ -122,7 +107,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the silo is live with no row' do
-      let(:names) { ['heron'] }
+      let(:silos) { [Dude::Helpers::MoveTarget.new('heron', 'h1', 'fig')] }
 
       it 'moves it and writes no row' do
         expect { sut.call }
@@ -132,8 +117,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the live silo is in the dom already' do
-      let(:names) { ['heron'] }
-      let(:live_dom) { 'plum' }
+      let(:silos) { [Dude::Helpers::MoveTarget.new('heron', 'h1', 'plum')] }
 
       it 'says so and changes nothing' do
         expect { sut.call }.to output("heron is in plum already\n").to_stdout
@@ -142,22 +126,11 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the live silo has no dom' do
-      let(:names) { ['heron'] }
-      let(:live_dom) { nil }
+      let(:silos) { [Dude::Helpers::MoveTarget.new('heron', 'h1', nil)] }
 
       it 'shows no old label' do
         expect { sut.call }
           .to output("moved heron: no dom → dom/plum🎳\n").to_stdout
-      end
-    end
-
-    context 'when the caller is live with no row' do
-      let(:names) { %w[heron wren] }
-      let(:caller_id) { 'h1' }
-
-      it 'moves the caller last' do
-        expect { sut.call }.to output(/moved wren.*moved heron/m).to_stdout
-        expect(calls.last(2)).to eq([[:move, 'heron', 'plum'], [:sort, 'plum']])
       end
     end
 

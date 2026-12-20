@@ -69,4 +69,31 @@ describe Dude::Job::StateFile do
       sut.merge(changes)
     end
   end
+
+  describe 'remove' do
+    let(:state) do
+      { 'name' => 'fan', 'color' => 'red', 'resumeSessionId' => nil }
+    end
+
+    it 'takes the key out, keeps the other fields' do
+      sut.remove('color')
+      expect(files[path]).to eq(
+        JSON.pretty_generate({ 'name' => 'fan', 'resumeSessionId' => nil })
+      )
+    end
+
+    it 'keeps the other null fields' do
+      sut.remove('color')
+      expect(JSON.parse(files[path])).to include('resumeSessionId' => nil)
+    end
+
+    context 'when the key is not in the file' do
+      let(:state) { { 'name' => 'fan', 'resumeSessionId' => nil } }
+
+      it 'writes no file' do
+        dont_allow(File).write
+        sut.remove('color')
+      end
+    end
+  end
 end

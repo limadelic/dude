@@ -274,23 +274,23 @@ describe Dude::Helpers::SentenceCommand do
     end
 
     context 'when a color name is given' do
+      let(:words) { %w[color green] }
+
+      it_behaves_like 'the usage'
+    end
+
+    context 'when color paints the silos of a set' do
       let(:words) { %w[silos color green] }
+      let(:paint) { Object.new }
 
-      it_behaves_like 'the usage'
-    end
+      before do
+        stub(Dude::Helpers::ColorCommand).new(words, registry) { paint }
+      end
 
-    context 'when a color name follows a color filter taken out' do
-      let(:words) { %w[silos -color color green] }
-
-      it_behaves_like 'the usage'
-    end
-
-    context 'when a color name follows a list' do
-      let(:words) { %w[nags color green] }
-
-      before { stub(lists).listed? { true } }
-
-      it_behaves_like 'the usage'
+      it 'runs the color of the silos' do
+        mock(paint).call
+        sut.call
+      end
     end
 
     context 'when rm takes silos out without a list' do

@@ -1,0 +1,41 @@
+require_relative '../dom/assignment'
+require_relative '../dom/store'
+require_relative '../loops/agents'
+require_relative 'move_target'
+require_relative 'selection'
+
+module Dude
+  module Helpers
+    class Targets
+      def initialize(words, registry)
+        @words = words
+        @registry = registry
+      end
+
+      def call
+        names = Selection.new(@words, @registry).all_names
+        mine, others = names.map { |name| target(name) }
+          .partition { |silo| silo.id == ENV['CLAUDE_CODE_SESSION_ID'] }
+        others + mine
+      end
+
+      private
+
+      def target(name)
+        row = @registry.roster[name]
+        return MoveTarget.new(name, row['id'], row['dom']) if row
+
+        live = agents.find { |agent| agent['name'] == name }
+        MoveTarget.new(name, live['sessionId'], assignment.dom_of(live))
+      end
+
+      def agents = @agents ||= Dude::Loops::Agents.new.rows('--all')
+
+      def assignment
+        @assignment ||= Dude::Dom::Assignment.new(
+          Dude::Dom::Store.new(@registry).load
+        )
+      end
+    end
+  end
+end

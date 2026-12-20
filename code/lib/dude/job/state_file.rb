@@ -8,12 +8,21 @@ module Dude
       end
 
       def merge(changes)
-        text = File.read(@path)
-        updated = JSON.parse(text).merge(changes)
-        store(text, updated) unless updated == JSON.parse(text)
+        rewrite { |json| json.merge(changes) }
+      end
+
+      def remove(key)
+        rewrite { |json| json.reject { |name, _| name == key } }
       end
 
       private
+
+      def rewrite
+        text = File.read(@path)
+        json = JSON.parse(text)
+        updated = yield(json)
+        store(text, updated) unless updated == json
+      end
 
       def store(text, json)
         File.write("#{@path}.bak", text)
