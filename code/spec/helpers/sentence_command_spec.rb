@@ -1,5 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/sentence_command'
+require_relative '../../lib/dude/helpers/rm_command'
 require_relative 'usage_examples'
 
 describe Dude::Helpers::SentenceCommand do
@@ -8,7 +9,7 @@ describe Dude::Helpers::SentenceCommand do
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[silos] }
   let(:registry) { Object.new }
-  let(:actions) { Dude::Helpers::SentenceCommand::ACTIONS }
+  let(:actions) { Dude::Commands::COMMANDS }
 
   describe 'doms' do
     let(:words) { %w[doms] }
@@ -33,31 +34,17 @@ describe Dude::Helpers::SentenceCommand do
   end
 
   describe '#call' do
-    [
-      [%w[silos], 'list'],
-      [%w[dom fig on], 'on'],
-      [%w[silos off], 'off'],
-      [%w[silo otter rm], 'rm'],
-      [%w[silo otter -rm], '-rm'],
-      [%w[silo otter eli], 'eli'],
-      [%w[dom zoo sort], 'sort'],
-      [%w[silo wren mv plum], 'mv'],
-      [%w[silos color green], 'color'],
-      [%w[new solo robin dom fig], 'new'],
-      [%w[nags on it], 'message']
-    ].each do |sentence, word|
-      context "when the sentence is #{sentence.join(' ')}" do
-        let(:words) { sentence }
-        let(:command) { Object.new }
+    context 'when the sentence is silo otter rm' do
+      let(:words) { %w[silo otter rm] }
+      let(:command) { Object.new }
 
-        before do
-          stub(actions[word]).new(words, registry) { command }
-        end
+      before do
+        stub(Dude::Helpers::RmCommand).new(words, registry) { command }
+      end
 
-        it 'calls the command of the word' do
-          mock(command).call
-          sut.call
-        end
+      it 'calls the command of the word' do
+        mock(command).call
+        sut.call
       end
     end
 

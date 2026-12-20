@@ -1,5 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/don_view'
+require_relative '../../lib/dude/dom/unknown'
 
 describe Dude::Helpers::DonView do
   include RR::DSL
@@ -20,6 +21,19 @@ describe Dude::Helpers::DonView do
   describe '#call' do
     it 'prints the don of the dom' do
       expect { sut.call }.to output("sancho\n").to_stdout
+    end
+
+    context 'when the dom is unknown' do
+      let(:words) { %w[don zulu] }
+
+      before do
+        stub(store).verify!('zulu') { raise Dude::Dom::Unknown, 'dom error' }
+      end
+
+      it 'aborts with the unknown dom and prints no row' do
+        expect { sut.call }.to raise_error(Dude::Dom::Unknown)
+          .and output('').to_stdout
+      end
     end
   end
 end

@@ -3,6 +3,7 @@ require_relative '../dom/creation'
 require_relative '../dom/fork_creation'
 require_relative '../dom/store'
 require_relative '../silo/creation'
+require_relative '../silo/paint'
 require_relative 'usage'
 
 module Dude
@@ -12,6 +13,10 @@ module Dude
 
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
+      SHAPES = [
+        ['solo', :name, 'color', Dude::Silo::Paint::COLOR], ['solo', :name],
+        ['fork', :name], ['dom', :name, :name], ['dom', :name]
+      ]
 
       def initialize(words, registry)
         @registry = registry

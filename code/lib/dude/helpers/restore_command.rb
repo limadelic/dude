@@ -7,6 +7,8 @@ module Dude
     class RestoreCommand
       include Usage
 
+      SHAPES = [[]]
+
       def initialize(words, registry)
         @words = words
         @registry = registry

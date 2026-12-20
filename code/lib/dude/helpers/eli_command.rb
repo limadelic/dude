@@ -4,6 +4,8 @@ require_relative 'selection'
 module Dude
   module Helpers
     class EliCommand
+      SHAPES = [[]]
+
       def initialize(words, registry)
         @words = words
         @registry = registry

@@ -8,6 +8,8 @@ module Dude
     class RmCommand
       include Usage
 
+      SHAPES = [[:numbers]]
+
       def initialize(words, registry)
         @words = words
         @registry = registry

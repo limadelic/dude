@@ -7,6 +7,8 @@ require_relative 'targets'
 module Dude
   module Helpers
     class MessageCommand
+      SHAPES = []
+
       def initialize(words, registry)
         @words = words
         @registry = registry

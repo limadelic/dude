@@ -31,8 +31,7 @@ module Dude
     end
 
     def self.known?(word)
-      FILTERS.key?(word) || Filters::SETS.key?(word) ||
-        CommandShapes::COMMANDS.key?(word)
+      FILTERS.key?(word) || Filters::SETS.key?(word) || SHAPES.command?(word)
     end
 
     def self.filter_words
@@ -45,7 +44,7 @@ module Dude
       FILTERS.select { |_, takes| takes }.keys.map { |text| "#{text} NAME" }
     end
 
-    def self.command_words = CommandShapes::COMMANDS.keys.join(' ')
+    def self.command_words = SHAPES.command_words.join(' ')
 
     def initialize(words)
       @filters, @command, @words = read(words)
@@ -63,14 +62,21 @@ module Dude
       return command_first(words) if SHAPES.command_at(words)
 
       filters, rest = take_filters(words)
-      return [filters, 'list', []] if rest.empty?
+      return [filters, Commands::LIST, []] if rest.empty?
       return [filters, rest.first, rest.drop(1)] if SHAPES.whole_command?(rest)
 
-      usage?(filters, rest) ? [[], 'usage', []] : [filters, 'message', rest]
+      message_or_usage(filters, rest)
+    end
+
+    def message_or_usage(filters, rest)
+      return [[], 'usage', []] if usage?(filters, rest)
+
+      [filters, Commands::MESSAGE, rest]
     end
 
     def usage?(filters, rest)
-      filters[-1] == 'color' || rest[0].match?(MINUS) || new_solo_color?(rest)
+      SHAPES.command?(filters[-1]) || rest[0].match?(MINUS) ||
+        new_solo_color?(rest)
     end
 
     def new_solo_color?(words)

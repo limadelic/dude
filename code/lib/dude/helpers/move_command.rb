@@ -12,6 +12,8 @@ module Dude
     class MoveCommand
       include Usage
 
+      SHAPES = [['dom', :name, 'fork', :name], ['dom', :name], [:name]]
+
       def initialize(words, registry)
         @words = words
         @registry = registry

@@ -1,8 +1,25 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/command_shapes'
+require_relative '../../lib/dude/silo/paint'
 
 describe Dude::CommandShapes do
-  let(:sut) { described_class.new }
+  let(:sut) { described_class.new(made_up) }
+  let(:made_up) do
+    {
+      'on' => command([[]]),
+      'rm' => command([[:numbers]]),
+      'color' => command([[Dude::Silo::Paint::COLOR]]),
+      'mv' => command([['dom', :name, 'fork', :name], ['dom', :name], [:name]]),
+      'new' => command(
+        [
+          ['solo', :name, 'color', Dude::Silo::Paint::COLOR], ['solo', :name],
+          ['fork', :name], ['dom', :name, :name], ['dom', :name]
+        ]
+      )
+    }
+  end
+
+  def command(shapes) = Module.new { const_set(:SHAPES, shapes) }
 
   describe '#command_at' do
     [
@@ -43,6 +60,22 @@ describe Dude::CommandShapes do
       it 'takes only the numbers' do
         expect(sut.command_at(%w[rm 1 x])).to eq(['rm', 1])
       end
+    end
+
+    context 'when the word is not in the table' do
+      it 'fits no shape' do
+        expect(sut.command_at(%w[nobody fig])).to be_nil
+      end
+    end
+  end
+
+  describe '#command?' do
+    it 'is true for a word in the table' do
+      expect(sut.command?('rm')).to be(true)
+    end
+
+    it 'is false for a word that is not in the table' do
+      expect(sut.command?('silos')).to be(false)
     end
   end
 

@@ -7,6 +7,8 @@ module Dude
     class OnCommand
       include Usage
 
+      SHAPES = [[]]
+
       def initialize(words, registry)
         @words = words
         @registry = registry

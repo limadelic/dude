@@ -29,7 +29,8 @@ module Dude
         check_names
         return [] if @selector.contradictory?
 
-        list(struck).blocks(@selector.type, forks: @selector.forks?, **options)
+        silo_list(struck)
+          .blocks(@selector.type, forks: @selector.forks?, **options)
       end
 
       def all_names(every: false)
@@ -85,10 +86,10 @@ module Dude
       end
 
       def listing
-        list.call(@selector.type, forks: @selector.forks?, **options)
+        silo_list.call(@selector.type, forks: @selector.forks?, **options)
       end
 
-      def list(struck = @selector.forks?)
+      def silo_list(struck = @selector.forks?)
         store = Dude::Dom::Store.new
         Dude::Silo::List.new(
           Dude::Loops::Agents.new, store, @registry,

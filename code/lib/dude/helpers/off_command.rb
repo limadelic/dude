@@ -8,6 +8,8 @@ module Dude
     class OffCommand
       include Usage
 
+      SHAPES = [[]]
+
       def initialize(words, registry)
         @words = words
         @registry = registry

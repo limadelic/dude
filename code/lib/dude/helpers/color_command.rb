@@ -9,6 +9,8 @@ module Dude
     class ColorCommand
       include Usage
 
+      SHAPES = [[Dude::Silo::Paint::COLOR]]
+
       def initialize(words, registry)
         @words = words
         @registry = registry

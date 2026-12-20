@@ -6,6 +6,8 @@ require_relative 'selection'
 module Dude
   module Helpers
     class ShowCommand
+      SHAPES = []
+
       def initialize(words, registry)
         @words = words
         @registry = registry

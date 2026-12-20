@@ -1,20 +1,20 @@
+require_relative 'commands'
+
 module Dude
   class CommandShapes
-    COLORS = %w[red blue green yellow purple orange pink cyan default]
     NUMBER = /\A\d+\z/
     JOIN = '⑂'
-    COMMANDS = {
-      'on' => [[]], 'off' => [[]], 'sort' => [[]], 'eli' => [[]], '-rm' => [[]],
-      'rm' => [[:numbers]], 'color' => [[:color]],
-      'mv' => [['dom', :name, 'fork', :name], ['dom', :name], [:name]],
-      'new' => [
-        ['solo', :name, 'color', :color], ['solo', :name], ['fork', :name],
-        ['dom', :name, :name], ['dom', :name]
-      ]
-    }
+
+    def initialize(commands = Commands::COMMANDS)
+      @commands = commands
+    end
+
+    def command?(word) = shapes(word).any?
+
+    def command_words = @commands.words.select { |word| command?(word) }
 
     def command_at(words)
-      COMMANDS.fetch(words.first, []).each do |shape|
+      shapes(words.first).each do |shape|
         count = fit(shape, words.drop(1))
         return [words.first, count] if count
       end
@@ -29,6 +29,12 @@ module Dude
     def name_size(words) = words[1] == JOIN ? 3 : 1
 
     private
+
+    def shapes(word)
+      return [] unless @commands.key?(word)
+
+      @commands[word]::SHAPES
+    end
 
     def fit(shape, words)
       shape.reduce(0) do |used, slot|
@@ -45,11 +51,7 @@ module Dude
       end
       return name_size(words) if slot == :name && words.first
 
-      word_fits?(slot, words.first) ? 1 : nil
-    end
-
-    def word_fits?(slot, word)
-      slot == word || (slot == :color && COLORS.include?(word))
+      slot === words.first ? 1 : nil
     end
   end
 end
