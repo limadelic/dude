@@ -1,0 +1,44 @@
+[
+  {
+    "name": "ant",
+    "state": "idle",
+    "pid": 4900,
+    "sessionId": "7f1a2b3c-0900-4000-8000-000000000900",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "plum ⑂ agate",
+    "state": "idle",
+    "pid": 4901,
+    "sessionId": "7f1a2b3c-0901-4000-8000-000000000900",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "Yew",
+    "state": "idle",
+    "pid": 4902,
+    "sessionId": "7f1a2b3c-0902-4000-8000-000000000900",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "ant ⑂ moss",
+    "state": "idle",
+    "pid": 4903,
+    "sessionId": "7f1a2b3c-0903-4000-8000-000000000900",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "plum",
+    "state": "idle",
+    "pid": 4904,
+    "sessionId": "7f1a2b3c-0904-4000-8000-000000000900",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "plum ⑂ Zinc",
+    "state": "idle",
+    "pid": 4905,
+    "sessionId": "7f1a2b3c-0905-4000-8000-000000000900",
+    "cwd": "$HOME/plum"
+  }
+]

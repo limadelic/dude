@@ -102,9 +102,9 @@ describe Dude::Dom::Sort do
       job('lower', name: 'zoo.a')
     end
 
-    it 'sorts names case-insensitive' do
+    it 'puts capitals before small letters' do
       sut.call
-      expect(written).to eq(%w[lower upper])
+      expect(written).to eq(%w[upper lower])
     end
   end
 

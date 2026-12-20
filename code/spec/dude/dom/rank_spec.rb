@@ -27,8 +27,8 @@ describe Dude::Dom::Rank do
   end
 
   describe 'case' do
-    it 'sorts names by downcase' do
-      expect(order([['zoo.B'], ['zoo.a']])).to eq([['zoo.a'], ['zoo.B']])
+    it 'puts capitals before small letters' do
+      expect(order([['zoo.a'], ['zoo.B']])).to eq([['zoo.B'], ['zoo.a']])
     end
   end
 
