@@ -49,5 +49,25 @@
     "sessionId": "7f1a2b20-2000-4000-8000-000000002007",
     "startedAt": 1796000000000,
     "cwd": "$HOME/elm/.claude/silos/elm.reed"
+  },
+  {
+    "id": "7f1a2b27",
+    "name": "jay",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5027,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002008",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/oak/.claude/silos/jay"
+  },
+  {
+    "id": "7f1a2b28",
+    "name": "jay ⑂ mist",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5028,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002009",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/oak/.claude/silos/jay"
   }
 ]

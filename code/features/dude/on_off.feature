@@ -61,3 +61,18 @@ Feature: On and off start and stop silos
       | exit 1 |
     * > dude silo otter on
       | otter is on already |
+
+  Scenario: On after off brings back each silo that the dom shows, and leaves out a fork that is gone
+    * > dude dom oak off
+      | off: jay |
+      | off: jay ⑂ mist |
+      | (dusk) |
+      | exit 0 |
+    * > dude dom oak
+      | jay ⑂ mist |
+      | (dusk) |
+    * > dude dom oak on
+      | on: jay |
+      | on: jay ⑂ mist |
+      | (dusk) |
+      | exit 0 |

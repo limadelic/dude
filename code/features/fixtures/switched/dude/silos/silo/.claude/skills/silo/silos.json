@@ -48,6 +48,27 @@
       "dom": "elm",
       "type": "solo",
       "home": "$HOME/elm/.claude/silos/elm.reed"
+    },
+    "jay": {
+      "id": "7f1a2b20-2000-4000-8000-000000002008",
+      "emoji": "🪨",
+      "dom": "oak",
+      "type": "solo",
+      "home": "$HOME/oak/.claude/silos/jay"
+    },
+    "jay ⑂ mist": {
+      "id": "7f1a2b20-2000-4000-8000-000000002009",
+      "emoji": "🪨",
+      "dom": "oak",
+      "parent": "jay",
+      "home": "$HOME/oak/.claude/silos/jay"
+    },
+    "jay ⑂ dusk": {
+      "id": "7f1a2b20-2000-4000-8000-000000002010",
+      "emoji": "🪨",
+      "dom": "oak",
+      "parent": "jay",
+      "home": "$HOME/oak/.claude/silos/jay"
     }
   },
   "doms": {
@@ -58,6 +79,10 @@
     "elm": {
       "label": "$HOME/dom/elm  🌳",
       "path": "$HOME/elm"
+    },
+    "oak": {
+      "label": "$HOME/dom/oak  🌰",
+      "path": "$HOME/oak"
     }
   }
 }
