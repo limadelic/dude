@@ -137,6 +137,17 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
+    context 'when rm of a list has no number' do
+      let(:words) { %w[dom fig nags rm] }
+
+      before { stub(lists).listed? { true } }
+
+      it 'clears every row of the list command' do
+        mock(lists).off
+        sut.call
+      end
+    end
+
     context 'when silo NAME is the only filter' do
       let(:words) { %w[silo fig.finch] }
       let(:report) { Object.new }
