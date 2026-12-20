@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/list'
+require_relative '../../../lib/dude/sentence'
 
 describe Dude::Silo::List do
   include RR::DSL
@@ -502,6 +503,83 @@ describe Dude::Silo::List do
       it 'leaves out the gone fork of another dom in the forks view' do
         expect(view.call(forks: true, dom: 'alpha'))
           .not_to include('beta ⑂ gone')
+      end
+    end
+  end
+
+  describe 'with a dom and a fork of it from the words' do
+    let(:doms) do
+      [
+        { 'name' => 'fig ⑂ feat', 'label' => '🌱 fig ⑂ feat' },
+        { 'name' => 'fig', 'label' => '🔴 fig' }
+      ]
+    end
+    let(:roster) do
+      {
+        'otter ⑂ feat' => {
+          'dom' => 'fig', 'parent' => 'otter', 'fork' => 'feat'
+        },
+        'reed ⑂ feat' => {
+          'dom' => 'fig ⑂ feat', 'parent' => 'reed', 'fork' => 'feat'
+        }
+      }
+    end
+    let(:live) do
+      [
+        { 'name' => 'otter ⑂ feat', 'state' => 'idle' },
+        { 'name' => 'reed ⑂ feat', 'state' => 'idle' },
+        { 'name' => 'gamma', 'state' => 'idle' }
+      ]
+    end
+    let(:selector) { Dude::Silo::Selector.new(Dude::Sentence.new(words).terms) }
+    let(:output) do
+      sut.call(**selector.options, minus: selector.minus.map(&:options))
+    end
+
+    context 'with dom and fork' do
+      let(:words) { %w[dom fig fork feat] }
+
+      it 'prints each row under its own dom header' do
+        expect(output.split("\n"))
+          .to eq(['🔴 fig', '  otter ⑂ feat', '🌱 fig ⑂ feat', '  reed ⑂ feat'])
+      end
+
+      it 'leaves out a live session with no dom' do
+        expect(output).not_to include('gamma')
+      end
+    end
+
+    context 'with fork and dom in the other order' do
+      let(:words) { %w[fork feat dom fig] }
+
+      it 'prints each row under its own dom header' do
+        expect(output.split("\n"))
+          .to eq(['🔴 fig', '  otter ⑂ feat', '🌱 fig ⑂ feat', '  reed ⑂ feat'])
+      end
+    end
+
+    context 'with a fork glob' do
+      let(:words) { %w[dom fig fork fe*] }
+
+      it 'prints each row under its own dom header' do
+        expect(output.split("\n"))
+          .to eq(['🔴 fig', '  otter ⑂ feat', '🌱 fig ⑂ feat', '  reed ⑂ feat'])
+      end
+    end
+
+    context 'with a dom alone' do
+      let(:words) { %w[dom fig] }
+
+      it 'prints only the block of that dom' do
+        expect(output.split("\n")).to eq(['🔴 fig', '  otter ⑂ feat'])
+      end
+    end
+
+    context 'with a minus fork' do
+      let(:words) { %w[dom fig -fork feat] }
+
+      it 'does not widen the dom to its forks' do
+        expect(output).to eq('')
       end
     end
   end

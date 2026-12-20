@@ -27,6 +27,23 @@ describe Dude::Silo::Predicates do
   let(:sets) { [] }
   let(:named) { nil }
   let(:groups) { [] }
+  let(:fig_roster) do
+    {
+      'otter ⑂ feat' => {
+        'dom' => 'fig', 'parent' => 'otter', 'fork' => 'feat'
+      },
+      'crow' => { 'dom' => 'plum', 'type' => 'core' },
+      'crow ⑂ feat' => {
+        'dom' => 'fig ⑂ feat', 'parent' => 'crow', 'fork' => 'feat'
+      },
+      'reed ⑂ feat' => {
+        'dom' => 'fig ⑂ bolt', 'parent' => 'reed', 'fork' => 'feat'
+      },
+      'figs ⑂ feat' => {
+        'dom' => 'figs ⑂ feat', 'parent' => 'figs', 'fork' => 'feat'
+      }
+    }
+  end
   let(:kept) do
     Dude::Silo::Keep.new(
       sut.call(
@@ -179,6 +196,92 @@ describe Dude::Silo::Predicates do
       it 'leaves out a row outside the set' do
         expect(kept.call('oak', 'oak')).to be false
       end
+    end
+
+    context 'with a dom and a fork group' do
+      let(:dom) { 'fig' }
+      let(:groups) { ['feat'] }
+      let(:roster) { super().merge(fig_roster) }
+
+      it 'keeps a row of the dom with the group' do
+        expect(kept.call('otter ⑂ feat', 'fig')).to be true
+      end
+
+      it 'keeps a fork whose dom is a fork of the dom with the group' do
+        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be true
+      end
+
+      it 'leaves out a fork whose dom is another fork of the dom' do
+        expect(kept.call('reed ⑂ feat', 'fig ⑂ bolt')).to be false
+      end
+
+      it 'leaves out a fork whose dom starts with the dom name' do
+        expect(kept.call('figs ⑂ feat', 'figs ⑂ feat')).to be false
+      end
+
+      it 'leaves out a row with no dom' do
+        expect(kept.call('gamma', nil)).to be false
+      end
+    end
+
+    context 'with the dom of the parent and a fork group' do
+      let(:dom) { 'plum' }
+      let(:groups) { ['feat'] }
+      let(:roster) { super().merge(fig_roster) }
+
+      it 'leaves out a fork that lives in another dom' do
+        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be false
+      end
+    end
+
+    context 'with a dom and a fork glob group' do
+      let(:dom) { 'fig' }
+      let(:groups) { ['fe*'] }
+      let(:roster) { super().merge(fig_roster) }
+
+      it 'keeps a fork whose dom is a fork of the dom the glob matches' do
+        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be true
+      end
+    end
+
+    context 'with a dom and no fork group' do
+      let(:dom) { 'fig' }
+      let(:roster) { super().merge(fig_roster) }
+
+      it 'leaves out a fork whose dom is a fork of the dom' do
+        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be false
+      end
+    end
+
+    context 'with a dom and forks' do
+      let(:dom) { 'fig' }
+      let(:forks) { true }
+      let(:roster) { super().merge(fig_roster) }
+
+      it 'leaves out a fork whose dom is a fork of the dom' do
+        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be false
+      end
+    end
+
+    context 'with a fork dom as the dom' do
+      let(:dom) { 'fig ⑂ feat' }
+      let(:roster) { super().merge(fig_roster) }
+
+      it 'keeps a row whose dom is that fork dom' do
+        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be true
+      end
+    end
+  end
+
+  describe '#of_dom' do
+    let(:kept) { Dude::Silo::Keep.new([sut.of_dom('fig')]) }
+
+    it 'keeps a row whose dom is the dom' do
+      expect(kept.call('otter ⑂ feat', 'fig')).to be true
+    end
+
+    it 'leaves out a fork whose dom is a fork of the dom' do
+      expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be false
     end
   end
 

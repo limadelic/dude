@@ -1,0 +1,10 @@
+[
+  {"name": "otter", "state": "idle", "pid": 4910, "sessionId": "7f1a2b3c-0b01-4000-8000-000000000b01", "cwd": "$HOME/fig"},
+  {"name": "ibis", "state": "idle", "pid": 4911, "sessionId": "7f1a2b3c-0b02-4000-8000-000000000b02", "cwd": "$HOME/fig"},
+  {"name": "reed", "state": "idle", "pid": 4912, "sessionId": "7f1a2b3c-0b03-4000-8000-000000000b03", "cwd": "$HOME/fig"},
+  {"name": "crow", "state": "idle", "pid": 4913, "sessionId": "7f1a2b3c-0b04-4000-8000-000000000b04", "cwd": "$HOME/plum"},
+  {"name": "otter ⑂ feat", "state": "idle", "pid": 4914, "sessionId": "7f1a2b3c-0b05-4000-8000-000000000b05", "cwd": "$HOME/fig"},
+  {"name": "reed ⑂ feat", "state": "idle", "pid": 4915, "sessionId": "7f1a2b3c-0b06-4000-8000-000000000b06", "cwd": "$HOME/figfeat"},
+  {"name": "ibis ⑂ reed", "state": "idle", "pid": 4916, "sessionId": "7f1a2b3c-0b07-4000-8000-000000000b07", "cwd": "$HOME/fig"},
+  {"name": "crow ⑂ feat", "state": "idle", "pid": 4917, "sessionId": "7f1a2b3c-0b08-4000-8000-000000000b08", "cwd": "$HOME/figfeat"}
+]

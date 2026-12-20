@@ -1,3 +1,4 @@
+require_relative '../dom/branch'
 require_relative 'parentage'
 
 module Dude
@@ -36,8 +37,19 @@ module Dude
           (of_silos(silos) unless silos.empty?),
           (of_groups(groups) unless groups.empty?),
           (of_name(named, forks) if named),
-          (of_dom(dom) if dom)
+          (of_dom_or_fork(dom, groups) if dom)
         ].compact
+      end
+
+      def of_dom_or_fork(dom, groups)
+        lambda do |_name, owner|
+          owner == dom || of_branch(owner.to_s, dom, groups)
+        end
+      end
+
+      def of_branch(owner, dom, groups)
+        Dom::Branch.parent(owner) == dom &&
+          groups.any? { |group| Dom::Branch.fork_named?(owner, group) }
       end
 
       def of_groups(groups)
