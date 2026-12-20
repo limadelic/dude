@@ -133,7 +133,12 @@ describe Dude::Local::Resolver do
 
   describe 'a fork of a silo in silos.json with no folder' do
     let(:name) { 'wren ⑂ moss' }
-    let(:roster) { { 'wren' => { 'type' => 'core' } } }
+    let(:roster) do
+      {
+        'wren' => { 'type' => 'core' },
+        'wren ⑂ moss' => { 'parent' => 'wren', 'fork' => 'moss' }
+      }
+    end
     let(:sibling_file) { '/fixture/wren/CLAUDE.local.md' }
 
     before do
@@ -246,7 +251,7 @@ describe Dude::Local::Resolver do
       let(:roster) do
         {
           'wren' => { 'type' => 'core', 'home' => '/fixture/wren/home' },
-          'wren ⑂ moss' => { 'parent' => 'wren' }
+          'wren ⑂ moss' => { 'parent' => 'wren', 'fork' => 'moss' }
         }
       end
 
@@ -261,14 +266,19 @@ describe Dude::Local::Resolver do
         { 'wren' => { 'type' => 'core', 'home' => '/fixture/wren/home' } }
       end
 
-      it 'takes the fork local in the parent home, not the cwd' do
-        expect(sut.path).to eq('/fixture/wren/home/CLAUDE.local.moss.md')
+      it 'takes no fork local in the parent home, a name is not a fork' do
+        expect(sut.path).to be_nil
       end
     end
 
     context 'when the fork is of an idol in a dom' do
       let(:name) { 'bay.oak ⑂ fern' }
-      let(:roster) { { 'bay.oak' => { 'type' => 'idol', 'dom' => 'bay' } } }
+      let(:roster) do
+        {
+          'bay.oak' => { 'type' => 'idol', 'dom' => 'bay' },
+          'bay.oak ⑂ fern' => { 'parent' => 'bay.oak', 'fork' => 'fern' }
+        }
+      end
       let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
 
       it 'takes the fork local under the idol silo dir of the dom' do
@@ -379,7 +389,12 @@ describe Dude::Local::Resolver do
 
     context 'when the cwd local indexes a fork of a silo with no folder' do
       let(:name) { 'wren ⑂ moss' }
-      let(:roster) { { 'wren' => { 'type' => 'core' } } }
+      let(:roster) do
+        {
+          'wren' => { 'type' => 'core' },
+          'wren ⑂ moss' => { 'parent' => 'wren', 'fork' => 'moss' }
+        }
+      end
       let(:root_text) { "# Locals\n\n- wren ⑂ moss: CLAUDE.local.md\n" }
 
       it 'has no owned local' do
@@ -440,7 +455,7 @@ describe Dude::Local::Resolver do
       let(:roster) do
         {
           'wren' => { 'type' => 'core', 'home' => '/fixture/silo' },
-          'wren ⑂ moss' => { 'parent' => 'wren' }
+          'wren ⑂ moss' => { 'parent' => 'wren', 'fork' => 'moss' }
         }
       end
 
@@ -455,7 +470,7 @@ describe Dude::Local::Resolver do
       let(:roster) do
         {
           'wren' => { 'type' => 'core', 'home' => '/fixture/silo' },
-          'wren ⑂ moss' => { 'parent' => 'wren' }
+          'wren ⑂ moss' => { 'parent' => 'wren', 'fork' => 'moss' }
         }
       end
 
@@ -472,7 +487,7 @@ describe Dude::Local::Resolver do
       let(:roster) do
         {
           'wren' => { 'type' => 'core', 'home' => '/fixture/silo' },
-          'wren ⑂ moss' => { 'parent' => 'wren' }
+          'wren ⑂ moss' => { 'parent' => 'wren', 'fork' => 'moss' }
         }
       end
 

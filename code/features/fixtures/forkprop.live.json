@@ -1,0 +1,52 @@
+[
+  {
+    "id": "7f1a2b30",
+    "name": "otter",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5301,
+    "sessionId": "7f1a2b3c-3101-4000-8000-000000003101",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig"
+  },
+  {
+    "id": "7f1a2b31",
+    "name": "otter ⑂ feat",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5302,
+    "sessionId": "7f1a2b3c-3102-4000-8000-000000003102",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig"
+  },
+  {
+    "id": "7f1a2b32",
+    "name": "reed",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5303,
+    "sessionId": "7f1a2b3c-3103-4000-8000-000000003103",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig"
+  },
+  {
+    "id": "7f1a2b33",
+    "name": "reed ⑂ dew",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5304,
+    "sessionId": "7f1a2b3c-3104-4000-8000-000000003104",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig"
+  },
+  {
+    "name": "finch ⑂ feat",
+    "state": "idle",
+    "pid": 5305,
+    "sessionId": "7f1a2b3c-3105-4000-8000-000000003105",
+    "cwd": "$HOME/fig",
+    "id": "7f1a2b34",
+    "status": "idle",
+    "startedAt": 1796000000000
+  }
+]

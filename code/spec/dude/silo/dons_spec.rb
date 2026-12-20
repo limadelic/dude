@@ -6,8 +6,12 @@ describe Dude::Silo::Dons do
   let(:roster) do
     {
       'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' },
-      'alpha.one ⑂ live' => { 'dom' => 'alpha', 'parent' => 'alpha.one' },
-      'alpha.one ⑂ gone' => { 'dom' => 'alpha', 'parent' => 'alpha.one' }
+      'alpha.one ⑂ live' => {
+        'dom' => 'alpha', 'parent' => 'alpha.one', 'fork' => 'live'
+      },
+      'alpha.one ⑂ gone' => {
+        'dom' => 'alpha', 'parent' => 'alpha.one', 'fork' => 'gone'
+      }
     }
   end
   let(:rows) { [{ 'name' => 'alpha.one ⑂ live' }] }

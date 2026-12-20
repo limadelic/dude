@@ -10,6 +10,7 @@
       "id": "7f1a2b3c-0801-4000-8000-000000000801",
       "emoji": "💧",
       "dom": "elm",
+      "fork": "dew",
       "parent": "elm.fern"
     },
     "oak.wren": {
@@ -22,12 +23,14 @@
       "id": "7f1a2b3c-0803-4000-8000-000000000803",
       "emoji": "🌧",
       "dom": "oak",
+      "fork": "dew",
       "parent": "oak.wren"
     },
     "oak.wren ⑂ mist": {
       "id": "7f1a2b3c-0804-4000-8000-000000000804",
       "emoji": "🌫",
       "dom": "oak",
+      "fork": "mist",
       "parent": "oak.wren"
     }
   },

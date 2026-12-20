@@ -96,7 +96,8 @@ describe Dude::Silo::Roster do
         'silos' => {
           'otter' => { 'id' => 'ot1', 'home' => '/homes/old' },
           'otter ⑂ dew' => {
-            'id' => 'ot2', 'parent' => 'otter', 'home' => '/homes/old'
+            'id' => 'ot2', 'parent' => 'otter', 'fork' => 'dew',
+            'home' => '/homes/old'
           },
           'fig' => {
             'id' => 'f1', 'parent' => 'otter', 'home' => '/homes/fig'
@@ -125,6 +126,26 @@ describe Dude::Silo::Roster do
     it 'changes the parent of a fork to the new name' do
       sut.rename(names, homes)
       expect(renamed.dig('silos', 'wren ⑂ dew', 'parent')).to eq('wren')
+    end
+
+    it 'keeps the fork of a renamed fork that keeps its name' do
+      sut.rename(names, homes)
+      expect(renamed.dig('silos', 'wren ⑂ dew', 'fork')).to eq('dew')
+    end
+
+    it 'gives a fork renamed alone the text after its mark' do
+      sut.rename({ 'otter ⑂ dew' => 'wren ⑂ fog' }, homes)
+      expect(renamed.dig('silos', 'wren ⑂ fog', 'fork')).to eq('fog')
+    end
+
+    it 'gives a fork renamed alone with no mark its whole new name' do
+      sut.rename({ 'otter ⑂ dew' => 'fog' }, homes)
+      expect(renamed.dig('silos', 'fog', 'fork')).to eq('fog')
+    end
+
+    it 'does not add a fork to a renamed row without one' do
+      sut.rename({ 'oak' => 'ash' }, homes)
+      expect(renamed.dig('silos', 'ash')).to eq('id' => 'o1')
     end
 
     it 'changes the home in a second row with the same home' do

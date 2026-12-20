@@ -10,6 +10,7 @@
       "id": "7f1a2b3c-0901-4000-8000-000000000900",
       "emoji": "🪨",
       "dom": "plum",
+      "fork": "agate",
       "parent": "plum"
     },
     "Yew": {
@@ -22,6 +23,7 @@
       "id": "7f1a2b3c-0903-4000-8000-000000000900",
       "emoji": "🪨",
       "dom": "plum",
+      "fork": "moss",
       "parent": "ant"
     },
     "plum": {
@@ -34,6 +36,7 @@
       "id": "7f1a2b3c-0905-4000-8000-000000000900",
       "emoji": "🪨",
       "dom": "plum",
+      "fork": "Zinc",
       "parent": "plum"
     }
   },

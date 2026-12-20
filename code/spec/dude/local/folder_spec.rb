@@ -109,7 +109,7 @@ describe Dude::Local::Folder do
     let(:roster) do
       {
         'bay' => { 'type' => 'core', 'dom' => 'bay', 'home' => '/fixture/bay' },
-        'bay ⑂ zim' => { 'parent' => 'bay' }
+        'bay ⑂ zim' => { 'parent' => 'bay', 'fork' => 'zim' }
       }
     end
     let(:doms) { { 'bay' => { 'path' => dom_path, 'don' => 'bay' } } }
@@ -137,7 +137,7 @@ describe Dude::Local::Folder do
         'moss' => {
           'type' => 'solo', 'dom' => 'bay', 'home' => '/fixture/moss'
         },
-        'moss ⑂ zim' => { 'parent' => 'moss' }
+        'moss ⑂ zim' => { 'parent' => 'moss', 'fork' => 'zim' }
       }
     end
     let(:doms) { { 'bay' => { 'path' => dom_path } } }
@@ -268,7 +268,7 @@ describe Dude::Local::Folder do
       {
         'moss' => { 'type' => 'solo', 'home' => '/fixture/moss' },
         'oak' => { 'type' => 'solo', 'home' => '/fixture/oak' },
-        'moss ⑂ fern' => { 'parent' => 'moss' },
+        'moss ⑂ fern' => { 'parent' => 'moss', 'fork' => 'fern' },
         'elm' => { 'type' => 'solo' }
       }
     end

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "otter",
+    "state": "idle",
+    "pid": 5301,
+    "sessionId": "7f1a2b3c-3101-4000-8000-000000003101",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "name": "otter ⑂ feat",
+    "state": "idle",
+    "pid": 5302,
+    "sessionId": "7f1a2b3c-3102-4000-8000-000000003102",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "name": "reed",
+    "state": "idle",
+    "pid": 5303,
+    "sessionId": "7f1a2b3c-3103-4000-8000-000000003103",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "name": "reed ⑂ dew",
+    "state": "idle",
+    "pid": 5304,
+    "sessionId": "7f1a2b3c-3104-4000-8000-000000003104",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "name": "finch ⑂ feat",
+    "state": "idle",
+    "pid": 5305,
+    "sessionId": "7f1a2b3c-3105-4000-8000-000000003105",
+    "cwd": "$HOME/fig"
+  }
+]

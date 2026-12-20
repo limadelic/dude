@@ -60,6 +60,7 @@
       "id": "7f1a2b20-2000-4000-8000-000000002009",
       "emoji": "🪨",
       "dom": "oak",
+      "fork": "mist",
       "parent": "jay",
       "home": "$HOME/oak/.claude/silos/jay"
     },
@@ -67,6 +68,7 @@
       "id": "7f1a2b20-2000-4000-8000-000000002010",
       "emoji": "🪨",
       "dom": "oak",
+      "fork": "dusk",
       "parent": "jay",
       "home": "$HOME/oak/.claude/silos/jay"
     }

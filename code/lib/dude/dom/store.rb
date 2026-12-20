@@ -1,5 +1,5 @@
-require_relative '../silo/parentage'
 require_relative '../transcript/silo_registry'
+require_relative 'branch'
 
 module Dude
   module Dom
@@ -28,7 +28,7 @@ module Dude
       end
 
       def self.parent(name)
-        Silo::Parentage.new({}).parent(name)
+        Branch.parent(name)
       end
 
       def initialize(registry = Transcript::SiloRegistry.new)

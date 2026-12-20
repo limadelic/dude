@@ -28,12 +28,14 @@
       "id": "7f1a2b3c-0904-4000-8000-000000000904",
       "emoji": "🌾",
       "dom": "fig ⑂ feat",
+      "fork": "feat",
       "parent": "fig.heron"
     },
     "fig.heron ⑂ reed": {
       "id": "7f1a2b3c-0905-4000-8000-000000000905",
       "emoji": "🍀",
       "dom": "fig",
+      "fork": "reed",
       "parent": "fig.heron"
     },
     "lark": {

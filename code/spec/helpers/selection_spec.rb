@@ -19,7 +19,7 @@ describe Dude::Helpers::Selection do
   let(:looping) { [['gamma', 'Every hour', 'beat', 'c7e638ea', 'sess']] }
   let(:roster_rows) do
     {
-      'rec.one' => { 'parent' => 'sun.one' },
+      'rec.one' => { 'parent' => 'sun.one', 'fork' => 'one' },
       'sun.one' => { 'type' => 'core' }
     }
   end
@@ -111,13 +111,11 @@ describe Dude::Helpers::Selection do
 
       before do
         stub(agents).rows('--all') { [{ 'name' => 'elm ⑂ moss' }] }
-        mock(silo_list).call(nil, forks: true, groups: ['moss']) do
-          'elm ⑂ moss'
-        end
       end
 
-      it 'prints the live fork' do
-        expect { sut.call }.to output("elm ⑂ moss\n").to_stdout
+      it 'aborts, a live name with the mark and no roster row is no fork' do
+        expect { sut.call }
+          .to raise_error(SystemExit, 'no fork named moss')
       end
     end
 

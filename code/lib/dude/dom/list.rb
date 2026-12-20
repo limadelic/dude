@@ -1,4 +1,5 @@
 require_relative '../silo/list'
+require_relative 'branch'
 require_relative 'selection'
 require_relative 'store'
 
@@ -32,8 +33,7 @@ module Dude
         parent = Store.parent(name)
         return [Store.emoji(dom), name, count.to_s] unless shown?(doms, parent)
 
-        label = name.split(Silo::Parentage::MARK, 2).last
-        [branch(doms, name, parent), label, count.to_s]
+        [branch(doms, name, parent), Branch.label(name), count.to_s]
       end
 
       def shown?(doms, name) = doms.any? { |dom| dom['name'] == name }

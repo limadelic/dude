@@ -6,33 +6,43 @@ describe Dude::Silo::Parentage do
   let(:roster) do
     {
       'oak' => { 'dom' => 'oak', 'type' => 'core' },
-      'oak ⑂ sprout' => { 'dom' => 'oak', 'parent' => 'oak' },
+      'oak ⑂ sprout' => {
+        'dom' => 'oak', 'parent' => 'oak', 'fork' => 'sprout'
+      },
+      'oak ⑂ bud' => { 'dom' => 'oak', 'parent' => 'oak', 'fork' => 'fig' },
+      'oak ⑂ mute' => { 'dom' => 'oak', 'parent' => 'oak' },
       'cedar' => { 'dom' => 'pine', 'type' => 'idol' },
-      'cedar ⑂ kid' => { 'dom' => 'pine', 'parent' => 'cedar' },
+      'cedar ⑂ kid' => {
+        'dom' => 'pine', 'parent' => 'cedar', 'fork' => 'kid'
+      },
       'pine ⑂ old' => { 'dom' => 'pine', 'type' => 'solo' },
-      'cedar.kin' => { 'dom' => 'pine', 'parent' => 'cedar' }
+      'cedar.kin' => { 'dom' => 'pine', 'parent' => 'cedar', 'fork' => 'kin' }
     }
   end
 
   describe '#fork?' do
-    it 'is true for a roster row with a parent' do
+    it 'is true for a roster row with a fork' do
       expect(sut.fork?('oak ⑂ sprout')).to be true
     end
 
-    it 'is true for a roster row with a parent and no mark in its name' do
+    it 'is true for a roster row with a fork and no mark in its name' do
       expect(sut.fork?('cedar.kin')).to be true
     end
 
-    it 'is false for a roster row without a parent' do
+    it 'is false for a roster row without a fork' do
       expect(sut.fork?('oak')).to be false
     end
 
-    it 'is false for a roster row named with the mark and no parent' do
+    it 'is false for a roster row with a parent and no fork' do
+      expect(sut.fork?('oak ⑂ mute')).to be false
+    end
+
+    it 'is false for a roster row named with the mark and no fork' do
       expect(sut.fork?('pine ⑂ old')).to be false
     end
 
-    it 'is true for a live row named with the mark' do
-      expect(sut.fork?('oak ⑂ bloom')).to be true
+    it 'is false for a live row named with the mark and no row' do
+      expect(sut.fork?('oak ⑂ bloom')).to be false
     end
 
     it 'is false for a live row without the mark' do
@@ -45,8 +55,8 @@ describe Dude::Silo::Parentage do
       expect(sut.parent('oak ⑂ sprout')).to eq('oak')
     end
 
-    it 'gives the name before the mark of a live fork' do
-      expect(sut.parent('oak ⑂ bloom')).to eq('oak')
+    it 'gives nothing for a live fork with no row' do
+      expect(sut.parent('oak ⑂ bloom')).to be_nil
     end
 
     it 'gives nothing for a roster core' do
@@ -59,8 +69,16 @@ describe Dude::Silo::Parentage do
       expect(sut.fork_named?('oak ⑂ sprout', 'oak ⑂ sprout')).to be true
     end
 
-    it 'matches a fork by the text after the mark' do
+    it 'matches a fork by its fork' do
       expect(sut.fork_named?('oak ⑂ sprout', 'sprout')).to be true
+    end
+
+    it 'matches a fork by a fork that is not in its name' do
+      expect(sut.fork_named?('oak ⑂ bud', 'fig')).to be true
+    end
+
+    it 'leaves out a fork by the text after the mark when it is not its fork' do
+      expect(sut.fork_named?('oak ⑂ bud', 'bud')).to be false
     end
 
     it 'leaves out a fork by a part of its suffix' do
@@ -74,6 +92,10 @@ describe Dude::Silo::Parentage do
     it 'leaves out a silo that is not a fork' do
       expect(sut.fork_named?('oak', 'oak')).to be false
     end
+
+    it 'leaves out a live fork with no row' do
+      expect(sut.fork_named?('oak ⑂ bloom', 'bloom')).to be false
+    end
   end
 
   describe '#kind' do
@@ -85,8 +107,8 @@ describe Dude::Silo::Parentage do
       expect(sut.kind('cedar ⑂ kid')).to eq('idol')
     end
 
-    it 'gives the type of the parent for a live fork' do
-      expect(sut.kind('oak ⑂ bloom')).to eq('core')
+    it 'gives nothing for a live fork with no row' do
+      expect(sut.kind('oak ⑂ bloom')).to be_nil
     end
 
     it 'gives nothing for a fork whose parent is not in the roster' do
@@ -98,9 +120,13 @@ describe Dude::Silo::Parentage do
     let(:roster) do
       super().merge(
         'pine.kent' => { 'dom' => 'pine', 'type' => 'idol' },
-        'pine.kent ⑂ mint' => { 'dom' => 'pine', 'parent' => 'pine.kent' },
+        'pine.kent ⑂ mint' => {
+          'dom' => 'pine', 'parent' => 'pine.kent', 'fork' => 'mint'
+        },
         'pine.dash' => { 'dom' => 'pine', 'type' => 'idol' },
-        'pine.dash ⑂ spark' => { 'dom' => 'pine', 'parent' => 'pine.dash' },
+        'pine.dash ⑂ spark' => {
+          'dom' => 'pine', 'parent' => 'pine.dash', 'fork' => 'spark'
+        },
         'pine.oak' => { 'dom' => 'pine', 'type' => 'core' }
       )
     end
@@ -147,6 +173,10 @@ describe Dude::Silo::Parentage do
 
     it 'leaves out a silo that is not a fork when forks are asked' do
       expect(sut.named?('pine.kent', 'kent', true)).to be false
+    end
+
+    it 'leaves out a live fork with no row when forks are asked' do
+      expect(sut.named?('oak ⑂ bloom', 'oak', true)).to be false
     end
   end
 end

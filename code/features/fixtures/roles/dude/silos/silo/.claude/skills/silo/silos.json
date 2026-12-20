@@ -28,18 +28,21 @@
       "id": "7f1a2b3c-0105-4000-8000-000000000105",
       "emoji": "🌱",
       "dom": "fig",
+      "fork": "sprig",
       "parent": "fig.finch"
     },
     "dev.finch ⑂ mint": {
       "id": "7f1a2b3c-0106-4000-8000-000000000106",
       "emoji": "🌿",
       "dom": "dev",
+      "fork": "mint",
       "parent": "dev.finch"
     },
     "fig.dash ⑂ spark": {
       "id": "7f1a2b3c-0107-4000-8000-000000000107",
       "emoji": "🌵",
       "dom": "fig",
+      "fork": "spark",
       "parent": "fig.dash"
     },
     "fig.sage": {

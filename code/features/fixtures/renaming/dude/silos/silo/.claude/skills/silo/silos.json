@@ -1,12 +1,12 @@
 {
   "silos": {
     "otter": { "id": "7f1a2b30-3000-4000-8000-000000003001", "emoji": "🪨", "dom": "fig", "type": "solo", "home": "$HOME/fig/.claude/silos/otter" },
-    "otter ⑂ dew": { "id": "7f1a2b30-3000-4000-8000-000000003002", "emoji": "🪨", "dom": "fig", "parent": "otter", "home": "$HOME/fig/.claude/silos/otter" },
+    "otter ⑂ dew": { "id": "7f1a2b30-3000-4000-8000-000000003002", "emoji": "🪨", "dom": "fig", "fork": "dew", "parent": "otter", "home": "$HOME/fig/.claude/silos/otter" },
     "reed": { "id": "7f1a2b30-3000-4000-8000-000000003003", "emoji": "🪨", "dom": "fig", "type": "solo", "home": "$HOME/fig/.claude/silos/reed" },
     "fig.oak": { "id": "7f1a2b30-3000-4000-8000-000000003004", "emoji": "🪵", "dom": "fig", "type": "idol" },
     "finch": { "id": "7f1a2b30-3000-4000-8000-000000003005", "emoji": "🪨", "dom": "fig", "type": "solo", "home": "$HOME/fig/.claude/silos/finch" },
     "heron": { "id": "7f1a2b30-3000-4000-8000-000000003006", "emoji": "🪨", "dom": "fig", "type": "solo", "home": "$HOME/fig/.claude/silos/heron", "removed": true },
-    "lark ⑂ dew": { "id": "7f1a2b30-3000-4000-8000-000000003007", "emoji": "🪨", "dom": "fig", "parent": "lark", "removed": true },
+    "lark ⑂ dew": { "id": "7f1a2b30-3000-4000-8000-000000003007", "emoji": "🪨", "dom": "fig", "fork": "dew", "parent": "lark", "removed": true },
     "crow": { "id": "7f1a2b30-3000-4000-8000-000000003008", "emoji": "🪨", "dom": "plum", "type": "solo", "home": "$HOME/plum/.claude/silos/crow" },
     "jay": { "id": "7f1a2b30-3000-4000-8000-000000003009", "emoji": "🪨", "dom": "plum", "type": "solo", "home": "$HOME/plum/.claude/silos/jay" }
   },

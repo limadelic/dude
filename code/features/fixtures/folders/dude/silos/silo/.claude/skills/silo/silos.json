@@ -11,6 +11,7 @@
       "id": "7f1a2b3c-0202-4000-8000-000000000202",
       "emoji": "🌱",
       "dom": "zed",
+      "fork": "spark",
       "parent": "zed"
     },
     "reef.sage": {
@@ -35,6 +36,7 @@
       "id": "7f1a2b3c-0206-4000-8000-000000000206",
       "emoji": "🌊",
       "dom": "bay",
+      "fork": "tide",
       "parent": "bay.reed"
     },
     "moss.fern": {

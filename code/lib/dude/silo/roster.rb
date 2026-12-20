@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../transcript/silo_registry'
+require_relative 'parentage'
 
 module Dude
   module Silo
@@ -35,14 +36,23 @@ module Dude
 
       def renamed_silos(silos, names, homes)
         silos.to_h do |name, row|
-          [names.fetch(name, name), renamed_row(row, names, homes)]
+          [names.fetch(name, name), renamed_row(name, row, names, homes)]
         end
       end
 
-      def renamed_row(row, names, homes)
+      def renamed_row(name, row, names, homes)
         row['parent'] = names[row['parent']] if names.key?(row['parent'])
         row['home'] = homes[row['home']] if homes.key?(row['home'])
+        renamed_fork(name, row, names) if row.key?('fork')
         row
+      end
+
+      def renamed_fork(name, row, names)
+        row['fork'] = fork_of(names[name]) if names.key?(name)
+      end
+
+      def fork_of(name)
+        name.split(Parentage::MARK, 2).last
       end
 
       def renamed_don(row, names)

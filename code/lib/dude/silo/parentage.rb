@@ -8,17 +8,15 @@ module Dude
       end
 
       def parent(name)
-        return @roster[name]['parent'] if @roster.key?(name)
-
-        name.split(MARK, 2).first if name.include?(MARK)
+        @roster.dig(name, 'parent')
       end
 
       def fork?(name)
-        !parent(name).nil?
+        !@roster.dig(name, 'fork').nil?
       end
 
       def fork_named?(name, query)
-        fork?(name) && [name, name.split(MARK, 2).last].include?(query)
+        fork?(name) && [name, @roster[name]['fork']].include?(query)
       end
 
       def kind(name)

@@ -29,7 +29,7 @@ module Dude
       def check
         return failed("one name for #{@silos.size} silos") if @silos.size != 1
 
-        taken = names.values.find { |name| taken?(name) }
+        taken = [@new, *changed.values].find { |name| taken?(name) }
         failed("#{taken} is there already") if taken
         failed("#{@new} is there already") if target_exists?
       end
@@ -74,7 +74,11 @@ module Dude
         @names ||= old_names.to_h { |old| [old, renamed(old)] }
       end
 
+      def changed = names.reject { |old, new| old == new }
+
       def renamed(name)
+        return name unless name == silo.name || marked?(name)
+
         @new + name.delete_prefix(silo.name)
       end
 
@@ -83,6 +87,10 @@ module Dude
       end
 
       def fork?(name)
+        Parentage.new(@rows).parent(name) == silo.name || marked?(name)
+      end
+
+      def marked?(name)
         name.start_with?("#{silo.name}#{Parentage::MARK}")
       end
 

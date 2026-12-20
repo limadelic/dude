@@ -25,6 +25,7 @@
       "id": "7f1a2b3c-0404-4000-8000-000000000404",
       "emoji": "🌿",
       "dom": "moth",
+      "fork": "sting",
       "parent": "moth.wasp"
     },
     "lichen.fern": {
@@ -45,6 +46,7 @@
       "id": "7f1a2b3c-0407-4000-8000-000000000407",
       "emoji": "🍃",
       "dom": "lichen",
+      "fork": "frond",
       "parent": "lichen.fern"
     }
   },

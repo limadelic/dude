@@ -6,9 +6,13 @@ describe Dude::Silo::Exact do
   let(:roster) do
     {
       'rec.kent' => { 'dom' => 'rec', 'type' => 'idol' },
-      'rec.kent ⑂ sprig' => { 'dom' => 'rec', 'parent' => 'rec.kent' },
+      'rec.kent ⑂ sprig' => {
+        'dom' => 'rec', 'parent' => 'rec.kent', 'fork' => 'sprig'
+      },
       'oak' => { 'dom' => 'oak', 'type' => 'core' },
-      'oak ⑂ sprout' => { 'dom' => 'oak', 'parent' => 'oak' },
+      'oak ⑂ sprout' => {
+        'dom' => 'oak', 'parent' => 'oak', 'fork' => 'sprout'
+      },
       'fern' => { 'dom' => 'moss', 'type' => 'solo' }
     }
   end
@@ -70,16 +74,18 @@ describe Dude::Silo::Exact do
       expect { sut.verify!('fork', 'oak ⑂ sprout') }.not_to raise_error
     end
 
-    it 'passes a live fork by its full name' do
-      expect { sut.verify!('fork', 'oak ⑂ bloom') }.not_to raise_error
+    it 'aborts a live fork with no row by its full name' do
+      expect { sut.verify!('fork', 'oak ⑂ bloom') }
+        .to raise_error(SystemExit, 'no fork named oak ⑂ bloom')
     end
 
     it 'passes a fork by its suffix' do
       expect { sut.verify!('fork', 'sprig') }.not_to raise_error
     end
 
-    it 'passes a live fork by its suffix' do
-      expect { sut.verify!('fork', 'bloom') }.not_to raise_error
+    it 'aborts a live fork with no row by its suffix' do
+      expect { sut.verify!('fork', 'bloom') }
+        .to raise_error(SystemExit, 'no fork named bloom')
     end
 
     it 'aborts a suffix that is only a silo name' do

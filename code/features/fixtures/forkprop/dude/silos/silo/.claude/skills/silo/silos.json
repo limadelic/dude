@@ -1,0 +1,31 @@
+{
+  "silos": {
+    "otter": {
+      "id": "7f1a2b3c-3001-4000-8000-000000003001",
+      "emoji": "🦦",
+      "dom": "fig",
+      "type": "solo"
+    },
+    "otter ⑂ feat": {
+      "id": "7f1a2b3c-3002-4000-8000-000000003002",
+      "emoji": "🌾",
+      "dom": "fig",
+      "fork": "feat",
+      "parent": "otter"
+    },
+    "reed": {
+      "id": "7f1a2b3c-3003-4000-8000-000000003003",
+      "emoji": "🪷",
+      "dom": "fig",
+      "type": "solo"
+    },
+    "reed ⑂ dew": {
+      "id": "7f1a2b3c-3004-4000-8000-000000003004",
+      "emoji": "🌿",
+      "dom": "fig"
+    }
+  },
+  "doms": {
+    "fig": { "label": "fig", "path": "~/fig", "don": "otter" }
+  }
+}

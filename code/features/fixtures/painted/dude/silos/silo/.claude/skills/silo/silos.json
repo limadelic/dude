@@ -28,12 +28,14 @@
       "id": "5e7c0a10-0105-4000-8000-000000000105",
       "emoji": "🌱",
       "dom": "plum",
+      "fork": "tern",
       "parent": "plum.finch"
     },
     "fig.finch ⑂ egret": {
       "id": "5e7c0a10-0106-4000-8000-000000000106",
       "emoji": "🌿",
       "dom": "fig",
+      "fork": "egret",
       "parent": "fig.finch"
     },
     "fig.lark": {
@@ -46,6 +48,7 @@
       "id": "5e7c0a10-0108-4000-8000-000000000108",
       "emoji": "🍂",
       "dom": "plum",
+      "fork": "moth",
       "parent": "plum.wren"
     }
   },

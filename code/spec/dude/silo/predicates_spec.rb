@@ -10,8 +10,12 @@ describe Dude::Silo::Predicates do
       'pine.kent' => { 'dom' => 'pine', 'type' => 'idol' },
       'pine.dash' => { 'dom' => 'pine', 'type' => 'core' },
       'oak' => { 'dom' => 'oak', 'type' => 'core' },
-      'oak ⑂ sprout' => { 'dom' => 'oak', 'parent' => 'oak' },
-      'pine.kent ⑂ live' => { 'dom' => 'pine', 'parent' => 'pine.kent' }
+      'oak ⑂ sprout' => {
+        'dom' => 'oak', 'parent' => 'oak', 'fork' => 'sprout'
+      },
+      'pine.kent ⑂ live' => {
+        'dom' => 'pine', 'parent' => 'pine.kent', 'fork' => 'live'
+      }
     }
   end
   let(:type) { nil }
@@ -107,6 +111,13 @@ describe Dude::Silo::Predicates do
 
     context 'with two fork suffixes as groups' do
       let(:groups) { %w[sprout live] }
+      let(:roster) do
+        super().merge(
+          'pine.moss ⑂ live' => {
+            'dom' => 'pine', 'parent' => 'pine.moss', 'fork' => 'live'
+          }
+        )
+      end
 
       it 'keeps a fork with either suffix' do
         expect(kept.call('pine.moss ⑂ live', 'pine')).to be true

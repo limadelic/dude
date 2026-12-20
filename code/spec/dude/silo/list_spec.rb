@@ -27,7 +27,9 @@ describe Dude::Silo::List do
     {
       'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' },
       'beta.two' => { 'dom' => 'beta', 'type' => 'core' },
-      'alpha.one ⑂ fork' => { 'dom' => 'alpha', 'parent' => 'alpha.one' }
+      'alpha.one ⑂ fork' => {
+        'dom' => 'alpha', 'parent' => 'alpha.one', 'fork' => 'fork'
+      }
     }
   end
   let(:dom_of) do
@@ -150,7 +152,9 @@ describe Dude::Silo::List do
 
     context 'when the roster holds a dom with only a gone fork' do
       let(:roster) do
-        super().merge('echo ⑂ x' => { 'dom' => 'echo', 'parent' => 'echo' })
+        super().merge(
+          'echo ⑂ x' => { 'dom' => 'echo', 'parent' => 'echo', 'fork' => 'x' }
+        )
       end
 
       it 'leaves out the gone fork' do
@@ -173,7 +177,9 @@ describe Dude::Silo::List do
       let(:live) { [] }
       let(:roster) do
         {
-          'delta ⑂ x' => { 'dom' => 'delta', 'parent' => 'delta' },
+          'delta ⑂ x' => {
+            'dom' => 'delta', 'parent' => 'delta', 'fork' => 'x'
+          },
           'beta.two' => { 'dom' => 'beta', 'type' => 'core' },
           'delta.k' => { 'dom' => 'delta', 'type' => 'core' }
         }
@@ -259,7 +265,7 @@ describe Dude::Silo::List do
 
     context 'when a gone fork sits between two live rows' do
       let(:roster) do
-        { 'b ⑂ z' => { 'dom' => 'alpha', 'parent' => 'b' } }
+        { 'b ⑂ z' => { 'dom' => 'alpha', 'parent' => 'b', 'fork' => 'z' } }
       end
       let(:live) do
         [
@@ -327,8 +333,8 @@ describe Dude::Silo::List do
       expect(lines).to include('  alpha.one ⑂ fork')
     end
 
-    it 'prints a live fork not in the roster bold' do
-      expect(lines).to include("  \e[1mbeta ⑂ y\e[0m")
+    it 'leaves out a live name with the mark and no roster row' do
+      expect(lines).not_to include("  \e[1mbeta ⑂ y\e[0m")
     end
 
     it 'leaves out a silo with no type' do
@@ -376,7 +382,9 @@ describe Dude::Silo::List do
     let(:roster) do
       super().merge(
         'beta.idol' => { 'dom' => 'beta', 'type' => 'idol' },
-        'beta.idol ⑂ kid' => { 'dom' => 'beta', 'parent' => 'beta.idol' }
+        'beta.idol ⑂ kid' => {
+          'dom' => 'beta', 'parent' => 'beta.idol', 'fork' => 'kid'
+        }
       )
     end
     let(:dom_of) { super().merge('beta.idol ⑂ kid' => 'beta') }
@@ -403,9 +411,13 @@ describe Dude::Silo::List do
     let(:roster) do
       super().merge(
         'beta.kent' => { 'dom' => 'beta', 'type' => 'idol' },
-        'beta.kent ⑂ kid' => { 'dom' => 'beta', 'parent' => 'beta.kent' },
+        'beta.kent ⑂ kid' => {
+          'dom' => 'beta', 'parent' => 'beta.kent', 'fork' => 'kid'
+        },
         'beta.dash' => { 'dom' => 'beta', 'type' => 'idol' },
-        'beta.dash ⑂ spark' => { 'dom' => 'beta', 'parent' => 'beta.dash' }
+        'beta.dash ⑂ spark' => {
+          'dom' => 'beta', 'parent' => 'beta.dash', 'fork' => 'spark'
+        }
       )
     end
     let(:dom_of) do
@@ -470,8 +482,12 @@ describe Dude::Silo::List do
     context 'when the roster holds a gone fork of each dom' do
       let(:roster) do
         super().merge(
-          'alpha ⑂ gone' => { 'dom' => 'alpha', 'parent' => 'alpha' },
-          'beta ⑂ gone' => { 'dom' => 'beta', 'parent' => 'beta' }
+          'alpha ⑂ gone' => {
+            'dom' => 'alpha', 'parent' => 'alpha', 'fork' => 'gone'
+          },
+          'beta ⑂ gone' => {
+            'dom' => 'beta', 'parent' => 'beta', 'fork' => 'gone'
+          }
         )
       end
       let(:view) do
@@ -620,9 +636,13 @@ describe Dude::Silo::List do
     let(:roster) do
       {
         'oak.kent' => { 'dom' => 'oak', 'type' => 'idol' },
-        'oak.kent ⑂ fern' => { 'dom' => 'oak', 'parent' => 'oak.kent' },
+        'oak.kent ⑂ fern' => {
+          'dom' => 'oak', 'parent' => 'oak.kent', 'fork' => 'fern'
+        },
         'oak.wren' => { 'dom' => 'oak', 'type' => 'core' },
-        'oak.wren ⑂ gone' => { 'dom' => 'oak', 'parent' => 'oak.wren' },
+        'oak.wren ⑂ gone' => {
+          'dom' => 'oak', 'parent' => 'oak.wren', 'fork' => 'gone'
+        },
         'oak.raw' => { 'dom' => 'oak' },
         'pine.moth' => { 'dom' => 'pine', 'type' => 'idol' }
       }
@@ -788,7 +808,9 @@ describe Dude::Silo::List do
     context 'when the don is a gone fork' do
       let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
       let(:roster) do
-        super().merge('beta.two' => { 'dom' => 'beta', 'parent' => 'beta' })
+        super().merge(
+          'beta.two' => { 'dom' => 'beta', 'parent' => 'beta', 'fork' => 'two' }
+        )
       end
 
       it 'prints no line for that dom' do

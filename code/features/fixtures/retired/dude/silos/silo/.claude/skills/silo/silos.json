@@ -32,6 +32,7 @@
       "id": "7f1a2b04-1000-4000-8000-000000001000",
       "emoji": "🪨",
       "dom": "plum",
+      "fork": "dew",
       "parent": "heron",
       "home": "$HOME/plum/.claude/silos/heron"
     },
@@ -39,6 +40,7 @@
       "id": "7f1a2b05-1000-4000-8000-000000001000",
       "emoji": "🪨",
       "dom": "plum",
+      "fork": "mist",
       "parent": "heron",
       "home": "$HOME/plum/.claude/silos/heron"
     },

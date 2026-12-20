@@ -16,9 +16,12 @@ describe Dude::Silo::Rename do
   let(:rows) do
     {
       'otter' => { 'id' => 'o1', 'dom' => 'fig', 'home' => home },
-      'otter ⑂ dew' => { 'id' => 'd1', 'dom' => 'fig', 'parent' => 'otter' },
+      'otter ⑂ dew' => {
+        'id' => 'd1', 'dom' => 'fig', 'parent' => 'otter', 'fork' => 'dew'
+      },
       'otter ⑂ heron' => {
-        'id' => 'h1', 'dom' => 'fig', 'parent' => 'otter', 'removed' => true
+        'id' => 'h1', 'dom' => 'fig', 'parent' => 'otter', 'fork' => 'heron',
+        'removed' => true
       }
     }
   end
@@ -129,6 +132,43 @@ describe Dude::Silo::Rename do
           [[:session, 'd1', 'otter ⑂ fog'], :roster, :folder]
         )
       end
+    end
+
+    context 'when a fork has a name without the mark' do
+      let(:rows) do
+        super().merge(
+          'plum' => {
+            'id' => 'p1', 'dom' => 'fig', 'parent' => 'otter', 'fork' => 'plum'
+          }
+        )
+      end
+      let(:names) { super().merge('plum' => 'plum') }
+
+      before { session_for('p1', 'plum') }
+
+      it 'keeps its name and renames its session, then the roster' do
+        sut.call
+        expect(calls).to eq(
+          [
+            [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
+            [:session, 'h1', 'wren ⑂ heron'], [:session, 'p1', 'plum'],
+            [:session, 'c1', 'wren ⑂ crow'], :roster, :folder
+          ]
+        )
+      end
+    end
+
+    context 'when the new name is the name of the silo' do
+      let(:new_name) { 'otter' }
+      let(:names) do
+        {
+          'otter' => 'otter', 'otter ⑂ dew' => 'otter ⑂ dew',
+          'otter ⑂ heron' => 'otter ⑂ heron', 'otter ⑂ crow' => 'otter ⑂ crow'
+        }
+      end
+      let(:taken) { 'otter' }
+
+      it_behaves_like 'a name that is taken'
     end
 
     context 'when the silo has no home' do
