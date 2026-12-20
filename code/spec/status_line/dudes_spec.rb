@@ -1,6 +1,7 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/dudes'
 require_relative '../examples/shared'
+require 'json'
 
 describe Dude::StatusLine::Dudes do
   include RR::DSL
@@ -177,67 +178,70 @@ describe Dude::StatusLine::Dudes do
     end
   end
 
-  describe '#write_status' do
-    let(:status_file) { '/tmp/status.json' }
-    let(:dudes_data) { [] }
+  describe '#tick' do
+    let(:dude_dir) { '/fixture/dude' }
+    let(:stored_status) { {} }
+    let(:context_pct) { 25 }
 
     before do
+      stub(Dude::StatusLine::StatusFile).load(dude_dir) { stored_status.dup }
+      stub(Dude::StatusLine::StatusFile).save(anything, anything)
       stub(Dir).exist?(dude_dir) { true }
-      stub(JSON).load_file(status_file) { {} }
+    end
+
+    context 'without a stored base' do
+      it 'stores the current usage as the base' do
+        mock(Dude::StatusLine::StatusFile)
+          .save(dude_dir, { 'base' => 25, 'color' => 'green' })
+        sut.tick
+      end
+
+      it 'returns the current usage as the base' do
+        expect(sut.tick).to eq(25)
+      end
+    end
+
+    context 'with a stored base' do
+      let(:stored_status) { { 'base' => 10 } }
+      let(:context_pct) { 60 }
+
+      it 'keeps the stored base while the usage changes' do
+        mock(Dude::StatusLine::StatusFile)
+          .save(dude_dir, { 'base' => 10, 'color' => 'yellow' })
+        sut.tick
+      end
+
+      it 'returns the stored base' do
+        expect(sut.tick).to eq(10)
+      end
+    end
+
+    context 'when the dude dir is missing' do
+      before { stub(Dir).exist?(dude_dir) { false } }
+
+      it 'writes no status' do
+        dont_allow(Dude::StatusLine::StatusFile).save(anything, anything)
+        sut.tick
+      end
+
+      it 'returns the current usage as the base' do
+        expect(sut.tick).to eq(25)
+      end
     end
 
     context 'context color' do
-      context 'at 0%' do
-        let(:context_pct) { 0 }
+      [
+        [0, 'green'], [32, 'green'], [33, 'yellow'],
+        [66, 'yellow'], [67, 'red'], [100, 'red']
+      ].each do |pct, color|
+        context "at #{pct}%" do
+          let(:context_pct) { pct }
 
-        it 'writes green' do
-          mock(File).write(status_file, /green/)
-          sut.write_status
-        end
-      end
-
-      context 'at 32%' do
-        let(:context_pct) { 32 }
-
-        it 'writes green' do
-          mock(File).write(status_file, /green/)
-          sut.write_status
-        end
-      end
-
-      context 'at 33%' do
-        let(:context_pct) { 33 }
-
-        it 'writes yellow' do
-          mock(File).write(status_file, /yellow/)
-          sut.write_status
-        end
-      end
-
-      context 'at 66%' do
-        let(:context_pct) { 66 }
-
-        it 'writes yellow' do
-          mock(File).write(status_file, /yellow/)
-          sut.write_status
-        end
-      end
-
-      context 'at 67%' do
-        let(:context_pct) { 67 }
-
-        it 'writes red' do
-          mock(File).write(status_file, /red/)
-          sut.write_status
-        end
-      end
-
-      context 'at 100%' do
-        let(:context_pct) { 100 }
-
-        it 'writes red' do
-          mock(File).write(status_file, /red/)
-          sut.write_status
+          it "stores #{color}" do
+            mock(Dude::StatusLine::StatusFile)
+              .save(dude_dir, { 'base' => pct, 'color' => color })
+            sut.tick
+          end
         end
       end
     end

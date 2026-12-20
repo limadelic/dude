@@ -12,7 +12,7 @@ describe 'Runner spend_section integration' do
 
   before do
     stub(Dude::StatusLine::Dudes).new(anything, anything, anything, anything) { dudes_instance }
-    stub(dudes_instance).write_status { nil }
+    stub(dudes_instance).tick { 0 }
     stub(dudes_instance).to_s { '' }
     stub(Dude::Pomo::Pomo).new { Object.new }
     stub(Dude::StatusLine::Models).new(anything, anything) { models_instance }

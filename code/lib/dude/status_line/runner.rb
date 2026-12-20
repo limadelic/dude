@@ -5,7 +5,6 @@ require_relative '../pomo/pomo'
 require_relative '../dudes/dudes'
 require_relative 'context'
 require_relative 'context_percentage'
-require_relative 'context_base'
 require_relative 'models'
 require_relative 'account'
 require_relative 'dudes'
@@ -30,7 +29,8 @@ module Dude
       end
 
       def run
-        puts build_status_line(create_dudes_instance.tap(&:write_status))
+        dudes = create_dudes_instance
+        puts build_status_line(dudes, dudes.tick)
       rescue StandardError => e
         handle_error(e)
       end
@@ -61,10 +61,10 @@ module Dude
         @context_percentage ||= Dude::StatusLine::ContextPercentage.new(@session).value
       end
 
-      def build_status_line(dudes_instance)
+      def build_status_line(dudes_instance, base_pct)
         sections = SectionBuilder.new(
           @session, @activity,
-          context_percentage
+          context_percentage, base_pct
         ).build
         [*sections.compact, dudes_instance.to_s].compact.join(' ')
       end
@@ -75,10 +75,11 @@ module Dude
     end
 
     class SectionBuilder
-      def initialize(session, activity, context_pct)
+      def initialize(session, activity, context_pct, base_pct)
         @session = session
         @activity = activity
         @context_pct = context_pct
+        @base_pct = base_pct
       end
 
       def build
@@ -106,8 +107,7 @@ module Dude
       end
 
       def context_section
-        base_pct = Dude::StatusLine::ContextBase.new(@session).percentage
-        Dude::StatusLine::Context.new(@context_pct, base_pct).to_s
+        Dude::StatusLine::Context.new(@context_pct, @base_pct).to_s
       end
 
       def pomo_section

@@ -1,7 +1,6 @@
 require 'json'
 require 'tmpdir'
 require_relative '../../lib/cuke/status_line'
-require_relative '../../lib/dude/status_line/context_base_cache'
 require_relative '../../lib/cuke/dude'
 require_relative '../../lib/dude/status_line/format'
 require_relative '../../lib/dude/status_line/anthropic_token'
@@ -15,6 +14,7 @@ World(StatusLineHelpers)
 Before('@status_line') do
   @real_home = ENV['HOME']
   ENV['HOME'] = Dir.mktmpdir('status_line_home')
+  @status_dir = Dir.mktmpdir('status_line_cwd')
   Cuke::StatusLine.world = self
 end
 
@@ -33,9 +33,8 @@ Given('{int}% context usage') do |percent|
 end
 
 Given('a context base of {int}%') do |percent|
-  Dude::StatusLine::ContextBaseCache.new.store(
-    Cuke::StatusLine::SESSION_ID,
-    percent
+  File.write(
+    File.join(@status_dir, 'status.json'), JSON.generate('base' => percent)
   )
 end
 

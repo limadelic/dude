@@ -16,7 +16,9 @@ module Cuke
     end
 
     def self.snap(section_name, expected, color)
-      output = world.dude('status_line', stdin: world.status_json).strip
+      output = world.dude(
+        'status_line', stdin: world.status_json, chdir: world.status_dir
+      ).strip
       check(Cuke::StatusLineResult.new(output)[section_name], expected, color)
     end
 
@@ -41,7 +43,7 @@ module Cuke
     end
 
     def self.fetch_and_check(section_name, expected, color)
-      output = world.dude('status_line').strip
+      output = world.dude('status_line', chdir: world.status_dir).strip
       check(Cuke::StatusLineResult.new(output)[section_name], expected, color)
       true
     end
@@ -62,6 +64,10 @@ module Cuke
       bg_code = ::Dude::StatusLine::Format::COLORS[:"bg_#{color}"]
       has_color = section.raw.include?(fg_code) || section.raw.include?(bg_code)
       raise "Expected color #{color} in output" unless has_color
+    end
+
+    def status_dir
+      @status_dir
     end
 
     def status_json

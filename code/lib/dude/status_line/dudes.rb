@@ -1,5 +1,6 @@
 require 'json'
 require_relative 'format'
+require_relative 'status_file'
 
 module Dude
   module StatusLine
@@ -19,13 +20,12 @@ module Dude
         @dudes.map { |dude| render_dude(dude) }.join(' ')
       end
 
-      def write_status
-        return unless Dir.exist?(@dude_dir)
-
-        status_file = File.join(@dude_dir, 'status.json')
-        status = load_status(status_file)
+      def tick
+        status = StatusFile.load(@dude_dir)
+        status['base'] ||= @context_percentage
         status['color'] = color_name_for_percentage(@context_percentage)
-        File.write(status_file, JSON.generate(status))
+        StatusFile.save(@dude_dir, status) if Dir.exist?(@dude_dir)
+        status['base']
       end
 
       private
@@ -48,12 +48,6 @@ module Dude
         when 33..66 then 'yellow'
         else 'red'
         end
-      end
-
-      def load_status(status_file)
-        return {} unless File.exist?(status_file)
-
-        JSON.load_file(status_file) rescue {}
       end
     end
   end

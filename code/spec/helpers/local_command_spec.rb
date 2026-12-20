@@ -239,49 +239,72 @@ describe Dude::Helpers::LocalCommand do
     end
   end
 
-  context 'when the hook source resets the context base' do
-    let(:base) { Dude::StatusLine::ContextBaseCache.new }
+  context 'when the hook source starts a new context' do
+    let(:status) { { 'base' => 80, 'color' => 'red' } }
 
-    around do |example|
-      Dir.mktmpdir do |dir|
-        home = ENV['HOME']
-        ENV['HOME'] = dir
-        begin
-          example.run
-        ensure
-          ENV['HOME'] = home
-        end
-      end
+    let(:saves) { [] }
+
+    before do
+      stub(Dude::StatusLine::StatusFile).load(anything) { status.dup }
+      stub(Dude::StatusLine::StatusFile)
+        .save(anything, anything) { |_dir, saved| saves << saved }
     end
 
-    before { base.store('sid', 80) }
-
     def run_source(source)
-      input = { 'session_id' => 'sid', 'cwd' => Dir.home, 'source' => source }
       with_home({}) do
-        stub(STDIN).read { JSON.generate(input) }
+        stub(STDIN).read { JSON.generate(hook_input(source)) }
         sut.line
       end
     end
 
+    def hook_input(source)
+      { 'session_id' => 'sid', 'cwd' => Dir.home, 'source' => source }
+    end
+
     context 'when the source is compact' do
-      it 'clears the base of the session' do
+      it 'removes the base and keeps the color' do
+        mock(Dude::StatusLine::StatusFile).save(anything, { 'color' => 'red' })
         run_source('compact')
-        expect(base.base('sid')).to be_nil
       end
     end
 
-    context 'when the source is startup' do
-      it 'keeps the base of the session' do
-        run_source('startup')
-        expect(base.base('sid')).to eq(80)
+    context 'when the source is compact and the status is empty' do
+      let(:status) { {} }
+      let(:asks) { Object.new }
+
+      before do
+        stub(Dude::Local::Asks).new { asks }
+        stub(asks).call { 'restore text' }
+      end
+
+      it 'still prints its output' do
+        expect { run_source('compact') }.to output(/restore text/).to_stdout
+      end
+    end
+
+    context 'when the source is compact and there is no status file' do
+      let(:status) { {} }
+
+      it 'writes no status file' do
+        run_source('compact')
+        expect(saves).to be_empty
+      end
+    end
+
+    %w[startup clear].each do |source|
+      context "when the source is #{source}" do
+        it 'removes the base and keeps the color' do
+          mock(Dude::StatusLine::StatusFile)
+            .save(anything, { 'color' => 'red' })
+          run_source(source)
+        end
       end
     end
 
     context 'when the source is resume' do
-      it 'keeps the base of the session' do
+      it 'keeps the base' do
         run_source('resume')
-        expect(base.base('sid')).to eq(80)
+        expect(saves).to be_empty
       end
     end
   end
