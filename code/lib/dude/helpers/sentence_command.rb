@@ -1,7 +1,6 @@
 require_relative '../sentence'
 require_relative '../dom/unknown'
 require_relative '../commands'
-require_relative 'doms_command'
 require_relative 'usage'
 
 module Dude
@@ -16,7 +15,7 @@ module Dude
       end
 
       def call
-        return DomsCommand.new(@words, @registry).call if doms?
+        return usage if list_only_elsewhere?
         return usage unless Commands::COMMANDS.key?(@sentence.command)
 
         Commands::COMMANDS[@sentence.command].new(@words, @registry).call
@@ -26,8 +25,8 @@ module Dude
 
       private
 
-      def doms?
-        @sentence.terms.any? { |term| term.kind == 'doms' }
+      def list_only_elsewhere?
+        @sentence.list_only? && @sentence.command != Commands::LIST
       end
     end
   end

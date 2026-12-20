@@ -17,8 +17,8 @@ module Dude
       end
 
       def call
+        return view.new(@words, @registry).call if view?
         return @lists.list if @lists.listed?
-        return Filters::VIEWS[single.kind].new(@words, @registry).call if view?
 
         Selection.new(@words, @registry, renderer: Dude::Silo::List).call
       end
@@ -26,8 +26,12 @@ module Dude
       private
 
       def view?
-        single && Filters::VIEWS.key?(single.kind)
+        view_term && Filters::VIEWS.key?(view_term.kind)
       end
+
+      def view = Filters::VIEWS[view_term.kind]
+
+      def view_term = @sentence.list_only_term || single
 
       def single
         terms = @sentence.terms

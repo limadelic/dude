@@ -10,8 +10,11 @@ module Dude
 
     VIEWS = Table.new(
       'silo' => 'helpers/check_view',
-      'don' => 'helpers/don_view'
+      'don' => 'helpers/don_view',
+      'doms' => 'helpers/doms_command'
     )
+
+    LIST_ONLY = %w[doms]
 
     def self.sources
       Hash.new { |hash, word| hash[word] = SETS[word].new }

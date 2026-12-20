@@ -1,5 +1,8 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/show_command'
+require_relative '../../lib/dude/helpers/doms_command'
+require_relative '../../lib/dude/helpers/check_view'
+require_relative '../../lib/dude/helpers/don_view'
 
 describe Dude::Helpers::ShowCommand do
   include RR::DSL
@@ -83,6 +86,35 @@ describe Dude::Helpers::ShowCommand do
       end
 
       it 'calls the check of the silo' do
+        mock(view).call
+        sut.call
+      end
+    end
+
+    context 'when doms is the only filter' do
+      let(:words) { %w[doms] }
+      let(:view) { Object.new }
+
+      before do
+        stub(Dude::Helpers::DomsCommand).new(words, registry) { view }
+      end
+
+      it 'calls the doms view' do
+        mock(view).call
+        sut.call
+      end
+    end
+
+    context 'when doms is with a nags list' do
+      let(:words) { %w[doms nags] }
+      let(:view) { Object.new }
+
+      before do
+        stub(lists).listed? { true }
+        stub(Dude::Helpers::DomsCommand).new(words, registry) { view }
+      end
+
+      it 'calls the doms view before the list' do
         mock(view).call
         sut.call
       end

@@ -42,25 +42,15 @@ describe Dude::Helpers::SentenceCommand do
   let(:registry) { Object.new }
   let(:actions) { Dude::Commands::COMMANDS }
 
-  describe 'doms' do
+  describe 'list only' do
     let(:words) { %w[doms] }
-    let(:doms) { Object.new }
+    let(:list) { Object.new }
 
-    before { stub(Dude::Helpers::DomsCommand).new(words, registry) { doms } }
+    before { stub(Dude::Helpers::ShowCommand).new(words, registry) { list } }
 
-    it 'calls the doms command' do
-      mock(doms).call
+    it 'sends the list to the list command' do
+      mock(list).call
       sut.call
-    end
-
-    context 'when the doms command exits 1' do
-      before { stub(doms).call { exit 1 } }
-
-      it 'exits 1' do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end
     end
   end
 
@@ -125,7 +115,9 @@ describe Dude::Helpers::SentenceCommand do
 
     [
       %w[silos color gren],
-      %w[silo otter color gren]
+      %w[silo otter color gren],
+      %w[doms off],
+      %w[doms dom fig off]
     ].each do |sentence|
       context "when the sentence is #{sentence.join(' ')}" do
         let(:words) { sentence }
