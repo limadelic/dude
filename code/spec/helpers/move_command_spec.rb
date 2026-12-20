@@ -35,6 +35,7 @@ describe Dude::Helpers::MoveCommand do
     stub(registry).doms { doms }
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).verify!
+    stub(store).known? { |name| doms.key?(name) }
     stub(Dude::Silo::Roster).new { writer }
     stub(writer).move { |_, name, dom| calls << [:roster, name, dom] }
     stub(Dude::Dom::Move).new { |dom, name| calls << [:move, name, dom] && mover }
@@ -164,15 +165,18 @@ describe Dude::Helpers::MoveCommand do
       end
     end
 
-    context 'when the dom is unknown' do
-      let(:words) { %w[silo wren mv gecko] }
+    context 'when the word is not a dom' do
+      let(:words) { %w[silo wren mv ferret] }
+      let(:renamer) { Object.new }
 
-      before { stub(store).verify! { abort 'unknown dom: gecko' } }
+      before do
+        stub(Dude::Silo::Rename).new(silos, 'ferret', registry) { renamer }
+        stub(renamer).call { calls << :rename }
+      end
 
-      it 'aborts before anything moves' do
-        expect { expect { sut.call }.to raise_error(SystemExit) }
-          .to output("unknown dom: gecko\n").to_stderr
-        expect(calls).to eq([])
+      it 'renames the set and moves nothing' do
+        sut.call
+        expect(calls).to eq([:rename])
       end
     end
 
@@ -185,6 +189,24 @@ describe Dude::Helpers::MoveCommand do
         expect { expect { sut.call }.to raise_error(SystemExit) }
           .to output("unknown dom: gecko\n").to_stderr
         expect(calls).to eq([])
+      end
+
+      it 'renames nothing' do
+        dont_allow(Dude::Silo::Rename).new
+        expect { expect { sut.call }.to raise_error(SystemExit) }
+          .to output.to_stderr
+      end
+    end
+
+    context 'when the word dom has no dom after it' do
+      let(:words) { %w[silo wren mv dom] }
+
+      before { stub(store).verify!('') { abort 'unknown dom: ' } }
+
+      it 'renames nothing' do
+        dont_allow(Dude::Silo::Rename).new
+        expect { expect { sut.call }.to raise_error(SystemExit) }
+          .to output.to_stderr
       end
     end
   end

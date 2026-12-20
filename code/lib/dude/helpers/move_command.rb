@@ -2,6 +2,7 @@ require_relative '../dom/move'
 require_relative '../dom/sort'
 require_relative '../dom/store'
 require_relative '../sentence'
+require_relative '../silo/rename'
 require_relative '../silo/roster'
 require_relative 'targets'
 
@@ -11,10 +12,13 @@ module Dude
       def initialize(words, registry)
         @words = words
         @registry = registry
-        @dom = target(Dude::Sentence.new(words).words)
+        @typed = Dude::Sentence.new(words).words
+        @dom = target(@typed)
       end
 
       def call
+        return rename unless dom?
+
         Dude::Dom::Store.new(@registry).verify!(@dom)
         moved = Targets.new(@words, @registry).call.select { |silo| move(silo) }
         Dude::Dom::Sort.new(@dom).call if moved.any?
@@ -22,8 +26,17 @@ module Dude
 
       private
 
+      def dom?
+        @typed.first == 'dom' || Dude::Dom::Store.new(@registry).known?(@dom)
+      end
+
+      def rename
+        silos = Targets.new(@words, @registry).call
+        Dude::Silo::Rename.new(silos, @dom, @registry).call
+      end
+
       def target(words)
-        return words.join(' ') unless words.first == 'dom' && words.size > 1
+        return words.join(' ') unless words.first == 'dom'
 
         words.drop(1).map { |word| word == 'fork' ? '⑂' : word }.join(' ')
       end

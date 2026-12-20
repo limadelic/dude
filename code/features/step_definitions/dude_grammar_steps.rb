@@ -2,6 +2,7 @@ require 'open3'
 require_relative '../support/compact_write'
 require_relative '../support/dude_grammar'
 require_relative '../support/folder_run'
+require_relative '../support/home_check'
 require_relative '../support/history_check'
 require_relative '../support/number_check'
 require_relative '../support/order_check'
@@ -19,6 +20,7 @@ World(PlaceCheck)
 World(ScreenText)
 World(SentenceCheck)
 World(FolderRun)
+World(HomeCheck)
 World(HistoryCheck)
 
 When(/^the model replies$/) do |table|
@@ -75,7 +77,7 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
 end
 
 HOME_ROSTERS = %w[
-  folders linked stops checked moving merging retired switched sorting
+  folders linked stops checked moving merging retired switched sorting renaming
 ]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
@@ -95,6 +97,10 @@ end
 
 Then(/^the session of "([^"]+)" is in the folder "([^"]+)"$/) do |name, folder|
   in_folder(name, folder)
+end
+
+Then(/^these files are in the home$/) do |table|
+  files_in_home(table)
 end
 
 Then(/^these sentences read as$/) do |table|

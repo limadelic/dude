@@ -1,4 +1,5 @@
 require_relative 'home'
+require_relative 'name_taken'
 require_relative 'roster'
 require_relative 'start'
 require_relative 'transcript_wait'
@@ -27,12 +28,8 @@ module Dude
       private
 
       def taken?
-        @registry.roster.key?(@name) || @registry.removed.include?(@name) ||
-          live? || File.exist?(home.path)
-      end
-
-      def live?
-        Loops::Agents.new.rows('--all').any? { |row| row['name'] == @name }
+        rows = Loops::Agents.new.rows('--all')
+        NameTaken.new(@name, @registry, rows).call || File.exist?(home.path)
       end
 
       def make

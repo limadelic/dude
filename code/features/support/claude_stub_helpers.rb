@@ -21,7 +21,12 @@ module ClaudeStubHelpers
     write_bin('bg.sh', bg_stub, 0o755)
     write_bin('stop.rb', stop_stub, 0o755)
     write_bin('respawn.rb', respawn_stub, 0o755)
+    write_tools
+  end
+
+  def write_tools
     write_bin('claude', claude_stub, 0o755)
+    write_bin('live.rb', live_stub, 0o755)
   end
 
   def write_bin(file, text, mode = 0o644)
@@ -36,16 +41,33 @@ module ClaudeStubHelpers
   end
 
   def claude_stub
+    live = File.join(@bin, 'live.rb')
     <<~SH
       #!/bin/sh
       case "$*" in
-        "agents --all --json") cat '#{File.join(@bin, 'all.json')}' ;;
-        "agents --json") cat '#{File.join(@bin, 'live.json')}' ;;
+        "agents --all --json") '#{live}' '#{File.join(@bin, 'all.json')}' ;;
+        "agents --json") '#{live}' '#{File.join(@bin, 'live.json')}' ;;
         "stop "*) '#{File.join(@bin, 'stop.rb')}' "$@" ;;
         "respawn "*) '#{File.join(@bin, 'respawn.rb')}' "$@" ;;
         *--bg*) '#{File.join(@bin, 'bg.sh')}' "$@" ;;
         *) echo '[]' ;;
       esac
     SH
+  end
+
+  def live_stub
+    <<~RB
+      #!/usr/bin/env ruby
+      require 'json'
+      rows = JSON.parse(File.read(ARGV.fetch(0)))
+      files = Dir.glob('#{@home}/.claude/jobs/*/state.json')
+      jobs = files.map { |f| JSON.parse(File.read(f)) }
+      rows.each do |row|
+        sid = row['sessionId']
+        job = sid && jobs.find { |j| j['sessionId'] == sid }
+        row['name'] = job['name'] if job && job['name']
+      end
+      puts JSON.generate(rows)
+    RB
   end
 end

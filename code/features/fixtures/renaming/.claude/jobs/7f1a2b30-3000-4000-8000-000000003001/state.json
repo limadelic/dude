@@ -1,0 +1,7 @@
+{
+  "name": "otter",
+  "sessionId": "7f1a2b30-3000-4000-8000-000000003001",
+  "state": "idle",
+  "cwd": "$HOME/fig/.claude/silos/otter",
+  "respawnFlags": ["--name", "otter", "--add-dir", "$HOME/fig/.claude/silos/otter", "--agent", "otter"]
+}
