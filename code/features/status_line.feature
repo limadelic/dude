@@ -8,11 +8,11 @@ Feature: Status line
     Examples:
       | percent | 🧠 bar       | color  |
       | 0       | 🧠 ░░░░░░░░░ | green  |
-      | 10      | 🧠 ▓░░░░░░░░ | green  |
-      | 50      | 🧠 ▓▓▓▓▓░░░░ | yellow |
-      | 90      | 🧠 ▓▓▓▓▓▓▓▓░ | red    |
+      | 10      | 🧠 █░░░░░░░░ | green  |
+      | 50      | 🧠 █████░░░░ | yellow |
+      | 90      | 🧠 ████████░ | red    |
 
-  Scenario: Context bar draws the base after a clear
+  Scenario: Context bar keeps the base of the session
     Given a context base of 10%
     And 90% context usage
     Then the "Context" section shows "🧠 █▓▓▓▓▓▓▓░" in red

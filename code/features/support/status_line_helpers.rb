@@ -27,11 +27,6 @@ module StatusLineHelpers
     File.write(@models_transcript, lines.join)
   end
 
-  def usage_line(percent)
-    usage = { input_tokens: percent * CONTEXT_TOKENS_PER_PERCENT }
-    JSON.generate(type: 'assistant', message: { usage: usage })
-  end
-
   def transcript_line(family, index)
     message = { id: "msg_#{family}_#{index}", model: MODEL_IDS[family] }
     "#{JSON.generate(message: message)}\n"

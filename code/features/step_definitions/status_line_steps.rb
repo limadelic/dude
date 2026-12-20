@@ -1,6 +1,7 @@
 require 'json'
 require 'tmpdir'
 require_relative '../../lib/cuke/status_line'
+require_relative '../../lib/dude/status_line/context_base_cache'
 require_relative '../../lib/cuke/dude'
 require_relative '../../lib/dude/status_line/format'
 require_relative '../../lib/dude/status_line/anthropic_token'
@@ -21,13 +22,6 @@ After('@status_line') do
   ENV['HOME'] = @real_home
 end
 
-CONTEXT_TOKENS_PER_PERCENT = 1_670
-BASE_BEFORE_CLEAR = 90
-CLEAR_LINE = JSON.generate(
-  type: 'user',
-  message: { role: 'user', content: '<command-name>/clear</command-name>' }
-)
-
 MODELS_PATTERN = Regexp.new(
   '^(\d+) haiku at \$(\d+), (\d+) sonnet at \$(\d+), ' \
   '(\d+) opus at (\d+)\$ requests$'
@@ -39,10 +33,10 @@ Given('{int}% context usage') do |percent|
 end
 
 Given('a context base of {int}%') do |percent|
-  path = File.join(ENV.fetch('HOME'), 'session.jsonl')
-  lines = [usage_line(BASE_BEFORE_CLEAR), CLEAR_LINE, usage_line(percent)]
-  File.write(path, lines.map { |line| "#{line}\n" }.join)
-  @context_transcript = path
+  Dude::StatusLine::ContextBaseCache.new.store(
+    Cuke::StatusLine::SESSION_ID,
+    percent
+  )
 end
 
 Given('the {word} model') do |model|

@@ -5,6 +5,7 @@ module Cuke
     end
 
     POLLS = %w[Dudes]
+    SESSION_ID = 'cuke-session'
 
     def self.verify(section_name, expected, color)
       if POLLS.include?(section_name)
@@ -64,9 +65,11 @@ module Cuke
     end
 
     def status_json
-      json = { context_window: { used_percentage: @context_percent } }
+      json = {
+        session_id: SESSION_ID,
+        context_window: { used_percentage: @context_percent }
+      }
       json[:model] = { id: @active_model } if @active_model
-      json[:transcript_path] = @context_transcript if @context_transcript
       json.to_json
     end
 

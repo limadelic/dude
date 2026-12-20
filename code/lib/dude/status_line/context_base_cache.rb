@@ -5,21 +5,31 @@ module Dude
   module StatusLine
     class ContextBaseCache
       LIMIT = 50
+      KEY = 'base'
 
-      def entry(transcript)
-        entries[transcript]
+      def base(session_id)
+        entry = entries[session_id]
+        entry[KEY] if valid?(entry)
       end
 
-      def store(transcript, entry)
-        current = entries
-        return if current[transcript] == entry
+      def store(session_id, base)
+        others = entries.except(session_id)
+        write(recent(others.merge(session_id => { KEY => base })))
+      rescue StandardError
+        nil
+      end
 
-        write(recent(current.except(transcript).merge(transcript => entry)))
+      def clear(session_id)
+        write(entries.except(session_id))
       rescue StandardError
         nil
       end
 
       private
+
+      def valid?(entry)
+        entry.is_a?(Hash) && entry.keys == [KEY] && entry[KEY].is_a?(Integer)
+      end
 
       def recent(data)
         data.to_a.last(LIMIT).to_h

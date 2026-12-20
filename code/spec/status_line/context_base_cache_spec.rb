@@ -13,12 +13,9 @@ describe Dude::StatusLine::ContextBaseCache do
   end
 
   let(:sut) { described_class.new }
-  let(:transcript) { '/made/up/session.jsonl' }
-  let(:entry) { { 'offset' => 120, 'base' => 83_500 } }
-  let(:other) { { 'offset' => 5, 'base' => nil } }
-  let(:fifty) do
-    (1..50).to_h { |number| ["session#{number}.jsonl", entry] }
-  end
+  let(:session_id) { 'S' }
+  let(:base) { { 'base' => 80 } }
+  let(:fifty) { (1..50).to_h { |number| ["session#{number}", base] } }
   let(:cache_path) { File.join(Dir.home, '.claude/dude/context_base.json') }
 
   def with_home
@@ -38,10 +35,10 @@ describe Dude::StatusLine::ContextBaseCache do
     JSON.parse(File.read(cache_path))
   end
 
-  describe '#entry' do
+  describe '#base' do
     context 'without a cache file' do
       it 'is nil' do
-        expect(sut.entry(transcript)).to be_nil
+        expect(sut.base(session_id)).to be_nil
       end
     end
 
@@ -49,50 +46,86 @@ describe Dude::StatusLine::ContextBaseCache do
       before { write_cache('{"broken') }
 
       it 'is nil' do
-        expect(sut.entry(transcript)).to be_nil
+        expect(sut.base(session_id)).to be_nil
       end
     end
 
-    context 'with a stored entry' do
-      before { write_cache(JSON.generate(transcript => entry)) }
+    context 'with a stored base' do
+      before { write_cache(JSON.generate(session_id => base)) }
 
-      it 'is the stored entry' do
-        expect(sut.entry(transcript)).to eq(entry)
+      it 'is the stored base' do
+        expect(sut.base(session_id)).to eq(80)
+      end
+    end
+
+    context 'with an old style entry' do
+      before do
+        write_cache(
+          JSON.generate(
+            session_id => {
+              'offset' => 5,
+              'base' => 80
+            }
+          )
+        )
+      end
+
+      it 'is nil' do
+        expect(sut.base(session_id)).to be_nil
+      end
+    end
+
+    context 'with an entry that has no base' do
+      before { write_cache(JSON.generate(session_id => { 'offset' => 5 })) }
+
+      it 'is nil' do
+        expect(sut.base(session_id)).to be_nil
+      end
+    end
+
+    context 'with a base that is text' do
+      before { write_cache(JSON.generate(session_id => { 'base' => '80' })) }
+
+      it 'is nil' do
+        expect(sut.base(session_id)).to be_nil
       end
     end
   end
 
   describe '#store' do
-    context 'with a new transcript' do
-      it 'writes the entry' do
-        sut.store(transcript, entry)
-        expect(stored).to eq(transcript => entry)
+    context 'with a new session' do
+      it 'writes the base of the session' do
+        sut.store(session_id, 80)
+        expect(stored).to eq(session_id => base)
       end
     end
 
-    context 'when the entry is unchanged' do
-      let(:pretty) { JSON.pretty_generate(transcript => entry) }
-
-      before { write_cache(pretty) }
-
-      it 'does not rewrite the cache file' do
-        sut.store(transcript, entry)
-        expect(File.read(cache_path)).to eq(pretty)
-      end
-    end
-
-    context 'when the cache holds 50 transcripts' do
+    context 'when the cache holds 50 sessions' do
       before { write_cache(JSON.generate(fifty)) }
 
-      it 'keeps the 50 most recent transcripts' do
-        sut.store(transcript, entry)
-        expect(stored.keys).to eq(fifty.keys.drop(1) + [transcript])
+      it 'keeps the 50 most recent sessions' do
+        sut.store('new', 80)
+        expect(stored.keys).to eq(fifty.keys.drop(1) + ['new'])
       end
 
-      it 'moves a transcript stored again to the end' do
-        sut.store('session1.jsonl', other)
+      it 'moves a session stored again to the end' do
+        sut.store('session1', 10)
         expect(stored.keys).to eq(fifty.keys.rotate)
       end
+    end
+  end
+
+  describe '#clear' do
+    before { write_cache(JSON.generate(session_id => base, 'other' => base)) }
+
+    it 'removes the base of the session' do
+      sut.clear(session_id)
+      expect(sut.base(session_id)).to be_nil
+    end
+
+    it 'keeps the base of other sessions' do
+      sut.clear(session_id)
+      expect(sut.base('other')).to eq(80)
     end
   end
 end

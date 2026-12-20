@@ -238,4 +238,51 @@ describe Dude::Helpers::LocalCommand do
       end
     end
   end
+
+  context 'when the hook source resets the context base' do
+    let(:base) { Dude::StatusLine::ContextBaseCache.new }
+
+    around do |example|
+      Dir.mktmpdir do |dir|
+        home = ENV['HOME']
+        ENV['HOME'] = dir
+        begin
+          example.run
+        ensure
+          ENV['HOME'] = home
+        end
+      end
+    end
+
+    before { base.store('sid', 80) }
+
+    def run_source(source)
+      input = { 'session_id' => 'sid', 'cwd' => Dir.home, 'source' => source }
+      with_home({}) do
+        stub(STDIN).read { JSON.generate(input) }
+        sut.line
+      end
+    end
+
+    context 'when the source is compact' do
+      it 'clears the base of the session' do
+        run_source('compact')
+        expect(base.base('sid')).to be_nil
+      end
+    end
+
+    context 'when the source is startup' do
+      it 'keeps the base of the session' do
+        run_source('startup')
+        expect(base.base('sid')).to eq(80)
+      end
+    end
+
+    context 'when the source is resume' do
+      it 'keeps the base of the session' do
+        run_source('resume')
+        expect(base.base('sid')).to eq(80)
+      end
+    end
+  end
 end

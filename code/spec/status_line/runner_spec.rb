@@ -134,11 +134,14 @@ describe Dude::StatusLine::Runner do
         }
       end
 
-      it 'renders 7 filled blocks from tokens (74%)' do
-        output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([▓░]+)/, 1]
+      before { stub(Dude::StatusLine::ContextBase).new { double(percentage: 30) } }
 
-        expect(bar_match.count('▓')).to eq(7)
+      it 'renders 3 base blocks and 4 total blocks from tokens (74%)' do
+        output = capture_output { sut.run }
+        bar_match = strip(output)[/🧠 ([█▓░]+)/, 1]
+
+        expect(bar_match.count('█')).to eq(3)
+        expect(bar_match.count('▓')).to eq(4)
       end
     end
 
@@ -151,11 +154,12 @@ describe Dude::StatusLine::Runner do
         }
       end
 
-      it 'renders 1 filled block from used_percentage (9%, min-fill)' do
+      it 'renders 1 base block and no total block (9%, min-fill)' do
         output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([▓░]+)/, 1]
+        bar_match = strip(output)[/🧠 ([█▓░]+)/, 1]
 
-        expect(bar_match.count('▓')).to eq(1)
+        expect(bar_match.count('█')).to eq(1)
+        expect(bar_match.count('▓')).to eq(0)
       end
     end
 
@@ -182,11 +186,12 @@ describe Dude::StatusLine::Runner do
         }
       end
 
-      it 'renders 1 filled block from fallback (9%, min-fill)' do
+      it 'renders 1 base block, no total from fallback (9%, min-fill)' do
         output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([▓░]+)/, 1]
+        bar_match = strip(output)[/🧠 ([█▓░]+)/, 1]
 
-        expect(bar_match.count('▓')).to eq(1)
+        expect(bar_match.count('█')).to eq(1)
+        expect(bar_match.count('▓')).to eq(0)
       end
     end
   end
@@ -242,7 +247,7 @@ describe Dude::StatusLine::Runner do
       it 'still renders context bar' do
         output = capture_output { sut.run }
 
-        expect(output).to include('▓')
+        expect(output).to include('█')
         expect(output).to include('🧠')
         expect(output).to include('🎭')
       end
@@ -466,7 +471,7 @@ describe Dude::StatusLine::Runner do
       output = capture_output { sut.run }
       colors = Dude::StatusLine::Format::COLORS
       expected_output = (
-        "#{colors[:yellow]}🧠 ▓▓▓▓░░░░░#{colors[:reset]} " \
+        "#{colors[:yellow]}🧠 ████░░░░░#{colors[:reset]} " \
         "#{colors[:green]}🌞 ████░░░░░#{colors[:reset]} " \
         "#{colors[:green]}🌛 █░░░░░░░░#{colors[:reset]} 🎭 \n"
       )

@@ -2,6 +2,7 @@ require_relative 'asks'
 require_relative 'block'
 require_relative 'merge'
 require_relative 'warnings'
+require_relative '../status_line/context_base_cache'
 
 module Dude
   module Local
@@ -35,6 +36,7 @@ module Dude
       end
 
       def compact
+        Dude::StatusLine::ContextBaseCache.new.clear(@input['session_id'])
         @merge = Merge.new(@input['transcript_path'])
         [
           @block.call(fix: true, merge: @merge), *@warnings.call,
