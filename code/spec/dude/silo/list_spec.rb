@@ -171,11 +171,5 @@ describe Dude::Silo::List do
           .to eq(["🐶 \e[9malpha\e[0m", "🌊 \e[9mdelta\e[0m"])
       end
     end
-
-    context 'when a dom name is given' do
-      it 'prints only that dom' do
-        expect(sut.dons('alpha')).to eq("🐶 \e[9malpha\e[0m")
-      end
-    end
   end
 end

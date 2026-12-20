@@ -1,6 +1,7 @@
 require 'tmpdir'
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/sun_band'
+require_relative '../helpers/fresh_usage_cache'
 require_relative '../../lib/dude/transcript/usage_cache_store'
 require_relative '../../lib/dude/transcript/usage_cache'
 require_relative '../../lib/dude/transcript/silo_registry'
@@ -8,7 +9,10 @@ require_relative '../../lib/dude/transcript/silo_registry'
 describe Dude::StatusLine::SunBand do
   include_context 'band spec setup'
 
+  ScannerSpawner = Dude::Transcript::ScannerSpawner
+
   context 'when no session_name, customTitle, or agentName' do
+    include_context 'fresh usage cache'
     let(:session_data) { {} }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -41,6 +45,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'with yellow band (ratio 2.0-2.9)' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
 
     it 'returns :yellow' do
@@ -92,6 +97,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'with red band (ratio >= 3.0)' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
 
     it 'returns :red' do
@@ -145,6 +151,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when only 1 active silo' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -185,6 +192,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when 0 active silos' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -225,6 +233,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when cache file is missing' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -253,6 +262,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when cache file is corrupt' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -283,6 +293,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when silos.json is missing' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -310,6 +321,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when silos.json is corrupt' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -399,7 +411,13 @@ describe Dude::StatusLine::SunBand do
       described_class.new(session_data, **sut_opts)
     end
 
+    it 'spawns scanner in background' do
+      expect_any_instance_of(ScannerSpawner).to receive(:spawn)
+      sut.call
+    end
+
     it 'returns nil (no band until cache is warm)' do
+      allow_any_instance_of(ScannerSpawner).to receive(:spawn)
       expect(sut.call).to be_nil
     end
   end
@@ -465,7 +483,13 @@ describe Dude::StatusLine::SunBand do
       described_class.new(session_data, **sut_opts)
     end
 
+    it 'spawns scanner in background' do
+      expect_any_instance_of(ScannerSpawner).to receive(:spawn)
+      sut.call
+    end
+
     it 'returns nil (no band until cache is warm)' do
+      allow_any_instance_of(ScannerSpawner).to receive(:spawn)
       expect(sut.call).to be_nil
     end
   end
@@ -547,6 +571,11 @@ describe Dude::StatusLine::SunBand do
       described_class.new(session_data, **sut_opts)
     end
 
+    it 'does not spawn another scanner' do
+      expect_any_instance_of(ScannerSpawner).not_to receive(:spawn)
+      sut.call
+    end
+
     context 'with yellow band' do
       let(:cache_data_content) do
         {
@@ -569,6 +598,7 @@ describe Dude::StatusLine::SunBand do
       end
 
       it 'returns yellow band' do
+        allow_any_instance_of(ScannerSpawner).to receive(:spawn)
         expect(sut.call).to eq(:yellow)
       end
     end

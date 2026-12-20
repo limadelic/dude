@@ -15,9 +15,8 @@ module Dude
         Dom::DonName.new(dom['name'], @registry).call
       end
 
-      def lines(doms, rows, colors, name = nil)
-        doms.select { |dom| name.nil? || dom['name'] == name }
-          .filter_map { |dom| line(dom, rows, colors) }.join("\n")
+      def lines(doms, rows, colors)
+        doms.filter_map { |dom| line(dom, rows, colors) }.join("\n")
       end
 
       def gone?(roster, name, rows)

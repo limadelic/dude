@@ -14,7 +14,6 @@ module DudeGrammar
   ROSTER = /\A@roster:(.+)\z/
   EXIT = /\Aexit (\d+)\z/
   NEGATIVE = /\A\((.+)\)\z/
-  STRUCK = /\A~(.+)\z/
   include PaintCheck
   include ClaudeStubHelpers
 
@@ -61,7 +60,6 @@ module DudeGrammar
   def cell_check(cell)
     return exit_check(cell[EXIT, 1].to_i) if EXIT.match?(cell)
     return absent_check(cell[NEGATIVE, 1]) if NEGATIVE.match?(cell)
-    return struck_check(cell[STRUCK, 1]) if STRUCK.match?(cell)
 
     cell.split.each { |word| present_check(word) }
   end
@@ -72,13 +70,6 @@ module DudeGrammar
 
   def absent_check(text)
     raise "Not expected '#{text}' in:\n#{plain}" if plain.include?(text)
-  end
-
-  def struck_check(text)
-    found = @output.lines.any? do |line|
-      line.include?("\e[9m") && line.gsub(ANSI, '').include?(text)
-    end
-    raise "Expected struck '#{text}' in:\n#{plain}" unless found
   end
 
   def present_check(word)

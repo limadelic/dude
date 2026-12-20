@@ -19,37 +19,6 @@ describe Dude::StatusLine::WindowBand do
   let(:registry) { Object.new }
   let(:cache_path) { '/tmp/cache.json' }
 
-  describe '#call' do
-    let(:checker) { Object.new }
-
-    before do
-      stub(Dude::Transcript::CacheStalenessChecker).new { checker }
-      stub(checker).stale? { true }
-    end
-
-    it 'starts no scanner process when cache is stale' do
-      stub(Process).spawn { raise SpawnGuardError, 'scanner started' }
-      sut.call
-    end
-
-    context 'when a band would show' do
-      let(:current) { Object.new }
-      let(:usage) { Object.new }
-
-      before do
-        stub(Dude::Transcript::CurrentSilo).new(registry) { current }
-        stub(current).call { 'robin' }
-        stub(sut).silo_usage { usage }
-        stub(usage).active_count { 2 }
-        stub(usage).ratio('robin') { 3 }
-      end
-
-      it 'returns nil when cache is stale' do
-        expect(sut.call).to be_nil
-      end
-    end
-  end
-
   describe '#silo_list_data' do
     let(:silo_usage_double) { Object.new }
     let(:registry_double) { Object.new }
