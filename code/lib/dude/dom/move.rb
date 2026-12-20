@@ -2,6 +2,7 @@ require 'json'
 require 'fileutils'
 require_relative 'unknown'
 require_relative '../transcript/silo_registry'
+require_relative '../job/state_file'
 require_relative 'label'
 
 module Dude
@@ -28,8 +29,8 @@ module Dude
       def relocate(label, state_path, id)
         transcript = "#{target_for(label)}/#{id}.jsonl"
         move(id, target_for(label)) unless File.exist?(transcript)
-        rewrite(state_path, state_fields(label, transcript))
-        sessions(id).each { |path| rewrite(path, session_fields(label)) }
+        update(state_path, state_fields(label, transcript))
+        sessions(id).each { |path| update(path, session_fields(label)) }
       end
 
       def target_for(label)
@@ -79,27 +80,14 @@ module Dude
         File.symlink(to, from)
       end
 
+      def update(path, changes)
+        Dude::Job::StateFile.new(path).merge(changes)
+      end
+
       def sessions(id)
         Dir.glob("#{claude}/sessions/*.json").select do |path|
           JSON.parse(File.read(path))['sessionId'] == id
         end
-      end
-
-      def rewrite(path, changes)
-        text = File.read(path)
-        updated = JSON.parse(text).merge(changes)
-        store(path, text, updated) unless updated == JSON.parse(text)
-      end
-
-      def store(path, text, json)
-        File.write("#{path}.bak", text)
-        File.write(path, dump(text, json))
-      end
-
-      def dump(text, json)
-        pretty = text.chomp.include?("\n")
-        body = pretty ? JSON.pretty_generate(json) : JSON.generate(json)
-        text.end_with?("\n") ? "#{body}\n" : body
       end
     end
   end
