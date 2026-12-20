@@ -114,10 +114,24 @@ Feature: Dude types
       | no idol named nobody |
       | exit 1 |
 
-  Scenario: A gone fork named alone fails
+  Scenario: A gone fork is found by its full name and shows struck
     * > dude fork oak ⑂ thorn
-      | no fork named oak ⑂ thorn |
-      | exit 1 |
+      | ~oak ⑂ thorn |
+      | (oak ⑂ sprout) |
+      | exit 0 |
+
+  Scenario: A gone fork is found by its suffix and shows struck
+    * > dude fork thorn
+      | ~oak ⑂ thorn |
+      | (oak ⑂ sprout) |
+      | exit 0 |
+
+  Scenario: A minus with a gone fork takes it out
+    * > dude forks -fork thorn
+      | oak ⑂ sprout |
+      | cedar ⑂ birch |
+      | (oak ⑂ thorn) |
+      | exit 0 |
 
   Scenario: Forks of a core name list only that core's forks
     * > dude forks core oak

@@ -58,7 +58,7 @@ module Dude
       def pairs = selectors.flat_map(&:checks)
 
       def exact
-        @exact ||= Dude::Silo::Exact.new(@registry.roster, live_names)
+        @exact ||= Dude::Silo::Exact.new(@registry.roster, known_silos)
       end
 
       def unknown_silo

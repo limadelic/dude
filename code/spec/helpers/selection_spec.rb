@@ -91,12 +91,54 @@ describe Dude::Helpers::Selection do
     context 'when the fork is in the roster but not live' do
       let(:words) { %w[fork rec.one] }
 
+      before do
+        mock(silo_list).call(nil, forks: true, groups: ['rec.one']) do
+          'rec ⑂ one'
+        end
+      end
+
+      it 'prints the gone fork struck' do
+        expect { sut.call }.to output("rec ⑂ one\n").to_stdout
+      end
+    end
+
+    context 'when the fork is live but not in the roster' do
+      let(:words) { %w[fork moss] }
+
+      before do
+        stub(agents).rows('--all') { [{ 'name' => 'elm ⑂ moss' }] }
+        mock(silo_list).call(nil, forks: true, groups: ['moss']) do
+          'elm ⑂ moss'
+        end
+      end
+
+      it 'prints the live fork' do
+        expect { sut.call }.to output("elm ⑂ moss\n").to_stdout
+      end
+    end
+
+    context 'when the fork is neither live nor in the roster' do
+      let(:words) { %w[fork oak] }
+
       it 'exits 1 naming the fork' do
         expect do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("no fork named rec.one\n").to_stderr
+        end.to output("no fork named oak\n").to_stderr
+      end
+    end
+
+    context 'when a gone fork is taken out by minus' do
+      let(:words) { %w[forks -fork rec.one] }
+
+      before do
+        minus = [{ type: nil, forks: true, sets: [], groups: ['rec.one'] }]
+        mock(silo_list).call(nil, forks: true, minus: minus) { 'oak ⑂ thorn' }
+      end
+
+      it 'prints the forks the minus does not take out' do
+        expect { sut.call }.to output("oak ⑂ thorn\n").to_stdout
       end
     end
 
