@@ -28,7 +28,7 @@ module Dude
       end
 
       def fork?(name)
-        @names.include?(name) && @parentage.fork?(name)
+        @names.any? { |silo| @parentage.fork_named?(silo, name) }
       end
     end
   end

@@ -21,11 +21,12 @@ describe Dude::Silo::Predicates do
   let(:globs) { [] }
   let(:sets) { [] }
   let(:named) { nil }
+  let(:groups) { [] }
   let(:kept) do
     Dude::Silo::Keep.new(
       sut.call(
         type: type, forks: forks, dom: dom, silos: silos, globs: globs,
-        sets: sets, named: named
+        sets: sets, named: named, groups: groups
       )
     )
   end
@@ -89,6 +90,26 @@ describe Dude::Silo::Predicates do
 
       it 'leaves out the silo itself' do
         expect(kept.call('pine.kent', 'pine')).to be false
+      end
+    end
+
+    context 'with a fork suffix as a group' do
+      let(:groups) { ['sprout'] }
+
+      it 'keeps a fork with that suffix' do
+        expect(kept.call('oak ⑂ sprout', 'oak')).to be true
+      end
+
+      it 'leaves out a fork with another suffix' do
+        expect(kept.call('pine.moss ⑂ live', 'pine')).to be false
+      end
+    end
+
+    context 'with two fork suffixes as groups' do
+      let(:groups) { %w[sprout live] }
+
+      it 'keeps a fork with either suffix' do
+        expect(kept.call('pine.moss ⑂ live', 'pine')).to be true
       end
     end
 

@@ -5,12 +5,13 @@ module Dude
       SETS = %w[nags loops color]
       PLURALS = { 'cores' => 'core', 'idols' => 'idol', 'solos' => 'solo' }
 
-      attr_reader :silos, :globs, :doms, :dons, :filters, :checks, :minus
+      attr_reader :silos, :globs, :doms, :dons, :filters, :checks, :minus,
+        :groups
 
       def initialize(terms)
         @doms, @kinds, @silos, @globs = Array.new(4) { [] }
         @filters, @names, @checks, @dons = Array.new(4) { [] }
-        @minus = []
+        @minus, @groups = [], []
         @forks = false
         terms.each { |term| take(term) }
       end
@@ -22,7 +23,8 @@ module Dude
       end
 
       def filtered?
-        [@silos, @globs, @filters, @names, @dons].any?(&:any?) || @minus.any?
+        [@silos, @globs, @filters, @names, @dons, @groups].any?(&:any?) ||
+          @minus.any?
       end
 
       def dom = @doms.first
@@ -32,7 +34,8 @@ module Dude
       def named = @names.first
 
       def options
-        { dom: dom, silos: silos, globs: globs, named: named }.compact
+        { dom: dom, silos: silos, globs: globs, named: named, groups: groups }
+          .compact
           .reject { |_, value| value.empty? }
       end
 
@@ -66,7 +69,7 @@ module Dude
       def take_fork(name)
         @forks = true
         @checks << ['fork', name]
-        @silos << name
+        @groups << name
       end
 
       def take_plain(kind)

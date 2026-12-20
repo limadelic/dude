@@ -74,6 +74,19 @@ describe Dude::Silo::Exact do
       expect { sut.verify!('fork', 'oak ⑂ bloom') }.not_to raise_error
     end
 
+    it 'passes a fork by its suffix' do
+      expect { sut.verify!('fork', 'sprig') }.not_to raise_error
+    end
+
+    it 'passes a live fork by its suffix' do
+      expect { sut.verify!('fork', 'bloom') }.not_to raise_error
+    end
+
+    it 'aborts a suffix that is only a silo name' do
+      expect { sut.verify!('fork', 'moss') }
+        .to raise_error(SystemExit, 'no fork named moss')
+    end
+
     it 'aborts a fork given by its parent' do
       expect { sut.verify!('fork', 'oak') }
         .to raise_error(SystemExit, 'no fork named oak')

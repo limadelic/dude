@@ -54,6 +54,28 @@ describe Dude::Silo::Parentage do
     end
   end
 
+  describe '#fork_named?' do
+    it 'matches a fork by its full name' do
+      expect(sut.fork_named?('oak ⑂ sprout', 'oak ⑂ sprout')).to be true
+    end
+
+    it 'matches a fork by the text after the mark' do
+      expect(sut.fork_named?('oak ⑂ sprout', 'sprout')).to be true
+    end
+
+    it 'leaves out a fork by a part of its suffix' do
+      expect(sut.fork_named?('oak ⑂ sprout', 'sprou')).to be false
+    end
+
+    it 'leaves out a fork by its parent' do
+      expect(sut.fork_named?('oak ⑂ sprout', 'oak')).to be false
+    end
+
+    it 'leaves out a silo that is not a fork' do
+      expect(sut.fork_named?('oak', 'oak')).to be false
+    end
+  end
+
   describe '#kind' do
     it 'gives the type of a silo' do
       expect(sut.kind('cedar')).to eq('idol')

@@ -161,8 +161,8 @@ describe Dude::Silo::Selector do
   context 'when a fork name follows a plural' do
     let(:filters) { ['silos', 'fork oak ⑂ sprout'] }
 
-    it 'keeps the fork name as the silo' do
-      expect(sut.options).to eq(silos: ['oak ⑂ sprout'])
+    it 'keeps the fork name as the group' do
+      expect(sut.options).to eq(groups: ['oak ⑂ sprout'])
     end
 
     it 'keeps the forks filter' do
@@ -177,8 +177,32 @@ describe Dude::Silo::Selector do
   context 'when a fork name follows dom' do
     let(:filters) { ['dom oak', 'fork sprout'] }
 
-    it 'keeps the dom and the fork name as the silo' do
-      expect(sut.options).to eq(dom: 'oak', silos: ['sprout'])
+    it 'keeps the dom and the fork name as the group' do
+      expect(sut.options).to eq(dom: 'oak', groups: ['sprout'])
+    end
+
+    it 'is filtered' do
+      expect(sut.filtered?).to be true
+    end
+  end
+
+  context 'when two fork names are given' do
+    let(:filters) { ['fork dew', 'fork mist'] }
+
+    it 'keeps both names as groups' do
+      expect(sut.options).to eq(groups: %w[dew mist])
+    end
+  end
+
+  context 'when a fork name is taken out' do
+    let(:filters) { ['silos', '-fork dew'] }
+
+    it 'keeps the fork name in a minus filter' do
+      expect(sut.minus.map(&:options)).to eq([{ groups: ['dew'] }])
+    end
+
+    it 'keeps no plain group' do
+      expect(sut.groups).to be_empty
     end
   end
 
@@ -275,8 +299,8 @@ describe Dude::Silo::Selector do
   context 'when a fork name is followed by a minus filter' do
     let(:filters) { ['silos', 'fork oak', '-forks', 'dom rec'] }
 
-    it 'keeps the fork name as the silo' do
-      expect(sut.silos).to eq(['oak'])
+    it 'keeps the fork name as the group' do
+      expect(sut.groups).to eq(['oak'])
     end
 
     it 'keeps the dom after the minus filter' do

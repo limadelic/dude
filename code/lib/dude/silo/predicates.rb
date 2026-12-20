@@ -10,9 +10,9 @@ module Dude
       end
 
       def call(type: nil, forks: false, dom: nil, silos: [], globs: [],
-        sets: [], named: nil)
+        sets: [], named: nil, groups: [])
         [
-          *words(type, forks, dom, silos, named),
+          *words(type, forks, dom, silos, named, groups),
           *globs.map { |glob| of_glob(glob) },
           *sets.map { |set| of_set(set) }
         ]
@@ -28,14 +28,21 @@ module Dude
 
       private
 
-      def words(type, forks, dom, silos, named)
+      def words(type, forks, dom, silos, named, groups)
         [
           (of_kind(type) if type),
           (of_forks if forks),
           (of_silos(silos) unless silos.empty?),
+          (of_groups(groups) unless groups.empty?),
           (of_name(named, forks) if named),
           (of_dom(dom) if dom)
         ].compact
+      end
+
+      def of_groups(groups)
+        lambda do |name, _owner|
+          groups.any? { |group| @parentage.fork_named?(name, group) }
+        end
       end
 
       def of_kind(type)

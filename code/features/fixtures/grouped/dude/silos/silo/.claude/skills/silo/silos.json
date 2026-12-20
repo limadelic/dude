@@ -1,0 +1,46 @@
+{
+  "silos": {
+    "elm.fern": {
+      "id": "7f1a2b3c-0800-4000-8000-000000000800",
+      "emoji": "🌿",
+      "dom": "elm",
+      "type": "idol"
+    },
+    "elm.fern ⑂ dew": {
+      "id": "7f1a2b3c-0801-4000-8000-000000000801",
+      "emoji": "💧",
+      "dom": "elm",
+      "parent": "elm.fern"
+    },
+    "oak.wren": {
+      "id": "7f1a2b3c-0802-4000-8000-000000000802",
+      "emoji": "🐦",
+      "dom": "oak",
+      "type": "idol"
+    },
+    "oak.wren ⑂ dew": {
+      "id": "7f1a2b3c-0803-4000-8000-000000000803",
+      "emoji": "🌧",
+      "dom": "oak",
+      "parent": "oak.wren"
+    },
+    "oak.wren ⑂ mist": {
+      "id": "7f1a2b3c-0804-4000-8000-000000000804",
+      "emoji": "🌫",
+      "dom": "oak",
+      "parent": "oak.wren"
+    }
+  },
+  "doms": {
+    "elm": {
+      "label": "🌳 elm",
+      "path": "~/elm",
+      "don": "elm"
+    },
+    "oak": {
+      "label": "🍂 oak",
+      "path": "~/oak",
+      "don": "oak"
+    }
+  }
+}

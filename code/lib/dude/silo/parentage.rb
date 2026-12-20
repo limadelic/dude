@@ -17,6 +17,10 @@ module Dude
         !parent(name).nil?
       end
 
+      def fork_named?(name, query)
+        fork?(name) && [name, name.split(MARK, 2).last].include?(query)
+      end
+
       def kind(name)
         @roster.dig(parent(name) || name, 'type')
       end
