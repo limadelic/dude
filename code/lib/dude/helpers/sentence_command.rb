@@ -1,5 +1,4 @@
 require_relative '../sentence'
-require_relative '../dom/sort'
 require_relative '../dom/store'
 require_relative '../dom/unknown'
 require_relative '../silo/eli_check'
@@ -12,6 +11,7 @@ require_relative 'move_command'
 require_relative 'new_command'
 require_relative 'retire_command'
 require_relative 'selection'
+require_relative 'sort_command'
 require_relative 'switch_command'
 
 module Dude
@@ -109,9 +109,9 @@ module Dude
       end
 
       def sort
-        return usage unless single&.kind == 'dom'
+        return usage if @sentence.terms.empty?
 
-        Dude::Dom::Sort.new(single.name).call
+        SortCommand.new(@words, @registry).call
       end
 
       def eli

@@ -1,0 +1,72 @@
+{
+  "silos": {
+    "ant": {
+      "id": "7f1a2b3c-2003-4000-8000-000000002003",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/ant"
+    },
+    "finch ⑂ dew": {
+      "id": "7f1a2b3c-2005-4000-8000-000000002005",
+      "emoji": "🪨",
+      "dom": "plum",
+      "parent": "finch",
+      "home": "$HOME/plum/.claude/silos/finch"
+    },
+    "reed": {
+      "id": "7f1a2b3c-2007-4000-8000-000000002007",
+      "emoji": "🪨",
+      "dom": "elm",
+      "type": "solo",
+      "home": "$HOME/elm/.claude/silos/reed"
+    },
+    "Wren": {
+      "id": "7f1a2b3c-2002-4000-8000-000000002002",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/wren"
+    },
+    "heron": {
+      "id": "7f1a2b3c-2000-4000-8000-000000002000",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/heron"
+    },
+    "fern": {
+      "id": "7f1a2b3c-2006-4000-8000-000000002006",
+      "emoji": "🪨",
+      "dom": "elm",
+      "type": "solo",
+      "home": "$HOME/elm/.claude/silos/fern"
+    },
+    "finch": {
+      "id": "7f1a2b3c-2004-4000-8000-000000002004",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/finch"
+    },
+    "Crow": {
+      "id": "7f1a2b3c-2001-4000-8000-000000002001",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/crow"
+    }
+  },
+  "doms": {
+    "plum": {
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum",
+      "don": "heron"
+    },
+    "elm": {
+      "label": "$HOME/dom/elm  🌳",
+      "path": "$HOME/elm",
+      "don": "fern"
+    }
+  }
+}

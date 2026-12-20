@@ -249,12 +249,20 @@ describe Dude::Helpers::SentenceCommand do
       let(:words) { %w[dom zoo sort] }
       let(:sort) { Object.new }
 
-      before { stub(Dude::Dom::Sort).new('zoo') { sort } }
+      before do
+        stub(Dude::Helpers::SortCommand).new(words, registry) { sort }
+      end
 
-      it 'runs the sort for the dom' do
+      it 'runs the sort of the set' do
         mock(sort).call
         sut.call
       end
+    end
+
+    context 'when sort has no filter' do
+      let(:words) { %w[sort] }
+
+      it_behaves_like 'the usage'
     end
 
     context 'when the sort of a dom is unknown' do
@@ -262,7 +270,7 @@ describe Dude::Helpers::SentenceCommand do
       let(:sort) { Object.new }
 
       before do
-        stub(Dude::Dom::Sort).new('zoo') { sort }
+        stub(Dude::Helpers::SortCommand).new(words, registry) { sort }
         stub(sort).call do
           raise Dude::Dom::Unknown, 'dom error: no label for zoo'
         end
@@ -490,14 +498,30 @@ describe Dude::Helpers::SentenceCommand do
 
     context 'when sort has another filter' do
       let(:words) { %w[dom zoo forks sort] }
+      let(:sort) { Object.new }
 
-      it_behaves_like 'the usage'
+      before do
+        stub(Dude::Helpers::SortCommand).new(words, registry) { sort }
+      end
+
+      it 'runs the sort of the set' do
+        mock(sort).call
+        sut.call
+      end
     end
 
     context 'when sort is given to silos' do
       let(:words) { %w[silos sort] }
+      let(:sort) { Object.new }
 
-      it_behaves_like 'the usage'
+      before do
+        stub(Dude::Helpers::SortCommand).new(words, registry) { sort }
+      end
+
+      it 'runs the sort of the set' do
+        mock(sort).call
+        sut.call
+      end
     end
 
     context 'when silo has check before the name' do
