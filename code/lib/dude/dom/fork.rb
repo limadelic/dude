@@ -1,6 +1,7 @@
 require 'json'
 require 'fileutils'
 require_relative 'unknown'
+require_relative '../transcript/silo_registry'
 require_relative 'label'
 require_relative 'sort'
 
@@ -13,7 +14,7 @@ module Dude
       end
 
       def call
-        label = Label.new(@dom).call
+        label = link
         state_path = job_path
         id = JSON.parse(File.read(state_path))['sessionId']
         relocate(label, state_path, id)
@@ -21,6 +22,10 @@ module Dude
       end
 
       private
+
+      def link
+        Label.new(@dom, Transcript::SiloRegistry.new.tap(&:load)).call
+      end
 
       def relocate(label, state_path, id)
         transcript = "#{target_for(label)}/#{id}.jsonl"

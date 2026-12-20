@@ -11,7 +11,8 @@ describe Dude::Dom::Sort do
   let(:label) { "#{home}/dom/zoo🦁" }
   let(:other_label) { "#{home}/dom/other🐘" }
   let(:jobs) { "#{home}/.claude/jobs" }
-  let(:labels) { [label] }
+  let(:doms) { { dom => { 'label' => label } } }
+  let(:registry) { Object.new }
   let(:files) { {} }
   let(:earlier) { '2026-10-01T00:00:00.000Z' }
   let(:created) { '2026-11-01T00:00:00.000Z' }
@@ -20,17 +21,17 @@ describe Dude::Dom::Sort do
   before do
     stub(Dir).home { home }
     stub(Dir).glob { |pattern| glob(pattern) }
+    mock(Dude::Transcript::SiloRegistry).new { registry }.times(1)
+    stub(registry).load
+    stub(registry).doms { doms }
+    stub(registry).roster { {} }
     stub(File).exist? { |path| files.key?(path) }
     stub(File).read { |path| files.fetch(path) }
     stub(File).write { |path, content| files[path] = content }
   end
 
   def glob(pattern)
-    case pattern
-    when "#{home}/dom/#{dom}*" then labels
-    when "#{jobs}/*/state.json" then state_files
-    else []
-    end
+    pattern == "#{jobs}/*/state.json" ? state_files : []
   end
 
   def state_files
@@ -78,24 +79,6 @@ describe Dude::Dom::Sort do
     end
   end
 
-  describe 'registry' do
-    let(:registry) { Object.new }
-
-    before do
-      stub(registry).load
-      stub(registry).doms { {} }
-      stub(registry).roster { {} }
-      mock(Dude::Transcript::SiloRegistry).new { registry }.times(1)
-      job('zed', name: 'zoo.z', order: 1)
-      job('a', name: 'zoo.a', order: 2)
-      job('b', name: 'el.b', order: 3)
-    end
-
-    it 'builds one registry for the whole sort' do
-      sut.call
-    end
-  end
-
   describe 'case' do
     before do
       job('upper', name: 'zoo.B')
@@ -108,13 +91,36 @@ describe Dude::Dom::Sort do
     end
   end
 
-  describe 'label' do
-    let(:labels) { ["#{home}/dom/zoo", label] }
+  describe 'forked dom' do
+    let(:dom) { 'zoo ⑂ feat' }
+    let(:label) { "#{home}/dom/zoo🔴" }
+    let(:fork_label) { "#{label}⑂feat" }
+    let(:doms) do
+      { dom => { 'label' => fork_label }, 'zoo' => { 'label' => label } }
+    end
 
-    it 'sorts the jobs under the emoji label, not the bare name' do
-      job('kent', name: 'zoo.kent', cwd: label)
+    before do
+      job('fork', name: 'zoo.x', cwd: fork_label)
+      job('parent', name: 'zoo.a', cwd: label, order: 5)
+    end
+
+    it 'numbers the fork sessions' do
       sut.call
-      expect(written).to eq(%w[kent])
+      expect(files["#{jobs}/fork/order"]).to eq('1')
+    end
+
+    it 'leaves the parent as it is' do
+      sut.call
+      expect(files["#{jobs}/parent/order"]).to eq('5')
+    end
+
+    describe 'parent dom' do
+      let(:dom) { 'zoo' }
+
+      it 'does not number the sessions of the fork' do
+        sut.call
+        expect(files["#{jobs}/fork/order"]).to be_nil
+      end
     end
   end
 
@@ -137,12 +143,9 @@ describe Dude::Dom::Sort do
   end
 
   describe 'don marked in silos.json' do
-    let(:registry) { Object.new }
+    let(:doms) { { 'zoo' => { 'don' => 'el', 'label' => label } } }
 
     before do
-      stub(Dude::Transcript::SiloRegistry).new { registry }
-      stub(registry).load
-      stub(registry).doms { { 'zoo' => { 'don' => 'el' } } }
       job('zed', name: 'zoo.z')
       job('elk', name: 'el.k')
     end
@@ -165,22 +168,14 @@ describe Dude::Dom::Sort do
     end
   end
 
-  describe 'label that only a longer name matches' do
-    let(:dom) { 'zo' }
-
-    it 'raises unknown' do
-      expect { sut.call }.to raise_error(Dude::Dom::Unknown)
-    end
-  end
-
-  describe 'unknown dom' do
-    let(:labels) { [] }
+  describe 'dom without a row' do
+    let(:doms) { {} }
 
     it 'raises a dom error and writes nothing' do
       job('zoo', name: 'zoo')
       expect { sut.call }.to raise_error(
         Dude::Dom::Unknown,
-        'dom error: no ~/dom/zoo*'
+        'dom error: no label for zoo'
       )
       expect(written).to be_empty
     end

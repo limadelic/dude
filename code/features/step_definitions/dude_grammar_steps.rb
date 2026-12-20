@@ -2,6 +2,7 @@ require 'open3'
 require_relative '../support/compact_write'
 require_relative '../support/dude_grammar'
 require_relative '../support/folder_run'
+require_relative '../support/number_check'
 require_relative '../support/order_check'
 require_relative '../support/sentence_check'
 require_relative '../support/sessions_check'
@@ -9,6 +10,7 @@ require_relative '../support/sessions_check'
 World(DudeGrammar)
 World(CompactWrite)
 World(SessionsCheck)
+World(NumberCheck)
 World(OrderCheck)
 World(SentenceCheck)
 World(FolderRun)
@@ -58,7 +60,7 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
   raise "Expected local #{expected} in:\n#{plain}" unless found
 end
 
-HOME_ROSTERS = %w[folders stops checked moving merging retired]
+HOME_ROSTERS = %w[folders linked stops checked moving merging retired]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
   files = Dir.glob(File.join(@home, '**', '*.{json,md}'), File::FNM_DOTMATCH)
@@ -69,6 +71,10 @@ end
 
 Then(/^the rows come in this order$/) do |table|
   order_check(table)
+end
+
+Then(/^the agents screen has these numbers$/) do |table|
+  number_check(table)
 end
 
 Then(/^these sentences read as$/) do |table|

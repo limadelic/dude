@@ -103,7 +103,7 @@ module DudeGrammar
   end
 
   def self.run_root
-    @run_root ||= Dir.mktmpdir('dude_grammar')
+    @run_root ||= File.realpath(Dir.mktmpdir('dude_grammar'))
   end
 
   def self.check_install!

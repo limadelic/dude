@@ -20,6 +20,7 @@ describe Dude::Dom::Fork do
   let(:files) { {} }
   let(:dirs) { [] }
   let(:sort) { Object.new }
+  let(:registry) { Object.new }
   let(:moved_state) {
     { 'cwd' => label, 'originCwd' => label, 'linkScanPath' => linked }
   }
@@ -41,6 +42,9 @@ describe Dude::Dom::Fork do
   end
 
   before do
+    stub(Dude::Transcript::SiloRegistry).new { registry }
+    stub(registry).load
+    stub(registry).doms { { dom => { 'label' => label } } }
     stub(File).read { |path| files.fetch(path) }
     stub(File).write { |path, content| files[path] = content }
     stub(FileUtils).mkdir_p
@@ -53,7 +57,6 @@ describe Dude::Dom::Fork do
 
   def glob(pattern)
     found = {
-      "#{home}/dom/#{dom}*" => [label],
       "#{claude}/jobs/*/state.json" => [state_path],
       "#{claude}/projects/*/#{id}.jsonl" => [source],
       "#{claude}/sessions/*.json" => [session_path]

@@ -215,7 +215,9 @@ describe Dude::Helpers::SentenceCommand do
 
       before do
         stub(Dude::Dom::Sort).new('zoo') { sort }
-        stub(sort).call { raise Dude::Dom::Unknown, 'dom error: no ~/dom/zoo*' }
+        stub(sort).call do
+          raise Dude::Dom::Unknown, 'dom error: no label for zoo'
+        end
       end
 
       it 'aborts with the message' do

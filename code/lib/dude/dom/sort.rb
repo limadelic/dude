@@ -12,8 +12,8 @@ module Dude
       end
 
       def call
-        label = Label.new(@dom).call
         registry = Transcript::SiloRegistry.new.tap(&:load)
+        label = Label.new(@dom, registry).call
         group(label, registry).each_with_index do |job, index|
           File.write("#{job[:dir]}/order", (index + 1).to_s)
         end
