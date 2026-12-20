@@ -24,7 +24,30 @@ module Dude
         write { |data| data[group][name]['dom'] = dom }
       end
 
+      def rename(names, homes)
+        write do |data|
+          data['silos'] = renamed_silos(data['silos'], names, homes)
+          data['doms'].each_value { |row| renamed_don(row, names) }
+        end
+      end
+
       private
+
+      def renamed_silos(silos, names, homes)
+        silos.to_h do |name, row|
+          [names.fetch(name, name), renamed_row(row, names, homes)]
+        end
+      end
+
+      def renamed_row(row, names, homes)
+        row['parent'] = names[row['parent']] if names.key?(row['parent'])
+        row['home'] = homes[row['home']] if homes.key?(row['home'])
+        row
+      end
+
+      def renamed_don(row, names)
+        row['don'] = names[row['don']] if names.key?(row['don'])
+      end
 
       def write
         data = JSON.load_file(@path)

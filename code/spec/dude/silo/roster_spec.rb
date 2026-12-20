@@ -89,4 +89,89 @@ describe Dude::Silo::Roster do
       sut.remove('silos', 'fig')
     end
   end
+
+  describe 'rename' do
+    let(:data) do
+      {
+        'silos' => {
+          'otter' => { 'id' => 'ot1', 'home' => '/homes/old' },
+          'otter ⑂ dew' => {
+            'id' => 'ot2', 'parent' => 'otter', 'home' => '/homes/old'
+          },
+          'fig' => {
+            'id' => 'f1', 'parent' => 'otter', 'home' => '/homes/fig'
+          },
+          'oak' => { 'id' => 'o1' },
+          'elm' => { 'id' => 'e1', 'parent' => 'otter', 'removed' => true }
+        },
+        'doms' => {
+          'robin' => { 'label' => '🐦⑂', 'don' => 'otter' },
+          'plum' => { 'label' => '🍑', 'don' => 'oak' },
+          'dew' => { 'label' => '💧⑂' }
+        }
+      }
+    end
+    let(:names) { { 'otter' => 'wren', 'otter ⑂ dew' => 'wren ⑂ dew' } }
+    let(:homes) { {} }
+    let(:renamed) { JSON.parse(files[path]) }
+
+    it 'keeps the place of each renamed silo' do
+      sut.rename(names, homes)
+      expect(renamed['silos'].keys).to eq(
+        ['wren', 'wren ⑂ dew', 'fig', 'oak', 'elm']
+      )
+    end
+
+    it 'changes the parent of a fork to the new name' do
+      sut.rename(names, homes)
+      expect(renamed.dig('silos', 'wren ⑂ dew', 'parent')).to eq('wren')
+    end
+
+    it 'changes the home in a second row with the same home' do
+      sut.rename(names, '/homes/old' => '/homes/new')
+      expect(renamed.dig('silos', 'wren ⑂ dew', 'home')).to eq('/homes/new')
+    end
+
+    it 'keeps the home of a row whose home is not renamed' do
+      sut.rename(names, '/homes/old' => '/homes/new')
+      expect(renamed.dig('silos', 'fig', 'home')).to eq('/homes/fig')
+    end
+
+    it 'changes the don of a dom to the new name' do
+      sut.rename(names, homes)
+      expect(renamed.dig('doms', 'robin', 'don')).to eq('wren')
+    end
+
+    it 'keeps the don of a dom whose don is not renamed' do
+      sut.rename(names, homes)
+      expect(renamed.dig('doms', 'plum', 'don')).to eq('oak')
+    end
+
+    it 'does not add a parent or home to a silo without one' do
+      sut.rename(names, '/homes/old' => '/homes/new')
+      expect(renamed.dig('silos', 'oak')).to eq('id' => 'o1')
+    end
+
+    it 'does not add a don to a dom without one' do
+      sut.rename(names, homes)
+      expect(renamed.dig('doms', 'dew')).to eq('label' => '💧⑂')
+    end
+
+    it 'gives a removed row the new parent and keeps it removed' do
+      sut.rename(names, homes)
+      expect(renamed.dig('silos', 'elm')).to eq(
+        'id' => 'e1', 'parent' => 'wren', 'removed' => true
+      )
+    end
+
+    it 'keeps a ⑂ name and an emoji as they are' do
+      sut.rename(names, homes)
+      expect(files[path]).to include('"label": "🐦⑂"')
+    end
+
+    it 'changes nothing for a live fork with no roster row' do
+      sut.rename({ 'otter ⑂ ghost' => 'wren ⑂ ghost' }, homes)
+      expect(files[path]).to eq(text)
+    end
+  end
 end
