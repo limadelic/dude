@@ -35,10 +35,7 @@ module DudeGrammar
   def dude_run(args)
     raise 'no @roster tag: refusing to run on the real home' unless @home
 
-    env = { 'HOME' => @home }
-    shell = ['zsh', '-lic', "dude #{args}"]
-    @output, status = Open3.capture2e(env, *shell, chdir: @folder || Dir.pwd)
-    @status = status.exitstatus
+    capture('zsh', '-lic', "dude #{args}")
   end
 
   def screen_check(table)

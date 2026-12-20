@@ -1,8 +1,17 @@
+require 'open3'
+
 module ScreenText
+  def capture(*command)
+    @screen, errors, status = Open3.capture3(
+      { 'HOME' => @home }, *command, chdir: @folder || Dir.pwd
+    )
+    @output = @screen + errors
+    @status = status.exitstatus
+  end
+
   def screen_text(text)
     wanted = text.lines.map(&:rstrip)
-    found = plain.lines.map(&:rstrip)
-    found.reject! { |line| line.match?(/: warning: /) }
-    raise "Expected:\n#{text}\ngot:\n#{plain}" unless found == wanted
+    found = @screen.gsub(DudeGrammar::ANSI, '').lines.map(&:rstrip)
+    raise "Expected:\n#{text}\ngot:\n#{@screen}" unless found == wanted
   end
 end
