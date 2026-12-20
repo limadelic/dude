@@ -62,6 +62,15 @@ describe Dude::Silo::Roster do
     end
   end
 
+  describe 'move' do
+    it 'sets the dom of the row and keeps its other keys' do
+      sut.move('silos', 'fig', 'plum')
+      expect(JSON.parse(files[path]).dig('silos', 'fig')).to eq(
+        'id' => 'f1', 'dom' => 'plum'
+      )
+    end
+  end
+
   describe 'read under a C locale' do
     let(:locale) { Encoding::US_ASCII }
 

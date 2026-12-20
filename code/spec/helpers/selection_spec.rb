@@ -377,6 +377,10 @@ describe Dude::Helpers::Selection do
         expect(sut.silo_names).to eq(['rec.one'])
       end
 
+      it 'gives every name of the set, with or without a row' do
+        expect(sut.all_names).to eq(['rec.one', 'gull'])
+      end
+
       it 'asks the list for the silos with no session too' do
         mock(Dude::Silo::List)
           .new(anything, anything, registry, struck: true) { silo_list }

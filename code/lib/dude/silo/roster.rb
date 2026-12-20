@@ -20,6 +20,10 @@ module Dude
         write { |data| data[group][name].delete('removed') }
       end
 
+      def move(group, name, dom)
+        write { |data| data[group][name]['dom'] = dom }
+      end
+
       private
 
       def write

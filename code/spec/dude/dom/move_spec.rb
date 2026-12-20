@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dom/fork'
+require_relative '../../../lib/dude/dom/move'
 
-describe Dude::Dom::Fork do
+describe Dude::Dom::Move do
   include RR::DSL
 
   let(:sut) { described_class.new(dom, name) }
@@ -19,7 +19,6 @@ describe Dude::Dom::Fork do
   let(:session_path) { "#{claude}/sessions/17.json" }
   let(:files) { {} }
   let(:dirs) { [] }
-  let(:sort) { Object.new }
   let(:registry) { Object.new }
   let(:moved_state) {
     { 'cwd' => label, 'originCwd' => label, 'linkScanPath' => linked }
@@ -48,8 +47,6 @@ describe Dude::Dom::Fork do
     stub(File).read { |path| files.fetch(path) }
     stub(File).write { |path, content| files[path] = content }
     stub(FileUtils).mkdir_p
-    stub(Dude::Dom::Sort).new(dom) { sort }
-    stub(sort).call
     files[source] = ''
     files[state_path] = JSON.pretty_generate(state)
     files[session_path] = JSON.generate(session)
@@ -117,11 +114,6 @@ describe Dude::Dom::Fork do
         'nameSource' => 'user'
       )
     end
-
-    it 'sorts the dom' do
-      mock(sort).call
-      sut.call
-    end
   end
 
   describe 'a fork already moved' do
@@ -131,10 +123,9 @@ describe Dude::Dom::Fork do
       files[session_path] = JSON.generate(session.merge(live_session))
     end
 
-    it 'moves nothing and writes no backup, only sorts' do
+    it 'moves nothing and writes no backup' do
       dont_allow(FileUtils).mv
       dont_allow(File).symlink
-      mock(sort).call
       sut.call
       expect(files.keys.grep(/\.bak\z/)).to be_empty
     end

@@ -249,6 +249,30 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
+    context 'when move is given a dom' do
+      let(:words) { %w[silo wren move plum] }
+      let(:move) { Object.new }
+
+      before { stub(Dude::Helpers::MoveCommand).new(words, registry) { move } }
+
+      it 'runs the move of the silos' do
+        mock(move).call
+        sut.call
+      end
+    end
+
+    context 'when move has no filter' do
+      let(:words) { %w[move plum] }
+
+      it_behaves_like 'the usage'
+    end
+
+    context 'when move has no dom' do
+      let(:words) { %w[silo wren move] }
+
+      it_behaves_like 'the usage'
+    end
+
     context 'when a color name is given' do
       let(:words) { %w[silos color green] }
 
@@ -368,12 +392,6 @@ describe Dude::Helpers::SentenceCommand do
 
     context 'when silo has check before the name' do
       let(:words) { %w[silo check fig.finch] }
-
-      it_behaves_like 'the usage'
-    end
-
-    context 'when a command has no action yet' do
-      let(:words) { %w[silo fig.finch move plum] }
 
       it_behaves_like 'the usage'
     end

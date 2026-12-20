@@ -3,11 +3,10 @@ require 'fileutils'
 require_relative 'unknown'
 require_relative '../transcript/silo_registry'
 require_relative 'label'
-require_relative 'sort'
 
 module Dude
   module Dom
-    class Fork
+    class Move
       def initialize(dom, name)
         @dom = dom
         @name = name
@@ -18,7 +17,6 @@ module Dude
         state_path = job_path
         id = JSON.parse(File.read(state_path))['sessionId']
         relocate(label, state_path, id)
-        Sort.new(@dom).call
       end
 
       private

@@ -2,6 +2,7 @@ require 'open3'
 require_relative '../support/compact_write'
 require_relative '../support/dude_grammar'
 require_relative '../support/folder_run'
+require_relative '../support/history_check'
 require_relative '../support/number_check'
 require_relative '../support/order_check'
 require_relative '../support/sentence_check'
@@ -14,6 +15,7 @@ World(NumberCheck)
 World(OrderCheck)
 World(SentenceCheck)
 World(FolderRun)
+World(HistoryCheck)
 
 When(/^the model replies$/) do |table|
   write_model_reply(table.raw)
@@ -33,6 +35,14 @@ end
 
 Then(/^the sessions are unchanged$/) do
   sessions_unchanged
+end
+
+Given(/^the history of "([^"]+)" is saved$/) do |name|
+  remember_history(name)
+end
+
+Then(/^the history of "([^"]+)" is unchanged$/) do |name|
+  history_unchanged(name)
 end
 
 Given(/^in the folder "([^"]+)"$/) do |name|
