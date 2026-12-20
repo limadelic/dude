@@ -91,7 +91,7 @@ module Dude
       def dom_order(doms, placed, kept, rows)
         rostered = listed(rows, kept).values
         names = doms.map { |d| d['name'] }
-        rostered.map { |d| d['dom'] } | (names & placed.keys)
+        Dom::Store.order(rostered.map { |d| d['dom'] } | (names & placed.keys))
       end
 
       def dom_block(dom, rows, placed, kept)

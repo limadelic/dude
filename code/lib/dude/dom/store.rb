@@ -1,9 +1,10 @@
+require_relative '../silo/parentage'
 require_relative '../transcript/silo_registry'
 
 module Dude
   module Dom
     class Store
-      EMOJI = /[\p{So}\uFE0F]/
+      EMOJI = /[[\p{So}\uFE0F]&&[^⑂]]/
 
       def self.emoji(dom)
         dom['label'].to_s.scan(EMOJI).join
@@ -13,13 +14,26 @@ module Dude
         "#{emoji(dom)} #{text}".strip
       end
 
+      def self.order(names)
+        names.flat_map do |name|
+          next [] if names.include?(parent(name))
+
+          [name, *names.select { |fork| parent(fork) == name }.sort]
+        end
+      end
+
+      def self.parent(name)
+        Silo::Parentage.new({}).parent(name)
+      end
+
       def initialize(registry = Transcript::SiloRegistry.new)
         @registry = registry
       end
 
       def load
         @registry.load
-        @registry.doms.map { |name, dom| entry(name, dom) }
+        doms = @registry.doms
+        self.class.order(doms.keys).map { |name| entry(name, doms[name]) }
       end
 
       def names

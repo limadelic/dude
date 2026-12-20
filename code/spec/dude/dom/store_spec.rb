@@ -26,6 +26,25 @@ describe Dude::Dom::Store do
     dont_allow(JSON).load_file
   end
 
+  describe '.emoji' do
+    it 'leaves out the fork mark' do
+      expect(described_class.emoji({ 'label' => '🌱 fig ⑂ feat' }))
+        .to eq('🌱')
+    end
+  end
+
+  describe '.order' do
+    it 'puts each fork right after its parent, forks by name' do
+      expect(described_class.order(['fig', 'oak', 'fig ⑂ feat', 'fig ⑂ dew']))
+        .to eq(['fig', 'fig ⑂ dew', 'fig ⑂ feat', 'oak'])
+    end
+
+    it 'keeps a fork whose parent is not listed in its place' do
+      expect(described_class.order(['oak', 'fig ⑂ feat', 'dew']))
+        .to eq(['oak', 'fig ⑂ feat', 'dew'])
+    end
+  end
+
   describe '.header' do
     it 'puts the dom emoji before the text' do
       expect(described_class.header(silo_doms['beta'], 'beta'))
@@ -73,6 +92,20 @@ describe Dude::Dom::Store do
 
       it 'lists it by its name' do
         expect(sut.names).to eq(%w[gamma])
+      end
+    end
+
+    context 'when a fork is listed before its parent' do
+      let(:silo_doms) do
+        {
+          'fig ⑂ feat' => { 'label' => '🌱 fig ⑂ feat' },
+          'oak' => { 'label' => '🌳 oak' },
+          'fig' => { 'label' => '🔴 fig' }
+        }
+      end
+
+      it 'lists the fork right after its parent' do
+        expect(sut.names).to eq(%w[oak fig] + ['fig ⑂ feat'])
       end
     end
 

@@ -202,6 +202,32 @@ describe Dude::Silo::List do
       end
     end
 
+    context 'when a roster dom is a fork listed before its parent' do
+      let(:doms) do
+        [
+          { 'name' => 'fig ⑂ feat', 'label' => '🌱 fig ⑂ feat' },
+          { 'name' => 'fig', 'label' => '🔴 fig' }
+        ]
+      end
+      let(:roster) do
+        {
+          'fig.one' => { 'dom' => 'fig ⑂ feat', 'type' => 'core' },
+          'fig.two' => { 'dom' => 'fig', 'type' => 'core' }
+        }
+      end
+      let(:live) do
+        [
+          { 'name' => 'fig.one', 'state' => 'idle' },
+          { 'name' => 'fig.two', 'state' => 'idle' }
+        ]
+      end
+
+      it 'prints the fork right after its parent' do
+        expect(sut.call.split("\n"))
+          .to eq(['🔴 fig', '  fig.two', '🌱 fig ⑂ feat', '  fig.one'])
+      end
+    end
+
     context 'when the CLAUDE.md of a dom names a don' do
       let(:don_name) { 'yak' }
       let(:doms) { [{ 'name' => 'zoo', 'label' => '~/dom/zoo🦁' }] }
