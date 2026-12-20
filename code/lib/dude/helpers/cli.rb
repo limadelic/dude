@@ -3,8 +3,7 @@ require 'json'
 require_relative '../dom/list'
 require_relative '../silo/list'
 require_relative '../sentence'
-require_relative '../local/line'
-require_relative '../local/guard'
+require_relative 'local_command'
 require_relative 'sentence_entry'
 
 module Dude
@@ -90,58 +89,6 @@ module Dude
       def remove_lock_file
         lock_path = File.expand_path('~/.claude/dude/usage_cache.json.lock')
         File.delete(lock_path) if File.exist?(lock_path)
-      end
-    end
-
-    class LocalCommand < Thor
-      default_task :line
-
-      desc "line", "Print the local file of this session"
-      def line
-        data = input
-        show(data) if data
-      rescue StandardError then nil
-      end
-
-      desc "guard", "Block writes to another session's local"
-      def guard
-        refusal = guarded_refusal
-        return unless refusal
-
-        warn refusal
-        exit 2
-      end
-
-      private
-
-      def show(data)
-        local = Dude::Local::Line.new(data, claude_home)
-        text = local.call
-        puts text unless text.to_s.empty?
-        $stdout.flush
-        local.mark
-      end
-
-      def guarded_refusal
-        data = input
-        data && Dude::Local::Guard.new(data, claude_home).refusal
-      rescue StandardError
-        nil
-      end
-
-      def input
-        data = JSON.parse(STDIN.read)
-        data if data.is_a?(Hash) && home?(data['cwd'])
-      rescue JSON::ParserError
-        nil
-      end
-
-      def home?(cwd)
-        cwd.is_a?(String) && File.directory?(cwd)
-      end
-
-      def claude_home
-        "#{Dir.home}/.claude"
       end
     end
 
