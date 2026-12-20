@@ -4,6 +4,7 @@ require_relative '../silo/claude'
 require_relative '../silo/roster'
 require_relative '../silo/stop'
 require_relative '../silo/wake'
+require_relative 'attempt'
 require_relative 'selection'
 
 module Dude
@@ -57,17 +58,9 @@ module Dude
 
       def run(targets)
         results = targets.map do |name, id, row|
-          attempt { yield name, id, row }
+          Attempt.call(name) { yield name, id, row }
         end
         exit 1 if results.include?(false)
-      end
-
-      def attempt
-        yield
-        true
-      rescue Dude::Silo::Claude::Failed => e
-        puts "failed: #{e.message}"
-        false
       end
 
       def pending(registry)
@@ -84,7 +77,7 @@ module Dude
       end
 
       def folder(registry, row)
-        File.expand_path(registry.doms.dig(row['dom'], 'path'))
+        registry.doms.dig(row['dom'], 'path')
       end
     end
   end

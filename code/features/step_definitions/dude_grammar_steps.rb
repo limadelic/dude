@@ -74,7 +74,7 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
   raise "Expected local #{expected} in:\n#{plain}" unless found
 end
 
-HOME_ROSTERS = %w[folders linked stops checked moving merging retired]
+HOME_ROSTERS = %w[folders linked stops checked moving merging retired switched]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
   files = Dir.glob(File.join(@home, '**', '*.{json,md}'), File::FNM_DOTMATCH)

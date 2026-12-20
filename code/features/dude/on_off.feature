@@ -1,0 +1,63 @@
+@roster:switched
+Feature: On and off start and stop silos
+
+  Scenario: Off stops the silo, and it stays in its dom
+    * > dude silo otter off
+      | off: otter |
+      | exit 0 |
+    * > dude dom plum
+      | otter |
+    * > dude silo otter off
+      | otter is off already |
+      | exit 0 |
+
+  Scenario: On starts a silo that is off
+    * > dude silo wren on
+      | on: wren |
+      | exit 0 |
+    * > dude silo wren on
+      | wren is on already |
+      | exit 0 |
+
+  Scenario: On brings back a silo that has no job
+    * > dude silo finch on
+      | on: finch |
+      | exit 0 |
+
+  Scenario: Off and on take each silo of the set
+    * > dude dom elm off
+      | off: elm.fern |
+      | off: elm.reed |
+      | (otter) |
+      | exit 0 |
+    * > dude on dom elm
+      | on: elm.fern |
+      | on: elm.reed |
+      | exit 0 |
+
+  Scenario: Off stops a busy silo too, and on brings it back
+    * > dude silo heron off
+      | off: heron |
+      | exit 0 |
+    * > dude silo heron on
+      | on: heron |
+      | exit 0 |
+
+  Scenario: A silo that does not stop fails, and the others stop
+    * > dude silo gull silo otter off
+      | failed: | gull |
+      | off: | otter |
+    * > dude silo otter off
+      | otter is off already |
+
+  Scenario: An unknown name fails
+    * > dude silo gecko off
+      | no silo named gecko |
+      | exit 1 |
+
+  Scenario: Off with no set stops nothing
+    * > dude off
+      | Usage: |
+      | exit 1 |
+    * > dude silo otter on
+      | otter is on already |

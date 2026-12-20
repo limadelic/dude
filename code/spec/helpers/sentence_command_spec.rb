@@ -126,6 +126,32 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
+    context 'when on is given to a dom' do
+      let(:words) { %w[dom fig on] }
+      let(:switch) { Object.new }
+
+      before do
+        stub(Dude::Helpers::SwitchCommand).new(words, registry) { switch }
+      end
+
+      it 'turns the set on' do
+        mock(switch).on
+        sut.call
+      end
+    end
+
+    context 'when on has no filter' do
+      let(:words) { %w[on] }
+
+      it_behaves_like 'the usage'
+    end
+
+    context 'when off has no filter' do
+      let(:words) { %w[off] }
+
+      it_behaves_like 'the usage'
+    end
+
     context 'when a nags or loops list is in the sentence' do
       let(:words) { %w[dom bay nags] }
 
@@ -356,14 +382,76 @@ describe Dude::Helpers::SentenceCommand do
 
     context 'when off is given to silos' do
       let(:words) { %w[silos off] }
+      let(:switch) { Object.new }
 
-      it_behaves_like 'the usage'
+      before do
+        stub(Dude::Helpers::SwitchCommand).new(words, registry) { switch }
+      end
+
+      it 'turns the set off' do
+        mock(switch).off
+        sut.call
+      end
     end
 
     context 'when off is given to color' do
       let(:words) { %w[color off] }
 
       it_behaves_like 'the usage'
+    end
+
+    context 'when off is given to a silo in color' do
+      let(:words) { %w[silo otter color off] }
+
+      it_behaves_like 'the usage'
+    end
+
+    context 'when off is given to a set in color' do
+      let(:words) { %w[silos color off] }
+
+      it_behaves_like 'the usage'
+    end
+
+    context 'when off is given to a minus color' do
+      let(:words) { %w[silos -color off] }
+      let(:switch) { Object.new }
+
+      before do
+        stub(Dude::Helpers::SwitchCommand).new(words, registry) { switch }
+      end
+
+      it 'turns the set off' do
+        mock(switch).off
+        expect { sut.call }.not_to raise_error
+      end
+    end
+
+    context 'when off is given to a color with another filter' do
+      let(:words) { %w[silos color forks off] }
+      let(:switch) { Object.new }
+
+      before do
+        stub(Dude::Helpers::SwitchCommand).new(words, registry) { switch }
+      end
+
+      it 'turns the set off' do
+        mock(switch).off
+        expect { sut.call }.not_to raise_error
+      end
+    end
+
+    context 'when on is given to a color' do
+      let(:words) { %w[silos color on] }
+      let(:switch) { Object.new }
+
+      before do
+        stub(Dude::Helpers::SwitchCommand).new(words, registry) { switch }
+      end
+
+      it 'turns the set on' do
+        mock(switch).on
+        expect { sut.call }.not_to raise_error
+      end
     end
 
     context 'when rm is given to color' do
@@ -374,8 +462,30 @@ describe Dude::Helpers::SentenceCommand do
 
     context 'when off is given to a minus filter' do
       let(:words) { %w[silos -nags off] }
+      let(:switch) { Object.new }
 
-      it_behaves_like 'the usage'
+      before do
+        stub(Dude::Helpers::SwitchCommand).new(words, registry) { switch }
+      end
+
+      it 'turns the set off' do
+        mock(switch).off
+        sut.call
+      end
+    end
+
+    context 'when off is given a dom with a minus filter' do
+      let(:words) { %w[dom fig -forks off] }
+      let(:switch) { Object.new }
+
+      before do
+        stub(Dude::Helpers::SwitchCommand).new(words, registry) { switch }
+      end
+
+      it 'turns the set off' do
+        mock(switch).off
+        sut.call
+      end
     end
 
     context 'when sort has another filter' do
@@ -392,12 +502,6 @@ describe Dude::Helpers::SentenceCommand do
 
     context 'when silo has check before the name' do
       let(:words) { %w[silo check fig.finch] }
-
-      it_behaves_like 'the usage'
-    end
-
-    context 'when on is given' do
-      let(:words) { %w[dom fig on] }
 
       it_behaves_like 'the usage'
     end

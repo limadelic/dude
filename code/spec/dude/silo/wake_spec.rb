@@ -49,6 +49,28 @@ describe Dude::Silo::Wake do
     end
   end
 
+  context 'when the session is not live and has no folder' do
+    let(:folder) { nil }
+
+    it 'raises that there is no folder and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, 'no folder')
+    end
+  end
+
+  context 'when the folder starts with a tilde' do
+    let(:folder) { '~/plum' }
+
+    it 'resumes the session in the expanded folder' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session,
+        chdir: File.expand_path('~/plum')
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
   context 'when the session is stopped with a job' do
     let(:all) { [row] }
 

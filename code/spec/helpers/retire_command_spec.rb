@@ -57,6 +57,24 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
+    context 'when the live silo has no job' do
+      let(:names) { %w[otter gull] }
+      let(:failing) { Object.new }
+
+      before do
+        stub(Dude::Silo::Stop).new('o1') { calls << [:stop, 'o1'] && failing }
+        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no job' }
+      end
+
+      it 'names the silo that has no job and goes on' do
+        expect do
+          expect { sut.remove }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("failed: otter: no job\nremoved: gull\n").to_stdout
+      end
+    end
+
     context 'when the caller is in the set' do
       let(:names) { %w[gull otter] }
       let(:caller_id) { 'g1' }
@@ -85,7 +103,7 @@ describe Dude::Helpers::RetireCommand do
           expect { sut.remove }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("failed: no room\nremoved: gull\n").to_stdout
+        end.to output("failed: otter: no room\nremoved: gull\n").to_stdout
         expect(calls).to include([:stop, 'g1'])
       end
     end
@@ -204,7 +222,7 @@ describe Dude::Helpers::RetireCommand do
           expect { sut.restore }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("failed: no room\n").to_stdout
+        end.to output("failed: otter: no room\n").to_stdout
       end
     end
 

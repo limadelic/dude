@@ -1,0 +1,18 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/helpers/attempt'
+
+describe Dude::Helpers::Attempt do
+  let(:sut) { described_class }
+
+  it 'returns true when the block runs' do
+    expect(sut.call('otter') { nil }).to eq(true)
+  end
+
+  it 'prints the failure with the name and returns false' do
+    result = nil
+    expect do
+      result = sut.call('otter') { raise Dude::Silo::Claude::Failed, 'no room' }
+    end.to output("failed: otter: no room\n").to_stdout
+    expect(result).to eq(false)
+  end
+end

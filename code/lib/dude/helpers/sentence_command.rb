@@ -12,6 +12,7 @@ require_relative 'move_command'
 require_relative 'new_command'
 require_relative 'retire_command'
 require_relative 'selection'
+require_relative 'switch_command'
 
 module Dude
   module Helpers
@@ -20,7 +21,7 @@ module Dude
       ACTIONS = {
         'list' => :list, 'off' => :off, 'rm' => :rm, '-rm' => :restore,
         'sort' => :sort, 'eli' => :eli, 'new' => :new, 'move' => :move,
-        'color' => :color
+        'color' => :color, 'on' => :on
       }
 
       def initialize(words, registry)
@@ -58,9 +59,18 @@ module Dude
       end
 
       def off
-        return usage unless @lists.listed?
+        return @lists.off if @lists.listed?
+        return usage if @words[-2] == 'color'
 
-        @lists.off
+        switch.off
+      end
+
+      def on = switch.on
+
+      def switch
+        return usage if @sentence.terms.empty?
+
+        SwitchCommand.new(@words, @registry)
       end
 
       def rm

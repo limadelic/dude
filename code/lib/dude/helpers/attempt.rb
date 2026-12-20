@@ -1,0 +1,15 @@
+require_relative '../silo/claude'
+
+module Dude
+  module Helpers
+    module Attempt
+      def self.call(name)
+        yield
+        true
+      rescue Dude::Silo::Claude::Failed => e
+        puts "failed: #{name}: #{e.message}"
+        false
+      end
+    end
+  end
+end

@@ -39,7 +39,10 @@ module Dude
       end
 
       def resume
-        Claude.run('--bg', '--resume', @session, chdir: @folder)
+        raise Claude::Failed, 'no folder' unless @folder
+
+        folder = File.expand_path(@folder)
+        Claude.run('--bg', '--resume', @session, chdir: folder)
       end
     end
   end

@@ -10,7 +10,11 @@ module Dude
 
       def call
         row = live
-        Claude.run('stop', row['id']) if row
+        return unless row
+        raise Claude::Failed, 'no job' unless row['id']
+
+        yield if block_given?
+        Claude.run('stop', row['id'])
       end
 
       private

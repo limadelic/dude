@@ -47,6 +47,36 @@ describe Dude::Silo::Stop do
     end
   end
 
+  context 'when a block is given' do
+    it 'yields once, just before it stops the session' do
+      calls = []
+      stub(Open3).capture2e(unset, 'claude', 'stop', job, chdir: '.') do
+        calls << :stop
+        [out, status]
+      end
+      sut.call { calls << :yield }
+      expect(calls).to eq(%i[yield stop])
+    end
+
+    context 'when the session is not live' do
+      let(:live) { [] }
+
+      it 'does not yield' do
+        dont_allow(Open3).capture2e
+        expect { |block| sut.call(&block) }.not_to yield_control
+      end
+    end
+  end
+
+  context 'when the live session has no job' do
+    let(:live) { [{ 'name' => 'robin', 'sessionId' => session, 'cwd' => cwd }] }
+
+    it 'raises that it has no job and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }.to raise_error(Dude::Silo::Claude::Failed, 'no job')
+    end
+  end
+
   context 'when claude fails' do
     let(:ok) { false }
     let(:out) { "starting\nno room ⑂🦦\n" }

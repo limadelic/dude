@@ -162,7 +162,7 @@ describe Dude::Helpers::Cli do
 
     it 'prints the sentence usage for an action it does not know' do
       expect do
-        expect { described_class.start(%w[silos on]) }.to(
+        expect { described_class.start(%w[silos bogus]) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
