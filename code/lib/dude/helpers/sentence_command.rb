@@ -33,7 +33,6 @@ module Dude
       private
 
       def list
-        return usage if color?
         return @lists.list if @lists.listed?
         return named if named?
 
@@ -65,8 +64,6 @@ module Dude
       end
 
       def eli
-        return usage if color?
-
         blocks = Selection.new(@words, @registry).blocks
         check = Dude::Silo::EliCheck.new(blocks)
         puts check.lines
@@ -91,10 +88,6 @@ module Dude
       def single
         terms = @sentence.terms
         terms.first if terms.one? && !terms.first.minus?
-      end
-
-      def color?
-        @sentence.terms.any? { |term| term.kind == 'color' }
       end
 
       def usage

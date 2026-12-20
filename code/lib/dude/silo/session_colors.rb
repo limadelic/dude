@@ -25,14 +25,26 @@ module Dude
         paint(name, data['id'], '9')
       end
 
+      def roster_colored?(data, live)
+        colored?(live ? live['sessionId'] : data['id'])
+      end
+
+      def colored?(session_id)
+        !color(session_id).nil?
+      end
+
       private
 
       def background(session_id)
+        code = BACKGROUNDS[color(session_id)]
+        "30;#{code}" if code
+      end
+
+      def color(session_id)
         return unless session_id
 
-        job = @jobs.find { |item| matches?(item, session_id) }
-        code = BACKGROUNDS[job&.dig(:color)]
-        "30;#{code}" if code
+        name = @jobs.find { |item| matches?(item, session_id) }&.dig(:color)
+        name if BACKGROUNDS.key?(name)
       end
 
       def matches?(job, session_id)

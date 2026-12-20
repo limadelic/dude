@@ -82,4 +82,46 @@ describe Dude::Silo::SessionColors do
       expect(sut.paint(name, 'sid-0')).to eq(painted('30;48;2;255;110;110'))
     end
   end
+
+  describe '#colored?' do
+    context 'when the session has a known color' do
+      it 'is true' do
+        expect(sut.colored?('sid-1')).to be true
+      end
+    end
+
+    context 'when the session has the default color' do
+      let(:color) { 'default' }
+
+      it 'is false' do
+        expect(sut.colored?('sid-1')).to be false
+      end
+    end
+
+    context 'when the session matches no job' do
+      it 'is false' do
+        expect(sut.colored?('sid-9')).to be false
+      end
+    end
+  end
+
+  describe '#roster_colored?' do
+    let(:data) { { 'id' => 'sid-1' } }
+    let(:live) { nil }
+
+    context 'when the silo is not live' do
+      it 'checks the id in the roster' do
+        expect(sut.roster_colored?(data, live)).to be true
+      end
+    end
+
+    context 'when the silo is live' do
+      let(:data) { { 'id' => 'sid-9' } }
+      let(:live) { { 'sessionId' => 'sid-1' } }
+
+      it 'checks the live session' do
+        expect(sut.roster_colored?(data, live)).to be true
+      end
+    end
+  end
 end

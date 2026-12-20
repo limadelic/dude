@@ -2,7 +2,7 @@ module Dude
   module Silo
     class Selector
       NAMED = %w[core idol solo]
-      LISTS = %w[nags loops]
+      SETS = %w[nags loops color]
       PLURALS = { 'cores' => 'core', 'idols' => 'idol', 'solos' => 'solo' }
 
       attr_reader :silos, :globs, :doms, :dons, :filters, :checks, :minus
@@ -70,7 +70,7 @@ module Dude
       end
 
       def take_plain(kind)
-        return @filters << kind if LISTS.include?(kind)
+        return @filters << kind if SETS.include?(kind)
         return @forks = true if kind == 'forks'
 
         @kinds << PLURALS[kind] if PLURALS.key?(kind)

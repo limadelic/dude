@@ -291,4 +291,20 @@ describe Dude::Silo::Selector do
       expect(sut.minus.size).to eq(2)
     end
   end
+
+  context 'when color is a filter' do
+    let(:filters) { %w[idols color] }
+
+    it 'keeps the color in the filters' do
+      expect(sut.filters).to eq(['color'])
+    end
+  end
+
+  context 'when color is taken out of the filters' do
+    let(:filters) { %w[silos -color] }
+
+    it 'keeps the color in a minus filter' do
+      expect(sut.minus.map(&:filters)).to eq([['color']])
+    end
+  end
 end

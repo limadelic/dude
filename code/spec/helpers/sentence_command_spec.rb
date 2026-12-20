@@ -64,10 +64,15 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
-    context 'when a color is a filter' do
+    context 'when color is a filter of eli' do
       let(:words) { %w[color eli] }
+      let(:lines) { ['0 of 1 fail'] }
 
-      it_behaves_like 'the usage'
+      before { stub(check).failed? { false } }
+
+      it 'checks the colored silos' do
+        expect { sut.call }.to output("0 of 1 fail\n").to_stdout
+      end
     end
   end
 
@@ -76,6 +81,24 @@ describe Dude::Helpers::SentenceCommand do
       let(:words) { %w[dom fig forks] }
 
       it 'lists the silos of the set' do
+        mock(selection).call
+        sut.call
+      end
+    end
+
+    context 'when color is a filter of the silos' do
+      let(:words) { %w[idols color] }
+
+      it 'lists the colored silos' do
+        mock(selection).call
+        sut.call
+      end
+    end
+
+    context 'when color is taken out of the silos' do
+      let(:words) { %w[silos -color] }
+
+      it 'lists the silos without color' do
         mock(selection).call
         sut.call
       end
@@ -191,19 +214,19 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
-    context 'when a color is a filter' do
+    context 'when a color name is given' do
       let(:words) { %w[silos color green] }
 
       it_behaves_like 'the usage'
     end
 
-    context 'when a color is taken out of the filters' do
+    context 'when a color name follows a color filter taken out' do
       let(:words) { %w[silos -color color green] }
 
       it_behaves_like 'the usage'
     end
 
-    context 'when a color is a filter of a list' do
+    context 'when a color name follows a list' do
       let(:words) { %w[nags color green] }
 
       before { stub(lists).listed? { true } }
@@ -228,6 +251,18 @@ describe Dude::Helpers::SentenceCommand do
 
     context 'when off is given to silos' do
       let(:words) { %w[silos off] }
+
+      it_behaves_like 'the usage'
+    end
+
+    context 'when off is given to color' do
+      let(:words) { %w[color off] }
+
+      it_behaves_like 'the usage'
+    end
+
+    context 'when rm is given to color' do
+      let(:words) { %w[color rm 1] }
 
       it_behaves_like 'the usage'
     end
@@ -275,8 +310,6 @@ describe Dude::Helpers::SentenceCommand do
     end
 
     [
-      %w[silos color],
-      %w[silos -color],
       %w[silo fig bogus],
       %w[forks core],
       %w[forks idol],

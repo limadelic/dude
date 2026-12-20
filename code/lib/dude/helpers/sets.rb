@@ -1,11 +1,15 @@
 require_relative '../dom/don_name'
+require_relative '../silo/colored'
 
 module Dude
   module Helpers
     class Sets
-      def initialize(sources, registry)
+      def initialize(
+        sources, registry, colored = Dude::Silo::Colored.new(registry)
+      )
         @sources = sources
         @registry = registry
+        @colored = colored
       end
 
       def call(selector)
@@ -24,6 +28,8 @@ module Dude
       private
 
       def names(word)
+        return @colored.names if word == 'color'
+
         @sources.fetch(word).rows.map(&:first)
       end
 
