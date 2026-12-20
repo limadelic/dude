@@ -121,6 +121,16 @@ describe Dude::CommandShapes do
     it 'is false when the command has no tail' do
       expect(sut.tail_started?(%w[on color])).to be(false)
     end
+
+    context 'when a top level TAIL is defined' do
+      let(:tail) { { 'color' => ['color', Dude::Silo::Paint::COLOR] } }
+
+      before { stub_const('TAIL', tail) }
+
+      it 'is false when the command has no tail of its own' do
+        expect(sut.tail_started?(%w[on color])).to be(false)
+      end
+    end
   end
 
   describe '#tail_last?' do
@@ -132,6 +142,10 @@ describe Dude::CommandShapes do
 
     it 'is false when the rest is not the whole tail' do
       expect(sut.tail_last?('new', %w[solo robin], %w[color gren])).to be(false)
+    end
+
+    it 'is false when the command has no tail' do
+      expect(sut.tail_last?('rm', %w[1], [])).to be(false)
     end
 
     it 'is false when the shape already has the tail' do
