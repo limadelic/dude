@@ -99,4 +99,61 @@ describe Dude::Sentence do
       expect(sut.command).to eq('message')
     end
   end
+
+  describe '.starts?' do
+    let(:sut) { described_class }
+    let(:starts) { sut.starts?(words.split) }
+
+    [
+      ['silos', true],
+      ['dom fig', true],
+      ['don fig', true],
+      ['silo fig.finch', true],
+      ['fork oak ⑂ sprout', true],
+      ['*finch*', true],
+      ['-forks', true],
+      ['-rm', true],
+      ['on', true],
+      ['rm', true],
+      ['dom', false],
+      ['don', false],
+      ['doms', false],
+      ['dons', false],
+      ['local', false],
+      ['help', false],
+      ['-h', false],
+      ['--help', false],
+      ['nobody', false],
+      ['', false]
+    ].each do |words, expected|
+      context "when the words are #{words.inspect}" do
+        let(:words) { words }
+
+        it 'tells whether the words start a sentence' do
+          expect(starts).to eq(expected)
+        end
+      end
+    end
+  end
+
+  describe '.filter_words' do
+    let(:sut) { described_class }
+
+    it 'lists each filter, with NAME where it takes one' do
+      expect(sut.filter_words).to eq(
+        'silos cores solos idols forks nags loops color silo NAME core NAME ' \
+        'solo NAME idol NAME fork NAME dom NAME don NAME'
+      )
+    end
+  end
+
+  describe '.command_words' do
+    let(:sut) { described_class }
+
+    it 'lists each command' do
+      expect(sut.command_words).to eq(
+        'on off sort eli -rm rm color move new'
+      )
+    end
+  end
 end

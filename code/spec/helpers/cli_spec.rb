@@ -109,143 +109,6 @@ describe Dude::Helpers::Cli do
     end
   end
 
-  describe '#silo' do
-    let(:silo_command) { Object.new }
-
-    before { stub(Dude::Helpers::SiloCommand).new { silo_command } }
-
-    context 'when a silo is named' do
-      before { mock(silo_command).run(['rec ⑂ agg']) { nil } }
-
-      it 'runs the silo check with the words given' do
-        sut.invoke(:silo, ['rec ⑂ agg'])
-      end
-    end
-  end
-
-  describe '#dom' do
-    let(:store) { Object.new }
-    let(:registry) { Object.new }
-    let(:silo_list) { Object.new }
-    let(:dom_usage) do
-      'dom NAME [sort] [silo NAME] [<type>s [GLOB]] [nags|loops] [-FILTER]'
-    end
-
-    before do
-      stub(Dude::Helpers).registry { registry }
-      stub(Dude::Silo::List).new { silo_list }
-      stub(registry).doms { {} }
-      stub(registry).roster { { 'alpha.solo' => { 'type' => 'solo' } } }
-      stub(store).verify!
-      stub(store).verify!('nosuch') { abort 'unknown dom: nosuch' }
-      stub(Dude::Dom::Store).new { store }
-    end
-
-    it 'prints the usage for an action it does not know' do
-      expect do
-        expect { sut.invoke(:dom, %w[sancho on]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end.to output("Usage: dude #{dom_usage}\n").to_stderr
-    end
-
-    context 'when the action is sort' do
-      let(:sort) { Object.new }
-
-      before do
-        stub(Dude::Dom::Sort).new('sancho') { sort }
-        mock(sort).call
-      end
-
-      it 'runs the sort' do
-        expect { sut.invoke(:dom, %w[sancho sort]) }.not_to raise_error
-      end
-    end
-
-    context 'when the action is fork' do
-      before do
-        dont_allow(Dude::Dom::Fork).new
-        dont_allow(File).write
-      end
-
-      it 'lists the fork of the dom' do
-        selection = Object.new
-        mock(Dude::Helpers::Selection).new(
-          'dom', %w[dom sancho fork wren], registry
-        ) { selection }
-        mock(selection).call
-        sut.invoke(:dom, %w[sancho fork wren])
-      end
-
-      it 'prints the usage for fork alone' do
-        expect do
-          expect { sut.invoke(:dom, %w[sancho fork]) }.to(
-            raise_error(SystemExit) do |error|
-              expect(error.status).to eq(1)
-            end
-          )
-        end.to output("Usage: dude #{dom_usage}\n").to_stderr
-      end
-
-      it 'prints the usage for a fork name of more words' do
-        expect do
-          expect { sut.invoke(:dom, %w[sancho fork wren dew]) }.to(
-            raise_error(SystemExit) do |error|
-              expect(error.status).to eq(1)
-            end
-          )
-        end.to output("Usage: dude #{dom_usage}\n").to_stderr
-      end
-    end
-
-    context 'when the dom is known' do
-      before { mock(silo_list).call(nil, forks: false, dom: 'sancho') { '' } }
-
-      it 'lists the silos of a known dom' do
-        sut.invoke(:dom, %w[sancho])
-      end
-    end
-
-    context 'when the type is given' do
-      before do
-        mock(silo_list).call('solo', forks: false, dom: 'sancho') { '' }
-      end
-
-      it 'lists the silos of a dom filtered to the type' do
-        sut.invoke(:dom, %w[sancho solos])
-      end
-    end
-
-    it 'exits with an error for a dom that is not known' do
-      expect do
-        expect { sut.invoke(:dom, %w[nosuch]) }.to raise_error(SystemExit)
-      end.to output("unknown dom: nosuch\n").to_stderr
-    end
-
-    context 'when the dom has no rows left' do
-      before { stub(silo_list).call { '' } }
-
-      it 'prints nothing' do
-        expect { sut.invoke(:dom, %w[sancho]) }.to output('').to_stdout
-      end
-    end
-
-    context 'when a glob matches no row' do
-      before do
-        mock(silo_list)
-          .call(nil, forks: false, dom: 'sancho', globs: ['bogus*']) { '' }
-      end
-
-      it 'prints nothing' do
-        expect do
-          sut.invoke(:dom, %w[sancho silos bogus*])
-        end.to output('').to_stdout
-      end
-    end
-  end
-
   describe '#doms' do
     let(:dom_list) { Object.new }
 
@@ -256,10 +119,6 @@ describe Dude::Helpers::Cli do
 
     it 'prints the dom list' do
       expect { sut.invoke(:doms) }.to output("alpha 2\n").to_stdout
-    end
-
-    it 'prints the same output for a bare dom' do
-      expect { sut.invoke(:dom, []) }.to output("alpha 2\n").to_stdout
     end
   end
 
@@ -274,24 +133,20 @@ describe Dude::Helpers::Cli do
       end.to output(/\AERROR[^\n]*\nUsage[^\n]*\n\z/).to_stderr
     end
 
-    it 'prints the silos usage and exits 1 for a minus word first' do
+    it 'prints the sentence usage and exits 1 for a minus word first' do
       expect do
         expect { described_class.start(%w[-forks]) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         )
-      end.to output(/\AUsage: dude silos /).to_stderr
+      end.to output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr
     end
   end
 
   describe 'silos' do
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
-    let(:silos_usage) do
-      'silos [GLOB] [dom NAME] [silo NAME] [<type>s [GLOB]] ' \
-        '[nags|loops] [-FILTER]'
-    end
 
     before do
       stub(Dude::Helpers).registry { registry }
@@ -302,18 +157,39 @@ describe Dude::Helpers::Cli do
     end
 
     it 'prints the silo list' do
-      expect { Dude::Helpers::SilosCommand.new.list }
-        .to output("alpha\n").to_stdout
+      expect { described_class.start(%w[silos]) }.to output("alpha\n").to_stdout
     end
 
-    it 'prints the usage for an action it does not know' do
+    it 'prints the sentence usage for an action it does not know' do
       expect do
         expect { described_class.start(%w[silos on]) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         )
-      end.to output("Usage: dude #{silos_usage}\n").to_stderr
+      end.to output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr
+    end
+  end
+
+  describe 'help' do
+    it 'adds the sentence lines after the Thor list' do
+      expect { described_class.start(%w[help]) }
+        .to output(/Sentence: dude FILTERS \[COMMAND\]/).to_stdout
+    end
+  end
+
+  describe 'dom' do
+    let(:registry) { Object.new }
+    let(:dom_list) { Object.new }
+
+    before do
+      stub(Dude::Helpers).registry { registry }
+      stub(Dude::Dom::List).new { dom_list }
+      stub(dom_list).call { 'alpha 2' }
+    end
+
+    it 'lists the doms for a bare dom' do
+      expect { described_class.start(%w[dom]) }.to output("alpha 2\n").to_stdout
     end
   end
 
@@ -353,13 +229,6 @@ describe Dude::Helpers::Cli do
     it 'prints only the rows that match the glob' do
       expect { described_class.start(%w[silos *widget]) }
         .to output("zulu\n  alpha.widget\n  beta.widget\n").to_stdout
-    end
-  end
-
-  describe 'type commands from the roster' do
-    it 'defines a plural command for each roster type' do
-      expect(described_class.commands.keys)
-        .to include('widgets', 'gizmos', 'solos')
     end
   end
 

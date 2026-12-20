@@ -1,19 +1,11 @@
 require 'thor'
 require 'json'
-require_relative '../dom/sort'
 require_relative '../dom/list'
 require_relative '../silo/list'
-require_relative '../loops/list'
-require_relative '../loops/remove'
-require_relative '../nags/list'
-require_relative '../nags/remove'
-require_relative '../silo/report'
+require_relative '../sentence'
 require_relative '../local/line'
 require_relative '../local/guard'
-require_relative 'type_commands'
-require_relative 'selection'
-require_relative 'minus_first'
-require_relative 'don_command'
+require_relative 'sentence_entry'
 
 module Dude
   module Helpers
@@ -101,79 +93,6 @@ module Dude
       end
     end
 
-    class DomCommand < Thor
-      desc "dom NAME [ACTION] [ARG]", "Run an action on a dom"
-      def dom(name, *words)
-        return Dude::Dom::Sort.new(name).call if words.first == "sort"
-
-        Dude::Helpers::Selection.new('dom', ['dom', name, *words], Dude::Helpers.registry).call
-      rescue Dude::Dom::Unknown => e
-        abort e.message
-      end
-    end
-
-    class LoopsCommand < Thor
-      default_task :list
-
-      desc "list [FILTERS]", "List cron loops"
-      def list(*words)
-        return puts(Dude::Loops::List.new.call) if words.empty?
-
-        Dude::Helpers::Selection.new('loops', ['loops', *words], Dude::Helpers.registry).call
-      end
-
-      desc "rm N [N ...]", "Remove cron loops by row number"
-      def rm(*numbers)
-        clear(Dude::Loops::List.new.rows, numbers.map(&:to_i))
-      end
-
-      desc "off", "Remove every listed cron loop"
-      def off
-        rows = Dude::Loops::List.new.rows
-        clear(rows, (1..rows.size).to_a)
-      end
-
-      private
-
-      def clear(rows, numbers)
-        Dude::Loops::Remove.new(rows).call(numbers)
-      rescue Dude::Loops::Remove::Error => e
-        warn e.message
-        exit 1
-      end
-    end
-
-    class NagsCommand < Thor
-      default_task :list
-
-      desc "list [FILTERS]", "List blocked jobs"
-      def list(*words)
-        return puts(Dude::Nags::List.new.call) if words.empty?
-
-        Dude::Helpers::Selection.new('nags', ['nags', *words], Dude::Helpers.registry).call
-      end
-
-      desc "rm N [N ...]", "Clear blocked jobs by row number"
-      def rm(*numbers)
-        clear(Dude::Nags::List.new.rows, numbers.map(&:to_i))
-      end
-
-      desc "off", "Clear every listed blocked job"
-      def off
-        rows = Dude::Nags::List.new.rows
-        clear(rows, (1..rows.size).to_a)
-      end
-
-      private
-
-      def clear(rows, numbers)
-        Dude::Nags::Remove.new(rows).call(numbers).each { |line| puts line }
-      rescue Dude::Nags::Remove::Error => e
-        warn e.message
-        exit 1
-      end
-    end
-
     class LocalCommand < Thor
       default_task :line
 
@@ -226,46 +145,20 @@ module Dude
       end
     end
 
-    class SiloCommand
-      def run(words)
-        name = silo_name(words)
-        return usage if name.empty?
-
-        check(name)
-      end
-
-      private
-
-      def silo_name(words)
-        words = words.drop(1) if words.first == 'check'
-        words.join(' ')
-      end
-
-      def usage
-        warn 'Usage: dude silo NAME'
-        exit 1
-      end
-
-      def check(name)
-        report = Dude::Silo::Report.new(name)
-        puts report.call
-        exit 1 unless report.ok?
-      end
-    end
-
     class Cli < Thor
+      extend SentenceEntry
+
       def self.exit_on_failure? = true
 
-      desc "dom [NAME] [ACTION] [ARG]", "Run an action on a dom"
-      def dom(*args) = args.empty? ? doms : DomCommand.new.dom(*args)
+      map 'dom' => :doms
+
+      desc "don", "Show the don of a dom"
+      def don = abort("Usage: dude don DOM")
 
       desc "doms", "List doms: emoji, name, row count"
       def doms
         puts Dude::Dom::List.new.call
       end
-
-      desc "silo NAME", "Check a silo: state, local and index"
-      def silo(*words) = SiloCommand.new.run(words)
 
       desc "status_line", "Render status line"
       def status_line
@@ -389,27 +282,11 @@ module Dude
       end
     end
 
-    class SilosCommand < Thor
-      default_task :list
-
-      desc "list", "List silos by dom, forks under their silo"
-      def list(*words)
-        Dude::Helpers::Selection.new('silos', ['silos', *words], Dude::Helpers.registry).call
-      end
-    end
-
-    Cli.register SilosCommand, 'silos', 'silos', 'List silos by dom'
     Cli.register DonsCommand, 'dons', 'dons', 'List the don of each dom'
-    Cli.register DonCommand, 'don', 'don', 'Show the don of a dom'
-    Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
-    Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
 
     REGISTRY = Dude::Transcript::SiloRegistry.new.tap(&:load)
 
     def self.registry = REGISTRY
-
-    TypeCommands.new(REGISTRY).define_on(Cli)
-    Cli.extend(MinusFirst)
   end
 end

@@ -4,9 +4,8 @@ require_relative '../../lib/dude/helpers/selection'
 describe Dude::Helpers::Selection do
   include RR::DSL
 
-  let(:sut) { described_class.new(command, *args) }
+  let(:sut) { described_class.new(*args) }
   let(:args) { [words, registry, sources] }
-  let(:command) { 'silos' }
   let(:words) { %w[dom rec forks] }
   let(:registry) { Object.new }
   let(:store) { Object.new }
@@ -89,6 +88,18 @@ describe Dude::Helpers::Selection do
       end
     end
 
+    context 'when the fork is in the roster but not live' do
+      let(:words) { %w[fork rec.one] }
+
+      it 'exits 1 naming the fork' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("no fork named rec.one\n").to_stderr
+      end
+    end
+
     context 'when a glob matches no row' do
       let(:words) { %w[silos *zzz] }
 
@@ -147,7 +158,6 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the forks command is given' do
-      let(:command) { 'forks' }
       let(:words) { %w[forks] }
 
       before do
@@ -163,7 +173,6 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the dom forks command is given' do
-      let(:command) { 'dom' }
       let(:words) { %w[dom oak forks] }
 
       before do
@@ -249,55 +258,7 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when a bare word follows the plural' do
-      let(:words) { %w[silos kent] }
-
-      it 'exits 1 with the usage' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output(/\AUsage: dude silos /).to_stderr
-      end
-    end
-
-    context 'when the usage is the dom syntax' do
-      let(:command) { 'dom' }
-      let(:words) { %w[dom rec on] }
-
-      it 'prints the dom usage' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit)
-        end.to output(/\AUsage: dude dom NAME /).to_stderr
-      end
-    end
-
-    context 'when the usage is the don syntax' do
-      let(:command) { 'don' }
-      let(:words) { %w[don alpha bogus] }
-
-      it 'prints the don usage' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit)
-        end.to output(/\AUsage: dude don DOM /).to_stderr
-      end
-    end
-
     %w[on off wake sort].each do |verb|
-      context "when the word #{verb} is given" do
-        let(:words) { ['silos', verb] }
-
-        it 'exits 1 with the usage' do
-          expect do
-            expect { sut.call }.to(
-              raise_error(SystemExit) do |error|
-                expect(error.status).to eq(1)
-              end
-            )
-          end.to output(/\AUsage: dude silos/).to_stderr
-        end
-      end
-
       context "when the dom is #{verb}" do
         let(:words) { ['dom', verb] }
 
@@ -314,7 +275,6 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when a dom and nags are given' do
-      let(:command) { 'dom' }
       let(:words) { %w[dom rec nags] }
 
       before do
@@ -330,7 +290,6 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when silos and loops are given' do
-      let(:command) { 'silos' }
       let(:words) { %w[silos loops] }
 
       before do
@@ -388,19 +347,6 @@ describe Dude::Helpers::Selection do
         end.to output("unknown dom: nope\n").to_stderr
       end
     end
-
-    context 'when a filter is followed by a bogus word' do
-      let(:command) { 'silos' }
-      let(:words) { %w[silos nags bogus] }
-
-      it 'exits 1 with the usage' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output(/\AUsage: dude silos /).to_stderr
-      end
-    end
   end
 
   describe 'with minus filters' do
@@ -424,30 +370,6 @@ describe Dude::Helpers::Selection do
 
       it 'prints 0 silos' do
         expect { sut.call }.to output("0 silos\n").to_stdout
-      end
-    end
-
-    context 'when a minus word is unknown' do
-      let(:words) { %w[silos -gecko] }
-
-      it 'exits 1 with the usage' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output(/\AUsage: dude silos/).to_stderr
-      end
-    end
-
-    context 'when the minus word is a command word' do
-      let(:words) { %w[silos -rm] }
-
-      it 'exits 1 with the usage' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output(/\AUsage: dude silos/).to_stderr
       end
     end
 

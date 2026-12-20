@@ -186,26 +186,3 @@ describe Dude::Dom::Sort do
     end
   end
 end
-
-describe Dude::Helpers::DomCommand do
-  include RR::DSL
-
-  let(:sut) { described_class.new }
-  let(:sort) { Object.new }
-
-  before do
-    stub(Dude::Dom::Sort).new('zoo') { sort }
-  end
-
-  it 'runs the sort for the named dom' do
-    mock(sort).call
-    sut.dom('zoo', 'sort')
-  end
-
-  it 'exits 1 when the dom is unknown' do
-    stub(sort).call { raise Dude::Dom::Unknown, 'dom error: no ~/dom/zoo*' }
-    expect { sut.dom('zoo', 'sort') }.to raise_error(SystemExit) do |error|
-      expect(error.status).to eq(1)
-    end
-  end
-end

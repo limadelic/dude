@@ -15,7 +15,24 @@ module Dude
       'new' => [['solo', :name], ['fork', :name], ['dom', :name, :name]]
     }
 
+    MINUS = /\A-(?!-|h\z)/
+
     attr_reader :filters, :command, :words
+
+    def self.starts?(words)
+      word = words.first
+      return false unless word
+      return false if words.size == 1 && %w[dom don].include?(word)
+      return true if FILTERS.key?(word) || COMMANDS.key?(word)
+
+      word.include?('*') || word.match?(MINUS)
+    end
+
+    def self.filter_words
+      FILTERS.map { |text, takes| takes ? "#{text} NAME" : text }.join(' ')
+    end
+
+    def self.command_words = COMMANDS.keys.join(' ')
 
     def initialize(words)
       @filters, @command, @words = read(words)

@@ -13,39 +13,12 @@ module Dude
   module Helpers
     class Selection
       SOURCES = { 'nags' => Dude::Nags::List, 'loops' => Dude::Loops::List }
-      FILTERS = SOURCES.keys
-      MINUS = '[-FILTER]'
-
-      SYNTAX = {
-        'dom' => 'dom NAME [sort] [silo NAME] ' \
-                 "[<type>s [GLOB]] [#{FILTERS.join('|')}] #{MINUS}",
-        'silos' => 'silos [GLOB] [dom NAME] [silo NAME] ' \
-                   "[<type>s [GLOB]] [#{FILTERS.join('|')}] #{MINUS}",
-        'don' => 'don DOM [silo NAME] [<type>s [GLOB]] ' \
-                 "[#{FILTERS.join('|')}] #{MINUS}",
-        'nags' => 'nags [dom NAME] [silo NAME] [<type>s [GLOB]] ' \
-                  "[#{(FILTERS - ['nags']).join('|')}] #{MINUS}",
-        'loops' => 'loops [dom NAME] [silo NAME] [<type>s [GLOB]] ' \
-                   "[#{(FILTERS - ['loops']).join('|')}] #{MINUS}"
-      }
-
-      def self.types_of(registry)
-        registry.roster.values.filter_map { |data| data['type'] }.uniq
-      end
-
-      def self.syntax(command)
-        SYNTAX.fetch(command) {
-          "#{command} [GLOB] [dom NAME] [silo NAME] #{MINUS}"
-        }
-      end
 
       def self.default_sources
         SOURCES.transform_values(&:new)
       end
 
-      def initialize(command, words, registry,
-        sources = self.class.default_sources)
-        @command = command
+      def initialize(words, registry, sources = self.class.default_sources)
         @registry = registry
         @sets = Sets.new(sources, registry)
         @sentence = Dude::Sentence.new(words)
@@ -53,7 +26,6 @@ module Dude
       end
 
       def call
-        abort usage unless listable?
         check_names
 
         text = rows
@@ -61,15 +33,6 @@ module Dude
       end
 
       private
-
-      def usage
-        "Usage: dude #{self.class.syntax(@command)}"
-      end
-
-      def listable?
-        @sentence.command == 'list' &&
-          @sentence.filters.none? { |text| text.delete_prefix('-') == 'color' }
-      end
 
       def selectors
         [@selector, *@selector.minus]
@@ -88,7 +51,7 @@ module Dude
       def pairs = selectors.flat_map(&:checks)
 
       def exact
-        @exact ||= Dude::Silo::Exact.new(@registry.roster, known_silos)
+        @exact ||= Dude::Silo::Exact.new(@registry.roster, live_names)
       end
 
       def unknown_silo
@@ -99,10 +62,11 @@ module Dude
       end
 
       def known_silos
-        @known_silos ||= begin
-          names = Dude::Loops::Agents.new.rows('--all').map { |row| row['name'] }
-          names | @registry.roster.keys
-        end
+        @known_silos ||= live_names | @registry.roster.keys
+      end
+
+      def live_names
+        Dude::Loops::Agents.new.rows('--all').map { |row| row['name'] }
       end
 
       def rows
@@ -120,8 +84,10 @@ module Dude
       end
 
       def struck?
-        @selector.forks? && %w[forks dom].include?(@command)
+        @selector.forks? && %w[forks dom].include?(first_word)
       end
+
+      def first_word = @sentence.filters.first.split.first
 
       def options
         extra = {}
