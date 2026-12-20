@@ -18,6 +18,14 @@ describe Dude::Dom::Rank do
     end
   end
 
+  describe 'don that starts a longer name' do
+    let(:don) { 'fig' }
+
+    it 'does not rank a name that only starts with the don' do
+      expect(order([['figaro'], ['dog.x']])).to eq([['dog.x'], ['figaro']])
+    end
+  end
+
   describe 'dom with no don' do
     let(:don) { nil }
 
