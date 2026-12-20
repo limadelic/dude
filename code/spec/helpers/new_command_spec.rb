@@ -1,0 +1,108 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/helpers/new_command'
+
+describe Dude::Helpers::NewCommand do
+  include RR::DSL
+
+  let(:sut) { described_class.new(words, registry) }
+  let(:words) { %w[new solo robin dom fig] }
+  let(:registry) { Object.new }
+  let(:store) { Object.new }
+  let(:creation) { Object.new }
+  let(:fig) { { 'name' => 'fig', 'path' => '/fixture/dom/fig' } }
+  let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
+
+  before do
+    stub(Dude::Dom::Store).new(registry) { store }
+    stub(store).verify!('fig')
+    stub(store).load { [fig] }
+    stub(Dude::Silo::Creation).new('robin', fig, registry) { creation }
+    stub(creation).call
+  end
+
+  shared_examples 'the usage' do
+    it 'prints the usage to stderr and exits 1' do
+      expect do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output(usage).to_stderr
+    end
+  end
+
+  context 'when the solo is named in a dom' do
+    it 'makes the solo of the dom' do
+      mock(creation).call
+      sut.call
+    end
+  end
+
+  context 'when the dom is in front' do
+    let(:words) { %w[dom fig new solo robin] }
+
+    it 'makes the solo of the dom' do
+      mock(creation).call
+      sut.call
+    end
+  end
+
+  context 'when the name has a fork mark' do
+    let(:words) { %w[new solo robin ⑂ feat dom fig] }
+
+    before do
+      stub(Dude::Silo::Creation).new('robin ⑂ feat', fig, registry) { creation }
+    end
+
+    it 'makes the fork of the solo' do
+      mock(creation).call
+      sut.call
+    end
+  end
+
+  context 'when the dom is unknown' do
+    let(:words) { %w[new solo robin dom gecko] }
+
+    before do
+      stub(store).verify!('gecko') { abort 'unknown dom: gecko' }
+      dont_allow(Dude::Silo::Creation).new
+    end
+
+    it 'aborts with the unknown dom' do
+      expect do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output("unknown dom: gecko\n").to_stderr
+    end
+  end
+
+  context 'when the dom is one of several' do
+    let(:oak) { { 'name' => 'oak', 'path' => '/fixture/dom/oak' } }
+    let(:elm) { { 'name' => 'elm', 'path' => '/fixture/dom/elm' } }
+
+    before do
+      stub(store).load { [oak, fig, elm] }
+    end
+
+    it 'makes the solo in the dom named fig' do
+      mock(Dude::Silo::Creation).new('robin', fig, registry) { creation }
+      mock(creation).call
+      sut.call
+    end
+  end
+
+  [
+    %w[new fork robin dom fig],
+    %w[new robin dom fig],
+    %w[new solo robin core fig],
+    %w[new solo robin],
+    %w[new solo robin dom fig dom oak],
+    %w[new solo robin -dom fig]
+  ].each do |sentence|
+    context "when the sentence is #{sentence.join(' ')}" do
+      let(:words) { sentence }
+
+      it_behaves_like 'the usage'
+    end
+  end
+end

@@ -340,8 +340,16 @@ describe Dude::Helpers::SentenceCommand do
 
     context 'when new is given' do
       let(:words) { %w[new solo robin dom fig] }
+      let(:new_command) { Object.new }
 
-      it_behaves_like 'the usage'
+      before do
+        stub(Dude::Helpers::NewCommand).new(words, registry) { new_command }
+      end
+
+      it 'calls the new command' do
+        mock(new_command).call
+        sut.call
+      end
     end
 
     [
