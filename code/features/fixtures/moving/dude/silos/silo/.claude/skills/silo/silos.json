@@ -15,16 +15,16 @@
   },
   "doms": {
     "fig": {
-      "label": "$HOME/dom/fig🔴",
+      "label": "$HOME/dom/fig  🔴",
       "path": "$HOME/fig"
     },
     "fig ⑂ feat": {
-      "label": "$HOME/dom/fig🔴⑂feat",
+      "label": "$HOME/dom/fig ⑂ feat",
       "path": "$HOME/fig",
       "parent": "fig"
     },
     "plum": {
-      "label": "$HOME/dom/plum🎳",
+      "label": "$HOME/dom/plum  🎳",
       "path": "$HOME/plum"
     }
   }

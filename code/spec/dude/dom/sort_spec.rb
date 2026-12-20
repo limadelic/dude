@@ -91,10 +91,24 @@ describe Dude::Dom::Sort do
     end
   end
 
+  describe 'label with a space' do
+    let(:label) { "#{home}/dom/zoo  🦁" }
+
+    before do
+      job('zed', name: 'zoo.z', order: 1)
+      job('a', name: 'zoo.a', order: 2)
+    end
+
+    it 'numbers the sessions under the label' do
+      sut.call
+      expect(written).to eq(%w[a zed])
+    end
+  end
+
   describe 'forked dom' do
     let(:dom) { 'zoo ⑂ feat' }
-    let(:label) { "#{home}/dom/zoo🔴" }
-    let(:fork_label) { "#{label}⑂feat" }
+    let(:label) { "#{home}/dom/zoo  🔴" }
+    let(:fork_label) { "#{home}/dom/zoo ⑂ feat" }
     let(:doms) do
       { dom => { 'label' => fork_label }, 'zoo' => { 'label' => label } }
     end

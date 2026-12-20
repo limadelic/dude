@@ -31,6 +31,20 @@ describe Dude::Dom::Store do
       expect(described_class.emoji({ 'label' => '🌱 fig ⑂ feat' }))
         .to eq('🌱')
     end
+
+    it 'gives the emoji key when there is one' do
+      expect(described_class.emoji({ 'emoji' => '🍐', 'label' => '~/dom/fig🔴' }))
+        .to eq('🍐')
+    end
+
+    it 'reads the icon of a label with a space' do
+      expect(described_class.emoji({ 'label' => '~/dom/fig  🔴' })).to eq('🔴')
+    end
+
+    it 'reads the icon of an old fork label' do
+      expect(described_class.emoji({ 'label' => '~/dom/fig🔴⑂feat' }))
+        .to eq('🔴')
+    end
   end
 
   describe '.order' do
@@ -106,6 +120,34 @@ describe Dude::Dom::Store do
 
       it 'lists the fork right after its parent' do
         expect(sut.names).to eq(%w[oak fig] + ['fig ⑂ feat'])
+      end
+    end
+
+    context 'when a fork has no icon of its own' do
+      let(:silo_doms) do
+        {
+          'fig' => { 'label' => '~/dom/fig  🔴' },
+          'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat' }
+        }
+      end
+
+      it 'gives the fork the icon of its parent' do
+        expect(sut.load.find { |dom| dom['name'] == 'fig ⑂ feat' }['emoji'])
+          .to eq('🔴')
+      end
+    end
+
+    context 'when a fork has its own icon' do
+      let(:silo_doms) do
+        {
+          'fig' => { 'label' => '~/dom/fig  🔴' },
+          'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat 🌱' }
+        }
+      end
+
+      it 'keeps the icon of the fork' do
+        expect(sut.load.find { |dom| dom['name'] == 'fig ⑂ feat' }['emoji'])
+          .to eq('🌱')
       end
     end
 

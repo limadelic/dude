@@ -27,18 +27,18 @@ module Dude
         FileUtils.mkdir_p(dir)
         links.each { |target, link| File.symlink(target, File.join(dir, link)) }
         Silo::Roster.new.add('doms', @name, row)
-        puts "made: #{Store.header({ 'label' => label }, @name)}"
+        puts "made: #{Store.header({ 'emoji' => @emoji }, @name)}"
       end
 
       def links
-        [[Dir.pwd, @name], [@name, "#{@name}#{@emoji}"]]
+        [[Dir.pwd, @name], [@name, "#{@name}  #{@emoji}"]]
       end
 
       def row
         { 'label' => label, 'path' => Dir.pwd }
       end
 
-      def label = "~/dom/#{@name}#{@emoji}"
+      def label = "~/dom/#{@name}  #{@emoji}"
 
       def dir = File.join(Dir.home, 'dom')
 

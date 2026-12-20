@@ -39,11 +39,11 @@
   },
   "doms": {
     "fig": {
-      "label": "~/dom/fig🔴",
+      "label": "~/dom/fig  🔴",
       "path": "$HOME/fig"
     },
     "fig ⑂ feat": {
-      "label": "~/dom/fig🔴⑂feat",
+      "label": "~/dom/fig ⑂ feat",
       "path": "$HOME/fig",
       "parent": "fig"
     }

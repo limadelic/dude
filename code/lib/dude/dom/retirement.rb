@@ -28,7 +28,7 @@ module Dude
       end
 
       def text
-        Store.header(@registry.doms[@name], @name)
+        Store.header({ 'emoji' => Store.icon(@name, @registry.doms) }, @name)
       end
     end
   end

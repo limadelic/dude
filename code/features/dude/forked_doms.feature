@@ -6,18 +6,18 @@ Feature: A dom can have forks
       | exit 0 |
     * the rows come in this order
       | 🔴 fig        3 |
-      | 💧 fig ⑂ dew  1 |
-      | 🌱 fig ⑂ feat 2 |
+      | 🔴 fig ⑂ dew  1 |
+      | 🔴 fig ⑂ feat 2 |
       | 🌳 oak        1 |
-      | 🍂 oak ⑂ feat 1 |
+      | 🌳 oak ⑂ feat 1 |
 
   Scenario: Doms with forks lists only the forked doms
     * > dude doms forks
-      | 🌱 fig ⑂ feat |
-      | 💧 fig ⑂ dew |
-      | 🍂 oak ⑂ feat |
-      | (🔴) |
-      | (🌳) |
+      | 🔴 fig ⑂ feat |
+      | 🔴 fig ⑂ dew |
+      | 🌳 oak ⑂ feat |
+      | (🔴 fig  ) |
+      | (🌳 oak  ) |
       | exit 0 |
 
   Scenario: Doms with -forks lists only the doms that are no fork
@@ -29,11 +29,11 @@ Feature: A dom can have forks
 
   Scenario: Doms with a fork suffix lists the forked doms with that suffix
     * > dude doms fork feat
-      | 🌱 fig ⑂ feat |
-      | 🍂 oak ⑂ feat |
+      | 🔴 fig ⑂ feat |
+      | 🌳 oak ⑂ feat |
       | (dew) |
-      | (🔴) |
-      | (🌳) |
+      | (🔴 fig  ) |
+      | (🌳 oak  ) |
       | exit 0 |
 
   Scenario: A dom does not show the silos of its forked dom
@@ -51,7 +51,7 @@ Feature: A dom can have forks
       | (reed) |
       | exit 0 |
     * the rows come in this order
-      | 🌱 fig ⑂ feat |
+      | 🔴 fig ⑂ feat |
       | robin |
       | fig.heron ⑂ feat |
 
@@ -59,3 +59,8 @@ Feature: A dom can have forks
     * > dude dom fig ⑂ gecko
       | unknown dom: fig ⑂ gecko |
       | exit 1 |
+
+  Scenario: The don of a forked dom has the icon of the parent dom
+    * > dude dons
+      | 🔴 | robin |
+      | 🌳 | lark |

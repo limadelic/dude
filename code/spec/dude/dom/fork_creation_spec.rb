@@ -16,7 +16,7 @@ describe Dude::Dom::ForkCreation do
   let(:home) { '/fixture/home' }
   let(:dir) { '/fixture/home/dom' }
   let(:folder) { '/fixture/zulu' }
-  let(:label) { '~/dom/fig🍐⑂feat' }
+  let(:label) { '~/dom/fig ⑂ feat' }
   let(:row) { { 'label' => label, 'path' => '~/dev/fig', 'parent' => 'fig' } }
 
   before do
@@ -39,7 +39,7 @@ describe Dude::Dom::ForkCreation do
 
     it 'links the fork name to the parent, and no other link' do
       dont_allow(File).symlink(folder, anything)
-      mock(File).symlink('fig', "#{dir}/fig🍐⑂feat")
+      mock(File).symlink('fig', "#{dir}/fig ⑂ feat")
       sut.call
     end
 
@@ -53,7 +53,7 @@ describe Dude::Dom::ForkCreation do
     end
 
     context 'when the name is there already' do
-      let(:doms) { { 'fig ⑂ feat' => { 'label' => '~/dom/fig🍐⑂feat' } } }
+      let(:doms) { { 'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat' } } }
 
       it 'prints that the fork is there and exits 1' do
         expect do

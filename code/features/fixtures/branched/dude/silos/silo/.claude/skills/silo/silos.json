@@ -51,27 +51,30 @@
   },
   "doms": {
     "fig ⑂ feat": {
-      "label": "🌱 fig ⑂ feat",
+      "label": "~/dom/fig ⑂ feat",
+      "parent": "fig",
       "path": "~/figfeat",
       "don": "robin"
     },
     "oak ⑂ feat": {
-      "label": "🍂 oak ⑂ feat",
+      "label": "~/dom/oak ⑂ feat",
+      "parent": "oak",
       "path": "~/oakfeat",
       "don": "lark"
     },
     "fig": {
-      "label": "🔴 fig",
+      "label": "~/dom/fig  🔴",
       "path": "~/fig",
       "don": "fig.finch"
     },
     "oak": {
-      "label": "🌳 oak",
+      "label": "~/dom/oak  🌳",
       "path": "~/oak",
       "don": "oak.wren"
     },
     "fig ⑂ dew": {
-      "label": "💧 fig ⑂ dew",
+      "label": "~/dom/fig ⑂ dew",
+      "parent": "fig",
       "path": "~/figdew",
       "don": "gnat"
     }

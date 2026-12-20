@@ -114,6 +114,27 @@ describe Dude::Dom::Move do
         'nameSource' => 'user'
       )
     end
+
+    context 'when the label has a space' do
+      let(:label) { "#{home}/dom/rec  🦁" }
+      let(:target) { "#{claude}/projects/-fixture-home-dom-rec  🦁" }
+
+      it 'moves the transcript to the project dir of the label' do
+        mock(FileUtils).mv(source, linked)
+        sut.call
+      end
+    end
+
+    context 'when the dom is a fork' do
+      let(:dom) { 'fig ⑂ feat' }
+      let(:label) { "#{home}/dom/fig ⑂ feat" }
+      let(:target) { "#{claude}/projects/-fixture-home-dom-fig ⑂ feat" }
+
+      it 'moves the transcript to the project dir of the label' do
+        mock(FileUtils).mv(source, linked)
+        sut.call
+      end
+    end
   end
 
   describe 'a fork already moved' do

@@ -7,7 +7,12 @@ module Dude
       EMOJI = /[[\p{So}\uFE0F]&&[^⑂]]/
 
       def self.emoji(dom)
-        dom['label'].to_s.scan(EMOJI).join
+        dom['emoji'] || dom['label'].to_s.scan(EMOJI).join
+      end
+
+      def self.icon(name, doms)
+        own = emoji(doms.fetch(name, {}))
+        own.empty? ? emoji(doms.fetch(parent(name), {})) : own
       end
 
       def self.header(dom, text)
@@ -33,7 +38,7 @@ module Dude
       def load
         @registry.load
         doms = @registry.doms
-        self.class.order(doms.keys).map { |name| entry(name, doms[name]) }
+        self.class.order(doms.keys).map { |name| entry(name, doms) }
       end
 
       def names
@@ -54,10 +59,12 @@ module Dude
 
       private
 
-      def entry(name, dom)
+      def entry(name, doms)
+        dom = doms[name]
         {
           'name' => name,
           'label' => dom['label'],
+          'emoji' => self.class.icon(name, doms),
           'path' => path_of(dom),
           'don' => dom['don']
         }

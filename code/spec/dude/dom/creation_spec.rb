@@ -14,7 +14,7 @@ describe Dude::Dom::Creation do
   let(:home) { '/fixture/home' }
   let(:dir) { '/fixture/home/dom' }
   let(:folder) { '/fixture/zulu' }
-  let(:label) { '~/dom/zulu🦓' }
+  let(:label) { '~/dom/zulu  🦓' }
   let(:row) { { 'label' => label, 'path' => folder } }
 
   before do
@@ -40,7 +40,7 @@ describe Dude::Dom::Creation do
     end
 
     it 'links the name with its emoji to the name' do
-      mock(File).symlink('zulu', "#{dir}/zulu🦓")
+      mock(File).symlink('zulu', "#{dir}/zulu  🦓")
       sut.call
     end
 
@@ -56,10 +56,10 @@ describe Dude::Dom::Creation do
     context 'when the emoji has two code points' do
       let(:name) { 'wren' }
       let(:emoji) { "🏝\uFE0F" }
-      let(:label) { "~/dom/wren🏝\uFE0F" }
+      let(:label) { "~/dom/wren  🏝\uFE0F" }
 
       it 'keeps the emoji in the link' do
-        mock(File).symlink('wren', "#{dir}/wren🏝\uFE0F")
+        mock(File).symlink('wren', "#{dir}/wren  🏝\uFE0F")
         sut.call
       end
 
