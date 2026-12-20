@@ -12,21 +12,24 @@ describe Dude::Loops::Remove do
     ]
   end
   let(:sent) { [] }
+  let(:message) { Object.new }
   let(:sut) { described_class.new(rows) }
-
-  before do
-    stub(sut).system { |*args| sent << args; true }
+  let(:expected) do
+    [
+      ['nag', 'run CronDelete with id 146042a8'],
+      ['sancho', 'run CronDelete with id d3d3d3d3']
+    ]
   end
 
-  def argv(session, id)
-    text = "run CronDelete with id #{id}"
-    ['zsh', '-ic', 'azor "$1" "$2"', 'azor', session, text]
+  before do
+    stub(Dude::Silo::Message).new { |name, text| sent << [name, text]; message }
+    stub(message).call
   end
 
   describe 'rm 1 3' do
-    it 'sends the azor argv for each row in order' do
+    it 'makes a message for each row in order' do
       sut.call([1, 3])
-      expect(sent).to eq([argv('nag', '146042a8'), argv('sancho', 'd3d3d3d3')])
+      expect(sent).to eq(expected)
     end
   end
 

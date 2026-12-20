@@ -1,3 +1,5 @@
+require_relative '../silo/message'
+
 module Dude
   module Loops
     class Remove
@@ -18,8 +20,7 @@ module Dude
       end
 
       def send_cron_delete(row)
-        text = "run CronDelete with id #{row[3]}"
-        system('zsh', '-ic', 'azor "$1" "$2"', 'azor', row[0], text)
+        Dude::Silo::Message.new(row[0], "run CronDelete with id #{row[3]}").call
       end
     end
   end
