@@ -9,20 +9,19 @@ Feature: Dude loops
     * > dude loops
       | exit 0 |
 
-  Scenario: Silos loops shows the loops under their doms
+  Scenario: Silos loops shows the same numbered rows
     * > dude silos loops
-      | 🏜 | dune |
-      |    | dune.sage |
-      | 🌊 | reef |
-      |    | reef.kelp |
+      | 1 | dune.sage |
+      | 2 | reef.kelp |
+      | (🌊) | |
       | (reef.tide) | |
     * > dude silos loops
       | exit 0 |
 
-  Scenario: A dom with loops keeps only that dom's loop
+  Scenario: A dom with loops numbers only the loops of that dom
     * > dude dom reef loops
-      | 🌊 | reef |
-      |    | reef.kelp |
+      | 1 | reef.kelp |
+      | (🌊) | |
       | (dune.sage) | |
     * > dude dom reef loops
       | exit 0 |

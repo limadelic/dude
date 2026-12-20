@@ -1,0 +1,12 @@
+{
+  "name": "bay.reed",
+  "sessionId": "6d2c4f04-0000-4000-8000-000000000004",
+  "state": "blocked",
+  "updatedAt": "2026-12-01T10:00:00Z",
+  "detail": "needs login",
+  "inFlight": {
+    "kinds": [
+      "session_cron"
+    ]
+  }
+}

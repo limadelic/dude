@@ -136,6 +136,20 @@ describe Dude::Sentence do
     end
   end
 
+  describe '#terms' do
+    let(:sut) { described_class.new(%w[dom fig -nags fork oak ⑂ sprout]) }
+
+    it 'gives each filter as its kind, name and minus' do
+      expect(sut.terms.map { |term| [term.kind, term.name, term.minus?] })
+        .to eq(
+          [
+            ['dom', 'fig', false], ['nags', nil, true],
+            ['fork', 'oak ⑂ sprout', false]
+          ]
+        )
+    end
+  end
+
   describe '.filter_words' do
     let(:sut) { described_class }
 

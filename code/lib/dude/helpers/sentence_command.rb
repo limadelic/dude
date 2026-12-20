@@ -2,13 +2,10 @@ require_relative '../sentence'
 require_relative '../dom/sort'
 require_relative '../dom/store'
 require_relative '../dom/unknown'
-require_relative '../loops/list'
-require_relative '../loops/remove'
-require_relative '../nags/list'
-require_relative '../nags/remove'
 require_relative '../silo/eli_check'
 require_relative '../silo/list'
 require_relative '../silo/report'
+require_relative 'list_command'
 require_relative 'selection'
 
 module Dude
@@ -19,12 +16,12 @@ module Dude
         'list' => :list, 'off' => :off, 'rm' => :rm, 'sort' => :sort,
         'eli' => :eli
       }
-      LISTS = { 'nags' => Dude::Nags::List, 'loops' => Dude::Loops::List }
 
       def initialize(words, registry)
         @words = words
         @registry = registry
         @sentence = Dude::Sentence.new(words)
+        @lists = ListCommand.new(words, registry)
       end
 
       def call
@@ -36,41 +33,35 @@ module Dude
       private
 
       def list
-        return usage if color? || minus_only?
-        return Selection.new(@words, @registry).call unless single
-
-        alone
-      end
-
-      def alone
-        return puts(LISTS.fetch(single).new.call) if LISTS.key?(single)
-        return named if single.match?(/\A(silo|don) /)
+        return usage if color?
+        return @lists.list if @lists.listed?
+        return named if named?
 
         Selection.new(@words, @registry).call
       end
 
       def named
-        word, name = single.split(' ', 2)
-        word == 'silo' ? check(name) : dons(name)
+        return check(single.name) if single.kind == 'silo'
+
+        dons(single.name)
       end
 
       def off
-        return usage unless listed?
+        return usage unless @lists.listed?
 
-        found = rows
-        clear(found, (1..found.size).to_a)
+        @lists.off
       end
 
       def rm
-        return usage unless listed?
+        return usage unless @lists.listed?
 
-        clear(rows, @sentence.words.map(&:to_i))
+        @lists.rm(@sentence.words.map(&:to_i))
       end
 
       def sort
-        return usage unless single&.start_with?('dom ')
+        return usage unless single&.kind == 'dom'
 
-        Dude::Dom::Sort.new(single.delete_prefix('dom ')).call
+        Dude::Dom::Sort.new(single.name).call
       end
 
       def eli
@@ -93,37 +84,17 @@ module Dude
         puts Dude::Silo::List.new.dons(dom)
       end
 
-      def clear(found, numbers)
-        return Dude::Loops::Remove.new(found).call(numbers) unless listed_nags?
-
-        Dude::Nags::Remove.new(found).call(numbers).each { |line| puts line }
-      rescue Dude::Nags::Remove::Error, Dude::Loops::Remove::Error => e
-        warn e.message
-        exit 1
-      end
-
-      def rows
-        LISTS.fetch(single).new.rows
-      end
-
-      def listed?
-        LISTS.key?(single)
-      end
-
-      def listed_nags?
-        single == 'nags'
+      def named?
+        %w[silo don].include?(single&.kind)
       end
 
       def single
-        @sentence.filters.first if @sentence.filters.one?
+        terms = @sentence.terms
+        terms.first if terms.one? && !terms.first.minus?
       end
 
       def color?
-        @sentence.filters.any? { |text| text.delete_prefix('-') == 'color' }
-      end
-
-      def minus_only?
-        @sentence.filters.all? { |text| text.start_with?('-') }
+        @sentence.terms.any? { |term| term.kind == 'color' }
       end
 
       def usage

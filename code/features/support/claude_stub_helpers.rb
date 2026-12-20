@@ -1,7 +1,23 @@
+require_relative 'azor_stub'
+require_relative 'claude_bg_stub'
+require_relative 'claude_stop_stub'
+
 module ClaudeStubHelpers
+  include AzorStub
+  include ClaudeBgStub
+  include ClaudeStopStub
+
   def write_claude_stub(name)
     write_bin('all.json', fixture_json(name, 'agents').gsub('$HOME', @home))
-    write_bin('live.json', fixture_json(name, 'live') || '[]')
+    live = fixture_json(name, 'live') || '[]'
+    write_bin('live.json', live.gsub('$HOME', @home))
+    write_scripts
+  end
+
+  def write_scripts
+    write_bin('azor', azor_stub, 0o755)
+    write_bin('bg.sh', bg_stub, 0o755)
+    write_bin('stop.rb', stop_stub, 0o755)
     write_bin('claude', claude_stub, 0o755)
   end
 
@@ -22,6 +38,8 @@ module ClaudeStubHelpers
       case "$*" in
         "agents --all --json") cat '#{File.join(@bin, 'all.json')}' ;;
         "agents --json") cat '#{File.join(@bin, 'live.json')}' ;;
+        "stop "*) '#{File.join(@bin, 'stop.rb')}' "$@" ;;
+        *--bg*) '#{File.join(@bin, 'bg.sh')}' "$@" ;;
         *) echo '[]' ;;
       esac
     SH

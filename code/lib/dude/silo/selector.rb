@@ -7,12 +7,12 @@ module Dude
 
       attr_reader :silos, :globs, :doms, :dons, :filters, :checks, :minus
 
-      def initialize(texts)
+      def initialize(terms)
         @doms, @kinds, @silos, @globs = Array.new(4) { [] }
         @filters, @names, @checks, @dons = Array.new(4) { [] }
         @minus = []
         @forks = false
-        texts.each { |text| take(text) }
+        terms.each { |term| take(term) }
       end
 
       def forks? = @forks
@@ -38,14 +38,13 @@ module Dude
 
       private
 
-      def take(text)
-        return @minus << clause(text) if text.start_with?('-')
+      def take(term)
+        return @minus << clause(term) if term.minus?
 
-        kind, name = text.split(' ', 2)
-        take_kind(kind, name)
+        take_kind(term.kind, term.name)
       end
 
-      def clause(text) = self.class.new([text.delete_prefix('-')])
+      def clause(term) = self.class.new([term.plain])
 
       def take_kind(kind, name)
         return @globs << kind if kind.include?('*')

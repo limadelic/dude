@@ -6,8 +6,8 @@ require_relative 'schedule'
 module Dude
   module Loops
     class List
-      def call
-        table(rows)
+      def call(picked = rows)
+        table(picked)
       end
 
       def rows

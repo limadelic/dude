@@ -133,9 +133,9 @@ describe Dude::Helpers::Cli do
       end.to output(/\AERROR[^\n]*\nUsage[^\n]*\n\z/).to_stderr
     end
 
-    it 'prints the sentence usage and exits 1 for a minus word first' do
+    it 'shows the sentence usage for a minus word that is no filter' do
       expect do
-        expect { described_class.start(%w[-forks]) }.to(
+        expect { described_class.start(%w[-gecko]) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end

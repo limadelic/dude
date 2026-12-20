@@ -9,20 +9,19 @@ Feature: Dude nags
     * > dude nags
       | exit 0 |
 
-  Scenario: Silos nags shows the nags under their doms
+  Scenario: Silos nags shows the same numbered rows
     * > dude silos nags
-      | 🌊 | bay |
-      |    | bay.reed |
-      | 🌿 | moss |
-      |    | moss.pike |
+      | 1 | bay.reed |
+      | 2 | moss.pike |
+      | (🌊) | |
       | (bay.sand) | |
     * > dude silos nags
       | exit 0 |
 
-  Scenario: A dom with nags keeps only that dom's nag
+  Scenario: A dom with nags numbers only the nags of that dom
     * > dude dom bay nags
-      | 🌊 | bay |
-      |    | bay.reed |
+      | 1 | bay.reed |
+      | (🌊) | |
       | (moss.pike) | |
       | (bay.sand) | |
     * > dude dom bay nags

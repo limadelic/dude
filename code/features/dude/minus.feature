@@ -54,7 +54,9 @@ Feature: Dude minus filters
       | exit 1 |
 
   @roster:types
-  Scenario: A minus filter with no set fails
+  Scenario: A minus filter alone takes its matches out of all silos
     * > dude -forks
-      | Usage: |
-      | exit 1 |
+      | cedar           |
+      | (cedar ⑂ birch) |
+      | (cedar ⑂ fir)   |
+      | exit 0          |

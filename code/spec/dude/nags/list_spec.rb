@@ -40,6 +40,16 @@ describe Dude::Nags::List do
     files["#{jobs}/#{dir}/state.json"] = JSON.generate(data)
   end
 
+  describe 'picked rows' do
+    let(:picked) {
+      [['moss.pike', '2d', 'login', '/fixture/b/state.json', false]]
+    }
+
+    it 'lists only the picked rows, numbered from 1' do
+      expect(sut.call(picked)).to eq(['1  moss.pike  2d  login'])
+    end
+  end
+
   describe 'blocked jobs' do
     it 'lists one numbered row with name, age and detail' do
       expect(sut.call).to eq(['1  sonos  1h  stuck'])

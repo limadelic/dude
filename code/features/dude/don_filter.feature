@@ -3,16 +3,16 @@ Feature: Dude don filter
 
   Scenario: A don filter keeps the don that has a nag and drops the other nags
     * > dude nags don bay
-      | 🌊 | bay |
-      | bay.reed | |
+      | 1 | bay.reed |
+      | (🌊) | |
       | (moss.pike) | |
     * > dude nags don bay
       | exit 0 |
 
   Scenario: A don filter comes after the nags word
     * > dude don bay nags
-      | 🌊 | bay |
-      | bay.reed | |
+      | 1 | bay.reed |
+      | (🌊) | |
       | (moss.pike) | |
     * > dude don bay nags
       | exit 0 |

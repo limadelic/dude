@@ -1,8 +1,10 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/selector'
+require_relative '../../../lib/dude/sentence'
 
 describe Dude::Silo::Selector do
-  let(:sut) { described_class.new(filters) }
+  let(:sut) { described_class.new(terms) }
+  let(:terms) { Dude::Sentence.new(filters.join(' ').split).terms }
 
   context 'when a dom and forks are given' do
     let(:filters) { ['dom rec', 'forks'] }
@@ -94,7 +96,7 @@ describe Dude::Silo::Selector do
 
   context 'when the filters come in another order' do
     let(:filters) { ['silo nag', 'dom rec'] }
-    let(:other) { described_class.new(['dom rec', 'silo nag']) }
+    let(:other) { described_class.new(Dude::Sentence.new(%w[dom rec silo nag]).terms) }
 
     it 'keeps the same options' do
       expect(sut.options).to eq(other.options)

@@ -98,6 +98,14 @@ describe Dude::Loops::List do
     parent_append(delete(id_task))
   end
 
+  describe 'picked rows' do
+    let(:picked) { [['nag', 'Every 10 minutes', 'ping', '146042a8', session]] }
+
+    it 'lists only the picked rows, numbered from 1' do
+      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping'])
+    end
+  end
+
   describe 'carry only' do
     before do
       job

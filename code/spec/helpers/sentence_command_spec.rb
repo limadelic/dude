@@ -8,11 +8,14 @@ describe Dude::Helpers::SentenceCommand do
   let(:words) { %w[silos] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
+  let(:lists) { Object.new }
   let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
 
   before do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).call
+    stub(Dude::Helpers::ListCommand).new(words, registry) { lists }
+    stub(lists).listed? { false }
   end
 
   shared_examples 'the usage' do
@@ -78,35 +81,36 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
-    context 'when nags is the only filter' do
-      let(:words) { %w[nags] }
-      let(:nags_list) { Object.new }
+    context 'when a nags or loops list is in the sentence' do
+      let(:words) { %w[dom bay nags] }
 
-      before do
-        stub(Dude::Nags::List).new { nags_list }
-        stub(nags_list).call { ['1  bay.reed  19d  permission:'] }
-      end
+      before { stub(lists).listed? { true } }
 
-      it 'prints the numbered nags' do
-        expect {
-          sut.call
-        }.to output("1  bay.reed  19d  permission:\n").to_stdout
+      it 'lists the rows of the list command' do
+        mock(lists).list
+        sut.call
       end
     end
 
-    context 'when loops is the only filter' do
-      let(:words) { %w[loops] }
-      let(:loops_list) { Object.new }
+    context 'when off is given to a list' do
+      let(:words) { %w[nags loops off] }
 
-      before do
-        stub(Dude::Loops::List).new { loops_list }
-        stub(loops_list).call { ['1  dune.sage  At 9:00 AM  sweep'] }
+      before { stub(lists).listed? { true } }
+
+      it 'clears the rows of the list command' do
+        mock(lists).off
+        sut.call
       end
+    end
 
-      it 'prints the numbered loops' do
-        expect {
-          sut.call
-        }.to output("1  dune.sage  At 9:00 AM  sweep\n").to_stdout
+    context 'when rm takes numbers of a list' do
+      let(:words) { %w[dom fig nags rm 2] }
+
+      before { stub(lists).listed? { true } }
+
+      it 'clears the numbered rows of the list command' do
+        mock(lists).rm([2])
+        sut.call
       end
     end
 
@@ -159,111 +163,6 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
-    context 'when off is given to nags' do
-      let(:words) { %w[nags off] }
-      let(:rows) { [['sonos', '1h', 'stuck', '/fixture/a/state.json', false]] }
-      let(:remover) { Object.new }
-
-      before do
-        stub(Dude::Nags::List).new { Struct.new(:rows).new(rows) }
-        stub(Dude::Nags::Remove).new(rows) { remover }
-      end
-
-      it 'clears every listed nag' do
-        mock(remover).call([1]) { [] }
-        sut.call
-      end
-    end
-
-    context 'when off prints the attach line of a waiting nag' do
-      let(:words) { %w[nags off] }
-      let(:rows) { [['sonos', '1h', 'stuck', '/fixture/a/state.json', true]] }
-      let(:remover) { Object.new }
-
-      before do
-        stub(Dude::Nags::List).new { Struct.new(:rows).new(rows) }
-        stub(Dude::Nags::Remove).new(rows) { remover }
-        stub(remover).call([1]) {
-          ['nags: 1 waits on a prompt, attach to answer']
-        }
-      end
-
-      it 'prints the attach line' do
-        expect { sut.call }.to output(
-          "nags: 1 waits on a prompt, attach to answer\n"
-        ).to_stdout
-      end
-    end
-
-    context 'when rm takes numbers of nags' do
-      let(:words) { %w[nags rm 1 3] }
-      let(:rows) { [Object.new, Object.new, Object.new] }
-      let(:remover) { Object.new }
-
-      before do
-        stub(Dude::Nags::List).new { Struct.new(:rows).new(rows) }
-        stub(Dude::Nags::Remove).new(rows) { remover }
-      end
-
-      it 'clears the numbered nags' do
-        mock(remover).call([1, 3]) { [] }
-        sut.call
-      end
-    end
-
-    context 'when a nag number is not listed' do
-      let(:words) { %w[nags rm 9] }
-      let(:remover) { Object.new }
-
-      before do
-        stub(Dude::Nags::List).new { Struct.new(:rows).new([]) }
-        stub(Dude::Nags::Remove).new([]) { remover }
-        stub(remover).call([9]) do
-          raise Dude::Nags::Remove::Error, 'nags error: no nag 9'
-        end
-      end
-
-      it 'prints the error and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("nags error: no nag 9\n").to_stderr
-      end
-    end
-
-    context 'when off is given to loops' do
-      let(:words) { %w[loops off] }
-      let(:rows) { [['nag', 'Every 10 minutes', 'ping', '146042a8', 'sess']] }
-      let(:remover) { Object.new }
-
-      before do
-        stub(Dude::Loops::List).new { Struct.new(:rows).new(rows) }
-        stub(Dude::Loops::Remove).new(rows) { remover }
-      end
-
-      it 'removes every listed loop' do
-        mock(remover).call([1])
-        sut.call
-      end
-    end
-
-    context 'when rm takes numbers of loops' do
-      let(:words) { %w[loops rm 1] }
-      let(:rows) { [['nag', 'Every 10 minutes', 'ping', '146042a8', 'sess']] }
-      let(:remover) { Object.new }
-
-      before do
-        stub(Dude::Loops::List).new { Struct.new(:rows).new(rows) }
-        stub(Dude::Loops::Remove).new(rows) { remover }
-      end
-
-      it 'removes the numbered loop' do
-        mock(remover).call([1])
-        sut.call
-      end
-    end
-
     context 'when sort is given to a dom' do
       let(:words) { %w[dom zoo sort] }
       let(:sort) { Object.new }
@@ -304,10 +203,21 @@ describe Dude::Helpers::SentenceCommand do
       it_behaves_like 'the usage'
     end
 
+    context 'when a color is a filter of a list' do
+      let(:words) { %w[nags color green] }
+
+      before { stub(lists).listed? { true } }
+
+      it_behaves_like 'the usage'
+    end
+
     context 'when a minus filter is the only word' do
       let(:words) { %w[-forks] }
 
-      it_behaves_like 'the usage'
+      it 'lists the silos of the set' do
+        mock(selection).call
+        sut.call
+      end
     end
 
     context 'when a word left over is no command' do
@@ -322,8 +232,8 @@ describe Dude::Helpers::SentenceCommand do
       it_behaves_like 'the usage'
     end
 
-    context 'when off is given to a dom with nags' do
-      let(:words) { %w[dom bay nags off] }
+    context 'when off is given to a minus filter' do
+      let(:words) { %w[silos -nags off] }
 
       it_behaves_like 'the usage'
     end

@@ -1,0 +1,12 @@
+{
+  "name": "bay.sand",
+  "sessionId": "6d2c4f05-0000-4000-8000-000000000005",
+  "state": "working",
+  "updatedAt": "2026-12-01T10:00:00Z",
+  "detail": "",
+  "inFlight": {
+    "kinds": [
+      "session_cron"
+    ]
+  }
+}

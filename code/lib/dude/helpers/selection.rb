@@ -22,7 +22,7 @@ module Dude
         @registry = registry
         @sets = Sets.new(sources, registry)
         @sentence = Dude::Sentence.new(words)
-        @selector = Dude::Silo::Selector.new(@sentence.filters)
+        @selector = Dude::Silo::Selector.new(@sentence.terms)
       end
 
       def call

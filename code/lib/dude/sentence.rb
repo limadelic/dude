@@ -16,8 +16,13 @@ module Dude
     }
 
     MINUS = /\A-(?!-|h\z)/
+    Filter = Struct.new(:kind, :name, :minus) do
+      def minus? = minus
 
-    attr_reader :filters, :command, :words
+      def plain = self.class.new(kind, name, false)
+    end
+
+    attr_reader :filters, :command, :words, :terms
 
     def self.starts?(words)
       word = words.first
@@ -36,9 +41,16 @@ module Dude
 
     def initialize(words)
       @filters, @command, @words = read(words)
+      @terms = @filters.map { |text| term(text) }
     end
 
     private
+
+    def term(text)
+      minus = text.start_with?('-')
+      kind, name = text.delete_prefix('-').split(' ', 2)
+      Filter.new(kind, name, minus)
+    end
 
     def read(words)
       return command_first(words) if command_at(words)
