@@ -46,6 +46,26 @@ describe Dude::Helpers::NewCommand do
     end
   end
 
+  context 'when a dom is made with its emoji' do
+    let(:words) { %w[new dom zulu 🦓] }
+    let(:zulu) { Object.new }
+
+    before do
+      stub(Dude::Dom::Creation).new('zulu', '🦓', registry) { zulu }
+      stub(zulu).call
+    end
+
+    it 'makes the dom' do
+      mock(zulu).call
+      sut.call
+    end
+
+    it 'makes no solo' do
+      dont_allow(Dude::Silo::Creation).new
+      sut.call
+    end
+  end
+
   context 'when the name has a fork mark' do
     let(:words) { %w[new solo robin ⑂ feat dom fig] }
 
@@ -97,7 +117,12 @@ describe Dude::Helpers::NewCommand do
     %w[new solo robin core fig],
     %w[new solo robin],
     %w[new solo robin dom fig dom oak],
-    %w[new solo robin -dom fig]
+    %w[new solo robin -dom fig],
+    %w[new dom zulu],
+    %w[new dom zulu 🦓 gull],
+    ['new', 'dom', 'zulu ⑂ feat', '🦓'],
+    %w[new dom zulu ⑂ feat 🦓],
+    %w[dom fig new dom zulu 🦓]
   ].each do |sentence|
     context "when the sentence is #{sentence.join(' ')}" do
       let(:words) { sentence }

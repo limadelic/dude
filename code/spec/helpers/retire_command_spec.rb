@@ -89,6 +89,73 @@ describe Dude::Helpers::RetireCommand do
         expect(calls).to include([:stop, 'g1'])
       end
     end
+
+    context 'when the dom is the only filter' do
+      let(:words) { %w[dom plum rm] }
+      let(:retirement) { Object.new }
+
+      before do
+        stub(Dude::Dom::Retirement).new('plum', registry) { retirement }
+        stub(retirement).remove { calls << [:dom] }
+      end
+
+      it 'marks the dom before the silos' do
+        expect { sut.remove }.to output("removed: otter\n").to_stdout
+        expect(calls).to eq([[:dom], [:mark, 'otter'], [:stop, 'o1']])
+      end
+
+      context 'when the dom has no silos' do
+        let(:names) { [] }
+
+        it 'marks the dom only' do
+          sut.remove
+          expect(calls).to eq([[:dom]])
+        end
+      end
+    end
+
+    context 'when the dom comes with another filter' do
+      let(:words) { %w[dom plum forks rm] }
+
+      before { dont_allow(Dude::Dom::Retirement).new }
+
+      it 'leaves the dom row as it is' do
+        expect { sut.remove }.to output("removed: otter\n").to_stdout
+        expect(calls).to eq([[:mark, 'otter'], [:stop, 'o1']])
+      end
+    end
+
+    context 'when the dom is taken out by a minus' do
+      let(:words) { %w[-dom plum rm] }
+
+      before { dont_allow(Dude::Dom::Retirement).new }
+
+      it 'leaves the dom row as it is' do
+        expect { sut.remove }.to output("removed: otter\n").to_stdout
+      end
+    end
+
+    context 'when the dom is unknown' do
+      let(:words) { %w[dom gecko rm] }
+
+      before do
+        stub(selection).silo_names { abort 'unknown dom: gecko' }
+        dont_allow(Dude::Dom::Retirement).new
+      end
+
+      it 'marks nothing' do
+        expect { expect { sut.remove }.to raise_error(SystemExit) }
+          .to output("unknown dom: gecko\n").to_stderr
+      end
+    end
+
+    context 'when the dom of a silo is marked' do
+      let(:doms) { {} }
+
+      it 'takes the silo out without the folder of its dom' do
+        expect { sut.remove }.to output("removed: otter\n").to_stdout
+      end
+    end
   end
 
   describe '#restore' do
@@ -114,6 +181,15 @@ describe Dude::Helpers::RetireCommand do
       )
     end
 
+    context 'when the dom of the silo is marked' do
+      before { stub(registry).doms { {} } }
+
+      it 'wakes the silo in the folder of that dom' do
+        expect { sut.restore }.to output("back: otter\n").to_stdout
+        expect(calls).to include([:wake, 'o1', '/fixture/plum'])
+      end
+    end
+
     context 'when the wake of the silo fails' do
       let(:failing) { Object.new }
 
@@ -129,6 +205,23 @@ describe Dude::Helpers::RetireCommand do
             expect(error.status).to eq(1)
           end
         end.to output("failed: no room\n").to_stdout
+      end
+    end
+
+    context 'when the dom is the only filter' do
+      let(:words) { %w[dom plum -rm] }
+      let(:retirement) { Object.new }
+
+      before do
+        stub(Dude::Dom::Retirement).new('plum', retired) { retirement }
+        stub(retirement).restore { calls << [:dom] }
+      end
+
+      it 'unmarks the dom before the silos' do
+        expect { sut.restore }.to output("back: otter\n").to_stdout
+        expect(calls).to eq(
+          [[:dom], [:mark, 'otter'], [:wake, 'o1', '/fixture/plum']]
+        )
       end
     end
   end

@@ -325,6 +325,21 @@ describe Dude::Transcript::SiloRegistry do
     it 'keeps the doms' do
       expect(retired.doms.keys).to eq(['plum'])
     end
+
+    context 'when a dom is marked' do
+      let(:marked_data) do
+        {
+          'silos' => {},
+          'doms' => {
+            'gull' => { 'label' => '~/dom/gull🐦', 'removed' => true }
+          }
+        }
+      end
+
+      it 'keeps the marked dom too' do
+        expect(retired.doms.keys).to eq(['gull'])
+      end
+    end
   end
 
   describe '#known' do

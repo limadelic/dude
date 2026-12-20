@@ -1,3 +1,5 @@
+require_relative '../dom/retirement'
+require_relative '../sentence'
 require_relative '../silo/claude'
 require_relative '../silo/roster'
 require_relative '../silo/stop'
@@ -13,26 +15,49 @@ module Dude
       end
 
       def remove
-        run(@registry) do |name, id, _folder|
-          Dude::Silo::Roster.new.remove('silos', name)
-          Dude::Silo::Stop.new(id).call
-          puts "removed: #{name}"
-        end
+        targets = pending(@registry)
+        dom_row(@registry).remove if dom_name
+        run(targets) { |name, id| remove_silo(name, id) }
       end
 
       def restore
-        run(@registry.retired) do |name, id, folder|
-          Dude::Silo::Roster.new.restore('silos', name)
-          Dude::Silo::Wake.new(id, folder).call
-          puts "back: #{name}"
-        end
+        retired = @registry.retired
+        targets = pending(retired)
+        dom_row(retired).restore if dom_name
+        run(targets) { |name, id, row| restore_silo(name, id, retired, row) }
       end
 
       private
 
-      def run(registry)
-        results = pending(registry).map do |name, id, folder|
-          attempt { yield name, id, folder }
+      def remove_silo(name, id)
+        Dude::Silo::Roster.new.remove('silos', name)
+        Dude::Silo::Stop.new(id).call
+        puts "removed: #{name}"
+      end
+
+      def restore_silo(name, id, registry, row)
+        Dude::Silo::Roster.new.restore('silos', name)
+        Dude::Silo::Wake.new(id, folder(registry, row)).call
+        puts "back: #{name}"
+      end
+
+      def dom_row(registry)
+        Dude::Dom::Retirement.new(dom_name, registry)
+      end
+
+      def dom_name
+        term = single_term
+        term.name if term&.kind == 'dom'
+      end
+
+      def single_term
+        terms = Dude::Sentence.new(@words).terms
+        terms.first if terms.one? && !terms.first.minus?
+      end
+
+      def run(targets)
+        results = targets.map do |name, id, row|
+          attempt { yield name, id, row }
         end
         exit 1 if results.include?(false)
       end
@@ -48,7 +73,7 @@ module Dude
       def pending(registry)
         names = Selection.new(@words, registry).silo_names
         ordered(names.map { |name| [name, registry.roster[name]] })
-          .map { |name, row| [name, row['id'], folder(registry, row)] }
+          .map { |name, row| [name, row['id'], row] }
       end
 
       def ordered(pairs)

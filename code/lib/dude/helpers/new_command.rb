@@ -1,4 +1,5 @@
 require_relative '../sentence'
+require_relative '../dom/creation'
 require_relative '../dom/store'
 require_relative '../silo/creation'
 
@@ -13,6 +14,7 @@ module Dude
       end
 
       def call
+        return dom_creation.call if new_dom?
         return usage unless solo_of_dom?
 
         store.verify!(dom_name)
@@ -20,6 +22,18 @@ module Dude
       end
 
       private
+
+      def new_dom?
+        @sentence.words.first == 'dom' && @sentence.terms.empty? &&
+          @sentence.words.size == 3 && fork_free?
+      end
+
+      def fork_free? = !@sentence.words.join.include?(Dude::Sentence::JOIN)
+
+      def dom_creation
+        name, emoji = @sentence.words.drop(1)
+        Dude::Dom::Creation.new(name, emoji, @registry)
+      end
 
       def solo_of_dom?
         @sentence.words.first == 'solo' && plain_dom?

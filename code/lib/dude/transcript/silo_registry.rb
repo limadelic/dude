@@ -65,10 +65,10 @@ module Dude
       private
 
       def assign(data)
-        silos = data.dig('silos') || {}
-        @all = silos
-        @roster, @removed = views(silos)
-        @doms = (data.dig('doms') || {}).reject { |_, row| row['removed'] }
+        @all = data.dig('silos') || {}
+        @all_doms = data.dig('doms') || {}
+        @roster, @removed = views(@all)
+        @doms = @all_doms.reject { |_, row| row['removed'] }
       end
 
       def views(silos)
@@ -79,6 +79,10 @@ module Dude
       class Retired < SiloRegistry
         def known_rows
           @all
+        end
+
+        def doms
+          @all_doms
         end
 
         private
