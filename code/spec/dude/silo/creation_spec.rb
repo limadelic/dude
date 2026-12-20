@@ -6,8 +6,9 @@ describe Dude::Silo::Creation do
 
   let(:sut) { described_class.new(name, dom, registry) }
   let(:name) { 'robin' }
+  let(:dom_name) { 'fig' }
   let(:folder) { '/fixture/dom/fig' }
-  let(:dom) { { 'name' => 'fig', 'path' => folder } }
+  let(:dom) { { 'name' => dom_name, 'path' => folder } }
   let(:home_path) { "#{folder}/.claude/silos/robin" }
   let(:registry) { Object.new }
   let(:roster) { {} }
@@ -18,9 +19,13 @@ describe Dude::Silo::Creation do
   let(:home) { Object.new }
   let(:start) { Object.new }
   let(:writer) { Object.new }
+  let(:waiter) { Object.new }
+  let(:mover) { Object.new }
+  let(:sorter) { Object.new }
+  let(:transcript) { true }
   let(:id) { '1f23195b-1111-4222-8333-444455556666' }
   let(:row) do
-    { 'id' => id, 'dom' => 'fig', 'type' => 'solo', 'home' => home_path }
+    { 'id' => id, 'dom' => dom_name, 'type' => 'solo', 'home' => home_path }
   end
   let(:calls) { [] }
 
@@ -30,7 +35,7 @@ describe Dude::Silo::Creation do
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { rows }
     stub(File).exist?(home_path) { home_exists }
-    stub(Dude::Silo::Home).new(folder, 'fig', name) { home }
+    stub(Dude::Silo::Home).new(folder, dom_name, name) { home }
     stub(home).path { home_path }
     stub(home).make { calls << :make }
     stub(home).discard
@@ -41,12 +46,21 @@ describe Dude::Silo::Creation do
     end
     stub(Dude::Silo::Roster).new { writer }
     stub(writer).add('silos', name, row) { calls << :add }
+    stub(Dude::Silo::TranscriptWait).new(id) { waiter }
+    stub(waiter).call do
+      calls << :wait
+      transcript
+    end
+    stub(Dude::Dom::Move).new(dom_name, name) { mover }
+    stub(mover).call { calls << :move }
+    stub(Dude::Dom::Sort).new(dom_name) { sorter }
+    stub(sorter).call { calls << :sort }
   end
 
   describe '#call' do
-    it 'makes the home, starts the session, then adds the row' do
+    it 'makes the home, starts, adds the row, waits, moves and sorts' do
       sut.call
-      expect(calls).to eq(%i[make start add])
+      expect(calls).to eq(%i[make start add wait move sort])
     end
 
     it 'adds the row of the solo to the silos' do
@@ -54,8 +68,59 @@ describe Dude::Silo::Creation do
       sut.call
     end
 
-    it 'prints the made name' do
+    it 'moves the solo to its dom' do
+      mock(Dude::Dom::Move).new(dom_name, name) { mover }
+      sut.call
+    end
+
+    it 'sorts the dom of the solo' do
+      mock(Dude::Dom::Sort).new(dom_name) { sorter }
+      sut.call
+    end
+
+    it 'prints only the made name' do
       expect { sut.call }.to output("made: robin\n").to_stdout
+    end
+
+    context 'when the dom is a fork' do
+      let(:dom_name) { 'fig ⑂ feat' }
+
+      it 'moves and sorts the solo in the fork' do
+        sut.call
+        expect(calls).to eq(%i[make start add wait move sort])
+      end
+    end
+
+    context 'when the transcript does not come in time' do
+      let(:transcript) { false }
+
+      it 'prints that there is no transcript and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("failed: no transcript for robin\n").to_stdout
+      end
+
+      it 'keeps the home' do
+        dont_allow(home).discard
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'keeps the row' do
+        mock(writer).add('silos', name, row)
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'moves nothing' do
+        dont_allow(Dude::Dom::Move).new
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'sorts nothing' do
+        dont_allow(Dude::Dom::Sort).new
+        expect { sut.call }.to raise_error(SystemExit)
+      end
     end
 
     context 'when the start fails' do
@@ -76,6 +141,16 @@ describe Dude::Silo::Creation do
 
       it 'writes no row' do
         dont_allow(writer).add
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'waits for nothing' do
+        dont_allow(Dude::Silo::TranscriptWait).new
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'moves nothing' do
+        dont_allow(Dude::Dom::Move).new
         expect { sut.call }.to raise_error(SystemExit)
       end
     end

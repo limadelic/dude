@@ -1,7 +1,10 @@
 require_relative 'home'
 require_relative 'roster'
 require_relative 'start'
+require_relative 'transcript_wait'
 require_relative '../loops/agents'
+require_relative '../dom/move'
+require_relative '../dom/sort'
 
 module Dude
   module Silo
@@ -36,7 +39,14 @@ module Dude
         home.make
         id = Start.new(@name, folder, home.path).call
         Roster.new.add('silos', @name, row(id))
+        settle(id)
         puts "made: #{@name}"
+      end
+
+      def settle(id)
+        failed("no transcript for #{@name}") unless TranscriptWait.new(id).call
+        Dom::Move.new(@dom['name'], @name).call
+        Dom::Sort.new(@dom['name']).call
       end
 
       def row(id)

@@ -14,7 +14,12 @@ module NumberCheck
 
     Dir.glob("#{@home}/.claude/jobs/*/state.json").map do |path|
       name = JSON.parse(File.read(path))['name']
-      [File.read(File.join(File.dirname(path), 'order')), name]
+      [order(path), name]
     end
+  end
+
+  def order(path)
+    file = File.join(File.dirname(path), 'order')
+    File.exist?(file) ? File.read(file) : ''
   end
 end
