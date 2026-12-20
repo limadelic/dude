@@ -40,18 +40,6 @@ module Dude
         @removed
       end
 
-      def retired
-        Retired.new(@path).tap(&:load)
-      end
-
-      def known_rows
-        @roster
-      end
-
-      def known
-        known_rows.keys
-      end
-
       def silo_id(name)
         silo_data = @roster[name]
         silo_data&.dig('id')
@@ -65,9 +53,8 @@ module Dude
       private
 
       def assign(data)
-        @all = data.dig('silos') || {}
         @all_doms = data.dig('doms') || {}
-        @roster, @removed = views(@all)
+        @roster, @removed = views(data.dig('silos') || {})
         @doms = @all_doms.reject { |_, row| row['removed'] }
       end
 
@@ -78,27 +65,6 @@ module Dude
 
       def gone?(row)
         row['removed'] || @all_doms.dig(row['dom'], 'removed')
-      end
-
-      class Retired < SiloRegistry
-        def known_rows
-          @all
-        end
-
-        def doms
-          @all_doms
-        end
-
-        private
-
-        def gone?(row)
-          row['removed']
-        end
-
-        def views(silos)
-          kept, gone = super
-          [silos.slice(*gone), kept.keys]
-        end
       end
     end
   end

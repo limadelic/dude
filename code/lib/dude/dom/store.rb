@@ -41,18 +41,6 @@ module Dude
         self.class.order(doms.keys).map { |name| entry(name, doms) }
       end
 
-      def names
-        load.map { |dom| dom['name'] }
-      end
-
-      def known?(name)
-        names.include?(name)
-      end
-
-      def verify!(name)
-        abort "unknown dom: #{name}" unless known?(name)
-      end
-
       def path_of(dom)
         File.expand_path(dom['path']) if dom['path']
       end

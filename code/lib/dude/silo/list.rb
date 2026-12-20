@@ -12,33 +12,18 @@ require_relative 'session_colors'
 module Dude
   module Silo
     class List
-      UNMAPPED = '❔ no dom'
       EVERY = Keep.new([])
 
       def initialize(
         agents = Loops::Agents.new,
         store = Dom::Store.new,
         registry = Transcript::SiloRegistry.new.tap(&:load),
-        jobs = Job::Reader.new,
-        struck: false
+        jobs = Job::Reader.new
       )
         @agents = agents
         @store = store
         @registry = registry
         @jobs = jobs
-        @struck = struck
-      end
-
-      def call(type = nil, minus: [], **query)
-        text(blocks(type, minus: minus, **query))
-      end
-
-      def blocks(type = nil, minus: [], **query)
-        kept = minus.reduce(of(type: type, **query)) do |acc, group|
-          acc.without(of(**group))
-        end
-        doms, rows, placed = gather(kept)
-        dom_blocks(doms, rows, placed, kept) + unmapped_block(placed)
       end
 
       def counts
@@ -55,11 +40,6 @@ module Dude
 
       private
 
-      def text(blocks)
-        blocks.flat_map { |header, pairs| [header, *pairs.map(&:last)] }
-          .join("\n")
-      end
-
       def gather(kept)
         @colors = SessionColors.new(@jobs.call)
         doms = @store.load
@@ -75,33 +55,6 @@ module Dude
           .group_by { |row| assignment.dom_of(row) }
       end
 
-      def dom_blocks(doms, rows, placed, kept)
-        byname = doms.to_h { |dom| [dom['name'], dom] }
-        dom_order(doms, placed, kept, rows).flat_map do |name|
-          dom = byname.fetch(name, { 'name' => name })
-          dom_block(dom, rows, placed, kept)
-        end
-      end
-
-      def unmapped_block(placed)
-        return [] unless placed.key?(nil)
-
-        [[UNMAPPED, placed[nil].map { |row| [row['name'], live_line(row)] }]]
-      end
-
-      def dom_order(doms, placed, kept, rows)
-        rostered = listed(rows, kept).values
-        names = doms.map { |d| d['name'] }
-        Dom::Store.order(rostered.map { |d| d['dom'] } | (names & placed.keys))
-      end
-
-      def dom_block(dom, rows, placed, kept)
-        lines = dom_lines(dom, rows, placed, kept)
-        return [] if lines.empty?
-
-        [[Dom::Store.header(dom, dom['name']), lines]]
-      end
-
       def dom_lines(dom, rows, placed, kept)
         live = placed.fetch(dom['name'], []).map do |row|
           [row['name'], live_line(row)]
@@ -111,7 +64,7 @@ module Dude
       end
 
       def listed(rows, kept)
-        roster_kept = @struck ? kept : kept.with(predicates.of_live(rows))
+        roster_kept = kept.with(predicates.of_live(rows))
         @registry.roster.select do |name, data|
           roster_kept.call(name, data['dom'])
         end
@@ -127,8 +80,6 @@ module Dude
       def live_line(row)
         @colors.paint(row['name'], row['sessionId'], '1')
       end
-
-      def of(**query) = Keep.new(predicates.call(**query))
 
       def predicates = @predicates ||= Predicates.new(@registry.roster, lookup)
 

@@ -1,22 +1,16 @@
 module Dude
   module Silo
     class Keep
-      def initialize(predicates, excluded = [])
+      def initialize(predicates)
         @predicates = predicates
-        @excluded = excluded
       end
 
       def call(name, owner)
-        @predicates.all? { |predicate| predicate.call(name, owner) } &&
-          @excluded.none? { |predicate| predicate.call(name, owner) }
+        @predicates.all? { |predicate| predicate.call(name, owner) }
       end
 
       def with(predicate)
-        Keep.new([*@predicates, predicate], @excluded)
-      end
-
-      def without(predicate)
-        Keep.new(@predicates, [*@excluded, predicate])
+        Keep.new([*@predicates, predicate])
       end
     end
   end

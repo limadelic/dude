@@ -25,14 +25,6 @@ module Dude
         paint(name, data['id'], '9')
       end
 
-      def roster_colored?(data, live)
-        colored?(live ? live['sessionId'] : data['id'])
-      end
-
-      def colored?(session_id)
-        !color(session_id).nil?
-      end
-
       private
 
       def background(session_id)

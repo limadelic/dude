@@ -105,7 +105,7 @@ describe Dude::Dom::Store do
       end
 
       it 'lists it by its name' do
-        expect(sut.names).to eq(%w[gamma])
+        expect(sut.load.map { |row| row['name'] }).to eq(%w[gamma])
       end
     end
 
@@ -119,7 +119,11 @@ describe Dude::Dom::Store do
       end
 
       it 'lists the fork right after its parent' do
-        expect(sut.names).to eq(%w[oak fig] + ['fig ⑂ feat'])
+        expect(
+          sut.load.map { |row|
+            row['name']
+          }
+        ).to eq(%w[oak fig] + ['fig ⑂ feat'])
       end
     end
 
@@ -156,36 +160,6 @@ describe Dude::Dom::Store do
       sut.load
       sut.load
       RR.verify
-    end
-  end
-
-  describe '#known?' do
-    it 'is true for a dom in silos.json' do
-      expect(sut.known?('beta')).to be(true)
-    end
-
-    it 'is false for an unknown dom' do
-      expect(sut.known?('nobody')).to be(false)
-    end
-  end
-
-  describe '#names' do
-    it 'lists the doms of silos.json' do
-      expect(sut.names).to eq(%w[alpha beta])
-    end
-  end
-
-  describe '#verify!' do
-    it 'aborts with exit 1 for an unknown dom' do
-      expect do
-        expect { sut.verify!('nobody') }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("unknown dom: nobody\n").to_stderr
-    end
-
-    it 'returns quietly for a known dom' do
-      expect { sut.verify!('alpha') }.to output('').to_stderr
     end
   end
 end

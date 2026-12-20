@@ -1,6 +1,5 @@
 require_relative '../silo/list'
 require_relative 'branch'
-require_relative 'selection'
 require_relative 'store'
 
 module Dude
@@ -8,12 +7,10 @@ module Dude
     class List
       def initialize(
         store = Store.new,
-        silos = Silo::List.new,
-        selection = Selection.new([])
+        silos = Silo::List.new
       )
         @store = store
         @silos = silos
-        @selection = selection
       end
 
       def call
@@ -26,7 +23,7 @@ module Dude
 
       private
 
-      def kept = @store.load.select { |dom| @selection.keep?(dom['name']) }
+      def kept = @store.load
 
       def row(dom, count, doms)
         name = dom['name']

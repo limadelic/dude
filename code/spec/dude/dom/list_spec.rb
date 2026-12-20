@@ -101,31 +101,6 @@ describe Dude::Dom::List do
       end
     end
 
-    context 'when the last fork of a parent is hidden' do
-      let(:sut) { described_class.new(store, silos, selection) }
-      let(:selection) { Object.new }
-      let(:doms) do
-        [
-          { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
-          { 'name' => 'fig ⑂ dew', 'label' => '~/dom/fig🔴' },
-          { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' },
-          { 'name' => 'fig ⑂ reed', 'label' => '~/dom/fig🔴' }
-        ]
-      end
-      let(:counts) { { 'fig' => 4, 'fig ⑂ dew' => 4, 'fig ⑂ feat' => 5 } }
-
-      before do
-        stub(selection).keep?('fig') { true }
-        stub(selection).keep?('fig ⑂ dew') { true }
-        stub(selection).keep?('fig ⑂ feat') { true }
-        stub(selection).keep?('fig ⑂ reed') { false }
-      end
-
-      it 'prints the last shown fork with the last branch mark' do
-        expect(sut.call).to eq("🔴 fig  4\n├─ dew  4\n└─ feat 5")
-      end
-    end
-
     context 'when the parent of a fork is not in the list' do
       let(:doms) { [{ 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' }] }
       let(:counts) { { 'fig ⑂ feat' => 3 } }
@@ -147,34 +122,6 @@ describe Dude::Dom::List do
 
       it 'prints the orphan fork with its icon and full name' do
         expect(sut.call).to eq("🔴 fig       4\n└─ dew       4\n🌳 elm ⑂ cut 3")
-      end
-    end
-
-    context 'when the selection keeps one dom' do
-      let(:sut) { described_class.new(store, silos, selection) }
-      let(:selection) { Object.new }
-
-      before do
-        stub(selection).keep?('dude') { false }
-        stub(selection).keep?('rec') { true }
-      end
-
-      it 'prints only the kept dom, with widths of its row' do
-        expect(sut.call).to eq('🔴 rec 27')
-      end
-    end
-
-    context 'when the selection keeps no dom' do
-      let(:sut) { described_class.new(store, silos, selection) }
-      let(:selection) { Object.new }
-
-      before do
-        stub(selection).keep?('dude') { false }
-        stub(selection).keep?('rec') { false }
-      end
-
-      it 'prints nothing' do
-        expect(sut.call).to eq('')
       end
     end
   end

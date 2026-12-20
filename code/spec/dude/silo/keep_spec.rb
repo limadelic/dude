@@ -23,20 +23,6 @@ describe Dude::Silo::Keep do
     end
   end
 
-  describe '#without' do
-    it 'leaves out a row that the excluded predicate keeps' do
-      expect(sut.without(kent).call('pine.kent', 'pine')).to be false
-    end
-
-    it 'keeps a row that the excluded predicate rejects' do
-      expect(sut.without(dash).call('pine.kent', 'pine')).to be true
-    end
-
-    it 'keeps the excluded rule when a predicate is added' do
-      expect(sut.without(kent).with(dash).call('pine.kent', 'pine')).to be false
-    end
-  end
-
   describe '#with' do
     let(:predicates) { [pine] }
 
