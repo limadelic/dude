@@ -29,6 +29,34 @@ describe Dude::Sentence do
     ['dom fig new solo robin', ['dom fig'], 'new', %w[solo robin]],
     ['new fork feat silo otter', ['silo otter'], 'new', %w[fork feat]],
     ['silo otter new fork feat', ['silo otter'], 'new', %w[fork feat]],
+    [
+      'new solo robin dom fig color orange', ['dom fig'], 'new',
+      %w[solo robin color orange]
+    ],
+    [
+      'new solo robin color orange dom fig', ['dom fig'], 'new',
+      %w[solo robin color orange]
+    ],
+    [
+      'dom fig new solo robin color orange', ['dom fig'], 'new',
+      %w[solo robin color orange]
+    ],
+    [
+      'new solo robin ⑂ feat dom fig color orange', ['dom fig'], 'new',
+      %w[solo robin ⑂ feat color orange]
+    ],
+    [
+      'dom fig new solo robin please', ['dom fig'], 'message',
+      %w[new solo robin please]
+    ],
+    ['new solo robin please', [], 'usage', []],
+    ['dom fig new solo robin color gren', [], 'usage', []],
+    ['dom fig new solo robin color', [], 'usage', []],
+    ['dom fig new solo robin color orange please', [], 'usage', []],
+    ['new solo robin color gren dom fig', [], 'usage', []],
+    ['new solo robin dom fig color gren', [], 'usage', []],
+    ['mv robin dom fig color orange', [], 'usage', []],
+    ['new dom fig robin color orange', [], 'usage', []],
     ['new dom zulu 🦓', [], 'new', ['dom', 'zulu', '🦓']],
     ['new dom fig ⑂ feat', [], 'new', ['dom', 'fig', '⑂', 'feat']],
     ['nags on it', ['nags'], 'message', %w[on it]],

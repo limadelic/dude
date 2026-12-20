@@ -23,3 +23,14 @@ Feature: New makes a silo
       | (otter) |
     * > dude dom plum
       | otter |
+
+  Scenario Outline: A new solo gets its color in the same sentence
+    * > dude <sentence>
+      | exit 0 |
+    * > dude dom fig
+      | robin | orange |
+    Examples:
+      | sentence                              |
+      | new solo robin dom fig color orange   |
+      | new solo robin color orange dom fig   |
+      | dom fig new solo robin color orange   |

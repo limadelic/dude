@@ -54,3 +54,17 @@ Feature: Words after a set are a message to its silos
       | unknown dom: gecko |
       | exit 1 |
     * no silo got a message
+
+  Scenario Outline: A new solo with a wrong color makes nothing and sends nothing
+    * > dude <sentence>
+      | Usage: |
+      | exit 1 |
+    * no silo got a message
+    * > dude dom elm
+      | (robin) |
+    Examples:
+      | sentence                                   |
+      | dom elm new solo robin color gren          |
+      | dom elm new solo robin color               |
+      | dom elm new solo robin color orange please |
+      | new solo robin dom elm color gren          |

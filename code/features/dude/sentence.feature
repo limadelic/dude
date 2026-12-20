@@ -38,6 +38,9 @@ Feature: What a dude sentence says
       | new fork feat silo otter | silo otter | new     | fork feat  |
       | silo otter new fork feat | silo otter | new     | fork feat  |
       | new dom zulu 🦓           |            | new     | dom zulu 🦓 |
+      | new solo robin dom fig color orange        | dom fig | new | solo robin color orange |
+      | new solo robin color orange dom fig        | dom fig | new | solo robin color orange |
+      | dom fig new solo robin color orange        | dom fig | new | solo robin color orange |
 
   Scenario: Words that are no full command are a message
     * these sentences read as

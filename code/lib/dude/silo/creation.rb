@@ -1,5 +1,6 @@
 require_relative 'home'
 require_relative 'name_taken'
+require_relative 'paint'
 require_relative 'roster'
 require_relative 'start'
 require_relative 'transcript_wait'
@@ -10,10 +11,11 @@ require_relative '../dom/sort'
 module Dude
   module Silo
     class Creation
-      def initialize(name, dom, registry)
+      def initialize(name, dom, registry, color)
         @name = name
         @dom = dom
         @registry = registry
+        @color = color
       end
 
       def call
@@ -36,14 +38,21 @@ module Dude
         home.make
         id = Start.new(@name, folder, home.path).call
         Roster.new.add('silos', @name, row(id))
-        settle(id)
-        puts "made: #{@name}"
+        finish(id)
       end
 
-      def settle(id)
+      def finish(id)
         failed("no transcript for #{@name}") unless TranscriptWait.new(id).call
         Dom::Move.new(@dom['name'], @name).call
         Dom::Sort.new(@dom['name']).call
+        puts "made: #{@name}"
+        paint(id) if @color
+      end
+
+      def paint(id)
+        return if Dude::Silo::Paint.new(id, @color).call
+
+        failed("#{@name}: no session")
       end
 
       def row(id)

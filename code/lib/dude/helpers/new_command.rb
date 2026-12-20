@@ -21,7 +21,7 @@ module Dude
         return usage unless solo_of_dom?
 
         store.verify!(dom_name)
-        Dude::Silo::Creation.new(name, dom, @registry).call
+        Dude::Silo::Creation.new(name, dom, @registry, color).call
       end
 
       private
@@ -51,7 +51,15 @@ module Dude
         terms.one? && terms.first.kind == 'dom' && !terms.first.minus?
       end
 
-      def name = @sentence.words.drop(1).join(' ')
+      def name = solo_words.join(' ')
+
+      def solo_words
+        colored? ? @sentence.words[1..-3] : @sentence.words.drop(1)
+      end
+
+      def color = colored? ? @sentence.words.last : nil
+
+      def colored? = @sentence.words[-2] == 'color'
 
       def dom_name = @sentence.terms.first.name
 

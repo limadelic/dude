@@ -8,7 +8,8 @@ module Dude
       'rm' => [[:numbers]], 'color' => [[:color]],
       'mv' => [['dom', :name, 'fork', :name], ['dom', :name], [:name]],
       'new' => [
-        ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name]
+        ['solo', :name, 'color', :color], ['solo', :name], ['fork', :name],
+        ['dom', :name, :name], ['dom', :name]
       ]
     }
 

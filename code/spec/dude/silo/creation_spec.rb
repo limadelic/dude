@@ -4,8 +4,9 @@ require_relative '../../../lib/dude/silo/creation'
 describe Dude::Silo::Creation do
   include RR::DSL
 
-  let(:sut) { described_class.new(name, dom, registry) }
+  let(:sut) { described_class.new(name, dom, registry, color) }
   let(:name) { 'robin' }
+  let(:color) { nil }
   let(:dom_name) { 'fig' }
   let(:folder) { '/fixture/dom/fig' }
   let(:dom) { { 'name' => dom_name, 'path' => folder } }
@@ -28,6 +29,7 @@ describe Dude::Silo::Creation do
     { 'id' => id, 'dom' => dom_name, 'type' => 'solo', 'home' => home_path }
   end
   let(:calls) { [] }
+  let(:unpainted) { Object.new }
 
   before do
     stub(registry).roster { roster }
@@ -55,6 +57,11 @@ describe Dude::Silo::Creation do
     stub(mover).call { calls << :move }
     stub(Dude::Dom::Sort).new(dom_name) { sorter }
     stub(sorter).call { calls << :sort }
+    stub(Dude::Silo::Paint).new(id, nil) { unpainted }
+    stub(unpainted).call do
+      calls << :paint
+      true
+    end
   end
 
   describe '#call' do
@@ -152,6 +159,63 @@ describe Dude::Silo::Creation do
       it 'moves nothing' do
         dont_allow(Dude::Dom::Move).new
         expect { sut.call }.to raise_error(SystemExit)
+      end
+    end
+
+    context 'when there is no color' do
+      it 'paints nothing' do
+        sut.call
+        expect(calls).not_to include(:paint)
+      end
+    end
+
+    context 'when there is a color' do
+      let(:color) { 'orange' }
+      let(:painter) { Object.new }
+      let(:painted) { true }
+
+      before do
+        stub(Dude::Silo::Paint).new(id, 'orange') { painter }
+        stub(painter).call do
+          calls << :paint
+          painted
+        end
+      end
+
+      it 'paints the solo after it is settled' do
+        sut.call
+        expect(calls).to eq(%i[make start add wait move sort paint])
+      end
+
+      it 'paints the session of the solo with the color' do
+        mock(Dude::Silo::Paint).new(id, 'orange') { painter }
+        sut.call
+      end
+
+      it 'prints only the made name when the paint works' do
+        expect { sut.call }.to output("made: robin\n").to_stdout
+      end
+
+      context 'when the paint fails' do
+        let(:painted) { false }
+
+        it 'prints that the paint failed and exits 1' do
+          expect do
+            expect { sut.call }.to raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          end.to output("made: robin\nfailed: robin: no session\n").to_stdout
+        end
+
+        it 'keeps the home' do
+          dont_allow(home).discard
+          expect { sut.call }.to raise_error(SystemExit)
+        end
+
+        it 'keeps the row' do
+          mock(writer).add('silos', name, row)
+          expect { sut.call }.to raise_error(SystemExit)
+        end
       end
     end
 

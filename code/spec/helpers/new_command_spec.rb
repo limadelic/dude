@@ -16,7 +16,7 @@ describe Dude::Helpers::NewCommand do
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).verify!('fig')
     stub(store).load { [fig] }
-    stub(Dude::Silo::Creation).new('robin', fig, registry) { creation }
+    stub(Dude::Silo::Creation).new('robin', fig, registry, nil) { creation }
     stub(creation).call
   end
 
@@ -122,10 +122,12 @@ describe Dude::Helpers::NewCommand do
     let(:words) { %w[new solo robin ⑂ feat dom fig] }
 
     before do
-      stub(Dude::Silo::Creation).new('robin ⑂ feat', fig, registry) { creation }
+      stub(Dude::Silo::Creation).new('robin ⑂ feat', fig, registry, nil) do
+        creation
+      end
     end
 
-    it 'makes the fork of the solo' do
+    it 'makes the solo with the three word name' do
       mock(creation).call
       sut.call
     end
@@ -157,7 +159,55 @@ describe Dude::Helpers::NewCommand do
     end
 
     it 'makes the solo in the dom named fig' do
-      mock(Dude::Silo::Creation).new('robin', fig, registry) { creation }
+      mock(Dude::Silo::Creation).new('robin', fig, registry, nil) { creation }
+      mock(creation).call
+      sut.call
+    end
+  end
+
+  context 'when the solo has a color' do
+    let(:words) { %w[new solo robin dom fig color orange] }
+
+    before do
+      stub(Dude::Silo::Creation).new('robin', fig, registry, 'orange') { creation }
+    end
+
+    it 'makes the solo of the dom with the color' do
+      mock(creation).call
+      sut.call
+    end
+  end
+
+  [
+    %w[new solo robin color orange dom fig],
+    %w[dom fig new solo robin color orange]
+  ].each do |sentence|
+    context "when the color is in the sentence #{sentence.join(' ')}" do
+      let(:words) { sentence }
+
+      before do
+        stub(Dude::Silo::Creation).new('robin', fig, registry, 'orange') do
+          creation
+        end
+      end
+
+      it 'makes the solo of the dom with the color' do
+        mock(creation).call
+        sut.call
+      end
+    end
+  end
+
+  context 'when the name of the solo is three words and has a color' do
+    let(:words) { %w[new solo robin ⑂ feat color orange dom fig] }
+
+    before do
+      stub(Dude::Silo::Creation).new('robin ⑂ feat', fig, registry, 'orange') do
+        creation
+      end
+    end
+
+    it 'makes the solo with the three word name and the color' do
       mock(creation).call
       sut.call
     end
@@ -177,7 +227,14 @@ describe Dude::Helpers::NewCommand do
     %w[new dom fig ⑂ feat 🦓],
     ['new', 'dom', 'fig ⑂ feat', '🦓'],
     %w[new dom fig ⑂ feat extra],
-    %w[dom fig new dom zulu 🦓]
+    %w[dom fig new dom zulu 🦓],
+    %w[dom fig new solo robin color gren],
+    %w[dom fig new solo robin color],
+    %w[dom fig new solo robin color orange please],
+    %w[new solo robin color gren dom fig],
+    %w[new solo robin dom fig color gren],
+    %w[new solo robin color dom fig],
+    %w[new solo robin please]
   ].each do |sentence|
     context "when the sentence is #{sentence.join(' ')}" do
       let(:words) { sentence }

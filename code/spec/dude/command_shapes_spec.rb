@@ -14,6 +14,14 @@ describe Dude::CommandShapes do
       ['mv name', %w[mv fig], ['mv', 1]],
       ['mv name with join', %w[mv fig ⑂ feat], ['mv', 3]],
       ['new solo', %w[new solo robin], ['new', 2]],
+      ['new solo with color', %w[new solo robin color orange], ['new', 4]],
+      [
+        'new solo with join and color', %w[new solo robin ⑂ feat color orange],
+        ['new', 6]
+      ],
+      [
+        'new solo with a wrong color', %w[new solo robin color gren], ['new', 2]
+      ],
       ['new fork with join', %w[new fork fig ⑂ feat], ['new', 4]],
       ['new dom name name', %w[new dom fig robin], ['new', 3]],
       ['new dom name', %w[new dom fig], ['new', 2]]
