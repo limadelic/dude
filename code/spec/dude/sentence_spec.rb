@@ -265,7 +265,7 @@ describe Dude::Sentence do
 
     it 'lists each command' do
       expect(sut.command_words).to eq(
-        'on off sort eli -rm rm color mv new role gig riley todo rules plans'
+        'on off sort eli -rm rm color mv new role gig me riley todo rules plans'
       )
     end
   end

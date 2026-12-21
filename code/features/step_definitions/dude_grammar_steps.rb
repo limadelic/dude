@@ -6,6 +6,7 @@ require_relative '../support/folder_run'
 require_relative '../support/home_check'
 require_relative '../support/history_check'
 require_relative '../support/locals_check'
+require_relative '../support/me_session'
 require_relative '../support/number_check'
 require_relative '../support/order_check'
 require_relative '../support/place_check'
@@ -26,6 +27,11 @@ World(HomeCheck)
 World(HistoryCheck)
 World(LocalsCheck)
 World(RosterRowCheck)
+World(MeSession)
+
+Given(/^I am (.+)$/) do |name|
+  @session_id = session_id_of(name)
+end
 
 Given(/^the sessions are saved$/) do
   remember_sessions
@@ -70,7 +76,7 @@ end
 
 HOME_ROSTERS = %w[
   folders linked stops checked moving retired switched sorting renaming locals
-  roled
+  roled whoami
 ]
 
 Given(

@@ -3,7 +3,8 @@ require 'open3'
 module ScreenText
   def capture(*command)
     @screen, errors, status = Open3.capture3(
-      { 'HOME' => @home }, *command, chdir: @folder || Dir.pwd
+      { 'HOME' => @home, 'CLAUDE_CODE_SESSION_ID' => @session_id },
+      *command, chdir: @folder || Dir.pwd
     )
     @output = @screen + errors
     @status = status.exitstatus
