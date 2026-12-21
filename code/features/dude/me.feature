@@ -63,12 +63,23 @@ Feature: Me tells a silo who it is and prints its own section
       | No local for moth: ask silo to add your row. |  |
       | exit 1 |  |
 
-  Scenario: After a set cat is a message to the silo
-    * > dude dom fig fork sprig cat
+  Scenario: A caller with a row and no local file gets the ask from cat
+    * I am lark
+    * > dude me cat
+      | No local for lark: ask silo to add your row. |  |
+      | exit 1 |  |
+
+  Scenario Outline: After a set <verb> is a message to the silo
+    * > dude dom fig fork sprig <verb>
       | sent to lark ⑂ sprig |  |
       | exit 0 |  |
     * these silos got a message
-      | lark ⑂ sprig | cat |
+      | lark ⑂ sprig | <verb> |
+
+    Examples:
+      | verb |
+      | cat |
+      | whoami |
 
   Scenario: Without a session me fails
     * > dude me

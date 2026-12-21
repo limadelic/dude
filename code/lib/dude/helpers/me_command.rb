@@ -60,7 +60,11 @@ module Dude
         puts "local: #{path}"
       end
 
-      def cat = print(Dude::Local::Text.read(path))
+      def cat
+        abort Dude::Local::Block.missing(name) unless File.exist?(path)
+
+        print(Dude::Local::Text.read(path))
+      end
 
       def parent = Dude::Silo::Parentage.new(roster).parent(name)
 

@@ -64,9 +64,25 @@ describe Dude::Helpers::MeCommand do
     context 'when the verb is cat' do
       let(:words) { %w[me cat] }
 
+      before { stub(File).exist?(local) { true } }
+
       it 'prints the whole local of the caller' do
         mock(Dude::Local::Text).read(local) { "# sprig\n\n## Todo\n" }
         expect { sut.call }.to output("# sprig\n\n## Todo\n").to_stdout
+      end
+
+      context 'when the local file is missing' do
+        before { stub(File).exist?(local) { false } }
+
+        it 'aborts with the ask for a row' do
+          expect do
+            expect { sut.call }.to raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          end.to output(
+            "No local for wren ⑂ sprig: ask silo to add your row.\n"
+          ).to_stderr
+        end
       end
     end
 
