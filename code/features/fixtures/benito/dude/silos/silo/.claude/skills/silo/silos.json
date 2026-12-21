@@ -17,6 +17,20 @@
       "emoji": "🐩",
       "dom": "rec",
       "type": "idol"
+    },
+    "elita.benito ⑂ sprout": {
+      "id": "7f1a2b3c-0204-4000-8000-000000000204",
+      "emoji": "🌱",
+      "dom": "elita",
+      "fork": "sprout",
+      "parent": "elita.benito"
+    },
+    "rec.benito ⑂ pup": {
+      "id": "7f1a2b3c-0205-4000-8000-000000000205",
+      "emoji": "🦴",
+      "dom": "rec",
+      "fork": "pup",
+      "parent": "rec.benito"
     }
   },
   "doms": {

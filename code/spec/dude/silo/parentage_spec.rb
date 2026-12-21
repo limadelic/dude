@@ -148,7 +148,10 @@ describe Dude::Silo::Parentage do
         },
         'pine.oak' => { 'dom' => 'pine', 'type' => 'core' },
         'benito' => { 'dom' => 'benito', 'type' => 'idol' },
-        'elita.benito' => { 'dom' => 'elita', 'type' => 'idol' }
+        'elita.benito' => { 'dom' => 'elita', 'type' => 'idol' },
+        'elita.benito ⑂ sprout' => {
+          'dom' => 'elita', 'parent' => 'elita.benito', 'fork' => 'sprout'
+        }
       )
     end
 
@@ -206,6 +209,10 @@ describe Dude::Silo::Parentage do
 
     it 'leaves out a live fork with no row when forks are asked' do
       expect(sut.named?('oak ⑂ bloom', 'oak', true)).to be false
+    end
+
+    it 'matches a clone fork by its idol full name when forks are asked' do
+      expect(sut.named?('elita.benito ⑂ sprout', 'benito', true)).to be true
     end
   end
 end

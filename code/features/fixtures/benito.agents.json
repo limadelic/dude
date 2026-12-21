@@ -19,5 +19,19 @@
     "pid": 4603,
     "sessionId": "7f1a2b3c-0203-4000-8000-000000000203",
     "cwd": "$HOME/rec"
+  },
+  {
+    "name": "elita.benito ⑂ sprout",
+    "state": "idle",
+    "pid": 4604,
+    "sessionId": "7f1a2b3c-0204-4000-8000-000000000204",
+    "cwd": "$HOME/elita"
+  },
+  {
+    "name": "rec.benito ⑂ pup",
+    "state": "idle",
+    "pid": 4605,
+    "sessionId": "7f1a2b3c-0205-4000-8000-000000000205",
+    "cwd": "$HOME/rec"
   }
 ]
