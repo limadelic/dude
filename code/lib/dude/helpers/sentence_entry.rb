@@ -5,6 +5,8 @@ require_relative 'usage'
 module Dude
   module Helpers
     module SentenceEntry
+      include Usage
+
       def start(args = ARGV, config = {})
         return super unless Dude::Sentence.starts?(args)
 
@@ -12,8 +14,7 @@ module Dude
       end
 
       def handle_no_command_error(*)
-        warn Usage::TEXT
-        exit 1
+        usage
       end
 
       def help(shell, subcommand = false)

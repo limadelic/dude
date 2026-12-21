@@ -133,24 +133,16 @@ describe Dude::Helpers::Cli do
       end.to output(/\AERROR[^\n]*\nUsage[^\n]*\n\z/).to_stderr
     end
 
-    it 'shows the sentence usage for a minus word that is no filter' do
-      expect do
-        expect { described_class.start(%w[-gecko]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end.to output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr
-    end
-
     it 'shows the sentence usage for words that are no command or filter' do
-      expect do
-        expect { described_class.start(%w[hi there]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end.to output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr
+      [%w[-gecko], %w[hi there]].each do |words|
+        expect do
+          expect { described_class.start(words) }.to(
+            raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          )
+        end.to output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr
+      end
     end
   end
 

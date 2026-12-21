@@ -34,7 +34,7 @@ Feature: Words after a set are a message to its silos
       | exit 1 |
     * no silo got a message
 
-  Scenario: A message with no set is the usage
+  Scenario: Words with no set show the usage
     * > dude hi there
       | Usage: |
       | exit 1 |
