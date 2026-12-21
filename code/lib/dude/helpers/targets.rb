@@ -1,6 +1,7 @@
 require_relative '../dom/assignment'
 require_relative '../dom/store'
 require_relative '../loops/agents'
+require_relative '../silo/parked'
 require_relative 'move_target'
 require_relative 'selection'
 
@@ -26,7 +27,14 @@ module Dude
         return MoveTarget.new(name, row['id'], row['dom']) if row
 
         live = agents.find { |agent| agent['name'] == name }
+        return parked(name) unless live
+
         MoveTarget.new(name, live['sessionId'], assignment.dom_of(live))
+      end
+
+      def parked(name)
+        row = Dude::Silo::Parked.new.read.fetch(name)
+        MoveTarget.new(name, row['id'], nil)
       end
 
       def agents = @agents ||= Dude::Loops::Agents.new.rows('--all')

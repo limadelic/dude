@@ -37,7 +37,10 @@ module Dude
 
       def all_names(every: false)
         struck = every || @selector.forks? || @selector.silos.any?
-        blocks(struck: struck).flat_map { |_header, pairs| pairs.map(&:first) }
+        names = blocks(struck: struck).flat_map do |_header, pairs|
+          pairs.map(&:first)
+        end
+        names | (@selector.silos & parked_names)
       end
 
       def silo_names(every: false)

@@ -1,3 +1,5 @@
+require 'fileutils'
+require 'json'
 require 'open3'
 require_relative '../support/dude_grammar'
 require_relative '../support/folder_run'
@@ -63,8 +65,16 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
 end
 
 HOME_ROSTERS = %w[
-  folders linked stops checked moving retired switched sorting renaming parked
+  folders linked stops checked moving retired switched sorting renaming
 ]
+
+Given(
+  /^the parked silo "([^"]+)" is in off\.json with id "([^"]+)"$/
+) do |name, id|
+  path = File.join(@home, '.claude', 'dude', 'off.json')
+  FileUtils.mkdir_p(File.dirname(path))
+  File.write(path, JSON.generate(name => { 'id' => id, 'cwd' => @home }))
+end
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
   files = Dir.glob(File.join(@home, '**', '*.{json,md}'), File::FNM_DOTMATCH)

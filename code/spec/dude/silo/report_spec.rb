@@ -84,9 +84,27 @@ describe Dude::Silo::Report do
 
     context 'when no session has the name' do
       let(:rows) { [] }
+      let(:parked) { Object.new }
 
-      it 'is bad' do
-        expect(sut.call.first).to eq('bad state: no session named nag')
+      before do
+        stub(Dude::Silo::Parked).new { parked }
+        stub(parked).read { parked_rows }
+      end
+
+      context 'when the parked store has no row for it' do
+        let(:parked_rows) { {} }
+
+        it 'is bad' do
+          expect(sut.call.first).to eq('bad state: no session named nag')
+        end
+      end
+
+      context 'when the parked store has a row for it' do
+        let(:parked_rows) { { 'nag' => { 'id' => 'n1', 'cwd' => '/x' } } }
+
+        it 'is off' do
+          expect(sut.call.first).to eq('ok state: off')
+        end
       end
     end
   end

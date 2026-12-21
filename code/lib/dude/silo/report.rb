@@ -1,6 +1,7 @@
 require_relative '../loops/agents'
 require_relative '../local/resolver'
 require_relative 'eli'
+require_relative 'parked'
 
 module Dude
   module Silo
@@ -23,6 +24,7 @@ module Dude
       private
 
       def state_line
+        return 'ok state: off' if rows.empty? && parked?
         return "bad state: no session named #{@name}" if rows.empty?
         return bad_rows if rows.size > 1
 
@@ -68,6 +70,10 @@ module Dude
       end
 
       def parent_file = File.join(parent_dir, Local::Resolver::ROOT)
+
+      def parked?
+        Parked.new.read.key?(@name)
+      end
 
       def bad_rows
         "bad state: #{rows.size} sessions named #{@name} (pids #{pids})"

@@ -413,6 +413,11 @@ describe Dude::Helpers::Selection do
         dont_allow(Dude::Silo::Exact).abort_missing
         expect { sut.call }.to output("0 silos\n").to_stdout
       end
+
+      it 'gives the parked silo as a name of the set' do
+        stub(silo_list).blocks { [] }
+        expect(sut.all_names).to eq(['otter'])
+      end
     end
 
     context 'when the silo is unknown' do

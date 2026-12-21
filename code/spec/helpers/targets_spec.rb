@@ -52,6 +52,22 @@ describe Dude::Helpers::Targets do
       end
     end
 
+    context 'when the silo is parked with no roster row and no live session' do
+      let(:names) { ['wick'] }
+      let(:parked) { Object.new }
+
+      before do
+        stub(Dude::Silo::Parked).new { parked }
+        stub(parked).read { { 'wick' => { 'id' => 'p1', 'cwd' => '/x' } } }
+      end
+
+      it 'gives the id from the parked store and no dom' do
+        expect(sut.call).to eq(
+          [Dude::Helpers::MoveTarget.new('wick', 'p1', nil)]
+        )
+      end
+    end
+
     context 'when the caller is in the set' do
       let(:names) { %w[wren dew] }
       let(:caller_id) { 'w1' }
