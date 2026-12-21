@@ -31,9 +31,15 @@ module Dude
       private
 
       def remove_silo(name, id)
-        Dude::Silo::Roster.new.remove('silos', name)
-        Dude::Silo::Park.new(name, id).call
+        done = Dude::Silo::Park.new(name, id).call { mark(name) }
+        return puts("#{name} is busy") if done == :busy
+
+        mark(name) unless done
         puts "removed: #{name}"
+      end
+
+      def mark(name)
+        Dude::Silo::Roster.new.remove('silos', name)
       end
 
       def restore_silo(name, id, registry, row)

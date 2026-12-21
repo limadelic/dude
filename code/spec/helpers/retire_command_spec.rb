@@ -39,7 +39,7 @@ describe Dude::Helpers::RetireCommand do
     stub(writer).remove { |_, name| calls << [:mark, name] }
     stub(writer).restore { |_, name| calls << [:mark, name] }
     stub(Dude::Silo::Park).new { |name, id| calls << [:park, id] && park }
-    stub(park).call
+    stub(park).call { |&announce| announce.call; true }
     stub(Dude::Silo::Unpark).new { unpark }
     stub(unpark).call { unparked }
     stub(Dude::Silo::Wake).new { |id, folder| calls << [:wake, id, folder] && wake }
@@ -52,15 +52,27 @@ describe Dude::Helpers::RetireCommand do
       sut.remove
     end
 
-    it 'marks the silo, parks it, then prints it' do
+    it 'parks the silo, marks it, then prints it' do
       expect { sut.remove }.to output("removed: otter\n").to_stdout
-      expect(calls).to eq([[:mark, 'otter'], [:park, 'o1']])
+      expect(calls).to eq([[:park, 'o1'], [:mark, 'otter']])
     end
 
-    it 'keeps the roster row and the parked row' do
-      mock(writer).remove('silos', 'otter') { calls << [:mark, 'otter'] }
-      mock(Dude::Silo::Park).new('otter', 'o1') { park }
-      sut.remove
+    context 'when the silo is busy' do
+      before { stub(park).call { :busy } }
+
+      it 'skips the silo and does not mark it' do
+        expect { sut.remove }.to output("otter is busy\n").to_stdout
+        expect(calls).to eq([[:park, 'o1']])
+      end
+    end
+
+    context 'when the silo has no live row' do
+      before { stub(park).call { nil } }
+
+      it 'marks the silo and prints it' do
+        expect { sut.remove }.to output("removed: otter\n").to_stdout
+        expect(calls).to eq([[:park, 'o1'], [:mark, 'otter']])
+      end
     end
 
     context 'when the set is empty' do
@@ -98,7 +110,7 @@ describe Dude::Helpers::RetireCommand do
         expect { sut.remove }
           .to output("removed: otter\nremoved: gull\n").to_stdout
         expect(calls).to eq(
-          [[:mark, 'otter'], [:park, 'o1'], [:mark, 'gull'], [:park, 'g1']]
+          [[:park, 'o1'], [:mark, 'otter'], [:park, 'g1'], [:mark, 'gull']]
         )
       end
     end
@@ -109,11 +121,14 @@ describe Dude::Helpers::RetireCommand do
 
       before do
         stub(Dude::Silo::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
+        stub(failing).call do |&announce|
+          announce.call
+          raise Dude::Silo::Claude::Failed, 'no room'
+        end
+        mock(writer).remove('silos', 'otter') { calls << [:mark, 'otter'] }
       end
 
       it 'prints the failure and gives the others their turn' do
-        mock(writer).remove('silos', 'otter') { calls << [:mark, 'otter'] }
         expect do
           expect { sut.remove }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
@@ -134,7 +149,7 @@ describe Dude::Helpers::RetireCommand do
 
       it 'marks the dom before the silos' do
         expect { sut.remove }.to output("removed: otter\n").to_stdout
-        expect(calls).to eq([[:dom], [:mark, 'otter'], [:park, 'o1']])
+        expect(calls).to eq([[:dom], [:park, 'o1'], [:mark, 'otter']])
       end
 
       context 'when the dom has no silos' do
@@ -154,7 +169,7 @@ describe Dude::Helpers::RetireCommand do
 
       it 'leaves the dom row as it is' do
         expect { sut.remove }.to output("removed: otter\n").to_stdout
-        expect(calls).to eq([[:mark, 'otter'], [:park, 'o1']])
+        expect(calls).to eq([[:park, 'o1'], [:mark, 'otter']])
       end
     end
 
@@ -223,7 +238,10 @@ describe Dude::Helpers::RetireCommand do
     end
 
     context 'when the silo has a parked row' do
-      let(:unparked) { true }
+      before do
+        mock(Dude::Silo::Unpark).new('otter') { unpark }
+        mock(unpark).call { true }
+      end
 
       it 'unmarks the silo and resumes it from the parked row' do
         expect { sut.restore }.to output("back: otter\n").to_stdout

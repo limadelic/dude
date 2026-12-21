@@ -17,6 +17,16 @@ Feature: Rm takes silos out, and -rm brings them back
     * > dude dom plum
       | otter |
 
+  Scenario: Rm stops the silo and -rm resumes it by its session
+    * > dude silo otter rm
+    * > dude silo otter -rm
+      | back: otter |
+      | exit 0 |
+    * these claude calls were made
+      | stop 7f1a2b01 |
+      | rm 7f1a2b01 |
+      | --bg --name otter --resume 7f1a2b01-1000-4000-8000-000000001000 |
+
   Scenario: A silo that does not stop fails and is out of the lists
     * > dude silo gull rm
       | failed: |
