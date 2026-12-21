@@ -79,6 +79,8 @@ Feature: Words after a set are a message to its silos
     * > dude forks heron
       | forks: heron |
       | sent to jay ⑂ mist |
+      | sent to jay ⑂ wick |
       | exit 0 |
     * these silos got a message
       | jay ⑂ mist | heron |
+      | jay ⑂ wick | heron |

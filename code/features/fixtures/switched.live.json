@@ -69,5 +69,15 @@
     "sessionId": "7f1a2b20-2000-4000-8000-000000002009",
     "startedAt": 1796000000000,
     "cwd": "$HOME/oak/.claude/silos/jay"
+  },
+  {
+    "id": "7f1a2b2a",
+    "name": "jay ⑂ wick",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5029,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002013",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/oak/.claude/silos/jay"
   }
 ]
