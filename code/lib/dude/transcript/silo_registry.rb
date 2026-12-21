@@ -17,7 +17,6 @@ module Dude
         @path = path
         @roster = {}
         @doms = {}
-        @removed = []
         @removed_rows = {}
       end
 
@@ -38,21 +37,19 @@ module Dude
       end
 
       def removed
-        @removed
+        @removed_rows.keys
       end
 
       def retired
         Retired.new(@path).tap(&:load)
       end
 
-      def removed_rows
-        @removed_rows
+      def plain_roster
+        @roster.merge(shown_removed.reject { |_, row| row['fork'] })
       end
 
-      def struck_roster = @roster.merge(@removed_rows)
-
       def known_rows
-        @roster.merge(@removed_rows)
+        @roster.merge(shown_removed)
       end
 
       def known
@@ -74,15 +71,16 @@ module Dude
       def assign(data)
         @all = data.dig('silos') || {}
         @all_doms = data.dig('doms') || {}
-        @roster, @removed = views(@all)
-        @removed_rows = removed_silos
+        @roster, @removed_rows = views(@all)
         @doms = @all_doms.reject { |_, row| row['removed'] }
       end
 
       def views(silos)
-        gone = silos.select { |_, row| gone?(row) }
-        [silos.reject { |_, row| gone?(row) }, gone.keys]
+        gone, kept = silos.partition { |_, row| gone?(row) }
+        [kept.to_h, gone.to_h]
       end
+
+      def shown_removed = @removed_rows.reject { |_, row| dom_gone?(row) }
 
       def gone?(row)
         row['removed'] || dom_gone?(row)
@@ -90,10 +88,6 @@ module Dude
 
       def dom_gone?(row)
         @all_doms.dig(row['dom'], 'removed')
-      end
-
-      def removed_silos
-        @all.select { |_, row| row['removed'] && !dom_gone?(row) }
       end
 
       class Retired < SiloRegistry
@@ -113,7 +107,7 @@ module Dude
 
         def views(silos)
           kept, gone = super
-          [silos.slice(*gone), kept.keys]
+          [gone, kept]
         end
       end
     end

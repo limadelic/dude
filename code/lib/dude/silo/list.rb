@@ -116,7 +116,7 @@ module Dude
         shown.select { |name, data| roster_kept.call(name, data['dom']) }
       end
 
-      def shown = @struck ? @registry.struck_roster : @registry.roster
+      def shown = @struck ? @registry.known_rows : @registry.plain_roster
 
       def roster_rows(dom, rows, kept)
         listed(rows, kept.with(predicates.of_dom(dom))).map do |name, data|

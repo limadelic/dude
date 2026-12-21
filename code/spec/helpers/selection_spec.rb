@@ -444,7 +444,7 @@ describe Dude::Helpers::Selection do
           expect(sut.all_names).to eq([])
         end
 
-        it 'leaves the removed silo out of the struck blocks' do
+        it 'leaves the removed silo out of all names' do
           stub(silo_list).blocks { [['plum', [['otter', 'x']]]] }
           expect(sut.all_names).to eq([])
         end

@@ -294,16 +294,44 @@ describe Dude::Transcript::SiloRegistry do
       expect(sut.removed).to eq(['otter'])
     end
 
-    it 'gives the marked silos as removed rows' do
-      sut.load
-
-      expect(sut.removed_rows.keys).to eq(['otter'])
-    end
-
     it 'knows the marked silos by their rows' do
       sut.load
 
       expect(sut.known_rows.keys).to include('heron', 'otter')
+      expect(sut.known_rows['otter']).to eq(marked_data['silos']['otter'])
+    end
+
+    it 'shows the marked silo in the plain roster' do
+      sut.load
+
+      expect(sut.plain_roster.keys).to eq(['heron', 'otter'])
+    end
+
+    context 'when the marked row is a fork' do
+      let(:marked_data) do
+        {
+          'silos' => {
+            'heron' => { 'id' => 'uuid-heron', 'dom' => 'plum' },
+            'heron ⑂ kit' => {
+              'dom' => 'plum', 'parent' => 'heron', 'fork' => 'kit',
+              'removed' => true
+            }
+          },
+          'doms' => { 'plum' => { 'label' => '~/dom/plum🍑' } }
+        }
+      end
+
+      it 'leaves the marked fork out of the plain roster' do
+        sut.load
+
+        expect(sut.plain_roster.keys).to eq(['heron'])
+      end
+
+      it 'keeps the marked fork in the known rows' do
+        sut.load
+
+        expect(sut.known_rows.keys).to eq(['heron', 'heron ⑂ kit'])
+      end
     end
 
     context 'when the marked silo is in a removed dom' do
@@ -320,10 +348,10 @@ describe Dude::Transcript::SiloRegistry do
         }
       end
 
-      it 'leaves the silo out of the removed rows' do
+      it 'leaves the silo out of the known rows' do
         sut.load
 
-        expect(sut.removed_rows).to eq({})
+        expect(sut.known_rows).to eq({})
       end
     end
 

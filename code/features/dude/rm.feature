@@ -9,7 +9,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | ~otter |
       | exit 0 |
     * > dude dom plum
-      | (otter) |
+      | ~otter |
       | heron |
 
   Scenario: -rm brings the silo back
@@ -30,12 +30,12 @@ Feature: Rm takes silos out, and -rm brings them back
       | rm 7f1a2b01 |
       | --bg --name otter --resume 7f1a2b01-1000-4000-8000-000000001000 |
 
-  Scenario: A silo that does not stop fails and is out of the lists
+  Scenario: A silo that does not stop fails and shows struck
     * > dude silo gull rm
       | failed: |
       | exit 1 |
     * > dude dom plum
-      | (gull) |
+      | ~gull |
       | heron |
 
   Scenario: Rm takes out each silo of the set

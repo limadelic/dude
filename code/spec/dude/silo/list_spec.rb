@@ -61,8 +61,10 @@ describe Dude::Silo::List do
     stub(registry).roster { roster }
     stub(registry).doms { marks }
     stub(registry).removed { removed }
-    stub(registry).removed_rows { removed_rows }
-    stub(registry).struck_roster { roster.merge(removed_rows) }
+    stub(registry).known_rows { roster.merge(removed_rows) }
+    stub(registry).plain_roster do
+      roster.merge(removed_rows.reject { |_, row| row['fork'] })
+    end
     stub(store).load { doms }
     stub(jobs).call do
       reads << :read
@@ -959,8 +961,12 @@ describe Dude::Silo::List do
         .to include("  \e[9mheron ⑂ kit\e[0m")
     end
 
-    it 'leaves the removed silo out of the plain view' do
-      expect(sut.call).not_to include('otter')
+    it 'prints the removed silo struck in the plain view' do
+      expect(sut.call.split("\n")).to include("  \e[9motter\e[0m")
+    end
+
+    it 'leaves the removed fork out of the plain view' do
+      expect(sut.call).not_to include('heron ⑂ kit')
     end
 
     context 'when the removed silo is live' do
@@ -972,8 +978,8 @@ describe Dude::Silo::List do
         expect(view.call.split("\n")).to include("  \e[9motter\e[0m")
       end
 
-      it 'leaves it out of the plain view' do
-        expect(sut.call).not_to include('otter')
+      it 'prints it struck in the plain view too' do
+        expect(sut.call.split("\n")).to include("  \e[9motter\e[0m")
       end
     end
   end
