@@ -34,6 +34,12 @@ Feature: Words after a set are a message to its silos
       | exit 1 |
     * no silo got a message
 
+  Scenario: A message with no set is the usage
+    * > dude hi there
+      | Usage: |
+      | exit 1 |
+    * no silo got a message
+
   Scenario: A command with more words is a message, not the command
     * > dude silo otter off please
       | sent to otter |
