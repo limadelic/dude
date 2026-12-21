@@ -11,7 +11,7 @@ module Dude
       end
 
       def add(group, name, row)
-        write(group) { |data| data[group][name] = row }
+        write(group, [name]) { |data| data[group][name] = row }
       end
 
       def remove(group, name)

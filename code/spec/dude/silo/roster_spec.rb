@@ -88,10 +88,20 @@ describe Dude::Silo::Roster do
       expect(regenerated).to eq(['otter'])
     end
 
-    it 'regenerates no core when a row is added' do
+    it 'regenerates the core of an added fork' do
       row = { 'id' => 'o3', 'fork' => 'fog', 'parent' => 'otter' }
       sut.add('silos', 'otter ⑂ fog', row)
+      expect(regenerated).to eq(['otter'])
+    end
+
+    it 'regenerates nothing for an added row with no core' do
+      sut.add('silos', 'elm', { 'id' => 'e1' })
       expect(regenerated).to eq([])
+    end
+
+    it 'regenerates the old and the new core when a fork changes its core' do
+      sut.rename({ 'otter' => 'wren', 'otter ⑂ dew' => 'wren ⑂ dew' }, {})
+      expect(regenerated).to eq(['otter', 'wren'])
     end
 
     it 'regenerates no core when a row is moved' do
