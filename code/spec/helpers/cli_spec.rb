@@ -95,6 +95,30 @@ describe Dude::Helpers::Cli do
     end
   end
 
+  describe '#doms' do
+    it 'prints the dom list' do
+      dom_list = Object.new
+      stub(Dude::Dom::List).new { dom_list }
+      stub(dom_list).call { 'alpha 2' }
+
+      expect { Dude::Helpers::DomListCommand.new.list }.to(
+        output("alpha 2\n").to_stdout
+      )
+    end
+  end
+
+  describe '#dons' do
+    it 'prints the don of each dom' do
+      silo_list = Object.new
+      stub(Dude::Silo::List).new { silo_list }
+      stub(silo_list).dons { 'alpha' }
+
+      expect { Dude::Helpers::DonsCommand.new.list }.to(
+        output("alpha\n").to_stdout
+      )
+    end
+  end
+
   describe '#compact' do
     let(:silo) { 'frumble ⑂ zim' }
     let(:args) { [silo] }

@@ -5,8 +5,10 @@ require_relative 'usage_cache'
 module Dude
   module Transcript
     class UsageCacheStore
+      DEFAULT_PATH = '~/.claude/dude/usage_cache.json'
+
       def initialize(path = nil)
-        @path = path || File.expand_path('~/.claude/dude/usage_cache.json')
+        @path = path || File.expand_path(DEFAULT_PATH)
       end
 
       def load(price_table)
