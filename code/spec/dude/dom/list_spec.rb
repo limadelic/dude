@@ -214,6 +214,21 @@ describe Dude::Dom::List do
       end
     end
 
+    context 'when the parent of a fork is not in the list' do
+      let(:sut) { described_class.new(store, silos, selection) }
+      let(:selection) { Object.new }
+      let(:doms) { [{ 'name' => 'ghost ⑂ x', 'label' => '~/dom/ghost' }] }
+      let(:counts) { { 'ghost ⑂ x' => 0 } }
+
+      before do
+        stub(selection).keep?('ghost ⑂ x') { true }
+      end
+
+      it 'prints the fork under its parent name header' do
+        expect(sut.call).to eq("ghost  \n└─ x     0")
+      end
+    end
+
     context 'when two forks have a parent that is not shown' do
       let(:sut) { described_class.new(store, silos, selection) }
       let(:selection) { Object.new }

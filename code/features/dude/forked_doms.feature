@@ -119,4 +119,5 @@ Feature: A dom can have forks
     * > dude dons
       | (🔴 robin) |
       | robin |
-      | 🌳 lark |
+      | (🌳 lark) |
+      | lark |
