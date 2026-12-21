@@ -21,6 +21,14 @@ describe Dude::Helpers::MeCommand do
   let(:parentage) { Object.new }
   let(:parent) { 'wren' }
 
+  def expect_abort(message, &action)
+    expect do
+      expect { action.call }.to raise_error(SystemExit) do |error|
+        expect(error.status).to eq(1)
+      end
+    end.to output(message).to_stderr
+  end
+
   before do
     stub(registry).roster { roster }
     stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
@@ -75,13 +83,9 @@ describe Dude::Helpers::MeCommand do
         before { stub(File).exist?(local) { false } }
 
         it 'aborts with the ask for a row' do
-          expect do
-            expect { sut.call }.to raise_error(SystemExit) do |error|
-              expect(error.status).to eq(1)
-            end
-          end.to output(
+          expect_abort(
             "No local for wren ⑂ sprig: ask silo to add your row.\n"
-          ).to_stderr
+          ) { sut.call }
         end
       end
     end
@@ -104,11 +108,7 @@ describe Dude::Helpers::MeCommand do
       let(:caller_name) { nil }
 
       it 'aborts with failed no session' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("failed: no session\n").to_stderr
+        expect_abort("failed: no session\n") { sut.call }
       end
     end
 
@@ -116,13 +116,9 @@ describe Dude::Helpers::MeCommand do
       let(:caller_name) { 'moth' }
 
       it 'aborts with the ask for a row' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output(
+        expect_abort(
           "No local for moth: ask silo to add your row.\n"
-        ).to_stderr
+        ) { sut.call }
       end
     end
   end
