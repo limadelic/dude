@@ -1,32 +1,67 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/parked'
 require 'fileutils'
-require 'tmpdir'
 
 describe Dude::Silo::Parked do
+  include RR::DSL
+
   let(:sut) { described_class.new(path) }
-  let(:home) { Dir.mktmpdir }
-  let(:path) { File.join(home, '.claude', 'dude', 'off.json') }
+  let(:path) { '/fixture/.claude/dude/off.json' }
+  let(:temp) { "#{path}.tmp.#{$$}" }
   let(:fig) { { 'id' => 'f1', 'cwd' => '/fig' } }
   let(:oak) { { 'id' => 'o1', 'cwd' => '/oak' } }
+  let(:files) { {} }
 
-  after { FileUtils.remove_entry(home) }
-
-  it 'reads a missing file as empty' do
-    expect(sut.read).to eq({})
+  before do
+    stub(File).exist?(path) { files.key?(path) }
+    stub(JSON).load_file(path) { JSON.parse(files.fetch(path)) }
+    stub(FileUtils).mkdir_p
+    stub(File).write { |file, content| files[file] = content }
+    stub(File).rename { |from, to| files[to] = files.delete(from) }
   end
 
-  it 'saves a row and reads it back' do
-    sut.save('fig', 'f1', '/fig')
+  describe '#read' do
+    it 'reads a missing file as empty' do
+      expect(sut.read).to eq({})
+    end
 
-    expect(sut.read).to eq('fig' => fig)
+    it 'reads the rows in the file' do
+      files[path] = JSON.generate('fig' => fig)
+
+      expect(sut.read).to eq('fig' => fig)
+    end
   end
 
-  it 'deletes only the named row' do
-    sut.save('fig', 'f1', '/fig')
-    sut.save('oak', 'o1', '/oak')
-    sut.delete('fig')
+  describe '#save' do
+    before { files[path] = JSON.generate('oak' => oak) }
 
-    expect(sut.read).to eq('oak' => oak)
+    it 'adds the row and keeps the other rows' do
+      sut.save('fig', 'f1', '/fig')
+
+      expect(sut.read).to eq('oak' => oak, 'fig' => fig)
+    end
+
+    it 'writes a temp file, then renames it over the file' do
+      mock(File).write(temp, anything) { |file, content| files[file] = content }
+      mock(File).rename(temp, path) { files[path] = files.delete(temp) }
+
+      sut.save('fig', 'f1', '/fig')
+    end
+
+    it 'creates the parent folder' do
+      mock(FileUtils).mkdir_p(File.dirname(path))
+
+      sut.save('fig', 'f1', '/fig')
+    end
+  end
+
+  describe '#delete' do
+    before { files[path] = JSON.generate('fig' => fig, 'oak' => oak) }
+
+    it 'deletes only the named row' do
+      sut.delete('fig')
+
+      expect(sut.read).to eq('oak' => oak)
+    end
   end
 end
