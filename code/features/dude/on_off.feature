@@ -103,3 +103,9 @@ Feature: On and off start and stop silos
       | on: jay ⑂ mist |
       | (dusk) |
       | exit 0 |
+
+  Scenario: On of forks starts a gone fork and skips a live one
+    * > dude forks on
+      | on: | jay ⑂ dusk |
+      | jay ⑂ mist | is on already |
+    * no claude call was made
