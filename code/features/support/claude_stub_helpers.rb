@@ -49,6 +49,7 @@ module ClaudeStubHelpers
         "agents --json") '#{live}' '#{File.join(@bin, 'live.json')}' ;;
         "stop "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'stop.rb')}' "$@" ;;
         "rm "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}' ;;
+        "-p "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; echo '[]' ;;
         "respawn "*) '#{File.join(@bin, 'respawn.rb')}' "$@" ;;
         *--bg*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'bg.sh')}' "$@" ;;
         *) echo '[]' ;;

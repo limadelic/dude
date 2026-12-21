@@ -23,6 +23,7 @@ Feature: Sort saves the order of a dom for the agents screen
       | 6 | finch ⑂ dew |
       | 8 | fern        |
       | 6 | reed        |
+    * no claude call was made
 
   Scenario: Sort with an unknown dom fails and saves nothing
     * > dude dom gecko sort
