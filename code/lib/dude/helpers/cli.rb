@@ -3,6 +3,8 @@ require 'json'
 require_relative '../compact/command'
 require_relative '../dom/sort'
 require_relative '../dom/fork'
+require_relative '../dom/list'
+require_relative '../silo/list'
 require_relative '../loops/list'
 require_relative '../loops/remove'
 require_relative '../nags/list'
@@ -134,6 +136,24 @@ module Dude
       rescue Dude::Loops::Remove::Error => e
         warn e.message
         exit 1
+      end
+    end
+
+    class DomListCommand < Thor
+      default_task :list
+
+      desc "list", "List doms: emoji, name, row count"
+      def list
+        puts Dude::Dom::List.new.call
+      end
+    end
+
+    class DonsCommand < Thor
+      default_task :list
+
+      desc "list", "List the don of each dom"
+      def list
+        puts Dude::Silo::List.new.dons
       end
     end
 
@@ -338,6 +358,8 @@ module Dude
     end
 
     Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
+    Cli.register DomListCommand, 'doms', 'doms', 'List doms'
+    Cli.register DonsCommand, 'dons', 'dons', 'List the don of each dom'
     Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
   end
