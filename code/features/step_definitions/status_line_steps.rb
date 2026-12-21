@@ -82,9 +82,3 @@ Then(
 ) do |section_name, expected, color|
   Cuke::StatusLine.verify(section_name, expected, color)
 end
-
-Then(/^the "(.*?)" section is empty$/) do |section_name|
-  output = dude('status_line').strip
-  section = Cuke::StatusLineResult.new(output)[section_name]
-  verify_status_section_empty(section_name, section)
-end

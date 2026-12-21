@@ -5,11 +5,6 @@ module StatusLineHelpers
     opus: 'claude-opus-4-8'
   }
 
-  def verify_status_section_empty(section_name, section)
-    msg = "Expected empty section, got '#{section.cleaned}'"
-    raise msg unless section.cleaned.strip.empty?
-  end
-
   def status_json
     return super unless @models_transcript
 
