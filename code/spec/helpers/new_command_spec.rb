@@ -242,4 +242,33 @@ describe Dude::Helpers::NewCommand do
       it_behaves_like 'the usage'
     end
   end
+
+  context 'when a fork of the silos in a set is made' do
+    let(:words) { %w[silo otter new fork kit] }
+    let(:targets) { Object.new }
+    let(:roster) { Object.new }
+    let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
+    let(:row) do
+      {
+        'id' => 'otter ⑂ kit', 'dom' => 'fig',
+        'parent' => 'otter', 'fork' => 'kit'
+      }
+    end
+
+    before do
+      stub(Dude::Helpers::Targets).new(words, registry) { targets }
+      stub(targets).call { [otter] }
+      stub(Dude::Silo::Roster).new { roster }
+      stub(roster).add
+    end
+
+    it 'adds the fork row of the silo to the roster' do
+      mock(roster).add('silos', 'otter ⑂ kit', row)
+      sut.call
+    end
+
+    it 'says the fork is made' do
+      expect { sut.call }.to output("made: otter ⑂ kit\n").to_stdout
+    end
+  end
 end

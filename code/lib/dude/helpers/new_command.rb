@@ -4,6 +4,8 @@ require_relative '../dom/fork_creation'
 require_relative '../dom/store'
 require_relative '../silo/creation'
 require_relative '../silo/paint'
+require_relative '../silo/roster'
+require_relative 'targets'
 require_relative 'usage'
 
 module Dude
@@ -19,12 +21,14 @@ module Dude
       TAIL = { 'solo' => ['color', Dude::Silo::Paint::COLOR] }
 
       def initialize(words, registry)
+        @words = words
         @registry = registry
         @sentence = Dude::Sentence.new(words)
       end
 
       def call
         return new_dom if new_dom?
+        return new_forks if fork_of_set?
         return usage unless solo_of_dom?
 
         store.verify!(dom_name)
@@ -48,6 +52,27 @@ module Dude
         store.verify!(Dude::Dom::Store.parent(name))
         Dude::Dom::ForkCreation.new(name, @registry).call
       end
+
+      def fork_of_set?
+        @sentence.words.first == 'fork' &&
+          @sentence.terms.map(&:kind).uniq == ['silo']
+      end
+
+      def new_forks
+        Targets.new(@words, @registry).call.each { |silo| fork(silo) }
+      end
+
+      def fork(silo)
+        name = "#{silo.name} ⑂ #{suffix}"
+        row = {
+          'id' => name, 'dom' => silo.dom,
+          'parent' => silo.name, 'fork' => suffix
+        }
+        Dude::Silo::Roster.new.add('silos', name, row)
+        puts "made: #{name}"
+      end
+
+      def suffix = @sentence.words.drop(1).join(' ')
 
       def solo_of_dom?
         @sentence.words.first == 'solo' && plain_dom?

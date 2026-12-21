@@ -40,3 +40,22 @@ Feature: The Locals section of a core lists its live forks
       | removed: lark ⑂ dew |
       | exit 0 |
     * the file "fig/.claude/silos/lark/CLAUDE.local.md" has no Locals section
+
+  Scenario: A new fork of a core gets its roster row and its Locals row
+    * > dude silo otter new fork kit
+      | made: otter ⑂ kit |
+      | exit 0 |
+    * the roster row of "otter ⑂ kit" is
+      | id     | otter ⑂ kit |
+      | dom    | fig         |
+      | parent | otter       |
+      | fork   | kit         |
+    * the Locals of "fig/.claude/silos/otter/CLAUDE.local.md" are
+      | - dew: $HOME/fig/.claude/silos/otter/CLAUDE.local.dew.md |
+      | - fog: $HOME/fig/.claude/silos/otter/CLAUDE.local.fog.md |
+      | - kit: $HOME/fig/.claude/silos/otter/CLAUDE.local.kit.md |
+
+  Scenario: A new fork makes no claude call
+    * > dude silo otter new fork kit
+      | exit 0 |
+    * no claude call was made

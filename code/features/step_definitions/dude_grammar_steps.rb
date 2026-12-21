@@ -101,6 +101,10 @@ Then(/^the Locals of "([^"]+)" are$/) do |path, table|
   locals_check(path, table)
 end
 
+Then(/^the roster row of "([^"]+)" is$/) do |name, table|
+  roster_row_check(name, table)
+end
+
 Then(/^the file "([^"]+)" has no Locals section$/) do |path|
   locals_absent_check(path)
 end
