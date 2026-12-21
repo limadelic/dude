@@ -115,7 +115,7 @@ describe Dude::Local::Writer do
 
       it "runs eli with the fork's own local, not the parent's" do
         sut.call
-        expect(runs.last.first).to eq(%W[eli local #{path}])
+        expect(runs.map(&:first).last).to eq(%W[eli local #{path}])
       end
     end
 
