@@ -67,6 +67,15 @@ Feature: Rm takes silos out, and -rm brings them back
       | (~elm.fern) |
       | heron |
 
+  Scenario: Rm of a silo leaves the neighbour whose name it contains plain
+    * > dude silo elm.fern rm
+      | removed: elm.fern |
+      | exit 0 |
+    * > dude silos
+      | ~elm.fern |
+      | (~elm) |
+      | exit 0 |
+
   Scenario: An unknown name fails
     * > dude silo gecko rm
       | no silo named gecko |
