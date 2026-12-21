@@ -56,4 +56,23 @@ describe Dude::Silo::Parked do
       expect(sut.read).to eq('oak' => oak)
     end
   end
+
+  describe '#rename' do
+    before { files[path] = JSON.generate('fig' => fig, 'oak' => oak) }
+
+    it 'changes the key of the renamed row and keeps its id and cwd' do
+      sut.rename('fig' => 'wren')
+
+      expect(sut.read).to eq('wren' => fig, 'oak' => oak)
+    end
+
+    context 'when there is no file' do
+      before { files.clear }
+
+      it 'writes nothing' do
+        dont_allow(File).write
+        sut.rename('fig' => 'wren')
+      end
+    end
+  end
 end

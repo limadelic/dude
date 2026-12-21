@@ -7,7 +7,7 @@
     "pid": 6101,
     "sessionId": "7f1a2b30-3000-4000-8000-000000003001",
     "startedAt": 1796000000000,
-    "cwd": "$HOME/fig/.claude/silos/otter"
+    "cwd": "$HOME/fig"
   },
   {
     "id": "7f1a2b30",
@@ -17,7 +17,7 @@
     "pid": 6102,
     "sessionId": "7f1a2b30-3000-4000-8000-000000003002",
     "startedAt": 1796000000000,
-    "cwd": "$HOME/fig/.claude/silos/otter"
+    "cwd": "$HOME/fig"
   },
   {
     "id": "7f1a2b30",

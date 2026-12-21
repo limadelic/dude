@@ -28,6 +28,10 @@ Feature: Mv gives a silo a new name
     * > dude silo wren on
       | on: wren |
       | exit 0 |
+    * these claude calls were made
+      | stop 7f1a2b30 |
+      | rm 7f1a2b30 |
+      | --bg --name wren --resume 7f1a2b30-3000-4000-8000-000000003001 |
 
   Scenario: A fork alone gets the name as typed
     * > dude silo otter ⑂ dew mv otter ⑂ fog

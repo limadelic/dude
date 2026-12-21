@@ -15,6 +15,8 @@ describe Dude::Helpers::SwitchCommand do
   let(:doms) { { 'plum' => { 'path' => '/fixture/plum' } } }
   let(:stopped) { "stopped\n" }
   let(:woken) { "backgrounded\n" }
+  let(:unpark) { Object.new }
+  let(:unparked) { nil }
   let(:calls) { [] }
 
   before do
@@ -33,6 +35,8 @@ describe Dude::Helpers::SwitchCommand do
     end
     stub(Dude::Silo::Wake).new { |id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call { woken }
+    stub(Dude::Silo::Unpark).new { unpark }
+    stub(unpark).call { unparked }
   end
 
   describe '#off' do
@@ -140,6 +144,15 @@ describe Dude::Helpers::SwitchCommand do
     it 'wakes the silo in the folder of its dom and prints it' do
       expect { sut.on }.to output("on: otter\n").to_stdout
       expect(calls).to eq([[:wake, 's1', '/fixture/plum']])
+    end
+
+    context 'when the silo has a parked row' do
+      let(:unparked) { true }
+
+      it 'resumes it and does not wake it' do
+        expect { sut.on }.to output("on: otter\n").to_stdout
+        expect(calls).to be_empty
+      end
     end
 
     context 'when the silo is live' do

@@ -1,6 +1,7 @@
 require_relative 'home_rename'
 require_relative 'name_taken'
 require_relative 'parentage'
+require_relative 'parked'
 require_relative 'roster'
 require_relative 'session_rename'
 require_relative '../loops/agents'
@@ -19,6 +20,7 @@ module Dude
       def call
         check
         apply(*folder_moves)
+        Parked.new.rename(names)
         puts "#{silo.name} is #{@new} now"
       end
 

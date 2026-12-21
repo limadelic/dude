@@ -38,6 +38,7 @@ describe Dude::Silo::Rename do
   let(:agents) { { 'otter' => 'wren' } }
   let(:folder) { Object.new }
   let(:writer) { Object.new }
+  let(:parked) { Object.new }
   let(:agents_source) { Object.new }
   let(:session) { Object.new }
   let(:calls) { [] }
@@ -56,6 +57,8 @@ describe Dude::Silo::Rename do
     stub(folder).call { calls << :folder }
     stub(Dude::Silo::Roster).new { writer }
     stub(writer).rename(names, homes) { calls << :roster }
+    stub(Dude::Silo::Parked).new { parked }
+    stub(parked).rename(names)
     stub(session).call
     session_for('o1', 'wren')
     session_for('d1', 'wren ⑂ dew')
@@ -109,6 +112,11 @@ describe Dude::Silo::Rename do
           :roster, :folder
         ]
       )
+    end
+
+    it 'renames the parked rows of the silos and forks' do
+      mock(parked).rename(names)
+      sut.call
     end
 
     it 'says the silo is in its new name' do

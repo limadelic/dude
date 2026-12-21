@@ -1,4 +1,5 @@
 require_relative '../silo/park'
+require_relative '../silo/unpark'
 require_relative '../silo/wake'
 require_relative 'attempt'
 require_relative 'targets'
@@ -48,7 +49,8 @@ module Dude
       end
 
       def wake(silo)
-        done = Dude::Silo::Wake.new(silo.id, folder(silo)).call
+        done = Dude::Silo::Unpark.new(silo.name).call ||
+          Dude::Silo::Wake.new(silo.id, folder(silo)).call
         puts done ? "on: #{silo.name}" : "#{silo.name} is on already"
       end
 

@@ -50,7 +50,7 @@ module ClaudeStubHelpers
         "stop "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'stop.rb')}' "$@" ;;
         "rm "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}' ;;
         "respawn "*) '#{File.join(@bin, 'respawn.rb')}' "$@" ;;
-        *--bg*) '#{File.join(@bin, 'bg.sh')}' "$@" ;;
+        *--bg*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'bg.sh')}' "$@" ;;
         *) echo '[]' ;;
       esac
     SH

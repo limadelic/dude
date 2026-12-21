@@ -22,6 +22,12 @@ module Dude
         write(read.except(name))
       end
 
+      def rename(names)
+        return unless File.exist?(@path)
+
+        write(read.to_h { |name, row| [names.fetch(name, name), row] })
+      end
+
       private
 
       def write(data)

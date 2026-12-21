@@ -41,13 +41,25 @@ Feature: On and off start and stop silos
       | exit 0 |
     * no claude call was made
 
-  Scenario: Off saves the silo, then stops it and removes its job
+  Scenario: Off stops the silo and removes its job
     * > dude silo otter off
       | off: otter |
       | exit 0 |
     * these claude calls were made
       | stop 7f1a2b20 |
       | rm 7f1a2b20 |
+
+  Scenario: On after off resumes the same session
+    * > dude silo otter off
+      | off: otter |
+      | exit 0 |
+    * > dude silo otter on
+      | on: otter |
+      | exit 0 |
+    * these claude calls were made
+      | stop 7f1a2b20 |
+      | rm 7f1a2b20 |
+      | --bg --name otter --resume 7f1a2b20-2000-4000-8000-000000002001 |
 
   Scenario: A silo that does not stop fails, and the others stop
     * > dude silo gull silo otter off
