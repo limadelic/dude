@@ -33,7 +33,7 @@ module Dude
         return new_forks if fork_of_set?
         return usage unless solo_of_dom?
 
-        store.verify!(dom_name)
+        store.open!(dom_name)
         Dude::Silo::Creation.new(name, dom, @registry, color).call
       end
 
@@ -51,7 +51,7 @@ module Dude
       end
 
       def fork_dom
-        store.verify!(Dude::Dom::Store.parent(name))
+        store.open!(Dude::Dom::Store.parent(name))
         Dude::Dom::ForkCreation.new(name, @registry).call
       end
 

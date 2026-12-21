@@ -42,7 +42,12 @@ module Dude
         parent = Store.parent(dom['name'])
         return [] if parent.nil? || shown?(picked, parent)
 
-        [{ 'name' => parent, 'emoji' => Store.emoji(dom) }]
+        header = {
+          'name' => parent,
+          'emoji' => Store.emoji(dom),
+          'removed' => dom['removed']
+        }
+        [header]
       end
 
       def row(dom, count, doms)

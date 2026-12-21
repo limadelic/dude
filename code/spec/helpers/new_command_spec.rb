@@ -14,7 +14,7 @@ describe Dude::Helpers::NewCommand do
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
-    stub(store).verify!('fig')
+    stub(store).open!('fig')
     stub(store).load { [fig] }
     stub(Dude::Silo::Creation).new('robin', fig, registry, nil) { creation }
     stub(creation).call
@@ -105,7 +105,7 @@ describe Dude::Helpers::NewCommand do
     let(:words) { %w[new dom gecko ⑂ feat] }
 
     before do
-      stub(store).verify!('gecko') { abort 'unknown dom: gecko' }
+      stub(store).open!('gecko') { abort 'unknown dom: gecko' }
       dont_allow(Dude::Dom::ForkCreation).new
     end
 
@@ -137,7 +137,7 @@ describe Dude::Helpers::NewCommand do
     let(:words) { %w[new solo robin dom gecko] }
 
     before do
-      stub(store).verify!('gecko') { abort 'unknown dom: gecko' }
+      stub(store).open!('gecko') { abort 'unknown dom: gecko' }
       dont_allow(Dude::Silo::Creation).new
     end
 

@@ -57,6 +57,12 @@ module Dude
         abort "unknown dom: #{name}" unless known?(name)
       end
 
+      def open!(name)
+        verify!(name)
+        dom = load.find { |entry| entry['name'] == name }
+        abort "failed: dom #{name} is removed" if dom['removed']
+      end
+
       def path_of(dom)
         File.expand_path(dom['path']) if dom['path']
       end
@@ -71,8 +77,12 @@ module Dude
           'emoji' => self.class.icon(name, doms),
           'path' => path_of(dom),
           'don' => dom['don'],
-          'removed' => dom['removed']
+          'removed' => gone?(name, doms)
         }
+      end
+
+      def gone?(name, doms)
+        doms[name]['removed'] || doms.dig(self.class.parent(name), 'removed')
       end
     end
   end

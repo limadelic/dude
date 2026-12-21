@@ -67,3 +67,12 @@ Feature: Move a silo to another dom
     * > dude dom fig
       | wren |
       | (gecko) |
+
+  Scenario: A silo cannot move into a removed dom
+    * > dude dom fig rm
+      | exit 0 |
+    * > dude silo wren mv dom fig
+      | failed: dom fig is removed |
+      | exit 1 |
+    * > dude dom fig
+      | wren |

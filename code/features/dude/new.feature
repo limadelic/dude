@@ -34,3 +34,12 @@ Feature: New makes a silo
       | new solo robin dom fig color orange   |
       | new solo robin color orange dom fig   |
       | dom fig new solo robin color orange   |
+
+  Scenario: A silo cannot go in a removed dom
+    * > dude dom fig rm
+      | exit 0 |
+    * > dude new solo robin dom fig
+      | failed: dom fig is removed |
+      | exit 1 |
+    * > dude dom fig
+      | (robin) |

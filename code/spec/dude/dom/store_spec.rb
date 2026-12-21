@@ -156,11 +156,16 @@ describe Dude::Dom::Store do
       end
     end
 
-    context 'when a dom is removed' do
-      let(:silo_doms) { { 'elm' => { 'label' => '🌳 elm', 'removed' => true } } }
+    context 'when the parent of a fork is removed' do
+      let(:silo_doms) do
+        {
+          'fig' => { 'label' => '🔴 fig', 'removed' => true },
+          'fig ⑂ feat' => { 'label' => '🌱 fig ⑂ feat' }
+        }
+      end
 
-      it 'lists it marked removed' do
-        expect(sut.load.first['removed']).to be(true)
+      it 'lists the fork marked removed' do
+        expect(sut.load.last['removed']).to be(true)
       end
     end
 
@@ -193,6 +198,21 @@ describe Dude::Dom::Store do
   describe '#names' do
     it 'lists the doms of silos.json' do
       expect(sut.names).to eq(%w[alpha beta])
+    end
+  end
+
+  describe '#open!' do
+    it 'aborts with exit 1 for a removed dom' do
+      silo_doms['beta']['removed'] = true
+      expect do
+        expect { sut.open!('beta') }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output("failed: dom beta is removed\n").to_stderr
+    end
+
+    it 'returns quietly for an open dom' do
+      expect { sut.open!('alpha') }.to output('').to_stderr
     end
   end
 

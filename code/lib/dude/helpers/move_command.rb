@@ -26,7 +26,7 @@ module Dude
         return usage if @sentence.terms.empty?
         return rename unless dom?
 
-        Dude::Dom::Store.new(@registry).verify!(@dom)
+        Dude::Dom::Store.new(@registry).open!(@dom)
         moved = Targets.new(@words, @registry).call.select { |silo| move(silo) }
         Dude::Dom::Sort.new(@dom).call if moved.any?
       end

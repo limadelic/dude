@@ -1,0 +1,14 @@
+{
+  "silos": {},
+  "doms": {
+    "fig": {
+      "label": "~/dom/fig  🔴",
+      "path": "~/fig"
+    },
+    "fig ⑂ feat": {
+      "label": "~/dom/fig ⑂ feat",
+      "parent": "fig",
+      "path": "~/figfeat"
+    }
+  }
+}

@@ -35,7 +35,7 @@ describe Dude::Helpers::MoveCommand do
     stub(registry).roster { roster }
     stub(registry).doms { doms }
     stub(Dude::Dom::Store).new(registry) { store }
-    stub(store).verify!
+    stub(store).open!
     stub(store).known? { |name| doms.key?(name) }
     stub(Dude::Silo::Roster).new { writer }
     stub(writer).move { |_, name, dom| calls << [:roster, name, dom] }
@@ -190,7 +190,7 @@ describe Dude::Helpers::MoveCommand do
     context 'when the unknown dom is given after the word dom' do
       let(:words) { %w[silo wren mv dom gecko] }
 
-      before { stub(store).verify!('gecko') { abort 'unknown dom: gecko' } }
+      before { stub(store).open!('gecko') { abort 'unknown dom: gecko' } }
 
       it 'aborts before anything moves' do
         expect { expect { sut.call }.to raise_error(SystemExit) }
@@ -208,7 +208,7 @@ describe Dude::Helpers::MoveCommand do
     context 'when the word dom has no dom after it' do
       let(:words) { %w[silo wren mv dom] }
 
-      before { stub(store).verify!('') { abort 'unknown dom: ' } }
+      before { stub(store).open!('') { abort 'unknown dom: ' } }
 
       it 'renames nothing' do
         dont_allow(Dude::Silo::Rename).new

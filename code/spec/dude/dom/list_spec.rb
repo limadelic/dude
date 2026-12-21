@@ -53,6 +53,31 @@ describe Dude::Dom::List do
       end
     end
 
+    context 'when the parent of a shown fork is removed' do
+      let(:doms) do
+        [
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴', 'removed' => true },
+          { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴', 'removed' => true }
+        ]
+      end
+      let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
+
+      it 'prints the fork struck under its struck parent' do
+        expect(sut.call).to eq("\e[9m🔴 fig  4\e[0m\n\e[9m└─ feat 3\e[0m")
+      end
+    end
+
+    context 'when the parent of a fork is removed and not in the list' do
+      let(:doms) do
+        [{ 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴', 'removed' => true }]
+      end
+      let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
+
+      it 'prints the parent header struck' do
+        expect(sut.call).to eq("\e[9m🔴 fig  4\e[0m\n\e[9m└─ feat 3\e[0m")
+      end
+    end
+
     context 'when a fork has its parent in the list' do
       let(:doms) do
         [
