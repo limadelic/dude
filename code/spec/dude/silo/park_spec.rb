@@ -78,10 +78,9 @@ describe Dude::Silo::Park do
   context 'when the silo is busy' do
     let(:state) { 'busy' }
 
-    it 'skips it and returns busy, with nothing saved or stopped' do
-      dont_allow(Open3).capture2e
-      expect(sut.call).to eq(:busy)
-      expect(files).to be_empty
+    it 'stops it, then removes it' do
+      expect(sut.call).to be(true)
+      expect(calls).to eq([[:stop, true], [:rm]])
     end
   end
 

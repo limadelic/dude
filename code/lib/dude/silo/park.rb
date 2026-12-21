@@ -15,7 +15,6 @@ module Dude
         row = live
         return unless row
         raise Claude::Failed, 'no job' unless row['id']
-        return :busy if row['state'] == 'busy'
 
         park(row, &announce)
       end

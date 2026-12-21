@@ -57,15 +57,6 @@ describe Dude::Helpers::RetireCommand do
       expect(calls).to eq([[:park, 'o1'], [:mark, 'otter']])
     end
 
-    context 'when the silo is busy' do
-      before { stub(park).call { :busy } }
-
-      it 'skips the silo and does not mark it' do
-        expect { sut.remove }.to output("otter is busy\n").to_stdout
-        expect(calls).to eq([[:park, 'o1']])
-      end
-    end
-
     context 'when the silo has no live row' do
       before { stub(park).call { nil } }
 

@@ -53,14 +53,6 @@ describe Dude::Helpers::SwitchCommand do
       end
     end
 
-    context 'when the silo is busy' do
-      let(:stopped) { :busy }
-
-      it 'says it is busy and does not exit' do
-        expect { sut.off }.to output("otter is busy\n").to_stdout
-      end
-    end
-
     context 'when the silo of the caller is in the set' do
       let(:silos) do
         [

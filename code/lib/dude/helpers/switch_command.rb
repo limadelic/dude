@@ -32,7 +32,6 @@ module Dude
       def stop(silo)
         done = park(silo)
         return puts("#{silo.name} is off already") unless done
-        return puts("#{silo.name} is busy") if done == :busy
 
         puts "off: #{silo.name}" unless caller?(silo)
       end

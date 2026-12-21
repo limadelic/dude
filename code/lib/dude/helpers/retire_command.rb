@@ -31,8 +31,7 @@ module Dude
       private
 
       def remove_silo(name, id)
-        return puts("#{name} is busy") if park(name, id) == :busy
-
+        park(name, id)
         mark(name)
         puts "removed: #{name}"
       end
