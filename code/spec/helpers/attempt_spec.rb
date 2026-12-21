@@ -8,6 +8,14 @@ describe Dude::Helpers::Attempt do
     expect(sut.call('otter') { nil }).to eq(true)
   end
 
+  it 'prints no session for the name and returns false' do
+    result = nil
+    expect { result = sut.no_session('otter') }.to output(
+      "failed: no session: otter\n"
+    ).to_stdout
+    expect(result).to eq(false)
+  end
+
   it 'prints the failure with the name and returns false' do
     result = nil
     expect do

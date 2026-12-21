@@ -84,10 +84,7 @@ module Dude
       end
 
       def row(silo, name)
-        {
-          'id' => name, 'dom' => silo.dom,
-          'parent' => silo.name, 'fork' => suffix
-        }
+        { 'dom' => silo.dom, 'parent' => silo.name, 'fork' => suffix }
       end
 
       def suffix = @sentence.words.drop(1).join(' ')

@@ -46,7 +46,6 @@ Feature: The Locals section of a core lists its live forks
       | made: otter ⑂ kit |
       | exit 0 |
     * the roster row of "otter ⑂ kit" is
-      | id     | otter ⑂ kit |
       | dom    | fig         |
       | parent | otter       |
       | fork   | kit         |
@@ -60,18 +59,24 @@ Feature: The Locals section of a core lists its live forks
       | exit 0 |
     * no claude call was made
 
+  Scenario: On of a new fork with no session fails and makes no claude call
+    * > dude silo otter new fork kit
+      | exit 0 |
+    * > dude silo otter ⑂ kit on
+      | failed: no session: otter ⑂ kit |
+      | exit 1 |
+    * no claude call was made
+
   Scenario: A new fork of two cores gets a row in each core
     * > dude silos -forks new fork kit
       | made: otter ⑂ kit |
       | made: lark ⑂ kit |
       | exit 0 |
     * the roster row of "otter ⑂ kit" is
-      | id     | otter ⑂ kit |
       | dom    | fig         |
       | parent | otter       |
       | fork   | kit         |
     * the roster row of "lark ⑂ kit" is
-      | id     | lark ⑂ kit |
       | dom    | fig        |
       | parent | lark       |
       | fork   | kit        |
@@ -111,12 +116,10 @@ Feature: The Locals section of a core lists its live forks
       | made: lark ⑂ kit |
       | exit 0 |
     * the roster row of "otter ⑂ kit" is
-      | id     | otter ⑂ kit |
       | dom    | fig         |
       | parent | otter       |
       | fork   | kit         |
     * the roster row of "lark ⑂ kit" is
-      | id     | lark ⑂ kit |
       | dom    | fig        |
       | parent | lark       |
       | fork   | kit        |

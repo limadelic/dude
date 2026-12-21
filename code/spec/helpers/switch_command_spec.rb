@@ -155,6 +155,19 @@ describe Dude::Helpers::SwitchCommand do
       end
     end
 
+    context 'when the silo has no session id' do
+      let(:silos) { [Dude::Helpers::MoveTarget.new('otter', nil, 'plum')] }
+
+      it 'names the silo with no session, wakes nothing and exits 1' do
+        expect do
+          expect { sut.on }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("failed: no session: otter\n").to_stdout
+        expect(calls).to be_empty
+      end
+    end
+
     context 'when the silo has no dom' do
       let(:silos) { [Dude::Helpers::MoveTarget.new('otter', 's1', nil)] }
 

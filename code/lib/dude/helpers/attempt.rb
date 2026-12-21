@@ -10,6 +10,11 @@ module Dude
         puts "failed: #{name}: #{e.message}"
         false
       end
+
+      def self.no_session(name)
+        puts "failed: no session: #{name}"
+        false
+      end
     end
   end
 end

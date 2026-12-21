@@ -1,5 +1,6 @@
 require_relative '../sentence'
 require_relative '../silo/paint'
+require_relative 'attempt'
 require_relative 'selection'
 require_relative 'targets'
 require_relative 'usage'
@@ -32,8 +33,7 @@ module Dude
       def paint(silo)
         return true if Dude::Silo::Paint.new(silo.id, @color).call
 
-        puts "failed: no session: #{silo.name}"
-        false
+        Attempt.no_session(silo.name)
       end
     end
   end

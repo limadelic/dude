@@ -251,7 +251,7 @@ describe Dude::Helpers::NewCommand do
     let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
     let(:row) do
       {
-        'id' => 'otter ⑂ kit', 'dom' => 'fig',
+        'dom' => 'fig',
         'parent' => 'otter', 'fork' => 'kit'
       }
     end
@@ -294,7 +294,7 @@ describe Dude::Helpers::NewCommand do
 
     def fork_row(parent)
       {
-        'id' => "#{parent} ⑂ kit", 'dom' => 'fig',
+        'dom' => 'fig',
         'parent' => parent, 'fork' => 'kit'
       }
     end
