@@ -214,7 +214,7 @@ describe Dude::Helpers::NewCommand do
   end
 
   [
-    %w[new fork robin dom fig],
+    %w[new fork kit],
     %w[new robin dom fig],
     %w[new solo robin core fig],
     %w[new solo robin],
@@ -247,6 +247,7 @@ describe Dude::Helpers::NewCommand do
     let(:words) { %w[silo otter new fork kit] }
     let(:targets) { Object.new }
     let(:roster) { Object.new }
+    let(:selection) { Object.new }
     let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
     let(:row) do
       {
@@ -258,6 +259,9 @@ describe Dude::Helpers::NewCommand do
     before do
       stub(Dude::Helpers::Targets).new(words, registry) { targets }
       stub(targets).call { [otter] }
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).call
+      stub(registry).roster { {} }
       stub(Dude::Silo::Roster).new { roster }
       stub(roster).add
     end
@@ -269,6 +273,51 @@ describe Dude::Helpers::NewCommand do
 
     it 'says the fork is made' do
       expect { sut.call }.to output("made: otter ⑂ kit\n").to_stdout
+    end
+  end
+
+  context 'when the set holds two cores and a fork' do
+    let(:words) { %w[dom fig new fork kit] }
+    let(:targets) { Object.new }
+    let(:roster) { Object.new }
+    let(:selection) { Object.new }
+    let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
+    let(:lark) { Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig') }
+    let(:dew) { Dude::Helpers::MoveTarget.new('otter ⑂ dew', 'o2', 'fig') }
+    let(:rows) do
+      {
+        'otter' => { 'id' => 'o1' },
+        'lark' => { 'id' => 'l1' },
+        'otter ⑂ dew' => { 'id' => 'o2', 'fork' => 'dew', 'parent' => 'otter' }
+      }
+    end
+
+    def fork_row(parent)
+      {
+        'id' => "#{parent} ⑂ kit", 'dom' => 'fig',
+        'parent' => parent, 'fork' => 'kit'
+      }
+    end
+
+    before do
+      stub(Dude::Helpers::Targets).new(words, registry) { targets }
+      stub(targets).call { [otter, dew, lark] }
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).call
+      stub(registry).roster { rows }
+      stub(Dude::Silo::Roster).new { roster }
+    end
+
+    it 'adds a fork row to each core and none to the fork' do
+      mock(roster).add('silos', 'otter ⑂ kit', fork_row('otter'))
+      mock(roster).add('silos', 'lark ⑂ kit', fork_row('lark'))
+      sut.call
+    end
+
+    it 'prints the set before the forks are made' do
+      stub(roster).add
+      mock(selection).call
+      sut.call
     end
   end
 end

@@ -9,6 +9,7 @@ require_relative '../support/locals_check'
 require_relative '../support/number_check'
 require_relative '../support/order_check'
 require_relative '../support/place_check'
+require_relative '../support/roster_row_check'
 require_relative '../support/screen_text'
 require_relative '../support/sentence_check'
 require_relative '../support/sessions_check'
@@ -24,6 +25,7 @@ World(FolderRun)
 World(HomeCheck)
 World(HistoryCheck)
 World(LocalsCheck)
+World(RosterRowCheck)
 
 Given(/^the sessions are saved$/) do
   remember_sessions

@@ -59,3 +59,45 @@ Feature: The Locals section of a core lists its live forks
     * > dude silo otter new fork kit
       | exit 0 |
     * no claude call was made
+
+  Scenario: A new fork of two cores gets a row in each core
+    * > dude silos -forks new fork kit
+      | made: otter ⑂ kit |
+      | made: lark ⑂ kit |
+      | exit 0 |
+    * the roster row of "otter ⑂ kit" is
+      | id     | otter ⑂ kit |
+      | dom    | fig         |
+      | parent | otter       |
+      | fork   | kit         |
+    * the roster row of "lark ⑂ kit" is
+      | id     | lark ⑂ kit |
+      | dom    | fig        |
+      | parent | lark       |
+      | fork   | kit        |
+    * the Locals of "fig/.claude/silos/otter/CLAUDE.local.md" are
+      | - dew: $HOME/fig/.claude/silos/otter/CLAUDE.local.dew.md |
+      | - fog: $HOME/fig/.claude/silos/otter/CLAUDE.local.fog.md |
+      | - kit: $HOME/fig/.claude/silos/otter/CLAUDE.local.kit.md |
+    * the Locals of "fig/.claude/silos/lark/CLAUDE.local.md" are
+      | - dew: $HOME/fig/.claude/silos/lark/CLAUDE.local.dew.md |
+      | - kit: $HOME/fig/.claude/silos/lark/CLAUDE.local.kit.md |
+
+  Scenario: A new fork of a dom gets a row in each core of the dom
+    * > dude dom fig new fork kit
+      | made: otter ⑂ kit |
+      | made: lark ⑂ kit |
+      | exit 0 |
+    * the roster row of "otter ⑂ kit" is
+      | id     | otter ⑂ kit |
+      | dom    | fig         |
+      | parent | otter       |
+      | fork   | kit         |
+    * the roster row of "lark ⑂ kit" is
+      | id     | lark ⑂ kit |
+      | dom    | fig        |
+      | parent | lark       |
+      | fork   | kit        |
+    * the Locals of "fig/.claude/silos/lark/CLAUDE.local.md" are
+      | - dew: $HOME/fig/.claude/silos/lark/CLAUDE.local.dew.md |
+      | - kit: $HOME/fig/.claude/silos/lark/CLAUDE.local.kit.md |

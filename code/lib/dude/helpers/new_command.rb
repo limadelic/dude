@@ -4,7 +4,9 @@ require_relative '../dom/fork_creation'
 require_relative '../dom/store'
 require_relative '../silo/creation'
 require_relative '../silo/paint'
+require_relative '../silo/parentage'
 require_relative '../silo/roster'
+require_relative 'selection'
 require_relative 'targets'
 require_relative 'usage'
 
@@ -54,12 +56,18 @@ module Dude
       end
 
       def fork_of_set?
-        @sentence.words.first == 'fork' &&
-          @sentence.terms.map(&:kind).uniq == ['silo']
+        @sentence.words.first == 'fork' && @sentence.terms.any?
       end
 
       def new_forks
-        Targets.new(@words, @registry).call.each { |silo| fork(silo) }
+        Selection.new(@words, @registry).call
+        parents.each { |silo| fork(silo) }
+      end
+
+      def parents
+        forks = Dude::Silo::Parentage.new(@registry.roster)
+        silos = Targets.new(@words, @registry).call
+        silos.reject { |silo| forks.fork?(silo.name) }
       end
 
       def fork(silo)
