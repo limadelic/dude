@@ -18,7 +18,7 @@ Feature: Status line
     Then the "Context" section shows "🧠 █▓▓▓▓▓▓▓░" in red
 
   Scenario Outline: A new context drops the base of the session
-    Given the status line ran at 10% context usage
+    Given a context base of 10%
     And another session has a context base of 50%
     And 90% context usage
     When the session starts with source "<source>"
