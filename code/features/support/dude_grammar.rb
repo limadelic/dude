@@ -1,7 +1,6 @@
 require_relative 'claude_stub_helpers'
 require_relative 'paint_check'
 require 'fileutils'
-require 'open3'
 require 'rbconfig'
 require 'tmpdir'
 

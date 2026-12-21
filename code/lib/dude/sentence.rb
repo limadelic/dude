@@ -51,7 +51,9 @@ module Dude
       @terms = @filters.map { |text| term(text) }
     end
 
-    def list_only_term = terms.find { |term| Filters::LIST_ONLY.include?(term.kind) }
+    def list_only_term
+      terms.find { |term| Filters::LIST_ONLY.include?(term.kind) }
+    end
 
     def list_only? = !list_only_term.nil?
 
