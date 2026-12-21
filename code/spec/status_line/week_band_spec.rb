@@ -1,6 +1,7 @@
 require 'tmpdir'
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/week_band'
+require_relative '../helpers/fresh_usage_cache'
 require_relative '../../lib/dude/transcript/usage_cache_store'
 require_relative '../../lib/dude/transcript/usage_cache'
 require_relative '../../lib/dude/transcript/silo_registry'
@@ -113,6 +114,7 @@ describe Dude::StatusLine::WeekBand do
   end
 
   context 'when only 1 active silo in 7d' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|

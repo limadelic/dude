@@ -1,6 +1,7 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/usage_cache_store'
 require_relative '../../lib/dude/transcript/usage_cache'
+require_relative '../helpers/fresh_usage_cache'
 
 describe Dude::Transcript::UsageCacheStore do
   include RR::DSL
@@ -164,6 +165,43 @@ describe Dude::Transcript::UsageCacheStore do
       mtime, offset = loaded_cache.file_state('/path/to/file')
       expect(mtime).to eq(12345)
       expect(offset).to eq(5000)
+    end
+  end
+
+  describe 'default path' do
+    include_context 'fresh usage cache'
+
+    it 'saves to the made-up file when the context is on' do
+      cache = Dude::Transcript::UsageCache.new(price_table)
+      cache.set_window_start(window_name, window_start)
+      described_class.new.save(cache)
+
+      saved = JSON.load_file(fresh_cache_path)
+      expect(saved['windows'][window_name]['start']).to eq(window_start)
+    end
+  end
+
+  describe 'path' do
+    let(:cache) { Dude::Transcript::UsageCache.new(price_table) }
+    let(:relative_path) { 'cache/usage_cache.json' }
+    let(:tilde_path) { '~/.claude/dude/usage_cache.json' }
+
+    before do
+      stub(FileUtils).mkdir_p
+      stub(File).write(is_a(String), is_a(String))
+    end
+
+    it 'keeps an explicit relative path as given' do
+      mock(File).rename(is_a(String), relative_path)
+
+      described_class.new(relative_path).save(cache)
+    end
+
+    it 'expands the default path' do
+      stub_const('Dude::Transcript::UsageCacheStore::DEFAULT_PATH', tilde_path)
+      mock(File).rename(is_a(String), File.expand_path(tilde_path))
+
+      described_class.new.save(cache)
     end
   end
 end

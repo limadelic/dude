@@ -192,6 +192,41 @@ describe Dude::Transcript::SiloRegistry do
     end
   end
 
+  describe 'removed rows' do
+    before do
+      stub(File).exist?(registry_path) { true }
+      stub(JSON).load_file(registry_path) do
+        {
+          'doms' => {
+            'dude' => { 'label' => '~/dude🤠' },
+            'gull' => { 'label' => '~/dom/gull🐦', 'removed' => true }
+          },
+          'silos' => {
+            'dude' => silos_data['silos']['dude'],
+            'otter' => {
+              'id' => 'uuid-otter', 'dom' => 'dude',
+              'removed' => true
+            },
+            'gull.one' => { 'id' => 'uuid-gull', 'dom' => 'gull' }
+          }
+        }
+      end
+      sut.load
+    end
+
+    it 'leaves a removed silo out of the roster' do
+      expect(sut.roster.keys).to eq(['dude'])
+    end
+
+    it 'leaves the silos of a removed dom out of the roster' do
+      expect(sut.roster).not_to have_key('gull.one')
+    end
+
+    it 'leaves a removed dom out of the doms' do
+      expect(sut.doms.keys).to eq(['dude'])
+    end
+  end
+
   describe 'with custom path' do
     let(:custom_path) { '/custom/path/silos.json' }
     let(:sut) { described_class.new(custom_path) }

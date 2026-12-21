@@ -1,8 +1,10 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/runner'
+require_relative '../helpers/fresh_usage_cache'
 
 describe Dude::StatusLine::Runner do
   include RR::DSL
+  include_context 'fresh usage cache'
 
   describe 'context bar rendering' do
     let(:sut) { described_class.new(input.to_json) }

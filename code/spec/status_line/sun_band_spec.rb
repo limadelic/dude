@@ -1,6 +1,7 @@
 require 'tmpdir'
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/sun_band'
+require_relative '../helpers/fresh_usage_cache'
 require_relative '../../lib/dude/transcript/usage_cache_store'
 require_relative '../../lib/dude/transcript/usage_cache'
 require_relative '../../lib/dude/transcript/silo_registry'
@@ -11,6 +12,7 @@ describe Dude::StatusLine::SunBand do
   ScannerSpawner = Dude::Transcript::ScannerSpawner
 
   context 'when no session_name, customTitle, or agentName' do
+    include_context 'fresh usage cache'
     let(:session_data) { {} }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -43,6 +45,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'with yellow band (ratio 2.0-2.9)' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
 
     it 'returns :yellow' do
@@ -94,6 +97,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'with red band (ratio >= 3.0)' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
 
     it 'returns :red' do
@@ -147,6 +151,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when only 1 active silo' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -187,6 +192,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when 0 active silos' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -227,6 +233,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when cache file is missing' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -255,6 +262,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when cache file is corrupt' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -285,6 +293,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when silos.json is missing' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
@@ -312,6 +321,7 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when silos.json is corrupt' do
+    include_context 'fresh usage cache'
     let(:session_data) { { 'session_name' => 'test_silo' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|

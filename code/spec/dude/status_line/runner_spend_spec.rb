@@ -1,8 +1,10 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/runner'
+require_relative '../../helpers/fresh_usage_cache'
 
 describe 'Runner spend_section integration' do
   include RR::DSL
+  include_context 'fresh usage cache'
   let(:dudes_instance) { Object.new }
 
   let(:models_instance) { Object.new }

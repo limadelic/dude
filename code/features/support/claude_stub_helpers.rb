@@ -1,0 +1,56 @@
+module ClaudeStubHelpers
+  def write_claude_stub(name)
+    write_bin('all.json', fixture_json(name, 'agents').gsub('$HOME', @home))
+    live = fixture_json(name, 'live') || '[]'
+    write_bin('live.json', live.gsub('$HOME', @home))
+    write_scripts
+  end
+
+  def write_scripts
+    write_tools
+  end
+
+  def write_tools
+    write_bin('claude', claude_stub, 0o755)
+    write_bin('live.rb', live_stub, 0o755)
+  end
+
+  def write_bin(file, text, mode = 0o644)
+    path = File.join(@bin, file)
+    File.write(path, text)
+    File.chmod(mode, path)
+  end
+
+  def fixture_json(name, kind)
+    path = File.join(DudeGrammar::FIXTURES, "#{name}.#{kind}.json")
+    File.read(path) if File.exist?(path)
+  end
+
+  def claude_stub
+    live = File.join(@bin, 'live.rb')
+    <<~SH
+      #!/bin/sh
+      case "$*" in
+        "agents --all --json") '#{live}' '#{File.join(@bin, 'all.json')}' ;;
+        "agents --json") '#{live}' '#{File.join(@bin, 'live.json')}' ;;
+        *) echo '[]' ;;
+      esac
+    SH
+  end
+
+  def live_stub
+    <<~RB
+      #!/usr/bin/env ruby
+      require 'json'
+      rows = JSON.parse(File.read(ARGV.fetch(0)))
+      files = Dir.glob('#{@home}/.claude/jobs/*/state.json')
+      jobs = files.map { |f| JSON.parse(File.read(f)) }
+      rows.each do |row|
+        sid = row['sessionId']
+        job = sid && jobs.find { |j| j['sessionId'] == sid }
+        row['name'] = job['name'] if job && job['name']
+      end
+      puts JSON.generate(rows)
+    RB
+  end
+end
