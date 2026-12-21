@@ -42,7 +42,8 @@ describe Dude::Local::Line do
   end
 
   def line
-    described_class.new(input, claude, {}).call
+    block = Dude::Local::Block.new(input, claude, {})
+    described_class.new(input, block).call
   end
 
   context 'when the own local has rulings' do

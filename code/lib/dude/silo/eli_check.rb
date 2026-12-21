@@ -44,12 +44,12 @@ module Dude
 
       def check(name)
         path = path_of(name)
-        return Dude::Eli.check(argv(name, path)) if path && File.exist?(path)
+        return Dude::Eli.check(@argv.call(name, path)) if exists?(path)
 
         name.match?(Local::Resolver::FORK) ? SKIP : NONE
       end
 
-      def argv(name, path) = @argv.call(name, path)
+      def exists?(path) = path && File.exist?(path)
 
       def path_of(name)
         input = { 'name' => name, 'cwd' => @cwds[name] }

@@ -100,7 +100,7 @@ describe Dude::Helpers::LocalCommand do
       stub(STDIN).read { stdin }
       stub(Dir).home { '/fixture' }
       stub(File).directory?('/fixture/silo') { true }
-      stub(Dude::Local::Line).new(anything, '/fixture/.claude', anything) { line }
+      stub(Dude::Local::Line).new(anything, anything) { line }
       stub(line).call { local }
       stub(Dude::Local::Guard).new(anything, '/fixture/.claude') { guard }
     end

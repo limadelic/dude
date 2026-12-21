@@ -10,9 +10,9 @@ module Dude
       PRE_COMPACT = 'PreCompact'
       NEW_CONTEXT = %w[startup clear compact]
 
-      def initialize(input, claude, roster)
+      def initialize(input, block)
         @input = input
-        @block = Block.new(input, claude, roster)
+        @block = block
       end
 
       def call

@@ -5,6 +5,8 @@ require 'json'
 require 'tmpdir'
 
 describe Dude::Local::Block do
+  include RR::DSL
+
   around do |example|
     Dir.mktmpdir do |dir|
       @tmp = File.realpath(dir)
@@ -69,32 +71,18 @@ describe Dude::Local::Block do
   end
 
   describe '#argv' do
+    let(:eli_argv) { Object.new }
+    let(:argv) { ['eli', 'local', 'gig', own] }
+
     before do
       session('silo')
       write(own, "rules\n")
+      stub(Dude::Silo::EliArgv).new(roster) { eli_argv }
+      stub(eli_argv).call('silo', own) { argv }
     end
 
-    context 'when the silo is a solo' do
-      let(:roster) { { 'silo' => { 'dom' => 'silo', 'type' => 'solo' } } }
-
-      it 'is eli local with the gig word and the own local' do
-        expect(sut.argv).to eq(['eli', 'local', 'gig', own])
-      end
-    end
-
-    context 'when the silo is a fork' do
-      let(:roster) do
-        {
-          'silo' => { 'dom' => 'silo', 'type' => 'solo' },
-          'silo ⑂ x' => { 'dom' => 'silo', 'parent' => 'silo', 'fork' => 'x' }
-        }
-      end
-
-      before { session('silo ⑂ x') }
-
-      it 'is eli local with its own local and no word' do
-        expect(sut.argv).to eq(['eli', 'local', sut.path])
-      end
+    it 'is the argv that EliArgv gives for the silo and the own local' do
+      expect(sut.argv).to eq(argv)
     end
   end
 
