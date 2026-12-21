@@ -4,9 +4,7 @@ module RosterRowCheck
   ROSTER = 'dude/silos/silo/.claude/skills/silo/silos.json'
 
   def roster_row_check(name, table)
-    raise 'no @roster tag: refusing to read the real home' unless @home
-
-    silos = JSON.load_file(File.join(File.realpath(@home), ROSTER))['silos']
+    silos = JSON.load_file(File.join(home_path, ROSTER))['silos']
     actual = silos[name]
     return if actual == table.rows_hash
 

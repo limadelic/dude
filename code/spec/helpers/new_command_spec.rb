@@ -303,21 +303,27 @@ describe Dude::Helpers::NewCommand do
       stub(Dude::Helpers::Targets).new(words, registry) { targets }
       stub(targets).call { [otter, dew, lark] }
       stub(Dude::Helpers::Selection).new(words, registry) { selection }
-      stub(selection).call
+      stub(selection).call { puts 'the set' }
       stub(registry).roster { rows }
       stub(Dude::Silo::Roster).new { roster }
+      stub(roster).add
     end
 
     it 'adds a fork row to each core and none to the fork' do
       mock(roster).add('silos', 'otter ⑂ kit', fork_row('otter'))
       mock(roster).add('silos', 'lark ⑂ kit', fork_row('lark'))
-      sut.call
+      expect { sut.call }.to raise_error(SystemExit)
     end
 
-    it 'prints the set before the forks are made' do
-      stub(roster).add
-      mock(selection).call
-      sut.call
+    it 'prints the set, then a line per silo, and exits 1 for the fork' do
+      expect do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output(
+        "the set\nmade: otter ⑂ kit\nfailed: otter ⑂ dew is a fork\n" \
+        "made: lark ⑂ kit\n"
+      ).to_stdout
     end
   end
 end

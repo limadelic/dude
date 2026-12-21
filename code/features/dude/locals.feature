@@ -83,6 +83,15 @@ Feature: The Locals section of a core lists its live forks
       | - dew: $HOME/fig/.claude/silos/lark/CLAUDE.local.dew.md |
       | - kit: $HOME/fig/.claude/silos/lark/CLAUDE.local.kit.md |
 
+  Scenario: A new fork of a core and a fork makes a row in the core only
+    * > dude silos silo lark silo lark ⑂ dew new fork kit
+      | made: lark ⑂ kit |
+      | failed: lark ⑂ dew is a fork |
+      | exit 1 |
+    * the Locals of "fig/.claude/silos/lark/CLAUDE.local.md" are
+      | - dew: $HOME/fig/.claude/silos/lark/CLAUDE.local.dew.md |
+      | - kit: $HOME/fig/.claude/silos/lark/CLAUDE.local.kit.md |
+
   Scenario: A new fork of a dom gets a row in each core of the dom
     * > dude dom fig new fork kit
       | made: otter ⑂ kit |

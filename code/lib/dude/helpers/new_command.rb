@@ -61,23 +61,33 @@ module Dude
 
       def new_forks
         Selection.new(@words, @registry).call
-        parents.each { |silo| fork(silo) }
+        failed = targets.reject { |silo| fork(silo) }
+        exit 1 if failed.any?
       end
 
-      def parents
-        forks = Dude::Silo::Parentage.new(@registry.roster)
-        silos = Targets.new(@words, @registry).call
-        silos.reject { |silo| forks.fork?(silo.name) }
-      end
+      def targets = Targets.new(@words, @registry).call
+
+      def parentage = Dude::Silo::Parentage.new(@registry.roster)
 
       def fork(silo)
+        return refuse(silo) if parentage.fork?(silo.name)
+
         name = "#{silo.name} ⑂ #{suffix}"
-        row = {
+        Dude::Silo::Roster.new.add('silos', name, row(silo, name))
+        puts "made: #{name}"
+        true
+      end
+
+      def refuse(silo)
+        puts "failed: #{silo.name} is a fork"
+        false
+      end
+
+      def row(silo, name)
+        {
           'id' => name, 'dom' => silo.dom,
           'parent' => silo.name, 'fork' => suffix
         }
-        Dude::Silo::Roster.new.add('silos', name, row)
-        puts "made: #{name}"
       end
 
       def suffix = @sentence.words.drop(1).join(' ')
