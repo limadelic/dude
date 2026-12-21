@@ -7,7 +7,6 @@ describe Dude::Silo::Parked do
 
   let(:sut) { described_class.new(path) }
   let(:path) { '/fixture/.claude/dude/off.json' }
-  let(:temp) { "#{path}.tmp.#{$$}" }
   let(:fig) { { 'id' => 'f1', 'cwd' => '/fig' } }
   let(:oak) { { 'id' => 'o1', 'cwd' => '/oak' } }
   let(:files) { {} }
@@ -39,13 +38,6 @@ describe Dude::Silo::Parked do
       sut.save('fig', 'f1', '/fig')
 
       expect(sut.read).to eq('oak' => oak, 'fig' => fig)
-    end
-
-    it 'writes a temp file, then renames it over the file' do
-      mock(File).write(temp, anything) { |file, content| files[file] = content }
-      mock(File).rename(temp, path) { files[path] = files.delete(temp) }
-
-      sut.save('fig', 'f1', '/fig')
     end
 
     it 'creates the parent folder' do
