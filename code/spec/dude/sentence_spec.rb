@@ -72,6 +72,9 @@ describe Dude::Sentence do
       'silo wren ⑂ feat hi there', ['silo wren ⑂ feat'], 'message', %w[hi there]
     ],
     ['silos -fork wren ⑂ feat', ['silos', '-fork wren ⑂ feat'], 'list', []],
+    ['silos -fork', ['silos', '-forks'], 'list', []],
+    ['dons -fork', ['dons', '-forks'], 'list', []],
+    ['dons -bogus', [], 'usage', []],
     ['silo wren ⑂ feat mv plum', ['silo wren ⑂ feat'], 'mv', %w[plum]],
     ['mv wren ⑂ feat', [], 'mv', %w[wren ⑂ feat]],
     ['silo wren mv dom fig', ['silo wren'], 'mv', %w[dom fig]],
@@ -214,7 +217,7 @@ describe Dude::Sentence do
       ['dom', false],
       ['don', false],
       ['doms', true],
-      ['dons', false],
+      ['dons', true],
       ['local', false],
       ['help', false],
       ['-h', false],
@@ -251,7 +254,7 @@ describe Dude::Sentence do
 
     it 'lists each filter, with NAME where it takes one' do
       expect(sut.filter_words).to eq(
-        'doms silos cores solos idols forks nags loops color silo NAME ' \
+        'doms dons silos cores solos idols forks nags loops color silo NAME ' \
         'core NAME solo NAME idol NAME fork NAME dom NAME don NAME'
       )
     end

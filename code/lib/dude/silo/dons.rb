@@ -15,8 +15,9 @@ module Dude
         Dom::DonName.new(dom['name'], @registry).call
       end
 
-      def lines(doms, rows, colors, name = nil)
+      def lines(doms, rows, colors, name, without_forks)
         doms.select { |dom| name.nil? || dom['name'] == name }
+          .reject { |dom| without_forks && fork?(don(dom)) }
           .filter_map { |dom| line(dom, rows, colors) }.join("\n")
       end
 
@@ -26,6 +27,8 @@ module Dude
       end
 
       private
+
+      def fork?(name) = Parentage.new(@registry.roster).fork?(name)
 
       def line(dom, rows, colors)
         name = don(dom)

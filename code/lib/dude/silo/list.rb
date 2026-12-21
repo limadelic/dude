@@ -49,9 +49,9 @@ module Dude
         end
       end
 
-      def dons(name = nil)
+      def dons(name = nil, without_forks: false)
         doms, rows, = gather(EVERY)
-        lookup.lines(doms, rows, @colors, name)
+        lookup.lines(doms, rows, @colors, name, without_forks)
       end
 
       private

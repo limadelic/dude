@@ -5,7 +5,7 @@ module Dude
   class Sentence
     SHAPES = CommandShapes.new
     FILTERS = {
-      'doms' => false,
+      'doms' => false, 'dons' => false,
       'silos' => false, 'cores' => false, 'solos' => false, 'idols' => false,
       'forks' => false,
       'silo' => true, 'core' => true, 'solo' => true, 'idol' => true,
@@ -106,8 +106,13 @@ module Dude
     def filter_at(words)
       word = words.first.delete_prefix('-')
       return [words.first, 1] if word.include?('*') || plain?(word)
+      return ['-forks', 1] if words == %w[-fork]
       return unless FILTERS[word] && words[1]
 
+      named_at(words)
+    end
+
+    def named_at(words)
       used = 1 + SHAPES.name_size(words.drop(1))
       [words.take(used).join(' '), used]
     end

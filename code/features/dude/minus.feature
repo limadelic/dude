@@ -60,3 +60,10 @@ Feature: Dude minus filters
       | (cedar ⑂ birch) |
       | (cedar ⑂ fir)   |
       | exit 0          |
+
+  @roster:figforks
+  Scenario: A bare minus fork takes the forks out of the silos
+    * > dude silos -fork
+      | otter |
+      | (reed ⑂ feat) |
+      | exit 0 |

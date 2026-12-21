@@ -220,16 +220,6 @@ module Dude
       end
     end
 
-    class DonsCommand < Thor
-      default_task :list
-
-      desc "list", "List the don of each dom"
-      def list
-        puts Dude::Silo::List.new.dons
-      end
-    end
-
-    Cli.register DonsCommand, 'dons', 'dons', 'List the don of each dom'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
 
     REGISTRY = Dude::Transcript::SiloRegistry.new.tap(&:load)

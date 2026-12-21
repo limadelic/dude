@@ -937,6 +937,31 @@ describe Dude::Silo::List do
         expect(sut.dons('alpha')).to eq("🐶 \e[9malpha\e[0m")
       end
     end
+
+    context 'when the don of a dom is a fork' do
+      let(:marks) { { 'beta' => { 'don' => 'beta.two ⑂ x' } } }
+      let(:roster) do
+        super().merge(
+          'beta.two ⑂ x' => {
+            'dom' => 'beta', 'parent' => 'beta.two', 'fork' => 'x'
+          }
+        )
+      end
+      let(:live) do
+        super() + [
+          { 'name' => 'beta.two ⑂ x', 'state' => 'idle', 'status' => 'stale' }
+        ]
+      end
+
+      it 'prints its line by default' do
+        expect(sut.dons).to include('beta.two ⑂ x')
+      end
+
+      it 'prints no line for that dom when without forks' do
+        expect(sut.dons(without_forks: true).split("\n"))
+          .to eq(["🐶 \e[9malpha\e[0m", "🌊 \e[9mdelta\e[0m"])
+      end
+    end
   end
 
   describe 'removed silos' do

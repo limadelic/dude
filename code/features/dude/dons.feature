@@ -62,3 +62,24 @@ Feature: Dude dons
   Scenario: A dom with no CLAUDE.md don shows its own name
     * > dude don bee
       | 🐝 | bee |
+
+  @roster:figforks
+  Scenario: Dons with -fork lists the dons with no fork rows
+    * > dude dons -fork
+      | 🔴 otter |
+      | 🎳 crow |
+      | (reed ⑂ feat) |
+      | exit 0 |
+
+  @roster:figforks
+  Scenario: Dons without an opt word keep the fork rows
+    * > dude dons
+      | reed ⑂ feat |
+      | exit 0 |
+
+  @roster:figforks
+  Scenario: Dons with an unknown opt word prints dude's usage
+    * > dude dons -bogus
+      | Usage: dude FILTERS [COMMAND] |
+      | (ERROR:) |
+      | exit 1 |
