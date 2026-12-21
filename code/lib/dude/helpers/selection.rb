@@ -27,7 +27,7 @@ module Dude
         puts text unless text.empty? && @selector.dom
       end
 
-      def blocks(struck: @selector.forks?)
+      def blocks(struck: named_struck?)
         check_names
         return [] if @selector.contradictory?
 
@@ -36,7 +36,7 @@ module Dude
       end
 
       def all_names(every: false)
-        struck = every || @selector.forks? || @selector.silos.any?
+        struck = every || named_struck?
         names = blocks(struck: struck).flat_map do |_header, pairs|
           pairs.map(&:first)
         end
@@ -98,7 +98,9 @@ module Dude
         silo_list.call(@selector.type, forks: @selector.forks?, **options)
       end
 
-      def silo_list(struck = @selector.forks?)
+      def named_struck? = @selector.forks? || @selector.silos.any?
+
+      def silo_list(struck = named_struck?)
         store = Dude::Dom::Store.new
         @renderer.new(
           Dude::Loops::Agents.new, store, @registry,

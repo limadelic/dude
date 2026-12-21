@@ -194,6 +194,23 @@ describe Dude::Helpers::Selection do
       end
     end
 
+    context 'when a gone fork is named by silo' do
+      let(:words) { %w[silo rec.one] }
+
+      before do
+        mock(renderer).new(anything, store, registry, struck: true) do
+          silo_list
+        end
+        mock(silo_list).call(nil, forks: false, silos: ['rec.one']) do
+          'rec ⑂ one'
+        end
+      end
+
+      it 'prints the gone fork struck' do
+        expect { sut.call }.to output("rec ⑂ one\n").to_stdout
+      end
+    end
+
     context 'when a glob matches no row' do
       let(:words) { %w[silos *zzz] }
 
