@@ -35,9 +35,7 @@ module Dude
       end
 
       def blocks(type = nil, minus: [], **query)
-        kept = minus.reduce(of(type: type, **query)) do |acc, group|
-          acc.without(of(**group))
-        end
+        kept = subtract(of(type: type, **query), minus)
         doms, rows, placed = gather(kept)
         dom_blocks(doms, rows, placed, kept) + unmapped_block(placed)
       end
@@ -49,9 +47,9 @@ module Dude
         end
       end
 
-      def dons(name = nil, without_forks: false)
+      def dons(name = nil, minus: [])
         doms, rows, = gather(EVERY)
-        lookup.lines(doms, rows, @colors, name, without_forks)
+        lookup.lines(doms, rows, @colors, name, subtract(EVERY, minus))
       end
 
       private
@@ -60,6 +58,9 @@ module Dude
         blocks.flat_map { |header, pairs| [header, *pairs.map(&:last)] }
           .join("\n")
       end
+
+      def subtract(kept, minus) =
+        minus.reduce(kept) { |acc, group| acc.without(of(**group)) }
 
       def gather(kept)
         @colors = SessionColors.new(@jobs.call)

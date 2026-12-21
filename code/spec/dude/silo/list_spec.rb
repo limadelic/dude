@@ -958,7 +958,7 @@ describe Dude::Silo::List do
       end
 
       it 'prints no line for that dom when without forks' do
-        expect(sut.dons(without_forks: true).split("\n"))
+        expect(sut.dons(minus: [{ forks: true }]).split("\n"))
           .to eq(["🐶 \e[9malpha\e[0m", "🌊 \e[9mdelta\e[0m"])
       end
     end

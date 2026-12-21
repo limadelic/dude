@@ -11,7 +11,7 @@ describe Dude::Helpers::DonsView do
 
   before do
     stub(Dude::Silo::List).new { silo_list }
-    stub(silo_list).dons(without_forks: false) { 'sancho' }
+    stub(silo_list).dons(minus: []) { 'sancho' }
   end
 
   describe '#call' do
@@ -22,7 +22,7 @@ describe Dude::Helpers::DonsView do
     context 'when a bare minus fork is given' do
       let(:words) { %w[dons -fork] }
 
-      before { stub(silo_list).dons(without_forks: true) { 'alpha' } }
+      before { stub(silo_list).dons(minus: [{ forks: true }]) { 'alpha' } }
 
       it 'prints the dons without the fork rows' do
         expect { sut.call }.to output("alpha\n").to_stdout

@@ -17,7 +17,7 @@ module Dude
       def call
         return usage unless minus_forks?
 
-        puts list.dons(without_forks: options.any?)
+        puts list.dons(minus: options.map { { forks: true } })
       end
 
       private
