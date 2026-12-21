@@ -29,3 +29,11 @@ Feature: Local after a compaction
     * > dude local <<< '{"session_id":"sid-bay","cwd":"'$HOME/bay'","hook_event_name":"SessionStart","source":"compact"}'
       | Your local: | bay/CLAUDE.local.md |
     * the output is one line
+
+  @roster:stops
+  Scenario: Before a compaction a silo gets the summary instructions
+    * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"PreCompact"}'
+      | The local at | dune/.claude/silos/sage/CLAUDE.local.md holds all state |
+    * the output is one line
+    * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"PreCompact"}'
+      | exit 0 |

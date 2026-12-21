@@ -16,9 +16,14 @@ describe Dude::Local::Writer do
   let(:minion) { Object.new }
   let(:agents) { Object.new }
   let(:row) { { 'name' => 'kent', 'cwd' => home } }
-  let(:pid) { 4321 }
+  let(:runner) { Object.new }
+  let(:results) { [true, true] }
+  let(:spent) { [0, 0] }
+  let(:clock) { [0] }
+  let(:limit) { Dude::Local::Runner::LIMIT }
+  let(:limits) { [] }
+  let(:runs) { [] }
   let(:file) { StringIO.new }
-  let(:spawned) { [] }
   let(:order) do
     [
       described_class::ORDER, *rows, "Local: #{path}",
@@ -32,27 +37,32 @@ describe Dude::Local::Writer do
     stub(block).path { path }
     stub(block).writable? { true }
     stub(Tempfile).create('local') { |&run| run.call(file) }
+    stub(Process).clock_gettime(Process::CLOCK_MONOTONIC) { clock.first }
     stub(Dude::Local::Agents).new { agents }
     stub(agents).by_session('sid') { row }
     stub(Dude::Local::Minion).new { minion }
     stub(minion).command { argv }
     stub(minion).home { home }
-    stub(Process).detach
-    stub(Process).spawn do |*args, **opts|
-      spawned << [args, opts]
-      pid
+    stub(Dude::Local::Runner).new do |argv, opts|
+      runs << [argv, opts]
+      runner
+    end
+    stub(runner).success? do |seconds|
+      limits << seconds
+      clock[0] += spent.shift
+      results.shift
     end
   end
 
   describe '#call' do
-    it 'spawns the minion with the claude command line' do
+    it 'runs the minion with the claude command line' do
       sut.call
-      expect(spawned.first.first).to eq(argv)
+      expect(runs.first.first).to eq(argv)
     end
 
-    it 'spawns the minion in the silo home, with no output' do
+    it 'runs the minion in the silo home, with no output' do
       sut.call
-      expect(spawned.first.last).to include(
+      expect(runs.first.last).to include(
         chdir: home, out: File::NULL, err: File::NULL
       )
     end
@@ -62,8 +72,53 @@ describe Dude::Local::Writer do
       expect(file.string).to eq(order)
     end
 
-    it 'gives the pid of the spawned minion' do
-      expect(sut.call).to eq(pid)
+    it 'runs eli to check the local after the minion' do
+      sut.call
+      expect(runs.last.first).to eq(%W[eli --profile local #{path}])
+    end
+
+    it 'gives true when the minion and eli exit 0' do
+      expect(sut.call).to be(true)
+    end
+
+    it 'gives the minion the whole limit' do
+      sut.call
+      expect(limits.first).to eq(limit)
+    end
+
+    context 'when the minion takes part of the limit' do
+      let(:spent) { [200, 0] }
+
+      it 'gives eli only the time left, so the write stays within the limit' do
+        sut.call
+        expect(limits.last).to eq(limit - 200)
+      end
+    end
+
+    context 'when the minion uses the whole limit' do
+      let(:spent) { [limit, 0] }
+
+      it 'runs no eli and gives false' do
+        expect(sut.call).to be(false)
+        expect(runs.size).to eq(1)
+      end
+    end
+
+    context 'when the minion exits non-zero' do
+      let(:results) { [false] }
+
+      it 'gives false and does not run eli' do
+        expect(sut.call).to be(false)
+        expect(runs.size).to eq(1)
+      end
+    end
+
+    context 'when eli exits non-zero' do
+      let(:results) { [true, false] }
+
+      it 'gives false' do
+        expect(sut.call).to be(false)
+      end
     end
 
     context 'when the silo has no agent row' do
@@ -80,39 +135,43 @@ describe Dude::Local::Writer do
         stub(agents).by_session('sid') { raise Dude::Local::Agents::Error }
       end
 
-      it 'builds the minion with no name and still spawns' do
+      it 'builds the minion with no name and still runs' do
         mock(Dude::Local::Minion).new.with_no_args { minion }
-        expect(sut.call).to eq(pid)
+        expect(sut.call).to be(true)
       end
     end
 
     context 'when there are no rows' do
       let(:rows) { [] }
 
-      it 'gives no pid' do
-        expect(sut.call).to be_nil
+      it 'gives false' do
+        expect(sut.call).to be(false)
       end
 
-      it 'spawns nothing' do
-        dont_allow(Process).spawn
+      it 'runs nothing' do
         sut.call
+        expect(runs).to be_empty
       end
     end
 
     context 'when the local is not writable' do
       before { stub(block).writable? { false } }
 
-      it 'spawns nothing' do
-        dont_allow(Process).spawn
+      it 'gives false' do
+        expect(sut.call).to be(false)
+      end
+
+      it 'runs nothing' do
         sut.call
+        expect(runs).to be_empty
       end
     end
 
-    context 'when the spawn fails' do
-      before { stub(Process).spawn { raise Errno::ENOENT } }
+    context 'when the run fails' do
+      before { stub(Dude::Local::Runner).new { raise Errno::ENOENT } }
 
-      it 'gives no pid' do
-        expect(sut.call).to be_nil
+      it 'gives false' do
+        expect(sut.call).to be(false)
       end
     end
   end

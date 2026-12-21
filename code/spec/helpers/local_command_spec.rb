@@ -50,55 +50,6 @@ describe Dude::Helpers::LocalCommand do
     end
   end
 
-  context 'when the line command has new words to mark' do
-    let(:local) { Object.new }
-    let(:events) { [] }
-    let(:printing) { ->(text) { events << [:puts, text] } }
-
-    before do
-      stub(Dude::Local::Line).new(anything, anything) { local }
-      stub(local).call { 'order' }
-      stub(local).mark { events << [:mark] }
-      stub(sut).puts { |text| printing.call(text) }
-    end
-
-    let(:answers) { [JSON.generate('session_id' => 'sid', 'cwd' => Dir.pwd)] }
-
-    def run_line
-      with_home({}) do
-        stub(STDIN).read { answers.shift }
-        sut.line
-      end
-    end
-
-    it 'marks the words after the print' do
-      run_line
-      expect(events).to eq([[:puts, 'order'], [:mark]])
-    end
-
-    context 'when the print fails' do
-      let(:printing) { ->(_) { raise Errno::EPIPE } }
-
-      it 'marks nothing' do
-        run_line
-        expect(events).to be_empty
-      end
-    end
-
-    context 'when the flush fails' do
-      before { stub($stdout).flush { raise Errno::EPIPE } }
-
-      it 'marks nothing' do
-        run_line
-        expect(events).to eq([[:puts, 'order']])
-      end
-
-      it 'prints nothing to stderr' do
-        expect { run_line }.not_to output.to_stderr
-      end
-    end
-  end
-
   context 'with a local row that names a missing user' do
     let(:files) do
       {

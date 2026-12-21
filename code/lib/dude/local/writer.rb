@@ -1,6 +1,7 @@
 require 'tempfile'
 require_relative 'agents'
 require_relative 'minion'
+require_relative 'runner'
 
 module Dude
   module Local
@@ -16,30 +17,49 @@ module Dude
 
       def call
         rows = @merge.rows
-        return if rows.empty? || !@block.writable?
+        return false if rows.empty? || !@block.writable?
 
-        spawn(rows)
+        write(rows)
       rescue SystemCallError
-        nil
+        false
       end
 
       private
 
-      def spawn(rows)
-        Tempfile.create('local') do |file|
-          file.write(input(rows))
-          file.rewind
-          run(file)
-        end
+      def write(rows)
+        Tempfile.create('local') { |file| stage(file, rows) }
       end
 
-      def run(file)
-        pid = Process.spawn(
-          *minion.command, chdir: minion.home,
-          in: file, out: File::NULL, err: File::NULL
+      def stage(file, rows)
+        file.write(input(rows))
+        file.rewind
+        deadline = clock + Runner::LIMIT
+        run(file, deadline) && check(deadline)
+      end
+
+      def run(file, deadline)
+        bounded(
+          minion.command,
+          { chdir: minion.home, in: file, out: File::NULL, err: File::NULL },
+          deadline
         )
-        Process.detach(pid)
-        pid
+      end
+
+      def check(deadline)
+        bounded(
+          ['eli', '--profile', 'local', @block.path],
+          { out: File::NULL, err: File::NULL },
+          deadline
+        )
+      end
+
+      def bounded(argv, opts, deadline)
+        left = deadline - clock
+        left.positive? && Runner.new(argv, opts).success?(left)
+      end
+
+      def clock
+        Process.clock_gettime(Process::CLOCK_MONOTONIC)
       end
 
       def input(rows)

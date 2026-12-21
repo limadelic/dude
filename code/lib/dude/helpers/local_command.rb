@@ -27,11 +27,9 @@ module Dude
       private
 
       def show(data)
-        local = Dude::Local::Line.new(data, claude_home)
-        text = local.call
+        text = Dude::Local::Line.new(data, claude_home).call
         puts text unless text.to_s.empty?
         $stdout.flush
-        local.mark
       end
 
       def guarded_refusal

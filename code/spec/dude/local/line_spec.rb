@@ -243,8 +243,35 @@ describe Dude::Local::Line do
         'hook_event_name' => 'SessionStart', 'transcript_path' => 'x.jsonl'
       }
     end
+
+    before do
+      local_of('silo')
+      allow(Dude::Local::Writer).to receive(:new)
+    end
+
+    it 'prints only the local path line' do
+      expect(line).to eq("Your local: #{own}.")
+    end
+
+    it 'spawns nothing' do
+      line
+      expect(Dude::Local::Writer).not_to have_received(:new)
+    end
+  end
+
+  context 'when the event is PreCompact' do
+    let(:input) do
+      {
+        'session_id' => 'sid', 'cwd' => cwd,
+        'hook_event_name' => 'PreCompact', 'transcript_path' => 'x.jsonl'
+      }
+    end
     let(:merge) { double('merge', mark: nil) }
-    let(:writer) { double('writer', call: 4321) }
+    let(:writer) { double('writer', call: true) }
+    let(:summary) do
+      "The local at #{own} holds all state. " \
+        "Keep only this path."
+    end
 
     before do
       local_of('silo')
@@ -252,39 +279,63 @@ describe Dude::Local::Line do
       allow(Dude::Local::Writer).to receive(:new).and_return(writer)
     end
 
-    it 'prints only the local path line' do
-      expect(line).to eq("Your local: #{own}.")
-    end
-
-    it 'gives the writer the input, the merge and the block' do
+    it 'runs the writer with the input, the merge and the block' do
       line
       expect(Dude::Local::Writer).to have_received(:new)
         .with(input, merge, an_instance_of(Dude::Local::Block))
     end
 
-    context 'when the writer spawns a minion' do
-      it 'marks the merge' do
-        local = described_class.new(input, claude)
-        local.call
-        local.mark
-        expect(merge).to have_received(:mark)
-      end
+    it 'marks the merge when the writer gives true' do
+      line
+      expect(merge).to have_received(:mark)
     end
 
-    context 'when the writer gives no pid' do
-      let(:writer) { double('writer', call: nil) }
+    context 'when the writer gives false' do
+      let(:writer) { double('writer', call: false) }
 
       it 'marks nothing' do
-        local = described_class.new(input, claude)
-        local.call
-        local.mark
+        line
         expect(merge).not_to have_received(:mark)
+      end
+
+      it 'still prints the summary' do
+        expect(line).to eq(summary)
       end
     end
 
-    it 'marks nothing before the call' do
-      described_class.new(input, claude).mark
-      expect(merge).not_to have_received(:mark)
+    it 'prints the summary with the local path' do
+      expect(line).to eq(summary)
+    end
+
+    context 'when the local has a riley line' do
+      before do
+        write(own, "## Riley\n- riley: blorp\n## Todo\n- todo: x\n")
+      end
+
+      it 'prints the summary with the riley line and the path' do
+        expect(line).to eq(
+          "The local at #{own} holds all state. " \
+          "Keep only the riley below and this path.\n- riley: blorp"
+        )
+      end
+    end
+  end
+
+  context 'when the event is PreCompact and the cwd is missing' do
+    let(:cwd) { "#{tmp}/gone" }
+    let(:input) do
+      { 'session_id' => 'sid', 'cwd' => cwd, 'hook_event_name' => 'PreCompact' }
+    end
+
+    before do
+      write(
+        "#{claude}/sessions/1.json",
+        JSON.generate('sessionId' => 'sid', 'name' => 'silo')
+      )
+    end
+
+    it 'prints nothing' do
+      expect(line).to be_nil
     end
   end
 end
