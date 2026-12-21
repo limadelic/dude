@@ -72,7 +72,7 @@ module Dude
       def check(deadline)
         Tempfile.create('hits') do |out|
           ok = bounded(
-            ['eli', '--profile', 'local', @block.path],
+            ['eli', 'local', @block.path],
             { out: out, err: File::NULL },
             deadline
           )
@@ -101,8 +101,8 @@ module Dude
       end
 
       def steps
-        "Run `eli --rules local` to read the rules. Write the local. " \
-          "Then run `eli --profile local #{@block.path}` until it exits 0."
+        "Run `eli rules local` to read the rules. Write the local. " \
+          "Then run `eli local #{@block.path}` until it exits 0."
       end
 
       def minion

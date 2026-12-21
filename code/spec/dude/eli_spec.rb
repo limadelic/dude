@@ -18,7 +18,7 @@ describe Dude::Eli do
 
   describe '.check' do
     before do
-      stub(Open3).capture3('eli', '--profile', profile, file) { result }
+      stub(Open3).capture3('eli', profile, file) { result }
     end
 
     it 'returns no lines when eli exits 0' do

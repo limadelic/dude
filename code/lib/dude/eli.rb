@@ -3,7 +3,7 @@ require 'open3'
 module Dude
   class Eli
     def self.check(profile, file)
-      run_eli('--profile', profile, file) do |out, err, status|
+      run_eli(profile, file) do |out, err, status|
         next [] if status.exitstatus == 0
 
         hits = out.lines(chomp: true)

@@ -31,8 +31,8 @@ describe Dude::Local::Writer do
   let(:order) do
     [
       described_class::ORDER, *rows, "Local: #{path}",
-      "Run `eli --rules local` to read the rules. Write the local. " \
-      "Then run `eli --profile local #{path}` until it exits 0."
+      "Run `eli rules local` to read the rules. Write the local. " \
+      "Then run `eli local #{path}` until it exits 0."
     ].join("\n")
   end
 
@@ -79,7 +79,7 @@ describe Dude::Local::Writer do
 
     it 'runs eli to check the local after the minion' do
       sut.call
-      expect(runs.last.first).to eq(%W[eli --profile local #{path}])
+      expect(runs.last.first).to eq(%W[eli local #{path}])
     end
 
     it 'gives true when the minion and eli exit 0' do
