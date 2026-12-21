@@ -29,14 +29,14 @@ ROUTES = {
   'message' => Dude::Helpers::MessageCommand,
   'role' => Dude::Helpers::RoleCommand,
   'gig' => Dude::Helpers::GigCommand
-}.freeze
+}
 
 SAMPLES = {
   'color' => %w[idol fig.finch color green],
   'mv' => %w[silo wren mv plum],
   'new' => %w[new dom zulu],
   'list' => []
-}.freeze
+}
 
 describe Dude::Helpers::SentenceCommand do
   include RR::DSL

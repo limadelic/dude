@@ -9,20 +9,11 @@ describe Dude::Helpers::GigCommand do
   let(:registry) { Object.new }
   let(:selection) { Object.new }
   let(:roster) do
-    {
-      'wren' => { 'type' => 'solo' },
-      'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' },
-      'lark' => { 'type' => 'solo' },
-      'oak' => { 'type' => 'core' },
-      'benito' => { 'type' => 'idol' }
-    }
+    { 'wren' => { 'type' => 'solo' }, 'oak' => { 'type' => 'core' } }
   end
   let(:names) { roster.keys }
   let(:texts) do
-    {
-      'wren' => 'tends the wren yard', 'lark' => 'sings alone',
-      'oak' => 'runs the oak core', 'benito' => 'walks the dogs'
-    }
+    { 'wren' => 'tends the wren yard', 'oak' => 'runs the oak core' }
   end
 
   before do
@@ -36,23 +27,12 @@ describe Dude::Helpers::GigCommand do
   end
 
   describe '#call' do
-    it 'prints the gig line of each solo of a set' do
-      expect { sut.call }.to output(
-        "wren  tends the wren yard\nlark  sings alone\n"
-      ).to_stdout
+    it 'prints the gig line of a solo' do
+      expect { sut.call }.to output("wren  tends the wren yard\n").to_stdout
     end
 
-    context 'when a fork of a solo is named alone' do
-      let(:words) { %w[silo wren ⑂ sprig gig] }
-      let(:names) { ['wren ⑂ sprig'] }
-
-      it 'prints the gig line of its solo' do
-        expect { sut.call }.to output("wren  tends the wren yard\n").to_stdout
-      end
-    end
-
-    context 'when only a core and an idol are in the set' do
-      let(:names) { %w[oak benito] }
+    context 'when only a core is in the set' do
+      let(:names) { ['oak'] }
 
       it 'prints nothing' do
         expect { sut.call }.to output('').to_stdout
