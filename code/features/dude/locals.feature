@@ -10,6 +10,8 @@ Feature: The Locals section of a core lists its live forks
 
   Scenario: -rm puts the row of the fork back
     * > dude silo otter ⑂ dew rm
+    * the Locals of "fig/.claude/silos/otter/CLAUDE.local.md" are
+      | - fog: $HOME/fig/.claude/silos/otter/CLAUDE.local.fog.md |
     * > dude silo otter ⑂ dew -rm
       | back: otter ⑂ dew |
       | exit 0 |
@@ -24,6 +26,14 @@ Feature: The Locals section of a core lists its live forks
     * the Locals of "fig/.claude/silos/otter/CLAUDE.local.md" are
       | - mist: $HOME/fig/.claude/silos/otter/CLAUDE.local.mist.md |
       | - fog: $HOME/fig/.claude/silos/otter/CLAUDE.local.fog.md |
+
+  Scenario: Mv of a core moves its fork rows to the Locals of the new name
+    * > dude silo otter mv wren
+      | otter is wren now |
+      | exit 0 |
+    * the Locals of "fig/.claude/silos/wren/CLAUDE.local.md" are
+      | - dew: $HOME/fig/.claude/silos/wren/CLAUDE.local.dew.md |
+      | - fog: $HOME/fig/.claude/silos/wren/CLAUDE.local.fog.md |
 
   Scenario: A core whose last fork is removed has no Locals section
     * > dude silo lark ⑂ dew rm

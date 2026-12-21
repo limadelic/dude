@@ -76,4 +76,10 @@ describe Dude::Local::Locals do
     dont_allow(File).write
     sut.call
   end
+
+  it 'writes nothing when the folder of the core is nil' do
+    stub(Dude::Local::Folder).new('otter') { Struct.new(:path).new(nil) }
+    dont_allow(File).write
+    sut.call
+  end
 end

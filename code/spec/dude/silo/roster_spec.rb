@@ -62,13 +62,20 @@ describe Dude::Silo::Roster do
       expect(regenerated).to eq(['otter'])
     end
 
-    it 'regenerates the core of a restored fork' do
-      fork = data['silos']['otter ⑂ dew'].merge('removed' => true)
-      files[path] = JSON.pretty_generate(
-        data.merge('silos' => data['silos'].merge('otter ⑂ dew' => fork))
-      )
-      sut.restore('silos', 'otter ⑂ dew')
-      expect(regenerated).to eq(['otter'])
+    context 'when a removed fork is restored' do
+      let(:files) do
+        fork = data['silos']['otter ⑂ dew'].merge('removed' => true)
+        {
+          path => JSON.pretty_generate(
+            data.merge('silos' => data['silos'].merge('otter ⑂ dew' => fork))
+          )
+        }
+      end
+
+      it 'regenerates the core of a restored fork' do
+        sut.restore('silos', 'otter ⑂ dew')
+        expect(regenerated).to eq(['otter'])
+      end
     end
 
     it 'regenerates nothing for a row with no core' do
@@ -81,9 +88,15 @@ describe Dude::Silo::Roster do
       expect(regenerated).to eq(['otter'])
     end
 
-    it 'regenerates the old and the new core when a core is renamed' do
-      sut.rename({ 'otter' => 'wren', 'otter ⑂ dew' => 'wren ⑂ dew' }, {})
-      expect(regenerated).to eq(['otter', 'wren'])
+    it 'regenerates no core when a row is added' do
+      row = { 'id' => 'o3', 'fork' => 'fog', 'parent' => 'otter' }
+      sut.add('silos', 'otter ⑂ fog', row)
+      expect(regenerated).to eq([])
+    end
+
+    it 'regenerates no core when a row is moved' do
+      sut.move('silos', 'otter ⑂ dew', 'plum')
+      expect(regenerated).to eq([])
     end
   end
 
