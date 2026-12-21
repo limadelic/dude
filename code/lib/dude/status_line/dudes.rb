@@ -22,13 +22,33 @@ module Dude
 
       def tick
         status = StatusFile.load(@dude_dir)
-        status['base'] ||= @context_percentage
         status['color'] = color_name_for_percentage(@context_percentage)
         StatusFile.save(@dude_dir, status) if Dir.exist?(@dude_dir)
-        status['base']
+        base
       end
 
       private
+
+      def base
+        status = StatusFile.load(StatusFile.home)
+        bases = status['base'].is_a?(Hash) ? status['base'] : {}
+        return bases[session_id] if bases.key?(session_id)
+        return 0 if @context_percentage.zero?
+
+        store_base(status, bases)
+      end
+
+      def store_base(status, bases)
+        StatusFile.save(
+          StatusFile.home,
+          status.merge('base' => bases.merge(session_id => @context_percentage))
+        )
+        @context_percentage
+      end
+
+      def session_id
+        @session['session_id']
+      end
 
       def parse_session(session_data)
         return session_data unless session_data.is_a?(String)

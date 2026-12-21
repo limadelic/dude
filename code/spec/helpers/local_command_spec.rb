@@ -240,7 +240,9 @@ describe Dude::Helpers::LocalCommand do
   end
 
   context 'when the hook source starts a new context' do
-    let(:status) { { 'base' => 80, 'color' => 'red' } }
+    let(:status) do
+      { 'base' => { 'sid' => 80, 'other' => 20 }, 'color' => 'red' }
+    end
 
     let(:saves) { [] }
 
@@ -263,7 +265,8 @@ describe Dude::Helpers::LocalCommand do
 
     context 'when the source is compact' do
       it 'removes the base and keeps the color' do
-        mock(Dude::StatusLine::StatusFile).save(anything, { 'color' => 'red' })
+        mock(Dude::StatusLine::StatusFile)
+          .save(anything, { 'base' => { 'other' => 20 }, 'color' => 'red' })
         run_source('compact')
       end
     end
@@ -281,7 +284,7 @@ describe Dude::Helpers::LocalCommand do
       context "when the source is #{source}" do
         it 'removes the base and keeps the color' do
           mock(Dude::StatusLine::StatusFile)
-            .save(anything, { 'color' => 'red' })
+            .save(anything, { 'base' => { 'other' => 20 }, 'color' => 'red' })
           run_source(source)
         end
       end

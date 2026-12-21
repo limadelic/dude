@@ -127,6 +127,7 @@ describe Dude::StatusLine::Runner do
     context 'with token counts' do
       let(:input) do
         {
+          'session_id' => 'sid',
           'context_window' => {
             'total_input_tokens' => 124000,
             'total_output_tokens' => 0,
@@ -139,8 +140,9 @@ describe Dude::StatusLine::Runner do
       let(:sut) { described_class.new(input.to_json, cwd: @status_dir) }
 
       before do
-        File.write(
-          File.join(@status_dir, 'status.json'), JSON.generate('base' => 30)
+        FileUtils.mkdir_p(Dude::StatusLine::StatusFile.home)
+        Dude::StatusLine::StatusFile.save(
+          Dude::StatusLine::StatusFile.home, 'base' => { 'sid' => 30 }
         )
       end
 

@@ -1,8 +1,10 @@
+require 'fileutils'
 require 'json'
 require 'tmpdir'
 require_relative '../../lib/cuke/status_line'
 require_relative '../../lib/cuke/dude'
 require_relative '../../lib/dude/status_line/format'
+require_relative '../../lib/dude/status_line/status_file'
 require_relative '../../lib/dude/status_line/anthropic_token'
 require_relative '../../lib/dude/status_line/daily_checkpoint'
 require_relative '../support/status_line_helpers'
@@ -14,6 +16,7 @@ World(StatusLineHelpers)
 Before('@status_line') do
   @real_home = ENV['HOME']
   ENV['HOME'] = Dir.mktmpdir('status_line_home')
+  FileUtils.mkdir_p(Dude::StatusLine::StatusFile.home)
   @status_dir = Dir.mktmpdir('status_line_cwd')
   Cuke::StatusLine.world = self
 end
@@ -33,8 +36,9 @@ Given('{int}% context usage') do |percent|
 end
 
 Given('a context base of {int}%') do |percent|
-  File.write(
-    File.join(@status_dir, 'status.json'), JSON.generate('base' => percent)
+  Dude::StatusLine::StatusFile.save(
+    Dude::StatusLine::StatusFile.home,
+    'base' => { Cuke::StatusLine::SESSION_ID => percent }
   )
 end
 

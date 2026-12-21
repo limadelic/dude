@@ -16,6 +16,10 @@ module Dude
         File.rename(temp_path, path(dir))
       end
 
+      def self.home
+        File.join(Dir.home, '.claude')
+      end
+
       def self.path(dir)
         File.join(dir, 'status.json')
       end

@@ -36,6 +36,11 @@ describe Dude::Local::Line do
     )
   end
 
+  def local_of(name, text = "rules\n")
+    session(name)
+    write(own, text)
+  end
+
   def line
     described_class.new(input, claude).call
   end
@@ -64,10 +69,7 @@ describe Dude::Local::Line do
   end
 
   context 'when the own local is the cwd root local' do
-    before do
-      session('silo')
-      write(own, "rules\n")
-    end
+    before { local_of('silo') }
 
     it 'prints only the local path line' do
       expect(line).to eq("Your local: #{own}.")
@@ -142,10 +144,7 @@ describe Dude::Local::Line do
       }
     end
 
-    before do
-      session('silo')
-      write(own, "- dude local: Y\n")
-    end
+    before { local_of('silo', "- dude local: Y\n") }
 
     it 'prints only the local path line' do
       expect(line).to eq("Your local: #{own}.")
@@ -154,6 +153,86 @@ describe Dude::Local::Line do
     it 'leaves the local unchanged' do
       line
       expect(File.read(own)).to eq("- dude local: Y\n")
+    end
+  end
+
+  context 'when the status file holds bases' do
+    let(:status) do
+      { 'base' => { 'sid' => 10, 'other' => 20 }, 'color' => 'green' }
+    end
+
+    before do
+      local_of('silo')
+      allow(Dude::StatusLine::StatusFile).to receive(:load).and_return(status)
+    end
+
+    context 'when the source is startup' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'startup' }
+      end
+
+      it 'removes only the base of the session' do
+        expect(Dude::StatusLine::StatusFile).to receive(:save)
+          .with(claude, { 'base' => { 'other' => 20 }, 'color' => 'green' })
+        line
+      end
+    end
+
+    context 'when the source is clear' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'clear' }
+      end
+
+      it 'removes only the base of the session' do
+        expect(Dude::StatusLine::StatusFile).to receive(:save)
+          .with(claude, { 'base' => { 'other' => 20 }, 'color' => 'green' })
+        line
+      end
+    end
+
+    context 'when the source is resume' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'resume' }
+      end
+
+      it 'writes no status' do
+        expect(Dude::StatusLine::StatusFile).not_to receive(:save)
+        line
+      end
+    end
+
+    context 'when the session has no base' do
+      let(:input) do
+        { 'session_id' => 'new', 'cwd' => cwd, 'source' => 'clear' }
+      end
+
+      it 'writes no status' do
+        expect(Dude::StatusLine::StatusFile).not_to receive(:save)
+        line
+      end
+    end
+
+    context 'when the base is the old number form' do
+      let(:status) { { 'base' => 10 } }
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'clear' }
+      end
+
+      it 'writes no status' do
+        expect(Dude::StatusLine::StatusFile).not_to receive(:save)
+        line
+      end
+    end
+  end
+
+  context 'when the status file is missing' do
+    before { local_of('silo') }
+
+    let(:input) { { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'clear' } }
+
+    it 'writes no status' do
+      expect(Dude::StatusLine::StatusFile).not_to receive(:save)
+      line
     end
   end
 
@@ -168,8 +247,7 @@ describe Dude::Local::Line do
     let(:writer) { double('writer', call: 4321) }
 
     before do
-      session('silo')
-      write(own, "rules\n")
+      local_of('silo')
       allow(Dude::Local::Merge).to receive(:new).and_return(merge)
       allow(Dude::Local::Writer).to receive(:new).and_return(writer)
     end

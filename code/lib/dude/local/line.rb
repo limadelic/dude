@@ -28,10 +28,14 @@ module Dude
       private
 
       def forget_base
-        status = Dude::StatusLine::StatusFile.load(Dir.pwd)
-        return unless status.key?('base')
+        home = Dude::StatusLine::StatusFile.home
+        status = Dude::StatusLine::StatusFile.load(home)
+        bases = status['base']
+        return unless bases.is_a?(Hash) && bases.key?(@input['session_id'])
 
-        Dude::StatusLine::StatusFile.save(Dir.pwd, status.except('base'))
+        Dude::StatusLine::StatusFile.save(
+          home, status.merge('base' => bases.except(@input['session_id']))
+        )
       end
 
       def local

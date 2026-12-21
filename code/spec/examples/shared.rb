@@ -17,6 +17,7 @@ module Examples
         original = ENV.fetch('HOME', nil)
         Dir.mktmpdir do |home|
           ENV['HOME'] = home
+          FileUtils.mkdir_p(Dude::StatusLine::StatusFile.home)
           example.run
         end
       ensure

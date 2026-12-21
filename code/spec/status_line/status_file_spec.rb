@@ -35,6 +35,14 @@ describe Dude::StatusLine::StatusFile do
     end
   end
 
+  describe '.home' do
+    before { stub(Dir).home { '/fixture/home' } }
+
+    it 'returns the claude folder of the user' do
+      expect(described_class.home).to eq('/fixture/home/.claude')
+    end
+  end
+
   describe '.save' do
     before do
       stub(File).write(anything, anything)

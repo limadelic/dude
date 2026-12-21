@@ -180,20 +180,42 @@ describe Dude::StatusLine::Dudes do
 
   describe '#tick' do
     let(:dude_dir) { '/fixture/dude' }
-    let(:stored_status) { {} }
+    let(:home) { '/fixture/home/.claude' }
+    let(:home_status) { {} }
     let(:context_pct) { 25 }
+    let(:session_data) { { 'session_id' => 'sid' } }
+    let(:saves) { [] }
 
     before do
-      stub(Dude::StatusLine::StatusFile).load(dude_dir) { stored_status.dup }
-      stub(Dude::StatusLine::StatusFile).save(anything, anything)
+      stub(Dude::StatusLine::StatusFile).home { home }
+      stub(Dude::StatusLine::StatusFile).load(home) { home_status.dup }
+      stub(Dude::StatusLine::StatusFile).load(dude_dir) { {} }
+      stub(Dude::StatusLine::StatusFile)
+        .save(anything, anything) { |dir, status| saves << [dir, status] }
       stub(Dir).exist?(dude_dir) { true }
     end
 
+    def base_saves
+      saves.select { |dir, _| dir == home }
+    end
+
+    def color_saves
+      saves.select { |dir, _| dir == dude_dir }
+    end
+
+    def saved_base
+      base_saves.last.last['base']
+    end
+
     context 'without a stored base' do
-      it 'stores the current usage as the base' do
-        mock(Dude::StatusLine::StatusFile)
-          .save(dude_dir, { 'base' => 25, 'color' => 'green' })
+      it 'stores the current usage as the base of the session' do
         sut.tick
+        expect(saved_base).to eq('sid' => 25)
+      end
+
+      it 'saves the base file once' do
+        sut.tick
+        expect(base_saves.size).to eq(1)
       end
 
       it 'returns the current usage as the base' do
@@ -201,27 +223,78 @@ describe Dude::StatusLine::Dudes do
       end
     end
 
-    context 'with a stored base' do
-      let(:stored_status) { { 'base' => 10 } }
-      let(:context_pct) { 60 }
+    context 'without a stored base and no usage yet' do
+      let(:context_pct) { 0 }
 
-      it 'keeps the stored base while the usage changes' do
-        mock(Dude::StatusLine::StatusFile)
-          .save(dude_dir, { 'base' => 10, 'color' => 'yellow' })
-        sut.tick
+      it 'returns 0 as the base' do
+        expect(sut.tick).to eq(0)
       end
 
-      it 'returns the stored base' do
+      it 'saves no base file' do
+        sut.tick
+        expect(base_saves).to be_empty
+      end
+    end
+
+    context 'with a stored base for the session' do
+      let(:home_status) { { 'base' => { 'sid' => 10 } } }
+      let(:context_pct) { 60 }
+
+      it 'returns the stored base while the usage changes' do
         expect(sut.tick).to eq(10)
+      end
+
+      it 'does not save the base file while its entry exists' do
+        sut.tick
+        expect(base_saves).to be_empty
+      end
+
+      context 'with usage 0' do
+        let(:context_pct) { 0 }
+
+        it 'keeps the stored base' do
+          expect(sut.tick).to eq(10)
+        end
+
+        it 'saves no base file' do
+          sut.tick
+          expect(base_saves).to be_empty
+        end
+      end
+    end
+
+    context 'with the base of another session in the file' do
+      let(:home_status) { { 'base' => { 'other' => 10 } } }
+
+      it 'keeps the other base and stores its own' do
+        sut.tick
+        expect(saved_base).to eq('other' => 10, 'sid' => 25)
+      end
+
+      it 'returns the current usage as the base of the session' do
+        expect(sut.tick).to eq(25)
+      end
+    end
+
+    context 'with the old number form of the base' do
+      let(:home_status) { { 'base' => 10 } }
+
+      it 'replaces it with a map of the session' do
+        sut.tick
+        expect(saved_base).to eq('sid' => 25)
+      end
+
+      it 'returns the current usage as the base' do
+        expect(sut.tick).to eq(25)
       end
     end
 
     context 'when the dude dir is missing' do
       before { stub(Dir).exist?(dude_dir) { false } }
 
-      it 'writes no status' do
-        dont_allow(Dude::StatusLine::StatusFile).save(anything, anything)
+      it 'writes no color status' do
         sut.tick
+        expect(color_saves).to be_empty
       end
 
       it 'returns the current usage as the base' do
@@ -238,9 +311,8 @@ describe Dude::StatusLine::Dudes do
           let(:context_pct) { pct }
 
           it "stores #{color}" do
-            mock(Dude::StatusLine::StatusFile)
-              .save(dude_dir, { 'base' => pct, 'color' => color })
             sut.tick
+            expect(color_saves.last.last).to eq('color' => color)
           end
         end
       end
