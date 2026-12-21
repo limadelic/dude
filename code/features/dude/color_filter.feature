@@ -32,6 +32,17 @@ Feature: Color is a filter
     * > dude idols -color
       | exit 0 |
 
+  Scenario: The silos with no color are listed in any type
+    * > dude silos -color
+      | ash.heron | default |
+      | plum.wren | default |
+      | fig.finch | default |
+      | plum.finch ⑂ tern | default |
+      | fig.lark | default |
+      | (fig.finch ⑂ egret) | |
+    * > dude silos -color
+      | exit 0 |
+
   Scenario: The colored forks are listed
     * > dude silos color forks
       | fig.finch ⑂ egret | blue |
