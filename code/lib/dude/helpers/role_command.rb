@@ -36,7 +36,9 @@ module Dude
 
       def line(owner)
         text = Dude::Local::Role.new(path_of(owner)).text
-        "#{owner}  #{text}" if text
+        return unless text && %w[idol core].include?(parentage.kind(owner))
+
+        "#{owner}  #{text}"
       end
 
       def path_of(owner)

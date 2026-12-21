@@ -123,8 +123,13 @@ describe Dude::Silo::Parentage do
         'pine.cedar' => { 'dom' => 'pine', 'type' => 'idol' },
         'pine.cedar ⑂ bud' => {
           'dom' => 'pine', 'parent' => 'pine.cedar', 'fork' => 'bud'
-        }
+        },
+        'kin.cedar' => { 'dom' => 'pine', 'type' => 'core' }
       )
+    end
+
+    it 'gives a dotted core its own name' do
+      expect(sut.origin('kin.cedar')).to eq('kin.cedar')
     end
 
     it 'gives the silo itself' do

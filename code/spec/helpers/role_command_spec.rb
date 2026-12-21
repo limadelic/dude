@@ -14,12 +14,16 @@ describe Dude::Helpers::RoleCommand do
       'rec.benito' => { 'dom' => 'rec', 'type' => 'idol' },
       'rec.benito ⑂ pup' => { 'parent' => 'rec.benito', 'fork' => 'pup' },
       'fig.finch' => { 'type' => 'idol' },
-      'fig.dash' => { 'type' => 'idol' }
+      'fig.dash' => { 'type' => 'idol' },
+      'lark' => { 'type' => 'solo' }
     }
   end
   let(:names) { roster.keys }
   let(:texts) do
-    { 'benito' => 'walks the dogs', 'fig.finch' => 'keeps the nest' }
+    {
+      'benito' => 'walks the dogs', 'fig.finch' => 'keeps the nest',
+      'lark' => 'sings alone'
+    }
   end
 
   before do
@@ -52,6 +56,21 @@ describe Dude::Helpers::RoleCommand do
 
       it 'prints the role line of the idol of the clone' do
         expect { sut.call }.to output("benito  walks the dogs\n").to_stdout
+      end
+    end
+
+    context 'when only forks of a core are in the set' do
+      let(:roster) do
+        super().merge(
+          'oak' => { 'type' => 'core' },
+          'oak ⑂ sprout' => { 'parent' => 'oak', 'fork' => 'sprout' }
+        )
+      end
+      let(:names) { ['oak ⑂ sprout'] }
+      let(:texts) { super().merge('oak' => 'runs the oak core') }
+
+      it 'prints nothing' do
+        expect { sut.call }.to output('').to_stdout
       end
     end
   end
