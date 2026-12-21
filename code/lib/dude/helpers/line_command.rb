@@ -35,18 +35,14 @@ module Dude
       def parentage = Dude::Silo::Parentage.new(@registry.roster)
 
       def line(owner)
-        text = Dude::Local::Field.new(path_of(owner), self.class::KEY).text
+        path = Dude::Local::Resolver.path_of(owner)
+        text = Dude::Local::Field.new(path, self.class::KEY).text
         return unless text && kind?(owner)
 
         "#{owner}  #{text}"
       end
 
       def kind?(owner) = self.class::KINDS.include?(parentage.kind(owner))
-
-      def path_of(owner)
-        input = { 'name' => owner }
-        Dude::Local::Resolver.new(input, "#{Dir.home}/.claude").path
-      end
     end
   end
 end

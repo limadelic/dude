@@ -6,6 +6,8 @@ module Dude
     class Block
       PARENT = "Your parent's local is not yours."
 
+      def self.missing(name) = "No local for #{name}: ask silo to add your row."
+
       def initialize(input, claude, roster)
         @resolver = Resolver.new(input, claude)
         @roster = roster
@@ -51,7 +53,7 @@ module Dude
       def missing
         return if @resolver.name.empty?
 
-        "No local for #{@resolver.name}: ask silo to add your row."
+        self.class.missing(@resolver.name)
       end
     end
   end

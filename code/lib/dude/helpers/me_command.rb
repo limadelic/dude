@@ -1,4 +1,5 @@
 require 'set'
+require_relative '../local/block'
 require_relative '../local/body'
 require_relative '../local/resolver'
 require_relative '../local/session'
@@ -17,7 +18,7 @@ module Dude
 
       def call
         abort 'failed: no session' unless name
-        abort missing unless row && path
+        abort Dude::Local::Block.missing(name) unless row && path
 
         verb.empty? ? whoami : section
       end
@@ -37,12 +38,10 @@ module Dude
       def roster = @registry.roster
 
       def path
-        @path ||= Dude::Local::Resolver.new({ 'name' => name }, claude).path
+        @path ||= Dude::Local::Resolver.path_of(name)
       end
 
       def claude = "#{Dir.home}/.claude"
-
-      def missing = "No local for #{name}: ask silo to add your row."
 
       def whoami
         puts name

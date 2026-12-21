@@ -12,7 +12,8 @@ module Dude
       def names = Selection.new(@words, @registry).silo_names
 
       def line(owner)
-        lines = Dude::Local::Body.new(path_of(owner), verb).lines
+        path = Dude::Local::Resolver.path_of(owner)
+        lines = Dude::Local::Body.new(path, verb).lines
         "#{owner}\n#{lines.join}" if lines.any?
       end
 

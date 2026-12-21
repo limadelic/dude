@@ -18,6 +18,8 @@ describe Dude::Helpers::MeCommand do
     }
   end
   let(:local) { '/home/fig/.claude/silos/wren/CLAUDE.local.sprig.md' }
+  let(:parentage) { Object.new }
+  let(:parent) { 'wren' }
 
   before do
     stub(registry).roster { roster }
@@ -25,6 +27,8 @@ describe Dude::Helpers::MeCommand do
     stub(Dude::Local::Session).new { session }
     stub(session).name { caller_name }
     stub(Dude::Local::Resolver).new { Struct.new(:path).new(local) }
+    stub(Dude::Silo::Parentage).new { parentage }
+    stub(parentage).parent { parent }
   end
 
   describe '#call' do
@@ -38,6 +42,7 @@ describe Dude::Helpers::MeCommand do
 
     context 'when the caller is a solo' do
       let(:caller_name) { 'wren' }
+      let(:parent) { nil }
 
       it 'prints no parent line' do
         expect { sut.call }.to output(

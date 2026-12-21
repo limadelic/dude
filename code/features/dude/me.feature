@@ -8,8 +8,7 @@ Feature: Me tells a silo who it is and prints its own section
       | dom: | fig |
       | parent: | lark |
       | local: | fig/.claude/silos/lark/CLAUDE.local.sprig.md |
-    * > dude me
-      | exit 0 |
+      | exit 0 |  |
 
   Scenario: A solo has no parent line
     * I am lark
@@ -31,11 +30,9 @@ Feature: Me tells a silo who it is and prints its own section
     * I am moth
     * > dude me
       | No local for moth: ask silo to add your row. |  |
-    * > dude me
-      | exit 1 |
+      | exit 1 |  |
 
   Scenario: Without a session me fails
     * > dude me
       | failed: no session |  |
-    * > dude me
-      | exit 1 |
+      | exit 1 |  |

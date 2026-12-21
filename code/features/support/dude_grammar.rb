@@ -49,6 +49,8 @@ module DudeGrammar
   end
 
   def pair_check(first, second)
+    return exit_check(first[EXIT, 1].to_i) if EXIT.match?(first)
+
     negative = first[NEGATIVE, 1]
     return absent_check(negative) if negative && second.empty?
     return paint_check(first, second) if paint?(second)
