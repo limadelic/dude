@@ -44,6 +44,11 @@ end
 
 OTHER_SESSION_ID = 'cuke-other-session'
 
+Given('the status line ran at {int}% context usage') do |percent|
+  @context_percent = percent
+  dude('status_line', stdin: status_json, chdir: status_dir)
+end
+
 Given('another session has a context base of {int}%') do |percent|
   home = Dude::StatusLine::StatusFile.home
   status = Dude::StatusLine::StatusFile.load(home)
