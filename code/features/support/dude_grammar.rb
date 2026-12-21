@@ -49,7 +49,7 @@ module DudeGrammar
   end
 
   def pair_check(first, second)
-    return exit_check(first[EXIT, 1].to_i) if EXIT.match?(first)
+    return cell_check(first) if EXIT.match?(first) && second.empty?
 
     negative = first[NEGATIVE, 1]
     return absent_check(negative) if negative && second.empty?
