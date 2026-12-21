@@ -1,7 +1,5 @@
 require_relative 'claude_stub_helpers'
 require_relative 'paint_check'
-require 'bundler'
-require 'digest'
 require 'fileutils'
 require 'open3'
 require 'rbconfig'
@@ -27,7 +25,7 @@ module DudeGrammar
   end
 
   def write_zshrc
-    path = [@bin, Gem.default_bindir, ENV.fetch('PATH')].join(':')
+    path = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')].join(':')
     rc = "export PATH=\"#{path}\"\nalias dude='noglob dude'\n"
     File.write(File.join(@home, '.zshrc'), rc)
   end
@@ -102,36 +100,6 @@ module DudeGrammar
   def self.run_root
     @run_root ||= File.realpath(Dir.mktmpdir('dude_grammar'))
   end
-
-  def self.check_install!
-    built = installed_root && digest(installed_root)
-    tree = digest(ROOT)
-    raise stale_message(built, tree) unless built == tree
-  end
-
-  def self.stale_message(built, tree)
-    "stale dude (#{built || 'no gem'} vs #{tree}), run rake install"
-  end
-
-  def self.installed_root
-    out, status = Bundler.with_unbundled_env do
-      Open3.capture2(RbConfig.ruby, '-e', "print Gem::Specification.find_by_name('dude').gem_dir")
-    end
-    out if status.success?
-  end
-
-  def self.digest(root)
-    files = Dir.glob(%w[lib/**/*.{rb,json} bin/*], base: root).sort
-    Digest::SHA256.hexdigest(files.map { |f| file_part(root, f) }.join)
-  end
-
-  def self.file_part(root, file)
-    "#{file}\0#{File.read(File.join(root, file))}"
-  end
-end
-
-BeforeAll do
-  DudeGrammar.check_install!
 end
 
 Before do |scenario|
