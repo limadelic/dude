@@ -41,6 +41,7 @@ describe Dude::Local::Writer do
     stub(merge).rows { rows }
     stub(block).path { path }
     stub(block).writable? { true }
+    stub(block).word { nil }
     stub(Tempfile).create('local') { |&run| run.call(file) }
     stub(Tempfile).create('hits') { |&run| run.call(StringIO.new(hits)) }
     stub(Process).clock_gettime(Process::CLOCK_MONOTONIC) { clock.first }
@@ -81,6 +82,30 @@ describe Dude::Local::Writer do
     it 'runs eli to check the local after the minion' do
       sut.call
       expect(runs.last.first).to eq(%W[eli local #{path}])
+    end
+
+    context 'when the local is an idol or core own local' do
+      before { stub(block).word { 'role' } }
+
+      it 'runs eli with the role word' do
+        sut.call
+        expect(runs.last.first).to eq(%W[eli local role #{path}])
+      end
+
+      it 'tells the minion the same eli command' do
+        sut.call
+        expect(file.string)
+          .to end_with("Then run `eli local role #{path}` until it exits 0.")
+      end
+    end
+
+    context 'when the local is a solo own local' do
+      before { stub(block).word { 'gig' } }
+
+      it 'runs eli with the gig word' do
+        sut.call
+        expect(runs.last.first).to eq(%W[eli local gig #{path}])
+      end
     end
 
     context 'when the silo is a fork' do

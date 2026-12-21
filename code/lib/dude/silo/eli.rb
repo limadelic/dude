@@ -4,7 +4,6 @@ module Dude
   module Silo
     class Eli
       OK = 'ok eli'
-      PROFILE = 'local'
       ERROR = 'eli: '
 
       def self.text(lines)
@@ -13,8 +12,9 @@ module Dude
         lines.join("\n")
       end
 
-      def initialize(path)
+      def initialize(path, word)
         @path = path
+        @word = word
       end
 
       def call
@@ -25,7 +25,7 @@ module Dude
 
       private
 
-      def checked = @checked ||= Dude::Eli.check(PROFILE, @path)
+      def checked = @checked ||= Dude::Eli.check(Dude::Eli.argv(@path, @word))
     end
   end
 end

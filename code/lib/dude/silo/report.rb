@@ -1,6 +1,8 @@
 require_relative '../loops/agents'
 require_relative '../local/resolver'
+require_relative '../transcript/silo_registry'
 require_relative 'eli'
+require_relative 'parentage'
 require_relative 'parked'
 
 module Dude
@@ -50,7 +52,11 @@ module Dude
         return if home_local?
         return unless path && File.exist?(path)
 
-        Eli.new(path).call
+        Eli.new(path, Parentage.new(roster).local_word(@name)).call
+      end
+
+      def roster
+        @roster ||= Dude::Transcript::SiloRegistry.new.tap(&:load).roster
       end
 
       def index_line

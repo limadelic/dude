@@ -1,4 +1,6 @@
 require_relative 'resolver'
+require_relative '../silo/parentage'
+require_relative '../transcript/silo_registry'
 
 module Dude
   module Local
@@ -11,6 +13,10 @@ module Dude
 
       def path
         @resolver.path
+      end
+
+      def word
+        Dude::Silo::Parentage.new(roster).local_word(@resolver.name)
       end
 
       def writable?
@@ -46,6 +52,10 @@ module Dude
         return if @resolver.name.empty?
 
         "No local for #{@resolver.name}: ask silo to add your row."
+      end
+
+      def roster
+        @roster ||= Dude::Transcript::SiloRegistry.new.tap(&:load).roster
       end
     end
   end

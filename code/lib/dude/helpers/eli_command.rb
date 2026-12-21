@@ -13,7 +13,7 @@ module Dude
 
       def call
         blocks = Selection.new(@words, @registry).blocks
-        check = Dude::Silo::EliCheck.new(blocks)
+        check = Dude::Silo::EliCheck.new(blocks, @registry.roster)
         puts check.lines
         exit 1 if check.failed?
       end

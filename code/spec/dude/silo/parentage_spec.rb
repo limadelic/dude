@@ -171,6 +171,32 @@ describe Dude::Silo::Parentage do
     end
   end
 
+  describe '#local_word' do
+    let(:roster) do
+      super().merge('lark' => { 'dom' => 'lark', 'type' => 'solo' })
+    end
+
+    it 'gives role for the own local of an idol' do
+      expect(sut.local_word('cedar')).to eq('role')
+    end
+
+    it 'gives role for the own local of a core' do
+      expect(sut.local_word('oak')).to eq('role')
+    end
+
+    it 'gives gig for the own local of a solo' do
+      expect(sut.local_word('lark')).to eq('gig')
+    end
+
+    it 'gives nothing for the local of a fork' do
+      expect(sut.local_word('oak ⑂ sprout')).to be_nil
+    end
+
+    it 'gives nothing for the local of a dom clone' do
+      expect(sut.local_word('pine.cedar')).to be_nil
+    end
+  end
+
   describe '#named?' do
     let(:roster) do
       super().merge(

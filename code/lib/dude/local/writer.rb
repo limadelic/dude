@@ -1,4 +1,5 @@
 require 'tempfile'
+require_relative '../eli'
 require_relative 'agents'
 require_relative 'minion'
 require_relative 'runner'
@@ -71,11 +72,7 @@ module Dude
 
       def check(deadline)
         Tempfile.create('hits') do |out|
-          ok = bounded(
-            ['eli', 'local', @block.path],
-            { out: out, err: File::NULL },
-            deadline
-          )
+          ok = bounded(argv, { out: out, err: File::NULL }, deadline)
           out.rewind
           [ok, out.read]
         end
@@ -102,7 +99,11 @@ module Dude
 
       def steps
         "Run `eli rules local` to read the rules. Write the local. " \
-          "Then run `eli local #{@block.path}` until it exits 0."
+          "Then run `#{argv.join(' ')}` until it exits 0."
+      end
+
+      def argv
+        Dude::Eli.argv(@block.path, @block.word)
       end
 
       def minion

@@ -24,6 +24,7 @@ describe Dude::Silo::Report do
   let(:index) { {} }
   let(:text) { '' }
   let(:eli) { Object.new }
+  let(:registry) { Object.new }
   let(:no_local) { 'no local: a session at ~ has no local by rule' }
 
   before do
@@ -38,7 +39,10 @@ describe Dude::Silo::Report do
     end
     stub(File).exist?(anything) { false }
     stub(File).exist?(path) { exists }
-    stub(Dude::Silo::Eli).new(path) { eli }
+    stub(Dude::Transcript::SiloRegistry).new { registry }
+    stub(registry).load
+    stub(registry).roster { {} }
+    stub(Dude::Silo::Eli).new(path, nil) { eli }
     stub(eli).call { 'ok eli' }
   end
 
@@ -205,7 +209,7 @@ describe Dude::Silo::Report do
       end
 
       it 'does not run eli' do
-        dont_allow(Dude::Silo::Eli).new(anything)
+        dont_allow(Dude::Silo::Eli).new(anything, anything)
         sut.call
       end
     end
@@ -214,7 +218,7 @@ describe Dude::Silo::Report do
       let(:path) { "#{Dir.home}/CLAUDE.local.md" }
 
       it 'does not run eli' do
-        dont_allow(Dude::Silo::Eli).new(anything)
+        dont_allow(Dude::Silo::Eli).new(anything, anything)
         sut.call
       end
     end

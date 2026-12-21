@@ -4,8 +4,10 @@ require_relative '../../../lib/dude/silo/eli_check'
 describe Dude::Silo::EliCheck do
   include RR::DSL
 
-  let(:sut) { described_class.new(blocks, agents) }
+  let(:sut) { described_class.new(blocks, roster, agents) }
   let(:agents) { Object.new }
+  let(:roster) { {} }
+  let(:calls) { [] }
   let(:rows) { [] }
   let(:claude) { "#{Dir.home}/.claude" }
   let(:resolved) { Struct.new(:path) }
@@ -28,10 +30,51 @@ describe Dude::Silo::EliCheck do
     end
     stub(File).exist?(anything) { false }
     existing.each { |file| stub(File).exist?(file) { true } }
-    stub(Dude::Eli).check('local', anything) { |_, path| hits.fetch(path, []) }
+    stub(Dude::Eli).check(anything) do |argv|
+      calls << argv
+      hits.fetch(argv.last, [])
+    end
   end
 
   describe '#lines' do
+    context 'when a silo is its own solo' do
+      let(:roster) { { 'moth.gnat' => { 'dom' => 'moth', 'type' => 'solo' } } }
+      let(:blocks) { [['🦋 moth', [['moth.gnat', '  moth.gnat']]]] }
+
+      it 'checks its local with the gig word' do
+        sut.lines
+        expect(calls).to eq([['eli', 'local', 'gig', paths['moth.gnat']]])
+      end
+    end
+
+    context 'when a silo is its own idol' do
+      let(:roster) { { 'moth.gnat' => { 'dom' => 'moth', 'type' => 'idol' } } }
+      let(:blocks) { [['🦋 moth', [['moth.gnat', '  moth.gnat']]]] }
+
+      it 'checks its local with the role word' do
+        sut.lines
+        expect(calls).to eq([['eli', 'local', 'role', paths['moth.gnat']]])
+      end
+    end
+
+    context 'when a fork is checked' do
+      let(:roster) do
+        {
+          'moth.gnat' => { 'dom' => 'moth', 'type' => 'solo' },
+          'moth.gnat ⑂ x' => {
+            'dom' => 'moth', 'parent' => 'moth.gnat', 'fork' => 'x'
+          }
+        }
+      end
+      let(:blocks) { [['🦋 moth', [['moth.gnat ⑂ x', '  moth.gnat ⑂ x']]]] }
+      let(:paths) { { 'moth.gnat ⑂ x' => '/fixture/x/CLAUDE.local.x.md' } }
+
+      it 'checks its local with no word' do
+        sut.lines
+        expect(calls).to eq([['eli', 'local', '/fixture/x/CLAUDE.local.x.md']])
+      end
+    end
+
     context 'when every silo passes' do
       it 'shows only the count' do
         expect(sut.lines).to eq(['0 of 2 fail'])

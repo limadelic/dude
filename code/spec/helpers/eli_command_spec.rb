@@ -10,6 +10,7 @@ describe Dude::Helpers::EliCommand do
   let(:selection) { Object.new }
   let(:blocks) { [['🦋 moth', [['moth.wasp', '  moth.wasp']]]] }
   let(:check) { Object.new }
+  let(:roster) { { 'moth.wasp' => { 'dom' => 'moth', 'type' => 'solo' } } }
   let(:lines) do
     ['🦋 moth', '  moth.wasp', '    local/x has a date', '1 of 2 fail']
   end
@@ -17,7 +18,8 @@ describe Dude::Helpers::EliCommand do
   before do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).blocks { blocks }
-    stub(Dude::Silo::EliCheck).new(blocks) { check }
+    stub(registry).roster { roster }
+    stub(Dude::Silo::EliCheck).new(blocks, roster) { check }
     stub(check).lines { lines }
   end
 

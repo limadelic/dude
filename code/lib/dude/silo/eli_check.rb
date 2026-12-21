@@ -1,17 +1,18 @@
 require_relative '../eli'
 require_relative '../loops/agents'
 require_relative '../local/resolver'
+require_relative 'parentage'
 
 module Dude
   module Silo
     class EliCheck
-      PROFILE = 'local'
       THREADS = 8
       SKIP = :skip
       NONE = :none
 
-      def initialize(blocks, agents = Loops::Agents.new)
+      def initialize(blocks, roster = {}, agents = Loops::Agents.new)
         @blocks = blocks
+        @roster = roster
         @cwds = agents.rows('--all').to_h { |row| [row['name'], row['cwd']] }
       end
 
@@ -43,9 +44,13 @@ module Dude
 
       def check(name)
         path = path_of(name)
-        return Dude::Eli.check(PROFILE, path) if path && File.exist?(path)
+        return Dude::Eli.check(argv(name, path)) if path && File.exist?(path)
 
         name.match?(Local::Resolver::FORK) ? SKIP : NONE
+      end
+
+      def argv(name, path)
+        Dude::Eli.argv(path, Parentage.new(@roster).local_word(name))
       end
 
       def path_of(name)

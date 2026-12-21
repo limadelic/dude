@@ -2,6 +2,7 @@ module Dude
   module Silo
     class Parentage
       MARK = ' ⑂ '
+      LOCAL_WORDS = { 'idol' => 'role', 'core' => 'role', 'solo' => 'gig' }
 
       def initialize(roster)
         @roster = roster
@@ -31,6 +32,10 @@ module Dude
         return idol if idol && kind(owner) == 'idol' && kind(idol) == 'idol'
 
         owner
+      end
+
+      def local_word(name)
+        LOCAL_WORDS[kind(name)] if origin(name) == name
       end
 
       def named?(name, query, forks)
