@@ -26,3 +26,13 @@ Feature: Dude nags
       | (bay.sand) | |
     * > dude dom bay nags
       | exit 0 |
+
+  Scenario: Words after nags go to the waiting and blocked silos, not the idle one
+    * > dude nags hi there
+      | nags: hi there |
+      | sent to bay.reed |
+      | sent to moss.pike |
+      | exit 0 |
+    * these silos got a message
+      | bay.reed | hi there |
+      | moss.pike | hi there |
