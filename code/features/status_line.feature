@@ -17,6 +17,19 @@ Feature: Status line
     And 90% context usage
     Then the "Context" section shows "🧠 █▓▓▓▓▓▓▓░" in red
 
+  Scenario Outline: A new context drops the base of the session
+    Given a context base of 10%
+    And another session has a context base of 50%
+    And 90% context usage
+    When the session starts with source "<source>"
+    Then the "Context" section shows "🧠 ████████░" in red
+    And the base of the other session is still 50
+
+    Examples:
+      | source  |
+      | compact |
+      | clear   |
+
   Scenario Outline: Models section
     Given the <active> model
     And <🐸> haiku at $1, <🎸> sonnet at $3, <🎭> opus at 5$ requests
