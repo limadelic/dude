@@ -294,6 +294,39 @@ describe Dude::Transcript::SiloRegistry do
       expect(sut.removed).to eq(['otter'])
     end
 
+    it 'gives the marked silos as removed rows' do
+      sut.load
+
+      expect(sut.removed_rows.keys).to eq(['otter'])
+    end
+
+    it 'knows the marked silos by their rows' do
+      sut.load
+
+      expect(sut.known_rows.keys).to include('heron', 'otter')
+    end
+
+    context 'when the marked silo is in a removed dom' do
+      let(:marked_data) do
+        {
+          'silos' => {
+            'otter' => {
+              'id' => 'uuid-otter', 'dom' => 'gull', 'removed' => true
+            }
+          },
+          'doms' => {
+            'gull' => { 'label' => '~/dom/gull🐦', 'removed' => true }
+          }
+        }
+      end
+
+      it 'leaves the silo out of the removed rows' do
+        sut.load
+
+        expect(sut.removed_rows).to eq({})
+      end
+    end
+
     context 'when the dom of a silo is removed' do
       let(:marked_data) do
         {
@@ -435,9 +468,9 @@ describe Dude::Transcript::SiloRegistry do
       stub(JSON).load_file(registry_path) { marked_data }
     end
 
-    it 'has the roster names' do
+    it 'has the roster names and the removed names' do
       sut.load
-      expect(sut.known).to eq(['heron'])
+      expect(sut.known).to eq(['heron', 'otter'])
     end
 
     it 'has every silo of the file in the retired view' do

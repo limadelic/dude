@@ -40,7 +40,7 @@ module Dude
         names = blocks(struck: struck).flat_map do |_header, pairs|
           pairs.map(&:first)
         end
-        names | ((@selector.silos & parked_names) - @registry.removed)
+        (names | (@selector.silos & parked_names)) - @registry.removed
       end
 
       def silo_names(every: false)

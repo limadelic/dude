@@ -75,6 +75,22 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
+    context 'when the fork has no id' do
+      let(:names) { ['heron ⑂ kit'] }
+      let(:roster) do
+        {
+          'heron ⑂ kit' => {
+            'dom' => 'plum', 'parent' => 'heron', 'fork' => 'kit'
+          }
+        }
+      end
+
+      it 'marks the fork removed and prints it' do
+        expect { sut.remove }.to output("removed: heron ⑂ kit\n").to_stdout
+        expect(calls).to eq([[:park, nil], [:mark, 'heron ⑂ kit']])
+      end
+    end
+
     context 'when the live silo has no job' do
       let(:names) { %w[otter gull] }
       let(:failing) { Object.new }

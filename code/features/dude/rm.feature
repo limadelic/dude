@@ -1,9 +1,12 @@
 @roster:retired
 Feature: Rm takes silos out, and -rm brings them back
 
-  Scenario: Rm takes the silo out of the lists
+  Scenario: rm shows the silo struck
     * > dude silo otter rm
       | removed: otter |
+      | exit 0 |
+    * > dude silos silo otter
+      | ~otter |
       | exit 0 |
     * > dude dom plum
       | (otter) |

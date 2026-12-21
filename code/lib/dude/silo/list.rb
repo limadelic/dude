@@ -113,10 +113,10 @@ module Dude
 
       def listed(rows, kept)
         roster_kept = @struck ? kept : kept.with(predicates.of_live(rows))
-        @registry.roster.select do |name, data|
-          roster_kept.call(name, data['dom'])
-        end
+        shown.select { |name, data| roster_kept.call(name, data['dom']) }
       end
+
+      def shown = @struck ? @registry.struck_roster : @registry.roster
 
       def roster_rows(dom, rows, kept)
         listed(rows, kept.with(predicates.of_dom(dom))).map do |name, data|
@@ -131,7 +131,7 @@ module Dude
 
       def of(**query) = Keep.new(predicates.call(**query))
 
-      def predicates = @predicates ||= Predicates.new(@registry.roster, lookup)
+      def predicates = @predicates ||= Predicates.new(shown, lookup)
 
       def lookup = @dons ||= Dons.new(@registry)
     end

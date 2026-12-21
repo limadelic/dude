@@ -16,6 +16,7 @@ describe Dude::Silo::List do
   let(:reads) { [] }
   let(:marks) { {} }
   let(:removed) { [] }
+  let(:removed_rows) { {} }
   let(:job_list) { [] }
   let(:doms) do
     [
@@ -60,6 +61,8 @@ describe Dude::Silo::List do
     stub(registry).roster { roster }
     stub(registry).doms { marks }
     stub(registry).removed { removed }
+    stub(registry).removed_rows { removed_rows }
+    stub(registry).struck_roster { roster.merge(removed_rows) }
     stub(store).load { doms }
     stub(jobs).call do
       reads << :read
@@ -928,6 +931,49 @@ describe Dude::Silo::List do
     context 'when a dom name is given' do
       it 'prints only that dom' do
         expect(sut.dons('alpha')).to eq("🐶 \e[9malpha\e[0m")
+      end
+    end
+  end
+
+  describe 'removed silos' do
+    let(:removed) { ['otter', 'heron ⑂ kit'] }
+    let(:removed_rows) do
+      {
+        'otter' => { 'id' => 'o1', 'dom' => 'alpha', 'removed' => true },
+        'heron ⑂ kit' => {
+          'dom' => 'alpha', 'parent' => 'heron', 'fork' => 'kit',
+          'removed' => true
+        }
+      }
+    end
+    let(:view) do
+      described_class.new(agents, store, registry, jobs, struck: true)
+    end
+
+    it 'prints the removed silo struck in the struck view' do
+      expect(view.call.split("\n")).to include("  \e[9motter\e[0m")
+    end
+
+    it 'prints the removed fork with no id struck in the struck view' do
+      expect(view.call(forks: true).split("\n"))
+        .to include("  \e[9mheron ⑂ kit\e[0m")
+    end
+
+    it 'leaves the removed silo out of the plain view' do
+      expect(sut.call).not_to include('otter')
+    end
+
+    context 'when the removed silo is live' do
+      let(:live) do
+        [{ 'name' => 'otter', 'state' => 'idle', 'sessionId' => 's1' }]
+      end
+
+      it 'prints it struck, not as a live row' do
+        expect(view.call.split("\n")).to include("  \e[9motter\e[0m")
+      end
+
+      it 'leaves it out of the plain view' do
+        expect(sut.call).not_to include('otter')
       end
     end
   end

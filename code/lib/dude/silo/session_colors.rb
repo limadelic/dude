@@ -20,7 +20,7 @@ module Dude
       end
 
       def roster_line(name, data, live)
-        return paint(name, live['sessionId']) if live
+        return paint(name, live['sessionId']) if live && !data['removed']
 
         paint(name, data['id'], '9')
       end

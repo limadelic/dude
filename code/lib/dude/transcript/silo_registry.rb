@@ -18,6 +18,7 @@ module Dude
         @roster = {}
         @doms = {}
         @removed = []
+        @removed_rows = {}
       end
 
       def load
@@ -44,8 +45,14 @@ module Dude
         Retired.new(@path).tap(&:load)
       end
 
+      def removed_rows
+        @removed_rows
+      end
+
+      def struck_roster = @roster.merge(@removed_rows)
+
       def known_rows
-        @roster
+        @roster.merge(@removed_rows)
       end
 
       def known
@@ -68,6 +75,7 @@ module Dude
         @all = data.dig('silos') || {}
         @all_doms = data.dig('doms') || {}
         @roster, @removed = views(@all)
+        @removed_rows = removed_silos
         @doms = @all_doms.reject { |_, row| row['removed'] }
       end
 
@@ -77,7 +85,15 @@ module Dude
       end
 
       def gone?(row)
-        row['removed'] || @all_doms.dig(row['dom'], 'removed')
+        row['removed'] || dom_gone?(row)
+      end
+
+      def dom_gone?(row)
+        @all_doms.dig(row['dom'], 'removed')
+      end
+
+      def removed_silos
+        @all.select { |_, row| row['removed'] && !dom_gone?(row) }
       end
 
       class Retired < SiloRegistry
