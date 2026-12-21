@@ -8,6 +8,11 @@ Feature: Off and rm clear the nags and the loops of a set
       | ash.wren |
       | (bay.reed) |
 
+  Scenario: Nags off stops no silo
+    * > dude dom bay nags off
+      | exit 0 |
+    * no claude call was made
+
   Scenario: Rm takes the number that the list of the set shows
     * > dude dom bay nags
       | 1 | bay.reed |

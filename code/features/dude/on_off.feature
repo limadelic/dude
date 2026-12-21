@@ -11,6 +11,15 @@ Feature: On and off start and stop silos
       | otter is off already |
       | exit 0 |
 
+  Scenario: Off keeps the silo plain in the silos list
+    * > dude silo otter off
+      | off: otter |
+      | exit 0 |
+    * > dude silos silo otter
+      | otter |
+      | (~otter) |
+      | exit 0 |
+
   Scenario: On starts a silo that is off
     * > dude silo wren on
       | on: wren |
