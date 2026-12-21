@@ -48,8 +48,8 @@ describe Dude::Dom::ForkCreation do
       sut.call
     end
 
-    it 'prints the made fork with the emoji of its parent' do
-      expect { sut.call }.to output("made: 🍐 fig ⑂ feat\n").to_stdout
+    it 'prints the made fork with no icon' do
+      expect { sut.call }.to output("made: fig ⑂ feat\n").to_stdout
     end
 
     context 'when the name is there already' do

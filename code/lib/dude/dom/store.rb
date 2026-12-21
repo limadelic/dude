@@ -11,8 +11,9 @@ module Dude
       end
 
       def self.icon(name, doms)
-        own = emoji(doms.fetch(name, {}))
-        own.empty? ? emoji(doms.fetch(parent(name), {})) : own
+        return '' if Branch.fork?(name)
+
+        emoji(doms.fetch(name, {}))
       end
 
       def self.header(dom, text)

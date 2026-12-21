@@ -136,9 +136,9 @@ describe Dude::Dom::Store do
         }
       end
 
-      it 'gives the fork the icon of its parent' do
+      it 'gives the fork no icon' do
         expect(sut.load.find { |dom| dom['name'] == 'fig ⑂ feat' }['emoji'])
-          .to eq('🔴')
+          .to eq('')
       end
     end
 
@@ -150,9 +150,9 @@ describe Dude::Dom::Store do
         }
       end
 
-      it 'keeps the icon of the fork' do
+      it 'gives the fork no icon even with its own' do
         expect(sut.load.find { |dom| dom['name'] == 'fig ⑂ feat' }['emoji'])
-          .to eq('🌱')
+          .to eq('')
       end
     end
 

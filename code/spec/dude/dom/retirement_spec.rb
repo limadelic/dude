@@ -51,14 +51,14 @@ describe Dude::Dom::Retirement do
       }
     end
 
-    it 'prints the removed fork with the emoji of its parent' do
+    it 'prints the removed fork with no icon' do
       mock(roster).remove('doms', 'fig ⑂ feat')
-      expect { sut.remove }.to output("removed: 🔴 fig ⑂ feat\n").to_stdout
+      expect { sut.remove }.to output("removed: fig ⑂ feat\n").to_stdout
     end
 
-    it 'prints the restored fork with the emoji of its parent' do
+    it 'prints the restored fork with no icon' do
       mock(roster).restore('doms', 'fig ⑂ feat')
-      expect { sut.restore }.to output("back: 🔴 fig ⑂ feat\n").to_stdout
+      expect { sut.restore }.to output("back: fig ⑂ feat\n").to_stdout
     end
   end
 end

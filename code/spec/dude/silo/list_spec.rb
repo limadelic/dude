@@ -231,7 +231,7 @@ describe Dude::Silo::List do
     context 'when a roster dom is a fork listed before its parent' do
       let(:doms) do
         [
-          { 'name' => 'fig ⑂ feat', 'label' => '🌱 fig ⑂ feat' },
+          { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig ⑂ feat' },
           { 'name' => 'fig', 'label' => '🔴 fig' }
         ]
       end
@@ -250,7 +250,7 @@ describe Dude::Silo::List do
 
       it 'prints the fork right after its parent' do
         expect(sut.call.split("\n"))
-          .to eq(['🔴 fig', '  fig.two', '🌱 fig ⑂ feat', '  fig.one'])
+          .to eq(['🔴 fig', '  fig.two', 'fig ⑂ feat', '  fig.one'])
       end
     end
 
@@ -517,7 +517,7 @@ describe Dude::Silo::List do
   describe 'with a dom and a fork of it from the words' do
     let(:doms) do
       [
-        { 'name' => 'fig ⑂ feat', 'label' => '🌱 fig ⑂ feat' },
+        { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig ⑂ feat' },
         { 'name' => 'fig', 'label' => '🔴 fig' }
       ]
     end
@@ -548,7 +548,7 @@ describe Dude::Silo::List do
 
       it 'prints each row under its own dom header' do
         expect(output.split("\n"))
-          .to eq(['🔴 fig', '  otter ⑂ feat', '🌱 fig ⑂ feat', '  reed ⑂ feat'])
+          .to eq(['🔴 fig', '  otter ⑂ feat', 'fig ⑂ feat', '  reed ⑂ feat'])
       end
 
       it 'leaves out a live session with no dom' do
@@ -561,7 +561,7 @@ describe Dude::Silo::List do
 
       it 'prints each row under its own dom header' do
         expect(output.split("\n"))
-          .to eq(['🔴 fig', '  otter ⑂ feat', '🌱 fig ⑂ feat', '  reed ⑂ feat'])
+          .to eq(['🔴 fig', '  otter ⑂ feat', 'fig ⑂ feat', '  reed ⑂ feat'])
       end
     end
 
@@ -570,7 +570,7 @@ describe Dude::Silo::List do
 
       it 'prints each row under its own dom header' do
         expect(output.split("\n"))
-          .to eq(['🔴 fig', '  otter ⑂ feat', '🌱 fig ⑂ feat', '  reed ⑂ feat'])
+          .to eq(['🔴 fig', '  otter ⑂ feat', 'fig ⑂ feat', '  reed ⑂ feat'])
       end
     end
 

@@ -193,39 +193,70 @@ describe Dude::Dom::List do
       end
     end
 
-    context 'when the parent of a fork is not in the list' do
-      let(:doms) { [{ 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' }] }
+    context 'when the parent of a fork is not shown' do
+      let(:sut) { described_class.new(store, silos, selection) }
+      let(:selection) { Object.new }
+      let(:doms) do
+        [
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' }
+        ]
+      end
       let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
+
+      before do
+        stub(selection).keep?('fig') { false }
+        stub(selection).keep?('fig ⑂ feat') { true }
+      end
 
       it 'prints the parent as a header over the fork' do
         expect(sut.call).to eq("🔴 fig  4\n└─ feat 3")
       end
     end
 
-    context 'when two forks have a parent that is not in the list' do
+    context 'when two forks have a parent that is not shown' do
+      let(:sut) { described_class.new(store, silos, selection) }
+      let(:selection) { Object.new }
       let(:doms) do
         [
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
           { 'name' => 'fig ⑂ dew', 'label' => '~/dom/fig🔴' },
           { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' }
         ]
       end
       let(:counts) { { 'fig' => 4, 'fig ⑂ dew' => 4, 'fig ⑂ feat' => 5 } }
 
+      before do
+        stub(selection).keep?('fig') { false }
+        stub(selection).keep?('fig ⑂ dew') { true }
+        stub(selection).keep?('fig ⑂ feat') { true }
+      end
+
       it 'prints the parent header once' do
         expect(sut.call).to eq("🔴 fig  4\n├─ dew  4\n└─ feat 5")
       end
     end
 
-    context 'when one fork has its parent in the list and one does not' do
+    context 'when one fork has its parent shown and one does not' do
+      let(:sut) { described_class.new(store, silos, selection) }
+      let(:selection) { Object.new }
       let(:doms) do
         [
           { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
           { 'name' => 'fig ⑂ dew', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'elm', 'label' => '~/dom/elm🌳' },
           { 'name' => 'elm ⑂ cut', 'label' => '~/dom/elm🌳' }
         ]
       end
       let(:counts) do
         { 'fig' => 4, 'fig ⑂ dew' => 4, 'elm' => 3, 'elm ⑂ cut' => 3 }
+      end
+
+      before do
+        stub(selection).keep?('fig') { true }
+        stub(selection).keep?('fig ⑂ dew') { true }
+        stub(selection).keep?('elm') { false }
+        stub(selection).keep?('elm ⑂ cut') { true }
       end
 
       it 'prints the orphan fork under a header of its parent' do

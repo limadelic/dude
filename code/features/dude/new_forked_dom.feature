@@ -4,7 +4,7 @@ Feature: New makes a forked dom
   Scenario: The forked dom hangs under its parent
     * in the folder "zulu"
     * > dude new dom plum ⑂ feat
-      | made: 🎳 plum ⑂ feat |
+      | made: plum ⑂ feat |
       | exit 0 |
     * > dude doms
       | exit 0 |

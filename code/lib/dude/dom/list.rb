@@ -43,9 +43,10 @@ module Dude
         parent = Store.parent(dom['name'])
         return [] if parent.nil? || shown?(picked, parent)
 
+        owner = all.find { |entry| entry['name'] == parent }
         header = {
           'name' => parent,
-          'emoji' => Store.emoji(dom),
+          'emoji' => Store.emoji(owner),
           'removed' => removed?(all, parent)
         }
         [header]

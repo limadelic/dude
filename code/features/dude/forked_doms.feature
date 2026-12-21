@@ -106,7 +106,7 @@ Feature: A dom can have forks
       | (reed) |
       | exit 0 |
     * the rows come in this order
-      | 🔴 fig ⑂ feat |
+      | fig ⑂ feat |
       | robin |
       | fig.heron ⑂ feat |
 
@@ -115,7 +115,8 @@ Feature: A dom can have forks
       | unknown dom: fig ⑂ gecko |
       | exit 1 |
 
-  Scenario: The don of a forked dom has the icon of the parent dom
+  Scenario: The don of a forked dom has no icon
     * > dude dons
-      | 🔴 | robin |
-      | 🌳 | lark |
+      | (🔴 robin) |
+      | robin |
+      | 🌳 lark |
