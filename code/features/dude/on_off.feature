@@ -108,4 +108,5 @@ Feature: On and off start and stop silos
     * > dude forks on
       | on: | jay ⑂ dusk |
       | jay ⑂ mist | is on already |
-    * no claude call was made
+    * these claude calls were made
+      | --bg --resume 7f1a2b20-2000-4000-8000-000000002012 |
