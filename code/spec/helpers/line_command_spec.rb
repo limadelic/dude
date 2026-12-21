@@ -4,13 +4,13 @@ require_relative '../../lib/dude/helpers/line_command'
 describe Dude::Helpers::LineCommand do
   include RR::DSL
 
+  let(:sut) { sut_class.new(words, registry) }
   let(:sut_class) do
     Class.new(described_class) do
       const_set(:KEY, 'note')
       const_set(:KINDS, %w[solo])
     end
   end
-  let(:sut) { sut_class.new(words, registry) }
   let(:words) { %w[silos note] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
@@ -53,6 +53,14 @@ describe Dude::Helpers::LineCommand do
 
       it 'prints the line of its origin' do
         expect { sut.call }.to output("wren  tends the yard\n").to_stdout
+      end
+    end
+
+    context 'when only a fork is in the set, unnamed' do
+      let(:names) { ['wren ⑂ sprig'] }
+
+      it 'prints nothing' do
+        expect { sut.call }.to output('').to_stdout
       end
     end
 
