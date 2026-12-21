@@ -265,6 +265,19 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
+    context 'when the silo has no session id' do
+      let(:roster) { { 'otter' => { 'dom' => 'plum' } } }
+
+      it 'restores the roster row, names the silo and exits 1' do
+        expect do
+          expect { sut.restore }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("failed: no session: otter\n").to_stdout
+        expect(calls).to eq([[:mark, 'otter']])
+      end
+    end
+
     context 'when the dom is the only filter' do
       let(:words) { %w[dom plum -rm] }
       let(:retirement) { Object.new }

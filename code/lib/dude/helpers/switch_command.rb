@@ -17,21 +17,22 @@ module Dude
       end
 
       def on
-        results = Targets.new(@words, @registry).call.map do |silo|
-          next Attempt.no_session(silo.name) unless silo.id
-
-          Attempt.call(silo.name) { wake(silo) }
-        end
-        exit 1 if results.include?(false)
+        run(session: true) { |silo| wake(silo) }
       end
 
       private
 
-      def run
+      def run(session: false)
         results = Targets.new(@words, @registry).call.map do |silo|
-          Attempt.call(silo.name) { yield silo }
+          attempt(silo, session) { yield silo }
         end
         exit 1 if results.include?(false)
+      end
+
+      def attempt(silo, session, &block)
+        return Attempt.session(silo.name, silo.id, &block) if session
+
+        Attempt.call(silo.name, &block)
       end
 
       def stop(silo)

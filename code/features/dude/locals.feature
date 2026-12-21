@@ -54,6 +54,21 @@ Feature: The Locals section of a core lists its live forks
       | - fog: $HOME/fig/.claude/silos/otter/CLAUDE.local.fog.md |
       | - kit: $HOME/fig/.claude/silos/otter/CLAUDE.local.kit.md |
 
+  Scenario: -rm of a fork with no session restores its row and makes no claude call
+    * > dude silo otter new fork kit
+      | exit 0 |
+    * > dude silo otter ⑂ kit rm
+      | removed: otter ⑂ kit |
+      | exit 0 |
+    * > dude silo otter ⑂ kit -rm
+      | failed: no session: otter ⑂ kit |
+      | exit 1 |
+    * no claude call was made
+    * the Locals of "fig/.claude/silos/otter/CLAUDE.local.md" are
+      | - dew: $HOME/fig/.claude/silos/otter/CLAUDE.local.dew.md |
+      | - fog: $HOME/fig/.claude/silos/otter/CLAUDE.local.fog.md |
+      | - kit: $HOME/fig/.claude/silos/otter/CLAUDE.local.kit.md |
+
   Scenario: A new fork makes no claude call
     * > dude silo otter new fork kit
       | exit 0 |

@@ -25,7 +25,8 @@ module Dude
         retired = @registry.retired
         targets = pending(retired, every: true)
         dom_row(retired).restore if dom_name
-        run(targets) { |name, id, row| restore_silo(name, id, retired, row) }
+        results = targets.map { |target| restore_silo(*target, retired) }
+        exit 1 if results.include?(false)
       end
 
       private
@@ -47,8 +48,12 @@ module Dude
         Dude::Silo::Roster.new.remove('silos', name)
       end
 
-      def restore_silo(name, id, registry, row)
+      def restore_silo(name, id, row, registry)
         Dude::Silo::Roster.new.restore('silos', name)
+        Attempt.session(name, id) { wake_back(name, id, row, registry) }
+      end
+
+      def wake_back(name, id, row, registry)
         Dude::Silo::Unpark.new(name).call ||
           Dude::Silo::Wake.new(id, folder(registry, row)).call
         puts "back: #{name}"

@@ -11,6 +11,12 @@ module Dude
         false
       end
 
+      def self.session(name, id, &block)
+        return no_session(name) unless id
+
+        call(name, &block)
+      end
+
       def self.no_session(name)
         puts "failed: no session: #{name}"
         false
