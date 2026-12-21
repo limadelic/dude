@@ -3,12 +3,16 @@ name: Cukes
 on:
   push:
     branches: [wip, done]
+  pull_request:
+    types: [closed]
+  delete:
 
 permissions:
   contents: read
 
 jobs:
   cukes:
+    if: github.event_name != 'delete' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     permissions:
       contents: read
