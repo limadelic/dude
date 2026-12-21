@@ -93,11 +93,17 @@ Feature: The Locals section of a core lists its live forks
       | - kit: $HOME/fig/.claude/silos/lark/CLAUDE.local.kit.md |
 
   Scenario: A fork named by silo shows struck in the set print
-    * > dude silos silo lark silo 'lark ⑂ dew' new fork kit
+    * > dude silos silo lark silo lark ⑂ dew new fork kit
       | ~lark ⑂ dew |
       | made: lark ⑂ kit |
       | failed: lark ⑂ dew is a fork |
       | exit 1 |
+
+  Scenario: A silo named without a fork word does not show its gone forks
+    * > dude silos silo lark
+      | lark |
+      | (lark ⑂ dew) |
+      | exit 0 |
 
   Scenario: A new fork of a dom gets a row in each core of the dom
     * > dude dom fig new fork kit

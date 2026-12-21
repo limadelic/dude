@@ -206,7 +206,7 @@ describe Dude::Helpers::Selection do
         end
       end
 
-      it 'prints the gone fork struck' do
+      it 'renders the set struck when a silo is named' do
         expect { sut.call }.to output("rec ⑂ one\n").to_stdout
       end
     end
