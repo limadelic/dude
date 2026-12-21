@@ -59,16 +59,6 @@ describe Dude::Helpers::MeCommand do
       end
     end
 
-    context 'when the verb is whoami' do
-      let(:words) { %w[me whoami] }
-
-      it 'prints the same identity as me' do
-        expect { sut.call }.to output(
-          "wren ⑂ sprig\ndom: fig\nparent: wren\nlocal: #{local}\n"
-        ).to_stdout
-      end
-    end
-
     context 'when the verb is cat' do
       let(:words) { %w[me cat] }
 

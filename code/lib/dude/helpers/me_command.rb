@@ -10,7 +10,7 @@ require_relative 'section_command'
 module Dude
   module Helpers
     class MeCommand
-      WORDS = [*Dude::Local::Body::HEADINGS.keys, 'whoami', 'cat']
+      WORDS = [*Dude::Local::Body::HEADINGS.keys, 'cat']
       SHAPES = [[Set.new(WORDS)], []]
 
       def initialize(words, registry)
@@ -29,7 +29,7 @@ module Dude
 
       def answer
         case verb.first
-        when nil, 'whoami' then whoami
+        when nil then whoami
         when 'cat' then cat
         else section
         end
