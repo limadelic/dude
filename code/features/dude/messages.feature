@@ -84,3 +84,10 @@ Feature: Words after a set are a message to its silos
     * these silos got a message
       | jay ⑂ mist | heron |
       | jay ⑂ wick | heron |
+
+  Scenario: Wake is a message to the silo, not a verb
+    * > dude silo otter wake
+      | sent to otter |
+      | exit 0 |
+    * these silos got a message
+      | otter | wake |
