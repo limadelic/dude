@@ -33,21 +33,26 @@ module Dude
       end
 
       def kept
-        picked = @store.load.select { |dom| @selection.keep?(dom['name']) }
-        shown = picked.flat_map { |dom| [*header(dom, picked), dom] }
+        all = @store.load
+        picked = all.select { |dom| @selection.keep?(dom['name']) }
+        shown = picked.flat_map { |dom| [*header(dom, all, picked), dom] }
         shown.uniq { |dom| dom['name'] }
       end
 
-      def header(dom, picked)
+      def header(dom, all, picked)
         parent = Store.parent(dom['name'])
         return [] if parent.nil? || shown?(picked, parent)
 
         header = {
           'name' => parent,
           'emoji' => Store.emoji(dom),
-          'removed' => dom['removed']
+          'removed' => removed?(all, parent)
         }
         [header]
+      end
+
+      def removed?(all, name)
+        all.any? { |dom| dom['name'] == name && dom['removed'] }
       end
 
       def row(dom, count, doms)

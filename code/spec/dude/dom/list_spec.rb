@@ -67,14 +67,45 @@ describe Dude::Dom::List do
       end
     end
 
-    context 'when the parent of a fork is removed and not in the list' do
+    context 'when the parent of a shown fork is removed and not shown' do
+      let(:sut) { described_class.new(store, silos, selection) }
+      let(:selection) { Object.new }
       let(:doms) do
-        [{ 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴', 'removed' => true }]
+        [
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴', 'removed' => true },
+          { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴', 'removed' => true }
+        ]
       end
       let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
 
+      before do
+        stub(selection).keep?('fig') { false }
+        stub(selection).keep?('fig ⑂ feat') { true }
+      end
+
       it 'prints the parent header struck' do
         expect(sut.call).to eq("\e[9m🔴 fig  4\e[0m\n\e[9m└─ feat 3\e[0m")
+      end
+    end
+
+    context 'when a removed fork has a live parent that is not shown' do
+      let(:sut) { described_class.new(store, silos, selection) }
+      let(:selection) { Object.new }
+      let(:doms) do
+        [
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴', 'removed' => true }
+        ]
+      end
+      let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
+
+      before do
+        stub(selection).keep?('fig') { false }
+        stub(selection).keep?('fig ⑂ feat') { true }
+      end
+
+      it 'prints the parent header plain and the fork struck' do
+        expect(sut.call).to eq("🔴 fig  4\n\e[9m└─ feat 3\e[0m")
       end
     end
 

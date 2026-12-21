@@ -64,6 +64,15 @@ Feature: A dom can have forks
       └─ feat 1
       """
 
+  Scenario: A removed fork strikes only itself under its live parent
+    * > dude dom "fig ⑂ feat" rm
+      | exit 0 |
+    * > dude doms fork feat
+      | exit 0 |
+      | (~🔴 fig) |
+      | 🔴 fig  3 |
+      | ~└─ feat |
+
   Scenario: A dom glob before forks prints the same tree as the glob alone
     * > dude doms fig* forks
       | exit 0 |
