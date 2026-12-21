@@ -26,11 +26,49 @@ Feature: Me tells a silo who it is and prints its own section
       - water the sprouts
       """
 
+  Scenario: Whoami says the same as me
+    * I am lark ⑂ sprig
+    * > dude me whoami
+      | lark ⑂ sprig |  |
+      | dom: | fig |
+      | parent: | lark |
+      | local: | fig/.claude/silos/lark/CLAUDE.local.sprig.md |
+      | exit 0 |  |
+
+  Scenario: Cat prints the whole local of the caller
+    * I am lark ⑂ sprig
+    * > dude me cat
+    * the screen shows
+      """
+      # sprig
+
+      ## Rules
+
+      - keep the sprouts damp
+
+      ## Todo
+
+      - water the sprouts
+      """
+
   Scenario: A caller with no row is told to ask for one
     * I am moth
     * > dude me
       | No local for moth: ask silo to add your row. |  |
       | exit 1 |  |
+
+  Scenario: A caller with no row gets the same line from cat
+    * I am moth
+    * > dude me cat
+      | No local for moth: ask silo to add your row. |  |
+      | exit 1 |  |
+
+  Scenario: After a set cat is a message to the silo
+    * > dude dom fig fork sprig cat
+      | sent to lark ⑂ sprig |  |
+      | exit 0 |  |
+    * these silos got a message
+      | lark ⑂ sprig | cat |
 
   Scenario: Without a session me fails
     * > dude me

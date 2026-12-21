@@ -3,13 +3,15 @@ require_relative '../local/block'
 require_relative '../local/body'
 require_relative '../local/resolver'
 require_relative '../local/session'
+require_relative '../local/text'
 require_relative '../silo/parentage'
 require_relative 'section_command'
 
 module Dude
   module Helpers
     class MeCommand
-      SHAPES = [[Set.new(Dude::Local::Body::HEADINGS.keys)], []]
+      WORDS = [*Dude::Local::Body::HEADINGS.keys, 'whoami', 'cat']
+      SHAPES = [[Set.new(WORDS)], []]
 
       def initialize(words, registry)
         @words = words
@@ -20,10 +22,18 @@ module Dude
         abort 'failed: no session' unless name
         abort Dude::Local::Block.missing(name) unless row && path
 
-        verb.empty? ? whoami : section
+        answer
       end
 
       private
+
+      def answer
+        case verb.first
+        when nil, 'whoami' then whoami
+        when 'cat' then cat
+        else section
+        end
+      end
 
       def name
         @name ||= session.name
@@ -49,6 +59,8 @@ module Dude
         puts "parent: #{parent}" if parent
         puts "local: #{path}"
       end
+
+      def cat = print(Dude::Local::Text.read(path))
 
       def parent = Dude::Silo::Parentage.new(roster).parent(name)
 

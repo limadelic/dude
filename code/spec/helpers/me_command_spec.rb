@@ -51,6 +51,25 @@ describe Dude::Helpers::MeCommand do
       end
     end
 
+    context 'when the verb is whoami' do
+      let(:words) { %w[me whoami] }
+
+      it 'prints the same identity as me' do
+        expect { sut.call }.to output(
+          "wren ⑂ sprig\ndom: fig\nparent: wren\nlocal: #{local}\n"
+        ).to_stdout
+      end
+    end
+
+    context 'when the verb is cat' do
+      let(:words) { %w[me cat] }
+
+      it 'prints the whole local of the caller' do
+        mock(Dude::Local::Text).read(local) { "# sprig\n\n## Todo\n" }
+        expect { sut.call }.to output("# sprig\n\n## Todo\n").to_stdout
+      end
+    end
+
     context 'when the verb is a section' do
       let(:words) { %w[me todo] }
       let(:section) { Object.new }
