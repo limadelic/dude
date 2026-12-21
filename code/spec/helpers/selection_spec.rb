@@ -13,6 +13,7 @@ describe Dude::Helpers::Selection do
   let(:registry) { Object.new }
   let(:store) { Object.new }
   let(:agents) { Object.new }
+  let(:parked) { Object.new }
   let(:renderer) { Object.new }
   let(:silo_list) { Object.new }
   let(:listing) { '' }
@@ -39,6 +40,8 @@ describe Dude::Helpers::Selection do
     stub(Dude::Dom::Store).new { store }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
+    stub(Dude::Silo::Parked).new { parked }
+    stub(parked).read { {} }
     stub(renderer).new { silo_list }
     stub(silo_list).call { listing }
     stub(nags).names { waiting.map(&:first) }
@@ -392,6 +395,19 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[silo otter] }
 
       before { stub(registry).known { ['otter'] } }
+
+      it 'takes the silo as a known name' do
+        dont_allow(Dude::Silo::Exact).abort_missing
+        expect { sut.call }.to output("0 silos\n").to_stdout
+      end
+    end
+
+    context 'when the registry has no silo but the parked store does' do
+      let(:words) { %w[silo otter] }
+
+      before do
+        stub(parked).read { { 'otter' => { 'id' => 'a1', 'cwd' => '/x' } } }
+      end
 
       it 'takes the silo as a known name' do
         dont_allow(Dude::Silo::Exact).abort_missing

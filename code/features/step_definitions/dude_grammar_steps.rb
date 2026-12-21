@@ -63,7 +63,7 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
 end
 
 HOME_ROSTERS = %w[
-  folders linked stops checked moving retired switched sorting renaming
+  folders linked stops checked moving retired switched sorting renaming parked
 ]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
