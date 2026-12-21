@@ -35,13 +35,17 @@ module Dude
       end
 
       def attempt(file, rows, hits, deadline)
-        return false unless run(file, input(rows, hits), deadline)
+        return give_up(hits) unless run(file, input(rows, hits), deadline)
 
         ok, found = check(deadline)
         return true if ok
         return report(found) unless clock < deadline
 
         attempt(file, rows, found, deadline)
+      end
+
+      def give_up(hits)
+        hits.empty? ? false : report(hits)
       end
 
       def run(file, text, deadline)

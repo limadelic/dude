@@ -147,8 +147,25 @@ describe Dude::Local::Writer do
 
       it 'prints the hits to stderr in one line' do
         expect { sut.call }.to output(
-          "local: eli failed: #{hits.split("\n").join('; ')}\n"
+          "local: eli failed: local/shape row is under no section; " \
+          "local/linelen over 200 characters\n"
         ).to_stderr
+      end
+    end
+
+    context 'when a retry run fails' do
+      let(:results) { [true, false, false] }
+
+      it 'prints the last hits to stderr' do
+        expect { sut.call }.to output(
+          "local: eli failed: local/shape row is under no section; " \
+          "local/linelen over 200 characters\n"
+        ).to_stderr
+      end
+
+      it 'gives false and runs no more' do
+        expect(sut.call).to be(false)
+        expect(runs.size).to eq(3)
       end
     end
 
