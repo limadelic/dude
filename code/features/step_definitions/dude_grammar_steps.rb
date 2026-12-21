@@ -113,3 +113,16 @@ Then(/^no silo got a message$/) do
   actual = File.exist?(log) ? File.read(log) : ''
   raise "messages were #{actual.inspect}" unless actual.empty?
 end
+
+Then(/^these claude calls were made$/) do |table|
+  expected = table.raw.map { |line, *| "#{line}\n" }.join
+  log = File.join(@bin, 'claude.log')
+  actual = File.exist?(log) ? File.read(log) : ''
+  raise "claude calls were #{actual.inspect}" unless actual == expected
+end
+
+Then(/^no claude call was made$/) do
+  log = File.join(@bin, 'claude.log')
+  actual = File.exist?(log) ? File.read(log) : ''
+  raise "claude calls were #{actual.inspect}" unless actual.empty?
+end

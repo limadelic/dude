@@ -22,7 +22,7 @@ describe Dude::Helpers::SwitchCommand do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
     stub(targets).call { silos }
     stub(registry).doms { doms }
-    stub(Dude::Silo::Stop).new do |id|
+    stub(Dude::Silo::Park).new do |_name, id|
       stopper = Object.new
       stub(stopper).call do |&block|
         block&.call if stopped
@@ -46,6 +46,14 @@ describe Dude::Helpers::SwitchCommand do
 
       it 'says it is off already' do
         expect { sut.off }.to output("otter is off already\n").to_stdout
+      end
+    end
+
+    context 'when the silo is busy' do
+      let(:stopped) { :busy }
+
+      it 'says it is busy and does not exit' do
+        expect { sut.off }.to output("otter is busy\n").to_stdout
       end
     end
 
@@ -89,7 +97,7 @@ describe Dude::Helpers::SwitchCommand do
       let(:caller_id) { 'g1' }
 
       before do
-        stub(Dude::Silo::Stop).new('g1') { failing }
+        stub(Dude::Silo::Park).new('gull', 'g1') { failing }
         stub(failing).call { raise Dude::Silo::Claude::Failed, 'no job' }
       end
 
@@ -111,7 +119,7 @@ describe Dude::Helpers::SwitchCommand do
       end
 
       before do
-        stub(Dude::Silo::Stop).new('g1') { calls << [:stop, 'g1'] && failing }
+        stub(Dude::Silo::Park).new('gull', 'g1') { calls << [:stop, 'g1'] && failing }
         stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
       end
 

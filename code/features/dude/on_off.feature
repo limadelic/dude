@@ -35,13 +35,19 @@ Feature: On and off start and stop silos
       | on: elm.reed |
       | exit 0 |
 
-  Scenario: Off stops a busy silo too, and on brings it back
+  Scenario: Off skips a busy silo
     * > dude silo heron off
-      | off: heron |
+      | heron is busy |
       | exit 0 |
-    * > dude silo heron on
-      | on: heron |
+    * no claude call was made
+
+  Scenario: Off saves the silo, then stops it and removes its job
+    * > dude silo otter off
+      | off: otter |
       | exit 0 |
+    * these claude calls were made
+      | stop 7f1a2b20 |
+      | rm 7f1a2b20 |
 
   Scenario: A silo that does not stop fails, and the others stop
     * > dude silo gull silo otter off

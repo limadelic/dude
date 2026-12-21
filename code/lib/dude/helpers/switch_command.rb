@@ -1,4 +1,4 @@
-require_relative '../silo/stop'
+require_relative '../silo/park'
 require_relative '../silo/wake'
 require_relative 'attempt'
 require_relative 'targets'
@@ -29,12 +29,17 @@ module Dude
       end
 
       def stop(silo)
-        done = Dude::Silo::Stop.new(silo.id).call do
-          announce(silo) if caller?(silo)
-        end
+        done = park(silo)
         return puts("#{silo.name} is off already") unless done
+        return puts("#{silo.name} is busy") if done == :busy
 
         puts "off: #{silo.name}" unless caller?(silo)
+      end
+
+      def park(silo)
+        Dude::Silo::Park.new(silo.name, silo.id).call do
+          announce(silo) if caller?(silo)
+        end
       end
 
       def announce(silo)
