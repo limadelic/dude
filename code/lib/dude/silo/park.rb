@@ -22,10 +22,20 @@ module Dude
 
       private
 
+      def live
+        super || stopped
+      end
+
+      def stopped
+        Loops::Agents.new.rows('--all').find do |row|
+          row['sessionId'] == @session && row['state'] == 'done'
+        end
+      end
+
       def park(row)
         yield if block_given?
         @parked.save(@name, row['sessionId'], row['cwd'])
-        Claude.run('stop', row['id'])
+        Claude.run('stop', row['id']) unless row['state'] == 'done'
         Claude.run('rm', row['id'])
         true
       end

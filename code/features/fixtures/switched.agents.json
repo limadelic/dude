@@ -79,5 +79,15 @@
     "sessionId": "7f1a2b20-2000-4000-8000-000000002009",
     "startedAt": 1796000000000,
     "cwd": "$HOME/oak/.claude/silos/jay"
+  },
+  {
+    "id": "7f1a2b29",
+    "name": "tern",
+    "state": "done",
+    "status": "done",
+    "pid": null,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002010",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum"
   }
 ]

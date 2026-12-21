@@ -1,5 +1,5 @@
 @roster:switched
-Feature: On brings back a live silo that the roster does not know
+Feature: On brings back a parked silo that the roster does not know
 
   Scenario: On resumes a parked silo that has no roster entry
     Given the parked silo "wick" is in off.json with id "7f1a2b30-2000-4000-8000-000000002030"

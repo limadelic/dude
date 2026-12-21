@@ -20,6 +20,10 @@ describe Dude::Silo::Park do
       }
     ]
   end
+  let(:row) do
+    { 'name' => 'robin', 'sessionId' => session, 'id' => job, 'cwd' => cwd }
+  end
+  let(:all) { live }
   let(:unset) do
     {
       'ANTHROPIC_MODEL' => nil,
@@ -39,6 +43,9 @@ describe Dude::Silo::Park do
     stub(File).rename { |from, to| files[to] = files.delete(from) }
     stub(Open3).capture2('claude', 'agents', '--json') do
       [JSON.generate(live), status]
+    end
+    stub(Open3).capture2('claude', 'agents', '--all', '--json') do
+      [JSON.generate(all), status]
     end
     stub(Open3).capture2e(unset, 'claude', 'stop', job, chdir: '.') do
       calls << [:stop, files.key?(path)]
@@ -75,6 +82,29 @@ describe Dude::Silo::Park do
       dont_allow(Open3).capture2e
       expect(sut.call).to eq(:busy)
       expect(files).to be_empty
+    end
+  end
+
+  context 'when the session is done' do
+    let(:live) { [] }
+    let(:all) { [row.merge('state' => 'done')] }
+
+    it 'saves the row and removes the job, without stopping it' do
+      expect(sut.call).to be(true)
+      expect(calls).to eq([[:rm]])
+      expect(parked.read).to eq(
+        'robin' => { 'id' => session, 'cwd' => cwd }
+      )
+    end
+  end
+
+  context 'when the session is idle but not live' do
+    let(:live) { [] }
+    let(:all) { [row.merge('state' => 'idle')] }
+
+    it 'does nothing' do
+      dont_allow(Open3).capture2e
+      expect(sut.call).to be_nil
     end
   end
 
