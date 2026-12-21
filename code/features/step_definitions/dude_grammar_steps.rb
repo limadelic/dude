@@ -5,6 +5,7 @@ require_relative '../support/dude_grammar'
 require_relative '../support/folder_run'
 require_relative '../support/home_check'
 require_relative '../support/history_check'
+require_relative '../support/locals_check'
 require_relative '../support/number_check'
 require_relative '../support/order_check'
 require_relative '../support/place_check'
@@ -22,6 +23,7 @@ World(SentenceCheck)
 World(FolderRun)
 World(HomeCheck)
 World(HistoryCheck)
+World(LocalsCheck)
 
 Given(/^the sessions are saved$/) do
   remember_sessions
@@ -65,7 +67,7 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
 end
 
 HOME_ROSTERS = %w[
-  folders linked stops checked moving retired switched sorting renaming
+  folders linked stops checked moving retired switched sorting renaming locals
 ]
 
 Given(
@@ -93,6 +95,14 @@ end
 
 Then(/^the session of "([^"]+)" is in the folder "([^"]+)"$/) do |name, folder|
   in_folder(name, folder)
+end
+
+Then(/^the Locals of "([^"]+)" are$/) do |path, table|
+  locals_check(path, table)
+end
+
+Then(/^the file "([^"]+)" has no Locals section$/) do |path|
+  locals_absent_check(path)
 end
 
 Then(/^these files are in the home$/) do |table|

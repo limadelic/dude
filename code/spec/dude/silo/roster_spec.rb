@@ -34,6 +34,59 @@ describe Dude::Silo::Roster do
     stub(File).rename { |from, to| files[to] = files.delete(from) }
   end
 
+  describe 'Locals of the cores' do
+    let(:regenerated) { [] }
+    let(:locals) { Struct.new(:call).new(nil) }
+    let(:data) do
+      {
+        'silos' => {
+          'otter' => { 'id' => 'o1', 'type' => 'core' },
+          'otter ⑂ dew' => {
+            'id' => 'o2', 'fork' => 'dew', 'parent' => 'otter'
+          },
+          'oak' => { 'id' => 'o3' }
+        },
+        'doms' => {}
+      }
+    end
+
+    before do
+      stub(Dude::Local::Locals).new do |core, _silos|
+        regenerated << core
+        locals
+      end
+    end
+
+    it 'regenerates the core of a removed fork' do
+      sut.remove('silos', 'otter ⑂ dew')
+      expect(regenerated).to eq(['otter'])
+    end
+
+    it 'regenerates the core of a restored fork' do
+      fork = data['silos']['otter ⑂ dew'].merge('removed' => true)
+      files[path] = JSON.pretty_generate(
+        data.merge('silos' => data['silos'].merge('otter ⑂ dew' => fork))
+      )
+      sut.restore('silos', 'otter ⑂ dew')
+      expect(regenerated).to eq(['otter'])
+    end
+
+    it 'regenerates nothing for a row with no core' do
+      sut.remove('silos', 'oak')
+      expect(regenerated).to eq([])
+    end
+
+    it 'regenerates the core of a renamed fork' do
+      sut.rename({ 'otter ⑂ dew' => 'wren ⑂ dew' }, {})
+      expect(regenerated).to eq(['otter'])
+    end
+
+    it 'regenerates the old and the new core when a core is renamed' do
+      sut.rename({ 'otter' => 'wren', 'otter ⑂ dew' => 'wren ⑂ dew' }, {})
+      expect(regenerated).to eq(['otter', 'wren'])
+    end
+  end
+
   describe 'add' do
     it 'puts the new row last and keeps the other rows as they were' do
       sut.add('silos', 'otter', { 'id' => 'ot1' })

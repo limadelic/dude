@@ -13,6 +13,10 @@ module Dude
 
       def self.silo(name) = name.sub(FORK, '').split('.').last.to_s
 
+      def self.fork_path(folder, fork)
+        File.join(folder, "CLAUDE.local.#{fork}.md")
+      end
+
       def initialize(input, claude)
         @input = input
         @claude = claude
@@ -115,7 +119,7 @@ module Dude
       end
 
       def fork_local
-        File.join(parent, "CLAUDE.local.#{fork}.md") if parent
+        Resolver.fork_path(parent, fork) if parent
       end
 
       def idol_local
