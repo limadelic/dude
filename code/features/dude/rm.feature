@@ -48,12 +48,22 @@ Feature: Rm takes silos out, and -rm brings them back
       | (dew) |
       | (mist) |
 
-  Scenario: Rm after a dom takes out the silos of that dom
+  Scenario: Rm after a dom shows the silos of that dom struck
     * > dude dom elm rm
       | removed: elm.fern |
       | exit 0 |
     * > dude silos
-      | (elm.fern) |
+      | ~elm |
+      | ~elm.fern |
+      | heron |
+
+  Scenario: -rm on the dom shows its silos plain again
+    * > dude dom elm rm
+    * > dude dom elm -rm
+      | back: 🌳 elm |
+      | exit 0 |
+    * > dude silos
+      | elm.fern |
       | heron |
 
   Scenario: An unknown name fails

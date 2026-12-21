@@ -5,8 +5,8 @@ Feature: A removed dom takes its forks out of the lists, and -rm brings them bac
     * > dude dom plum rm
       | exit 0 |
     * > dude forks
-      | (plum.finch ⑂ tern) |
-      | (plum.wren ⑂ moth) |
+      | ~plum.finch ⑂ tern |
+      | ~plum.wren ⑂ moth |
     * > dude dom plum -rm
       | exit 0 |
     * > dude forks

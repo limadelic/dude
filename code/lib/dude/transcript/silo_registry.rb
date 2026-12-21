@@ -44,12 +44,16 @@ module Dude
         Retired.new(@path).tap(&:load)
       end
 
+      def all_doms
+        @all_doms
+      end
+
       def plain_roster
-        @roster.merge(shown_removed.reject { |_, row| row['fork'] })
+        @roster.merge(@removed_rows.reject { |_, row| row['fork'] })
       end
 
       def known_rows
-        @roster.merge(shown_removed)
+        @roster.merge(@removed_rows)
       end
 
       def known
@@ -79,8 +83,6 @@ module Dude
         gone, kept = silos.partition { |_, row| gone?(row) }
         [kept.to_h, gone.to_h]
       end
-
-      def shown_removed = @removed_rows.reject { |_, row| dom_gone?(row) }
 
       def gone?(row)
         row['removed'] || dom_gone?(row)

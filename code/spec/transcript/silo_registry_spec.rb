@@ -348,10 +348,16 @@ describe Dude::Transcript::SiloRegistry do
         }
       end
 
-      it 'leaves the silo out of the known rows' do
+      it 'keeps the silo in the known rows' do
         sut.load
 
-        expect(sut.known_rows).to eq({})
+        expect(sut.known_rows.keys).to eq(['otter'])
+      end
+
+      it 'shows the silo in the plain roster' do
+        sut.load
+
+        expect(sut.plain_roster.keys).to eq(['otter'])
       end
     end
 
@@ -382,6 +388,13 @@ describe Dude::Transcript::SiloRegistry do
         sut.load
 
         expect(sut.removed).to eq(['fern', 'otter'])
+      end
+
+      it 'shows the silo of the removed dom in the plain roster' do
+        sut.load
+
+        expect(sut.plain_roster.keys)
+          .to contain_exactly('heron', 'fern', 'otter')
       end
     end
 

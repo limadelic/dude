@@ -216,6 +216,7 @@ describe Dude::Helpers::Cli do
     before do
       stub(Dude::Helpers).registry { registry }
       stub(registry).doms { {} }
+      stub(registry).all_doms { {} }
       stub(registry).roster { roster }
       stub(registry).plain_roster { roster }
       stub(registry).removed { [] }

@@ -15,6 +15,7 @@ describe Dude::Silo::List do
   let(:don_name) { nil }
   let(:reads) { [] }
   let(:marks) { {} }
+  let(:all_doms) { marks }
   let(:removed) { [] }
   let(:removed_rows) { {} }
   let(:job_list) { [] }
@@ -60,6 +61,7 @@ describe Dude::Silo::List do
   before do
     stub(registry).roster { roster }
     stub(registry).doms { marks }
+    stub(registry).all_doms { all_doms }
     stub(registry).removed { removed }
     stub(registry).known_rows { roster.merge(removed_rows) }
     stub(registry).plain_roster do
@@ -963,6 +965,21 @@ describe Dude::Silo::List do
 
     it 'prints the removed silo struck in the plain view' do
       expect(sut.call.split("\n")).to include("  \e[9motter\e[0m")
+    end
+
+    context 'when the dom of a removed silo is removed' do
+      let(:all_doms) { { 'gull' => { 'label' => '~/dom/gull🐦' } } }
+      let(:removed_rows) do
+        { 'kite' => { 'id' => 'k1', 'dom' => 'gull', 'removed' => true } }
+      end
+
+      it 'prints the dom block with its label' do
+        expect(sut.call.split("\n")).to include('🐦 gull')
+      end
+
+      it 'prints its silo struck in the plain view' do
+        expect(sut.call.split("\n")).to include("  \e[9mkite\e[0m")
+      end
     end
 
     it 'leaves the removed fork out of the plain view' do

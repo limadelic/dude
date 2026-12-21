@@ -77,7 +77,9 @@ module Dude
       end
 
       def dom_blocks(doms, rows, placed, kept)
-        byname = doms.to_h { |dom| [dom['name'], dom] }
+        byname = @registry.all_doms
+          .to_h { |name, row| [name, row.merge('name' => name)] }
+          .merge(doms.to_h { |dom| [dom['name'], dom] })
         dom_order(doms, placed, kept, rows).flat_map do |name|
           dom = byname.fetch(name, { 'name' => name })
           dom_block(dom, rows, placed, kept)
