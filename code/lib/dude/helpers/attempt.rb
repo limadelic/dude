@@ -17,6 +17,10 @@ module Dude
         call(name, &block)
       end
 
+      def self.found(name, found)
+        found ? true : no_session(name)
+      end
+
       def self.no_session(name)
         puts "failed: no session: #{name}"
         false

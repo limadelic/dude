@@ -18,18 +18,22 @@ module Dude
       def remove
         targets = pending(@registry)
         dom_row(@registry).remove if dom_name
-        run(targets) { |name, id| remove_silo(name, id) }
+        run(targets) { |name, id, _row| remove_silo(name, id) }
       end
 
       def restore
         retired = @registry.retired
         targets = pending(retired, every: true)
-        dom_row(retired).restore if dom_name
-        results = targets.map { |target| restore_silo(*target, retired) }
-        exit 1 if results.include?(false)
+        unmark_all(targets, retired)
+        run(targets, session: true) { |*target| wake_back(*target, retired) }
       end
 
       private
+
+      def unmark_all(targets, retired)
+        dom_row(retired).restore if dom_name
+        targets.each { |name, _id, _row| unmark(name) }
+      end
 
       def remove_silo(name, id)
         park(name, id)
@@ -48,9 +52,8 @@ module Dude
         Dude::Silo::Roster.new.remove('silos', name)
       end
 
-      def restore_silo(name, id, row, registry)
+      def unmark(name)
         Dude::Silo::Roster.new.restore('silos', name)
-        Attempt.session(name, id) { wake_back(name, id, row, registry) }
       end
 
       def wake_back(name, id, row, registry)
@@ -73,11 +76,17 @@ module Dude
         terms.first if terms.one? && !terms.first.minus?
       end
 
-      def run(targets)
+      def run(targets, session: false)
         results = targets.map do |name, id, row|
-          Attempt.call(name) { yield name, id, row }
+          attempt(name, id, session) { yield name, id, row }
         end
         exit 1 if results.include?(false)
+      end
+
+      def attempt(name, id, session, &block)
+        return Attempt.session(name, id, &block) if session
+
+        Attempt.call(name, &block)
       end
 
       def pending(registry, every: false)

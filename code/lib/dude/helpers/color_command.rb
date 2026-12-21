@@ -31,9 +31,8 @@ module Dude
       private
 
       def paint(silo)
-        return true if Dude::Silo::Paint.new(silo.id, @color).call
-
-        Attempt.no_session(silo.name)
+        painted = silo.id && Dude::Silo::Paint.new(silo.id, @color).call
+        Attempt.found(silo.name, painted)
       end
     end
   end
