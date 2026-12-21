@@ -117,6 +117,37 @@ describe Dude::Silo::Parentage do
     end
   end
 
+  describe '#origin' do
+    let(:roster) do
+      super().merge(
+        'pine.cedar' => { 'dom' => 'pine', 'type' => 'idol' },
+        'pine.cedar ⑂ bud' => {
+          'dom' => 'pine', 'parent' => 'pine.cedar', 'fork' => 'bud'
+        }
+      )
+    end
+
+    it 'gives the silo itself' do
+      expect(sut.origin('oak')).to eq('oak')
+    end
+
+    it 'gives the core of a fork of a core' do
+      expect(sut.origin('oak ⑂ sprout')).to eq('oak')
+    end
+
+    it 'gives the idol of a dom clone' do
+      expect(sut.origin('pine.cedar')).to eq('cedar')
+    end
+
+    it 'gives the idol of a fork of a dom clone' do
+      expect(sut.origin('pine.cedar ⑂ bud')).to eq('cedar')
+    end
+
+    it 'gives the parent of a fork with a dotted name' do
+      expect(sut.origin('cedar.kin')).to eq('cedar')
+    end
+  end
+
   describe '#kind' do
     it 'gives the type of a silo' do
       expect(sut.kind('cedar')).to eq('idol')

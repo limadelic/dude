@@ -25,6 +25,14 @@ module Dude
         @roster.dig(parent(name) || name, 'type')
       end
 
+      def origin(name)
+        owner = parent(name) || name
+        idol = role(owner)
+        return idol if idol && idol?(owner) && idol?(idol)
+
+        owner
+      end
+
       def named?(name, query, forks)
         owner = parent(name) || name
         fork?(name) == forks &&
@@ -32,6 +40,8 @@ module Dude
       end
 
       private
+
+      def idol?(name) = @roster.dig(name, 'type') == 'idol'
 
       def idol_role(name, owner, query, forks)
         role(owner) if kind(name) == 'idol' && (forks || kind(query) != 'idol')

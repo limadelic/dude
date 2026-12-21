@@ -70,6 +70,7 @@ end
 
 HOME_ROSTERS = %w[
   folders linked stops checked moving retired switched sorting renaming locals
+  roled
 ]
 
 Given(

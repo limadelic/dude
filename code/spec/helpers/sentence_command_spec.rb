@@ -11,6 +11,7 @@ require_relative '../../lib/dude/helpers/move_command'
 require_relative '../../lib/dude/helpers/new_command'
 require_relative '../../lib/dude/helpers/show_command'
 require_relative '../../lib/dude/helpers/message_command'
+require_relative '../../lib/dude/helpers/role_command'
 require_relative 'usage_examples'
 
 ROUTES = {
@@ -24,7 +25,8 @@ ROUTES = {
   'mv' => Dude::Helpers::MoveCommand,
   'new' => Dude::Helpers::NewCommand,
   'list' => Dude::Helpers::ShowCommand,
-  'message' => Dude::Helpers::MessageCommand
+  'message' => Dude::Helpers::MessageCommand,
+  'role' => Dude::Helpers::RoleCommand
 }.freeze
 
 SAMPLES = {
