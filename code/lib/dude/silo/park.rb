@@ -28,14 +28,14 @@ module Dude
 
       def stopped
         Loops::Agents.new.rows('--all').find do |row|
-          row['sessionId'] == @session && row['state'] == 'done'
+          row['sessionId'] == @session && row['state'] == 'stopped'
         end
       end
 
       def park(row)
         yield if block_given?
         @parked.save(@name, row['sessionId'], row['cwd'])
-        Claude.run('stop', row['id']) unless row['state'] == 'done'
+        Claude.run('stop', row['id']) unless row['state'] == 'stopped'
         Claude.run('rm', row['id'])
         true
       end

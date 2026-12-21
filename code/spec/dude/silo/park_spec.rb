@@ -85,9 +85,9 @@ describe Dude::Silo::Park do
     end
   end
 
-  context 'when the session is done' do
+  context 'when the session is stopped' do
     let(:live) { [] }
-    let(:all) { [row.merge('state' => 'done')] }
+    let(:all) { [row.merge('state' => 'stopped')] }
 
     it 'saves the row and removes the job, without stopping it' do
       expect(sut.call).to be(true)
@@ -95,6 +95,15 @@ describe Dude::Silo::Park do
       expect(parked.read).to eq(
         'robin' => { 'id' => session, 'cwd' => cwd }
       )
+    end
+  end
+
+  context 'when the live session is done' do
+    let(:state) { 'done' }
+
+    it 'stops it, then removes it' do
+      expect(sut.call).to be(true)
+      expect(calls).to eq([[:stop, true], [:rm]])
     end
   end
 

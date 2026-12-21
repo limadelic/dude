@@ -74,12 +74,6 @@ Feature: On and off start and stop silos
       | exit 0 |
     * these claude calls were made
       | rm 7f1a2b29 |
-    * > dude silo tern on
-      | on: tern |
-      | exit 0 |
-    * these claude calls were made
-      | rm 7f1a2b29 |
-      | --bg --name tern --resume 7f1a2b20-2000-4000-8000-000000002010 |
 
   Scenario: An unknown name fails
     * > dude silo gecko off

@@ -13,12 +13,12 @@ Feature: Words after a set are a message to its silos
       | elm.reed | please push your work |
 
   Scenario: A silo that is off gets no message and stays off
-    * > dude silo wren hi there
-      | wren is off |
+    * > dude silo finch hi there
+      | finch is off |
       | exit 0 |
     * no silo got a message
-    * > dude silo wren off
-      | wren is off already |
+    * > dude silo finch off
+      | finch is off already |
 
   Scenario: When one silo does not get it, the others do
     * > dude silo gull silo heron hi there
