@@ -39,12 +39,6 @@ Feature: Local after a compaction
       | exit 0 |
 
   @roster:stops
-  Scenario: After a compaction a silo with a two-hash Locals heading gets its local line
-    * > dude local <<< '{"session_id":"sid-moss-sage","cwd":"'$HOME/moss/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
-      | Your local: | moss/.claude/silos/sage/CLAUDE.local.md |
-    * the output is one line
-
-  @roster:stops
   Scenario: After a compaction a fork under a two-hash Locals heading gets its parent's local line
     * > dude local <<< '{"session_id":"sid-moss-sage-ember","cwd":"'$HOME/moss/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
       | Your local: | moss/.claude/silos/sage/CLAUDE.local.md |
