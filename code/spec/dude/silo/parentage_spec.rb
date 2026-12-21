@@ -146,8 +146,18 @@ describe Dude::Silo::Parentage do
         'pine.dash ⑂ spark' => {
           'dom' => 'pine', 'parent' => 'pine.dash', 'fork' => 'spark'
         },
-        'pine.oak' => { 'dom' => 'pine', 'type' => 'core' }
+        'pine.oak' => { 'dom' => 'pine', 'type' => 'core' },
+        'benito' => { 'dom' => 'benito', 'type' => 'idol' },
+        'elita.benito' => { 'dom' => 'elita', 'type' => 'idol' }
       )
+    end
+
+    it 'matches an idol by its full name, not by the role of its dom clones' do
+      expect(sut.named?('benito', 'benito', false)).to be true
+    end
+
+    it 'leaves out a dom clone of an idol that has the full name' do
+      expect(sut.named?('elita.benito', 'benito', false)).to be false
     end
 
     it 'leaves out a core by its role' do

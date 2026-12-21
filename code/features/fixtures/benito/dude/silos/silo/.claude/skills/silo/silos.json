@@ -1,0 +1,27 @@
+{
+  "silos": {
+    "benito": {
+      "id": "7f1a2b3c-0201-4000-8000-000000000201",
+      "emoji": "🐕",
+      "dom": "benito",
+      "type": "idol"
+    },
+    "elita.benito": {
+      "id": "7f1a2b3c-0202-4000-8000-000000000202",
+      "emoji": "🐶",
+      "dom": "elita",
+      "type": "idol"
+    },
+    "rec.benito": {
+      "id": "7f1a2b3c-0203-4000-8000-000000000203",
+      "emoji": "🐩",
+      "dom": "rec",
+      "type": "idol"
+    }
+  },
+  "doms": {
+    "benito": { "label": "benito", "path": "~/benito", "don": "benito" },
+    "elita": { "label": "elita", "path": "~/elita", "don": "elita" },
+    "rec": { "label": "rec", "path": "~/rec", "don": "rec" }
+  }
+}

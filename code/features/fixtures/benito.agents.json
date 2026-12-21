@@ -1,0 +1,23 @@
+[
+  {
+    "name": "benito",
+    "state": "idle",
+    "pid": 4601,
+    "sessionId": "7f1a2b3c-0201-4000-8000-000000000201",
+    "cwd": "$HOME/benito"
+  },
+  {
+    "name": "elita.benito",
+    "state": "idle",
+    "pid": 4602,
+    "sessionId": "7f1a2b3c-0202-4000-8000-000000000202",
+    "cwd": "$HOME/elita"
+  },
+  {
+    "name": "rec.benito",
+    "state": "idle",
+    "pid": 4603,
+    "sessionId": "7f1a2b3c-0203-4000-8000-000000000203",
+    "cwd": "$HOME/rec"
+  }
+]

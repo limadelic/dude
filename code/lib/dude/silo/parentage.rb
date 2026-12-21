@@ -28,13 +28,13 @@ module Dude
       def named?(name, query, forks)
         owner = parent(name) || name
         fork?(name) == forks &&
-          (owner == query || idol_role(name, owner) == query)
+          (owner == query || idol_role(name, owner, query) == query)
       end
 
       private
 
-      def idol_role(name, owner)
-        role(owner) if kind(name) == 'idol'
+      def idol_role(name, owner, query)
+        role(owner) if kind(name) == 'idol' && kind(query) != 'idol'
       end
 
       def role(name)
