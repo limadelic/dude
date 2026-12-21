@@ -23,14 +23,17 @@ Feature: A dom can have forks
       🌳 oak 1
       """
 
-  Scenario: Doms with forks lists only the forked doms
+  Scenario: Doms with forks lists the forks as a tree under their doms
     * > dude doms forks
-      | 🔴 fig ⑂ feat |
-      | 🔴 fig ⑂ dew |
-      | 🌳 oak ⑂ feat |
-      | (🔴 fig  ) |
-      | (🌳 oak  ) |
       | exit 0 |
+    * the screen shows
+      """
+      🔴 fig  3
+      ├─ dew  1
+      └─ feat 2
+      🌳 oak  1
+      └─ feat 1
+      """
 
   Scenario: Doms with -forks lists only the doms that are no fork
     * > dude doms -forks
@@ -39,20 +42,45 @@ Feature: A dom can have forks
       | (⑂) |
       | exit 0 |
 
-  Scenario: Doms with a fork suffix lists the forked doms with that suffix
+  Scenario: Doms with a fork suffix lists the forks with that suffix as a tree
     * > dude doms fork feat
-      | 🔴 fig ⑂ feat |
-      | 🌳 oak ⑂ feat |
-      | (dew) |
-      | (🔴 fig  ) |
-      | (🌳 oak  ) |
       | exit 0 |
+    * the screen shows
+      """
+      🔴 fig  3
+      └─ feat 2
+      🌳 oak  1
+      └─ feat 1
+      """
 
   Scenario: After forks, a name with a star finds a dom fork by its own name
     * > dude doms forks fe*
-      | 🔴 fig ⑂ feat |
-      | 🌳 oak ⑂ feat |
-      | (dew) |
+      | exit 0 |
+    * the screen shows
+      """
+      🔴 fig  3
+      └─ feat 2
+      🌳 oak  1
+      └─ feat 1
+      """
+
+  Scenario: A dom glob before forks prints the same tree as the glob alone
+    * > dude doms fig* forks
+      | exit 0 |
+    * the screen shows
+      """
+      🔴 fig  3
+      ├─ dew  1
+      └─ feat 2
+      """
+    * > dude doms fig*
+      | exit 0 |
+    * the screen shows
+      """
+      🔴 fig  3
+      ├─ dew  1
+      └─ feat 2
+      """
 
   Scenario: A dom does not show the silos of its forked dom
     * > dude dom fig

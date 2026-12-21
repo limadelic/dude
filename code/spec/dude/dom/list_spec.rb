@@ -128,10 +128,24 @@ describe Dude::Dom::List do
 
     context 'when the parent of a fork is not in the list' do
       let(:doms) { [{ 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' }] }
-      let(:counts) { { 'fig ⑂ feat' => 3 } }
+      let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
 
-      it 'prints the fork with its icon and full name' do
-        expect(sut.call).to eq('🔴 fig ⑂ feat 3')
+      it 'prints the parent as a header over the fork' do
+        expect(sut.call).to eq("🔴 fig  4\n└─ feat 3")
+      end
+    end
+
+    context 'when two forks have a parent that is not in the list' do
+      let(:doms) do
+        [
+          { 'name' => 'fig ⑂ dew', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig🔴' }
+        ]
+      end
+      let(:counts) { { 'fig' => 4, 'fig ⑂ dew' => 4, 'fig ⑂ feat' => 5 } }
+
+      it 'prints the parent header once' do
+        expect(sut.call).to eq("🔴 fig  4\n├─ dew  4\n└─ feat 5")
       end
     end
 
@@ -143,10 +157,12 @@ describe Dude::Dom::List do
           { 'name' => 'elm ⑂ cut', 'label' => '~/dom/elm🌳' }
         ]
       end
-      let(:counts) { { 'fig' => 4, 'fig ⑂ dew' => 4, 'elm ⑂ cut' => 3 } }
+      let(:counts) do
+        { 'fig' => 4, 'fig ⑂ dew' => 4, 'elm' => 3, 'elm ⑂ cut' => 3 }
+      end
 
-      it 'prints the orphan fork with its icon and full name' do
-        expect(sut.call).to eq("🔴 fig       4\n└─ dew       4\n🌳 elm ⑂ cut 3")
+      it 'prints the orphan fork under a header of its parent' do
+        expect(sut.call).to eq("🔴 fig 4\n└─ dew 4\n🌳 elm 3\n└─ cut 3")
       end
     end
 
