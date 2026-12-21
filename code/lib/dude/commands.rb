@@ -1,7 +1,9 @@
 require_relative 'table'
+require_relative 'local/body'
 
 module Dude
   module Commands
+    SECTION = 'helpers/section_command'
     COMMANDS = Table.new(
       'on' => 'helpers/on_command', 'off' => 'helpers/off_command',
       'sort' => 'helpers/sort_command', 'eli' => 'helpers/eli_command',
@@ -10,7 +12,7 @@ module Dude
       'new' => 'helpers/new_command', 'list' => 'helpers/show_command',
       'message' => 'helpers/message_command',
       'role' => 'helpers/role_command', 'gig' => 'helpers/gig_command',
-      'todo' => 'helpers/todo_command'
+      **Local::Body::HEADINGS.keys.to_h { |word| [word, SECTION] }
     )
     LIST = 'list'
     MESSAGE = 'message'

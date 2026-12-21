@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/todo_command'
+require_relative '../../lib/dude/helpers/section_command'
 
-describe Dude::Helpers::TodoCommand do
+describe Dude::Helpers::SectionCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -16,10 +16,11 @@ describe Dude::Helpers::TodoCommand do
     }
   end
   let(:names) { roster.keys }
-  let(:todos) do
+  let(:sections) do
     {
-      'wren' => ["- water\n"], 'wren ⑂ sprig' => ["- call\n"],
-      'oak' => ["- rake\n"]
+      ['wren', 'todo'] => ["- water\n"],
+      ['wren ⑂ sprig', 'todo'] => ["- call\n"],
+      ['oak', 'todo'] => ["- rake\n"]
     }
   end
 
@@ -28,13 +29,13 @@ describe Dude::Helpers::TodoCommand do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).silo_names { names }
     stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
-    stub(Dude::Local::Todo).new { |path| Struct.new(:lines).new(todos.fetch(path, [])) }
+    stub(Dude::Local::Body).new { |path, verb| Struct.new(:lines).new(sections.fetch([path, verb], [])) }
   end
 
   describe '#call' do
-    it 'prints the name and the todo lines of each silo with a todo' do
+    it 'prints the name and the section lines of each silo with a section' do
       expect { sut.call }.to output(
-        "wren\n- water\noak\n- rake\n"
+        "wren\n- water\nwren ⑂ sprig\n- call\noak\n- rake\n"
       ).to_stdout
     end
 
@@ -42,14 +43,24 @@ describe Dude::Helpers::TodoCommand do
       let(:words) { %w[silo wren ⑂ sprig todo] }
       let(:names) { ['wren ⑂ sprig'] }
 
-      it 'prints the name and the todo lines of the fork itself' do
+      it 'prints the name and the section lines of the fork itself' do
         expect { sut.call }.to output("wren ⑂ sprig\n- call\n").to_stdout
       end
     end
 
-    context 'when the silo has no todo lines' do
+    context 'when the verb is rules' do
+      let(:words) { %w[silos rules] }
       let(:names) { ['wren'] }
-      let(:todos) { { 'wren' => [] } }
+      let(:sections) { { ['wren', 'rules'] => ["- rule\n"] } }
+
+      it 'prints the lines of the rules section' do
+        expect { sut.call }.to output("wren\n- rule\n").to_stdout
+      end
+    end
+
+    context 'when the silo has no section lines' do
+      let(:names) { ['wren'] }
+      let(:sections) { { ['wren', 'todo'] => [] } }
 
       it 'prints nothing' do
         expect { sut.call }.to output('').to_stdout

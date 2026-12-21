@@ -1,11 +1,12 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/todo'
+require_relative '../../../lib/dude/local/body'
 
-describe Dude::Local::Todo do
+describe Dude::Local::Body do
   include RR::DSL
 
-  let(:sut) { described_class.new(path) }
+  let(:sut) { described_class.new(path, verb) }
   let(:path) { '/home/CLAUDE.local.md' }
+  let(:verb) { 'todo' }
   let(:text) { "# sprig\n\n## Todo\n\n- water\n\n## Rules\n\n- rule\n" }
 
   before do
@@ -17,7 +18,15 @@ describe Dude::Local::Todo do
       expect(sut.lines).to eq(["\n", "- water\n", "\n"])
     end
 
-    context 'when the file has no todo section' do
+    context 'when the verb is rules' do
+      let(:verb) { 'rules' }
+
+      it 'holds the lines of the rules section' do
+        expect(sut.lines).to eq(["\n", "- rule\n"])
+      end
+    end
+
+    context 'when the file has no section for the verb' do
       let(:text) { "# sprig\n\n## Rules\n\n- rule\n" }
 
       it 'holds no lines' do

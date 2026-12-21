@@ -66,6 +66,13 @@
       "dom": "fig",
       "type": "solo",
       "home": "$HOME/fig/.claude/silos/lark"
+    },
+    "lark ⑂ trill": {
+      "id": "7f1a2b3c-0311-4000-8000-000000000311",
+      "emoji": "🐣",
+      "dom": "fig",
+      "fork": "trill",
+      "parent": "lark"
     }
   },
   "doms": {
