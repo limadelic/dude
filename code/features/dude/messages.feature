@@ -74,3 +74,11 @@ Feature: Words after a set are a message to its silos
       | dom elm new solo robin color               |
       | dom elm new solo robin color orange please |
       | new solo robin dom elm color gren          |
+
+  Scenario: A word after forks is a message to the live forks only
+    * > dude forks heron
+      | forks: heron |
+      | sent to jay ⑂ mist |
+      | exit 0 |
+    * these silos got a message
+      | jay ⑂ mist | heron |
