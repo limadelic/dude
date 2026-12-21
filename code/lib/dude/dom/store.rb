@@ -16,7 +16,11 @@ module Dude
       end
 
       def self.header(dom, text)
-        "#{emoji(dom)} #{text}".strip
+        struck(dom, "#{emoji(dom)} #{text}".strip)
+      end
+
+      def self.struck(dom, text)
+        dom['removed'] ? "\e[9m#{text}\e[0m" : text
       end
 
       def self.order(names)
@@ -37,7 +41,7 @@ module Dude
 
       def load
         @registry.load
-        doms = @registry.doms
+        doms = @registry.all_doms
         self.class.order(doms.keys).map { |name| entry(name, doms) }
       end
 
@@ -66,7 +70,8 @@ module Dude
           'label' => dom['label'],
           'emoji' => self.class.icon(name, doms),
           'path' => path_of(dom),
-          'don' => dom['don']
+          'don' => dom['don'],
+          'removed' => dom['removed']
         }
       end
     end

@@ -24,6 +24,7 @@ describe Dude::Dom::Sort do
     mock(Dude::Transcript::SiloRegistry).new { registry }.times(1)
     stub(registry).load
     stub(registry).doms { doms }
+    stub(registry).all_doms { doms }
     stub(registry).roster { {} }
     stub(File).exist? { |path| files.key?(path) }
     stub(File).read { |path| files.fetch(path) }

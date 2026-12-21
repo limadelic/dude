@@ -57,6 +57,28 @@ Feature: Rm takes silos out, and -rm brings them back
       | ~elm.fern |
       | heron |
 
+  Scenario: Rm after a dom shows the dom struck in every list
+    * > dude dom elm rm
+    * > dude silos
+      | ~🌳 elm |
+      | ~elm |
+      | ~elm.fern |
+      | heron |
+    * > dude doms
+      | ~🌳 elm |
+    * > dude doms
+      | 🌳 elm | 2 |
+    * > dude dom elm
+      | ~🌳 elm |
+      | ~elm |
+      | ~elm.fern |
+      | exit 0 |
+
+  Scenario: A dom that is not in the roster is unknown
+    * > dude dom gecko
+      | unknown dom: gecko |
+      | exit 1 |
+
   Scenario: -rm on the dom shows its silos plain again
     * > dude dom elm rm
     * > dude dom elm -rm

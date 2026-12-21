@@ -20,7 +20,7 @@ describe Dude::Dom::Store do
 
   before do
     stub(registry).load
-    stub(registry).doms { silo_doms }
+    stub(registry).all_doms { silo_doms }
     dont_allow(File).exist?
     dont_allow(File).write
     dont_allow(JSON).load_file
@@ -68,6 +68,11 @@ describe Dude::Dom::Store do
     it 'drops the space when the dom has no emoji' do
       expect(described_class.header({ 'label' => 'plain' }, 'plain'))
         .to eq('plain')
+    end
+
+    it 'strikes the header of a removed dom' do
+      dom = { 'label' => '🌳 elm', 'removed' => true }
+      expect(described_class.header(dom, 'elm')).to eq("\e[9m🌳 elm\e[0m")
     end
   end
 
@@ -151,6 +156,14 @@ describe Dude::Dom::Store do
       end
     end
 
+    context 'when a dom is removed' do
+      let(:silo_doms) { { 'elm' => { 'label' => '🌳 elm', 'removed' => true } } }
+
+      it 'lists it marked removed' do
+        expect(sut.load.first['removed']).to be(true)
+      end
+    end
+
     it 'reads silos.json on each load' do
       mock(registry).load.twice
       sut.load
@@ -166,6 +179,14 @@ describe Dude::Dom::Store do
 
     it 'is false for an unknown dom' do
       expect(sut.known?('nobody')).to be(false)
+    end
+
+    context 'when the dom is removed' do
+      let(:silo_doms) { { 'elm' => { 'label' => '🌳 elm', 'removed' => true } } }
+
+      it 'is true' do
+        expect(sut.known?('elm')).to be(true)
+      end
     end
   end
 

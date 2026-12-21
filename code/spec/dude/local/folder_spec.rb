@@ -18,6 +18,7 @@ describe Dude::Local::Folder do
     stub(registry).load
     stub(registry).roster { roster }
     stub(registry).doms { doms }
+    stub(registry).all_doms { doms }
     stub(File).exist?(anything) { false }
     existing.each { |file| stub(File).exist?(file) { true } }
   end

@@ -20,11 +20,17 @@ module Dude
         counts = @silos.counts
         doms = kept
         rows = doms.map { |dom| row(dom, counts[dom['name']], doms) }
-        name_width, count_width = widths(rows)
-        rows.map { |row| line(row, name_width, count_width) }.join("\n")
+        lines(doms, rows).join("\n")
       end
 
       private
+
+      def lines(doms, rows)
+        name_width, count_width = widths(rows)
+        doms.zip(rows).map do |dom, row|
+          Store.struck(dom, line(row, name_width, count_width))
+        end
+      end
 
       def kept
         picked = @store.load.select { |dom| @selection.keep?(dom['name']) }

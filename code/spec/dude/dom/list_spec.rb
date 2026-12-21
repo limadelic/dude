@@ -42,6 +42,17 @@ describe Dude::Dom::List do
       end
     end
 
+    context 'when a dom is removed' do
+      let(:doms) do
+        [{ 'name' => 'rec', 'label' => '~/dom/rec🔴', 'removed' => true }]
+      end
+      let(:counts) { { 'rec' => 27 } }
+
+      it 'prints the line struck' do
+        expect(sut.call).to eq("\e[9m🔴 rec 27\e[0m")
+      end
+    end
+
     context 'when a fork has its parent in the list' do
       let(:doms) do
         [
