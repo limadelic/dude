@@ -268,20 +268,6 @@ describe Dude::Helpers::LocalCommand do
       end
     end
 
-    context 'when the source is compact and the status is empty' do
-      let(:status) { {} }
-      let(:asks) { Object.new }
-
-      before do
-        stub(Dude::Local::Asks).new { asks }
-        stub(asks).call { 'restore text' }
-      end
-
-      it 'still prints its output' do
-        expect { run_source('compact') }.to output(/restore text/).to_stdout
-      end
-    end
-
     context 'when the source is compact and there is no status file' do
       let(:status) { {} }
 

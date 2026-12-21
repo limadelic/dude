@@ -1,5 +1,4 @@
 require 'open3'
-require_relative '../support/compact_write'
 require_relative '../support/dude_grammar'
 require_relative '../support/folder_run'
 require_relative '../support/home_check'
@@ -12,7 +11,6 @@ require_relative '../support/sentence_check'
 require_relative '../support/sessions_check'
 
 World(DudeGrammar)
-World(CompactWrite)
 World(SessionsCheck)
 World(NumberCheck)
 World(OrderCheck)
@@ -22,18 +20,6 @@ World(SentenceCheck)
 World(FolderRun)
 World(HomeCheck)
 World(HistoryCheck)
-
-When(/^the model replies$/) do |table|
-  write_model_reply(table.raw)
-end
-
-Given(/^the local "([^"]+)" is saved$/) do |path|
-  remember_local(path)
-end
-
-Then(/^the local "([^"]+)" is unchanged$/) do |path|
-  local_unchanged(path)
-end
 
 Given(/^the sessions are saved$/) do
   remember_sessions
@@ -77,7 +63,7 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
 end
 
 HOME_ROSTERS = %w[
-  folders linked stops checked moving merging retired switched sorting renaming
+  folders linked stops checked moving retired switched sorting renaming
 ]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
@@ -109,6 +95,10 @@ end
 
 Then(/^the screen shows$/) do |text|
   screen_text(text)
+end
+
+Then(/^the output is one line$/) do
+  raise "Expected one line in:\n#{@screen}" unless @screen.lines.size == 1
 end
 
 Then(/^these silos got a message$/) do |table|

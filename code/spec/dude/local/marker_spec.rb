@@ -51,20 +51,6 @@ describe Dude::Local::Marker do
     end
   end
 
-  describe '#kept' do
-    it 'returns the merged key as it is stored' do
-      expect(sut.kept).to eq('merged' => merged)
-    end
-
-    context 'when the cache file has no merged key' do
-      let(:text) { JSON.generate('id-1' => 'ship') }
-
-      it 'returns nothing' do
-        expect(sut.kept).to eq({})
-      end
-    end
-  end
-
   describe '#write' do
     it 'keeps the other keys and sets the merged time in UTC' do
       sut.write(newest)

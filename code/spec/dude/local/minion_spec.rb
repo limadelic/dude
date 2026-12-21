@@ -11,7 +11,7 @@ describe Dude::Local::Minion do
   let(:base_command) do
     %w[env -u ANTHROPIC_MODEL -u CLAUDE_CODE_SUBAGENT_MODEL claude -p]
   end
-  let(:tail) { ['--model', 'haiku', '--tools', ''] }
+  let(:tail) { ['--model', 'haiku'] }
 
   before do
     stub(Dir).children(agents) { files }

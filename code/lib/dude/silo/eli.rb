@@ -7,10 +7,6 @@ module Dude
       PROFILE = 'local'
       ERROR = 'eli: '
 
-      def self.rules
-        text(Dude::Eli.rules(PROFILE))
-      end
-
       def self.text(lines)
         return "bad #{lines.first}" if lines.first.to_s.start_with?(ERROR)
 
@@ -25,10 +21,6 @@ module Dude
         return OK if checked.empty?
 
         self.class.text(checked)
-      end
-
-      def hits
-        checked.reject { |line| line.start_with?(ERROR) }
       end
 
       private

@@ -13,12 +13,10 @@ describe Dude::Local::Words do
   let(:stamp) { '2026-12-01T10:00:00.000Z' }
   let(:later) { '2026-12-01T10:00:30.000Z' }
   let(:much_later) { '2026-12-02T10:00:00.000Z' }
-  let(:entry) do
-    { time: stamp, text: words, source: 'typed', uuid: 'typed-uuid' }
-  end
+  let(:entry) { { time: stamp, text: words, source: 'typed' } }
   let(:later_entry) { entry.merge(time: later) }
   let(:much_later_entry) { entry.merge(time: much_later) }
-  let(:queued_entry) { entry.merge(source: 'queued', uuid: 'queued-uuid') }
+  let(:queued_entry) { entry.merge(source: 'queued') }
   let(:queued_later_entry) { queued_entry.merge(time: later) }
   let(:queued_much_later_entry) { queued_entry.merge(time: much_later) }
   let(:human) { { 'kind' => 'human' } }
@@ -42,7 +40,7 @@ describe Dude::Local::Words do
   let(:slash_text) { '/loop 30 mins check the build' }
   let(:mention) { 'please check <command-name>/loop</command-name> now' }
   let(:second) do
-    { time: later, text: 'second', source: 'typed', uuid: 'typed-uuid' }
+    { time: later, text: 'second', source: 'typed' }
   end
   let(:scrubbed) { "ship \uFFFD the parser on Monday" }
   let(:at_window) { '2026-12-01T10:01:00.000Z' }
@@ -351,8 +349,8 @@ describe Dude::Local::Words do
     context 'when the same words are queued first and typed after' do
       let(:rows) { [queued(words), typed(words, later)] }
 
-      it 'counts the first one with the typed uuid' do
-        expect(sut.call).to eq([queued_entry.merge(uuid: 'typed-uuid')])
+      it 'counts the first one only' do
+        expect(sut.call).to eq([queued_entry])
       end
     end
 
@@ -449,9 +447,7 @@ describe Dude::Local::Words do
       let(:rows) { [queued(words), typed(words, later), typed(words, later)] }
 
       it 'the queued entry takes out one typed entry only' do
-        expect(sut.call).to eq(
-          [queued_entry.merge(uuid: 'typed-uuid'), later_entry]
-        )
+        expect(sut.call).to eq([queued_entry, later_entry])
       end
     end
 

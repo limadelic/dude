@@ -23,20 +23,7 @@ module Dude
         roster.key?(owner)
       end
 
-      def other_paths
-        names = roster.keys.reject { |key| key == @name || fork?(key) }
-        names.filter_map { |key| local_of(Folder.new(key, registry).path) }
-      end
-
       private
-
-      def local_of(dir)
-        File.join(dir, ROOT) if dir
-      end
-
-      def fork?(key)
-        Dude::Silo::Parentage.new(roster).fork?(key)
-      end
 
       def owner
         Dude::Silo::Parentage.new(roster).parent(@name) || @name

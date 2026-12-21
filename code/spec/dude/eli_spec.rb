@@ -16,67 +16,6 @@ describe Dude::Eli do
     stub(status).exitstatus { exit_code }
   end
 
-  describe '.rules' do
-    let(:out) { "- dude local: words\n- nag: words\n" }
-
-    before do
-      stub(Open3).capture3('eli', '--rules', profile) { result }
-    end
-
-    it 'returns the rules as lines' do
-      expect(described_class.rules(profile))
-        .to eq(['- dude local: words', '- nag: words'])
-    end
-
-    context 'when eli exits 1 with no output' do
-      let(:exit_code) { 1 }
-      let(:out) { '' }
-
-      it 'returns no lines' do
-        expect(described_class.rules(profile)).to eq([])
-      end
-    end
-
-    context 'when eli exits 2' do
-      let(:exit_code) { 2 }
-      let(:err) { "bad flag\n" }
-
-      it 'returns one line with the reason' do
-        expect(described_class.rules(profile)).to eq(['eli: bad flag'])
-      end
-    end
-
-    context 'when eli is not installed' do
-      let(:result) { raise Errno::ENOENT, 'eli' }
-
-      it 'returns one line as not found' do
-        expect(described_class.rules(profile)).to eq(['eli: not found'])
-      end
-    end
-
-    context 'when eli is killed by a signal' do
-      let(:exit_code) { nil }
-
-      before do
-        stub(status).to_s { 'pid 123 SIGKILL (signal 9)' }
-      end
-
-      it 'returns one line with the status as reason' do
-        expect(described_class.rules(profile))
-          .to eq(['eli: pid 123 SIGKILL (signal 9)'])
-      end
-    end
-
-    context 'when eli exits 1 with lines' do
-      let(:exit_code) { 1 }
-      let(:out) { "- dude local: words\n" }
-
-      it 'returns the lines' do
-        expect(described_class.rules(profile)).to eq(['- dude local: words'])
-      end
-    end
-  end
-
   describe '.check' do
     before do
       stub(Open3).capture3('eli', '--profile', profile, file) { result }

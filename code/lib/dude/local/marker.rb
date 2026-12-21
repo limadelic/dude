@@ -17,10 +17,6 @@ module Dude
         Time.parse(DEFAULT)
       end
 
-      def kept
-        data.slice(KEY)
-      end
-
       def write(time)
         temp = "#{@cache}.#{Process.pid}.tmp"
         File.write(temp, JSON.generate(data.merge(KEY => stamp(time))))

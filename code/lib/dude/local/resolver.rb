@@ -4,7 +4,6 @@ require_relative 'location'
 require_relative 'index'
 require_relative '../dom/don'
 require_relative 'folder'
-require_relative 'ownership'
 
 module Dude
   module Local
@@ -27,13 +26,6 @@ module Dude
       end
 
       def root = folder || (home unless listed?)
-
-      def owned_path = Ownership.new(self).path
-
-      def located
-        found = locate if home
-        location.real(found) if found
-      end
 
       def name
         @input['name'] || Session.new(@input['session_id'], @claude).name.to_s

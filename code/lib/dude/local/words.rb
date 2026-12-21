@@ -103,8 +103,7 @@ module Dude
         at = moment(row['timestamp'])
         return if body.empty? || at.nil?
 
-        found = { time: row['timestamp'], text: body, source: source }
-        [at, found.merge(uuid: row['uuid'])]
+        [at, { time: row['timestamp'], text: body, source: source }]
       end
 
       def moment(value)
@@ -116,12 +115,8 @@ module Dude
       def repeat?(unpaired, at, word)
         unpaired.shift while unpaired.any? && at - unpaired.first[0] > WINDOW
         twin = unpaired.index { |earlier| twins?(earlier, at, word) }
-        twin ? adopt(unpaired.delete_at(twin), word) : unpaired << [at, word]
+        twin ? unpaired.delete_at(twin) : unpaired << [at, word]
         !twin.nil?
-      end
-
-      def adopt(pair, word)
-        pair[1][:uuid] = word[:uuid] if word[:source] == 'typed'
       end
 
       def twins?(earlier, at, word)

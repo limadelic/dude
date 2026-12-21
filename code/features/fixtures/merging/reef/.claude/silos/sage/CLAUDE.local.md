@@ -1,2 +1,0 @@
-## Rules
-- tone: plain words

@@ -1,6 +1,0 @@
-{"type":"user","uuid":"m-1","timestamp":"2025-01-05T12:00:00.000Z","origin":{"kind":"human"},"promptSource":"typed","message":{"role":"user","content":"keep the nots short"}}
-{"type":"user","uuid":"p-1","timestamp":"2035-01-08T12:00:00.000Z","origin":{"kind":"peer"},"message":{"role":"user","content":"<cross-session-message from=\"reef.fern\">water the ferns</cross-session-message>"}}
-{"type":"user","uuid":"p-2","timestamp":"2035-01-08T12:00:00.000Z","origin":{"kind":"task-notification"},"message":{"role":"user","content":"<task-notification>the tide is done</task-notification>"}}
-{"type":"user","uuid":"p-3","timestamp":"2035-01-08T12:00:00.000Z","message":{"role":"user","content":"<system-reminder>mind the gulls</system-reminder>"}}
-{"type":"user","uuid":"p-4","timestamp":"2035-01-08T12:00:00.000Z","isCompactSummary":true,"message":{"role":"user","content":"This session is continued from before."}}
-{"type":"user","uuid":"p-5","timestamp":"2035-01-08T12:00:00.000Z","message":{"role":"user","content":"Base directory for this skill: /sage"}}

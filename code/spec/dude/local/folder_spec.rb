@@ -261,20 +261,4 @@ describe Dude::Local::Folder do
       expect(sut.path).to be_nil
     end
   end
-
-  describe '#other_paths' do
-    let(:name) { 'moss' }
-    let(:roster) do
-      {
-        'moss' => { 'type' => 'solo', 'home' => '/fixture/moss' },
-        'oak' => { 'type' => 'solo', 'home' => '/fixture/oak' },
-        'moss ⑂ fern' => { 'parent' => 'moss', 'fork' => 'fern' },
-        'elm' => { 'type' => 'solo' }
-      }
-    end
-
-    it 'lists the local of every other silo, not forks, not itself' do
-      expect(sut.other_paths).to eq(['/fixture/oak/CLAUDE.local.md'])
-    end
-  end
 end

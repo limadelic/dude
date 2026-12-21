@@ -7,7 +7,7 @@ module Dude
       AGENTS = File.join('.claude', 'agents')
       ENV_OFF = %w[env -u ANTHROPIC_MODEL -u CLAUDE_CODE_SUBAGENT_MODEL]
       COMMAND = [*ENV_OFF, 'claude', '-p']
-      MODEL = %w[--model haiku --tools]
+      MODEL = %w[--model haiku]
       MARKDOWN = /\.md\z/
 
       attr_reader :home
@@ -18,7 +18,7 @@ module Dude
       end
 
       def command
-        [*COMMAND, *agent, *MODEL, '']
+        [*COMMAND, *agent, *MODEL]
       end
 
       private

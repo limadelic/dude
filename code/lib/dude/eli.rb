@@ -2,14 +2,6 @@ require 'open3'
 
 module Dude
   class Eli
-    def self.rules(profile)
-      run_eli('--rules', profile) do |out, err, status|
-        next out.lines(chomp: true) if (0..1).cover?(status.exitstatus)
-
-        [reason(err, status)]
-      end
-    end
-
     def self.check(profile, file)
       run_eli('--profile', profile, file) do |out, err, status|
         next [] if status.exitstatus == 0
