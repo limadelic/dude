@@ -323,10 +323,8 @@ describe Dude::Helpers::NewCommand do
 
     it 'prints the set, then a line per silo' do
       expect do
-        begin
-          sut.call
-        rescue SystemExit
-          nil
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
         end
       end.to output(
         "the set\nmade: otter ⑂ kit\nfailed: otter ⑂ dew is a fork\n" \
