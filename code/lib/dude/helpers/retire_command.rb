@@ -31,11 +31,17 @@ module Dude
       private
 
       def remove_silo(name, id)
-        outcome = Dude::Silo::Park.new(name, id).call { mark(name) }
-        return puts("#{name} is busy") if outcome == :busy
+        return puts("#{name} is busy") if park(name, id) == :busy
 
-        mark(name) unless outcome
+        mark(name)
         puts "removed: #{name}"
+      end
+
+      def park(name, id)
+        Dude::Silo::Park.new(name, id).call
+      rescue Dude::Silo::Claude::Failed
+        mark(name)
+        raise
       end
 
       def mark(name)

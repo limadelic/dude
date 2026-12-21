@@ -39,7 +39,7 @@ describe Dude::Helpers::RetireCommand do
     stub(writer).remove { |_, name| calls << [:mark, name] }
     stub(writer).restore { |_, name| calls << [:mark, name] }
     stub(Dude::Silo::Park).new { |name, id| calls << [:park, id] && park }
-    stub(park).call { |&announce| announce.call; true }
+    stub(park).call { true }
     stub(Dude::Silo::Unpark).new { unpark }
     stub(unpark).call { unparked }
     stub(Dude::Silo::Wake).new { |id, folder| calls << [:wake, id, folder] && wake }
@@ -52,7 +52,7 @@ describe Dude::Helpers::RetireCommand do
       sut.remove
     end
 
-    it 'marks the silo as its park starts, then prints it' do
+    it 'marks the silo, then prints it' do
       expect { sut.remove }.to output("removed: otter\n").to_stdout
       expect(calls).to eq([[:park, 'o1'], [:mark, 'otter']])
     end
@@ -90,10 +90,7 @@ describe Dude::Helpers::RetireCommand do
 
       before do
         stub(Dude::Silo::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
-        stub(failing).call do |&announce|
-          announce.call
-          raise Dude::Silo::Claude::Failed, 'no job'
-        end
+        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no job' }
       end
 
       it 'marks the silo, names it as failed, and goes on' do
@@ -125,10 +122,7 @@ describe Dude::Helpers::RetireCommand do
 
       before do
         stub(Dude::Silo::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
-        stub(failing).call do |&announce|
-          announce.call
-          raise Dude::Silo::Claude::Failed, 'no room'
-        end
+        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
         mock(writer).remove('silos', 'otter') { calls << [:mark, 'otter'] }
       end
 
