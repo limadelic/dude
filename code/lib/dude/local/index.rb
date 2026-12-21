@@ -3,7 +3,7 @@ require_relative 'section'
 module Dude
   module Local
     class Index
-      HEADING = '# Locals'
+      HEADING = 'Locals'
       ROW = /^- ([^:\n]+): (.+)$/
       NOTE = / \(.*\)\z/
       PLACEHOLDER = /<[^>]*>/

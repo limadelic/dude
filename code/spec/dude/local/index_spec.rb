@@ -71,6 +71,18 @@ describe Dude::Local::Index do
     end
   end
 
+  describe 'the Locals heading at either level' do
+    let(:text) { "## Locals\n\n- zoo.bob ⑂ pr: pr/CLAUDE.local.md\n" }
+
+    it 'holds the rows' do
+      expect(sut.locals).to eq('zoo.bob ⑂ pr' => 'pr/CLAUDE.local.md')
+    end
+
+    it 'takes the line of the row' do
+      expect(sut.line('zoo.bob ⑂ pr')).to eq(3)
+    end
+  end
+
   describe 'a section end that Locals also reads' do
     context 'when a bare hash line ends the Locals section' do
       let(:text) { "# Locals\n- a: x\n#\n- b: y\n" }

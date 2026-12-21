@@ -152,6 +152,20 @@ describe Dude::Silo::HomeRename do
       expect(files[locals_path]).to eq(locals_renamed)
     end
 
+    context 'when the Locals heading has two hashes' do
+      let(:locals) do
+        "## Locals\n\n- fig.otter ⑂ dew: #{home}/dew.md\n"
+      end
+      let(:locals_renamed) do
+        "## Locals\n\n- fig.wren ⑂ dew: #{target}/dew.md\n"
+      end
+
+      it 'renames the fork rows under it' do
+        sut.call
+        expect(files[locals_path]).to eq(locals_renamed)
+      end
+    end
+
     context 'with a row that reaches the home through a symlink' do
       let(:aliases) { { '/fixture/alias/otter' => home } }
       let(:locals) do

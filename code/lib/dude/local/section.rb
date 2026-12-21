@@ -5,13 +5,15 @@ module Dude
         line.match?(/\A#+ /) || line.chomp == '#'
       end
 
-      def initialize(lines, name)
+      def initialize(lines, name, level = '#+')
         @lines = lines
         @name = name
+        @level = level
       end
 
       def start
-        @lines.index { |line| line.strip == @name }
+        pattern = /\A#{@level} #{Regexp.escape(@name)}\z/
+        @lines.index { |line| line.strip.match?(pattern) }
       end
 
       def stop

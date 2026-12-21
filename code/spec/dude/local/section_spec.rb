@@ -3,7 +3,7 @@ require_relative '../../../lib/dude/local/section'
 
 describe Dude::Local::Section do
   let(:sut) { described_class.new(lines, name) }
-  let(:name) { '# Locals' }
+  let(:name) { 'Locals' }
   let(:lines) { ["# Locals\n", "- a: x\n", "## Rulings\n", "- b: y\n"] }
 
   describe '.heading?' do
@@ -33,8 +33,16 @@ describe Dude::Local::Section do
       end
     end
 
+    context 'when the heading has two hashes' do
+      let(:lines) { ["## Locals\n", "- a: x\n"] }
+
+      it 'finds the heading' do
+        expect(sut.start).to eq(0)
+      end
+    end
+
     context 'when the heading is missing' do
-      let(:name) { '# Other' }
+      let(:name) { 'Other' }
 
       it 'holds no start' do
         expect(sut.start).to be_nil
@@ -43,6 +51,14 @@ describe Dude::Local::Section do
 
     context 'when a longer heading starts with the name' do
       let(:lines) { ["# Locals notes\n", "- a: x\n"] }
+
+      it 'holds no start' do
+        expect(sut.start).to be_nil
+      end
+    end
+
+    context 'when a plain line has the name' do
+      let(:lines) { ["Locals\n", "- a: x\n"] }
 
       it 'holds no start' do
         expect(sut.start).to be_nil
