@@ -27,6 +27,16 @@ Feature: Off and rm clear the nags and the loops of a set
       | ash.wren |
       | bay.reed |
 
+  Scenario: With loops and nags, off clears the last one and the other narrows
+    * > dude loops nags off
+      | exit 0 |
+    * > dude nags
+      | ash.wren |
+      | (bay.reed) |
+    * > dude loops
+      | bay.sand |
+      | bay.reed |
+
   Scenario: -nags takes out the silos that nag and lists the others
     * > dude dom bay -nags
       | 🌊 bay |
