@@ -1,14 +1,15 @@
 module Dude
   module Local
     class Section
-      def self.heading?(line)
-        line.match?(/\A#+ /) || line.chomp == '#'
+      def self.heading?(line, depth = '#+')
+        line.match?(/\A#{depth} /) || line.chomp == '#'
       end
 
-      def initialize(lines, name, level = '#+')
+      def initialize(lines, name, level = '#+', depth = '#+')
         @lines = lines
         @name = name
         @level = level
+        @depth = depth
       end
 
       def start
@@ -18,7 +19,7 @@ module Dude
 
       def stop
         rest = @lines[(start + 1)..]
-        following = rest.index { |line| Section.heading?(line) }
+        following = rest.index { |line| Section.heading?(line, @depth) }
         following ? start + 1 + following : @lines.length
       end
 

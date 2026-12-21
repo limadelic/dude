@@ -9,7 +9,8 @@ module Dude
       'color' => 'helpers/color_command', 'mv' => 'helpers/move_command',
       'new' => 'helpers/new_command', 'list' => 'helpers/show_command',
       'message' => 'helpers/message_command',
-      'role' => 'helpers/role_command', 'gig' => 'helpers/gig_command'
+      'role' => 'helpers/role_command', 'gig' => 'helpers/gig_command',
+      'todo' => 'helpers/todo_command'
     )
     LIST = 'list'
     MESSAGE = 'message'
