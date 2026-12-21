@@ -173,7 +173,19 @@ describe Dude::Silo::Parentage do
 
   describe '#local_word' do
     let(:roster) do
-      super().merge('lark' => { 'dom' => 'lark', 'type' => 'solo' })
+      super().merge(
+        'lark' => { 'dom' => 'lark', 'type' => 'solo' },
+        'rook' => { 'dom' => 'rook', 'type' => 'don' },
+        'wren' => { 'dom' => 'wren', 'type' => 'drone' }
+      )
+    end
+
+    it 'gives nothing for a don' do
+      expect(sut.local_word('rook')).to be_nil
+    end
+
+    it 'gives nothing for an unknown type' do
+      expect(sut.local_word('wren')).to be_nil
     end
 
     it 'gives role for the own local of an idol' do

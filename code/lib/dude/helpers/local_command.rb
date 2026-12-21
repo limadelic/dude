@@ -27,7 +27,9 @@ module Dude
       private
 
       def show(data)
-        text = Dude::Local::Line.new(data, claude_home).call
+        text = Dude::Local::Line.new(
+          data, claude_home, Dude::Helpers.registry.roster
+        ).call
         puts text unless text.to_s.empty?
         $stdout.flush
       end

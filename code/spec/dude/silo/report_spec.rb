@@ -4,8 +4,9 @@ require_relative '../../../lib/dude/silo/report'
 describe Dude::Silo::Report do
   include RR::DSL
 
-  let(:sut) { described_class.new(name) }
+  let(:sut) { described_class.new(name, roster) }
   let(:name) { 'nag' }
+  let(:roster) { {} }
   let(:agents) { Object.new }
   let(:resolver) { Object.new }
   let(:rows) { [row] }
@@ -24,7 +25,6 @@ describe Dude::Silo::Report do
   let(:index) { {} }
   let(:text) { '' }
   let(:eli) { Object.new }
-  let(:registry) { Object.new }
   let(:no_local) { 'no local: a session at ~ has no local by rule' }
 
   before do
@@ -39,10 +39,7 @@ describe Dude::Silo::Report do
     end
     stub(File).exist?(anything) { false }
     stub(File).exist?(path) { exists }
-    stub(Dude::Transcript::SiloRegistry).new { registry }
-    stub(registry).load
-    stub(registry).roster { {} }
-    stub(Dude::Silo::Eli).new(path, nil) { eli }
+    stub(Dude::Silo::Eli).new(%W[eli local #{path}]) { eli }
     stub(eli).call { 'ok eli' }
   end
 
@@ -179,6 +176,15 @@ describe Dude::Silo::Report do
       expect(sut.call[2]).to eq('ok eli')
     end
 
+    context 'when the silo is a solo' do
+      let(:roster) { { 'nag' => { 'dom' => 'nag', 'type' => 'solo' } } }
+
+      it 'checks the local with the gig word' do
+        mock(Dude::Silo::Eli).new(%W[eli local gig #{path}]) { eli }
+        expect(sut.call[2]).to eq('ok eli')
+      end
+    end
+
     context 'when eli finds a hit' do
       let(:hit) { "#{path}:3 rule-x bad line\n" }
 
@@ -209,7 +215,7 @@ describe Dude::Silo::Report do
       end
 
       it 'does not run eli' do
-        dont_allow(Dude::Silo::Eli).new(anything, anything)
+        dont_allow(Dude::Silo::Eli).new(anything)
         sut.call
       end
     end
@@ -218,7 +224,7 @@ describe Dude::Silo::Report do
       let(:path) { "#{Dir.home}/CLAUDE.local.md" }
 
       it 'does not run eli' do
-        dont_allow(Dude::Silo::Eli).new(anything, anything)
+        dont_allow(Dude::Silo::Eli).new(anything)
         sut.call
       end
     end

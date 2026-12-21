@@ -1,22 +1,22 @@
 require_relative 'resolver'
-require_relative '../silo/parentage'
-require_relative '../transcript/silo_registry'
+require_relative '../silo/eli_argv'
 
 module Dude
   module Local
     class Block
       PARENT = "Your parent's local is not yours."
 
-      def initialize(input, claude)
+      def initialize(input, claude, roster)
         @resolver = Resolver.new(input, claude)
+        @roster = roster
       end
 
       def path
         @resolver.path
       end
 
-      def word
-        Dude::Silo::Parentage.new(roster).local_word(@resolver.name)
+      def argv
+        Dude::Silo::EliArgv.new(@roster).call(@resolver.name, path)
       end
 
       def writable?
@@ -52,10 +52,6 @@ module Dude
         return if @resolver.name.empty?
 
         "No local for #{@resolver.name}: ask silo to add your row."
-      end
-
-      def roster
-        @roster ||= Dude::Transcript::SiloRegistry.new.tap(&:load).roster
       end
     end
   end

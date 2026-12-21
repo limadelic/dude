@@ -4,13 +4,13 @@ require_relative '../../../lib/dude/silo/eli'
 describe Dude::Silo::Eli do
   include RR::DSL
 
-  let(:sut) { described_class.new(path, word) }
+  let(:sut) { described_class.new(argv) }
   let(:path) { '/fixture/nag/CLAUDE.local.md' }
-  let(:word) { nil }
+  let(:argv) { %W[eli local #{path}] }
   let(:lines) { [] }
 
   before do
-    stub(Dude::Eli).check(%W[eli local #{path}]) { lines }
+    stub(Dude::Eli).check(argv) { lines }
   end
 
   describe '#call' do
@@ -19,11 +19,7 @@ describe Dude::Silo::Eli do
     end
 
     context 'when the local has a word' do
-      let(:word) { 'gig' }
-
-      before do
-        stub(Dude::Eli).check(%W[eli local gig #{path}]) { lines }
-      end
+      let(:argv) { %W[eli local gig #{path}] }
 
       it 'checks the local with the word' do
         expect(sut.call).to eq('ok eli')

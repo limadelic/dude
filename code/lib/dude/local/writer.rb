@@ -103,7 +103,7 @@ module Dude
       end
 
       def argv
-        Dude::Eli.argv(@block.path, @block.word)
+        @block.argv
       end
 
       def minion

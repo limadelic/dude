@@ -1,8 +1,7 @@
 require_relative '../loops/agents'
 require_relative '../local/resolver'
-require_relative '../transcript/silo_registry'
 require_relative 'eli'
-require_relative 'parentage'
+require_relative 'eli_argv'
 require_relative 'parked'
 
 module Dude
@@ -11,8 +10,9 @@ module Dude
       NO_LOCAL = 'no local: a session at ~ has no local by rule'
       HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/
 
-      def initialize(name)
+      def initialize(name, roster)
         @name = name
+        @roster = roster
       end
 
       def call
@@ -52,11 +52,7 @@ module Dude
         return if home_local?
         return unless path && File.exist?(path)
 
-        Eli.new(path, Parentage.new(roster).local_word(@name)).call
-      end
-
-      def roster
-        @roster ||= Dude::Transcript::SiloRegistry.new.tap(&:load).roster
+        Eli.new(EliArgv.new(@roster).call(@name, path)).call
       end
 
       def index_line

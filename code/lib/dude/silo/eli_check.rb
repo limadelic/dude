@@ -1,7 +1,7 @@
 require_relative '../eli'
 require_relative '../loops/agents'
 require_relative '../local/resolver'
-require_relative 'parentage'
+require_relative 'eli_argv'
 
 module Dude
   module Silo
@@ -10,9 +10,9 @@ module Dude
       SKIP = :skip
       NONE = :none
 
-      def initialize(blocks, roster = {}, agents = Loops::Agents.new)
+      def initialize(blocks, roster, agents = Loops::Agents.new)
         @blocks = blocks
-        @roster = roster
+        @argv = EliArgv.new(roster)
         @cwds = agents.rows('--all').to_h { |row| [row['name'], row['cwd']] }
       end
 
@@ -49,9 +49,7 @@ module Dude
         name.match?(Local::Resolver::FORK) ? SKIP : NONE
       end
 
-      def argv(name, path)
-        Dude::Eli.argv(path, Parentage.new(@roster).local_word(name))
-      end
+      def argv(name, path) = @argv.call(name, path)
 
       def path_of(name)
         input = { 'name' => name, 'cwd' => @cwds[name] }

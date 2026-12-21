@@ -10,7 +10,7 @@ module Dude
       end
 
       def call
-        report = Dude::Silo::Report.new(name)
+        report = Dude::Silo::Report.new(name, @registry.roster)
         puts report.call
         exit 1 unless report.ok?
       end

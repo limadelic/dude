@@ -17,7 +17,8 @@ describe Dude::Local::Block do
   let(:cwd) { "#{tmp}/dev" }
   let(:own) { "#{cwd}/CLAUDE.local.md" }
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
-  let(:sut) { described_class.new(input, claude) }
+  let(:roster) { {} }
+  let(:sut) { described_class.new(input, claude, roster) }
 
   before { allow(Dir).to receive(:home).and_return(tmp) }
 
@@ -63,6 +64,36 @@ describe Dude::Local::Block do
         expect(sut.header).to eq(
           'No local for pimp: ask silo to add your row.'
         )
+      end
+    end
+  end
+
+  describe '#argv' do
+    before do
+      session('silo')
+      write(own, "rules\n")
+    end
+
+    context 'when the silo is a solo' do
+      let(:roster) { { 'silo' => { 'dom' => 'silo', 'type' => 'solo' } } }
+
+      it 'is eli local with the gig word and the own local' do
+        expect(sut.argv).to eq(['eli', 'local', 'gig', own])
+      end
+    end
+
+    context 'when the silo is a fork' do
+      let(:roster) do
+        {
+          'silo' => { 'dom' => 'silo', 'type' => 'solo' },
+          'silo ⑂ x' => { 'dom' => 'silo', 'parent' => 'silo', 'fork' => 'x' }
+        }
+      end
+
+      before { session('silo ⑂ x') }
+
+      it 'is eli local with its own local and no word' do
+        expect(sut.argv).to eq(['eli', 'local', sut.path])
       end
     end
   end

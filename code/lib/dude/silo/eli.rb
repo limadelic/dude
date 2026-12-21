@@ -12,9 +12,8 @@ module Dude
         lines.join("\n")
       end
 
-      def initialize(path, word)
-        @path = path
-        @word = word
+      def initialize(argv)
+        @argv = argv
       end
 
       def call
@@ -25,7 +24,7 @@ module Dude
 
       private
 
-      def checked = @checked ||= Dude::Eli.check(Dude::Eli.argv(@path, @word))
+      def checked = @checked ||= Dude::Eli.check(@argv)
     end
   end
 end

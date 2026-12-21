@@ -7,10 +7,12 @@ describe Dude::Helpers::CheckView do
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[silo fig.finch] }
   let(:registry) { Object.new }
+  let(:roster) { { 'fig.finch' => { 'dom' => 'fig', 'type' => 'solo' } } }
   let(:report) { Object.new }
 
   before do
-    stub(Dude::Silo::Report).new('fig.finch') { report }
+    stub(registry).roster { roster }
+    stub(Dude::Silo::Report).new('fig.finch', roster) { report }
     stub(report).call { ['ok state: idle pid 4242'] }
     stub(report).ok? { true }
   end

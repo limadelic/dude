@@ -41,7 +41,7 @@ describe Dude::Local::Writer do
     stub(merge).rows { rows }
     stub(block).path { path }
     stub(block).writable? { true }
-    stub(block).word { nil }
+    stub(block).argv { %W[eli local #{path}] }
     stub(Tempfile).create('local') { |&run| run.call(file) }
     stub(Tempfile).create('hits') { |&run| run.call(StringIO.new(hits)) }
     stub(Process).clock_gettime(Process::CLOCK_MONOTONIC) { clock.first }
@@ -85,7 +85,7 @@ describe Dude::Local::Writer do
     end
 
     context 'when the local is an idol or core own local' do
-      before { stub(block).word { 'role' } }
+      before { stub(block).argv { %W[eli local role #{path}] } }
 
       it 'runs eli with the role word' do
         sut.call
@@ -100,7 +100,7 @@ describe Dude::Local::Writer do
     end
 
     context 'when the local is a solo own local' do
-      before { stub(block).word { 'gig' } }
+      before { stub(block).argv { %W[eli local gig #{path}] } }
 
       it 'runs eli with the gig word' do
         sut.call
@@ -125,7 +125,9 @@ describe Dude::Local::Writer do
         }
       end
       let(:sut) do
-        described_class.new(input, merge, Dude::Local::Block.new(input, claude))
+        described_class.new(
+          input, merge, Dude::Local::Block.new(input, claude, roster)
+        )
       end
 
       before do
