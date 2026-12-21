@@ -31,7 +31,7 @@ describe Dude::Helpers::RoleCommand do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).silo_names { names }
     stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
-    stub(Dude::Local::Role).new { |path| Struct.new(:text).new(texts[path]) }
+    stub(Dude::Local::Field).new { |path, _| Struct.new(:text).new(texts[path]) }
   end
 
   describe '#call' do

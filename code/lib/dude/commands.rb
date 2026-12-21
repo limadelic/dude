@@ -8,7 +8,8 @@ module Dude
       '-rm' => 'helpers/restore_command', 'rm' => 'helpers/rm_command',
       'color' => 'helpers/color_command', 'mv' => 'helpers/move_command',
       'new' => 'helpers/new_command', 'list' => 'helpers/show_command',
-      'message' => 'helpers/message_command', 'role' => 'helpers/role_command'
+      'message' => 'helpers/message_command',
+      'role' => 'helpers/role_command', 'gig' => 'helpers/gig_command'
     )
     LIST = 'list'
     MESSAGE = 'message'

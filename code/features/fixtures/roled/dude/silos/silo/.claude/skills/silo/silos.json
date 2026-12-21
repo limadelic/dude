@@ -45,6 +45,27 @@
       "dom": "rec",
       "fork": "pup",
       "parent": "rec.benito"
+    },
+    "wren": {
+      "id": "7f1a2b3c-0308-4000-8000-000000000308",
+      "emoji": "🪶",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/wren"
+    },
+    "wren ⑂ sprig": {
+      "id": "7f1a2b3c-0309-4000-8000-000000000309",
+      "emoji": "🌿",
+      "dom": "fig",
+      "fork": "sprig",
+      "parent": "wren"
+    },
+    "lark": {
+      "id": "7f1a2b3c-0310-4000-8000-000000000310",
+      "emoji": "🐦",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/lark"
     }
   },
   "doms": {

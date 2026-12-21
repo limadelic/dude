@@ -2,17 +2,16 @@ require_relative 'text'
 
 module Dude
   module Local
-    class Role
-      LINE = /^- role: (.+)$/
-
-      def initialize(path)
+    class Field
+      def initialize(path, key)
         @path = path
+        @key = key
       end
 
       def text
         return unless @path
 
-        Text.read(@path)[LINE, 1]
+        Text.read(@path)[/^- #{@key}: (.+)$/, 1]
       end
     end
   end

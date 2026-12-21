@@ -12,6 +12,7 @@ require_relative '../../lib/dude/helpers/new_command'
 require_relative '../../lib/dude/helpers/show_command'
 require_relative '../../lib/dude/helpers/message_command'
 require_relative '../../lib/dude/helpers/role_command'
+require_relative '../../lib/dude/helpers/gig_command'
 require_relative 'usage_examples'
 
 ROUTES = {
@@ -26,7 +27,8 @@ ROUTES = {
   'new' => Dude::Helpers::NewCommand,
   'list' => Dude::Helpers::ShowCommand,
   'message' => Dude::Helpers::MessageCommand,
-  'role' => Dude::Helpers::RoleCommand
+  'role' => Dude::Helpers::RoleCommand,
+  'gig' => Dude::Helpers::GigCommand
 }.freeze
 
 SAMPLES = {
