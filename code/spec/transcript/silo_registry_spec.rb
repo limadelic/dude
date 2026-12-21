@@ -239,6 +239,14 @@ describe Dude::Transcript::SiloRegistry do
     end
   end
 
+  describe '#all_doms' do
+    context 'before load is called' do
+      it 'returns empty doms' do
+        expect(sut.all_doms).to eq({})
+      end
+    end
+  end
+
   describe 'with custom path' do
     let(:custom_path) { '/custom/path/silos.json' }
     let(:sut) { described_class.new(custom_path) }

@@ -64,6 +64,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | exit 0 |
     * > dude silos
       | elm.fern |
+      | (~elm.fern) |
       | heron |
 
   Scenario: An unknown name fails

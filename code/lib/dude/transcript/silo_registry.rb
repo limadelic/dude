@@ -16,6 +16,7 @@ module Dude
       def initialize(path = self.class.path)
         @path = path
         @roster = {}
+        @all_doms = {}
         @doms = {}
         @removed_rows = {}
       end
