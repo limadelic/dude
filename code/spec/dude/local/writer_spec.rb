@@ -1,6 +1,7 @@
 require 'stringio'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/writer'
+require_relative '../../../lib/dude/local/block'
 
 describe Dude::Local::Writer do
   include RR::DSL
@@ -83,7 +84,34 @@ describe Dude::Local::Writer do
     end
 
     context 'when the silo is a fork' do
-      let(:path) { '/zorb/dev/CLAUDE.local.fog.md' }
+      let(:path) { '/fixture/wren/home/CLAUDE.local.moss.md' }
+      let(:claude) { '/fixture/.claude' }
+      let(:input) do
+        {
+          'session_id' => 'sid', 'name' => 'wren ⑂ moss',
+          'cwd' => '/fixture/wren/home'
+        }
+      end
+      let(:registry) { Object.new }
+      let(:roster) do
+        {
+          'wren' => { 'type' => 'core', 'home' => '/fixture/wren/home' },
+          'wren ⑂ moss' => { 'parent' => 'wren', 'fork' => 'moss' }
+        }
+      end
+      let(:sut) do
+        described_class.new(input, merge, Dude::Local::Block.new(input, claude))
+      end
+
+      before do
+        stub(Dude::Transcript::SiloRegistry).new { registry }
+        stub(registry).load
+        stub(registry).roster { roster }
+        stub(registry).doms { {} }
+        stub(File).realpath(anything) { |dir| dir }
+        stub(File).exist?(anything) { false }
+        stub(File).exist?(path) { true }
+      end
 
       it "runs eli with the fork's own local, not the parent's" do
         sut.call
