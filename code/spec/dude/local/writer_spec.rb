@@ -82,6 +82,15 @@ describe Dude::Local::Writer do
       expect(runs.last.first).to eq(%W[eli local #{path}])
     end
 
+    context 'when the silo is a fork' do
+      let(:path) { '/zorb/dev/CLAUDE.local.fog.md' }
+
+      it "runs eli with the fork's own local, not the parent's" do
+        sut.call
+        expect(runs.last.first).to eq(%W[eli local #{path}])
+      end
+    end
+
     it 'gives true when the minion and eli exit 0' do
       expect(sut.call).to be(true)
     end
