@@ -1,8 +1,8 @@
 require_relative '../dom/retirement'
 require_relative '../sentence'
-require_relative '../silo/claude'
+require_relative '../silo/park'
 require_relative '../silo/roster'
-require_relative '../silo/stop'
+require_relative '../silo/unpark'
 require_relative '../silo/wake'
 require_relative 'attempt'
 require_relative 'selection'
@@ -32,13 +32,14 @@ module Dude
 
       def remove_silo(name, id)
         Dude::Silo::Roster.new.remove('silos', name)
-        Dude::Silo::Stop.new(id).call
+        Dude::Silo::Park.new(name, id).call
         puts "removed: #{name}"
       end
 
       def restore_silo(name, id, registry, row)
         Dude::Silo::Roster.new.restore('silos', name)
-        Dude::Silo::Wake.new(id, folder(registry, row)).call
+        Dude::Silo::Unpark.new(name).call ||
+          Dude::Silo::Wake.new(id, folder(registry, row)).call
         puts "back: #{name}"
       end
 

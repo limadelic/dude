@@ -418,6 +418,15 @@ describe Dude::Helpers::Selection do
         stub(silo_list).blocks { [] }
         expect(sut.all_names).to eq(['otter'])
       end
+
+      context 'when the parked silo is removed' do
+        before { stub(registry).removed { ['otter'] } }
+
+        it 'leaves the parked silo out of the set' do
+          stub(silo_list).blocks { [] }
+          expect(sut.all_names).to eq([])
+        end
+      end
     end
 
     context 'when the silo is unknown' do
