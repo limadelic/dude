@@ -18,7 +18,11 @@ describe Dude::Local::Writer do
   let(:row) { { 'name' => 'kent', 'cwd' => home } }
   let(:runner) { Object.new }
   let(:results) { [true, true] }
-  let(:spent) { [0, 0] }
+  let(:spent) { [] }
+  let(:hits) do
+    "local/shape row is under no section\n" \
+    'local/linelen over 200 characters'
+  end
   let(:clock) { [0] }
   let(:limit) { Dude::Local::Runner::LIMIT }
   let(:limits) { [] }
@@ -37,6 +41,7 @@ describe Dude::Local::Writer do
     stub(block).path { path }
     stub(block).writable? { true }
     stub(Tempfile).create('local') { |&run| run.call(file) }
+    stub(Tempfile).create('hits') { |&run| run.call(StringIO.new(hits)) }
     stub(Process).clock_gettime(Process::CLOCK_MONOTONIC) { clock.first }
     stub(Dude::Local::Agents).new { agents }
     stub(agents).by_session('sid') { row }
@@ -49,7 +54,7 @@ describe Dude::Local::Writer do
     end
     stub(runner).success? do |seconds|
       limits << seconds
-      clock[0] += spent.shift
+      clock[0] += spent.shift || 0
       results.shift
     end
   end
@@ -113,11 +118,37 @@ describe Dude::Local::Writer do
       end
     end
 
-    context 'when eli exits non-zero' do
-      let(:results) { [true, false] }
+    context 'when the first check fails and the second passes' do
+      let(:results) { [true, false, true, true] }
+
+      it 'runs the minion again on the same file, with the hits' do
+        sut.call
+        expect(runs.size).to eq(4)
+        expect(runs[2].first).to eq(argv)
+        expect(file.string).to end_with(hits)
+      end
+
+      it 'gives true, so the marker moves' do
+        expect(sut.call).to be(true)
+      end
+
+      it 'prints nothing' do
+        expect { sut.call }.not_to output.to_stderr
+      end
+    end
+
+    context 'when every check fails until the deadline' do
+      let(:results) { [true, false, true, false] }
+      let(:spent) { [0, 0, limit / 2, limit / 2] }
 
       it 'gives false' do
         expect(sut.call).to be(false)
+      end
+
+      it 'prints the hits to stderr in one line' do
+        expect { sut.call }.to output(
+          "local: eli failed: #{hits.split("\n").join('; ')}\n"
+        ).to_stderr
       end
     end
 

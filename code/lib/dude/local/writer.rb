@@ -31,13 +31,21 @@ module Dude
       end
 
       def stage(file, rows)
-        file.write(input(rows))
-        file.rewind
-        deadline = clock + Runner::LIMIT
-        run(file, deadline) && check(deadline)
+        attempt(file, rows, '', clock + Runner::LIMIT)
       end
 
-      def run(file, deadline)
+      def attempt(file, rows, hits, deadline)
+        return false unless run(file, input(rows, hits), deadline)
+
+        ok, found = check(deadline)
+        return true if ok
+        return report(found) unless clock < deadline
+
+        attempt(file, rows, found, deadline)
+      end
+
+      def run(file, text, deadline)
+        feed(file, text)
         bounded(
           minion.command,
           { chdir: minion.home, in: file, out: File::NULL, err: File::NULL },
@@ -45,12 +53,28 @@ module Dude
         )
       end
 
+      def feed(file, text)
+        file.rewind
+        file.truncate(0)
+        file.write(text)
+        file.rewind
+      end
+
+      def report(hits)
+        warn "local: eli failed: #{hits.lines.map(&:strip).join('; ')}"
+        false
+      end
+
       def check(deadline)
-        bounded(
-          ['eli', '--profile', 'local', @block.path],
-          { out: File::NULL, err: File::NULL },
-          deadline
-        )
+        Tempfile.create('hits') do |out|
+          ok = bounded(
+            ['eli', '--profile', 'local', @block.path],
+            { out: out, err: File::NULL },
+            deadline
+          )
+          out.rewind
+          [ok, out.read]
+        end
       end
 
       def bounded(argv, opts, deadline)
@@ -62,8 +86,14 @@ module Dude
         Process.clock_gettime(Process::CLOCK_MONOTONIC)
       end
 
-      def input(rows)
-        [ORDER, *rows, "Local: #{@block.path}", steps].join("\n")
+      def input(rows, hits)
+        [ORDER, *rows, "Local: #{@block.path}", steps, *fix(hits)].join("\n")
+      end
+
+      def fix(hits)
+        return [] if hits.empty?
+
+        ['Eli hits from the last check, fix each one:', hits]
       end
 
       def steps
