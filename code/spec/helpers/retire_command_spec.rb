@@ -52,7 +52,7 @@ describe Dude::Helpers::RetireCommand do
       sut.remove
     end
 
-    it 'parks the silo, marks it, then prints it' do
+    it 'marks the silo as its park starts, then prints it' do
       expect { sut.remove }.to output("removed: otter\n").to_stdout
       expect(calls).to eq([[:park, 'o1'], [:mark, 'otter']])
     end
@@ -90,15 +90,19 @@ describe Dude::Helpers::RetireCommand do
 
       before do
         stub(Dude::Silo::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no job' }
+        stub(failing).call do |&announce|
+          announce.call
+          raise Dude::Silo::Claude::Failed, 'no job'
+        end
       end
 
-      it 'names the silo that has no job and goes on' do
+      it 'marks the silo, names it as failed, and goes on' do
         expect do
           expect { sut.remove }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         end.to output("failed: otter: no job\nremoved: gull\n").to_stdout
+        expect(calls).to include([:mark, 'otter'], [:mark, 'gull'])
       end
     end
 

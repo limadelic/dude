@@ -14,7 +14,6 @@ module Dude
       def call(&announce)
         row = live
         return unless row
-        raise Claude::Failed, 'no job' unless row['id']
         return :busy if row['state'] == 'busy'
 
         park(row, &announce)
@@ -34,7 +33,13 @@ module Dude
 
       def park(row)
         yield if block_given?
+        raise Claude::Failed, 'no job' unless row['id']
+
         @parked.save(@name, row['sessionId'], row['cwd'])
+        stop_and_remove(row)
+      end
+
+      def stop_and_remove(row)
         Claude.run('stop', row['id']) unless row['state'] == 'stopped'
         Claude.run('rm', row['id'])
         true

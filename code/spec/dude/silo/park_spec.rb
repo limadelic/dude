@@ -134,5 +134,11 @@ describe Dude::Silo::Park do
       expect { sut.call }.to raise_error(Dude::Silo::Claude::Failed, 'no job')
       expect(files).to be_empty
     end
+
+    it 'yields first, then raises that it has no job' do
+      expect { sut.call { calls << [:yield] } }
+        .to raise_error(Dude::Silo::Claude::Failed, 'no job')
+      expect(calls).to eq([[:yield]])
+    end
   end
 end
