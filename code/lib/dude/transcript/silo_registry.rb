@@ -92,27 +92,8 @@ module Dude
       def dom_gone?(row)
         @all_doms.dig(row['dom'], 'removed')
       end
-
-      class Retired < SiloRegistry
-        def known_rows
-          @all
-        end
-
-        def doms
-          @all_doms
-        end
-
-        private
-
-        def gone?(row)
-          row['removed']
-        end
-
-        def views(silos)
-          kept, gone = super
-          [gone, kept]
-        end
-      end
     end
   end
 end
+
+require_relative 'silo_registry/retired'
