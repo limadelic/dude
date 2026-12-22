@@ -90,3 +90,16 @@ Feature: Cat prints the local files the caller reads
 
       """
     * the exit is 0
+
+  Scenario: After a set cat is a message to the silo
+    * > dude dom fig fork sprig cat
+      | sent to lark ⑂ sprig |  |
+      | exit 0 |  |
+    * these silos got a message
+      | lark ⑂ sprig | cat |
+
+  Scenario: Me is no word
+    * I am lark ⑂ sprig
+    * > dude me
+      | Usage: |
+      | exit 1 |
