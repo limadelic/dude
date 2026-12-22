@@ -1,0 +1,118 @@
+(() => {
+  const book = document.getElementById('book');
+  const pages = [...book.querySelectorAll(':scope > .page')];
+  const phone = matchMedia('(max-width: 700px)');
+  let starts = [];
+  let current = 0;
+  let down = null;
+  let touch = null;
+
+  const isLeft = i => pages[i].classList.contains('left');
+  const isRight = i => pages[i].classList.contains('right');
+
+  function layout() {
+    starts = phone.matches
+      ? pages.flatMap((p, i) => (p.classList.contains('blank') ? [] : [i]))
+      : pages.flatMap((p, i) => (i && isRight(i) && isLeft(i - 1) ? [] : [i]));
+  }
+
+  const opening = () => starts.filter(s => s <= current).length - 1;
+
+  function paint() {
+    const k = opening();
+    const start = starts[k];
+    const end = phone.matches ? start + 1 : (starts[k + 1] ?? pages.length);
+    current = start;
+    pages.forEach((p, i) => p.classList.toggle('open', i >= start && i < end));
+  }
+
+  function sync(method) {
+    const hash = '#' + pages[current].id;
+    if (location.hash !== hash) history[method](null, '', hash);
+  }
+
+  function find(id) {
+    const i = pages.findIndex(p => p.id === id);
+    return i < 0 ? 0 : i;
+  }
+
+  function go(k) {
+    if (k < 0 || k >= starts.length || k === opening()) return;
+    current = starts[k];
+    paint();
+    sync('pushState');
+  }
+
+  const turn = d => go(opening() + d);
+
+  function jump(id) {
+    current = find(id);
+    paint();
+    sync('pushState');
+  }
+
+  const step = { ArrowRight: 1, PageDown: 1, ' ': 1, ArrowLeft: -1, PageUp: -1 };
+
+  book.classList.add('bound');
+  layout();
+  current = find(location.hash.slice(1));
+  paint();
+  sync('replaceState');
+
+  phone.addEventListener('change', () => {
+    layout();
+    paint();
+    sync('replaceState');
+  });
+
+  window.addEventListener('popstate', () => {
+    current = find(location.hash.slice(1));
+    paint();
+  });
+
+  book.addEventListener('pointerdown', e => {
+    down = { x: e.clientX, y: e.clientY };
+  });
+
+  book.addEventListener('click', e => {
+    const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8;
+    down = null;
+    if (moved || !getSelection().isCollapsed) return;
+    const link = e.target.closest('a');
+    if (link) {
+      const href = link.getAttribute('href') || '';
+      if (href.startsWith('#')) {
+        e.preventDefault();
+        jump(href.slice(1));
+      }
+      return;
+    }
+    if (opening() === 0) return turn(1);
+    turn(e.clientX < innerWidth / 2 ? -1 : 1);
+  });
+
+  book.addEventListener('touchstart', e => {
+    const t = e.changedTouches[0];
+    touch = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+
+  book.addEventListener('touchend', e => {
+    if (!touch) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touch.x;
+    const dy = t.clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    e.preventDefault();
+    turn(dx < 0 ? 1 : -1);
+  }, { passive: false });
+
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key in step) turn(step[e.key]);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(starts.length - 1);
+    else return;
+    e.preventDefault();
+  });
+})();
