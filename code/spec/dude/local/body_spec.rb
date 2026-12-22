@@ -15,7 +15,7 @@ describe Dude::Local::Body do
 
   describe '#lines' do
     it 'holds the lines of the todo section, as written' do
-      expect(sut.lines).to eq(["\n", "- water\n", "\n"])
+      expect(sut.lines).to eq(["\n", "- water\n"])
     end
 
     context 'when the verb is rules' do

@@ -66,5 +66,42 @@ describe Dude::Helpers::SectionCommand do
         expect { sut.call }.to output('').to_stdout
       end
     end
+
+    context 'when no filter is given' do
+      let(:words) { %w[todo] }
+      let(:session) { Object.new }
+      let(:caller_name) { 'wren ⑂ sprig' }
+      let(:selection) { Object.new }
+      let(:names) { ['wren ⑂ sprig'] }
+
+      before do
+        stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+        stub(Dude::Local::Session).new { session }
+        stub(session).name { caller_name }
+        stub(Dude::Helpers::Selection).new(%w[silo wren ⑂ sprig todo], registry) { selection }
+      end
+
+      it 'prints the caller and its section lines' do
+        expect { sut.call }.to output("wren ⑂ sprig\n- call\n").to_stdout
+      end
+
+      context 'when there is no session' do
+        let(:caller_name) { nil }
+
+        it 'aborts with failed no session' do
+          expect_abort("failed: no session\n") { sut.call }
+        end
+      end
+
+      context 'when the caller has no row' do
+        let(:caller_name) { 'moth' }
+
+        it 'aborts with the ask for a row' do
+          expect_abort(
+            "No local for moth: ask silo to add your row.\n"
+          ) { sut.call }
+        end
+      end
+    end
   end
 end

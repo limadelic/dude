@@ -21,9 +21,17 @@ Feature: Cat prints the local files the caller reads
       """
       # sprig
 
+      ## Riley
+
+      - keep the sprouts in the light
+
       ## Rules
 
       - keep the sprouts damp
+
+      ## Plans
+
+      - plant the beans
 
       ## Todo
 

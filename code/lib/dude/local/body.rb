@@ -20,7 +20,8 @@ module Dude
         return [] unless @path
 
         text = Text.read(@path).lines
-        text[Section.new(text, @heading, LEVEL, DEPTH).body]
+        body = text[Section.new(text, @heading, LEVEL, DEPTH).body]
+        body.reverse.drop_while { |line| line.strip.empty? }.reverse
       end
     end
   end

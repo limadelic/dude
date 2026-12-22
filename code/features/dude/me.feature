@@ -33,9 +33,17 @@ Feature: Me tells a silo who it is and prints its own section
       """
       # sprig
 
+      ## Riley
+
+      - keep the sprouts in the light
+
       ## Rules
 
       - keep the sprouts damp
+
+      ## Plans
+
+      - plant the beans
 
       ## Todo
 
