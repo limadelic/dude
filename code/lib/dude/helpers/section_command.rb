@@ -12,6 +12,7 @@ module Dude
         return super unless bare?
 
         words = ['silo', *caller_name.split(' '), verb]
+        require_relative 'caller_section'
         CallerSection.new(words, @registry).call
       end
 
@@ -47,5 +48,3 @@ module Dude
     end
   end
 end
-
-require_relative 'caller_section'
