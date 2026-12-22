@@ -154,7 +154,11 @@ body:has(#book.bound) {
 }
 
 .part .text h1 {
-  margin-top: 28%;
+  margin-top: 9rem;
+}
+
+.page.right.part > .text {
+  padding-top: 11.4rem;
 }
 
 .text ul {
@@ -171,7 +175,7 @@ body:has(#book.bound) {
   margin-top: 0.9rem;
 }
 
-.text li a {
+.text li > a:has(> .name) {
   display: flex;
   align-items: baseline;
   color: inherit;
@@ -202,6 +206,56 @@ body:has(#book.bound) {
 .text li.part .name {
   font-variant: small-caps;
   font-weight: 600;
+}
+
+.text .map ul {
+  margin: 0.25rem 0 0 1.2rem;
+}
+
+.text .map li.part > a {
+  font-variant: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.text .map li.pattern {
+  margin: 0 0 0.5rem;
+}
+
+.text .map .to::before {
+  content: " \2192\00a0";
+}
+
+.text dl {
+  margin: 0;
+}
+
+.text dt {
+  font-weight: 700;
+  margin-top: 0.8rem;
+}
+
+.text dd {
+  margin: 0 0 0.2rem 1.1rem;
+  line-height: 1.4;
+}
+
+.text .index h2 {
+  font-size: 0.85em;
+  font-variant: normal;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0.7rem 0 0.1rem;
+}
+
+.text .index h2 {
+  break-after: avoid;
+  break-inside: avoid;
+}
+
+.text .index li {
+  break-inside: avoid;
 }
 
 .cover,
@@ -398,7 +452,9 @@ body:has(#book.bound) {
 }
 
 @media (min-width: 701px) {
-  #book.bound:has(.page.open.left):has(.page.open.right)::before {
+  #book.bound:has(.page.open.left):has(.page.open.right)::before,
+  #book.bound:has(#title.open)::before,
+  #book.bound:has(#index.open)::before {
     content: "";
     position: absolute;
     top: 50%;
@@ -409,6 +465,65 @@ body:has(#book.bound) {
     border-radius: 4px;
     background: linear-gradient(90deg, var(--cloth-dark), var(--cloth) 4%, var(--cloth) 96%, var(--cloth-dark));
     box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55);
+  }
+
+  #book.bound:has(#title.open),
+  #book.bound:has(#index.open) {
+    justify-content: flex-start;
+    padding: 1.5rem;
+  }
+
+  #book.bound:has(#title.open) {
+    justify-content: flex-end;
+    padding-right: calc(50vw - var(--pw));
+  }
+
+  #book.bound:has(#index.open) {
+    padding-left: calc(50vw - var(--pw));
+  }
+
+  #book.bound:has(#title.open)::after,
+  #book.bound:has(#index.open)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: var(--pw);
+    height: var(--ph);
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, #d9c59b, #e9dcb9 40%, #e9dcb9);
+    box-shadow: inset 0 0 18px rgba(70, 40, 12, 0.25);
+  }
+
+  #book.bound:has(#title.open)::after {
+    left: calc(50% - var(--pw));
+    background: linear-gradient(270deg, rgba(70, 40, 12, 0.35), transparent 16%), #e9dcb9;
+  }
+
+  #book.bound:has(#index.open)::after {
+    left: 50%;
+    background: linear-gradient(90deg, rgba(70, 40, 12, 0.35), transparent 16%), #e9dcb9;
+  }
+
+  #book.bound .index .text {
+    columns: 2;
+    column-gap: 2.2rem;
+    column-fill: auto;
+  }
+
+  #book.bound .index h1 {
+    column-span: all;
+  }
+
+  #book.bound .glossary .text {
+    line-height: 1.3;
+  }
+
+  #book.bound .glossary dt {
+    margin-top: 0.5rem;
+  }
+
+  #book.bound .glossary dd {
+    font-size: 0.92em;
   }
 
   #book.bound .page.left {
