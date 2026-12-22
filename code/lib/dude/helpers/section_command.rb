@@ -3,8 +3,6 @@ require_relative '../local/block'
 require_relative '../local/body'
 require_relative '../local/resolver'
 require_relative '../sentence'
-require_relative '../silo/paint'
-require_relative '../silo/session_colors'
 require_relative 'caller_local'
 
 module Dude
@@ -47,14 +45,7 @@ module Dude
 
       def verb = Dude::Sentence.new(@words).command
     end
-
-    class CallerSection < SectionCommand
-      private
-
-      def heading(owner)
-        colors = Dude::Silo::SessionColors.new([Dude::Silo::Paint.job_of(id)].compact)
-        colors.tint(owner, id)
-      end
-    end
   end
 end
+
+require_relative 'caller_section'
