@@ -11,7 +11,7 @@ module ScreenText
   end
 
   def screen_text(text)
-    wanted = text.lines.map(&:rstrip)
+    wanted = text.gsub('$HOME', File.realpath(@home)).lines.map(&:rstrip)
     found = @screen.gsub(DudeGrammar::ANSI, '').lines.map(&:rstrip)
     raise "Expected:\n#{text}\ngot:\n#{@screen}" unless found == wanted
   end

@@ -1,0 +1,111 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/helpers/cat_command'
+
+describe Dude::Helpers::CatCommand do
+  include RR::DSL
+
+  let(:sut) { described_class.new(registry) }
+  let(:registry) { Object.new }
+  let(:session) { Object.new }
+  let(:caller_name) { 'wren' }
+  let(:roster) { { 'wren' => { 'dom' => 'fig', 'type' => 'solo' } } }
+  let(:local) { '/home/fig/.claude/silos/wren/CLAUDE.local.md' }
+
+  before do
+    stub(registry).roster { roster }
+    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+    stub(Dude::Local::Session).new { session }
+    stub(session).name { caller_name }
+  end
+
+  describe '#call' do
+    context 'when the caller has a row' do
+      before { stub(Dude::Local::Resolver).path_of('wren') { local } }
+
+      context 'and a local file' do
+        before { stub(File).exist?(local) { true } }
+
+        it 'prints the whole local of the caller' do
+          mock(Dude::Local::Text).read(local) { "# wren\n\n## Rules\n" }
+          expect { sut.call }.to output("# wren\n\n## Rules\n").to_stdout
+        end
+      end
+
+      context 'and no local file' do
+        before { stub(File).exist?(local) { false } }
+
+        it 'prints the ask for a row and exits 1' do
+          expect do
+            expect { sut.call }.to raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          end.to output(
+            "No local for wren: ask silo to add your row.\n"
+          ).to_stdout
+        end
+      end
+    end
+
+    context 'when the caller has no row' do
+      let(:caller_name) { nil }
+      let(:files) do
+        {
+          '/home/fig/.claude/CLAUDE.md' => "Home rule\n",
+          '/home/fig/.claude/CLAUDE.local.md' => "Home local\n",
+          '/home/fig/work/CLAUDE.local.md' => "Work local\n",
+          '/home/fig/work/plot/bed/CLAUDE.md' => "Bed rule\n"
+        }
+      end
+
+      before do
+        stub(Dir).home { '/home/fig' }
+        stub(Dir).pwd { '/home/fig/work/plot/bed' }
+        stub(File).file? { |path| files.key?(path) }
+        stub(Dude::Local::Text).read { |path| files.fetch(path) }
+      end
+
+      it 'prints the files Claude loads, home first, then root to cwd' do
+        expect { sut.call }.to output(
+          "Contents of /home/fig/.claude/CLAUDE.md:\nHome rule\n\n" \
+          "Contents of /home/fig/.claude/CLAUDE.local.md:\nHome local\n\n" \
+          "Contents of /home/fig/work/CLAUDE.local.md:\nWork local\n\n" \
+          "Contents of /home/fig/work/plot/bed/CLAUDE.md:\nBed rule\n\n"
+        ).to_stdout
+      end
+
+      context 'when the cwd is inside the home .claude folder' do
+        before { stub(Dir).pwd { '/home/fig/.claude' } }
+
+        it 'prints each file once' do
+          expect { sut.call }.to output(
+            "Contents of /home/fig/.claude/CLAUDE.md:\nHome rule\n\n" \
+            "Contents of /home/fig/.claude/CLAUDE.local.md:\nHome local\n\n"
+          ).to_stdout
+        end
+      end
+
+      context 'when no file exists' do
+        let(:files) { {} }
+
+        it 'prints nothing and does not exit' do
+          expect { sut.call }.to output('').to_stdout
+        end
+      end
+    end
+
+    context 'when the session id has no row' do
+      let(:caller_name) { 'moth' }
+      let(:files) { {} }
+
+      before do
+        stub(Dir).home { '/home/fig' }
+        stub(Dir).pwd { '/home/fig' }
+        stub(File).file? { |path| files.key?(path) }
+      end
+
+      it 'prints the chain instead of a local' do
+        expect { sut.call }.to output('').to_stdout
+      end
+    end
+  end
+end

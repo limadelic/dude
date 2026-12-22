@@ -4,6 +4,7 @@ require_relative '../dom/list'
 require_relative '../silo/list'
 require_relative '../sentence'
 require_relative 'local_command'
+require_relative 'cat_command'
 require_relative 'sentence_entry'
 
 module Dude
@@ -103,9 +104,7 @@ module Dude
       def don = abort("Usage: dude don DOM")
 
       desc "doms", "List doms: emoji, name, row count"
-      def doms
-        puts Dude::Dom::List.new.call
-      end
+      def doms = puts(Dude::Dom::List.new.call)
 
       desc "status_line", "Render status line"
       def status_line
@@ -114,6 +113,9 @@ module Dude
         input = '{}' if input.strip.empty?
         Dude::StatusLine::Runner.new(input, dudes: Dude::Dudes::Dudes.new.all).run
       end
+
+      desc "cat", "Print your local, or the local files Claude loads here"
+      def cat = CatCommand.new(Dude::Helpers.registry).call
 
       desc "pomo", "Render pomo timer"
       def pomo

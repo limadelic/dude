@@ -134,6 +134,10 @@ Then(/^the screen shows$/) do |text|
   screen_text(text)
 end
 
+Then(/^the exit is (\d+)$/) do |code|
+  exit_check(code.to_i)
+end
+
 Then(/^the output is one line$/) do
   raise "Expected one line in:\n#{@screen}" unless @screen.lines.size == 1
 end
