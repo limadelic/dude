@@ -1,11 +1,9 @@
 require 'open3'
+require_relative 'claude/failed'
 
 module Dude
   module Silo
     class Claude
-      class Failed < StandardError
-      end
-
       UNSET = { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
 
       def self.run(*arguments, chdir: '.')
