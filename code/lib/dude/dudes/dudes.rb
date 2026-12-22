@@ -1,3 +1,4 @@
+require_relative '../../dude'
 require_relative '../helpers/background_tasks'
 require_relative './process_tree'
 require_relative './task_matcher'
@@ -5,8 +6,6 @@ require_relative './inbox_resolver'
 require_relative './abiding_checker'
 
 module Dude
-  GLOBAL_DIR = File.expand_path(ENV['DUDE_HOME'] || '~/.claude/dudes').freeze
-
   module Dudes
     class Dudes
       def self.pids
