@@ -48,7 +48,7 @@ describe Dude::Helpers::RmCommand do
     context 'when rm has no filter' do
       let(:words) { %w[rm] }
 
-      it_behaves_like 'the usage'
+      it_behaves_like 'the name needed', 'rm'
     end
 
     context 'when rm has a number and no list' do

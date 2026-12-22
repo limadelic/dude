@@ -7,6 +7,10 @@ module Dude
         warn TEXT
         exit 1
       end
+
+      def needs_name(verb)
+        abort "failed: #{verb} needs a name"
+      end
     end
   end
 end

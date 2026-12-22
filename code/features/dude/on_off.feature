@@ -93,8 +93,8 @@ Feature: On and off start and stop silos
 
   Scenario: Off with no set stops nothing
     * > dude off
-      | Usage: |
-      | exit 1 |
+      | failed: off needs a name |  |
+      | exit 1 |  |
     * > dude silo otter on
       | otter is on already |
 

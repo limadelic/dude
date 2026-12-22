@@ -62,7 +62,7 @@ describe Dude::Helpers::OffCommand do
     context 'when off has no filter' do
       let(:words) { %w[off] }
 
-      it_behaves_like 'the usage'
+      it_behaves_like 'the name needed', 'off'
     end
 
     context 'when off is given to color' do

@@ -19,6 +19,7 @@ module Dude
 
       def call
         return RetireCommand.new(@words, @registry).remove if retiring?
+        return needs_name('rm') if @sentence.terms.empty?
         return usage unless @lists.listed?
         return @lists.off if @sentence.words.empty?
 
