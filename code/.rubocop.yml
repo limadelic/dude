@@ -1,3 +1,6 @@
+require:
+  - ./cops/one_class_per_file.rb
+
 AllCops:
   TargetRubyVersion: 3.0
   NewCops: disable
@@ -17,6 +20,11 @@ Metrics/ClassLength:
 
 Metrics/ModuleLength:
   Max: 100
+
+Dude/OneClassPerFile:
+  Enabled: true
+  Include:
+    - lib/**/*.rb
 
 Metrics/BlockLength:
   Enabled: false
