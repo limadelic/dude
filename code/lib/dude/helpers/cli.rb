@@ -7,6 +7,10 @@ require_relative '../dom/list'
 require_relative '../silo/list'
 require_relative '../loops/list'
 require_relative '../loops/remove'
+require_relative '../nags/list'
+require_relative '../nags/remove'
+require_relative '../local/line'
+require_relative '../local/guard'
 
 module Dude
   module Helpers
@@ -116,7 +120,19 @@ module Dude
 
       desc "rm N [N ...]", "Remove cron loops by row number"
       def rm(*numbers)
-        Dude::Loops::Remove.new(Dude::Loops::List.new.rows).call(numbers.map(&:to_i))
+        clear(Dude::Loops::List.new.rows, numbers.map(&:to_i))
+      end
+
+      desc "off", "Remove every listed cron loop"
+      def off
+        rows = Dude::Loops::List.new.rows
+        clear(rows, (1..rows.size).to_a)
+      end
+
+      private
+
+      def clear(rows, numbers)
+        Dude::Loops::Remove.new(rows).call(numbers)
       rescue Dude::Loops::Remove::Error => e
         warn e.message
         exit 1
@@ -138,6 +154,81 @@ module Dude
       desc "list", "List the don of each dom"
       def list
         puts Dude::Silo::List.new.dons
+      end
+    end
+
+    class NagsCommand < Thor
+      default_task :list
+
+      desc "list", "List blocked jobs"
+      def list
+        puts Dude::Nags::List.new.call
+      end
+
+      desc "rm N [N ...]", "Clear blocked jobs by row number"
+      def rm(*numbers)
+        clear(Dude::Nags::List.new.rows, numbers.map(&:to_i))
+      end
+
+      desc "off", "Clear every listed blocked job"
+      def off
+        rows = Dude::Nags::List.new.rows
+        clear(rows, (1..rows.size).to_a)
+      end
+
+      private
+
+      def clear(rows, numbers)
+        Dude::Nags::Remove.new(rows).call(numbers).each { |line| puts line }
+      rescue Dude::Nags::Remove::Error => e
+        warn e.message
+        exit 1
+      end
+    end
+
+    class LocalCommand < Thor
+      default_task :line
+
+      desc "line", "Print the local file of this session"
+      def line
+        data = input
+        text = Dude::Local::Line.new(data, claude_home).call if data
+        puts text unless text.to_s.empty?
+      rescue StandardError
+        nil
+      end
+
+      desc "guard", "Block writes to another session's local"
+      def guard
+        refusal = guarded_refusal
+        return unless refusal
+
+        warn refusal
+        exit 2
+      end
+
+      private
+
+      def guarded_refusal
+        data = input
+        data && Dude::Local::Guard.new(data, claude_home).refusal
+      rescue StandardError
+        nil
+      end
+
+      def input
+        data = JSON.parse(STDIN.read)
+        data if data.is_a?(Hash) && home?(data['cwd'])
+      rescue JSON::ParserError
+        nil
+      end
+
+      def home?(cwd)
+        cwd.is_a?(String) && File.directory?(cwd)
+      end
+
+      def claude_home
+        "#{Dir.home}/.claude"
       end
     end
 
@@ -238,11 +329,11 @@ module Dude
       end
 
       desc "compact [SILO]", "Print the compact of a silo or of this session"
+      option :local, type: :string, desc: "Local file for rulings"
       def compact(silo = nil)
-        puts Dude::Compact::Command.new(silo, $stdin).call
+        puts Dude::Compact::Command.new(silo, $stdin, options[:local]).call
       rescue Dude::Compact::Agents::Error, Dude::Compact::Transcript::Error => e
-        warn e.message
-        exit 1
+        abort e.message
       end
 
       desc "dudes", "Manage dudes"
@@ -269,5 +360,7 @@ module Dude
     Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
     Cli.register DomListCommand, 'doms', 'doms', 'List doms'
     Cli.register DonsCommand, 'dons', 'dons', 'List the don of each dom'
+    Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
+    Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
   end
 end

@@ -1,33 +1,71 @@
+require_relative 'local/block'
+require_relative 'local/warnings'
+
 module Dude
   class Compact
     HEADER = "The human's own words before this compaction, newest last:"
     MONTHS = %w[Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec]
     LIMIT = 10_000
     NEWLINE = "\n"
+    MISSING = 'no local'
 
-    def initialize(riley, asks)
+    def self.local(session_id, cwd)
+      Dude::Local::Resolver.new(
+        { 'session_id' => session_id, 'cwd' => cwd },
+        File.join(Dir.home, '.claude')
+      ).path
+    end
+
+    def self.block(session_id, cwd)
+      input = { 'session_id' => session_id, 'cwd' => cwd }
+      claude = File.join(Dir.home, '.claude')
+      [
+        Dude::Local::Block.new(input, claude).call,
+        *Dude::Local::Warnings.new(input, claude).call
+      ].join(NEWLINE)
+    end
+
+    def initialize(riley, asks, clean, local = nil, block = nil)
       @riley = riley
       @asks = asks
+      @clean = clean
+      @local = local
+      @block = block
     end
 
     def call
-      head = [@riley, HEADER].compact
-      head + within(newest_rows, LIMIT - units(head.join(NEWLINE))).reverse
+      budget = LIMIT - units(head.join(NEWLINE))
+      entries = within(newest_entries, budget).reverse
+      body = tidy(entries, budget)
+      head + body
     end
 
     private
 
-    def newest_rows
-      @asks.sort_by(&:time).reverse.map { |ask| row(ask) }
+    def head
+      [@block, @riley.line, missing, HEADER].compact
     end
 
-    def within(rows, budget)
-      used = 0
-      kept = rows.take_while { |row| (used += cost(row)) <= budget }
-      return kept unless kept.empty?
-      return [] unless rows.any?
+    def missing
+      "#{MISSING} #{@local}" if @local && !File.exist?(@local)
+    end
 
-      [cut(rows.first, budget - 1)].reject(&:empty?)
+    def tidy(entries, budget)
+      cleaned = @clean.call(entries)
+      cleaned.sum { |row| cost(row) } <= budget ? cleaned : entries.map(&:last)
+    end
+
+    def newest_entries
+      @asks.sort_by(&:time).reverse.map { |ask| [ask.uuid, row(ask)] }
+    end
+
+    def within(entries, budget)
+      used = 0
+      kept = entries.take_while { |(_, row)| (used += cost(row)) <= budget }
+      return kept if kept.any? || entries.empty?
+
+      text = cut(entries.first.last, budget - 1)
+      text.empty? ? [] : [[nil, text]]
     end
 
     def cost(row)

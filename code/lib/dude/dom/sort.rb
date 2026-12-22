@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'don'
 require_relative 'label'
 
 module Dude
@@ -21,15 +22,8 @@ module Dude
         states = Dir.glob("#{Dir.home}/.claude/jobs/*/state.json")
         jobs = states.map { |path| job(File.dirname(path)) }
         group = jobs.select { |job| under?(job[:cwd], label) }
-        don = don(label)
+        don = Don.new(label).name || @dom
         group.sort_by { |job| rank(job, don) }
-      end
-
-      def don(label)
-        file = "#{label}/CLAUDE.md"
-        return @dom unless File.exist?(file)
-
-        File.read(file)[%r{^\|\s*@(\S+)\s*\|\s*don\s*\|}, 1] || @dom
       end
 
       def under?(cwd, label)

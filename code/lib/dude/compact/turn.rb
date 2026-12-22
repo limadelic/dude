@@ -40,6 +40,10 @@ module Dude
         Time.parse(@entry['timestamp'])
       end
 
+      def uuid
+        @entry['uuid']
+      end
+
       private
 
       def user?

@@ -32,4 +32,29 @@ describe Dude::Helpers::LoopsCommand do
       }.to output("loops error: no loop 9\n").to_stderr
     end
   end
+
+  describe '#off' do
+    let(:rows) {
+      [
+        ['nag', 'Every 10 minutes', 'ping', '146042a8', 'sess'],
+        ['silo', 'Every hour', 'beat', 'c7e638ea', 'sess']
+      ]
+    }
+
+    it 'removes every listed loop' do
+      mock(remover).call([1, 2])
+
+      sut.off
+    end
+  end
+
+  describe '#off with no rows' do
+    let(:rows) { [] }
+
+    it 'removes nothing and exits quietly' do
+      mock(remover).call([])
+
+      expect { sut.off }.not_to output.to_stderr
+    end
+  end
 end

@@ -1,0 +1,83 @@
+require_relative 'resolver'
+require_relative 'text'
+
+module Dude
+  module Local
+    class Block
+      RULE = 'Write each ruling of the human there, word for word, ' \
+             'with the date. Write no other local.'
+      PARENT = "Your parent's local is not yours."
+
+      def initialize(input, claude)
+        @resolver = Resolver.new(input, claude)
+      end
+
+      def call
+        return unless @resolver.home
+
+        [line, forks].compact.join("\n")
+      end
+
+      def path
+        @resolver.path
+      end
+
+      def own_text
+        return unless path
+        return if path == File.join(@resolver.home, Resolver::ROOT)
+
+        Text.read(path) if File.file?(path)
+      end
+
+      private
+
+      def line
+        return missing unless path && (File.exist?(path) || silo_file?)
+
+        head = "Your local: #{path}#{state}"
+        return "#{head}. #{RULE}" unless @resolver.fork
+
+        "#{head} (fork of #{@resolver.base}). #{PARENT} #{RULE}"
+      end
+
+      def state
+        ' (missing, create it)' unless File.exist?(path)
+      end
+
+      def silo_file?
+        @resolver.silo_dir && path == File.join(@resolver.silo_dir, Resolver::ROOT)
+      end
+
+      def missing
+        return if @resolver.name.empty?
+
+        "No local for #{@resolver.name}: ask silo to add your row."
+      end
+
+      def forks
+        return if @resolver.fork
+
+        rows = own_index.select { |key, _| key.start_with?(prefix) }
+        return if rows.empty?
+
+        links = rows.map { |key, entry| link(key, entry) }
+        "Your forks' locals: #{links.join(', ')}"
+      end
+
+      def link(key, entry)
+        target = File.expand_path(entry.strip, File.dirname(path))
+        "#{key.delete_prefix(prefix)}: #{target}"
+      end
+
+      def prefix
+        "#{@resolver.name} ⑂ "
+      end
+
+      def own_index
+        return {} unless path && File.file?(path)
+
+        Text.read(path)[Resolver::LOCALS, 1].to_s.scan(Resolver::ROW).to_h
+      end
+    end
+  end
+end

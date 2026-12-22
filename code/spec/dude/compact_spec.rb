@@ -4,7 +4,9 @@ require_relative '../../lib/dude/compact'
 describe Dude::Compact do
   include RR::DSL
 
-  let(:sut) { described_class.new(riley, asks) }
+  let(:sut) { described_class.new(source, asks, clean) }
+  let(:source) { Object.new }
+  let(:clean) { Object.new }
   let(:riley) { 'riley: ship the parser' }
   let(:asks) { [later, earlier] }
   let(:earlier) { ask(early_time, 'ship the parser on Monday') }
@@ -30,11 +32,66 @@ describe Dude::Compact do
     ENV['TZ'] = saved
   end
 
+  let(:clean_result) { nil }
+
+  before do
+    stub(source).line { riley }
+    stub(clean).call { |entries| clean_result || entries.map(&:last) }
+  end
+
+  context 'when the clean sets a new riley' do
+    let(:new_riley) { 'riley: ship the demo' }
+
+    before do
+      current = riley
+      stub(source).line { current }
+      stub(clean).call do |entries|
+        current = new_riley
+        entries.map(&:last)
+      end
+    end
+
+    it 'puts the riley read after the clean first' do
+      expect(sut.call.first).to eq(new_riley)
+    end
+  end
+
+  context 'when the local is missing' do
+    let(:sut) { described_class.new(source, asks, clean, local) }
+    let(:local) { '/zorb/CLAUDE.local.md' }
+
+    before do
+      stub(File).exist?(local) { false }
+    end
+
+    it 'prints no local with its path after the riley' do
+      expect(sut.call.first(3)).to eq([riley, "no local #{local}", header])
+    end
+  end
+
+  context 'when the local is there' do
+    let(:sut) { described_class.new(source, asks, clean, local) }
+    let(:local) { '/zorb/CLAUDE.local.md' }
+
+    before do
+      stub(File).exist?(local) { true }
+    end
+
+    it 'prints no missing line' do
+      expect(sut.call.first(2)).to eq([riley, header])
+    end
+  end
+
   def ask(time, text)
     fake_ask = Object.new
     stub(fake_ask).time { time }
     stub(fake_ask).text { text }
+    stub(fake_ask).uuid { "id-#{time.to_i}" }
     fake_ask
+  end
+
+  def id_of(time)
+    "id-#{time.to_i}"
   end
 
   def units(text)
@@ -62,11 +119,67 @@ describe Dude::Compact do
       expect(sut.call).to eq(rows)
     end
 
+    context 'when a block is given' do
+      let(:sut) { described_class.new(source, asks, clean, nil, block) }
+      let(:block) { 'Your local: /proj/CLAUDE.local.md.' }
+
+      it 'puts the block before riley' do
+        expect(sut.call).to eq(
+          [
+            block, riley, described_class::HEADER,
+            'Nov 18 7:33 PM ship the parser on Monday',
+            'Nov 19 5:20 AM prepare the demo'
+          ]
+        )
+      end
+    end
+
+    context 'when clean rewrites the body' do
+      let(:clean_result) { ['cleaned line'] }
+
+      it 'keeps riley and header first' do
+        expect(sut.call).to eq([riley, described_class::HEADER, 'cleaned line'])
+      end
+    end
+
+    context 'when clean rewrites the body past the cap' do
+      let(:clean_result) { [filler('blorp ', over_cap)] }
+
+      it 'falls back to the raw asks' do
+        expect(sut.call).to eq(rows)
+      end
+    end
+
+    it 'sends clean only the body rows with their uuids' do
+      body = [
+        [id_of(early_time), rows[2]],
+        [id_of(late_time), rows[3]]
+      ]
+      mock(clean).call(body) { body.map(&:last) }
+      sut.call
+    end
+
+    context 'when the newest ask is cut to fit' do
+      let(:huge) { ask(late_time, filler('blorp ', over_cap)) }
+      let(:asks) { [huge] }
+
+      it 'sends the cut ask with no uuid' do
+        sent = nil
+        stub(clean).call { |entries| sent = entries; entries.map(&:last) }
+        sut.call
+        expect(sent.map(&:first)).to eq([nil])
+      end
+    end
+
     context 'when there is no riley line' do
       let(:riley) { nil }
 
       it 'starts with the header' do
         expect(sut.call.first).to eq(described_class::HEADER)
+      end
+
+      it 'has no riley line and no blank first line' do
+        expect(sut.call).to eq(rows.drop(1))
       end
     end
 
@@ -209,6 +322,43 @@ describe Dude::Compact do
       it 'shows twelve as the hour for both' do
         expect(sut.call).to eq(rows)
       end
+    end
+  end
+
+  describe '.local' do
+    let(:resolver) { Object.new }
+    let(:claude) { File.join(Dir.home, '.claude') }
+    let(:resolved) { '/zorb/CLAUDE.local.md' }
+
+    before do
+      stub(Dude::Local::Resolver).new(
+        { 'session_id' => 'sid', 'cwd' => '/zorb' }, claude
+      ) { resolver }
+      stub(resolver).path { resolved }
+    end
+
+    it 'resolves the local under the home claude dir' do
+      expect(described_class.local('sid', '/zorb')).to eq(resolved)
+    end
+  end
+
+  describe '.block' do
+    let(:block) { Object.new }
+    let(:warnings) { Object.new }
+
+    before do
+      stub(Dir).home { '/fixture' }
+      stub(Dude::Local::Block).new(anything, '/fixture/.claude') { block }
+      stub(Dude::Local::Warnings).new(anything, '/fixture/.claude') { warnings }
+      stub(block).call { 'Your local: /fixture/CLAUDE.local.md.' }
+      stub(warnings).call { ['local: over 100 lines /fixture/x.md:101'] }
+    end
+
+    it 'puts the warnings right after the block' do
+      expect(described_class.block('sid', '/zorb')).to eq(
+        "Your local: /fixture/CLAUDE.local.md.\n" \
+        'local: over 100 lines /fixture/x.md:101'
+      )
     end
   end
 end

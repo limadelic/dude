@@ -4,11 +4,8 @@ require_relative '../../../lib/dude/compact/riley'
 describe Dude::Compact::Riley do
   include RR::DSL
 
-  let(:sut) { described_class.new(name, cwd) }
-  let(:name) { 'frumble' }
-  let(:cwd) { '/proj' }
-  let(:local) { Object.new }
-  let(:path) { "#{cwd}/CLAUDE.local.md" }
+  let(:sut) { described_class.new(path) }
+  let(:path) { '/proj/CLAUDE.local.md' }
   let(:riley) { '- Riley: blorp' }
   let(:lowercase_riley) { '- riley: blorp' }
   let(:bare_riley) { 'Riley: blorp' }
@@ -16,8 +13,6 @@ describe Dude::Compact::Riley do
   let(:file) { "notes\n#{riley}\n" }
 
   before do
-    stub(Dude::Compact::Local).new(name, cwd) { local }
-    stub(local).path { path }
     stub(File).read(path) { file }
   end
 
@@ -30,6 +25,16 @@ describe Dude::Compact::Riley do
 
     context 'when no local is found' do
       let(:path) { nil }
+
+      it 'returns nil' do
+        expect(sut.line).to be_nil
+      end
+    end
+
+    context 'when the local file is missing' do
+      before do
+        stub(File).read(path) { raise Errno::ENOENT }
+      end
 
       it 'returns nil' do
         expect(sut.line).to be_nil

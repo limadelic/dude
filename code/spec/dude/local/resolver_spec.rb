@@ -1,0 +1,448 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/local/resolver'
+
+describe Dude::Local::Resolver do
+  include RR::DSL
+
+  let(:sut) { described_class.new(input, claude) }
+  let(:input) { { 'session_id' => 'sid', 'cwd' => home } }
+  let(:claude) { '/fixture/.claude' }
+  let(:home) { '/fixture/silo' }
+  let(:root) { "#{home}/CLAUDE.local.md" }
+  let(:root_text) { nil }
+  let(:don_text) { nil }
+  let(:name) { 'silo' }
+  let(:session) { Object.new }
+  let(:idol_file) { "#{home}/.claude/silos/silo/CLAUDE.local.md" }
+  let(:idol_exists) { false }
+  let(:full_file) { "#{home}/.claude/silos/sancho.kano/CLAUDE.local.md" }
+  let(:full_exists) { false }
+  let(:full_dir) { "#{home}/.claude/silos/sancho.kano" }
+  let(:full_dir_exists) { false }
+  let(:kent_text) { nil }
+  let(:kent_root) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }
+  let(:kent_dir) { "#{home}/.claude/silos/kent" }
+  let(:kent_dir_exists) { true }
+
+  before do
+    stub(File).exist?(anything) { false }
+    stub(File).directory?(anything) { false }
+    stub(File).directory?(kent_dir) { kent_dir_exists }
+    stub(File).realpath(anything) { |path| path }
+    stub(Dude::Local::Session).new('sid', claude) { session }
+    stub(session).name { name }
+    stub(File).realpath(home) { home }
+    stub(File).exist?(root) { !root_text.nil? }
+    stub(File).exist?(idol_file) { idol_exists }
+    stub(File).exist?(full_file) { full_exists }
+    stub(File).directory?(full_dir) { full_dir_exists }
+    stub(File).read(root) { root_text }
+    stub(File).exist?(kent_root) { !kent_text.nil? || idol_exists }
+    stub(File).read(kent_root) { kent_text }
+    stub(File).exist?("#{home}/CLAUDE.md") { !don_text.nil? }
+    stub(File).read("#{home}/CLAUDE.md") { don_text }
+  end
+
+  describe '.silo' do
+    it 'is the silo base name of a dom name with a fork' do
+      expect(described_class.silo('dude.kent ⑂ fandango')).to eq('kent')
+    end
+
+    it 'is the last part of a dotted name' do
+      expect(described_class.silo('a.b.c')).to eq('c')
+    end
+
+    it 'is the name when there is no dom or fork' do
+      expect(described_class.silo('kent')).to eq('kent')
+    end
+  end
+
+  describe '#path' do
+    it 'takes the root local of the home' do
+      expect(sut.path).to eq(root)
+    end
+
+    context 'when the session has no name' do
+      let(:name) { nil }
+
+      it 'takes the root local of the home' do
+        expect(sut.path).to eq(root)
+      end
+    end
+
+    context 'when the root local indexes the session name' do
+      let(:name) { 'nag' }
+      let(:root_text) { "# Locals\n\n- nag: /fixture/nag/CLAUDE.local.md\n" }
+
+      it 'takes the indexed local' do
+        expect(sut.path).to eq('/fixture/nag/CLAUDE.local.md')
+      end
+    end
+
+    context 'when the cwd is missing' do
+      before { stub(File).realpath(home) { raise Errno::ENOENT } }
+
+      it 'takes no path' do
+        expect(sut.path).to be_nil
+      end
+    end
+
+    context 'when the root local cannot be read' do
+      let(:root_text) { 'x' }
+
+      before { stub(File).read(root) { raise Errno::EACCES } }
+
+      it 'takes the root local of the home' do
+        expect(sut.path).to eq(root)
+      end
+    end
+
+    context 'when the session is rec in its rec home' do
+      let(:home) { '/fixture/rec' }
+      let(:name) { 'rec' }
+      let(:idol_file) { "#{home}/.claude/silos/rec/CLAUDE.local.md" }
+
+      it 'takes the root local of the home' do
+        expect(sut.path).to eq('/fixture/rec/CLAUDE.local.md')
+      end
+    end
+
+    context 'when the session is the don of its dom home with a silo dir' do
+      let(:home) { '/fixture/ghost' }
+      let(:name) { 'el' }
+      let(:don_text) { "| @el | don |\n" }
+
+      before { stub(File).directory?("#{home}/.claude/silos/el") { true } }
+
+      it 'takes the root local of the dom home' do
+        expect(sut.path).to eq("#{home}/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the session is an idol with a silo dir and another don' do
+      let(:name) { 'cupid0' }
+      let(:don_text) { "| @el | don |\n" }
+
+      before { stub(File).directory?("#{home}/.claude/silos/cupid0") { true } }
+
+      it 'takes the missing local in the silo dir' do
+        expect(sut.path).to eq("#{home}/.claude/silos/cupid0/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the name is an idol with a local' do
+      let(:name) { 'dude.kent' }
+      let(:idol_file) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }
+      let(:idol_exists) { true }
+
+      it 'takes the idol local under the home' do
+        expect(sut.path).to eq(idol_file)
+      end
+    end
+
+    context 'when the dotted name has a local under its full name' do
+      let(:name) { 'sancho.kano' }
+      let(:idol_file) { "#{home}/.claude/silos/kano/CLAUDE.local.md" }
+      let(:full_exists) { true }
+
+      it 'takes the local under the full name' do
+        expect(sut.path).to eq(full_file)
+      end
+    end
+
+    context 'when the dotted name has only an idol local' do
+      let(:name) { 'sancho.kano' }
+      let(:idol_file) { "#{home}/.claude/silos/kano/CLAUDE.local.md" }
+      let(:idol_exists) { true }
+
+      it 'takes the idol local under the home' do
+        expect(sut.path).to eq(idol_file)
+      end
+    end
+
+    context 'when the dotted name has a silo dir without a local' do
+      let(:name) { 'sancho.kano' }
+      let(:full_dir_exists) { true }
+      let(:root_text) { "rules\n" }
+
+      it 'takes the missing local in the silo dir, not the root local' do
+        expect(sut.path).to eq(full_file)
+      end
+    end
+
+    context 'when a dom home has the silo dir under the user home' do
+      let(:home) { '/fixture/dom' }
+      let(:name) { 'code' }
+      let(:user_dir) { '/user/.claude/silos/code' }
+
+      before do
+        stub(Dir).home { '/user' }
+        stub(File).directory?(user_dir) { true }
+      end
+
+      it 'takes the local in the user silo dir' do
+        expect(sut.path).to eq("#{user_dir}/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the name is an idol without a local' do
+      let(:name) { 'dude.kent' }
+      let(:kent_dir_exists) { false }
+      let(:idol_file) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }
+
+      it 'takes the root local of the home' do
+        expect(sut.path).to eq(root)
+      end
+    end
+
+    context 'when the plain name has a local under its silo' do
+      let(:name) { 'sonos' }
+      let(:idol_file) { "#{home}/.claude/silos/sonos/CLAUDE.local.md" }
+      let(:idol_exists) { true }
+
+      it 'takes the local under the silo' do
+        expect(sut.path).to eq(idol_file)
+      end
+    end
+
+    context 'when a fork of an idol has an index row in the idol local' do
+      let(:name) { 'rec.kent ⑂ fandango' }
+      let(:kent_text) { "# Locals\n\n- fandango: x\n" }
+
+      it 'takes the indexed local of the idol silo' do
+        expect(sut.path).to eq("#{home}/.claude/silos/kent/x")
+      end
+    end
+
+    context 'when the dom root indexes the bare fork of an idol fork' do
+      let(:name) { 'rec.kent ⑂ fandango' }
+      let(:root_text) { "# Locals\n\n- fandango: x\n" }
+
+      it 'takes the fork local under the idol silo' do
+        expect(sut.path).to eq(
+          "#{home}/.claude/silos/kent/CLAUDE.local.fandango.md"
+        )
+      end
+    end
+
+    context 'when a dotted fork has the name of a plain fork of the home' do
+      let(:home) { '/fixture/rec' }
+      let(:name) { 'rec.benito ⑂ fandango' }
+      let(:root_text) { "# Locals\n\n- fandango: fandango/CLAUDE.local.md\n" }
+
+      before { stub(File).directory?("#{home}/.claude/silos/benito") { true } }
+
+      it 'takes the fork local under the parent silo home' do
+        expect(sut.path).to eq(
+          "#{home}/.claude/silos/benito/CLAUDE.local.fandango.md"
+        )
+      end
+    end
+
+    context 'when a plain fork of the home has the same index row' do
+      let(:home) { '/fixture/rec' }
+      let(:name) { 'rec ⑂ fandango' }
+      let(:root_text) { "# Locals\n\n- fandango: fandango/CLAUDE.local.md\n" }
+
+      it 'takes the indexed local of the home' do
+        expect(sut.path).to eq('/fixture/rec/fandango/CLAUDE.local.md')
+      end
+    end
+
+    context 'when the name is a fork of an idol without an index row' do
+      let(:name) { 'rec.kent ⑂ fandango' }
+      let(:kent_fork) { "#{home}/.claude/silos/kent/CLAUDE.local.fandango.md" }
+
+      it 'takes the fork local under the idol silo' do
+        expect(sut.path).to eq(kent_fork)
+      end
+    end
+
+    context 'when a dotted fork has no silo dir of its parent' do
+      let(:name) { 'silo.kent ⑂ zim' }
+      let(:kent_dir_exists) { false }
+
+      it 'takes no path' do
+        expect(sut.path).to be_nil
+      end
+    end
+
+    context 'when a dotted fork has the full name row in the parent local' do
+      let(:name) { 'silo.kent ⑂ zim' }
+      let(:kent_text) do
+        "# Locals\n\n- silo.kent ⑂ zim: zim/CLAUDE.local.md\n"
+      end
+
+      it 'takes the full name row' do
+        expect(sut.path).to eq("#{home}/.claude/silos/kent/zim/CLAUDE.local.md")
+      end
+    end
+
+    context 'when a dotted fork has a plain row in the parent local' do
+      let(:name) { 'rec.kent ⑂ fandango' }
+      let(:kent_text) do
+        "# Locals\n\n- rec ⑂ fandango: wrong/CLAUDE.local.md\n"
+      end
+      let(:kent_fork) { "#{home}/.claude/silos/kent/CLAUDE.local.fandango.md" }
+
+      it 'takes the fork local under the idol silo' do
+        expect(sut.path).to eq(kent_fork)
+      end
+    end
+
+    context 'when a plain fork has the full name row in the owner local' do
+      let(:home) { '/fixture/rec' }
+      let(:name) { 'pdd ⑂ fandango' }
+      let(:pdd_root) { '/fixture/pdd/CLAUDE.local.md' }
+      let(:pdd_text) do
+        "# Locals\n\n- pdd ⑂ fandango: fandango/CLAUDE.local.md\n"
+      end
+
+      before do
+        stub(File).exist?(pdd_root) { true }
+        stub(File).read(pdd_root) { pdd_text }
+      end
+
+      it 'takes the full name row of the owner local' do
+        expect(sut.path).to eq('/fixture/pdd/fandango/CLAUDE.local.md')
+      end
+    end
+
+    context 'when a plain fork has the bare row in the owner local' do
+      let(:home) { '/fixture/rec' }
+      let(:name) { 'pdd ⑂ fandango' }
+      let(:pdd_root) { '/fixture/pdd/CLAUDE.local.md' }
+
+      before do
+        stub(File).exist?(pdd_root) { true }
+        stub(File).read(pdd_root) { "# Locals\n\n- fandango: x\n" }
+      end
+
+      it 'takes the bare row of the owner local' do
+        expect(sut.path).to eq('/fixture/pdd/x')
+      end
+    end
+
+    context 'when the owner local has the full name row and the bare row' do
+      let(:home) { '/fixture/rec' }
+      let(:name) { 'pdd ⑂ fandango' }
+      let(:pdd_root) { '/fixture/pdd/CLAUDE.local.md' }
+
+      let(:pdd_text) do
+        "# Locals\n\n- pdd ⑂ fandango: a/CLAUDE.local.md\n" \
+          "- fandango: b/CLAUDE.local.md\n"
+      end
+
+      before do
+        stub(File).exist?(pdd_root) { true }
+        stub(File).read(pdd_root) { pdd_text }
+      end
+
+      it 'takes the full name row over the bare row' do
+        expect(sut.path).to eq('/fixture/pdd/a/CLAUDE.local.md')
+      end
+    end
+
+    context 'when the fork parent has no local and is not the home' do
+      let(:name) { 'elle ⑂ local' }
+
+      it 'takes no path' do
+        expect(sut.path).to be_nil
+      end
+    end
+
+    context 'when a plain fork is indexed' do
+      let(:name) { 'silo ⑂ fandango' }
+      let(:root_text) { "# Locals\n\n- fandango: fandango/CLAUDE.local.md\n" }
+
+      it 'takes the indexed local' do
+        expect(sut.path).to eq("#{home}/fandango/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the name has a fork' do
+      let(:name) { 'silo ⑂ zim' }
+
+      it 'takes the fork local in the home' do
+        expect(sut.path).to eq("#{home}/CLAUDE.local.zim.md")
+      end
+
+      context 'when the root local indexes the fork' do
+        let(:root_text) { "# Locals\n\n- zim: zim/CLAUDE.local.md\n" }
+
+        it 'takes the indexed local, resolved against the home' do
+          expect(sut.path).to eq("#{home}/zim/CLAUDE.local.md")
+        end
+      end
+
+      context 'when the index lists another fork' do
+        let(:root_text) { "# Locals\n\n- ash: ash/CLAUDE.local.md\n" }
+
+        it 'takes the fork local in the home' do
+          expect(sut.path).to eq("#{home}/CLAUDE.local.zim.md")
+        end
+      end
+
+      context 'when the fork is listed outside the Locals heading' do
+        let(:root_text) { "# Other\n\n- zim: zim/CLAUDE.local.md\n" }
+
+        it 'takes the fork local in the home' do
+          expect(sut.path).to eq("#{home}/CLAUDE.local.zim.md")
+        end
+      end
+
+      context 'when the index is cut by a second level heading' do
+        let(:root_text) do
+          "# Locals\n\n- ash: ash/CLAUDE.local.md\n\n" \
+            "## Notes\n\n- zim: zim/CLAUDE.local.md\n"
+        end
+
+        it 'takes the fork local in the home' do
+          expect(sut.path).to eq("#{home}/CLAUDE.local.zim.md")
+        end
+      end
+
+      context 'when the index is cut by a bare hash line' do
+        let(:root_text) do
+          "# Locals\n\n- ash: ash/CLAUDE.local.md\n#\n" \
+            "- zim: zim/CLAUDE.local.md\n"
+        end
+
+        it 'takes the fork local in the home' do
+          expect(sut.path).to eq("#{home}/CLAUDE.local.zim.md")
+        end
+      end
+
+      context 'when the index key has a regex character' do
+        let(:name) { 'silo ⑂ a.b' }
+        let(:root_text) do
+          "# Locals\n\n- aXb: wrong/CLAUDE.local.md\n" \
+            "- a.b: right/CLAUDE.local.md\n"
+        end
+
+        it 'takes the row with the same key' do
+          expect(sut.path).to eq("#{home}/right/CLAUDE.local.md")
+        end
+      end
+
+      context 'when the index has the full fork name' do
+        let(:root_text) { "# Locals\n\n- silo ⑂ zim: full/CLAUDE.local.md\n" }
+
+        it 'takes the full name row' do
+          expect(sut.path).to eq("#{home}/full/CLAUDE.local.md")
+        end
+      end
+
+      context 'when the fork is listed under a heading after Locals' do
+        let(:root_text) do
+          "# Locals\n\n- ash: ash/CLAUDE.local.md\n\n" \
+            "# Other\n\n- zim: zim/CLAUDE.local.md\n"
+        end
+
+        it 'takes the fork local in the home' do
+          expect(sut.path).to eq("#{home}/CLAUDE.local.zim.md")
+        end
+      end
+    end
+  end
+end
