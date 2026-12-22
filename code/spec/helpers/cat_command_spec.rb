@@ -1,5 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cat_command'
+require_relative '../../lib/dude/helpers/section_command'
 
 describe Dude::Helpers::CatCommand do
   include RR::DSL
@@ -19,6 +20,18 @@ describe Dude::Helpers::CatCommand do
   end
 
   describe '#call' do
+    context 'when the verb is a section' do
+      let(:sut) { described_class.new(%w[cat todo], registry) }
+      let(:section) { Object.new }
+
+      before { stub(Dude::Helpers::SectionCommand).new(['todo'], registry) { section } }
+
+      it 'runs the section verb on the caller' do
+        mock(section).call
+        sut.call
+      end
+    end
+
     context 'when the caller has a row' do
       before { stub(Dude::Local::Resolver).path_of('wren') { local } }
 

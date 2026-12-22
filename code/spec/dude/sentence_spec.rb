@@ -109,7 +109,9 @@ describe Dude::Sentence do
     ['doms dom fig off', ['doms', 'dom fig'], 'off', []],
     ['doms fig', ['doms'], 'message', ['fig']],
     ['cat', [], 'cat', []],
+    ['cat todo', [], 'cat', ['todo']],
     ['silo heron cat', ['silo heron'], 'message', %w[cat]],
+    ['silo heron cat todo', ['silo heron'], 'message', %w[cat todo]],
     ['nags cat', ['nags'], 'message', %w[cat]]
   ].each do |text, filters, command, words|
     context "when the sentence is #{text}" do

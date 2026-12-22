@@ -1,20 +1,25 @@
 require 'pathname'
+require 'set'
 require_relative '../local/block'
+require_relative '../local/body'
 require_relative '../local/resolver'
 require_relative '../local/session'
 require_relative '../local/text'
+require_relative 'section_command'
 
 module Dude
   module Helpers
     class CatCommand
       FILES = %w[CLAUDE.md CLAUDE.local.md]
-      SHAPES = [[]]
+      SHAPES = [[Set.new(Dude::Local::Body::HEADINGS.keys)], []]
 
-      def initialize(_words, registry)
+      def initialize(words, registry)
+        @words = words.drop_while { |word| word != 'cat' }.drop(1)
         @registry = registry
       end
 
       def call
+        return SectionCommand.new(@words, @registry).call if @words.any?
         return chain unless roster[name]
 
         own_local

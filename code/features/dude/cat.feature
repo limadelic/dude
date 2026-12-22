@@ -70,6 +70,24 @@ Feature: Cat prints the local files the caller reads
       """
     * the exit is 1
 
+  Scenario Outline: Cat with a section prints that section of the caller
+    * I am lark ⑂ sprig
+    * > dude cat <section>
+    * the screen shows
+      """
+      lark ⑂ sprig
+
+      <line>
+      """
+    * the exit is 0
+
+    Examples: riley, todo, rules, plans
+      | section | line                         |
+      | riley   | - keep the sprouts in the light |
+      | todo    | - water the sprouts          |
+      | rules   | - keep the sprouts damp      |
+      | plans   | - plant the beans            |
+
   Scenario: Without a session cat prints the chain of local files
     * in the folder "work/plot/bed"
     * > dude cat
