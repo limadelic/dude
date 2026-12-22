@@ -5,24 +5,11 @@ require_relative '../silo/list'
 require_relative '../sentence'
 require_relative 'local_command'
 require_relative 'dudes_command'
+require_relative 'background_tasks_command'
 require_relative 'sentence_entry'
 
 module Dude
   module Helpers
-    class BackgroundTasksCommand < Thor
-      desc "list", "List all background tasks"
-      def list
-        require_relative '../dudes/background_tasks_cli'
-        Dude::Dudes::BackgroundTasksCli.new.list
-      end
-
-      desc "kill PID", "Kill a background task"
-      def kill(pid)
-        require_relative '../dudes/background_tasks_cli'
-        Dude::Dudes::BackgroundTasksCli.new.kill(pid)
-      end
-    end
-
     class TranscriptCommand < Thor
       desc "scan", "Scan transcripts and update usage cache"
       def scan
