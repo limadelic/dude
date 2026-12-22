@@ -47,14 +47,10 @@ describe Dude::Helpers::CatCommand do
       context 'and no local file' do
         before { stub(File).exist?(local) { false } }
 
-        it 'prints the ask for a row and exits 1' do
-          expect do
-            expect { sut.call }.to raise_error(SystemExit) do |error|
-              expect(error.status).to eq(1)
-            end
-          end.to output(
+        it 'aborts with the ask for a row' do
+          expect_abort(
             "No local for wren: ask silo to add your row.\n"
-          ).to_stdout
+          ) { sut.call }
         end
       end
     end

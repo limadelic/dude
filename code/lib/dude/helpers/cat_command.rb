@@ -2,9 +2,10 @@ require 'pathname'
 require 'set'
 require_relative '../local/block'
 require_relative '../local/body'
-require_relative '../local/resolver'
 require_relative '../local/session'
 require_relative '../local/text'
+require_relative '../sentence'
+require_relative 'caller_local'
 require_relative 'section_command'
 
 module Dude
@@ -14,35 +15,27 @@ module Dude
       SHAPES = [[Set.new(Dude::Local::Body::HEADINGS.keys)], []]
 
       def initialize(words, registry)
-        @words = words.drop_while { |word| word != 'cat' }.drop(1)
+        @words = Dude::Sentence.new(words).words
         @registry = registry
       end
 
       def call
         return SectionCommand.new(@words, @registry).call if @words.any?
-        return chain unless roster[name]
+        return chain unless own.row?
 
         own_local
       end
 
       private
 
-      def name
-        @name ||= Dude::Local::Session.current.name
-      end
-
-      def roster = @registry.roster
+      def own = @own ||= CallerLocal.new(@registry)
 
       def own_local
-        path = Dude::Local::Resolver.path_of(name)
-        return missing unless path && File.exist?(path)
+        name = own.name
+        path = own.path
+        abort Dude::Local::Block.missing(name) unless path && File.exist?(path)
 
         print Dude::Local::Text.read(path)
-      end
-
-      def missing
-        puts Dude::Local::Block.missing(name)
-        exit 1
       end
 
       def chain

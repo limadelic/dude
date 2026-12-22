@@ -2,8 +2,8 @@ require_relative 'line_command'
 require_relative '../local/block'
 require_relative '../local/body'
 require_relative '../local/resolver'
-require_relative '../local/session'
 require_relative '../sentence'
+require_relative 'caller_local'
 
 module Dude
   module Helpers
@@ -20,19 +20,14 @@ module Dude
       def bare? = Dude::Sentence.new(@words).terms.empty?
 
       def caller_name
-        name = session.name
+        name = own.name
         abort 'failed: no session' unless name
-        abort Dude::Local::Block.missing(name) unless row?(name)
+        abort Dude::Local::Block.missing(name) unless own.path
 
         name
       end
 
-      def session
-        id = ENV['CLAUDE_CODE_SESSION_ID']
-        Dude::Local::Session.new(id, "#{Dir.home}/.claude")
-      end
-
-      def row?(name) = @registry.roster[name] && Dude::Local::Resolver.path_of(name)
+      def own = @own ||= CallerLocal.new(@registry)
 
       def owners = names
 
