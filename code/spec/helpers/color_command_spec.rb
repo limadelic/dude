@@ -1,6 +1,5 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/color_command'
-require_relative 'usage_examples'
 
 describe Dude::Helpers::ColorCommand do
   include RR::DSL
@@ -35,9 +34,56 @@ describe Dude::Helpers::ColorCommand do
   end
 
   describe 'without a filter' do
-    let(:words) { %w[color green] }
+    let(:words) { %w[color] }
+    let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
 
-    it_behaves_like 'the usage'
+    def expect_abort(message, &action)
+      expect do
+        expect { action.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output(message).to_stderr
+    end
+
+    before do
+      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+      stub(Dude::Silo::Paint).job_of('sid') { job }
+    end
+
+    it 'prints the color of the caller in that color' do
+      expect { sut.call }.to output("  \e[30;42mgreen\e[0m\n").to_stdout
+    end
+
+    it 'paints nothing and lists nothing' do
+      sut.call
+      expect(calls).to eq([])
+    end
+
+    context 'when the caller has no color key' do
+      let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: nil } }
+
+      it 'prints default' do
+        expect { sut.call }.to output("  default\n").to_stdout
+      end
+    end
+
+    context 'when the caller has no session' do
+      let(:job) { nil }
+
+      it 'aborts with no session' do
+        expect_abort("failed: no session\n") { sut.call }
+      end
+    end
+
+    context 'with a color' do
+      let(:words) { %w[color red] }
+      let(:paints) { { 'sid' => true } }
+
+      it 'paints the caller only' do
+        sut.call
+        expect(calls).to eq([[:paint, 'sid', 'red']])
+      end
+    end
   end
 
   describe '#call' do

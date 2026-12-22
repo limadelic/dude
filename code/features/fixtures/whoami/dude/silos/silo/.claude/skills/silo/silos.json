@@ -13,6 +13,13 @@
       "dom": "fig",
       "fork": "sprig",
       "parent": "lark"
+    },
+    "dusk": {
+      "id": "7f1a2b3c-0404-4000-8000-000000000404",
+      "emoji": "🌙",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/dusk"
     }
   },
   "doms": {

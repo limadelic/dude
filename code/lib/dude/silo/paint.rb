@@ -6,28 +6,29 @@ module Dude
     class Paint
       COLOR = /\A(red|blue|green|yellow|purple|orange|pink|cyan|default)\z/
 
+      def self.job_of(session_id)
+        return unless session_id
+
+        Dude::Job::Reader.new.call.find do |job|
+          [job[:sessionId], job[:resumeSessionId]].include?(session_id)
+        end
+      end
+
       def initialize(session_id, color)
         @session_id = session_id
         @color = color
       end
 
       def call
-        job = job_of
+        job = self.class.job_of(@session_id)
         return false unless job
 
-        change(Dude::Job::StateFile.new("#{job[:dir]}/state.json"))
+        path = "#{job[:dir]}/state.json"
+        change(Dude::Job::StateFile.new(path, backup: false))
         true
       end
 
       private
-
-      def job_of
-        return unless @session_id
-
-        Dude::Job::Reader.new.call.find do |job|
-          [job[:sessionId], job[:resumeSessionId]].include?(@session_id)
-        end
-      end
 
       def change(file)
         return file.remove('color') if @color == 'default'

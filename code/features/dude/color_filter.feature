@@ -12,13 +12,13 @@ Feature: Color is a filter
       | exit 0 |
 
   Scenario: All colored silos are listed
-    * > dude color
+    * > dude silos color
       | plum.finch | red |
       | fig.finch ⑂ egret | blue |
       | (plum.wren) | |
       | (ash.heron) | |
       | (fig.lark) | |
-    * > dude color
+    * > dude silos color
       | exit 0 |
 
   Scenario: The silos with no color are listed

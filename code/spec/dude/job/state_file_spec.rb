@@ -34,6 +34,15 @@ describe Dude::Job::StateFile do
     end
   end
 
+  describe 'without a backup' do
+    let(:sut) { described_class.new(path, backup: false) }
+
+    it 'writes the merged fields and no .bak' do
+      sut.merge(changes)
+      expect(files).to eq(path => JSON.pretty_generate(merged))
+    end
+  end
+
   describe 'a one-line file' do
     before { files[path] = JSON.generate(state) }
 

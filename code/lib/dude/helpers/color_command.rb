@@ -1,5 +1,6 @@
 require_relative '../sentence'
 require_relative '../silo/paint'
+require_relative '../silo/session_colors'
 require_relative 'attempt'
 require_relative 'selection'
 require_relative 'targets'
@@ -10,7 +11,7 @@ module Dude
     class ColorCommand
       include Usage
 
-      SHAPES = [[Dude::Silo::Paint::COLOR]]
+      SHAPES = [[Dude::Silo::Paint::COLOR], []]
 
       def initialize(words, registry)
         @words = words
@@ -20,15 +21,33 @@ module Dude
       end
 
       def call
-        return usage if @sentence.terms.empty?
+        return own if @sentence.terms.empty?
+        return usage unless @color
 
+        paint_silos
+      end
+
+      private
+
+      def paint_silos
         silos = Targets.new(@words, @registry).call
         failed = silos.reject { |silo| paint(silo) }
         Selection.new(@words, @registry).call
         exit 1 if failed.any?
       end
 
-      private
+      def own
+        id = ENV['CLAUDE_CODE_SESSION_ID']
+        job = Dude::Silo::Paint.job_of(id)
+        abort 'failed: no session' unless job
+
+        @color ? Dude::Silo::Paint.new(id, @color).call : show(job, id)
+      end
+
+      def show(job, id)
+        name = job[:color] || 'default'
+        puts Dude::Silo::SessionColors.new([job]).paint(name, id)
+      end
 
       def paint(silo)
         painted = silo.id && Dude::Silo::Paint.new(silo.id, @color).call

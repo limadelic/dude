@@ -95,12 +95,18 @@ module Dude
     end
 
     def take_filters(words, filters = [])
-      return [filters, words] if words.empty? || SHAPES.whole_command?(words)
+      return [filters, words] if words.empty? || command_tail?(words)
 
       text, used = filter_at(words)
       return [filters, words] unless text
 
       take_filters(words.drop(used), filters + [text])
+    end
+
+    def command_tail?(words)
+      return false unless SHAPES.whole_command?(words)
+
+      words.size > 1 || !plain?(words.first)
     end
 
     def filter_at(words)

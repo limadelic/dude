@@ -41,6 +41,10 @@ Then(/^the sessions are unchanged$/) do
   sessions_unchanged
 end
 
+Then(/^only the color of job "([^"]+)" changed to "([^"]+)"$/) do |name, color|
+  only_job_color_changed(name, color)
+end
+
 Given(/^the history of "([^"]+)" is saved$/) do |name|
   remember_history(name)
 end
