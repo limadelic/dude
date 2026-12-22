@@ -17,11 +17,21 @@ module Dude
         SUBSCRIPTIONS.include?(organization_type)
       end
 
+      def email
+        config.dig('oauthAccount', 'emailAddress')
+      end
+
       private
 
       def organization_type
-        config = read_json(File.expand_path('~/.claude.json'))
-        config.dig('oauthAccount', 'organizationType') if config.is_a?(Hash)
+        config.dig('oauthAccount', 'organizationType')
+      end
+
+      def config
+        @config ||= begin
+          json = read_json(File.expand_path('~/.claude.json'))
+          json.is_a?(Hash) ? json : {}
+        end
       end
     end
   end

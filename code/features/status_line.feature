@@ -45,3 +45,65 @@ Feature: Status line
   Scenario: Enterprise shows only the current model
     Given the opus model
     Then the "Models" section shows "🎭"
+
+  Scenario: Subscription shows the account mark after the models
+    Given the opus model
+    And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
+    And the account marks are
+      | ham@              | 🐹 |
+      | mus@              | 🐭 |
+      | bear@example.test | 🐰 |
+    And the account is "ham@example.test"
+    Then the "🐹" mark comes right after the "Models" section
+
+  Scenario: Enterprise shows the account mark after the models
+    Given the opus model
+    And the account marks are
+      | ham@              | 🐹 |
+      | mus@              | 🐭 |
+      | bear@example.test | 🐰 |
+    And the account is "bear@example.test" of type "claude_enterprise"
+    Then the "🐰" mark comes right after the "Models" section
+
+  Scenario: Subscription shows the mark of another account
+    Given the opus model
+    And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
+    And the account marks are
+      | ham@              | 🐹 |
+      | mus@              | 🐭 |
+      | bear@example.test | 🐰 |
+    And the account is "mus@example.test"
+    Then the "🐭" mark comes right after the "Models" section
+
+  Scenario: Switching the account changes the mark
+    Given the opus model
+    And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
+    And the account marks are
+      | ham@              | 🐹 |
+      | mus@              | 🐭 |
+      | bear@example.test | 🐰 |
+    And the account is "ham@example.test"
+    Then the "🐹" mark comes right after the "Models" section
+    When the account is "mus@example.test"
+    Then the "🐭" mark comes right after the "Models" section
+    And the status line has no "🐹"
+
+  Scenario Outline: No mark when no account matches
+    Given the opus model
+    And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
+    And the account marks are
+      | ham@              | 🐹 |
+      | mus@              | 🐭 |
+      | bear@example.test | 🐰 |
+    And the account is "<email>"
+    Then the line is the same as with no account
+
+    Examples:
+      | email            |
+      | zed@example.test |
+
+  Scenario: No mark without a map file
+    Given the opus model
+    And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
+    And the account is "ham@example.test"
+    Then the line is the same as with no account

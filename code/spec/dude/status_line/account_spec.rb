@@ -8,6 +8,45 @@ describe Dude::StatusLine::Account do
   let(:sut) { described_class.new(session) }
   let(:session) { {} }
 
+  describe 'email' do
+    context 'with an email in claude.json' do
+      before do
+        account = { 'emailAddress' => 'ham@example.test' }
+        write_claude_json(JSON.generate('oauthAccount' => account))
+      end
+
+      it 'is the email' do
+        expect(sut.email).to eq('ham@example.test')
+      end
+    end
+
+    context 'without an email in claude.json' do
+      before do
+        write_claude_json(JSON.generate('oauthAccount' => {}))
+      end
+
+      it 'is nil' do
+        expect(sut.email).to be_nil
+      end
+    end
+
+    context 'without a file' do
+      it 'is nil' do
+        expect(sut.email).to be_nil
+      end
+    end
+
+    context 'with a file that is not a hash' do
+      before do
+        write_claude_json('[]')
+      end
+
+      it 'is nil' do
+        expect(sut.email).to be_nil
+      end
+    end
+  end
+
   describe 'subscription?' do
     context 'with rate_limits in the session' do
       let(:session) { { 'rate_limits' => { 'five_hour' => {} } } }

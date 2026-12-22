@@ -2,6 +2,7 @@ require 'fileutils'
 require 'json'
 require 'tmpdir'
 require_relative '../../lib/cuke/status_line'
+require_relative '../../lib/cuke/status_line_account'
 require_relative '../../lib/cuke/dude'
 require_relative '../../lib/dude/status_line/format'
 require_relative '../../lib/dude/status_line/status_file'
@@ -81,4 +82,30 @@ Then(
   /^the "(.*?)" section shows "(.*?)"(?: in (\w+))?$/
 ) do |section_name, expected, color|
   Cuke::StatusLine.verify(section_name, expected, color)
+end
+
+Given('the account is {string}') do |email|
+  Cuke::StatusLineAccount.write_account(email)
+end
+
+Given('the account is {string} of type {string}') do |email, type|
+  Cuke::StatusLineAccount.write_account(email, type)
+end
+
+Given('the account marks are') do |table|
+  Cuke::StatusLineAccount.write_marks(table.rows_hash)
+end
+
+Then(
+  'the {string} mark comes right after the {string} section'
+) do |mark, section|
+  Cuke::StatusLineAccount.mark_after(mark, section)
+end
+
+Then('the status line has no {string}') do |text|
+  Cuke::StatusLineAccount.line_without(text)
+end
+
+Then('the line is the same as with no account') do
+  Cuke::StatusLineAccount.same_as_no_account
 end

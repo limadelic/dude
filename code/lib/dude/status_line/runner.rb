@@ -13,6 +13,7 @@ require_relative 'enterprise_spend_provider'
 require_relative 'price_table'
 require_relative 'sun_band'
 require_relative 'week_band'
+require_relative 'account_band'
 require_relative 'silo_list'
 require_relative '../transcript/silo_usage'
 require_relative '../transcript/silo_registry'
@@ -80,10 +81,11 @@ module Dude
         @activity = activity
         @context_pct = context_pct
         @base_pct = base_pct
+        @account = Dude::StatusLine::Account.new(session)
       end
 
       def build
-        if Dude::StatusLine::Account.new(@session).subscription?
+        if @account.subscription?
           rate_limit_sections
         else
           enterprise_sections
@@ -95,14 +97,15 @@ module Dude
       def rate_limit_sections
         [
           context_section, pomo_section, five_hour_section, silo_list_section,
-          seven_day_section, models_section
+          seven_day_section, models_section, account_section
         ]
       end
 
       def enterprise_sections
         [
           context_section, pomo_section,
-          enterprise_daily_section, enterprise_monthly_section, models_section
+          enterprise_daily_section, enterprise_monthly_section, models_section,
+          account_section
         ]
       end
 
@@ -116,6 +119,10 @@ module Dude
 
       def models_section
         Dude::StatusLine::Models.new(@session, activity_data).to_s
+      end
+
+      def account_section
+        Dude::StatusLine::AccountBand.new(@account).call
       end
 
       def activity_data
