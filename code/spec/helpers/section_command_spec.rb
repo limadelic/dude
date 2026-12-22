@@ -79,10 +79,23 @@ describe Dude::Helpers::SectionCommand do
         stub(Dude::Local::Session).new { session }
         stub(session).name { caller_name }
         stub(Dude::Helpers::Selection).new(%w[silo wren ⑂ sprig todo], registry) { selection }
+        stub(Dude::Silo::Paint).job_of('sid') { nil }
       end
 
       it 'prints the caller and its section lines' do
         expect { sut.call }.to output("wren ⑂ sprig\n- call\n").to_stdout
+      end
+
+      context 'when the caller has a color' do
+        before do
+          stub(Dude::Silo::Paint).job_of('sid') { { sessionId: 'sid', color: 'green' } }
+        end
+
+        it 'paints the name line in the caller color' do
+          expect { sut.call }.to output(
+            "\e[30;42mwren ⑂ sprig\e[0m\n- call\n"
+          ).to_stdout
+        end
       end
 
       context 'when there is no session' do

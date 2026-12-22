@@ -3,16 +3,23 @@ require_relative '../local/block'
 require_relative '../local/body'
 require_relative '../local/resolver'
 require_relative '../sentence'
+require_relative '../silo/paint'
+require_relative '../silo/session_colors'
 require_relative 'caller_local'
 
 module Dude
   module Helpers
     class SectionCommand < LineCommand
+      def initialize(words, registry, painted = false)
+        super(words, registry)
+        @painted = painted
+      end
+
       def call
         return super unless bare?
 
         words = ['silo', *caller_name.split(' '), verb]
-        SectionCommand.new(words, @registry).call
+        SectionCommand.new(words, @registry, true).call
       end
 
       private
@@ -36,8 +43,17 @@ module Dude
       def line(owner)
         path = Dude::Local::Resolver.path_of(owner)
         lines = Dude::Local::Body.new(path, verb).lines
-        "#{owner}\n#{lines.join}" if lines.any?
+        "#{heading(owner)}\n#{lines.join}" if lines.any?
       end
+
+      def heading(owner)
+        return owner unless @painted
+
+        colors = Dude::Silo::SessionColors.new([Dude::Silo::Paint.job_of(id)].compact)
+        colors.colored?(id) ? colors.paint(owner, id).lstrip : owner
+      end
+
+      def id = ENV['CLAUDE_CODE_SESSION_ID']
 
       def verb = Dude::Sentence.new(@words).command
     end

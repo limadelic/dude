@@ -11,6 +11,20 @@ Feature: A verb with no name acts on the caller's own silo
       - water the sprouts
       """
 
+  Scenario: The name line of a section is in the caller's color
+    * I am lark ⑂ sprig
+    * > dude todo
+      | lark ⑂ sprig | green |
+      | exit 0 |  |
+
+  Scenario: A caller with no color gets a plain name line
+    * I am lark ⑂ sprig
+    * > dude color default
+      | exit 0 |
+    * > dude todo
+      | lark ⑂ sprig | default |
+      | exit 0 |  |
+
   Scenario Outline: A section verb with no name shows the caller's section
     * I am lark ⑂ sprig
     * > dude <verb>
