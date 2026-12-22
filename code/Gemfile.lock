@@ -46,6 +46,8 @@ GEM
     ffi (1.17.4)
     ffi (1.17.4-arm64-darwin)
     json (2.19.3)
+    kramdown (2.6.1)
+      rexml (>= 3.4.4)
     language_server-protocol (3.17.0.5)
     lint_roller (1.1.0)
     logger (1.7.0)
@@ -61,6 +63,7 @@ GEM
     rainbow (3.1.1)
     rake (13.3.1)
     regexp_parser (2.11.3)
+    rexml (3.5.1)
     rr (3.1.2)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
@@ -116,6 +119,7 @@ DEPENDENCIES
   cucumber
   cucumber-cucumber-expressions (~> 18.1)
   dude!
+  kramdown
   rake
   rr
   rspec

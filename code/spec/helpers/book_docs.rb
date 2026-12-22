@@ -1,0 +1,67 @@
+require 'fileutils'
+
+module BookDocs
+  FILES = {
+    'theme/template.html.erb' => <<~HTML,
+      <title>Patterns that evolve agents</title>
+      <style><%= css %></style>
+      <%= main %>
+      <script><%= js %></script>
+    HTML
+    'theme/book.css' => "p { color: red }\n",
+    'theme/book.js' => "var book = 1;\n",
+    'preface.md' => <<~MD,
+      # Preface
+
+      Why this book exists.
+
+      ---
+
+      More preface.
+    MD
+    'parts/01_orders/part.md' => "# Orders\n\nHow work is ordered.\n",
+    'parts/01_orders/01_observer.md' => <<~MD,
+      # Observer
+
+      One object tells many.
+
+      ~~~
+      A --> B
+      ~~~
+
+      ---
+
+      ## How it works
+
+      See [[Mediator]].
+
+      ## When to use it
+
+      Always.
+
+      ## Example
+
+      None.
+    MD
+    'parts/02_flow/part.md' => "# Flow\n\nHow work moves.\n",
+    'parts/02_flow/02_mediator.md' => <<~MD
+      # Mediator
+
+      One object routes the talk.
+
+      ~~~
+      A -> M
+      ~~~
+    MD
+  }
+
+  def self.write(docs)
+    FILES.each { |path, text| write_file(File.join(docs, path), text) }
+    docs
+  end
+
+  def self.write_file(file, text)
+    FileUtils.mkdir_p(File.dirname(file))
+    File.write(file, text)
+  end
+end
