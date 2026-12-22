@@ -19,6 +19,13 @@ module BookDocs
 
       More preface.
     MD
+    'glossary.md' => <<~MD,
+      ### route
+      The way through.
+
+      ### Agent
+      A hired hand.
+    MD
     'parts/01_orders/part.md' => "# Orders\n\nHow work is ordered.\n",
     'parts/01_orders/01_observer.md' => <<~MD,
       # Observer

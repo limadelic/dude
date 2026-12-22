@@ -2,7 +2,10 @@ require 'erb'
 require 'fileutils'
 require_relative 'contents'
 require_relative 'cover'
+require_relative 'glossary'
+require_relative 'index'
 require_relative 'layout'
+require_relative 'map'
 require_relative 'source'
 require_relative 'title'
 
@@ -40,9 +43,19 @@ module Book
 
     def units(numbers)
       preface, *parts = Source.new(@docs, numbers).units
+      reference = reference_units(parts, numbers)
       [
-        Title.new(@edition).unit, preface, Contents.new(parts, numbers).unit,
-        *parts
+        Title.new(@edition).unit, preface,
+        Contents.new(parts + reference, numbers).unit,
+        *parts, *reference
+      ]
+    end
+
+    def reference_units(parts, numbers)
+      glossary = Glossary.new(File.join(@docs, 'glossary.md'))
+      [
+        Map.new(parts).unit, glossary.unit,
+        Index.new(parts, glossary.terms, numbers).unit
       ]
     end
 

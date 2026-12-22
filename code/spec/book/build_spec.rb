@@ -20,14 +20,15 @@ describe Book::Build do
   let(:book_order) do
     %w[
       cover title preface preface_2 contents contents_blank orders orders_2
-      observer observer_2 flow flow_2 mediator back
+      observer observer_2 flow flow_2 mediator map glossary index back
     ]
   end
   let(:expected_numbers) do
     {
       'title' => 1, 'preface' => 2, 'preface_2' => 3, 'contents' => 4,
       'orders' => 6, 'orders_2' => 7, 'observer' => 8, 'observer_2' => 9,
-      'flow' => 10, 'flow_2' => 11, 'mediator' => 12
+      'flow' => 10, 'flow_2' => 11, 'mediator' => 12,
+      'map' => 13, 'glossary' => 14, 'index' => 15
     }
   end
 
@@ -72,6 +73,13 @@ describe Book::Build do
     expect(html).to include(
       '<a href="#mediator"><span class="name">Mediator</span>' \
       '<span class="number">12</span></a>'
+    )
+  end
+
+  it 'lists the map, glossary and index on the contents page' do
+    expect(html).to include(
+      '<a href="#index"><span class="name">Index</span>' \
+      '<span class="number">15</span></a>'
     )
   end
 

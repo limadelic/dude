@@ -16,7 +16,7 @@ task :features do
   sh 'bundle exec cucumber --tags "not @wip and not @live"'
 end
 
-desc 'Run rubocop with auto-correct on lib'
+desc 'Run rubocop with auto-correct on lib and book'
 task :cop do
   sh 'bundle exec rubocop -a lib/ book/'
 end
