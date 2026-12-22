@@ -37,14 +37,6 @@ describe Dude::Helpers::ColorCommand do
     let(:words) { %w[color] }
     let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
 
-    def expect_abort(message, &action)
-      expect do
-        expect { action.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output(message).to_stderr
-    end
-
     before do
       stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
       stub(Dude::Silo::Paint).job_of('sid') { job }

@@ -21,14 +21,6 @@ describe Dude::Helpers::MeCommand do
   let(:parentage) { Object.new }
   let(:parent) { 'wren' }
 
-  def expect_abort(message, &action)
-    expect do
-      expect { action.call }.to raise_error(SystemExit) do |error|
-        expect(error.status).to eq(1)
-      end
-    end.to output(message).to_stderr
-  end
-
   before do
     stub(registry).roster { roster }
     stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }

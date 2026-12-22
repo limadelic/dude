@@ -23,8 +23,7 @@ module Dude
         job = self.class.job_of(@session_id)
         return false unless job
 
-        path = "#{job[:dir]}/state.json"
-        change(Dude::Job::StateFile.new(path, backup: false))
+        change(Dude::Job::StateFile.new("#{job[:dir]}/state.json"))
         true
       end
 

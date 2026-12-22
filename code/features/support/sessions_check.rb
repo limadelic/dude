@@ -28,6 +28,7 @@ module SessionsCheck
 
   def changed_paths
     difference(@saved_sessions.to_a, session_files.to_a).map(&:first).uniq
+      .reject { |path| path.end_with?('state.json.bak') }
   end
 
   def job_of(name)

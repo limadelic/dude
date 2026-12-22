@@ -3,9 +3,8 @@ require 'json'
 module Dude
   module Job
     class StateFile
-      def initialize(path, backup: true)
+      def initialize(path)
         @path = path
-        @backup = backup
       end
 
       def merge(changes)
@@ -26,7 +25,7 @@ module Dude
       end
 
       def store(text, json)
-        File.write("#{@path}.bak", text) if @backup
+        File.write("#{@path}.bak", text)
         File.write(@path, dump(text, json))
       end
 

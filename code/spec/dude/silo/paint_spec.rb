@@ -20,7 +20,7 @@ describe Dude::Silo::Paint do
   before do
     stub(Dude::Job::Reader).new { reader }
     stub(reader).call { jobs }
-    stub(Dude::Job::StateFile).new('/fixture/jobs/fan/state.json', backup: false) { file }
+    stub(Dude::Job::StateFile).new('/fixture/jobs/fan/state.json') { file }
     stub(file).merge { |changes| calls << [:merge, changes] }
     stub(file).remove { |key| calls << [:remove, key] }
   end
@@ -44,7 +44,7 @@ describe Dude::Silo::Paint do
       let(:session_id) { 'sid-3' }
 
       before do
-        stub(Dude::Job::StateFile).new('/fixture/jobs/owl/state.json', backup: false) { file }
+        stub(Dude::Job::StateFile).new('/fixture/jobs/owl/state.json') { file }
       end
 
       it 'paints the job of that session' do

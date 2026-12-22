@@ -14,6 +14,8 @@ describe Dude::Sentence do
     ['silos color', ['silos', 'color'], 'list', []],
     ['color', [], 'color', []],
     ['color red', [], 'color', %w[red]],
+    ['color forks', ['color', 'forks'], 'list', []],
+    ['color silo lark', ['color', 'silo lark'], 'list', []],
     ['dom fig on', ['dom fig'], 'on', []],
     ['on dom fig', ['dom fig'], 'on', []],
     ['dom fig -forks off', ['dom fig', '-forks'], 'off', []],

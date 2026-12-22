@@ -65,7 +65,7 @@ module Dude
     end
 
     def read(words)
-      return command_first(words) if SHAPES.command_at(words)
+      return command_first(words) if command_start?(words)
 
       filters, rest = take_filters(words)
       return [filters, Commands::LIST, []] if rest.empty?
@@ -101,6 +101,14 @@ module Dude
       return [filters, words] unless text
 
       take_filters(words.drop(used), filters + [text])
+    end
+
+    def command_start?(words)
+      SHAPES.command_at(words) && !set_then_filter?(words)
+    end
+
+    def set_then_filter?(words)
+      words.size > 1 && plain?(words.first) && !filter_at(words.drop(1)).nil?
     end
 
     def command_tail?(words)
