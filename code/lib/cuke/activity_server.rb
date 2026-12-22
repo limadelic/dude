@@ -3,13 +3,6 @@ require 'socket'
 require 'json'
 
 module Cuke
-  def self.find_free_port
-    server = TCPServer.new('127.0.0.1', 0)
-    port = server.addr[1]
-    server.close
-    port
-  end
-
   class ActivityServer
     @@server = nil
     @@response_data = {}
@@ -17,7 +10,7 @@ module Cuke
     def self.start
       return if @@server
 
-      port = Cuke.find_free_port
+      port = find_free_port
       @@server = create_server(port)
       setup_server_route
       start_server_thread(port)
@@ -54,5 +47,13 @@ module Cuke
     def self.set_response(data)
       @@response_data = data
     end
+
+    def self.find_free_port
+      server = TCPServer.new('127.0.0.1', 0)
+      port = server.addr[1]
+      server.close
+      port
+    end
+    private_class_method :find_free_port
   end
 end
