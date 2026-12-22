@@ -19,20 +19,15 @@ describe Book::Build do
   let(:numbers) { sections.to_h { |_, id, body| [id, number_of(body)] } }
   let(:book_order) do
     %w[
-      cover title preface preface_2 orders orders_blank observer
-      observer_2 flow flow_blank mediator back
+      cover title preface preface_2 contents contents_blank orders orders_2
+      observer observer_2 flow flow_2 mediator back
     ]
   end
   let(:expected_numbers) do
     {
-      'title' => 1,
-      'preface' => 2,
-      'preface_2' => 3,
-      'orders' => 4,
-      'observer' => 6,
-      'observer_2' => 7,
-      'flow' => 8,
-      'mediator' => 10
+      'title' => 1, 'preface' => 2, 'preface_2' => 3, 'contents' => 4,
+      'orders' => 6, 'orders_2' => 7, 'observer' => 8, 'observer_2' => 9,
+      'flow' => 10, 'flow_2' => 11, 'mediator' => 12
     }
   end
 
@@ -60,21 +55,63 @@ describe Book::Build do
     )
   end
 
-  it 'adds a blank right page where a part or pattern needs a left page' do
-    expect(classes.values_at('orders_blank', 'flow_blank')).to eq(
-      ['page right blank', 'page right blank']
-    )
+  it 'adds a blank right page where the contents leave a part on the right' do
+    expect(classes.values_at('contents_blank')).to eq(['page right blank'])
   end
 
   it 'puts the edition on the title page' do
     expect(html).to include('Edition 2026-12-22')
   end
 
-  it 'keeps [[Links]] as written' do
-    expect(html).to include('[[Mediator]]')
+  it 'turns [[Links]] into links to their patterns' do
+    expect(html).to include('<a href="#mediator">Mediator</a>')
+    expect(html).not_to include('[[Mediator]]')
+  end
+
+  it 'lists each part and pattern on the contents page with its number' do
+    expect(html).to include(
+      '<a href="#mediator"><span class="name">Mediator</span>' \
+      '<span class="number">12</span></a>'
+    )
   end
 
   it 'inlines the book css and js in the template' do
     expect(html).to include('p { color: red }', 'var book = 1;')
+  end
+
+  context 'when a pattern file is added' do
+    before do
+      BookDocs.write_file(
+        File.join(docs, 'parts', '02_flow', '03_relay.md'),
+        "# Relay\n\nPasses it on.\n\n---\n\nMore.\n"
+      )
+      sut.call
+    end
+
+    it 'adds its pages' do
+      expect(ids).to include('relay', 'relay_2')
+    end
+
+    it 'adds its line to the contents with its page number' do
+      expect(html).to include(
+        '<a href="#relay"><span class="name">Relay</span>' \
+        '<span class="number">14</span></a>'
+      )
+    end
+  end
+end
+
+describe Book::Build, 'with a link to no pattern' do
+  let(:docs) { BookDocs.write(Dir.mktmpdir('docs')) }
+  let(:output) { File.join(Dir.mktmpdir('site'), 'index.html') }
+
+  it 'stops the build with the name and the file' do
+    BookDocs.write_file(File.join(docs, 'preface.md'), "See [[Nope]].\n")
+    sut = described_class.new(
+      docs: docs, output: output, edition: '2026-12-22'
+    )
+    expect { sut.call }.to raise_error(
+      "unknown pattern [[Nope]] in #{File.join(docs, 'preface.md')}"
+    )
   end
 end

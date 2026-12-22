@@ -1,6 +1,6 @@
 module Book
   class Section
-    attr_reader :id
+    attr_reader :id, :number
 
     def initialize(number:, id:, kind:, body: nil)
       @number = number

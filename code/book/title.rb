@@ -7,7 +7,9 @@ module Book
     end
 
     def unit
-      Unit.new(kind: 'title', id: 'title', left: false, pages: [html])
+      Unit.new(
+        kind: 'title', id: 'title', name: nil, left: false, pages: [html]
+      )
     end
 
     private

@@ -30,4 +30,11 @@ describe Book::Layout do
       ]
     )
   end
+
+  it 'gives the page number of each page by its id' do
+    expect(sut.numbers).to eq(
+      'title' => 1, 'orders' => 2, 'orders_blank' => 3,
+      'observer' => 4, 'observer_2' => 5
+    )
+  end
 end

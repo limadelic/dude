@@ -1,5 +1,6 @@
 require 'erb'
 require 'fileutils'
+require_relative 'contents'
 require_relative 'cover'
 require_relative 'layout'
 require_relative 'source'
@@ -27,17 +28,22 @@ module Book
     end
 
     def main
+      numbers = Layout.new(units({})).numbers
       <<~HTML
         <main id="book">
         #{Cover.new.front}
-        #{Layout.new(units).html}
+        #{Layout.new(units(numbers)).html}
         #{Cover.new.back}
         </main>
       HTML
     end
 
-    def units
-      [Title.new(@edition).unit] + Source.new(@docs).units
+    def units(numbers)
+      preface, *parts = Source.new(@docs, numbers).units
+      [
+        Title.new(@edition).unit, preface, Contents.new(parts, numbers).unit,
+        *parts
+      ]
     end
 
     def theme(name)

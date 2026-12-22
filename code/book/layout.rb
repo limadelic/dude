@@ -5,12 +5,18 @@ module Book
     def initialize(units)
       @units = units
       @number = 0
+      @numbers = {}
       @sections = []
     end
 
     def html
       @units.each { |unit| place(unit) }
       @sections.join("\n")
+    end
+
+    def numbers
+      html
+      @numbers
     end
 
     private
@@ -38,6 +44,7 @@ module Book
 
     def add(section)
       @last_id = section.id
+      @numbers[section.id] = section.number
       @sections << section.to_s
     end
 
