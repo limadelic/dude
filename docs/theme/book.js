@@ -4,6 +4,7 @@
   const phone = matchMedia('(max-width: 700px)');
   let starts = [];
   let current = 0;
+  let term = null;
   let down = null;
   let touch = null;
 
@@ -27,17 +28,23 @@
   }
 
   function sync(method) {
-    const hash = '#' + pages[current].id;
+    const hash = term ? '#' + term : '#' + pages[current].id;
     if (location.hash !== hash) history[method](null, '', hash);
   }
 
-  function find(id) {
-    const i = pages.findIndex(p => p.id === id);
-    return i < 0 ? 0 : i;
+  function show(hash) {
+    const id = hash.slice(1);
+    const el = document.getElementById(id);
+    const page = pages.find(p => p === el || p.contains(el));
+    term = page && page !== el ? id : null;
+    current = page ? pages.indexOf(page) : 0;
+    paint();
+    if (term) page.querySelector('.text').scrollTop = el.offsetTop;
   }
 
   function go(k) {
     if (k < 0 || k >= starts.length || k === opening()) return;
+    term = null;
     current = starts[k];
     paint();
     sync('pushState');
@@ -45,9 +52,8 @@
 
   const turn = d => go(opening() + d);
 
-  function jump(id) {
-    current = find(id);
-    paint();
+  function jump(hash) {
+    show(hash);
     sync('pushState');
   }
 
@@ -55,20 +61,16 @@
 
   book.classList.add('bound');
   layout();
-  current = find(location.hash.slice(1));
-  paint();
+  show(location.hash);
   sync('replaceState');
 
   phone.addEventListener('change', () => {
     layout();
-    paint();
+    show(location.hash);
     sync('replaceState');
   });
 
-  window.addEventListener('popstate', () => {
-    current = find(location.hash.slice(1));
-    paint();
-  });
+  window.addEventListener('popstate', () => show(location.hash));
 
   book.addEventListener('pointerdown', e => {
     down = { x: e.clientX, y: e.clientY };
@@ -81,9 +83,9 @@
     const link = e.target.closest('a');
     if (link) {
       const href = link.getAttribute('href') || '';
-      if (href.startsWith('#')) {
+      if (href.startsWith('#') && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button)) {
         e.preventDefault();
-        jump(href.slice(1));
+        jump(href);
       }
       return;
     }
