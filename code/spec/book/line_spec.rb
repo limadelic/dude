@@ -23,4 +23,13 @@ describe Book::Line do
       '<span class="number">6</span></a></li>'
     )
   end
+
+  it 'escapes a name once, so its html is right' do
+    line = described_class.new(
+      kind: 'pattern', id: 'maps', name: "Map's & <Fire>", number: 1
+    )
+    expect(line.to_s).to include(
+      '<span class="name">Map&#39;s &amp; &lt;Fire&gt;</span>'
+    )
+  end
 end

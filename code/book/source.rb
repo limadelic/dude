@@ -15,6 +15,12 @@ module Book
       [preface] + parts.flat_map { |dir| part_units(dir) }
     end
 
+    def names
+      @names ||= Dir[File.join(@docs, 'parts', '*', '[0-9]*.md')].to_h do |file|
+        [name_of(raw(file)), id_of(file)]
+      end
+    end
+
     private
 
     def markdown
@@ -49,12 +55,6 @@ module Book
       )
     end
 
-    def names
-      @names ||= Dir[File.join(@docs, 'parts', '*', '[0-9]*.md')].to_h do |file|
-        [name_of(raw(file)), id_of(file)]
-      end
-    end
-
     def read(file)
       Links.new(names).apply(raw(file), file)
     end
@@ -68,7 +68,8 @@ module Book
     end
 
     def id_of(path)
-      File.basename(path, '.md').sub(/\A\d+_/, '')
+      name = File.basename(path, '.md').sub(/\A\d+_/, '')
+      name.downcase.scan(/[a-z0-9]+/).join('_')
     end
   end
 end

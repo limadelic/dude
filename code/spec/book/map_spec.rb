@@ -31,6 +31,13 @@ describe Book::Map do
     expect(page.left).to be false
   end
 
+  it 'escapes a name once' do
+    map = described_class.new([unit('part', 'maps', "Map's & <Fire>", [])])
+    expect(map.unit.pages.first).to include(
+      '<a href="#maps">Map&#39;s &amp; &lt;Fire&gt;</a>'
+    )
+  end
+
   it 'lists the parts, their patterns and the links between patterns' do
     expect(html).to eq(
       '<h1>Pattern map</h1><ul class="map">' \

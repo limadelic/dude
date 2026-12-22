@@ -1,3 +1,4 @@
+require 'erb'
 require_relative 'unit'
 
 module Book
@@ -45,7 +46,7 @@ module Book
     end
 
     def link(unit)
-      %(<a href="##{unit.id}">#{unit.name}</a>)
+      %(<a href="##{unit.id}">#{ERB::Util.html_escape(unit.name)}</a>)
     end
   end
 end

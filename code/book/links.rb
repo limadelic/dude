@@ -1,3 +1,5 @@
+require 'erb'
+
 module Book
   class Links
     PATTERN = /^~~~.*?^~~~|\[\[[^\]\n]+\]\]/m
@@ -16,7 +18,7 @@ module Book
 
     def link(name, file)
       id = @names.fetch(name) { raise "unknown pattern [[#{name}]] in #{file}" }
-      %(<a href="##{id}">#{name}</a>)
+      %(<a href="##{id}">#{ERB::Util.html_escape(name)}</a>)
     end
   end
 end

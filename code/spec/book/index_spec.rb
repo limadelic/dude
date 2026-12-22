@@ -32,6 +32,11 @@ describe Book::Index do
     expect(page.left).to be false
   end
 
+  it 'escapes a letter heading and a name once' do
+    index = described_class.new([unit('pattern', 'fire', '<Fire>')], [], {})
+    expect(index.unit.pages.first).to include('<h2>&lt;</h2>', '&lt;Fire&gt;')
+  end
+
   it 'lists patterns and terms A to Z, not case sensitive' do
     expect(html).to eq(
       '<h1>Index</h1>' \

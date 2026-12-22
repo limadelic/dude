@@ -1,3 +1,4 @@
+require 'erb'
 require_relative 'line'
 require_relative 'unit'
 
@@ -30,7 +31,7 @@ module Book
 
     def section(letter, list)
       lines = list.map { |entry| Line.new(**entry).to_s }.join
-      "<h2>#{letter}</h2><ul>#{lines}</ul>"
+      "<h2>#{ERB::Util.html_escape(letter)}</h2><ul>#{lines}</ul>"
     end
 
     def entries

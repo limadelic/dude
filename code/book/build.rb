@@ -4,6 +4,7 @@ require_relative 'contents'
 require_relative 'cover'
 require_relative 'glossary'
 require_relative 'index'
+require_relative 'links'
 require_relative 'layout'
 require_relative 'map'
 require_relative 'source'
@@ -52,7 +53,8 @@ module Book
     end
 
     def reference_units(parts, numbers)
-      glossary = Glossary.new(File.join(@docs, 'glossary.md'))
+      links = Links.new(Source.new(@docs).names)
+      glossary = Glossary.new(File.join(@docs, 'glossary.md'), links)
       [
         Map.new(parts).unit, glossary.unit,
         Index.new(parts, glossary.terms, numbers).unit

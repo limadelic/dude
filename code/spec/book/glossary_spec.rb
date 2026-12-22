@@ -1,11 +1,12 @@
 require_relative '../spec_helper'
 require_relative '../helpers/book_docs'
 require_relative '../../book/glossary'
+require_relative '../../book/links'
 require 'tmpdir'
 
 describe Book::Glossary do
   let(:file) { File.join(Dir.mktmpdir('docs'), 'glossary.md') }
-  let(:sut) { described_class.new(file) }
+  let(:sut) { described_class.new(file, Book::Links.new({})) }
   let(:text) do
     "### Session Log\nOne long night.\n\n### agent\nA hired hand.\n"
   end
@@ -23,10 +24,29 @@ describe Book::Glossary do
   it 'is the glossary page with each term and its text' do
     expect(sut.unit.pages.first).to eq(
       '<h1>Glossary</h1><dl>' \
-      '<dt id="term_agent">agent</dt><dd>A hired hand.</dd>' \
-      '<dt id="term_session_log">Session Log</dt><dd>One long night.</dd>' \
-      '</dl>'
+      '<dt id="term_agent">agent</dt><dd><p>A hired hand.</p></dd>' \
+      '<dt id="term_session_log">Session Log</dt>' \
+      '<dd><p>One long night.</p></dd></dl>'
     )
+  end
+
+  it 'escapes a term once, and gives it an id of a-z, 0-9 and _' do
+    BookDocs.write_file(file, "### Map's & <Fire>\nOne.\n")
+    expect(sut.terms.map(&:id)).to eq(['term_map_s_fire'])
+    expect(sut.unit.pages.first).to include(
+      '<dt id="term_map_s_fire">Map&#39;s &amp; &lt;Fire&gt;</dt>'
+    )
+  end
+
+  it 'links [[Names]] in a term text to their patterns' do
+    BookDocs.write_file(file, "### Agent\nA [[Mediator]].\n")
+    sut = described_class.new(file, Book::Links.new('Mediator' => 'mediator'))
+    expect(sut.unit.pages.first).to include('<a href="#mediator">Mediator</a>')
+  end
+
+  it 'stops with the name and the glossary file when no pattern has it' do
+    BookDocs.write_file(file, "### Agent\nA [[Nope]].\n")
+    expect { sut.unit }.to raise_error("unknown pattern [[Nope]] in #{file}")
   end
 
   it 'is the glossary page, on no fixed side' do

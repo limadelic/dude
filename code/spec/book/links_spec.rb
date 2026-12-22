@@ -17,6 +17,13 @@ describe Book::Links do
     )
   end
 
+  it 'escapes the name it links, once' do
+    sut = described_class.new("Map's & <Fire>" => 'maps')
+    expect(sut.apply("[[Map's & <Fire>]]", 'x.md')).to eq(
+      '<a href="#maps">Map&#39;s &amp; &lt;Fire&gt;</a>'
+    )
+  end
+
   it 'stops with the name and the file when no pattern has it' do
     expect { sut.apply('See [[Nope]].', 'docs/x.md') }.to raise_error(
       'unknown pattern [[Nope]] in docs/x.md'

@@ -42,4 +42,12 @@ describe Book::Source do
   it 'makes [[Names]] links to their patterns' do
     expect(units[2].pages[1]).to include('<a href="#mediator">Mediator</a>')
   end
+
+  it 'gives a pattern an id of a-z, 0-9 and _, whatever its file name' do
+    BookDocs.write_file(
+      File.join(docs, 'parts', '01_orders', "02_Map's & Fire.md"),
+      "# Fire\n\nHot.\n"
+    )
+    expect(units.map(&:id)).to include('map_s_fire')
+  end
 end

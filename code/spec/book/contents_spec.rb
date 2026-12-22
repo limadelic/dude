@@ -49,4 +49,22 @@ describe Book::Contents do
   it 'lists no map, glossary or index, because their units do not exist' do
     expect(html).not_to match(/class="(map|glossary|index)"/)
   end
+
+  it 'lists the map, glossary and index with their numbers' do
+    units = [
+      unit('map', 'map', 'Pattern map'),
+      unit('glossary', 'glossary', 'Glossary'),
+      unit('index', 'index', 'Index')
+    ]
+    numbers = { 'map' => 13, 'glossary' => 14, 'index' => 15 }
+    html = described_class.new(units, numbers).unit.pages.first
+    expect(html).to include(
+      '<li class="map"><a href="#map"><span class="name">Pattern map</span>' \
+      '<span class="number">13</span></a></li>',
+      '<li class="glossary"><a href="#glossary"><span class="name">Glossary' \
+      '</span><span class="number">14</span></a></li>',
+      '<li class="index"><a href="#index"><span class="name">Index</span>' \
+      '<span class="number">15</span></a></li>'
+    )
+  end
 end

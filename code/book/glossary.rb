@@ -1,10 +1,14 @@
+require 'erb'
+require_relative 'links'
+require_relative 'pages'
 require_relative 'term'
 require_relative 'unit'
 
 module Book
   class Glossary
-    def initialize(file)
+    def initialize(file, links)
       @file = file
+      @links = links
     end
 
     def terms
@@ -33,7 +37,9 @@ module Book
     end
 
     def entry(term)
-      %(<dt id="#{term.id}">#{term.name}</dt><dd>#{term.text}</dd>)
+      text = Pages.html(@links.apply(term.text, @file)).strip
+      %(<dt id="#{term.id}">#{ERB::Util.html_escape(term.name)}</dt>) +
+        %(<dd>#{text}</dd>)
     end
   end
 end

@@ -122,4 +122,16 @@ describe Book::Build, 'with a link to no pattern' do
       "unknown pattern [[Nope]] in #{File.join(docs, 'preface.md')}"
     )
   end
+
+  it 'stops the build with the name and the glossary file' do
+    BookDocs.write_file(
+      File.join(docs, 'glossary.md'), "### Agent\nSee [[Nope]].\n"
+    )
+    sut = described_class.new(
+      docs: docs, output: output, edition: '2026-12-22'
+    )
+    expect { sut.call }.to raise_error(
+      "unknown pattern [[Nope]] in #{File.join(docs, 'glossary.md')}"
+    )
+  end
 end

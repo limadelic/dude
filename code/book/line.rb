@@ -1,3 +1,5 @@
+require 'erb'
+
 module Book
   class Line
     def initialize(kind:, id:, name:, number:)
@@ -9,7 +11,7 @@ module Book
 
     def to_s
       %(<li class="#{@kind}"><a href="##{@id}">) +
-        %(<span class="name">#{@name}</span>) +
+        %(<span class="name">#{ERB::Util.html_escape(@name)}</span>) +
         %(<span class="number">#{@number}</span></a></li>)
     end
   end
