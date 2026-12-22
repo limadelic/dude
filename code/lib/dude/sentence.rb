@@ -104,11 +104,12 @@ module Dude
     end
 
     def command_start?(words)
-      SHAPES.command_at(words) && !set_then_filter?(words)
+      SHAPES.command_at(words) && !set_then_word?(words)
     end
 
-    def set_then_filter?(words)
-      words.size > 1 && plain?(words.first) && !filter_at(words.drop(1)).nil?
+    def set_then_word?(words)
+      words.size > 1 && plain?(words.first) &&
+        (!filter_at(words.drop(1)).nil? || SHAPES.command?(words[1]))
     end
 
     def command_tail?(words)
