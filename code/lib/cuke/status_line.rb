@@ -51,10 +51,8 @@ module Cuke
     end
 
     def self.verify_content(section, expected)
-      parts = expected.split(' ')
-      all_present = parts.all? { |part| section.cleaned.include?(part) }
       msg = "Expected '#{expected}' in section, got: #{section.cleaned}"
-      raise msg unless all_present
+      raise msg unless section.cleaned == expected
     end
 
     def self.verify_color(section, color)

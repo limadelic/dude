@@ -1,0 +1,84 @@
+{
+  "silos": {
+    "oak.wren": {
+      "id": "7f1a2b3c-0900-4000-8000-000000000900",
+      "emoji": "🐦",
+      "dom": "oak",
+      "type": "idol"
+    },
+    "robin": {
+      "id": "7f1a2b3c-0901-4000-8000-000000000901",
+      "emoji": "🪶",
+      "dom": "fig ⑂ feat",
+      "type": "solo"
+    },
+    "fig.finch": {
+      "id": "7f1a2b3c-0902-4000-8000-000000000902",
+      "emoji": "🐤",
+      "dom": "fig",
+      "type": "idol"
+    },
+    "fig.heron": {
+      "id": "7f1a2b3c-0903-4000-8000-000000000903",
+      "emoji": "🐧",
+      "dom": "fig",
+      "type": "idol"
+    },
+    "fig.heron ⑂ feat": {
+      "id": "7f1a2b3c-0904-4000-8000-000000000904",
+      "emoji": "🌾",
+      "dom": "fig ⑂ feat",
+      "fork": "feat",
+      "parent": "fig.heron"
+    },
+    "fig.heron ⑂ reed": {
+      "id": "7f1a2b3c-0905-4000-8000-000000000905",
+      "emoji": "🍀",
+      "dom": "fig",
+      "fork": "reed",
+      "parent": "fig.heron"
+    },
+    "lark": {
+      "id": "7f1a2b3c-0906-4000-8000-000000000906",
+      "emoji": "🦉",
+      "dom": "oak ⑂ feat",
+      "type": "solo"
+    },
+    "gnat": {
+      "id": "7f1a2b3c-0907-4000-8000-000000000907",
+      "emoji": "🪰",
+      "dom": "fig ⑂ dew",
+      "type": "solo"
+    }
+  },
+  "doms": {
+    "fig ⑂ feat": {
+      "label": "~/dom/fig ⑂ feat",
+      "parent": "fig",
+      "path": "~/figfeat",
+      "don": "robin"
+    },
+    "oak ⑂ feat": {
+      "label": "~/dom/oak ⑂ feat",
+      "parent": "oak",
+      "path": "~/oakfeat",
+      "don": "lark"
+    },
+    "fig": {
+      "label": "~/dom/fig  🔴",
+      "path": "~/fig",
+      "don": "fig.finch"
+    },
+    "oak": {
+      "label": "~/dom/oak  🌳",
+      "path": "~/oak",
+      "don": "oak.wren"
+    },
+    "fig ⑂ dew": {
+      "label": "~/dom/fig ⑂ dew",
+      "parent": "fig",
+      "path": "~/figdew",
+      "don": "gnat"
+    }
+  }
+}
