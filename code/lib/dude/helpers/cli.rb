@@ -4,25 +4,11 @@ require_relative '../dom/list'
 require_relative '../silo/list'
 require_relative '../sentence'
 require_relative 'local_command'
+require_relative 'dudes_command'
 require_relative 'sentence_entry'
 
 module Dude
   module Helpers
-    class DudesCommand < Thor
-      desc "list", "List all dudes"
-      def list
-        require 'json'
-        require_relative '../dudes/dudes'
-        puts JSON.generate(dudes.all.map(&:to_h))
-      end
-
-      private
-
-      def dudes
-        @dudes ||= Dude::Dudes::Dudes.new
-      end
-    end
-
     class BackgroundTasksCommand < Thor
       desc "list", "List all background tasks"
       def list
