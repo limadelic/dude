@@ -4,7 +4,6 @@ require_relative '../local/block'
 require_relative '../local/body'
 require_relative '../local/session'
 require_relative '../local/text'
-require_relative '../sentence'
 require_relative 'caller_local'
 require_relative 'section_command'
 
@@ -15,7 +14,7 @@ module Dude
       SHAPES = [[Set.new(Dude::Local::Body::HEADINGS.keys)], []]
 
       def initialize(words, registry)
-        @words = Dude::Sentence.new(words).words
+        @words = words.drop(1)
         @registry = registry
       end
 

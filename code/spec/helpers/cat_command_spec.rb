@@ -30,6 +30,17 @@ describe Dude::Helpers::CatCommand do
         mock(section).call
         sut.call
       end
+
+      context 'with filter words after the verb' do
+        let(:sut) { described_class.new(%w[cat todo silo wren], registry) }
+
+        before { stub(Dude::Helpers::SectionCommand).new(%w[todo silo wren], registry) { section } }
+
+        it 'passes the filter words on to the section verb' do
+          mock(section).call
+          sut.call
+        end
+      end
     end
 
     context 'when the caller has a row' do

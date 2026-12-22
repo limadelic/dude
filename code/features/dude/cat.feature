@@ -85,6 +85,22 @@ Feature: Cat prints the local files the caller reads
       | rules   | - keep the sprouts damp      |
       | plans   | - plant the beans            |
 
+  Scenario Outline: A section verb with a filter prints the filtered silo, with or without cat
+    * I am heron
+    * > dude <command>
+    * the screen shows
+      """
+      lark ⑂ sprig
+
+      - water the sprouts
+      """
+    * the exit is 0
+
+    Examples: cat todo, todo
+      | command             |
+      | cat todo fork sprig |
+      | todo fork sprig     |
+
   Scenario: Without a session cat prints the chain of local files
     * in the folder "work/plot/bed"
     * > dude cat
