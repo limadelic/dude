@@ -171,7 +171,8 @@ body:has(#book.bound) {
   margin: 0 0 0.45rem;
 }
 
-.text li.part {
+.text li.part,
+.text li.map {
   margin-top: 0.9rem;
 }
 
@@ -512,6 +513,16 @@ body:has(#book.bound) {
 
   #book.bound .index h1 {
     column-span: all;
+    margin-bottom: 0;
+    padding-bottom: 1.1rem;
+  }
+
+  #book.bound .index h1 + h2 {
+    margin-top: 0;
+  }
+
+  #book.bound .index h2 {
+    break-after: avoid-column;
   }
 
   #book.bound .glossary .text {
