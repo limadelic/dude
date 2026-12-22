@@ -5,6 +5,7 @@ require_relative '../local/resolver'
 require_relative '../local/session'
 require_relative '../local/text'
 require_relative '../silo/parentage'
+require_relative 'cat_command'
 require_relative 'section_command'
 
 module Dude
@@ -30,17 +31,13 @@ module Dude
       def answer
         case verb.first
         when nil then whoami
-        when 'cat' then cat
+        when 'cat' then CatCommand.new(@words, @registry).call
         else section
         end
       end
 
       def name
-        @name ||= session.name
-      end
-
-      def session
-        Dude::Local::Session.new(ENV['CLAUDE_CODE_SESSION_ID'], claude)
+        @name ||= Dude::Local::Session.current.name
       end
 
       def row = roster[name]
@@ -51,19 +48,11 @@ module Dude
         @path ||= Dude::Local::Resolver.path_of(name)
       end
 
-      def claude = "#{Dir.home}/.claude"
-
       def whoami
         puts name
         puts "dom: #{row['dom']}"
         puts "parent: #{parent}" if parent
         puts "local: #{path}"
-      end
-
-      def cat
-        abort Dude::Local::Block.missing(name) unless File.exist?(path)
-
-        print(Dude::Local::Text.read(path))
       end
 
       def parent = Dude::Silo::Parentage.new(roster).parent(name)

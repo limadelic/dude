@@ -12,7 +12,7 @@ module Dude
       'new' => 'helpers/new_command', 'list' => 'helpers/show_command',
       'message' => 'helpers/message_command',
       'role' => 'helpers/role_command', 'gig' => 'helpers/gig_command',
-      'me' => 'helpers/me_command',
+      'me' => 'helpers/me_command', 'cat' => 'helpers/cat_command',
       **Local::Body::HEADINGS.keys.to_h { |word| [word, SECTION] }
     )
     LIST = 'list'

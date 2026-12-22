@@ -4,7 +4,7 @@ require_relative '../../lib/dude/helpers/cat_command'
 describe Dude::Helpers::CatCommand do
   include RR::DSL
 
-  let(:sut) { described_class.new(registry) }
+  let(:sut) { described_class.new(['cat'], registry) }
   let(:registry) { Object.new }
   let(:session) { Object.new }
   let(:caller_name) { 'wren' }

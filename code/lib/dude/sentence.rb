@@ -69,9 +69,13 @@ module Dude
 
       filters, rest = take_filters(words)
       return [filters, Commands::LIST, []] if rest.empty?
-      return [filters, rest.first, rest.drop(1)] if SHAPES.whole_command?(rest)
+      return [filters, rest.first, rest.drop(1)] if command_form?(filters, rest)
 
       message_or_usage(filters, rest)
+    end
+
+    def command_form?(filters, rest)
+      SHAPES.whole_command?(rest) && !(filters.any? && rest == ['cat'])
     end
 
     def message_or_usage(filters, rest)

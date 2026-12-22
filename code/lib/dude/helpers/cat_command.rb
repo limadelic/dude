@@ -8,8 +8,9 @@ module Dude
   module Helpers
     class CatCommand
       FILES = %w[CLAUDE.md CLAUDE.local.md]
+      SHAPES = [[]]
 
-      def initialize(registry)
+      def initialize(_words, registry)
         @registry = registry
       end
 
@@ -22,9 +23,7 @@ module Dude
       private
 
       def name
-        @name ||= Dude::Local::Session.new(
-          ENV['CLAUDE_CODE_SESSION_ID'], "#{Dir.home}/.claude"
-        ).name
+        @name ||= Dude::Local::Session.current.name
       end
 
       def roster = @registry.roster
@@ -48,12 +47,10 @@ module Dude
       end
 
       def files
-        [home, *folders].flat_map do |dir|
+        [Dude::Local::Session.home, *folders].flat_map do |dir|
           FILES.map { |file| File.join(dir, file) }
         end
       end
-
-      def home = "#{Dir.home}/.claude"
 
       def folders = Pathname.new(Dir.pwd).ascend.map(&:to_s).reverse
     end

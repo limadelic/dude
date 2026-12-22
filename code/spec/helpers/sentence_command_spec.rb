@@ -32,6 +32,7 @@ ROUTES = {
   'role' => Dude::Helpers::RoleCommand,
   'gig' => Dude::Helpers::GigCommand,
   'me' => Dude::Helpers::MeCommand,
+  'cat' => Dude::Helpers::CatCommand,
   'riley' => Dude::Helpers::SectionCommand,
   'todo' => Dude::Helpers::SectionCommand,
   'rules' => Dude::Helpers::SectionCommand,

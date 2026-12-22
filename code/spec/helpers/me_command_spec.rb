@@ -64,10 +64,14 @@ describe Dude::Helpers::MeCommand do
       context 'when the local file is missing' do
         before { stub(File).exist?(local) { false } }
 
-        it 'aborts with the ask for a row' do
-          expect_abort(
+        it 'prints the ask for a row and exits 1' do
+          expect do
+            expect { sut.call }.to raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          end.to output(
             "No local for wren ⑂ sprig: ask silo to add your row.\n"
-          ) { sut.call }
+          ).to_stdout
         end
       end
     end

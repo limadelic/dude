@@ -3,6 +3,10 @@ require 'json'
 module Dude
   module Local
     class Session
+      def self.home = "#{Dir.home}/.claude"
+
+      def self.current = new(ENV['CLAUDE_CODE_SESSION_ID'], home)
+
       def initialize(id, claude)
         @id = id.to_s
         @claude = claude

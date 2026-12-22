@@ -107,7 +107,10 @@ describe Dude::Sentence do
     ['doms fork feat', ['doms', 'fork feat'], 'list', []],
     ['doms -fig* dom fig', ['doms', '-fig*', 'dom fig'], 'list', []],
     ['doms dom fig off', ['doms', 'dom fig'], 'off', []],
-    ['doms fig', ['doms'], 'message', ['fig']]
+    ['doms fig', ['doms'], 'message', ['fig']],
+    ['cat', [], 'cat', []],
+    ['silo heron cat', ['silo heron'], 'message', %w[cat]],
+    ['nags cat', ['nags'], 'message', %w[cat]]
   ].each do |text, filters, command, words|
     context "when the sentence is #{text}" do
       let(:sentence) { text }
@@ -272,7 +275,8 @@ describe Dude::Sentence do
 
     it 'lists each command' do
       expect(sut.command_words).to eq(
-        'on off sort eli -rm rm color mv new role gig me riley todo rules plans'
+        'on off sort eli -rm rm color mv new role gig me cat ' \
+        'riley todo rules plans'
       )
     end
   end
