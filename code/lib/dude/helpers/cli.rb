@@ -8,6 +8,7 @@ require_relative 'dudes_command'
 require_relative 'background_tasks_command'
 require_relative 'transcript_command'
 require_relative 'sentence_entry'
+require_relative '../helpers'
 
 module Dude
   module Helpers
@@ -81,7 +82,6 @@ module Dude
 
       desc "abide", "Watch inbox and return first message"
       def abide
-        require 'json'
         puts current_dude.abide
       end
 
@@ -137,12 +137,8 @@ module Dude
       def dudes
         @dudes ||= Dude::Dudes::Dudes.new
       end
+
+      register LocalCommand, 'local', 'local', 'Local file of this session'
     end
-
-    Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
-
-    REGISTRY = Dude::Transcript::SiloRegistry.new.tap(&:load)
-
-    def self.registry = REGISTRY
   end
 end
