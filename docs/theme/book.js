@@ -73,13 +73,14 @@
   window.addEventListener('popstate', () => show(location.hash));
 
   book.addEventListener('pointerdown', e => {
-    down = { x: e.clientX, y: e.clientY };
+    down = { x: e.clientX, y: e.clientY, selected: !getSelection().isCollapsed };
   });
 
   book.addEventListener('click', e => {
     const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8;
+    const selected = down?.selected;
     down = null;
-    if (moved || !getSelection().isCollapsed) return;
+    if (moved || selected || !getSelection().isCollapsed) return;
     const link = e.target.closest('a');
     if (link) {
       const href = link.getAttribute('href') || '';
