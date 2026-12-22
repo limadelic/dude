@@ -48,6 +48,20 @@ describe Dude::Helpers::SectionCommand do
       end
     end
 
+    context 'when a filter is given and the caller has a color' do
+      let(:words) { %w[silo wren ⑂ sprig todo] }
+      let(:names) { ['wren ⑂ sprig'] }
+
+      before do
+        stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+        stub(Dude::Silo::Paint).job_of('sid') { { sessionId: 'sid', color: 'green' } }
+      end
+
+      it 'prints the name line plain' do
+        expect { sut.call }.to output("wren ⑂ sprig\n- call\n").to_stdout
+      end
+    end
+
     context 'when the verb is rules' do
       let(:words) { %w[silos rules] }
       let(:names) { ['wren'] }

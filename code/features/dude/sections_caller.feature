@@ -17,6 +17,12 @@ Feature: A verb with no name acts on the caller's own silo
       | lark ⑂ sprig | green |
       | exit 0 |  |
 
+  Scenario: A filtered section verb keeps the name line plain
+    * I am lark ⑂ sprig
+    * > dude silo lark ⑂ sprig todo
+      | lark ⑂ sprig | default |
+      | exit 0 |  |
+
   Scenario: A caller with no color gets a plain name line
     * I am lark ⑂ sprig
     * > dude color default

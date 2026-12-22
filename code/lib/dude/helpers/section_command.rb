@@ -10,16 +10,11 @@ require_relative 'caller_local'
 module Dude
   module Helpers
     class SectionCommand < LineCommand
-      def initialize(words, registry, painted = false)
-        super(words, registry)
-        @painted = painted
-      end
-
       def call
         return super unless bare?
 
         words = ['silo', *caller_name.split(' '), verb]
-        SectionCommand.new(words, @registry, true).call
+        CallerSection.new(words, @registry).call
       end
 
       private
@@ -46,16 +41,20 @@ module Dude
         "#{heading(owner)}\n#{lines.join}" if lines.any?
       end
 
-      def heading(owner)
-        return owner unless @painted
-
-        colors = Dude::Silo::SessionColors.new([Dude::Silo::Paint.job_of(id)].compact)
-        colors.colored?(id) ? colors.paint(owner, id).lstrip : owner
-      end
+      def heading(owner) = owner
 
       def id = ENV['CLAUDE_CODE_SESSION_ID']
 
       def verb = Dude::Sentence.new(@words).command
+    end
+
+    class CallerSection < SectionCommand
+      private
+
+      def heading(owner)
+        colors = Dude::Silo::SessionColors.new([Dude::Silo::Paint.job_of(id)].compact)
+        colors.tint(owner, id)
+      end
     end
   end
 end
