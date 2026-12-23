@@ -33,3 +33,15 @@ Work that a silo did not do because it wanted a yes.
 
 ### Card
 An item on the board. Each card here is one page.
+
+### Live
+A silo whose session runs now.
+
+### Home
+The folder of a silo. Its local is there.
+
+### Filter
+A word that narrows a set to fewer silos.
+
+### Minus word
+A word with a leading minus, like -forks. It takes silos out of a set.

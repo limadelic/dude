@@ -26,7 +26,7 @@ The colors are red, blue, green, yellow, purple, orange, pink and cyan. `color d
 
 ## When to use it
 
-You want to tell your silos apart on the agents screen. Every silo gets its own rug.
+On the agents screen, many silos look the same. You want to tell them apart. Every silo gets its own rug.
 
 ## Example
 

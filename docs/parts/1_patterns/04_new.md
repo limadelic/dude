@@ -24,7 +24,7 @@ New changes nothing when it fails:
 
 ## When to use it
 
-You need a new specialist. Give it a name, a dom and maybe a color. That is just, like, one line, man.
+You need a new specialist. By hand, a silo takes many steps, and one is easy to miss. Here you give it a name, a dom and maybe a color. That is just, like, one line, man.
 
 ## Example
 
