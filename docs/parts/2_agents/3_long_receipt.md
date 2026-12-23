@@ -15,7 +15,7 @@ Every run prints a receipt, and the receipt is longer than the run.
 
 ## How it works
 
-Placeholder, none of this is true yet. The receipt lists tokens spent, hours burned, and every lane that took a turn. Read it line by line. Most of the bill comes from the shoes in [[Borrowed Shoes]], which never filed a report.
+Placeholder, none of this is true yet. The receipt lists tokens spent, hours burned, and every lane that took a turn. Read it line by line. Most of the bill comes from the shoes in [[Eli]], which never filed a report.
 
 ## When to use it
 

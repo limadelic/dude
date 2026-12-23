@@ -16,7 +16,7 @@ The session ends mid-thought, and the notes sit on the table going cold until so
 
 ## How it works
 
-Placeholder, none of this is true yet. The session is over, the agent sleeps, and the notes stay on the table. We come back in the morning and read what it left behind. Start again from [[Red Convertible]], with a fresh pot and a clear road.
+Placeholder, none of this is true yet. The session is over, the agent sleeps, and the notes stay on the table. We come back in the morning and read what it left behind. Start again from [[Nags]], with a fresh pot and a clear road.
 
 ## When to use it
 

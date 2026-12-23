@@ -16,7 +16,7 @@ The plan changes at every turn, so the map keeps catching fire and we keep drawi
 
 ## How it works
 
-Placeholder, none of this is true yet. The plan burns in the glovebox and the route is written on the back of it. The agent keeps a map of what it knows, and each turn makes the map a little hotter. Read it before it goes. For the crash, see [[Gutter Ball]], and for the road it came from, see [[Red Convertible]].
+Placeholder, none of this is true yet. The plan burns in the glovebox and the route is written on the back of it. The agent keeps a map of what it knows, and each turn makes the map a little hotter. Read it before it goes. For the crash, see [[Gutter Ball]], and for the road it came from, see [[Nags]].
 
 ## When to use it
 
