@@ -1,0 +1,20 @@
+:root:not([data-theme="matrix"]) .cover {
+  background: url(cover_face.webp) center / 100% 100% no-repeat;
+}
+
+:root:not([data-theme="matrix"]) .cover .rule,
+:root:not([data-theme="matrix"]) .cover .band,
+:root:not([data-theme="matrix"]) .cover .orn {
+  display: none;
+}
+
+:root:not([data-theme="matrix"]) .cover .emboss {
+  opacity: 0;
+}
+
+@media (max-width: 700px) {
+  :root:not([data-theme="matrix"]) #book.bound .cover {
+    --ph: min(calc(100dvh - 2rem - var(--top)), calc((100vw - 2rem) / 0.72));
+    --pw: calc(var(--ph) * 0.72);
+  }
+}

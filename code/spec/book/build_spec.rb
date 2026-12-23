@@ -192,6 +192,18 @@ describe Book::Build do
     )
   end
 
+  it 'makes one full picture the cover when its file is there' do
+    BookDocs.write_file(File.join(docs, 'theme', 'cover_face.webp'), 'face')
+    sut.call
+    expect(File.read(output)).to include(
+      ".face { background: url(data:image/webp;base64,#{['face'].pack('m0')}) }"
+    )
+  end
+
+  it 'leaves the full picture rules out when its file is absent' do
+    expect(html).not_to include('.face {')
+  end
+
   it 'inlines the author picture on the cover when its file is there' do
     BookDocs.write_file(File.join(docs, 'theme', 'author_classic.webp'), 'webp')
     sut.call

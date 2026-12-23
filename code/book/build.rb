@@ -35,7 +35,8 @@ module Book
     end
 
     def css
-      theme('book.css') + cover_css + theme('drawer.css') + matrix_css
+      theme('book.css') + cover_css + face_css +
+        theme('drawer.css') + matrix_css
     end
 
     def js
@@ -45,6 +46,11 @@ module Book
     def cover_css
       data = "data:image/webp;base64,#{picture}"
       theme('cover.css').gsub('cover.webp', data)
+    end
+
+    def face_css
+      face = portrait('cover_face.webp')
+      face ? theme('face.css').gsub('cover_face.webp', face) : ''
     end
 
     def picture
