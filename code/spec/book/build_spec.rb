@@ -113,6 +113,7 @@ describe Book::Build do
     expect(html).to include(
       '#drawer[hidden] { display: none }', 'var drawer = 1;'
     )
+    expect(html.index('p { color: red }')).to be < html.index('#drawer[hidden]')
     expect(html.index('var book = 1;')).to be < html.index('var drawer = 1;')
   end
 
@@ -149,6 +150,24 @@ describe Book::Build do
         '<span class="number">14</span></a>'
       )
     end
+  end
+end
+
+describe Book::Build, 'when it builds' do
+  let(:docs) { BookDocs.write(Dir.mktmpdir('docs')) }
+  let(:output) { File.join(Dir.mktmpdir('site'), 'index.html') }
+  let(:sut) do
+    described_class.new(docs: docs, output: output, edition: '2026-12-22')
+  end
+
+  it 'reads the glossary once' do
+    expect(Book::Glossary).to receive(:new).once.and_call_original
+    sut.call
+  end
+
+  it 'makes the units twice: for the numbers, then for the page' do
+    expect(Book::Title).to receive(:new).twice.and_call_original
+    sut.call
   end
 end
 

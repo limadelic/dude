@@ -56,18 +56,19 @@ module Book
 
     def main
       numbers = Layout.new(units({})).numbers
+      list = units(numbers)
       <<~HTML
         <main id="book">
         #{Cover.new(name).front}
-        #{Layout.new(units(numbers)).html}
+        #{Layout.new(list).html}
         #{Cover.new(name).back}
         </main>
-        #{drawer(numbers)}
+        #{drawer(list, numbers)}
       HTML
     end
 
-    def drawer(numbers)
-      Drawer.new(units(numbers), glossary.terms, numbers).html
+    def drawer(list, numbers)
+      Drawer.new(list, glossary.terms, numbers).html
     end
 
     def units(numbers)
@@ -88,8 +89,9 @@ module Book
     end
 
     def glossary
-      links = Links.new(Source.new(@docs).names)
-      Glossary.new(File.join(@docs, 'glossary.md'), links)
+      @glossary ||= Glossary.new(
+        File.join(@docs, 'glossary.md'), Links.new(Source.new(@docs).names)
+      )
     end
 
     def theme(name)
