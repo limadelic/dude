@@ -24,4 +24,25 @@ describe Book::Pages do
   it 'keeps [[Links]] as text' do
     expect(sut.from('See [[Mediator]].').first).to include('[[Mediator]]')
   end
+
+  it 'renders a ``` block as one code block, lines and spaces kept' do
+    html = sut.from("```\nA -> B\n  |  C\n```").first
+    expect(html).to eq("<pre><code>A -&gt; B\n  |  C\n</code></pre>\n")
+  end
+
+  it 'renders a ``` block with a language word as a code block' do
+    expect(sut.from("```ruby\nx = 1\n```").first).to include(
+      '<pre><code class="language-ruby">x = 1'
+    )
+  end
+
+  it 'does not split the page at a --- line inside a ``` block' do
+    pages = sut.from("```\nA\n---\nB\n```")
+    expect(pages.size).to eq(1)
+    expect(pages.first).to include("A\n---\nB")
+  end
+
+  it 'keeps `code` inline' do
+    expect(sut.from('Use `code` here.').first).to include('<code>code</code>')
+  end
 end

@@ -2,7 +2,7 @@ require 'erb'
 
 module Book
   class Links
-    PATTERN = /^~~~.*?^~~~|\[\[[^\]\n]+\]\]/m
+    PATTERN = /^(?:~~~|```).*?^(?:~~~|```)|\[\[[^\]\n]+\]\]/m
 
     def initialize(names)
       @names = names

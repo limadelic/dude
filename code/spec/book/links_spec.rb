@@ -17,6 +17,13 @@ describe Book::Links do
     )
   end
 
+  it 'leaves the text of a ``` block as it is, and links the rest' do
+    text = "```\nA [[Mediator]]\n```\n[[Mediator]]"
+    expect(sut.apply(text, 'x.md')).to eq(
+      "```\nA [[Mediator]]\n```\n<a href=\"#mediator\">Mediator</a>"
+    )
+  end
+
   it 'escapes the name it links, once' do
     sut = described_class.new("Map's & <Fire>" => 'maps')
     expect(sut.apply("[[Map's & <Fire>]]", 'x.md')).to eq(
