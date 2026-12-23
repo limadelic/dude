@@ -53,6 +53,15 @@ describe Book::Source do
     expect(units[2].pages[1]).to include('<a href="#mediator">Mediator</a>')
   end
 
+  it 'stops on an unknown [[name]] in a doc file that is no part or pattern' do
+    BookDocs.write_file(
+      File.join(docs, 'glossary.md'), "### Nope\nSee [[Nowhere]].\n"
+    )
+    expect { units }.to raise_error(
+      "unknown pattern [[Nowhere]] in #{File.join(docs, 'glossary.md')}"
+    )
+  end
+
   it 'gives a pattern an id of a-z, 0-9 and _, whatever its file name' do
     BookDocs.write_file(
       File.join(docs, 'parts', '01_orders', "02_Map's & Fire.md"),

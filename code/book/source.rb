@@ -11,7 +11,7 @@ module Book
     end
 
     def units
-      markdown.each { |file| read(file) }
+      check_links
       [preface] + parts.flat_map { |dir| part_units(dir) }
     end
 
@@ -22,6 +22,10 @@ module Book
     end
 
     private
+
+    def check_links
+      markdown.each { |file| read(file) }
+    end
 
     def markdown
       Dir[File.join(@docs, '**', '*.md')]
