@@ -159,6 +159,27 @@ describe Book::Build do
     expect(matrix_css).to start_with('@media screen {')
   end
 
+  it 'inlines the matrix cover picture as a data uri' do
+    BookDocs.write_file(File.join(docs, 'theme', 'cover_matrix.webp'), 'matrix')
+    sut.call
+    expect(File.read(output)).to include(
+      "background: url(data:image/webp;base64,#{['matrix'].pack('m0')})"
+    )
+  end
+
+  it 'leaves the matrix cover picture empty when its file is absent' do
+    expect(html).to include('.art { background: none }')
+  end
+
+  it 'inlines the matrix author picture when its file is there' do
+    BookDocs.write_file(File.join(docs, 'theme', 'author_matrix.webp'), 'sq')
+    sut.call
+    encoded = ['sq'].pack('m0')
+    expect(File.read(output)).to include(
+      %(<span class="square"><img src="data:image/webp;base64,#{encoded}")
+    )
+  end
+
   it 'inlines the author picture on the cover when its file is there' do
     BookDocs.write_file(File.join(docs, 'theme', 'author_classic.webp'), 'webp')
     sut.call

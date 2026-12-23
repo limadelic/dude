@@ -104,4 +104,118 @@
     color: #000;
     font-variant-numeric: lining-nums;
   }
+
+  :root[data-theme="matrix"] #book.bound .cover,
+  :root[data-theme="matrix"] #book.bound .back {
+    background: #050905;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  :root[data-theme="matrix"] .cover::after,
+  :root[data-theme="matrix"] .back::after,
+  :root[data-theme="matrix"] .cover .band,
+  :root[data-theme="matrix"] .cover .orn,
+  :root[data-theme="matrix"] .cover .rule,
+  :root[data-theme="matrix"] .back .rule {
+    display: none;
+  }
+
+  :root[data-theme="matrix"] .cover .text,
+  :root[data-theme="matrix"] .back .text {
+    text-shadow: none;
+  }
+
+  :root[data-theme="matrix"] .cover h1,
+  :root[data-theme="matrix"] .cover p {
+    background-image: none;
+    color: #39ff6a;
+    filter: none;
+    font-style: normal;
+  }
+
+  :root[data-theme="matrix"] .cover h1 {
+    font-size: 9cqi;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  :root[data-theme="matrix"] .cover .text > p:not(.prompt) {
+    font-size: 4cqi;
+    color: #9be8b0;
+  }
+
+  :root[data-theme="matrix"] .cover .emboss {
+    filter: none;
+  }
+
+  :root[data-theme="matrix"] .cover .art {
+    background: url(cover_matrix.webp) center / contain no-repeat;
+    -webkit-mask: none;
+    mask: none;
+    filter: drop-shadow(0 0 1.2cqi rgba(57, 255, 106, 0.35));
+  }
+
+  :root[data-theme="matrix"] .cover .prompt,
+  :root[data-theme="matrix"] .back .prompt {
+    display: block;
+    margin: 4cqi 0 0;
+    font-size: 4cqi;
+    color: #39ff6a;
+  }
+
+  :root[data-theme="matrix"] .cursor {
+    display: inline-block;
+    width: 0.6em;
+    height: 1em;
+    vertical-align: text-bottom;
+    background: #39ff6a;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-theme="matrix"] .cursor {
+      animation: blink 1s steps(1) infinite;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  :root[data-theme="matrix"] .back .text > p:not(.prompt) {
+    display: none;
+  }
+
+  :root[data-theme="matrix"] .cover .coin {
+    display: none;
+  }
+
+  :root[data-theme="matrix"] .cover .square {
+    display: block;
+    flex: none;
+    width: 9cqi;
+    height: 9cqi;
+    box-sizing: border-box;
+    border: 1px solid #39ff6a;
+    overflow: hidden;
+    isolation: isolate;
+    background: #39ff6a;
+  }
+
+  :root[data-theme="matrix"] .cover .square img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1);
+    mix-blend-mode: multiply;
+  }
+
+  :root[data-theme="matrix"] .cover .by {
+    color: #5fa876;
+    font-size: 3.6cqi;
+    font-style: normal;
+  }
 }

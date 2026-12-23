@@ -35,7 +35,7 @@ module Book
     end
 
     def css
-      theme('book.css') + cover_css + theme('drawer.css') + theme('matrix.css')
+      theme('book.css') + cover_css + theme('drawer.css') + matrix_css
     end
 
     def js
@@ -51,11 +51,24 @@ module Book
       [File.binread(File.join(@docs, 'theme', 'cover.webp'))].pack('m0')
     end
 
-    def portrait
-      file = File.join(@docs, 'theme', 'author_classic.webp')
-      return unless File.exist?(file)
+    def portrait(file)
+      path = File.join(@docs, 'theme', file)
+      return unless File.exist?(path)
 
-      "data:image/webp;base64,#{[File.binread(file)].pack('m0')}"
+      "data:image/webp;base64,#{[File.binread(path)].pack('m0')}"
+    end
+
+    def portraits
+      [portrait('author_classic.webp'), portrait('author_matrix.webp')]
+    end
+
+    def matrix_css
+      theme('matrix.css').gsub('url(cover_matrix.webp)', matrix_picture)
+    end
+
+    def matrix_picture
+      data = portrait('cover_matrix.webp')
+      data ? "url(#{data})" : 'none'
     end
 
     def name
@@ -67,7 +80,7 @@ module Book
       list = units(numbers)
       <<~HTML
         <main id="book">
-        #{Cover.new(name, portrait).front}
+        #{Cover.new(name, *portraits).front}
         #{Layout.new(list).html}
         #{Cover.new(name).back}
         </main>

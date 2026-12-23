@@ -231,3 +231,8 @@
   font-size: 4.6cqi;
   font-style: italic;
 }
+
+.cover .prompt,
+.back .prompt {
+  display: none;
+}
