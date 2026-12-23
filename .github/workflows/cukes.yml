@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: cukes-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == "push" }}
+
 jobs:
   cukes:
     if: github.event_name != 'delete' && github.event.action != 'closed'
