@@ -20,14 +20,15 @@ module Book
     end
 
     def lines
-      listed.map { |unit| line(unit) }.join
+      blocks.map(&:last).join
     end
 
     private
 
     def pages
-      Sheets.new(budget: ROWS, blocks: blocks).pages
-        .each_with_index.map { |items, index| page(items, index) }
+      Sheets.new(budget: ROWS, blocks: blocks).pages do |items, index|
+        page(items, index)
+      end
     end
 
     def page(items, index)

@@ -1,9 +1,11 @@
 require 'erb'
+require_relative 'sheets'
 require_relative 'unit'
 
 module Book
   class Map
     NAME = 'Pattern map'.freeze
+    ROWS = 20
 
     def initialize(units)
       @units = units
@@ -12,25 +14,32 @@ module Book
 
     def unit
       Unit.new(
-        kind: 'map', id: 'map', name: NAME, left: false, pages: [html]
+        kind: 'map', id: 'map', name: NAME, left: false, pages: pages
       )
     end
 
     private
 
-    def html
-      list = parts.map { |part| part_item(part) }.join
-      "<h1>#{NAME}</h1><ul class=\"map\">#{list}</ul>"
+    def pages
+      Sheets.new(budget: ROWS, blocks: blocks).pages do |items, index|
+        page(items, index)
+      end
     end
 
-    def parts
-      @units.chunk_while { |_, unit| unit.kind != 'part' }.to_a
+    def page(items, index)
+      head = index.zero? ? "<h1>#{NAME}</h1>" : ''
+      %(#{head}<ul class="map">#{items}</ul>)
     end
 
-    def part_item(group)
-      head, *patterns = group
-      inner = patterns.map { |pattern| pattern_item(pattern) }.join
-      %(<li class="part">#{link(head)}<ul>#{inner}</ul></li>)
+    def blocks
+      @units.map do |unit|
+        item = unit.kind == 'part' ? part_item(unit) : pattern_item(unit)
+        [(item.gsub(/<[^>]+>/, '').length / 50.0).ceil, item]
+      end
+    end
+
+    def part_item(part)
+      %(<li class="part">#{link(part)}</li>)
     end
 
     def pattern_item(pattern)

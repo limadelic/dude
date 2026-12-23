@@ -38,19 +38,43 @@ describe Book::Map do
     )
   end
 
-  it 'lists the parts, their patterns and the links between patterns' do
+  it 'lists the parts and patterns in one flat list, with the links' do
     expect(html).to eq(
       '<h1>Pattern map</h1><ul class="map">' \
-      '<li class="part"><a href="#the_road">The Road</a><ul>' \
+      '<li class="part"><a href="#the_road">The Road</a></li>' \
       '<li class="pattern"><a href="#red_convertible">Red Convertible</a>' \
       '<span class="to"><a href="#borrowed_shoes">Borrowed Shoes</a>, ' \
       '<a href="#cold_coffee">Cold Coffee</a></span></li>' \
       '<li class="pattern"><a href="#cold_coffee">Cold Coffee</a></li>' \
-      '</ul></li>' \
-      '<li class="part"><a href="#the_lanes">The Lanes</a><ul>' \
+      '<li class="part"><a href="#the_lanes">The Lanes</a></li>' \
       '<li class="pattern"><a href="#borrowed_shoes">Borrowed Shoes</a></li>' \
-      '</ul></li>' \
       '</ul>'
     )
+  end
+
+  context 'with more lines than one page holds' do
+    let(:units) do
+      [unit('part', 'the_road', 'The Road', [])] +
+        Array.new(20) { |i| unit('pattern', "p#{i}", "Pattern #{i}", []) }
+    end
+    let(:pages) { sut.unit.pages }
+
+    it 'gives 20 rows to a page, each page with its own list' do
+      expect(pages.map { |page| page.scan('<li ').size }).to eq([20, 1])
+      expect(pages.map { |page| page.scan('<ul ').size }).to eq([1, 1])
+    end
+
+    it 'puts the heading on the first page only' do
+      expect(pages.map { |page| page.include?('<h1>Pattern map</h1>') }).to eq(
+        [true, false]
+      )
+    end
+  end
+
+  it 'gives a line one row for each 50 characters of its text' do
+    units = Array.new(19) { |i| unit('pattern', "p#{i}", "Pattern #{i}", []) }
+    units << unit('pattern', 'long', 'x' * 51, [])
+    pages = described_class.new(units).unit.pages
+    expect(pages.map { |page| page.scan('<li ').size }).to eq([19, 1])
   end
 end

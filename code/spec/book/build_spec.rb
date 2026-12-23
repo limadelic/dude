@@ -153,6 +153,14 @@ describe Book::Build do
       expect(lines.size).to be > 20
       expect(lines).to all(satisfy { |id, number| numbers[id] == number.to_i })
     end
+
+    it 'starts each part and pattern on a left page' do
+      firsts = classes.select do |id, klass|
+        %w[part pattern].include?(klass.split.last) && !id.match?(/_\d+\z/)
+      end
+      expect(firsts.size).to be > 20
+      expect(firsts.values).to all(include('left'))
+    end
   end
 
   context 'when the glossary has more than one page' do

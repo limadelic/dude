@@ -231,10 +231,6 @@ body:has(#book.bound) {
   font-weight: 600;
 }
 
-.text .map ul {
-  margin: 0.25rem 0 0 1.2rem;
-}
-
 .text .map li.part > a {
   font-variant: small-caps;
   font-weight: 600;
@@ -242,7 +238,7 @@ body:has(#book.bound) {
 }
 
 .text .map li.pattern {
-  margin: 0 0 0.5rem;
+  margin: 0.25rem 0 0.5rem 1.2rem;
 }
 
 .text .map .to::before {
@@ -475,8 +471,8 @@ body:has(#book.bound) {
     margin-top: 2.35cqi;
   }
 
-  #book.bound :where(.left, .right) .text .map ul {
-    margin: 0.65cqi 0 0 3.13cqi;
+  #book.bound :where(.left, .right) .text .map li.pattern {
+    margin: 0.65cqi 0 0.2em 3.13cqi;
   }
 
   #book.bound :where(.left, .right) .text dt {

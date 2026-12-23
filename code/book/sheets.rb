@@ -6,7 +6,9 @@ module Book
     end
 
     def pages
-      sheets.map { |sheet| sheet.map(&:last).join }
+      sheets.each_with_index.map do |sheet, index|
+        yield sheet.map(&:last).join, index
+      end
     end
 
     private

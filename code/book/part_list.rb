@@ -11,8 +11,9 @@ module Book
     end
 
     def pages
-      Sheets.new(budget: ROWS, blocks: blocks).pages
-        .map { |items| "<ul>#{items}</ul>" }
+      Sheets.new(budget: ROWS, blocks: blocks).pages do |items|
+        "<ul>#{items}</ul>"
+      end
     end
 
     private

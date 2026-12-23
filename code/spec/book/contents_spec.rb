@@ -34,6 +34,10 @@ describe Book::Contents do
     )
   end
 
+  it 'gives the lines of the drawer, the same as the contents page' do
+    expect(sut.lines).to eq(html.scan(/<li .*?<\/li>/).join)
+  end
+
   it 'gives each line its page number' do
     expect(html).to include(
       '<li class="pattern"><a href="#observer">' \

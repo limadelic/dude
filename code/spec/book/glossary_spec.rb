@@ -61,6 +61,18 @@ describe Book::Glossary do
     expect(sut.unit.pages.map { |page| page.scan('<dt ').size }).to eq([8, 1])
   end
 
+  it 'fits exactly 24 rows on a page' do
+    text = Array.new(2) { |i| "### t#{i}\n#{'x' * 500}\n" }.join
+    BookDocs.write_file(file, text)
+    expect(sut.unit.pages.size).to eq(1)
+  end
+
+  it 'starts a new page one row past 24' do
+    text = "### t0\n#{'x' * 501}\n### t1\n#{'x' * 500}\n"
+    BookDocs.write_file(file, text)
+    expect(sut.unit.pages.size).to eq(2)
+  end
+
   context 'with more terms than one page holds' do
     let(:text) { Array.new(3) { |i| "### t#{i}\n#{'x' * 500}\n" }.join }
 

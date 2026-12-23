@@ -81,6 +81,12 @@ describe Book::Index do
     expect(heads(pages)).to eq([%w[A B]])
   end
 
+  it 'starts a new page one row past 40' do
+    units = letters('a', 20) + letters('b', 19)
+    pages = described_class.new(units, [], {}).unit.pages
+    expect(heads(pages)).to eq([%w[A], %w[B]])
+  end
+
   it 'puts the heading on the first page only' do
     units = letters('a', 20) + letters('b', 20)
     pages = described_class.new(units, [], {}).unit.pages
