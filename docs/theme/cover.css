@@ -13,8 +13,8 @@
 }
 
 .cover {
-  --byline-right: 7.5cqi;
-  --byline-bottom: 14cqi;
+  --byline-right: 10cqi;
+  --byline-bottom: 9cqi;
   border-radius: 1.2cqi 2.2cqi 2.2cqi 1.2cqi;
 }
 
@@ -167,6 +167,14 @@
   letter-spacing: 0.02em;
 }
 
+.cover .text {
+  padding-bottom: 14cqi;
+}
+
+.cover .text p {
+  margin-top: 2.5cqi;
+}
+
 .cover .byline {
   position: absolute;
   right: var(--byline-right);
@@ -209,9 +217,9 @@
 }
 
 .cover .art {
-  width: 72cqi;
+  width: 62cqi;
   aspect-ratio: 920 / 880;
-  margin: 4cqi 0;
+  margin: 4cqi 0 0;
   background: linear-gradient(112deg, #fbe7a8 0%, #d9b467 28%, #9a7230 48%, #d9b467 64%, #fbe7a8 82%, #d9b467 100%);
   -webkit-mask: url(cover.webp) center / contain no-repeat;
   mask: url(cover.webp) center / contain no-repeat;

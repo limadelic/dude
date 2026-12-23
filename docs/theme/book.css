@@ -315,7 +315,7 @@ body:has(#book.bound) {
 }
 
 #book.bound {
-  --top: 4.5rem;
+  --top: 0rem;
   --ph: min(calc(100dvh - 3rem - var(--top)), calc((100vw - var(--side) - 3rem) / 1.44));
   --pw: calc(var(--ph) * 0.72);
   position: relative;
@@ -608,7 +608,7 @@ body:has(#book.bound) {
   top: 0.5rem;
   right: 0.5rem;
   z-index: 3;
-  display: flex;
+  display: none;
   gap: 0.25rem;
 }
 

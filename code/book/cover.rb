@@ -25,8 +25,8 @@ module Book
         <svg class="orn o4" viewBox="0 0 40 40" aria-hidden="true"><use href="#orn"/></svg>
         <div class="text">
         <h1>#{@name.title}</h1>
-        <div class="emboss"><div class="art" role="img" aria-label="The Dude in gold"></div></div>
         <p>#{@name.subtitle}</p>
+        <div class="emboss"><div class="art" role="img" aria-label="The Dude in gold"></div></div>
         #{PROMPT}
         </div>
         <div class="byline">#{coin}#{square}<p class="by">#{@name.by}</p></div></section>
