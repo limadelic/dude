@@ -40,4 +40,4 @@ end
 desc 'Full check: rubocop → spec → install → features → verify'
 task shipit: [:cop, :spec, :install, :features, :verify_install]
 
-task default: [:spec, :cop, :features]
+task default: :spec
