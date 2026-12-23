@@ -51,20 +51,12 @@ module Dude
 
       desc "sub [NAME]", "Register as a sub dude (private to nearest pub)"
       def sub(name = nil)
-        require_relative '../dudes/dudes'
-        dude = dudes.current
-        raise "No dude running" unless dude
-
-        puts dude.sub(name)
+        puts current_dude.sub(name)
       end
 
       desc "unpub", "Tear down all pub dudes"
       def unpub
-        require_relative '../dudes/dudes'
-        dude = dudes.current
-        raise "No dude running" unless dude
-
-        dude.unpub
+        current_dude.unpub
         puts "clean"
       end
 
