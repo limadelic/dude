@@ -104,6 +104,14 @@
   outline-offset: 3px;
 }
 
+#drawer_panel:focus {
+  outline: none;
+}
+
+#drawer_panel .number {
+  margin-left: 0.6em;
+}
+
 @media (max-width: 700px) {
   #drawer.open .scrim {
     background: rgba(0, 0, 0, 0.6);
@@ -124,6 +132,12 @@
 @media (prefers-reduced-motion: no-preference) {
   #drawer_panel {
     transition: transform 0.7s ease-in-out;
+  }
+}
+
+@media print {
+  #drawer {
+    display: none;
   }
 }
 
