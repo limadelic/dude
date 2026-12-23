@@ -19,10 +19,6 @@ module Book
       )
     end
 
-    def lines
-      blocks.map(&:last).join
-    end
-
     private
 
     def pages

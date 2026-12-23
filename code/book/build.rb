@@ -68,7 +68,7 @@ module Book
     end
 
     def drawer(list, numbers)
-      Drawer.new(list, glossary.terms, numbers).html
+      Drawer.new(list, numbers).html
     end
 
     def units(numbers)

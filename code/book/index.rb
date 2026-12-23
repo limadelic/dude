@@ -20,10 +20,6 @@ module Book
       )
     end
 
-    def sections
-      blocks.map(&:last).join
-    end
-
     private
 
     def pages

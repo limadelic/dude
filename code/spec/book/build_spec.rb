@@ -117,12 +117,10 @@ describe Book::Build do
     expect(html.index('var book = 1;')).to be < html.index('var drawer = 1;')
   end
 
-  it 'puts every contents line and index entry in the drawer' do
+  it 'puts every pattern line of the contents page in the drawer' do
     drawer = html[%r{<aside.*</aside>}m]
     contents = html[%r{<section class="[^"]*" id="contents">.*?</section>}m]
-    index = html[%r{<section class="[^"]*" id="index">.*?</section>}m]
-    expect(drawer).to include(*contents.scan(/<li .*?<\/li>/))
-    expect(drawer).to include(*index.scan(/<li .*?<\/li>/))
+    expect(drawer).to include(*contents.scan(/<li class="pattern".*?<\/li>/))
   end
 
   it 'gives no id two times and no link to a missing id' do

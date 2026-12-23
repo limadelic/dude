@@ -53,9 +53,10 @@
   bottom: 0;
   left: 0;
   width: min(22rem, 85vw);
-  padding: 4.5rem 2.5rem 3rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  padding: 4.5rem 0 0;
+  overflow: hidden;
   background: var(--table);
   color: #a99a84;
   font-family: var(--serif);
@@ -70,7 +71,7 @@
 }
 
 #drawer_panel h2 {
-  margin: 1.6rem 0 0.5rem;
+  margin: 0 0 0.5rem;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -88,12 +89,52 @@
   margin: 0 0 0.35rem;
 }
 
+#drawer_panel .icons {
+  display: flex;
+  gap: 0.25rem;
+  flex: none;
+  padding: 0 2.5rem;
+  margin-bottom: 1rem;
+}
+
+#drawer_panel .icons a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+#drawer_panel .list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 2.5rem 4rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 3rem), transparent);
+}
+
+#drawer_panel .list::-webkit-scrollbar {
+  display: none;
+}
+
+#drawer_panel .group + .group {
+  margin-top: 2rem;
+}
+
+#drawer_panel .group ul {
+  padding-left: 0.9rem;
+}
+
 #drawer_panel a {
   color: inherit;
   text-decoration: none;
 }
 
 #drawer_panel a:hover,
+#drawer_panel a:focus-visible,
 #drawer_panel a[aria-current] {
   color: var(--gold);
 }
