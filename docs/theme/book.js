@@ -37,8 +37,13 @@
 
   function spin(page, from, to) {
     page.classList.add('leaf');
+    const face = (deg, opacity, offset) => ({ transform: `perspective(2400px) rotateY(${deg}deg)`, opacity, offset });
+    const mid = (from + to) / 2;
+    const first = from === 0 ? 1 : 0;
     anims.push(page.animate(
-      [{ transform: `perspective(2400px) rotateY(${from}deg)` }, { transform: `perspective(2400px) rotateY(${to}deg)` }],
+      phone.matches
+        ? [face(from, 1, 0), face(to, 1, 1)]
+        : [face(from, first, 0), face(mid, first, 0.5), face(mid, 1 - first, 0.5), face(to, 1 - first, 1)],
       timing
     ));
   }
