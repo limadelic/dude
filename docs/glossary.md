@@ -1,23 +1,35 @@
-### Agent
-Placeholder, none of this is true yet: a hired hand that types all night while we sleep.
+### Silo
+A long-running background session with one job.
 
-### Prompt
-The note we slide under the door, hoping the agent reads it straight through.
+### Dom
+A bounded context with one don.
 
-### Context
-Everything the agent remembers, which is less than it claims and more than it should.
+### Don
+The boss of a dom.
+
+### Core
+A silo for one activity of a dom.
+
+### Solo
+A silo that has only one of its kind.
+
+### Idol
+A persona for a role, which changes to fit its dom.
 
 ### Fork
-A copy of a working session, sent down a side road to try something dangerous.
+A copy of a silo for one feature, shown as `core ⑂ fork`.
 
-### Gate
-The checkpoint where the green light is checked twice by a man who never blinks.
+### Minion
+The default sub of a silo. It does the legwork: read, search, run and write.
 
-### Hook
-A small wire on a tool call, so we hear it cough before it dies.
+### Local
+The `CLAUDE.local.md` of a silo. It is the current state, not a log.
 
-### Session
-One long night with one agent, one bad map, and a cold pot on the stove.
+### Riley
+The thing that must stay the main thing.
 
-### Token
-A small piece of text the model eats one bite at a time, never more than it can chew.
+### Nag
+Work that a silo did not do because it wanted a yes.
+
+### Card
+An item on the board. Each card here is one page.
