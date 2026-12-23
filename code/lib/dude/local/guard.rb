@@ -1,7 +1,9 @@
 require 'shellwords'
 require_relative 'resolver'
+require_relative 'command'
 require_relative 'copy'
 require_relative 'location'
+require_relative 'refusal'
 require_relative 'statements'
 
 module Dude
@@ -15,10 +17,10 @@ module Dude
       QUOTED_RUN = /'[^']*'|"(?:\\.|[^"\\])*"|\\./
       TOKEN = /'[^']*'|"(?:\\.|[^"\\])*"|(?:\\.|[^\s'"])+/
       WRITERS = %w[tee mv truncate ruby node python python3]
+      LOCAL_PATH = %r{[^\s'"(),]*CLAUDE\.local[^\s'"(),]*\.md(?![^\s'"(),])}
       EDITORS = %w[sed perl awk]
       SHELLS = %w[bash sh zsh]
       SCRIPT_FLAG = /\A-[a-z]*c[a-z]*\z/
-      ASSIGNMENT = /\A[A-Za-z_]\w*=/
 
       def initialize(input, claude)
         @input = input
@@ -38,9 +40,10 @@ module Dude
 
       def blocked_by(found)
         own = Resolver.new(@input, @claude).path
-        target = found.find { |path| location.real(path) != location.real(own) }
-        "Blocked: you can only write your own local: #{own}. " \
-          "Send the line to the silo that owns #{target}." if target
+        target = found.find do |path|
+          own.nil? || location.real(path) != location.real(own)
+        end
+        Refusal.new(own, target).text if target
       end
 
       def targets
@@ -53,7 +56,9 @@ module Dude
         tool = @input['tool_input']
         tool = {} unless tool.is_a?(Hash)
         case @input['tool_name']
-        when 'Bash' then bash_paths(tool['command'].to_s)
+        when 'Bash'
+          bash_paths(tool['command'].to_s)
+            .flat_map { |path| path.scan(LOCAL_PATH) }
         when 'Edit', 'Write', 'MultiEdit' then [tool['file_path']]
         when 'NotebookEdit' then [tool['notebook_path']]
         else []
@@ -78,10 +83,15 @@ module Dude
 
       def segment_paths(segment)
         tokens = segment.scan(TOKEN)
-        words = tokens.map { |token| unquote(token) }
-        command = words.drop_while { |word| ASSIGNMENT.match?(word) }
-        found = redirects(tokens) + nested(command)
-        found + written(File.basename(command.first.to_s), command.drop(1))
+        command = Command.new(tokens.map { |token| unquote(token) }).call
+        redirects(tokens) + nested(command) + run(command)
+      end
+
+      def run(command)
+        name = File.basename(command.first.to_s)
+        return bash_paths(command.drop(1).join(' ')) if name == 'eval'
+
+        written(name, command.drop(1))
       end
 
       def unquote(token)
@@ -92,7 +102,8 @@ module Dude
 
       def redirects(tokens)
         tokens.each_index.filter_map do |index|
-          rest = tokens[index][REDIRECT, 1] unless quoted?(tokens[index])
+          token = tokens[index]
+          rest = token[REDIRECT, 1] unless token.start_with?("'", '"')
           redirect_target(rest, tokens[index + 1]) if rest
         end
       end
@@ -100,10 +111,6 @@ module Dude
       def redirect_target(rest, following)
         target = rest.empty? ? following : rest
         unquote(target) if target
-      end
-
-      def quoted?(token)
-        token.start_with?("'", '"')
       end
 
       def written(name, args)

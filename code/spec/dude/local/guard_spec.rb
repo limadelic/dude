@@ -85,6 +85,17 @@ describe Dude::Local::Guard do
         end
       end
 
+      context 'when no own local resolves' do
+        before { stub(resolver).path { nil } }
+
+        it 'refuses the write as unresolved' do
+          expect(sut.refusal).to eq(
+            'Blocked: no local resolved for this session. ' \
+              "Send the line to the silo that owns #{other}."
+          )
+        end
+      end
+
       context 'when the tool is Edit' do
         let(:input) { call_tool('Edit', 'file_path' => other) }
 
@@ -190,6 +201,22 @@ describe Dude::Local::Guard do
         end
       end
 
+      context 'when a bash command runs exec on tee into another local' do
+        let(:input) { bash("exec tee #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
+      context 'when a bash command runs time on tee into another local' do
+        let(:input) { bash("time tee #{other}") }
+
+        it 'refuses the write' do
+          expect(sut.refusal).to eq(blocked(other))
+        end
+      end
+
       context 'when a bash command moves onto another local' do
         let(:input) { bash("mv /tmp/x #{other}") }
 
@@ -243,6 +270,39 @@ describe Dude::Local::Guard do
           it 'refuses the write' do
             expect(sut.refusal).to eq(blocked(other))
           end
+        end
+      end
+
+      kent = '/fixture/kent/CLAUDE.local.md'
+      [
+        %(ruby -e "File.write('#{kent}','x')"),
+        %(node -e "require('fs').writeFileSync('#{kent}')"),
+        %(python3 -c "open('#{kent}','w').write('x')")
+      ].each do |command|
+        context "when a script writes another local in its text: #{command}" do
+          let(:input) { bash(command) }
+
+          it 'refuses the write' do
+            expect(sut.refusal).to eq(blocked(other))
+          end
+        end
+      end
+
+      context 'when a script writes a relative local in its text' do
+        let(:input) { bash(%(ruby -e "File.write('CLAUDE.local.md','x')")) }
+
+        it 'refuses the write to the local under cwd' do
+          expect(sut.refusal).to eq(blocked('/fixture/silo/CLAUDE.local.md'))
+        end
+      end
+
+      context 'when a script reads its own local' do
+        let(:input) do
+          bash(%(ruby -e "puts File.read('#{own}')"))
+        end
+
+        it 'allows the read' do
+          expect(sut.refusal).to be_nil
         end
       end
 
@@ -443,9 +503,28 @@ describe Dude::Local::Guard do
         %(echo x$(tee /fixture/kent/CLAUDE.local.md)),
         %(echo "a" "`tee /fixture/kent/CLAUDE.local.md`"),
         %(echo hi > >(tee /fixture/kent/CLAUDE.local.md)),
+        %(echo ${x:-$(tee /fixture/kent/CLAUDE.local.md)}),
+        %(echo "${x:-$(tee /fixture/kent/CLAUDE.local.md)}"),
         %(FOO=1 tee /fixture/kent/CLAUDE.local.md)
       ].each do |command|
         context "when a bash substitution writes another local: #{command}" do
+          let(:input) { bash(command) }
+
+          it 'refuses the write' do
+            expect(sut.refusal).to eq(blocked(other))
+          end
+        end
+      end
+
+      [
+        'command tee /fixture/kent/CLAUDE.local.md',
+        'env FOO=1 tee /fixture/kent/CLAUDE.local.md',
+        'nohup tee /fixture/kent/CLAUDE.local.md',
+        'echo hi | sudo tee /fixture/kent/CLAUDE.local.md',
+        %(eval "tee /fixture/kent/CLAUDE.local.md"),
+        'xargs tee /fixture/kent/CLAUDE.local.md'
+      ].each do |command|
+        context "when a bash command wraps a write: #{command}" do
           let(:input) { bash(command) }
 
           it 'refuses the write' do

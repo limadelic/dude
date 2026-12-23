@@ -9,6 +9,7 @@ require_relative '../loops/list'
 require_relative '../loops/remove'
 require_relative '../nags/list'
 require_relative '../nags/remove'
+require_relative '../silo/report'
 require_relative '../local/line'
 require_relative '../local/guard'
 
@@ -232,6 +233,17 @@ module Dude
       end
     end
 
+    class SiloCommand < Thor
+      default_task :check
+
+      desc "check NAME", "Check a silo: state, local and index"
+      def check(name)
+        report = Dude::Silo::Report.new(name)
+        puts report.call
+        exit 1 unless report.ok?
+      end
+    end
+
     class Cli < Thor
       desc "dom NAME ACTION [ARG]", "Run an action on a dom"
       def dom(name, action, arg = nil) = DomCommand.new.dom(name, action, arg)
@@ -362,5 +374,6 @@ module Dude
     Cli.register DonsCommand, 'dons', 'dons', 'List the don of each dom'
     Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
     Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
+    Cli.register SiloCommand, 'silo', 'silo NAME', 'Check a silo'
   end
 end

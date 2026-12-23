@@ -70,6 +70,23 @@ describe Dude::Local::Session do
       end
     end
 
+    context 'when the session file is not an object' do
+      let(:session_row) { [] }
+
+      it 'takes the name of the job state' do
+        expect(sut.name).to eq('job')
+      end
+    end
+
+    context 'when the job state is not an object' do
+      let(:session_row) { { 'sessionId' => 'other' } }
+      let(:job_row) { [] }
+
+      it 'has no name' do
+        expect(sut.name).to be_nil
+      end
+    end
+
     context 'when neither holds this session id' do
       let(:session_row) { { 'sessionId' => 'other', 'name' => 'silo' } }
       let(:files) { { session_file => session_row } }

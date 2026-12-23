@@ -57,6 +57,55 @@ describe Dude::Local::Resolver do
     end
   end
 
+  describe '#parent' do
+    context 'when the name has no fork' do
+      it 'is nil' do
+        expect(sut.parent).to be_nil
+      end
+    end
+
+    context 'when the fork is of a dotted name without a silo dir' do
+      let(:name) { 'sancho.kano ⑂ zim' }
+
+      it 'is nil' do
+        expect(sut.parent).to be_nil
+      end
+    end
+
+    context 'when the row has no cwd' do
+      let(:input) { { 'session_id' => 'sid', 'cwd' => nil } }
+      let(:name) { 'silo ⑂ zim' }
+
+      before { stub(File).realpath('') { raise Errno::ENOENT } }
+
+      it 'is nil' do
+        expect(sut.parent).to be_nil
+      end
+
+      it 'takes no path' do
+        expect(sut.path).to be_nil
+      end
+    end
+
+    context 'when the fork is of a dotted name with a silo dir' do
+      let(:name) { 'sancho.kano ⑂ zim' }
+
+      before { stub(File).directory?("#{home}/.claude/silos/kano") { true } }
+
+      it 'is the silo dir of the parent' do
+        expect(sut.parent).to eq("#{home}/.claude/silos/kano")
+      end
+    end
+
+    context 'when the fork is plain' do
+      let(:name) { 'silo ⑂ zim' }
+
+      it 'is the owner of the fork' do
+        expect(sut.parent).to eq(home)
+      end
+    end
+  end
+
   describe '#path' do
     it 'takes the root local of the home' do
       expect(sut.path).to eq(root)
@@ -113,6 +162,33 @@ describe Dude::Local::Resolver do
       let(:don_text) { "| @el | don |\n" }
 
       before { stub(File).directory?("#{home}/.claude/silos/el") { true } }
+
+      it 'takes the root local of the dom home' do
+        expect(sut.path).to eq("#{home}/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the session is the don named in the header of its dom home' do
+      let(:home) { '/fixture/elita' }
+      let(:name) { 'elita' }
+      let(:don_text) { "Dom:\n\nName: elita\nDesc: x\nDon: @elita\n" }
+
+      before { stub(File).directory?("#{home}/.claude/silos/elita") { true } }
+
+      it 'takes the root local of the dom home' do
+        expect(sut.path).to eq("#{home}/CLAUDE.local.md")
+      end
+    end
+
+    context 'when the don has a dotted sibling silo dir' do
+      let(:home) { '/fixture/sancho' }
+      let(:name) { 'sancho' }
+      let(:don_text) { "| @sancho | don |\n" }
+
+      before do
+        stub(File).directory?("#{home}/.claude/silos/sancho") { true }
+        stub(File).directory?("#{home}/.claude/silos/sancho.kano") { true }
+      end
 
       it 'takes the root local of the dom home' do
         expect(sut.path).to eq("#{home}/CLAUDE.local.md")
@@ -340,6 +416,22 @@ describe Dude::Local::Resolver do
 
       it 'takes the full name row over the bare row' do
         expect(sut.path).to eq('/fixture/pdd/a/CLAUDE.local.md')
+      end
+    end
+
+    context 'when the plain fork parent keeps its local in the home' do
+      let(:name) { 'pf ⑂ fandango' }
+      let(:root_text) do
+        "# pf local\n\n## Rulings\n\n# Locals\n\n" \
+          "- pf ⑂ fandango: CLAUDE.local.fandango.md\n"
+      end
+
+      it 'is the home' do
+        expect(sut.parent).to eq(home)
+      end
+
+      it 'takes the full name row of the home local' do
+        expect(sut.path).to eq("#{home}/CLAUDE.local.fandango.md")
       end
     end
 

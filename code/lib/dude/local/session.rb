@@ -41,7 +41,8 @@ module Dude
       end
 
       def read(path)
-        JSON.parse(File.read(path))
+        row = JSON.parse(File.read(path))
+        row if row.is_a?(Hash)
       rescue JSON::ParserError, SystemCallError
         nil
       end

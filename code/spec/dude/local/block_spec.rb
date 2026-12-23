@@ -18,8 +18,8 @@ describe Dude::Local::Block do
   before { allow(Dir).to receive(:home).and_return(tmp) }
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
   let(:rule) {
-    'Write each ruling of the human there, word for word, ' \
-      'with the date. Write no other local.'
+    'Write each ruling of the human there, with the date, ' \
+      'in clean words: no swearing, the meaning kept.'
   }
 
   def write(path, text = '')
@@ -78,6 +78,32 @@ describe Dude::Local::Block do
       write("#{cwd}/CLAUDE.local.md", 'x')
 
       expect(block.lines.count).to eq(1)
+    end
+  end
+
+  context 'when the named session has a missing cwd' do
+    let(:cwd) { "#{tmp}/gone" }
+
+    before do
+      write(
+        "#{claude}/sessions/1.json",
+        JSON.generate('sessionId' => 'sid', 'name' => 'silo')
+      )
+    end
+
+    it 'says nothing' do
+      expect(block).to be_nil
+    end
+  end
+
+  context 'when the session has no name and an existing cwd' do
+    before do
+      FileUtils.mkdir_p(cwd)
+      write("#{claude}/sessions/1.json", JSON.generate('sessionId' => 'sid'))
+    end
+
+    it 'says nothing' do
+      expect(block).to eq('')
     end
   end
 

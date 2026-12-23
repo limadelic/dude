@@ -1,5 +1,6 @@
 require_relative 'session'
 require_relative 'text'
+require_relative 'location'
 require_relative '../dom/don'
 
 module Dude
@@ -23,9 +24,9 @@ module Dude
         return unless home
 
         found = indexed(name) || fork_local || don_local || idol_local
-        return real(found) if found
+        return location.real(found) if found
 
-        real(File.join(home, ROOT)) unless fork
+        location.real(File.join(home, ROOT)) unless fork
       end
 
       def name
@@ -41,7 +42,9 @@ module Dude
       end
 
       def home
-        File.realpath(@input['cwd']) rescue nil
+        File.realpath(@input['cwd'].to_s)
+      rescue SystemCallError
+        nil
       end
 
       def index(root = home)
@@ -51,6 +54,13 @@ module Dude
       def indexed(key, root = home)
         entry = index(root)[key]
         File.expand_path(entry.strip, root) if entry && !key.empty?
+      end
+
+      def parent
+        return unless fork && home
+        return owner unless base.include?('.')
+
+        idol_home if File.directory?(idol_home)
       end
 
       def silo_dir
@@ -63,15 +73,18 @@ module Dude
       def owner
         return home if base == File.basename(home)
 
-        sibling = [
-          File.join(File.dirname(home), base),
-          File.join(home, '.claude', 'silos', base)
-        ]
-        dir = sibling.find { |path| File.exist?(File.join(path, ROOT)) }
+        dir = owner_dir || (home if indexes_fork?)
         File.realpath(dir) if dir
       end
 
       private
+
+      def owner_dir
+        [
+          File.join(File.dirname(home), base),
+          File.join(home, '.claude', 'silos', base)
+        ].find { |path| File.exist?(File.join(path, ROOT)) }
+      end
 
       def idol_home
         File.join(home, '.claude', 'silos', self.class.silo(name))
@@ -81,18 +94,13 @@ module Dude
         File.join(Dir.home, '.claude', 'silos', self.class.silo(name))
       end
 
-      def fork_local
-        return unless fork
-        return dotted_fork_local if base.include?('.')
-
-        parent = owner
-        return unless parent
-
-        parent_fork_local(parent)
+      def indexes_fork?
+        index.key?(name) || index.key?(fork)
       end
 
-      def dotted_fork_local
-        parent_fork_local(idol_home) if File.directory?(idol_home)
+      def fork_local
+        dir = parent
+        parent_fork_local(dir) if dir
       end
 
       def parent_fork_local(parent)
@@ -127,14 +135,8 @@ module Dude
         File.exist?(file) ? Text.read(file)[LOCALS, 1].to_s : ''
       end
 
-      def real(path)
-        return File.realpath(path) if File.exist?(path)
-
-        dir = File.dirname(path)
-        File.directory?(dir) ? File.join(
-          File.realpath(dir),
-          File.basename(path)
-        ) : path
+      def location
+        Location.new(@input['cwd'])
       end
     end
   end
