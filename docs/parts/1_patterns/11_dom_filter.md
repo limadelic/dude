@@ -19,7 +19,7 @@ Many patterns start with it: [[Nags]], [[Loops]], [[Sort]], [[Eli]].
 
 ## When to use it
 
-You have many doms, and you want to talk to one. This aggression will not stand, man, not in every dom.
+You have many doms, and a message to all silos reaches the wrong ones. You want to talk to one dom. This aggression will not stand, man, not in every dom.
 
 ## Example
 

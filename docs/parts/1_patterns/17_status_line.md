@@ -19,7 +19,7 @@ A subscription also shows the pomo, the five-hour and seven-day limits and the s
 
 ## When to use it
 
-You want to know when to compact and which model spends. Haiku is cheap, man.
+Context and limits run out with no warning. You want to know when to compact and which model spends. Haiku is cheap, man.
 
 ## Example
 

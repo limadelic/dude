@@ -20,7 +20,7 @@ The verb `plans` works like [[Todo]]: `dude silo lark plans` prints the plans of
 
 ## When to use it
 
-A fork works on one feature, with a plan for it. The plan goes in the local of the fork, not of its solo. That is, like, its plan, man.
+A fork works on one feature, with a plan for it. In the local of its solo, the plans of many forks mix. The plan goes in the local of the fork, not of its solo. That is, like, its plan, man.
 
 ## Example
 

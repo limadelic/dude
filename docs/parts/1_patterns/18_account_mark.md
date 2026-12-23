@@ -19,7 +19,7 @@ A map file pairs the start of an email with a mark. The [[Status line]] shows th
 
 ## When to use it
 
-You have more than one account on one machine, and you want to see which one pays. Whose rug is this?
+You have more than one account on one machine, and a session can spend on the wrong one. You want to see which one pays. Whose rug is this?
 
 ## Example
 

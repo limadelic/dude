@@ -20,7 +20,7 @@ After `forks`, a star matches the fork's own name: `dude forks t*` finds `plum.f
 
 ## When to use it
 
-A fork does one feature. Find it by the name of the feature. It is, like, a whole other lane, man.
+A fork does one feature, and its name gets lost among many silos. Find it by the name of the feature. It is, like, a whole other lane, man.
 
 ## Example
 

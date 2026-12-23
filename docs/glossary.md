@@ -45,3 +45,18 @@ A word that narrows a set to fewer silos.
 
 ### Minus word
 A word with a leading minus, like -forks. It takes silos out of a set.
+
+### Roster
+The list of every dom and silo. Each silo has one row in it.
+
+### Section
+A heading in a local, like Riley, Todo, Rules or Plans.
+
+### Hook
+A script that Claude Code runs at a fixed event, like the start of a session.
+
+### Compaction
+When the context is full, Claude Code cuts it to a summary.
+
+### Eli
+The linter of dude. It checks a local or a skill against the rules of its kind.

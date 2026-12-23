@@ -20,7 +20,7 @@ In a session, a verb with no set works on the session's own silo.
 
 ## When to use it
 
-A silo wants to look at itself. Know thyself, dude.
+A silo wants to look at itself, and to type its own name each time is noise. Know thyself, dude.
 
 ## Example
 

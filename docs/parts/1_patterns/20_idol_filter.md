@@ -22,7 +22,7 @@ An idol is a persona for a role. A dom can have its own idol of the role, like `
 
 ## When to use it
 
-One role lives in many doms. Find each one of them. The dude has many faces, man, but one rug.
+One role lives in many doms, and a search by one name finds only one of them. Find each one of them. The dude has many faces, man, but one rug.
 
 ## Example
 

@@ -25,7 +25,7 @@ A [[Dom filter]] in front narrows the set: `dude dom moth eli`.
 
 ## When to use it
 
-Many silos edit their locals all day. Check that each one still keeps the form. The dude abides. A local with a date does not.
+Many silos edit their locals all day. One bad edit can break a local, and nobody sees it. Check that each one still keeps the rules of its kind. The dude abides. A local with a date does not.
 
 ## Example
 

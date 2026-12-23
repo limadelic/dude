@@ -24,7 +24,7 @@ dude solos forks todo
 
 ## When to use it
 
-You want to see what each silo has to do. The dude has a lot of ins, a lot of outs.
+Each silo keeps its work in its own local, so no one place shows it all. You want to see what each silo has to do. The dude has a lot of ins, a lot of outs.
 
 ## Example
 
