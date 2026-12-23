@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    dude (0.1.1)
+    duder (0.1.1)
       cronex
       thor
 
@@ -118,7 +118,7 @@ PLATFORMS
 DEPENDENCIES
   cucumber
   cucumber-cucumber-expressions (~> 18.1)
-  dude!
+  duder!
   kramdown
   rake
   rr

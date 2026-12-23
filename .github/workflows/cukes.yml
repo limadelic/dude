@@ -48,8 +48,8 @@ jobs:
       - name: Install dude
         working-directory: code
         run: |
-          gem build dude.gemspec
-          gem install dude-*.gem
+          gem build duder.gemspec
+          gem install duder-*.gem
 
       - name: Fake claude
         run: |

@@ -5,9 +5,9 @@ RSpec::Core::RakeTask.new(:spec)
 desc 'Build and install gem'
 task :install do
   Dir.chdir(__dir__) do
-    sh 'gem build dude.gemspec'
-    sh "gem install --install-dir #{Gem.dir} --bindir #{Gem.bindir} dude-*.gem"
-    sh 'rm dude-*.gem'
+    sh 'gem build duder.gemspec'
+    sh "gem install --install-dir #{Gem.dir} --bindir #{Gem.bindir} duder-*.gem"
+    sh 'rm duder-*.gem'
   end
 end
 

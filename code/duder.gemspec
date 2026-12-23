@@ -1,9 +1,15 @@
 Gem::Specification.new do |s|
-  s.name        = 'dude'
+  s.name        = 'duder'
   s.version     = '0.1.1'
   s.summary     = 'The Dude abides'
-  s.authors     = ['maykel']
-  s.files       = Dir.glob(['lib/**/*.{rb,json}', 'bin/*'], base: __dir__)
+  s.authors     = ['limadelic']
+  s.files       = Dir.glob(
+    %w[
+      lib/dude.rb lib/dude/**/*.rb bin/dude
+      lib/dude/status_line/price_rates.json
+    ],
+    base: __dir__
+  )
   s.executables = ['dude']
   s.bindir      = 'bin'
   s.required_ruby_version = '>= 3.0'
