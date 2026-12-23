@@ -521,6 +521,10 @@ body:has(#book.bound) {
     margin: 0.2em 0;
   }
 
+  #book.bound .index ul {
+    break-inside: avoid;
+  }
+
   #book.bound .glossary .text {
     line-height: 1.3;
   }
