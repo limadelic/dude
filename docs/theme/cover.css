@@ -1,5 +1,6 @@
 .cover,
 .back {
+  overflow: hidden;
   color: var(--gold);
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.7 0 0 0 0.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
@@ -11,16 +12,55 @@
     8px 7px 0 var(--paper-edge), 10px 9px 0 #c4b088, 0 26px 40px rgba(0, 0, 0, 0.6);
 }
 
-.cover::before,
-.back::before {
-  border: 2px solid #c99a4b;
-  box-shadow: 0 0 0 1px rgba(40, 10, 0, 0.35);
+.cover {
+  border-radius: 1.2cqi 2.2cqi 2.2cqi 1.2cqi;
+}
+
+.back {
+  border-radius: 2.2cqi 1.2cqi 1.2cqi 2.2cqi;
+}
+
+.rule {
+  position: absolute;
+  border: 0.35cqi solid #c99a4b;
+  box-shadow: 0 0 0 0.2cqi rgba(40, 10, 0, 0.35);
+  pointer-events: none;
+}
+
+.cover .r1 {
+  top: 5cqi;
+  right: 5cqi;
+  bottom: 5cqi;
+  left: 11cqi;
+}
+
+.cover .r2 {
+  top: 6.6cqi;
+  right: 6.6cqi;
+  bottom: 6.6cqi;
+  left: 12.6cqi;
+  border-width: 0.2cqi;
+}
+
+.back .r1 {
+  top: 5cqi;
+  left: 5cqi;
+  bottom: 5cqi;
+  right: 11cqi;
+}
+
+.back .r2 {
+  top: 6.6cqi;
+  left: 6.6cqi;
+  bottom: 6.6cqi;
+  right: 12.6cqi;
+  border-width: 0.2cqi;
 }
 
 .cover::after {
   border-radius: 3px 0 0 3px;
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(255, 220, 200, 0.07) 45%, rgba(0, 0, 0, 0.35) 80%, rgba(0, 0, 0, 0.05));
-  box-shadow: inset -2px 0 3px rgba(0, 0, 0, 0.45), inset 1px 0 0 rgba(255, 220, 160, 0.12);
+  box-shadow: inset -0.5cqi 0 0 rgba(0, 0, 0, 0.6), 0 0 0 0.25cqi rgba(255, 215, 190, 0.12), 0 0 1.2cqi rgba(0, 0, 0, 0.5);
 }
 
 .back {
@@ -31,7 +71,7 @@
 .back::after {
   border-radius: 0 3px 3px 0;
   background: linear-gradient(270deg, rgba(0, 0, 0, 0.5), rgba(255, 220, 200, 0.07) 45%, rgba(0, 0, 0, 0.35) 80%, rgba(0, 0, 0, 0.05));
-  box-shadow: inset 2px 0 3px rgba(0, 0, 0, 0.45), inset -1px 0 0 rgba(255, 220, 160, 0.12);
+  box-shadow: inset 0.5cqi 0 0 rgba(0, 0, 0, 0.6), 0 0 0 0.25cqi rgba(255, 215, 190, 0.12), 0 0 1.2cqi rgba(0, 0, 0, 0.5);
 }
 
 .cover .band {

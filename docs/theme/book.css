@@ -277,13 +277,6 @@ body:has(#book.bound) {
   aspect-ratio: 5 / 7;
 }
 
-.cover::before,
-.back::before {
-  content: "";
-  position: absolute;
-  inset: 3.5% 3.5% 3.5% 9%;
-}
-
 .cover::after,
 .back::after {
   content: "";
@@ -291,7 +284,7 @@ body:has(#book.bound) {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 5%;
+  width: 7.5cqi;
 }
 
 .cover .text,
@@ -304,10 +297,6 @@ body:has(#book.bound) {
   justify-content: center;
   padding: 0 8% 0 14%;
   text-align: center;
-}
-
-.back::before {
-  inset: 3.5% 9% 3.5% 3.5%;
 }
 
 .back::after {
@@ -530,7 +519,7 @@ body:has(#book.bound) {
 
   #book.bound .cover,
   #book.bound .back {
-    box-shadow: 0 0 14px rgba(0, 0, 0, 0.6);
+    box-shadow: inset 0 0 24px 4px rgba(0, 0, 0, 0.45), 0 0 14px rgba(0, 0, 0, 0.6);
   }
 }
 

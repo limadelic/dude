@@ -22,6 +22,21 @@ describe Book::Cover do
     expect(front).to include('role="img"', 'aria-label="The Dude in gold"')
   end
 
+  it 'draws the frame as two rules on the front and the back' do
+    rules = [
+      '<div class="rule r1" aria-hidden="true"></div>',
+      '<div class="rule r2" aria-hidden="true"></div>'
+    ]
+    expect(front).to include(*rules)
+    expect(back).to include(*rules)
+  end
+
+  it 'defines the gold once and strokes the corner ornaments with it' do
+    expect(front.scan('id="gold"').size).to eq(1)
+    expect(front).to include('stroke="url(#gold)"', 'fill="url(#gold)"')
+    expect(front).not_to include('currentColor')
+  end
+
   it 'is the back cover page' do
     expect(back).to include('<section class="page back" id="back">')
   end
