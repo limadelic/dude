@@ -4,6 +4,6 @@ Everybody I met had a story about the agent that did one thing too many. Nobody 
 
 ---
 
-So this book is a road. It has three parts, six stops, and a glossary for the words people mutter when they think nobody is listening. Each stop has a sketch, a reason, and a place where things went wrong.
+So this book is a road. It has two parts. Part 1, Patterns, is how dude works. Part 2, Agents, is who does the work.
 
-Start with the car. If you want the first stop, read [[Nags]] and keep both hands on the wheel. The rest of the road will look different after that, and I will not apologize for it.
+Start with the car. If you want to begin, read [[Nags]] and keep both hands on the wheel. The rest of the road will look different after that, and I will not apologize for it.
