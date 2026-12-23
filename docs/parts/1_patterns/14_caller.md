@@ -16,6 +16,8 @@ In a session, a verb with no set works on the session's own silo.
 - With no session: `failed: no session`.
 - A caller with no row: `No local for moth: ask silo to add your row.`
 
+---
+
 ## When to use it
 
 A silo wants to look at itself. Know thyself, dude.

@@ -15,6 +15,8 @@ An unknown dom fails with exit code 1: `unknown dom: gecko`.
 
 Many patterns start with it: [[Nags]], [[Loops]], [[Sort]], [[Eli]].
 
+---
+
 ## When to use it
 
 You have many doms, and you want to talk to one. This aggression will not stand, man, not in every dom.

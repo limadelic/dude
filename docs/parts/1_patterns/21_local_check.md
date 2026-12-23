@@ -9,7 +9,7 @@ CLAUDE.local.md ──▶ eli local ──▶ <file>:<line> <rule> <what is wron
 
 ## How it works
 
-A local is the current state, not a log. `eli local [paths]` checks:
+`eli local [paths]` checks:
 
 - Shape: the sections are `## Locals`, `## Riley`, `## Todo` and `## Rules`, in that order, each one time. A row sits under a section.
 - Caps: 10 rows in Todo, 50 in Rules.
@@ -19,6 +19,8 @@ A local is the current state, not a log. `eli local [paths]` checks:
 - Kind: an idol or a core has one role line. A core has a gig line, a fork has none. A Locals row is `- <fork>: <absolute path>`.
 
 `eli rules local` prints the rules. [[Eli]] runs this check on each silo of a set.
+
+---
 
 ## When to use it
 

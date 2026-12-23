@@ -16,6 +16,8 @@ push ──▶ cucumber ──▶ report.html, cucumber.json ──▶ badge, ar
 - A badges job publishes the report and its [[Badges]].
 - The eli workflow also keeps `reports/` as the artifact `cukes-report-<run id>`.
 
+---
+
 ## When to use it
 
 Each push. The report shows each scenario, green or red. The dude reads it, then he abides.

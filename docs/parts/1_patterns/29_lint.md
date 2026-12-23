@@ -14,6 +14,8 @@ code ──▶ prettier ──▶ eslint ──▶ jscpd ──▶ rubocop ─�
 - jscpd: no copy of 3 lines or 20 tokens.
 - rubocop: the ruby step code of the cukes.
 
+---
+
 ## When to use it
 
 Before each commit. Five lines a function. Small code is just, like, easier, man.

@@ -15,6 +15,8 @@ One line shows the context and the models at a glance.
 
 A subscription also shows the pomo, the five-hour and seven-day limits and the silo list. Enterprise shows the daily and monthly spend.
 
+---
+
 ## When to use it
 
 You want to know when to compact and which model spends. Haiku is cheap, man.

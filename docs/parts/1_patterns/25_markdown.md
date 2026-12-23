@@ -15,6 +15,8 @@ skill, agent, CLAUDE.md, local ──▶ eli ──▶ <file>:<line> <what is wr
 - Link: a link to a file or a folder that is not there is a finding. A web page, a heading or a link in code is clean.
 - A CLAUDE.md gets links, `-` bullets and 200 characters. A local obeys the markdown rules too, and a riley has no cap.
 
+---
+
 ## When to use it
 
 On each skill, agent and CLAUDE.md. A long step is a long walk for a short drink.

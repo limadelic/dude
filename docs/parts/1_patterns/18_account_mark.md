@@ -15,6 +15,8 @@ A map file pairs the start of an email with a mark. The [[Status line]] shows th
 - Switch the account, and the mark changes.
 - No match, or no map file: no mark. The line is the same as with no account.
 
+---
+
 ## When to use it
 
 You have more than one account on one machine, and you want to see which one pays. Whose rug is this?

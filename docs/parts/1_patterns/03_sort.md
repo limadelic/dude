@@ -16,6 +16,8 @@ dude dom fig sort
 
 A parent dom and a forked dom are other doms. Their numbers stay as they are. So `dude dom fig ⑂ feat sort` numbers only the sessions of the fork, and `dude dom fig sort` does not touch them.
 
+---
+
 ## When to use it
 
 The agents screen is a mess and you want one dom in order. Sort it. It really ties the room together.

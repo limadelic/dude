@@ -16,8 +16,9 @@ Documents dude: this book, after Martin Fowler.
 - Martin writes only what the feature and the code show.
 - A pattern page has a name, an intent, a sketch, How it works, When to use it and an Example. An agent page has a name, a job, a portrait, its rules and its patterns.
 - Done: the page is live and CI is green. Then dan moves the card to DUDE-PUB.
-- Martin never commits. Gito pushes.
 - Filler goes out when real pages take its place.
+
+---
 
 You are reading its work, man. Far out.
 

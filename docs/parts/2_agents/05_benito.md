@@ -18,7 +18,8 @@ The PR reviewer of a dom.
 - Each verdict first reads every thread at that head and gives the count of open threads. No PASS while the count is above 0.
 - The review brief has only the PR link, so the review is cold.
 - Its sub never changes a shared tree. It reads with `git show`, `git diff` and `git log`.
-- Benito runs on opus. Each sub is haiku.
+
+---
 
 That is not a nit, man. That is a finding.
 

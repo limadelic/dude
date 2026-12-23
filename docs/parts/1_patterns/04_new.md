@@ -20,6 +20,8 @@ New changes nothing when it fails:
 - The dom is removed: `failed: dom fig is removed`.
 - The color is wrong or has no value: the usage shows.
 
+---
+
 ## When to use it
 
 You need a new specialist. Give it a name, a dom and maybe a color. That is just, like, one line, man.

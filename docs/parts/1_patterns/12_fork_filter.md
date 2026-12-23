@@ -16,6 +16,8 @@ A fork is a silo whose row in the roster has a fork prop. A silo with `⑂` only
 
 After `forks`, a star matches the fork's own name: `dude forks t*` finds `plum.finch ⑂ tern`. It still matches the whole name: `dude forks plum*`. A [[Minus]] works too: `dude forks -t*`. Without the word `forks`, a star does not look at the fork name.
 
+---
+
 ## When to use it
 
 A fork does one feature. Find it by the name of the feature. It is, like, a whole other lane, man.

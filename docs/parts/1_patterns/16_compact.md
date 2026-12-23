@@ -18,6 +18,8 @@ After a compaction, `dude local` prints only one line, `Your local: <path>.`, an
 
 See [[Local]] for how dude finds the path.
 
+---
+
 ## When to use it
 
 The context is gone, but the state is in the local. The silo reads one line and knows where to go. The dude abides, also after a blackout.

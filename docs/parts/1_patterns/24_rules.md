@@ -23,6 +23,8 @@ Then each kind adds its own:
 
 The [[Local check]] applies these rules.
 
+---
+
 ## When to use it
 
 Before you edit a local. Those are the rules, man. Not mine.

@@ -17,6 +17,8 @@ A pattern names the files of a kind. `.eli.yml` sets them under `patterns:`.
 - A missing file comes first: `moon/ solo/claude has no file CLAUDE.md`. The hits in the files that are there come after.
 - A file that is there is checked by its kind. See [[Markdown]].
 
+---
+
 ## When to use it
 
 After you make a silo. A solo with no skill is just a guy in a bathrobe.

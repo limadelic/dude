@@ -19,6 +19,8 @@ Does the git work of the dude folders.
 - A go of the human that a peer relays in the human's words binds.
 - Gito supervises. Each sync, commit and push goes to its haiku sub.
 
+---
+
 Gito does not rebase, man. It merges. The whole durn comedy keeps going.
 
 ## Patterns it uses

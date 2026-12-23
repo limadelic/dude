@@ -18,6 +18,8 @@ Codes dude, the Ruby CLI.
 - A spec or design conflict goes to dude.kent, never to the human.
 - Each read, edit and run goes to its haiku sub. The sub backs up a file before it changes it.
 
+---
+
 Code does not leave scripts on the rug, man.
 
 ## Patterns it uses

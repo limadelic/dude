@@ -18,6 +18,8 @@ Run it on the wip branch. It sizes each branch against `origin/main`, or `main` 
 - A done over the cap is a finding: `pr/size done has 5000 lines`.
 - No main: `pr/main is missing`. Not in a work tree: `pr/repo is not a git repo`.
 
+---
+
 ## When to use it
 
 Before a PR. A big PR is hard to review. Cut it into a done, man, and the rug still ties the room together.

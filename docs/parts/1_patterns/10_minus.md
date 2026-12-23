@@ -17,6 +17,8 @@ Put `-` in front of a filter word, and its matches go out: `-forks`, `-idols`, `
 - `-fork` takes out the forks too.
 - A minus word that is no filter shows the usage: `dude idols -gecko`.
 
+---
+
 ## When to use it
 
 The set is almost right, but it has a few silos you do not want. Mark them zero.

@@ -12,6 +12,8 @@ cucumber.json ──▶ badge/cukes ──▶ message, color ──▶ badge/mak
 - `limadelic/badge/make` publishes `badge.json` and `report.html` with the label `cukes` and the cucumber logo.
 - The README badge is a shields.io endpoint on `badge.json`. A click opens the [[Cukes report]].
 
+---
+
 ## When to use it
 
 On each README. One look at the badge tells you if the build is green. That rug really ties the README together.

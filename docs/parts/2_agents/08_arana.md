@@ -19,6 +19,8 @@ Browses the web for other silos and returns what the page says.
 - A login script reads the username and password from env. A sub never reads or prints a file that holds a credential.
 - Arana returns the result or the blocker in one line.
 
+---
+
 Arana spins the web, man, and brings back the page.
 
 ## Patterns it uses

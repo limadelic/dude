@@ -18,6 +18,8 @@ An idol is a persona for a role. A dom can have its own idol of the role, like `
 - An idol with no forks lists `0 silos`.
 - An unknown role fails: `no idol named gecko`. A core role is not an idol role: `dude core finch` fails with `no core named finch`.
 
+---
+
 ## When to use it
 
 One role lives in many doms. Find each one of them. The dude has many faces, man, but one rug.

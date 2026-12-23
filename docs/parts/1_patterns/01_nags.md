@@ -18,6 +18,8 @@ Put a dom in front and the list gets small. `dude dom bay nags` numbers only the
 
 Put words after it and they go out as a message. `dude nags hi there` sends "hi there" to each nag and says `sent to` for each one. A silo that is not live is `off`.
 
+---
+
 ## When to use it
 
 Many silos run, and you want to know which ones wait on you. The nags need you. The rest abide.

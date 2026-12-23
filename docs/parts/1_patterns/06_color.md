@@ -22,6 +22,8 @@ The colors are red, blue, green, yellow, purple, orange, pink and cyan. `color d
 
 `color` is a filter too. `dude silos -color color green` paints each silo that has no color.
 
+---
+
 ## When to use it
 
 You want to tell your silos apart on the agents screen. Every silo gets its own rug.

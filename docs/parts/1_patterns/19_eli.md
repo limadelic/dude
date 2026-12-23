@@ -21,6 +21,8 @@ set ──▶ eli on each local ──▶ the silos that fail, under their dom
 
 A [[Dom filter]] in front narrows the set: `dude dom moth eli`.
 
+---
+
 ## When to use it
 
 Many silos edit their locals all day. Check that each one still keeps the form. The dude abides. A local with a date does not.

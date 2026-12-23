@@ -16,6 +16,8 @@ broken  ──▶ 2
 
 `eli --help` reads `--help` as a file name: `no file --help`, exit 2.
 
+---
+
 ## When to use it
 
 In CI and in a hook. A 1 means fix the file. A 2 means fix the setup. Careful, man, there is a beverage here.

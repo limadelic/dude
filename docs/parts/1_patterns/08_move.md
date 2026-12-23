@@ -22,6 +22,8 @@ These change nothing and give exit code 1:
 - An unknown dom: `unknown dom: gecko`.
 - A removed dom: `failed: dom fig is removed`.
 
+---
+
 ## When to use it
 
 A silo grew into another job. Move it, and it keeps its memory. Still the dude, new lane.
