@@ -1,11 +1,13 @@
 require 'erb'
 require_relative 'links'
 require_relative 'pages'
+require_relative 'sheets'
 require_relative 'term'
 require_relative 'unit'
 
 module Book
   class Glossary
+    ROWS = 24
     def initialize(file, links)
       @file = file
       @links = links
@@ -18,11 +20,25 @@ module Book
     def unit
       Unit.new(
         kind: 'glossary', id: 'glossary', name: 'Glossary', left: false,
-        pages: [html]
+        pages: pages
       )
     end
 
     private
+
+    def pages
+      Sheets.new(budget: ROWS, blocks: blocks).pages
+        .each_with_index.map { |items, index| page(items, index) }
+    end
+
+    def page(items, index)
+      head = index.zero? ? '<h1>Glossary</h1>' : ''
+      "#{head}<dl>#{items}</dl>"
+    end
+
+    def blocks
+      terms.map { |term| [2 + (term.text.length / 50.0).ceil, entry(term)] }
+    end
 
     def all
       raw.scan(/^### (.+)\n(.+)$/).map { |name, text| Term.new(name, text) }
@@ -30,10 +46,6 @@ module Book
 
     def raw
       File.read(@file, encoding: 'UTF-8')
-    end
-
-    def html
-      "<h1>Glossary</h1><dl>#{terms.map { |term| entry(term) }.join}</dl>"
     end
 
     def entry(term)

@@ -24,14 +24,20 @@ module Book
 
     def place(unit)
       blank if unit.left && (@number + 1).odd?
-      unit.pages.each_with_index do |body, index|
-        add(
-          Section.new(
-            number: take_number, id: page_id(unit, index),
-            kind: unit.kind, body: body
-          )
-        )
-      end
+      unit.pages.each_with_index { |body, index| put(unit, index, body) }
+    end
+
+    def put(unit, index, body)
+      section = Section.new(
+        number: take_number, id: page_id(unit, index),
+        kind: unit.kind, body: body
+      )
+      add(section)
+      terms(body, section.number)
+    end
+
+    def terms(body, number)
+      body.scan(/<dt id="([^"]+)"/) { |(id)| @numbers[id] = number }
     end
 
     def blank

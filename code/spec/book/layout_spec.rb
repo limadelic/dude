@@ -48,6 +48,17 @@ describe Book::Layout do
     expect(sut.html).not_to include('page right endpaper')
   end
 
+  it 'gives the page number of each term in a page body' do
+    glossary = unit(
+      'glossary', 'glossary', false,
+      ['<dt id="term_a">A</dt>', '<dt id="term_b">B</dt>']
+    )
+    expect(described_class.new([title, glossary]).numbers).to eq(
+      'title' => 1, 'glossary' => 2, 'glossary_2' => 3,
+      'term_a' => 2, 'term_b' => 3
+    )
+  end
+
   context 'when the last page is even' do
     let(:units) { [title, part] }
 

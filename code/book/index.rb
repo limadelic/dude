@@ -1,10 +1,12 @@
 require 'erb'
 require_relative 'line'
+require_relative 'sheets'
 require_relative 'unit'
 
 module Book
   class Index
     NAME = 'Index'.freeze
+    ROWS = 40
 
     def initialize(units, terms, numbers)
       @units = units
@@ -14,19 +16,29 @@ module Book
 
     def unit
       Unit.new(
-        kind: 'index', id: 'index', name: NAME, left: false, pages: [html]
+        kind: 'index', id: 'index', name: NAME, left: false, pages: pages
       )
     end
 
     def sections
-      groups = entries.group_by { |entry| entry[:name][0].upcase }
-      groups.map { |letter, list| section(letter, list) }.join
+      blocks.map(&:last).join
     end
 
     private
 
-    def html
-      "<h1>#{NAME}</h1>#{sections}"
+    def pages
+      Sheets.new(budget: ROWS, blocks: blocks).pages
+        .each_with_index.map { |items, index| page(items, index) }
+    end
+
+    def page(items, index)
+      head = index.zero? ? "<h1>#{NAME}</h1>" : ''
+      "#{head}#{items}"
+    end
+
+    def blocks
+      groups = entries.group_by { |entry| entry[:name][0].upcase }
+      groups.map { |letter, list| [list.size + 1, section(letter, list)] }
     end
 
     def section(letter, list)
@@ -51,7 +63,7 @@ module Book
     def term_entry(term)
       {
         kind: 'term', id: term.id, name: term.name,
-        number: @numbers['glossary']
+        number: @numbers[term.id]
       }
     end
   end

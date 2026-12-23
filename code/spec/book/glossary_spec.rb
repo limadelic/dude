@@ -54,4 +54,21 @@ describe Book::Glossary do
     expect(sut.unit.name).to eq('Glossary')
     expect(sut.unit.left).to be false
   end
+
+  it 'gives a term 2 rows and one row for each 50 characters of its text' do
+    text = Array.new(8) { |i| "### t#{i}\n#{'x' * 50}\n" }.join
+    BookDocs.write_file(file, text + "### t8\n#{'x' * 51}\n")
+    expect(sut.unit.pages.map { |page| page.scan('<dt ').size }).to eq([8, 1])
+  end
+
+  context 'with more terms than one page holds' do
+    let(:text) { Array.new(3) { |i| "### t#{i}\n#{'x' * 500}\n" }.join }
+
+    it 'gives each page its own list, the heading on the first page only' do
+      pages = sut.unit.pages
+      expect(pages.map { |page| page.scan('<dt ').size }).to eq([2, 1])
+      expect(pages.first).to start_with('<h1>Glossary</h1><dl>')
+      expect(pages.last).to start_with('<dl><dt id="term_t2">')
+    end
+  end
 end

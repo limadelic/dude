@@ -155,6 +155,39 @@ describe Book::Build do
     end
   end
 
+  context 'when the glossary has more than one page' do
+    let(:term_pages) do
+      sections.flat_map do |_, _, body|
+        body.scan(/<dt id="([^"]+)"/).flatten.map do |id|
+          [id, number_of(body)]
+        end
+      end.to_h
+    end
+
+    before do
+      terms = Array.new(12) { |i| "### term#{i}\n#{'x' * 300}\n" }.join
+      BookDocs.write_file(File.join(docs, 'glossary.md'), terms)
+      sut.call
+    end
+
+    it 'has a second glossary page' do
+      expect(ids).to include('glossary_2')
+    end
+
+    it 'gives each term in the index the number of its page' do
+      index = html.scan(%r{<section class="[^"]*" id="index.*?</section>}m)
+      lines = index.join.scan(/href="#(term_[^"]+)".*?class="number">(\d+)</)
+      expect(lines.size).to eq(12)
+      expect(lines).to all(
+        satisfy { |id, number| term_pages[id] == number.to_i }
+      )
+    end
+
+    it 'gives no id two times' do
+      expect(ids).to eq(ids.uniq)
+    end
+  end
+
   context 'when a pattern file is added' do
     before do
       BookDocs.write_file(
