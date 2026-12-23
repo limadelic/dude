@@ -21,7 +21,7 @@ push ──▶ cucumber ──▶ report.html, cucumber.json
 
 ## When to use it
 
-Each push. The report shows each scenario, green or red. The dude reads it, then he abides.
+Each push. A red run is hard to find in a long log. The report shows each scenario, green or red. The dude reads it, then he abides.
 
 ## Example
 

@@ -60,3 +60,18 @@ When the context is full, Claude Code cuts it to a summary.
 
 ### Eli
 The linter of dude. It checks a local or a skill against the rules of its kind.
+
+### Kind
+The type of a silo or a file, like core, fork or local. Each kind has its own rules.
+
+### Key
+The first words of a row, before the colon. A section uses a key one time.
+
+### Cap
+A hard limit, like 10 rows in Todo.
+
+### Wip
+The work branch. All work goes on wip, never on main.
+
+### Cukes
+The cucumber specs of dude. CI runs them on each push.

@@ -19,7 +19,7 @@ markdown ──▶ eli ──▶ <file>:<line> <what is wrong>
 
 ## When to use it
 
-On each skill, agent and CLAUDE.md. A long step is a long walk for a short drink.
+On each skill, agent and CLAUDE.md. A long file costs context each time a silo loads it. A long step is a long walk for a short drink.
 
 ## Example
 

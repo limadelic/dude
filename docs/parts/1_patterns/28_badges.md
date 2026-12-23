@@ -17,7 +17,7 @@ cucumber.json ──▶ badge/cukes ──▶ message, color
 
 ## When to use it
 
-On each README. One look at the badge tells you if the build is green. That rug really ties the README together.
+On each README. Without it, you must open CI to see if the build is green. One look at the badge tells you if the build is green. That rug really ties the README together.
 
 ## Example
 

@@ -21,7 +21,7 @@ A pattern names the files of a kind. `.eli.yml` sets them under `patterns:`.
 
 ## When to use it
 
-After you make a silo. A solo with no skill is just a guy in a bathrobe.
+After you make a silo. A silo with a missing file works without its rules, and nobody sees it. A solo with no skill is just a guy in a bathrobe.
 
 ## Example
 

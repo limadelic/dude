@@ -24,7 +24,7 @@ local ──▶ eli local ──▶ <file>:<line> <rule> <what is wrong>
 
 ## When to use it
 
-After each edit to a local. A local with a date in it is a log, man. That is just, like, your opinion of yesterday.
+After each edit to a local. A local that breaks its rules misleads the silo that reads it. A local with a date in it is a log, man. That is just, like, your opinion of yesterday.
 
 ## Example
 

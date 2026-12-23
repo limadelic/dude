@@ -20,7 +20,7 @@ broken  ──▶ 2
 
 ## When to use it
 
-In CI and in a hook. A 1 means fix the file. A 2 means fix the setup. Careful, man, there is a beverage here.
+In CI and in a hook. A script must know if the file or the setup is wrong, and text does not tell it. A 1 means fix the file. A 2 means fix the setup. Careful, man, there is a beverage here.
 
 ## Example
 

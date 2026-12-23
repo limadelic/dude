@@ -19,7 +19,7 @@ code ──▶ prettier ──▶ eslint ──▶ jscpd ──▶ rubocop ─�
 
 ## When to use it
 
-Before each commit. Five lines a function. Small code is just, like, easier, man.
+Before each commit. Big code is hard to read, for a silo and for you. Five lines a function. Small code is just, like, easier, man.
 
 ## Example
 

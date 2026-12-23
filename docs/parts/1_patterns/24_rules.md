@@ -27,7 +27,7 @@ The [[Local check]] applies these rules.
 
 ## When to use it
 
-Before you edit a local. Those are the rules, man. Not mine.
+Before you edit a local. The rules live in code, and a guess from memory breaks them. Those are the rules, man. Not mine.
 
 ## Example
 
