@@ -3,7 +3,8 @@
 The README shows the cukes badge, made by CI, with a link to the report.
 
 ```
-cucumber.json ──▶ badge/cukes ──▶ message, color ──▶ badge/make ──▶ badge.json, report.html
+cucumber.json ──▶ badge/cukes ──▶ message, color
+              ──▶ badge/make  ──▶ badge.json, report.html
 ```
 
 ## How it works
@@ -21,5 +22,6 @@ On each README. One look at the badge tells you if the build is green. That rug 
 ## Example
 
 ```
-[![cukes](https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Feli%2Fmain%2Fcukes%2Fbadge.json)](https://limadelic.github.io/eli/main/cukes/report.html)
+badge: https://img.shields.io/endpoint?url=<badge.json url>
+link:  https://limadelic.github.io/eli/main/cukes/report.html
 ```

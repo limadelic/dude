@@ -3,7 +3,8 @@
 The cukes workflow on GitHub publishes the HTML report of each run.
 
 ```
-push ──▶ cucumber ──▶ report.html, cucumber.json ──▶ badge, artifact
+push ──▶ cucumber ──▶ report.html, cucumber.json
+                  ──▶ badge, artifact
 ```
 
 ## How it works
@@ -25,5 +26,7 @@ Each push. The report shows each scenario, green or red. The dude reads it, then
 ## Example
 
 ```
-bundle exec cucumber --format progress --format html --out reports/report.html --format json --out reports/cucumber.json
+bundle exec cucumber --format progress \
+  --format html --out reports/report.html \
+  --format json --out reports/cucumber.json
 ```

@@ -3,7 +3,7 @@
 Check the locals of a set, and show only the silos that fail.
 
 ```
-set ──▶ eli on each local ──▶ the silos that fail, under their dom
+set ──▶ eli on each local ──▶ the silos that fail, by dom
                               N of M fail, K has no local
 ```
 

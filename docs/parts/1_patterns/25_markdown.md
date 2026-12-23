@@ -3,7 +3,7 @@
 eli checks bullets, sections, steps, frontmatter and links in markdown.
 
 ```
-skill, agent, CLAUDE.md, local ──▶ eli ──▶ <file>:<line> <what is wrong>
+markdown ──▶ eli ──▶ <file>:<line> <what is wrong>
 ```
 
 ## How it works

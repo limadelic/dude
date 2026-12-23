@@ -3,8 +3,8 @@
 `eli local` checks each local against the rules of its kind.
 
 ```
-CLAUDE.local.md ──▶ eli local ──▶ <file>:<line> <rule> <what is wrong>
-                                  exit 1 on a finding, 0 when clean
+local ──▶ eli local ──▶ <file>:<line> <rule> <what is wrong>
+                        exit 1 on a finding, 0 when clean
 ```
 
 ## How it works
