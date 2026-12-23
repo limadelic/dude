@@ -145,51 +145,30 @@ describe Book::Build do
     expect(read).to be < template.index('<style>')
   end
 
-  it 'sizes matrix code so that 65 characters of 0.6em fit the page' do
-    expect(matrix_css).to include('calc((100cqi - 12.52cqi) / 65 / 0.6)')
-  end
-
-  it 'draws matrix headings and list items with css, not in the text' do
-    expect(matrix_css).to include(
-      'content: "$ "', 'content: "## "', 'content: "- "'
-    )
-  end
-
-  it 'draws the matrix drawer headings as folders' do
-    expect(matrix_css).to include('content: "/"')
-  end
-
-  it 'draws the matrix drawer entries as tree lines' do
-    expect(matrix_css).to include('content: "├── "', 'content: "└── "')
-  end
-
-  it 'turns matrix pages without the spread slide' do
-    expect(matrix_css).to include('#book.bound.turning {', 'transition: none')
-  end
-
   it 'keeps matrix on the screen, so print stays classic' do
-    expect(matrix_css).to start_with('@media screen {')
-  end
-
-  it 'inlines the matrix cover picture as a data uri' do
-    BookDocs.write_file(File.join(docs, 'theme', 'cover_matrix.webp'), 'matrix')
-    sut.call
-    expect(File.read(output)).to include(
-      "background: url(data:image/webp;base64,#{['matrix'].pack('m0')})"
+    expect(matrix_css).to start_with(
+      "#shell {\n  display: none;\n}\n\n@media screen {"
     )
   end
 
-  it 'leaves the matrix cover picture empty when its file is absent' do
-    expect(html).to include('.art { background: none }')
+  it 'puts the matrix pictures in the shell and not on the cover' do
+    BookDocs.write_file(File.join(docs, 'theme', 'cover_matrix.webp'), 'dude')
+    BookDocs.write_file(File.join(docs, 'theme', 'author_matrix.webp'), 'face')
+    sut.call
+    page = File.read(output)
+    pictures = %w[dude face].map { |bytes| [bytes].pack('m0') }
+    expect(page[%r{<section id="shell".*?</section>}m]).to include(*pictures)
+    expect(page[%r{<main.*</main>}m]).not_to include(*pictures)
   end
 
-  it 'inlines the matrix author picture when its file is there' do
-    BookDocs.write_file(File.join(docs, 'theme', 'author_matrix.webp'), 'sq')
-    sut.call
-    encoded = ['sq'].pack('m0')
-    expect(File.read(output)).to include(
-      %(<span class="square"><img src="data:image/webp;base64,#{encoded}")
-    )
+  it 'puts the shell between the book and the theme switch' do
+    shell = html.index('<section id="shell"')
+    expect(html.index('</main>')).to be < shell
+    expect(shell).to be < html.index('<nav class="themes"')
+  end
+
+  it 'inlines the shell js before the theme js' do
+    expect(html.index('var shell = 1;')).to be < html.index('var theme = 1;')
   end
 
   it 'makes one full picture the cover when its file is there' do

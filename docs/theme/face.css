@@ -12,6 +12,15 @@
   opacity: 0;
 }
 
+:root:not([data-theme="matrix"]) .cover :is(h1, p) {
+  background-image:
+    radial-gradient(120% 90% at 20% 0%, rgba(255, 244, 205, 0.55), rgba(255, 244, 205, 0) 60%),
+    linear-gradient(135deg, #e6c983 0%, #c39a4c 38%, #a47a34 62%, #cfa85c 100%);
+  filter:
+    drop-shadow(-0.12cqi -0.12cqi 0.05cqi rgba(20, 2, 4, 0.85))
+    drop-shadow(0.1cqi 0.12cqi 0.05cqi rgba(255, 190, 170, 0.28));
+}
+
 @media (max-width: 700px) {
   :root:not([data-theme="matrix"]) #book.bound .cover {
     --ph: min(calc(100dvh - 2rem - var(--top)), calc((100vw - 2rem) / 0.72));

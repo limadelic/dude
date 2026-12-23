@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%= title %></title>
 <script>
-try { if (localStorage.getItem('book_theme') === 'matrix') document.documentElement.dataset.theme = 'matrix' } catch (e) {}
+let theme = location.search.slice(1)
+try { if (!['matrix', 'classic'].includes(theme)) theme = localStorage.getItem('book_theme') } catch (e) {}
+if (theme === 'matrix') document.documentElement.dataset.theme = 'matrix'
 </script>
 <style>
 <%= css %>

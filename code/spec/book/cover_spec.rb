@@ -70,25 +70,4 @@ describe Book::Cover do
   it 'says the book is alive and grows on the back' do
     expect(back).to include('🎳', 'The book is alive and grows.')
   end
-
-  it 'puts a prompt with a cursor under the subtitle and on the back' do
-    prompt = '<p class="prompt">$ ' \
-             '<span class="cursor" aria-hidden="true"></span></p>'
-    expect(front).to include(prompt)
-    expect(back).to include(prompt)
-  end
-
-  it 'puts the matrix author square beside the byline text' do
-    html = described_class.new(name, 'AAAA', 'BBBB').front
-    expect(html).to include(
-      '<div class="byline"><span class="coin">' \
-      '<img src="AAAA" alt="the human"></span>' \
-      '<span class="square"><img src="BBBB" alt="the human"></span>' \
-      '<p class="by">by: the human</p></div>'
-    )
-  end
-
-  it 'shows no matrix square when there is no matrix author picture' do
-    expect(front).not_to include('class="square"')
-  end
 end

@@ -212,10 +212,6 @@
   mix-blend-mode: multiply;
 }
 
-.cover .square {
-  display: none;
-}
-
 .cover .emboss {
   filter: drop-shadow(-0.22cqi -0.22cqi 0 rgba(255, 246, 205, 0.6)) drop-shadow(0.35cqi 0.45cqi 0.25cqi rgba(25, 8, 0, 0.85));
 }
@@ -242,9 +238,4 @@
 .back p:nth-of-type(2) {
   font-size: 4.6cqi;
   font-style: italic;
-}
-
-.cover .prompt,
-.back .prompt {
-  display: none;
 }

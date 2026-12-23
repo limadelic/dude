@@ -57,13 +57,6 @@
 
   const matrix = () => document.documentElement.dataset.theme === 'matrix';
 
-  function print(next) {
-    next.forEach(p => anims.push(p.animate(
-      [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0)' }],
-      { duration: 260, easing: 'steps(8, end)', fill: 'both' }
-    )));
-  }
-
   function turnLeaf(old, next, forward) {
     old.forEach(p => {
       p.classList.add('was');
@@ -85,9 +78,27 @@
   function spinPages(old, next, forward) {
     book.classList.add('turning');
     next.forEach(p => (p.inert = true));
-    if (matrix()) print(next);
-    else turnLeaf(old, next, forward);
+    turnLeaf(old, next, forward);
     Promise.all(anims.map(a => a.finished)).then(settle, () => {});
+  }
+
+  const over = el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+
+  function narrow(pre) {
+    pre.style.cssText = '';
+    if (!phone.matches || pre.scrollWidth <= pre.clientWidth) return;
+    const size = parseFloat(getComputedStyle(pre).fontSize) * pre.clientWidth / pre.scrollWidth;
+    pre.style.fontSize = `${Math.max(9, Math.floor(size * 10) / 10)}px`;
+    if (pre.scrollWidth > pre.clientWidth) pre.style.whiteSpace = 'pre-wrap';
+  }
+
+  function fit(page) {
+    const text = page.querySelector(':scope > .text');
+    if (!text || covered(page)) return;
+    text.style.fontSize = '';
+    text.querySelectorAll('pre').forEach(narrow);
+    if (!phone.matches) return;
+    for (let size = 16.5; size >= 13 && over(text); size -= 0.5) text.style.fontSize = `${size}px`;
   }
 
   function paint(animate) {
@@ -101,6 +112,7 @@
     shown = start;
     settle();
     pages.forEach((p, i) => p.classList.toggle('open', i >= start && i < end));
+    next.forEach(fit);
     if (animate && from !== null && from !== start && !calm.matches) spinPages(old, next, start > from);
     document.dispatchEvent(new Event('opened'));
   }
@@ -148,7 +160,10 @@
     sync('replaceState');
   });
 
-  window.addEventListener('popstate', () => show(location.hash, true));
+  addEventListener('resize', () => pages.filter(p => p.classList.contains('open')).forEach(fit));
+
+  window.addEventListener('popstate', () => show(location.hash, !matrix()));
+  document.addEventListener('themed', () => matrix() || show(location.hash, false));
 
   book.addEventListener('pointerdown', e => {
     down = { x: e.clientX, y: e.clientY, selected: !getSelection().isCollapsed };
@@ -192,7 +207,7 @@
   }, { passive: false });
 
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('.themes')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || matrix() || e.target.closest('.themes')) return;
     if (e.key in step) turn(step[e.key]);
     else if (e.key === 'Home') go(0);
     else if (e.key === 'End') go(starts.length - 1);

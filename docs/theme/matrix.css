@@ -1,210 +1,445 @@
+#shell {
+  display: none;
+}
+
 @media screen {
-  :root[data-theme="matrix"] {
-    --table: #000;
-    --paper: #050905;
-    --paper-light: #050905;
-    --paper-edge: #1f5c33;
-    --ink: #9be8b0;
-    --muted: #5fa876;
-    --link: #39ff6a;
-    --gold: #39ff6a;
-    --serif: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    --mono: var(--serif);
+  :root[data-theme="matrix"] :is(#book, #drawer, .themes) {
+    display: none;
   }
 
+  :root[data-theme="matrix"],
   :root[data-theme="matrix"] body {
-    background: #000;
-    color: #9be8b0;
+    background: #030604;
+    color-scheme: dark;
   }
 
-  :root[data-theme="matrix"] #book.bound .page {
-    background: #050905;
-    border: 1px solid #1f5c33;
-    border-radius: 0;
-    box-shadow: none;
+  :root[data-theme="matrix"] #shell {
+    --lit: #7dffa0;
+    --text: #a9d8b5;
+    --dim: #5c9a6d;
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    color: var(--text);
+    background: #030604;
+    font: 400 15px/1.55 ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+    font-variant-ligatures: none;
+    text-align: left;
   }
 
-  :root[data-theme="matrix"] #book.bound .page::before {
+  #panes {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+
+  #tree:not([hidden]) {
+    flex: none;
+    width: 34ch;
+    box-sizing: border-box;
+    padding: 1rem 1ch 1rem 1.25rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-right: 1px solid #39c25f;
+    line-height: 1.4;
+    scrollbar-width: none;
+  }
+
+  #shell #tree ul {
+    list-style: none;
+  }
+
+  #shell #tree li {
+    margin: 0;
+    padding: 0;
+    white-space: pre;
+  }
+
+  #tree span {
+    color: #2c7a43;
+  }
+
+  #shell #tree a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  #shell #tree a.dir {
+    color: #39ff6a;
+    font-weight: 700;
+  }
+
+  #shell #tree a:is(:hover, :focus-visible, [aria-current]) {
+    color: #030604;
+    background: #39ff6a;
+  }
+
+  #ghost {
     display: none;
   }
 
-  :root[data-theme="matrix"] .text h1 {
-    color: #39ff6a;
-    font-weight: 400;
+  #screen {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 1rem 1.25rem 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #1f5a30 transparent;
   }
 
-  :root[data-theme="matrix"] .text h1::before {
-    content: "$ ";
-  }
-
-  :root[data-theme="matrix"] .text h2 {
-    color: #39ff6a;
-    font-variant: normal;
-    font-weight: 400;
+  #shell :is(p, h1, h2, h3, ul, ol, dl, dd, pre) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
     letter-spacing: 0;
+    text-align: left;
+    text-indent: 0;
   }
 
-  :root[data-theme="matrix"] .text h2::before {
-    content: "## ";
-  }
-
-  :root[data-theme="matrix"] .text h3 {
-    font-weight: 400;
-  }
-
-  :root[data-theme="matrix"] .text .index h2 {
-    color: #5fa876;
-    text-transform: none;
-  }
-
-  :root[data-theme="matrix"] .text li:not(:has(.name))::before {
-    content: "- ";
-  }
-
-  :root[data-theme="matrix"] .text li .name {
-    font-variant: normal;
-  }
-
-  :root[data-theme="matrix"] .text li.part .name,
-  :root[data-theme="matrix"] .text .map li.part > a {
-    color: #39ff6a;
-    font-variant: normal;
-    font-weight: 400;
-  }
-
-  :root[data-theme="matrix"] .text a {
-    color: #39ff6a;
+  #shell a {
+    color: var(--lit);
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration-color: #2c7a43;
+    text-underline-offset: 0.2em;
   }
 
-  :root[data-theme="matrix"] .text a:hover,
-  :root[data-theme="matrix"] .text a:focus-visible {
-    background: #39ff6a;
-    color: #000;
+  #shell a:hover,
+  #shell a:focus-visible {
+    color: #030604;
+    background: var(--lit);
+    outline: none;
   }
 
-  :root[data-theme="matrix"] .text pre {
-    background: #000;
-    box-shadow: -1px 0 0 #1f5c33;
-    color: #9be8b0;
+  #shell .entry {
+    margin-bottom: 1.55em;
   }
 
-  :root[data-theme="matrix"] #book.bound .text pre {
-    font-size: calc((100cqi - 12.52cqi) / 65 / 0.6);
+  #shell .echo {
+    color: #e4ffea;
+    overflow-wrap: anywhere;
   }
 
-  :root[data-theme="matrix"] #book.bound .left > footer,
-  :root[data-theme="matrix"] #book.bound .right > footer {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 0.2rem 1.6rem;
-    background: #39ff6a;
-    color: #000;
-    font-variant-numeric: lining-nums;
+  #shell .echo span,
+  #prompt label {
+    color: #39ff6a;
+    font-weight: 700;
   }
 
-  :root[data-theme="matrix"] #book.bound .cover,
-  :root[data-theme="matrix"] #book.bound .back {
-    background: #050905;
+  #prompt {
+    display: flex;
+    gap: 1ch;
+    margin: 0;
+  }
+
+  #prompt label {
+    flex: none;
+  }
+
+  #command {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
     border-radius: 0;
-    box-shadow: none;
+    outline: 0;
+    font: inherit;
+    font-size: max(1em, 16px);
+    line-height: 1.45;
+    color: #e4ffea;
+    background: linear-gradient(#39ff6a, #39ff6a) left center / 1ch 1.2em no-repeat;
+    caret-color: #39ff6a;
+    caret-shape: block;
+    animation: blink 1.1s steps(1) infinite;
   }
 
-  :root[data-theme="matrix"] .cover::after,
-  :root[data-theme="matrix"] .back::after,
-  :root[data-theme="matrix"] .cover .band,
-  :root[data-theme="matrix"] .cover .orn,
-  :root[data-theme="matrix"] .cover .rule,
-  :root[data-theme="matrix"] .back .rule {
-    display: none;
-  }
-
-  :root[data-theme="matrix"] .cover .text,
-  :root[data-theme="matrix"] .back .text {
-    text-shadow: none;
-  }
-
-  :root[data-theme="matrix"] .cover h1,
-  :root[data-theme="matrix"] .cover p {
-    background-image: none;
-    color: #39ff6a;
-    filter: none;
-    font-style: normal;
-  }
-
-  :root[data-theme="matrix"] .cover h1 {
-    font-size: 9cqi;
-    font-weight: 400;
-    line-height: 1.1;
-  }
-
-  :root[data-theme="matrix"] .cover .text > p:not(.prompt) {
-    font-size: 4cqi;
-    color: #9be8b0;
-  }
-
-  :root[data-theme="matrix"] .cover .emboss {
-    filter: none;
-  }
-
-  :root[data-theme="matrix"] .cover .art {
-    background: url(cover_matrix.webp) center / contain no-repeat;
-    -webkit-mask: none;
-    mask: none;
-    filter: drop-shadow(0 0 1.2cqi rgba(57, 255, 106, 0.35));
-  }
-
-  :root[data-theme="matrix"] .cover .prompt,
-  :root[data-theme="matrix"] .back .prompt {
-    display: block;
-    margin: 4cqi 0 0;
-    font-size: 4cqi;
-    color: #39ff6a;
-  }
-
-  :root[data-theme="matrix"] .cursor {
-    display: inline-block;
-    width: 0.6em;
-    height: 1em;
-    vertical-align: text-bottom;
-    background: #39ff6a;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    :root[data-theme="matrix"] .cursor {
-      animation: blink 1s steps(1) infinite;
-    }
+  #command:focus,
+  #command:not(:placeholder-shown):focus {
+    background: none;
+    animation: none;
   }
 
   @keyframes blink {
-    50% {
-      opacity: 0;
-    }
+    50% { background-size: 0 0; }
   }
 
-  :root[data-theme="matrix"] .back .text > p:not(.prompt) {
-    display: none;
+  #shell article {
+    max-width: 80ch;
   }
 
-  :root[data-theme="matrix"] .cover .coin {
-    display: none;
+  #shell article > * + * {
+    margin-top: 1.55em;
   }
 
-  :root[data-theme="matrix"] .cover .square {
-    display: block;
-    flex: none;
-    width: 9cqi;
-    height: 9cqi;
-    box-sizing: border-box;
-    border: 1px solid #39ff6a;
-    overflow: hidden;
-    isolation: isolate;
+  #shell article > :is(h1, h2) {
+    color: #39ff6a;
+    font-weight: 700;
+  }
+
+  #shell article > :is(h1, h2) + * {
+    margin-top: 0;
+  }
+
+  #shell article > h1::before {
+    content: "# ";
+    color: var(--dim);
+  }
+
+  #shell article > h2::before {
+    content: "## ";
+    color: var(--dim);
+  }
+
+  #shell article :is(ul, ol) {
+    list-style: none;
+  }
+
+  #shell article li {
+    margin: 0;
+    padding-left: 2ch;
+    text-indent: -2ch;
+  }
+
+  #shell article li::before {
+    content: "- ";
+    color: var(--dim);
+  }
+
+  #shell article ol {
+    counter-reset: n;
+  }
+
+  #shell article ol > li {
+    counter-increment: n;
+    padding-left: 3ch;
+    text-indent: -3ch;
+  }
+
+  #shell article ol > li::before {
+    content: counter(n) ". ";
+  }
+
+  #shell article li .to::before {
+    content: " -> ";
+    color: var(--dim);
+  }
+
+  #shell article pre {
+    padding: 0 0 0 2ch;
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #e4ffea;
+    background: none;
+    border: 0;
+  }
+
+  #shell code {
+    padding: 0;
+    font: inherit;
+    color: #e4ffea;
+    background: none;
+    border: 0;
+  }
+
+  #shell article dt {
+    color: #39ff6a;
+    font-weight: 700;
+  }
+
+  #shell article dd {
+    padding-left: 4ch;
+  }
+
+  #shell .more {
+    color: var(--dim);
+  }
+
+  #shell .ls {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20ch, max-content));
+    column-gap: 2ch;
+  }
+
+  #shell .ls a {
+    justify-self: start;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  #shell .ls a.dir {
+    color: #39ff6a;
+    font-weight: 700;
+  }
+
+  #shell .ls a:is(:hover, :focus-visible) {
+    color: #030604;
+  }
+
+  #shell .grep p {
+    overflow-wrap: anywhere;
+  }
+
+  #shell mark {
+    color: #030604;
     background: #39ff6a;
   }
 
-  :root[data-theme="matrix"] .cover .square img {
+  #shell .help {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 3ch;
+  }
+
+  #shell.waking > :not(.wake) {
+    visibility: hidden;
+  }
+
+  #shell .wake {
+    position: absolute;
+    top: 2.5rem;
+    left: 2.5rem;
+    color: #39ff6a;
+    font-size: 1.35em;
+    text-shadow: 0 0 12px rgba(57, 255, 106, 0.55);
+  }
+
+  #shell .wake::after {
+    content: "█";
+  }
+
+  #shell .motd {
+    position: relative;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3ch;
+    min-height: calc(100dvh - 9.5rem);
+    margin: -2.6rem -1.25rem 0;
+    padding: 2.6rem 1.25rem 0;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  #shell :is(.motd, #ghost) canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: screen;
+    mask-image: linear-gradient(#000 82%, transparent);
+  }
+
+  #shell .echo {
+    position: relative;
+    z-index: 1;
+  }
+
+  #shell .dude {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: 3vw;
+  }
+
+  #shell .dude img {
+    display: block;
+    width: min(46vw, 100dvh - 13rem);
+    max-width: 100%;
+    height: auto;
+    opacity: 0.3;
+    filter: drop-shadow(0 0 10px rgba(57, 255, 106, 0.5));
+    transition: opacity 1.8s ease-out;
+  }
+
+  #shell .dude img.sharp {
+    opacity: 1;
+    filter: brightness(1.35) drop-shadow(0 0 5px rgba(57, 255, 106, 0.35));
+  }
+
+  #shell .facts {
+    position: relative;
+    flex: none;
+    max-width: 100%;
+  }
+
+  #shell .facts > * {
+    width: fit-content;
+    background: rgba(3, 6, 4, 0.86);
+    box-shadow: 0 0 0 0.35em rgba(3, 6, 4, 0.86);
+  }
+
+  #shell .user {
+    color: #39ff6a;
+    font-weight: 700;
+  }
+
+  #shell .banner {
+    margin: 0.9em 0 1.1em;
+    color: #39ff6a;
+    font-size: min(11px, 1.05vw);
+    line-height: 1.18;
+    white-space: pre;
+    text-shadow: 0 0 14px rgba(57, 255, 106, 0.45);
+  }
+
+  #shell .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  #shell .facts dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 3ch;
+    margin: 1.1em 0;
+  }
+
+  #shell .facts dt {
+    color: #39ff6a;
+  }
+
+  #shell .facts .ls {
+    grid-template-columns: repeat(3, max-content);
+    column-gap: 3ch;
+    margin-top: 1.1em;
+  }
+
+  #shell :is(.rug, .lane) {
+    color: #39ff6a;
+    line-height: 1.15;
+    white-space: pre;
+  }
+
+  #shell .author + p {
+    margin-top: 1.1em;
+  }
+
+  #shell .author {
+    display: flex;
+    align-items: center;
+    gap: 2ch;
+  }
+
+  #shell .avatar {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border: 1px solid #2c7a43;
+    background: #7dffa0;
+    isolation: isolate;
+  }
+
+  #shell .avatar img {
     display: block;
     width: 100%;
     height: 100%;
@@ -213,37 +448,180 @@
     mix-blend-mode: multiply;
   }
 
-  :root[data-theme="matrix"] .cover .by {
-    color: #5fa876;
-    font-size: 3.6cqi;
-    font-style: normal;
+  #status {
+    flex: none;
+    display: flex;
+    align-items: stretch;
+    padding: 0 1.25rem env(safe-area-inset-bottom);
+    color: #03130a;
+    background: #39c25f;
+    white-space: nowrap;
   }
 
-  :root[data-theme="matrix"] #drawer_panel {
-    color: #5fa876;
-    font-family: var(--mono);
+  #status :is(b, span) {
+    align-self: center;
+    margin-right: 1ch;
   }
 
-  :root[data-theme="matrix"] #drawer_panel h2 {
-    color: #39ff6a;
-    text-transform: lowercase;
+  #at {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  :root[data-theme="matrix"] #drawer_panel h2::after {
-    content: "/";
+  #status button {
+    padding: 0.35rem 1.25ch;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    cursor: pointer;
   }
 
-  :root[data-theme="matrix"] #drawer_panel li::before {
-    content: "├── ";
-    color: #1f5c33;
-    white-space: pre;
+  #status button:is(:focus-visible, [aria-pressed="true"]) {
+    color: #7dffa0;
+    background: #03130a;
+    outline: none;
+  }
+}
+
+@media screen and (hover: hover) {
+  #status button:hover {
+    color: #7dffa0;
+    background: #03130a;
+  }
+}
+
+@media screen and (min-width: 1200px) {
+  #shell .entry:not(:has(.motd)) {
+    max-width: 82ch;
   }
 
-  :root[data-theme="matrix"] #drawer_panel li:last-child::before {
-    content: "└── ";
+  #ghost:not([hidden]) {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: calc(100% - 86ch);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    opacity: 0.55;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, transparent, #000 22%);
   }
 
-  :root[data-theme="matrix"] #book.bound.turning {
-    transition: none;
+  #tree:not([hidden]) ~ #ghost {
+    width: calc(100% - 120ch);
+  }
+
+  #ghost img {
+    width: 86%;
+    height: auto;
+    opacity: 0.6;
+  }
+}
+
+@media screen and (max-width: 700px) {
+  :root[data-theme="matrix"] #shell {
+    font-size: 14px;
+  }
+
+  #panes {
+    flex-direction: column;
+  }
+
+  #tree:not([hidden]) {
+    width: auto;
+    height: 40%;
+    padding: 0.5rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid #39c25f;
+    line-height: 1.9;
+  }
+
+  #screen {
+    padding: 0.75rem 1rem 1.25rem;
+  }
+
+  #shell article pre {
+    padding-left: 0;
+  }
+
+  #shell .motd {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.9rem;
+    min-height: calc(100dvh - 8rem);
+    margin: -2.4rem -1rem 0;
+    padding: 2.6rem 1rem 0;
+  }
+
+  #shell .dude {
+    align-self: center;
+    margin: 0;
+  }
+
+  #shell .dude img {
+    width: min(84vw, 38dvh);
+  }
+
+  #shell .banner {
+    margin: 0.6em 0 0.8em;
+    font-size: min(11px, 2.05vw);
+  }
+
+  #shell .facts dl {
+    display: none;
+  }
+
+  #shell .author + p {
+    display: none;
+  }
+
+  #shell .author {
+    margin-top: 0.7em;
+  }
+
+  #shell .avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  #shell .facts .ls {
+    grid-template-columns: repeat(3, max-content);
+    margin-top: 0.7em;
+  }
+
+  #shell .wake {
+    top: 1.5rem;
+    left: 1rem;
+    font-size: 1.15em;
+  }
+
+  #shell .ls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #shell .ls a {
+    padding: 0.3rem 0;
+  }
+
+  #shell .entry {
+    margin-bottom: 1.2em;
+  }
+
+  #status {
+    padding-inline: 0.25rem;
+  }
+
+  #status :is(b, span) {
+    display: none;
+  }
+
+  #status button {
+    flex: 1;
+    min-height: 44px;
+    padding: 0;
   }
 }

@@ -334,7 +334,7 @@ body:has(#book.bound) {
 #book.bound .page {
   display: none;
   position: absolute;
-  top: calc(50% - var(--ph) / 2);
+  top: calc(50% - (var(--ph) - var(--top)) / 2);
   width: var(--pw);
   height: var(--ph);
 }
@@ -559,7 +559,12 @@ body:has(#book.bound) {
 }
 
 @media (max-width: 700px) {
+  .themes {
+    top: 0.25rem;
+  }
+
   #book.bound {
+    --top: 2.5rem;
     --ph: calc(100dvh - 2rem - var(--top));
     --pw: calc(100vw - 2rem);
     padding: 1rem;
@@ -572,6 +577,22 @@ body:has(#book.bound) {
   #book.bound .page.left > .text,
   #book.bound .page.right > .text {
     font-size: 17px;
+  }
+
+  #book.bound .index .text {
+    columns: 2;
+    column-gap: 1.4rem;
+    column-fill: auto;
+    line-height: 1.35;
+  }
+
+  #book.bound .index h1 {
+    column-span: all;
+    margin-bottom: 0.6rem;
+  }
+
+  #book.bound .index h1 + h2 {
+    margin-top: 0;
   }
 
   #book.bound .page,
@@ -608,7 +629,7 @@ body:has(#book.bound) {
   top: 0.5rem;
   right: 0.5rem;
   z-index: 3;
-  display: none;
+  display: flex;
   gap: 0.25rem;
 }
 
@@ -622,7 +643,7 @@ body:has(#book.bound) {
   border: 0;
   background: none;
   color: var(--gold);
-  opacity: 0.5;
+  opacity: 0.8;
   cursor: pointer;
 }
 

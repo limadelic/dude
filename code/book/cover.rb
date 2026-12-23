@@ -1,12 +1,8 @@
 module Book
   class Cover
-    PROMPT = '<p class="prompt">$ ' \
-      '<span class="cursor" aria-hidden="true"></span></p>'.freeze
-
-    def initialize(name, portrait = nil, square = nil)
+    def initialize(name, portrait = nil)
       @name = name
       @portrait = portrait
-      @square = square
     end
 
     def front
@@ -27,9 +23,8 @@ module Book
         <h1>#{@name.title}</h1>
         <p>#{@name.subtitle}</p>
         <div class="emboss"><div class="art" role="img" aria-label="The Dude in gold"></div></div>
-        #{PROMPT}
         </div>
-        <div class="byline">#{coin}#{square}<p class="by">#{@name.by}</p></div></section>
+        <div class="byline">#{coin}<p class="by">#{@name.by}</p></div></section>
       HTML
     end
 
@@ -38,7 +33,6 @@ module Book
         <section class="page back" id="back"><div class="rule r1" aria-hidden="true"></div><div class="rule r2" aria-hidden="true"></div><div class="text">
         <p>🎳</p>
         <p>The book is alive and grows.</p>
-        #{PROMPT}
         </div></section>
       HTML
     end
@@ -49,12 +43,6 @@ module Book
       return '' unless @portrait
 
       %(<span class="coin"><img src="#{@portrait}" alt="the human"></span>)
-    end
-
-    def square
-      return '' unless @square
-
-      %(<span class="square"><img src="#{@square}" alt="the human"></span>)
     end
   end
 end

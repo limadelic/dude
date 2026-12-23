@@ -1,5 +1,6 @@
 require 'erb'
 require 'fileutils'
+require_relative 'banner'
 require_relative 'contents'
 require_relative 'cover'
 require_relative 'drawer'
@@ -10,6 +11,7 @@ require_relative 'layout'
 require_relative 'map'
 require_relative 'name'
 require_relative 'source'
+require_relative 'shell'
 require_relative 'switch'
 require_relative 'title'
 
@@ -36,11 +38,12 @@ module Book
 
     def css
       theme('book.css') + cover_css + face_css +
-        theme('drawer.css') + matrix_css
+        theme('drawer.css') + theme('matrix.css')
     end
 
     def js
-      theme('book.js') + theme('drawer.js') + theme('theme.js')
+      theme('book.js') + theme('drawer.js') +
+        theme('rain.js') + theme('shell.js') + theme('theme.js')
     end
 
     def cover_css
@@ -64,17 +67,16 @@ module Book
       "data:image/webp;base64,#{[File.binread(path)].pack('m0')}"
     end
 
-    def portraits
-      [portrait('author_classic.webp'), portrait('author_matrix.webp')]
+    def shell
+      Shell.new(
+        name, @edition, banner,
+        dude: portrait('cover_matrix.webp'),
+        avatar: portrait('author_matrix.webp')
+      )
     end
 
-    def matrix_css
-      theme('matrix.css').gsub('url(cover_matrix.webp)', matrix_picture)
-    end
-
-    def matrix_picture
-      data = portrait('cover_matrix.webp')
-      data ? "url(#{data})" : 'none'
+    def banner
+      Banner.new(File.join(@docs, 'theme', 'letters.json')).of(name.title)
     end
 
     def name
@@ -86,17 +88,16 @@ module Book
       list = units(numbers)
       <<~HTML
         <main id="book">
-        #{Cover.new(name, *portraits).front}
+        #{Cover.new(name, portrait('author_classic.webp')).front}
         #{Layout.new(list).html}
         #{Cover.new(name).back}
         </main>
-        #{Switch.new.html}
-        #{drawer(list, numbers)}
+        #{tools(list, numbers)}
       HTML
     end
 
-    def drawer(list, numbers)
-      Drawer.new(list, numbers).html
+    def tools(list, numbers)
+      [shell, Switch.new, Drawer.new(list, numbers)].map(&:html).join("\n")
     end
 
     def units(numbers)
