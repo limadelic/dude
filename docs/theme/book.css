@@ -1,3 +1,15 @@
+@property --side {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --shift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
   --table: #1c1714;
   --paper: #f5ecd5;
@@ -308,7 +320,8 @@ body:has(#book.bound) {
 }
 
 #book.bound {
-  --ph: min(calc(100dvh - 3rem), calc((100vw - 3rem) / 1.44));
+  --side: 0px;
+  --ph: min(calc(100dvh - 3rem), calc((100vw - var(--side) - 3rem) / 1.44));
   --pw: calc(var(--ph) * 0.72);
   position: relative;
   display: flex;
@@ -388,19 +401,59 @@ body:has(#book.bound) {
 }
 
 @media (min-width: 701px) {
-  #book.bound:has(.page.open.left):has(.page.open.right)::before,
-  #book.bound:has(#title.open)::before,
-  #book.bound:has(#index.open)::before {
+  #book.bound {
+    --shift: 0;
+    transition: --shift 0.7s ease-out;
+  }
+
+  #book.bound:has(#cover.open) {
+    --shift: -0.5;
+  }
+
+  #book.bound:has(#back.open) {
+    --shift: 0.5;
+  }
+
+  #book.bound .page {
+    position: absolute;
+    top: calc(50% - var(--ph) / 2);
+  }
+
+  #book.bound .page.right,
+  #book.bound .cover {
+    left: calc(50% + var(--side) / 2 + var(--shift) * var(--pw));
+  }
+
+  #book.bound .page.left,
+  #book.bound .back {
+    left: calc(50% + var(--side) / 2 - var(--pw) + var(--shift) * var(--pw));
+  }
+
+  #book.bound .page.left::before,
+  #book.bound .page.right::before {
     content: "";
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: calc(2 * var(--pw) + 20px);
-    height: calc(var(--ph) + 20px);
-    transform: translate(-50%, -50%);
-    border-radius: 4px;
-    background: linear-gradient(90deg, var(--cloth-dark), var(--cloth) 4%, var(--cloth) 96%, var(--cloth-dark));
-    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55);
+    top: -10px;
+    bottom: -10px;
+    box-sizing: border-box;
+    background: var(--cloth);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+  }
+
+  #book.bound .page.left::before {
+    left: -10px;
+    right: 0;
+    padding: 10px 0 10px 10px;
+    background: linear-gradient(90deg, var(--cloth-dark), var(--cloth) 8%);
+  }
+
+  #book.bound .page.right::before {
+    left: 0;
+    right: -10px;
+    padding: 10px 10px 10px 0;
+    background: linear-gradient(90deg, var(--cloth) 92%, var(--cloth-dark));
   }
 
   #book.bound .index .text {
