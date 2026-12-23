@@ -11,6 +11,9 @@ describe Book::Build do
   let(:output) { File.join(Dir.mktmpdir('site'), 'site', 'index.html') }
   let(:edition) { '2026-12-22' }
   let(:html) { File.read(output) }
+  let(:matrix_css) do
+    File.read(File.expand_path('../../../docs/theme/matrix.css', __dir__))
+  end
   let(:sections) do
     html.scan(%r{<section class="([^"]+)" id="([^"]+)">(.*?)</section>}m)
   end
@@ -140,6 +143,20 @@ describe Book::Build do
     template = File.read(file)
     read = template.index("getItem('book_theme')")
     expect(read).to be < template.index('<style>')
+  end
+
+  it 'sizes matrix code so that 65 characters of 0.6em fit the page' do
+    expect(matrix_css).to include('calc((100cqi - 12.52cqi) / 65 / 0.6)')
+  end
+
+  it 'draws matrix headings and list items with css, not in the text' do
+    expect(matrix_css).to include(
+      'content: "$ "', 'content: "## "', 'content: "- "'
+    )
+  end
+
+  it 'keeps matrix on the screen, so print stays classic' do
+    expect(matrix_css).to start_with('@media screen {')
   end
 
   it 'inlines the author picture on the cover when its file is there' do

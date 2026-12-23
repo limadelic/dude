@@ -1,12 +1,15 @@
 @media screen {
   :root[data-theme="matrix"] {
+    --table: #000;
+    --paper: #050905;
+    --paper-light: #050905;
+    --paper-edge: #1f5c33;
     --ink: #9be8b0;
     --muted: #5fa876;
     --link: #39ff6a;
     --gold: #39ff6a;
-    --paper: #050905;
-    --paper-light: #050905;
-    --paper-edge: #1f5c33;
+    --serif: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --mono: var(--serif);
   }
 
   :root[data-theme="matrix"] body {
@@ -14,7 +17,91 @@
     color: #9be8b0;
   }
 
-  :root[data-theme="matrix"] .page {
+  :root[data-theme="matrix"] #book.bound .page {
     background: #050905;
+    border: 1px solid #1f5c33;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  :root[data-theme="matrix"] #book.bound .page::before {
+    display: none;
+  }
+
+  :root[data-theme="matrix"] .text h1 {
+    color: #39ff6a;
+    font-weight: 400;
+  }
+
+  :root[data-theme="matrix"] .text h1::before {
+    content: "$ ";
+  }
+
+  :root[data-theme="matrix"] .text h2 {
+    color: #39ff6a;
+    font-variant: normal;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  :root[data-theme="matrix"] .text h2::before {
+    content: "## ";
+  }
+
+  :root[data-theme="matrix"] .text h3 {
+    font-weight: 400;
+  }
+
+  :root[data-theme="matrix"] .text .index h2 {
+    color: #5fa876;
+    text-transform: none;
+  }
+
+  :root[data-theme="matrix"] .text li:not(:has(.name))::before {
+    content: "- ";
+  }
+
+  :root[data-theme="matrix"] .text li .name {
+    font-variant: normal;
+  }
+
+  :root[data-theme="matrix"] .text li.part .name,
+  :root[data-theme="matrix"] .text .map li.part > a {
+    color: #39ff6a;
+    font-variant: normal;
+    font-weight: 400;
+  }
+
+  :root[data-theme="matrix"] .text a {
+    color: #39ff6a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  :root[data-theme="matrix"] .text a:hover,
+  :root[data-theme="matrix"] .text a:focus-visible {
+    background: #39ff6a;
+    color: #000;
+  }
+
+  :root[data-theme="matrix"] .text pre {
+    background: #000;
+    box-shadow: -1px 0 0 #1f5c33;
+    color: #9be8b0;
+  }
+
+  :root[data-theme="matrix"] #book.bound .text pre {
+    font-size: calc((100cqi - 12.52cqi) / 65 / 0.6);
+  }
+
+  :root[data-theme="matrix"] #book.bound .left > footer,
+  :root[data-theme="matrix"] #book.bound .right > footer {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.2rem 1.6rem;
+    background: #39ff6a;
+    color: #000;
+    font-variant-numeric: lining-nums;
   }
 }
