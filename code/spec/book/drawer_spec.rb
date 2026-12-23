@@ -39,7 +39,7 @@ describe Book::Drawer do
       '<aside id="drawer" hidden>', '<div class="scrim"></div>',
       'aria-expanded="false"', 'aria-controls="drawer_panel"',
       'aria-label="Contents and index"',
-      '<nav id="drawer_panel" tabindex="-1">'
+      '<nav id="drawer_panel" tabindex="-1" data-end="map">'
     )
   end
 
@@ -83,8 +83,9 @@ describe Book::Drawer do
     expect(html).not_to include('<li class="part"')
   end
 
-  it 'keeps the map and glossary entries' do
-    expect(html).to include(line('map'), line('glossary'))
+  it 'lists no map, glossary or index entries' do
+    expect(html).not_to include(line('map'), line('glossary'), 'Pattern map')
+    expect(html.scan('<section class="group">').size).to eq(2)
   end
 
   it 'has no index terms' do

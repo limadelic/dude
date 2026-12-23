@@ -8,8 +8,12 @@
   function mark() {
     const pages = [...document.querySelectorAll('#book > .page')];
     const at = pages.findIndex(p => p.classList.contains('open'));
+    const end = pages.indexOf(document.getElementById(panel.dataset.end));
     const links = [...panel.querySelectorAll('.list a')];
-    const past = links.filter(a => pages.indexOf(document.getElementById(a.hash.slice(1))) <= at);
+    const past = links.filter(a => {
+      const i = pages.indexOf(document.getElementById(a.hash.slice(1)));
+      return i <= at && i < end;
+    });
     links.forEach(a => a.removeAttribute('aria-current'));
     past.at(-1)?.setAttribute('aria-current', 'page');
   }
