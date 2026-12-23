@@ -212,6 +212,10 @@
   mix-blend-mode: multiply;
 }
 
+.cover .square {
+  display: none;
+}
+
 .cover .emboss {
   filter: drop-shadow(-0.22cqi -0.22cqi 0 rgba(255, 246, 205, 0.6)) drop-shadow(0.35cqi 0.45cqi 0.25cqi rgba(25, 8, 0, 0.85));
 }
