@@ -153,7 +153,7 @@
 
   book.addEventListener('touchstart', e => {
     const t = e.changedTouches[0];
-    touch = { x: t.clientX, y: t.clientY };
+    touch = { x: t.clientX, y: t.clientY, pre: e.target.closest('pre') };
   }, { passive: true });
 
   book.addEventListener('touchend', e => {
@@ -161,8 +161,9 @@
     const t = e.changedTouches[0];
     const dx = t.clientX - touch.x;
     const dy = t.clientY - touch.y;
+    const wide = touch.pre?.scrollWidth > touch.pre?.clientWidth;
     touch = null;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    if (wide || Math.abs(dx) < 50 || Math.abs(dx) < 2 * Math.abs(dy)) return;
     e.preventDefault();
     turn(dx < 0 ? 1 : -1);
   }, { passive: false });

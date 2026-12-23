@@ -115,11 +115,21 @@ body:has(#book.bound) {
   text-underline-offset: 3px;
 }
 
+.text,
+.text pre {
+  scrollbar-width: none;
+}
+
+.text::-webkit-scrollbar,
+.text pre::-webkit-scrollbar {
+  display: none;
+}
+
 .text pre {
   margin: 1.2rem 0;
   font: 400 min(14px, 3.6cqi) / 1.25 var(--mono);
   white-space: pre;
-  overflow: hidden;
+  overflow-x: auto;
   color: var(--ink);
 }
 
@@ -474,9 +484,7 @@ body:has(#book.bound) {
   }
 
   #book.bound .text pre {
-    width: fit-content;
-    margin: 1.2rem auto;
-    font-size: calc((100cqi - 4.8rem) * 0.0392);
+    font-size: calc((100cqi - 4.8rem) / 39);
   }
 }
 
