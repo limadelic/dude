@@ -338,7 +338,7 @@ body:has(#book.bound) {
   display: block;
 }
 
-#book.bound .page.was {
+#book.bound.turning .page {
   pointer-events: none;
 }
 
@@ -514,7 +514,7 @@ body:has(#book.bound) {
 
 #book.bound .page.endpaper {
   border-radius: 0;
-  box-shadow: inset 0 0 18px rgba(70, 40, 12, 0.25);
+  box-shadow: inset 0 0 18px rgba(70, 40, 12, 0.25), 0 18px 34px rgba(0, 0, 0, 0.55);
 }
 
 #book.bound .page.endpaper.left {

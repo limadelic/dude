@@ -22,24 +22,40 @@
 
   const opening = () => starts.filter(s => s <= current).length - 1;
 
+  const timing = { duration: 700, easing: 'ease-in-out', fill: 'both' };
+  const covered = p => p.classList.contains('cover') || p.classList.contains('back');
+
   function settle() {
     anims.forEach(a => a.cancel());
     anims = [];
     book.classList.remove('turning');
-    pages.forEach(p => p.classList.remove('was', 'leaf'));
+    pages.forEach(p => {
+      p.classList.remove('was', 'leaf');
+      p.inert = false;
+    });
   }
 
   function spin(page, from, to) {
     page.classList.add('leaf');
     anims.push(page.animate(
       [{ transform: `perspective(2400px) rotateY(${from}deg)` }, { transform: `perspective(2400px) rotateY(${to}deg)` }],
-      { duration: 700, easing: 'ease-in-out', fill: 'both' }
+      timing
     ));
+  }
+
+  function rim(old, next) {
+    const [from, to] = old.some(covered) ? ['inset(0)', 'inset(-60px)'] : ['inset(-60px)', 'inset(0)'];
+    [...old, ...next]
+      .filter(p => !p.classList.contains('leaf'))
+      .forEach(p => anims.push(p.animate([{ clipPath: from }, { clipPath: to }], timing)));
   }
 
   function spinPages(old, next, forward) {
     book.classList.add('turning');
-    old.forEach(p => p.classList.add('was'));
+    old.forEach(p => {
+      p.classList.add('was');
+      p.inert = true;
+    });
     if (phone.matches) {
       if (forward) spin(old[0], 0, -90);
       else spin(next[0], -90, 0);
@@ -50,6 +66,7 @@
       spin(old[0], 0, 180);
       spin(next.at(-1), -180, 0);
     }
+    if (!phone.matches && [...old, ...next].some(covered)) rim(old, next);
     Promise.all(anims.map(a => a.finished)).then(settle, () => {});
   }
 
