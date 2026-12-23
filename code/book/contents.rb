@@ -1,9 +1,11 @@
 require_relative 'line'
+require_relative 'sheets'
 require_relative 'unit'
 
 module Book
   class Contents
     KINDS = %w[part pattern map glossary index].freeze
+    ROWS = 20
 
     def initialize(units, numbers)
       @units = units
@@ -13,7 +15,7 @@ module Book
     def unit
       Unit.new(
         kind: 'contents', id: 'contents', name: nil, left: false,
-        pages: [html]
+        pages: pages
       )
     end
 
@@ -23,8 +25,18 @@ module Book
 
     private
 
-    def html
-      "<h1>Contents</h1><ul>#{lines}</ul>"
+    def pages
+      Sheets.new(budget: ROWS, blocks: blocks).pages
+        .each_with_index.map { |items, index| page(items, index) }
+    end
+
+    def page(items, index)
+      head = index.zero? ? '<h1>Contents</h1>' : ''
+      "#{head}<ul>#{items}</ul>"
+    end
+
+    def blocks
+      listed.map { |unit| [1, line(unit)] }
     end
 
     def listed

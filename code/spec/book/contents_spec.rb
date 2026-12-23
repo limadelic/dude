@@ -67,4 +67,22 @@ describe Book::Contents do
       '<span class="number">15</span></a></li>'
     )
   end
+
+  context 'with more lines than one page holds' do
+    let(:units) do
+      Array.new(25) { |i| unit('pattern', "p#{i}", "Pattern #{i}") }
+    end
+    let(:pages) { sut.unit.pages }
+
+    it 'gives 20 lines to a page, each page with its own list' do
+      expect(pages.map { |page| page.scan('<li ').size }).to eq([20, 5])
+      expect(pages.map { |page| page.scan('<ul>').size }).to eq([1, 1])
+    end
+
+    it 'puts the heading on the first page only' do
+      expect(pages.map { |page| page.include?('<h1>Contents</h1>') }).to eq(
+        [true, false]
+      )
+    end
+  end
 end

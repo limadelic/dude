@@ -131,6 +131,30 @@ describe Book::Build do
     expect(html.scan(/href="#([^"]+)"/).flatten - ids).to eq([])
   end
 
+  context 'when the contents have more than one page' do
+    before do
+      20.times do |i|
+        file = format('%02d_extra%d.md', i + 10, i)
+        BookDocs.write_file(
+          File.join(docs, 'parts', '02_flow', file),
+          "# Extra #{i}\n\nOne more.\n"
+        )
+      end
+      sut.call
+    end
+
+    it 'has a second contents page' do
+      expect(ids).to include('contents_2')
+    end
+
+    it 'gives each contents line the page number of its page' do
+      contents = html.scan(/<section class="[^"]*" id="contents.*?<\/section>/m)
+      lines = contents.join.scan(/href="#([^"]+)".*?class="number">(\d+)</)
+      expect(lines.size).to be > 20
+      expect(lines).to all(satisfy { |id, number| numbers[id] == number.to_i })
+    end
+  end
+
   context 'when a pattern file is added' do
     before do
       BookDocs.write_file(
