@@ -38,7 +38,7 @@ module Book
     def part_units(dir)
       part = unit('part', id_of(dir), File.join(dir, 'part.md'))
       patterns = patterns(dir)
-      part.pages += [PartList.new(patterns, @numbers).html]
+      part.pages += PartList.new(patterns, @numbers).pages
       [part] + patterns
     end
 

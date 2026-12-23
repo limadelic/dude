@@ -1,17 +1,25 @@
 require_relative 'line'
+require_relative 'sheets'
 
 module Book
   class PartList
+    ROWS = 18
+
     def initialize(patterns, numbers)
       @patterns = patterns
       @numbers = numbers
     end
 
-    def html
-      "<ul>#{@patterns.map { |unit| line(unit) }.join}</ul>"
+    def pages
+      Sheets.new(budget: ROWS, blocks: blocks).pages
+        .map { |items| "<ul>#{items}</ul>" }
     end
 
     private
+
+    def blocks
+      @patterns.map { |unit| [1, line(unit)] }
+    end
 
     def line(unit)
       Line.new(

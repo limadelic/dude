@@ -29,6 +29,16 @@ describe Book::Source do
     )
   end
 
+  it 'gives a part one list page for each 18 of its patterns' do
+    19.times do |i|
+      BookDocs.write_file(
+        File.join(docs, 'parts', '01_orders', format('%02d_extra%d.md', i, i)),
+        "# Extra #{i}\n\nMore.\n"
+      )
+    end
+    expect(units[1].pages.count { |page| page.include?('<ul>') }).to eq(2)
+  end
+
   it 'starts every unit on a left page' do
     expect(units.map(&:left)).to all(be true)
   end
