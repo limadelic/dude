@@ -2,8 +2,11 @@
   const book = document.getElementById('book');
   const pages = [...book.querySelectorAll(':scope > .page')];
   const phone = matchMedia('(max-width: 700px)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let starts = [];
   let current = 0;
+  let shown = null;
+  let anims = [];
   let term = null;
   let down = null;
   let touch = null;
@@ -19,12 +22,49 @@
 
   const opening = () => starts.filter(s => s <= current).length - 1;
 
-  function paint() {
+  function settle() {
+    anims.forEach(a => a.cancel());
+    anims = [];
+    book.classList.remove('turning');
+    pages.forEach(p => p.classList.remove('was', 'leaf'));
+  }
+
+  function spin(page, from, to) {
+    page.classList.add('leaf');
+    anims.push(page.animate(
+      [{ transform: `perspective(2400px) rotateY(${from}deg)` }, { transform: `perspective(2400px) rotateY(${to}deg)` }],
+      { duration: 700, easing: 'ease-in-out', fill: 'both' }
+    ));
+  }
+
+  function spinPages(old, next, forward) {
+    book.classList.add('turning');
+    old.forEach(p => p.classList.add('was'));
+    if (phone.matches) {
+      if (forward) spin(old[0], 0, -90);
+      else spin(next[0], -90, 0);
+    } else if (forward) {
+      spin(old.at(-1), 0, -180);
+      spin(next[0], 180, 0);
+    } else {
+      spin(old[0], 0, 180);
+      spin(next.at(-1), -180, 0);
+    }
+    Promise.all(anims.map(a => a.finished)).then(settle, () => {});
+  }
+
+  function paint(animate) {
     const k = opening();
     const start = starts[k];
     const end = phone.matches ? start + 1 : (starts[k + 1] ?? pages.length);
+    const old = pages.filter(p => p.classList.contains('open'));
+    const next = pages.slice(start, end);
+    const from = shown;
     current = start;
+    shown = start;
+    settle();
     pages.forEach((p, i) => p.classList.toggle('open', i >= start && i < end));
+    if (animate && from !== null && from !== start && !calm.matches) spinPages(old, next, start > from);
   }
 
   function sync(method) {
@@ -32,13 +72,13 @@
     if (location.hash !== hash) history[method](null, '', hash);
   }
 
-  function show(hash) {
+  function show(hash, animate) {
     const id = hash.slice(1);
     const el = document.getElementById(id);
     const page = pages.find(p => p === el || p.contains(el));
     term = page && page !== el ? id : null;
     current = page ? pages.indexOf(page) : 0;
-    paint();
+    paint(animate);
     if (term) page.querySelector('.text').scrollTop = el.offsetTop;
   }
 
@@ -46,14 +86,14 @@
     if (k < 0 || k >= starts.length || k === opening()) return;
     term = null;
     current = starts[k];
-    paint();
+    paint(true);
     sync('pushState');
   }
 
   const turn = d => go(opening() + d);
 
   function jump(hash) {
-    show(hash);
+    show(hash, true);
     sync('pushState');
   }
 
@@ -61,16 +101,16 @@
 
   book.classList.add('bound');
   layout();
-  show(location.hash);
+  show(location.hash, false);
   sync('replaceState');
 
   phone.addEventListener('change', () => {
     layout();
-    show(location.hash);
+    show(location.hash, false);
     sync('replaceState');
   });
 
-  window.addEventListener('popstate', () => show(location.hash));
+  window.addEventListener('popstate', () => show(location.hash, true));
 
   book.addEventListener('pointerdown', e => {
     down = { x: e.clientX, y: e.clientY, selected: !getSelection().isCollapsed };

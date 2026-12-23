@@ -327,12 +327,26 @@ body:has(#book.bound) {
 
 #book.bound .page {
   display: none;
+  position: absolute;
+  top: calc(50% - var(--ph) / 2);
   width: var(--pw);
   height: var(--ph);
 }
 
-#book.bound .page.open {
+#book.bound .page.open,
+#book.bound .page.was {
   display: block;
+}
+
+#book.bound .page.was {
+  pointer-events: none;
+}
+
+#book.bound .page.leaf {
+  z-index: 2;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 #book.bound .text {
@@ -351,48 +365,15 @@ body:has(#book.bound) {
   aspect-ratio: auto;
 }
 
-#book.bound .page.open:not(.left) {
-  transform-origin: left center;
-  animation: turn-in-right 0.7s ease-out;
-}
-
-#book.bound .page.open.left {
-  transform-origin: right center;
-  animation: turn-in-left 0.7s ease-out;
-}
-
-@keyframes turn-in-right {
-  from {
-    transform: perspective(1600px) rotateY(-70deg);
-    opacity: 0.4;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@keyframes turn-in-left {
-  from {
-    transform: perspective(1600px) rotateY(70deg);
-    opacity: 0.4;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #book.bound .page.open {
-    animation: none;
+@media (min-width: 701px) and (prefers-reduced-motion: no-preference) {
+  #book.bound.turning {
+    transition: --shift 0.7s ease-in-out;
   }
 }
 
 @media (min-width: 701px) {
   #book.bound {
     --shift: 0;
-    transition: --shift 0.7s ease-out;
   }
 
   #book.bound:has(#cover.open) {
@@ -403,9 +384,9 @@ body:has(#book.bound) {
     --shift: 0.5;
   }
 
-  #book.bound .page {
-    position: absolute;
-    top: calc(50% - var(--ph) / 2);
+  #book.bound .page.leaf.left,
+  #book.bound .page.leaf.back {
+    transform-origin: right center;
   }
 
   #book.bound .page.right,
@@ -479,12 +460,12 @@ body:has(#book.bound) {
 
   #book.bound .page.left {
     box-shadow: inset -26px 0 22px -22px rgba(70, 40, 12, 0.4), -4px 2px 0 var(--paper-edge), -7px 4px 0 #cdbb92,
-      0 4px 0 var(--paper-edge), 0 7px 0 #cdbb92, 0 14px 26px rgba(0, 0, 0, 0.45);
+      0 4px 0 var(--paper-edge), 0 7px 0 #cdbb92, 0 18px 34px rgba(0, 0, 0, 0.55);
   }
 
   #book.bound .page.right {
     box-shadow: inset 26px 0 22px -22px rgba(70, 40, 12, 0.4), 4px 2px 0 var(--paper-edge), 7px 4px 0 #cdbb92,
-      0 4px 0 var(--paper-edge), 0 7px 0 #cdbb92, 0 14px 26px rgba(0, 0, 0, 0.45);
+      0 4px 0 var(--paper-edge), 0 7px 0 #cdbb92, 0 18px 34px rgba(0, 0, 0, 0.55);
   }
 
   #book.bound .page.left > .text,
@@ -504,6 +485,10 @@ body:has(#book.bound) {
     --ph: calc(100dvh - 2rem);
     --pw: calc(100vw - 2rem);
     padding: 1rem;
+  }
+
+  #book.bound .page {
+    left: calc(50% - var(--pw) / 2);
   }
 
   #book.bound .page.left > .text,
