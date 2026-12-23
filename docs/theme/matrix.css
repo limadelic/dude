@@ -3,8 +3,12 @@
 }
 
 @media screen {
-  :root[data-theme="matrix"] :is(#book, #drawer, .themes) {
+  :root[data-theme="matrix"] :is(#book, #drawer, .themes [data-pick="matrix"]) {
     display: none;
+  }
+
+  :root[data-theme="matrix"] .themes [data-pick="classic"] {
+    display: block;
   }
 
   :root[data-theme="matrix"],
@@ -521,6 +525,12 @@
   }
 }
 
+@media screen and (min-width: 701px) and (max-width: 1199px) {
+  #screen {
+    padding-right: 5rem;
+  }
+}
+
 @media screen and (max-width: 700px) {
   :root[data-theme="matrix"] #shell {
     font-size: 14px;
@@ -528,6 +538,7 @@
 
   #panes {
     flex-direction: column;
+    padding-top: 3.5rem;
   }
 
   #tree:not([hidden]) {
@@ -552,7 +563,7 @@
     align-items: flex-start;
     justify-content: flex-start;
     gap: 0.9rem;
-    min-height: calc(100dvh - 8rem);
+    min-height: calc(100dvh - 11.5rem);
     margin: -2.4rem -1rem 0;
     padding: 2.6rem 1rem 0;
   }

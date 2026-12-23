@@ -106,8 +106,15 @@ module Book
       HTML
     end
 
+    def switch
+      Switch.new(
+        classic: portrait('switch_classic.webp'),
+        matrix: portrait('switch_matrix.webp')
+      )
+    end
+
     def tools(list, numbers)
-      [shell, Switch.new, Drawer.new(list, numbers)].map(&:html).join("\n")
+      [shell, switch, Drawer.new(list, numbers)].map(&:html).join("\n")
     end
 
     def units(numbers)

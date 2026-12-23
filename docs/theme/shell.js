@@ -327,7 +327,7 @@
     let timer = null;
     const stop = e => {
       clearTimeout(timer);
-      if (e?.type === 'click') e.stopPropagation();
+      if (e?.type === 'click' && !e.target.closest('.themes')) e.stopPropagation();
       removeEventListener('keydown', stop, true);
       removeEventListener('click', stop, true);
       shell.classList.remove('waking');
