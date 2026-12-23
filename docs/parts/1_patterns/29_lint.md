@@ -13,6 +13,7 @@ code ──▶ prettier ──▶ eslint ──▶ jscpd ──▶ rubocop ─�
 - eslint also stops a negated condition, a comment, an alias, a qualified name and an inline config.
 - jscpd: no copy of 3 lines or 20 tokens.
 - rubocop: the ruby step code of the cukes.
+- credo: the elixir projects el and elita run the same caps, 5 lines a function, 100 a module, complexity 1, 5 params and 80 characters.
 
 ---
 
