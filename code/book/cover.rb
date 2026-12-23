@@ -22,7 +22,8 @@ module Book
         <h1>#{@name.title}</h1>
         <div class="emboss"><div class="art" role="img" aria-label="The Dude in gold"></div></div>
         <p>#{@name.subtitle}</p>
-        </div></section>
+        </div>
+        <p class="by">#{@name.by}</p></section>
       HTML
     end
 

@@ -165,6 +165,15 @@
   letter-spacing: 0.02em;
 }
 
+.cover .by {
+  position: absolute;
+  right: 7.5cqi;
+  bottom: 14cqi;
+  margin: 0;
+  font-size: 3.6cqi;
+  font-style: italic;
+}
+
 .cover .emboss {
   filter: drop-shadow(-0.22cqi -0.22cqi 0 rgba(255, 246, 205, 0.6)) drop-shadow(0.35cqi 0.45cqi 0.25cqi rgba(25, 8, 0, 0.85));
 }

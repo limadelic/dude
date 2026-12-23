@@ -11,7 +11,11 @@ module Book
     end
 
     def subtitle
-      CGI.escapeHTML(@lines.last)
+      CGI.escapeHTML(@lines[1].to_s)
+    end
+
+    def by
+      CGI.escapeHTML(@lines[2].to_s)
     end
   end
 end

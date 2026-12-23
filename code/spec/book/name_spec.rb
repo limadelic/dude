@@ -10,8 +10,13 @@ describe Book::Name do
     expect(sut.title).to eq('The Dude’s Patterns')
   end
 
-  it 'takes the subtitle from the last line' do
+  it 'takes the subtitle from the second line' do
     expect(sut.subtitle).to eq('for Extreme Vibe Coding')
+  end
+
+  it 'takes the byline from the third line' do
+    name = described_class.new("# Title\n\nsub\n\nby: the human\n")
+    expect([name.subtitle, name.by]).to eq(['sub', 'by: the human'])
   end
 
   it 'escapes the title and the subtitle for html' do

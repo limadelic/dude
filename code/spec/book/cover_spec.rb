@@ -3,7 +3,11 @@ require_relative '../../book/cover'
 require_relative '../../book/name'
 
 describe Book::Cover do
-  let(:name) { Book::Name.new("# The Dude’s Patterns\n\nfor Extreme Vibe Coding\n") }
+  let(:name) do
+    Book::Name.new(
+      "# The Dude’s Patterns\n\nfor Extreme Vibe Coding\n\nby: the human\n"
+    )
+  end
   let(:sut) { described_class.new(name) }
   let(:front) { sut.front }
   let(:back) { sut.back }
@@ -16,6 +20,11 @@ describe Book::Cover do
     expect(front).to include(
       '<h1>The Dude’s Patterns</h1>', '<p>for Extreme Vibe Coding</p>'
     )
+  end
+
+  it 'shows the byline on the front only' do
+    expect(front).to include('<p class="by">by: the human</p>')
+    expect(back).not_to include('by: the human')
   end
 
   it 'labels the picture on the front' do
