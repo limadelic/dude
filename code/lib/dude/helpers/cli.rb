@@ -102,6 +102,13 @@ module Dude
         Dude::News::News.new(limit: options[:limit]).run
       end
 
+      desc "yolo [ARGS]", "Agent view with no permission prompts"
+      stop_on_unknown_option! :yolo
+      def yolo(*args)
+        require_relative '../yolo'
+        Dude::Yolo.new.agents(*args)
+      end
+
       desc "alley-pr", "Create PR for current branch"
       def alley_pr
         require_relative '../dudes/alley_pr'
