@@ -27,6 +27,23 @@ describe Book::Cover do
     expect(back).not_to include('by: the human')
   end
 
+  it 'puts the author picture beside the byline text' do
+    portrait = 'data:image/webp;base64,AAAA'
+    html = described_class.new(name, portrait).front
+    expect(html).to include(
+      '<div class="byline"><span class="coin">' \
+      '<img src="data:image/webp;base64,AAAA" alt="the human"></span>' \
+      '<p class="by">by: the human</p></div>'
+    )
+  end
+
+  it 'shows only the byline text when there is no author picture' do
+    expect(front).to include(
+      '<div class="byline"><p class="by">by: the human</p></div>'
+    )
+    expect(front).not_to include('<img')
+  end
+
   it 'labels the picture on the front' do
     expect(front).to include('role="img"', 'aria-label="The Dude in gold"')
   end

@@ -1,7 +1,8 @@
 module Book
   class Cover
-    def initialize(name)
+    def initialize(name, portrait = nil)
       @name = name
+      @portrait = portrait
     end
 
     def front
@@ -23,7 +24,7 @@ module Book
         <div class="emboss"><div class="art" role="img" aria-label="The Dude in gold"></div></div>
         <p>#{@name.subtitle}</p>
         </div>
-        <p class="by">#{@name.by}</p></section>
+        <div class="byline">#{coin}<p class="by">#{@name.by}</p></div></section>
       HTML
     end
 
@@ -34,6 +35,14 @@ module Book
         <p>The book is alive and grows.</p>
         </div></section>
       HTML
+    end
+
+    private
+
+    def coin
+      return '' unless @portrait
+
+      %(<span class="coin"><img src="#{@portrait}" alt="the human"></span>)
     end
   end
 end

@@ -50,6 +50,13 @@ module Book
       [File.binread(File.join(@docs, 'theme', 'cover.webp'))].pack('m0')
     end
 
+    def portrait
+      file = File.join(@docs, 'theme', 'author_classic.webp')
+      return unless File.exist?(file)
+
+      "data:image/webp;base64,#{[File.binread(file)].pack('m0')}"
+    end
+
     def name
       Name.new(File.read(File.join(@docs, 'title.md'), encoding: 'UTF-8'))
     end
@@ -59,7 +66,7 @@ module Book
       list = units(numbers)
       <<~HTML
         <main id="book">
-        #{Cover.new(name).front}
+        #{Cover.new(name, portrait).front}
         #{Layout.new(list).html}
         #{Cover.new(name).back}
         </main>

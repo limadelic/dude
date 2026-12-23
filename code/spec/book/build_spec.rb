@@ -123,6 +123,14 @@ describe Book::Build do
     expect(drawer).to include(*contents.scan(/<li class="pattern".*?<\/li>/))
   end
 
+  it 'inlines the author picture on the cover when its file is there' do
+    BookDocs.write_file(File.join(docs, 'theme', 'author_classic.webp'), 'webp')
+    sut.call
+    expect(File.read(output)).to include(
+      '<img src="data:image/webp;base64,', 'alt="the human"'
+    )
+  end
+
   it 'gives no id two times and no link to a missing id' do
     ids = html.scan(/ id="([^"]+)"/).flatten
     expect(ids).to eq(ids.uniq)
