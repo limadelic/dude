@@ -145,6 +145,14 @@ describe Book::Build do
     expect(read).to be < template.index('<style>')
   end
 
+  it 'puts the icon in the page, so the browser asks for no file' do
+    file = File.expand_path('../../../docs/theme/template.html.erb', __dir__)
+    BookDocs.write_file(File.join(docs, 'theme', 'icon.png'), 'dude')
+    FileUtils.cp(file, File.join(docs, 'theme', 'template.html.erb'))
+    sut.call
+    expect(html).to include('href="data:image/png;base64,ZHVkZQ=="')
+  end
+
   it 'keeps matrix on the screen, so print stays classic' do
     expect(matrix_css).to start_with(
       "#shell {\n  display: none;\n}\n\n@media screen {"

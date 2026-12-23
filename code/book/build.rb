@@ -32,8 +32,14 @@ module Book
     private
 
     def page
-      locals = { title: name.title, css: css, js: js, main: main }
+      locals = {
+        title: name.title, icon: icon, css: css, js: js, main: main
+      }
       ERB.new(theme('template.html.erb')).result_with_hash(locals)
+    end
+
+    def icon
+      image('icon.png', 'png')
     end
 
     def css
@@ -61,10 +67,14 @@ module Book
     end
 
     def portrait(file)
+      image(file, 'webp')
+    end
+
+    def image(file, type)
       path = File.join(@docs, 'theme', file)
       return unless File.exist?(path)
 
-      "data:image/webp;base64,#{[File.binread(path)].pack('m0')}"
+      "data:image/#{type};base64,#{[File.binread(path)].pack('m0')}"
     end
 
     def shell
