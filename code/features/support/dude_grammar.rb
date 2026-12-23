@@ -24,8 +24,8 @@ module DudeGrammar
     write_zshrc
   end
 
-  def write_zshrc
-    path = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')].join(':')
+  def write_zshrc(folders = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')])
+    path = folders.join(':')
     rc = "export PATH=\"#{path}\"\nalias dude='noglob dude'\n"
     File.write(File.join(@home, '.zshrc'), rc)
   end

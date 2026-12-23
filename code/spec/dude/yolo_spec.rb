@@ -79,9 +79,9 @@ describe Dude::Yolo do
   end
 
   describe 'the keychain unlock' do
+    before { ENV['SSH_CONNECTION'] = '10.0.0.1 22 10.0.0.2 22' }
+
     it 'unlocks the keychain over ssh, before claude starts' do
-      ENV['SSH_CONNECTION'] = '10.0.0.1 22 10.0.0.2 22'
-      ENV.delete('KEYCHAIN_UNLOCKED')
       mock(sut).system('security', 'unlock-keychain', keychain) { true }.ordered
       mock(sut).system(
         'claude', 'agents', '--dangerously-skip-permissions'
@@ -90,8 +90,6 @@ describe Dude::Yolo do
     end
 
     it 'has KEYCHAIN_UNLOCKED set when the resume run starts over ssh' do
-      ENV['SSH_CONNECTION'] = '10.0.0.1 22 10.0.0.2 22'
-      ENV.delete('KEYCHAIN_UNLOCKED')
       File.write('restart', '')
       mock(sut).system('security', 'unlock-keychain', keychain) { true }
       mock(sut).system('zsh', '-c', resume) do
@@ -102,8 +100,6 @@ describe Dude::Yolo do
     end
 
     it 'sets KEYCHAIN_UNLOCKED and still starts claude when the unlock fails' do
-      ENV['SSH_CONNECTION'] = '10.0.0.1 22 10.0.0.2 22'
-      ENV.delete('KEYCHAIN_UNLOCKED')
       mock(sut).system('security', 'unlock-keychain', keychain) { false }
       mock(sut).system(
         'claude', 'agents', '--dangerously-skip-permissions'
@@ -114,7 +110,6 @@ describe Dude::Yolo do
 
     it 'does not unlock without ssh' do
       ENV.delete('SSH_CONNECTION')
-      ENV.delete('KEYCHAIN_UNLOCKED')
       dont_allow(sut).system('security', anything, anything)
       stub(sut).system(*agents) { true }
       sut.run
@@ -122,14 +117,12 @@ describe Dude::Yolo do
 
     it 'does not unlock when SSH_CONNECTION is empty' do
       ENV['SSH_CONNECTION'] = ''
-      ENV.delete('KEYCHAIN_UNLOCKED')
       dont_allow(sut).system('security', anything, anything)
       stub(sut).system(*agents) { true }
       sut.run
     end
 
     it 'does not unlock when KEYCHAIN_UNLOCKED is set' do
-      ENV['SSH_CONNECTION'] = '10.0.0.1 22 10.0.0.2 22'
       ENV['KEYCHAIN_UNLOCKED'] = 'true'
       dont_allow(sut).system('security', anything, anything)
       stub(sut).system(*agents) { true }
@@ -137,7 +130,6 @@ describe Dude::Yolo do
     end
 
     it 'unlocks when KEYCHAIN_UNLOCKED is empty' do
-      ENV['SSH_CONNECTION'] = '10.0.0.1 22 10.0.0.2 22'
       ENV['KEYCHAIN_UNLOCKED'] = ''
       mock(sut).system('security', 'unlock-keychain', keychain) { true }
       stub(sut).system(*agents) { true }

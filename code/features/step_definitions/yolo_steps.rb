@@ -1,4 +1,4 @@
-SSH_VARS = %w[SSH_CONNECTION KEYCHAIN_UNLOCKED].freeze
+SSH_VARS = %w[SSH_CONNECTION KEYCHAIN_UNLOCKED]
 
 Before do
   @saved_ssh_vars = ENV.to_h.slice(*SSH_VARS)
@@ -37,11 +37,9 @@ Given('there is no claude') do
   claude_in = ->(dir) { File.exist?(File.join(dir, 'claude')) }
   ruby_in = ->(dir) { File.executable?(File.join(dir, 'ruby')) }
   dirs = ENV.fetch('PATH').split(':').reject(&claude_in)
-  path = [@bin, File.join(DudeGrammar::ROOT, 'bin'), *dirs].join(':')
-  found = path.split(':')
-  raise "a claude is still in #{path}" if found.any?(&claude_in)
-  raise "no ruby in #{path}" unless found.any?(&ruby_in)
+  folders = [@bin, File.join(DudeGrammar::ROOT, 'bin'), *dirs]
+  raise "a claude is still in #{folders.join(':')}" if folders.any?(&claude_in)
+  raise "no ruby in #{folders.join(':')}" unless folders.any?(&ruby_in)
 
-  rc = "export PATH=\"#{path}\"\nalias dude='noglob dude'\n"
-  File.write(File.join(@home, '.zshrc'), rc)
+  write_zshrc(folders)
 end
