@@ -13,6 +13,8 @@ module BookDocs
     'theme/cover.css' => ".cover { color: red; background: url(cover.webp) }\n",
     'theme/cover.webp' => 'webp bytes',
     'theme/book.js' => "var book = 1;\n",
+    'theme/drawer.css' => "#drawer[hidden] { display: none }\n",
+    'theme/drawer.js' => "var drawer = 1;\n",
     'preface.md' => <<~MD,
       # Preface
 

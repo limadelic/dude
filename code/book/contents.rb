@@ -17,10 +17,14 @@ module Book
       )
     end
 
+    def lines
+      listed.map { |unit| line(unit) }.join
+    end
+
     private
 
     def html
-      "<h1>Contents</h1><ul>#{listed.map { |unit| line(unit) }.join}</ul>"
+      "<h1>Contents</h1><ul>#{lines}</ul>"
     end
 
     def listed

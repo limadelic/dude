@@ -2,6 +2,7 @@ require 'erb'
 require 'fileutils'
 require_relative 'contents'
 require_relative 'cover'
+require_relative 'drawer'
 require_relative 'glossary'
 require_relative 'index'
 require_relative 'links'
@@ -28,12 +29,16 @@ module Book
     private
 
     def page
-      locals = { title: name.title, css: css, js: theme('book.js'), main: main }
+      locals = { title: name.title, css: css, js: js, main: main }
       ERB.new(theme('template.html.erb')).result_with_hash(locals)
     end
 
     def css
-      theme('book.css') + cover_css
+      theme('book.css') + cover_css + theme('drawer.css')
+    end
+
+    def js
+      theme('book.js') + theme('drawer.js')
     end
 
     def cover_css
@@ -57,7 +62,12 @@ module Book
         #{Layout.new(units(numbers)).html}
         #{Cover.new(name).back}
         </main>
+        #{drawer(numbers)}
       HTML
+    end
+
+    def drawer(numbers)
+      Drawer.new(units(numbers), glossary.terms, numbers).html
     end
 
     def units(numbers)
@@ -71,12 +81,15 @@ module Book
     end
 
     def reference_units(parts, numbers)
-      links = Links.new(Source.new(@docs).names)
-      glossary = Glossary.new(File.join(@docs, 'glossary.md'), links)
       [
         Map.new(parts).unit, glossary.unit,
         Index.new(parts, glossary.terms, numbers).unit
       ]
+    end
+
+    def glossary
+      links = Links.new(Source.new(@docs).names)
+      Glossary.new(File.join(@docs, 'glossary.md'), links)
     end
 
     def theme(name)

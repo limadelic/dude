@@ -18,15 +18,15 @@ module Book
       )
     end
 
+    def sections
+      groups = entries.group_by { |entry| entry[:name][0].upcase }
+      groups.map { |letter, list| section(letter, list) }.join
+    end
+
     private
 
     def html
       "<h1>#{NAME}</h1>#{sections}"
-    end
-
-    def sections
-      groups = entries.group_by { |entry| entry[:name][0].upcase }
-      groups.map { |letter, list| section(letter, list) }.join
     end
 
     def section(letter, list)
