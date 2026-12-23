@@ -11,7 +11,8 @@ module Book
 
     def html
       @units.each { |unit| place(unit) }
-      @sections.join("\n")
+      [endpaper('left'), *@sections, (endpaper('right') if @number.even?)]
+        .compact.join("\n")
     end
 
     def numbers
@@ -46,6 +47,10 @@ module Book
       @last_id = section.id
       @numbers[section.id] = section.number
       @sections << section.to_s
+    end
+
+    def endpaper(side)
+      %(<section class="page #{side} endpaper"></section>)
     end
 
     def take_number

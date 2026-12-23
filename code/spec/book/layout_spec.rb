@@ -37,4 +37,28 @@ describe Book::Layout do
       'observer' => 4, 'observer_2' => 5
     )
   end
+
+  it 'starts with a left endpaper before the first page' do
+    expect(sut.html).to start_with(
+      '<section class="page left endpaper"></section>'
+    )
+  end
+
+  it 'adds no right endpaper after an odd last page' do
+    expect(sut.html).not_to include('page right endpaper')
+  end
+
+  context 'when the last page is even' do
+    let(:units) { [title, part] }
+
+    it 'ends with a right endpaper after the last page' do
+      expect(sut.html).to end_with(
+        '<section class="page right endpaper"></section>'
+      )
+    end
+
+    it 'keeps the numbers of the pages' do
+      expect(sut.numbers).to eq('title' => 1, 'orders' => 2)
+    end
+  end
 end

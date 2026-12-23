@@ -13,7 +13,7 @@
 
   function layout() {
     starts = phone.matches
-      ? pages.flatMap((p, i) => (p.classList.contains('blank') ? [] : [i]))
+      ? pages.flatMap((p, i) => (p.classList.contains('blank') || p.classList.contains('endpaper') ? [] : [i]))
       : pages.flatMap((p, i) => (i && isRight(i) && isLeft(i - 1) ? [] : [i]));
   }
 
@@ -28,7 +28,7 @@
   }
 
   function sync(method) {
-    const hash = term ? '#' + term : '#' + pages[current].id;
+    const hash = term ? '#' + term : '#' + pages.slice(current).find(p => p.id).id;
     if (location.hash !== hash) history[method](null, '', hash);
   }
 
