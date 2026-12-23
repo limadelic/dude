@@ -1,0 +1,159 @@
+require_relative '../spec_helper'
+require_relative '../helpers/book_docs'
+require_relative '../../book/build'
+require 'tmpdir'
+
+describe Book::Build do
+  let(:sut) do
+    described_class.new(docs: docs, output: output, edition: edition)
+  end
+  let(:docs) { BookDocs.write(Dir.mktmpdir('docs')) }
+  let(:output) { File.join(Dir.mktmpdir('site'), 'site', 'index.html') }
+  let(:edition) { '2026-12-22' }
+  let(:html) { File.read(output) }
+  let(:sections) do
+    html.scan(%r{<section class="([^"]+)" id="([^"]+)">(.*?)</section>}m)
+  end
+  let(:ids) { sections.map { |_, id| id } }
+  let(:classes) { sections.to_h { |klass, id, _| [id, klass] } }
+  let(:numbers) { sections.to_h { |_, id, body| [id, number_of(body)] } }
+  let(:book_order) do
+    %w[
+      cover title preface preface_2 contents contents_blank orders orders_2
+      observer observer_2 flow flow_2 mediator map glossary index back
+    ]
+  end
+  let(:expected_numbers) do
+    {
+      'title' => 1, 'preface' => 2, 'preface_2' => 3, 'contents' => 4,
+      'orders' => 6, 'orders_2' => 7, 'observer' => 8, 'observer_2' => 9,
+      'flow' => 10, 'flow_2' => 11, 'mediator' => 12,
+      'map' => 13, 'glossary' => 14, 'index' => 15
+    }
+  end
+
+  before { sut.call }
+
+  def number_of(body)
+    body[%r{<footer>(\d+)</footer>}, 1]&.to_i
+  end
+
+  it 'writes the page to the output path' do
+    expect(File.exist?(output)).to be true
+  end
+
+  it 'lists the pages in book order' do
+    expect(ids).to eq(book_order)
+  end
+
+  it 'numbers the pages from the title page' do
+    expect(numbers.compact).to eq(expected_numbers)
+  end
+
+  it 'starts each part and pattern on a left page' do
+    expect(classes.values_at('orders', 'observer', 'flow', 'mediator')).to(
+      all(include('left'))
+    )
+  end
+
+  it 'adds a blank right page where the contents leave a part on the right' do
+    expect(classes.values_at('contents_blank')).to eq(['page right blank'])
+  end
+
+  it 'puts the edition on the title page' do
+    expect(html).to include('Edition 2026-12-22')
+  end
+
+  it 'inlines the cover css with the picture as a data uri' do
+    expect(html).to include(
+      '.cover { color: red; background: url(data:image/webp;base64,' \
+      "#{['webp bytes'].pack('m0')}) }"
+    )
+    expect(html).not_to include('cover.webp')
+  end
+
+  context 'when title.md has another title' do
+    before do
+      BookDocs.write_file(
+        File.join(docs, 'title.md'), "# Tom & <Jerry>\n\nfor Tests\n"
+      )
+      sut.call
+    end
+
+    it 'shows the escaped title on the html title, cover and title page' do
+      expect(html).to include('<title>Tom &amp; &lt;Jerry&gt;</title>')
+      expect(html.scan('<h1>Tom &amp; &lt;Jerry&gt;</h1>').size).to eq(2)
+    end
+  end
+
+  it 'turns [[Links]] into links to their patterns' do
+    expect(html).to include('<a href="#mediator">Mediator</a>')
+    expect(html).not_to include('[[Mediator]]')
+  end
+
+  it 'lists each part and pattern on the contents page with its number' do
+    expect(html).to include(
+      '<a href="#mediator"><span class="name">Mediator</span>' \
+      '<span class="number">12</span></a>'
+    )
+  end
+
+  it 'lists the map, glossary and index on the contents page' do
+    expect(html).to include(
+      '<a href="#index"><span class="name">Index</span>' \
+      '<span class="number">15</span></a>'
+    )
+  end
+
+  it 'inlines the book css and js in the template' do
+    expect(html).to include('p { color: red }', 'var book = 1;')
+  end
+
+  context 'when a pattern file is added' do
+    before do
+      BookDocs.write_file(
+        File.join(docs, 'parts', '02_flow', '03_relay.md'),
+        "# Relay\n\nPasses it on.\n\n---\n\nMore.\n"
+      )
+      sut.call
+    end
+
+    it 'adds its pages' do
+      expect(ids).to include('relay', 'relay_2')
+    end
+
+    it 'adds its line to the contents with its page number' do
+      expect(html).to include(
+        '<a href="#relay"><span class="name">Relay</span>' \
+        '<span class="number">14</span></a>'
+      )
+    end
+  end
+end
+
+describe Book::Build, 'with a link to no pattern' do
+  let(:docs) { BookDocs.write(Dir.mktmpdir('docs')) }
+  let(:output) { File.join(Dir.mktmpdir('site'), 'index.html') }
+
+  it 'stops the build with the name and the file' do
+    BookDocs.write_file(File.join(docs, 'preface.md'), "See [[Nope]].\n")
+    sut = described_class.new(
+      docs: docs, output: output, edition: '2026-12-22'
+    )
+    expect { sut.call }.to raise_error(
+      "unknown pattern [[Nope]] in #{File.join(docs, 'preface.md')}"
+    )
+  end
+
+  it 'stops the build with the name and the glossary file' do
+    BookDocs.write_file(
+      File.join(docs, 'glossary.md'), "### Agent\nSee [[Nope]].\n"
+    )
+    sut = described_class.new(
+      docs: docs, output: output, edition: '2026-12-22'
+    )
+    expect { sut.call }.to raise_error(
+      "unknown pattern [[Nope]] in #{File.join(docs, 'glossary.md')}"
+    )
+  end
+end

@@ -3,12 +3,16 @@ name: Cukes
 on:
   push:
     branches: [wip, done]
+  pull_request:
+    types: [closed]
+  delete:
 
 permissions:
   contents: read
 
 jobs:
   cukes:
+    if: github.event_name != 'delete' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -16,6 +20,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -54,7 +60,7 @@ jobs:
           CUCUMBER_PUBLISH_ENABLED: "false"
         run: |
           mkdir -p reports
-          bundle exec cucumber -P --publish-quiet --tags 'not @wip' \
+          bundle exec cucumber -P --publish-quiet --tags 'not @wip and not @live' \
             --require lib/cuke/env.rb \
             --require features/step_definitions/dude_grammar_steps.rb \
             --require features/step_definitions/status_line_steps.rb \
@@ -66,12 +72,12 @@ jobs:
 
       - id: cukes
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/cukes@f7d73dff6e2dee109a4b3017c907bb6e9d424f14
+        uses: limadelic/badge/cukes@116ca54ba1706303659837ca67ad957cae83f22b
         with:
           json: code/reports/cucumber.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@f7d73dff6e2dee109a4b3017c907bb6e9d424f14
+        uses: limadelic/badge/make@116ca54ba1706303659837ca67ad957cae83f22b
         with:
           label: cukes
           message: ${{ steps.cukes.outputs.message }}
@@ -87,6 +93,19 @@ jobs:
           name: cukes-report-${{ github.run_id }}
           path: code/reports/
 
+      - name: Build book
+        if: ${{ !cancelled() && github.ref_name == 'wip' }}
+        working-directory: code
+        run: bundle exec rake book
+
+      - name: Upload book artifact
+        if: ${{ !cancelled() && github.ref_name == 'wip' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: badge-book
+          path: code/site/index.html
+          if-no-files-found: error
+
   badges:
     needs: cukes
     if: ${{ !cancelled() }}
@@ -96,6 +115,6 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@f7d73dff6e2dee109a4b3017c907bb6e9d424f14
+    uses: limadelic/badge/.github/workflows/badge.yml@116ca54ba1706303659837ca67ad957cae83f22b
     with:
       labels: cukes=report.html

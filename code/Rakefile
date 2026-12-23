@@ -13,12 +13,22 @@ end
 
 desc 'Run cucumber features'
 task :features do
-  sh 'bundle exec cucumber --tags "not @wip"'
+  sh 'bundle exec cucumber --tags "not @wip and not @live"'
 end
 
-desc 'Run rubocop with auto-correct on lib'
+desc 'Run rubocop with auto-correct on lib and book'
 task :cop do
-  sh 'bundle exec rubocop -a lib/'
+  sh 'bundle exec rubocop -a lib/ book/'
+end
+
+desc 'Build the docs book into site/index.html'
+task :book do
+  require_relative 'book/build'
+  puts Book::Build.new(
+    docs: File.expand_path('../docs', __dir__),
+    output: File.join(__dir__, 'site', 'index.html'),
+    edition: `git -C #{__dir__} log -1 --merges --format=%cs`.strip
+  ).call
 end
 
 desc 'Verify installed binary works'
@@ -30,4 +40,4 @@ end
 desc 'Full check: rubocop → spec → install → features → verify'
 task shipit: [:cop, :spec, :install, :features, :verify_install]
 
-task default: :spec
+task default: [:spec, :cop, :features]

@@ -1,0 +1,86 @@
+require 'erb'
+require 'fileutils'
+require_relative 'contents'
+require_relative 'cover'
+require_relative 'glossary'
+require_relative 'index'
+require_relative 'links'
+require_relative 'layout'
+require_relative 'map'
+require_relative 'name'
+require_relative 'source'
+require_relative 'title'
+
+module Book
+  class Build
+    def initialize(docs:, output:, edition:)
+      @docs = docs
+      @output = output
+      @edition = edition
+    end
+
+    def call
+      FileUtils.mkdir_p(File.dirname(@output))
+      File.write(@output, page)
+      @output
+    end
+
+    private
+
+    def page
+      locals = { title: name.title, css: css, js: theme('book.js'), main: main }
+      ERB.new(theme('template.html.erb')).result_with_hash(locals)
+    end
+
+    def css
+      theme('book.css') + cover_css
+    end
+
+    def cover_css
+      data = "data:image/webp;base64,#{picture}"
+      theme('cover.css').gsub('cover.webp', data)
+    end
+
+    def picture
+      [File.binread(File.join(@docs, 'theme', 'cover.webp'))].pack('m0')
+    end
+
+    def name
+      Name.new(File.read(File.join(@docs, 'title.md'), encoding: 'UTF-8'))
+    end
+
+    def main
+      numbers = Layout.new(units({})).numbers
+      <<~HTML
+        <main id="book">
+        #{Cover.new(name).front}
+        #{Layout.new(units(numbers)).html}
+        #{Cover.new(name).back}
+        </main>
+      HTML
+    end
+
+    def units(numbers)
+      preface, *parts = Source.new(@docs, numbers).units
+      reference = reference_units(parts, numbers)
+      [
+        Title.new(name, @edition).unit, preface,
+        Contents.new(parts + reference, numbers).unit,
+        *parts, *reference
+      ]
+    end
+
+    def reference_units(parts, numbers)
+      links = Links.new(Source.new(@docs).names)
+      glossary = Glossary.new(File.join(@docs, 'glossary.md'), links)
+      [
+        Map.new(parts).unit, glossary.unit,
+        Index.new(parts, glossary.terms, numbers).unit
+      ]
+    end
+
+    def theme(name)
+      File.read(File.join(@docs, 'theme', name), encoding: 'UTF-8')
+    end
+  end
+end
