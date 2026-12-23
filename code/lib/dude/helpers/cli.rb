@@ -106,7 +106,7 @@ module Dude
       stop_on_unknown_option! :yolo
       def yolo(*args)
         require_relative '../yolo'
-        Dude::Yolo.new.agents(*args)
+        Dude::Yolo.new.run(*args)
       end
 
       desc "alley-pr", "Create PR for current branch"

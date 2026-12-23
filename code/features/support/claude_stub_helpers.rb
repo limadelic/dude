@@ -1,12 +1,14 @@
 require_relative 'azor_stub'
 require_relative 'claude_bg_stub'
 require_relative 'claude_respawn_stub'
+require_relative 'claude_restart_stub'
 require_relative 'claude_stop_stub'
 
 module ClaudeStubHelpers
   include AzorStub
   include ClaudeBgStub
   include ClaudeRespawnStub
+  include ClaudeRestartStub
   include ClaudeStopStub
 
   def write_claude_stub(name)
@@ -51,6 +53,7 @@ module ClaudeStubHelpers
         "rm "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}' ;;
         "respawn "*) '#{File.join(@bin, 'respawn.rb')}' "$@" ;;
         *--bg*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'bg.sh')}' "$@" ;;
+        #{restart_cases}
         *) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; echo '[]' ;;
       esac
     SH

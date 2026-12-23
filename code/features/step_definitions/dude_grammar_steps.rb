@@ -167,3 +167,24 @@ Then(/^no claude call was made$/) do
   actual = File.exist?(log) ? File.read(log) : ''
   raise "claude calls were #{actual.inspect}" unless actual.empty?
 end
+
+Given(/^the claude leaves a restart file$/) do
+  write_bin('leave_restart', '')
+end
+
+Given(/^the claude adds a value to the zshrc$/) do
+  write_bin('add_mark', '')
+end
+
+Given(/^the file "([^"]+)" is in the folder$/) do |name|
+  raise 'no folder: refusing to write outside the made-up home' unless @folder
+
+  File.write(File.join(@folder, name), '')
+end
+
+Then(/^the file "([^"]+)" is not in the folder$/) do |name|
+  raise 'no folder: refusing to look outside the made-up home' unless @folder
+
+  path = File.join(@folder, name)
+  raise "Expected no #{name} in #{@folder}" if File.exist?(path)
+end

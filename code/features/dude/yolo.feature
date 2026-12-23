@@ -17,3 +17,33 @@ Feature: Yolo opens the agent view with no permission prompts
     * > dude help
       | yolo | Agent view with no permission prompts |
       | exit 0 |  |
+
+  Scenario: A restart file runs only the restart run, without args
+    Given in the folder "work"
+    * the file "restart" is in the folder
+    * > dude yolo --model opus
+    * these claude calls were made
+      | --dangerously-skip-permissions -c u have been restarted continue if needed |
+    * the file "restart" is not in the folder
+    * the exit is 0
+
+  Scenario: A restart file left by the first run starts a second run, then it stops
+    Given in the folder "work"
+    * the claude leaves a restart file
+    * > dude yolo
+    * these claude calls were made
+      | agents --dangerously-skip-permissions |
+      | --dangerously-skip-permissions -c u have been restarted continue if needed |
+    * the file "restart" is not in the folder
+    * the exit is 0
+
+  Scenario: The second run sees the value the first run put in the zshrc
+    Given in the folder "work"
+    * the claude leaves a restart file
+    * the claude adds a value to the zshrc
+    * > dude yolo
+    * these claude calls were made
+      | agents --dangerously-skip-permissions |
+      | --dangerously-skip-permissions -c u have been restarted continue if needed |
+      | mark from-first-run |
+    * the exit is 0
