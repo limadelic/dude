@@ -7,7 +7,7 @@ module SecurityStub
         unlock-keychain)
           echo "security $1 ${2#\"$HOME\"/}" >> '#{log}'
           ;;
-        *) exec /usr/bin/security "$@" ;;
+        *) exit 1 ;;
       esac
     SH
   end
