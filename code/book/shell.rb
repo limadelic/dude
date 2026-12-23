@@ -21,7 +21,7 @@ module Book
         <template id="motd"><div class="motd">#{picture('dude', @dude, 'The Dude in the shell')}<div class="facts">
         <p class="user">dude@shell</p>
         <pre class="banner" aria-hidden="true">#{@banner}</pre>
-        <p class="name">#{@name.title}</p>
+        <p class="name">#{@name.full}</p>
         <p>#{@name.subtitle}</p>
         <dl>#{facts}</dl>
         <div class="author">#{picture('avatar', @avatar, 'the human')}<p>#{@name.by}</p></div>

@@ -33,7 +33,7 @@ module Book
 
     def page
       locals = {
-        title: name.title, icon: icon, css: css, js: js, main: main
+        title: name.full, icon: icon, css: css, js: js, main: main
       }
       ERB.new(theme('template.html.erb')).result_with_hash(locals)
     end
@@ -43,13 +43,17 @@ module Book
     end
 
     def css
-      theme('book.css') + cover_css + face_css +
+      book_css + cover_css + face_css +
         theme('drawer.css') + theme('matrix.css')
     end
 
     def js
       theme('book.js') + theme('drawer.js') +
         theme('rain.js') + theme('shell.js') + theme('theme.js')
+    end
+
+    def book_css
+      theme('book.css').gsub('switch.webp', portrait('switch.webp').to_s)
     end
 
     def cover_css
@@ -106,15 +110,8 @@ module Book
       HTML
     end
 
-    def switch
-      Switch.new(
-        classic: portrait('switch_classic.webp'),
-        matrix: portrait('switch_matrix.webp')
-      )
-    end
-
     def tools(list, numbers)
-      [shell, switch, Drawer.new(list, numbers)].map(&:html).join("\n")
+      [shell, Switch.new, Drawer.new(list, numbers)].map(&:html).join("\n")
     end
 
     def units(numbers)

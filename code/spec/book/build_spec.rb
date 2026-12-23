@@ -84,8 +84,11 @@ describe Book::Build do
     end
 
     it 'shows the escaped title on the html title, cover and title page' do
-      expect(html).to include('<title>Tom &amp; &lt;Jerry&gt;</title>')
-      expect(html.scan('<h1>Tom &amp; &lt;Jerry&gt;</h1>').size).to eq(2)
+      name = 'Tom &amp; &lt;Jerry&gt;'
+      expect(html).to include(
+        "<title>#{name} for Tests</title>", "<h1>#{name}</h1>",
+        "<h1>#{name} for Tests</h1>"
+      )
     end
   end
 
@@ -167,6 +170,15 @@ describe Book::Build do
     pictures = %w[dude face].map { |bytes| [bytes].pack('m0') }
     expect(page[%r{<section id="shell".*?</section>}m]).to include(*pictures)
     expect(page[%r{<main.*</main>}m]).not_to include(*pictures)
+  end
+
+  it 'puts the moving dude in the switch one time' do
+    BookDocs.write_file(File.join(docs, 'theme', 'switch.webp'), 'moves')
+    BookDocs.write_file(
+      File.join(docs, 'theme', 'book.css'), 'a { background: url(switch.webp) }'
+    )
+    sut.call
+    expect(File.read(output).scan(['moves'].pack('m0')).size).to eq(1)
   end
 
   it 'puts the shell between the book and the theme switch' do

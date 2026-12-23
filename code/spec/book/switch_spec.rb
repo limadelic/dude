@@ -2,7 +2,7 @@ require_relative '../spec_helper'
 require_relative '../../book/switch'
 
 describe Book::Switch do
-  let(:html) { described_class.new(classic: 'painted', matrix: 'neon').html }
+  let(:html) { described_class.new.html }
 
   it 'is a labelled nav with one button for each version' do
     expect(html).to start_with('<nav class="themes" aria-label="Theme">')
@@ -16,12 +16,7 @@ describe Book::Switch do
     )
   end
 
-  it 'shows the dude of the version it goes to' do
-    expect(html).to match(/data-pick="classic"[^>]*><img src="painted"/)
-    expect(html).to match(/data-pick="matrix"[^>]*><img src="neon"/)
-  end
-
-  it 'leaves the name to the button, not the picture' do
-    expect(html.scan('alt=""').size).to eq(2)
+  it 'gives each button the version it goes to' do
+    expect(html.scan(/data-pick="(\w+)"/).flatten).to eq(%w[classic matrix])
   end
 end

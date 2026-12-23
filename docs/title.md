@@ -1,5 +1,5 @@
-# The Dude’s Patterns
+# The Dude’s Guide
 
-for Extreme Vibe Coding
+to Extreme Vibe Coding
 
 by: the human

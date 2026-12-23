@@ -2,7 +2,7 @@ require 'fileutils'
 
 module BookDocs
   FILES = {
-    'title.md' => "# The Dude’s Patterns\n\nfor Extreme Vibe Coding\n",
+    'title.md' => "# The Dude’s Guide\n\nto Extreme Vibe Coding\n",
     'theme/template.html.erb' => <<~HTML,
       <title><%= title %></title>
       <style><%= css %></style>

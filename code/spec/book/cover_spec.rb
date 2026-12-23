@@ -5,7 +5,7 @@ require_relative '../../book/name'
 describe Book::Cover do
   let(:name) do
     Book::Name.new(
-      "# The Dude’s Patterns\n\nfor Extreme Vibe Coding\n\nby: the human\n"
+      "# The Dude’s Guide\n\nto Extreme Vibe Coding\n\nby: the human\n"
     )
   end
   let(:sut) { described_class.new(name) }
@@ -18,7 +18,7 @@ describe Book::Cover do
 
   it 'shows the title and the subtitle on the front' do
     expect(front).to include(
-      '<h1>The Dude’s Patterns</h1>', '<p>for Extreme Vibe Coding</p>'
+      '<h1>The Dude’s Guide</h1>', '<p>to Extreme Vibe Coding</p>'
     )
   end
 

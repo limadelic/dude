@@ -5,7 +5,7 @@ require_relative '../../book/shell'
 describe Book::Shell do
   let(:name) do
     Book::Name.new(
-      "# The Dude’s Patterns\n\nfor Extreme Vibe Coding\n\nby: the human\n"
+      "# The Dude’s Guide\n\nto Extreme Vibe Coding\n\nby: the human\n"
     )
   end
   let(:sut) do
@@ -18,8 +18,8 @@ describe Book::Shell do
   it 'says the name of the book and its author' do
     expect(html).to include(
       '<pre class="banner" aria-hidden="true">BIG</pre>',
-      '<p class="name">The Dude’s Patterns</p>',
-      '<p>for Extreme Vibe Coding</p>',
+      '<p class="name">The Dude’s Guide to Extreme Vibe Coding</p>',
+      '<p>to Extreme Vibe Coding</p>',
       '<p>by: the human</p>', '<dd data-fact="edition">2026-12-22</dd>'
     )
   end

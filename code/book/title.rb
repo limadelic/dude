@@ -17,7 +17,7 @@ module Book
 
     def html
       <<~HTML
-        <h1>#{@name.title}</h1>
+        <h1>#{@name.full}</h1>
         <p>a living book</p>
         <p>Edition #{@edition}</p>
       HTML

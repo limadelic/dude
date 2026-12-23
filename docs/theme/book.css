@@ -11,6 +11,7 @@
 }
 
 :root {
+  --mark: 40px;
   --table: #1c1714;
   --paper: #f5ecd5;
   --paper-light: #fbf6e6;
@@ -559,8 +560,13 @@ body:has(#book.bound) {
 }
 
 @media (max-width: 700px) {
+  :root {
+    --mark: 30px;
+  }
+
   .themes {
-    top: 0.125rem;
+    top: 2px;
+    right: 4px;
   }
 
   #book.bound {
@@ -625,21 +631,20 @@ body:has(#book.bound) {
 }
 
 .themes {
-  --size: 52px;
   position: fixed;
-  top: 0.5rem;
-  right: 0.5rem;
+  top: 10px;
+  right: 10px;
   z-index: 3;
 }
 
 .themes button {
   display: block;
-  width: var(--size);
-  height: var(--size);
+  width: max(44px, var(--mark) * 1.125);
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: none;
+  border-radius: 6px;
+  background: url(switch.webp) center / calc(var(--mark) * 1.125) auto no-repeat;
   cursor: pointer;
 }
 
@@ -647,31 +652,9 @@ body:has(#book.bound) {
   display: none;
 }
 
-.themes img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-}
-
-.themes button[data-pick="matrix"] {
-  background: radial-gradient(circle, #030604 68%, transparent 72%);
-}
-
-.themes [data-pick="matrix"] img {
-  border-radius: 0;
-  filter: brightness(1.5) drop-shadow(0 0 3px rgba(57, 255, 106, 0.55));
-}
-
 .themes button:focus-visible {
   outline: 1px solid var(--gold);
   outline-offset: 3px;
-}
-
-@media (min-width: 1200px) {
-  .themes {
-    --size: 72px;
-  }
 }
 
 @media print {
