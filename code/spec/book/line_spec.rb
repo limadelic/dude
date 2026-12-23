@@ -1,7 +1,20 @@
 require_relative '../spec_helper'
 require_relative '../../book/line'
+require_relative '../../book/unit'
 
 describe Book::Line do
+  it 'takes kind, id and name from a unit, and number from the numbers' do
+    unit = Book::Unit.new(
+      kind: 'pattern', id: 'observer', name: 'Observer', left: true, pages: []
+    )
+    line = described_class.of(unit, { 'observer' => 8 })
+    expect(line.to_s).to eq(
+      '<li class="pattern"><a href="#observer">' \
+      '<span class="name">Observer</span>' \
+      '<span class="number">8</span></a></li>'
+    )
+  end
+
   it 'links a pattern with its name and page number' do
     line = described_class.new(
       kind: 'pattern', id: 'observer', name: 'Observer', number: 8

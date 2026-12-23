@@ -19,14 +19,7 @@ module Book
     private
 
     def blocks
-      @patterns.map { |unit| [1, line(unit)] }
-    end
-
-    def line(unit)
-      Line.new(
-        kind: unit.kind, id: unit.id, name: unit.name,
-        number: @numbers[unit.id]
-      ).to_s
+      @patterns.map { |unit| [1, Line.of(unit, @numbers).to_s] }
     end
   end
 end
