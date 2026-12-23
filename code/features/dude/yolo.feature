@@ -52,6 +52,12 @@ Feature: Yolo opens the agent view with no permission prompts
       | agents --dangerously-skip-permissions |
     * the exit is 0
 
+  Scenario: With no claude yolo says so and exits 127
+    Given there is no claude
+    * > dude yolo
+      | command not found: claude |  |
+      | exit 127 |  |
+
   Scenario: Help shows the yolo line
     * > dude help
       | yolo | Agent view with no permission prompts |

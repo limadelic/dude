@@ -21,7 +21,15 @@ module Dude
     end
 
     def agents(*args)
-      system('claude', 'agents', '--dangerously-skip-permissions', *args)
+      started = system(
+        'claude', 'agents', '--dangerously-skip-permissions', *args
+      )
+      missing_claude if started.nil?
+    end
+
+    def missing_claude
+      warn 'command not found: claude'
+      exit 127
     end
 
     def restart?

@@ -17,6 +17,19 @@ describe Dude::Yolo do
     Dir.mktmpdir { |dir| Dir.chdir(dir) { example.run } }
   end
 
+  around do |example|
+    saved = ENV.to_h.slice('SSH_CONNECTION', 'KEYCHAIN_UNLOCKED')
+    begin
+      ENV.delete('SSH_CONNECTION')
+      ENV.delete('KEYCHAIN_UNLOCKED')
+      example.run
+    ensure
+      ENV.delete('SSH_CONNECTION')
+      ENV.delete('KEYCHAIN_UNLOCKED')
+      ENV.update(saved)
+    end
+  end
+
   describe '#run' do
     it 'runs claude agents with the skip flag' do
       mock(sut).system(
@@ -47,22 +60,25 @@ describe Dude::Yolo do
       sut.run
       expect(File.exist?('restart')).to be false
     end
+
+    it 'prints a line and exits 127 when claude cannot start' do
+      mock(sut).system(*agents) { nil }
+      status = nil
+      expect do
+        expect { sut.run }.to raise_error(SystemExit) do |error|
+          status = error.status
+        end
+      end.to output("command not found: claude\n").to_stderr
+      expect(status).to eq 127
+    end
+
+    it 'does not exit when claude runs and fails' do
+      mock(sut).system(*agents) { false }
+      expect { sut.run }.not_to raise_error
+    end
   end
 
   describe 'the keychain unlock' do
-    saved = nil
-
-    around do |example|
-      saved = ENV.to_h.slice('SSH_CONNECTION', 'KEYCHAIN_UNLOCKED')
-      begin
-        example.run
-      ensure
-        ENV.delete('SSH_CONNECTION')
-        ENV.delete('KEYCHAIN_UNLOCKED')
-        ENV.update(saved)
-      end
-    end
-
     it 'unlocks the keychain over ssh, before claude starts' do
       ENV['SSH_CONNECTION'] = '10.0.0.1 22 10.0.0.2 22'
       ENV.delete('KEYCHAIN_UNLOCKED')
@@ -70,6 +86,18 @@ describe Dude::Yolo do
       mock(sut).system(
         'claude', 'agents', '--dangerously-skip-permissions'
       ) { true }.ordered
+      sut.run
+    end
+
+    it 'has KEYCHAIN_UNLOCKED set when the resume run starts over ssh' do
+      ENV['SSH_CONNECTION'] = '10.0.0.1 22 10.0.0.2 22'
+      ENV.delete('KEYCHAIN_UNLOCKED')
+      File.write('restart', '')
+      mock(sut).system('security', 'unlock-keychain', keychain) { true }
+      mock(sut).system('zsh', '-c', resume) do
+        expect(ENV['KEYCHAIN_UNLOCKED']).to eq('true')
+        true
+      end
       sut.run
     end
 
