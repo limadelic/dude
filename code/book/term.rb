@@ -1,7 +1,9 @@
+require_relative 'slug'
+
 module Book
   Term = Struct.new(:name, :text) do
     def id
-      "term_#{name.downcase.scan(/[a-z0-9]+/).join('_')}"
+      "term_#{Slug.of(name)}"
     end
   end
 end

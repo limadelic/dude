@@ -1,6 +1,7 @@
 require_relative 'links'
 require_relative 'pages'
 require_relative 'part_list'
+require_relative 'slug'
 require_relative 'unit'
 
 module Book
@@ -72,8 +73,7 @@ module Book
     end
 
     def id_of(path)
-      name = File.basename(path, '.md').sub(/\A\d+_/, '')
-      name.downcase.scan(/[a-z0-9]+/).join('_')
+      Slug.of(File.basename(path, '.md').sub(/\A\d+_/, ''))
     end
   end
 end
