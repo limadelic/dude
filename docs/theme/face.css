@@ -1,24 +1,44 @@
 :root:not([data-theme="matrix"]) .cover {
   background: url(cover_face.webp) center / 100% 100% no-repeat;
+  box-shadow: 4px 3px 0 var(--paper-edge), 6px 5px 0 #cdbb92, 8px 7px 0 var(--paper-edge), 10px 9px 0 #c4b088,
+    0 26px 40px rgba(0, 0, 0, 0.6);
 }
 
-:root:not([data-theme="matrix"]) .cover .rule,
-:root:not([data-theme="matrix"]) .cover .band,
-:root:not([data-theme="matrix"]) .cover .orn {
+:root:not([data-theme="matrix"]) .cover::after,
+:root:not([data-theme="matrix"]) .cover :is(.rule, .band, .orn) {
   display: none;
 }
 
-:root:not([data-theme="matrix"]) .cover .emboss {
+:root:not([data-theme="matrix"]) .cover :is(.text, .by) {
   opacity: 0;
 }
 
-:root:not([data-theme="matrix"]) .cover :is(h1, p) {
-  background-image:
-    radial-gradient(120% 90% at 20% 0%, rgba(255, 244, 205, 0.55), rgba(255, 244, 205, 0) 60%),
-    linear-gradient(135deg, #e6c983 0%, #c39a4c 38%, #a47a34 62%, #cfa85c 100%);
-  filter:
-    drop-shadow(-0.12cqi -0.12cqi 0.05cqi rgba(20, 2, 4, 0.85))
-    drop-shadow(0.1cqi 0.12cqi 0.05cqi rgba(255, 190, 170, 0.28));
+:root:not([data-theme="matrix"]) .cover .byline {
+  position: static;
+}
+
+:root:not([data-theme="matrix"]) .cover .by {
+  position: absolute;
+  right: 6.5%;
+  bottom: 4.5%;
+}
+
+:root:not([data-theme="matrix"]) .cover .coin {
+  position: absolute;
+  right: 8%;
+  bottom: 9.6%;
+  width: 14cqi;
+  height: 14cqi;
+  border: 0.75cqi solid #f4f0e6;
+  background: #f4f0e6;
+  box-shadow: 0.1cqi 0.15cqi 0.3cqi rgba(0, 0, 0, 0.55);
+  transform: rotate(-7deg);
+}
+
+:root:not([data-theme="matrix"]) .cover .coin img {
+  border-radius: 50%;
+  filter: none;
+  mix-blend-mode: normal;
 }
 
 @media (max-width: 700px) {
