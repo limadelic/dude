@@ -4,12 +4,13 @@ module ClaudeRestartStub
     <<~SH
       "agents --dangerously-skip-permissions"*)
         echo "$*" >> '#{log}'
-        [ -f '#{bin_path('leave_restart')}' ] && mv '#{bin_path('leave_restart')}' '#{bin_path('left_restart')}' && : > restart
-        [ -f '#{bin_path('add_mark')}' ] && echo 'export YOLO_MARK=from-first-run' >> "$HOME/.zshrc"
+        if [ -f '#{bin_path('claude_fails')}' ]; then exit 1; fi
+        if [ -f '#{bin_path('leave_restart')}' ]; then mv '#{bin_path('leave_restart')}' '#{bin_path('left_restart')}'; : > restart; fi
+        if [ -f '#{bin_path('add_mark')}' ]; then echo 'export YOLO_MARK=from-first-run' >> "$HOME/.zshrc"; fi
         ;;
       "--dangerously-skip-permissions -c u have been restarted"*)
         echo "$*" >> '#{log}'
-        [ -n "$YOLO_MARK" ] && echo "mark $YOLO_MARK" >> '#{log}'
+        if [ -n "$YOLO_MARK" ]; then echo "mark $YOLO_MARK" >> '#{log}'; fi
         ;;
     SH
   end

@@ -3,6 +3,7 @@ require_relative 'claude_bg_stub'
 require_relative 'claude_respawn_stub'
 require_relative 'claude_restart_stub'
 require_relative 'claude_stop_stub'
+require_relative 'security_stub'
 
 module ClaudeStubHelpers
   include AzorStub
@@ -10,6 +11,7 @@ module ClaudeStubHelpers
   include ClaudeRespawnStub
   include ClaudeRestartStub
   include ClaudeStopStub
+  include SecurityStub
 
   def write_claude_stub(name)
     write_bin('all.json', fixture_json(name, 'agents').gsub('$HOME', @home))
@@ -28,6 +30,7 @@ module ClaudeStubHelpers
 
   def write_tools
     write_bin('claude', claude_stub, 0o755)
+    write_bin('security', security_stub, 0o755)
     write_bin('live.rb', live_stub, 0o755)
   end
 

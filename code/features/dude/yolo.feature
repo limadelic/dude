@@ -13,6 +13,45 @@ Feature: Yolo opens the agent view with no permission prompts
       | agents --dangerously-skip-permissions --model opus |
     * the exit is 0
 
+  Scenario: Yolo keeps a double dash in its args
+    * > dude yolo x -- y
+    * these claude calls were made
+      | agents --dangerously-skip-permissions x -- y |
+    * the exit is 0
+
+  Scenario: Over ssh the keychain is unlocked once, before claude starts
+    * the shell is over ssh
+    * the keychain is not unlocked
+    * > dude yolo
+    * these claude calls were made
+      | security unlock-keychain Library/Keychains/login.keychain-db |
+      | agents --dangerously-skip-permissions |
+    * the exit is 0
+
+  Scenario: Without ssh the keychain is not unlocked
+    * the shell is not over ssh
+    * the keychain is not unlocked
+    * > dude yolo
+    * these claude calls were made
+      | agents --dangerously-skip-permissions |
+    * the exit is 0
+
+  Scenario: An unlocked keychain is not unlocked again over ssh
+    * the shell is over ssh
+    * the keychain is unlocked
+    * > dude yolo
+    * these claude calls were made
+      | agents --dangerously-skip-permissions |
+    * the exit is 0
+
+  Scenario: A claude that exits 1 does not stop yolo
+    Given in the folder "work"
+    * the claude exits 1
+    * > dude yolo
+    * these claude calls were made
+      | agents --dangerously-skip-permissions |
+    * the exit is 0
+
   Scenario: Help shows the yolo line
     * > dude help
       | yolo | Agent view with no permission prompts |
