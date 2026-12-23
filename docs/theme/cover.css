@@ -209,8 +209,8 @@
 }
 
 .cover .art {
-  width: 66cqi;
-  aspect-ratio: 698 / 752;
+  width: 72cqi;
+  aspect-ratio: 920 / 880;
   margin: 4cqi 0;
   background: linear-gradient(112deg, #fbe7a8 0%, #d9b467 28%, #9a7230 48%, #d9b467 64%, #fbe7a8 82%, #d9b467 100%);
   -webkit-mask: url(cover.webp) center / contain no-repeat;
