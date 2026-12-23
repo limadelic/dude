@@ -20,6 +20,8 @@ The developer amigo of a dom, after Kent Beck.
 
 ---
 
+Without kent, a coder gets a vague ask and builds the wrong thing.
+
 Kent takes it easy, man. Then the change is easy.
 
 ## Patterns it uses

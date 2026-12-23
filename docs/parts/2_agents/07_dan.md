@@ -20,6 +20,8 @@ The Kanban flow expert of the dude board, after Dan Vacanti.
 
 ---
 
+Without dan, cards pile up on the board, and nothing gets done.
+
 The flow abides, man.
 
 ## Patterns it uses

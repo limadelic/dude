@@ -20,6 +20,8 @@ Codes dude, the Ruby CLI.
 
 ---
 
+Without code, each silo writes its own loose script, and nobody tests it.
+
 Code does not leave scripts on the rug, man.
 
 ## Patterns it uses

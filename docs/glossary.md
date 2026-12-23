@@ -58,9 +58,6 @@ A script that Claude Code runs at a fixed event, like the start of a session.
 ### Compaction
 When the context is full, Claude Code cuts it to a summary.
 
-### Eli
-The linter of dude. It checks a local or a skill against the rules of its kind.
-
 ### Kind
 The type of a silo or a file, like core, fork or local. Each kind has its own rules.
 
@@ -75,3 +72,30 @@ The work branch. All work goes on wip, never on main.
 
 ### Cukes
 The cucumber specs of dude. CI runs them on each push.
+
+### Sub
+A subagent. A silo sends it the legwork: each read, edit and run.
+
+### Brief
+The prompt a silo gives its sub or a coder: what to do, not how.
+
+### Go
+The human's order to start. A go given one time binds every silo.
+
+### Abide
+Do the work with no ask. The dude abides.
+
+### Amigo
+One of the three amigos, the roles that agree on a feature before the code.
+
+### Wake
+A resume of the session of a silo that is not live.
+
+### Twins
+Two live sessions with one name.
+
+### Kaizen
+A short daily meeting that makes the skill of a silo better.
+
+### DUDE-PUB
+The board column of done cards. Each page of this book comes from a card there.

@@ -21,6 +21,8 @@ Does the git work of the dude folders.
 
 ---
 
+Without gito, many silos commit to one repo, and the branches drift and clash.
+
 Gito does not rebase, man. It merges. The whole durn comedy keeps going.
 
 ## Patterns it uses

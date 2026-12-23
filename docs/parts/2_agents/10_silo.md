@@ -19,6 +19,8 @@ Owns the silos: it makes each new one, wakes it, and keeps one session for each 
 
 ---
 
+Without silo, two sessions get one name, and a dead silo stays dead.
+
 Silo does not make a second dude, man. There is only the one.
 
 ## Patterns it uses

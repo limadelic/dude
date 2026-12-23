@@ -21,6 +21,8 @@ Stops nags: work a silo did not do because it wanted the human to say yes.
 
 ---
 
+Without nag, a silo waits for a yes, and the work stops.
+
 Nag does not ask, man. It abides.
 
 ## Patterns it uses

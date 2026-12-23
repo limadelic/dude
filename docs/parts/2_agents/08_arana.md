@@ -21,6 +21,8 @@ Browses the web for other silos and returns what the page says.
 
 ---
 
+Without arana, each silo drives its own browser, and the sessions clash.
+
 Arana spins the web, man, and brings back the page.
 
 ## Patterns it uses

@@ -21,6 +21,8 @@ Grows the skills of every silo, so they stay small and current.
 
 ---
 
+Without elle, skills grow with each fix, until they cost more context than they give.
+
 Logs grow, man. Skills do not. That is just, like, the rule.
 
 ## Patterns it uses

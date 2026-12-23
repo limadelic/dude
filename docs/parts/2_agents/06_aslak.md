@@ -22,6 +22,8 @@ The cukes amigo of a dom, after Aslak Hellesøy.
 
 ---
 
+Without aslak, the code comes first, and nobody agreed what it must do.
+
 Say what happens, man, not how to click it.
 
 ## Patterns it uses

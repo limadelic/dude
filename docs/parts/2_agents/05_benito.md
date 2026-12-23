@@ -21,6 +21,8 @@ The PR reviewer of a dom.
 
 ---
 
+Without benito, a PR goes in, and nobody reads it cold.
+
 That is not a nit, man. That is a finding.
 
 ## Patterns it uses
