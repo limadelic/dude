@@ -15,6 +15,8 @@ module BookDocs
     'theme/book.js' => "var book = 1;\n",
     'theme/drawer.css' => "#drawer[hidden] { display: none }\n",
     'theme/drawer.js' => "var drawer = 1;\n",
+    'theme/matrix.css' => "p { color: green }\n",
+    'theme/theme.js' => "var theme = 1;\n",
     'preface.md' => <<~MD,
       # Preface
 

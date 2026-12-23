@@ -178,7 +178,7 @@
   }, { passive: false });
 
   addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('.themes')) return;
     if (e.key in step) turn(step[e.key]);
     else if (e.key === 'Home') go(0);
     else if (e.key === 'End') go(starts.length - 1);

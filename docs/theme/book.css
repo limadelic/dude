@@ -315,7 +315,8 @@ body:has(#book.bound) {
 }
 
 #book.bound {
-  --ph: min(calc(100dvh - 3rem), calc((100vw - var(--side) - 3rem) / 1.44));
+  --top: 4.5rem;
+  --ph: min(calc(100dvh - 3rem - var(--top)), calc((100vw - var(--side) - 3rem) / 1.44));
   --pw: calc(var(--ph) * 0.72);
   position: relative;
   display: flex;
@@ -559,7 +560,7 @@ body:has(#book.bound) {
 
 @media (max-width: 700px) {
   #book.bound {
-    --ph: calc(100dvh - 2rem);
+    --ph: calc(100dvh - 2rem - var(--top));
     --pw: calc(100vw - 2rem);
     padding: 1rem;
   }
@@ -600,4 +601,42 @@ body:has(#book.bound) {
 
 #book.bound .page.endpaper.right {
   background: linear-gradient(90deg, rgba(70, 40, 12, 0.35), transparent 16%), #e9dcb9;
+}
+
+.themes {
+  position: fixed;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 3;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.themes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.themes button[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.themes button:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media print {
+  .themes {
+    display: none;
+  }
 }

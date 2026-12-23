@@ -123,6 +123,25 @@ describe Book::Build do
     expect(drawer).to include(*contents.scan(/<li class="pattern".*?<\/li>/))
   end
 
+  it 'puts the theme switch between the book and the drawer' do
+    nav = html.index('<nav class="themes"')
+    expect(html.index('</main>')).to be < nav
+    expect(nav).to be < html.index('<aside id="drawer"')
+  end
+
+  it 'inlines the matrix css after the drawer css, and the theme js' do
+    expect(html).to include('p { color: green }', 'var theme = 1;')
+    matrix = html.index('p { color: green }')
+    expect(html.index('#drawer[hidden]')).to be < matrix
+  end
+
+  it 'reads the saved theme before the first paint' do
+    file = File.expand_path('../../../docs/theme/template.html.erb', __dir__)
+    template = File.read(file)
+    read = template.index("getItem('book_theme')")
+    expect(read).to be < template.index('<style>')
+  end
+
   it 'inlines the author picture on the cover when its file is there' do
     BookDocs.write_file(File.join(docs, 'theme', 'author_classic.webp'), 'webp')
     sut.call

@@ -10,6 +10,7 @@ require_relative 'layout'
 require_relative 'map'
 require_relative 'name'
 require_relative 'source'
+require_relative 'switch'
 require_relative 'title'
 
 module Book
@@ -34,11 +35,11 @@ module Book
     end
 
     def css
-      theme('book.css') + cover_css + theme('drawer.css')
+      theme('book.css') + cover_css + theme('drawer.css') + theme('matrix.css')
     end
 
     def js
-      theme('book.js') + theme('drawer.js')
+      theme('book.js') + theme('drawer.js') + theme('theme.js')
     end
 
     def cover_css
@@ -70,6 +71,7 @@ module Book
         #{Layout.new(list).html}
         #{Cover.new(name).back}
         </main>
+        #{Switch.new.html}
         #{drawer(list, numbers)}
       HTML
     end

@@ -1,0 +1,20 @@
+@media screen {
+  :root[data-theme="matrix"] {
+    --ink: #9be8b0;
+    --muted: #5fa876;
+    --link: #39ff6a;
+    --gold: #39ff6a;
+    --paper: #050905;
+    --paper-light: #050905;
+    --paper-edge: #1f5c33;
+  }
+
+  :root[data-theme="matrix"] body {
+    background: #000;
+    color: #9be8b0;
+  }
+
+  :root[data-theme="matrix"] .page {
+    background: #050905;
+  }
+}
