@@ -218,4 +218,32 @@
     font-size: 3.6cqi;
     font-style: normal;
   }
+
+  :root[data-theme="matrix"] #drawer_panel {
+    color: #5fa876;
+    font-family: var(--mono);
+  }
+
+  :root[data-theme="matrix"] #drawer_panel h2 {
+    color: #39ff6a;
+    text-transform: lowercase;
+  }
+
+  :root[data-theme="matrix"] #drawer_panel h2::after {
+    content: "/";
+  }
+
+  :root[data-theme="matrix"] #drawer_panel li::before {
+    content: "├── ";
+    color: #1f5c33;
+    white-space: pre;
+  }
+
+  :root[data-theme="matrix"] #drawer_panel li:last-child::before {
+    content: "└── ";
+  }
+
+  :root[data-theme="matrix"] #book.bound.turning {
+    transition: none;
+  }
 }

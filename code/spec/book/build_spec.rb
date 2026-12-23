@@ -155,6 +155,18 @@ describe Book::Build do
     )
   end
 
+  it 'draws the matrix drawer headings as folders' do
+    expect(matrix_css).to include('content: "/"')
+  end
+
+  it 'draws the matrix drawer entries as tree lines' do
+    expect(matrix_css).to include('content: "├── "', 'content: "└── "')
+  end
+
+  it 'turns matrix pages without the spread slide' do
+    expect(matrix_css).to include('#book.bound.turning {', 'transition: none')
+  end
+
   it 'keeps matrix on the screen, so print stays classic' do
     expect(matrix_css).to start_with('@media screen {')
   end

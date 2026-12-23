@@ -55,13 +55,20 @@
       .forEach(p => anims.push(p.animate([{ clipPath: from }, { clipPath: to }], timing)));
   }
 
-  function spinPages(old, next, forward) {
-    book.classList.add('turning');
+  const matrix = () => document.documentElement.dataset.theme === 'matrix';
+
+  function print(next) {
+    next.forEach(p => anims.push(p.animate(
+      [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0)' }],
+      { duration: 260, easing: 'steps(8, end)', fill: 'both' }
+    )));
+  }
+
+  function turnLeaf(old, next, forward) {
     old.forEach(p => {
       p.classList.add('was');
       p.inert = true;
     });
-    next.forEach(p => (p.inert = true));
     if (phone.matches) {
       if (forward) spin(old[0], 0, -90);
       else spin(next[0], -90, 0);
@@ -73,6 +80,13 @@
       spin(next.at(-1), -180, 0);
     }
     if (!phone.matches && [...old, ...next].some(covered)) rim(old, next);
+  }
+
+  function spinPages(old, next, forward) {
+    book.classList.add('turning');
+    next.forEach(p => (p.inert = true));
+    if (matrix()) print(next);
+    else turnLeaf(old, next, forward);
     Promise.all(anims.map(a => a.finished)).then(settle, () => {});
   }
 
