@@ -56,6 +56,7 @@
       p.classList.add('was');
       p.inert = true;
     });
+    next.forEach(p => (p.inert = true));
     if (phone.matches) {
       if (forward) spin(old[0], 0, -90);
       else spin(next[0], -90, 0);
@@ -82,6 +83,7 @@
     settle();
     pages.forEach((p, i) => p.classList.toggle('open', i >= start && i < end));
     if (animate && from !== null && from !== start && !calm.matches) spinPages(old, next, start > from);
+    document.dispatchEvent(new Event('opened'));
   }
 
   function sync(method) {
@@ -133,11 +135,12 @@
     down = { x: e.clientX, y: e.clientY, selected: !getSelection().isCollapsed };
   });
 
-  book.addEventListener('click', e => {
+  document.addEventListener('click', e => {
+    const inBook = book.contains(e.target);
     const moved = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8;
     const selected = down?.selected;
     down = null;
-    if (moved || selected || !getSelection().isCollapsed) return;
+    if (inBook && (moved || selected || !getSelection().isCollapsed)) return;
     const link = e.target.closest('a');
     if (link) {
       const href = link.getAttribute('href') || '';
@@ -147,6 +150,7 @@
       }
       return;
     }
+    if (!inBook) return;
     if (opening() === 0) return turn(1);
     turn(e.clientX < innerWidth / 2 ? -1 : 1);
   });

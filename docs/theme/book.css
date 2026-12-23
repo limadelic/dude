@@ -315,7 +315,6 @@ body:has(#book.bound) {
 }
 
 #book.bound {
-  --side: 0px;
   --ph: min(calc(100dvh - 3rem), calc((100vw - var(--side) - 3rem) / 1.44));
   --pw: calc(var(--ph) * 0.72);
   position: relative;
