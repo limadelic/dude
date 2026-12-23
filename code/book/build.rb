@@ -7,6 +7,7 @@ require_relative 'index'
 require_relative 'links'
 require_relative 'layout'
 require_relative 'map'
+require_relative 'name'
 require_relative 'source'
 require_relative 'title'
 
@@ -27,17 +28,34 @@ module Book
     private
 
     def page
-      locals = { css: theme('book.css'), js: theme('book.js'), main: main }
+      locals = { title: name.title, css: css, js: theme('book.js'), main: main }
       ERB.new(theme('template.html.erb')).result_with_hash(locals)
+    end
+
+    def css
+      theme('book.css') + cover_css
+    end
+
+    def cover_css
+      data = "data:image/webp;base64,#{picture}"
+      theme('cover.css').gsub('cover.webp', data)
+    end
+
+    def picture
+      [File.binread(File.join(@docs, 'theme', 'cover.webp'))].pack('m0')
+    end
+
+    def name
+      Name.new(File.read(File.join(@docs, 'title.md'), encoding: 'UTF-8'))
     end
 
     def main
       numbers = Layout.new(units({})).numbers
       <<~HTML
         <main id="book">
-        #{Cover.new.front}
+        #{Cover.new(name).front}
         #{Layout.new(units(numbers)).html}
-        #{Cover.new.back}
+        #{Cover.new(name).back}
         </main>
       HTML
     end
@@ -46,7 +64,7 @@ module Book
       preface, *parts = Source.new(@docs, numbers).units
       reference = reference_units(parts, numbers)
       [
-        Title.new(@edition).unit, preface,
+        Title.new(name, @edition).unit, preface,
         Contents.new(parts + reference, numbers).unit,
         *parts, *reference
       ]

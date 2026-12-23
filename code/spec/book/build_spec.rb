@@ -64,6 +64,28 @@ describe Book::Build do
     expect(html).to include('Edition 2026-12-22')
   end
 
+  it 'inlines the cover css with the picture as a data uri' do
+    expect(html).to include(
+      '.cover { color: red; background: url(data:image/webp;base64,' \
+      "#{['webp bytes'].pack('m0')}) }"
+    )
+    expect(html).not_to include('cover.webp')
+  end
+
+  context 'when title.md has another title' do
+    before do
+      BookDocs.write_file(
+        File.join(docs, 'title.md'), "# Tom & <Jerry>\n\nfor Tests\n"
+      )
+      sut.call
+    end
+
+    it 'shows the escaped title on the html title, cover and title page' do
+      expect(html).to include('<title>Tom &amp; &lt;Jerry&gt;</title>')
+      expect(html.scan('<h1>Tom &amp; &lt;Jerry&gt;</h1>').size).to eq(2)
+    end
+  end
+
   it 'turns [[Links]] into links to their patterns' do
     expect(html).to include('<a href="#mediator">Mediator</a>')
     expect(html).not_to include('[[Mediator]]')

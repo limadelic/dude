@@ -2,13 +2,16 @@ require 'fileutils'
 
 module BookDocs
   FILES = {
+    'title.md' => "# The Dude’s Patterns\n\nfor Extreme Vibe Coding\n",
     'theme/template.html.erb' => <<~HTML,
-      <title>Patterns that evolve agents</title>
+      <title><%= title %></title>
       <style><%= css %></style>
       <%= main %>
       <script><%= js %></script>
     HTML
     'theme/book.css' => "p { color: red }\n",
+    'theme/cover.css' => ".cover { color: red; background: url(cover.webp) }\n",
+    'theme/cover.webp' => 'webp bytes',
     'theme/book.js' => "var book = 1;\n",
     'preface.md' => <<~MD,
       # Preface

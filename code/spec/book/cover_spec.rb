@@ -1,8 +1,10 @@
 require_relative '../spec_helper'
 require_relative '../../book/cover'
+require_relative '../../book/name'
 
 describe Book::Cover do
-  let(:sut) { described_class.new }
+  let(:name) { Book::Name.new("# The Dude’s Patterns\n\nfor Extreme Vibe Coding\n") }
+  let(:sut) { described_class.new(name) }
   let(:front) { sut.front }
   let(:back) { sut.back }
 
@@ -10,10 +12,14 @@ describe Book::Cover do
     expect(front).to include('<section class="page cover" id="cover">')
   end
 
-  it 'shows the title, the tagline and the ball on the front' do
+  it 'shows the title and the subtitle on the front' do
     expect(front).to include(
-      'Patterns', 'that evolve agents', '🎳', 'a living book'
+      '<h1>The Dude’s Patterns</h1>', '<p>for Extreme Vibe Coding</p>'
     )
+  end
+
+  it 'labels the picture on the front' do
+    expect(front).to include('role="img"', 'aria-label="The Dude in gold"')
   end
 
   it 'is the back cover page' do

@@ -2,7 +2,8 @@ require_relative 'unit'
 
 module Book
   class Title
-    def initialize(edition)
+    def initialize(name, edition)
+      @name = name
       @edition = edition
     end
 
@@ -16,7 +17,7 @@ module Book
 
     def html
       <<~HTML
-        <h1>Patterns that evolve agents</h1>
+        <h1>#{@name.title}</h1>
         <p>a living book</p>
         <p>Edition #{@edition}</p>
       HTML
