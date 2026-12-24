@@ -30,6 +30,19 @@ Feature: Rm takes silos out, and -rm brings them back
       | rm 7f1a2b01 |
       | --bg --name otter --resume 7f1a2b01-1000-4000-8000-000000001000 |
 
+  Scenario: -rm of a live silo with a parked row launches nothing
+    * > dude silo otter rm
+      | removed: otter |
+      | exit 0 |
+    * the claude job "7f1a2b01" named "otter" with session "7f1a2b01-1000-4000-8000-000000001000" is live
+    * the parked silo "otter" is in off.json with id "7f1a2b01-1000-4000-8000-000000001000"
+    * > dude silo otter -rm
+      | back: otter |
+      | exit 0 |
+    * these claude calls were made
+      | stop 7f1a2b01 |
+      | rm 7f1a2b01 |
+
   Scenario: A silo that does not stop fails and shows struck
     * > dude silo gull rm
       | failed: |

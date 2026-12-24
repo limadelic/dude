@@ -47,6 +47,12 @@ Then(/^the off\.json has the silo "([^"]+)"$/) do |name|
   raise "no #{name} in off.json" unless JSON.parse(File.read(path)).key?(name)
 end
 
+Then(/^the off\.json has no silo "([^"]+)"$/) do |name|
+  path = File.join(@home, '.claude', 'dude', 'off.json')
+  rows = File.exist?(path) ? JSON.parse(File.read(path)) : {}
+  raise "#{name} is in off.json" if rows.key?(name)
+end
+
 Given(/^the transcript of session "([^"]+)" exists$/) do |id|
   touch_transcript(id)
 end

@@ -245,15 +245,17 @@ describe Dude::Helpers::RetireCommand do
       )
     end
 
-    context 'when the silo has a parked row' do
+    context 'when the silo is live and has a parked row' do
+      let(:wake) { Object.new }
+
       before do
-        mock(Dude::Silo::Unpark).new('otter') { unpark }
-        mock(unpark).call { true }
+        stub(Dude::Silo::Wake).new('otter', 'o1', '/fixture/plum') { wake }
+        mock(wake).call { false }
+        dont_allow(Dude::Silo::Unpark).new
       end
 
-      it 'unmarks the silo and resumes it from the parked row' do
+      it 'wakes it through Wake only, never from the parked row' do
         expect { sut.restore }.to output("back: otter\n").to_stdout
-        expect(calls).to eq([[:mark, 'otter']])
       end
     end
 

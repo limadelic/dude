@@ -58,6 +58,15 @@ describe Dude::Silo::Wake do
     end
   end
 
+  context 'when the session is live and has a parked row' do
+    let(:live) { [row] }
+
+    it 'forgets the parked row and returns false' do
+      mock(parked).forget('robin')
+      expect(sut.call).to be false
+    end
+  end
+
   context 'when the session is not live and has no folder' do
     let(:folder) { nil }
 

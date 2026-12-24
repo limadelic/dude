@@ -16,7 +16,7 @@ module Dude
       end
 
       def call
-        return false if live?
+        return on_already if live?
 
         row = stopped
         return respawn(row) if row
@@ -25,6 +25,11 @@ module Dude
       end
 
       private
+
+      def on_already
+        @parked.forget(@name)
+        false
+      end
 
       def live?
         agents.rows.any? { |row| row['name'] == @name || by_id?(row) }

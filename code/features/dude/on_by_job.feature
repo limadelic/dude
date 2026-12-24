@@ -21,6 +21,7 @@ Feature: On finds a dude by its job, its session or its name before it resumes
       | heron is on already |
       | exit 0 |
     * no claude call was made
+    * the off.json has no silo "heron"
 
   Scenario: An off job under a changed session id is respawned by its job id
     Given the claude job "7f1a2b23" named "wren" with session "7f1a2b23-2000-4000-8000-000000002099" is off
