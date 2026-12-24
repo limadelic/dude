@@ -88,13 +88,28 @@ end
 
 HOME_ROSTERS = %w[
   folders linked stops checked moving retired switched sorting renaming locals
-  roled whoami named byname freenew
+  roled whoami named byname freenew oldroster bothroster
 ]
 
 Given(/^the dude folder is not there$/) do
   raise 'no @roster tag: refusing to run on the real home' unless @home
 
-  FileUtils.mv(File.join(@home, 'dude'), File.join(@home, 'dude.away'))
+  path = File.join(@home, 'dude')
+  FileUtils.mv(path, File.join(@home, 'dude.away')) if File.exist?(path)
+end
+
+Given(/^the roster is not there$/) do
+  raise 'no @roster tag: refusing to run on the real home' unless @home
+
+  path = File.join(@home, '.claude', 'dude', 'roster.json')
+  FileUtils.mv(path, "#{path}.away")
+end
+
+Then(/^the (?:folder|file) "([^"]+)" is not in the home$/) do |name|
+  raise 'no @roster tag: refusing to read the real home' unless @home
+
+  path = File.join(@home, name)
+  raise "Expected no #{name} in #{@home}" if File.exist?(path)
 end
 
 Given(
@@ -128,7 +143,7 @@ end
 Given(
   /^the roster also has the silo "([^"]+)" in dom "([^"]+)" with id "([^"]+)"$/
 ) do |name, dom, id|
-  path = File.join(@home, 'dude/silos/silo/.claude/skills/silo/silos.json')
+  path = File.join(@home, RosterRowCheck::ROSTER)
   data = JSON.parse(File.read(path))
   row = { 'id' => id, 'emoji' => '🪨', 'dom' => dom, 'type' => 'solo' }
   data['silos'][name] = row
@@ -161,6 +176,10 @@ end
 
 Then(/^the roster row of "([^"]+)" is$/) do |name, table|
   roster_row_check(name, table)
+end
+
+Then(/^the old roster row of "([^"]+)" is$/) do |name, table|
+  roster_row_check(name, table, RosterRowCheck::OLD_ROSTER)
 end
 
 Then(/^there is no roster row of "([^"]+)"$/) do |name|
