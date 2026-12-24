@@ -1,24 +1,29 @@
 require_relative 'local/section'
 require_relative 'local/session'
-require_relative 'local/text'
 
 module Dude
   class Global
     FILE = 'CLAUDE.md'
-    FENCE = /\A\s*(```|~~~)/
+    FENCE = /\A\s*(`{3,}|~{3,})/
     Heading = Struct.new(:at, :level, :title)
 
     def run(words)
       path = File.join(Local::Session.home, FILE)
       abort 'no global CLAUDE.md' unless File.file?(path)
 
-      lines = Local::Text.read(path).lines
+      lines = read(path)
       return print(lines.join) if words.empty?
 
       puts section(lines, words.join(' '))
     end
 
     private
+
+    def read(path)
+      File.binread(path).lines
+    rescue SystemCallError
+      abort 'cannot read the global CLAUDE.md'
+    end
 
     def section(lines, query)
       heads = headings(lines)
@@ -42,14 +47,25 @@ module Dude
     end
 
     def headings(lines)
-      fenced = false
+      fence = nil
       lines.each_with_index.filter_map do |line, at|
-        fenced = !fenced if FENCE.match?(line)
-        heading(line, at) unless fenced || FENCE.match?(line)
+        open, fence = fence, next_fence(line, fence)
+        heading(line, at) unless open || fence
       end
     end
 
-    def heading(line, at)
+    def next_fence(line, fence)
+      return line[FENCE, 1] unless fence
+
+      closes?(line, fence) ? nil : fence
+    end
+
+    def closes?(line, fence)
+      line.strip.match?(/\A#{fence[0]}{#{fence.size},}\z/)
+    end
+
+    def heading(raw, at)
+      line = raw.dup.force_encoding('UTF-8').scrub
       return unless Local::Section.heading?(line)
 
       Heading.new(at, line[/\A#+/].size, line.sub(/\A#+/, '').strip)

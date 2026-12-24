@@ -141,16 +141,24 @@ Feature: Global prints the global CLAUDE.md, or one section of it
       | no global CLAUDE.md | |
       | exit 1 | |
 
-  Scenario: A bad byte is cut out and the rest prints word for word
-    * the global CLAUDE.md has a bad byte
-    * > dude global bad
-    * the screen shows
-      """
-      # Bad
+Scenario: A bad byte prints as it is in the file, whole, in a section and with LANG=C
+  * the global CLAUDE.md has a bad byte
+  * > dude global
+  * the output is the global CLAUDE.md bytes
+  * > dude global bad
+  * the output is the global CLAUDE.md bytes before "# Other"
+  * the locale is C
+  * > dude global
+  * the output is the global CLAUDE.md bytes
+  * > dude global bad
+  * the output is the global CLAUDE.md bytes before "# Other"
+  * the exit is 0
 
-      Bad byte: � here.
-      """
-    * the exit is 0
+Scenario: A file that cannot be read says so and exits 1
+  * the global CLAUDE.md cannot be read
+  * > dude global
+    | cannot read the global CLAUDE.md | |
+    | exit 1 | |
 
   Scenario: The file prints the same with no locale set
     * the locale is unset
@@ -197,6 +205,29 @@ Feature: Global prints the global CLAUDE.md, or one section of it
     * > dude global not a heading
       | no section named not a heading | |
       | exit 1 | |
+
+Scenario: A fence closes only with its own mark
+  * the global CLAUDE.md is
+    """
+    # Fenced
+
+    ```
+    ~~~
+    # not a heading
+    ```
+
+    # After
+
+    - later
+    """
+  * > dude global after
+  * the screen shows
+    """
+    # After
+
+    - later
+    """
+  * the exit is 0
 
   Scenario: Global never changes the file
     * the global CLAUDE.md is saved

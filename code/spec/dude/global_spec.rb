@@ -136,10 +136,51 @@ describe Dude::Global do
       end
     end
 
-    it 'replaces a bad byte and keeps the rest' do
-      File.binwrite(file, "# Bad\n\nBad byte: \xFF here.\n".b)
-      expected = "# Bad\n\nBad byte: \uFFFD here.\n"
-      expect { sut.run(['bad']) }.to output(expected).to_stdout
+    it 'prints a bad byte as it is in the file' do
+      bytes = "# Bad\n\nBad byte: \xFF here.\n".b
+      File.binwrite(file, bytes)
+      expect(bytes_of { sut.run(['bad']) }).to eq bytes
     end
+
+    it 'says it cannot read a file it cannot open' do
+      File.chmod(0, file)
+      failure([]) do |message|
+        expect(message).to eq 'cannot read the global CLAUDE.md'
+      end
+    end
+
+    it 'closes a fence only with the same mark' do
+      File.write(file, "```\n~~~\n```\n\n# After\n\n- later\n")
+      expect { sut.run(['after']) }.to output("# After\n\n- later\n").to_stdout
+    end
+
+    it 'closes a fence only with a mark as long as its opening' do
+      File.write(file, <<~MD)
+        ````
+        ```
+        # not a heading
+        ````
+
+        # After
+
+        - later
+      MD
+      expect { sut.run(['after']) }.to output("# After\n\n- later\n").to_stdout
+    end
+
+    it 'does not close a fence with a line that has text after the mark' do
+      File.write(file, "```\n```ruby\n# not a heading\n```\n")
+      failure(['not', 'a', 'heading']) do |message|
+        expect(message).to eq 'no section named not a heading'
+      end
+    end
+  end
+
+  def bytes_of
+    original, $stdout = $stdout, StringIO.new
+    yield
+    $stdout.string.b
+  ensure
+    $stdout = original
   end
 end
