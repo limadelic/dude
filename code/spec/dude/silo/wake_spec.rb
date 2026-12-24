@@ -67,6 +67,26 @@ describe Dude::Silo::Wake do
     end
   end
 
+  context 'when the session is live and its parked row has keys' do
+    let(:live) { [row] }
+    let(:keep) { Object.new }
+    let(:parked_row) { { 'id' => '5e6f7a8b', 'color' => 'green' } }
+
+    before do
+      stub(Dir).home { '/fixture' }
+      stub(parked).read { { 'robin' => parked_row } }
+      stub(keep).restore
+    end
+
+    it 'restores the keys into the live job, then forgets the row' do
+      mock(Dude::Silo::JobKeep)
+        .new('/fixture/.claude/jobs/1a2b3c4d/state.json') { keep }
+      mock(keep).restore(parked_row)
+      mock(parked).forget('robin')
+      expect(sut.call).to be false
+    end
+  end
+
   context 'when the session is not live and has no folder' do
     let(:folder) { nil }
 

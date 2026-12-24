@@ -17,6 +17,9 @@ Feature: On finds a dude by its job, its session or its name before it resumes
 
   Scenario: A live dude with a row in off.json is on already
     Given the parked silo "heron" is in off.json with id "7f1a2b21-2000-4000-8000-000000002002"
+    * the job "7f1a2b21" of session "7f1a2b21-2000-4000-8000-000000002002" has these keys
+      | key  | value |
+      | name | heron |
     * > dude silo heron on
       | heron is on already |
       | exit 0 |

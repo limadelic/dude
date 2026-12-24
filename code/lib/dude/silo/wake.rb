@@ -1,6 +1,7 @@
 require_relative 'claude'
 require_relative 'job_id'
 require_relative 'parked'
+require_relative 'restore'
 require_relative 'transcript_file'
 require_relative 'unpark'
 require_relative '../loops/agents'
@@ -16,7 +17,8 @@ module Dude
       end
 
       def call
-        return on_already if live?
+        live = live_row
+        return on_already(live) if live
 
         row = stopped
         return respawn(row) if row
@@ -26,13 +28,13 @@ module Dude
 
       private
 
-      def on_already
-        @parked.forget(@name)
+      def on_already(row)
+        Restore.new(@name, row['id'], @parked).call
         false
       end
 
-      def live?
-        agents.rows.any? { |row| row['name'] == @name || by_id?(row) }
+      def live_row
+        agents.rows.find { |row| row['name'] == @name || by_id?(row) }
       end
 
       def stopped

@@ -45,6 +45,9 @@ Feature: Rm takes silos out, and -rm brings them back
       | removed: otter |
       | exit 0 |
     * the claude job "7f1a2b01" named "otter" with session "7f1a2b01-1000-4000-8000-000000001000" is live
+    * the job "7f1a2b01" of session "7f1a2b01-1000-4000-8000-000000001000" has these keys
+      | key  | value |
+      | name | otter |
     * the parked silo "otter" is in off.json with id "7f1a2b01-1000-4000-8000-000000001000"
     * > dude silo otter -rm
       | back: otter |
