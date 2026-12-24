@@ -1,8 +1,8 @@
 require_relative 'sentence'
 
 module Dude
-  class OnName
-    ON = 'on'
+  class SwitchName
+    WORDS = %w[on off]
 
     def self.rewrite(args, roster, commands) = new(args, roster, commands).call
 
@@ -14,26 +14,28 @@ module Dude
     end
 
     def call
-      group = on_group
+      group, word = switch_group
       return @args if command? || !group || dude_set?(group)
 
       name = named(group)
-      name ? ['silo', *name.split(' '), ON] : @args
+      name ? ['silo', *name.split(' '), word] : @args
     end
 
     private
 
     def command?
       word = @words.first
-      @commands.include?(word) && !@roster.key?(word)
+      @commands.include?(word) && !@roster.key?(word) && !WORDS.include?(word)
     end
 
-    def on_group
-      at = @words.index(ON)
+    def switch_group
+      at = @words.index { |word| WORDS.include?(word) }
       return unless at
 
       before, after = @words.take(at), @words.drop(at + 1)
-      [before, after].find(&:any?) if [before, after].one?(&:any?)
+      return unless [before, after].one?(&:any?)
+
+      [[before, after].find(&:any?), @words[at]]
     end
 
     def dude_set?(group)

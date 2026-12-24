@@ -1,5 +1,5 @@
 require_relative '../sentence'
-require_relative '../on_name'
+require_relative '../switch_name'
 require_relative 'sentence_command'
 require_relative 'usage'
 
@@ -10,7 +10,7 @@ module Dude
 
       def start(args = ARGV, config = {})
         roster = Dude::Helpers.registry.roster
-        args = Dude::OnName.rewrite(args, roster, commands.keys)
+        args = Dude::SwitchName.rewrite(args, roster, commands.keys)
         return super unless Dude::Sentence.starts?(args)
 
         SentenceCommand.new(args, Dude::Helpers.registry).call

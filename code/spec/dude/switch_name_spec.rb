@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
-require_relative '../../lib/dude/on_name'
+require_relative '../../lib/dude/switch_name'
 
-describe Dude::OnName do
+describe Dude::SwitchName do
   let(:roster) do
     {
       'eli' => {}, 'silo ⑂ local' => {}, 'elle' => { 'dom' => 'plum' },
@@ -19,7 +19,8 @@ describe Dude::OnName do
     ['benito', 'on'] => %w[silo elita.benito on],
     ['silo', 'elle', 'on'] => ['silo', 'elle', 'on'],
     ['tell', 'bob', 'on'] => ['tell', 'bob', 'on'],
-    ['off', 'eli'] => ['off', 'eli'],
+    ['off', 'eli'] => %w[silo eli off],
+    ['benito', 'off'] => %w[silo elita.benito off],
     ['silo', 'gecko', 'off'] => ['silo', 'gecko', 'off']
   }.each do |args, expected|
     context "when the args are #{args.join(' ')}" do
