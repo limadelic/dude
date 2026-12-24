@@ -18,10 +18,15 @@ module DudeGrammar
 
   def roster_setup(name)
     @home = Dir.mktmpdir('home', DudeGrammar.run_root)
-    FileUtils.cp_r(File.join(FIXTURES, name, '.'), @home)
+    copy_fixture(name)
     @bin = Dir.mktmpdir('bin', DudeGrammar.run_root)
     write_claude_stub(name)
     write_zshrc
+  end
+
+  def copy_fixture(name)
+    dir = File.join(FIXTURES, name)
+    FileUtils.cp_r(File.join(dir, '.'), @home) if File.directory?(dir)
   end
 
   def write_zshrc(folders = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')])
