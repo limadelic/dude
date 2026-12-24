@@ -263,6 +263,20 @@ describe Dude::StatusLine::Dudes do
       end
     end
 
+    context 'with a stored base above the usage' do
+      let(:home_status) { { 'base' => { 'sid' => 98, 'other' => 10 } } }
+      let(:context_pct) { 38 }
+
+      it 'returns the current usage as the base' do
+        expect(sut.tick).to eq(38)
+      end
+
+      it 'stores the current usage and keeps the other bases' do
+        sut.tick
+        expect(saved_base).to eq('sid' => 38, 'other' => 10)
+      end
+    end
+
     context 'with the base of another session in the file' do
       let(:home_status) { { 'base' => { 'other' => 10 } } }
 

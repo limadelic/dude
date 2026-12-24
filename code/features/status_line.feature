@@ -17,6 +17,13 @@ Feature: Status line
     And 90% context usage
     Then the "Context" section shows "🧠 █▓▓▓▓▓▓▓░" in red
 
+  Scenario: Context bar grows from a base that was stale
+    Given a context base of 98%
+    And 38% context usage
+    Then the "Context" section shows "🧠 ███░░░░░░" in yellow
+    Given 61% context usage
+    Then the "Context" section shows "🧠 ███▓▓░░░░" in yellow
+
   Scenario Outline: A new context drops the base of the session
     Given a context base of 10%
     And another session has a context base of 50%

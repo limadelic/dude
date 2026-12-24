@@ -32,10 +32,16 @@ module Dude
       def base
         status = StatusFile.load(StatusFile.home)
         bases = status['base'].is_a?(Hash) ? status['base'] : {}
-        return bases[session_id] if bases.key?(session_id)
+        return bases[session_id] if kept_base?(bases)
         return 0 if @context_percentage.zero?
 
         store_base(status, bases)
+      end
+
+      def kept_base?(bases)
+        return false unless bases.key?(session_id)
+
+        @context_percentage.zero? || bases[session_id] <= @context_percentage
       end
 
       def store_base(status, bases)
