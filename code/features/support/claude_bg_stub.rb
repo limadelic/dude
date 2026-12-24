@@ -22,7 +22,7 @@ module ClaudeBgStub
           flags << args.shift if valued.include?(arg)
         end
       end
-      name = flags[flags.index('--name') + 1]
+      name = ARGV.each_cons(2).to_h['--name'].to_s
       cwd = Dir.pwd
       job = File.join(home, '.claude', 'jobs', '1a2b3c4d')
       dir = File.join(home, '.claude', 'projects', cwd.tr('/.', '--'))

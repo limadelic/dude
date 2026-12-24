@@ -171,7 +171,8 @@ Then(/^no silo got a message$/) do
 end
 
 Then(/^these claude calls were made$/) do |table|
-  expected = table.raw.map { |line, *| "#{line}\n" }.join
+  lines = table.raw.map { |line, *| "#{line}\n" }
+  expected = lines.join.gsub('$HOME', File.realpath(@home))
   log = File.join(@bin, 'claude.log')
   actual = File.exist?(log) ? File.read(log) : ''
   raise "claude calls were #{actual.inspect}" unless actual == expected
