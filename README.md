@@ -1,5 +1,13 @@
 # dude
 
+<a href="https://github.com/orgs/limadelic/projects/1"><img align="left" alt="board" src="https://img.shields.io/badge/board-dude-blue?logo=github"></a>
+
+<!-- badges-start -->
+
+[![cukes](https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Fdude%2Fwip%2Fcukes%2Fbadge.json&cacheSeconds=60)](https://limadelic.github.io/dude/wip/cukes/report.html)
+
+<!-- badges-end -->
+
 A dude is a Claude Code session with a name and one job. You close it, you open it tomorrow, and the dude is still there.
 
 `dude` is the command that makes them, lists them and turns them on and off.
