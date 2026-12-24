@@ -59,7 +59,12 @@ describe Dude::Silo::Park do
     stub(Dude::Job::Find).new('sessionId', session) { finder }
     stub(finder).call { found }
     stub(JSON).load_file(state_path) { state_file }
+    stub(File).exist?(order_path) { orders.key?(order_path) }
+    stub(File).read(order_path) { orders.fetch(order_path) }
   end
+
+  let(:orders) { {} }
+  let(:order_path) { '/fixture/.claude/jobs/1a2b3c4d/order' }
 
   let(:finder) { Object.new }
   let(:found) { nil }
@@ -84,6 +89,29 @@ describe Dude::Silo::Park do
             '--add-dir', cwd, '--settings', '{"env":{}}',
             '--model', 'opus', '--dangerously-skip-permissions'
           ]
+        }
+      )
+    end
+  end
+
+  context 'when the job has a color, a label, an origin and an order' do
+    let(:found) { state_path }
+    let(:state_file) do
+      {
+        'color' => 'green', 'cwd' => '/made/label',
+        'originCwd' => '/made/origin', 'respawnFlags' => []
+      }
+    end
+
+    before { orders[order_path] = '6' }
+
+    it 'saves them in the row, the label apart from the folder' do
+      sut.call
+      expect(parked.read).to eq(
+        'robin' => {
+          'id' => session, 'cwd' => cwd, 'flags' => [],
+          'color' => 'green', 'label' => '/made/label',
+          'originCwd' => '/made/origin', 'order' => '6'
         }
       )
     end

@@ -19,9 +19,11 @@ describe Dude::Silo::Revive do
   let(:looks) { [] }
   let(:live_look) { 3 }
   let(:all_rows) { [{ 'id' => job, 'state' => 'idle' }] }
+  let(:rows) { {} }
 
   before do
     stub(parked).forget
+    stub(parked).read { rows }
     stub(agents).rows do |*flags|
       next all_rows if flags.any?
 
@@ -35,6 +37,24 @@ describe Dude::Silo::Revive do
       mock(parked).forget('robin')
       expect(sut.call).to eq({})
       expect(looks.size).to eq(3)
+    end
+  end
+
+  context 'when the parked row has keys and the session comes up' do
+    let(:rows) { { 'robin' => { 'id' => job, 'color' => 'green' } } }
+    let(:keep) { Object.new }
+    let(:state_path) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
+
+    before do
+      stub(Dir).home { '/fixture' }
+      stub(keep).restore
+    end
+
+    it 'restores the keys into the new job, then forgets the row' do
+      mock(Dude::Silo::JobKeep).new(state_path) { keep }
+      mock(keep).restore({ 'id' => job, 'color' => 'green' })
+      mock(parked).forget('robin')
+      expect(sut.call).to eq({})
     end
   end
 

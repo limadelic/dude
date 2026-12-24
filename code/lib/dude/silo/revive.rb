@@ -1,4 +1,5 @@
 require_relative '../loops/agents'
+require_relative 'job_keep'
 require_relative 'parked'
 
 module Dude
@@ -22,7 +23,8 @@ module Dude
         return {} if @launches.empty?
 
         waiting = poll(@launches, @clock.call + LIMIT)
-        (@launches.keys - waiting.keys).each { |name| @parked.forget(name) }
+        gone = @launches.keys - waiting.keys
+        gone.each { |name| revive(name, @launches[name]) }
         waiting.to_h { |name, job| [name, state(job)] }
       end
 
@@ -39,6 +41,16 @@ module Dude
       def look(waiting)
         live = @agents.rows.select { |row| row['pid'] }.map { |row| row['id'] }
         waiting.reject { |_name, job| live.include?(job) }
+      end
+
+      def revive(name, job)
+        row = @parked.read[name]
+        JobKeep.new(state_path(job)).restore(row) if row
+        @parked.forget(name)
+      end
+
+      def state_path(job)
+        File.join(Dir.home, '.claude', 'jobs', job, 'state.json')
       end
 
       def state(job)

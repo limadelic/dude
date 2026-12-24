@@ -70,3 +70,33 @@ end
 Given(/^the transcript of session "([^"]+)" exists$/) do |id|
   touch_transcript(id)
 end
+
+Given(
+  /^the job "([^"]+)" of session "([^"]+)" has these keys$/
+) do |id, session, table|
+  dir = File.join(@home, '.claude', 'jobs', id)
+  FileUtils.mkdir_p(dir)
+  state = { 'sessionId' => session, 'name' => 'otter' }
+  table.hashes.each do |row|
+    if row['key'] == 'order'
+      File.write(File.join(dir, 'order'), row['value'])
+    else
+      state[row['key']] = row['value']
+    end
+  end
+  File.write(File.join(dir, 'state.json'), JSON.generate(state))
+end
+
+Then(/^the job "([^"]+)" has these keys$/) do |id, table|
+  dir = File.join(@home, '.claude', 'jobs', id)
+  state = JSON.parse(File.read(File.join(dir, 'state.json')))
+  table.hashes.each do |row|
+    order = File.join(dir, 'order')
+    actual = state[row['key']]
+    actual = (File.read(order) if File.exist?(order)) if row['key'] == 'order'
+    expected = row['value'] == 'none' ? nil : row['value']
+    next if actual == expected
+
+    raise "#{row['key']} is #{actual.inspect}, not #{expected.inspect}"
+  end
+end

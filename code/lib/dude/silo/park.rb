@@ -1,6 +1,7 @@
 require 'json'
 require_relative '../job/find'
 require_relative 'claude'
+require_relative 'job_keep'
 require_relative 'parked'
 require_relative 'stop'
 
@@ -17,7 +18,7 @@ module Dude
         row = live
         return unless row
 
-        park(row, job_state(row), &announce)
+        park(row, job_path(row), &announce)
       end
 
       private
@@ -32,9 +33,8 @@ module Dude
         end
       end
 
-      def job_state(row)
-        path = Job::Find.new('sessionId', row['sessionId']).call
-        path && JSON.load_file(path)
+      def job_path(row)
+        Job::Find.new('sessionId', row['sessionId']).call
       end
 
       def busy?(row, job)
@@ -46,11 +46,22 @@ module Dude
         kinds.to_a.include?('local_agent')
       end
 
-      def park(row, job)
+      def park(row, path, &announce)
+        job = path && JSON.load_file(path)
         check(row, job)
         yield if block_given?
-        @parked.save(@name, row['sessionId'], row['cwd'], flags(job))
+        save(row, job, path)
         remove(row)
+      end
+
+      def save(row, job, path)
+        @parked.save(
+          @name, row['sessionId'], row['cwd'], flags(job), keep(path, job)
+        )
+      end
+
+      def keep(path, job)
+        path ? JobKeep.new(path).snapshot(job) : {}
       end
 
       def check(row, job)

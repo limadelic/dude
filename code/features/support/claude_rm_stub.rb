@@ -3,8 +3,12 @@ module ClaudeRmStub
     <<~RUBY
       #!#{RbConfig.ruby}
       require 'json'
+      require 'fileutils'
+      require 'tmpdir'
 
       id = ARGV[1]
+      job = File.join(ENV.fetch('HOME'), '.claude', 'jobs', id)
+      Dir.mktmpdir('gone', '#{@bin}') { |gone| FileUtils.mv(job, gone) } if File.directory?(job)
       %w[live.json all.json].each do |file|
         path = File.join('#{@bin}', file)
         rows = JSON.parse(File.read(path))
