@@ -36,12 +36,12 @@ module Dude
 
       def live_row
         agents.rows.find { |row| row['name'] == @name } ||
-          JobRow.find(agents.rows, @session)
+          JobRow.find(agents.rows, @session, @name)
       end
 
       def stopped
         rows = agents.rows('--all').select { |row| row['id'] }
-        JobRow.find(rows, @session) || by_name(rows)
+        JobRow.find(rows, @session, @name) || by_name(rows)
       end
 
       def by_name(rows)

@@ -161,3 +161,19 @@ Given(
   File.write(File.join(dir, 'state.json'), JSON.generate(state))
   touch_transcript(resumed)
 end
+
+Given(
+  /^the claude job "([^"]+)" named "([^"]+)" with no session is (\w+)$/
+) do |id, name, state|
+  live = state == 'live'
+  row = claude_job(id, name, nil, live)
+  put_claude_job('all.json', row, true)
+  put_claude_job('live.json', row, live)
+end
+
+Given(/^a session named "([^"]+)" with id "([^"]+)"$/) do |name, id|
+  dir = File.join(@home, '.claude', 'sessions')
+  FileUtils.mkdir_p(dir)
+  data = { 'name' => name, 'sessionId' => id }
+  File.write(File.join(dir, "#{id}.json"), JSON.generate(data))
+end

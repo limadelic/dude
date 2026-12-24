@@ -15,6 +15,7 @@ module Dude
 
       def call
         names = Selection.new(@words, @registry).all_names
+        names.each { |name| refuse_many(name) }
         mine, others = names.map { |name| target(name) }
           .partition { |silo| silo.id == ENV['CLAUDE_CODE_SESSION_ID'] }
         others + mine
@@ -35,16 +36,21 @@ module Dude
       def live_of(name)
         rows = agents.select { |agent| agent['name'] == name }
         running = rows.reject { |agent| agent['state'] == 'stopped' }
-        abort "failed: more than one dude named #{name}" if running.size > 1
-
         running.first || rows.first
+      end
+
+      def refuse_many(name)
+        running = agents.count do |agent|
+          agent['name'] == name && agent['state'] != 'stopped'
+        end
+        abort "failed: more than one dude named #{name}" if running > 1
       end
 
       def current(name, id)
         live = agents.find do |agent|
           agent['name'] == name && agent['state'] != 'stopped'
         end
-        live ? live['sessionId'] : id
+        live ? live['sessionId'] || id : id
       end
 
       def parked(name)

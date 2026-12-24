@@ -11,7 +11,7 @@ module Dude
   module Silo
     class Park < Stop
       def initialize(name, session, parked = Parked.new)
-        super(session)
+        super(name, session)
         @name = name
         @parked = parked
       end
@@ -33,7 +33,7 @@ module Dude
         stopped = Loops::Agents.new.rows('--all').select do |row|
           row['state'] == 'stopped'
         end
-        JobRow.find(stopped, @session)
+        JobRow.find(stopped, @session, @name)
       end
 
       def job_path(row)

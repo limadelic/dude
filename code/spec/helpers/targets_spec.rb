@@ -119,5 +119,42 @@ describe Dude::Helpers::Targets do
         expect(sut.call).to eq([])
       end
     end
+    context 'when two running sessions have the name of a roster row' do
+      let(:agent_rows) do
+        [
+          {
+            'name' => 'wren', 'id' => 'w1',
+            'sessionId' => 'w9', 'state' => 'idle'
+          },
+          {
+            'name' => 'wren', 'id' => 'w2',
+            'sessionId' => 'w8', 'state' => 'idle'
+          }
+        ]
+      end
+
+      it 'refuses the name' do
+        expect { sut.call }.to raise_error(
+          SystemExit, 'failed: more than one dude named wren'
+        )
+      end
+    end
+
+    context 'when the live session of a roster row has no session id' do
+      let(:agent_rows) do
+        [
+          {
+            'name' => 'wren', 'id' => 'w1',
+            'sessionId' => nil, 'state' => 'idle'
+          }
+        ]
+      end
+
+      it 'gives the roster id' do
+        expect(sut.call).to eq(
+          [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')]
+        )
+      end
+    end
   end
 end

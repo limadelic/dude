@@ -5,7 +5,8 @@ require_relative '../loops/agents'
 module Dude
   module Silo
     class Stop
-      def initialize(session)
+      def initialize(name, session)
+        @name = name
         @session = session
       end
 
@@ -21,7 +22,7 @@ module Dude
       private
 
       def live
-        JobRow.find(Loops::Agents.new.rows, @session)
+        JobRow.find(Loops::Agents.new.rows, @session, @name)
       end
     end
   end

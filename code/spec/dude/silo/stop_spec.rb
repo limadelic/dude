@@ -4,7 +4,7 @@ require_relative '../../../lib/dude/silo/stop'
 describe Dude::Silo::Stop do
   include RR::DSL
 
-  let(:sut) { described_class.new(session) }
+  let(:sut) { described_class.new('robin', session) }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:job) { '1a2b3c4d' }
   let(:cwd) { '/fixture/dom/robin' }
