@@ -72,12 +72,61 @@ describe Dude::Silo::Parked do
   end
 
   describe '#rename' do
+    let(:home) { '/fixture/fig/.claude/silos/fig' }
+    let(:target) { '/fixture/fig/.claude/silos/wren' }
+    let(:homes) { { home => target } }
+    let(:agents) { { 'fig' => 'wren' } }
+
     before { files[path] = JSON.generate('fig' => fig, 'oak' => oak) }
 
     it 'changes the key of the renamed row and keeps its id and cwd' do
-      sut.rename('fig' => 'wren')
+      sut.rename({ 'fig' => 'wren' }, {}, {})
 
       expect(sut.read).to eq('wren' => fig, 'oak' => oak)
+    end
+
+    context 'with a row that has flags' do
+      let(:fig) do
+        {
+          'id' => 'f1', 'cwd' => '/fig',
+          'flags' => ['--name', 'fig', '--add-dir', home, '--agent', 'fig']
+        }
+      end
+
+      before { stub(File).identical?(home, home) { true } }
+
+      it 'gives the row the renamed flags' do
+        sut.rename({ 'fig' => 'wren' }, homes, agents)
+
+        expect(sut.read['wren']).to eq(
+          'id' => 'f1', 'cwd' => '/fig',
+          'flags' => ['--name', 'wren', '--add-dir', target, '--agent', 'wren']
+        )
+      end
+    end
+
+    context 'with a row that has no flags' do
+      it 'keeps the row without a flags key' do
+        sut.rename({ 'fig' => 'wren' }, homes, agents)
+
+        expect(sut.read['wren']).to eq(fig)
+        expect(sut.read['wren']).not_to have_key('flags')
+      end
+    end
+
+    context 'with the row of another silo that has flags' do
+      let(:oak) do
+        {
+          'id' => 'o1', 'cwd' => '/oak',
+          'flags' => ['--name', 'oak', '--add-dir', home, '--agent', 'fig']
+        }
+      end
+
+      it 'keeps the row of the other silo' do
+        sut.rename({ 'fig' => 'wren' }, homes, agents)
+
+        expect(sut.read['oak']).to eq(oak)
+      end
     end
 
     context 'when there is no file' do
@@ -85,7 +134,7 @@ describe Dude::Silo::Parked do
 
       it 'writes nothing' do
         dont_allow(File).write
-        sut.rename('fig' => 'wren')
+        sut.rename({ 'fig' => 'wren' }, homes, agents)
       end
     end
   end

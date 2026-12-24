@@ -1,5 +1,6 @@
 require 'json'
 require 'fileutils'
+require_relative 'renamed_flags'
 
 module Dude
   module Silo
@@ -23,13 +24,29 @@ module Dude
         write(read.except(name))
       end
 
-      def rename(names)
+      def rename(names, homes, agents)
         return unless File.exist?(@path)
 
-        write(read.to_h { |name, row| [names.fetch(name, name), row] })
+        rows = read.to_h do |name, row|
+          renamed(name, row, names, homes, agents)
+        end
+        write(rows)
       end
 
       private
+
+      def renamed(name, row, names, homes, agents)
+        return [name, row] unless names.key?(name)
+
+        [names[name], renamed_row(row, names[name], homes, agents)]
+      end
+
+      def renamed_row(row, new, homes, agents)
+        return row unless row.key?('flags')
+
+        flags = RenamedFlags.new(new, homes, agents).call(row['flags'])
+        row.merge('flags' => flags)
+      end
 
       def write(data)
         temp_path = "#{@path}.tmp.#{$$}"

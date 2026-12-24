@@ -58,7 +58,7 @@ describe Dude::Silo::Rename do
     stub(Dude::Silo::Roster).new { writer }
     stub(writer).rename(names, homes) { calls << :roster }
     stub(Dude::Silo::Parked).new { parked }
-    stub(parked).rename(names)
+    stub(parked).rename(names, homes, agents) { calls << :parked }
     stub(session).call
     session_for('o1', 'wren')
     session_for('d1', 'wren ⑂ dew')
@@ -79,6 +79,7 @@ describe Dude::Silo::Rename do
       sut.call
       expect(calls).to eq(
         [
+          :parked,
           [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
           [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
           :roster
@@ -103,10 +104,11 @@ describe Dude::Silo::Rename do
   end
 
   describe '#call' do
-    it 'renames the sessions, then the roster, then the folder' do
+    it 'renames the parked rows first, then the rest' do
       sut.call
       expect(calls).to eq(
         [
+          :parked,
           [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
           [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
           :roster, :folder
@@ -114,8 +116,8 @@ describe Dude::Silo::Rename do
       )
     end
 
-    it 'renames the parked rows of the silos and forks' do
-      mock(parked).rename(names)
+    it 'renames the parked rows of the silos and forks with homes and agents' do
+      mock(parked).rename(names, homes, agents) { calls << :parked }
       sut.call
     end
 
@@ -137,7 +139,7 @@ describe Dude::Silo::Rename do
       it 'renames only that fork, with the home of its parent' do
         sut.call
         expect(calls).to eq(
-          [[:session, 'd1', 'otter ⑂ fog'], :roster, :folder]
+          [:parked, [:session, 'd1', 'otter ⑂ fog'], :roster, :folder]
         )
       end
     end
@@ -158,6 +160,7 @@ describe Dude::Silo::Rename do
         sut.call
         expect(calls).to eq(
           [
+            :parked,
             [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
             [:session, 'h1', 'wren ⑂ heron'], [:session, 'p1', 'plum'],
             [:session, 'c1', 'wren ⑂ crow'], :roster, :folder
@@ -283,6 +286,7 @@ describe Dude::Silo::Rename do
         expect { sut.call }.not_to raise_error
         expect(calls).to eq(
           [
+            :parked,
             [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
             [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
             :roster, :folder
@@ -303,7 +307,7 @@ describe Dude::Silo::Rename do
       sut.call
       expect(calls).to eq(
         [
-          :homes, :agents, :homes, :agents,
+          :homes, :agents, :homes, :agents, :parked, :homes, :agents,
           [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
           [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
           :roster, :folder
@@ -321,6 +325,7 @@ describe Dude::Silo::Rename do
         sut.call
         expect(calls).to eq(
           [
+            :parked,
             [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
             [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
             :roster, :folder
@@ -341,6 +346,7 @@ describe Dude::Silo::Rename do
         sut.call
         expect(calls).to eq(
           [
+            :parked,
             [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
             [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
             [:session, 'f1', 'wren ⑂ fog'], :roster, :folder

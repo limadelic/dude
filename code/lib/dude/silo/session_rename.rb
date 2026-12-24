@@ -1,6 +1,7 @@
 require 'json'
 require_relative '../job/state_file'
 require_relative '../job/find'
+require_relative 'renamed_flags'
 
 module Dude
   module Silo
@@ -8,8 +9,7 @@ module Dude
       def initialize(id, new, homes, agents)
         @id = id
         @new = new
-        @homes = homes
-        @agents = agents
+        @flags = RenamedFlags.new(new, homes, agents)
       end
 
       def call
@@ -30,30 +30,7 @@ module Dude
         return name_fields unless json.key?('respawnFlags')
 
         flags = json['respawnFlags']
-        name_fields.merge('respawnFlags' => renamed_flags(flags))
-      end
-
-      def renamed_flags(flags)
-        ['', *flags].each_cons(2).map do |previous, flag|
-          renamed(previous, flag)
-        end
-      end
-
-      def renamed(previous, flag)
-        return @new if previous == '--name'
-        return agent(flag) if previous == '--agent'
-        return new_home(flag) if previous == '--add-dir'
-
-        flag
-      end
-
-      def new_home(path)
-        old = @homes.keys.find { |home| File.identical?(path, home) }
-        old ? @homes[old] : path
-      end
-
-      def agent(name)
-        @agents.fetch(name, name)
+        name_fields.merge('respawnFlags' => @flags.call(flags))
       end
 
       def rename_sessions
@@ -82,7 +59,7 @@ module Dude
 
       def changed_agent(flags)
         before = agent_before(flags)
-        after = agent(before)
+        after = @flags.agent(before)
         after unless after == before
       end
 

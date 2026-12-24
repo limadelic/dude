@@ -19,8 +19,8 @@ module Dude
 
       def call
         check
+        Parked.new.rename(names, *folder_moves)
         apply(*folder_moves)
-        Parked.new.rename(names)
         puts "#{silo.name} is #{@new} now"
       end
 
