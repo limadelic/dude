@@ -13,7 +13,7 @@ module Dude
     private
 
     def wide?(term)
-      term.minus? || term.kind == 'ls' || term.kind.match?(/\A\*+\z/)
+      term.minus? || term.kind == 'ls' || term.kind.match?(/\A[*?]*\*[*?]*\z/)
     end
   end
 end

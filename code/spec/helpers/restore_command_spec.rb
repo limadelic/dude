@@ -27,3 +27,10 @@ describe Dude::Helpers::RestoreCommand do
     end
   end
 end
+
+describe Dude::Helpers::RestoreCommand, 'when the set is everybody' do
+  it 'refuses it before it brings anything back' do
+    expect { described_class.new(%w[-rm ls], Object.new).call }
+      .to raise_error(SystemExit)
+  end
+end

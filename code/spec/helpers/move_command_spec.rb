@@ -218,3 +218,10 @@ describe Dude::Helpers::MoveCommand do
     end
   end
 end
+
+describe Dude::Helpers::MoveCommand, 'when the set is everybody' do
+  it 'refuses it before it moves anything' do
+    expect { described_class.new(%w[ls mv plum], Object.new).call }
+      .to raise_error(SystemExit)
+  end
+end

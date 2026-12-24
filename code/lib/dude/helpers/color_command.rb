@@ -30,10 +30,15 @@ module Dude
       private
 
       def paint_silos
+        refuse_everybody(@sentence.terms) unless only_unpainted?
         silos = Targets.new(@words, @registry).call
         failed = silos.reject { |silo| paint(silo) }
         Selection.new(@words, @registry).call
         exit 1 if failed.any?
+      end
+
+      def only_unpainted?
+        @sentence.terms.any? { |term| term.minus? && term.kind == 'color' }
       end
 
       def own

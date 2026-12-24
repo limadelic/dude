@@ -119,3 +119,26 @@ describe Dude::Helpers::ColorCommand do
     end
   end
 end
+
+describe Dude::Helpers::ColorCommand, 'when the set is everybody' do
+  it 'refuses it before it paints anything' do
+    expect { described_class.new(%w[ls color green], Object.new).call }
+      .to raise_error(SystemExit)
+  end
+end
+
+describe Dude::Helpers::ColorCommand, 'when the set takes -color' do
+  include RR::DSL
+
+  let(:words) { %w[ls -color color green] }
+  let(:registry) { Object.new }
+
+  before do
+    stub(Dude::Helpers::Targets).new(words, registry) { Struct.new(:call).new([]) }
+    stub(Dude::Helpers::Selection).new(words, registry) { Struct.new(:call).new(nil) }
+  end
+
+  it 'does not refuse the set' do
+    expect { described_class.new(words, registry).call }.not_to raise_error
+  end
+end

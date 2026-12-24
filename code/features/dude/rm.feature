@@ -154,3 +154,22 @@ Feature: Rm takes silos out, and -rm brings them back
       | * rm           |
       | rm *           |
       | ls -*finch* rm |
+
+  Scenario Outline: Restore refuses a set that is everybody and brings nothing back
+    * > dude silo otter rm
+      | removed: otter |
+      | exit 0 |
+    * > dude <words>
+      | failed: set too wide |
+      | exit 1 |
+    * > dude ls silo otter
+      | ~otter |
+
+    Examples:
+      | words           |
+      | -rm ls          |
+      | ls -rm          |
+      | -rm *           |
+      | * -rm           |
+      | ls -*otter* -rm |
+      | ls -color -rm    |

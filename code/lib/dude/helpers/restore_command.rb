@@ -16,6 +16,7 @@ module Dude
       end
 
       def call
+        refuse_everybody(@sentence.terms)
         return usage if @sentence.terms.empty?
 
         RetireCommand.new(@words, @registry).restore

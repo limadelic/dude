@@ -1,3 +1,5 @@
+require_relative '../everybody'
+
 module Dude
   module Helpers
     module Usage
@@ -12,8 +14,8 @@ module Dude
         abort "failed: #{verb} needs a name"
       end
 
-      def too_wide
-        abort 'failed: set too wide'
+      def refuse_everybody(terms)
+        abort 'failed: set too wide' if Dude::Everybody.new(terms).call
       end
     end
   end

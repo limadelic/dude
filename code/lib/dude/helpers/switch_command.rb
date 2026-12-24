@@ -1,4 +1,3 @@
-require_relative '../everybody'
 require_relative '../sentence'
 require_relative '../silo/park'
 require_relative '../silo/start_folder'
@@ -19,13 +18,12 @@ module Dude
       end
 
       def off
-        return too_wide if everybody?
-
+        refuse_everybody(@sentence.terms)
         run { |silo| stop(silo) }
       end
 
       def on
-        return too_wide if everybody?
+        refuse_everybody(@sentence.terms)
 
         targets = Targets.new(@words, @registry).call
         results = Relaunch.new(targets.map { |silo| launch(silo) }).call
@@ -68,8 +66,6 @@ module Dude
 
         "failed: #{value}"
       end
-
-      def everybody? = Dude::Everybody.new(@sentence.terms).call
 
       def caller?(silo) = silo.id == ENV['CLAUDE_CODE_SESSION_ID']
 

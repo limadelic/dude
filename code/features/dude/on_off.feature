@@ -230,6 +230,8 @@ Feature: On and off start and stop silos
       | ls on         |
       | on ls ls      |
       | on *          |
+      | on *?         |
+      | off ?*        |
       | ls on *       |
       | on -forks     |
       | on ls -*finch* |
@@ -237,6 +239,7 @@ Feature: On and off start and stop silos
       | ls off        |
       | off *         |
       | off ls -forks |
+      | ls -color off  |
 
   Scenario: On with no set shows the usage and launches nothing
     * > dude on

@@ -97,3 +97,20 @@ Feature: Dude color paints silos
         | plum.finch ⑂ tern | green |
         | plum.finch | red |
         | fig.finch ⑂ egret | blue |
+
+  Rule: A set that is everybody paints nothing
+
+    Scenario Outline: Color refuses a set that is everybody and paints nothing
+      * > dude <words>
+        | failed: set too wide |
+        | exit 1 |
+      * > dude dom plum
+        | plum.finch | red |
+        | plum.wren | default |
+
+      Examples:
+        | words                   |
+        | ls color green          |
+        | * color green           |
+        | ls -*finch* color green |
+        | ls -forks color green   |

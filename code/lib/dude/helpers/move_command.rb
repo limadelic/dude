@@ -24,15 +24,20 @@ module Dude
       end
 
       def call
+        refuse_everybody(@sentence.terms)
         return usage if @sentence.terms.empty?
         return rename unless dom?
 
         Dude::Dom::Store.new(@registry).open!(@dom)
-        moved = Targets.new(@words, @registry).call.select { |silo| move(silo) }
-        Dude::Dom::Sort.new(@dom).call if moved.any?
+        move_all
       end
 
       private
+
+      def move_all
+        moved = Targets.new(@words, @registry).call.select { |silo| move(silo) }
+        Dude::Dom::Sort.new(@dom).call if moved.any?
+      end
 
       def dom?
         @typed.first == 'dom' || Dude::Dom::Store.new(@registry).known?(@dom)

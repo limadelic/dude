@@ -76,3 +76,20 @@ Feature: Move a silo to another dom
       | exit 1 |
     * > dude dom fig
       | wren |
+
+  Scenario Outline: Move refuses a set that is everybody and moves nothing
+    * > dude <words>
+      | failed: set too wide |
+      | exit 1 |
+    * > dude dom fig
+      | wren |
+    * > dude dom plum
+      | (wren) |
+
+    Examples:
+      | words                  |
+      | ls mv dom plum         |
+      | ls mv plum             |
+      | * mv dom plum          |
+      | ls -*wren* mv dom plum |
+      | ls -color mv dom plum  |

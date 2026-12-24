@@ -1,4 +1,3 @@
-require_relative '../everybody'
 require_relative '../sentence'
 require_relative 'list_command'
 require_relative 'retire_command'
@@ -19,8 +18,7 @@ module Dude
       end
 
       def call
-        return too_wide if Dude::Everybody.new(@sentence.terms).call
-
+        refuse_everybody(@sentence.terms)
         act
       end
 
