@@ -4,6 +4,7 @@ require_relative '../dom/list'
 require_relative '../silo/list'
 require_relative '../sentence'
 require_relative 'recap_command'
+require_relative 'minion_command'
 require_relative 'dudes_command'
 require_relative 'background_tasks_command'
 require_relative 'transcript_command'
@@ -49,8 +50,7 @@ module Dude
       def pub(name = nil)
         require_relative '../dudes/dudes'
         require_relative '../dudes/pub'
-        result = Dude::Dudes::Pub.new(target: Dir.pwd).pub(Dir.pwd, name)
-        puts result
+        puts Dude::Dudes::Pub.new(target: Dir.pwd).pub(Dir.pwd, name)
       end
 
       desc "sub [NAME]", "Register as a sub dude (private to nearest pub)"
@@ -140,6 +140,7 @@ module Dude
       subcommand :transcript, TranscriptCommand
 
       register RecapCommand, 'recap', 'recap', 'Give a session its local'
+      register MinionCommand, 'minion', 'minion NAME', MinionCommand::HELP
     end
   end
 end

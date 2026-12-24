@@ -195,6 +195,10 @@ Then(/^the output is one line$/) do
   raise "Expected one line in:\n#{@screen}" unless @screen.lines.size == 1
 end
 
+Then('the output is empty') do
+  raise "Expected no output, got:\n#{@screen}" unless @screen.strip.empty?
+end
+
 Then('the output has no escape code') do
   raise "Found an escape code in:\n#{@screen}" if @screen.include?("\e")
 end
