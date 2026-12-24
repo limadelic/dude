@@ -8,12 +8,14 @@ require_relative 'dudes_command'
 require_relative 'background_tasks_command'
 require_relative 'transcript_command'
 require_relative 'sentence_entry'
+require_relative 'current_dude'
 require_relative '../helpers'
 
 module Dude
   module Helpers
     class Cli < Thor
       extend SentenceEntry
+      include CurrentDude
 
       def self.exit_on_failure? = true
 
@@ -32,7 +34,7 @@ module Dude
         require_relative '../status_line/runner'
         input = STDIN.read
         input = '{}' if input.strip.empty?
-        Dude::StatusLine::Runner.new(input, dudes: Dude::Dudes::Dudes.new.all).run
+        Dude::StatusLine::Runner.new(input).run
       end
 
       desc "pomo", "Render pomo timer"
@@ -109,6 +111,12 @@ module Dude
         Dude::Yolo.new.run(*args)
       end
 
+      desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
+      def global(*words)
+        require_relative '../global'
+        Dude::Global.new.run(words)
+      end
+
       desc "alley-pr", "Create PR for current branch"
       def alley_pr
         require_relative '../dudes/alley_pr'
@@ -127,15 +135,6 @@ module Dude
       subcommand :transcript, TranscriptCommand
 
       private
-
-      def current_dude
-        require_relative '../dudes/dudes'
-        dudes.current or raise "No dude running"
-      end
-
-      def dudes
-        @dudes ||= Dude::Dudes::Dudes.new
-      end
 
       register LocalCommand, 'local', 'local', 'Local file of this session'
     end
