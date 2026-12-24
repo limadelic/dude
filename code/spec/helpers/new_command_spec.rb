@@ -46,6 +46,59 @@ describe Dude::Helpers::NewCommand do
     end
   end
 
+  context 'when the name is in the dom of the caller' do
+    let(:words) { %w[new robin] }
+    let(:caller_local) { Object.new }
+
+    before do
+      stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
+      stub(caller_local).dom { 'fig' }
+    end
+
+    it 'makes the solo of the caller dom' do
+      mock(creation).call
+      sut.call
+    end
+  end
+
+  context 'when the name is in front of the dom' do
+    let(:words) { %w[new robin dom fig] }
+
+    it 'makes the solo of the dom after the name' do
+      mock(creation).call
+      sut.call
+    end
+  end
+
+  context 'when the name has a color and the caller has the dom' do
+    let(:words) { %w[new robin color orange] }
+    let(:caller_local) { Object.new }
+
+    before do
+      stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
+      stub(caller_local).dom { 'fig' }
+      stub(Dude::Silo::Creation).new('robin', fig, registry, 'orange') { creation }
+    end
+
+    it 'makes the solo of the caller dom with the color' do
+      mock(creation).call
+      sut.call
+    end
+  end
+
+  context 'when the caller has no dom' do
+    let(:words) { %w[new robin] }
+    let(:caller_local) { Object.new }
+
+    before do
+      stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
+      stub(caller_local).dom { nil }
+      dont_allow(Dude::Silo::Creation).new
+    end
+
+    it_behaves_like 'the usage'
+  end
+
   context 'when a dom is made with its emoji' do
     let(:words) { %w[new dom zulu 🦓] }
     let(:zulu) { Object.new }
@@ -215,7 +268,6 @@ describe Dude::Helpers::NewCommand do
 
   [
     %w[new fork kit],
-    %w[new robin dom fig],
     %w[new solo robin core fig],
     %w[new solo robin],
     %w[new solo robin dom fig dom oak],

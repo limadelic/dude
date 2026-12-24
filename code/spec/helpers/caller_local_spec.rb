@@ -22,6 +22,22 @@ describe Dude::Helpers::CallerLocal do
     end
   end
 
+  describe '#dom' do
+    it 'is the dom of the caller row' do
+      roster['wren']['dom'] = 'fig'
+
+      expect(sut.dom).to eq 'fig'
+    end
+
+    context 'when the caller has no row' do
+      let(:roster) { {} }
+
+      it 'is nil' do
+        expect(sut.dom).to be_nil
+      end
+    end
+  end
+
   describe '#path' do
     context 'when the caller has a row' do
       before { stub(Dude::Local::Resolver).path_of('wren') { local } }

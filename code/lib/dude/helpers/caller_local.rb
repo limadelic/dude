@@ -12,6 +12,8 @@ module Dude
 
       def row? = @registry.roster[name]
 
+      def dom = @registry.roster.dig(name, 'dom')
+
       def path = row? && Dude::Local::Resolver.path_of(name)
     end
   end

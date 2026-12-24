@@ -1,15 +1,18 @@
+require_relative 'parked'
+
 module Dude
   module Silo
     class NameTaken
-      def initialize(name, registry, live)
+      def initialize(name, registry, live, parked = Parked.new)
         @name = name
         @registry = registry
         @live = live
+        @parked = parked
       end
 
       def call
         @registry.roster.key?(@name) || @registry.removed.include?(@name) ||
-          live?
+          live? || @parked.read.key?(@name)
       end
 
       private

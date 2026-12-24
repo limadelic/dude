@@ -17,6 +17,7 @@ describe Dude::Silo::Creation do
   let(:rows) { [] }
   let(:home_exists) { false }
   let(:agents) { Object.new }
+  let(:parked) { Object.new }
   let(:home) { Object.new }
   let(:start) { Object.new }
   let(:writer) { Object.new }
@@ -35,6 +36,8 @@ describe Dude::Silo::Creation do
     stub(registry).roster { roster }
     stub(registry).removed { removed }
     stub(Dude::Loops::Agents).new { agents }
+    stub(Dude::Silo::Parked).new { parked }
+    stub(parked).read { {} }
     stub(agents).rows('--all') { rows }
     stub(File).exist?(home_path) { home_exists }
     stub(Dude::Silo::Home).new(folder, dom_name, name) { home }

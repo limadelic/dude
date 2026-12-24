@@ -59,6 +59,7 @@ describe Dude::Silo::Rename do
     stub(writer).rename(names, homes) { calls << :roster }
     stub(Dude::Silo::Parked).new { parked }
     stub(parked).rename(names, homes, agents) { calls << :parked }
+    stub(parked).read { {} }
     stub(session).call
     session_for('o1', 'wren')
     session_for('d1', 'wren ⑂ dew')

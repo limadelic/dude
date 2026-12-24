@@ -6,8 +6,13 @@ module RosterRowCheck
   def roster_row_check(name, table)
     silos = JSON.load_file(File.join(home_path, ROSTER))['silos']
     actual = silos[name]
-    return if actual == table.rows_hash
+    expected = expected_row(table)
+    return if actual == expected
 
-    raise "Expected roster row #{table.rows_hash} for #{name}, got #{actual}"
+    raise "Expected roster row #{expected} for #{name}, got #{actual}"
+  end
+
+  def expected_row(table)
+    table.rows_hash.transform_values { |value| value.gsub('$HOME', home_path) }
   end
 end
