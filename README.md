@@ -1,6 +1,6 @@
 # dude
 
-<a href="https://github.com/orgs/limadelic/projects/1"><img align="left" alt="board" src="https://img.shields.io/badge/board-dude-blue?logo=github"></a>
+<a href="https://github.com/orgs/limadelic/projects/1?filterQuery=label%3A%22%E2%9C%B4%EF%B8%8F+dude%22"><img align="left" alt="board" src="https://img.shields.io/badge/board-dude-blue?logo=github"></a>
 
 <!-- badges-start -->
 
