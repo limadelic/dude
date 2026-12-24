@@ -1,3 +1,4 @@
+require_relative '../name'
 require_relative '../sentence'
 require_relative '../dom/creation'
 require_relative '../dom/fork_creation'
@@ -18,8 +19,7 @@ module Dude
 
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
-      WORDS = %w[solo fork dom color core idol don silo]
-      NAME = /\A(?!(?:#{WORDS.join('|')})\z)[^\s⑂*-]+\z/
+      NAME = Dude::Name::SINGLE
       COLORED = ['color', Dude::Silo::Paint::COLOR]
       SHAPES = [
         ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name],

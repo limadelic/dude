@@ -26,3 +26,22 @@ Feature: Mv takes a move only with a new name
       | exit 1 |
     * > dude dom plum
       | kiwi |
+
+  Scenario Outline: Mv to a bad new name changes nothing, in the short and the long form
+    * > dude <sentence>
+      | exit 1 |
+    * > dude dom plum
+      | kiwi |
+    * no claude call was made
+    Examples:
+      | sentence                  |
+      | kiwi mv rob-in            |
+      | silo kiwi mv rob-in       |
+      | kiwi mv robin*            |
+      | silo kiwi mv robin*       |
+      | kiwi mv core              |
+      | silo kiwi mv core         |
+      | kiwi mv off               |
+      | silo kiwi mv off          |
+      | kiwi mv -rm               |
+      | silo kiwi mv -rm          |

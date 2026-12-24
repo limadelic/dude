@@ -62,7 +62,8 @@ module Dude
 
       def shown
         failing.group_by(&:first).flat_map do |header, rows|
-          [header, *rows.flat_map { |_, line, hits| [line, *indent(hits)] }]
+          lines = rows.flat_map { |_, line, hits| [line, *indent(hits)] }
+          [header, *lines].compact
         end
       end
 

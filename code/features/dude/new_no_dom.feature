@@ -117,3 +117,17 @@ Feature: New makes a dude with no dom when there is no dom to pick
       | exit 0 |
     * these claude calls were made
       | --bg --resume 7f1a2b3c-0601-4000-8000-000000000601 |
+
+  Scenario Outline: A bad name with no dom makes nothing and gives no claude call
+    Given in the folder "fig"
+    * > dude new <word>
+      | exit 1 |
+    * there is no roster row of "<word>"
+    * no claude call was made
+    Examples:
+      | word   |
+      | rob-in |
+      | robin* |
+      | core   |
+      | off    |
+      | -rm    |

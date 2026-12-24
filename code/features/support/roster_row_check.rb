@@ -12,6 +12,13 @@ module RosterRowCheck
     raise "Expected roster row #{expected} for #{name}, got #{actual}"
   end
 
+  def roster_row_absent_check(name)
+    silos = JSON.load_file(File.join(home_path, ROSTER))['silos']
+    return unless silos.key?(name)
+
+    raise "Expected no roster row for #{name}"
+  end
+
   def expected_row(table)
     table.rows_hash.transform_values { |value| value.gsub('$HOME', home_path) }
   end

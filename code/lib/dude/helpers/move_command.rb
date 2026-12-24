@@ -1,6 +1,7 @@
 require_relative '../dom/move'
 require_relative '../dom/sort'
 require_relative '../dom/store'
+require_relative '../name'
 require_relative '../sentence'
 require_relative '../silo/rename'
 require_relative '../silo/roster'
@@ -38,6 +39,8 @@ module Dude
       end
 
       def rename
+        return usage unless Dude::Name.good?(@dom)
+
         silos = Targets.new(@words, @registry).call
         Dude::Silo::Rename.new(silos, @dom, @registry).call
       end

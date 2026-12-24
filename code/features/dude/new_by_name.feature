@@ -73,6 +73,24 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | idol  |
       | don   |
       | silo  |
+      | off   |
+      | rob-in |
+      | robin* |
+      | -rm   |
+
+  Scenario Outline: A bad name changes no roster row and makes no claude call
+    Given I am wren
+    * > dude new <word>
+      | exit 1 |
+    * there is no roster row of "<word>"
+    * no claude call was made
+    Examples:
+      | word   |
+      | rob-in |
+      | robin* |
+      | core   |
+      | off    |
+      | -rm    |
 
   Scenario: New alone gives the same failure as before and makes nothing
     Given I am wren

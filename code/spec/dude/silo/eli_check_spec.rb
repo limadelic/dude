@@ -94,6 +94,19 @@ describe Dude::Silo::EliCheck do
       end
     end
 
+    context 'when a silo fails and has no dom' do
+      let(:blocks) do
+        [[nil, [['moth.gnat', '  moth.gnat'], ['moth.wasp', '  moth.wasp']]]]
+      end
+      let(:hits) { { paths['moth.wasp'] => ['local/nodate has a date'] } }
+
+      it 'shows its line and eli lines with no empty line before them' do
+        expect(sut.lines).to eq(
+          ['  moth.wasp', '    local/nodate has a date', '1 of 2 fail']
+        )
+      end
+    end
+
     context 'when a silo fails in a dom that comes after a passing dom' do
       let(:blocks) do
         [
