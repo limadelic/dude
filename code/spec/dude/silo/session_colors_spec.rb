@@ -124,4 +124,39 @@ describe Dude::Silo::SessionColors do
       end
     end
   end
+
+  describe '#roster_line' do
+    include RR::DSL
+
+    let(:sut) { described_class.new(jobs, parked) }
+    let(:jobs) { [] }
+    let(:parked) { Object.new }
+    let(:parked_rows) { {} }
+    let(:data) { { 'id' => 'sid-1' } }
+
+    before { stub(parked).read { parked_rows } }
+
+    context 'when the silo has no row and is not off' do
+      it 'prints its name struck through' do
+        expect(sut.roster_line(name, data, nil)).to eq("  \e[9mnag\e[0m")
+      end
+    end
+
+    context 'when the silo is off' do
+      let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
+
+      it 'prints its name plain' do
+        expect(sut.roster_line(name, data, nil)).to eq(plain)
+      end
+    end
+
+    context 'when the silo is off and removed' do
+      let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
+      let(:data) { { 'id' => 'sid-1', 'removed' => true } }
+
+      it 'prints its name struck through' do
+        expect(sut.roster_line(name, data, nil)).to eq("  \e[9mnag\e[0m")
+      end
+    end
+  end
 end

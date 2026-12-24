@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/list'
+require_relative '../../../lib/dude/silo/parked'
 require_relative '../../../lib/dude/sentence'
 
 describe Dude::Silo::List do
@@ -19,6 +20,8 @@ describe Dude::Silo::List do
   let(:removed) { [] }
   let(:removed_rows) { {} }
   let(:job_list) { [] }
+  let(:parked) { Object.new }
+  let(:parked_rows) { {} }
   let(:doms) do
     [
       { 'name' => 'beta', 'label' => '~/dom/beta🎳' },
@@ -67,6 +70,8 @@ describe Dude::Silo::List do
     stub(registry).plain_roster do
       roster.merge(removed_rows.reject { |_, row| row['fork'] })
     end
+    stub(Dude::Silo::Parked).new { parked }
+    stub(parked).read { parked_rows }
     stub(store).load { doms }
     stub(jobs).call do
       reads << :read
@@ -109,6 +114,15 @@ describe Dude::Silo::List do
 
       it 'prints its name struck through' do
         expect(sut.call.split("\n")).to include("  \e[9mbeta.two\e[0m")
+      end
+    end
+
+    context 'when a roster silo is off and not live' do
+      let(:live) { [{ 'name' => 'gamma', 'state' => 'idle' }] }
+      let(:parked_rows) { { 'beta.two' => { 'id' => 'b2', 'cwd' => '/b' } } }
+
+      it 'prints its name plain' do
+        expect(sut.call.split("\n")).to include('  beta.two')
       end
     end
 

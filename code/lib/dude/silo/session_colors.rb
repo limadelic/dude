@@ -1,3 +1,5 @@
+require_relative 'parked'
+
 module Dude
   module Silo
     class SessionColors
@@ -8,8 +10,9 @@ module Dude
         'pink' => '48;5;205'
       }
 
-      def initialize(jobs)
+      def initialize(jobs, parked = Parked.new)
         @jobs = jobs
+        @parked = parked
       end
 
       def paint(name, session_id, *styles)
@@ -25,6 +28,7 @@ module Dude
 
       def roster_line(name, data, live)
         return paint(name, live['sessionId']) if live && !data['removed']
+        return paint(name, data['id']) if off?(name, data)
 
         paint(name, data['id'], '9')
       end
@@ -38,6 +42,10 @@ module Dude
       end
 
       private
+
+      def off?(name, data)
+        !data['removed'] && @parked.read.key?(name)
+      end
 
       def background(session_id)
         code = BACKGROUNDS[color(session_id)]
