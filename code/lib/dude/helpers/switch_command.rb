@@ -1,22 +1,32 @@
+require_relative '../everybody'
+require_relative '../sentence'
 require_relative '../silo/park'
 require_relative '../silo/start_folder'
 require_relative 'attempt'
 require_relative 'relaunch'
 require_relative 'targets'
+require_relative 'usage'
 
 module Dude
   module Helpers
     class SwitchCommand
+      include Usage
+
       def initialize(words, registry)
         @words = words
         @registry = registry
+        @sentence = Dude::Sentence.new(words)
       end
 
       def off
+        return too_wide if everybody?
+
         run { |silo| stop(silo) }
       end
 
       def on
+        return too_wide if everybody?
+
         targets = Targets.new(@words, @registry).call
         results = Relaunch.new(targets.map { |silo| launch(silo) }).call
         results.each { |result| puts line(result) }
@@ -58,6 +68,8 @@ module Dude
 
         "failed: #{value}"
       end
+
+      def everybody? = Dude::Everybody.new(@sentence.terms).call
 
       def caller?(silo) = silo.id == ENV['CLAUDE_CODE_SESSION_ID']
 

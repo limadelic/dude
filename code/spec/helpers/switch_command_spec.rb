@@ -42,6 +42,20 @@ describe Dude::Helpers::SwitchCommand do
     stub(revival).call { revived }
   end
 
+  context 'when the set is everybody' do
+    let(:words) { %w[ls off] }
+
+    it 'refuses off and stops nothing' do
+      expect { sut.off }.to raise_error(SystemExit)
+      expect(calls).to eq([])
+    end
+
+    it 'refuses on and launches nothing' do
+      expect { sut.on }.to raise_error(SystemExit)
+      expect(calls).to eq([])
+    end
+  end
+
   describe '#off' do
     it 'stops the silo and prints it' do
       expect { sut.off }.to output("off: otter\n").to_stdout

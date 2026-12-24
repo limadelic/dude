@@ -217,3 +217,29 @@ Feature: On and off start and stop silos
     * > dude silo fern rm
       | removed: fern |
       | exit 0 |
+
+  Scenario Outline: On and off refuse a set that is everybody and move nothing
+    * > dude <words>
+      | failed: set too wide |
+      | exit 1 |
+    * no claude call was made
+
+    Examples:
+      | words         |
+      | on ls         |
+      | ls on         |
+      | on ls ls      |
+      | on *          |
+      | ls on *       |
+      | on -forks     |
+      | on ls -*finch* |
+      | off ls        |
+      | ls off        |
+      | off *         |
+      | off ls -forks |
+
+  Scenario: On with no set shows the usage and launches nothing
+    * > dude on
+      | Usage: dude FILTERS [COMMAND] |
+      | exit 1 |
+    * no claude call was made

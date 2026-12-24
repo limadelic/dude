@@ -1,3 +1,4 @@
+require_relative '../everybody'
 require_relative '../sentence'
 require_relative 'list_command'
 require_relative 'retire_command'
@@ -18,6 +19,14 @@ module Dude
       end
 
       def call
+        return too_wide if Dude::Everybody.new(@sentence.terms).call
+
+        act
+      end
+
+      private
+
+      def act
         return RetireCommand.new(@words, @registry).remove if retiring?
         return needs_name('rm') if @sentence.terms.empty?
         return usage unless @lists.listed?
@@ -25,8 +34,6 @@ module Dude
 
         @lists.rm(@sentence.words.map(&:to_i))
       end
-
-      private
 
       def retiring?
         !@lists.listed? && @sentence.words.empty? && @sentence.terms.any?

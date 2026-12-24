@@ -11,6 +11,10 @@ module Dude
       def needs_name(verb)
         abort "failed: #{verb} needs a name"
       end
+
+      def too_wide
+        abort 'failed: set too wide'
+      end
     end
   end
 end

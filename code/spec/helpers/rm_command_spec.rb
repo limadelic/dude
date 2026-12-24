@@ -23,6 +23,15 @@ describe Dude::Helpers::RmCommand do
       sut.call
     end
 
+    context 'when the set is everybody' do
+      let(:words) { %w[ls rm] }
+
+      it 'refuses it and takes nothing out' do
+        dont_allow(retire).remove
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+    end
+
     context 'when rm takes numbers of a list' do
       let(:words) { %w[dom fig nags rm 2] }
 

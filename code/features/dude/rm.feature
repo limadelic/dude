@@ -139,3 +139,18 @@ Feature: Rm takes silos out, and -rm brings them back
     * > dude silo gecko rm
       | no dude named gecko |
       | exit 1 |
+
+  Scenario Outline: Rm refuses a set that is everybody and takes nothing out
+    * > dude <words>
+      | failed: set too wide |
+      | exit 1 |
+    * no claude call was made
+
+    Examples:
+      | words          |
+      | ls rm          |
+      | rm ls          |
+      | ls rm 1        |
+      | * rm           |
+      | rm *           |
+      | ls -*finch* rm |
