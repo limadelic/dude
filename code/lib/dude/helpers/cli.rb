@@ -3,7 +3,7 @@ require 'json'
 require_relative '../dom/list'
 require_relative '../silo/list'
 require_relative '../sentence'
-require_relative 'local_command'
+require_relative 'recap_command'
 require_relative 'dudes_command'
 require_relative 'background_tasks_command'
 require_relative 'transcript_command'
@@ -134,7 +134,8 @@ module Dude
       desc "transcript", "Manage transcripts"
       subcommand :transcript, TranscriptCommand
 
-      register LocalCommand, 'local', 'local', 'Local file of this session'
+      register RecapCommand, 'recap', 'recap', 'Give a session its local'
+      register RecapCommand, 'local', 'local', 'Local file of this session'
     end
   end
 end

@@ -4,7 +4,7 @@ require 'fileutils'
 require 'json'
 require 'tmpdir'
 
-describe Dude::Helpers::LocalCommand do
+describe Dude::Helpers::RecapCommand do
   include RR::DSL
 
   let(:sut) { described_class.new }

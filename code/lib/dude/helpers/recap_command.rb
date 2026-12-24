@@ -5,7 +5,7 @@ require_relative '../local/guard'
 
 module Dude
   module Helpers
-    class LocalCommand < Thor
+    class RecapCommand < Thor
       default_task :line
 
       desc "line", "Print the local file of this session"

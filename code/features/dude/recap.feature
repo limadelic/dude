@@ -9,24 +9,32 @@ Feature: Local after a compaction
       | exit 0 |
 
   @roster:stops
+  Scenario: A prompt gets a silo its local line
+    * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"UserPromptSubmit"}'
+      | Your local: | dune/.claude/silos/sage/CLAUDE.local.md |
+    * the output is one line
+    * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"UserPromptSubmit"}'
+      | exit 0 |
+
+  @roster:stops
   Scenario: After a compaction a good local gets only its local line
-    * > dude local <<< '{"session_id":"sid-reef-sage","cwd":"'$HOME/reef/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
+    * > dude recap <<< '{"session_id":"sid-reef-sage","cwd":"'$HOME/reef/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
       | Your local: | reef/.claude/silos/sage/CLAUDE.local.md |
     * the output is one line
-    * > dude local <<< '{"session_id":"sid-reef-sage","cwd":"'$HOME/reef/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
+    * > dude recap <<< '{"session_id":"sid-reef-sage","cwd":"'$HOME/reef/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
       | exit 0 |
 
   @roster:stops
   Scenario: After a compaction a fork gets only its parent's local line
-    * > dude local <<< '{"session_id":"sid-dune-sage-ember","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
+    * > dude recap <<< '{"session_id":"sid-dune-sage-ember","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
       | Your local: | dune/.claude/silos/sage/CLAUDE.local.md |
     * the output is one line
-    * > dude local <<< '{"session_id":"sid-dune-sage-ember","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
+    * > dude recap <<< '{"session_id":"sid-dune-sage-ember","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
       | exit 0 |
 
   @roster:stops
   Scenario: A compaction gives a session that borrows its don's local its line
-    * > dude local <<< '{"session_id":"sid-bay","cwd":"'$HOME/bay'","hook_event_name":"SessionStart","source":"compact"}'
+    * > dude recap <<< '{"session_id":"sid-bay","cwd":"'$HOME/bay'","hook_event_name":"SessionStart","source":"compact"}'
       | Your local: | bay/CLAUDE.local.md |
     * the output is one line
 
@@ -40,7 +48,7 @@ Feature: Local after a compaction
 
   @roster:stops
   Scenario: After a compaction a fork under a two-hash Locals heading gets its parent's local line
-    * > dude local <<< '{"session_id":"sid-moss-sage-ember","cwd":"'$HOME/moss/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
+    * > dude recap <<< '{"session_id":"sid-moss-sage-ember","cwd":"'$HOME/moss/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
       | Your local: | moss/.claude/silos/sage/CLAUDE.local.md |
     * the output is one line
 
@@ -63,7 +71,7 @@ Feature: Local after a compaction
     * the human typed these words in the transcript:
       | sale at nune |
       | tide at noon |
-    * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"PreCompact","transcript_path":"'$HOME'/transcript.jsonl"}'
+    * > dude recap <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"PreCompact","transcript_path":"'$HOME'/transcript.jsonl"}'
       | exit 0 |
     * the local "$HOME/dune/.claude/silos/sage/CLAUDE.local.md" is:
       """
@@ -84,7 +92,7 @@ Feature: Local after a compaction
       - sale at nune
       - tide at noon
       """
-    * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"PreCompact","transcript_path":"'$HOME'/transcript.jsonl"}'
+    * > dude recap <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"PreCompact","transcript_path":"'$HOME'/transcript.jsonl"}'
       | exit 0 |
     * the local "$HOME/dune/.claude/silos/sage/CLAUDE.local.md" is:
       """
@@ -118,6 +126,6 @@ Feature: Local after a compaction
 
       - sale at nune
       """
-    * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
+    * > dude recap <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
       | Your local: | dune/.claude/silos/sage/CLAUDE.local.md. Merge its New section into Todo and Rules, then empty it. |
     * the output is one line
