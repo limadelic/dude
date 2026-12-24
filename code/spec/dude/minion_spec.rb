@@ -1,7 +1,9 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/minion'
+require 'English'
 require 'fileutils'
 require 'json'
+require 'timeout'
 require 'tmpdir'
 
 describe Dude::Minion do
@@ -14,6 +16,7 @@ describe Dude::Minion do
       FileUtils.mkdir_p(File.join(sessions, 'bad.json'))
       row = '{"sessionId":"sid-dune-sage","name":"dune.sage"}'
       File.write(File.join(sessions, '1.json'), row)
+      stub(IO).select { [[STDIN], [], []] }
       example.run
     end
   end
@@ -26,6 +29,21 @@ describe Dude::Minion do
     stub(STDIN).read { text }
     expect { described_class.new(name, @home).run }.not_to output.to_stdout
     expect { described_class.new(name, @home).run }.not_to output.to_stderr
+  end
+
+  it 'is quiet when stdin is a pipe that never sends' do
+    reader, writer = IO.pipe
+    out_r, out_w = IO.pipe
+    lib = File.expand_path('../../lib', __dir__)
+    code = "require 'dude/minion'; Dude::Minion.new('dune.sage').run"
+    cmd = [RbConfig.ruby, '-I', lib, '-e', code]
+    pid = Process.spawn(*cmd, in: reader, out: out_w)
+    [reader, out_w].each(&:close)
+    Timeout.timeout(5) { Process.wait(pid) }
+    expect(out_r.read).to eq('')
+    expect($CHILD_STATUS.exitstatus).to eq(0)
+  ensure
+    [writer, out_r].each { |io| io&.close }
   end
 
   it 'is quiet when the input is broken JSON' do

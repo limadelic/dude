@@ -26,7 +26,13 @@ module Dude
     private
 
     def deny?
-      @name && data_deny?(JSON.parse(STDIN.read))
+      @name && data_deny?(JSON.parse(input))
+    end
+
+    def input
+      return '' unless IO.select([$stdin], nil, nil, 1)
+
+      $stdin.read
     end
 
     def data_deny?(data)
