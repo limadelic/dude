@@ -13,7 +13,7 @@ module Dude
     class MoveCommand
       include Usage
 
-      SHAPES = [['dom', :name, 'fork', :name], ['dom', :name], [:name]]
+      SHAPES = [['dom', :name, 'fork', :name], ['dom', :name], [:name], []]
 
       def initialize(words, registry)
         @words = words
@@ -25,7 +25,7 @@ module Dude
 
       def call
         refuse_everybody(@sentence.terms)
-        return usage if @sentence.terms.empty?
+        return needs_name('mv') if @sentence.terms.empty?
         return rename unless dom?
 
         Dude::Dom::Store.new(@registry).open!(@dom)

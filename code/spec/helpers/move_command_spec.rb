@@ -48,7 +48,12 @@ describe Dude::Helpers::MoveCommand do
   describe 'without a filter' do
     let(:words) { %w[mv plum] }
 
-    it_behaves_like 'the usage'
+    it 'needs a name and moves nothing' do
+      expect do
+        expect { sut.call }.to raise_error(SystemExit)
+      end.to output("failed: mv needs a name\n").to_stderr
+      expect(calls).to eq([])
+    end
   end
 
   describe '#call' do

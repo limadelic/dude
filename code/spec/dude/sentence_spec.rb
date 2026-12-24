@@ -195,11 +195,11 @@ describe Dude::Sentence do
     end
   end
 
-  context 'when mv has no dom' do
+  context 'when mv has no word' do
     let(:sentence) { 'silo wren mv' }
 
-    it 'is a message' do
-      expect(sut.command).to eq('message')
+    it 'is the mv command' do
+      expect(sut.command).to eq('mv')
     end
   end
 

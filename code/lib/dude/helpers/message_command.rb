@@ -3,10 +3,13 @@ require_relative '../sentence'
 require_relative '../silo/message'
 require_relative 'attempt'
 require_relative 'targets'
+require_relative 'usage'
 
 module Dude
   module Helpers
     class MessageCommand
+      include Usage
+
       SHAPES = []
 
       def initialize(words, registry)
@@ -17,9 +20,13 @@ module Dude
       end
 
       def call
+        return usage if @sentence.terms.empty?
         return too_wide if too_wide?
 
-        silos = Targets.new(@words, @registry).call
+        deliver_to Targets.new(@words, @registry).call
+      end
+
+      def deliver_to(silos)
         puts "#{filter}: #{@text}"
         results = silos.map { |silo| deliver(silo) }
         exit 1 if results.include?(false)

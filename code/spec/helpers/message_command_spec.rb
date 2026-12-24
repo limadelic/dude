@@ -139,12 +139,12 @@ describe Dude::Helpers::MessageCommand do
     context 'when there is no filter' do
       let(:words) { %w[hi there] }
 
-      it 'fails as too wide and sends nothing' do
+      it 'prints the usage and sends nothing' do
         expect do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("failed: set too wide\n").to_stdout
+        end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
         expect(sent).to eq([])
       end
     end

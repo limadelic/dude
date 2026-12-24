@@ -1,0 +1,44 @@
+require_relative 'name'
+require_relative 'silo/paint'
+
+module Dude
+  module DefaultName
+    ANYWHERE = %w[on -rm]
+
+    def self.words(sentence, words)
+      return words unless names?(sentence)
+
+      [*words, 'silo', Name::DEFAULT]
+    end
+
+    def self.names?(sentence)
+      return false if sentence.terms.any?
+      return sentence.words.empty? if ANYWHERE.include?(sentence.command)
+
+      shell? && shell_names?(sentence)
+    end
+
+    def self.shell_names?(sentence)
+      case sentence.command
+      when 'color' then sentence.words.any?
+      when 'mv' then sentence.words.size == 1
+      when 'off', 'rm' then sentence.words.empty?
+      end
+    end
+
+    def self.new_default?(sentence)
+      return false unless sentence.command == 'new'
+      return false if sentence.terms.any?
+
+      args = sentence.words
+      args.empty? || color_pick?(args)
+    end
+
+    def self.color_pick?(args)
+      args.size == 2 && args.first == 'color' &&
+        Silo::Paint::COLOR.match?(args[1])
+    end
+
+    def self.shell? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
+  end
+end

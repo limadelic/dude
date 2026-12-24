@@ -1,3 +1,4 @@
+require_relative '../name'
 require_relative '../sentence'
 require_relative '../silo/paint'
 require_relative '../silo/session_colors'
@@ -21,6 +22,7 @@ module Dude
       end
 
       def call
+        return show_dude if default?
         return own if @sentence.terms.empty?
         return usage unless @color
 
@@ -28,6 +30,19 @@ module Dude
       end
 
       private
+
+      def default? = outside_session? && @sentence.terms.empty? && @color.nil?
+
+      def outside_session? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
+
+      def show_dude
+        silo = Targets.new(['silo', Dude::Name::DEFAULT], @registry).call.first
+        abort "no dude named #{Dude::Name::DEFAULT}" unless silo
+        job = Dude::Silo::Paint.job_of(silo.id)
+        abort "failed: no session: #{silo.name}" unless job
+
+        show(job, silo.id)
+      end
 
       def paint_silos
         refuse_everybody(@sentence.terms) unless only_unpainted?

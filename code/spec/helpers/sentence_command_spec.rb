@@ -41,6 +41,8 @@ SAMPLES = {
   'color' => %w[idol fig.finch color green],
   'mv' => %w[silo wren mv plum],
   'new' => %w[new dom zulu],
+  'on' => %w[on silo dude],
+  '-rm' => %w[-rm silo dude],
   'list' => []
 }
 

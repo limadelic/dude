@@ -1,3 +1,4 @@
+require_relative '../name'
 require_relative 'home'
 require_relative 'name_taken'
 require_relative 'paint'
@@ -20,8 +21,13 @@ module Dude
       end
 
       def call
-        return failed("#{@name} is there already") if taken?
+        @name ||= free_name
+        return failed("#{@name} is there already") if taken?(@name)
 
+        build
+      end
+
+      def build
         make
       rescue Start::Failed => e
         home.discard
@@ -30,10 +36,20 @@ module Dude
 
       private
 
-      def taken?
-        rows = Loops::Agents.new.rows('--all')
-        NameTaken.new(@name, @registry, rows).call || File.exist?(home.path)
+      def free_name
+        return Name::DEFAULT unless taken?(Name::DEFAULT)
+
+        (1..).lazy
+          .map { |n| "#{Name::DEFAULT}#{n}" }
+          .find { |name| !taken?(name) }
       end
+
+      def taken?(name)
+        NameTaken.new(name, @registry, rows).call ||
+          File.exist?(home_of(name).path)
+      end
+
+      def rows = @rows ||= Loops::Agents.new.rows('--all')
 
       def make
         home.make
@@ -69,9 +85,9 @@ module Dude
 
       def dom_of_row = @dom ? { 'dom' => @dom['name'] } : {}
 
-      def home
-        @home ||= Home.new(folder, @dom&.dig('name'), @name)
-      end
+      def home = @home ||= home_of(@name)
+
+      def home_of(name) = Home.new(folder, @dom&.dig('name'), name)
 
       def folder = @dom ? @dom['path'] : Homes.start(Dir.pwd)
 

@@ -57,10 +57,10 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | new robin color orange         |
       | new robin color orange dom elm |
 
-  Scenario Outline: A word that is not a name gives the same failure as before and makes nothing
+  Scenario Outline: A word that is not a name shows the usage and makes nothing
     Given I am wren
     * > dude new <word>
-      | failed: set too wide |
+      | Usage: dude FILTERS [COMMAND] |
       | exit 1 |
     * no claude call was made
     Examples:
@@ -92,10 +92,83 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | off    |
       | -rm    |
 
-  Scenario: New alone gives the same failure as before and makes nothing
+  Scenario: New alone makes the default dude in the dom of the caller
     Given I am wren
     * > dude new
-      | failed: set too wide |
+      | made: dude |
+      | exit 0 |
+    * the roster row of "dude" is
+      | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
+      | dom  | elm |
+      | type | solo |
+      | home | $HOME/elm/.claude/dudes/dude |
+
+  Scenario: New alone with no session makes the default dude with no dom
+    Given in the folder "fig"
+    * > dude new
+      | made: dude |
+      | exit 0 |
+    * the roster row of "dude" is
+      | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
+      | type | solo |
+      | home | $HOME/fig/.claude/dudes/dude |
+
+  Scenario: New with a color alone makes the default dude with the color
+    Given I am wren
+    * > dude new color blue
+      | made: dude |
+      | exit 0 |
+    * > dude dom elm
+      | dude | blue |
+
+  Scenario: The default dude takes the next free number when dude is on the roster
+    Given I am wren
+    * the roster also has the silo "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
+    * > dude new
+      | made: dude1 |
+      | exit 0 |
+    * the roster row of "dude1" is
+      | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
+      | dom  | elm |
+      | type | solo |
+      | home | $HOME/elm/.claude/dudes/dude1 |
+
+  Scenario: The default dude takes the next free number after dude1 when both are taken
+    Given I am wren
+    * the roster also has the silo "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
+    * the parked silo "dude1" is in off.json with id "2c3d4e5f-7a8b-4c9d-8e1f-2a3b4c5d6e7f"
+    * > dude new
+      | made: dude2 |
+      | exit 0 |
+
+  Scenario: The default dude skips a name that a live session made by hand holds
+    Given I am wren
+    * the claude job "7f1a2b50" named "dude" with session "7f1a2b40-3000-4000-8000-000000000050" is live
+    * > dude new
+      | made: dude1 |
+      | exit 0 |
+
+  Scenario: The default dude skips a name that is off
+    Given I am wren
+    * the parked silo "dude" is in off.json with id "3d4e5f6a-8b9c-4d0e-9f2a-3b4c5d6e7f8a"
+    * > dude new
+      | made: dude1 |
+      | exit 0 |
+
+  Scenario: The default dude with a color takes the next free number
+    Given I am wren
+    * the roster also has the silo "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
+    * > dude new color blue
+      | made: dude1 |
+      | exit 0 |
+    * > dude dom elm
+      | dude1 | blue |
+
+  Scenario: A typed dude that is taken fails and makes nothing
+    Given I am wren
+    * the roster also has the silo "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
+    * > dude new dude
+      | failed: dude is there already |
       | exit 1 |
     * no claude call was made
 

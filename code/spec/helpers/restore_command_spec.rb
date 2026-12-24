@@ -23,7 +23,11 @@ describe Dude::Helpers::RestoreCommand do
     context 'when -rm has no filter' do
       let(:words) { %w[-rm] }
 
-      it_behaves_like 'the usage'
+      it 'needs a name' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit)
+        end.to output("failed: -rm needs a name\n").to_stderr
+      end
     end
   end
 end

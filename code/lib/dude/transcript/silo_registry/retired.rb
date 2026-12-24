@@ -3,7 +3,7 @@ module Dude
     class SiloRegistry
       class Retired < SiloRegistry
         def known_rows
-          @all
+          @all || {}
         end
 
         def doms

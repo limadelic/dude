@@ -17,7 +17,7 @@ module Dude
 
       def call
         refuse_everybody(@sentence.terms)
-        return usage if @sentence.terms.empty?
+        return needs_name('-rm') if @sentence.terms.empty?
 
         RetireCommand.new(@words, @registry).restore
       end

@@ -127,7 +127,7 @@ Feature: On and off start and stop silos
 
   Scenario: Off with no set stops nothing
     * > dude off
-      | failed: off needs a name |  |
+      | no dude named dude |  |
       | exit 1 |  |
     * > dude silo otter on
       | otter is on already |
@@ -241,8 +241,8 @@ Feature: On and off start and stop silos
       | off ls -forks |
       | ls -color off  |
 
-  Scenario: On with no set shows the usage and launches nothing
+  Scenario: On with no set launches nothing when there is no dude named dude
     * > dude on
-      | Usage: dude FILTERS [COMMAND] |
+      | no dude named dude |
       | exit 1 |
     * no claude call was made

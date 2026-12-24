@@ -1,3 +1,4 @@
+require_relative '../default_name'
 require_relative '../name'
 require_relative '../sentence'
 require_relative '../dom/creation'
@@ -23,7 +24,7 @@ module Dude
       COLORED = ['color', Dude::Silo::Paint::COLOR]
       SHAPES = [
         ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name],
-        [NAME]
+        [NAME], COLORED, []
       ]
       TAIL = Hash.new do |_, head|
         COLORED if head == 'solo' || NAME.match?(head)
@@ -38,10 +39,9 @@ module Dude
       def call
         return new_dom if new_dom?
         return new_forks if fork_of_set?
-        return free_dude if free?
-        return usage unless solo?
+        return usage unless solo? || default? || free?
 
-        solo_dude
+        dom_name ? solo_dude : free_dude
       end
 
       private
@@ -98,6 +98,8 @@ module Dude
 
       def suffix = @sentence.words.drop(1).join(' ')
 
+      def default? = Dude::DefaultName.new_default?(@sentence)
+
       def free? = bare_name? && dom_name.nil?
 
       def free_dude = Dude::Silo::Creation.new(name, nil, @registry, color).call
@@ -108,12 +110,10 @@ module Dude
       end
 
       def solo?
-        return solo_of_dom? if @sentence.words.first == 'solo'
+        return plain_dom? if @sentence.words.first == 'solo'
 
         bare_name? && dom_name
       end
-
-      def solo_of_dom? = @sentence.words.first == 'solo' && plain_dom?
 
       def bare_name?
         NAME.match?(@sentence.words.first.to_s) &&
@@ -125,7 +125,7 @@ module Dude
         terms.one? && terms.first.kind == 'dom' && !terms.first.minus?
       end
 
-      def name = solo_words.join(' ')
+      def name = default? ? nil : solo_words.join(' ')
 
       def solo_words
         words = @sentence.words
