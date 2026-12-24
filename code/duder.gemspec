@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name        = 'duder'
-  s.version     = '0.2.0'
+  s.version     = '0.2.1'
   s.summary     = 'The Dude abides'
   s.authors     = ['limadelic']
   s.files       = Dir.glob(
