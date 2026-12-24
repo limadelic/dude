@@ -1,290 +1,160 @@
-require 'stringio'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/writer'
-require_relative '../../../lib/dude/local/block'
+require_relative '../../../lib/dude/local/body'
+require 'tmpdir'
 
 describe Dude::Local::Writer do
-  include RR::DSL
-
-  let(:sut) { described_class.new(input, merge, block) }
-  let(:input) { { 'session_id' => 'sid' } }
-  let(:merge) { Object.new }
-  let(:block) { Object.new }
-  let(:rows) { ['Jan 6 9:00 AM sale at nune', 'Jan 7 10:30 AM tide at noon'] }
-  let(:path) { '/zorb/dev/CLAUDE.local.md' }
-  let(:home) { '/zorb/home' }
-  let(:argv) { %w[env claude -p --agent kent --model haiku] }
-  let(:minion) { Object.new }
-  let(:agents) { Object.new }
-  let(:row) { { 'name' => 'kent', 'cwd' => home } }
-  let(:runner) { Object.new }
-  let(:results) { [true, true] }
-  let(:spent) { [] }
-  let(:hits) do
-    "local/shape row is under no section\n" \
-    'local/linelen over 200 characters'
-  end
-  let(:clock) { [0] }
-  let(:limit) { Dude::Local::Runner::LIMIT }
-  let(:limits) { [] }
-  let(:runs) { [] }
-  let(:file) { StringIO.new }
-  let(:order) do
-    [
-      described_class::ORDER, *rows, "Local: #{path}",
-      "Run `eli rules local` to read the rules. Write the local. " \
-      "Then run `eli local #{path}` until it exits 0."
-    ].join("\n")
-  end
-
-  before do
-    stub(merge).rows { rows }
-    stub(block).path { path }
-    stub(block).writable? { true }
-    stub(block).argv { %W[eli local #{path}] }
-    stub(Tempfile).create('local') { |&run| run.call(file) }
-    stub(Tempfile).create('hits') { |&run| run.call(StringIO.new(hits)) }
-    stub(Process).clock_gettime(Process::CLOCK_MONOTONIC) { clock.first }
-    stub(Dude::Local::Agents).new { agents }
-    stub(agents).by_session('sid') { row }
-    stub(Dude::Local::Minion).new { minion }
-    stub(minion).command { argv }
-    stub(minion).home { home }
-    stub(Dude::Local::Runner).new do |argv, opts|
-      runs << [argv, opts]
-      runner
-    end
-    stub(runner).success? do |seconds|
-      limits << seconds
-      clock[0] += spent.shift || 0
-      results.shift
+  around do |example|
+    Dir.mktmpdir do |dir|
+      @dir = File.realpath(dir)
+      example.run
     end
   end
 
-  describe '#call' do
-    it 'runs the minion with the claude command line' do
-      sut.call
-      expect(runs.first.first).to eq(argv)
-    end
+  let(:path) { File.join(@dir, 'CLAUDE.local.md') }
+  let(:block) { double('block', path: path, writable?: true) }
+  let(:merge) { double('merge', rows: rows) }
+  let(:rows) { ["- sale at nune\n", "- tide at noon\n"] }
+  let(:old) do
+    "## Locals\n- sage: x\n\n## Riley\n- riley: keep it\n\n" \
+      "## Todo\n- todo: one\n\n## Rules\n- rule: two\n"
+  end
+  let(:added) { "\n## New\n\n- sale at nune\n- tide at noon\n" }
 
-    it 'runs the minion in the silo home, with no output' do
-      sut.call
-      expect(runs.first.last).to include(
-        chdir: home, out: File::NULL, err: File::NULL
+  before { File.write(path, old) if old }
+
+  def run_writer
+    described_class.new(merge, block).call
+  end
+
+  it 'adds the New section at the end and keeps every old line' do
+    expect(run_writer).to be(true)
+    expect(File.read(path)).to eq(old + added)
+  end
+
+  context 'when a message has more lines' do
+    let(:rows) { ["- sale\n  at nune\n  \n  tide\n"] }
+
+    it 'writes them as given, in the item' do
+      run_writer
+      expect(File.read(path)).to end_with(
+        "\n## New\n\n- sale\n  at nune\n  \n  tide\n"
       )
     end
+  end
 
-    it 'gives the minion the order, the rows and the local to write' do
-      sut.call
-      expect(file.string).to eq(order)
+  context 'when a message has a Rules heading' do
+    let(:old) { "## Riley\n- riley: keep it\n" }
+    let(:rows) { ["- sale\n  ## Rules\n  - x\n"] }
+
+    it 'does not make that line a section heading' do
+      run_writer
+      expect(Dude::Local::Body.new(path, 'rules').lines).to eq([])
+    end
+  end
+
+  context 'when New is already there' do
+    let(:old) do
+      "## Riley\n- riley: keep it\n\n## New\n\n- first\n\n" \
+      "## Rules\n- rule: two\n"
     end
 
-    it 'runs eli to check the local after the minion' do
-      sut.call
-      expect(runs.last.first).to eq(%W[eli local #{path}])
+    it 'adds the items at its end, before the next section' do
+      run_writer
+      expect(File.read(path)).to eq(
+        "## Riley\n- riley: keep it\n\n## New\n\n- first\n" \
+        "- sale at nune\n- tide at noon\n\n## Rules\n- rule: two\n"
+      )
+    end
+  end
+
+  context 'when New is the last section' do
+    let(:old) { "## Rules\n- rule: two\n\n## New\n- first\n" }
+
+    it 'adds the items after the old ones' do
+      run_writer
+      expect(File.read(path)).to eq(
+        "## Rules\n- rule: two\n\n## New\n- first\n" \
+        "- sale at nune\n- tide at noon\n"
+      )
+    end
+  end
+
+  context 'when the file has no newline at its end' do
+    let(:old) { "## Rules\n- rule: two" }
+
+    it 'gives it one before the New section' do
+      run_writer
+      expect(File.read(path)).to eq(
+        "## Rules\n- rule: two\n\n## New\n\n- sale at nune\n- tide at noon\n"
+      )
+    end
+  end
+
+  context 'when the local is missing' do
+    let(:old) { nil }
+
+    it 'makes it with only the New section' do
+      expect(run_writer).to be(true)
+      expect(File.read(path)).to eq(
+        "## New\n\n- sale at nune\n- tide at noon\n"
+      )
+    end
+  end
+
+  context 'when the local is a symlink' do
+    let(:old) { nil }
+    let(:target) { File.join(@dir, 'target.local.md') }
+
+    before do
+      File.write(target, old_text)
+      File.symlink(target, path)
     end
 
-    context 'when the local is an idol or core own local' do
-      before { stub(block).argv { %W[eli local role #{path}] } }
+    let(:old_text) { "## Rules\n- rule: two\n" }
 
-      it 'runs eli with the role word' do
-        sut.call
-        expect(runs.last.first).to eq(%W[eli local role #{path}])
-      end
-
-      it 'tells the minion the same eli command' do
-        sut.call
-        expect(file.string)
-          .to end_with("Then run `eli local role #{path}` until it exits 0.")
-      end
+    it 'writes the target and keeps the link' do
+      run_writer
+      expect(File.read(target)).to eq(old_text + added)
+      expect(File.symlink?(path)).to be(true)
     end
+  end
 
-    context 'when the local is a solo own local' do
-      before { stub(block).argv { %W[eli local gig #{path}] } }
+  context 'when the mode is 0600' do
+    before { File.chmod(0o600, path) }
 
-      it 'runs eli with the gig word' do
-        sut.call
-        expect(runs.last.first).to eq(%W[eli local gig #{path}])
-      end
+    it 'keeps the mode' do
+      run_writer
+      expect(File.stat(path).mode & 0o777).to eq(0o600)
     end
+  end
 
-    context 'when the silo is a fork' do
-      let(:path) { '/fixture/wren/home/CLAUDE.local.moss.md' }
-      let(:claude) { '/fixture/.claude' }
-      let(:input) do
-        {
-          'session_id' => 'sid', 'name' => 'wren ⑂ moss',
-          'cwd' => '/fixture/wren/home'
-        }
-      end
-      let(:registry) { Object.new }
-      let(:roster) do
-        {
-          'wren' => { 'type' => 'core', 'home' => '/fixture/wren/home' },
-          'wren ⑂ moss' => { 'parent' => 'wren', 'fork' => 'moss' }
-        }
-      end
-      let(:sut) do
-        described_class.new(
-          input, merge, Dude::Local::Block.new(input, claude, roster)
-        )
-      end
+  context 'when the write fails' do
+    before { allow(File).to receive(:rename).and_raise(Errno::EACCES) }
 
-      before do
-        stub(Dude::Transcript::SiloRegistry).new { registry }
-        stub(registry).load
-        stub(registry).roster { roster }
-        stub(registry).doms { {} }
-        stub(File).realpath(anything) { |dir| dir }
-        stub(File).exist?(anything) { false }
-        stub(File).exist?(path) { true }
-      end
-
-      it "runs eli with the fork's own local, not the parent's" do
-        sut.call
-        expect(runs.map(&:first).last).to eq(%W[eli local #{path}])
-      end
+    it 'gives false and leaves the local as it was' do
+      expect(run_writer).to be(false)
+      expect(File.read(path)).to eq(old)
     end
+  end
 
-    it 'gives true when the minion and eli exit 0' do
-      expect(sut.call).to be(true)
+  context 'when there are no rows' do
+    let(:rows) { [] }
+
+    before { File.utime(Time.at(0), Time.at(0), path) }
+
+    it 'gives false and does not touch the file' do
+      expect(run_writer).to be(false)
+      expect(File.mtime(path).to_i).to eq(0)
     end
+  end
 
-    it 'gives the minion the whole limit' do
-      sut.call
-      expect(limits.first).to eq(limit)
-    end
+  context 'when the local is not writable' do
+    before { allow(block).to receive(:writable?).and_return(false) }
 
-    context 'when the minion takes part of the limit' do
-      let(:spent) { [200, 0] }
-
-      it 'gives eli only the time left, so the write stays within the limit' do
-        sut.call
-        expect(limits.last).to eq(limit - 200)
-      end
-    end
-
-    context 'when the minion uses the whole limit' do
-      let(:spent) { [limit, 0] }
-
-      it 'runs no eli and gives false' do
-        expect(sut.call).to be(false)
-        expect(runs.size).to eq(1)
-      end
-    end
-
-    context 'when the minion exits non-zero' do
-      let(:results) { [false] }
-
-      it 'gives false and does not run eli' do
-        expect(sut.call).to be(false)
-        expect(runs.size).to eq(1)
-      end
-    end
-
-    context 'when the first check fails and the second passes' do
-      let(:results) { [true, false, true, true] }
-
-      it 'runs the minion again on the same file, with the hits' do
-        sut.call
-        expect(runs.size).to eq(4)
-        expect(runs[2].first).to eq(argv)
-        expect(file.string).to end_with(hits)
-      end
-
-      it 'gives true, so the marker moves' do
-        expect(sut.call).to be(true)
-      end
-
-      it 'prints nothing' do
-        expect { sut.call }.not_to output.to_stderr
-      end
-    end
-
-    context 'when every check fails until the deadline' do
-      let(:results) { [true, false, true, false] }
-      let(:spent) { [0, 0, limit / 2, limit / 2] }
-
-      it 'gives false' do
-        expect(sut.call).to be(false)
-      end
-
-      it 'prints the hits to stderr in one line' do
-        expect { sut.call }.to output(
-          "local: eli failed: local/shape row is under no section; " \
-          "local/linelen over 200 characters\n"
-        ).to_stderr
-      end
-    end
-
-    context 'when a retry run fails' do
-      let(:results) { [true, false, false] }
-
-      it 'prints the last hits to stderr' do
-        expect { sut.call }.to output(
-          "local: eli failed: local/shape row is under no section; " \
-          "local/linelen over 200 characters\n"
-        ).to_stderr
-      end
-
-      it 'gives false and runs no more' do
-        expect(sut.call).to be(false)
-        expect(runs.size).to eq(3)
-      end
-    end
-
-    context 'when the silo has no agent row' do
-      let(:row) { nil }
-
-      it 'builds the minion with no name' do
-        mock(Dude::Local::Minion).new.with_no_args { minion }
-        sut.call
-      end
-    end
-
-    context 'when the agents list fails' do
-      before do
-        stub(agents).by_session('sid') { raise Dude::Local::Agents::Error }
-      end
-
-      it 'builds the minion with no name and still runs' do
-        mock(Dude::Local::Minion).new.with_no_args { minion }
-        expect(sut.call).to be(true)
-      end
-    end
-
-    context 'when there are no rows' do
-      let(:rows) { [] }
-
-      it 'gives false' do
-        expect(sut.call).to be(false)
-      end
-
-      it 'runs nothing' do
-        sut.call
-        expect(runs).to be_empty
-      end
-    end
-
-    context 'when the local is not writable' do
-      before { stub(block).writable? { false } }
-
-      it 'gives false' do
-        expect(sut.call).to be(false)
-      end
-
-      it 'runs nothing' do
-        sut.call
-        expect(runs).to be_empty
-      end
-    end
-
-    context 'when the run fails' do
-      before { stub(Dude::Local::Runner).new { raise Errno::ENOENT } }
-
-      it 'gives false' do
-        expect(sut.call).to be(false)
-      end
+    it 'gives false and does not touch the file' do
+      expect(run_writer).to be(false)
+      expect(File.read(path)).to eq(old)
     end
   end
 end

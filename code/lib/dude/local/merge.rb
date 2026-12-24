@@ -1,5 +1,4 @@
 require_relative 'marker'
-require_relative 'stamp'
 require_relative 'words'
 
 module Dude
@@ -40,10 +39,10 @@ module Dude
       end
 
       def row(word)
-        "#{stamp(word)} #{word[:text]}"
+        head, *rest = word[:text].lines(chomp: true)
+        lines = ["- #{head}", *rest.map { |line| "  #{line}" }]
+        "#{lines.join("\n")}\n"
       end
-
-      def stamp(word) = Stamp.new(word[:at].getlocal).call
     end
   end
 end

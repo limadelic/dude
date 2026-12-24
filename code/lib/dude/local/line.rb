@@ -40,7 +40,7 @@ module Dude
         return unless path
 
         merge = Merge.new(@input['transcript_path'])
-        merge.mark if Writer.new(@input, merge, @block).call
+        merge.mark if Writer.new(merge, @block).call
         summary(path)
       end
 

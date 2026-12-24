@@ -42,7 +42,7 @@ describe Dude::Local::Line do
   end
 
   def line
-    block = Dude::Local::Block.new(input, claude, {})
+    block = Dude::Local::Block.new(input, claude)
     described_class.new(input, block).call
   end
 
@@ -280,10 +280,10 @@ describe Dude::Local::Line do
       allow(Dude::Local::Writer).to receive(:new).and_return(writer)
     end
 
-    it 'runs the writer with the input, the merge and the block' do
+    it 'runs the writer with the merge and the block' do
       line
       expect(Dude::Local::Writer).to have_received(:new)
-        .with(input, merge, an_instance_of(Dude::Local::Block))
+        .with(merge, an_instance_of(Dude::Local::Block))
     end
 
     it 'marks the merge when the writer gives true' do

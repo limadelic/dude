@@ -1,17 +1,14 @@
 require 'tempfile'
-require_relative '../eli'
-require_relative 'agents'
-require_relative 'minion'
-require_relative 'runner'
+require_relative 'section'
 
 module Dude
   module Local
     class Writer
-      ORDER = 'Merge these new words into the local. Keep every ruling ' \
-        'that they do not end. Write clean words, with no swearing.'
+      HEADING = 'New'
+      LEVEL = '##'
+      MODE = 0o644
 
-      def initialize(input, merge, block)
-        @input = input
+      def initialize(merge, block)
         @merge = merge
         @block = block
       end
@@ -20,109 +17,68 @@ module Dude
         rows = @merge.rows
         return false if rows.empty? || !@block.writable?
 
-        write(rows)
-      rescue SystemCallError
-        false
+        save(rows)
       end
 
       private
 
-      def write(rows)
-        Tempfile.create('local') { |file| stage(file, rows) }
-      end
-
-      def stage(file, rows)
-        attempt(file, rows, '', clock + Runner::LIMIT)
-      end
-
-      def attempt(file, rows, hits, deadline)
-        return give_up(hits) unless run(file, input(rows, hits), deadline)
-
-        ok, found = check(deadline)
-        return true if ok
-        return report(found) unless clock < deadline
-
-        attempt(file, rows, found, deadline)
-      end
-
-      def give_up(hits)
-        hits.empty? ? false : report(hits)
-      end
-
-      def run(file, text, deadline)
-        feed(file, text)
-        bounded(
-          minion.command,
-          { chdir: minion.home, in: file, out: File::NULL, err: File::NULL },
-          deadline
-        )
-      end
-
-      def feed(file, text)
-        file.rewind
-        file.truncate(0)
-        file.write(text)
-        file.rewind
-      end
-
-      def report(hits)
-        warn "local: eli failed: #{hits.lines.map(&:strip).join('; ')}"
+      def save(rows)
+        path = target
+        replace(path, merged(current(path), rows).join)
+        true
+      rescue SystemCallError
         false
       end
 
-      def check(deadline)
-        Tempfile.create('hits') do |out|
-          ok = bounded(argv, { out: out, err: File::NULL }, deadline)
-          out.rewind
-          [ok, out.read]
+      def current(path)
+        File.exist?(path) ? File.read(path) : ''
+      end
+
+      def target
+        path = @block.path
+        File.exist?(path) ? File.realpath(path) : path
+      end
+
+      def replace(path, text)
+        Tempfile.create(['.local', '.tmp'], File.dirname(path)) do |file|
+          stage(file, text, mode_of(path))
+          File.rename(file.path, path)
         end
       end
 
-      def bounded(argv, opts, deadline)
-        left = deadline - clock
-        left.positive? && Runner.new(argv, opts).success?(left)
+      def stage(file, text, mode)
+        file.chmod(mode)
+        file.write(text)
+        file.close
       end
 
-      def clock
-        Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      def mode_of(path)
+        File.exist?(path) ? File.stat(path).mode & 0o7777 : MODE
       end
 
-      def input(rows, hits)
-        [ORDER, *rows, "Local: #{@block.path}", steps, *fix(hits)].join("\n")
+      def merged(text, rows)
+        lines = terminated(text.lines)
+        section = Section.new(lines, HEADING, LEVEL)
+        return appended(lines, rows) unless section.start
+
+        lines.insert(section_end(lines, section), *rows)
       end
 
-      def fix(hits)
-        return [] if hits.empty?
-
-        ['Eli hits from the last check, fix each one:', hits]
+      def section_end(lines, section)
+        at = section.stop
+        at -= 1 while at > section.start + 1 && lines[at - 1].strip.empty?
+        at
       end
 
-      def steps
-        "Run `eli rules local` to read the rules. Write the local. " \
-          "Then run `#{argv.join(' ')}` until it exits 0."
+      def appended(lines, rows)
+        gap = lines.empty? ? [] : ["\n"]
+        [*lines, *gap, "## #{HEADING}\n", "\n", *rows]
       end
 
-      def argv
-        @block.argv
-      end
+      def terminated(lines)
+        return lines if lines.empty? || lines.last.end_with?("\n")
 
-      def minion
-        @minion ||= build_minion
-      end
-
-      def build_minion
-        row = agent_row
-        known?(row) ? Minion.new(row['name'], row['cwd']) : Minion.new
-      end
-
-      def agent_row
-        Agents.new.by_session(@input['session_id'])
-      rescue Agents::Error
-        nil
-      end
-
-      def known?(row)
-        row && row['name'] && row['cwd']
+        [*lines[0...-1], "#{lines.last}\n"]
       end
     end
   end

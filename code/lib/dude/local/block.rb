@@ -1,24 +1,22 @@
 require_relative 'resolver'
-require_relative '../silo/eli_argv'
+require_relative 'section'
+require_relative 'text'
 
 module Dude
   module Local
     class Block
       PARENT = "Your parent's local is not yours."
+      MERGE = 'Merge its New section into Todo and Rules, then empty it.'
+      HEADING = 'New'
 
       def self.missing(name) = "No local for #{name}: ask silo to add your row."
 
-      def initialize(input, claude, roster)
+      def initialize(input, claude)
         @resolver = Resolver.new(input, claude)
-        @roster = roster
       end
 
       def path
         @resolver.path
-      end
-
-      def argv
-        Dude::Silo::EliArgv.new(@roster).call(@resolver.name, path)
       end
 
       def writable?
@@ -35,10 +33,18 @@ module Dude
       private
 
       def sentence
-        head = "Your local: #{path}#{state}"
-        return "#{head}." unless @resolver.fork
+        line = @resolver.fork ? forked : "#{head}."
+        new_text? ? "#{line} #{MERGE}" : line
+      end
 
-        "#{head} (fork of #{@resolver.base}). #{PARENT}"
+      def forked = "#{head} (fork of #{@resolver.base}). #{PARENT}"
+
+      def head = "Your local: #{path}#{state}"
+
+      def new_text?
+        lines = Text.read(path).lines
+        body = lines[Section.new(lines, HEADING, '##').body]
+        body.any? { |line| !line.strip.empty? }
       end
 
       def state
