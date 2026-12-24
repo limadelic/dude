@@ -11,6 +11,8 @@ require_relative '../dom/sort'
 module Dude
   module Silo
     class Creation
+      HOME_OF_SILO = %r{/\.claude/silos/[^/]+(?:/.*)?\z}
+
       def initialize(name, dom, registry, color)
         @name = name
         @dom = dom
@@ -43,10 +45,16 @@ module Dude
 
       def finish(id)
         failed("no transcript for #{@name}") unless TranscriptWait.new(id).call
-        Dom::Move.new(@dom['name'], @name).call
-        Dom::Sort.new(@dom['name']).call
+        place
         puts "made: #{@name}"
         paint(id) if @color
+      end
+
+      def place
+        return unless @dom
+
+        Dom::Move.new(@dom['name'], @name).call
+        Dom::Sort.new(@dom['name']).call
       end
 
       def paint(id)
@@ -56,15 +64,17 @@ module Dude
       end
 
       def row(id)
-        { 'id' => id, 'dom' => @dom['name'], 'type' => 'solo' }
+        { 'id' => id, **dom_of_row, 'type' => 'solo' }
           .merge('home' => home.path)
       end
 
+      def dom_of_row = @dom ? { 'dom' => @dom['name'] } : {}
+
       def home
-        @home ||= Home.new(folder, @dom['name'], @name)
+        @home ||= Home.new(folder, @dom&.dig('name'), @name)
       end
 
-      def folder = @dom['path']
+      def folder = @dom ? @dom['path'] : Dir.pwd.sub(HOME_OF_SILO, '')
 
       def failed(text)
         puts "failed: #{text}"

@@ -87,7 +87,7 @@ end
 
 HOME_ROSTERS = %w[
   folders linked stops checked moving retired switched sorting renaming locals
-  roled whoami named byname
+  roled whoami named byname freenew
 ]
 
 Given(/^the dude folder is not there$/) do
@@ -168,6 +168,10 @@ end
 
 Then(/^these files are in the home$/) do |table|
   files_in_home(table)
+end
+
+Then(/^the files under "([^"]+)" have no word "([^"]+)"$/) do |folder, word|
+  home_words_check(folder, word)
 end
 
 Then(/^these sentences read as$/) do |table|

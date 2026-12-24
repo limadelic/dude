@@ -89,14 +89,20 @@ describe Dude::Helpers::NewCommand do
   context 'when the caller has no dom' do
     let(:words) { %w[new robin] }
     let(:caller_local) { Object.new }
+    let(:free) { Object.new }
 
     before do
       stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
       stub(caller_local).dom { nil }
-      dont_allow(Dude::Silo::Creation).new
+      stub(Dude::Silo::Creation).new('robin', nil, registry, nil) { free }
+      stub(free).call
+      dont_allow(store).open!
     end
 
-    it_behaves_like 'the usage'
+    it 'makes the solo with no dom' do
+      mock(free).call
+      sut.call
+    end
   end
 
   context 'when a dom is made with its emoji' do

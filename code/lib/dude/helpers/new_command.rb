@@ -38,10 +38,10 @@ module Dude
       def call
         return new_dom if new_dom?
         return new_forks if fork_of_set?
+        return free_dude if free?
         return usage unless solo?
 
-        store.open!(dom_name)
-        Dude::Silo::Creation.new(name, dom, @registry, color).call
+        solo_dude
       end
 
       private
@@ -97,6 +97,15 @@ module Dude
       end
 
       def suffix = @sentence.words.drop(1).join(' ')
+
+      def free? = bare_name? && dom_name.nil?
+
+      def free_dude = Dude::Silo::Creation.new(name, nil, @registry, color).call
+
+      def solo_dude
+        store.open!(dom_name)
+        Dude::Silo::Creation.new(name, dom, @registry, color).call
+      end
 
       def solo?
         return solo_of_dom? if @sentence.words.first == 'solo'

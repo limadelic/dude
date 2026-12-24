@@ -98,8 +98,14 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | new kestrel              | kestrel |
       | new solo kestrel dom elm | kestrel |
 
-  Scenario: A name alone with no session gives the usage and makes nothing
+  Scenario: A name alone with no session makes a dude with no dom in the folder it is typed in
+    Given in the folder "fig"
     * > dude new robin
-      | Usage: dude FILTERS [COMMAND] |
-      | exit 1 |
-    * no claude call was made
+      | made: robin |
+      | exit 0 |
+    * the roster row of "robin" is
+      | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
+      | type | solo |
+      | home | $HOME/fig/.claude/silos/robin |
+    * these claude calls were made
+      | --bg --name robin --add-dir $HOME/fig/.claude/silos/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
