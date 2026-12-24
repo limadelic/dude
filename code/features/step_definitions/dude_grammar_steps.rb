@@ -182,6 +182,14 @@ Then(/^the old roster row of "([^"]+)" is$/) do |name, table|
   roster_row_check(name, table, RosterRowCheck::OLD_ROSTER)
 end
 
+Given(/^the dom "([^"]+)" is in the roster$/) do |dom|
+  path = File.join(@home, RosterRowCheck::ROSTER)
+  FileUtils.mkdir_p(File.dirname(path))
+  row = { 'label' => "🎳 #{dom}", 'path' => "#{@home}/#{dom}", 'don' => dom }
+  doms = { dom => row }
+  File.write(path, JSON.generate('silos' => {}, 'doms' => doms))
+end
+
 Then(/^there is no roster row of "([^"]+)"$/) do |name|
   roster_row_absent_check(name)
 end

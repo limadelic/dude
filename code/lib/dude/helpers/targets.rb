@@ -26,10 +26,18 @@ module Dude
         row = @registry.roster[name]
         return MoveTarget.new(name, current(name, row['id']), row['dom']) if row
 
-        live = agents.find { |agent| agent['name'] == name }
+        live = live_of(name)
         return parked(name) unless live
 
         MoveTarget.new(name, live['sessionId'], assignment.dom_of(live))
+      end
+
+      def live_of(name)
+        rows = agents.select { |agent| agent['name'] == name }
+        running = rows.reject { |agent| agent['state'] == 'stopped' }
+        abort "failed: more than one dude named #{name}" if running.size > 1
+
+        running.first || rows.first
       end
 
       def current(name, id)

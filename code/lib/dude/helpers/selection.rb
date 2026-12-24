@@ -2,6 +2,7 @@ require_relative '../dom/store'
 require_relative '../filters'
 require_relative '../loops/agents'
 require_relative '../silo/exact'
+require_relative '../silo/known'
 require_relative '../silo/list'
 require_relative '../silo/parked'
 require_relative '../sentence'
@@ -77,12 +78,7 @@ module Dude
       end
 
       def known_silos
-        @known_silos ||= live_names | @registry.known | parked_names
-      end
-
-      def live_names
-        rows = Dude::Loops::Agents.new.rows('--all')
-        rows.map { |row| row['name'] } - @registry.removed
+        @known_silos ||= Dude::Silo::Known.new(@registry).names
       end
 
       def parked_names

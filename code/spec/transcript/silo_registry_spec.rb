@@ -361,6 +361,13 @@ describe Dude::Transcript::SiloRegistry do
       expect(sut.plain_roster.keys).to eq(['heron', 'otter'])
     end
 
+    it 'hides a removed row made by hand, with no dom and no home' do
+      marked_data['silos']['wren'] = { 'id' => 'uuid-wren', 'removed' => true }
+      sut.load
+
+      expect(sut.plain_roster.keys).to eq(['heron', 'otter'])
+    end
+
     context 'when the marked row is a fork' do
       let(:marked_data) do
         {

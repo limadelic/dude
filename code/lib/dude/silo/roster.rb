@@ -15,8 +15,11 @@ module Dude
         write(group, [name]) { |data| data[group][name] = row }
       end
 
-      def remove(group, name)
-        write(group, [name]) { |data| data[group][name]['removed'] = true }
+      def remove(group, name, id = nil)
+        write(group, [name]) do |data|
+          data[group][name] ||= { 'id' => id, 'type' => 'solo' }
+          data[group][name]['removed'] = true
+        end
       end
 
       def restore(group, name)

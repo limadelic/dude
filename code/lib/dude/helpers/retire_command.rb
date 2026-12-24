@@ -6,6 +6,7 @@ require_relative '../silo/start_folder'
 require_relative 'attempt'
 require_relative 'relaunch'
 require_relative 'selection'
+require_relative 'targets'
 
 module Dude
   module Helpers
@@ -16,7 +17,7 @@ module Dude
       end
 
       def remove
-        targets = pending(@registry)
+        targets = removal_targets
         dom_row(@registry).remove if dom_name
         run(targets) { |name, id, _row| remove_silo(name, id) }
       end
@@ -37,19 +38,19 @@ module Dude
 
       def remove_silo(name, id)
         park(name, id)
-        mark(name)
+        mark(name, id)
         puts "removed: #{name}"
       end
 
       def park(name, id)
         Dude::Silo::Park.new(name, id).call
       rescue Dude::Silo::Claude::Failed => e
-        mark(name) unless e.is_a?(Dude::Silo::Claude::Busy)
+        mark(name, id) unless e.is_a?(Dude::Silo::Claude::Busy)
         raise
       end
 
-      def mark(name)
-        Dude::Silo::Roster.new.remove('silos', name)
+      def mark(name, id)
+        Dude::Silo::Roster.new.remove('silos', name, id)
       end
 
       def unmark(name)
@@ -92,6 +93,12 @@ module Dude
           Attempt.call(name) { yield name, id, row }
         end
         exit 1 if results.include?(false)
+      end
+
+      def removal_targets
+        Targets.new(@words, @registry).call.map do |silo|
+          [silo.name, silo.id, @registry.roster[silo.name]]
+        end
       end
 
       def pending(registry, every: false)

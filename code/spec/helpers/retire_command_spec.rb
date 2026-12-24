@@ -9,6 +9,7 @@ describe Dude::Helpers::RetireCommand do
   let(:registry) { Object.new }
   let(:retired) { Object.new }
   let(:selection) { Object.new }
+  let(:agents) { Object.new }
   let(:writer) { Object.new }
   let(:park) { Object.new }
   let(:wake) { Object.new }
@@ -28,12 +29,15 @@ describe Dude::Helpers::RetireCommand do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(Dude::Helpers::Selection).new(words, retired) { selection }
     stub(selection).silo_names { names }
+    stub(selection).all_names { names }
     stub(registry).roster { roster }
     stub(registry).doms { doms }
     stub(registry).retired { retired }
     stub(retired).roster { roster }
     stub(retired).doms { doms }
     stub(Dude::Silo::Roster).new { writer }
+    stub(Dude::Loops::Agents).new { agents }
+    stub(agents).rows('--all') { [] }
     stub(writer).remove { |_, name| calls << [:mark, name] }
     stub(writer).restore { |_, name| calls << [:mark, name] }
     stub(Dude::Silo::Park).new { |name, id| calls << [:park, id] && park }
@@ -44,7 +48,7 @@ describe Dude::Helpers::RetireCommand do
 
   describe '#remove' do
     it 'asks for the shown silos only' do
-      mock(selection).silo_names(every: false) { names }
+      mock(selection).all_names { names }
       sut.remove
     end
 
@@ -126,7 +130,9 @@ describe Dude::Helpers::RetireCommand do
       before do
         stub(Dude::Silo::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
         stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
-        mock(writer).remove('silos', 'otter') { calls << [:mark, 'otter'] }
+        mock(writer).remove('silos', 'otter', 'o1') do
+          calls << [:mark, 'otter']
+        end
       end
 
       it 'prints the failure and gives the others their turn' do
@@ -188,7 +194,7 @@ describe Dude::Helpers::RetireCommand do
       let(:words) { %w[dom gecko rm] }
 
       before do
-        stub(selection).silo_names { abort 'unknown dom: gecko' }
+        stub(selection).all_names { abort 'unknown dom: gecko' }
         dont_allow(Dude::Dom::Retirement).new
       end
 

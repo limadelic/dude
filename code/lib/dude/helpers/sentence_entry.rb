@@ -13,9 +13,7 @@ module Dude
         return puts(Dude::Book::Index.call) if args == %w[book index]
 
         registry = Dude::Helpers.registry
-        args = Dude::SwitchName.rewrite(
-          args, registry.roster, commands.keys, registry.removed_rows
-        )
+        args = Dude::SwitchName.rewrite(args, registry, commands.keys)
         return super unless Dude::Sentence.starts?(args)
 
         SentenceCommand.new(args, Dude::Helpers.registry).call

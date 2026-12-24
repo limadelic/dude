@@ -24,9 +24,8 @@ module Dude
 
       def initialize(path = self.class.path)
         @path = path
-        @roster = {}
-        @all_doms = {}
-        @doms = {}
+        @roster, @all = {}, {}
+        @all_doms, @doms = {}, {}
         @removed_rows = {}
       end
 
@@ -63,7 +62,10 @@ module Dude
       end
 
       def plain_roster
-        @roster.merge(@removed_rows.reject { |_, row| row['fork'] })
+        shown = @removed_rows.reject do |_, row|
+          row['fork'] || !(row['dom'] || row['home'])
+        end
+        @roster.merge(shown)
       end
 
       def known_rows
