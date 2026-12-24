@@ -34,7 +34,7 @@ describe Dude::Helpers::LocalCommand do
         'a local row names a missing user',
         {
           '.claude/sessions/1.json' => '{"sessionId":"sid","name":"x"}',
-          'CLAUDE.local.md' => "# Locals\n\n- x: ~nosuchuser/y\n"
+          'CLAUDE.local.md' => "# Locals\n\n- x: ~nosuchuser/y.md\n"
         }
       ]
     ].each do |label, files|
@@ -54,7 +54,7 @@ describe Dude::Helpers::LocalCommand do
     let(:files) do
       {
         '.claude/sessions/1.json' => '{"sessionId":"sid","name":"silo"}',
-        'CLAUDE.local.md' => "# Locals\n\n- silo: ~nosuchuser/y\n"
+        'CLAUDE.local.md' => "# Locals\n\n- silo: ~nosuchuser/y.md\n"
       }
     end
 
@@ -100,7 +100,7 @@ describe Dude::Helpers::LocalCommand do
       stub(STDIN).read { stdin }
       stub(Dir).home { '/fixture' }
       stub(File).directory?('/fixture/silo') { true }
-      stub(Dude::Local::Line).new(anything, '/fixture/.claude') { line }
+      stub(Dude::Local::Line).new(anything, anything) { line }
       stub(line).call { local }
       stub(Dude::Local::Guard).new(anything, '/fixture/.claude') { guard }
     end
@@ -115,6 +115,18 @@ describe Dude::Helpers::LocalCommand do
 
         it 'prints nothing' do
           expect { sut.line }.not_to output.to_stdout
+        end
+      end
+
+      context 'when the work raises' do
+        before { stub(line).call { raise 'boom' } }
+
+        it 'prints nothing' do
+          expect { sut.line }.not_to output.to_stdout
+        end
+
+        it 'exits 0' do
+          expect { sut.line }.not_to raise_error
         end
       end
     end
@@ -174,6 +186,65 @@ describe Dude::Helpers::LocalCommand do
         it 'exits without a refusal' do
           expect { sut.guard }.not_to raise_error
         end
+      end
+    end
+  end
+
+  context 'when the hook source starts a new context' do
+    let(:status) do
+      { 'base' => { 'sid' => 80, 'other' => 20 }, 'color' => 'red' }
+    end
+
+    let(:saves) { [] }
+
+    before do
+      stub(Dude::StatusLine::StatusFile).load(anything) { status.dup }
+      stub(Dude::StatusLine::StatusFile)
+        .save(anything, anything) { |_dir, saved| saves << saved }
+    end
+
+    def run_source(source)
+      with_home({}) do
+        stub(STDIN).read { JSON.generate(hook_input(source)) }
+        sut.line
+      end
+    end
+
+    def hook_input(source)
+      { 'session_id' => 'sid', 'cwd' => Dir.home, 'source' => source }
+    end
+
+    context 'when the source is compact' do
+      it 'removes the base and keeps the color' do
+        mock(Dude::StatusLine::StatusFile)
+          .save(anything, { 'base' => { 'other' => 20 }, 'color' => 'red' })
+        run_source('compact')
+      end
+    end
+
+    context 'when the source is compact and there is no status file' do
+      let(:status) { {} }
+
+      it 'writes no status file' do
+        run_source('compact')
+        expect(saves).to be_empty
+      end
+    end
+
+    %w[startup clear].each do |source|
+      context "when the source is #{source}" do
+        it 'removes the base and keeps the color' do
+          mock(Dude::StatusLine::StatusFile)
+            .save(anything, { 'base' => { 'other' => 20 }, 'color' => 'red' })
+          run_source(source)
+        end
+      end
+    end
+
+    context 'when the source is resume' do
+      it 'keeps the base' do
+        run_source('resume')
+        expect(saves).to be_empty
       end
     end
   end

@@ -1,25 +1,32 @@
 require_relative '../loops/agents'
 require_relative '../local/resolver'
-require_relative '../local/text'
+require_relative 'eli'
+require_relative 'eli_argv'
+require_relative 'parked'
 
 module Dude
   module Silo
     class Report
-      def initialize(name)
+      NO_LOCAL = 'no local: a session at ~ has no local by rule'
+      HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/
+
+      def initialize(name, roster)
         @name = name
+        @roster = roster
       end
 
       def call
-        @call ||= [state_line, local_line, index_line].compact
+        @call ||= [state_line, local_line, eli_line, index_line].compact
       end
 
       def ok?
-        call.all? { |line| line.start_with?('ok ') }
+        call.all? { |line| line.start_with?('ok ') || line == NO_LOCAL }
       end
 
       private
 
       def state_line
+        return 'ok state: off' if rows.empty? && parked?
         return "bad state: no session named #{@name}" if rows.empty?
         return bad_rows if rows.size > 1
 
@@ -28,32 +35,46 @@ module Dude
 
       def local_line
         return 'bad local: none' unless path
+        return NO_LOCAL if home_local?
         return "ok local: #{path}" if File.exist?(path)
 
         "bad local: #{path} (missing)"
       end
 
+      def home_local?
+        return false unless path
+
+        File.dirname(path) == Dir.home &&
+          File.basename(path).match?(HOME_LOCAL)
+      end
+
+      def eli_line
+        return if home_local?
+        return unless path && File.exist?(path)
+
+        Eli.new(EliArgv.new(@roster).call(@name, path)).call
+      end
+
       def index_line
         return unless fork
         return 'bad index: no row in none' unless parent_dir
-        return "bad index: no row in #{parent_file}" unless key
+        return "ok index: #{where(key)}" if key
 
-        "ok index: #{parent_file}:#{line_of(key)}"
+        "bad index: no row in #{parent_file}"
       end
 
       def key
-        indexed = resolver.index(parent_dir)
-        [@name, fork].find { |candidate| indexed.key?(candidate) }
+        resolver.indexed_key(parent_dir)
+      end
+
+      def where(row)
+        "#{parent_file}:#{resolver.line(row, parent_dir)}"
       end
 
       def parent_file = File.join(parent_dir, Local::Resolver::ROOT)
 
-      def line_of(key)
-        text = Local::Text.read(parent_file)
-        match = text.match(Local::Resolver::LOCALS)
-        before = text[0, match.begin(1)].count("\n")
-        index = match[1].lines.index { |line| line.start_with?("- #{key}: ") }
-        before + index + 1
+      def parked?
+        Parked.new.read.key?(@name)
       end
 
       def bad_rows

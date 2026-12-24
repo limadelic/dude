@@ -8,7 +8,7 @@ describe Dude::Helpers::SiloCommand do
   let(:report) { Object.new }
 
   before do
-    stub(Dude::Silo::Report).new('nag') { report }
+    stub(Dude::Silo::Report).new('nag', Dude::Helpers.registry.roster) { report }
     stub(report).call { ['ok state: working pid 4242'] }
     stub(report).ok? { true }
   end

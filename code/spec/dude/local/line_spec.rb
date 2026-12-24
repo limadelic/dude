@@ -16,11 +16,12 @@ describe Dude::Local::Line do
   let(:claude) { "#{tmp}/.claude" }
   let(:cwd) { "#{tmp}/dev" }
   before { allow(Dir).to receive(:home).and_return(tmp) }
+  before do
+    allow(Dude::StatusLine::StatusFile).to receive(:load).and_return({})
+    allow(Dude::StatusLine::StatusFile).to receive(:save)
+  end
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
-  let(:rule) {
-    'Write each ruling of the human there, with the date, ' \
-      'in clean words: no swearing, the meaning kept.'
-  }
+  let(:own) { "#{cwd}/CLAUDE.local.md" }
 
   def write(path, text)
     FileUtils.mkdir_p(File.dirname(path))
@@ -35,18 +36,44 @@ describe Dude::Local::Line do
     )
   end
 
+  def local_of(name, text = "rules\n")
+    session(name)
+    write(own, text)
+  end
+
   def line
-    described_class.new(input, claude).call
+    block = Dude::Local::Block.new(input, claude, {})
+    described_class.new(input, block).call
+  end
+
+  context 'when the own local has rulings' do
+    before do
+      session('silo')
+      write(own, "Riley: x\n- dude local: Y\n- rulings: X\n")
+    end
+
+    it 'prints only the local path line' do
+      expect(line).to eq("Your local: #{own}.")
+    end
+
+    %w[startup resume clear].each do |source|
+      context "when the source is #{source}" do
+        let(:input) do
+          { 'session_id' => 'sid', 'cwd' => cwd, 'source' => source }
+        end
+
+        it 'prints only the local path line' do
+          expect(line).to eq("Your local: #{own}.")
+        end
+      end
+    end
   end
 
   context 'when the own local is the cwd root local' do
-    before do
-      session('silo')
-      write("#{cwd}/CLAUDE.local.md", "rules\n")
-    end
+    before { local_of('silo') }
 
-    it 'prints only the block' do
-      expect(line).to eq("Your local: #{cwd}/CLAUDE.local.md. #{rule}")
+    it 'prints only the local path line' do
+      expect(line).to eq("Your local: #{own}.")
     end
   end
 
@@ -56,10 +83,9 @@ describe Dude::Local::Line do
       write("#{cwd}/.claude/silos/pimp/CLAUDE.local.md", "pimp rules\n")
     end
 
-    it 'prints the block, then the content of the own local' do
+    it 'prints only the local path line' do
       expect(line).to eq(
-        "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md. " \
-        "#{rule}\npimp rules\n"
+        "Your local: #{cwd}/.claude/silos/pimp/CLAUDE.local.md."
       )
     end
   end
@@ -75,7 +101,7 @@ describe Dude::Local::Line do
     end
 
     it 'prints nothing' do
-      expect(line).to eq('')
+      expect(line).to be_nil
     end
   end
 
@@ -83,7 +109,7 @@ describe Dude::Local::Line do
     before { FileUtils.mkdir_p(cwd) }
 
     it 'prints nothing' do
-      expect(line).to eq('')
+      expect(line).to be_nil
     end
   end
 
@@ -91,20 +117,123 @@ describe Dude::Local::Line do
     before { session('pimp') }
 
     it 'prints only the missing line' do
-      expect(line).to eq("No local for pimp: ask silo to add your row.")
+      expect(line).to eq('No local for pimp: ask silo to add your row.')
     end
   end
 
-  context 'when the own local has a warning' do
-    let(:own) { "#{cwd}/.claude/silos/pimp/CLAUDE.local.md" }
+  context 'when the local is a fork of a parent local' do
+    let(:cwd) { "#{tmp}/silo" }
+    let(:own) { "#{cwd}/CLAUDE.local.zim.md" }
 
     before do
-      session('pimp')
-      write(own, "x\n" * 101)
+      session('silo ⑂ zim')
+      write(own, 'x')
     end
 
-    it 'prints the warning right after the block' do
-      expect(line.lines[1]).to eq("local: over 100 lines #{own}:101\n")
+    it 'prints the path line with the fork sentence' do
+      expect(line).to eq(
+        "Your local: #{own} (fork of silo). #{Dude::Local::Block::PARENT}"
+      )
+    end
+  end
+
+  context 'when the event is a prompt' do
+    let(:input) do
+      {
+        'session_id' => 'sid', 'cwd' => cwd,
+        'hook_event_name' => 'UserPromptSubmit'
+      }
+    end
+
+    before { local_of('silo', "- dude local: Y\n") }
+
+    it 'prints only the local path line' do
+      expect(line).to eq("Your local: #{own}.")
+    end
+
+    it 'leaves the local unchanged' do
+      line
+      expect(File.read(own)).to eq("- dude local: Y\n")
+    end
+  end
+
+  context 'when the status file holds bases' do
+    let(:status) do
+      { 'base' => { 'sid' => 10, 'other' => 20 }, 'color' => 'green' }
+    end
+
+    before do
+      local_of('silo')
+      allow(Dude::StatusLine::StatusFile).to receive(:load).and_return(status)
+    end
+
+    context 'when the source is startup' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'startup' }
+      end
+
+      it 'removes only the base of the session' do
+        expect(Dude::StatusLine::StatusFile).to receive(:save)
+          .with(claude, { 'base' => { 'other' => 20 }, 'color' => 'green' })
+        line
+      end
+    end
+
+    context 'when the source is clear' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'clear' }
+      end
+
+      it 'removes only the base of the session' do
+        expect(Dude::StatusLine::StatusFile).to receive(:save)
+          .with(claude, { 'base' => { 'other' => 20 }, 'color' => 'green' })
+        line
+      end
+    end
+
+    context 'when the source is resume' do
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'resume' }
+      end
+
+      it 'writes no status' do
+        expect(Dude::StatusLine::StatusFile).not_to receive(:save)
+        line
+      end
+    end
+
+    context 'when the session has no base' do
+      let(:input) do
+        { 'session_id' => 'new', 'cwd' => cwd, 'source' => 'clear' }
+      end
+
+      it 'writes no status' do
+        expect(Dude::StatusLine::StatusFile).not_to receive(:save)
+        line
+      end
+    end
+
+    context 'when the base is the old number form' do
+      let(:status) { { 'base' => 10 } }
+      let(:input) do
+        { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'clear' }
+      end
+
+      it 'writes no status' do
+        expect(Dude::StatusLine::StatusFile).not_to receive(:save)
+        line
+      end
+    end
+  end
+
+  context 'when the status file is missing' do
+    before { local_of('silo') }
+
+    let(:input) { { 'session_id' => 'sid', 'cwd' => cwd, 'source' => 'clear' } }
+
+    it 'writes no status' do
+      expect(Dude::StatusLine::StatusFile).not_to receive(:save)
+      line
     end
   end
 end

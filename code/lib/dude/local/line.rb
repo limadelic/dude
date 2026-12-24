@@ -1,16 +1,33 @@
 require_relative 'block'
-require_relative 'warnings'
+require_relative '../status_line/status_file'
 
 module Dude
   module Local
     class Line
-      def initialize(input, claude)
-        @block = Block.new(input, claude)
-        @warnings = Warnings.new(input, claude)
+      NEW_CONTEXT = %w[startup clear compact]
+
+      def initialize(input, block)
+        @input = input
+        @block = block
       end
 
       def call
-        [@block.call, *@warnings.call, @block.own_text].compact.join("\n")
+        forget_base if NEW_CONTEXT.include?(@input['source'])
+
+        @block.header
+      end
+
+      private
+
+      def forget_base
+        home = Dude::StatusLine::StatusFile.home
+        status = Dude::StatusLine::StatusFile.load(home)
+        bases = status['base']
+        return unless bases.is_a?(Hash) && bases.key?(@input['session_id'])
+
+        Dude::StatusLine::StatusFile.save(
+          home, status.merge('base' => bases.except(@input['session_id']))
+        )
       end
     end
   end

@@ -4,8 +4,9 @@ require_relative '../../../lib/dude/silo/report'
 describe Dude::Silo::Report do
   include RR::DSL
 
-  let(:sut) { described_class.new(name) }
+  let(:sut) { described_class.new(name, roster) }
   let(:name) { 'nag' }
+  let(:roster) { {} }
   let(:agents) { Object.new }
   let(:resolver) { Object.new }
   let(:rows) { [row] }
@@ -23,6 +24,10 @@ describe Dude::Silo::Report do
   let(:parent) { nil }
   let(:index) { {} }
   let(:text) { '' }
+  let(:eli) { Object.new }
+  let(:eli_argv) { Object.new }
+  let(:argv) { %W[eli local #{path}] }
+  let(:no_local) { 'no local: a session at ~ has no local by rule' }
 
   before do
     stub(Dude::Loops::Agents).new { agents }
@@ -30,10 +35,16 @@ describe Dude::Silo::Report do
     stub(Dude::Local::Resolver).new { resolver }
     stub(resolver).path { path }
     stub(resolver).parent { parent }
-    stub(resolver).index { index }
-    stub(Dude::Local::Text).read(anything) { text }
+    stub(resolver).indexed_key(anything) { index.keys.first }
+    stub(resolver).line(anything, anything) do |key|
+      Dude::Local::Index.new(text).line(key)
+    end
     stub(File).exist?(anything) { false }
     stub(File).exist?(path) { exists }
+    stub(Dude::Silo::EliArgv).new(roster) { eli_argv }
+    stub(eli_argv).call(name, path) { argv }
+    stub(Dude::Silo::Eli).new(argv) { eli }
+    stub(eli).call { 'ok eli' }
   end
 
   describe 'state' do
@@ -78,9 +89,27 @@ describe Dude::Silo::Report do
 
     context 'when no session has the name' do
       let(:rows) { [] }
+      let(:parked) { Object.new }
 
-      it 'is bad' do
-        expect(sut.call.first).to eq('bad state: no session named nag')
+      before do
+        stub(Dude::Silo::Parked).new { parked }
+        stub(parked).read { parked_rows }
+      end
+
+      context 'when the parked store has no row for it' do
+        let(:parked_rows) { {} }
+
+        it 'is bad' do
+          expect(sut.call.first).to eq('bad state: no session named nag')
+        end
+      end
+
+      context 'when the parked store has a row for it' do
+        let(:parked_rows) { { 'nag' => { 'id' => 'n1', 'cwd' => '/x' } } }
+
+        it 'is off' do
+          expect(sut.call.first).to eq('ok state: off')
+        end
       end
     end
   end
@@ -105,12 +134,111 @@ describe Dude::Silo::Report do
         expect(sut.call[1]).to eq('bad local: none')
       end
     end
+
+    context 'when the local is the home CLAUDE.local.md' do
+      let(:path) { "#{Dir.home}/CLAUDE.local.md" }
+
+      it 'shows that a session at home has no local' do
+        expect(sut.call[1]).to eq(no_local)
+      end
+    end
+
+    context 'when the local is a home CLAUDE.local.x.md' do
+      let(:path) { "#{Dir.home}/CLAUDE.local.x.md" }
+
+      it 'shows that a session at home has no local' do
+        expect(sut.call[1]).to eq(no_local)
+      end
+
+      it 'does not stat the file' do
+        dont_allow(File).exist?(path)
+        sut.call
+      end
+    end
+
+    context 'when the local is a home CLAUDE.local.md.bak' do
+      let(:path) { "#{Dir.home}/CLAUDE.local.md.bak" }
+      let(:exists) { false }
+
+      it 'shows the path as missing' do
+        expect(sut.call[1]).to eq("bad local: #{path} (missing)")
+      end
+    end
+
+    context 'when a subdir local is missing' do
+      let(:path) { "#{Dir.home}/nag/CLAUDE.local.md" }
+      let(:exists) { false }
+
+      it 'shows the path as missing' do
+        expect(sut.call[1]).to eq("bad local: #{path} (missing)")
+      end
+    end
+  end
+
+  describe 'eli' do
+    it 'shows ok when eli is clean' do
+      expect(sut.call[2]).to eq('ok eli')
+    end
+
+    context 'when the silo is a solo' do
+      let(:roster) { { 'nag' => { 'dom' => 'nag', 'type' => 'solo' } } }
+      let(:argv) { %W[eli local gig #{path}] }
+
+      it 'checks the local with the argv of EliArgv' do
+        mock(Dude::Silo::Eli).new(%W[eli local gig #{path}]) { eli }
+        expect(sut.call[2]).to eq('ok eli')
+      end
+    end
+
+    context 'when eli finds a hit' do
+      let(:hit) { "#{path}:3 rule-x bad line\n" }
+
+      before { stub(eli).call { hit } }
+
+      it 'shows the lines of eli as they are' do
+        expect(sut.call[2]).to eq(hit)
+      end
+
+      it 'is not ok' do
+        expect(sut.ok?).to be false
+      end
+    end
+
+    context 'when eli is bad' do
+      before { stub(eli).call { 'bad eli: not found' } }
+
+      it 'is not ok' do
+        expect(sut.ok?).to be false
+      end
+    end
+
+    context 'when the local is missing' do
+      let(:exists) { false }
+
+      it 'has no eli line' do
+        expect(sut.call.size).to eq(2)
+      end
+
+      it 'does not run eli' do
+        dont_allow(Dude::Silo::Eli).new(anything)
+        sut.call
+      end
+    end
+
+    context 'when the session is at home' do
+      let(:path) { "#{Dir.home}/CLAUDE.local.md" }
+
+      it 'does not run eli' do
+        dont_allow(Dude::Silo::Eli).new(anything)
+        sut.call
+      end
+    end
   end
 
   describe 'index' do
     context 'when the name is not a fork' do
       it 'has no index line' do
-        expect(sut.call.size).to eq(2)
+        expect(sut.call.grep(/index/)).to be_empty
       end
     end
 
@@ -173,6 +301,22 @@ describe Dude::Silo::Report do
 
     context 'when the session is missing' do
       let(:rows) { [] }
+
+      it 'is false' do
+        expect(sut.ok?).to be false
+      end
+    end
+
+    context 'when the session is at home' do
+      let(:path) { "#{Dir.home}/CLAUDE.local.md" }
+
+      it 'is true' do
+        expect(sut.ok?).to be true
+      end
+    end
+
+    context 'when the local is missing' do
+      let(:exists) { false }
 
       it 'is false' do
         expect(sut.ok?).to be false
