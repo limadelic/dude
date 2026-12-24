@@ -11,7 +11,8 @@
 }
 
 :root {
-  --mark: 40px;
+  --mark: calc(min(100dvh - 3rem, (100vw - 3rem) / 1.44) * 0.0646);
+  --edge: 20px;
   --table: #1c1714;
   --paper: #f5ecd5;
   --paper-light: #fbf6e6;
@@ -561,12 +562,8 @@ body:has(#book.bound) {
 
 @media (max-width: 700px) {
   :root {
-    --mark: 30px;
-  }
-
-  .themes {
-    top: 2px;
-    right: 4px;
+    --mark: calc(min(100dvh - 4.5rem, (100vw - 2rem) / 0.72) * 0.0646);
+    --edge: 12px;
   }
 
   #book.bound {
@@ -631,20 +628,21 @@ body:has(#book.bound) {
 }
 
 .themes {
+  --box: max(44px, var(--mark) * 1.2);
   position: fixed;
-  top: 10px;
-  right: 10px;
+  top: calc(var(--edge) - (var(--box) - var(--mark) * 0.98) / 2);
+  right: calc(var(--edge) - (var(--box) - var(--mark)) / 2);
   z-index: 3;
 }
 
 .themes button {
   display: block;
-  width: max(44px, var(--mark) * 1.125);
-  height: 44px;
+  width: var(--box);
+  height: var(--box);
   padding: 0;
   border: 0;
   border-radius: 6px;
-  background: url(switch.webp) center / calc(var(--mark) * 1.125) auto no-repeat;
+  background: url(switch.webp) center / calc(var(--mark) * 1.2) auto no-repeat;
   cursor: pointer;
 }
 
