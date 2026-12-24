@@ -21,6 +21,7 @@ plugins/
 .mcp.json
 /dudes/inbox.json
 /dudes/status.json
+/dude/
 code/.claude/dudes/
 sessions/
 status.json

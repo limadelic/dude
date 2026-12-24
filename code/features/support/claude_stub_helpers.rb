@@ -64,11 +64,17 @@ module ClaudeStubHelpers
   end
 
   def silo_ids
-    files = Dir.glob(File.join(@home, '**', 'silos.json'), File::FNM_DOTMATCH)
-    files.flat_map do |path|
-      rows = JSON.parse(File.read(path)).fetch('silos', {}).values
-      rows.map { |row| row['id'] }.compact
-    end
+    rows = roster_files.flat_map { |path| roster_rows(path) }
+    rows.map { |row| row['id'] }.compact
+  end
+
+  def roster_files
+    pattern = File.join(@home, '**', '{roster,silos}.json')
+    Dir.glob(pattern, File::FNM_DOTMATCH)
+  end
+
+  def roster_rows(path)
+    JSON.parse(File.read(path)).fetch('silos', {}).values
   end
 
   def fixture_json(name, kind)

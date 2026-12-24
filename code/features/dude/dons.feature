@@ -15,7 +15,7 @@ Feature: Dude dons
       | exit 0       |
 
   @roster:donned
-  Scenario: A roster don from silos.json wins over the dom name
+  Scenario: A roster don from the roster wins over the dom name
     * > dude dons
       | 🔴 | fig.finch  |
       | 🎳 | plum.finch |

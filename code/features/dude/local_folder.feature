@@ -1,4 +1,4 @@
-Feature: Local of a session found from its folder in silos.json
+Feature: Local of a session found from its folder in the roster
 
   @roster:folders
   Scenario: A solo session in a subfolder gets the solo local

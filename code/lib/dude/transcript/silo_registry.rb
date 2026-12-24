@@ -3,13 +3,22 @@ require 'json'
 module Dude
   module Transcript
     class SiloRegistry
+      ROSTER = '~/.claude/dude/roster.json'.freeze
+      OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
+
       class << self
         attr_writer :path
 
         def path
-          @path || File.expand_path(
-            '~/dude/silos/silo/.claude/skills/silo/silos.json'
-          )
+          @path || roster_path
+        end
+
+        private
+
+        def roster_path
+          old = File.expand_path(OLD_ROSTER)
+          new = File.expand_path(ROSTER)
+          File.exist?(old) && !File.exist?(new) ? old : new
         end
       end
 

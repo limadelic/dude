@@ -18,7 +18,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
       | --bg --name robin --add-dir $HOME/fig/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
     * the session of "robin" is in the folder "fig"
 
-  Scenario: A name alone with no silos.json and no dude folder makes a dude with no dom
+  Scenario: A name alone with no roster and no dude folder makes a dude with no dom
     Given the dude folder is not there
     * in the folder "fig"
     * > dude new robin

@@ -116,6 +116,52 @@ describe Dude::Transcript::SiloRegistry do
     end
   end
 
+  describe 'roster path' do
+    let(:old_file) { 'dude/silos/silo/.claude/skills/silo/silos.json' }
+    let(:new_file) { '.claude/dude/roster.json' }
+
+    around do |example|
+      Dir.mktmpdir do |home|
+        saved = ENV.fetch('HOME', nil)
+        ENV['HOME'] = home
+        @home = home
+        begin
+          example.run
+        ensure
+          ENV['HOME'] = saved
+        end
+      end
+    end
+
+    before do
+      @saved_path = described_class.path
+      described_class.path = nil
+    end
+
+    after { described_class.path = @saved_path }
+
+    def write(relative)
+      path = File.join(@home, relative)
+      FileUtils.mkdir_p(File.dirname(path))
+      File.write(path, '{}')
+    end
+
+    it 'is the state folder when there is no roster file' do
+      expect(described_class.path).to eq File.join(@home, new_file)
+    end
+
+    it 'is the old file when only the old file is there' do
+      write(old_file)
+      expect(described_class.path).to eq File.join(@home, old_file)
+    end
+
+    it 'is the state folder when both files are there' do
+      write(old_file)
+      write(new_file)
+      expect(described_class.path).to eq File.join(@home, new_file)
+    end
+  end
+
   describe '#silo_id' do
     before { stub(File).exist?(registry_path) { true } }
 
