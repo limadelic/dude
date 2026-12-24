@@ -6,7 +6,7 @@ Gem::Specification.new do |s|
   s.files       = Dir.glob(
     %w[
       lib/dude.rb lib/dude/**/*.rb bin/dude
-      lib/dude/status_line/price_rates.json
+      lib/dude/status_line/price_rates.json lib/dude/book/index.yml
     ],
     base: __dir__
   )
