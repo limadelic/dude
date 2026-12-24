@@ -53,6 +53,19 @@ describe Dude::Local::Writer do
     end
   end
 
+  context 'when the local has a bad byte' do
+    let(:rows) { ["- marea 🌊\n"] }
+
+    before { File.binwrite(path, "- luz 🌞\n- \xFF\n".b) }
+
+    it 'keeps each old byte' do
+      expect(run_writer).to be(true)
+      expect(File.binread(path)).to eq(
+        "- luz 🌞\n- \xFF\n\n## New\n\n- marea 🌊\n".b
+      )
+    end
+  end
+
   context 'when New is already there' do
     let(:old) do
       "## Riley\n- riley: keep it\n\n## New\n\n- first\n\n" \

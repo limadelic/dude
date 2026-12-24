@@ -17,7 +17,7 @@ module Dude
         rows = @merge.rows
         return false if rows.empty? || !@block.writable?
 
-        save(rows)
+        save(rows.map(&:b))
       end
 
       private
@@ -31,7 +31,7 @@ module Dude
       end
 
       def current(path)
-        File.exist?(path) ? File.read(path) : ''
+        File.exist?(path) ? File.binread(path) : ''.b
       end
 
       def target
@@ -48,6 +48,7 @@ module Dude
 
       def stage(file, text, mode)
         file.chmod(mode)
+        file.binmode
         file.write(text)
         file.close
       end

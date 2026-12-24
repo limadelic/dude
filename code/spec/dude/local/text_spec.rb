@@ -14,6 +14,12 @@ describe Dude::Local::Text do
       expect(sut.read(file)).to eq('rules')
     end
 
+    it 'takes a bad byte and a plain locale' do
+      raw = "luz 🌞 \xFF".dup.force_encoding('US-ASCII')
+      stub(File).read(file) { raw }
+      expect(sut.read(file)).to eq('luz 🌞 �')
+    end
+
     [Errno::EACCES, Errno::ENOENT].each do |error|
       context "when the file raises #{error}" do
         before { stub(File).read(file) { raise error } }
