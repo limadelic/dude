@@ -15,6 +15,42 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
+  lint:
+    if: github.event_name != 'delete' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+          working-directory: code
+
+      - run: bundle exec rubocop
+
+  test:
+    if: github.event_name != 'delete' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+          working-directory: code
+
+      - run: bundle exec rspec
+
   cukes:
     if: github.event_name != 'delete' && github.event.action != 'closed'
     runs-on: ubuntu-latest
@@ -64,13 +100,10 @@ jobs:
           CUCUMBER_PUBLISH_ENABLED: "false"
         run: |
           mkdir -p reports
-          bundle exec cucumber -P --publish-quiet --strict --tags 'not @wip and not @live' \
-            --require lib/cuke/env.rb \
-            --require features/step_definitions \
+          bundle exec cucumber --publish-quiet --strict \
             --format progress \
             --format html --out reports/report.html \
-            --format json --out reports/cucumber.json \
-            features/dude features/status_line.feature features/pomo.feature
+            --format json --out reports/cucumber.json
 
       - id: cukes
         if: ${{ !cancelled() }}

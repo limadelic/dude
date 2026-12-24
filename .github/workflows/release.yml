@@ -10,6 +10,7 @@ jobs:
   gem:
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
       id-token: write
 
@@ -25,6 +26,14 @@ jobs:
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: "4.0"
+
+      - name: Refuse a commit with no green CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list -R "$GITHUB_REPOSITORY" --workflow cukes.yml \
+            --commit "$GITHUB_SHA" --status success --json databaseId \
+            --jq '.[0].databaseId' | grep .
 
       - name: Build
         run: gem build duder.gemspec
