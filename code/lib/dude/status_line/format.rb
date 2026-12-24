@@ -79,16 +79,6 @@ module Dude
         total.zero? ? 0 : (part * 100 / total).round
       end
 
-      def round_to_10(n)
-        ((n + 5) / 10) * 10
-      end
-
-      def normalize_to_100(a, b, c)
-        rounded = [a, b, c].map { |n| round_to_10(n) }
-        rounded[[a, b, c].index([a, b, c].max)] += 100 - rounded.sum
-        rounded
-      end
-
       def self.strip(str)
         str.gsub(/\033\[[^m]*m/, '')
       end

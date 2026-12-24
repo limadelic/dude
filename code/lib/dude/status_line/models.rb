@@ -1,4 +1,5 @@
 require_relative 'format'
+require_relative 'account'
 require_relative '../transcript/request_counter'
 require_relative '../model_families'
 
@@ -21,7 +22,7 @@ module Dude
       end
 
       def enterprise?
-        !@session['rate_limits']
+        !Dude::StatusLine::Account.new(@session).subscription?
       end
 
       def personal_usage_display

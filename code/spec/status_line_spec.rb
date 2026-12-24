@@ -7,6 +7,7 @@ describe Dude::StatusLine::Runner do
   include RR::DSL
   include_context 'fresh usage cache'
   include_context 'StatusLine helpers'
+  include_context 'made-up home'
 
   let(:sut) { Dude::StatusLine::Runner.new(session_input, activity: activity_data, dudes: dudes_data) }
   let(:dudes_instance) { Object.new }
@@ -17,7 +18,7 @@ describe Dude::StatusLine::Runner do
 
   before do
     stub(Dude::StatusLine::Dudes).new { dudes_instance }
-    stub(dudes_instance).write_status { nil }
+    stub(dudes_instance).tick { 0 }
     stub(dudes_instance).to_s { '🎭' }
     stub(pomo_instance).to_s { nil }
     stub(Dude::Pomo::Pomo).new { pomo_instance }

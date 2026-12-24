@@ -1,13 +1,121 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/runner'
 require_relative '../helpers/fresh_usage_cache'
+require 'tmpdir'
 
 describe Dude::StatusLine::Runner do
   include RR::DSL
   include_context 'fresh usage cache'
+  include_context 'made-up home'
+  around { |example| Dir.mktmpdir { |dir| @status_dir = dir; example.run } }
+
+  describe 'account type' do
+    let(:sut) { described_class.new(input.to_json, cwd: @status_dir) }
+    let(:input) do
+      {
+        'context_window' => { 'used_percentage' => 30 },
+        'model' => { 'id' => 'claude-opus-4-8' }
+      }
+    end
+
+    context 'on Max before the first API answer' do
+      before do
+        write_organization_type('claude_max')
+        dont_allow(Dude::StatusLine::AnthropicToken).fetch
+        dont_allow(Dude::StatusLine::AnthropicSpendClient).new
+        dont_allow(Dude::StatusLine::EnterpriseSpendProvider).new
+      end
+
+      it 'shows empty sun and moon bars' do
+        output = strip(capture_output { sut.run })
+
+        expect(output).to include('🌞 ░░░░░░░░░')
+        expect(output).to include('🌛 ░░░░░░░░░')
+      end
+    end
+
+    context 'on Max after the first API answer' do
+      let(:input) do
+        {
+          'context_window' => { 'used_percentage' => 30 },
+          'model' => { 'id' => 'claude-opus-4-8' },
+          'rate_limits' => {
+            'five_hour' => {
+              'used_percentage' => 41,
+              'resets_at' => (Time.now.to_i + 3600)
+            },
+            'seven_day' => {
+              'used_percentage' => 4,
+              'resets_at' => (Time.now.to_i + 86400 * 3)
+            }
+          }
+        }
+      end
+
+      before do
+        write_organization_type('claude_max')
+        dont_allow(Dude::StatusLine::AnthropicToken).fetch
+      end
+
+      it 'shows the rate limit bars' do
+        output = strip(capture_output { sut.run })
+
+        expect(output).to include('🌞')
+        expect(output).to include('🌛')
+      end
+    end
+
+    context 'on an organization type that is not a subscription' do
+      let(:spend) { Object.new }
+      let(:provider) { Object.new }
+
+      before do
+        write_organization_type('claude_other')
+        stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
+        stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything, anything) { provider }
+        stub(provider).get { spend }
+        stub(spend).daily_bar { '🌞 enterprise_daily' }
+        stub(spend).monthly_bar { '🌛 enterprise_monthly' }
+      end
+
+      it 'shows the enterprise spend bars' do
+        output = strip(capture_output { sut.run })
+
+        expect(output).to include('🌞 enterprise_daily')
+        expect(output).to include('🌛 enterprise_monthly')
+      end
+    end
+
+    context 'when the claude file is missing' do
+      before do
+        stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      end
+
+      it 'shows no sun or moon bars' do
+        output = strip(capture_output { sut.run })
+
+        expect(output).not_to include('🌞')
+        expect(output).not_to include('🌛')
+      end
+    end
+
+    context 'when the claude file is broken' do
+      before do
+        write_claude_json('{ "oauthAccount": ')
+        stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      end
+
+      it 'shows no sun or moon bars' do
+        output = strip(capture_output { sut.run })
+
+        expect(output).not_to include('🌞')
+        expect(output).not_to include('🌛')
+      end
+    end
+  end
 
   describe 'context bar rendering' do
-    let(:sut) { described_class.new(input.to_json) }
+    let(:sut) { described_class.new(input.to_json, cwd: @status_dir) }
 
     before do
       stub(Dude::StatusLine::AnthropicToken).fetch { '' }
@@ -19,6 +127,7 @@ describe Dude::StatusLine::Runner do
     context 'with token counts' do
       let(:input) do
         {
+          'session_id' => 'sid',
           'context_window' => {
             'total_input_tokens' => 124000,
             'total_output_tokens' => 0,
@@ -28,11 +137,21 @@ describe Dude::StatusLine::Runner do
         }
       end
 
-      it 'renders 7 filled blocks from tokens (74%)' do
-        output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█░]+)/, 1]
+      let(:sut) { described_class.new(input.to_json, cwd: @status_dir) }
 
-        expect(bar_match.count('█')).to eq(7)
+      before do
+        FileUtils.mkdir_p(Dude::StatusLine::StatusFile.home)
+        Dude::StatusLine::StatusFile.save(
+          Dude::StatusLine::StatusFile.home, 'base' => { 'sid' => 30 }
+        )
+      end
+
+      it 'renders 3 base blocks and 4 total blocks from tokens (74%)' do
+        output = capture_output { sut.run }
+        bar_match = strip(output)[/🧠 ([█▓░]+)/, 1]
+
+        expect(bar_match.count('█')).to eq(3)
+        expect(bar_match.count('▓')).to eq(4)
       end
     end
 
@@ -45,11 +164,12 @@ describe Dude::StatusLine::Runner do
         }
       end
 
-      it 'renders 1 filled block from used_percentage (9%, min-fill)' do
+      it 'renders 1 base block and no total block (9%, min-fill)' do
         output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█░]+)/, 1]
+        bar_match = strip(output)[/🧠 ([█▓░]+)/, 1]
 
         expect(bar_match.count('█')).to eq(1)
+        expect(bar_match.count('▓')).to eq(0)
       end
     end
 
@@ -58,9 +178,9 @@ describe Dude::StatusLine::Runner do
 
       it 'renders 0 filled blocks (0%)' do
         output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█░]+)/, 1]
+        bar_match = strip(output)[/🧠 ([▓░]+)/, 1]
 
-        expect(bar_match.count('█')).to eq(0)
+        expect(bar_match.count('▓')).to eq(0)
       end
     end
 
@@ -76,17 +196,18 @@ describe Dude::StatusLine::Runner do
         }
       end
 
-      it 'renders 1 filled block from fallback (9%, min-fill)' do
+      it 'renders 1 base block, no total from fallback (9%, min-fill)' do
         output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█░]+)/, 1]
+        bar_match = strip(output)[/🧠 ([█▓░]+)/, 1]
 
         expect(bar_match.count('█')).to eq(1)
+        expect(bar_match.count('▓')).to eq(0)
       end
     end
   end
 
   describe 'rate limit rendering' do
-    let(:sut) { described_class.new(input.to_json) }
+    let(:sut) { described_class.new(input.to_json, cwd: @status_dir) }
 
     context 'with rate_limits key (Pro/Max)' do
       let(:input) do
@@ -193,7 +314,7 @@ describe Dude::StatusLine::Runner do
     let(:current_silo) { instance_double(Dude::Transcript::CurrentSilo) }
     let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
     let(:band) { instance_double(Dude::Transcript::Band) }
-    let(:cwd) { Dir.pwd }
+    let(:cwd) { @status_dir }
     let(:input) do
       {
         'context_window' => { 'used_percentage' => 10 },
@@ -319,7 +440,9 @@ describe Dude::StatusLine::Runner do
   end
 
   describe 'no band rendering' do
-    let(:sut) { described_class.new(input.to_json, dudes: nil, cwd: Dir.pwd) }
+    let(:sut) do
+      described_class.new(input.to_json, dudes: nil, cwd: @status_dir)
+    end
     let(:input) do
       {
         'context_window' => { 'used_percentage' => 41 },
@@ -358,9 +481,11 @@ describe Dude::StatusLine::Runner do
 
     it 'renders rate limits without background band on sun emoji' do
       output = capture_output { sut.run }
+      colors = Dude::StatusLine::Format::COLORS
       expected_output = (
-        "\e[38;5;226m🧠 ████░░░░░\e[0m \e[32m🌞 ████░░░░░\e[0m " \
-        "\e[32m🌛 █░░░░░░░░\e[0m 🎭 \n"
+        "#{colors[:yellow]}🧠 ████░░░░░#{colors[:reset]} " \
+        "#{colors[:green]}🌞 ████░░░░░#{colors[:reset]} " \
+        "#{colors[:green]}🌛 █░░░░░░░░#{colors[:reset]} 🎭 \n"
       )
 
       expect(output).to eq(expected_output)
@@ -368,7 +493,9 @@ describe Dude::StatusLine::Runner do
   end
 
   describe 'silo_list rendering' do
-    let(:sut) { described_class.new(input.to_json, dudes: nil, cwd: Dir.pwd) }
+    let(:sut) do
+      described_class.new(input.to_json, dudes: nil, cwd: @status_dir)
+    end
     let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
     let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
     let(:silo_list) { instance_double(Dude::StatusLine::SiloList) }
@@ -442,7 +569,9 @@ describe Dude::StatusLine::Runner do
   end
 
   describe 'red band rendering' do
-    let(:sut) { described_class.new(input.to_json, dudes: nil, cwd: Dir.pwd) }
+    let(:sut) do
+      described_class.new(input.to_json, dudes: nil, cwd: @status_dir)
+    end
     let(:band) { instance_double(Dude::Transcript::Band) }
     let(:cache) { instance_double(Dude::Transcript::UsageCache) }
     let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
@@ -507,7 +636,7 @@ describe Dude::StatusLine::Runner do
     let(:current_silo) { instance_double(Dude::Transcript::CurrentSilo) }
     let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
     let(:band) { instance_double(Dude::Transcript::Band) }
-    let(:cwd) { Dir.pwd }
+    let(:cwd) { @status_dir }
     let(:input) do
       {
         'context_window' => { 'used_percentage' => 10 },

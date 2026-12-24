@@ -5,13 +5,14 @@ require_relative '../../helpers/fresh_usage_cache'
 describe 'Runner spend_section integration' do
   include RR::DSL
   include_context 'fresh usage cache'
+  include_context 'made-up home'
   let(:dudes_instance) { Object.new }
 
   let(:models_instance) { Object.new }
 
   before do
     stub(Dude::StatusLine::Dudes).new(anything, anything, anything, anything) { dudes_instance }
-    stub(dudes_instance).write_status { nil }
+    stub(dudes_instance).tick { 0 }
     stub(dudes_instance).to_s { '' }
     stub(Dude::Pomo::Pomo).new { Object.new }
     stub(Dude::StatusLine::Models).new(anything, anything) { models_instance }

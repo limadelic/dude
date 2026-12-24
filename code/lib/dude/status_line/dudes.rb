@@ -1,12 +1,11 @@
 require 'json'
 require_relative 'format'
+require_relative 'status_file'
 
 module Dude
   module StatusLine
     class Dudes
       include Dude::StatusLine::Format
-
-      COLOR_NAMES = { 'green' => 'green', 'yellow' => 'yellow', 'red' => 'red' }
 
       def initialize(session_data, dudes_data, dude_dir, context_percentage)
         @session = parse_session(session_data)
@@ -21,16 +20,35 @@ module Dude
         @dudes.map { |dude| render_dude(dude) }.join(' ')
       end
 
-      def write_status
-        return unless Dir.exist?(@dude_dir)
-
-        status_file = File.join(@dude_dir, 'status.json')
-        status = load_status(status_file)
+      def tick
+        status = StatusFile.load(@dude_dir)
         status['color'] = color_name_for_percentage(@context_percentage)
-        File.write(status_file, JSON.generate(status))
+        StatusFile.save(@dude_dir, status) if Dir.exist?(@dude_dir)
+        base
       end
 
       private
+
+      def base
+        status = StatusFile.load(StatusFile.home)
+        bases = status['base'].is_a?(Hash) ? status['base'] : {}
+        return bases[session_id] if bases.key?(session_id)
+        return 0 if @context_percentage.zero?
+
+        store_base(status, bases)
+      end
+
+      def store_base(status, bases)
+        StatusFile.save(
+          StatusFile.home,
+          status.merge('base' => bases.merge(session_id => @context_percentage))
+        )
+        @context_percentage
+      end
+
+      def session_id
+        @session['session_id']
+      end
 
       def parse_session(session_data)
         return session_data unless session_data.is_a?(String)
@@ -50,12 +68,6 @@ module Dude
         when 33..66 then 'yellow'
         else 'red'
         end
-      end
-
-      def load_status(status_file)
-        return {} unless File.exist?(status_file)
-
-        JSON.load_file(status_file) rescue {}
       end
     end
   end

@@ -48,12 +48,6 @@ describe Dude::Transcript::SiloUsage do
     end
   end
 
-  describe '#total_cost' do
-    it 'returns sum of all session costs' do
-      expect(sut.total_cost).to eq(14)
-    end
-  end
-
   describe '#active_count' do
     it 'returns count of silos with cost > 0, excluding nil' do
       expect(sut.active_count).to eq(3)

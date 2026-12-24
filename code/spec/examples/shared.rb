@@ -12,6 +12,28 @@ module Examples
       let(:session_data) { {} }
     end
 
+    RSpec.shared_context 'made-up home' do
+      around do |example|
+        original = ENV.fetch('HOME', nil)
+        Dir.mktmpdir do |home|
+          ENV['HOME'] = home
+          FileUtils.mkdir_p(Dude::StatusLine::StatusFile.home)
+          example.run
+        end
+      ensure
+        ENV['HOME'] = original
+      end
+
+      def write_claude_json(content)
+        File.write(File.join(ENV.fetch('HOME'), '.claude.json'), content)
+      end
+
+      def write_organization_type(type)
+        organization = { 'organizationType' => type }
+        write_claude_json(JSON.generate('oauthAccount' => organization))
+      end
+    end
+
     RSpec.shared_examples 'color threshold' do |low, mid, high|
       it 'is green at low threshold' do
         expect(output_at_percentage(low)).to include("\e[32m")

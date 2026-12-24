@@ -13,12 +13,6 @@ module Dude
         end
       end
 
-      def total_cost
-        @sessions_to_silos.sum do |session_id, _|
-          @cache.cost(@window, session_id)
-        end
-      end
-
       def active_count
         silo_costs_map.count { |_, c| c > 0 }
       end

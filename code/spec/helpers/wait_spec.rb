@@ -8,21 +8,14 @@ describe Dude::Helpers::Wait do
   let(:timeout) { nil }
   let(:sut) { described_class.new(interval: interval, timeout: timeout) }
 
-  before do
-    stub(Kernel).sleep
-  end
-
   describe '#until' do
     it 'returns immediately when condition is true' do
       sut.until { true }
     end
 
     context 'polling until condition becomes true' do
-      before do
-        mock(Kernel).sleep.times(2)
-      end
-
       it 'calls sleep while polling' do
+        mock(sut).sleep(interval).times(2)
         calls = 0
         sut.until do
           calls += 1
