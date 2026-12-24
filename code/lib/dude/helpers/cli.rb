@@ -10,6 +10,7 @@ require_relative 'transcript_command'
 require_relative 'sentence_entry'
 require_relative 'current_dude'
 require_relative '../helpers'
+require_relative '../bar'
 
 module Dude
   module Helpers
@@ -52,9 +53,7 @@ module Dude
       end
 
       desc "sub [NAME]", "Register as a sub dude (private to nearest pub)"
-      def sub(name = nil)
-        puts current_dude.sub(name)
-      end
+      def sub(name = nil) = puts(current_dude.sub(name))
 
       desc "unpub", "Tear down all pub dudes"
       def unpub
@@ -75,9 +74,7 @@ module Dude
       end
 
       desc "abide", "Watch inbox and return first message"
-      def abide
-        puts current_dude.abide
-      end
+      def abide = puts(current_dude.abide)
 
       desc "abided [FROM] [REPLY]", "Dequeue wip, optionally reply"
       def abided(from = nil, reply = nil)
@@ -117,6 +114,9 @@ module Dude
         Dude::Global.new.run(words)
       end
 
+      desc "bar on", "Put the status line in the Claude Code settings"
+      def bar(*words) = Dude::Bar.new.run(words)
+
       desc "alley-pr", "Create PR for current branch"
       def alley_pr
         require_relative '../dudes/alley_pr'
@@ -133,8 +133,6 @@ module Dude
 
       desc "transcript", "Manage transcripts"
       subcommand :transcript, TranscriptCommand
-
-      private
 
       register LocalCommand, 'local', 'local', 'Local file of this session'
     end
