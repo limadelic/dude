@@ -1,0 +1,110 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/status_line/runner'
+require_relative '../helpers/fresh_usage_cache'
+
+describe Dude::StatusLine::Runner do
+  include RR::DSL
+  include_context 'fresh usage cache'
+  include_context 'made-up home'
+
+  let(:sut) { described_class.new(input.to_json) }
+  let(:model) { { 'id' => 'claude-opus-4-8' } }
+  let(:reset_hour) { Time.now.to_i + 3600 }
+  let(:reset_week) { Time.now.to_i + 86400 * 3 }
+  let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
+  let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
+  let(:silo_list) { instance_double(Dude::StatusLine::SiloList, call: '🧙') }
+  let(:five_hour_band) do
+    instance_double(
+      Dude::StatusLine::SunBand,
+      call: nil, silo_list_data: [silo_usage, registry]
+    )
+  end
+  let(:spend) do
+    instance_double(
+      Dude::StatusLine::EnterpriseSpend,
+      daily_bar: '🌞 ██░░░░░░░', monthly_bar: '🌛 ███░░░░░░'
+    )
+  end
+  let(:provider) { instance_double(Dude::StatusLine::EnterpriseSpendProvider, get: spend) }
+
+  def write_account(type, email)
+    account = { 'organizationType' => type, 'emailAddress' => email }
+    write_claude_json(JSON.generate('oauthAccount' => account))
+    marks = File.join(ENV.fetch('HOME'), '.claude', 'dude')
+    FileUtils.mkdir_p(marks)
+    File.write(
+      File.join(marks, 'accounts.json'),
+      JSON.generate('ham@' => '🐹', 'bear@' => '🐰')
+    )
+  end
+
+  describe 'named pieces' do
+    let(:session) do
+      {
+        'context_window' => { 'used_percentage' => 41 },
+        'rate_limits' => {
+          'five_hour' => { 'used_percentage' => 41, 'resets_at' => reset_hour }
+        }
+      }
+    end
+
+    it 'computes only the asked piece' do
+      dont_allow(Dude::StatusLine::AnthropicToken).fetch
+      dont_allow(Dude::StatusLine::SunBand).new
+      dont_allow(Dude::StatusLine::EnterpriseSpendProvider).new
+
+      builder = Dude::StatusLine::SectionBuilder.new(session, {}, 41, 10)
+
+      expect(builder.build(['context']).size).to eq(1)
+    end
+  end
+
+  describe 'the whole bar' do
+    before do
+      stub(Dude::Pomo::Pomo).new { instance_double(Dude::Pomo::Pomo, to_s: nil) }
+      stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
+      stub(Dude::StatusLine::SunBand).new { five_hour_band }
+      stub(Dude::StatusLine::SiloList).new { silo_list }
+      stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything, anything) { provider }
+    end
+
+    context 'on a subscription' do
+      let(:input) do
+        {
+          'context_window' => { 'used_percentage' => 41 },
+          'model' => model,
+          'rate_limits' => {
+            'five_hour' => {
+              'used_percentage' => 41, 'resets_at' => reset_hour
+            },
+            'seven_day' => { 'used_percentage' => 4, 'resets_at' => reset_week }
+          }
+        }
+      end
+
+      before { write_account('claude_max', 'ham@example.test') }
+
+      it 'pins the line' do
+        expect(capture_output { sut.run }).to eq(
+          "\e[38;5;226m🧠 ████░░░░░\e[0m " \
+          "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[32m🌛 █░░░░░░░░\e[0m 🎭 🐹\n"
+        )
+      end
+    end
+
+    context 'on enterprise' do
+      let(:input) do
+        { 'context_window' => { 'used_percentage' => 41 }, 'model' => model }
+      end
+
+      before { write_account('claude_enterprise', 'bear@example.test') }
+
+      it 'pins the line' do
+        expect(capture_output { sut.run }).to eq(
+          "\e[38;5;226m🧠 ████░░░░░\e[0m 🌞 ██░░░░░░░ 🌛 ███░░░░░░ 🎭 🐰\n"
+        )
+      end
+    end
+  end
+end

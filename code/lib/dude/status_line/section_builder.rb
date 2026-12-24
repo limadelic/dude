@@ -25,29 +25,26 @@ module Dude
         @account = Dude::StatusLine::Account.new(session)
       end
 
-      def build
-        if @account.subscription?
-          rate_limit_sections
-        else
-          enterprise_sections
-        end
+      PIECES = {
+        'context' => :context_section,
+        'pomo' => :pomo_section,
+        'usage' => :usage_section,
+        'models' => :models_section,
+        'account' => :account_section
+      }.freeze
+
+      def build(names = PIECES.keys)
+        names.flat_map { |name| Array(send(PIECES.fetch(name))) }
       end
 
       private
 
-      def rate_limit_sections
-        [
-          context_section, pomo_section, five_hour_section, silo_list_section,
-          seven_day_section, models_section, account_section
-        ]
-      end
-
-      def enterprise_sections
-        [
-          context_section, pomo_section,
-          enterprise_daily_section, enterprise_monthly_section, models_section,
-          account_section
-        ]
+      def usage_section
+        if @account.subscription?
+          [five_hour_section, silo_list_section, seven_day_section]
+        else
+          [enterprise_daily_section, enterprise_monthly_section]
+        end
       end
 
       def context_section
