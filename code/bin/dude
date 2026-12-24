@@ -1,3 +1,12 @@
 #!/usr/bin/env ruby
+Encoding.default_external = Encoding::UTF_8
+ARGV.map! { |arg| arg.dup.force_encoding(Encoding::UTF_8) }
 require_relative '../lib/dude/helpers/cli'
-Dude::Helpers::Cli.start(ARGV)
+require_relative '../lib/dude/silo/claude/missing'
+
+begin
+  Dude::Helpers::Cli.start(ARGV)
+rescue Dude::Silo::Claude::Missing
+  warn 'claude is not on PATH'
+  exit 1
+end

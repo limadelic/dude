@@ -53,6 +53,13 @@ Then(/^the history of "([^"]+)" is unchanged$/) do |name|
   history_unchanged(name)
 end
 
+Given('the locale is unset') do
+  @locale_unset = true
+  write_zshrc
+end
+
+Given('claude is not on the PATH') { without_claude }
+
 Given(/^in the folder "([^"]+)"$/) do |name|
   enter_folder(name)
 end

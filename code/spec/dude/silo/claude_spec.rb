@@ -51,6 +51,19 @@ describe Dude::Silo::Claude do
     end
   end
 
+  context 'when claude is not on the PATH' do
+    before do
+      stub(Open3).capture2e(unset, 'claude', *arguments, chdir: folder) do
+        raise Errno::ENOENT, 'claude'
+      end
+    end
+
+    it 'raises Missing' do
+      expect { sut.run(*arguments, chdir: folder) }
+        .to raise_error(sut::Missing)
+    end
+  end
+
   context 'when claude fails' do
     let(:ok) { false }
     let(:out) { "starting\nno room\n" }

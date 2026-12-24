@@ -32,7 +32,14 @@ module DudeGrammar
   def write_zshrc(folders = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')])
     path = folders.join(':')
     rc = "export PATH=\"#{path}\"\nalias dude='noglob dude'\n"
+    rc = "unset LANG LC_ALL LC_CTYPE\n#{rc}" if @locale_unset
     File.write(File.join(@home, '.zshrc'), rc)
+  end
+
+  def without_claude
+    dirs = ENV.fetch('PATH').split(':')
+    dirs = dirs.reject { |dir| File.exist?(File.join(dir, 'claude')) }
+    write_zshrc([File.join(ROOT, 'bin'), *dirs])
   end
 
   def dude_run(args)

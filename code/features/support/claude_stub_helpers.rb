@@ -66,9 +66,9 @@ module ClaudeStubHelpers
     <<~RB
       #!/usr/bin/env ruby
       require 'json'
-      rows = JSON.parse(File.read(ARGV.fetch(0)))
+      rows = JSON.parse(File.read(ARGV.fetch(0), encoding: 'UTF-8'))
       files = Dir.glob('#{@home}/.claude/jobs/*/state.json')
-      jobs = files.map { |f| JSON.parse(File.read(f)) }
+      jobs = files.map { |f| JSON.parse(File.read(f, encoding: 'UTF-8')) }
       rows.each do |row|
         sid = row['sessionId']
         job = sid && jobs.find { |j| j['sessionId'] == sid }
