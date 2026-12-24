@@ -54,7 +54,8 @@ Feature: Status line
     Then the "Models" section shows "🎭"
 
   Scenario: Subscription shows the account mark after the models
-    Given the opus model
+    Given the "account" piece is on
+    And the opus model
     And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
     And the account marks are
       | ham@              | 🐹 |
@@ -64,7 +65,8 @@ Feature: Status line
     Then the "🐹" mark comes right after the "Models" section
 
   Scenario: Enterprise shows the account mark after the models
-    Given the opus model
+    Given the "account" piece is on
+    And the opus model
     And the account marks are
       | ham@              | 🐹 |
       | mus@              | 🐭 |
@@ -73,7 +75,8 @@ Feature: Status line
     Then the "🐰" mark comes right after the "Models" section
 
   Scenario: Subscription shows the mark of another account
-    Given the opus model
+    Given the "account" piece is on
+    And the opus model
     And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
     And the account marks are
       | ham@              | 🐹 |
@@ -83,7 +86,8 @@ Feature: Status line
     Then the "🐭" mark comes right after the "Models" section
 
   Scenario: Switching the account changes the mark
-    Given the opus model
+    Given the "account" piece is on
+    And the opus model
     And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
     And the account marks are
       | ham@              | 🐹 |
@@ -96,7 +100,8 @@ Feature: Status line
     And the status line has no "🐹"
 
   Scenario Outline: No mark when no account matches
-    Given the opus model
+    Given the "account" piece is on
+    And the opus model
     And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
     And the account marks are
       | ham@              | 🐹 |
@@ -110,7 +115,8 @@ Feature: Status line
       | zed@example.test |
 
   Scenario: No mark without a map file
-    Given the opus model
+    Given the "account" piece is on
+    And the opus model
     And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
     And the account is "ham@example.test"
     Then the line is the same as with no account

@@ -84,6 +84,14 @@ Then(
   Cuke::StatusLine.verify(section_name, expected, color)
 end
 
+Given('the {string} piece is on') do |piece|
+  FileUtils.mkdir_p(File.join(Dir.home, '.claude', 'dude'))
+  File.write(
+    File.join(Dir.home, '.claude', 'dude', 'bar.json'),
+    JSON.generate('pieces' => { piece => true })
+  )
+end
+
 Given('the account is {string}') do |email|
   Cuke::StatusLineAccount.write_account(email)
 end

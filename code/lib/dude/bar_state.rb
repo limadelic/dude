@@ -10,11 +10,13 @@ module Dude
       @file = SettingsFile.new(path)
     end
 
+    OFF_BY_DEFAULT = %w[pomo account].freeze
+
     def names = StatusLine::SectionBuilder::PIECES.keys
 
     def states
       table = pieces
-      names.to_h { |name| [name, table[name] != false] }
+      names.to_h { |name| [name, on?(table, name)] }
     end
 
     def enabled
@@ -27,14 +29,20 @@ module Dude
 
     def set(name, on)
       data = @file.read
-      table = pieces_of(data)
-      return if (table[name] != false) == on
+      return if on?(pieces_of(data), name) == on
 
-      table = on ? table.except(name) : table.merge(name => false)
+      table = pieces_of(data).except(name)
+      table = table.merge(name => on) unless on == default?(name)
       save(data.merge('pieces' => table))
     end
 
     private
+
+    def on?(table, name)
+      table.fetch(name) { default?(name) } != false
+    end
+
+    def default?(name) = !OFF_BY_DEFAULT.include?(name)
 
     def pieces
       pieces_of(@file.read)

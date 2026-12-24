@@ -62,6 +62,10 @@ describe Dude::StatusLine::Runner do
 
   describe 'the whole bar' do
     before do
+      bar = File.join(ENV.fetch('HOME'), '.claude', 'dude', 'bar.json')
+      FileUtils.mkdir_p(File.dirname(bar))
+      pieces = { 'pomo' => true, 'account' => true }
+      File.write(bar, JSON.generate('pieces' => pieces))
       stub(Dude::Pomo::Pomo).new { instance_double(Dude::Pomo::Pomo, to_s: nil) }
       stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
       stub(Dude::StatusLine::SunBand).new { five_hour_band }

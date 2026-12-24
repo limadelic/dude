@@ -43,14 +43,14 @@ describe Dude::Bar do
   end
 
   context 'with no words' do
-    it 'lists the bar and each piece in order, all on' do
+    it 'lists the bar and each piece in order, with the defaults' do
       expect { sut.run([]) }.to output(<<~OUT).to_stdout
         bar off
         context on
-        pomo on
+        pomo off
         usage on
         models on
-        account on
+        account off
       OUT
     end
 

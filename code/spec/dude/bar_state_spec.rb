@@ -22,9 +22,12 @@ describe Dude::BarState do
     expect(sut.names).to eq(%w[context pomo usage models account])
   end
 
-  it 'has every piece on with no file' do
-    expect(sut.states.values).to all(be(true))
-    expect(sut.enabled).to eq(sut.names)
+  it 'has pomo and account off and the rest on with no file' do
+    expect(sut.states).to eq(
+      'context' => true, 'pomo' => false, 'usage' => true,
+      'models' => true, 'account' => false
+    )
+    expect(sut.enabled).to eq(%w[context usage models])
   end
 
   it 'is valid with no file' do
@@ -45,7 +48,20 @@ describe Dude::BarState do
     end
 
     it 'writes nothing for a piece that is on already' do
+      sut.set('context', true)
+      expect(File.exist?(path)).to be(false)
+    end
+
+    it 'writes a piece that is off by default as on' do
       sut.set('pomo', true)
+      expect(File.read(path)).to eq(
+        "{\n  \"pieces\": {\n    \"pomo\": true\n  }\n}\n"
+      )
+    end
+
+    it 'removes the name and the file when a piece is off by default again' do
+      sut.set('pomo', true)
+      sut.set('pomo', false)
       expect(File.exist?(path)).to be(false)
     end
 
@@ -76,30 +92,39 @@ describe Dude::BarState do
       write('{"pieces": {"models": false, "pomo": true}}')
       expect(sut.states).to eq(
         'context' => true, 'pomo' => true, 'usage' => true,
-        'models' => false, 'account' => true
+        'models' => false, 'account' => false
       )
     end
 
-    it 'is all on when the file is not valid JSON' do
+    it 'is the defaults when the file is not valid JSON' do
       write('{ "pieces":')
-      expect(sut.states.values).to all(be(true))
+      expect(sut.states).to eq(
+        'context' => true, 'pomo' => false, 'usage' => true,
+        'models' => true, 'account' => false
+      )
     end
 
-    it 'is all on when the file is not an object' do
+    it 'is the defaults when the file is not an object' do
       write('[1, 2]')
-      expect(sut.states.values).to all(be(true))
+      expect(sut.states).to eq(
+        'context' => true, 'pomo' => false, 'usage' => true,
+        'models' => true, 'account' => false
+      )
     end
 
-    it 'is all on when pieces is not an object' do
+    it 'is the defaults when pieces is not an object' do
       write('{"pieces": [false]}')
-      expect(sut.states.values).to all(be(true))
+      expect(sut.states).to eq(
+        'context' => true, 'pomo' => false, 'usage' => true,
+        'models' => true, 'account' => false
+      )
     end
   end
 
   describe '#enabled' do
     it 'lists the pieces that are on in order' do
-      write('{"pieces": {"context": false, "models": false}}')
-      expect(sut.enabled).to eq(%w[pomo usage account])
+      write('{"pieces": {"context": false, "pomo": true, "models": false}}')
+      expect(sut.enabled).to eq(%w[pomo usage])
     end
   end
 

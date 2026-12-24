@@ -347,7 +347,31 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       | exit 1 | |
     * the bar file is unchanged
 
-  Scenario: Bare bar with our status line lists the bar on and each piece on
+  Scenario: A piece that is off by default is on when the bar file says so, and off again removes it
+    * > dude bar pomo on
+    * the screen shows
+      """
+      pomo is on
+      """
+    * the exit is 0
+    * the bar file holds
+      """
+      {
+        "pieces": {
+          "pomo": true
+        }
+      }
+      """
+    * > dude bar pomo off
+    * the screen shows
+      """
+      pomo is off
+      """
+    * the exit is 0
+    * these files are in the home
+      | (.claude/dude/bar.json) |
+
+  Scenario: Bare bar with our status line lists the bar on and the defaults
     * the settings.json is
       """
       {
@@ -363,23 +387,23 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar on
       context on
-      pomo on
+      pomo off
       usage on
       models on
-      account on
+      account off
       """
     * the exit is 0
 
-  Scenario: Bare bar with no settings lists the bar off and each piece on
+  Scenario: Bare bar with no settings lists the bar off and the defaults
     * > dude bar
     * the screen shows
       """
       bar off
       context on
-      pomo on
+      pomo off
       usage on
       models on
-      account on
+      account off
       """
     * the exit is 0
 
@@ -398,10 +422,10 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar off
       context on
-      pomo on
+      pomo off
       usage on
       models on
-      account on
+      account off
       """
     * the exit is 0
 
