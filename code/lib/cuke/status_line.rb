@@ -4,48 +4,13 @@ module Cuke
       attr_accessor :world
     end
 
-    POLLS = %w[Dudes]
     SESSION_ID = 'cuke-session'
 
     def self.verify(section_name, expected, color)
-      if POLLS.include?(section_name)
-        poll(section_name, expected, color)
-      else
-        snap(section_name, expected, color)
-      end
-    end
-
-    def self.snap(section_name, expected, color)
       output = world.dude(
         'status_line', stdin: world.status_json, chdir: world.status_dir
       ).strip
       check(Cuke::StatusLineResult.new(output)[section_name], expected, color)
-    end
-
-    def self.poll(section_name, expected, color)
-      @last_error = nil
-      do_wait_for(section_name, expected, color)
-    rescue RuntimeError
-      raise @last_error || $!
-    end
-
-    def self.do_wait_for(section_name, expected, color)
-      world.wait_for("#{section_name} section") {
-        wait_and_check(section_name, expected, color)
-      }
-    end
-
-    def self.wait_and_check(section_name, expected, color)
-      fetch_and_check(section_name, expected, color)
-    rescue RuntimeError => e
-      @last_error = e
-      false
-    end
-
-    def self.fetch_and_check(section_name, expected, color)
-      output = world.dude('status_line', chdir: world.status_dir).strip
-      check(Cuke::StatusLineResult.new(output)[section_name], expected, color)
-      true
     end
 
     def self.check(section, expected, color)

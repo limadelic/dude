@@ -1,16 +1,14 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/runner'
 require_relative '../helpers/fresh_usage_cache'
-require 'tmpdir'
 
 describe Dude::StatusLine::Runner do
   include RR::DSL
   include_context 'fresh usage cache'
   include_context 'made-up home'
-  around { |example| Dir.mktmpdir { |dir| @status_dir = dir; example.run } }
 
   describe 'account type' do
-    let(:sut) { described_class.new(input.to_json, cwd: @status_dir) }
+    let(:sut) { described_class.new(input.to_json) }
     let(:input) do
       {
         'context_window' => { 'used_percentage' => 30 },
@@ -115,7 +113,7 @@ describe Dude::StatusLine::Runner do
   end
 
   describe 'context bar rendering' do
-    let(:sut) { described_class.new(input.to_json, cwd: @status_dir) }
+    let(:sut) { described_class.new(input.to_json) }
 
     before do
       stub(Dude::StatusLine::AnthropicToken).fetch { '' }
@@ -137,7 +135,7 @@ describe Dude::StatusLine::Runner do
         }
       end
 
-      let(:sut) { described_class.new(input.to_json, cwd: @status_dir) }
+      let(:sut) { described_class.new(input.to_json) }
 
       before do
         FileUtils.mkdir_p(Dude::StatusLine::StatusFile.home)
@@ -207,7 +205,7 @@ describe Dude::StatusLine::Runner do
   end
 
   describe 'rate limit rendering' do
-    let(:sut) { described_class.new(input.to_json, cwd: @status_dir) }
+    let(:sut) { described_class.new(input.to_json) }
 
     context 'with rate_limits key (Pro/Max)' do
       let(:input) do
@@ -307,14 +305,13 @@ describe Dude::StatusLine::Runner do
   end
 
   describe 'band rendering' do
-    let(:sut) { described_class.new(input.to_json, dudes: nil, cwd: cwd) }
+    let(:sut) { described_class.new(input.to_json) }
     let(:cache) { instance_double(Dude::Transcript::UsageCache) }
     let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
     let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
     let(:current_silo) { instance_double(Dude::Transcript::CurrentSilo) }
     let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
     let(:band) { instance_double(Dude::Transcript::Band) }
-    let(:cwd) { @status_dir }
     let(:input) do
       {
         'context_window' => { 'used_percentage' => 10 },
@@ -441,7 +438,7 @@ describe Dude::StatusLine::Runner do
 
   describe 'no band rendering' do
     let(:sut) do
-      described_class.new(input.to_json, dudes: nil, cwd: @status_dir)
+      described_class.new(input.to_json)
     end
     let(:input) do
       {
@@ -485,7 +482,7 @@ describe Dude::StatusLine::Runner do
       expected_output = (
         "#{colors[:yellow]}🧠 ████░░░░░#{colors[:reset]} " \
         "#{colors[:green]}🌞 ████░░░░░#{colors[:reset]} " \
-        "#{colors[:green]}🌛 █░░░░░░░░#{colors[:reset]} 🎭 \n"
+        "#{colors[:green]}🌛 █░░░░░░░░#{colors[:reset]} 🎭\n"
       )
 
       expect(output).to eq(expected_output)
@@ -494,7 +491,7 @@ describe Dude::StatusLine::Runner do
 
   describe 'silo_list rendering' do
     let(:sut) do
-      described_class.new(input.to_json, dudes: nil, cwd: @status_dir)
+      described_class.new(input.to_json)
     end
     let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
     let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
@@ -570,7 +567,7 @@ describe Dude::StatusLine::Runner do
 
   describe 'red band rendering' do
     let(:sut) do
-      described_class.new(input.to_json, dudes: nil, cwd: @status_dir)
+      described_class.new(input.to_json)
     end
     let(:band) { instance_double(Dude::Transcript::Band) }
     let(:cache) { instance_double(Dude::Transcript::UsageCache) }
@@ -629,14 +626,13 @@ describe Dude::StatusLine::Runner do
   end
 
   describe 'moon band rendering' do
-    let(:sut) { described_class.new(input.to_json, dudes: nil, cwd: cwd) }
+    let(:sut) { described_class.new(input.to_json) }
     let(:cache) { instance_double(Dude::Transcript::UsageCache) }
     let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
     let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
     let(:current_silo) { instance_double(Dude::Transcript::CurrentSilo) }
     let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
     let(:band) { instance_double(Dude::Transcript::Band) }
-    let(:cwd) { @status_dir }
     let(:input) do
       {
         'context_window' => { 'used_percentage' => 10 },

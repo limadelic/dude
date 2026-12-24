@@ -29,11 +29,7 @@ module DudesHelpers
 
   def verify_row(row)
     is_negative = row.start_with?('(') && row.end_with?(')')
-    is_negative ? verify_negative(row[1..-2]) : verify_positive(row)
-  end
-
-  def verify_positive(expected)
-    @mocks ? verify_mocks_match(expected) : verify_output_match(expected)
+    is_negative ? verify_mocks_exclude(row[1..-2]) : verify_mocks_match(row)
   end
 
   def verify_mocks_match(expected)
@@ -41,28 +37,9 @@ module DudesHelpers
     raise msg unless @output.include?(expected)
   end
 
-  def verify_output_match(expected)
-    wait_for("shows #{expected}") { show_expected_parts?(expected) }
-  end
-
-  def show_expected_parts?(expected)
-    output = dude('status_line').strip
-    expected.split.all? { |part| output.include?(part) }
-  end
-
-  def verify_negative(val)
-    @mocks ? verify_mocks_exclude(val) : verify_status_exclude(val)
-  end
-
   def verify_mocks_exclude(val)
     msg = "Not expected '#{val}' in output:\n#{@output}"
     raise msg if @output.include?(val)
-  end
-
-  def verify_status_exclude(val)
-    output = dude('status_line').strip
-    msg = "Not expected '#{val}' in status line:\n#{output}"
-    raise msg if output.include?(val)
   end
 
   def verify_shell_output(cmd, expected, output)

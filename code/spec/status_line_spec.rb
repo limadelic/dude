@@ -9,17 +9,12 @@ describe Dude::StatusLine::Runner do
   include_context 'StatusLine helpers'
   include_context 'made-up home'
 
-  let(:sut) { Dude::StatusLine::Runner.new(session_input, activity: activity_data, dudes: dudes_data) }
-  let(:dudes_instance) { Object.new }
+  let(:sut) { Dude::StatusLine::Runner.new(session_input, activity: activity_data) }
   let(:pomo_instance) { Object.new }
   let(:session_input) { session }
   let(:activity_data) { activity }
-  let(:dudes_data) { nil }
 
   before do
-    stub(Dude::StatusLine::Dudes).new { dudes_instance }
-    stub(dudes_instance).tick { 0 }
-    stub(dudes_instance).to_s { '🎭' }
     stub(pomo_instance).to_s { nil }
     stub(Dude::Pomo::Pomo).new { pomo_instance }
   end
@@ -37,10 +32,18 @@ describe Dude::StatusLine::Runner do
       expect(strip(output)).to include('🌞')
     end
 
-    it 'includes dudes section' do
+    it 'ends the line without the dudes list' do
+      dude = Object.new
+      stub(dude).icon { '🎳' }
+      stub(dude).messages { 0 }
+      stub(dude).context { 0 }
+      stub(dude).is_current? { false }
+      stub(dude).is_abiding? { true }
+      stub(Dude::Dudes::Dudes).new { Struct.new(:all).new([dude]) }
+
       output = capture_output { sut.run }
 
-      expect(strip(output)).to include('🎭')
+      expect(strip(output)).not_to include('🎳')
     end
 
     it 'has context before rate limits' do
