@@ -7,6 +7,7 @@ module Dude
       Failed = Claude::Failed
 
       PROMPT = 'Say your name and your job in one line.'
+      SETTINGS = '{"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}}'
 
       def initialize(name, folder, home)
         @name = name
@@ -27,6 +28,7 @@ module Dude
       def command
         [
           '--bg', '--name', @name, '--add-dir', @home,
+          '--settings', SETTINGS,
           '--dangerously-skip-permissions', PROMPT
         ]
       end

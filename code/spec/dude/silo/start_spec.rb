@@ -28,9 +28,13 @@ describe Dude::Silo::Start do
       'CLAUDE_CODE_SUBAGENT_MODEL' => nil
     }
   end
+  let(:settings) do
+    '{"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}}'
+  end
   let(:argv) do
     [
       'claude', '--bg', '--name', name, '--add-dir', home,
+      '--settings', settings,
       '--dangerously-skip-permissions',
       'Say your name and your job in one line.'
     ]
