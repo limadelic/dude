@@ -186,6 +186,7 @@ describe Dude::Helpers::Cli do
 
     before do
       stub(Dude::Helpers).registry { registry }
+      stub(registry).roster { {} }
       stub(Dude::Dom::List).new { dom_list }
       stub(dom_list).call { 'alpha 2' }
     end

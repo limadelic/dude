@@ -1,0 +1,43 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/on_name'
+
+describe Dude::OnName do
+  let(:roster) do
+    {
+      'eli' => {}, 'silo ⑂ local' => {}, 'elle' => { 'dom' => 'plum' },
+      'elita.benito' => {}, 'mill.arana' => {}, 'quijote.arana' => {}
+    }
+  end
+
+  {
+    ['eli', 'on'] => %w[silo eli on],
+    ['on', 'eli'] => %w[silo eli on],
+    ['silo ⑂ local', 'on'] => ['silo', 'silo', '⑂', 'local', 'on'],
+    ['silo', 'local', 'on'] => ['silo', 'silo', '⑂', 'local', 'on'],
+    ['benito', 'on'] => %w[silo elita.benito on],
+    ['silo', 'elle', 'on'] => ['silo', 'elle', 'on'],
+    ['tell', 'bob', 'on'] => ['tell', 'bob', 'on'],
+    ['off', 'eli'] => ['off', 'eli'],
+    ['silo', 'gecko', 'off'] => ['silo', 'gecko', 'off']
+  }.each do |args, expected|
+    context "when the args are #{args.join(' ')}" do
+      it 'reads them as the name sentence' do
+        expect(described_class.rewrite(args, roster)).to eq(expected)
+      end
+    end
+  end
+
+  context 'when one role is more than one dude' do
+    it 'aborts' do
+      expect { described_class.rewrite(%w[arana on], roster) }
+        .to raise_error(SystemExit)
+    end
+  end
+
+  context 'when no dude has the name' do
+    it 'aborts' do
+      expect { described_class.rewrite(%w[gecko on], roster) }
+        .to raise_error(SystemExit)
+    end
+  end
+end

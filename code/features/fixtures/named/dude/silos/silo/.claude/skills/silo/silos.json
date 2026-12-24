@@ -1,0 +1,72 @@
+{
+  "silos": {
+    "eli": {
+      "id": "7f1a2b40-2000-4000-8000-000000000001",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/eli"
+    },
+    "silo": {
+      "id": "7f1a2b40-2000-4000-8000-000000000002",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/silo"
+    },
+    "silo ⑂ local": {
+      "id": "7f1a2b40-2000-4000-8000-000000000003",
+      "emoji": "🪨",
+      "dom": "plum",
+      "fork": "local",
+      "parent": "silo",
+      "home": "$HOME/plum/.claude/silos/silo"
+    },
+    "elle": {
+      "id": "7f1a2b40-2000-4000-8000-000000000004",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/elle"
+    },
+    "elle ⑂ mist": {
+      "id": "7f1a2b40-2000-4000-8000-000000000005",
+      "emoji": "🪨",
+      "dom": "plum",
+      "fork": "mist",
+      "parent": "elle",
+      "home": "$HOME/plum/.claude/silos/elle"
+    },
+    "elita.benito": {
+      "id": "7f1a2b40-2000-4000-8000-000000000006",
+      "emoji": "🪨",
+      "dom": "oak",
+      "type": "solo",
+      "home": "$HOME/oak/.claude/silos/elita.benito"
+    },
+    "quijote.arana": {
+      "id": "7f1a2b40-2000-4000-8000-000000000007",
+      "emoji": "🪨",
+      "dom": "oak",
+      "type": "solo",
+      "home": "$HOME/oak/.claude/silos/quijote.arana"
+    },
+    "mill.arana": {
+      "id": "7f1a2b40-2000-4000-8000-000000000008",
+      "emoji": "🪨",
+      "dom": "oak",
+      "type": "solo",
+      "home": "$HOME/oak/.claude/silos/mill.arana"
+    }
+  },
+  "doms": {
+    "plum": {
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum"
+    },
+    "oak": {
+      "label": "$HOME/dom/oak  🌰",
+      "path": "$HOME/oak"
+    }
+  }
+}
