@@ -56,6 +56,8 @@ describe Dude::Silo::Park do
       [out, status]
     end
     stub(status).success? { true }
+    stub(Dude::Silo::Scratch).new(job) { scratch }
+    stub(scratch).park
     stub(Dude::Job::Find).new('sessionId', session) { finder }
     stub(finder).call { found }
     stub(JSON).load_file(state_path) { state_file }
@@ -66,6 +68,7 @@ describe Dude::Silo::Park do
   let(:orders) { {} }
   let(:order_path) { '/fixture/.claude/jobs/1a2b3c4d/order' }
 
+  let(:scratch) { Object.new }
   let(:finder) { Object.new }
   let(:found) { nil }
   let(:state_path) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
@@ -84,7 +87,7 @@ describe Dude::Silo::Park do
       sut.call
       expect(parked.read).to eq(
         'robin' => {
-          'id' => session, 'cwd' => cwd,
+          'id' => session, 'cwd' => cwd, 'job' => job,
           'flags' => [
             '--add-dir', cwd, '--settings', '{"env":{}}',
             '--model', 'opus', '--dangerously-skip-permissions'
@@ -109,7 +112,7 @@ describe Dude::Silo::Park do
       sut.call
       expect(parked.read).to eq(
         'robin' => {
-          'id' => session, 'cwd' => cwd, 'flags' => [],
+          'id' => session, 'cwd' => cwd, 'job' => job, 'flags' => [],
           'color' => 'green', 'label' => '/made/label',
           'originCwd' => '/made/origin', 'order' => '6'
         }
@@ -121,7 +124,7 @@ describe Dude::Silo::Park do
     it 'keeps the row without flags' do
       sut.call
       expect(parked.read).to eq(
-        'robin' => { 'id' => session, 'cwd' => cwd }
+        'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
       )
     end
   end
@@ -133,7 +136,7 @@ describe Dude::Silo::Park do
     it 'keeps the row without flags' do
       sut.call
       expect(parked.read).to eq(
-        'robin' => { 'id' => session, 'cwd' => cwd }
+        'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
       )
     end
   end
@@ -146,8 +149,21 @@ describe Dude::Silo::Park do
   it 'keeps the row of the session in the parked file' do
     sut.call
     expect(parked.read).to eq(
-      'robin' => { 'id' => session, 'cwd' => cwd }
+      'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
     )
+  end
+
+  it 'moves the tmp folder after it stops and before it removes' do
+    stub(scratch).park { calls << [:move] }
+    sut.call
+    expect(calls).to eq([[:stop, true], [:move], [:rm]])
+  end
+
+  it 'raises when the move fails, and removes nothing' do
+    stub(scratch).park { raise Errno::EACCES, 'off' }
+    expect { sut.call }
+      .to raise_error(Dude::Silo::Claude::Failed, /Permission denied/)
+    expect(calls).to eq([[:stop, true]])
   end
 
   it 'yields before it saves and stops' do
@@ -203,7 +219,7 @@ describe Dude::Silo::Park do
       expect(sut.call).to be(true)
       expect(calls).to eq([[:rm]])
       expect(parked.read).to eq(
-        'robin' => { 'id' => session, 'cwd' => cwd }
+        'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
       )
     end
   end

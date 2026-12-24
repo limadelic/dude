@@ -1,6 +1,7 @@
 require_relative '../loops/agents'
 require_relative 'job_keep'
 require_relative 'parked'
+require_relative 'scratch'
 
 module Dude
   module Silo
@@ -45,8 +46,13 @@ module Dude
 
       def revive(name, job)
         row = @parked.read[name]
-        JobKeep.new(state_path(job)).restore(row) if row
+        restore(row, job) if row
         @parked.forget(name)
+      end
+
+      def restore(row, job)
+        JobKeep.new(state_path(job)).restore(row)
+        Scratch.new(row['job']).restore(job) if row['job']
       end
 
       def state_path(job)

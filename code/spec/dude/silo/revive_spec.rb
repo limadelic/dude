@@ -58,6 +58,25 @@ describe Dude::Silo::Revive do
     end
   end
 
+  context 'when the parked row has a job whose scratch folder waits' do
+    let(:rows) { { 'robin' => { 'id' => job, 'job' => '5e6f7a8b' } } }
+    let(:keep) { Object.new }
+    let(:scratch) { Object.new }
+
+    before do
+      stub(Dir).home { '/fixture' }
+      stub(keep).restore
+      stub(Dude::Silo::JobKeep).new { keep }
+    end
+
+    it 'restores the scratch folder into the new job, then forgets the row' do
+      mock(Dude::Silo::Scratch).new('5e6f7a8b') { scratch }
+      mock(scratch).restore(job)
+      mock(parked).forget('robin')
+      expect(sut.call).to eq({})
+    end
+  end
+
   context 'when the session never comes up' do
     let(:live_look) { Float::INFINITY }
 

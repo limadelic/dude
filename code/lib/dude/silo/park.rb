@@ -3,6 +3,7 @@ require_relative '../job/find'
 require_relative 'claude'
 require_relative 'job_keep'
 require_relative 'parked'
+require_relative 'scratch'
 require_relative 'stop'
 
 module Dude
@@ -56,7 +57,8 @@ module Dude
 
       def save(row, job, path)
         @parked.save(
-          @name, row['sessionId'], row['cwd'], flags(job), keep(path, job)
+          @name, row['sessionId'], row['cwd'], flags(job),
+          keep(path, job).merge('job' => row['id'])
         )
       end
 
@@ -71,8 +73,15 @@ module Dude
 
       def remove(row)
         Claude.run('stop', row['id']) unless row['state'] == 'stopped'
+        move(row['id'])
         Claude.run('rm', row['id'])
         true
+      end
+
+      def move(job)
+        Scratch.new(job).park
+      rescue SystemCallError => e
+        raise Claude::Failed, e.message
       end
 
       def flags(job)

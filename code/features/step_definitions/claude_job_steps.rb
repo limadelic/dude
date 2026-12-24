@@ -37,7 +37,7 @@ end
 Given(
   /^the claude job "([^"]+)" runs in the folder "([^"]+)"$/
 ) do |id, folder|
-  edit_claude_job(id, 'cwd' => folder)
+  edit_claude_job(id, 'cwd' => folder.gsub('$HOME', @home))
 end
 
 Given(/^the claude job "([^"]+)" is (busy|idle)$/) do |id, state|
@@ -99,4 +99,52 @@ Then(/^the job "([^"]+)" has these keys$/) do |id, table|
 
     raise "#{row['key']} is #{actual.inspect}, not #{expected.inspect}"
   end
+end
+
+Given(/^the job "([^"]+)" has these tmp files$/) do |id, table|
+  tmp = File.join(@home, '.claude', 'jobs', id, 'tmp')
+  FileUtils.mkdir_p(tmp)
+  table.raw.flatten.each { |name| File.write(File.join(tmp, name), name) }
+end
+
+Then(/^the job "([^"]+)" now has these tmp files$/) do |id, table|
+  tmp = File.join(@home, '.claude', 'jobs', id, 'tmp')
+  expect_files(tmp, table.raw.flatten)
+end
+
+Then(/^the off folder "([^"]+)" has these tmp files$/) do |id, table|
+  expect_files(off_folder(id), table.raw.flatten)
+end
+
+Then(/^the off folder "([^"]+)" is gone$/) do |id|
+  raise "#{id} is still in off" if File.exist?(off_folder(id))
+end
+
+Then(/^the dude off folder is not there$/) do
+  raise 'the off folder is there' if File.exist?(off_root)
+end
+
+Given(/^the dude off folder is a file$/) do
+  FileUtils.mkdir_p(File.dirname(off_root))
+  File.write(off_root, 'not a folder')
+end
+
+Given(/^the claude rm fails$/) do
+  write_bin('rm.rb', "#!/bin/sh\necho 'rm refused' >&2\nexit 1\n", 0o755)
+end
+
+def off_root
+  File.join(@home, '.claude', 'dude', 'off')
+end
+
+def off_folder(id)
+  File.join(off_root, id)
+end
+
+def expect_files(dir, names)
+  actual = File.directory?(dir) ? Dir.children(dir).sort : []
+  expected = names.sort
+  return if actual == expected
+
+  raise "#{dir} has #{actual.inspect}, not #{expected.inspect}"
 end
