@@ -3,7 +3,7 @@ require_relative 'settings_file'
 
 module Dude
   class Bar
-    USAGE = 'Usage: dude bar on'
+    USAGE = 'Usage: dude bar on|off'
 
     def initialize(
       bin: File.expand_path($PROGRAM_NAME),
@@ -14,18 +14,24 @@ module Dude
     end
 
     def run(words)
-      return abort(USAGE) unless words == ['on']
+      return on if words == ['on']
+      return off if words == ['off']
 
-      on
+      abort(USAGE)
     end
 
     private
 
     def on
-      settings = @file.read
-      return abort('settings.json is not valid JSON') unless settings
+      add(read)
+    end
 
-      add(settings)
+    def off
+      remove(read)
+    end
+
+    def read
+      @file.read || abort('settings.json is not valid JSON')
     end
 
     def add(settings)
@@ -35,6 +41,15 @@ module Dude
 
       @file.write(settings.merge('statusLine' => entry_for(entry)))
       puts 'bar is on'
+    end
+
+    def remove(settings)
+      entry = settings['statusLine']
+      return puts('bar is off already') unless entry
+      return abort('another status line is there') unless ours?(entry)
+
+      @file.write(settings.except('statusLine'))
+      puts 'bar is off'
     end
 
     def ours?(entry)

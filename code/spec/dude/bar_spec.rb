@@ -24,12 +24,13 @@ describe Dude::Bar do
     JSON.parse(File.read(path))
   end
 
-  it 'prints usage and exits 1 for any words but on' do
-    expect { sut.run(['off']) }.to raise_error(SystemExit, 'Usage: dude bar on')
+  it 'prints usage and exits 1 for any words but on or off' do
+    expect { sut.run(['sort']) }
+      .to raise_error(SystemExit, 'Usage: dude bar on|off')
   end
 
   it 'prints usage and exits 1 for no words' do
-    expect { sut.run([]) }.to raise_error(SystemExit, 'Usage: dude bar on')
+    expect { sut.run([]) }.to raise_error(SystemExit, 'Usage: dude bar on|off')
   end
 
   context 'with no settings file' do
@@ -128,6 +129,63 @@ describe Dude::Bar do
       expect { sut.run(['on']) }
         .to raise_error(SystemExit, 'settings.json is not valid JSON')
       expect(File.read(path)).to eq('[1, 2]')
+    end
+  end
+
+  describe 'off' do
+    it 'takes our status line out and keeps the other keys in order' do
+      settings('theme' => 'dark', 'statusLine' => ours, 'env' => { 'A' => '1' })
+      expect { sut.run(['off']) }.to output("bar is off\n").to_stdout
+      expect(read_settings).to eq('theme' => 'dark', 'env' => { 'A' => '1' })
+    end
+
+    it 'takes our status line out at another path' do
+      old = { 'type' => 'command', 'command' => '/old/dude status_line' }
+      settings('statusLine' => old)
+      expect { sut.run(['off']) }.to output("bar is off\n").to_stdout
+      expect(read_settings).to eq({})
+    end
+
+    it 'makes no file and says it is off already with no settings file' do
+      expect { sut.run(['off']) }.to output("bar is off already\n").to_stdout
+      expect(File.exist?(path)).to be(false)
+    end
+
+    it 'changes nothing and says it is off already with no status line' do
+      settings('theme' => 'dark')
+      expect { sut.run(['off']) }.to output("bar is off already\n").to_stdout
+      expect(read_settings).to eq('theme' => 'dark')
+    end
+
+    it 'changes nothing and exits 1 with another status line' do
+      other = { 'type' => 'command', 'command' => '/usr/bin/tool status_line' }
+      settings('statusLine' => other)
+      expect { sut.run(['off']) }
+        .to raise_error(SystemExit, 'another status line is there')
+      expect(read_settings).to eq('statusLine' => other)
+    end
+
+    it 'changes nothing and exits 1 with a file that is not valid JSON' do
+      File.write(path, '{ "theme": ')
+      expect { sut.run(['off']) }
+        .to raise_error(SystemExit, 'settings.json is not valid JSON')
+      expect(File.read(path)).to eq('{ "theme": ')
+    end
+
+    it 'changes nothing and exits 1 with a file that is not an object' do
+      File.write(path, '[1, 2]')
+      expect { sut.run(['off']) }
+        .to raise_error(SystemExit, 'settings.json is not valid JSON')
+      expect(File.read(path)).to eq('[1, 2]')
+    end
+
+    it 'gives back the same bytes after on' do
+      data = { 'theme' => 'dark', 'env' => { 'A' => '1' } }
+      original = "#{JSON.pretty_generate(data)}\n"
+      File.write(path, original)
+      sut.run(['on'])
+      expect { sut.run(['off']) }.to output("bar is off\n").to_stdout
+      expect(File.read(path)).to eq(original)
     end
   end
 end
