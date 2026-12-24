@@ -6,6 +6,8 @@ require_relative 'process_manager'
 module Dude
   module Dudes
     class Pub
+      PUB_FILES = %w[inbox.json status.json].freeze
+
       def self.find_nearest_pub(start_path)
         ::Dude::Dudes::PubFinder.find_nearest_pub(start_path)
       end
@@ -86,9 +88,24 @@ module Dude
         path = File.join(::Dude::GLOBAL_DIR, name)
         return unless File.symlink?(path)
 
-        target = File.readlink(path).chomp('/')
-        FileUtils.rm_rf(File.join(target, 'dudes'))
+        remove_pub_files(File.join(File.readlink(path).chomp('/'), 'dudes'))
         File.delete(path)
+      end
+
+      def remove_pub_files(dudes_dir)
+        return unless Dir.exist?(dudes_dir)
+
+        pub_files(dudes_dir).each { |path| File.delete(path) }
+        Dir.rmdir(dudes_dir) if Dir.empty?(dudes_dir)
+      end
+
+      def pub_files(dudes_dir)
+        paths = Dir.children(dudes_dir).map { |c| File.join(dudes_dir, c) }
+        paths.select { |path| pub_file?(path) }
+      end
+
+      def pub_file?(path)
+        File.symlink?(path) || PUB_FILES.include?(File.basename(path))
       end
     end
   end

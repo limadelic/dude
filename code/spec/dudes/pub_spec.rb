@@ -1,5 +1,7 @@
 require_relative '../spec_helper'
+require_relative '../../lib/dude'
 require_relative '../../lib/dude/dudes/pub'
+require 'tmpdir'
 
 describe Dude::Dudes::Pub do
   include RR::DSL
@@ -29,13 +31,7 @@ describe Dude::Dudes::Pub do
   describe '#unpub' do
     let(:unpub_target) { '/proj/.claude' }
 
-    before do
-      stub(Dir).children { [] }
-      stub(File).symlink? { false }
-      stub(File).readlink
-      stub(FileUtils).rm_rf
-      stub(File).delete
-    end
+    before { stub(::Dude::Dudes::ProcessManager).kill_watchers }
 
     it 'checks global dudes directory' do
       mock(Dir).exist?.with(anything) { true }
@@ -50,16 +46,56 @@ describe Dude::Dudes::Pub do
       sut.unpub(unpub_target)
     end
 
-    it 'removes symlink targets' do
-      stub(Dir).exist? { true }
-      stub(Dir).children { ['rec', 'smith'] }
-      stub(File).symlink? { true }
-      stub(File).readlink { '/proj/.claude/' }
-      mock(FileUtils).rm_rf('/proj/.claude/dudes').times(2)
-      mock(File).delete(File.join(::Dude::GLOBAL_DIR, 'rec'))
-      mock(File).delete(File.join(::Dude::GLOBAL_DIR, 'smith'))
+    context 'with a real global dir' do
+      around do |example|
+        Dir.mktmpdir do |dir|
+          @dir = dir
+          example.run
+        end
+      end
 
-      sut.unpub(unpub_target)
+      let(:global) { File.join(@dir, 'global') }
+      let(:project) { File.join(@dir, 'proj', '.claude') }
+      let(:homes) { File.join(project, 'dudes') }
+      let(:robin) { File.join(homes, 'robin') }
+
+      before do
+        stub_const('Dude::GLOBAL_DIR', global)
+        FileUtils.mkdir_p([global, robin])
+        File.write(File.join(robin, 'CLAUDE.local.md'), 'robin')
+        File.write(File.join(homes, 'inbox.json'), '[]')
+        File.write(File.join(homes, 'status.json'), '{}')
+        File.symlink("#{project}/", File.join(homes, 'proj_dev'))
+        File.symlink("#{project}/", File.join(global, 'proj'))
+      end
+
+      it 'keeps a home with all its files' do
+        sut.unpub(project)
+
+        expect(File.read(File.join(robin, 'CLAUDE.local.md'))).to eq('robin')
+      end
+
+      it 'removes inbox, status and sub links' do
+        sut.unpub(project)
+
+        expect(File.exist?(File.join(homes, 'inbox.json'))).to be false
+        expect(File.exist?(File.join(homes, 'status.json'))).to be false
+        expect(File.symlink?(File.join(homes, 'proj_dev'))).to be false
+      end
+
+      it 'removes the global link' do
+        sut.unpub(project)
+
+        expect(File.symlink?(File.join(global, 'proj'))).to be false
+      end
+
+      it 'removes the dudes folder when no home is left' do
+        FileUtils.rm_rf(robin)
+
+        sut.unpub(project)
+
+        expect(Dir.exist?(homes)).to be false
+      end
     end
   end
 
