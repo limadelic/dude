@@ -1,3 +1,0 @@
-# Patterns
-
-How dude works.
