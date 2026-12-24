@@ -7,7 +7,10 @@ describe Dude::Silo::StartFolder do
   let(:registry) { Object.new }
   let(:doms) { { 'plum' => { 'path' => '/fixture/plum' } } }
   let(:roster) do
-    { 'finch' => { 'home' => '/fixture/loon/.claude/silos/finch' } }
+    {
+      'finch' => { 'home' => '/fixture/loon/.claude/silos/finch' },
+      'wren' => { 'home' => '/fixture/loon/.claude/dudes/wren' }
+    }
   end
 
   before do
@@ -25,8 +28,12 @@ describe Dude::Silo::StartFolder do
       expect(described_class.of('finch', nil, registry)).to eq('/fixture/loon')
     end
 
+    it 'gives the folder above the dudes folder when the dude has no dom' do
+      expect(described_class.of('wren', nil, registry)).to eq('/fixture/loon')
+    end
+
     it 'gives nil when the dude has no dom and no home' do
-      expect(described_class.of('wren', nil, registry)).to be_nil
+      expect(described_class.of('moth', nil, registry)).to be_nil
     end
   end
 end

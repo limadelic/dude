@@ -22,6 +22,12 @@ describe Dude::Silo::Home do
     it 'is the silo folder under the dom folder' do
       expect(sut.path).to eq(path)
     end
+
+    it 'is the dudes folder when the dudes home is on disk' do
+      stub(File).exist?(anything) { false }
+      stub(File).exist?("#{folder}/.claude/dudes/robin") { true }
+      expect(sut.path).to eq("#{folder}/.claude/dudes/robin")
+    end
   end
 
   describe 'make' do

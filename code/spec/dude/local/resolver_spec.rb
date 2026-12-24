@@ -192,6 +192,31 @@ describe Dude::Local::Resolver do
       end
     end
 
+    context 'when the local is in a dom dudes dir and the cwd is a subfolder' do
+      let(:name) { 'moss' }
+      let(:roster) do
+        {
+          'moss' => {
+            'type' => 'solo', 'dom' => 'bay', 'home' => '/fixture/moss'
+          }
+        }
+      end
+      let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
+
+      let(:dudes_file) { '/fixture/dom/bay/.claude/dudes/moss/CLAUDE.local.md' }
+
+      before do
+        stub(File).exist?(dudes_file) { true }
+        stub(File).read(dudes_file) { '' }
+      end
+
+      it 'takes the dom dudes dir local, not the cwd' do
+        expect(sut.path).to eq(
+          '/fixture/dom/bay/.claude/dudes/moss/CLAUDE.local.md'
+        )
+      end
+    end
+
     context 'when the session is an idol of a dom' do
       let(:name) { 'bay.oak' }
       let(:roster) do

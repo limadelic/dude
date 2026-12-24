@@ -7,12 +7,11 @@ require_relative 'transcript_wait'
 require_relative '../loops/agents'
 require_relative '../dom/move'
 require_relative '../dom/sort'
+require_relative '../homes'
 
 module Dude
   module Silo
     class Creation
-      HOME_OF_SILO = %r{/\.claude/silos/[^/]+(?:/.*)?\z}
-
       def initialize(name, dom, registry, color)
         @name = name
         @dom = dom
@@ -74,7 +73,7 @@ module Dude
         @home ||= Home.new(folder, @dom&.dig('name'), @name)
       end
 
-      def folder = @dom ? @dom['path'] : Dir.pwd.sub(HOME_OF_SILO, '')
+      def folder = @dom ? @dom['path'] : Homes.start(Dir.pwd)
 
       def failed(text)
         puts "failed: #{text}"

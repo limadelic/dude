@@ -56,6 +56,14 @@ describe Dude::Local::Folder do
       end
     end
 
+    context 'when the local is only in the dudes dir' do
+      let(:existing) { ["#{dom_path}/.claude/dudes/bay/CLAUDE.local.md"] }
+
+      it 'takes the dudes dir' do
+        expect(sut.path).to eq("#{dom_path}/.claude/dudes/bay")
+      end
+    end
+
     context 'when the local is in both the home and the dom path' do
       let(:existing) do
         ['/fixture/bay/CLAUDE.local.md', "#{dom_path}/CLAUDE.local.md"]

@@ -1,3 +1,5 @@
+require_relative '../homes'
+
 module Dude
   module Silo
     module StartFolder
@@ -5,7 +7,7 @@ module Dude
         return registry.doms.dig(dom, 'path') if dom
 
         home = registry.roster.dig(name, 'home')
-        home&.delete_suffix("/.claude/silos/#{name}")
+        Homes.start(home) if home
       end
     end
   end

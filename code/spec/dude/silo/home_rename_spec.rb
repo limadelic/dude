@@ -75,6 +75,16 @@ describe Dude::Silo::HomeRename do
         expect(sut.homes).to eq({})
       end
     end
+
+    context 'under dudes with a new name' do
+      let(:home) { '/fixture/x/.claude/dudes/otter' }
+      let(:target) { '/fixture/x/.claude/dudes/fox' }
+      let(:names) { { 'otter' => 'fox' } }
+
+      it 'moves the folder to the new name under dudes' do
+        expect(sut.homes).to eq(home => target)
+      end
+    end
   end
 
   describe 'agents' do

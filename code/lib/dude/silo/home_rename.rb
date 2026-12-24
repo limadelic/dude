@@ -2,6 +2,7 @@ require 'fileutils'
 require_relative '../local/index'
 require_relative '../local/section'
 require_relative 'parentage'
+require_relative '../homes'
 
 module Dude
   module Silo
@@ -51,8 +52,7 @@ module Dude
       end
 
       def moves?
-        File.basename(File.dirname(@home)) == 'silos' &&
-          old_names.include?(File.basename(@home))
+        Homes.home?(@home) && old_names.include?(File.basename(@home))
       end
 
       def folder_path

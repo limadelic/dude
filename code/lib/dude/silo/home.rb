@@ -1,5 +1,6 @@
 require 'fileutils'
 require 'tmpdir'
+require_relative '../homes'
 
 module Dude
   module Silo
@@ -11,7 +12,7 @@ module Dude
       end
 
       def path
-        File.join(@folder, '.claude', 'silos', @name)
+        Homes.existing(@folder, @name)
       end
 
       def make

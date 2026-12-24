@@ -4,6 +4,7 @@ require_relative 'location'
 require_relative 'index'
 require_relative '../dom/don'
 require_relative 'folder'
+require_relative '../homes'
 
 module Dude
   module Local
@@ -98,18 +99,18 @@ module Dude
       def owner_dir
         [
           File.join(File.dirname(home), base),
-          File.join(home, '.claude', 'silos', base)
+          Homes.existing(home, base)
         ].find { |path| File.exist?(File.join(path, ROOT)) }
       end
 
       def idol_home
-        File.join(home, '.claude', 'silos', self.class.silo(name))
+        Homes.existing(home, self.class.silo(name))
       end
 
       def silo_homes
         [
-          File.join(home, '.claude', 'silos', base), idol_home,
-          File.join(Dir.home, '.claude', 'silos', self.class.silo(name))
+          Homes.existing(home, base), idol_home,
+          Homes.existing(Dir.home, self.class.silo(name))
         ]
       end
 

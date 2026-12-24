@@ -1,6 +1,7 @@
 require_relative '../silo/parentage'
 require_relative '../transcript/silo_registry'
 require_relative '../dom/don_name'
+require_relative '../homes'
 
 module Dude
   module Local
@@ -41,16 +42,16 @@ module Dude
 
       def order(owner, row, dom)
         return idol(row, owner, dom) if row['type'] == 'idol'
-        return [row['home'], silo(dom, owner), dom] if don?(owner, row)
+        return [row['home'], *silo(dom, owner), dom] if don?(owner, row)
 
-        [row['home'], silo(dom, owner)]
+        [row['home'], *silo(dom, owner)]
       end
 
       def idol(row, owner, dom)
         return [row['home']] unless owner.start_with?("#{row['dom']}.")
 
         role = owner.split('.').last
-        [silo(dom, role), silo(dom, "#{row['dom']}.#{role}")]
+        [*silo(dom, role), *silo(dom, "#{row['dom']}.#{role}")]
       end
 
       def don?(owner, row)
@@ -60,7 +61,7 @@ module Dude
       end
 
       def silo(dom, name)
-        File.join(dom, '.claude', 'silos', name) if dom
+        Homes.all(dom, name) if dom
       end
 
       def roster
