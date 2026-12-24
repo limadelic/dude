@@ -73,3 +73,8 @@ Feature: On wakes a dude by its name, with no silo word
     * > dude tell bob on
       | exit 1 |
     * no claude call was made
+
+  Scenario: A command word that is no dude leaves the on to that command
+    * > dude pomo on
+      | was called with arguments |
+      | exit 1 |

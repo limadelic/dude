@@ -4,23 +4,29 @@ module Dude
   class OnName
     ON = 'on'
 
-    def self.rewrite(args, roster) = new(args, roster).call
+    def self.rewrite(args, roster, commands) = new(args, roster, commands).call
 
-    def initialize(args, roster)
+    def initialize(args, roster, commands)
       @args = args
       @roster = roster
+      @commands = commands
       @words = args.flat_map(&:split)
     end
 
     def call
       group = on_group
-      return @args unless group && !dude_set?(group)
+      return @args if command? || !group || dude_set?(group)
 
       name = named(group)
       name ? ['silo', *name.split(' '), ON] : @args
     end
 
     private
+
+    def command?
+      word = @words.first
+      @commands.include?(word) && !@roster.key?(word)
+    end
 
     def on_group
       at = @words.index(ON)
