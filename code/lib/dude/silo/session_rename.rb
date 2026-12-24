@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../job/state_file'
+require_relative '../job/find'
 
 module Dude
   module Silo
@@ -22,9 +23,7 @@ module Dude
       private
 
       def job_path
-        Dir.glob("#{claude}/jobs/*/state.json").find do |path|
-          JSON.parse(File.read(path))['sessionId'] == @id
-        end
+        Dude::Job::Find.new('sessionId', @id).call
       end
 
       def job_fields(json)

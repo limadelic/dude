@@ -3,6 +3,7 @@ require 'fileutils'
 require_relative 'unknown'
 require_relative '../transcript/silo_registry'
 require_relative '../job/state_file'
+require_relative '../job/find'
 require_relative 'label'
 
 module Dude
@@ -50,9 +51,7 @@ module Dude
       end
 
       def job_path
-        path = Dir.glob("#{claude}/jobs/*/state.json").find do |state|
-          JSON.parse(File.read(state))['name'] == @name
-        end
+        path = Dude::Job::Find.new('name', @name).call
         raise Unknown, "dom error: no job named #{@name}" unless path
 
         path
