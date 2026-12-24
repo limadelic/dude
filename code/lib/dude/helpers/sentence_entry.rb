@@ -9,8 +9,10 @@ module Dude
       include Usage
 
       def start(args = ARGV, config = {})
-        roster = Dude::Helpers.registry.roster
-        args = Dude::SwitchName.rewrite(args, roster, commands.keys)
+        registry = Dude::Helpers.registry
+        args = Dude::SwitchName.rewrite(
+          args, registry.roster, commands.keys, registry.removed_rows
+        )
         return super unless Dude::Sentence.starts?(args)
 
         SentenceCommand.new(args, Dude::Helpers.registry).call

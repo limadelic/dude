@@ -124,6 +124,17 @@ Given(
   touch_transcript(id)
 end
 
+Given(
+  /^the roster also has the silo "([^"]+)" in dom "([^"]+)" with id "([^"]+)"$/
+) do |name, dom, id|
+  path = File.join(@home, 'dude/silos/silo/.claude/skills/silo/silos.json')
+  data = JSON.parse(File.read(path))
+  row = { 'id' => id, 'emoji' => '🪨', 'dom' => dom, 'type' => 'solo' }
+  data['silos'][name] = row
+  File.write(path, JSON.generate(data))
+  touch_transcript(id)
+end
+
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
   files = Dir.glob(File.join(@home, '**', '*.{json,md}'), File::FNM_DOTMATCH)
   files.each do |path|

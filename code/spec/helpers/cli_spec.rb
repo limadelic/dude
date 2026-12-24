@@ -154,6 +154,7 @@ describe Dude::Helpers::Cli do
       stub(Dude::Helpers).registry { registry }
       stub(registry).doms { {} }
       stub(registry).roster { {} }
+      stub(registry).removed_rows { {} }
       stub(Dude::Silo::List).new { silo_list }
       stub(silo_list).call { 'alpha' }
     end
@@ -187,6 +188,7 @@ describe Dude::Helpers::Cli do
     before do
       stub(Dude::Helpers).registry { registry }
       stub(registry).roster { {} }
+      stub(registry).removed_rows { {} }
       stub(Dude::Dom::List).new { dom_list }
       stub(dom_list).call { 'alpha 2' }
     end
@@ -221,6 +223,7 @@ describe Dude::Helpers::Cli do
       stub(registry).doms { {} }
       stub(registry).all_doms { {} }
       stub(registry).roster { roster }
+      stub(registry).removed_rows { {} }
       stub(registry).plain_roster { roster }
       stub(registry).removed { [] }
       stub(Dude::Dom::Store).new { store }

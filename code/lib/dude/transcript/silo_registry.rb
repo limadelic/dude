@@ -41,6 +41,10 @@ module Dude
         @removed_rows.keys
       end
 
+      def removed_rows
+        @removed_rows
+      end
+
       def retired
         Retired.new(@path).tap(&:load)
       end

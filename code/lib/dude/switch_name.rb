@@ -1,24 +1,29 @@
+require_relative 'command_shapes'
 require_relative 'sentence'
 
 module Dude
   class SwitchName
-    WORDS = %w[on off]
+    WORDS = %w[on off rm -rm mv]
+    REMOVED = '-rm'
 
-    def self.rewrite(args, roster, commands) = new(args, roster, commands).call
+    def self.rewrite(args, roster, commands, removed = {})
+      new(args, roster, commands, removed).call
+    end
 
-    def initialize(args, roster, commands)
+    def initialize(args, roster, commands, removed)
       @args = args
       @roster = roster
       @commands = commands
+      @removed = removed
       @words = args.flat_map(&:split)
     end
 
     def call
-      group, word = switch_group
+      group, word, rest = switch_group
       return @args if command? || !group || dude_set?(group)
 
-      name = named(group)
-      name ? ['silo', *name.split(' '), word] : @args
+      name = named(group, word == REMOVED ? @removed : @roster)
+      name ? ['silo', *name.split(' '), word, *rest] : @args
     end
 
     private
@@ -30,12 +35,20 @@ module Dude
 
     def switch_group
       at = @words.index { |word| WORDS.include?(word) }
-      return unless at
+      at && group_at(at)
+    end
 
+    def group_at(at)
+      word = @words[at]
       before, after = @words.take(at), @words.drop(at + 1)
-      return unless [before, after].one?(&:any?)
+      return mv_group(before, after) if word == 'mv'
+      return unless [before, after].count(&:any?) == 1
 
-      [[before, after].find(&:any?), @words[at]]
+      [[before, after].find(&:any?), word, []]
+    end
+
+    def mv_group(before, after)
+      [before, 'mv', after] if before.any? && after.any?
     end
 
     def dude_set?(group)
@@ -52,22 +65,22 @@ module Dude
       end
     end
 
-    def named(group)
+    def named(group, pool)
       full = group.join(' ')
       joined = group.join(' ⑂ ')
-      return full if @roster.key?(full)
-      return joined if group.size == 2 && @roster.key?(joined)
+      return full if pool.key?(full)
+      return joined if group.size == 2 && pool.key?(joined)
 
-      role(group.first) if group.one? && plain_word?(group.first)
+      role(group.first, pool) if group.one? && plain_word?(group.first)
     end
 
     def plain_word?(word)
       !Sentence.known?(word) && !word.include?('*') &&
-        !word.match?(Sentence::MINUS)
+        !word.match?(Sentence::MINUS) && !word.match?(CommandShapes::NUMBER)
     end
 
-    def role(word)
-      names = @roster.keys.select { |name| name.end_with?(".#{word}") }
+    def role(word, pool)
+      names = pool.keys.select { |name| name.end_with?(".#{word}") }
       return names.first if names.one?
 
       message = "more than one dude named #{word}: #{names.join(', ')}"

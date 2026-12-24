@@ -57,6 +57,13 @@
       "dom": "oak",
       "type": "solo",
       "home": "$HOME/oak/.claude/silos/fig.maple"
+    },
+    "wren.egret": {
+      "id": "7f1a2b40-2000-4000-8000-000000000009",
+      "emoji": "🪨",
+      "dom": "oak",
+      "type": "solo",
+      "home": "$HOME/oak/.claude/silos/wren.egret"
     }
   },
   "doms": {

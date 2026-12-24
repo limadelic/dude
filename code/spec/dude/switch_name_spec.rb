@@ -30,6 +30,42 @@ describe Dude::SwitchName do
     end
   end
 
+  {
+    ['kiwi', 'rm'] => %w[silo kiwi rm],
+    ['rm', 'kiwi'] => %w[silo kiwi rm],
+    ['birch', 'rm'] => %w[silo lime.birch rm],
+    ['heron', 'pear', 'rm'] => ['silo', 'heron', '⑂', 'pear', 'rm'],
+    ['birch', 'mv', 'sage'] => %w[silo lime.birch mv sage],
+    ['date', 'mv', 'dom', 'fig'] => ['silo', 'date', 'mv', 'dom', 'fig'],
+    ['rm', '1', '3'] => %w[rm 1 3],
+    ['rm', '1'] => %w[rm 1],
+    ['mv', 'sage'] => %w[mv sage],
+    ['kiwi', 'rm', 'the', 'file'] => %w[kiwi rm the file],
+    ['dom', 'plum', 'rm'] => %w[dom plum rm],
+    ['nags', 'rm'] => %w[nags rm]
+  }.each do |args, expected|
+    context "when the args are #{args.join(' ')}" do
+      it 'reads them as the name sentence' do
+        expect(described_class.rewrite(args, roster, commands)).to eq(expected)
+      end
+    end
+  end
+
+  context 'when -rm names a removed dude' do
+    let(:removed) { { 'wren.egret' => {} } }
+
+    it 'finds it among the removed dudes' do
+      expect(described_class.rewrite(%w[egret -rm], roster, commands, removed))
+        .to eq(['silo', 'wren.egret', '-rm'])
+    end
+
+    it 'does not find a kept dude' do
+      expect do
+        described_class.rewrite(%w[kiwi -rm], roster, commands, removed)
+      end.to raise_error(SystemExit)
+    end
+  end
+
   context 'when one role is more than one dude' do
     it 'aborts' do
       expect { described_class.rewrite(%w[maple on], roster, commands) }
