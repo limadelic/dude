@@ -25,7 +25,6 @@ Dude/OneClassPerFile:
   Enabled: true
   Include:
     - lib/**/*.rb
-    - book/**/*.rb
 
 Metrics/BlockLength:
   Enabled: false

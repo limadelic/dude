@@ -16,19 +16,9 @@ task :features do
   sh 'bundle exec cucumber --tags "not @wip and not @live"'
 end
 
-desc 'Run rubocop with auto-correct on lib and book'
+desc 'Run rubocop with auto-correct on lib'
 task :cop do
-  sh 'bundle exec rubocop -a lib/ book/'
-end
-
-desc 'Build the docs book into site/index.html'
-task :book do
-  require_relative 'book/build'
-  puts Book::Build.new(
-    docs: File.expand_path('../docs', __dir__),
-    output: File.join(__dir__, 'site', 'index.html'),
-    edition: `git -C #{__dir__} log -1 --merges --format=%cs`.strip
-  ).call
+  sh 'bundle exec rubocop -a lib/'
 end
 
 desc 'Verify installed binary works'
