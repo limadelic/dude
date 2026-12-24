@@ -2,7 +2,7 @@ require:
   - ./cops/one_class_per_file.rb
 
 AllCops:
-  TargetRubyVersion: 3.0
+  TargetRubyVersion: 3.3
   NewCops: disable
   SuggestExtensions: false
 

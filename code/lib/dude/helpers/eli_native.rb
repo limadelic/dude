@@ -1,10 +1,6 @@
 module Dude
   module Helpers
     class EliNative
-      WORDS = %w[global pr].freeze
-
-      def self.word?(word) = WORDS.include?(word)
-
       def initialize(word)
         @word = word
       end

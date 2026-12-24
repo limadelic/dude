@@ -28,7 +28,7 @@ module Dude
       def sentence = @sentence ||= Dude::Sentence.new(@words)
 
       def native?
-        sentence.filters.empty? && EliNative.word?(sentence.words.first)
+        sentence.filters.empty?
       end
 
       def lint
