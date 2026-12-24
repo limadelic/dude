@@ -60,6 +60,8 @@ describe Dude::Silo::Park do
     stub(scratch).park
     stub(Dude::Job::Find).new('sessionId', session) { finder }
     stub(finder).call { found }
+    stub(Dude::Job::Find).new('resumeSessionId', session) { resume_finder }
+    stub(resume_finder).call { resumed }
     stub(JSON).load_file(state_path) { state_file }
     stub(File).exist?(order_path) { orders.key?(order_path) }
     stub(File).read(order_path) { orders.fetch(order_path) }
@@ -71,6 +73,8 @@ describe Dude::Silo::Park do
   let(:scratch) { Object.new }
   let(:finder) { Object.new }
   let(:found) { nil }
+  let(:resume_finder) { Object.new }
+  let(:resumed) { nil }
   let(:state_path) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
   let(:state_file) { { 'respawnFlags' => respawn } }
   let(:respawn) do
@@ -84,6 +88,23 @@ describe Dude::Silo::Park do
     let(:found) { state_path }
 
     it 'saves the flags without the name' do
+      sut.call
+      expect(parked.read).to eq(
+        'robin' => {
+          'id' => session, 'cwd' => cwd, 'job' => job,
+          'flags' => [
+            '--add-dir', cwd, '--settings', '{"env":{}}',
+            '--model', 'opus', '--dangerously-skip-permissions'
+          ]
+        }
+      )
+    end
+  end
+
+  context 'when the job is found by its resume session id' do
+    let(:resumed) { state_path }
+
+    it 'saves the flags of that job' do
       sut.call
       expect(parked.read).to eq(
         'robin' => {

@@ -38,7 +38,36 @@ describe Dude::Helpers::Targets do
       expect(sut.call).to eq(
         [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')]
       )
-      expect(calls).to eq([])
+      expect(calls).to eq([[:rows]])
+    end
+
+    context 'when the silo of a roster row went on in a new session' do
+      let(:agent_rows) do
+        [{ 'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9' }]
+      end
+
+      it 'gives the live session id' do
+        expect(sut.call).to eq(
+          [Dude::Helpers::MoveTarget.new('wren', 'w9', 'fig')]
+        )
+      end
+    end
+
+    context 'when the roster row of a silo is off' do
+      let(:agent_rows) do
+        [
+          {
+            'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9',
+            'state' => 'stopped'
+          }
+        ]
+      end
+
+      it 'keeps the roster session id' do
+        expect(sut.call).to eq(
+          [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')]
+        )
+      end
     end
 
     context 'when the silo is live with no roster row' do

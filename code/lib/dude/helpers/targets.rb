@@ -24,12 +24,19 @@ module Dude
 
       def target(name)
         row = @registry.roster[name]
-        return MoveTarget.new(name, row['id'], row['dom']) if row
+        return MoveTarget.new(name, current(name, row['id']), row['dom']) if row
 
         live = agents.find { |agent| agent['name'] == name }
         return parked(name) unless live
 
         MoveTarget.new(name, live['sessionId'], assignment.dom_of(live))
+      end
+
+      def current(name, id)
+        live = agents.find do |agent|
+          agent['name'] == name && agent['state'] != 'stopped'
+        end
+        live ? live['sessionId'] : id
       end
 
       def parked(name)

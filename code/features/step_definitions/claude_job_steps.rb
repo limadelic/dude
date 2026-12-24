@@ -148,3 +148,16 @@ def expect_files(dir, names)
 
   raise "#{dir} has #{actual.inspect}, not #{expected.inspect}"
 end
+
+Given(
+  /^the job "([^"]+)" of session "([^"]+)" went on as "([^"]+)" with flags$/
+) do |id, session, resumed, table|
+  dir = File.join(@home, '.claude', 'jobs', id)
+  FileUtils.mkdir_p(dir)
+  state = {
+    'sessionId' => session, 'resumeSessionId' => resumed,
+    'respawnFlags' => table.raw.flatten
+  }
+  File.write(File.join(dir, 'state.json'), JSON.generate(state))
+  touch_transcript(resumed)
+end

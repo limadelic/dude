@@ -1,4 +1,5 @@
 require_relative 'claude'
+require_relative 'job_row'
 require_relative '../loops/agents'
 
 module Dude
@@ -20,7 +21,7 @@ module Dude
       private
 
       def live
-        Loops::Agents.new.rows.find { |row| row['sessionId'] == @session }
+        JobRow.find(Loops::Agents.new.rows, @session)
       end
     end
   end

@@ -2,6 +2,7 @@ require 'json'
 require_relative '../job/find'
 require_relative 'claude'
 require_relative 'job_keep'
+require_relative 'job_row'
 require_relative 'parked'
 require_relative 'scratch'
 require_relative 'stop'
@@ -29,13 +30,15 @@ module Dude
       end
 
       def stopped
-        Loops::Agents.new.rows('--all').find do |row|
-          row['sessionId'] == @session && row['state'] == 'stopped'
+        stopped = Loops::Agents.new.rows('--all').select do |row|
+          row['state'] == 'stopped'
         end
+        JobRow.find(stopped, @session)
       end
 
       def job_path(row)
-        Job::Find.new('sessionId', row['sessionId']).call
+        Job::Find.new('sessionId', row['sessionId']).call ||
+          Job::Find.new('resumeSessionId', row['sessionId']).call
       end
 
       def busy?(row, job)

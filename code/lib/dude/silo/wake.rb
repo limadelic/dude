@@ -1,5 +1,6 @@
 require_relative 'claude'
 require_relative 'job_id'
+require_relative 'job_row'
 require_relative 'parked'
 require_relative 'restore'
 require_relative 'transcript_file'
@@ -34,16 +35,13 @@ module Dude
       end
 
       def live_row
-        agents.rows.find { |row| row['name'] == @name || by_id?(row) }
+        agents.rows.find { |row| row['name'] == @name } ||
+          JobRow.find(agents.rows, @session)
       end
 
       def stopped
         rows = agents.rows('--all').select { |row| row['id'] }
-        rows.find { |row| by_id?(row) } || by_name(rows)
-      end
-
-      def by_id?(row)
-        row['sessionId'] == @session || row['id'] == @session[0, 8]
+        JobRow.find(rows, @session) || by_name(rows)
       end
 
       def by_name(rows)
