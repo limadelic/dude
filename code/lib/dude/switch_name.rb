@@ -48,7 +48,20 @@ module Dude
     end
 
     def mv_group(before, after)
-      [before, 'mv', after] if before.any? && after.any?
+      [before, 'mv', after] if before.any? && move?(after)
+    end
+
+    def move?(after)
+      one = after.size == 1 && after.first != 'dom'
+      one || dom_name?(after) || fork_name?(after)
+    end
+
+    def dom_name?(after)
+      after.size == 2 && after.first == 'dom'
+    end
+
+    def fork_name?(after)
+      after.size == 3 && after[1] == '⑂'
     end
 
     def dude_set?(group)

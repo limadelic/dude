@@ -36,13 +36,21 @@ describe Dude::SwitchName do
     ['birch', 'rm'] => %w[silo lime.birch rm],
     ['heron', 'pear', 'rm'] => ['silo', 'heron', '⑂', 'pear', 'rm'],
     ['birch', 'mv', 'sage'] => %w[silo lime.birch mv sage],
+    ['birch', 'mv', 'date', '⑂', 'fog'] =>
+      ['silo', 'lime.birch', 'mv', 'date', '⑂', 'fog'],
     ['date', 'mv', 'dom', 'fig'] => ['silo', 'date', 'mv', 'dom', 'fig'],
     ['rm', '1', '3'] => %w[rm 1 3],
     ['rm', '1'] => %w[rm 1],
     ['mv', 'sage'] => %w[mv sage],
     ['kiwi', 'rm', 'the', 'file'] => %w[kiwi rm the file],
     ['dom', 'plum', 'rm'] => %w[dom plum rm],
-    ['nags', 'rm'] => %w[nags rm]
+    ['nags', 'rm'] => %w[nags rm],
+    ['birch', 'mv', 'new', 'name'] => %w[birch mv new name],
+    ['birch', 'mv'] => %w[birch mv],
+    ['birch', 'mv', 'dom'] => %w[birch mv dom],
+    ['birch', 'mv', 'date', 'fog'] => %w[birch mv date fog],
+    ['birch', 'mv', 'date', '⑂', 'fog', 'x'] => %w[birch mv date ⑂ fog x],
+    ['birch', 'mv', 'dom', 'fig', 'x'] => %w[birch mv dom fig x]
   }.each do |args, expected|
     context "when the args are #{args.join(' ')}" do
       it 'reads them as the name sentence' do
