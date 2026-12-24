@@ -1,3 +1,4 @@
+require 'fileutils'
 require 'json'
 require_relative '../transcript/silo_registry'
 require_relative '../local/locals'
@@ -61,7 +62,7 @@ module Dude
       end
 
       def write(group, names = [])
-        data = JSON.load_file(@path)
+        data = read
         before = parents(data[group], names)
         yield data
         save(data)
@@ -72,7 +73,14 @@ module Dude
         cores.each { |core| Local::Locals.new(core, silos).call }
       end
 
+      def read
+        JSON.load_file(@path)
+      rescue Errno::ENOENT
+        { 'doms' => {}, 'silos' => {} }
+      end
+
       def save(data)
+        FileUtils.mkdir_p(File.dirname(@path))
         temp = "#{@path}.tmp"
         File.write(temp, JSON.pretty_generate(data))
         File.rename(temp, @path)

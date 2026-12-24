@@ -83,6 +83,12 @@ HOME_ROSTERS = %w[
   roled whoami
 ]
 
+Given(/^the dude folder is not there$/) do
+  raise 'no @roster tag: refusing to run on the real home' unless @home
+
+  FileUtils.mv(File.join(@home, 'dude'), File.join(@home, 'dude.away'))
+end
+
 Given(
   /^the parked silo "([^"]+)" is in off\.json with id "([^"]+)"$/
 ) do |name, id|

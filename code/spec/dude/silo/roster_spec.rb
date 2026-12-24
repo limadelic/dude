@@ -28,10 +28,12 @@ describe Dude::Silo::Roster do
 
   before do
     stub(File).read do |file, options = {}|
-      files.fetch(file).dup.force_encoding(options.fetch(:encoding, locale))
+      text = files.fetch(file) { raise Errno::ENOENT, file }
+      text.dup.force_encoding(options.fetch(:encoding, locale))
     end
     stub(File).write { |file, content| files[file] = content }
     stub(File).rename { |from, to| files[to] = files.delete(from) }
+    stub(FileUtils).mkdir_p
   end
 
   describe 'Locals of the cores' do
@@ -119,6 +121,22 @@ describe Dude::Silo::Roster do
     it 'keeps a ⑂ name and an emoji as they are' do
       sut.add('doms', 'otter⑂🦦', { 'label' => '🦦⑂' })
       expect(files[path]).to include('"otter⑂🦦": {')
+    end
+
+    context 'when there is no roster file and no folder for it' do
+      let(:files) { {} }
+
+      it 'writes the row, and the other group is there and empty' do
+        sut.add('silos', 'otter', { 'id' => 'ot1' })
+        expect(JSON.parse(files[path])).to eq(
+          'doms' => {}, 'silos' => { 'otter' => { 'id' => 'ot1' } }
+        )
+      end
+
+      it 'makes the folder of the roster before it writes' do
+        mock(FileUtils).mkdir_p('/fixture')
+        sut.add('silos', 'otter', { 'id' => 'ot1' })
+      end
     end
   end
 

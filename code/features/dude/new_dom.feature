@@ -18,6 +18,15 @@ Feature: New makes a dom
     * > dude dom zulu solos
       | robin |
 
+  Scenario: New makes the dom when the dude folder is not there
+    * the dude folder is not there
+    * in the folder "zulu"
+    * > dude new dom zulu 🦓
+      | made: 🦓 zulu |
+      | exit 0 |
+    * > dude doms
+      | 🦓 zulu | 0 |
+
   Scenario: A dom that is there fails and does not change
     * in the folder "zulu"
     * > dude new dom plum 🦓
