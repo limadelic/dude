@@ -1,10 +1,12 @@
 require_relative '../loops/agents'
 require_relative '../local/resolver'
-require_relative '../local/text'
 
 module Dude
   module Silo
     class Report
+      NO_LOCAL = 'no local: a session at ~ has no local by rule'
+      HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/
+
       def initialize(name)
         @name = name
       end
@@ -14,7 +16,7 @@ module Dude
       end
 
       def ok?
-        call.all? { |line| line.start_with?('ok ') }
+        call.all? { |line| line.start_with?('ok ') || line == NO_LOCAL }
       end
 
       private
@@ -28,33 +30,36 @@ module Dude
 
       def local_line
         return 'bad local: none' unless path
+        return NO_LOCAL if home_local?
         return "ok local: #{path}" if File.exist?(path)
 
         "bad local: #{path} (missing)"
       end
 
+      def home_local?
+        return false unless path
+
+        File.dirname(path) == Dir.home &&
+          File.basename(path).match?(HOME_LOCAL)
+      end
+
       def index_line
         return unless fork
         return 'bad index: no row in none' unless parent_dir
-        return "bad index: no row in #{parent_file}" unless key
+        return "ok index: #{where(key)}" if key
 
-        "ok index: #{parent_file}:#{line_of(key)}"
+        "bad index: no row in #{parent_file}"
       end
 
       def key
-        indexed = resolver.index(parent_dir)
-        [@name, fork].find { |candidate| indexed.key?(candidate) }
+        resolver.indexed_key(parent_dir)
+      end
+
+      def where(row)
+        "#{parent_file}:#{resolver.line(row, parent_dir)}"
       end
 
       def parent_file = File.join(parent_dir, Local::Resolver::ROOT)
-
-      def line_of(key)
-        text = Local::Text.read(parent_file)
-        match = text.match(Local::Resolver::LOCALS)
-        before = text[0, match.begin(1)].count("\n")
-        index = match[1].lines.index { |line| line.start_with?("- #{key}: ") }
-        before + index + 1
-      end
 
       def bad_rows
         "bad state: #{rows.size} sessions named #{@name} (pids #{pids})"

@@ -1,0 +1,104 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/local/section'
+
+describe Dude::Local::Section do
+  let(:sut) { described_class.new(lines, name) }
+  let(:name) { 'Locals' }
+  let(:lines) { ["# Locals\n", "- a: x\n", "## Rulings\n", "- b: y\n"] }
+
+  describe '.heading?' do
+    it 'is true for a line of hashes and a space' do
+      expect(described_class.heading?('## Rulings')).to be true
+    end
+
+    it 'is true for a bare hash line' do
+      expect(described_class.heading?("#\n")).to be true
+    end
+
+    it 'is false for a hash glued to a word' do
+      expect(described_class.heading?('#tag')).to be false
+    end
+
+    it 'is false for two hashes alone' do
+      expect(described_class.heading?("##\n")).to be false
+    end
+  end
+
+  describe '#start' do
+    context 'when the heading has trailing spaces' do
+      let(:lines) { ["# Locals \n", "- a: x\n"] }
+
+      it 'finds the heading' do
+        expect(sut.start).to eq(0)
+      end
+    end
+
+    context 'when the heading has two hashes' do
+      let(:lines) { ["## Locals\n", "- a: x\n"] }
+
+      it 'finds the heading' do
+        expect(sut.start).to eq(0)
+      end
+    end
+
+    context 'when the heading is missing' do
+      let(:name) { 'Other' }
+
+      it 'holds no start' do
+        expect(sut.start).to be_nil
+      end
+    end
+
+    context 'when a longer heading starts with the name' do
+      let(:lines) { ["# Locals notes\n", "- a: x\n"] }
+
+      it 'holds no start' do
+        expect(sut.start).to be_nil
+      end
+    end
+
+    context 'when a plain line has the name' do
+      let(:lines) { ["Locals\n", "- a: x\n"] }
+
+      it 'holds no start' do
+        expect(sut.start).to be_nil
+      end
+    end
+  end
+
+  describe '#stop' do
+    it 'stops at the next heading' do
+      expect(sut.stop).to eq(2)
+    end
+
+    context 'when a bare hash line follows' do
+      let(:lines) { ["# Locals\n", "- a: x\n", "#\n", "- b: y\n"] }
+
+      it 'stops at the bare hash line' do
+        expect(sut.stop).to eq(2)
+      end
+    end
+
+    context 'when an indented hash line follows' do
+      let(:lines) { ["# Locals\n", "- a: x\n", "  #\n", "- b: y\n"] }
+
+      it 'runs past the indented hash line' do
+        expect(sut.stop).to eq(4)
+      end
+    end
+
+    context 'when no heading follows' do
+      let(:lines) { ["# Locals\n", "- a: x\n"] }
+
+      it 'stops at the end' do
+        expect(sut.stop).to eq(2)
+      end
+    end
+  end
+
+  describe '#body' do
+    it 'holds the rows under the heading' do
+      expect(sut.body).to eq(1...2)
+    end
+  end
+end

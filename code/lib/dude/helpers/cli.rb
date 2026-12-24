@@ -9,8 +9,7 @@ require_relative '../loops/remove'
 require_relative '../nags/list'
 require_relative '../nags/remove'
 require_relative '../silo/report'
-require_relative '../local/line'
-require_relative '../local/guard'
+require_relative 'local_command'
 
 module Dude
   module Helpers
@@ -183,52 +182,6 @@ module Dude
       rescue Dude::Nags::Remove::Error => e
         warn e.message
         exit 1
-      end
-    end
-
-    class LocalCommand < Thor
-      default_task :line
-
-      desc "line", "Print the local file of this session"
-      def line
-        data = input
-        text = Dude::Local::Line.new(data, claude_home).call if data
-        puts text unless text.to_s.empty?
-      rescue StandardError
-        nil
-      end
-
-      desc "guard", "Block writes to another session's local"
-      def guard
-        refusal = guarded_refusal
-        return unless refusal
-
-        warn refusal
-        exit 2
-      end
-
-      private
-
-      def guarded_refusal
-        data = input
-        data && Dude::Local::Guard.new(data, claude_home).refusal
-      rescue StandardError
-        nil
-      end
-
-      def input
-        data = JSON.parse(STDIN.read)
-        data if data.is_a?(Hash) && home?(data['cwd'])
-      rescue JSON::ParserError
-        nil
-      end
-
-      def home?(cwd)
-        cwd.is_a?(String) && File.directory?(cwd)
-      end
-
-      def claude_home
-        "#{Dir.home}/.claude"
       end
     end
 

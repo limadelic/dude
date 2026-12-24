@@ -7,6 +7,10 @@ module Dude
         @roster = roster
       end
 
+      def parent(name)
+        @roster.dig(name, 'parent')
+      end
+
       def fork?(name)
         !@roster.dig(name, 'fork').nil?
       end

@@ -52,4 +52,18 @@ describe Dude::Silo::Parentage do
       expect(sut.fork?('zed')).to be false
     end
   end
+
+  describe '#parent' do
+    it 'gives the parent of a roster fork' do
+      expect(sut.parent('oak ⑂ sprout')).to eq('oak')
+    end
+
+    it 'gives nothing for a live fork with no row' do
+      expect(sut.parent('oak ⑂ bloom')).to be_nil
+    end
+
+    it 'gives nothing for a roster core' do
+      expect(sut.parent('oak')).to be_nil
+    end
+  end
 end
