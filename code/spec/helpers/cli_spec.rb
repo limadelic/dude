@@ -146,7 +146,7 @@ describe Dude::Helpers::Cli do
     end
   end
 
-  describe 'silos' do
+  describe 'ls' do
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
 
@@ -159,12 +159,12 @@ describe Dude::Helpers::Cli do
     end
 
     it 'prints the silo list' do
-      expect { described_class.start(%w[silos]) }.to output("alpha\n").to_stdout
+      expect { described_class.start(%w[ls]) }.to output("alpha\n").to_stdout
     end
 
     it 'fails as too wide for a word that is no action' do
       expect do
-        expect { described_class.start(%w[silos bogus]) }.to(
+        expect { described_class.start(%w[ls bogus]) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
@@ -196,7 +196,7 @@ describe Dude::Helpers::Cli do
     end
   end
 
-  describe 'silos with a glob' do
+  describe 'ls with a glob' do
     let(:registry) { Object.new }
     let(:store) { Object.new }
     let(:agents) { Object.new }
@@ -233,7 +233,7 @@ describe Dude::Helpers::Cli do
     end
 
     it 'prints only the rows that match the glob' do
-      expect { described_class.start(%w[silos *widget]) }
+      expect { described_class.start(%w[ls *widget]) }
         .to output("zulu\n  alpha.widget\n  beta.widget\n").to_stdout
     end
   end

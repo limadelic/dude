@@ -48,7 +48,7 @@ describe Dude::Helpers::SentenceCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silos] }
+  let(:words) { %w[ls] }
   let(:registry) { Object.new }
   let(:actions) { Dude::Commands::COMMANDS }
 
@@ -124,7 +124,7 @@ describe Dude::Helpers::SentenceCommand do
     end
 
     [
-      %w[silos color gren],
+      %w[ls color gren],
       %w[silo otter color gren],
       %w[doms off],
       %w[doms dom fig off]

@@ -10,12 +10,12 @@ Feature: Dude nags
       | exit 0 |
 
   Scenario: Silos nags shows the same numbered rows
-    * > dude silos nags
+    * > dude ls nags
       | 1 | bay.reed |
       | 2 | moss.pike |
       | (🌊) | |
       | (bay.sand) | |
-    * > dude silos nags
+    * > dude ls nags
       | exit 0 |
 
   Scenario: A dom with nags numbers only the nags of that dom

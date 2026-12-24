@@ -5,7 +5,7 @@ Feature: Rm takes silos out, and -rm brings them back
     * > dude silo otter rm
       | removed: otter |
       | exit 0 |
-    * > dude silos silo otter
+    * > dude ls silo otter
       | ~otter |
       | exit 0 |
     * > dude dom plum
@@ -52,14 +52,14 @@ Feature: Rm takes silos out, and -rm brings them back
     * > dude dom elm rm
       | removed: elm.fern |
       | exit 0 |
-    * > dude silos
+    * > dude ls
       | ~elm |
       | ~elm.fern |
       | heron |
 
   Scenario: Rm after a dom shows the dom struck in every list
     * > dude dom elm rm
-    * > dude silos
+    * > dude ls
       | ~🌳 elm |
       | ~elm |
       | ~elm.fern |
@@ -84,7 +84,7 @@ Feature: Rm takes silos out, and -rm brings them back
     * > dude dom elm -rm
       | back: 🌳 elm |
       | exit 0 |
-    * > dude silos
+    * > dude ls
       | elm.fern |
       | (~elm.fern) |
       | heron |
@@ -93,7 +93,7 @@ Feature: Rm takes silos out, and -rm brings them back
     * > dude silo elm.fern rm
       | removed: elm.fern |
       | exit 0 |
-    * > dude silos
+    * > dude ls
       | ~elm.fern |
       | elm |
       | (~elm) |
@@ -101,5 +101,5 @@ Feature: Rm takes silos out, and -rm brings them back
 
   Scenario: An unknown name fails
     * > dude silo gecko rm
-      | no silo named gecko |
+      | no dude named gecko |
       | exit 1 |

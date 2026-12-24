@@ -17,5 +17,5 @@ Feature: A star finds a fork by its own name after the word forks
       | (egret) |
 
   Scenario: Without the word forks, a star does not look at the fork name
-    * > dude silos t*
+    * > dude ls t*
       | (tern) |

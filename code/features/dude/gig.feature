@@ -10,7 +10,7 @@ Feature: Dude gig prints the gig line of solos
       """
 
   Scenario: The silos of a set print only the gig line of a solo
-    * > dude silos gig
+    * > dude ls gig
       | exit 0 |
     * the screen shows
       """

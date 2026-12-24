@@ -75,15 +75,15 @@ describe Dude::Silo::Selector do
   end
 
   context 'when a glob comes before the plural' do
-    let(:filters) { %w[*kent silos] }
+    let(:filters) { %w[*kent ls] }
 
     it 'keeps the glob in the options' do
       expect(sut.options).to eq(globs: ['*kent'])
     end
   end
 
-  context 'when a glob with a star in the middle follows silos' do
-    let(:filters) { ['silos', 'nag*', 'forks'] }
+  context 'when a glob with a star in the middle follows ls' do
+    let(:filters) { ['ls', 'nag*', 'forks'] }
 
     it 'keeps the glob as a fork glob' do
       expect(sut.options).to eq(fork_globs: ['nag*'])
@@ -138,8 +138,8 @@ describe Dude::Silo::Selector do
     end
   end
 
-  context 'when a glob comes with silos and no forks' do
-    let(:filters) { %w[silos fe*] }
+  context 'when a glob comes with ls and no forks' do
+    let(:filters) { %w[ls fe*] }
 
     it 'keeps the glob as a whole name glob' do
       expect(sut.options).to eq(globs: ['fe*'])
@@ -223,7 +223,7 @@ describe Dude::Silo::Selector do
   end
 
   context 'when a fork name follows a plural' do
-    let(:filters) { ['silos', 'fork oak ⑂ sprout'] }
+    let(:filters) { ['ls', 'fork oak ⑂ sprout'] }
 
     it 'keeps the fork name as the group' do
       expect(sut.options).to eq(groups: ['oak ⑂ sprout'])
@@ -259,7 +259,7 @@ describe Dude::Silo::Selector do
   end
 
   context 'when a fork name is taken out' do
-    let(:filters) { ['silos', '-fork dew'] }
+    let(:filters) { ['ls', '-fork dew'] }
 
     it 'keeps the fork name in a minus filter' do
       expect(sut.minus.map(&:options)).to eq([{ groups: ['dew'] }])
@@ -311,8 +311,8 @@ describe Dude::Silo::Selector do
     end
   end
 
-  context 'when a minus forks filter follows silos' do
-    let(:filters) { ['silos', '-forks'] }
+  context 'when a minus forks filter follows ls' do
+    let(:filters) { ['ls', '-forks'] }
 
     it 'keeps the forks in a minus filter' do
       expect(sut.minus.map(&:forks?)).to eq([true])
@@ -336,8 +336,8 @@ describe Dude::Silo::Selector do
     end
   end
 
-  context 'when a minus glob follows silos' do
-    let(:filters) { ['silos', '-*finch*'] }
+  context 'when a minus glob follows ls' do
+    let(:filters) { ['ls', '-*finch*'] }
 
     it 'keeps the glob in a minus filter' do
       expect(sut.minus.map(&:options)).to eq([{ globs: ['*finch*'] }])
@@ -349,7 +349,7 @@ describe Dude::Silo::Selector do
   end
 
   context 'when a plain filter follows a minus filter' do
-    let(:filters) { ['silos', '-forks', 'dom rec'] }
+    let(:filters) { ['ls', '-forks', 'dom rec'] }
 
     it 'keeps the dom as a plain filter' do
       expect(sut.dom).to eq('rec')
@@ -361,7 +361,7 @@ describe Dude::Silo::Selector do
   end
 
   context 'when a fork name is followed by a minus filter' do
-    let(:filters) { ['silos', 'fork oak', '-forks', 'dom rec'] }
+    let(:filters) { ['ls', 'fork oak', '-forks', 'dom rec'] }
 
     it 'keeps the fork name as the group' do
       expect(sut.groups).to eq(['oak'])
@@ -389,7 +389,7 @@ describe Dude::Silo::Selector do
   end
 
   context 'when color is taken out of the filters' do
-    let(:filters) { %w[silos -color] }
+    let(:filters) { %w[ls -color] }
 
     it 'keeps the color in a minus filter' do
       expect(sut.minus.map(&:filters)).to eq([['color']])

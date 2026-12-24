@@ -29,7 +29,7 @@ Feature: Words after a set are a message to its silos
       | heron | hi there |
 
   Scenario: A message to all silos is too wide
-    * > dude silos hi there
+    * > dude ls hi there
       | failed: set too wide |
       | exit 1 |
     * no silo got a message

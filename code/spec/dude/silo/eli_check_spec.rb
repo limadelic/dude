@@ -150,8 +150,8 @@ describe Dude::Silo::EliCheck do
     context 'when the set is empty' do
       let(:blocks) { [] }
 
-      it 'shows 0 silos' do
-        expect(sut.lines).to eq(['0 silos'])
+      it 'shows 0 dudes' do
+        expect(sut.lines).to eq(['0 dudes'])
       end
     end
 

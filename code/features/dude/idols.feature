@@ -57,5 +57,5 @@ Feature: Dude idols by name or role
 
   Scenario: A known idol with no forks lists nothing
     * > dude forks idol sage
-      | 0 silos |
+      | 0 dudes |
       | exit 0  |

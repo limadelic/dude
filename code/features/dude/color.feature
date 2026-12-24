@@ -45,7 +45,7 @@ Feature: Dude color paints silos
   Rule: A wrong color changes nothing
 
     Scenario: A wrong color gives the usage and paints nothing
-      * > dude silos color gren
+      * > dude ls color gren
         | Usage: |
         | exit 1 |
       * > dude dom plum
@@ -56,7 +56,7 @@ Feature: Dude color paints silos
 
     Scenario: A filter with no match paints nothing
       * > dude idols *gecko* color green
-        | 0 silos |
+        | 0 dudes |
         | exit 0 |
 
   Rule: A silo that cannot take the color is named
@@ -88,10 +88,10 @@ Feature: Dude color paints silos
   Rule: Color and its filters
 
     Scenario: Each silo with no color takes the color
-      * > dude silos -color color green
+      * > dude ls -color color green
         | failed: no session: fig.lark |
         | exit 1 |
-      * > dude silos
+      * > dude ls
         | plum.wren | green |
         | ash.heron | green |
         | plum.finch ⑂ tern | green |

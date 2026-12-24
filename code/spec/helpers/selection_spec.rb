@@ -75,7 +75,7 @@ describe Dude::Helpers::Selection do
         forks: false, globs: ['fe*'],
         minus: [{ type: nil, forks: true, sets: [] }]
       },
-      %w[silos fe*] => { forks: false, globs: ['fe*'] }
+      %w[ls fe*] => { forks: false, globs: ['fe*'] }
     }.each do |text, args|
       context "when the words are #{text.join(' ')}" do
         let(:words) { text }
@@ -119,8 +119,8 @@ describe Dude::Helpers::Selection do
         stub(exact).verify!('idol', 'oak')
       end
 
-      it 'prints 0 silos' do
-        expect { sut.call }.to output("0 silos\n").to_stdout
+      it 'prints 0 dudes' do
+        expect { sut.call }.to output("0 dudes\n").to_stdout
       end
     end
 
@@ -212,10 +212,10 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when a glob matches no row' do
-      let(:words) { %w[silos *zzz] }
+      let(:words) { %w[ls *zzz] }
 
-      it 'prints 0 silos' do
-        expect { sut.call }.to output("0 silos\n").to_stdout
+      it 'prints 0 dudes' do
+        expect { sut.call }.to output("0 dudes\n").to_stdout
       end
     end
 
@@ -229,7 +229,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when a glob is given after the plural' do
-      let(:words) { %w[silos kent*] }
+      let(:words) { %w[ls kent*] }
 
       before do
         mock(silo_list).call(nil, forks: false, globs: ['kent*']) do
@@ -391,7 +391,7 @@ describe Dude::Helpers::Selection do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("no silo named otter\n").to_stderr
+        end.to output("no dude named otter\n").to_stderr
       end
     end
 
@@ -415,7 +415,7 @@ describe Dude::Helpers::Selection do
 
       it 'takes the silo as a known name' do
         dont_allow(Dude::Silo::Exact).abort_missing
-        expect { sut.call }.to output("0 silos\n").to_stdout
+        expect { sut.call }.to output("0 dudes\n").to_stdout
       end
     end
 
@@ -428,7 +428,7 @@ describe Dude::Helpers::Selection do
 
       it 'takes the silo as a known name' do
         dont_allow(Dude::Silo::Exact).abort_missing
-        expect { sut.call }.to output("0 silos\n").to_stdout
+        expect { sut.call }.to output("0 dudes\n").to_stdout
       end
 
       it 'gives the parked silo as a name of the set' do
@@ -459,7 +459,7 @@ describe Dude::Helpers::Selection do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("no silo named nope\n").to_stderr
+        end.to output("no dude named nope\n").to_stderr
       end
     end
 
@@ -547,7 +547,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when silos and loops are given' do
-      let(:words) { %w[silos loops] }
+      let(:words) { %w[ls loops] }
 
       before do
         mock(silo_list).call(nil, forks: false, sets: [['gamma']]) { 'gamma' }
@@ -577,7 +577,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when a don is given with no filter' do
-      let(:words) { %w[silos don rec] }
+      let(:words) { %w[ls don rec] }
       let(:don_name) { Object.new }
 
       before do
@@ -634,7 +634,7 @@ describe Dude::Helpers::Selection do
 
   describe 'with minus filters' do
     context 'when a minus type is given' do
-      let(:words) { %w[silos -cores] }
+      let(:words) { %w[ls -cores] }
 
       before do
         minus = [{ type: 'core', forks: false, sets: [] }]
@@ -651,13 +651,13 @@ describe Dude::Helpers::Selection do
     context 'when the minus filters take out every row' do
       let(:words) { %w[cores -cores] }
 
-      it 'prints 0 silos' do
-        expect { sut.call }.to output("0 silos\n").to_stdout
+      it 'prints 0 dudes' do
+        expect { sut.call }.to output("0 dudes\n").to_stdout
       end
     end
 
     context 'when a minus dom is unknown' do
-      let(:words) { %w[silos -dom nope] }
+      let(:words) { %w[ls -dom nope] }
 
       it 'exits 1 naming the dom' do
         expect do
@@ -670,7 +670,7 @@ describe Dude::Helpers::Selection do
   end
 
   describe 'when no sources are given' do
-    let(:args) { [%w[silos nags], registry] }
+    let(:args) { [%w[ls nags], registry] }
 
     before do
       stub(Dude::Nags::List).new { nags }
@@ -692,7 +692,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the loops filter is given' do
-      let(:words) { %w[silos loops] }
+      let(:words) { %w[ls loops] }
 
       before do
         mock(silo_list).call(nil, forks: false, sets: [['gamma']]) { 'gamma' }
@@ -704,7 +704,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the nags filter is given' do
-      let(:words) { %w[silos nags] }
+      let(:words) { %w[ls nags] }
 
       before do
         mock(silo_list)
@@ -717,7 +717,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the color filter is given' do
-      let(:words) { %w[silos color] }
+      let(:words) { %w[ls color] }
       let(:colored) { Object.new }
 
       before do

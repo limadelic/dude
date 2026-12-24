@@ -6,7 +6,7 @@ module Dude
     SHAPES = CommandShapes.new
     FILTERS = {
       'doms' => false, 'dons' => false,
-      'silos' => false, 'cores' => false, 'solos' => false, 'idols' => false,
+      'ls' => false, 'cores' => false, 'solos' => false, 'idols' => false,
       'forks' => false,
       'silo' => true, 'core' => true, 'solo' => true, 'idol' => true,
       'fork' => true, 'dom' => true, 'don' => true

@@ -80,7 +80,7 @@ Feature: Dude types
       | exit 0 |
 
   Scenario: Gone forks stay out of the silos list
-    * > dude silos
+    * > dude ls
       | (oak ⑂ thorn) |
       | exit 0 |
 
@@ -156,7 +156,7 @@ Feature: Dude types
       | exit 0 |
 
   Scenario: A fork name in a chain lists only that fork
-    * > dude silos fork oak ⑂ sprout
+    * > dude ls fork oak ⑂ sprout
       | oak ⑂ sprout |
       | (oak ⑂ bloom) |
       | (fern) |
@@ -168,12 +168,12 @@ Feature: Dude types
       | exit 1 |
 
   Scenario: An unknown solo name in a chain fails
-    * > dude silos solo gecko
+    * > dude ls solo gecko
       | no solo named gecko |
       | exit 1 |
 
   Scenario: An unknown fork name in a chain fails
-    * > dude silos fork gecko
+    * > dude ls fork gecko
       | no fork named gecko |
       | exit 1 |
 

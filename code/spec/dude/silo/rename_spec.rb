@@ -207,12 +207,12 @@ describe Dude::Silo::Rename do
           Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
         ]
       end
-      it 'prints one name for 2 silos and exits 1' do
+      it 'prints one name for 2 dudes and exits 1' do
         expect do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("failed: one name for 2 silos\n").to_stdout
+        end.to output("failed: one name for 2 dudes\n").to_stdout
       end
 
       it 'changes nothing' do

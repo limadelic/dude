@@ -9,8 +9,10 @@ module Dude
         @parentage = Parentage.new(roster)
       end
 
+      LABELS = { 'silo' => 'dude' }
+
       def self.abort_missing(type, name)
-        abort "no #{type} named #{name}"
+        abort "no #{LABELS.fetch(type, type)} named #{name}"
       end
 
       def verify!(type, name)

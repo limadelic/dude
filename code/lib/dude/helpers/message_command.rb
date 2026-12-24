@@ -28,7 +28,7 @@ module Dude
       private
 
       def too_wide?
-        @sentence.terms.all? { |term| term.kind == 'silos' && !term.minus? }
+        @sentence.terms.all? { |term| term.kind == 'ls' && !term.minus? }
       end
 
       def too_wide

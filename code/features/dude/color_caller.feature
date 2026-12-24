@@ -30,7 +30,7 @@ Feature: A color with no set acts on the caller's own color
     * only the color of job "lark ⑂ sprig" changed to "default"
 
   Scenario: A color with a set is still a filter
-    * > dude silos color
+    * > dude ls color
       | lark | blue |
       | (lark ⑂ sprig) |  |
       | (dusk) |  |

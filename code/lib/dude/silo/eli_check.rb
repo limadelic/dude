@@ -17,7 +17,7 @@ module Dude
       end
 
       def lines
-        return ['0 silos'] if total.zero?
+        return ['0 dudes'] if total.zero?
 
         [*shown, summary]
       end

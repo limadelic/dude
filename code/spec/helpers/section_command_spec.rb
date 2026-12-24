@@ -5,7 +5,7 @@ describe Dude::Helpers::SectionCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silos todo] }
+  let(:words) { %w[ls todo] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
   let(:roster) do
@@ -63,7 +63,7 @@ describe Dude::Helpers::SectionCommand do
     end
 
     context 'when the verb is rules' do
-      let(:words) { %w[silos rules] }
+      let(:words) { %w[ls rules] }
       let(:names) { ['wren'] }
       let(:sections) { { ['wren', 'rules'] => ["- rule\n"] } }
 

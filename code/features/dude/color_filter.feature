@@ -12,13 +12,13 @@ Feature: Color is a filter
       | exit 0 |
 
   Scenario: All colored silos are listed
-    * > dude silos color
+    * > dude ls color
       | plum.finch | red |
       | fig.finch ⑂ egret | blue |
       | (plum.wren) | |
       | (ash.heron) | |
       | (fig.lark) | |
-    * > dude silos color
+    * > dude ls color
       | exit 0 |
 
   Scenario: The silos with no color are listed
@@ -33,7 +33,7 @@ Feature: Color is a filter
       | exit 0 |
 
   Scenario: The silos with no color are listed in any type
-    * > dude silos -color
+    * > dude ls -color
       | exit 0 |
     * the screen shows
       """
@@ -48,9 +48,9 @@ Feature: Color is a filter
       """
 
   Scenario: The colored forks are listed
-    * > dude silos color forks
+    * > dude ls color forks
       | fig.finch ⑂ egret | blue |
       | (plum.finch ⑂ tern) | |
       | (plum.wren) | |
-    * > dude silos color forks
+    * > dude ls color forks
       | exit 0 |

@@ -2,12 +2,12 @@
 Feature: Dude checks the locals of a set with eli
 
   Scenario: Eli shows only the silos that fail, under their dom
-    * > dude silos eli
+    * > dude ls eli
       | 🦋 moth |
       | moth.wasp |
       | 🍄 lichen |
       | lichen.fern |
-    * > dude silos eli
+    * > dude ls eli
       | (moth.gnat) |
       | (moth.ant) |
       | (lichen.moss) |
@@ -15,7 +15,7 @@ Feature: Dude checks the locals of a set with eli
       | exit 1 |
 
   Scenario: Each silo that fails has eli's lines under its name
-    * > dude silos eli
+    * > dude ls eli
       | local/nodate has a date |
       | local/keylen key has more than 3 words |
       | exit 1 |
@@ -46,8 +46,8 @@ Feature: Dude checks the locals of a set with eli
       | exit 1 |
 
   Scenario: A filter with no match shows 0 silos
-    * > dude silos *gecko* eli
-      | 0 silos |
+    * > dude ls *gecko* eli
+      | 0 dudes |
       | exit 0 |
 
   Scenario: A fork with a bad local of its own is listed under its full name

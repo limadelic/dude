@@ -27,7 +27,7 @@ Feature: Move a silo to another dom
 
   Scenario: An unknown silo fails with its name
     * > dude silo gecko mv plum
-      | no silo named gecko |
+      | no dude named gecko |
       | exit 1 |
 
   Scenario: A forked dom with the folder of its parent is a new place

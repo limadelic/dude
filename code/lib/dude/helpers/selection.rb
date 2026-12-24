@@ -91,7 +91,7 @@ module Dude
 
       def rows
         text = @selector.contradictory? ? '' : listing
-        text.empty? && @selector.filtered? && !@selector.dom ? '0 silos' : text
+        text.empty? && @selector.filtered? && !@selector.dom ? '0 dudes' : text
       end
 
       def listing

@@ -82,21 +82,21 @@ describe Dude::Helpers::MessageCommand do
       end
     end
 
-    context 'when the filter is a silos word with a minus color' do
-      let(:words) { %w[silos -color hi] }
+    context 'when the filter is a ls word with a minus color' do
+      let(:words) { %w[ls -color hi] }
       let(:silos) { [] }
 
       it 'is a message to the set' do
-        expect { sut.call }.to output("silos -color: hi\n").to_stdout
+        expect { sut.call }.to output("ls -color: hi\n").to_stdout
       end
     end
 
-    context 'when a silos word is taken out of the set' do
-      let(:words) { %w[silos -silos hi] }
+    context 'when a ls word is taken out of the set' do
+      let(:words) { %w[ls -ls hi] }
       let(:silos) { [] }
 
       it 'is a message to the empty set, not too wide' do
-        expect { sut.call }.to output("silos -silos: hi\n").to_stdout
+        expect { sut.call }.to output("ls -ls: hi\n").to_stdout
       end
     end
 
@@ -119,12 +119,12 @@ describe Dude::Helpers::MessageCommand do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("no silo named gecko\n").to_stderr
+        end.to output("no dude named gecko\n").to_stderr
       end
     end
 
-    context 'when every filter is silos' do
-      let(:words) { %w[silos silos hi there] }
+    context 'when every filter is ls' do
+      let(:words) { %w[ls ls hi there] }
 
       it 'fails as too wide and sends nothing' do
         expect do

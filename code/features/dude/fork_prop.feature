@@ -10,7 +10,7 @@ Feature: A fork is a row with a fork prop
   Scenario: A silo with the mark in its name only is not a fork
     * > dude forks
       | (reed ⑂ dew) |
-    * > dude silos -forks
+    * > dude ls -forks
       | reed ⑂ dew |
 
   Scenario: A live session with no row is not a fork

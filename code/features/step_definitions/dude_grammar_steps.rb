@@ -165,6 +165,10 @@ Then(/^the output is one line$/) do
   raise "Expected one line in:\n#{@screen}" unless @screen.lines.size == 1
 end
 
+Then(/^the output has no word "([^"]+)"$/) do |word|
+  raise "Found #{word} in:\n#{@output}" if @output.match?(/\b#{word}\b/)
+end
+
 Then(/^these silos got a message$/) do |table|
   expected = table.raw.map { |name, text| "#{name}\t#{text}\n" }.join
   log = File.join(@bin, 'azor.log')

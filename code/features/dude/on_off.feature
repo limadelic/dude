@@ -15,7 +15,7 @@ Feature: On and off start and stop silos
     * > dude silo otter off
       | off: otter |
       | exit 0 |
-    * > dude silos silo otter
+    * > dude ls silo otter
       | otter |
       | (~otter) |
       | exit 0 |
@@ -102,7 +102,7 @@ Feature: On and off start and stop silos
 
   Scenario: An unknown name fails
     * > dude silo gecko off
-      | no silo named gecko |
+      | no dude named gecko |
       | exit 1 |
 
   Scenario: Off with no set stops nothing

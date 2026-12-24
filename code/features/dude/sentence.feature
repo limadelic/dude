@@ -3,11 +3,11 @@ Feature: What a dude sentence says
   Scenario: Filters alone list the set
     * these sentences read as
       | sentence          | filters             | command | words |
-      | silos             | silos               | list    |       |
+      | ls             | ls               | list    |       |
       | dom fig forks     | dom fig, forks      | list    |       |
       | forks dom fig     | forks, dom fig      | list    |       |
-      | silos -color      | silos, -color       | list    |       |
-      | silos color forks | silos, color, forks | list    |       |
+      | ls -color      | ls, -color       | list    |       |
+      | ls color forks | ls, color, forks | list    |       |
 
   Scenario: A command acts on the set, and can come before or after it
     * these sentences read as
@@ -25,7 +25,7 @@ Feature: What a dude sentence says
       | dom fig sort                  | dom fig              | sort    |                   |
       | dom fig eli                   | dom fig              | eli     |                   |
       | idols *wren* color green      | idols, *wren*        | color   | green             |
-      | silos -color color green      | silos, -color        | color   | green             |
+      | ls -color color green      | ls, -color        | color   | green             |
       | silo wren mv plum             | silo wren            | mv      | plum              |
       | forks d* mv dom fig fork feat | forks, d*            | mv      | dom fig fork feat |
       | silo wren mv dom fig          | silo wren            | mv      | dom fig           |

@@ -29,7 +29,7 @@ module Dude
       def silo = @silos.first
 
       def check
-        return failed("one name for #{@silos.size} silos") if @silos.size != 1
+        return failed("one name for #{@silos.size} dudes") if @silos.size != 1
 
         taken = [@new, *changed.values].find { |name| taken?(name) }
         failed("#{taken} is there already") if taken

@@ -6,12 +6,12 @@ describe Dude::Sentence do
   let(:reading) { [sut.filters, sut.command, sut.words] }
 
   [
-    ['silos', ['silos'], 'list', []],
+    ['ls', ['ls'], 'list', []],
     ['dom fig forks', ['dom fig', 'forks'], 'list', []],
     ['forks dom fig', ['forks', 'dom fig'], 'list', []],
-    ['silos -color', ['silos', '-color'], 'list', []],
-    ['silos color forks', ['silos', 'color', 'forks'], 'list', []],
-    ['silos color', ['silos', 'color'], 'list', []],
+    ['ls -color', ['ls', '-color'], 'list', []],
+    ['ls color forks', ['ls', 'color', 'forks'], 'list', []],
+    ['ls color', ['ls', 'color'], 'list', []],
     ['color', [], 'color', []],
     ['color red', [], 'color', %w[red]],
     ['color forks', ['color', 'forks'], 'list', []],
@@ -29,7 +29,7 @@ describe Dude::Sentence do
     ['dom fig nags forks off', ['dom fig', 'nags', 'forks'], 'off', []],
     ['dom fig sort', ['dom fig'], 'sort', []],
     ['idols *kent* color green', ['idols', '*kent*'], 'color', %w[green]],
-    ['silos -color color green', ['silos', '-color'], 'color', %w[green]],
+    ['ls -color color green', ['ls', '-color'], 'color', %w[green]],
     ['silo wren mv plum', ['silo wren'], 'mv', %w[plum]],
     ['dom fig eli', ['dom fig'], 'eli', []],
     ['new solo robin dom fig', ['dom fig'], 'new', %w[solo robin]],
@@ -78,8 +78,8 @@ describe Dude::Sentence do
     [
       'silo wren ⑂ feat hi there', ['silo wren ⑂ feat'], 'message', %w[hi there]
     ],
-    ['silos -fork wren ⑂ feat', ['silos', '-fork wren ⑂ feat'], 'list', []],
-    ['silos -fork', ['silos', '-forks'], 'list', []],
+    ['ls -fork wren ⑂ feat', ['ls', '-fork wren ⑂ feat'], 'list', []],
+    ['ls -fork', ['ls', '-forks'], 'list', []],
     ['dons -fork', ['dons', '-forks'], 'list', []],
     ['dons -bogus', [], 'usage', []],
     ['silo wren ⑂ feat mv plum', ['silo wren ⑂ feat'], 'mv', %w[plum]],
@@ -100,7 +100,7 @@ describe Dude::Sentence do
     ['dom', [], 'message', ['dom']],
     ['move', [], 'message', ['move']],
     ['silo otter move fig', ['silo otter'], 'message', %w[move fig]],
-    ['silos don fig', ['silos', 'don fig'], 'list', []],
+    ['ls don fig', ['ls', 'don fig'], 'list', []],
     ['dom on', ['dom on'], 'list', []],
     ['doms', ['doms'], 'list', []],
     ['forks doms', ['forks', 'doms'], 'list', []],
@@ -164,7 +164,7 @@ describe Dude::Sentence do
   end
 
   context 'when a color is the last filter and the words are no color' do
-    let(:sentence) { 'silos color gren' }
+    let(:sentence) { 'ls color gren' }
 
     it 'has no filters and is the usage' do
       expect(reading).to eq([[], 'usage', []])
@@ -172,10 +172,10 @@ describe Dude::Sentence do
   end
 
   context 'when a minus color is followed by words' do
-    let(:sentence) { 'silos -color hi' }
+    let(:sentence) { 'ls -color hi' }
 
     it 'is a message to the silos' do
-      expect(reading).to eq([['silos', '-color'], 'message', ['hi']])
+      expect(reading).to eq([['ls', '-color'], 'message', ['hi']])
     end
   end
 
@@ -216,7 +216,7 @@ describe Dude::Sentence do
     let(:starts) { sut.starts?(words.split) }
 
     [
-      ['silos', true],
+      ['ls', true],
       ['dom fig', true],
       ['don fig', true],
       ['silo fig.finch', true],
@@ -266,7 +266,7 @@ describe Dude::Sentence do
 
     it 'lists each filter, with NAME where it takes one' do
       expect(sut.filter_words).to eq(
-        'doms dons silos cores solos idols forks nags loops color silo NAME ' \
+        'doms dons ls cores solos idols forks nags loops color silo NAME ' \
         'core NAME solo NAME idol NAME fork NAME dom NAME don NAME'
       )
     end

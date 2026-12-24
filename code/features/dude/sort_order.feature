@@ -66,7 +66,7 @@ Feature: Sort saves the order of a dom for the agents screen
       | 6 | reed        |
 
   Scenario: Sort after all silos sorts each dom
-    * > dude silos sort
+    * > dude ls sort
       | exit 0 |
     * the agents screen has these numbers
       | 1 | heron       |

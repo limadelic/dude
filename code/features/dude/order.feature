@@ -10,7 +10,7 @@ Feature: Silos show in one order
       | ant ⑂ moss   |
 
   Scenario: Capitals come before small letters
-    * > dude silos
+    * > dude ls
     * the rows come in this order
       | plum         |
       | plum ⑂ Zinc  |

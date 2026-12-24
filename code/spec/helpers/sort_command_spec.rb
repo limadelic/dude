@@ -6,7 +6,7 @@ describe Dude::Helpers::SortCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silos sort] }
+  let(:words) { %w[ls sort] }
   let(:registry) { Object.new }
   let(:targets) { Object.new }
   let(:sorter) { Object.new }

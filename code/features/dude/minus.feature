@@ -18,7 +18,7 @@ Feature: Dude minus filters
 
   @roster:finches
   Scenario: A minus glob takes out the names that match
-    * > dude silos -*finch*
+    * > dude ls -*finch*
       | otter        |
       | fig.heron    |
       | (plum.finch) |
@@ -27,7 +27,7 @@ Feature: Dude minus filters
 
   @roster:roles
   Scenario: Two minus filters take out both
-    * > dude silos -forks -*finch*
+    * > dude ls -forks -*finch*
       | fig.dash            |
       | fig.sage            |
       | (oak.finch)         |
@@ -63,7 +63,7 @@ Feature: Dude minus filters
 
   @roster:figforks
   Scenario: A bare minus fork takes the forks out of the silos
-    * > dude silos -fork
+    * > dude ls -fork
       | otter |
       | (reed ⑂ feat) |
       | exit 0 |

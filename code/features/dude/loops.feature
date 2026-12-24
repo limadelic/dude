@@ -10,12 +10,12 @@ Feature: Dude loops
       | exit 0 |
 
   Scenario: Silos loops shows the same numbered rows
-    * > dude silos loops
+    * > dude ls loops
       | 1 | dune.sage |
       | 2 | reef.kelp |
       | (🌊) | |
       | (reef.tide) | |
-    * > dude silos loops
+    * > dude ls loops
       | exit 0 |
 
   Scenario: A dom with loops numbers only the loops of that dom
