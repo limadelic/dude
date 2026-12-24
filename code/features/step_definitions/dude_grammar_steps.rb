@@ -90,6 +90,15 @@ Given(/^the dude folder is not there$/) do
 end
 
 Given(
+  /^the job of session "([^"]+)" has these respawn flags$/
+) do |session, table|
+  path = File.join(@home, '.claude', 'jobs', session, 'state.json')
+  FileUtils.mkdir_p(File.dirname(path))
+  state = { 'sessionId' => session, 'respawnFlags' => table.raw.flatten }
+  File.write(path, JSON.generate(state))
+end
+
+Given(
   /^the parked silo "([^"]+)" is in off\.json with id "([^"]+)"$/
 ) do |name, id|
   path = File.join(@home, '.claude', 'dude', 'off.json')

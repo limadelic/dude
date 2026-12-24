@@ -56,6 +56,58 @@ describe Dude::Silo::Park do
       [out, status]
     end
     stub(status).success? { true }
+    stub(Dude::Job::Find).new('sessionId', session) { finder }
+    stub(finder).call { found }
+    stub(JSON).load_file(state_path) { state_file }
+  end
+
+  let(:finder) { Object.new }
+  let(:found) { nil }
+  let(:state_path) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
+  let(:state_file) { { 'respawnFlags' => respawn } }
+  let(:respawn) do
+    [
+      '--name', 'robin', '--add-dir', cwd, '--settings', '{"env":{}}',
+      '--model', 'opus', '--dangerously-skip-permissions'
+    ]
+  end
+
+  context 'when the job has respawn flags' do
+    let(:found) { state_path }
+
+    it 'saves the flags without the name' do
+      sut.call
+      expect(parked.read).to eq(
+        'robin' => {
+          'id' => session, 'cwd' => cwd,
+          'flags' => [
+            '--add-dir', cwd, '--settings', '{"env":{}}',
+            '--model', 'opus', '--dangerously-skip-permissions'
+          ]
+        }
+      )
+    end
+  end
+
+  context 'when the job has no state.json' do
+    it 'keeps the row without flags' do
+      sut.call
+      expect(parked.read).to eq(
+        'robin' => { 'id' => session, 'cwd' => cwd }
+      )
+    end
+  end
+
+  context 'when the state.json has no respawnFlags' do
+    let(:found) { state_path }
+    let(:state_file) { {} }
+
+    it 'keeps the row without flags' do
+      sut.call
+      expect(parked.read).to eq(
+        'robin' => { 'id' => session, 'cwd' => cwd }
+      )
+    end
   end
 
   it 'saves the row, then stops the session, then removes it' do

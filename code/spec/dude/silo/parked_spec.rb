@@ -40,6 +40,20 @@ describe Dude::Silo::Parked do
       expect(sut.read).to eq('oak' => oak, 'fig' => fig)
     end
 
+    it 'keeps the flags of the row' do
+      sut.save('fig', 'f1', '/fig', ['--model', 'opus'])
+
+      expect(sut.read).to eq(
+        'oak' => oak, 'fig' => fig.merge('flags' => ['--model', 'opus'])
+      )
+    end
+
+    it 'keeps no flags key when there are no flags' do
+      sut.save('fig', 'f1', '/fig', nil)
+
+      expect(sut.read['fig']).not_to have_key('flags')
+    end
+
     it 'creates the parent folder' do
       mock(FileUtils).mkdir_p(File.dirname(path))
 

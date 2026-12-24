@@ -14,8 +14,9 @@ module Dude
         File.exist?(@path) ? JSON.load_file(@path) : {}
       end
 
-      def save(name, id, cwd)
-        write(read.merge(name => { 'id' => id, 'cwd' => cwd }))
+      def save(name, id, cwd, flags = nil)
+        row = { 'id' => id, 'cwd' => cwd, 'flags' => flags }.compact
+        write(read.merge(name => row))
       end
 
       def delete(name)

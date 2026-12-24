@@ -52,6 +52,20 @@ Feature: On and off start and stop silos
       | stop 7f1a2b21 |
       | rm 7f1a2b21 |
 
+  Scenario: On gives back the flags that the silo had
+    Given the job of session "7f1a2b20-2000-4000-8000-000000002002" has these respawn flags
+      | --name | heron | --add-dir | /plum/heron | --model | opus |
+    * > dude silo heron off
+      | off: heron |
+      | exit 0 |
+    * > dude silo heron on
+      | on: heron |
+      | exit 0 |
+    * these claude calls were made
+      | stop 7f1a2b21 |
+      | rm 7f1a2b21 |
+      | --bg --name heron --resume 7f1a2b20-2000-4000-8000-000000002002 --add-dir /plum/heron --model opus |
+
   Scenario: Off stops the silo and removes its job
     * > dude silo otter off
       | off: otter |

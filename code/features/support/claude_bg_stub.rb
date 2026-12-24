@@ -2,25 +2,36 @@ module ClaudeBgStub
   SESSION = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d'
 
   def bg_stub
-    <<~SH
-      #!/bin/sh
-      [ "$HOME" = '#{Dir.home}' ] && exit 1
-      line="$*"
-      cwd=$(pwd -P)
-      label=$(printf %s "$cwd" | tr '/.' '--')
-      name=
-      while [ $# -gt 0 ]; do
-        [ "$1" = --name ] && name=$2
-        shift
-      done
-      jobs="$HOME/.claude/jobs/1a2b3c4d"
-      dir="$HOME/.claude/projects/$label"
-      mkdir -p "$jobs" "$dir"
-      printf '{"name":"%s","sessionId":"%s",' "$name" '#{SESSION}' > "$jobs/state.json"
-      printf '"cwd":"%s","state":"working"}\\n' "$cwd" >> "$jobs/state.json"
-      : > "$dir/#{SESSION}.jsonl"
-      printf '%s\\n' "$line" >> "$HOME/.claude/launches"
-      echo "backgrounded · 1a2b3c4d · $name"
-    SH
+    <<~RUBY
+      #!#{RbConfig.ruby}
+      require 'json'
+      require 'fileutils'
+
+      home = ENV.fetch('HOME')
+      exit 1 if home == '#{Dir.home}'
+
+      valued = %w[--name --add-dir --settings --model --agent --permission-mode --allowed-tools]
+      args = ARGV - ['--bg']
+      flags = []
+      until args.empty?
+        arg = args.shift
+        if arg == '--resume'
+          args.shift
+        elsif arg.start_with?('--')
+          flags << arg
+          flags << args.shift if valued.include?(arg)
+        end
+      end
+      name = flags[flags.index('--name') + 1]
+      cwd = Dir.pwd
+      job = File.join(home, '.claude', 'jobs', '1a2b3c4d')
+      dir = File.join(home, '.claude', 'projects', cwd.tr('/.', '--'))
+      FileUtils.mkdir_p([job, dir])
+      state = { name: name, sessionId: '#{SESSION}', cwd: cwd, state: 'working', respawnFlags: flags }
+      File.write(File.join(job, 'state.json'), JSON.generate(state))
+      FileUtils.touch(File.join(dir, '#{SESSION}.jsonl'))
+      File.open(File.join(home, '.claude', 'launches'), 'a') { |f| f.puts ARGV.join(' ') }
+      puts 'backgrounded · 1a2b3c4d · ' + name
+    RUBY
   end
 end

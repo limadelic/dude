@@ -57,6 +57,43 @@ describe Dude::Silo::Unpark do
     end
   end
 
+  context 'when the row has flags' do
+    let(:rows) do
+      {
+        'robin' => {
+          'id' => session, 'cwd' => cwd,
+          'flags' => ['--add-dir', cwd, '--model', 'opus']
+        }
+      }
+    end
+
+    it 'resumes with the flags after the resume' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--add-dir', cwd, '--model', 'opus', chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the flags have no --dangerously-skip-permissions' do
+    let(:rows) do
+      {
+        'robin' => {
+          'id' => session, 'cwd' => cwd, 'flags' => ['--model', 'opus']
+        }
+      }
+    end
+
+    it 'resumes without it' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--model', 'opus', chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
   context 'when the silo has no row' do
     let(:rows) { {} }
 

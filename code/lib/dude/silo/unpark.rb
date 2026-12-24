@@ -14,7 +14,8 @@ module Dude
         return unless row
 
         Claude.run(
-          '--bg', '--name', @name, '--resume', row['id'], chdir: row['cwd']
+          '--bg', '--name', @name, '--resume', row['id'],
+          *row.fetch('flags', []), chdir: row['cwd']
         )
         @parked.delete(@name)
         true
