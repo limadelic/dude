@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    duder (0.1.2)
+    duder (0.2.0)
       cronex
       thor
 
