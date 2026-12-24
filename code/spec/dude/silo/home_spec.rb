@@ -41,6 +41,16 @@ describe Dude::Silo::Home do
     end
   end
 
+  describe 'make with no dom' do
+    let(:sut) { described_class.new(folder, nil, 'finch') }
+    let(:path) { "#{folder}/.claude/silos/finch" }
+
+    it 'writes a CLAUDE.md that names the dude with no solo line' do
+      sut.make
+      expect(files["#{path}/CLAUDE.md"]).to eq("You are finch.\n")
+    end
+  end
+
   describe 'discard' do
     it 'moves the silo folder into a new temp folder' do
       mock(FileUtils).mv(path, tmp)

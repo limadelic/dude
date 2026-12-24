@@ -139,6 +139,23 @@ describe Dude::Silo::List do
       end
     end
 
+    context 'when the roster holds a silo with no dom' do
+      let(:roster) do
+        {
+          'finch' => {
+            'type' => 'solo', 'home' => '/fixture/loon/.claude/silos/finch'
+          },
+          'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' }
+        }
+      end
+      let(:live) { [] }
+
+      it 'prints it first, with no heading' do
+        expect(sut.call.split("\n").first(2))
+          .to eq(["  \e[9mfinch\e[0m", '🐶 alpha'])
+      end
+    end
+
     context 'when a removed silo is live and has no roster row' do
       let(:removed) { ['otter'] }
       let(:live) { [{ 'name' => 'otter', 'state' => 'idle' }] }

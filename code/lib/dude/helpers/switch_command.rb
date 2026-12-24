@@ -1,4 +1,5 @@
 require_relative '../silo/park'
+require_relative '../silo/start_folder'
 require_relative 'attempt'
 require_relative 'relaunch'
 require_relative 'targets'
@@ -60,7 +61,9 @@ module Dude
 
       def caller?(silo) = silo.id == ENV['CLAUDE_CODE_SESSION_ID']
 
-      def folder(silo) = @registry.doms.dig(silo.dom, 'path')
+      def folder(silo)
+        Dude::Silo::StartFolder.of(silo.name, silo.dom, @registry)
+      end
     end
   end
 end

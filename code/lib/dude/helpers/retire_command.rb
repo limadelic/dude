@@ -2,6 +2,7 @@ require_relative '../dom/retirement'
 require_relative '../sentence'
 require_relative '../silo/park'
 require_relative '../silo/roster'
+require_relative '../silo/start_folder'
 require_relative 'attempt'
 require_relative 'relaunch'
 require_relative 'selection'
@@ -56,7 +57,9 @@ module Dude
       end
 
       def launch_targets(targets, registry)
-        targets.map { |name, id, row| [name, id, folder(registry, row)] }
+        targets.map do |name, id, row|
+          [name, id, Dude::Silo::StartFolder.of(name, row['dom'], registry)]
+        end
       end
 
       def report(results)
@@ -102,10 +105,6 @@ module Dude
           row['id'] == ENV['CLAUDE_CODE_SESSION_ID']
         end
         others + mine
-      end
-
-      def folder(registry, row)
-        registry.doms.dig(row['dom'], 'path')
       end
     end
   end

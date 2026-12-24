@@ -16,7 +16,7 @@ module Dude
 
       def make
         FileUtils.mkdir_p(path)
-        write('CLAUDE.md', "You are #{@name}, a solo of #{@dom}.\n")
+        write('CLAUDE.md', "#{who}\n")
         write('CLAUDE.local.md', "# #{@name}\n")
       end
 
@@ -25,6 +25,12 @@ module Dude
       end
 
       private
+
+      def who
+        return "You are #{@name}." unless @dom
+
+        "You are #{@name}, a solo of #{@dom}."
+      end
 
       def write(file, text)
         File.write(File.join(path, file), text)

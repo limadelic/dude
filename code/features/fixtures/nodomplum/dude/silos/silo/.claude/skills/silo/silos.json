@@ -1,0 +1,20 @@
+{
+  "silos": {
+    "finch": {
+      "id": "7f1a2b30-1000-4000-8000-000000001000",
+      "emoji": "🪶",
+      "type": "solo",
+      "home": "~/loon/.claude/silos/finch"
+    },
+    "otter": {
+      "id": "7f1a2b31-1000-4000-8000-000000001000",
+      "emoji": "🐙",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/otter"
+    }
+  },
+  "doms": {
+    "plum": { "label": "🎳 plum", "path": "~/plum" }
+  }
+}

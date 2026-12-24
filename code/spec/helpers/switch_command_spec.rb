@@ -183,6 +183,7 @@ describe Dude::Helpers::SwitchCommand do
       let(:silos) { [Dude::Helpers::MoveTarget.new('otter', 's1', nil)] }
 
       before do
+        stub(registry).roster { {} }
         stub(Dude::Silo::Wake).new('otter', 's1', nil) { failing }
         stub(failing).call { raise Dude::Silo::Claude::Failed, 'no folder' }
       end

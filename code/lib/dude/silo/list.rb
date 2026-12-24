@@ -6,6 +6,7 @@ require_relative '../transcript/silo_registry'
 require_relative '../job/reader'
 require_relative 'dons'
 require_relative 'keep'
+require_relative 'no_dom'
 require_relative 'predicates'
 require_relative 'selector'
 require_relative 'session_colors'
@@ -13,7 +14,6 @@ require_relative 'session_colors'
 module Dude
   module Silo
     class List
-      UNMAPPED = '❔ no dom'
       EVERY = Keep.new([])
 
       def initialize(
@@ -37,7 +37,10 @@ module Dude
       def blocks(type = nil, minus: [], **query)
         kept = subtract(of(type: type, **query), minus)
         doms, rows, placed = gather(kept)
-        dom_blocks(doms, rows, placed, kept) + unmapped_block(placed)
+        no_dom = NoDom.new(doms)
+        live = placed.fetch(nil, []).map { |row| [row['name'], live_line(row)] }
+        no_dom.roster(roster_rows(nil, rows, kept)) +
+          dom_blocks(doms, rows, placed, kept) + no_dom.live(live)
       end
 
       def counts
@@ -55,7 +58,7 @@ module Dude
       private
 
       def text(blocks)
-        blocks.flat_map { |header, pairs| [header, *pairs.map(&:last)] }
+        blocks.flat_map { |header, pairs| [*header, *pairs.map(&:last)] }
           .join("\n")
       end
 
@@ -87,16 +90,10 @@ module Dude
         end
       end
 
-      def unmapped_block(placed)
-        return [] unless placed.key?(nil)
-
-        [[UNMAPPED, placed[nil].map { |row| [row['name'], live_line(row)] }]]
-      end
-
       def dom_order(doms, placed, kept, rows)
-        rostered = listed(rows, kept).values
+        rostered = listed(rows, kept).values.filter_map { |d| d['dom'] }
         names = doms.map { |d| d['name'] }
-        Dom::Store.order(rostered.map { |d| d['dom'] } | (names & placed.keys))
+        Dom::Store.order(rostered | (names & placed.keys))
       end
 
       def dom_block(dom, rows, placed, kept)
