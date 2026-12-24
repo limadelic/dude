@@ -1,62 +1,62 @@
 {
   "silos": {
-    "eli": {
+    "kiwi": {
       "id": "7f1a2b40-2000-4000-8000-000000000001",
       "emoji": "🪨",
       "dom": "plum",
       "type": "solo",
-      "home": "$HOME/plum/.claude/silos/eli"
+      "home": "$HOME/plum/.claude/silos/kiwi"
     },
-    "silo": {
+    "heron": {
       "id": "7f1a2b40-2000-4000-8000-000000000002",
       "emoji": "🪨",
       "dom": "plum",
       "type": "solo",
-      "home": "$HOME/plum/.claude/silos/silo"
+      "home": "$HOME/plum/.claude/silos/heron"
     },
-    "silo ⑂ local": {
+    "heron ⑂ pear": {
       "id": "7f1a2b40-2000-4000-8000-000000000003",
       "emoji": "🪨",
       "dom": "plum",
-      "fork": "local",
-      "parent": "silo",
-      "home": "$HOME/plum/.claude/silos/silo"
+      "fork": "pear",
+      "parent": "heron",
+      "home": "$HOME/plum/.claude/silos/heron"
     },
-    "elle": {
+    "date": {
       "id": "7f1a2b40-2000-4000-8000-000000000004",
       "emoji": "🪨",
       "dom": "plum",
       "type": "solo",
-      "home": "$HOME/plum/.claude/silos/elle"
+      "home": "$HOME/plum/.claude/silos/date"
     },
-    "elle ⑂ mist": {
+    "date ⑂ fig": {
       "id": "7f1a2b40-2000-4000-8000-000000000005",
       "emoji": "🪨",
       "dom": "plum",
-      "fork": "mist",
-      "parent": "elle",
-      "home": "$HOME/plum/.claude/silos/elle"
+      "fork": "fig",
+      "parent": "date",
+      "home": "$HOME/plum/.claude/silos/date"
     },
-    "elita.benito": {
+    "lime.birch": {
       "id": "7f1a2b40-2000-4000-8000-000000000006",
       "emoji": "🪨",
       "dom": "oak",
       "type": "solo",
-      "home": "$HOME/oak/.claude/silos/elita.benito"
+      "home": "$HOME/oak/.claude/silos/lime.birch"
     },
-    "quijote.arana": {
+    "pear.maple": {
       "id": "7f1a2b40-2000-4000-8000-000000000007",
       "emoji": "🪨",
       "dom": "oak",
       "type": "solo",
-      "home": "$HOME/oak/.claude/silos/quijote.arana"
+      "home": "$HOME/oak/.claude/silos/pear.maple"
     },
-    "mill.arana": {
+    "fig.maple": {
       "id": "7f1a2b40-2000-4000-8000-000000000008",
       "emoji": "🪨",
       "dom": "oak",
       "type": "solo",
-      "home": "$HOME/oak/.claude/silos/mill.arana"
+      "home": "$HOME/oak/.claude/silos/fig.maple"
     }
   },
   "doms": {

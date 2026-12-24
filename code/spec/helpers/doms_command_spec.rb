@@ -75,7 +75,7 @@ describe Dude::Helpers::DomsCommand do
 
   [
     %w[doms off], %w[doms rm 1], %w[doms eli], %w[doms sort], %w[doms on],
-    %w[doms silos], %w[silos doms], %w[doms -doms], %w[doms nags],
+    %w[doms ls], %w[ls doms], %w[doms -doms], %w[doms nags],
     %w[doms color green], %w[doms silo fig.finch], %w[doms don fig],
     %w[doms fig], %w[doms dom]
   ].each do |sentence|

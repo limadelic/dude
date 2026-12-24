@@ -8,7 +8,7 @@ describe Dude::Helpers::ShowCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silos] }
+  let(:words) { %w[ls] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
   let(:lists) { Object.new }
@@ -49,7 +49,7 @@ describe Dude::Helpers::ShowCommand do
     end
 
     context 'when color is taken out of the silos' do
-      let(:words) { %w[silos -color] }
+      let(:words) { %w[ls -color] }
 
       it 'lists the silos without color' do
         mock(selection).call

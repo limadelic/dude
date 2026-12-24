@@ -40,7 +40,7 @@ describe Dude::Helpers::ListCommand do
     end
 
     context 'when nags is only taken out' do
-      let(:words) { %w[silos -nags] }
+      let(:words) { %w[ls -nags] }
 
       it 'is not listed' do
         expect(sut.listed?).to be false
@@ -48,7 +48,7 @@ describe Dude::Helpers::ListCommand do
     end
 
     context 'when color is a filter' do
-      let(:words) { %w[silos color] }
+      let(:words) { %w[ls color] }
 
       it 'is not listed' do
         expect(sut.listed?).to be false
@@ -56,7 +56,7 @@ describe Dude::Helpers::ListCommand do
     end
 
     context 'when off is given to color' do
-      let(:words) { %w[silos color off] }
+      let(:words) { %w[ls color off] }
 
       it 'is not listed' do
         expect(sut.listed?).to be false

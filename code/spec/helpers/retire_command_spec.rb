@@ -11,9 +11,6 @@ describe Dude::Helpers::RetireCommand do
   let(:selection) { Object.new }
   let(:writer) { Object.new }
   let(:park) { Object.new }
-  let(:unpark) { Object.new }
-  let(:parked) { Object.new }
-  let(:unparked) { nil }
   let(:wake) { Object.new }
   let(:names) { ['otter'] }
   let(:caller_id) { nil }
@@ -41,12 +38,8 @@ describe Dude::Helpers::RetireCommand do
     stub(writer).restore { |_, name| calls << [:mark, name] }
     stub(Dude::Silo::Park).new { |name, id| calls << [:park, id] && park }
     stub(park).call { true }
-    stub(Dude::Silo::Unpark).new { unpark }
-    stub(unpark).call { unparked }
     stub(Dude::Silo::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call
-    stub(Dude::Silo::Parked).new { parked }
-    stub(parked).forget
   end
 
   describe '#remove' do
@@ -251,7 +244,6 @@ describe Dude::Helpers::RetireCommand do
       before do
         stub(Dude::Silo::Wake).new('otter', 'o1', '/fixture/plum') { wake }
         mock(wake).call { false }
-        dont_allow(Dude::Silo::Unpark).new
       end
 
       it 'wakes it through Wake only, never from the parked row' do
@@ -281,7 +273,6 @@ describe Dude::Helpers::RetireCommand do
         stub(wake).call { 'j1' }
         stub(Dude::Silo::Revive).new { |launches| calls << [:revive, launches] && revival }
         stub(revival).call { { 'otter' => 'no job' } }
-        dont_allow(parked).forget
       end
 
       it 'names the silo as failed, keeps its row and exits 1' do

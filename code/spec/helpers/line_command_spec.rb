@@ -11,7 +11,7 @@ describe Dude::Helpers::LineCommand do
       const_set(:KINDS, %w[solo])
     end
   end
-  let(:words) { %w[silos note] }
+  let(:words) { %w[ls note] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
   let(:roster) do

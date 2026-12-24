@@ -4,23 +4,23 @@ require_relative '../../lib/dude/switch_name'
 describe Dude::SwitchName do
   let(:roster) do
     {
-      'eli' => {}, 'silo ⑂ local' => {}, 'elle' => { 'dom' => 'plum' },
-      'elita.benito' => {}, 'mill.arana' => {}, 'quijote.arana' => {}
+      'kiwi' => {}, 'heron ⑂ pear' => {}, 'date' => { 'dom' => 'plum' },
+      'lime.birch' => {}, 'fig.maple' => {}, 'pear.maple' => {}
     }
   end
 
   let(:commands) { %w[abide yolo tell] }
 
   {
-    ['eli', 'on'] => %w[silo eli on],
-    ['on', 'eli'] => %w[silo eli on],
-    ['silo ⑂ local', 'on'] => ['silo', 'silo', '⑂', 'local', 'on'],
-    ['silo', 'local', 'on'] => ['silo', 'silo', '⑂', 'local', 'on'],
-    ['benito', 'on'] => %w[silo elita.benito on],
-    ['silo', 'elle', 'on'] => ['silo', 'elle', 'on'],
-    ['tell', 'bob', 'on'] => ['tell', 'bob', 'on'],
-    ['off', 'eli'] => %w[silo eli off],
-    ['benito', 'off'] => %w[silo elita.benito off],
+    ['kiwi', 'on'] => %w[silo kiwi on],
+    ['on', 'kiwi'] => %w[silo kiwi on],
+    ['heron ⑂ pear', 'on'] => ['silo', 'heron', '⑂', 'pear', 'on'],
+    ['heron', 'pear', 'on'] => ['silo', 'heron', '⑂', 'pear', 'on'],
+    ['birch', 'on'] => %w[silo lime.birch on],
+    ['silo', 'date', 'on'] => ['silo', 'date', 'on'],
+    ['tell', 'ash', 'on'] => ['tell', 'ash', 'on'],
+    ['off', 'kiwi'] => %w[silo kiwi off],
+    ['birch', 'off'] => %w[silo lime.birch off],
     ['silo', 'gecko', 'off'] => ['silo', 'gecko', 'off']
   }.each do |args, expected|
     context "when the args are #{args.join(' ')}" do
@@ -32,7 +32,7 @@ describe Dude::SwitchName do
 
   context 'when one role is more than one dude' do
     it 'aborts' do
-      expect { described_class.rewrite(%w[arana on], roster, commands) }
+      expect { described_class.rewrite(%w[maple on], roster, commands) }
         .to raise_error(SystemExit)
     end
   end

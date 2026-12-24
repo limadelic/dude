@@ -5,7 +5,7 @@ describe Dude::Helpers::EliCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silos eli] }
+  let(:words) { %w[ls eli] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
   let(:blocks) { [['🦋 moth', [['moth.wasp', '  moth.wasp']]]] }
