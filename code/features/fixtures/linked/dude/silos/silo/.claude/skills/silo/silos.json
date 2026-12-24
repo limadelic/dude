@@ -1,0 +1,52 @@
+{
+  "silos": {
+    "robin": {
+      "id": "7f1a2b3c-1000-4000-8000-000000001000",
+      "emoji": "🪶",
+      "dom": "fig ⑂ feat",
+      "type": "solo"
+    },
+    "ant": {
+      "id": "7f1a2b3c-1001-4000-8000-000000001001",
+      "emoji": "🐜",
+      "dom": "fig ⑂ feat",
+      "type": "solo"
+    },
+    "fig.heron ⑂ feat": {
+      "id": "7f1a2b3c-1002-4000-8000-000000001002",
+      "emoji": "🌾",
+      "dom": "fig ⑂ feat",
+      "fork": "feat",
+      "parent": "fig.heron"
+    },
+    "fig.wren": {
+      "id": "7f1a2b3c-1003-4000-8000-000000001003",
+      "emoji": "🐦",
+      "dom": "fig",
+      "type": "idol"
+    },
+    "fig.heron": {
+      "id": "7f1a2b3c-1004-4000-8000-000000001004",
+      "emoji": "🐧",
+      "dom": "fig",
+      "type": "idol"
+    },
+    "fig.finch": {
+      "id": "7f1a2b3c-1005-4000-8000-000000001005",
+      "emoji": "🐤",
+      "dom": "fig",
+      "type": "idol"
+    }
+  },
+  "doms": {
+    "fig": {
+      "label": "~/dom/fig  🔴",
+      "path": "$HOME/fig"
+    },
+    "fig ⑂ feat": {
+      "label": "~/dom/fig ⑂ feat",
+      "path": "$HOME/fig",
+      "parent": "fig"
+    }
+  }
+}

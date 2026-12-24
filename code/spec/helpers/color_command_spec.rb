@@ -1,0 +1,121 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/helpers/color_command'
+
+describe Dude::Helpers::ColorCommand do
+  include RR::DSL
+
+  let(:sut) { described_class.new(words, registry) }
+  let(:words) { %w[idol fig.finch color green] }
+  let(:registry) { Object.new }
+  let(:targets) { Object.new }
+  let(:selection) { Object.new }
+  let(:calls) { [] }
+  let(:silos) do
+    [
+      Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig'),
+      Dude::Helpers::MoveTarget.new('finch', 'f1', 'fig')
+    ]
+  end
+  let(:paints) { { 'l1' => true, 'f1' => true } }
+
+  before do
+    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(targets).call { silos }
+    stub(Dude::Silo::Paint).new do |id, color|
+      calls << [:paint, id, color]
+      painter(paints.fetch(id))
+    end
+    stub(Dude::Helpers::Selection).new(words, registry) { selection }
+    stub(selection).call { calls << [:list] }
+  end
+
+  def painter(ok)
+    Object.new.tap { |object| stub(object).call { ok } }
+  end
+
+  describe 'without a filter' do
+    let(:words) { %w[color] }
+    let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
+
+    before do
+      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+      stub(Dude::Silo::Paint).job_of('sid') { job }
+    end
+
+    it 'prints the color of the caller in that color' do
+      expect { sut.call }.to output("  \e[30;42mgreen\e[0m\n").to_stdout
+    end
+
+    it 'paints nothing and lists nothing' do
+      sut.call
+      expect(calls).to eq([])
+    end
+
+    context 'when the caller has no color key' do
+      let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: nil } }
+
+      it 'prints default' do
+        expect { sut.call }.to output("  default\n").to_stdout
+      end
+    end
+
+    context 'when the caller has no session' do
+      let(:job) { nil }
+
+      it 'aborts with no session' do
+        expect_abort("failed: no session\n") { sut.call }
+      end
+    end
+
+    context 'with a color' do
+      let(:words) { %w[color red] }
+      let(:paints) { { 'sid' => true } }
+
+      it 'paints the caller only' do
+        sut.call
+        expect(calls).to eq([[:paint, 'sid', 'red']])
+      end
+    end
+  end
+
+  describe '#call' do
+    it 'paints each silo of the set, then lists the set' do
+      sut.call
+      expect(calls).to eq(
+        [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]]
+      )
+    end
+
+    context 'when a silo has no session before a good one' do
+      let(:paints) { { 'l1' => false, 'f1' => true } }
+
+      it 'names the silo and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("failed: no session: lark\n").to_stdout
+      end
+
+      it 'still paints the good silo with the color, then lists the set' do
+        expect { sut.call }.to raise_error(SystemExit)
+        expect(calls).to eq(
+          [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]]
+        )
+      end
+    end
+
+    context 'when the set is empty' do
+      let(:silos) { [] }
+
+      it 'paints nothing, then lists the set' do
+        sut.call
+        expect(calls).to eq([[:list]])
+      end
+
+      it 'does not exit' do
+        expect { sut.call }.not_to raise_error
+      end
+    end
+  end
+end

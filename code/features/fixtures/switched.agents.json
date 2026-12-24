@@ -1,0 +1,103 @@
+[
+  {
+    "id": "7f1a2b20",
+    "name": "otter",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5020,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002001",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/otter"
+  },
+  {
+    "id": "7f1a2b21",
+    "name": "heron",
+    "state": "busy",
+    "status": "busy",
+    "pid": 5021,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002002",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/heron"
+  },
+  {
+    "id": "7f1a2b22",
+    "name": "gull",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5022,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002003",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/gull",
+    "stuck": true
+  },
+  {
+    "id": "7f1a2b23",
+    "name": "wren",
+    "state": "stopped",
+    "status": "stopped",
+    "pid": null,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002004",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum/.claude/silos/wren"
+  },
+  {
+    "id": "7f1a2b25",
+    "name": "elm.fern",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5025,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002006",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/elm/.claude/silos/elm.fern"
+  },
+  {
+    "id": "7f1a2b26",
+    "name": "elm.reed",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5026,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002007",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/elm/.claude/silos/elm.reed"
+  },
+  {
+    "id": "7f1a2b27",
+    "name": "jay",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5027,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002008",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/oak/.claude/silos/jay"
+  },
+  {
+    "id": "7f1a2b28",
+    "name": "jay ⑂ mist",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5028,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002009",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/oak/.claude/silos/jay"
+  },
+  {
+    "id": "7f1a2b2a",
+    "name": "jay ⑂ wick",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5029,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002013",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/oak/.claude/silos/jay"
+  },
+  {
+    "id": "7f1a2b29",
+    "name": "tern",
+    "state": "stopped",
+    "status": "stopped",
+    "pid": null,
+    "sessionId": "7f1a2b20-2000-4000-8000-000000002010",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/plum"
+  }
+]

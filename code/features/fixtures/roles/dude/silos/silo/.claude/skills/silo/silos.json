@@ -1,0 +1,60 @@
+{
+  "silos": {
+    "oak.finch": {
+      "id": "7f1a2b3c-0101-4000-8000-000000000101",
+      "emoji": "🌳",
+      "dom": "oak",
+      "type": "core"
+    },
+    "fig.finch": {
+      "id": "7f1a2b3c-0102-4000-8000-000000000102",
+      "emoji": "🪵",
+      "dom": "fig",
+      "type": "idol"
+    },
+    "dev.finch": {
+      "id": "7f1a2b3c-0103-4000-8000-000000000103",
+      "emoji": "🪵",
+      "dom": "dev",
+      "type": "idol"
+    },
+    "fig.dash": {
+      "id": "7f1a2b3c-0104-4000-8000-000000000104",
+      "emoji": "🌲",
+      "dom": "fig",
+      "type": "idol"
+    },
+    "fig.finch ⑂ sprig": {
+      "id": "7f1a2b3c-0105-4000-8000-000000000105",
+      "emoji": "🌱",
+      "dom": "fig",
+      "fork": "sprig",
+      "parent": "fig.finch"
+    },
+    "dev.finch ⑂ mint": {
+      "id": "7f1a2b3c-0106-4000-8000-000000000106",
+      "emoji": "🌿",
+      "dom": "dev",
+      "fork": "mint",
+      "parent": "dev.finch"
+    },
+    "fig.dash ⑂ spark": {
+      "id": "7f1a2b3c-0107-4000-8000-000000000107",
+      "emoji": "🌵",
+      "dom": "fig",
+      "fork": "spark",
+      "parent": "fig.dash"
+    },
+    "fig.sage": {
+      "id": "7f1a2b3c-0108-4000-8000-000000000108",
+      "emoji": "🌾",
+      "dom": "fig",
+      "type": "idol"
+    }
+  },
+  "doms": {
+    "oak": { "label": "🌳 oak", "path": "~/oak", "don": "oak" },
+    "fig": { "label": "fig", "path": "~/fig", "don": "fig" },
+    "dev": { "label": "dev", "path": "~/dev", "don": "dev" }
+  }
+}

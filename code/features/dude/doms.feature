@@ -10,3 +10,16 @@ Feature: Dude doms
       | (~/)         |
       | (bowl)       |
       | exit 0       |
+
+  Scenario: Each count is the rows of dude dom
+    * > dude dom plum
+      | plum       |
+      | plum.finch |
+      | otter      |
+    * > dude dom fig
+      | fig       |
+      | fig.finch |
+      | fig.heron |
+    * > dude doms
+      | 🎳 plum | 3 |
+      | 🔴 fig  | 3 |

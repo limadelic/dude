@@ -1,0 +1,12 @@
+{
+  "silos": {
+    "otter": { "id": "7f1a2b40-4000-4000-8000-000000004001", "emoji": "🪨", "dom": "fig", "type": "core", "home": "$HOME/fig/.claude/silos/otter" },
+    "otter ⑂ dew": { "id": "7f1a2b40-4000-4000-8000-000000004002", "emoji": "🪨", "dom": "fig", "fork": "dew", "parent": "otter", "home": "$HOME/fig/.claude/silos/otter" },
+    "otter ⑂ fog": { "id": "7f1a2b40-4000-4000-8000-000000004003", "emoji": "🪨", "dom": "fig", "fork": "fog", "parent": "otter", "home": "$HOME/fig/.claude/silos/otter" },
+    "lark": { "id": "7f1a2b40-4000-4000-8000-000000004004", "emoji": "🪨", "dom": "fig", "type": "core", "home": "$HOME/fig/.claude/silos/lark" },
+    "lark ⑂ dew": { "id": "7f1a2b40-4000-4000-8000-000000004005", "emoji": "🪨", "dom": "fig", "fork": "dew", "parent": "lark", "home": "$HOME/fig/.claude/silos/lark" }
+  },
+  "doms": {
+    "fig": { "label": "$HOME/dom/fig  🔴", "path": "$HOME/fig" }
+  }
+}

@@ -3,12 +3,20 @@ name: Cukes
 on:
   push:
     branches: [wip, done]
+  pull_request:
+    types: [closed]
+  delete:
 
 permissions:
   contents: read
 
+concurrency:
+  group: cukes-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   cukes:
+    if: github.event_name != 'delete' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -16,6 +24,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -38,8 +48,8 @@ jobs:
       - name: Install dude
         working-directory: code
         run: |
-          gem build dude.gemspec
-          gem install dude-*.gem
+          gem build duder.gemspec
+          gem install duder-*.gem
 
       - name: Fake claude
         run: |
@@ -54,11 +64,12 @@ jobs:
           CUCUMBER_PUBLISH_ENABLED: "false"
         run: |
           mkdir -p reports
-          bundle exec cucumber -P --publish-quiet --tags 'not @wip' \
+          bundle exec cucumber -P --publish-quiet --tags 'not @wip and not @live' \
             --require lib/cuke/env.rb \
             --require features/step_definitions/dude_grammar_steps.rb \
             --require features/step_definitions/status_line_steps.rb \
             --require features/step_definitions/pomo_steps.rb \
+            --require features/step_definitions/yolo_steps.rb \
             --format progress \
             --format html --out reports/report.html \
             --format json --out reports/cucumber.json \
@@ -66,12 +77,12 @@ jobs:
 
       - id: cukes
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/cukes@f7d73dff6e2dee109a4b3017c907bb6e9d424f14
+        uses: limadelic/badge/cukes@dde54f475a45e2ec8cb88098fd5d2aad8c546109
         with:
           json: code/reports/cucumber.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@f7d73dff6e2dee109a4b3017c907bb6e9d424f14
+        uses: limadelic/badge/make@dde54f475a45e2ec8cb88098fd5d2aad8c546109
         with:
           label: cukes
           message: ${{ steps.cukes.outputs.message }}
@@ -87,6 +98,14 @@ jobs:
           name: cukes-report-${{ github.run_id }}
           path: code/reports/
 
+      - name: Upload book artifact
+        if: ${{ !cancelled() && github.ref_name == 'wip' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: badge-book
+          path: code/redirect/index.html
+          if-no-files-found: error
+
   badges:
     needs: cukes
     if: ${{ !cancelled() }}
@@ -96,6 +115,6 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@f7d73dff6e2dee109a4b3017c907bb6e9d424f14
+    uses: limadelic/badge/.github/workflows/badge.yml@dde54f475a45e2ec8cb88098fd5d2aad8c546109
     with:
       labels: cukes=report.html

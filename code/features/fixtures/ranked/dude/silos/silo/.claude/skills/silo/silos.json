@@ -1,0 +1,50 @@
+{
+  "silos": {
+    "ant": {
+      "id": "7f1a2b3c-0900-4000-8000-000000000900",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo"
+    },
+    "plum ⑂ agate": {
+      "id": "7f1a2b3c-0901-4000-8000-000000000900",
+      "emoji": "🪨",
+      "dom": "plum",
+      "fork": "agate",
+      "parent": "plum"
+    },
+    "Yew": {
+      "id": "7f1a2b3c-0902-4000-8000-000000000900",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo"
+    },
+    "ant ⑂ moss": {
+      "id": "7f1a2b3c-0903-4000-8000-000000000900",
+      "emoji": "🪨",
+      "dom": "plum",
+      "fork": "moss",
+      "parent": "ant"
+    },
+    "plum": {
+      "id": "7f1a2b3c-0904-4000-8000-000000000900",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "core"
+    },
+    "plum ⑂ Zinc": {
+      "id": "7f1a2b3c-0905-4000-8000-000000000900",
+      "emoji": "🪨",
+      "dom": "plum",
+      "fork": "Zinc",
+      "parent": "plum"
+    }
+  },
+  "doms": {
+    "plum": {
+      "label": "🎳 plum",
+      "path": "~/plum",
+      "don": "plum"
+    }
+  }
+}

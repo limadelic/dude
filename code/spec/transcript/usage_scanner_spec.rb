@@ -251,6 +251,36 @@ describe Dude::Transcript::UsageScanner do
       end
     end
 
+    context 'when the cached offset is inside a character' do
+      let(:cached_offset) { 5 }
+      let(:broken_content) { 'é"}'.byteslice(1..) + "\n" + line_2 + "\n" }
+
+      before do
+        stub(cache).file_state { [900, cached_offset] }
+        transcript_usage = double
+        stub(transcript_usage).parse { nil }
+        stub(transcript_usage).parse(line_2) { parsed_record_2 }
+        stub(Dude::Transcript::TranscriptUsage).new { transcript_usage }
+        file_obj = double
+        stub(file_obj).seek(cached_offset)
+        stub(file_obj).read { broken_content }
+        stub(file_obj).close { nil }
+        stub(File).open(file_path, 'rb') { file_obj }
+      end
+
+      it 'adds the complete line after the broken one' do
+        mock(cache).add('5h', parsed_record_2)
+        mock(cache).add('week', parsed_record_2)
+        sut.scan(cache, [file_path], windows)
+      end
+
+      it 'stores the offset after the last line' do
+        offset = cached_offset + broken_content.bytesize
+        mock(cache).set_file_state(file_path, current_mtime, offset)
+        sut.scan(cache, [file_path], windows)
+      end
+    end
+
     context 'with incomplete line at end of file' do
       let(:partial_content) { line_1 + "\n" + line_2 }
 

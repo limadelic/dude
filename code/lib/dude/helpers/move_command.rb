@@ -1,0 +1,73 @@
+require_relative '../dom/move'
+require_relative '../dom/sort'
+require_relative '../dom/store'
+require_relative '../sentence'
+require_relative '../silo/rename'
+require_relative '../silo/roster'
+require_relative 'targets'
+require_relative 'usage'
+
+module Dude
+  module Helpers
+    class MoveCommand
+      include Usage
+
+      SHAPES = [['dom', :name, 'fork', :name], ['dom', :name], [:name]]
+
+      def initialize(words, registry)
+        @words = words
+        @registry = registry
+        @sentence = Dude::Sentence.new(words)
+        @typed = @sentence.words
+        @dom = target(@typed)
+      end
+
+      def call
+        return usage if @sentence.terms.empty?
+        return rename unless dom?
+
+        Dude::Dom::Store.new(@registry).open!(@dom)
+        moved = Targets.new(@words, @registry).call.select { |silo| move(silo) }
+        Dude::Dom::Sort.new(@dom).call if moved.any?
+      end
+
+      private
+
+      def dom?
+        @typed.first == 'dom' || Dude::Dom::Store.new(@registry).known?(@dom)
+      end
+
+      def rename
+        silos = Targets.new(@words, @registry).call
+        Dude::Silo::Rename.new(silos, @dom, @registry).call
+      end
+
+      def target(words)
+        return words.join(' ') unless words.first == 'dom'
+
+        words.drop(1).map { |word| word == 'fork' ? '⑂' : word }.join(' ')
+      end
+
+      def move(silo)
+        return puts("#{silo.name} is in #{@dom} already") if silo.dom == @dom
+
+        Dude::Dom::Move.new(@dom, silo.name).call
+        set_row(silo.name)
+        puts "moved #{silo.name}: #{label(silo.dom)} → #{label(@dom)}"
+        true
+      end
+
+      def set_row(name)
+        return unless @registry.roster.key?(name)
+
+        Dude::Silo::Roster.new.move('silos', name, @dom)
+      end
+
+      def label(dom)
+        return 'no dom' unless dom
+
+        @registry.doms.dig(dom, 'label').to_s.delete_prefix('~/')
+      end
+    end
+  end
+end

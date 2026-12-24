@@ -13,6 +13,12 @@ module Dude
         name.include?(MARK)
       end
 
+      def self.fork_named?(name, query)
+        fork?(name) && [name, label(name)].any? do |value|
+          File.fnmatch(query, value)
+        end
+      end
+
       def self.label(name)
         name.split(MARK, 2).last
       end

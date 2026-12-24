@@ -1,0 +1,38 @@
+{
+  "silos": {
+    "bay": {
+      "id": "7f1a2b3c-0051-4000-8000-000000000051",
+      "emoji": "🌊",
+      "dom": "bay",
+      "type": "silo"
+    },
+    "bay.reed": {
+      "id": "7f1a2b3c-0021-4000-8000-000000000021",
+      "emoji": "🐚",
+      "dom": "bay",
+      "type": "silo"
+    },
+    "bay.sand": {
+      "id": "7f1a2b3c-0041-4000-8000-000000000041",
+      "emoji": "🦀",
+      "dom": "bay",
+      "type": "silo"
+    },
+    "moss": {
+      "id": "7f1a2b3c-0061-4000-8000-000000000061",
+      "emoji": "🌿",
+      "dom": "moss",
+      "type": "silo"
+    },
+    "moss.pike": {
+      "id": "7f1a2b3c-0031-4000-8000-000000000031",
+      "emoji": "🐟",
+      "dom": "moss",
+      "type": "silo"
+    }
+  },
+  "doms": {
+    "bay": { "label": "🌊 bay", "path": "~/bay", "don": "bay" },
+    "moss": { "label": "🌿 moss", "path": "~/moss", "don": "moss" }
+  }
+}

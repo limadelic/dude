@@ -5,11 +5,11 @@ require_relative "../../lib/cuke/el"
 
 World(Cuke::El)
 
-Before do
+Before('@el') do
   spawn_claude
 end
 
-After do
+After('@el') do
   cleanup_claude
 end
 

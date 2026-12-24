@@ -5,15 +5,15 @@ RSpec::Core::RakeTask.new(:spec)
 desc 'Build and install gem'
 task :install do
   Dir.chdir(__dir__) do
-    sh 'gem build dude.gemspec'
-    sh "gem install --install-dir #{Gem.dir} --bindir #{Gem.bindir} dude-*.gem"
-    sh 'rm dude-*.gem'
+    sh 'gem build duder.gemspec'
+    sh "gem install --install-dir #{Gem.dir} --bindir #{Gem.bindir} duder-*.gem"
+    sh 'rm duder-*.gem'
   end
 end
 
 desc 'Run cucumber features'
 task :features do
-  sh 'bundle exec cucumber --tags "not @wip"'
+  sh 'bundle exec cucumber --tags "not @wip and not @live"'
 end
 
 desc 'Run rubocop with auto-correct on lib'
@@ -30,4 +30,4 @@ end
 desc 'Full check: rubocop → spec → install → features → verify'
 task shipit: [:cop, :spec, :install, :features, :verify_install]
 
-task default: :spec
+task default: [:spec, :cop, :features]

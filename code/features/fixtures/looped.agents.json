@@ -1,0 +1,23 @@
+[
+  {
+    "id": "9a1e0c01-0011-4000-8000-000000000011",
+    "name": "reef.kelp",
+    "status": "idle",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/reef"
+  },
+  {
+    "id": "7c4a2e03-0031-4000-8000-000000000031",
+    "name": "reef.tide",
+    "status": "idle",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/reef"
+  },
+  {
+    "id": "8b3f1d02-0021-4000-8000-000000000021",
+    "name": "dune.sage",
+    "status": "idle",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/dune"
+  }
+]

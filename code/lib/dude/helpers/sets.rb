@@ -1,0 +1,39 @@
+require_relative '../dom/don_name'
+
+module Dude
+  module Helpers
+    class Sets
+      def initialize(sources, registry)
+        @sources = sources
+        @registry = registry
+      end
+
+      def call(selector)
+        selector.filters.map { |word| names(word) } + dons(selector)
+      end
+
+      def minus(selector)
+        selector.minus.map do |clause|
+          {
+            type: clause.type, forks: clause.forks?, sets: call(clause),
+            **clause.options
+          }
+        end
+      end
+
+      private
+
+      def names(word)
+        @sources[word].names(@registry)
+      end
+
+      def dons(selector)
+        selector.dons.map { |dom| [don_of(dom)] }
+      end
+
+      def don_of(dom)
+        Dude::Dom::DonName.new(dom, @registry).call
+      end
+    end
+  end
+end

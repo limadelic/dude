@@ -11,12 +11,17 @@ module Dude
       end
 
       def self.icon(name, doms)
-        own = emoji(doms.fetch(name, {}))
-        own.empty? ? emoji(doms.fetch(parent(name), {})) : own
+        return '' if Branch.fork?(name)
+
+        emoji(doms.fetch(name, {}))
       end
 
       def self.header(dom, text)
-        "#{emoji(dom)} #{text}".strip
+        struck(dom, "#{emoji(dom)} #{text}".strip)
+      end
+
+      def self.struck(dom, text)
+        dom['removed'] ? "\e[9m#{text}\e[0m" : text
       end
 
       def self.order(names)
@@ -37,8 +42,26 @@ module Dude
 
       def load
         @registry.load
-        doms = @registry.doms
+        doms = @registry.all_doms
         self.class.order(doms.keys).map { |name| entry(name, doms) }
+      end
+
+      def names
+        load.map { |dom| dom['name'] }
+      end
+
+      def known?(name)
+        names.include?(name)
+      end
+
+      def verify!(name)
+        abort "unknown dom: #{name}" unless known?(name)
+      end
+
+      def open!(name)
+        verify!(name)
+        dom = load.find { |entry| entry['name'] == name }
+        abort "failed: dom #{name} is removed" if dom['removed']
       end
 
       def path_of(dom)
@@ -54,8 +77,13 @@ module Dude
           'label' => dom['label'],
           'emoji' => self.class.icon(name, doms),
           'path' => path_of(dom),
-          'don' => dom['don']
+          'don' => dom['don'],
+          'removed' => gone?(name, doms)
         }
+      end
+
+      def gone?(name, doms)
+        doms[name]['removed'] || doms.dig(self.class.parent(name), 'removed')
       end
     end
   end

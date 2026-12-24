@@ -1,0 +1,82 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/silo/claude'
+
+describe Dude::Silo::Claude do
+  include RR::DSL
+
+  let(:sut) { described_class }
+  let(:folder) { '/fixture/dom/fig' }
+  let(:arguments) { ['stop', '1a2b3c4d'] }
+  let(:unset) do
+    {
+      'ANTHROPIC_MODEL' => nil,
+      'CLAUDE_CODE_SUBAGENT_MODEL' => nil
+    }
+  end
+  let(:ok) { true }
+  let(:status) { Object.new }
+  let(:out) { "stopped 1a2b3c4d\n" }
+
+  before do
+    stub(status).success? { ok }
+    stub(Open3).capture2e(unset, 'claude', *arguments, chdir: folder) do
+      [out, status]
+    end
+  end
+
+  it 'runs claude with the arguments in the folder and no model' do
+    mock(Open3).capture2e(unset, 'claude', *arguments, chdir: folder) do
+      [out, status]
+    end
+    sut.run(*arguments, chdir: folder)
+  end
+
+  it 'runs claude in the current folder when none is given' do
+    mock(Open3).capture2e(unset, 'claude', *arguments, chdir: '.') do
+      [out, status]
+    end
+    sut.run(*arguments)
+  end
+
+  it 'returns the output' do
+    expect(sut.run(*arguments, chdir: folder)).to eq out
+  end
+
+  context 'when the output is US-ASCII' do
+    let(:out) { "stopped 1a2b3c4d\n".force_encoding('US-ASCII') }
+
+    it 'returns the output as UTF-8' do
+      result = sut.run(*arguments, chdir: folder)
+      expect(result.encoding).to eq Encoding::UTF_8
+    end
+  end
+
+  context 'when claude fails' do
+    let(:ok) { false }
+    let(:out) { "starting\nno room\n" }
+
+    it 'raises the last line that claude printed' do
+      expect { sut.run(*arguments, chdir: folder) }
+        .to raise_error(sut::Failed, 'no room')
+    end
+
+    context 'when the output ends with empty lines' do
+      let(:out) { "starting\nno room\n\n" }
+
+      it 'raises the last line that is not empty' do
+        expect { sut.run(*arguments, chdir: folder) }
+          .to raise_error(sut::Failed, 'no room')
+      end
+    end
+  end
+
+  context 'when the failed line has a non-ASCII character' do
+    let(:ok) { false }
+    let(:out) { "starting\nfull ⑂\n".force_encoding('US-ASCII') }
+
+    it 'raises the last line that claude printed' do
+      expect { sut.run(*arguments, chdir: folder) }
+        .to raise_error(sut::Failed, 'full ⑂')
+    end
+  end
+end

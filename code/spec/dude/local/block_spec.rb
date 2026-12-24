@@ -19,7 +19,8 @@ describe Dude::Local::Block do
   let(:cwd) { "#{tmp}/dev" }
   let(:own) { "#{cwd}/CLAUDE.local.md" }
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
-  let(:sut) { described_class.new(input, claude) }
+  let(:roster) { {} }
+  let(:sut) { described_class.new(input, claude, roster) }
 
   before { allow(Dir).to receive(:home).and_return(tmp) }
 
@@ -66,6 +67,22 @@ describe Dude::Local::Block do
           'No local for pimp: ask silo to add your row.'
         )
       end
+    end
+  end
+
+  describe '#argv' do
+    let(:eli_argv) { Object.new }
+    let(:argv) { ['eli', 'local', 'gig', own] }
+
+    before do
+      session('silo')
+      write(own, "rules\n")
+      stub(Dude::Silo::EliArgv).new(roster) { eli_argv }
+      stub(eli_argv).call('silo', own) { argv }
+    end
+
+    it 'is the argv that EliArgv gives for the silo and the own local' do
+      expect(sut.argv).to eq(argv)
     end
   end
 

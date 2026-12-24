@@ -13,16 +13,28 @@ module Dude
       end
 
       def paint(name, session_id, *styles)
-        codes = [background(session_id), *styles].compact
-        return "  #{name}" if codes.empty?
+        "  #{tint(name, session_id, *styles)}"
+      end
 
-        "  #{codes.map { |code| "\e[#{code}m" }.join}#{name}\e[0m"
+      def tint(name, session_id, *styles)
+        codes = [background(session_id), *styles].compact
+        return name if codes.empty?
+
+        "#{codes.map { |code| "\e[#{code}m" }.join}#{name}\e[0m"
       end
 
       def roster_line(name, data, live)
-        return paint(name, live['sessionId']) if live
+        return paint(name, live['sessionId']) if live && !data['removed']
 
         paint(name, data['id'], '9')
+      end
+
+      def roster_colored?(data, live)
+        colored?(live ? live['sessionId'] : data['id'])
+      end
+
+      def colored?(session_id)
+        !color(session_id).nil?
       end
 
       private

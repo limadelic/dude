@@ -1,0 +1,37 @@
+[
+  {
+    "name": "elm.fern",
+    "state": "idle",
+    "pid": 4801,
+    "sessionId": "7f1a2b3c-0800-4000-8000-000000000800",
+    "cwd": "$HOME/elm"
+  },
+  {
+    "name": "elm.fern ⑂ dew",
+    "state": "idle",
+    "pid": 4802,
+    "sessionId": "7f1a2b3c-0801-4000-8000-000000000801",
+    "cwd": "$HOME/elm"
+  },
+  {
+    "name": "oak.wren",
+    "state": "idle",
+    "pid": 4803,
+    "sessionId": "7f1a2b3c-0802-4000-8000-000000000802",
+    "cwd": "$HOME/oak"
+  },
+  {
+    "name": "oak.wren ⑂ dew",
+    "state": "idle",
+    "pid": 4804,
+    "sessionId": "7f1a2b3c-0803-4000-8000-000000000803",
+    "cwd": "$HOME/oak"
+  },
+  {
+    "name": "oak.wren ⑂ mist",
+    "state": "idle",
+    "pid": 4805,
+    "sessionId": "7f1a2b3c-0804-4000-8000-000000000804",
+    "cwd": "$HOME/oak"
+  }
+]

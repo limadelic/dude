@@ -11,19 +11,26 @@ module DudeGrammar
   ROSTER = /\A@roster:(.+)\z/
   EXIT = /\Aexit (\d+)\z/
   NEGATIVE = /\A\((.+)\)\z/
+  STRUCK = /\A~(.+)\z/
+  UNSTRUCK = /\A\(~(.+)\)\z/
   include PaintCheck
   include ClaudeStubHelpers
 
   def roster_setup(name)
     @home = Dir.mktmpdir('home', DudeGrammar.run_root)
-    FileUtils.cp_r(File.join(FIXTURES, name, '.'), @home)
+    copy_fixture(name)
     @bin = Dir.mktmpdir('bin', DudeGrammar.run_root)
     write_claude_stub(name)
     write_zshrc
   end
 
-  def write_zshrc
-    path = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')].join(':')
+  def copy_fixture(name)
+    dir = File.join(FIXTURES, name)
+    FileUtils.cp_r(File.join(dir, '.'), @home) if File.directory?(dir)
+  end
+
+  def write_zshrc(folders = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')])
+    path = folders.join(':')
     rc = "export PATH=\"#{path}\"\nalias dude='noglob dude'\n"
     File.write(File.join(@home, '.zshrc'), rc)
   end
@@ -47,6 +54,8 @@ module DudeGrammar
   end
 
   def pair_check(first, second)
+    return cell_check(first) if EXIT.match?(first) && second.empty?
+
     negative = first[NEGATIVE, 1]
     return absent_check(negative) if negative && second.empty?
     return paint_check(first, second) if paint?(second)
@@ -56,7 +65,9 @@ module DudeGrammar
 
   def cell_check(cell)
     return exit_check(cell[EXIT, 1].to_i) if EXIT.match?(cell)
+    return unstruck_check(cell[UNSTRUCK, 1]) if UNSTRUCK.match?(cell)
     return absent_check(cell[NEGATIVE, 1]) if NEGATIVE.match?(cell)
+    return struck_check(cell[STRUCK, 1]) if STRUCK.match?(cell)
 
     cell.split.each { |word| present_check(word) }
   end
@@ -67,6 +78,18 @@ module DudeGrammar
 
   def absent_check(text)
     raise "Not expected '#{text}' in:\n#{plain}" if plain.include?(text)
+  end
+
+  def struck_check(text)
+    raise "Expected struck '#{text}' in:\n#{plain}" unless struck?(text)
+  end
+
+  def unstruck_check(text)
+    raise "Not expected struck '#{text}' in:\n#{plain}" if struck?(text)
+  end
+
+  def struck?(text)
+    @output.lines.any? { |line| line.include?("\e[9m") && named?(line, text) }
   end
 
   def present_check(word)

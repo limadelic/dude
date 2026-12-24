@@ -1,0 +1,18 @@
+[
+  {
+    "name": "moth.wasp ⑂ sting",
+    "sessionId": "7f1a2b3c-0404-4000-8000-000000000404",
+    "cwd": "$HOME/wasp",
+    "kind": "background",
+    "state": "done",
+    "status": "idle"
+  },
+  {
+    "name": "lichen.fern ⑂ frond",
+    "sessionId": "7f1a2b3c-0407-4000-8000-000000000407",
+    "cwd": "$HOME/fern",
+    "kind": "background",
+    "state": "done",
+    "status": "idle"
+  }
+]

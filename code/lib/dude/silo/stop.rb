@@ -1,0 +1,27 @@
+require_relative 'claude'
+require_relative '../loops/agents'
+
+module Dude
+  module Silo
+    class Stop
+      def initialize(session)
+        @session = session
+      end
+
+      def call
+        row = live
+        return unless row
+        raise Claude::Failed, 'no job' unless row['id']
+
+        yield if block_given?
+        Claude.run('stop', row['id'])
+      end
+
+      private
+
+      def live
+        Loops::Agents.new.rows.find { |row| row['sessionId'] == @session }
+      end
+    end
+  end
+end

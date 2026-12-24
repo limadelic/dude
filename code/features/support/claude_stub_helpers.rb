@@ -1,4 +1,18 @@
+require_relative 'azor_stub'
+require_relative 'claude_bg_stub'
+require_relative 'claude_respawn_stub'
+require_relative 'claude_restart_stub'
+require_relative 'claude_stop_stub'
+require_relative 'security_stub'
+
 module ClaudeStubHelpers
+  include AzorStub
+  include ClaudeBgStub
+  include ClaudeRespawnStub
+  include ClaudeRestartStub
+  include ClaudeStopStub
+  include SecurityStub
+
   def write_claude_stub(name)
     write_bin('all.json', fixture_json(name, 'agents').gsub('$HOME', @home))
     live = fixture_json(name, 'live') || '[]'
@@ -7,11 +21,16 @@ module ClaudeStubHelpers
   end
 
   def write_scripts
+    write_bin('azor', azor_stub, 0o755)
+    write_bin('bg.sh', bg_stub, 0o755)
+    write_bin('stop.rb', stop_stub, 0o755)
+    write_bin('respawn.rb', respawn_stub, 0o755)
     write_tools
   end
 
   def write_tools
     write_bin('claude', claude_stub, 0o755)
+    write_bin('security', security_stub, 0o755)
     write_bin('live.rb', live_stub, 0o755)
   end
 
@@ -33,7 +52,12 @@ module ClaudeStubHelpers
       case "$*" in
         "agents --all --json") '#{live}' '#{File.join(@bin, 'all.json')}' ;;
         "agents --json") '#{live}' '#{File.join(@bin, 'live.json')}' ;;
-        *) echo '[]' ;;
+        "stop "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'stop.rb')}' "$@" ;;
+        "rm "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}' ;;
+        "respawn "*) '#{File.join(@bin, 'respawn.rb')}' "$@" ;;
+        *--bg*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'bg.sh')}' "$@" ;;
+        #{restart_cases}
+        *) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; echo '[]' ;;
       esac
     SH
   end

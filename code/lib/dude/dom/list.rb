@@ -1,5 +1,6 @@
 require_relative '../silo/list'
 require_relative 'branch'
+require_relative 'selection'
 require_relative 'store'
 
 module Dude
@@ -7,30 +8,55 @@ module Dude
     class List
       def initialize(
         store = Store.new,
-        silos = Silo::List.new
+        silos = Silo::List.new,
+        selection = Selection.new([])
       )
         @store = store
         @silos = silos
+        @selection = selection
       end
 
       def call
         counts = @silos.counts
         doms = kept
         rows = doms.map { |dom| row(dom, counts[dom['name']], doms) }
-        name_width, count_width = widths(rows)
-        rows.map { |row| line(row, name_width, count_width) }.join("\n")
+        lines(doms, rows).join("\n")
       end
 
       private
 
-      def kept = @store.load
+      def lines(doms, rows)
+        name_width, count_width = widths(rows)
+        doms.zip(rows).map do |dom, row|
+          Store.struck(dom, line(row, name_width, count_width))
+        end
+      end
+
+      def kept
+        all = @store.load
+        picked = all.select { |dom| @selection.keep?(dom['name']) }
+        shown = picked.flat_map { |dom| [*header(dom, all, picked), dom] }
+        shown.uniq { |dom| dom['name'] }
+      end
+
+      def header(dom, all, picked)
+        parent = Store.parent(dom['name'])
+        return [] if parent.nil? || shown?(picked, parent)
+
+        owner = all.find { |entry| entry['name'] == parent } || {}
+        header = {
+          'name' => parent,
+          'emoji' => Store.emoji(owner),
+          'removed' => owner['removed']
+        }
+        [header]
+      end
 
       def row(dom, count, doms)
         name = dom['name']
-        parent = Store.parent(name)
-        return [Store.emoji(dom), name, count.to_s] unless shown?(doms, parent)
+        return [Store.emoji(dom), name, count.to_s] unless Branch.fork?(name)
 
-        [branch(doms, name, parent), Branch.label(name), count.to_s]
+        [branch(doms, name, Store.parent(name)), Branch.label(name), count.to_s]
       end
 
       def shown?(doms, name) = doms.any? { |dom| dom['name'] == name }

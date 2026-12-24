@@ -1,6 +1,7 @@
 require 'json'
 require 'time'
 require_relative '../loops/agents'
+require_relative 'remove'
 
 module Dude
   module Nags
@@ -8,8 +9,20 @@ module Dude
       DAY = 86_400
       HOUR = 3600
 
-      def call
-        table(rows)
+      def call(picked = rows)
+        table(picked)
+      end
+
+      def names(_registry)
+        rows.map(&:first)
+      end
+
+      def clear(found, numbers)
+        Remove.new(found).call(numbers).each { |line| puts line }
+        true
+      rescue Remove::Error => e
+        warn e.message
+        false
       end
 
       def rows

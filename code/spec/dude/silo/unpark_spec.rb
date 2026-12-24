@@ -1,0 +1,105 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/silo/unpark'
+require 'fileutils'
+
+describe Dude::Silo::Unpark do
+  include RR::DSL
+
+  let(:sut) { described_class.new('robin', parked) }
+  let(:parked) { Dude::Silo::Parked.new(path) }
+  let(:path) { '/fixture/.claude/dude/off.json' }
+  let(:session) { '1f23195b-1111-4222-8333-444455556666' }
+  let(:cwd) { '/fixture/dom/robin' }
+  let(:rows) { { 'robin' => { 'id' => session, 'cwd' => cwd } } }
+  let(:unset) do
+    {
+      'ANTHROPIC_MODEL' => nil,
+      'CLAUDE_CODE_SUBAGENT_MODEL' => nil
+    }
+  end
+  let(:status) { Object.new }
+  let(:ok) { true }
+  let(:out) { "backgrounded · 1a2b3c4d · robin\n" }
+  let(:files) { {} }
+
+  before do
+    stub(File).exist?(path) { files.key?(path) }
+    stub(JSON).load_file(path) { JSON.parse(files.fetch(path)) }
+    stub(FileUtils).mkdir_p
+    stub(File).write { |file, content| files[file] = content }
+    stub(File).rename { |from, to| files[to] = files.delete(from) }
+    files[path] = JSON.generate(rows)
+    stub(Open3).capture2e { [out, status] }
+    stub(status).success? { ok }
+  end
+
+  it 'resumes the saved session under its name in its saved folder' do
+    mock(Open3).capture2e(
+      unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+      chdir: cwd
+    ) { [out, status] }
+    sut.call
+  end
+
+  it 'deletes the row and returns true' do
+    expect(sut.call).to be true
+    expect(parked.read).to eq({})
+  end
+
+  context 'when claude fails' do
+    let(:ok) { false }
+    let(:out) { "no room\n" }
+
+    it 'raises the last line and keeps the row' do
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, 'no room')
+      expect(parked.read).to eq(rows)
+    end
+  end
+
+  context 'when the row has flags' do
+    let(:rows) do
+      {
+        'robin' => {
+          'id' => session, 'cwd' => cwd,
+          'flags' => ['--add-dir', cwd, '--model', 'opus']
+        }
+      }
+    end
+
+    it 'resumes with the flags after the resume' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--add-dir', cwd, '--model', 'opus', chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the flags have no --dangerously-skip-permissions' do
+    let(:rows) do
+      {
+        'robin' => {
+          'id' => session, 'cwd' => cwd, 'flags' => ['--model', 'opus']
+        }
+      }
+    end
+
+    it 'resumes without it' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--model', 'opus', chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the silo has no row' do
+    let(:rows) { {} }
+
+    it 'runs nothing and returns nil' do
+      dont_allow(Open3).capture2e
+      expect(sut.call).to be_nil
+    end
+  end
+end

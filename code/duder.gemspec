@@ -1,0 +1,21 @@
+Gem::Specification.new do |s|
+  s.name        = 'duder'
+  s.version     = '0.1.2'
+  s.summary     = 'The Dude abides'
+  s.authors     = ['limadelic']
+  s.files       = Dir.glob(
+    %w[
+      lib/dude.rb lib/dude/**/*.rb bin/dude
+      lib/dude/status_line/price_rates.json
+    ],
+    base: __dir__
+  )
+  s.executables = ['dude']
+  s.bindir      = 'bin'
+  s.required_ruby_version = '>= 3.0'
+  s.add_dependency 'thor'
+  s.add_dependency 'cronex'
+  s.add_development_dependency 'rubocop'
+  s.add_development_dependency 'cucumber'
+  s.add_development_dependency 'rr'
+end

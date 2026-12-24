@@ -1,204 +1,31 @@
 require 'thor'
 require 'json'
-require_relative '../dom/sort'
-require_relative '../dom/fork'
 require_relative '../dom/list'
 require_relative '../silo/list'
-require_relative '../loops/list'
-require_relative '../loops/remove'
-require_relative '../nags/list'
-require_relative '../nags/remove'
-require_relative '../silo/report'
+require_relative '../sentence'
 require_relative 'local_command'
+require_relative 'dudes_command'
+require_relative 'background_tasks_command'
+require_relative 'transcript_command'
+require_relative 'sentence_entry'
+require_relative '../helpers'
 
 module Dude
   module Helpers
-    class DudesCommand < Thor
-      desc "list", "List all dudes"
-      def list
-        require 'json'
-        require_relative '../dudes/dudes'
-        puts JSON.generate(dudes.all.map(&:to_h))
-      end
+    class Cli < Thor
+      extend SentenceEntry
 
-      private
+      def self.exit_on_failure? = true
 
-      def dudes
-        @dudes ||= Dude::Dudes::Dudes.new
-      end
-    end
+      map 'dom' => :doms
 
-    class BackgroundTasksCommand < Thor
-      desc "list", "List all background tasks"
-      def list
-        require_relative '../dudes/background_tasks_cli'
-        Dude::Dudes::BackgroundTasksCli.new.list
-      end
+      desc "don", "Show the don of a dom"
+      def don = abort("Usage: dude don DOM")
 
-      desc "kill PID", "Kill a background task"
-      def kill(pid)
-        require_relative '../dudes/background_tasks_cli'
-        Dude::Dudes::BackgroundTasksCli.new.kill(pid)
-      end
-    end
-
-    class TranscriptCommand < Thor
-      desc "scan", "Scan transcripts and update usage cache"
-      def scan
-        run_scan_with_cleanup
-      end
-
-      private
-
-      def run_scan_with_cleanup
-        safe_perform_scan
-      ensure
-        remove_lock_file
-      end
-
-      def safe_perform_scan
-        load_transcript_dependencies
-        perform_scan
-      rescue StandardError => e
-        handle_scan_error(e)
-      end
-
-      def load_transcript_dependencies
-        require_relative '../transcript/usage_cache_store'
-        require_relative '../transcript/usage_scanner'
-        require_relative '../status_line/price_table'
-      end
-
-      def perform_scan
-        cache = load_cache
-        scan_and_save(cache)
-      end
-
-      def load_cache
-        cache_store = Dude::Transcript::UsageCacheStore.new
-        cache_store.load(Dude::StatusLine::PriceTable.new)
-      end
-
-      def scan_and_save(cache)
-        scanner = Dude::Transcript::UsageScanner.new
-        paths = Dir.glob(File.expand_path('~/.claude/**/*.jsonl'))
-        scanner.scan(cache, paths, ['5h', '7d'])
-        Dude::Transcript::UsageCacheStore.new.save(cache)
-        puts "scan complete"
-      end
-
-      def handle_scan_error(error)
-        puts "scan error: #{error.message}"
-      end
-
-      def remove_lock_file
-        lock_path = File.expand_path('~/.claude/dude/usage_cache.json.lock')
-        File.delete(lock_path) if File.exist?(lock_path)
-      end
-    end
-
-    class DomCommand < Thor
-      desc "dom NAME ACTION [ARG]", "Run an action on a dom"
-      def dom(name, action, arg = nil)
-        return Dude::Dom::Sort.new(name).call if action == "sort"
-        return Dude::Dom::Fork.new(name, arg).call if action == "fork"
-
-        raise Dude::Dom::Unknown, "dom error: unknown action #{action}"
-      rescue Dude::Dom::Unknown => e
-        abort e.message
-      end
-    end
-
-    class LoopsCommand < Thor
-      default_task :list
-
-      desc "list", "List cron loops"
-      def list
-        puts Dude::Loops::List.new.call
-      end
-
-      desc "rm N [N ...]", "Remove cron loops by row number"
-      def rm(*numbers)
-        clear(Dude::Loops::List.new.rows, numbers.map(&:to_i))
-      end
-
-      desc "off", "Remove every listed cron loop"
-      def off
-        rows = Dude::Loops::List.new.rows
-        clear(rows, (1..rows.size).to_a)
-      end
-
-      private
-
-      def clear(rows, numbers)
-        Dude::Loops::Remove.new(rows).call(numbers)
-      rescue Dude::Loops::Remove::Error => e
-        warn e.message
-        exit 1
-      end
-    end
-
-    class DomListCommand < Thor
-      default_task :list
-
-      desc "list", "List doms: emoji, name, row count"
-      def list
+      desc "doms", "List doms: emoji, name, row count"
+      def doms
         puts Dude::Dom::List.new.call
       end
-    end
-
-    class DonsCommand < Thor
-      default_task :list
-
-      desc "list", "List the don of each dom"
-      def list
-        puts Dude::Silo::List.new.dons
-      end
-    end
-
-    class NagsCommand < Thor
-      default_task :list
-
-      desc "list", "List blocked jobs"
-      def list
-        puts Dude::Nags::List.new.call
-      end
-
-      desc "rm N [N ...]", "Clear blocked jobs by row number"
-      def rm(*numbers)
-        clear(Dude::Nags::List.new.rows, numbers.map(&:to_i))
-      end
-
-      desc "off", "Clear every listed blocked job"
-      def off
-        rows = Dude::Nags::List.new.rows
-        clear(rows, (1..rows.size).to_a)
-      end
-
-      private
-
-      def clear(rows, numbers)
-        Dude::Nags::Remove.new(rows).call(numbers).each { |line| puts line }
-      rescue Dude::Nags::Remove::Error => e
-        warn e.message
-        exit 1
-      end
-    end
-
-    class SiloCommand < Thor
-      default_task :check
-
-      desc "check NAME", "Check a silo: state, local and index"
-      def check(name)
-        report = Dude::Silo::Report.new(name)
-        puts report.call
-        exit 1 unless report.ok?
-      end
-    end
-
-    class Cli < Thor
-      desc "dom NAME ACTION [ARG]", "Run an action on a dom"
-      def dom(name, action, arg = nil) = DomCommand.new.dom(name, action, arg)
 
       desc "status_line", "Render status line"
       def status_line
@@ -224,20 +51,12 @@ module Dude
 
       desc "sub [NAME]", "Register as a sub dude (private to nearest pub)"
       def sub(name = nil)
-        require_relative '../dudes/dudes'
-        dude = dudes.current
-        raise "No dude running" unless dude
-
-        puts dude.sub(name)
+        puts current_dude.sub(name)
       end
 
       desc "unpub", "Tear down all pub dudes"
       def unpub
-        require_relative '../dudes/dudes'
-        dude = dudes.current
-        raise "No dude running" unless dude
-
-        dude.unpub
+        current_dude.unpub
         puts "clean"
       end
 
@@ -255,7 +74,6 @@ module Dude
 
       desc "abide", "Watch inbox and return first message"
       def abide
-        require 'json'
         puts current_dude.abide
       end
 
@@ -282,6 +100,13 @@ module Dude
       def news
         require_relative '../news/news'
         Dude::News::News.new(limit: options[:limit]).run
+      end
+
+      desc "yolo [ARGS]", "Agent view with no permission prompts"
+      stop_on_unknown_option! :yolo
+      def yolo(*args)
+        require_relative '../yolo'
+        Dude::Yolo.new.run(*args)
       end
 
       desc "alley-pr", "Create PR for current branch"
@@ -311,13 +136,8 @@ module Dude
       def dudes
         @dudes ||= Dude::Dudes::Dudes.new
       end
-    end
 
-    Cli.register LoopsCommand, 'loops', 'loops', 'List cron loops'
-    Cli.register DomListCommand, 'doms', 'doms', 'List doms'
-    Cli.register DonsCommand, 'dons', 'dons', 'List the don of each dom'
-    Cli.register NagsCommand, 'nags', 'nags', 'List blocked jobs'
-    Cli.register LocalCommand, 'local', 'local', 'Local file of this session'
-    Cli.register SiloCommand, 'silo', 'silo NAME', 'Check a silo'
+      register LocalCommand, 'local', 'local', 'Local file of this session'
+    end
   end
 end

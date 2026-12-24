@@ -11,7 +11,8 @@ describe Dude::Dom::Sort do
   let(:label) { "#{home}/dom/zoo🦁" }
   let(:other_label) { "#{home}/dom/other🐘" }
   let(:jobs) { "#{home}/.claude/jobs" }
-  let(:labels) { [label] }
+  let(:doms) { { dom => { 'label' => label } } }
+  let(:registry) { Object.new }
   let(:files) { {} }
   let(:earlier) { '2026-10-01T00:00:00.000Z' }
   let(:created) { '2026-11-01T00:00:00.000Z' }
@@ -20,17 +21,18 @@ describe Dude::Dom::Sort do
   before do
     stub(Dir).home { home }
     stub(Dir).glob { |pattern| glob(pattern) }
+    mock(Dude::Transcript::SiloRegistry).new { registry }.times(1)
+    stub(registry).load
+    stub(registry).doms { doms }
+    stub(registry).all_doms { doms }
+    stub(registry).roster { {} }
     stub(File).exist? { |path| files.key?(path) }
     stub(File).read { |path| files.fetch(path) }
     stub(File).write { |path, content| files[path] = content }
   end
 
   def glob(pattern)
-    case pattern
-    when "#{home}/dom/#{dom}*" then labels
-    when "#{jobs}/*/state.json" then state_files
-    else []
-    end
+    pattern == "#{jobs}/*/state.json" ? state_files : []
   end
 
   def state_files
@@ -84,30 +86,86 @@ describe Dude::Dom::Sort do
       job('lower', name: 'zoo.a')
     end
 
-    it 'sorts names case-insensitive' do
+    it 'puts capitals before small letters' do
       sut.call
-      expect(written).to eq(%w[lower upper])
+      expect(written).to eq(%w[upper lower])
     end
   end
 
-  describe 'label' do
-    let(:labels) { ["#{home}/dom/zoo", label] }
+  describe 'label with a space' do
+    let(:label) { "#{home}/dom/zoo  🦁" }
 
-    it 'sorts the jobs under the emoji label, not the bare name' do
-      job('kent', name: 'zoo.kent', cwd: label)
+    before do
+      job('zed', name: 'zoo.z', order: 1)
+      job('a', name: 'zoo.a', order: 2)
+    end
+
+    it 'numbers the sessions under the label' do
       sut.call
-      expect(written).to eq(%w[kent])
+      expect(written).to eq(%w[a zed])
+    end
+  end
+
+  describe 'forked dom' do
+    let(:dom) { 'zoo ⑂ feat' }
+    let(:label) { "#{home}/dom/zoo  🔴" }
+    let(:fork_label) { "#{home}/dom/zoo ⑂ feat" }
+    let(:doms) do
+      { dom => { 'label' => fork_label }, 'zoo' => { 'label' => label } }
+    end
+
+    before do
+      job('fork', name: 'zoo.x', cwd: fork_label)
+      job('parent', name: 'zoo.a', cwd: label, order: 5)
+    end
+
+    it 'numbers the fork sessions' do
+      sut.call
+      expect(files["#{jobs}/fork/order"]).to eq('1')
+    end
+
+    it 'leaves the parent as it is' do
+      sut.call
+      expect(files["#{jobs}/parent/order"]).to eq('5')
+    end
+
+    describe 'parent dom' do
+      let(:dom) { 'zoo' }
+
+      it 'does not number the sessions of the fork' do
+        sut.call
+        expect(files["#{jobs}/fork/order"]).to be_nil
+      end
     end
   end
 
   describe 'don' do
+    let(:store) { Object.new }
+
     before do
+      stub(Dude::Dom::Store).new { store }
+      stub(store).load { [{ 'name' => dom, 'path' => label }] }
+      stub(store).path_of { |entry| entry['path'] }
       files["#{label}/CLAUDE.md"] = "# zoo\n\n| @el | don |\n"
       job('zed', name: 'zoo.z')
       job('elk', name: 'el.k')
     end
 
     it 'puts the rows of the don name first' do
+      sut.call
+      expect(written).to eq(%w[elk zed])
+    end
+  end
+
+  describe 'don marked in silos.json' do
+    let(:doms) { { 'zoo' => { 'don' => 'el', 'label' => label } } }
+
+    before do
+      job('zed', name: 'zoo.z')
+      job('elk', name: 'el.k')
+    end
+
+    it 'ranks the rows of the marked don first' do
       sut.call
       expect(written).to eq(%w[elk zed])
     end
@@ -125,47 +183,16 @@ describe Dude::Dom::Sort do
     end
   end
 
-  describe 'label that only a longer name matches' do
-    let(:dom) { 'zo' }
-
-    it 'raises unknown' do
-      expect { sut.call }.to raise_error(Dude::Dom::Unknown)
-    end
-  end
-
-  describe 'unknown dom' do
-    let(:labels) { [] }
+  describe 'dom without a row' do
+    let(:doms) { {} }
 
     it 'raises a dom error and writes nothing' do
       job('zoo', name: 'zoo')
       expect { sut.call }.to raise_error(
         Dude::Dom::Unknown,
-        'dom error: no ~/dom/zoo*'
+        'dom error: no label for zoo'
       )
       expect(written).to be_empty
-    end
-  end
-end
-
-describe Dude::Helpers::DomCommand do
-  include RR::DSL
-
-  let(:sut) { described_class.new }
-  let(:sort) { Object.new }
-
-  before do
-    stub(Dude::Dom::Sort).new('zoo') { sort }
-  end
-
-  it 'runs the sort for the named dom' do
-    mock(sort).call
-    sut.dom('zoo', 'sort')
-  end
-
-  it 'exits 1 when the dom is unknown' do
-    stub(sort).call { raise Dude::Dom::Unknown, 'dom error: no ~/dom/zoo*' }
-    expect { sut.dom('zoo', 'sort') }.to raise_error(SystemExit) do |error|
-      expect(error.status).to eq(1)
     end
   end
 end

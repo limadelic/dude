@@ -16,8 +16,9 @@ module Dude
       def initialize(path = self.class.path)
         @path = path
         @roster = {}
+        @all_doms = {}
         @doms = {}
-        @removed = []
+        @removed_rows = {}
       end
 
       def load
@@ -37,7 +38,27 @@ module Dude
       end
 
       def removed
-        @removed
+        @removed_rows.keys
+      end
+
+      def retired
+        Retired.new(@path).tap(&:load)
+      end
+
+      def all_doms
+        @all_doms
+      end
+
+      def plain_roster
+        @roster.merge(@removed_rows.reject { |_, row| row['fork'] })
+      end
+
+      def known_rows
+        @roster.merge(@removed_rows)
+      end
+
+      def known
+        known_rows.keys
       end
 
       def silo_id(name)
@@ -53,19 +74,26 @@ module Dude
       private
 
       def assign(data)
+        @all = data.dig('silos') || {}
         @all_doms = data.dig('doms') || {}
-        @roster, @removed = views(data.dig('silos') || {})
+        @roster, @removed_rows = views(@all)
         @doms = @all_doms.reject { |_, row| row['removed'] }
       end
 
       def views(silos)
-        gone = silos.select { |_, row| gone?(row) }
-        [silos.reject { |_, row| gone?(row) }, gone.keys]
+        gone, kept = silos.partition { |_, row| gone?(row) }
+        [kept.to_h, gone.to_h]
       end
 
       def gone?(row)
-        row['removed'] || @all_doms.dig(row['dom'], 'removed')
+        row['removed'] || dom_gone?(row)
+      end
+
+      def dom_gone?(row)
+        @all_doms.dig(row['dom'], 'removed')
       end
     end
   end
 end
+
+require_relative 'silo_registry/retired'

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "oak ⑂ sprout",
+    "state": "idle",
+    "pid": 4343,
+    "sessionId": "7f1a2b3c-0041-4000-8000-000000000041",
+    "cwd": "$HOME/oak"
+  },
+  {
+    "name": "cedar",
+    "state": "idle",
+    "pid": 4353,
+    "sessionId": "7f1a2b3c-0053-4000-8000-000000000053",
+    "cwd": "$HOME/pine"
+  },
+  {
+    "name": "oak ⑂ bloom",
+    "state": "idle",
+    "pid": 4363,
+    "sessionId": "7f1a2b3c-0063-4000-8000-000000000063",
+    "cwd": "$HOME/oak"
+  },
+  {
+    "name": "cedar ⑂ birch",
+    "state": "idle",
+    "pid": 4373,
+    "sessionId": "7f1a2b3c-0073-4000-8000-000000000073",
+    "cwd": "$HOME/pine"
+  },
+  {
+    "name": "cedar ⑂ fir",
+    "state": "idle",
+    "pid": 4383,
+    "sessionId": "7f1a2b3c-0083-4000-8000-000000000083",
+    "cwd": "$HOME/pine"
+  }
+]

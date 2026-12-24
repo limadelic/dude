@@ -1,0 +1,47 @@
+[
+  {
+    "id": "6d2c4f01",
+    "name": "ash",
+    "status": "idle",
+    "state": "idle",
+    "sessionId": "6d2c4f01-0000-4000-8000-000000000001",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/ash"
+  },
+  {
+    "id": "6d2c4f02",
+    "name": "ash.wren",
+    "status": "idle",
+    "state": "idle",
+    "sessionId": "6d2c4f02-0000-4000-8000-000000000002",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/ash"
+  },
+  {
+    "id": "6d2c4f03",
+    "name": "bay",
+    "status": "idle",
+    "state": "idle",
+    "sessionId": "6d2c4f03-0000-4000-8000-000000000003",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/bay"
+  },
+  {
+    "id": "6d2c4f04",
+    "name": "bay.reed",
+    "status": "idle",
+    "state": "idle",
+    "sessionId": "6d2c4f04-0000-4000-8000-000000000004",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/bay"
+  },
+  {
+    "id": "6d2c4f05",
+    "name": "bay.sand",
+    "status": "idle",
+    "state": "idle",
+    "sessionId": "6d2c4f05-0000-4000-8000-000000000005",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/bay"
+  }
+]

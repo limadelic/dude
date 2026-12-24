@@ -20,7 +20,7 @@ describe Dude::Dom::Store do
 
   before do
     stub(registry).load
-    stub(registry).doms { silo_doms }
+    stub(registry).all_doms { silo_doms }
     dont_allow(File).exist?
     dont_allow(File).write
     dont_allow(JSON).load_file
@@ -69,6 +69,11 @@ describe Dude::Dom::Store do
       expect(described_class.header({ 'label' => 'plain' }, 'plain'))
         .to eq('plain')
     end
+
+    it 'strikes the header of a removed dom' do
+      dom = { 'label' => '🌳 elm', 'removed' => true }
+      expect(described_class.header(dom, 'elm')).to eq("\e[9m🌳 elm\e[0m")
+    end
   end
 
   describe '#load' do
@@ -105,7 +110,7 @@ describe Dude::Dom::Store do
       end
 
       it 'lists it by its name' do
-        expect(sut.load.map { |row| row['name'] }).to eq(%w[gamma])
+        expect(sut.names).to eq(%w[gamma])
       end
     end
 
@@ -119,11 +124,7 @@ describe Dude::Dom::Store do
       end
 
       it 'lists the fork right after its parent' do
-        expect(
-          sut.load.map { |row|
-            row['name']
-          }
-        ).to eq(%w[oak fig] + ['fig ⑂ feat'])
+        expect(sut.names).to eq(%w[oak fig] + ['fig ⑂ feat'])
       end
     end
 
@@ -135,9 +136,9 @@ describe Dude::Dom::Store do
         }
       end
 
-      it 'gives the fork the icon of its parent' do
+      it 'gives the fork no icon' do
         expect(sut.load.find { |dom| dom['name'] == 'fig ⑂ feat' }['emoji'])
-          .to eq('🔴')
+          .to eq('')
       end
     end
 
@@ -149,9 +150,22 @@ describe Dude::Dom::Store do
         }
       end
 
-      it 'keeps the icon of the fork' do
+      it 'gives the fork no icon even with its own' do
         expect(sut.load.find { |dom| dom['name'] == 'fig ⑂ feat' }['emoji'])
-          .to eq('🌱')
+          .to eq('')
+      end
+    end
+
+    context 'when the parent of a fork is removed' do
+      let(:silo_doms) do
+        {
+          'fig' => { 'label' => '🔴 fig', 'removed' => true },
+          'fig ⑂ feat' => { 'label' => '🌱 fig ⑂ feat' }
+        }
+      end
+
+      it 'lists the fork marked removed' do
+        expect(sut.load.last['removed']).to be(true)
       end
     end
 
@@ -160,6 +174,59 @@ describe Dude::Dom::Store do
       sut.load
       sut.load
       RR.verify
+    end
+  end
+
+  describe '#known?' do
+    it 'is true for a dom in silos.json' do
+      expect(sut.known?('beta')).to be(true)
+    end
+
+    it 'is false for an unknown dom' do
+      expect(sut.known?('nobody')).to be(false)
+    end
+
+    context 'when the dom is removed' do
+      let(:silo_doms) { { 'elm' => { 'label' => '🌳 elm', 'removed' => true } } }
+
+      it 'is true' do
+        expect(sut.known?('elm')).to be(true)
+      end
+    end
+  end
+
+  describe '#names' do
+    it 'lists the doms of silos.json' do
+      expect(sut.names).to eq(%w[alpha beta])
+    end
+  end
+
+  describe '#open!' do
+    it 'aborts with exit 1 for a removed dom' do
+      silo_doms['beta']['removed'] = true
+      expect do
+        expect { sut.open!('beta') }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output("failed: dom beta is removed\n").to_stderr
+    end
+
+    it 'returns quietly for an open dom' do
+      expect { sut.open!('alpha') }.to output('').to_stderr
+    end
+  end
+
+  describe '#verify!' do
+    it 'aborts with exit 1 for an unknown dom' do
+      expect do
+        expect { sut.verify!('nobody') }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output("unknown dom: nobody\n").to_stderr
+    end
+
+    it 'returns quietly for a known dom' do
+      expect { sut.verify!('alpha') }.to output('').to_stderr
     end
   end
 end

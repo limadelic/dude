@@ -1,0 +1,31 @@
+{
+  "silos": {
+    "zulu.widget": {
+      "id": "7f1a2b3c-0001-4000-8000-000000000001",
+      "emoji": "🔧",
+      "dom": "zulu",
+      "type": "silo"
+    },
+    "zulu.gear": {
+      "id": "7f1a2b3c-0002-4000-8000-000000000002",
+      "emoji": "⚙️",
+      "dom": "zulu",
+      "type": "silo"
+    },
+    "yank.widget": {
+      "id": "7f1a2b3c-0003-4000-8000-000000000003",
+      "emoji": "🔩",
+      "dom": "yank",
+      "type": "silo"
+    },
+    "solo": {
+      "id": "7f1a2b3c-0004-4000-8000-000000000004",
+      "emoji": "🎯",
+      "type": "solo"
+    }
+  },
+  "doms": {
+    "zulu": { "label": "zulu", "path": "~/zulu", "don": "zulu.gear" },
+    "yank": { "label": "yank", "path": "~/yank", "don": "yank.widget" }
+  }
+}

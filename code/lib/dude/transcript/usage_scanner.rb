@@ -45,7 +45,7 @@ module Dude
       end
 
       def lines_of(content)
-        content.force_encoding('UTF-8').split("\n").reject(&:empty?)
+        content.force_encoding('UTF-8').scrub.split("\n").reject(&:empty?)
       end
 
       def process_line(line, session)

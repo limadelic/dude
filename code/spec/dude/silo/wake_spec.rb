@@ -1,0 +1,114 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/silo/wake'
+
+describe Dude::Silo::Wake do
+  include RR::DSL
+
+  let(:sut) { described_class.new(session, folder) }
+  let(:session) { '1f23195b-1111-4222-8333-444455556666' }
+  let(:folder) { '/fixture/dom/fig' }
+  let(:job) { '1a2b3c4d' }
+  let(:cwd) { '/fixture/dom/robin' }
+  let(:row) do
+    { 'name' => 'robin', 'sessionId' => session, 'id' => job, 'cwd' => cwd }
+  end
+  let(:live) { [] }
+  let(:all) { [] }
+  let(:unset) do
+    {
+      'ANTHROPIC_MODEL' => nil,
+      'CLAUDE_CODE_SUBAGENT_MODEL' => nil
+    }
+  end
+  let(:ok) { true }
+  let(:status) { Object.new }
+  let(:out) { "backgrounded · #{job} · robin\n" }
+
+  before do
+    stub(Open3).capture2('claude', 'agents', '--json') do
+      [JSON.generate(live), status]
+    end
+    stub(Open3).capture2('claude', 'agents', '--all', '--json') do
+      [JSON.generate(all), status]
+    end
+    stub(Open3).capture2e(unset, 'claude', 'respawn', job, chdir: cwd) do
+      [out, status]
+    end
+    stub(Open3).capture2e(
+      unset, 'claude', '--bg', '--resume', session, chdir: folder
+    ) { [out, status] }
+    stub(status).success? { ok }
+  end
+
+  context 'when the session is live' do
+    let(:live) { [row] }
+
+    it 'does nothing' do
+      dont_allow(Open3).capture2e
+      sut.call
+    end
+  end
+
+  context 'when the session is not live and has no folder' do
+    let(:folder) { nil }
+
+    it 'raises that there is no folder and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, 'no folder')
+    end
+  end
+
+  context 'when the folder starts with a tilde' do
+    let(:folder) { '~/plum' }
+
+    it 'resumes the session in the expanded folder' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session,
+        chdir: File.expand_path('~/plum')
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the session is stopped with a job' do
+    let(:all) { [row] }
+
+    it 'respawns the job in its own folder' do
+      mock(Open3).capture2e(unset, 'claude', 'respawn', job, chdir: cwd) do
+        [out, status]
+      end
+      sut.call
+    end
+  end
+
+  context 'when the stopped session has no job' do
+    let(:all) { [row.except('id')] }
+
+    it 'resumes the session in the folder' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session, chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the session is not known' do
+    it 'resumes the session in the folder' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session, chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when claude fails' do
+    let(:ok) { false }
+    let(:out) { "starting\nno room ⑂🦦\n" }
+
+    it 'raises the last line that claude printed' do
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, 'no room ⑂🦦')
+    end
+  end
+end

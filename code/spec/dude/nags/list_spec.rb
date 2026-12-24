@@ -40,6 +40,16 @@ describe Dude::Nags::List do
     files["#{jobs}/#{dir}/state.json"] = JSON.generate(data)
   end
 
+  describe 'picked rows' do
+    let(:picked) {
+      [['moss.pike', '2d', 'login', '/fixture/b/state.json', false]]
+    }
+
+    it 'lists only the picked rows, numbered from 1' do
+      expect(sut.call(picked)).to eq(['1  moss.pike  2d  login'])
+    end
+  end
+
   describe 'blocked jobs' do
     it 'lists one numbered row with name, age and detail' do
       expect(sut.call).to eq(['1  sonos  1h  stuck'])
@@ -121,6 +131,57 @@ describe Dude::Nags::List do
 
     it 'shows days from two days ago' do
       expect(sut.call).to eq(['1  sonos  2d  stuck'])
+    end
+  end
+
+  describe '#names' do
+    it 'gives the name of each blocked job' do
+      expect(sut.names(nil)).to eq(['sonos'])
+    end
+  end
+
+  describe '#clear' do
+    let(:remover) { Object.new }
+    let(:picked) {
+      [['sonos', '1h', 'stuck', "#{jobs}/a1b2c3d4/state.json", false]]
+    }
+
+    before { stub(Dude::Nags::Remove).new(picked) { remover } }
+
+    context 'when a blocked nag is cleared' do
+      before { stub(remover).call([1]) { [] } }
+
+      it 'returns true' do
+        expect(sut.clear(picked, [1])).to be true
+      end
+    end
+
+    context 'when a waiting nag is cleared' do
+      before do
+        stub(remover).call([1]) {
+          ['nags: 1 waits on a prompt, attach to answer']
+        }
+      end
+
+      it 'prints the attach line' do
+        expect { sut.clear(picked, [1]) }.to output(
+          "nags: 1 waits on a prompt, attach to answer\n"
+        ).to_stdout
+      end
+    end
+
+    context 'when a nag number is not listed' do
+      before do
+        stub(remover).call([9]) do
+          raise Dude::Nags::Remove::Error, 'nags error: no nag 9'
+        end
+      end
+
+      it 'prints the error and returns false' do
+        expect do
+          expect(sut.clear(picked, [9])).to be false
+        end.to output("nags error: no nag 9\n").to_stderr
+      end
     end
   end
 end

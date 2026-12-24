@@ -1,0 +1,44 @@
+[
+  {
+    "name": "otter",
+    "state": "idle",
+    "pid": 6101,
+    "sessionId": "7f1a2b30-3000-4000-8000-000000003001",
+    "cwd": "$HOME/fig/.claude/silos/otter"
+  },
+  {
+    "name": "otter ⑂ dew",
+    "state": "idle",
+    "pid": 6102,
+    "sessionId": "7f1a2b30-3000-4000-8000-000000003002",
+    "cwd": "$HOME/fig/.claude/silos/otter"
+  },
+  {
+    "name": "reed",
+    "state": "idle",
+    "pid": 6103,
+    "sessionId": "7f1a2b30-3000-4000-8000-000000003003",
+    "cwd": "$HOME/fig/.claude/silos/reed"
+  },
+  {
+    "name": "fig.oak",
+    "state": "idle",
+    "pid": 6104,
+    "sessionId": "7f1a2b30-3000-4000-8000-000000003004",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "name": "crow",
+    "state": "idle",
+    "pid": 6105,
+    "sessionId": "7f1a2b30-3000-4000-8000-000000003008",
+    "cwd": "$HOME/plum/.claude/silos/crow"
+  },
+  {
+    "name": "jay",
+    "state": "idle",
+    "pid": 6106,
+    "sessionId": "7f1a2b30-3000-4000-8000-000000003009",
+    "cwd": "$HOME/plum/.claude/silos/jay"
+  }
+]

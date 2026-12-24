@@ -25,21 +25,26 @@ describe Dude::Helpers::Cli do
       )
     end
 
-    it 'exits with code 1 on failure' do
-      stub(tcr_instance).run { false }
+    context 'when the run fails' do
+      before { stub(tcr_instance).run { false } }
 
-      expect { sut.invoke(:tcr, %w[file.rb]) }.to(
-        raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      )
+      it 'exits with code 1 on failure' do
+        expect { sut.invoke(:tcr, %w[file.rb]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end
     end
 
-    it 'passes files to Tcr' do
-      files = %w[lib/foo.rb]
-      mock(Dude::Dudes::Tcr).new(files) { tcr_instance }
+    context 'when given files' do
+      let(:files) { %w[lib/foo.rb] }
 
-      expect { sut.invoke(:tcr, files) }.to raise_error(SystemExit)
+      before { mock(Dude::Dudes::Tcr).new(files) { tcr_instance } }
+
+      it 'passes files to Tcr' do
+        expect { sut.invoke(:tcr, files) }.to raise_error(SystemExit)
+      end
     end
   end
 
@@ -49,18 +54,22 @@ describe Dude::Helpers::Cli do
       stub(dudes).current { dude }
     end
 
-    it 'calls reply on current dude with to and msg' do
-      mock(dude).reply(to: 'sender', msg: 'hello back')
+    context 'when a dude is running' do
+      before { mock(dude).reply(to: 'sender', msg: 'hello back') }
 
-      sut.invoke(:reply, ['sender', 'hello back'])
+      it 'calls reply on current dude with to and msg' do
+        sut.invoke(:reply, ['sender', 'hello back'])
+      end
     end
 
-    it 'raises error when no dude is running' do
-      stub(dudes).current { nil }
+    context 'when no dude is running' do
+      before { stub(dudes).current { nil } }
 
-      expect { sut.invoke(:reply, ['sender', 'hello']) }.to raise_error(
-        'No dude running'
-      )
+      it 'raises error when no dude is running' do
+        expect { sut.invoke(:reply, ['sender', 'hello']) }.to raise_error(
+          'No dude running'
+        )
+      end
     end
   end
 
@@ -71,50 +80,166 @@ describe Dude::Helpers::Cli do
       stub(pub_instance).pub { 'myicon' }
     end
 
-    it 'calls Pub.new with current working directory' do
-      mock(Dude::Dudes::Pub).new(target: '/proj') { pub_instance }
+    context 'when Pub is created for the working directory' do
+      before { mock(Dude::Dudes::Pub).new(target: '/proj') { pub_instance } }
 
-      sut.invoke(:pub, ['myicon'])
+      it 'calls Pub.new with current working directory' do
+        sut.invoke(:pub, ['myicon'])
+      end
     end
 
-    it 'calls pub method with name argument' do
-      mock(pub_instance).pub('/proj', 'myicon') { 'myicon' }
+    context 'when a name is given' do
+      before { mock(pub_instance).pub('/proj', 'myicon') { 'myicon' } }
 
-      sut.invoke(:pub, ['myicon'])
+      it 'calls pub method with name argument' do
+        sut.invoke(:pub, ['myicon'])
+      end
     end
 
     it 'prints the returned name' do
       expect { sut.invoke(:pub, ['myicon']) }.to output("myicon\n").to_stdout
     end
 
-    it 'uses nil as default name when not provided' do
-      mock(pub_instance).pub('/proj', nil) { '/proj' }
+    context 'when no name is given' do
+      before { mock(pub_instance).pub('/proj', nil) { '/proj' } }
 
-      sut.invoke(:pub, [])
+      it 'uses nil as default name' do
+        sut.invoke(:pub, [])
+      end
     end
   end
 
   describe '#doms' do
-    it 'prints the dom list' do
-      dom_list = Object.new
+    let(:dom_list) { Object.new }
+
+    before do
       stub(Dude::Dom::List).new { dom_list }
       stub(dom_list).call { 'alpha 2' }
+    end
 
-      expect { Dude::Helpers::DomListCommand.new.list }.to(
-        output("alpha 2\n").to_stdout
-      )
+    it 'prints the dom list' do
+      expect { sut.invoke(:doms) }.to output("alpha 2\n").to_stdout
     end
   end
 
-  describe '#dons' do
-    it 'prints the don of each dom' do
-      silo_list = Object.new
-      stub(Dude::Silo::List).new { silo_list }
-      stub(silo_list).dons { 'alpha' }
+  describe 'Thor usage errors' do
+    it 'exits 1 with no deprecation warning' do
+      expect do
+        expect { described_class.start(%w[pomo extra]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output(/\AERROR[^\n]*\nUsage[^\n]*\n\z/).to_stderr
+    end
 
-      expect { Dude::Helpers::DonsCommand.new.list }.to(
-        output("alpha\n").to_stdout
-      )
+    it 'shows the sentence usage for words that are no command or filter' do
+      [%w[-gecko], %w[hi there]].each do |words|
+        expect do
+          expect { described_class.start(words) }.to(
+            raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          )
+        end.to output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr
+      end
+    end
+  end
+
+  describe 'silos' do
+    let(:registry) { Object.new }
+    let(:silo_list) { Object.new }
+
+    before do
+      stub(Dude::Helpers).registry { registry }
+      stub(registry).doms { {} }
+      stub(registry).roster { {} }
+      stub(Dude::Silo::List).new { silo_list }
+      stub(silo_list).call { 'alpha' }
+    end
+
+    it 'prints the silo list' do
+      expect { described_class.start(%w[silos]) }.to output("alpha\n").to_stdout
+    end
+
+    it 'fails as too wide for a word that is no action' do
+      expect do
+        expect { described_class.start(%w[silos bogus]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("failed: set too wide\n").to_stdout
+    end
+  end
+
+  describe 'help' do
+    it 'adds the sentence lines after the Thor list' do
+      expect { described_class.start(%w[help]) }
+        .to output(/Sentence: dude FILTERS \[COMMAND\]/).to_stdout
+    end
+  end
+
+  describe 'dom' do
+    let(:registry) { Object.new }
+    let(:dom_list) { Object.new }
+
+    before do
+      stub(Dude::Helpers).registry { registry }
+      stub(Dude::Dom::List).new { dom_list }
+      stub(dom_list).call { 'alpha 2' }
+    end
+
+    it 'lists the doms for a bare dom' do
+      expect { described_class.start(%w[dom]) }.to output("alpha 2\n").to_stdout
+    end
+  end
+
+  describe 'silos with a glob' do
+    let(:registry) { Object.new }
+    let(:store) { Object.new }
+    let(:agents) { Object.new }
+    let(:jobs) { Object.new }
+    let(:roster) do
+      {
+        'alpha.widget' => { 'type' => 'widget', 'dom' => 'zulu' },
+        'beta.widget' => { 'type' => 'widget', 'dom' => 'zulu' },
+        'gamma' => { 'type' => 'solo', 'dom' => 'zulu' }
+      }
+    end
+    let(:live) do
+      [
+        { 'name' => 'alpha.widget', 'sessionId' => 'a1' },
+        { 'name' => 'beta.widget', 'sessionId' => 'b2' },
+        { 'name' => 'gamma', 'sessionId' => 'g3' }
+      ]
+    end
+
+    before do
+      stub(Dude::Helpers).registry { registry }
+      stub(registry).doms { {} }
+      stub(registry).all_doms { {} }
+      stub(registry).roster { roster }
+      stub(registry).plain_roster { roster }
+      stub(registry).removed { [] }
+      stub(Dude::Dom::Store).new { store }
+      stub(store).load { [{ 'name' => 'zulu' }] }
+      stub(store).path_of { '/nowhere/zulu' }
+      stub(Dude::Loops::Agents).new { agents }
+      stub(agents).rows('--all') { live }
+      stub(Dude::Job::Reader).new { jobs }
+      stub(jobs).call { [] }
+    end
+
+    it 'prints only the rows that match the glob' do
+      expect { described_class.start(%w[silos *widget]) }
+        .to output("zulu\n  alpha.widget\n  beta.widget\n").to_stdout
+    end
+  end
+
+  describe 'commands' do
+    it 'has no compact command' do
+      expect(described_class.commands.keys).not_to include('compact')
     end
   end
 end

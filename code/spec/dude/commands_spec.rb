@@ -1,0 +1,50 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/commands'
+
+describe Dude::Commands do
+  let(:table) { Dude::Commands::COMMANDS }
+
+  it 'maps on to OnCommand' do
+    expect(table['on']).to eq(Dude::Helpers::OnCommand)
+  end
+
+  it 'maps off to OffCommand' do
+    expect(table['off']).to eq(Dude::Helpers::OffCommand)
+  end
+
+  it 'maps sort to SortCommand' do
+    expect(table['sort']).to eq(Dude::Helpers::SortCommand)
+  end
+
+  it 'maps eli to EliCommand' do
+    expect(table['eli']).to eq(Dude::Helpers::EliCommand)
+  end
+
+  it 'maps -rm to RestoreCommand' do
+    expect(table['-rm']).to eq(Dude::Helpers::RestoreCommand)
+  end
+
+  it 'maps rm to RmCommand' do
+    expect(table['rm']).to eq(Dude::Helpers::RmCommand)
+  end
+
+  it 'maps color to ColorCommand' do
+    expect(table['color']).to eq(Dude::Helpers::ColorCommand)
+  end
+
+  it 'maps mv to MoveCommand' do
+    expect(table['mv']).to eq(Dude::Helpers::MoveCommand)
+  end
+
+  it 'maps new to NewCommand' do
+    expect(table['new']).to eq(Dude::Helpers::NewCommand)
+  end
+
+  it 'maps list to ShowCommand' do
+    expect(table['list']).to eq(Dude::Helpers::ShowCommand)
+  end
+
+  it 'maps message to MessageCommand' do
+    expect(table['message']).to eq(Dude::Helpers::MessageCommand)
+  end
+end

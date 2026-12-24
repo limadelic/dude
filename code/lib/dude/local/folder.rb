@@ -7,8 +7,9 @@ module Dude
     class Folder
       ROOT = 'CLAUDE.local.md'
 
-      def initialize(name)
+      def initialize(name, registry = nil)
         @name = name
+        @registry = registry
       end
 
       def path

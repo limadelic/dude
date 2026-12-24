@@ -1,0 +1,37 @@
+[
+  {
+    "name": "elm",
+    "state": "idle",
+    "pid": 4601,
+    "sessionId": "7f1a2b3c-0401-4000-8000-000000000401",
+    "cwd": "$HOME/elm"
+  },
+  {
+    "name": "elm.wren",
+    "state": "idle",
+    "pid": 4602,
+    "sessionId": "7f1a2b3c-0402-4000-8000-000000000402",
+    "cwd": "$HOME/elm"
+  },
+  {
+    "name": "elm.moth",
+    "state": "idle",
+    "pid": 4603,
+    "sessionId": "7f1a2b3c-0403-4000-8000-000000000403",
+    "cwd": "$HOME/elm"
+  },
+  {
+    "name": "elm.fern",
+    "state": "idle",
+    "pid": 4604,
+    "sessionId": "7f1a2b3c-0404-4000-8000-000000000404",
+    "cwd": "$HOME/elm"
+  },
+  {
+    "name": "elm.fern ⑂ dew",
+    "state": "idle",
+    "pid": 4605,
+    "sessionId": "7f1a2b3c-0405-4000-8000-000000000405",
+    "cwd": "$HOME/elm"
+  }
+]

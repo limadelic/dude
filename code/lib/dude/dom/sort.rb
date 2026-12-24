@@ -1,6 +1,8 @@
-require 'json'
-require_relative 'don'
+require_relative '../job/reader'
+require_relative '../transcript/silo_registry'
+require_relative 'don_name'
 require_relative 'label'
+require_relative 'rank'
 
 module Dude
   module Dom
@@ -10,38 +12,25 @@ module Dude
       end
 
       def call
-        label = Label.new(@dom).call
-        group(label).each_with_index do |job, index|
+        registry = Transcript::SiloRegistry.new.tap(&:load)
+        label = Label.new(@dom, registry).call
+        group(label, registry).each_with_index do |job, index|
           File.write("#{job[:dir]}/order", (index + 1).to_s)
         end
       end
 
       private
 
-      def group(label)
-        states = Dir.glob("#{Dir.home}/.claude/jobs/*/state.json")
-        jobs = states.map { |path| job(File.dirname(path)) }
-        group = jobs.select { |job| under?(job[:cwd], label) }
-        don = Don.new(label).name || @dom
-        group.sort_by { |job| rank(job, don) }
+      def group(label, registry)
+        group = Job::Reader.new.call.select { |job| under?(job[:cwd], label) }
+        don = DonName.new(@dom, registry).call
+        group.sort_by do |job|
+          Rank.of(job[:name], don, created_at: job[:createdAt])
+        end
       end
 
       def under?(cwd, label)
         cwd == label || cwd.to_s.start_with?("#{label}/")
-      end
-
-      def job(dir)
-        state = JSON.parse(File.read("#{dir}/state.json"))
-        {
-          dir: dir, cwd: state['cwd'], name: state['name'],
-          createdAt: state['createdAt']
-        }
-      end
-
-      def rank(job, don)
-        return [2, job[:createdAt]] unless job[:name]
-
-        [job[:name].start_with?(don) ? 0 : 1, job[:name].downcase]
       end
     end
   end

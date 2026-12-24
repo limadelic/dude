@@ -1,0 +1,139 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/helpers/sentence_command'
+require_relative '../../lib/dude/helpers/rm_command'
+require_relative '../../lib/dude/helpers/on_command'
+require_relative '../../lib/dude/helpers/off_command'
+require_relative '../../lib/dude/helpers/sort_command'
+require_relative '../../lib/dude/helpers/eli_command'
+require_relative '../../lib/dude/helpers/restore_command'
+require_relative '../../lib/dude/helpers/color_command'
+require_relative '../../lib/dude/helpers/move_command'
+require_relative '../../lib/dude/helpers/new_command'
+require_relative '../../lib/dude/helpers/show_command'
+require_relative '../../lib/dude/helpers/message_command'
+require_relative '../../lib/dude/helpers/role_command'
+require_relative '../../lib/dude/helpers/gig_command'
+require_relative '../../lib/dude/helpers/section_command'
+require_relative 'usage_examples'
+
+ROUTES = {
+  'on' => Dude::Helpers::OnCommand,
+  'off' => Dude::Helpers::OffCommand,
+  'sort' => Dude::Helpers::SortCommand,
+  'eli' => Dude::Helpers::EliCommand,
+  '-rm' => Dude::Helpers::RestoreCommand,
+  'rm' => Dude::Helpers::RmCommand,
+  'color' => Dude::Helpers::ColorCommand,
+  'mv' => Dude::Helpers::MoveCommand,
+  'new' => Dude::Helpers::NewCommand,
+  'list' => Dude::Helpers::ShowCommand,
+  'message' => Dude::Helpers::MessageCommand,
+  'role' => Dude::Helpers::RoleCommand,
+  'gig' => Dude::Helpers::GigCommand,
+  'cat' => Dude::Helpers::CatCommand,
+  'riley' => Dude::Helpers::SectionCommand,
+  'todo' => Dude::Helpers::SectionCommand,
+  'rules' => Dude::Helpers::SectionCommand,
+  'plans' => Dude::Helpers::SectionCommand
+}
+
+SAMPLES = {
+  'color' => %w[idol fig.finch color green],
+  'mv' => %w[silo wren mv plum],
+  'new' => %w[new dom zulu],
+  'list' => []
+}
+
+describe Dude::Helpers::SentenceCommand do
+  include RR::DSL
+
+  let(:sut) { described_class.new(words, registry) }
+  let(:words) { %w[silos] }
+  let(:registry) { Object.new }
+  let(:actions) { Dude::Commands::COMMANDS }
+
+  describe 'list only' do
+    let(:words) { %w[doms] }
+    let(:list) { Object.new }
+
+    before { stub(Dude::Helpers::ShowCommand).new(words, registry) { list } }
+
+    it 'sends the list to the list command' do
+      mock(list).call
+      sut.call
+    end
+  end
+
+  describe 'routes' do
+    let(:command) { Object.new }
+
+    it 'pins every command word' do
+      expect(ROUTES.keys).to match_array(Dude::Commands::COMMANDS.words)
+    end
+
+    ROUTES.each do |word, klass|
+      context "when the word is #{word}" do
+        let(:words) { SAMPLES.fetch(word, [word]) }
+
+        before do
+          (ROUTES.values - [klass]).each do |other|
+            stub(other).new { Object.new }
+          end
+          mock(klass).new(words, registry) { command }
+          mock(command).call
+        end
+
+        it "calls #{klass} for it" do
+          sut.call
+        end
+      end
+    end
+  end
+
+  describe '#call' do
+    context 'when the sentence is silo otter rm' do
+      let(:words) { %w[silo otter rm] }
+      let(:command) { Object.new }
+
+      before do
+        stub(Dude::Helpers::RmCommand).new(words, registry) { command }
+        mock(command).call
+      end
+
+      it 'calls the command of the word' do
+        sut.call
+      end
+    end
+
+    context 'when the sort of a dom is unknown' do
+      let(:words) { %w[dom zoo sort] }
+      let(:sort) { Object.new }
+
+      before do
+        stub(actions['sort']).new(words, registry) { sort }
+        stub(sort).call do
+          raise Dude::Dom::Unknown, 'dom error: no label for zoo'
+        end
+      end
+
+      it 'aborts with the message' do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end
+    end
+
+    [
+      %w[silos color gren],
+      %w[silo otter color gren],
+      %w[doms off],
+      %w[doms dom fig off]
+    ].each do |sentence|
+      context "when the sentence is #{sentence.join(' ')}" do
+        let(:words) { sentence }
+
+        it_behaves_like 'the usage'
+      end
+    end
+  end
+end

@@ -98,6 +98,14 @@ describe Dude::Loops::List do
     parent_append(delete(id_task))
   end
 
+  describe 'picked rows' do
+    let(:picked) { [['nag', 'Every 10 minutes', 'ping', '146042a8', session]] }
+
+    it 'lists only the picked rows, numbered from 1' do
+      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping'])
+    end
+  end
+
   describe 'carry only' do
     before do
       job
@@ -319,6 +327,54 @@ describe Dude::Loops::List do
 
     it 'skips it' do
       expect(sut.call).to eq([])
+    end
+  end
+
+  describe '#names' do
+    before do
+      job
+      carry(task('146042a8', ten))
+    end
+
+    it 'gives the name of each row' do
+      expect(sut.names(nil)).to eq(['nag'])
+    end
+  end
+
+  describe '#clear' do
+    let(:remover) { Object.new }
+    let(:picked) { [['nag', 'Every 10 minutes', 'ping', '146042a8', session]] }
+
+    before { stub(Dude::Loops::Remove).new(picked) { remover } }
+
+    context 'when every loop is removed' do
+      before { stub(remover).call([1]) { [true] } }
+
+      it 'returns true' do
+        expect(sut.clear(picked, [1])).to be true
+      end
+    end
+
+    context 'when a loop is not removed' do
+      before { stub(remover).call([1]) { [false] } }
+
+      it 'returns false' do
+        expect(sut.clear(picked, [1])).to be false
+      end
+    end
+
+    context 'when a loop number is not listed' do
+      before do
+        stub(remover).call([9]) do
+          raise Dude::Loops::Remove::Error, 'loops error: no loop 9'
+        end
+      end
+
+      it 'prints the error and returns false' do
+        expect do
+          expect(sut.clear(picked, [9])).to be false
+        end.to output("loops error: no loop 9\n").to_stderr
+      end
     end
   end
 end

@@ -1,9 +1,13 @@
 require_relative 'block'
+require_relative 'merge'
+require_relative 'riley'
+require_relative 'writer'
 require_relative '../status_line/status_file'
 
 module Dude
   module Local
     class Line
+      PRE_COMPACT = 'PreCompact'
       NEW_CONTEXT = %w[startup clear compact]
 
       def initialize(input, block)
@@ -13,6 +17,7 @@ module Dude
 
       def call
         forget_base if NEW_CONTEXT.include?(@input['source'])
+        return compact if @input['hook_event_name'] == PRE_COMPACT
 
         @block.header
       end
@@ -28,6 +33,23 @@ module Dude
         Dude::StatusLine::StatusFile.save(
           home, status.merge('base' => bases.except(@input['session_id']))
         )
+      end
+
+      def compact
+        path = @block.path
+        return unless path
+
+        merge = Merge.new(@input['transcript_path'])
+        merge.mark if Writer.new(@input, merge, @block).call
+        summary(path)
+      end
+
+      def summary(path)
+        head = "The local at #{path} holds all state."
+        riley = Riley.new(path).line
+        return "#{head} Keep only this path." unless riley
+
+        "#{head} Keep only the riley below and this path.\n#{riley}"
       end
     end
   end

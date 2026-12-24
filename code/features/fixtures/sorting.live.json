@@ -1,0 +1,10 @@
+[
+  {"id": "7f1a2b3c", "name": "heron", "state": "idle", "status": "idle", "pid": 5000, "sessionId": "7f1a2b3c-2000-4000-8000-000000002000", "startedAt": 1796000000000, "cwd": "$HOME/dom/plum  🎳"},
+  {"id": "7f1a2b3d", "name": "Crow", "state": "idle", "status": "idle", "pid": 5001, "sessionId": "7f1a2b3c-2001-4000-8000-000000002001", "startedAt": 1796000000000, "cwd": "$HOME/dom/plum  🎳"},
+  {"id": "7f1a2b3e", "name": "Wren", "state": "idle", "status": "idle", "pid": 5002, "sessionId": "7f1a2b3c-2002-4000-8000-000000002002", "startedAt": 1796000000000, "cwd": "$HOME/dom/plum  🎳"},
+  {"id": "7f1a2b3f", "name": "ant", "state": "idle", "status": "idle", "pid": 5003, "sessionId": "7f1a2b3c-2003-4000-8000-000000002003", "startedAt": 1796000000000, "cwd": "$HOME/dom/plum  🎳"},
+  {"id": "7f1a2b40", "name": "finch", "state": "idle", "status": "idle", "pid": 5004, "sessionId": "7f1a2b3c-2004-4000-8000-000000002004", "startedAt": 1796000000000, "cwd": "$HOME/dom/plum  🎳"},
+  {"id": "7f1a2b41", "name": "finch ⑂ dew", "state": "idle", "status": "idle", "pid": 5005, "sessionId": "7f1a2b3c-2005-4000-8000-000000002005", "startedAt": 1796000000000, "cwd": "$HOME/dom/plum  🎳"},
+  {"id": "7f1a2b42", "name": "fern", "state": "idle", "status": "idle", "pid": 5006, "sessionId": "7f1a2b3c-2006-4000-8000-000000002006", "startedAt": 1796000000000, "cwd": "$HOME/dom/elm  🌳"},
+  {"id": "7f1a2b43", "name": "reed", "state": "idle", "status": "idle", "pid": 5007, "sessionId": "7f1a2b3c-2007-4000-8000-000000002007", "startedAt": 1796000000000, "cwd": "$HOME/dom/elm  🌳"}
+]
