@@ -1,6 +1,13 @@
 module ClaudeBgStub
   SESSION = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d'
 
+  def bg_stub_silent
+    <<~RUBY
+      #!#{RbConfig.ruby}
+      puts 'backgrounded · 1a2b3c4d · silent'
+    RUBY
+  end
+
   def bg_stub
     <<~RUBY
       #!#{RbConfig.ruby}

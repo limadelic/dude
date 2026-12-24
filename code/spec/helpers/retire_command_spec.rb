@@ -259,6 +259,42 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
+    context 'when the launch of the silo comes up' do
+      let(:revival) { Object.new }
+
+      before do
+        stub(wake).call { 'j1' }
+        stub(Dude::Silo::Revive).new { |launches| calls << [:revive, launches] && revival }
+        stub(revival).call { {} }
+      end
+
+      it 'prints it back and exits 0' do
+        expect { sut.restore }.to output("back: otter\n").to_stdout
+        expect(calls).to include([:revive, { 'otter' => 'j1' }])
+      end
+    end
+
+    context 'when the launch of the silo does not come up' do
+      let(:revival) { Object.new }
+
+      before do
+        stub(wake).call { 'j1' }
+        stub(Dude::Silo::Revive).new { |launches| calls << [:revive, launches] && revival }
+        stub(revival).call { { 'otter' => 'no job' } }
+        dont_allow(parked).forget
+      end
+
+      it 'names the silo as failed, keeps its row and exits 1' do
+        expect do
+          expect { sut.restore }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output(
+          "failed: otter: not live after 60 s, state no job\n"
+        ).to_stdout
+      end
+    end
+
     context 'when the dom of the silo is marked' do
       before { stub(registry).doms { {} } }
 

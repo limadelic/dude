@@ -1,7 +1,6 @@
 require_relative '../silo/park'
-require_relative '../silo/revive'
-require_relative '../silo/wake'
 require_relative 'attempt'
+require_relative 'relaunch'
 require_relative 'targets'
 
 module Dude
@@ -17,10 +16,10 @@ module Dude
       end
 
       def on
-        starts = Targets.new(@words, @registry).call.map { |silo| start(silo) }
-        waits = Dude::Silo::Revive.new(launches(starts)).call
-        starts.each { |start| puts line(start, waits) }
-        exit 1 if failed?(starts) || waits.any?
+        targets = Targets.new(@words, @registry).call
+        results = Relaunch.new(targets.map { |silo| launch(silo) }).call
+        results.each { |result| puts line(result) }
+        exit 1 if results.any? { |_name, status, _value| status == :failed }
       end
 
       private
@@ -50,31 +49,13 @@ module Dude
         $stdout.flush
       end
 
-      def start(silo)
-        return [silo.name, :failed, "no session: #{silo.name}"] unless silo.id
+      def launch(silo) = [silo.name, silo.id, folder(silo)]
 
-        job = Dude::Silo::Wake.new(silo.name, silo.id, folder(silo)).call
-        [silo.name, job ? :launched : :on, job]
-      rescue Dude::Silo::Claude::Failed => e
-        [silo.name, :failed, "#{silo.name}: #{e.message}"]
-      end
-
-      def launches(starts)
-        found = starts.select { |_name, status, _job| status == :launched }
-        found.to_h { |name, _status, job| [name, job] }
-      end
-
-      def failed?(starts)
-        starts.any? { |_name, status, _job| status == :failed }
-      end
-
-      def line((name, status, value), waits)
+      def line((name, status, value))
         return "#{name} is on already" if status == :on
-        return "failed: #{value}" if status == :failed
-        return "on: #{name}" unless waits.key?(name)
+        return "on: #{name}" if status == :launched
 
-        limit = Dude::Silo::Revive::LIMIT
-        "failed: #{name}: not live after #{limit} s, state #{waits[name]}"
+        "failed: #{value}"
       end
 
       def caller?(silo) = silo.id == ENV['CLAUDE_CODE_SESSION_ID']

@@ -53,6 +53,10 @@ Then(/^the off\.json has no silo "([^"]+)"$/) do |name|
   raise "#{name} is in off.json" if rows.key?(name)
 end
 
+Given(/^the claude launches do not come up$/) do
+  write_bin('bg.sh', bg_stub_silent, 0o755)
+end
+
 Given(/^the transcript of session "([^"]+)" exists$/) do |id|
   touch_transcript(id)
 end

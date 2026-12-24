@@ -11,12 +11,6 @@ module Dude
         false
       end
 
-      def self.session(name, id, &block)
-        return no_session(name) unless id
-
-        call(name, &block)
-      end
-
       def self.found(name, found)
         found ? true : no_session(name)
       end

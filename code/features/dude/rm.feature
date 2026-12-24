@@ -30,6 +30,16 @@ Feature: Rm takes silos out, and -rm brings them back
       | rm 7f1a2b01 |
       | --bg --name otter --resume 7f1a2b01-1000-4000-8000-000000001000 |
 
+  Scenario: -rm of a silo that does not come up keeps its row and exits 1
+    * > dude silo otter rm
+      | removed: otter |
+      | exit 0 |
+    * the claude launches do not come up
+    * > dude silo otter -rm
+      | failed: otter: not live after 60 s, state no job |
+      | exit 1 |
+    * the off.json has the silo "otter"
+
   Scenario: -rm of a live silo with a parked row launches nothing
     * > dude silo otter rm
       | removed: otter |

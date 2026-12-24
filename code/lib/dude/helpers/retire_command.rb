@@ -1,10 +1,9 @@
 require_relative '../dom/retirement'
 require_relative '../sentence'
 require_relative '../silo/park'
-require_relative '../silo/parked'
 require_relative '../silo/roster'
-require_relative '../silo/wake'
 require_relative 'attempt'
+require_relative 'relaunch'
 require_relative 'selection'
 
 module Dude
@@ -25,7 +24,7 @@ module Dude
         retired = @registry.retired
         targets = pending(retired, every: true)
         unmark_all(targets, retired)
-        run(targets, session: true) { |*target| wake_back(*target, retired) }
+        report(Relaunch.new(launch_targets(targets, retired)).call)
       end
 
       private
@@ -56,10 +55,19 @@ module Dude
         Dude::Silo::Roster.new.restore('silos', name)
       end
 
-      def wake_back(name, id, row, registry)
-        Dude::Silo::Wake.new(name, id, folder(registry, row)).call
-        Dude::Silo::Parked.new.forget(name)
-        puts "back: #{name}"
+      def launch_targets(targets, registry)
+        targets.map { |name, id, row| [name, id, folder(registry, row)] }
+      end
+
+      def report(results)
+        results.each { |result| puts back_line(result) }
+        exit 1 if results.any? { |_name, status, _value| status == :failed }
+      end
+
+      def back_line((name, status, value))
+        return "failed: #{value}" if status == :failed
+
+        "back: #{name}"
       end
 
       def dom_row(registry)
@@ -76,17 +84,11 @@ module Dude
         terms.first if terms.one? && !terms.first.minus?
       end
 
-      def run(targets, session: false)
+      def run(targets)
         results = targets.map do |name, id, row|
-          attempt(name, id, session) { yield name, id, row }
+          Attempt.call(name) { yield name, id, row }
         end
         exit 1 if results.include?(false)
-      end
-
-      def attempt(name, id, session, &block)
-        return Attempt.session(name, id, &block) if session
-
-        Attempt.call(name, &block)
       end
 
       def pending(registry, every: false)

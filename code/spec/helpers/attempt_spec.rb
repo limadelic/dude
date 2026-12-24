@@ -35,32 +35,4 @@ describe Dude::Helpers::Attempt do
     end.to output("failed: otter: no room\n").to_stdout
     expect(result).to eq(false)
   end
-
-  describe '.session' do
-    it 'runs the block and returns true when the silo has an id' do
-      ran = false
-      expect(sut.session('otter', 's1') { ran = true }).to eq(true)
-      expect(ran).to eq(true)
-    end
-
-    it 'prints no session, skips the block and returns false without an id' do
-      ran = false
-      result = nil
-      expect { result = sut.session('otter', nil) { ran = true } }.to output(
-        "failed: no session: otter\n"
-      ).to_stdout
-      expect(result).to eq(false)
-      expect(ran).to eq(false)
-    end
-
-    it 'prints the failure and returns false when the block fails' do
-      result = nil
-      expect do
-        result = sut.session('otter', 's1') do
-          raise Dude::Silo::Claude::Failed, 'no room'
-        end
-      end.to output("failed: otter: no room\n").to_stdout
-      expect(result).to eq(false)
-    end
-  end
 end
