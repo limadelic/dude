@@ -21,3 +21,32 @@ Given(
   put_claude_job('all.json', row, true)
   put_claude_job('live.json', row, live)
 end
+
+Given(
+  /^the claude job "([^"]+)" runs in the folder "([^"]+)"$/
+) do |id, folder|
+  %w[all.json live.json].each do |file|
+    path = File.join(@bin, file)
+    rows = JSON.parse(File.read(path)).map do |job|
+      job['id'] == id ? job.merge('cwd' => folder) : job
+    end
+    File.write(path, JSON.generate(rows))
+  end
+end
+
+Given(
+  /^the parked silo "([^"]+)" in folder "([^"]+)" with id "([^"]+)"$/
+) do |name, folder, id|
+  path = File.join(@home, '.claude', 'dude', 'off.json')
+  FileUtils.mkdir_p(File.dirname(path))
+  File.write(path, JSON.generate(name => { 'id' => id, 'cwd' => folder }))
+end
+
+Then(/^the off\.json has the silo "([^"]+)"$/) do |name|
+  path = File.join(@home, '.claude', 'dude', 'off.json')
+  raise "no #{name} in off.json" unless JSON.parse(File.read(path)).key?(name)
+end
+
+Given(/^the transcript of session "([^"]+)" exists$/) do |id|
+  touch_transcript(id)
+end

@@ -8,11 +8,20 @@ module Dude
       UNSET = { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
 
       def self.run(*arguments, chdir: '.')
+        check_folder(chdir)
         out, status = Open3.capture2e(UNSET, 'claude', *arguments, chdir: chdir)
-        out.force_encoding(Encoding::UTF_8)
-        status.success? ? out : raise(Failed, last_line(out))
+        result(out, status)
       rescue Errno::ENOENT
         raise Missing
+      end
+
+      def self.result(out, status)
+        out.force_encoding(Encoding::UTF_8)
+        status.success? ? out : raise(Failed, last_line(out))
+      end
+
+      def self.check_folder(chdir)
+        raise Failed, "no folder #{chdir}" if chdir && !Dir.exist?(chdir)
       end
 
       def self.last_line(out)

@@ -111,6 +111,7 @@ Given(
   path = File.join(@home, '.claude', 'dude', 'off.json')
   FileUtils.mkdir_p(File.dirname(path))
   File.write(path, JSON.generate(name => { 'id' => id, 'cwd' => @home }))
+  touch_transcript(id)
 end
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do

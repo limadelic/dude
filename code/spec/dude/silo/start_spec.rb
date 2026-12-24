@@ -45,6 +45,7 @@ describe Dude::Silo::Start do
 
   before do
     stub(Dir).home { user }
+    stub(Dir).exist? { true }
     stub(status).success? { ok }
     FileUtils.mkdir_p(File.dirname(state))
     File.write(state, state_text)

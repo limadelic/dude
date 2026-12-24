@@ -27,6 +27,7 @@ module DudeGrammar
   def copy_fixture(name)
     dir = File.join(FIXTURES, name)
     FileUtils.cp_r(File.join(dir, '.'), @home) if File.directory?(dir)
+    write_transcripts(name)
   end
 
   def write_zshrc(folders = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')])

@@ -17,7 +17,10 @@ describe Dude::Silo::Claude do
   let(:status) { Object.new }
   let(:out) { "stopped 1a2b3c4d\n" }
 
+  let(:exists) { true }
+
   before do
+    stub(Dir).exist? { exists }
     stub(status).success? { ok }
     stub(Open3).capture2e(unset, 'claude', *arguments, chdir: folder) do
       [out, status]
@@ -48,6 +51,16 @@ describe Dude::Silo::Claude do
     it 'returns the output as UTF-8' do
       result = sut.run(*arguments, chdir: folder)
       expect(result.encoding).to eq Encoding::UTF_8
+    end
+  end
+
+  context 'when the folder does not exist' do
+    let(:exists) { false }
+
+    it 'raises that the folder is gone and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.run(*arguments, chdir: folder) }
+        .to raise_error(sut::Failed, "no folder #{folder}")
     end
   end
 

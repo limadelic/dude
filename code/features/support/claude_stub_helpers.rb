@@ -43,6 +43,34 @@ module ClaudeStubHelpers
     File.chmod(mode, path)
   end
 
+  def write_transcripts(name)
+    fixture_ids(name).each { |id| touch_transcript(id) }
+  end
+
+  def touch_transcript(id)
+    dir = File.join(@home, '.claude', 'projects', 'fixture')
+    FileUtils.mkdir_p(dir)
+    FileUtils.touch(File.join(dir, "#{id}.jsonl"))
+  end
+
+  def fixture_ids(name)
+    %w[agents live].flat_map { |kind| job_ids(name, kind) } + silo_ids
+  end
+
+  def job_ids(name, kind)
+    JSON.parse(fixture_json(name, kind) || '[]').flat_map do |row|
+      row.values_at('sessionId', 'id').compact
+    end
+  end
+
+  def silo_ids
+    files = Dir.glob(File.join(@home, '**', 'silos.json'), File::FNM_DOTMATCH)
+    files.flat_map do |path|
+      rows = JSON.parse(File.read(path)).fetch('silos', {}).values
+      rows.map { |row| row['id'] }.compact
+    end
+  end
+
   def fixture_json(name, kind)
     path = File.join(DudeGrammar::FIXTURES, "#{name}.#{kind}.json")
     File.read(path) if File.exist?(path)

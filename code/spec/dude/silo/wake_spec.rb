@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/wake'
+require_relative '../../../lib/dude/silo/transcript_file'
 
 describe Dude::Silo::Wake do
   include RR::DSL
@@ -25,8 +26,14 @@ describe Dude::Silo::Wake do
   let(:ok) { true }
   let(:status) { Object.new }
   let(:out) { "backgrounded · #{job} · robin\n" }
+  let(:gone) { [] }
+  let(:transcript) { Object.new }
+  let(:transcript_ok) { true }
 
   before do
+    stub(Dir).exist? { |path| !gone.include?(path) }
+    stub(Dude::Silo::TranscriptFile).new(session) { transcript }
+    stub(transcript).exist? { transcript_ok }
     stub(Open3).capture2('claude', 'agents', '--json') do
       [JSON.generate(live), status]
     end
@@ -58,6 +65,49 @@ describe Dude::Silo::Wake do
       dont_allow(Open3).capture2e
       expect { sut.call }
         .to raise_error(Dude::Silo::Claude::Failed, 'no folder')
+    end
+  end
+
+  context 'when the folder is gone' do
+    let(:gone) { [folder] }
+
+    it 'raises that the folder is gone and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, "no folder #{folder}")
+    end
+  end
+
+  context 'when the session has no transcript' do
+    let(:transcript_ok) { false }
+
+    it 'raises that there is no transcript and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, "no transcript #{session}")
+    end
+  end
+
+  context 'when the job folder of a stopped session is gone' do
+    let(:all) { [row] }
+    let(:gone) { [cwd] }
+
+    it 'raises that the job folder is gone and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, "no folder #{cwd}")
+    end
+  end
+
+  context 'when a stopped session with a job has no transcript' do
+    let(:all) { [row] }
+    let(:transcript_ok) { false }
+
+    it 'respawns it anyway' do
+      mock(Open3).capture2e(unset, 'claude', 'respawn', job, chdir: cwd) do
+        [out, status]
+      end
+      sut.call
     end
   end
 

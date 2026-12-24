@@ -1,3 +1,5 @@
+require_relative 'transcript_file'
+
 module Dude
   module Silo
     class TranscriptWait
@@ -18,7 +20,7 @@ module Dude
       private
 
       def found?
-        Dir.glob("#{Dir.home}/.claude/projects/*/#{@id}.jsonl").any?
+        TranscriptFile.new(@id).exist?
       end
     end
   end

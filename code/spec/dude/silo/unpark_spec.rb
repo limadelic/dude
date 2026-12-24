@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/unpark'
+require_relative '../../../lib/dude/silo/transcript_file'
 require 'fileutils'
 
 describe Dude::Silo::Unpark do
@@ -21,8 +22,14 @@ describe Dude::Silo::Unpark do
   let(:ok) { true }
   let(:out) { "backgrounded · 1a2b3c4d · robin\n" }
   let(:files) { {} }
+  let(:exists) { true }
+  let(:transcript) { Object.new }
+  let(:transcript_ok) { true }
 
   before do
+    stub(Dir).exist? { exists }
+    stub(Dude::Silo::TranscriptFile).new(session) { transcript }
+    stub(transcript).exist? { transcript_ok }
     stub(File).exist?(path) { files.key?(path) }
     stub(JSON).load_file(path) { JSON.parse(files.fetch(path)) }
     stub(FileUtils).mkdir_p
@@ -53,6 +60,28 @@ describe Dude::Silo::Unpark do
     it 'raises the last line and keeps the row' do
       expect { sut.call }
         .to raise_error(Dude::Silo::Claude::Failed, 'no room')
+      expect(parked.read).to eq(rows)
+    end
+  end
+
+  context 'when the session has no transcript' do
+    let(:transcript_ok) { false }
+
+    it 'raises that there is no transcript and keeps the row' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, "no transcript #{session}")
+      expect(parked.read).to eq(rows)
+    end
+  end
+
+  context 'when the folder of the row is gone' do
+    let(:exists) { false }
+
+    it 'raises that there is no folder and keeps the row' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, "no folder #{cwd}")
       expect(parked.read).to eq(rows)
     end
   end

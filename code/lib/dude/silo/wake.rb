@@ -1,5 +1,6 @@
 require_relative 'claude'
 require_relative 'parked'
+require_relative 'transcript_file'
 require_relative 'unpark'
 require_relative '../loops/agents'
 
@@ -56,7 +57,14 @@ module Dude
         raise Claude::Failed, 'no folder' unless @folder
 
         folder = File.expand_path(@folder)
+        check_transcript
         Claude.run('--bg', '--resume', @session, chdir: folder)
+      end
+
+      def check_transcript
+        return if TranscriptFile.new(@session).exist?
+
+        raise Claude::Failed, "no transcript #{@session}"
       end
 
       def agents = Loops::Agents.new
