@@ -13,8 +13,12 @@ describe Dude::Bar do
   let(:bin) { '/opt/tools/dude' }
   let(:command) { '/opt/tools/dude status_line' }
   let(:path) { File.join(@dir, 'settings.json') }
-  let(:sut) { described_class.new(bin: bin, path: path) }
+  let(:bar_path) { File.join(@dir, 'dude', 'bar.json') }
+  let(:pieces) { Dude::BarState.new(bar_path) }
+  let(:sut) { described_class.new(bin: bin, path: path, pieces: pieces) }
   let(:ours) { { 'type' => 'command', 'command' => command, 'padding' => 0 } }
+
+  before { FileUtils.mkdir_p(File.dirname(bar_path)) }
 
   def settings(data)
     File.write(path, JSON.generate(data))
@@ -24,13 +28,103 @@ describe Dude::Bar do
     JSON.parse(File.read(path))
   end
 
-  it 'prints usage and exits 1 for any words but on or off' do
-    expect { sut.run(['sort']) }
-      .to raise_error(SystemExit, 'Usage: dude bar on|off')
+  def read_bar
+    JSON.parse(File.read(bar_path))
   end
 
-  it 'prints usage and exits 1 for no words' do
-    expect { sut.run([]) }.to raise_error(SystemExit, 'Usage: dude bar on|off')
+  it 'prints usage and exits 1 for a word that is not a switch or a piece' do
+    expect { sut.run(['sort']) }
+      .to raise_error(SystemExit, 'Usage: dude bar [on|off|PIECE on|off]')
+  end
+
+  it 'prints usage and exits 1 for a piece without a switch' do
+    expect { sut.run(%w[models]) }
+      .to raise_error(SystemExit, 'Usage: dude bar [on|off|PIECE on|off]')
+  end
+
+  context 'with no words' do
+    it 'lists the bar and each piece in order, all on' do
+      expect { sut.run([]) }.to output(<<~OUT).to_stdout
+        bar off
+        context on
+        pomo on
+        usage on
+        models on
+        account on
+      OUT
+    end
+
+    it 'says bar on with our status line' do
+      settings('statusLine' => ours)
+      expect { sut.run([]) }.to output(/\Abar on\n/).to_stdout
+    end
+
+    it 'says bar off with another status line' do
+      settings('statusLine' => { 'type' => 'command', 'command' => 'x' })
+      expect { sut.run([]) }.to output(/\Abar off\n/).to_stdout
+    end
+
+    it 'shows the pieces that are off' do
+      File.write(bar_path, JSON.generate('pieces' => { 'models' => false }))
+      expect { sut.run([]) }.to output(/^models off$/).to_stdout
+    end
+
+    it 'exits 1 with a settings file that is not valid JSON' do
+      File.write(path, '{ "theme": ')
+      expect { sut.run([]) }
+        .to raise_error(SystemExit, 'settings.json is not valid JSON')
+    end
+
+    it 'changes no file' do
+      expect { sut.run([]) }.to output(/bar off/).to_stdout
+      expect(File.exist?(path)).to be(false)
+      expect(File.exist?(bar_path)).to be(false)
+    end
+  end
+
+  describe 'PIECE on|off' do
+    it 'prints the piece off and writes it to bar.json' do
+      expect { sut.run(%w[models off]) }.to output("models is off\n").to_stdout
+      expect(read_bar).to eq('pieces' => { 'models' => false })
+    end
+
+    it 'prints the same line again and changes nothing' do
+      sut.run(%w[models off])
+      expect { sut.run(%w[models off]) }.to output("models is off\n").to_stdout
+      expect(read_bar).to eq('pieces' => { 'models' => false })
+    end
+
+    it 'takes the piece back to on and removes the file' do
+      sut.run(%w[models off])
+      expect { sut.run(%w[models on]) }.to output("models is on\n").to_stdout
+      expect(File.exist?(bar_path)).to be(false)
+    end
+
+    it 'exits 1 with no change for a name that is no piece' do
+      expect { sut.run(%w[nope off]) }
+        .to raise_error(SystemExit, 'no piece named nope')
+      expect(File.exist?(bar_path)).to be(false)
+    end
+
+    it 'exits 1 and changes nothing with a bar.json that is not valid JSON' do
+      File.write(bar_path, '{ "pieces":')
+      expect { sut.run(%w[models off]) }
+        .to raise_error(SystemExit, 'bar.json is not valid JSON')
+      expect(File.read(bar_path)).to eq('{ "pieces":')
+    end
+
+    it 'changes no bar.json on bar on or bar off' do
+      sut.run(%w[models off])
+      sut.run(['on'])
+      sut.run(['off'])
+      expect(read_bar).to eq('pieces' => { 'models' => false })
+    end
+
+    it 'changes no settings.json' do
+      settings('theme' => 'dark')
+      sut.run(%w[models off])
+      expect(read_settings).to eq('theme' => 'dark')
+    end
   end
 
   context 'with no settings file' do

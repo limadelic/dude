@@ -3,6 +3,7 @@ require_relative 'format'
 require_relative 'context_base'
 require_relative 'context_percentage'
 require_relative 'section_builder'
+require_relative '../bar_state'
 
 module Dude
   module StatusLine
@@ -41,7 +42,7 @@ module Dude
         SectionBuilder.new(
           @session, @activity,
           context_percentage, base_pct
-        ).build.compact.join(' ')
+        ).build(BarState.new.enabled).compact.join(' ')
       end
     end
   end

@@ -268,16 +268,146 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       }
       """
 
-  Scenario: Any other words print the usage and exit 1
-    * > dude bar sort
-      | Usage: dude bar on\|off | |
+  Scenario: A piece that is off is not in the status line and on again it is
+    * > dude bar context off
+    * the screen shows
+      """
+      context is off
+      """
+    * the exit is 0
+    * the status line runs
+    * the bar line has no "🧠"
+    * > dude bar context on
+    * the screen shows
+      """
+      context is on
+      """
+    * the status line runs
+    * the bar line has "🧠"
+
+  Scenario: A piece off writes the bar file and on again removes it
+    * > dude bar models off
+    * the screen shows
+      """
+      models is off
+      """
+    * the exit is 0
+    * the bar file holds
+      """
+      {
+        "pieces": {
+          "models": false
+        }
+      }
+      """
+    * > dude bar models on
+    * the screen shows
+      """
+      models is on
+      """
+    * the exit is 0
+    * these files are in the home
+      | (.claude/dude/bar.json) |
+
+  Scenario: An unknown piece name changes nothing and exits 1
+    * > dude bar nope on
+      | no piece named nope | |
       | exit 1 | |
     * these files are in the home
-      | (.claude/settings.json) |
+      | (.claude/dude/bar.json) |
 
-  Scenario: No words print the usage and exit 1
+  Scenario: All pieces off make an empty status line
+    * the bar file is
+      """
+      {
+        "pieces": {
+          "context": false,
+          "pomo": false,
+          "usage": false,
+          "models": false,
+          "account": false
+        }
+      }
+      """
+    * the status line runs
+    * the bar line is empty
+    * the exit is 0
+
+  Scenario: A broken bar.json shows the default status line and a switch says so
+    * the bar file is
+      """
+      { "pieces":
+      """
+    * the bar file is remembered
+    * the status line runs
+    * the bar line has "🧠"
+    * the exit is 0
+    * > dude bar context off
+      | bar.json is not valid JSON | |
+      | exit 1 | |
+    * the bar file is unchanged
+
+  Scenario: Bare bar with our status line lists the bar on and each piece on
+    * the settings.json is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE status_line",
+          "padding": 0
+        }
+      }
+      """
     * > dude bar
-      | Usage: dude bar on\|off | |
+    * the screen shows
+      """
+      bar on
+      context on
+      pomo on
+      usage on
+      models on
+      account on
+      """
+    * the exit is 0
+
+  Scenario: Bare bar with no settings lists the bar off and each piece on
+    * > dude bar
+    * the screen shows
+      """
+      bar off
+      context on
+      pomo on
+      usage on
+      models on
+      account on
+      """
+    * the exit is 0
+
+  Scenario: Bare bar with another status line lists the bar off
+    * the settings.json is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "/usr/local/bin/other status_line"
+        }
+      }
+      """
+    * > dude bar
+    * the screen shows
+      """
+      bar off
+      context on
+      pomo on
+      usage on
+      models on
+      account on
+      """
+    * the exit is 0
+
+  Scenario: Any other words print the usage and exit 1
+    * > dude bar sort
+      | Usage: dude bar [on\|off\|PIECE on\|off] | |
       | exit 1 | |
     * these files are in the home
       | (.claude/settings.json) |

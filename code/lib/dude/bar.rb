@@ -1,26 +1,45 @@
 require_relative 'local/session'
 require_relative 'settings_file'
+require_relative 'bar_state'
 
 module Dude
   class Bar
-    USAGE = 'Usage: dude bar on|off'
+    USAGE = 'Usage: dude bar [on|off|PIECE on|off]'
+    SWITCHES = %w[on off].freeze
 
     def initialize(
       bin: File.expand_path($PROGRAM_NAME),
-      path: File.join(Local::Session.home, 'settings.json')
+      path: File.join(Local::Session.home, 'settings.json'),
+      pieces: BarState.new
     )
       @bin = bin
       @file = SettingsFile.new(path)
+      @pieces = pieces
     end
 
     def run(words)
       return on if words == ['on']
       return off if words == ['off']
+      return list if words.empty?
+      return piece(*words) if words.size == 2 && SWITCHES.include?(words[1])
 
       abort(USAGE)
     end
 
     private
+
+    def list
+      puts "bar #{ours?(read['statusLine']) ? 'on' : 'off'}"
+      @pieces.states.each { |name, on| puts "#{name} #{on ? 'on' : 'off'}" }
+    end
+
+    def piece(name, word)
+      return abort("no piece named #{name}") unless @pieces.names.include?(name)
+      return abort('bar.json is not valid JSON') unless @pieces.valid?
+
+      @pieces.set(name, word == 'on')
+      puts "#{name} is #{word}"
+    end
 
     def on
       add(read)
