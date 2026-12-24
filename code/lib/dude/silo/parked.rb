@@ -6,6 +6,7 @@ module Dude
   module Silo
     class Parked
       DEFAULT_PATH = '~/.claude/dude/off.json'
+      PATH_KEYS = %w[cwd label originCwd].freeze
 
       def initialize(path = nil)
         @path = path || File.expand_path(DEFAULT_PATH)
@@ -46,10 +47,25 @@ module Dude
       end
 
       def renamed_row(row, new, homes, agents)
+        row = moved_paths(row, homes)
         return row unless row.key?('flags')
 
         flags = RenamedFlags.new(new, homes, agents).call(row['flags'])
         row.merge('flags' => flags)
+      end
+
+      def moved_paths(row, homes)
+        paths = row.slice(*PATH_KEYS)
+        row.merge(paths.transform_values { |path| moved(path, homes) })
+      end
+
+      def moved(path, homes)
+        from, to = homes.find { |home, _| inside?(path, home) }
+        from ? to + path.delete_prefix(from) : path
+      end
+
+      def inside?(path, home)
+        path.is_a?(String) && (path == home || path.start_with?("#{home}/"))
       end
 
       def write(data)

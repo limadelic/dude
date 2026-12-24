@@ -95,10 +95,48 @@ describe Dude::Silo::Parked do
 
     before { files[path] = JSON.generate('fig' => fig, 'oak' => oak) }
 
-    it 'changes the key of the renamed row and keeps its id and cwd' do
-      sut.rename({ 'fig' => 'wren' }, {}, {})
+    it 'changes the key of the renamed row and keeps a cwd out of the home' do
+      sut.rename({ 'fig' => 'wren' }, homes, {})
 
       expect(sut.read).to eq('wren' => fig, 'oak' => oak)
+    end
+
+    context 'with a cwd in the moved home' do
+      let(:fig) { { 'id' => 'f1', 'cwd' => home } }
+
+      it 'gives the row the new home as its cwd' do
+        sut.rename({ 'fig' => 'wren' }, homes, {})
+
+        expect(sut.read['wren']).to eq('id' => 'f1', 'cwd' => target)
+      end
+    end
+
+    context 'with a label and an origin' do
+      let(:fig) do
+        {
+          'id' => 'f1', 'cwd' => home, 'label' => "#{home}/work",
+          'originCwd' => '/made/origin  🎳'
+        }
+      end
+
+      it 'moves the label in the home and keeps the origin out of it' do
+        sut.rename({ 'fig' => 'wren' }, homes, {})
+
+        expect(sut.read['wren']).to eq(
+          'id' => 'f1', 'cwd' => target, 'label' => "#{target}/work",
+          'originCwd' => '/made/origin  🎳'
+        )
+      end
+    end
+
+    context 'with a display label that is not a path' do
+      let(:fig) { { 'id' => 'f1', 'cwd' => home, 'label' => '/made/label  🎳' } }
+
+      it 'keeps the display label' do
+        sut.rename({ 'fig' => 'wren' }, homes, {})
+
+        expect(sut.read['wren']['label']).to eq('/made/label  🎳')
+      end
     end
 
     context 'with a row that has flags' do
