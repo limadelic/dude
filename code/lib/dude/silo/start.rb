@@ -1,5 +1,6 @@
 require 'json'
 require_relative 'claude'
+require_relative 'job_id'
 
 module Dude
   module Silo
@@ -16,14 +17,10 @@ module Dude
       end
 
       def call
-        session(job(Claude.run(*command, chdir: @folder)))
+        session(JobId.parse(Claude.run(*command, chdir: @folder)))
       end
 
       private
-
-      def job(out)
-        out[/backgrounded\W+(\h+)/, 1]
-      end
 
       def command
         [

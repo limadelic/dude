@@ -1,4 +1,5 @@
 require_relative 'claude'
+require_relative 'job_id'
 require_relative 'parked'
 require_relative 'transcript_file'
 require_relative 'unpark'
@@ -19,9 +20,8 @@ module Dude
 
         row = stopped
         return respawn(row) if row
-        return true if Unpark.new(@name, @parked).call
 
-        resume
+        Unpark.new(@name, @parked).call || resume
       end
 
       private
@@ -49,8 +49,7 @@ module Dude
 
       def respawn(row)
         Claude.run('respawn', row['id'], chdir: row['cwd'])
-        @parked.delete(@name) if @parked.read.key?(@name)
-        true
+        row['id']
       end
 
       def resume
@@ -58,7 +57,7 @@ module Dude
 
         folder = File.expand_path(@folder)
         check_transcript
-        Claude.run('--bg', '--resume', @session, chdir: folder)
+        JobId.launch('--bg', '--resume', @session, chdir: folder)
       end
 
       def check_transcript

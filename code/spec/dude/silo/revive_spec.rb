@@ -1,0 +1,88 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/silo/revive'
+
+describe Dude::Silo::Revive do
+  include RR::DSL
+
+  let(:sut) do
+    described_class.new(
+      launches, parked: parked, agents: agents, clock: clock, sleeper: sleeper
+    )
+  end
+  let(:launches) { { 'robin' => job } }
+  let(:job) { '1a2b3c4d' }
+  let(:parked) { Object.new }
+  let(:agents) { Object.new }
+  let(:now) { [0.0] }
+  let(:clock) { -> { now.first } }
+  let(:sleeper) { ->(step) { now[0] += step } }
+  let(:looks) { [] }
+  let(:live_look) { 3 }
+  let(:all_rows) { [{ 'id' => job, 'state' => 'idle' }] }
+
+  before do
+    stub(parked).forget
+    stub(agents).rows do |*flags|
+      next all_rows if flags.any?
+
+      looks << true
+      looks.size >= live_look ? [{ 'id' => job, 'pid' => 4242 }] : []
+    end
+  end
+
+  context 'when the session comes up at the third look' do
+    it 'forgets the parked row and returns nothing' do
+      mock(parked).forget('robin')
+      expect(sut.call).to eq({})
+      expect(looks.size).to eq(3)
+    end
+  end
+
+  context 'when the session never comes up' do
+    let(:live_look) { Float::INFINITY }
+
+    it 'returns its state after 60 s and keeps the parked row' do
+      dont_allow(parked).forget
+      expect(sut.call).to eq({ 'robin' => 'idle' })
+      expect(now.first).to eq(60.0)
+      expect(looks.size).to eq(121)
+    end
+
+    context 'when the job has no row' do
+      let(:all_rows) { [] }
+
+      it 'returns no job as the state' do
+        expect(sut.call).to eq({ 'robin' => 'no job' })
+      end
+    end
+  end
+
+  context 'when two sessions are launched and neither comes up' do
+    let(:live_look) { Float::INFINITY }
+    let(:launches) { { 'robin' => job, 'wren' => '5e6f7a8b' } }
+
+    it 'waits one budget of 60 s for both' do
+      expect(sut.call).to eq({ 'robin' => 'idle', 'wren' => 'no job' })
+      expect(looks.size).to eq(121)
+    end
+  end
+
+  context 'when no clock or sleep is given' do
+    let(:sut) { described_class.new(launches, parked: parked, agents: agents) }
+    let(:live_look) { 1 }
+
+    it 'uses the real clock and returns at the first live look' do
+      expect(sut.call).to eq({})
+      expect(looks.size).to eq(1)
+    end
+  end
+
+  context 'when nothing is launched' do
+    let(:launches) { {} }
+
+    it 'looks at nothing and returns nothing' do
+      dont_allow(agents).rows
+      expect(sut.call).to eq({})
+    end
+  end
+end

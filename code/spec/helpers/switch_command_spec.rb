@@ -9,12 +9,14 @@ describe Dude::Helpers::SwitchCommand do
   let(:registry) { Object.new }
   let(:targets) { Object.new }
   let(:wake) { Object.new }
+  let(:revival) { Object.new }
   let(:failing) { Object.new }
   let(:caller_id) { nil }
   let(:silos) { [Dude::Helpers::MoveTarget.new('otter', 's1', 'plum')] }
   let(:doms) { { 'plum' => { 'path' => '/fixture/plum' } } }
   let(:stopped) { "stopped\n" }
-  let(:woken) { "backgrounded\n" }
+  let(:woken) { 'job1' }
+  let(:revived) { {} }
   let(:calls) { [] }
 
   before do
@@ -33,6 +35,11 @@ describe Dude::Helpers::SwitchCommand do
     end
     stub(Dude::Silo::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call { woken }
+    stub(Dude::Silo::Revive).new do |launches|
+      calls << [:revive, launches]
+      revival
+    end
+    stub(revival).call { revived }
   end
 
   describe '#off' do
@@ -129,16 +136,33 @@ describe Dude::Helpers::SwitchCommand do
   describe '#on' do
     let(:words) { %w[silo otter on] }
 
-    it 'wakes the silo in the folder of its dom and prints it' do
+    it 'wakes the silo in the folder of its dom, waits for it and prints it' do
       expect { sut.on }.to output("on: otter\n").to_stdout
-      expect(calls).to eq([[:wake, 's1', '/fixture/plum']])
+      expect(calls).to eq(
+        [[:wake, 's1', '/fixture/plum'], [:revive, { 'otter' => 'job1' }]]
+      )
     end
 
     context 'when the silo is live' do
-      let(:woken) { nil }
+      let(:woken) { false }
 
-      it 'says it is on already' do
+      it 'says it is on already and waits for nothing' do
         expect { sut.on }.to output("otter is on already\n").to_stdout
+        expect(calls).to eq([[:wake, 's1', '/fixture/plum'], [:revive, {}]])
+      end
+    end
+
+    context 'when the silo does not come up in time' do
+      let(:revived) { { 'otter' => 'idle' } }
+
+      it 'prints the state of the silo and exits 1' do
+        expect do
+          expect { sut.on }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output(
+          "failed: otter: not live after 60 s, state idle\n"
+        ).to_stdout
       end
     end
 
@@ -151,7 +175,7 @@ describe Dude::Helpers::SwitchCommand do
             expect(error.status).to eq(1)
           end
         end.to output("failed: no session: otter\n").to_stdout
-        expect(calls).to be_empty
+        expect(calls).to eq([[:revive, {}]])
       end
     end
 
@@ -185,12 +209,13 @@ describe Dude::Helpers::SwitchCommand do
         stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
       end
 
-      it 'prints the failure, wakes the others and exits 1' do
+      it 'prints the failure, waits for the others and exits 1' do
         expect do
           expect { sut.on }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         end.to output("failed: gull: no room\non: otter\n").to_stdout
+        expect(calls).to include([:revive, { 'otter' => 'job1' }])
       end
     end
   end

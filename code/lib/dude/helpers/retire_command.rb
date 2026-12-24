@@ -1,6 +1,7 @@
 require_relative '../dom/retirement'
 require_relative '../sentence'
 require_relative '../silo/park'
+require_relative '../silo/parked'
 require_relative '../silo/roster'
 require_relative '../silo/unpark'
 require_relative '../silo/wake'
@@ -59,6 +60,7 @@ module Dude
       def wake_back(name, id, row, registry)
         Dude::Silo::Unpark.new(name).call ||
           Dude::Silo::Wake.new(name, id, folder(registry, row)).call
+        Dude::Silo::Parked.new.forget(name)
         puts "back: #{name}"
       end
 

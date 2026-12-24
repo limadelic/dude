@@ -24,6 +24,10 @@ module Dude
         write(read.except(name))
       end
 
+      def forget(name)
+        delete(name) if read.key?(name)
+      end
+
       def rename(names, homes, agents)
         return unless File.exist?(@path)
 

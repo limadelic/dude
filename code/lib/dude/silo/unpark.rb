@@ -1,4 +1,5 @@
 require_relative 'claude'
+require_relative 'job_id'
 require_relative 'parked'
 require_relative 'transcript_file'
 
@@ -15,15 +16,13 @@ module Dude
         return unless row
 
         resume(row)
-        @parked.delete(@name)
-        true
       end
 
       private
 
       def resume(row)
         check_transcript(row['id'])
-        Claude.run(
+        JobId.launch(
           '--bg', '--name', @name, '--resume', row['id'],
           *row.fetch('flags', []), chdir: row['cwd']
         )

@@ -12,6 +12,7 @@ describe Dude::Helpers::RetireCommand do
   let(:writer) { Object.new }
   let(:park) { Object.new }
   let(:unpark) { Object.new }
+  let(:parked) { Object.new }
   let(:unparked) { nil }
   let(:wake) { Object.new }
   let(:names) { ['otter'] }
@@ -44,6 +45,8 @@ describe Dude::Helpers::RetireCommand do
     stub(unpark).call { unparked }
     stub(Dude::Silo::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call
+    stub(Dude::Silo::Parked).new { parked }
+    stub(parked).forget
   end
 
   describe '#remove' do

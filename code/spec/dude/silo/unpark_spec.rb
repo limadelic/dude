@@ -48,9 +48,18 @@ describe Dude::Silo::Unpark do
     sut.call
   end
 
-  it 'deletes the row and returns true' do
-    expect(sut.call).to be true
-    expect(parked.read).to eq({})
+  it 'keeps the row until the caller forgets it and returns the job id' do
+    expect(sut.call).to eq('1a2b3c4d')
+    expect(parked.read).to eq(rows)
+  end
+
+  context 'when claude prints no job id' do
+    let(:out) { "no job\n" }
+
+    it 'raises that claude gave no job id' do
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, 'claude gave no job id')
+    end
   end
 
   context 'when claude fails' do

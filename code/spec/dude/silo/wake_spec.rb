@@ -126,11 +126,26 @@ describe Dude::Silo::Wake do
   context 'when the session is stopped with a job' do
     let(:all) { [row] }
 
-    it 'respawns the job in its own folder' do
+    it 'respawns the job in its own folder and returns the job id' do
       mock(Open3).capture2e(unset, 'claude', 'respawn', job, chdir: cwd) do
         [out, status]
       end
-      sut.call
+      expect(sut.call).to eq(job)
+    end
+  end
+
+  context 'when the session is not live and resumes' do
+    it 'returns the job id that claude printed' do
+      expect(sut.call).to eq(job)
+    end
+  end
+
+  context 'when claude prints no job id on resume' do
+    let(:out) { "no job\n" }
+
+    it 'raises that claude gave no job id' do
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Failed, 'claude gave no job id')
     end
   end
 

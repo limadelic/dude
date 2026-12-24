@@ -82,7 +82,7 @@ module ClaudeStubHelpers
       #!/bin/sh
       case "$*" in
         "agents --all --json") '#{live}' '#{File.join(@bin, 'all.json')}' ;;
-        "agents --json") '#{live}' '#{File.join(@bin, 'live.json')}' ;;
+        "agents --json") '#{live}' '#{File.join(@bin, 'live.json')}' live ;;
         "stop "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'stop.rb')}' "$@" ;;
         "rm "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'rm.rb')}' "$@" ;;
         "respawn "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'respawn.rb')}' "$@" ;;
@@ -104,6 +104,7 @@ module ClaudeStubHelpers
         sid = row['sessionId']
         job = sid && jobs.find { |j| j['sessionId'] == sid }
         row['name'] = job['name'] if job && job['name']
+        row['pid'] ||= 4242 if ARGV[1]
       end
       puts JSON.generate(rows)
     RB

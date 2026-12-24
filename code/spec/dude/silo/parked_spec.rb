@@ -61,6 +61,22 @@ describe Dude::Silo::Parked do
     end
   end
 
+  describe '#forget' do
+    it 'deletes the row when the file has it' do
+      files[path] = JSON.generate('fig' => fig, 'oak' => oak)
+
+      sut.forget('fig')
+      expect(sut.read).to eq('oak' => oak)
+    end
+
+    it 'writes nothing when the row is not there' do
+      files[path] = JSON.generate('oak' => oak)
+      dont_allow(File).write
+
+      sut.forget('fig')
+    end
+  end
+
   describe '#delete' do
     before { files[path] = JSON.generate('fig' => fig, 'oak' => oak) }
 
