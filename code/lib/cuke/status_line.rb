@@ -5,6 +5,7 @@ module Cuke
     end
 
     POLLS = %w[Dudes]
+    SESSION_ID = 'cuke-session'
 
     def self.verify(section_name, expected, color)
       if POLLS.include?(section_name)
@@ -15,7 +16,9 @@ module Cuke
     end
 
     def self.snap(section_name, expected, color)
-      output = world.dude('status_line', stdin: world.status_json).strip
+      output = world.dude(
+        'status_line', stdin: world.status_json, chdir: world.status_dir
+      ).strip
       check(Cuke::StatusLineResult.new(output)[section_name], expected, color)
     end
 
@@ -40,7 +43,7 @@ module Cuke
     end
 
     def self.fetch_and_check(section_name, expected, color)
-      output = world.dude('status_line').strip
+      output = world.dude('status_line', chdir: world.status_dir).strip
       check(Cuke::StatusLineResult.new(output)[section_name], expected, color)
       true
     end
@@ -63,8 +66,15 @@ module Cuke
       raise "Expected color #{color} in output" unless has_color
     end
 
+    def status_dir
+      @status_dir
+    end
+
     def status_json
-      json = { context_window: { used_percentage: @context_percent } }
+      json = {
+        session_id: SESSION_ID,
+        context_window: { used_percentage: @context_percent }
+      }
       json[:model] = { id: @active_model } if @active_model
       json.to_json
     end

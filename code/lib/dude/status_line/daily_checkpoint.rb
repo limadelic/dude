@@ -1,10 +1,11 @@
 require 'json'
+require_relative 'status_file'
 
 module Dude
   module StatusLine
     class DailyCheckpoint
       def initialize(path = nil)
-        @path = path || File.expand_path('~/.claude/status.json')
+        @path = path || StatusFile.path(StatusFile.home)
       end
 
       def read

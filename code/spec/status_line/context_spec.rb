@@ -11,9 +11,9 @@ describe Dude::StatusLine::Context do
 
   describe '#to_s' do
     let(:sut) {
-      described_class.new(mock_session('opus', percentage).to_json, percentage)
+      described_class.new(percentage)
     }
-    let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 ([█░]+)/, 1] }
+    let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 ([▓░]+)/, 1] }
 
     context 'at 0%' do
       let(:percentage) { 0 }
@@ -23,7 +23,7 @@ describe Dude::StatusLine::Context do
       end
 
       it 'shows 0 filled blocks' do
-        expect(bar.count("█")).to eq(0)
+        expect(bar.count("▓")).to eq(0)
       end
     end
 
@@ -35,7 +35,7 @@ describe Dude::StatusLine::Context do
       end
 
       it 'shows 3 filled blocks' do
-        expect(bar.count("█")).to eq(3)
+        expect(bar.count("▓")).to eq(3)
       end
     end
 
@@ -47,7 +47,7 @@ describe Dude::StatusLine::Context do
       end
 
       it 'shows 6 filled blocks' do
-        expect(bar.count("█")).to eq(6)
+        expect(bar.count("▓")).to eq(6)
       end
     end
 
@@ -59,16 +59,60 @@ describe Dude::StatusLine::Context do
       end
 
       it 'shows 9 filled blocks' do
-        expect(bar.count("█")).to eq(9)
+        expect(bar.count("▓")).to eq(9)
       end
     end
 
     describe 'color coding' do
       def output_at_percentage(pct)
-        described_class.new(mock_session('opus', pct).to_json, pct).to_s
+        described_class.new(pct).to_s
       end
 
       include_examples 'color threshold', 25, 50, 80
+    end
+  end
+
+  describe '#to_s with a base' do
+    let(:sut) { described_class.new(percentage, base) }
+    let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 (.+)/, 1] }
+    let(:percentage) { 50 }
+    let(:base) { 10 }
+
+    context 'with a big base' do
+      let(:percentage) { 90 }
+      let(:base) { 80 }
+
+      it 'draws the base cells before the total' do
+        expect(bar).to eq('███████▓░')
+      end
+    end
+
+    context 'with a base bigger than the context' do
+      let(:percentage) { 50 }
+      let(:base) { 80 }
+
+      it 'never draws more cells than the context' do
+        expect(bar).to eq('█████░░░░')
+      end
+
+      it 'paints the whole bar in the context color' do
+        colors = Dude::StatusLine::Format::COLORS
+        expect(sut.to_s).to eq("#{colors[:yellow]}🧠 █████░░░░#{colors[:reset]}")
+      end
+    end
+
+    context 'with base plus total' do
+      it 'draws the base, then the total, then the rest' do
+        expect(bar).to eq('█▓▓▓▓░░░░')
+      end
+    end
+
+    context 'without a base' do
+      let(:base) { 0 }
+
+      it 'is the plain bar' do
+        expect(sut.to_s).to eq(described_class.new(percentage).to_s)
+      end
     end
   end
 end
