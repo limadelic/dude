@@ -23,7 +23,12 @@ module Dude
       Document.new(file, missing, unreadable).run(words)
     end
 
-    def stdin = $stdin.tty? ? '' : $stdin.read
+    def stdin
+      return '' if $stdin.tty?
+      return '' unless IO.select([$stdin], nil, nil, 1)
+
+      $stdin.read
+    end
 
     def hook?(text)
       data = JSON.parse(text)
