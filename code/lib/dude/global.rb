@@ -1,80 +1,15 @@
-require_relative 'local/section'
 require_relative 'local/session'
+require_relative 'document'
 
 module Dude
   class Global
     FILE = 'CLAUDE.md'
-    FENCE = /\A\s*(`{3,}|~{3,})/
-    Heading = Struct.new(:at, :level, :title)
 
     def run(words)
       path = File.join(Local::Session.home, FILE)
-      abort 'no global CLAUDE.md' unless File.file?(path)
-
-      lines = read(path)
-      return print(lines.join) if words.empty?
-
-      puts section(lines, words.join(' '))
-    end
-
-    private
-
-    def read(path)
-      File.binread(path).lines
-    rescue SystemCallError
-      abort 'cannot read the global CLAUDE.md'
-    end
-
-    def section(lines, query)
-      heads = headings(lines)
-      found = pick(heads, query.downcase)
-      fail_with(query, found) unless found.size == 1
-      body(lines, found.first, heads)
-    end
-
-    def fail_with(query, found)
-      return abort("no section named #{query}") if found.empty?
-
-      titles = found.map(&:title).join(', ')
-      abort "more than one section named #{query}: #{titles}"
-    end
-
-    def pick(heads, wanted)
-      exact = heads.find { |head| head.title.downcase == wanted }
-      return [exact] if exact
-
-      heads.select { |head| head.title.downcase.include?(wanted) }
-    end
-
-    def headings(lines)
-      fence = nil
-      lines.each_with_index.filter_map do |line, at|
-        open, fence = fence, next_fence(line, fence)
-        heading(line, at) unless open || fence
-      end
-    end
-
-    def next_fence(line, fence)
-      return line[FENCE, 1] unless fence
-
-      closes?(line, fence) ? nil : fence
-    end
-
-    def closes?(line, fence)
-      line.strip.match?(/\A#{fence[0]}{#{fence.size},}\z/)
-    end
-
-    def heading(raw, at)
-      line = raw.dup.force_encoding('UTF-8').scrub
-      return unless Local::Section.heading?(line)
-
-      Heading.new(at, line[/\A#+/].size, line.sub(/\A#+/, '').strip)
-    end
-
-    def body(lines, head, heads)
-      after = heads.find { |o| o.at > head.at && o.level <= head.level }
-      part = lines[head.at...(after ? after.at : lines.size)]
-      part.reverse.drop_while { |line| line.strip.empty? }.reverse.join
+      missing = 'no global CLAUDE.md'
+      unreadable = 'cannot read the global CLAUDE.md'
+      Document.new(path, missing, unreadable).run(words)
     end
   end
 end

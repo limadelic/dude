@@ -1,0 +1,44 @@
+require 'json'
+require_relative 'document'
+require_relative 'helpers'
+require_relative 'local/block'
+require_relative 'helpers/caller_local'
+require_relative 'helpers/recap_command'
+
+module Dude
+  class LocalFile
+    def run(words)
+      text = words.empty? ? stdin : ''
+      return Helpers::RecapCommand.recap(text) if hook?(text)
+
+      print_local(words)
+    end
+
+    private
+
+    def print_local(words)
+      file = path
+      missing = "no local at #{file}"
+      unreadable = "cannot read #{file}"
+      Document.new(file, missing, unreadable).run(words)
+    end
+
+    def stdin = $stdin.tty? ? '' : $stdin.read
+
+    def hook?(text)
+      data = JSON.parse(text)
+      data.is_a?(Hash) && (data.key?('hook_event_name') || data.key?('cwd'))
+    rescue StandardError
+      false
+    end
+
+    def path
+      own = Helpers::CallerLocal.new(Helpers.registry)
+      name = own.name
+      abort 'failed: no session' unless name
+      abort Local::Block.missing(name) unless own.path
+
+      own.path
+    end
+  end
+end

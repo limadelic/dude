@@ -11,6 +11,7 @@ require_relative 'sentence_entry'
 require_relative 'current_dude'
 require_relative '../helpers'
 require_relative '../bar'
+require_relative '../local_file'
 
 module Dude
   module Helpers
@@ -114,6 +115,10 @@ module Dude
         Dude::Global.new.run(words)
       end
 
+      desc "local [SECTION]",
+        "Print the local of this session or one section of it"
+      def local(*words) = Dude::LocalFile.new.run(words)
+
       desc "bar on", "Put the status line in the Claude Code settings"
       def bar(*words) = Dude::Bar.new.run(words)
 
@@ -135,7 +140,6 @@ module Dude
       subcommand :transcript, TranscriptCommand
 
       register RecapCommand, 'recap', 'recap', 'Give a session its local'
-      register RecapCommand, 'local', 'local', 'Local file of this session'
     end
   end
 end

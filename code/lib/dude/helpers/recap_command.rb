@@ -10,8 +10,7 @@ module Dude
 
       desc "line", "Print the local file of this session"
       def line
-        data = input
-        show(data) if data
+        RecapCommand.recap(STDIN.read)
       rescue StandardError then nil
       end
 
@@ -24,35 +23,39 @@ module Dude
         exit 2
       end
 
-      private
+      def self.recap(text)
+        data = hook_data(text)
+        show(data) if data
+      rescue StandardError then nil
+      end
 
-      def show(data)
+      def self.hook_data(text)
+        data = JSON.parse(text)
+        data if data.is_a?(Hash) && home_dir?(data['cwd'])
+      rescue JSON::ParserError
+        nil
+      end
+
+      def self.show(data)
         block = Dude::Local::Block.new(data, claude_home)
         text = Dude::Local::Line.new(data, block).call
         puts text unless text.to_s.empty?
         $stdout.flush
       end
 
-      def guarded_refusal
-        data = input
-        data && Dude::Local::Guard.new(data, claude_home).refusal
-      rescue StandardError
-        nil
-      end
-
-      def input
-        data = JSON.parse(STDIN.read)
-        data if data.is_a?(Hash) && home?(data['cwd'])
-      rescue JSON::ParserError
-        nil
-      end
-
-      def home?(cwd)
+      def self.home_dir?(cwd)
         cwd.is_a?(String) && File.directory?(cwd)
       end
 
-      def claude_home
-        "#{Dir.home}/.claude"
+      def self.claude_home = "#{Dir.home}/.claude"
+
+      private
+
+      def guarded_refusal
+        data = RecapCommand.hook_data(STDIN.read)
+        data && Dude::Local::Guard.new(data, RecapCommand.claude_home).refusal
+      rescue StandardError
+        nil
       end
     end
   end
