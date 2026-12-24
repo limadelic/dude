@@ -1,14 +1,16 @@
 require_relative '../dom/don_name'
 require_relative '../dom/store'
 require_relative 'parentage'
+require_relative 'parked'
 
 module Dude
   module Silo
     class Dons
       INDENT = '  '
 
-      def initialize(registry)
+      def initialize(registry, parked = Parked.new)
         @registry = registry
+        @parked = parked
       end
 
       def don(dom)
@@ -23,7 +25,8 @@ module Dude
 
       def gone?(roster, name, rows)
         roster.key?(name) && Parentage.new(roster).fork?(name) &&
-          rows.none? { |row| row['name'] == name }
+          rows.none? { |row| row['name'] == name } &&
+          !@parked.read.key?(name)
       end
 
       private

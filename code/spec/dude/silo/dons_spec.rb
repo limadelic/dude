@@ -2,7 +2,14 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/dons'
 
 describe Dude::Silo::Dons do
-  let(:sut) { described_class.new(Object.new) }
+  include RR::DSL
+
+  let(:sut) { described_class.new(Object.new, parked) }
+  let(:parked) { Object.new }
+  let(:parked_rows) { {} }
+
+  before { stub(parked).read { parked_rows } }
+
   let(:roster) do
     {
       'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' },
@@ -31,6 +38,14 @@ describe Dude::Silo::Dons do
 
     it 'is true for a gone fork by full name' do
       expect(sut.gone?(roster, 'alpha.one ⑂ gone', rows)).to be true
+    end
+
+    context 'when the gone fork is off' do
+      let(:parked_rows) { { 'alpha.one ⑂ gone' => { 'id' => 'g1' } } }
+
+      it 'is false' do
+        expect(sut.gone?(roster, 'alpha.one ⑂ gone', rows)).to be false
+      end
     end
   end
 end
