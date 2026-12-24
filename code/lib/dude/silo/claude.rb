@@ -1,5 +1,6 @@
 require 'open3'
 require_relative 'claude/failed'
+require_relative 'claude/busy'
 require_relative 'claude/missing'
 
 module Dude

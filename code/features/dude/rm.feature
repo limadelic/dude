@@ -53,6 +53,16 @@ Feature: Rm takes silos out, and -rm brings them back
       | stop 7f1a2b01 |
       | rm 7f1a2b01 |
 
+  Scenario: Rm does not take out a busy silo, and it stays unstruck
+    Given the claude job "7f1a2b02" is busy
+    * > dude silo heron rm
+      | failed: heron: busy |
+      | exit 1 |
+    * > dude dom plum
+      | heron |
+      | (~heron) |
+    * no claude call was made
+
   Scenario: A silo that does not stop fails and shows struck
     * > dude silo gull rm
       | failed: |

@@ -106,6 +106,16 @@ Given(
 end
 
 Given(
+  /^the job of session "([^"]+)" has these in flight kinds$/
+) do |session, table|
+  path = File.join(@home, '.claude', 'jobs', session, 'state.json')
+  FileUtils.mkdir_p(File.dirname(path))
+  in_flight = { 'tasks' => 1, 'queued' => 0, 'kinds' => table.raw.flatten }
+  state = { 'sessionId' => session, 'inFlight' => in_flight }
+  File.write(path, JSON.generate(state))
+end
+
+Given(
   /^the parked silo "([^"]+)" is in off\.json with id "([^"]+)"$/
 ) do |name, id|
   path = File.join(@home, '.claude', 'dude', 'off.json')

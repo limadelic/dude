@@ -16,7 +16,7 @@ describe Dude::Silo::Park do
     [
       {
         'name' => 'robin', 'sessionId' => session, 'id' => job,
-        'cwd' => cwd, 'state' => state
+        'cwd' => cwd, 'state' => state, 'status' => state
       }
     ]
   end
@@ -129,6 +129,37 @@ describe Dude::Silo::Park do
 
   context 'when the silo is busy' do
     let(:state) { 'busy' }
+
+    it 'raises that it is busy, and neither saves nor stops nor removes' do
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Busy, 'busy')
+      expect(calls).to be_empty
+      expect(files).to be_empty
+    end
+
+    it 'raises before it yields' do
+      expect { sut.call { calls << [:yield] } }
+        .to raise_error(Dude::Silo::Claude::Busy, 'busy')
+      expect(calls).to be_empty
+    end
+  end
+
+  context 'when the job has a sub that still runs' do
+    let(:found) { state_path }
+    let(:state_file) { { 'inFlight' => { 'kinds' => ['local_agent'] } } }
+
+    it 'raises that it is busy and stops nothing' do
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Claude::Busy, 'busy')
+      expect(calls).to be_empty
+    end
+  end
+
+  context 'when the job has only other kinds in flight' do
+    let(:found) { state_path }
+    let(:state_file) do
+      { 'inFlight' => { 'kinds' => %w[session_cron local_bash] } }
+    end
 
     it 'stops it, then removes it' do
       expect(sut.call).to be(true)

@@ -22,16 +22,26 @@ Given(
   put_claude_job('live.json', row, live)
 end
 
+def edit_claude_job(id, changes)
+  %w[all.json live.json].each do |file|
+    edit_rows(File.join(@bin, file), id, changes)
+  end
+end
+
+def edit_rows(path, id, changes)
+  rows = JSON.parse(File.read(path))
+  rows.each { |job| job.merge!(changes) if job['id'] == id }
+  File.write(path, JSON.generate(rows))
+end
+
 Given(
   /^the claude job "([^"]+)" runs in the folder "([^"]+)"$/
 ) do |id, folder|
-  %w[all.json live.json].each do |file|
-    path = File.join(@bin, file)
-    rows = JSON.parse(File.read(path)).map do |job|
-      job['id'] == id ? job.merge('cwd' => folder) : job
-    end
-    File.write(path, JSON.generate(rows))
-  end
+  edit_claude_job(id, 'cwd' => folder)
+end
+
+Given(/^the claude job "([^"]+)" is (busy|idle)$/) do |id, state|
+  edit_claude_job(id, 'state' => state, 'status' => state)
 end
 
 Given(

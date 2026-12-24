@@ -44,17 +44,37 @@ Feature: On and off start and stop silos
       | on: elm.reed |
       | exit 0 |
 
-  Scenario: Off stops a busy silo
+  Scenario: Off does not stop a busy silo
     * > dude silo heron off
-      | off: heron |
-      | exit 0 |
+      | failed: heron: busy |
+      | exit 1 |
+    * the off.json has no silo "heron"
+    * no claude call was made
+
+  Scenario: Off does not stop a silo whose sub still runs
+    Given the job of session "7f1a2b20-2000-4000-8000-000000002001" has these in flight kinds
+      | local_agent |
+    * > dude silo otter off
+      | failed: otter: busy |
+      | exit 1 |
+    * the off.json has no silo "otter"
+    * no claude call was made
+
+  Scenario: Off of a set takes the idle silo and not the busy one
+    Given the claude job "7f1a2b25" is busy
+    * > dude dom elm off
+      | failed: elm.fern: busy |
+      | off: elm.reed |
+      | (off: elm.fern) |
+      | exit 1 |
     * these claude calls were made
-      | stop 7f1a2b21 |
-      | rm 7f1a2b21 |
+      | stop 7f1a2b26 |
+      | rm 7f1a2b26 |
 
   Scenario: On gives back the flags that the silo had
     Given the job of session "7f1a2b21-2000-4000-8000-000000002002" has these respawn flags
       | --name | heron | --add-dir | /plum/heron | --model | opus |
+    And the claude job "7f1a2b21" is idle
     * > dude silo heron off
       | off: heron |
       | exit 0 |
