@@ -119,7 +119,7 @@ module Dude
         "Print the local of this session or one section of it"
       def local(*words) = Dude::LocalFile.new.run(words)
 
-      desc "bar [on|off|PIECE on|off|sort]", "Show, switch, sort the status bar"
+      desc "bar [on|off|sort]", "Show, switch, sort the status bar"
       def bar(*words) = Dude::Bar.new.run(words)
 
       desc "alley-pr", "Create PR for current branch"
