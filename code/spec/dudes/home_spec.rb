@@ -76,6 +76,15 @@ describe Dude::Dudes::Home do
 
       expect(sut.read_dude_link(dudes_dir, dude_name)).to eq('/vanished')
     end
+
+    it 'degrades to string comparison on EACCES' do
+      stub(File).readlink(link_path) { '/closed' }
+      stub(path_resolver).expand_target('/closed', dudes_dir) { '/closed' }
+      stub(Dude::Dudes::Dudes).pids { { 12345 => '/closed' } }
+      stub(File).realpath(anything) { raise Errno::EACCES }
+
+      expect(sut.read_dude_link(dudes_dir, dude_name)).to eq('/closed')
+    end
   end
 
   describe '#read_dude_data' do

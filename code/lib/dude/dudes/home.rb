@@ -50,7 +50,7 @@ module Dude
 
       def canonical_path(path)
         File.realpath(path)
-      rescue Errno::ENOENT
+      rescue Errno::ENOENT, Errno::EACCES
         path
       end
 
