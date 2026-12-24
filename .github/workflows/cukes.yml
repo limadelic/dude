@@ -98,17 +98,12 @@ jobs:
           name: cukes-report-${{ github.run_id }}
           path: code/reports/
 
-      - name: Build book
-        if: ${{ !cancelled() && github.ref_name == 'wip' }}
-        working-directory: code
-        run: bundle exec rake book
-
       - name: Upload book artifact
         if: ${{ !cancelled() && github.ref_name == 'wip' }}
         uses: actions/upload-artifact@v4
         with:
           name: badge-book
-          path: code/site/index.html
+          path: code/redirect/index.html
           if-no-files-found: error
 
   badges:
