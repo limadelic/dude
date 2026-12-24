@@ -29,10 +29,12 @@ module ClaudeBgStub
       FileUtils.mkdir_p([job, dir])
       state = { name: name, sessionId: '#{SESSION}', cwd: cwd, state: 'working', respawnFlags: flags }
       File.write(File.join(job, 'state.json'), JSON.generate(state))
-      live = '#{File.join(@bin, 'live.json')}'
-      rows = JSON.parse(File.read(live)).reject { |row| row['id'] == '1a2b3c4d' }
-      rows << { id: '1a2b3c4d', name: name, state: 'idle', status: 'idle', sessionId: '#{SESSION}', cwd: cwd }
-      File.write(live, JSON.generate(rows))
+      row = { id: '1a2b3c4d', name: name, state: 'idle', status: 'idle', sessionId: '#{SESSION}', cwd: cwd }
+      %w[live.json all.json].each do |file|
+        path = File.join('#{@bin}', file)
+        rows = JSON.parse(File.read(path)).reject { |job| job['id'] == '1a2b3c4d' }
+        File.write(path, JSON.generate(rows << row))
+      end
       FileUtils.touch(File.join(dir, '#{SESSION}.jsonl'))
       File.open(File.join(home, '.claude', 'launches'), 'a') { |f| f.puts ARGV.join(' ') }
       puts 'backgrounded · 1a2b3c4d · ' + name
