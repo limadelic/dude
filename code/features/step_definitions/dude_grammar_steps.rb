@@ -1,61 +1,9 @@
-require 'fileutils'
-require 'json'
 require 'open3'
 require_relative '../support/dude_grammar'
-require_relative '../support/folder_run'
-require_relative '../support/home_check'
-require_relative '../support/history_check'
-require_relative '../support/locals_check'
-require_relative '../support/me_session'
-require_relative '../support/number_check'
-require_relative '../support/order_check'
-require_relative '../support/place_check'
-require_relative '../support/roster_row_check'
 require_relative '../support/screen_text'
-require_relative '../support/sentence_check'
-require_relative '../support/sessions_check'
 
 World(DudeGrammar)
-World(SessionsCheck)
-World(NumberCheck)
-World(OrderCheck)
-World(PlaceCheck)
 World(ScreenText)
-World(SentenceCheck)
-World(FolderRun)
-World(HomeCheck)
-World(HistoryCheck)
-World(LocalsCheck)
-World(RosterRowCheck)
-World(MeSession)
-
-Given(/^I am (.+)$/) do |name|
-  @session_id = session_id_of(name)
-end
-
-Given(/^the sessions are saved$/) do
-  remember_sessions
-end
-
-Then(/^the sessions are unchanged$/) do
-  sessions_unchanged
-end
-
-Then(/^only the color of job "([^"]+)" changed to "([^"]+)"$/) do |name, color|
-  only_job_color_changed(name, color)
-end
-
-Given(/^the history of "([^"]+)" is saved$/) do |name|
-  remember_history(name)
-end
-
-Then(/^the history of "([^"]+)" is unchanged$/) do |name|
-  history_unchanged(name)
-end
-
-Given(/^in the folder "([^"]+)"$/) do |name|
-  enter_folder(name)
-end
 
 When(/^> dude (.+)$/) do |args, *rest|
   dude_run(args)
@@ -78,18 +26,7 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
   raise "Expected local #{expected} in:\n#{plain}" unless found
 end
 
-HOME_ROSTERS = %w[
-  folders linked stops checked moving retired switched sorting renaming locals
-  roled whoami
-]
-
-Given(
-  /^the parked silo "([^"]+)" is in off\.json with id "([^"]+)"$/
-) do |name, id|
-  path = File.join(@home, '.claude', 'dude', 'off.json')
-  FileUtils.mkdir_p(File.dirname(path))
-  File.write(path, JSON.generate(name => { 'id' => id, 'cwd' => @home }))
-end
+HOME_ROSTERS = %w[folders]
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
   files = Dir.glob(File.join(@home, '**', '*.{json,md}'), File::FNM_DOTMATCH)
@@ -98,72 +35,6 @@ Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
   end
 end
 
-Then(/^the rows come in this order$/) do |table|
-  order_check(table)
-end
-
-Then(/^the agents screen has these numbers$/) do |table|
-  number_check(table)
-end
-
-Then(/^the session of "([^"]+)" is in the folder "([^"]+)"$/) do |name, folder|
-  in_folder(name, folder)
-end
-
-Then(/^the Locals of "([^"]+)" are$/) do |path, table|
-  locals_check(path, table)
-end
-
-Then(/^the roster row of "([^"]+)" is$/) do |name, table|
-  roster_row_check(name, table)
-end
-
-Then(/^the file "([^"]+)" has no Locals section$/) do |path|
-  locals_absent_check(path)
-end
-
-Then(/^these files are in the home$/) do |table|
-  files_in_home(table)
-end
-
-Then(/^these sentences read as$/) do |table|
-  sentence_check(table)
-end
-
 Then(/^the screen shows$/) do |text|
   screen_text(text)
-end
-
-Then(/^the exit is (\d+)$/) do |code|
-  exit_check(code.to_i)
-end
-
-Then(/^the output is one line$/) do
-  raise "Expected one line in:\n#{@screen}" unless @screen.lines.size == 1
-end
-
-Then(/^these silos got a message$/) do |table|
-  expected = table.raw.map { |name, text| "#{name}\t#{text}\n" }.join
-  log = File.join(@bin, 'azor.log')
-  actual = File.exist?(log) ? File.read(log) : ''
-  raise "messages were #{actual.inspect}" unless actual == expected
-end
-
-Then(/^no silo got a message$/) do
-  log = File.join(@bin, 'azor.log')
-  actual = File.exist?(log) ? File.read(log) : ''
-  raise "messages were #{actual.inspect}" unless actual.empty?
-end
-
-Then(/^these claude calls were made$/) do |table|
-  expected = table.raw.map { |line, *| "#{line}\n" }.join
-  log = File.join(@bin, 'claude.log')
-  actual = File.exist?(log) ? File.read(log) : ''
-  raise "claude calls were #{actual.inspect}" unless actual == expected
-end
-
-Then(/^no claude call was made$/) do
-  log = File.join(@bin, 'claude.log')
-  actual = File.exist?(log) ? File.read(log) : ''
-  raise "claude calls were #{actual.inspect}" unless actual.empty?
 end

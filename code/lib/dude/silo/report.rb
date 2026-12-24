@@ -1,8 +1,5 @@
 require_relative '../loops/agents'
 require_relative '../local/resolver'
-require_relative 'eli'
-require_relative 'eli_argv'
-require_relative 'parked'
 
 module Dude
   module Silo
@@ -10,13 +7,12 @@ module Dude
       NO_LOCAL = 'no local: a session at ~ has no local by rule'
       HOME_LOCAL = /\ACLAUDE\.local.*\.md\z/
 
-      def initialize(name, roster)
+      def initialize(name)
         @name = name
-        @roster = roster
       end
 
       def call
-        @call ||= [state_line, local_line, eli_line, index_line].compact
+        @call ||= [state_line, local_line, index_line].compact
       end
 
       def ok?
@@ -26,7 +22,6 @@ module Dude
       private
 
       def state_line
-        return 'ok state: off' if rows.empty? && parked?
         return "bad state: no session named #{@name}" if rows.empty?
         return bad_rows if rows.size > 1
 
@@ -48,13 +43,6 @@ module Dude
           File.basename(path).match?(HOME_LOCAL)
       end
 
-      def eli_line
-        return if home_local?
-        return unless path && File.exist?(path)
-
-        Eli.new(EliArgv.new(@roster).call(@name, path)).call
-      end
-
       def index_line
         return unless fork
         return 'bad index: no row in none' unless parent_dir
@@ -72,10 +60,6 @@ module Dude
       end
 
       def parent_file = File.join(parent_dir, Local::Resolver::ROOT)
-
-      def parked?
-        Parked.new.read.key?(@name)
-      end
 
       def bad_rows
         "bad state: #{rows.size} sessions named #{@name} (pids #{pids})"

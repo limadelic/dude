@@ -42,7 +42,7 @@ describe Dude::Local::Line do
   end
 
   def line
-    block = Dude::Local::Block.new(input, claude, {})
+    block = Dude::Local::Block.new(input, claude)
     described_class.new(input, block).call
   end
 

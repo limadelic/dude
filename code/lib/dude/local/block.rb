@@ -1,5 +1,4 @@
 require_relative 'resolver'
-require_relative '../silo/eli_argv'
 
 module Dude
   module Local
@@ -8,17 +7,12 @@ module Dude
 
       def self.missing(name) = "No local for #{name}: ask silo to add your row."
 
-      def initialize(input, claude, roster)
+      def initialize(input, claude)
         @resolver = Resolver.new(input, claude)
-        @roster = roster
       end
 
       def path
         @resolver.path
-      end
-
-      def argv
-        Dude::Silo::EliArgv.new(@roster).call(@resolver.name, path)
       end
 
       def writable?

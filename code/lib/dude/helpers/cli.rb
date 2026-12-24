@@ -10,7 +10,6 @@ require_relative '../nags/list'
 require_relative '../nags/remove'
 require_relative '../silo/report'
 require_relative 'local_command'
-require_relative '../helpers'
 
 module Dude
   module Helpers
@@ -191,7 +190,7 @@ module Dude
 
       desc "check NAME", "Check a silo: state, local and index"
       def check(name)
-        report = Dude::Silo::Report.new(name, Dude::Helpers.registry.roster)
+        report = Dude::Silo::Report.new(name)
         puts report.call
         exit 1 unless report.ok?
       end

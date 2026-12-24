@@ -17,10 +17,6 @@ module Dude
         File.join(folder, "CLAUDE.local.#{fork}.md")
       end
 
-      def self.path_of(name)
-        new({ 'name' => name }, "#{Dir.home}/.claude").path
-      end
-
       def initialize(input, claude)
         @input = input
         @claude = claude
