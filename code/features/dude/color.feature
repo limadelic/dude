@@ -114,3 +114,7 @@ Feature: Dude color paints silos
         | * color green           |
         | ls -*finch* color green |
         | ls -forks color green   |
+        | -color color green      |
+        | ls -color -forks color green |
+        | * -color color green     |
+        | -forks -color color green |

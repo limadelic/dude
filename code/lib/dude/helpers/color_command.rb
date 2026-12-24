@@ -53,7 +53,11 @@ module Dude
       end
 
       def only_unpainted?
-        @sentence.terms.any? { |term| term.minus? && term.kind == 'color' }
+        terms = @sentence.terms
+        return false unless terms.size == 2
+
+        terms.any? { |term| term.kind == 'ls' && !term.minus? } &&
+          terms.any? { |term| term.minus? && term.kind == 'color' }
       end
 
       def own
