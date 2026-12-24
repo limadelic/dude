@@ -42,7 +42,7 @@ describe Dude::Helpers::RetireCommand do
     stub(park).call { true }
     stub(Dude::Silo::Unpark).new { unpark }
     stub(unpark).call { unparked }
-    stub(Dude::Silo::Wake).new { |id, folder| calls << [:wake, id, folder] && wake }
+    stub(Dude::Silo::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call
   end
 
@@ -267,7 +267,7 @@ describe Dude::Helpers::RetireCommand do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Silo::Wake).new('o1', '/fixture/plum') { failing }
+        stub(Dude::Silo::Wake).new('otter', 'o1', '/fixture/plum') { failing }
         stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
       end
 

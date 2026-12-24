@@ -58,7 +58,7 @@ module Dude
 
       def wake_back(name, id, row, registry)
         Dude::Silo::Unpark.new(name).call ||
-          Dude::Silo::Wake.new(id, folder(registry, row)).call
+          Dude::Silo::Wake.new(name, id, folder(registry, row)).call
         puts "back: #{name}"
       end
 

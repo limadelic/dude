@@ -4,7 +4,9 @@ require_relative '../../../lib/dude/silo/wake'
 describe Dude::Silo::Wake do
   include RR::DSL
 
-  let(:sut) { described_class.new(session, folder) }
+  let(:sut) { described_class.new(name, session, folder, parked) }
+  let(:name) { 'robin' }
+  let(:parked) { Dude::Silo::Parked.new('/fixture/off.json') }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:folder) { '/fixture/dom/fig' }
   let(:job) { '1a2b3c4d' }
@@ -79,6 +81,22 @@ describe Dude::Silo::Wake do
         [out, status]
       end
       sut.call
+    end
+  end
+
+  context 'when two stopped jobs share the name' do
+    let(:all) do
+      [
+        { 'name' => name, 'id' => 'aaaa1111', 'sessionId' => 'aaaa1111-x' },
+        { 'name' => name, 'id' => 'bbbb2222', 'sessionId' => 'bbbb2222-x' }
+      ]
+    end
+
+    it 'raises the ids of both and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }.to raise_error(
+        Dude::Silo::Claude::Failed, '2 sessions: aaaa1111, bbbb2222'
+      )
     end
   end
 

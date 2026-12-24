@@ -1,41 +1,55 @@
 require_relative 'claude'
+require_relative 'parked'
+require_relative 'unpark'
 require_relative '../loops/agents'
 
 module Dude
   module Silo
     class Wake
-      def initialize(session, folder)
+      def initialize(name, session, folder, parked = Parked.new)
+        @name = name
         @session = session
         @folder = folder
+        @parked = parked
       end
 
       def call
-        return if live?
+        return false if live?
 
         row = stopped
-        row ? respawn(row) : resume
+        return respawn(row) if row
+        return true if Unpark.new(@name, @parked).call
+
+        resume
       end
 
       private
 
       def live?
-        agents.rows.any? { |row| mine?(row) }
+        agents.rows.any? { |row| row['name'] == @name || by_id?(row) }
       end
 
       def stopped
-        agents.rows('--all').find { |row| mine?(row) && row['id'] }
+        rows = agents.rows('--all').select { |row| row['id'] }
+        rows.find { |row| by_id?(row) } || by_name(rows)
       end
 
-      def mine?(row)
-        row['sessionId'] == @session
+      def by_id?(row)
+        row['sessionId'] == @session || row['id'] == @session[0, 8]
       end
 
-      def agents
-        Loops::Agents.new
+      def by_name(rows)
+        found = rows.select { |row| row['name'] == @name }
+        return found.first if found.size < 2
+
+        ids = found.map { |row| row['id'] }.join(', ')
+        raise Claude::Failed, "#{found.size} sessions: #{ids}"
       end
 
       def respawn(row)
         Claude.run('respawn', row['id'], chdir: row['cwd'])
+        @parked.delete(@name) if @parked.read.key?(@name)
+        true
       end
 
       def resume
@@ -44,6 +58,8 @@ module Dude
         folder = File.expand_path(@folder)
         Claude.run('--bg', '--resume', @session, chdir: folder)
       end
+
+      def agents = Loops::Agents.new
     end
   end
 end

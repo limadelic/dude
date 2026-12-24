@@ -15,8 +15,6 @@ describe Dude::Helpers::SwitchCommand do
   let(:doms) { { 'plum' => { 'path' => '/fixture/plum' } } }
   let(:stopped) { "stopped\n" }
   let(:woken) { "backgrounded\n" }
-  let(:unpark) { Object.new }
-  let(:unparked) { nil }
   let(:calls) { [] }
 
   before do
@@ -33,10 +31,8 @@ describe Dude::Helpers::SwitchCommand do
       end
       stopper
     end
-    stub(Dude::Silo::Wake).new { |id, folder| calls << [:wake, id, folder] && wake }
+    stub(Dude::Silo::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call { woken }
-    stub(Dude::Silo::Unpark).new { unpark }
-    stub(unpark).call { unparked }
   end
 
   describe '#off' do
@@ -138,15 +134,6 @@ describe Dude::Helpers::SwitchCommand do
       expect(calls).to eq([[:wake, 's1', '/fixture/plum']])
     end
 
-    context 'when the silo has a parked row' do
-      let(:unparked) { true }
-
-      it 'resumes it and does not wake it' do
-        expect { sut.on }.to output("on: otter\n").to_stdout
-        expect(calls).to be_empty
-      end
-    end
-
     context 'when the silo is live' do
       let(:woken) { nil }
 
@@ -172,7 +159,7 @@ describe Dude::Helpers::SwitchCommand do
       let(:silos) { [Dude::Helpers::MoveTarget.new('otter', 's1', nil)] }
 
       before do
-        stub(Dude::Silo::Wake).new('s1', nil) { failing }
+        stub(Dude::Silo::Wake).new('otter', 's1', nil) { failing }
         stub(failing).call { raise Dude::Silo::Claude::Failed, 'no folder' }
       end
 
@@ -194,7 +181,7 @@ describe Dude::Helpers::SwitchCommand do
       end
 
       before do
-        stub(Dude::Silo::Wake).new('g1', '/fixture/plum') { failing }
+        stub(Dude::Silo::Wake).new('gull', 'g1', '/fixture/plum') { failing }
         stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
       end
 

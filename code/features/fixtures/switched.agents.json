@@ -15,7 +15,7 @@
     "state": "busy",
     "status": "busy",
     "pid": 5021,
-    "sessionId": "7f1a2b20-2000-4000-8000-000000002002",
+    "sessionId": "7f1a2b21-2000-4000-8000-000000002002",
     "startedAt": 1796000000000,
     "cwd": "$HOME/plum/.claude/silos/heron"
   },
@@ -25,7 +25,7 @@
     "state": "idle",
     "status": "idle",
     "pid": 5022,
-    "sessionId": "7f1a2b20-2000-4000-8000-000000002003",
+    "sessionId": "7f1a2b22-2000-4000-8000-000000002003",
     "startedAt": 1796000000000,
     "cwd": "$HOME/plum/.claude/silos/gull",
     "stuck": true
@@ -36,7 +36,7 @@
     "state": "stopped",
     "status": "stopped",
     "pid": null,
-    "sessionId": "7f1a2b20-2000-4000-8000-000000002004",
+    "sessionId": "7f1a2b23-2000-4000-8000-000000002004",
     "startedAt": 1796000000000,
     "cwd": "$HOME/plum/.claude/silos/wren"
   },
@@ -46,7 +46,7 @@
     "state": "idle",
     "status": "idle",
     "pid": 5025,
-    "sessionId": "7f1a2b20-2000-4000-8000-000000002006",
+    "sessionId": "7f1a2b25-2000-4000-8000-000000002006",
     "startedAt": 1796000000000,
     "cwd": "$HOME/elm/.claude/silos/elm.fern"
   },
@@ -56,7 +56,7 @@
     "state": "idle",
     "status": "idle",
     "pid": 5026,
-    "sessionId": "7f1a2b20-2000-4000-8000-000000002007",
+    "sessionId": "7f1a2b26-2000-4000-8000-000000002007",
     "startedAt": 1796000000000,
     "cwd": "$HOME/elm/.claude/silos/elm.reed"
   },
@@ -66,7 +66,7 @@
     "state": "idle",
     "status": "idle",
     "pid": 5027,
-    "sessionId": "7f1a2b20-2000-4000-8000-000000002008",
+    "sessionId": "7f1a2b27-2000-4000-8000-000000002008",
     "startedAt": 1796000000000,
     "cwd": "$HOME/oak/.claude/silos/jay"
   },
@@ -76,7 +76,7 @@
     "state": "idle",
     "status": "idle",
     "pid": 5028,
-    "sessionId": "7f1a2b20-2000-4000-8000-000000002009",
+    "sessionId": "7f1a2b28-2000-4000-8000-000000002009",
     "startedAt": 1796000000000,
     "cwd": "$HOME/oak/.claude/silos/jay"
   },
@@ -86,7 +86,7 @@
     "state": "idle",
     "status": "idle",
     "pid": 5029,
-    "sessionId": "7f1a2b20-2000-4000-8000-000000002013",
+    "sessionId": "7f1a2b2a-2000-4000-8000-000000002013",
     "startedAt": 1796000000000,
     "cwd": "$HOME/oak/.claude/silos/jay"
   },
@@ -96,7 +96,7 @@
     "state": "stopped",
     "status": "stopped",
     "pid": null,
-    "sessionId": "7f1a2b20-2000-4000-8000-000000002010",
+    "sessionId": "7f1a2b29-2000-4000-8000-000000002010",
     "startedAt": 1796000000000,
     "cwd": "$HOME/plum"
   }
