@@ -4,7 +4,7 @@ require_relative 'bar_state'
 
 module Dude
   class Bar
-    USAGE = 'Usage: dude bar [on|off|PIECE on|off]'
+    USAGE = 'Usage: dude bar [on|off|PIECE on|off|sort [PIECE...]]'
     SWITCHES = %w[on off].freeze
 
     def initialize(
@@ -18,10 +18,10 @@ module Dude
     end
 
     def run(words)
-      return on if words == ['on']
-      return off if words == ['off']
       return list if words.empty?
+      return sort(words.drop(1)) if words.first == 'sort'
       return piece(*words) if words.size == 2 && SWITCHES.include?(words[1])
+      return send(words.first) if switch?(words)
 
       abort(USAGE)
     end
@@ -40,6 +40,17 @@ module Dude
       @pieces.set(name, word == 'on')
       puts "#{name} is #{word}"
     end
+
+    def sort(named)
+      bad = (named - @pieces.names).first
+      return abort("no piece named #{bad}") if bad
+      return abort('bar.json is not valid JSON') unless @pieces.valid?
+
+      @pieces.sort(named)
+      list
+    end
+
+    def switch?(words) = words.size == 1 && SWITCHES.include?(words.first)
 
     def on
       add(read)

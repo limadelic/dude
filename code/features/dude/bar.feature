@@ -429,9 +429,126 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
     * the exit is 0
 
-  Scenario: Any other words print the usage and exit 1
+  Scenario: Sort puts the named pieces first and prints the bar
+    * > dude bar sort models usage
+    * the screen shows
+      """
+      bar off
+      models on
+      usage on
+      context on
+      pomo off
+      account off
+      """
+    * the exit is 0
+    * the bar file holds
+      """
+      {
+        "order": [
+          "models",
+          "usage",
+          "context",
+          "pomo",
+          "account"
+        ]
+      }
+      """
+
+  Scenario: Sort with no names puts the default order back and removes the file
+    * the bar file is
+      """
+      {
+        "order": [
+          "models",
+          "context"
+        ]
+      }
+      """
     * > dude bar sort
-      | Usage: dude bar [on\|off\|PIECE on\|off] | |
+    * the screen shows
+      """
+      bar off
+      context on
+      pomo off
+      usage on
+      models on
+      account off
+      """
+    * the exit is 0
+    * these files are in the home
+      | (.claude/dude/bar.json) |
+
+  Scenario: Sort keeps the pieces that are on or off
+    * the bar file is
+      """
+      {
+        "pieces": {
+          "models": false
+        }
+      }
+      """
+    * > dude bar sort usage
+    * the exit is 0
+    * the bar file holds
+      """
+      {
+        "pieces": {
+          "models": false
+        },
+        "order": [
+          "usage",
+          "context",
+          "pomo",
+          "models",
+          "account"
+        ]
+      }
+      """
+
+  Scenario: Sort with a name that is no piece changes nothing and exits 1
+    * > dude bar sort nope
+      | no piece named nope | |
+      | exit 1 | |
+    * these files are in the home
+      | (.claude/dude/bar.json) |
+
+  Scenario: Sort with a bar file that is not valid JSON changes nothing and exits 1
+    * the bar file is
+      """
+      { "pieces":
+      """
+    * the bar file is remembered
+    * > dude bar sort models
+      | bar.json is not valid JSON | |
+      | exit 1 | |
+    * the bar file is unchanged
+
+  Scenario: The stored order puts a missing name at the end
+    * the bar file is
+      """
+      {
+        "order": [
+          "models",
+          "nope",
+          "models"
+        ]
+      }
+      """
+    * > dude bar
+    * the screen shows
+      """
+      bar off
+      models on
+      context on
+      pomo off
+      usage on
+      account off
+      """
+    * the exit is 0
+
+  Scenario: Any other words print the usage and exit 1
+    * > dude bar models
+      | Usage: dude bar [on\|off\|PIECE on\|off\|sort [PIECE...]] | |
       | exit 1 | |
     * these files are in the home
       | (.claude/settings.json) |

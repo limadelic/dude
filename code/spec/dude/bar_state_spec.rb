@@ -126,6 +126,56 @@ describe Dude::BarState do
       write('{"pieces": {"context": false, "pomo": true, "models": false}}')
       expect(sut.enabled).to eq(%w[pomo usage])
     end
+
+    it 'lists the pieces that are on in the stored order' do
+      write('{"order": ["models", "usage"]}')
+      expect(sut.enabled).to eq(%w[models usage context])
+    end
+  end
+
+  describe '#names' do
+    it 'has the stored order and the names it leaves out at the end' do
+      write('{"order": ["models", "nope", "models", 3, "usage"]}')
+      expect(sut.names).to eq(%w[models usage context pomo account])
+    end
+
+    it 'is the default order when the stored order is not a list' do
+      write('{"order": "models"}')
+      expect(sut.names).to eq(%w[context pomo usage models account])
+    end
+  end
+
+  describe '#sort' do
+    it 'puts the named pieces first and writes the order' do
+      sut.sort(%w[models usage])
+      expect(JSON.parse(File.read(path))).to eq(
+        'order' => %w[models usage context pomo account]
+      )
+    end
+
+    it 'counts a name given twice once' do
+      sut.sort(%w[models models])
+      expect(sut.names).to eq(%w[models context pomo usage account])
+    end
+
+    it 'takes the order out with no names' do
+      sut.sort(%w[models])
+      sut.sort([])
+      expect(File.exist?(path)).to be(false)
+    end
+
+    it 'writes no file when the order is the default' do
+      sut.sort(%w[context pomo usage models account])
+      expect(File.exist?(path)).to be(false)
+    end
+
+    it 'keeps the pieces when the order goes' do
+      write('{"pieces": {"models": false}, "order": ["usage"]}')
+      sut.sort([])
+      expect(JSON.parse(File.read(path))).to eq(
+        'pieces' => { 'models' => false }
+      )
+    end
   end
 
   describe '#valid?' do

@@ -12,7 +12,10 @@ module Dude
 
     OFF_BY_DEFAULT = %w[pomo account].freeze
 
-    def names = StatusLine::SectionBuilder::PIECES.keys
+    def names
+      stored = order_of(@file.read)
+      (stored & default_names) | default_names
+    end
 
     def states
       table = pieces
@@ -36,7 +39,20 @@ module Dude
       save(data.merge('pieces' => table))
     end
 
+    def sort(named)
+      order = named.empty? ? default_names : named | names
+      data = @file.read.except('order')
+      save(order == default_names ? data : data.merge('order' => order))
+    end
+
     private
+
+    def default_names = StatusLine::SectionBuilder::PIECES.keys
+
+    def order_of(data)
+      order = data&.fetch('order', nil)
+      order.is_a?(Array) ? order : []
+    end
 
     def on?(table, name)
       table.fetch(name) { default?(name) } != false
@@ -55,10 +71,14 @@ module Dude
 
     def save(data)
       rest = data.reject { |key, value| key == 'pieces' && value.empty? }
-      return File.delete(@path) if rest.empty?
+      return remove_file if rest.empty?
 
       FileUtils.mkdir_p(File.dirname(@path))
       @file.write(rest)
+    end
+
+    def remove_file
+      File.delete(@path) if File.exist?(@path)
     end
   end
 end

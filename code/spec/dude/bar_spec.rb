@@ -33,13 +33,19 @@ describe Dude::Bar do
   end
 
   it 'prints usage and exits 1 for a word that is not a switch or a piece' do
-    expect { sut.run(['sort']) }
-      .to raise_error(SystemExit, 'Usage: dude bar [on|off|PIECE on|off]')
+    expect { sut.run(%w[models on off]) }
+      .to raise_error(
+        SystemExit,
+        'Usage: dude bar [on|off|PIECE on|off|sort [PIECE...]]'
+      )
   end
 
   it 'prints usage and exits 1 for a piece without a switch' do
     expect { sut.run(%w[models]) }
-      .to raise_error(SystemExit, 'Usage: dude bar [on|off|PIECE on|off]')
+      .to raise_error(
+        SystemExit,
+        'Usage: dude bar [on|off|PIECE on|off|sort [PIECE...]]'
+      )
   end
 
   context 'with no words' do
@@ -124,6 +130,59 @@ describe Dude::Bar do
       settings('theme' => 'dark')
       sut.run(%w[models off])
       expect(read_settings).to eq('theme' => 'dark')
+    end
+  end
+
+  describe 'sort' do
+    it 'prints the list with the named pieces first' do
+      expect { sut.run(%w[sort models usage]) }.to output(<<~OUT).to_stdout
+        bar off
+        models on
+        usage on
+        context on
+        pomo off
+        account off
+      OUT
+    end
+
+    it 'writes the order to bar.json' do
+      sut.run(%w[sort models usage])
+      expect(read_bar).to eq(
+        'order' => %w[models usage context pomo account]
+      )
+    end
+
+    it 'takes the order out with no names and removes the file' do
+      sut.run(%w[sort models])
+      sut.run(['sort'])
+      expect(File.exist?(bar_path)).to be(false)
+    end
+
+    it 'keeps the pieces that are on or off' do
+      sut.run(%w[models off])
+      sut.run(%w[sort usage])
+      expect(read_bar).to eq(
+        'pieces' => { 'models' => false },
+        'order' => %w[usage context pomo models account]
+      )
+    end
+
+    it 'exits 1 with no change for a name that is no piece' do
+      expect { sut.run(%w[sort nope]) }
+        .to raise_error(SystemExit, 'no piece named nope')
+      expect(File.exist?(bar_path)).to be(false)
+    end
+
+    it 'exits 1 and changes nothing with a bar.json that is not valid JSON' do
+      File.write(bar_path, '{ "pieces":')
+      expect { sut.run(%w[sort models]) }
+        .to raise_error(SystemExit, 'bar.json is not valid JSON')
+      expect(File.read(bar_path)).to eq('{ "pieces":')
+    end
+
+    it 'makes no file with no names and no file' do
+      sut.run(['sort'])
+      expect(File.exist?(bar_path)).to be(false)
     end
   end
 
