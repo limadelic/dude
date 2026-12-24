@@ -22,7 +22,7 @@ A dude is a Claude Code session with a name and one job. You close it, you open 
 
 ## Install
 
-You need Ruby 3.0 or newer and [Claude Code](https://code.claude.com).
+You need Ruby 3.3 or newer and [Claude Code](https://code.claude.com).
 
 ```sh
 gem install duder

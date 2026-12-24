@@ -56,5 +56,33 @@ describe Dude::Helpers::EliCommand do
         expect { sut.call }.to output("0 of 1 fail\n").to_stdout
       end
     end
+
+    context 'when the word is global' do
+      let(:words) { %w[eli global] }
+      let(:native) { Object.new }
+
+      before do
+        stub(Dude::Helpers::EliNative).new('global') { native }
+        stub(native).call { 0 }
+      end
+
+      it 'runs the native check and exits with its code' do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(0)
+        end
+      end
+    end
+
+    context 'when a filter comes before the word global' do
+      let(:words) { %w[ls eli global] }
+
+      it 'shows the usage and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output(/Usage: dude FILTERS/).to_stderr
+      end
+    end
   end
 end

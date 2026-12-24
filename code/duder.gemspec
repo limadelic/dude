@@ -12,9 +12,10 @@ Gem::Specification.new do |s|
   )
   s.executables = ['dude']
   s.bindir      = 'bin'
-  s.required_ruby_version = '>= 3.0'
+  s.required_ruby_version = '>= 3.3'
   s.add_dependency 'thor'
   s.add_dependency 'cronex'
+  s.add_dependency 'elint', '~> 0.0.1'
   s.add_development_dependency 'rubocop'
   s.add_development_dependency 'cucumber'
   s.add_development_dependency 'rr'

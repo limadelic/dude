@@ -3,6 +3,7 @@ PATH
   specs:
     duder (0.2.5)
       cronex
+      elint (~> 0.0.1)
       thor
 
 GEM
@@ -43,6 +44,7 @@ GEM
     cucumber-tag-expressions (8.1.0)
     diff-lcs (1.6.2)
     docile (1.4.1)
+    elint (0.0.1)
     ffi (1.17.4)
     ffi (1.17.4-arm64-darwin)
     json (2.19.3)
