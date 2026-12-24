@@ -6,7 +6,7 @@ describe Dude::Silo::Home do
 
   let(:sut) { described_class.new(folder, 'fig', 'robin') }
   let(:folder) { '/fixture/fig' }
-  let(:path) { "#{folder}/.claude/silos/robin" }
+  let(:path) { "#{folder}/.claude/dudes/robin" }
   let(:tmp) { '/fixture/tmp' }
   let(:files) { {} }
   let(:claude) { "You are robin, a solo of fig.\n" }
@@ -19,8 +19,14 @@ describe Dude::Silo::Home do
   end
 
   describe 'path' do
-    it 'is the silo folder under the dom folder' do
+    it 'is the dudes folder under the dom folder' do
       expect(sut.path).to eq(path)
+    end
+
+    it 'is the silos folder when only the silos home is on disk' do
+      stub(File).exist?(anything) { false }
+      stub(File).exist?("#{folder}/.claude/silos/robin") { true }
+      expect(sut.path).to eq("#{folder}/.claude/silos/robin")
     end
 
     it 'is the dudes folder when the dudes home is on disk' do
@@ -31,7 +37,7 @@ describe Dude::Silo::Home do
   end
 
   describe 'make' do
-    it 'makes the silo folder with its parents' do
+    it 'makes the dudes folder with its parents' do
       mock(FileUtils).mkdir_p(path)
       sut.make
     end
@@ -49,7 +55,7 @@ describe Dude::Silo::Home do
 
   describe 'make with no dom' do
     let(:sut) { described_class.new(folder, nil, 'finch') }
-    let(:path) { "#{folder}/.claude/silos/finch" }
+    let(:path) { "#{folder}/.claude/dudes/finch" }
 
     it 'writes a CLAUDE.md that names the dude with no solo line' do
       sut.make

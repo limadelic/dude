@@ -11,8 +11,8 @@ describe Dude::Homes do
   before { stub(File).exist?(anything) { false } }
 
   describe '.make' do
-    it 'is the silos home of the name in the folder' do
-      expect(described_class.make(folder, 'robin')).to eq(silos)
+    it 'is the dudes home of the name in the folder' do
+      expect(described_class.make(folder, 'robin')).to eq(dudes)
     end
   end
 
@@ -22,8 +22,13 @@ describe Dude::Homes do
       expect(described_class.existing(folder, 'robin')).to eq(dudes)
     end
 
-    it 'is the silos home when the dudes home is not on disk' do
+    it 'is the silos home when only the silos home is on disk' do
+      stub(File).exist?(silos) { true }
       expect(described_class.existing(folder, 'robin')).to eq(silos)
+    end
+
+    it 'is the dudes home when neither home is on disk' do
+      expect(described_class.existing(folder, 'robin')).to eq(dudes)
     end
   end
 

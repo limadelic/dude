@@ -33,7 +33,9 @@ describe Dude::Local::Resolver do
     stub(registry).roster { roster }
     stub(registry).doms { doms }
     stub(registry).all_doms { doms }
-    stub(File).exist?(anything) { false }
+    stub(File).exist?(anything) do |path|
+      path.include?('/.claude/silos/') && !path.end_with?('.md')
+    end
     stub(File).directory?(anything) { false }
     stub(File).directory?(kent_dir) { kent_dir_exists }
     stub(File).realpath(anything) { |path| path }

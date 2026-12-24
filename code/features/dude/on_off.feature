@@ -173,3 +173,47 @@ Feature: On and off start and stop silos
       | jay ⑂ mist is on already |
       | exit 0 |
     * no claude call was made
+
+  Scenario: An old home in silos and a new home in dudes take each command the same way
+    Given in the folder "plum/.claude/silos/otter"
+    * the file "CLAUDE.local.md" is in the folder
+    * > dude new robin
+      | made: robin |
+      | exit 0 |
+    * > dude local <<< '{"session_id":"7f1a2b20-2000-4000-8000-000000002001","cwd":"'$HOME'/plum/.claude/silos/otter","hook_event_name":"UserPromptSubmit"}'
+      | Your local: | plum/.claude/silos/otter/CLAUDE.local.md |
+    * the exit is 0
+    * > dude local <<< '{"session_id":"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d","cwd":"'$HOME'/plum/.claude/dudes/robin","hook_event_name":"UserPromptSubmit"}'
+      | Your local: | plum/.claude/dudes/robin/CLAUDE.local.md |
+    * the exit is 0
+    * > dude recap <<< '{"session_id":"7f1a2b20-2000-4000-8000-000000002001","cwd":"'$HOME'/plum/.claude/silos/otter","hook_event_name":"SessionStart","source":"compact"}'
+      | Your local: | plum/.claude/silos/otter/CLAUDE.local.md |
+    * the exit is 0
+    * > dude recap <<< '{"session_id":"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d","cwd":"'$HOME'/plum/.claude/dudes/robin","hook_event_name":"SessionStart","source":"compact"}'
+      | Your local: | plum/.claude/dudes/robin/CLAUDE.local.md |
+    * the exit is 0
+    * > dude silo otter off
+      | off: otter |
+      | exit 0 |
+    * > dude silo otter on
+      | on: otter |
+      | exit 0 |
+    * > dude silo robin off
+      | off: robin |
+      | exit 0 |
+    * > dude silo robin on
+      | on: robin |
+      | exit 0 |
+    * > dude silo robin mv lark
+      | robin is lark now |
+      | exit 0 |
+    * > dude silo lark rm
+      | removed: lark |
+      | exit 0 |
+    * > dude silo otter mv fern
+      | otter is fern now |
+      | exit 0 |
+    * in the folder "plum"
+    * > dude silo fern rm
+      | removed: fern |
+      | exit 0 |

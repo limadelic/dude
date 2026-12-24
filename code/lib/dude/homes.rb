@@ -4,15 +4,16 @@ module Dude
     NEW = 'dudes'
     INSIDE = %r{/\.claude/(?:silos|dudes)/[^/]+(?:/.*)?\z}
 
-    def self.make(folder, name) = File.join(folder, '.claude', OLD, name)
+    def self.make(folder, name) = File.join(folder, '.claude', NEW, name)
 
-    def self.dudes(folder, name) = File.join(folder, '.claude', NEW, name)
+    def self.silos(folder, name) = File.join(folder, '.claude', OLD, name)
 
-    def self.all(folder, name) = [make(folder, name), dudes(folder, name)]
+    def self.all(folder, name) = [silos(folder, name), make(folder, name)]
 
     def self.existing(folder, name)
-      path = dudes(folder, name)
-      File.exist?(path) ? path : make(folder, name)
+      old = silos(folder, name)
+      new = make(folder, name)
+      File.exist?(old) && !File.exist?(new) ? old : new
     end
 
     def self.start(path) = path.sub(INSIDE, '')

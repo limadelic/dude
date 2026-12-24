@@ -9,13 +9,13 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * the roster row of "robin" is
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | type | solo |
-      | home | $HOME/fig/.claude/silos/robin |
+      | home | $HOME/fig/.claude/dudes/robin |
     * these files are in the home
-      | fig/.claude/silos/robin/CLAUDE.md |
-    * the files under "fig/.claude/silos/robin" have no word "dom"
-    * the files under "fig/.claude/silos/robin" have no word "solo"
+      | fig/.claude/dudes/robin/CLAUDE.md |
+    * the files under "fig/.claude/dudes/robin" have no word "dom"
+    * the files under "fig/.claude/dudes/robin" have no word "solo"
     * these claude calls were made
-      | --bg --name robin --add-dir $HOME/fig/.claude/silos/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name robin --add-dir $HOME/fig/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
     * the session of "robin" is in the folder "fig"
 
   Scenario: A name alone with no silos.json and no dude folder makes a dude with no dom
@@ -27,7 +27,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * the roster row of "robin" is
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | type | solo |
-      | home | $HOME/fig/.claude/silos/robin |
+      | home | $HOME/fig/.claude/dudes/robin |
     * the session of "robin" is in the folder "fig"
 
   Scenario: A session with no roster row makes a dude with no dom
@@ -39,7 +39,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * the roster row of "robin" is
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | type | solo |
-      | home | $HOME/fig/.claude/silos/robin |
+      | home | $HOME/fig/.claude/dudes/robin |
     * the session of "robin" is in the folder "fig"
 
   Scenario: A caller row with no dom typed inside its home makes the dude in the folder the home is in
@@ -51,11 +51,11 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * the roster row of "robin" is
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | type | solo |
-      | home | $HOME/loon/.claude/silos/robin |
+      | home | $HOME/loon/.claude/dudes/robin |
     * these files are in the home
-      | loon/.claude/silos/robin/CLAUDE.md |
+      | loon/.claude/dudes/robin/CLAUDE.md |
     * these claude calls were made
-      | --bg --name robin --add-dir $HOME/loon/.claude/silos/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name robin --add-dir $HOME/loon/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
     * the session of "robin" is in the folder "loon"
 
   Scenario: A name alone with a color paints the dude with no dom
@@ -102,13 +102,13 @@ Feature: New makes a dude with no dom when there is no dom to pick
       | back: heron |
       | exit 0 |
     * these claude calls were made
-      | --bg --name robin --add-dir $HOME/loon/.claude/silos/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name robin --add-dir $HOME/loon/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
       | stop 1a2b3c4d |
       | rm 1a2b3c4d |
-      | --bg --name robin --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --add-dir $HOME/loon/.claude/silos/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions |
+      | --bg --name robin --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --add-dir $HOME/loon/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions |
       | stop 1a2b3c4d |
       | rm 1a2b3c4d |
-      | --bg --name heron --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --add-dir $HOME/loon/.claude/silos/heron --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions |
+      | --bg --name heron --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --add-dir $HOME/loon/.claude/dudes/heron --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions |
 
   Scenario: On with no job and no off.json row resumes a dude with no dom
     * in the folder "loon"
@@ -131,3 +131,11 @@ Feature: New makes a dude with no dom when there is no dom to pick
       | core   |
       | off    |
       | -rm    |
+
+  Scenario: A name whose old home is on disk with no roster row is taken and makes nothing
+    Given I am wren
+    * in the folder "loon/.claude/silos/finch"
+    * > dude new finch
+      | failed: finch is there already |
+      | exit 1 |
+    * no claude call was made

@@ -13,12 +13,12 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | dom  | elm |
       | type | solo |
-      | home | $HOME/elm/.claude/silos/robin |
+      | home | $HOME/elm/.claude/dudes/robin |
     * these files are in the home
-      | elm/.claude/silos/robin/CLAUDE.md |
+      | elm/.claude/dudes/robin/CLAUDE.md |
     * the session of "robin" is in the folder "elm"
     * these claude calls were made
-      | --bg --name robin --add-dir $HOME/elm/.claude/silos/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name robin --add-dir $HOME/elm/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
     Examples:
       | sentence               |
       | new robin              |
@@ -31,8 +31,8 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | exit 0 |
     * the session of "robin" is in the folder "fig"
     * these files are in the home
-      | fig/.claude/silos/robin/CLAUDE.md |
-      | (elm/.claude/silos/robin) |
+      | fig/.claude/dudes/robin/CLAUDE.md |
+      | (elm/.claude/dudes/robin) |
     Examples:
       | sentence          |
       | dom fig new robin |
@@ -44,7 +44,7 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | made: robin |
       | exit 0 |
     * these files are in the home
-      | elm/.claude/silos/robin/CLAUDE.md |
+      | elm/.claude/dudes/robin/CLAUDE.md |
 
   Scenario Outline: A name alone takes a color in the same sentence
     Given I am wren
@@ -124,6 +124,6 @@ Feature: New makes a dude by its name alone, in the dom of its caller
     * the roster row of "robin" is
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | type | solo |
-      | home | $HOME/fig/.claude/silos/robin |
+      | home | $HOME/fig/.claude/dudes/robin |
     * these claude calls were made
-      | --bg --name robin --add-dir $HOME/fig/.claude/silos/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name robin --add-dir $HOME/fig/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
