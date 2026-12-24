@@ -8,6 +8,14 @@
 
 <!-- badges-end -->
 
+XP said: code review is good, so pair program all the time. Testing is good, so write tests first. Integration is good, so integrate continuously.
+
+Extreme vibe coding (XVC) says the same thing about AI — lean into it completely. Take each XP practice and ask what it becomes when AI is fully in the loop. Not adapt it. Not water it down. Run it without the governor.
+
+Most vibe coding is coins thrown at a slot machine — prompt, hope, get something, throw it away, try again. No discipline, no repeatability, no quality floor.
+
+In XVC, the Dude isn't a tool you prompt. It's the pair. A pair has opinions. A pair pushes back. A pair has a working style you develop together over time.
+
 A dude is a Claude Code session with a name and one job. You close it, you open it tomorrow, and the dude is still there.
 
 `dude` is the command that makes them, lists them and turns them on and off.
