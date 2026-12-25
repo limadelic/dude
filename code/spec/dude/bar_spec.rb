@@ -2,6 +2,7 @@ require_relative '../spec_helper'
 require 'dude/bar'
 require 'tmpdir'
 require_relative '../examples/shared'
+require_relative '../helpers/fresh_usage_cache'
 
 describe Dude::Bar do
   around do |example|
@@ -485,6 +486,16 @@ describe Dude::BarShow do
     expect { sut.run([]) }.to output("BAR\n").to_stdout
   end
 
+  it 'draws a piece by its own word when the piece is off' do
+    off = Object.new
+    stub(off).enabled { [] }
+    stub(Dude::BarState).new { off }
+    mock(Dude::StatusLine::Runner).new('{}', window: 'win', log: 'log', models: 'mod') { runner }
+    stub(runner).draw(['context']) { 'BAR' }
+
+    expect { sut.run(['context']) }.to output("BAR\n").to_stdout
+  end
+
   context 'without a session id' do
     let(:targets) { Object.new }
 
@@ -501,5 +512,50 @@ describe Dude::BarShow do
       expect { sut.run(['context']) }
         .to raise_error(SystemExit, 'no bar yet for dude')
     end
+
+    it 'reads the bar of the dude and of no other session' do
+      dude = Struct.new(:id).new('dude-sid')
+      stub(Dude::Helpers::Targets).new { targets }
+      stub(targets).call { [dude] }
+      mock(Dude::StatusLine::BarSnapshot).read('dude-sid') { nil }
+
+      expect { sut.run(['context']) }
+        .to raise_error(SystemExit, 'no bar yet for dude')
+    end
+  end
+end
+
+describe Dude::BarShow, 'the bar of a status line run' do
+  include RR::DSL
+  include_context 'made-up home'
+  include_context 'fresh usage cache'
+
+  let(:window) { { 'used_percentage' => 30 } }
+  let(:json) { { 'session_id' => 'sid', 'context_window' => window }.to_json }
+
+  around do |example|
+    ENV['CLAUDE_CODE_SESSION_ID'] = 'sid'
+    example.run
+  ensure
+    ENV.delete('CLAUDE_CODE_SESSION_ID')
+  end
+
+  def run_status_line
+    out = $stdout = StringIO.new
+    Dude::StatusLine::Runner.new(json).run
+    out.string
+  ensure
+    $stdout = STDOUT
+  end
+
+  it 'prints the same text as the status line that saved it' do
+    stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+    stub(Dude::StatusLine::StatusFile).save(anything, anything)
+    stub(IO).select { nil }
+    stub($stdin).tty? { false }
+    line = run_status_line
+
+    expect(line).to include('🧠')
+    expect { Dude::BarShow.new.run([]) }.to output(line).to_stdout
   end
 end

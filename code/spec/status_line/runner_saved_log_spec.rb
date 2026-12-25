@@ -26,4 +26,20 @@ describe Dude::StatusLine::Runner do
 
     expect(context.state).to eq('tokens' => 65_130)
   end
+
+  it 'draws the context bar from the saved log state' do
+    input = {
+      'session_id' => 'sid', 'context_window' => { 'used_percentage' => 43 }
+    }.to_json
+    stub(Dude::StatusLine::StatusFile).home { '/fixture/home/.claude' }
+    stub(Dude::StatusLine::StatusFile).load(anything) { {} }
+    dont_allow(Dude::StatusLine::StatusFile).save(anything, anything)
+    stub(Dude::StatusLine::BarSnapshot).read('sid') do
+      { 'log' => { 'tokens' => 65_130 } }
+    end
+
+    line = described_class.new(input, window: '200000').draw(%w[context])
+
+    expect(line).to include('████▓')
+  end
 end

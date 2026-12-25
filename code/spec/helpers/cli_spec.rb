@@ -159,6 +159,16 @@ describe Dude::Helpers::Cli do
     end
   end
 
+  describe 'the old status_line name' do
+    it 'runs bar' do
+      bar = Object.new
+      mock(Dude::Bar).new { bar }
+      mock(bar).run([])
+
+      described_class.start(%w[status_line])
+    end
+  end
+
   describe 'ls' do
     let(:registry) { Object.new }
     let(:dude_list) { Object.new }
