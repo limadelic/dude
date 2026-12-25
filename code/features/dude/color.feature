@@ -64,7 +64,7 @@ Feature: Dude color paints dudes
         fig.lark
       """
 
-  Scenario: A set leaves out the forks it does not show
+  Scenario: A set shows the forks of the dudes it names
     * > dude idols plum.* color green
     * > dude idols plum.*
       """
