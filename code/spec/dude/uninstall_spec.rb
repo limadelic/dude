@@ -13,7 +13,9 @@ describe Dude::Uninstall do
     end
   end
 
-  def put(path, text = path)
+  def status = '{"base":{"s1":"x"},"days_left":3}'
+
+  def put(path, text = path == 'status.json' ? status : path)
     File.write(File.join(@home, path), text)
   end
 

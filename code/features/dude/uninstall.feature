@@ -77,6 +77,21 @@ Feature: gem uninstall takes out what dude wrote and keeps the rest
     Then the gem exits 0
     And the stayed line includes "cannot move"
 
+  Scenario: A status.json with the reader's own keys stays and is named
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And the dude state files are there
+    And the sample status.json is the reader's own
+    When gem uninstall runs
+    Then the gem exits 0
+    And the sample status.json stays
+    And the stayed line includes "status.json (not written by dude)"
+
   Scenario: A path that git tracks stays
     Given the sample settings.json is:
       """

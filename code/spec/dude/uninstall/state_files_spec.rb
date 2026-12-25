@@ -15,10 +15,18 @@ describe Dude::Uninstall::StateFiles do
   let(:sut) { described_class.new(@home, @folder) }
   let(:reason) { 'git tracks it or cannot check it' }
 
-  def put(path)
+  def status = '{"base":{"s1":"x"},"days_left":3}'
+
+  def cache = '{"updated_at":"2026-01-01T00:00:00Z","spend":1.5,"limit":10}'
+
+  def text_of(path)
+    { 'status.json' => status, '.spend-cache.json' => cache }.fetch(path, path)
+  end
+
+  def put(path, text = text_of(path))
     full = File.join(@home, path)
     FileUtils.mkdir_p(File.dirname(full))
-    File.write(full, path)
+    File.write(full, text)
   end
 
   def moved(path) = File.read(File.join(@folder, path))
@@ -33,7 +41,7 @@ describe Dude::Uninstall::StateFiles do
     expect(sut.run).to eq([])
     lock = 'dude/usage_cache.json.lock'
     expect(moved(lock)).to eq lock
-    expect(moved('status.json')).to eq 'status.json'
+    expect(moved('status.json')).to eq status
     expect(home_has?('status.json')).to be false
   end
 
@@ -68,5 +76,20 @@ describe Dude::Uninstall::StateFiles do
     put('status.json')
     allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
     expect(sut.run).to eq(['status.json (cannot move)'])
+  end
+
+  it 'keeps a state file that is not a dude object and names it' do
+    texts = ['[1]', '{}', '{"mine":1}', '{"base":{},"mine":1}', 'not json']
+    texts.each do |text|
+      put('status.json', text)
+      expect(sut.run).to eq(['status.json (not written by dude)'])
+      expect(home_has?('status.json')).to be true
+    end
+  end
+
+  it 'keeps a cache file with a key dude does not write' do
+    put('.spend-cache.json', '{"updated_at":"x","mine":1}')
+    expect(sut.run).to eq(['.spend-cache.json (not written by dude)'])
+    expect(home_has?('.spend-cache.json')).to be true
   end
 end

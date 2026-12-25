@@ -12,6 +12,10 @@ module UninstallSteps
     .spend-cache.json status.json
   ].freeze
   RESTART = 'dude/restart'
+  DUDE_TEXT = {
+    'status.json' => '{"base":{"s1":"x"},"days_left":3}',
+    '.spend-cache.json' => '{"updated_at":"2026-01-01","spend":1.5,"limit":10}'
+  }.freeze
   USER_FILES = {
     'skills/mine/SKILL.md' => "# mine\n",
     'agents/mine.md' => "# mine agent\n",
@@ -208,8 +212,13 @@ end
 
 Given('the dude state files are there') do
   (UninstallSteps::STATE + [UninstallSteps::RESTART]).each do |rel|
-    write_claude_file(rel, "#{rel}\n") unless File.exist?(claude_file(rel))
+    text = UninstallSteps::DUDE_TEXT.fetch(rel, "#{rel}\n")
+    write_claude_file(rel, text) unless File.exist?(claude_file(rel))
   end
+end
+
+Given('the sample status.json is the reader\'s own') do
+  write_claude_file('status.json', "{\"mine\":1}\n")
 end
 
 Given('the sample home is a git repo tracking status.json') do
