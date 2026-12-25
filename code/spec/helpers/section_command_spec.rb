@@ -63,6 +63,36 @@ describe Dude::Helpers::SectionCommand do
       end
     end
 
+    context 'when a named fork has a color' do
+      let(:words) { %w[@ wren ⑂ sprig todo] }
+      let(:names) { ['wren ⑂ sprig'] }
+      let(:roster) do
+        {
+          'wren ⑂ sprig' => {
+            'parent' => 'wren', 'fork' => 'sprig', 'id' => 'fid'
+          }
+        }
+      end
+      let(:jobs) { [{ sessionId: 'fid', color: 'green' }] }
+
+      it 'paints the name line of the fork in its color' do
+        expect { sut.call }.to output(
+          "\e[30;42mwren ⑂ sprig\e[0m\n- call\n"
+        ).to_stdout
+      end
+    end
+
+    context 'when the named dude has its color set to default' do
+      let(:words) { %w[@ wren todo] }
+      let(:names) { ['wren'] }
+      let(:roster) { { 'wren' => { 'type' => 'solo', 'id' => 'sid' } } }
+      let(:jobs) { [{ sessionId: 'sid', color: 'default' }] }
+
+      it 'prints the name line plain, with no escape codes' do
+        expect { sut.call }.to output("wren\n- water\n").to_stdout
+      end
+    end
+
     context 'when the verb is rules' do
       let(:words) { %w[ls rules] }
       let(:names) { ['wren'] }
