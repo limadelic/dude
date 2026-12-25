@@ -16,6 +16,8 @@ require_relative '../hooks'
 require_relative '../no_worktree'
 require_relative '../local_file'
 require_relative '../dudes/home_file'
+require_relative '../dudes/twins'
+require_relative '../pomo/pomo'
 
 module Dude
   module Helpers
@@ -38,10 +40,7 @@ module Dude
       desc "home_file PATH", "Print a home file for the hook", hide: true
       def home_file(path) = Dude::Dudes::HomeFile.new(path).call
       desc "pomo", "Render pomo timer"
-      def pomo
-        require_relative '../pomo/pomo'
-        puts Dude::Pomo::Pomo.new.to_s
-      end
+      def pomo = puts(Dude::Pomo::Pomo.new.to_s)
 
       desc "pub [NAME]", "Register as a pub dude"
       def pub(name = nil)
@@ -122,6 +121,9 @@ module Dude
 
       desc "hooks [on|off]", "Put the dude hooks in or out of settings.json"
       def hooks(*words) = Dude::Hooks.new.run(words)
+
+      desc "twins", "List the twins and the strays as JSON"
+      def twins = Dude::Dudes::Twins.new.run
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
       def no_worktree = Dude::NoWorktree.new.run

@@ -1,0 +1,56 @@
+[
+  {
+    "name": "plum.finch",
+    "state": "idle",
+    "status": "idle",
+    "pid": 4901,
+    "sessionId": "5e7c0a10-0901-4000-8000-000000000901",
+    "startedAt": 1796000000901,
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "plum.finch",
+    "state": "idle",
+    "status": "idle",
+    "pid": 4902,
+    "sessionId": "5e7c0a10-0902-4000-8000-000000000902",
+    "startedAt": 1796000000902,
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "plum.finch ⑂ tern",
+    "state": "idle",
+    "status": "idle",
+    "pid": 4903,
+    "sessionId": "5e7c0a10-0903-4000-8000-000000000903",
+    "startedAt": 1796000000903,
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "fig.lark",
+    "state": "idle",
+    "status": "idle",
+    "pid": 4904,
+    "sessionId": "5e7c0a10-0904-4000-8000-000000000904",
+    "startedAt": 1796000000904,
+    "cwd": "$HOME/tmp/fig"
+  },
+  {
+    "name": "fig.wren",
+    "state": "idle",
+    "status": "idle",
+    "pid": 4905,
+    "sessionId": "5e7c0a10-0905-4000-8000-000000000905",
+    "startedAt": 1796000000905,
+    "cwd": "$HOME/fig"
+  },
+  {
+    "name": "fig.wren",
+    "state": "idle",
+    "status": "idle",
+    "pid": 4905,
+    "sessionId": "5e7c0a10-0905-4000-8000-000000000905",
+    "startedAt": 1796000000905,
+    "cwd": "$HOME/fig"
+  }
+]
