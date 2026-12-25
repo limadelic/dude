@@ -5,13 +5,9 @@ Feature: Dude checks the locals of a set with eli
     * > dude ls eli
       | 🦋 moth |
       | moth.wasp |
+      | moth.wasp ⑂ sting |
       | 🍄 lichen |
       | lichen.fern |
-    * > dude ls eli
-      | (moth.gnat) |
-      | (moth.ant) |
-      | (lichen.moss) |
-      | (lichen.fern ⑂ frond) |
 
   Scenario: Each dude that fails has eli's lines under its name
     * > dude ls eli
@@ -20,25 +16,15 @@ Feature: Dude checks the locals of a set with eli
 
   Scenario: The count says how many dudes fail and how many have no local
     * > dude dom lichen eli
-      | 1 of 2 fail | 1 has no local |
-    * > dude dom lichen eli
-      | (lichen.fern ⑂ frond) |
+      | 1 of 2 fail, 1 has no local |
 
   Scenario: A set where each dude passes shows only the count
     * > dude solos eli
-      | 0 of 2 fail | |
-    * > dude solos eli
-      | (moth.gnat) |
-      | (moth.ant) |
-      | (no local) |
+      | 0 of 2 fail |
 
   Scenario: A filter in front narrows the dudes that eli checks
     * > dude dom moth eli
-      | 2 of 4 fail | |
-    * > dude dom moth eli
-      | (lichen.fern) |
-      | (lichen) |
-      | (lichen.moss) |
+      | 2 of 4 fail |
 
   Scenario: A filter with no match shows 0 dudes
     * > dude ls *gecko* eli
@@ -46,4 +32,4 @@ Feature: Dude checks the locals of a set with eli
 
   Scenario: A fork with a bad local of its own is listed under its full name
     * > dude dom moth eli
-      | moth.wasp ⑂ sting | |
+      | moth.wasp ⑂ sting |

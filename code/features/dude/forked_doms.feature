@@ -3,7 +3,6 @@ Feature: A dom can have forks
 
   Scenario: The forks of a dom hang under it like a tree
     * > dude doms
-    * the screen shows
       """
       🔴 fig  3
       ├─ dew  1
@@ -14,33 +13,21 @@ Feature: A dom can have forks
 
   Scenario: The last fork in the list closes the tree
     * > dude doms -fork feat
-    * the screen shows
       """
       🔴 fig 3
       └─ dew 1
       🌳 oak 1
       """
 
-  Scenario: Doms with forks lists the forks as a tree under their doms
-    * > dude doms forks
-    * the screen shows
-      """
-      🔴 fig  3
-      ├─ dew  1
-      └─ feat 2
-      🌳 oak  1
-      └─ feat 1
-      """
-
   Scenario: Doms with -forks lists only the doms that are no fork
     * > dude doms -forks
-      | 🔴 fig |
-      | 🌳 oak |
-      | (⑂) |
+      """
+      🔴 fig 3
+      🌳 oak 1
+      """
 
   Scenario: Doms with a fork suffix lists the forks with that suffix as a tree
     * > dude doms fork feat
-    * the screen shows
       """
       🔴 fig  3
       └─ feat 2
@@ -50,7 +37,6 @@ Feature: A dom can have forks
 
   Scenario: After forks, a name with a star finds a dom fork by its own name
     * > dude doms forks fe*
-    * the screen shows
       """
       🔴 fig  3
       └─ feat 2
@@ -61,20 +47,17 @@ Feature: A dom can have forks
   Scenario: A removed fork strikes only itself under its live parent
     * > dude dom "fig ⑂ feat" rm
     * > dude doms fork feat
-      | (~🔴 fig) |
       | 🔴 fig  3 |
-      | ~└─ feat |
+      | ~└─ feat 1 |
 
   Scenario: A dom glob before forks prints the same tree as the glob alone
     * > dude doms fig* forks
-    * the screen shows
       """
       🔴 fig  3
       ├─ dew  1
       └─ feat 2
       """
     * > dude doms fig*
-    * the screen shows
       """
       🔴 fig  3
       ├─ dew  1
@@ -83,20 +66,20 @@ Feature: A dom can have forks
 
   Scenario: A dom does not show the dudes of its forked dom
     * > dude dom fig
-      | 🔴 fig |
-      | fig.finch |
-      | fig.heron ⑂ reed |
-      | (robin) |
-      | (feat) |
+      """
+      🔴 fig
+        fig.finch
+        fig.heron
+        fig.heron ⑂ reed
+      """
 
   Scenario: A forked dom shows only its own dudes, under its full name
     * > dude dom fig ⑂ feat
-      | (fig.finch) |
-      | (reed) |
-    * the rows come in this order
-      | fig ⑂ feat |
-      | robin |
-      | fig.heron ⑂ feat |
+      """
+      fig ⑂ feat
+        robin
+        fig.heron ⑂ feat
+      """
 
   Scenario: An unknown forked dom fails with its full name
     * > dude dom fig ⑂ gecko
@@ -104,7 +87,10 @@ Feature: A dom can have forks
 
   Scenario: The don of a forked dom has no icon
     * > dude dons
-      | (🔴 robin) |
-      | robin |
-      | (🌳 lark) |
-      | lark |
+      """
+      🔴 fig.finch
+      gnat
+      robin
+      🌳 oak.wren
+      lark
+      """

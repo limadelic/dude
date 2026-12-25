@@ -5,4 +5,6 @@ Feature: Rm takes a session made by hand out of the list
     * > dude rm dude
       | removed: dude |
     * > dude ls
-      | (dude) |
+      """
+
+      """

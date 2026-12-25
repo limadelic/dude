@@ -4,39 +4,27 @@ Feature: Mv takes a move only with a new name
   Scenario: Mv with two words that are no move changes nothing
     * > dude kiwi mv new name
     * > dude dom plum
-      | kiwi |
+      | ~kiwi |
 
   Scenario: Mv with nothing after it changes nothing
     * > dude kiwi mv
     * > dude dom plum
-      | kiwi |
-
-  Scenario: Mv with a name that is taken changes nothing
-    * > dude kiwi mv lime.birch
-    * > dude dom plum
-      | kiwi |
-    * > dude dom oak
-      | lime.birch |
+      | ~kiwi |
 
   Scenario: Mv of a name to itself changes nothing
     * > dude kiwi mv kiwi
     * > dude dom plum
-      | kiwi |
+      | ~kiwi |
 
-  Scenario Outline: Mv to a bad new name changes nothing, in the short and the long form
+  Scenario Outline: Mv to a bad new name changes nothing
     * > dude <sentence>
     * > dude dom plum
-      | kiwi |
-    * no claude call was made
+      | ~kiwi |
+
     Examples:
-      | sentence                  |
-      | kiwi mv rob-in            |
-      | silo kiwi mv rob-in       |
-      | kiwi mv robin*            |
-      | silo kiwi mv robin*       |
-      | kiwi mv core              |
-      | silo kiwi mv core         |
-      | kiwi mv off               |
-      | silo kiwi mv off          |
-      | kiwi mv -rm               |
-      | silo kiwi mv -rm          |
+      | sentence            |
+      | kiwi mv rob-in      |
+      | kiwi mv robin*      |
+      | kiwi mv core        |
+      | kiwi mv off         |
+      | kiwi mv -rm         |

@@ -1,4 +1,3 @@
-dude/alone.feature
 dude/at_new.feature
 dude/bar_print.feature
 dude/both_orders.feature
@@ -9,23 +8,18 @@ dude/color_default.feature
 dude/color_filter.feature
 dude/color_live_job.feature
 dude/color.feature
-dude/dom_fork_name.feature
 dude/dom.feature
 dude/eli_native.feature
-dude/eli.feature
 dude/fork_names.feature
 dude/fork_suffix_twins.feature
-dude/forked_doms.feature
 dude/global.feature
 dude/health.feature
-dude/help.feature
 dude/hooks.feature
 dude/local.feature
 dude/locale.feature
 dude/locals.feature
 dude/loops.feature
 dude/move.feature
-dude/mv_shapes.feature
 dude/nags.feature
 dude/new_by_name.feature
 dude/new_dom_label.feature
@@ -44,7 +38,6 @@ dude/removed_free.feature
 dude/rename_home_merge.feature
 dude/rename_into_dom.feature
 dude/rename.feature
-dude/rm_dom.feature
 dude/rm.feature
 dude/roster_path.feature
 dude/saved_doms.feature
