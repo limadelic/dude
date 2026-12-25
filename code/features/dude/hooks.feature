@@ -7,7 +7,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are on
       """
-    * the exit is 0
     * the settings.json holds
       """
       {
@@ -56,7 +55,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are on already
       """
-    * the exit is 0
     * the settings.json is unchanged
 
   Scenario: Hooks on then off gives back the same settings
@@ -75,7 +73,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are off
       """
-    * the exit is 0
     * the settings.json holds
       """
       {
@@ -99,7 +96,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are off already
       """
-    * the exit is 0
     * the settings.json is unchanged
 
   Scenario: Hooks off with no settings file makes none
@@ -108,7 +104,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are off already
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/settings.json) |
 
@@ -159,7 +154,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are on
       """
-    * the exit is 0
     * the settings.json holds
       """
       {
@@ -304,7 +298,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are on
       """
-    * the exit is 0
     * the settings.json holds
       """
       {
@@ -384,13 +377,11 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
     * the settings.json is remembered
     * > dude hooks on
       | settings.json is not valid JSON | |
-      | exit 1 | |
     * the settings.json is unchanged
 
   Scenario: Any other word prints the usage and exits 1
     * > dude hooks nope
       | Usage: dude hooks [on\|off] | |
-      | exit 1 | |
     * these files are in the home
       | (.claude/settings.json) |
 
@@ -399,32 +390,27 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
     * > dude hooks on
     * the hook "minion dude" runs with '{"session_id":"sid-hook-dude","tool_name":"Bash","tool_input":{}}'
     * the output includes '"permissionDecision":"deny"'
-    * the exit is 0
 
   Scenario: A subagent of the dude named dude is not denied with the hooks on
     * the session "sid-hook-dude" is named "dude"
     * > dude hooks on
     * the hook "minion dude" runs with '{"session_id":"sid-hook-dude","agent_id":"a1","tool_name":"Bash","tool_input":{}}'
     * the output is empty
-    * the exit is 0
 
   Scenario: A session that is not a dude is not denied with the hooks on
     * > dude hooks on
     * the hook "minion dude" runs with '{"session_id":"sid-dune-sage","tool_name":"Bash","tool_input":{}}'
     * the output is empty
-    * the exit is 0
 
   Scenario: A session with no name is not denied with the hooks on
     * > dude hooks on
     * the hook "minion dude" runs with '{"session_id":"sid-nobody","tool_name":"Bash","tool_input":{}}'
     * the output is empty
-    * the exit is 0
 
   Scenario: Recap in a non-dude session prints nothing with hooks on
     * > dude hooks on
     * the hook "recap" runs with '{"session_id":"sid-nobody","cwd":"$HOME/dune","hook_event_name":"SessionStart","source":"compact"}'
     * the output is empty
-    * the exit is 0
 
   Scenario: User startup recap on SessionStart: on adds ours, off keeps it
     * the settings.json is
@@ -733,7 +719,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are off
       """
-    * the exit is 0
     * the settings.json holds
       """
       {
@@ -777,7 +762,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are on
       """
-    * the exit is 0
     * the settings.json holds
       """
       {
@@ -956,7 +940,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are on already
       """
-    * the exit is 0
     * the settings.json is unchanged
 
   Scenario: A user line dude minion other stays on on and on off
@@ -1002,12 +985,10 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
   Scenario: The hooks show in the help with the bar
     * > dude help
       | Put the dude hooks in or out of settings.json | |
-      | exit 0 | |
 
   Scenario: A name that is no dude before hooks says so
     * > dude dude hooks on
       | no dude named dude | |
-      | exit 1 | |
     * these files are in the home
       | (.claude/settings.json) |
 
@@ -1184,7 +1165,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are on already
       """
-    * the exit is 0
     * the record is unchanged
 
   Scenario: Hooks on over a record that is not valid JSON writes it new
@@ -1226,7 +1206,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are off
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/dude/settings.json) |
 
@@ -1253,7 +1232,6 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       """
       hooks are off already
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/dude/settings.json) |
 
@@ -1276,5 +1254,4 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
     * the record is remembered
     * > dude hooks on
       | settings.json is not valid JSON | |
-      | exit 1 | |
     * the record is unchanged

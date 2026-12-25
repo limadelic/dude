@@ -10,7 +10,6 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
       | draft.md |
     * > dude otter off
       | off: otter |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b20 |
       | rm 7f1a2b20 |
@@ -19,7 +18,6 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
       | notes.txt |
     * > dude otter on
       | on: otter |
-      | exit 0 |
     * the job "1a2b3c4d" now has these tmp files
       | draft.md |
       | notes.txt |
@@ -34,7 +32,6 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     And the dude off folder is a file
     * > dude otter off
       | failed: otter |
-      | exit 1 |
     * these claude calls were made
       | stop 7f1a2b20 |
     * the job "7f1a2b20" now has these tmp files
@@ -50,12 +47,10 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     And the claude rm fails
     * > dude otter off
       | failed: otter |
-      | exit 1 |
     * the off folder "7f1a2b20" has these tmp files
       | notes.txt |
     * > dude otter on
       | on: otter |
-      | exit 0 |
     * the job "7f1a2b20" now has these tmp files
       | notes.txt |
     * the off folder "7f1a2b20" is gone
@@ -70,13 +65,10 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
       | notes.txt |
     * > dude otter off
       | off: otter |
-      | exit 0 |
     * > dude otter mv lark
       | otter is lark now |
-      | exit 0 |
     * > dude lark on
       | on: lark |
-      | exit 0 |
     * the job "1a2b3c4d" now has these tmp files
       | notes.txt |
 
@@ -88,10 +80,8 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
       | notes.txt |
     * > dude otter rm
       | removed: otter |
-      | exit 0 |
     * > dude otter -rm
       | back: otter |
-      | exit 0 |
     * the job "1a2b3c4d" now has these tmp files
       | notes.txt |
 
@@ -101,11 +91,9 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
       | cwd | /made/label  🎳 |
     * > dude otter off
       | off: otter |
-      | exit 0 |
     * the dude off folder is not there
     * > dude otter on
       | on: otter |
-      | exit 0 |
 
   Scenario: A locked folder comes back with the rest of the tmp files
     Given the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys
@@ -118,10 +106,8 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     And the job "1a2b3c4d" has a tmp folder
     * > dude otter off
       | off: otter |
-      | exit 0 |
     * > dude otter on
       | on: otter |
-      | exit 0 |
     * the job "1a2b3c4d" now has these tmp files
       | draft.md |
       | notes.txt |

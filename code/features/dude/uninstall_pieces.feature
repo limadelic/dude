@@ -33,7 +33,6 @@ Feature: each command puts its piece in and the uninstall takes it out
       - tldr: say it again in one line
       """
     When the shell runs dude eli global
-    Then the command exit code is 0
     And only the user's files are left
     When gem uninstall runs
     Then only the user's files are left

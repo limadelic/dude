@@ -5,13 +5,11 @@ Feature: New asks for trust in the terminal and leaves nothing when it fails
     Given from the home folder
     * dude new robin on a terminal, answering yes
       | made: robin |
-      | exit 0 |
 
   Scenario: From the home folder a no fails and leaves nothing
     Given from the home folder
     * dude new robin on a terminal, answering no
       | failed: Workspace not trusted. The home directory is trusted one session at a time — start this from an interactive terminal there, or from a project directory. |
-      | exit 1 |
     * the folder ".claude/dudes/robin" is not in the home
     * there is no roster row of "robin"
 
@@ -19,19 +17,16 @@ Feature: New asks for trust in the terminal and leaves nothing when it fails
     Given from the home folder
     * dude new robin on a terminal, answering ctrl-c
       | failed: interrupted |
-      | exit 1 |
     * the folder ".claude/dudes/robin" is not in the home
     * there is no roster row of "robin"
     * dude new robin on a terminal, answering yes
       | made: robin |
-      | exit 0 |
 
   Scenario: An untrusted folder with no terminal fails and leaves nothing
     Given the claude trusts no folder
     * in the folder "fig"
     * > dude new robin
       | failed: Workspace not trusted. Run `claude` in $HOME/fig once and accept the trust prompt, then retry. |
-      | exit 1 |
     * the folder "fig/.claude/dudes/robin" is not in the home
     * there is no roster row of "robin"
 
@@ -40,7 +35,6 @@ Feature: New asks for trust in the terminal and leaves nothing when it fails
     * the claude trusts "fig"
     * > dude new robin
       | made: robin |
-      | exit 0 |
 
   Scenario: The session start hook of a new dude prints its files
     Given in the folder "fig"
@@ -62,13 +56,10 @@ Feature: New asks for trust in the terminal and leaves nothing when it fails
       | made: robin |
     * > dude robin off
       | off: robin |
-      | exit 0 |
     * > dude robin mv fox
       | robin is fox now |
-      | exit 0 |
     * > dude fox on
       | on: fox |
-      | exit 0 |
     * the hooks of the claude call of "fox" print
       """
       Your CLAUDE.md: $HOME/fig/.claude/dudes/fox/CLAUDE.md

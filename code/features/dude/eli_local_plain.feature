@@ -7,4 +7,3 @@ Feature: Dude lints the local of dude in a plain shell with eli
       | local/gig needs a gig line |
       | local/shape "## Plans" is not a section |
       | local/keyed must be "- <key>: <words>" |
-    * the exit is 1

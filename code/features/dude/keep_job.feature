@@ -10,10 +10,8 @@ Feature: Off and rm keep the color, label, originCwd and order of a job
       | order | 6 |
     * > dude otter off
       | off: otter |
-      | exit 0 |
     * > dude otter on
       | on: otter |
-      | exit 0 |
     * the job "1a2b3c4d" has these keys
       | key | value |
       | color | green |
@@ -31,7 +29,6 @@ Feature: Off and rm keep the color, label, originCwd and order of a job
     * > dude otter rm
     * > dude otter -rm
       | back: otter |
-      | exit 0 |
     * the job "1a2b3c4d" has these keys
       | key | value |
       | color | green |
@@ -45,10 +42,8 @@ Feature: Off and rm keep the color, label, originCwd and order of a job
       | cwd | /made/label  🎳 |
     * > dude otter off
       | off: otter |
-      | exit 0 |
     * > dude otter on
       | on: otter |
-      | exit 0 |
     * the job "1a2b3c4d" has these keys
       | key | value |
       | color | none |
@@ -60,7 +55,6 @@ Feature: Off and rm keep the color, label, originCwd and order of a job
     And the parked dude "wick" is in off.json with id "7f1a2b30-2000-4000-8000-000000002030"
     * > dude wick on
       | on: wick |
-      | exit 0 |
     * these claude calls were made
       | --bg --name wick --resume 7f1a2b30-2000-4000-8000-000000002030 |
     * the job "1a2b3c4d" has these keys

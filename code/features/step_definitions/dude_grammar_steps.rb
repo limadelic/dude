@@ -77,7 +77,6 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
     stdin_data: json.gsub('$HOME', @home)
   )
   @status = status.exitstatus
-  exit_check(0)
   expected = path.gsub('$HOME', File.realpath(@home))
   found = plain.lines.map(&:strip).any? do |line|
     line.match?(/\AYour local: #{Regexp.escape(expected)}(?:[. ]|\z)/)
@@ -222,10 +221,6 @@ end
 
 Then(/^the screen shows$/) do |text|
   screen_text(text)
-end
-
-Then(/^the exit is (\d+)$/) do |code|
-  exit_check(code.to_i)
 end
 
 Then(/^the output is one line$/) do

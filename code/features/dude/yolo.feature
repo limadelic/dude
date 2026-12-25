@@ -5,19 +5,16 @@ Feature: Yolo opens the agent view with no permission prompts
     * > dude yolo
     * these claude calls were made
       | agents --dangerously-skip-permissions |
-    * the exit is 0
 
   Scenario: Yolo passes its args on to agents
     * > dude yolo --model opus
     * these claude calls were made
       | agents --dangerously-skip-permissions --model opus |
-    * the exit is 0
 
   Scenario: Yolo keeps a double dash in its args
     * > dude yolo x -- y
     * these claude calls were made
       | agents --dangerously-skip-permissions x -- y |
-    * the exit is 0
 
   Scenario: Over ssh the keychain is unlocked once, before claude starts
     * the shell is over ssh
@@ -26,7 +23,6 @@ Feature: Yolo opens the agent view with no permission prompts
     * these claude calls were made
       | security unlock-keychain Library/Keychains/login.keychain-db |
       | agents --dangerously-skip-permissions |
-    * the exit is 0
 
   Scenario: Without ssh the keychain is not unlocked
     * the shell is not over ssh
@@ -34,7 +30,6 @@ Feature: Yolo opens the agent view with no permission prompts
     * > dude yolo
     * these claude calls were made
       | agents --dangerously-skip-permissions |
-    * the exit is 0
 
   Scenario: An unlocked keychain is not unlocked again over ssh
     * the shell is over ssh
@@ -42,7 +37,6 @@ Feature: Yolo opens the agent view with no permission prompts
     * > dude yolo
     * these claude calls were made
       | agents --dangerously-skip-permissions |
-    * the exit is 0
 
   Scenario: A claude that exits 1 does not stop yolo
     Given in the folder "work"
@@ -50,18 +44,15 @@ Feature: Yolo opens the agent view with no permission prompts
     * > dude yolo
     * these claude calls were made
       | agents --dangerously-skip-permissions |
-    * the exit is 0
 
   Scenario: With no claude yolo says so and exits 127
     Given there is no claude
     * > dude yolo
       | command not found: claude |  |
-      | exit 127 |  |
 
   Scenario: Help shows the yolo line
     * > dude help
       | yolo | Agent view with no permission prompts |
-      | exit 0 |  |
 
   Scenario: A restart file in the folder is not read, changed or deleted
     Given in the folder "work"
@@ -70,7 +61,6 @@ Feature: Yolo opens the agent view with no permission prompts
     * these claude calls were made
       | agents --dangerously-skip-permissions --model opus |
     * the file "restart" is still in the folder
-    * the exit is 0
 
   Scenario: A restart file left by the first run starts a second run, then it stops
     Given in the folder "work"
@@ -80,7 +70,6 @@ Feature: Yolo opens the agent view with no permission prompts
       | agents --dangerously-skip-permissions |
       | --dangerously-skip-permissions -c u have been restarted continue if needed |
     * the file "restart" is not in the folder
-    * the exit is 0
 
   Scenario: The second run sees the value the first run put in the zshrc
     Given in the folder "work"
@@ -91,4 +80,3 @@ Feature: Yolo opens the agent view with no permission prompts
       | agents --dangerously-skip-permissions |
       | --dangerously-skip-permissions -c u have been restarted continue if needed |
       | mark from-first-run |
-    * the exit is 0

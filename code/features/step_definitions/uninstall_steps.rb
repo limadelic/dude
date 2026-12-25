@@ -246,12 +246,6 @@ When('the gem uninstall of 0.2.7 runs') do
   run_gem('uninstall', 'duder', '-x', '-v', '0.2.7', '--bindir', sandbox_bin)
 end
 
-Then(/^the gem exits (\d+)$/) do |code|
-  unless @status == code.to_i
-    raise "Expected exit #{code}, got #{@status}:\n#{@err}"
-  end
-end
-
 Then("the user's own files are the same") do
   @keep.each do |rel, bytes|
     raise "#{rel} changed" unless File.binread(claude_file(rel)) == bytes

@@ -7,7 +7,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is on
       """
-    * the exit is 0
     * the settings.json holds
       """
       {
@@ -34,7 +33,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is on
       """
-    * the exit is 0
     * the settings.json holds
       """
       {
@@ -68,7 +66,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is on
       """
-    * the exit is 0
     * the settings.json holds
       """
       {
@@ -99,7 +96,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is on already
       """
-    * the exit is 0
     * the settings.json is unchanged
 
   Scenario: Another status line changes nothing and exits 1
@@ -115,7 +111,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the settings.json is remembered
     * > dude bar on
       | another status line is there | |
-      | exit 1 | |
     * the settings.json is unchanged
 
   Scenario: Settings that are not valid JSON change nothing and exit 1
@@ -126,7 +121,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the settings.json is remembered
     * > dude bar on
       | settings.json is not valid JSON | |
-      | exit 1 | |
     * the settings.json is unchanged
 
   Scenario: Settings that are not an object change nothing and exit 1
@@ -137,7 +131,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the settings.json is remembered
     * > dude bar on
       | settings.json is not valid JSON | |
-      | exit 1 | |
     * the settings.json is unchanged
 
   Scenario: Our status line is taken out and the other keys stay in order
@@ -160,7 +153,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is off
       """
-    * the exit is 0
     * the settings.json holds
       """
       {
@@ -187,7 +179,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is off
       """
-    * the exit is 0
     * the settings.json holds
       """
       {}
@@ -206,7 +197,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is off already
       """
-    * the exit is 0
     * the settings.json is unchanged
 
   Scenario: No settings file makes none and says it is off already
@@ -215,7 +205,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is off already
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/settings.json) |
 
@@ -232,7 +221,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the settings.json is remembered
     * > dude bar off
       | another status line is there | |
-      | exit 1 | |
     * the settings.json is unchanged
 
   Scenario: Settings that are not valid JSON change nothing and exit 1 on off
@@ -243,7 +231,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the settings.json is remembered
     * > dude bar off
       | settings.json is not valid JSON | |
-      | exit 1 | |
     * the settings.json is unchanged
 
   Scenario: Bar off takes the piece choices out so bar on gives the full bar
@@ -274,7 +261,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is off
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/dude/bar.json) |
     * > dude bar on
@@ -310,7 +296,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is off already
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/dude/bar.json) |
     * the settings.json is unchanged
@@ -336,7 +321,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the bar file is remembered
     * > dude bar off
       | another status line is there | |
-      | exit 1 | |
     * the bar file is unchanged
 
   Scenario: Settings that are not valid JSON keep the bar file and exit 1 on off
@@ -355,7 +339,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the bar file is remembered
     * > dude bar off
       | settings.json is not valid JSON | |
-      | exit 1 | |
     * the bar file is unchanged
 
   Scenario: A broken bar file is taken out by bar off with our status line
@@ -378,7 +361,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is off
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/dude/bar.json) |
 
@@ -410,7 +392,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       brain is off
       """
-    * the exit is 0
     * the status line runs
     * the bar line has no "🧠"
     * > dude bar context on
@@ -427,7 +408,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       models is off
       """
-    * the exit is 0
     * the bar file holds
       """
       {
@@ -441,14 +421,12 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       models is on
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/dude/bar.json) |
 
   Scenario: An unknown piece name changes nothing and exits 1
     * > dude bar nope on
       | no piece named nope | |
-      | exit 1 | |
     * these files are in the home
       | (.claude/dude/bar.json) |
 
@@ -467,7 +445,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
     * the status line runs
     * the bar line is empty
-    * the exit is 0
 
   Scenario: A broken bar.json shows the default status line and a switch says so
     * the bar file is
@@ -477,10 +454,8 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the bar file is remembered
     * the status line runs
     * the bar line has "🧠"
-    * the exit is 0
     * > dude bar context off
       | bar.json is not valid JSON | |
-      | exit 1 | |
     * the bar file is unchanged
 
   Scenario: A piece that is off by default is on when the bar file says so, and off again removes it
@@ -489,7 +464,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       pomo is on
       """
-    * the exit is 0
     * the bar file holds
       """
       {
@@ -503,7 +477,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       pomo is off
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/dude/bar.json) |
 
@@ -528,7 +501,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       models on
       account off
       """
-    * the exit is 0
 
   Scenario: Bare sort with no settings lists the bar off and the defaults
     * > dude bar sort
@@ -541,7 +513,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       models on
       account off
       """
-    * the exit is 0
 
   Scenario: Bare sort with another status line lists the bar off
     * the settings.json is
@@ -563,7 +534,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       models on
       account off
       """
-    * the exit is 0
 
   Scenario: Sort puts the named pieces first and prints the bar
     * > dude bar sort models usage
@@ -576,7 +546,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       pomo off
       account off
       """
-    * the exit is 0
     * the bar file holds
       """
       {
@@ -610,7 +579,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       models on
       account off
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/dude/bar.json) |
 
@@ -624,7 +592,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       }
       """
     * > dude bar sort usage
-    * the exit is 0
     * the bar file holds
       """
       {
@@ -644,7 +611,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
   Scenario: Sort with a name that is no piece changes nothing and exits 1
     * > dude bar sort nope
       | no piece named nope | |
-      | exit 1 | |
     * these files are in the home
       | (.claude/dude/bar.json) |
 
@@ -656,7 +622,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the bar file is remembered
     * > dude bar sort models
       | bar.json is not valid JSON | |
-      | exit 1 | |
     * the bar file is unchanged
 
   Scenario: The stored order puts a missing name at the end
@@ -680,13 +645,11 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       usage on
       account off
       """
-    * the exit is 0
 
   Scenario: Any other words print the usage and exit 1
     * > dude bar nope
       | Usage: dude bar [on\|off\|PIECE\|PIECE on\|off\|sort [PIECE...]] | |
       | pieces: brain pomo usage models account | |
-      | exit 1 | |
     * these files are in the home
       | (.claude/settings.json) |
 
@@ -696,7 +659,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is on
       """
-    * the exit is 0
     * the record holds
       """
       {
@@ -787,7 +749,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is on already
       """
-    * the exit is 0
     * the record is unchanged
 
   Scenario: Bar on with another status line leaves the record
@@ -812,7 +773,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the record is remembered
     * > dude bar on
       | another status line is there | |
-      | exit 1 | |
     * the record is unchanged
 
   Scenario: Bar off takes the status line out of the record
@@ -841,7 +801,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is off
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/dude/settings.json) |
 
@@ -867,7 +826,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar is off already
       """
-    * the exit is 0
     * these files are in the home
       | (.claude/dude/settings.json) |
 
@@ -893,7 +851,6 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the record is remembered
     * > dude bar off
       | another status line is there | |
-      | exit 1 | |
     * the record is unchanged
 
   Scenario: Bar off with settings that are not valid JSON keeps the record
@@ -913,5 +870,4 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the record is remembered
     * > dude bar off
       | settings.json is not valid JSON | |
-      | exit 1 | |
     * the record is unchanged

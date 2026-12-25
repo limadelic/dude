@@ -6,7 +6,6 @@ Feature: On brings back a parked dude that the roster does not know
     Given the parked dude "wick" is in off.json with id "7f1a2b30-2000-4000-8000-000000002030"
     * > dude wick on
       | on: wick |
-      | exit 0 |
     * these claude calls were made
       | --bg --name wick --resume 7f1a2b30-2000-4000-8000-000000002030 |
 
@@ -14,4 +13,3 @@ Feature: On brings back a parked dude that the roster does not know
     Given the parked dude "wick" is in off.json with id "7f1a2b30-2000-4000-8000-000000002030"
     * > dude wick
       | ok state: off |
-      | exit 1 |

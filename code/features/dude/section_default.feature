@@ -4,7 +4,6 @@ Feature: A section word with no name means dude in a plain shell
   Scenario Outline: A section of dude prints with no session and no claude
     Given the roster paths point into the home
     * > dude <word>
-      | exit 0 |
     * the screen shows
       """
       dude

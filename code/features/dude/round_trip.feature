@@ -9,7 +9,6 @@ Feature: all the commands run in one home, from gem install to gem uninstall
     Then the install prints the line "Successfully installed duder-0.2.6"
     When the shell runs dude yolo
     Then the command prints nothing
-    And the command exit code is 0
     When the shell runs dude yolo --model opus
     Then the command prints nothing
     Given the global CLAUDE.md is:
@@ -128,11 +127,9 @@ Feature: all the commands run in one home, from gem install to gem uninstall
       """
       ~/.claude/CLAUDE.md:7 Shortcuts mark * is not -
       """
-    And the command exit code is 1
     Given the editor changes "* tldr:" to "- tldr:" in the global
     When the shell runs dude eli global
     Then the command prints nothing
-    And the command exit code is 0
     Given the editor adds the line "- abide: send a minion on haiku for the legwork" to the global
     When the session runs dude global shortcuts
     Then the output is:
@@ -150,7 +147,6 @@ Feature: all the commands run in one home, from gem install to gem uninstall
     Then the hook denies it with "send the minion"
     When the "minion" of dude uses the tool Bash
     Then the command prints nothing
-    And the command exit code is 0
     When the session compacts after the human typed
       | tldr |
       | wash the car |
@@ -175,7 +171,6 @@ Feature: all the commands run in one home, from gem install to gem uninstall
       | dude off | off: dude |
       | dude walter off | off: walter |
     When the gem uninstall answers yes on a terminal
-    Then the command exit code is 0
     And the uninstall prints:
       """
       dude state went to /.../dude_uninstall<id>

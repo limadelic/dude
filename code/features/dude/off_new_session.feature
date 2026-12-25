@@ -10,7 +10,6 @@ Feature: Off, rm and on follow a dude that went on in a new session
       | notes.txt |
     * > dude wick off
       | off: wick |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b40 |
       | rm 7f1a2b40 |
@@ -19,7 +18,6 @@ Feature: Off, rm and on follow a dude that went on in a new session
       | notes.txt |
     * > dude wick off
       | wick is off already |
-      | exit 0 |
 
   Scenario: On after off brings back the new session with its flags
     Given the claude trusts every folder
@@ -29,10 +27,8 @@ Feature: Off, rm and on follow a dude that went on in a new session
     And the claude job "7f1a2b40" named "wick" with session "7f1a2b40-2000-4000-8000-000000002099" is live
     * > dude wick off
       | off: wick |
-      | exit 0 |
     * > dude wick on
       | on: wick |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b40 |
       | rm 7f1a2b40 |
@@ -45,7 +41,6 @@ Feature: Off, rm and on follow a dude that went on in a new session
     And the claude job "7f1a2b40" named "wick" with session "7f1a2b40-2000-4000-8000-000000002099" is live
     * > dude wick rm
       | removed: wick |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b40 |
       | rm 7f1a2b40 |

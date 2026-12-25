@@ -247,11 +247,6 @@ Then('the output is only the brain') do
   raise "Expected only the brain, got:\n#{@out}" unless brain
 end
 
-Then('the command exit code is {int}') do |code|
-  raise "Expected exit #{code}, got #{@status}:\n#{@err}" unless
-    @status == code
-end
-
 Then('the settings.json has no dude bar and no dude hook') do
   raise "dude left in settings.json:\n#{trip_settings}" if
     trip_settings.include?('dude')

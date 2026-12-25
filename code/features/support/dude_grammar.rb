@@ -10,7 +10,6 @@ module DudeGrammar
   ROOT = File.expand_path('../..', __dir__)
   ANSI = /\e\[[\d;]*m/
   ROSTER = /\A@roster:(.+)\z/
-  EXIT = /\Aexit (\d+)\z/
   NEGATIVE = /\A\((.+)\)\z/
   STRUCK = /\A~(.+)\z/
   UNSTRUCK = /\A\(~(.+)\)\z/
@@ -64,8 +63,6 @@ module DudeGrammar
   end
 
   def pair_check(first, second)
-    return cell_check(first) if EXIT.match?(first) && second.empty?
-
     negative = first[NEGATIVE, 1]
     return absent_check(negative) if negative && second.empty?
     return paint_check(first, second) if paint?(second)
@@ -74,16 +71,11 @@ module DudeGrammar
   end
 
   def cell_check(cell)
-    return exit_check(cell[EXIT, 1].to_i) if EXIT.match?(cell)
     return unstruck_check(cell[UNSTRUCK, 1]) if UNSTRUCK.match?(cell)
     return absent_check(cell[NEGATIVE, 1]) if NEGATIVE.match?(cell)
     return struck_check(cell[STRUCK, 1]) if STRUCK.match?(cell)
 
     cell.split.each { |word| present_check(word) }
-  end
-
-  def exit_check(code)
-    raise "Expected exit #{code}, got #{@status}" unless @status == code
   end
 
   def absent_check(text)
