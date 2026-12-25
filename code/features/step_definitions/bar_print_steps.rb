@@ -3,7 +3,8 @@ require 'open3'
 require 'timeout'
 
 WINDOW_VAR = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW'
-WARNING = /^\S*: warning: .*\n/
+NOISE =
+  /^(?:\S*: warning: .*|not interactive and .*|compinit: .*)\n/
 
 Before('@bar_print') { @real_window = ENV.delete(WINDOW_VAR) }
 After('@bar_print') { ENV[WINDOW_VAR] = @real_window if @real_window }
@@ -59,7 +60,7 @@ Then('the status file is unchanged') do
   raise 'status.json changed' unless File.binread(status_path) == @status_saved
 end
 
-def bar_out = @output.gsub(WARNING, '')
+def bar_out = @output.gsub(NOISE, '')
 
 def bar_plain = bar_out.gsub(DudeGrammar::ANSI, '')
 
