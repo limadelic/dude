@@ -59,7 +59,8 @@ module Dude
       end
 
       def tasks(dir, state)
-        Schedule.new(dir, state['sessionId'], state['forkParentSessionId'])
+        session = state['resumeSessionId'] || state['sessionId']
+        Schedule.new(dir, session, state['forkParentSessionId'])
           .call
           .uniq { |_id, task| task.values_at('cron', 'prompt') }
       end

@@ -25,3 +25,9 @@ Feature: Dude loops
       | (dune.sage) | |
     * > dude dom reef loops
       | exit 0 |
+
+  Scenario: A dude that cleared its session shows the loop it has now
+    Given reef.kelp cleared its session and set the loop "stick to it"
+    * > dude loops
+      | 1 | dune.sage |
+      | 2 | stick to it |

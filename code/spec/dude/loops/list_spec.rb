@@ -134,6 +134,25 @@ describe Dude::Loops::List do
     end
   end
 
+  describe 'a session that was cleared' do
+    let(:cleared) { 'b057e923-1111-4222-8333-444455556666' }
+
+    before do
+      job
+      transcript(*create('a1a1a1a1', ten, 'before the clear'))
+      path = "#{jobs}/#{session}/state.json"
+      state = JSON.parse(files[path]).merge('resumeSessionId' => cleared)
+      files[path] = JSON.generate(state)
+      files["#{projects}/-proj/#{cleared}.jsonl"] =
+        create('b2b2b2b2', '*/15 * * * *', 'heartbeat')
+          .map { |record| JSON.generate(record) }.join("\n")
+    end
+
+    it 'lists the loop of the session that runs now' do
+      expect(sut.call).to eq(['1  nag  Every 15 minutes  heartbeat'])
+    end
+  end
+
   describe 'create and delete' do
     before do
       job
