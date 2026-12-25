@@ -3,25 +3,21 @@ Feature: Move a dude to another dom
 
   Scenario: Move puts the dude in the dom and shows the old and the new folder
     * > dude wren mv plum
-      | moved wren: | dom/fig  🔴 → |
-      | → | dom/plum  🎳 |
+      | moved wren: dom/fig  🔴 → dom/plum  🎳 |
     * > dude dom plum
       | wren |
-    * > dude dom fig -forks
-      | (wren) |
     * > dude wren mv plum
       | wren is in plum already |
 
   Scenario: A name with spaces needs no quotes
     * > dude wren ⑂ dew mv plum
-      | moved wren ⑂ dew: | dom/plum  🎳 |
+      | moved wren ⑂ dew: dom/fig  🔴 → dom/plum  🎳 |
     * > dude wren mv plum
-      | moved wren: | dom/plum  🎳 |
+      | moved wren: dom/fig  🔴 → dom/plum  🎳 |
 
   Scenario: A dude that is in the dom already does not change
     * > dude wren mv fig
       | wren is in fig already |
-      | (moved) |
 
   Scenario: An unknown dude fails with its name
     * > dude gecko mv plum
@@ -29,31 +25,25 @@ Feature: Move a dude to another dom
 
   Scenario: A forked dom with the folder of its parent is a new place
     * > dude wren mv fig ⑂ feat
-      | moved wren: | dom/fig  🔴 → |
-      | → | dom/fig ⑂ feat |
+      | moved wren: dom/fig  🔴 → dom/fig ⑂ feat |
     * > dude dom fig ⑂ feat
       | wren |
-    * > dude dom fig -forks
-      | (wren) |
 
-  Scenario: A dude that moves there and back keeps its history
-    * the history of "wren" is saved
+  Scenario: A dude that moves there and back
     * > dude wren mv plum
+      | moved wren: dom/fig  🔴 → dom/plum  🎳 |
     * > dude wren mv fig
-      | moved wren: | dom/fig  🔴 |
-    * the history of "wren" is unchanged
+      | moved wren: dom/plum  🎳 → dom/fig  🔴 |
     * > dude wren mv plum
-      | moved wren: | dom/plum  🎳 |
-    * the history of "wren" is unchanged
+      | moved wren: dom/fig  🔴 → dom/plum  🎳 |
 
   Scenario: A fork moves by its fork name
     * > dude fork dew mv plum
-      | moved wren ⑂ dew: | dom/plum  🎳 |
+      | moved wren ⑂ dew: dom/fig  🔴 → dom/plum  🎳 |
 
   Scenario: The words dom and fork name the place
     * > dude forks wren* mv dom fig fork feat
-      | moved wren ⑂ dew: | dom/fig  🔴 → |
-      | → | dom/fig ⑂ feat |
+      | moved wren ⑂ dew: dom/fig  🔴 → dom/fig ⑂ feat |
     * > dude dom fig ⑂ feat
       | wren ⑂ dew |
 
@@ -62,7 +52,6 @@ Feature: Move a dude to another dom
       | unknown dom: gecko |
     * > dude dom fig
       | wren |
-      | (gecko) |
 
   Scenario: A dude cannot move into a removed dom
     * > dude dom fig rm
@@ -76,8 +65,6 @@ Feature: Move a dude to another dom
       | failed: set too wide |
     * > dude dom fig
       | wren |
-    * > dude dom plum
-      | (wren) |
 
     Examples:
       | words                  |

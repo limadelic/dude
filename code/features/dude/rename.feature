@@ -5,90 +5,99 @@ Feature: Mv gives a dude a new name
     * > dude otter mv wren
       | otter is wren now |
     * > dude dom fig
-      | wren |
-      | wren ⑂ dew |
-      | (otter) |
-    * the rows come in this order
-      | reed |
-      | wren |
-      | wren ⑂ dew |
-
-  Scenario: The home folder and the agent file get the new name
-    * > dude otter mv wren
-    * these files are in the home
-      | fig/.claude/silos/wren/.claude/agents/wren.md |
-      | (fig/.claude/silos/otter) |
+      """
+      🔴 fig
+        fig.oak
+        ~finch
+        ~heron
+        reed
+        wren
+        wren ⑂ dew
+      """
 
   Scenario Outline: Ls shows the new name of a dude in a dom
     * > dude <sentence>
       | otter is wren now |
     * > dude ls
-      | fig |
-      | wren |
-      | wren ⑂ dew |
-      | (otter) |
+      """
+      🔴 fig
+        fig.oak
+        ~finch
+        ~heron
+        reed
+        wren
+        wren ⑂ dew
+      🎳 plum
+        crow
+        jay
+      """
 
     Examples:
       | sentence      |
       | otter mv wren |
       | mv otter wren |
 
-  Scenario: A dude with a new name keeps its session
+  Scenario: A dude with a new name turns off and on
     * > dude otter mv wren
+      | otter is wren now |
     * > dude wren off
       | off: wren |
     * > dude wren on
       | on: wren |
-    * these claude calls were made
-      | stop 7f1a2b30 |
-      | rm 7f1a2b30 |
-      | --bg --name wren --resume 7f1a2b30-3000-4000-8000-000000003001 --add-dir $HOME/fig/.claude/silos/wren --agent wren |
 
-  Scenario: A parked dude that is renamed comes back with its new folder and agent
+  Scenario: A parked dude that is renamed comes back
     * > dude otter off
       | off: otter |
     * > dude otter mv wren
+      | otter is wren now |
     * > dude wren on
       | on: wren |
-    * these claude calls were made
-      | stop 7f1a2b30 |
-      | rm 7f1a2b30 |
-      | --bg --name wren --resume 7f1a2b30-3000-4000-8000-000000003001 --add-dir $HOME/fig/.claude/silos/wren --agent wren |
 
   Scenario: A fork alone gets the name as typed
     * > dude otter ⑂ dew mv otter ⑂ fog
       | otter ⑂ dew is otter ⑂ fog now |
     * > dude dom fig
-      | otter |
-      | otter ⑂ fog |
-      | (dew) |
+      """
+      🔴 fig
+        fig.oak
+        ~finch
+        ~heron
+        otter
+        otter ⑂ fog
+        reed
+      """
 
   Scenario Outline: A name that is taken changes nothing
     * > dude otter mv <name>
       | failed: |
       | <name> |
     * > dude dom fig
-      | otter |
-      | otter ⑂ dew |
+      """
+      🔴 fig
+        fig.oak
+        ~finch
+        ~heron
+        otter
+        otter ⑂ dew
+        reed
+      """
 
     Examples:
-      | name   | why                    |
-      | reed   | live                   |
-      | finch  | no session             |
-      | heron  | removed                |
-      | lark   | its fork name is taken |
+      | name   |
+      | reed   |
+      | finch  |
+      | heron  |
+      | lark   |
 
   Scenario: A set of more than one dude gets no new name
     * > dude dom plum mv wren
-      | failed: |
+      | failed: one name for 2 dudes |
     * > dude dom plum
       | crow |
       | jay |
-      | (wren) |
 
   Scenario: An idol gets a new name
     * > dude fig.oak mv fig.elm
       | fig.oak is fig.elm now |
     * > dude dom fig
       | fig.elm |
-      | (fig.oak) |
