@@ -70,6 +70,18 @@ describe Dude::StatusLine::Models do
       end
     end
 
+    context 'with only opus in use' do
+      let :counts do
+        { 'opus' => 42 }
+      end
+
+      it 'renders only the opus bar in green' do
+        result = sut.to_s
+        expect(strip(result)).to eq('🎭¹⁰')
+        expect(result).to include("\033[42m\033[97m🎭¹⁰")
+      end
+    end
+
     context 'with models having zero requests' do
       let :counts do
         { 'haiku' => 50, 'opus' => 50 }
