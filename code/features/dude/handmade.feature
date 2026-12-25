@@ -8,8 +8,9 @@ Feature: The default dude, made by hand
       | dude.code is on already |
 
   Scenario: On with no name starts the default dude
-    * > dude dude dude.code off
+    * > dude off
       | off: dude |
+    * > dude dude.code off
       | off: dude.code |
     * > dude on
       | on: dude |

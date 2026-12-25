@@ -6,9 +6,9 @@ Feature: Two live sessions with one name take nothing
       | failed: more than one dude named dude |
 
   Scenario: Off of a name that two live sessions have is refused
-    * > dude dude off
+    * > dude off
       | failed: more than one dude named dude |
 
   Scenario: Color of a name that two live sessions have is refused
-    * > dude dude color green
+    * > dude color green
       | failed: more than one dude named dude |
