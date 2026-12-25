@@ -198,6 +198,18 @@ Feature: gem uninstall takes out the dude homes, rows and links it made
     Then the gem exits 0
     And the stayed line includes "silos/old"
 
+  Scenario: A dom folder that cannot be read stays and the rest still goes
+    Given dude is installed
+    And a dude named ann is made as dude new makes one
+    And a dom named team is made as dude new makes one
+    And the dom folder cannot be read
+    And claude lists no agents
+    When gem uninstall runs
+    Then the gem exits 0
+    And the dude home of ann is in the printed folder
+    And the stayed line includes "dom (cannot read)"
+    And the stayed line does not include "uninstall stopped"
+
   Scenario: A silos folder that cannot be read stops the uninstall and keeps the notes so far
     Given dude is installed
     And a dude named ann and a running dude named bob are made

@@ -233,6 +233,16 @@ describe Dude::Uninstall::DomLinks do
     expect(sut(made, rows, ['ann']).plan.notes).to eq []
   end
 
+  it 'keeps each dom and names the dom folder that it cannot read' do
+    made_links
+    File.chmod(0o000, @dom)
+    plan = sut.plan
+    expect(plan.notes).to eq ["#{@dom} (cannot read)"]
+    expect(plan.leaving).to eq []
+  ensure
+    File.chmod(0o755, @dom)
+  end
+
   it 'does nothing when there is no dom folder' do
     Dir.rmdir(@dom)
     plan = sut.plan

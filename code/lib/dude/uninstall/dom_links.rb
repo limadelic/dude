@@ -9,6 +9,7 @@ module Dude
       NOT_MADE = 'not made by dude'.freeze
       STAYS = 'its dude stays'.freeze
       DUDES = 'its dudes stay'.freeze
+      UNREAD = 'cannot read'.freeze
 
       def initialize(dom, folder, doms, rows, gone)
         @dom = dom
@@ -29,6 +30,8 @@ module Dude
 
       def plan
         plan = Plan.new([], [], [])
+        return plan.tap { _1.notes << note(@dom, UNREAD) } if unread?
+
         @doms.each { |name, row| check(plan, name, row) }
         plan.notes.concat(others)
         plan
@@ -41,6 +44,10 @@ module Dude
       end
 
       private
+
+      def unread?
+        Dir.exist?(@dom) && !(File.readable?(@dom) && File.executable?(@dom))
+      end
 
       def check(plan, name, row)
         count = plan.notes.size

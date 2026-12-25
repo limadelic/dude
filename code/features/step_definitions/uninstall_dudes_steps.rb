@@ -247,3 +247,11 @@ Given('the silos folder cannot be read') do
   FileUtils.mkdir_p(claude_file('silos'))
   File.chmod(0o000, claude_file('silos'))
 end
+
+Given('the dom folder cannot be read') do
+  File.chmod(0o000, dom_dir)
+end
+
+After('@uninstall') do
+  File.chmod(0o755, dom_dir) if File.directory?(dom_dir)
+end
