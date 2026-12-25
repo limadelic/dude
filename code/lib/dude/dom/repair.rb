@@ -1,5 +1,5 @@
+require_relative '../dudes/transcript_file'
 require_relative '../job/reader'
-require_relative 'live_session'
 require_relative 'move'
 require_relative 'place'
 
@@ -20,17 +20,17 @@ module Dude
 
       def jobs
         Job::Reader.new.call.select do |job|
-          @registry.roster.dig(job[:name], 'dom') == @dom
+          @registry.roster.dig(job[:name], 'dom') == @dom &&
+            Dudes::TranscriptFile.new(job[:sessionId]).exist?
         end
       end
 
       def repair(job)
         place = @place.of(job[:cwd])
-        return Move.new(@dom, job[:name], place).call if place
+        return unless place
 
-        session = LiveSession.new(job[:sessionId])
-        off = session.folders.any? { |folder| @place.of(folder) }
-        session.move(job[:cwd]) if off
+        id = File.basename(job[:dir])
+        Move.new(@dom, job[:name], place: place, job: id).call
       end
     end
   end

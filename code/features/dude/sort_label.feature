@@ -16,11 +16,13 @@ Feature: Sort puts the rows of a dom under its label
       | exit 0 |
     * the row of "wren" is under the label "dom/fig  🔴/nest"
 
-  Scenario: A live session alone under the folder goes to the label
-    * the live session of "wren" runs in "fig"
+  Scenario: A row with no transcript yet does not stop the sort
+    * the row of "wren" is under the folder "fig"
+    * the row of "wren ⑂ dew" is under the folder "fig"
+    * the row of "wren" has no transcript
     * > dude dom fig sort
       | exit 0 |
-    * the live session of "wren" is under "dom/fig  🔴"
+    * the row of "wren ⑂ dew" is under the label "dom/fig  🔴"
 
   Scenario: A row of another dom stays
     * the row of "wren" is under the folder "fig"

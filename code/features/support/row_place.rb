@@ -3,7 +3,6 @@ module RowPlace
 
   def put_row(name, folder)
     place = File.join(File.realpath(@home), folder)
-    put_job(name) unless row_path(name)
     link = put_link(row_state(name)['sessionId'], place)
     put_fields(name, place, link)
     put_live(name, place)
@@ -28,18 +27,10 @@ module RowPlace
 
   def live_check(name, folder)
     id = row_state(name)['sessionId']
-    same!([File.join(@home, folder)], live_folders(id).uniq)
+    same!([File.join(@home, folder)], live_folders(id))
   end
 
   private
-
-  def put_job(name)
-    roster = JSON.load_file(File.join(@home, '.claude/dude/roster.json'))
-    id = roster['silos'][name]['id']
-    path = File.join(@home, '.claude', 'jobs', id[0, 8], 'state.json')
-    FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, JSON.generate('name' => name, 'sessionId' => id))
-  end
 
   def same!(wanted, actual)
     raise "Expected #{wanted}, got #{actual}" unless actual == wanted

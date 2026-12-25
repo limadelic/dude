@@ -3,7 +3,6 @@ module ClaudeRespawnStub
     <<~RUBY
       #!#{RbConfig.ruby}
       require 'json'
-      require 'fileutils'
 
       id = ARGV[1]
       rows = JSON.parse(File.read('#{File.join(@bin, 'all.json')}'))
@@ -13,10 +12,6 @@ module ClaudeRespawnStub
       live = JSON.parse(File.read(path))
       live << row unless live.any? { |job| job['id'] == row['id'] }
       File.write(path, JSON.generate(live))
-      sessions = File.join(ENV.fetch('HOME'), '.claude', 'sessions')
-      FileUtils.mkdir_p(sessions)
-      session = { sessionId: row['sessionId'], name: row['name'], cwd: Dir.pwd }
-      File.write(File.join(sessions, "\#{row['id']}.json"), JSON.generate(session))
       puts "respawned \#{id}"
     RUBY
   end
