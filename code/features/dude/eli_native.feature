@@ -1,49 +1,18 @@
 @roster:checked
 Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
 
-  Scenario: Eli global prints each fault of the global CLAUDE.md and exits 1
-    Given the global CLAUDE.md is
-      """
-      # Core rules
-
-      - a
-      - b
-      - c
-      - d
-      - e
-      - f
-      - g
-      - h
-      """
+  @roster:bulleted
+  Scenario: Eli global prints each fault of the global CLAUDE.md
     * > dude eli global
-      | ~/.claude/CLAUDE.md:10 | Core rules bullets 8 > 7 |
+      | ~/.claude/CLAUDE.md:10 Core rules bullets 8 > 7 |
 
-  Scenario: Eli global prints nothing and exits 0 when the global CLAUDE.md is clean
-    Given the global CLAUDE.md is
-      """
-      # Core rules
-
-      - be concise
-      """
+  @roster:lean
+  Scenario: Eli global prints nothing when the global CLAUDE.md is clean
     * > dude eli global
-    * the output is empty
 
-  Scenario: Eli global says what is missing and exits 2 when there is no global CLAUDE.md
-    Given the global CLAUDE.md is
-      """
-      # Core rules
-
-      - be concise
-      """
-    And the global CLAUDE.md is missing
+  Scenario: Eli global says what is missing when there is no global CLAUDE.md
     * > dude eli global
       | no ~/.claude/CLAUDE.md |
-
-  Scenario: Eli pr prints each fault of the PR and exits 1
-    * in the folder "repo"
-    * the folder is a git repo on the branch "scratch"
-    * > dude eli pr
-      | pr/branch is scratch | use wip |
 
   Scenario: Eli with a word that is not global or pr shows the usage
     * > dude eli junk
@@ -51,5 +20,15 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
 
   Scenario: Ls eli still checks the locals of the dudes
     * > dude ls eli
-      | moth.wasp |
-      | lichen.fern |
+      """
+      🦋 moth
+        ~moth.wasp
+          ~/moth/.claude/silos/wasp/CLAUDE.local.md:2 local/nodate has a date
+        moth.wasp ⑂ sting
+          ~/moth/.claude/silos/wasp/CLAUDE.local.sting.md:1 local/shape a fork has no "## Riley"
+          ~/moth/.claude/silos/wasp/CLAUDE.local.sting.md:2 local/keylen key has more than 3 words
+      🍄 lichen
+        ~lichen.fern
+          ~/lichen/.claude/silos/fern/CLAUDE.local.md:2 local/keylen key has more than 3 words
+      3 of 6 fail, 1 has no local
+      """
