@@ -4,6 +4,7 @@ require_relative 'name_taken'
 require_relative 'paint'
 require_relative 'roster'
 require_relative 'start'
+require_relative 'claude/missing'
 require_relative 'transcript_wait'
 require_relative '../loops/agents'
 require_relative '../dom/move'
@@ -24,14 +25,7 @@ module Dude
         @name ||= free_name
         return failed("#{@name} is there already") if taken?(@name)
 
-        build
-      end
-
-      def build
-        make
-      rescue Start::Failed => e
-        home.discard
-        failed(e.message)
+        attempt { make }
       end
 
       private
@@ -49,20 +43,38 @@ module Dude
           File.exist?(home_of(name).path)
       end
 
-      def rows = @rows ||= Loops::Agents.new.rows('--all')
-
-      def make
-        home.make
-        id = Start.new(@name, folder, home.path).call
-        Roster.new.add('silos', @name, row(id))
-        finish(id)
+      def attempt
+        yield
+      rescue Start::Failed, Interrupt, Claude::Missing => e
+        quit(e)
       end
 
-      def finish(id)
-        failed("no transcript for #{@name}") unless TranscriptWait.new(id).call
+      def rows = @rows ||= live
+
+      def live = Loops::Agents.new.rows('--all')
+
+      def make
+        @before = agent_ids
+        home.make
+        reserve
+        start
+        finish
+      end
+
+      def reserve = Roster.new.add('silos', @name, row(nil))
+
+      def start
+        @id = Start.new(@name, folder, home.path).call
+        Roster.new.add('silos', @name, row(@id))
+      end
+
+      def finish
+        waited = TranscriptWait.new(@id).call
+        raise Start::Failed, "no transcript for #{@name}" unless waited
+
+        paint if @color
         place
         puts "made: #{@name}"
-        paint(id) if @color
       end
 
       def place
@@ -72,10 +84,45 @@ module Dude
         Dom::Sort.new(@dom['name']).call
       end
 
-      def paint(id)
-        return if Dude::Silo::Paint.new(id, @color).call
+      def paint
+        return if Dude::Silo::Paint.new(@id, @color).call
 
-        failed("#{@name}: no session")
+        raise Start::Failed, "#{@name}: no session"
+      end
+
+      def quit(error)
+        undo
+        raise error if error.is_a?(Claude::Missing)
+
+        failed(error.is_a?(Interrupt) ? 'interrupted' : error.message)
+      end
+
+      def undo
+        drop_jobs
+        Roster.new.drop('silos', @name)
+        home.discard
+      end
+
+      def drop_jobs
+        fresh_jobs.each { |job| %w[stop rm].each { |verb| quietly(verb, job) } }
+      end
+
+      def fresh_jobs
+        return [] unless @before
+
+        live.select { |row| mine?(row) }.map { |row| row['id'] }
+      rescue Claude::Missing
+        []
+      end
+
+      def mine?(row) = row['name'] == @name && !@before.include?(row['id'])
+
+      def agent_ids = live.map { |row| row['id'] }
+
+      def quietly(*arguments)
+        Claude.run(*arguments)
+      rescue Claude::Failed
+        nil
       end
 
       def row(id)

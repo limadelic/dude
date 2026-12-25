@@ -22,8 +22,13 @@ module Dude
       end
 
       def discard
+        return unless File.exist?(path)
+
         FileUtils.mv(path, Dir.mktmpdir)
+        Dir.rmdir(parent) if Dir.empty?(parent)
       end
+
+      def parent = File.dirname(path)
 
       private
 

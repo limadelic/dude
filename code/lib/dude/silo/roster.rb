@@ -22,6 +22,10 @@ module Dude
         end
       end
 
+      def drop(group, name)
+        write(group, [name]) { |data| data[group].delete(name) }
+      end
+
       def restore(group, name)
         write(group, [name]) { |data| data[group][name].delete('removed') }
       end

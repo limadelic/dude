@@ -64,9 +64,32 @@ describe Dude::Silo::Home do
   end
 
   describe 'discard' do
+    before do
+      stub(sut).path { path }
+      stub(File).exist?(path) { true }
+      stub(Dir).empty? { false }
+    end
+
     it 'moves the silo folder into a new temp folder' do
       mock(FileUtils).mv(path, tmp)
       sut.discard
+    end
+
+    it 'removes the dudes folder when nothing else is in it' do
+      stub(Dir).empty? { true }
+      mock(Dir).rmdir("#{folder}/.claude/dudes")
+      sut.discard
+    end
+
+    it 'keeps the dudes folder when other dudes are in it' do
+      dont_allow(Dir).rmdir
+      sut.discard
+    end
+
+    it 'does nothing when the silo folder was never made' do
+      stub(File).exist?(path) { false }
+      dont_allow(FileUtils).mv
+      expect { sut.discard }.not_to raise_error
     end
   end
 end

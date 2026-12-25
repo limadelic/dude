@@ -51,6 +51,9 @@ describe Dude::Silo::Creation do
     end
     stub(Dude::Silo::Roster).new { writer }
     stub(writer).add('silos', name, row) { calls << :add }
+    stub(writer).add('silos', name, row.merge('id' => nil)) { calls << :pre }
+    stub(writer).drop('silos', name) { calls << :drop }
+    stub(Dude::Silo::Claude).run { calls << :run }
     stub(Dude::Silo::TranscriptWait).new(id) { waiter }
     stub(waiter).call do
       calls << :wait
@@ -70,7 +73,7 @@ describe Dude::Silo::Creation do
   describe '#call' do
     it 'makes the home, starts, adds the row, waits, moves and sorts' do
       sut.call
-      expect(calls).to eq(%i[make start add wait move sort])
+      expect(calls).to eq(%i[make pre start add wait move sort])
     end
 
     it 'adds the row of the solo to the silos' do
@@ -97,7 +100,7 @@ describe Dude::Silo::Creation do
 
       it 'moves and sorts the solo in the fork' do
         sut.call
-        expect(calls).to eq(%i[make start add wait move sort])
+        expect(calls).to eq(%i[make pre start add wait move sort])
       end
     end
 
@@ -112,13 +115,13 @@ describe Dude::Silo::Creation do
         end.to output("failed: no transcript for robin\n").to_stdout
       end
 
-      it 'keeps the home' do
-        dont_allow(home).discard
+      it 'discards the home' do
+        mock(home).discard
         expect { sut.call }.to raise_error(SystemExit)
       end
 
-      it 'keeps the row' do
-        mock(writer).add('silos', name, row)
+      it 'drops the row' do
+        mock(writer).drop('silos', name)
         expect { sut.call }.to raise_error(SystemExit)
       end
 
@@ -149,8 +152,8 @@ describe Dude::Silo::Creation do
         end.to output("failed: no room\n").to_stdout
       end
 
-      it 'writes no row' do
-        dont_allow(writer).add
+      it 'drops the row' do
+        mock(writer).drop('silos', name)
         expect { sut.call }.to raise_error(SystemExit)
       end
 
@@ -162,6 +165,102 @@ describe Dude::Silo::Creation do
       it 'moves nothing' do
         dont_allow(Dude::Dom::Move).new
         expect { sut.call }.to raise_error(SystemExit)
+      end
+    end
+
+    context 'when the human stops the start' do
+      let(:listed) { [[], [], [{ 'id' => 'job9', 'name' => 'robin' }]] }
+
+      before do
+        stub(agents).rows('--all') { listed.shift }
+        stub(start).call { raise Interrupt }
+      end
+
+      it 'prints that it was interrupted and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("failed: interrupted\n").to_stdout
+      end
+
+      it 'stops and removes the new job' do
+        mock(Dude::Silo::Claude).run('stop', 'job9')
+        mock(Dude::Silo::Claude).run('rm', 'job9')
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'discards the home and drops the row' do
+        mock(home).discard
+        mock(writer).drop('silos', name)
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+    end
+
+    context 'when the job starts but its id is not read' do
+      let(:listed) { [[], [], [{ 'id' => 'job9', 'name' => 'robin' }]] }
+
+      before do
+        stub(agents).rows('--all') { listed.shift }
+        stub(start).call { raise Dude::Silo::Start::Failed, 'claude gave no job id' }
+      end
+
+      it 'stops and removes the new job' do
+        mock(Dude::Silo::Claude).run('stop', 'job9')
+        mock(Dude::Silo::Claude).run('rm', 'job9')
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+    end
+
+    context 'when another session starts during the start' do
+      let(:listed) do
+        [
+          [], [], [
+            { 'id' => 'job9', 'name' => 'robin' },
+            { 'id' => 'other', 'name' => 'walter' }
+          ]
+        ]
+      end
+
+      before do
+        stub(agents).rows('--all') { listed.shift }
+        stub(start).call { raise Interrupt }
+      end
+
+      it 'stops and removes only the job of the name' do
+        mock(Dude::Silo::Claude).run('stop', 'job9')
+        mock(Dude::Silo::Claude).run('rm', 'job9')
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'leaves the other session alone' do
+        dont_allow(Dude::Silo::Claude).run('stop', 'other')
+        dont_allow(Dude::Silo::Claude).run('rm', 'other')
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+    end
+
+    context 'when the transcript does not come in time and the job is listed' do
+      let(:transcript) { false }
+      let(:listed) { [[], [], [{ 'id' => 'job9', 'name' => 'robin' }]] }
+
+      before { stub(agents).rows('--all') { listed.shift } }
+
+      it 'stops and removes the job id, never the session id' do
+        mock(Dude::Silo::Claude).run('stop', 'job9')
+        mock(Dude::Silo::Claude).run('rm', 'job9')
+        dont_allow(Dude::Silo::Claude).run('stop', id)
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+    end
+
+    context 'when claude is not on the path' do
+      before { stub(start).call { raise Dude::Silo::Claude::Missing } }
+
+      it 'discards the home and drops the row, then raises again' do
+        mock(home).discard
+        mock(writer).drop('silos', name)
+        expect { sut.call }.to raise_error(Dude::Silo::Claude::Missing)
       end
     end
 
@@ -185,9 +284,9 @@ describe Dude::Silo::Creation do
         end
       end
 
-      it 'paints the solo after it is settled' do
+      it 'paints the solo before it is placed' do
         sut.call
-        expect(calls).to eq(%i[make start add wait move sort paint])
+        expect(calls).to eq(%i[make pre start add wait paint move sort])
       end
 
       it 'paints the session of the solo with the color' do
@@ -207,16 +306,21 @@ describe Dude::Silo::Creation do
             expect { sut.call }.to raise_error(SystemExit) do |error|
               expect(error.status).to eq(1)
             end
-          end.to output("made: robin\nfailed: robin: no session\n").to_stdout
+          end.to output("failed: robin: no session\n").to_stdout
         end
 
-        it 'keeps the home' do
-          dont_allow(home).discard
+        it 'moves nothing' do
+          dont_allow(Dude::Dom::Move).new
           expect { sut.call }.to raise_error(SystemExit)
         end
 
-        it 'keeps the row' do
-          mock(writer).add('silos', name, row)
+        it 'discards the home' do
+          mock(home).discard
+          expect { sut.call }.to raise_error(SystemExit)
+        end
+
+        it 'drops the row' do
+          mock(writer).drop('silos', name)
           expect { sut.call }.to raise_error(SystemExit)
         end
       end

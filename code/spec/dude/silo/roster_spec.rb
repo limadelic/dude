@@ -147,6 +147,13 @@ describe Dude::Silo::Roster do
     end
   end
 
+  describe 'drop' do
+    it 'takes the row out of the group' do
+      sut.drop('silos', 'fig')
+      expect(JSON.parse(files[path])['silos'].keys).to eq(['oak'])
+    end
+  end
+
   describe 'restore' do
     let(:files) { { path => JSON.pretty_generate(removed) } }
 
