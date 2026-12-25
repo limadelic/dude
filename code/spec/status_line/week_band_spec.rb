@@ -15,7 +15,7 @@ describe Dude::StatusLine::WeekBand do
     it 'returns :yellow' do
       Dir.mktmpdir do |tmpdir|
         cache_path = File.join(tmpdir, 'cache.json')
-        silos_path = File.join(tmpdir, 'silos.json')
+        dudes_path = File.join(tmpdir, 'silos.json')
 
         cache_data = {
           files: {},
@@ -34,17 +34,17 @@ describe Dude::StatusLine::WeekBand do
         json_str = JSON.generate(cache_data)
         File.write(cache_path, json_str)
 
-        silos_data = {
+        dudes_data = {
           'silos' => {
             'test_silo' => { 'id' => 'silo-1' },
             'other_silo' => { 'id' => 'silo-2' },
             'third_silo' => { 'id' => 'silo-3' }
           }
         }
-        File.write(silos_path, JSON.generate(silos_data))
+        File.write(dudes_path, JSON.generate(dudes_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::DudeRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(dudes_path)
         registry.load
 
         parsed_cache_data = JSON.parse(json_str, symbolize_names: true)
@@ -66,7 +66,7 @@ describe Dude::StatusLine::WeekBand do
     it 'returns :red' do
       Dir.mktmpdir do |tmpdir|
         cache_path = File.join(tmpdir, 'cache.json')
-        silos_path = File.join(tmpdir, 'silos.json')
+        dudes_path = File.join(tmpdir, 'silos.json')
 
         cache_data = {
           files: {},
@@ -86,7 +86,7 @@ describe Dude::StatusLine::WeekBand do
         json_str = JSON.generate(cache_data)
         File.write(cache_path, json_str)
 
-        silos_data = {
+        dudes_data = {
           'silos' => {
             'test_silo' => { 'id' => 'silo-1' },
             'other_silo' => { 'id' => 'silo-2' },
@@ -94,10 +94,10 @@ describe Dude::StatusLine::WeekBand do
             'fourth_silo' => { 'id' => 'silo-4' }
           }
         }
-        File.write(silos_path, JSON.generate(silos_data))
+        File.write(dudes_path, JSON.generate(dudes_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::DudeRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(dudes_path)
         registry.load
 
         parsed_cache_data = JSON.parse(json_str, symbolize_names: true)
@@ -119,7 +119,7 @@ describe Dude::StatusLine::WeekBand do
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
         cache_path = File.join(tmpdir, 'cache.json')
-        silos_path = File.join(tmpdir, 'silos.json')
+        dudes_path = File.join(tmpdir, 'silos.json')
 
         cache_data = {
           files: {},
@@ -133,15 +133,15 @@ describe Dude::StatusLine::WeekBand do
         }
         File.write(cache_path, JSON.generate(cache_data))
 
-        silos_data = {
+        dudes_data = {
           'silos' => {
             'test_silo' => { 'id' => 'silo-1' }
           }
         }
-        File.write(silos_path, JSON.generate(silos_data))
+        File.write(dudes_path, JSON.generate(dudes_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::DudeRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(dudes_path)
         registry.load
         cache = cache_store.load(SimplePriceTable.new)
 

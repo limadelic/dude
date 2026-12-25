@@ -26,7 +26,7 @@ module Dude
       end
 
       def names
-        silos = Selection.new(@words, @registry).silo_names
+        silos = Selection.new(@words, @registry).dude_names
         return silos if @named
 
         silos.select { |name| parentage.origin(name) == name }

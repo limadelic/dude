@@ -8,10 +8,10 @@ describe Dude::Transcript::CurrentDude do
   let(:registry) { double }
 
   before do
-    stub(registry).silo_id('dude') { 'uuid-dude' }
-    stub(registry).silo_id('code') { 'uuid-code' }
-    stub(registry).silo_id('dude.kent') { 'uuid-kent' }
-    stub(registry).silo_id(anything) { nil }
+    stub(registry).dude_id('dude') { 'uuid-dude' }
+    stub(registry).dude_id('code') { 'uuid-code' }
+    stub(registry).dude_id('dude.kent') { 'uuid-kent' }
+    stub(registry).dude_id(anything) { nil }
     stub(registry).roster do
       {
         'dude' => { 'id' => 'uuid-dude' },
@@ -72,8 +72,8 @@ describe Dude::Transcript::CurrentDude do
 
     context 'with multiple fields provided' do
       before do
-        stub(registry).silo_id('session-name') { 'uuid-session' }
-        stub(registry).silo_id('agent') { 'uuid-agent' }
+        stub(registry).dude_id('session-name') { 'uuid-session' }
+        stub(registry).dude_id('agent') { 'uuid-agent' }
       end
 
       it 'uses session_name if it matches' do
@@ -89,8 +89,8 @@ describe Dude::Transcript::CurrentDude do
 
     context 'when session_name does not match but customTitle does' do
       before do
-        stub(registry).silo_id('session-name') { nil }
-        stub(registry).silo_id('title') { 'uuid-title' }
+        stub(registry).dude_id('session-name') { nil }
+        stub(registry).dude_id('title') { 'uuid-title' }
       end
 
       it 'uses customTitle as fallback' do
@@ -105,9 +105,9 @@ describe Dude::Transcript::CurrentDude do
 
     context 'when agentName matches after others do not' do
       before do
-        stub(registry).silo_id('session-name') { nil }
-        stub(registry).silo_id('title') { nil }
-        stub(registry).silo_id('agent') { 'uuid-agent' }
+        stub(registry).dude_id('session-name') { nil }
+        stub(registry).dude_id('title') { nil }
+        stub(registry).dude_id('agent') { 'uuid-agent' }
       end
 
       it 'uses agentName as final fallback' do
@@ -139,7 +139,7 @@ describe Dude::Transcript::CurrentDude do
 
     context 'with fork notation in session_name' do
       before do
-        stub(registry).silo_id('code ⑂ feature') { 'uuid-fork' }
+        stub(registry).dude_id('code ⑂ feature') { 'uuid-fork' }
       end
 
       it 'matches fork notation' do
@@ -151,7 +151,7 @@ describe Dude::Transcript::CurrentDude do
 
     context 'when silo_id method returns nil' do
       before do
-        stub(registry).silo_id('unknown') { nil }
+        stub(registry).dude_id('unknown') { nil }
       end
 
       it 'returns nil for not found' do

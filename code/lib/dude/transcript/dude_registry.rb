@@ -76,14 +76,14 @@ module Dude
         known_rows.keys
       end
 
-      def silo_id(name)
-        silo_data = @roster[name]
-        silo_data&.dig('id')
+      def dude_id(name)
+        dude_data = @roster[name]
+        dude_data&.dig('id')
       end
 
       def emoji(name)
-        silo_data = @roster[name]
-        silo_data&.dig('emoji')
+        dude_data = @roster[name]
+        dude_data&.dig('emoji')
       end
 
       private

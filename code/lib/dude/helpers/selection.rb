@@ -54,7 +54,7 @@ module Dude
         abort "no dude named #{gone.first}" if gone.any?
       end
 
-      def silo_names(every: false)
+      def dude_names(every: false)
         all_names(every: every).select { |name| @registry.roster.key?(name) }
       end
 
@@ -68,7 +68,7 @@ module Dude
         store = Dude::Dom::Store.new(@registry)
         names.each { |name| store.verify!(name) }
         pairs.each { |type, name| exact.verify!(type, name) }
-        unknown = unknown_silo
+        unknown = unknown_dude
         Dude::Silo::Exact.abort_missing(Sentence::NAMED, unknown) if unknown
       end
 
@@ -77,18 +77,18 @@ module Dude
       def pairs = selectors.flat_map(&:checks)
 
       def exact
-        @exact ||= Dude::Silo::Exact.new(@registry.known_rows, known_silos)
+        @exact ||= Dude::Silo::Exact.new(@registry.known_rows, known_dudes)
       end
 
-      def unknown_silo
+      def unknown_dude
         silos = selectors.flat_map(&:silos)
         return if silos.empty?
 
-        (silos - known_silos).first
+        (silos - known_dudes).first
       end
 
-      def known_silos
-        @known_silos ||= Dude::Silo::Known.new(@registry).names
+      def known_dudes
+        @known_dudes ||= Dude::Silo::Known.new(@registry).names
       end
 
       def parked_names

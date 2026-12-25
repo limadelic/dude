@@ -70,10 +70,10 @@ module Dude
         idol_home if File.directory?(idol_home)
       end
 
-      def silo_dir
+      def dude_dir
         return if fork || base.empty?
 
-        dir = folder || (silo_homes.find { |path| silo?(path) } unless listed?)
+        dir = folder || (dude_homes.find { |path| dude?(path) } unless listed?)
         location.real(dir) if dir
       end
 
@@ -107,7 +107,7 @@ module Dude
         Homes.existing(home, self.class.silo(name))
       end
 
-      def silo_homes
+      def dude_homes
         [
           Homes.existing(home, base), idol_home,
           Homes.existing(Dir.home, self.class.silo(name))
@@ -128,10 +128,10 @@ module Dude
       end
 
       def idol_local
-        File.join(silo_dir, ROOT) if silo_dir
+        File.join(dude_dir, ROOT) if dude_dir
       end
 
-      def silo?(dir)
+      def dude?(dir)
         File.directory?(dir) || File.exist?(File.join(dir, ROOT))
       end
 

@@ -20,7 +20,7 @@ module Dude
       end
 
       def writable?
-        path && (File.exist?(path) || silo_file?)
+        path && (File.exist?(path) || dude_file?)
       end
 
       def header
@@ -51,9 +51,9 @@ module Dude
         ' (missing, create it)' unless File.exist?(path)
       end
 
-      def silo_file?
-        @resolver.silo_dir &&
-          path == File.join(@resolver.silo_dir, Resolver::ROOT)
+      def dude_file?
+        @resolver.dude_dir &&
+          path == File.join(@resolver.dude_dir, Resolver::ROOT)
       end
 
       def missing

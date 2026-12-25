@@ -13,47 +13,47 @@ module Dude
       end
 
       def call
-        hot_silos = find_hot_silos
-        return '' if hot_silos.empty?
+        hot_dudes = find_hot_dudes
+        return '' if hot_dudes.empty?
 
-        emojis = build_emoji_list(hot_silos)
+        emojis = build_emoji_list(hot_dudes)
         emojis.join
       end
 
       private
 
-      def find_hot_silos
-        all_silos = @dude_usage
-          .instance_variable_get(:@sessions_to_silos)
+      def find_hot_dudes
+        all_dudes = @dude_usage
+          .instance_variable_get(:@sessions_to_dudes)
           .values.uniq
 
-        hot_silos = all_silos.select { |id| hot?(id) }
-        hot_silos.sort_by { |silo_id| @dude_usage.cost(silo_id) }.reverse
+        hot_dudes = all_dudes.select { |id| hot?(id) }
+        hot_dudes.sort_by { |dude_id| @dude_usage.cost(dude_id) }.reverse
       end
 
-      def hot?(silo_id)
-        return false if silo_id.nil? || silo_id == 'other'
+      def hot?(dude_id)
+        return false if dude_id.nil? || dude_id == 'other'
 
-        cost = @dude_usage.cost(silo_id)
+        cost = @dude_usage.cost(dude_id)
         return false if cost == 0
 
-        ratio = @dude_usage.ratio(silo_id)
+        ratio = @dude_usage.ratio(dude_id)
         ratio && ratio >= 2.0
       end
 
-      def build_emoji_list(hot_silos)
-        silo_names = find_silo_names(hot_silos)
-        emojis = collect_emojis(silo_names)
+      def build_emoji_list(hot_dudes)
+        dude_names = find_dude_names(hot_dudes)
+        emojis = collect_emojis(dude_names)
         emojis.length <= 6 ? emojis : cap_emojis(emojis)
       end
 
-      def collect_emojis(silo_names)
-        silo_names.each_with_object([]) { |name, list| add_emoji(name, list) }
+      def collect_emojis(dude_names)
+        dude_names.each_with_object([]) { |name, list| add_emoji(name, list) }
       end
 
       def add_emoji(name, list)
         emoji = @registry.emoji(name) || return
-        band_color = band_for(@registry.silo_id(name))
+        band_color = band_for(@registry.dude_id(name))
         list << format_emoji(emoji, band_color) if band_color
       end
 
@@ -62,15 +62,15 @@ module Dude
         displayed << "+#{emojis.length - 6}"
       end
 
-      def band_for(silo_id)
-        ratio = @dude_usage.ratio(silo_id)
+      def band_for(dude_id)
+        ratio = @dude_usage.ratio(dude_id)
         Dude::Transcript::Band.new(ratio, @dude_usage.active_count).color
       end
 
-      def find_silo_names(hot_silo_ids)
-        all_silos = @registry.instance_variable_get(:@roster)
-        all_silos.select do |_, data|
-          hot_silo_ids.include?(data&.dig('id'))
+      def find_dude_names(hot_dude_ids)
+        all_dudes = @registry.instance_variable_get(:@roster)
+        all_dudes.select do |_, data|
+          hot_dude_ids.include?(data&.dig('id'))
         end.keys
       end
 

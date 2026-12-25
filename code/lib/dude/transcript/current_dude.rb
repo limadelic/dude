@@ -7,7 +7,7 @@ module Dude
 
       def call(session_name: nil, customTitle: nil, agentName: nil)
         [session_name, customTitle, agentName].reduce(nil) do |result, name|
-          result || (@registry.silo_id(name) if name && !name.empty?)
+          result || (@registry.dude_id(name) if name && !name.empty?)
         end
       end
     end

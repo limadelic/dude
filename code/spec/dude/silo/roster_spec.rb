@@ -53,7 +53,7 @@ describe Dude::Silo::Roster do
     end
 
     before do
-      stub(Dude::Local::Locals).new do |core, _silos|
+      stub(Dude::Local::Locals).new do |core, _dudes|
         regenerated << core
         locals
       end

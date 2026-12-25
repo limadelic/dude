@@ -28,7 +28,7 @@ describe Dude::Helpers::RetireCommand do
     stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { caller_id }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(Dude::Helpers::Selection).new(words, retired) { selection }
-    stub(selection).silo_names { names }
+    stub(selection).dude_names { names }
     stub(selection).all_names { names }
     stub(registry).roster { roster }
     stub(registry).doms { doms }
@@ -227,7 +227,7 @@ describe Dude::Helpers::RetireCommand do
 
       before do
         stub(Dude::Helpers::Selection).new(words, registry) { live_set }
-        stub(live_set).silo_names { [] }
+        stub(live_set).dude_names { [] }
       end
 
       it 'restores the names that the retired registry gives' do
@@ -241,7 +241,7 @@ describe Dude::Helpers::RetireCommand do
     end
 
     context 'when the set is asked for every row' do
-      before { mock(selection).silo_names(every: true) { names } }
+      before { mock(selection).dude_names(every: true) { names } }
 
       it 'restores the rows that no session shows' do
         expect { sut.restore }.to output("back: otter\n").to_stdout

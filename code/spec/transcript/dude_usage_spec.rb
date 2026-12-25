@@ -13,7 +13,7 @@ describe Dude::Transcript::DudeUsage do
     end
   end
 
-  let(:sessions_to_silos) do
+  let(:sessions_to_dudes) do
     {
       'session_a' => 'silo_a',
       'session_b' => 'silo_b',
@@ -24,7 +24,7 @@ describe Dude::Transcript::DudeUsage do
 
   let(:window) { '5h' }
 
-  let(:sut) { described_class.new(cache, sessions_to_silos, window) }
+  let(:sut) { described_class.new(cache, sessions_to_dudes, window) }
 
   describe '#cost' do
     it 'returns cost for a silo' do
@@ -33,9 +33,9 @@ describe Dude::Transcript::DudeUsage do
 
     it 'sums costs for multiple sessions in same silo' do
       stub(cache).cost(window, 'session_a2') { 3 }
-      sessions_to_silos['session_a2'] = 'silo_a'
+      sessions_to_dudes['session_a2'] = 'silo_a'
 
-      sut_new = described_class.new(cache, sessions_to_silos, window)
+      sut_new = described_class.new(cache, sessions_to_dudes, window)
       expect(sut_new.cost('silo_a')).to eq(9)
     end
 
@@ -54,7 +54,7 @@ describe Dude::Transcript::DudeUsage do
     end
 
     context 'when only one silo is active' do
-      let(:sessions_to_silos) do
+      let(:sessions_to_dudes) do
         { 'session_a' => 'silo_a' }
       end
 
@@ -70,7 +70,7 @@ describe Dude::Transcript::DudeUsage do
     end
 
     context 'when no silos have spend' do
-      let(:sessions_to_silos) do
+      let(:sessions_to_dudes) do
         { 'session_a' => 'silo_a' }
       end
 
@@ -100,7 +100,7 @@ describe Dude::Transcript::DudeUsage do
     end
 
     context 'when active_count is 0' do
-      let(:sessions_to_silos) do
+      let(:sessions_to_dudes) do
         { 'session_a' => 'silo_a' }
       end
 
@@ -116,7 +116,7 @@ describe Dude::Transcript::DudeUsage do
     end
 
     context 'when only one silo is active' do
-      let(:sessions_to_silos) do
+      let(:sessions_to_dudes) do
         { 'session_a' => 'silo_a' }
       end
 

@@ -59,7 +59,7 @@ module ClaudeStubHelpers
   end
 
   def fixture_ids(name)
-    %w[agents live].flat_map { |kind| job_ids(name, kind) } + silo_ids
+    %w[agents live].flat_map { |kind| job_ids(name, kind) } + dude_ids
   end
 
   def job_ids(name, kind)
@@ -68,7 +68,7 @@ module ClaudeStubHelpers
     end
   end
 
-  def silo_ids
+  def dude_ids
     rows = roster_files.flat_map { |path| roster_rows(path) }
     rows.map { |row| row['id'] }.compact
   end

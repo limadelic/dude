@@ -27,7 +27,7 @@ module Dude
         return own if @sentence.terms.empty?
         return usage unless @color
 
-        paint_silos
+        paint_dudes
       end
 
       private
@@ -47,7 +47,7 @@ module Dude
         show(job, silo.id)
       end
 
-      def paint_silos
+      def paint_dudes
         refuse_everybody(@sentence.terms) unless only_unpainted?
         silos = Targets.new(@words, @registry).call
         failed = silos.reject { |silo| paint(silo) }

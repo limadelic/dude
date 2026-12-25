@@ -32,7 +32,7 @@ module Dude
 
       def owners = names
 
-      def names = Selection.new(@words, @registry).silo_names
+      def names = Selection.new(@words, @registry).dude_names
 
       def line(owner)
         path = Dude::Local::Resolver.path_of(owner)

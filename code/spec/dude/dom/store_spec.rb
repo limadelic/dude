@@ -7,7 +7,7 @@ describe Dude::Dom::Store do
   let(:sut) { described_class.new(registry) }
   let(:registry) { Object.new }
   let(:alpha_path) { '/home/user/dev/alpha' }
-  let(:silo_doms) do
+  let(:dude_doms) do
     {
       'alpha' => {
         'label' => '~/dom/alpha🅰',
@@ -20,7 +20,7 @@ describe Dude::Dom::Store do
 
   before do
     stub(registry).load
-    stub(registry).all_doms { silo_doms }
+    stub(registry).all_doms { dude_doms }
     dont_allow(File).exist?
     dont_allow(File).write
     dont_allow(JSON).load_file
@@ -61,7 +61,7 @@ describe Dude::Dom::Store do
 
   describe '.header' do
     it 'puts the dom emoji before the text' do
-      expect(described_class.header(silo_doms['beta'], 'beta'))
+      expect(described_class.header(dude_doms['beta'], 'beta'))
         .to eq("🏝\uFE0F beta")
     end
 
@@ -90,7 +90,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when a dom has a label and no path' do
-      let(:silo_doms) { { 'delta' => { 'label' => '~/dom/delta🎳' } } }
+      let(:dude_doms) { { 'delta' => { 'label' => '~/dom/delta🎳' } } }
 
       it 'keeps the emoji header' do
         expect(Dude::Dom::Store.header(sut.load.first, 'delta'))
@@ -103,7 +103,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when a dom has no path and no label' do
-      let(:silo_doms) { { 'gamma' => {} } }
+      let(:dude_doms) { { 'gamma' => {} } }
 
       it 'lists it with no path' do
         expect(sut.load.first['path']).to be_nil
@@ -115,7 +115,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when a fork is listed before its parent' do
-      let(:silo_doms) do
+      let(:dude_doms) do
         {
           'fig ⑂ feat' => { 'label' => '🌱 fig ⑂ feat' },
           'oak' => { 'label' => '🌳 oak' },
@@ -129,7 +129,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when a fork has no icon of its own' do
-      let(:silo_doms) do
+      let(:dude_doms) do
         {
           'fig' => { 'label' => '~/dom/fig  🔴' },
           'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat' }
@@ -143,7 +143,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when a fork has its own icon' do
-      let(:silo_doms) do
+      let(:dude_doms) do
         {
           'fig' => { 'label' => '~/dom/fig  🔴' },
           'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat 🌱' }
@@ -157,7 +157,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when the parent of a fork is removed' do
-      let(:silo_doms) do
+      let(:dude_doms) do
         {
           'fig' => { 'label' => '🔴 fig', 'removed' => true },
           'fig ⑂ feat' => { 'label' => '🌱 fig ⑂ feat' }
@@ -187,7 +187,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when the dom is removed' do
-      let(:silo_doms) { { 'elm' => { 'label' => '🌳 elm', 'removed' => true } } }
+      let(:dude_doms) { { 'elm' => { 'label' => '🌳 elm', 'removed' => true } } }
 
       it 'is true' do
         expect(sut.known?('elm')).to be(true)
@@ -203,7 +203,7 @@ describe Dude::Dom::Store do
 
   describe '#open!' do
     it 'aborts with exit 1 for a removed dom' do
-      silo_doms['beta']['removed'] = true
+      dude_doms['beta']['removed'] = true
       expect do
         expect { sut.open!('beta') }.to raise_error(SystemExit) do |error|
           expect(error.status).to eq(1)

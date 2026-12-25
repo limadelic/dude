@@ -478,7 +478,7 @@ describe Dude::Helpers::Selection do
       end
 
       it 'gives the names of the set that are in the roster' do
-        expect(sut.silo_names).to eq(['rec.one'])
+        expect(sut.dude_names).to eq(['rec.one'])
       end
 
       it 'gives the names the list shows' do
@@ -490,7 +490,7 @@ describe Dude::Helpers::Selection do
       it 'gives every row of the set when asked for every' do
         mock(renderer)
           .new(anything, anything, registry, struck: true) { dude_list }
-        expect(sut.silo_names(every: true)).to eq(['rec.one'])
+        expect(sut.dude_names(every: true)).to eq(['rec.one'])
       end
     end
 

@@ -111,10 +111,10 @@ describe Dude::StatusLine::DudeList do
       let(:registry) do
         registry_data = {}
         (1..7).each do |i|
-          registry_data["silo#{i}"] = build_silo_data(i, "#{i}️⃣")
+          registry_data["silo#{i}"] = build_dude_data(i, "#{i}️⃣")
         end
         (8..15).each do |i|
-          registry_data["silo#{i}"] = build_silo_data(i, "#{i % 10}️⃣")
+          registry_data["silo#{i}"] = build_dude_data(i, "#{i % 10}️⃣")
         end
         mock_registry(registry_data)
       end
@@ -195,9 +195,9 @@ describe Dude::StatusLine::DudeList do
     stub_ratio(usage, costs, active_count)
   end
 
-  def stub_sessions(usage, sessions_to_silos)
+  def stub_sessions(usage, sessions_to_dudes)
     allow(usage).to receive(:instance_variable_get)
-      .with(:@sessions_to_silos).and_return(sessions_to_silos)
+      .with(:@sessions_to_dudes).and_return(sessions_to_dudes)
   end
 
   def stub_ratio(usage, costs, active_count)
@@ -206,25 +206,25 @@ describe Dude::StatusLine::DudeList do
     end
   end
 
-  def calculate_ratio(silo_id, costs, active_count)
-    cost = costs[silo_id] || 0
+  def calculate_ratio(dude_id, costs, active_count)
+    cost = costs[dude_id] || 0
     return nil if cost == 0
 
     average = costs.values.sum / active_count.to_f
     cost / average
   end
 
-  def build_silo_data(i, emoji)
+  def build_dude_data(i, emoji)
     { 'id' => "silo-#{i}", 'emoji' => emoji }
   end
 
-  def mock_registry(silos_data)
+  def mock_registry(dudes_data)
     registry = double('registry')
     allow(registry).to receive(:instance_variable_get)
       .with(:@roster)
-      .and_return(silos_data)
-    allow(registry).to receive(:emoji) { |n| silos_data[n]&.dig('emoji') }
-    allow(registry).to receive(:silo_id) { |n| silos_data[n]&.dig('id') }
+      .and_return(dudes_data)
+    allow(registry).to receive(:emoji) { |n| dudes_data[n]&.dig('emoji') }
+    allow(registry).to receive(:dude_id) { |n| dudes_data[n]&.dig('id') }
     registry
   end
 end

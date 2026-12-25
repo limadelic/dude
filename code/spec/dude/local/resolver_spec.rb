@@ -180,11 +180,11 @@ describe Dude::Local::Resolver do
       end
       let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
 
-      let(:silo_file) { '/fixture/dom/bay/.claude/silos/moss/CLAUDE.local.md' }
+      let(:dude_file) { '/fixture/dom/bay/.claude/silos/moss/CLAUDE.local.md' }
 
       before do
-        stub(File).exist?(silo_file) { true }
-        stub(File).read(silo_file) { '' }
+        stub(File).exist?(dude_file) { true }
+        stub(File).read(dude_file) { '' }
       end
 
       it 'takes the dom silo dir local, not the cwd' do

@@ -20,7 +20,7 @@ module Dude
       def remove
         targets = removal_targets
         dom_row(@registry).remove if dom_name
-        run(targets) { |name, id, _row| remove_silo(name, id) }
+        run(targets) { |name, id, _row| remove_dude(name, id) }
       end
 
       def restore
@@ -38,7 +38,7 @@ module Dude
         targets.each { |name, _id, _row| unmark(name) }
       end
 
-      def remove_silo(name, id)
+      def remove_dude(name, id)
         park(name, id)
         mark(name, id)
         puts "removed: #{name}"
@@ -105,7 +105,7 @@ module Dude
 
       def pending(registry, every: false)
         names = Selection.new(words_for(registry), registry)
-          .silo_names(every: every)
+          .dude_names(every: every)
         ordered(names.map { |name| [name, registry.roster[name]] })
           .map { |name, row| [name, row['id'], row] }
       end

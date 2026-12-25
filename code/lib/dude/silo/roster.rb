@@ -50,7 +50,7 @@ module Dude
 
       def rename(names, homes)
         write('silos', [*names.keys, *names.values]) do |data|
-          data['silos'] = renamed_silos(data['silos'], names, homes)
+          data['silos'] = renamed_dudes(data['silos'], names, homes)
           data['doms'].each_value { |row| renamed_don(row, names) }
         end
       end
@@ -63,7 +63,7 @@ module Dude
         end
       end
 
-      def renamed_silos(silos, names, homes)
+      def renamed_dudes(silos, names, homes)
         silos.to_h do |name, row|
           [names.fetch(name, name), renamed_row(name, row, names, homes)]
         end

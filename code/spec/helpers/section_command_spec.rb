@@ -27,7 +27,7 @@ describe Dude::Helpers::SectionCommand do
   before do
     stub(registry).roster { roster }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
-    stub(selection).silo_names { names }
+    stub(selection).dude_names { names }
     stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
     stub(Dude::Local::Body).new { |path, verb| Struct.new(:lines).new(sections.fetch([path, verb], [])) }
   end

@@ -24,7 +24,7 @@ module Dude
         return nil if cache_is_stale?
         return nil unless current_dude
 
-        band_for_silo(current_dude)
+        band_for_dude(current_dude)
       rescue StandardError
         nil
       end
@@ -43,11 +43,11 @@ module Dude
         Dude::Transcript::CacheStalenessChecker.new(@cache_path).stale?
       end
 
-      def band_for_silo(silo_id)
+      def band_for_dude(dude_id)
         usage = dude_usage
         return nil if usage.active_count <= 1
 
-        ratio = usage.ratio(silo_id)
+        ratio = usage.ratio(dude_id)
         band_color(ratio, usage.active_count) if ratio
       end
 
@@ -67,7 +67,7 @@ module Dude
 
       def dude_usage
         @dude_usage ||= Dude::Transcript::DudeUsage.new(
-          cache_store, sessions_to_silos, @window
+          cache_store, sessions_to_dudes, @window
         )
       end
 
@@ -81,18 +81,18 @@ module Dude
         @price_table ||= Dude::StatusLine::PriceTable.new
       end
 
-      def sessions_to_silos
+      def sessions_to_dudes
         roster = dude_registry.roster
 
         session_ids.each_with_object({}) do |session_id, map|
-          silo_id = find_silo_for_session(session_id, roster)
-          map[session_id] = silo_id if silo_id
+          dude_id = find_dude_for_session(session_id, roster)
+          map[session_id] = dude_id if dude_id
         end
       end
 
-      def find_silo_for_session(session_id, roster)
-        roster.each_value do |silo_data|
-          return silo_data['id'] if silo_data['id'] == session_id
+      def find_dude_for_session(session_id, roster)
+        roster.each_value do |dude_data|
+          return dude_data['id'] if dude_data['id'] == session_id
         end
         current_dude
       end

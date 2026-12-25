@@ -26,7 +26,7 @@ describe Dude::Helpers::RoleCommand do
   before do
     stub(registry).roster { roster }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
-    stub(selection).silo_names { names }
+    stub(selection).dude_names { names }
     stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
     stub(Dude::Local::Field).new do |path, key|
       Struct.new(:text).new(key == 'role' ? texts[path] : nil)

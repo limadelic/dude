@@ -1,37 +1,37 @@
 module Dude
   module Transcript
     class DudeUsage
-      def initialize(cache, sessions_to_silos, window)
+      def initialize(cache, sessions_to_dudes, window)
         @cache = cache
-        @sessions_to_silos = sessions_to_silos
+        @sessions_to_dudes = sessions_to_dudes
         @window = window
       end
 
-      def cost(silo_id)
-        @sessions_to_silos.sum do |session_id, mapped_silo|
-          mapped_silo == silo_id ? @cache.cost(@window, session_id) : 0
+      def cost(dude_id)
+        @sessions_to_dudes.sum do |session_id, mapped_dude|
+          mapped_dude == dude_id ? @cache.cost(@window, session_id) : 0
         end
       end
 
       def active_count
-        silo_costs_map.count { |_, c| c > 0 }
+        dude_costs_map.count { |_, c| c > 0 }
       end
 
-      def ratio(silo_id)
-        return nil if silo_id.nil?
+      def ratio(dude_id)
+        return nil if dude_id.nil?
         return nil if active_count == 0
-        return nil if cost(silo_id) == 0
+        return nil if cost(dude_id) == 0
 
-        average = silo_costs_map.values.sum / active_count.to_f
-        cost(silo_id) / average
+        average = dude_costs_map.values.sum / active_count.to_f
+        cost(dude_id) / average
       end
 
       private
 
-      def silo_costs_map
-        @sessions_to_silos.reduce({}) do |costs, (session_id, silo_id)|
-          costs[silo_id] =
-            (costs[silo_id] || 0) + @cache.cost(@window, session_id) if silo_id
+      def dude_costs_map
+        @sessions_to_dudes.reduce({}) do |costs, (session_id, dude_id)|
+          costs[dude_id] =
+            (costs[dude_id] || 0) + @cache.cost(@window, session_id) if dude_id
           costs
         end
       end

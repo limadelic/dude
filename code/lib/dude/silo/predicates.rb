@@ -34,7 +34,7 @@ module Dude
         [
           (of_kind(type) if type),
           (of_forks if forks),
-          (of_silos(silos) unless silos.empty?),
+          (of_dudes(silos) unless silos.empty?),
           (of_groups(groups) unless groups.empty?),
           (of_name(named, forks) if named),
           (of_dom_or_fork(dom, groups) if dom)
@@ -66,7 +66,7 @@ module Dude
         ->(name, _owner) { @parentage.fork?(name) }
       end
 
-      def of_silos(silos)
+      def of_dudes(silos)
         ->(name, _owner) { silos.include?(name) }
       end
 

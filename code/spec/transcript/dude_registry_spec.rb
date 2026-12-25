@@ -6,7 +6,7 @@ describe Dude::Transcript::DudeRegistry do
   let(:sut) { described_class.new(registry_path) }
 
   let(:registry_path) { '/home/user/.claude/silos.json' }
-  let(:silos_data) do
+  let(:dudes_data) do
     {
       'silos' => {
         'alpha' => {
@@ -37,7 +37,7 @@ describe Dude::Transcript::DudeRegistry do
     context 'when registry file exists with valid JSON' do
       before do
         stub(File).exist?(registry_path) { true }
-        stub(JSON).load_file(registry_path) { silos_data }
+        stub(JSON).load_file(registry_path) { dudes_data }
       end
 
       it 'loads registry from file' do
@@ -52,8 +52,8 @@ describe Dude::Transcript::DudeRegistry do
       it 'provides silo id by name' do
         sut.load
 
-        expect(sut.silo_id('alpha')).to eq('uuid-alpha')
-        expect(sut.silo_id('beta')).to eq('uuid-beta')
+        expect(sut.dude_id('alpha')).to eq('uuid-alpha')
+        expect(sut.dude_id('beta')).to eq('uuid-beta')
       end
     end
 
@@ -104,7 +104,7 @@ describe Dude::Transcript::DudeRegistry do
       @default_path = described_class.path
       described_class.path = class_path
       stub(File).exist?(class_path) { true }
-      stub(JSON).load_file(class_path) { silos_data }
+      stub(JSON).load_file(class_path) { dudes_data }
     end
 
     after { described_class.path = @default_path }
@@ -167,16 +167,16 @@ describe Dude::Transcript::DudeRegistry do
 
     context 'with loaded registry' do
       before do
-        stub(JSON).load_file(registry_path) { silos_data }
+        stub(JSON).load_file(registry_path) { dudes_data }
         sut.load
       end
 
       it 'returns silo id for known name' do
-        expect(sut.silo_id('alpha')).to eq('uuid-alpha')
+        expect(sut.dude_id('alpha')).to eq('uuid-alpha')
       end
 
       it 'returns nil for unknown name' do
-        expect(sut.silo_id('unknown')).to be_nil
+        expect(sut.dude_id('unknown')).to be_nil
       end
     end
 
@@ -187,7 +187,7 @@ describe Dude::Transcript::DudeRegistry do
       end
 
       it 'returns nil for any name' do
-        expect(sut.silo_id('alpha')).to be_nil
+        expect(sut.dude_id('alpha')).to be_nil
       end
     end
   end
@@ -197,7 +197,7 @@ describe Dude::Transcript::DudeRegistry do
 
     context 'with loaded registry' do
       before do
-        stub(JSON).load_file(registry_path) { silos_data }
+        stub(JSON).load_file(registry_path) { dudes_data }
         sut.load
       end
 
@@ -240,7 +240,7 @@ describe Dude::Transcript::DudeRegistry do
     context 'after load is called' do
       before do
         stub(File).exist?(registry_path) { true }
-        stub(JSON).load_file(registry_path) { silos_data }
+        stub(JSON).load_file(registry_path) { dudes_data }
         sut.load
       end
 
@@ -299,7 +299,7 @@ describe Dude::Transcript::DudeRegistry do
 
     before do
       stub(File).exist?(custom_path) { true }
-      stub(JSON).load_file(custom_path) { silos_data }
+      stub(JSON).load_file(custom_path) { dudes_data }
     end
 
     it 'uses injected path instead of default' do
@@ -585,7 +585,7 @@ describe Dude::Transcript::DudeRegistry do
     let(:sut) { described_class.new(temp_file) }
 
     before do
-      File.write(temp_file, JSON.generate(silos_data))
+      File.write(temp_file, JSON.generate(dudes_data))
     end
 
     after do
@@ -596,7 +596,7 @@ describe Dude::Transcript::DudeRegistry do
       sut.load
 
       expect(sut.roster).to have_key('alpha')
-      expect(sut.silo_id('beta')).to eq('uuid-beta')
+      expect(sut.dude_id('beta')).to eq('uuid-beta')
     end
   end
 end
