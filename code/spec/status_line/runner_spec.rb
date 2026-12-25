@@ -114,15 +114,18 @@ describe Dude::StatusLine::Runner do
 
   describe 'context bar rendering' do
     let(:sut) { described_class.new(input.to_json) }
+    let(:env_window) { nil }
 
     before do
       stub(Dude::StatusLine::AnthropicToken).fetch { '' }
       stub(ENV).[] do |key|
-        key == 'CLAUDE_CODE_AUTO_COMPACT_WINDOW' ? nil : ENV.fetch(key, nil)
+        key == 'CLAUDE_CODE_AUTO_COMPACT_WINDOW' ? env_window : ENV[key]
       end
     end
 
     context 'with token counts' do
+      let(:env_window) { '200000' }
+
       let(:input) do
         {
           'session_id' => 'sid',

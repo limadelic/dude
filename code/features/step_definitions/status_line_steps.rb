@@ -20,6 +20,7 @@ Before('@status_line') do
   @real_home = ENV['HOME']
   @real_path = ENV['PATH']
   @real_activity = ENV['CLAUDE_ACTIVITY_URL']
+  @real_compact = ENV['CLAUDE_CODE_AUTO_COMPACT_WINDOW']
   @status_root = Dir.mktmpdir('status_line')
   @bin = File.join(@status_root, 'bin')
   @status_dir = File.join(@status_root, 'cwd')
@@ -35,6 +36,7 @@ After('@status_line') do
   ENV['HOME'] = @real_home
   ENV['PATH'] = @real_path
   ENV['CLAUDE_ACTIVITY_URL'] = @real_activity
+  ENV['CLAUDE_CODE_AUTO_COMPACT_WINDOW'] = @real_compact
   FileUtils.remove_entry(@status_root)
 end
 
@@ -42,6 +44,21 @@ def write_security_stub
   path = File.join(@bin, 'security')
   File.write(path, security_stub)
   File.chmod(0o755, path)
+end
+
+Given('CLAUDE_CODE_AUTO_COMPACT_WINDOW is {int}') do |window|
+  ENV['CLAUDE_CODE_AUTO_COMPACT_WINDOW'] = window.to_s
+end
+
+Given('CLAUDE_CODE_AUTO_COMPACT_WINDOW is not set') do
+  ENV.delete('CLAUDE_CODE_AUTO_COMPACT_WINDOW')
+end
+
+Given('a 1M session with {int} input tokens at {int}% used') do |tokens, pct|
+  @context_percent = pct
+  @session_tokens = {
+    context_window_size: 1_000_000, total_input_tokens: tokens
+  }
 end
 
 Given('the usage call fails') do
@@ -172,4 +189,15 @@ end
 Then('the status line shows {string}') do |text|
   line = Dude::StatusLine::Format.strip(Cuke::StatusLineAccount.rendered)
   raise "Expected '#{text}' in: #{line}" unless line.include?(text)
+end
+
+Given('the last failed usage call was {int} seconds ago') do |seconds|
+  path = File.join(Dir.home, '.claude', '.spend-cache.json')
+  FileUtils.mkdir_p(File.dirname(path))
+  failed = { 'updated_at' => (Time.now - seconds).iso8601, 'spend' => nil }
+  File.write(path, JSON.generate(failed.merge('limit' => nil)))
+end
+
+Given('the usage call works') do
+  ENV['CLAUDE_ACTIVITY_URL'] = @real_activity
 end

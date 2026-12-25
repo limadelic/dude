@@ -18,6 +18,8 @@ module Dude
       end
 
       def calculate_percentage(tokens)
+        return fallback_percentage unless compact_window?
+
         tokens > 0 ? percentage_from_tokens(tokens) : fallback_percentage
       end
 
@@ -27,6 +29,10 @@ module Dude
       end
 
       private
+
+      def compact_window?
+        ENV['CLAUDE_CODE_AUTO_COMPACT_WINDOW'].to_i > 0
+      end
 
       def autocompact_window
         env_window = ENV['CLAUDE_CODE_AUTO_COMPACT_WINDOW'].to_i

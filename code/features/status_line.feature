@@ -148,3 +148,22 @@ Feature: Status line
     And the day started with 40.0 of the month spent
     Then the status line shows "🌞 ████░░░░░"
     And the status line shows "🌛 ██░░░░░░░"
+
+  Scenario: The brain uses the compact window from the environment
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And a 1M session with 83500 input tokens at 99% used
+    Then the "Context" section shows "🧠 █████░░░░" in yellow
+
+  Scenario: The brain uses used_percentage without the compact window
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is not set
+    And a 1M session with 100000 input tokens at 12% used
+    Then the "Context" section shows "🧠 █░░░░░░░░" in green
+
+  Scenario: A failed first call of the day shows bars on the next good call
+    Given a fake token for the usage reply
+    And the usage reply has a spend of 50.0 and a monthly limit of 25000
+    And the usage call fails
+    Then the status line has no "🌛"
+    Given the last failed usage call was 400 seconds ago
+    And the usage call works
+    Then the status line shows "🌛 ██░░░░░░░"

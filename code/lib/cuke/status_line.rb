@@ -36,12 +36,13 @@ module Cuke
     end
 
     def status_json
-      json = {
-        session_id: SESSION_ID,
-        context_window: { used_percentage: @context_percent }
-      }
+      json = { session_id: SESSION_ID, context_window: session_window }
       json[:model] = { id: @active_model } if @active_model
       json.to_json
+    end
+
+    def session_window
+      { used_percentage: @context_percent }.merge(@session_tokens || {})
     end
 
     def self.usage_reply(spend, limit)

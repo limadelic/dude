@@ -25,7 +25,7 @@ describe Dude::StatusLine::ContextPercentage do
     end
   end
 
-  describe '#value with dynamic window' do
+  describe '#value with compact window env' do
     context 'window 100_000, input_tokens 63_650 equals 95%' do
       let(:env_window) { '100000' }
       let(:total_input_tokens) { 63650 }
@@ -37,8 +37,9 @@ describe Dude::StatusLine::ContextPercentage do
     end
 
     context 'window 200_000, input_tokens 83_500 equals 50%' do
+      let(:env_window) { '200000' }
       let(:total_input_tokens) { 83500 }
-      let(:context_window_size) { 200000 }
+      let(:context_window_size) { 1000000 }
 
       it 'calculates as (200000 - 33000) threshold' do
         expect(sut.value).to eq(50)
@@ -49,9 +50,10 @@ describe Dude::StatusLine::ContextPercentage do
       let(:env_window) { '0' }
       let(:total_input_tokens) { 20000 }
       let(:context_window_size) { 100000 }
+      let(:used_percentage) { 42 }
 
-      it 'skips env and uses context_window_size' do
-        expect(sut.value).to eq(29)
+      it 'skips env and uses used_percentage' do
+        expect(sut.value).to eq(42)
       end
     end
 
@@ -75,27 +77,31 @@ describe Dude::StatusLine::ContextPercentage do
     end
 
     context 'when no tokens are present' do
+      let(:env_window) { '200000' }
       let(:used_percentage) { 42 }
 
       it 'falls back to used_percentage from session' do
         expect(sut.value).to eq(42)
       end
     end
+  end
 
-    context 'env is not set, context_window_size is 100_000' do
-      let(:context_window_size) { 100000 }
+  describe '#value without compact window env' do
+    context 'with a 1M session' do
       let(:total_input_tokens) { 63650 }
+      let(:context_window_size) { 1000000 }
+      let(:used_percentage) { 42 }
 
-      it 'uses context_window_size as window' do
-        expect(sut.value).to eq(95)
+      it 'uses used_percentage' do
+        expect(sut.value).to eq(42)
       end
     end
 
-    context 'env and context_window_size are not set' do
-      let(:total_input_tokens) { 83500 }
+    context 'with no used_percentage' do
+      let(:total_input_tokens) { 63650 }
 
-      it 'defaults window to 200_000' do
-        expect(sut.value).to eq(50)
+      it 'shows 0' do
+        expect(sut.value).to eq(0)
       end
     end
   end
