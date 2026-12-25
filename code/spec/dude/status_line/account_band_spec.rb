@@ -21,6 +21,12 @@ describe Dude::StatusLine::AccountBand do
     it 'returns the emoji of the key' do
       expect(sut.call).to eq('🐹')
     end
+
+    it 'returns the emoji of the other key' do
+      stub(account).email { 'mus@example.test' }
+
+      expect(sut.call).to eq('🐭')
+    end
   end
 
   context 'with two keys that match' do

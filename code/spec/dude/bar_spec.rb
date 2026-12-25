@@ -1,6 +1,7 @@
 require_relative '../spec_helper'
 require 'dude/bar'
 require 'tmpdir'
+require_relative '../examples/shared'
 
 describe Dude::Bar do
   around do |example|
@@ -435,6 +436,70 @@ describe Dude::Bar do
       expect { sut.run(['off']) }
         .to raise_error(SystemExit, 'another status line is there')
       expect(read_record).to eq('statusLine' => ours)
+    end
+  end
+end
+
+describe Dude::BarShow do
+  include RR::DSL
+  include_context 'made-up home'
+
+  let(:sut) { described_class.new }
+  let(:runner) { Object.new }
+  let(:saved) do
+    { 'input' => '{}', 'window' => 'win', 'log' => 'log', 'models' => 'mod' }
+  end
+
+  before do
+    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+    stub(Dude::StatusLine::BarSnapshot).read('sid') { saved }
+  end
+
+  it 'draws a piece from the saved window, log and models of the session' do
+    mock(Dude::StatusLine::Runner).new('{}', window: 'win', log: 'log', models: 'mod') { runner }
+    stub(runner).draw(['context']) { 'BAR' }
+
+    expect { sut.run(['context']) }.to output("BAR\n").to_stdout
+  end
+
+  it 'runs the piped status line when the pipe sends its input' do
+    json = '{"session_id":"sid"}'
+    stub(IO).select { [$stdin] }
+    stub($stdin).tty? { false }
+    stub($stdin).read { json }
+    mock(Dude::StatusLine::Runner).new(json) { runner }
+    stub(runner).run
+
+    sut.run([])
+  end
+
+  it 'draws the enabled pieces when the open pipe sends nothing' do
+    state = Object.new
+    stub(Dude::BarState).new { state }
+    stub(state).enabled { ['context'] }
+    stub(IO).select { nil }
+    stub($stdin).tty? { false }
+    mock(Dude::StatusLine::Runner).new('{}', window: 'win', log: 'log', models: 'mod') { runner }
+    stub(runner).draw(['context']) { 'BAR' }
+
+    expect { sut.run([]) }.to output("BAR\n").to_stdout
+  end
+
+  context 'without a session id' do
+    let(:targets) { Object.new }
+
+    before do
+      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
+      stub(targets).call { [] }
+    end
+
+    it 'finds the dude without taking a removed one over' do
+      mock(Dude::Helpers::Targets).new(Dude::DefaultName::TARGET, anything, takeover: false) { targets }
+      dont_allow(Dude::Dudes::Aside).takeover
+      stub(Dude::StatusLine::BarSnapshot).read(nil) { nil }
+
+      expect { sut.run(['context']) }
+        .to raise_error(SystemExit, 'no bar yet for dude')
     end
   end
 end

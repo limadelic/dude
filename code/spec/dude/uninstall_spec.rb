@@ -96,4 +96,12 @@ describe Dude::Uninstall do
       .and output(/dude uninstall stopped: boom\n/).to_stderr
     expect(File.exist?(File.join(@home, 'status.json'))).to be true
   end
+
+  it 'keeps the notes so far and names the rest as stopped' do
+    allow(Dude::Uninstall::StateFiles).to receive(:new)
+      .and_raise(StandardError.new('boom'))
+    expect { uninstall }.to output(
+      /Stayed: the rest \(uninstall stopped\); your files/
+    ).to_stdout
+  end
 end

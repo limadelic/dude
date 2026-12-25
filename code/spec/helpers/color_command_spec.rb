@@ -142,3 +142,25 @@ describe Dude::Helpers::ColorCommand, 'when the set takes -color' do
     expect { described_class.new(words, registry).call }.not_to raise_error
   end
 end
+
+describe Dude::Helpers::ColorCommand, 'bare color outside a session' do
+  include RR::DSL
+
+  let(:registry) { Object.new }
+  let(:targets) { Object.new }
+  let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
+  let(:sut) { described_class.new(%w[color], registry) }
+
+  before do
+    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
+    stub(targets).call { [Dude::Helpers::MoveTarget.new('ann', 'sid', nil)] }
+    stub(Dude::Dudes::Paint).job_of('sid') { job }
+  end
+
+  it 'reads the live holder and takes no removed dude over' do
+    mock(Dude::Helpers::Targets).new(Dude::DefaultName::TARGET, registry, takeover: false) { targets }
+    dont_allow(Dude::Dudes::Aside).takeover
+
+    expect { sut.call }.to output("  \e[30;42mgreen\e[0m\n").to_stdout
+  end
+end

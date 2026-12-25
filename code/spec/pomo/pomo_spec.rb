@@ -98,4 +98,19 @@ describe Dude::Pomo::Pomo do
       expect(sut.to_s).not_to be_nil
     end
   end
+
+  describe 'a long break' do
+    [
+      [0, '░░░░░░░░░'],
+      [4, '██░░░░░░░'],
+      [8, '█████░░░░'],
+      [12, '███████░░']
+    ].each do |min, cells|
+      it "fills #{cells} after #{min} minutes" do
+        stub(File).read { "long break|#{Time.now.to_i + 900 - (min * 60)}|1" }
+
+        expect(strip(sut.to_s)).to eq("🍏 #{cells}")
+      end
+    end
+  end
 end

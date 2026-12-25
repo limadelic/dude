@@ -95,6 +95,14 @@ describe Dude::StatusLine::Runner do
           "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[32m🌛 █░░░░░░░░\e[0m 🎭 🐹\n"
         )
       end
+
+      context 'with an email that matches no key' do
+        before { write_account('claude_max', 'zed@example.test') }
+
+        it 'ends the line with no mark and no stray space' do
+          expect(capture_output { sut.run }).to end_with("🎭\n")
+        end
+      end
     end
 
     context 'on enterprise' do

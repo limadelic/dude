@@ -116,6 +116,13 @@ describe Dude::StatusLine::ContextLog do
       )
     end
 
+    it 'keeps the saved tokens when a line before the offset changes' do
+      state = sut.advance({})
+      write_log(compact, usage(20))
+
+      expect(sut.advance(state)['tokens']).to eq(40)
+    end
+
     it 'takes a new compact from the new bytes' do
       state = sut.advance({})
       append_log(compact, usage(15))
