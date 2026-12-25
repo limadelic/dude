@@ -1,4 +1,4 @@
-module Video1StandIn
+module RoundTripStandIn
   SCRIPT = <<~'RUBY'
     require 'json'
     require 'fileutils'

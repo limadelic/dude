@@ -77,7 +77,7 @@ Feature: gem uninstall takes out what dude wrote and keeps the rest
     Then the gem exits 0
     And the stayed line includes "cannot move"
 
-  Scenario: A status.json with the reader's own keys stays and is named
+  Scenario: A status.json with the user's own keys stays and is named
     Given the sample settings.json is:
       """
       {
@@ -86,7 +86,7 @@ Feature: gem uninstall takes out what dude wrote and keeps the rest
       """
     And dude is installed
     And the dude state files are there
-    And the sample status.json is the reader's own
+    And the sample status.json is the user's own
     When gem uninstall runs
     Then the gem exits 0
     And the sample status.json stays
@@ -212,7 +212,7 @@ Feature: gem uninstall takes out what dude wrote and keeps the rest
     And the stayed line includes "dude/off/j1 (session files)"
     And the stayed line does not include "dude/off/j1/notes.txt"
 
-  Scenario: Dude's bar files go and the reader's own bar file stays and is named
+  Scenario: Dude's bar files go and the user's own bar file stays and is named
     Given the sample settings.json is:
       """
       {

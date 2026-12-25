@@ -1,4 +1,4 @@
-module ChaptersSteps
+module UninstallPiecesSteps
   RULES = <<~TEXT.freeze
     # Core rules
 
@@ -10,23 +10,23 @@ module ChaptersSteps
   TEXT
   CLAUDE_OWN = %r{\A\.claude/(jobs|projects)/}
 
-  def chapter_files
+  def piece_files
     snapshot_home.reject { |rel, _text| rel.match?(CLAUDE_OWN) }
   end
 end
 
-World(ChaptersSteps)
+World(UninstallPiecesSteps)
 
-Given("a sample home with the reader's rules") do
-  FileUtils.mkdir_p(video1_folder)
-  write_claude_file('CLAUDE.md', ChaptersSteps::RULES)
+Given("a sample home with the user's rules") do
+  FileUtils.mkdir_p(trip_folder)
+  write_claude_file('CLAUDE.md', UninstallPiecesSteps::RULES)
   write_claude_file('settings.json', "{\n  \"theme\": \"dark\"\n}\n")
-  @chapter_before = chapter_files
+  @files_before = piece_files
 end
 
 Then('only the gem went in') do
   raise 'no dude command' unless File.exist?(dude_exe)
-  raise 'the install changed the home' unless chapter_files == @chapter_before
+  raise 'the install changed the home' unless piece_files == @files_before
 end
 
 Then('the setup has {string}') do |rel|
@@ -34,12 +34,12 @@ Then('the setup has {string}') do |rel|
 end
 
 Then('the settings.json has {string}') do |key|
-  raise "no #{key}" unless JSON.parse(video1_settings).key?(key)
+  raise "no #{key}" unless JSON.parse(trip_settings).key?(key)
 end
 
-Then("only the reader's files are left") do
-  now = chapter_files.to_a
-  before = @chapter_before.to_a
+Then("only the user's files are left") do
+  now = piece_files.to_a
+  before = @files_before.to_a
   changed = ((now - before) + (before - now)).map(&:first).uniq
   raise "changed: #{changed}\n#{@out}" if changed.any?
 end

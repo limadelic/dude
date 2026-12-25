@@ -1,5 +1,5 @@
 @roster:empty
-Feature: The chapter a new user runs on a new machine
+Feature: A new user starts on a new machine
 
   Scenario: A new user makes a dom and a solo, then turns the solo off and on
     * in the folder "lanes"
