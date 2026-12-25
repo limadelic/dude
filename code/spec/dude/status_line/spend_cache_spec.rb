@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require 'dude/status_line/spend_cache'
+require 'tmpdir'
 
 describe Dude::StatusLine::SpendCache do
   include RR::DSL
@@ -107,6 +108,16 @@ describe Dude::StatusLine::SpendCache do
       stub(File).write(cache_path, anything) { nil }
 
       expect(sut.fetch { nil }[:spend]).to be_nil
+    end
+
+    it 'makes no second call after a failed one with no cache' do
+      Dir.mktmpdir do |dir|
+        cache = described_class.new(File.join(dir, 'cache.json'))
+        calls = 0
+        2.times { cache.fetch { (calls += 1) && nil } }
+
+        expect(calls).to eq(1)
+      end
     end
   end
 end

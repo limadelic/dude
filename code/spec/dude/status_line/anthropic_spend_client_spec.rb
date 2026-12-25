@@ -134,12 +134,13 @@ describe Dude::StatusLine::AnthropicSpendClient do
     end
 
     it 'makes no request to a plain http host that is not loopback' do
-      client = described_class.new(
-        token, http_factory, 'http://api.example.test/'
-      )
-      dont_allow(http_mock).request(anything)
+      calls = []
+      factory = proc { |uri| calls << uri && http_mock }
+      url = 'http://api.example.test/'
+      reply('extra_usage' => { 'used_credits' => 5000 })
 
-      expect(client.fetch).to be_nil
+      expect(described_class.new(token, factory, url).fetch).to be_nil
+      expect(calls).to be_empty
     end
 
     it 'makes a request to plain http on loopback' do
@@ -154,7 +155,8 @@ describe Dude::StatusLine::AnthropicSpendClient do
       skip 'no ipv6 loopback' unless server
       body = JSON.generate('extra_usage' => { 'used_credits' => 1250 })
       serve = Thread.new { answer(server.accept, body) }
-      client = described_class.new(token, nil, "http://[::1]:#{server.addr[1]}/")
+      url = "http://[::1]:#{server.addr[1]}/"
+      client = described_class.new(token, nil, url)
 
       expect(client.fetch[:spend]).to eq(12.5)
     ensure
