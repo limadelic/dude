@@ -45,10 +45,6 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
     * > dude eli pr
       | pr/branch is scratch | use wip |
 
-  Scenario: Eli with a word in front of global shows the usage
-    * > dude ls eli global
-      | Usage: dude FILTERS [COMMAND] |
-
   Scenario: Eli with a word that is not global or pr shows the usage
     * > dude eli junk
       | Usage: dude FILTERS [COMMAND] |

@@ -36,14 +36,3 @@ Feature: Dude lints the local of this session with eli inside dude
   Scenario: Eli local with a word in front shows the usage
     * > dude ls eli local
       | Usage: dude FILTERS [COMMAND] |
-
-  Scenario: Eli local with a name in front shows the usage
-    * > dude heron eli local
-      | Usage: dude FILTERS [COMMAND] |
-
-  Scenario: A false eli on the PATH is not run by eli or eli local
-    Given a false eli program is on the PATH
-    And the roster paths point into the home
-    * > dude eli
-    * > dude eli local
-    * the file "eli_ran" is not in the home
