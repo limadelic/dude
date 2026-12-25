@@ -38,7 +38,7 @@ describe Dude::Bar do
 
   let(:usage) do
     "Usage: dude bar [on|off|PIECE|PIECE on|off|sort [PIECE...]]\n" \
-      'pieces: context pomo usage models account'
+      'pieces: brain pomo usage models account'
   end
 
   it 'prints usage and exits 1 for a word that is not a switch or a piece' do
@@ -65,7 +65,7 @@ describe Dude::Bar do
     it 'lists the bar and each piece in order, with the defaults' do
       expect { sut.run(%w[sort]) }.to output(<<~OUT).to_stdout
         bar off
-        context on
+        brain on
         pomo off
         usage on
         models on
@@ -145,7 +145,7 @@ describe Dude::Bar do
         bar off
         models on
         usage on
-        context on
+        brain on
         pomo off
         account off
       OUT

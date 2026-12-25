@@ -86,7 +86,20 @@ Feature: dude bar prints the bar that a session drew
 
   Scenario: dude bar brain off writes context in bar.json
     * > dude bar brain off
-      | context is off | |
+      | brain is off | |
+      | exit 0 | |
+    * the bar file holds
+      """
+      {
+        "pieces": {
+          "context": false
+        }
+      }
+      """
+
+  Scenario: dude bar context off prints brain and writes context in bar.json
+    * > dude bar context off
+      | brain is off | |
       | exit 0 | |
     * the bar file holds
       """

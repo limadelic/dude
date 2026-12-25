@@ -7,9 +7,10 @@ require_relative 'settings_record'
 
 module Dude
   class Bar
+    SHOWN = StatusLine::SectionBuilder::PIECES.keys.map { BarState.shown(_1) }
     USAGE = <<~TEXT.chomp
       Usage: dude bar [on|off|PIECE|PIECE on|off|sort [PIECE...]]
-      pieces: #{StatusLine::SectionBuilder::PIECES.keys.join(' ')}
+      pieces: #{SHOWN.join(' ')}
     TEXT
     SWITCHES = %w[on off].freeze
     OURS = %w[bar status_line].freeze
@@ -43,7 +44,9 @@ module Dude
 
     def list
       puts "bar #{ours?(read['statusLine']) ? 'on' : 'off'}"
-      @pieces.states.each { |name, on| puts "#{name} #{on ? 'on' : 'off'}" }
+      @pieces.states.each do |name, on|
+        puts "#{BarState.shown(name)} #{on ? 'on' : 'off'}"
+      end
     end
 
     def piece(name, word)
@@ -51,7 +54,7 @@ module Dude
       return abort('bar.json is not valid JSON') unless @pieces.valid?
 
       @pieces.set(name, word == 'on')
-      puts "#{name} is #{word}"
+      puts "#{BarState.shown(name)} is #{word}"
     end
 
     def sort(named)

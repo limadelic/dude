@@ -14,6 +14,7 @@ module Dude
     ALIASES = { 'brain' => 'context' }.freeze
 
     def self.name_of(word) = ALIASES.fetch(word, word)
+    def self.shown(name) = ALIASES.key(name) || name
 
     def names
       stored = order_of(@file.read)

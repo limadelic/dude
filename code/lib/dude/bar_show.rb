@@ -27,7 +27,7 @@ module Dude
 
     def piece(name)
       line = draw([name])
-      puts line.empty? ? "nothing to show for #{name}" : line
+      puts line.empty? ? "nothing to show for #{BarState.shown(name)}" : line
     end
 
     def draw(names)

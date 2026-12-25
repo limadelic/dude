@@ -282,7 +282,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the screen shows
       """
       bar on
-      context on
+      brain on
       pomo off
       usage on
       models on
@@ -408,7 +408,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * > dude bar context off
     * the screen shows
       """
-      context is off
+      brain is off
       """
     * the exit is 0
     * the status line runs
@@ -416,7 +416,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * > dude bar context on
     * the screen shows
       """
-      context is on
+      brain is on
       """
     * the status line runs
     * the bar line has "🧠"
@@ -522,7 +522,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the screen shows
       """
       bar on
-      context on
+      brain on
       pomo off
       usage on
       models on
@@ -535,7 +535,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the screen shows
       """
       bar off
-      context on
+      brain on
       pomo off
       usage on
       models on
@@ -557,7 +557,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the screen shows
       """
       bar off
-      context on
+      brain on
       pomo off
       usage on
       models on
@@ -572,7 +572,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       bar off
       models on
       usage on
-      context on
+      brain on
       pomo off
       account off
       """
@@ -604,7 +604,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the screen shows
       """
       bar off
-      context on
+      brain on
       pomo off
       usage on
       models on
@@ -675,7 +675,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
       bar off
       models on
-      context on
+      brain on
       pomo off
       usage on
       account off
@@ -685,7 +685,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
   Scenario: Any other words print the usage and exit 1
     * > dude bar nope
       | Usage: dude bar [on\|off\|PIECE\|PIECE on\|off\|sort [PIECE...]] | |
-      | pieces: context pomo usage models account | |
+      | pieces: brain pomo usage models account | |
       | exit 1 | |
     * these files are in the home
       | (.claude/settings.json) |
