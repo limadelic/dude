@@ -3,6 +3,7 @@ require 'json'
 require_relative '../dom/list'
 require_relative '../dudes/list'
 require_relative '../sentence'
+require_relative '../sentence_help'
 require_relative 'recap_command'
 require_relative 'minion_command'
 require_relative 'dudes_command'
@@ -23,6 +24,7 @@ module Dude
   module Helpers
     class Cli < Thor
       extend SentenceEntry
+      extend SentenceHelp
       include CurrentDude
 
       def self.exit_on_failure? = true
