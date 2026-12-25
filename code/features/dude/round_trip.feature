@@ -1,5 +1,4 @@
-@uninstall
-Feature: all the commands run in one home, from gem install to gem uninstall
+Feature: the commands run one after another in one home
 
   @roster:tripped
   Scenario: Each command works after the ones before it
@@ -71,16 +70,6 @@ Feature: all the commands run in one home, from gem install to gem uninstall
       # Shortcuts
 
       * tldr: say it again in one line
-      """
-    * > echo "- abide: send a minion on haiku for the legwork" >> ~/.claude/CLAUDE.md
-      """
-      """
-    * > dude global shortcuts
-      """
-      # Shortcuts
-
-      * tldr: say it again in one line
-      - abide: send a minion on haiku for the legwork
       """
     * > dude off
       | off: dude |

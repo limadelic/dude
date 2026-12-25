@@ -161,6 +161,19 @@ describe Dude::Global do
       expect(File.read(file)).to eq text
     end
 
+    it 'puts nothing in the home' do
+      before = home_files
+      expect { sut.run([]) }.to output(text).to_stdout
+      expect(home_files).to eq before
+    end
+
+    it 'reads a line added to the file after an earlier read' do
+      expect { sut.run(['git']) }.to output(/push the branch/).to_stdout
+      added = "- never commit to main\n- abide: send a minion"
+      File.write(file, text.sub('- never commit to main', added))
+      expect { sut.run(['git']) }.to output(/- abide: send a minion/).to_stdout
+    end
+
     it 'says it cannot read a file it cannot open' do
       File.chmod(0, file)
       failure([]) do |message|
@@ -201,5 +214,11 @@ describe Dude::Global do
     $stdout.string.b
   ensure
     $stdout = original
+  end
+
+  def home_files
+    paths = Dir.glob(File.join(Dir.home, '**', '*'), File::FNM_DOTMATCH)
+    paths.reject { |path| File.directory?(path) }
+      .to_h { |path| [path, File.binread(path)] }
   end
 end
