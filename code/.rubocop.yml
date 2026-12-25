@@ -48,8 +48,6 @@ Layout:
 
 Layout/LineLength:
   Max: 80
-  Exclude:
-    - lib/dude/pubs/alley_pr.rb
 
 Layout/MultilineMethodCallIndentation:
   EnforcedStyle: indented

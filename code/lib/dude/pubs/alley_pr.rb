@@ -42,11 +42,14 @@ module Dude
       end
 
       def get_run_id(branch)
-        `gh run list --workflow=dude.yml --branch #{branch} --json databaseId -q '.[0].databaseId'`.strip # rubocop:disable Layout/LineLength
+        cmd = 'gh run list --workflow=dude.yml ' \
+              "--branch #{branch} --json databaseId -q '.[0].databaseId'"
+        `#{cmd}`.strip
       end
 
       def completed?(run_id)
-        status = `gh run view #{run_id} --json conclusion -q '.conclusion'`.strip # rubocop:disable Layout/LineLength
+        cmd = "gh run view #{run_id} --json conclusion -q '.conclusion'"
+        status = `#{cmd}`.strip
         status != ''
       end
 
