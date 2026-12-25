@@ -5,17 +5,19 @@ require_relative '../transcript/dude_registry'
 require_relative '../job/state_file'
 require_relative '../job/find'
 require_relative 'label'
+require_relative 'live_session'
 
 module Dude
   module Dom
     class Move
-      def initialize(dom, name)
+      def initialize(dom, name, place = nil)
         @dom = dom
         @name = name
+        @place = place
       end
 
       def call
-        label = link
+        label = @place || link
         state_path = job_path
         id = JSON.parse(File.read(state_path))['sessionId']
         relocate(label, state_path, id)
@@ -30,8 +32,9 @@ module Dude
       def relocate(label, state_path, id)
         transcript = "#{target_for(label)}/#{id}.jsonl"
         move(id, target_for(label)) unless File.exist?(transcript)
-        update(state_path, state_fields(label, transcript))
-        sessions(id).each { |path| update(path, session_fields(label)) }
+        fields = state_fields(label, transcript)
+        Dude::Job::StateFile.new(state_path).merge(fields)
+        LiveSession.new(id).move(label)
       end
 
       def target_for(label)
@@ -40,10 +43,6 @@ module Dude
 
       def state_fields(label, transcript)
         { 'cwd' => label, 'originCwd' => label, 'linkScanPath' => transcript }
-      end
-
-      def session_fields(label)
-        { 'cwd' => label, 'nameSource' => 'user' }
       end
 
       def claude
@@ -77,16 +76,6 @@ module Dude
       def relink(from, to)
         FileUtils.mv(from, to)
         File.symlink(to, from)
-      end
-
-      def update(path, changes)
-        Dude::Job::StateFile.new(path).merge(changes)
-      end
-
-      def sessions(id)
-        Dir.glob("#{claude}/sessions/*.json").select do |path|
-          JSON.parse(File.read(path))['sessionId'] == id
-        end
       end
     end
   end
