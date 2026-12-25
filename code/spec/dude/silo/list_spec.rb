@@ -715,7 +715,7 @@ describe Dude::Silo::List do
     end
 
     it 'keeps only the row with the exact silo name' do
-      expect(sut.call(silos: ['silo ⑂ nag']).split("\n"))
+      expect(sut.call(dudes: ['silo ⑂ nag']).split("\n"))
         .to eq(["❔ no dom", "  \e[1msilo ⑂ nag\e[0m"])
     end
 

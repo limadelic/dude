@@ -25,13 +25,13 @@ module Dude
       def known?(type, name)
         return fork?(name) if type == 'fork'
 
-        @roster.any? do |silo, data|
-          data['type'] == type && @parentage.named?(silo, name, false)
+        @roster.any? do |dude, data|
+          data['type'] == type && @parentage.named?(dude, name, false)
         end
       end
 
       def fork?(name)
-        @names.any? { |silo| @parentage.fork_named?(silo, name) }
+        @names.any? { |dude| @parentage.fork_named?(dude, name) }
       end
     end
   end

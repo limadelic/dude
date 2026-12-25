@@ -38,7 +38,7 @@ module Dude
 
       def all_names(every: false)
         refuse_hidden
-        (listed(every) | (@selector.silos & parked_names)) - hidden
+        (listed(every) | (@selector.dudes & parked_names)) - hidden
       end
 
       def listed(every)
@@ -50,7 +50,7 @@ module Dude
       def hidden = Silo::Known.new(@registry).hidden
 
       def refuse_hidden
-        gone = @selector.silos & hidden
+        gone = @selector.dudes & hidden
         abort "no dude named #{gone.first}" if gone.any?
       end
 
@@ -81,10 +81,10 @@ module Dude
       end
 
       def unknown_dude
-        silos = selectors.flat_map(&:silos)
-        return if silos.empty?
+        dudes = selectors.flat_map(&:dudes)
+        return if dudes.empty?
 
-        (silos - known_dudes).first
+        (dudes - known_dudes).first
       end
 
       def known_dudes
@@ -104,7 +104,7 @@ module Dude
         dude_list.call(@selector.type, forks: @selector.forks?, **options)
       end
 
-      def named_struck? = @selector.forks? || @selector.silos.any?
+      def named_struck? = @selector.forks? || @selector.dudes.any?
 
       def dude_list(struck = named_struck?)
         store = Dude::Dom::Store.new

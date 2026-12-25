@@ -7,9 +7,9 @@ require_relative 'text'
 module Dude
   module Local
     class Locals
-      def initialize(core, silos)
+      def initialize(core, dudes)
         @core = core
-        @silos = silos
+        @dudes = dudes
       end
 
       def call
@@ -45,7 +45,7 @@ module Dude
       end
 
       def rows
-        @silos.values.filter_map do |row|
+        @dudes.values.filter_map do |row|
           next unless row['parent'] == @core && !row['removed']
 
           "- #{row['fork']}: #{Resolver.fork_path(folder, row['fork'])}\n"

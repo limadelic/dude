@@ -5,8 +5,8 @@ require_relative '../../../lib/dude/helpers/move_target'
 describe Dude::Silo::Rename do
   include RR::DSL
 
-  let(:sut) { described_class.new(silos, new_name, registry) }
-  let(:silos) { [Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig')] }
+  let(:sut) { described_class.new(dudes, new_name, registry) }
+  let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig')] }
   let(:new_name) { 'wren' }
   let(:home) { '/fixture/fig/.claude/silos/otter' }
   let(:target) { '/fixture/fig/.claude/silos/wren' }
@@ -127,7 +127,7 @@ describe Dude::Silo::Rename do
     end
 
     context 'when the set is a fork alone' do
-      let(:silos) do
+      let(:dudes) do
         [Dude::Helpers::MoveTarget.new('otter ⑂ dew', 'd1', 'fig')]
       end
       let(:new_name) { 'otter ⑂ fog' }
@@ -202,7 +202,7 @@ describe Dude::Silo::Rename do
     end
 
     context 'when the set has two silos' do
-      let(:silos) do
+      let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig'),
           Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
@@ -266,7 +266,7 @@ describe Dude::Silo::Rename do
     end
 
     context 'when the home moves to a folder that is on disk' do
-      let(:silos) { [Dude::Helpers::MoveTarget.new('fig.otter', 'o1', 'fig')] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('fig.otter', 'o1', 'fig')] }
       let(:new_name) { 'fig.wren' }
       let(:rows) do
         { 'fig.otter' => { 'id' => 'o1', 'dom' => 'fig', 'home' => home } }

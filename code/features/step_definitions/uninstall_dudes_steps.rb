@@ -16,10 +16,10 @@ module UninstallDudesSteps
 
   def roster_path = claude_file('dude/roster.json')
 
-  def write_roster(silos, doms = {})
+  def write_roster(dudes, doms = {})
     write_claude_file(
       'dude/roster.json',
-      JSON.pretty_generate('silos' => silos, 'doms' => doms) + "\n"
+      JSON.pretty_generate('silos' => dudes, 'doms' => doms) + "\n"
     )
   end
 
@@ -42,15 +42,15 @@ Given('a dom named team is made as dude new makes one') do
   FileUtils.mkdir_p(dom_dir)
   File.symlink(team_path, File.join(dom_dir, 'team'))
   File.symlink('team', File.join(dom_dir, 'team  🐶'))
-  silos = JSON.parse(File.read(roster_path)).fetch('silos')
+  dudes = JSON.parse(File.read(roster_path)).fetch('silos')
   doms = { 'team' => { 'label' => '~/dom/team  🐶', 'path' => team_path } }
-  silos.each_key do |name|
+  dudes.each_key do |name|
     write_claude_file(
       "dudes/#{name}/CLAUDE.md",
       "You are #{name}, a solo of team.\n"
     )
   end
-  write_roster(silos.transform_values { _1.merge('dom' => 'team') }, doms)
+  write_roster(dudes.transform_values { _1.merge('dom' => 'team') }, doms)
 end
 
 Given('the dom team has a fork named fast') do
@@ -148,9 +148,9 @@ Given('a dude named bob with notes is made') do
   write_claude_file('dudes/bob/CLAUDE.md', "You are bob.\n")
   write_claude_file('dudes/bob/CLAUDE.local.md', "# bob\n")
   write_claude_file('dudes/bob/notes.txt', "mine\n")
-  silos = JSON.parse(File.read(roster_path)).fetch('silos')
+  dudes = JSON.parse(File.read(roster_path)).fetch('silos')
   write_roster(
-    silos.merge(
+    dudes.merge(
       'bob' => {
         'id' => 'sess-bob', 'type' => 'solo',
         'home' => claude_file('dudes/bob')
@@ -165,8 +165,8 @@ Then('the dude home of bob is still in the sample home') do
 end
 
 Then('the sample roster has only the row of bob') do
-  silos = JSON.parse(File.read(roster_path)).fetch('silos')
-  raise "rows are #{silos.keys}" unless silos.keys == %w[bob]
+  dudes = JSON.parse(File.read(roster_path)).fetch('silos')
+  raise "rows are #{dudes.keys}" unless dudes.keys == %w[bob]
 end
 
 Given('a dom link points to the dude home of bob') do
@@ -200,8 +200,8 @@ Then('the dom link to elsewhere is still there') do
 end
 
 Then('the silos home of ann is still there') do
-  silos = claude_file('silos/ann/CLAUDE.md')
-  raise 'silos home is gone' unless File.file?(silos)
+  dudes = claude_file('silos/ann/CLAUDE.md')
+  raise 'silos home is gone' unless File.file?(dudes)
 end
 
 Then('the user folder mine is still there') do

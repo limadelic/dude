@@ -10,10 +10,10 @@ module Dude
         @parentage = Parentage.new(roster)
       end
 
-      def call(type: nil, forks: false, dom: nil, silos: [], globs: [],
+      def call(type: nil, forks: false, dom: nil, dudes: [], globs: [],
         fork_globs: [], sets: [], named: nil, groups: [])
         [
-          *words(type, forks, dom, silos, named, groups),
+          *words(type, forks, dom, dudes, named, groups),
           *globs.map { |glob| of_glob(glob) },
           *fork_globs.map { |glob| of_fork_glob(glob) },
           *sets.map { |set| of_set(set) }
@@ -30,11 +30,11 @@ module Dude
 
       private
 
-      def words(type, forks, dom, silos, named, groups)
+      def words(type, forks, dom, dudes, named, groups)
         [
           (of_kind(type) if type),
           (of_forks if forks),
-          (of_dudes(silos) unless silos.empty?),
+          (of_dudes(dudes) unless dudes.empty?),
           (of_groups(groups) unless groups.empty?),
           (of_name(named, forks) if named),
           (of_dom_or_fork(dom, groups) if dom)
@@ -66,8 +66,8 @@ module Dude
         ->(name, _owner) { @parentage.fork?(name) }
       end
 
-      def of_dudes(silos)
-        ->(name, _owner) { silos.include?(name) }
+      def of_dudes(dudes)
+        ->(name, _owner) { dudes.include?(name) }
       end
 
       def of_name(named, forks)

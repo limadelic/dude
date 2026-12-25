@@ -201,7 +201,7 @@ describe Dude::Helpers::Selection do
         mock(renderer).new(anything, store, registry, struck: true) do
           dude_list
         end
-        mock(dude_list).call(nil, forks: false, silos: ['rec.one']) do
+        mock(dude_list).call(nil, forks: false, dudes: ['rec.one']) do
           'rec ⑂ one'
         end
       end
@@ -262,7 +262,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[forks @ nag] }
 
       before do
-        mock(dude_list).call(nil, forks: true, silos: ['nag']) { 'silo ⑂ nag' }
+        mock(dude_list).call(nil, forks: true, dudes: ['nag']) { 'silo ⑂ nag' }
       end
 
       it 'prints the fork rows with the silo' do

@@ -62,8 +62,8 @@ describe Dude::Uninstall::RosterFile do
   end
 
   it 'cuts the gone rows and the leaving doms in one write' do
-    silos = { 'a' => {}, 'b' => { 'x' => 1 }, 'c' => {} }
-    write('silos' => silos, 'doms' => { 'd' => {}, 'e' => {} })
+    dudes = { 'a' => {}, 'b' => { 'x' => 1 }, 'c' => {} }
+    write('silos' => dudes, 'doms' => { 'd' => {}, 'e' => {} })
     expect(sut.stop(['a'], ['d'])).to be_nil
     expect(sut.run(['a'], ['d'])).to eq []
     expect(stored).to eq(

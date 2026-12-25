@@ -5,7 +5,7 @@ describe Dude::Homes do
   include RR::DSL
 
   let(:folder) { '/fixture/fig' }
-  let(:silos) { '/fixture/fig/.claude/silos/robin' }
+  let(:old) { '/fixture/fig/.claude/silos/robin' }
   let(:dudes) { '/fixture/fig/.claude/dudes/robin' }
 
   before { stub(File).exist?(anything) { false } }
@@ -23,8 +23,8 @@ describe Dude::Homes do
     end
 
     it 'is the silos home when only the silos home is on disk' do
-      stub(File).exist?(silos) { true }
-      expect(described_class.existing(folder, 'robin')).to eq(silos)
+      stub(File).exist?(old) { true }
+      expect(described_class.existing(folder, 'robin')).to eq(old)
     end
 
     it 'is the dudes home when neither home is on disk' do
@@ -34,7 +34,7 @@ describe Dude::Homes do
 
   describe '.start' do
     it 'is the folder above a silos home' do
-      expect(described_class.start(silos)).to eq('/fixture/fig')
+      expect(described_class.start(old)).to eq('/fixture/fig')
     end
 
     it 'is the folder above a dudes home' do
@@ -42,7 +42,7 @@ describe Dude::Homes do
     end
 
     it 'is the folder above a cwd inside a home' do
-      expect(described_class.start("#{silos}/src")).to eq('/fixture/fig')
+      expect(described_class.start("#{old}/src")).to eq('/fixture/fig')
     end
 
     it 'is the path itself when it is no home' do
@@ -52,7 +52,7 @@ describe Dude::Homes do
 
   describe '.home?' do
     it 'is true for a path in the silos folder' do
-      expect(described_class.home?(silos)).to be true
+      expect(described_class.home?(old)).to be true
     end
 
     it 'is true for a path in the dudes folder' do

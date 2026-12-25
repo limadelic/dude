@@ -10,7 +10,7 @@ describe Dude::Helpers::MessageCommand do
   let(:targets) { Object.new }
   let(:agents) { Object.new }
   let(:live) { [{ 'name' => 'elm.fern' }, { 'name' => 'elm.reed' }] }
-  let(:silos) do
+  let(:dudes) do
     [
       Dude::Helpers::MoveTarget.new('elm.fern', 'f1', 'elm'),
       Dude::Helpers::MoveTarget.new('elm.reed', 'r1', 'elm')
@@ -21,7 +21,7 @@ describe Dude::Helpers::MessageCommand do
 
   before do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
-    stub(targets).call { silos }
+    stub(targets).call { dudes }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows.with_no_args { live }
     stub(Dude::Silo::Message).new do |name, text|
@@ -84,7 +84,7 @@ describe Dude::Helpers::MessageCommand do
 
     context 'when the filter is a ls word with a minus color' do
       let(:words) { %w[ls -color hi] }
-      let(:silos) { [] }
+      let(:dudes) { [] }
 
       it 'is a message to the set' do
         expect { sut.call }.to output("ls -color: hi\n").to_stdout
@@ -93,7 +93,7 @@ describe Dude::Helpers::MessageCommand do
 
     context 'when a ls word is taken out of the set' do
       let(:words) { %w[ls -ls hi] }
-      let(:silos) { [] }
+      let(:dudes) { [] }
 
       it 'is a message to the empty set, not too wide' do
         expect { sut.call }.to output("ls -ls: hi\n").to_stdout

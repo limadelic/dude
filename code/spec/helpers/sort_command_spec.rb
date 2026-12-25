@@ -11,7 +11,7 @@ describe Dude::Helpers::SortCommand do
   let(:targets) { Object.new }
   let(:sorter) { Object.new }
   let(:calls) { [] }
-  let(:silos) do
+  let(:dudes) do
     [
       Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig'),
       Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
@@ -20,7 +20,7 @@ describe Dude::Helpers::SortCommand do
 
   before do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
-    stub(targets).call { silos }
+    stub(targets).call { dudes }
     stub(Dude::Dom::Sort).new { |dom| calls << [:sort, dom] && sorter }
     stub(sorter).call
   end
@@ -38,7 +38,7 @@ describe Dude::Helpers::SortCommand do
     end
 
     context 'when the set has silos of two doms' do
-      let(:silos) do
+      let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig'),
           Dude::Helpers::MoveTarget.new('heron', 'h1', 'plum')
@@ -52,7 +52,7 @@ describe Dude::Helpers::SortCommand do
     end
 
     context 'when a silo has no dom' do
-      let(:silos) do
+      let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('wren', 'w1', nil),
           Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
@@ -66,7 +66,7 @@ describe Dude::Helpers::SortCommand do
     end
 
     context 'when the set is empty' do
-      let(:silos) { [] }
+      let(:dudes) { [] }
 
       it 'sorts nothing' do
         sut.call

@@ -35,7 +35,7 @@ module Dude
       private
 
       def move_all
-        moved = Targets.new(@words, @registry).call.select { |silo| move(silo) }
+        moved = Targets.new(@words, @registry).call.select { |dude| move(dude) }
         Dude::Dom::Sort.new(@dom).call if moved.any?
       end
 
@@ -46,8 +46,8 @@ module Dude
       def rename
         return usage unless Dude::Name.good?(@dom)
 
-        silos = Targets.new(@words, @registry).call
-        Dude::Silo::Rename.new(silos, @dom, @registry).call
+        dudes = Targets.new(@words, @registry).call
+        Dude::Silo::Rename.new(dudes, @dom, @registry).call
       end
 
       def target(words)
@@ -56,12 +56,12 @@ module Dude
         words.drop(1).map { |word| word == 'fork' ? '⑂' : word }.join(' ')
       end
 
-      def move(silo)
-        return puts("#{silo.name} is in #{@dom} already") if silo.dom == @dom
+      def move(dude)
+        return puts("#{dude.name} is in #{@dom} already") if dude.dom == @dom
 
-        Dude::Dom::Move.new(@dom, silo.name).call
-        set_row(silo.name)
-        puts "moved #{silo.name}: #{label(silo.dom)} → #{label(@dom)}"
+        Dude::Dom::Move.new(@dom, dude.name).call
+        set_row(dude.name)
+        puts "moved #{dude.name}: #{label(dude.dom)} → #{label(@dom)}"
         true
       end
 

@@ -18,12 +18,12 @@ describe Dude::Silo::Roster do
   let(:text) { JSON.pretty_generate(data) }
   let(:files) { { path => text } }
   let(:added) do
-    silos = data['silos'].merge('otter' => { 'id' => 'ot1' })
-    data.merge('silos' => silos)
+    dudes = data['silos'].merge('otter' => { 'id' => 'ot1' })
+    data.merge('silos' => dudes)
   end
   let(:removed) do
-    silos = data['silos'].merge('fig' => fig.merge('removed' => true))
-    data.merge('silos' => silos)
+    dudes = data['silos'].merge('fig' => fig.merge('removed' => true))
+    data.merge('silos' => dudes)
   end
 
   before do

@@ -26,10 +26,10 @@ module Dude
       end
 
       def names
-        silos = Selection.new(@words, @registry).dude_names
-        return silos if @named
+        dudes = Selection.new(@words, @registry).dude_names
+        return dudes if @named
 
-        silos.select { |name| parentage.origin(name) == name }
+        dudes.select { |name| parentage.origin(name) == name }
       end
 
       def parentage = Dude::Silo::Parentage.new(@registry.roster)

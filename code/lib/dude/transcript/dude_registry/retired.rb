@@ -16,7 +16,7 @@ module Dude
           row['removed']
         end
 
-        def views(silos)
+        def views(dudes)
           kept, gone = super
           [gone, kept]
         end

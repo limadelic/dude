@@ -4,12 +4,12 @@ require_relative '../../../lib/dude/local/locals'
 describe Dude::Local::Locals do
   include RR::DSL
 
-  let(:sut) { described_class.new('otter', silos) }
+  let(:sut) { described_class.new('otter', dudes) }
   let(:dir) { '/fixture/fig/.claude/silos/otter' }
   let(:path) { "#{dir}/CLAUDE.local.md" }
   let(:files) { { path => text } }
   let(:text) { "# otter\n\nSome notes.\n" }
-  let(:silos) do
+  let(:dudes) do
     {
       'otter' => { 'id' => 'o1', 'type' => 'core' },
       'otter ⑂ dew' => { 'id' => 'o2', 'fork' => 'dew', 'parent' => 'otter' },
@@ -42,7 +42,7 @@ describe Dude::Local::Locals do
   end
 
   it 'lists each live fork of the core in roster order' do
-    silos['otter ⑂ fog'] = {
+    dudes['otter ⑂ fog'] = {
       'id' => 'o3', 'fork' => 'fog', 'parent' => 'otter'
     }
     sut.call
@@ -53,14 +53,14 @@ describe Dude::Local::Locals do
   end
 
   it 'leaves out a removed fork' do
-    silos['otter ⑂ dew']['removed'] = true
+    dudes['otter ⑂ dew']['removed'] = true
     sut.call
     expect(files[path]).to eq("# otter\n\nSome notes.\n")
   end
 
   it 'takes the section out when no live fork is left' do
     files[path] = "# otter\n\n#{section}## Notes\n\nKeep.\n"
-    silos.delete('otter ⑂ dew')
+    dudes.delete('otter ⑂ dew')
     sut.call
     expect(files[path]).to eq("# otter\n\n## Notes\n\nKeep.\n")
   end

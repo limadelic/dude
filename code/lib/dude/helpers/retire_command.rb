@@ -98,8 +98,8 @@ module Dude
       end
 
       def removal_targets
-        Targets.new(@words, @registry).call.map do |silo|
-          [silo.name, silo.id, @registry.roster[silo.name]]
+        Targets.new(@words, @registry).call.map do |dude|
+          [dude.name, dude.id, @registry.roster[dude.name]]
         end
       end
 

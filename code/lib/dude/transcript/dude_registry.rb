@@ -95,8 +95,8 @@ module Dude
         @doms = @all_doms.reject { |_, row| row['removed'] }
       end
 
-      def views(silos)
-        gone, kept = silos.partition { |_, row| gone?(row) }
+      def views(dudes)
+        gone, kept = dudes.partition { |_, row| gone?(row) }
         [kept.to_h, gone.to_h]
       end
 

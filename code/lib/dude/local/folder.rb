@@ -42,16 +42,16 @@ module Dude
 
       def order(owner, row, dom)
         return idol(row, owner, dom) if row['type'] == 'idol'
-        return [row['home'], *silo(dom, owner), dom] if don?(owner, row)
+        return [row['home'], *dude(dom, owner), dom] if don?(owner, row)
 
-        [row['home'], *silo(dom, owner)]
+        [row['home'], *dude(dom, owner)]
       end
 
       def idol(row, owner, dom)
         return [row['home']] unless owner.start_with?("#{row['dom']}.")
 
         role = owner.split('.').last
-        [*silo(dom, role), *silo(dom, "#{row['dom']}.#{role}")]
+        [*dude(dom, role), *dude(dom, "#{row['dom']}.#{role}")]
       end
 
       def don?(owner, row)
@@ -60,7 +60,7 @@ module Dude
         Dude::Dom::DonName.new(row['dom'], registry).call == owner
       end
 
-      def silo(dom, name)
+      def dude(dom, name)
         Homes.all(dom, name) if dom
       end
 

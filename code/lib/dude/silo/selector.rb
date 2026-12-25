@@ -7,11 +7,11 @@ module Dude
       NAMED = %w[core idol solo]
       PLURALS = { 'cores' => 'core', 'idols' => 'idol', 'solos' => 'solo' }
 
-      attr_reader :silos, :globs, :fork_globs, :doms, :dons, :filters, :checks,
+      attr_reader :dudes, :globs, :fork_globs, :doms, :dons, :filters, :checks,
         :minus, :groups
 
       def initialize(terms, fork_set = false)
-        @doms, @kinds, @silos, @globs, @fork_globs = Array.new(5) { [] }
+        @doms, @kinds, @dudes, @globs, @fork_globs = Array.new(5) { [] }
         @filters, @names, @checks, @dons = Array.new(4) { [] }
         @minus, @groups, @forks = [], [], false
         @fork_set = fork_set || terms.any? { |term| fork_word?(term) }
@@ -25,7 +25,7 @@ module Dude
       end
 
       def filtered?
-        [@silos, @globs, @fork_globs, @filters, @names, @dons, @groups]
+        [@dudes, @globs, @fork_globs, @filters, @names, @dons, @groups]
           .any?(&:any?) || @minus.any?
       end
 
@@ -37,7 +37,7 @@ module Dude
 
       def options
         {
-          dom: dom, silos: silos, globs: globs, fork_globs: fork_globs,
+          dom: dom, dudes: dudes, globs: globs, fork_globs: fork_globs,
           named: named, groups: groups
         }
           .compact
@@ -69,7 +69,7 @@ module Dude
         take_plain(kind)
       end
 
-      def scopes = { 'dom' => @doms, 'don' => @dons, Sentence::NAMED => @silos }
+      def scopes = { 'dom' => @doms, 'don' => @dons, Sentence::NAMED => @dudes }
 
       def take_named(kind, name)
         @kinds << kind

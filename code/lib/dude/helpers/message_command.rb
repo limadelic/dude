@@ -26,9 +26,9 @@ module Dude
         deliver_to Targets.new(@words, @registry).call
       end
 
-      def deliver_to(silos)
+      def deliver_to(dudes)
         puts "#{filter}: #{@text}"
-        results = silos.map { |silo| deliver(silo) }
+        results = dudes.map { |dude| deliver(dude) }
         exit 1 if results.include?(false)
       end
 
@@ -48,11 +48,11 @@ module Dude
         (words - [Sentence::NAMED]).join(' ')
       end
 
-      def deliver(silo)
-        return puts("#{silo.name} is off") unless live.include?(silo.name)
+      def deliver(dude)
+        return puts("#{dude.name} is off") unless live.include?(dude.name)
 
-        sent = Attempt.call(silo.name) { send_text(silo.name) }
-        puts "sent to #{silo.name}" if sent
+        sent = Attempt.call(dude.name) { send_text(dude.name) }
+        puts "sent to #{dude.name}" if sent
         sent
       end
 

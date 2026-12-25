@@ -37,20 +37,20 @@ module Dude
       def outside_session? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
 
       def show_dude
-        silo = Targets.new(
+        dude = Targets.new(
           Dude::DefaultName::TARGET, @registry, takeover: false
         ).call.first
-        abort "no dude named #{Dude::Name::DEFAULT}" unless silo
-        job = Dude::Silo::Paint.job_of(silo.id)
-        abort "failed: no session: #{silo.name}" unless job
+        abort "no dude named #{Dude::Name::DEFAULT}" unless dude
+        job = Dude::Silo::Paint.job_of(dude.id)
+        abort "failed: no session: #{dude.name}" unless job
 
-        show(job, silo.id)
+        show(job, dude.id)
       end
 
       def paint_dudes
         refuse_everybody(@sentence.terms) unless only_unpainted?
-        silos = Targets.new(@words, @registry).call
-        failed = silos.reject { |silo| paint(silo) }
+        dudes = Targets.new(@words, @registry).call
+        failed = dudes.reject { |dude| paint(dude) }
         Selection.new(@words, @registry).call
         exit 1 if failed.any?
       end
@@ -76,9 +76,9 @@ module Dude
         puts Dude::Silo::SessionColors.new([job]).paint(name, id)
       end
 
-      def paint(silo)
-        painted = silo.id && Dude::Silo::Paint.new(silo.id, @color).call
-        Attempt.found(silo.name, painted)
+      def paint(dude)
+        painted = dude.id && Dude::Silo::Paint.new(dude.id, @color).call
+        Attempt.found(dude.name, painted)
       end
     end
   end

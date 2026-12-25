@@ -23,8 +23,8 @@ describe Dude::Uninstall::Dudes do
     end
   end
 
-  def roster(silos)
-    raw_roster(JSON.generate('silos' => silos, 'doms' => {}))
+  def roster(dudes)
+    raw_roster(JSON.generate('silos' => dudes, 'doms' => {}))
   end
 
   def raw_roster(text)
@@ -185,9 +185,9 @@ describe Dude::Uninstall::Dudes do
 
   it 'takes the dom links of a dom whose dude goes' do
     path = home('ann')
-    silos = { 'ann' => { 'id' => 's1', 'home' => path } }
+    dudes = { 'ann' => { 'id' => 's1', 'home' => path } }
     doms = { 'ann' => { 'label' => '~/dom/ann  🐶', 'path' => '/code' } }
-    raw_roster(JSON.generate('silos' => silos, 'doms' => doms))
+    raw_roster(JSON.generate('silos' => dudes, 'doms' => doms))
     File.symlink('/code', File.join(@dom, 'ann'))
     File.symlink('ann', File.join(@dom, 'ann  🐶'))
     run_dudes
@@ -250,8 +250,8 @@ describe Dude::Uninstall::Dudes do
 
   it 'cuts the gone row and keeps the other top keys' do
     path = home('ann')
-    silos = { 'ann' => { 'home' => path } }
-    raw_roster(JSON.generate('silos' => silos, 'version' => 2))
+    dudes = { 'ann' => { 'home' => path } }
+    raw_roster(JSON.generate('silos' => dudes, 'version' => 2))
     expect(run_dudes).to eq []
     expect(Dir.exist?(File.join(@folder, 'dudes/ann'))).to be true
     data = JSON.parse(File.read(File.join(@home, 'dude/roster.json')))

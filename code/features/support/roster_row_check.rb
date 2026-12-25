@@ -5,8 +5,8 @@ module RosterRowCheck
   OLD_ROSTER = 'dude/silos/silo/.claude/skills/silo/silos.json'.freeze
 
   def roster_row_check(name, table, roster = ROSTER)
-    silos = JSON.load_file(File.join(home_path, roster))['silos']
-    actual = silos[name]
+    dudes = JSON.load_file(File.join(home_path, roster))['silos']
+    actual = dudes[name]
     expected = expected_row(table)
     return if actual == expected
 

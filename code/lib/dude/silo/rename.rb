@@ -9,8 +9,8 @@ require_relative '../loops/agents'
 module Dude
   module Silo
     class Rename
-      def initialize(silos, new_name, registry)
-        @silos = silos
+      def initialize(dudes, new_name, registry)
+        @dudes = dudes
         @new = new_name
         @registry = registry
         @rows = registry.retired.known_rows
@@ -21,15 +21,15 @@ module Dude
         check
         Parked.new.rename(names, *folder_moves)
         apply(*folder_moves)
-        puts "#{silo.name} is #{@new} now"
+        puts "#{dude.name} is #{@new} now"
       end
 
       private
 
-      def silo = @silos.first
+      def dude = @dudes.first
 
       def check
-        return failed("one name for #{@silos.size} dudes") if @silos.size != 1
+        return failed("one name for #{@dudes.size} dudes") if @dudes.size != 1
 
         taken = [@new, *changed.values].find { |name| taken?(name) }
         failed("#{taken} is there already") if taken
@@ -65,11 +65,11 @@ module Dude
       end
 
       def home
-        @rows.dig(silo.name, 'home') || @rows.dig(parent, 'home')
+        @rows.dig(dude.name, 'home') || @rows.dig(parent, 'home')
       end
 
       def parent
-        Parentage.new(@rows).parent(silo.name)
+        Parentage.new(@rows).parent(dude.name)
       end
 
       def names
@@ -79,21 +79,21 @@ module Dude
       def changed = names.reject { |old, new| old == new }
 
       def renamed(name)
-        return name unless name == silo.name || marked?(name)
+        return name unless name == dude.name || marked?(name)
 
-        @new + name.delete_prefix(silo.name)
+        @new + name.delete_prefix(dude.name)
       end
 
       def old_names
-        [silo.name, *all_names.select { |name| fork?(name) }]
+        [dude.name, *all_names.select { |name| fork?(name) }]
       end
 
       def fork?(name)
-        Parentage.new(@rows).parent(name) == silo.name || marked?(name)
+        Parentage.new(@rows).parent(name) == dude.name || marked?(name)
       end
 
       def marked?(name)
-        name.start_with?("#{silo.name}#{Parentage::MARK}")
+        name.start_with?("#{dude.name}#{Parentage::MARK}")
       end
 
       def all_names

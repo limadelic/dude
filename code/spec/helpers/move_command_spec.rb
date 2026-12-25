@@ -13,7 +13,7 @@ describe Dude::Helpers::MoveCommand do
   let(:writer) { Object.new }
   let(:mover) { Object.new }
   let(:sort) { Object.new }
-  let(:silos) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')] }
+  let(:dudes) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')] }
   let(:calls) { [] }
   let(:roster) do
     {
@@ -31,7 +31,7 @@ describe Dude::Helpers::MoveCommand do
 
   before do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
-    stub(targets).call { silos }
+    stub(targets).call { dudes }
     stub(registry).roster { roster }
     stub(registry).doms { doms }
     stub(Dude::Dom::Store).new(registry) { store }
@@ -66,7 +66,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the set has two silos' do
-      let(:silos) do
+      let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig'),
           Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
@@ -86,7 +86,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the silo is in the dom already' do
-      let(:silos) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
 
       it 'says so and changes nothing' do
         expect { sut.call }.to output("wren is in plum already\n").to_stdout
@@ -95,7 +95,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the set is empty' do
-      let(:silos) { [] }
+      let(:dudes) { [] }
 
       it 'moves nothing and sorts nothing' do
         expect { sut.call }.not_to output.to_stdout
@@ -121,7 +121,7 @@ describe Dude::Helpers::MoveCommand do
 
     context 'when the dom is given after the word dom' do
       let(:words) { %w[@ wren mv dom fig] }
-      let(:silos) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
 
       it 'moves the silo to the dom' do
         expect { sut.call }
@@ -134,7 +134,7 @@ describe Dude::Helpers::MoveCommand do
 
     context 'when the fork is given after the word dom' do
       let(:words) { %w[@ wren mv dom fig fork feat] }
-      let(:silos) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
 
       it 'moves the silo to the fork' do
         expect { sut.call }
@@ -150,7 +150,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the silo is live with no row' do
-      let(:silos) { [Dude::Helpers::MoveTarget.new('heron', 'h1', 'fig')] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('heron', 'h1', 'fig')] }
 
       it 'moves it and writes no row' do
         expect { sut.call }
@@ -160,7 +160,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the live silo is in the dom already' do
-      let(:silos) { [Dude::Helpers::MoveTarget.new('heron', 'h1', 'plum')] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('heron', 'h1', 'plum')] }
 
       it 'says so and changes nothing' do
         expect { sut.call }.to output("heron is in plum already\n").to_stdout
@@ -169,7 +169,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the live silo has no dom' do
-      let(:silos) { [Dude::Helpers::MoveTarget.new('heron', 'h1', nil)] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('heron', 'h1', nil)] }
 
       it 'shows no old label' do
         expect { sut.call }
@@ -182,7 +182,7 @@ describe Dude::Helpers::MoveCommand do
       let(:renamer) { Object.new }
 
       before do
-        stub(Dude::Silo::Rename).new(silos, 'ferret', registry) { renamer }
+        stub(Dude::Silo::Rename).new(dudes, 'ferret', registry) { renamer }
         stub(renamer).call { calls << :rename }
       end
 

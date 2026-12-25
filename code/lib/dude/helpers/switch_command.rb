@@ -19,14 +19,14 @@ module Dude
 
       def off
         refuse_everybody(@sentence.terms)
-        run { |silo| stop(silo) }
+        run { |dude| stop(dude) }
       end
 
       def on
         refuse_everybody(@sentence.terms)
 
         targets = Targets.new(@words, @registry).call
-        results = Relaunch.new(targets.map { |silo| launch(silo) }).call
+        results = Relaunch.new(targets.map { |dude| launch(dude) }).call
         results.each { |result| puts line(result) }
         exit 1 if results.any? { |_name, status, _value| status == :failed }
       end
@@ -34,31 +34,31 @@ module Dude
       private
 
       def run
-        results = Targets.new(@words, @registry).call.map do |silo|
-          Attempt.call(silo.name) { yield silo }
+        results = Targets.new(@words, @registry).call.map do |dude|
+          Attempt.call(dude.name) { yield dude }
         end
         exit 1 if results.include?(false)
       end
 
-      def stop(silo)
-        done = park(silo)
-        return puts("#{silo.name} is off already") unless done
+      def stop(dude)
+        done = park(dude)
+        return puts("#{dude.name} is off already") unless done
 
-        puts "off: #{silo.name}" unless caller?(silo)
+        puts "off: #{dude.name}" unless caller?(dude)
       end
 
-      def park(silo)
-        Dude::Silo::Park.new(silo.name, silo.id).call do
-          announce(silo) if caller?(silo)
+      def park(dude)
+        Dude::Silo::Park.new(dude.name, dude.id).call do
+          announce(dude) if caller?(dude)
         end
       end
 
-      def announce(silo)
-        puts "off: #{silo.name}"
+      def announce(dude)
+        puts "off: #{dude.name}"
         $stdout.flush
       end
 
-      def launch(silo) = [silo.name, silo.id, folder(silo)]
+      def launch(dude) = [dude.name, dude.id, folder(dude)]
 
       def line((name, status, value))
         return "#{name} is on already" if status == :on
@@ -67,10 +67,10 @@ module Dude
         "failed: #{value}"
       end
 
-      def caller?(silo) = silo.id == ENV['CLAUDE_CODE_SESSION_ID']
+      def caller?(dude) = dude.id == ENV['CLAUDE_CODE_SESSION_ID']
 
-      def folder(silo)
-        Dude::Silo::StartFolder.of(silo.name, silo.dom, @registry)
+      def folder(dude)
+        Dude::Silo::StartFolder.of(dude.name, dude.dom, @registry)
       end
     end
   end

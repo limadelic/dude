@@ -11,7 +11,7 @@ describe Dude::Local::Folder do
   let(:doms) { {} }
   let(:existing) { [] }
   let(:dom_path) { '/fixture/dom/bay' }
-  let(:silos) { "#{dom_path}/.claude/silos" }
+  let(:dudes) { "#{dom_path}/.claude/silos" }
 
   before do
     stub(Dude::Transcript::DudeRegistry).new { registry }
@@ -49,10 +49,10 @@ describe Dude::Local::Folder do
     end
 
     context 'when the local is only in the silo dir' do
-      let(:existing) { ["#{silos}/bay/CLAUDE.local.md"] }
+      let(:existing) { ["#{dudes}/bay/CLAUDE.local.md"] }
 
       it 'takes the silo dir' do
-        expect(sut.path).to eq("#{silos}/bay")
+        expect(sut.path).to eq("#{dudes}/bay")
       end
     end
 
@@ -177,10 +177,10 @@ describe Dude::Local::Folder do
     end
 
     context 'when the local is only in the dom silo dir' do
-      let(:existing) { ["#{silos}/moss/CLAUDE.local.md"] }
+      let(:existing) { ["#{dudes}/moss/CLAUDE.local.md"] }
 
       it 'takes the dom silo dir' do
-        expect(sut.path).to eq("#{silos}/moss")
+        expect(sut.path).to eq("#{dudes}/moss")
       end
     end
 
@@ -199,24 +199,24 @@ describe Dude::Local::Folder do
     let(:doms) { { 'bay' => { 'path' => dom_path } } }
 
     context 'when the local is in the role silo dir' do
-      let(:existing) { ["#{silos}/oak/CLAUDE.local.md"] }
+      let(:existing) { ["#{dudes}/oak/CLAUDE.local.md"] }
 
       it 'takes the role silo dir' do
-        expect(sut.path).to eq("#{silos}/oak")
+        expect(sut.path).to eq("#{dudes}/oak")
       end
     end
 
     context 'when the local is in the full name silo dir' do
-      let(:existing) { ["#{silos}/bay.oak/CLAUDE.local.md"] }
+      let(:existing) { ["#{dudes}/bay.oak/CLAUDE.local.md"] }
 
       it 'takes the full name silo dir' do
-        expect(sut.path).to eq("#{silos}/bay.oak")
+        expect(sut.path).to eq("#{dudes}/bay.oak")
       end
     end
 
     context 'when no local exists' do
       it 'takes the role silo dir' do
-        expect(sut.path).to eq("#{silos}/oak")
+        expect(sut.path).to eq("#{dudes}/oak")
       end
     end
 
@@ -224,7 +224,7 @@ describe Dude::Local::Folder do
       let(:existing) { ['/bob/CLAUDE.local.md'] }
 
       it 'takes the role silo dir' do
-        expect(sut.path).to eq("#{silos}/oak")
+        expect(sut.path).to eq("#{dudes}/oak")
       end
     end
   end

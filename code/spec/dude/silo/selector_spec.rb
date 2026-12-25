@@ -54,7 +54,7 @@ describe Dude::Silo::Selector do
     let(:filters) { ['@ nag'] }
 
     it 'keeps the name in the options' do
-      expect(sut.options).to eq(silos: ['nag'])
+      expect(sut.options).to eq(dudes: ['nag'])
     end
   end
 

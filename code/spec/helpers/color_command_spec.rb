@@ -10,7 +10,7 @@ describe Dude::Helpers::ColorCommand do
   let(:targets) { Object.new }
   let(:selection) { Object.new }
   let(:calls) { [] }
-  let(:silos) do
+  let(:dudes) do
     [
       Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig'),
       Dude::Helpers::MoveTarget.new('finch', 'f1', 'fig')
@@ -20,7 +20,7 @@ describe Dude::Helpers::ColorCommand do
 
   before do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
-    stub(targets).call { silos }
+    stub(targets).call { dudes }
     stub(Dude::Silo::Paint).new do |id, color|
       calls << [:paint, id, color]
       painter(paints.fetch(id))
@@ -106,7 +106,7 @@ describe Dude::Helpers::ColorCommand do
     end
 
     context 'when the set is empty' do
-      let(:silos) { [] }
+      let(:dudes) { [] }
 
       it 'paints nothing, then lists the set' do
         sut.call

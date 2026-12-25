@@ -4,9 +4,9 @@ require_relative '../../../lib/dude/dom/list'
 describe Dude::Dom::List do
   include RR::DSL
 
-  let(:sut) { described_class.new(store, silos) }
+  let(:sut) { described_class.new(store, dudes) }
   let(:store) { Object.new }
-  let(:silos) { Object.new }
+  let(:dudes) { Object.new }
   let(:doms) do
     [
       { 'name' => 'dude', 'label' => '~/dom/dude🎳' },
@@ -17,7 +17,7 @@ describe Dude::Dom::List do
 
   before do
     stub(store).load { doms }
-    stub(silos).counts { counts }
+    stub(dudes).counts { counts }
   end
 
   describe '#call' do
@@ -68,7 +68,7 @@ describe Dude::Dom::List do
     end
 
     context 'when the parent of a shown fork is removed and not shown' do
-      let(:sut) { described_class.new(store, silos, selection) }
+      let(:sut) { described_class.new(store, dudes, selection) }
       let(:selection) { Object.new }
       let(:doms) do
         [
@@ -89,7 +89,7 @@ describe Dude::Dom::List do
     end
 
     context 'when a removed fork has a live parent that is not shown' do
-      let(:sut) { described_class.new(store, silos, selection) }
+      let(:sut) { described_class.new(store, dudes, selection) }
       let(:selection) { Object.new }
       let(:doms) do
         [
@@ -169,7 +169,7 @@ describe Dude::Dom::List do
     end
 
     context 'when the last fork of a parent is hidden' do
-      let(:sut) { described_class.new(store, silos, selection) }
+      let(:sut) { described_class.new(store, dudes, selection) }
       let(:selection) { Object.new }
       let(:doms) do
         [
@@ -194,7 +194,7 @@ describe Dude::Dom::List do
     end
 
     context 'when the parent of a fork is not shown' do
-      let(:sut) { described_class.new(store, silos, selection) }
+      let(:sut) { described_class.new(store, dudes, selection) }
       let(:selection) { Object.new }
       let(:doms) do
         [
@@ -215,7 +215,7 @@ describe Dude::Dom::List do
     end
 
     context 'when the parent of a fork is not in the list' do
-      let(:sut) { described_class.new(store, silos, selection) }
+      let(:sut) { described_class.new(store, dudes, selection) }
       let(:selection) { Object.new }
       let(:doms) { [{ 'name' => 'ghost ⑂ x', 'label' => '~/dom/ghost' }] }
       let(:counts) { { 'ghost ⑂ x' => 0 } }
@@ -230,7 +230,7 @@ describe Dude::Dom::List do
     end
 
     context 'when two forks have a parent that is not shown' do
-      let(:sut) { described_class.new(store, silos, selection) }
+      let(:sut) { described_class.new(store, dudes, selection) }
       let(:selection) { Object.new }
       let(:doms) do
         [
@@ -253,7 +253,7 @@ describe Dude::Dom::List do
     end
 
     context 'when one fork has its parent shown and one does not' do
-      let(:sut) { described_class.new(store, silos, selection) }
+      let(:sut) { described_class.new(store, dudes, selection) }
       let(:selection) { Object.new }
       let(:doms) do
         [
@@ -280,7 +280,7 @@ describe Dude::Dom::List do
     end
 
     context 'when the selection keeps one dom' do
-      let(:sut) { described_class.new(store, silos, selection) }
+      let(:sut) { described_class.new(store, dudes, selection) }
       let(:selection) { Object.new }
 
       before do
@@ -294,7 +294,7 @@ describe Dude::Dom::List do
     end
 
     context 'when the selection keeps no dom' do
-      let(:sut) { described_class.new(store, silos, selection) }
+      let(:sut) { described_class.new(store, dudes, selection) }
       let(:selection) { Object.new }
 
       before do

@@ -12,7 +12,7 @@ module Dude
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
 
-      def self.silo(name) = name.sub(FORK, '').split('.').last.to_s
+      def self.dude(name) = name.sub(FORK, '').split('.').last.to_s
 
       def self.fork_path(folder, fork)
         File.join(folder, "CLAUDE.local.#{fork}.md")
@@ -104,13 +104,13 @@ module Dude
       end
 
       def idol_home
-        Homes.existing(home, self.class.silo(name))
+        Homes.existing(home, self.class.dude(name))
       end
 
       def dude_homes
         [
           Homes.existing(home, base), idol_home,
-          Homes.existing(Dir.home, self.class.silo(name))
+          Homes.existing(Dir.home, self.class.dude(name))
         ]
       end
 

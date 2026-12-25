@@ -6,14 +6,14 @@ module Dude
 
     def self.make(folder, name) = File.join(folder, '.claude', NEW, name)
 
-    def self.silos(folder, name) = File.join(folder, '.claude', OLD, name)
+    def self.old(folder, name) = File.join(folder, '.claude', OLD, name)
 
-    def self.all(folder, name) = [silos(folder, name), make(folder, name)]
+    def self.all(folder, name) = [old(folder, name), make(folder, name)]
 
     def self.existing(folder, name)
-      old = silos(folder, name)
+      was = old(folder, name)
       new = make(folder, name)
-      File.exist?(old) && !File.exist?(new) ? old : new
+      File.exist?(was) && !File.exist?(new) ? was : new
     end
 
     def self.start(path) = path.sub(INSIDE, '')

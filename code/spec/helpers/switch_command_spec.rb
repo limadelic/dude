@@ -12,7 +12,7 @@ describe Dude::Helpers::SwitchCommand do
   let(:revival) { Object.new }
   let(:failing) { Object.new }
   let(:caller_id) { nil }
-  let(:silos) { [Dude::Helpers::MoveTarget.new('otter', 's1', 'plum')] }
+  let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', 's1', 'plum')] }
   let(:doms) { { 'plum' => { 'path' => '/fixture/plum' } } }
   let(:stopped) { "stopped\n" }
   let(:woken) { 'job1' }
@@ -22,7 +22,7 @@ describe Dude::Helpers::SwitchCommand do
   before do
     stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { caller_id }
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
-    stub(targets).call { silos }
+    stub(targets).call { dudes }
     stub(registry).doms { doms }
     stub(Dude::Silo::Park).new do |_name, id|
       stopper = Object.new
@@ -71,7 +71,7 @@ describe Dude::Helpers::SwitchCommand do
     end
 
     context 'when the silo of the caller is in the set' do
-      let(:silos) do
+      let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('otter', 's1', 'plum'),
           Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum')
@@ -96,7 +96,7 @@ describe Dude::Helpers::SwitchCommand do
     end
 
     context 'when the caller is off already' do
-      let(:silos) { [Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum')] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum')] }
       let(:caller_id) { 'g1' }
       let(:stopped) { nil }
 
@@ -106,7 +106,7 @@ describe Dude::Helpers::SwitchCommand do
     end
 
     context 'when the caller has no job' do
-      let(:silos) { [Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum')] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum')] }
       let(:caller_id) { 'g1' }
 
       before do
@@ -124,7 +124,7 @@ describe Dude::Helpers::SwitchCommand do
     end
 
     context 'when the stop of one silo fails' do
-      let(:silos) do
+      let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum'),
           Dude::Helpers::MoveTarget.new('otter', 's1', 'plum')
@@ -181,7 +181,7 @@ describe Dude::Helpers::SwitchCommand do
     end
 
     context 'when the silo has no session id' do
-      let(:silos) { [Dude::Helpers::MoveTarget.new('otter', nil, 'plum')] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', nil, 'plum')] }
 
       it 'names the silo with no session, wakes nothing and exits 1' do
         expect do
@@ -194,7 +194,7 @@ describe Dude::Helpers::SwitchCommand do
     end
 
     context 'when the silo has no dom' do
-      let(:silos) { [Dude::Helpers::MoveTarget.new('otter', 's1', nil)] }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', 's1', nil)] }
 
       before do
         stub(registry).roster { {} }
@@ -212,7 +212,7 @@ describe Dude::Helpers::SwitchCommand do
     end
 
     context 'when the wake of one silo fails' do
-      let(:silos) do
+      let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum'),
           Dude::Helpers::MoveTarget.new('otter', 's1', 'plum')

@@ -69,9 +69,9 @@ module Dude
       end
 
       def pruned(data, gone, leaving)
-        silos = data.fetch('silos', {}).except(*gone)
+        dudes = data.fetch('silos', {}).except(*gone)
         doms = data.fetch('doms', {}).except(*leaving)
-        data.merge('silos' => silos, 'doms' => doms)
+        data.merge('silos' => dudes, 'doms' => doms)
       end
 
       def store(data)

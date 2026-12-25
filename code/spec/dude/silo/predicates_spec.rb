@@ -21,7 +21,7 @@ describe Dude::Silo::Predicates do
   let(:type) { nil }
   let(:forks) { false }
   let(:dom) { nil }
-  let(:silos) { [] }
+  let(:dudes) { [] }
   let(:globs) { [] }
   let(:fork_globs) { [] }
   let(:sets) { [] }
@@ -47,7 +47,7 @@ describe Dude::Silo::Predicates do
   let(:kept) do
     Dude::Silo::Keep.new(
       sut.call(
-        type: type, forks: forks, dom: dom, silos: silos, globs: globs,
+        type: type, forks: forks, dom: dom, dudes: dudes, globs: globs,
         fork_globs: fork_globs, sets: sets, named: named, groups: groups
       )
     )
@@ -79,7 +79,7 @@ describe Dude::Silo::Predicates do
     end
 
     context 'with a silo or fork name' do
-      let(:silos) { ['oak ⑂ sprout'] }
+      let(:dudes) { ['oak ⑂ sprout'] }
 
       it 'keeps the row with that name' do
         expect(kept.call('oak ⑂ sprout', 'oak')).to be true

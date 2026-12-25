@@ -20,7 +20,7 @@ module Dude
         names = Selection.new(@words, @registry).all_names
         names.each { |name| refuse_many(name) }
         mine, others = names.map { |name| target(name) }
-          .partition { |silo| silo.id == ENV['CLAUDE_CODE_SESSION_ID'] }
+          .partition { |dude| dude.id == ENV['CLAUDE_CODE_SESSION_ID'] }
         others + mine
       end
 

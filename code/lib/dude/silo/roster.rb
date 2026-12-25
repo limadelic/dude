@@ -63,8 +63,8 @@ module Dude
         end
       end
 
-      def renamed_dudes(silos, names, homes)
-        silos.to_h do |name, row|
+      def renamed_dudes(dudes, names, homes)
+        dudes.to_h do |name, row|
           [names.fetch(name, name), renamed_row(name, row, names, homes)]
         end
       end
@@ -96,8 +96,8 @@ module Dude
         regenerate(before | parents(data[group], names), data['silos'])
       end
 
-      def regenerate(cores, silos)
-        cores.each { |core| Local::Locals.new(core, silos).call }
+      def regenerate(cores, dudes)
+        cores.each { |core| Local::Locals.new(core, dudes).call }
       end
 
       def read

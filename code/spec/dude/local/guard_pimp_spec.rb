@@ -48,20 +48,20 @@ describe Dude::Local::Guard do
   end
 
   context 'when the silo dir exists without a local' do
-    let(:silo) { "#{cwd}/.claude/silos/sancho.kano" }
+    let(:dude) { "#{cwd}/.claude/silos/sancho.kano" }
 
     before do
       File.write(
         "#{claude}/sessions/1.json",
         JSON.generate('sessionId' => 'sid', 'name' => 'sancho.kano')
       )
-      FileUtils.mkdir_p(silo)
+      FileUtils.mkdir_p(dude)
     end
 
     it 'refuses the root local' do
       expect(refusal_for("#{cwd}/CLAUDE.local.md")).to eq(
         "Blocked: you can only write your own local: " \
-          "#{silo}/CLAUDE.local.md. " \
+          "#{dude}/CLAUDE.local.md. " \
           "Send the line to the dude that owns #{cwd}/CLAUDE.local.md."
       )
     end
