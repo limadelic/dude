@@ -84,38 +84,6 @@ Given('{int}% context usage') do |percent|
   @activity = nil
 end
 
-Given('a context base of {int}%') do |percent|
-  Dude::StatusLine::StatusFile.save(
-    Dude::StatusLine::StatusFile.home,
-    'base' => { Cuke::StatusLine::SESSION_ID => percent }
-  )
-end
-
-OTHER_SESSION_ID = 'cuke-other-session'
-
-Given('another session has a context base of {int}%') do |percent|
-  home = Dude::StatusLine::StatusFile.home
-  status = Dude::StatusLine::StatusFile.load(home)
-  bases = status['base'].is_a?(Hash) ? status['base'] : {}
-  Dude::StatusLine::StatusFile.save(
-    home, status.merge('base' => bases.merge(OTHER_SESSION_ID => percent))
-  )
-end
-
-When('the session starts with source {string}') do |source|
-  hook = {
-    session_id: Cuke::StatusLine::SESSION_ID, cwd: status_dir,
-    hook_event_name: 'SessionStart', source: source
-  }
-  dude('local', stdin: hook.to_json, chdir: status_dir)
-end
-
-Then('the base of the other session is still {int}') do |percent|
-  home = Dude::StatusLine::StatusFile.home
-  bases = Dude::StatusLine::StatusFile.load(home)['base']
-  raise "base was #{bases.inspect}" unless bases[OTHER_SESSION_ID] == percent
-end
-
 Given('the {word} model') do |model|
   @active_model = model
 end

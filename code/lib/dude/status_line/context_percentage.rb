@@ -19,6 +19,12 @@ module Dude
         clamp(pct)
       end
 
+      def of(tokens)
+        clamp(
+          compact_window? ? percentage_from_tokens(tokens) : share(tokens)
+        )
+      end
+
       def calculate_percentage(tokens)
         return fallback_percentage unless compact_window?
 
@@ -33,6 +39,15 @@ module Dude
       private
 
       def compact_window? = @window > 0
+
+      def share(tokens)
+        (tokens * 100 / session_window_size.to_f).round
+      end
+
+      def session_window_size
+        size = @session.dig('context_window', 'context_window_size').to_i
+        size > 0 ? size : DEFAULT_WINDOW
+      end
 
       def autocompact_window
         cw = @session['context_window'] || {}

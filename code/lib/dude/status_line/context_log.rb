@@ -1,0 +1,134 @@
+require 'json'
+
+module Dude
+  module StatusLine
+    class ContextLog
+      COMPACT = '"subtype":"compact_boundary"'
+      USAGE = '"usage"'
+      CHUNK = 1 << 20
+      TOKEN_KEYS = %w[
+        input_tokens cache_read_input_tokens cache_creation_input_tokens
+      ].freeze
+
+      def initialize(path)
+        @path = path
+      end
+
+      def advance(state)
+        return state unless @path && File.file?(@path)
+
+        size = File.size(@path)
+        return fresh(size) unless valid?(state, size)
+
+        consume(state, size)
+      end
+
+      private
+
+      def valid?(state, size)
+        state['path'] == @path && count?(state['offset']) &&
+          state['offset'].between?(0, size) &&
+          count?(state['tokens']) && count?(state['mark'])
+      end
+
+      def count?(value) = value.nil? || value.is_a?(Integer)
+
+      def fresh(size)
+        mark = compact_start(size)
+        {
+          'path' => @path,
+          'offset' => last_newline_end(size),
+          'tokens' => first_usage(mark || 0, size),
+          'mark' => mark
+        }
+      end
+
+      def consume(state, size)
+        cur = state.slice('offset', 'tokens', 'mark').merge('path' => @path)
+        each_line(cur['offset'], size) { |line| cur = step(cur, line) }
+        cur
+      end
+
+      def step(cur, line)
+        base = line.include?(COMPACT) ? reset(cur) : cur
+        base.merge(
+          'tokens' => base['tokens'] || usage_of(line),
+          'offset' => base['offset'] + line.bytesize
+        )
+      end
+
+      def reset(cur) = cur.merge('tokens' => nil, 'mark' => cur['offset'])
+
+      def first_usage(from, size)
+        each_line(from, size) do |line|
+          tokens = usage_of(line)
+          return tokens if tokens
+        end
+        nil
+      end
+
+      def compact_start(size)
+        mark = rfind(COMPACT, size)
+        mark && (rfind("\n", mark) || -1) + 1
+      end
+
+      def last_newline_end(size)
+        newline = rfind("\n", size)
+        newline ? newline + 1 : 0
+      end
+
+      def each_line(from, size, &)
+        File.open(@path, 'rb') do |f|
+          f.seek(from)
+          lines(f, size, &)
+        end
+      end
+
+      def lines(file, size)
+        while (line = file.gets) && file.pos <= size
+          break unless line.end_with?("\n")
+
+          yield line.force_encoding(Encoding::UTF_8)
+        end
+      end
+
+      def rfind(needle, pos)
+        low = [pos - CHUNK, 0].max
+        idx = read(low, pos - low).rindex(needle.b)
+        return low + idx if idx
+
+        low.zero? ? nil : rfind(needle, low + needle.bytesize - 1)
+      end
+
+      def read(from, length)
+        File.open(@path, 'rb') do |f|
+          f.seek(from)
+          f.read(length)
+        end
+      end
+
+      def usage_of(line)
+        parsed = parse(line)
+        return unless parsed.is_a?(Hash) && parsed['isSidechain'] != true
+
+        tokens_of(parsed['message'])
+      end
+
+      def tokens_of(message)
+        usage = message.is_a?(Hash) ? message['usage'] : nil
+        return unless usage.is_a?(Hash)
+
+        total = TOKEN_KEYS.sum { usage[_1].to_i }
+        total.positive? ? total : nil
+      end
+
+      def parse(line)
+        return unless line.include?(USAGE)
+
+        JSON.parse(line)
+      rescue JSON::ParserError
+        nil
+      end
+    end
+  end
+end

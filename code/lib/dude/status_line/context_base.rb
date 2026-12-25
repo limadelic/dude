@@ -1,46 +1,34 @@
-require_relative 'status_file'
+require_relative 'context_log'
 
 module Dude
   module StatusLine
     class ContextBase
-      def initialize(session, context_percentage)
-        @session = session
-        @context_percentage = context_percentage
+      attr_reader :state
+
+      def initialize(session, percentage, state = {})
+        @percentage = percentage
+        @log = ContextLog.new(session['transcript_path'])
+        @state = state.is_a?(Hash) ? state : {}
       end
 
       def tick
-        status = StatusFile.load(StatusFile.home)
-        bases = status['base'].is_a?(Hash) ? status['base'] : {}
-        return bases[session_id] if kept?(bases)
-        return 0 if @context_percentage.zero?
-
-        store(status, bases)
+        mark, floor = @state.values_at('mark', 'floor')
+        @state = @log.advance(@state)
+        @state = @state.merge('floor' => (floor if @state['mark'] == mark))
+        @state = @state.merge('floor' => lowest) unless @state['tokens']
+        peek
       end
 
       def peek
-        bases = StatusFile.load(StatusFile.home)['base']
-        bases.is_a?(Hash) ? bases.fetch(session_id, 0) : 0
+        tokens = @state['tokens']
+        return @percentage.of(tokens) if tokens
+
+        @state['floor'] || @percentage.value
       end
 
       private
 
-      def kept?(bases)
-        return false unless bases.key?(session_id)
-
-        @context_percentage.zero? || bases[session_id] <= @context_percentage
-      end
-
-      def store(status, bases)
-        StatusFile.save(
-          StatusFile.home,
-          status.merge('base' => bases.merge(session_id => @context_percentage))
-        )
-        @context_percentage
-      end
-
-      def session_id
-        @session['session_id']
-      end
+      def lowest = [@state['floor'], @percentage.value].compact.min
     end
   end
 end

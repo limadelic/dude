@@ -6,12 +6,14 @@ module StatusLineHelpers
   }
 
   def status_json
-    return super unless @models_transcript
-
     json = JSON.parse(super)
-    json['rate_limits'] = {}
-    json['transcript_path'] = @models_transcript
+    json['transcript_path'] = @session_log if @session_log
+    json = models_json(json) if @models_transcript
     json.to_json
+  end
+
+  def models_json(json)
+    json.merge('rate_limits' => {}, 'transcript_path' => @models_transcript)
   end
 
   def write_models_transcript(models)

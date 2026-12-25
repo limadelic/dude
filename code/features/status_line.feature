@@ -13,29 +13,65 @@ Feature: Status line
       | 90      | 🧠 ████████░ | red    |
 
   Scenario: Context bar keeps the base of the session
-    Given a context base of 10%
-    And 90% context usage
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a request of 16700 tokens
+    And the session is at 150300 input tokens
     Then the "Context" section shows "🧠 █▓▓▓▓▓▓▓░" in red
 
-  Scenario: Context bar grows from a base that was stale
-    Given a context base of 98%
-    And 38% context usage
-    Then the "Context" section shows "🧠 ███░░░░░░" in yellow
-    Given 61% context usage
-    Then the "Context" section shows "🧠 ███▓▓░░░░" in yellow
+  Scenario: The base is the first request, not the first tick
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a request of 65130 tokens
+    And the session is at 100200 input tokens
+    Then the "Context" section shows "🧠 ████▓░░░░" in yellow
 
-  Scenario Outline: A new context drops the base of the session
-    Given a context base of 10%
-    And another session has a context base of 50%
-    And 90% context usage
-    When the session starts with source "<source>"
-    Then the "Context" section shows "🧠 ████████░" in red
-    And the base of the other session is still 50
+  Scenario Outline: A lost status file does not move the base
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a request of 65130 tokens
+    And the session is at 65130 input tokens
+    Then the "Context" section shows "🧠 ████░░░░░" in yellow
+    Given the session is at 72256 input tokens
+    When the status file is <state>
+    Then the "Context" section shows "🧠 ████▓░░░░" in yellow
 
     Examples:
-      | source  |
-      | compact |
-      | clear   |
+      | state   |
+      | broken  |
+      | missing |
+
+  Scenario: Context bar grows from a base that was stale
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a request of 63460 tokens
+    And the session is at 101870 input tokens
+    Then the "Context" section shows "🧠 ███▓▓░░░░" in yellow
+
+  Scenario: A compact in the log sets the base to the first request after it
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a request of 65130 tokens
+    And the session log has a compact
+    And the session log has a request of 20000 tokens
+    And the session is at 72256 input tokens
+    Then the "Context" section shows "🧠 █▓▓▓░░░░░" in yellow
+
+  Scenario: A base at full cells still shows a shaded cell when the context grows
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a request of 161990 tokens
+    And the session is at 167000 input tokens
+    Then the "Context" section shows "🧠 ████████▓" in red
+
+  Scenario: A sidechain request first is not the base
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a sidechain request of 150000 tokens
+    And the session log has a request of 65130 tokens
+    And the session is at 72256 input tokens
+    Then the "Context" section shows "🧠 ████▓░░░░" in yellow
+
+  Scenario: Without the compact window the base is the share of the context window
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is not set
+    And the session log has a request of 65130 tokens
+    And the session has a context window of 200000 tokens
+    And the session is at 72256 input tokens
+    And 43% context usage
+    Then the "Context" section shows "🧠 ███▓░░░░░" in yellow
 
   Scenario Outline: Models section
     Given the <active> model
@@ -167,3 +203,45 @@ Feature: Status line
     Given the last failed usage call was 400 seconds ago
     And the usage call works
     Then the status line shows "🌛 ██░░░░░░░"
+
+  Scenario: The saved base is kept when the log changes before it
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a request of 65130 tokens
+    And the session is at 65130 input tokens
+    Then the "Context" section shows "🧠 ████░░░░░" in yellow
+    Given the first request in the session log is 20000 tokens
+    And the session log has a request of 72256 tokens
+    And the session is at 72256 input tokens
+    Then the "Context" section shows "🧠 ████▓░░░░" in yellow
+
+  Scenario: Before the first request after a compact the base is the lowest seen
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a request of 65130 tokens
+    And the session log has a compact
+    And the session is at 41750 input tokens
+    Then the "Context" section shows "🧠 ██░░░░░░░" in green
+    Given the session is at 71810 input tokens
+    Then the "Context" section shows "🧠 ██▓▓░░░░░" in yellow
+
+  Scenario: A compact between two ticks resets the base
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a request of 65130 tokens
+    And the session is at 65130 input tokens
+    Then the "Context" section shows "🧠 ████░░░░░" in yellow
+    Given the session log has a compact
+    And the session log has a request of 20000 tokens
+    And the session is at 100200 input tokens
+    Then the "Context" section shows "🧠 █▓▓▓▓░░░░" in yellow
+
+  Scenario: A half request is counted once when it is complete
+    Given CLAUDE_CODE_AUTO_COMPACT_WINDOW is 200000
+    And the session log has a request of 65130 tokens
+    And the session is at 65130 input tokens
+    Then the "Context" section shows "🧠 ████░░░░░" in yellow
+    Given the session log has a compact
+    And the session log has a half request of 20000 tokens
+    And the session is at 50100 input tokens
+    Then the "Context" section shows "🧠 ███░░░░░░" in green
+    Given the half request is completed
+    And the session is at 100200 input tokens
+    Then the "Context" section shows "🧠 █▓▓▓▓░░░░" in yellow

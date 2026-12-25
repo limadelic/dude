@@ -53,11 +53,11 @@ Then('the output has no {string}') do |text|
 end
 
 Given('the status file is remembered') do
-  @status_saved = File.binread(status_path)
+  @status_saved = status_bytes
 end
 
 Then('the status file is unchanged') do
-  raise 'status.json changed' unless File.binread(status_path) == @status_saved
+  raise 'status.json changed' unless status_bytes == @status_saved
 end
 
 def bar_out = @output.gsub(NOISE, '')
@@ -79,8 +79,11 @@ def bar_json(name, pct)
   JSON.generate(
     session_id: session_id_of(name),
     context_window: { used_percentage: pct, total_input_tokens: 100_000 },
-    rate_limits: {}
+    rate_limits: {},
+    transcript_path: @session_log
   )
 end
 
 def status_path = File.join(@home, '.claude', 'status.json')
+
+def status_bytes = File.exist?(status_path) ? File.binread(status_path) : nil

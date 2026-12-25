@@ -12,16 +12,17 @@ module Dude
       include Dude::StatusLine::Format
 
       def initialize(json_input, activity: nil,
-        window: ENV[ContextPercentage::WINDOW])
+        window: ENV[ContextPercentage::WINDOW], log: nil)
         @json = json_input
         @session = (JSON.parse(json_input) rescue default_session)
         @activity = activity
         @window = window
+        @log = log
       end
 
       def run
         line = draw(BarState.new.enabled, tick: true)
-        BarSnapshot.save(@session, @json, @window)
+        BarSnapshot.save(@session, @json, @window, context.state)
         puts line
       rescue StandardError => e
         handle_error(e)
@@ -36,8 +37,16 @@ module Dude
       private
 
       def base(tick)
-        context = ContextBase.new(@session, context_percentage)
         tick ? context.tick : context.peek
+      end
+
+      def context
+        @context ||= ContextBase.new(@session, percentage, @log || saved_log)
+      end
+
+      def saved_log
+        saved = BarSnapshot.read(@session['session_id'])
+        saved.is_a?(Hash) ? saved['log'] : nil
       end
 
       def default_session
@@ -50,8 +59,12 @@ module Dude
         puts "🧠 [ERROR: #{e.class}]"
       end
 
+      def percentage
+        @percentage ||= ContextPercentage.new(@session, @window)
+      end
+
       def context_percentage
-        @context_percentage ||= ContextPercentage.new(@session, @window).value
+        @context_percentage ||= percentage.value
       end
     end
   end

@@ -6,21 +6,21 @@ describe Dude::StatusLine::BarSnapshot do
   let(:session) { { 'session_id' => 'abc-123' } }
 
   it 'saves the input and the window under the session id' do
-    described_class.save(session, '{"a":1}', '180000', dir)
+    described_class.save(session, '{"a":1}', '180000', {}, dir)
 
     expect(described_class.read('abc-123', dir)).to eq(
-      'input' => '{"a":1}', 'window' => '180000'
+      'input' => '{"a":1}', 'window' => '180000', 'log' => {}
     )
   end
 
   it 'saves nothing for a session id with a dot' do
-    described_class.save({ 'session_id' => '../x' }, '{}', nil, dir)
+    described_class.save({ 'session_id' => '../x' }, '{}', nil, {}, dir)
 
     expect(Dir.children(dir)).to be_empty
   end
 
   it 'saves nothing without a session' do
-    described_class.save(nil, '{}', nil, dir)
+    described_class.save(nil, '{}', nil, {}, dir)
 
     expect(Dir.children(dir)).to be_empty
   end
@@ -43,6 +43,6 @@ describe Dude::StatusLine::BarSnapshot do
     blocker = File.join(dir, 'file')
     File.write(blocker, '')
 
-    expect(described_class.save(session, '{}', nil, blocker)).to be_nil
+    expect(described_class.save(session, '{}', nil, {}, blocker)).to be_nil
   end
 end

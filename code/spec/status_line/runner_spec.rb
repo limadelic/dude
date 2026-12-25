@@ -113,6 +113,7 @@ describe Dude::StatusLine::Runner do
   end
 
   describe 'context bar rendering' do
+    log_dir = Dir.mktmpdir('log')
     let(:sut) { described_class.new(input.to_json) }
     let(:env_window) { nil }
 
@@ -140,11 +141,12 @@ describe Dude::StatusLine::Runner do
 
       let(:sut) { described_class.new(input.to_json) }
 
+      let(:log) { File.join(log_dir, 'session.jsonl') }
+
       before do
-        FileUtils.mkdir_p(Dude::StatusLine::StatusFile.home)
-        Dude::StatusLine::StatusFile.save(
-          Dude::StatusLine::StatusFile.home, 'base' => { 'sid' => 30 }
-        )
+        input['transcript_path'] = log
+        line = { message: { usage: { input_tokens: 50_100 } } }
+        File.write(log, "#{JSON.generate(line)}\n")
       end
 
       it 'renders 3 base blocks and 4 total blocks from tokens (74%)' do

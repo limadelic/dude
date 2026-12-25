@@ -8,13 +8,17 @@ module Dude
 
       def self.home = File.join(Dir.home, '.claude', 'dude', 'bars')
 
-      def self.save(session, json, window, dir = home)
+      def self.save(session, json, window, log = {}, dir = home)
         id = session['session_id'] if session.is_a?(Hash)
         return unless id.is_a?(String) && ID.match?(id)
 
-        store(File.join(dir, "#{id}.json"), 'input' => json, 'window' => window)
+        store(File.join(dir, "#{id}.json"), snapshot(json, window, log))
       rescue SystemCallError
         nil
+      end
+
+      def self.snapshot(json, window, log)
+        { 'input' => json, 'window' => window, 'log' => log }
       end
 
       def self.store(path, data)

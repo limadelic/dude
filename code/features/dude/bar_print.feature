@@ -103,3 +103,13 @@ Feature: dude bar prints the bar that a session drew
     * the bar runs with an open pipe that sends nothing
     * the output is the status line of dude
     * the exit is 0
+
+  Scenario: dude bar prints the base of the session from its log
+    * I am dude
+    * the session log has a request of 65130 tokens
+    * the status line has a compact window of 200000
+    * the status line of dude runs with 43% context
+    * > dude bar
+      | exit 0 | |
+    * the output is the status line of dude
+    * the output has "████▓"
