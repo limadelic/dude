@@ -8,7 +8,7 @@ Feature: Off, rm and on follow a dude that went on in a new session
     And the claude job "7f1a2b40" named "wick" with session "7f1a2b40-2000-4000-8000-000000002099" is live
     And the job "7f1a2b40" has these tmp files
       | notes.txt |
-    * > dude silo wick off
+    * > dude wick off
       | off: wick |
       | exit 0 |
     * these claude calls were made
@@ -17,7 +17,7 @@ Feature: Off, rm and on follow a dude that went on in a new session
     * the off.json has the silo "wick"
     * the off folder "7f1a2b40" has these tmp files
       | notes.txt |
-    * > dude silo wick off
+    * > dude wick off
       | wick is off already |
       | exit 0 |
 
@@ -27,10 +27,10 @@ Feature: Off, rm and on follow a dude that went on in a new session
     And the job "7f1a2b40" of session "7f1a2b40-2000-4000-8000-000000002040" went on as "7f1a2b40-2000-4000-8000-000000002099" with flags
       | --add-dir | /plum/wick |
     And the claude job "7f1a2b40" named "wick" with session "7f1a2b40-2000-4000-8000-000000002099" is live
-    * > dude silo wick off
+    * > dude wick off
       | off: wick |
       | exit 0 |
-    * > dude silo wick on
+    * > dude wick on
       | on: wick |
       | exit 0 |
     * these claude calls were made
@@ -43,7 +43,7 @@ Feature: Off, rm and on follow a dude that went on in a new session
     And the job "7f1a2b40" of session "7f1a2b40-2000-4000-8000-000000002040" went on as "7f1a2b40-2000-4000-8000-000000002099" with flags
       | --add-dir | /plum/wick |
     And the claude job "7f1a2b40" named "wick" with session "7f1a2b40-2000-4000-8000-000000002099" is live
-    * > dude silo wick rm
+    * > dude wick rm
       | removed: wick |
       | exit 0 |
     * these claude calls were made

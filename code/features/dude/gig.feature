@@ -18,7 +18,7 @@ Feature: Dude gig prints the gig line of solos
       """
 
   Scenario: A fork of a solo named alone prints the gig line of its solo
-    * > dude silo wren ⑂ sprig gig
+    * > dude wren ⑂ sprig gig
       | exit 0 |
     * the screen shows
       """
@@ -33,7 +33,7 @@ Feature: Dude gig prints the gig line of solos
       """
 
   Scenario: A core named alone prints nothing, even with a gig line
-    * > dude silo otter gig
+    * > dude otter gig
       | exit 0 |
     * the screen shows
       """

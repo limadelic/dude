@@ -6,7 +6,7 @@ Feature: Off, rm and on take only the job of that dude
     Scenario: Off of a dude does not stop a job of another name
       Given the roster also has the silo "wick" in dom "plum" with id "7f1a2b40-2000-4000-8000-000000002040"
       And the claude job "7f1a2b40" named "bee" with session "7f1a2b40-2000-4000-8000-000000003040" is live
-      * > dude silo wick off
+      * > dude wick off
         | wick is off already |
         | exit 0 |
       * no claude call was made
@@ -14,7 +14,7 @@ Feature: Off, rm and on take only the job of that dude
     Scenario: Rm of a dude does not remove a job of another name
       Given the roster also has the silo "wick" in dom "plum" with id "7f1a2b40-2000-4000-8000-000000002040"
       And the claude job "7f1a2b40" named "bee" with session "7f1a2b40-2000-4000-8000-000000003040" is live
-      * > dude silo wick rm
+      * > dude wick rm
         | removed: wick |
         | exit 0 |
       * no claude call was made
@@ -23,7 +23,7 @@ Feature: Off, rm and on take only the job of that dude
       Given the roster also has the silo "wick" in dom "plum" with id "7f1a2b40-2000-4000-8000-000000002040"
       And the claude job "7f1a2b40" named "bee" with session "7f1a2b40-2000-4000-8000-000000003040" is live
       And the transcript of session "7f1a2b40-2000-4000-8000-000000002040" exists
-      * > dude silo wick on
+      * > dude wick on
         | on: wick |
         | exit 0 |
       * these claude calls were made
@@ -35,7 +35,7 @@ Feature: Off, rm and on take only the job of that dude
       Given the roster also has the silo "wick" in dom "plum" with id "7f1a2b40-2000-4000-8000-000000002040"
       And the claude job "7f1a2b40" named "wick" with session "7f1a2b40-2000-4000-8000-000000002040" is live
       And the claude job "7e7e7e7e" named "wick" with session "7e7e7e7e-2000-4000-8000-000000004040" is live
-      * > dude silo wick silo otter off
+      * > dude wick otter off
         | failed: more than one dude named wick |
         | exit 1 |
       * no claude call was made
@@ -45,7 +45,7 @@ Feature: Off, rm and on take only the job of that dude
     Scenario: Off of a dude whose live job has no session stops that job
       Given the roster also has the silo "wick" in dom "plum" with id "7f1a2b40-2000-4000-8000-000000002040"
       And the claude job "7f1a2b40" named "wick" with no session is live
-      * > dude silo wick off
+      * > dude wick off
         | off: wick |
         | exit 0 |
       * these claude calls were made
@@ -57,7 +57,7 @@ Feature: Off, rm and on take only the job of that dude
     Scenario: Off of a dude with no roster row stops its live job, not a stopped one
       Given the claude job "7c7c7c7c" named "fin" with session "7c7c7c7c-2000-4000-8000-000000005001" is stopped
       And the claude job "7d7d7d7d" named "fin" with session "7d7d7d7d-2000-4000-8000-000000005002" is live
-      * > dude silo fin off
+      * > dude fin off
         | off: fin |
         | exit 0 |
       * these claude calls were made
@@ -75,7 +75,7 @@ Feature: Off, rm and on take only the job of that dude
       And the claude job "7e7e7e7e" named "moth" with session "7e7e7e7e-2000-4000-8000-000000004040" is live
       And a session named "ash" with id "7f1a2b40-2000-4000-8000-000000002099"
       And I am ash
-      * > dude silo ash silo moth rm
+      * > dude ash moth rm
         | removed: moth |
         | removed: ash |
       * these claude calls were made

@@ -60,13 +60,13 @@ Feature: New asks for trust in the terminal and leaves nothing when it fails
     Given in the folder "fig"
     * > dude new robin
       | made: robin |
-    * > dude silo robin off
+    * > dude robin off
       | off: robin |
       | exit 0 |
-    * > dude silo robin mv fox
+    * > dude robin mv fox
       | robin is fox now |
       | exit 0 |
-    * > dude silo fox on
+    * > dude fox on
       | on: fox |
       | exit 0 |
     * the hooks of the claude call of "fox" print

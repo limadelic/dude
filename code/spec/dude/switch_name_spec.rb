@@ -24,15 +24,15 @@ describe Dude::SwitchName do
   end
 
   {
-    ['kiwi', 'on'] => %w[silo kiwi on],
-    ['on', 'kiwi'] => %w[silo kiwi on],
-    ['heron ⑂ pear', 'on'] => ['silo', 'heron', '⑂', 'pear', 'on'],
-    ['heron', 'pear', 'on'] => ['silo', 'heron', '⑂', 'pear', 'on'],
-    ['birch', 'on'] => %w[silo lime.birch on],
+    ['kiwi', 'on'] => %w[@ kiwi on],
+    ['on', 'kiwi'] => %w[@ kiwi on],
+    ['heron ⑂ pear', 'on'] => ['@', 'heron', '⑂', 'pear', 'on'],
+    ['heron', 'pear', 'on'] => ['@', 'heron', '⑂', 'pear', 'on'],
+    ['birch', 'on'] => %w[@ lime.birch on],
     ['silo', 'date', 'on'] => ['silo', 'date', 'on'],
     ['tell', 'ash', 'on'] => ['tell', 'ash', 'on'],
-    ['off', 'kiwi'] => %w[silo kiwi off],
-    ['birch', 'off'] => %w[silo lime.birch off],
+    ['off', 'kiwi'] => %w[@ kiwi off],
+    ['birch', 'off'] => %w[@ lime.birch off],
     ['silo', 'gecko', 'off'] => ['silo', 'gecko', 'off']
   }.each do |args, expected|
     context "when the args are #{args.join(' ')}" do
@@ -44,14 +44,14 @@ describe Dude::SwitchName do
   end
 
   {
-    ['kiwi', 'rm'] => %w[silo kiwi rm],
-    ['rm', 'kiwi'] => %w[silo kiwi rm],
-    ['birch', 'rm'] => %w[silo lime.birch rm],
-    ['heron', 'pear', 'rm'] => ['silo', 'heron', '⑂', 'pear', 'rm'],
-    ['birch', 'mv', 'sage'] => %w[silo lime.birch mv sage],
+    ['kiwi', 'rm'] => %w[@ kiwi rm],
+    ['rm', 'kiwi'] => %w[@ kiwi rm],
+    ['birch', 'rm'] => %w[@ lime.birch rm],
+    ['heron', 'pear', 'rm'] => ['@', 'heron', '⑂', 'pear', 'rm'],
+    ['birch', 'mv', 'sage'] => %w[@ lime.birch mv sage],
     ['birch', 'mv', 'date', '⑂', 'fog'] =>
-      ['silo', 'lime.birch', 'mv', 'date', '⑂', 'fog'],
-    ['date', 'mv', 'dom', 'fig'] => ['silo', 'date', 'mv', 'dom', 'fig'],
+      ['@', 'lime.birch', 'mv', 'date', '⑂', 'fog'],
+    ['date', 'mv', 'dom', 'fig'] => ['@', 'date', 'mv', 'dom', 'fig'],
     ['rm', '1', '3'] => %w[rm 1 3],
     ['rm', '1'] => %w[rm 1],
     ['mv', 'sage'] => %w[mv sage],
@@ -74,9 +74,9 @@ describe Dude::SwitchName do
   end
 
   {
-    ['kiwi', 'color', 'green'] => %w[silo kiwi color green],
-    ['color', 'kiwi', 'green'] => %w[silo kiwi color green],
-    ['color', 'kiwi'] => %w[silo kiwi color],
+    ['kiwi', 'color', 'green'] => %w[@ kiwi color green],
+    ['color', 'kiwi', 'green'] => %w[@ kiwi color green],
+    ['color', 'kiwi'] => %w[@ kiwi color],
     ['color', 'green'] => %w[color green],
     ['color', 'kiwi', 'x'] => %w[color kiwi x],
     ['kiwi', 'color', 'x'] => %w[kiwi color x],
@@ -96,7 +96,7 @@ describe Dude::SwitchName do
 
     it 'finds it among the removed dudes' do
       expect(described_class.rewrite(%w[egret -rm], registry, commands))
-        .to eq(['silo', 'wren.egret', '-rm'])
+        .to eq(['@', 'wren.egret', '-rm'])
     end
 
     it 'does not find a kept dude' do
@@ -131,7 +131,7 @@ describe Dude::SwitchName do
     it 'wakes the dude' do
       roster['abide'] = {}
       expect(described_class.rewrite(%w[abide on], registry, commands))
-        .to eq(%w[silo abide on])
+        .to eq(%w[@ abide on])
     end
   end
 end

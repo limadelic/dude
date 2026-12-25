@@ -6,7 +6,7 @@ describe Dude::Helpers::RestoreCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silo otter -rm] }
+  let(:words) { %w[@ otter -rm] }
   let(:registry) { Object.new }
   let(:retire) { Object.new }
 

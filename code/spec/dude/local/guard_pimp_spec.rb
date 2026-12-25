@@ -39,7 +39,7 @@ describe Dude::Local::Guard do
   it 'refuses pimp writing the dev root local' do
     expect(refusal_for("#{cwd}/CLAUDE.local.md")).to eq(
       "Blocked: you can only write your own local: #{own}. " \
-        "Send the line to the silo that owns #{cwd}/CLAUDE.local.md."
+        "Send the line to the dude that owns #{cwd}/CLAUDE.local.md."
     )
   end
 
@@ -62,7 +62,7 @@ describe Dude::Local::Guard do
       expect(refusal_for("#{cwd}/CLAUDE.local.md")).to eq(
         "Blocked: you can only write your own local: " \
           "#{silo}/CLAUDE.local.md. " \
-          "Send the line to the silo that owns #{cwd}/CLAUDE.local.md."
+          "Send the line to the dude that owns #{cwd}/CLAUDE.local.md."
       )
     end
   end

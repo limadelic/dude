@@ -48,7 +48,7 @@ describe Dude::Helpers::LineCommand do
     end
 
     context 'when a fork is named alone' do
-      let(:words) { %w[silo wren ⑂ sprig note] }
+      let(:words) { %w[@ wren ⑂ sprig note] }
       let(:names) { ['wren ⑂ sprig'] }
 
       it 'prints the line of its origin' do

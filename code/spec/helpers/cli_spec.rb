@@ -166,6 +166,8 @@ describe Dude::Helpers::Cli do
       stub(registry).doms { {} }
       stub(registry).roster { {} }
       stub(registry).removed_rows { {} }
+      stub(registry).known { [] }
+      stub(registry).removed { [] }
       stub(Dude::Silo::List).new { silo_list }
       stub(silo_list).call { 'alpha' }
     end

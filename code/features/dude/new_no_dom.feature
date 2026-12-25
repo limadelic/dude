@@ -63,7 +63,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * in the folder "loon/.claude/silos/wren"
     * > dude new robin color orange
       | exit 0 |
-    * > dude ls silo robin
+    * > dude ls robin
       | robin | orange |
 
   Scenario: A taken name fails and makes nothing
@@ -80,25 +80,25 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * > dude new robin
       | made: robin |
       | exit 0 |
-    * > dude ls silo robin
+    * > dude ls robin
       | robin |
       | exit 0 |
-    * > dude silo robin off
+    * > dude robin off
       | off: robin |
       | exit 0 |
-    * > dude silo robin on
+    * > dude robin on
       | on: robin |
       | exit 0 |
-    * > dude silo robin mv heron
+    * > dude robin mv heron
       | robin is heron now |
       | exit 0 |
-    * > dude silo heron rm
+    * > dude heron rm
       | removed: heron |
       | exit 0 |
-    * > dude ls silo heron
+    * > dude ls heron
       | ~heron |
       | exit 0 |
-    * > dude silo heron -rm
+    * > dude heron -rm
       | back: heron |
       | exit 0 |
     * these claude calls were made
@@ -112,7 +112,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
 
   Scenario: On with no job and no off.json row resumes a dude with no dom
     * in the folder "loon"
-    * > dude silo wren on
+    * > dude wren on
       | on: wren |
       | exit 0 |
     * these claude calls were made

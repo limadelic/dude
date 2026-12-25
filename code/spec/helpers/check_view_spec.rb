@@ -5,7 +5,7 @@ describe Dude::Helpers::CheckView do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silo fig.finch] }
+  let(:words) { %w[@ fig.finch] }
   let(:registry) { Object.new }
   let(:roster) { { 'fig.finch' => { 'dom' => 'fig', 'type' => 'solo' } } }
   let(:report) { Object.new }

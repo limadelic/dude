@@ -69,7 +69,7 @@ module Dude
         names.each { |name| store.verify!(name) }
         pairs.each { |type, name| exact.verify!(type, name) }
         unknown = unknown_silo
-        Dude::Silo::Exact.abort_missing('silo', unknown) if unknown
+        Dude::Silo::Exact.abort_missing(Sentence::NAMED, unknown) if unknown
       end
 
       def names = selectors.flat_map { |s| s.doms + s.dons }

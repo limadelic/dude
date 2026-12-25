@@ -5,7 +5,7 @@ describe Dude::Helpers::Targets do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silo wren mv plum] }
+  let(:words) { %w[@ wren mv plum] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
   let(:store) { Object.new }

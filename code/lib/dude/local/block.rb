@@ -9,7 +9,7 @@ module Dude
       MERGE = 'Merge its New section into Todo and Rules, then empty it.'
       HEADING = 'New'
 
-      def self.missing(name) = "No local for #{name}: ask silo to add your row."
+      def self.missing(name) = "No local for #{name}: ask dude to add your row."
 
       def initialize(input, claude)
         @resolver = Resolver.new(input, claude)

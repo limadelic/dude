@@ -5,6 +5,7 @@ module Dude
     VERBS = %w[on off rm -rm mv color]
     FORK = '⑂'
     KEYWORDS = Sentence::FILTERS.select { |_, takes| takes }.keys
+    WORDS = Sentence::FILTERS.keys - %w[forks]
 
     def initialize(args, commands, pool)
       @args = args
@@ -25,7 +26,7 @@ module Dude
     private
 
     def leads?(word)
-      !word.nil? && (KEYWORDS.include?(word) || plain?(word))
+      !word.nil? && (WORDS.include?(word) || plain?(word))
     end
 
     def walk(words, ctx = nil)
@@ -40,7 +41,12 @@ module Dude
     def piece(words, ctx)
       return if words.empty?
       return keyword(words) if KEYWORDS.include?(words.first)
+      return [[words.first], 1, :filter] if WORDS.include?(words.first)
 
+      name_piece(words, ctx)
+    end
+
+    def name_piece(words, ctx)
       span, used = span_at(words)
       return unless span
 
@@ -48,7 +54,7 @@ module Dude
     end
 
     def named(span, used)
-      [['silo', *span], used, :name]
+      [[Sentence::NAMED, *span], used, :name]
     end
 
     def keyword(words)
@@ -57,14 +63,19 @@ module Dude
     end
 
     def rewrite?(words, used, ctx)
-      ctx || !VERBS.include?(words[used])
+      ctx || !VERBS.include?(words[used]) || message_tail?(words, used)
+    end
+
+    def message_tail?(words, used)
+      %w[on off].include?(words[used]) && words.size > used + 1
     end
 
     def span_at(words)
       word = words.first
       return unless plain?(word)
 
-      fork_at(word, words.drop(1)) || ([[word], 1] if single?(words))
+      fork_at(word, words.drop(1)) ||
+        ([[word], 1] if single?(words))
     end
 
     def single?(words)
@@ -97,7 +108,7 @@ module Dude
 
     def plain?(word)
       !Sentence.known?(word) && !@commands.include?(word.tr('-', '_')) &&
-        !VERBS.include?(word)
+        !VERBS.include?(word) && !word.include?('*')
     end
 
     def pool = @names ||= @pool.call

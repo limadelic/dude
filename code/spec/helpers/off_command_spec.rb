@@ -72,7 +72,7 @@ describe Dude::Helpers::OffCommand do
     end
 
     context 'when off is given to a silo in color' do
-      let(:words) { %w[silo otter color off] }
+      let(:words) { %w[@ otter color off] }
 
       it_behaves_like 'the usage'
     end

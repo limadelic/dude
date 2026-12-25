@@ -34,7 +34,7 @@ describe Dude::Helpers::CallerSection do
         stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
         stub(Dude::Local::Session).new { session }
         stub(session).name { caller_name }
-        stub(Dude::Helpers::Selection).new(%w[silo wren ⑂ sprig todo], registry) { selection }
+        stub(Dude::Helpers::Selection).new(%w[@ wren ⑂ sprig todo], registry) { selection }
         stub(Dude::Silo::Paint).job_of('sid') { nil }
       end
 
@@ -67,7 +67,7 @@ describe Dude::Helpers::CallerSection do
 
         it 'aborts with the ask for a row' do
           expect_abort(
-            "No local for moth: ask silo to add your row.\n"
+            "No local for moth: ask dude to add your row.\n"
           ) { sut.call }
         end
       end

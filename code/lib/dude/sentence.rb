@@ -1,14 +1,14 @@
 require_relative 'command_shapes'
-require_relative 'filters'
 
 module Dude
   class Sentence
+    NAMED = '@'
     SHAPES = CommandShapes.new
     FILTERS = {
       'doms' => false, 'dons' => false,
       'ls' => false, 'cores' => false, 'solos' => false, 'idols' => false,
       'forks' => false,
-      'silo' => true, 'core' => true, 'solo' => true, 'idol' => true,
+      NAMED => true, 'core' => true, 'solo' => true, 'idol' => true,
       'fork' => true, 'dom' => true, 'don' => true
     }
 
@@ -41,7 +41,7 @@ module Dude
     def self.plain_words = FILTERS.reject { |_, takes| takes }.keys
 
     def self.named_words
-      FILTERS.select { |_, takes| takes }.keys.map { |text| "#{text} NAME" }
+      FILTERS.select { _2 }.keys.map { "#{_1} NAME".delete_prefix("#{NAMED} ") }
     end
 
     def self.command_words = SHAPES.command_words.join(' ')
@@ -139,3 +139,5 @@ module Dude
     def plain?(word) = FILTERS[word] == false || Filters::SETS.key?(word)
   end
 end
+
+require_relative 'filters'

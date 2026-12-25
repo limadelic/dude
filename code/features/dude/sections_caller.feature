@@ -19,7 +19,7 @@ Feature: A verb with no name acts on the caller's own silo
 
   Scenario: A filtered section verb keeps the name line plain
     * I am lark ⑂ sprig
-    * > dude silo lark ⑂ sprig todo
+    * > dude lark ⑂ sprig todo
       | lark ⑂ sprig | default |
       | exit 0 |  |
 
@@ -54,6 +54,6 @@ Feature: A verb with no name acts on the caller's own silo
   Scenario: A caller with no row is told to ask for one
     * I am moth
     * > dude todo
-      | No local for moth: ask silo to add your row. |  |
+      | No local for moth: ask dude to add your row. |  |
       | exit 1 |  |
 

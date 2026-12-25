@@ -17,26 +17,26 @@ Feature: What a dude sentence says
       | dom fig -forks off            | dom fig, -forks      | off     |                   |
       | dom fig nags forks off        | dom fig, nags, forks | off     |                   |
       | nags off                      | nags                 | off     |                   |
-      | silo otter rm                 | silo otter           | rm      |                   |
+      | @ otter rm                 | @ otter           | rm      |                   |
       | dom fig forks rm              | dom fig, forks       | rm      |                   |
       | fork wren ⑂ feat off          | fork wren ⑂ feat     | off     |                   |
       | loops rm 1 3 4                | loops                | rm      | 1 3 4             |
-      | silo otter -rm                | silo otter           | -rm     |                   |
+      | @ otter -rm                | @ otter           | -rm     |                   |
       | dom fig sort                  | dom fig              | sort    |                   |
       | dom fig eli                   | dom fig              | eli     |                   |
       | idols *wren* color green      | idols, *wren*        | color   | green             |
       | ls -color color green      | ls, -color        | color   | green             |
-      | silo wren mv plum             | silo wren            | mv      | plum              |
+      | @ wren mv plum             | @ wren            | mv      | plum              |
       | forks d* mv dom fig fork feat | forks, d*            | mv      | dom fig fork feat |
-      | silo wren mv dom fig          | silo wren            | mv      | dom fig           |
+      | @ wren mv dom fig          | @ wren            | mv      | dom fig           |
 
   Scenario: New makes a silo, a fork or a dom
     * these sentences read as
       | sentence                 | filters    | command | words      |
       | new solo robin dom fig   | dom fig    | new     | solo robin |
       | dom fig new solo robin   | dom fig    | new     | solo robin |
-      | new fork feat silo otter | silo otter | new     | fork feat  |
-      | silo otter new fork feat | silo otter | new     | fork feat  |
+      | new fork feat @ otter | @ otter | new     | fork feat  |
+      | @ otter new fork feat | @ otter | new     | fork feat  |
       | new dom zulu 🦓           |            | new     | dom zulu 🦓 |
       | new solo robin dom fig color orange        | dom fig | new | solo robin color orange |
       | new solo robin color orange dom fig        | dom fig | new | solo robin color orange |
@@ -48,5 +48,5 @@ Feature: What a dude sentence says
       | nags on it                            | nags             | message | on it                            |
       | nags I just logged in again, continue | nags             | message | I just logged in again, continue |
       | dom fig off please                    | dom fig          | message | off please                       |
-      | silo wren ⑂ feat hi there             | silo wren ⑂ feat | message | hi there                         |
+      | @ wren ⑂ feat hi there             | @ wren ⑂ feat | message | hi there                         |
       | dom fig robin new solo                | dom fig          | message | robin new solo                   |

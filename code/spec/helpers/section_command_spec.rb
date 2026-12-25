@@ -40,7 +40,7 @@ describe Dude::Helpers::SectionCommand do
     end
 
     context 'when a fork is named alone' do
-      let(:words) { %w[silo wren ⑂ sprig todo] }
+      let(:words) { %w[@ wren ⑂ sprig todo] }
       let(:names) { ['wren ⑂ sprig'] }
 
       it 'prints the name and the section lines of the fork itself' do
@@ -49,7 +49,7 @@ describe Dude::Helpers::SectionCommand do
     end
 
     context 'when a filter is given and the caller has a color' do
-      let(:words) { %w[silo wren ⑂ sprig todo] }
+      let(:words) { %w[@ wren ⑂ sprig todo] }
       let(:names) { ['wren ⑂ sprig'] }
 
       before do

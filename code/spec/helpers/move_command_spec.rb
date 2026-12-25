@@ -6,7 +6,7 @@ describe Dude::Helpers::MoveCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silo wren mv plum] }
+  let(:words) { %w[@ wren mv plum] }
   let(:registry) { Object.new }
   let(:targets) { Object.new }
   let(:store) { Object.new }
@@ -104,7 +104,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the dom is a fork of a dom' do
-      let(:words) { %w[silo wren mv fig ⑂ feat] }
+      let(:words) { %w[@ wren mv fig ⑂ feat] }
 
       it 'moves the silo to the fork' do
         expect { sut.call }
@@ -120,7 +120,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the dom is given after the word dom' do
-      let(:words) { %w[silo wren mv dom fig] }
+      let(:words) { %w[@ wren mv dom fig] }
       let(:silos) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
 
       it 'moves the silo to the dom' do
@@ -133,7 +133,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the fork is given after the word dom' do
-      let(:words) { %w[silo wren mv dom fig fork feat] }
+      let(:words) { %w[@ wren mv dom fig fork feat] }
       let(:silos) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
 
       it 'moves the silo to the fork' do
@@ -178,7 +178,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the word is not a dom' do
-      let(:words) { %w[silo wren mv ferret] }
+      let(:words) { %w[@ wren mv ferret] }
       let(:renamer) { Object.new }
 
       before do
@@ -193,7 +193,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the unknown dom is given after the word dom' do
-      let(:words) { %w[silo wren mv dom gecko] }
+      let(:words) { %w[@ wren mv dom gecko] }
 
       before { stub(store).open!('gecko') { abort 'unknown dom: gecko' } }
 
@@ -211,7 +211,7 @@ describe Dude::Helpers::MoveCommand do
     end
 
     context 'when the word dom has no dom after it' do
-      let(:words) { %w[silo wren mv dom] }
+      let(:words) { %w[@ wren mv dom] }
 
       before { stub(store).open!('') { abort 'unknown dom: ' } }
 

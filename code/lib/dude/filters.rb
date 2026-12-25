@@ -1,4 +1,5 @@
 require_relative 'table'
+require_relative 'sentence'
 
 module Dude
   module Filters
@@ -9,7 +10,7 @@ module Dude
     )
 
     VIEWS = Table.new(
-      'silo' => 'helpers/check_view',
+      Sentence::NAMED => 'helpers/check_view',
       'don' => 'helpers/don_view',
       'doms' => 'helpers/doms_command',
       'dons' => 'helpers/dons_view'

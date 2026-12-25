@@ -37,17 +37,17 @@ Feature: A live holder of a removed name is the target of the commands that name
     * the roster row of "dude1" has "id" set to "7f1a2b60-3000-4000-8000-000000003000"
 
   Scenario: a message reaches the live holder and the removed dude keeps his row
-    * > dude silo dude hi there
+    * > dude dude hi there
       | exit 0 |
     * the roster row of "dude1" has "id" set to "7f1a2b60-3000-4000-8000-000000003000"
 
   Scenario: a fork of the live holder is made and the removed dude keeps his row
-    * > dude silo dude new fork feat
+    * > dude dude new fork feat
       | made: dude ⑂ feat |
       | exit 0 |
     * the roster row of "dude1" has "id" set to "7f1a2b60-3000-4000-8000-000000003000"
 
   Scenario: mv moves the live holder and the removed dude keeps his row
-    * > dude silo dude mv dude5
+    * > dude dude mv dude5
       | exit 0 |
     * the roster row of "dude1" has "id" set to "7f1a2b60-3000-4000-8000-000000003000"

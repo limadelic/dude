@@ -63,7 +63,7 @@ Feature: On wakes a dude by its name, with no silo word
     * no claude call was made
 
   Scenario: A set with a dude in it wakes the set as before
-    * > dude silo date on
+    * > dude date on
       | on: date |
       | exit 0 |
     * these claude calls were made

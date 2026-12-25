@@ -33,7 +33,7 @@ Feature: Dude lints the local of this session with eli inside dude
   Scenario: Eli local says there is no local and exits 1 when the session has none
     * I am dusk
     * > dude eli local
-      | No local for dusk: ask silo to add your row. |
+      | No local for dusk: ask dude to add your row. |
     * the exit is 1
 
   Scenario: Eli local with a word in front shows the usage

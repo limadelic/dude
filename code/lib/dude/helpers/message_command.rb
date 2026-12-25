@@ -43,7 +43,10 @@ module Dude
         exit 1
       end
 
-      def filter = @words.first(@words.size - @sentence.words.size).join(' ')
+      def filter
+        words = @words.first(@words.size - @sentence.words.size)
+        (words - [Sentence::NAMED]).join(' ')
+      end
 
       def deliver(silo)
         return puts("#{silo.name} is off") unless live.include?(silo.name)

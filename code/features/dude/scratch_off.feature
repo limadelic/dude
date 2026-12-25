@@ -8,7 +8,7 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     And the job "7f1a2b20" has these tmp files
       | notes.txt |
       | draft.md |
-    * > dude silo otter off
+    * > dude otter off
       | off: otter |
       | exit 0 |
     * these claude calls were made
@@ -17,7 +17,7 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     * the off folder "7f1a2b20" has these tmp files
       | draft.md |
       | notes.txt |
-    * > dude silo otter on
+    * > dude otter on
       | on: otter |
       | exit 0 |
     * the job "1a2b3c4d" now has these tmp files
@@ -32,7 +32,7 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     And the job "7f1a2b20" has these tmp files
       | notes.txt |
     And the dude off folder is a file
-    * > dude silo otter off
+    * > dude otter off
       | failed: otter |
       | exit 1 |
     * these claude calls were made
@@ -48,12 +48,12 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     And the job "7f1a2b20" has these tmp files
       | notes.txt |
     And the claude rm fails
-    * > dude silo otter off
+    * > dude otter off
       | failed: otter |
       | exit 1 |
     * the off folder "7f1a2b20" has these tmp files
       | notes.txt |
-    * > dude silo otter on
+    * > dude otter on
       | on: otter |
       | exit 0 |
     * the job "7f1a2b20" now has these tmp files
@@ -68,13 +68,13 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     And the claude job "7f1a2b20" runs in the folder "$HOME"
     And the job "7f1a2b20" has these tmp files
       | notes.txt |
-    * > dude silo otter off
+    * > dude otter off
       | off: otter |
       | exit 0 |
-    * > dude silo otter mv lark
+    * > dude otter mv lark
       | otter is lark now |
       | exit 0 |
-    * > dude silo lark on
+    * > dude lark on
       | on: lark |
       | exit 0 |
     * the job "1a2b3c4d" now has these tmp files
@@ -86,10 +86,10 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
       | cwd | /made/label  🎳 |
     And the job "7f1a2b20" has these tmp files
       | notes.txt |
-    * > dude silo otter rm
+    * > dude otter rm
       | removed: otter |
       | exit 0 |
-    * > dude silo otter -rm
+    * > dude otter -rm
       | back: otter |
       | exit 0 |
     * the job "1a2b3c4d" now has these tmp files
@@ -99,10 +99,10 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     Given the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys
       | key | value |
       | cwd | /made/label  🎳 |
-    * > dude silo otter off
+    * > dude otter off
       | off: otter |
       | exit 0 |
     * the dude off folder is not there
-    * > dude silo otter on
+    * > dude otter on
       | on: otter |
       | exit 0 |

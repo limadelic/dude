@@ -302,7 +302,7 @@ describe Dude::Helpers::NewCommand do
   end
 
   context 'when a fork of the silos in a set is made' do
-    let(:words) { %w[silo otter new fork kit] }
+    let(:words) { %w[@ otter new fork kit] }
     let(:targets) { Object.new }
     let(:roster) { Object.new }
     let(:selection) { Object.new }

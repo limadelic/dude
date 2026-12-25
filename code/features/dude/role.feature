@@ -19,7 +19,7 @@ Feature: Dude role prints the role line of idols and cores
       """
 
   Scenario: A dom clone named alone prints the role line of its idol
-    * > dude silo rec.benito role
+    * > dude rec.benito role
       | exit 0 |
     * the screen shows
       """
@@ -27,7 +27,7 @@ Feature: Dude role prints the role line of idols and cores
       """
 
   Scenario: A fork named alone prints the role line of its core
-    * > dude silo otter ⑂ dew role
+    * > dude otter ⑂ dew role
       | exit 0 |
     * the screen shows
       """

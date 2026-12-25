@@ -84,7 +84,7 @@ describe Dude::Local::Block do
 
       it 'asks the silo to add its row' do
         expect(sut.header).to eq(
-          'No local for pimp: ask silo to add your row.'
+          'No local for pimp: ask dude to add your row.'
         )
       end
     end

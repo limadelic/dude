@@ -41,7 +41,7 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
 
   @roster:nodomstopped
   Scenario: On respawns a stopped dude with no dom
-    * > dude silo finch on
+    * > dude finch on
       | on: finch |
       | exit 0 |
     * these claude calls were made
@@ -49,7 +49,7 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
 
   @roster:nodomgone
   Scenario: On resumes a dude with no dom with neither a row in off.json nor a job
-    * > dude silo finch on
+    * > dude finch on
       | on: finch |
       | exit 0 |
     * these claude calls were made
@@ -57,10 +57,10 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
 
   @roster:nodom
   Scenario: On after off brings back a dude with no dom from off.json
-    * > dude silo finch off
+    * > dude finch off
       | off: finch |
       | exit 0 |
-    * > dude silo finch on
+    * > dude finch on
       | on: finch |
       | exit 0 |
     * these claude calls were made
@@ -70,7 +70,7 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
 
   @roster:nodom
   Scenario: Off stops a dude with no dom and parks it in off.json
-    * > dude silo finch off
+    * > dude finch off
       | off: finch |
       | exit 0 |
     * the off.json has the silo "finch"
@@ -80,10 +80,10 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
 
   @roster:nodom
   Scenario: Rm takes a dude with no dom out and shows it struck
-    * > dude silo finch rm
+    * > dude finch rm
       | removed: finch |
       | exit 0 |
-    * > dude ls silo finch
+    * > dude ls finch
       | ~finch |
       | exit 0 |
     * these claude calls were made
@@ -92,8 +92,8 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
 
   @roster:nodom
   Scenario: -rm brings a dude with no dom back
-    * > dude silo finch rm
-    * > dude silo finch -rm
+    * > dude finch rm
+    * > dude finch -rm
       | back: finch |
       | exit 0 |
     * these claude calls were made
@@ -103,16 +103,16 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
 
   @roster:nodom
   Scenario: Mv with a new name renames a dude with no dom
-    * > dude silo finch mv wren
+    * > dude finch mv wren
       | finch is wren now |
       | exit 0 |
-    * > dude ls silo wren
+    * > dude ls wren
       | wren |
       | exit 0 |
 
   @roster:nodomplum
   Scenario: Mv to a dom gives a dude with no dom that dom
-    * > dude silo finch mv plum
+    * > dude finch mv plum
       | moved finch: | no dom |
     * > dude dom plum
       | finch |
@@ -121,7 +121,7 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
 
   @roster:nodom
   Scenario: Color paints a dude with no dom
-    * > dude silo finch color green
+    * > dude finch color green
       | finch | green |
-    * > dude ls silo finch
+    * > dude ls finch
       | finch | green |

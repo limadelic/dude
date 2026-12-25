@@ -23,7 +23,7 @@ describe Dude::Local::Guard do
 
   def blocked(target)
     "Blocked: you can only write your own local: #{own}. " \
-      "Send the line to the silo that owns #{target}."
+      "Send the line to the dude that owns #{target}."
   end
 
   describe '#refusal' do
@@ -91,7 +91,7 @@ describe Dude::Local::Guard do
         it 'refuses the write as unresolved' do
           expect(sut.refusal).to eq(
             'Blocked: no local resolved for this session. ' \
-              "Send the line to the silo that owns #{other}."
+              "Send the line to the dude that owns #{other}."
           )
         end
       end

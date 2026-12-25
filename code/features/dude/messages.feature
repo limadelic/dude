@@ -13,15 +13,15 @@ Feature: Words after a set are a message to its silos
       | elm.reed | please push your work |
 
   Scenario: A silo that is off gets no message and stays off
-    * > dude silo finch hi there
+    * > dude finch hi there
       | finch is off |
       | exit 0 |
     * no silo got a message
-    * > dude silo finch off
+    * > dude finch off
       | finch is off already |
 
   Scenario: When one silo does not get it, the others do
-    * > dude silo gull silo heron hi there
+    * > dude gull heron hi there
       | failed: gull: no answer from gull |
       | sent to heron |
       | exit 1 |
@@ -41,22 +41,22 @@ Feature: Words after a set are a message to its silos
     * no silo got a message
 
   Scenario: A command with more words is a message, not the command
-    * > dude silo otter off please
+    * > dude otter off please
       | sent to otter |
       | exit 0 |
     * these silos got a message
       | otter | off please |
-    * > dude silo otter on
+    * > dude otter on
       | otter is on already |
 
   Scenario: A wrong color is not a message
-    * > dude silo otter color gren
+    * > dude otter color gren
       | Usage: |
       | exit 1 |
     * no silo got a message
 
   Scenario: A command that fails sends no message
-    * > dude silo otter mv dom gecko
+    * > dude otter mv dom gecko
       | unknown dom: gecko |
       | exit 1 |
     * no silo got a message
@@ -86,7 +86,7 @@ Feature: Words after a set are a message to its silos
       | jay ⑂ wick | heron |
 
   Scenario: Wake is a message to the silo, not a verb
-    * > dude silo otter wake
+    * > dude otter wake
       | sent to otter |
       | exit 0 |
     * these silos got a message

@@ -15,14 +15,14 @@ describe Dude::Sentence do
     ['color', [], 'color', []],
     ['color red', [], 'color', %w[red]],
     ['color forks', ['color', 'forks'], 'list', []],
-    ['color silo lark', ['color', 'silo lark'], 'list', []],
+    ['color @ lark', ['color', '@ lark'], 'list', []],
     ['color off', ['color'], 'off', []],
     ['color on', ['color'], 'on', []],
     ['dom fig on', ['dom fig'], 'on', []],
     ['on dom fig', ['dom fig'], 'on', []],
     ['dom fig -forks off', ['dom fig', '-forks'], 'off', []],
-    ['silo otter rm', ['silo otter'], 'rm', []],
-    ['silo otter -rm', ['silo otter'], '-rm', []],
+    ['@ otter rm', ['@ otter'], 'rm', []],
+    ['@ otter -rm', ['@ otter'], '-rm', []],
     ['dom fig forks rm', ['dom fig', 'forks'], 'rm', []],
     ['loops rm 1 3 4', ['loops'], 'rm', %w[1 3 4]],
     ['nags off', ['nags'], 'off', []],
@@ -30,12 +30,12 @@ describe Dude::Sentence do
     ['dom fig sort', ['dom fig'], 'sort', []],
     ['idols *kent* color green', ['idols', '*kent*'], 'color', %w[green]],
     ['ls -color color green', ['ls', '-color'], 'color', %w[green]],
-    ['silo wren mv plum', ['silo wren'], 'mv', %w[plum]],
+    ['@ wren mv plum', ['@ wren'], 'mv', %w[plum]],
     ['dom fig eli', ['dom fig'], 'eli', []],
     ['new solo robin dom fig', ['dom fig'], 'new', %w[solo robin]],
     ['dom fig new solo robin', ['dom fig'], 'new', %w[solo robin]],
-    ['new fork feat silo otter', ['silo otter'], 'new', %w[fork feat]],
-    ['silo otter new fork feat', ['silo otter'], 'new', %w[fork feat]],
+    ['new fork feat @ otter', ['@ otter'], 'new', %w[fork feat]],
+    ['@ otter new fork feat', ['@ otter'], 'new', %w[fork feat]],
     [
       'new solo robin dom fig color orange', ['dom fig'], 'new',
       %w[solo robin color orange]
@@ -76,30 +76,30 @@ describe Dude::Sentence do
     ['fork wren ⑂ feat off', ['fork wren ⑂ feat'], 'off', []],
     ['off fork wren ⑂ feat', ['fork wren ⑂ feat'], 'off', []],
     [
-      'silo wren ⑂ feat hi there', ['silo wren ⑂ feat'], 'message', %w[hi there]
+      '@ wren ⑂ feat hi there', ['@ wren ⑂ feat'], 'message', %w[hi there]
     ],
     ['ls -fork wren ⑂ feat', ['ls', '-fork wren ⑂ feat'], 'list', []],
     ['ls -fork', ['ls', '-forks'], 'list', []],
     ['dons -fork', ['dons', '-forks'], 'list', []],
     ['dons -bogus', [], 'usage', []],
-    ['silo wren ⑂ feat mv plum', ['silo wren ⑂ feat'], 'mv', %w[plum]],
+    ['@ wren ⑂ feat mv plum', ['@ wren ⑂ feat'], 'mv', %w[plum]],
     ['mv wren ⑂ feat', [], 'mv', %w[wren ⑂ feat]],
-    ['silo wren mv dom fig', ['silo wren'], 'mv', %w[dom fig]],
-    ['mv dom fig silo wren', ['silo wren'], 'mv', %w[dom fig]],
-    ['silo wren mv dom fig ⑂ feat', ['silo wren'], 'mv', %w[dom fig ⑂ feat]],
+    ['@ wren mv dom fig', ['@ wren'], 'mv', %w[dom fig]],
+    ['mv dom fig @ wren', ['@ wren'], 'mv', %w[dom fig]],
+    ['@ wren mv dom fig ⑂ feat', ['@ wren'], 'mv', %w[dom fig ⑂ feat]],
     [
       'forks d* mv dom fig fork feat', ['forks', 'd*'], 'mv',
       %w[dom fig fork feat]
     ],
     ['mv dom fig fork feat', [], 'mv', %w[dom fig fork feat]],
     [
-      'silo otter mv dom fig please', ['silo otter'], 'message',
+      '@ otter mv dom fig please', ['@ otter'], 'message',
       %w[mv dom fig please]
     ],
     ['dom fig new fork wren ⑂ feat', ['dom fig'], 'new', %w[fork wren ⑂ feat]],
     ['dom', [], 'message', ['dom']],
     ['move', [], 'message', ['move']],
-    ['silo otter move fig', ['silo otter'], 'message', %w[move fig]],
+    ['@ otter move fig', ['@ otter'], 'message', %w[move fig]],
     ['ls don fig', ['ls', 'don fig'], 'list', []],
     ['dom on', ['dom on'], 'list', []],
     ['doms', ['doms'], 'list', []],
@@ -110,8 +110,8 @@ describe Dude::Sentence do
     ['doms fig', ['doms'], 'message', ['fig']],
     ['cat', [], 'cat', []],
     ['cat todo', [], 'cat', ['todo']],
-    ['silo heron cat', ['silo heron'], 'message', %w[cat]],
-    ['silo heron cat todo', ['silo heron'], 'message', %w[cat todo]],
+    ['@ heron cat', ['@ heron'], 'message', %w[cat]],
+    ['@ heron cat todo', ['@ heron'], 'message', %w[cat todo]],
     ['nags cat', ['nags'], 'message', %w[cat]]
   ].each do |text, filters, command, words|
     context "when the sentence is #{text}" do
@@ -124,10 +124,10 @@ describe Dude::Sentence do
   end
 
   context 'when the full name is one quoted word' do
-    let(:sut) { described_class.new(['silo', 'wren ⑂ feat', 'off']) }
+    let(:sut) { described_class.new(['@', 'wren ⑂ feat', 'off']) }
 
     it 'reads the filter and the command' do
-      expect(reading).to eq([['silo wren ⑂ feat'], 'off', []])
+      expect(reading).to eq([['@ wren ⑂ feat'], 'off', []])
     end
   end
 
@@ -140,7 +140,7 @@ describe Dude::Sentence do
   end
 
   context 'when a color is not one of the colors' do
-    let(:sentence) { 'silo otter color mauve' }
+    let(:sentence) { '@ otter color mauve' }
 
     it 'is the usage' do
       expect(sut.command).to eq('usage')
@@ -196,7 +196,7 @@ describe Dude::Sentence do
   end
 
   context 'when mv has no word' do
-    let(:sentence) { 'silo wren mv' }
+    let(:sentence) { '@ wren mv' }
 
     it 'is the mv command' do
       expect(sut.command).to eq('mv')
@@ -219,7 +219,7 @@ describe Dude::Sentence do
       ['ls', true],
       ['dom fig', true],
       ['don fig', true],
-      ['silo fig.finch', true],
+      ['@ fig.finch', true],
       ['fork oak ⑂ sprout', true],
       ['*finch*', true],
       ['-forks', true],
@@ -266,8 +266,8 @@ describe Dude::Sentence do
 
     it 'lists each filter, with NAME where it takes one' do
       expect(sut.filter_words).to eq(
-        'doms dons ls cores solos idols forks nags loops color silo NAME ' \
-        'core NAME solo NAME idol NAME fork NAME dom NAME don NAME'
+        'doms dons ls cores solos idols forks nags loops color ' \
+        'NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME'
       )
     end
   end

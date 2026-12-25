@@ -1,4 +1,5 @@
 require_relative 'parentage'
+require_relative '../sentence'
 
 module Dude
   module Silo
@@ -9,7 +10,7 @@ module Dude
         @parentage = Parentage.new(roster)
       end
 
-      LABELS = { 'silo' => 'dude' }
+      LABELS = { Sentence::NAMED => 'dude' }
 
       def self.abort_missing(type, name)
         abort "no #{LABELS.fetch(type, type)} named #{name}"

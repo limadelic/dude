@@ -8,10 +8,10 @@ Feature: Off and rm keep the color, label, originCwd and order of a job
       | cwd | /made/label  🎳 |
       | originCwd | /made/origin  🎳 |
       | order | 6 |
-    * > dude silo otter off
+    * > dude otter off
       | off: otter |
       | exit 0 |
-    * > dude silo otter on
+    * > dude otter on
       | on: otter |
       | exit 0 |
     * the job "1a2b3c4d" has these keys
@@ -28,8 +28,8 @@ Feature: Off and rm keep the color, label, originCwd and order of a job
       | cwd | /made/label  🎳 |
       | originCwd | /made/origin  🎳 |
       | order | 6 |
-    * > dude silo otter rm
-    * > dude silo otter -rm
+    * > dude otter rm
+    * > dude otter -rm
       | back: otter |
       | exit 0 |
     * the job "1a2b3c4d" has these keys
@@ -43,10 +43,10 @@ Feature: Off and rm keep the color, label, originCwd and order of a job
     Given the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys
       | key | value |
       | cwd | /made/label  🎳 |
-    * > dude silo otter off
+    * > dude otter off
       | off: otter |
       | exit 0 |
-    * > dude silo otter on
+    * > dude otter on
       | on: otter |
       | exit 0 |
     * the job "1a2b3c4d" has these keys
@@ -58,7 +58,7 @@ Feature: Off and rm keep the color, label, originCwd and order of a job
   Scenario: An old off row with no such keys still wakes
     Given the claude trusts every folder
     And the parked silo "wick" is in off.json with id "7f1a2b30-2000-4000-8000-000000002030"
-    * > dude silo wick on
+    * > dude wick on
       | on: wick |
       | exit 0 |
     * these claude calls were made

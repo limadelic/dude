@@ -127,7 +127,7 @@ describe Dude::Helpers::EliCommand do
         before { stub(File).exist?(path) { false } }
 
         it 'aborts with the missing local line' do
-          message = 'No local for moth.wasp: ask silo to add your row.'
+          message = 'No local for moth.wasp: ask dude to add your row.'
           expect { sut.call }.to raise_error(SystemExit, message) do |error|
             expect(error.status).to eq(1)
           end

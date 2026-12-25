@@ -47,14 +47,14 @@ Feature: Dude todo prints the todo lines of the silos in a set
       """
 
   Scenario: A silo with no local prints nothing
-    * > dude silo fig.dash todo
+    * > dude fig.dash todo
       | exit 0 |
     * the screen shows
       """
       """
 
   Scenario Outline: A silo local prints only the section that the verb names
-    * > dude silo lark <verb>
+    * > dude lark <verb>
       | exit 0 |
     * the screen shows
       """

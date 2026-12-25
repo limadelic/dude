@@ -64,7 +64,7 @@ Feature: Cat prints the local files the caller reads
   Scenario: A caller with a row and no local file gets the ask from cat
     * I am dusk
     * > dude cat
-      | No local for dusk: ask silo to add your row. |  |
+      | No local for dusk: ask dude to add your row. |  |
     * the exit is 1
 
   Scenario Outline: Cat with a section prints that section of the caller

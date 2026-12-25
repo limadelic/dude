@@ -2,10 +2,10 @@
 Feature: Rm takes silos out, and -rm brings them back
 
   Scenario: rm shows the silo struck
-    * > dude silo otter rm
+    * > dude otter rm
       | removed: otter |
       | exit 0 |
-    * > dude ls silo otter
+    * > dude ls otter
       | ~otter |
       | exit 0 |
     * > dude dom plum
@@ -13,16 +13,16 @@ Feature: Rm takes silos out, and -rm brings them back
       | heron |
 
   Scenario: -rm brings the silo back
-    * > dude silo otter rm
-    * > dude silo otter -rm
+    * > dude otter rm
+    * > dude otter -rm
       | back: otter |
       | exit 0 |
     * > dude dom plum
       | otter |
 
   Scenario: Rm stops the silo and -rm resumes it by its session
-    * > dude silo otter rm
-    * > dude silo otter -rm
+    * > dude otter rm
+    * > dude otter -rm
       | back: otter |
       | exit 0 |
     * these claude calls were made
@@ -31,17 +31,17 @@ Feature: Rm takes silos out, and -rm brings them back
       | --bg --name otter --resume 7f1a2b01-1000-4000-8000-000000001000 |
 
   Scenario: -rm of a silo that does not come up keeps its row and exits 1
-    * > dude silo otter rm
+    * > dude otter rm
       | removed: otter |
       | exit 0 |
     * the claude launches do not come up
-    * > dude silo otter -rm
+    * > dude otter -rm
       | failed: otter: not live after 60 s, state no job |
       | exit 1 |
     * the off.json has the silo "otter"
 
   Scenario: -rm of a live silo with a parked row launches nothing
-    * > dude silo otter rm
+    * > dude otter rm
       | removed: otter |
       | exit 0 |
     * the claude job "7f1a2b01" named "otter" with session "7f1a2b01-1000-4000-8000-000000001000" is live
@@ -49,7 +49,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | key  | value |
       | name | otter |
     * the parked silo "otter" is in off.json with id "7f1a2b01-1000-4000-8000-000000001000"
-    * > dude silo otter -rm
+    * > dude otter -rm
       | back: otter |
       | exit 0 |
     * these claude calls were made
@@ -58,7 +58,7 @@ Feature: Rm takes silos out, and -rm brings them back
 
   Scenario: Rm does not take out a busy silo, and it stays unstruck
     Given the claude job "7f1a2b02" is busy
-    * > dude silo heron rm
+    * > dude heron rm
       | failed: heron: busy |
       | exit 1 |
     * > dude dom plum
@@ -67,7 +67,7 @@ Feature: Rm takes silos out, and -rm brings them back
     * no claude call was made
 
   Scenario: A silo that does not stop fails and shows struck
-    * > dude silo gull rm
+    * > dude gull rm
       | failed: |
       | exit 1 |
     * > dude dom plum
@@ -126,7 +126,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | heron |
 
   Scenario: Rm of a silo leaves the neighbour whose name it contains plain
-    * > dude silo elm.fern rm
+    * > dude elm.fern rm
       | removed: elm.fern |
       | exit 0 |
     * > dude ls
@@ -136,7 +136,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | exit 0 |
 
   Scenario: An unknown name fails
-    * > dude silo gecko rm
+    * > dude gecko rm
       | no dude named gecko |
       | exit 1 |
 
@@ -156,13 +156,13 @@ Feature: Rm takes silos out, and -rm brings them back
       | ls -*finch* rm |
 
   Scenario Outline: Restore refuses a set that is everybody and brings nothing back
-    * > dude silo otter rm
+    * > dude otter rm
       | removed: otter |
       | exit 0 |
     * > dude <words>
       | failed: set too wide |
       | exit 1 |
-    * > dude ls silo otter
+    * > dude ls otter
       | ~otter |
 
     Examples:

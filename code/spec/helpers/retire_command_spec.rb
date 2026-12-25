@@ -5,7 +5,7 @@ describe Dude::Helpers::RetireCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silo otter] }
+  let(:words) { %w[@ otter] }
   let(:registry) { Object.new }
   let(:retired) { Object.new }
   let(:selection) { Object.new }
@@ -220,7 +220,7 @@ describe Dude::Helpers::RetireCommand do
   end
 
   describe '#restore' do
-    let(:words) { %w[silo otter -rm] }
+    let(:words) { %w[@ otter -rm] }
 
     context 'when the set comes from the retired registry' do
       let(:live_set) { Object.new }

@@ -5,7 +5,7 @@ describe Dude::Helpers::SwitchCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silo otter off] }
+  let(:words) { %w[@ otter off] }
   let(:registry) { Object.new }
   let(:targets) { Object.new }
   let(:wake) { Object.new }
@@ -148,7 +148,7 @@ describe Dude::Helpers::SwitchCommand do
   end
 
   describe '#on' do
-    let(:words) { %w[silo otter on] }
+    let(:words) { %w[@ otter on] }
 
     it 'wakes the silo in the folder of its dom, waits for it and prints it' do
       expect { sut.on }.to output("on: otter\n").to_stdout

@@ -39,12 +39,12 @@ ROUTES = {
 
 SAMPLES = {
   'color' => %w[idol fig.finch color green],
-  'mv' => %w[silo wren mv plum],
+  'mv' => %w[@ wren mv plum],
   'new' => %w[new dom zulu],
-  'on' => %w[on silo dude],
-  'off' => %w[off silo dude],
-  'rm' => %w[rm silo dude],
-  '-rm' => %w[-rm silo dude],
+  'on' => %w[on @ dude],
+  'off' => %w[off @ dude],
+  'rm' => %w[rm @ dude],
+  '-rm' => %w[-rm @ dude],
   'list' => []
 }
 
@@ -96,7 +96,7 @@ describe Dude::Helpers::SentenceCommand do
 
   describe '#call' do
     context 'when the sentence is silo otter rm' do
-      let(:words) { %w[silo otter rm] }
+      let(:words) { %w[@ otter rm] }
       let(:command) { Object.new }
 
       before do
@@ -129,7 +129,7 @@ describe Dude::Helpers::SentenceCommand do
 
     [
       %w[ls color gren],
-      %w[silo otter color gren],
+      %w[@ otter color gren],
       %w[doms off],
       %w[doms dom fig off]
     ].each do |sentence|

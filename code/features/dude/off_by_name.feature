@@ -69,7 +69,7 @@ Feature: Off stops a dude by its name, with no silo word
 
   Scenario: A set with a dude in it stops the set as before
     Given the claude job "7f1a2b44" named "date" with session "7f1a2b40-2000-4000-8000-000000000004" is live
-    * > dude silo date off
+    * > dude date off
       | off: date |
       | exit 0 |
     * these claude calls were made

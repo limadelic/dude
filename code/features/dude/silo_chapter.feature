@@ -12,10 +12,10 @@ Feature: The chapter a new user runs on a new machine
     * > dude dom lanes
       | walter |
       | exit 0 |
-    * > dude silo walter off
+    * > dude walter off
       | off: walter |
       | exit 0 |
-    * > dude silo walter on
+    * > dude walter on
       | on: walter |
       | exit 0 |
     * > dude dom lanes

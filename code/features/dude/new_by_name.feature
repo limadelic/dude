@@ -84,7 +84,6 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | core  |
       | idol  |
       | don   |
-      | silo  |
       | off   |
 
   Scenario Outline: A bad name changes no roster row and makes no claude call

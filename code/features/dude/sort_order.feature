@@ -40,7 +40,7 @@ Feature: Sort saves the order of a dom for the agents screen
       | 8 | fern        |
 
   Scenario: Sort after a silo sorts its whole dom
-    * > dude silo ant sort
+    * > dude ant sort
       | exit 0 |
     * the agents screen has these numbers
       | 1 | heron       |

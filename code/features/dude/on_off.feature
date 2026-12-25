@@ -2,34 +2,34 @@
 Feature: On and off start and stop silos
 
   Scenario: Off stops the silo, and it stays in its dom
-    * > dude silo otter off
+    * > dude otter off
       | off: otter |
       | exit 0 |
     * > dude dom plum
       | otter |
-    * > dude silo otter off
+    * > dude otter off
       | otter is off already |
       | exit 0 |
 
   Scenario: Off keeps the silo plain in the silos list
-    * > dude silo otter off
+    * > dude otter off
       | off: otter |
       | exit 0 |
-    * > dude ls silo otter
+    * > dude ls otter
       | otter |
       | (~otter) |
       | exit 0 |
 
   Scenario: On starts a silo that is off
-    * > dude silo wren on
+    * > dude wren on
       | on: wren |
       | exit 0 |
-    * > dude silo wren on
+    * > dude wren on
       | wren is on already |
       | exit 0 |
 
   Scenario: On brings back a silo that has no job
-    * > dude silo finch on
+    * > dude finch on
       | on: finch |
       | exit 0 |
 
@@ -45,7 +45,7 @@ Feature: On and off start and stop silos
       | exit 0 |
 
   Scenario: Off does not stop a busy silo
-    * > dude silo heron off
+    * > dude heron off
       | failed: heron: busy |
       | exit 1 |
     * the off.json has no silo "heron"
@@ -54,7 +54,7 @@ Feature: On and off start and stop silos
   Scenario: Off does not stop a silo whose sub still runs
     Given the job of session "7f1a2b20-2000-4000-8000-000000002001" has these in flight kinds
       | local_agent |
-    * > dude silo otter off
+    * > dude otter off
       | failed: otter: busy |
       | exit 1 |
     * the off.json has no silo "otter"
@@ -75,10 +75,10 @@ Feature: On and off start and stop silos
     Given the job of session "7f1a2b21-2000-4000-8000-000000002002" has these respawn flags
       | --name | heron | --add-dir | /plum/heron | --model | opus |
     And the claude job "7f1a2b21" is idle
-    * > dude silo heron off
+    * > dude heron off
       | off: heron |
       | exit 0 |
-    * > dude silo heron on
+    * > dude heron on
       | on: heron |
       | exit 0 |
     * these claude calls were made
@@ -87,7 +87,7 @@ Feature: On and off start and stop silos
       | --bg --name heron --resume 7f1a2b21-2000-4000-8000-000000002002 --add-dir /plum/heron --model opus |
 
   Scenario: Off stops the silo and removes its job
-    * > dude silo otter off
+    * > dude otter off
       | off: otter |
       | exit 0 |
     * these claude calls were made
@@ -95,10 +95,10 @@ Feature: On and off start and stop silos
       | rm 7f1a2b20 |
 
   Scenario: On after off resumes the same session
-    * > dude silo otter off
+    * > dude otter off
       | off: otter |
       | exit 0 |
-    * > dude silo otter on
+    * > dude otter on
       | on: otter |
       | exit 0 |
     * these claude calls were made
@@ -107,21 +107,21 @@ Feature: On and off start and stop silos
       | --bg --name otter --resume 7f1a2b20-2000-4000-8000-000000002001 |
 
   Scenario: A silo that does not stop fails, and the others stop
-    * > dude silo gull silo otter off
+    * > dude gull otter off
       | failed: | gull |
       | off: | otter |
-    * > dude silo otter off
+    * > dude otter off
       | otter is off already |
 
   Scenario: Off on a stopped silo only removes its job, and on resumes it
-    * > dude silo tern off
+    * > dude tern off
       | off: tern |
       | exit 0 |
     * these claude calls were made
       | rm 7f1a2b29 |
 
   Scenario: An unknown name fails
-    * > dude silo gecko off
+    * > dude gecko off
       | no dude named gecko |
       | exit 1 |
 
@@ -129,7 +129,7 @@ Feature: On and off start and stop silos
     * > dude off
       | no dude named dude |  |
       | exit 1 |  |
-    * > dude silo otter on
+    * > dude otter on
       | otter is on already |
 
   Scenario: On after off brings back each silo that the dom shows, and leaves out a fork that is gone
@@ -192,29 +192,29 @@ Feature: On and off start and stop silos
     * > dude recap <<< '{"session_id":"1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d","cwd":"'$HOME'/plum/.claude/dudes/robin","hook_event_name":"SessionStart","source":"compact"}'
       | Your local: | plum/.claude/dudes/robin/CLAUDE.local.md |
     * the exit is 0
-    * > dude silo otter off
+    * > dude otter off
       | off: otter |
       | exit 0 |
-    * > dude silo otter on
+    * > dude otter on
       | on: otter |
       | exit 0 |
-    * > dude silo robin off
+    * > dude robin off
       | off: robin |
       | exit 0 |
-    * > dude silo robin on
+    * > dude robin on
       | on: robin |
       | exit 0 |
-    * > dude silo robin mv lark
+    * > dude robin mv lark
       | robin is lark now |
       | exit 0 |
-    * > dude silo lark rm
+    * > dude lark rm
       | removed: lark |
       | exit 0 |
-    * > dude silo otter mv fern
+    * > dude otter mv fern
       | otter is fern now |
       | exit 0 |
     * in the folder "plum"
-    * > dude silo fern rm
+    * > dude fern rm
       | removed: fern |
       | exit 0 |
 

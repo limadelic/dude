@@ -13,8 +13,9 @@ module Dude
     REMOVED = '-rm'
 
     def self.rewrite(args, registry, commands, typed = commands)
-      pool = -> { Silo::Known.pool(registry) }
-      new(LeadingName.new(args, typed, pool).call, registry, commands).call
+      pool = -> { Silo::Known.pool(registry) + registry.removed }
+      leads = LeadingName.new(args, typed, pool).call
+      new(leads, registry, commands).call
     end
 
     def initialize(args, registry, commands)
@@ -51,13 +52,13 @@ module Dude
       name = GroupName.new(
         word == REMOVED ? Silo::Aside.names(@registry) : pool
       ).named(@at.strip(group), marked: @at.marked?(group))
-      return ['silo', *name.split(' '), word, *rest] if name
+      return [Sentence::NAMED, *name.split(' '), word, *rest] if name
       return %w[usage] if group.size > 1 && @at.marked?(group)
 
       @args
     end
 
-    def pool = @pool ||= Silo::Known.new(@registry).pool
+    def pool = @pool ||= Silo::Known.new(@registry).pool + @registry.removed
 
     def command?
       word = @words.first
@@ -119,13 +120,9 @@ module Dude
       one || dom_name?(after) || fork_name?(after)
     end
 
-    def dom_name?(after)
-      after.size == 2 && after.first == 'dom'
-    end
+    def dom_name?(after) = after.size == 2 && after.first == 'dom'
 
-    def fork_name?(after)
-      after.size == 3 && after[1] == '⑂'
-    end
+    def fork_name?(after) = after.size == 3 && after[1] == '⑂'
 
     def dude_set?(group)
       sentence = Sentence.new(group)

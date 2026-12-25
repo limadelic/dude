@@ -19,13 +19,13 @@ Feature: A removed dude has no holder while his own job is the only job with his
     * > dude dude on
       | no dude named dude |
       | exit 1 |
-    * > dude silo dude hi there
+    * > dude dude hi there
       | no dude named dude |
       | exit 1 |
     * > dude dude color red
       | no dude named dude |
       | exit 1 |
-    * > dude silo dude mv dude5
+    * > dude dude mv dude5
       | no dude named dude |
       | exit 1 |
     * > dude new dude
@@ -45,13 +45,13 @@ Feature: A removed dude has no holder while his own job is the only job with his
     * > dude dude on
       | no dude named dude |
       | exit 1 |
-    * > dude silo dude hi there
+    * > dude dude hi there
       | no dude named dude |
       | exit 1 |
     * > dude dude color red
       | no dude named dude |
       | exit 1 |
-    * > dude silo dude mv dude5
+    * > dude dude mv dude5
       | no dude named dude |
       | exit 1 |
 

@@ -78,7 +78,7 @@ describe Dude::Helpers::ShowCommand do
     end
 
     context 'when silo NAME is the only filter' do
-      let(:words) { %w[silo fig.finch] }
+      let(:words) { %w[@ fig.finch] }
       let(:view) { Object.new }
 
       before do

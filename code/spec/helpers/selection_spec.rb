@@ -195,7 +195,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when a gone fork is named by silo' do
-      let(:words) { %w[silo rec.one] }
+      let(:words) { %w[@ rec.one] }
 
       before do
         mock(renderer).new(anything, store, registry, struck: true) do
@@ -220,7 +220,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when a silo is named exactly' do
-      let(:words) { %w[silo nag] }
+      let(:words) { %w[@ nag] }
       let(:listing) { 'silo ⑂ nag' }
 
       it 'prints the rows without a count' do
@@ -259,7 +259,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when a type and a silo are given' do
-      let(:words) { %w[forks silo nag] }
+      let(:words) { %w[forks @ nag] }
 
       before do
         mock(silo_list).call(nil, forks: true, silos: ['nag']) { 'silo ⑂ nag' }
@@ -330,7 +330,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the dom and a silo match no row' do
-      let(:words) { %w[dom rec silo nag] }
+      let(:words) { %w[dom rec @ nag] }
       let(:listing) { '' }
 
       it 'prints nothing' do
@@ -347,7 +347,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when two different doms and a silo are given' do
-      let(:words) { %w[dom rec dom sun silo nag] }
+      let(:words) { %w[dom rec dom sun @ nag] }
 
       it 'prints nothing' do
         expect { sut.call }.to output('').to_stdout
@@ -379,7 +379,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the silo is a removed silo that is live' do
-      let(:words) { %w[silo otter] }
+      let(:words) { %w[@ otter] }
 
       before do
         stub(registry).removed { ['otter'] }
@@ -409,7 +409,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the registry knows a silo that is not in its roster' do
-      let(:words) { %w[silo otter] }
+      let(:words) { %w[@ otter] }
 
       before { stub(registry).known { ['otter'] } }
 
@@ -420,7 +420,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the registry has no silo but the parked store does' do
-      let(:words) { %w[silo otter] }
+      let(:words) { %w[@ otter] }
 
       before do
         stub(parked).read { { 'otter' => { 'id' => 'a1', 'cwd' => '/x' } } }
@@ -457,7 +457,7 @@ describe Dude::Helpers::Selection do
     end
 
     context 'when the silo is unknown' do
-      let(:words) { %w[silo nope] }
+      let(:words) { %w[@ nope] }
 
       it 'exits 1 naming the silo' do
         expect do
@@ -510,7 +510,7 @@ describe Dude::Helpers::Selection do
       end
 
       context 'when a silo is named' do
-        let(:words) { %w[silo rec.one] }
+        let(:words) { %w[@ rec.one] }
 
         it 'gives the gone row of the silo too' do
           mock(renderer)

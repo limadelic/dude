@@ -117,7 +117,7 @@ describe Dude::Local::Line do
     before { session('pimp') }
 
     it 'prints only the missing line' do
-      expect(line).to eq('No local for pimp: ask silo to add your row.')
+      expect(line).to eq('No local for pimp: ask dude to add your row.')
     end
   end
 

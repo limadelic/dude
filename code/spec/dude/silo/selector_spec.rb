@@ -51,7 +51,7 @@ describe Dude::Silo::Selector do
   end
 
   context 'when a silo is given by its exact name' do
-    let(:filters) { ['silo nag'] }
+    let(:filters) { ['@ nag'] }
 
     it 'keeps the name in the options' do
       expect(sut.options).to eq(silos: ['nag'])
@@ -147,8 +147,8 @@ describe Dude::Silo::Selector do
   end
 
   context 'when the filters come in another order' do
-    let(:filters) { ['silo nag', 'dom rec'] }
-    let(:other) { described_class.new(Dude::Sentence.new(%w[dom rec silo nag]).terms) }
+    let(:filters) { ['@ nag', 'dom rec'] }
+    let(:other) { described_class.new(Dude::Sentence.new(%w[dom rec @ nag]).terms) }
 
     it 'keeps the same options' do
       expect(sut.options).to eq(other.options)

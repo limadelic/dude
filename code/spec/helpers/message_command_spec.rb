@@ -101,10 +101,10 @@ describe Dude::Helpers::MessageCommand do
     end
 
     context 'when the silo is unknown' do
-      let(:words) { %w[silo gecko hi] }
+      let(:words) { %w[@ gecko hi] }
 
       before do
-        stub(targets).call { Dude::Silo::Exact.abort_missing('silo', 'gecko') }
+        stub(targets).call { Dude::Silo::Exact.abort_missing('@', 'gecko') }
       end
 
       it 'prints no set line and sends nothing' do

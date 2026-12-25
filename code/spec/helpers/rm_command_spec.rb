@@ -6,7 +6,7 @@ describe Dude::Helpers::RmCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silo otter rm] }
+  let(:words) { %w[@ otter rm] }
   let(:registry) { Object.new }
   let(:lists) { Object.new }
   let(:retire) { Object.new }
@@ -61,7 +61,7 @@ describe Dude::Helpers::RmCommand do
     end
 
     context 'when rm has a number and no list' do
-      let(:words) { %w[silo otter rm 3] }
+      let(:words) { %w[@ otter rm 3] }
 
       it_behaves_like 'the usage'
     end

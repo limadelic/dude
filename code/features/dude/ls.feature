@@ -33,9 +33,9 @@ Feature: Ls lists the dudes, with their filters
     * the output has no word "silo"
 
   @roster:finches
-  Scenario: An unknown silo name fails as no dude
-    * > dude ls silo gecko
-      | no dude named gecko |
+  Scenario: An unknown name fails as too wide
+    * > dude ls gecko
+      | failed: set too wide |
       | exit 1 |
 
   @roster:finches

@@ -1,10 +1,11 @@
 require_relative 'name'
+require_relative 'sentence'
 require_relative 'silo/paint'
 
 module Dude
   module DefaultName
     ANYWHERE = %w[on -rm]
-    TARGET = ['silo', Name::DEFAULT].freeze
+    TARGET = [Sentence::NAMED, Name::DEFAULT].freeze
 
     def self.words(sentence, words)
       return words unless names?(sentence)

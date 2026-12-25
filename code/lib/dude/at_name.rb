@@ -5,7 +5,7 @@ require_relative 'filters'
 
 module Dude
   class AtName
-    AT = '@'
+    AT = Sentence::NAMED
 
     def initialize(args, commands)
       @args = args
@@ -22,14 +22,14 @@ module Dude
     def head
       first, second, *rest = @words
       return named_first(first, [second, *rest].compact) if at_first?(first)
-      return @args unless name_cmd?(first) && second&.start_with?(AT)
+      return @args unless name_cmd?(first) && at_word?(second)
 
       name = name_of(second)
       name ? [first, name, *rest] : %w[usage]
     end
 
     def name_of(word)
-      return word unless word.start_with?(AT)
+      return word unless at_word?(word)
 
       name = word.delete_prefix(AT)
       name if Name.good?(name)
@@ -59,10 +59,12 @@ module Dude
 
     def named_first(first, rest)
       name = name_of(first)
-      name ? ['silo', name, *rest] : %w[usage]
+      name ? [Sentence::NAMED, name, *rest] : %w[usage]
     end
 
-    def at_first?(word) = word&.start_with?(AT)
+    def at_first?(word) = at_word?(word)
+
+    def at_word?(word) = word&.start_with?(AT) && word.length > 1
 
     def name_cmd?(word)
       Sentence::FILTERS[word] == true || command_word?(word)
@@ -73,9 +75,7 @@ module Dude
     end
 
     def at?(word)
-      return false unless word&.start_with?(AT)
-
-      word.length > 1 && !word.include?('*')
+      at_word?(word) && !word.include?('*')
     end
 
     def new_args
@@ -91,7 +91,7 @@ module Dude
     end
 
     def target(word)
-      return name_of(word) if word.start_with?(AT)
+      return name_of(word) if at_word?(word)
       return word unless refused.include?(word)
 
       abort "failed: #{word} is a command, use @#{word}"
