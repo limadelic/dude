@@ -107,6 +107,12 @@ describe Dude::StatusLine::AnthropicSpendClient do
       expect(sut.fetch[:limit]).to be_nil
     end
 
+    it 'returns no limit when the reply has no extra_usage' do
+      reply('results' => [{ 'metrics' => { 'spend' => 12.5 } }])
+
+      expect(sut.fetch).to eq(spend: 12.5, limit: nil)
+    end
+
     it 'returns a limit of 0 when monthly_limit is 0' do
       reply('extra_usage' => { 'used_credits' => 5000, 'monthly_limit' => 0 })
 

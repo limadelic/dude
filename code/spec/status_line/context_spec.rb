@@ -115,4 +115,22 @@ describe Dude::StatusLine::Context do
       end
     end
   end
+
+  describe 'feature rows' do
+    def shown(pct)
+      described_class.new(pct, pct).to_s
+    end
+
+    it 'shows 0% as empty cells in green' do
+      expect(shown(0)).to eq("\e[32m🧠 ░░░░░░░░░\e[0m")
+    end
+
+    it 'shows 10% as one solid cell in green' do
+      expect(shown(10)).to eq("\e[32m🧠 █░░░░░░░░\e[0m")
+    end
+
+    it 'shows 90% as eight solid cells in red' do
+      expect(shown(90)).to eq("\e[31m🧠 ████████░\e[0m")
+    end
+  end
 end

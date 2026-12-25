@@ -255,5 +255,37 @@ describe Dude::StatusLine::Models do
         expect(result).to include('🎭¹')
       end
     end
+
+    context 'with haiku 50, opus 10 and opus current' do
+      let :counts do
+        { 'haiku' => 50, 'sonnet' => 0, 'opus' => 10 }
+      end
+
+      it 'shows 8 haiku cells and 2 opus cells, opus highlighted' do
+        result = sut.to_s
+        expect(strip(result)).to eq('🐸⁸🎭²')
+        expect(result).to include("\033[42m\033[97m🎭²")
+      end
+    end
+
+    context 'with equal usage and sonnet current' do
+      let :session do
+        {
+          'model' => { 'id' => 'claude-sonnet-4-5' },
+          'transcript_path' => transcript_path,
+          'rate_limits' => {}
+        }
+      end
+
+      let :counts do
+        { 'haiku' => 10, 'sonnet' => 10, 'opus' => 10 }
+      end
+
+      it 'shows 4, 3 and 3 cells, sonnet highlighted' do
+        result = sut.to_s
+        expect(strip(result)).to eq('🐸⁴🎸³🎭³')
+        expect(result).to include("\033[42m\033[97m🎸³")
+      end
+    end
   end
 end

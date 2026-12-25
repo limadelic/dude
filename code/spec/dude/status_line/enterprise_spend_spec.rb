@@ -182,6 +182,14 @@ describe Dude::StatusLine::EnterpriseSpend do
 
       expect(sut_zero.monthly_bar).to eq('🌛 $50.00')
     end
+
+    it 'shows the day spend in dollars when the limit is 0' do
+      sut_zero = described_class.new(
+        50.0, 10.0, time_provider, date_provider, checkpoint, 0
+      )
+
+      expect(sut_zero.daily_bar).to eq('🌞 $10.00')
+    end
   end
 
   describe 'with a monthly limit from the usage reply' do
