@@ -21,15 +21,38 @@ Feature: gem uninstall takes out the dude homes, rows and links it made
     And the sample roster is gone
     And the output says nothing of dude stayed
 
-  Scenario: A dude home with the user's own file goes whole into the printed folder
+  Scenario: A dude home with the user's own file stays and is named
     Given dude is installed
     And a dude named ann is made as dude new makes one
     And the user has notes in the dude home of ann
     And claude lists no agents
     When gem uninstall runs
     Then the gem exits 0
+    And the dude home of ann is still in the sample home
+    And the notes of ann are still in the sample home
+    And the stayed line includes "dudes/ann (has your own text)"
+
+  Scenario: A dude home with an edited local stays and is named
+    Given dude is installed
+    And a dude named ann is made as dude new makes one
+    And the local of ann is edited
+    And claude lists no agents
+    When gem uninstall runs
+    Then the gem exits 0
+    And the dude home of ann is still in the sample home
+    And the stayed line includes "dudes/ann (has your own text)"
+
+  Scenario: One dude goes and one with its own text stays in the same run
+    Given dude is installed
+    And a dude named ann is made as dude new makes one
+    And a dude named bob with notes is made
+    And claude lists no agents
+    When gem uninstall runs
+    Then the gem exits 0
     And the dude home of ann is in the printed folder
-    And the notes of ann are in the printed folder
+    And the dude home of bob is still in the sample home
+    And the sample roster still has the rows of ann and bob
+    And the stayed line includes "dudes/bob (has your own text)"
 
   Scenario: A link in dom to another place stays
     Given dude is installed

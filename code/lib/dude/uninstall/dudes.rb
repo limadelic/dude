@@ -4,6 +4,7 @@ require_relative 'git_check'
 require_relative 'links'
 require_relative 'live'
 require_relative 'mover'
+require_relative 'own_text'
 require_relative 'job_orders'
 require_relative 'leftover'
 require_relative 'real_path'
@@ -88,16 +89,17 @@ module Dude
       end
 
       def stay_reason(name, row, home)
-        shape_reason(name, home) || state_reason(name, row, home) ||
+        shape_reason(name, row, home) || state_reason(name, row, home) ||
           (GitCheck::REASON if GitCheck.new.tracked?(home))
       end
 
-      def shape_reason(name, home)
+      def shape_reason(name, row, home)
         return 'no home in the roster' if home.empty?
         return 'not a .claude/dudes home' unless dudes_home?(name, home)
         return 'a link, not a folder' if File.symlink?(home)
+        return 'not a folder' unless File.directory?(home)
 
-        'not a folder' unless File.directory?(home)
+        'has your own text' unless OwnText.new(home, name, row['dom']).dude?
       end
 
       def state_reason(name, row, home)

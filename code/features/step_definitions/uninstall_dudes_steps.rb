@@ -83,9 +83,38 @@ Then('the dude home of ann is in the printed folder') do
   raise 'the dude home is still in the sample home' if File.exist?(ann_home)
 end
 
-Then('the notes of ann are in the printed folder') do
-  notes = File.join(printed_folder, 'dudes/ann/notes.txt')
+Then('the notes of ann are still in the sample home') do
+  notes = File.join(ann_home, 'notes.txt')
   raise "no #{notes}" unless File.read(notes) == "mine\n"
+end
+
+Given('the local of ann is edited') do
+  write_claude_file('dudes/ann/CLAUDE.local.md', "# ann\nmine\n")
+end
+
+Given('a dude named bob with notes is made') do
+  write_claude_file('dudes/bob/CLAUDE.md', "You are bob.\n")
+  write_claude_file('dudes/bob/CLAUDE.local.md', "# bob\n")
+  write_claude_file('dudes/bob/notes.txt', "mine\n")
+  silos = JSON.parse(File.read(roster_path)).fetch('silos')
+  write_roster(
+    silos.merge(
+      'bob' => {
+        'id' => 'sess-bob', 'type' => 'solo',
+        'home' => claude_file('dudes/bob')
+      }
+    )
+  )
+end
+
+Then('the dude home of bob is still in the sample home') do
+  claude = claude_file('dudes/bob/CLAUDE.md')
+  raise 'home of bob is gone' unless File.file?(claude)
+end
+
+Then('the sample roster still has the rows of ann and bob') do
+  silos = JSON.parse(File.read(roster_path)).fetch('silos')
+  raise "rows are #{silos.keys}" unless silos.keys.sort == %w[ann bob]
 end
 
 Then('the dom link to ann is in the printed folder') do
@@ -143,7 +172,9 @@ end
 
 Given('a dude named ann and a running dude named bob are made') do
   write_claude_file('dudes/ann/CLAUDE.md', "You are ann.\n")
+  write_claude_file('dudes/ann/CLAUDE.local.md', "# ann\n")
   write_claude_file('dudes/bob/CLAUDE.md', "You are bob.\n")
+  write_claude_file('dudes/bob/CLAUDE.local.md', "# bob\n")
   write_roster(
     'ann' => { 'id' => 'sess-ann', 'type' => 'solo', 'home' => ann_home },
     'bob' => {

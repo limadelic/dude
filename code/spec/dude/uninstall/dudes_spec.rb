@@ -19,6 +19,7 @@ describe Dude::Uninstall::Dudes do
     File.join(@home, 'dudes', name).tap do |path|
       FileUtils.mkdir_p(path)
       File.write(File.join(path, 'CLAUDE.md'), "You are #{name}.\n")
+      File.write(File.join(path, 'CLAUDE.local.md'), "# #{name}\n")
     end
   end
 
@@ -50,12 +51,19 @@ describe Dude::Uninstall::Dudes do
     expect(File.exist?(File.join(@home, 'dude/roster.json'))).to be false
   end
 
-  it 'moves a dude home whole, with the user files in it' do
+  it 'keeps a dude home with the user files in it and names it' do
     path = home('ann')
     File.write(File.join(path, 'notes.txt'), 'mine')
     roster('ann' => { 'home' => path })
-    run_dudes
-    expect(File.read(File.join(@folder, 'dudes/ann/notes.txt'))).to eq 'mine'
+    expect(run_dudes).to include("#{path} (has your own text)")
+    expect(File.read(File.join(path, 'notes.txt'))).to eq 'mine'
+  end
+
+  it 'keeps a dude home with an edited local and names it' do
+    path = home('ann')
+    File.write(File.join(path, 'CLAUDE.local.md'), "# ann\nmine\n")
+    roster('ann' => { 'home' => path })
+    expect(run_dudes).to include("#{path} (has your own text)")
   end
 
   it 'keeps a dude that runs now, its row and the roster' do

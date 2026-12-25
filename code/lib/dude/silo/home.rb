@@ -15,10 +15,14 @@ module Dude
         Homes.existing(@folder, @name)
       end
 
+      def self.files(name, dom)
+        who = dom ? "You are #{name}, a solo of #{dom}." : "You are #{name}."
+        { 'CLAUDE.md' => "#{who}\n", 'CLAUDE.local.md' => "# #{name}\n" }
+      end
+
       def make
         FileUtils.mkdir_p(path)
-        write('CLAUDE.md', "#{who}\n")
-        write('CLAUDE.local.md', "# #{@name}\n")
+        Home.files(@name, @dom).each { write(_1, _2) }
       end
 
       def discard
@@ -31,12 +35,6 @@ module Dude
       def parent = File.dirname(path)
 
       private
-
-      def who
-        return "You are #{@name}." unless @dom
-
-        "You are #{@name}, a solo of #{@dom}."
-      end
 
       def write(file, text)
         File.write(File.join(path, file), text)
