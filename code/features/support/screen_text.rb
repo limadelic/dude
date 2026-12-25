@@ -1,13 +1,30 @@
+require 'fileutils'
 require 'open3'
+require_relative 'gem_sandbox'
 
 module ScreenText
-  def capture(*command)
-    @screen, errors, status = Open3.capture3(
-      { 'HOME' => @home, 'CLAUDE_CODE_SESSION_ID' => @session_id },
-      *command, chdir: @folder || Dir.pwd
-    )
+  GEM_PATH = GemSandbox.answers({}).to_h['GEM_PATH'].to_s
+
+  def capture(*command, input: '')
+    options = { chdir: @folder || lane, stdin_data: input }
+    @screen, errors, status = Open3.capture3(command_env, *command, **options)
     @output = @screen + errors
     @status = status.exitstatus
+  end
+
+  def command_env
+    vars = {
+      'HOME' => @home,
+      'CLAUDE_CODE_SESSION_ID' => @session_id,
+      'GEM_PATH' => GEM_PATH
+    }
+    unbundled.merge(vars)
+  end
+
+  def unbundled = ENV.keys.grep(/\A(BUNDLE|RUBY)/).to_h { [_1, nil] }
+
+  def lane
+    File.join(@home, 'lane').tap { FileUtils.mkdir_p(_1) }
   end
 
   def screen_text(text)

@@ -21,7 +21,7 @@ module PtyRun
   end
 
   def pty_spawn(args, answer, output)
-    command = "cd #{Shellwords.escape(@folder || Dir.pwd)} && dude #{args}"
+    command = "cd #{Shellwords.escape(@folder || lane)} && dude #{args}"
     env = { 'HOME' => @home, 'CLAUDE_CODE_SESSION_ID' => @session_id }
     reader, writer, pid = PTY.spawn(env, 'zsh', '-dlic', command)
     pty_read(reader, writer, output, REPLIES[answer].to_s)

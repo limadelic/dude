@@ -20,7 +20,8 @@ module ClaudeStubHelpers
   include SecurityStub
 
   def write_claude_stub(name)
-    write_bin('all.json', fixture_json(name, 'agents').gsub('$HOME', @home))
+    agents = fixture_json(name, 'agents') || '[]'
+    write_bin('all.json', agents.gsub('$HOME', @home))
     live = fixture_json(name, 'live') || '[]'
     write_bin('live.json', live.gsub('$HOME', @home))
     write_scripts

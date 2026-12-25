@@ -1,0 +1,11 @@
+{
+  "theme": "dark",
+  "statusLine": {
+    "type": "command",
+    "command": "$DUDE status_line",
+    "padding": 0
+  },
+  "env": {
+    "CLAUDE_X": "1"
+  }
+}

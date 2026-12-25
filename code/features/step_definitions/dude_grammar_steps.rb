@@ -59,11 +59,6 @@ Given(/^in the folder "([^"]+)"$/) do |name|
   enter_folder(name)
 end
 
-When(/^> dude (.+)$/) do |args, *rest|
-  dude_run(args)
-  screen_check(rest.first) if rest.first
-end
-
 When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
   raise 'no @roster tag: refusing to run on the real home' unless @home
 

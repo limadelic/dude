@@ -1,5 +1,7 @@
 require_relative 'claude_stub_helpers'
+require_relative 'command_run'
 require_relative 'paint_check'
+require_relative 'tag_files'
 require 'fileutils'
 require 'rbconfig'
 require 'timeout'
@@ -13,8 +15,11 @@ module DudeGrammar
   NEGATIVE = /\A\((.+)\)\z/
   STRUCK = /\A~(.+)\z/
   UNSTRUCK = /\A\(~(.+)\)\z/
+  NO_ROSTER = 'none'
   include PaintCheck
   include ClaudeStubHelpers
+  include CommandRun
+  include TagFiles
 
   def roster_setup(name)
     @home = Dir.mktmpdir('home', DudeGrammar.run_root)
@@ -40,12 +45,6 @@ module DudeGrammar
     dirs = ENV.fetch('PATH').split(':')
     dirs = dirs.reject { |dir| File.exist?(File.join(dir, 'claude')) }
     write_zshrc([File.join(ROOT, 'bin'), *dirs])
-  end
-
-  def dude_run(args)
-    raise 'no @roster tag: refusing to run on the real home' unless @home
-
-    Timeout.timeout(@time_limit) { capture('zsh', '-lic', "dude #{args}") }
   end
 
   def screen_check(table)
@@ -117,8 +116,11 @@ module DudeGrammar
 end
 
 Before do |scenario|
-  name = scenario.tags.map { |tag| roster_of(tag.name) }.compact.first
-  roster_setup(name) if name
+  name = scenario.tags.map { |tag| roster_of(tag.name) }.compact.last
+  roster = name || DudeGrammar::NO_ROSTER
+  roster_setup(roster) if name || tag_kinds(scenario).any?
+  @old_rows = old_rows?(scenario.location.file)
+  tag_files(scenario)
 end
 
 def roster_of(tag)

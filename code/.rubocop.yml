@@ -33,8 +33,6 @@ Dude/StepList:
   Steps:
     - keyword: When
       pattern: '^> (.+)$'
-    - keyword: Given
-      pattern: '^I am (.+)$'
 
 Metrics/BlockLength:
   Enabled: false
