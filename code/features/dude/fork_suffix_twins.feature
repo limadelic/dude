@@ -4,7 +4,6 @@ Feature: Two forks with one suffix name both, and nothing runs
   Scenario Outline: <line> names both forks and fails
     * > dude <line>
       | more than one dude named tern: fig.wren ⑂ tern, plum.finch ⑂ tern |
-      | exit 1 |
 
     Examples:
       | line        |

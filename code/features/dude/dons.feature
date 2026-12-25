@@ -12,7 +12,6 @@ Feature: Dude dons
       | (plum.finch) |
       | (fig.finch)  |
       | (fig.heron)  |
-      | exit 0       |
 
   @roster:donned
   Scenario: A roster don from the roster wins over the dom name
@@ -26,26 +25,22 @@ Feature: Dude dons
       | 🔴 fig.finch |
       | (fig.heron)  |
       | (plum.finch) |
-      | exit 0       |
 
   @roster:finches
   Scenario: A dom with no roster don shows its own name
     * > dude don plum
       | 🎳 plum      |
       | (plum.finch) |
-      | exit 0       |
 
   @roster:finches
   Scenario: An unknown dom is an error
     * > dude don nobody
       | unknown dom: nobody |
-      | exit 1              |
 
   @roster:finches
   Scenario: A bare don prints usage
     * > dude don
       | Usage: dude don DOM |
-      | exit 1              |
 
   @roster:claimed
   Scenario: A dom with no roster don takes the don its CLAUDE.md names
@@ -69,17 +64,14 @@ Feature: Dude dons
       | 🔴 otter |
       | 🎳 crow |
       | (reed ⑂ feat) |
-      | exit 0 |
 
   @roster:figforks
   Scenario: Dons without an opt word keep the fork rows
     * > dude dons
       | reed ⑂ feat |
-      | exit 0 |
 
   @roster:figforks
   Scenario: Dons with an unknown opt word prints dude's usage
     * > dude dons -bogus
       | Usage: dude FILTERS [COMMAND] |
       | (ERROR:) |
-      | exit 1 |

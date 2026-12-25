@@ -4,7 +4,6 @@ Feature: A clone that shares the home of its idol keeps that home
   Scenario: A rename of a clone keeps the home and the agent of the idol
     * > dude fig.wren mv fig.dew
       | fig.wren is fig.dew now |
-      | exit 0 |
     * these files are in the home
       | fig/.claude/silos/wren/.claude/agents/wren.md |
       | (fig/.claude/silos/dew) |

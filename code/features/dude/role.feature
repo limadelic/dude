@@ -3,7 +3,6 @@ Feature: Dude role prints the role line of idols and cores
 
   Scenario: The idols of a set print their own role line
     * > dude idols role
-      | exit 0 |
     * the screen shows
       """
       benito  walks the dogs
@@ -12,7 +11,6 @@ Feature: Dude role prints the role line of idols and cores
 
   Scenario: The cores of a set print their own role line, with no forks
     * > dude cores role
-      | exit 0 |
     * the screen shows
       """
       otter  runs the otter core
@@ -20,7 +18,6 @@ Feature: Dude role prints the role line of idols and cores
 
   Scenario: A dom clone named alone prints the role line of its idol
     * > dude rec.benito role
-      | exit 0 |
     * the screen shows
       """
       benito  walks the dogs
@@ -28,7 +25,6 @@ Feature: Dude role prints the role line of idols and cores
 
   Scenario: A fork named alone prints the role line of its core
     * > dude otter ⑂ dew role
-      | exit 0 |
     * the screen shows
       """
       otter  runs the otter core

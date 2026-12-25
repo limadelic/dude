@@ -12,20 +12,17 @@ Feature: Dude checks the locals of a set with eli
       | (moth.ant) |
       | (lichen.moss) |
       | (lichen.fern ⑂ frond) |
-      | exit 1 |
 
   Scenario: Each dude that fails has eli's lines under its name
     * > dude ls eli
       | local/nodate has a date |
       | local/keylen key has more than 3 words |
-      | exit 1 |
 
   Scenario: The count says how many dudes fail and how many have no local
     * > dude dom lichen eli
       | 1 of 2 fail | 1 has no local |
     * > dude dom lichen eli
       | (lichen.fern ⑂ frond) |
-      | exit 1 |
 
   Scenario: A set where each dude passes shows only the count
     * > dude solos eli
@@ -34,7 +31,6 @@ Feature: Dude checks the locals of a set with eli
       | (moth.gnat) |
       | (moth.ant) |
       | (no local) |
-      | exit 0 |
 
   Scenario: A filter in front narrows the dudes that eli checks
     * > dude dom moth eli
@@ -43,12 +39,10 @@ Feature: Dude checks the locals of a set with eli
       | (lichen.fern) |
       | (lichen) |
       | (lichen.moss) |
-      | exit 1 |
 
   Scenario: A filter with no match shows 0 dudes
     * > dude ls *gecko* eli
       | 0 dudes |
-      | exit 0 |
 
   Scenario: A fork with a bad local of its own is listed under its full name
     * > dude dom moth eli

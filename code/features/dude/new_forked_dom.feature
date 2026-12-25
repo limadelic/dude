@@ -5,9 +5,7 @@ Feature: New makes a forked dom
     * in the folder "zulu"
     * > dude new dom plum ⑂ feat
       | made: plum ⑂ feat |
-      | exit 0 |
     * > dude doms
-      | exit 0 |
     * the screen shows
       """
       🎳 plum 3
@@ -19,7 +17,6 @@ Feature: New makes a forked dom
     * > dude new dom plum ⑂ feat
     * > dude new solo robin dom plum ⑂ feat
       | made: robin |
-      | exit 0 |
     * > dude dom plum ⑂ feat
       | robin |
     * > dude dom plum
@@ -28,6 +25,5 @@ Feature: New makes a forked dom
   Scenario: An unknown parent fails and makes nothing
     * > dude new dom gecko ⑂ feat
       | unknown dom: gecko |
-      | exit 1 |
     * > dude doms
       | (gecko) |

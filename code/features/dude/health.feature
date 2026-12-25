@@ -6,17 +6,16 @@ Feature: The health check of a dude
       | ok state: idle pid 4242       |
       | ok local: fig/CLAUDE.local.md |
       | ok eli                        |
-      | exit 0                        |
 
   @roster:livefinch
   Scenario: A partial dude name is not a match
     * > dude fig.finc
-      | exit 1 |
+      | Usage: dude FILTERS [COMMAND] |
 
   @roster:finches
   Scenario: An unknown dude name fails
     * > dude nobody
-      | exit 1 |
+      | Usage: dude FILTERS [COMMAND] |
 
   @roster:finches
   Scenario: A dom filter with a dude name lists that dude

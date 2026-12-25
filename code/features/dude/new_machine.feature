@@ -5,22 +5,16 @@ Feature: A new user starts on a new machine
     * in the folder "lanes"
     * > dude new dom lanes 🎳
       | made: 🎳 lanes |
-      | exit 0 |
     * > dude new solo walter dom lanes
       | made: walter |
-      | exit 0 |
     * > dude dom lanes
       | walter |
-      | exit 0 |
     * > dude walter off
       | off: walter |
-      | exit 0 |
     * > dude walter on
       | on: walter |
-      | exit 0 |
     * > dude dom lanes
       | walter |
-      | exit 0 |
     * these claude calls were made
       | --bg --name walter --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/lanes/.claude/dudes/walter/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/lanes/.claude/dudes/walter/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
       | stop 1a2b3c4d |

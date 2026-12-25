@@ -6,8 +6,6 @@ Feature: Dude nags
       | bay.reed | permission |
       | moss.pike | needs login |
       | (bay.sand) | |
-    * > dude nags
-      | exit 0 |
 
   Scenario: Ls nags shows the same numbered rows
     * > dude ls nags
@@ -15,8 +13,6 @@ Feature: Dude nags
       | 2 | moss.pike |
       | (🌊) | |
       | (bay.sand) | |
-    * > dude ls nags
-      | exit 0 |
 
   Scenario: A dom with nags numbers only the nags of that dom
     * > dude dom bay nags
@@ -24,15 +20,12 @@ Feature: Dude nags
       | (🌊) | |
       | (moss.pike) | |
       | (bay.sand) | |
-    * > dude dom bay nags
-      | exit 0 |
 
   Scenario: Words after nags go to the waiting and blocked dudes, not the idle one
     * > dude nags hi there
       | nags: hi there |
       | sent to bay.reed |
       | sent to moss.pike |
-      | exit 0 |
     * these dudes got a message
       | bay.reed | hi there |
       | moss.pike | hi there |

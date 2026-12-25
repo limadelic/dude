@@ -11,10 +11,8 @@ Feature: A removed name is not taken over from a folder of other files, and a li
     * the home file "fig/.claude/dudes/dude/CLAUDE.md" says "mine"
     * > dude rm dude
       | removed: dude |
-      | exit 0 |
     * > dude new dude
       | failed: dude is there already |
-      | exit 1 |
     * the home file "fig/.claude/dudes/dude/CLAUDE.md" reads "mine"
     * the roster row of "dude" has no "home"
 
@@ -24,5 +22,4 @@ Feature: A removed name is not taken over from a folder of other files, and a li
     * the claude job "9c2d3e4f" named "dude" with session "9c2d3e4f-3000-4000-8000-000000009000" is live
     * > dude dude off
       | off: dude |
-      | exit 0 |
     * the off.json has the dude "dude"

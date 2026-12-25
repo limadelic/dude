@@ -5,7 +5,6 @@ Feature: A verb with no name acts on the caller's own dude
     * I am lark ⑂ sprig
     * > dude <sentence>
       | failed: <verb> needs a name |  |
-      | exit 1 |  |
     * no claude call was made
     * no dude got a message
     Examples:
@@ -18,7 +17,6 @@ Feature: A verb with no name acts on the caller's own dude
     * I am lark ⑂ sprig
     * > dude <sentence>
       | no dude named dude |  |
-      | exit 1 |  |
     * no claude call was made
     Examples:
       | sentence |

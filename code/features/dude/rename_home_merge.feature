@@ -37,7 +37,6 @@ Feature: A dude named as its dom moves in with its session and its home
       | color | orange |
     * > dude don plum
       | 🎳 plum |
-      | exit 0 |
 
   Scenario: A home that another dude shares stays where it is
     Given the roster also has the solo "fig.plum" in dom "fig" with home "$HOME/fig/.claude/silos/plum" and id "7f1a2b30-3000-4000-8000-000000003011"

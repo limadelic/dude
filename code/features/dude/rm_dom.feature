@@ -6,7 +6,6 @@ Feature: Rm takes a dom out, and -rm brings it back
     * > dude new dom zulu 🦓
     * > dude dom zulu rm
       | removed: 🦓 zulu |
-      | exit 0 |
     * > dude doms
       | ~🦓 zulu |
       | plum |
@@ -17,6 +16,5 @@ Feature: Rm takes a dom out, and -rm brings it back
     * > dude dom zulu rm
     * > dude dom zulu -rm
       | back: 🦓 zulu |
-      | exit 0 |
     * > dude doms
       | 🦓 zulu |

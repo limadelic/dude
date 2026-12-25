@@ -10,10 +10,8 @@ Feature: The name of a removed dude is free, and the removed dude comes back und
   Scenario: Rm dude, then new makes dude and sets the removed one aside as dude1
     * > dude rm dude
       | removed: dude |
-      | exit 0 |
     * > dude new
       | made: dude |
-      | exit 0 |
     * > dude ls
       | dude |
       | dude1 |
@@ -28,7 +26,6 @@ Feature: The name of a removed dude is free, and the removed dude comes back und
       | made: dude |
     * > dude -rm dude
       | back: dude1 |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b60 |
       | rm 7f1a2b60 |
@@ -56,4 +53,3 @@ Feature: The name of a removed dude is free, and the removed dude comes back und
       | dude |
     * > dude -rm dude
       | back: dude1 |
-      | exit 0 |

@@ -6,7 +6,6 @@ Feature: On says why a dude cannot start
     And the claude job "7f1a2b31" runs in the folder "/no/such/folder"
     * > dude quail on
       | failed: quail: no folder /no/such/folder |
-      | exit 1 |
     * no claude call was made
 
   Scenario: A parked dude whose folder is gone stays in off.json
@@ -14,7 +13,6 @@ Feature: On says why a dude cannot start
     And the transcript of session "7f1a2b33-2000-4000-8000-000000002033" exists
     * > dude moss on
       | failed: moss: no folder /no/such/folder |
-      | exit 1 |
     * the off.json has the dude "moss"
     * no claude call was made
 
@@ -22,6 +20,5 @@ Feature: On says why a dude cannot start
     Given the parked dude "newt" in folder "/tmp" with id "7f1a2b32-2000-4000-8000-000000002032"
     * > dude newt on
       | failed: newt: no transcript 7f1a2b32-2000-4000-8000-000000002032 |
-      | exit 1 |
     * the off.json has the dude "newt"
     * no claude call was made

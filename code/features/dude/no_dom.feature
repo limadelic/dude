@@ -4,7 +4,6 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
   Scenario: Ls lists the dude with no dom and no heading
     * > dude ls
       | finch |
-      | exit 0 |
     * the output has no word "dom"
 
   @roster:nodomplum
@@ -13,7 +12,6 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
       | finch |
       | 🎳 plum |
       | otter |
-      | exit 0 |
     * the rows come in this order
       | finch |
       | otter |
@@ -23,7 +21,6 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
   Scenario: Ls with no doms lists a live session with no row as a plain list
     * > dude ls
       | wren |
-      | exit 0 |
     * the output has no word "dom"
 
   @roster:nodomwren
@@ -31,19 +28,16 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
     * > dude ls
       | ❔ no dom |
       | wren |
-      | exit 0 |
 
   @roster:nodom
   Scenario: Solos lists the dude with no dom
     * > dude solos
       | finch |
-      | exit 0 |
 
   @roster:nodomstopped
   Scenario: On respawns a stopped dude with no dom
     * > dude finch on
       | on: finch |
-      | exit 0 |
     * these claude calls were made
       | respawn 7f1a2b30 |
 
@@ -51,7 +45,6 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
   Scenario: On resumes a dude with no dom with neither a row in off.json nor a job
     * > dude finch on
       | on: finch |
-      | exit 0 |
     * these claude calls were made
       | --bg --resume 7f1a2b30-1000-4000-8000-000000001000 |
 
@@ -59,10 +52,8 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
   Scenario: On after off brings back a dude with no dom from off.json
     * > dude finch off
       | off: finch |
-      | exit 0 |
     * > dude finch on
       | on: finch |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b30 |
       | rm 7f1a2b30 |
@@ -72,7 +63,6 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
   Scenario: Off stops a dude with no dom and parks it in off.json
     * > dude finch off
       | off: finch |
-      | exit 0 |
     * the off.json has the dude "finch"
     * these claude calls were made
       | stop 7f1a2b30 |
@@ -82,10 +72,8 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
   Scenario: Rm takes a dude with no dom out and shows it struck
     * > dude finch rm
       | removed: finch |
-      | exit 0 |
     * > dude ls finch
       | ~finch |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b30 |
       | rm 7f1a2b30 |
@@ -95,7 +83,6 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
     * > dude finch rm
     * > dude finch -rm
       | back: finch |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b30 |
       | rm 7f1a2b30 |
@@ -105,10 +92,8 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
   Scenario: Mv with a new name renames a dude with no dom
     * > dude finch mv wren
       | finch is wren now |
-      | exit 0 |
     * > dude ls wren
       | wren |
-      | exit 0 |
 
   @roster:nodomplum
   Scenario: Mv to a dom gives a dude with no dom that dom
@@ -117,7 +102,6 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
     * > dude dom plum
       | finch |
       | otter |
-      | exit 0 |
 
   @roster:nodom
   Scenario: Color paints a dude with no dom

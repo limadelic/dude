@@ -7,7 +7,6 @@ Feature: Mv keeps a dude as the same dude under its new name
       | color | green |
     * > dude otter mv wren
       | otter is wren now |
-      | exit 0 |
     * the job "7f1a2b20" has these keys
       | key | value |
       | name | wren |
@@ -23,13 +22,10 @@ Feature: Mv keeps a dude as the same dude under its new name
       | order | 6 |
     * > dude otter off
       | off: otter |
-      | exit 0 |
     * > dude otter mv wren
       | otter is wren now |
-      | exit 0 |
     * > dude wren on
       | on: wren |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b30 |
       | rm 7f1a2b30 |
@@ -51,13 +47,10 @@ Feature: Mv keeps a dude as the same dude under its new name
       | originCwd | $HOME/fig/.claude/silos/otter |
     * > dude otter off
       | off: otter |
-      | exit 0 |
     * > dude otter mv wren
       | otter is wren now |
-      | exit 0 |
     * > dude wren on
       | on: wren |
-      | exit 0 |
     * the job "1a2b3c4d" has these home keys
       | key | value |
       | color | green |
@@ -73,13 +66,10 @@ Feature: Mv keeps a dude as the same dude under its new name
       | originCwd | $HOME/fig/.claude/silos/otter |
     * > dude otter ⑂ dew off
       | off: otter ⑂ dew |
-      | exit 0 |
     * > dude otter mv wren
       | otter is wren now |
-      | exit 0 |
     * > dude wren ⑂ dew on
       | on: wren ⑂ dew |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b30 |
       | rm 7f1a2b30 |

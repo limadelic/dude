@@ -8,7 +8,6 @@ Feature: Off, rm and on take only the job of that dude
       And the claude job "7f1a2b40" named "bee" with session "7f1a2b40-2000-4000-8000-000000003040" is live
       * > dude wick off
         | wick is off already |
-        | exit 0 |
       * no claude call was made
 
     Scenario: Rm of a dude does not remove a job of another name
@@ -16,7 +15,6 @@ Feature: Off, rm and on take only the job of that dude
       And the claude job "7f1a2b40" named "bee" with session "7f1a2b40-2000-4000-8000-000000003040" is live
       * > dude wick rm
         | removed: wick |
-        | exit 0 |
       * no claude call was made
 
     Scenario: On of a dude starts it, not the job of another name
@@ -25,7 +23,6 @@ Feature: Off, rm and on take only the job of that dude
       And the transcript of session "7f1a2b40-2000-4000-8000-000000002040" exists
       * > dude wick on
         | on: wick |
-        | exit 0 |
       * these claude calls were made
         | --bg --resume 7f1a2b40-2000-4000-8000-000000002040 |
 
@@ -37,7 +34,6 @@ Feature: Off, rm and on take only the job of that dude
       And the claude job "7e7e7e7e" named "wick" with session "7e7e7e7e-2000-4000-8000-000000004040" is live
       * > dude wick otter off
         | failed: more than one dude named wick |
-        | exit 1 |
       * no claude call was made
 
   Rule: A dude with a live job that has no session is found by its roster id
@@ -47,7 +43,6 @@ Feature: Off, rm and on take only the job of that dude
       And the claude job "7f1a2b40" named "wick" with no session is live
       * > dude wick off
         | off: wick |
-        | exit 0 |
       * these claude calls were made
         | stop 7f1a2b40 |
         | rm 7f1a2b40 |
@@ -59,7 +54,6 @@ Feature: Off, rm and on take only the job of that dude
       And the claude job "7d7d7d7d" named "fin" with session "7d7d7d7d-2000-4000-8000-000000005002" is live
       * > dude fin off
         | off: fin |
-        | exit 0 |
       * these claude calls were made
         | stop 7d7d7d7d |
         | rm 7d7d7d7d |

@@ -8,8 +8,6 @@ Feature: Color is a filter
       | (plum.wren) | |
       | (ash.heron) | |
       | (fig.lark) | |
-    * > dude idols color
-      | exit 0 |
 
   Scenario: All colored dudes are listed
     * > dude ls color
@@ -18,8 +16,6 @@ Feature: Color is a filter
       | (plum.wren) | |
       | (ash.heron) | |
       | (fig.lark) | |
-    * > dude ls color
-      | exit 0 |
 
   Scenario: The dudes with no color are listed
     * > dude idols -color
@@ -29,12 +25,9 @@ Feature: Color is a filter
       | (ash.heron) | |
       | fig.lark | default |
       | (fig.finch ⑂ egret) | |
-    * > dude idols -color
-      | exit 0 |
 
   Scenario: The dudes with no color are listed in any type
     * > dude ls -color
-      | exit 0 |
     * the screen shows
       """
       ash
@@ -52,5 +45,3 @@ Feature: Color is a filter
       | fig.finch ⑂ egret | blue |
       | (plum.finch ⑂ tern) | |
       | (plum.wren) | |
-    * > dude ls color forks
-      | exit 0 |

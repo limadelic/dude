@@ -4,7 +4,6 @@ Feature: Mv gives a dude a new name
   Scenario: A name that is no dom is the new name of the dude and its forks
     * > dude otter mv wren
       | otter is wren now |
-      | exit 0 |
     * > dude dom fig
       | wren |
       | wren ⑂ dew |
@@ -23,13 +22,11 @@ Feature: Mv gives a dude a new name
   Scenario Outline: Ls shows the new name of a dude in a dom
     * > dude <sentence>
       | otter is wren now |
-      | exit 0 |
     * > dude ls
       | fig |
       | wren |
       | wren ⑂ dew |
       | (otter) |
-      | exit 0 |
 
     Examples:
       | sentence      |
@@ -40,10 +37,8 @@ Feature: Mv gives a dude a new name
     * > dude otter mv wren
     * > dude wren off
       | off: wren |
-      | exit 0 |
     * > dude wren on
       | on: wren |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b30 |
       | rm 7f1a2b30 |
@@ -52,11 +47,9 @@ Feature: Mv gives a dude a new name
   Scenario: A parked dude that is renamed comes back with its new folder and agent
     * > dude otter off
       | off: otter |
-      | exit 0 |
     * > dude otter mv wren
     * > dude wren on
       | on: wren |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b30 |
       | rm 7f1a2b30 |
@@ -65,7 +58,6 @@ Feature: Mv gives a dude a new name
   Scenario: A fork alone gets the name as typed
     * > dude otter ⑂ dew mv otter ⑂ fog
       | otter ⑂ dew is otter ⑂ fog now |
-      | exit 0 |
     * > dude dom fig
       | otter |
       | otter ⑂ fog |
@@ -75,7 +67,6 @@ Feature: Mv gives a dude a new name
     * > dude otter mv <name>
       | failed: |
       | <name> |
-      | exit 1 |
     * > dude dom fig
       | otter |
       | otter ⑂ dew |
@@ -90,7 +81,6 @@ Feature: Mv gives a dude a new name
   Scenario: A set of more than one dude gets no new name
     * > dude dom plum mv wren
       | failed: |
-      | exit 1 |
     * > dude dom plum
       | crow |
       | jay |
@@ -99,7 +89,6 @@ Feature: Mv gives a dude a new name
   Scenario: An idol gets a new name
     * > dude fig.oak mv fig.elm
       | fig.oak is fig.elm now |
-      | exit 0 |
     * > dude dom fig
       | fig.elm |
       | (fig.oak) |

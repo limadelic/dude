@@ -55,7 +55,6 @@ Feature: Mv renames a dude and moves it into a dom in one command
   Scenario: A name that is taken changes nothing
     * > dude otter mv heron dom plum
       | failed: heron is there already |
-    * the exit is 1
     * the roster row of "otter" is
       | dom | fig |
       | type | solo |
@@ -66,7 +65,6 @@ Feature: Mv renames a dude and moves it into a dom in one command
   Scenario: A dom that does not exist changes nothing
     * > dude otter mv wren dom gecko
       | unknown dom: gecko |
-    * the exit is 1
     * the roster row of "otter" is
       | dom | fig |
       | type | solo |

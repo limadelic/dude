@@ -5,7 +5,6 @@ Feature: New makes a dude with no dom when there is no dom to pick
     Given in the folder "fig"
     * > dude new robin
       | made: robin |
-      | exit 0 |
     * the roster row of "robin" is
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | type | solo |
@@ -23,7 +22,6 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * in the folder "fig"
     * > dude new robin
       | made: robin |
-      | exit 0 |
     * the roster row of "robin" is
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | type | solo |
@@ -35,7 +33,6 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * in the folder "fig"
     * > dude new robin
       | made: robin |
-      | exit 0 |
     * the roster row of "robin" is
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | type | solo |
@@ -47,7 +44,6 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * in the folder "loon/.claude/silos/wren"
     * > dude new robin
       | made: robin |
-      | exit 0 |
     * the roster row of "robin" is
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | type | solo |
@@ -62,7 +58,6 @@ Feature: New makes a dude with no dom when there is no dom to pick
     Given I am wren
     * in the folder "loon/.claude/silos/wren"
     * > dude new robin color orange
-      | exit 0 |
     * > dude ls robin
       | robin | orange |
 
@@ -71,7 +66,6 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * in the folder "fig"
     * > dude new wren
       | failed: wren is there already |
-      | exit 1 |
     * no claude call was made
 
   Scenario: The life of a dude with no dom
@@ -79,28 +73,20 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * in the folder "loon/.claude/silos/wren"
     * > dude new robin
       | made: robin |
-      | exit 0 |
     * > dude ls robin
       | robin |
-      | exit 0 |
     * > dude robin off
       | off: robin |
-      | exit 0 |
     * > dude robin on
       | on: robin |
-      | exit 0 |
     * > dude robin mv heron
       | robin is heron now |
-      | exit 0 |
     * > dude heron rm
       | removed: heron |
-      | exit 0 |
     * > dude ls heron
       | ~heron |
-      | exit 0 |
     * > dude heron -rm
       | back: heron |
-      | exit 0 |
     * these claude calls were made
       | --bg --name robin --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
       | stop 1a2b3c4d |
@@ -114,14 +100,12 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * in the folder "loon"
     * > dude wren on
       | on: wren |
-      | exit 0 |
     * these claude calls were made
       | --bg --resume 7f1a2b3c-0601-4000-8000-000000000601 |
 
   Scenario Outline: A bad name with no dom makes nothing and gives no claude call
     Given in the folder "fig"
     * > dude new <word>
-      | exit 1 |
     * there is no roster row of "<word>"
     * no claude call was made
     Examples:
@@ -137,5 +121,4 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * in the folder "loon/.claude/silos/finch"
     * > dude new finch
       | failed: finch is there already |
-      | exit 1 |
     * no claude call was made

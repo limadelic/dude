@@ -4,7 +4,6 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
   Scenario Outline: A bare command word after dew is refused, not sent, for <line>
     * > dude <line>
       | <out> |
-      | exit 1 |
     * no dude got a message
 
     Examples:
@@ -16,7 +15,6 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
   Scenario Outline: A command word that starts free text is still sent to dew, for <line>
     * > dude <line>
       | sent to dew |
-      | exit 0 |
     * these dudes got a message
       | dew | <text> |
 

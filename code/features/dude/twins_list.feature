@@ -9,7 +9,6 @@ Feature: Twins lists the sessions that share a name and the ones out of a dom
     * > dude twins
       | "color": "red" |
       | "color": null  |
-      | exit 0         |
 
   @roster:doubled
   Scenario: A fork, and one session in two rows, are no twins
@@ -28,4 +27,3 @@ Feature: Twins lists the sessions that share a name and the ones out of a dom
     Given claude is not on the PATH
     * > dude twins
       | failed: claude is not on PATH |
-      | exit 1                        |

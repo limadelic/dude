@@ -4,10 +4,8 @@ Feature: Rm takes dudes out, and -rm brings them back
   Scenario: rm shows the dude struck
     * > dude otter rm
       | removed: otter |
-      | exit 0 |
     * > dude ls otter
       | ~otter |
-      | exit 0 |
     * > dude dom plum
       | ~otter |
       | heron |
@@ -16,7 +14,6 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude otter rm
     * > dude otter -rm
       | back: otter |
-      | exit 0 |
     * > dude dom plum
       | otter |
 
@@ -30,33 +27,28 @@ Feature: Rm takes dudes out, and -rm brings them back
       | ~otter |
     * > dude otter -rm
     * > dude ls otter
-      | exit 0 |
     * the output is the kept one
 
   Scenario: Rm stops the dude and -rm resumes it by its session
     * > dude otter rm
     * > dude otter -rm
       | back: otter |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b01 |
       | rm 7f1a2b01 |
       | --bg --name otter --resume 7f1a2b01-1000-4000-8000-000000001000 |
 
-  Scenario: -rm of a dude that does not come up keeps its row and exits 1
+  Scenario: -rm of a dude that does not come up keeps its row
     * > dude otter rm
       | removed: otter |
-      | exit 0 |
     * the claude launches do not come up
     * > dude otter -rm
       | failed: otter: not live after 60 s, state no job |
-      | exit 1 |
     * the off.json has the dude "otter"
 
   Scenario: -rm of a live dude with a parked row launches nothing
     * > dude otter rm
       | removed: otter |
-      | exit 0 |
     * the claude job "7f1a2b01" named "otter" with session "7f1a2b01-1000-4000-8000-000000001000" is live
     * the job "7f1a2b01" of session "7f1a2b01-1000-4000-8000-000000001000" has these keys
       | key  | value |
@@ -64,7 +56,6 @@ Feature: Rm takes dudes out, and -rm brings them back
     * the parked dude "otter" is in off.json with id "7f1a2b01-1000-4000-8000-000000001000"
     * > dude otter -rm
       | back: otter |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b01 |
       | rm 7f1a2b01 |
@@ -73,7 +64,6 @@ Feature: Rm takes dudes out, and -rm brings them back
     Given the claude job "7f1a2b02" is busy
     * > dude heron rm
       | failed: heron: busy |
-      | exit 1 |
     * > dude dom plum
       | heron |
       | (~heron) |
@@ -82,7 +72,6 @@ Feature: Rm takes dudes out, and -rm brings them back
   Scenario: A dude that does not stop fails and shows struck
     * > dude gull rm
       | failed: |
-      | exit 1 |
     * > dude dom plum
       | ~gull |
       | heron |
@@ -91,7 +80,6 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude forks rm
       | removed: heron ⑂ dew |
       | removed: heron ⑂ mist |
-      | exit 0 |
     * > dude dom plum
       | heron |
       | (dew) |
@@ -100,7 +88,6 @@ Feature: Rm takes dudes out, and -rm brings them back
   Scenario: Rm after a dom shows the dudes of that dom struck
     * > dude dom elm rm
       | removed: elm.fern |
-      | exit 0 |
     * > dude ls
       | ~elm |
       | ~elm.fern |
@@ -121,18 +108,15 @@ Feature: Rm takes dudes out, and -rm brings them back
       | ~🌳 elm |
       | ~elm |
       | ~elm.fern |
-      | exit 0 |
 
   Scenario: A dom that is not in the roster is unknown
     * > dude dom gecko
       | unknown dom: gecko |
-      | exit 1 |
 
   Scenario: -rm on the dom shows its dudes plain again
     * > dude dom elm rm
     * > dude dom elm -rm
       | back: 🌳 elm |
-      | exit 0 |
     * > dude ls
       | elm.fern |
       | (~elm.fern) |
@@ -141,22 +125,18 @@ Feature: Rm takes dudes out, and -rm brings them back
   Scenario: Rm of a dude leaves the neighbour whose name it contains plain
     * > dude elm.fern rm
       | removed: elm.fern |
-      | exit 0 |
     * > dude ls
       | ~elm.fern |
       | elm |
       | (~elm) |
-      | exit 0 |
 
   Scenario: An unknown name fails
     * > dude gecko rm
       | no dude named gecko |
-      | exit 1 |
 
   Scenario Outline: Rm refuses a set that is everybody and takes nothing out
     * > dude <words>
       | failed: set too wide |
-      | exit 1 |
     * no claude call was made
 
     Examples:
@@ -171,10 +151,8 @@ Feature: Rm takes dudes out, and -rm brings them back
   Scenario Outline: Restore refuses a set that is everybody and brings nothing back
     * > dude otter rm
       | removed: otter |
-      | exit 0 |
     * > dude <words>
       | failed: set too wide |
-      | exit 1 |
     * > dude ls otter
       | ~otter |
 

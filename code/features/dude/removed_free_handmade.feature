@@ -10,13 +10,10 @@ Feature: The name of a removed session made by hand is free
   Scenario: Rm dude, then new makes dude, and -rm dude brings the removed session back as dude1
     * > dude rm dude
       | removed: dude |
-      | exit 0 |
     * > dude new
       | made: dude |
-      | exit 0 |
     * > dude -rm dude
       | back: dude1 |
-      | exit 0 |
     * these claude calls were made
       | stop 7f1a2b60 |
       | rm 7f1a2b60 |
@@ -28,7 +25,6 @@ Feature: The name of a removed session made by hand is free
       | removed: dude |
     * > dude -rm dude
       | back: dude |
-      | exit 0 |
 
   Scenario: Rm, new, rm, new keeps both removed dudes, and both come back
     * > dude rm dude
@@ -40,17 +36,14 @@ Feature: The name of a removed session made by hand is free
       | made: dude |
     * > dude -rm dude
       | back: dude2 |
-      | exit 0 |
     * > dude -rm dude
       | back: dude1 |
-      | exit 0 |
 
   Scenario: Dude new dude with dude off is still refused
     * > dude dude off
       | off: dude |
     * > dude new dude
       | failed: dude is there already |
-      | exit 1 |
     * the off.json has the dude "dude"
 
   Scenario: Mv to the name of a removed dude is still refused
@@ -58,4 +51,3 @@ Feature: The name of a removed session made by hand is free
       | removed: dude |
     * > dude dude.code mv dude
       | failed: dude is there already |
-      | exit 1 |

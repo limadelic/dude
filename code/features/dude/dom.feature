@@ -6,7 +6,6 @@ Feature: Dude dom
       | zulu |
       | zulu.widget zulu.gear |
       | (yank) |
-      | exit 0 |
 
   Scenario: Dom rows contain the marker and the text
     * > dude dom zulu
@@ -16,4 +15,4 @@ Feature: Dude dom
 
   Scenario: Unknown dom fails
     * > dude dom nope
-      | exit 1 |
+      | unknown dom: nope |

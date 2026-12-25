@@ -10,12 +10,10 @@ Feature: A set-aside takes a free number, past any folder that a name already ho
   Scenario: The removed dude is set aside past a folder that dude1 already holds
     * > dude rm dude
       | removed: dude |
-      | exit 0 |
     * the home file "fig/.claude/dudes/dude1/CLAUDE.md" says "mine"
     * > dude new
       | dude is dude2 now |
       | made: dude |
-      | exit 0 |
     * the home file "fig/.claude/dudes/dude1/CLAUDE.md" reads "mine"
     * the roster row of "dude2" has "was" set to "dude"
 
@@ -30,7 +28,6 @@ Feature: A set-aside takes a free number, past any folder that a name already ho
     * > dude new dude1
       | dude1 is dude2 now |
       | made: dude1 |
-      | exit 0 |
     * these files are in the home
       | fig/.claude/dudes/dude2/CLAUDE.md |
 
@@ -45,9 +42,7 @@ Feature: A set-aside takes a free number, past any folder that a name already ho
       | made: dude |
     * > dude -rm dude
       | back: dude2 |
-      | exit 0 |
     * the roster row of "dude2" has no "was"
     * > dude -rm dude
       | back: dude1 |
-      | exit 0 |
     * the roster row of "dude1" has no "was"

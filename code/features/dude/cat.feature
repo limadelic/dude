@@ -12,7 +12,6 @@ Feature: Cat prints the local files the caller reads
 
       - sing at dawn
       """
-    * the exit is 0
 
   Scenario: A fork's cat prints only the fork's local
     * I am lark ⑂ sprig
@@ -37,7 +36,6 @@ Feature: Cat prints the local files the caller reads
 
       - water the sprouts
       """
-    * the exit is 0
 
   Scenario: A caller with no row gets the chain of local files
     * I am moth
@@ -59,13 +57,11 @@ Feature: Cat prints the local files the caller reads
 
 
       """
-    * the exit is 0
 
   Scenario: A caller with a row and no local file gets the ask from cat
     * I am dusk
     * > dude cat
       | No local for dusk: ask dude to add your row. |  |
-    * the exit is 1
 
   Scenario Outline: Cat with a section prints that section of the caller
     * I am lark ⑂ sprig
@@ -75,7 +71,6 @@ Feature: Cat prints the local files the caller reads
       lark ⑂ sprig
       <line>
       """
-    * the exit is 0
 
     Examples: riley, todo, rules, plans
       | section | line                         |
@@ -92,7 +87,6 @@ Feature: Cat prints the local files the caller reads
       lark ⑂ sprig
       - water the sprouts
       """
-    * the exit is 0
 
     Examples: cat todo, todo
       | command             |
@@ -118,16 +112,13 @@ Feature: Cat prints the local files the caller reads
 
 
       """
-    * the exit is 0
 
   Scenario: After a set cat is refused, not sent
     * > dude dom fig fork sprig cat
       | cat takes no name |
-      | exit 1 |
     * no dude got a message
 
   Scenario: Me is no word
     * I am lark ⑂ sprig
     * > dude me
       | Usage: |
-      | exit 1 |

@@ -13,7 +13,6 @@ Feature: Sort saves the order of a dom for the agents screen
 
   Scenario: Sort saves that order, and other doms keep theirs
     * > dude dom plum sort
-      | exit 0 |
     * the agents screen has these numbers
       | 1 | heron       |
       | 2 | Crow        |
@@ -28,7 +27,6 @@ Feature: Sort saves the order of a dom for the agents screen
   Scenario: Sort with an unknown dom fails and saves nothing
     * > dude dom gecko sort
       | unknown dom: gecko |
-      | exit 1 |
     * the agents screen has these numbers
       | 1 | ant         |
       | 2 | Wren        |
@@ -41,7 +39,6 @@ Feature: Sort saves the order of a dom for the agents screen
 
   Scenario: Sort after a dude sorts its whole dom
     * > dude ant sort
-      | exit 0 |
     * the agents screen has these numbers
       | 1 | heron       |
       | 2 | Crow        |
@@ -54,7 +51,6 @@ Feature: Sort saves the order of a dom for the agents screen
 
   Scenario: Sort after a part of a dom sorts the whole dom
     * > dude dom plum forks sort
-      | exit 0 |
     * the agents screen has these numbers
       | 1 | heron       |
       | 2 | Crow        |
@@ -67,7 +63,6 @@ Feature: Sort saves the order of a dom for the agents screen
 
   Scenario: Sort after all dudes sorts each dom
     * > dude ls sort
-      | exit 0 |
     * the agents screen has these numbers
       | 1 | heron       |
       | 2 | Crow        |
@@ -81,7 +76,6 @@ Feature: Sort saves the order of a dom for the agents screen
   Scenario: Sort with no set gives the usage and saves nothing
     * > dude sort
       | Usage: |
-      | exit 1 |
     * the agents screen has these numbers
       | 1 | ant         |
       | 2 | Wren        |

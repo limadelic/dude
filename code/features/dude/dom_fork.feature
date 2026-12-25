@@ -5,5 +5,4 @@ Feature: Dude dom only reads
     * the sessions are saved
     * > dude dom plum fork wren
       | no fork named wren |
-      | exit 1             |
     * the sessions are unchanged

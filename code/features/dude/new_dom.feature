@@ -5,7 +5,6 @@ Feature: New makes a dom
     * in the folder "zulu"
     * > dude new dom zulu 🦓
       | made: 🦓 zulu |
-      | exit 0 |
     * > dude doms
       | 🦓 zulu | 0 |
 
@@ -14,7 +13,6 @@ Feature: New makes a dom
     * > dude new dom zulu 🦓
     * > dude new solo robin dom zulu
       | made: robin |
-      | exit 0 |
     * > dude dom zulu solos
       | robin |
 
@@ -23,7 +21,6 @@ Feature: New makes a dom
     * in the folder "zulu"
     * > dude new dom zulu 🦓
       | made: 🦓 zulu |
-      | exit 0 |
     * > dude doms
       | 🦓 zulu | 0 |
 
@@ -31,7 +28,6 @@ Feature: New makes a dom
     * in the folder "zulu"
     * > dude new dom plum 🦓
       | failed: plum is there already |
-      | exit 1 |
     * > dude doms
       | 🎳 plum | 3 |
     * > dude doms

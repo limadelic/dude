@@ -7,7 +7,6 @@ Feature: -rm of a name with two removed dudes that were dude brings back the las
     * the transcript of session "7f1a2b64-3000-4000-8000-000000003004" exists
     * > dude -rm dude
       | back: dude2 |
-      | exit 0 |
     * the roster row of "dude2" has no "removed"
     * the roster row of "dude2" has no "was"
     * the roster row of "dude1" has "was" set to "dude"

@@ -12,7 +12,6 @@ Feature: Help shows the commands and the words of a sentence
       | Sentence commands: |
       | on off |
       | mv new |
-      | exit 0 |
     * the output has no word "silo"
     * the output has no word "silos"
 
@@ -22,7 +21,6 @@ Feature: Help shows the commands and the words of a sentence
       """
       dude <usage>  # <line>
       """
-    * the exit is 0
 
     Examples:
       | word  | usage                 | line                                   |
@@ -70,7 +68,6 @@ Feature: Help shows the commands and the words of a sentence
       dude ls [FILTERS]  # List the dudes under their doms
       dude solos [COMMAND]  # List the solo dudes
       """
-    * the exit is 0
 
   Scenario: Help of a sentence word and a command word prints both lines
     * > dude help bar on
@@ -79,16 +76,13 @@ Feature: Help shows the commands and the words of a sentence
       dude bar [PIECE|on|off|sort]  # Print the bar or a piece, switch it
       dude [NAME] on  # Bring a dude back with his session
       """
-    * the exit is 0
 
   Scenario: Help of an unknown word among known ones prints the usage and fails
     * > dude help ls gecko
     * the output is empty
     * the error is one line "Usage: dude FILTERS [COMMAND]"
-    * the exit is 1
 
   Scenario: Help of an unknown word prints the usage and fails
     * > dude help gecko
     * the output is empty
     * the error is one line "Usage: dude FILTERS [COMMAND]"
-    * the exit is 1

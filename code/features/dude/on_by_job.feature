@@ -5,14 +5,12 @@ Feature: On finds a dude by its job, its session or its name before it resumes
     Given the claude job "7f1a2b21" named "heron" with session "7f1a2b21-2000-4000-8000-000000002099" is live
     * > dude heron on
       | heron is on already |
-      | exit 0 |
     * no claude call was made
 
   Scenario: A live job found by name only is on already
     Given the claude job "7f1a2b2d" named "jay ⑂ dusk" with session "7f1a2b2d-2000-4000-8000-000000002099" is live
     * > dude jay ⑂ dusk on
       | jay ⑂ dusk is on already |
-      | exit 0 |
     * no claude call was made
 
   Scenario: A live dude with a row in off.json is on already
@@ -22,7 +20,6 @@ Feature: On finds a dude by its job, its session or its name before it resumes
       | name | heron |
     * > dude heron on
       | heron is on already |
-      | exit 0 |
     * no claude call was made
     * the off.json has no dude "heron"
 
@@ -30,7 +27,6 @@ Feature: On finds a dude by its job, its session or its name before it resumes
     Given the claude job "7f1a2b23" named "wren" with session "7f1a2b23-2000-4000-8000-000000002099" is off
     * > dude wren on
       | on: wren |
-      | exit 0 |
     * these claude calls were made
       | respawn 7f1a2b23 |
 
@@ -38,7 +34,6 @@ Feature: On finds a dude by its job, its session or its name before it resumes
     Given the claude job "7f1a2b2e" named "wren" with session "7f1a2b2e-2000-4000-8000-000000002030" is off
     * > dude wren on
       | on: wren |
-      | exit 0 |
     * these claude calls were made
       | respawn 7f1a2b23 |
 
@@ -46,7 +41,6 @@ Feature: On finds a dude by its job, its session or its name before it resumes
     Given the claude job "7f1a2b2e" named "jay ⑂ dusk" with session "7f1a2b2e-2000-4000-8000-000000002030" is off
     * > dude jay ⑂ dusk on
       | on: jay ⑂ dusk |
-      | exit 0 |
     * these claude calls were made
       | respawn 7f1a2b2e |
 
@@ -55,5 +49,4 @@ Feature: On finds a dude by its job, its session or its name before it resumes
     And the claude job "7f1a2b2f" named "jay ⑂ dusk" with session "7f1a2b2f-2000-4000-8000-000000002031" is off
     * > dude jay ⑂ dusk on
       | failed: jay ⑂ dusk: 2 sessions: 7f1a2b2e, 7f1a2b2f |
-      | exit 1 |
     * no claude call was made

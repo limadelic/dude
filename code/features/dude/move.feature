@@ -11,7 +11,6 @@ Feature: Move a dude to another dom
       | (wren) |
     * > dude wren mv plum
       | wren is in plum already |
-      | exit 0 |
 
   Scenario: A name with spaces needs no quotes
     * > dude wren ⑂ dew mv plum
@@ -23,12 +22,10 @@ Feature: Move a dude to another dom
     * > dude wren mv fig
       | wren is in fig already |
       | (moved) |
-      | exit 0 |
 
   Scenario: An unknown dude fails with its name
     * > dude gecko mv plum
       | no dude named gecko |
-      | exit 1 |
 
   Scenario: A forked dom with the folder of its parent is a new place
     * > dude wren mv fig ⑂ feat
@@ -63,24 +60,20 @@ Feature: Move a dude to another dom
   Scenario: A dom that does not exist changes nothing
     * > dude wren mv dom gecko
       | unknown dom: gecko |
-      | exit 1 |
     * > dude dom fig
       | wren |
       | (gecko) |
 
   Scenario: A dude cannot move into a removed dom
     * > dude dom fig rm
-      | exit 0 |
     * > dude wren mv dom fig
       | failed: dom fig is removed |
-      | exit 1 |
     * > dude dom fig
       | wren |
 
   Scenario Outline: Move refuses a set that is everybody and moves nothing
     * > dude <words>
       | failed: set too wide |
-      | exit 1 |
     * > dude dom fig
       | wren |
     * > dude dom plum

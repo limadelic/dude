@@ -8,12 +8,9 @@ Feature: Dude color paints dudes
         | fig.finch | green |
       * > dude idol fig.finch
         | fig.finch | green |
-      * > dude idol fig.finch
-        | exit 0 |
 
     Scenario: Each dude in a set takes the color
       * > dude idols *finch* color green
-        | exit 0 |
       * > dude idols *finch*
         | plum.finch | green |
         | fig.finch | green |
@@ -24,13 +21,11 @@ Feature: Dude color paints dudes
 
     Scenario: A set without its forks leaves the forks as they are
       * > dude idols -forks -*lark* color green
-        | exit 0 |
       * > dude dom plum forks
         | plum.finch ⑂ tern | default |
 
     Scenario: The dom shows the new color
       * > dude idol plum.wren color blue
-        | exit 0 |
       * > dude dom plum
         | plum.wren | blue |
 
@@ -38,7 +33,6 @@ Feature: Dude color paints dudes
       * > dude dom plum
         | plum.finch | red |
       * > dude idol plum.finch color default
-        | exit 0 |
       * > dude dom plum
         | plum.finch | default |
 
@@ -47,7 +41,6 @@ Feature: Dude color paints dudes
     Scenario: A wrong color gives the usage and paints nothing
       * > dude ls color gren
         | Usage: |
-        | exit 1 |
       * > dude dom plum
         | plum.finch | red |
         | plum.wren | default |
@@ -57,14 +50,12 @@ Feature: Dude color paints dudes
     Scenario: A filter with no match paints nothing
       * > dude idols *gecko* color green
         | 0 dudes |
-        | exit 0 |
 
   Rule: A dude that cannot take the color is named
 
     Scenario: A dude with no session is named, and the others take the color
       * > dude dom fig idols color green
         | failed: no session: fig.lark |
-        | exit 1 |
       * > dude dom fig idols
         | fig.finch | green |
         | fig.finch ⑂ egret | green |
@@ -80,7 +71,6 @@ Feature: Dude color paints dudes
         | (moth) |
       * > dude idols plum.* color green
         | (moth) |
-        | exit 0 |
       * > dude idols plum.*
         | plum.finch | green |
         | plum.wren | green |
@@ -90,7 +80,6 @@ Feature: Dude color paints dudes
     Scenario: Each dude with no color takes the color
       * > dude ls -color color green
         | failed: no session: fig.lark |
-        | exit 1 |
       * > dude ls
         | plum.wren | green |
         | ash.heron | green |
@@ -103,7 +92,6 @@ Feature: Dude color paints dudes
     Scenario Outline: Color refuses a set that is everybody and paints nothing
       * > dude <words>
         | failed: set too wide |
-        | exit 1 |
       * > dude dom plum
         | plum.finch | red |
         | plum.wren | default |

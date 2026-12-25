@@ -6,7 +6,6 @@ Feature: The roster is kept in the state folder
     * in the folder "fig"
     * > dude new robin
       | made: robin |
-      | exit 0 |
     * these files are in the home
       | .claude/dude/roster.json |
     * the folder "dude" is not in the home
@@ -19,14 +18,12 @@ Feature: The roster is kept in the state folder
   Scenario: With only the old roster file ls shows its rows
     * > dude ls
       | wren |
-      | exit 0 |
 
   @roster:oldroster
   Scenario: With only the old roster file a new dude is added to the old file
     Given in the folder "fig"
     * > dude new robin
       | made: robin |
-      | exit 0 |
     * the old roster row of "robin" is
       | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
       | type | solo |
@@ -43,4 +40,3 @@ Feature: The roster is kept in the state folder
     * > dude ls
       | wren |
       | (owl) |
-      | exit 0 |

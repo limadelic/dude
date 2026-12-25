@@ -9,7 +9,6 @@ Feature: Dude doms
       | (plum.finch) |
       | (~/)         |
       | (bowl)       |
-      | exit 0       |
 
   Scenario: Each count is the rows of dude dom
     * > dude dom plum

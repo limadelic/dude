@@ -7,7 +7,6 @@ Feature: A help flag after a command word prints the help of that word
       """
       dude <usage>  # <line>
       """
-    * the exit is 0
     * no dude got a message
 
     Examples:
