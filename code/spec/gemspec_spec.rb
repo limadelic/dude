@@ -22,7 +22,6 @@ RSpec.describe 'duder.gemspec' do
     expect(sut.files.reject { |f| f.end_with?('.rb') })
       .to contain_exactly(
         'bin/dude',
-        'lib/dude/book/index.yml',
         'lib/dude/status_line/price_rates.json'
       )
   end

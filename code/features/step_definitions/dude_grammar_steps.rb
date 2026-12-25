@@ -1,7 +1,6 @@
 require 'fileutils'
 require 'json'
 require 'open3'
-require 'yaml'
 require_relative '../support/dude_grammar'
 require_relative '../support/folder_run'
 require_relative '../support/home_check'
@@ -229,25 +228,6 @@ end
 
 Then('the output is empty') do
   raise "Expected no output, got:\n#{@screen}" unless @screen.strip.empty?
-end
-
-Then('the output has no escape code') do
-  raise "Found an escape code in:\n#{@screen}" if @screen.include?("\e")
-end
-
-Then('the screen has the titles of the book index in order') do
-  index = File.expand_path('../../lib/dude/book/index.yml', __dir__)
-  wanted = book_titles(YAML.load_file(index))
-  found = @screen.lines.map(&:chomp)
-  message = "Expected:\n#{wanted.join("\n")}\ngot:\n#{@screen}"
-  raise message unless found == wanted
-end
-
-def book_titles(nodes, depth = 0)
-  nodes.flat_map do |node|
-    title, children = node.is_a?(Hash) ? node.first : [node, []]
-    ["#{'  ' * depth}- #{title}", *book_titles(children, depth + 1)]
-  end
 end
 
 Then(/^the output has no word "([^"]+)"$/) do |word|
