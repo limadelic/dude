@@ -68,6 +68,7 @@ Feature: Mv keeps a dude as the same dude under its new name
     Given the agent row of session "7f1a2b30-3000-4000-8000-000000003002" runs in "$HOME/fig/.claude/silos/otter"
     * the job "7f1a2b21" of session "7f1a2b30-3000-4000-8000-000000003002" has these home keys
       | key | value |
+      | name | otter ⑂ dew |
       | cwd | $HOME/fig/.claude/silos/otter |
       | originCwd | $HOME/fig/.claude/silos/otter |
     * > dude silo otter ⑂ dew off
