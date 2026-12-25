@@ -86,6 +86,22 @@ describe Dude::Helpers::NewCommand do
     end
   end
 
+  context 'when the default name has a color' do
+    let(:words) { %w[new color blue] }
+    let(:caller_local) { Object.new }
+
+    before do
+      stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
+      stub(caller_local).dom { 'fig' }
+      stub(Dude::Dudes::Creation).new(nil, fig, registry, 'blue') { creation }
+    end
+
+    it 'makes the default dude of the caller dom with the color' do
+      mock(creation).call
+      sut.call
+    end
+  end
+
   context 'when the caller has no dom' do
     let(:words) { %w[new robin] }
     let(:caller_local) { Object.new }
