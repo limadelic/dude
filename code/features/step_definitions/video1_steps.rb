@@ -198,7 +198,7 @@ When('the gem uninstall answers yes on a terminal') do
   video1_uninstall_on_terminal
 end
 
-Then('the install prints the line {string}') do |text|
+Then('the {word} prints the line {string}') do |_who, text|
   lines = @out.lines.map(&:strip)
   raise "Expected line '#{text}' in:\n#{@out}" unless lines.include?(text)
 end

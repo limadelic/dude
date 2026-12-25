@@ -3,10 +3,23 @@ Feature: the script of video 1 runs end to end in one sample home
 
   Scenario: Video 1 from gem install to gem uninstall
     Given the video 1 project folder
+    And a small word folder in place of the one of macOS
     And the stand-in claude
     And donny was made by hand
     When the gem install runs
     Then the install prints the line "Successfully installed duder-0.2.6"
+    When the shell runs the line "git init"
+    And the shell runs the line "cp -r /usr/share/dict . && git add ."
+    Then the command prints nothing
+    When the shell runs the line "git commit --allow-empty -m 'before the dude'"
+    Then the commit prints the line "6 files changed, 6 insertions(+)"
+    When the shell runs the line "grep -rlw rug dict | sort"
+    Then the output is:
+      """
+      dict/web2
+      dict/web2a
+      dict/words
+      """
     When the shell runs dude yolo
     Then the command prints nothing
     And the command exit code is 0
