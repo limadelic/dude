@@ -5,6 +5,12 @@ require_relative '../loops/agents'
 module Dude
   module Silo
     class Known
+      def self.pool(registry)
+        new(registry).pool
+      rescue Claude::Missing
+        registry.known
+      end
+
       def initialize(registry)
         @registry = registry
       end

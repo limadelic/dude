@@ -13,11 +13,13 @@ module Dude
         return puts(Dude::Book::Index.call) if args == %w[book index]
 
         registry = Dude::Helpers.registry
-        args = Dude::SwitchName.rewrite(args, registry, commands.keys)
+        args = Dude::SwitchName.rewrite(args, registry, commands.keys, typed)
         return super unless Dude::Sentence.starts?(args)
 
         SentenceCommand.new(args, Dude::Helpers.registry).call
       end
+
+      def typed = all_commands.keys + map.keys
 
       def handle_no_command_error(*)
         usage

@@ -12,9 +12,9 @@ module Dude
     WORDS = LeadingName::VERBS
     REMOVED = '-rm'
 
-    def self.rewrite(args, registry, commands)
-      pool = -> { Silo::Known.new(registry).pool }
-      new(LeadingName.new(args, commands, pool).call, registry, commands).call
+    def self.rewrite(args, registry, commands, typed = commands)
+      pool = -> { Silo::Known.pool(registry) }
+      new(LeadingName.new(args, typed, pool).call, registry, commands).call
     end
 
     def initialize(args, registry, commands)

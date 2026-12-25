@@ -96,7 +96,7 @@ module Dude
     def known?(name) = pool.include?(name)
 
     def plain?(word)
-      !Sentence.known?(word) && !@commands.include?(word) &&
+      !Sentence.known?(word) && !@commands.include?(word.tr('-', '_')) &&
         !VERBS.include?(word)
     end
 

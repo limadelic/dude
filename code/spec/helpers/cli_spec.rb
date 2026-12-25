@@ -146,6 +146,17 @@ describe Dude::Helpers::Cli do
     end
   end
 
+  describe 'a command word that is no name' do
+    it 'asks claude for no names' do
+      dont_allow(Dude::Silo::Known).new
+      cli = described_class
+      [%w[status_line], %w[alley-pr], %w[help]].each do |words|
+        args = [words, Dude::Helpers.registry, cli.commands.keys, cli.typed]
+        expect(Dude::SwitchName.rewrite(*args)).to eq(words)
+      end
+    end
+  end
+
   describe 'ls' do
     let(:registry) { Object.new }
     let(:silo_list) { Object.new }
