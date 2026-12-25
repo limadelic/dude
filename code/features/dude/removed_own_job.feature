@@ -59,14 +59,14 @@ Feature: A removed dude has no holder while his own job is the only job with his
     * > dude rm dude
       | removed: dude |
       | exit 0 |
-    * the parked silo "dude" is in off.json at "fig" with id "7f1a2b60-3000-4000-8000-000000003000"
+    * the parked dude "dude" is in off.json at "fig" with id "7f1a2b60-3000-4000-8000-000000003000"
     * the claude job "9c2d3e4f" named "dude" with session "9c2d3e4f-3000-4000-8000-000000009000" is live
     * the transcript of session "9c2d3e4f-3000-4000-8000-000000009000" exists
     * the claude job "9c2d3e4f" runs in the folder "$HOME/fig"
     * > dude rm dude
       | removed: dude |
       | exit 0 |
-    * the off.json has the silo "dude1"
+    * the off.json has the dude "dude1"
     * the roster row of "dude1" has "id" set to "7f1a2b60-3000-4000-8000-000000003000"
 
 
@@ -74,7 +74,7 @@ Feature: A removed dude has no holder while his own job is the only job with his
     * > dude rm dude
       | removed: dude |
       | exit 0 |
-    * the parked silo "dude" is in off.json at "fig" with id "7f1a2b60-3000-4000-8000-000000003000"
+    * the parked dude "dude" is in off.json at "fig" with id "7f1a2b60-3000-4000-8000-000000003000"
     * the claude job "9c2d3e4f" named "dude" with session "9c2d3e4f-3000-4000-8000-000000009000" is live
     * the transcript of session "9c2d3e4f-3000-4000-8000-000000009000" exists
     * the claude job "9c2d3e4f" runs in the folder "$HOME/fig"

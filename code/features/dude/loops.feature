@@ -1,7 +1,7 @@
 @roster:looped
 Feature: Dude loops
 
-  Scenario: The loops list the looped silos as numbered rows, not the silo without one
+  Scenario: The loops list the looped dudes as numbered rows, not the dude without one
     * > dude loops
       | 1 | dune.sage |
       | 2 | reef.kelp |
@@ -9,7 +9,7 @@ Feature: Dude loops
     * > dude loops
       | exit 0 |
 
-  Scenario: Silos loops shows the same numbered rows
+  Scenario: Ls loops shows the same numbered rows
     * > dude ls loops
       | 1 | dune.sage |
       | 2 | reef.kelp |

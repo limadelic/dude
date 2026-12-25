@@ -1,7 +1,7 @@
-Feature: Silo
+Feature: The health check of a dude
 
   @roster:livefinch
-  Scenario: A live silo passes the health check
+  Scenario: A live dude passes the health check
     * > dude fig.finch
       | ok state: idle pid 4242       |
       | ok local: fig/CLAUDE.local.md |
@@ -9,17 +9,17 @@ Feature: Silo
       | exit 0                        |
 
   @roster:livefinch
-  Scenario: A partial silo name is not a match
+  Scenario: A partial dude name is not a match
     * > dude fig.finc
       | exit 1 |
 
   @roster:finches
-  Scenario: An unknown silo name fails
+  Scenario: An unknown dude name fails
     * > dude nobody
       | exit 1 |
 
   @roster:finches
-  Scenario: A dom filter with a silo name lists that silo
+  Scenario: A dom filter with a dude name lists that dude
     * > dude dom fig fig.finch
       | 🔴           | fig       |
       |              | fig.finch |

@@ -14,7 +14,7 @@ Feature: A color with no name acts on the dude named dude
     * the job "7f1a2b3c" of session "7f1a2b3c-0501-4000-8000-000000000501" has these keys
       | key  | value |
       | name | dude  |
-    * the roster also has the silo "dude" in dom "elm" with id "7f1a2b3c-0501-4000-8000-000000000501"
+    * the roster also has the dude "dude" in dom "elm" with id "7f1a2b3c-0501-4000-8000-000000000501"
     * the sessions are saved
     * > dude color orange
       | exit 0 |  |
@@ -24,7 +24,7 @@ Feature: A color with no name acts on the dude named dude
     * the job "7f1a2b3c" of session "7f1a2b3c-0501-4000-8000-000000000501" has these keys
       | key  | value |
       | name | dude  |
-    * the roster also has the silo "dude" in dom "elm" with id "7f1a2b3c-0501-4000-8000-000000000501"
+    * the roster also has the dude "dude" in dom "elm" with id "7f1a2b3c-0501-4000-8000-000000000501"
     * > dude color
       | default | default |
       | exit 0 |  |

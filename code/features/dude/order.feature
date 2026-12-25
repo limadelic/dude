@@ -1,5 +1,5 @@
 @roster:ranked
-Feature: Silos show in one order
+Feature: Dudes show in one order
 
   Scenario: The don comes first, and each parent stands before its forks
     * > dude dom plum

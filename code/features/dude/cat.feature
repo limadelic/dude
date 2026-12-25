@@ -85,7 +85,7 @@ Feature: Cat prints the local files the caller reads
       | rules   | - keep the sprouts damp      |
       | plans   | - plant the beans            |
 
-  Scenario Outline: A section verb with a filter prints the filtered silo, with or without cat
+  Scenario Outline: A section verb with a filter prints the filtered dude, with or without cat
     * I am heron
     * > dude <command>
     * the screen shows
@@ -122,11 +122,11 @@ Feature: Cat prints the local files the caller reads
       """
     * the exit is 0
 
-  Scenario: After a set cat is a message to the silo
+  Scenario: After a set cat is a message to the dude
     * > dude dom fig fork sprig cat
       | sent to lark ⑂ sprig |  |
       | exit 0 |  |
-    * these silos got a message
+    * these dudes got a message
       | lark ⑂ sprig | cat |
 
   Scenario: Me is no word

@@ -1,5 +1,5 @@
 @roster:whoami
-Feature: A verb with no name acts on the caller's own silo
+Feature: A verb with no name acts on the caller's own dude
 
   Scenario: The todo with no name shows the caller's todo
     * I am lark ⑂ sprig

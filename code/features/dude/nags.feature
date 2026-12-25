@@ -1,7 +1,7 @@
 @roster:nagged
 Feature: Dude nags
 
-  Scenario: The nags list the waiting and blocked silos, not the idle one
+  Scenario: The nags list the waiting and blocked dudes, not the idle one
     * > dude nags
       | bay.reed | permission |
       | moss.pike | needs login |
@@ -9,7 +9,7 @@ Feature: Dude nags
     * > dude nags
       | exit 0 |
 
-  Scenario: Silos nags shows the same numbered rows
+  Scenario: Ls nags shows the same numbered rows
     * > dude ls nags
       | 1 | bay.reed |
       | 2 | moss.pike |
@@ -27,12 +27,12 @@ Feature: Dude nags
     * > dude dom bay nags
       | exit 0 |
 
-  Scenario: Words after nags go to the waiting and blocked silos, not the idle one
+  Scenario: Words after nags go to the waiting and blocked dudes, not the idle one
     * > dude nags hi there
       | nags: hi there |
       | sent to bay.reed |
       | sent to moss.pike |
       | exit 0 |
-    * these silos got a message
+    * these dudes got a message
       | bay.reed | hi there |
       | moss.pike | hi there |

@@ -45,19 +45,19 @@ Given(/^the claude job "([^"]+)" is (busy|idle)$/) do |id, state|
 end
 
 Given(
-  /^the parked silo "([^"]+)" in folder "([^"]+)" with id "([^"]+)"$/
+  /^the parked dude "([^"]+)" in folder "([^"]+)" with id "([^"]+)"$/
 ) do |name, folder, id|
   path = File.join(@home, '.claude', 'dude', 'off.json')
   FileUtils.mkdir_p(File.dirname(path))
   File.write(path, JSON.generate(name => { 'id' => id, 'cwd' => folder }))
 end
 
-Then(/^the off\.json has the silo "([^"]+)"$/) do |name|
+Then(/^the off\.json has the dude "([^"]+)"$/) do |name|
   path = File.join(@home, '.claude', 'dude', 'off.json')
   raise "no #{name} in off.json" unless JSON.parse(File.read(path)).key?(name)
 end
 
-Then(/^the off\.json has no silo "([^"]+)"$/) do |name|
+Then(/^the off\.json has no dude "([^"]+)"$/) do |name|
   path = File.join(@home, '.claude', 'dude', 'off.json')
   rows = File.exist?(path) ? JSON.parse(File.read(path)) : {}
   raise "#{name} is in off.json" if rows.key?(name)

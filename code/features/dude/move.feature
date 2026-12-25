@@ -1,7 +1,7 @@
 @roster:moving
-Feature: Move a silo to another dom
+Feature: Move a dude to another dom
 
-  Scenario: Move puts the silo in the dom and shows the old and the new folder
+  Scenario: Move puts the dude in the dom and shows the old and the new folder
     * > dude wren mv plum
       | moved wren: | dom/fig  🔴 → |
       | → | dom/plum  🎳 |
@@ -19,13 +19,13 @@ Feature: Move a silo to another dom
     * > dude wren mv plum
       | moved wren: | dom/plum  🎳 |
 
-  Scenario: A silo that is in the dom already does not change
+  Scenario: A dude that is in the dom already does not change
     * > dude wren mv fig
       | wren is in fig already |
       | (moved) |
       | exit 0 |
 
-  Scenario: An unknown silo fails with its name
+  Scenario: An unknown dude fails with its name
     * > dude gecko mv plum
       | no dude named gecko |
       | exit 1 |
@@ -39,7 +39,7 @@ Feature: Move a silo to another dom
     * > dude dom fig -forks
       | (wren) |
 
-  Scenario: A silo that moves there and back keeps its history
+  Scenario: A dude that moves there and back keeps its history
     * the history of "wren" is saved
     * > dude wren mv plum
     * > dude wren mv fig
@@ -68,7 +68,7 @@ Feature: Move a silo to another dom
       | wren |
       | (gecko) |
 
-  Scenario: A silo cannot move into a removed dom
+  Scenario: A dude cannot move into a removed dom
     * > dude dom fig rm
       | exit 0 |
     * > dude wren mv dom fig

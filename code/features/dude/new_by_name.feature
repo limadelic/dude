@@ -2,7 +2,7 @@
 Feature: New makes a dude by its name alone, in the dom of its caller
 
   Background:
-    Given the parked silo "kestrel" is in off.json with id "7f1a2b3c-0506-4000-8000-000000000506"
+    Given the parked dude "kestrel" is in off.json with id "7f1a2b3c-0506-4000-8000-000000000506"
 
   Scenario Outline: A name alone in the session of a dom makes the dude as the long form does
     Given I am wren
@@ -131,7 +131,7 @@ Feature: New makes a dude by its name alone, in the dom of its caller
 
   Scenario: The default dude takes the next free number when dude is on the roster
     Given I am wren
-    * the roster also has the silo "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
+    * the roster also has the dude "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
     * > dude new
       | made: dude1 |
       | exit 0 |
@@ -143,8 +143,8 @@ Feature: New makes a dude by its name alone, in the dom of its caller
 
   Scenario: The default dude takes the next free number after dude1 when both are taken
     Given I am wren
-    * the roster also has the silo "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
-    * the parked silo "dude1" is in off.json with id "2c3d4e5f-7a8b-4c9d-8e1f-2a3b4c5d6e7f"
+    * the roster also has the dude "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
+    * the parked dude "dude1" is in off.json with id "2c3d4e5f-7a8b-4c9d-8e1f-2a3b4c5d6e7f"
     * > dude new
       | made: dude2 |
       | exit 0 |
@@ -158,14 +158,14 @@ Feature: New makes a dude by its name alone, in the dom of its caller
 
   Scenario: The default dude skips a name that is off
     Given I am wren
-    * the parked silo "dude" is in off.json with id "3d4e5f6a-8b9c-4d0e-9f2a-3b4c5d6e7f8a"
+    * the parked dude "dude" is in off.json with id "3d4e5f6a-8b9c-4d0e-9f2a-3b4c5d6e7f8a"
     * > dude new
       | made: dude1 |
       | exit 0 |
 
   Scenario: The default dude with a color takes the next free number
     Given I am wren
-    * the roster also has the silo "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
+    * the roster also has the dude "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
     * > dude new color blue
       | made: dude1 |
       | exit 0 |
@@ -174,7 +174,7 @@ Feature: New makes a dude by its name alone, in the dom of its caller
 
   Scenario: A typed dude that is taken fails and makes nothing
     Given I am wren
-    * the roster also has the silo "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
+    * the roster also has the dude "dude" in dom "elm" with id "1b2c3d4e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
     * > dude new dude
       | failed: dude is there already |
       | exit 1 |

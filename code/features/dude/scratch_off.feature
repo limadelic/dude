@@ -39,7 +39,7 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
       | stop 7f1a2b20 |
     * the job "7f1a2b20" now has these tmp files
       | notes.txt |
-    * the off.json has the silo "otter"
+    * the off.json has the dude "otter"
 
   Scenario: Claude rm fails, then on gives the tmp files back to the same job
     Given the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys

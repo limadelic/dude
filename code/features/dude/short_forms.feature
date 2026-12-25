@@ -67,7 +67,7 @@ Feature: Rm, -rm and mv take a dude by its name alone
     * > dude egret rm
       | removed: wren.egret |
       | exit 0 |
-    * the roster also has the silo "lark.egret" in dom "oak" with id "7f1a2b40-2000-4000-8000-000000000010"
+    * the roster also has the dude "lark.egret" in dom "oak" with id "7f1a2b40-2000-4000-8000-000000000010"
     * > dude egret -rm
       | back: wren.egret |
       | exit 0 |
@@ -77,7 +77,7 @@ Feature: Rm, -rm and mv take a dude by its name alone
   Scenario: -rm after a role that is more than one removed dude changes nothing
     * > dude egret rm
       | removed: wren.egret |
-    * the roster also has the silo "lark.egret" in dom "oak" with id "7f1a2b40-2000-4000-8000-000000000010"
+    * the roster also has the dude "lark.egret" in dom "oak" with id "7f1a2b40-2000-4000-8000-000000000010"
     * > dude lark.egret rm
       | removed: lark.egret |
     * > dude egret -rm

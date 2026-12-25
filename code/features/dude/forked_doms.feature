@@ -91,7 +91,7 @@ Feature: A dom can have forks
       └─ feat 2
       """
 
-  Scenario: A dom does not show the silos of its forked dom
+  Scenario: A dom does not show the dudes of its forked dom
     * > dude dom fig
       | 🔴 fig |
       | fig.finch |
@@ -100,7 +100,7 @@ Feature: A dom can have forks
       | (feat) |
       | exit 0 |
 
-  Scenario: A forked dom shows only its own silos, under its full name
+  Scenario: A forked dom shows only its own dudes, under its full name
     * > dude dom fig ⑂ feat
       | (fig.finch) |
       | (reed) |

@@ -51,7 +51,7 @@ Feature: The name of a removed session made by hand is free
     * > dude new dude
       | failed: dude is there already |
       | exit 1 |
-    * the off.json has the silo "dude"
+    * the off.json has the dude "dude"
 
   Scenario: Mv to the name of a removed dude is still refused
     * > dude rm dude

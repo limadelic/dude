@@ -16,7 +16,7 @@ Feature: On finds a dude by its job, its session or its name before it resumes
     * no claude call was made
 
   Scenario: A live dude with a row in off.json is on already
-    Given the parked silo "heron" is in off.json with id "7f1a2b21-2000-4000-8000-000000002002"
+    Given the parked dude "heron" is in off.json with id "7f1a2b21-2000-4000-8000-000000002002"
     * the job "7f1a2b21" of session "7f1a2b21-2000-4000-8000-000000002002" has these keys
       | key  | value |
       | name | heron |
@@ -24,7 +24,7 @@ Feature: On finds a dude by its job, its session or its name before it resumes
       | heron is on already |
       | exit 0 |
     * no claude call was made
-    * the off.json has no silo "heron"
+    * the off.json has no dude "heron"
 
   Scenario: An off job under a changed session id is respawned by its job id
     Given the claude job "7f1a2b23" named "wren" with session "7f1a2b23-2000-4000-8000-000000002099" is off

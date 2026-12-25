@@ -15,7 +15,7 @@ Feature: New makes a forked dom
       🔴 fig  3
       """
 
-  Scenario: A new silo in the forked dom is not in its parent
+  Scenario: A new dude in the forked dom is not in its parent
     * > dude new dom plum ⑂ feat
     * > dude new solo robin dom plum ⑂ feat
       | made: robin |

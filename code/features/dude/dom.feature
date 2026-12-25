@@ -1,7 +1,7 @@
 @roster:zulu
 Feature: Dude dom
 
-  Scenario: Dom lists its silos
+  Scenario: Dom lists its dudes
     * > dude dom zulu
       | zulu |
       | zulu.widget zulu.gear |

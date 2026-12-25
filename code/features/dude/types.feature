@@ -1,7 +1,7 @@
 @roster:types
 Feature: Dude types
 
-  Scenario: Cores list the core silos and their forks
+  Scenario: Cores list the core dudes and their forks
     * > dude cores
       | oak |
       | (fern) |
@@ -10,7 +10,7 @@ Feature: Dude types
       | oak ⑂ bloom |
       | exit 0 |
 
-  Scenario: Solos list only the solo silos
+  Scenario: Solos list only the solo dudes
     * > dude solos
       | fern |
       | (oak) |
@@ -18,7 +18,7 @@ Feature: Dude types
       | (oak ⑂ sprout) |
       | exit 0 |
 
-  Scenario: Idols list the idol silos and their forks
+  Scenario: Idols list the idol dudes and their forks
     * > dude idols
       | cedar |
       | cedar ⑂ birch |
@@ -79,7 +79,7 @@ Feature: Dude types
       | ~oak ⑂ thorn |
       | exit 0 |
 
-  Scenario: Gone forks stay out of the silos list
+  Scenario: Gone forks stay out of the dudes list
     * > dude ls
       | (oak ⑂ thorn) |
       | exit 0 |

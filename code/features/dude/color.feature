@@ -1,9 +1,9 @@
 @roster:painted
-Feature: Dude color paints silos
+Feature: Dude color paints dudes
 
-  Rule: Color paints each silo in the set
+  Rule: Color paints each dude in the set
 
-    Scenario: One silo takes the color
+    Scenario: One dude takes the color
       * > dude idol fig.finch color green
         | fig.finch | green |
       * > dude idol fig.finch
@@ -11,7 +11,7 @@ Feature: Dude color paints silos
       * > dude idol fig.finch
         | exit 0 |
 
-    Scenario: Each silo in a set takes the color
+    Scenario: Each dude in a set takes the color
       * > dude idols *finch* color green
         | exit 0 |
       * > dude idols *finch*
@@ -59,9 +59,9 @@ Feature: Dude color paints silos
         | 0 dudes |
         | exit 0 |
 
-  Rule: A silo that cannot take the color is named
+  Rule: A dude that cannot take the color is named
 
-    Scenario: A silo with no session is named, and the others take the color
+    Scenario: A dude with no session is named, and the others take the color
       * > dude dom fig idols color green
         | failed: no session: fig.lark |
         | exit 1 |
@@ -70,7 +70,7 @@ Feature: Dude color paints silos
         | fig.finch ⑂ egret | green |
         | fig.lark | default |
 
-  Rule: A command works on the silos that the set shows
+  Rule: A command works on the dudes that the set shows
 
     Scenario: A command on a set leaves out a fork that the set does not show
       * > dude idols plum.*
@@ -87,7 +87,7 @@ Feature: Dude color paints silos
 
   Rule: Color and its filters
 
-    Scenario: Each silo with no color takes the color
+    Scenario: Each dude with no color takes the color
       * > dude ls -color color green
         | failed: no session: fig.lark |
         | exit 1 |

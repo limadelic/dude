@@ -31,14 +31,14 @@ Feature: A word with @ is always a dude, never a command or a filter word
     * > dude @walter ask @kent
       | sent to walter |
       | exit 0 |
-    * these silos got a message
+    * these dudes got a message
       | walter | ask @kent |
 
   Scenario: A message to a dude with @ gets the words
     * > dude @walter hi there
       | sent to walter |
       | exit 0 |
-    * these silos got a message
+    * these dudes got a message
       | walter | hi there |
 
   Scenario Outline: A lone @ or @* is not a name and shows the usage
@@ -72,28 +72,28 @@ Feature: A word with @ is always a dude, never a command or a filter word
     * > dude @rm hi there
       | sent to rm |
       | exit 0 |
-    * these silos got a message
+    * these dudes got a message
       | rm | hi there |
 
   Scenario: A lone @ in quoted message text is text, as a plain word is
     * > dude @walter ask "@ noon"
       | sent to walter |
       | exit 0 |
-    * these silos got a message
+    * these dudes got a message
       | walter | ask @ noon |
 
   Scenario: A lone @ in the words of a message is text
     * > dude @walter email me @ noon
       | sent to walter |
       | exit 0 |
-    * these silos got a message
+    * these dudes got a message
       | walter | email me @ noon |
 
   Scenario Outline: A command word with a quoted name never sends a message, for <line>
     * > dude <line>
       | Usage: |
       | exit 1 |
-    * no silo got a message
+    * no dude got a message
     * no claude call was made
 
     Examples:
@@ -138,7 +138,7 @@ Feature: A word with @ is always a dude, never a command or a filter word
     * > dude <line>
       | Usage: |
       | exit 1 |
-    * no silo got a message
+    * no dude got a message
     * no claude call was made
 
     Examples:

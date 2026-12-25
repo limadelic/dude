@@ -10,7 +10,7 @@ module AzorStub
       if id
         states = Dir.glob('#{@home}/.claude/jobs/*/state.json')
         state = states.find { |path| JSON.parse(File.read(path))['name'] == name }
-        abort "no silo named \#{name}" unless state
+        abort "no dude named \#{name}" unless state
 
         call = { type: 'tool_use', name: 'CronDelete', input: { id: id } }
         line = JSON.generate(message: { content: [call] })

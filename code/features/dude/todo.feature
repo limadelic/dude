@@ -1,5 +1,5 @@
 @roster:roled
-Feature: Dude todo prints the todo lines of the silos in a set
+Feature: Dude todo prints the todo lines of the dudes in a set
 
   Scenario: A fork named alone prints its name and its todo lines, not its rules
     * > dude dom fig fork sprig todo
@@ -46,14 +46,14 @@ Feature: Dude todo prints the todo lines of the silos in a set
       - call the yard
       """
 
-  Scenario: A silo with no local prints nothing
+  Scenario: A dude with no local prints nothing
     * > dude fig.dash todo
       | exit 0 |
     * the screen shows
       """
       """
 
-  Scenario Outline: A silo local prints only the section that the verb names
+  Scenario Outline: A dude local prints only the section that the verb names
     * > dude lark <verb>
       | exit 0 |
     * the screen shows
@@ -73,5 +73,5 @@ Feature: Dude todo prints the todo lines of the silos in a set
     * > dude dom fig fork sprig notes
       | sent to wren ⑂ sprig |
       | exit 0 |
-    * these silos got a message
+    * these dudes got a message
       | wren ⑂ sprig | notes |

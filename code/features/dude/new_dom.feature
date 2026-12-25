@@ -9,7 +9,7 @@ Feature: New makes a dom
     * > dude doms
       | 🦓 zulu | 0 |
 
-  Scenario: A new silo can go in the new dom at once
+  Scenario: A new dude can go in the new dom at once
     * in the folder "zulu"
     * > dude new dom zulu 🦓
     * > dude new solo robin dom zulu

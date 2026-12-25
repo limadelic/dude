@@ -73,7 +73,7 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
     * > dude finch off
       | off: finch |
       | exit 0 |
-    * the off.json has the silo "finch"
+    * the off.json has the dude "finch"
     * these claude calls were made
       | stop 7f1a2b30 |
       | rm 7f1a2b30 |

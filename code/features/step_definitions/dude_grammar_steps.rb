@@ -132,7 +132,7 @@ Given(
 end
 
 Given(
-  /^the parked silo "([^"]+)" is in off\.json with id "([^"]+)"$/
+  /^the parked dude "([^"]+)" is in off\.json with id "([^"]+)"$/
 ) do |name, id|
   path = File.join(@home, '.claude', 'dude', 'off.json')
   FileUtils.mkdir_p(File.dirname(path))
@@ -141,7 +141,7 @@ Given(
 end
 
 Given(
-  /^the roster also has the silo "([^"]+)" in dom "([^"]+)" with id "([^"]+)"$/
+  /^the roster also has the dude "([^"]+)" in dom "([^"]+)" with id "([^"]+)"$/
 ) do |name, dom, id|
   path = File.join(@home, RosterRowCheck::ROSTER)
   data = JSON.parse(File.read(path))
@@ -254,14 +254,14 @@ Then(/^the output has no word "([^"]+)"$/) do |word|
   raise "Found #{word} in:\n#{@output}" if @output.match?(/\b#{word}\b/)
 end
 
-Then(/^these silos got a message$/) do |table|
+Then(/^these dudes got a message$/) do |table|
   expected = table.raw.map { |name, text| "#{name}\t#{text}\n" }.join
   log = File.join(@bin, 'azor.log')
   actual = File.exist?(log) ? File.read(log) : ''
   raise "messages were #{actual.inspect}" unless actual == expected
 end
 
-Then(/^no silo got a message$/) do
+Then(/^no dude got a message$/) do
   log = File.join(@bin, 'azor.log')
   actual = File.exist?(log) ? File.read(log) : ''
   raise "messages were #{actual.inspect}" unless actual.empty?

@@ -1,7 +1,7 @@
 @roster:checked
 Feature: Dude checks the locals of a set with eli
 
-  Scenario: Eli shows only the silos that fail, under their dom
+  Scenario: Eli shows only the dudes that fail, under their dom
     * > dude ls eli
       | 🦋 moth |
       | moth.wasp |
@@ -14,20 +14,20 @@ Feature: Dude checks the locals of a set with eli
       | (lichen.fern ⑂ frond) |
       | exit 1 |
 
-  Scenario: Each silo that fails has eli's lines under its name
+  Scenario: Each dude that fails has eli's lines under its name
     * > dude ls eli
       | local/nodate has a date |
       | local/keylen key has more than 3 words |
       | exit 1 |
 
-  Scenario: The count says how many silos fail and how many have no local
+  Scenario: The count says how many dudes fail and how many have no local
     * > dude dom lichen eli
       | 1 of 2 fail | 1 has no local |
     * > dude dom lichen eli
       | (lichen.fern ⑂ frond) |
       | exit 1 |
 
-  Scenario: A set where each silo passes shows only the count
+  Scenario: A set where each dude passes shows only the count
     * > dude solos eli
       | 0 of 2 fail | |
     * > dude solos eli
@@ -36,7 +36,7 @@ Feature: Dude checks the locals of a set with eli
       | (no local) |
       | exit 0 |
 
-  Scenario: A filter in front narrows the silos that eli checks
+  Scenario: A filter in front narrows the dudes that eli checks
     * > dude dom moth eli
       | 2 of 4 fail | |
     * > dude dom moth eli
@@ -45,7 +45,7 @@ Feature: Dude checks the locals of a set with eli
       | (lichen.moss) |
       | exit 1 |
 
-  Scenario: A filter with no match shows 0 silos
+  Scenario: A filter with no match shows 0 dudes
     * > dude ls *gecko* eli
       | 0 dudes |
       | exit 0 |

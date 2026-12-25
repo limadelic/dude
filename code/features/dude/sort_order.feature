@@ -39,7 +39,7 @@ Feature: Sort saves the order of a dom for the agents screen
       | 7 | finch ⑂ dew |
       | 8 | fern        |
 
-  Scenario: Sort after a silo sorts its whole dom
+  Scenario: Sort after a dude sorts its whole dom
     * > dude ant sort
       | exit 0 |
     * the agents screen has these numbers
@@ -65,7 +65,7 @@ Feature: Sort saves the order of a dom for the agents screen
       | 8 | fern        |
       | 6 | reed        |
 
-  Scenario: Sort after all silos sorts each dom
+  Scenario: Sort after all dudes sorts each dom
     * > dude ls sort
       | exit 0 |
     * the agents screen has these numbers

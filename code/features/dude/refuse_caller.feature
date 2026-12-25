@@ -1,5 +1,5 @@
 @roster:whoami
-Feature: A verb with no name acts on the caller's own silo
+Feature: A verb with no name acts on the caller's own dude
 
   Scenario Outline: Off, rm and mv with no name need a name
     * I am lark ⑂ sprig
@@ -7,7 +7,7 @@ Feature: A verb with no name acts on the caller's own silo
       | failed: <verb> needs a name |  |
       | exit 1 |  |
     * no claude call was made
-    * no silo got a message
+    * no dude got a message
     Examples:
       | sentence  | verb |
       | off       | off  |

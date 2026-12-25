@@ -1,7 +1,7 @@
 Feature: Ls lists the dudes, with their filters
 
   @roster:finches
-  Scenario: A glob keeps the finch silos under their doms
+  Scenario: A glob keeps the finch dudes under their doms
     * > dude ls *finch
       | 🎳          | plum       |
       |             | plum.finch |

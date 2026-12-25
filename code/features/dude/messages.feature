@@ -1,50 +1,50 @@
 @roster:switched
-Feature: Words after a set are a message to its silos
+Feature: Words after a set are a message to its dudes
 
-  Scenario: Each silo of the set gets the words
+  Scenario: Each dude of the set gets the words
     * > dude dom elm please push your work
       | exit 0 |
     * the rows come in this order
       | dom elm: please push your work |
       | sent to elm.fern |
       | sent to elm.reed |
-    * these silos got a message
+    * these dudes got a message
       | elm.fern | please push your work |
       | elm.reed | please push your work |
 
-  Scenario: A silo that is off gets no message and stays off
+  Scenario: A dude that is off gets no message and stays off
     * > dude finch hi there
       | finch is off |
       | exit 0 |
-    * no silo got a message
+    * no dude got a message
     * > dude finch off
       | finch is off already |
 
-  Scenario: When one silo does not get it, the others do
+  Scenario: When one dude does not get it, the others do
     * > dude gull heron hi there
       | failed: gull: no answer from gull |
       | sent to heron |
       | exit 1 |
-    * these silos got a message
+    * these dudes got a message
       | heron | hi there |
 
-  Scenario: A message to all silos is too wide
+  Scenario: A message to all dudes is too wide
     * > dude ls hi there
       | failed: set too wide |
       | exit 1 |
-    * no silo got a message
+    * no dude got a message
 
   Scenario: Words with no set show the usage
     * > dude hi there
       | Usage: |
       | exit 1 |
-    * no silo got a message
+    * no dude got a message
 
   Scenario: A command with more words is a message, not the command
     * > dude otter off please
       | sent to otter |
       | exit 0 |
-    * these silos got a message
+    * these dudes got a message
       | otter | off please |
     * > dude otter on
       | otter is on already |
@@ -53,19 +53,19 @@ Feature: Words after a set are a message to its silos
     * > dude otter color gren
       | Usage: |
       | exit 1 |
-    * no silo got a message
+    * no dude got a message
 
   Scenario: A command that fails sends no message
     * > dude otter mv dom gecko
       | unknown dom: gecko |
       | exit 1 |
-    * no silo got a message
+    * no dude got a message
 
   Scenario Outline: A new solo with a wrong color makes nothing and sends nothing
     * > dude <sentence>
       | Usage: |
       | exit 1 |
-    * no silo got a message
+    * no dude got a message
     * > dude dom elm
       | (robin) |
     Examples:
@@ -81,13 +81,13 @@ Feature: Words after a set are a message to its silos
       | sent to jay ⑂ mist |
       | sent to jay ⑂ wick |
       | exit 0 |
-    * these silos got a message
+    * these dudes got a message
       | jay ⑂ mist | heron |
       | jay ⑂ wick | heron |
 
-  Scenario: Wake is a message to the silo, not a verb
+  Scenario: Wake is a message to the dude, not a verb
     * > dude otter wake
       | sent to otter |
       | exit 0 |
-    * these silos got a message
+    * these dudes got a message
       | otter | wake |

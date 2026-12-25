@@ -59,7 +59,7 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
       | Usage: dude FILTERS [COMMAND] |
     * the exit is 1
 
-  Scenario: Ls eli still checks the locals of the silos
+  Scenario: Ls eli still checks the locals of the dudes
     * > dude ls eli
       | moth.wasp |
       | lichen.fern |

@@ -25,4 +25,4 @@ Feature: A removed name is not taken over from a folder of other files, and a li
     * > dude dude off
       | off: dude |
       | exit 0 |
-    * the off.json has the silo "dude"
+    * the off.json has the dude "dude"

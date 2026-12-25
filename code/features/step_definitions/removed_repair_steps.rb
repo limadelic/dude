@@ -56,7 +56,7 @@ Then(
 end
 
 Given(
-  /^the parked silo "([^"]+)" is in off\.json at "([^"]+)" with id "([^"]+)"$/
+  /^the parked dude "([^"]+)" is in off\.json at "([^"]+)" with id "([^"]+)"$/
 ) do |name, folder, id|
   path = File.join(@home, '.claude', 'dude', 'off.json')
   FileUtils.mkdir_p(File.dirname(path))

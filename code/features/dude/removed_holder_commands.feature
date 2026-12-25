@@ -9,7 +9,7 @@ Feature: A live holder of a removed name is the target of the commands that name
     * > dude rm dude
       | removed: dude |
       | exit 0 |
-    * the parked silo "dude" is in off.json at "fig" with id "7f1a2b60-3000-4000-8000-000000003000"
+    * the parked dude "dude" is in off.json at "fig" with id "7f1a2b60-3000-4000-8000-000000003000"
     * the job "9c2d3e4f" of session "9c2d3e4f-3000-4000-8000-000000009000" has these keys
       | key  | value |
       | name | dude  |
@@ -22,9 +22,9 @@ Feature: A live holder of a removed name is the target of the commands that name
     * > dude rm lime.birch
       | removed: lime.birch |
       | exit 0 |
-    * the off.json has the silo "dude"
-    * the off.json has no silo "dude1"
-    * the parked silo "dude" is in off.json at "fig" with id "7f1a2b60-3000-4000-8000-000000003000"
+    * the off.json has the dude "dude"
+    * the off.json has no dude "dude1"
+    * the parked dude "dude" is in off.json at "fig" with id "7f1a2b60-3000-4000-8000-000000003000"
 
   Scenario: color paints the live holder and the removed dude keeps his row
     * > dude dude color red

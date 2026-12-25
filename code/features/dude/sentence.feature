@@ -30,7 +30,7 @@ Feature: What a dude sentence says
       | forks d* mv dom fig fork feat | forks, d*            | mv      | dom fig fork feat |
       | @ wren mv dom fig          | @ wren            | mv      | dom fig           |
 
-  Scenario: New makes a silo, a fork or a dom
+  Scenario: New makes a dude, a fork or a dom
     * these sentences read as
       | sentence                 | filters    | command | words      |
       | new solo robin dom fig   | dom fig    | new     | solo robin |

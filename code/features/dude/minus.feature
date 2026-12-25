@@ -54,7 +54,7 @@ Feature: Dude minus filters
       | exit 1 |
 
   @roster:types
-  Scenario: A minus filter alone takes its matches out of all silos
+  Scenario: A minus filter alone takes its matches out of all dudes
     * > dude -forks
       | cedar           |
       | (cedar ⑂ birch) |
@@ -62,7 +62,7 @@ Feature: Dude minus filters
       | exit 0          |
 
   @roster:figforks
-  Scenario: A bare minus fork takes the forks out of the silos
+  Scenario: A bare minus fork takes the forks out of the dudes
     * > dude ls -fork
       | otter |
       | (reed ⑂ feat) |

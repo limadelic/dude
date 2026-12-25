@@ -1,7 +1,7 @@
 @roster:retired
-Feature: Rm takes silos out, and -rm brings them back
+Feature: Rm takes dudes out, and -rm brings them back
 
-  Scenario: rm shows the silo struck
+  Scenario: rm shows the dude struck
     * > dude otter rm
       | removed: otter |
       | exit 0 |
@@ -12,7 +12,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | ~otter |
       | heron |
 
-  Scenario: -rm brings the silo back
+  Scenario: -rm brings the dude back
     * > dude otter rm
     * > dude otter -rm
       | back: otter |
@@ -20,7 +20,7 @@ Feature: Rm takes silos out, and -rm brings them back
     * > dude dom plum
       | otter |
 
-  Scenario: Rm stops the silo and -rm resumes it by its session
+  Scenario: Rm stops the dude and -rm resumes it by its session
     * > dude otter rm
     * > dude otter -rm
       | back: otter |
@@ -30,7 +30,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | rm 7f1a2b01 |
       | --bg --name otter --resume 7f1a2b01-1000-4000-8000-000000001000 |
 
-  Scenario: -rm of a silo that does not come up keeps its row and exits 1
+  Scenario: -rm of a dude that does not come up keeps its row and exits 1
     * > dude otter rm
       | removed: otter |
       | exit 0 |
@@ -38,9 +38,9 @@ Feature: Rm takes silos out, and -rm brings them back
     * > dude otter -rm
       | failed: otter: not live after 60 s, state no job |
       | exit 1 |
-    * the off.json has the silo "otter"
+    * the off.json has the dude "otter"
 
-  Scenario: -rm of a live silo with a parked row launches nothing
+  Scenario: -rm of a live dude with a parked row launches nothing
     * > dude otter rm
       | removed: otter |
       | exit 0 |
@@ -48,7 +48,7 @@ Feature: Rm takes silos out, and -rm brings them back
     * the job "7f1a2b01" of session "7f1a2b01-1000-4000-8000-000000001000" has these keys
       | key  | value |
       | name | otter |
-    * the parked silo "otter" is in off.json with id "7f1a2b01-1000-4000-8000-000000001000"
+    * the parked dude "otter" is in off.json with id "7f1a2b01-1000-4000-8000-000000001000"
     * > dude otter -rm
       | back: otter |
       | exit 0 |
@@ -56,7 +56,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | stop 7f1a2b01 |
       | rm 7f1a2b01 |
 
-  Scenario: Rm does not take out a busy silo, and it stays unstruck
+  Scenario: Rm does not take out a busy dude, and it stays unstruck
     Given the claude job "7f1a2b02" is busy
     * > dude heron rm
       | failed: heron: busy |
@@ -66,7 +66,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | (~heron) |
     * no claude call was made
 
-  Scenario: A silo that does not stop fails and shows struck
+  Scenario: A dude that does not stop fails and shows struck
     * > dude gull rm
       | failed: |
       | exit 1 |
@@ -74,7 +74,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | ~gull |
       | heron |
 
-  Scenario: Rm takes out each silo of the set
+  Scenario: Rm takes out each dude of the set
     * > dude forks rm
       | removed: heron ⑂ dew |
       | removed: heron ⑂ mist |
@@ -84,7 +84,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | (dew) |
       | (mist) |
 
-  Scenario: Rm after a dom shows the silos of that dom struck
+  Scenario: Rm after a dom shows the dudes of that dom struck
     * > dude dom elm rm
       | removed: elm.fern |
       | exit 0 |
@@ -115,7 +115,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | unknown dom: gecko |
       | exit 1 |
 
-  Scenario: -rm on the dom shows its silos plain again
+  Scenario: -rm on the dom shows its dudes plain again
     * > dude dom elm rm
     * > dude dom elm -rm
       | back: 🌳 elm |
@@ -125,7 +125,7 @@ Feature: Rm takes silos out, and -rm brings them back
       | (~elm.fern) |
       | heron |
 
-  Scenario: Rm of a silo leaves the neighbour whose name it contains plain
+  Scenario: Rm of a dude leaves the neighbour whose name it contains plain
     * > dude elm.fern rm
       | removed: elm.fern |
       | exit 0 |

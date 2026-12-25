@@ -1,7 +1,7 @@
 @roster:switched
-Feature: On and off start and stop silos
+Feature: On and off start and stop dudes
 
-  Scenario: Off stops the silo, and it stays in its dom
+  Scenario: Off stops the dude, and it stays in its dom
     * > dude otter off
       | off: otter |
       | exit 0 |
@@ -11,7 +11,7 @@ Feature: On and off start and stop silos
       | otter is off already |
       | exit 0 |
 
-  Scenario: Off keeps the silo plain in the silos list
+  Scenario: Off keeps the dude plain in the dudes list
     * > dude otter off
       | off: otter |
       | exit 0 |
@@ -20,7 +20,7 @@ Feature: On and off start and stop silos
       | (~otter) |
       | exit 0 |
 
-  Scenario: On starts a silo that is off
+  Scenario: On starts a dude that is off
     * > dude wren on
       | on: wren |
       | exit 0 |
@@ -28,12 +28,12 @@ Feature: On and off start and stop silos
       | wren is on already |
       | exit 0 |
 
-  Scenario: On brings back a silo that has no job
+  Scenario: On brings back a dude that has no job
     * > dude finch on
       | on: finch |
       | exit 0 |
 
-  Scenario: Off and on take each silo of the set
+  Scenario: Off and on take each dude of the set
     * > dude dom elm off
       | off: elm.fern |
       | off: elm.reed |
@@ -44,23 +44,23 @@ Feature: On and off start and stop silos
       | on: elm.reed |
       | exit 0 |
 
-  Scenario: Off does not stop a busy silo
+  Scenario: Off does not stop a busy dude
     * > dude heron off
       | failed: heron: busy |
       | exit 1 |
-    * the off.json has no silo "heron"
+    * the off.json has no dude "heron"
     * no claude call was made
 
-  Scenario: Off does not stop a silo whose sub still runs
+  Scenario: Off does not stop a dude whose sub still runs
     Given the job of session "7f1a2b20-2000-4000-8000-000000002001" has these in flight kinds
       | local_agent |
     * > dude otter off
       | failed: otter: busy |
       | exit 1 |
-    * the off.json has no silo "otter"
+    * the off.json has no dude "otter"
     * no claude call was made
 
-  Scenario: Off of a set takes the idle silo and not the busy one
+  Scenario: Off of a set takes the idle dude and not the busy one
     Given the claude job "7f1a2b25" is busy
     * > dude dom elm off
       | failed: elm.fern: busy |
@@ -71,7 +71,7 @@ Feature: On and off start and stop silos
       | stop 7f1a2b26 |
       | rm 7f1a2b26 |
 
-  Scenario: On gives back the flags that the silo had
+  Scenario: On gives back the flags that the dude had
     Given the job of session "7f1a2b21-2000-4000-8000-000000002002" has these respawn flags
       | --name | heron | --add-dir | /plum/heron | --model | opus |
     And the claude job "7f1a2b21" is idle
@@ -86,7 +86,7 @@ Feature: On and off start and stop silos
       | rm 7f1a2b21 |
       | --bg --name heron --resume 7f1a2b21-2000-4000-8000-000000002002 --add-dir /plum/heron --model opus |
 
-  Scenario: Off stops the silo and removes its job
+  Scenario: Off stops the dude and removes its job
     * > dude otter off
       | off: otter |
       | exit 0 |
@@ -106,14 +106,14 @@ Feature: On and off start and stop silos
       | rm 7f1a2b20 |
       | --bg --name otter --resume 7f1a2b20-2000-4000-8000-000000002001 |
 
-  Scenario: A silo that does not stop fails, and the others stop
+  Scenario: A dude that does not stop fails, and the others stop
     * > dude gull otter off
       | failed: | gull |
       | off: | otter |
     * > dude otter off
       | otter is off already |
 
-  Scenario: Off on a stopped silo only removes its job, and on resumes it
+  Scenario: Off on a stopped dude only removes its job, and on resumes it
     * > dude tern off
       | off: tern |
       | exit 0 |
@@ -132,7 +132,7 @@ Feature: On and off start and stop silos
     * > dude otter on
       | otter is on already |
 
-  Scenario: On after off brings back each silo that the dom shows, and leaves out a fork that is gone
+  Scenario: On after off brings back each dude that the dom shows, and leaves out a fork that is gone
     * > dude dom oak off
       | off: jay |
       | off: jay ⑂ mist |

@@ -1,7 +1,7 @@
 Feature: Local after a compaction
 
   @roster:stops
-  Scenario: After a compaction a silo gets only its local line
+  Scenario: After a compaction a dude gets only its local line
     * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"SessionStart","source":"compact"}'
       | Your local: | dune/.claude/silos/sage/CLAUDE.local.md |
     * the output is one line
@@ -9,7 +9,7 @@ Feature: Local after a compaction
       | exit 0 |
 
   @roster:stops
-  Scenario: A prompt gets a silo its local line
+  Scenario: A prompt gets a dude its local line
     * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"UserPromptSubmit"}'
       | Your local: | dune/.claude/silos/sage/CLAUDE.local.md |
     * the output is one line
@@ -39,7 +39,7 @@ Feature: Local after a compaction
     * the output is one line
 
   @roster:stops
-  Scenario: Before a compaction a silo gets the summary instructions
+  Scenario: Before a compaction a dude gets the summary instructions
     * > dude local <<< '{"session_id":"sid-dune-sage","cwd":"'$HOME/dune/.claude/silos/sage'","hook_event_name":"PreCompact"}'
       | The local at | dune/.claude/silos/sage/CLAUDE.local.md holds all state |
     * the output is one line

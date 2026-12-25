@@ -1,7 +1,7 @@
 @roster:painted
 Feature: Color is a filter
 
-  Scenario: The colored silos of a set are listed
+  Scenario: The colored dudes of a set are listed
     * > dude idols color
       | plum.finch | red |
       | fig.finch ⑂ egret | blue |
@@ -11,7 +11,7 @@ Feature: Color is a filter
     * > dude idols color
       | exit 0 |
 
-  Scenario: All colored silos are listed
+  Scenario: All colored dudes are listed
     * > dude ls color
       | plum.finch | red |
       | fig.finch ⑂ egret | blue |
@@ -21,7 +21,7 @@ Feature: Color is a filter
     * > dude ls color
       | exit 0 |
 
-  Scenario: The silos with no color are listed
+  Scenario: The dudes with no color are listed
     * > dude idols -color
       | plum.wren | default |
       | fig.finch | default |
@@ -32,7 +32,7 @@ Feature: Color is a filter
     * > dude idols -color
       | exit 0 |
 
-  Scenario: The silos with no color are listed in any type
+  Scenario: The dudes with no color are listed in any type
     * > dude ls -color
       | exit 0 |
     * the screen shows

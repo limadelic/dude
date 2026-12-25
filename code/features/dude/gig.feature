@@ -9,7 +9,7 @@ Feature: Dude gig prints the gig line of solos
       wren  tends the wren yard
       """
 
-  Scenario: The silos of a set print only the gig line of a solo
+  Scenario: The dudes of a set print only the gig line of a solo
     * > dude ls gig
       | exit 0 |
     * the screen shows

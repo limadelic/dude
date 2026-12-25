@@ -1,7 +1,7 @@
 @roster:renaming
-Feature: Mv gives a silo a new name
+Feature: Mv gives a dude a new name
 
-  Scenario: A name that is no dom is the new name of the silo and its forks
+  Scenario: A name that is no dom is the new name of the dude and its forks
     * > dude otter mv wren
       | otter is wren now |
       | exit 0 |
@@ -20,7 +20,7 @@ Feature: Mv gives a silo a new name
       | fig/.claude/silos/wren/.claude/agents/wren.md |
       | (fig/.claude/silos/otter) |
 
-  Scenario: A silo with a new name keeps its session
+  Scenario: A dude with a new name keeps its session
     * > dude otter mv wren
     * > dude wren off
       | off: wren |
@@ -33,7 +33,7 @@ Feature: Mv gives a silo a new name
       | rm 7f1a2b30 |
       | --bg --name wren --resume 7f1a2b30-3000-4000-8000-000000003001 --add-dir $HOME/fig/.claude/silos/wren --agent wren |
 
-  Scenario: A parked silo that is renamed comes back with its new folder and agent
+  Scenario: A parked dude that is renamed comes back with its new folder and agent
     * > dude otter off
       | off: otter |
       | exit 0 |
@@ -71,7 +71,7 @@ Feature: Mv gives a silo a new name
       | heron  | removed                |
       | lark   | its fork name is taken |
 
-  Scenario: A set of more than one silo gets no new name
+  Scenario: A set of more than one dude gets no new name
     * > dude dom plum mv wren
       | failed: |
       | exit 1 |
