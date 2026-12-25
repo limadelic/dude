@@ -13,15 +13,6 @@ def put_claude_job(file, row, keep)
   File.write(path, JSON.generate(keep ? [*rows, row] : rows))
 end
 
-Given(
-  /^the claude job "([^"]+)" named "([^"]+)" with session "([^"]+)" is (\w+)$/
-) do |id, name, session, state|
-  live = state == 'live'
-  row = claude_job(id, name, session, live)
-  put_claude_job('all.json', row, true)
-  put_claude_job('live.json', row, live)
-end
-
 def edit_claude_job(id, changes)
   %w[all.json live.json].each do |file|
     edit_rows(File.join(@bin, file), id, changes)
@@ -32,68 +23,6 @@ def edit_rows(path, id, changes)
   rows = JSON.parse(File.read(path))
   rows.each { |job| job.merge!(changes) if job['id'] == id }
   File.write(path, JSON.generate(rows))
-end
-
-Given(/^the claude job "([^"]+)" is (busy|idle)$/) do |id, state|
-  edit_claude_job(id, 'state' => state, 'status' => state)
-end
-
-Then(/^the off\.json has the dude "([^"]+)"$/) do |name|
-  path = File.join(@home, '.claude', 'dude', 'off.json')
-  raise "no #{name} in off.json" unless JSON.parse(File.read(path)).key?(name)
-end
-
-Given(/^the claude launches do not come up$/) do
-  write_bin('bg.sh', bg_stub_silent, 0o755)
-end
-
-Given(
-  /^the job "([^"]+)" of session "([^"]+)" has these keys$/
-) do |id, session, table|
-  dir = File.join(@home, '.claude', 'jobs', id)
-  FileUtils.mkdir_p(dir)
-  state = { 'sessionId' => session, 'name' => 'otter' }
-  table.hashes.each do |row|
-    if row['key'] == 'order'
-      File.write(File.join(dir, 'order'), row['value'])
-    else
-      state[row['key']] = row['value']
-    end
-  end
-  File.write(File.join(dir, 'state.json'), JSON.generate(state))
-end
-
-Then(/^the job "([^"]+)" has these keys$/) do |id, table|
-  dir = File.join(@home, '.claude', 'jobs', id)
-  state = JSON.parse(File.read(File.join(dir, 'state.json')))
-  table.hashes.each do |row|
-    order = File.join(dir, 'order')
-    actual = state[row['key']]
-    actual = (File.read(order) if File.exist?(order)) if row['key'] == 'order'
-    expected = row['value'] == 'none' ? nil : row['value']
-    next if actual == expected
-
-    raise "#{row['key']} is #{actual.inspect}, not #{expected.inspect}"
-  end
-end
-
-Given(/^the job "([^"]+)" has these tmp files$/) do |id, table|
-  tmp = File.join(@home, '.claude', 'jobs', id, 'tmp')
-  FileUtils.mkdir_p(tmp)
-  table.raw.flatten.each { |name| File.write(File.join(tmp, name), name) }
-end
-
-Then(/^the job "([^"]+)" now has these tmp files$/) do |id, table|
-  tmp = File.join(@home, '.claude', 'jobs', id, 'tmp')
-  expect_files(tmp, table.raw.flatten)
-end
-
-Then(/^the off folder "([^"]+)" has these tmp files$/) do |id, table|
-  expect_files(off_folder(id), table.raw.flatten)
-end
-
-Then(/^the off folder "([^"]+)" is gone$/) do |id|
-  raise "#{id} is still in off" if File.exist?(off_folder(id))
 end
 
 def off_root
