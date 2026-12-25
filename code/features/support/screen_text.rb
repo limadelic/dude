@@ -16,7 +16,8 @@ module ScreenText
     vars = {
       'HOME' => @home,
       'CLAUDE_CODE_SESSION_ID' => @session_id,
-      'GEM_PATH' => GEM_PATH
+      'GEM_PATH' => GEM_PATH,
+      'skip_global_compinit' => '1'
     }
     unbundled.merge(vars)
   end
