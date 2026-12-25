@@ -689,3 +689,229 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       | exit 1 | |
     * these files are in the home
       | (.claude/settings.json) |
+
+  Scenario: Bar on records the status line it wrote
+    * > dude bar on
+    * the screen shows
+      """
+      bar is on
+      """
+    * the exit is 0
+    * the record holds
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar",
+          "padding": 0
+        }
+      }
+      """
+
+  Scenario: Bar on over a record that is not valid JSON writes it new
+    * the settings.json is
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    * the record is
+      """
+      { "statusLine":
+      """
+    * > dude bar on
+    * the screen shows
+      """
+      bar is on
+      """
+    * the record holds
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar",
+          "padding": 0
+        }
+      }
+      """
+
+  Scenario: Bar on that aims our status line again records the new entry
+    * the settings.json is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "/old/bin/dude status_line",
+          "padding": 2,
+          "refreshInterval": 5
+        }
+      }
+      """
+    * > dude bar on
+    * the record holds
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar",
+          "padding": 2,
+          "refreshInterval": 5
+        }
+      }
+      """
+
+  Scenario: Bar on already leaves the record as it was
+    * the settings.json is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar",
+          "padding": 0
+        }
+      }
+      """
+    * the record is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar",
+          "padding": 1
+        }
+      }
+      """
+    * the record is remembered
+    * > dude bar on
+    * the screen shows
+      """
+      bar is on already
+      """
+    * the exit is 0
+    * the record is unchanged
+
+  Scenario: Bar on with another status line leaves the record
+    * the settings.json is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "/usr/local/bin/other status_line"
+        }
+      }
+      """
+    * the record is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar"
+        }
+      }
+      """
+    * the record is remembered
+    * > dude bar on
+      | another status line is there | |
+      | exit 1 | |
+    * the record is unchanged
+
+  Scenario: Bar off takes the status line out of the record
+    * the settings.json is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar",
+          "padding": 0
+        }
+      }
+      """
+    * the record is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar",
+          "padding": 0
+        }
+      }
+      """
+    * > dude bar off
+    * the screen shows
+      """
+      bar is off
+      """
+    * the exit is 0
+    * these files are in the home
+      | (.claude/dude/settings.json) |
+
+  Scenario: Bar off already takes the status line out of the record
+    * the settings.json is
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    * the record is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar",
+          "padding": 0
+        }
+      }
+      """
+    * > dude bar off
+    * the screen shows
+      """
+      bar is off already
+      """
+    * the exit is 0
+    * these files are in the home
+      | (.claude/dude/settings.json) |
+
+  Scenario: Bar off with another status line keeps the record
+    * the settings.json is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "/usr/local/bin/other status_line"
+        }
+      }
+      """
+    * the record is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar"
+        }
+      }
+      """
+    * the record is remembered
+    * > dude bar off
+      | another status line is there | |
+      | exit 1 | |
+    * the record is unchanged
+
+  Scenario: Bar off with settings that are not valid JSON keeps the record
+    * the settings.json is
+      """
+      { "theme": "dark",
+      """
+    * the record is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar"
+        }
+      }
+      """
+    * the record is remembered
+    * > dude bar off
+      | settings.json is not valid JSON | |
+      | exit 1 | |
+    * the record is unchanged

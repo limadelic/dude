@@ -1,6 +1,7 @@
 require_relative 'local/session'
 require_relative 'settings_file'
 require_relative 'bin'
+require_relative 'settings_record'
 
 module Dude
   class Hooks
@@ -17,10 +18,12 @@ module Dude
 
     def initialize(
       bin: Bin.path,
-      path: File.join(Local::Session.home, 'settings.json')
+      path: File.join(Local::Session.home, 'settings.json'),
+      record: SettingsRecord.new
     )
       @bin = bin
       @file = SettingsFile.new(path)
+      @record = record
     end
 
     def run(words)
@@ -35,17 +38,27 @@ module Dude
       fixed = HOOKS.reduce(data) { |acc, h| place(acc, h) }
       return puts('hooks are on already') if fixed == data
 
-      @file.write(fixed)
+      save(data, fixed)
       puts 'hooks are on'
+    end
+
+    def save(before, after)
+      @file.write(after)
+      @record.add_hooks(before, after)
     end
 
     def off
       data = @file.read || abort('settings.json is not valid JSON')
       left = HOOKS.reduce(data) { |acc, h| drop(acc, h) }
-      return puts('hooks are off already') if left == data
+      return forget('hooks are off already') if left == data
 
       @file.write(left)
-      puts 'hooks are off'
+      forget('hooks are off')
+    end
+
+    def forget(words)
+      @record.forget_hooks
+      puts words
     end
 
     def place(data, hook)

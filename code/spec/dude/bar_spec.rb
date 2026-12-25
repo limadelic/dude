@@ -15,7 +15,11 @@ describe Dude::Bar do
   let(:path) { File.join(@dir, 'settings.json') }
   let(:bar_path) { File.join(@dir, 'dude', 'bar.json') }
   let(:pieces) { Dude::BarState.new(bar_path) }
-  let(:sut) { described_class.new(bin: bin, path: path, pieces: pieces) }
+  let(:record_path) { File.join(@dir, 'dude', 'settings.json') }
+  let(:record) { Dude::SettingsRecord.new(record_path) }
+  let(:sut) do
+    described_class.new(bin: bin, path: path, pieces: pieces, record: record)
+  end
   let(:ours) { { 'type' => 'command', 'command' => command, 'padding' => 0 } }
 
   before { FileUtils.mkdir_p(File.dirname(bar_path)) }
@@ -379,6 +383,58 @@ describe Dude::Bar do
       sut.run(['on'])
       expect { sut.run(['off']) }.to output("bar is off\n").to_stdout
       expect(File.read(path)).to eq(original)
+    end
+  end
+
+  describe 'the record' do
+    def read_record
+      JSON.parse(File.read(record_path))
+    end
+
+    it 'gets the status line it wrote' do
+      settings({})
+      sut.run(['on'])
+      expect(read_record).to eq('statusLine' => ours)
+    end
+
+    it 'gets the entry that is in the settings after a re-aim' do
+      settings(
+        'statusLine' => {
+          'type' => 'command',
+          'command' => '/old/dude status_line', 'padding' => 2
+        }
+      )
+      sut.run(['on'])
+      expect(read_record['statusLine']).to eq(read_settings['statusLine'])
+    end
+
+    it 'is not written on bar on already' do
+      settings('statusLine' => ours)
+      sut.run(['on'])
+      expect(File.exist?(record_path)).to be(false)
+    end
+
+    it 'loses the status line on bar off' do
+      settings({})
+      sut.run(['on'])
+      expect { sut.run(['off']) }.to change { File.exist?(record_path) }
+        .from(true).to(false)
+    end
+
+    it 'loses the status line on bar off already' do
+      settings({})
+      record.statusline(ours)
+      expect { sut.run(['off']) }.to output("bar is off already\n").to_stdout
+      expect(File.exist?(record_path)).to be(false)
+    end
+
+    it 'keeps the record with another status line' do
+      other = { 'type' => 'command', 'command' => '/usr/bin/tool status_line' }
+      settings('statusLine' => other)
+      record.statusline(ours)
+      expect { sut.run(['off']) }
+        .to raise_error(SystemExit, 'another status line is there')
+      expect(read_record).to eq('statusLine' => ours)
     end
   end
 end

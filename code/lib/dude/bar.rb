@@ -3,6 +3,7 @@ require_relative 'settings_file'
 require_relative 'bar_state'
 require_relative 'bar_show'
 require_relative 'bin'
+require_relative 'settings_record'
 
 module Dude
   class Bar
@@ -16,11 +17,13 @@ module Dude
     def initialize(
       bin: Bin.path,
       path: File.join(Local::Session.home, 'settings.json'),
-      pieces: BarState.new
+      pieces: BarState.new,
+      record: SettingsRecord.new
     )
       @bin = bin
       @file = SettingsFile.new(path)
       @pieces = pieces
+      @record = record
     end
 
     def run(words)
@@ -83,8 +86,13 @@ module Dude
       return abort('another status line is there') if entry && !ours?(entry)
       return puts('bar is on already') if entry && entry['command'] == command
 
-      @file.write(settings.merge('statusLine' => entry_for(entry)))
+      save(settings, entry_for(entry))
       puts 'bar is on'
+    end
+
+    def save(settings, line)
+      @file.write(settings.merge('statusLine' => line))
+      @record.statusline(line)
     end
 
     def remove(settings)
@@ -98,6 +106,7 @@ module Dude
 
     def forget(words)
       @pieces.forget
+      @record.forget_statusline
       puts words
     end
 

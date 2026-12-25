@@ -66,6 +66,35 @@ module BarCheck
     raise 'the bar.json changed' unless actual == @bar_saved
   end
 
+  def record_path
+    raise 'no @roster tag: refusing to touch the real home' unless @home
+
+    File.join(@home, '.claude', 'dude', 'settings.json')
+  end
+
+  def write_record(text)
+    FileUtils.mkdir_p(File.dirname(record_path))
+    File.binwrite(record_path, dude_text(text).b)
+  end
+
+  def record_check(text)
+    expected = "#{dude_text(text)}\n"
+    actual = File.read(record_path)
+    return if actual == expected
+
+    raise "Expected record:\n#{expected}got:\n#{actual}"
+  end
+
+  def record_state = File.exist?(record_path) ? File.binread(record_path) : nil
+
+  def remember_record
+    @record_saved = record_state
+  end
+
+  def record_unchanged
+    raise 'the record changed' unless record_state == @record_saved
+  end
+
   def status_line_run
     @screen, errors, status = Open3.capture3(
       { 'HOME' => @home }, 'zsh', '-lic', 'dude status_line',

@@ -34,6 +34,22 @@ Then('the bar file is unchanged') do
   bar_file_unchanged
 end
 
+Given('the record is') do |text|
+  write_record(text)
+end
+
+Given('the record is remembered') do
+  remember_record
+end
+
+Then('the record holds') do |text|
+  record_check(text)
+end
+
+Then('the record is unchanged') do
+  record_unchanged
+end
+
 When('the status line runs') do
   status_line_run
 end

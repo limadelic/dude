@@ -12,7 +12,8 @@ describe Dude::Hooks do
 
   let(:bin) { '/opt/tools/dude' }
   let(:path) { File.join(@dir, 'settings.json') }
-  let(:sut) { described_class.new(bin: bin, path: path) }
+  let(:record) { Dude::SettingsRecord.new(File.join(@dir, 'dude', 'settings.json')) }
+  let(:sut) { described_class.new(bin: bin, path: path, record: record) }
   let(:mine) { { 'type' => 'command', 'command' => 'mine save' } }
   let(:wide) { { 'matcher' => 'auto|manual', 'hooks' => [recap] } }
   let(:recap) { { 'type' => 'command', 'command' => "#{bin} recap" } }
@@ -235,6 +236,53 @@ describe Dude::Hooks do
         [{ 'matcher' => '*', 'hooks' => [ours_line] }]
       settings(data)
       expect { sut.run(%w[on]) }.to output("hooks are on already\n").to_stdout
+    end
+  end
+
+  describe 'the record' do
+    let(:record_path) { File.join(@dir, 'dude', 'settings.json') }
+    let(:recorded) { JSON.parse(File.read(record_path))['hooks'] }
+
+    it 'gets the three lines it added' do
+      sut.run(%w[on])
+      expect(recorded.map { _1['event'] })
+        .to eq(%w[PreToolUse PreCompact SessionStart])
+    end
+
+    it 'gets no line of the user' do
+      settings('hooks' => { 'PreCompact' => [{ 'hooks' => [mine] }] })
+      sut.run(%w[on])
+      expect(recorded.map { _1['command'] })
+        .to eq(["#{bin} recap", "#{bin} minion dude", "#{bin} recap"])
+    end
+
+    it 'is gone on off' do
+      sut.run(%w[on])
+      sut.run(%w[off])
+      expect(File.exist?(record_path)).to be(false)
+    end
+
+    it 'is gone on off already' do
+      settings('theme' => 'dark')
+      record.add_hooks(
+        {},
+        'hooks' => { 'PreCompact' => [{ 'hooks' => [recap] }] }
+      )
+      sut.run(%w[off])
+      expect(File.exist?(record_path)).to be(false)
+    end
+
+    it 'is not touched on on already' do
+      sut.run(%w[on])
+      before = File.read(record_path)
+      sut.run(%w[on])
+      expect(File.read(record_path)).to eq(before)
+    end
+
+    it 'is not written when the settings are not valid JSON' do
+      File.write(path, '{ "theme": ')
+      expect { sut.run(%w[on]) }.to raise_error(SystemExit)
+      expect(File.exist?(record_path)).to be(false)
     end
   end
 

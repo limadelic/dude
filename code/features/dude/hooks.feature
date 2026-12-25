@@ -1010,3 +1010,271 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       | exit 1 | |
     * these files are in the home
       | (.claude/settings.json) |
+
+  Scenario: Hooks on records the three lines it added
+    * > dude hooks on
+    * the record holds
+      """
+      {
+        "hooks": [
+          {
+            "event": "PreToolUse",
+            "matcher": "Bash|Edit|Write",
+            "command": "$DUDE minion dude"
+          },
+          {
+            "event": "PreCompact",
+            "command": "$DUDE recap"
+          },
+          {
+            "event": "SessionStart",
+            "matcher": "compact",
+            "command": "$DUDE recap"
+          }
+        ]
+      }
+      """
+
+  Scenario: Hooks on does not record a line of the user that it left as it was
+    * the settings.json is
+      """
+      {
+        "hooks": {
+          "PreToolUse": [
+            {
+              "matcher": "Bash",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "$DUDE minion dude"
+                }
+              ]
+            }
+          ]
+        }
+      }
+      """
+    * > dude hooks on
+    * the record holds
+      """
+      {
+        "hooks": [
+          {
+            "event": "PreToolUse",
+            "matcher": "Bash|Edit|Write",
+            "command": "$DUDE minion dude"
+          },
+          {
+            "event": "PreCompact",
+            "command": "$DUDE recap"
+          },
+          {
+            "event": "SessionStart",
+            "matcher": "compact",
+            "command": "$DUDE recap"
+          }
+        ]
+      }
+      """
+
+  Scenario: Hooks on records a dude path that is aimed again at the current one
+    * the settings.json is
+      """
+      {
+        "hooks": {
+          "PreToolUse": [
+            {
+              "matcher": "Bash|Edit|Write",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/old/bin/dude minion dude"
+                }
+              ]
+            }
+          ]
+        }
+      }
+      """
+    * > dude hooks on
+    * the record holds
+      """
+      {
+        "hooks": [
+          {
+            "event": "PreToolUse",
+            "matcher": "Bash|Edit|Write",
+            "command": "$DUDE minion dude"
+          },
+          {
+            "event": "PreCompact",
+            "command": "$DUDE recap"
+          },
+          {
+            "event": "SessionStart",
+            "matcher": "compact",
+            "command": "$DUDE recap"
+          }
+        ]
+      }
+      """
+
+  Scenario: Hooks on keeps a recorded line that is still there and drops one that is gone
+    * the settings.json is
+      """
+      {
+        "hooks": {
+          "PreCompact": [
+            {
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "$DUDE recap"
+                }
+              ]
+            }
+          ]
+        }
+      }
+      """
+    * the record is
+      """
+      {
+        "hooks": [
+          {
+            "event": "PreCompact",
+            "command": "$DUDE recap"
+          },
+          {
+            "event": "PreToolUse",
+            "matcher": "Read",
+            "command": "/gone/dude minion dude"
+          }
+        ]
+      }
+      """
+    * > dude hooks on
+    * the record holds
+      """
+      {
+        "hooks": [
+          {
+            "event": "PreCompact",
+            "command": "$DUDE recap"
+          },
+          {
+            "event": "PreToolUse",
+            "matcher": "Bash|Edit|Write",
+            "command": "$DUDE minion dude"
+          },
+          {
+            "event": "SessionStart",
+            "matcher": "compact",
+            "command": "$DUDE recap"
+          }
+        ]
+      }
+      """
+
+  Scenario: Hooks on already leaves the record as it was
+    * > dude hooks on
+    * the record is remembered
+    * > dude hooks on
+    * the screen shows
+      """
+      hooks are on already
+      """
+    * the exit is 0
+    * the record is unchanged
+
+  Scenario: Hooks on over a record that is not valid JSON writes it new
+    * the record is
+      """
+      { "hooks":
+      """
+    * > dude hooks on
+    * the screen shows
+      """
+      hooks are on
+      """
+    * the record holds
+      """
+      {
+        "hooks": [
+          {
+            "event": "PreToolUse",
+            "matcher": "Bash|Edit|Write",
+            "command": "$DUDE minion dude"
+          },
+          {
+            "event": "PreCompact",
+            "command": "$DUDE recap"
+          },
+          {
+            "event": "SessionStart",
+            "matcher": "compact",
+            "command": "$DUDE recap"
+          }
+        ]
+      }
+      """
+
+  Scenario: Hooks off takes the record out
+    * > dude hooks on
+    * > dude hooks off
+    * the screen shows
+      """
+      hooks are off
+      """
+    * the exit is 0
+    * these files are in the home
+      | (.claude/dude/settings.json) |
+
+  Scenario: Hooks off already takes a stale record out
+    * the settings.json is
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    * the record is
+      """
+      {
+        "hooks": [
+          {
+            "event": "PreCompact",
+            "command": "$DUDE recap"
+          }
+        ]
+      }
+      """
+    * > dude hooks off
+    * the screen shows
+      """
+      hooks are off already
+      """
+    * the exit is 0
+    * these files are in the home
+      | (.claude/dude/settings.json) |
+
+  Scenario: Hooks on with settings that are not valid JSON leaves the record
+    * the settings.json is
+      """
+      { "theme": "dark",
+      """
+    * the record is
+      """
+      {
+        "hooks": [
+          {
+            "event": "PreCompact",
+            "command": "$DUDE recap"
+          }
+        ]
+      }
+      """
+    * the record is remembered
+    * > dude hooks on
+      | settings.json is not valid JSON | |
+      | exit 1 | |
+    * the record is unchanged
