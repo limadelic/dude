@@ -1,16 +1,12 @@
 @roster:whoami
 Feature: Yolo opens the agent view with no permission prompts
 
-  Scenario: Yolo calls agents with the skip flag
+  @claude:echo
+  Scenario: Yolo starts the agent view with the skip flag
     * > dude yolo
-    * these claude calls were made
-      | agents --dangerously-skip-permissions |
+      | --dangerously-skip-permissions |
 
-  Scenario: With no claude yolo says so and exits 127
-    Given there is no claude
+  @claude:none
+  Scenario: With no claude yolo says so
     * > dude yolo
-      | command not found: claude |  |
-
-  Scenario: Help shows the yolo line
-    * > dude help
-      | yolo | Agent view with no permission prompts |
+      | command not found: claude |

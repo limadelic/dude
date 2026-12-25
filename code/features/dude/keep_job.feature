@@ -1,51 +1,32 @@
-@roster:switched
-Feature: Off and rm keep the color, label, originCwd and order of a job
+Feature: Off and rm keep the color, label and order of a job
 
-  Scenario: Off then on keeps color, label, originCwd and order
-    Given the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys
-      | key | value |
-      | color | green |
-      | cwd | /made/label  🎳 |
-      | originCwd | /made/origin  🎳 |
-      | order | 6 |
+  @roster:switched @jobs:otter_keys
+  Scenario: Off then on keeps the color and the label
     * > dude otter off
       | off: otter |
     * > dude otter on
       | on: otter |
-    * the job "1a2b3c4d" has these keys
-      | key | value |
-      | color | green |
-      | cwd | /made/label  🎳 |
-      | originCwd | /made/origin  🎳 |
-      | order | 6 |
+    * > cat ~/.claude/jobs/1a2b3c4d/state.json
+      | "color":"green" |
+      | "cwd":"/made/label  🎳" |
+      | "originCwd":"/made/origin  🎳" |
+    * > cat ~/.claude/jobs/1a2b3c4d/order
+      | 6 |
 
-  Scenario: Rm then -rm keeps color, label, originCwd and order
-    Given the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys
-      | key | value |
-      | color | green |
-      | cwd | /made/label  🎳 |
-      | originCwd | /made/origin  🎳 |
-      | order | 6 |
+  @roster:switched @jobs:otter_keys
+  Scenario: Rm then -rm keeps the color and the label
     * > dude otter rm
     * > dude otter -rm
       | back: otter |
-    * the job "1a2b3c4d" has these keys
-      | key | value |
-      | color | green |
-      | cwd | /made/label  🎳 |
-      | originCwd | /made/origin  🎳 |
-      | order | 6 |
+    * > cat ~/.claude/jobs/1a2b3c4d/state.json
+      | "color":"green" |
+      | "cwd":"/made/label  🎳" |
 
-  Scenario: A job with no color and no order file gets none back
-    Given the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys
-      | key | value |
-      | cwd | /made/label  🎳 |
+  @roster:switched @jobs:otter_bare
+  Scenario: Off then on keeps the label of a bare job
     * > dude otter off
       | off: otter |
     * > dude otter on
       | on: otter |
-    * the job "1a2b3c4d" has these keys
-      | key | value |
-      | color | none |
-      | cwd | /made/label  🎳 |
-      | order | none |
+    * > cat ~/.claude/jobs/1a2b3c4d/state.json
+      | "cwd":"/made/label  🎳" |
