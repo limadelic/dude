@@ -259,7 +259,7 @@ describe Dude::Helpers::Cli do
   describe 'news' do
     let(:news) { Object.new }
 
-    before { stub(news).run }
+    before { mock(news).run }
 
     it 'gives the default limit of 5 to the list' do
       mock(Dude::News::News).new(limit: 5) { news }
@@ -280,6 +280,13 @@ describe Dude::Helpers::Cli do
       stub(alley).execute { 'https://github.com/BuildBot/dude/pull/1' }
       expect { described_class.start(%w[alley-pr]) }
         .to output("https://github.com/BuildBot/dude/pull/1\n").to_stdout
+    end
+
+    it 'prints the message of an error the class raises' do
+      stub(Dude::Pubs::AlleyPr).new { alley }
+      stub(alley).execute { raise 'No PR found' }
+      expect { described_class.start(%w[alley-pr]) }
+        .to output("No PR found\n").to_stdout
     end
   end
 

@@ -1,6 +1,17 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/news/news'
 
+describe Dude::News::News, '#installed_version' do
+  include RR::DSL
+
+  let(:sut) { described_class.new }
+
+  it 'reads the output of claude --version' do
+    stub(sut).`('claude --version') { "1.0.0\n" }
+    expect(sut.send(:installed_version)).to eq '1.0.0'
+  end
+end
+
 describe Dude::News::News do
   include RR::DSL
 

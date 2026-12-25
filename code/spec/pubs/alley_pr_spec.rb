@@ -13,6 +13,16 @@ describe Dude::Pubs::AlleyPr do
     stub(wait).until { |&block| block.call }
   end
 
+  describe '#configured_workflow_org' do
+    it 'reads the org from the env' do
+      saved = ENV['ALLEY_PR_WORKFLOW_ORG']
+      ENV['ALLEY_PR_WORKFLOW_ORG'] = 'BuildBot'
+      expect(sut.send(:configured_workflow_org)).to eq 'BuildBot'
+    ensure
+      ENV['ALLEY_PR_WORKFLOW_ORG'] = saved
+    end
+  end
+
   describe '#execute' do
     context 'on main branch' do
       it 'raises error' do
