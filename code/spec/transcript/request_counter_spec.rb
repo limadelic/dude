@@ -183,12 +183,13 @@ describe Dude::Transcript::RequestCounter do
     expect(counts_of(sut.advance(path, {})).keys).to eq(%w[haiku opus sonnet])
   end
 
-  it 'counts the requests around a line that is not valid UTF-8' do
-    json = JSON.generate(message: { model: 'claude-opus-5', id: 'bad' })
-    bad = "\xff\xfe#{json}\n".b
-    write_log(opus('msg-1'), bad, opus('msg-2'))
+  it 'counts a request line with an invalid UTF-8 byte in its text' do
+    text = "a\xffb".b
+    head = '{"message":{"model":"claude-opus-5","id":"bad","text":"'
+    bad = "#{head}#{text}\"}}\n".b
+    write_log(bad, request('claude-haiku-4-5', 'msg-2'))
 
-    expect(counts_of(sut.advance(path, {}))).to eq('opus' => 2)
+    expect(counts_of(sut.advance(path, {}))).to eq('opus' => 1, 'haiku' => 1)
   end
 
   it 'parses only the lines that hold a model and an id' do
@@ -249,5 +250,15 @@ describe Dude::Transcript::RequestCounter do
     after = described_class.new(budget).advance(path, state)
 
     expect(after['files'][agent]).to eq(saved)
+  end
+
+  it 'shares the budget between the files of a draw' do
+    write_log(*(1..3).map { opus("msg-#{_1}") })
+    write_agent('agent-1.jsonl', request('claude-haiku-4-5', 'msg-4'))
+    agent = File.join(sub_dir, 'agent-1.jsonl')
+    state = described_class.new(opus('msg-1').bytesize * 3).advance(path, {})
+
+    expect(counts_of(state)).to eq('opus' => 3)
+    expect(state['files'][agent]['offset']).to eq(0)
   end
 end

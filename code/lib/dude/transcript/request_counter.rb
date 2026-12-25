@@ -57,14 +57,12 @@ module Dude
       def read_file(file, saved, left)
         size = File.size(file)
         cur = usable?(saved, size) ? saved : fresh
-        return [cur, left] unless left.positive?
-
         read_from(file, cur, size, left)
       end
 
       def read_from(file, cur, size, left)
         from = cur['offset']
-        each_whole_line(file, from, size, left) do |line|
+        each_whole_line(file, from, [size, from + left].min) do |line|
           cur = step(cur, line)
         end
         [cur, left - (cur['offset'] - from)]
