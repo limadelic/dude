@@ -10,6 +10,10 @@ RSpec.describe 'duder.gemspec' do
     expect(sut.email).to be_nil
   end
 
+  it 'ships the rubygems plugin that takes out what dude wrote' do
+    expect(sut.files).to include('lib/rubygems_plugin.rb')
+  end
+
   it 'ships the price rates json' do
     expect(sut.files).to include('lib/dude/status_line/price_rates.json')
   end

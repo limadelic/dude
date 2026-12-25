@@ -1,0 +1,167 @@
+require_relative '../../spec_helper'
+require 'dude/uninstall/settings_cleanup'
+require 'tmpdir'
+require 'fileutils'
+
+describe Dude::Uninstall::SettingsCleanup do
+  around do |example|
+    Dir.mktmpdir do |dir|
+      @dir = File.realpath(dir)
+      FileUtils.mkdir_p(folder)
+      example.run
+    end
+  end
+
+  let(:path) { File.join(@dir, 'settings.json') }
+  let(:record) { File.join(@dir, 'dude', 'settings.json') }
+  let(:folder) { File.join(@dir, 'folder') }
+  let(:status) {
+    { 'type' => 'command', 'command' => '/x/bin/dude status_line' }
+  }
+  let(:entry) { { 'type' => 'command', 'command' => '/x/bin/dude recap' } }
+  let(:hook) { { 'hooks' => { 'PreCompact' => [{ 'hooks' => [entry] }] } } }
+  let(:user) { { 'theme' => 'dark', 'statusLine' => status }.merge(hook) }
+
+  def write(file, data)
+    FileUtils.mkdir_p(File.dirname(file))
+    File.write(file, JSON.pretty_generate(data) + "\n")
+  end
+
+  def read(file) = JSON.parse(File.read(file))
+
+  def cleanup = described_class.new(path, record, folder)
+
+  def run_cleanup = cleanup.run
+
+  context 'with a record of the statusLine and the hook line' do
+    before do
+      write(path, user)
+      write(
+        record, 'statusLine' => status, 'hooks' => [
+          { 'event' => 'PreCompact', 'command' => '/x/bin/dude recap' }
+        ]
+      )
+    end
+
+    it 'takes out what the record holds and keeps the rest' do
+      expect(run_cleanup).to eq([])
+      expect(read(path)).to eq('theme' => 'dark')
+    end
+
+    it 'copies the settings from before into the folder' do
+      run_cleanup
+      expect(read(File.join(folder, 'settings.json'))).to eq(user)
+    end
+
+    it 'leaves a settings.json.bak of the user alone' do
+      File.write(File.join(@dir, 'settings.json.bak'), 'mine')
+      run_cleanup
+      expect(File.read(File.join(@dir, 'settings.json.bak'))).to eq('mine')
+    end
+
+    it 'says the record is no longer needed once its lines are gone' do
+      sut = cleanup
+      sut.run
+      expect(sut.record_left?).to be false
+    end
+  end
+
+  context 'with a statusLine that is not the record' do
+    before do
+      write(path, user)
+      write(record, 'statusLine' => { 'type' => 'command', 'command' => 'x' })
+    end
+
+    it 'keeps it and says it is edited or not recorded' do
+      expect(run_cleanup).to eq(
+        [
+          'a dude status line in settings.json, edited or not recorded',
+          'dude hook lines in settings.json, edited or not recorded'
+        ]
+      )
+      expect(read(path)).to eq(user)
+    end
+  end
+
+  context 'with a dude hook line that has no record' do
+    let(:user) do
+      hook.merge('statusLine' => { 'type' => 'command', 'command' => 'x' })
+    end
+
+    before { write(path, user) }
+
+    it 'keeps it and says so' do
+      expect(run_cleanup).to eq(
+        [
+          'dude hook lines in settings.json, edited or not recorded'
+        ]
+      )
+      expect(read(path)).to eq(user)
+    end
+  end
+
+  context 'with a recorded hook line that the user edited' do
+    let(:user) do
+      hook.merge('statusLine' => status.merge('padding' => 0))
+    end
+
+    before do
+      write(
+        path, user.merge(
+          'hooks' => {
+            'PreCompact' => [{ 'hooks' => [entry.merge('timeout' => 5)] }]
+          }
+        )
+      )
+      write(
+        record, 'hooks' => [
+          { 'event' => 'PreCompact', 'command' => '/x/bin/dude recap' }
+        ]
+      )
+    end
+
+    it 'keeps the record, since its line is still there' do
+      sut = cleanup
+      sut.run
+      expect(sut.record_left?).to be true
+    end
+  end
+
+  context 'with a settings.json that is read-only' do
+    before do
+      write(path, user)
+      write(record, 'statusLine' => status)
+      File.chmod(0o444, path)
+    end
+
+    after { File.chmod(0o644, path) }
+
+    it 'leaves the file as it is and says it is read-only' do
+      expect(run_cleanup).to eq(
+        ['settings.json is read-only, so its dude lines stay']
+      )
+      expect(read(path)).to eq(user)
+    end
+
+    it 'keeps the record, since its line is still there' do
+      sut = cleanup
+      sut.run
+      expect(sut.record_left?).to be true
+    end
+  end
+
+  context 'with a settings.json that is not valid JSON' do
+    before { File.write(path, '{ nope') }
+
+    it 'says so and changes nothing' do
+      expect(run_cleanup).to eq(['settings.json, which is not valid JSON'])
+      expect(File.read(path)).to eq('{ nope')
+    end
+
+    it 'keeps the record, since it cannot tell' do
+      sut = cleanup
+      sut.run
+      expect(sut.record_left?).to be true
+    end
+  end
+end

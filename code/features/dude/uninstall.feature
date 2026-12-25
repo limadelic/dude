@@ -1,0 +1,183 @@
+@uninstall
+Feature: gem uninstall takes out what dude wrote and keeps the rest
+
+  Scenario: The user's own files stay byte for byte and the dude lines go
+    Given a sample home with the user's own files
+    And dude is installed
+    And dude hooks on runs
+    And the dude state files are there
+    When gem uninstall runs
+    Then the gem exits 0
+    And the user's own files are the same
+    And the sample settings.json is as it was
+    And the dude state files are in the printed folder
+    And the dude restart file stays
+
+  Scenario: A dude status line and hooks from bar on and hooks on go
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And dude bar on runs
+    And dude hooks on runs
+    And the dude state files are there
+    When gem uninstall runs
+    Then the gem exits 0
+    And the sample settings.json is as it was
+    And the dude state files are in the printed folder
+
+  Scenario: A dude status line with no record stays and the last line says so
+    Given the sample settings.json has a dude status line with no record
+    And dude is installed
+    And the dude state files are there
+    When gem uninstall runs
+    Then the gem exits 0
+    And the sample settings.json is as it was
+    And the stayed line includes "a dude status line in settings.json, edited or not recorded"
+
+  Scenario: Two versions and one goes: nothing changes
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And dude is also installed at 0.2.7
+    And dude hooks on runs
+    And dude bar on runs
+    And the dude state files are there
+    When the gem uninstall of 0.2.7 runs
+    Then the gem exits 0
+    And the sample home is as it was
+
+  Scenario: A broken settings.json changes nothing and the uninstall works
+    Given the sample settings.json is not valid JSON
+    And dude is installed
+    And the dude state files are there
+    When gem uninstall runs
+    Then the gem exits 0
+    And the sample settings.json is as it was
+    And the stayed line includes "not valid JSON"
+
+  Scenario: A fault in the uninstall code is one line and the gem exits 0
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And the dude state files are there
+    And the sample dude folder is not writable
+    When gem uninstall runs
+    Then the gem exits 0
+    And the error output has one line starting with "dude uninstall:"
+
+  Scenario: A path that git tracks stays
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And the dude state files are there
+    And the sample home is a git repo tracking status.json
+    When gem uninstall runs
+    Then the gem exits 0
+    And the sample status.json stays
+
+  Scenario: An edited dude hook line stays and the last line names it
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And dude hooks on runs
+    And the dude hook entry gets a timeout of 5
+    When gem uninstall runs
+    Then the gem exits 0
+    And the settings.json still has a dude hook with a timeout of 5
+    And the stayed line includes "dude hook lines in settings.json, edited or not recorded"
+    And the stayed line includes "dude/settings.json"
+
+  Scenario: The user's own settings.json.bak stays and the copy goes to the printed folder
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And dude bar on runs
+    And the sample settings.json.bak holds "mine"
+    When gem uninstall runs
+    Then the gem exits 0
+    And the sample settings.json.bak still holds "mine"
+    And the settings.json copy is in the printed folder
+
+  Scenario: A read-only settings.json stays as it is and the last line says so
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And dude bar on runs
+    And the sample settings.json is read-only
+    When gem uninstall runs
+    Then the gem exits 0
+    And the settings.json is as the uninstall found it
+    And the stayed line includes "read-only"
+    And the stayed line includes "dude/settings.json"
+    And the dude settings record stays
+
+  Scenario: A file that git cannot check stays and the last line names it
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And the dude state files are there
+    And git is not on PATH
+    When gem uninstall runs
+    Then the gem exits 0
+    And the sample status.json stays
+    And the stayed line includes "status.json"
+
+  Scenario: Nothing of dude stays and the output says so
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    When gem uninstall runs
+    Then the gem exits 0
+    And the output says nothing of dude stayed
+
+  Scenario: Whatever is left in the dude folder is named by its path
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And dude bar on runs
+    And the user has notes and off files in the dude folder
+    When gem uninstall runs
+    Then the gem exits 0
+    And the stayed line includes "dude/notes.txt"
+    And the stayed line includes "dude/off.json"
+    And the output does not say nothing of dude stayed
