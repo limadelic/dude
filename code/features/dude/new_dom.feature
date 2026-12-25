@@ -1,15 +1,26 @@
 @roster:finches
 Feature: New makes a dom
 
-  Scenario: New makes the folder a dom and shows it
-    * in the folder "zulu"
+  Scenario: New makes a dom and shows it
     * > dude new dom zulu 🦓
       | made: 🦓 zulu |
     * > dude doms
-      | 🦓 zulu | 0 |
+      """
+      🎳 plum 3
+      🔴 fig  3
+      🦓 zulu 0
+      """
+
+  Scenario: A dom that is there fails and does not change
+    * > dude new dom plum 🦓
+      | failed: plum is there already |
+    * > dude doms
+      """
+      🎳 plum 3
+      🔴 fig  3
+      """
 
   Scenario: A new dude can go in the new dom at once
-    * in the folder "zulu"
     * > dude new dom zulu 🦓
     * > dude new solo robin dom zulu
       | made: robin |
@@ -18,17 +29,11 @@ Feature: New makes a dom
 
   Scenario: New makes the dom when the dude folder is not there
     * the dude folder is not there
-    * in the folder "zulu"
     * > dude new dom zulu 🦓
       | made: 🦓 zulu |
     * > dude doms
-      | 🦓 zulu | 0 |
-
-  Scenario: A dom that is there fails and does not change
-    * in the folder "zulu"
-    * > dude new dom plum 🦓
-      | failed: plum is there already |
-    * > dude doms
-      | 🎳 plum | 3 |
-    * > dude doms
-      | (🦓) |
+      """
+      🎳 plum 3
+      🔴 fig  3
+      🦓 zulu 0
+      """

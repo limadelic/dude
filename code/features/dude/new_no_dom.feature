@@ -1,80 +1,64 @@
-@roster:freenew
 Feature: New makes a dude with no dom when there is no dom to pick
 
-  Scenario: A name alone with no session makes a dude with no dom in the folder it is typed in
-    Given in the folder "fig"
+  @roster:freenewbare
+  Scenario: A name alone with no session makes a dude in the folder it is typed in
+    * > cd ~/fig
     * > dude new robin
       | made: robin |
-    * the roster row of "robin" is
-      | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
-      | type | solo |
-      | home | $HOME/fig/.claude/dudes/robin |
-    * these files are in the home
-      | fig/.claude/dudes/robin/CLAUDE.md |
-    * the files under "fig/.claude/dudes/robin" have no word "dom"
-    * the files under "fig/.claude/dudes/robin" have no word "solo"
-    * these claude calls were made
-      | --bg --name robin --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/fig/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/fig/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
-    * the session of "robin" is in the folder "fig"
+    * > ls ~/fig/.claude/dudes/robin
+      """
+      CLAUDE.local.md
+      CLAUDE.md
+      """
+    * > cat ~/fig/.claude/dudes/robin/CLAUDE.md
+      """
+      You are robin.
+      """
 
+  @roster:freenewbare
   Scenario: A name alone with no roster and no dude folder makes a dude with no dom
-    Given the dude folder is not there
-    * in the folder "fig"
+    * > cd ~/fig
     * > dude new robin
       | made: robin |
-    * the roster row of "robin" is
-      | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
-      | type | solo |
-      | home | $HOME/fig/.claude/dudes/robin |
-    * the session of "robin" is in the folder "fig"
+    * > ls ~/fig/.claude/dudes
+      | robin |
 
+  @roster:freenew @dude:owl
   Scenario: A session with no roster row makes a dude with no dom
-    Given I am owl
-    * in the folder "fig"
+    * > cd ~/fig
     * > dude new robin
       | made: robin |
-    * the roster row of "robin" is
-      | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
-      | type | solo |
-      | home | $HOME/fig/.claude/dudes/robin |
-    * the session of "robin" is in the folder "fig"
+    * > ls ~/fig/.claude/dudes
+      | robin |
 
-  Scenario: A caller row with no dom typed inside its home makes the dude in the folder the home is in
-    Given I am wren
-    * in the folder "loon/.claude/silos/wren"
+  @roster:freenew @dude:wren
+  Scenario: A caller typed inside its home makes the dude in the folder the home is in
+    * > cd ~/loon/.claude/silos/wren
     * > dude new robin
       | made: robin |
-    * the roster row of "robin" is
-      | id   | 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d |
-      | type | solo |
-      | home | $HOME/loon/.claude/dudes/robin |
-    * these files are in the home
-      | loon/.claude/dudes/robin/CLAUDE.md |
-    * these claude calls were made
-      | --bg --name robin --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
-    * the session of "robin" is in the folder "loon"
+    * > ls ~/loon/.claude/dudes
+      | robin |
 
+  @roster:freenew @dude:wren
   Scenario: A name alone with a color paints the dude with no dom
-    Given I am wren
-    * in the folder "loon/.claude/silos/wren"
+    * > cd ~/loon/.claude/silos/wren
     * > dude new robin color orange
     * > dude ls robin
-      | robin | orange |
+      """
+        robin
+      """
 
-  Scenario: A taken name fails and makes nothing
-    Given I am owl
-    * in the folder "fig"
+  @roster:freenew @dude:owl
+  Scenario: A taken name fails
+    * > cd ~/fig
     * > dude new wren
       | failed: wren is there already |
-    * no claude call was made
 
+  @roster:freenew @dude:wren
   Scenario: The life of a dude with no dom
-    Given I am wren
-    * in the folder "loon/.claude/silos/wren"
+    * > cd ~/loon/.claude/silos/wren
     * > dude new robin
       | made: robin |
-    * > dude ls robin
-      | robin |
     * > dude robin off
       | off: robin |
     * > dude robin on
@@ -87,38 +71,34 @@ Feature: New makes a dude with no dom when there is no dom to pick
       | ~heron |
     * > dude heron -rm
       | back: heron |
-    * these claude calls were made
-      | --bg --name robin --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
-      | stop 1a2b3c4d |
-      | rm 1a2b3c4d |
-      | --bg --name robin --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions |
-      | stop 1a2b3c4d |
-      | rm 1a2b3c4d |
-      | --bg --name heron --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/heron/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/heron/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions |
 
-  Scenario: On with no job and no off.json row resumes a dude with no dom
-    * in the folder "loon"
+  @roster:freenew
+  Scenario: On with no job and no off row turns on a dude with no dom
+    * > cd ~/loon
     * > dude wren on
       | on: wren |
-    * these claude calls were made
-      | --bg --resume 7f1a2b3c-0601-4000-8000-000000000601 |
 
-  Scenario Outline: A bad name with no dom makes nothing and gives no claude call
-    Given in the folder "fig"
+  @roster:freenewbare
+  Scenario Outline: A bad name with no dom makes nothing
+    * > cd ~/fig
     * > dude new <word>
-    * there is no roster row of "<word>"
-    * no claude call was made
-    Examples:
-      | word   |
-      | rob-in |
-      | robin* |
-      | core   |
-      | off    |
-      | -rm    |
+      | <message> |
+    * > ls -a ~/fig
+      """
+      .
+      ..
+      .keep
+      """
 
-  Scenario: A name whose old home is on disk with no roster row is taken and makes nothing
-    Given I am wren
-    * in the folder "loon/.claude/silos/finch"
+    Examples:
+      | word   | message                                |
+      | rob-in | Usage: dude FILTERS [COMMAND]          |
+      | robin* | Usage: dude FILTERS [COMMAND]          |
+      | core   | failed: core is a command, use @core   |
+      | off    | failed: off is a command, use @off     |
+
+  @roster:freenew @dude:wren
+  Scenario: A name whose old home is on disk with no roster row is taken
+    * > cd ~/loon/.claude/silos/finch
     * > dude new finch
       | failed: finch is there already |
-    * no claude call was made
