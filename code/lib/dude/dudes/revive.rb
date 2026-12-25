@@ -1,3 +1,4 @@
+require_relative '../dom/seat'
 require_relative '../loops/agents'
 require_relative 'parked'
 require_relative 'restore'
@@ -45,6 +46,7 @@ module Dude
 
       def revive(name, job)
         Restore.new(name, job, @parked).call
+        Dom::Seat.new(name, job).call
       end
 
       def state(job)

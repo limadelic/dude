@@ -8,6 +8,7 @@ Feature: New puts the dude in the place of its dom
       | (moved) |
       | exit 0 |
     * the session of "robin" is in the folder "dom/fig ⑂ feat"
+    * the row of "robin" is under the label "dom/fig ⑂ feat"
     * the agents screen has these numbers
       | 1 | robin |
       | 2 | wren |
