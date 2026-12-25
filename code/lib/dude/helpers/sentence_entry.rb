@@ -9,13 +9,46 @@ module Dude
     module SentenceEntry
       include Usage
 
+      NAME_VERBS = [*Local::Body::HEADINGS.keys, 'on', 'off', 'rm'].freeze
+
       def start(args = ARGV, config = {})
         registry = Dude::Helpers.registry
         args = rewrite(args, registry)
+        check_named(args, registry)
         return super unless Dude::Sentence.starts?(args)
 
         SentenceCommand.new(args, Dude::Helpers.registry).call
       end
+
+      def check_named(args, registry)
+        name = unnamed(args, registry)
+        abort "no dude named #{name}" if name
+      end
+
+      def unnamed(args, registry)
+        first, second, *rest = args - ['cat']
+        return first if verb?(second) && nobody?(first, registry)
+        return second if takes_name?(first, rest) && nobody?(second, registry)
+      end
+
+      def takes_name?(word, rest)
+        return rest.size == 1 if word == 'mv'
+
+        rest.empty? && NAME_VERBS.include?(word)
+      end
+
+      def verb?(word)
+        word && (typed.include?(word) || Dude::Sentence.known?(word))
+      end
+
+      def nobody?(word, registry)
+        return false unless word && Dude::Name::SINGLE.match?(word)
+        return false if word.match?(Dude::CommandShapes::NUMBER)
+
+        free?(word) && !registry.roster.key?(word) && !registry.doms.key?(word)
+      end
+
+      def free?(word) = !typed.include?(word) && !Dude::Sentence.known?(word)
 
       def rewrite(args, registry)
         Dude::SectionName.new(args, registry).call ||
