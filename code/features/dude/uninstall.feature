@@ -148,7 +148,7 @@ Feature: gem uninstall takes out what dude wrote and keeps the rest
       """
     And dude is installed
     And the dude state files are there
-    And git is not on PATH
+    And git cannot run
     When gem uninstall runs
     Then the gem exits 0
     And the sample status.json stays

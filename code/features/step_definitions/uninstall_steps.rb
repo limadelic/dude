@@ -39,7 +39,7 @@ module UninstallSteps
       'HOME' => sandbox_home, 'GEM_HOME' => sandbox_gems,
       'GEM_PATH' => sandbox_gems,
       'TMPDIR' => File.join(@root, 'tmp'),
-      'PATH' => @sandbox_path || "#{File.join(@root, 'stubs')}:#{ENV['PATH']}",
+      'PATH' => "#{File.join(@root, 'stubs')}:#{ENV['PATH']}",
       'LANG' => 'en_US.UTF-8', 'LC_ALL' => 'en_US.UTF-8',
       'CLAUDE_CODE_SESSION_ID' => nil
     }
@@ -319,10 +319,10 @@ Then('the settings.json is as the uninstall found it') do
   raise 'settings.json changed' unless now == @before
 end
 
-Given('git is not on PATH') do
-  @sandbox_path = [
-    File.join(@root, 'stubs'), File.dirname(RbConfig.ruby), '/bin'
-  ].join(':')
+Given('git cannot run') do
+  git = File.join(@root, 'stubs', 'git')
+  File.write(git, "#!/nowhere\n")
+  File.chmod(0o755, git)
 end
 
 Then('the output says nothing of dude stayed') do
