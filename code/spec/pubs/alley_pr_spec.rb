@@ -76,6 +76,12 @@ describe Dude::Pubs::AlleyPr do
         mock($stdout).puts(/Multiple PRs found, using newest/)
         expect(sut.execute).to eq 'https://github.com/BuildBot/dude/pull/123'
       end
+
+      it 'copies the newest PR and pushes the skip ci commit' do
+        mock(sut).`(%r{pull/123" \| pbcopy}) { '' }
+        mock(sut).`(/git commit --allow-empty/) { '' }
+        expect { sut.execute }.to output(/Multiple PRs/).to_stdout
+      end
     end
 
     context 'workflow not configured' do
@@ -87,6 +93,12 @@ describe Dude::Pubs::AlleyPr do
 
       it 'creates PR via gh cli' do
         expect(sut.execute).to eq 'https://github.com/foo/bar/pull/1'
+      end
+
+      it 'pushes the branch and copies the PR to the clipboard' do
+        mock(sut).`('git push -u origin feature-branch 2>&1') { '' }
+        mock(sut).`(%r{pull/1" \| pbcopy}) { '' }
+        sut.execute
       end
     end
   end

@@ -87,6 +87,27 @@ describe Dude::Dudes::Wake do
     end
   end
 
+  context 'when the session is live and its parked job has a tmp folder' do
+    let(:live) { [row] }
+    let(:keep) { Object.new }
+    let(:scratch) { Object.new }
+    let(:parked_row) { { 'id' => '5e6f7a8b', 'job' => '7f1a2b30' } }
+
+    before do
+      stub(Dir).home { '/fixture' }
+      stub(parked).read { { 'robin' => parked_row } }
+      stub(Dude::Dudes::JobKeep).new(anything) { keep }
+      stub(keep).restore
+      stub(parked).forget
+    end
+
+    it 'moves the tmp folder of the parked job into the live job' do
+      mock(Dude::Dudes::Scratch).new('7f1a2b30') { scratch }
+      mock(scratch).restore('1a2b3c4d')
+      sut.call
+    end
+  end
+
   context 'when the session is not live and has no folder' do
     let(:folder) { nil }
 

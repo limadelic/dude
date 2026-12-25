@@ -180,6 +180,15 @@ describe Dude::Dudes::Roster do
     end
   end
 
+  describe 'rehome' do
+    it 'sets the home of the named row and keeps its other keys' do
+      sut.rehome('silos', ['fig'], '/fixture/fig/new')
+      expect(JSON.parse(files[path]).dig('silos', 'fig')).to eq(
+        'id' => 'f1', 'home' => '/fixture/fig/new'
+      )
+    end
+  end
+
   describe 'move' do
     it 'sets the dom of the row and keeps its other keys' do
       sut.move('silos', 'fig', 'plum')

@@ -142,6 +142,25 @@ describe Dude::Global do
       expect(bytes_of { sut.run(['bad']) }).to eq bytes
     end
 
+    it 'prints a bad byte and an emoji as they are in the whole file' do
+      bytes = "# Bad\n\nBad byte: \xFF here. 🌊\n".b
+      File.binwrite(file, bytes)
+      expect(bytes_of { sut.run([]) }).to eq bytes
+      expect(bytes_of { sut.run(['bad']) }).to eq bytes
+    end
+
+    it 'prints a hash line in a code fence inside a section' do
+      File.write(file, "# Fenced\n\n```\n# not a heading\n```\n\n# After\n")
+      expect { sut.run(['fenced']) }
+        .to output("# Fenced\n\n```\n# not a heading\n```\n").to_stdout
+    end
+
+    it 'never changes the file' do
+      expect { sut.run(['baby', 'steps']) }.to output(/BABY STEPS/).to_stdout
+      expect { sut.run([]) }.to output(/Rules/).to_stdout
+      expect(File.read(file)).to eq text
+    end
+
     it 'says it cannot read a file it cannot open' do
       File.chmod(0, file)
       failure([]) do |message|

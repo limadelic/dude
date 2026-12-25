@@ -237,6 +237,17 @@ describe Dude::Hooks do
       settings(data)
       expect { sut.run(%w[on]) }.to output("hooks are on already\n").to_stdout
     end
+
+    it 'changes no byte with a star group on the current path' do
+      sut.run(%w[on])
+      data = read_settings
+      data['hooks']['PreToolUse'] =
+        [{ 'matcher' => '*', 'hooks' => [ours_line] }]
+      settings(data)
+      before = File.read(path)
+      sut.run(%w[on])
+      expect(File.read(path)).to eq(before)
+    end
   end
 
   describe 'the record' do
@@ -247,6 +258,60 @@ describe Dude::Hooks do
       sut.run(%w[on])
       expect(recorded.map { _1['event'] })
         .to eq(%w[PreToolUse PreCompact SessionStart])
+    end
+
+    it 'gets each line with its event, matcher and command' do
+      sut.run(%w[on])
+      expect(recorded).to eq(
+        [
+          {
+            'event' => 'PreToolUse',
+            'matcher' => 'Bash|Edit|Write',
+            'command' => "#{bin} minion dude"
+          },
+          { 'event' => 'PreCompact', 'command' => "#{bin} recap" },
+          {
+            'event' => 'SessionStart',
+            'matcher' => 'compact',
+            'command' => "#{bin} recap"
+          }
+        ]
+      )
+    end
+
+    it 'gets the line of a dude path that it aims again' do
+      settings(
+        'hooks' => {
+          'PreToolUse' => [
+            {
+              'matcher' => 'Bash|Edit|Write',
+              'hooks' => [
+                {
+                  'type' => 'command',
+                  'command' => '/old/bin/dude minion dude'
+                }
+              ]
+            }
+          ]
+        }
+      )
+      sut.run(%w[on])
+      expect(recorded.first).to eq(
+        'event' => 'PreToolUse',
+        'matcher' => 'Bash|Edit|Write',
+        'command' => "#{bin} minion dude"
+      )
+    end
+
+    it 'keeps the old record when the settings are not valid JSON' do
+      File.write(path, '{ "theme": ')
+      record.add_hooks(
+        {},
+        'hooks' => { 'PreCompact' => [{ 'hooks' => [recap] }] }
+      )
+      before = File.read(record_path)
+      expect { sut.run(%w[on]) }.to raise_error(SystemExit)
+      expect(File.read(record_path)).to eq(before)
     end
 
     it 'gets no line of the user' do

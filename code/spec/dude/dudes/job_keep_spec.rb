@@ -62,5 +62,12 @@ describe Dude::Dudes::JobKeep do
       sut.restore('id' => '1a2b3c4d', 'cwd' => '/fixture')
       expect(files).to be_empty
     end
+
+    it 'merges only the label and writes no order for a row with neither' do
+      changes = { 'cwd' => '/made/label' }
+      mock(file).merge(changes)
+      sut.restore('label' => '/made/label')
+      expect(files).to be_empty
+    end
   end
 end

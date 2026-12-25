@@ -84,6 +84,19 @@ describe Dude::Helpers::EliCommand do
         end.to output(/Usage: dude FILTERS/).to_stderr
       end
     end
+
+    context 'when a filter comes before the word local' do
+      let(:words) { %w[ls eli local] }
+
+      it 'shows the usage and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output(/Usage: dude FILTERS/).to_stderr
+      end
+    end
+
     context 'when the word is local' do
       let(:words) { %w[eli local] }
       let(:session) { Struct.new(:name).new('moth.wasp') }

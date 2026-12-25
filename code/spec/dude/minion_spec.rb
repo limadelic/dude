@@ -73,6 +73,10 @@ describe Dude::Minion do
     quiet(main('sid-bad'))
   end
 
+  it 'is quiet when the session belongs to another dude' do
+    quiet(main('sid-dune-sage'), 'dude')
+  end
+
   it 'is quiet when there is no name' do
     quiet(main('sid-nope'), nil)
   end

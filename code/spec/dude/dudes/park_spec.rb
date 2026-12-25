@@ -187,9 +187,58 @@ describe Dude::Dudes::Park do
     expect(calls).to eq([[:stop, true]])
   end
 
+  it 'keeps the row when the move fails' do
+    stub(scratch).park { raise Errno::EACCES, 'off' }
+    expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
+    expect(parked.read).to eq(
+      'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
+    )
+  end
+
+  it 'keeps the row and the tmp folder when claude rm fails' do
+    failing = Object.new
+    stub(failing).success? { false }
+    stub(Open3).capture2e(unset, 'claude', 'rm', job, chdir: '.') do
+      ['gone', failing]
+    end
+    mock(scratch).park
+    expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, 'gone')
+    expect(parked.read).to eq(
+      'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
+    )
+  end
+
   it 'yields before it saves and stops' do
     sut.call { calls << [:yield] }
     expect(calls.first).to eq([:yield])
+  end
+
+  context 'when the session changed and the job id is the same' do
+    let(:session) { '1a2b3c4d-1111-4222-8333-444455556666' }
+    let(:later) { '9e8d7c6b-2222-4333-8444-555566667777' }
+    let(:missing) { Object.new }
+    let(:live) do
+      [
+        {
+          'name' => 'robin', 'sessionId' => later, 'id' => job,
+          'cwd' => cwd, 'state' => 'idle', 'status' => 'idle'
+        }
+      ]
+    end
+
+    before do
+      stub(Dude::Job::Find).new('sessionId', later) { missing }
+      stub(Dude::Job::Find).new('resumeSessionId', later) { missing }
+      stub(missing).call
+    end
+
+    it 'finds the job by its id, saves the new session, stops and removes it' do
+      sut.call
+      expect(calls).to eq([[:stop, true], [:rm]])
+      expect(parked.read).to eq(
+        'robin' => { 'id' => later, 'cwd' => cwd, 'job' => job }
+      )
+    end
   end
 
   context 'when the dude is busy' do

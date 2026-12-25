@@ -198,6 +198,28 @@ describe Dude::Dudes::Creation do
       end
     end
 
+    context 'when the human says no to the trust prompt' do
+      let(:refusal) { 'Workspace not trusted. Run `claude` once.' }
+
+      before do
+        stub(start).call { raise Dude::Dudes::Claude::Failed, refusal }
+      end
+
+      it 'prints the refusal and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("failed: #{refusal}\n").to_stdout
+      end
+
+      it 'discards the home and drops the row' do
+        mock(home).discard
+        mock(writer).drop('silos', name)
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+    end
+
     context 'when the job starts but its id is not read' do
       let(:listed) { [[], [], [{ 'id' => 'job9', 'name' => 'robin' }]] }
 
