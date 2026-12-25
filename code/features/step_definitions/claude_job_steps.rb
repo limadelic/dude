@@ -177,3 +177,41 @@ Given(/^a session named "([^"]+)" with id "([^"]+)"$/) do |name, id|
   data = { 'name' => name, 'sessionId' => id }
   File.write(File.join(dir, "#{id}.json"), JSON.generate(data))
 end
+
+Given(/^the job "([^"]+)" has a tmp folder$/) do |id|
+  FileUtils.mkdir_p(File.join(@home, '.claude', 'jobs', id, 'tmp'))
+end
+
+Given(/^the job "([^"]+)" has a locked folder "([^"]+)"$/) do |id, name|
+  dir = File.join(@home, '.claude', 'jobs', id, 'tmp', name)
+  FileUtils.mkdir_p(dir)
+  File.chmod(0o000, dir)
+  @locked_name = name
+end
+
+Then('the locked folder {string} of job {string} is still locked') do |name, id|
+  dir = File.join(@home, '.claude', 'jobs', id, 'tmp', name)
+  mode = File.stat(dir).mode & 0o777
+  raise "#{name} is #{mode.to_s(8)}, not 0" if mode.positive?
+end
+
+Given(/^the off folder "([^"]+)" is left with these tmp files$/) do |id, table|
+  dir = off_folder(id)
+  FileUtils.mkdir_p(dir)
+  table.raw.flatten.each { |name| File.write(File.join(dir, name), name) }
+end
+
+Given('the parked dude {string} with job {string} is in off.json') do |name,
+                                                                        job|
+  path = File.join(@home, '.claude', 'dude', 'off.json')
+  FileUtils.mkdir_p(File.dirname(path))
+  File.write(path, JSON.generate(name => { 'job' => job }))
+end
+
+After do
+  next unless @locked_name
+
+  Dir.glob(File.join(@home, '**', @locked_name)).each do |dir|
+    File.chmod(0o755, dir)
+  end
+end

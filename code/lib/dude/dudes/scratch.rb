@@ -31,8 +31,24 @@ module Dude
         Dir.children(parked).each do |name|
           next if File.exist?(File.join(target, name))
 
-          File.rename(File.join(parked, name), File.join(target, name))
+          move(File.join(parked, name), File.join(target, name))
         end
+      end
+
+      def move(from, to)
+        locked?(from) ? move_locked(from, to) : File.rename(from, to)
+      end
+
+      def move_locked(from, to)
+        mode = File.stat(from).mode & 0o777
+        File.chmod(0o700, from)
+        File.rename(from, to)
+      ensure
+        File.chmod(mode, File.exist?(to) ? to : from)
+      end
+
+      def locked?(path)
+        File.lstat(path).directory? && !File.writable?(path)
       end
 
       def tmp

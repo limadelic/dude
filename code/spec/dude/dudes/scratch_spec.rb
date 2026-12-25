@@ -89,6 +89,41 @@ describe Dude::Dudes::Scratch do
       end
     end
 
+    context 'when an entry is a locked folder' do
+      let(:vault) { File.join(target, 'vault') }
+
+      before do
+        FileUtils.mkdir_p(target)
+        FileUtils.mkdir_p(File.join(parked, 'vault'))
+        File.chmod(0o000, File.join(parked, 'vault'))
+      end
+
+      after do
+        [vault, File.join(parked, 'vault')].each do |dir|
+          File.chmod(0o755, dir) if File.exist?(dir)
+        end
+      end
+
+      it 'moves the folder in and gives it back its mode' do
+        sut.restore('5e6f7a8b')
+        expect(File.stat(vault).mode & 0o777).to eq(0)
+      end
+    end
+
+    context 'when an entry is a link to nothing' do
+      before do
+        FileUtils.mkdir_p([target, parked])
+        File.symlink('/no/such/place', File.join(parked, 'latest'))
+      end
+
+      it 'moves the link in' do
+        sut.restore('5e6f7a8b')
+        expect(File.readlink(File.join(target, 'latest'))).to eq(
+          '/no/such/place'
+        )
+      end
+    end
+
     context 'when the new job has a tmp folder and nothing clashes' do
       before do
         make(parked, 'notes.txt')

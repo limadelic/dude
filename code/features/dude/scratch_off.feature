@@ -106,3 +106,40 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     * > dude otter on
       | on: otter |
       | exit 0 |
+
+  Scenario: A locked folder comes back with the rest of the tmp files
+    Given the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys
+      | key | value |
+      | cwd | /made/label  🎳 |
+    And the job "7f1a2b20" has these tmp files
+      | notes.txt |
+      | draft.md |
+    And the job "7f1a2b20" has a locked folder "vault"
+    And the job "1a2b3c4d" has a tmp folder
+    * > dude otter off
+      | off: otter |
+      | exit 0 |
+    * > dude otter on
+      | on: otter |
+      | exit 0 |
+    * the job "1a2b3c4d" now has these tmp files
+      | draft.md |
+      | notes.txt |
+      | vault |
+    * the locked folder "vault" of job "1a2b3c4d" is still locked
+    * the off folder "7f1a2b20" is gone
+    * the off.json has no dude "otter"
+
+  Scenario: Files left in the off folder come back on the next on of a live dude
+    Given the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys
+      | key | value |
+      | cwd | /made/label  🎳 |
+    And the job "7f1a2b20" has a tmp folder
+    And the off folder "7f1a2b30" is left with these tmp files
+      | notes.txt |
+    And the parked dude "otter" with job "7f1a2b30" is in off.json
+    * > dude otter on
+    * the job "7f1a2b20" now has these tmp files
+      | notes.txt |
+    * the off folder "7f1a2b30" is gone
+    * the off.json has no dude "otter"
