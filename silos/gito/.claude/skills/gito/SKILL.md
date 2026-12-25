@@ -28,4 +28,5 @@ description: Use when syncing .claude folders, dom branches or the dude repos
 - Map first: every .claude folder, its remote, branch, dirty count, ahead and behind.
 - Always use `git -C <folder>`. After a remote change, check `remote -v` in every folder.
 - Commit on the dom branch, merge from the remote, push the dom branch.
+- Before you open or edit a PR of a public repo: `ruby prcheck.rb REPO SHA BODY_FILE` (in this folder). It must print `clean`. The private words are in `silos/gito/private.local.md`, which git ignores: never commit that list.
 - Move files with mv, never rm. Git is the backup, never /tmp. Commit the old copy before an edit.
