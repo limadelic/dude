@@ -113,4 +113,34 @@ describe Dude::Pomo::Pomo do
       end
     end
   end
+
+  describe 'a work session' do
+    [
+      [0, '░░░░░░░░░'],
+      [8, '███░░░░░░'],
+      [16, '██████░░░'],
+      [24, '█████████']
+    ].each do |min, cells|
+      it "fills #{cells} after #{min} minutes" do
+        stub(File).read { "default|#{Time.now.to_i + 1500 - (min * 60)}" }
+
+        expect(strip(sut.to_s)).to eq("🍅 #{cells}")
+      end
+    end
+  end
+
+  describe 'a break' do
+    [
+      [0, '░░░░░░░░░'],
+      [1, '██░░░░░░░'],
+      [2, '████░░░░░'],
+      [4, '███████░░']
+    ].each do |min, cells|
+      it "fills #{cells} after #{min} minutes" do
+        stub(File).read { "break|#{Time.now.to_i + 300 - (min * 60)}" }
+
+        expect(strip(sut.to_s)).to eq("🍏 #{cells}")
+      end
+    end
+  end
 end
