@@ -5,6 +5,11 @@ module Dude
   module Silo
     class HomeFile
       LIMIT = 10_000
+      LABELS = {
+        'CLAUDE.md' => 'Your CLAUDE.md: %s',
+        'CLAUDE.local.md' => 'Your local: %s. Your riley, todos and rules ' \
+                             'go in it, and in no other CLAUDE.local.md.'
+      }.freeze
 
       def initialize(path, registry = Transcript::SiloRegistry.path)
         @path = File.expand_path(path)
@@ -15,6 +20,7 @@ module Dude
         return unless File.exist?(@path)
         return puts(stranger) unless home?
 
+        puts(format(LABELS.fetch(File.basename(@path)), @path))
         puts(text)
       end
 

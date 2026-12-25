@@ -48,8 +48,31 @@ Feature: New asks for trust in the terminal and leaves nothing when it fails
       | made: robin |
     * the hooks of the claude call of "robin" print
       """
+      Your CLAUDE.md: $HOME/fig/.claude/dudes/robin/CLAUDE.md
       You are robin.
+      Your local: $HOME/fig/.claude/dudes/robin/CLAUDE.local.md. Your riley, todos and rules go in it, and in no other CLAUDE.local.md.
       # robin
       """
     * > dude help
     * the output has no word "home_file"
+
+  Scenario: After a mv the session start hook of the dude prints the new paths
+    Given in the folder "fig"
+    * > dude new robin
+      | made: robin |
+    * > dude silo robin off
+      | off: robin |
+      | exit 0 |
+    * > dude silo robin mv fox
+      | robin is fox now |
+      | exit 0 |
+    * > dude silo fox on
+      | on: fox |
+      | exit 0 |
+    * the hooks of the claude call of "fox" print
+      """
+      Your CLAUDE.md: $HOME/fig/.claude/dudes/fox/CLAUDE.md
+      You are robin.
+      Your local: $HOME/fig/.claude/dudes/fox/CLAUDE.local.md. Your riley, todos and rules go in it, and in no other CLAUDE.local.md.
+      # robin
+      """

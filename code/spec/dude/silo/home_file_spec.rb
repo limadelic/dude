@@ -25,24 +25,39 @@ describe Dude::Silo::HomeFile do
   context 'when the folder is the home of a roster row' do
     before { File.write(path, "You are fig.\n") }
 
-    it 'prints the file' do
-      expect { sut.call }.to output("You are fig.\n").to_stdout
+    it 'prints the path line of the file, then the file' do
+      expect { sut.call }
+        .to output("Your CLAUDE.md: #{path}\nYou are fig.\n").to_stdout
     end
 
     context 'when the file is over 10000 bytes' do
       before { File.write(path, 'x' * 10_001) }
 
-      it 'prints a pointer to the file' do
+      it 'prints the path line, then a pointer to the file' do
         pointer = "Read #{path} now, all of it, before you do anything else."
-        expect { sut.call }.to output("#{pointer}\n").to_stdout
+        expect { sut.call }
+          .to output("Your CLAUDE.md: #{path}\n#{pointer}\n").to_stdout
       end
     end
 
     context 'when the file is exactly 10000 bytes' do
       before { File.write(path, 'x' * 10_000) }
 
-      it 'prints the file' do
-        expect { sut.call }.to output("#{'x' * 10_000}\n").to_stdout
+      it 'prints the path line, then the file' do
+        text = "Your CLAUDE.md: #{path}\n#{'x' * 10_000}\n"
+        expect { sut.call }.to output(text).to_stdout
+      end
+    end
+
+    context 'when the file is the local of the dude' do
+      let(:path) { File.join(home, 'CLAUDE.local.md') }
+
+      before { File.write(path, "# fig\n") }
+
+      it 'prints the local path line with its rule, then the file' do
+        line = "Your local: #{path}. Your riley, todos and rules go in it, " \
+               'and in no other CLAUDE.local.md.'
+        expect { sut.call }.to output("#{line}\n# fig\n").to_stdout
       end
     end
   end
