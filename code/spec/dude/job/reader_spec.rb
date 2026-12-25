@@ -41,6 +41,24 @@ describe Dude::Job::Reader do
     expect(jobs.map { |job| job[:name] }).to eq(['nag'])
   end
 
+  context 'with more than one job' do
+    let(:files) do
+      {
+        'a' => job('gone', 'stopped', '2026-12-09'),
+        'b' => job('old', 'done', '2026-12-01'),
+        'c' => job('new', 'working', '2026-12-02')
+      }
+    end
+
+    def job(name, state, created)
+      JSON.generate('name' => name, 'state' => state, 'createdAt' => created)
+    end
+
+    it 'gives the newest first and the stopped last' do
+      expect(jobs.map { |job| job[:name] }).to eq(%w[new old gone])
+    end
+  end
+
   context 'with a state.json that does not parse' do
     let(:files) do
       { 'nag' => JSON.generate(state), 'broken' => '{ not json' }

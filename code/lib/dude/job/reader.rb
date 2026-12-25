@@ -4,13 +4,20 @@ module Dude
   module Job
     class Reader
       def call
-        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").filter_map do |path|
-          state = read(path)
-          job(File.dirname(path), state) if state
-        end
+        states.sort_by { |_, state| age(state) }.reverse
+          .map { |path, state| job(File.dirname(path), state) }
       end
 
       private
+
+      def states
+        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json")
+          .to_h { |path| [path, read(path)] }.compact
+      end
+
+      def age(state)
+        [state['state'] == 'stopped' ? 0 : 1, state['createdAt'].to_s]
+      end
 
       def read(path)
         JSON.parse(File.read(path))
