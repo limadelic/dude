@@ -21,7 +21,8 @@ describe Dude::NoWorktree do
 
   [
     '{"tool_input":{"isolation":"remote"}}', '{"tool_input":{}}', '{}',
-    '{"tool_input":"worktree"}', '[]', 'null', 'not json', ''
+    '{"tool_name":"Agent"}', '{"tool_input":"worktree"}', '[]', 'null',
+    'not json', ''
   ].each do |text|
     it "lets #{text.inspect} go on with no word" do
       status = :none
