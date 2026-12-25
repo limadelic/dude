@@ -238,7 +238,7 @@ Then('the output is empty') do
 end
 
 Then(/^the error is one line "([^"]*)"$/) do |text|
-  errors = @output.delete_prefix(@screen).lines.grep_v(/: warning: /).join
+  errors = @output.delete_prefix(@screen).lines.grep_v(NOISE).join
   raise "Expected one error line #{text.inspect} in:\n#{errors}" unless
     errors == "#{text}\n"
 end
