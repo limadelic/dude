@@ -18,7 +18,7 @@ module Dude
 
       private
 
-      def bare? = Dude::Sentence.new(@words).terms.empty?
+      def bare? = terms.empty?
 
       def caller_name
         name = own.name
@@ -37,10 +37,18 @@ module Dude
       def line(owner)
         path = Dude::Local::Resolver.path_of(owner)
         lines = Dude::Local::Body.new(path, verb).lines
-        "#{heading(owner)}\n#{lines.join}" if lines.any?
+        return "#{heading(owner)}\n#{lines.join}" if lines.any?
+
+        "#{heading(owner)}\n\nno #{word}" if alone?
       end
 
       def heading(owner) = owner
+
+      def alone? = terms.any? { |term| term.kind == Sentence::NAMED }
+
+      def word = verb == 'todo' ? 'todos' : verb
+
+      def terms = Dude::Sentence.new(@words).terms
 
       def id = ENV['CLAUDE_CODE_SESSION_ID']
 

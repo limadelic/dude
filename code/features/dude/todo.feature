@@ -12,6 +12,18 @@ Feature: Dude todo prints the todo lines of the dudes in a set
       - call the yard
       """
 
+  Scenario: Todos is the same word as todo
+    * > dude dom fig fork sprig todos
+      | exit 0 |
+    * the screen shows
+      """
+      wren ⑂ sprig
+
+      - water the sprouts
+      - call the yard
+      """
+    * no claude call was made
+
   Scenario: A wide set prints the name and the todo lines of each solo with a todo
     * > dude solos todo
       | exit 0 |
@@ -46,11 +58,14 @@ Feature: Dude todo prints the todo lines of the dudes in a set
       - call the yard
       """
 
-  Scenario: A dude with no local prints nothing
+  Scenario: A dude with no local prints no todos
     * > dude fig.dash todo
       | exit 0 |
     * the screen shows
       """
+      fig.dash
+
+      no todos
       """
 
   Scenario Outline: A dude local prints only the section that the verb names
@@ -75,3 +90,21 @@ Feature: Dude todo prints the todo lines of the dudes in a set
       | exit 0 |
     * these dudes got a message
       | wren ⑂ sprig | notes |
+
+  Scenario Outline: Todos of one dude print in the shell and call no claude
+    * > dude <words>
+      | exit 0 |
+    * the screen shows
+      """
+      <name>
+
+      <line>
+      """
+    * no claude call was made
+    Examples:
+      | words      | name         | line                 |
+      | lark todos | lark         | - sing the high notes |
+      | todos lark | lark         | - sing the high notes |
+      | todo @lark | lark         | - sing the high notes |
+      | dash todos | fig.dash     | no todos             |
+      | trill todo | lark ⑂ trill | - hum the scales     |

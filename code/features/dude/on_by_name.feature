@@ -78,3 +78,33 @@ Feature: On wakes a dude by its name, with no silo word
     * > dude twins on
       | was called with arguments |
       | exit 1 |
+
+  Scenario Outline: A dude with the name of a command takes on and off
+    Given the roster also has the dude "eli"
+    * > dude <sentence>
+      | <answer> |
+      | exit 0 |
+    Examples:
+      | sentence | answer             |
+      | eli off  | eli is off already |
+      | eli on   | on: eli            |
+      | on eli   | on: eli            |
+      | @eli on  | on: eli            |
+
+  Scenario: The command eli stays the command
+    Given the roster also has the dude "eli"
+    * > dude eli
+    * no claude call was made
+
+  Scenario: A command that takes on and off keeps its command over a dude of that name
+    Given the roster also has the dude "bar"
+    * > dude bar on
+      | bar is on |
+      | exit 0 |
+    * no claude call was made
+
+  Scenario: The @ takes the dude, also when the command takes on and off
+    Given the roster also has the dude "bar"
+    * > dude @bar on
+      | on: bar |
+      | exit 0 |

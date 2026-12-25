@@ -142,12 +142,22 @@ end
 Given(
   /^the roster also has the dude "([^"]+)" in dom "([^"]+)" with id "([^"]+)"$/
 ) do |name, dom, id|
+  add_roster_dude(name, dom, id)
+  touch_transcript(id)
+end
+
+Given(/^the roster also has the dude "([^"]+)"$/) do |name|
+  id = '7f1a2b40-2000-4000-8000-00000000000a'
+  add_roster_dude(name, 'oak', id)
+  touch_transcript(id)
+end
+
+def add_roster_dude(name, dom, id)
   path = File.join(@home, RosterRowCheck::ROSTER)
   data = JSON.parse(File.read(path))
   row = { 'id' => id, 'emoji' => '🪨', 'dom' => dom, 'type' => 'solo' }
   data['silos'][name] = row
   File.write(path, JSON.generate(data))
-  touch_transcript(id)
 end
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do

@@ -5,7 +5,7 @@ module Dude
   module Local
     class Body
       HEADINGS = {
-        'riley' => 'Riley', 'todo' => 'Todo',
+        'riley' => 'Riley', 'todo' => 'Todo', 'todos' => 'Todo',
         'rules' => 'Rules', 'plans' => 'Plans'
       }
       LEVEL = '##'

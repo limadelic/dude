@@ -33,6 +33,7 @@ ROUTES = {
   'cat' => Dude::Helpers::CatCommand,
   'riley' => Dude::Helpers::SectionCommand,
   'todo' => Dude::Helpers::SectionCommand,
+  'todos' => Dude::Helpers::SectionCommand,
   'rules' => Dude::Helpers::SectionCommand,
   'plans' => Dude::Helpers::SectionCommand
 }

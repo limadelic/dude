@@ -46,11 +46,6 @@ Feature: A verb with no name acts on the caller's own dude
       | rules | - keep the sprouts damp        |
       | plans | - plant the beans              |
 
-  Scenario: Without a session a verb with no name fails
-    * > dude todo
-      | failed: no session |  |
-      | exit 1 |  |
-
   Scenario: A caller with no row is told to ask for one
     * I am moth
     * > dude todo

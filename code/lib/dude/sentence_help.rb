@@ -28,6 +28,7 @@ module Dude
       'cat' => ['cat [SECTION]', 'Print your local, or each CLAUDE.md'],
       'riley' => ['[NAME] riley', 'Print the riley of a dude'],
       'todo' => ['[NAME] todo', 'Print the todos of a dude'],
+      'todos' => ['[NAME] todos', 'Print the todos of a dude'],
       'rules' => ['[NAME] rules', 'Print the rules of a dude'],
       'plans' => ['[NAME] plans', 'Print the plans of a dude']
     }

@@ -6,23 +6,24 @@ require_relative 'group_name'
 require_relative 'dudes/aside'
 require_relative 'dudes/known'
 require_relative 'dudes/paint'
+require_relative 'on_off_dude'
 
 module Dude
   class SwitchName
     WORDS = LeadingName::VERBS
     REMOVED = '-rm'
 
-    def self.rewrite(args, registry, commands, typed = commands)
+    def self.rewrite(args, registry, commands, typed = commands, switches = [])
       pool = -> { Dudes::Known.pool(registry) + registry.removed }
       leads = LeadingName.new(args, typed, pool).call
-      new(leads, registry, commands).call
+      new(leads, registry, commands, switches).call
     end
 
-    def initialize(args, registry, commands)
+    def initialize(args, registry, commands, switches)
       @args = args
       @registry = registry
       @commands = commands
-      @words = args.flat_map(&:split)
+      @switches = switches
       @at = AtName.new(args, commands)
     end
 
@@ -42,11 +43,15 @@ module Dude
 
     def named(group, word, rest)
       return %w[usage] if rest.include?(nil)
-      return @args if command? || @at.plain?(group)
+
+      on_off = OnOffDude.new(@registry, @switches, @at)
+      return @args if command? || on_off.taken?(group, word, rest)
       return @args if dude_set?(@at.strip(group))
 
       named_args(group, word, rest)
     end
+
+    def words = @args.flat_map(&:split)
 
     def named_args(group, word, rest)
       name = GroupName.new(
@@ -61,19 +66,19 @@ module Dude
     def pool = @pool ||= Dudes::Known.new(@registry).pool + @registry.removed
 
     def command?
-      word = @words.first
+      word = words.first
       @commands.include?(word) && !@registry.roster.key?(word) &&
         !WORDS.include?(word)
     end
 
     def switch_group
-      at = @words.index { |word| WORDS.include?(word) }
+      at = words.index { |word| WORDS.include?(word) }
       at && group_at(at)
     end
 
     def group_at(at)
-      word = @words[at]
-      before, after = @words.take(at), @words.drop(at + 1)
+      word = words[at]
+      before, after = words.take(at), words.drop(at + 1)
       return mv_or_color(word, before, after) if %w[mv color].include?(word)
 
       return unless [before, after].count(&:any?) == 1
