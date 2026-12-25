@@ -164,3 +164,25 @@ describe Dude::Helpers::ColorCommand, 'bare color outside a session' do
     expect { sut.call }.to output("  \e[30;42mgreen\e[0m\n").to_stdout
   end
 end
+
+describe Dude::Helpers::ColorCommand, 'a dude with no dom' do
+  include RR::DSL
+
+  let(:registry) { Object.new }
+  let(:targets) { Object.new }
+  let(:words) { %w[idol finch color green] }
+  let(:sut) { described_class.new(words, registry) }
+
+  before do
+    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(targets).call { [Dude::Helpers::MoveTarget.new('finch', 'f1', nil)] }
+    stub(Dude::Helpers::Selection).new(words, registry) { Struct.new(:call).new(nil) }
+  end
+
+  it 'paints the dude green' do
+    painter = Object.new
+    stub(painter).call { true }
+    mock(Dude::Dudes::Paint).new('f1', 'green') { painter }
+    sut.call
+  end
+end

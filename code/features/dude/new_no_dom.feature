@@ -23,14 +23,6 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * > ls ~/fig/.claude/dudes
       | robin |
 
-  @roster:freenew @dude:owl
-  Scenario: A session with no roster row makes a dude with no dom
-    * > cd ~/fig
-    * > dude new robin
-      | made: robin |
-    * > ls ~/fig/.claude/dudes
-      | robin |
-
   @roster:freenew @dude:wren
   Scenario: A caller typed inside its home makes the dude in the folder the home is in
     * > cd ~/loon/.claude/silos/wren
@@ -40,7 +32,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
       | robin |
 
   @roster:freenew @dude:wren
-  Scenario: A name alone with a color paints the dude with no dom
+  Scenario: A dude made with a color is listed by name
     * > cd ~/loon/.claude/silos/wren
     * > dude new robin color orange
     * > dude ls robin

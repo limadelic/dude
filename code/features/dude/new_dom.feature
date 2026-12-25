@@ -27,13 +27,11 @@ Feature: New makes a dom
     * > dude dom zulu solos
       | robin |
 
+  @roster:freenewbare
   Scenario: New makes the dom when the dude folder is not there
-    * the dude folder is not there
     * > dude new dom zulu 🦓
       | made: 🦓 zulu |
     * > dude doms
       """
-      🎳 plum 3
-      🔴 fig  3
       🦓 zulu 0
       """

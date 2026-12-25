@@ -40,4 +40,20 @@ describe Dude::Dudes::Creation do
     mock(writer).add('silos', 'robin', row)
     expect { sut.call }.to output("made: robin\n").to_stdout
   end
+
+  context 'with a color' do
+    let(:sut) { described_class.new('robin', nil, registry, 'orange') }
+    let(:painter) { Object.new }
+
+    before do
+      stub(writer).add('silos', 'robin', row)
+      stub(Dude::Dudes::Paint).new(id, 'orange') { painter }
+      stub(painter).call { true }
+    end
+
+    it 'paints the solo orange' do
+      mock(Dude::Dudes::Paint).new(id, 'orange') { painter }
+      sut.call
+    end
+  end
 end
