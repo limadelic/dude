@@ -14,3 +14,7 @@ Then('the row of {string} is under the label {string}') do |name, folder|
   label_check(name, folder)
   live_check(name, folder)
 end
+
+Then('the job of {string} is under the label {string}') do |name, folder|
+  label_check(name, folder)
+end
