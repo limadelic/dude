@@ -14,6 +14,14 @@ Feature: Mv renames a dude and moves it into a dom in one command
         jay
         wren
       """
+    * > cat ~/plum/.claude/dudes/wren/CLAUDE.local.md
+      """
+      ## Locals
+
+      - dew: ~/plum/.claude/dudes/wren/CLAUDE.local.dew.md
+
+      # otter
+      """
 
   Scenario: The new name may be the name of the dom
     * > dude otter mv plum dom plum
@@ -67,3 +75,19 @@ Feature: Mv renames a dude and moves it into a dom in one command
       | off: crowd |
     * > dude crowd on
       | on: crowd |
+
+  @roster:crowded
+  Scenario: A fork that moves into a home that is there keeps its files
+    * > dude otter ⑂ dew mv crowd dom plum
+      """
+      otter ⑂ dew is crowd now
+      moved crowd: ~/dom/fig  🔴 → ~/dom/plum  🎳
+      """
+    * > cat ~/plum/.claude/dudes/crowd/CLAUDE.local.md
+      """
+      dew keeps its rules
+      """
+    * > cat ~/plum/.claude/dudes/crowd/CLAUDE.local.md.bak
+      """
+      the local there
+      """
