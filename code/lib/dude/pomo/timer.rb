@@ -38,23 +38,15 @@ module Dude
       end
 
       def start
-        pid = spawn_timer
-        Process.detach(pid)
-        @state.lock(pid)
-        @state.write('work', @clock.call + WORK, 1)
-      end
-
-      def spawn_timer
         reader, writer = IO.pipe
-        pid = fork { child(writer) }
+        Process.detach(fork { child(writer) })
         writer.close
         reader.read
-        pid
       end
 
       def child(writer)
         detach
-        name_and_ready(writer)
+        take_over(writer)
         wait_phase
       ensure
         exit!(0)
@@ -65,9 +57,15 @@ module Dude
         silence
       end
 
-      def name_and_ready(writer)
-        $0 = NAME
+      def take_over(writer)
+        hold_lock
         writer.close
+      end
+
+      def hold_lock
+        $0 = NAME
+        @state.lock(Process.pid)
+        @state.write('work', @clock.call + WORK, 1)
       end
 
       def wait_phase

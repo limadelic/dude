@@ -29,7 +29,7 @@ module PomoOnHelpers
   def start_stand_in
     script = File.join(pomo_dir, 'timer.sh')
     File.write(script, "sleep 600\n")
-    @stand_in_pid = Process.spawn('sh', script, out: File::NULL, err: File::NULL)
+    @stand_in_pid = Process.spawn('sh', script, %i[out err] => File::NULL)
     Process.detach(@stand_in_pid)
   end
 
@@ -45,8 +45,6 @@ module PomoOnHelpers
   end
 
   def remove_pomo_dir
-    return unless @pomo_dir
-
     Dir.glob(File.join(@pomo_dir, '**', '*')).sort.reverse_each do |entry|
       File.directory?(entry) ? Dir.rmdir(entry) : File.unlink(entry)
     end
