@@ -4,7 +4,8 @@ require 'open3'
 module Video1Hooks
   def video1_compact(words)
     path = File.join(@root, 'transcript.jsonl')
-    File.write(path, "#{JSON.generate(video1_typed(words))}\n")
+    rows = words.map { "#{JSON.generate(video1_typed(_1))}\n" }
+    File.write(path, rows.join)
     video1_hook('PreCompact', 'transcript_path' => path)
     raise "compact hook failed: #{@out}#{@err}" unless @status.zero?
   end

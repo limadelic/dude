@@ -10,6 +10,8 @@ Feature: the script of video 1 runs end to end in one sample home
     When the shell runs dude yolo
     Then the command prints nothing
     And the command exit code is 0
+    When the shell runs dude yolo --model opus
+    Then the command prints nothing
     Given the global CLAUDE.md is:
       """
       # Core rules
@@ -18,7 +20,7 @@ Feature: the script of video 1 runs end to end in one sample home
 
       # Shortcuts
 
-      - tldr: say it again in one line
+      * tldr: say it again in one line
       """
     When the shell runs these in order, each prints
       | dude new | made: dude |
@@ -31,20 +33,26 @@ Feature: the script of video 1 runs end to end in one sample home
     When the shell runs these in order, each prints
       | dude off | off: dude |
       | dude on | on: dude |
+      | dude new walter color blue | made: walter |
+      | dude walter mv smokey | walter is smokey now |
+      | dude smokey mv walter | smokey is walter now |
       | dude rm | removed: dude |
     When the shell runs dude ls
     Then the listing without colours is:
       """
         dude
+        walter
         donny
       """
     And the name "dude" is struck through
     When the shell runs these in order, each prints
       | dude -rm | back: dude |
+      | dude on | dude is on already |
       | dude bar on | bar is on |
     When the shell runs dude yolo
     Then claude opened these views
       | agents --dangerously-skip-permissions |
+      | agents --dangerously-skip-permissions --model opus |
       | agents --dangerously-skip-permissions |
     When the session of dude draws its bar
     And the shell runs dude bar
@@ -52,14 +60,38 @@ Feature: the script of video 1 runs end to end in one sample home
     When the shell runs dude bar brain
     Then the output is only the brain
     When the shell runs these in order, each prints
+      | dude bar brain off | brain is off |
+      | dude bar brain on | brain is on |
+      | dude bar usage off | usage is off |
+      | dude bar usage on | usage is on |
       | dude bar models off | models is off |
+      | dude bar off | bar is off |
+      | dude bar on | bar is on |
       | dude bar models on | models is on |
+    When the shell runs dude global
+    Then the output is:
+      """
+      # Core rules
+
+      - run the tests before a commit
+
+      # Shortcuts
+
+      * tldr: say it again in one line
+      """
     When the shell runs dude global shortcuts
     Then the output is:
       """
       # Shortcuts
 
-      - tldr: say it again in one line
+      * tldr: say it again in one line
+      """
+    When the shell runs dude global short
+    Then the output is:
+      """
+      # Shortcuts
+
+      * tldr: say it again in one line
       """
     When the shell runs these in order, each prints
       | dude off | off: dude |
@@ -72,7 +104,24 @@ Feature: the script of video 1 runs end to end in one sample home
 
       - riley: find the rug
       """
-    Given the editor changes "- tldr:" to "* tldr:" in the global
+    Given the dude writes "- car: get it back" under Todo in the local
+    And the dude writes "- drink: white russian" under Rules in the local
+    When the session runs dude local
+    Then the output is:
+      """
+      # dude
+      ## Riley
+
+      - riley: find the rug
+
+      ## Todo
+
+      - car: get it back
+
+      ## Rules
+
+      - drink: white russian
+      """
     When the shell runs dude eli global
     Then the output is:
       """
@@ -101,22 +150,30 @@ Feature: the script of video 1 runs end to end in one sample home
     When the "minion" of dude uses the tool Bash
     Then the command prints nothing
     And the command exit code is 0
-    When the human types "wash the car" and the session compacts
+    When the session compacts after the human typed
+      | who are you? |
+      | explain time zones |
+      | tldr |
+      | wash the car |
     And the session runs dude local new
     Then the output is:
       """
       ## New
 
+      - who are you?
+      - explain time zones
+      - tldr
       - wash the car
       """
     When the shell runs these in order, each prints
       | dude off | off: dude |
+      | dude walter off | off: walter |
     When the gem uninstall answers yes on a terminal
     Then the command exit code is 0
     And the uninstall prints:
       """
       dude state went to /.../dude_uninstall<id>
-      Stayed: ~/project/.claude/dudes/dude (has your own text); dude/roster.json; dude/off.json; your files and Claude Code
+      Stayed: ~/project/.claude/dudes/dude (has your own text); dude/off.json; dude/roster.json; your files and Claude Code
       Remove executables:
       	dude
 

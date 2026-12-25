@@ -148,6 +148,10 @@ Given('the dude writes his riley in the local') do
   File.write(video1_local, "#{video1_riley}## Riley\n\n- riley: find the rug\n")
 end
 
+Given('the dude writes {string} under {word} in the local') do |line, section|
+  File.write(video1_local, "#{video1_riley}\n## #{section}\n\n#{line}\n")
+end
+
 When('the gem install runs') do
   install_gem('0.2.6')
 end
@@ -173,8 +177,8 @@ When('the session of dude draws its bar') do
   @video1_bar = video1_draw_bar
 end
 
-When('the human types {string} and the session compacts') do |words|
-  video1_compact(words)
+When('the session compacts after the human typed') do |table|
+  video1_compact(table.raw.flatten)
 end
 
 When('the {string} of dude uses the tool {word}') do |who, tool|
