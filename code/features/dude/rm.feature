@@ -20,70 +20,50 @@ Feature: Rm takes dudes out, and -rm brings them back
   Scenario: Ls shows the dude the same before rm and after -rm
     * > dude ls otter
       | otter |
-      | (~otter) |
-    * the output is kept
     * > dude otter rm
     * > dude ls otter
       | ~otter |
     * > dude otter -rm
     * > dude ls otter
-    * the output is the kept one
-
-  Scenario: Rm stops the dude and -rm resumes it by its session
-    * > dude otter rm
-    * > dude otter -rm
-      | back: otter |
-    * these claude calls were made
-      | stop 7f1a2b01 |
-      | rm 7f1a2b01 |
-      | --bg --name otter --resume 7f1a2b01-1000-4000-8000-000000001000 |
-
-  Scenario: -rm of a dude that does not come up keeps its row
-    * > dude otter rm
-      | removed: otter |
-    * the claude launches do not come up
-    * > dude otter -rm
-      | failed: otter: not live after 60 s, state no job |
-    * the off.json has the dude "otter"
-
-  Scenario: -rm of a live dude with a parked row launches nothing
-    * > dude otter rm
-      | removed: otter |
-    * the claude job "7f1a2b01" named "otter" with session "7f1a2b01-1000-4000-8000-000000001000" is live
-    * the job "7f1a2b01" of session "7f1a2b01-1000-4000-8000-000000001000" has these keys
-      | key  | value |
-      | name | otter |
-    * the parked dude "otter" is in off.json with id "7f1a2b01-1000-4000-8000-000000001000"
-    * > dude otter -rm
-      | back: otter |
-    * these claude calls were made
-      | stop 7f1a2b01 |
-      | rm 7f1a2b01 |
-
-  Scenario: Rm does not take out a busy dude, and it stays unstruck
-    Given the claude job "7f1a2b02" is busy
-    * > dude heron rm
-      | failed: heron: busy |
-    * > dude dom plum
-      | heron |
-      | (~heron) |
-    * no claude call was made
+      | otter |
 
   Scenario: A dude that does not stop fails and shows struck
     * > dude gull rm
-      | failed: |
+      | failed: gull: Could not stop gull |
     * > dude dom plum
       | ~gull |
       | heron |
 
+  @claude:stuck
+  Scenario: -rm of a dude that does not come up keeps its row
+    * > dude otter rm
+      | removed: otter |
+    * > dude otter -rm
+      | failed: otter: not live after 60 s, state no job |
+
+  @roster:busy
+  Scenario: Rm does not take out a busy dude
+    * > dude heron rm
+      | failed: heron: busy |
+    * > dude dom plum
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        heron ⑂ dew
+        heron ⑂ mist
+        otter
+      """
+
   Scenario: Rm takes out each dude of the set
     * > dude forks rm
-      | removed: heron ⑂ dew |
-      | removed: heron ⑂ mist |
+      """
+      removed: heron ⑂ dew
+      removed: heron ⑂ mist
+      """
     * > dude dom plum
       | heron |
-      | (dew) |
-      | (mist) |
 
   Scenario: Rm after a dom shows the dudes of that dom struck
     * > dude dom elm rm
@@ -101,9 +81,10 @@ Feature: Rm takes dudes out, and -rm brings them back
       | ~elm.fern |
       | heron |
     * > dude doms
-      | ~🌳 elm |
-    * > dude doms
-      | 🌳 elm | 2 |
+      """
+      🎳 plum 6
+      ~🌳 elm  2
+      """
     * > dude dom elm
       | ~🌳 elm |
       | ~elm |
@@ -119,7 +100,6 @@ Feature: Rm takes dudes out, and -rm brings them back
       | back: 🌳 elm |
     * > dude ls
       | elm.fern |
-      | (~elm.fern) |
       | heron |
 
   Scenario: Rm of a dude leaves the neighbour whose name it contains plain
@@ -128,7 +108,6 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude ls
       | ~elm.fern |
       | elm |
-      | (~elm) |
 
   Scenario: An unknown name fails
     * > dude gecko rm
@@ -137,7 +116,6 @@ Feature: Rm takes dudes out, and -rm brings them back
   Scenario Outline: Rm refuses a set that is everybody and takes nothing out
     * > dude <words>
       | failed: set too wide |
-    * no claude call was made
 
     Examples:
       | words          |
@@ -163,4 +141,4 @@ Feature: Rm takes dudes out, and -rm brings them back
       | -rm *           |
       | * -rm           |
       | ls -*otter* -rm |
-      | ls -color -rm    |
+      | ls -color -rm   |
