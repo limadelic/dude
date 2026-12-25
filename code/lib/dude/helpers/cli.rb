@@ -19,6 +19,7 @@ require_relative '../local_file'
 require_relative '../dudes/home_file'
 require_relative '../dudes/twins'
 require_relative '../pomo/pomo'
+require_relative '../pomo/command'
 
 module Dude
   module Helpers
@@ -41,8 +42,8 @@ module Dude
 
       desc "home_file PATH", "Print a home file for the hook", hide: true
       def home_file(path) = Dude::Dudes::HomeFile.new(path).call
-      desc "pomo", "Render pomo timer"
-      def pomo = puts(Dude::Pomo::Pomo.new.to_s)
+      desc "pomo [on]", "Show the pomo timer; on starts it"
+      def pomo(word = nil) = Dude::Pomo::Command.new.run(word)
 
       desc "pub [NAME]", "Register as a pub dude"
       def pub(name = nil)

@@ -77,7 +77,7 @@ Feature: Off stops a dude by its name, with no silo word
       | rm 7f1a2b44 |
 
   Scenario: A command word that is no dude leaves the off to that command
-    * > dude pomo off
+    * > dude twins off
       | was called with arguments |
       | exit 1 |
 

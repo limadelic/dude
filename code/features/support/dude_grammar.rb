@@ -2,6 +2,7 @@ require_relative 'claude_stub_helpers'
 require_relative 'paint_check'
 require 'fileutils'
 require 'rbconfig'
+require 'timeout'
 require 'tmpdir'
 
 module DudeGrammar
@@ -47,7 +48,7 @@ module DudeGrammar
   def dude_run(args)
     raise 'no @roster tag: refusing to run on the real home' unless @home
 
-    capture('zsh', '-lic', "dude #{args}")
+    Timeout.timeout(@time_limit) { capture('zsh', '-lic', "dude #{args}") }
   end
 
   def screen_check(table)
