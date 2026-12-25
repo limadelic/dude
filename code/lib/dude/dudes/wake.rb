@@ -24,7 +24,7 @@ module Dude
         row = stopped
         return respawn(row) if row
 
-        Unpark.new(@name, @parked).call || resume
+        Unpark.new(@name, @parked, @folder).call || resume
       end
 
       private

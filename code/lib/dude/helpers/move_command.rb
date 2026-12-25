@@ -4,6 +4,8 @@ require_relative '../dom/store'
 require_relative '../name'
 require_relative '../sentence'
 require_relative '../dudes/rename'
+require_relative '../dudes/unfork'
+require_relative '../dudes/home_move'
 require_relative '../dudes/roster'
 require_relative 'targets'
 require_relative 'usage'
@@ -13,28 +15,58 @@ module Dude
     class MoveCommand
       include Usage
 
-      SHAPES = [['dom', :name, 'fork', :name], ['dom', :name], [:name], []]
+      SHAPES = [
+        ['dom', :name, 'fork', :name], ['dom', :name],
+        [:name, 'dom', :name], [:name], []
+      ]
 
       def initialize(words, registry)
         @words = words
         @registry = registry
         @sentence = Dude::Sentence.new(words)
         @typed = @sentence.words
-        @dom = target(@typed)
+        @dom = into? ? @typed.last : target(@typed)
       end
 
       def call
         refuse_everybody(@sentence.terms)
         return needs_name('mv') if @sentence.terms.empty?
+        return rename_into if into?
         return rename unless dom?
 
-        Dude::Dom::Store.new(@registry).open!(@dom)
         move_all
       end
 
       private
 
+      def into? = @typed.size == 3 && @typed[1] == 'dom'
+
+      def rename_into
+        return usage unless Dude::Name.good?(@typed.first)
+
+        Dude::Dom::Store.new(@registry).open!(@dom)
+        dude = renamed
+        Dude::Dom::Sort.new(@dom).call if move(homed(dude))
+      end
+
+      def homed(dude)
+        @registry = Dude::Transcript::DudeRegistry.new.tap(&:load)
+        Dude::Dudes::HomeMove.new(dude.name, @dom, @registry).call
+        dude
+      end
+
+      def renamed
+        dudes = Targets.new(@words, @registry).call
+        unfork = Dude::Dudes::Unfork.new(
+          dudes.first.name, @typed.first, @dom, @registry
+        )
+        Dude::Dudes::Rename.new(dudes, @typed.first, @registry).call
+        unfork.call
+        MoveTarget.new(@typed.first, dudes.first.id, dudes.first.dom)
+      end
+
       def move_all
+        Dude::Dom::Store.new(@registry).open!(@dom)
         moved = Targets.new(@words, @registry).call.select { |dude| move(dude) }
         Dude::Dom::Sort.new(@dom).call if moved.any?
       end

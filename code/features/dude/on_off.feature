@@ -154,15 +154,15 @@ Feature: On and off start and stop dudes
     * these claude calls were made
       | --bg --resume 7f1a2b2c-2000-4000-8000-000000002012 |
 
-  Scenario: A set where one dude has no folder fails that dude and still wakes the other
-    Given the claude job "7f1a2b27" runs in the folder "/no/such/folder"
+  Scenario: A set where one dude has no transcript fails that dude and still wakes the other
+    Given the transcript of session "7f1a2b27-2000-4000-8000-000000002008" is gone
     * > dude dom oak off
       | off: jay |
       | off: jay ⑂ mist |
       | (dusk) |
       | exit 0 |
     * > dude dom oak on
-      | failed: jay: no folder /no/such/folder |
+      | failed: jay: no transcript 7f1a2b27-2000-4000-8000-000000002008 |
       | on: jay ⑂ mist |
       | (dusk) |
       | exit 1 |

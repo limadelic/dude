@@ -88,6 +88,7 @@ end
 HOME_ROSTERS = %w[
   folders linked stops checked moving retired switched sorting renaming locals
   roled whoami named byname freenew oldroster bothroster removedfree wasdup
+  sharing
 ]
 
 Given(/^the dude folder is not there$/) do
@@ -322,4 +323,72 @@ end
 Then(/^there is no roster file in the home$/) do
   path = File.join(@home, '.claude', 'dude', 'roster.json')
   raise "Found #{path}" if File.exist?(path)
+end
+
+Then(/^the file "([^"]+)" under the home says "([^"]+)"$/) do |path, text|
+  actual = File.read(File.join(@home, path)).strip
+  raise "#{path} says #{actual.inspect}" unless actual == text
+end
+
+Then(/^the file "([^"]+)" under the home is not there$/) do |path|
+  raise "Found #{path}" if File.exist?(File.join(@home, path))
+end
+
+Given(
+  /^the roster also has the fork "([^"]+)" of "([^"]+)" in dom "([^"]+)"$/
+) do |name, parent, dom|
+  path = File.join(home_path, RosterRowCheck::ROSTER)
+  data = JSON.load_file(path)
+  data["silos"][name] = {
+    "id" => "7f1a2b30-3000-4000-8000-000000003010", "emoji" => "🪨",
+    "dom" => dom, "fork" => name.split("⑂ ").last, "parent" => parent,
+    "home" => File.join(home_path, "fig/.claude/silos/otter")
+  }
+  File.write(path, JSON.pretty_generate(data))
+end
+
+Then(/^the last launch was in the folder "([^"]+)"$/) do |path|
+  line = File.readlines(File.join(@bin, "launch_dirs")).last
+  actual = line.split(" in ").last.strip
+  expected = File.realpath(path.gsub("$HOME", home_path))
+  raise "Launched in #{actual}, not #{expected}" unless actual == expected
+end
+
+Given(
+  'the roster also has the solo {string} in dom {string} ' \
+  'with home {string} and id {string}'
+) do |name, dom, home, id|
+  add_solo_row(name, dom, home, id)
+end
+
+Given(
+  'the roster also has the solo {string} in dom {string} ' \
+  'with a shared home {string} and id {string}'
+) do |name, dom, home, id|
+  add_solo_row(name, dom, home, id)
+end
+
+def add_solo_row(name, dom, home, id)
+  path = File.join(home_path, RosterRowCheck::ROSTER)
+  data = JSON.load_file(path)
+  data['silos'][name] = {
+    'id' => id, 'emoji' => '🪨', 'dom' => dom, 'type' => 'solo',
+    'home' => home.sub('$HOME', home_path)
+  }
+  File.write(path, JSON.pretty_generate(data))
+end
+
+Given('the file {string} under the home is written as {string}') do |path, text|
+  full = File.join(@home, path)
+  FileUtils.mkdir_p(File.dirname(full))
+  File.write(full, text)
+end
+
+Given(
+  'the job {string} of session {string} is named {string} with color {string}'
+) do |id, session, name, color|
+  dir = File.join(@home, '.claude', 'jobs', id)
+  FileUtils.mkdir_p(dir)
+  row = { 'id' => id, 'sessionId' => session, 'name' => name, 'color' => color }
+  File.write(File.join(dir, 'state.json'), JSON.generate(row))
 end

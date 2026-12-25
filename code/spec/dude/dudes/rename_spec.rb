@@ -37,6 +37,7 @@ describe Dude::Dudes::Rename do
   let(:homes) { { home => target } }
   let(:agents) { { 'otter' => 'wren' } }
   let(:folder) { Object.new }
+  let(:shared) { false }
   let(:writer) { Object.new }
   let(:parked) { Object.new }
   let(:agents_source) { Object.new }
@@ -51,7 +52,7 @@ describe Dude::Dudes::Rename do
     stub(Dude::Loops::Agents).new { agents_source }
     stub(agents_source).rows('--all') { live }
     stub(File).exist? { |path| folders.include?(path) }
-    stub(Dude::Dudes::HomeRename).new(home, names) { folder }
+    stub(Dude::Dudes::HomeRename).new(home, names, shared) { folder }
     stub(folder).homes { homes }
     stub(folder).agents { agents }
     stub(folder).call { calls << :folder }
@@ -134,6 +135,7 @@ describe Dude::Dudes::Rename do
       let(:names) { { 'otter ⑂ dew' => 'otter ⑂ fog' } }
       let(:homes) { {} }
       let(:agents) { {} }
+      let(:shared) { true }
 
       before { session_for('d1', 'otter ⑂ fog') }
 

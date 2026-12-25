@@ -58,10 +58,13 @@ module Dude
         word == REMOVED ? Dudes::Aside.names(@registry) : pool
       ).named(@at.strip(group), marked: @at.marked?(group))
       return [Sentence::NAMED, *name.split(' '), word, *rest] if name
-      return %w[usage] if group.size > 1 && @at.marked?(group)
+      return [*rest, word, *group] if front_dom?(word, rest)
 
-      @args
+      group.size > 1 && @at.marked?(group) ? %w[usage] : @args
     end
+
+    def front_dom?(word, rest) =
+      word == 'mv' && words.first == 'mv' && dom_name?(rest)
 
     def pool = @pool ||= Dudes::Known.new(@registry).pool + @registry.removed
 
@@ -91,7 +94,7 @@ module Dude
     end
 
     def mv_group(before, after)
-      [before, 'mv', after] if before.any? && move?(after)
+      [before, 'mv', after] if move?(after) || mid?(after, 'dom')
     end
 
     def color_group(before, after)
@@ -120,14 +123,13 @@ module Dude
       [[name], 'mv', rest] if name && name != 'dom' && move?(rest)
     end
 
-    def move?(after)
-      one = after.size == 1 && after.first != 'dom'
-      one || dom_name?(after) || fork_name?(after)
-    end
+    def move?(after) =
+      (after.size == 1 && after.first != 'dom') || dom_name?(after) ||
+        mid?(after, '⑂')
 
     def dom_name?(after) = after.size == 2 && after.first == 'dom'
 
-    def fork_name?(after) = after.size == 3 && after[1] == '⑂'
+    def mid?(after, mark) = after.size == 3 && after[1] == mark
 
     def dude_set?(group)
       sentence = Sentence.new(group)

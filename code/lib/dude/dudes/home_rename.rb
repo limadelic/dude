@@ -10,13 +10,14 @@ module Dude
       FRONTMATTER = /\A---\n.*?\n---\n/m
       NAME_LINE = /^name: .*$/
 
-      def initialize(home, names)
+      def initialize(home, names, shared = false)
         @home = home
         @names = names
+        @shared = shared
       end
 
       def homes
-        @homes ||= moves? ? { @home => folder_path } : {}
+        @homes ||= moves? && moved? ? { @home => folder_path } : {}
       end
 
       def agents
@@ -52,8 +53,11 @@ module Dude
       end
 
       def moves?
-        Homes.home?(@home) && old_names.include?(File.basename(@home))
+        !@shared && Homes.home?(@home) &&
+          old_names.include?(File.basename(@home))
       end
+
+      def moved? = folder_path != @home
 
       def folder_path
         File.join(File.dirname(@home), new_for(File.basename(@home)))

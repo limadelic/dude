@@ -71,6 +71,12 @@ Given(/^the transcript of session "([^"]+)" exists$/) do |id|
   touch_transcript(id)
 end
 
+Given(/^the transcript of session "([^"]+)" is gone$/) do |id|
+  Dir.glob("#{@home}/.claude/projects/*/#{id}.jsonl") do |path|
+    File.delete(path)
+  end
+end
+
 Given(
   /^the job "([^"]+)" of session "([^"]+)" has these keys$/
 ) do |id, session, table|

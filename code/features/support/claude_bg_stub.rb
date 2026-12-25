@@ -31,6 +31,7 @@ module ClaudeBgStub
       end
       name = ARGV.each_cons(2).to_h['--name'].to_s
       cwd = Dir.pwd
+      File.write(File.join('#{@bin}', 'launch_dirs'), "\#{ARGV.join(' ')} in \#{cwd}\\n", mode: 'a')
       job = File.join(home, '.claude', 'jobs', '1a2b3c4d')
       dir = File.join(home, '.claude', 'projects', cwd.tr('/.', '--'))
       FileUtils.mkdir_p([job, dir])

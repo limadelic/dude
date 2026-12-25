@@ -45,7 +45,11 @@ module Dude
       end
 
       def taken?(name)
-        NameTaken.new(name, @registry, @live).call
+        NameTaken.new(name, @registry, others).call
+      end
+
+      def others
+        @live.reject { |row| row['sessionId'] == dude.id }
       end
 
       def target_exists?
@@ -61,7 +65,11 @@ module Dude
       def folder
         return unless home && File.exist?(home)
 
-        @folder ||= HomeRename.new(home, names)
+        @folder ||= HomeRename.new(home, names, shared_home?)
+      end
+
+      def shared_home?
+        @rows.any? { |name, row| !names.key?(name) && row['home'] == home }
       end
 
       def home

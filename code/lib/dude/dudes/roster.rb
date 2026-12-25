@@ -48,6 +48,19 @@ module Dude
         write(group) { |data| data[group][name]['dom'] = dom }
       end
 
+      def unfork(group, name, home)
+        write(group, [name]) do |data|
+          row = data[group][name].except('parent', 'fork')
+          data[group][name] = row.merge('type' => 'solo', 'home' => home)
+        end
+      end
+
+      def rehome(group, names, home)
+        write(group, names) do |data|
+          names.each { |name| data[group][name]['home'] = home }
+        end
+      end
+
       def rename(names, homes)
         write('silos', [*names.keys, *names.values]) do |data|
           data['silos'] = renamed_dudes(data['silos'], names, homes)

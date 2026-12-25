@@ -85,9 +85,25 @@ describe Dude::Dudes::HomeRename do
         expect(sut.homes).to eq(home => target)
       end
     end
+
+    context 'when the home is shared with another dude' do
+      let(:sut) { described_class.new(home, names, true) }
+
+      it 'does not move' do
+        expect(sut.homes).to eq({})
+      end
+    end
   end
 
   describe 'agents' do
+    context 'when the home is shared with another dude' do
+      let(:sut) { described_class.new(home, names, true) }
+
+      it 'keeps the agent file' do
+        expect(sut.agents).to eq({})
+      end
+    end
+
     it 'maps the last part when only that file is there' do
       expect(sut.agents).to eq('otter' => 'wren')
     end
