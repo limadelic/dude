@@ -5,7 +5,8 @@ Feature: all the commands run in one home, from gem install to gem uninstall
   Scenario: Each command works after the ones before it
     * > cd ~/project
     * > dude yolo
-    * > dude yolo --model opus
+      """
+      """
     * > dude new
       | made: dude |
     * > dude ls
@@ -70,6 +71,16 @@ Feature: all the commands run in one home, from gem install to gem uninstall
       # Shortcuts
 
       * tldr: say it again in one line
+      """
+    * > echo "- abide: send a minion on haiku for the legwork" >> ~/.claude/CLAUDE.md
+      """
+      """
+    * > dude global shortcuts
+      """
+      # Shortcuts
+
+      * tldr: say it again in one line
+      - abide: send a minion on haiku for the legwork
       """
     * > dude off
       | off: dude |

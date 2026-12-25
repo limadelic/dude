@@ -10,6 +10,8 @@ Feature: Dude lints the local of this session with eli inside dude
   @roster:tidy @dude:dusk
   Scenario: Eli local prints nothing when the local of this session is clean
     * > dude eli local
+      """
+      """
 
   @dude:dusk
   Scenario: Eli local says there is no local when the session has none

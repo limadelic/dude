@@ -9,6 +9,8 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
   @roster:lean
   Scenario: Eli global prints nothing when the global CLAUDE.md is clean
     * > dude eli global
+      """
+      """
 
   Scenario: Eli global says what is missing when there is no global CLAUDE.md
     * > dude eli global
