@@ -56,6 +56,45 @@ Feature: Local prints the local of this session, or one section of it
     * > dude local
       | no local at fig/.claude/silos/lark/CLAUDE.local.sprig.md |
 
+  @roster:bloom @dude:sprig
+  Scenario: Local shows its New section, its todo and the whole file
+    * > dude local new
+      """
+      ## New
+
+      - sow the marigolds
+      """
+    * > dude local todo
+      """
+      ## Todo
+
+      - water the sprouts
+      """
+    * > cat ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
+      # sprig
+
+      ## New
+
+      - sow the marigolds
+
+      ## Riley
+
+      - keep the sprouts in the light
+
+      ## Rules
+
+      - keep the sprouts damp
+
+      ## Plans
+
+      - plant the beans
+
+      ## Todo
+
+      - water the sprouts
+      """
+
   @dude:sprig
   Scenario: Local with empty stdin prints the whole local
     * > dude local < /dev/null
