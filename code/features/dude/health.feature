@@ -4,7 +4,7 @@ Feature: The health check of a dude
   Scenario: A live dude passes the health check
     * > dude fig.finch
       | ok state: idle pid 4242 |
-      | ok local: fig/CLAUDE.local.md |
+      | ok local: ~/fig/CLAUDE.local.md |
       | ok eli |
 
   @roster:livefinch

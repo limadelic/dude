@@ -54,7 +54,7 @@ Feature: Local prints the local of this session, or one section of it
   @roster:sprigless @dude:sprig
   Scenario: Local with no local file says so
     * > dude local
-      | no local at fig/.claude/silos/lark/CLAUDE.local.sprig.md |
+      | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
 
   @roster:bloom @dude:sprig
   Scenario: Local shows its New section and its todo

@@ -15,7 +15,9 @@ Feature: On wakes a dude
 
   Scenario: One role that is more than one dude wakes nothing
     * > dude maple on
-      | fig.maple pear.maple |
+      | more than one dude named maple: |
+      | fig.maple |
+      | pear.maple |
 
   Scenario: A set with a dude in it wakes the set as before
     * > dude date on

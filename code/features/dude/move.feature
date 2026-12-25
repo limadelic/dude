@@ -3,7 +3,7 @@ Feature: Move a dude to another dom
 
   Scenario: Move puts the dude in the dom and shows the old and the new folder
     * > dude wren mv plum
-      | moved wren: dom/fig  🔴 → dom/plum  🎳 |
+      | moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
     * > dude dom plum
       | wren |
     * > dude wren mv plum
@@ -11,9 +11,9 @@ Feature: Move a dude to another dom
 
   Scenario: A name with spaces needs no quotes
     * > dude wren ⑂ dew mv plum
-      | moved wren ⑂ dew: dom/fig  🔴 → dom/plum  🎳 |
+      | moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
     * > dude wren mv plum
-      | moved wren: dom/fig  🔴 → dom/plum  🎳 |
+      | moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
 
   Scenario: A dude that is in the dom already does not change
     * > dude wren mv fig
@@ -27,25 +27,25 @@ Feature: Move a dude to another dom
 
   Scenario: A forked dom with the folder of its parent is a new place
     * > dude wren mv fig ⑂ feat
-      | moved wren: dom/fig  🔴 → dom/fig ⑂ feat |
+      | moved wren: ~/dom/fig  🔴 → ~/dom/fig ⑂ feat |
     * > dude dom fig ⑂ feat
       | wren |
 
   Scenario: A dude that moves there and back
     * > dude wren mv plum
-      | moved wren: dom/fig  🔴 → dom/plum  🎳 |
+      | moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
     * > dude wren mv fig
-      | moved wren: dom/plum  🎳 → dom/fig  🔴 |
+      | moved wren: ~/dom/plum  🎳 → ~/dom/fig  🔴 |
     * > dude wren mv plum
-      | moved wren: dom/fig  🔴 → dom/plum  🎳 |
+      | moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
 
   Scenario: A fork moves by its fork name
     * > dude fork dew mv plum
-      | moved wren ⑂ dew: dom/fig  🔴 → dom/plum  🎳 |
+      | moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
 
   Scenario: The words dom and fork name the place
     * > dude forks wren* mv dom fig fork feat
-      | moved wren ⑂ dew: dom/fig  🔴 → dom/fig ⑂ feat |
+      | moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/fig ⑂ feat |
     * > dude dom fig ⑂ feat
       | wren ⑂ dew |
 

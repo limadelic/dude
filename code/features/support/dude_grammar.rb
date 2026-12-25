@@ -16,9 +16,6 @@ module DudeGrammar
   ROSTER = /\A@roster:(.+)\z/
   CLAUDE = /\A@claude:(.+)\z/
   DUDE = /\A@dude:(.+)\z/
-  NEGATIVE = /\A\((.+)\)\z/
-  STRUCK = /\A~(?!\/)(.+)\z/
-  UNSTRUCK = /\A\(~(.+)\)\z/
   NO_ROSTER = 'none'
   include PaintCheck
   include ClaudeStubHelpers
@@ -59,63 +56,12 @@ module DudeGrammar
     write_zshrc([File.join(ROOT, 'bin'), *dirs])
   end
 
-  def screen_check(table)
-    table.raw.each { |row| row_check(row.map(&:strip)) }
-  end
-
-  def row_check(row)
-    case row.size
-    when 1 then cell_check(row[0])
-    when 2 then pair_check(row[0], row[1])
-    else raise "Expected 1 or 2 columns, got #{row.size}: #{row.inspect}"
-    end
-  end
-
-  def pair_check(first, second)
-    negative = first[NEGATIVE, 1]
-    return absent_check(negative) if negative && second.empty?
-    return paint_check(first, second) if paint?(second)
-
-    line_check(first, second)
-  end
-
-  def cell_check(cell)
-    return unstruck_check(cell[UNSTRUCK, 1]) if UNSTRUCK.match?(cell)
-    return absent_check(cell[NEGATIVE, 1]) if NEGATIVE.match?(cell)
-    return struck_check(cell[STRUCK, 1]) if STRUCK.match?(cell)
-
-    cell.split.each { |word| present_check(word) }
-  end
-
-  def absent_check(text)
-    raise "Not expected '#{text}' in:\n#{plain}" if plain.include?(text)
-  end
-
   def struck_check(text)
     raise "Expected struck '#{text}' in:\n#{plain}" unless struck?(text)
   end
 
-  def unstruck_check(text)
-    raise "Not expected struck '#{text}' in:\n#{plain}" if struck?(text)
-  end
-
   def struck?(text)
     @output.lines.any? { |line| struck_line?(line) && named?(line, text) }
-  end
-
-  def present_check(word)
-    text = word.gsub('$HOME', File.realpath(@home))
-    raise "Expected '#{text}' in:\n#{plain}" unless plain.include?(text)
-  end
-
-  def line_check(marker, text)
-    found = plain.lines.any? { |line| line_match?(line, marker, text) }
-    raise "Expected '#{marker}' with '#{text}' in:\n#{plain}" unless found
-  end
-
-  def line_match?(line, marker, text)
-    folded = line.strip.downcase
-    folded.include?(marker.downcase) && folded.include?(text.downcase)
   end
 
   def plain
@@ -134,7 +80,6 @@ Before do |scenario|
   needs_home = mode || caller_name || tag_kinds(scenario).any?
   roster = name || (DudeGrammar::NO_ROSTER if needs_home)
   roster_setup(roster) if roster
-  @old_rows = old_rows?(scenario.location.file)
   tag_files(scenario)
   set_claude_mode(mode) if mode
   @session_id = caller_session(caller_name) if caller_name

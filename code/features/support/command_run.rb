@@ -1,7 +1,4 @@
 module CommandRun
-  LIST = File.expand_path('old_rows.txt', __dir__)
-  FEATURES = File.expand_path('..', __dir__)
-
   def run_command(command)
     raise 'no @roster tag: refusing to run on the real home' unless @home
 
@@ -23,7 +20,6 @@ module CommandRun
 
   def rows_check(arg)
     return docstring_check(arg) unless arg.is_a?(Cucumber::MultilineArgument::DataTable)
-    return screen_check(arg) if @old_rows
 
     line_rows_check(arg)
   end
@@ -54,11 +50,5 @@ module CommandRun
     return if wanted == found
 
     raise "Expected:\n#{rows_text(wanted)}\ngot:\n#{rows_text(found)}"
-  end
-
-  def old_rows?(file)
-    names = File.readlines(LIST, chomp: true).reject(&:empty?)
-    target = File.expand_path(file)
-    names.any? { |name| File.expand_path(name, FEATURES) == target }
   end
 end
