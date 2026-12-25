@@ -6,7 +6,7 @@ require_relative '../loops/agents'
 module Dude
   module Dudes
     class Twins
-      KEYS = %w[name sessionId pid state status cwd startedAt].freeze
+      KEYS = %w[name sessionId pid state status cwd startedAt]
 
       def run
         puts JSON.pretty_generate(twins:, strays:)
@@ -47,7 +47,7 @@ module Dude
 
       def doms
         @doms ||= Helpers.registry.doms.values
-          .map { |dom| File.expand_path(dom['label'].to_s) }
+          .map { |dom| File.expand_path(dom['label']) }
       end
     end
   end
