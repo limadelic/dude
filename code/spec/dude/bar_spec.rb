@@ -486,16 +486,6 @@ describe Dude::BarShow do
     expect { sut.run([]) }.to output("BAR\n").to_stdout
   end
 
-  it 'draws a piece by its own word when the piece is off' do
-    off = Object.new
-    stub(off).enabled { [] }
-    stub(Dude::BarState).new { off }
-    mock(Dude::StatusLine::Runner).new('{}', window: 'win', log: 'log', models: 'mod') { runner }
-    stub(runner).draw(['context']) { 'BAR' }
-
-    expect { sut.run(['context']) }.to output("BAR\n").to_stdout
-  end
-
   context 'without a session id' do
     let(:targets) { Object.new }
 
@@ -523,6 +513,15 @@ describe Dude::BarShow do
         .to raise_error(SystemExit, 'no bar yet for dude')
     end
   end
+
+  context 'with a session id and no bar' do
+    before { stub(Dude::StatusLine::BarSnapshot).read('sid') { nil } }
+
+    it 'says no bar yet for this session' do
+      expect { sut.run(['context']) }
+        .to raise_error(SystemExit, 'no bar yet for this session')
+    end
+  end
 end
 
 describe Dude::BarShow, 'the bar of a status line run' do
@@ -534,10 +533,11 @@ describe Dude::BarShow, 'the bar of a status line run' do
   let(:json) { { 'session_id' => 'sid', 'context_window' => window }.to_json }
 
   around do |example|
+    original = ENV.fetch('CLAUDE_CODE_SESSION_ID', nil)
     ENV['CLAUDE_CODE_SESSION_ID'] = 'sid'
     example.run
   ensure
-    ENV.delete('CLAUDE_CODE_SESSION_ID')
+    ENV['CLAUDE_CODE_SESSION_ID'] = original
   end
 
   def run_status_line
