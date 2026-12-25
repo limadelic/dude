@@ -1,9 +1,9 @@
 require_relative 'state'
+require_relative 'phase'
 
 module Dude
   module Pomo
     class Timer
-      WORK = 1500
       NAME = 'dude pomo timer'.freeze
       PROCESS = /timer\.sh|dude pomo timer/
 
@@ -21,6 +21,14 @@ module Dude
 
         start
         puts 'pomo started: 25 min (work)'
+      end
+
+      def chain(phase)
+        loop do
+          @sleeper.call(phase.seconds)
+          phase = phase.next
+          write(phase)
+        end
       end
 
       private
@@ -46,8 +54,7 @@ module Dude
 
       def child(writer)
         detach
-        take_over(writer)
-        wait_phase
+        chain(take_over(writer))
       ensure
         exit!(0)
       end
@@ -58,19 +65,20 @@ module Dude
       end
 
       def take_over(writer)
+        phase = Phase.first
         hold_lock
+        write(phase)
         writer.close
+        phase
       end
 
       def hold_lock
         $0 = NAME
         @state.lock(Process.pid)
-        @state.write('work', @clock.call + WORK, 1)
       end
 
-      def wait_phase
-        @sleeper.call(WORK)
-        @state.clear
+      def write(phase)
+        @state.write(phase.label, @clock.call + phase.seconds, phase.round)
       end
 
       def silence

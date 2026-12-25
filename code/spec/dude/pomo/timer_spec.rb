@@ -94,4 +94,25 @@ describe Dude::Pomo::Timer do
   ensure
     stop(other)
   end
+
+  describe '#chain' do
+    let(:slept) { [] }
+    let(:sleeper) do
+      lambda do |secs|
+        slept << secs
+        raise StopIteration if slept.size == 9
+      end
+    end
+    let(:timer) { described_class.new(clock: -> { 1000 }, sleeper: sleeper) }
+
+    it 'sleeps each phase of one full cycle in order' do
+      timer.chain(Dude::Pomo::Phase.first)
+      expect(slept).to eq([1500, 300, 1500, 300, 1500, 300, 1500, 900, 1500])
+    end
+
+    it 'leaves the status at the last phase it started' do
+      timer.chain(Dude::Pomo::Phase.first)
+      expect(state.read).to eq(['work', 2500, 1])
+    end
+  end
 end
