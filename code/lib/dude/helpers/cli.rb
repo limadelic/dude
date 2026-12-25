@@ -13,6 +13,7 @@ require_relative 'current_dude'
 require_relative '../helpers'
 require_relative '../bar'
 require_relative '../hooks'
+require_relative '../no_worktree'
 require_relative '../local_file'
 require_relative '../dudes/home_file'
 
@@ -121,6 +122,9 @@ module Dude
 
       desc "hooks [on|off]", "Put the dude hooks in or out of settings.json"
       def hooks(*words) = Dude::Hooks.new.run(words)
+
+      desc "no_worktree", "Hook: an agent gets no worktree", hide: true
+      def no_worktree = Dude::NoWorktree.new.run
 
       desc "alley-pr", "Create PR for current branch"
       def alley_pr
