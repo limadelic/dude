@@ -19,7 +19,7 @@ describe Dude::Uninstall do
     File.write(File.join(@home, path), text)
   end
 
-  def uninstall = described_class.new(@home).run
+  def uninstall = described_class.new(@home, File.join(@home, 'dom')).run
 
   it 'moves the dude state, prints the folder and says nothing stayed' do
     put('status.json')
@@ -103,5 +103,58 @@ describe Dude::Uninstall do
     expect { uninstall }.to output(
       /Stayed: the rest \(uninstall stopped\); your files/
     ).to_stdout
+  end
+
+  it 'keeps the user own files byte for byte' do
+    own = {
+      'skills/mine/SKILL.md' => "# mine\n",
+      'agents/mine.md' => "# agent\n",
+      'hooks/mine.rb' => "puts 'mine'\n",
+      'shell.zshrc' => "export MINE=1\n"
+    }
+    own.each do |path, text|
+      FileUtils.mkdir_p(File.dirname(File.join(@home, path)))
+      File.write(File.join(@home, path), text)
+    end
+    put('status.json')
+    was = own.keys.to_h { [_1, File.binread(File.join(@home, _1))] }
+    expect { uninstall }.to output.to_stdout
+    expect(own.keys.to_h { [_1, File.binread(File.join(@home, _1))] })
+      .to eq(was)
+  end
+
+  it 'does not say nothing stayed when a file stays' do
+    put('dude/notes.txt')
+    expect {
+      uninstall
+    }.to output(
+      a_string_including('Stayed: dude/notes.txt')
+        .and(satisfy { !_1.include?('Nothing of dude stayed') })
+    ).to_stdout
+  end
+
+  it 'names a dude off file that the user wrote' do
+    put('dude/off.json', '{"mine":1}')
+    expect {
+      uninstall
+    }.to output(%r{Stayed: dude/off.json; your files}).to_stdout
+    expect(File.exist?(File.join(@home, 'dude/off.json'))).to be true
+  end
+
+  it 'moves the dude bar files and names the user bar file' do
+    bars = File.join(@home, 'dude', 'bars')
+    %w[bar-one bar-two].each do |id|
+      session = { 'session_id' => id }
+      Dude::StatusLine::BarSnapshot.save(session, '{}', nil, {}, bars)
+    end
+    put('dude/bars/mine.json', '{"mine":1}')
+    expect {
+      uninstall
+    }.to output(
+      a_string_including('Stayed: dude/bars/mine.json')
+        .and(satisfy { !_1.include?('dude/bars/bar-one.json') })
+    ).to_stdout
+    expect(File.exist?(File.join(@home, 'dude/bars/bar-one.json'))).to be false
+    expect(File.exist?(File.join(@home, 'dude/bars/mine.json'))).to be true
   end
 end

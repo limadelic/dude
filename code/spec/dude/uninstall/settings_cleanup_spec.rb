@@ -164,4 +164,78 @@ describe Dude::Uninstall::SettingsCleanup do
       expect(sut.record_left?).to be true
     end
   end
+
+  context 'with the user own hook and statusLine beside the dude lines' do
+    let(:mine) { { 'type' => 'command', 'command' => '/usr/bin/mine' } }
+    let(:user) do
+      {
+        'theme' => 'dark',
+        'statusLine' => mine,
+        'hooks' => {
+          'PreCompact' => [{ 'hooks' => [entry] }, { 'hooks' => [mine] }]
+        }
+      }
+    end
+
+    before do
+      write(path, user)
+      write(
+        record, 'hooks' => [
+          { 'event' => 'PreCompact', 'command' => '/x/bin/dude recap' }
+        ]
+      )
+    end
+
+    it 'keeps the theme, the own hook and the own statusLine' do
+      expect(run_cleanup).to eq([])
+      expect(read(path)).to eq(
+        'theme' => 'dark',
+        'statusLine' => mine,
+        'hooks' => { 'PreCompact' => [{ 'hooks' => [mine] }] }
+      )
+    end
+  end
+
+  context 'with a dude status line and no record' do
+    before { write(path, user) }
+
+    it 'keeps the settings as they were, byte for byte' do
+      was = File.binread(path)
+      expect(run_cleanup).to eq(
+        [
+          'a dude status line in settings.json, edited or not recorded',
+          'dude hook lines in settings.json, edited or not recorded'
+        ]
+      )
+      expect(File.binread(path)).to eq(was)
+    end
+  end
+
+  context 'with a dude hook line edited to a timeout of 5' do
+    let(:user) do
+      {
+        'theme' => 'dark',
+        'hooks' => {
+          'PreCompact' => [{ 'hooks' => [entry.merge('timeout' => 5)] }]
+        }
+      }
+    end
+
+    before do
+      write(path, user)
+      write(
+        record, 'hooks' => [
+          { 'event' => 'PreCompact', 'command' => '/x/bin/dude recap' }
+        ]
+      )
+    end
+
+    it 'keeps the settings as they were, byte for byte, and says so' do
+      was = File.binread(path)
+      expect(run_cleanup).to eq(
+        ['dude hook lines in settings.json, edited or not recorded']
+      )
+      expect(File.binread(path)).to eq(was)
+    end
+  end
 end
