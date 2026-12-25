@@ -8,7 +8,7 @@ describe Dude::Loops::Remove do
     [
       ['wren', 'Every 10 minutes', 'ping', 'c0ffee42', 'one'],
       ['silo', 'At 07 minutes past the hour', 'beat', 'c7e638ea', 'two'],
-      ['sancho', 'Every hour', 'check', 'd3d3d3d3', 'three']
+      ['plum', 'Every hour', 'check', 'd3d3d3d3', 'three']
     ]
   end
   let(:sent) { [] }
@@ -17,7 +17,7 @@ describe Dude::Loops::Remove do
   let(:expected) do
     [
       ['wren', 'run CronDelete with id c0ffee42'],
-      ['sancho', 'run CronDelete with id d3d3d3d3']
+      ['plum', 'run CronDelete with id d3d3d3d3']
     ]
   end
 

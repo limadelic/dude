@@ -11,12 +11,12 @@ describe Dude::Helpers::DonsView do
 
   before do
     stub(Dude::Dudes::List).new { dude_list }
-    stub(dude_list).dons(minus: []) { 'sancho' }
+    stub(dude_list).dons(minus: []) { 'plum' }
   end
 
   describe '#call' do
     it 'prints the dons' do
-      expect { sut.call }.to output("sancho\n").to_stdout
+      expect { sut.call }.to output("plum\n").to_stdout
     end
 
     context 'when a bare minus fork is given' do

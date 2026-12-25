@@ -15,12 +15,12 @@ describe Dude::Helpers::DonView do
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).verify!('alpha')
     stub(Dude::Dudes::List).new { dude_list }
-    stub(dude_list).dons('alpha') { 'sancho' }
+    stub(dude_list).dons('alpha') { 'plum' }
   end
 
   describe '#call' do
     it 'prints the don of the dom' do
-      expect { sut.call }.to output("sancho\n").to_stdout
+      expect { sut.call }.to output("plum\n").to_stdout
     end
 
     context 'when the dom is unknown' do

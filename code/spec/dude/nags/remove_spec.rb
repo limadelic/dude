@@ -59,11 +59,11 @@ describe Dude::Nags::Remove do
     end
   end
 
-  describe 'rm on a session waiting on a prompt (nag ⑂ sancho)' do
+  describe 'rm on a session waiting on a prompt (nag ⑂ plum)' do
     let(:rows) {
       [
         [
-          'nag ⑂ sancho', '1h', 'permission prompt: approve Bash: ls',
+          'nag ⑂ plum', '1h', 'permission prompt: approve Bash: ls',
           path, true
         ],
         ['alpha', '2d', 'waits', other, false]

@@ -306,12 +306,12 @@ describe Dude::Loops::List do
   describe 'cron job with no name' do
     before do
       job(name: nil)
-      all_rows << { 'id' => id, 'name' => 'sancho' }
+      all_rows << { 'id' => id, 'name' => 'plum' }
       carry(task('146042a8', ten))
     end
 
     it 'takes the name from claude agents --all' do
-      expect(sut.call).to eq(["1  sancho  Every 10 minutes  #{prompt}"])
+      expect(sut.call).to eq(["1  plum  Every 10 minutes  #{prompt}"])
     end
   end
 

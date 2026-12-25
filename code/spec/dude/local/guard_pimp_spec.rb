@@ -48,12 +48,12 @@ describe Dude::Local::Guard do
   end
 
   context 'when the dude dir exists without a local' do
-    let(:dude) { "#{cwd}/.claude/silos/sancho.kano" }
+    let(:dude) { "#{cwd}/.claude/silos/plum.kano" }
 
     before do
       File.write(
         "#{claude}/sessions/1.json",
-        JSON.generate('sessionId' => 'sid', 'name' => 'sancho.kano')
+        JSON.generate('sessionId' => 'sid', 'name' => 'plum.kano')
       )
       FileUtils.mkdir_p(dude)
     end

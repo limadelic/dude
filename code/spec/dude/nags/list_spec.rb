@@ -74,11 +74,11 @@ describe Dude::Nags::List do
     end
   end
 
-  describe 'a session waiting on a prompt (nag ⑂ sancho)' do
+  describe 'a session waiting on a prompt (nag ⑂ plum)' do
     let(:all_rows) {
       [
         {
-          'id' => 'a1b2c3d4', 'name' => 'nag ⑂ sancho', 'status' => 'waiting',
+          'id' => 'a1b2c3d4', 'name' => 'nag ⑂ plum', 'status' => 'waiting',
           'waitingFor' => 'permission prompt', 'startedAt' => 1_797_444_536_150
         }
       ]
@@ -86,14 +86,14 @@ describe Dude::Nags::List do
 
     before do
       job(
-        dir: 'a1b2c3d4', name: 'nag ⑂ sancho', state: 'working',
-        detail: 'Running sancho Checks tick', needs: 'approve Bash: ls'
+        dir: 'a1b2c3d4', name: 'nag ⑂ plum', state: 'working',
+        detail: 'Running plum Checks tick', needs: 'approve Bash: ls'
       )
     end
 
     it 'is listed with the prompt and the needs text' do
       expect(sut.call).to eq(
-        ['1  nag ⑂ sancho  1h  permission prompt: approve Bash: ls']
+        ['1  nag ⑂ plum  1h  permission prompt: approve Bash: ls']
       )
     end
   end

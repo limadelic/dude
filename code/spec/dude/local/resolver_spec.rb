@@ -15,9 +15,9 @@ describe Dude::Local::Resolver do
   let(:session) { Object.new }
   let(:idol_file) { "#{home}/.claude/silos/silo/CLAUDE.local.md" }
   let(:idol_exists) { false }
-  let(:full_file) { "#{home}/.claude/silos/sancho.kano/CLAUDE.local.md" }
+  let(:full_file) { "#{home}/.claude/silos/plum.kano/CLAUDE.local.md" }
   let(:full_exists) { false }
-  let(:full_dir) { "#{home}/.claude/silos/sancho.kano" }
+  let(:full_dir) { "#{home}/.claude/silos/plum.kano" }
   let(:full_dir_exists) { false }
   let(:kent_text) { nil }
   let(:kent_root) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }
@@ -93,7 +93,7 @@ describe Dude::Local::Resolver do
     end
 
     context 'when the fork is of a dotted name without a dude dir' do
-      let(:name) { 'sancho.kano ⑂ zim' }
+      let(:name) { 'plum.kano ⑂ zim' }
 
       it 'is nil' do
         expect(sut.parent).to be_nil
@@ -116,7 +116,7 @@ describe Dude::Local::Resolver do
     end
 
     context 'when the fork is of a dotted name with a dude dir' do
-      let(:name) { 'sancho.kano ⑂ zim' }
+      let(:name) { 'plum.kano ⑂ zim' }
 
       before { stub(File).directory?("#{home}/.claude/silos/kano") { true } }
 
@@ -503,13 +503,13 @@ describe Dude::Local::Resolver do
     end
 
     context 'when the don has a dotted sibling dude dir' do
-      let(:home) { '/fixture/sancho' }
-      let(:name) { 'sancho' }
-      let(:don_text) { "| @sancho | don |\n" }
+      let(:home) { '/fixture/plum' }
+      let(:name) { 'plum' }
+      let(:don_text) { "| @plum | don |\n" }
 
       before do
-        stub(File).directory?("#{home}/.claude/silos/sancho") { true }
-        stub(File).directory?("#{home}/.claude/silos/sancho.kano") { true }
+        stub(File).directory?("#{home}/.claude/silos/plum") { true }
+        stub(File).directory?("#{home}/.claude/silos/plum.kano") { true }
       end
 
       it 'takes the root local of the dom home' do
@@ -554,7 +554,7 @@ describe Dude::Local::Resolver do
     end
 
     context 'when the dotted name has a local under its full name' do
-      let(:name) { 'sancho.kano' }
+      let(:name) { 'plum.kano' }
       let(:idol_file) { "#{home}/.claude/silos/kano/CLAUDE.local.md" }
       let(:full_exists) { true }
 
@@ -564,7 +564,7 @@ describe Dude::Local::Resolver do
     end
 
     context 'when the dotted name has only an idol local' do
-      let(:name) { 'sancho.kano' }
+      let(:name) { 'plum.kano' }
       let(:idol_file) { "#{home}/.claude/silos/kano/CLAUDE.local.md" }
       let(:idol_exists) { true }
 
@@ -574,7 +574,7 @@ describe Dude::Local::Resolver do
     end
 
     context 'when the dotted name has a dude dir without a local' do
-      let(:name) { 'sancho.kano' }
+      let(:name) { 'plum.kano' }
       let(:full_dir_exists) { true }
       let(:root_text) { "rules\n" }
 
