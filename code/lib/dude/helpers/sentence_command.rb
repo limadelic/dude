@@ -2,6 +2,7 @@ require_relative '../sentence'
 require_relative '../default_name'
 require_relative '../dom/unknown'
 require_relative '../commands'
+require_relative 'bare_command'
 require_relative 'usage'
 
 module Dude
@@ -16,6 +17,7 @@ module Dude
       end
 
       def call
+        return abort("#{bare.word} takes no name") if bare.refused?
         return usage if list_only_elsewhere? || ls_switch? || unknown?
 
         run
@@ -24,6 +26,8 @@ module Dude
       end
 
       private
+
+      def bare = @bare ||= BareCommand.new(@sentence)
 
       def unknown? = !Commands::COMMANDS.key?(@sentence.command)
 

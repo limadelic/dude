@@ -120,12 +120,11 @@ Feature: Cat prints the local files the caller reads
       """
     * the exit is 0
 
-  Scenario: After a set cat is a message to the dude
+  Scenario: After a set cat is refused, not sent
     * > dude dom fig fork sprig cat
-      | sent to lark ⑂ sprig |  |
-      | exit 0 |  |
-    * these dudes got a message
-      | lark ⑂ sprig | cat |
+      | cat takes no name |
+      | exit 1 |
+    * no dude got a message
 
   Scenario: Me is no word
     * I am lark ⑂ sprig
