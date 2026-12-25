@@ -1,5 +1,6 @@
 require 'fileutils'
 require 'json'
+require 'tmpdir'
 require_relative '../transcript/silo_registry'
 require_relative '../local/locals'
 require_relative 'parentage'
@@ -23,6 +24,9 @@ module Dude
       end
 
       def drop(group, name)
+        return unless read.dig(group, name)
+        return FileUtils.mv(@path, Dir.mktmpdir) if only_row?(group, name)
+
         write(group, [name]) { |data| data[group].delete(name) }
       end
 
@@ -42,6 +46,12 @@ module Dude
       end
 
       private
+
+      def only_row?(group, name)
+        read.all? do |key, value|
+          key == group ? value.keys == [name] : value.empty?
+        end
+      end
 
       def renamed_silos(silos, names, homes)
         silos.to_h do |name, row|

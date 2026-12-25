@@ -252,6 +252,23 @@ describe Dude::Silo::Creation do
         dont_allow(Dude::Silo::Claude).run('stop', id)
         expect { sut.call }.to raise_error(SystemExit)
       end
+
+      it 'keeps the first error when claude is gone while it stops the job' do
+        stub(Dude::Silo::Claude).run('stop', 'job9') { raise Dude::Silo::Claude::Missing }
+        mock(home).discard
+        mock(writer).drop('silos', name)
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+    end
+
+    context 'when the job step raises an error that is not claude' do
+      before { stub(start).call { raise JSON::ParserError, 'unexpected token' } }
+
+      it 'discards the home, drops the row and fails with the error' do
+        mock(home).discard
+        mock(writer).drop('silos', name)
+        expect { sut.call }.to raise_error(SystemExit)
+      end
     end
 
     context 'when claude is not on the path' do

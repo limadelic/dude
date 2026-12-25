@@ -14,4 +14,27 @@ describe Dude::Loops::Agents do
         .to raise_error(Dude::Silo::Claude::Missing)
     end
   end
+  context 'when claude prints text that is not a list' do
+    before do
+      stub(Open3).capture2('claude', 'agents', '--all', '--json') do
+        ["oops\nmore\n", nil]
+      end
+    end
+
+    it 'raises Missing with the one line claude printed' do
+      expect { described_class.new.rows('--all') }
+        .to raise_error(Dude::Silo::Claude::Missing, 'oops more')
+    end
+  end
+
+  context 'when claude prints nothing' do
+    before do
+      stub(Open3).capture2('claude', 'agents', '--all', '--json') { ['', nil] }
+    end
+
+    it 'raises Missing that says claude agents failed' do
+      expect { described_class.new.rows('--all') }
+        .to raise_error(Dude::Silo::Claude::Missing, 'claude agents failed')
+    end
+  end
 end

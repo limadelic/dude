@@ -297,3 +297,16 @@ Then(/^the file "([^"]+)" is not in the folder$/) do |name|
   path = File.join(@folder, name)
   raise "Expected no #{name} in #{@folder}" if File.exist?(path)
 end
+
+Given(/^the claude fails each job and prints text on agents$/) do
+  write_bin('claude', broken_claude_stub, 0o755)
+end
+
+Given(/^the claude is good again$/) do
+  write_tools
+end
+
+Then(/^there is no roster file in the home$/) do
+  path = File.join(@home, '.claude', 'dude', 'roster.json')
+  raise "Found #{path}" if File.exist?(path)
+end

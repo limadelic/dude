@@ -6,7 +6,7 @@ require_relative '../lib/dude/silo/claude/missing'
 
 begin
   Dude::Helpers::Cli.start(ARGV)
-rescue Dude::Silo::Claude::Missing
-  warn 'claude is not on PATH'
+rescue Dude::Silo::Claude::Missing => e
+  warn e.message
   exit 1
 end

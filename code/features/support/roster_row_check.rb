@@ -14,8 +14,9 @@ module RosterRowCheck
   end
 
   def roster_row_absent_check(name)
-    silos = JSON.load_file(File.join(home_path, ROSTER))['silos']
-    return unless silos.key?(name)
+    path = File.join(home_path, ROSTER)
+    return unless File.exist?(path)
+    return unless JSON.load_file(path)['silos'].key?(name)
 
     raise "Expected no roster row for #{name}"
   end

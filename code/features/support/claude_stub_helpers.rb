@@ -5,12 +5,14 @@ require_relative 'claude_restart_stub'
 require_relative 'claude_rm_stub'
 require_relative 'claude_stop_stub'
 require_relative 'claude_trust_stub'
+require_relative 'claude_broken_stub'
 require_relative 'security_stub'
 
 module ClaudeStubHelpers
   include AzorStub
   include ClaudeBgStub
   include ClaudeTrustStub
+  include ClaudeBrokenStub
   include ClaudeRespawnStub
   include ClaudeRestartStub
   include ClaudeRmStub

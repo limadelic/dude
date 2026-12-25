@@ -6,10 +6,23 @@ module Dude
   module Loops
     class Agents
       def rows(*flags)
-        out, _status = Open3.capture2('claude', 'agents', *flags, '--json')
+        out = capture(*flags)
         JSON.parse(out)
+      rescue JSON::ParserError
+        raise Silo::Claude::Missing, line(out)
+      end
+
+      private
+
+      def capture(*flags)
+        Open3.capture2('claude', 'agents', *flags, '--json').first
       rescue Errno::ENOENT
         raise Silo::Claude::Missing
+      end
+
+      def line(out)
+        text = out.split.join(' ')
+        text.empty? ? 'claude agents failed' : text
       end
     end
   end

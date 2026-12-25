@@ -154,6 +154,23 @@ describe Dude::Silo::Roster do
     end
   end
 
+  describe 'drop of a row that is not there' do
+    it 'writes nothing' do
+      dont_allow(File).write
+      sut.drop('silos', 'nobody')
+    end
+  end
+
+  describe 'drop of the last row' do
+    let(:only) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
+    let(:files) { { path => JSON.pretty_generate(only) } }
+
+    it 'moves the roster file away instead of writing an empty one' do
+      mock(FileUtils).mv(path, anything)
+      sut.drop('silos', 'fig')
+    end
+  end
+
   describe 'restore' do
     let(:files) { { path => JSON.pretty_generate(removed) } }
 

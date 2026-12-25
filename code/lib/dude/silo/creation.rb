@@ -45,7 +45,7 @@ module Dude
 
       def attempt
         yield
-      rescue Start::Failed, Interrupt, Claude::Missing => e
+      rescue StandardError, Interrupt => e
         quit(e)
       end
 
@@ -99,6 +99,7 @@ module Dude
 
       def undo
         drop_jobs
+      ensure
         Roster.new.drop('silos', @name)
         home.discard
       end
@@ -121,7 +122,7 @@ module Dude
 
       def quietly(*arguments)
         Claude.run(*arguments)
-      rescue Claude::Failed
+      rescue Claude::Failed, Claude::Missing
         nil
       end
 
