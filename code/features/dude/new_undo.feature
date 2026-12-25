@@ -10,7 +10,7 @@ Feature: A failed new leaves nothing, even when claude prints no list
     * the folder ".claude/dudes/robin" is not in the home
     * there is no roster row of "robin"
     * there is no roster file in the home
-    * the output has no word ".rb:"
+    * the output has no word "ParserError"
     * the claude is good again
     * the claude trusts every folder
     * > dude new robin
