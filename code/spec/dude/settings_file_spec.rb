@@ -35,6 +35,12 @@ describe Dude::SettingsFile do
   end
 
   describe '#write' do
+    it 'makes the folder of the file when it is not there' do
+      inside = File.join(@dir, 'none', 'settings.json')
+      described_class.new(inside).write('theme' => 'dark')
+      expect(described_class.new(inside).read).to eq('theme' => 'dark')
+    end
+
     it 'writes two space JSON with a newline at the end' do
       sut.write('theme' => 'dark', 'env' => { 'A' => '1' })
       expect(File.read(path)).to eq(

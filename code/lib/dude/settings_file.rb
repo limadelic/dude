@@ -1,3 +1,4 @@
+require 'fileutils'
 require 'json'
 require 'tempfile'
 
@@ -31,6 +32,7 @@ module Dude
     end
 
     def replace(path, body)
+      FileUtils.mkdir_p(File.dirname(path))
       Tempfile.create(['.settings', '.tmp'], File.dirname(path)) do |file|
         stage(file, body, mode_of(path))
         File.rename(file.path, path)
