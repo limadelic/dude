@@ -26,9 +26,14 @@ Feature: dude bar prints the bar that a session drew
   Scenario: Brain and context print only the brain
     * I am dude
     * the status line of dude runs
+    * > dude bar
+      | exit 0 | |
+    * the output has "🧠"
+    * the output has "🌞"
     * > dude bar brain
       | exit 0 | |
     * the output is one line with "🧠"
+    * the output has no "🌞"
     * > dude bar context
       | exit 0 | |
     * the output is one line with "🧠"
