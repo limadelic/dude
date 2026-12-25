@@ -11,7 +11,7 @@ describe Dude::Bar do
   end
 
   let(:bin) { '/opt/tools/dude' }
-  let(:command) { '/opt/tools/dude status_line' }
+  let(:command) { '/opt/tools/dude bar' }
   let(:path) { File.join(@dir, 'settings.json') }
   let(:bar_path) { File.join(@dir, 'dude', 'bar.json') }
   let(:pieces) { Dude::BarState.new(bar_path) }
@@ -32,25 +32,34 @@ describe Dude::Bar do
     JSON.parse(File.read(bar_path))
   end
 
+  let(:usage) do
+    "Usage: dude bar [on|off|PIECE|PIECE on|off|sort [PIECE...]]\n" \
+      'pieces: context pomo usage models account'
+  end
+
   it 'prints usage and exits 1 for a word that is not a switch or a piece' do
     expect { sut.run(%w[models on off]) }
-      .to raise_error(
-        SystemExit,
-        'Usage: dude bar [on|off|PIECE on|off|sort [PIECE...]]'
-      )
+      .to raise_error(SystemExit, usage)
   end
 
-  it 'prints usage and exits 1 for a piece without a switch' do
-    expect { sut.run(%w[models]) }
-      .to raise_error(
-        SystemExit,
-        'Usage: dude bar [on|off|PIECE on|off|sort [PIECE...]]'
-      )
+  it 'prints usage and exits 1 for a word that is not a piece' do
+    expect { sut.run(%w[nope]) }.to raise_error(SystemExit, usage)
   end
 
-  context 'with no words' do
+  context 'with no word' do
+    it 'changes no settings file' do
+      allow(Dude::BarShow).to receive(:new)
+        .and_return(instance_double(Dude::BarShow, run: nil))
+      sut.run([])
+      expect(File.exist?(path)).to be(false)
+    end
+  end
+
+  context 'with sort and no names' do
+    before { File.write(bar_path, '{}') }
+
     it 'lists the bar and each piece in order, with the defaults' do
-      expect { sut.run([]) }.to output(<<~OUT).to_stdout
+      expect { sut.run(%w[sort]) }.to output(<<~OUT).to_stdout
         bar off
         context on
         pomo off
@@ -62,29 +71,23 @@ describe Dude::Bar do
 
     it 'says bar on with our status line' do
       settings('statusLine' => ours)
-      expect { sut.run([]) }.to output(/\Abar on\n/).to_stdout
+      expect { sut.run(%w[sort]) }.to output(/\Abar on\n/).to_stdout
     end
 
     it 'says bar off with another status line' do
       settings('statusLine' => { 'type' => 'command', 'command' => 'x' })
-      expect { sut.run([]) }.to output(/\Abar off\n/).to_stdout
+      expect { sut.run(%w[sort]) }.to output(/\Abar off\n/).to_stdout
     end
 
     it 'shows the pieces that are off' do
       File.write(bar_path, JSON.generate('pieces' => { 'models' => false }))
-      expect { sut.run([]) }.to output(/^models off$/).to_stdout
+      expect { sut.run(%w[sort]) }.to output(/^models off$/).to_stdout
     end
 
     it 'exits 1 with a settings file that is not valid JSON' do
       File.write(path, '{ "theme": ')
-      expect { sut.run([]) }
+      expect { sut.run(%w[sort]) }
         .to raise_error(SystemExit, 'settings.json is not valid JSON')
-    end
-
-    it 'changes no file' do
-      expect { sut.run([]) }.to output(/bar off/).to_stdout
-      expect(File.exist?(path)).to be(false)
-      expect(File.exist?(bar_path)).to be(false)
     end
   end
 

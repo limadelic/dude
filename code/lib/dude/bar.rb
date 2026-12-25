@@ -1,12 +1,17 @@
 require_relative 'local/session'
 require_relative 'settings_file'
 require_relative 'bar_state'
+require_relative 'bar_show'
 require_relative 'bin'
 
 module Dude
   class Bar
-    USAGE = 'Usage: dude bar [on|off|PIECE on|off|sort [PIECE...]]'
+    USAGE = <<~TEXT.chomp
+      Usage: dude bar [on|off|PIECE|PIECE on|off|sort [PIECE...]]
+      pieces: #{StatusLine::SectionBuilder::PIECES.keys.join(' ')}
+    TEXT
     SWITCHES = %w[on off].freeze
+    OURS = %w[bar status_line].freeze
 
     def initialize(
       bin: Bin.path,
@@ -19,15 +24,19 @@ module Dude
     end
 
     def run(words)
-      return list if words.empty?
+      dispatch(words.map { BarState.name_of(_1) })
+    end
+
+    private
+
+    def dispatch(words)
+      return BarShow.new.run(words) if show?(words)
       return sort(words.drop(1)) if words.first == 'sort'
       return piece(*words) if words.size == 2 && SWITCHES.include?(words[1])
       return send(words.first) if switch?(words)
 
       abort(USAGE)
     end
-
-    private
 
     def list
       puts "bar #{ours?(read['statusLine']) ? 'on' : 'off'}"
@@ -49,6 +58,10 @@ module Dude
 
       @pieces.sort(named)
       list
+    end
+
+    def show?(words)
+      words.empty? || (words.size == 1 && @pieces.names.include?(words.first))
     end
 
     def switch?(words) = words.size == 1 && SWITCHES.include?(words.first)
@@ -87,7 +100,7 @@ module Dude
       return false unless entry.is_a?(Hash) && entry['command'].is_a?(String)
 
       bin, word = entry['command'].split.last(2)
-      word == 'status_line' && File.basename(bin.to_s) == 'dude'
+      OURS.include?(word) && File.basename(bin.to_s) == 'dude'
     end
 
     def entry_for(entry)
@@ -98,6 +111,6 @@ module Dude
       }
     end
 
-    def command = "#{@bin} status_line"
+    def command = "#{@bin} bar"
   end
 end

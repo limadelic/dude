@@ -17,6 +17,11 @@ module Dude
         store(status, bases)
       end
 
+      def peek
+        bases = StatusFile.load(StatusFile.home)['base']
+        bases.is_a?(Hash) ? bases.fetch(session_id, 0) : 0
+      end
+
       private
 
       def kept?(bases)

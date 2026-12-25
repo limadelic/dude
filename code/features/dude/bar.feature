@@ -13,7 +13,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       {
         "statusLine": {
           "type": "command",
-          "command": "$DUDE status_line",
+          "command": "$DUDE bar",
           "padding": 0
         }
       }
@@ -44,7 +44,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
         },
         "statusLine": {
           "type": "command",
-          "command": "$DUDE status_line",
+          "command": "$DUDE bar",
           "padding": 0
         }
       }
@@ -74,7 +74,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       {
         "statusLine": {
           "type": "command",
-          "command": "$DUDE status_line",
+          "command": "$DUDE bar",
           "padding": 2,
           "refreshInterval": 5
         },
@@ -88,7 +88,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       {
         "statusLine": {
           "type": "command",
-          "command": "$DUDE status_line",
+          "command": "$DUDE bar",
           "padding": 0
         }
       }
@@ -371,7 +371,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * these files are in the home
       | (.claude/dude/bar.json) |
 
-  Scenario: Bare bar with our status line lists the bar on and the defaults
+  Scenario: Bare sort with our status line lists the bar on and the defaults
     * the settings.json is
       """
       {
@@ -382,7 +382,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
         }
       }
       """
-    * > dude bar
+    * > dude bar sort
     * the screen shows
       """
       bar on
@@ -394,8 +394,8 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
     * the exit is 0
 
-  Scenario: Bare bar with no settings lists the bar off and the defaults
-    * > dude bar
+  Scenario: Bare sort with no settings lists the bar off and the defaults
+    * > dude bar sort
     * the screen shows
       """
       bar off
@@ -407,7 +407,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       """
     * the exit is 0
 
-  Scenario: Bare bar with another status line lists the bar off
+  Scenario: Bare sort with another status line lists the bar off
     * the settings.json is
       """
       {
@@ -417,7 +417,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
         }
       }
       """
-    * > dude bar
+    * > dude bar sort
     * the screen shows
       """
       bar off
@@ -534,7 +534,7 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
         ]
       }
       """
-    * > dude bar
+    * > dude bar sort models
     * the screen shows
       """
       bar off
@@ -547,8 +547,9 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
     * the exit is 0
 
   Scenario: Any other words print the usage and exit 1
-    * > dude bar models
-      | Usage: dude bar [on\|off\|PIECE on\|off\|sort [PIECE...]] | |
+    * > dude bar nope
+      | Usage: dude bar [on\|off\|PIECE\|PIECE on\|off\|sort [PIECE...]] | |
+      | pieces: context pomo usage models account | |
       | exit 1 | |
     * these files are in the home
       | (.claude/settings.json) |

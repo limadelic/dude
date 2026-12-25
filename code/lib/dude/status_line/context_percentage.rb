@@ -5,10 +5,12 @@ module Dude
     class ContextPercentage
       include Dude::StatusLine::Format
 
+      WINDOW = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW'
       DEFAULT_WINDOW = 200_000
 
-      def initialize(session)
+      def initialize(session, window = ENV[WINDOW])
         @session = session
+        @window = window.to_i
       end
 
       def value
@@ -30,16 +32,13 @@ module Dude
 
       private
 
-      def compact_window?
-        ENV['CLAUDE_CODE_AUTO_COMPACT_WINDOW'].to_i > 0
-      end
+      def compact_window? = @window > 0
 
       def autocompact_window
-        env_window = ENV['CLAUDE_CODE_AUTO_COMPACT_WINDOW'].to_i
         cw = @session['context_window'] || {}
         session_window = cw['context_window_size'].to_i
 
-        candidates = [env_window, session_window, DEFAULT_WINDOW]
+        candidates = [@window, session_window, DEFAULT_WINDOW]
           .select { |w| w > 0 }
         candidates.min
       end

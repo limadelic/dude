@@ -33,13 +33,6 @@ module Dude
         puts Dude::Dom::List.new.call
       end
 
-      desc "status_line", "Render status line"
-      def status_line
-        require_relative '../status_line/runner'
-        input = STDIN.read.then { _1.strip.empty? ? '{}' : _1 }
-        Dude::StatusLine::Runner.new(input).run
-      end
-
       desc "home_file PATH", "Print a home file for the hook", hide: true
       def home_file(path) = Dude::Silo::HomeFile.new(path).call
       desc "pomo", "Render pomo timer"
@@ -121,8 +114,9 @@ module Dude
         "Print the local of this session or one section of it"
       def local(*words) = Dude::LocalFile.new.run(words)
 
-      desc "bar [on|off|sort]", "Show, switch, sort the status bar"
+      desc "bar [PIECE|on|off|sort]", "Print the bar or a piece, switch it"
       def bar(*words) = Dude::Bar.new.run(words)
+      map 'status_line' => :bar
 
       desc "alley-pr", "Create PR for current branch"
       def alley_pr
