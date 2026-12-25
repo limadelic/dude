@@ -124,6 +124,8 @@ describe Dude::Pomo::Timer do
     let(:lunch_end) { Time.local(2026, 12, 25, 13).to_i }
     let(:clock) { -> { @now } }
     let(:kept) { spawn_quiet('sleep', '600') }
+    after { stop(kept) }
+
     let(:sleeper) do
       lambda do |secs|
         slept << secs
@@ -159,8 +161,6 @@ describe Dude::Pomo::Timer do
       expect([slept, File.exist?(state.status_path), File.exist?(lock)]).to eq(
         [[1500], false, false]
       )
-    ensure
-      stop(kept)
     end
   end
 end

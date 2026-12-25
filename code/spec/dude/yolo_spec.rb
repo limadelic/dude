@@ -45,11 +45,6 @@ describe Dude::Yolo do
       sut.run
     end
 
-    it 'passes the args after the skip flag' do
-      mock(sut).system(anything, *agents, '--model', 'opus') { true }
-      sut.run('--model', 'opus')
-    end
-
     it 'gives claude the flag path in DUDE_RESTART, in a folder of its own' do
       mock(sut).system(anything, *agents) do |env, *|
         expect(File.basename(flag_in(env))).to eq 'restart'
@@ -77,8 +72,8 @@ describe Dude::Yolo do
 
     it 'leaves a restart file in the current folder alone' do
       File.write('restart', '')
-      mock(sut).system(anything, *agents, '--model', 'opus') { true }
-      sut.run('--model', 'opus')
+      mock(sut).system(anything, *agents) { true }
+      sut.run
       expect(File.exist?('restart')).to be true
     end
 

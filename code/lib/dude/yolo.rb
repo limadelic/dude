@@ -2,16 +2,16 @@ require 'tmpdir'
 
 module Dude
   class Yolo
-    def run(*args)
+    def run
       unlock
-      Dir.mktmpdir('dude') { |dir| start(File.join(dir, 'restart'), *args) }
+      Dir.mktmpdir('dude') { |dir| start(File.join(dir, 'restart')) }
     end
 
     private
 
-    def start(flag, *args)
+    def start(flag)
       @flag = flag
-      agents(*args)
+      agents
       resume while restart?
     end
 
@@ -27,10 +27,10 @@ module Dude
       File.expand_path('~/Library/Keychains/login.keychain-db')
     end
 
-    def agents(*args)
+    def agents
       started = system(
         { 'DUDE_RESTART' => @flag },
-        'claude', 'agents', '--dangerously-skip-permissions', *args
+        'claude', 'agents', '--dangerously-skip-permissions'
       )
       missing_claude if started.nil?
     end

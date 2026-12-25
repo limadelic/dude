@@ -10,3 +10,15 @@ Feature: Yolo opens the agent view with no permission prompts
   Scenario: With no claude yolo says so
     * > dude yolo
       | command not found: claude |
+
+  @claude:echo
+  Scenario Outline: Yolo takes nothing after it, for <words>
+    * > dude yolo <words>
+      """
+      yolo takes nothing after it
+      """
+
+    Examples:
+      | words        |
+      | opus         |
+      | --model opus |

@@ -14,6 +14,8 @@ require_relative 'current_dude'
 require_relative '../helpers'
 require_relative '../bar'
 require_relative '../hooks'
+require_relative '../bin'
+require_relative '../global'
 require_relative '../no_worktree'
 require_relative '../local_file'
 require_relative '../dudes/home_file'
@@ -93,26 +95,25 @@ module Dude
         exit(result ? 0 : 1)
       end
 
-      desc "news [OPTIONS]", "Report on latest Claude Code releases"
-      option :limit, type: :numeric, default: 5,
-        desc: "Number of releases to show"
+      desc "news", "Report on latest Claude Code releases"
       def news
         require_relative '../news/news'
-        Dude::News::News.new(limit: options[:limit]).run
+        Dude::News::News.new(limit: 5).run
       end
 
-      desc "yolo [ARGS]", "Agent view with no permission prompts"
+      desc "yolo", "Agent view with no permission prompts"
       stop_on_unknown_option! :yolo
       def yolo(*args)
+        abort 'yolo takes nothing after it' if args.any?
         require_relative '../yolo'
-        Dude::Yolo.new.run(*args)
+        Dude::Yolo.new.run
       end
 
+      desc "version", "Print the version of dude"
+      def version = puts(Dude::Bin.version)
+
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
-      def global(*words)
-        require_relative '../global'
-        Dude::Global.new.run(words)
-      end
+      def global(*words) = Dude::Global.new.run(words)
 
       desc "local [SECTION]",
         "Print the local of this session or one section of it"

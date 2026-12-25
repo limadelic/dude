@@ -19,7 +19,7 @@ Feature: Help shows the commands and the words of a sentence
         dude hooks [on|off]           # Put the dude hooks in or out of settings.json
         dude local [SECTION]          # Print the local of this session or one sect...
         dude minion NAME              # Hook: a dude sends the minion
-        dude news [OPTIONS]           # Report on latest Claude Code releases
+        dude news                     # Report on latest Claude Code releases
         dude pomo [on]                # Show the pomo timer; on starts it
         dude pub [NAME]               # Register as a pub dude
         dude recap                    # Give a session its local
@@ -31,7 +31,8 @@ Feature: Help shows the commands and the words of a sentence
         dude tree                     # Print a tree of all available commands
         dude twins                    # List the twins and the strays as JSON
         dude unpub                    # Tear down all pub dudes
-        dude yolo [ARGS]              # Agent view with no permission prompts
+        dude version                  # Print the version of dude
+        dude yolo                     # Agent view with no permission prompts
 
       Sentence: dude FILTERS [COMMAND]
       Sentence filters: doms dons ls cores solos idols forks nags loops color NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME
@@ -77,7 +78,7 @@ Feature: Help shows the commands and the words of a sentence
       | global    | dude global [SECTION]  # Print the global CLAUDE.md or one section of it |
       | local     | dude local [SECTION]  # Print the local of this session or one section of it |
       | hooks     | dude hooks [on\|off]  # Put the dude hooks in or out of settings.json |
-      | yolo      | dude yolo [ARGS]  # Agent view with no permission prompts      |
+      | yolo      | dude yolo  # Agent view with no permission prompts      |
       | doms      | dude doms  # List doms: emoji, name, row count                  |
       | alley-pr  | dude alley-pr  # Create PR for current branch                   |
 

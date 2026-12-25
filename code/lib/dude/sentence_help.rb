@@ -39,7 +39,6 @@ module Dude
     end
 
     def self.text(args)
-      args = ['help', args.first] if args.size == 2 && args.last == '--help'
       verb, *words = args
       return unless verb == 'help' && words.any?
 

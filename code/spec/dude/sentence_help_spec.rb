@@ -25,7 +25,7 @@ RSpec.describe Dude::SentenceHelp do
 
   it 'gives the usage of a command from Thor' do
     expect(described_class.text(%w[help yolo]))
-      .to eq 'dude yolo [ARGS]  # Agent view with no permission prompts'
+      .to eq 'dude yolo  # Agent view with no permission prompts'
   end
 
   it 'gives the usage of a command by its alias' do

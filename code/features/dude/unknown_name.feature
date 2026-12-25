@@ -24,6 +24,8 @@ Feature: A name that is no dude, with a command, says so
       | color nobody    | no dude named nobody |
       | todos nobody    | no dude named nobody |
       | todo nobody     | no dude named nobody |
+      | nobody ls       | no dude named nobody |
+      | ls nobody       | no dude named nobody |
       | mv nobody zed   | no dude named nobody |
 
   Scenario Outline: <line> keeps its own answer

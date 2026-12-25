@@ -188,14 +188,21 @@ describe Dude::Helpers::Cli do
       expect { described_class.start(%w[ls]) }.to output("alpha\n").to_stdout
     end
 
-    it 'fails as too wide for a word that is no action' do
+    it 'names the word that is no dude' do
       expect do
         expect { described_class.start(%w[ls bogus]) }.to(
           raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         )
-      end.to output("failed: set too wide\n").to_stdout
+      end.to output("no dude named bogus\n").to_stderr
+    end
+  end
+
+  describe 'version' do
+    it 'prints only the number' do
+      expect { described_class.start(%w[version]) }
+        .to output(/\A\d+\.\d+\.\d+\n\z/).to_stdout
     end
   end
 
@@ -274,11 +281,6 @@ describe Dude::Helpers::Cli do
     it 'gives the default limit of 5 to the list' do
       mock(Dude::News::News).new(limit: 5) { news }
       described_class.start(%w[news])
-    end
-
-    it 'gives the limit option to the list' do
-      mock(Dude::News::News).new(limit: 3) { news }
-      described_class.start(%w[news --limit 3])
     end
   end
 

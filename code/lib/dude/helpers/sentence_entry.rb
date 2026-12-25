@@ -9,15 +9,24 @@ module Dude
     module SentenceEntry
       include Usage
 
-      NAME_VERBS = [*Local::Body::HEADINGS.keys, 'on', 'off', 'rm'].freeze
+      NAME_VERBS = [*Local::Body::HEADINGS.keys, 'on', 'off', 'rm', 'ls'].freeze
+      DASHED = /\A(--|-[hD?]\z)/
 
       def start(args = ARGV, config = {})
-        registry = Dude::Helpers.registry
-        args = rewrite(args, registry)
-        check_named(args, registry)
+        return usage if dashed?(args)
+
+        args = checked(args, Dude::Helpers.registry)
         return super unless Dude::Sentence.starts?(args)
 
         SentenceCommand.new(args, Dude::Helpers.registry).call
+      end
+
+      def checked(args, registry)
+        rewrite(args, registry).tap { check_named(_1, registry) }
+      end
+
+      def dashed?(args)
+        args.first != 'yolo' && args.first(2).any?(DASHED)
       end
 
       def check_named(args, registry)
@@ -38,6 +47,7 @@ module Dude
       end
 
       def verb?(word)
+        return true if word == 'ls'
         return false if word.nil? || Dude::Sentence::FILTERS.key?(word)
 
         typed.include?(word) || Dude::Sentence.known?(word)
