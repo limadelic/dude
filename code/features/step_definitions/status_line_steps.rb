@@ -9,21 +9,52 @@ require_relative '../../lib/dude/status_line/status_file'
 require_relative '../../lib/dude/status_line/anthropic_token'
 require_relative '../../lib/dude/status_line/daily_checkpoint'
 require_relative '../support/status_line_helpers'
+require_relative '../support/security_stub'
 
 World(Cuke::Dude)
 World(Cuke::StatusLine)
 World(StatusLineHelpers)
+World(SecurityStub)
 
 Before('@status_line') do
   @real_home = ENV['HOME']
-  ENV['HOME'] = Dir.mktmpdir('status_line_home')
+  @real_path = ENV['PATH']
+  @real_activity = ENV['CLAUDE_ACTIVITY_URL']
+  @status_root = Dir.mktmpdir('status_line')
+  @bin = File.join(@status_root, 'bin')
+  @status_dir = File.join(@status_root, 'cwd')
+  ENV['HOME'] = File.join(@status_root, 'home')
+  ENV['PATH'] = "#{@bin}:#{@real_path}"
+  FileUtils.mkdir_p([@bin, @status_dir])
+  write_security_stub
   FileUtils.mkdir_p(Dude::StatusLine::StatusFile.home)
-  @status_dir = Dir.mktmpdir('status_line_cwd')
   Cuke::StatusLine.world = self
 end
 
 After('@status_line') do
   ENV['HOME'] = @real_home
+  ENV['PATH'] = @real_path
+  ENV['CLAUDE_ACTIVITY_URL'] = @real_activity
+  FileUtils.remove_entry(@status_root)
+end
+
+def write_security_stub
+  path = File.join(@bin, 'security')
+  File.write(path, security_stub)
+  File.chmod(0o755, path)
+end
+
+Given('the usage call fails') do
+  ENV['CLAUDE_ACTIVITY_URL'] = 'http://127.0.0.1:1/'
+end
+
+Given(
+  'the last good usage was a spend of {float} and a monthly limit of {float}'
+) do |spend, limit|
+  path = File.join(Dir.home, '.claude', '.spend-cache.json')
+  FileUtils.mkdir_p(File.dirname(path))
+  stale = { 'updated_at' => (Time.now - 400).iso8601, 'spend' => spend }
+  File.write(path, JSON.generate(stale.merge('limit' => limit)))
 end
 
 MODELS_PATTERN = Regexp.new(
@@ -116,4 +147,29 @@ end
 
 Then('the line is the same as with no account') do
   Cuke::StatusLineAccount.same_as_no_account
+end
+
+Given('a fake token for the usage reply') do
+  path = File.join(Dir.home, '.claude', '.credentials.json')
+  FileUtils.mkdir_p(File.dirname(path))
+  token = { 'claudeAiOauth' => { 'accessToken' => 'cuke-fake-token' } }
+  File.write(path, JSON.generate(token))
+end
+
+Given(
+  'the usage reply has a spend of {float} and a monthly limit of {word}'
+) do |spend, limit|
+  Cuke::StatusLine.usage_reply(spend, limit)
+end
+
+Given('the day started with {float} of the month spent') do |spent|
+  Dude::StatusLine::DailyCheckpoint.new.write(
+    spent: spent, date: Date.today.to_s,
+    month_spend_at_day_start: spent, days_left: 10
+  )
+end
+
+Then('the status line shows {string}') do |text|
+  line = Dude::StatusLine::Format.strip(Cuke::StatusLineAccount.rendered)
+  raise "Expected '#{text}' in: #{line}" unless line.include?(text)
 end

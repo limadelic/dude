@@ -44,6 +44,18 @@ module Cuke
       json.to_json
     end
 
+    def self.usage_reply(spend, limit)
+      reply = { 'results' => [{ 'metrics' => { 'spend' => spend } }] }
+      unless limit == 'none'
+        reply['extra_usage'] = { 'monthly_limit' => limit_value(limit) }
+      end
+      Cuke::ActivityServer.set_response(reply)
+    end
+
+    def self.limit_value(limit)
+      limit == 'null' ? nil : limit.to_i
+    end
+
     def build_models_from_counts(counts)
       h, hc, s, sc, o, oc = counts
       {

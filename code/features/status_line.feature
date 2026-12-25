@@ -120,3 +120,31 @@ Feature: Status line
     And 0 haiku at $1, 0 sonnet at $3, 42 opus at 5$ requests
     And the account is "ham@example.test"
     Then the line is the same as with no account
+
+  Scenario Outline: The enterprise bars take the usage reply limit
+    Given a fake token for the usage reply
+    And the usage reply has a spend of 50.0 and a monthly limit of <limit>
+    And the day started with 40.0 of the month spent
+    Then the status line shows "<sun>"
+    And the status line shows "<moon>"
+
+    Examples: the limit is in cents
+      | limit | sun          | moon         |
+      | 25000 | 🌞 ████░░░░░ | 🌛 ██░░░░░░░ |
+      | none  | 🌞 $10.00    | 🌛 $50.00    |
+      | null  | 🌞 $10.00    | 🌛 $50.00    |
+      | 0     | 🌞 $10.00    | 🌛 $50.00    |
+
+  Scenario: A failed usage call with no good value shows no spend bars
+    Given a fake token for the usage reply
+    And the usage call fails
+    Then the status line has no "🌞"
+    And the status line has no "🌛"
+
+  Scenario: A failed usage call keeps the last good spend
+    Given a fake token for the usage reply
+    And the last good usage was a spend of 50.0 and a monthly limit of 250.0
+    And the usage call fails
+    And the day started with 40.0 of the month spent
+    Then the status line shows "🌞 ████░░░░░"
+    And the status line shows "🌛 ██░░░░░░░"

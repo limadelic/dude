@@ -14,12 +14,16 @@ module Dude
       def fetch
         return read_cache if cache_fresh?
 
-        spend = yield
-        write_cache(spend)
-        spend
+        usage = yield || last_good
+        write_cache(usage)
+        usage
       end
 
       private
+
+      def last_good
+        read_cache || { spend: nil, limit: nil }
+      end
 
       def cache_fresh?
         return false unless File.exist?(@cache_path)
@@ -31,15 +35,16 @@ module Dude
 
       def read_cache
         cached = JSON.parse(File.read(@cache_path))
-        cached['spend']
+        { spend: cached['spend'], limit: cached['limit'] }
       rescue StandardError
         nil
       end
 
-      def write_cache(spend)
+      def write_cache(usage)
         cache_data = {
           'updated_at' => Time.now.iso8601,
-          'spend' => spend
+          'spend' => usage[:spend],
+          'limit' => usage[:limit]
         }
         File.write(@cache_path, JSON.generate(cache_data))
       rescue StandardError

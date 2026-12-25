@@ -4,13 +4,30 @@ require 'dude/status_line/anthropic_spend_client'
 describe Dude::StatusLine::AnthropicSpendClient do
   include RR::DSL
   let(:http_mock) { Object.new }
-  let(:response_mock) { Object.new }
+  let(:response_mock) { Net::HTTPOK.new('1.1', '200', 'OK') }
   let(:http_factory) { proc { http_mock } }
   let(:sut) { described_class.new(token, http_factory) }
   let(:token) { 'test_token' }
 
   before do
     stub(http_mock).request(anything) { response_mock }
+  end
+
+  def reply(body)
+    stub(response_mock).body { JSON.generate(body) }
+  end
+
+  def ipv6_server
+    TCPServer.new('::1', 0)
+  rescue SystemCallError
+    nil
+  end
+
+  def answer(conn, body)
+    conn.gets("\r\n\r\n")
+    head = "HTTP/1.1 200 OK\r\nContent-Length: #{body.bytesize}\r\n\r\n"
+    conn.write(head + body)
+    conn.close
   end
 
   describe '#fetch' do
@@ -20,45 +37,147 @@ describe Dude::StatusLine::AnthropicSpendClient do
         response_mock
       end
       stub(http_mock).request { |req| verify.call(req) }
-      stub(response_mock).body do
-        JSON.generate({ 'extra_usage' => { 'used_credits' => 5000 } })
-      end
+      reply('extra_usage' => { 'used_credits' => 5000 })
 
       sut.fetch
     end
 
     it 'returns spend in dollars from API response' do
-      body = { 'extra_usage' => { 'used_credits' => 5000 } }
-      stub(response_mock).body { JSON.generate(body) }
+      reply('extra_usage' => { 'used_credits' => 5000 })
 
-      spend = sut.fetch
-
-      expect(spend).to eq(50.0)
+      expect(sut.fetch[:spend]).to eq(50.0)
     end
 
-    it 'returns 0 when extra_usage missing' do
-      stub(response_mock).body { JSON.generate({ 'data' => 'something' }) }
+    it 'returns the monthly limit in dollars from the same reply' do
+      reply(
+        'extra_usage' => { 'used_credits' => 5000, 'monthly_limit' => 25_000 }
+      )
 
-      spend = sut.fetch
-
-      expect(spend).to eq(0)
+      expect(sut.fetch[:limit]).to eq(250.0)
     end
 
-    it 'returns 0 when used_credits missing' do
-      body = { 'extra_usage' => { 'other_field' => 100 } }
-      stub(response_mock).body { JSON.generate(body) }
+    it 'returns spend from the activity server reply' do
+      reply(
+        'results' => [{ 'metrics' => { 'spend' => 12.5 } }],
+        'extra_usage' => { 'monthly_limit' => 25_000 }
+      )
 
-      spend = sut.fetch
-
-      expect(spend).to eq(0)
+      expect(sut.fetch).to eq(spend: 12.5, limit: 250.0)
     end
 
-    it 'returns 0 when API call fails' do
+    it 'returns no value when extra_usage missing' do
+      reply('data' => 'something')
+
+      expect(sut.fetch).to be_nil
+    end
+
+    it 'returns no value when the reply is empty' do
+      reply({})
+
+      expect(sut.fetch).to be_nil
+    end
+
+    it 'returns no value when used_credits missing' do
+      reply('extra_usage' => { 'other_field' => 100 })
+
+      expect(sut.fetch).to be_nil
+    end
+
+    it 'returns no value when the reply is null' do
+      reply(nil)
+
+      expect(sut.fetch).to be_nil
+    end
+
+    it 'returns 0 spend when used_credits is 0' do
+      reply('extra_usage' => { 'used_credits' => 0 })
+
+      expect(sut.fetch).to eq(spend: 0.0, limit: nil)
+    end
+
+    it 'returns no limit when monthly_limit is null' do
+      reply('extra_usage' => { 'used_credits' => 5000, 'monthly_limit' => nil })
+
+      expect(sut.fetch[:limit]).to be_nil
+    end
+
+    it 'returns no limit when monthly_limit is missing' do
+      reply('extra_usage' => { 'used_credits' => 5000 })
+
+      expect(sut.fetch[:limit]).to be_nil
+    end
+
+    it 'returns a limit of 0 when monthly_limit is 0' do
+      reply('extra_usage' => { 'used_credits' => 5000, 'monthly_limit' => 0 })
+
+      expect(sut.fetch[:limit]).to eq(0)
+    end
+
+    it 'returns no value when API call fails' do
       stub(http_mock).request { raise StandardError, 'network error' }
 
-      spend = sut.fetch
+      expect(sut.fetch).to be_nil
+    end
 
-      expect(spend).to eq(0)
+    it 'returns no value when the reply is not a success' do
+      unauthorized = Net::HTTPUnauthorized.new('1.1', '401', 'Unauthorized')
+      stub(http_mock).request(anything) { unauthorized }
+      stub(unauthorized).body { JSON.generate('error' => 'denied') }
+
+      expect(sut.fetch).to be_nil
+    end
+
+    it 'returns no value when the reply is not JSON' do
+      stub(response_mock).body { 'not json' }
+
+      expect(sut.fetch).to be_nil
+    end
+
+    it 'makes no request to a plain http host that is not loopback' do
+      client = described_class.new(
+        token, http_factory, 'http://api.example.test/'
+      )
+      dont_allow(http_mock).request(anything)
+
+      expect(client.fetch).to be_nil
+    end
+
+    it 'makes a request to plain http on loopback' do
+      client = described_class.new(token, http_factory, 'http://127.0.0.1:1/')
+      reply('extra_usage' => { 'used_credits' => 5000 })
+
+      expect(client.fetch[:spend]).to eq(50.0)
+    end
+
+    it 'reaches a plain http server on ipv6 loopback' do
+      server = ipv6_server
+      skip 'no ipv6 loopback' unless server
+      body = JSON.generate('extra_usage' => { 'used_credits' => 1250 })
+      serve = Thread.new { answer(server.accept, body) }
+      client = described_class.new(token, nil, "http://[::1]:#{server.addr[1]}/")
+
+      expect(client.fetch[:spend]).to eq(12.5)
+    ensure
+      serve&.kill
+      server&.close
+    end
+  end
+
+  describe 'default http factory' do
+    it 'uses ssl for https' do
+      http = described_class.new(token).send(
+        :default_http_factory, URI('https://api.example.test/')
+      )
+
+      expect(http.use_ssl?).to eq(true)
+    end
+
+    it 'skips ssl for http' do
+      http = described_class.new(token).send(
+        :default_http_factory, URI('http://127.0.0.1:1/')
+      )
+
+      expect(http.use_ssl?).to eq(false)
     end
   end
 end

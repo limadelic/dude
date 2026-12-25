@@ -6,6 +6,7 @@ module Dude
   module StatusLine
     class AnthropicSpendClient
       API_URL = 'https://api.anthropic.com/api/oauth/usage'
+      LOOPBACK = %w[127.0.0.1 localhost ::1].freeze
 
       def initialize(token, http_factory = nil, api_url = nil)
         @token = token
@@ -15,16 +16,27 @@ module Dude
 
       def fetch
         uri = URI(api_url)
-        response = @http_factory.call(uri).request(build_request(uri))
-        parse_response(response)
+        return nil unless secure?(uri)
+
+        parse_response(request_to(uri))
       rescue StandardError
-        0
+        nil
       end
 
       private
 
       def api_url
         @api_url || API_URL
+      end
+
+      def request_to(uri)
+        @http_factory.call(uri).request(build_request(uri))
+      end
+
+      def secure?(uri)
+        return true if uri.scheme == 'https'
+
+        uri.scheme == 'http' && LOOPBACK.include?(uri.hostname)
       end
 
       def build_request(uri)
@@ -41,14 +53,26 @@ module Dude
       end
 
       def default_http_factory(uri)
-        http = Net::HTTP.new(uri.host, uri.port)
-        http.use_ssl = true
+        http = Net::HTTP.new(uri.hostname, uri.port)
+        http.use_ssl = uri.scheme == 'https'
         http
       end
 
       def parse_response(response)
+        return nil unless response.is_a?(Net::HTTPSuccess)
+
         data = JSON.parse(response.body)
+        spend = spend_from(data)
+        { spend: spend, limit: limit_from(data) } if spend
+      end
+
+      def spend_from(data)
         spend_from_activity_server(data) || spend_from_real_api(data)
+      end
+
+      def limit_from(data)
+        limit = data.dig('extra_usage', 'monthly_limit')
+        limit / 100.0 if limit.is_a?(Numeric)
       end
 
       def spend_from_activity_server(data)
@@ -57,9 +81,8 @@ module Dude
       end
 
       def spend_from_real_api(data)
-        extra = data.dig('extra_usage') || {}
-        used_credits = extra['used_credits'] || 0
-        used_credits / 100.0
+        used_credits = data.dig('extra_usage', 'used_credits')
+        used_credits / 100.0 if used_credits.is_a?(Numeric)
       end
     end
   end

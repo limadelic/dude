@@ -6,18 +6,17 @@ module Dude
   module StatusLine
     class EnterpriseSpend
       include Dude::StatusLine::Format
-      MONTHLY_BUDGET = 175.0
-
       def initialize(month_spend, today_spend, time_provider = nil,
-        date_provider = nil, checkpoint = nil)
-        @month_spend = month_spend
-        @today_spend = today_spend
+        date_provider = nil, checkpoint = nil, limit = nil)
+        @month_spend, @today_spend, @limit = month_spend, today_spend, limit
         @time_provider = time_provider || method(:default_time)
         @date_provider = date_provider || method(:default_date)
         @checkpoint = checkpoint
       end
 
       def daily_bar
+        return dollars_bar('🌞', @today_spend) unless limit?
+
         daily_budget = calculate_daily_budget
         return nil if invalid_budget?(daily_budget)
 
@@ -25,11 +24,21 @@ module Dude
       end
 
       def monthly_bar
-        used_pct = (@month_spend / MONTHLY_BUDGET) * 100
+        return dollars_bar('🌛', @month_spend) unless limit?
+
+        used_pct = (@month_spend / @limit) * 100
         rate_limit_for_month(used_pct).to_s
       end
 
       private
+
+      def limit?
+        @limit.to_f.positive?
+      end
+
+      def dollars_bar(emoji, spent)
+        format('%s $%.2f', emoji, spent)
+      end
 
       def invalid_budget?(budget)
         budget.nil? || !budget.finite? || budget <= 0
@@ -78,7 +87,7 @@ module Dude
         checkpoint_data = read_checkpoint
         return nil unless checkpoint_valid?(checkpoint_data)
 
-        (MONTHLY_BUDGET - checkpoint_data[:month_spend_at_day_start]) /
+        (@limit - checkpoint_data[:month_spend_at_day_start]) /
           checkpoint_data[:days_left].to_f
       end
 

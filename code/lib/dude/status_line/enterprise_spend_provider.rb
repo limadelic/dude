@@ -30,17 +30,25 @@ module Dude
       end
 
       def prepare_and_return_spend(token)
-        month_spend = fetch_month_spend(token)
-        ensure_daily_checkpoint_valid(month_spend)
-        today_spend = calculate_today_spend(month_spend)
-        Dude::StatusLine::EnterpriseSpend.new(month_spend, today_spend)
+        usage = fetch_usage(token)
+        return nil if usage[:spend].nil?
+
+        ensure_daily_checkpoint_valid(usage[:spend])
+        build_spend(usage)
+      end
+
+      def build_spend(usage)
+        today_spend = calculate_today_spend(usage[:spend])
+        Dude::StatusLine::EnterpriseSpend.new(
+          usage[:spend], today_spend, nil, nil, nil, usage[:limit]
+        )
       end
 
       def token_value
         @token || Dude::StatusLine::AnthropicToken.fetch
       end
 
-      def fetch_month_spend(token)
+      def fetch_usage(token)
         Dude::StatusLine::SpendCache.new.fetch do
           c = Dude::StatusLine::AnthropicSpendClient
           u = ENV['CLAUDE_ACTIVITY_URL']
