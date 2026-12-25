@@ -140,7 +140,7 @@ Before do |scenario|
   @session_id = caller_session(caller_name) if caller_name
 end
 
-After { stop_pomo_timer }
+After { stop_pomo_timer if @home }
 
 def roster_of(tag)
   tag[DudeGrammar::ROSTER, 1]
