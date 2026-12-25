@@ -2,6 +2,7 @@ require 'tmpdir'
 require_relative 'local/session'
 require_relative 'uninstall/parked'
 require_relative 'uninstall/settings_cleanup'
+require_relative 'uninstall/bars'
 require_relative 'uninstall/state_files'
 require_relative 'uninstall/dudes'
 
@@ -45,6 +46,7 @@ module Dude
     end
 
     def rest(folder, cleanup)
+      Bars.new(@home, folder).run
       @notes.concat(StateFiles.new(@home, folder, keep: keep(cleanup)).run)
       @notes.concat(left_in_dude)
     end

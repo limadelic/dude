@@ -4,6 +4,7 @@ require 'json'
 require 'open3'
 require 'tmpdir'
 require_relative '../support/gem_sandbox'
+require_relative '../../lib/dude/status_line/bar_snapshot'
 
 module UninstallSteps
   CODE = File.expand_path('../..', __dir__)
@@ -364,4 +365,25 @@ end
 Then('the output does not say nothing of dude stayed') do
   nothing = 'Nothing of dude stayed'
   raise "Expected something named in: #{@out}" if @out.include?(nothing)
+end
+
+Given('dude has bar files of two sessions') do
+  bars = claude_file('dude/bars')
+  %w[bar-one bar-two].each do |id|
+    session = { 'session_id' => id }
+    Dude::StatusLine::BarSnapshot.save(session, '{}', nil, {}, bars)
+  end
+end
+
+Given('the reader has a bar file in dude bars') do
+  write_claude_file('dude/bars/mine.json', "{\"mine\":1}\n")
+end
+
+Then('the dude bar files are in the printed folder') do
+  folder = @out[/went to (\S+)/, 1] or raise "no folder printed in:\n#{@out}"
+  %w[bar-one bar-two].each do |id|
+    rel = "dude/bars/#{id}.json"
+    raise "#{rel} is not in #{folder}" unless File.file?(File.join(folder, rel))
+    raise "#{rel} is still in the home" if File.exist?(claude_file(rel))
+  end
 end

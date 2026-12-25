@@ -211,3 +211,33 @@ Feature: gem uninstall takes out what dude wrote and keeps the rest
     And the sample dude off folder of job j1 is still there
     And the stayed line includes "dude/off/j1 (session files)"
     And the stayed line does not include "dude/off/j1/notes.txt"
+
+  Scenario: Dude's bar files go and the reader's own bar file stays and is named
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And dude has bar files of two sessions
+    And the reader has a bar file in dude bars
+    When gem uninstall runs
+    Then the gem exits 0
+    And the dude bar files are in the printed folder
+    And the stayed line includes "dude/bars/mine.json"
+    And the stayed line does not include "dude/bars/bar-one.json"
+
+  Scenario: Only dude's bar files go and nothing of dude stays
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And dude has bar files of two sessions
+    When gem uninstall runs
+    Then the gem exits 0
+    And the dude bar files are in the printed folder
+    And the output says nothing of dude stayed
