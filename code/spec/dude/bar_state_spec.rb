@@ -178,6 +178,24 @@ describe Dude::BarState do
     end
   end
 
+  describe '#forget' do
+    it 'removes the file' do
+      sut.set('models', false)
+      sut.forget
+      expect(File.exist?(path)).to be(false)
+    end
+
+    it 'removes a file that is not valid JSON' do
+      write('{ "pieces":')
+      sut.forget
+      expect(File.exist?(path)).to be(false)
+    end
+
+    it 'has no error with no file' do
+      expect { sut.forget }.not_to raise_error
+    end
+  end
+
   describe '#valid?' do
     it 'is false when the file is not valid JSON' do
       write('{ "pieces":')

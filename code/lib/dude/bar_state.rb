@@ -42,6 +42,10 @@ module Dude
       save(data.merge('pieces' => table))
     end
 
+    def forget
+      File.delete(@path) if File.exist?(@path)
+    end
+
     def sort(named)
       order = named.empty? ? default_names : named | names
       data = @file.read.except('order')
@@ -74,14 +78,10 @@ module Dude
 
     def save(data)
       rest = data.reject { |key, value| key == 'pieces' && value.empty? }
-      return remove_file if rest.empty?
+      return forget if rest.empty?
 
       FileUtils.mkdir_p(File.dirname(@path))
       @file.write(rest)
-    end
-
-    def remove_file
-      File.delete(@path) if File.exist?(@path)
     end
   end
 end

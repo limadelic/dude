@@ -89,11 +89,16 @@ module Dude
 
     def remove(settings)
       entry = settings['statusLine']
-      return puts('bar is off already') unless entry
+      return forget('bar is off already') unless entry
       return abort('another status line is there') unless ours?(entry)
 
       @file.write(settings.except('statusLine'))
-      puts 'bar is off'
+      forget('bar is off')
+    end
+
+    def forget(words)
+      @pieces.forget
+      puts words
     end
 
     def ours?(entry)

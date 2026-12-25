@@ -122,10 +122,9 @@ describe Dude::Bar do
       expect(File.read(bar_path)).to eq('{ "pieces":')
     end
 
-    it 'changes no bar.json on bar on or bar off' do
+    it 'changes no bar.json on bar on' do
       sut.run(%w[models off])
       sut.run(['on'])
-      sut.run(['off'])
       expect(read_bar).to eq('pieces' => { 'models' => false })
     end
 
@@ -300,6 +299,44 @@ describe Dude::Bar do
       settings('statusLine' => old)
       expect { sut.run(['off']) }.to output("bar is off\n").to_stdout
       expect(read_settings).to eq({})
+    end
+
+    it 'takes the piece choices out with our status line' do
+      File.write(bar_path, JSON.generate('pieces' => { 'models' => false }))
+      settings('statusLine' => ours)
+      expect { sut.run(['off']) }.to output("bar is off\n").to_stdout
+      expect(File.exist?(bar_path)).to be(false)
+    end
+
+    it 'takes the piece choices out with no status line' do
+      File.write(bar_path, JSON.generate('pieces' => { 'models' => false }))
+      settings('theme' => 'dark')
+      expect { sut.run(['off']) }.to output("bar is off already\n").to_stdout
+      expect(File.exist?(bar_path)).to be(false)
+    end
+
+    it 'takes a bar file that is not valid JSON out with our status line' do
+      File.write(bar_path, '{ "pieces":')
+      settings('statusLine' => ours)
+      expect { sut.run(['off']) }.to output("bar is off\n").to_stdout
+      expect(File.exist?(bar_path)).to be(false)
+    end
+
+    it 'keeps the piece choices with another status line' do
+      other = { 'type' => 'command', 'command' => '/usr/bin/tool status_line' }
+      File.write(bar_path, JSON.generate('pieces' => { 'models' => false }))
+      settings('statusLine' => other)
+      expect { sut.run(['off']) }
+        .to raise_error(SystemExit, 'another status line is there')
+      expect(File.exist?(bar_path)).to be(true)
+    end
+
+    it 'keeps the piece choices with a file that is not valid JSON' do
+      File.write(path, '{ "theme": ')
+      File.write(bar_path, JSON.generate('pieces' => { 'models' => false }))
+      expect { sut.run(['off']) }
+        .to raise_error(SystemExit, 'settings.json is not valid JSON')
+      expect(File.exist?(bar_path)).to be(true)
     end
 
     it 'makes no file and says it is off already with no settings file' do

@@ -246,6 +246,142 @@ Feature: Bar on and off put the status line in and out of the Claude Code settin
       | exit 1 | |
     * the settings.json is unchanged
 
+  Scenario: Bar off takes the piece choices out so bar on gives the full bar
+    * the settings.json is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE status_line",
+          "padding": 0
+        }
+      }
+      """
+    * the bar file is
+      """
+      {
+        "pieces": {
+          "models": false
+        },
+        "order": [
+          "usage",
+          "context"
+        ]
+      }
+      """
+    * > dude bar off
+    * the screen shows
+      """
+      bar is off
+      """
+    * the exit is 0
+    * these files are in the home
+      | (.claude/dude/bar.json) |
+    * > dude bar on
+    * > dude bar sort
+    * the screen shows
+      """
+      bar on
+      context on
+      pomo off
+      usage on
+      models on
+      account off
+      """
+
+  Scenario: No status line takes the bar file out and says it is off already
+    * the settings.json is
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    * the settings.json is remembered
+    * the bar file is
+      """
+      {
+        "pieces": {
+          "models": false
+        }
+      }
+      """
+    * > dude bar off
+    * the screen shows
+      """
+      bar is off already
+      """
+    * the exit is 0
+    * these files are in the home
+      | (.claude/dude/bar.json) |
+    * the settings.json is unchanged
+
+  Scenario: Another status line keeps the bar file and exits 1 on off
+    * the settings.json is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "/usr/local/bin/other status_line"
+        }
+      }
+      """
+    * the bar file is
+      """
+      {
+        "pieces": {
+          "models": false
+        }
+      }
+      """
+    * the bar file is remembered
+    * > dude bar off
+      | another status line is there | |
+      | exit 1 | |
+    * the bar file is unchanged
+
+  Scenario: Settings that are not valid JSON keep the bar file and exit 1 on off
+    * the settings.json is
+      """
+      { "theme": "dark",
+      """
+    * the bar file is
+      """
+      {
+        "pieces": {
+          "models": false
+        }
+      }
+      """
+    * the bar file is remembered
+    * > dude bar off
+      | settings.json is not valid JSON | |
+      | exit 1 | |
+    * the bar file is unchanged
+
+  Scenario: A broken bar file is taken out by bar off with our status line
+    * the settings.json is
+      """
+      {
+        "statusLine": {
+          "type": "command",
+          "command": "$DUDE bar",
+          "padding": 0
+        }
+      }
+      """
+    * the bar file is
+      """
+      { "pieces":
+      """
+    * > dude bar off
+    * the screen shows
+      """
+      bar is off
+      """
+    * the exit is 0
+    * these files are in the home
+      | (.claude/dude/bar.json) |
+
   Scenario: Bar on then bar off gives back the same settings
     * the settings.json is
       """
