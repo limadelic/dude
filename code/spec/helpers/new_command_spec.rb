@@ -333,6 +333,12 @@ describe Dude::Helpers::NewCommand do
     it 'says the fork is made' do
       expect { sut.call }.to output("made: otter ⑂ kit\n").to_stdout
     end
+
+    it 'starts no claude' do
+      dont_allow(Dude::Dudes::Claude).run
+      dont_allow(Dude::Dudes::Claude).start
+      sut.call
+    end
   end
 
   context 'when the set holds two cores and a fork' do
