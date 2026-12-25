@@ -222,6 +222,11 @@ Then(/^the output is one line$/) do
   raise "Expected one line in:\n#{@screen}" unless @screen.lines.size == 1
 end
 
+Then(/^the output has the line "([^"]*)"$/) do |text|
+  lines = @output.gsub(DudeGrammar::ANSI, '').lines.map(&:strip)
+  raise "Expected #{text.inspect} in:\n#{@output}" unless lines.include?(text)
+end
+
 Then('the output is empty') do
   raise "Expected no output, got:\n#{@screen}" unless @screen.strip.empty?
 end

@@ -22,8 +22,8 @@ describe Dude::Name do
       end
     end
 
-    it 'refuses each word of the set' do
-      words = %w[solo fork dom color core idol don silo new on off rm mv ls]
+    it 'refuses each keyword' do
+      words = %w[solo fork dom color]
       words.each do |word|
         expect(described_class.good?(word)).to be(false)
       end

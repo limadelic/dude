@@ -1,9 +1,12 @@
+require_relative 'sentence'
+require_relative 'filters'
+
 module Dude
   module Name
     DEFAULT = 'dude'
-    WORDS = %w[solo fork dom color core idol don silo new on off rm mv ls]
+    KEYWORDS = [*Sentence::FILTERS.select { |_, takes| takes }.keys, *Filters::SETS.words]
     FORK = ' ⑂ '
-    SINGLE = /\A(?!(?:#{WORDS.join('|')})\z)[^\s⑂*-]+\z/
+    SINGLE = /\A(?!(?:#{KEYWORDS.join('|')})\z)[^\s⑂*@-]+\z/
 
     def self.good?(name)
       !name.empty? && name.split(FORK, -1).all? { |part| SINGLE.match?(part) }

@@ -69,14 +69,23 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | fork  |
       | dom   |
       | color |
+      | rob-in |
+      | robin* |
+      | -rm   |
+
+  Scenario Outline: A command word is refused with the @ form and makes nothing
+    Given I am wren
+    * > dude new <word>
+      | failed: <word> is a command, use @<word> |
+      | exit 1 |
+    * no claude call was made
+    Examples:
+      | word  |
       | core  |
       | idol  |
       | don   |
       | silo  |
       | off   |
-      | rob-in |
-      | robin* |
-      | -rm   |
 
   Scenario Outline: A bad name changes no roster row and makes no claude call
     Given I am wren

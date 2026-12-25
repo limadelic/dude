@@ -1,5 +1,7 @@
 require_relative 'command_shapes'
 require_relative 'sentence'
+require_relative 'at_name'
+require_relative 'group_name'
 require_relative 'silo/known'
 require_relative 'silo/paint'
 
@@ -17,17 +19,39 @@ module Dude
       @registry = registry
       @commands = commands
       @words = args.flat_map(&:split)
+      @at = AtName.new(args, commands)
     end
 
     def call
-      group, word, rest = switch_group
-      return @args if command? || !group || dude_set?(group)
-
-      name = named(group, word == REMOVED ? @registry.removed : pool)
-      name ? ['silo', *name.split(' '), word, *rest] : @args
+      @at.special || switched
     end
 
     private
+
+    def switched
+      group, word, rest = switch_group
+      return @at.head unless group
+      return %w[usage] if group.any? { |part| @at.name_of(part).nil? }
+
+      named(group, word, @at.mv_rest(word, rest))
+    end
+
+    def named(group, word, rest)
+      return %w[usage] if rest.include?(nil)
+      return @args if command? || @at.plain?(group)
+      return @args if dude_set?(@at.strip(group))
+
+      named_args(group, word, rest)
+    end
+
+    def named_args(group, word, rest)
+      name = GroupName.new(word == REMOVED ? @registry.removed : pool)
+        .named(@at.strip(group), marked: @at.marked?(group))
+      return ['silo', *name.split(' '), word, *rest] if name
+      return %w[usage] if group.size > 1 && @at.marked?(group)
+
+      @args
+    end
 
     def pool
       @pool ||= Dude::Silo::Known.new(@registry).names - @registry.removed
@@ -113,28 +137,6 @@ module Dude
       @registry.roster.any? do |name, row|
         [name, row['dom'], name.split('.').first].include?(term.name)
       end
-    end
-
-    def named(group, names)
-      full = group.join(' ')
-      joined = group.join(' ⑂ ')
-      return full if names.include?(full)
-      return joined if group.size == 2 && names.include?(joined)
-
-      role(group.first, names) if group.one? && plain_word?(group.first)
-    end
-
-    def plain_word?(word)
-      !Sentence.known?(word) && !word.include?('*') &&
-        !word.match?(Sentence::MINUS) && !word.match?(CommandShapes::NUMBER)
-    end
-
-    def role(word, names)
-      found = names.select { |name| name.end_with?(".#{word}") }
-      return found.first if found.one?
-
-      message = "more than one dude named #{word}: #{found.join(', ')}"
-      abort(found.empty? ? "no dude named #{word}" : message)
     end
   end
 end
