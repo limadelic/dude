@@ -21,10 +21,16 @@ Feature: New makes a dude
         ~fig.heron
       """
 
-  Scenario: A new solo takes a color in the same line
-    * > dude new solo robin dom fig color orange
+  Scenario: A new solo shows in its dom
+    * > dude new solo robin dom fig
     * > dude dom fig
-      | robin | orange |
+      """
+      🔴 fig
+        ~fig
+        ~fig.finch
+        ~fig.heron
+        robin
+      """
 
   Scenario: A dude cannot go in a removed dom
     * > dude dom fig rm
