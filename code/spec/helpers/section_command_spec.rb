@@ -77,8 +77,8 @@ describe Dude::Helpers::SectionCommand do
       let(:names) { ['wren'] }
       let(:sections) { { ['wren', 'todo'] => [] } }
 
-      it 'prints nothing' do
-        expect { sut.call }.to output('').to_stdout
+      it 'says so in one line' do
+        expect { sut.call }.to output("no todos\n").to_stdout
       end
     end
   end

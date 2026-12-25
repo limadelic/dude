@@ -61,6 +61,14 @@ Feature: Dude todo prints the todo lines of the dudes in a set
       no todos
       """
 
+  Scenario: A dom with no todo in any dude prints one line
+    * > dude dom rec todos
+      | exit 0 |
+    * the screen shows
+      """
+      no todos
+      """
+
   Scenario Outline: A dude local prints only the section that the verb names
     * > dude lark <verb>
       | exit 0 |

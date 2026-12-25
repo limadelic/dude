@@ -24,7 +24,7 @@ module Dude
     end
 
     def role(word)
-      found = @names.select { |name| name.end_with?(".#{word}") }
+      found = @names.select { |name| name.end_with?(".#{word}", "⑂ #{word}") }
       return found.first if found.one?
 
       message = "more than one dude named #{word}: #{found.join(', ')}"

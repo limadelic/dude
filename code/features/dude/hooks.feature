@@ -1004,9 +1004,9 @@ Feature: Hooks on and off put the dude hooks in and out of the Claude Code setti
       | Put the dude hooks in or out of settings.json | |
       | exit 0 | |
 
-  Scenario: A name before hooks says the command is not found
+  Scenario: A name that is no dude before hooks says so
     * > dude dude hooks on
-      | Could not find command "hooks". | |
+      | no dude named dude | |
       | exit 1 | |
     * these files are in the home
       | (.claude/settings.json) |

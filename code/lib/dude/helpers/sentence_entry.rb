@@ -38,14 +38,22 @@ module Dude
       end
 
       def verb?(word)
-        word && (typed.include?(word) || Dude::Sentence.known?(word))
+        return false if word.nil? || Dude::Sentence::FILTERS.key?(word)
+
+        typed.include?(word) || Dude::Sentence.known?(word)
       end
 
       def nobody?(word, registry)
         return false unless word && Dude::Name::SINGLE.match?(word)
         return false if word.match?(Dude::CommandShapes::NUMBER)
 
-        free?(word) && !registry.roster.key?(word) && !registry.doms.key?(word)
+        free?(word) && !registry.doms.key?(word) && !owned?(word, registry)
+      end
+
+      def owned?(word, registry)
+        registry.roster.keys.any? do |name|
+          name == word || name.end_with?(".#{word}", "⑂ #{word}")
+        end
       end
 
       def free?(word) = !typed.include?(word) && !Dude::Sentence.known?(word)

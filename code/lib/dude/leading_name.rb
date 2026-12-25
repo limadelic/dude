@@ -75,7 +75,16 @@ module Dude
       return unless plain?(word)
 
       fork_at(word, words.drop(1)) ||
-        ([[word], 1] if single?(words))
+        ([[word], 1] if single?(words)) ||
+        suffix_at(word)
+    end
+
+    def suffix_at(word)
+      found = pool.select { |name| name.end_with?("#{FORK} #{word}") }
+      return if found.empty?
+      return [found.first.split, 1] if found.one?
+
+      abort "more than one dude named #{word}: #{found.join(', ')}"
     end
 
     def single?(words)

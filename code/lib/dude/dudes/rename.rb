@@ -49,7 +49,7 @@ module Dude
       end
 
       def others
-        @live.reject { |row| row['sessionId'] == dude.id }
+        @live.reject { |row| row['sessionId'] == id_of(dude.name) }
       end
 
       def target_exists?

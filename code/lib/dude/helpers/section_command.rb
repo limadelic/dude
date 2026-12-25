@@ -11,7 +11,7 @@ module Dude
   module Helpers
     class SectionCommand < LineCommand
       def call
-        return super unless bare?
+        return (puts "no #{word}" if super.empty?) unless bare?
 
         words = [Sentence::NAMED, *caller_name.split(' '), verb]
         require_relative 'caller_section'

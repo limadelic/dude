@@ -25,7 +25,8 @@ module Dude
         check_transcript(row['id'])
         JobId.launch(
           '--bg', '--name', @name, '--resume', row['id'],
-          *row.fetch('flags', []), chdir: @folder || row['cwd']
+          *row.fetch('flags', []),
+          chdir: File.expand_path(@folder || row['cwd'])
         )
       end
 
