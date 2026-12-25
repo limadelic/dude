@@ -1,6 +1,8 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
 require_relative '../../lib/dude/pubs/tcr'
+require_relative '../../lib/dude/news/news'
+require_relative '../../lib/dude/pubs/alley_pr'
 
 describe Dude::Helpers::Cli do
   include RR::DSL
@@ -251,6 +253,33 @@ describe Dude::Helpers::Cli do
     it 'prints only the rows that match the glob' do
       expect { described_class.start(%w[ls *widget]) }
         .to output("zulu\n  alpha.widget\n  beta.widget\n").to_stdout
+    end
+  end
+
+  describe 'news' do
+    let(:news) { Object.new }
+
+    before { stub(news).run }
+
+    it 'gives the default limit of 5 to the list' do
+      mock(Dude::News::News).new(limit: 5) { news }
+      described_class.start(%w[news])
+    end
+
+    it 'gives the limit option to the list' do
+      mock(Dude::News::News).new(limit: 3) { news }
+      described_class.start(%w[news --limit 3])
+    end
+  end
+
+  describe 'alley-pr' do
+    let(:alley) { Object.new }
+
+    it 'prints what the class returns' do
+      stub(Dude::Pubs::AlleyPr).new { alley }
+      stub(alley).execute { 'https://github.com/BuildBot/dude/pull/1' }
+      expect { described_class.start(%w[alley-pr]) }
+        .to output("https://github.com/BuildBot/dude/pull/1\n").to_stdout
     end
   end
 
