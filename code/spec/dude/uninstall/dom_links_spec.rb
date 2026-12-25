@@ -138,6 +138,33 @@ describe Dude::Uninstall::DomLinks do
     expect(failed).to eq ['ann', 'ann']
   end
 
+  context 'with a fork of a dom' do
+    let(:fork) { 'ann⑂fast' }
+    let(:doms) do
+      row = { 'label' => "~/dom/#{fork}", 'path' => '/code', 'parent' => 'ann' }
+      made.merge(fork => row)
+    end
+
+    before do
+      made_links
+      link(fork, 'ann')
+    end
+
+    it 'takes the link of the fork that points to its parent' do
+      plan = sut(doms).plan
+      expect(plan.leaving).to eq ['ann', fork]
+      expect(plan.moves.last).to eq [fork, fork]
+      expect(plan.notes).to eq []
+    end
+
+    it 'keeps the parent when a dude of the fork stays' do
+      rows = gone.merge('bob' => { 'home' => '/h/bob', 'dom' => fork })
+      plan = sut(doms, rows).plan
+      expect(plan.leaving).to eq []
+      expect(plan.moves).to eq []
+    end
+  end
+
   it 'names a link to a gone dude home and keeps it' do
     link('bob', '/h/ann')
     expect(sut.plan.notes).to eq ["#{path('bob')} (points to a gone dude home)"]

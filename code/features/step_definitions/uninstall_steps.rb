@@ -375,6 +375,10 @@ Given('dude has bar files of two sessions') do
   end
 end
 
+Given('the dude bars folder cannot be read') do
+  File.chmod(0o000, claude_file('dude/bars'))
+end
+
 Given('the reader has a bar file in dude bars') do
   write_claude_file('dude/bars/mine.json', "{\"mine\":1}\n")
 end

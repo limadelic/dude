@@ -46,7 +46,7 @@ module Dude
     end
 
     def rest(folder, cleanup)
-      Bars.new(@home, folder).run
+      @notes.concat(Bars.new(@home, folder).run)
       @notes.concat(StateFiles.new(@home, folder, keep: keep(cleanup)).run)
       @notes.concat(left_in_dude)
     end

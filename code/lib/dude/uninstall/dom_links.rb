@@ -58,7 +58,9 @@ module Dude
       end
 
       def pairs(name, row)
-        [[name, row['path']], [label(row), name]].reject do |link, text|
+        parent = row['parent']
+        own = [name, row['path']] unless parent
+        [own, [label(row), parent || name]].compact.reject do |link, text|
           link.empty? || text.to_s.empty?
         end
       end
@@ -70,7 +72,11 @@ module Dude
       end
 
       def staying?(name)
-        @stayed.values.any? { field(_1, 'dom') == name }
+        @stayed.values.any? { of?(field(_1, 'dom'), name) }
+      end
+
+      def of?(dom, name)
+        dom == name || field(@doms[dom], 'parent') == name
       end
 
       def others

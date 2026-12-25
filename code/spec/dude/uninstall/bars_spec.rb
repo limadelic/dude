@@ -35,11 +35,25 @@ describe Dude::Uninstall::Bars do
     expect(%w[a-1.json b-2.json c-3.json].map { moved?(_1) }).to all(be true)
   end
 
-  it 'moves a leftover temp file by its name' do
-    put('a-1.json.tmp.42', '{"mine":1}')
+  it 'moves a leftover temp file that has a dude shape' do
+    put('a-1.json.tmp.42')
     run
 
     expect(moved?('a-1.json.tmp.42')).to be true
+  end
+
+  it 'stays for a temp name with other text' do
+    put('a-1.json.tmp.42', 'my notes')
+    run
+
+    expect(home_has?('a-1.json.tmp.42')).to be true
+  end
+
+  it 'names a bars folder that it cannot read' do
+    put('a-1.json')
+    allow(Dir).to receive(:children).with(bars).and_raise(Errno::EACCES)
+
+    expect(run).to eq ['dude/bars (cannot read)']
   end
 
   it 'stays for a file with the reader keys' do

@@ -11,8 +11,7 @@ module Dude
         %w[input window], %w[input window log],
         StatusLine::BarSnapshot.snapshot({}, {}, {}, {}).keys
       ].map(&:sort).freeze
-      TEMP = /\A(.+)\.json\.tmp\.\d+\z/
-      FILE = /\A(.+)\.json\z/
+      FILE = /\A(.+)\.json(\.tmp\.\d+)?\z/
 
       def initialize(home, folder)
         @dir = File.join(home, 'dude', 'bars')
@@ -20,14 +19,21 @@ module Dude
       end
 
       def run
-        return if File.symlink?(@dir) || !Dir.exist?(@dir)
+        return [] if File.symlink?(@dir) || !Dir.exist?(@dir)
 
+        sweep
+        []
+      rescue SystemCallError
+        ['dude/bars (cannot read)']
+      end
+
+      private
+
+      def sweep
         tracked = tracked_names
         Dir.children(@dir).each { move(_1, tracked) } if tracked
         Dir.rmdir(@dir) if Dir.empty?(@dir)
       end
-
-      private
 
       def move(name, tracked)
         from = File.join(@dir, name)
@@ -38,7 +44,6 @@ module Dude
 
       def own?(name, from, tracked)
         return false if tracked.include?(name) || !File.lstat(from).file?
-        return ours?(name[TEMP, 1]) if name.match?(TEMP)
 
         ours?(name[FILE, 1]) && shape?(from)
       end

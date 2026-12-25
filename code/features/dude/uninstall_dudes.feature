@@ -32,6 +32,20 @@ Feature: gem uninstall takes out the dude homes, rows and links it made
     And the sample roster is gone
     And the output says nothing of dude stayed
 
+  Scenario: A fork of a dom goes with its link and its row
+    Given dude is installed
+    And a dude named ann is made as dude new makes one
+    And a dom named team is made as dude new makes one
+    And the dom team has a fork named fast
+    And claude lists no agents
+    When gem uninstall runs
+    Then the gem exits 0
+    And the dom links of team are in the printed folder
+    And the link of the fork fast is in the printed folder
+    And the dom folder is gone
+    And the sample roster is gone
+    And the output says nothing of dude stayed
+
   Scenario: A hand-made link to a dude that goes stays and is named
     Given dude is installed
     And a dude named ann is made as dude new makes one

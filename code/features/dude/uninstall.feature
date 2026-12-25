@@ -241,3 +241,18 @@ Feature: gem uninstall takes out what dude wrote and keeps the rest
     Then the gem exits 0
     And the dude bar files are in the printed folder
     And the output says nothing of dude stayed
+
+  Scenario: A bars folder that cannot be read stays and the rest still goes
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And dude has bar files of two sessions
+    And the dude bars folder cannot be read
+    When gem uninstall runs
+    Then the gem exits 0
+    And the stayed line includes "dude/bars (cannot read)"
+    And the stayed line does not include "uninstall stopped"

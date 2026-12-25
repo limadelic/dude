@@ -53,6 +53,19 @@ Given('a dom named team is made as dude new makes one') do
   write_roster(silos.transform_values { _1.merge('dom' => 'team') }, doms)
 end
 
+Given('the dom team has a fork named fast') do
+  File.symlink('team', File.join(dom_dir, 'team⑂fast'))
+  roster = JSON.parse(File.read(roster_path))
+  row = { 'label' => '~/dom/team⑂fast', 'path' => team_path }
+  fork = { 'team⑂fast' => row.merge('parent' => 'team') }
+  write_roster(roster['silos'], roster['doms'].merge(fork))
+end
+
+Then('the link of the fork fast is in the printed folder') do
+  link = File.join(printed_folder, 'dom', 'team⑂fast')
+  raise "no link #{link}" unless File.symlink?(link)
+end
+
 Then('the dom links of team are in the printed folder') do
   %w[team team\ \ 🐶].each do |name|
     link = File.join(printed_folder, 'dom', name)
