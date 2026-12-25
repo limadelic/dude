@@ -5,18 +5,6 @@ require_relative '../support/pomo_helpers'
 World(Cuke::Pomo)
 World(PomoHelpers)
 
-Given(
-  /^(\d+) passed into a (work|break|long break) session$/
-) do |minutes, session_type|
-  config = {
-    'work' => ['default', 1500],
-    'break' => ['break', 300],
-    'long break' => ['long break', 900]
-  }
-  label, total_secs = config[session_type]
-  setup_pomo(label, total_secs, minutes.to_i)
-end
-
 Given('the pomo is paused') do
   setup_pomo('paused', 1500, 0)
 end
