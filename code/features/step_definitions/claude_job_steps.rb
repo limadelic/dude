@@ -34,12 +34,6 @@ def edit_rows(path, id, changes)
   File.write(path, JSON.generate(rows))
 end
 
-Given(
-  /^the claude job "([^"]+)" runs in the folder "([^"]+)"$/
-) do |id, folder|
-  edit_claude_job(id, 'cwd' => folder.gsub('$HOME', @home))
-end
-
 Given(/^the claude job "([^"]+)" is (busy|idle)$/) do |id, state|
   edit_claude_job(id, 'state' => state, 'status' => state)
 end
@@ -49,18 +43,8 @@ Then(/^the off\.json has the dude "([^"]+)"$/) do |name|
   raise "no #{name} in off.json" unless JSON.parse(File.read(path)).key?(name)
 end
 
-Then(/^the off\.json has no dude "([^"]+)"$/) do |name|
-  path = File.join(@home, '.claude', 'dude', 'off.json')
-  rows = File.exist?(path) ? JSON.parse(File.read(path)) : {}
-  raise "#{name} is in off.json" if rows.key?(name)
-end
-
 Given(/^the claude launches do not come up$/) do
   write_bin('bg.sh', bg_stub_silent, 0o755)
-end
-
-Given(/^the transcript of session "([^"]+)" exists$/) do |id|
-  touch_transcript(id)
 end
 
 Given(
@@ -126,33 +110,4 @@ def expect_files(dir, names)
   return if actual == expected
 
   raise "#{dir} has #{actual.inspect}, not #{expected.inspect}"
-end
-
-Given(
-  /^the job "([^"]+)" of session "([^"]+)" went on as "([^"]+)" with flags$/
-) do |id, session, resumed, table|
-  dir = File.join(@home, '.claude', 'jobs', id)
-  FileUtils.mkdir_p(dir)
-  state = {
-    'sessionId' => session, 'resumeSessionId' => resumed,
-    'respawnFlags' => table.raw.flatten
-  }
-  File.write(File.join(dir, 'state.json'), JSON.generate(state))
-  touch_transcript(resumed)
-end
-
-Given(
-  /^the claude job "([^"]+)" named "([^"]+)" with no session is (\w+)$/
-) do |id, name, state|
-  live = state == 'live'
-  row = claude_job(id, name, nil, live)
-  put_claude_job('all.json', row, true)
-  put_claude_job('live.json', row, live)
-end
-
-Given(/^a session named "([^"]+)" with id "([^"]+)"$/) do |name, id|
-  dir = File.join(@home, '.claude', 'sessions')
-  FileUtils.mkdir_p(dir)
-  data = { 'name' => name, 'sessionId' => id }
-  File.write(File.join(dir, "#{id}.json"), JSON.generate(data))
 end

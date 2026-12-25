@@ -149,15 +149,6 @@ After('@uninstall') do
   end
 end
 
-Given('the dude off folder of job j1 has notes.txt') do
-  write_claude_file('dude/off/j1/notes.txt', "mine\n")
-end
-
-Then('the sample dude off folder of job j1 is still there') do
-  notes = claude_file('dude/off/j1/notes.txt')
-  raise 'dude/off/j1/notes.txt is gone' unless File.file?(notes)
-end
-
 Then(/^the stayed line does not include "(.+)"$/) do |text|
   raise "Expected no '#{text}' in: #{@out}" if stayed_line.include?(text)
 end
@@ -218,20 +209,6 @@ Given('the dude state files are there') do
   end
 end
 
-Given('the sample status.json is the user\'s own') do
-  write_claude_file('status.json', "{\"mine\":1}\n")
-end
-
-Given('the sample home is a git repo tracking status.json') do
-  repo = claude_file('')
-  Open3.capture3(sandbox_env, 'git', '-C', repo, 'init', '-q')
-  Open3.capture3(sandbox_env, 'git', '-C', repo, 'add', 'status.json')
-end
-
-Given('the sample dude folder is not writable') do
-  File.chmod(0o555, claude_file('dude'))
-end
-
 When(/^dude (.+) runs$/) do |words|
   run_dude(*words.split)
 end
@@ -277,10 +254,6 @@ Then(/^the stayed line includes "(.+)"$/) do |text|
   raise "Expected '#{text}' in: #{@out}" unless stayed_line.include?(text)
 end
 
-Then('the sample status.json stays') do
-  raise 'status.json is gone' unless File.file?(claude_file('status.json'))
-end
-
 Given(/^the dude hook entry gets a timeout of 5$/) do
   path = claude_file('settings.json')
   data = JSON.parse(File.read(path))
@@ -302,39 +275,6 @@ Then(/^the settings\.json still has a dude hook with a timeout of 5$/) do
   }
 end
 
-Given(/^the sample settings\.json\.bak holds "(.+)"$/) do |text|
-  File.write(claude_file('settings.json.bak'), text)
-end
-
-Then(/^the sample settings\.json\.bak still holds "(.+)"$/) do |text|
-  now = File.read(claude_file('settings.json.bak'))
-  raise "settings.json.bak changed to #{now}" unless now == text
-end
-
-Then('the settings.json copy is in the printed folder') do
-  folder = @out[/went to (\S+)/, 1] or raise "no folder printed in:\n#{@out}"
-  copy = File.join(folder, 'settings.json')
-  raise "no copy at #{copy}" unless File.file?(copy)
-
-  same = File.read(copy) == @before
-  raise 'the copy is not the settings from before' unless same
-end
-
-Given('the sample settings.json is read-only') do
-  File.chmod(0o444, claude_file('settings.json'))
-end
-
-Then('the settings.json is as the uninstall found it') do
-  now = File.read(claude_file('settings.json'))
-  raise 'settings.json changed' unless now == @before
-end
-
-Given('git cannot run') do
-  git = File.join(@root, 'stubs', 'git')
-  File.write(git, "#!/nowhere\n")
-  File.chmod(0o755, git)
-end
-
 Then('the output says nothing of dude stayed') do
   nothing = 'Nothing of dude stayed'
   raise "Expected #{nothing} in: #{@out}" unless @out.include?(nothing)
@@ -343,11 +283,6 @@ end
 Given('the user has notes and off files in the dude folder') do
   write_claude_file('dude/notes.txt', "mine\n")
   write_claude_file('dude/off.json', "{}\n")
-end
-
-Then('the dude settings record stays') do
-  record = claude_file('dude/settings.json')
-  raise 'dude/settings.json is gone' unless File.file?(record)
 end
 
 Then('the output does not say nothing of dude stayed') do
@@ -361,10 +296,6 @@ Given('dude has bar files of two sessions') do
     session = { 'session_id' => id }
     Dude::StatusLine::BarSnapshot.save(session, '{}', nil, {}, bars)
   end
-end
-
-Given('the dude bars folder cannot be read') do
-  File.chmod(0o000, claude_file('dude/bars'))
 end
 
 Given('the reader has a bar file in dude bars') do

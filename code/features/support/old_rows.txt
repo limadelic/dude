@@ -6,7 +6,6 @@ dude/clear.feature
 dude/color_caller.feature
 dude/color_default.feature
 dude/color_filter.feature
-dude/color_live_job.feature
 dude/color.feature
 dude/dom.feature
 dude/eli_native.feature
@@ -16,7 +15,6 @@ dude/global.feature
 dude/health.feature
 dude/hooks.feature
 dude/local.feature
-dude/locale.feature
 dude/locals.feature
 dude/loops.feature
 dude/move.feature
@@ -29,18 +27,14 @@ dude/new_label.feature
 dude/new_no_dom.feature
 dude/new.feature
 dude/no_dom.feature
-dude/off_by_name.feature
 dude/on_by_name.feature
 dude/on_off.feature
 dude/recap.feature
 dude/refuse_caller.feature
 dude/removed_free.feature
-dude/rename_home_merge.feature
 dude/rename_into_dom.feature
 dude/rename.feature
 dude/rm.feature
-dude/roster_path.feature
-dude/saved_doms.feature
 dude/section_default.feature
 dude/sections_caller.feature
 dude/short_forms.feature

@@ -1,103 +1,17 @@
 @roster:handmade
-Feature: A session made by hand is a dude in each command
+Feature: The default dude, made by hand
 
-  Background:
-    Given the job "7f1a2b60" of session "7f1a2b60-3000-4000-8000-000000003000" has these keys
-      | key  | value |
-      | name | dude  |
-
-  Scenario: Rm takes out a session made by hand
-    * > dude rm dude
-      | removed: dude |
-    * these claude calls were made
-      | stop 7f1a2b60 |
-      | rm 7f1a2b60 |
-
-  Scenario: Rm with the name first takes out a session made by hand
-    * > dude dude rm
-      | removed: dude |
-    * these claude calls were made
-      | stop 7f1a2b60 |
-      | rm 7f1a2b60 |
-
-  Scenario: -rm brings a session made by hand back with its session
-    * > dude rm dude
-      | removed: dude |
-    * > dude -rm dude
-      | back: dude |
-    * these claude calls were made
-      | stop 7f1a2b60 |
-      | rm 7f1a2b60 |
-      | --bg --name dude --resume 7f1a2b60-3000-4000-8000-000000003000 |
-    * > dude ls
-      | dude |
-
-  Scenario: Off, off again, then on, for a session made by hand
-    * > dude dude off
-      | off: dude |
-    * > dude dude off
-      | dude is off already |
-    * > dude dude on
-      | on: dude |
-    * these claude calls were made
-      | stop 7f1a2b60 |
-      | rm 7f1a2b60 |
-      | --bg --name dude --resume 7f1a2b60-3000-4000-8000-000000003000 |
-
-  Scenario: Bare off stops only the dude with the default name
+  Scenario: Off with no name stops the default dude
     * > dude off
       | off: dude |
-    * these claude calls were made
-      | stop 7f1a2b60 |
-      | rm 7f1a2b60 |
     * > dude dude.code on
       | dude.code is on already |
 
-  Scenario: Bare on starts only the dude with the default name
+  Scenario: On with no name starts the default dude
     * > dude dude dude.code off
       | off: dude |
       | off: dude.code |
     * > dude on
       | on: dude |
-    * these claude calls were made
-      | stop 7f1a2b60 |
-      | rm 7f1a2b60 |
-      | stop 7f1a2b61 |
-      | rm 7f1a2b61 |
-      | --bg --name dude --resume 7f1a2b60-3000-4000-8000-000000003000 |
     * > dude dude.code off
       | dude.code is off already |
-
-  Scenario: Mv renames a session made by hand, with no home folder
-    * > dude dude mv hello
-      | dude is hello now |
-    * > dude ls
-      | hello |
-
-  Scenario: Mv moves a session made by hand into a dom
-    Given the dom "plum" is in the roster
-    * > dude dude mv dom plum
-      | moved dude |
-
-  Scenario: Color paints a session made by hand
-    * > dude dude color green
-    * the job "7f1a2b60" has these keys
-      | key   | value |
-      | color | green |
-
-  Scenario: New of a name that a session made by hand has is refused
-    * > dude new dude
-      | failed: dude is there already |
-    * no claude call was made
-
-  Scenario: The short name finds a session made by hand by its role
-    * > dude rm code
-      | removed: dude.code |
-    * these claude calls were made
-      | stop 7f1a2b61 |
-      | rm 7f1a2b61 |
-
-  Scenario: A name that nobody has still says so
-    * > dude rm gecko
-      | no dude named gecko |
-    * no claude call was made

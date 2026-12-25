@@ -41,10 +41,6 @@ Then(/^the sessions are unchanged$/) do
   sessions_unchanged
 end
 
-Then(/^only the color of job "([^"]+)" changed to "([^"]+)"$/) do |name, color|
-  only_job_color_changed(name, color)
-end
-
 Given(/^the history of "([^"]+)" is saved$/) do |name|
   remember_history(name)
 end
@@ -75,9 +71,9 @@ When(/^hook (\{.+\}) prints local (\S+)$/) do |json, path|
 end
 
 HOME_ROSTERS = %w[
+  plain twobars
   folders linked stops checked moving retired switched sorting renaming locals
-  roled whoami named byname freenew oldroster bothroster removedfree wasdup
-  sharing
+  roled whoami named byname freenew removedfree
 ]
 
 Given(/^the dude folder is not there$/) do
@@ -85,13 +81,6 @@ Given(/^the dude folder is not there$/) do
 
   path = File.join(@home, 'dude')
   FileUtils.mv(path, File.join(@home, 'dude.away')) if File.exist?(path)
-end
-
-Given(/^the roster is not there$/) do
-  raise 'no @roster tag: refusing to run on the real home' unless @home
-
-  path = File.join(@home, '.claude', 'dude', 'roster.json')
-  FileUtils.mv(path, "#{path}.away")
 end
 
 Then(/^the (?:folder|file) "([^"]+)" is not in the home$/) do |name|
@@ -108,21 +97,6 @@ Given(
   FileUtils.mkdir_p(File.dirname(path))
   File.write(path, JSON.generate(name => { 'id' => id, 'cwd' => @home }))
   touch_transcript(id)
-end
-
-Given(
-  /^the roster also has the dude "([^"]+)" in dom "([^"]+)" with id "([^"]+)"$/
-) do |name, dom, id|
-  add_roster_dude(name, dom, id)
-  touch_transcript(id)
-end
-
-def add_roster_dude(name, dom, id)
-  path = File.join(@home, RosterRowCheck::ROSTER)
-  data = JSON.parse(File.read(path))
-  row = { 'id' => id, 'emoji' => '🪨', 'dom' => dom, 'type' => 'solo' }
-  data['silos'][name] = row
-  File.write(path, JSON.generate(data))
 end
 
 Before(HOME_ROSTERS.map { |name| "@roster:#{name}" }.join(' or ')) do
@@ -148,18 +122,6 @@ Then(/^the roster row of "([^"]+)" is$/) do |name, table|
   roster_row_check(name, table)
 end
 
-Then(/^the old roster row of "([^"]+)" is$/) do |name, table|
-  roster_row_check(name, table, RosterRowCheck::OLD_ROSTER)
-end
-
-Given(/^the dom "([^"]+)" is in the roster$/) do |dom|
-  path = File.join(@home, RosterRowCheck::ROSTER)
-  FileUtils.mkdir_p(File.dirname(path))
-  row = { 'label' => "🎳 #{dom}", 'path' => "#{@home}/#{dom}", 'don' => dom }
-  doms = { dom => row }
-  File.write(path, JSON.generate('silos' => {}, 'doms' => doms))
-end
-
 Then(/^there is no roster row of "([^"]+)"$/) do |name|
   roster_row_absent_check(name)
 end
@@ -174,10 +136,6 @@ end
 
 Then(/^the files under "([^"]+)" have no word "([^"]+)"$/) do |folder, word|
   home_words_check(folder, word)
-end
-
-Then(/^these sentences read as$/) do |table|
-  sentence_check(table)
 end
 
 Then(/^the screen shows$/) do |text|
@@ -284,41 +242,8 @@ Then(/^the last launch was in the folder "([^"]+)"$/) do |path|
   raise "Launched in #{actual}, not #{expected}" unless actual == expected
 end
 
-Given(
-  'the roster also has the solo {string} in dom {string} ' \
-  'with home {string} and id {string}'
-) do |name, dom, home, id|
-  add_solo_row(name, dom, home, id)
-end
-
-Given(
-  'the roster also has the solo {string} in dom {string} ' \
-  'with a shared home {string} and id {string}'
-) do |name, dom, home, id|
-  add_solo_row(name, dom, home, id)
-end
-
-def add_solo_row(name, dom, home, id)
-  path = File.join(home_path, RosterRowCheck::ROSTER)
-  data = JSON.load_file(path)
-  data['silos'][name] = {
-    'id' => id, 'emoji' => '🪨', 'dom' => dom, 'type' => 'solo',
-    'home' => home.sub('$HOME', home_path)
-  }
-  File.write(path, JSON.pretty_generate(data))
-end
-
 Given('the file {string} under the home is written as {string}') do |path, text|
   full = File.join(@home, path)
   FileUtils.mkdir_p(File.dirname(full))
   File.write(full, text)
-end
-
-Given(
-  'the job {string} of session {string} is named {string} with color {string}'
-) do |id, session, name, color|
-  dir = File.join(@home, '.claude', 'jobs', id)
-  FileUtils.mkdir_p(dir)
-  row = { 'id' => id, 'sessionId' => session, 'name' => name, 'color' => color }
-  File.write(File.join(dir, 'state.json'), JSON.generate(row))
 end

@@ -1,9 +1,0 @@
-{
-  "silos": {
-    "wren": { "id": "7f1a2b31-0001-4000-8000-000000000001", "emoji": "🪨", "dom": "fig", "type": "idol", "home": "$HOME/fig/.claude/silos/wren" },
-    "fig.wren": { "id": "7f1a2b31-0002-4000-8000-000000000002", "emoji": "🪨", "dom": "fig", "parent": "wren", "home": "$HOME/fig/.claude/silos/wren" }
-  },
-  "doms": {
-    "fig": { "label": "$HOME/dom/fig  🔴", "path": "$HOME/fig" }
-  }
-}

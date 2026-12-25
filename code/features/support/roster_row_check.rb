@@ -2,7 +2,6 @@ require 'json'
 
 module RosterRowCheck
   ROSTER = '.claude/dude/roster.json'.freeze
-  OLD_ROSTER = 'dude/silos/silo/.claude/skills/silo/silos.json'.freeze
 
   def roster_row_check(name, table, roster = ROSTER)
     dudes = JSON.load_file(File.join(home_path, roster))['silos']

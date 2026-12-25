@@ -46,34 +46,6 @@ def write_security_stub
   File.chmod(0o755, path)
 end
 
-Given('CLAUDE_CODE_AUTO_COMPACT_WINDOW is {int}') do |window|
-  ENV['CLAUDE_CODE_AUTO_COMPACT_WINDOW'] = window.to_s
-end
-
-Given('CLAUDE_CODE_AUTO_COMPACT_WINDOW is not set') do
-  ENV.delete('CLAUDE_CODE_AUTO_COMPACT_WINDOW')
-end
-
-Given('a 1M session with {int} input tokens at {int}% used') do |tokens, pct|
-  @context_percent = pct
-  @session_tokens = {
-    context_window_size: 1_000_000, total_input_tokens: tokens
-  }
-end
-
-Given('the usage call fails') do
-  ENV['CLAUDE_ACTIVITY_URL'] = 'http://127.0.0.1:1/'
-end
-
-Given(
-  'the last good usage was a spend of {float} and a monthly limit of {float}'
-) do |spend, limit|
-  path = File.join(Dir.home, '.claude', '.spend-cache.json')
-  FileUtils.mkdir_p(File.dirname(path))
-  stale = { 'updated_at' => (Time.now - 400).iso8601, 'spend' => spend }
-  File.write(path, JSON.generate(stale.merge('limit' => limit)))
-end
-
 MODELS_PATTERN = Regexp.new(
   '^(\d+) haiku at \$(\d+), (\d+) sonnet at \$(\d+), ' \
   '(\d+) opus at (\d+)\$ requests$'
@@ -112,10 +84,6 @@ Given('the account is {string}') do |email|
   Cuke::StatusLineAccount.write_account(email)
 end
 
-Given('the account is {string} of type {string}') do |email, type|
-  Cuke::StatusLineAccount.write_account(email, type)
-end
-
 Given('the account marks are') do |table|
   Cuke::StatusLineAccount.write_marks(table.rows_hash)
 end
@@ -124,14 +92,6 @@ Then(
   'the {string} mark comes right after the {string} section'
 ) do |mark, section|
   Cuke::StatusLineAccount.mark_after(mark, section)
-end
-
-Then('the status line has no {string}') do |text|
-  Cuke::StatusLineAccount.line_without(text)
-end
-
-Then('the line is the same as with no account') do
-  Cuke::StatusLineAccount.same_as_no_account
 end
 
 Given('a fake token for the usage reply') do
@@ -157,15 +117,4 @@ end
 Then('the status line shows {string}') do |text|
   line = Dude::StatusLine::Format.strip(Cuke::StatusLineAccount.rendered)
   raise "Expected '#{text}' in: #{line}" unless line.include?(text)
-end
-
-Given('the last failed usage call was {int} seconds ago') do |seconds|
-  path = File.join(Dir.home, '.claude', '.spend-cache.json')
-  FileUtils.mkdir_p(File.dirname(path))
-  failed = { 'updated_at' => (Time.now - seconds).iso8601, 'spend' => nil }
-  File.write(path, JSON.generate(failed.merge('limit' => nil)))
-end
-
-Given('the usage call works') do
-  ENV['CLAUDE_ACTIVITY_URL'] = @real_activity
 end
