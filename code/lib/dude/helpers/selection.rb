@@ -37,11 +37,21 @@ module Dude
       end
 
       def all_names(every: false)
-        struck = every || named_struck?
-        names = blocks(struck: struck).flat_map do |_header, pairs|
+        refuse_hidden
+        (listed(every) | (@selector.silos & parked_names)) - hidden
+      end
+
+      def listed(every)
+        blocks(struck: every || named_struck?).flat_map do |_header, pairs|
           pairs.map(&:first)
         end
-        (names | (@selector.silos & parked_names)) - @registry.removed
+      end
+
+      def hidden = Silo::Known.new(@registry).hidden
+
+      def refuse_hidden
+        gone = @selector.silos & hidden
+        abort "no dude named #{gone.first}" if gone.any?
       end
 
       def silo_names(every: false)

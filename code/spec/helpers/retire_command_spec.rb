@@ -33,6 +33,7 @@ describe Dude::Helpers::RetireCommand do
     stub(registry).roster { roster }
     stub(registry).doms { doms }
     stub(registry).retired { retired }
+    stub(registry).removed_rows { {} }
     stub(retired).roster { roster }
     stub(retired).doms { doms }
     stub(Dude::Silo::Roster).new { writer }
@@ -49,6 +50,11 @@ describe Dude::Helpers::RetireCommand do
   describe '#remove' do
     it 'asks for the shown silos only' do
       mock(selection).all_names { names }
+      sut.remove
+    end
+
+    it 'sets aside only the removed dudes that the words name' do
+      mock(Dude::Silo::Aside).takeover(registry, words)
       sut.remove
     end
 
@@ -225,6 +231,11 @@ describe Dude::Helpers::RetireCommand do
       end
 
       it 'restores the names that the retired registry gives' do
+        expect { sut.restore }.to output("back: otter\n").to_stdout
+      end
+
+      it 'sets aside only the removed dudes that the words name' do
+        mock(Dude::Silo::Aside).takeover(registry, words)
         expect { sut.restore }.to output("back: otter\n").to_stdout
       end
     end

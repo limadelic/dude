@@ -2,6 +2,7 @@ require_relative 'command_shapes'
 require_relative 'sentence'
 require_relative 'at_name'
 require_relative 'group_name'
+require_relative 'silo/aside'
 require_relative 'silo/known'
 require_relative 'silo/paint'
 
@@ -45,17 +46,16 @@ module Dude
     end
 
     def named_args(group, word, rest)
-      name = GroupName.new(word == REMOVED ? @registry.removed : pool)
-        .named(@at.strip(group), marked: @at.marked?(group))
+      name = GroupName.new(
+        word == REMOVED ? Silo::Aside.names(@registry) : pool
+      ).named(@at.strip(group), marked: @at.marked?(group))
       return ['silo', *name.split(' '), word, *rest] if name
       return %w[usage] if group.size > 1 && @at.marked?(group)
 
       @args
     end
 
-    def pool
-      @pool ||= Dude::Silo::Known.new(@registry).names - @registry.removed
-    end
+    def pool = @pool ||= Silo::Known.new(@registry).pool
 
     def command?
       word = @words.first

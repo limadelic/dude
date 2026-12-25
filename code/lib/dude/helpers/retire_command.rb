@@ -1,5 +1,6 @@
 require_relative '../dom/retirement'
 require_relative '../sentence'
+require_relative '../silo/aside'
 require_relative '../silo/park'
 require_relative '../silo/roster'
 require_relative '../silo/start_folder'
@@ -23,6 +24,7 @@ module Dude
       end
 
       def restore
+        Dude::Silo::Aside.takeover(@registry, @words)
         retired = @registry.retired
         targets = pending(retired, every: true)
         unmark_all(targets, retired)
@@ -102,9 +104,20 @@ module Dude
       end
 
       def pending(registry, every: false)
-        names = Selection.new(@words, registry).silo_names(every: every)
+        names = Selection.new(words_for(registry), registry)
+          .silo_names(every: every)
         ordered(names.map { |name| [name, registry.roster[name]] })
           .map { |name, row| [name, row['id'], row] }
+      end
+
+      def words_for(registry)
+        @words.map { |word| set_aside_name(word, registry) || word }
+      end
+
+      def set_aside_name(word, registry)
+        return if registry.roster.key?(word)
+
+        registry.roster.select { |_, row| row['was'] == word }.keys.last
       end
 
       def ordered(pairs)

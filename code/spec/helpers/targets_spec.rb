@@ -34,11 +34,23 @@ describe Dude::Helpers::Targets do
   end
 
   describe '#call' do
+    before { stub(Dude::Silo::Aside).takeover(registry, words) }
+
     it 'gives the name, id and dom of a silo with a roster row' do
       expect(sut.call).to eq(
         [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')]
       )
       expect(calls).to eq([[:rows]])
+    end
+
+    it 'sets aside the removed dudes that the words name before it picks' do
+      mock(Dude::Silo::Aside).takeover(registry, words)
+      sut.call
+    end
+
+    it 'sets nothing aside when takeover is off' do
+      dont_allow(Dude::Silo::Aside).takeover
+      described_class.new(words, registry, takeover: false).call
     end
 
     context 'when the silo of a roster row went on in a new session' do

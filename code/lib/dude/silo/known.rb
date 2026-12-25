@@ -1,4 +1,5 @@
 require_relative 'parked'
+require_relative 'aside'
 require_relative '../loops/agents'
 
 module Dude
@@ -9,13 +10,25 @@ module Dude
       end
 
       def names
-        (live - @registry.removed) | @registry.known | Parked.new.read.keys
+        live | @registry.known | Parked.new.read.keys
       end
 
-      private
+      def pool
+        names - hidden
+      end
+
+      def hidden
+        @registry.removed.reject do |name|
+          Aside.held?(agents, name, @registry.removed_rows.dig(name, 'id'))
+        end
+      end
 
       def live
-        Dude::Loops::Agents.new.rows('--all').filter_map { |row| row['name'] }
+        agents.filter_map { |row| row['name'] }
+      end
+
+      def agents
+        @agents ||= Dude::Loops::Agents.new.rows('--all')
       end
     end
   end

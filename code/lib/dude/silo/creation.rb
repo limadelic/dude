@@ -1,6 +1,7 @@
 require_relative '../name'
 require_relative 'home'
 require_relative 'name_taken'
+require_relative 'aside'
 require_relative 'paint'
 require_relative 'roster'
 require_relative 'start'
@@ -25,6 +26,7 @@ module Dude
         @name ||= free_name
         return failed("#{@name} is there already") if taken?(@name)
 
+        Aside.new(@name, @registry).call if removed?(@name)
         attempt { make }
       end
 
@@ -39,9 +41,15 @@ module Dude
       end
 
       def taken?(name)
+        return held?(name) if removed?(name)
+
         NameTaken.new(name, @registry, rows).call ||
           File.exist?(home_of(name).path)
       end
+
+      def held?(name) = Aside.taken?(name, @registry, rows, home_of(name))
+
+      def removed?(name) = @registry.removed.include?(name)
 
       def attempt
         yield

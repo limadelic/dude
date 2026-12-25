@@ -1,6 +1,7 @@
 require_relative '../dom/assignment'
 require_relative '../dom/store'
 require_relative '../loops/agents'
+require_relative '../silo/aside'
 require_relative '../silo/parked'
 require_relative 'move_target'
 require_relative 'selection'
@@ -8,12 +9,14 @@ require_relative 'selection'
 module Dude
   module Helpers
     class Targets
-      def initialize(words, registry)
+      def initialize(words, registry, takeover: true)
         @words = words
         @registry = registry
+        @takeover = takeover
       end
 
       def call
+        Dude::Silo::Aside.takeover(@registry, @words) if @takeover
         names = Selection.new(@words, @registry).all_names
         names.each { |name| refuse_many(name) }
         mine, others = names.map { |name| target(name) }

@@ -88,7 +88,7 @@ end
 
 HOME_ROSTERS = %w[
   folders linked stops checked moving retired switched sorting renaming locals
-  roled whoami named byname freenew oldroster bothroster
+  roled whoami named byname freenew oldroster bothroster removedfree wasdup
 ]
 
 Given(/^the dude folder is not there$/) do

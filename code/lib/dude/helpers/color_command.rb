@@ -36,7 +36,9 @@ module Dude
       def outside_session? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
 
       def show_dude
-        silo = Targets.new(['silo', Dude::Name::DEFAULT], @registry).call.first
+        silo = Targets.new(
+          ['silo', Dude::Name::DEFAULT], @registry, takeover: false
+        ).call.first
         abort "no dude named #{Dude::Name::DEFAULT}" unless silo
         job = Dude::Silo::Paint.job_of(silo.id)
         abort "failed: no session: #{silo.name}" unless job

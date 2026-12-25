@@ -383,15 +383,15 @@ describe Dude::Helpers::Selection do
 
       before do
         stub(registry).removed { ['otter'] }
-        stub(agents).rows('--all') { [{ 'name' => 'otter' }] }
+        stub(registry).removed_rows { { 'otter' => { 'id' => 'o' } } }
+        stub(agents).rows('--all') do
+          [{ 'name' => 'otter', 'sessionId' => 'x', 'state' => 'idle' }]
+        end
       end
 
-      it 'exits 1 naming the silo as unknown' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("no dude named otter\n").to_stderr
+      it 'keeps the live silo as a name' do
+        stub(silo_list).blocks { [['plum', [['otter', 'x']]]] }
+        expect(sut.all_names).to eq(['otter'])
       end
     end
 
@@ -437,16 +437,21 @@ describe Dude::Helpers::Selection do
       end
 
       context 'when the parked silo is removed' do
-        before { stub(registry).removed { ['otter'] } }
+        before do
+          stub(registry).removed { ['otter'] }
+          stub(registry).removed_rows { { 'otter' => { 'id' => 'o' } } }
+        end
 
-        it 'leaves the parked silo out of the set' do
+        it 'names it as no dude, as for a name not known' do
           stub(silo_list).blocks { [] }
-          expect(sut.all_names).to eq([])
+          expect { sut.all_names }
+            .to output("no dude named otter\n").to_stderr
+            .and raise_error(SystemExit)
         end
 
         it 'leaves the removed silo out of all names' do
           stub(silo_list).blocks { [['plum', [['otter', 'x']]]] }
-          expect(sut.all_names).to eq([])
+          expect { sut.all_names }.to raise_error(SystemExit)
         end
       end
     end

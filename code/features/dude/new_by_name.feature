@@ -191,8 +191,6 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | sentence                 | name    |
       | new otter                | otter   |
       | new solo otter dom elm   | otter   |
-      | new gull                 | gull    |
-      | new solo gull dom elm    | gull    |
       | new swift                | swift   |
       | new solo swift dom elm   | swift   |
       | new kestrel              | kestrel |
@@ -209,3 +207,11 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | home | $HOME/fig/.claude/dudes/robin |
     * these claude calls were made
       | --bg --name robin --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/fig/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/fig/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
+
+  Scenario: A removed dude with a dom and a home is made new, and the old home moves under the next number
+    Given the home file "elm/.claude/silos/gull/CLAUDE.md" says "You are gull."
+    * > dude new solo gull dom elm
+      | gull is gull1 now |
+      | made: gull |
+      | exit 0 |
+    * the home file "elm/.claude/silos/gull1/CLAUDE.md" reads "You are gull."

@@ -31,7 +31,17 @@ module Dude
       end
 
       def restore(group, name)
-        write(group, [name]) { |data| data[group][name].delete('removed') }
+        write(group, [name]) do |data|
+          data[group][name].delete('removed')
+          data[group][name].delete('was')
+        end
+      end
+
+      def mark_was(name, was)
+        write('silos', [name]) do |data|
+          row = data['silos'].delete(name)
+          data['silos'][name] = row.merge('was' => was)
+        end
       end
 
       def move(group, name, dom)

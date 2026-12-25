@@ -9,13 +9,17 @@ describe Dude::SwitchName do
     }
   end
 
-  let(:registry) { double(roster: roster, removed: removed.keys, known: []) }
+  let(:registry) do
+    double(
+      roster: roster, removed: removed.keys, removed_rows: removed, known: []
+    )
+  end
   let(:removed) { {} }
   let(:commands) { %w[abide yolo tell] }
 
   before do
     allow(Dude::Silo::Known).to receive(:new) do
-      double(names: roster.keys)
+      double(names: roster.keys, pool: roster.keys)
     end
   end
 

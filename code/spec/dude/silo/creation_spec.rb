@@ -35,6 +35,7 @@ describe Dude::Silo::Creation do
   before do
     stub(registry).roster { roster }
     stub(registry).removed { removed }
+    stub(registry).removed_rows { {} }
     stub(Dude::Loops::Agents).new { agents }
     stub(Dude::Silo::Parked).new { parked }
     stub(parked).read { {} }
@@ -388,8 +389,42 @@ describe Dude::Silo::Creation do
 
     context 'when a removed silo has the name and no home folder' do
       let(:removed) { ['robin'] }
+      let(:aside) { Object.new }
+
+      before { stub(Dude::Silo::Aside).new('robin', registry) { aside } }
+
+      it 'sets the removed silo aside first' do
+        mock(aside).call
+        sut.call
+      end
+    end
+
+    context 'when a removed silo has the name and another folder' do
+      let(:old_home) { "#{folder}/robin-old" }
+      let(:removed) { ['robin'] }
+      let(:home_exists) { true }
+
+      before do
+        stub(registry).removed_rows { { 'robin' => { 'home' => old_home } } }
+      end
 
       it_behaves_like 'a name that is there'
+    end
+
+    context 'when a removed silo has the name and its own folder' do
+      let(:removed) { ['robin'] }
+      let(:home_exists) { true }
+      let(:aside) { Object.new }
+
+      before do
+        stub(registry).removed_rows { { 'robin' => { 'home' => home_path } } }
+        stub(Dude::Silo::Aside).new('robin', registry) { aside }
+      end
+
+      it 'sets the removed silo aside' do
+        mock(aside).call
+        sut.call
+      end
     end
   end
 end

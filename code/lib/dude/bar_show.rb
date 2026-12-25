@@ -50,7 +50,7 @@ module Dude
 
     def dude_id
       targets = Helpers::Targets.new(
-        ['silo', Name::DEFAULT], Helpers.registry
+        ['silo', Name::DEFAULT], Helpers.registry, takeover: false
       )
       targets.call.first&.id
     end
