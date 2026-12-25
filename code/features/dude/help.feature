@@ -40,7 +40,7 @@ Feature: Help shows the commands and the words of a sentence
       | on    | Bring a dude back with his session     |
       | off   | Stop a dude and keep his session       |
       | sort  | Sort the dudes of a dom, the don first |
-      | eli   | Lint the locals of the dudes           |
+      | eli   | Lint the rules of the dudes            |
       | rm    | Take a dude out                        |
       | -rm   | Bring back a dude that rm took out     |
       | color | Show or set the color of a dude        |
@@ -48,7 +48,7 @@ Feature: Help shows the commands and the words of a sentence
       | new   | Make a dude, a fork or a dom           |
       | role  | Print the role line of idols and cores |
       | gig   | Print the gig line of solos            |
-      | cat   | Print the local of this session        |
+      | cat   | Print your local, or each CLAUDE.md    |
       | riley | Print the riley of a dude              |
       | todo  | Print the todos of a dude              |
       | rules | Print the rules of a dude              |
