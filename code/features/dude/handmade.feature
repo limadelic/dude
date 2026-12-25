@@ -51,6 +51,35 @@ Feature: A session made by hand is a dude in each command
       | rm 7f1a2b60 |
       | --bg --name dude --resume 7f1a2b60-3000-4000-8000-000000003000 |
 
+  Scenario: Bare off stops only the dude with the default name
+    * > dude off
+      | off: dude |
+      | exit 0 |
+    * these claude calls were made
+      | stop 7f1a2b60 |
+      | rm 7f1a2b60 |
+    * > dude dude.code on
+      | dude.code is on already |
+      | exit 0 |
+
+  Scenario: Bare on starts only the dude with the default name
+    * > dude dude dude.code off
+      | off: dude |
+      | off: dude.code |
+      | exit 0 |
+    * > dude on
+      | on: dude |
+      | exit 0 |
+    * these claude calls were made
+      | stop 7f1a2b60 |
+      | rm 7f1a2b60 |
+      | stop 7f1a2b61 |
+      | rm 7f1a2b61 |
+      | --bg --name dude --resume 7f1a2b60-3000-4000-8000-000000003000 |
+    * > dude dude.code off
+      | dude.code is off already |
+      | exit 0 |
+
   Scenario: Mv renames a session made by hand, with no home folder
     * > dude dude mv hello
       | dude is hello now |

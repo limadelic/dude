@@ -225,21 +225,33 @@ Feature: On and off start and stop dudes
     * no claude call was made
 
     Examples:
-      | words         |
-      | on ls         |
-      | ls on         |
-      | on ls ls      |
-      | on *          |
-      | on *?         |
-      | off ?*        |
-      | ls on *       |
-      | on -forks     |
+      | words     |
+      | on *      |
+      | on *?     |
+      | off ?*    |
+      | on -forks |
+      | off *     |
+      | ls on *   |
+
+  Scenario Outline: Ls only lists, on and off with it print the usage
+    * > dude <words>
+      | Usage: dude FILTERS [COMMAND] |
+      | exit 1 |
+    * no claude call was made
+
+    Examples:
+      | words          |
+      | ls on          |
+      | ls off         |
+      | on ls          |
+      | off ls         |
+      | on ls ls       |
       | on ls -*finch* |
-      | off ls        |
-      | ls off        |
-      | off *         |
-      | off ls -forks |
+      | off ls -forks  |
       | ls -color off  |
+      | ls forks off   |
+      | ls nags off    |
+      | -ls on         |
 
   Scenario: On with no set launches nothing when there is no dude named dude
     * > dude on

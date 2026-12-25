@@ -16,7 +16,7 @@ module Dude
       end
 
       def call
-        return usage if list_only_elsewhere? || unknown?
+        return usage if list_only_elsewhere? || ls_switch? || unknown?
 
         run
       rescue Dude::Dom::Unknown => e
@@ -30,6 +30,11 @@ module Dude
       def run
         words = Dude::DefaultName.words(@sentence, @words)
         Commands::COMMANDS[@sentence.command].new(words, @registry).call
+      end
+
+      def ls_switch?
+        %w[on off].include?(@sentence.command) &&
+          @sentence.terms.any? { |term| term.kind == 'ls' }
       end
 
       def list_only_elsewhere?

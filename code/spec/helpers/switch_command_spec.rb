@@ -43,7 +43,7 @@ describe Dude::Helpers::SwitchCommand do
   end
 
   context 'when the set is everybody' do
-    let(:words) { %w[ls off] }
+    let(:words) { %w[* off] }
 
     it 'refuses off and stops nothing' do
       expect { sut.off }.to raise_error(SystemExit)
