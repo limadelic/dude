@@ -77,6 +77,15 @@ describe Dude::Minion do
     quiet(main('sid-dune-sage'), 'dude')
   end
 
+  it 'is quiet for a Bash call of a sub of the dude' do
+    quiet(
+      JSON.generate(
+        'session_id' => 'sid-dune-sage', 'agent_id' => 'a1',
+        'tool_name' => 'Bash', 'tool_input' => {}
+      )
+    )
+  end
+
   it 'is quiet when there is no name' do
     quiet(main('sid-nope'), nil)
   end
@@ -156,6 +165,16 @@ describe Dude::Minion do
 
     it 'cannot edit with no path' do
       denied(nil)
+    end
+
+    it 'cannot run Bash with its own local as a file' do
+      text = JSON.generate(
+        'session_id' => 'sid-dune-sage', 'tool_name' => 'Bash',
+        'tool_input' => { 'file_path' => @own }
+      )
+      stub(STDIN).read { text }
+      expect { described_class.new('dune.sage', @claude).run }
+        .to output(/deny/).to_stdout
     end
 
     it 'cannot edit when it has no local' do

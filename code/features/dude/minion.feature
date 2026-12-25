@@ -3,7 +3,9 @@ Feature: Minion denies the main session of a dude legwork
   @roster:stops
   Scenario Outline: The main session of a dude is denied its <tool> call
     * > dude minion dune.sage
-      | "permissionDecision":"deny" |
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      """
 
     @hook:bash
     Examples:
@@ -24,6 +26,7 @@ Feature: Minion denies the main session of a dude legwork
   Scenario: The dude itself is denied its Bash call
     * > dude minion dude
       | "permissionDecision":"deny" |
+      | "permissionDecisionReason":"send the minion" |
 
   @roster:stops @hook:bash_of_a_sub
   Scenario: A sub of a dude can do the work
@@ -69,6 +72,7 @@ Feature: Minion denies the main session of a dude legwork
   Scenario Outline: The main session of a dude is denied <case>
     * > dude minion dune.sage
       | "permissionDecision":"deny" |
+      | "permissionDecisionReason":"send the minion" |
 
     @hook:another_file
     Examples:

@@ -18,6 +18,9 @@ describe Dude::Hooks do
   let(:wide) { { 'matcher' => 'auto|manual', 'hooks' => [recap] } }
   let(:recap) { { 'type' => 'command', 'command' => "#{bin} recap" } }
   let(:ours_recap) { { 'type' => 'command', 'command' => "#{bin} recap" } }
+  let(:ours_minion) do
+    { 'type' => 'command', 'command' => "#{bin} minion dude" }
+  end
 
   def settings(data)
     File.write(path, JSON.generate(data))
@@ -40,8 +43,12 @@ describe Dude::Hooks do
     expect { sut.run(%w[on]) }.to output("hooks are on\n").to_stdout
     expect(read_settings['hooks'].keys)
       .to eq(%w[PreToolUse PreCompact SessionStart])
+    expect(read_settings.dig('hooks', 'PreToolUse'))
+      .to eq([{ 'matcher' => 'Bash|Edit|Write', 'hooks' => [ours_minion] }])
     expect(read_settings.dig('hooks', 'PreCompact'))
       .to eq([{ 'hooks' => [ours_recap] }])
+    expect(read_settings.dig('hooks', 'SessionStart'))
+      .to eq([{ 'matcher' => 'compact', 'hooks' => [ours_recap] }])
   end
 
   it 'says on already and changes no file the second time' do
@@ -77,11 +84,14 @@ describe Dude::Hooks do
   end
 
   it 'keeps the user hook on the same event and adds ours after it' do
-    settings('hooks' => { 'PreCompact' => [{ 'hooks' => [mine] }] })
-    sut.run(%w[on])
-    groups = read_settings.dig('hooks', 'PreCompact')
-    expect(groups.first).to eq('hooks' => [mine])
-    expect(groups.size).to eq(2)
+    %w[PreToolUse PreCompact SessionStart].each do |event|
+      settings('hooks' => { event => [{ 'hooks' => [mine] }] })
+      sut.run(%w[on])
+      groups = read_settings.dig('hooks', event)
+      expect(groups.first).to eq('hooks' => [mine])
+      expect(groups.size).to eq(2)
+      sut.run(%w[off])
+    end
   end
 
   it 'adds no second recap on an event with a wider matcher' do
