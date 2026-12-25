@@ -30,39 +30,90 @@ describe Dude::Yolo do
     end
   end
 
+  def flag_in(env)
+    env.fetch('DUDE_RESTART')
+  end
+
+  def leave_flag(env)
+    File.write(flag_in(env), '')
+    true
+  end
+
   describe '#run' do
     it 'runs claude agents with the skip flag' do
-      mock(sut).system(
-        'claude', 'agents', '--dangerously-skip-permissions'
-      ) { true }
+      mock(sut).system(anything, *agents) { true }
       sut.run
     end
 
     it 'passes the args after the skip flag' do
-      mock(sut).system(
-        'claude', 'agents', '--dangerously-skip-permissions', '--model', 'opus'
-      ) { true }
+      mock(sut).system(anything, *agents, '--model', 'opus') { true }
       sut.run('--model', 'opus')
     end
 
-    it 'resumes without args when a restart file is there' do
-      File.write('restart', '')
-      mock(sut).system('zsh', '-c', resume) { true }
-      sut.run('--model', 'opus')
-      expect(File.exist?('restart')).to be false
+    it 'gives claude the flag path in DUDE_RESTART, in a folder of its own' do
+      mock(sut).system(anything, *agents) do |env, *|
+        expect(File.basename(flag_in(env))).to eq 'restart'
+        expect(File.directory?(File.dirname(flag_in(env)))).to be true
+        true
+      end
+      sut.run
     end
 
-    it 'resumes again while a resumed run leaves a restart file' do
+    it 'does not set DUDE_RESTART in ENV' do
+      mock(sut).system(anything, *agents) { true }
+      sut.run
+      expect(ENV.key?('DUDE_RESTART')).to be false
+    end
+
+    it 'removes the private folder after the run' do
+      flag = nil
+      mock(sut).system(anything, *agents) do |env, *|
+        flag = flag_in(env)
+        true
+      end
+      sut.run
+      expect(File.exist?(File.dirname(flag))).to be false
+    end
+
+    it 'leaves a restart file in the current folder alone' do
       File.write('restart', '')
-      mock(sut).system('zsh', '-c', resume) { File.write('restart', '') }
-      mock(sut).system('zsh', '-c', resume) { File.write('restart', '') }
-      mock(sut).system('zsh', '-c', resume) { true }
+      mock(sut).system(anything, *agents, '--model', 'opus') { true }
+      sut.run('--model', 'opus')
+      expect(File.exist?('restart')).to be true
+    end
+
+    it 'resumes without args when the flag is left by the first run' do
+      mock(sut).system(anything, *agents) { |env, *| leave_flag(env) }
+      mock(sut).system(anything, 'zsh', '-c', resume) { true }
       sut.run
       expect(File.exist?('restart')).to be false
     end
 
+    it 'resumes again while a resumed run leaves the flag' do
+      mock(sut).system(anything, *agents) { |env, *| leave_flag(env) }
+      mock(sut).system(anything, 'zsh', '-c', resume) do |env, *|
+        leave_flag(env)
+      end
+      mock(sut).system(anything, 'zsh', '-c', resume) do |env, *|
+        leave_flag(env)
+      end
+      mock(sut).system(anything, 'zsh', '-c', resume) { true }
+      sut.run
+    end
+
+    it 'removes the private folder when a resumed run ends' do
+      flag = nil
+      mock(sut).system(anything, *agents) do |env, *|
+        flag = flag_in(env)
+        leave_flag(env)
+      end
+      mock(sut).system(anything, 'zsh', '-c', resume) { true }
+      sut.run
+      expect(File.exist?(File.dirname(flag))).to be false
+    end
+
     it 'prints a line and exits 127 when claude cannot start' do
-      mock(sut).system(*agents) { nil }
+      mock(sut).system(anything, *agents) { nil }
       status = nil
       expect do
         expect { sut.run }.to raise_error(SystemExit) do |error|
@@ -72,8 +123,18 @@ describe Dude::Yolo do
       expect(status).to eq 127
     end
 
+    it 'removes the private folder when claude cannot start' do
+      flag = nil
+      mock(sut).system(anything, *agents) do |env, *|
+        flag = flag_in(env)
+        nil
+      end
+      expect { sut.run }.to raise_error(SystemExit)
+      expect(File.exist?(File.dirname(flag))).to be false
+    end
+
     it 'does not exit when claude runs and fails' do
-      mock(sut).system(*agents) { false }
+      mock(sut).system(anything, *agents) { false }
       expect { sut.run }.not_to raise_error
     end
   end
@@ -83,16 +144,14 @@ describe Dude::Yolo do
 
     it 'unlocks the keychain over ssh, before claude starts' do
       mock(sut).system('security', 'unlock-keychain', keychain) { true }.ordered
-      mock(sut).system(
-        'claude', 'agents', '--dangerously-skip-permissions'
-      ) { true }.ordered
+      mock(sut).system(anything, *agents) { true }.ordered
       sut.run
     end
 
     it 'has KEYCHAIN_UNLOCKED set when the resume run starts over ssh' do
-      File.write('restart', '')
       mock(sut).system('security', 'unlock-keychain', keychain) { true }
-      mock(sut).system('zsh', '-c', resume) do
+      mock(sut).system(anything, *agents) { |env, *| leave_flag(env) }
+      mock(sut).system(anything, 'zsh', '-c', resume) do
         expect(ENV['KEYCHAIN_UNLOCKED']).to eq('true')
         true
       end
@@ -101,9 +160,7 @@ describe Dude::Yolo do
 
     it 'sets KEYCHAIN_UNLOCKED and still starts claude when the unlock fails' do
       mock(sut).system('security', 'unlock-keychain', keychain) { false }
-      mock(sut).system(
-        'claude', 'agents', '--dangerously-skip-permissions'
-      ) { true }
+      mock(sut).system(anything, *agents) { true }
       sut.run
       expect(ENV['KEYCHAIN_UNLOCKED']).to eq('true')
     end
@@ -111,28 +168,28 @@ describe Dude::Yolo do
     it 'does not unlock without ssh' do
       ENV.delete('SSH_CONNECTION')
       dont_allow(sut).system('security', anything, anything)
-      stub(sut).system(*agents) { true }
+      stub(sut).system(anything, *agents) { true }
       sut.run
     end
 
     it 'does not unlock when SSH_CONNECTION is empty' do
       ENV['SSH_CONNECTION'] = ''
       dont_allow(sut).system('security', anything, anything)
-      stub(sut).system(*agents) { true }
+      stub(sut).system(anything, *agents) { true }
       sut.run
     end
 
     it 'does not unlock when KEYCHAIN_UNLOCKED is set' do
       ENV['KEYCHAIN_UNLOCKED'] = 'true'
       dont_allow(sut).system('security', anything, anything)
-      stub(sut).system(*agents) { true }
+      stub(sut).system(anything, *agents) { true }
       sut.run
     end
 
     it 'unlocks when KEYCHAIN_UNLOCKED is empty' do
       ENV['KEYCHAIN_UNLOCKED'] = ''
       mock(sut).system('security', 'unlock-keychain', keychain) { true }
-      stub(sut).system(*agents) { true }
+      stub(sut).system(anything, *agents) { true }
       sut.run
     end
   end

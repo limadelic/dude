@@ -63,13 +63,13 @@ Feature: Yolo opens the agent view with no permission prompts
       | yolo | Agent view with no permission prompts |
       | exit 0 |  |
 
-  Scenario: A restart file runs only the restart run, without args
+  Scenario: A restart file in the folder is not read, changed or deleted
     Given in the folder "work"
     * the file "restart" is in the folder
     * > dude yolo --model opus
     * these claude calls were made
-      | --dangerously-skip-permissions -c u have been restarted continue if needed |
-    * the file "restart" is not in the folder
+      | agents --dangerously-skip-permissions --model opus |
+    * the file "restart" is still in the folder
     * the exit is 0
 
   Scenario: A restart file left by the first run starts a second run, then it stops

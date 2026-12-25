@@ -296,6 +296,11 @@ Given(/^the file "([^"]+)" is in the folder$/) do |name|
   File.write(File.join(@folder, name), '')
 end
 
+Then(/^the file "([^"]+)" is still in the folder$/) do |name|
+  path = File.join(@folder, name)
+  raise "Expected #{name} in #{@folder}" unless File.exist?(path)
+end
+
 Then(/^the file "([^"]+)" is not in the folder$/) do |name|
   raise 'no folder: refusing to look outside the made-up home' unless @folder
 

@@ -1,12 +1,19 @@
+require 'tmpdir'
+
 module Dude
   class Yolo
     def run(*args)
       unlock
-      restart? ? resume : agents(*args)
-      resume while restart?
+      Dir.mktmpdir('dude') { |dir| start(File.join(dir, 'restart'), *args) }
     end
 
     private
+
+    def start(flag, *args)
+      @flag = flag
+      agents(*args)
+      resume while restart?
+    end
 
     def unlock
       return if ENV['SSH_CONNECTION'].to_s.empty?
@@ -22,6 +29,7 @@ module Dude
 
     def agents(*args)
       started = system(
+        { 'DUDE_RESTART' => @flag },
         'claude', 'agents', '--dangerously-skip-permissions', *args
       )
       missing_claude if started.nil?
@@ -33,12 +41,13 @@ module Dude
     end
 
     def restart?
-      File.file?('restart')
+      File.file?(@flag)
     end
 
     def resume
-      File.delete('restart')
+      File.delete(@flag)
       system(
+        { 'DUDE_RESTART' => @flag },
         'zsh', '-c',
         'source ~/.zshrc; claude --dangerously-skip-permissions ' \
         '-c "u have been restarted continue if needed"'
