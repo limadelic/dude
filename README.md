@@ -47,7 +47,7 @@ With no name, a command is about the dude called `dude`. For another one, say th
 
 ## Read the guide
 
-[The Dude's Guide to Extreme Vibe Coding](https://limadelic.github.io/xvcd/guide/) starts here and goes on from there.
+[The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/) starts here and goes on from there.
 
 ## Leave
 

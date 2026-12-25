@@ -3,7 +3,7 @@ Gem::Specification.new do |s|
   s.version     = '0.2.6'
   s.summary     = 'The Dude abides'
   s.authors     = ['limadelic']
-  s.homepage    = 'https://limadelic.github.io/xvcd/guide/'
+  s.homepage    = 'https://xvcd.org/'
   s.files       = Dir.glob(
     %w[
       lib/rubygems_plugin.rb lib/dude.rb lib/dude/**/*.rb bin/dude

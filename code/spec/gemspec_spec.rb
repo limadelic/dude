@@ -11,7 +11,7 @@ RSpec.describe 'duder.gemspec' do
   end
 
   it 'links to the guide and to its source' do
-    expect(sut.homepage).to eq 'https://limadelic.github.io/xvcd/guide/'
+    expect(sut.homepage).to eq 'https://xvcd.org/'
     expect(sut.metadata['source_code_uri'])
       .to eq 'https://github.com/limadelic/dude'
   end
