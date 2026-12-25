@@ -14,9 +14,14 @@ Feature: Ls lists the dudes, with their filters
       | 0 dudes |
 
   @roster:finches
-  Scenario: An unknown name fails as too wide
+  Scenario: Silos is no command now and gives the usage
+    * > dude silos
+      | Usage: dude FILTERS [COMMAND] |
+
+  @roster:finches
+  Scenario: A name that is no dude is refused
     * > dude ls gecko
-      | failed: set too wide |
+      | no dude named gecko |
 
   @roster:finches
   Scenario: Rename of two dudes fails and counts dudes
