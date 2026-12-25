@@ -261,6 +261,7 @@ describe Dude::Helpers::RetireCommand do
       before do
         stub(Dude::Dudes::Wake).new('otter', 'o1', '/fixture/plum') { wake }
         mock(wake).call { false }
+        dont_allow(Dude::Dudes::Claude).run
       end
 
       it 'wakes it through Wake only, never from the parked row' do
@@ -340,6 +341,12 @@ describe Dude::Helpers::RetireCommand do
           end
         end.to output("failed: no session: otter\n").to_stdout
         expect(calls).to eq([[:mark, 'otter']])
+      end
+
+      it 'starts, stops and removes no claude' do
+        dont_allow(Dude::Dudes::Claude).run
+        dont_allow(Dude::Dudes::Claude).start
+        expect { sut.restore }.to raise_error(SystemExit)
       end
     end
 

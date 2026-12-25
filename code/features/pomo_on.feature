@@ -2,7 +2,7 @@
 Feature: Pomo on
 
   @pomo:none
-  Scenario: On starts a work phase and returns at once
+  Scenario: On starts a work phase
     * > dude pomo on
       | pomo started: 25 min (work) |
     * > dude pomo

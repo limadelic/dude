@@ -40,6 +40,8 @@ Feature: Rm takes dudes out, and -rm brings them back
       | removed: otter |
     * > dude otter -rm
       | failed: otter: not live after 60 s, state no job |
+    * > dude ls otter
+      | otter |
 
   @roster:busy
   Scenario: Rm does not take out a busy dude
@@ -63,7 +65,13 @@ Feature: Rm takes dudes out, and -rm brings them back
       removed: heron ⑂ mist
       """
     * > dude dom plum
-      | heron |
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        otter
+      """
 
   Scenario: Rm after a dom shows the dudes of that dom struck
     * > dude dom elm rm
@@ -116,6 +124,8 @@ Feature: Rm takes dudes out, and -rm brings them back
   Scenario Outline: Rm refuses a set that is everybody and takes nothing out
     * > dude <words>
       | failed: set too wide |
+    * > dude ls otter
+      | otter |
 
     Examples:
       | words          |

@@ -28,6 +28,7 @@ describe Dude::Helpers::RmCommand do
 
       it 'refuses it and takes nothing out' do
         dont_allow(retire).remove
+        dont_allow(Dude::Dudes::Claude).run
         expect { sut.call }.to raise_error(SystemExit)
       end
     end
