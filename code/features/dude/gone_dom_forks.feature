@@ -1,7 +1,7 @@
 @roster:painted
-Feature: A removed dom takes its forks out of the lists, and -rm brings them back
+Feature: A removed dom shows its forks struck, and -rm brings them back
 
-  Scenario: The forks of a removed dom are in no list, and come back with the dom
+  Scenario: A removed dom keeps its forks in the list
     * > dude dom plum rm
     * > dude forks
       """

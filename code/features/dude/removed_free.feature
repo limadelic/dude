@@ -21,6 +21,14 @@ Feature: The name of a removed dude is free, and the removed dude comes back
     * > dude -rm dude
       | back: dude1 |
 
+  Scenario: A fork of a removed dude moves to dude1
+    * > dude rm dude
+      | removed: dude |
+    * > dude new
+      | made: dude |
+    * > dude forks
+      | dude1 ⑂ feat |
+
   @roster:removedlive
   Scenario: A live session renamed to dude takes the name
     * > dude -rm dude
