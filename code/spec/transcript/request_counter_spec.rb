@@ -1,187 +1,183 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/request_counter'
+require 'fileutils'
+require 'tmpdir'
 
 describe Dude::Transcript::RequestCounter do
-  include RR::DSL
-
+  let(:dir) { Dir.mktmpdir('requests') }
+  let(:path) { File.join(dir, 'session.jsonl') }
+  let(:sub_dir) { File.join(dir, 'session', 'subagents') }
   let(:sut) { described_class.new }
 
-  describe '#count' do
-    it 'returns empty hash when file does not exist' do
-      stub(File).exist? { false }
+  def request(model, id)
+    "#{JSON.generate(message: { model: model, id: id })}\n"
+  end
 
-      result = sut.count('/nonexistent/path.jsonl')
+  def opus(id) = request('claude-opus-5', id)
 
-      expect(result).to eq({})
-    end
+  def write_log(*lines) = File.write(path, lines.join)
 
-    it 'returns empty hash when file is a directory' do
-      stub(File).exist? { true }
-      stub(File).read { raise Errno::EISDIR }
+  def append_log(*lines) = File.write(path, lines.join, mode: 'a')
 
-      result = sut.count('/tmp')
+  def write_agent(name, *lines)
+    FileUtils.mkdir_p(sub_dir)
+    File.write(File.join(sub_dir, name), lines.join)
+  end
 
-      expect(result).to eq({})
-    end
+  def counts_of(state) = state['counts']
 
-    it 'returns empty hash when file is not readable' do
-      stub(File).exist? { true }
-      stub(File).read { raise Errno::EACCES }
+  def offset_of(state) = state['files'][path]['offset']
 
-      result = sut.count('/unreadable/path.jsonl')
+  it 'counts every request of a new log' do
+    write_log(opus('msg-1'), request('claude-haiku-4-5-20251001', 'msg-2'))
 
-      expect(result).to eq({})
-    end
+    expect(counts_of(sut.advance(path, {}))).to eq('opus' => 1, 'haiku' => 1)
+  end
 
-    it 'counts a single assistant request' do
-      content = '{"message":{"model":"claude-opus-5","id":"msg-1"}}'
-      stub(File).exist? { true }
-      stub(File).read { content }
+  it 'counts the four model families' do
+    write_log(
+      opus('msg-1'), request('claude-sonnet-5', 'msg-2'),
+      request('claude-fable-5', 'msg-3'), request('claude-haiku-4-5', 'msg-4')
+    )
 
-      result = sut.count('/path/transcript.jsonl')
+    expect(counts_of(sut.advance(path, {}))).to eq(
+      'opus' => 1, 'sonnet' => 1, 'fable' => 1, 'haiku' => 1
+    )
+  end
 
-      expect(result).to eq({ 'opus' => 1 })
-    end
+  it 'saves the offset after the last whole line' do
+    write_log(opus('msg-1'))
 
-    it 'counts multiple assistant requests' do
-      content = [
-        '{"message":{"model":"claude-opus-5","id":"msg-1"}}',
-        '{"message":{"model":"claude-haiku-4-5-20251001","id":"msg-2"}}'
-      ].join("\n")
-      stub(File).exist? { true }
-      stub(File).read { content }
+    expect(offset_of(sut.advance(path, {}))).to eq(File.size(path))
+  end
 
-      result = sut.count('/path/transcript.jsonl')
+  it 'counts only the lines after the saved offset' do
+    write_log(opus('msg-1'))
+    state = sut.advance(path, {})
+    append_log(request('claude-sonnet-5', 'msg-2'))
 
-      expect(result).to eq({ 'opus' => 1, 'haiku' => 1 })
-    end
+    expect(counts_of(sut.advance(path, state))).to eq(
+      'opus' => 1, 'sonnet' => 1
+    )
+  end
 
-    it 'deduplicates by message id' do
-      content = [
-        '{"message":{"model":"claude-opus-5","id":"msg-1"}}',
-        '{"message":{"model":"claude-opus-5","id":"msg-1"}}',
-        '{"message":{"model":"claude-opus-5","id":"msg-1"}}'
-      ].join("\n")
-      stub(File).exist? { true }
-      stub(File).read { content }
+  it 'does not read the bytes before the saved offset again' do
+    write_log(opus('msg-1'))
+    state = sut.advance(path, {})
+    size = File.size(path)
+    File.binwrite(path, "#{'x' * (size - 1)}\n")
 
-      result = sut.count('/path/transcript.jsonl')
+    expect(counts_of(sut.advance(path, state))).to eq('opus' => 1)
+  end
 
-      expect(result).to eq({ 'opus' => 1 })
-    end
+  it 'counts a half last line only when it is whole' do
+    second = request('claude-haiku-4-5', 'msg-2')
+    write_log(opus('msg-1'), second[0...10])
+    state = sut.advance(path, {})
 
-    it 'extracts model family from model name' do
-      content = [
-        '{"message":{"model":"claude-sonnet-5","id":"msg-1"}}',
-        '{"message":{"model":"claude-fable-5","id":"msg-2"}}'
-      ].join("\n")
-      stub(File).exist? { true }
-      stub(File).read { content }
+    expect(counts_of(state)).to eq('opus' => 1)
 
-      result = sut.count('/path/transcript.jsonl')
+    append_log(second[10..])
 
-      expect(result).to eq({ 'sonnet' => 1, 'fable' => 1 })
-    end
+    expect(counts_of(sut.advance(path, state))).to eq('opus' => 1, 'haiku' => 1)
+  end
 
-    it 'ignores non-assistant lines' do
-      content = [
-        '{"type":"user","text":"hello"}',
-        '{"message":{"model":"claude-opus-5","id":"msg-1"}}'
-      ].join("\n")
-      stub(File).exist? { true }
-      stub(File).read { content }
+  it 'does not count a message id twice when a later line repeats it' do
+    write_log(opus('msg-1'))
+    state = sut.advance(path, {})
+    append_log(opus('msg-1'), opus('msg-1'))
 
-      result = sut.count('/path/transcript.jsonl')
+    expect(counts_of(sut.advance(path, state))).to eq('opus' => 1)
+  end
 
-      expect(result).to eq({ 'opus' => 1 })
-    end
+  it 'remembers the last 16 message ids of a log' do
+    write_log(*(1..17).map { opus("msg-#{_1}") })
+    state = sut.advance(path, {})
+    append_log(opus('msg-17'))
 
-    it 'ignores entries without model' do
-      content = [
-        '{"message":{"id":"msg-1"}}',
-        '{"message":{"model":"claude-opus-5","id":"msg-2"}}'
-      ].join("\n")
-      stub(File).exist? { true }
-      stub(File).read { content }
+    expect(counts_of(sut.advance(path, state))).to eq('opus' => 17)
+  end
 
-      result = sut.count('/path/transcript.jsonl')
+  it 'counts from the start when the log is shorter than the saved offset' do
+    write_log(opus('msg-1'), opus('msg-2'))
+    state = sut.advance(path, {})
+    write_log(request('claude-haiku-4-5', 'msg-3'))
 
-      expect(result).to eq({ 'opus' => 1 })
-    end
+    expect(counts_of(sut.advance(path, state))).to eq('haiku' => 1)
+  end
 
-    it 'ignores malformed JSON lines' do
-      content = [
-        'not json',
-        '{"message":{"model":"claude-opus-5","id":"msg-1"}}'
-      ].join("\n")
-      stub(File).exist? { true }
-      stub(File).read { content }
+  it 'counts from the start when the saved state is broken' do
+    write_log(opus('msg-1'))
+    bad = { 'offset' => 'x', 'ids' => 'no', 'counts' => [] }
+    state = { 'files' => { path => bad } }
 
-      result = sut.count('/path/transcript.jsonl')
+    expect(counts_of(sut.advance(path, state))).to eq('opus' => 1)
+  end
 
-      expect(result).to eq({ 'opus' => 1 })
-    end
+  it 'counts from the start when the saved state is not a hash' do
+    write_log(opus('msg-1'))
 
-    it 'counts all four model families' do
-      content = [
-        '{"message":{"model":"claude-opus-5","id":"msg-1"}}',
-        '{"message":{"model":"claude-opus-5","id":"msg-2"}}',
-        '{"message":{"model":"claude-haiku-4-5-20251001","id":"msg-3"}}',
-        '{"message":{"model":"claude-sonnet-5","id":"msg-4"}}',
-        '{"message":{"model":"claude-fable-5","id":"msg-5"}}'
-      ].join("\n")
-      stub(File).exist? { true }
-      stub(File).read { content }
+    expect(counts_of(sut.advance(path, 'broken'))).to eq('opus' => 1)
+  end
 
-      result = sut.count('/path/transcript.jsonl')
+  it 'skips lines that are not a request' do
+    write_log(
+      "not json\n", "[1]\n", "\"text\"\n", "{\"message\":\"x\"}\n",
+      "{\"message\":{\"id\":\"msg-0\"}}\n",
+      "{\"message\":{\"model\":\"claude-opus-5\"}}\n", opus('msg-1')
+    )
 
-      expect(result).to eq(
-        {
-          'opus' => 2, 'haiku' => 1, 'sonnet' => 1,
-          'fable' => 1
-        }
-      )
-    end
+    expect(counts_of(sut.advance(path, {}))).to eq('opus' => 1)
+  end
 
-    it 'ignores entries with missing id' do
-      content = [
-        '{"message":{"model":"claude-opus-5"}}',
-        '{"message":{"model":"claude-opus-5","id":"msg-1"}}'
-      ].join("\n")
-      stub(File).exist? { true }
-      stub(File).read { content }
+  it 'counts nothing for a missing log' do
+    expect(sut.advance(File.join(dir, 'none.jsonl'), {})).to eq(
+      'files' => {}, 'counts' => {}
+    )
+  end
 
-      result = sut.count('/path/transcript.jsonl')
+  it 'counts nothing without a log path' do
+    expect(counts_of(sut.advance(nil, {}))).to eq({})
+  end
 
-      expect(result).to eq({ 'opus' => 1 })
-    end
+  it 'counts the subagent logs from their start' do
+    write_log(opus('msg-1'))
+    state = sut.advance(path, {})
+    write_agent('agent-1.jsonl', request('claude-haiku-4-5', 'msg-2'))
 
-    it 'includes counts from subagent files' do
-      main_content = '{"message":{"model":"claude-opus-5","id":"msg-1"}}'
-      agent_content = (
-        '{"message":{"model":"claude-haiku-4-5-20251001","id":"msg-2"}}'
-      )
+    expect(counts_of(sut.advance(path, state))).to eq('opus' => 1, 'haiku' => 1)
+  end
 
-      stub(File).exist? { true }
-      stub(File).read('/path/transcript.jsonl') { main_content }
-      stub(File).read('/path/subagents/agent-1.jsonl') { agent_content }
-      stub(Dir).exist? { true }
-      stub(Dir).glob { ['/path/subagents/agent-1.jsonl'] }
+  it 'counts only the new lines of a subagent log' do
+    write_log(opus('msg-1'))
+    write_agent('agent-1.jsonl', request('claude-haiku-4-5', 'msg-2'))
+    state = sut.advance(path, {})
+    agent = File.join(sub_dir, 'agent-1.jsonl')
+    File.write(agent, request('claude-haiku-4-5', 'msg-3'), mode: 'a')
 
-      result = sut.count('/path/transcript.jsonl')
+    expect(counts_of(sut.advance(path, state))).to eq('opus' => 1, 'haiku' => 2)
+  end
 
-      expect(result).to eq({ 'opus' => 1, 'haiku' => 1 })
-    end
+  it 'drops the counts of a subagent log that is gone' do
+    write_log(opus('msg-1'))
+    write_agent('agent-1.jsonl', request('claude-haiku-4-5', 'msg-2'))
+    state = sut.advance(path, {})
+    File.delete(File.join(sub_dir, 'agent-1.jsonl'))
 
-    it 'handles missing subagents directory' do
-      content = '{"message":{"model":"claude-opus-5","id":"msg-1"}}'
-      stub(File).exist? { true }
-      stub(File).read { content }
-      stub(Dir).exist? { false }
+    expect(counts_of(sut.advance(path, state))).to eq('opus' => 1)
+  end
 
-      result = sut.count('/path/transcript.jsonl')
+  it 'counts the same message id in two files' do
+    write_log(opus('msg-1'))
+    write_agent('agent-1.jsonl', opus('msg-1'))
 
-      expect(result).to eq({ 'opus' => 1 })
-    end
+    expect(counts_of(sut.advance(path, {}))).to eq('opus' => 2)
+  end
+
+  it 'keeps the order of the families as they first appear' do
+    write_log(request('claude-haiku-4-5', 'msg-1'), opus('msg-2'))
+    write_agent('agent-1.jsonl', request('claude-sonnet-5', 'msg-3'))
+
+    expect(counts_of(sut.advance(path, {})).keys).to eq(%w[haiku opus sonnet])
   end
 end

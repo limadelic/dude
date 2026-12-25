@@ -17,11 +17,9 @@ require_relative '../transcript/usage_cache_store'
 module Dude
   module StatusLine
     class SectionBuilder
-      def initialize(session, activity, context_pct, base_pct)
-        @session = session
-        @activity = activity
-        @context_pct = context_pct
-        @base_pct = base_pct
+      def initialize(session, activity, context_pct, base_pct, counts = {})
+        @session, @activity = session, activity
+        @context_pct, @base_pct, @counts = context_pct, base_pct, counts
         @account = Dude::StatusLine::Account.new(session)
       end
 
@@ -56,7 +54,7 @@ module Dude
       end
 
       def models_section
-        Dude::StatusLine::Models.new(@session, activity_data).to_s
+        Dude::StatusLine::Models.new(@session, activity_data, @counts).to_s
       end
 
       def account_section

@@ -34,7 +34,8 @@ module Dude
       abort "no bar yet for #{who}" unless saved
 
       StatusLine::Runner.new(
-        saved['input'], window: saved['window'], log: saved['log']
+        saved['input'], window: saved['window'],
+        log: saved['log'], models: saved['models']
       ).draw(names)
     end
 

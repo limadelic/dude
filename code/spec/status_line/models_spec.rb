@@ -1,6 +1,5 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/models'
-require_relative '../../lib/dude/transcript/request_counter'
 require_relative '../examples/shared'
 
 describe Dude::StatusLine::Models do
@@ -8,8 +7,8 @@ describe Dude::StatusLine::Models do
   include_context 'made-up home'
 
   describe 'to_s' do
-    let :request_counter do
-      Object.new
+    let :counts do
+      {}
     end
 
     let :transcript_path do
@@ -25,12 +24,7 @@ describe Dude::StatusLine::Models do
     end
 
     let :sut do
-      Dude::StatusLine::Models.new(session, {})
-    end
-
-    before do
-      stub(Dude::Transcript::RequestCounter).new { request_counter }
-      stub(request_counter).count(transcript_path) { counts }
+      Dude::StatusLine::Models.new(session, {}, counts)
     end
 
     context 'with usage across multiple models sorted descending' do
@@ -107,16 +101,6 @@ describe Dude::StatusLine::Models do
       end
 
       it 'returns current model emoji' do
-        expect(sut.to_s).to eq('🎭')
-      end
-    end
-
-    context 'when request counter raises error' do
-      before do
-        stub(request_counter).count(transcript_path) { raise StandardError }
-      end
-
-      it 'returns current model emoji without raising' do
         expect(sut.to_s).to eq('🎭')
       end
     end

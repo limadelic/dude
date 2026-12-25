@@ -10,7 +10,7 @@ describe 'Runner spend_section integration' do
 
   before do
     stub(Dude::Pomo::Pomo).new { Object.new }
-    stub(Dude::StatusLine::Models).new(anything, anything) { models_instance }
+    stub(Dude::StatusLine::Models).new(anything, anything, anything) { models_instance }
     stub(models_instance).to_s { '' }
   end
 

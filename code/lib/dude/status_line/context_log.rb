@@ -1,8 +1,11 @@
 require 'json'
+require_relative '../transcript/whole_lines'
 
 module Dude
   module StatusLine
     class ContextLog
+      include Dude::Transcript::WholeLines
+
       COMPACT = '"subtype":"compact_boundary"'
       USAGE = '"usage"'
       CHUNK = 1 << 20
@@ -45,7 +48,9 @@ module Dude
 
       def consume(state, size)
         cur = state.slice('offset', 'tokens', 'mark').merge('path' => @path)
-        each_line(cur['offset'], size) { |line| cur = step(cur, line) }
+        each_whole_line(@path, cur['offset'], size) do |line|
+          cur = step(cur, line)
+        end
         cur
       end
 
@@ -60,7 +65,7 @@ module Dude
       def reset(cur) = cur.merge('tokens' => nil, 'mark' => cur['offset'])
 
       def first_usage(from, size)
-        each_line(from, size) do |line|
+        each_whole_line(@path, from, size) do |line|
           tokens = usage_of(line)
           return tokens if tokens
         end
@@ -75,21 +80,6 @@ module Dude
       def last_newline_end(size)
         newline = rfind("\n", size)
         newline ? newline + 1 : 0
-      end
-
-      def each_line(from, size, &)
-        File.open(@path, 'rb') do |f|
-          f.seek(from)
-          lines(f, size, &)
-        end
-      end
-
-      def lines(file, size)
-        while (line = file.gets) && file.pos <= size
-          break unless line.end_with?("\n")
-
-          yield line.force_encoding(Encoding::UTF_8)
-        end
       end
 
       def rfind(needle, pos)

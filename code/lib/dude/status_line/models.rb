@@ -1,6 +1,5 @@
 require_relative 'format'
 require_relative 'account'
-require_relative '../transcript/request_counter'
 require_relative '../model_families'
 
 module Dude
@@ -8,9 +7,10 @@ module Dude
     class Models
       include Dude::StatusLine::Format
 
-      def initialize(session, activity_data)
+      def initialize(session, activity_data, counts = {})
         @session = session
         @activity_data = activity_data
+        @counts = counts
       end
 
       def to_s
@@ -26,27 +26,15 @@ module Dude
       end
 
       def personal_usage_display
-        counts = load_counts
-        return fallback_emoji if counts.empty?
+        return fallback_emoji if @counts.empty?
 
-        usage_share(counts)
-      end
-
-      def load_counts
-        transcript_path = @session.dig('transcript_path')
-        return {} unless transcript_path
-
-        request_counter.count(transcript_path)
+        usage_share(@counts)
       end
 
       private
 
       def fallback_emoji
         model_emoji(current_model) || ''
-      end
-
-      def request_counter
-        Dude::Transcript::RequestCounter.new
       end
 
       def usage_share(counts)

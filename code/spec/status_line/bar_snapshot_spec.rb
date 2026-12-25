@@ -9,8 +9,15 @@ describe Dude::StatusLine::BarSnapshot do
     described_class.save(session, '{"a":1}', '180000', {}, dir)
 
     expect(described_class.read('abc-123', dir)).to eq(
-      'input' => '{"a":1}', 'window' => '180000', 'log' => {}
+      'input' => '{"a":1}', 'window' => '180000', 'log' => {}, 'models' => {}
     )
+  end
+
+  it 'saves the models state under its own key' do
+    models = { 'counts' => { 'opus' => 2 } }
+    described_class.save(session, '{}', nil, {}, dir, models: models)
+
+    expect(described_class.read('abc-123', dir)['models']).to eq(models)
   end
 
   it 'saves nothing for a session id with a dot' do

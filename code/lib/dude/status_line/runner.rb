@@ -4,6 +4,7 @@ require_relative 'context_base'
 require_relative 'context_percentage'
 require_relative 'section_builder'
 require_relative 'bar_snapshot'
+require_relative 'requests'
 require_relative '../bar_state'
 
 module Dude
@@ -12,17 +13,17 @@ module Dude
       include Dude::StatusLine::Format
 
       def initialize(json_input, activity: nil,
-        window: ENV[ContextPercentage::WINDOW], log: nil)
+        window: ENV[ContextPercentage::WINDOW], log: nil, models: nil)
         @json = json_input
         @session = (JSON.parse(json_input) rescue default_session)
-        @activity = activity
-        @window = window
-        @log = log
+        @activity, @window, @log, @models = activity, window, log, models
       end
 
       def run
         line = draw(BarState.new.enabled, tick: true)
-        BarSnapshot.save(@session, @json, @window, context.state)
+        BarSnapshot.save(
+          @session, @json, @window, context.state, models: requests.state
+        )
         puts line
       rescue StandardError => e
         handle_error(e)
@@ -30,7 +31,7 @@ module Dude
 
       def draw(names, tick: false)
         SectionBuilder.new(
-          @session, @activity, context_percentage, base(tick)
+          @session, @activity, context_percentage, base(tick), counts(tick)
         ).build(names).compact.join(' ')
       end
 
@@ -40,13 +41,27 @@ module Dude
         tick ? context.tick : context.peek
       end
 
-      def context
-        @context ||= ContextBase.new(@session, percentage, @log || saved_log)
+      def counts(tick)
+        return requests.counts unless tick && subscribed?
+
+        requests.tick
       end
 
-      def saved_log
+      def subscribed?
+        Dude::StatusLine::Account.new(@session).subscription?
+      end
+
+      def context
+        @context ||= ContextBase.new(@session, percentage, @log || saved('log'))
+      end
+
+      def requests
+        @requests ||= Requests.new(@session, @models || saved('models'))
+      end
+
+      def saved(key)
         saved = BarSnapshot.read(@session['session_id'])
-        saved.is_a?(Hash) ? saved['log'] : nil
+        saved.is_a?(Hash) ? saved[key] : nil
       end
 
       def default_session
