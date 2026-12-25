@@ -130,6 +130,8 @@ describe Dude::Helpers::SentenceCommand do
     [
       %w[ls color gren],
       %w[@ otter color gren],
+      %w[ls on],
+      %w[off ls],
       %w[doms off],
       %w[doms dom fig off]
     ].each do |sentence|

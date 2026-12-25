@@ -21,7 +21,7 @@ describe Dude::Helpers::OnCommand do
     end
 
     context 'when on is given to a color' do
-      let(:words) { %w[ls color on] }
+      let(:words) { %w[dom fig color on] }
 
       it 'turns the set on' do
         mock(switch).on

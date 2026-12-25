@@ -6,7 +6,7 @@ describe Dude::Helpers::OffCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[ls off] }
+  let(:words) { %w[dom fig off] }
   let(:registry) { Object.new }
   let(:lists) { Object.new }
   let(:switch) { Object.new }
@@ -24,7 +24,7 @@ describe Dude::Helpers::OffCommand do
     end
 
     context 'when off is given to a minus color' do
-      let(:words) { %w[ls -color off] }
+      let(:words) { %w[dom fig -color off] }
 
       it 'turns the set off' do
         mock(switch).off
@@ -33,7 +33,7 @@ describe Dude::Helpers::OffCommand do
     end
 
     context 'when off is given to a color with another filter' do
-      let(:words) { %w[ls color forks off] }
+      let(:words) { %w[dom fig color forks off] }
 
       it 'turns the set off' do
         mock(switch).off
@@ -42,7 +42,7 @@ describe Dude::Helpers::OffCommand do
     end
 
     context 'when off is given to a minus filter' do
-      let(:words) { %w[ls -nags off] }
+      let(:words) { %w[dom fig -nags off] }
 
       it 'turns the set off' do
         mock(switch).off
@@ -78,7 +78,7 @@ describe Dude::Helpers::OffCommand do
     end
 
     context 'when off is given to a set in color' do
-      let(:words) { %w[ls color off] }
+      let(:words) { %w[dom fig color off] }
 
       it_behaves_like 'the usage'
     end
