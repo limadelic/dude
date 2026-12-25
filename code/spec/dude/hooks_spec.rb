@@ -58,6 +58,13 @@ describe Dude::Hooks do
     expect(read_settings).to eq('theme' => 'dark')
   end
 
+  it 'keeps the env of the user after on and then off' do
+    settings('env' => { 'CLAUDE_X' => '1' })
+    sut.run(%w[on])
+    sut.run(%w[off])
+    expect(read_settings).to eq('env' => { 'CLAUDE_X' => '1' })
+  end
+
   it 'says off already and changes no file when there are no hooks' do
     settings('theme' => 'dark')
     expect { sut.run(%w[off]) }.to output("hooks are off already\n").to_stdout

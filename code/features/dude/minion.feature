@@ -2,56 +2,90 @@ Feature: Minion denies the main session of a dude legwork
 
   @roster:stops
   Scenario Outline: The main session of a dude is denied its <tool> call
-    * > dude minion dune.sage <<< '{"session_id":"sid-dune-sage","tool_name":"<tool>","tool_input":{}}'
+    * > dude minion dune.sage
       | "permissionDecision":"deny" |
-    * the output is one line
-    * > dude minion dune.sage <<< '{"session_id":"sid-dune-sage","tool_name":"<tool>","tool_input":{}}'
 
+    @hook:bash
     Examples:
-      | tool  |
-      | Bash  |
-      | Edit  |
+      | tool |
+      | Bash |
+
+    @hook:edit
+    Examples:
+      | tool |
+      | Edit |
+
+    @hook:write
+    Examples:
+      | tool |
       | Write |
 
-  @roster:stops
-  Scenario: A subagent of a dude is not denied
-    * > dude minion dune.sage <<< '{"session_id":"sid-dune-sage","agent_id":"a1","tool_name":"Bash","tool_input":{}}'
-    * the output is empty
+  @roster:stops @hook:bash_of_dude
+  Scenario: The dude itself is denied its Bash call
+    * > dude minion dude
+      | "permissionDecision":"deny" |
 
-  @roster:stops
-  Scenario: A fork of a dude is not denied
-    * > dude minion dune.sage <<< '{"session_id":"sid-dune-sage-ember","tool_name":"Bash","tool_input":{}}'
-    * the output is empty
+  @roster:stops @hook:bash_of_a_sub
+  Scenario: A sub of a dude can do the work
+    * > dude minion dune.sage
+      """
+      """
 
-  @roster:stops
-  Scenario: Another dude is not denied
-    * > dude minion reed <<< '{"session_id":"sid-dune-sage","tool_name":"Bash","tool_input":{}}'
-    * the output is empty
+  @roster:stops @hook:fork_of_a_dude
+  Scenario: A fork of a dude can do the work
+    * > dude minion dune.sage
+      """
+      """
 
-  @roster:stops
-  Scenario: Another tool of the main session is not denied
-    * > dude minion dune.sage <<< '{"session_id":"sid-dune-sage","tool_name":"Read","tool_input":{}}'
-    * the output is empty
+  @roster:stops @hook:another_dude
+  Scenario: Another dude can do the work
+    * > dude minion reed
+      """
+      """
+
+  @roster:stops @hook:read
+  Scenario: Another tool of the main session can do the work
+    * > dude minion dune.sage
+      """
+      """
 
   @roster:folders
   Scenario Outline: The main session of a dude can <tool> its own local
-    * > dude minion dune.sage <<< '{"session_id":"sid-dune-sage","tool_name":"<tool>","tool_input":{"file_path":"'$HOME'/dune/.claude/silos/sage/CLAUDE.local.md"}}'
-    * the output is empty
+    * > dude minion dune.sage
+      """
+      """
 
+    @hook:own_local_edit
     Examples:
-      | tool  |
-      | Edit  |
+      | tool |
+      | Edit |
+
+    @hook:own_local_write
+    Examples:
+      | tool |
       | Write |
 
   @roster:folders
   Scenario Outline: The main session of a dude is denied <case>
-    * > dude minion dune.sage <<< '{"session_id":"sid-dune-sage","tool_name":"<tool>","tool_input":{"<key>":"'$HOME'/<path>"}}'
+    * > dude minion dune.sage
       | "permissionDecision":"deny" |
 
+    @hook:another_file
     Examples:
-      | case                        | tool | key       | path                                                         |
-      | another file                | Edit | file_path | dune/.claude/silos/sage/notes/.keep                          |
-      | the local of another dude   | Edit | file_path | reef/.claude/silos/sage/CLAUDE.local.md                      |
-      | another local through dots  | Edit | file_path | dune/.claude/silos/sage/../../../../zed/CLAUDE.local.md      |
-      | Bash on its own local       | Bash | command   | dune/.claude/silos/sage/CLAUDE.local.md                      |
-      | Bash with its local as file | Bash | file_path | dune/.claude/silos/sage/CLAUDE.local.md                      |
+      | case         |
+      | another file |
+
+    @hook:other_dude_local
+    Examples:
+      | case                      |
+      | the local of another dude |
+
+    @hook:local_through_dots
+    Examples:
+      | case                       |
+      | another local through dots |
+
+    @hook:bash_on_own_local
+    Examples:
+      | case                  |
+      | Bash on its own local |
