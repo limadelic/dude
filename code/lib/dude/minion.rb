@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'local/resolver'
 require_relative 'local/session'
 
 module Dude
@@ -36,7 +37,19 @@ module Dude
     end
 
     def data_deny?(data)
-      data.is_a?(Hash) && main?(data) && owner(data['session_id']) == @name
+      data.is_a?(Hash) && main?(data) &&
+        owner(data['session_id']) == @name && !own_local?(data)
+    end
+
+    def own_local?(data)
+      data['tool_name'] != 'Bash' && own?(data['tool_input']['file_path'])
+    rescue StandardError
+      false
+    end
+
+    def own?(path)
+      own = File.realdirpath(Dude::Local::Resolver.path_of(@name))
+      [path, File.expand_path(path)].all? { File.realdirpath(_1) == own }
     end
 
     def main?(data)

@@ -12,7 +12,8 @@ describe Dude::Minion do
   around do |example|
     Dir.mktmpdir do |home|
       @home = home
-      sessions = File.join(home, '.claude', 'sessions')
+      @claude = File.join(home, '.claude')
+      sessions = File.join(@claude, 'sessions')
       FileUtils.mkdir_p(File.join(sessions, 'bad.json'))
       row = '{"sessionId":"sid-dune-sage","name":"dune.sage"}'
       File.write(File.join(sessions, '1.json'), row)
@@ -27,8 +28,8 @@ describe Dude::Minion do
 
   def quiet(text, name = 'dune.sage')
     stub(STDIN).read { text }
-    expect { described_class.new(name, @home).run }.not_to output.to_stdout
-    expect { described_class.new(name, @home).run }.not_to output.to_stderr
+    expect { described_class.new(name, @claude).run }.not_to output.to_stdout
+    expect { described_class.new(name, @claude).run }.not_to output.to_stderr
   end
 
   it 'is quiet when stdin is a pipe that never sends' do
@@ -60,7 +61,7 @@ describe Dude::Minion do
 
   it 'is quiet when the input cannot be read' do
     stub(STDIN).read { raise IOError }
-    expect { described_class.new('dune.sage', @home).run }
+    expect { described_class.new('dune.sage', @claude).run }
       .not_to output.to_stderr
   end
 
@@ -74,5 +75,84 @@ describe Dude::Minion do
 
   it 'is quiet when there is no name' do
     quiet(main('sid-nope'), nil)
+  end
+
+  context 'when it edits a file' do
+    before do
+      @own = File.join(@home, 'dune', 'CLAUDE.local.md')
+      @other = File.join(@home, 'reef', 'CLAUDE.local.md')
+      [@own, @other].each do |path|
+        FileUtils.mkdir_p(File.dirname(path))
+        File.write(path, '')
+      end
+      stub(Dude::Local::Resolver).path_of('dune.sage') { @own }
+    end
+
+    def edit(path)
+      text = JSON.generate(
+        'session_id' => 'sid-dune-sage', 'tool_name' => 'Edit',
+        'cwd' => @home, 'tool_input' => { 'file_path' => path }
+      )
+      stub(STDIN).read { text }
+      described_class.new('dune.sage', @claude).run
+    end
+
+    def allowed(path) = expect { edit(path) }.not_to(output.to_stdout)
+
+    def denied(path) = expect { edit(path) }.to(output(/deny/).to_stdout)
+
+    it 'can edit its own local' do
+      allowed(@own)
+    end
+
+    it 'can edit its own local through dots' do
+      allowed(File.join(@home, 'reef', '..', 'dune', 'CLAUDE.local.md'))
+    end
+
+    it 'can edit its own local through a link' do
+      File.symlink(File.dirname(@own), File.join(@home, 'link'))
+      allowed(File.join(@home, 'link', 'CLAUDE.local.md'))
+    end
+
+    it 'can make its own local when it is missing' do
+      File.delete(@own)
+      allowed(@own)
+    end
+
+    it 'cannot edit another local' do
+      denied(@other)
+    end
+
+    it 'cannot reach another file through a link' do
+      File.symlink(@other, File.join(@home, 'dune', 'link.md'))
+      denied(File.join(@home, 'dune', 'link.md'))
+    end
+
+    it 'cannot go through a link and back up' do
+      FileUtils.mkdir_p(File.join(@home, 'reef', 'sub'))
+      File.symlink(
+        File.join(@home, 'reef', 'sub'),
+        File.join(@home, 'dune', 'in')
+      )
+      denied(File.join(@home, 'dune', 'in', '..', 'CLAUDE.local.md'))
+    end
+
+    it 'cannot go up from a link to a folder beside its own local' do
+      FileUtils.mkdir_p(File.join(@home, 'dune', 'sub'))
+      File.symlink(
+        File.join(@home, 'dune', 'sub'),
+        File.join(@home, 'reef', 'out')
+      )
+      denied(File.join(@home, 'reef', 'out', '..', 'CLAUDE.local.md'))
+    end
+
+    it 'cannot edit with no path' do
+      denied(nil)
+    end
+
+    it 'cannot edit when it has no local' do
+      stub(Dude::Local::Resolver).path_of('dune.sage') { nil }
+      denied(@own)
+    end
   end
 end

@@ -187,6 +187,15 @@ Feature: the script of video 1 runs end to end in one sample home
       - which files in here say anything about a rug? abide
       - wash the car
       """
+    When the dude moves New into Todo in his local
+    And the session runs dude local todo
+    Then the output is:
+      """
+      ## Todo
+
+      - car: get it back
+      - wash the car
+      """
     When the shell runs these in order, each prints
       | dude off | off: dude |
       | dude walter off | off: walter |

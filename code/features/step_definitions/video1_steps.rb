@@ -183,6 +183,14 @@ When('the {string} of dude uses the tool {word}') do |who, tool|
   video1_hook('PreToolUse', call.merge(agent))
 end
 
+When('the dude moves New into Todo in his local') do
+  call = { 'file_path' => video1_local }
+  video1_hook('PreToolUse', 'tool_name' => 'Edit', 'tool_input' => call)
+  raise "hook said: #{@out}#{@err}" unless @out.empty? && @status.zero?
+
+  video1_merge_new
+end
+
 Then('the hook denies it with {string}') do |reason|
   answer = JSON.parse(@out)['hookSpecificOutput']
   got = answer.values_at('permissionDecision', 'permissionDecisionReason')

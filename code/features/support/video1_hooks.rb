@@ -18,6 +18,15 @@ module Video1Hooks
     }
   end
 
+  def video1_merge_new
+    text = video1_riley.sub(/^## New\n.*?(?=^## |\z)/m, '')
+    File.write(
+      video1_local, text.sub(/^- car: .*\n/) {
+                      "#{_1}- wash the car\n"
+                    }
+    )
+  end
+
   def video1_hook(event, data)
     out, err, status = Open3.capture3(
       video1_env, 'sh', '-c', video1_hook_line(event),
