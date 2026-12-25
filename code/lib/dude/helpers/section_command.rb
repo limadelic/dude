@@ -1,4 +1,6 @@
 require_relative 'line_command'
+require_relative '../dudes/session_colors'
+require_relative '../job/reader'
 require_relative '../local/block'
 require_relative '../local/body'
 require_relative '../local/resolver'
@@ -39,10 +41,16 @@ module Dude
         lines = Dude::Local::Body.new(path, verb).lines
         return "#{heading(owner)}\n#{lines.join}" if lines.any?
 
-        "#{heading(owner)}\n\nno #{word}" if alone?
+        "#{heading(owner)}\nno #{word}" if alone?
       end
 
-      def heading(owner) = owner
+      def heading(owner) = colors.tint(owner, session(owner))
+
+      def session(owner) = @registry.roster.dig(owner, 'id')
+
+      def colors
+        @colors ||= Dude::Dudes::SessionColors.new(Dude::Job::Reader.new.call)
+      end
 
       def alone? = terms.any? { |term| term.kind == Sentence::NAMED }
 

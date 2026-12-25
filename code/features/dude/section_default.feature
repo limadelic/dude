@@ -8,7 +8,6 @@ Feature: A section word with no name means dude in a plain shell
     * the screen shows
       """
       dude
-
       <line>
       """
     * no claude call was made

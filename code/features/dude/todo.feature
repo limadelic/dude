@@ -7,7 +7,6 @@ Feature: Dude todo prints the todo lines of the dudes in a set
     * the screen shows
       """
       wren ⑂ sprig
-
       - water the sprouts
       - call the yard
       """
@@ -18,7 +17,6 @@ Feature: Dude todo prints the todo lines of the dudes in a set
     * the screen shows
       """
       wren ⑂ sprig
-
       - water the sprouts
       - call the yard
       """
@@ -30,7 +28,6 @@ Feature: Dude todo prints the todo lines of the dudes in a set
     * the screen shows
       """
       lark
-
       - sing the high notes
       """
 
@@ -40,7 +37,6 @@ Feature: Dude todo prints the todo lines of the dudes in a set
     * the screen shows
       """
       lark
-
       - sing the high notes
       """
 
@@ -50,10 +46,8 @@ Feature: Dude todo prints the todo lines of the dudes in a set
     * the screen shows
       """
       lark ⑂ trill
-
       - hum the scales
       wren ⑂ sprig
-
       - water the sprouts
       - call the yard
       """
@@ -64,7 +58,6 @@ Feature: Dude todo prints the todo lines of the dudes in a set
     * the screen shows
       """
       fig.dash
-
       no todos
       """
 
@@ -74,7 +67,6 @@ Feature: Dude todo prints the todo lines of the dudes in a set
     * the screen shows
       """
       lark
-
       <line>
       """
     Examples:
@@ -97,7 +89,6 @@ Feature: Dude todo prints the todo lines of the dudes in a set
     * the screen shows
       """
       <name>
-
       <line>
       """
     * no claude call was made
@@ -108,3 +99,39 @@ Feature: Dude todo prints the todo lines of the dudes in a set
       | todo @lark | lark         | - sing the high notes |
       | dash todos | fig.dash     | no todos             |
       | trill todo | lark ⑂ trill | - hum the scales     |
+
+  Scenario Outline: The word cat before a section prints it and sends nothing
+    * > dude <words>
+      | exit 0 |
+    * the screen shows
+      """
+      lark
+      <line>
+      """
+    * no claude call was made
+    Examples:
+      | words          | line                     |
+      | lark cat todos | - sing the high notes    |
+      | lark cat todo  | - sing the high notes    |
+      | cat todos lark | - sing the high notes    |
+      | cat todo lark  | - sing the high notes    |
+      | cat lark todos | - sing the high notes    |
+      | lark cat riley | - keep the choir in tune |
+      | cat rules lark | - sing it loud           |
+
+  Scenario Outline: Todos of a dude print and send nothing, live, busy or off
+    Given the claude job "7f1a2b3c" named "lark" with session "7f1a2b3c-0310-4000-8000-000000000310" is <up>
+    * the claude job "7f1a2b3c" is <state>
+    * > dude lark todos
+      | exit 0 |
+    * the screen shows
+      """
+      lark
+      - sing the high notes
+      """
+    * no claude call was made
+    Examples:
+      | up      | state |
+      | live    | idle  |
+      | live    | busy  |
+      | stopped | idle  |

@@ -73,7 +73,6 @@ Feature: Cat prints the local files the caller reads
     * the screen shows
       """
       lark ⑂ sprig
-
       <line>
       """
     * the exit is 0
@@ -91,7 +90,6 @@ Feature: Cat prints the local files the caller reads
     * the screen shows
       """
       lark ⑂ sprig
-
       - water the sprouts
       """
     * the exit is 0

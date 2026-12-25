@@ -7,7 +7,7 @@ module Dude
     VERBS = Local::Body::HEADINGS.keys
 
     def initialize(args, registry)
-      @words = args.flat_map(&:split)
+      @words = args.flat_map(&:split) - ['cat']
       @registry = registry
     end
 

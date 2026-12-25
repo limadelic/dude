@@ -14,10 +14,12 @@ describe Dude::Helpers::CallerSection do
       'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' }
     }
   end
+  let(:jobs) { [] }
   let(:names) { ['wren ⑂ sprig'] }
   let(:sections) { { ['wren ⑂ sprig', 'todo'] => ["- call\n"] } }
 
   before do
+    stub(Dude::Job::Reader).new { Struct.new(:call).new(jobs) }
     stub(registry).roster { roster }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).dude_names { names }
@@ -35,7 +37,6 @@ describe Dude::Helpers::CallerSection do
         stub(Dude::Local::Session).new { session }
         stub(session).name { caller_name }
         stub(Dude::Helpers::Selection).new(%w[@ wren ⑂ sprig todo], registry) { selection }
-        stub(Dude::Dudes::Paint).job_of('sid') { nil }
       end
 
       it 'prints the caller and its section lines' do
@@ -43,9 +44,7 @@ describe Dude::Helpers::CallerSection do
       end
 
       context 'when the caller has a color' do
-        before do
-          stub(Dude::Dudes::Paint).job_of('sid') { { sessionId: 'sid', color: 'green' } }
-        end
+        let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
 
         it 'paints the name line in the caller color' do
           expect { sut.call }.to output(

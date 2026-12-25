@@ -7,7 +7,6 @@ Feature: A verb with no name acts on the caller's own dude
     * the screen shows
       """
       lark ⑂ sprig
-
       - water the sprouts
       """
 
@@ -17,10 +16,10 @@ Feature: A verb with no name acts on the caller's own dude
       | lark ⑂ sprig | green |
       | exit 0 |  |
 
-  Scenario: A filtered section verb keeps the name line plain
-    * I am lark ⑂ sprig
+  Scenario: The name line of another dude is in the color of that dude
+    * I am heron
     * > dude lark ⑂ sprig todo
-      | lark ⑂ sprig | default |
+      | lark ⑂ sprig | green |
       | exit 0 |  |
 
   Scenario: A caller with no color gets a plain name line
@@ -37,7 +36,6 @@ Feature: A verb with no name acts on the caller's own dude
     * the screen shows
       """
       lark ⑂ sprig
-
       <line>
       """
     Examples:

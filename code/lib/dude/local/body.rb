@@ -21,8 +21,12 @@ module Dude
 
         text = Text.read(@path).lines
         body = text[Section.new(text, @heading, LEVEL, DEPTH).body]
-        body.reverse.drop_while { |line| line.strip.empty? }.reverse
+        trim(trim(body).reverse).reverse
       end
+
+      private
+
+      def trim(lines) = lines.drop_while { |line| line.strip.empty? }
     end
   end
 end
