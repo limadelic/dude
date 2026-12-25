@@ -54,6 +54,14 @@ describe Dude::Pomo::Pomo do
       expect(strip(sut.to_s)).to match(/░{9}/)
     end
 
+    it 'renders a pause as paused in red, with no bar' do
+      stub(File).read { "paused|#{future}|2" }
+
+      expect([strip(sut.to_s), sut.to_s.include?("\e[31m")]).to eq(
+        ['🍅 paused', true]
+      )
+    end
+
     it 'renders active break timer with apple' do
       stub(File).read { "break|#{future}" }
 

@@ -115,6 +115,14 @@ Feature: dude bar prints the bar that a session drew
       }
       """
 
+  Scenario: dude bar pomo shows a paused pomo
+    Given the pomo is paused
+    * I am dude
+    * the status line of dude runs
+    * > dude bar pomo
+      | exit 0 | |
+    * the output is one line with "🍅 paused"
+
   Scenario: dude bar with an open pipe that sends nothing still prints the bar
     * I am dude
     * the status line of dude runs

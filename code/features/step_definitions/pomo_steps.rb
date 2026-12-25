@@ -17,6 +17,10 @@ Given(
   setup_pomo(label, total_secs, minutes.to_i)
 end
 
+Given('the pomo is paused') do
+  setup_pomo('paused', 1500, 0)
+end
+
 Then('the "Pomo" bar shows {string} in {word}') do |bar, color_name|
   output = dude('pomo').strip
   expected_color = Dude::StatusLine::Format::COLORS[color_name.to_sym]

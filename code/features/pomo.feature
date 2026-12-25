@@ -11,6 +11,10 @@ Feature: Pomo
       | 16  | 🍅 ██████░░░ |
       | 24  | 🍅 █████████ |
 
+  Scenario: Paused at lunch
+    Given the pomo is paused
+    Then the "Pomo" bar shows "🍅 paused" in red
+
   Scenario Outline: Break
     Given <min> passed into a break session
     Then the "Pomo" bar shows "<🍏 bar>" in green

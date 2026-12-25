@@ -15,9 +15,12 @@ module Dude
       def to_s
         label, end_time = State.new.read
         return nil unless end_time&.> Time.now.to_i
+        return render_paused if label == 'paused'
 
         render_bar(label, end_time)
       end
+
+      def render_paused = "#{COLORS[:red]}🍅 paused#{COLORS[:reset]}"
 
       def render_bar(label, end_time)
         total, icon, color_key = pomo_config(label)

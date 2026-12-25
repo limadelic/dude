@@ -103,7 +103,8 @@ describe Dude::Pomo::Timer do
         raise StopIteration if slept.size == 9
       end
     end
-    let(:timer) { described_class.new(clock: -> { 1000 }, sleeper: sleeper) }
+    let(:morning) { Time.local(2026, 12, 25, 9).to_i }
+    let(:timer) { described_class.new(clock: -> { morning }, sleeper: sleeper) }
 
     it 'sleeps each phase of one full cycle in order' do
       timer.chain(Dude::Pomo::Phase.first)
@@ -112,7 +113,51 @@ describe Dude::Pomo::Timer do
 
     it 'leaves the status at the last phase it started' do
       timer.chain(Dude::Pomo::Phase.first)
-      expect(state.read).to eq(['work', 2500, 1])
+      expect(state.read).to eq(['work', morning + 1500, 1])
+    end
+  end
+
+  describe 'quiet hours' do
+    let(:slept) { [] }
+    let(:during) { [] }
+    let(:lunch_end) { Time.local(2026, 12, 25, 13).to_i }
+    let(:clock) { -> { @now } }
+    let(:kept) { Process.spawn('sleep', '600').tap { Process.detach(_1) } }
+    let(:sleeper) do
+      lambda do |secs|
+        slept << secs
+        during << [state.read, File.exist?(lock)]
+        @now += secs
+        raise StopIteration if slept.size == 3
+      end
+    end
+    let(:timer) { described_class.new(clock: clock, sleeper: sleeper) }
+
+    def start_at(hour, min)
+      @now = Time.local(2026, 12, 25, hour, min).to_i
+    end
+
+    it 'pauses from 12:10 to 13:00 and then runs the break' do
+      start_at(11, 45)
+      timer.chain(Dude::Pomo::Phase.first)
+      expect(slept).to eq([1500, 3000, 300])
+    end
+
+    it 'shows paused until 13:00 with the lock kept' do
+      start_at(11, 45)
+      state.lock(kept)
+      timer.chain(Dude::Pomo::Phase.first)
+      expect(during[1]).to eq([['paused', lunch_end, 1], true])
+    end
+
+    it 'clears the status and the lock at 16:30 and ends the chain' do
+      start_at(16, 5)
+      state.write('work', 0, 4)
+      state.lock(kept)
+      timer.chain(Dude::Pomo::Phase.first)
+      expect([slept, File.exist?(state.status_path), File.exist?(lock)]).to eq(
+        [[1500], false, false]
+      )
     end
   end
 end

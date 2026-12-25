@@ -1,5 +1,6 @@
 require_relative 'state'
 require_relative 'phase'
+require_relative 'quiet'
 
 module Dude
   module Pomo
@@ -26,12 +27,26 @@ module Dude
       def chain(phase)
         loop do
           @sleeper.call(phase.seconds)
-          phase = phase.next
-          write(phase)
+          return @state.clear if Quiet.new(@clock.call).evening?
+
+          phase = next_phase(phase)
         end
       end
 
       private
+
+      def next_phase(phase)
+        quiet = Quiet.new(@clock.call)
+        nxt = phase.next
+        rest(nxt, quiet) if quiet.lunch?
+        write(nxt)
+        nxt
+      end
+
+      def rest(phase, quiet)
+        @state.write('paused', quiet.lunch_end, phase.round)
+        @sleeper.call(quiet.lunch_end - @clock.call)
+      end
 
       def running?
         pid = @state.locked_pid.to_i
