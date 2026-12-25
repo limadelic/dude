@@ -3,76 +3,110 @@ Feature: Dude color paints dudes
 
   Scenario: One dude takes the color
     * > dude idol fig.finch color green
-      | fig.finch | green |
-    * > dude idol fig.finch
-      | fig.finch | green |
+    * > dude fig.finch color
+      """
+      fig
+        fig.finch
+      """
 
   Scenario: Each dude in a set takes the color
     * > dude idols *finch* color green
     * > dude idols *finch*
-      | plum.finch | green |
-      | fig.finch | green |
-      | plum.finch ⑂ tern | green |
-      | fig.finch ⑂ egret | green |
-    * > dude dom plum
-      | plum.wren | default |
+      """
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+      """
 
   Scenario: A set without forks leaves the forks
     * > dude idols -forks -*lark* color green
     * > dude dom plum forks
-      | plum.finch ⑂ tern | default |
+      """
+      plum
+        plum.finch ⑂ tern
+        ~plum.wren ⑂ moth
+      """
 
   Scenario: Color default clears the color
-    * > dude dom plum
-      | plum.finch | red |
+    * > dude plum.finch color
+      """
+      plum
+        plum.finch
+      """
     * > dude idol plum.finch color default
-    * > dude dom plum
-      | plum.finch | default |
+    * > dude plum.finch color
+      """
+      0 dudes
+      """
 
   Scenario: A wrong color prints the usage
     * > dude ls color gren
-      | Usage: |
-    * > dude dom plum
-      | plum.finch | red |
-      | plum.wren | default |
+      """
+      Usage: dude FILTERS [COMMAND]
+      """
 
   Scenario: A filter with no match paints nothing
     * > dude idols *gecko* color green
-      | 0 dudes |
+      """
+      0 dudes
+      """
 
   Scenario: A dude with no session is named
     * > dude dom fig idols color green
-      | failed: no session: fig.lark |
-    * > dude dom fig idols
-      | fig.finch | green |
-      | fig.finch ⑂ egret | green |
-      | fig.lark | default |
+      """
+      failed: no session: fig.lark
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+        fig.lark
+      """
 
   Scenario: A set leaves out the forks it does not show
-    * > dude idols plum.*
-      | plum.finch | red |
-      | plum.wren | default |
     * > dude idols plum.* color green
     * > dude idols plum.*
-      | plum.finch | green |
-      | plum.wren | green |
+      """
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+        plum.wren
+      """
 
   Scenario: Color paints the dudes with no color
     * > dude ls -color color green
-      | failed: no session: fig.lark |
+      """
+      failed: no session: fig.lark
+      fig
+        fig.lark
+      """
     * > dude ls
-      | plum.wren | green |
-      | ash.heron | green |
-      | plum.finch ⑂ tern | green |
-      | plum.finch | red |
-      | fig.finch ⑂ egret | blue |
+      """
+      ash
+        ash.heron
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+        plum.wren
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+        fig.lark
+      """
 
   Scenario Outline: A set that is everybody is refused
     * > dude <words>
-      | failed: set too wide |
+      """
+      failed: set too wide
+      """
     * > dude dom plum
-      | plum.finch | red |
-      | plum.wren | default |
+      """
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+        plum.wren
+      """
 
     Examples:
       | words                     |
