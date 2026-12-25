@@ -105,6 +105,16 @@ describe Dude::Uninstall::DomLinks do
     expect(here?('ann')).to be true
   end
 
+  it 'keeps every link of a dom when ann goes and bob stays' do
+    made_links
+    link('bob', '/h/bob')
+    link('team', '/elsewhere')
+    rows = gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' })
+    dom = sut(made, rows, ['ann'])
+    dom.move(dom.plan)
+    expect(['ann', 'ann  🐶', 'bob', 'team'].map { here?(_1) }).to all(be true)
+  end
+
   it 'keeps a link whose text is not the row path and names it' do
     link('ann', '/elsewhere')
     link('ann  🐶', 'ann')
@@ -162,6 +172,14 @@ describe Dude::Uninstall::DomLinks do
       plan = sut(doms, rows).plan
       expect(plan.leaving).to eq []
       expect(plan.moves).to eq []
+    end
+
+    it 'moves the fork link to the folder and removes the dom folder' do
+      dom = sut(doms)
+      expect(dom.move(dom.plan)).to eq [[], []]
+      expect(moved?(fork)).to be true
+      expect(File.readlink(File.join(@folder, 'dom', fork))).to eq 'ann'
+      expect(Dir.exist?(@dom)).to be false
     end
   end
 

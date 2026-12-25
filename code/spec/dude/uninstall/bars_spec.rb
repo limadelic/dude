@@ -63,6 +63,12 @@ describe Dude::Uninstall::Bars do
     expect(home_has?('mine.json')).to be true
   end
 
+  it 'moves a dude bar file and names nothing' do
+    put('bar-one.json', now)
+    expect(run).to eq []
+    expect(moved?('bar-one.json')).to be true
+  end
+
   it 'stays for a file that is not JSON or not an object' do
     put('a-1.json', 'nope')
     put('b-2.json', '[1]')

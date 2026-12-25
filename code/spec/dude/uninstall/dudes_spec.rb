@@ -151,6 +151,14 @@ describe Dude::Uninstall::Dudes do
     expect(run_dudes).to include 'dudes/mine'
   end
 
+  it 'keeps a user folder in the dudes folder with its file bytes' do
+    home('mine')
+    File.write(File.join(@home, 'dudes/mine/notes.txt'), 'mine')
+    roster('ann' => { 'home' => home('ann') })
+    run_dudes
+    expect(File.read(File.join(@home, 'dudes/mine/notes.txt'))).to eq 'mine'
+  end
+
   it 'names a silos folder with no row' do
     FileUtils.mkdir_p(File.join(@home, 'silos/old'))
     expect(run_dudes).to include 'silos/old'
