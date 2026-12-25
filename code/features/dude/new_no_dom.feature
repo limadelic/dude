@@ -15,7 +15,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * the files under "fig/.claude/dudes/robin" have no word "dom"
     * the files under "fig/.claude/dudes/robin" have no word "solo"
     * these claude calls were made
-      | --bg --name robin --add-dir $HOME/fig/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name robin --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/fig/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/fig/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
     * the session of "robin" is in the folder "fig"
 
   Scenario: A name alone with no roster and no dude folder makes a dude with no dom
@@ -55,7 +55,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * these files are in the home
       | loon/.claude/dudes/robin/CLAUDE.md |
     * these claude calls were made
-      | --bg --name robin --add-dir $HOME/loon/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name robin --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
     * the session of "robin" is in the folder "loon"
 
   Scenario: A name alone with a color paints the dude with no dom
@@ -102,13 +102,13 @@ Feature: New makes a dude with no dom when there is no dom to pick
       | back: heron |
       | exit 0 |
     * these claude calls were made
-      | --bg --name robin --add-dir $HOME/loon/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name robin --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
       | stop 1a2b3c4d |
       | rm 1a2b3c4d |
-      | --bg --name robin --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --add-dir $HOME/loon/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions |
+      | --bg --name robin --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions |
       | stop 1a2b3c4d |
       | rm 1a2b3c4d |
-      | --bg --name heron --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --add-dir $HOME/loon/.claude/dudes/heron --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions |
+      | --bg --name heron --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/heron/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/loon/.claude/dudes/heron/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions |
 
   Scenario: On with no job and no off.json row resumes a dude with no dom
     * in the folder "loon"

@@ -13,6 +13,7 @@ require_relative 'current_dude'
 require_relative '../helpers'
 require_relative '../bar'
 require_relative '../local_file'
+require_relative '../silo/home_file'
 
 module Dude
   module Helpers
@@ -35,11 +36,12 @@ module Dude
       desc "status_line", "Render status line"
       def status_line
         require_relative '../status_line/runner'
-        input = STDIN.read
-        input = '{}' if input.strip.empty?
+        input = STDIN.read.then { _1.strip.empty? ? '{}' : _1 }
         Dude::StatusLine::Runner.new(input).run
       end
 
+      desc "home_file PATH", "Print a home file for the hook", hide: true
+      def home_file(path) = Dude::Silo::HomeFile.new(path).call
       desc "pomo", "Render pomo timer"
       def pomo
         require_relative '../pomo/pomo'

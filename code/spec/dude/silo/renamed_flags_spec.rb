@@ -1,6 +1,9 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/silo/renamed_flags'
 
+require 'json'
+require 'shellwords'
+
 describe Dude::Silo::RenamedFlags do
   include RR::DSL
 
@@ -35,6 +38,36 @@ describe Dude::Silo::RenamedFlags do
 
       it 'gives the value after --add-dir the new path' do
         expect(sut.call(['--add-dir', fig])).to eq(['--add-dir', plum])
+      end
+    end
+
+    context 'with a home in the hooks of --settings' do
+      let(:homes) { { fig => plum } }
+      let(:text) { %({"hooks":"dude home_file #{fig}/CLAUDE.md"}) }
+
+      it 'gives the hook paths the new home' do
+        moved = text.gsub(fig, plum)
+        expect(sut.call(['--settings', text])).to eq(['--settings', moved])
+      end
+    end
+
+    context 'with a fork home with a space and a fork mark in a hook' do
+      let(:fork) { '/home/otter/dude ⑂ fig' }
+      let(:homes) { { fork => '/home/otter/dude ⑂ plum' } }
+
+      def hook(path) = Shellwords.join(['/bin/dude', 'home_file', path])
+
+      it 'gives the escaped hook path the new home' do
+        text = JSON.generate('hooks' => hook("#{fork}/CLAUDE.md"))
+        moved = JSON.generate('hooks' => hook("#{homes[fork]}/CLAUDE.md"))
+        expect(sut.call(['--settings', text])).to eq(['--settings', moved])
+      end
+    end
+
+    context 'with a value that is not JSON' do
+      it 'keeps the value' do
+        value = ['--settings', 'not json']
+        expect(sut.call(value)).to eq(value)
       end
     end
 

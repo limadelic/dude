@@ -28,12 +28,23 @@ describe Dude::Silo::Start do
       'CLAUDE_CODE_SUBAGENT_MODEL' => nil
     }
   end
+  let(:hook) do
+    lambda do |file|
+      { 'type' => 'command', 'command' => "#{Dude::Bin.path} home_file #{home}/#{file}" }
+    end
+  end
   let(:settings) do
-    '{"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}}'
+    JSON.generate(
+      'hooks' => {
+        'SessionStart' => [
+          { 'hooks' => [hook.call('CLAUDE.md'), hook.call('CLAUDE.local.md')] }
+        ]
+      }
+    )
   end
   let(:argv) do
     [
-      'claude', '--bg', '--name', name, '--add-dir', home,
+      'claude', '--bg', '--name', name,
       '--settings', settings,
       '--dangerously-skip-permissions',
       'Say your name and your job in one line.'
@@ -84,6 +95,15 @@ describe Dude::Silo::Start do
 
     it 'returns the session id of the job' do
       expect(sut.call).to eq session
+    end
+  end
+
+  context 'when the state file is missing' do
+    before { FileUtils.mv(state, File.join(user, 'moved.json')) }
+
+    it 'raises that the job has no state' do
+      expect { sut.call }
+        .to raise_error(Dude::Silo::Start::Failed, "no state for job #{job}")
     end
   end
 

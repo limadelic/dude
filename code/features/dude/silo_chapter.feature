@@ -22,7 +22,7 @@ Feature: The chapter a new user runs on a new machine
       | walter |
       | exit 0 |
     * these claude calls were made
-      | --bg --name walter --add-dir $HOME/lanes/.claude/dudes/walter --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name walter --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/lanes/.claude/dudes/walter/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/lanes/.claude/dudes/walter/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
       | stop 1a2b3c4d |
       | rm 1a2b3c4d |
-      | --bg --name walter --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --add-dir $HOME/lanes/.claude/dudes/walter --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions |
+      | --bg --name walter --resume 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/lanes/.claude/dudes/walter/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/lanes/.claude/dudes/walter/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions |

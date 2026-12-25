@@ -18,7 +18,7 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | elm/.claude/dudes/robin/CLAUDE.md |
     * the session of "robin" is in the folder "elm"
     * these claude calls were made
-      | --bg --name robin --add-dir $HOME/elm/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name robin --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/elm/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/elm/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |
     Examples:
       | sentence               |
       | new robin              |
@@ -199,4 +199,4 @@ Feature: New makes a dude by its name alone, in the dom of its caller
       | type | solo |
       | home | $HOME/fig/.claude/dudes/robin |
     * these claude calls were made
-      | --bg --name robin --add-dir $HOME/fig/.claude/dudes/robin --settings {"env":{"CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD":"1"}} --dangerously-skip-permissions Say your name and your job in one line. |
+      | --bg --name robin --settings {"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"DUDE home_file $HOME/fig/.claude/dudes/robin/CLAUDE.md"},{"type":"command","command":"DUDE home_file $HOME/fig/.claude/dudes/robin/CLAUDE.local.md"}]}]}} --dangerously-skip-permissions Say your name and your job in one line. |

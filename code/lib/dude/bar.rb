@@ -1,6 +1,7 @@
 require_relative 'local/session'
 require_relative 'settings_file'
 require_relative 'bar_state'
+require_relative 'bin'
 
 module Dude
   class Bar
@@ -8,7 +9,7 @@ module Dude
     SWITCHES = %w[on off].freeze
 
     def initialize(
-      bin: File.expand_path($PROGRAM_NAME),
+      bin: Bin.path,
       path: File.join(Local::Session.home, 'settings.json'),
       pieces: BarState.new
     )

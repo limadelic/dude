@@ -266,7 +266,8 @@ Then(/^these claude calls were made$/) do |table|
   lines = table.raw.map { |line, *| "#{line}\n" }
   expected = lines.join.gsub('$HOME', File.realpath(@home))
   log = File.join(@bin, 'claude.log')
-  actual = File.exist?(log) ? File.read(log) : ''
+  bin = File.expand_path(File.join(DudeGrammar::ROOT, 'bin', 'dude'))
+  actual = File.exist?(log) ? File.read(log).gsub(bin, 'DUDE') : ''
   raise "claude calls were #{actual.inspect}" unless actual == expected
 end
 

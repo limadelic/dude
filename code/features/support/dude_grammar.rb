@@ -102,7 +102,8 @@ module DudeGrammar
   end
 
   def present_check(word)
-    raise "Expected '#{word}' in:\n#{plain}" unless plain.include?(word)
+    text = word.gsub('$HOME', File.realpath(@home))
+    raise "Expected '#{text}' in:\n#{plain}" unless plain.include?(text)
   end
 
   def line_check(marker, text)
