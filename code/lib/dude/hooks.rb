@@ -1,0 +1,118 @@
+require_relative 'local/session'
+require_relative 'settings_file'
+require_relative 'bin'
+
+module Dude
+  class Hooks
+    USAGE = 'Usage: dude hooks [on|off]'.freeze
+    Hook = Struct.new(:event, :matcher, :word, :needs)
+    HOOKS = [
+      Hook.new(
+        'PreToolUse', 'Bash|Edit|Write', 'minion dude',
+        %w[Bash Edit Write]
+      ),
+      Hook.new('PreCompact', nil, 'recap', %w[auto manual]),
+      Hook.new('SessionStart', 'compact', 'recap', %w[compact])
+    ].freeze
+
+    def initialize(
+      bin: Bin.path,
+      path: File.join(Local::Session.home, 'settings.json')
+    )
+      @bin = bin
+      @file = SettingsFile.new(path)
+    end
+
+    def run(words)
+      abort(USAGE) unless words.size == 1 && %w[on off].include?(words[0])
+      send(words[0])
+    end
+
+    private
+
+    def on
+      data = @file.read || abort('settings.json is not valid JSON')
+      fixed = HOOKS.reduce(data) { |acc, h| place(acc, h) }
+      return puts('hooks are on already') if fixed == data
+
+      @file.write(fixed)
+      puts 'hooks are on'
+    end
+
+    def off
+      data = @file.read || abort('settings.json is not valid JSON')
+      left = HOOKS.reduce(data) { |acc, h| drop(acc, h) }
+      return puts('hooks are off already') if left == data
+
+      @file.write(left)
+      puts 'hooks are off'
+    end
+
+    def place(data, hook)
+      list = groups(data, hook.event)
+      return put(data, hook, list + [group(hook)]) unless present?(data, hook)
+
+      put(data, hook, list.map { |g| aim(g, hook) })
+    end
+
+    def present?(data, hook)
+      groups(data, hook.event).any? { |g| covers?(g, hook) && live?(g, hook) }
+    end
+
+    def covers?(group, hook)
+      words = group['matcher'].to_s.split('|')
+      words.empty? || words.include?('*') || (hook.needs - words).empty?
+    end
+
+    def live?(group, hook)
+      current = "#{@bin} #{hook.word}"
+      exact = group['matcher'] == hook.matcher
+      Array(group['hooks']).any? do |e|
+        ours?(e, hook) && (exact || e['command'] == current)
+      end
+    end
+
+    def aim(group, hook)
+      return group unless group['matcher'] == hook.matcher && group['hooks']
+
+      entries = group['hooks'].map do |e|
+        ours?(e, hook) ? e.merge('command' => "#{@bin} #{hook.word}") : e
+      end
+      group.merge('hooks' => entries)
+    end
+
+    def drop(data, hook)
+      all = groups(data, hook.event)
+      kept = all.filter_map { |g| strip(g, hook) }
+      return data if kept == all
+
+      put(data, hook, kept)
+    end
+
+    def strip(group, hook)
+      return group unless group['matcher'] == hook.matcher
+      return group unless Array(group['hooks']).any? { |e| ours?(e, hook) }
+
+      entries = group['hooks'].reject { |e| ours?(e, hook) }
+      entries.empty? ? nil : group.merge('hooks' => entries)
+    end
+
+    def put(data, hook, list)
+      events = data.fetch('hooks', {}).merge(hook.event => list)
+      events.delete(hook.event) if list.empty?
+      events.empty? ? data.except('hooks') : data.merge('hooks' => events)
+    end
+
+    def ours?(entry, hook)
+      bin, *words = entry['command'].to_s.split
+      File.basename(bin.to_s) == 'dude' && words == hook.word.split
+    end
+
+    def group(hook)
+      command = { 'type' => 'command', 'command' => "#{@bin} #{hook.word}" }
+      { 'matcher' => hook.matcher, 'hooks' => [command] }.compact
+    end
+
+    def groups(data, event) = data.fetch('hooks', {}).fetch(event, [])
+  end
+end

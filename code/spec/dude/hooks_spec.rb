@@ -1,0 +1,253 @@
+require_relative '../spec_helper'
+require 'dude/hooks'
+require 'tmpdir'
+
+describe Dude::Hooks do
+  around do |example|
+    Dir.mktmpdir do |dir|
+      @dir = File.realpath(dir)
+      example.run
+    end
+  end
+
+  let(:bin) { '/opt/tools/dude' }
+  let(:path) { File.join(@dir, 'settings.json') }
+  let(:sut) { described_class.new(bin: bin, path: path) }
+  let(:mine) { { 'type' => 'command', 'command' => 'mine save' } }
+  let(:wide) { { 'matcher' => 'auto|manual', 'hooks' => [recap] } }
+  let(:recap) { { 'type' => 'command', 'command' => "#{bin} recap" } }
+  let(:ours_recap) { { 'type' => 'command', 'command' => "#{bin} recap" } }
+
+  def settings(data)
+    File.write(path, JSON.generate(data))
+  end
+
+  def read_settings
+    JSON.parse(File.read(path))
+  end
+
+  it 'prints usage and exits 1 for any other word' do
+    expect { sut.run(%w[nope]) }
+      .to raise_error(SystemExit, 'Usage: dude hooks [on|off]')
+  end
+
+  it 'prints usage and exits 1 with no word' do
+    expect { sut.run([]) }.to raise_error(SystemExit, /Usage/)
+  end
+
+  it 'puts the three hooks in when there is no settings file' do
+    expect { sut.run(%w[on]) }.to output("hooks are on\n").to_stdout
+    expect(read_settings['hooks'].keys)
+      .to eq(%w[PreToolUse PreCompact SessionStart])
+    expect(read_settings.dig('hooks', 'PreCompact'))
+      .to eq([{ 'hooks' => [ours_recap] }])
+  end
+
+  it 'says on already and changes no file the second time' do
+    sut.run(%w[on])
+    before = File.read(path)
+    expect { sut.run(%w[on]) }.to output("hooks are on already\n").to_stdout
+    expect(File.read(path)).to eq(before)
+  end
+
+  it 'takes the three hooks out and gives back the first settings' do
+    settings('theme' => 'dark')
+    sut.run(%w[on])
+    expect { sut.run(%w[off]) }.to output("hooks are off\n").to_stdout
+    expect(read_settings).to eq('theme' => 'dark')
+  end
+
+  it 'says off already and changes no file when there are no hooks' do
+    settings('theme' => 'dark')
+    expect { sut.run(%w[off]) }.to output("hooks are off already\n").to_stdout
+    expect(read_settings).to eq('theme' => 'dark')
+  end
+
+  it 'makes no settings file on off' do
+    expect { sut.run(%w[off]) }.to output("hooks are off already\n").to_stdout
+    expect(File.exist?(path)).to be(false)
+  end
+
+  it 'keeps the user hook on the same event and adds ours after it' do
+    settings('hooks' => { 'PreCompact' => [{ 'hooks' => [mine] }] })
+    sut.run(%w[on])
+    groups = read_settings.dig('hooks', 'PreCompact')
+    expect(groups.first).to eq('hooks' => [mine])
+    expect(groups.size).to eq(2)
+  end
+
+  it 'adds no second recap on an event with a wider matcher' do
+    settings('hooks' => { 'PreCompact' => [wide] })
+    sut.run(%w[on])
+    expect(read_settings.dig('hooks', 'PreCompact')).to eq([wide])
+  end
+
+  it 'leaves the user line with a wider matcher on off' do
+    line = { 'matcher' => 'startup|resume|compact', 'hooks' => [recap] }
+    settings('hooks' => { 'SessionStart' => [line] })
+    sut.run(%w[on])
+    sut.run(%w[off])
+    expect(read_settings).to eq('hooks' => { 'SessionStart' => [line] })
+  end
+
+  it 'takes out only our group and keeps the other keys' do
+    user = { 'PreToolUse' => [{ 'matcher' => 'Read', 'hooks' => [mine] }] }
+    settings('hooks' => user, 'theme' => 'dark')
+    sut.run(%w[on])
+    sut.run(%w[off])
+    expect(read_settings).to eq('hooks' => user, 'theme' => 'dark')
+  end
+
+  it 'changes nothing and exits 1 when settings are not valid JSON' do
+    File.write(path, '{ "theme": ')
+    expect { sut.run(%w[on]) }
+      .to raise_error(SystemExit, 'settings.json is not valid JSON')
+    expect(File.read(path)).to eq('{ "theme": ')
+  end
+  context "with a user line that does not cover ours" do
+    def user(event, matcher, word = "#{bin} recap")
+      line = { "type" => "command", "command" => word }
+      group = { "matcher" => matcher, "hooks" => [line] }
+      settings("hooks" => { event => [group] })
+    end
+
+    it "adds ours for startup on SessionStart" do
+      user("SessionStart", "startup")
+      sut.run(%w[on])
+      expect(read_settings.dig("hooks", "SessionStart").size).to eq(2)
+    end
+
+    it "adds ours for Bash on PreToolUse" do
+      user("PreToolUse", "Bash", "dude minion dude")
+      sut.run(%w[on])
+      expect(read_settings.dig("hooks", "PreToolUse").size).to eq(2)
+    end
+
+    it "adds ours for manual on PreCompact" do
+      user("PreCompact", "manual")
+      sut.run(%w[on])
+      expect(read_settings.dig("hooks", "PreCompact").size).to eq(2)
+    end
+
+    it "adds nothing for a star matcher" do
+      user("SessionStart", "*")
+      sut.run(%w[on])
+      expect(read_settings.dig("hooks", "SessionStart").size).to eq(1)
+    end
+
+    it "adds nothing for auto and manual on PreCompact" do
+      user("PreCompact", "auto|manual")
+      sut.run(%w[on])
+      expect(read_settings.dig("hooks", "PreCompact").size).to eq(1)
+    end
+
+    it "adds ours beside a wider line with a bare dude recap" do
+      user("PreCompact", "auto|manual", "dude recap")
+      sut.run(%w[on])
+      expect(read_settings.dig("hooks", "PreCompact").size).to eq(2)
+    end
+  end
+
+  context 'with our exact matcher holding a user line too' do
+    let(:ours_bash) do
+      { 'type' => 'command', 'command' => "#{bin} minion dude" }
+    end
+    let(:bash_group) do
+      { 'matcher' => 'Bash|Edit|Write', 'hooks' => [mine, ours_bash] }
+    end
+
+    it 'takes our entry out and keeps the user line and the group' do
+      settings('hooks' => { 'PreToolUse' => [bash_group] })
+      sut.run(%w[off])
+      kept = { 'matcher' => 'Bash|Edit|Write', 'hooks' => [mine] }
+      expect(read_settings).to eq('hooks' => { 'PreToolUse' => [kept] })
+    end
+  end
+
+  context 'with a dude path that is gone in our exact group' do
+    let(:old_line) do
+      { 'type' => 'command', 'command' => '/old/bin/dude minion dude' }
+    end
+    let(:old_group) do
+      { 'matcher' => 'Bash|Edit|Write', 'timeout' => 5, 'hooks' => [old_line] }
+    end
+
+    it 'aims our entry at the current path in place and says on' do
+      settings('hooks' => { 'PreToolUse' => [old_group] })
+      expect { sut.run(%w[on]) }.to output("hooks are on\n").to_stdout
+      entry = read_settings.dig('hooks', 'PreToolUse').first
+      expect(entry['timeout']).to eq(5)
+      command = { 'type' => 'command', 'command' => "#{bin} minion dude" }
+      expect(entry['hooks']).to eq([command])
+    end
+
+    it 'says on already and changes no byte with the current path' do
+      sut.run(%w[on])
+      before = File.read(path)
+      expect { sut.run(%w[on]) }.to output("hooks are on already\n").to_stdout
+      expect(File.read(path)).to eq(before)
+    end
+  end
+
+  context 'with off on settings that hold no hook of ours' do
+    it 'changes no byte with an empty hooks object' do
+      File.write(path, '{ "hooks": {} }')
+      before = File.read(path)
+      expect { sut.run(%w[off]) }.to output("hooks are off already\n").to_stdout
+      expect(File.read(path)).to eq(before)
+    end
+
+    it 'keeps a user recap with a command that is not dude' do
+      line = { 'type' => 'command', 'command' => '/usr/local/bin/mine recap' }
+      settings('hooks' => { 'PreCompact' => [{ 'hooks' => [line] }] })
+      before = File.read(path)
+      sut.run(%w[off])
+      expect(File.read(path)).to eq(before)
+    end
+  end
+  context 'with an old dude path in a group that is not ours to aim' do
+    let(:old) {
+      { 'type' => 'command', 'command' => '/old/bin/dude minion dude' }
+    }
+    let(:star) { { 'matcher' => '*', 'hooks' => [old] } }
+    let(:ours) { { 'matcher' => 'Bash|Edit|Write', 'hooks' => [ours_line] } }
+    let(:ours_line) {
+      { 'type' => 'command', 'command' => "#{bin} minion dude" }
+    }
+
+    it 'leaves the star group and adds ours beside it' do
+      settings('hooks' => { 'PreToolUse' => [star] })
+      expect { sut.run(%w[on]) }.to output("hooks are on\n").to_stdout
+      expect(read_settings.dig('hooks', 'PreToolUse')).to eq([star, ours])
+    end
+
+    it 'takes only ours on off and keeps the star group' do
+      settings('hooks' => { 'PreToolUse' => [star] })
+      sut.run(%w[on])
+      sut.run(%w[off])
+      expect(read_settings.dig('hooks', 'PreToolUse')).to eq([star])
+    end
+
+    it 'says on already with a star group on the current path' do
+      sut.run(%w[on])
+      data = read_settings
+      data['hooks']['PreToolUse'] =
+        [{ 'matcher' => '*', 'hooks' => [ours_line] }]
+      settings(data)
+      expect { sut.run(%w[on]) }.to output("hooks are on already\n").to_stdout
+    end
+  end
+
+  context 'with a user line that is dude minion other in our group' do
+    let(:line) { { 'type' => 'command', 'command' => 'dude minion other' } }
+    let(:group) { { 'matcher' => 'Bash|Edit|Write', 'hooks' => [line] } }
+
+    it 'keeps the user line on on and on off' do
+      settings('hooks' => { 'PreToolUse' => [group] })
+      sut.run(%w[on])
+      expect(read_settings.dig('hooks', 'PreToolUse').first).to eq(group)
+      sut.run(%w[off])
+      expect(read_settings.dig('hooks', 'PreToolUse')).to eq([group])
+    end
+  end
+end

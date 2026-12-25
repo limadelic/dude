@@ -12,6 +12,7 @@ require_relative 'sentence_entry'
 require_relative 'current_dude'
 require_relative '../helpers'
 require_relative '../bar'
+require_relative '../hooks'
 require_relative '../local_file'
 require_relative '../silo/home_file'
 
@@ -117,6 +118,9 @@ module Dude
       desc "bar [PIECE|on|off|sort]", "Print the bar or a piece, switch it"
       def bar(*words) = Dude::Bar.new.run(words)
       map 'status_line' => :bar
+
+      desc "hooks [on|off]", "Put the dude hooks in or out of settings.json"
+      def hooks(*words) = Dude::Hooks.new.run(words)
 
       desc "alley-pr", "Create PR for current branch"
       def alley_pr
