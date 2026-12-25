@@ -15,7 +15,15 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude otter -rm
       | back: otter |
     * > dude dom plum
-      | otter |
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        heron ⑂ dew
+        heron ⑂ mist
+        otter
+      """
 
   Scenario: Ls shows the dude the same before rm and after -rm
     * > dude ls otter
@@ -25,7 +33,10 @@ Feature: Rm takes dudes out, and -rm brings them back
       | ~otter |
     * > dude otter -rm
     * > dude ls otter
-      | otter |
+      """
+      🎳 plum
+        otter
+      """
 
   Scenario: A dude that does not stop fails and shows struck
     * > dude gull rm
@@ -41,7 +52,10 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude otter -rm
       | failed: otter: not live after 60 s, state no job |
     * > dude ls otter
-      | otter |
+      """
+      🎳 plum
+        otter
+      """
 
   @roster:busy
   Scenario: Rm does not take out a busy dude
@@ -102,20 +116,40 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude dom gecko
       | unknown dom: gecko |
 
-  Scenario: -rm on the dom shows its dudes plain again
+  Scenario: -rm on the dom shows its dudes struck in the list
     * > dude dom elm rm
     * > dude dom elm -rm
       | back: 🌳 elm |
     * > dude ls
-      | elm.fern |
-      | heron |
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        heron ⑂ dew
+        heron ⑂ mist
+        otter
+      🌳 elm
+        ~elm
+        elm.fern
+      """
 
   Scenario: Rm of a dude leaves the neighbour whose name it contains plain
     * > dude elm.fern rm
       | removed: elm.fern |
     * > dude ls
-      | ~elm.fern |
-      | elm |
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        heron ⑂ dew
+        heron ⑂ mist
+        otter
+      🌳 elm
+        elm
+        ~elm.fern
+      """
 
   Scenario: An unknown name fails
     * > dude gecko rm
@@ -125,7 +159,10 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude <words>
       | failed: set too wide |
     * > dude ls otter
-      | otter |
+      """
+      🎳 plum
+        otter
+      """
 
     Examples:
       | words          |
