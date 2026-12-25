@@ -1,8 +1,3 @@
-Given('a false eli program is on the PATH') do
-  script = "#!/bin/sh\ntouch '#{@home}/eli_ran'\necho FALSE\nexit 9\n"
-  write_bin('eli', script, 0o755)
-end
-
 Given(/^the local "([^"]+)" is$/) do |path, text|
   FileUtils.mkdir_p(File.dirname(File.join(@home, path)))
   File.write(File.join(@home, path), text)

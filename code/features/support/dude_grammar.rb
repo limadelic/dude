@@ -33,8 +33,6 @@ module DudeGrammar
   def write_zshrc(folders = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')])
     path = folders.join(':')
     rc = "export PATH=\"#{path}\"\nalias dude='noglob dude'\n"
-    rc = "unset LANG LC_ALL LC_CTYPE\n#{rc}" if @locale_unset
-    rc = "export LANG=C\n#{rc}" if @locale_c
     File.write(File.join(@home, '.zshrc'), rc)
   end
 

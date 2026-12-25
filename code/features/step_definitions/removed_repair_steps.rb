@@ -18,14 +18,6 @@ Then(
   raise "#{path} reads #{actual.inspect}" unless actual == text
 end
 
-Then(
-  /^the home file "([^"]+)" is the same bytes as the fixture "([^"]+)"$/
-) do |path, fixture|
-  actual = File.binread(File.join(@home, path))
-  expected = File.binread(File.join(DudeGrammar::FIXTURES, fixture))
-  raise "#{path} differs from #{fixture}" unless actual == expected
-end
-
 def roster_row(name)
   path = File.join(@home, ".claude/dude/roster.json")
   row = JSON.load_file(path)["silos"][name]

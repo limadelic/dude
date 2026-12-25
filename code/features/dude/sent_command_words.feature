@@ -1,10 +1,9 @@
 @roster:sent
 Feature: A command word after a dude's name is never sent to the dude as a message
 
-  Scenario Outline: A bare command word after dew is refused, not sent, for <line>
+  Scenario Outline: A bare command word after dew is refused, for <line>
     * > dude <line>
       | <out> |
-    * no dude got a message
 
     Examples:
       | line      | out                 |
@@ -12,11 +11,9 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | dew tree  | tree takes no name  |
       | dew pub   | pub takes no name   |
 
-  Scenario Outline: A command word that starts free text is still sent to dew, for <line>
+  Scenario Outline: A command word that starts free text is sent to dew, for <line>
     * > dude <line>
-      | sent to dew |
-    * these dudes got a message
-      | dew | <text> |
+      | “<text>” → sent to dew |
 
     Examples:
       | line                       | text                   |

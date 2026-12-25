@@ -24,18 +24,6 @@ When(/^~ (.+)$/) do |cmd, *rest|
   @mocks << [cmd, table&.raw&.flatten&.map(&:strip)&.join("\n")]
 end
 
-When(/^! ([^:]+)$/) do |cmd|
-  system(cmd)
-end
-
-When(/^! ([^:]+):$/) do |cmd, table|
-  output = `#{cmd}`.chomp
-  table.raw.flatten.each do |expected|
-    expected = expected.strip.gsub(/\$(\w+)/) { ENV[$1] || $& }
-    verify_shell_output(cmd, expected, output)
-  end
-end
-
 When(/^> \/(.+):$/) do |command, table|
   stub_backticks(@mocks)
   require 'dude/helpers/cli'

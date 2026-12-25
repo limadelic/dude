@@ -41,9 +41,4 @@ module DudesHelpers
     msg = "Not expected '#{val}' in output:\n#{@output}"
     raise msg if @output.include?(val)
   end
-
-  def verify_shell_output(cmd, expected, output)
-    msg = "Expected '#{expected}' in output of '#{cmd}':\n#{output}"
-    raise msg unless output.include?(expected)
-  end
 end

@@ -3,7 +3,7 @@ Feature: A color with no name acts on the dude named dude
   @roster:byname
   Scenario Outline: Color with no dude named dude says so
     * > dude <sentence>
-      | no dude named dude |  |
+      | no dude named dude |
 
     Examples:
       | sentence     |

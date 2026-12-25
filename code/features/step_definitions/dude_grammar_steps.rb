@@ -53,11 +53,6 @@ Then(/^the history of "([^"]+)" is unchanged$/) do |name|
   history_unchanged(name)
 end
 
-Given('the locale is unset') do
-  @locale_unset = true
-  write_zshrc
-end
-
 Given('claude is not on the PATH') { without_claude }
 
 Given(/^in the folder "([^"]+)"$/) do |name|
@@ -112,25 +107,6 @@ Then(/^the (?:folder|file) "([^"]+)" is not in the home$/) do |name|
 end
 
 Given(
-  /^the job of session "([^"]+)" has these respawn flags$/
-) do |session, table|
-  path = File.join(@home, '.claude', 'jobs', session, 'state.json')
-  FileUtils.mkdir_p(File.dirname(path))
-  state = { 'sessionId' => session, 'respawnFlags' => table.raw.flatten }
-  File.write(path, JSON.generate(state))
-end
-
-Given(
-  /^the job of session "([^"]+)" has these in flight kinds$/
-) do |session, table|
-  path = File.join(@home, '.claude', 'jobs', session, 'state.json')
-  FileUtils.mkdir_p(File.dirname(path))
-  in_flight = { 'tasks' => 1, 'queued' => 0, 'kinds' => table.raw.flatten }
-  state = { 'sessionId' => session, 'inFlight' => in_flight }
-  File.write(path, JSON.generate(state))
-end
-
-Given(
   /^the parked dude "([^"]+)" is in off\.json with id "([^"]+)"$/
 ) do |name, id|
   path = File.join(@home, '.claude', 'dude', 'off.json')
@@ -143,12 +119,6 @@ Given(
   /^the roster also has the dude "([^"]+)" in dom "([^"]+)" with id "([^"]+)"$/
 ) do |name, dom, id|
   add_roster_dude(name, dom, id)
-  touch_transcript(id)
-end
-
-Given(/^the roster also has the dude "([^"]+)"$/) do |name|
-  id = '7f1a2b40-2000-4000-8000-00000000000a'
-  add_roster_dude(name, 'oak', id)
   touch_transcript(id)
 end
 
@@ -169,10 +139,6 @@ end
 
 Then(/^the rows come in this order$/) do |table|
   order_check(table)
-end
-
-Then(/^the agents screen has these numbers$/) do |table|
-  number_check(table)
 end
 
 Then(/^the session of "([^"]+)" is in the folder "([^"]+)"$/) do |name, folder|
@@ -279,32 +245,6 @@ Then(/^no claude call was made$/) do
   log = File.join(@bin, 'claude.log')
   actual = File.exist?(log) ? File.read(log) : ''
   raise "claude calls were #{actual.inspect}" unless actual.empty?
-end
-
-Given(/^the claude leaves a restart file$/) do
-  write_bin('leave_restart', '')
-end
-
-Given(/^the claude adds a value to the zshrc$/) do
-  write_bin('add_mark', '')
-end
-
-Given(/^the file "([^"]+)" is in the folder$/) do |name|
-  raise 'no folder: refusing to write outside the made-up home' unless @folder
-
-  File.write(File.join(@folder, name), '')
-end
-
-Then(/^the file "([^"]+)" is still in the folder$/) do |name|
-  path = File.join(@folder, name)
-  raise "Expected #{name} in #{@folder}" unless File.exist?(path)
-end
-
-Then(/^the file "([^"]+)" is not in the folder$/) do |name|
-  raise 'no folder: refusing to look outside the made-up home' unless @folder
-
-  path = File.join(@folder, name)
-  raise "Expected no #{name} in #{@folder}" if File.exist?(path)
 end
 
 Given(/^the claude fails each job and prints text on agents$/) do

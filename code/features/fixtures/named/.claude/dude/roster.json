@@ -37,6 +37,13 @@
       "parent": "date",
       "home": "$HOME/plum/.claude/silos/date"
     },
+    "eli": {
+      "id": "7f1a2b40-2000-4000-8000-00000000000a",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/eli"
+    },
     "lime.birch": {
       "id": "7f1a2b40-2000-4000-8000-000000000006",
       "emoji": "🪨",

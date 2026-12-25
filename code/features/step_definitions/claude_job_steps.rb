@@ -44,14 +44,6 @@ Given(/^the claude job "([^"]+)" is (busy|idle)$/) do |id, state|
   edit_claude_job(id, 'state' => state, 'status' => state)
 end
 
-Given(
-  /^the parked dude "([^"]+)" in folder "([^"]+)" with id "([^"]+)"$/
-) do |name, folder, id|
-  path = File.join(@home, '.claude', 'dude', 'off.json')
-  FileUtils.mkdir_p(File.dirname(path))
-  File.write(path, JSON.generate(name => { 'id' => id, 'cwd' => folder }))
-end
-
 Then(/^the off\.json has the dude "([^"]+)"$/) do |name|
   path = File.join(@home, '.claude', 'dude', 'off.json')
   raise "no #{name} in off.json" unless JSON.parse(File.read(path)).key?(name)
@@ -69,12 +61,6 @@ end
 
 Given(/^the transcript of session "([^"]+)" exists$/) do |id|
   touch_transcript(id)
-end
-
-Given(/^the transcript of session "([^"]+)" is gone$/) do |id|
-  Dir.glob("#{@home}/.claude/projects/*/#{id}.jsonl") do |path|
-    File.delete(path)
-  end
 end
 
 Given(
@@ -126,19 +112,6 @@ Then(/^the off folder "([^"]+)" is gone$/) do |id|
   raise "#{id} is still in off" if File.exist?(off_folder(id))
 end
 
-Then(/^the dude off folder is not there$/) do
-  raise 'the off folder is there' if File.exist?(off_root)
-end
-
-Given(/^the dude off folder is a file$/) do
-  FileUtils.mkdir_p(File.dirname(off_root))
-  File.write(off_root, 'not a folder')
-end
-
-Given(/^the claude rm fails$/) do
-  write_bin('rm.rb', "#!/bin/sh\necho 'rm refused' >&2\nexit 1\n", 0o755)
-end
-
 def off_root
   File.join(@home, '.claude', 'dude', 'off')
 end
@@ -182,42 +155,4 @@ Given(/^a session named "([^"]+)" with id "([^"]+)"$/) do |name, id|
   FileUtils.mkdir_p(dir)
   data = { 'name' => name, 'sessionId' => id }
   File.write(File.join(dir, "#{id}.json"), JSON.generate(data))
-end
-
-Given(/^the job "([^"]+)" has a tmp folder$/) do |id|
-  FileUtils.mkdir_p(File.join(@home, '.claude', 'jobs', id, 'tmp'))
-end
-
-Given(/^the job "([^"]+)" has a locked folder "([^"]+)"$/) do |id, name|
-  dir = File.join(@home, '.claude', 'jobs', id, 'tmp', name)
-  FileUtils.mkdir_p(dir)
-  File.chmod(0o000, dir)
-  @locked_name = name
-end
-
-Then('the locked folder {string} of job {string} is still locked') do |name, id|
-  dir = File.join(@home, '.claude', 'jobs', id, 'tmp', name)
-  mode = File.stat(dir).mode & 0o777
-  raise "#{name} is #{mode.to_s(8)}, not 0" if mode.positive?
-end
-
-Given(/^the off folder "([^"]+)" is left with these tmp files$/) do |id, table|
-  dir = off_folder(id)
-  FileUtils.mkdir_p(dir)
-  table.raw.flatten.each { |name| File.write(File.join(dir, name), name) }
-end
-
-Given('the parked dude {string} with job {string} is in off.json') do |name,
-                                                                        job|
-  path = File.join(@home, '.claude', 'dude', 'off.json')
-  FileUtils.mkdir_p(File.dirname(path))
-  File.write(path, JSON.generate(name => { 'job' => job }))
-end
-
-After do
-  next unless @locked_name
-
-  Dir.glob(File.join(@home, '**', @locked_name)).each do |dir|
-    File.chmod(0o755, dir)
-  end
 end

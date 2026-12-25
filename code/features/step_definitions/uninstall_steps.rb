@@ -277,12 +277,6 @@ Then(/^the stayed line includes "(.+)"$/) do |text|
   raise "Expected '#{text}' in: #{@out}" unless stayed_line.include?(text)
 end
 
-Then(/^the error output has one line starting with "(.+)"$/) do |text|
-  lines = @err.lines
-  raise "Expected one error line, got:\n#{@err}" unless lines.size == 1
-  raise "Expected '#{text}' in: #{@err}" unless lines.first.start_with?(text)
-end
-
 Then('the sample status.json stays') do
   raise 'status.json is gone' unless File.file?(claude_file('status.json'))
 end
