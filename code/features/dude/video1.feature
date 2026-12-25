@@ -7,6 +7,9 @@ Feature: the script of video 1 runs end to end in one sample home
     And donny was made by hand
     When the gem install runs
     Then the install prints the line "Successfully installed duder-0.2.6"
+    When the shell runs dude yolo
+    Then the command prints nothing
+    And the command exit code is 0
     Given the global CLAUDE.md is:
       """
       # Core rules
@@ -39,6 +42,10 @@ Feature: the script of video 1 runs end to end in one sample home
     When the shell runs these in order, each prints
       | dude -rm | back: dude |
       | dude bar on | bar is on |
+    When the shell runs dude yolo
+    Then claude opened these views
+      | agents --dangerously-skip-permissions |
+      | agents --dangerously-skip-permissions |
     When the session of dude draws its bar
     And the shell runs dude bar
     Then the output is the bar the session drew
@@ -77,10 +84,23 @@ Feature: the script of video 1 runs end to end in one sample home
     Then the command prints nothing
     And the command exit code is 0
     Given the editor adds the line "- abide: send a minion on haiku for the legwork" to the global
+    When the session runs dude global shortcuts
+    Then the output is:
+      """
+      # Shortcuts
+
+      - tldr: say it again in one line
+      - abide: send a minion on haiku for the legwork
+      """
     When the shell runs these in order, each prints
       | dude off | off: dude |
       | dude on | on: dude |
       | dude hooks on | hooks are on |
+    When the "main session" of dude uses the tool Bash
+    Then the hook denies it with "send the minion"
+    When the "minion" of dude uses the tool Bash
+    Then the command prints nothing
+    And the command exit code is 0
     When the human types "wash the car" and the session compacts
     And the session runs dude local new
     Then the output is:

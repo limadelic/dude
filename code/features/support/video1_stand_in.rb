@@ -25,6 +25,11 @@ module Video1StandIn
       row
     end
 
+    if ARGV.include?('--dangerously-skip-permissions') && ARGV.first == 'agents'
+      File.write(File.join(ENV.fetch('HOME'), 'views'), "#{ARGV.join(' ')}\n", mode: 'a')
+      exit
+    end
+
     case ARGV.first
     when 'agents'
       list = rows.reject { _1['removed'] }

@@ -3,7 +3,7 @@ require 'open3'
 require 'bundler'
 require_relative '../support/gem_sandbox'
 require_relative '../support/video1_terminal'
-require_relative '../support/video1_compact'
+require_relative '../support/video1_hooks'
 require_relative '../support/video1_stand_in'
 
 module Video1Steps
@@ -38,7 +38,7 @@ module Video1Steps
     sandbox_env.merge(
       'RUBYOPT' => nil, 'BUNDLE_GEMFILE' => nil,
       'RUBYLIB' => [@deps, video1_eli_path].join(':'),
-      'CLAUDE_CODE_SESSION_ID' => session
+      'CLAUDE_CODE_SESSION_ID' => session, 'SSH_CONNECTION' => nil
     )
   end
 
@@ -114,7 +114,7 @@ module Video1Steps
 end
 
 World(Video1Steps)
-World(Video1Compact)
+World(Video1Hooks)
 
 Given('the video 1 project folder') do
   FileUtils.mkdir_p(video1_folder)
@@ -175,6 +175,23 @@ end
 
 When('the human types {string} and the session compacts') do |words|
   video1_compact(words)
+end
+
+When('the {string} of dude uses the tool {word}') do |who, tool|
+  agent = who == 'minion' ? { 'agent_id' => 'a1' } : {}
+  call = { 'tool_name' => tool, 'tool_input' => {} }
+  video1_hook('PreToolUse', call.merge(agent))
+end
+
+Then('the hook denies it with {string}') do |reason|
+  answer = JSON.parse(@out)['hookSpecificOutput']
+  got = answer.values_at('permissionDecision', 'permissionDecisionReason')
+  raise "hook said: #{@out}" unless got == ['deny', reason]
+end
+
+Then('claude opened these views') do |table|
+  views = File.readlines(File.join(sandbox_home, 'views'), chomp: true)
+  raise "views were: #{views}" unless views == table.raw.flatten
 end
 
 When('the gem uninstall answers yes on a terminal') do
