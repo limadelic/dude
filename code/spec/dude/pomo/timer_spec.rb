@@ -28,18 +28,20 @@ describe Dude::Pomo::Timer do
   end
 
   def stop(pid)
-    Process.kill('TERM', pid)
+    Process.kill('TERM', -pid)
   rescue Errno::ESRCH
     nil
   end
 
-  def stand_in_pid
-    File.write(File.join(@dir, 'timer.sh'), "sleep 600\n")
-    pid = Process.spawn(
-      'sh', File.join(@dir, 'timer.sh'), out: File::NULL, err: File::NULL
-    )
+  def spawn_quiet(*cmd)
+    pid = Process.spawn(*cmd, pgroup: true, out: File::NULL, err: File::NULL)
     Process.detach(pid)
     pid
+  end
+
+  def stand_in_pid
+    File.write(File.join(@dir, 'timer.sh'), "sleep 600\n")
+    spawn_quiet('sh', File.join(@dir, 'timer.sh'))
   end
 
   it 'starts a work phase and says so' do
@@ -80,15 +82,14 @@ describe Dude::Pomo::Timer do
   end
 
   it 'starts when the lock holds a dead pid' do
-    dead = Process.spawn('true')
+    dead = Process.spawn('true', out: File::NULL, err: File::NULL)
     Process.wait(dead)
     File.write(lock, "#{dead}\n")
     expect { sut.on }.to output("pomo started: 25 min (work)\n").to_stdout
   end
 
   it 'starts when the lock holds a live pid of another program' do
-    other = Process.spawn('sleep', '600')
-    Process.detach(other)
+    other = spawn_quiet('sleep', '600')
     File.write(lock, "#{other}\n")
     expect { sut.on }.to output("pomo started: 25 min (work)\n").to_stdout
   ensure
@@ -122,7 +123,7 @@ describe Dude::Pomo::Timer do
     let(:during) { [] }
     let(:lunch_end) { Time.local(2026, 12, 25, 13).to_i }
     let(:clock) { -> { @now } }
-    let(:kept) { Process.spawn('sleep', '600').tap { Process.detach(_1) } }
+    let(:kept) { spawn_quiet('sleep', '600') }
     let(:sleeper) do
       lambda do |secs|
         slept << secs
@@ -158,6 +159,8 @@ describe Dude::Pomo::Timer do
       expect([slept, File.exist?(state.status_path), File.exist?(lock)]).to eq(
         [[1500], false, false]
       )
+    ensure
+      stop(kept)
     end
   end
 end
