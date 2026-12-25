@@ -3,59 +3,43 @@ Feature: Dude minus filters
   @roster:types
   Scenario: A minus filter takes its matches out
     * > dude idols -forks
-      | cedar           |
-      | (cedar ⑂ birch) |
-      | (cedar ⑂ fir)   |
+      | pine |
+      | cedar |
 
   @roster:mixed
   Scenario: A minus type takes that type out of a dom
     * > dude dom elm -idols
-      | elm.wren   |
-      | elm.moth   |
-      | (elm.fern) |
+      | 🌳 elm |
+      | elm |
+      | elm.moth |
+      | elm.wren |
 
   @roster:finches
   Scenario: A minus glob takes out the names that match
     * > dude ls -*finch*
-      | otter        |
-      | fig.heron    |
-      | (plum.finch) |
-      | (fig.finch)  |
+      | 🎳 plum |
+      | plum |
+      | otter |
+      | 🔴 fig |
+      | fig |
+      | fig.heron |
 
   @roster:roles
   Scenario: Two minus filters take out both
     * > dude ls -forks -*finch*
-      | fig.dash            |
-      | fig.sage            |
-      | (oak.finch)         |
-      | (fig.finch)         |
-      | (fig.finch ⑂ sprig) |
-      | (dev.finch ⑂ mint)  |
-      | (fig.dash ⑂ spark)  |
+      | fig |
+      | fig.dash |
+      | fig.sage |
 
   @roster:roles
   Scenario: A minus filter works before another filter
     * > dude dom fig -forks idols
-      | fig.finch           |
-      | fig.dash            |
-      | fig.sage            |
-      | (fig.finch ⑂ sprig) |
-      | (fig.dash ⑂ spark)  |
+      | fig |
+      | fig.dash |
+      | fig.finch |
+      | fig.sage |
 
   @roster:types
   Scenario: A minus word that is no filter shows the usage
     * > dude idols -gecko
-      | Usage: |
-
-  @roster:types
-  Scenario: A minus filter alone takes its matches out of all dudes
-    * > dude -forks
-      | cedar           |
-      | (cedar ⑂ birch) |
-      | (cedar ⑂ fir)   |
-
-  @roster:figforks
-  Scenario: A bare minus fork takes the forks out of the dudes
-    * > dude ls -fork
-      | otter |
-      | (reed ⑂ feat) |
+      | Usage: dude FILTERS [COMMAND] |

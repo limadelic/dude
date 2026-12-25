@@ -7,19 +7,17 @@ Feature: Forks with the same suffix are a group
       | elm.fern ⑂ dew |
       | 🍂 oak |
       | oak.wren ⑂ dew |
-      | (oak.wren ⑂ mist) |
 
   Scenario: The full name still gives one fork
     * > dude fork elm.fern ⑂ dew
+      | 🌳 elm |
       | elm.fern ⑂ dew |
-      | (oak.wren) |
 
   Scenario: A dom and a suffix list only the forks of that dom
     * > dude dom oak fork dew
+      | 🍂 oak |
       | oak.wren ⑂ dew |
-      | (oak.wren ⑂ mist) |
-      | (elm.fern) |
 
-  Scenario: An unknown suffix fails and says so
+  Scenario: An unknown suffix fails
     * > dude fork gecko
       | no fork named gecko |
