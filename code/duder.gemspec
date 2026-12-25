@@ -1,7 +1,8 @@
 Gem::Specification.new do |s|
   s.name        = 'duder'
   s.version     = '0.2.6'
-  s.summary     = 'The Dude abides'
+  s.summary     = 'Claude Code sessions with a name, notes and a bar. ' \
+                  'The guide is at xvcd.org.'
   s.authors     = ['limadelic']
   s.homepage    = 'https://xvcd.org/'
   s.files       = Dir.glob(
