@@ -38,11 +38,24 @@ module Dude
     end
 
     def self.text(args)
-      verb, word = args
-      return unless verb == 'help' && args.size == 2 && LINES.key?(word)
+      verb, *words = args
+      return unless verb == 'help' && words.any?
 
-      usage, line = LINES[word]
-      "Usage:\n  dude #{usage}\n\n#{line}"
+      lines = words.map { line(_1) }
+      lines.join("\n") unless lines.include?(nil)
+    end
+
+    def self.line(word)
+      usage, text = entry(word)
+      "dude #{usage}  # #{text}" if usage
+    end
+
+    def self.entry(word)
+      return LINES[word] if LINES.key?(word)
+
+      name = Dude::Helpers::Cli.map.fetch(word, word).to_s
+      command = Dude::Helpers::Cli.all_commands[name]
+      [command.usage, command.description] if command
     end
   end
 end

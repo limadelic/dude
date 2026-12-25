@@ -12,14 +12,34 @@ RSpec.describe Dude::SentenceHelp do
     expect(described_class::LINES.keys).to match_array(words.uniq - commands)
   end
 
-  it 'gives the usage and one line' do
+  it 'gives the usage and the description in one line' do
     expect(described_class.text(%w[help ls]))
-      .to eq "Usage:\n  dude ls [FILTERS]\n\nList the dudes under their doms"
+      .to eq 'dude ls [FILTERS]  # List the dudes under their doms'
+  end
+
+  it 'gives a line for each word, in order' do
+    expect(described_class.text(%w[help ls solos]))
+      .to eq "dude ls [FILTERS]  # List the dudes under their doms\n" \
+             'dude solos [COMMAND]  # List the solo dudes'
+  end
+
+  it 'gives the usage of a command from Thor' do
+    expect(described_class.text(%w[help yolo]))
+      .to eq 'dude yolo [ARGS]  # Agent view with no permission prompts'
+  end
+
+  it 'gives the usage of a command by its alias' do
+    expect(described_class.text(%w[help status_line]))
+      .to eq 'dude bar [PIECE|on|off|sort]  # ' \
+             'Print the bar or a piece, switch it'
+  end
+
+  it 'gives nothing when a word is unknown' do
+    expect(described_class.text(%w[help ls gecko])).to be_nil
   end
 
   it 'leaves the other words alone' do
     expect(described_class.text(%w[help])).to be_nil
-    expect(described_class.text(%w[help yolo])).to be_nil
     expect(described_class.text(%w[ls help])).to be_nil
   end
 end

@@ -237,6 +237,12 @@ Then('the output is empty') do
   raise "Expected no output, got:\n#{@screen}" unless @screen.strip.empty?
 end
 
+Then(/^the error is one line "([^"]*)"$/) do |text|
+  errors = @output.delete_prefix(@screen).lines.grep_v(/: warning: /).join
+  raise "Expected one error line #{text.inspect} in:\n#{errors}" unless
+    errors == "#{text}\n"
+end
+
 Then(/^the output has no word "([^"]+)"$/) do |word|
   raise "Found #{word} in:\n#{@output}" if @output.match?(/\b#{word}\b/)
 end
