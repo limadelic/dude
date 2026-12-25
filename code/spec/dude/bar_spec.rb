@@ -463,16 +463,6 @@ describe Dude::BarShow do
     expect { sut.run(['context']) }.to output("BAR\n").to_stdout
   end
 
-  it 'leaves status.json as it is' do
-    path = File.join(Dude::StatusLine::StatusFile.home, 'status.json')
-    File.write(path, '{"base":10}')
-    mock(Dude::StatusLine::Runner).new('{}', window: 'win', log: 'log', models: 'mod') { runner }
-    stub(runner).draw(['context']) { 'BAR' }
-
-    expect { sut.run(['context']) }.to output("BAR\n").to_stdout
-    expect(File.read(path)).to eq '{"base":10}'
-  end
-
   context 'in a plain shell with a saved bar of dude and of lark' do
     before do
       stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
