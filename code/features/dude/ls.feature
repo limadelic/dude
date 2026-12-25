@@ -28,8 +28,7 @@ Feature: Ls lists the dudes, with their filters
   @roster:finches
   Scenario: The help of ls has no word silo
     * > dude help ls
-      | Usage: |
-      | exit 0 |
+      | Usage: dude FILTERS [COMMAND] |
     * the output has no word "silo"
 
   @roster:finches
