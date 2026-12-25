@@ -226,6 +226,13 @@ Then(/^the output has the line "([^"]*)"$/) do |text|
   raise "Expected #{text.inspect} in:\n#{@output}" unless lines.include?(text)
 end
 
+Given('the output is kept') { @kept_output = @screen }
+
+Then('the output is the kept one') do
+  same = @screen == @kept_output
+  raise "Expected:\n#{@kept_output}\ngot:\n#{@screen}" unless same
+end
+
 Then('the output is empty') do
   raise "Expected no output, got:\n#{@screen}" unless @screen.strip.empty?
 end

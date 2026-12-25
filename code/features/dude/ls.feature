@@ -26,6 +26,13 @@ Feature: Ls lists the dudes, with their filters
     * the output has no word "silo"
 
   @roster:finches
+  Scenario: The help of ls has no word silo
+    * > dude help ls
+      | Usage: |
+      | exit 0 |
+    * the output has no word "silo"
+
+  @roster:finches
   Scenario: A filter with no match says 0 dudes and no word silo
     * > dude ls *gecko*
       | 0 dudes |

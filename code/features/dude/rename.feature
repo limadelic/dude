@@ -20,6 +20,22 @@ Feature: Mv gives a dude a new name
       | fig/.claude/silos/wren/.claude/agents/wren.md |
       | (fig/.claude/silos/otter) |
 
+  Scenario Outline: Ls shows the new name of a dude in a dom
+    * > dude <sentence>
+      | otter is wren now |
+      | exit 0 |
+    * > dude ls
+      | fig |
+      | wren |
+      | wren ⑂ dew |
+      | (otter) |
+      | exit 0 |
+
+    Examples:
+      | sentence      |
+      | otter mv wren |
+      | mv otter wren |
+
   Scenario: A dude with a new name keeps its session
     * > dude otter mv wren
     * > dude wren off

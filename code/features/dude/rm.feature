@@ -20,6 +20,19 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude dom plum
       | otter |
 
+  Scenario: Ls shows the dude the same before rm and after -rm
+    * > dude ls otter
+      | otter |
+      | (~otter) |
+    * the output is kept
+    * > dude otter rm
+    * > dude ls otter
+      | ~otter |
+    * > dude otter -rm
+    * > dude ls otter
+      | exit 0 |
+    * the output is the kept one
+
   Scenario: Rm stops the dude and -rm resumes it by its session
     * > dude otter rm
     * > dude otter -rm
