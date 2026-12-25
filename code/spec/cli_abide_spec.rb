@@ -9,7 +9,7 @@ describe Dude::Helpers::Cli do
   let(:dude) { Object.new }
 
   before do
-    stub(Dude::Dudes::Dudes).new { dudes }
+    stub(Dude::Pubs::Dudes).new { dudes }
     stub(dudes).current { dude }
   end
 

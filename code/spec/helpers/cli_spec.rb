@@ -1,6 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
-require_relative '../../lib/dude/dudes/tcr'
+require_relative '../../lib/dude/pubs/tcr'
 
 describe Dude::Helpers::Cli do
   include RR::DSL
@@ -13,7 +13,7 @@ describe Dude::Helpers::Cli do
 
   describe '#tcr' do
     before do
-      stub(Dude::Dudes::Tcr).new { tcr_instance }
+      stub(Dude::Pubs::Tcr).new { tcr_instance }
       stub(tcr_instance).run { true }
     end
 
@@ -40,7 +40,7 @@ describe Dude::Helpers::Cli do
     context 'when given files' do
       let(:files) { %w[lib/foo.rb] }
 
-      before { mock(Dude::Dudes::Tcr).new(files) { tcr_instance } }
+      before { mock(Dude::Pubs::Tcr).new(files) { tcr_instance } }
 
       it 'passes files to Tcr' do
         expect { sut.invoke(:tcr, files) }.to raise_error(SystemExit)
@@ -50,7 +50,7 @@ describe Dude::Helpers::Cli do
 
   describe '#reply' do
     before do
-      stub(Dude::Dudes::Dudes).new { dudes }
+      stub(Dude::Pubs::Dudes).new { dudes }
       stub(dudes).current { dude }
     end
 
@@ -75,13 +75,13 @@ describe Dude::Helpers::Cli do
 
   describe '#pub' do
     before do
-      stub(Dude::Dudes::Pub).new { pub_instance }
+      stub(Dude::Pubs::Pub).new { pub_instance }
       stub(Dir).pwd { '/proj' }
       stub(pub_instance).pub { 'myicon' }
     end
 
     context 'when Pub is created for the working directory' do
-      before { mock(Dude::Dudes::Pub).new(target: '/proj') { pub_instance } }
+      before { mock(Dude::Pubs::Pub).new(target: '/proj') { pub_instance } }
 
       it 'calls Pub.new with current working directory' do
         sut.invoke(:pub, ['myicon'])

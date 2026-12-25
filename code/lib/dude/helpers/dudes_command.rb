@@ -1,6 +1,6 @@
 require 'thor'
 require 'json'
-require_relative '../dudes/dudes'
+require_relative '../pubs/dudes'
 
 module Dude
   module Helpers
@@ -8,14 +8,14 @@ module Dude
       desc "list", "List all dudes"
       def list
         require 'json'
-        require_relative '../dudes/dudes'
+        require_relative '../pubs/dudes'
         puts JSON.generate(dudes.all.map(&:to_h))
       end
 
       private
 
       def dudes
-        @dudes ||= Dude::Dudes::Dudes.new
+        @dudes ||= Dude::Pubs::Dudes.new
       end
     end
   end

@@ -44,9 +44,9 @@ module Dude
 
       desc "pub [NAME]", "Register as a pub dude"
       def pub(name = nil)
-        require_relative '../dudes/dudes'
-        require_relative '../dudes/pub'
-        puts Dude::Dudes::Pub.new(target: Dir.pwd).pub(Dir.pwd, name)
+        require_relative '../pubs/dudes'
+        require_relative '../pubs/pub'
+        puts Dude::Pubs::Pub.new(target: Dir.pwd).pub(Dir.pwd, name)
       end
 
       desc "sub [NAME]", "Register as a sub dude (private to nearest pub)"
@@ -85,8 +85,8 @@ module Dude
 
       desc "tcr FILES", "Test && commit || revert"
       def tcr(*files)
-        require_relative '../dudes/tcr'
-        result = Dude::Dudes::Tcr.new(files).run
+        require_relative '../pubs/tcr'
+        result = Dude::Pubs::Tcr.new(files).run
         exit(result ? 0 : 1)
       end
 
@@ -124,8 +124,8 @@ module Dude
 
       desc "alley-pr", "Create PR for current branch"
       def alley_pr
-        require_relative '../dudes/alley_pr'
-        puts Dude::Dudes::AlleyPr.new.execute
+        require_relative '../pubs/alley_pr'
+        puts Dude::Pubs::AlleyPr.new.execute
       rescue StandardError => e
         puts e.message
       end

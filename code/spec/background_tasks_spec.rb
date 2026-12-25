@@ -9,7 +9,7 @@ describe Dude::Helpers::BackgroundTasks do
 
   before do
     stub(Dude::Helpers::BackgroundTasks).walker { walker }
-    stub(Dude::Dudes::Dudes).pids { {} }
+    stub(Dude::Pubs::Dudes).pids { {} }
   end
 
   describe '.list' do
@@ -25,7 +25,7 @@ describe Dude::Helpers::BackgroundTasks do
     end
 
     it 'returns process hashes with pid, parent_pid, and command' do
-      stub(Dude::Dudes::Dudes).pids { { 1000 => '/proj/.claude' } }
+      stub(Dude::Pubs::Dudes).pids { { 1000 => '/proj/.claude' } }
 
       expect(Dude::Helpers::BackgroundTasks.list).to contain_exactly(
         { pid: 2000, parent_pid: 1000, command: "dude abide" },
@@ -34,7 +34,7 @@ describe Dude::Helpers::BackgroundTasks do
     end
 
     it 'handles nested hierarchy with correct parent_pids' do
-      stub(Dude::Dudes::Dudes).pids { { 1000 => '/proj/.claude' } }
+      stub(Dude::Pubs::Dudes).pids { { 1000 => '/proj/.claude' } }
       stub(walker).descendants_with_parents([1000]) \
         { [[2000, 3000], { 2000 => 1000, 3000 => 2000 }] }
       stub(walker).command_for(2000) { "ruby -e dude" }
@@ -47,7 +47,7 @@ describe Dude::Helpers::BackgroundTasks do
     end
 
     it 'passes all live dude pids to walker' do
-      stub(Dude::Dudes::Dudes).pids do
+      stub(Dude::Pubs::Dudes).pids do
         { 1000 => '/proj1/.claude', 2000 => '/proj2/.claude' }
       end
       stub(walker).descendants_with_parents([1000, 2000]) \

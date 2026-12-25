@@ -4,12 +4,12 @@ module Dude
       private
 
       def current_dude
-        require_relative '../dudes/dudes'
+        require_relative '../pubs/dudes'
         current_dudes.current or raise "No dude running"
       end
 
       def current_dudes
-        @current_dudes ||= Dude::Dudes::Dudes.new
+        @current_dudes ||= Dude::Pubs::Dudes.new
       end
     end
   end

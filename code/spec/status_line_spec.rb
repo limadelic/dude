@@ -39,7 +39,7 @@ describe Dude::StatusLine::Runner do
       stub(dude).context { 0 }
       stub(dude).is_current? { false }
       stub(dude).is_abiding? { true }
-      stub(Dude::Dudes::Dudes).new { Struct.new(:all).new([dude]) }
+      stub(Dude::Pubs::Dudes).new { Struct.new(:all).new([dude]) }
 
       output = capture_output { sut.run }
 
