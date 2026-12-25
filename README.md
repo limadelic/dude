@@ -8,17 +8,19 @@
 
 <!-- badges-end -->
 
-XP said: code review is good, so pair program all the time. Testing is good, so write tests first. Integration is good, so integrate continuously.
+Give your Claude Code sessions a name, notes that survive a compact, and a bar that shows how full they are. A dude is a session you can close tonight and open tomorrow, and he still knows who he is and what he's working on.
 
-Extreme vibe coding (XVC) says the same thing about AI — lean into it completely. Take each XP practice and ask what it becomes when AI is fully in the loop. Not adapt it. Not water it down. Run it without the governor.
+```sh
+gem install duder
+dude new     # make a dude in this folder and start him
+dude yolo    # the agent view: open his row and talk to him
+```
 
-Most vibe coding is coins in a claw machine — prompt, hope, get something, throw it away, try again. No discipline, no repeatability, no quality floor.
+The guide starts here: [The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/).
 
-In XVC, the Dude isn't a tool you prompt. It's the pair. A pair has opinions. A pair pushes back. A pair has a working style you develop together over time.
+## Why
 
-A dude is a Claude Code session with a name and one job. You close it, you open it tomorrow, and the dude is still there.
-
-`dude` is the command that makes them, lists them and turns them on and off.
+XP took what was good and did it all the time: pair on every line, test first, integrate all day. Extreme vibe coding does the same with an AI pair, with the governor off. Most vibe coding is coins in a claw machine: prompt, hope, throw it away, try again. A dude is a pair instead. He has a name, your rules and one job, and the two of you grow a way of working.
 
 ## Install
 
@@ -44,10 +46,6 @@ dude help        # every command; the guide covers the ones you need
 With no name, a command is about the dude called `dude`. For another one, say the name: `dude new walter`, `dude walter off`.
 
 `dude new` and `dude yolo` run Claude Code with no permission prompts. Use them where you can live with that.
-
-## Read the guide
-
-[The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/) starts here and goes on from there.
 
 ## Leave
 
