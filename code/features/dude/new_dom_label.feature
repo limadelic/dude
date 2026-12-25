@@ -2,7 +2,6 @@
 Feature: A new dom has a folder with its name
 
   Scenario: The folder of a new dom has the name, then the icon
-    * in the folder "zulu"
     * > dude new dom zulu 🦓
     * > dude wren mv zulu
       | moved wren: | dom/zulu  🦓 |

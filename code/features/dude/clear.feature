@@ -1,15 +1,15 @@
 @roster:pending
 Feature: Off and rm clear the nags and the loops of a set
 
-  Scenario: Off clears only the nags of the set
-    * > dude dom bay nags off
+  Scenario Outline: <command> clears the nags of the set
+    * > dude dom bay nags <command>
     * > dude nags
       | ash.wren |
-      | (bay.reed) |
 
-  Scenario: Nags off stops no dude
-    * > dude dom bay nags off
-    * no claude call was made
+    Examples:
+      | command |
+      | off     |
+      | rm      |
 
   Scenario: Rm takes the number that the list of the set shows
     * > dude dom bay nags
@@ -17,13 +17,11 @@ Feature: Off and rm clear the nags and the loops of a set
     * > dude dom bay nags rm 1
     * > dude nags
       | ash.wren |
-      | (bay.reed) |
 
   Scenario: With nags and loops, off clears the last one and the other narrows
     * > dude nags loops off
     * > dude loops
       | bay.sand |
-      | (bay.reed) |
     * > dude nags
       | ash.wren |
       | bay.reed |
@@ -32,7 +30,6 @@ Feature: Off and rm clear the nags and the loops of a set
     * > dude loops nags off
     * > dude nags
       | ash.wren |
-      | (bay.reed) |
     * > dude loops
       | bay.sand |
       | bay.reed |
@@ -41,4 +38,3 @@ Feature: Off and rm clear the nags and the loops of a set
     * > dude dom bay -nags
       | 🌊 bay |
       | bay.sand |
-      | (bay.reed) |

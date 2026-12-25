@@ -1,0 +1,28 @@
+{
+  "silos": {
+    "wren": {
+      "id": "7f1a2b3c-0501-4000-8000-000000000501",
+      "emoji": "🐦",
+      "dom": "elm",
+      "type": "solo",
+      "home": "$HOME/elm/.claude/silos/wren"
+    },
+    "wren ⑂ dew": {
+      "id": "7f1a2b3c-0502-4000-8000-000000000502",
+      "emoji": "🌿",
+      "dom": "elm",
+      "fork": "dew",
+      "parent": "wren"
+    },
+    "dude": {
+      "id": "7f1a2b3c-0507-4000-8000-000000000507",
+      "emoji": "🎲",
+      "dom": "elm",
+      "type": "solo",
+      "home": "$HOME/elm/.claude/silos/dude"
+    }
+  },
+  "doms": {
+    "elm": { "label": "$HOME/elm", "path": "$HOME/elm" }
+  }
+}

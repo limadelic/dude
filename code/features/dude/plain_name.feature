@@ -1,4 +1,4 @@
-Feature: A plain name does what the word silo did
+Feature: A plain name is a dude
 
   @roster:figforks
   Scenario: A plain name takes a new fork

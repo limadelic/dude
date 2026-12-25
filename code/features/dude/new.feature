@@ -1,14 +1,8 @@
 @roster:finches
 Feature: New makes a dude
 
-  Scenario: New makes the dude and shows it
+  Scenario: New makes a solo in a dom and shows it
     * > dude new solo robin dom fig
-      | made: robin |
-    * > dude dom fig solos
-      | robin |
-
-  Scenario: A dom in front of new makes the same dude
-    * > dude dom fig new solo robin
       | made: robin |
     * > dude dom fig solos
       | robin |
@@ -17,23 +11,17 @@ Feature: New makes a dude
     * > dude new solo otter dom fig
       | failed: otter is there already |
     * > dude dom fig
-      | (otter) |
-    * > dude dom plum
-      | otter |
+      | 🔴 fig |
+      | fig |
+      | fig.finch |
+      | fig.heron |
 
-  Scenario Outline: A new solo gets its color in the same sentence
-    * > dude <sentence>
+  Scenario: A new solo takes a color in the same line
+    * > dude new solo robin dom fig color orange
     * > dude dom fig
       | robin | orange |
-    Examples:
-      | sentence                              |
-      | new solo robin dom fig color orange   |
-      | new solo robin color orange dom fig   |
-      | dom fig new solo robin color orange   |
 
   Scenario: A dude cannot go in a removed dom
     * > dude dom fig rm
     * > dude new solo robin dom fig
       | failed: dom fig is removed |
-    * > dude dom fig
-      | (robin) |

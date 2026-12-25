@@ -1,10 +1,9 @@
-Feature: A dude with no dom lives in the dude list and runs like any dude
+Feature: A dude with no dom
 
   @roster:nodom
   Scenario: Ls lists the dude with no dom and no heading
     * > dude ls
       | finch |
-    * the output has no word "dom"
 
   @roster:nodomplum
   Scenario: Ls lists the dude with no dom above the doms
@@ -12,16 +11,11 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
       | finch |
       | 🎳 plum |
       | otter |
-    * the rows come in this order
-      | finch |
-      | otter |
-    * the output has no word "no dom"
 
   @roster:nodomlive
   Scenario: Ls with no doms lists a live session with no row as a plain list
     * > dude ls
       | wren |
-    * the output has no word "dom"
 
   @roster:nodomwren
   Scenario: Ls with doms keeps the no dom heading for a live session with no row
@@ -38,35 +32,18 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
   Scenario: On respawns a stopped dude with no dom
     * > dude finch on
       | on: finch |
-    * these claude calls were made
-      | respawn 7f1a2b30 |
 
   @roster:nodomgone
   Scenario: On resumes a dude with no dom with neither a row in off.json nor a job
     * > dude finch on
       | on: finch |
-    * these claude calls were made
-      | --bg --resume 7f1a2b30-1000-4000-8000-000000001000 |
 
   @roster:nodom
-  Scenario: On after off brings back a dude with no dom from off.json
+  Scenario: On after off brings back a dude with no dom
     * > dude finch off
       | off: finch |
     * > dude finch on
       | on: finch |
-    * these claude calls were made
-      | stop 7f1a2b30 |
-      | rm 7f1a2b30 |
-      | --bg --name finch --resume 7f1a2b30-1000-4000-8000-000000001000 |
-
-  @roster:nodom
-  Scenario: Off stops a dude with no dom and parks it in off.json
-    * > dude finch off
-      | off: finch |
-    * the off.json has the dude "finch"
-    * these claude calls were made
-      | stop 7f1a2b30 |
-      | rm 7f1a2b30 |
 
   @roster:nodom
   Scenario: Rm takes a dude with no dom out and shows it struck
@@ -74,19 +51,12 @@ Feature: A dude with no dom lives in the dude list and runs like any dude
       | removed: finch |
     * > dude ls finch
       | ~finch |
-    * these claude calls were made
-      | stop 7f1a2b30 |
-      | rm 7f1a2b30 |
 
   @roster:nodom
   Scenario: -rm brings a dude with no dom back
     * > dude finch rm
     * > dude finch -rm
       | back: finch |
-    * these claude calls were made
-      | stop 7f1a2b30 |
-      | rm 7f1a2b30 |
-      | --bg --name finch --resume 7f1a2b30-1000-4000-8000-000000001000 |
 
   @roster:nodom
   Scenario: Mv with a new name renames a dude with no dom

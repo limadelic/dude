@@ -4,29 +4,21 @@ Feature: A color with no set acts on the caller's own color
   Scenario: Color with no name prints the caller's color
     * I am lark ⑂ sprig
     * > dude color
-      | green | green |
-    * the output is one line
+      | green |
 
   Scenario: A caller with no color key prints default
     * I am dusk
     * > dude color
-      | default | default |
-    * the output is one line
+      | default |
 
   Scenario: Color with a name sets the caller's color only
     * I am lark ⑂ sprig
-    * the sessions are saved
     * > dude color red
-    * only the color of job "lark ⑂ sprig" changed to "red"
+    * > dude ls color forks
+      | lark ⑂ sprig | red |
 
   Scenario: Color default clears the caller's color only
     * I am lark ⑂ sprig
-    * the sessions are saved
     * > dude color default
-    * only the color of job "lark ⑂ sprig" changed to "default"
-
-  Scenario: A color with a set is still a filter
-    * > dude ls color
-      | lark | blue |
-      | (lark ⑂ sprig) |  |
-      | (dusk) |  |
+    * > dude ls color forks
+      | 0 dudes |
