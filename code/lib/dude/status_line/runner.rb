@@ -31,7 +31,8 @@ module Dude
 
       def draw(names, tick: false)
         SectionBuilder.new(
-          @session, @activity, context_percentage, base(tick), counts(tick)
+          @session, @activity, context_percentage, base(tick),
+          counts(names, tick)
         ).build(names).compact.join(' ')
       end
 
@@ -41,8 +42,9 @@ module Dude
         tick ? context.tick : context.peek
       end
 
-      def counts(tick)
-        return requests.counts unless tick && subscribed?
+      def counts(names, tick)
+        return requests.counts unless tick && names.include?('models')
+        return requests.counts unless subscribed?
 
         requests.tick
       end

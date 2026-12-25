@@ -10,6 +10,11 @@ module Dude
       include WholeLines
 
       KEEP = 16
+      BUDGET = 32 << 20
+
+      def initialize(budget = BUDGET)
+        @budget = budget
+      end
 
       def advance(path, state = {})
         files = read_all(path, files_of(state))
@@ -19,10 +24,11 @@ module Dude
       private
 
       def read_all(path, saved)
-        reads = paths_of(path).map do |file|
-          [file, safe_read(file, saved[file])]
+        left = @budget
+        paths_of(path).each_with_object({}) do |file, files|
+          cur, left = safe_read(file, saved[file], left)
+          files[file] = cur if cur
         end
-        reads.to_h.compact
       end
 
       def files_of(state)
@@ -42,22 +48,26 @@ module Dude
         Dir.glob("#{dir}/agent-*.jsonl")
       end
 
-      def safe_read(file, saved)
-        read_file(file, saved)
+      def safe_read(file, saved, left)
+        read_file(file, saved, left)
       rescue SystemCallError
-        nil
+        [nil, left]
       end
 
-      def read_file(file, saved)
+      def read_file(file, saved, left)
         size = File.size(file)
-        read_from(file, usable?(saved, size) ? saved : fresh, size)
+        cur = usable?(saved, size) ? saved : fresh
+        return [cur, left] unless left.positive?
+
+        read_from(file, cur, size, left)
       end
 
-      def read_from(file, cur, size)
-        each_whole_line(file, cur['offset'], size) do |line|
+      def read_from(file, cur, size, left)
+        from = cur['offset']
+        each_whole_line(file, from, size, left) do |line|
           cur = step(cur, line)
         end
-        cur
+        [cur, left - (cur['offset'] - from)]
       end
 
       def fresh = { 'offset' => 0, 'ids' => [], 'counts' => {} }
@@ -65,13 +75,16 @@ module Dude
       def usable?(saved, size)
         saved.is_a?(Hash) && saved['offset'].is_a?(Integer) &&
           saved['offset'].between?(0, size) &&
-          saved['ids'].is_a?(Array) && saved['ids'].all?(String) &&
-          saved['counts'].is_a?(Hash) && saved['counts'].values.all?(Integer)
+          saved['ids'].is_a?(Array) && saved['counts'].is_a?(Hash)
       end
 
       def step(cur, line)
-        counted = count(cur, parse_line(line))
+        counted = count(cur, request_of(line))
         counted.merge('offset' => cur['offset'] + line.bytesize)
+      end
+
+      def request_of(line)
+        parse_line(line) if line.include?('"model"') && line.include?('"id"')
       end
 
       def count(cur, parsed)

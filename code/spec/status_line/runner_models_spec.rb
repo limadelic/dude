@@ -43,6 +43,28 @@ describe Dude::StatusLine::Runner, 'models' do
     dont_allow(Dude::Transcript::RequestCounter).new
     sut = described_class.new(input.merge('rate_limits' => nil).to_json)
 
-    expect(sut.send(:counts, true)).to eq({})
+    expect(sut.send(:counts, %w[models], true)).to eq({})
+  end
+
+  it 'reads no log when the models piece is off' do
+    dont_allow(Dude::Transcript::RequestCounter).new
+
+    bar = described_class.new(input.to_json)
+    expect(bar.draw(%w[context], tick: true)).to be_a(String)
+  end
+
+  it 'keeps the saved models state when the models piece is off' do
+    saved = { 'files' => {}, 'counts' => { 'opus' => 3 } }
+    sut = described_class.new(input.to_json, models: saved)
+    sut.draw(%w[context], tick: true)
+
+    expect(sut.send(:requests).state).to eq(saved)
+  end
+
+  it 'draws the bar past a log line that is not valid UTF-8' do
+    File.write(path, "\xff\xfe\n".b, mode: 'a')
+
+    expect { described_class.new(input.to_json).run }
+      .not_to output(/ERROR/).to_stdout
   end
 end
