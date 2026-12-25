@@ -7,32 +7,32 @@ describe Dude::StatusLine::DudeList do
 
   let(:dude_usage) do
     mock_dude_usage(
-      costs: { 'silo-1' => 10, 'silo-2' => 8, 'silo-3' => 5 },
+      costs: { 'dude-1' => 10, 'dude-2' => 8, 'dude-3' => 5 },
       active_count: 3
     )
   end
 
   let(:registry) do
     mock_registry(
-      'dude' => { 'id' => 'silo-1', 'emoji' => '🧙' },
-      'other_silo' => { 'id' => 'silo-2', 'emoji' => '🎯' },
-      'third' => { 'id' => 'silo-3', 'emoji' => '🔥' }
+      'dude' => { 'id' => 'dude-1', 'emoji' => '🧙' },
+      'other_dude' => { 'id' => 'dude-2', 'emoji' => '🎯' },
+      'third' => { 'id' => 'dude-3', 'emoji' => '🔥' }
     )
   end
 
   let(:sut) { described_class.new(dude_usage, registry) }
 
   describe '#call' do
-    context 'when all silos are green (ratio < 2)' do
+    context 'when all dudes are green (ratio < 2)' do
       it 'returns empty string' do
         expect(sut.call).to eq('')
       end
     end
 
-    context 'when one silo is yellow' do
+    context 'when one dude is yellow' do
       let(:dude_usage) do
         mock_dude_usage(
-          costs: { 'silo-1' => 30, 'silo-2' => 10, 'silo-3' => 5 },
+          costs: { 'dude-1' => 30, 'dude-2' => 10, 'dude-3' => 5 },
           active_count: 3
         )
       end
@@ -45,11 +45,11 @@ describe Dude::StatusLine::DudeList do
       end
     end
 
-    context 'when one silo is red' do
+    context 'when one dude is red' do
       let(:dude_usage) do
         mock_dude_usage(
           costs: {
-            'silo-1' => 90, 'silo-2' => 10, 'silo-3' => 10, 'silo-4' => 10
+            'dude-1' => 90, 'dude-2' => 10, 'dude-3' => 10, 'dude-4' => 10
           },
           active_count: 4
         )
@@ -57,10 +57,10 @@ describe Dude::StatusLine::DudeList do
 
       let(:registry) do
         mock_registry(
-          'dude' => { 'id' => 'silo-1', 'emoji' => '🧙' },
-          'other_silo' => { 'id' => 'silo-2', 'emoji' => '🎯' },
-          'third' => { 'id' => 'silo-3', 'emoji' => '🔥' },
-          'fourth' => { 'id' => 'silo-4', 'emoji' => '💧' }
+          'dude' => { 'id' => 'dude-1', 'emoji' => '🧙' },
+          'other_dude' => { 'id' => 'dude-2', 'emoji' => '🎯' },
+          'third' => { 'id' => 'dude-3', 'emoji' => '🔥' },
+          'fourth' => { 'id' => 'dude-4', 'emoji' => '💧' }
         )
       end
 
@@ -76,8 +76,8 @@ describe Dude::StatusLine::DudeList do
       let(:dude_usage) do
         mock_dude_usage(
           costs: {
-            'silo-1' => 600, 'silo-2' => 500, 'silo-3' => 100, 'silo-4' => 100,
-            'silo-5' => 100, 'silo-6' => 100
+            'dude-1' => 600, 'dude-2' => 500, 'dude-3' => 100, 'dude-4' => 100,
+            'dude-5' => 100, 'dude-6' => 100
           },
           active_count: 6
         )
@@ -85,12 +85,12 @@ describe Dude::StatusLine::DudeList do
 
       let(:registry) do
         mock_registry(
-          'dude' => { 'id' => 'silo-1', 'emoji' => '🧙' },
-          'other_silo' => { 'id' => 'silo-2', 'emoji' => '🎯' },
-          'third' => { 'id' => 'silo-3', 'emoji' => '🔥' },
-          'fourth' => { 'id' => 'silo-4', 'emoji' => '💧' },
-          'fifth' => { 'id' => 'silo-5', 'emoji' => '⚡' },
-          'sixth' => { 'id' => 'silo-6', 'emoji' => '🌪️' }
+          'dude' => { 'id' => 'dude-1', 'emoji' => '🧙' },
+          'other_dude' => { 'id' => 'dude-2', 'emoji' => '🎯' },
+          'third' => { 'id' => 'dude-3', 'emoji' => '🔥' },
+          'fourth' => { 'id' => 'dude-4', 'emoji' => '💧' },
+          'fifth' => { 'id' => 'dude-5', 'emoji' => '⚡' },
+          'sixth' => { 'id' => 'dude-6', 'emoji' => '🌪️' }
         )
       end
 
@@ -100,7 +100,7 @@ describe Dude::StatusLine::DudeList do
       end
     end
 
-    context 'when more than 6 hot silos' do
+    context 'when more than 6 hot dudes' do
       let(:dude_usage) do
         costs = {}
         (1..7).each { |i| costs["silo-#{i}"] = 800 }
@@ -111,10 +111,10 @@ describe Dude::StatusLine::DudeList do
       let(:registry) do
         registry_data = {}
         (1..7).each do |i|
-          registry_data["silo#{i}"] = build_dude_data(i, "#{i}️⃣")
+          registry_data["dude#{i}"] = build_dude_data(i, "#{i}️⃣")
         end
         (8..15).each do |i|
-          registry_data["silo#{i}"] = build_dude_data(i, "#{i % 10}️⃣")
+          registry_data["dude#{i}"] = build_dude_data(i, "#{i % 10}️⃣")
         end
         mock_registry(registry_data)
       end
@@ -127,12 +127,12 @@ describe Dude::StatusLine::DudeList do
       end
     end
 
-    context 'when silo has no emoji' do
+    context 'when dude has no emoji' do
       let(:dude_usage) do
         mock_dude_usage(
           costs: {
-            'silo-1' => 1000, 'silo-2' => 100, 'silo-3' => 900, 'silo-4' => 100,
-            'silo-5' => 100, 'silo-6' => 100, 'silo-7' => 100, 'silo-8' => 100
+            'dude-1' => 1000, 'dude-2' => 100, 'dude-3' => 900, 'dude-4' => 100,
+            'dude-5' => 100, 'dude-6' => 100, 'dude-7' => 100, 'dude-8' => 100
           },
           active_count: 8
         )
@@ -140,37 +140,37 @@ describe Dude::StatusLine::DudeList do
 
       let(:registry) do
         mock_registry(
-          'dude' => { 'id' => 'silo-1', 'emoji' => '🧙' },
-          'other_silo' => { 'id' => 'silo-2', 'emoji' => nil },
-          'third' => { 'id' => 'silo-3', 'emoji' => '🔥' },
-          'fourth' => { 'id' => 'silo-4', 'emoji' => '💧' },
-          'fifth' => { 'id' => 'silo-5', 'emoji' => '⚡' },
-          'sixth' => { 'id' => 'silo-6', 'emoji' => '🌪️' },
-          'seventh' => { 'id' => 'silo-7', 'emoji' => '🌊' },
-          'eighth' => { 'id' => 'silo-8', 'emoji' => '🌪️' }
+          'dude' => { 'id' => 'dude-1', 'emoji' => '🧙' },
+          'other_dude' => { 'id' => 'dude-2', 'emoji' => nil },
+          'third' => { 'id' => 'dude-3', 'emoji' => '🔥' },
+          'fourth' => { 'id' => 'dude-4', 'emoji' => '💧' },
+          'fifth' => { 'id' => 'dude-5', 'emoji' => '⚡' },
+          'sixth' => { 'id' => 'dude-6', 'emoji' => '🌪️' },
+          'seventh' => { 'id' => 'dude-7', 'emoji' => '🌊' },
+          'eighth' => { 'id' => 'dude-8', 'emoji' => '🌪️' }
         )
       end
 
-      it 'skips silo with nil emoji' do
+      it 'skips dude with nil emoji' do
         result = sut.call
-        expect(result).not_to include('silo-2')
+        expect(result).not_to include('dude-2')
         expect(result).to include('🧙')
         expect(result).to include('🔥')
       end
     end
 
-    context 'when other silo is present' do
+    context 'when other dude is present' do
       let(:dude_usage) do
         mock_dude_usage(
-          costs: { 'silo-1' => 30, 'silo-2' => 10, 'other' => 100 },
+          costs: { 'dude-1' => 30, 'dude-2' => 10, 'other' => 100 },
           active_count: 3
         )
       end
 
       let(:registry) do
         mock_registry(
-          'dude' => { 'id' => 'silo-1', 'emoji' => '🧙' },
-          'other_silo' => { 'id' => 'silo-2', 'emoji' => '🎯' },
+          'dude' => { 'id' => 'dude-1', 'emoji' => '🧙' },
+          'other_dude' => { 'id' => 'dude-2', 'emoji' => '🎯' },
           'other' => { 'id' => 'other', 'emoji' => '❓' }
         )
       end

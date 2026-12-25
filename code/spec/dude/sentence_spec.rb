@@ -174,7 +174,7 @@ describe Dude::Sentence do
   context 'when a minus color is followed by words' do
     let(:sentence) { 'ls -color hi' }
 
-    it 'is a message to the silos' do
+    it 'is a message to the dudes' do
       expect(reading).to eq([['ls', '-color'], 'message', ['hi']])
     end
   end

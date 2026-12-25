@@ -109,13 +109,13 @@ describe Dude::Dudes::SessionColors do
     let(:data) { { 'id' => 'sid-1' } }
     let(:live) { nil }
 
-    context 'when the silo is not live' do
+    context 'when the dude is not live' do
       it 'checks the id in the roster' do
         expect(sut.roster_colored?(data, live)).to be true
       end
     end
 
-    context 'when the silo is live' do
+    context 'when the dude is live' do
       let(:data) { { 'id' => 'sid-9' } }
       let(:live) { { 'sessionId' => 'sid-1' } }
 
@@ -136,13 +136,13 @@ describe Dude::Dudes::SessionColors do
 
     before { stub(parked).read { parked_rows } }
 
-    context 'when the silo has no row and is not off' do
+    context 'when the dude has no row and is not off' do
       it 'prints its name struck through' do
         expect(sut.roster_line(name, data, nil)).to eq("  \e[9mnag\e[0m")
       end
     end
 
-    context 'when the silo is off' do
+    context 'when the dude is off' do
       let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
 
       it 'prints its name plain' do
@@ -150,7 +150,7 @@ describe Dude::Dudes::SessionColors do
       end
     end
 
-    context 'when the silo is off and removed' do
+    context 'when the dude is off and removed' do
       let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
       let(:data) { { 'id' => 'sid-1', 'removed' => true } }
 

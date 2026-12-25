@@ -18,7 +18,7 @@ describe Dude::Helpers::RmCommand do
   end
 
   describe '#call' do
-    it 'takes the silos out' do
+    it 'takes the dudes out' do
       mock(retire).remove
       sut.call
     end

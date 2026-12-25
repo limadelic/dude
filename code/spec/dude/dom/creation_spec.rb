@@ -69,7 +69,7 @@ describe Dude::Dom::Creation do
       end
     end
 
-    context 'when silos.json has the dom' do
+    context 'when the roster has the dom' do
       let(:doms) { { 'zulu' => { 'label' => '~/dom/zulu' } } }
 
       it 'prints that the dom is there and exits 1' do

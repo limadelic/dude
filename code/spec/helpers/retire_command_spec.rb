@@ -48,7 +48,7 @@ describe Dude::Helpers::RetireCommand do
   end
 
   describe '#remove' do
-    it 'asks for the shown silos only' do
+    it 'asks for the shown dudes only' do
       mock(selection).all_names { names }
       sut.remove
     end
@@ -58,15 +58,15 @@ describe Dude::Helpers::RetireCommand do
       sut.remove
     end
 
-    it 'marks the silo, then prints it' do
+    it 'marks the dude, then prints it' do
       expect { sut.remove }.to output("removed: otter\n").to_stdout
       expect(calls).to eq([[:park, 'o1'], [:mark, 'otter']])
     end
 
-    context 'when the silo has no live row' do
+    context 'when the dude has no live row' do
       before { stub(park).call { nil } }
 
-      it 'marks the silo and prints it' do
+      it 'marks the dude and prints it' do
         expect { sut.remove }.to output("removed: otter\n").to_stdout
         expect(calls).to eq([[:park, 'o1'], [:mark, 'otter']])
       end
@@ -97,7 +97,7 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the live silo has no job' do
+    context 'when the live dude has no job' do
       let(:names) { %w[otter gull] }
       let(:failing) { Object.new }
 
@@ -106,7 +106,7 @@ describe Dude::Helpers::RetireCommand do
         stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no job' }
       end
 
-      it 'marks the silo, names it as failed, and goes on' do
+      it 'marks the dude, names it as failed, and goes on' do
         expect do
           expect { sut.remove }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
@@ -129,7 +129,7 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the park of one silo fails' do
+    context 'when the park of one dude fails' do
       let(:names) { %w[otter gull] }
       let(:failing) { Object.new }
 
@@ -160,12 +160,12 @@ describe Dude::Helpers::RetireCommand do
         stub(retirement).remove { calls << [:dom] }
       end
 
-      it 'marks the dom before the silos' do
+      it 'marks the dom before the dudes' do
         expect { sut.remove }.to output("removed: otter\n").to_stdout
         expect(calls).to eq([[:dom], [:park, 'o1'], [:mark, 'otter']])
       end
 
-      context 'when the dom has no silos' do
+      context 'when the dom has no dudes' do
         let(:names) { [] }
 
         it 'marks the dom only' do
@@ -210,10 +210,10 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the dom of a silo is marked' do
+    context 'when the dom of a dude is marked' do
       let(:doms) { {} }
 
-      it 'takes the silo out without the folder of its dom' do
+      it 'takes the dude out without the folder of its dom' do
         expect { sut.remove }.to output("removed: otter\n").to_stdout
       end
     end
@@ -248,14 +248,14 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    it 'unmarks the silo, wakes it in its dom folder, then prints it' do
+    it 'unmarks the dude, wakes it in its dom folder, then prints it' do
       expect { sut.restore }.to output("back: otter\n").to_stdout
       expect(calls).to eq(
         [[:mark, 'otter'], [:wake, 'o1', '/fixture/plum']]
       )
     end
 
-    context 'when the silo is live and has a parked row' do
+    context 'when the dude is live and has a parked row' do
       let(:wake) { Object.new }
 
       before do
@@ -268,7 +268,7 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the launch of the silo comes up' do
+    context 'when the launch of the dude comes up' do
       let(:revival) { Object.new }
 
       before do
@@ -283,7 +283,7 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the launch of the silo does not come up' do
+    context 'when the launch of the dude does not come up' do
       let(:revival) { Object.new }
 
       before do
@@ -292,7 +292,7 @@ describe Dude::Helpers::RetireCommand do
         stub(revival).call { { 'otter' => 'no job' } }
       end
 
-      it 'names the silo as failed, keeps its row and exits 1' do
+      it 'names the dude as failed, keeps its row and exits 1' do
         expect do
           expect { sut.restore }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
@@ -303,16 +303,16 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the dom of the silo is marked' do
+    context 'when the dom of the dude is marked' do
       before { stub(registry).doms { {} } }
 
-      it 'wakes the silo in the folder of that dom' do
+      it 'wakes the dude in the folder of that dom' do
         expect { sut.restore }.to output("back: otter\n").to_stdout
         expect(calls).to include([:wake, 'o1', '/fixture/plum'])
       end
     end
 
-    context 'when the wake of the silo fails' do
+    context 'when the wake of the dude fails' do
       let(:failing) { Object.new }
 
       before do
@@ -330,10 +330,10 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the silo has no session id' do
+    context 'when the dude has no session id' do
       let(:roster) { { 'otter' => { 'dom' => 'plum' } } }
 
-      it 'restores the roster row, names the silo and exits 1' do
+      it 'restores the roster row, names the dude and exits 1' do
         expect do
           expect { sut.restore }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
@@ -352,7 +352,7 @@ describe Dude::Helpers::RetireCommand do
         stub(retirement).restore { calls << [:dom] }
       end
 
-      it 'unmarks the dom before the silos' do
+      it 'unmarks the dom before the dudes' do
         expect { sut.restore }.to output("back: otter\n").to_stdout
         expect(calls).to eq(
           [[:dom], [:mark, 'otter'], [:wake, 'o1', '/fixture/plum']]

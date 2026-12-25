@@ -32,7 +32,7 @@ describe Dude::Uninstall::RosterFile do
     expect(sut.rows).to be_nil
   end
 
-  it 'has no rows when silos is not a hash' do
+  it 'has no rows when dudes is not a hash' do
     write('silos' => [1], 'doms' => {})
     expect(sut.rows).to be_nil
   end
@@ -47,7 +47,7 @@ describe Dude::Uninstall::RosterFile do
     expect(sut.doms).to eq('d' => { 'path' => '/p' })
   end
 
-  it 'moves the roster when every silo row and dom row went' do
+  it 'moves the roster when every dude row and dom row went' do
     write('silos' => { 'a' => { 'home' => '/x' } }, 'doms' => { 'd' => {} })
     expect(sut.stop(['a'], ['d'])).to be_nil
     expect(sut.run(['a'], ['d'])).to eq []

@@ -103,13 +103,13 @@ describe Dude::Dudes::List do
   end
 
   describe '#call' do
-    context 'when a roster silo is live' do
+    context 'when a roster dude is live' do
       it 'prints its name plain' do
         expect(sut.call.split("\n")).to include('  alpha.one')
       end
     end
 
-    context 'when a roster silo is not live' do
+    context 'when a roster dude is not live' do
       let(:live) { [{ 'name' => 'gamma', 'state' => 'idle' }] }
 
       it 'prints its name struck through' do
@@ -117,7 +117,7 @@ describe Dude::Dudes::List do
       end
     end
 
-    context 'when a roster silo is off and not live' do
+    context 'when a roster dude is off and not live' do
       let(:live) { [{ 'name' => 'gamma', 'state' => 'idle' }] }
       let(:parked_rows) { { 'beta.two' => { 'id' => 'b2', 'cwd' => '/b' } } }
 
@@ -126,20 +126,20 @@ describe Dude::Dudes::List do
       end
     end
 
-    context 'when a live silo is not in the roster and maps to a dom' do
+    context 'when a live dude is not in the roster and maps to a dom' do
       it 'prints its name bold under that dom' do
         expect(sut.call.split("\n")).to include("  \e[1mbeta.one\e[0m")
       end
     end
 
-    context 'when a live silo is not in the roster and maps to no dom' do
+    context 'when a live dude is not in the roster and maps to no dom' do
       it 'prints its name bold under the no dom heading' do
         expect(sut.call.split("\n").last(2))
           .to eq(['❔ no dom', "  \e[1mgamma\e[0m"])
       end
     end
 
-    context 'when the roster holds a silo with no dom' do
+    context 'when the roster holds a dude with no dom' do
       let(:roster) do
         {
           'finch' => {
@@ -156,7 +156,7 @@ describe Dude::Dudes::List do
       end
     end
 
-    context 'when a removed silo is live and has no roster row' do
+    context 'when a removed dude is live and has no roster row' do
       let(:removed) { ['otter'] }
       let(:live) { [{ 'name' => 'otter', 'state' => 'idle' }] }
       let(:dom_of) { { 'otter' => 'alpha' } }
@@ -166,19 +166,19 @@ describe Dude::Dudes::List do
       end
     end
 
-    context 'when the roster lists a dom first that silos.json lists last' do
+    context 'when the roster has more than one dom' do
       it 'prints the doms in roster order' do
         expect(sut.call.split("\n").first).to eq('🐶 alpha')
       end
     end
 
-    context 'when a dom has a live silo' do
+    context 'when a dom has a live dude' do
       it 'prints the dom header as its label emoji and name only' do
         expect(sut.call.split("\n")).to include('🎳 beta')
       end
     end
 
-    context 'when a live silo maps to a dom the roster does not list' do
+    context 'when a live dude maps to a dom the roster does not list' do
       let(:live) do
         [{ 'name' => 'delta.one', 'state' => 'idle', 'status' => 'stale' }]
       end
@@ -336,7 +336,7 @@ describe Dude::Dudes::List do
         .not_to include("  \e[9mbeta.two\e[0m")
     end
 
-    it 'leaves out a live silo that is not in the roster' do
+    it 'leaves out a live dude that is not in the roster' do
       expect(sut.call('solo').split("\n"))
         .not_to include("  \e[1mbeta.one\e[0m")
     end
@@ -376,7 +376,7 @@ describe Dude::Dudes::List do
       expect(lines).not_to include("  \e[1mbeta ⑂ y\e[0m")
     end
 
-    it 'leaves out a silo with no type' do
+    it 'leaves out a dude with no type' do
       expect(lines).not_to include("  \e[1mbeta.one\e[0m")
     end
 
@@ -404,7 +404,7 @@ describe Dude::Dudes::List do
       expect(lines).to include("  \e[9mbeta.two\e[0m")
     end
 
-    it 'leaves out a silo with no type' do
+    it 'leaves out a dude with no type' do
       expect(lines).not_to include("  \e[1mbeta.one\e[0m")
     end
 
@@ -471,7 +471,7 @@ describe Dude::Dudes::List do
       ]
     end
 
-    it 'keeps the silos of the type with the role' do
+    it 'keeps the dudes of the type with the role' do
       expect(sut.call('idol', named: 'kent').split("\n"))
         .to eq(["🎳 beta", "  beta.kent"])
     end
@@ -481,7 +481,7 @@ describe Dude::Dudes::List do
         .to eq(["🎳 beta", "  beta.kent ⑂ kid"])
     end
 
-    it 'keeps the forks of the silo with the full name' do
+    it 'keeps the forks of the dude with the full name' do
       expect(sut.call('idol', forks: true, named: 'beta.dash').split("\n"))
         .to eq(["🎳 beta", "  beta.dash ⑂ spark"])
     end
@@ -498,7 +498,7 @@ describe Dude::Dudes::List do
         .to eq("🎳 beta\n  \e[9mbeta.two\e[0m")
     end
 
-    it 'keeps a silo with no type bold in the block of that dom' do
+    it 'keeps a dude with no type bold in the block of that dom' do
       expect(sut.call(dom: 'beta'))
         .to eq(
           "🎳 beta\n  \e[1mbeta ⑂ y\e[0m\n  \e[1mbeta.one\e[0m" \
@@ -506,15 +506,15 @@ describe Dude::Dudes::List do
         )
     end
 
-    it 'keeps a live silo outside silos.json whose cwd is in the dom' do
+    it 'keeps a live dude outside the roster whose cwd is in the dom' do
       expect(sut.call(dom: 'beta')).to include("  \e[1mbeta.one\e[0m")
     end
 
-    it 'leaves out a live silo outside silos.json whose cwd is elsewhere' do
+    it 'leaves out a live dude outside the roster whose cwd is elsewhere' do
       expect(sut.call(dom: 'alpha')).not_to include('beta.one')
     end
 
-    it 'leaves out a live silo outside silos.json with no dom' do
+    it 'leaves out a live dude outside the roster with no dom' do
       expect(sut.call(dom: 'beta')).not_to include('gamma')
     end
 
@@ -714,7 +714,7 @@ describe Dude::Dudes::List do
       expect(sut.call(globs: ['zz*'])).to eq('')
     end
 
-    it 'keeps only the row with the exact silo name' do
+    it 'keeps only the row with the exact dude name' do
       expect(sut.call(dudes: ['silo ⑂ nag']).split("\n"))
         .to eq(["❔ no dom", "  \e[1msilo ⑂ nag\e[0m"])
     end
@@ -733,11 +733,11 @@ describe Dude::Dudes::List do
   end
 
   describe 'with sets' do
-    it 'keeps a live silo that is not in the roster' do
+    it 'keeps a live dude that is not in the roster' do
       expect(sut.call(sets: [['gamma']])).to include('gamma')
     end
 
-    it 'leaves out a roster silo outside the sets' do
+    it 'leaves out a roster dude outside the sets' do
       expect(sut.call(sets: [['gamma']])).not_to include('alpha.one')
     end
   end
@@ -802,7 +802,7 @@ describe Dude::Dudes::List do
         .not_to include('oak.kent ⑂ fern')
     end
 
-    it 'keeps the silo that a fork hangs from' do
+    it 'keeps the dude that a fork hangs from' do
       expect(rows_of(sut.call(minus: [{ forks: true }]))).to include('oak.kent')
     end
 
@@ -882,7 +882,7 @@ describe Dude::Dudes::List do
       end
     end
 
-    context 'when a removed silo is live' do
+    context 'when a removed dude is live' do
       let(:removed) { ['otter'] }
       let(:roster) { {} }
       let(:doms) { [{ 'name' => 'plum', 'label' => '~/dom/plum🍑' }] }
@@ -913,10 +913,10 @@ describe Dude::Dudes::List do
       end
     end
 
-    context 'when silos.json marks another silo as the don' do
+    context 'when the roster marks another dude as the don' do
       let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
 
-      it 'prints the marked silo as the don' do
+      it 'prints the marked dude as the don' do
         expect(sut.dons.split("\n")).to include("🎳 \e[9mbeta.two\e[0m")
       end
     end
@@ -952,7 +952,7 @@ describe Dude::Dudes::List do
       end
     end
 
-    context 'when the don is a removed silo' do
+    context 'when the don is a removed dude' do
       let(:removed) { ['beta.two'] }
       let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
       let(:roster) { super().except('beta.two') }
@@ -995,7 +995,7 @@ describe Dude::Dudes::List do
     end
   end
 
-  describe 'removed silos' do
+  describe 'removed dudes' do
     let(:removed) { ['otter', 'heron ⑂ kit'] }
     let(:removed_rows) do
       {
@@ -1010,7 +1010,7 @@ describe Dude::Dudes::List do
       described_class.new(agents, store, registry, jobs, struck: true)
     end
 
-    it 'prints the removed silo struck in the struck view' do
+    it 'prints the removed dude struck in the struck view' do
       expect(view.call.split("\n")).to include("  \e[9motter\e[0m")
     end
 
@@ -1019,11 +1019,11 @@ describe Dude::Dudes::List do
         .to include("  \e[9mheron ⑂ kit\e[0m")
     end
 
-    it 'prints the removed silo struck in the plain view' do
+    it 'prints the removed dude struck in the plain view' do
       expect(sut.call.split("\n")).to include("  \e[9motter\e[0m")
     end
 
-    context 'when the dom of a removed silo is removed' do
+    context 'when the dom of a removed dude is removed' do
       let(:all_doms) { { 'gull' => { 'label' => '~/dom/gull🐦' } } }
       let(:removed_rows) do
         { 'kite' => { 'id' => 'k1', 'dom' => 'gull', 'removed' => true } }
@@ -1033,7 +1033,7 @@ describe Dude::Dudes::List do
         expect(sut.call.split("\n")).to include('🐦 gull')
       end
 
-      it 'prints its silo struck in the plain view' do
+      it 'prints its dude struck in the plain view' do
         expect(sut.call.split("\n")).to include("  \e[9mkite\e[0m")
       end
     end
@@ -1042,7 +1042,7 @@ describe Dude::Dudes::List do
       expect(sut.call).not_to include('heron ⑂ kit')
     end
 
-    context 'when the removed silo is live' do
+    context 'when the removed dude is live' do
       let(:live) do
         [{ 'name' => 'otter', 'state' => 'idle', 'sessionId' => 's1' }]
       end

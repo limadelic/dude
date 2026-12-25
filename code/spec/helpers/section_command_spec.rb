@@ -33,7 +33,7 @@ describe Dude::Helpers::SectionCommand do
   end
 
   describe '#call' do
-    it 'prints the name and the section lines of each silo with a section' do
+    it 'prints the name and the section lines of each dude with a section' do
       expect { sut.call }.to output(
         "wren\n- water\nwren ⑂ sprig\n- call\noak\n- rake\n"
       ).to_stdout
@@ -72,7 +72,7 @@ describe Dude::Helpers::SectionCommand do
       end
     end
 
-    context 'when the silo has no section lines' do
+    context 'when the dude has no section lines' do
       let(:names) { ['wren'] }
       let(:sections) { { ['wren', 'todo'] => [] } }
 

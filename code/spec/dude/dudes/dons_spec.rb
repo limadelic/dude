@@ -24,7 +24,7 @@ describe Dude::Dudes::Dons do
   let(:rows) { [{ 'name' => 'alpha.one ⑂ live' }] }
 
   describe '#gone?' do
-    it 'is false for a core silo' do
+    it 'is false for a core dude' do
       expect(sut.gone?(roster, 'alpha.one', rows)).to be false
     end
 

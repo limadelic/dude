@@ -20,7 +20,7 @@ describe Dude::Dudes::EliCheck do
     stub(::Eli::CLI).new(anything) { raise 'boom' }
   end
 
-  it 'shows the error for that silo and fails' do
+  it 'shows the error for that dude and fails' do
     expect(sut.lines).to eq(
       ['🦋 moth', '  moth.gnat', '    eli: boom', '1 of 1 fail']
     )

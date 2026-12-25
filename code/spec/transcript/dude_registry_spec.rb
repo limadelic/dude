@@ -49,7 +49,7 @@ describe Dude::Transcript::DudeRegistry do
         expect(roster).to have_key('alpha.kent')
       end
 
-      it 'provides silo id by name' do
+      it 'provides dude id by name' do
         sut.load
 
         expect(sut.dude_id('alpha')).to eq('uuid-alpha')
@@ -162,7 +162,7 @@ describe Dude::Transcript::DudeRegistry do
     end
   end
 
-  describe '#silo_id' do
+  describe '#dude_id' do
     before { stub(File).exist?(registry_path) { true } }
 
     context 'with loaded registry' do
@@ -171,7 +171,7 @@ describe Dude::Transcript::DudeRegistry do
         sut.load
       end
 
-      it 'returns silo id for known name' do
+      it 'returns dude id for known name' do
         expect(sut.dude_id('alpha')).to eq('uuid-alpha')
       end
 
@@ -201,7 +201,7 @@ describe Dude::Transcript::DudeRegistry do
         sut.load
       end
 
-      it 'returns emoji for silo with emoji field' do
+      it 'returns emoji for dude with emoji field' do
         expect(sut.emoji('alpha')).to eq('🤠')
       end
 
@@ -244,12 +244,12 @@ describe Dude::Transcript::DudeRegistry do
         sut.load
       end
 
-      it 'returns all silo names from registry' do
+      it 'returns all dude names from registry' do
         roster = sut.roster
         expect(roster.keys).to contain_exactly('alpha', 'beta', 'alpha.kent')
       end
 
-      it 'returns silo data for each name' do
+      it 'returns dude data for each name' do
         roster = sut.roster
         expect(roster['alpha']['id']).to eq('uuid-alpha')
         expect(roster['beta']['home']).to eq('/home/someone/beta')
@@ -330,7 +330,7 @@ describe Dude::Transcript::DudeRegistry do
       stub(JSON).load_file(registry_path) { marked_data }
     end
 
-    it 'leaves the marked silo out of the roster' do
+    it 'leaves the marked dude out of the roster' do
       sut.load
 
       expect(sut.roster.keys).to eq(['heron'])
@@ -342,20 +342,20 @@ describe Dude::Transcript::DudeRegistry do
       expect(sut.doms.keys).to eq(['plum'])
     end
 
-    it 'gives the names of the marked silos' do
+    it 'gives the names of the marked dudes' do
       sut.load
 
       expect(sut.removed).to eq(['otter'])
     end
 
-    it 'knows the marked silos by their rows' do
+    it 'knows the marked dudes by their rows' do
       sut.load
 
       expect(sut.known_rows.keys).to include('heron', 'otter')
       expect(sut.known_rows['otter']).to eq(marked_data['silos']['otter'])
     end
 
-    it 'shows the marked silo in the plain roster' do
+    it 'shows the marked dude in the plain roster' do
       sut.load
 
       expect(sut.plain_roster.keys).to eq(['heron', 'otter'])
@@ -395,7 +395,7 @@ describe Dude::Transcript::DudeRegistry do
       end
     end
 
-    context 'when the marked silo is in a removed dom' do
+    context 'when the marked dude is in a removed dom' do
       let(:marked_data) do
         {
           'silos' => {
@@ -409,20 +409,20 @@ describe Dude::Transcript::DudeRegistry do
         }
       end
 
-      it 'keeps the silo in the known rows' do
+      it 'keeps the dude in the known rows' do
         sut.load
 
         expect(sut.known_rows.keys).to eq(['otter'])
       end
 
-      it 'shows the silo in the plain roster' do
+      it 'shows the dude in the plain roster' do
         sut.load
 
         expect(sut.plain_roster.keys).to eq(['otter'])
       end
     end
 
-    context 'when the dom of a silo is removed' do
+    context 'when the dom of a dude is removed' do
       let(:marked_data) do
         {
           'silos' => {
@@ -439,19 +439,19 @@ describe Dude::Transcript::DudeRegistry do
         }
       end
 
-      it 'leaves the silo of the removed dom out of the roster' do
+      it 'leaves the dude of the removed dom out of the roster' do
         sut.load
 
         expect(sut.roster.keys).to eq(['heron'])
       end
 
-      it 'gives the silo of the removed dom as removed' do
+      it 'gives the dude of the removed dom as removed' do
         sut.load
 
         expect(sut.removed).to eq(['fern', 'otter'])
       end
 
-      it 'shows the silo of the removed dom in the plain roster' do
+      it 'shows the dude of the removed dom in the plain roster' do
         sut.load
 
         expect(sut.plain_roster.keys)
@@ -459,7 +459,7 @@ describe Dude::Transcript::DudeRegistry do
       end
     end
 
-    context 'when the dom of a silo has no row' do
+    context 'when the dom of a dude has no row' do
       let(:marked_data) do
         {
           'silos' => {
@@ -470,7 +470,7 @@ describe Dude::Transcript::DudeRegistry do
         }
       end
 
-      it 'keeps the silo in the roster' do
+      it 'keeps the dude in the roster' do
         sut.load
 
         expect(sut.roster.keys).to contain_exactly('kite', 'wren')
@@ -503,11 +503,11 @@ describe Dude::Transcript::DudeRegistry do
       stub(JSON).load_file(registry_path) { marked_data }
     end
 
-    it 'has the removed silos as its roster' do
+    it 'has the removed dudes as its roster' do
       expect(retired.roster.keys).to eq(['otter'])
     end
 
-    it 'has the other silos as its removed names' do
+    it 'has the other dudes as its removed names' do
       expect(retired.removed).to eq(['heron'])
     end
 
@@ -530,7 +530,7 @@ describe Dude::Transcript::DudeRegistry do
       end
     end
 
-    context 'when the dom of a silo is removed' do
+    context 'when the dom of a dude is removed' do
       let(:marked_data) do
         {
           'silos' => {
@@ -546,7 +546,7 @@ describe Dude::Transcript::DudeRegistry do
         }
       end
 
-      it 'leaves the silo of the removed dom out of the retired roster' do
+      it 'leaves the dude of the removed dom out of the retired roster' do
         expect(retired.roster.keys).to eq(['otter'])
       end
     end
@@ -575,7 +575,7 @@ describe Dude::Transcript::DudeRegistry do
       expect(sut.known).to eq(['heron', 'otter'])
     end
 
-    it 'has every silo of the file in the retired view' do
+    it 'has every dude of the file in the retired view' do
       expect(sut.retired.known).to eq(['otter', 'heron'])
     end
   end

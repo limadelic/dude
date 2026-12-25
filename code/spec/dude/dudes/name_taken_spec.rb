@@ -39,7 +39,7 @@ describe Dude::Dudes::NameTaken do
       end
     end
 
-    context 'when a removed silo has the name' do
+    context 'when a removed dude has the name' do
       let(:removed) { ['wren'] }
 
       it 'is true' do

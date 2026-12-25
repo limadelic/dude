@@ -77,7 +77,7 @@ describe Dude::Dudes::Creation do
       expect(calls).to eq(%i[make pre start add wait move sort])
     end
 
-    it 'adds the row of the solo to the silos' do
+    it 'adds the row of the solo to the dudes' do
       mock(writer).add('silos', name, row)
       sut.call
     end
@@ -369,7 +369,7 @@ describe Dude::Dudes::Creation do
       end
     end
 
-    context 'when silos.json has the name' do
+    context 'when the roster has the name' do
       let(:roster) { { 'robin' => { 'id' => 'r1' } } }
 
       it_behaves_like 'a name that is there'
@@ -387,19 +387,19 @@ describe Dude::Dudes::Creation do
       it_behaves_like 'a name that is there'
     end
 
-    context 'when a removed silo has the name and no home folder' do
+    context 'when a removed dude has the name and no home folder' do
       let(:removed) { ['robin'] }
       let(:aside) { Object.new }
 
       before { stub(Dude::Dudes::Aside).new('robin', registry) { aside } }
 
-      it 'sets the removed silo aside first' do
+      it 'sets the removed dude aside first' do
         mock(aside).call
         sut.call
       end
     end
 
-    context 'when a removed silo has the name and another folder' do
+    context 'when a removed dude has the name and another folder' do
       let(:old_home) { "#{folder}/robin-old" }
       let(:removed) { ['robin'] }
       let(:home_exists) { true }
@@ -411,7 +411,7 @@ describe Dude::Dudes::Creation do
       it_behaves_like 'a name that is there'
     end
 
-    context 'when a removed silo has the name and its own folder' do
+    context 'when a removed dude has the name and its own folder' do
       let(:removed) { ['robin'] }
       let(:home_exists) { true }
       let(:aside) { Object.new }
@@ -421,7 +421,7 @@ describe Dude::Dudes::Creation do
         stub(Dude::Dudes::Aside).new('robin', registry) { aside }
       end
 
-      it 'sets the removed silo aside' do
+      it 'sets the removed dude aside' do
         mock(aside).call
         sut.call
       end

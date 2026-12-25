@@ -79,17 +79,17 @@ describe Dude::Helpers::ColorCommand do
   end
 
   describe '#call' do
-    it 'paints each silo of the set, then lists the set' do
+    it 'paints each dude of the set, then lists the set' do
       sut.call
       expect(calls).to eq(
         [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]]
       )
     end
 
-    context 'when a silo has no session before a good one' do
+    context 'when a dude has no session before a good one' do
       let(:paints) { { 'l1' => false, 'f1' => true } }
 
-      it 'names the silo and exits 1' do
+      it 'names the dude and exits 1' do
         expect do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
@@ -97,7 +97,7 @@ describe Dude::Helpers::ColorCommand do
         end.to output("failed: no session: lark\n").to_stdout
       end
 
-      it 'still paints the good silo with the color, then lists the set' do
+      it 'still paints the good dude with the color, then lists the set' do
         expect { sut.call }.to raise_error(SystemExit)
         expect(calls).to eq(
           [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]]

@@ -37,7 +37,7 @@ describe Dude::Dudes::EliCheck do
   end
 
   describe '#lines' do
-    context 'when a silo is its own solo' do
+    context 'when a dude is its own solo' do
       let(:roster) { { 'moth.gnat' => { 'dom' => 'moth', 'type' => 'solo' } } }
       let(:blocks) { [['🦋 moth', [['moth.gnat', '  moth.gnat']]]] }
 
@@ -47,7 +47,7 @@ describe Dude::Dudes::EliCheck do
       end
     end
 
-    context 'when a silo is its own idol' do
+    context 'when a dude is its own idol' do
       let(:roster) { { 'moth.gnat' => { 'dom' => 'moth', 'type' => 'idol' } } }
       let(:blocks) { [['🦋 moth', [['moth.gnat', '  moth.gnat']]]] }
 
@@ -75,16 +75,16 @@ describe Dude::Dudes::EliCheck do
       end
     end
 
-    context 'when every silo passes' do
+    context 'when every dude passes' do
       it 'shows only the count' do
         expect(sut.lines).to eq(['0 of 2 fail'])
       end
     end
 
-    context 'when a silo fails' do
+    context 'when a dude fails' do
       let(:hits) { { paths['moth.wasp'] => ['local/nodate has a date'] } }
 
-      it 'shows the dom, the silo line, its eli lines and the count' do
+      it 'shows the dom, the dude line, its eli lines and the count' do
         expect(sut.lines).to eq(
           [
             '🦋 moth', '  moth.wasp', '    local/nodate has a date',
@@ -94,7 +94,7 @@ describe Dude::Dudes::EliCheck do
       end
     end
 
-    context 'when a silo fails and has no dom' do
+    context 'when a dude fails and has no dom' do
       let(:blocks) do
         [[nil, [['moth.gnat', '  moth.gnat'], ['moth.wasp', '  moth.wasp']]]]
       end
@@ -107,7 +107,7 @@ describe Dude::Dudes::EliCheck do
       end
     end
 
-    context 'when a silo fails in a dom that comes after a passing dom' do
+    context 'when a dude fails in a dom that comes after a passing dom' do
       let(:blocks) do
         [
           ['🦋 moth', [['moth.gnat', '  moth.gnat']]],
@@ -132,15 +132,15 @@ describe Dude::Dudes::EliCheck do
       end
     end
 
-    context 'when a silo has no local' do
+    context 'when a dude has no local' do
       let(:existing) { [paths['moth.gnat']] }
 
-      it 'counts it as a silo with no local' do
+      it 'counts it as a dude with no local' do
         expect(sut.lines).to eq(['0 of 2 fail, 1 has no local'])
       end
     end
 
-    context 'when two silos have no local' do
+    context 'when two dudes have no local' do
       let(:existing) { [] }
 
       it 'counts them as two with no local' do
@@ -168,7 +168,7 @@ describe Dude::Dudes::EliCheck do
       end
     end
 
-    context 'when a live silo has a cwd' do
+    context 'when a live dude has a cwd' do
       let(:rows) { [{ 'name' => 'moth.gnat', 'cwd' => '/fixture/gnat' }] }
 
       it 'finds its local from the cwd of its row' do
@@ -182,7 +182,7 @@ describe Dude::Dudes::EliCheck do
   end
 
   describe '#failed?' do
-    context 'when a silo fails' do
+    context 'when a dude fails' do
       let(:hits) { { paths['moth.wasp'] => ['local/nodate has a date'] } }
 
       it 'is true' do
@@ -190,7 +190,7 @@ describe Dude::Dudes::EliCheck do
       end
     end
 
-    context 'when no silo fails' do
+    context 'when no dude fails' do
       it 'is false' do
         expect(sut.failed?).to be(false)
       end

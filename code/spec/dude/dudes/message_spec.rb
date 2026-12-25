@@ -17,7 +17,7 @@ describe Dude::Dudes::Message do
   end
 
   describe 'call' do
-    it 'sends the text to the silo through azor' do
+    it 'sends the text to the dude through azor' do
       mock(Open3).capture2e(*command) { [out, status] }
       sut.call
     end

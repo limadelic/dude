@@ -24,7 +24,7 @@ describe Dude::Helpers::EliCommand do
   end
 
   describe '#call' do
-    context 'when a silo fails' do
+    context 'when a dude fails' do
       before { stub(check).failed? { true } }
 
       it 'prints the lines and exits 1' do
@@ -36,7 +36,7 @@ describe Dude::Helpers::EliCommand do
       end
     end
 
-    context 'when no silo fails' do
+    context 'when no dude fails' do
       let(:lines) { ['0 of 1 fail'] }
 
       before { stub(check).failed? { false } }
@@ -52,7 +52,7 @@ describe Dude::Helpers::EliCommand do
 
       before { stub(check).failed? { false } }
 
-      it 'checks the colored silos' do
+      it 'checks the colored dudes' do
         expect { sut.call }.to output("0 of 1 fail\n").to_stdout
       end
     end

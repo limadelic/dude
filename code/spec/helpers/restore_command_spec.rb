@@ -15,7 +15,7 @@ describe Dude::Helpers::RestoreCommand do
   end
 
   describe '#call' do
-    it 'brings the silos back' do
+    it 'brings the dudes back' do
       mock(retire).restore
       sut.call
     end

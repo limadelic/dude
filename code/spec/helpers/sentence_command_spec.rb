@@ -95,7 +95,7 @@ describe Dude::Helpers::SentenceCommand do
   end
 
   describe '#call' do
-    context 'when the sentence is silo otter rm' do
+    context 'when the sentence is dude otter rm' do
       let(:words) { %w[@ otter rm] }
       let(:command) { Object.new }
 

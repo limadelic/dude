@@ -38,7 +38,7 @@ describe Dude::Helpers::MessageCommand do
   end
 
   describe '#call' do
-    it 'prints the set and the message, then sends it to each silo' do
+    it 'prints the set and the message, then sends it to each dude' do
       expect { sut.call }.to output(<<~OUT).to_stdout
         dom elm: please push your work
         sent to elm.fern
@@ -52,7 +52,7 @@ describe Dude::Helpers::MessageCommand do
       )
     end
 
-    context 'when a silo is not live' do
+    context 'when a dude is not live' do
       let(:live) { [{ 'name' => 'elm.reed' }] }
 
       it 'says it is off and sends it nothing' do
@@ -65,7 +65,7 @@ describe Dude::Helpers::MessageCommand do
       end
     end
 
-    context 'when a silo does not get the message' do
+    context 'when a dude does not get the message' do
       let(:failed) { { 'elm.fern' => 'no answer from elm.fern' } }
 
       it 'prints the failure, sends to the others and exits 1' do
@@ -100,7 +100,7 @@ describe Dude::Helpers::MessageCommand do
       end
     end
 
-    context 'when the silo is unknown' do
+    context 'when the dude is unknown' do
       let(:words) { %w[@ gecko hi] }
 
       before do
@@ -114,7 +114,7 @@ describe Dude::Helpers::MessageCommand do
         expect(sent).to eq([])
       end
 
-      it 'names the unknown silo on stderr and exits 1' do
+      it 'names the unknown dude on stderr and exits 1' do
         expect do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)

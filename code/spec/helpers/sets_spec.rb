@@ -22,7 +22,7 @@ describe Dude::Helpers::Sets do
 
       before { stub(colored).names(registry) { ['fig.finch'] } }
 
-      it 'gives the colored silos as the set' do
+      it 'gives the colored dudes as the set' do
         expect(sut.call(selector)).to eq([['fig.finch']])
       end
     end

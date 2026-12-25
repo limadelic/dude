@@ -172,7 +172,7 @@ describe Dude::Helpers::Cli do
       stub(dude_list).call { 'alpha' }
     end
 
-    it 'prints the silo list' do
+    it 'prints the dude list' do
       expect { described_class.start(%w[ls]) }.to output("alpha\n").to_stdout
     end
 

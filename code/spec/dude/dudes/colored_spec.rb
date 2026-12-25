@@ -22,15 +22,15 @@ describe Dude::Dudes::Colored do
   end
 
   describe '#names' do
-    context 'when a rostered silo is colored' do
+    context 'when a rostered dude is colored' do
       before { stub(colors).roster_colored? { true } }
 
-      it 'lists the rostered silo' do
+      it 'lists the rostered dude' do
         expect(sut.names(registry)).to eq(['fig.finch'])
       end
     end
 
-    context 'when a rostered silo is live' do
+    context 'when a rostered dude is live' do
       let(:row) { { 'name' => 'fig.finch', 'sessionId' => 'sid-3' } }
       let(:rows) { [row] }
 
@@ -40,16 +40,16 @@ describe Dude::Dudes::Colored do
       end
     end
 
-    context 'when a live silo has a colored session' do
+    context 'when a live dude has a colored session' do
       before { stub(colors).colored? { true } }
 
-      it 'lists the live silo' do
+      it 'lists the live dude' do
         expect(sut.names(registry)).to eq(['plum.finch'])
       end
     end
 
-    context 'when no silo is colored' do
-      it 'lists no silo' do
+    context 'when no dude is colored' do
+      it 'lists no dude' do
         expect(sut.names(registry)).to eq([])
       end
     end

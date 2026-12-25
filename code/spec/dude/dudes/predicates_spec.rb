@@ -73,12 +73,12 @@ describe Dude::Dudes::Predicates do
         expect(kept.call('oak ⑂ sprout', 'oak')).to be true
       end
 
-      it 'leaves out a silo that is not a fork' do
+      it 'leaves out a dude that is not a fork' do
         expect(kept.call('oak', 'oak')).to be false
       end
     end
 
-    context 'with a silo or fork name' do
+    context 'with a dude or fork name' do
       let(:dudes) { ['oak ⑂ sprout'] }
 
       it 'keeps the row with that name' do
@@ -93,11 +93,11 @@ describe Dude::Dudes::Predicates do
     context 'with a name and no forks' do
       let(:named) { 'kent' }
 
-      it 'keeps the silo the name names' do
+      it 'keeps the dude the name names' do
         expect(kept.call('pine.kent', 'pine')).to be true
       end
 
-      it 'leaves out a fork of that silo' do
+      it 'leaves out a fork of that dude' do
         expect(kept.call('pine.kent ⑂ live', 'pine')).to be false
       end
     end
@@ -106,11 +106,11 @@ describe Dude::Dudes::Predicates do
       let(:named) { 'kent' }
       let(:forks) { true }
 
-      it 'keeps a fork of that silo' do
+      it 'keeps a fork of that dude' do
         expect(kept.call('pine.kent ⑂ live', 'pine')).to be true
       end
 
-      it 'leaves out the silo itself' do
+      it 'leaves out the dude itself' do
         expect(kept.call('pine.kent', 'pine')).to be false
       end
     end
@@ -289,7 +289,7 @@ describe Dude::Dudes::Predicates do
     let(:rows) { [{ 'name' => 'pine.kent ⑂ live' }] }
     let(:live) { Dude::Dudes::Keep.new([sut.of_live(rows)]) }
 
-    it 'keeps a core silo that is not live' do
+    it 'keeps a core dude that is not live' do
       expect(live.call('oak', 'oak')).to be true
     end
 

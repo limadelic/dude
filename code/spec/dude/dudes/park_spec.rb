@@ -192,7 +192,7 @@ describe Dude::Dudes::Park do
     expect(calls.first).to eq([:yield])
   end
 
-  context 'when the silo is busy' do
+  context 'when the dude is busy' do
     let(:state) { 'busy' }
 
     it 'raises that it is busy, and neither saves nor stops nor removes' do

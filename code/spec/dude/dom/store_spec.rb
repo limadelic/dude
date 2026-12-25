@@ -77,15 +77,15 @@ describe Dude::Dom::Store do
   end
 
   describe '#load' do
-    it 'lists the doms of silos.json' do
+    it 'lists the doms of the roster' do
       expect(sut.load.map { |dom| dom['name'] }).to eq(%w[alpha beta])
     end
 
-    it 'keeps the path that silos.json gives' do
+    it 'keeps the path that the roster gives' do
       expect(sut.load.first['path']).to eq(alpha_path)
     end
 
-    it 'has no path when silos.json gives only a label' do
+    it 'has no path when the roster gives only a label' do
       expect(sut.load.last['path']).to be_nil
     end
 
@@ -169,7 +169,7 @@ describe Dude::Dom::Store do
       end
     end
 
-    it 'reads silos.json on each load' do
+    it 'reads the roster on each load' do
       mock(registry).load.twice
       sut.load
       sut.load
@@ -178,7 +178,7 @@ describe Dude::Dom::Store do
   end
 
   describe '#known?' do
-    it 'is true for a dom in silos.json' do
+    it 'is true for a dom in the roster' do
       expect(sut.known?('beta')).to be(true)
     end
 
@@ -196,7 +196,7 @@ describe Dude::Dom::Store do
   end
 
   describe '#names' do
-    it 'lists the doms of silos.json' do
+    it 'lists the doms of the roster' do
       expect(sut.names).to eq(%w[alpha beta])
     end
   end

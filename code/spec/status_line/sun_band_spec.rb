@@ -44,7 +44,7 @@ describe Dude::StatusLine::SunBand do
 
   context 'with yellow band (ratio 2.0-2.9)' do
     include_context 'fresh usage cache'
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
 
     it 'returns :yellow' do
       Dir.mktmpdir do |tmpdir|
@@ -57,9 +57,9 @@ describe Dude::StatusLine::SunBand do
             '5h' => {
               start: 0,
               costs: {
-                'silo-1' => 30,
-                'silo-2' => 10,
-                'silo-3' => 5
+                'dude-1' => 30,
+                'dude-2' => 10,
+                'dude-3' => 5
               },
               seen_ids: []
             }
@@ -70,9 +70,9 @@ describe Dude::StatusLine::SunBand do
 
         dudes_data = {
           'silos' => {
-            'test_silo' => { 'id' => 'silo-1' },
-            'other_silo' => { 'id' => 'silo-2' },
-            'third_silo' => { 'id' => 'silo-3' }
+            'test_dude' => { 'id' => 'dude-1' },
+            'other_dude' => { 'id' => 'dude-2' },
+            'third_dude' => { 'id' => 'dude-3' }
           }
         }
         File.write(dudes_path, JSON.generate(dudes_data))
@@ -96,7 +96,7 @@ describe Dude::StatusLine::SunBand do
 
   context 'with red band (ratio >= 3.0)' do
     include_context 'fresh usage cache'
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
 
     it 'returns :red' do
       Dir.mktmpdir do |tmpdir|
@@ -109,10 +109,10 @@ describe Dude::StatusLine::SunBand do
             '5h' => {
               start: 0,
               costs: {
-                'silo-1' => 90,
-                'silo-2' => 10,
-                'silo-3' => 10,
-                'silo-4' => 10
+                'dude-1' => 90,
+                'dude-2' => 10,
+                'dude-3' => 10,
+                'dude-4' => 10
               },
               seen_ids: []
             }
@@ -123,10 +123,10 @@ describe Dude::StatusLine::SunBand do
 
         dudes_data = {
           'silos' => {
-            'test_silo' => { 'id' => 'silo-1' },
-            'other_silo' => { 'id' => 'silo-2' },
-            'third_silo' => { 'id' => 'silo-3' },
-            'fourth_silo' => { 'id' => 'silo-4' }
+            'test_dude' => { 'id' => 'dude-1' },
+            'other_dude' => { 'id' => 'dude-2' },
+            'third_dude' => { 'id' => 'dude-3' },
+            'fourth_dude' => { 'id' => 'dude-4' }
           }
         }
         File.write(dudes_path, JSON.generate(dudes_data))
@@ -148,9 +148,9 @@ describe Dude::StatusLine::SunBand do
     end
   end
 
-  context 'when only 1 active silo' do
+  context 'when only 1 active dude' do
     include_context 'fresh usage cache'
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
         cache_path = File.join(tmpdir, 'cache.json')
@@ -161,7 +161,7 @@ describe Dude::StatusLine::SunBand do
           windows: {
             '5h' => {
               start: 0,
-              costs: { 'silo-1' => 10 },
+              costs: { 'dude-1' => 10 },
               seen_ids: []
             }
           }
@@ -170,7 +170,7 @@ describe Dude::StatusLine::SunBand do
 
         dudes_data = {
           'silos' => {
-            'test_silo' => { 'id' => 'silo-1' }
+            'test_dude' => { 'id' => 'dude-1' }
           }
         }
         File.write(dudes_path, JSON.generate(dudes_data))
@@ -189,9 +189,9 @@ describe Dude::StatusLine::SunBand do
     end
   end
 
-  context 'when 0 active silos' do
+  context 'when 0 active dudes' do
     include_context 'fresh usage cache'
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
         cache_path = File.join(tmpdir, 'cache.json')
@@ -211,7 +211,7 @@ describe Dude::StatusLine::SunBand do
 
         dudes_data = {
           'silos' => {
-            'test_silo' => { 'id' => 'silo-1' }
+            'test_dude' => { 'id' => 'dude-1' }
           }
         }
         File.write(dudes_path, JSON.generate(dudes_data))
@@ -232,7 +232,7 @@ describe Dude::StatusLine::SunBand do
 
   context 'when cache file is missing' do
     include_context 'fresh usage cache'
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
         cache_path = File.join(tmpdir, 'cache.json')
@@ -240,7 +240,7 @@ describe Dude::StatusLine::SunBand do
 
         dudes_data = {
           'silos' => {
-            'test_silo' => { 'id' => 'silo-1' }
+            'test_dude' => { 'id' => 'dude-1' }
           }
         }
         File.write(dudes_path, JSON.generate(dudes_data))
@@ -261,7 +261,7 @@ describe Dude::StatusLine::SunBand do
 
   context 'when cache file is corrupt' do
     include_context 'fresh usage cache'
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
         cache_path = File.join(tmpdir, 'cache.json')
@@ -271,7 +271,7 @@ describe Dude::StatusLine::SunBand do
 
         dudes_data = {
           'silos' => {
-            'test_silo' => { 'id' => 'silo-1' }
+            'test_dude' => { 'id' => 'dude-1' }
           }
         }
         File.write(dudes_path, JSON.generate(dudes_data))
@@ -290,9 +290,9 @@ describe Dude::StatusLine::SunBand do
     end
   end
 
-  context 'when silos.json is missing' do
+  context 'when the roster is missing' do
     include_context 'fresh usage cache'
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
         cache_path = File.join(tmpdir, 'cache.json')
@@ -318,9 +318,9 @@ describe Dude::StatusLine::SunBand do
     end
   end
 
-  context 'when silos.json is corrupt' do
+  context 'when the roster is corrupt' do
     include_context 'fresh usage cache'
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
         cache_path = File.join(tmpdir, 'cache.json')
@@ -349,10 +349,10 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when cache is missing' do
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
     let(:cache_data_content) { { files: {}, windows: {} } }
     let(:transcript_mtime_delta) { nil }
-    let(:dudes_config) { { 'test_silo' => { 'id' => 'silo-1' } } }
+    let(:dudes_config) { { 'test_dude' => { 'id' => 'dude-1' } } }
     let(:cache_path_to_sut) { nil }
     let(:should_write_lock_file) { false }
     let(:use_manual_cache_creation) { false }
@@ -415,10 +415,10 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when cache is stale' do
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
     let(:cache_data_content) { { files: {}, windows: {} } }
     let(:transcript_mtime_delta) { 1000 }
-    let(:dudes_config) { { 'test_silo' => { 'id' => 'silo-1' } } }
+    let(:dudes_config) { { 'test_dude' => { 'id' => 'dude-1' } } }
     let(:cache_path_to_sut) { nil }
     let(:should_write_lock_file) { false }
     let(:use_manual_cache_creation) { false }
@@ -481,14 +481,14 @@ describe Dude::StatusLine::SunBand do
   end
 
   context 'when cache is fresh (not stale and lock held)' do
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
     let(:cache_data_content) do
       {
         files: {},
         windows: {
           '5h' => {
             start: 0,
-            costs: { 'silo-1' => 30, 'silo-2' => 10 },
+            costs: { 'dude-1' => 30, 'dude-2' => 10 },
             seen_ids: []
           }
         }
@@ -497,8 +497,8 @@ describe Dude::StatusLine::SunBand do
     let(:transcript_mtime_delta) { 0 }
     let(:dudes_config) do
       {
-        'test_silo' => { 'id' => 'silo-1' },
-        'other_silo' => { 'id' => 'silo-2' }
+        'test_dude' => { 'id' => 'dude-1' },
+        'other_dude' => { 'id' => 'dude-2' }
       }
     end
     let(:cache_path_to_sut) { @cache_path }
@@ -564,7 +564,7 @@ describe Dude::StatusLine::SunBand do
           windows: {
             '5h' => {
               start: 0,
-              costs: { 'silo-1' => 30, 'silo-2' => 10, 'silo-3' => 5 },
+              costs: { 'dude-1' => 30, 'dude-2' => 10, 'dude-3' => 5 },
               seen_ids: []
             }
           }
@@ -572,9 +572,9 @@ describe Dude::StatusLine::SunBand do
       end
       let(:dudes_config) do
         {
-          'test_silo' => { 'id' => 'silo-1' },
-          'other_silo' => { 'id' => 'silo-2' },
-          'third_silo' => { 'id' => 'silo-3' }
+          'test_dude' => { 'id' => 'dude-1' },
+          'other_dude' => { 'id' => 'dude-2' },
+          'third_dude' => { 'id' => 'dude-3' }
         }
       end
 

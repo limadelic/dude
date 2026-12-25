@@ -47,7 +47,7 @@ describe Dude::Local::Guard do
     expect(refusal_for(own)).to be_nil
   end
 
-  context 'when the silo dir exists without a local' do
+  context 'when the dude dir exists without a local' do
     let(:dude) { "#{cwd}/.claude/silos/sancho.kano" }
 
     before do

@@ -85,14 +85,14 @@ describe Dude::Helpers::ListCommand do
         }
       end
 
-      it 'prints every nag, also of a silo that is gone' do
+      it 'prints every nag, also of a dude that is gone' do
         expect { sut.list }.to output(
           "1  bay.reed\n2  moss.pike\n"
         ).to_stdout
       end
     end
 
-    context 'when a silo is removed and nags is the only filter' do
+    context 'when a dude is removed and nags is the only filter' do
       let(:words) { %w[nags] }
       let(:blocks) { [] }
 
@@ -101,12 +101,12 @@ describe Dude::Helpers::ListCommand do
         mock(nags).call([nag_row]) { ['1  bay.reed'] }
       end
 
-      it 'prints the nags of the silos that are not removed' do
+      it 'prints the nags of the dudes that are not removed' do
         expect { sut.list }.to output("1  bay.reed\n").to_stdout
       end
     end
 
-    context 'when a silo is removed and loops is the only filter' do
+    context 'when a dude is removed and loops is the only filter' do
       let(:words) { %w[loops] }
       let(:blocks) { [] }
 
@@ -115,7 +115,7 @@ describe Dude::Helpers::ListCommand do
         mock(loops).call([other_loop]) { ['1  moss.pike'] }
       end
 
-      it 'prints the loops of the silos that are not removed' do
+      it 'prints the loops of the dudes that are not removed' do
         expect { sut.list }.to output("1  moss.pike\n").to_stdout
       end
     end
@@ -153,12 +153,12 @@ describe Dude::Helpers::ListCommand do
       end
     end
 
-    context 'when a silo is removed and nags is the list' do
+    context 'when a dude is removed and nags is the list' do
       let(:words) { %w[nags off] }
 
       before { stub(registry).removed { ['moss.pike'] } }
 
-      it 'clears the nags of the silos that are not removed' do
+      it 'clears the nags of the dudes that are not removed' do
         mock(nags).clear([nag_row], [1]) { true }
         sut.off
       end
@@ -194,12 +194,12 @@ describe Dude::Helpers::ListCommand do
       end
     end
 
-    context 'when a silo is removed and a nag number is given' do
+    context 'when a dude is removed and a nag number is given' do
       let(:words) { %w[nags rm 1] }
 
       before { stub(registry).removed { ['bay.reed'] } }
 
-      it 'numbers the nags of the silos that are not removed' do
+      it 'numbers the nags of the dudes that are not removed' do
         mock(nags).clear([other_nag], [1]) { true }
         sut.rm([1])
       end

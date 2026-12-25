@@ -92,7 +92,7 @@ describe Dude::Dudes::Parentage do
       expect(sut.fork_named?('oak ⑂ sprout', 'oak')).to be false
     end
 
-    it 'leaves out a silo that is not a fork' do
+    it 'leaves out a dude that is not a fork' do
       expect(sut.fork_named?('oak', 'oak')).to be false
     end
 
@@ -112,7 +112,7 @@ describe Dude::Dudes::Parentage do
       expect(sut.fork_named?('otter ⑂ feat', 'fi*')).to be false
     end
 
-    it 'leaves out a silo that is not a fork by a glob' do
+    it 'leaves out a dude that is not a fork by a glob' do
       expect(sut.fork_named?('oak', 'o*')).to be false
     end
   end
@@ -132,7 +132,7 @@ describe Dude::Dudes::Parentage do
       expect(sut.origin('kin.cedar')).to eq('kin.cedar')
     end
 
-    it 'gives the silo itself' do
+    it 'gives the dude itself' do
       expect(sut.origin('oak')).to eq('oak')
     end
 
@@ -154,7 +154,7 @@ describe Dude::Dudes::Parentage do
   end
 
   describe '#kind' do
-    it 'gives the type of a silo' do
+    it 'gives the type of a dude' do
       expect(sut.kind('cedar')).to eq('idol')
     end
 
@@ -245,15 +245,15 @@ describe Dude::Dudes::Parentage do
       expect(sut.named?('pine.oak', 'pine.oak', false)).to be true
     end
 
-    it 'matches a silo by its full name' do
+    it 'matches a dude by its full name' do
       expect(sut.named?('pine.kent', 'pine.kent', false)).to be true
     end
 
-    it 'matches a silo by its role' do
+    it 'matches a dude by its role' do
       expect(sut.named?('pine.kent', 'kent', false)).to be true
     end
 
-    it 'leaves out a silo with another role' do
+    it 'leaves out a dude with another role' do
       expect(sut.named?('pine.dash', 'kent', false)).to be false
     end
 
@@ -277,7 +277,7 @@ describe Dude::Dudes::Parentage do
       expect(sut.named?('pine.dash ⑂ spark', 'kent', true)).to be false
     end
 
-    it 'leaves out a silo that is not a fork when forks are asked' do
+    it 'leaves out a dude that is not a fork when forks are asked' do
       expect(sut.named?('pine.kent', 'kent', true)).to be false
     end
 

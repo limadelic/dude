@@ -302,7 +302,7 @@ describe Dude::Helpers::NewCommand do
     end
   end
 
-  context 'when a fork of the silos in a set is made' do
+  context 'when a fork of the dudes in a set is made' do
     let(:words) { %w[@ otter new fork kit] }
     let(:targets) { Object.new }
     let(:roster) { Object.new }
@@ -325,7 +325,7 @@ describe Dude::Helpers::NewCommand do
       stub(roster).add
     end
 
-    it 'adds the fork row of the silo to the roster' do
+    it 'adds the fork row of the dude to the roster' do
       mock(roster).add('silos', 'otter ⑂ kit', row)
       sut.call
     end
@@ -374,13 +374,13 @@ describe Dude::Helpers::NewCommand do
       expect { sut.call }.to raise_error(SystemExit)
     end
 
-    it 'exits 1 when a silo is a fork' do
+    it 'exits 1 when a dude is a fork' do
       expect { sut.call }.to raise_error(SystemExit) do |error|
         expect(error.status).to eq(1)
       end
     end
 
-    it 'prints the set, then a line per silo' do
+    it 'prints the set, then a line per dude' do
       expect do
         expect { sut.call }.to raise_error(SystemExit) do |error|
           expect(error.status).to eq(1)

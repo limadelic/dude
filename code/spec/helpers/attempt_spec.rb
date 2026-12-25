@@ -16,11 +16,11 @@ describe Dude::Helpers::Attempt do
     expect(result).to eq(false)
   end
 
-  it 'returns true when the silo is found' do
+  it 'returns true when the dude is found' do
     expect(sut.found('otter', 'p1')).to eq(true)
   end
 
-  it 'prints no session and returns false when the silo is not found' do
+  it 'prints no session and returns false when the dude is not found' do
     result = nil
     expect { result = sut.found('otter', nil) }.to output(
       "failed: no session: otter\n"

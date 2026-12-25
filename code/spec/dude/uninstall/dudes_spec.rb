@@ -162,7 +162,7 @@ describe Dude::Uninstall::Dudes do
     expect(File.exist?(File.join(@home, 'dude/roster.json'))).to be false
   end
 
-  it 'keeps the roster and names it when silos is not a hash' do
+  it 'keeps the roster and names it when dudes is not a hash' do
     home('ann')
     raw_roster('{"silos":[1]}')
     expect(run_dudes).to include 'dude/roster.json'

@@ -42,12 +42,12 @@ describe Dude::Dudes::Home do
       sut.make
     end
 
-    it 'writes the CLAUDE.md of the silo' do
+    it 'writes the CLAUDE.md of the dude' do
       sut.make
       expect(files["#{path}/CLAUDE.md"]).to eq(claude)
     end
 
-    it 'writes the CLAUDE.local.md of the silo' do
+    it 'writes the CLAUDE.local.md of the dude' do
       sut.make
       expect(files["#{path}/CLAUDE.local.md"]).to eq("# robin\n")
     end
@@ -70,7 +70,7 @@ describe Dude::Dudes::Home do
       stub(Dir).empty? { false }
     end
 
-    it 'moves the silo folder into a new temp folder' do
+    it 'moves the dude folder into a new temp folder' do
       mock(FileUtils).mv(path, tmp)
       sut.discard
     end
@@ -86,7 +86,7 @@ describe Dude::Dudes::Home do
       sut.discard
     end
 
-    it 'does nothing when the silo folder was never made' do
+    it 'does nothing when the dude folder was never made' do
       stub(File).exist?(path) { false }
       dont_allow(FileUtils).mv
       expect { sut.discard }.not_to raise_error

@@ -24,7 +24,7 @@ describe Dude::Dudes::StartFolder do
         .to eq('/fixture/plum')
     end
 
-    it 'gives the folder above the silo folder when the dude has no dom' do
+    it 'gives the folder above the dude folder when the dude has no dom' do
       expect(described_class.of('finch', nil, registry)).to eq('/fixture/loon')
     end
 

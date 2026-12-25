@@ -117,12 +117,12 @@ describe Dude::Dudes::Rename do
       )
     end
 
-    it 'renames the parked rows of the silos and forks with homes and agents' do
+    it 'renames the parked rows of the dudes and forks with homes and agents' do
       mock(parked).rename(names, homes, agents) { calls << :parked }
       sut.call
     end
 
-    it 'says the silo is in its new name' do
+    it 'says the dude is in its new name' do
       expect { sut.call }.to output("otter is wren now\n").to_stdout
     end
 
@@ -170,7 +170,7 @@ describe Dude::Dudes::Rename do
       end
     end
 
-    context 'when the new name is the name of the silo' do
+    context 'when the new name is the name of the dude' do
       let(:new_name) { 'otter' }
       let(:names) do
         {
@@ -183,7 +183,7 @@ describe Dude::Dudes::Rename do
       it_behaves_like 'a name that is taken'
     end
 
-    context 'when the silo has no home' do
+    context 'when the dude has no home' do
       let(:rows) do
         super().merge('otter' => { 'id' => 'o1', 'dom' => 'fig' })
       end
@@ -201,7 +201,7 @@ describe Dude::Dudes::Rename do
       it_behaves_like 'a rename without a folder step'
     end
 
-    context 'when the set has two silos' do
+    context 'when the set has two dudes' do
       let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig'),
@@ -231,7 +231,7 @@ describe Dude::Dudes::Rename do
       it_behaves_like 'a name that is taken'
     end
 
-    context 'when a removed silo has the new name' do
+    context 'when a removed dude has the new name' do
       let(:rows) do
         super().merge(
           'wren' => { 'id' => 'w1', 'dom' => 'fig', 'removed' => true }
@@ -316,13 +316,13 @@ describe Dude::Dudes::Rename do
       )
     end
 
-    context 'when a sibling silo starts with the same name' do
+    context 'when a sibling dude starts with the same name' do
       let(:rows) do
         super().merge('otter2' => { 'id' => 'o2', 'dom' => 'fig' })
       end
       let(:live) { super() + [{ 'name' => 'otter2', 'sessionId' => 'o2' }] }
 
-      it 'renames no sibling, only the silo and its forks' do
+      it 'renames no sibling, only the dude and its forks' do
         sut.call
         expect(calls).to eq(
           [

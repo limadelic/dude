@@ -36,7 +36,7 @@ describe Dude::Helpers::Targets do
   describe '#call' do
     before { stub(Dude::Dudes::Aside).takeover(registry, words) }
 
-    it 'gives the name, id and dom of a silo with a roster row' do
+    it 'gives the name, id and dom of a dude with a roster row' do
       expect(sut.call).to eq(
         [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')]
       )
@@ -53,7 +53,7 @@ describe Dude::Helpers::Targets do
       described_class.new(words, registry, takeover: false).call
     end
 
-    context 'when the silo of a roster row went on in a new session' do
+    context 'when the dude of a roster row went on in a new session' do
       let(:agent_rows) do
         [{ 'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9' }]
       end
@@ -65,7 +65,7 @@ describe Dude::Helpers::Targets do
       end
     end
 
-    context 'when the roster row of a silo is off' do
+    context 'when the roster row of a dude is off' do
       let(:agent_rows) do
         [
           {
@@ -82,7 +82,7 @@ describe Dude::Helpers::Targets do
       end
     end
 
-    context 'when the silo is live with no roster row' do
+    context 'when the dude is live with no roster row' do
       let(:names) { ['heron'] }
 
       it 'gives the id from the agents and the dom from the assignment' do
@@ -93,7 +93,7 @@ describe Dude::Helpers::Targets do
       end
     end
 
-    context 'when the silo is parked with no roster row and no live session' do
+    context 'when the dude is parked with no roster row and no live session' do
       let(:names) { ['wick'] }
       let(:parked) { Object.new }
 

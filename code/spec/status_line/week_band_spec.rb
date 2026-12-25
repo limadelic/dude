@@ -10,7 +10,7 @@ describe Dude::StatusLine::WeekBand do
   include_context 'band spec setup'
 
   context 'with yellow band in 7d window' do
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
 
     it 'returns :yellow' do
       Dir.mktmpdir do |tmpdir|
@@ -23,9 +23,9 @@ describe Dude::StatusLine::WeekBand do
             '7d' => {
               start: 0,
               costs: {
-                'silo-1' => 30,
-                'silo-2' => 10,
-                'silo-3' => 5
+                'dude-1' => 30,
+                'dude-2' => 10,
+                'dude-3' => 5
               },
               seen_ids: []
             }
@@ -36,9 +36,9 @@ describe Dude::StatusLine::WeekBand do
 
         dudes_data = {
           'silos' => {
-            'test_silo' => { 'id' => 'silo-1' },
-            'other_silo' => { 'id' => 'silo-2' },
-            'third_silo' => { 'id' => 'silo-3' }
+            'test_dude' => { 'id' => 'dude-1' },
+            'other_dude' => { 'id' => 'dude-2' },
+            'third_dude' => { 'id' => 'dude-3' }
           }
         }
         File.write(dudes_path, JSON.generate(dudes_data))
@@ -61,7 +61,7 @@ describe Dude::StatusLine::WeekBand do
   end
 
   context 'with red band in 7d window' do
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
 
     it 'returns :red' do
       Dir.mktmpdir do |tmpdir|
@@ -74,10 +74,10 @@ describe Dude::StatusLine::WeekBand do
             '7d' => {
               start: 0,
               costs: {
-                'silo-1' => 90,
-                'silo-2' => 10,
-                'silo-3' => 10,
-                'silo-4' => 10
+                'dude-1' => 90,
+                'dude-2' => 10,
+                'dude-3' => 10,
+                'dude-4' => 10
               },
               seen_ids: []
             }
@@ -88,10 +88,10 @@ describe Dude::StatusLine::WeekBand do
 
         dudes_data = {
           'silos' => {
-            'test_silo' => { 'id' => 'silo-1' },
-            'other_silo' => { 'id' => 'silo-2' },
-            'third_silo' => { 'id' => 'silo-3' },
-            'fourth_silo' => { 'id' => 'silo-4' }
+            'test_dude' => { 'id' => 'dude-1' },
+            'other_dude' => { 'id' => 'dude-2' },
+            'third_dude' => { 'id' => 'dude-3' },
+            'fourth_dude' => { 'id' => 'dude-4' }
           }
         }
         File.write(dudes_path, JSON.generate(dudes_data))
@@ -113,9 +113,9 @@ describe Dude::StatusLine::WeekBand do
     end
   end
 
-  context 'when only 1 active silo in 7d' do
+  context 'when only 1 active dude in 7d' do
     include_context 'fresh usage cache'
-    let(:session_data) { { 'session_name' => 'test_silo' } }
+    let(:session_data) { { 'session_name' => 'test_dude' } }
     let(:sut) do
       Dir.mktmpdir do |tmpdir|
         cache_path = File.join(tmpdir, 'cache.json')
@@ -126,7 +126,7 @@ describe Dude::StatusLine::WeekBand do
           windows: {
             '7d' => {
               start: 0,
-              costs: { 'silo-1' => 10 },
+              costs: { 'dude-1' => 10 },
               seen_ids: []
             }
           }
@@ -135,7 +135,7 @@ describe Dude::StatusLine::WeekBand do
 
         dudes_data = {
           'silos' => {
-            'test_silo' => { 'id' => 'silo-1' }
+            'test_dude' => { 'id' => 'dude-1' }
           }
         }
         File.write(dudes_path, JSON.generate(dudes_data))

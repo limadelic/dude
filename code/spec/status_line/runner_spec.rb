@@ -360,7 +360,7 @@ describe Dude::StatusLine::Runner do
       end
     end
 
-    context 'when silo is nil' do
+    context 'when dude is nil' do
       before do
         stub(current_dude).call { nil }
         stub(Dude::StatusLine::RateLimit).new do
@@ -523,7 +523,7 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::DudeList).new { dude_list }
     end
 
-    context 'when a silo is hot' do
+    context 'when a dude is hot' do
       before do
         stub(dude_list).call { '🧙' }
       end
@@ -681,7 +681,7 @@ describe Dude::StatusLine::Runner do
       end
     end
 
-    context 'when silo is nil' do
+    context 'when dude is nil' do
       before do
         stub(current_dude).call { nil }
         stub(Dude::StatusLine::RateLimit).new do

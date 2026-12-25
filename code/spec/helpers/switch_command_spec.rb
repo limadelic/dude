@@ -57,12 +57,12 @@ describe Dude::Helpers::SwitchCommand do
   end
 
   describe '#off' do
-    it 'stops the silo and prints it' do
+    it 'stops the dude and prints it' do
       expect { sut.off }.to output("off: otter\n").to_stdout
       expect(calls).to eq([[:stop, 's1']])
     end
 
-    context 'when the silo is not live' do
+    context 'when the dude is not live' do
       let(:stopped) { nil }
 
       it 'says it is off already' do
@@ -70,7 +70,7 @@ describe Dude::Helpers::SwitchCommand do
       end
     end
 
-    context 'when the silo of the caller is in the set' do
+    context 'when the dude of the caller is in the set' do
       let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('otter', 's1', 'plum'),
@@ -100,7 +100,7 @@ describe Dude::Helpers::SwitchCommand do
       let(:caller_id) { 'g1' }
       let(:stopped) { nil }
 
-      it 'says it is off already, as for any other silo' do
+      it 'says it is off already, as for any other dude' do
         expect { sut.off }.to output("gull is off already\n").to_stdout
       end
     end
@@ -123,7 +123,7 @@ describe Dude::Helpers::SwitchCommand do
       end
     end
 
-    context 'when the stop of one silo fails' do
+    context 'when the stop of one dude fails' do
       let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum'),
@@ -150,14 +150,14 @@ describe Dude::Helpers::SwitchCommand do
   describe '#on' do
     let(:words) { %w[@ otter on] }
 
-    it 'wakes the silo in the folder of its dom, waits for it and prints it' do
+    it 'wakes the dude in the folder of its dom, waits for it and prints it' do
       expect { sut.on }.to output("on: otter\n").to_stdout
       expect(calls).to eq(
         [[:wake, 's1', '/fixture/plum'], [:revive, { 'otter' => 'job1' }]]
       )
     end
 
-    context 'when the silo is live' do
+    context 'when the dude is live' do
       let(:woken) { false }
 
       it 'says it is on already and waits for nothing' do
@@ -166,10 +166,10 @@ describe Dude::Helpers::SwitchCommand do
       end
     end
 
-    context 'when the silo does not come up in time' do
+    context 'when the dude does not come up in time' do
       let(:revived) { { 'otter' => 'idle' } }
 
-      it 'prints the state of the silo and exits 1' do
+      it 'prints the state of the dude and exits 1' do
         expect do
           expect { sut.on }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
@@ -180,10 +180,10 @@ describe Dude::Helpers::SwitchCommand do
       end
     end
 
-    context 'when the silo has no session id' do
+    context 'when the dude has no session id' do
       let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', nil, 'plum')] }
 
-      it 'names the silo with no session, wakes nothing and exits 1' do
+      it 'names the dude with no session, wakes nothing and exits 1' do
         expect do
           expect { sut.on }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
@@ -193,7 +193,7 @@ describe Dude::Helpers::SwitchCommand do
       end
     end
 
-    context 'when the silo has no dom' do
+    context 'when the dude has no dom' do
       let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', 's1', nil)] }
 
       before do
@@ -211,7 +211,7 @@ describe Dude::Helpers::SwitchCommand do
       end
     end
 
-    context 'when the wake of one silo fails' do
+    context 'when the wake of one dude fails' do
       let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum'),

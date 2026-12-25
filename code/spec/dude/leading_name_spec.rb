@@ -17,7 +17,7 @@ describe Dude::LeadingName do
     %w[otter ⑂ kiwi] => ['@', 'otter', '⑂', 'kiwi']
   }.each do |args, expected|
     context "when the args are #{args.join(' ')}" do
-      it 'puts the word silo before each name' do
+      it 'puts the @ before each name' do
         expect(described_class.new(args, [], names).call).to eq(expected)
       end
     end

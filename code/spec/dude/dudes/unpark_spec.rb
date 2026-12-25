@@ -132,7 +132,7 @@ describe Dude::Dudes::Unpark do
     end
   end
 
-  context 'when the silo has no row' do
+  context 'when the dude has no row' do
     let(:rows) { {} }
 
     it 'runs nothing and returns nil' do

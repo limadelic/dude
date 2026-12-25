@@ -68,7 +68,7 @@ describe Dude::Dudes::HomeRename do
       end
     end
 
-    context 'under silos with another name' do
+    context 'under dudes with another name' do
       let(:home) { '/fixture/fig/.claude/silos/plum' }
 
       it 'does not move' do

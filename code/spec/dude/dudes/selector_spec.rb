@@ -50,7 +50,7 @@ describe Dude::Dudes::Selector do
     end
   end
 
-  context 'when a silo is given by its exact name' do
+  context 'when a dude is given by its exact name' do
     let(:filters) { ['@ nag'] }
 
     it 'keeps the name in the options' do

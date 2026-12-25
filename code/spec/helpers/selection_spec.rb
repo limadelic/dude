@@ -194,7 +194,7 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when a gone fork is named by silo' do
+    context 'when a gone fork is named by dude' do
       let(:words) { %w[@ rec.one] }
 
       before do
@@ -206,7 +206,7 @@ describe Dude::Helpers::Selection do
         end
       end
 
-      it 'renders the set struck when a silo is named' do
+      it 'renders the set struck when a dude is named' do
         expect { sut.call }.to output("rec ⑂ one\n").to_stdout
       end
     end
@@ -219,7 +219,7 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when a silo is named exactly' do
+    context 'when a dude is named exactly' do
       let(:words) { %w[@ nag] }
       let(:listing) { 'silo ⑂ nag' }
 
@@ -258,14 +258,14 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when a type and a silo are given' do
+    context 'when a type and a dude are given' do
       let(:words) { %w[forks @ nag] }
 
       before do
         mock(dude_list).call(nil, forks: true, dudes: ['nag']) { 'silo ⑂ nag' }
       end
 
-      it 'prints the fork rows with the silo' do
+      it 'prints the fork rows with the dude' do
         expect { sut.call }.to output("silo ⑂ nag\n").to_stdout
       end
     end
@@ -329,7 +329,7 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when the dom and a silo match no row' do
+    context 'when the dom and a dude match no row' do
       let(:words) { %w[dom rec @ nag] }
       let(:listing) { '' }
 
@@ -346,7 +346,7 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when two different doms and a silo are given' do
+    context 'when two different doms and a dude are given' do
       let(:words) { %w[dom rec dom sun @ nag] }
 
       it 'prints nothing' do
@@ -378,7 +378,7 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when the silo is a removed silo that is live' do
+    context 'when the dude is a removed dude that is live' do
       let(:words) { %w[@ otter] }
 
       before do
@@ -389,7 +389,7 @@ describe Dude::Helpers::Selection do
         end
       end
 
-      it 'keeps the live silo as a name' do
+      it 'keeps the live dude as a name' do
         stub(dude_list).blocks { [['plum', [['otter', 'x']]]] }
         expect(sut.all_names).to eq(['otter'])
       end
@@ -408,35 +408,35 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when the registry knows a silo that is not in its roster' do
+    context 'when the registry knows a dude that is not in its roster' do
       let(:words) { %w[@ otter] }
 
       before { stub(registry).known { ['otter'] } }
 
-      it 'takes the silo as a known name' do
+      it 'takes the dude as a known name' do
         dont_allow(Dude::Dudes::Exact).abort_missing
         expect { sut.call }.to output("0 dudes\n").to_stdout
       end
     end
 
-    context 'when the registry has no silo but the parked store does' do
+    context 'when the registry has no dude but the parked store does' do
       let(:words) { %w[@ otter] }
 
       before do
         stub(parked).read { { 'otter' => { 'id' => 'a1', 'cwd' => '/x' } } }
       end
 
-      it 'takes the silo as a known name' do
+      it 'takes the dude as a known name' do
         dont_allow(Dude::Dudes::Exact).abort_missing
         expect { sut.call }.to output("0 dudes\n").to_stdout
       end
 
-      it 'gives the parked silo as a name of the set' do
+      it 'gives the parked dude as a name of the set' do
         stub(dude_list).blocks { [] }
         expect(sut.all_names).to eq(['otter'])
       end
 
-      context 'when the parked silo is removed' do
+      context 'when the parked dude is removed' do
         before do
           stub(registry).removed { ['otter'] }
           stub(registry).removed_rows { { 'otter' => { 'id' => 'o' } } }
@@ -449,17 +449,17 @@ describe Dude::Helpers::Selection do
             .and raise_error(SystemExit)
         end
 
-        it 'leaves the removed silo out of all names' do
+        it 'leaves the removed dude out of all names' do
           stub(dude_list).blocks { [['plum', [['otter', 'x']]]] }
           expect { sut.all_names }.to raise_error(SystemExit)
         end
       end
     end
 
-    context 'when the silo is unknown' do
+    context 'when the dude is unknown' do
       let(:words) { %w[@ nope] }
 
-      it 'exits 1 naming the silo' do
+      it 'exits 1 naming the dude' do
         expect do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
@@ -468,7 +468,7 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when silo_names is asked for' do
+    context 'when dude_names is asked for' do
       let(:words) { %w[dom fig] }
       let(:dude_list) { Object.new }
       let(:blocks) { [['🎳 rec', [['rec.one', 'a'], ['gull', 'b']]]] }
@@ -509,10 +509,10 @@ describe Dude::Helpers::Selection do
         end
       end
 
-      context 'when a silo is named' do
+      context 'when a dude is named' do
         let(:words) { %w[@ rec.one] }
 
-        it 'gives the gone row of the silo too' do
+        it 'gives the gone row of the dude too' do
           mock(renderer)
             .new(anything, anything, registry, struck: true) { dude_list }
           expect(sut.all_names).to eq(['rec.one'])
@@ -551,7 +551,7 @@ describe Dude::Helpers::Selection do
       end
     end
 
-    context 'when silos and loops are given' do
+    context 'when dudes and loops are given' do
       let(:words) { %w[ls loops] }
 
       before do
@@ -618,7 +618,7 @@ describe Dude::Helpers::Selection do
           .new(anything, anything, registry, struck: false) { dude_list }
       end
 
-      it 'lists the silos without struck rows' do
+      it 'lists the dudes without struck rows' do
         sut.call
       end
     end
@@ -631,7 +631,7 @@ describe Dude::Helpers::Selection do
           .new(anything, anything, registry, struck: false) { dude_list }
       end
 
-      it 'lists the silos with the plain list' do
+      it 'lists the dudes with the plain list' do
         described_class.new(words, registry).call
       end
     end

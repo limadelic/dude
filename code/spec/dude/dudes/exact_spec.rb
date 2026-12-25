@@ -88,7 +88,7 @@ describe Dude::Dudes::Exact do
         .to raise_error(SystemExit, 'no fork named bloom')
     end
 
-    it 'aborts a suffix that is only a silo name' do
+    it 'aborts a suffix that is only a dude name' do
       expect { sut.verify!('fork', 'moss') }
         .to raise_error(SystemExit, 'no fork named moss')
     end

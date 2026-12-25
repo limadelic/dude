@@ -168,7 +168,7 @@ describe Dude::Dudes::Parked do
       end
     end
 
-    context 'with the row of another silo that has flags' do
+    context 'with the row of another dude that has flags' do
       let(:oak) do
         {
           'id' => 'o1', 'cwd' => '/oak',
@@ -176,7 +176,7 @@ describe Dude::Dudes::Parked do
         }
       end
 
-      it 'keeps the row of the other silo' do
+      it 'keeps the row of the other dude' do
         sut.rename({ 'fig' => 'wren' }, homes, agents)
 
         expect(sut.read['oak']).to eq(oak)

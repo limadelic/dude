@@ -82,7 +82,7 @@ describe Dude::Local::Block do
     context 'when the own local is missing' do
       before { session('pimp') }
 
-      it 'asks the silo to add its row' do
+      it 'asks the dude to add its row' do
         expect(sut.header).to eq(
           'No local for pimp: ask dude to add your row.'
         )

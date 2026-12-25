@@ -34,7 +34,7 @@ describe Dude::Local::Body do
       end
     end
 
-    context 'when the silo has no local' do
+    context 'when the dude has no local' do
       let(:path) { nil }
 
       it 'holds no lines' do

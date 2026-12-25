@@ -57,7 +57,7 @@ describe Dude::Helpers::MoveCommand do
   end
 
   describe '#call' do
-    it 'moves the silo, sets its row, then sorts the new dom' do
+    it 'moves the dude, sets its row, then sorts the new dom' do
       expect { sut.call }
         .to output("moved wren: dom/fig🔴 → dom/plum🎳\n").to_stdout
       expect(calls).to eq(
@@ -65,7 +65,7 @@ describe Dude::Helpers::MoveCommand do
       )
     end
 
-    context 'when the set has two silos' do
+    context 'when the set has two dudes' do
       let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig'),
@@ -73,7 +73,7 @@ describe Dude::Helpers::MoveCommand do
         ]
       end
 
-      it 'moves each silo in the order of the list, then sorts the dom once' do
+      it 'moves each dude in the order of the list, then sorts the dom once' do
         expect { sut.call }.to output(/moved wren.*moved dew/m).to_stdout
         expect(calls).to eq(
           [
@@ -85,7 +85,7 @@ describe Dude::Helpers::MoveCommand do
       end
     end
 
-    context 'when the silo is in the dom already' do
+    context 'when the dude is in the dom already' do
       let(:dudes) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
 
       it 'says so and changes nothing' do
@@ -106,7 +106,7 @@ describe Dude::Helpers::MoveCommand do
     context 'when the dom is a fork of a dom' do
       let(:words) { %w[@ wren mv fig ⑂ feat] }
 
-      it 'moves the silo to the fork' do
+      it 'moves the dude to the fork' do
         expect { sut.call }
           .to output("moved wren: dom/fig🔴 → dom/fig🔴⑂feat\n").to_stdout
         expect(calls).to eq(
@@ -123,7 +123,7 @@ describe Dude::Helpers::MoveCommand do
       let(:words) { %w[@ wren mv dom fig] }
       let(:dudes) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
 
-      it 'moves the silo to the dom' do
+      it 'moves the dude to the dom' do
         expect { sut.call }
           .to output("moved wren: dom/plum🎳 → dom/fig🔴\n").to_stdout
         expect(calls).to eq(
@@ -136,7 +136,7 @@ describe Dude::Helpers::MoveCommand do
       let(:words) { %w[@ wren mv dom fig fork feat] }
       let(:dudes) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
 
-      it 'moves the silo to the fork' do
+      it 'moves the dude to the fork' do
         expect { sut.call }
           .to output("moved wren: dom/plum🎳 → dom/fig🔴⑂feat\n").to_stdout
         expect(calls).to eq(
@@ -149,7 +149,7 @@ describe Dude::Helpers::MoveCommand do
       end
     end
 
-    context 'when the silo is live with no row' do
+    context 'when the dude is live with no row' do
       let(:dudes) { [Dude::Helpers::MoveTarget.new('heron', 'h1', 'fig')] }
 
       it 'moves it and writes no row' do
@@ -159,7 +159,7 @@ describe Dude::Helpers::MoveCommand do
       end
     end
 
-    context 'when the live silo is in the dom already' do
+    context 'when the live dude is in the dom already' do
       let(:dudes) { [Dude::Helpers::MoveTarget.new('heron', 'h1', 'plum')] }
 
       it 'says so and changes nothing' do
@@ -168,7 +168,7 @@ describe Dude::Helpers::MoveCommand do
       end
     end
 
-    context 'when the live silo has no dom' do
+    context 'when the live dude has no dom' do
       let(:dudes) { [Dude::Helpers::MoveTarget.new('heron', 'h1', nil)] }
 
       it 'shows no old label' do

@@ -15,11 +15,11 @@ describe Dude::Dudes::EliArgv do
   end
 
   describe '#call' do
-    it 'is local with the word of the silo and the path' do
+    it 'is local with the word of the dude and the path' do
       expect(sut.call('moth', path)).to eq(['local', 'gig', path])
     end
 
-    context 'when the silo has no word' do
+    context 'when the dude has no word' do
       before { stub(parentage).local_word('moth') { nil } }
 
       it 'is local with the path only' do

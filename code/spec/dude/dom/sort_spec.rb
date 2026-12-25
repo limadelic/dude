@@ -157,7 +157,7 @@ describe Dude::Dom::Sort do
     end
   end
 
-  describe 'don marked in silos.json' do
+  describe 'don marked in the roster' do
     let(:doms) { { 'zoo' => { 'don' => 'el', 'label' => label } } }
 
     before do

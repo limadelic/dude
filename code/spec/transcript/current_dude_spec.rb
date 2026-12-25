@@ -23,13 +23,13 @@ describe Dude::Transcript::CurrentDude do
 
   describe '#call' do
     context 'when session_name matches roster name' do
-      it 'returns silo id for exact match' do
+      it 'returns dude id for exact match' do
         result = sut.call(session_name: 'dude')
 
         expect(result).to eq('uuid-dude')
       end
 
-      it 'returns silo id for dotted name' do
+      it 'returns dude id for dotted name' do
         result = sut.call(session_name: 'dude.kent')
 
         expect(result).to eq('uuid-kent')
@@ -37,7 +37,7 @@ describe Dude::Transcript::CurrentDude do
     end
 
     context 'when customTitle matches roster name' do
-      it 'returns silo id from customTitle' do
+      it 'returns dude id from customTitle' do
         result = sut.call(customTitle: 'code')
 
         expect(result).to eq('uuid-code')
@@ -45,7 +45,7 @@ describe Dude::Transcript::CurrentDude do
     end
 
     context 'when agentName matches roster name' do
-      it 'returns silo id from agentName' do
+      it 'returns dude id from agentName' do
         result = sut.call(agentName: 'dude')
 
         expect(result).to eq('uuid-dude')
@@ -149,7 +149,7 @@ describe Dude::Transcript::CurrentDude do
       end
     end
 
-    context 'when silo_id method returns nil' do
+    context 'when dude_id method returns nil' do
       before do
         stub(registry).dude_id('unknown') { nil }
       end

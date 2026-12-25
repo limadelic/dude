@@ -234,7 +234,7 @@ describe Dude::Dudes::Roster do
     let(:homes) { {} }
     let(:renamed) { JSON.parse(files[path]) }
 
-    it 'keeps the place of each renamed silo' do
+    it 'keeps the place of each renamed dude' do
       sut.rename(names, homes)
       expect(renamed['silos'].keys).to eq(
         ['wren', 'wren ⑂ dew', 'fig', 'oak', 'elm']
@@ -286,7 +286,7 @@ describe Dude::Dudes::Roster do
       expect(renamed.dig('doms', 'plum', 'don')).to eq('oak')
     end
 
-    it 'does not add a parent or home to a silo without one' do
+    it 'does not add a parent or home to a dude without one' do
       sut.rename(names, '/homes/old' => '/homes/new')
       expect(renamed.dig('silos', 'oak')).to eq('id' => 'o1')
     end

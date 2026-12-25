@@ -180,7 +180,7 @@ describe Dude::Dudes::Report do
       expect(sut.call[2]).to eq('ok eli')
     end
 
-    context 'when the silo is a solo' do
+    context 'when the dude is a solo' do
       let(:roster) { { 'nag' => { 'dom' => 'nag', 'type' => 'solo' } } }
       let(:argv) { %W[local gig #{path}] }
 

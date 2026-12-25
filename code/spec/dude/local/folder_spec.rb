@@ -48,10 +48,10 @@ describe Dude::Local::Folder do
       end
     end
 
-    context 'when the local is only in the silo dir' do
+    context 'when the local is only in the dude dir' do
       let(:existing) { ["#{dudes}/bay/CLAUDE.local.md"] }
 
-      it 'takes the silo dir' do
+      it 'takes the dude dir' do
         expect(sut.path).to eq("#{dudes}/bay")
       end
     end
@@ -81,7 +81,7 @@ describe Dude::Local::Folder do
     end
   end
 
-  describe '#path of a silo of a dom with no path' do
+  describe '#path of a dude of a dom with no path' do
     let(:name) { 'pine.oak' }
     let(:roster) do
       {
@@ -176,10 +176,10 @@ describe Dude::Local::Folder do
       end
     end
 
-    context 'when the local is only in the dom silo dir' do
+    context 'when the local is only in the dom dude dir' do
       let(:existing) { ["#{dudes}/moss/CLAUDE.local.md"] }
 
-      it 'takes the dom silo dir' do
+      it 'takes the dom dude dir' do
         expect(sut.path).to eq("#{dudes}/moss")
       end
     end
@@ -198,24 +198,24 @@ describe Dude::Local::Folder do
     end
     let(:doms) { { 'bay' => { 'path' => dom_path } } }
 
-    context 'when the local is in the role silo dir' do
+    context 'when the local is in the role dude dir' do
       let(:existing) { ["#{dudes}/oak/CLAUDE.local.md"] }
 
-      it 'takes the role silo dir' do
+      it 'takes the role dude dir' do
         expect(sut.path).to eq("#{dudes}/oak")
       end
     end
 
-    context 'when the local is in the full name silo dir' do
+    context 'when the local is in the full name dude dir' do
       let(:existing) { ["#{dudes}/bay.oak/CLAUDE.local.md"] }
 
-      it 'takes the full name silo dir' do
+      it 'takes the full name dude dir' do
         expect(sut.path).to eq("#{dudes}/bay.oak")
       end
     end
 
     context 'when no local exists' do
-      it 'takes the role silo dir' do
+      it 'takes the role dude dir' do
         expect(sut.path).to eq("#{dudes}/oak")
       end
     end
@@ -223,7 +223,7 @@ describe Dude::Local::Folder do
     context 'when the local is in the home of the idol' do
       let(:existing) { ['/bob/CLAUDE.local.md'] }
 
-      it 'takes the role silo dir' do
+      it 'takes the role dude dir' do
         expect(sut.path).to eq("#{dudes}/oak")
       end
     end
@@ -255,7 +255,7 @@ describe Dude::Local::Folder do
     end
   end
 
-  describe '#path of a session not in silos.json' do
+  describe '#path of a session not in the roster' do
     let(:name) { 'nobody' }
 
     it 'is nil' do
@@ -263,7 +263,7 @@ describe Dude::Local::Folder do
     end
   end
 
-  describe '#path of a fork whose parent is not in silos.json' do
+  describe '#path of a fork whose parent is not in the roster' do
     let(:name) { 'nobody ⑂ zim' }
 
     it 'is nil' do

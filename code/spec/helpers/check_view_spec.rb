@@ -18,11 +18,11 @@ describe Dude::Helpers::CheckView do
   end
 
   describe '#call' do
-    it 'prints the check of the silo' do
+    it 'prints the check of the dude' do
       expect { sut.call }.to output("ok state: idle pid 4242\n").to_stdout
     end
 
-    context 'when a check of the silo is not ok' do
+    context 'when a check of the dude is not ok' do
       before do
         stub(report).call { ['bad state: no session named fig.finch'] }
         stub(report).ok? { false }

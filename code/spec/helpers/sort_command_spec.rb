@@ -32,12 +32,12 @@ describe Dude::Helpers::SortCommand do
       it_behaves_like 'the usage'
     end
 
-    it 'sorts the dom of the silos once' do
+    it 'sorts the dom of the dudes once' do
       sut.call
       expect(calls).to eq([[:sort, 'fig']])
     end
 
-    context 'when the set has silos of two doms' do
+    context 'when the set has dudes of two doms' do
       let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig'),
@@ -51,7 +51,7 @@ describe Dude::Helpers::SortCommand do
       end
     end
 
-    context 'when a silo has no dom' do
+    context 'when a dude has no dom' do
       let(:dudes) do
         [
           Dude::Helpers::MoveTarget.new('wren', 'w1', nil),
@@ -59,7 +59,7 @@ describe Dude::Helpers::SortCommand do
         ]
       end
 
-      it 'sorts only the dom of the other silo' do
+      it 'sorts only the dom of the other dude' do
         sut.call
         expect(calls).to eq([[:sort, 'fig']])
       end
