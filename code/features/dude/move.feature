@@ -17,7 +17,9 @@ Feature: Move a dude to another dom
 
   Scenario: A dude that is in the dom already does not change
     * > dude wren mv fig
-      | wren is in fig already |
+      """
+      wren is in fig already
+      """
 
   Scenario: An unknown dude fails with its name
     * > dude gecko mv plum
@@ -51,7 +53,11 @@ Feature: Move a dude to another dom
     * > dude wren mv dom gecko
       | unknown dom: gecko |
     * > dude dom fig
-      | wren |
+      """
+      🔴 fig
+        wren
+        wren ⑂ dew
+      """
 
   Scenario: A dude cannot move into a removed dom
     * > dude dom fig rm
@@ -65,6 +71,9 @@ Feature: Move a dude to another dom
       | failed: set too wide |
     * > dude dom fig
       | wren |
+    * > dude dom plum
+      """
+      """
 
     Examples:
       | words                  |
