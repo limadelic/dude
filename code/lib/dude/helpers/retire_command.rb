@@ -1,9 +1,9 @@
 require_relative '../dom/retirement'
 require_relative '../sentence'
-require_relative '../silo/aside'
-require_relative '../silo/park'
-require_relative '../silo/roster'
-require_relative '../silo/start_folder'
+require_relative '../dudes/aside'
+require_relative '../dudes/park'
+require_relative '../dudes/roster'
+require_relative '../dudes/start_folder'
 require_relative 'attempt'
 require_relative 'relaunch'
 require_relative 'selection'
@@ -24,7 +24,7 @@ module Dude
       end
 
       def restore
-        Dude::Silo::Aside.takeover(@registry, @words)
+        Dude::Dudes::Aside.takeover(@registry, @words)
         retired = @registry.retired
         targets = pending(retired, every: true)
         unmark_all(targets, retired)
@@ -45,23 +45,23 @@ module Dude
       end
 
       def park(name, id)
-        Dude::Silo::Park.new(name, id).call
-      rescue Dude::Silo::Claude::Failed => e
-        mark(name, id) unless e.is_a?(Dude::Silo::Claude::Busy)
+        Dude::Dudes::Park.new(name, id).call
+      rescue Dude::Dudes::Claude::Failed => e
+        mark(name, id) unless e.is_a?(Dude::Dudes::Claude::Busy)
         raise
       end
 
       def mark(name, id)
-        Dude::Silo::Roster.new.remove('silos', name, id)
+        Dude::Dudes::Roster.new.remove('silos', name, id)
       end
 
       def unmark(name)
-        Dude::Silo::Roster.new.restore('silos', name)
+        Dude::Dudes::Roster.new.restore('silos', name)
       end
 
       def launch_targets(targets, registry)
         targets.map do |name, id, row|
-          [name, id, Dude::Silo::StartFolder.of(name, row['dom'], registry)]
+          [name, id, Dude::Dudes::StartFolder.of(name, row['dom'], registry)]
         end
       end
 

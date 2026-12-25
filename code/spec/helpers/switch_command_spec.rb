@@ -24,7 +24,7 @@ describe Dude::Helpers::SwitchCommand do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
     stub(registry).doms { doms }
-    stub(Dude::Silo::Park).new do |_name, id|
+    stub(Dude::Dudes::Park).new do |_name, id|
       stopper = Object.new
       stub(stopper).call do |&block|
         block&.call if stopped
@@ -33,9 +33,9 @@ describe Dude::Helpers::SwitchCommand do
       end
       stopper
     end
-    stub(Dude::Silo::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
+    stub(Dude::Dudes::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call { woken }
-    stub(Dude::Silo::Revive).new do |launches|
+    stub(Dude::Dudes::Revive).new do |launches|
       calls << [:revive, launches]
       revival
     end
@@ -110,8 +110,8 @@ describe Dude::Helpers::SwitchCommand do
       let(:caller_id) { 'g1' }
 
       before do
-        stub(Dude::Silo::Park).new('gull', 'g1') { failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no job' }
+        stub(Dude::Dudes::Park).new('gull', 'g1') { failing }
+        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no job' }
       end
 
       it 'prints only the failure and exits 1' do
@@ -132,8 +132,8 @@ describe Dude::Helpers::SwitchCommand do
       end
 
       before do
-        stub(Dude::Silo::Park).new('gull', 'g1') { calls << [:stop, 'g1'] && failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
+        stub(Dude::Dudes::Park).new('gull', 'g1') { calls << [:stop, 'g1'] && failing }
+        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
       end
 
       it 'prints the failure, stops the others and exits 1' do
@@ -198,8 +198,8 @@ describe Dude::Helpers::SwitchCommand do
 
       before do
         stub(registry).roster { {} }
-        stub(Dude::Silo::Wake).new('otter', 's1', nil) { failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no folder' }
+        stub(Dude::Dudes::Wake).new('otter', 's1', nil) { failing }
+        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no folder' }
       end
 
       it 'prints the failure and exits 1' do
@@ -220,8 +220,8 @@ describe Dude::Helpers::SwitchCommand do
       end
 
       before do
-        stub(Dude::Silo::Wake).new('gull', 'g1', '/fixture/plum') { failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
+        stub(Dude::Dudes::Wake).new('gull', 'g1', '/fixture/plum') { failing }
+        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
       end
 
       it 'prints the failure, waits for the others and exits 1' do

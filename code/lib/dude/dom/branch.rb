@@ -1,9 +1,9 @@
-require_relative '../silo/parentage'
+require_relative '../dudes/parentage'
 
 module Dude
   module Dom
     class Branch
-      MARK = Silo::Parentage::MARK
+      MARK = Dudes::Parentage::MARK
 
       def self.parent(name)
         name.split(MARK, 2).first if fork?(name)

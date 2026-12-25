@@ -3,8 +3,8 @@ require_relative '../dom/sort'
 require_relative '../dom/store'
 require_relative '../name'
 require_relative '../sentence'
-require_relative '../silo/rename'
-require_relative '../silo/roster'
+require_relative '../dudes/rename'
+require_relative '../dudes/roster'
 require_relative 'targets'
 require_relative 'usage'
 
@@ -47,7 +47,7 @@ module Dude
         return usage unless Dude::Name.good?(@dom)
 
         dudes = Targets.new(@words, @registry).call
-        Dude::Silo::Rename.new(dudes, @dom, @registry).call
+        Dude::Dudes::Rename.new(dudes, @dom, @registry).call
       end
 
       def target(words)
@@ -68,7 +68,7 @@ module Dude
       def set_row(name)
         return unless @registry.roster.key?(name)
 
-        Dude::Silo::Roster.new.move('silos', name, @dom)
+        Dude::Dudes::Roster.new.move('silos', name, @dom)
       end
 
       def label(dom)

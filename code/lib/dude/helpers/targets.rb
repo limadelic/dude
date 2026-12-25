@@ -1,8 +1,8 @@
 require_relative '../dom/assignment'
 require_relative '../dom/store'
 require_relative '../loops/agents'
-require_relative '../silo/aside'
-require_relative '../silo/parked'
+require_relative '../dudes/aside'
+require_relative '../dudes/parked'
 require_relative 'move_target'
 require_relative 'selection'
 
@@ -16,7 +16,7 @@ module Dude
       end
 
       def call
-        Dude::Silo::Aside.takeover(@registry, @words) if @takeover
+        Dude::Dudes::Aside.takeover(@registry, @words) if @takeover
         names = Selection.new(@words, @registry).all_names
         names.each { |name| refuse_many(name) }
         mine, others = names.map { |name| target(name) }
@@ -57,7 +57,7 @@ module Dude
       end
 
       def parked(name)
-        row = Dude::Silo::Parked.new.read.fetch(name)
+        row = Dude::Dudes::Parked.new.read.fetch(name)
         MoveTarget.new(name, row['id'], nil)
       end
 

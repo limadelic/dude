@@ -1,4 +1,4 @@
-require_relative '../silo/parentage'
+require_relative '../dudes/parentage'
 require_relative '../transcript/dude_registry'
 require_relative '../dom/don_name'
 require_relative '../homes'
@@ -27,7 +27,7 @@ module Dude
       private
 
       def owner
-        Dude::Silo::Parentage.new(roster).parent(@name) || @name
+        Dude::Dudes::Parentage.new(roster).parent(@name) || @name
       end
 
       def exist?(dir)

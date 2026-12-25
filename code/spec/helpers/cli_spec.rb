@@ -148,7 +148,7 @@ describe Dude::Helpers::Cli do
 
   describe 'a command word that is no name' do
     it 'asks claude for no names' do
-      dont_allow(Dude::Silo::Known).new
+      dont_allow(Dude::Dudes::Known).new
       cli = described_class
       [%w[status_line], %w[alley-pr], %w[help]].each do |words|
         args = [words, Dude::Helpers.registry, cli.commands.keys, cli.typed]
@@ -168,7 +168,7 @@ describe Dude::Helpers::Cli do
       stub(registry).removed_rows { {} }
       stub(registry).known { [] }
       stub(registry).removed { [] }
-      stub(Dude::Silo::List).new { dude_list }
+      stub(Dude::Dudes::List).new { dude_list }
       stub(dude_list).call { 'alpha' }
     end
 

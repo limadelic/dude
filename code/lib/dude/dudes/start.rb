@@ -1,0 +1,53 @@
+require 'json'
+require 'shellwords'
+require_relative 'claude'
+require_relative 'job_id'
+require_relative '../bin'
+
+module Dude
+  module Dudes
+    class Start
+      Failed = Claude::Failed
+
+      PROMPT = 'Say your name and your job in one line.'
+      FILES = %w[CLAUDE.md CLAUDE.local.md].freeze
+
+      def initialize(name, folder, home)
+        @name = name
+        @folder = folder
+        @home = home
+      end
+
+      def call
+        session(JobId.launch(*command, chdir: @folder))
+      end
+
+      private
+
+      def command
+        [
+          '--bg', '--name', @name, '--settings', settings,
+          '--dangerously-skip-permissions', PROMPT
+        ]
+      end
+
+      def settings
+        hooks = FILES.map { |file| hook(File.join(@home, file)) }
+        JSON.generate('hooks' => { 'SessionStart' => [{ 'hooks' => hooks }] })
+      end
+
+      def hook(path)
+        command = Shellwords.join([Bin.path, 'home_file', path])
+        { 'type' => 'command', 'command' => command }
+      end
+
+      def session(job)
+        JSON.load_file(state(job))['sessionId']
+      rescue Errno::ENOENT
+        raise Failed, "no state for job #{job}"
+      end
+
+      def state(job) = File.join(Dir.home, '.claude', 'jobs', job, 'state.json')
+    end
+  end
+end

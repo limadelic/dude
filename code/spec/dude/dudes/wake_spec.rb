@@ -1,0 +1,226 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/dudes/wake'
+require_relative '../../../lib/dude/dudes/transcript_file'
+
+describe Dude::Dudes::Wake do
+  include RR::DSL
+
+  let(:sut) { described_class.new(name, session, folder, parked) }
+  let(:name) { 'robin' }
+  let(:parked) { Dude::Dudes::Parked.new('/fixture/off.json') }
+  let(:session) { '1f23195b-1111-4222-8333-444455556666' }
+  let(:folder) { '/fixture/dom/fig' }
+  let(:job) { '1a2b3c4d' }
+  let(:cwd) { '/fixture/dom/robin' }
+  let(:row) do
+    { 'name' => 'robin', 'sessionId' => session, 'id' => job, 'cwd' => cwd }
+  end
+  let(:live) { [] }
+  let(:all) { [] }
+  let(:unset) do
+    {
+      'ANTHROPIC_MODEL' => nil,
+      'CLAUDE_CODE_SUBAGENT_MODEL' => nil
+    }
+  end
+  let(:ok) { true }
+  let(:status) { Object.new }
+  let(:out) { "backgrounded · #{job} · robin\n" }
+  let(:gone) { [] }
+  let(:transcript) { Object.new }
+  let(:transcript_ok) { true }
+
+  before do
+    stub(Dir).exist? { |path| !gone.include?(path) }
+    stub(Dude::Dudes::TranscriptFile).new(session) { transcript }
+    stub(transcript).exist? { transcript_ok }
+    stub(Open3).capture2('claude', 'agents', '--json') do
+      [JSON.generate(live), status]
+    end
+    stub(Open3).capture2('claude', 'agents', '--all', '--json') do
+      [JSON.generate(all), status]
+    end
+    stub(Open3).capture2e(unset, 'claude', 'respawn', job, chdir: cwd) do
+      [out, status]
+    end
+    stub(Open3).capture2e(
+      unset, 'claude', '--bg', '--resume', session, chdir: folder
+    ) { [out, status] }
+    stub(status).success? { ok }
+  end
+
+  context 'when the session is live' do
+    let(:live) { [row] }
+
+    it 'does nothing' do
+      dont_allow(Open3).capture2e
+      sut.call
+    end
+  end
+
+  context 'when the session is live and has a parked row' do
+    let(:live) { [row] }
+
+    it 'forgets the parked row and returns false' do
+      mock(parked).forget('robin')
+      expect(sut.call).to be false
+    end
+  end
+
+  context 'when the session is live and its parked row has keys' do
+    let(:live) { [row] }
+    let(:keep) { Object.new }
+    let(:parked_row) { { 'id' => '5e6f7a8b', 'color' => 'green' } }
+
+    before do
+      stub(Dir).home { '/fixture' }
+      stub(parked).read { { 'robin' => parked_row } }
+      stub(keep).restore
+    end
+
+    it 'restores the keys into the live job, then forgets the row' do
+      mock(Dude::Dudes::JobKeep)
+        .new('/fixture/.claude/jobs/1a2b3c4d/state.json') { keep }
+      mock(keep).restore(parked_row)
+      mock(parked).forget('robin')
+      expect(sut.call).to be false
+    end
+  end
+
+  context 'when the session is not live and has no folder' do
+    let(:folder) { nil }
+
+    it 'raises that there is no folder and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Dudes::Claude::Failed, 'no folder')
+    end
+  end
+
+  context 'when the folder is gone' do
+    let(:gone) { [folder] }
+
+    it 'raises that the folder is gone and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Dudes::Claude::Failed, "no folder #{folder}")
+    end
+  end
+
+  context 'when the session has no transcript' do
+    let(:transcript_ok) { false }
+
+    it 'raises that there is no transcript and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Dudes::Claude::Failed, "no transcript #{session}")
+    end
+  end
+
+  context 'when the job folder of a stopped session is gone' do
+    let(:all) { [row] }
+    let(:gone) { [cwd] }
+
+    it 'raises that the job folder is gone and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }
+        .to raise_error(Dude::Dudes::Claude::Failed, "no folder #{cwd}")
+    end
+  end
+
+  context 'when a stopped session with a job has no transcript' do
+    let(:all) { [row] }
+    let(:transcript_ok) { false }
+
+    it 'respawns it anyway' do
+      mock(Open3).capture2e(unset, 'claude', 'respawn', job, chdir: cwd) do
+        [out, status]
+      end
+      sut.call
+    end
+  end
+
+  context 'when the folder starts with a tilde' do
+    let(:folder) { '~/plum' }
+
+    it 'resumes the session in the expanded folder' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session,
+        chdir: File.expand_path('~/plum')
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the session is stopped with a job' do
+    let(:all) { [row] }
+
+    it 'respawns the job in its own folder and returns the job id' do
+      mock(Open3).capture2e(unset, 'claude', 'respawn', job, chdir: cwd) do
+        [out, status]
+      end
+      expect(sut.call).to eq(job)
+    end
+  end
+
+  context 'when the session is not live and resumes' do
+    it 'returns the job id that claude printed' do
+      expect(sut.call).to eq(job)
+    end
+  end
+
+  context 'when claude prints no job id on resume' do
+    let(:out) { "no job\n" }
+
+    it 'raises that claude gave no job id' do
+      expect { sut.call }
+        .to raise_error(Dude::Dudes::Claude::Failed, 'claude gave no job id')
+    end
+  end
+
+  context 'when two stopped jobs share the name' do
+    let(:all) do
+      [
+        { 'name' => name, 'id' => 'aaaa1111', 'sessionId' => 'aaaa1111-x' },
+        { 'name' => name, 'id' => 'bbbb2222', 'sessionId' => 'bbbb2222-x' }
+      ]
+    end
+
+    it 'raises the ids of both and runs nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }.to raise_error(
+        Dude::Dudes::Claude::Failed, '2 sessions: aaaa1111, bbbb2222'
+      )
+    end
+  end
+
+  context 'when the stopped session has no job' do
+    let(:all) { [row.except('id')] }
+
+    it 'resumes the session in the folder' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session, chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the session is not known' do
+    it 'resumes the session in the folder' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session, chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when claude fails' do
+    let(:ok) { false }
+    let(:out) { "starting\nno room ⑂🦦\n" }
+
+    it 'raises the last line that claude printed' do
+      expect { sut.call }
+        .to raise_error(Dude::Dudes::Claude::Failed, 'no room ⑂🦦')
+    end
+  end
+end

@@ -1,5 +1,5 @@
 require_relative '../helpers/attempt'
-require_relative '../silo/message'
+require_relative '../dudes/message'
 
 module Dude
   module Loops
@@ -25,7 +25,7 @@ module Dude
       end
 
       def message(row)
-        Dude::Silo::Message.new(row[0], "run CronDelete with id #{row[3]}")
+        Dude::Dudes::Message.new(row[0], "run CronDelete with id #{row[3]}")
       end
     end
   end

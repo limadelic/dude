@@ -24,7 +24,7 @@ describe Dude::Dom::Creation do
     stub(retired).doms { doms }
     stub(FileUtils).mkdir_p(dir)
     stub(File).symlink
-    stub(Dude::Silo::Roster).new { writer }
+    stub(Dude::Dudes::Roster).new { writer }
     stub(writer).add
   end
 

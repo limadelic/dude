@@ -1,6 +1,6 @@
 require 'json'
 require 'open3'
-require_relative '../silo/claude/missing'
+require_relative '../dudes/claude/missing'
 
 module Dude
   module Loops
@@ -9,7 +9,7 @@ module Dude
         out = capture(*flags)
         JSON.parse(out)
       rescue JSON::ParserError
-        raise Silo::Claude::Missing, line(out)
+        raise Dudes::Claude::Missing, line(out)
       end
 
       private
@@ -17,7 +17,7 @@ module Dude
       def capture(*flags)
         Open3.capture2('claude', 'agents', *flags, '--json').first
       rescue Errno::ENOENT
-        raise Silo::Claude::Missing
+        raise Dudes::Claude::Missing
       end
 
       def line(out)

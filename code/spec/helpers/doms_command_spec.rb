@@ -14,7 +14,7 @@ describe Dude::Helpers::DomsCommand do
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
-    stub(Dude::Silo::List).new { dudes }
+    stub(Dude::Dudes::List).new { dudes }
     stub(Dude::Dom::List).new(store, dudes, anything) { list }
     stub(list).call { '🔴 fig 3' }
   end

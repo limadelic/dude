@@ -1,8 +1,8 @@
 require_relative '../default_name'
 require_relative '../name'
 require_relative '../sentence'
-require_relative '../silo/paint'
-require_relative '../silo/session_colors'
+require_relative '../dudes/paint'
+require_relative '../dudes/session_colors'
 require_relative 'attempt'
 require_relative 'selection'
 require_relative 'targets'
@@ -13,7 +13,7 @@ module Dude
     class ColorCommand
       include Usage
 
-      SHAPES = [[Dude::Silo::Paint::COLOR], []]
+      SHAPES = [[Dude::Dudes::Paint::COLOR], []]
 
       def initialize(words, registry)
         @words = words
@@ -41,7 +41,7 @@ module Dude
           Dude::DefaultName::TARGET, @registry, takeover: false
         ).call.first
         abort "no dude named #{Dude::Name::DEFAULT}" unless dude
-        job = Dude::Silo::Paint.job_of(dude.id)
+        job = Dude::Dudes::Paint.job_of(dude.id)
         abort "failed: no session: #{dude.name}" unless job
 
         show(job, dude.id)
@@ -65,19 +65,19 @@ module Dude
 
       def own
         id = ENV['CLAUDE_CODE_SESSION_ID']
-        job = Dude::Silo::Paint.job_of(id)
+        job = Dude::Dudes::Paint.job_of(id)
         abort 'failed: no session' unless job
 
-        @color ? Dude::Silo::Paint.new(id, @color).call : show(job, id)
+        @color ? Dude::Dudes::Paint.new(id, @color).call : show(job, id)
       end
 
       def show(job, id)
         name = job[:color] || 'default'
-        puts Dude::Silo::SessionColors.new([job]).paint(name, id)
+        puts Dude::Dudes::SessionColors.new([job]).paint(name, id)
       end
 
       def paint(dude)
-        painted = dude.id && Dude::Silo::Paint.new(dude.id, @color).call
+        painted = dude.id && Dude::Dudes::Paint.new(dude.id, @color).call
         Attempt.found(dude.name, painted)
       end
     end

@@ -37,7 +37,7 @@ describe Dude::Helpers::MoveCommand do
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).open!
     stub(store).known? { |name| doms.key?(name) }
-    stub(Dude::Silo::Roster).new { writer }
+    stub(Dude::Dudes::Roster).new { writer }
     stub(writer).move { |_, name, dom| calls << [:roster, name, dom] }
     stub(Dude::Dom::Move).new { |dom, name| calls << [:move, name, dom] && mover }
     stub(mover).call
@@ -182,7 +182,7 @@ describe Dude::Helpers::MoveCommand do
       let(:renamer) { Object.new }
 
       before do
-        stub(Dude::Silo::Rename).new(dudes, 'ferret', registry) { renamer }
+        stub(Dude::Dudes::Rename).new(dudes, 'ferret', registry) { renamer }
         stub(renamer).call { calls << :rename }
       end
 
@@ -204,7 +204,7 @@ describe Dude::Helpers::MoveCommand do
       end
 
       it 'renames nothing' do
-        dont_allow(Dude::Silo::Rename).new
+        dont_allow(Dude::Dudes::Rename).new
         expect { expect { sut.call }.to raise_error(SystemExit) }
           .to output.to_stderr
       end
@@ -216,7 +216,7 @@ describe Dude::Helpers::MoveCommand do
       before { stub(store).open!('') { abort 'unknown dom: ' } }
 
       it 'renames nothing' do
-        dont_allow(Dude::Silo::Rename).new
+        dont_allow(Dude::Dudes::Rename).new
         expect { expect { sut.call }.to raise_error(SystemExit) }
           .to output.to_stderr
       end

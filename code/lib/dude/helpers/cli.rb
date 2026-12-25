@@ -1,7 +1,7 @@
 require 'thor'
 require 'json'
 require_relative '../dom/list'
-require_relative '../silo/list'
+require_relative '../dudes/list'
 require_relative '../sentence'
 require_relative 'recap_command'
 require_relative 'minion_command'
@@ -14,7 +14,7 @@ require_relative '../helpers'
 require_relative '../bar'
 require_relative '../hooks'
 require_relative '../local_file'
-require_relative '../silo/home_file'
+require_relative '../dudes/home_file'
 
 module Dude
   module Helpers
@@ -35,7 +35,7 @@ module Dude
       end
 
       desc "home_file PATH", "Print a home file for the hook", hide: true
-      def home_file(path) = Dude::Silo::HomeFile.new(path).call
+      def home_file(path) = Dude::Dudes::HomeFile.new(path).call
       desc "pomo", "Render pomo timer"
       def pomo
         require_relative '../pomo/pomo'

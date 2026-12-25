@@ -36,14 +36,14 @@ describe Dude::Helpers::RetireCommand do
     stub(registry).removed_rows { {} }
     stub(retired).roster { roster }
     stub(retired).doms { doms }
-    stub(Dude::Silo::Roster).new { writer }
+    stub(Dude::Dudes::Roster).new { writer }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [] }
     stub(writer).remove { |_, name| calls << [:mark, name] }
     stub(writer).restore { |_, name| calls << [:mark, name] }
-    stub(Dude::Silo::Park).new { |name, id| calls << [:park, id] && park }
+    stub(Dude::Dudes::Park).new { |name, id| calls << [:park, id] && park }
     stub(park).call { true }
-    stub(Dude::Silo::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
+    stub(Dude::Dudes::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call
   end
 
@@ -54,7 +54,7 @@ describe Dude::Helpers::RetireCommand do
     end
 
     it 'sets aside only the removed dudes that the words name' do
-      mock(Dude::Silo::Aside).takeover(registry, words)
+      mock(Dude::Dudes::Aside).takeover(registry, words)
       sut.remove
     end
 
@@ -102,8 +102,8 @@ describe Dude::Helpers::RetireCommand do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Silo::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no job' }
+        stub(Dude::Dudes::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
+        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no job' }
       end
 
       it 'marks the silo, names it as failed, and goes on' do
@@ -134,8 +134,8 @@ describe Dude::Helpers::RetireCommand do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Silo::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
+        stub(Dude::Dudes::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
+        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
         mock(writer).remove('silos', 'otter', 'o1') do
           calls << [:mark, 'otter']
         end
@@ -235,7 +235,7 @@ describe Dude::Helpers::RetireCommand do
       end
 
       it 'sets aside only the removed dudes that the words name' do
-        mock(Dude::Silo::Aside).takeover(registry, words)
+        mock(Dude::Dudes::Aside).takeover(registry, words)
         expect { sut.restore }.to output("back: otter\n").to_stdout
       end
     end
@@ -259,7 +259,7 @@ describe Dude::Helpers::RetireCommand do
       let(:wake) { Object.new }
 
       before do
-        stub(Dude::Silo::Wake).new('otter', 'o1', '/fixture/plum') { wake }
+        stub(Dude::Dudes::Wake).new('otter', 'o1', '/fixture/plum') { wake }
         mock(wake).call { false }
       end
 
@@ -273,7 +273,7 @@ describe Dude::Helpers::RetireCommand do
 
       before do
         stub(wake).call { 'j1' }
-        stub(Dude::Silo::Revive).new { |launches| calls << [:revive, launches] && revival }
+        stub(Dude::Dudes::Revive).new { |launches| calls << [:revive, launches] && revival }
         stub(revival).call { {} }
       end
 
@@ -288,7 +288,7 @@ describe Dude::Helpers::RetireCommand do
 
       before do
         stub(wake).call { 'j1' }
-        stub(Dude::Silo::Revive).new { |launches| calls << [:revive, launches] && revival }
+        stub(Dude::Dudes::Revive).new { |launches| calls << [:revive, launches] && revival }
         stub(revival).call { { 'otter' => 'no job' } }
       end
 
@@ -316,8 +316,8 @@ describe Dude::Helpers::RetireCommand do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Silo::Wake).new('otter', 'o1', '/fixture/plum') { failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
+        stub(Dude::Dudes::Wake).new('otter', 'o1', '/fixture/plum') { failing }
+        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
       end
 
       it 'prints the failure, keeps the mark off, and exits 1' do

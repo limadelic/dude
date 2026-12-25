@@ -1,0 +1,44 @@
+require 'open3'
+require_relative 'claude/failed'
+require_relative 'claude/busy'
+require_relative 'claude/missing'
+require_relative 'claude/ask'
+
+module Dude
+  module Dudes
+    class Claude
+      UNSET = { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
+
+      def self.run(*arguments, chdir: '.')
+        check_folder(chdir)
+        out, status = Open3.capture2e(UNSET, 'claude', *arguments, chdir: chdir)
+        result(out, status)
+      rescue Errno::ENOENT
+        raise Missing
+      end
+
+      def self.start(*arguments, chdir: '.')
+        run(*arguments, chdir: chdir)
+      rescue Failed => e
+        raise unless refused?(e) && Ask.terminal?
+
+        Ask.new(arguments, chdir, e.message).call
+      end
+
+      def self.refused?(error) = error.message.include?('not trusted')
+
+      def self.result(out, status)
+        out.force_encoding(Encoding::UTF_8)
+        status.success? ? out : raise(Failed, last_line(out))
+      end
+
+      def self.check_folder(chdir)
+        raise Failed, "no folder #{chdir}" if chdir && !Dir.exist?(chdir)
+      end
+
+      def self.last_line(out)
+        out.lines.map(&:strip).reject(&:empty?).last.to_s
+      end
+    end
+  end
+end

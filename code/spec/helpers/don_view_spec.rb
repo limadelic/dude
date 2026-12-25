@@ -14,7 +14,7 @@ describe Dude::Helpers::DonView do
   before do
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).verify!('alpha')
-    stub(Dude::Silo::List).new { dude_list }
+    stub(Dude::Dudes::List).new { dude_list }
     stub(dude_list).dons('alpha') { 'sancho' }
   end
 

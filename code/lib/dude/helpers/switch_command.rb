@@ -1,6 +1,6 @@
 require_relative '../sentence'
-require_relative '../silo/park'
-require_relative '../silo/start_folder'
+require_relative '../dudes/park'
+require_relative '../dudes/start_folder'
 require_relative 'attempt'
 require_relative 'relaunch'
 require_relative 'targets'
@@ -48,7 +48,7 @@ module Dude
       end
 
       def park(dude)
-        Dude::Silo::Park.new(dude.name, dude.id).call do
+        Dude::Dudes::Park.new(dude.name, dude.id).call do
           announce(dude) if caller?(dude)
         end
       end
@@ -70,7 +70,7 @@ module Dude
       def caller?(dude) = dude.id == ENV['CLAUDE_CODE_SESSION_ID']
 
       def folder(dude)
-        Dude::Silo::StartFolder.of(dude.name, dude.dom, @registry)
+        Dude::Dudes::StartFolder.of(dude.name, dude.dom, @registry)
       end
     end
   end

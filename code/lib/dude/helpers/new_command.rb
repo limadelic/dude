@@ -4,10 +4,10 @@ require_relative '../sentence'
 require_relative '../dom/creation'
 require_relative '../dom/fork_creation'
 require_relative '../dom/store'
-require_relative '../silo/creation'
-require_relative '../silo/paint'
-require_relative '../silo/parentage'
-require_relative '../silo/roster'
+require_relative '../dudes/creation'
+require_relative '../dudes/paint'
+require_relative '../dudes/parentage'
+require_relative '../dudes/roster'
 require_relative 'caller_local'
 require_relative 'selection'
 require_relative 'targets'
@@ -21,7 +21,7 @@ module Dude
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
       NAME = Dude::Name::SINGLE
-      COLORED = ['color', Dude::Silo::Paint::COLOR]
+      COLORED = ['color', Dude::Dudes::Paint::COLOR]
       SHAPES = [
         ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name],
         [NAME], COLORED, []
@@ -76,13 +76,13 @@ module Dude
 
       def targets = Targets.new(@words, @registry).call
 
-      def parentage = @parentage ||= Dude::Silo::Parentage.new(@registry.roster)
+      def parentage = @parentage ||= Dude::Dudes::Parentage.new(@registry.roster)
 
       def fork(dude)
         return refuse(dude) if parentage.fork?(dude.name)
 
         name = "#{dude.name} ⑂ #{suffix}"
-        Dude::Silo::Roster.new.add('silos', name, row(dude, name))
+        Dude::Dudes::Roster.new.add('silos', name, row(dude, name))
         puts "made: #{name}"
         true
       end
@@ -102,11 +102,11 @@ module Dude
 
       def free? = bare_name? && dom_name.nil?
 
-      def free_dude = Dude::Silo::Creation.new(name, nil, @registry, color).call
+      def free_dude = Dudes::Creation.new(name, nil, @registry, color).call
 
       def solo_dude
         store.open!(dom_name)
-        Dude::Silo::Creation.new(name, dom, @registry, color).call
+        Dude::Dudes::Creation.new(name, dom, @registry, color).call
       end
 
       def solo?

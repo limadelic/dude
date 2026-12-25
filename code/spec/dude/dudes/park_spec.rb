@@ -1,0 +1,291 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/dudes/park'
+require 'fileutils'
+
+describe Dude::Dudes::Park do
+  include RR::DSL
+
+  let(:sut) { described_class.new('robin', session, parked) }
+  let(:parked) { Dude::Dudes::Parked.new(path) }
+  let(:path) { '/fixture/.claude/dude/off.json' }
+  let(:session) { '1f23195b-1111-4222-8333-444455556666' }
+  let(:job) { '1a2b3c4d' }
+  let(:cwd) { '/fixture/dom/robin' }
+  let(:state) { 'idle' }
+  let(:live) do
+    [
+      {
+        'name' => 'robin', 'sessionId' => session, 'id' => job,
+        'cwd' => cwd, 'state' => state, 'status' => state
+      }
+    ]
+  end
+  let(:row) do
+    { 'name' => 'robin', 'sessionId' => session, 'id' => job, 'cwd' => cwd }
+  end
+  let(:all) { live }
+  let(:unset) do
+    {
+      'ANTHROPIC_MODEL' => nil,
+      'CLAUDE_CODE_SUBAGENT_MODEL' => nil
+    }
+  end
+  let(:status) { Object.new }
+  let(:out) { "done\n" }
+  let(:files) { {} }
+  let(:calls) { [] }
+
+  before do
+    stub(File).exist?(path) { files.key?(path) }
+    stub(JSON).load_file(path) { JSON.parse(files.fetch(path)) }
+    stub(FileUtils).mkdir_p
+    stub(File).write { |file, content| files[file] = content }
+    stub(File).rename { |from, to| files[to] = files.delete(from) }
+    stub(Open3).capture2('claude', 'agents', '--json') do
+      [JSON.generate(live), status]
+    end
+    stub(Open3).capture2('claude', 'agents', '--all', '--json') do
+      [JSON.generate(all), status]
+    end
+    stub(Open3).capture2e(unset, 'claude', 'stop', job, chdir: '.') do
+      calls << [:stop, files.key?(path)]
+      [out, status]
+    end
+    stub(Open3).capture2e(unset, 'claude', 'rm', job, chdir: '.') do
+      calls << [:rm]
+      [out, status]
+    end
+    stub(status).success? { true }
+    stub(Dude::Dudes::Scratch).new(job) { scratch }
+    stub(scratch).park
+    stub(Dude::Job::Find).new('sessionId', session) { finder }
+    stub(finder).call { found }
+    stub(Dude::Job::Find).new('resumeSessionId', session) { resume_finder }
+    stub(resume_finder).call { resumed }
+    stub(JSON).load_file(state_path) { state_file }
+    stub(File).exist?(order_path) { orders.key?(order_path) }
+    stub(File).read(order_path) { orders.fetch(order_path) }
+  end
+
+  let(:orders) { {} }
+  let(:order_path) { '/fixture/.claude/jobs/1a2b3c4d/order' }
+
+  let(:scratch) { Object.new }
+  let(:finder) { Object.new }
+  let(:found) { nil }
+  let(:resume_finder) { Object.new }
+  let(:resumed) { nil }
+  let(:state_path) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
+  let(:state_file) { { 'respawnFlags' => respawn } }
+  let(:respawn) do
+    [
+      '--name', 'robin', '--add-dir', cwd, '--settings', '{"env":{}}',
+      '--model', 'opus', '--dangerously-skip-permissions'
+    ]
+  end
+
+  context 'when the job has respawn flags' do
+    let(:found) { state_path }
+
+    it 'saves the flags without the name' do
+      sut.call
+      expect(parked.read).to eq(
+        'robin' => {
+          'id' => session, 'cwd' => cwd, 'job' => job,
+          'flags' => [
+            '--add-dir', cwd, '--settings', '{"env":{}}',
+            '--model', 'opus', '--dangerously-skip-permissions'
+          ]
+        }
+      )
+    end
+  end
+
+  context 'when the job is found by its resume session id' do
+    let(:resumed) { state_path }
+
+    it 'saves the flags of that job' do
+      sut.call
+      expect(parked.read).to eq(
+        'robin' => {
+          'id' => session, 'cwd' => cwd, 'job' => job,
+          'flags' => [
+            '--add-dir', cwd, '--settings', '{"env":{}}',
+            '--model', 'opus', '--dangerously-skip-permissions'
+          ]
+        }
+      )
+    end
+  end
+
+  context 'when the job has a color, a label, an origin and an order' do
+    let(:found) { state_path }
+    let(:state_file) do
+      {
+        'color' => 'green', 'cwd' => '/made/label',
+        'originCwd' => '/made/origin', 'respawnFlags' => []
+      }
+    end
+
+    before { orders[order_path] = '6' }
+
+    it 'saves them in the row, the label apart from the folder' do
+      sut.call
+      expect(parked.read).to eq(
+        'robin' => {
+          'id' => session, 'cwd' => cwd, 'job' => job, 'flags' => [],
+          'color' => 'green', 'label' => '/made/label',
+          'originCwd' => '/made/origin', 'order' => '6'
+        }
+      )
+    end
+  end
+
+  context 'when the job has no state.json' do
+    it 'keeps the row without flags' do
+      sut.call
+      expect(parked.read).to eq(
+        'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
+      )
+    end
+  end
+
+  context 'when the state.json has no respawnFlags' do
+    let(:found) { state_path }
+    let(:state_file) { {} }
+
+    it 'keeps the row without flags' do
+      sut.call
+      expect(parked.read).to eq(
+        'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
+      )
+    end
+  end
+
+  it 'saves the row, then stops the session, then removes it' do
+    sut.call
+    expect(calls).to eq([[:stop, true], [:rm]])
+  end
+
+  it 'keeps the row of the session in the parked file' do
+    sut.call
+    expect(parked.read).to eq(
+      'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
+    )
+  end
+
+  it 'moves the tmp folder after it stops and before it removes' do
+    stub(scratch).park { calls << [:move] }
+    sut.call
+    expect(calls).to eq([[:stop, true], [:move], [:rm]])
+  end
+
+  it 'raises when the move fails, and removes nothing' do
+    stub(scratch).park { raise Errno::EACCES, 'off' }
+    expect { sut.call }
+      .to raise_error(Dude::Dudes::Claude::Failed, /Permission denied/)
+    expect(calls).to eq([[:stop, true]])
+  end
+
+  it 'yields before it saves and stops' do
+    sut.call { calls << [:yield] }
+    expect(calls.first).to eq([:yield])
+  end
+
+  context 'when the silo is busy' do
+    let(:state) { 'busy' }
+
+    it 'raises that it is busy, and neither saves nor stops nor removes' do
+      expect { sut.call }
+        .to raise_error(Dude::Dudes::Claude::Busy, 'busy')
+      expect(calls).to be_empty
+      expect(files).to be_empty
+    end
+
+    it 'raises before it yields' do
+      expect { sut.call { calls << [:yield] } }
+        .to raise_error(Dude::Dudes::Claude::Busy, 'busy')
+      expect(calls).to be_empty
+    end
+  end
+
+  context 'when the job has a sub that still runs' do
+    let(:found) { state_path }
+    let(:state_file) { { 'inFlight' => { 'kinds' => ['local_agent'] } } }
+
+    it 'raises that it is busy and stops nothing' do
+      expect { sut.call }
+        .to raise_error(Dude::Dudes::Claude::Busy, 'busy')
+      expect(calls).to be_empty
+    end
+  end
+
+  context 'when the job has only other kinds in flight' do
+    let(:found) { state_path }
+    let(:state_file) do
+      { 'inFlight' => { 'kinds' => %w[session_cron local_bash] } }
+    end
+
+    it 'stops it, then removes it' do
+      expect(sut.call).to be(true)
+      expect(calls).to eq([[:stop, true], [:rm]])
+    end
+  end
+
+  context 'when the session is stopped' do
+    let(:live) { [] }
+    let(:all) { [row.merge('state' => 'stopped')] }
+
+    it 'saves the row and removes the job, without stopping it' do
+      expect(sut.call).to be(true)
+      expect(calls).to eq([[:rm]])
+      expect(parked.read).to eq(
+        'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
+      )
+    end
+  end
+
+  context 'when the live session is done' do
+    let(:state) { 'done' }
+
+    it 'stops it, then removes it' do
+      expect(sut.call).to be(true)
+      expect(calls).to eq([[:stop, true], [:rm]])
+    end
+  end
+
+  context 'when the session is idle but not live' do
+    let(:live) { [] }
+    let(:all) { [row.merge('state' => 'idle')] }
+
+    it 'does nothing' do
+      dont_allow(Open3).capture2e
+      expect(sut.call).to be_nil
+    end
+  end
+
+  context 'when the session is not live' do
+    let(:live) { [] }
+
+    it 'does nothing' do
+      dont_allow(Open3).capture2e
+      expect(sut.call).to be_nil
+    end
+  end
+
+  context 'when the live session has no job' do
+    let(:live) { [{ 'name' => 'robin', 'sessionId' => session, 'cwd' => cwd }] }
+
+    it 'raises that it has no job and saves nothing' do
+      dont_allow(Open3).capture2e
+      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, 'no job')
+      expect(files).to be_empty
+    end
+
+    it 'raises before it yields' do
+      expect { sut.call { calls << [:yield] } }
+        .to raise_error(Dude::Dudes::Claude::Failed, 'no job')
+      expect(calls).to be_empty
+    end
+  end
+end

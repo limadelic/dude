@@ -1,6 +1,6 @@
 require_relative 'name'
 require_relative 'sentence'
-require_relative 'silo/paint'
+require_relative 'dudes/paint'
 
 module Dude
   module DefaultName
@@ -38,7 +38,7 @@ module Dude
 
     def self.color_pick?(args)
       args.size == 2 && args.first == 'color' &&
-        Silo::Paint::COLOR.match?(args[1])
+        Dudes::Paint::COLOR.match?(args[1])
     end
 
     def self.shell? = ENV['CLAUDE_CODE_SESSION_ID'].nil?

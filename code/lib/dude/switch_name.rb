@@ -3,9 +3,9 @@ require_relative 'sentence'
 require_relative 'at_name'
 require_relative 'leading_name'
 require_relative 'group_name'
-require_relative 'silo/aside'
-require_relative 'silo/known'
-require_relative 'silo/paint'
+require_relative 'dudes/aside'
+require_relative 'dudes/known'
+require_relative 'dudes/paint'
 
 module Dude
   class SwitchName
@@ -13,7 +13,7 @@ module Dude
     REMOVED = '-rm'
 
     def self.rewrite(args, registry, commands, typed = commands)
-      pool = -> { Silo::Known.pool(registry) + registry.removed }
+      pool = -> { Dudes::Known.pool(registry) + registry.removed }
       leads = LeadingName.new(args, typed, pool).call
       new(leads, registry, commands).call
     end
@@ -50,7 +50,7 @@ module Dude
 
     def named_args(group, word, rest)
       name = GroupName.new(
-        word == REMOVED ? Silo::Aside.names(@registry) : pool
+        word == REMOVED ? Dudes::Aside.names(@registry) : pool
       ).named(@at.strip(group), marked: @at.marked?(group))
       return [Sentence::NAMED, *name.split(' '), word, *rest] if name
       return %w[usage] if group.size > 1 && @at.marked?(group)
@@ -58,7 +58,7 @@ module Dude
       @args
     end
 
-    def pool = @pool ||= Silo::Known.new(@registry).pool + @registry.removed
+    def pool = @pool ||= Dudes::Known.new(@registry).pool + @registry.removed
 
     def command?
       word = @words.first
@@ -104,7 +104,7 @@ module Dude
       [[after.first], 'color', after.drop(1)]
     end
 
-    def colour?(word) = word.match?(Dude::Silo::Paint::COLOR)
+    def colour?(word) = word.match?(Dude::Dudes::Paint::COLOR)
 
     def mv_at(before, after)
       before.empty? ? front_mv(after) : mv_group(before, after)

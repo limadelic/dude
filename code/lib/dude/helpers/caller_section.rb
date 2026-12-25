@@ -1,6 +1,6 @@
 require_relative 'section_command'
-require_relative '../silo/paint'
-require_relative '../silo/session_colors'
+require_relative '../dudes/paint'
+require_relative '../dudes/session_colors'
 
 module Dude
   module Helpers
@@ -8,7 +8,7 @@ module Dude
       private
 
       def heading(owner)
-        colors = Dude::Silo::SessionColors.new([Dude::Silo::Paint.job_of(id)].compact)
+        colors = Dude::Dudes::SessionColors.new([Dude::Dudes::Paint.job_of(id)].compact)
         colors.tint(owner, id)
       end
     end

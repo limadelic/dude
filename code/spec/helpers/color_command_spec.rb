@@ -21,7 +21,7 @@ describe Dude::Helpers::ColorCommand do
   before do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
-    stub(Dude::Silo::Paint).new do |id, color|
+    stub(Dude::Dudes::Paint).new do |id, color|
       calls << [:paint, id, color]
       painter(paints.fetch(id))
     end
@@ -39,7 +39,7 @@ describe Dude::Helpers::ColorCommand do
 
     before do
       stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
-      stub(Dude::Silo::Paint).job_of('sid') { job }
+      stub(Dude::Dudes::Paint).job_of('sid') { job }
     end
 
     it 'prints the color of the caller in that color' do

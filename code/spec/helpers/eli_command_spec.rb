@@ -19,7 +19,7 @@ describe Dude::Helpers::EliCommand do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).blocks { blocks }
     stub(registry).roster { roster }
-    stub(Dude::Silo::EliCheck).new(blocks, roster) { check }
+    stub(Dude::Dudes::EliCheck).new(blocks, roster) { check }
     stub(check).lines { lines }
   end
 
@@ -94,7 +94,7 @@ describe Dude::Helpers::EliCommand do
       before do
         stub(Dude::Local::Session).current { session }
         stub(Dude::Local::Resolver).path_of('moth.wasp') { path }
-        stub(Dude::Silo::EliArgv).new(roster) { eli_argv }
+        stub(Dude::Dudes::EliArgv).new(roster) { eli_argv }
         stub(eli_argv).call('moth.wasp', path) { argv }
         stub(File).exist?(path) { true }
       end
@@ -139,7 +139,7 @@ describe Dude::Helpers::EliCommand do
 
         before do
           stub(Dude::Local::Resolver).path_of('dude') { path }
-          stub(Dude::Silo::EliArgv).new(roster) { eli_argv }
+          stub(Dude::Dudes::EliArgv).new(roster) { eli_argv }
           stub(eli_argv).call('dude', path) { argv }
           stub(Dude::Eli).local(argv) { 0 }
         end

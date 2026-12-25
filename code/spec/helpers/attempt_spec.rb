@@ -31,7 +31,7 @@ describe Dude::Helpers::Attempt do
   it 'prints the failure with the name and returns false' do
     result = nil
     expect do
-      result = sut.call('otter') { raise Dude::Silo::Claude::Failed, 'no room' }
+      result = sut.call('otter') { raise Dude::Dudes::Claude::Failed, 'no room' }
     end.to output("failed: otter: no room\n").to_stdout
     expect(result).to eq(false)
   end

@@ -54,7 +54,7 @@ describe Dude::Helpers::SectionCommand do
 
       before do
         stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
-        stub(Dude::Silo::Paint).job_of('sid') { { sessionId: 'sid', color: 'green' } }
+        stub(Dude::Dudes::Paint).job_of('sid') { { sessionId: 'sid', color: 'green' } }
       end
 
       it 'prints the name line plain' do

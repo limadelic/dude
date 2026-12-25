@@ -35,7 +35,7 @@ describe Dude::Helpers::CallerSection do
         stub(Dude::Local::Session).new { session }
         stub(session).name { caller_name }
         stub(Dude::Helpers::Selection).new(%w[@ wren ⑂ sprig todo], registry) { selection }
-        stub(Dude::Silo::Paint).job_of('sid') { nil }
+        stub(Dude::Dudes::Paint).job_of('sid') { nil }
       end
 
       it 'prints the caller and its section lines' do
@@ -44,7 +44,7 @@ describe Dude::Helpers::CallerSection do
 
       context 'when the caller has a color' do
         before do
-          stub(Dude::Silo::Paint).job_of('sid') { { sessionId: 'sid', color: 'green' } }
+          stub(Dude::Dudes::Paint).job_of('sid') { { sessionId: 'sid', color: 'green' } }
         end
 
         it 'paints the name line in the caller color' do

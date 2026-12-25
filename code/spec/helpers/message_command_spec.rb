@@ -24,7 +24,7 @@ describe Dude::Helpers::MessageCommand do
     stub(targets).call { dudes }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows.with_no_args { live }
-    stub(Dude::Silo::Message).new do |name, text|
+    stub(Dude::Dudes::Message).new do |name, text|
       sent << [name, text]
       sender(name)
     end
@@ -33,7 +33,7 @@ describe Dude::Helpers::MessageCommand do
   def sender(name)
     reason = failed[name]
     Object.new.tap do |object|
-      stub(object).call { raise Dude::Silo::Claude::Failed, reason if reason }
+      stub(object).call { raise Dude::Dudes::Claude::Failed, reason if reason }
     end
   end
 
@@ -104,7 +104,7 @@ describe Dude::Helpers::MessageCommand do
       let(:words) { %w[@ gecko hi] }
 
       before do
-        stub(targets).call { Dude::Silo::Exact.abort_missing('@', 'gecko') }
+        stub(targets).call { Dude::Dudes::Exact.abort_missing('@', 'gecko') }
       end
 
       it 'prints no set line and sends nothing' do

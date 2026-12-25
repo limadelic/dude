@@ -15,7 +15,7 @@ describe Dude::Helpers::ShowCommand do
 
   before do
     stub(Dude::Helpers::Selection)
-      .new(words, registry, renderer: Dude::Silo::List) { selection }
+      .new(words, registry, renderer: Dude::Dudes::List) { selection }
     stub(selection).call
     stub(Dude::Helpers::ListCommand).new(words, registry) { lists }
     stub(lists).listed? { false }
@@ -25,7 +25,7 @@ describe Dude::Helpers::ShowCommand do
     context 'when the silos are listed' do
       it 'gives the selection the silo list as its renderer' do
         mock(Dude::Helpers::Selection)
-          .new(words, registry, renderer: Dude::Silo::List) { selection }
+          .new(words, registry, renderer: Dude::Dudes::List) { selection }
         sut.call
       end
     end

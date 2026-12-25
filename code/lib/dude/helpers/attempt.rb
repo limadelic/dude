@@ -1,4 +1,4 @@
-require_relative '../silo/claude'
+require_relative '../dudes/claude'
 
 module Dude
   module Helpers
@@ -6,7 +6,7 @@ module Dude
       def self.call(name)
         yield
         true
-      rescue Dude::Silo::Claude::Failed => e
+      rescue Dude::Dudes::Claude::Failed => e
         puts "failed: #{name}: #{e.message}"
         false
       end

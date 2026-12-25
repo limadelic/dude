@@ -11,7 +11,7 @@ describe Dude::Loops::Agents do
 
     it 'raises Missing' do
       expect { described_class.new.rows }
-        .to raise_error(Dude::Silo::Claude::Missing)
+        .to raise_error(Dude::Dudes::Claude::Missing)
     end
   end
   context 'when claude prints text that is not a list' do
@@ -23,7 +23,7 @@ describe Dude::Loops::Agents do
 
     it 'raises Missing with the one line claude printed' do
       expect { described_class.new.rows('--all') }
-        .to raise_error(Dude::Silo::Claude::Missing, 'oops more')
+        .to raise_error(Dude::Dudes::Claude::Missing, 'oops more')
     end
   end
 
@@ -34,7 +34,7 @@ describe Dude::Loops::Agents do
 
     it 'raises Missing that says claude agents failed' do
       expect { described_class.new.rows('--all') }
-        .to raise_error(Dude::Silo::Claude::Missing, 'claude agents failed')
+        .to raise_error(Dude::Dudes::Claude::Missing, 'claude agents failed')
     end
   end
 end

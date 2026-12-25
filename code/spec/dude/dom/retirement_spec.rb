@@ -12,7 +12,7 @@ describe Dude::Dom::Retirement do
 
   before do
     stub(registry).doms { doms }
-    stub(Dude::Silo::Roster).new { roster }
+    stub(Dude::Dudes::Roster).new { roster }
   end
 
   describe '#remove' do

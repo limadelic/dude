@@ -1,6 +1,6 @@
 require_relative '../dom/store'
 require_relative '../sentence'
-require_relative '../silo/list'
+require_relative '../dudes/list'
 
 module Dude
   module Helpers
@@ -12,7 +12,7 @@ module Dude
 
       def call
         Dude::Dom::Store.new(@registry).verify!(name)
-        puts Dude::Silo::List.new.dons(name)
+        puts Dude::Dudes::List.new.dons(name)
       end
 
       private

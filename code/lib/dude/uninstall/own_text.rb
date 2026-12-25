@@ -1,4 +1,4 @@
-require_relative '../silo/home'
+require_relative '../dudes/home'
 
 module Dude
   class Uninstall
@@ -10,7 +10,7 @@ module Dude
       end
 
       def dude?
-        files = Silo::Home.files(@name, @dom)
+        files = ::Dude::Dudes::Home.files(@name, @dom)
         Dir.children(@home).sort == files.keys.sort &&
           files.all? { |file, text| written?(file, text) }
       end

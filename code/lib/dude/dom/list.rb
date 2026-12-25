@@ -1,4 +1,4 @@
-require_relative '../silo/list'
+require_relative '../dudes/list'
 require_relative 'branch'
 require_relative 'selection'
 require_relative 'store'
@@ -8,7 +8,7 @@ module Dude
     class List
       def initialize(
         store = Store.new,
-        dudes = Silo::List.new,
+        dudes = Dudes::List.new,
         selection = Selection.new([])
       )
         @store = store

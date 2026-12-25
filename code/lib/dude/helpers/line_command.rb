@@ -1,7 +1,7 @@
 require_relative '../local/resolver'
 require_relative '../local/field'
 require_relative '../sentence'
-require_relative '../silo/parentage'
+require_relative '../dudes/parentage'
 require_relative 'selection'
 
 module Dude
@@ -32,7 +32,7 @@ module Dude
         dudes.select { |name| parentage.origin(name) == name }
       end
 
-      def parentage = Dude::Silo::Parentage.new(@registry.roster)
+      def parentage = Dude::Dudes::Parentage.new(@registry.roster)
 
       def line(owner)
         path = Dude::Local::Resolver.path_of(owner)

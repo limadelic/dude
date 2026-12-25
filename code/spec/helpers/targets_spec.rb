@@ -34,7 +34,7 @@ describe Dude::Helpers::Targets do
   end
 
   describe '#call' do
-    before { stub(Dude::Silo::Aside).takeover(registry, words) }
+    before { stub(Dude::Dudes::Aside).takeover(registry, words) }
 
     it 'gives the name, id and dom of a silo with a roster row' do
       expect(sut.call).to eq(
@@ -44,12 +44,12 @@ describe Dude::Helpers::Targets do
     end
 
     it 'sets aside the removed dudes that the words name before it picks' do
-      mock(Dude::Silo::Aside).takeover(registry, words)
+      mock(Dude::Dudes::Aside).takeover(registry, words)
       sut.call
     end
 
     it 'sets nothing aside when takeover is off' do
-      dont_allow(Dude::Silo::Aside).takeover
+      dont_allow(Dude::Dudes::Aside).takeover
       described_class.new(words, registry, takeover: false).call
     end
 
@@ -98,7 +98,7 @@ describe Dude::Helpers::Targets do
       let(:parked) { Object.new }
 
       before do
-        stub(Dude::Silo::Parked).new { parked }
+        stub(Dude::Dudes::Parked).new { parked }
         stub(parked).read { { 'wick' => { 'id' => 'p1', 'cwd' => '/x' } } }
       end
 

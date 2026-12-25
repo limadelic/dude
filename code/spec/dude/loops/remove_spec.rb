@@ -24,7 +24,7 @@ describe Dude::Loops::Remove do
   let(:failed) { {} }
 
   before do
-    stub(Dude::Silo::Message).new do |name, text|
+    stub(Dude::Dudes::Message).new do |name, text|
       sent << [name, text]
       sender(name)
     end
@@ -33,7 +33,7 @@ describe Dude::Loops::Remove do
   def sender(name)
     reason = failed[name]
     Object.new.tap do |object|
-      stub(object).call { raise Dude::Silo::Claude::Failed, reason if reason }
+      stub(object).call { raise Dude::Dudes::Claude::Failed, reason if reason }
     end
   end
 

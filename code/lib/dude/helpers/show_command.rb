@@ -1,6 +1,6 @@
 require_relative '../filters'
 require_relative '../sentence'
-require_relative '../silo/list'
+require_relative '../dudes/list'
 require_relative 'list_command'
 require_relative 'selection'
 
@@ -20,7 +20,7 @@ module Dude
         return view.new(@words, @registry).call if view?
         return @lists.list if @lists.listed?
 
-        Selection.new(@words, @registry, renderer: Dude::Silo::List).call
+        Selection.new(@words, @registry, renderer: Dude::Dudes::List).call
       end
 
       private
