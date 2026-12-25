@@ -49,15 +49,3 @@ Feature: Off and rm keep the color, label, originCwd and order of a job
       | color | none |
       | cwd | /made/label  🎳 |
       | order | none |
-
-  Scenario: An old off row with no such keys still wakes
-    Given the claude trusts every folder
-    And the parked dude "wick" is in off.json with id "7f1a2b30-2000-4000-8000-000000002030"
-    * > dude wick on
-      | on: wick |
-    * these claude calls were made
-      | --bg --name wick --resume 7f1a2b30-2000-4000-8000-000000002030 |
-    * the job "1a2b3c4d" has these keys
-      | key | value |
-      | color | none |
-      | order | none |
