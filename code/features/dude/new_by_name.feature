@@ -72,7 +72,7 @@ Feature: New makes a dude in the dom of its caller
     * > dude new dude
       | failed: dude is there already |
 
-  Scenario Outline: A name alone takes a color in the same sentence
+  Scenario Outline: A color in the same sentence still makes the dude
     * > dude <sentence>
     * > dude dom elm
       """
@@ -88,7 +88,7 @@ Feature: New makes a dude in the dom of its caller
       | new robin color orange         |
       | new robin color orange dom elm |
 
-  Scenario: New with a color alone makes the default dude with the color
+  Scenario: New with a color alone makes the default dude
     * > dude new color blue
     * > dude dom elm
       """

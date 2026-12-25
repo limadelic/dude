@@ -489,6 +489,14 @@ describe Dude::BarShow do
     end
   end
 
+  it 'draws a piece by its own word when the piece is off' do
+    Dude::BarState.new.set('context', false)
+    mock(Dude::StatusLine::Runner).new('{}', window: 'win', log: 'log', models: 'mod') { runner }
+    stub(runner).draw(['context']) { 'BAR' }
+
+    expect { sut.run(['context']) }.to output("BAR\n").to_stdout
+  end
+
   it 'runs the piped status line when the pipe sends its input' do
     json = '{"session_id":"sid"}'
     stub(IO).select { [$stdin] }
