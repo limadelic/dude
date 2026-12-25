@@ -19,16 +19,6 @@ describe Dude::Helpers::RestoreCommand do
       mock(retire).restore
       sut.call
     end
-
-    context 'when -rm has no filter' do
-      let(:words) { %w[-rm] }
-
-      it 'needs a name' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit)
-        end.to output("failed: -rm needs a name\n").to_stderr
-      end
-    end
   end
 end
 

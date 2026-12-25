@@ -1,3 +1,4 @@
+require_relative 'default_name'
 require_relative 'name'
 require_relative 'helpers'
 require_relative 'helpers/targets'
@@ -50,7 +51,7 @@ module Dude
 
     def dude_id
       targets = Helpers::Targets.new(
-        ['silo', Name::DEFAULT], Helpers.registry, takeover: false
+        DefaultName::TARGET, Helpers.registry, takeover: false
       )
       targets.call.first&.id
     end

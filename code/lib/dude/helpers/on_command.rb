@@ -20,8 +20,6 @@ module Dude
       private
 
       def switch
-        return needs_name('on') if @sentence.terms.empty?
-
         SwitchCommand.new(@words, @registry)
       end
     end

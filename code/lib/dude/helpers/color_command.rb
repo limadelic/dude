@@ -1,3 +1,4 @@
+require_relative '../default_name'
 require_relative '../name'
 require_relative '../sentence'
 require_relative '../silo/paint'
@@ -37,7 +38,7 @@ module Dude
 
       def show_dude
         silo = Targets.new(
-          ['silo', Dude::Name::DEFAULT], @registry, takeover: false
+          Dude::DefaultName::TARGET, @registry, takeover: false
         ).call.first
         abort "no dude named #{Dude::Name::DEFAULT}" unless silo
         job = Dude::Silo::Paint.job_of(silo.id)

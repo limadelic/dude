@@ -28,15 +28,5 @@ describe Dude::Helpers::OnCommand do
         sut.call
       end
     end
-
-    context 'when on has no filter' do
-      let(:words) { %w[on] }
-
-      it 'needs a name' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit)
-        end.to output("failed: on needs a name\n").to_stderr
-      end
-    end
   end
 end

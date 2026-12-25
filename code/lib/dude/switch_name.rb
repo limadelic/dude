@@ -1,6 +1,7 @@
 require_relative 'command_shapes'
 require_relative 'sentence'
 require_relative 'at_name'
+require_relative 'leading_name'
 require_relative 'group_name'
 require_relative 'silo/aside'
 require_relative 'silo/known'
@@ -8,11 +9,12 @@ require_relative 'silo/paint'
 
 module Dude
   class SwitchName
-    WORDS = %w[on off rm -rm mv color]
+    WORDS = LeadingName::VERBS
     REMOVED = '-rm'
 
     def self.rewrite(args, registry, commands)
-      new(args, registry, commands).call
+      pool = -> { Silo::Known.new(registry).pool }
+      new(LeadingName.new(args, commands, pool).call, registry, commands).call
     end
 
     def initialize(args, registry, commands)
