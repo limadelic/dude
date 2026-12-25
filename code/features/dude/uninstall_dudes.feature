@@ -46,13 +46,24 @@ Feature: gem uninstall takes out the dude homes, rows and links it made
     Given dude is installed
     And a dude named ann is made as dude new makes one
     And a dude named bob with notes is made
+    And a dom link points to the dude home of bob
     And claude lists no agents
     When gem uninstall runs
     Then the gem exits 0
     And the dude home of ann is in the printed folder
     And the dude home of bob is still in the sample home
-    And the sample roster still has the rows of ann and bob
+    And the sample roster has only the row of bob
     And the stayed line includes "dudes/bob (has your own text)"
+    And the stayed line includes "dom/bob (its dude stays)"
+
+  Scenario: No dude goes and the roster keeps every byte
+    Given dude is installed
+    And a dude named ann is made as dude new makes one
+    And the roster bytes are noted
+    And claude lists a running dude named ann
+    When gem uninstall runs
+    Then the gem exits 0
+    And the roster bytes are the same as noted
 
   Scenario: A link in dom to another place stays
     Given dude is installed

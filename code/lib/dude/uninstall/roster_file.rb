@@ -1,4 +1,6 @@
+require 'fileutils'
 require 'json'
+require_relative '../settings_file'
 require_relative 'git_check'
 require_relative 'mover'
 
@@ -20,19 +22,17 @@ module Dude
 
       def run(gone)
         return [] unless File.exist?(@path)
-        return [PATH] unless emptied?(gone)
+        return ["#{PATH} (a link, not a file)"] if File.symlink?(@path)
 
-        return [] if Mover.move(@path, File.join(@folder, PATH))
+        data = read
+        return [PATH] if gone.empty? || data.nil? || @git.tracked?(@path)
 
-        ["#{PATH} (cannot move)"]
+        emptied?(gone, data) ? moved : cut(gone, data)
       end
 
       private
 
-      def emptied?(gone)
-        data = read
-        return false unless gone.any? && data && !@git.tracked?(@path)
-
+      def emptied?(gone, data)
         data.fetch('silos', {}).keys.all? { gone.include?(_1) } &&
           other_empty?(data)
       end
@@ -44,6 +44,35 @@ module Dude
       def empty_list?(value)
         (value.is_a?(Array) || value.is_a?(Hash)) && value.empty?
       end
+
+      def moved
+        return [] if Mover.move(@path, File.join(@folder, PATH))
+
+        ["#{PATH} (cannot move)"]
+      end
+
+      def cut(gone, data)
+        return ["#{PATH} (cannot copy)"] unless copy
+
+        store(data.merge('silos' => data['silos'].except(*gone)))
+      rescue SystemCallError
+        ["#{PATH} (cannot write)"]
+      end
+
+      def store(data)
+        SettingsFile.new(@path).write(data)
+        []
+      end
+
+      def copy
+        FileUtils.mkdir_p(File.dirname(copy_path))
+        FileUtils.cp(@path, copy_path)
+        true
+      rescue SystemCallError
+        false
+      end
+
+      def copy_path = File.join(@folder, PATH)
 
       def read
         return {} unless File.exist?(@path)

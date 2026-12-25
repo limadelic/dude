@@ -234,12 +234,53 @@ describe Dude::Uninstall::Dudes do
     expect(run_dudes).to include("#{path} (#{Dude::Uninstall::GitCheck::REASON})")
   end
 
-  it 'keeps a roster with a bad key and moves the homes' do
+  it 'cuts the gone row and keeps the other top keys' do
     path = home('ann')
     silos = { 'ann' => { 'home' => path } }
     raw_roster(JSON.generate('silos' => silos, 'version' => 2))
-    expect(run_dudes).to include 'dude/roster.json'
+    expect(run_dudes).to eq []
     expect(Dir.exist?(File.join(@folder, 'dudes/ann'))).to be true
+    data = JSON.parse(File.read(File.join(@home, 'dude/roster.json')))
+    expect(data).to eq('silos' => {}, 'version' => 2)
+  end
+
+  it 'keeps the roster bytes when no dude goes' do
+    roster('ann' => { 'home' => home('ann') }, 'bob' => { 'home' => '' })
+    before = File.binread(File.join(@home, 'dude/roster.json'))
+    live([{ 'name' => 'ann', 'state' => 'running' }])
+    run_dudes
+    expect(File.binread(File.join(@home, 'dude/roster.json'))).to eq before
+  end
+
+  it 'names a link to a home that stays' do
+    path = home('ann')
+    roster('ann' => { 'home' => path }, 'bob' => { 'home' => home('bob') })
+    File.symlink(File.join(@home, 'dudes/bob'), File.join(@dom, 'bob'))
+    live([{ 'name' => 'bob', 'state' => 'running' }])
+    expect(run_dudes).to include(
+      "#{File.join(@dom, 'bob')} (its dude stays)"
+    )
+    expect(File.symlink?(File.join(@dom, 'bob'))).to be true
+  end
+
+  it 'names a link to a stayed home when one dude goes' do
+    roster(
+      'ann' => { 'home' => home('ann') },
+      'bob' => { 'home' => home('bob') }
+    )
+    File.symlink(File.join(@home, 'dudes/bob'), File.join(@dom, 'bob'))
+    File.write(File.join(@home, 'dudes/bob/notes.txt'), 'mine')
+    expect(run_dudes).to include(
+      "#{File.join(@dom, 'bob')} (its dude stays)",
+      "#{File.join(@home, 'dudes/bob')} (has your own text)"
+    )
+  end
+
+  it 'goes with two rows that share a missing home, with no crash' do
+    path = File.join(@home, 'dudes/ann')
+    roster('ann' => { 'home' => path }, 'bob' => { 'home' => path })
+    expect(run_dudes).to eq []
+    expect(File.exist?(File.join(@home, 'dude/roster.json'))).to be false
   end
 
   it 'names a dom link that reaches a gone home by a relative path' do

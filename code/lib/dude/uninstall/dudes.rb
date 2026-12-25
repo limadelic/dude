@@ -57,7 +57,7 @@ module Dude
         @links = Links.new(@dom, @folder, homes(rows))
         gone = {}
         rows.each { |name, row| sort_one(name, row, gone) }
-        sweeps(gone) if gone.any?
+        sweeps(gone, rows)
         gone
       end
 
@@ -77,11 +77,13 @@ module Dude
         @notes << note(home, 'cannot move')
       end
 
-      def sweeps(gone)
-        homes = gone.values.map { home_of(_1) }
-        @notes.concat(@links.run(homes))
-        @notes.concat(orders(gone).run)
+      def sweeps(gone, rows)
+        stayed = rows.except(*gone.keys).values
+        @notes.concat(@links.run(texts(gone.values), texts(stayed)))
+        @notes.concat(orders(gone).run) if gone.any?
       end
+
+      def texts(rows) = rows.map { home_of(_1) }
 
       def orders(gone)
         ids = gone.values.filter_map { _1['id'] }

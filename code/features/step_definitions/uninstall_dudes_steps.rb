@@ -112,9 +112,22 @@ Then('the dude home of bob is still in the sample home') do
   raise 'home of bob is gone' unless File.file?(claude)
 end
 
-Then('the sample roster still has the rows of ann and bob') do
+Then('the sample roster has only the row of bob') do
   silos = JSON.parse(File.read(roster_path)).fetch('silos')
-  raise "rows are #{silos.keys}" unless silos.keys.sort == %w[ann bob]
+  raise "rows are #{silos.keys}" unless silos.keys == %w[bob]
+end
+
+Given('a dom link points to the dude home of bob') do
+  FileUtils.mkdir_p(dom_dir)
+  File.symlink(claude_file('dudes/bob'), File.join(dom_dir, 'bob'))
+end
+
+Given('the roster bytes are noted') do
+  @roster_bytes = File.binread(roster_path)
+end
+
+Then('the roster bytes are the same as noted') do
+  raise 'roster bytes changed' unless File.binread(roster_path) == @roster_bytes
 end
 
 Then('the dom link to ann is in the printed folder') do
