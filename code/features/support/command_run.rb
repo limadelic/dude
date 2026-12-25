@@ -37,24 +37,23 @@ module CommandRun
   end
 
   def row_text_check(text)
-    return struck_check(text.delete_prefix('~')) if text.start_with?('~')
+    return struck_check(text.delete_prefix('~')) if struck_row?(text)
 
     line_check_text(text)
   end
 
   def line_check_text(text)
-    found = plain.lines.any? { |line| line.include?(text) }
+    wanted = home_text(text)
+    found = home_text(plain).lines.any? { |line| line.include?(wanted) }
     raise "Expected a line with '#{text}' in:\n#{plain}" unless found
   end
 
   def docstring_check(text)
-    wanted = screen_lines(text.to_s.gsub('$HOME', File.realpath(@home)))
-    found = screen_lines(plain)
-    raise "Expected:\n#{wanted}\ngot:\n#{found}" unless found == wanted
-  end
+    wanted = trim_rows(docstring_rows(text.to_s))
+    found = trim_rows(screen_rows)
+    return if wanted == found
 
-  def screen_lines(text)
-    text.lines.map(&:rstrip).join("\n").rstrip
+    raise "Expected:\n#{rows_text(wanted)}\ngot:\n#{rows_text(found)}"
   end
 
   def old_rows?(file)

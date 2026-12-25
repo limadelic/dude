@@ -162,21 +162,8 @@ Then('the output is empty') do
   raise "Expected no output, got:\n#{@screen}" unless @screen.strip.empty?
 end
 
-Then(/^the error is one line "([^"]*)"$/) do |text|
-  errors = @output.delete_prefix(@screen).lines.grep_v(NOISE).join
-  raise "Expected one error line #{text.inspect} in:\n#{errors}" unless
-    errors == "#{text}\n"
-end
-
 Then(/^the output has no word "([^"]+)"$/) do |word|
   raise "Found #{word} in:\n#{@output}" if @output.match?(/\b#{word}\b/)
-end
-
-Then(/^these dudes got a message$/) do |table|
-  expected = table.raw.map { |name, text| "#{name}\t#{text}\n" }.join
-  log = File.join(@bin, 'azor.log')
-  actual = File.exist?(log) ? File.read(log) : ''
-  raise "messages were #{actual.inspect}" unless actual == expected
 end
 
 Then(/^no dude got a message$/) do

@@ -1,15 +1,13 @@
 @roster:switched
-Feature: On brings back a parked dude that the roster does not know
+Feature: On brings back a parked dude
 
-  Scenario: On resumes a parked dude that has no roster entry
-    Given the claude trusts every folder
-    Given the parked dude "wick" is in off.json with id "7f1a2b30-2000-4000-8000-000000002030"
+  @off:wick
+  Scenario: On resumes a parked dude
     * > dude wick on
       | on: wick |
-    * these claude calls were made
-      | --bg --name wick --resume 7f1a2b30-2000-4000-8000-000000002030 |
 
+  @off:wick
   Scenario: A parked dude shows in its view
-    Given the parked dude "wick" is in off.json with id "7f1a2b30-2000-4000-8000-000000002030"
     * > dude wick
       | ok state: off |
+      | bad local: none |

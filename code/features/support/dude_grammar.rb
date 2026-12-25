@@ -1,5 +1,7 @@
+require_relative 'claude_modes'
 require_relative 'claude_stub_helpers'
 require_relative 'command_run'
+require_relative 'compare_rules'
 require_relative 'paint_check'
 require_relative 'tag_files'
 require 'fileutils'
@@ -12,13 +14,17 @@ module DudeGrammar
   ROOT = File.expand_path('../..', __dir__)
   ANSI = /\e\[[\d;]*m/
   ROSTER = /\A@roster:(.+)\z/
+  CLAUDE = /\A@claude:(.+)\z/
+  DUDE = /\A@dude:(.+)\z/
   NEGATIVE = /\A\((.+)\)\z/
-  STRUCK = /\A~(.+)\z/
+  STRUCK = /\A~(?!\/)(.+)\z/
   UNSTRUCK = /\A\(~(.+)\)\z/
   NO_ROSTER = 'none'
   include PaintCheck
   include ClaudeStubHelpers
+  include ClaudeModes
   include CommandRun
+  include CompareRules
   include TagFiles
 
   def roster_setup(name)
@@ -32,7 +38,13 @@ module DudeGrammar
   def copy_fixture(name)
     dir = File.join(FIXTURES, name)
     FileUtils.cp_r(File.join(dir, '.'), @home) if File.directory?(dir)
+    home_roster
     write_transcripts(name)
+  end
+
+  def home_roster
+    path = File.join(@home, '.claude', 'dude', 'roster.json')
+    File.write(path, File.read(path).gsub('$HOME', @home)) if File.file?(path)
   end
 
   def write_zshrc(folders = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')])
@@ -88,7 +100,7 @@ module DudeGrammar
   end
 
   def struck?(text)
-    @output.lines.any? { |line| line.include?("\e[9m") && named?(line, text) }
+    @output.lines.any? { |line| struck_line?(line) && named?(line, text) }
   end
 
   def present_check(word)
@@ -117,12 +129,27 @@ end
 
 Before do |scenario|
   name = scenario.tags.map { |tag| roster_of(tag.name) }.compact.last
-  roster = name || DudeGrammar::NO_ROSTER
-  roster_setup(roster) if name || tag_kinds(scenario).any?
+  mode = claude_mode_of(scenario)
+  caller_name = dude_name_of(scenario)
+  needs_home = mode || caller_name || tag_kinds(scenario).any?
+  roster = name || (DudeGrammar::NO_ROSTER if needs_home)
+  roster_setup(roster) if roster
   @old_rows = old_rows?(scenario.location.file)
   tag_files(scenario)
+  set_claude_mode(mode) if mode
+  @session_id = caller_session(caller_name) if caller_name
 end
+
+After { stop_pomo_timer }
 
 def roster_of(tag)
   tag[DudeGrammar::ROSTER, 1]
+end
+
+def claude_mode_of(scenario)
+  scenario.tags.map { |tag| tag.name[DudeGrammar::CLAUDE, 1] }.compact.last
+end
+
+def dude_name_of(scenario)
+  scenario.tags.map { |tag| tag.name[DudeGrammar::DUDE, 1] }.compact.last
 end

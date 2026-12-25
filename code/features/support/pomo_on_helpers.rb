@@ -29,7 +29,9 @@ module PomoOnHelpers
   def start_stand_in
     script = File.join(pomo_dir, 'timer.sh')
     File.write(script, "sleep 600\n")
-    @stand_in_pid = Process.spawn('sh', script, %i[out err] => File::NULL)
+    @stand_in_pid = Process.spawn(
+      'sh', script, pgroup: true, %i[out err] => File::NULL
+    )
     Process.detach(@stand_in_pid)
   end
 
@@ -54,7 +56,7 @@ module PomoOnHelpers
   private
 
   def stop(pid)
-    Process.kill('TERM', pid)
+    Process.kill('TERM', -pid)
   rescue Errno::ESRCH
     nil
   end

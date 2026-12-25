@@ -6,8 +6,11 @@ module ClaudeBrokenStub
       #!/bin/sh
       case "$*" in
         "agents --all --json")
-          if [ -f '#{started}' ]; then echo 'claude agents text'; else echo '[]'; fi ;;
-        *--bg*) echo "$*" >> '#{log}'; : > '#{started}'; echo 'the job did not start'; exit 1 ;;
+          echo '[]' ;;
+        *--bg*)
+          echo "$*" >> '#{log}'
+          if [ -f '#{started}' ]; then '#{File.join(@bin, 'trust.rb')}' "$@" && '#{File.join(@bin, 'bg.sh')}' "$@"; exit $?; fi
+          : > '#{started}'; echo 'the job did not start'; exit 1 ;;
         *) echo '[]' ;;
       esac
     SH
