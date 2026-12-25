@@ -22,23 +22,40 @@ A dude is a Claude Code session with a name and one job. You close it, you open 
 
 ## Install
 
-You need Ruby 3.3 or newer and [Claude Code](https://code.claude.com).
+You need Ruby 3.3 or newer and [Claude Code](https://code.claude.com), installed and logged in.
 
 ```sh
 gem install duder
 ```
 
+The gem is `duder` and the command is `dude`.
+
 ## Meet the dude
 
 ```sh
-dude new dude    # make a dude
+dude new         # make a dude, his name is dude
 dude ls          # see your dudes
-dude dude off    # send the dude to sleep
-dude dude on     # and back
 dude yolo        # open Claude Code on your dudes
+dude off         # send him to sleep
+dude on          # and back
 dude help        # the rest
 ```
 
+With no name, a command is about the dude called `dude`. For another one, say the name: `dude new walter`, `dude walter off`.
+
 `dude new` and `dude yolo` run Claude Code with no permission prompts. Use them where you can live with that.
+
+## Read the guide
+
+[The Dude's Guide to Extreme Vibe Coding](https://limadelic.github.io/xvcd/guide/) starts here and goes on from there.
+
+## Leave
+
+```sh
+dude off
+gem uninstall duder
+```
+
+From the next release, the uninstall takes out what dude put in, and each dude you made and never wrote anything for. Your settings, your rules and your sessions stay. Nothing is deleted: it all moves to a temp folder, and the path is printed.
 
 The dude abides.

@@ -3,6 +3,7 @@ Gem::Specification.new do |s|
   s.version     = '0.2.6'
   s.summary     = 'The Dude abides'
   s.authors     = ['limadelic']
+  s.homepage    = 'https://limadelic.github.io/xvcd/guide/'
   s.files       = Dir.glob(
     %w[
       lib/rubygems_plugin.rb lib/dude.rb lib/dude/**/*.rb bin/dude
@@ -12,6 +13,7 @@ Gem::Specification.new do |s|
   )
   s.executables = ['dude']
   s.bindir      = 'bin'
+  s.metadata['source_code_uri'] = 'https://github.com/limadelic/dude'
   s.required_ruby_version = '>= 3.3'
   s.add_dependency 'thor'
   s.add_dependency 'cronex'

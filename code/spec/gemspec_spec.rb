@@ -10,6 +10,11 @@ RSpec.describe 'duder.gemspec' do
     expect(sut.email).to be_nil
   end
 
+  it 'links to the guide and to its source' do
+    expect(sut.homepage).to eq 'https://limadelic.github.io/xvcd/guide/'
+    expect(sut.metadata['source_code_uri']).to eq 'https://github.com/limadelic/dude'
+  end
+
   it 'ships the rubygems plugin that takes out what dude wrote' do
     expect(sut.files).to include('lib/rubygems_plugin.rb')
   end
