@@ -13,10 +13,8 @@ module Dude
       end
 
       def run
-        return [] unless gone?
-
-        notes = jobs.flat_map { move_job(_1) }
-        notes.empty? ? index : notes
+        notes = gone? && !off_json_moved? ? ['dude/off.json (cannot move)'] : []
+        notes + sessions
       end
 
       private
@@ -33,39 +31,27 @@ module Dude
         nil
       end
 
-      def jobs = read.values.filter_map { _1['job'] if _1.is_a?(Hash) }.uniq
-
       def off_json = File.join(@dude, 'off.json')
 
-      def index
-        return ['dude/off.json (cannot move)'] unless off_moved?
-
-        remove(File.join(@dude, 'off'))
-        []
+      def off_json_moved?
+        Mover.move(off_json, File.join(@folder, 'dude/off.json'))
       end
 
-      def off_moved? = Mover.move(off_json, File.join(@folder, 'dude/off.json'))
+      def off = File.join(@dude, 'off')
 
-      def move_job(job)
-        dir = File.join(@dude, 'off', job)
-        return [] unless File.directory?(dir) && !File.symlink?(dir)
+      def sessions
+        return [] unless real?(off)
 
-        names = Dir.children(dir).select { File.file?(File.join(dir, _1)) }
-        names.filter_map { move_file(job, _1) }.tap { remove(dir) }
+        Dir.children(off).each { remove(File.join(off, _1)) }
+        names = Dir.children(off).sort
+        remove(off)
+        names.map { "dude/off/#{_1} (session files)" }
       end
 
-      def move_file(job, name)
-        path = File.join(@dude, 'off', job, name)
-        rel = "dude/off/#{job}/#{name}"
-        return "#{rel} (#{GitCheck::REASON})" if @git.tracked?(path)
-
-        "#{rel} (cannot move)" unless Mover.move(path, File.join(@folder, rel))
-      end
+      def real?(dir) = File.directory?(dir) && !File.symlink?(dir)
 
       def remove(dir)
-        return if File.symlink?(dir) || !Dir.exist?(dir)
-
-        Dir.rmdir(dir) if Dir.empty?(dir)
+        Dir.rmdir(dir) if real?(dir) && Dir.empty?(dir)
       end
     end
   end

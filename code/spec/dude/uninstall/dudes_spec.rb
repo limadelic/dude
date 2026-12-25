@@ -31,7 +31,11 @@ describe Dude::Uninstall::Dudes do
     File.write(File.join(@home, 'dude/roster.json'), text)
   end
 
-  def run_dudes = described_class.new(@home, @folder, @dom).run
+  def run_dudes
+    notes = []
+    described_class.new(@home, @folder, @dom, notes).run
+    notes
+  end
 
   def live(rows) = allow(described_class).to receive(:live).and_return(rows)
 

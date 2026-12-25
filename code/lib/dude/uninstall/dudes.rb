@@ -5,7 +5,7 @@ require_relative 'links'
 require_relative 'live'
 require_relative 'mover'
 require_relative 'job_orders'
-require_relative 'parked'
+require_relative 'leftover'
 require_relative 'real_path'
 require_relative 'roster_file'
 
@@ -14,24 +14,35 @@ module Dude
     class Dudes
       def self.live = Live.rows
 
-      def initialize(home, folder, dom)
+      def initialize(home, folder, dom, notes)
         @home = home
         @folder = folder
         @dom = dom
         @roster = RosterFile.new(home, folder)
-        @notes = []
+        @notes = notes
       end
 
       def run
-        return ['dudes', *@roster.run([])] if File.symlink?(dudes)
+        return symlinked if File.symlink?(dudes)
 
         rows = @roster.rows || {}
         gone = sort(rows)
-        @notes += @roster.run(gone.keys)
-        (@notes + leftover(rows, @notes)).tap { tidy }
+        @notes.concat(@roster.run(gone.keys))
+        finish(rows, gone)
       end
 
       private
+
+      def symlinked
+        @notes.concat(['dudes', *@roster.run([])])
+        []
+      end
+
+      def finish(rows, gone)
+        @notes.concat(Leftover.new(@home, @notes).run(rows))
+        tidy
+        gone.keys
+      end
 
       def dudes = File.join(@home, 'dudes')
 
@@ -45,7 +56,7 @@ module Dude
         @links = Links.new(@dom, @folder, homes(rows))
         gone = {}
         rows.each { |name, row| sort_one(name, row, gone) }
-        @notes += sweeps(gone) if gone.any?
+        sweeps(gone) if gone.any?
         gone
       end
 
@@ -67,15 +78,14 @@ module Dude
 
       def sweeps(gone)
         homes = gone.values.map { home_of(_1) }
-        @links.run(homes) + orders(gone).run + parked(gone).run
+        @notes.concat(@links.run(homes))
+        @notes.concat(orders(gone).run)
       end
 
       def orders(gone)
         ids = gone.values.filter_map { _1['id'] }
         JobOrders.new(@home, @folder, ids)
       end
-
-      def parked(gone) = Parked.new(@home, @folder, gone.keys)
 
       def stay_reason(name, row, home)
         shape_reason(name, home) || state_reason(name, row, home) ||
@@ -128,17 +138,6 @@ module Dude
       def dudes_home?(name, home)
         root = File.dirname(File.dirname(File.dirname(home)))
         Homes.make(root, name) == home
-      end
-
-      def leftover(rows, notes)
-        names = children('dudes').reject { rows.key?(_1) }.map { "dudes/#{_1}" }
-        names += children('silos').map { "silos/#{_1}" }
-        names.reject { |rel| notes.any? { _1.include?("#{rel} (") } }.sort
-      end
-
-      def children(dir)
-        path = File.join(@home, dir)
-        Dir.exist?(path) ? Dir.children(path) : []
       end
 
       def tidy

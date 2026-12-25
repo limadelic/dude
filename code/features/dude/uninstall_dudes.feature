@@ -112,3 +112,13 @@ Feature: gem uninstall takes out the dude homes, rows and links it made
     When gem uninstall runs
     Then the gem exits 0
     And the stayed line includes "silos/old"
+
+  Scenario: A silos folder that cannot be read stops the uninstall and keeps the notes so far
+    Given dude is installed
+    And a dude named ann and a running dude named bob are made
+    And the silos folder cannot be read
+    When gem uninstall runs
+    Then the gem exits 0
+    And the dude home of ann is in the printed folder
+    And the stayed line includes "dudes/bob (runs now)"
+    And the stayed line includes "the rest (uninstall stopped)"

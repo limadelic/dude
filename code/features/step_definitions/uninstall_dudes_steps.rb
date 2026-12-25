@@ -140,3 +140,20 @@ end
 Given('a silos folder named old with no row') do
   FileUtils.mkdir_p(claude_file('silos/old'))
 end
+
+Given('a dude named ann and a running dude named bob are made') do
+  write_claude_file('dudes/ann/CLAUDE.md', "You are ann.\n")
+  write_claude_file('dudes/bob/CLAUDE.md', "You are bob.\n")
+  write_roster(
+    'ann' => { 'id' => 'sess-ann', 'type' => 'solo', 'home' => ann_home },
+    'bob' => {
+      'id' => 'sess-bob', 'type' => 'solo', 'home' => claude_file('dudes/bob')
+    }
+  )
+  stub_claude('[{"name":"bob","state":"running","id":"sess-bob"}]')
+end
+
+Given('the silos folder cannot be read') do
+  FileUtils.mkdir_p(claude_file('silos'))
+  File.chmod(0o000, claude_file('silos'))
+end

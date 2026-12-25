@@ -181,3 +181,18 @@ Feature: gem uninstall takes out what dude wrote and keeps the rest
     And the stayed line includes "dude/notes.txt"
     And the stayed line includes "dude/off.json"
     And the output does not say nothing of dude stayed
+
+  Scenario: A job folder in the dude off folder stays and is named once
+    Given the sample settings.json is:
+      """
+      {
+        "theme": "dark"
+      }
+      """
+    And dude is installed
+    And the dude off folder of job j1 has notes.txt
+    When gem uninstall runs
+    Then the gem exits 0
+    And the sample dude off folder of job j1 is still there
+    And the stayed line includes "dude/off/j1 (session files)"
+    And the stayed line does not include "dude/off/j1/notes.txt"

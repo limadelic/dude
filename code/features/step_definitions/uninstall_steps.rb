@@ -41,10 +41,10 @@ module UninstallSteps
   def run_gem(*args, chdir: @root)
     env = sandbox_env
     GemSandbox.check!(env, @root) if %w[install uninstall].include?(args.first)
-    record_result(*capture(env, 'gem', *args, chdir: chdir))
+    record_result(*capture_unbundled(env, 'gem', *args, chdir: chdir))
   end
 
-  def capture(env, *cmd, chdir: @root)
+  def capture_unbundled(env, *cmd, chdir: @root)
     Bundler.with_unbundled_env { Open3.capture3(env, *cmd, chdir: chdir) }
   end
 
@@ -138,8 +138,23 @@ Before('@uninstall') do
 end
 
 After('@uninstall') do
-  dir = claude_file('dude')
-  File.chmod(0o755, dir) if File.directory?(dir)
+  %w[dude silos].each do |rel|
+    dir = claude_file(rel)
+    File.chmod(0o755, dir) if File.directory?(dir)
+  end
+end
+
+Given('the dude off folder of job j1 has notes.txt') do
+  write_claude_file('dude/off/j1/notes.txt', "mine\n")
+end
+
+Then('the sample dude off folder of job j1 is still there') do
+  notes = claude_file('dude/off/j1/notes.txt')
+  raise 'dude/off/j1/notes.txt is gone' unless File.file?(notes)
+end
+
+Then(/^the stayed line does not include "(.+)"$/) do |text|
+  raise "Expected no '#{text}' in: #{@out}" if stayed_line.include?(text)
 end
 
 Given("a sample home with the user's own files") do

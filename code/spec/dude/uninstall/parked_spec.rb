@@ -27,27 +27,47 @@ describe Dude::Uninstall::Parked do
     described_class.new(@home, @folder, names).run
   end
 
-  it 'moves off.json and the files of each parked job when every dude went' do
+  it 'moves off.json when every dude went' do
     write_off('ann' => { 'job' => 'j1' })
-    job_file('j1', 'a.txt')
     expect(run_parked).to eq []
     expect(File.exist?(File.join(@home, 'dude/off.json'))).to be false
-    expect(File.read(File.join(@folder, 'dude/off/j1/a.txt'))).to eq 'x'
-    expect(Dir.exist?(File.join(@home, 'dude/off/j1'))).to be false
+    expect(File.exist?(File.join(@folder, 'dude/off.json'))).to be true
   end
 
-  it 'keeps a file in the off folder that no entry owns' do
+  it 'keeps the files of a job folder and names the folder once' do
+    write_off('ann' => { 'job' => 'j1' })
+    job_file('j1', 'notes.txt')
+    job_file('j1', 'more.txt')
+    expect(run_parked).to eq ['dude/off/j1 (session files)']
+    expect(File.read(File.join(@home, 'dude/off/j1/notes.txt'))).to eq 'x'
+    expect(File.exist?(File.join(@folder, 'dude/off/j1'))).to be false
+  end
+
+  it 'names a job folder that no entry owns' do
     write_off('ann' => { 'job' => 'j1' })
     job_file('j9', 'z.txt')
-    run_parked
+    expect(run_parked).to eq ['dude/off/j9 (session files)']
     expect(File.exist?(File.join(@home, 'dude/off/j9/z.txt'))).to be true
   end
 
-  it 'names a file that cannot move' do
+  it 'removes an empty job folder and the off folder when empty' do
     write_off('ann' => { 'job' => 'j1' })
-    job_file('j1', 'a.txt')
+    FileUtils.mkdir_p(File.join(@home, 'dude/off/j1'))
+    expect(run_parked).to eq []
+    expect(Dir.exist?(File.join(@home, 'dude/off'))).to be false
+  end
+
+  it 'moves nothing outside the off folder for a job that climbs out' do
+    write_off('ann' => { 'job' => '../../..' })
+    File.write(File.join(@home, 'dude/notes.txt'), 'mine')
+    expect(run_parked).to eq []
+    expect(File.read(File.join(@home, 'dude/notes.txt'))).to eq 'mine'
+  end
+
+  it 'names off.json when it cannot move' do
+    write_off('ann' => { 'job' => 'j1' })
     allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
-    expect(run_parked).to eq ['dude/off/j1/a.txt (cannot move)']
+    expect(run_parked).to eq ['dude/off.json (cannot move)']
   end
 
   it 'keeps off.json when a parked dude stays' do
