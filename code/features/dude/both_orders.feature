@@ -35,7 +35,8 @@ Feature: Each command takes the name in both word orders
   @roster:duded
   Scenario Outline: color takes dude in either order
     * > dude <line>
-      | dude | green |
+    * > dude color
+      | green |
 
     Examples:
       | line             |

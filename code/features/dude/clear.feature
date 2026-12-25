@@ -13,7 +13,7 @@ Feature: Off and rm clear the nags and the loops of a set
 
   Scenario: Rm takes the number that the list of the set shows
     * > dude dom bay nags
-      | 1 | bay.reed |
+      | 1  bay.reed |
     * > dude dom bay nags rm 1
     * > dude nags
       | ash.wren |

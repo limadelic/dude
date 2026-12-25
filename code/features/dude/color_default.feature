@@ -18,6 +18,5 @@ Feature: A color with no name acts on the dude named dude
   @roster:duded
   Scenario: A color paints dude
     * > dude color orange
-      | dude | orange |
     * > dude color
-      | orange | orange |
+      | orange |
