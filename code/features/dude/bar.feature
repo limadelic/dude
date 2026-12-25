@@ -119,6 +119,18 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       """
 
   Scenario: Other words print the usage
-    * > dude bar nope
+    * > dude bar nope on off
       | Usage: dude bar [on\|off\|PIECE\|PIECE on\|off\|sort [PIECE...]] |
       | pieces: brain pomo usage models account |
+
+  Scenario Outline: A word that is no piece is named, for <line>
+    * > dude <line>
+      """
+      no piece named nope
+      """
+
+    Examples:
+      | line           |
+      | bar nope       |
+      | bar brain nope |
+      | bar sort nope  |

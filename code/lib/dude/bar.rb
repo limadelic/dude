@@ -39,7 +39,12 @@ module Dude
       return piece(*words) if words.size == 2 && SWITCHES.include?(words[1])
       return send(words.first) if switch?(words)
 
-      abort(USAGE)
+      refuse(words)
+    end
+
+    def refuse(words)
+      bad = (words - @pieces.names - SWITCHES).first
+      abort(bad && words.size < 3 ? "no piece named #{bad}" : USAGE)
     end
 
     def list

@@ -48,8 +48,14 @@ describe Dude::Bar do
       .to raise_error(SystemExit, usage)
   end
 
-  it 'prints usage and exits 1 for a word that is not a piece' do
-    expect { sut.run(%w[nope]) }.to raise_error(SystemExit, usage)
+  it 'prints the piece error and exits 1 for a word that is not a piece' do
+    expect { sut.run(%w[nope]) }
+      .to raise_error(SystemExit, 'no piece named nope')
+  end
+
+  it 'prints the piece error for a word after a piece that is no piece' do
+    expect { sut.run(%w[brain nope]) }
+      .to raise_error(SystemExit, 'no piece named nope')
   end
 
   context 'with no word' do
