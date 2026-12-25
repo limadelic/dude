@@ -1,4 +1,5 @@
 require 'fileutils'
+require_relative 'bak'
 
 module Dude
   module Dudes
@@ -11,6 +12,7 @@ module Dude
       end
 
       def call
+        return unless File.exist?(@from)
         return merge(@from, @to) if File.exist?(@to)
 
         FileUtils.mkdir_p(File.dirname(@to))
@@ -28,16 +30,18 @@ module Dude
 
       def entry(from, to)
         return FileUtils.mv(from, to) unless File.exist?(to)
-        return merge(from, to) if File.directory?(from) && File.directory?(to)
+        return merge(from, to) if [from, to].all? { real_folder?(_1) }
 
         keep(from, to)
       end
 
+      def real_folder?(path) = File.directory?(path) && !File.symlink?(path)
+
       def keep(from, to)
         name = File.basename(to)
-        FileUtils.mv(to, "#{to}.bak") if name == LOCAL
-        FileUtils.mv(from, name == LOCAL ? to : "#{to}.bak")
-        puts "both had #{name}: the old one is #{name}.bak"
+        bak = name == LOCAL ? Bak.aside(to) : Bak.free(to)
+        FileUtils.mv(from, name == LOCAL ? to : bak)
+        puts "both had #{name}: the old one is #{File.basename(bak)}"
       end
     end
   end

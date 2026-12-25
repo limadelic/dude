@@ -42,6 +42,16 @@ Feature: Mv renames a dude and moves it into a dom in one command
     * the output has the line "otter ⑂ dew is fog now"
     * the session of "fog" is in the folder "dom/plum  🎳"
 
+  Scenario: A fork that moves into a home that is there keeps its files
+    Given the file "plum/.claude/dudes/crowd/CLAUDE.md" under the home is written as "the rules there"
+    And the file "plum/.claude/dudes/crowd/CLAUDE.local.md" under the home is written as "the local there"
+    * > dude otter ⑂ dew mv crowd dom plum
+      | moved crowd: | dom/fig  🔴 → |
+      | → | dom/plum  🎳 |
+    * the file "plum/.claude/dudes/crowd/CLAUDE.md" under the home says "the rules there"
+    * the file "plum/.claude/dudes/crowd/CLAUDE.local.md" under the home says "dew keeps its rules"
+    * the file "plum/.claude/dudes/crowd/CLAUDE.local.md.bak" under the home says "the local there"
+
   Scenario: A name that is taken changes nothing
     * > dude otter mv heron dom plum
       | failed: heron is there already |

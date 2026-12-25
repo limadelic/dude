@@ -16,6 +16,8 @@ dude new     # make a dude in this folder and start him
 dude yolo    # the agent view: open his row and talk to him
 ```
 
+`dude new` and `dude yolo` run Claude Code with no permission prompts. Use them where you can live with that.
+
 The guide starts here: [The Dude's Guide to Extreme Vibe Coding](https://xvcd.org/).
 
 ## Why
@@ -44,8 +46,6 @@ dude help        # every command; the guide covers the ones you need
 ```
 
 With no name, a command is about the dude called `dude`. For another one, say the name: `dude new walter`, `dude walter off`.
-
-`dude new` and `dude yolo` run Claude Code with no permission prompts. Use them where you can live with that.
 
 ## Leave
 
