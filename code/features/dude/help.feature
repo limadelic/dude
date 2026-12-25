@@ -61,6 +61,7 @@ Feature: Help shows the commands and the words of a sentence
       | hooks | hooks [on\|off]       | Put the dude hooks in or out of settings.json |
       | yolo  | yolo [ARGS]           | Agent view with no permission prompts  |
       | doms  | doms                  | List doms: emoji, name, row count      |
+      | alley-pr | alley-pr           | Create PR for current branch           |
 
   Scenario: Help of two words prints a line for each, in order
     * > dude help ls solos

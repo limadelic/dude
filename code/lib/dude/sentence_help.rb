@@ -53,7 +53,7 @@ module Dude
     def self.entry(word)
       return LINES[word] if LINES.key?(word)
 
-      name = Dude::Helpers::Cli.map.fetch(word, word).to_s
+      name = Dude::Helpers::Cli.map.fetch(word, word).to_s.tr('-', '_')
       command = Dude::Helpers::Cli.all_commands[name]
       [command.usage, command.description] if command
     end
