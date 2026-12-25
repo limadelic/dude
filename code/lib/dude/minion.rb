@@ -48,6 +48,8 @@ module Dude
     end
 
     def own?(path)
+      return false unless File.absolute_path?(path)
+
       own = File.realdirpath(Dude::Local::Resolver.path_of(@name))
       [path, File.expand_path(path)].all? { File.realdirpath(_1) == own }
     end

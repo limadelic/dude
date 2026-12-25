@@ -146,6 +146,10 @@ describe Dude::Minion do
       denied(File.join(@home, 'reef', 'out', '..', 'CLAUDE.local.md'))
     end
 
+    it 'cannot edit by a relative path' do
+      Dir.chdir(File.dirname(@own)) { denied('CLAUDE.local.md') }
+    end
+
     it 'cannot edit with no path' do
       denied(nil)
     end
