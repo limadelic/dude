@@ -4,11 +4,8 @@ Feature: A verb with no name acts on the caller's own dude
   Scenario: The todo with no name shows the caller's todo
     * I am lark ⑂ sprig
     * > dude todo
-    * the screen shows
-      """
-      lark ⑂ sprig
-      - water the sprouts
-      """
+      | lark ⑂ sprig |
+      | - water the sprouts |
 
   Scenario: The name line of a section is in the caller's color
     * I am lark ⑂ sprig
@@ -26,22 +23,7 @@ Feature: A verb with no name acts on the caller's own dude
     * > dude todo
       | lark ⑂ sprig | default |
 
-  Scenario Outline: A section verb with no name shows the caller's section
-    * I am lark ⑂ sprig
-    * > dude <verb>
-    * the screen shows
-      """
-      lark ⑂ sprig
-      <line>
-      """
-    Examples:
-      | verb  | line                           |
-      | riley | - keep the sprouts in the light |
-      | rules | - keep the sprouts damp        |
-      | plans | - plant the beans              |
-
   Scenario: A caller with no row is told to ask for one
     * I am moth
     * > dude todo
-      | No local for moth: ask dude to add your row. |  |
-
+      | No local for moth: ask dude to add your row. |

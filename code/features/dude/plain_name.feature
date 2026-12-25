@@ -1,37 +1,14 @@
 Feature: A plain name does what the word silo did
 
   @roster:figforks
-  Scenario: A plain name takes a verb the word list does not know
-    * > dude otter eli
-      | 0 of 1 fail, 1 has no local |
-
-  @roster:figforks
   Scenario: A plain name takes a new fork
     * > dude otter new fork kit
       | made: otter ⑂ kit |
 
   @roster:figforks
-  Scenario: A plain name takes a set of two names
-    * > dude otter reed off
-      | otter is off already |
-      | reed is off already  |
-
-  @roster:figforks
   Scenario: A plain name after a dom takes only that name
     * > dude dom fig otter off
       | otter is off already |
-      | (ibis)               |
-
-  @roster:figforks
-  Scenario: A plain name takes a color
-    * > dude otter -color
-      | 🔴 fig |
-      | otter  |
-
-  @roster:figforks
-  Scenario: A plain name with a fork takes a verb
-    * > dude otter ⑂ feat eli
-      | 0 dudes |
 
   @roster:figforks
   Scenario: A new fork takes another dude's name

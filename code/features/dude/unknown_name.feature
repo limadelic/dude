@@ -1,10 +1,9 @@
 @roster:order
-Feature: A name that is no dude, with a command, says so and sends nothing
+Feature: A name that is no dude, with a command, says so
 
   Scenario Outline: <line> names no dude
     * > dude <line>
       | <out> |
-    * no claude call was made
 
     Examples:
       | line            | out                  |

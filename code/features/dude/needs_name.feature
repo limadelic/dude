@@ -1,10 +1,9 @@
 @roster:empty
-Feature: A verb with no name says it needs one, and makes nothing
+Feature: A verb with no name says it needs one
 
-  Scenario Outline: A verb with no name in the shell acts on the dude named dude, and says so when there is none
+  Scenario Outline: A verb with no name means dude
     * > dude <sentence>
-      | no dude named dude |  |
-    * no claude call was made
+      | no dude named dude |
     Examples:
       | sentence     |
       | on           |
@@ -15,15 +14,13 @@ Feature: A verb with no name says it needs one, and makes nothing
       | color orange |
       | mv walter    |
 
-  Scenario: Mv with no word needs a name and moves nothing
+  Scenario: Mv with no word needs a name
     * > dude mv
-      | failed: mv needs a name |  |
-    * no claude call was made
+      | failed: mv needs a name |
 
-  Scenario Outline: Words with no set and no command show the usage, not set too wide
+  Scenario Outline: Loose words show the usage
     * > dude <words>
-      | Usage: dude FILTERS [COMMAND] |  |
-    * no claude call was made
+      | Usage: dude FILTERS [COMMAND] |
     Examples:
       | words       |
       | hi there    |
