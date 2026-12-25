@@ -1,7 +1,7 @@
 require 'fileutils'
 require_relative '../homes'
+require_relative 'dom_links'
 require_relative 'git_check'
-require_relative 'links'
 require_relative 'live'
 require_relative 'mover'
 require_relative 'own_text'
@@ -28,14 +28,14 @@ module Dude
 
         rows = @roster.rows || {}
         gone = sort(rows)
-        @notes.concat(@roster.run(gone.keys))
+        @notes.concat(sweeps(gone, rows))
         finish(rows, gone)
       end
 
       private
 
       def symlinked
-        @notes.concat(['dudes', *@roster.run([])])
+        @notes.concat(['dudes', *@roster.stop([], [])])
         []
       end
 
@@ -47,17 +47,11 @@ module Dude
 
       def dudes = File.join(@home, 'dudes')
 
-      def homes(rows)
-        rows.values.to_h { [home_of(_1), RealPath.of(home_of(_1))] }
-      end
-
       def live = @live ||= self.class.live
 
       def sort(rows)
-        @links = Links.new(@dom, @folder, homes(rows))
         gone = {}
         rows.each { |name, row| sort_one(name, row, gone) }
-        sweeps(gone, rows)
         gone
       end
 
@@ -78,12 +72,10 @@ module Dude
       end
 
       def sweeps(gone, rows)
-        stayed = rows.except(*gone.keys).values
-        @notes.concat(@links.run(texts(gone.values), texts(stayed)))
-        @notes.concat(orders(gone).run) if gone.any?
+        dom = DomLinks.new(@dom, @folder, @roster.doms, rows, gone.keys)
+        notes = dom.sweep(@roster, gone.keys)
+        notes + (gone.any? ? orders(gone).run : [])
       end
-
-      def texts(rows) = rows.map { home_of(_1) }
 
       def orders(gone)
         ids = gone.values.filter_map { _1['id'] }

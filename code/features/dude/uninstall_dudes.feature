@@ -9,7 +9,30 @@ Feature: gem uninstall takes out the dude homes, rows and links it made
       }
       """
 
-  Scenario: A dude home made by dude new goes with its row, its link and the roster
+  Scenario: A dude home made by dude new goes with its row and the roster
+    Given dude is installed
+    And a dude named ann is made as dude new makes one
+    And claude lists no agents
+    When gem uninstall runs
+    Then the gem exits 0
+    And the dude home of ann is in the printed folder
+    And the sample roster is gone
+    And the output says nothing of dude stayed
+
+  Scenario: A dom made by dude new goes with its dudes, its links and its row
+    Given dude is installed
+    And a dude named ann is made as dude new makes one
+    And a dom named team is made as dude new makes one
+    And claude lists no agents
+    When gem uninstall runs
+    Then the gem exits 0
+    And the dude home of ann is in the printed folder
+    And the dom links of team are in the printed folder
+    And the dom folder is gone
+    And the sample roster is gone
+    And the output says nothing of dude stayed
+
+  Scenario: A hand-made link to a dude that goes stays and is named
     Given dude is installed
     And a dude named ann is made as dude new makes one
     And a dom link points to the dude home of ann
@@ -17,9 +40,23 @@ Feature: gem uninstall takes out the dude homes, rows and links it made
     When gem uninstall runs
     Then the gem exits 0
     And the dude home of ann is in the printed folder
-    And the dom link to ann is in the printed folder
-    And the sample roster is gone
-    And the output says nothing of dude stayed
+    And the dom link to ann is still there
+    And the stayed line includes "dom/ann (points to a gone dude home)"
+
+  Scenario: A dom with a dude that stays is left whole
+    Given dude is installed
+    And a dude named ann is made as dude new makes one
+    And a dude named bob with notes is made
+    And a dom named team is made as dude new makes one
+    And claude lists no agents
+    When gem uninstall runs
+    Then the gem exits 0
+    And the dude home of ann is in the printed folder
+    And the dude home of bob is still in the sample home
+    And the dom links of team are still in dom
+    And the sample roster has only the row of bob
+    And the stayed line includes "dom/team (its dudes stay)"
+    And the stayed line includes "dom/team  🐶 (its dudes stay)"
 
   Scenario: A dude home with the user's own file stays and is named
     Given dude is installed

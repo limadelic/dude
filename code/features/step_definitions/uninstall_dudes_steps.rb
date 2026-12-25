@@ -12,12 +12,14 @@ module UninstallDudesSteps
 
   def dom_dir = File.join(sandbox_home, 'dom')
 
+  def team_path = File.join(@root, 'team-code')
+
   def roster_path = claude_file('dude/roster.json')
 
-  def write_roster(silos)
+  def write_roster(silos, doms = {})
     write_claude_file(
       'dude/roster.json',
-      JSON.pretty_generate('silos' => silos, 'doms' => {}) + "\n"
+      JSON.pretty_generate('silos' => silos, 'doms' => doms) + "\n"
     )
   end
 
@@ -34,6 +36,43 @@ Given('a dude named ann is made as dude new makes one') do
   write_roster(
     'ann' => { 'id' => 'sess-ann', 'type' => 'solo', 'home' => ann_home }
   )
+end
+
+Given('a dom named team is made as dude new makes one') do
+  FileUtils.mkdir_p(dom_dir)
+  File.symlink(team_path, File.join(dom_dir, 'team'))
+  File.symlink('team', File.join(dom_dir, 'team  🐶'))
+  silos = JSON.parse(File.read(roster_path)).fetch('silos')
+  doms = { 'team' => { 'label' => '~/dom/team  🐶', 'path' => team_path } }
+  silos.each_key do |name|
+    write_claude_file(
+      "dudes/#{name}/CLAUDE.md",
+      "You are #{name}, a solo of team.\n"
+    )
+  end
+  write_roster(silos.transform_values { _1.merge('dom' => 'team') }, doms)
+end
+
+Then('the dom links of team are in the printed folder') do
+  %w[team team\ \ 🐶].each do |name|
+    link = File.join(printed_folder, 'dom', name)
+    raise "no link #{link}" unless File.symlink?(link)
+    raise "#{name} is still in dom" if File.symlink?(File.join(dom_dir, name))
+  end
+end
+
+Then('the dom links of team are still in dom') do
+  %w[team team\ \ 🐶].each do |name|
+    raise "no #{name} in dom" unless File.symlink?(File.join(dom_dir, name))
+  end
+end
+
+Then('the dom folder is gone') do
+  raise 'dom folder is still there' if File.exist?(dom_dir)
+end
+
+Then('the dom link to ann is still there') do
+  raise 'link is gone' unless File.symlink?(File.join(dom_dir, 'ann'))
 end
 
 Given('the user has notes in the dude home of ann') do
@@ -128,12 +167,6 @@ end
 
 Then('the roster bytes are the same as noted') do
   raise 'roster bytes changed' unless File.binread(roster_path) == @roster_bytes
-end
-
-Then('the dom link to ann is in the printed folder') do
-  link = File.join(printed_folder, 'dom/ann')
-  raise "no link #{link}" unless File.symlink?(link)
-  raise 'the link is still in dom' if File.symlink?(File.join(dom_dir, 'ann'))
 end
 
 Then('the sample roster is gone') do

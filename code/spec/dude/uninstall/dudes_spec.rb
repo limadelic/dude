@@ -183,12 +183,26 @@ describe Dude::Uninstall::Dudes do
     expect(run_dudes).to include("#{path} (cannot move)", 'dude/roster.json')
   end
 
-  it 'takes the links to a gone home and the order of its job' do
+  it 'takes the dom links of a dom whose dude goes' do
     path = home('ann')
-    roster('ann' => { 'id' => 's1', 'home' => path })
-    File.symlink(path, File.join(@dom, 'ann'))
+    silos = { 'ann' => { 'id' => 's1', 'home' => path } }
+    doms = { 'ann' => { 'label' => '~/dom/ann  🐶', 'path' => '/code' } }
+    raw_roster(JSON.generate('silos' => silos, 'doms' => doms))
+    File.symlink('/code', File.join(@dom, 'ann'))
+    File.symlink('ann', File.join(@dom, 'ann  🐶'))
     run_dudes
     expect(File.symlink?(File.join(@folder, 'dom/ann'))).to be true
+    expect(File.symlink?(File.join(@folder, 'dom/ann  🐶'))).to be true
+  end
+
+  it 'keeps a dom link to a gone home that has no dom row and names it' do
+    path = home('ann')
+    roster('ann' => { 'id' => 's1', 'home' => path })
+    link = File.join(@dom, 'ann')
+    File.symlink(path, link)
+    note = "#{link} (points to a gone dude home)"
+    expect(run_dudes).to include note
+    expect(File.symlink?(link)).to be true
   end
 
   it 'does not call claude when there are no rows' do
@@ -241,7 +255,28 @@ describe Dude::Uninstall::Dudes do
     expect(run_dudes).to eq []
     expect(Dir.exist?(File.join(@folder, 'dudes/ann'))).to be true
     data = JSON.parse(File.read(File.join(@home, 'dude/roster.json')))
-    expect(data).to eq('silos' => {}, 'version' => 2)
+    expect(data).to eq('silos' => {}, 'doms' => {}, 'version' => 2)
+  end
+
+  it 'names a dom link that reaches a gone home by a relative path' do
+    path = home('ann')
+    link = File.join(@dom, 'ann')
+    File.symlink(File.join('..', '.claude', 'dudes', 'ann'), link)
+    roster('ann' => { 'home' => path })
+    note = "#{link} (points to a gone dude home)"
+    expect(run_dudes).to include note
+    expect(File.symlink?(link)).to be true
+  end
+
+  it 'names a dom link that reaches a gone home through a symlink path' do
+    alias_root = File.join(@root, 'alias')
+    File.symlink(@root, alias_root)
+    link = File.join(@dom, 'ann')
+    File.symlink(File.join(alias_root, '.claude/dudes/ann'), link)
+    roster('ann' => { 'home' => home('ann') })
+    note = "#{link} (points to a gone dude home)"
+    expect(run_dudes).to include note
+    expect(File.symlink?(link)).to be true
   end
 
   it 'keeps the roster bytes when no dude goes' do
@@ -253,13 +288,13 @@ describe Dude::Uninstall::Dudes do
   end
 
   it 'names a link to a home that stays' do
-    path = home('ann')
-    roster('ann' => { 'home' => path }, 'bob' => { 'home' => home('bob') })
+    roster(
+      'ann' => { 'home' => home('ann') },
+      'bob' => { 'home' => home('bob') }
+    )
     File.symlink(File.join(@home, 'dudes/bob'), File.join(@dom, 'bob'))
     live([{ 'name' => 'bob', 'state' => 'running' }])
-    expect(run_dudes).to include(
-      "#{File.join(@dom, 'bob')} (its dude stays)"
-    )
+    expect(run_dudes).to include("#{File.join(@dom, 'bob')} (its dude stays)")
     expect(File.symlink?(File.join(@dom, 'bob'))).to be true
   end
 
@@ -281,26 +316,5 @@ describe Dude::Uninstall::Dudes do
     roster('ann' => { 'home' => path }, 'bob' => { 'home' => path })
     expect(run_dudes).to eq []
     expect(File.exist?(File.join(@home, 'dude/roster.json'))).to be false
-  end
-
-  it 'names a dom link that reaches a gone home by a relative path' do
-    path = home('ann')
-    link = File.join(@dom, 'ann')
-    File.symlink(File.join('..', '.claude', 'dudes', 'ann'), link)
-    roster('ann' => { 'home' => path })
-    note = "#{link} (points to a gone dude home another way)"
-    expect(run_dudes).to include note
-    expect(File.symlink?(link)).to be true
-  end
-
-  it 'names a dom link that reaches a gone home through a symlink path' do
-    alias_root = File.join(@root, 'alias')
-    File.symlink(@root, alias_root)
-    link = File.join(@dom, 'ann')
-    File.symlink(File.join(alias_root, '.claude/dudes/ann'), link)
-    roster('ann' => { 'home' => home('ann') })
-    note = "#{link} (points to a gone dude home another way)"
-    expect(run_dudes).to include note
-    expect(File.symlink?(link)).to be true
   end
 end

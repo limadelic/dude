@@ -15,30 +15,41 @@ module Dude
         @git = GitCheck.new
       end
 
-      def rows
-        silos = read&.fetch('silos', {})
-        silos if silos.is_a?(Hash)
-      end
+      def rows = section('silos')
 
-      def run(gone)
+      def doms = section('doms').to_h.select { _2.is_a?(Hash) }
+
+      def stop(gone, leaving)
         return [] unless File.exist?(@path)
         return ["#{PATH} (a link, not a file)"] if File.symlink?(@path)
+        return [PATH] unless movable?(gone, leaving)
+        return if emptied?(gone, leaving, read)
 
+        ["#{PATH} (cannot copy)"] unless copy
+      end
+
+      def run(gone, leaving)
         data = read
-        return [PATH] if gone.empty? || data.nil? || @git.tracked?(@path)
+        return moved if emptied?(gone, leaving, data)
 
-        emptied?(gone, data) ? moved : cut(gone, data)
+        cut(gone, leaving, data)
       end
 
       private
 
-      def emptied?(gone, data)
-        data.fetch('silos', {}).keys.all? { gone.include?(_1) } &&
-          other_empty?(data)
+      def movable?(gone, leaving)
+        (gone + leaving).any? && !read.nil? && !@git.tracked?(@path)
       end
 
-      def other_empty?(data)
-        data.except('silos').values.all? { empty_list?(_1) }
+      def section(key)
+        value = read&.fetch(key, {})
+        value if value.is_a?(Hash)
+      end
+
+      def emptied?(gone, leaving, data)
+        data.fetch('silos', {}).keys.all? { gone.include?(_1) } &&
+          data.fetch('doms', {}).keys.all? { leaving.include?(_1) } &&
+          data.except('silos', 'doms').values.all? { empty_list?(_1) }
       end
 
       def empty_list?(value)
@@ -51,12 +62,16 @@ module Dude
         ["#{PATH} (cannot move)"]
       end
 
-      def cut(gone, data)
-        return ["#{PATH} (cannot copy)"] unless copy
-
-        store(data.merge('silos' => data['silos'].except(*gone)))
+      def cut(gone, leaving, data)
+        store(pruned(data, gone, leaving))
       rescue SystemCallError
         ["#{PATH} (cannot write)"]
+      end
+
+      def pruned(data, gone, leaving)
+        silos = data.fetch('silos', {}).except(*gone)
+        doms = data.fetch('doms', {}).except(*leaving)
+        data.merge('silos' => silos, 'doms' => doms)
       end
 
       def store(data)
@@ -78,9 +93,15 @@ module Dude
         return {} unless File.exist?(@path)
 
         data = JSON.load_file(@path)
-        data if data.is_a?(Hash)
+        data if valid?(data)
       rescue JSON::ParserError, SystemCallError
         nil
+      end
+
+      def valid?(data)
+        data.is_a?(Hash) && %w[silos doms].all? do |key|
+          data.fetch(key, {}).is_a?(Hash)
+        end
       end
     end
   end
