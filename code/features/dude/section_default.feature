@@ -1,9 +1,8 @@
 @roster:plain
-Feature: A section word with no name means dude in a plain shell
+Feature: A section word with no name means dude
 
-  Scenario Outline: A section of dude prints with no session and no claude
+  Scenario Outline: A section of dude prints
     * > dude <word>
-    * the screen shows
       """
       dude
       <line>

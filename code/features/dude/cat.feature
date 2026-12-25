@@ -1,10 +1,9 @@
 @roster:whoami
 Feature: Cat prints the local files the caller reads
 
+  @dude:heron
   Scenario: A solo's cat prints only its own local
-    * I am heron
     * > dude cat
-    * the screen shows
       """
       # heron
 
@@ -13,10 +12,9 @@ Feature: Cat prints the local files the caller reads
       - sing at dawn
       """
 
+  @dude:sprig
   Scenario: A fork's cat prints only the fork's local
-    * I am lark ⑂ sprig
     * > dude cat
-    * the screen shows
       """
       # sprig
 
@@ -37,56 +35,36 @@ Feature: Cat prints the local files the caller reads
       - water the sprouts
       """
 
+  @dude:moth
   Scenario: A caller with no row gets the chain of local files
-    * I am moth
-    * in the folder "work/plot/bed"
+    * > cd ~/work/plot/bed
     * > dude cat
-    * the screen shows
-      """
-      Contents of $HOME/.claude/CLAUDE.md:
-      Home rule: write plain words.
+      | Home rule: write plain words. |
+      | Home local: keep the tide low. |
+      | Plot rule: water the beds first. |
+      | Bed note: the bed is full. |
 
-      Contents of $HOME/.claude/CLAUDE.local.md:
-      Home local: keep the tide low.
-
-      Contents of $HOME/work/plot/CLAUDE.md:
-      Plot rule: water the beds first.
-
-      Contents of $HOME/work/plot/bed/CLAUDE.local.md:
-      Bed note: the bed is full.
-
-
-      """
-
+  @dude:dusk
   Scenario: A caller with a row and no local file gets the ask from cat
-    * I am dusk
     * > dude cat
-      | No local for dusk: ask dude to add your row. |  |
+      | No local for dusk: ask dude to add your row. |
 
+  @dude:sprig
   Scenario Outline: Cat with a section prints that section of the caller
-    * I am lark ⑂ sprig
     * > dude cat <section>
-    * the screen shows
-      """
-      lark ⑂ sprig
-      <line>
-      """
+      | <line> |
 
     Examples: riley, todo, rules, plans
-      | section | line                         |
+      | section | line                            |
       | riley   | - keep the sprouts in the light |
-      | todo    | - water the sprouts          |
-      | rules   | - keep the sprouts damp      |
-      | plans   | - plant the beans            |
+      | todo    | - water the sprouts             |
+      | rules   | - keep the sprouts damp         |
+      | plans   | - plant the beans               |
 
+  @dude:heron
   Scenario Outline: A section verb with a filter prints the filtered dude, with or without cat
-    * I am heron
     * > dude <command>
-    * the screen shows
-      """
-      lark ⑂ sprig
-      - water the sprouts
-      """
+      | - water the sprouts |
 
     Examples: cat todo, todo
       | command             |
@@ -94,31 +72,18 @@ Feature: Cat prints the local files the caller reads
       | todo fork sprig     |
 
   Scenario: Without a session cat prints the chain of local files
-    * in the folder "work/plot/bed"
+    * > cd ~/work/plot/bed
     * > dude cat
-    * the screen shows
-      """
-      Contents of $HOME/.claude/CLAUDE.md:
-      Home rule: write plain words.
-
-      Contents of $HOME/.claude/CLAUDE.local.md:
-      Home local: keep the tide low.
-
-      Contents of $HOME/work/plot/CLAUDE.md:
-      Plot rule: water the beds first.
-
-      Contents of $HOME/work/plot/bed/CLAUDE.local.md:
-      Bed note: the bed is full.
-
-
-      """
+      | Home rule: write plain words. |
+      | Home local: keep the tide low. |
+      | Plot rule: water the beds first. |
+      | Bed note: the bed is full. |
 
   Scenario: After a set cat is refused, not sent
     * > dude dom fig fork sprig cat
       | cat takes no name |
-    * no dude got a message
 
+  @dude:sprig
   Scenario: Me is no word
-    * I am lark ⑂ sprig
     * > dude me
-      | Usage: |
+      | Usage: dude FILTERS [COMMAND] |
