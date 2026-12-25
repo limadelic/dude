@@ -1,0 +1,253 @@
+require_relative '../../spec_helper'
+require 'dude/uninstall/dudes'
+require 'tmpdir'
+require 'fileutils'
+
+describe Dude::Uninstall::Dudes do
+  around do |example|
+    Dir.mktmpdir do |dir|
+      @root = File.realpath(dir)
+      @home = File.join(@root, '.claude')
+      @folder = File.join(@root, 'folder')
+      @dom = File.join(@root, 'dom')
+      FileUtils.mkdir_p(@dom)
+      example.run
+    end
+  end
+
+  def home(name)
+    File.join(@home, 'dudes', name).tap do |path|
+      FileUtils.mkdir_p(path)
+      File.write(File.join(path, 'CLAUDE.md'), "You are #{name}.\n")
+    end
+  end
+
+  def roster(silos)
+    raw_roster(JSON.generate('silos' => silos, 'doms' => {}))
+  end
+
+  def raw_roster(text)
+    FileUtils.mkdir_p(File.join(@home, 'dude'))
+    File.write(File.join(@home, 'dude/roster.json'), text)
+  end
+
+  def run_dudes = described_class.new(@home, @folder, @dom).run
+
+  def live(rows) = allow(described_class).to receive(:live).and_return(rows)
+
+  before { live([]) }
+
+  it 'moves a dude home and its row goes with the roster' do
+    roster('ann' => { 'id' => 's1', 'home' => home('ann') })
+    expect(run_dudes).to eq []
+    claude = File.join(@folder, 'dudes/ann/CLAUDE.md')
+    expect(File.read(claude)).to eq "You are ann.\n"
+    expect(Dir.exist?(File.join(@home, 'dudes/ann'))).to be false
+    expect(File.exist?(File.join(@home, 'dude/roster.json'))).to be false
+  end
+
+  it 'moves a dude home whole, with the user files in it' do
+    path = home('ann')
+    File.write(File.join(path, 'notes.txt'), 'mine')
+    roster('ann' => { 'home' => path })
+    run_dudes
+    expect(File.read(File.join(@folder, 'dudes/ann/notes.txt'))).to eq 'mine'
+  end
+
+  it 'keeps a dude that runs now, its row and the roster' do
+    live([{ 'name' => 'ann', 'state' => 'running' }])
+    roster('ann' => { 'home' => home('ann') })
+    expect(run_dudes).to include("#{@home}/dudes/ann (runs now)")
+    expect(Dir.exist?(File.join(@home, 'dudes/ann'))).to be true
+    expect(File.exist?(File.join(@home, 'dude/roster.json'))).to be true
+  end
+
+  it 'keeps a dude whose session id is the id of its roster row' do
+    live([{ 'name' => 'zed', 'state' => 'idle', 'sessionId' => 's1' }])
+    roster('ann' => { 'id' => 's1', 'home' => home('ann') })
+    expect(run_dudes).to include("#{@home}/dudes/ann (runs now)")
+  end
+
+  it 'keeps a dude whose session has a cwd inside its home' do
+    cwd = File.join(@home, 'dudes/ann/sub')
+    live([{ 'name' => 'zed', 'state' => 'idle', 'cwd' => cwd }])
+    roster('ann' => { 'home' => home('ann') })
+    expect(run_dudes).to include("#{@home}/dudes/ann (runs now)")
+  end
+
+  it 'does not keep a dude whose only match is stopped' do
+    live([{ 'name' => 'ann', 'state' => 'stopped' }])
+    roster('ann' => { 'home' => home('ann') })
+    expect(run_dudes).to eq []
+  end
+
+  it 'keeps the homes when claude agents cannot run' do
+    live(nil)
+    roster('ann' => { 'home' => home('ann') })
+    note = "#{@home}/dudes/ann (claude agents cannot run)"
+    expect(run_dudes).to include(note)
+  end
+
+  it 'counts a claude that exits non-zero as cannot run' do
+    bin = File.join(@root, 'bin')
+    FileUtils.mkdir_p(bin)
+    claude = File.join(bin, 'claude')
+    File.write(claude, "#!/bin/sh\necho '[]'\nexit 1\n")
+    File.chmod(0o755, claude)
+    allow(described_class).to receive(:live).and_call_original
+    roster('ann' => { 'home' => home('ann') })
+    old_path = ENV.fetch('PATH')
+    ENV['PATH'] = "#{bin}:#{old_path}"
+    note = "#{@home}/dudes/ann (claude agents cannot run)"
+    expect(run_dudes).to include(note)
+  ensure
+    ENV['PATH'] = old_path
+  end
+
+  it 'keeps an old silos home and names it' do
+    path = File.join(@home, 'silos/ann')
+    FileUtils.mkdir_p(path)
+    roster('ann' => { 'home' => path })
+    expect(run_dudes).to include("#{path} (not a .claude/dudes home)")
+    expect(Dir.exist?(path)).to be true
+  end
+
+  it 'keeps a home that is a link and names it' do
+    real = File.join(@root, 'elsewhere')
+    FileUtils.mkdir_p(real)
+    FileUtils.mkdir_p(File.join(@home, 'dudes'))
+    link = File.join(@home, 'dudes/ann')
+    File.symlink(real, link)
+    roster('ann' => { 'home' => link })
+    expect(run_dudes).to include("#{link} (a link, not a folder)")
+  end
+
+  it 'keeps a dudes folder that is a link and names it' do
+    real = File.join(@root, 'elsewhere')
+    path = File.join(real, 'ann')
+    FileUtils.mkdir_p(path)
+    FileUtils.mkdir_p(@home)
+    File.symlink(real, File.join(@home, 'dudes'))
+    roster('ann' => { 'home' => File.join(@home, 'dudes/ann') })
+    expect(run_dudes).to include('dudes')
+    expect(Dir.exist?(path)).to be true
+  end
+
+  it 'keeps a user folder in the dudes folder that has no row and names it' do
+    home('mine')
+    roster('ann' => { 'home' => home('ann') })
+    expect(run_dudes).to include 'dudes/mine'
+  end
+
+  it 'names a silos folder with no row' do
+    FileUtils.mkdir_p(File.join(@home, 'silos/old'))
+    expect(run_dudes).to include 'silos/old'
+  end
+
+  it 'counts a row whose home is gone as gone, so the roster goes' do
+    roster('ann' => { 'home' => File.join(@home, 'dudes/ann') })
+    expect(run_dudes).to eq []
+    expect(File.exist?(File.join(@home, 'dude/roster.json'))).to be false
+  end
+
+  it 'keeps the roster and names it when silos is not a hash' do
+    home('ann')
+    raw_roster('{"silos":[1]}')
+    expect(run_dudes).to include 'dude/roster.json'
+    expect(Dir.exist?(File.join(@home, 'dudes/ann'))).to be true
+  end
+
+  it 'keeps the roster and names it when it cannot be read' do
+    home('ann')
+    raw_roster('{ nope')
+    expect(run_dudes).to include 'dude/roster.json'
+    expect(Dir.exist?(File.join(@home, 'dudes/ann'))).to be true
+  end
+
+  it 'names a home that cannot move and keeps its row' do
+    path = home('ann')
+    roster('ann' => { 'home' => path })
+    allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
+    expect(run_dudes).to include("#{path} (cannot move)", 'dude/roster.json')
+  end
+
+  it 'takes the links to a gone home and the order of its job' do
+    path = home('ann')
+    roster('ann' => { 'id' => 's1', 'home' => path })
+    File.symlink(path, File.join(@dom, 'ann'))
+    run_dudes
+    expect(File.symlink?(File.join(@folder, 'dom/ann'))).to be true
+  end
+
+  it 'does not call claude when there are no rows' do
+    expect(described_class).not_to receive(:live)
+    run_dudes
+  end
+  it 'keeps a pub file in the dudes folder and names it' do
+    FileUtils.mkdir_p(File.join(@home, 'dudes'))
+    File.write(File.join(@home, 'dudes/inbox.json'), '[]')
+    roster('ann' => { 'home' => home('ann') })
+    expect(run_dudes).to include 'dudes/inbox.json'
+    expect(File.exist?(File.join(@home, 'dudes/inbox.json'))).to be true
+  end
+
+  it 'keeps a dude whose cwd reaches its home through a symlink' do
+    alias_root = File.join(@root, 'alias')
+    File.symlink(@root, alias_root)
+    cwd = File.join(alias_root, '.claude/dudes/ann')
+    live([{ 'name' => 'zed', 'state' => 'idle', 'cwd' => cwd }])
+    roster('ann' => { 'home' => home('ann') })
+    expect(run_dudes).to include("#{@home}/dudes/ann (runs now)")
+  end
+
+  it 'does not keep a dude for a cwd in another home that starts the same' do
+    cwd = File.join(@home, 'dudes/ann2')
+    live([{ 'name' => 'zed', 'state' => 'idle', 'cwd' => cwd }])
+    roster('ann' => { 'home' => home('ann') })
+    expect(run_dudes).to eq []
+  end
+
+  it 'keeps a dude whose roster id is the id of a live row' do
+    row = { 'name' => 'zed', 'state' => 'idle', 'id' => 's1' }
+    live([row.merge('sessionId' => 'other')])
+    roster('ann' => { 'id' => 's1', 'home' => home('ann') })
+    expect(run_dudes).to include("#{@home}/dudes/ann (runs now)")
+  end
+
+  it 'names a git tracked home with the git check reason' do
+    path = home('ann')
+    roster('ann' => { 'home' => path })
+    git = double(tracked?: true)
+    allow(Dude::Uninstall::GitCheck).to receive(:new).and_return(git)
+    expect(run_dudes).to include("#{path} (#{Dude::Uninstall::GitCheck::REASON})")
+  end
+
+  it 'keeps a roster with a bad key and moves the homes' do
+    path = home('ann')
+    silos = { 'ann' => { 'home' => path } }
+    raw_roster(JSON.generate('silos' => silos, 'version' => 2))
+    expect(run_dudes).to include 'dude/roster.json'
+    expect(Dir.exist?(File.join(@folder, 'dudes/ann'))).to be true
+  end
+
+  it 'names a dom link that reaches a gone home by a relative path' do
+    path = home('ann')
+    link = File.join(@dom, 'ann')
+    File.symlink(File.join('..', '.claude', 'dudes', 'ann'), link)
+    roster('ann' => { 'home' => path })
+    note = "#{link} (points to a gone dude home another way)"
+    expect(run_dudes).to include note
+    expect(File.symlink?(link)).to be true
+  end
+
+  it 'names a dom link that reaches a gone home through a symlink path' do
+    alias_root = File.join(@root, 'alias')
+    File.symlink(@root, alias_root)
+    link = File.join(@dom, 'ann')
+    File.symlink(File.join(alias_root, '.claude/dudes/ann'), link)
+    roster('ann' => { 'home' => home('ann') })
+    note = "#{link} (points to a gone dude home another way)"
+    expect(run_dudes).to include note
+    expect(File.symlink?(link)).to be true
+  end
+end

@@ -1,4 +1,6 @@
 require 'fileutils'
+require_relative 'git_check'
+require_relative 'mover'
 
 module Dude
   class Uninstall
@@ -12,31 +14,26 @@ module Dude
         @home = home
         @folder = folder
         @keep = keep
+        @git = GitCheck.new
       end
 
       def run
         present = PATHS.select { file?(_1) && !@keep.include?(_1) }
-        stays = present.select { tracked?(_1) }
-        (present - stays).each { move_to(_1) }
+        notes = present.filter_map { review(_1) }
         remove_dude_folder
-        stays
+        notes
       end
 
       private
 
       def file?(path) = File.file?(File.join(@home, path))
 
-      def tracked?(path)
-        system(
-          'git', '-C', @home, 'ls-files', '--error-unmatch', '--', path,
-          out: File::NULL, err: File::NULL
-        ) != false
-      end
+      def review(path)
+        from = File.join(@home, path)
+        return "#{path} (#{GitCheck::REASON})" if @git.tracked?(from)
+        return if Mover.move(from, File.join(@folder, path))
 
-      def move_to(path)
-        target = File.join(@folder, path)
-        FileUtils.mkdir_p(File.dirname(target))
-        FileUtils.mv(File.join(@home, path), target)
+        "#{path} (cannot move)"
       end
 
       def remove_dude_folder

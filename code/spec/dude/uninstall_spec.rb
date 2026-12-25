@@ -70,16 +70,28 @@ describe Dude::Uninstall do
     expect(File.symlink?(dude)).to be true
   end
 
-  it 'removes the folder it made when nothing was moved or copied' do
-    before = Dir.glob(File.join(Dir.tmpdir, 'dude_uninstall*'))
-    expect { uninstall }.to output(/Nothing of dude/).to_stdout
-    expect(
-      Dir.glob(
-        File.join(
-          Dir.tmpdir,
-          'dude_uninstall*'
-        )
-      ) - before
-    ).to be_empty
+  it 'prints the folder line even when nothing was moved' do
+    expect { uninstall }.to output(/went to \S+\nNothing of dude/).to_stdout
+  end
+
+  it 'names a silos folder with no row' do
+    FileUtils.mkdir_p(File.join(@home, 'silos/old'))
+    expect { uninstall }.to output(%r{Stayed: silos/old; your files}).to_stdout
+  end
+
+  it 'prints the folder and the Stayed line when a move fails' do
+    put('status.json')
+    allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
+    expect { uninstall }.to output(
+      %r{went to \S+\nStayed: status.json \(cannot move\); your files}
+    ).to_stdout
+  end
+  it 'says one line and goes on when a part fails' do
+    put('status.json')
+    error = StandardError.new('boom')
+    allow(Dude::Uninstall::StateFiles).to receive(:new).and_raise(error)
+    expect { uninstall }.to output(/went to \S+\n/).to_stdout
+      .and output(/dude uninstall stopped: boom\n/).to_stderr
+    expect(File.exist?(File.join(@home, 'status.json'))).to be true
   end
 end

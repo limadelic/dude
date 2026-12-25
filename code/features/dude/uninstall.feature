@@ -63,7 +63,7 @@ Feature: gem uninstall takes out what dude wrote and keeps the rest
     And the sample settings.json is as it was
     And the stayed line includes "not valid JSON"
 
-  Scenario: A fault in the uninstall code is one line and the gem exits 0
+  Scenario: A dude file that cannot move stays and is named
     Given the sample settings.json is:
       """
       {
@@ -75,7 +75,7 @@ Feature: gem uninstall takes out what dude wrote and keeps the rest
     And the sample dude folder is not writable
     When gem uninstall runs
     Then the gem exits 0
-    And the error output has one line starting with "dude uninstall:"
+    And the stayed line includes "cannot move"
 
   Scenario: A path that git tracks stays
     Given the sample settings.json is:

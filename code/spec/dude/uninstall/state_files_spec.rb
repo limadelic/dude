@@ -13,6 +13,7 @@ describe Dude::Uninstall::StateFiles do
   end
 
   let(:sut) { described_class.new(@home, @folder) }
+  let(:reason) { 'git tracks it or cannot check it' }
 
   def put(path)
     full = File.join(@home, path)
@@ -29,7 +30,6 @@ describe Dude::Uninstall::StateFiles do
       dude/bar.json dude/settings.json dude/usage_cache.json
       dude/usage_cache.json.lock .spend-cache.json status.json
     ].each { put(_1) }
-    allow(sut).to receive(:system).and_return(false)
     expect(sut.run).to eq([])
     lock = 'dude/usage_cache.json.lock'
     expect(moved(lock)).to eq lock
@@ -39,36 +39,34 @@ describe Dude::Uninstall::StateFiles do
 
   it 'leaves the restart file where it is' do
     put('dude/restart')
-    allow(sut).to receive(:system).and_return(false)
     expect(sut.run).to eq([])
     expect(home_has?('dude/restart')).to be true
   end
 
   it 'leaves a kept file where it is' do
     put('dude/settings.json')
-    allow(sut).to receive(:system).and_return(false)
     described_class.new(@home, @folder, keep: ['dude/settings.json']).run
     expect(home_has?('dude/settings.json')).to be true
   end
 
-  it 'keeps a file that git tracks' do
+  it 'keeps a file that git tracks and names why' do
     put('status.json')
-    allow(sut).to receive(:system).and_return(true)
-    expect(sut.run).to eq(['status.json'])
+    system('git', '-C', @home, 'init', '-q')
+    system('git', '-C', @home, 'add', 'status.json')
+    expect(sut.run).to eq(["status.json (#{reason})"])
     expect(home_has?('status.json')).to be true
   end
 
-  it 'keeps a file that git cannot run to check' do
+  it 'keeps a file that git cannot run to check and names why' do
     put('status.json')
-    allow(sut).to receive(:system).and_return(nil)
-    expect(sut.run).to eq(['status.json'])
+    allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
+    expect(sut.run).to eq(["status.json (#{reason})"])
     expect(home_has?('status.json')).to be true
   end
 
-  it 'moves a file when the home is no git repo' do
+  it 'names a file that cannot move' do
     put('status.json')
-    allow(sut).to receive(:system).and_return(false)
-    expect(sut.run).to eq([])
-    expect(moved('status.json')).to eq 'status.json'
+    allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
+    expect(sut.run).to eq(['status.json (cannot move)'])
   end
 end
