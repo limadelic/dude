@@ -89,9 +89,8 @@ module TagFiles
 
   def stop_pomo_timer
     lock = File.join(@home, 'pomo.lock')
-    return unless @pomo_status && File.exist?(lock)
-
-    Process.kill('TERM', -File.read(lock).to_i)
+    pid = File.exist?(lock) ? File.read(lock).to_i : 0
+    Process.kill('TERM', -pid) if @pomo_status && pid.positive?
   rescue Errno::ESRCH
     nil
   end
