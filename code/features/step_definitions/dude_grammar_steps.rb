@@ -4,19 +4,15 @@ require 'open3'
 require_relative '../support/dude_grammar'
 require_relative '../support/folder_run'
 require_relative '../support/home_check'
-require_relative '../support/history_check'
 require_relative '../support/locals_check'
 require_relative '../support/me_session'
 require_relative '../support/number_check'
 require_relative '../support/order_check'
 require_relative '../support/place_check'
-require_relative '../support/roster_row_check'
 require_relative '../support/screen_text'
 require_relative '../support/sentence_check'
-require_relative '../support/sessions_check'
 
 World(DudeGrammar)
-World(SessionsCheck)
 World(NumberCheck)
 World(OrderCheck)
 World(PlaceCheck)
@@ -24,9 +20,7 @@ World(ScreenText)
 World(SentenceCheck)
 World(FolderRun)
 World(HomeCheck)
-World(HistoryCheck)
 World(LocalsCheck)
-World(RosterRowCheck)
 World(MeSession)
 
 HOME_ROSTERS = %w[

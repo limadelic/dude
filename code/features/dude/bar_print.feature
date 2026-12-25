@@ -1,4 +1,4 @@
-@bar_print @roster:barred
+@roster:barred
 Feature: dude bar prints the bar that a session drew
 
   Scenario: dude bar prints the saved bar of dude
