@@ -11,8 +11,7 @@ RSpec.describe RuboCop::Cop::Dude::StepList, :config do
     {
       'File' => home,
       'Steps' => [
-        { 'keyword' => 'When', 'pattern' => '^> (.+)$' },
-        { 'keyword' => 'Given', 'pattern' => '^I am (.+)$' }
+        { 'keyword' => 'When', 'pattern' => '^> (.+)$' }
       ]
     }
   end
@@ -27,18 +26,14 @@ RSpec.describe RuboCop::Cop::Dude::StepList, :config do
     expect(messages('When(/^> (.+)$/) { }')).to eq([])
   end
 
-  it 'accepts a listed step in its file as a string keyword' do
-    expect(messages('Given(/^I am (.+)$/) { }')).to eq([])
-  end
-
   it 'flags a listed step in another file' do
     expect(messages('When(/^> (.+)$/) { }', 'spec/x_spec.rb'))
       .to eq([format(list::LIST, '^> (.+)$')])
   end
 
   it 'flags a listed step in lib' do
-    expect(messages('Given(/^I am (.+)$/) { }', 'lib/x.rb'))
-      .to eq([format(list::LIST, '^I am (.+)$')])
+    expect(messages('When(/^> (.+)$/) { }', 'lib/x.rb'))
+      .to eq([format(list::LIST, '^> (.+)$')])
   end
 
   it 'flags the slash step as an unknown step' do
@@ -52,8 +47,8 @@ RSpec.describe RuboCop::Cop::Dude::StepList, :config do
   end
 
   it 'flags a string pattern that is not listed' do
-    expect(messages("Given('I am owl') { }"))
-      .to eq([format(list::LIST, 'I am owl')])
+    expect(messages("When('> owl') { }"))
+      .to eq([format(list::LIST, '> owl')])
   end
 
   it 'flags a pattern made in a loop' do
@@ -94,7 +89,7 @@ RSpec.describe RuboCop::Cop::Dude::StepList, :config do
   end
 
   it 'accepts a listed step through the Cucumber DSL' do
-    source = 'Cucumber::Glue::Dsl.Given(/^I am (.+)$/) { }'
+    source = 'Cucumber::Glue::Dsl.When(/^> (.+)$/) { }'
     expect(messages(source)).to eq([])
   end
 

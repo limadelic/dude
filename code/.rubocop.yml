@@ -28,7 +28,10 @@ Dude/OneClassPerFile:
     - lib/**/*.rb
 
 Dude/StepList:
-  Enabled: false
+  Enabled: true
+  Severity: error
+  Include:
+    - features/step_definitions/**/*.rb
   File: features/step_definitions/dude_steps.rb
   Steps:
     - keyword: When
