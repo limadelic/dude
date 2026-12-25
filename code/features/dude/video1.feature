@@ -96,7 +96,7 @@ Feature: the script of video 1 runs end to end in one sample home
     When the shell runs these in order, each prints
       | dude off | off: dude |
       | dude on | on: dude |
-    Given the dude writes his riley in the local
+    Given the dude writes "- riley: find the rug" under Riley in the local
     When the session runs dude local riley
     Then the output is:
       """
@@ -110,6 +110,7 @@ Feature: the script of video 1 runs end to end in one sample home
     Then the output is:
       """
       # dude
+
       ## Riley
 
       - riley: find the rug
@@ -152,8 +153,12 @@ Feature: the script of video 1 runs end to end in one sample home
     And the command exit code is 0
     When the session compacts after the human typed
       | who are you? |
+      | use a Haiku subagent for the small work |
       | explain time zones |
       | tldr |
+      | The main thing is: find the rug. Write it in your local as the riley. |
+      | The car has to come back, but it can wait. The drink is a white russian, just for you. |
+      | which files in here say anything about a rug? abide |
       | wash the car |
     And the session runs dude local new
     Then the output is:
@@ -161,8 +166,12 @@ Feature: the script of video 1 runs end to end in one sample home
       ## New
 
       - who are you?
+      - use a Haiku subagent for the small work
       - explain time zones
       - tldr
+      - The main thing is: find the rug. Write it in your local as the riley.
+      - The car has to come back, but it can wait. The drink is a white russian, just for you.
+      - which files in here say anything about a rug? abide
       - wash the car
       """
     When the shell runs these in order, each prints

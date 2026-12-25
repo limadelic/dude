@@ -144,10 +144,6 @@ Given('the editor adds the line {string} to the global') do |line|
   File.write(video1_global, "#{File.read(video1_global)}#{line}\n")
 end
 
-Given('the dude writes his riley in the local') do
-  File.write(video1_local, "#{video1_riley}## Riley\n\n- riley: find the rug\n")
-end
-
 Given('the dude writes {string} under {word} in the local') do |line, section|
   File.write(video1_local, "#{video1_riley}\n## #{section}\n\n#{line}\n")
 end
