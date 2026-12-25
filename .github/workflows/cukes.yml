@@ -101,11 +101,28 @@ jobs:
         env:
           CUCUMBER_PUBLISH_ENABLED: "false"
         run: |
+          mkdir -p "$RUNNER_TEMP/parts"
+          grep -rc Scenario features --include='*.feature' |
+            sort -t: -k2 -rn | cut -d: -f1 |
+            xargs -P "$(nproc)" -n 4 sh -c '
+              part="$RUNNER_TEMP/parts/$$"
+              SIMPLECOV_DIR="$part" bundle exec cucumber \
+                --publish-quiet --strict \
+                --format progress \
+                --format message --out "$part.ndjson" \
+                --format json --out "$part.json" \
+                "$@" > "$part.log" 2>&1
+              code=$?
+              cat "$part.log"
+              exit $code
+            ' cucumber
+
+      - name: Merge the reports
+        if: ${{ !cancelled() }}
+        working-directory: code
+        run: |
           mkdir -p reports
-          bundle exec cucumber --publish-quiet --strict \
-            --format progress \
-            --format html --out reports/report.html \
-            --format json --out reports/cucumber.json
+          bundle exec ruby ../.github/merge_cukes.rb "$RUNNER_TEMP/parts" reports
 
       - id: cukes
         if: ${{ !cancelled() }}
