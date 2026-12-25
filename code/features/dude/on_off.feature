@@ -52,8 +52,10 @@ Feature: On and off start and stop dudes
 
   Scenario: A dude that does not stop fails, and the others stop
     * > dude gull otter off
-      | failed: | gull |
-      | off: | otter |
+      """
+      failed: gull: Could not stop gull
+      off: otter
+      """
     * > dude otter off
       | otter is off already |
 

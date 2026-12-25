@@ -3,8 +3,12 @@ Feature: Color is a filter
 
   Scenario: The colored dudes of a set are listed
     * > dude idols color
-      | plum.finch | red |
-      | fig.finch ⑂ egret | blue |
+      """
+      plum
+        plum.finch
+      fig
+        fig.finch ⑂ egret
+      """
 
   Scenario: The dudes with no color are listed
     * > dude idols -color
@@ -19,4 +23,7 @@ Feature: Color is a filter
 
   Scenario: The colored forks are listed
     * > dude ls color forks
-      | fig.finch ⑂ egret | blue |
+      """
+      fig
+        fig.finch ⑂ egret
+      """
