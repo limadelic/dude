@@ -27,7 +27,8 @@ module Dude
       end
 
       def deliver_to(dudes)
-        puts "#{filter}: #{@text}"
+        return puts('0 dudes') if dudes.empty?
+
         results = dudes.map { |dude| deliver(dude) }
         exit 1 if results.include?(false)
       end
@@ -43,16 +44,11 @@ module Dude
         exit 1
       end
 
-      def filter
-        words = @words.first(@words.size - @sentence.words.size)
-        (words - [Sentence::NAMED]).join(' ')
-      end
-
       def deliver(dude)
         return puts("#{dude.name} is off") unless live.include?(dude.name)
 
         sent = Attempt.call(dude.name) { send_text(dude.name) }
-        puts "sent to #{dude.name}" if sent
+        puts "“#{@text}” → sent to #{dude.name}" if sent
         sent
       end
 

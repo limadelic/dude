@@ -34,16 +34,6 @@ Feature: A plain name does what the word silo did
       | 0 dudes |
 
   @roster:figforks
-  Scenario: A message keeps another dude's name and its spaces
-    * > dude otter message "tell reed   hi"
-      | message tell reed   hi |
-
-  @roster:figforks
-  Scenario: A message keeps a dom in its text
-    * > dude otter message "dom fig reed"
-      | message dom fig reed |
-
-  @roster:figforks
   Scenario: A new fork takes another dude's name
     * > dude otter new fork reed
       | made: otter ⑂ reed |

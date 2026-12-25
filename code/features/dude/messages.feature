@@ -4,9 +4,8 @@ Feature: Words after a set are a message to its dudes
   Scenario: Each dude of the set gets the words
     * > dude dom elm please push your work
     * the rows come in this order
-      | dom elm: please push your work |
-      | sent to elm.fern |
-      | sent to elm.reed |
+      | “please push your work” → sent to elm.fern |
+      | “please push your work” → sent to elm.reed |
     * these dudes got a message
       | elm.fern | please push your work |
       | elm.reed | please push your work |
@@ -68,9 +67,8 @@ Feature: Words after a set are a message to its dudes
 
   Scenario: A word after forks is a message to the live forks only
     * > dude forks heron
-      | forks: heron |
-      | sent to jay ⑂ mist |
-      | sent to jay ⑂ wick |
+      | “heron” → sent to jay ⑂ mist |
+      | “heron” → sent to jay ⑂ wick |
     * these dudes got a message
       | jay ⑂ mist | heron |
       | jay ⑂ wick | heron |

@@ -38,11 +38,10 @@ describe Dude::Helpers::MessageCommand do
   end
 
   describe '#call' do
-    it 'prints the set and the message, then sends it to each dude' do
+    it 'prints the message and the dude for each one that got it' do
       expect { sut.call }.to output(<<~OUT).to_stdout
-        dom elm: please push your work
-        sent to elm.fern
-        sent to elm.reed
+        “please push your work” → sent to elm.fern
+        “please push your work” → sent to elm.reed
       OUT
       expect(sent).to eq(
         [
@@ -57,9 +56,8 @@ describe Dude::Helpers::MessageCommand do
 
       it 'says it is off and sends it nothing' do
         expect { sut.call }.to output(<<~OUT).to_stdout
-          dom elm: please push your work
           elm.fern is off
-          sent to elm.reed
+          “please push your work” → sent to elm.reed
         OUT
         expect(sent).to eq([['elm.reed', 'please push your work']])
       end
@@ -74,9 +72,8 @@ describe Dude::Helpers::MessageCommand do
             expect(error.status).to eq(1)
           end
         end.to output(<<~OUT).to_stdout
-          dom elm: please push your work
           failed: elm.fern: no answer from elm.fern
-          sent to elm.reed
+          “please push your work” → sent to elm.reed
         OUT
         expect(sent.size).to eq(2)
       end
@@ -87,7 +84,7 @@ describe Dude::Helpers::MessageCommand do
       let(:dudes) { [] }
 
       it 'is a message to the set' do
-        expect { sut.call }.to output("ls -color: hi\n").to_stdout
+        expect { sut.call }.to output("0 dudes\n").to_stdout
       end
     end
 
@@ -96,7 +93,7 @@ describe Dude::Helpers::MessageCommand do
       let(:dudes) { [] }
 
       it 'is a message to the empty set, not too wide' do
-        expect { sut.call }.to output("ls -ls: hi\n").to_stdout
+        expect { sut.call }.to output("0 dudes\n").to_stdout
       end
     end
 
@@ -107,7 +104,7 @@ describe Dude::Helpers::MessageCommand do
         stub(targets).call { Dude::Dudes::Exact.abort_missing('@', 'gecko') }
       end
 
-      it 'prints no set line and sends nothing' do
+      it 'prints nothing and sends nothing' do
         expect do
           expect { sut.call }.to raise_error(SystemExit)
         end.to output('').to_stdout

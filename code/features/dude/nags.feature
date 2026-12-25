@@ -23,9 +23,8 @@ Feature: Dude nags
 
   Scenario: Words after nags go to the waiting and blocked dudes, not the idle one
     * > dude nags hi there
-      | nags: hi there |
-      | sent to bay.reed |
-      | sent to moss.pike |
+      | “hi there” → sent to bay.reed |
+      | “hi there” → sent to moss.pike |
     * these dudes got a message
       | bay.reed | hi there |
       | moss.pike | hi there |
