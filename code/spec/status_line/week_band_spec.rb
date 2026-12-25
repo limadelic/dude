@@ -4,7 +4,7 @@ require_relative '../../lib/dude/status_line/week_band'
 require_relative '../helpers/fresh_usage_cache'
 require_relative '../../lib/dude/transcript/usage_cache_store'
 require_relative '../../lib/dude/transcript/usage_cache'
-require_relative '../../lib/dude/transcript/silo_registry'
+require_relative '../../lib/dude/transcript/dude_registry'
 
 describe Dude::StatusLine::WeekBand do
   include_context 'band spec setup'
@@ -44,7 +44,7 @@ describe Dude::StatusLine::WeekBand do
         File.write(silos_path, JSON.generate(silos_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
 
         parsed_cache_data = JSON.parse(json_str, symbolize_names: true)
@@ -97,7 +97,7 @@ describe Dude::StatusLine::WeekBand do
         File.write(silos_path, JSON.generate(silos_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
 
         parsed_cache_data = JSON.parse(json_str, symbolize_names: true)
@@ -141,7 +141,7 @@ describe Dude::StatusLine::WeekBand do
         File.write(silos_path, JSON.generate(silos_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
         cache = cache_store.load(SimplePriceTable.new)
 

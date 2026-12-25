@@ -9,13 +9,13 @@ describe Dude::Helpers::DonView do
   let(:words) { %w[don alpha] }
   let(:registry) { Object.new }
   let(:store) { Object.new }
-  let(:silo_list) { Object.new }
+  let(:dude_list) { Object.new }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).verify!('alpha')
-    stub(Dude::Silo::List).new { silo_list }
-    stub(silo_list).dons('alpha') { 'sancho' }
+    stub(Dude::Silo::List).new { dude_list }
+    stub(dude_list).dons('alpha') { 'sancho' }
   end
 
   describe '#call' do

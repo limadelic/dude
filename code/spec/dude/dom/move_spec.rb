@@ -44,7 +44,7 @@ describe Dude::Dom::Move do
   end
 
   before do
-    stub(Dude::Transcript::SiloRegistry).new { registry }
+    stub(Dude::Transcript::DudeRegistry).new { registry }
     stub(registry).load
     stub(registry).doms { { dom => { 'label' => label } } }
     stub(File).read { |path| files.fetch(path) }

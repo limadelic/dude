@@ -2,7 +2,7 @@ require 'json'
 
 module Dude
   module Transcript
-    class SiloRegistry
+    class DudeRegistry
       ROSTER = '~/.claude/dude/roster.json'.freeze
       OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
 
@@ -111,4 +111,4 @@ module Dude
   end
 end
 
-require_relative 'silo_registry/retired'
+require_relative 'dude_registry/retired'

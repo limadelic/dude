@@ -1,6 +1,6 @@
 module Dude
   module Transcript
-    class CurrentSilo
+    class CurrentDude
       def initialize(registry)
         @registry = registry
       end

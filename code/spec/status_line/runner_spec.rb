@@ -313,9 +313,9 @@ describe Dude::StatusLine::Runner do
     let(:sut) { described_class.new(input.to_json) }
     let(:cache) { instance_double(Dude::Transcript::UsageCache) }
     let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
-    let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
-    let(:current_silo) { instance_double(Dude::Transcript::CurrentSilo) }
-    let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
+    let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
+    let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
+    let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
     let(:band) { instance_double(Dude::Transcript::Band) }
     let(:input) do
       {
@@ -334,19 +334,19 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::AnthropicToken).fetch { '' }
       stub(Dude::Transcript::UsageCacheStore).new { cache_store }
       stub(cache_store).load { cache }
-      stub(Dude::Transcript::SiloRegistry).new { registry }
+      stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load
       stub(registry).roster { {} }
-      stub(Dude::Transcript::CurrentSilo).new { current_silo }
-      stub(Dude::Transcript::SiloUsage).new { silo_usage }
+      stub(Dude::Transcript::CurrentDude).new { current_dude }
+      stub(Dude::Transcript::DudeUsage).new { dude_usage }
       stub(Dude::Transcript::Band).new { band }
     end
 
     context 'when cache loads successfully and band is computed' do
       before do
-        stub(current_silo).call { 'uuid-code' }
-        stub(silo_usage).ratio { 2.5 }
-        stub(silo_usage).active_count { 2 }
+        stub(current_dude).call { 'uuid-code' }
+        stub(dude_usage).ratio { 2.5 }
+        stub(dude_usage).active_count { 2 }
         stub(band).color { :yellow }
         stub(Dude::StatusLine::RateLimit).new do
           double(to_s: '🌞 bar')
@@ -362,7 +362,7 @@ describe Dude::StatusLine::Runner do
 
     context 'when silo is nil' do
       before do
-        stub(current_silo).call { nil }
+        stub(current_dude).call { nil }
         stub(Dude::StatusLine::RateLimit).new do
           double(to_s: '🌞 bar')
         end
@@ -377,8 +377,8 @@ describe Dude::StatusLine::Runner do
 
     context 'when cache is empty' do
       before do
-        stub(current_silo).call { 'uuid-code' }
-        stub(silo_usage).active_count { 0 }
+        stub(current_dude).call { 'uuid-code' }
+        stub(dude_usage).active_count { 0 }
         stub(Dude::StatusLine::RateLimit).new do
           double(to_s: '🌞 bar')
         end
@@ -393,8 +393,8 @@ describe Dude::StatusLine::Runner do
 
     context 'when active_count is 1 (solo)' do
       before do
-        stub(current_silo).call { 'uuid-code' }
-        stub(silo_usage).active_count { 1 }
+        stub(current_dude).call { 'uuid-code' }
+        stub(dude_usage).active_count { 1 }
         stub(Dude::StatusLine::RateLimit).new do
           double(to_s: '🌞 bar')
         end
@@ -409,9 +409,9 @@ describe Dude::StatusLine::Runner do
 
     context 'when band color is nil (green)' do
       before do
-        stub(current_silo).call { 'uuid-code' }
-        stub(silo_usage).ratio { 1.5 }
-        stub(silo_usage).active_count { 2 }
+        stub(current_dude).call { 'uuid-code' }
+        stub(dude_usage).ratio { 1.5 }
+        stub(dude_usage).active_count { 2 }
         stub(band).color { nil }
         stub(Dude::StatusLine::RateLimit).new do
           double(to_s: '🌞 bar')
@@ -467,19 +467,19 @@ describe Dude::StatusLine::Runner do
       stub(Dude::Pomo::Pomo).new { instance_double(Dude::Pomo::Pomo, to_s: nil) }
       stub(Dude::Transcript::UsageCacheStore).new { cache_store }
       stub(cache_store).load { cache }
-      stub(Dude::Transcript::SiloRegistry).new { registry }
+      stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load
       stub(registry).roster { {} }
-      stub(Dude::Transcript::CurrentSilo).new { current_silo }
-      stub(Dude::Transcript::SiloUsage).new { silo_usage }
-      stub(current_silo).call { nil }
+      stub(Dude::Transcript::CurrentDude).new { current_dude }
+      stub(Dude::Transcript::DudeUsage).new { dude_usage }
+      stub(current_dude).call { nil }
     end
 
     let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
     let(:cache) { instance_double(Dude::Transcript::UsageCache) }
-    let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
-    let(:current_silo) { instance_double(Dude::Transcript::CurrentSilo) }
-    let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
+    let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
+    let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
+    let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
 
     it 'renders rate limits without background band on sun emoji' do
       output = capture_output { sut.run }
@@ -494,13 +494,13 @@ describe Dude::StatusLine::Runner do
     end
   end
 
-  describe 'silo_list rendering' do
+  describe 'dude_list rendering' do
     let(:sut) do
       described_class.new(input.to_json)
     end
-    let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
-    let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
-    let(:silo_list) { instance_double(Dude::StatusLine::SiloList) }
+    let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
+    let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
+    let(:dude_list) { instance_double(Dude::StatusLine::DudeList) }
     let(:five_hour_band) { instance_double(Dude::StatusLine::SunBand) }
     let(:input) do
       {
@@ -519,25 +519,25 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::AnthropicToken).fetch { '' }
       stub(Dude::StatusLine::SunBand).new { five_hour_band }
       stub(five_hour_band).call { nil }
-      stub(five_hour_band).silo_list_data { [silo_usage, registry] }
-      stub(Dude::StatusLine::SiloList).new { silo_list }
+      stub(five_hour_band).dude_list_data { [dude_usage, registry] }
+      stub(Dude::StatusLine::DudeList).new { dude_list }
     end
 
     context 'when a silo is hot' do
       before do
-        stub(silo_list).call { '🧙' }
+        stub(dude_list).call { '🧙' }
       end
 
-      it 'shows silo_list after five_hour section' do
+      it 'shows dude_list after five_hour section' do
         output = capture_output { sut.run }
 
         expect(output).to match(/🌞.*🧙/)
       end
     end
 
-    context 'when silo_list is empty' do
+    context 'when dude_list is empty' do
       before do
-        stub(silo_list).call { '' }
+        stub(dude_list).call { '' }
       end
 
       it 'adds no section' do
@@ -578,9 +578,9 @@ describe Dude::StatusLine::Runner do
     let(:cache) { instance_double(Dude::Transcript::UsageCache) }
     let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
     let(:cache_checker) { instance_double(Dude::Transcript::CacheStalenessChecker) }
-    let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
-    let(:current_silo) { instance_double(Dude::Transcript::CurrentSilo) }
-    let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
+    let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
+    let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
+    let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
     let(:input) do
       {
         'context_window' => { 'used_percentage' => 41 },
@@ -603,17 +603,17 @@ describe Dude::StatusLine::Runner do
       stub(Dude::Transcript::UsageCacheStore).new { cache_store }
       stub(cache_store).load { cache }
       stub(cache).instance_variable_get { {} }
-      stub(Dude::Transcript::SiloRegistry).new { registry }
+      stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load
       stub(registry).roster { {} }
-      stub(Dude::Transcript::CurrentSilo).new { current_silo }
-      stub(Dude::Transcript::SiloUsage).new { silo_usage }
+      stub(Dude::Transcript::CurrentDude).new { current_dude }
+      stub(Dude::Transcript::DudeUsage).new { dude_usage }
       stub(Dude::Transcript::Band).new { band }
       stub(Dude::Transcript::CacheStalenessChecker).new { cache_checker }
       stub(cache_checker).stale? { false }
-      stub(current_silo).call { 'uuid-code' }
-      stub(silo_usage).active_count { 2 }
-      stub(silo_usage).ratio('uuid-code') { 3.5 }
+      stub(current_dude).call { 'uuid-code' }
+      stub(dude_usage).active_count { 2 }
+      stub(dude_usage).ratio('uuid-code') { 3.5 }
       stub(band).color { :red }
     end
 
@@ -634,9 +634,9 @@ describe Dude::StatusLine::Runner do
     let(:sut) { described_class.new(input.to_json) }
     let(:cache) { instance_double(Dude::Transcript::UsageCache) }
     let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
-    let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
-    let(:current_silo) { instance_double(Dude::Transcript::CurrentSilo) }
-    let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
+    let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
+    let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
+    let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
     let(:band) { instance_double(Dude::Transcript::Band) }
     let(:input) do
       {
@@ -655,19 +655,19 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::AnthropicToken).fetch { '' }
       stub(Dude::Transcript::UsageCacheStore).new { cache_store }
       stub(cache_store).load { cache }
-      stub(Dude::Transcript::SiloRegistry).new { registry }
+      stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load
       stub(registry).roster { {} }
-      stub(Dude::Transcript::CurrentSilo).new { current_silo }
-      stub(Dude::Transcript::SiloUsage).new { silo_usage }
+      stub(Dude::Transcript::CurrentDude).new { current_dude }
+      stub(Dude::Transcript::DudeUsage).new { dude_usage }
       stub(Dude::Transcript::Band).new { band }
     end
 
     context 'when cache loads successfully and band is computed' do
       before do
-        stub(current_silo).call { 'uuid-code' }
-        stub(silo_usage).ratio { 2.5 }
-        stub(silo_usage).active_count { 2 }
+        stub(current_dude).call { 'uuid-code' }
+        stub(dude_usage).ratio { 2.5 }
+        stub(dude_usage).active_count { 2 }
         stub(band).color { :yellow }
         stub(Dude::StatusLine::RateLimit).new do
           double(to_s: '🌛 bar')
@@ -683,7 +683,7 @@ describe Dude::StatusLine::Runner do
 
     context 'when silo is nil' do
       before do
-        stub(current_silo).call { nil }
+        stub(current_dude).call { nil }
         stub(Dude::StatusLine::RateLimit).new do
           double(to_s: '🌛 bar')
         end
@@ -698,8 +698,8 @@ describe Dude::StatusLine::Runner do
 
     context 'when cache is empty' do
       before do
-        stub(current_silo).call { 'uuid-code' }
-        stub(silo_usage).active_count { 0 }
+        stub(current_dude).call { 'uuid-code' }
+        stub(dude_usage).active_count { 0 }
         stub(Dude::StatusLine::RateLimit).new do
           double(to_s: '🌛 bar')
         end
@@ -714,9 +714,9 @@ describe Dude::StatusLine::Runner do
 
     context 'when band color is nil (green)' do
       before do
-        stub(current_silo).call { 'uuid-code' }
-        stub(silo_usage).ratio { 1.5 }
-        stub(silo_usage).active_count { 2 }
+        stub(current_dude).call { 'uuid-code' }
+        stub(dude_usage).ratio { 1.5 }
+        stub(dude_usage).active_count { 2 }
         stub(band).color { nil }
         stub(Dude::StatusLine::RateLimit).new do
           double(to_s: '🌛 bar')

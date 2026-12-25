@@ -1,8 +1,8 @@
-require_relative 'transcript/silo_registry'
+require_relative 'transcript/dude_registry'
 
 module Dude
   module Helpers
-    REGISTRY = Dude::Transcript::SiloRegistry.new.tap(&:load)
+    REGISTRY = Dude::Transcript::DudeRegistry.new.tap(&:load)
 
     def self.registry = REGISTRY
   end

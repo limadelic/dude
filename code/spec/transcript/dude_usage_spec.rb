@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
-require_relative '../../lib/dude/transcript/silo_usage'
+require_relative '../../lib/dude/transcript/dude_usage'
 
-describe Dude::Transcript::SiloUsage do
+describe Dude::Transcript::DudeUsage do
   include RR::DSL
 
   let(:cache) do

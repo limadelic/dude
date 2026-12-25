@@ -159,7 +159,7 @@ describe Dude::Helpers::Cli do
 
   describe 'ls' do
     let(:registry) { Object.new }
-    let(:silo_list) { Object.new }
+    let(:dude_list) { Object.new }
 
     before do
       stub(Dude::Helpers).registry { registry }
@@ -168,8 +168,8 @@ describe Dude::Helpers::Cli do
       stub(registry).removed_rows { {} }
       stub(registry).known { [] }
       stub(registry).removed { [] }
-      stub(Dude::Silo::List).new { silo_list }
-      stub(silo_list).call { 'alpha' }
+      stub(Dude::Silo::List).new { dude_list }
+      stub(dude_list).call { 'alpha' }
     end
 
     it 'prints the silo list' do

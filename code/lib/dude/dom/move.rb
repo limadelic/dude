@@ -1,7 +1,7 @@
 require 'json'
 require 'fileutils'
 require_relative 'unknown'
-require_relative '../transcript/silo_registry'
+require_relative '../transcript/dude_registry'
 require_relative '../job/state_file'
 require_relative '../job/find'
 require_relative 'label'
@@ -24,7 +24,7 @@ module Dude
       private
 
       def link
-        Label.new(@dom, Transcript::SiloRegistry.new.tap(&:load)).call
+        Label.new(@dom, Transcript::DudeRegistry.new.tap(&:load)).call
       end
 
       def relocate(label, state_path, id)

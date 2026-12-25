@@ -7,7 +7,7 @@ require_relative '../silo/list'
 require_relative '../silo/parked'
 require_relative '../sentence'
 require_relative '../silo/selector'
-require_relative '../transcript/silo_registry'
+require_relative '../transcript/dude_registry'
 require_relative 'sets'
 
 module Dude
@@ -32,7 +32,7 @@ module Dude
         check_names
         return [] if @selector.contradictory?
 
-        silo_list(struck)
+        dude_list(struck)
           .blocks(@selector.type, forks: @selector.forks?, **options)
       end
 
@@ -101,12 +101,12 @@ module Dude
       end
 
       def listing
-        silo_list.call(@selector.type, forks: @selector.forks?, **options)
+        dude_list.call(@selector.type, forks: @selector.forks?, **options)
       end
 
       def named_struck? = @selector.forks? || @selector.silos.any?
 
-      def silo_list(struck = named_struck?)
+      def dude_list(struck = named_struck?)
         store = Dude::Dom::Store.new
         @renderer.new(
           Dude::Loops::Agents.new, store, @registry,

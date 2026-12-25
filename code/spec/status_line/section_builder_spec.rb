@@ -11,13 +11,13 @@ describe Dude::StatusLine::Runner do
   let(:model) { { 'id' => 'claude-opus-4-8' } }
   let(:reset_hour) { Time.now.to_i + 3600 }
   let(:reset_week) { Time.now.to_i + 86400 * 3 }
-  let(:silo_usage) { instance_double(Dude::Transcript::SiloUsage) }
-  let(:registry) { instance_double(Dude::Transcript::SiloRegistry) }
-  let(:silo_list) { instance_double(Dude::StatusLine::SiloList, call: '🧙') }
+  let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
+  let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
+  let(:dude_list) { instance_double(Dude::StatusLine::DudeList, call: '🧙') }
   let(:five_hour_band) do
     instance_double(
       Dude::StatusLine::SunBand,
-      call: nil, silo_list_data: [silo_usage, registry]
+      call: nil, dude_list_data: [dude_usage, registry]
     )
   end
   let(:spend) do
@@ -69,7 +69,7 @@ describe Dude::StatusLine::Runner do
       stub(Dude::Pomo::Pomo).new { instance_double(Dude::Pomo::Pomo, to_s: nil) }
       stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
       stub(Dude::StatusLine::SunBand).new { five_hour_band }
-      stub(Dude::StatusLine::SiloList).new { silo_list }
+      stub(Dude::StatusLine::DudeList).new { dude_list }
       stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything, anything) { provider }
     end
 

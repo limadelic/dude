@@ -1,4 +1,4 @@
-require_relative '../transcript/silo_registry'
+require_relative '../transcript/dude_registry'
 require_relative 'branch'
 
 module Dude
@@ -36,7 +36,7 @@ module Dude
         Branch.parent(name)
       end
 
-      def initialize(registry = Transcript::SiloRegistry.new)
+      def initialize(registry = Transcript::DudeRegistry.new)
         @registry = registry
       end
 

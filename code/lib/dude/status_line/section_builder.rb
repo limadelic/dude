@@ -9,9 +9,9 @@ require_relative 'price_table'
 require_relative 'sun_band'
 require_relative 'week_band'
 require_relative 'account_band'
-require_relative 'silo_list'
-require_relative '../transcript/silo_usage'
-require_relative '../transcript/silo_registry'
+require_relative 'dude_list'
+require_relative '../transcript/dude_usage'
+require_relative '../transcript/dude_registry'
 require_relative '../transcript/usage_cache_store'
 
 module Dude
@@ -39,7 +39,7 @@ module Dude
 
       def usage_section
         if @account.subscription?
-          [five_hour_section, silo_list_section, seven_day_section]
+          [five_hour_section, dude_list_section, seven_day_section]
         else
           [enterprise_daily_section, enterprise_monthly_section]
         end
@@ -78,11 +78,11 @@ module Dude
         ).to_s
       end
 
-      def silo_list_section
+      def dude_list_section
         return unless @session['rate_limits']&.dig('five_hour') &&
-          (data = five_hour_band&.silo_list_data)
+          (data = five_hour_band&.dude_list_data)
 
-        Dude::StatusLine::SiloList.new(*data).call.then { |r| r.empty? ? nil : r }
+        Dude::StatusLine::DudeList.new(*data).call.then { |r| r.empty? ? nil : r }
       rescue StandardError
         nil
       end

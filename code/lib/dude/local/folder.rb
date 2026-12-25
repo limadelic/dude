@@ -1,5 +1,5 @@
 require_relative '../silo/parentage'
-require_relative '../transcript/silo_registry'
+require_relative '../transcript/dude_registry'
 require_relative '../dom/don_name'
 require_relative '../homes'
 
@@ -73,7 +73,7 @@ module Dude
       end
 
       def registry
-        @registry ||= Dude::Transcript::SiloRegistry.new.tap(&:load)
+        @registry ||= Dude::Transcript::DudeRegistry.new.tap(&:load)
       end
     end
   end

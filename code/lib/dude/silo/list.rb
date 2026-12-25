@@ -2,7 +2,7 @@ require_relative '../loops/agents'
 require_relative '../dom/assignment'
 require_relative '../dom/rank'
 require_relative '../dom/store'
-require_relative '../transcript/silo_registry'
+require_relative '../transcript/dude_registry'
 require_relative '../job/reader'
 require_relative 'dons'
 require_relative 'keep'
@@ -19,7 +19,7 @@ module Dude
       def initialize(
         agents = Loops::Agents.new,
         store = Dom::Store.new,
-        registry = Transcript::SiloRegistry.new.tap(&:load),
+        registry = Transcript::DudeRegistry.new.tap(&:load),
         jobs = Job::Reader.new,
         struck: false
       )

@@ -15,7 +15,7 @@ describe Dude::Helpers::Selection do
   let(:agents) { Object.new }
   let(:parked) { Object.new }
   let(:renderer) { Object.new }
-  let(:silo_list) { Object.new }
+  let(:dude_list) { Object.new }
   let(:listing) { '' }
   let(:nags) { Object.new }
   let(:loops) { Object.new }
@@ -42,8 +42,8 @@ describe Dude::Helpers::Selection do
     stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
     stub(Dude::Silo::Parked).new { parked }
     stub(parked).read { {} }
-    stub(renderer).new { silo_list }
-    stub(silo_list).call { listing }
+    stub(renderer).new { dude_list }
+    stub(dude_list).call { listing }
     stub(nags).names { waiting.map(&:first) }
     stub(loops).names { looping.map(&:first) }
   end
@@ -81,7 +81,7 @@ describe Dude::Helpers::Selection do
         let(:words) { text }
 
         before do
-          mock(silo_list).call(nil, **args) { 'otter ⑂ feat' }
+          mock(dude_list).call(nil, **args) { 'otter ⑂ feat' }
         end
 
         it 'prints the rows the words keep' do
@@ -146,7 +146,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[fork rec.one] }
 
       before do
-        mock(silo_list).call(nil, forks: true, groups: ['rec.one']) do
+        mock(dude_list).call(nil, forks: true, groups: ['rec.one']) do
           'rec ⑂ one'
         end
       end
@@ -186,7 +186,7 @@ describe Dude::Helpers::Selection do
 
       before do
         minus = [{ type: nil, forks: true, sets: [], groups: ['rec.one'] }]
-        mock(silo_list).call(nil, forks: true, minus: minus) { 'oak ⑂ thorn' }
+        mock(dude_list).call(nil, forks: true, minus: minus) { 'oak ⑂ thorn' }
       end
 
       it 'prints the forks the minus does not take out' do
@@ -199,9 +199,9 @@ describe Dude::Helpers::Selection do
 
       before do
         mock(renderer).new(anything, store, registry, struck: true) do
-          silo_list
+          dude_list
         end
-        mock(silo_list).call(nil, forks: false, silos: ['rec.one']) do
+        mock(dude_list).call(nil, forks: false, silos: ['rec.one']) do
           'rec ⑂ one'
         end
       end
@@ -232,7 +232,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[ls kent*] }
 
       before do
-        mock(silo_list).call(nil, forks: false, globs: ['kent*']) do
+        mock(dude_list).call(nil, forks: false, globs: ['kent*']) do
           'dude.kent'
         end
       end
@@ -246,7 +246,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom rec forks *kent] }
 
       before do
-        mock(silo_list).call(
+        mock(dude_list).call(
           nil, forks: true, dom: 'rec', fork_globs: ['*kent']
         ) do
           'rec ⑂ kent'
@@ -262,7 +262,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[forks @ nag] }
 
       before do
-        mock(silo_list).call(nil, forks: true, silos: ['nag']) { 'silo ⑂ nag' }
+        mock(dude_list).call(nil, forks: true, silos: ['nag']) { 'silo ⑂ nag' }
       end
 
       it 'prints the fork rows with the silo' do
@@ -275,9 +275,9 @@ describe Dude::Helpers::Selection do
 
       before do
         mock(renderer).new(anything, store, registry, struck: true) do
-          silo_list
+          dude_list
         end
-        mock(silo_list).call(nil, forks: true) { 'oak ⑂ thorn' }
+        mock(dude_list).call(nil, forks: true) { 'oak ⑂ thorn' }
       end
 
       it 'prints the gone forks struck' do
@@ -292,9 +292,9 @@ describe Dude::Helpers::Selection do
         dont_allow(renderer)
           .new(anything, store, registry, struck: false)
         mock(renderer).new(anything, store, registry, struck: true) do
-          silo_list
+          dude_list
         end
-        mock(silo_list).call(nil, forks: true, dom: 'oak') { 'oak ⑂ thorn' }
+        mock(dude_list).call(nil, forks: true, dom: 'oak') { 'oak ⑂ thorn' }
       end
 
       it 'prints the gone forks of the dom struck' do
@@ -309,9 +309,9 @@ describe Dude::Helpers::Selection do
         dont_allow(renderer)
           .new(anything, store, registry, struck: false)
         mock(renderer).new(anything, store, registry, struck: true) do
-          silo_list
+          dude_list
         end
-        mock(silo_list).call('core', forks: true, named: 'sun.one') do
+        mock(dude_list).call('core', forks: true, named: 'sun.one') do
           'oak ⑂ thorn'
         end
       end
@@ -390,7 +390,7 @@ describe Dude::Helpers::Selection do
       end
 
       it 'keeps the live silo as a name' do
-        stub(silo_list).blocks { [['plum', [['otter', 'x']]]] }
+        stub(dude_list).blocks { [['plum', [['otter', 'x']]]] }
         expect(sut.all_names).to eq(['otter'])
       end
     end
@@ -432,7 +432,7 @@ describe Dude::Helpers::Selection do
       end
 
       it 'gives the parked silo as a name of the set' do
-        stub(silo_list).blocks { [] }
+        stub(dude_list).blocks { [] }
         expect(sut.all_names).to eq(['otter'])
       end
 
@@ -443,14 +443,14 @@ describe Dude::Helpers::Selection do
         end
 
         it 'names it as no dude, as for a name not known' do
-          stub(silo_list).blocks { [] }
+          stub(dude_list).blocks { [] }
           expect { sut.all_names }
             .to output("no dude named otter\n").to_stderr
             .and raise_error(SystemExit)
         end
 
         it 'leaves the removed silo out of all names' do
-          stub(silo_list).blocks { [['plum', [['otter', 'x']]]] }
+          stub(dude_list).blocks { [['plum', [['otter', 'x']]]] }
           expect { sut.all_names }.to raise_error(SystemExit)
         end
       end
@@ -470,11 +470,11 @@ describe Dude::Helpers::Selection do
 
     context 'when silo_names is asked for' do
       let(:words) { %w[dom fig] }
-      let(:silo_list) { Object.new }
+      let(:dude_list) { Object.new }
       let(:blocks) { [['🎳 rec', [['rec.one', 'a'], ['gull', 'b']]]] }
 
       before do
-        stub(silo_list).blocks { blocks }
+        stub(dude_list).blocks { blocks }
       end
 
       it 'gives the names of the set that are in the roster' do
@@ -483,13 +483,13 @@ describe Dude::Helpers::Selection do
 
       it 'gives the names the list shows' do
         mock(renderer)
-          .new(anything, anything, registry, struck: false) { silo_list }
+          .new(anything, anything, registry, struck: false) { dude_list }
         expect(sut.all_names).to eq(['rec.one', 'gull'])
       end
 
       it 'gives every row of the set when asked for every' do
         mock(renderer)
-          .new(anything, anything, registry, struck: true) { silo_list }
+          .new(anything, anything, registry, struck: true) { dude_list }
         expect(sut.silo_names(every: true)).to eq(['rec.one'])
       end
     end
@@ -497,14 +497,14 @@ describe Dude::Helpers::Selection do
     context 'when the gone rows are asked for' do
       let(:blocks) { [['🎳 rec', [['rec.one', 'a']]]] }
 
-      before { stub(silo_list).blocks { blocks } }
+      before { stub(dude_list).blocks { blocks } }
 
       context 'when the set is forks' do
         let(:words) { %w[forks] }
 
         it 'gives the gone forks too' do
           mock(renderer)
-            .new(anything, anything, registry, struck: true) { silo_list }
+            .new(anything, anything, registry, struck: true) { dude_list }
           expect(sut.all_names).to eq(['rec.one'])
         end
       end
@@ -514,7 +514,7 @@ describe Dude::Helpers::Selection do
 
         it 'gives the gone row of the silo too' do
           mock(renderer)
-            .new(anything, anything, registry, struck: true) { silo_list }
+            .new(anything, anything, registry, struck: true) { dude_list }
           expect(sut.all_names).to eq(['rec.one'])
         end
       end
@@ -540,7 +540,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom rec nags] }
 
       before do
-        mock(silo_list)
+        mock(dude_list)
           .call(nil, forks: false, dom: 'rec', sets: [['rec.one']]) do
           'rec ⑂ one'
         end
@@ -555,7 +555,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[ls loops] }
 
       before do
-        mock(silo_list).call(nil, forks: false, sets: [['gamma']]) { 'gamma' }
+        mock(dude_list).call(nil, forks: false, sets: [['gamma']]) { 'gamma' }
       end
 
       it 'prints the loop rows' do
@@ -570,7 +570,7 @@ describe Dude::Helpers::Selection do
       before do
         stub(Dude::Dom::DonName).new { don_name }
         stub(don_name).call { 'rec.one' }
-        mock(silo_list)
+        mock(dude_list)
           .call(nil, forks: false, sets: [['rec.one'], ['rec.one']]) do
           'rec.one'
         end
@@ -588,7 +588,7 @@ describe Dude::Helpers::Selection do
       before do
         stub(Dude::Dom::DonName).new { don_name }
         stub(don_name).call { 'rec.one' }
-        mock(silo_list).call(nil, forks: false, sets: [['rec.one']]) do
+        mock(dude_list).call(nil, forks: false, sets: [['rec.one']]) do
           'rec.one'
         end
       end
@@ -615,7 +615,7 @@ describe Dude::Helpers::Selection do
 
       before do
         mock(renderer)
-          .new(anything, anything, registry, struck: false) { silo_list }
+          .new(anything, anything, registry, struck: false) { dude_list }
       end
 
       it 'lists the silos without struck rows' do
@@ -628,7 +628,7 @@ describe Dude::Helpers::Selection do
 
       before do
         mock(Dude::Silo::List)
-          .new(anything, anything, registry, struck: false) { silo_list }
+          .new(anything, anything, registry, struck: false) { dude_list }
       end
 
       it 'lists the silos with the plain list' do
@@ -643,7 +643,7 @@ describe Dude::Helpers::Selection do
 
       before do
         minus = [{ type: 'core', forks: false, sets: [] }]
-        mock(silo_list).call(nil, forks: false, minus: minus) do
+        mock(dude_list).call(nil, forks: false, minus: minus) do
           'elm.wren'
         end
       end
@@ -680,7 +680,7 @@ describe Dude::Helpers::Selection do
     before do
       stub(Dude::Nags::List).new { nags }
       stub(Dude::Loops::List).new { loops }
-      mock(silo_list).call(nil, forks: false, sets: [['rec.one']]) { 'rec.one' }
+      mock(dude_list).call(nil, forks: false, sets: [['rec.one']]) { 'rec.one' }
     end
 
     it 'reads the nags double for the nags filter' do
@@ -700,7 +700,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[ls loops] }
 
       before do
-        mock(silo_list).call(nil, forks: false, sets: [['gamma']]) { 'gamma' }
+        mock(dude_list).call(nil, forks: false, sets: [['gamma']]) { 'gamma' }
       end
 
       it 'prints the loops rows' do
@@ -712,7 +712,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[ls nags] }
 
       before do
-        mock(silo_list)
+        mock(dude_list)
           .call(nil, forks: false, sets: [['rec.one']]) { 'rec.one' }
       end
 
@@ -728,7 +728,7 @@ describe Dude::Helpers::Selection do
       before do
         stub(Dude::Silo::Colored).new { colored }
         stub(colored).names { ['tan'] }
-        mock(silo_list).call(nil, forks: false, sets: [['tan']]) { 'tan' }
+        mock(dude_list).call(nil, forks: false, sets: [['tan']]) { 'tan' }
       end
 
       it 'prints the colored rows' do
@@ -740,7 +740,7 @@ describe Dude::Helpers::Selection do
   describe '#blocks' do
     let(:blocks) { [['🎳 rec', [['rec.one', '  rec.one']]]] }
 
-    before { stub(silo_list).blocks { blocks } }
+    before { stub(dude_list).blocks { blocks } }
 
     it 'gives the blocks of the set' do
       expect(sut.blocks).to eq(blocks)
@@ -753,7 +753,7 @@ describe Dude::Helpers::Selection do
         dont_allow(renderer)
           .new(anything, store, registry, struck: false)
         mock(renderer)
-          .new(anything, store, registry, struck: true) { silo_list }
+          .new(anything, store, registry, struck: true) { dude_list }
       end
 
       it 'lists the forks with no session too' do

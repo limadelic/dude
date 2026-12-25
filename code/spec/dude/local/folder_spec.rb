@@ -14,7 +14,7 @@ describe Dude::Local::Folder do
   let(:silos) { "#{dom_path}/.claude/silos" }
 
   before do
-    stub(Dude::Transcript::SiloRegistry).new { registry }
+    stub(Dude::Transcript::DudeRegistry).new { registry }
     stub(registry).load
     stub(registry).roster { roster }
     stub(registry).doms { doms }

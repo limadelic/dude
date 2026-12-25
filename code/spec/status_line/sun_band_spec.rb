@@ -4,7 +4,7 @@ require_relative '../../lib/dude/status_line/sun_band'
 require_relative '../helpers/fresh_usage_cache'
 require_relative '../../lib/dude/transcript/usage_cache_store'
 require_relative '../../lib/dude/transcript/usage_cache'
-require_relative '../../lib/dude/transcript/silo_registry'
+require_relative '../../lib/dude/transcript/dude_registry'
 
 describe Dude::StatusLine::SunBand do
   include_context 'band spec setup'
@@ -29,7 +29,7 @@ describe Dude::StatusLine::SunBand do
         File.write(silos_path, JSON.generate(silos_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
         cache = cache_store.load(SimplePriceTable.new)
 
@@ -78,7 +78,7 @@ describe Dude::StatusLine::SunBand do
         File.write(silos_path, JSON.generate(silos_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
 
         parsed_cache_data = JSON.parse(json_str, symbolize_names: true)
@@ -132,7 +132,7 @@ describe Dude::StatusLine::SunBand do
         File.write(silos_path, JSON.generate(silos_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
 
         parsed_cache_data = JSON.parse(json_str, symbolize_names: true)
@@ -176,7 +176,7 @@ describe Dude::StatusLine::SunBand do
         File.write(silos_path, JSON.generate(silos_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
         cache = cache_store.load(SimplePriceTable.new)
 
@@ -217,7 +217,7 @@ describe Dude::StatusLine::SunBand do
         File.write(silos_path, JSON.generate(silos_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
         cache = cache_store.load(SimplePriceTable.new)
 
@@ -246,7 +246,7 @@ describe Dude::StatusLine::SunBand do
         File.write(silos_path, JSON.generate(silos_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
         cache = cache_store.load(SimplePriceTable.new)
 
@@ -277,7 +277,7 @@ describe Dude::StatusLine::SunBand do
         File.write(silos_path, JSON.generate(silos_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
         cache = cache_store.load(SimplePriceTable.new)
 
@@ -305,7 +305,7 @@ describe Dude::StatusLine::SunBand do
         File.write(cache_path, JSON.generate(cache_data))
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
         cache = cache_store.load(SimplePriceTable.new)
 
@@ -335,7 +335,7 @@ describe Dude::StatusLine::SunBand do
         File.write(silos_path, 'invalid json {')
 
         cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
-        registry = Dude::Transcript::SiloRegistry.new(silos_path)
+        registry = Dude::Transcript::DudeRegistry.new(silos_path)
         registry.load
         cache = cache_store.load(SimplePriceTable.new)
 
@@ -390,7 +390,7 @@ describe Dude::StatusLine::SunBand do
 
     let(:sut) do
       cache_store = Dude::Transcript::UsageCacheStore.new(@cache_path)
-      registry = Dude::Transcript::SiloRegistry.new(@silos_path)
+      registry = Dude::Transcript::DudeRegistry.new(@silos_path)
       registry.load
 
       if use_manual_cache_creation
@@ -456,7 +456,7 @@ describe Dude::StatusLine::SunBand do
 
     let(:sut) do
       cache_store = Dude::Transcript::UsageCacheStore.new(@cache_path)
-      registry = Dude::Transcript::SiloRegistry.new(@silos_path)
+      registry = Dude::Transcript::DudeRegistry.new(@silos_path)
       registry.load
 
       if use_manual_cache_creation
@@ -538,7 +538,7 @@ describe Dude::StatusLine::SunBand do
 
     let(:sut) do
       cache_store = Dude::Transcript::UsageCacheStore.new(@cache_path)
-      registry = Dude::Transcript::SiloRegistry.new(@silos_path)
+      registry = Dude::Transcript::DudeRegistry.new(@silos_path)
       registry.load
 
       if use_manual_cache_creation

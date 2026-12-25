@@ -21,7 +21,7 @@ describe Dude::Dom::Sort do
   before do
     stub(Dir).home { home }
     stub(Dir).glob { |pattern| glob(pattern) }
-    mock(Dude::Transcript::SiloRegistry).new { registry }.times(1)
+    mock(Dude::Transcript::DudeRegistry).new { registry }.times(1)
     stub(registry).load
     stub(registry).doms { doms }
     stub(registry).all_doms { doms }

@@ -3,12 +3,12 @@ require_relative 'format'
 
 module Dude
   module StatusLine
-    class SiloList
+    class DudeList
       include Dude::StatusLine::Format
       COLORS = Dude::StatusLine::Format::COLORS
 
-      def initialize(silo_usage, registry)
-        @silo_usage = silo_usage
+      def initialize(dude_usage, registry)
+        @dude_usage = dude_usage
         @registry = registry
       end
 
@@ -23,21 +23,21 @@ module Dude
       private
 
       def find_hot_silos
-        all_silos = @silo_usage
+        all_silos = @dude_usage
           .instance_variable_get(:@sessions_to_silos)
           .values.uniq
 
         hot_silos = all_silos.select { |id| hot?(id) }
-        hot_silos.sort_by { |silo_id| @silo_usage.cost(silo_id) }.reverse
+        hot_silos.sort_by { |silo_id| @dude_usage.cost(silo_id) }.reverse
       end
 
       def hot?(silo_id)
         return false if silo_id.nil? || silo_id == 'other'
 
-        cost = @silo_usage.cost(silo_id)
+        cost = @dude_usage.cost(silo_id)
         return false if cost == 0
 
-        ratio = @silo_usage.ratio(silo_id)
+        ratio = @dude_usage.ratio(silo_id)
         ratio && ratio >= 2.0
       end
 
@@ -63,8 +63,8 @@ module Dude
       end
 
       def band_for(silo_id)
-        ratio = @silo_usage.ratio(silo_id)
-        Dude::Transcript::Band.new(ratio, @silo_usage.active_count).color
+        ratio = @dude_usage.ratio(silo_id)
+        Dude::Transcript::Band.new(ratio, @dude_usage.active_count).color
       end
 
       def find_silo_names(hot_silo_ids)

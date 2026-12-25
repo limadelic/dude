@@ -1,14 +1,14 @@
 require 'fileutils'
 require 'json'
 require 'tmpdir'
-require_relative '../transcript/silo_registry'
+require_relative '../transcript/dude_registry'
 require_relative '../local/locals'
 require_relative 'parentage'
 
 module Dude
   module Silo
     class Roster
-      def initialize(path = Transcript::SiloRegistry.path)
+      def initialize(path = Transcript::DudeRegistry.path)
         @path = path
       end
 

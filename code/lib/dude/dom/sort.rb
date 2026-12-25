@@ -1,5 +1,5 @@
 require_relative '../job/reader'
-require_relative '../transcript/silo_registry'
+require_relative '../transcript/dude_registry'
 require_relative 'don_name'
 require_relative 'label'
 require_relative 'rank'
@@ -12,7 +12,7 @@ module Dude
       end
 
       def call
-        registry = Transcript::SiloRegistry.new.tap(&:load)
+        registry = Transcript::DudeRegistry.new.tap(&:load)
         label = Label.new(@dom, registry).call
         group(label, registry).each_with_index do |job, index|
           File.write("#{job[:dir]}/order", (index + 1).to_s)

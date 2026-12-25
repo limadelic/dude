@@ -1,5 +1,5 @@
 require 'json'
-require_relative '../transcript/silo_registry'
+require_relative '../transcript/dude_registry'
 
 module Dude
   module Silo
@@ -11,7 +11,7 @@ module Dude
                              'go in it, and in no other CLAUDE.local.md.'
       }.freeze
 
-      def initialize(path, registry = Transcript::SiloRegistry.path)
+      def initialize(path, registry = Transcript::DudeRegistry.path)
         @path = File.expand_path(path)
         @registry = registry
       end

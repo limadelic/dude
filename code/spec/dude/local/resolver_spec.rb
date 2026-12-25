@@ -28,7 +28,7 @@ describe Dude::Local::Resolver do
   let(:doms) { {} }
 
   before do
-    stub(Dude::Transcript::SiloRegistry).new { registry }
+    stub(Dude::Transcript::DudeRegistry).new { registry }
     stub(registry).load
     stub(registry).roster { roster }
     stub(registry).doms { doms }

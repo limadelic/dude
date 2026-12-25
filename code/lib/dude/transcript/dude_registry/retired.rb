@@ -1,7 +1,7 @@
 module Dude
   module Transcript
-    class SiloRegistry
-      class Retired < SiloRegistry
+    class DudeRegistry
+      class Retired < DudeRegistry
         def known_rows
           @all || {}
         end

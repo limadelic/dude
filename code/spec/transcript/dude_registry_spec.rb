@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
-require_relative '../../lib/dude/transcript/silo_registry'
+require_relative '../../lib/dude/transcript/dude_registry'
 
-describe Dude::Transcript::SiloRegistry do
+describe Dude::Transcript::DudeRegistry do
   include RR::DSL
   let(:sut) { described_class.new(registry_path) }
 

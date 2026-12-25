@@ -1,6 +1,6 @@
 module Dude
   module Transcript
-    class SiloUsage
+    class DudeUsage
       def initialize(cache, sessions_to_silos, window)
         @cache = cache
         @sessions_to_silos = sessions_to_silos
