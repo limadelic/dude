@@ -218,7 +218,7 @@ Given('the dude state files are there') do
   end
 end
 
-Given('the sample status.json is the reader\'s own') do
+Given('the sample status.json is the user\'s own') do
   write_claude_file('status.json', "{\"mine\":1}\n")
 end
 
