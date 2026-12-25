@@ -3,6 +3,7 @@ require 'fileutils'
 require 'json'
 require 'open3'
 require 'tmpdir'
+require_relative '../support/gem_sandbox'
 
 module UninstallSteps
   CODE = File.expand_path('../..', __dir__)
@@ -24,17 +25,9 @@ module UninstallSteps
 
   def sandbox_gems = File.join(@root, 'gems')
 
-  def check_sandbox
-    {
-      'HOME' => sandbox_home, 'GEM_HOME' => sandbox_gems,
-      'GEM_PATH' => sandbox_gems
-    }.each do |name, path|
-      raise "#{name} is not under #{@root}" unless path.start_with?("#{@root}/")
-    end
-  end
+  def sandbox_bin = File.join(sandbox_gems, 'bin')
 
   def sandbox_env
-    check_sandbox
     {
       'HOME' => sandbox_home, 'GEM_HOME' => sandbox_gems,
       'GEM_PATH' => sandbox_gems,
@@ -46,10 +39,13 @@ module UninstallSteps
   end
 
   def run_gem(*args, chdir: @root)
-    out, err, status = Bundler.with_unbundled_env do
-      Open3.capture3(sandbox_env, 'gem', *args, chdir: chdir)
-    end
-    record_result(out, err, status)
+    env = sandbox_env
+    GemSandbox.check!(env, @root) if %w[install uninstall].include?(args.first)
+    record_result(*capture(env, 'gem', *args, chdir: chdir))
+  end
+
+  def capture(env, *cmd, chdir: @root)
+    Bundler.with_unbundled_env { Open3.capture3(env, *cmd, chdir: chdir) }
   end
 
   def run_dude(*args)
@@ -99,6 +95,7 @@ module UninstallSteps
   def install_gem(version)
     run_gem(
       'install', '--local', '--ignore-dependencies', '--no-document',
+      '--install-dir', sandbox_gems, '--bindir', sandbox_bin,
       build_gem(version)
     )
     raise @err unless @status.zero?
@@ -216,12 +213,12 @@ end
 
 When('gem uninstall runs') do
   @before = File.read(claude_file('settings.json'))
-  run_gem('uninstall', 'duder', '-x')
+  run_gem('uninstall', 'duder', '-x', '--bindir', sandbox_bin)
 end
 
 When('the gem uninstall of 0.2.7 runs') do
   @snapshot = snapshot_home
-  run_gem('uninstall', 'duder', '-x', '-v', '0.2.7')
+  run_gem('uninstall', 'duder', '-x', '-v', '0.2.7', '--bindir', sandbox_bin)
 end
 
 Then(/^the gem exits (\d+)$/) do |code|
