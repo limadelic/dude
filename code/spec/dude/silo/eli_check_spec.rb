@@ -43,7 +43,7 @@ describe Dude::Silo::EliCheck do
 
       it 'checks its local with the gig word' do
         sut.lines
-        expect(calls).to eq([['eli', 'local', 'gig', paths['moth.gnat']]])
+        expect(calls).to eq([['local', 'gig', paths['moth.gnat']]])
       end
     end
 
@@ -53,7 +53,7 @@ describe Dude::Silo::EliCheck do
 
       it 'checks its local with the role word' do
         sut.lines
-        expect(calls).to eq([['eli', 'local', 'role', paths['moth.gnat']]])
+        expect(calls).to eq([['local', 'role', paths['moth.gnat']]])
       end
     end
 
@@ -71,7 +71,7 @@ describe Dude::Silo::EliCheck do
 
       it 'checks its local with no word' do
         sut.lines
-        expect(calls).to eq([['eli', 'local', '/fixture/x/CLAUDE.local.x.md']])
+        expect(calls).to eq([['local', '/fixture/x/CLAUDE.local.x.md']])
       end
     end
 

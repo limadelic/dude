@@ -26,7 +26,7 @@ describe Dude::Silo::Report do
   let(:text) { '' }
   let(:eli) { Object.new }
   let(:eli_argv) { Object.new }
-  let(:argv) { %W[eli local #{path}] }
+  let(:argv) { %W[local #{path}] }
   let(:no_local) { 'no local: a session at ~ has no local by rule' }
 
   before do
@@ -182,10 +182,10 @@ describe Dude::Silo::Report do
 
     context 'when the silo is a solo' do
       let(:roster) { { 'nag' => { 'dom' => 'nag', 'type' => 'solo' } } }
-      let(:argv) { %W[eli local gig #{path}] }
+      let(:argv) { %W[local gig #{path}] }
 
       it 'checks the local with the argv of EliArgv' do
-        mock(Dude::Silo::Eli).new(%W[eli local gig #{path}]) { eli }
+        mock(Dude::Silo::Eli).new(%W[local gig #{path}]) { eli }
         expect(sut.call[2]).to eq('ok eli')
       end
     end

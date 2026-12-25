@@ -6,7 +6,6 @@ require_relative 'eli_argv'
 module Dude
   module Silo
     class EliCheck
-      THREADS = 8
       SKIP = :skip
       NONE = :none
 
@@ -29,10 +28,8 @@ module Dude
       private
 
       def results
-        @results ||= items.each_slice(THREADS).flat_map do |slice|
-          slice.map do |header, name, line|
-            Thread.new { [header, line, check(name)] }
-          end.map(&:value)
+        @results ||= items.map do |header, name, line|
+          [header, line, check(name)]
         end
       end
 

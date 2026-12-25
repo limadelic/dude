@@ -4,13 +4,19 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
   Scenario: Eli global prints each fault of the global CLAUDE.md and exits 1
     Given the global CLAUDE.md is
       """
-      # Other
+      # Core rules
 
-      - other
+      - a
+      - b
+      - c
+      - d
+      - e
+      - f
+      - g
+      - h
       """
     * > dude eli global
-      | ~/.claude/CLAUDE.md:1 | Other is not a region |
-      | ~/.claude/CLAUDE.md:1 | Core rules is missing |
+      | ~/.claude/CLAUDE.md:10 | Core rules bullets 8 > 7 |
     * the exit is 1
 
   Scenario: Eli global prints nothing and exits 0 when the global CLAUDE.md is clean

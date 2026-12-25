@@ -1,4 +1,9 @@
 require_relative '../sentence'
+require_relative '../eli'
+require_relative '../local/block'
+require_relative '../local/resolver'
+require_relative '../local/session'
+require_relative '../silo/eli_argv'
 require_relative '../silo/eli_check'
 require_relative 'eli_native'
 require_relative 'selection'
@@ -9,7 +14,7 @@ module Dude
     class EliCommand
       include Usage
 
-      SHAPES = [['global'], ['pr'], []]
+      SHAPES = [['global'], ['pr'], ['local'], []]
 
       def initialize(words, registry)
         @words = words
@@ -19,6 +24,7 @@ module Dude
       def call
         return lint if sentence.words.empty?
         return usage unless native?
+        return local if sentence.words.first == 'local'
 
         exit EliNative.new(sentence.words.first).call
       end
@@ -36,6 +42,17 @@ module Dude
         check = Dude::Silo::EliCheck.new(blocks, @registry.roster)
         puts check.lines
         exit 1 if check.failed?
+      end
+
+      def local
+        name = Dude::Local::Session.current.name || 'dude'
+        path = Dude::Local::Resolver.path_of(name)
+        abort Dude::Local::Block.missing(name) unless path && File.exist?(path)
+        exit Dude::Eli.local(eli_argv(name, path))
+      end
+
+      def eli_argv(name, path)
+        Dude::Silo::EliArgv.new(@registry.roster).call(name, path)
       end
     end
   end

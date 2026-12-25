@@ -76,10 +76,12 @@ jobs:
       - name: Install zsh
         run: sudo apt-get update && sudo apt-get install -y zsh
 
-      - name: Install eli
+      - name: Install elint
+        working-directory: code
         run: |
-          npm install -g github:limadelic/eli#wip
-          echo "$(npm prefix -g)/bin" >> "$GITHUB_PATH"
+          cd "$(bundle show elint)"
+          gem build elint.gemspec -o "$RUNNER_TEMP/elint.gem"
+          gem install --local "$RUNNER_TEMP/elint.gem"
 
       - name: Install dude
         working-directory: code
