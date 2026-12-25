@@ -2,6 +2,7 @@ require 'open3'
 require_relative 'claude/failed'
 require_relative 'claude/busy'
 require_relative 'claude/missing'
+require_relative 'claude/ask'
 
 module Dude
   module Silo
@@ -15,6 +16,16 @@ module Dude
       rescue Errno::ENOENT
         raise Missing
       end
+
+      def self.start(*arguments, chdir: '.')
+        run(*arguments, chdir: chdir)
+      rescue Failed => e
+        raise unless refused?(e) && Ask.terminal?
+
+        Ask.new(arguments, chdir, e.message).call
+      end
+
+      def self.refused?(error) = error.message.include?('not trusted')
 
       def self.result(out, status)
         out.force_encoding(Encoding::UTF_8)

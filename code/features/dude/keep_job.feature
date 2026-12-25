@@ -56,7 +56,8 @@ Feature: Off and rm keep the color, label, originCwd and order of a job
       | order | none |
 
   Scenario: An old off row with no such keys still wakes
-    Given the parked silo "wick" is in off.json with id "7f1a2b30-2000-4000-8000-000000002030"
+    Given the claude trusts every folder
+    And the parked silo "wick" is in off.json with id "7f1a2b30-2000-4000-8000-000000002030"
     * > dude silo wick on
       | on: wick |
       | exit 0 |

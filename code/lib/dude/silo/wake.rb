@@ -53,7 +53,7 @@ module Dude
       end
 
       def respawn(row)
-        Claude.run('respawn', row['id'], chdir: row['cwd'])
+        Claude.start('respawn', row['id'], chdir: row['cwd'])
         row['id']
       end
 

@@ -8,7 +8,7 @@ module Dude
       end
 
       def self.launch(*arguments, chdir:)
-        out = Claude.run(*arguments, chdir: chdir)
+        out = Claude.start(*arguments, chdir: chdir)
         parse(out) || raise(Claude::Failed, 'claude gave no job id')
       end
     end

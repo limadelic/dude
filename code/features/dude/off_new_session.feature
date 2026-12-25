@@ -22,6 +22,7 @@ Feature: Off, rm and on follow a dude that went on in a new session
       | exit 0 |
 
   Scenario: On after off brings back the new session with its flags
+    Given the claude trusts every folder
     Given the roster also has the silo "wick" in dom "plum" with id "7f1a2b40-2000-4000-8000-000000002040"
     And the job "7f1a2b40" of session "7f1a2b40-2000-4000-8000-000000002040" went on as "7f1a2b40-2000-4000-8000-000000002099" with flags
       | --add-dir | /plum/wick |

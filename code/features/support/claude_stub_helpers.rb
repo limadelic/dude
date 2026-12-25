@@ -4,11 +4,13 @@ require_relative 'claude_respawn_stub'
 require_relative 'claude_restart_stub'
 require_relative 'claude_rm_stub'
 require_relative 'claude_stop_stub'
+require_relative 'claude_trust_stub'
 require_relative 'security_stub'
 
 module ClaudeStubHelpers
   include AzorStub
   include ClaudeBgStub
+  include ClaudeTrustStub
   include ClaudeRespawnStub
   include ClaudeRestartStub
   include ClaudeRmStub
@@ -32,6 +34,7 @@ module ClaudeStubHelpers
 
   def write_tools
     write_bin('rm.rb', rm_stub, 0o755)
+    write_bin('trust.rb', trust_stub, 0o755)
     write_bin('claude', claude_stub, 0o755)
     write_bin('security', security_stub, 0o755)
     write_bin('live.rb', live_stub, 0o755)
@@ -92,7 +95,7 @@ module ClaudeStubHelpers
         "stop "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'stop.rb')}' "$@" ;;
         "rm "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'rm.rb')}' "$@" ;;
         "respawn "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'respawn.rb')}' "$@" ;;
-        *--bg*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'bg.sh')}' "$@" ;;
+        *--bg*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'trust.rb')}' "$@" && '#{File.join(@bin, 'bg.sh')}' "$@" ;;
         #{restart_cases}
         *) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; echo '[]' ;;
       esac

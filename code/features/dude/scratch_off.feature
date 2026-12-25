@@ -61,7 +61,8 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
     * the off folder "7f1a2b20" is gone
 
   Scenario: Off, mv, then on gives the tmp files back to the new job
-    Given the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys
+    Given the claude trusts every folder
+    And the job "7f1a2b20" of session "7f1a2b20-2000-4000-8000-000000002001" has these keys
       | key | value |
       | cwd | /made/label  🎳 |
     And the claude job "7f1a2b20" runs in the folder "$HOME"
