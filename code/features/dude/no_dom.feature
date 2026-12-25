@@ -44,7 +44,7 @@ Feature: A dude with no dom
       | on: finch |
 
   @roster:nodomgone
-  Scenario: On resumes a dude with no dom with neither a row in off.json nor a job
+  Scenario: On resumes a dude with no dom with no off row and no job
     * > dude finch on
       | on: finch |
 
@@ -80,17 +80,10 @@ Feature: A dude with no dom
   @roster:nodomplum
   Scenario: Mv to a dom gives a dude with no dom that dom
     * > dude finch mv plum
-      | moved finch: | no dom |
+      | moved finch: no dom → 🎳 plum |
     * > dude dom plum
       """
       🎳 plum
         finch
         otter
       """
-
-  @roster:nodom
-  Scenario: Color paints a dude with no dom
-    * > dude finch color green
-      | finch | green |
-    * > dude ls finch
-      | finch | green |

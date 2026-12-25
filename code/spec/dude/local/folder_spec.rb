@@ -255,6 +255,34 @@ describe Dude::Local::Folder do
     end
   end
 
+  describe '#path of two idols of one role in two doms' do
+    let(:roster) do
+      {
+        'reef.sage' => { 'type' => 'idol', 'dom' => 'reef', 'home' => '/bob' },
+        'dune.sage' => { 'type' => 'idol', 'dom' => 'dune', 'home' => '/bob' }
+      }
+    end
+    let(:doms) do
+      {
+        'reef' => { 'path' => '/fixture/reef' },
+        'dune' => { 'path' => '/fixture/dune' }
+      }
+    end
+    let(:existing) do
+      [
+        '/fixture/reef/.claude/silos/sage/CLAUDE.local.md',
+        '/fixture/dune/.claude/silos/sage/CLAUDE.local.md'
+      ]
+    end
+
+    it 'gives each one the local of its own dom' do
+      expect(described_class.new('reef.sage').path)
+        .to eq('/fixture/reef/.claude/silos/sage')
+      expect(described_class.new('dune.sage').path)
+        .to eq('/fixture/dune/.claude/silos/sage')
+    end
+  end
+
   describe '#path of a session not in the roster' do
     let(:name) { 'nobody' }
 
