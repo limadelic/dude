@@ -10,15 +10,20 @@ module PtyRun
     raise 'no @roster tag: refusing to run on the real home' unless @home
 
     output = +''
-    status = Timeout.timeout(120) { pty_spawn(args, answer, output) }
+    @status = in_time(output) { pty_spawn(args, answer, output) }.exitstatus
     @screen = @output = output.delete("\r")
-    @status = status.exitstatus
+  end
+
+  def in_time(output, &)
+    Timeout.timeout(120, &)
+  rescue Timeout::Error
+    raise "No answer from the terminal, its screen: #{output.inspect}"
   end
 
   def pty_spawn(args, answer, output)
     command = "cd #{Shellwords.escape(@folder || Dir.pwd)} && dude #{args}"
     env = { 'HOME' => @home, 'CLAUDE_CODE_SESSION_ID' => @session_id }
-    reader, writer, pid = PTY.spawn(env, 'zsh', '-lic', command)
+    reader, writer, pid = PTY.spawn(env, 'zsh', '-dlic', command)
     pty_read(reader, writer, output, REPLIES[answer].to_s)
     Process.wait2(pid).last
   end
