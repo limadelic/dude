@@ -13,8 +13,10 @@ Feature: On and off start and stop dudes
     * > dude otter off
       | off: otter |
     * > dude ls otter
-      | 🎳 plum |
-      | otter |
+      """
+      🎳 plum
+        otter
+      """
 
   Scenario: On starts a dude that is off
     * > dude wren on
@@ -28,11 +30,15 @@ Feature: On and off start and stop dudes
 
   Scenario: Off and on take each dude of the set
     * > dude dom elm off
-      | off: elm.fern |
-      | off: elm.reed |
+      """
+      off: elm.fern
+      off: elm.reed
+      """
     * > dude on dom elm
-      | on: elm.fern |
-      | on: elm.reed |
+      """
+      on: elm.fern
+      on: elm.reed
+      """
 
   Scenario: Off does not stop a busy dude
     * > dude heron off
@@ -63,30 +69,40 @@ Feature: On and off start and stop dudes
 
   Scenario: On after off brings back each dude that the dom shows
     * > dude dom oak off
-      | off: jay |
-      | off: jay ⑂ mist |
-      | off: jay ⑂ wick |
+      """
+      off: jay
+      off: jay ⑂ mist
+      off: jay ⑂ wick
+      """
     * > dude dom oak
-      | 🌰 oak |
-      | jay |
-      | jay ⑂ mist |
-      | jay ⑂ wick |
+      """
+      🌰 oak
+        jay
+        jay ⑂ mist
+        jay ⑂ wick
+      """
     * > dude dom oak on
-      | on: jay |
-      | on: jay ⑂ mist |
-      | on: jay ⑂ wick |
+      """
+      on: jay
+      on: jay ⑂ mist
+      on: jay ⑂ wick
+      """
 
   Scenario: On of forks starts a gone fork and skips a live one
     * > dude forks on
-      | on: jay ⑂ dusk |
-      | jay ⑂ mist is on already |
-      | jay ⑂ wick is on already |
+      """
+      on: jay ⑂ dusk
+      jay ⑂ mist is on already
+      jay ⑂ wick is on already
+      """
 
   Scenario: A set of dudes that are on already says so
     * > dude dom oak on
-      | jay is on already |
-      | jay ⑂ mist is on already |
-      | jay ⑂ wick is on already |
+      """
+      jay is on already
+      jay ⑂ mist is on already
+      jay ⑂ wick is on already
+      """
 
   Scenario Outline: On and off refuse a set that is everybody
     * > dude <words>

@@ -5,7 +5,13 @@ Feature: Rm, -rm and mv take a dude by its name alone
     * > dude lime.birch rm
       | removed: lime.birch |
     * > dude dom oak
-      | ~lime.birch |
+      """
+      🌰 oak
+        ~fig.maple
+        ~lime.birch
+        ~pear.maple
+        ~wren.egret
+      """
 
   Scenario: Rm after a fork name with the fork mark takes the fork out
     * > dude "date ⑂ fig" rm
@@ -13,12 +19,17 @@ Feature: Rm, -rm and mv take a dude by its name alone
 
   Scenario: Rm after a role that is more than one dude changes nothing
     * > dude maple rm
-      | more than one dude named maple |
-      | pear.maple |
-      | fig.maple |
+      """
+      more than one dude named maple: pear.maple, fig.maple
+      """
     * > dude dom oak
-      | pear.maple |
-      | fig.maple |
+      """
+      🌰 oak
+        ~fig.maple
+        ~lime.birch
+        ~pear.maple
+        ~wren.egret
+      """
 
   Scenario: -rm after a full name brings that dude back
     * > dude lime.birch rm
@@ -34,10 +45,13 @@ Feature: Rm, -rm and mv take a dude by its name alone
     * > dude kiwi mv finch
       | kiwi is finch now |
     * > dude dom plum
-      | 🎳 plum |
-      | date |
-      | finch |
-      | heron |
+      """
+      🎳 plum
+        ~date
+        ~eli
+        ~finch
+        ~heron
+      """
 
   Scenario: Mv after a role that is one dude gives that dude the new name
     * > dude birch mv sage
@@ -45,13 +59,17 @@ Feature: Rm, -rm and mv take a dude by its name alone
 
   Scenario: Mv after a role that is more than one dude changes nothing
     * > dude maple mv sage
-      | more than one dude named maple |
+      """
+      more than one dude named maple: pear.maple, fig.maple
+      """
     * > dude dom oak
-      | 🌰 oak |
-      | fig.maple |
-      | lime.birch |
-      | pear.maple |
-      | wren.egret |
+      """
+      🌰 oak
+        ~fig.maple
+        ~lime.birch
+        ~pear.maple
+        ~wren.egret
+      """
 
   Scenario: Rm with numbers does not change
     * > dude rm 1 3
@@ -60,7 +78,10 @@ Feature: Rm, -rm and mv take a dude by its name alone
   Scenario: Rm with the words the file takes no dude
     * > dude kiwi rm the file
     * > dude dom plum
-      | 🎳 plum |
-      | date |
-      | heron |
-      | kiwi |
+      """
+      🎳 plum
+        ~date
+        ~eli
+        ~heron
+        ~kiwi
+      """
