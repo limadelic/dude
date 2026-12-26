@@ -1,6 +1,6 @@
 require 'json'
-require 'open3'
 require_relative '../dudes/claude/missing'
+require_relative '../child'
 
 module Dude
   module Loops
@@ -20,7 +20,10 @@ module Dude
       end
 
       def capture(*flags)
-        Open3.capture2('claude', 'agents', *flags, '--json').first
+        Child.capture2(
+          'claude', 'agents', *flags,
+          '--json'
+        ).first
       rescue Errno::ENOENT
         raise Dudes::Claude::Missing
       end

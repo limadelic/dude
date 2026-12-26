@@ -54,16 +54,16 @@ describe Dude::Dudes::Wake do
     stub(Dir).exist? { |path| !gone.include?(path) }
     stub(Dude::Dudes::TranscriptFile).new(session) { transcript }
     stub(transcript).exist? { transcript_ok }
-    stub(Open3).capture2('claude', 'agents', '--json') do
+    stub(Dude::Child).capture2('claude', 'agents', '--json') do
       [JSON.generate(live), '', status]
     end
-    stub(Open3).capture2('claude', 'agents', '--all', '--json') do
+    stub(Dude::Child).capture2('claude', 'agents', '--all', '--json') do
       [JSON.generate(all), '', status]
     end
-    stub(Open3).capture3(unset, 'claude', 'respawn', job, chdir: cwd) do
+    stub(Dude::Child).capture3(unset, 'claude', 'respawn', job, chdir: cwd) do
       [out, err, status]
     end
-    stub(Open3).capture3(
+    stub(Dude::Child).capture3(
       unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
       '--settings', settings, chdir: folder
     ) { [out, err, status] }
@@ -78,7 +78,7 @@ describe Dude::Dudes::Wake do
     let(:live) { [row] }
 
     it 'does nothing' do
-      dont_allow(Open3).capture3
+      dont_allow(Dude::Child).capture3
       sut.call
     end
   end
@@ -137,7 +137,7 @@ describe Dude::Dudes::Wake do
     let(:folder) { nil }
 
     it 'raises that there is no folder and runs nothing' do
-      dont_allow(Open3).capture3
+      dont_allow(Dude::Child).capture3
       expect { sut.call }
         .to raise_error(Dude::Dudes::Claude::Failed, 'no folder')
     end
@@ -147,7 +147,7 @@ describe Dude::Dudes::Wake do
     let(:gone) { [folder] }
 
     it 'raises that the folder is gone and runs nothing' do
-      dont_allow(Open3).capture3
+      dont_allow(Dude::Child).capture3
       expect { sut.call }
         .to raise_error(Dude::Dudes::Claude::Failed, "no folder #{folder}")
     end
@@ -157,7 +157,7 @@ describe Dude::Dudes::Wake do
     let(:transcript_ok) { false }
 
     it 'raises that there is no transcript and runs nothing' do
-      dont_allow(Open3).capture3
+      dont_allow(Dude::Child).capture3
       expect { sut.call }
         .to raise_error(Dude::Dudes::Claude::Failed, "no transcript #{session}")
     end
@@ -168,7 +168,7 @@ describe Dude::Dudes::Wake do
     let(:gone) { [cwd] }
 
     it 'raises that the job folder is gone and runs nothing' do
-      dont_allow(Open3).capture3
+      dont_allow(Dude::Child).capture3
       expect { sut.call }
         .to raise_error(Dude::Dudes::Claude::Failed, "no folder #{cwd}")
     end
@@ -188,7 +188,7 @@ describe Dude::Dudes::Wake do
     let(:transcript_ok) { false }
 
     it 'respawns it anyway' do
-      mock(Open3).capture3(unset, 'claude', 'respawn', job, chdir: cwd) do
+      mock(Dude::Child).capture3(unset, 'claude', 'respawn', job, chdir: cwd) do
         [out, err, status]
       end
       sut.call
@@ -199,7 +199,7 @@ describe Dude::Dudes::Wake do
     let(:folder) { '~/plum' }
 
     it 'resumes the session in the expanded folder' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings,
         chdir: File.expand_path('~/plum')
@@ -219,7 +219,7 @@ describe Dude::Dudes::Wake do
     end
 
     it 'resumes walter with his name and his own settings' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'walter', '--resume', session,
         '--settings', settings, chdir: folder
       ) { [out, err, status] }
@@ -237,7 +237,7 @@ describe Dude::Dudes::Wake do
     end
 
     it 'resumes the fork under its full name with no settings' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'walter ⑂ dew', '--resume', session,
         chdir: folder
       ) { [out, err, status] }
@@ -251,7 +251,7 @@ describe Dude::Dudes::Wake do
     let(:known) { { 'dude2' => { 'home' => home } } }
 
     it 'resumes it under the name dude2' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'dude2', '--resume', session,
         '--settings', settings, chdir: folder
       ) { [out, err, status] }
@@ -263,7 +263,7 @@ describe Dude::Dudes::Wake do
     let(:all) { [row] }
 
     it 'respawns the job in its own folder and returns the job id' do
-      mock(Open3).capture3(unset, 'claude', 'respawn', job, chdir: cwd) do
+      mock(Dude::Child).capture3(unset, 'claude', 'respawn', job, chdir: cwd) do
         [out, err, status]
       end
       expect(sut.call).to eq(job)
@@ -294,7 +294,7 @@ describe Dude::Dudes::Wake do
     end
 
     it 'raises the ids of both and runs nothing' do
-      dont_allow(Open3).capture3
+      dont_allow(Dude::Child).capture3
       expect { sut.call }.to raise_error(
         Dude::Dudes::Claude::Failed, '2 sessions: aaaa1111, bbbb2222'
       )
@@ -305,7 +305,7 @@ describe Dude::Dudes::Wake do
     let(:all) { [row.except('id')] }
 
     it 'resumes the session in the folder' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings, chdir: folder
       ) { [out, err, status] }
@@ -315,7 +315,7 @@ describe Dude::Dudes::Wake do
 
   context 'when the session is not known' do
     it 'resumes the session in the folder' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings, chdir: folder
       ) { [out, err, status] }
@@ -327,7 +327,7 @@ describe Dude::Dudes::Wake do
     let(:known) { {} }
 
     it 'resumes the session with no settings and no skip flag' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         chdir: folder
       ) { [out, err, status] }
@@ -339,7 +339,7 @@ describe Dude::Dudes::Wake do
     let(:disk) { [] }
 
     it 'resumes the session with no settings and no skip flag' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         chdir: folder
       ) { [out, err, status] }
@@ -357,7 +357,7 @@ describe Dude::Dudes::Wake do
     end
 
     it 'resumes the parked job with its saved flags and no skip flag' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings, chdir: folder
       ) { [out, err, status] }
@@ -375,7 +375,7 @@ describe Dude::Dudes::Wake do
     end
 
     it 'resumes the parked job with its saved skip flag once' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings, skip, chdir: folder
       ) { [out, err, status] }
@@ -395,7 +395,7 @@ describe Dude::Dudes::Wake do
     end
 
     it 'resumes with the settings and the skip flag once' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings, skip, chdir: folder
       ) { [out, err, status] }
@@ -418,7 +418,7 @@ describe Dude::Dudes::Wake do
     end
 
     it 'resumes with the settings and the skip flag once' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings, skip, chdir: folder
       ) { [out, err, status] }
@@ -459,7 +459,7 @@ describe Dude::Dudes::Wake do
     end
 
     it 'resumes with the settings that hold both hooks and no skip flag' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', both, chdir: folder
       ) { [out, err, status] }

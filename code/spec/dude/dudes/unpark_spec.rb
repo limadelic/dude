@@ -52,13 +52,13 @@ describe Dude::Dudes::Unpark do
     stub(File).write { |file, content| files[file] = content }
     stub(File).rename { |from, to| files[to] = files.delete(from) }
     files[path] = JSON.generate(rows)
-    stub(Open3).capture3 { [out, err, status] }
+    stub(Dude::Child).capture3 { [out, err, status] }
     stub(File).file? { |file| disk.include?(file) }
     stub(status).success? { ok }
   end
 
   it 'resumes the saved session under its name in its saved folder' do
-    mock(Open3).capture3(
+    mock(Dude::Child).capture3(
       unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
       chdir: cwd
     ) { [out, err, status] }
@@ -73,7 +73,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes the same session in its folder with its flags' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         flag, chdir: cwd
       ) { [out, err, status] }
@@ -92,7 +92,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with no second name and no second settings' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--resume', session,
         '--name', 'robin', '--settings', 'saved.json',
         chdir: cwd
@@ -130,7 +130,7 @@ describe Dude::Dudes::Unpark do
     let(:transcript_ok) { false }
 
     it 'raises that there is no transcript and keeps the row' do
-      dont_allow(Open3).capture3
+      dont_allow(Dude::Child).capture3
       expect { sut.call }
         .to raise_error(Dude::Dudes::Claude::Failed, "no transcript #{session}")
       expect(parked.read).to eq(rows)
@@ -141,7 +141,7 @@ describe Dude::Dudes::Unpark do
     let(:exists) { false }
 
     it 'raises that there is no folder and keeps the row' do
-      dont_allow(Open3).capture3
+      dont_allow(Dude::Child).capture3
       expect { sut.call }
         .to raise_error(Dude::Dudes::Claude::Failed, "no folder #{cwd}")
       expect(parked.read).to eq(rows)
@@ -159,7 +159,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the flags after the resume' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--add-dir', cwd, '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -177,7 +177,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes without it' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -196,7 +196,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the name once' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--resume', session,
         '--name', 'robin', '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -208,7 +208,7 @@ describe Dude::Dudes::Unpark do
     let(:known) { { 'robin' => { 'home' => home } } }
 
     it 'resumes with the settings of the home after the flags' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings, chdir: cwd
       ) { [out, err, status] }
@@ -226,7 +226,7 @@ describe Dude::Dudes::Unpark do
       end
 
       it 'resumes with the settings once, unchanged' do
-        mock(Open3).capture3(
+        mock(Dude::Child).capture3(
           unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
           '--settings', settings, '--model', 'opus', chdir: cwd
         ) { [out, err, status] }
@@ -251,8 +251,10 @@ describe Dude::Dudes::Unpark do
     let(:scratch) { Object.new }
 
     before do
-      stub(Open3).capture2('claude', 'agents', '--json') { ['[]', '', status] }
-      stub(Open3).capture2('claude', 'agents', '--all', '--json') do
+      stub(Dude::Child).capture2('claude', 'agents', '--json') do
+        ['[]', '', status]
+      end
+      stub(Dude::Child).capture2('claude', 'agents', '--all', '--json') do
         [JSON.generate([dead]), '', status]
       end
       stub(Dude::Job::Find).new('sessionId', session) { finder }
@@ -271,7 +273,7 @@ describe Dude::Dudes::Unpark do
     it 'comes back with the same session, folder and flag, once' do
       park = Dude::Dudes::Park.new('robin', session, parked, seat, dead: true)
       park.call
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         skip, chdir: cwd
       ) { [out, err, status] }
@@ -283,7 +285,7 @@ describe Dude::Dudes::Unpark do
     let(:rows) { {} }
 
     it 'runs nothing and returns nil' do
-      dont_allow(Open3).capture3
+      dont_allow(Dude::Child).capture3
       expect(sut.call).to be_nil
     end
   end
@@ -309,7 +311,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the name once' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--resume', session,
         '--name=robin', '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -329,7 +331,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the settings once, unchanged' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         "--settings=#{settings}", '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -348,7 +350,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the settings and no skip flag' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--model', 'opus', '--settings', settings, chdir: cwd
       ) { [out, err, status] }
@@ -370,7 +372,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the settings that hold both hooks' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', both, chdir: cwd
       ) { [out, err, status] }
@@ -404,7 +406,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes without the skip flag' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--model', 'opus', chdir: cwd
       ) { [out, err, status] }
@@ -435,7 +437,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the skip flag' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--dangerously-skip-permissions', chdir: cwd
       ) { [out, err, status] }
@@ -454,7 +456,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the skip flag once' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--dangerously-skip-permissions', chdir: cwd
       ) { [out, err, status] }
@@ -473,7 +475,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the permission mode once' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--permission-mode', 'bypassPermissions', chdir: cwd
       ) { [out, err, status] }
@@ -506,7 +508,7 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with no skip flag' do
-      mock(Open3).capture3(
+      mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         chdir: cwd
       ) { [out, err, status] }

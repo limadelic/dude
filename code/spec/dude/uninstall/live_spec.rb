@@ -3,13 +3,13 @@ require 'dude/uninstall/live'
 
 describe Dude::Uninstall::Live do
   it 'has no rows when claude is missing' do
-    allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
+    allow(Dude::Child).to receive(:capture3).and_raise(Errno::ENOENT)
     expect(described_class.rows).to be_nil
   end
 
   it 'has no rows when claude prints what is not JSON' do
     status = instance_double(Process::Status, success?: true)
-    allow(Open3).to receive(:capture3).and_return(['{ nope', '', status])
+    allow(Dude::Child).to receive(:capture3).and_return(['{ nope', '', status])
     expect(described_class.rows).to be_nil
   end
 end

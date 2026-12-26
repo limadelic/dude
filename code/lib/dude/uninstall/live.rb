@@ -1,11 +1,11 @@
 require 'json'
-require 'open3'
+require_relative '../child'
 
 module Dude
   class Uninstall
     module Live
       def self.rows
-        out, _err, status = Open3.capture3(
+        out, _err, status = Dude::Child.capture3(
           'claude', 'agents', '--all', '--json'
         )
         rows = JSON.parse(out) if status.success?
