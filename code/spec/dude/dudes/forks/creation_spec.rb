@@ -4,10 +4,9 @@ require_relative '../../../../lib/dude/dudes/forks/creation'
 describe Dude::Dudes::Forks::Creation do
   include RR::DSL
 
-  let(:sut) { described_class.new(steps, undo, words) }
+  let(:sut) { described_class.new(steps, undo, 'otter ⑂ kit') }
   let(:steps) { Object.new }
   let(:undo) { Object.new }
-  let(:words) { Object.new }
   let(:exited) { an_instance_of(SystemExit).and(having_attributes(status: 1)) }
 
   before { stub(Dude::Dudes::Hush).run { |&work| work.call } }
@@ -18,9 +17,8 @@ describe Dude::Dudes::Forks::Creation do
         work.call
         nil
       end
-      stub(words).made { 'made: otter' }
       mock(steps).call.ordered
-      mock($stdout).puts('made: otter').ordered
+      mock($stdout).puts('made: otter ⑂ kit').ordered
     end
 
     it 'prints the made line after the steps' do
@@ -39,13 +37,10 @@ describe Dude::Dudes::Forks::Creation do
   context 'when a step fails' do
     let(:error) { RuntimeError.new('no paint') }
 
-    before do
-      stub(undo).call { error }
-      stub(words).failed(error) { 'failed: otter' }
-    end
+    before { stub(undo).call { error } }
 
     it 'prints the failed line' do
-      expect { sut.call }.to output("failed: otter\n").to_stderr
+      expect { sut.call }.to output("failed: otter ⑂ kit: no paint\n").to_stderr
     end
 
     context 'with a quiet screen' do
@@ -54,13 +49,14 @@ describe Dude::Dudes::Forks::Creation do
       it 'returns false' do
         expect(sut.call).to be false
       end
+    end
 
-      context 'when it was stopped by a signal' do
-        let(:error) { SignalException.new('TERM') }
+    context 'when it was stopped by a signal' do
+      let(:error) { SignalException.new('TERM') }
 
-        it 'exits 1' do
-          expect { sut.call }.to raise_error(exited)
-        end
+      it 'prints the interrupted line and exits 1' do
+        expect { sut.call }
+          .to output("failed: interrupted\n").to_stderr.and raise_error(exited)
       end
     end
   end
@@ -93,7 +89,6 @@ describe Dude::Dudes::Forks::Creation do
     it 'gives the parts and the look to the steps and the parts to the undo' do
       mock(Dude::Dudes::Forks::Steps).new(look, *parts) { steps }
       mock(Dude::Dudes::Forks::Undo).new(*parts) { undo }
-      mock(Dude::Dudes::Forks::Words).new(name) { words }
       described_class.of(dude, 'kit', registry)
     end
   end
