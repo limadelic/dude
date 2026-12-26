@@ -20,7 +20,7 @@ describe Dude::Dudes::Moves::Rename::Folder do
     it('has no homes') { expect(sut.homes).to eq({}) }
     it('has no agents') { expect(sut.agents).to eq({}) }
     it('is not blocked') { expect(sut.blocked?).to be false }
-    it('calls nothing') { expect { sut.call }.not_to raise_error }
+    it('calls nothing') { sut.call }
   end
 
   context 'with no home' do

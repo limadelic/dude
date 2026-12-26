@@ -146,7 +146,6 @@ describe Dude::Dudes::Roster do
       registry = Dude::Transcript::DudeRegistry.new(path)
       registry.load
       stub(Dude::Loops::Agents).new { agents }
-      oak = Struct.new(:name, :id, :dom).new('oak', 'o1', nil)
       names = Dude::Dudes::Moves::Rename::Family.new(
         'oak', 'elm', registry.retired.known_rows, agents.rows('--all')
       ).names

@@ -31,16 +31,8 @@ describe Dude::Dudes::Moves::Rename::Family do
     ['wren', 'wren', 'wren ⑂ dew', 'wren ⑂ heron', 'wren ⑂ crow']
   end
 
-  it 'renames a dude and its forks' do
+  it 'renames a dude, its removed fork and its live fork with no row' do
     expect(family.names).to eq(names)
-  end
-
-  it 'renames a removed fork with its parent' do
-    expect(family.names).to include('otter ⑂ heron' => 'wren ⑂ heron')
-  end
-
-  it 'renames a live fork with no row' do
-    expect(family.names).to include('otter ⑂ crow' => 'wren ⑂ crow')
   end
 
   it 'says each move in the order of the names' do
@@ -61,12 +53,16 @@ describe Dude::Dudes::Moves::Rename::Family do
 
   context 'with two live forks with no row' do
     let(:live) { [{ 'name' => 'otter ⑂ crow' }, { 'name' => 'otter ⑂ owl' }] }
-    let(:both) do
-      { 'otter ⑂ crow' => 'wren ⑂ crow', 'otter ⑂ owl' => 'wren ⑂ owl' }
+    let(:both_names) do
+      {
+        'otter' => 'wren', 'otter ⑂ dew' => 'wren ⑂ dew',
+        'otter ⑂ heron' => 'wren ⑂ heron', 'otter ⑂ crow' => 'wren ⑂ crow',
+        'otter ⑂ owl' => 'wren ⑂ owl'
+      }
     end
 
     it 'renames both' do
-      expect(family.names).to include(both)
+      expect(family.names).to eq(both_names)
     end
   end
 
@@ -81,9 +77,16 @@ describe Dude::Dudes::Moves::Rename::Family do
 
   context 'with a fork whose name has no mark' do
     let(:rows) { super().merge('otter-dew' => { 'parent' => 'otter' }) }
+    let(:unmarked) do
+      {
+        'otter' => 'wren', 'otter ⑂ dew' => 'wren ⑂ dew',
+        'otter ⑂ heron' => 'wren ⑂ heron', 'otter ⑂ crow' => 'wren ⑂ crow',
+        'otter-dew' => 'otter-dew'
+      }
+    end
 
     it 'keeps its name' do
-      expect(family.names).to include('otter-dew' => 'otter-dew')
+      expect(family.names).to eq(unmarked)
     end
   end
 
@@ -91,7 +94,7 @@ describe Dude::Dudes::Moves::Rename::Family do
     let(:rows) { super().merge('otter2' => { 'id' => 's1' }) }
 
     it 'leaves it out' do
-      expect(family.names.keys).not_to include('otter2')
+      expect(family.names).to eq(names)
     end
   end
 
@@ -105,9 +108,29 @@ describe Dude::Dudes::Moves::Rename::Family do
     end
   end
 
-  context 'with a clone that has the same home' do
+  context 'with a fork that has its own home' do
+    let(:name) { 'otter ⑂ dew' }
     let(:rows) do
-      super().merge('clone' => { 'id' => 'c9', 'home' => '/h/otter' })
+      super().merge(
+        'otter ⑂ dew' => {
+          'id' => 'd1', 'parent' => 'otter', 'home' => '/h/dew'
+        }
+      )
+    end
+    let(:live) { [] }
+
+    it 'takes its own home over the home of the parent' do
+      expect(family.home).to eq('/h/dew')
+    end
+  end
+
+  context 'with a clone of an idol that has the same home' do
+    let(:rows) do
+      super().merge(
+        'pine.kent' => {
+          'id' => 'c9', 'dom' => 'pine', 'type' => 'idol', 'home' => '/h/otter'
+        }
+      )
     end
 
     it 'is shared' do
@@ -128,6 +151,10 @@ describe Dude::Dudes::Moves::Rename::Family do
 
     it 'has only the name as a target' do
       expect(family.targets).to eq(['otter'])
+    end
+
+    it 'has only the name in its line' do
+      expect(family.lines).to eq(['otter is otter now'])
     end
   end
 end
