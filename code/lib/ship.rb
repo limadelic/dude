@@ -33,7 +33,10 @@ class Ship
   end
 
   def send_gem
-    gem = build
+    Dir.mktmpdir { |folder| install(build(folder)) }
+  end
+
+  def install(gem)
     run('scp', 'scp', '-q', *LINK, gem, "#{@host}:/tmp/")
     there('gem install', "gem install --no-document /tmp/#{File.basename(gem)}")
   end
@@ -41,15 +44,16 @@ class Ship
   def green?
     runs = run(
       'green check', 'gh', 'run', 'list', '-R', REPO, '--workflow', 'cukes.yml',
-      '--commit', @commit, '--status', 'success', '--json', 'databaseId'
+      '--commit', @commit, '--event', 'push', '--limit', '1',
+      '--json', 'status,conclusion'
     )
-    JSON.parse(runs).any?
+    newest = JSON.parse(runs).first
+    newest&.values_at('status', 'conclusion') == %w[completed success]
   end
 
   def answers? = ssh('true').last.success?
 
-  def build
-    folder = Dir.mktmpdir
+  def build(folder)
     export(folder)
     stamp("#{folder}/code/duder.gemspec")
     run('gem build', 'gem', 'build', 'duder.gemspec', chdir: "#{folder}/code")
