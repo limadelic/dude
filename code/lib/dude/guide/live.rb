@@ -63,7 +63,11 @@ module Dude
         end
       end
 
-      def guess(size) = locked { set(size) unless @started || @status }
+      def guess(size)
+        locked { set(size) unless @started || @status }
+      rescue IOError
+        nil
+      end
 
       def set(size)
         @keys.winsize = size

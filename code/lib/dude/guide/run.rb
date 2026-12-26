@@ -36,12 +36,16 @@ module Dude
 
       def code
         status = wait_status
+        return 137 unless status
+
         status.exitstatus || (128 + status.termsig)
       end
 
       def stop
         [@screen, @keys].each(&:close)
-        locked { end_child }
+        locked { ask_end }
+        wait_end
+        finish
       end
 
       private
@@ -67,37 +71,39 @@ module Dude
       def wait_status
         loop do
           status = locked { reap }
-          return status if status
+          return status if status || @gone
 
           pump
         end
       end
 
-      def end_child
-        return if reap
-
-        @started = true
-        ask_end
-        wait_child
-        kill_now unless @status
+      def finish
+        locked { kill_now }
+        wait_end
+        @gone = true
       end
 
       def ask_end
+        return if @started || reap
+
+        @started = true
         signal('HUP')
         signal('CONT')
       end
 
-      def wait_child
+      def wait_end
         STEPS.times do
-          break if reap
+          return if locked { reap }
 
           sleep STEP
         end
       end
 
       def kill_now
+        return if @killed || reap
+
+        @killed = true
         signal('KILL')
-        reap(0)
       end
 
       def signal(name)

@@ -3,10 +3,12 @@ require 'timeout'
 require 'tmpdir'
 require 'dude/guide/live'
 require_relative '../../helpers/gone'
+require_relative '../../helpers/bound'
 
 RSpec.describe Dude::Guide::Live do
   include_context 'made-up home'
   include Gone
+  include Bound
 
   around { |example| Dir.mktmpdir('size') { |dir| @dir = dir; example.run } }
 
@@ -33,7 +35,7 @@ RSpec.describe Dude::Guide::Live do
     stub_const('Dude::Guide::Run::DUDE', [RbConfig.ruby, '-e', script, mark])
   end
 
-  after { lives.each(&:stop) }
+  after { lives.each { end_run(_1) } }
 
   def start(size = [24, 148])
     Dude::Guide::Live.new(size).tap { lives << _1 }
@@ -41,7 +43,7 @@ RSpec.describe Dude::Guide::Live do
 
   def until_text(live, text)
     out = +''
-    Timeout.timeout(5) { out << live.read until out.include?(text) }
+    within(5) { out << live.read until out.include?(text) }
     out
   end
 
@@ -51,7 +53,7 @@ RSpec.describe Dude::Guide::Live do
       live.resize([46, 140])
       out = until_text(live, 'size=[46, 140]')
       expect(out[/size=\[[^\]]*\]/]).to eq 'size=[46, 140]'
-      live.stop
+      within(5) { live.stop }
       lives.clear
     end
   end
@@ -79,14 +81,14 @@ RSpec.describe Dude::Guide::Live do
   it 'is an ended run when the command ends before its start' do
     stub_const('Dude::Guide::Live::HOLD', 'exit 3')
     live = start
-    expect(live.code).to eq 3
+    expect(within(5) { live.code }).to eq 3
     expect(File.exist?(mark)).to be false
   end
 
   it 'refuses a type and a resize after the end with 410' do
     stub_const('Dude::Guide::Live::HOLD', 'exit 3')
     live = start
-    live.code
+    within(5) { live.code }
     expect { live.type('a') }.to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 410 }
     expect { live.resize([30, 100]) }.to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 410 }
   end
@@ -95,14 +97,14 @@ RSpec.describe Dude::Guide::Live do
     stub_const('Dude::Guide::Live::HOLD', 'exit 3')
     live = start
     expect(Process).not_to receive(:kill)
-    live.stop
+    within(5) { live.stop }
   end
 
   it 'stops two times without harm' do
     stub_const('Dude::Guide::Live::LIMIT', 0.2)
     live = start
-    live.stop
-    expect { live.stop }.not_to raise_error
+    within(5) { live.stop }
+    expect { within(5) { live.stop } }.not_to raise_error
   end
 
   it 'refuses a child that never stops itself, and reaps it' do
@@ -137,7 +139,7 @@ RSpec.describe Dude::Guide::Live do
     stub_const('Dude::Guide::Live::LIMIT', 0.2)
     live = start
     pid = live.instance_variable_get(:@pid)
-    live.stop
+    within(5) { live.stop }
     sleep 0.4
     expect(File.exist?(mark)).to be false
     expect(gone?(pid)).to be true
