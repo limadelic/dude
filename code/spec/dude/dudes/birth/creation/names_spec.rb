@@ -1,5 +1,5 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/birth/creation'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/birth/creation'
 
 describe Dude::Dudes::Birth::Creation do
   include RR::DSL
