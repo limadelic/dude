@@ -14,8 +14,8 @@ describe Dude::Helpers::Command do
       desc 'tell NAME MESSAGE', 'Tell a dude'
       def tell(name, message) = puts(message)
 
-      desc 'unpub', 'Tear down'
-      def unpub = puts('clean')
+      desc 'rm', 'Tear down'
+      def rm = puts('clean')
     end
   end
 
