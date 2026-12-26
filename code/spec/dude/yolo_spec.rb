@@ -157,6 +157,14 @@ describe Dude::Yolo do
       expect { sut.run }.not_to raise_error
     end
 
+    it 'exits with the status of a restart that fails' do
+      mock(sut).system(anything, *agents) { |env, *| leave_flag(env) }
+      mock(sut).system(anything, 'zsh', '-c', resume) { fail_with(3) }
+      expect { sut.run }.to raise_error(SystemExit) do |error|
+        expect(error.status).to eq 3
+      end
+    end
+
     it 'removes the private folder when claude fails' do
       flag = nil
       mock(sut).system(anything, *agents) do |env, *|
