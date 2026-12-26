@@ -25,7 +25,7 @@ Feature: On wakes a dude
 
   Scenario: A command word that is no dude leaves the on to that command
     * > dude twins on
-      | was called with arguments |
+      | Usage: dude twins |
 
   Scenario Outline: A dude with the name of a command takes on
     * > dude <words>

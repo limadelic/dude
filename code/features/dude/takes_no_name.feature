@@ -11,3 +11,9 @@ Feature: A command with subcommands takes no name
       | word       |
       | transcript |
       | dudes      |
+
+  Scenario: An extra word after a command that takes none prints its usage
+    * > dude version now
+      """
+      Usage: dude version
+      """
