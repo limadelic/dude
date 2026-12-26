@@ -147,10 +147,9 @@ describe Dude::Dudes::Roster do
       registry.load
       stub(Dude::Loops::Agents).new { agents }
       oak = Struct.new(:name, :id, :dom).new('oak', 'o1', nil)
-      names = Dude::Dudes::Moves::Rename.new(
-        [oak], 'elm',
-        registry
-      ).send(:names)
+      names = Dude::Dudes::Moves::Rename::Family.new(
+        'oak', 'elm', registry.retired.known_rows, agents.rows('--all')
+      ).names
       expect(names).to eq('oak' => 'elm', 'oak ⑂ fig' => 'elm ⑂ fig')
     end
   end
