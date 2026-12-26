@@ -37,8 +37,8 @@ describe Dude::Dudes::Forks::Creation do
     end
 
     it 'runs the steps in a hush' do
-      mock(Dude::Dudes::Hush).run { |&work| work.call }
       sut.call
+      received(Dude::Dudes::Hush).run.call
     end
 
     it 'returns true' do
