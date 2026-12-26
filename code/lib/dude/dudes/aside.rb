@@ -9,10 +9,22 @@ module Dude
       Named = Struct.new(:name)
 
       def self.takeover(registry, words)
+        plan(registry, words).each do |name, free|
+          new(name, registry).call(free)
+        end
+      end
+
+      def self.plan(registry, words)
+        held = held_names(registry, words)
+        held.each_with_object([]) do |name, plan|
+          plan << [name, free_name(name, registry, plan.map(&:last))]
+        end
+      end
+
+      def self.held_names(registry, words)
         live = Loops::Agents.new.rows('--all')
-        (registry.removed_rows.keys & words).each do |name|
-          id = registry.removed_rows.dig(name, 'id')
-          new(name, registry).call if held?(live, name, id)
+        (registry.removed_rows.keys & words).select do |name|
+          held?(live, name, registry.removed_rows.dig(name, 'id'))
         end
       end
 
@@ -42,36 +54,27 @@ module Dude
           registry.removed_rows.values.filter_map { |row| row['was'] }
       end
 
+      def self.free_name(name, registry, taken)
+        live = Loops::Agents.new.rows('--all')
+        (1..).lazy.map { |n| "#{name.sub(/\d+\z/, '')}#{n}" }
+          .find { |free| free?(free, name, registry, live, taken) }
+      end
+
+      def self.free?(free, name, registry, live, taken)
+        home = registry.removed_rows.dig(name, 'home')
+        !taken.include?(free) && !NameTaken.new(free, registry, live).call &&
+          !(home && File.exist?(File.join(File.dirname(home), free)))
+      end
+
       def initialize(name, registry)
         @name = name
         @registry = registry
       end
 
-      def call
-        free = next_free
+      def call(free = Aside.free_name(@name, @registry, []))
         Rename.new([Named.new(@name)], free, @registry).call
         Roster.new.mark_was(free, @name)
         free
-      end
-
-      private
-
-      def next_free
-        live = Loops::Agents.new.rows('--all')
-        (1..).lazy
-          .map { |n| "#{base}#{n}" }
-          .find { |name| free?(name, live) }
-      end
-
-      def free?(name, live)
-        !NameTaken.new(name, @registry, live).call && !folder?(name)
-      end
-
-      def base = @name.sub(/\d+\z/, '')
-
-      def folder?(name)
-        home = @registry.removed_rows.dig(@name, 'home')
-        home && File.exist?(File.join(File.dirname(home), name))
       end
     end
   end

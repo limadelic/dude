@@ -74,9 +74,12 @@ describe Dude::Dudes::Aside do
 
   describe '.takeover' do
     let(:aside) { Object.new }
+    let(:taken_no) { Object.new }
 
     before do
       stub(registry).removed_rows { { 'dude' => { 'id' => 'd1' } } }
+      stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
+      stub(taken_no).call { false }
     end
 
     it 'sets aside a removed dude that a live session holds' do
@@ -322,6 +325,103 @@ describe Dude::Dudes::Aside do
       stub(assignment).dom_of { nil }
       targets = Dude::Helpers::Targets.new(%w[dude], real, takeover: false).call
       expect(targets.map(&:id)).to eq(['x9'])
+    end
+  end
+
+  describe '.plan' do
+    let(:parked) { Object.new }
+
+    before do
+      stub(Dude::Dudes::Parked).new { parked }
+      stub(parked).read { {} }
+      stub(registry).roster { {} }
+      stub(registry).removed { ['dude'] }
+      stub(registry).removed_rows { { 'dude' => { 'id' => 'd1' } } }
+      stub(agents).rows('--all') do
+        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
+      end
+    end
+
+    it 'plans one row with the first free number' do
+      expect(described_class.plan(registry, %w[dude]))
+        .to eq([['dude', 'dude1']])
+    end
+
+    it 'plans no row when only its own session holds the name' do
+      stub(agents).rows('--all') do
+        [{ 'name' => 'dude', 'sessionId' => 'd1', 'state' => 'running' }]
+      end
+      expect(described_class.plan(registry, %w[dude])).to eq([])
+    end
+
+    it 'skips a number that a live dude holds' do
+      stub(agents).rows('--all') do
+        [
+          { 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' },
+          { 'name' => 'dude1', 'sessionId' => 'x8', 'state' => 'running' }
+        ]
+      end
+      expect(described_class.plan(registry, %w[dude]))
+        .to eq([['dude', 'dude2']])
+    end
+
+    it 'gives the second row the new name of the first' do
+      stub(registry).removed { %w[dude dude1] }
+      stub(registry).removed_rows do
+        { 'dude' => { 'id' => 'd1' }, 'dude1' => { 'id' => 'd2' } }
+      end
+      stub(agents).rows('--all') do
+        [
+          { 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' },
+          { 'name' => 'dude1', 'sessionId' => 'x8', 'state' => 'running' }
+        ]
+      end
+      expect(described_class.plan(registry, %w[dude dude1]))
+        .to eq([['dude', 'dude2'], ['dude1', 'dude3']])
+    end
+  end
+
+  describe '.plan on the real files' do
+    let(:dir) { Dir.mktmpdir }
+    let(:path) { File.join(dir, 'roster.json') }
+    let(:real) { Dude::Transcript::DudeRegistry.new(path).tap(&:load) }
+    let(:parked) { Dude::Dudes::Parked.new(File.join(dir, 'off.json')) }
+    let(:live) { Object.new }
+    let(:session) { Object.new }
+
+    before do
+      @saved = Dude::Transcript::DudeRegistry.instance_variable_get(:@path)
+      Dude::Transcript::DudeRegistry.path = path
+      Dude::Dudes::Roster.new(path).remove('silos', 'dude', 'd1')
+      parked
+      stub(Dude::Dudes::Parked).new { parked }
+      stub(Dude::Loops::Agents).new { live }
+      stub(live).rows('--all') do
+        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
+      end
+      stub(Dude::Dudes::SessionRename).new(anything, anything, anything, anything) { session }
+      stub(session).call
+    end
+
+    after { Dude::Transcript::DudeRegistry.instance_variable_set(:@path, @saved) }
+
+    def snapshot
+      Dir.glob(File.join(dir, '**', '*')).sort.map do |file|
+        [file, File.file?(file) && File.read(file)]
+      end
+    end
+
+    it 'plans the name and writes nothing' do
+      before = snapshot
+      expect(described_class.plan(real, %w[dude])).to eq([['dude', 'dude1']])
+      expect(snapshot).to eq(before)
+    end
+
+    it 'takes over the planned name' do
+      planned = described_class.plan(real, %w[dude])
+      described_class.takeover(real, %w[dude])
+      fresh = Dude::Transcript::DudeRegistry.new(path).tap(&:load)
+      expect(fresh.removed).to eq(planned.map(&:last))
     end
   end
 
