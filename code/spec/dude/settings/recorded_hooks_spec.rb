@@ -60,20 +60,29 @@ describe Dude::Settings::RecordedHooks do
     end
   end
 
-  context 'with a recorded line that has a matcher and its group' do
+  context 'with a recorded line that has a matcher' do
     let(:lines) do
       [{ 'event' => 'PreCompact', 'matcher' => 'auto', 'command' => 'c' }]
     end
-    let(:auto) do
-      {
-        'matcher' => 'auto',
-        'hooks' => [c_entry]
-      }
-    end
-    let(:data) { { 'hooks' => { 'PreCompact' => [auto] } } }
+    let(:group) { { 'matcher' => 'auto', 'hooks' => [c_entry] } }
+    let(:data) { { 'hooks' => { 'PreCompact' => [group] } } }
 
-    it 'takes out the line with its matcher and the empty event' do
-      expect(sut.strip(data)).to eq({})
+    context 'with a group that has the same matcher' do
+      it 'takes out the line with its matcher and the empty event' do
+        expect(sut.strip(data)).to eq({})
+      end
+    end
+
+    context 'with a group that has another matcher' do
+      let(:group) { { 'matcher' => 'manual', 'hooks' => [c_entry] } }
+
+      it_behaves_like 'no change'
+    end
+
+    context 'with a group that has no matcher' do
+      let(:group) { { 'hooks' => [c_entry] } }
+
+      it_behaves_like 'no change'
     end
   end
 
@@ -87,6 +96,12 @@ describe Dude::Settings::RecordedHooks do
       }
     end
     let(:data) { { 'hooks' => { 'PreCompact' => [manual] } } }
+
+    it_behaves_like 'no change'
+  end
+
+  context 'with a recorded line of another event' do
+    let(:data) { { 'hooks' => { 'Stop' => [recap] } } }
 
     it_behaves_like 'no change'
   end
