@@ -47,7 +47,7 @@ describe Dude::Dudes::ForkCreation do
       calls << [:start]
       'k9'
     end
-    stub(session).wait { |_id| calls << [:wait] }
+    stub(session).wait('k9') { calls << [:wait] }
     stub(session).drop { calls << [:drop_session] }
   end
 
@@ -117,7 +117,7 @@ describe Dude::Dudes::ForkCreation do
 
     context 'when the wait fails' do
       before do
-        stub(session).wait do |_id|
+        stub(session).wait('k9') do
           calls << [:wait]
           raise Dude::Dudes::Claude::Failed, 'no transcript for otter ⑂ kit'
         end

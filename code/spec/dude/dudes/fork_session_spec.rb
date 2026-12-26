@@ -10,7 +10,6 @@ describe Dude::Dudes::ForkSession do
   let(:jobs) { Object.new }
   let(:start) { Object.new }
   let(:waiter) { Object.new }
-  let(:args) { ['otter ⑂ kit', '/fixture/fig', dude, fresh_registry] }
   let(:failed) { Dude::Dudes::Claude::Failed }
   let(:no_own) { 'otter ⑂ kit got no own session' }
   let(:no_transcript) { 'no transcript for otter ⑂ kit' }
@@ -29,38 +28,28 @@ describe Dude::Dudes::ForkSession do
   end
 
   describe '#start' do
-    before { stub(start).call { 'k9' } }
+    let(:folder) { '/fixture/fig' }
+    let(:id) { 'k9' }
 
-    it 'gives the id of the fork' do
-      stub(Dude::Dudes::StartFolder).of('otter', 'fig', registry) { '/fixture/fig' }
-      stub(Dude::Dudes::ForkStart).new(*args) { start }
+    before do
+      stub(start).call { id }
+      stub(Dude::Dudes::StartFolder).of('otter', 'fig', registry) { folder }
+      stub(Dude::Dudes::ForkStart)
+        .new('otter ⑂ kit', folder, dude, fresh_registry) { start }
+    end
+
+    it 'starts in the folder of the parent and gives the id' do
       expect(sut.start).to eq('k9')
     end
 
-    it 'starts the fork with the fresh registry' do
-      stub(Dude::Dudes::StartFolder).of('otter', 'fig', registry) { '/fixture/fig' }
-      mock(Dude::Dudes::ForkStart).new(*args) { start }
-      sut.start
-    end
-
-    it 'gets the folder from the given registry' do
-      mock(Dude::Dudes::StartFolder).of('otter', 'fig', registry) { '/fixture/fig' }
-      stub(Dude::Dudes::ForkStart).new(*args) { start }
-      sut.start
-    end
-
     context 'when there is no folder' do
-      before { stub(Dude::Dudes::StartFolder).of('otter', 'fig', registry) { nil } }
+      let(:folder) { nil }
 
       it { expect { sut.start }.to raise_error(failed, 'no folder') }
     end
 
     context 'when the session is the one of the parent' do
-      before do
-        stub(Dude::Dudes::StartFolder).of('otter', 'fig', registry) { '/fixture/fig' }
-        stub(Dude::Dudes::ForkStart).new(*args) { start }
-        stub(start).call { 'o1' }
-      end
+      let(:id) { 'o1' }
 
       it { expect { sut.start }.to raise_error(failed, no_own) }
     end
