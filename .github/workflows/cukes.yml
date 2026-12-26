@@ -53,9 +53,8 @@ jobs:
       - name: Install elint
         working-directory: code
         run: |
-          cd "$(bundle show elint)"
-          gem build elint.gemspec -o "$RUNNER_TEMP/elint.gem"
-          gem install --local "$RUNNER_TEMP/elint.gem"
+          (cd "$(bundle show elint)" && gem build elint.gemspec -o "$RUNNER_TEMP/elint.gem")
+          bundle exec gem install --local "$RUNNER_TEMP/elint.gem"
 
       - run: bundle exec rspec
 
