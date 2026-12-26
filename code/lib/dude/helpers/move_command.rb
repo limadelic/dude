@@ -5,6 +5,7 @@ require_relative '../name'
 require_relative '../sentence'
 require_relative '../dudes/rename'
 require_relative '../dudes/mv_names'
+require_relative '../dudes/home_dom'
 require_relative '../dudes/unfork'
 require_relative '../dudes/home_move'
 require_relative '../dudes/roster'
@@ -82,11 +83,10 @@ module Dude
       end
 
       def renamed(dude)
-        unfork = Dude::Dudes::Unfork.new(
-          dude.name, @typed.first, @dom, @registry
-        )
         Dude::Dudes::MvNames.rename([dude], @typed.first, @registry)
-        unfork.call
+        Dude::Dudes::Unfork.new(
+          dude.name, @typed.first, @dom, @registry
+        ).call
         MoveTarget.new(@typed.first, dude.id, dude.dom)
       end
 
@@ -129,6 +129,7 @@ module Dude
         moved << dude.name
         Dude::Dom::Move.new(@dom, dude.name).call
         set_row(dude.name)
+        Dude::Dudes::HomeDom.move(dude, @dom)
         puts "moved #{dude.name}: #{label(dude.dom)} → #{label(@dom)}"
       end
 

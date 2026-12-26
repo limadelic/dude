@@ -1,6 +1,8 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/move_command'
 require_relative 'usage_examples'
+require 'fileutils'
+require 'tmpdir'
 
 describe Dude::Helpers::MoveCommand do
   include RR::DSL
@@ -79,6 +81,50 @@ describe Dude::Helpers::MoveCommand do
 
       it 'moves each dude in the order of the list, then sorts the dom once' do
         expect { sut.call }.to output(/moved wren.*moved dew/m).to_stdout
+        expect(calls).to eq(
+          [
+            [:move, 'wren', 'plum'], [:roster, 'wren', 'plum'],
+            [:move, 'dew', 'plum'], [:roster, 'dew', 'plum'],
+            [:sort, 'plum']
+          ]
+        )
+      end
+    end
+
+    context 'when the first CLAUDE.md cannot be written' do
+      let(:wren_home) { Dir.mktmpdir }
+      let(:dew_home) { Dir.mktmpdir }
+      let(:wren_file) { File.join(wren_home, 'CLAUDE.md') }
+      let(:dew_file) { File.join(dew_home, 'CLAUDE.md') }
+      let(:dudes) do
+        [
+          Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig'),
+          Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
+        ]
+      end
+
+      before do
+        homes = { 'wren' => wren_home, 'dew' => dew_home }
+        stub(Dude::Dudes::MvNames).home_of { |name| homes[name] }
+        File.write(wren_file, "You are wren, a solo of fig.\n")
+        File.write(dew_file, "You are dew, a solo of fig.\n")
+        File.chmod(0o444, wren_file)
+      end
+
+      after do
+        File.chmod(0o644, wren_file)
+        FileUtils.remove_entry(wren_home)
+        FileUtils.remove_entry(dew_home)
+      end
+
+      it 'leaves that file, moves both dudes and sorts the dom' do
+        expect { sut.call }.to output(
+          "left: #{wren_file}\n" \
+          "moved wren: dom/fig🔴 → dom/plum🎳\n" \
+          "moved dew: dom/fig🔴 → dom/plum🎳\n"
+        ).to_stdout
+        expect(File.read(wren_file)).to eq("You are wren, a solo of fig.\n")
+        expect(File.read(dew_file)).to eq("You are dew, a solo of plum.\n")
         expect(calls).to eq(
           [
             [:move, 'wren', 'plum'], [:roster, 'wren', 'plum'],
