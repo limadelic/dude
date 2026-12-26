@@ -441,4 +441,30 @@ describe Dude::Helpers::NewCommand do
       ).to_stdout
     end
   end
+
+  context 'when a fork of a dude with no dom is made' do
+    let(:words) { %w[@ otter new fork kit] }
+    let(:targets) { Object.new }
+    let(:roster) { Object.new }
+    let(:selection) { Object.new }
+    let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', nil) }
+    let(:row) { { 'parent' => 'otter', 'fork' => 'kit' } }
+
+    before do
+      stub(Dude::Helpers::Targets).new(words, registry) { targets }
+      stub(targets).call { [otter] }
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).call
+      stub(registry).roster { {} }
+      stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
+      stub(registry).known_rows { {} }
+      stub(Dude::Dudes::Roster).new { roster }
+      stub(roster).add
+    end
+
+    it 'adds the fork row with no dom key' do
+      mock(roster).add('silos', 'otter ⑂ kit', row)
+      sut.call
+    end
+  end
 end

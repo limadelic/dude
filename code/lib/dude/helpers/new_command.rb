@@ -99,7 +99,7 @@ module Dude
       end
 
       def row(dude, name)
-        { 'dom' => dude.dom, 'parent' => dude.name, 'fork' => suffix }
+        { 'dom' => dude.dom, 'parent' => dude.name, 'fork' => suffix }.compact
       end
 
       def suffix = @sentence.words.drop(1).join(' ')
