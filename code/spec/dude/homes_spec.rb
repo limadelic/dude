@@ -67,4 +67,22 @@ describe Dude::Homes do
       expect(described_class.home?('/fixture/fig')).to be false
     end
   end
+
+  describe '.tilde' do
+    before { stub(Dir).home { '/fixture/fig' } }
+
+    it 'is a tilde for a path in the home' do
+      expect(described_class.tilde('/fixture/fig/.claude/dudes/robin'))
+        .to eq('~/.claude/dudes/robin')
+    end
+
+    it 'keeps a folder that only starts like the home whole' do
+      expect(described_class.tilde('/fixture/fig-other/x'))
+        .to eq('/fixture/fig-other/x')
+    end
+
+    it 'keeps a path outside the home whole' do
+      expect(described_class.tilde('/elsewhere/x')).to eq('/elsewhere/x')
+    end
+  end
 end
