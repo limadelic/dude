@@ -151,7 +151,7 @@ module Dude
       subcommand :transcript, TranscriptCommand
 
       register RecapCommand, 'recap', 'recap', 'Give a session its local'
-      register MinionCommand, 'minion', 'minion NAME', MinionCommand::HELP
+      register MinionCommand, 'minion', 'minion [NAME]', MinionCommand::HELP
     end
   end
 end

@@ -2,7 +2,7 @@ Feature: Minion denies the main session of a dude legwork
 
   @roster:stops
   Scenario Outline: The main session of a dude is denied its <tool> call
-    * > dude minion dune.sage
+    * > dude minion
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
       """
@@ -19,45 +19,98 @@ Feature: Minion denies the main session of a dude legwork
 
     @hook:write
     Examples:
-      | tool |
+      | tool  |
       | Write |
 
-  @roster:stops @hook:bash_of_dude
-  Scenario: The dude itself is denied its Bash call
-    * > dude minion dude
+  @roster:stops @hook:bash_of_another_dude
+  Scenario: Another dude is denied its Bash call too
+    * > dude minion
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
       """
 
+  @roster:stops @hook:bash_of_plain_claude
+  Scenario: A plain claude session can do the work
+    * > dude minion
+      """
+      """
+
   @roster:stops @hook:bash_of_a_sub
   Scenario: A sub of a dude can do the work
+    * > dude minion
+      """
+      """
+
+  @roster:stops
+  Scenario Outline: A minion for one dude leaves <case> alone
     * > dude minion dune.sage
       """
       """
 
-  @roster:stops @hook:fork_of_a_dude
-  Scenario: A fork of a dude can do the work
-    * > dude minion dune.sage
-      """
-      """
+    @hook:another_dude
+    Examples:
+      | case         |
+      | another dude |
 
-  @roster:stops @hook:another_dude
-  Scenario: Another dude can do the work
-    * > dude minion reed
-      """
-      """
+    @hook:fork_of_a_dude
+    Examples:
+      | case         |
+      | a fork of it |
 
   @roster:stops @hook:read
   Scenario: Another tool of the main session can do the work
-    * > dude minion dune.sage
+    * > dude minion
       """
       """
 
+  @roster:stops @hook:old_minion @jobs:old_minion
+  Scenario: A minion older than 10 minutes is stopped
+    * > dude minion
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"time is up: report what is done and what is left, then stop"}}
+      """
+
+  @roster:stops
+  Scenario Outline: The main session of a dude can <tool>
+    * > dude minion
+      """
+      """
+
+    @hook:read_plan
+    Examples:
+      | tool        |
+      | read a plan |
+
+    @hook:read_skill
+    Examples:
+      | tool         |
+      | read a skill |
+
+    @hook:read_command
+    Examples:
+      | tool           |
+      | read a command |
+
+    @hook:read_claude
+    Examples:
+      | tool             |
+      | read a CLAUDE.md |
+
+    @hook:agent_haiku_background
+    Examples:
+      | tool                                     |
+      | send a minion on haiku in the background |
+
   @roster:folders
   Scenario Outline: The main session of a dude can <tool> its own local
-    * > dude minion dune.sage
+    * > dude minion
       """
       """
+
+    @hook:own_local_read
+    Examples:
+      | tool |
+      | Read |
 
     @hook:own_local_edit
     Examples:
@@ -66,12 +119,12 @@ Feature: Minion denies the main session of a dude legwork
 
     @hook:own_local_write
     Examples:
-      | tool |
+      | tool  |
       | Write |
 
   @roster:folders
   Scenario Outline: The main session of a dude is denied <case>
-    * > dude minion dune.sage
+    * > dude minion
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
       """
@@ -95,10 +148,3 @@ Feature: Minion denies the main session of a dude legwork
     Examples:
       | case                  |
       | Bash on its own local |
-
-  @roster:stops @hook:old_minion @jobs:old_minion
-  Scenario: A minion older than 10 minutes is stopped
-    * > dude minion dune.sage
-      """
-      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"time is up: report what is done and what is left, then stop"}}
-      """

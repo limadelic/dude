@@ -17,6 +17,25 @@ describe Dude::Minion do
       FileUtils.mkdir_p(File.join(sessions, 'bad.json'))
       row = '{"sessionId":"sid-dune-sage","name":"dune.sage"}'
       File.write(File.join(sessions, '1.json'), row)
+      {
+        'sid-reed' => 'reed', 'sid-fork' => 'dune.sage ⑂ feat',
+        'sid-ghost' => 'ghost.hare', 'sid-dude' => 'dude',
+        'sid-plain' => 'work.bee', 'sid-none' => nil
+      }.each do |id, name|
+        row = JSON.generate('sessionId' => id, 'name' => name)
+        File.write(File.join(sessions, "#{id}.json"), row)
+      end
+      FileUtils.mkdir_p(File.join(@claude, 'dude'))
+      roster = {
+        'silos' => {
+          'dune.sage' => {}, 'reed' => {},
+          'dune.sage ⑂ feat' => { 'fork' => true }
+        }
+      }
+      roster_path = File.join(@claude, 'dude', 'roster.json')
+      File.write(roster_path, JSON.generate(roster))
+      off_path = File.join(@claude, 'dude', 'off.json')
+      File.write(off_path, JSON.generate('ghost.hare' => {}))
       stub(IO).select { [[STDIN], [], []] }
       example.run
     end
@@ -88,6 +107,51 @@ describe Dude::Minion do
 
   it 'is quiet when there is no name' do
     quiet(main('sid-nope'), nil)
+  end
+
+  context 'with no name' do
+    def hook(id, tool = 'Bash', extra = {})
+      base = { 'session_id' => id, 'tool_name' => tool, 'tool_input' => {} }
+      text = JSON.generate(base.merge(extra))
+      stub(STDIN).read { text }
+      described_class.new(nil, @claude).run
+    end
+
+    it 'denies the Bash call of each dude' do
+      %w[sid-dune-sage sid-reed sid-fork sid-ghost sid-dude].each do |id|
+        expect { hook(id) }.to output(/send the minion/).to_stdout
+      end
+    end
+
+    it 'denies the Edit call of a dude' do
+      expect { hook('sid-reed', 'Edit') }.to output(/send the minion/).to_stdout
+    end
+
+    it 'lets a plain session through' do
+      expect { hook('sid-plain') }.not_to output.to_stdout
+    end
+
+    it 'lets a session with no name through' do
+      expect { hook('sid-none') }.not_to output.to_stdout
+    end
+
+    it 'lets a session with no row through' do
+      expect { hook('sid-nope') }.not_to output.to_stdout
+    end
+
+    it 'lets a sub of a dude through' do
+      expect { hook('sid-reed', 'Bash', 'agent_id' => 'a1') }
+        .not_to output.to_stdout
+    end
+
+    it 'lets a dude edit its own local' do
+      own = File.join(@home, 'reed', 'CLAUDE.local.md')
+      FileUtils.mkdir_p(File.dirname(own))
+      File.write(own, '')
+      stub(Dude::Local::Resolver).path_of('reed') { own }
+      input = { 'tool_input' => { 'file_path' => own } }
+      expect { hook('sid-reed', 'Edit', input) }.not_to output.to_stdout
+    end
   end
 
   context 'when it edits a file' do
@@ -200,9 +264,9 @@ describe Dude::Minion do
       { 'timestamp' => stamp, 'origin' => { 'kind' => 'coordinator' } }
     end
 
-    def call(now, tool = 'Bash', name = 'dune.sage')
+    def call(now, tool = 'Bash', name = 'dune.sage', id = 'sid-dune-sage')
       text = JSON.generate(
-        'session_id' => 'sid-dune-sage', 'agent_id' => 'a1',
+        'session_id' => id, 'agent_id' => 'a1',
         'tool_name' => tool, 'transcript_path' => @transcript,
         'tool_input' => {}
       )
@@ -211,14 +275,14 @@ describe Dude::Minion do
       described_class.new(name, @claude).run
     end
 
-    def stopped(now, tool = 'Bash', name = 'dune.sage')
-      expect { call(now, tool, name) }.to output(
+    def stopped(now, tool = 'Bash', name = 'dune.sage', id = 'sid-dune-sage')
+      expect { call(now, tool, name, id) }.to output(
         /time is up: report what is done and what is left, then stop/
       ).to_stdout
     end
 
-    def passed(now, tool = 'Bash', name = 'dune.sage')
-      expect { call(now, tool, name) }.not_to output.to_stdout
+    def passed(now, tool = 'Bash', name = 'dune.sage', id = 'sid-dune-sage')
+      expect { call(now, tool, name, id) }.not_to output.to_stdout
     end
 
     it 'is let through at 9 minutes of its job' do
@@ -229,6 +293,19 @@ describe Dude::Minion do
     it 'is stopped at 10 minutes of its job' do
       log(job('2026-01-02T03:00:00.000Z'))
       stopped('2026-01-02T03:10:00.000Z')
+    end
+
+    it 'counts from line 1 when the log has no coordinator line' do
+      log({ 'timestamp' => '2026-01-02T03:00:00.000Z' })
+      stopped('2026-01-02T03:10:00.000Z')
+    end
+
+    it 'lets through a newest job with no stamp, after an old job' do
+      log(
+        job('2026-01-02T03:00:00.000Z'),
+        { 'origin' => { 'kind' => 'coordinator' } }
+      )
+      passed('2026-01-02T03:10:00.000Z')
     end
 
     it 'counts from the newest job' do
@@ -286,6 +363,19 @@ describe Dude::Minion do
       log(job('2026-01-02T03:00:00.000Z'))
       passed('2026-01-02T03:10:00.000Z', 'SendMessage')
       passed('2026-01-02T03:10:00.000Z', 'StructuredOutput')
+    end
+
+    it 'is stopped at 10 minutes for each dude with no name' do
+      log(job('2026-01-02T03:00:00.000Z'))
+      %w[sid-dune-sage sid-reed sid-fork sid-ghost sid-dude].each do |id|
+        stopped('2026-01-02T03:10:00.000Z', 'Bash', nil, id)
+      end
+    end
+
+    it 'is let through for a plain session and a session with no name' do
+      log(job('2026-01-02T03:00:00.000Z'))
+      passed('2026-01-02T03:10:00.000Z', 'Bash', nil, 'sid-plain')
+      passed('2026-01-02T03:10:00.000Z', 'Bash', nil, 'sid-none')
     end
   end
 end

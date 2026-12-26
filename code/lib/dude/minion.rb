@@ -2,6 +2,8 @@ require 'json'
 require_relative 'local/resolver'
 require_relative 'local/session'
 require_relative 'minion_clock'
+require_relative 'transcript/dude_registry'
+require_relative 'dudes/parked'
 
 module Dude
   class Minion
@@ -16,7 +18,7 @@ module Dude
     end
 
     def run
-      reason = @name && reason_of(JSON.parse(input))
+      reason = reason_of(JSON.parse(input))
       puts JSON.generate(deny(reason)) if reason
     rescue StandardError
       nil
@@ -41,22 +43,43 @@ module Dude
     end
 
     def reason_of(data)
-      return unless data.is_a?(Hash) && owner(data['session_id']) == @name
-      return 'send the minion' if main?(data) && !own_local?(data)
+      return unless data.is_a?(Hash)
+
+      name = target(data['session_id'])
+      return unless name
+      return 'send the minion' if main?(data) && !own_local?(data, name)
 
       TIME_UP if late?(data)
     end
 
-    def own_local?(data)
-      data['tool_name'] != 'Bash' && own?(data['tool_input']['file_path'])
+    def target(id)
+      name = owner(id)
+      name if @name ? name == @name : dude?(name)
+    end
+
+    def dude?(name)
+      name == 'dude' || known.include?(name) || parked.key?(name)
+    end
+
+    def known
+      path = File.join(@home, 'dude', 'roster.json')
+      Transcript::DudeRegistry.new(path).tap(&:load).known
+    end
+
+    def parked
+      Dudes::Parked.new(File.join(@home, 'dude', 'off.json')).read
+    end
+
+    def own_local?(data, name)
+      data['tool_name'] != 'Bash' && own?(data['tool_input']['file_path'], name)
     rescue StandardError
       false
     end
 
-    def own?(path)
+    def own?(path, name)
       return false unless File.absolute_path?(path)
 
-      own = File.realdirpath(Dude::Local::Resolver.path_of(@name))
+      own = File.realdirpath(Dude::Local::Resolver.path_of(name))
       [path, File.expand_path(path)].all? { File.realdirpath(_1) == own }
     end
 
