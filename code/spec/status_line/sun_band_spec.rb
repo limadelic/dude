@@ -353,7 +353,7 @@ describe Dude::StatusLine::SunBand do
     let(:cache_data_content) { { files: {}, windows: {} } }
     let(:transcript_mtime_delta) { nil }
     let(:dudes_config) { { 'test_dude' => { 'id' => 'dude-1' } } }
-    let(:cache_path_to_sut) { nil }
+    let(:cache_path_to_sut) { @cache_path }
     let(:should_write_lock_file) { false }
     let(:use_manual_cache_creation) { false }
 
@@ -419,7 +419,7 @@ describe Dude::StatusLine::SunBand do
     let(:cache_data_content) { { files: {}, windows: {} } }
     let(:transcript_mtime_delta) { 1000 }
     let(:dudes_config) { { 'test_dude' => { 'id' => 'dude-1' } } }
-    let(:cache_path_to_sut) { nil }
+    let(:cache_path_to_sut) { @cache_path }
     let(:should_write_lock_file) { false }
     let(:use_manual_cache_creation) { false }
 
