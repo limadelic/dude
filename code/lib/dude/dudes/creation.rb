@@ -6,6 +6,7 @@ require_relative 'roster'
 require_relative 'start'
 require_relative 'claude/missing'
 require_relative 'transcript_wait'
+require_relative 'hush'
 require_relative '../loops/agents'
 require_relative '../dom/move'
 require_relative '../dom/sort'
@@ -27,7 +28,7 @@ module Dude
         return failed("#{@name} is there already") if choice.taken?(@name)
 
         Aside.new(@name, @registry).call if removed?(@name)
-        attempt { make }
+        Hush.run { attempt { make } }
       end
 
       def name = @name ||= choice.free
@@ -57,7 +58,7 @@ module Dude
 
       def attempt
         yield
-      rescue StandardError, Interrupt => e
+      rescue StandardError, SignalException => e
         quit(e)
       end
 
@@ -104,15 +105,17 @@ module Dude
         undo
         raise error if error.is_a?(Claude::Missing)
 
-        failed(error.is_a?(Interrupt) ? 'interrupted' : error.message)
+        failed(error.is_a?(SignalException) ? 'interrupted' : error.message)
       end
 
       def undo
-        drop_jobs
-      ensure
-        Roster.new.drop('silos', @name)
-        home.discard
+        Hush.quiet
+        Hush.each(%i[drop_row drop_home drop_jobs]) { send(_1) }
       end
+
+      def drop_row = Roster.new.drop('silos', @name)
+
+      def drop_home = home.discard
 
       def drop_jobs
         fresh_jobs.each { |job| %w[stop rm].each { |verb| quietly(verb, job) } }
