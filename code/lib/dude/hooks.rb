@@ -1,7 +1,7 @@
 require_relative 'local/session'
-require_relative 'settings_file'
+require_relative 'settings/settings_file'
 require_relative 'bin'
-require_relative 'settings_record'
+require_relative 'settings/settings_record'
 require_relative 'hooks/recap'
 require_relative 'hooks/wiring'
 
@@ -14,10 +14,10 @@ module Dude
     def initialize(
       bin: Bin.path,
       path: File.join(Local::Session.home, 'settings.json'),
-      record: SettingsRecord.new
+      record: Settings::SettingsRecord.new
     )
       @bin = bin
-      @file = SettingsFile.new(path)
+      @file = Settings::SettingsFile.new(path)
       @record = record
     end
 

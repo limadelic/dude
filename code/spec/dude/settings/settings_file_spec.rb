@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require 'dude/settings_file'
+require_relative '../../spec_helper'
+require 'dude/settings/settings_file'
 require 'tmpdir'
 
-describe Dude::SettingsFile do
+describe Dude::Settings::SettingsFile do
   around do |example|
     Dir.mktmpdir do |dir|
       @dir = File.realpath(dir)

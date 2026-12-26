@@ -1,7 +1,7 @@
 require 'fileutils'
-require_relative '../settings_file'
-require_relative '../settings_record'
-require_relative '../recorded_hooks'
+require_relative '../settings/settings_file'
+require_relative '../settings/settings_record'
+require_relative '../settings/recorded_hooks'
 
 module Dude
   class Uninstall
@@ -16,8 +16,8 @@ module Dude
       def initialize(path, record_path, folder)
         @path = path
         @folder = folder
-        @file = SettingsFile.new(path)
-        @record = SettingsFile.new(record_path).read || {}
+        @file = Settings::SettingsFile.new(path)
+        @record = Settings::SettingsFile.new(record_path).read || {}
       end
 
       def run
@@ -34,7 +34,7 @@ module Dude
         data = @file.read
         return true unless data
 
-        hooks = recorded_hooks & SettingsRecord.hook_lines(data)
+        hooks = recorded_hooks & Settings::SettingsRecord.hook_lines(data)
         status_left?(data) || hooks.any?
       end
 
@@ -54,7 +54,7 @@ module Dude
 
       def clean(data)
         data = data.except('statusLine') if recorded_status?(data)
-        RecordedHooks.new(recorded_hooks).strip(data)
+        Settings::RecordedHooks.new(recorded_hooks).strip(data)
       end
 
       def recorded_hooks = @record.fetch('hooks', [])
@@ -81,7 +81,7 @@ module Dude
       end
 
       def hooks_note(data)
-        HOOKS if SettingsRecord.hook_lines(data).any? { dude?(_1['command']) }
+        HOOKS if Settings::SettingsRecord.hook_lines(data).any? { dude?(_1['command']) }
       end
 
       def dude?(command)

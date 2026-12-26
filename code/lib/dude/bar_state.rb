@@ -1,13 +1,13 @@
 require 'fileutils'
 require_relative 'local/session'
-require_relative 'settings_file'
+require_relative 'settings/settings_file'
 require_relative 'status_line/section_builder'
 
 module Dude
   class BarState
     def initialize(path = File.join(Local::Session.home, 'dude', 'bar.json'))
       @path = path
-      @file = SettingsFile.new(path)
+      @file = Settings::SettingsFile.new(path)
     end
 
     OFF_BY_DEFAULT = %w[pomo account].freeze

@@ -1,9 +1,9 @@
 require_relative 'local/session'
-require_relative 'settings_file'
+require_relative 'settings/settings_file'
 require_relative 'bar_state'
 require_relative 'bar_show'
 require_relative 'bin'
-require_relative 'settings_record'
+require_relative 'settings/settings_record'
 
 module Dude
   class Bar
@@ -21,10 +21,10 @@ module Dude
       bin: Bin.path,
       path: File.join(Local::Session.home, 'settings.json'),
       pieces: BarState.new,
-      record: SettingsRecord.new
+      record: Settings::SettingsRecord.new
     )
       @bin = bin
-      @file = SettingsFile.new(path)
+      @file = Settings::SettingsFile.new(path)
       @pieces = pieces
       @record = record
     end

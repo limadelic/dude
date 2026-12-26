@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require 'dude/recorded_hooks'
+require_relative '../../spec_helper'
+require 'dude/settings/recorded_hooks'
 
-describe Dude::RecordedHooks do
+describe Dude::Settings::RecordedHooks do
   let(:mine) { { 'event' => 'PreCompact', 'command' => '/x/dude recap' } }
   let(:hooks) do
     {
@@ -83,7 +83,7 @@ describe Dude::RecordedHooks do
   end
 end
 
-describe Dude::RecordedHooks, 'an entry the user changed' do
+describe Dude::Settings::RecordedHooks, 'an entry the user changed' do
   it 'keeps an entry with a key dude did not write' do
     line = { 'event' => 'PreCompact', 'command' => '/x/dude recap' }
     data = {

@@ -12,7 +12,7 @@ describe Dude::Hooks do
 
   let(:bin) { '/opt/tools/dude' }
   let(:path) { File.join(@dir, 'settings.json') }
-  let(:record) { Dude::SettingsRecord.new(File.join(@dir, 'dude', 'settings.json')) }
+  let(:record) { Dude::Settings::SettingsRecord.new(File.join(@dir, 'dude', 'settings.json')) }
   let(:sut) { described_class.new(bin: bin, path: path, record: record) }
   let(:mine) { { 'type' => 'command', 'command' => 'mine save' } }
   let(:wide) { { 'matcher' => 'auto|manual', 'hooks' => [recap] } }
@@ -475,7 +475,8 @@ describe Dude::Hooks do
     it 'puts the three hooks in when hooks is null' do
       settings('hooks' => nil)
       expect { sut.run(%w[on]) }.to output("hooks are on\n").to_stdout
-      expect(Dude::SettingsRecord.hook_lines(read_settings).size).to eq(3)
+      expect(Dude::Settings::SettingsRecord.hook_lines(read_settings).size)
+        .to eq(3)
     end
 
     it 'says off already when PreCompact is null' do

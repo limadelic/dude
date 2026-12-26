@@ -275,7 +275,7 @@ describe Dude::Uninstall::SettingsCleanup do
         write(path, user)
         write(record, 'hooks' => [old_line])
         Dude::Hooks.new(
-          bin: '/x/bin/dude', path: path, record: Dude::SettingsRecord.new(record)
+          bin: '/x/bin/dude', path: path, record: Dude::Settings::SettingsRecord.new(record)
         ).run(%w[on])
       end
 

@@ -18,7 +18,7 @@ describe Dude::Bar do
   let(:bar_path) { File.join(@dir, 'dude', 'bar.json') }
   let(:pieces) { Dude::BarState.new(bar_path) }
   let(:record_path) { File.join(@dir, 'dude', 'settings.json') }
-  let(:record) { Dude::SettingsRecord.new(record_path) }
+  let(:record) { Dude::Settings::SettingsRecord.new(record_path) }
   let(:sut) do
     described_class.new(bin: bin, path: path, pieces: pieces, record: record)
   end
