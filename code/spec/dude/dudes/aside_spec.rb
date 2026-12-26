@@ -248,6 +248,26 @@ describe Dude::Dudes::Aside do
     it 'hides the removed row even when another session holds the name' do
       expect(described_class.hidden?(registry, [own, other], own)).to be(true)
     end
+
+    context 'when the removed row has no id' do
+      let(:bare) { { 'name' => 'dude' } }
+      let(:running) do
+        { 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }
+      end
+
+      before do
+        stub(registry).removed_rows { { 'dude' => {} } }
+      end
+
+      it 'hides a row with no session id' do
+        expect(described_class.hidden?(registry, [bare], bare)).to be(true)
+      end
+
+      it 'shows a running row with a session id while the name is held' do
+        expect(described_class.hidden?(registry, [running], running))
+          .to be(false)
+      end
+    end
   end
 
   describe 'the takeover on the real registry' do
