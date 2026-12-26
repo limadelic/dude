@@ -26,6 +26,8 @@ module Dude
     end
 
     def keep(event, groups)
+      return [event, groups] unless groups.is_a?(Array)
+
       left = groups.filter_map { |group| strip_group(event, group) }
       return [event, groups] if left == groups
 

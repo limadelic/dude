@@ -76,6 +76,11 @@ describe Dude::RecordedHooks do
   it 'works when there is no hooks key' do
     expect(sut.strip('theme' => 'dark')).to eq('theme' => 'dark')
   end
+
+  it 'keeps a null event as it is' do
+    data = { 'hooks' => { 'PreCompact' => nil } }
+    expect(sut.strip(data)).to eq(data)
+  end
 end
 
 describe Dude::RecordedHooks, 'an entry the user changed' do

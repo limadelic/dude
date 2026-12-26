@@ -69,4 +69,44 @@ describe Dude::Local::Lock do
     release.push(:go)
     first.join
   end
+
+  it 'runs the block when flock raises ENOLCK' do
+    allow_any_instance_of(File).to receive(:flock).and_raise(Errno::ENOLCK)
+    expect(described_class.new(path).call { :ran }).to eq(:ran)
+  end
+
+  it 'runs the block when flock raises EOPNOTSUPP' do
+    allow_any_instance_of(File).to receive(:flock)
+      .and_raise(Errno::EOPNOTSUPP)
+    expect(described_class.new(path).call { :ran }).to eq(:ran)
+  end
+
+  it 'keys a path that realpath cannot read' do
+    File.write(path, '')
+    allow(File).to receive(:realpath).and_raise(Errno::EACCES)
+    expect(described_class.key(path)).to end_with('.lock')
+  end
+
+  it 'runs the block once when the block itself raises' do
+    calls = 0
+    block = proc do
+      calls += 1
+      raise Errno::EIO
+    end
+    expect { described_class.new(path).call(&block) }.to raise_error(Errno::EIO)
+    expect(calls).to eq(1)
+  end
+
+  it 'gives one key to a symlink and its target' do
+    link = "#{tmp}/link.clean.lock"
+    File.write(path, '')
+    File.symlink(path, link)
+    expect(described_class.key(link)).to eq(described_class.key(path))
+  end
+
+  it 'gives one key to a relative path and its absolute one' do
+    File.write(path, '')
+    relative = Dir.chdir(tmp) { described_class.key('session.clean.lock') }
+    expect(relative).to eq(described_class.key(path))
+  end
 end

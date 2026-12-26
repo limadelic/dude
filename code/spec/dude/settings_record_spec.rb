@@ -32,6 +32,15 @@ describe Dude::SettingsRecord do
       expect(described_class.hook_lines({})).to eq([])
     end
 
+    it 'is empty when hooks is null' do
+      expect(described_class.hook_lines('hooks' => nil)).to eq([])
+    end
+
+    it 'is empty when an event is null' do
+      settings = { 'hooks' => { 'PreCompact' => nil } }
+      expect(described_class.hook_lines(settings)).to eq([])
+    end
+
     it 'has one line per command with its event and matcher' do
       settings = {
         'hooks' => {

@@ -326,4 +326,27 @@ describe Dude::Uninstall::SettingsCleanup do
       end
     end
   end
+
+  context 'with a null where the hooks go' do
+    let(:nothing) { { 'theme' => 'dark', 'hooks' => nil } }
+    let(:null_event) do
+      { 'theme' => 'dark', 'hooks' => { 'PreCompact' => nil } }
+    end
+
+    before do
+      write(record, 'hooks' => [{ 'event' => 'PreCompact', 'command' => 'x' }])
+    end
+
+    it 'takes the hooks null as no groups and keeps them' do
+      write(path, nothing)
+      expect(run_cleanup).to eq([])
+      expect(read(path)).to eq(nothing)
+    end
+
+    it 'takes a null event as no groups and keeps it' do
+      write(path, null_event)
+      expect(run_cleanup).to eq([])
+      expect(read(path)).to eq(null_event)
+    end
+  end
 end

@@ -8,10 +8,15 @@ module Dude
       LIMIT = 5
 
       def self.key(local)
-        real = File.expand_path(local)
-        real = File.realpath(real) if File.exist?(real)
         folder = File.join(Dir.home, '.claude', 'dude', 'locks')
-        File.join(folder, "#{Digest::SHA1.hexdigest(real)}.lock")
+        File.join(folder, "#{Digest::SHA1.hexdigest(real(local))}.lock")
+      end
+
+      def self.real(local)
+        path = File.expand_path(local)
+        File.realpath(path)
+      rescue SystemCallError
+        path
       end
 
       def initialize(path, limit = LIMIT)
@@ -39,7 +44,7 @@ module Dude
 
       def held?(file)
         Timeout.timeout(@limit) { file.flock(File::LOCK_EX) }
-      rescue Timeout::Error
+      rescue Timeout::Error, SystemCallError
         false
       end
     end

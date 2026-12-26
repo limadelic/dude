@@ -463,7 +463,7 @@ describe Dude::Local::Line do
             release.pop
           end
         end
-        held.pop(timeout: 5)
+        expect(held.pop(timeout: 5)).to eq(:held)
         expect(line).to eq(summary)
         expect(File.read(own)).to include('- ship it')
         release.push(:go)

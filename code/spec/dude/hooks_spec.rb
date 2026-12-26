@@ -475,16 +475,25 @@ describe Dude::Hooks do
     it 'puts the three hooks in when hooks is null' do
       settings('hooks' => nil)
       expect { sut.run(%w[on]) }.to output("hooks are on\n").to_stdout
+      expect(Dude::SettingsRecord.hook_lines(read_settings).size).to eq(3)
     end
 
     it 'says off already when PreCompact is null' do
-      settings('hooks' => { 'PreCompact' => nil })
+      data = { 'hooks' => { 'PreCompact' => nil } }
+      settings(data)
+      File.utime(Time.at(0), Time.at(0), path)
       expect { sut.run(%w[off]) }.to output("hooks are off already\n").to_stdout
+      expect(File.read(path)).to eq(JSON.generate(data))
+      expect(File.mtime(path)).to eq(Time.at(0))
     end
 
     it 'says off already when hooks is null' do
-      settings('hooks' => nil)
+      data = { 'hooks' => nil }
+      settings(data)
+      File.utime(Time.at(0), Time.at(0), path)
       expect { sut.run(%w[off]) }.to output("hooks are off already\n").to_stdout
+      expect(File.read(path)).to eq(JSON.generate(data))
+      expect(File.mtime(path)).to eq(Time.at(0))
     end
   end
 
