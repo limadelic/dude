@@ -147,6 +147,33 @@ describe Dude::Dudes::Rename do
       end
     end
 
+    context 'when a clone of an idol is renamed and the idol keeps the home' do
+      let(:idol) { '/fixture/fig/.claude/silos/plum' }
+      let(:rows) do
+        {
+          'plum' => { 'id' => 'p1', 'dom' => 'fig', 'home' => idol },
+          'plum.rolo' => { 'id' => 'r1', 'dom' => 'fig', 'home' => idol }
+        }
+      end
+      let(:dudes) { [Dude::Helpers::MoveTarget.new('plum.rolo', 'r1', 'fig')] }
+      let(:new_name) { 'plum.zed' }
+      let(:names) { { 'plum.rolo' => 'plum.zed' } }
+      let(:home) { idol }
+      let(:folders) { [idol] }
+      let(:homes) { {} }
+      let(:agents) { {} }
+      let(:shared) { true }
+
+      before { session_for('r1', 'plum.zed') }
+
+      it 'renames the clone and leaves the folder of the idol' do
+        sut.call
+        expect(calls).to eq(
+          [:parked, [:session, 'r1', 'plum.zed'], :roster, :folder]
+        )
+      end
+    end
+
     context 'when a fork has a name without the mark' do
       let(:rows) do
         super().merge(
