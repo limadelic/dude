@@ -37,7 +37,7 @@ describe Dude::Dudes::Creation do
     stub(Dude::Dudes::Parked).new { parked }
     stub(parked).read { {} }
     stub(parked).rename
-    stub(Dude::Dudes::SessionRename).new(anything, anything, anything, anything) { session }
+    stub(Dude::Dudes::Moves::SessionRename).new(anything, anything, anything, anything) { session }
     stub(session).call
     stub(Dude::Dom::Jobs::Move).new(anything, anything) { Object.new.tap { |m| stub(m).call } }
     stub(Dude::Dom::Jobs::Sort).new(anything) { Object.new.tap { |s| stub(s).call } }

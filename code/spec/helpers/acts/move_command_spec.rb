@@ -105,7 +105,7 @@ describe Dude::Helpers::Acts::MoveCommand do
 
       before do
         homes = { 'wren' => wren_home, 'dew' => dew_home }
-        stub(Dude::Dudes::MvNames).home_of { |name| homes[name] }
+        stub(Dude::Dudes::Moves::MvNames).home_of { |name| homes[name] }
         File.write(wren_file, "You are wren, a solo of fig.\n")
         File.write(dew_file, "You are dew, a solo of fig.\n")
         File.chmod(0o444, wren_file)
@@ -232,7 +232,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       let(:renamer) { Object.new }
 
       before do
-        stub(Dude::Dudes::Rename).new(dudes, 'ferret', registry) { renamer }
+        stub(Dude::Dudes::Moves::Rename).new(dudes, 'ferret', registry) { renamer }
         stub(renamer).check
         stub(renamer).shared_home? { false }
         stub(renamer).write { calls << :rename }
@@ -256,7 +256,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       end
 
       it 'renames nothing' do
-        dont_allow(Dude::Dudes::Rename).new
+        dont_allow(Dude::Dudes::Moves::Rename).new
         expect { expect { sut.call }.to raise_error(SystemExit) }
           .to output.to_stderr
       end
@@ -268,7 +268,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       before { stub(store).open!('') { abort 'unknown dom: ' } }
 
       it 'renames nothing' do
-        dont_allow(Dude::Dudes::Rename).new
+        dont_allow(Dude::Dudes::Moves::Rename).new
         expect { expect { sut.call }.to raise_error(SystemExit) }
           .to output.to_stderr
       end

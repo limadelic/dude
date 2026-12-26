@@ -1,6 +1,6 @@
 require 'json'
 require 'fileutils'
-require_relative 'renamed_flags'
+require_relative 'moves/renamed_flags'
 
 module Dude
   module Dudes
@@ -50,7 +50,7 @@ module Dude
         row = moved_paths(row, homes)
         return row unless row.key?('flags')
 
-        flags = RenamedFlags.new(new, homes, agents).call(row['flags'])
+        flags = Moves::RenamedFlags.new(new, homes, agents).call(row['flags'])
         row.merge('flags' => flags)
       end
 

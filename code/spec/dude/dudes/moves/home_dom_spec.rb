@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/home_dom'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/home_dom'
 require 'fileutils'
 require 'tmpdir'
 
-describe Dude::Dudes::HomeDom do
+describe Dude::Dudes::Moves::HomeDom do
   let(:home) { Dir.mktmpdir }
   let(:claude) { File.join(home, 'CLAUDE.md') }
 
@@ -101,7 +101,7 @@ describe Dude::Dudes::HomeDom do
   end
 
   it 'takes the old dom and the home from the dude' do
-    allow(Dude::Dudes::MvNames).to receive(:home_of).and_return(home)
+    allow(Dude::Dudes::Moves::MvNames).to receive(:home_of).and_return(home)
     write("You are otter, a solo of fig.\n")
     described_class.move(Struct.new(:name, :dom).new('otter', 'fig'), 'plum')
     expect(read).to eq("You are otter, a solo of plum.\n")

@@ -1,10 +1,10 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/renamed_flags'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/renamed_flags'
 
 require 'json'
 require 'shellwords'
 
-describe Dude::Dudes::RenamedFlags do
+describe Dude::Dudes::Moves::RenamedFlags do
   include RR::DSL
 
   let(:sut) { described_class.new('plum.dew', homes, agents) }

@@ -1,13 +1,13 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/mv_names'
-require_relative '../../../lib/dude/dudes/parked'
-require_relative '../../../lib/dude/dudes/aside'
-require_relative '../../../lib/dude/helpers/move_target'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/mv_names'
+require_relative '../../../../lib/dude/dudes/parked'
+require_relative '../../../../lib/dude/dudes/aside'
+require_relative '../../../../lib/dude/helpers/move_target'
 require 'fileutils'
 require 'json'
 require 'tmpdir'
 
-describe Dude::Dudes::MvNames do
+describe Dude::Dudes::Moves::MvNames do
   let(:root) { File.realpath(Dir.mktmpdir) }
   let(:roster) { File.join(root, 'roster.json') }
   let(:home) { File.join(root, 'fig/.claude/silos/otter') }
@@ -15,7 +15,7 @@ describe Dude::Dudes::MvNames do
   before do
     allow(Dude::Transcript::DudeRegistry).to receive(:path).and_return(roster)
     allow(Dude::Loops::Agents).to receive(:new).and_return(double(rows: []))
-    allow(Dude::Dudes::SessionRename).to receive(:new)
+    allow(Dude::Dudes::Moves::SessionRename).to receive(:new)
       .and_return(double(call: nil))
     allow(Dude::Dudes::Parked).to receive(:new)
       .and_return(Dude::Dudes::Parked.new(File.join(root, 'off.json')))

@@ -142,14 +142,14 @@ describe Dude::Helpers::Acts::MoveCommand do
     end
 
     before do
-      stub(Dude::Dudes::Unfork).new { unfork }
+      stub(Dude::Dudes::Moves::Unfork).new { unfork }
       stub(unfork).call
-      stub(Dude::Dudes::Rename).new { renamer }
+      stub(Dude::Dudes::Moves::Rename).new { renamer }
       stub(renamer).check
       stub(renamer).shared_home? { false }
       stub(renamer).write
       stub(Dude::Transcript::DudeRegistry).new { fresh }
-      stub(Dude::Dudes::HomeMove).new { home_move }
+      stub(Dude::Dudes::Moves::HomeMove).new { home_move }
       stub(home_move).call
     end
 
@@ -199,7 +199,7 @@ describe Dude::Helpers::Acts::MoveCommand do
     let(:renamer) { Object.new }
 
     before do
-      stub(Dude::Dudes::Rename).new { renamer }
+      stub(Dude::Dudes::Moves::Rename).new { renamer }
       stub(renamer).check
       stub(renamer).shared_home? { false }
       stub(renamer).write { calls << :rename }

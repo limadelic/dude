@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/home_move'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/home_move'
 require 'tmpdir'
 
-describe Dude::Dudes::HomeMove do
+describe Dude::Dudes::Moves::HomeMove do
   let(:root) { File.realpath(Dir.mktmpdir) }
   let(:old) { "#{root}/fig/.claude/silos/otter" }
   let(:new) { "#{root}/plum/.claude/dudes/otter" }
@@ -77,7 +77,7 @@ describe Dude::Dudes::HomeMove do
     File.write(job, JSON.generate(state))
     roster = double(rehome: nil)
     allow(Dude::Dudes::Roster).to receive(:new).and_return(roster)
-    allow(Dude::Dudes::HomeMerge).to receive(:new).and_raise(Errno::EACCES)
+    allow(Dude::Dudes::Moves::HomeMerge).to receive(:new).and_raise(Errno::EACCES)
 
     expect do
       described_class.new('otter', 'plum', registry).call

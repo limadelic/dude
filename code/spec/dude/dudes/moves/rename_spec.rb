@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/rename'
-require_relative '../../../lib/dude/helpers/move_target'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/rename'
+require_relative '../../../../lib/dude/helpers/move_target'
 
-describe Dude::Dudes::Rename do
+describe Dude::Dudes::Moves::Rename do
   include RR::DSL
 
   let(:sut) { described_class.new(dudes, new_name, registry) }
@@ -52,7 +52,7 @@ describe Dude::Dudes::Rename do
     stub(Dude::Loops::Agents).new { agents_source }
     stub(agents_source).rows('--all') { live }
     stub(File).exist? { |path| folders.include?(path) }
-    stub(Dude::Dudes::HomeRename).new(home, names, shared) { folder }
+    stub(Dude::Dudes::Moves::HomeRename).new(home, names, shared) { folder }
     stub(folder).homes { homes }
     stub(folder).agents { agents }
     stub(folder).call { calls << :folder }
@@ -69,7 +69,7 @@ describe Dude::Dudes::Rename do
   end
 
   def session_for(id, name)
-    stub(Dude::Dudes::SessionRename).new(id, name, homes, agents) do
+    stub(Dude::Dudes::Moves::SessionRename).new(id, name, homes, agents) do
       calls << [:session, id, name]
       session
     end
@@ -77,7 +77,7 @@ describe Dude::Dudes::Rename do
 
   shared_examples 'a rename without a folder step' do
     it 'renames the sessions and the roster and moves no folder' do
-      dont_allow(Dude::Dudes::HomeRename).new
+      dont_allow(Dude::Dudes::Moves::HomeRename).new
       sut.call
       expect(calls).to eq(
         [

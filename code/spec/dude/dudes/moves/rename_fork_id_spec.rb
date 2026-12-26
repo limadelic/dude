@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/rename'
-require_relative '../../../lib/dude/helpers/move_target'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/rename'
+require_relative '../../../../lib/dude/helpers/move_target'
 
-describe Dude::Dudes::Rename do
+describe Dude::Dudes::Moves::Rename do
   include RR::DSL
 
   let(:sut) { described_class.new(dudes, 'wren', registry) }
@@ -30,13 +30,13 @@ describe Dude::Dudes::Rename do
       end
     end
     stub(Dude::Dudes::Roster).new { Object.new.tap { stub(_1).rename } }
-    stub(Dude::Dudes::SessionRename).new { Object.new.tap { stub(_1).call } }
-    stub(Dude::Dudes::HomeRename).new { nil }
+    stub(Dude::Dudes::Moves::SessionRename).new { Object.new.tap { stub(_1).call } }
+    stub(Dude::Dudes::Moves::HomeRename).new { nil }
     stub(Dude::Dudes::NameTaken).new { Object.new.tap { stub(_1).call { false } } }
   end
 
   it 'renames the live session of a fork with no roster id' do
-    mock(Dude::Dudes::SessionRename).new('x9', 'wren ⑂ fix', {}, {}) do
+    mock(Dude::Dudes::Moves::SessionRename).new('x9', 'wren ⑂ fix', {}, {}) do
       Object.new.tap { stub(_1).call }
     end
     sut.call
@@ -53,7 +53,7 @@ describe Dude::Dudes::Rename do
     end
 
     it 'renames the live session, not the old roster id' do
-      mock(Dude::Dudes::SessionRename).new('x9', 'wren ⑂ fix', {}, {}) do
+      mock(Dude::Dudes::Moves::SessionRename).new('x9', 'wren ⑂ fix', {}, {}) do
         Object.new.tap { stub(_1).call }
       end
       sut.call

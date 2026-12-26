@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 require 'tmpdir'
 require_relative '../../../lib/dude/dudes/aside'
-require_relative '../../../lib/dude/dudes/mv_names'
+require_relative '../../../lib/dude/dudes/moves/mv_names'
 require_relative '../../../lib/dude/helpers/power/switch_command'
 require_relative '../../../lib/dude/dudes/scratch'
 require_relative '../../../lib/dude/helpers/selection'
@@ -21,7 +21,7 @@ describe Dude::Dudes::Aside do
     stub(agents).rows('--all') { [] }
     stub(registry).removed_rows { {} }
     stub(rename).shared_home? { false }
-    stub(Dude::Dudes::MvNames).removed_home { nil }
+    stub(Dude::Dudes::Moves::MvNames).removed_home { nil }
   end
 
   describe '#call' do
@@ -30,7 +30,7 @@ describe Dude::Dudes::Aside do
     before do
       stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken }
       stub(taken).call { false }
-      stub(Dude::Dudes::Rename).new(anything, 'dude1', registry) { rename }
+      stub(Dude::Dudes::Moves::Rename).new(anything, 'dude1', registry) { rename }
       stub(rename).call
       stub(Dude::Dudes::Roster).new { writer }
     end
@@ -46,7 +46,7 @@ describe Dude::Dudes::Aside do
       stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken1 }
       stub(taken1).call { true }
       stub(Dude::Dudes::NameTaken).new('dude2', registry, []) { taken }
-      stub(Dude::Dudes::Rename).new(anything, 'dude2', registry) { rename }
+      stub(Dude::Dudes::Moves::Rename).new(anything, 'dude2', registry) { rename }
       mock(writer).mark_was('dude2', 'dude')
       expect(sut.call).to eq('dude2')
     end
@@ -57,7 +57,7 @@ describe Dude::Dudes::Aside do
       stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken1 }
       stub(taken1).call { true }
       stub(Dude::Dudes::NameTaken).new('dude2', registry, []) { taken }
-      stub(Dude::Dudes::Rename).new(anything, 'dude2', registry) { rename }
+      stub(Dude::Dudes::Moves::Rename).new(anything, 'dude2', registry) { rename }
       mock(writer).mark_was('dude2', 'dude1')
       expect(numbered.call).to eq('dude2')
     end
@@ -68,7 +68,7 @@ describe Dude::Dudes::Aside do
         home = File.join(dir, 'dude')
         stub(registry).removed_rows { { 'dude' => { 'home' => home } } }
         stub(Dude::Dudes::NameTaken).new('dude2', registry, []) { taken }
-        stub(Dude::Dudes::Rename).new(anything, 'dude2', registry) { rename }
+        stub(Dude::Dudes::Moves::Rename).new(anything, 'dude2', registry) { rename }
         mock(writer).mark_was('dude2', 'dude')
         expect(sut.call).to eq('dude2')
       end
@@ -84,13 +84,13 @@ describe Dude::Dudes::Aside do
     before do
       stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken }
       stub(taken).call { false }
-      stub(Dude::Dudes::Rename).new(anything, 'dude1', registry) { rename }
+      stub(Dude::Dudes::Moves::Rename).new(anything, 'dude1', registry) { rename }
       stub(rename).call
       stub(rename).shared_home? { false }
       stub(Dude::Dudes::Roster).new { writer }
       stub(writer).mark_was
       stub(registry).removed_rows { { 'dude' => { 'home' => home } } }
-      stub(Dude::Dudes::MvNames).removed_home { home }
+      stub(Dude::Dudes::Moves::MvNames).removed_home { home }
       File.write(File.join(home, 'CLAUDE.md'), "You are dude.\n")
     end
 
@@ -135,7 +135,7 @@ describe Dude::Dudes::Aside do
     end
 
     it 'does nothing and keeps the number when the row has no home' do
-      stub(Dude::Dudes::MvNames).removed_home { nil }
+      stub(Dude::Dudes::Moves::MvNames).removed_home { nil }
       expect(sut.call).to eq('dude1')
       expect(read).to eq("You are dude.\n")
     end
@@ -229,7 +229,7 @@ describe Dude::Dudes::Aside do
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).rename
       stub(roster).mark_was
-      stub(Dude::Dudes::SessionRename).new(anything, anything, anything, anything) { session }
+      stub(Dude::Dudes::Moves::SessionRename).new(anything, anything, anything, anything) { session }
       stub(session).call
     end
 
@@ -238,7 +238,7 @@ describe Dude::Dudes::Aside do
 
     it 'gives the name dude1 to the removed session, not to the live one' do
       stub(taken_no).call { false }
-      mock(Dude::Dudes::SessionRename).new('d1', 'dude1', {}, {}) { session }
+      mock(Dude::Dudes::Moves::SessionRename).new('d1', 'dude1', {}, {}) { session }
       described_class.takeover(registry, %w[dude])
     end
   end
@@ -271,7 +271,7 @@ describe Dude::Dudes::Aside do
       stub(agents).rows('--all') { live }
       stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
       stub(taken_no).call { false }
-      stub(Dude::Dudes::Rename).new(anything, 'dude1', registry) { rename }
+      stub(Dude::Dudes::Moves::Rename).new(anything, 'dude1', registry) { rename }
       stub(rename).call
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).mark_was
@@ -364,7 +364,7 @@ describe Dude::Dudes::Aside do
       stub(live).rows('--all') do
         [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
       end
-      stub(Dude::Dudes::SessionRename).new(anything, anything, anything, anything) { session }
+      stub(Dude::Dudes::Moves::SessionRename).new(anything, anything, anything, anything) { session }
       stub(session).call
     end
 
@@ -387,7 +387,7 @@ describe Dude::Dudes::Aside do
       store = Object.new
       assignment = Object.new
       stub(live).rows('--all') { rows }
-      stub(Dude::Dudes::SessionRename).new('d1', 'dude1', anything, anything) { session }
+      stub(Dude::Dudes::Moves::SessionRename).new('d1', 'dude1', anything, anything) { session }
       stub(session).call { rows.first['name'] = 'dude1' }
       described_class.takeover(real, %w[dude])
       stub(Dude::Helpers::Selection).new(anything, real) { selection }
@@ -472,7 +472,7 @@ describe Dude::Dudes::Aside do
       stub(live).rows('--all') do
         [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
       end
-      stub(Dude::Dudes::SessionRename).new(anything, anything, anything, anything) { session }
+      stub(Dude::Dudes::Moves::SessionRename).new(anything, anything, anything, anything) { session }
       stub(session).call
     end
 

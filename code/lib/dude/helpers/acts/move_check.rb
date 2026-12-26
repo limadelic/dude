@@ -1,5 +1,5 @@
 require_relative '../../dom/jobs/move'
-require_relative '../../dudes/rename'
+require_relative '../../dudes/moves/rename'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/parentage'
 require_relative '../../refusal'
@@ -19,7 +19,7 @@ module Dude
         end
 
         def rename(dudes, name)
-          renamer = Dude::Dudes::Rename.new(dudes, name, @registry)
+          renamer = Dude::Dudes::Moves::Rename.new(dudes, name, @registry)
           renamer.check
           clash = Dude::Dudes::Aside.plan(@registry, @words).map(&:last)
           return renamer unless clash.include?(name)

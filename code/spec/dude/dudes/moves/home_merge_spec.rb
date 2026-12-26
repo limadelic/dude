@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/home_merge'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/home_merge'
 require 'tmpdir'
 
-describe Dude::Dudes::HomeMerge do
+describe Dude::Dudes::Moves::HomeMerge do
   let(:root) { Dir.mktmpdir }
   let(:from) { File.join(root, 'fig') }
   let(:to) { File.join(root, 'plum') }

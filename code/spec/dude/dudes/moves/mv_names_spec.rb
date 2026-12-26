@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/mv_names'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/moves/mv_names'
 
-describe Dude::Dudes::MvNames do
+describe Dude::Dudes::Moves::MvNames do
   let(:home) { Dir.mktmpdir }
 
   def write(file, text) = File.write(File.join(home, file), text)
