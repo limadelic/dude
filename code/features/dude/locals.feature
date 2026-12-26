@@ -108,6 +108,26 @@ Feature: The Locals section of a core lists its live forks
       | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
       | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
 
+  Scenario: A new fork of a dom with a removed fork is made
+    * > dude otter ⑂ dew rm
+      | removed: otter ⑂ dew |
+    * > dude dom fig new fork kit
+      | made: otter ⑂ kit |
+      | made: lark ⑂ kit |
+
+  Scenario: A new fork of a glob with a removed fork is made
+    * > dude otter ⑂ dew rm
+      | removed: otter ⑂ dew |
+    * > dude otter* new fork kit
+      | made: otter ⑂ kit |
+
+  Scenario: A new fork of the cores with a removed fork is made
+    * > dude otter ⑂ dew rm
+      | removed: otter ⑂ dew |
+    * > dude cores new fork kit
+      | made: otter ⑂ kit |
+      | made: lark ⑂ kit |
+
   Scenario: A new fork of the forks set makes nothing when a live fork is in it
     * > dude otter ⑂ dew rm
       | removed: otter ⑂ dew |
