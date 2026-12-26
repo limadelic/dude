@@ -1,4 +1,3 @@
-require_relative '../../dom/retirement'
 require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/roster'
 require_relative 'attempt'
@@ -16,7 +15,8 @@ module Dude
 
         def remove
           targets = Targets.new(@words, @registry).call
-          dom_row(@registry).remove if only_dom
+          dom = OnlyDom.new(@words)
+          dom.row(@registry).remove if dom.name
           run(targets) { |dude| remove_dude(dude.name, dude.id) }
         end
 
@@ -37,14 +37,6 @@ module Dude
 
         def mark(name, id)
           Dude::Dudes::Roster.new.remove('silos', name, id)
-        end
-
-        def dom_row(registry)
-          Dude::Dom::Retirement.new(only_dom, registry)
-        end
-
-        def only_dom
-          OnlyDom.new(@words).name
         end
 
         def run(targets)

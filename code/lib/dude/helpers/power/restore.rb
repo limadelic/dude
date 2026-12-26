@@ -1,4 +1,3 @@
-require_relative '../../dom/retirement'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/roster'
 require_relative 'only_dom'
@@ -25,7 +24,8 @@ module Dude
         private
 
         def unmark_all(targets, retired)
-          dom_row(retired).restore if only_dom
+          dom = OnlyDom.new(@words)
+          dom.row(retired).restore if dom.name
           targets.each { |name, _id, _folder| unmark(name) }
         end
 
@@ -46,14 +46,6 @@ module Dude
 
         def session_id
           ENV['CLAUDE_CODE_SESSION_ID']
-        end
-
-        def dom_row(registry)
-          Dude::Dom::Retirement.new(only_dom, registry)
-        end
-
-        def only_dom
-          OnlyDom.new(@words).name
         end
       end
     end

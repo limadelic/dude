@@ -2,6 +2,8 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/only_dom'
 
 describe Dude::Helpers::Power::OnlyDom do
+  include RR::DSL
+
   it 'names the dom of dom plum rm' do
     expect(described_class.new(%w[dom plum rm]).name).to eq 'plum'
   end
@@ -24,5 +26,12 @@ describe Dude::Helpers::Power::OnlyDom do
 
   it 'gives nil for the word dom alone' do
     expect(described_class.new(%w[dom]).name).to be_nil
+  end
+
+  let(:row) { Object.new }
+
+  it 'gives the dom row of the dom with the registry' do
+    mock(Dude::Dom::Retirement).new('plum', 'reg') { row }
+    expect(described_class.new(%w[dom plum]).row('reg')).to be row
   end
 end

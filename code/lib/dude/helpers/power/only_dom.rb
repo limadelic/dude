@@ -1,3 +1,4 @@
+require_relative '../../dom/retirement'
 require_relative '../../grammar/sentence'
 
 module Dude
@@ -11,6 +12,10 @@ module Dude
         def name
           term = single_term
           term.name if term&.kind == 'dom'
+        end
+
+        def row(registry)
+          Dude::Dom::Retirement.new(name, registry)
         end
 
         private
