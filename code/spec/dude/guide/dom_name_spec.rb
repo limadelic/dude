@@ -64,6 +64,18 @@ RSpec.describe Dude::Guide::Consent do
     asks('donny color blue')
   end
 
+  it 'fails for dude fig rm and writes nothing' do
+    fails('fig rm')
+  end
+
+  it 'fails for dude rm fig and writes nothing' do
+    fails('rm fig')
+  end
+
+  it 'asks the question for dude donny rm' do
+    asks('donny rm')
+  end
+
   context 'when donny is live' do
     let(:live) do
       [{ 'id' => 'l', 'name' => 'donny', 'sessionId' => 'd', 'pid' => 1 }]

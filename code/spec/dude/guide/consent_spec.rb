@@ -81,7 +81,7 @@ RSpec.describe Dude::Guide::Consent do
   end
 
   it 'refuses a change that has no question' do
-    %w[rm\ walter mv\ sage global\ some\ new\ text].each do |line|
+    %w[mv\ sage global\ some\ new\ text].each do |line|
       expect { consent.words("dude #{line}", nil) }
         .to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 422 }
     end

@@ -7,6 +7,7 @@ require_relative 'off_dude'
 require_relative 'on_dude'
 require_relative 'question'
 require_relative 'reject'
+require_relative 'rm_dude'
 require_relative 'typed'
 
 module Dude
@@ -14,7 +15,8 @@ module Dude
     class Consent
       TYPE = { 'Content-Type' => 'application/json' }
       VERBS = {
-        'new' => NewDude, 'on' => OnDude, 'off' => OffDude, 'color' => ColorDude
+        'new' => NewDude, 'on' => OnDude, 'off' => OffDude,
+        'color' => ColorDude, 'rm' => RmDude
       }
       GONE = "this question is over\n"
 
