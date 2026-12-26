@@ -78,6 +78,15 @@ Feature: The Locals section of a core lists its live forks
       # otter ⑂ kit
       """
 
+  @roster:kept
+  Scenario: A local that was there before stays when a new fork takes its name
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+      """
+      - riley: tune the kit
+      """
+
   Scenario: A new fork of two cores gets a row in each core
     * > dude ls -forks new fork kit
       | made: otter ⑂ kit |
