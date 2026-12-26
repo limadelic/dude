@@ -126,7 +126,7 @@ module Dude
       desc "hooks [on|off]", "Put the dude hooks in or out of settings.json"
       def hooks(*words) = Dude::Hooks.new.run(words)
 
-      desc "twins", "List the twins and the strays as JSON"
+      desc "twins", "List the twins and the strays as JSON", hide: true
       def twins = Dude::Dudes::Twins.new.run
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
@@ -135,7 +135,7 @@ module Dude
       desc "dudes", "Manage dudes"
       subcommand :dudes, DudesCommand
 
-      desc "transcript", "Manage transcripts"
+      desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand
 
       register RecapCommand, 'recap', 'recap', 'Give a session its local'

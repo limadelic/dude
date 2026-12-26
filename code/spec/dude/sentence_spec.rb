@@ -277,7 +277,7 @@ describe Dude::Sentence do
 
     it 'lists each command' do
       expect(sut.command_words).to eq(
-        'on off sort eli -rm rm color mv new role gig cat minion ' \
+        'on off sort eli -rm rm color mv new role gig cat ' \
         'riley todo todos rules plans'
       )
     end

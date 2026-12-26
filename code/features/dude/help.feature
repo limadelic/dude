@@ -24,16 +24,14 @@ Feature: Help shows the commands and the words of a sentence
         dude sub [NAME]               # Register as a sub dude (private to nearest pub)
         dude tcr FILES                # Test && commit || revert
         dude tell NAME MESSAGE        # Tell a dude something
-        dude transcript               # Manage transcripts
         dude tree                     # Print a tree of all available commands
-        dude twins                    # List the twins and the strays as JSON
         dude unpub                    # Tear down all pub dudes
         dude version                  # Print the version of dude
         dude yolo                     # Agent view with no permission prompts
 
       Sentence: dude FILTERS [COMMAND]
       Sentence filters: doms dons ls cores solos idols forks nags loops color NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME
-      Sentence commands: on off sort eli -rm rm color mv new role gig cat minion riley todo todos rules plans
+      Sentence commands: on off sort eli -rm rm color mv new role gig cat riley todo todos rules plans
       """
 
   Scenario Outline: Help of a word says in one line what it does
@@ -113,8 +111,6 @@ Feature: Help shows the commands and the words of a sentence
     * > dude recap help
       """
       Commands:
-        dude recap guard           # Block writes to another session's local
         dude recap help [COMMAND]  # Describe subcommands or one specific subcommand
-        dude recap line            # Print the local file of this session
         dude recap tree            # Print a tree of all available commands
       """

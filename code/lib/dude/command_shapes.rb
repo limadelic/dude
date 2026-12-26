@@ -15,7 +15,7 @@ module Dude
 
     def command?(word) = shapes(word).any?
 
-    def command_words = @commands.words.select { |word| command?(word) }
+    def command_words = @commands.shown.select { |word| command?(word) }
 
     def command_at(words)
       found = shape_at(words)

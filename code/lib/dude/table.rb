@@ -1,10 +1,13 @@
 module Dude
   class Table
-    def initialize(paths)
+    def initialize(paths, hidden = [])
       @paths = paths
+      @hidden = hidden
     end
 
     def words = @paths.keys
+
+    def shown = words - @hidden
 
     def key?(word) = @paths.key?(word)
 

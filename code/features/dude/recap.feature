@@ -16,6 +16,16 @@ Feature: Local after a compaction
     * > dude local
       | The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path. |
 
+  @hook:recap
+  Scenario: Recap line prints where the local is
+    * > dude recap line
+      | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. |
+
+  Scenario: Recap guard prints nothing
+    * > dude recap guard
+      """
+      """
+
   Scenario Outline: A word after recap gives its usage, for <word>
     * > dude recap <word>
       """

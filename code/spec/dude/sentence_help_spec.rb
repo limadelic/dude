@@ -9,7 +9,8 @@ RSpec.describe Dude::SentenceHelp do
   let(:commands) { Dude::Helpers::Cli.all_commands.keys }
 
   it 'has a line for each word that is no command of its own' do
-    expect(described_class::LINES.keys).to match_array(words.uniq - commands)
+    expect(described_class::LINES.keys)
+      .to match_array(words.uniq - commands + ['minion'])
   end
 
   it 'gives the usage and the description in one line' do

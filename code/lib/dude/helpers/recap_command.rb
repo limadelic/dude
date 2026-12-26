@@ -9,7 +9,7 @@ module Dude
     class RecapCommand < Command
       default_task :line
 
-      desc "line", "Print the local file of this session"
+      desc "line", "Print the local file of this session", hide: true
       def line(*words)
         return abort(SentenceHelp.line('recap')) if words.any?
 
@@ -17,7 +17,7 @@ module Dude
       rescue StandardError then nil
       end
 
-      desc "guard", "Block writes to another session's local"
+      desc "guard", "Block writes to another session's local", hide: true
       def guard
         refusal = guarded_refusal
         return unless refusal
