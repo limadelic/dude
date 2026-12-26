@@ -15,10 +15,6 @@ Eli/FilesPerFolder:
     - lib
     - spec
     - features
-  Skip:
-    - lib
-    - features/fixtures*
-    - spec/fixtures*
   Severity: info
 
 Eli/MethodName:
