@@ -39,20 +39,34 @@ Feature: Cat prints the local files the caller reads
   Scenario: A caller with no row gets the chain of local files
     * > cd ~/work/plot/bed
     * > dude cat
-      | Home rule: write plain words. |
-      | Home local: keep the tide low. |
-      | Plot rule: water the beds first. |
-      | Bed note: the bed is full. |
+      """
+      Contents of ~/.claude/CLAUDE.md:
+      Home rule: write plain words.
+
+      Contents of ~/.claude/CLAUDE.local.md:
+      Home local: keep the tide low.
+
+      Contents of ~/work/plot/CLAUDE.md:
+      Plot rule: water the beds first.
+
+      Contents of ~/work/plot/bed/CLAUDE.local.md:
+      Bed note: the bed is full.
+      """
 
   @dude:dusk
   Scenario: A caller with a row and no local file gets the ask from cat
     * > dude cat
-      | No local for dusk: ask dude to add your row. |
+      """
+      No local for dusk: ask dude to add your row.
+      """
 
   @dude:sprig
   Scenario Outline: Cat with a section prints that section of the caller
     * > dude cat <section>
-      | <line> |
+      """
+      lark ⑂ sprig
+      <line>
+      """
 
     Examples: riley, todo, rules, plans
       | section | line                            |
@@ -64,7 +78,10 @@ Feature: Cat prints the local files the caller reads
   @dude:heron
   Scenario Outline: A section verb with a filter prints the filtered dude, with or without cat
     * > dude <command>
-      | - water the sprouts |
+      """
+      lark ⑂ sprig
+      - water the sprouts
+      """
 
     Examples: cat todo, todo
       | command             |
@@ -74,14 +91,25 @@ Feature: Cat prints the local files the caller reads
   Scenario: Without a session cat prints the chain of local files
     * > cd ~/work/plot/bed
     * > dude cat
-      | Home rule: write plain words. |
-      | Home local: keep the tide low. |
-      | Plot rule: water the beds first. |
-      | Bed note: the bed is full. |
+      """
+      Contents of ~/.claude/CLAUDE.md:
+      Home rule: write plain words.
+
+      Contents of ~/.claude/CLAUDE.local.md:
+      Home local: keep the tide low.
+
+      Contents of ~/work/plot/CLAUDE.md:
+      Plot rule: water the beds first.
+
+      Contents of ~/work/plot/bed/CLAUDE.local.md:
+      Bed note: the bed is full.
+      """
 
   Scenario: After a set cat is refused, not sent
     * > dude dom fig fork sprig cat
-      | cat takes no name |
+      """
+      cat takes no name
+      """
 
   @dude:sprig
   Scenario: Me is no word
