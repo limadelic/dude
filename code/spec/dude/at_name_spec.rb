@@ -24,8 +24,8 @@ describe Dude::AtName do
       .to eq(%w[off @dune.sage])
   end
 
-  it 'keeps mv with @ as it was' do
-    expect(described_class.new(%w[mv @dune.sage], %w[yolo]).head)
-      .to eq(%w[mv @dune.sage])
+  it 'strips the @ from the name of mv' do
+    expect(described_class.new(%w[mv @dune.sage], %w[yolo]).special)
+      .to eq(%w[mv dune.sage])
   end
 end

@@ -3,8 +3,6 @@ require_relative 'command'
 module Dude
   module Helpers
     class BackgroundTasksCommand < Command
-      def self.group = 'background_tasks'
-
       desc "list", "List all background tasks"
       def list
         require_relative '../pubs/background_tasks_cli'

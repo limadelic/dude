@@ -3,8 +3,6 @@ require_relative 'command'
 module Dude
   module Helpers
     class TranscriptCommand < Command
-      def self.group = 'transcript'
-
       def self.handle_no_command_error(*)
         abort('transcript takes no name')
       end
