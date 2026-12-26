@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/keep'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/keep'
 
-describe Dude::Dudes::Keep do
+describe Dude::Dudes::Lists::Keep do
   let(:sut) { described_class.new(predicates) }
   let(:predicates) { [pine, owned] }
   let(:pine) { ->(name, _owner) { name.start_with?('pine') } }

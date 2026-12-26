@@ -6,7 +6,7 @@ module Dude
     SETS = Table.new(
       'nags' => 'nags/list',
       'loops' => 'loops/list',
-      'color' => 'dudes/colored'
+      'color' => 'dudes/lists/colored'
     )
 
     VIEWS = Table.new(

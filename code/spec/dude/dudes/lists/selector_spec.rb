@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/selector'
-require_relative '../../../lib/dude/sentence'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/selector'
+require_relative '../../../../lib/dude/sentence'
 
-describe Dude::Dudes::Selector do
+describe Dude::Dudes::Lists::Selector do
   let(:sut) { described_class.new(terms) }
   let(:terms) { Dude::Sentence.new(filters.join(' ').split).terms }
 

@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/named'
-require_relative '../../../lib/dude/dudes/parentage'
-require_relative '../../../lib/dude/sentence'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/named'
+require_relative '../../../../lib/dude/dudes/parentage'
+require_relative '../../../../lib/dude/sentence'
 
-describe Dude::Dudes::Named do
+describe Dude::Dudes::Lists::Named do
   let(:rows) do
     {
       'oak' => { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' },

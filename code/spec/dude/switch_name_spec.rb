@@ -18,7 +18,7 @@ describe Dude::SwitchName do
   let(:commands) { %w[abide yolo tell] }
 
   before do
-    allow(Dude::Dudes::Known).to receive(:new) do
+    allow(Dude::Dudes::Lists::Known).to receive(:new) do
       double(names: roster.keys, pool: roster.keys)
     end
   end

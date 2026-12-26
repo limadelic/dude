@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/colored'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/colored'
 
-describe Dude::Dudes::Colored do
+describe Dude::Dudes::Lists::Colored do
   include RR::DSL
 
   let(:sut) { described_class.new(agents, jobs) }
@@ -16,7 +16,7 @@ describe Dude::Dudes::Colored do
     stub(registry).roster { roster }
     stub(agents).rows('--all') { rows }
     stub(jobs).call { [] }
-    stub(Dude::Dudes::SessionColors).new([]) { colors }
+    stub(Dude::Dudes::Lists::SessionColors).new([]) { colors }
     stub(colors).roster_colored? { false }
     stub(colors).colored? { false }
   end

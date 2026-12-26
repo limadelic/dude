@@ -15,7 +15,7 @@ describe Dude::Helpers::Views::ShowCommand do
 
   before do
     stub(Dude::Helpers::Selection)
-      .new(words, registry, renderer: Dude::Dudes::List) { selection }
+      .new(words, registry, renderer: Dude::Dudes::Lists::List) { selection }
     stub(selection).call
     stub(Dude::Helpers::Views::ListCommand).new(words, registry) { lists }
     stub(lists).listed? { false }
@@ -25,7 +25,7 @@ describe Dude::Helpers::Views::ShowCommand do
     context 'when the dudes are listed' do
       it 'gives the selection the dude list as its renderer' do
         mock(Dude::Helpers::Selection)
-          .new(words, registry, renderer: Dude::Dudes::List) { selection }
+          .new(words, registry, renderer: Dude::Dudes::Lists::List) { selection }
         sut.call
       end
     end

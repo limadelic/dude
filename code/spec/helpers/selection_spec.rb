@@ -2,7 +2,7 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/selection'
 require_relative '../../lib/dude/nags/list'
 require_relative '../../lib/dude/loops/list'
-require_relative '../../lib/dude/dudes/colored'
+require_relative '../../lib/dude/dudes/lists/colored'
 
 describe Dude::Helpers::Selection do
   include RR::DSL
@@ -115,7 +115,7 @@ describe Dude::Helpers::Selection do
       let(:listing) { '' }
 
       before do
-        stub(Dude::Dudes::Exact).new { exact }
+        stub(Dude::Dudes::Lists::Exact).new { exact }
         stub(exact).verify!('idol', 'oak')
       end
 
@@ -129,7 +129,7 @@ describe Dude::Helpers::Selection do
       let(:exact) { Object.new }
 
       before do
-        stub(Dude::Dudes::Exact).new { exact }
+        stub(Dude::Dudes::Lists::Exact).new { exact }
         stub(exact).verify!('idol', 'gecko') { abort 'no idol named gecko' }
       end
 
@@ -399,7 +399,7 @@ describe Dude::Helpers::Selection do
       end
 
       it 'takes the solo as a known name' do
-        dont_allow(Dude::Dudes::Exact).abort_missing
+        dont_allow(Dude::Dudes::Lists::Exact).abort_missing
         expect { sut.call }.to output('').to_stdout
       end
     end
@@ -410,7 +410,7 @@ describe Dude::Helpers::Selection do
       before { stub(registry).known { ['otter'] } }
 
       it 'takes the dude as a known name' do
-        dont_allow(Dude::Dudes::Exact).abort_missing
+        dont_allow(Dude::Dudes::Lists::Exact).abort_missing
         expect { sut.call }.to output("0 dudes\n").to_stdout
       end
     end
@@ -423,7 +423,7 @@ describe Dude::Helpers::Selection do
       end
 
       it 'takes the dude as a known name' do
-        dont_allow(Dude::Dudes::Exact).abort_missing
+        dont_allow(Dude::Dudes::Lists::Exact).abort_missing
         expect { sut.call }.to output("0 dudes\n").to_stdout
       end
 
@@ -617,7 +617,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom fig] }
 
       before do
-        mock(Dude::Dudes::List)
+        mock(Dude::Dudes::Lists::List)
           .new(anything, anything, registry, struck: false) { dude_list }
       end
 
@@ -716,7 +716,7 @@ describe Dude::Helpers::Selection do
       let(:colored) { Object.new }
 
       before do
-        stub(Dude::Dudes::Colored).new { colored }
+        stub(Dude::Dudes::Lists::Colored).new { colored }
         stub(colored).names { ['tan'] }
         mock(dude_list).call(nil, forks: false, sets: [['tan']]) { 'tan' }
       end

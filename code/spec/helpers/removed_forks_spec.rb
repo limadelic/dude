@@ -3,7 +3,7 @@ require 'json'
 require 'tmpdir'
 require_relative '../../lib/dude/transcript/dude_registry'
 require_relative '../../lib/dude/helpers/move_target'
-require_relative '../../lib/dude/dudes/list'
+require_relative '../../lib/dude/dudes/lists/list'
 require_relative '../../lib/dude/dudes/roster'
 require_relative '../../lib/dude/helpers/caller_local'
 require_relative '../../lib/dude/helpers/targets'
@@ -59,7 +59,7 @@ describe Dude::Dudes::Roster do
   end
 end
 
-describe Dude::Dudes::List do
+describe Dude::Dudes::Lists::List do
   include RR::DSL
 
   it 'shows a kept fork in the dom of its removed fork parent' do

@@ -1,7 +1,7 @@
 require 'thor'
 require 'json'
 require_relative '../dom/list'
-require_relative '../dudes/list'
+require_relative '../dudes/lists/list'
 require_relative '../sentence'
 require_relative '../sentence_help'
 require_relative 'notes/recap_command'
@@ -16,7 +16,7 @@ require_relative '../global'
 require_relative '../no_worktree'
 require_relative '../local_file'
 require_relative '../dudes/talk/home_file'
-require_relative '../dudes/twins'
+require_relative '../dudes/lists/twins'
 require_relative '../pomo/pomo'
 require_relative '../pomo/command'
 
@@ -78,7 +78,7 @@ module Dude
       def hooks(*words) = Dude::Hooks.new.run(words)
 
       desc "twins", "List the twins and the strays as JSON", hide: true
-      def twins = Dude::Dudes::Twins.new.run
+      def twins = Dude::Dudes::Lists::Twins.new.run
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
       def no_worktree = Dude::NoWorktree.new.run

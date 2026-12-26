@@ -10,7 +10,7 @@ describe Dude::Helpers::Views::DonsView do
   let(:dude_list) { Object.new }
 
   before do
-    stub(Dude::Dudes::List).new { dude_list }
+    stub(Dude::Dudes::Lists::List).new { dude_list }
     stub(dude_list).dons(minus: []) { 'plum' }
   end
 

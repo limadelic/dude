@@ -1,11 +1,11 @@
-require_relative '../../spec_helper'
+require_relative '../../../spec_helper'
 require 'json'
 require 'tmpdir'
-require_relative '../../../lib/dude/dudes/list'
-require_relative '../../../lib/dude/dom/store'
-require_relative '../../../lib/dude/transcript/dude_registry'
+require_relative '../../../../lib/dude/dudes/lists/list'
+require_relative '../../../../lib/dude/dom/store'
+require_relative '../../../../lib/dude/transcript/dude_registry'
 
-describe Dude::Dudes::List do
+describe Dude::Dudes::Lists::List do
   let(:live) do
     [{ 'name' => 'otter', 'sessionId' => 'own-id', 'state' => 'idle' }]
   end

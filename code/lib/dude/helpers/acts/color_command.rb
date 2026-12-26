@@ -2,7 +2,7 @@ require_relative '../../default_name'
 require_relative '../../name'
 require_relative '../../sentence'
 require_relative '../../dudes/paint'
-require_relative '../../dudes/session_colors'
+require_relative '../../dudes/lists/session_colors'
 require_relative '../power/attempt'
 require_relative '../selection'
 require_relative '../targets'
@@ -74,7 +74,7 @@ module Dude
 
         def show(job, id)
           name = job[:color] || 'default'
-          puts Dude::Dudes::SessionColors.new([job]).paint(name, id)
+          puts Dude::Dudes::Lists::SessionColors.new([job]).paint(name, id)
         end
 
         def paint(dude)

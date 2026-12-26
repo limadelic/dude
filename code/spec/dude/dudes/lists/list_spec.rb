@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/list'
-require_relative '../../../lib/dude/dudes/parked'
-require_relative '../../../lib/dude/sentence'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/list'
+require_relative '../../../../lib/dude/dudes/parked'
+require_relative '../../../../lib/dude/sentence'
 
-describe Dude::Dudes::List do
+describe Dude::Dudes::Lists::List do
   include RR::DSL
 
   let(:sut) { described_class.new(agents, store, registry, jobs) }
@@ -711,7 +711,7 @@ describe Dude::Dudes::List do
         { 'name' => 'gamma', 'state' => 'idle' }
       ]
     end
-    let(:selector) { Dude::Dudes::Selector.new(Dude::Sentence.new(words).terms) }
+    let(:selector) { Dude::Dudes::Lists::Selector.new(Dude::Sentence.new(words).terms) }
     let(:output) do
       sut.call(**selector.options, minus: selector.minus.map(&:options))
     end

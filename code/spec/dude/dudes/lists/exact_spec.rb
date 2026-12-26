@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/exact'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/exact'
 
-describe Dude::Dudes::Exact do
+describe Dude::Dudes::Lists::Exact do
   let(:sut) { described_class.new(roster, names) }
   let(:roster) do
     {

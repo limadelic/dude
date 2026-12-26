@@ -1,25 +1,25 @@
 require_relative '../dom/store'
 require_relative '../filters'
 require_relative '../loops/agents'
-require_relative '../dudes/exact'
+require_relative '../dudes/lists/exact'
 require_relative '../refusal'
-require_relative '../dudes/known'
-require_relative '../dudes/list'
+require_relative '../dudes/lists/known'
+require_relative '../dudes/lists/list'
 require_relative '../dudes/parked'
 require_relative '../sentence'
-require_relative '../dudes/selector'
+require_relative '../dudes/lists/selector'
 require_relative '../transcript/dude_registry'
 require_relative 'sets'
 
 module Dude
   module Helpers
     class Selection
-      def initialize(words, registry, sources = Filters.sources, renderer: Dude::Dudes::List)
+      def initialize(words, registry, sources = Filters.sources, renderer: Dude::Dudes::Lists::List)
         @registry = registry
         @renderer = renderer
         @sets = Sets.new(sources, registry)
         @sentence = Dude::Sentence.new(words)
-        @selector = Dude::Dudes::Selector.new(@sentence.terms)
+        @selector = Dude::Dudes::Lists::Selector.new(@sentence.terms)
       end
 
       def call
@@ -48,7 +48,7 @@ module Dude
         end
       end
 
-      def hidden = Dudes::Known.new(@registry).hidden
+      def hidden = Dudes::Lists::Known.new(@registry).hidden
 
       def refuse_hidden
         gone = @selector.dudes & hidden
@@ -70,7 +70,10 @@ module Dude
         names.each { |name| store.verify!(name) }
         pairs.each { |type, name| exact.verify!(type, name) }
         unknown = unknown_dude
-        Dude::Dudes::Exact.abort_missing(Sentence::NAMED, unknown) if unknown
+        Dude::Dudes::Lists::Exact.abort_missing(
+          Sentence::NAMED,
+          unknown
+        ) if unknown
       end
 
       def names = selectors.flat_map { |s| s.doms + s.dons }
@@ -78,7 +81,10 @@ module Dude
       def pairs = selectors.flat_map(&:checks)
 
       def exact
-        @exact ||= Dude::Dudes::Exact.new(@registry.known_rows, known_dudes)
+        @exact ||= Dude::Dudes::Lists::Exact.new(
+          @registry.known_rows,
+          known_dudes
+        )
       end
 
       def unknown_dude
@@ -89,7 +95,7 @@ module Dude
       end
 
       def known_dudes
-        @known_dudes ||= Dude::Dudes::Known.new(@registry).names
+        @known_dudes ||= Dude::Dudes::Lists::Known.new(@registry).names
       end
 
       def parked_names

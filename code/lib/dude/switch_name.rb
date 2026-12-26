@@ -4,7 +4,7 @@ require_relative 'at_name'
 require_relative 'leading_name'
 require_relative 'group_name'
 require_relative 'dudes/aside'
-require_relative 'dudes/known'
+require_relative 'dudes/lists/known'
 require_relative 'dudes/paint'
 require_relative 'dudes/parentage'
 require_relative 'on_off_dude'
@@ -15,7 +15,7 @@ module Dude
     REMOVED = '-rm'
 
     def self.rewrite(args, registry, commands, typed = commands, switches = [])
-      pool = -> { Dudes::Known.pool(registry) + registry.removed }
+      pool = -> { Dudes::Lists::Known.pool(registry) + registry.removed }
       leads = LeadingName.new(args, typed, pool).call
       new(leads, registry, commands, switches).call
     end
@@ -28,9 +28,7 @@ module Dude
       @at = AtName.new(args, commands)
     end
 
-    def call
-      @at.special || switched
-    end
+    def call = @at.special || switched
 
     private
 
@@ -67,7 +65,8 @@ module Dude
     def front_dom?(word, rest) =
       word == 'mv' && words.first == 'mv' && dom_name?(rest)
 
-    def pool = @pool ||= Dudes::Known.new(@registry).pool + @registry.removed
+    def pool = @pool ||=
+                 Dudes::Lists::Known.new(@registry).pool + @registry.removed
 
     def command?
       word = words.first

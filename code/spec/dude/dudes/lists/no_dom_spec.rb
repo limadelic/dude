@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/no_dom'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/no_dom'
 
-describe Dude::Dudes::NoDom do
+describe Dude::Dudes::Lists::NoDom do
   let(:pairs) { [['wren', 'w'], ['finch', 'f'], ['oak', 'o']] }
   let(:sorted) { [['finch', 'f'], ['oak', 'o'], ['wren', 'w']] }
   let(:doms) { [{ 'name' => 'plum' }] }

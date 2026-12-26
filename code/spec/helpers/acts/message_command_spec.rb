@@ -179,7 +179,7 @@ describe Dude::Helpers::Acts::MessageCommand do
       let(:words) { %w[@ gecko hi] }
 
       before do
-        stub(targets).call { Dude::Dudes::Exact.abort_missing('@', 'gecko') }
+        stub(targets).call { Dude::Dudes::Lists::Exact.abort_missing('@', 'gecko') }
       end
 
       it 'prints nothing and sends nothing' do

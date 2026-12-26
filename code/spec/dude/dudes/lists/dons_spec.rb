@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/dons'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/dons'
 
-describe Dude::Dudes::Dons do
+describe Dude::Dudes::Lists::Dons do
   include RR::DSL
 
   let(:sut) do

@@ -14,7 +14,7 @@ describe Dude::Helpers::Views::DonView do
   before do
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).verify!('alpha')
-    stub(Dude::Dudes::List).new { dude_list }
+    stub(Dude::Dudes::Lists::List).new { dude_list }
     stub(dude_list).dons('alpha') { 'plum' }
   end
 

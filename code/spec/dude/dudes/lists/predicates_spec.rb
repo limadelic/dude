@@ -1,11 +1,11 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/dons'
-require_relative '../../../lib/dude/dudes/keep'
-require_relative '../../../lib/dude/dudes/predicates'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/dons'
+require_relative '../../../../lib/dude/dudes/lists/keep'
+require_relative '../../../../lib/dude/dudes/lists/predicates'
 
-describe Dude::Dudes::Predicates do
+describe Dude::Dudes::Lists::Predicates do
   let(:parentage) { Dude::Dudes::Parentage.new(roster) }
-  let(:dons) { Dude::Dudes::Dons.new(Object.new, Dude::Dudes::Parked.new, parentage) }
+  let(:dons) { Dude::Dudes::Lists::Dons.new(Object.new, Dude::Dudes::Parked.new, parentage) }
   let(:sut) { described_class.new(roster, dons, parentage) }
   let(:roster) do
     {
@@ -47,7 +47,7 @@ describe Dude::Dudes::Predicates do
     }
   end
   let(:kept) do
-    Dude::Dudes::Keep.new(
+    Dude::Dudes::Lists::Keep.new(
       sut.call(
         type: type, forks: forks, dom: dom, dudes: dudes, globs: globs,
         fork_globs: fork_globs, sets: sets, named: named, groups: groups
@@ -276,7 +276,7 @@ describe Dude::Dudes::Predicates do
   end
 
   describe '#of_dom' do
-    let(:kept) { Dude::Dudes::Keep.new([sut.of_dom('fig')]) }
+    let(:kept) { Dude::Dudes::Lists::Keep.new([sut.of_dom('fig')]) }
 
     it 'keeps a row whose dom is the dom' do
       expect(kept.call('otter ⑂ feat', 'fig')).to be true
@@ -289,7 +289,7 @@ describe Dude::Dudes::Predicates do
 
   describe '#of_live' do
     let(:rows) { [{ 'name' => 'pine.kent ⑂ live' }] }
-    let(:live) { Dude::Dudes::Keep.new([sut.of_live(rows)]) }
+    let(:live) { Dude::Dudes::Lists::Keep.new([sut.of_live(rows)]) }
 
     it 'keeps a core dude that is not live' do
       expect(live.call('oak', 'oak')).to be true

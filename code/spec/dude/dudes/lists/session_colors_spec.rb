@@ -1,5 +1,5 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/session_colors'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/session_colors'
 
 backgrounds = {
   'red' => '48;2;255;110;110', 'green' => '42', 'yellow' => '48;2;255;215;0',
@@ -14,7 +14,7 @@ rgb_of = lambda do |code|
   code.match(/\A48;2;(\d+);(\d+);(\d+)\z/)&.captures&.map(&:to_i)
 end
 
-describe Dude::Dudes::SessionColors do
+describe Dude::Dudes::Lists::SessionColors do
   def contrast_with_black(rgb)
     lum = rgb.map { |channel| linear(channel / 255.0) }
     luminance = 0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2]
@@ -48,7 +48,7 @@ describe Dude::Dudes::SessionColors do
     end
   end
 
-  Dude::Dudes::SessionColors::BACKGROUNDS.each do |shade, code|
+  Dude::Dudes::Lists::SessionColors::BACKGROUNDS.each do |shade, code|
     rgb = rgb_of.call(code)
     next unless rgb
 

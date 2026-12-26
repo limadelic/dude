@@ -5,7 +5,7 @@ require_relative '../dom/creation'
 require_relative '../dom/fork_creation'
 require_relative '../dom/store'
 require_relative '../dudes/creation'
-require_relative '../dudes/named'
+require_relative '../dudes/lists/named'
 require_relative '../dudes/paint'
 require_relative 'caller_local'
 require_relative 'new_forks'
@@ -71,7 +71,7 @@ module Dude
       end
 
       def new_forks
-        Dude::Dudes::Named.new(@sentence.terms, @registry).refuse
+        Dude::Dudes::Lists::Named.new(@sentence.terms, @registry).refuse
         Selection.new(@words, @registry).call
         failed = NewForks.new(targets, suffix, @registry).call
         exit 1 if failed.any?

@@ -1,7 +1,7 @@
 require 'spec_helper'
-require 'dude/dudes/known'
+require 'dude/dudes/lists/known'
 
-RSpec.describe Dude::Dudes::Known do
+RSpec.describe Dude::Dudes::Lists::Known do
   let(:parked) { instance_double(Dude::Dudes::Parked, read: {}) }
 
   before do
