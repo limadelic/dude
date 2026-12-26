@@ -22,7 +22,7 @@ describe Dude::Helpers::Power::OnlyDom do
     expect(described_class.new(%w[@ otter]).name).to be_nil
   end
 
-  it 'gives nil for a dom word with no name' do
+  it 'gives nil for the word dom alone' do
     expect(described_class.new(%w[dom]).name).to be_nil
   end
 end

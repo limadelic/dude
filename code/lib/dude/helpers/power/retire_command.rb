@@ -1,13 +1,11 @@
 require_relative '../../dom/retirement'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/sleep/park'
-require_relative '../../dudes/parentage'
 require_relative '../../dudes/roster'
-require_relative '../../dudes/birth/start_folder'
 require_relative 'attempt'
 require_relative 'only_dom'
+require_relative 'pending'
 require_relative 'relaunch'
-require_relative '../selection'
 require_relative '../targets'
 
 module Dude
@@ -28,16 +26,20 @@ module Dude
         def restore
           Dude::Dudes::Aside.takeover(@registry, @words)
           retired = @registry.retired
-          targets = pending(retired, every: true)
+          targets = pending(retired)
           unmark_all(targets, retired)
-          report(Relaunch.new(launch_targets(targets, retired)).call)
+          report(Relaunch.new(targets).call)
         end
 
         private
 
+        def pending(retired)
+          Pending.new(@words, retired, ENV['CLAUDE_CODE_SESSION_ID']).call
+        end
+
         def unmark_all(targets, retired)
           dom_row(retired).restore if only_dom
-          targets.each { |name, _id, _row| unmark(name) }
+          targets.each { |name, _id, _folder| unmark(name) }
         end
 
         def remove_dude(name, id)
@@ -59,14 +61,6 @@ module Dude
 
         def unmark(name)
           Dude::Dudes::Roster.new.restore('silos', name)
-        end
-
-        def launch_targets(targets, registry)
-          parentage = registry.parentage
-          targets.map do |name, id, _row|
-            dom = parentage.dom(name)
-            [name, id, Dude::Dudes::Birth::StartFolder.of(name, dom, registry)]
-          end
         end
 
         def report(results)
@@ -99,30 +93,6 @@ module Dude
           Targets.new(@words, @registry).call.map do |dude|
             [dude.name, dude.id, @registry.roster[dude.name]]
           end
-        end
-
-        def pending(registry, every: false)
-          names = Selection.new(words_for(registry), registry)
-            .dude_names(every: every)
-          ordered(names.map { |name| [name, registry.roster[name]] })
-            .map { |name, row| [name, row['id'], row] }
-        end
-
-        def words_for(registry)
-          @words.map { |word| set_aside_name(word, registry) || word }
-        end
-
-        def set_aside_name(word, registry)
-          return if registry.roster.key?(word)
-
-          registry.roster.select { |_, row| row['was'] == word }.keys.last
-        end
-
-        def ordered(pairs)
-          mine, others = pairs.partition do |_name, row|
-            row['id'] == ENV['CLAUDE_CODE_SESSION_ID']
-          end
-          others + mine
         end
       end
     end
