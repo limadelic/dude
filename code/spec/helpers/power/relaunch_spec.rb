@@ -114,11 +114,32 @@ describe Dude::Helpers::Power::Relaunch do
     end
   end
 
+  context 'when the wake of the dude fails' do
+    let(:targets) { [['otter', session, folder]] }
+    let(:wake) { Object.new }
+    let(:revive) { Object.new }
+
+    before do
+      stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+      stub(wake).call { raise Dude::Dudes::Claude::Failed, 'no room' }
+      stub(Dude::Dudes::Sleep::Revive).new({}) { revive }
+      stub(revive).call { {} }
+      stub(revive).failed { {} }
+    end
+
+    it 'fails the dude with its name and the error' do
+      expect(sut.call).to eq [['otter', :failed, 'otter: no room']]
+    end
+  end
+
   context 'when the dude has a parked row and no live job' do
     let(:targets) { [['otter', session, folder]] }
     let(:wake) { Object.new }
 
     before do
+      stub(parked).read do
+        { 'otter' => { 'id' => session, 'cwd' => folder, 'job' => job } }
+      end
       stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
       mock(wake).call { false }
       stub(Dude::Dudes::Sleep::Revive).new({}) { revive }
