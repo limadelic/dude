@@ -3,7 +3,7 @@ require_relative '../name'
 require_relative '../sentence'
 require_relative '../dudes/paint'
 require_relative '../dudes/session_colors'
-require_relative 'attempt'
+require_relative 'power/attempt'
 require_relative 'selection'
 require_relative 'targets'
 require_relative 'usage'
@@ -42,7 +42,7 @@ module Dude
         ).call.first
         abort "no dude named #{Dude::Name::DEFAULT}" unless dude
         job = Dude::Dudes::Paint.job_of(dude.id)
-        abort Attempt.line(dude.name) unless job
+        abort Power::Attempt.line(dude.name) unless job
 
         show(job, dude.id)
       end
@@ -78,7 +78,7 @@ module Dude
 
       def paint(dude)
         painted = dude.id && Dude::Dudes::Paint.new(dude.id, @color).call
-        Attempt.found(dude.name, painted)
+        Power::Attempt.found(dude.name, painted)
       end
     end
   end

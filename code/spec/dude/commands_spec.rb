@@ -5,11 +5,11 @@ describe Dude::Commands do
   let(:table) { Dude::Commands::COMMANDS }
 
   it 'maps on to OnCommand' do
-    expect(table['on']).to eq(Dude::Helpers::OnCommand)
+    expect(table['on']).to eq(Dude::Helpers::Power::OnCommand)
   end
 
   it 'maps off to OffCommand' do
-    expect(table['off']).to eq(Dude::Helpers::OffCommand)
+    expect(table['off']).to eq(Dude::Helpers::Power::OffCommand)
   end
 
   it 'maps sort to SortCommand' do
@@ -21,11 +21,11 @@ describe Dude::Commands do
   end
 
   it 'maps -rm to RestoreCommand' do
-    expect(table['-rm']).to eq(Dude::Helpers::RestoreCommand)
+    expect(table['-rm']).to eq(Dude::Helpers::Power::RestoreCommand)
   end
 
   it 'maps rm to RmCommand' do
-    expect(table['rm']).to eq(Dude::Helpers::RmCommand)
+    expect(table['rm']).to eq(Dude::Helpers::Power::RmCommand)
   end
 
   it 'maps color to ColorCommand' do

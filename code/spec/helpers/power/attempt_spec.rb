@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/attempt'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/power/attempt'
 
-describe Dude::Helpers::Attempt do
+describe Dude::Helpers::Power::Attempt do
   let(:sut) { described_class }
 
   it 'returns true when the block runs' do

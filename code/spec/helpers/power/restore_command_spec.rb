@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/restore_command'
-require_relative 'usage_examples'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/power/restore_command'
+require_relative '../usage_examples'
 
-describe Dude::Helpers::RestoreCommand do
+describe Dude::Helpers::Power::RestoreCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -11,7 +11,7 @@ describe Dude::Helpers::RestoreCommand do
   let(:retire) { Object.new }
 
   before do
-    stub(Dude::Helpers::RetireCommand).new(words, registry) { retire }
+    stub(Dude::Helpers::Power::RetireCommand).new(words, registry) { retire }
   end
 
   describe '#call' do
@@ -22,14 +22,15 @@ describe Dude::Helpers::RestoreCommand do
   end
 end
 
-describe Dude::Helpers::RestoreCommand, 'when the set is everybody' do
+describe Dude::Helpers::Power::RestoreCommand, 'when the set is everybody' do
   it 'refuses it before it brings anything back' do
     expect { described_class.new(%w[-rm ls], Object.new).call }
       .to raise_error(SystemExit)
   end
 end
 
-describe Dude::Helpers::RestoreCommand, 'when the caller is one of the dudes' do
+describe Dude::Helpers::Power::RestoreCommand,
+  'when the caller is one of the dudes' do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -59,7 +60,7 @@ describe Dude::Helpers::RestoreCommand, 'when the caller is one of the dudes' do
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).restore { nil }
     stub(Dude::Dudes::StartFolder).of { '/fixture/plum' }
-    stub(Dude::Helpers::Relaunch).new { |targets|
+    stub(Dude::Helpers::Power::Relaunch).new { |targets|
       launched.concat(targets.map(&:first))
       relaunch
     }

@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/on_command'
-require_relative 'usage_examples'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/power/on_command'
+require_relative '../usage_examples'
 
-describe Dude::Helpers::OnCommand do
+describe Dude::Helpers::Power::OnCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -11,7 +11,7 @@ describe Dude::Helpers::OnCommand do
   let(:switch) { Object.new }
 
   before do
-    stub(Dude::Helpers::SwitchCommand).new(words, registry) { switch }
+    stub(Dude::Helpers::Power::SwitchCommand).new(words, registry) { switch }
   end
 
   describe '#call' do

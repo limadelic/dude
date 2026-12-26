@@ -1,10 +1,10 @@
 require_relative '../../spec_helper'
 require 'json'
 require 'tmpdir'
-require_relative '../../../lib/dude/helpers/retire_command'
+require_relative '../../../lib/dude/helpers/power/retire_command'
 require_relative '../../../lib/dude/transcript/dude_registry'
 
-describe Dude::Helpers::RetireCommand do
+describe Dude::Helpers::Power::RetireCommand do
   def registry_of(dir)
     path = File.join(dir, 'roster.json')
     silos = {

@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/switch_command'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/power/switch_command'
 
-describe Dude::Helpers::SwitchCommand do
+describe Dude::Helpers::Power::SwitchCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }

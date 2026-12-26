@@ -6,9 +6,11 @@ module Dude
     SECTION = 'helpers/notes/section_command'
     COMMANDS = Table.new(
       {
-        'on' => 'helpers/on_command', 'off' => 'helpers/off_command',
+        'on' => 'helpers/power/on_command',
+        'off' => 'helpers/power/off_command',
         'sort' => 'helpers/sort_command', 'eli' => 'helpers/notes/eli_command',
-        '-rm' => 'helpers/restore_command', 'rm' => 'helpers/rm_command',
+        '-rm' => 'helpers/power/restore_command',
+        'rm' => 'helpers/power/rm_command',
         'color' => 'helpers/color_command', 'mv' => 'helpers/move_command',
         'new' => 'helpers/new_command', 'list' => 'helpers/show_command',
         'message' => 'helpers/message_command',

@@ -2,12 +2,12 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
 require_relative '../../lib/dude/helpers/notes/cat_command'
 require_relative '../../lib/dude/helpers/sentence_command'
-require_relative '../../lib/dude/helpers/rm_command'
-require_relative '../../lib/dude/helpers/on_command'
-require_relative '../../lib/dude/helpers/off_command'
+require_relative '../../lib/dude/helpers/power/rm_command'
+require_relative '../../lib/dude/helpers/power/on_command'
+require_relative '../../lib/dude/helpers/power/off_command'
 require_relative '../../lib/dude/helpers/sort_command'
 require_relative '../../lib/dude/helpers/notes/eli_command'
-require_relative '../../lib/dude/helpers/restore_command'
+require_relative '../../lib/dude/helpers/power/restore_command'
 require_relative '../../lib/dude/helpers/color_command'
 require_relative '../../lib/dude/helpers/move_command'
 require_relative '../../lib/dude/helpers/new_command'
@@ -21,12 +21,12 @@ require_relative '../../lib/dude/helpers/minion_sentence'
 require_relative 'usage_examples'
 
 ROUTES = {
-  'on' => Dude::Helpers::OnCommand,
-  'off' => Dude::Helpers::OffCommand,
+  'on' => Dude::Helpers::Power::OnCommand,
+  'off' => Dude::Helpers::Power::OffCommand,
   'sort' => Dude::Helpers::SortCommand,
   'eli' => Dude::Helpers::Notes::EliCommand,
-  '-rm' => Dude::Helpers::RestoreCommand,
-  'rm' => Dude::Helpers::RmCommand,
+  '-rm' => Dude::Helpers::Power::RestoreCommand,
+  'rm' => Dude::Helpers::Power::RmCommand,
   'color' => Dude::Helpers::ColorCommand,
   'mv' => Dude::Helpers::MoveCommand,
   'new' => Dude::Helpers::NewCommand,
@@ -108,7 +108,7 @@ describe Dude::Helpers::SentenceCommand do
       let(:command) { Object.new }
 
       before do
-        stub(Dude::Helpers::RmCommand).new(words, registry) { command }
+        stub(Dude::Helpers::Power::RmCommand).new(words, registry) { command }
         mock(command).call
       end
 

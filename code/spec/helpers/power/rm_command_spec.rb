@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/rm_command'
-require_relative 'usage_examples'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/power/rm_command'
+require_relative '../usage_examples'
 
-describe Dude::Helpers::RmCommand do
+describe Dude::Helpers::Power::RmCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -14,7 +14,7 @@ describe Dude::Helpers::RmCommand do
   before do
     stub(Dude::Helpers::ListCommand).new(words, registry) { lists }
     stub(lists).listed? { false }
-    stub(Dude::Helpers::RetireCommand).new(words, registry) { retire }
+    stub(Dude::Helpers::Power::RetireCommand).new(words, registry) { retire }
   end
 
   describe '#call' do

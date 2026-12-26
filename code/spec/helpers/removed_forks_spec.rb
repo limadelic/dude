@@ -7,7 +7,7 @@ require_relative '../../lib/dude/dudes/list'
 require_relative '../../lib/dude/dudes/roster'
 require_relative '../../lib/dude/helpers/caller_local'
 require_relative '../../lib/dude/helpers/targets'
-require_relative '../../lib/dude/helpers/retire_command'
+require_relative '../../lib/dude/helpers/power/retire_command'
 require_relative '../../lib/dude/dom/jobs/repair'
 
 OAK_SILOS = {
@@ -136,7 +136,7 @@ describe Dude::Helpers::Targets do
   end
 end
 
-describe Dude::Helpers::RetireCommand do
+describe Dude::Helpers::Power::RetireCommand do
   include RR::DSL
 
   it 'starts a kept fork with no dom in the dom of its removed parent' do

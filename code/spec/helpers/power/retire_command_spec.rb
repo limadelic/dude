@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/retire_command'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/power/retire_command'
 
-describe Dude::Helpers::RetireCommand do
+describe Dude::Helpers::Power::RetireCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }

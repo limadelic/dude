@@ -1,7 +1,7 @@
 require_relative '../loops/agents'
 require_relative '../sentence'
 require_relative '../dudes/message'
-require_relative 'attempt'
+require_relative 'power/attempt'
 require_relative 'targets'
 require_relative 'usage'
 
@@ -57,7 +57,7 @@ module Dude
         return puts("#{dude.name} is off") unless live.include?(dude.name)
 
         kind = nil
-        sent = Attempt.call(dude.name) { kind = send_text(dude.name) }
+        sent = Power::Attempt.call(dude.name) { kind = send_text(dude.name) }
         puts self.class.sent(dude.name, @text, kind) if sent
         sent
       end

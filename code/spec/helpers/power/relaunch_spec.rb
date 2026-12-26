@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/relaunch'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/power/relaunch'
 
-describe Dude::Helpers::Relaunch do
+describe Dude::Helpers::Power::Relaunch do
   include RR::DSL
 
   let(:sut) { described_class.new(targets) }

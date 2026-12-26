@@ -2,7 +2,7 @@ require_relative '../../spec_helper'
 require 'tmpdir'
 require_relative '../../../lib/dude/dudes/aside'
 require_relative '../../../lib/dude/dudes/mv_names'
-require_relative '../../../lib/dude/helpers/switch_command'
+require_relative '../../../lib/dude/helpers/power/switch_command'
 require_relative '../../../lib/dude/dudes/scratch'
 require_relative '../../../lib/dude/helpers/selection'
 require_relative '../../../lib/dude/dom/assignment'
@@ -296,7 +296,7 @@ describe Dude::Dudes::Aside do
     let(:store) { Object.new }
 
     it 'parks the live dude with its own session and stops that one' do
-      sut = Dude::Helpers::SwitchCommand.new(%w[dude off], registry)
+      sut = Dude::Helpers::Power::SwitchCommand.new(%w[dude off], registry)
       expect { sut.off }.to output("off: dude\n").to_stdout
       expect(parked.read.dig('dude', 'id')).to eq('x9')
       expect(stops).to eq([['stop', 'j9'], ['rm', 'j9']])

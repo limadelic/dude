@@ -1,4 +1,4 @@
-require_relative '../helpers/attempt'
+require_relative '../helpers/power/attempt'
 require_relative '../helpers/message_command'
 require_relative '../dudes/message'
 require_relative 'line'
@@ -24,7 +24,7 @@ module Dude
 
       def send_cron_delete(row)
         kind = nil
-        sent = Dude::Helpers::Attempt.call(row[0]) { kind = message(row).call }
+        sent = Dude::Helpers::Power::Attempt.call(row[0]) { kind = message(row).call }
         return false unless sent
 
         announce(row, kind)
