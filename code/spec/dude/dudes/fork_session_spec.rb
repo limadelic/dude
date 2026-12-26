@@ -72,7 +72,7 @@ describe Dude::Dudes::ForkSession do
   end
 
   describe '#drop' do
-    it 'drops the jobs made with the ids read before the start' do
+    it 'drops the jobs' do
       mock(jobs).drop
       sut.drop
     end

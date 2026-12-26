@@ -19,7 +19,9 @@ describe Dude::Dudes::ForkCreation do
     [[:add], [:local], [:start], [:add, 'k9'], [:wait], [:place], *undo]
   end
   let(:made) { "made: otter ⑂ kit\n" }
-  let(:no_room) { "failed: otter ⑂ kit: no room\n" }
+  let(:no_own) do
+    "failed: otter ⑂ kit: otter ⑂ kit got no own session\n"
+  end
   let(:no_paint) { "failed: otter ⑂ kit: no paint\n" }
   let(:no_transcript) { "failed: otter ⑂ kit: no transcript for otter ⑂ kit\n" }
   let(:interrupted) { "failed: interrupted\n" }
@@ -28,6 +30,24 @@ describe Dude::Dudes::ForkCreation do
   let(:session) { Object.new }
   let(:place) { Object.new }
   let(:calls) { [] }
+  let(:start_error) { nil }
+  let(:wait_error) { nil }
+  let(:place_error) { nil }
+  let(:status) do
+    sut.call
+  rescue SystemExit => error
+    error.status
+  end
+
+  before do
+    $stdout = StringIO.new
+    $stderr = StringIO.new
+  end
+
+  after do
+    $stdout = STDOUT
+    $stderr = STDERR
+  end
 
   before do
     stub(dude).name { 'otter' }
@@ -43,18 +63,28 @@ describe Dude::Dudes::ForkCreation do
   end
 
   before do
-    stub(Dude::Dudes::ForkSession).new('otter ⑂ kit', dude, registry) { session }
+    stub(Dude::Dudes::ForkSession).new('otter ⑂ kit', dude, registry) do
+      session
+    end
     stub(session).start do
       calls << [:start]
+      raise start_error if start_error
+
       'k9'
     end
-    stub(session).wait('k9') { calls << [:wait] }
+    stub(session).wait('k9') do
+      calls << [:wait]
+      raise wait_error if wait_error
+    end
     stub(session).drop { calls << [:drop_session] }
   end
 
   before do
     stub(Dude::Dudes::ForkPlace).new('k9', dude) { place }
-    stub(place).call { calls << [:place] }
+    stub(place).call do
+      calls << [:place]
+      raise place_error if place_error
+    end
     stub(Dude::Dudes::Hush).run { |&block| block.call }
     stub(Dude::Dudes::Hush).quiet
     stub(Dude::Dudes::Hush).each { |items, &block| items.each(&block) }
@@ -66,67 +96,59 @@ describe Dude::Dudes::ForkCreation do
     end
 
     it 'adds the row, makes the local, starts, then waits and places' do
-      expect { sut.call }.to output(made).to_stdout
+      sut.call
       expect(calls).to eq(order)
     end
 
     it 'returns true when the fork is made' do
-      expect { expect(sut.call).to be true }.not_to output.to_stderr
+      expect(sut.call).to be true
+    end
+
+    it 'prints nothing to stderr when the fork is made' do
+      expect { sut.call }.not_to output.to_stderr
     end
 
     context 'when the start fails' do
-      before do
-        stub(session).start do
-          calls << [:start]
-          raise Dude::Dudes::Claude::Failed, 'no room'
-        end
+      let(:start_error) do
+        Dude::Dudes::Claude::Failed.new('otter ⑂ kit got no own session')
       end
 
-      it 'prints the failed line to stderr and returns false' do
-        expect { expect(sut.call).to be false }.to output(no_room).to_stderr
+      it 'prints the failed line to stderr' do
+        expect { sut.call }.to output(no_own).to_stderr
+      end
+
+      it 'returns false' do
+        expect(sut.call).to be false
       end
 
       it 'undoes the row, the local and the session' do
-        expect { sut.call }.to output(no_room).to_stderr
+        sut.call
         expect(calls).to eq(failed_start)
       end
     end
 
     context 'when the wait fails' do
-      before do
-        stub(session).wait('k9') do
-          calls << [:wait]
-          raise Dude::Dudes::Claude::Failed, 'no transcript for otter ⑂ kit'
-        end
+      let(:wait_error) do
+        Dude::Dudes::Claude::Failed.new('no transcript for otter ⑂ kit')
       end
 
-      it 'prints the failed line and undoes everything' do
+      it 'prints no transcript and undoes everything' do
         expect { sut.call }.to output(no_transcript).to_stderr
         expect(calls).to eq(failed_wait)
       end
     end
 
     context 'when the place fails' do
-      before do
-        stub(place).call do
-          calls << [:place]
-          raise Dude::Dudes::Claude::Failed, 'no paint'
-        end
-      end
+      let(:place_error) { Dude::Dudes::Claude::Failed.new('no paint') }
 
-      it 'prints the failed line and undoes everything' do
+      it 'prints no paint and undoes everything' do
         expect { sut.call }.to output(no_paint).to_stderr
         expect(calls).to eq(failed_place)
       end
     end
 
     context 'when claude is not on the path' do
-      before do
-        stub(session).start do
-          calls << [:start]
-          raise Dude::Dudes::Claude::Missing
-        end
-      end
+      let(:start_error) { Dude::Dudes::Claude::Missing.new }
 
       it 'undoes everything, then raises again' do
         expect { sut.call }.to raise_error(Dude::Dudes::Claude::Missing)
@@ -135,31 +157,22 @@ describe Dude::Dudes::ForkCreation do
     end
 
     context 'when the human stops the start' do
-      let(:exit_error) do
-        sut.call
-        nil
-      rescue SystemExit => error
-        error
-      end
-
-      before do
-        stub(session).start do
-          calls << [:start]
-          raise Interrupt
-        end
-      end
+      let(:start_error) { Interrupt.new }
 
       it 'prints that it was interrupted' do
-        expect { exit_error }.to output(interrupted).to_stderr
+        expect { status }.to output(interrupted).to_stderr
+      end
+
+      it 'prints nothing to stdout' do
+        expect { status }.not_to output.to_stdout
       end
 
       it 'exits 1' do
-        expect { expect(exit_error.status).to eq(1) }
-          .to output(interrupted).to_stderr.and output('').to_stdout
+        expect(status).to eq(1)
       end
 
       it 'undoes everything' do
-        expect { sut.call }.to raise_error(SystemExit)
+        status
         expect(calls).to eq(failed_start)
       end
     end

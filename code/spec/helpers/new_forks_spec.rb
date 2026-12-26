@@ -14,12 +14,15 @@ describe Dude::Helpers::NewForks do
   let(:words) { nil }
 
   before do
+    $stderr = StringIO.new
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [] }
     stub(Dude::Dudes::ForkRefusal)
       .new(otter, 'otter ⑂ kit', registry, []) { refusal }
     stub(refusal).call { words }
   end
+
+  after { $stderr = STDERR }
 
   def dude(name)
     Object.new.tap { |found| stub(found).name { name } }
@@ -28,9 +31,12 @@ describe Dude::Helpers::NewForks do
   context 'when the dude is refused' do
     let(:words) { 'otter is a fork' }
 
-    it 'prints the refusal and gives the dude back' do
-      expect { expect(sut.call).to eq([otter]) }
-        .to output("failed: otter is a fork\n").to_stderr
+    it 'prints the refusal' do
+      expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
+    end
+
+    it 'gives the dude back' do
+      expect(sut.call).to eq([otter])
     end
 
     it 'makes no fork' do
@@ -70,10 +76,14 @@ describe Dude::Helpers::NewForks do
     context 'when one dude of the set is refused' do
       let(:words) { 'otter is a fork' }
 
+      before { mock(creation).call { true } }
+
+      it 'prints the refusal of the refused dude' do
+        expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
+      end
+
       it 'makes the fork of the other dude and gives back the refused one' do
-        mock(creation).call { true }
-        expect { expect(sut.call).to eq([otter]) }
-          .to output("failed: otter is a fork\n").to_stderr
+        expect(sut.call).to eq([otter])
       end
     end
 
