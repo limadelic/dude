@@ -126,7 +126,9 @@ describe Dude::Helpers::Targets do
     Dir.mktmpdir('removedtargets') do |dir|
       registry = registry_at(dir, OAK_SILOS)
       targets = described_class.new([], registry)
-      stub(targets).current { 'f1' }
+      lookup = Object.new
+      stub(lookup).id { 'f1' }
+      stub(targets).lookup { lookup }
       row = registry.roster['oak ⑂ fig']
       target = targets.send(:known, 'oak ⑂ fig', row)
       expect(target.dom).to eq('plum')

@@ -112,3 +112,27 @@ Feature: Mv gives a dude a new name
         otter ⑂ dew
         reed
       """
+
+  @roster:forkmv
+  Scenario: A live fork keeps its session when its parent gets a new name
+    * > dude wren mv moss
+    * > dude forks
+      """
+      🔴 fig
+        ~lark ⑂ dew
+        moss ⑂ fix
+        otter ⑂ dew
+      """
+
+  @roster:forkmv
+  Scenario: A live fork comes back with its parent's old name
+    * > dude wren mv moss
+    * > dude moss mv wren
+      | moss is wren now |
+    * > dude forks
+      """
+      🔴 fig
+        ~lark ⑂ dew
+        otter ⑂ dew
+        wren ⑂ fix
+      """

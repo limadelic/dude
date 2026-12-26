@@ -19,8 +19,13 @@ describe Dude::Helpers::MoveCommand do
   let(:agents) { Object.new }
   let(:live) do
     [
-      { 'name' => 'walter', 'sessionId' => 'w2', 'state' => 'idle' },
-      { 'name' => 'walter ⑂ dew', 'sessionId' => 'd1', 'state' => 'idle' }
+      {
+        'name' => 'walter', 'sessionId' => 'w2', 'state' => 'idle', 'pid' => 1
+      },
+      {
+        'name' => 'walter ⑂ dew', 'sessionId' => 'd1', 'state' => 'idle',
+        'pid' => 2
+      }
     ]
   end
   let(:silos) do

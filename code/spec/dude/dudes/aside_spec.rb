@@ -225,6 +225,7 @@ describe Dude::Dudes::Aside do
       stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
       stub(Dude::Dudes::Parked).new { parked }
       stub(parked).rename
+      stub(parked).read { {} }
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).rename
       stub(roster).mark_was

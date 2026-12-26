@@ -5,6 +5,7 @@ require_relative 'parked'
 require_relative 'roster'
 require_relative 'session_rename'
 require_relative '../loops/agents'
+require_relative '../helpers/lookup'
 
 module Dude
   module Dudes
@@ -31,8 +32,9 @@ module Dude
       end
 
       def write
+        ids = names.keys.to_h { |old| [old, id_of(old)] }
         Parked.new.rename(names, *folder_moves)
-        apply(*folder_moves)
+        apply(ids, *folder_moves)
         announce
       end
 
@@ -51,9 +53,9 @@ module Dude
         end
       end
 
-      def apply(homes, agents)
+      def apply(ids, homes, agents)
         names.each do |old, new|
-          SessionRename.new(id_of(old), new, homes, agents).call
+          SessionRename.new(ids[old], new, homes, agents).call
         end
         Roster.new.rename(names, homes)
         folder&.call
@@ -120,10 +122,10 @@ module Dude
       end
 
       def id_of(name)
-        return dude.id if name == dude.name && dude.respond_to?(:id)
-        return @rows[name]['id'] if @rows.key?(name)
+        row = @rows.fetch(name, {})
+        return row['id'] if row['removed']
 
-        @live.find { |row| row['name'] == name }['sessionId']
+        Helpers::Lookup.new(@live).id(name, row)
       end
 
       def failed(text)

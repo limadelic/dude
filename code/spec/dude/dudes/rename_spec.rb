@@ -360,7 +360,9 @@ describe Dude::Dudes::Rename do
       let(:rows) do
         super().merge('otter2' => { 'id' => 'o2', 'dom' => 'fig' })
       end
-      let(:live) { super() + [{ 'name' => 'otter2', 'sessionId' => 'o2' }] }
+      let(:live) do
+        super() + [{ 'name' => 'otter2', 'sessionId' => 'o2' }]
+      end
 
       it 'renames no sibling, only the dude and its forks' do
         sut.call

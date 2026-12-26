@@ -66,7 +66,7 @@ describe Dude::Helpers::Targets do
 
     context 'when the dude of a roster row went on in a new session' do
       let(:agent_rows) do
-        [{ 'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9' }]
+        [{ 'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9', 'pid' => 1 }]
       end
 
       it 'gives the live session id' do
@@ -101,6 +101,28 @@ describe Dude::Helpers::Targets do
           [Dude::Helpers::MoveTarget.new('heron', 'h1', 'plum')]
         )
         expect(calls).to eq([[:rows], [:assignment, []], [:dom_of, 'heron']])
+      end
+    end
+
+    context 'when the roster row of a fork has no id' do
+      let(:roster) do
+        {
+          'wren' => { 'id' => 'w1', 'dom' => 'fig' },
+          'wren ⑂ tern' => { 'parent' => 'wren', 'fork' => 'tern' }
+        }
+      end
+      let(:names) { ['wren ⑂ tern'] }
+      let(:parked) { Object.new }
+
+      before do
+        stub(Dude::Dudes::Parked).new { parked }
+        stub(parked).read { { 'wren ⑂ tern' => { 'id' => 't1' } } }
+      end
+
+      it 'gives the id from the parked store' do
+        expect(sut.call).to eq(
+          [Dude::Helpers::MoveTarget.new('wren ⑂ tern', 't1', 'fig')]
+        )
       end
     end
 
@@ -160,6 +182,51 @@ describe Dude::Helpers::Targets do
         expect { sut.call }.to raise_error(
           SystemExit, 'failed: more than one dude named wren'
         )
+      end
+    end
+
+    context 'when two live rows have the name of a roster row' do
+      let(:roster) { { 'wren' => { 'id' => 'w9', 'dom' => 'fig' } } }
+      let(:agent_rows) do
+        [
+          { 'name' => 'wren', 'id' => 'w2', 'sessionId' => 'w8', 'pid' => 1 },
+          { 'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9', 'pid' => 2 }
+        ]
+      end
+
+      it 'gives the live session of the roster id' do
+        expect(sut.send(:target, 'wren').id).to eq 'w9'
+      end
+    end
+
+    context 'when a dead row has the name of a roster row' do
+      let(:agent_rows) do
+        [{ 'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9' }]
+      end
+
+      it 'gives the roster id' do
+        expect(sut.send(:target, 'wren').id).to eq 'w1'
+      end
+    end
+
+    context 'when the dude went on after /clear' do
+      let(:agent_rows) do
+        [{ 'name' => 'wren', 'id' => 'w5', 'sessionId' => 'w5', 'pid' => 7 }]
+      end
+
+      it 'takes the new id of the live row' do
+        expect(sut.send(:target, 'wren').id).to eq 'w5'
+      end
+    end
+
+    context 'when a fork with no id in its roster row is live' do
+      let(:roster) { { 'wren ⑂ tern' => { 'fork' => 'tern' } } }
+      let(:agent_rows) do
+        [{ 'name' => 'wren ⑂ tern', 'sessionId' => 'k9', 'pid' => 3 }]
+      end
+
+      it 'gives the live session id' do
+        expect(sut.send(:target, 'wren ⑂ tern').id).to eq 'k9'
       end
     end
 

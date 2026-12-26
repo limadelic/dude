@@ -1,0 +1,39 @@
+#!/usr/bin/env ruby
+require 'json'
+require 'fileutils'
+
+home = ENV.fetch('HOME')
+sessions = File.join(home, '.claude', 'sessions')
+if ARGV.include?('--bg')
+  args = ARGV - ['--bg']
+  sid = args[args.index('--resume') + 1] if args.include?('--resume')
+  sid ||= '6a7b8c9d-0000-4000-8000-000000000001'
+  path = File.join(sessions, "#{sid}.json")
+  name = args[args.index('--name') + 1] if args.include?('--name')
+  name ||= JSON.parse(File.read(path))['name'] if File.exist?(path)
+  id = sid[0, 8]
+  job = File.join(home, '.claude', 'jobs', id)
+  FileUtils.mkdir_p(job)
+  state = { name:, sessionId: sid, state: 'working', respawnFlags: [] }
+  File.write(File.join(job, 'state.json'), JSON.generate(state))
+  FileUtils.mkdir_p(sessions)
+  row = { name:, sessionId: sid, state: 'idle', pid: Process.pid, id: }
+  File.write(path, JSON.generate(row))
+  puts "backgrounded · #{id} · #{name}"
+  exit
+end
+if ARGV.first == 'stop'
+  Dir.glob(File.join(sessions, '*.json')).each do |file|
+    row = JSON.parse(File.read(file))
+    next unless row['id'] == ARGV[1]
+
+    row.delete('pid')
+    row['state'] = 'stopped'
+    File.write(file, JSON.generate(row))
+  end
+  exit
+end
+rows = Dir.glob(File.join(sessions, '*.json')).map do |file|
+  JSON.parse(File.read(file, encoding: 'UTF-8'))
+end
+puts JSON.generate(rows)

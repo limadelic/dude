@@ -5,6 +5,7 @@ require_relative '../dudes/aside'
 require_relative '../dudes/parentage'
 require_relative '../dudes/parked'
 require_relative '../refusal'
+require_relative 'lookup'
 require_relative 'move_target'
 require_relative 'selection'
 
@@ -43,7 +44,7 @@ module Dude
 
       def known(name, row)
         dom = @registry.parentage.dom(name)
-        MoveTarget.new(name, current(name, row['id']), dom)
+        MoveTarget.new(name, lookup.id(name, row), dom)
       end
 
       def live_of(name)
@@ -59,19 +60,14 @@ module Dude
         raise Refusal, "more than one dude named #{name}" if running > 1
       end
 
-      def current(name, id)
-        live = agents.find do |agent|
-          agent['name'] == name && agent['state'] != 'stopped'
-        end
-        live ? live['sessionId'] || id : id
-      end
-
       def parked(name)
         row = Dude::Dudes::Parked.new.read.fetch(name)
         MoveTarget.new(name, row['id'], nil)
       end
 
       def agents = @agents ||= Dude::Loops::Agents.new.rows('--all')
+
+      def lookup = @lookup ||= Lookup.new(agents)
 
       def assignment
         @assignment ||= Dude::Dom::Assignment.new(
