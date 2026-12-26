@@ -2,7 +2,7 @@ require_relative '../../spec_helper'
 require 'dude/display/bar'
 require 'tmpdir'
 require_relative '../../examples/shared'
-require_relative '../../helpers/fresh_usage_cache'
+require_relative '../../examples/fresh_usage_cache'
 
 describe Dude::Display::Bar do
   around do |example|

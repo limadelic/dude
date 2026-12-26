@@ -18,7 +18,7 @@ require_relative '../../../lib/dude/helpers/notes/gig_command'
 require_relative '../../../lib/dude/helpers/notes/plan_command'
 require_relative '../../../lib/dude/helpers/notes/section_command'
 require_relative '../../../lib/dude/helpers/entry/minion_sentence'
-require_relative '../usage_examples'
+require_relative '../../examples/usage_examples'
 
 ROUTES = {
   'on' => Dude::Helpers::Power::OnCommand,

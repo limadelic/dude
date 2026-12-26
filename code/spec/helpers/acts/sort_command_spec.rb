@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/acts/sort_command'
-require_relative '../usage_examples'
+require_relative '../../examples/usage_examples'
 
 describe Dude::Helpers::Acts::SortCommand do
   include RR::DSL

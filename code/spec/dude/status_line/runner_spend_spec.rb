@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/runner'
-require_relative '../../helpers/fresh_usage_cache'
+require_relative '../../examples/fresh_usage_cache'
 
 describe 'Runner spend_section integration' do
   include RR::DSL

@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/restore_command'
-require_relative '../usage_examples'
+require_relative '../../examples/usage_examples'
 
 describe Dude::Helpers::Power::RestoreCommand do
   include RR::DSL

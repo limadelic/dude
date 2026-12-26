@@ -1,7 +1,7 @@
 require 'tmpdir'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/bands/week_band'
-require_relative '../../helpers/fresh_usage_cache'
+require_relative '../../examples/fresh_usage_cache'
 require_relative '../../../lib/dude/transcript/usage_cache_store'
 require_relative '../../../lib/dude/transcript/usage_cache'
 require_relative '../../../lib/dude/transcript/dude_registry'
