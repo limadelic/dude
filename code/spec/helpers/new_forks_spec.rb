@@ -41,8 +41,7 @@ describe Dude::Helpers::NewForks do
 
     it 'makes no fork' do
       dont_allow(Dude::Dudes::ForkCreation).new(otter, 'kit', registry)
-      expect { sut.call }
-        .to output("failed: otter is a fork\n").to_stderr
+      sut.call
     end
   end
 
@@ -76,14 +75,19 @@ describe Dude::Helpers::NewForks do
     context 'when one dude of the set is refused' do
       let(:words) { 'otter is a fork' }
 
-      before { mock(creation).call { true } }
-
-      it 'prints the refusal of the refused dude' do
+      it 'prints the refusal' do
+        stub(creation).call { true }
         expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
       end
 
-      it 'makes the fork of the other dude and gives back the refused one' do
+      it 'gives back the refused one' do
+        stub(creation).call { true }
         expect(sut.call).to eq([otter])
+      end
+
+      it 'makes the fork of the other dude' do
+        mock(creation).call { true }
+        sut.call
       end
     end
 

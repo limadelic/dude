@@ -132,8 +132,12 @@ describe Dude::Dudes::ForkCreation do
         Dude::Dudes::Claude::Failed.new('no transcript for otter ⑂ kit')
       end
 
-      it 'prints no transcript and undoes everything' do
+      it 'prints no transcript' do
         expect { sut.call }.to output(no_transcript).to_stderr
+      end
+
+      it 'undoes everything' do
+        sut.call
         expect(calls).to eq(failed_wait)
       end
     end
@@ -141,8 +145,12 @@ describe Dude::Dudes::ForkCreation do
     context 'when the place fails' do
       let(:place_error) { Dude::Dudes::Claude::Failed.new('no paint') }
 
-      it 'prints no paint and undoes everything' do
+      it 'prints no paint' do
         expect { sut.call }.to output(no_paint).to_stderr
+      end
+
+      it 'undoes everything' do
+        sut.call
         expect(calls).to eq(failed_place)
       end
     end
@@ -150,8 +158,17 @@ describe Dude::Dudes::ForkCreation do
     context 'when claude is not on the path' do
       let(:start_error) { Dude::Dudes::Claude::Missing.new }
 
-      it 'undoes everything, then raises again' do
+      before do
+        sut.call
+      rescue Dude::Dudes::Claude::Missing
+        nil
+      end
+
+      it 'raises Claude::Missing' do
         expect { sut.call }.to raise_error(Dude::Dudes::Claude::Missing)
+      end
+
+      it 'undoes everything' do
         expect(calls).to eq(failed_start)
       end
     end
