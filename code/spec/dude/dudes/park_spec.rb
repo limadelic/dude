@@ -101,6 +101,28 @@ describe Dude::Dudes::Park do
     end
   end
 
+  context 'when the respawn flags have the name as one token' do
+    let(:found) { state_path }
+    let(:respawn) { ['--name=robin', '--add-dir', cwd, '--model', 'opus'] }
+
+    it 'saves the flags without the name' do
+      sut.call
+      expect(parked.read.dig('robin', 'flags'))
+        .to eq(['--add-dir', cwd, '--model', 'opus'])
+    end
+  end
+
+  context 'when the name is a flag that only starts like it' do
+    let(:found) { state_path }
+    let(:respawn) { ['--names=x', '--name', 'robin', '--model', 'opus'] }
+
+    it 'keeps the other flag and saves the flags without the name' do
+      sut.call
+      expect(parked.read.dig('robin', 'flags'))
+        .to eq(['--names=x', '--model', 'opus'])
+    end
+  end
+
   context 'when the job is found by its resume session id' do
     let(:resumed) { state_path }
 

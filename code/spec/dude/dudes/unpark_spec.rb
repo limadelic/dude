@@ -225,4 +225,75 @@ describe Dude::Dudes::Unpark do
       expect(sut.call).to be_nil
     end
   end
+
+  context 'when the dude has no row and no registry is given' do
+    let(:rows) { {} }
+    let(:sut) { described_class.new('robin', parked) }
+
+    it 'reads no roster' do
+      dont_allow(Dude::Dudes::ResumeFlags).default_registry
+      expect(sut.call).to be_nil
+    end
+  end
+
+  context 'when the saved flags have the name as one token' do
+    let(:rows) do
+      {
+        'robin' => {
+          'id' => session, 'cwd' => cwd,
+          'flags' => ['--name=robin', '--model', 'opus']
+        }
+      }
+    end
+
+    it 'resumes with the name once' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session,
+        '--name=robin', '--model', 'opus', chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the saved flags have the settings as one token' do
+    let(:known) { { 'robin' => { 'home' => home } } }
+    let(:rows) do
+      {
+        'robin' => {
+          'id' => session, 'cwd' => cwd,
+          'flags' => ["--settings=#{settings}", '--model', 'opus']
+        }
+      }
+    end
+
+    it 'resumes with the settings once, unchanged' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        "--settings=#{settings}", '--model', 'opus', chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the home has both files on disk' do
+    let(:known) { { 'robin' => { 'home' => home } } }
+    let(:disk) { ["#{home}/CLAUDE.md", "#{home}/CLAUDE.local.md"] }
+    let(:both) do
+      hooks = %w[CLAUDE.md CLAUDE.local.md].map do |file|
+        {
+          'type' => 'command',
+          'command' => "#{Dude::Bin.path} home_file #{home}/#{file}"
+        }
+      end
+      JSON.generate('hooks' => { 'SessionStart' => [{ 'hooks' => hooks }] })
+    end
+
+    it 'resumes with the settings that hold both hooks' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--settings', both, chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+  end
 end

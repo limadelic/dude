@@ -37,7 +37,9 @@ describe 'a move and a rename keep what they hold' do
     mock(Open3).capture2e(
       unset, 'claude', '--bg', '--name', 'wren', '--resume', 'o1', chdir: @home
     ) { ["backgrounded · 1a2b3c4d · wren\n", status] }
-    Dude::Dudes::Unpark.new('wren', Dude::Dudes::Parked.new(path)).call
+    registry = Object.new.tap { |roster| stub(roster).known_rows { {} } }
+    parked = Dude::Dudes::Parked.new(path)
+    Dude::Dudes::Unpark.new('wren', parked, nil, registry).call
   end
 
   def transcript

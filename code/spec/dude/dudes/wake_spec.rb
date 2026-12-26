@@ -339,4 +339,35 @@ describe Dude::Dudes::Wake do
         .to raise_error(Dude::Dudes::Claude::Failed, 'no room ⑂🦦')
     end
   end
+
+  context 'when the session is live and no registry is given' do
+    let(:live) { [row] }
+    let(:sut) { described_class.new(name, session, folder, parked) }
+
+    it 'reads no roster' do
+      dont_allow(Dude::Dudes::ResumeFlags).default_registry
+      expect(sut.call).to be false
+    end
+  end
+
+  context 'when the home has both files on disk' do
+    let(:disk) { ["#{home}/CLAUDE.md", "#{home}/CLAUDE.local.md"] }
+    let(:both) do
+      hooks = %w[CLAUDE.md CLAUDE.local.md].map do |file|
+        {
+          'type' => 'command',
+          'command' => "#{Dude::Bin.path} home_file #{home}/#{file}"
+        }
+      end
+      JSON.generate('hooks' => { 'SessionStart' => [{ 'hooks' => hooks }] })
+    end
+
+    it 'resumes with the settings that hold both hooks' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--settings', both, chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
 end

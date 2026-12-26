@@ -93,11 +93,14 @@ module Dude
       end
 
       def without_name(flags)
-        at = flags.index('--name')
+        at = flags.index { |word| name?(word) }
         return flags unless at
 
-        flags.reject.with_index { |_, i| (at..at + 1).cover?(i) }
+        size = flags[at] == '--name' ? 2 : 1
+        flags.reject.with_index { |_, i| (at...at + size).cover?(i) }
       end
+
+      def name?(word) = word == '--name' || word.start_with?('--name=')
     end
   end
 end

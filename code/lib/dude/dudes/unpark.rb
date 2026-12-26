@@ -7,8 +7,7 @@ require_relative 'transcript_file'
 module Dude
   module Dudes
     class Unpark
-      def initialize(name, parked = Parked.new, folder = nil,
-        registry = ResumeFlags.default_registry)
+      def initialize(name, parked = Parked.new, folder = nil, registry = nil)
         @name = name
         @parked = parked
         @folder = folder
@@ -33,17 +32,25 @@ module Dude
         )
       end
 
+      def registry = @registry ||= ResumeFlags.default_registry
+
       def name(row)
-        return [] if row.fetch('flags', []).include?('--name')
+        return [] if flag?(row, '--name')
 
         ['--name', @name]
       end
 
       def flags(row)
         saved = row.fetch('flags', [])
-        return saved if saved.include?('--settings')
+        return saved if flag?(row, '--settings')
 
-        saved + ResumeFlags.settings(@name, @registry)
+        saved + ResumeFlags.settings(@name, registry)
+      end
+
+      def flag?(row, flag)
+        row.fetch('flags', []).any? do |word|
+          word == flag || word.start_with?("#{flag}=")
+        end
       end
 
       def check_transcript(id)

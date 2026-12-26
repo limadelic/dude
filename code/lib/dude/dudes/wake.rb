@@ -11,8 +11,7 @@ require_relative '../loops/agents'
 module Dude
   module Dudes
     class Wake
-      def initialize(name, session, folder, parked = Parked.new,
-        registry = ResumeFlags.default_registry)
+      def initialize(name, session, folder, parked = Parked.new, registry = nil)
         @name = name
         @session = session
         @folder = folder
@@ -67,7 +66,7 @@ module Dude
         check_transcript
         JobId.launch(
           '--bg', '--name', @name, '--resume', @session,
-          *ResumeFlags.settings(@name, @registry), chdir: folder
+          *ResumeFlags.settings(@name, registry), chdir: folder
         )
       end
 
@@ -78,6 +77,8 @@ module Dude
       end
 
       def agents = Loops::Agents.new
+
+      def registry = @registry ||= ResumeFlags.default_registry
     end
   end
 end
