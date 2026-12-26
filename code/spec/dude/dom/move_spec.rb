@@ -122,6 +122,19 @@ describe Dude::Dom::Move do
         sut.call
       end
     end
+
+    context 'when the dom is a fork and there is no dir' do
+      let(:dom) { 'fig ⑂ feat' }
+      let(:label) { "#{home}/dom/fig ⑂ feat" }
+      let(:target) { "#{claude}/projects/-fixture-home-dom-fig ⑂ feat" }
+
+      before { dirs.delete(source_dir) }
+
+      it 'moves no dir' do
+        dont_allow(FileUtils).mv(source_dir, "#{target}/#{id}")
+        sut.call
+      end
+    end
   end
 
   describe 'a fork already moved' do

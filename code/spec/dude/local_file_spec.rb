@@ -86,6 +86,7 @@ describe Dude::LocalFile do
     Dir.mktmpdir do |dir|
       stub_local(dir)
       expect { sut.run([]) }.to output("# Local\n").to_stdout
+      expect(File.read(File.join(dir, 'CLAUDE.local.md'))).to eq("# Local\n")
     end
   end
 

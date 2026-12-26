@@ -55,12 +55,34 @@ describe Dude::YoloShell do
     expect(argv_for(env)).to eq direct
   end
 
+  it 'starts claude directly when SHELL is not executable' do
+    File.write('zsh', '')
+    Dir.mkdir('bin')
+    fake('bin/zsh')
+    bin = File.expand_path('bin')
+    env = { 'SHELL' => File.expand_path('zsh'), 'PATH' => bin }
+    expect(argv_for(env)).to eq direct
+  end
+
+  it 'starts claude directly when zsh on PATH is not executable' do
+    fake('zsh')
+    Dir.mkdir('bin')
+    File.write('bin/zsh', '')
+    bin = File.expand_path('bin')
+    env = { 'SHELL' => File.expand_path('zsh'), 'PATH' => bin }
+    expect(argv_for(env)).to eq direct
+  end
+
   it 'starts claude directly when SHELL is empty' do
     expect(argv_for({ 'SHELL' => '', 'PATH' => Dir.pwd })).to eq direct
   end
 
   it 'starts claude directly when SHELL is not set' do
     expect(argv_for({ 'PATH' => Dir.pwd })).to eq direct
+  end
+
+  it 'starts claude directly when PATH is not set' do
+    expect(argv_for({ 'SHELL' => fake('zsh') })).to eq direct
   end
 
   it 'starts claude directly when zsh is not in PATH' do

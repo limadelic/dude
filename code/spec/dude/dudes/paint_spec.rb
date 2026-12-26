@@ -1,3 +1,6 @@
+require 'fileutils'
+require 'json'
+require 'tmpdir'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/paint'
 
@@ -72,6 +75,55 @@ describe Dude::Dudes::Paint do
         expect(sut.call).to be(false)
         expect(calls).to eq([])
       end
+    end
+  end
+end
+
+describe Dude::Dudes::Paint, 'with the real Reader' do
+  include RR::DSL
+
+  around { |ex| Dir.mktmpdir { |dir| @home = dir; ex.run } }
+  let(:home) { @home }
+  let(:sut) { described_class.new('sid-1', 'green') }
+
+  before { stub(Dir).home { home } }
+
+  def write(name, state, created)
+    dir = "#{home}/.claude/jobs/#{name}"
+    FileUtils.mkdir_p(dir)
+    File.write(
+      "#{dir}/state.json",
+      JSON.generate(
+        'name' => name, 'state' => state, 'createdAt' => created,
+        'sessionId' => 'sid-1'
+      )
+    )
+    dir
+  end
+
+  def color(dir)
+    JSON.parse(File.read("#{dir}/state.json"))['color']
+  end
+
+  context 'when the old job is the newest' do
+    let!(:live) { write('fan', 'working', '2026-12-01') }
+    let!(:old) { write('owl', 'stopped', '2026-12-09') }
+
+    it 'paints only the live job of that session' do
+      expect(sut.call).to be(true)
+      expect(color(live)).to eq('green')
+      expect(color(old)).to be_nil
+    end
+  end
+
+  context 'when the old job is the oldest' do
+    let!(:live) { write('fan', 'working', '2026-12-09') }
+    let!(:old) { write('owl', 'stopped', '2026-12-01') }
+
+    it 'paints only the live job of that session' do
+      expect(sut.call).to be(true)
+      expect(color(live)).to eq('green')
+      expect(color(old)).to be_nil
     end
   end
 end

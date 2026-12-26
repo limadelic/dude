@@ -80,6 +80,32 @@ describe Dude::Dudes::Revive do
     end
   end
 
+  context 'when the parked row has a scratch folder that comes back' do
+    let(:rows) { { 'robin' => { 'id' => job, 'job' => '5e6f7a8b' } } }
+    let(:home) { @home }
+    let(:off) { File.join(home, '.claude', 'dude', 'off', '5e6f7a8b') }
+    let(:note) { File.join(home, '.claude', 'jobs', job, 'tmp', 'note') }
+
+    around do |example|
+      Dir.mktmpdir('revive') do |dir|
+        @home = dir
+        FileUtils.mkdir_p(off)
+        File.write(File.join(off, 'note'), 'x')
+        FileUtils.mkdir_p(File.join(home, '.claude', 'jobs', job))
+        File.write(File.join(home, '.claude', 'jobs', job, 'state.json'), '{}')
+        example.run
+      end
+    end
+
+    before { stub(Dir).home { home } }
+
+    it 'moves the scratch folder into the new job, the off folder is gone' do
+      expect(sut.call).to eq({})
+      expect(File.directory?(off)).to be(false)
+      expect(File.read(note)).to eq('x')
+    end
+  end
+
   context 'when the job of the parked row has no state file' do
     let(:rows) { { 'robin' => { 'id' => job, 'color' => 'green' } } }
 

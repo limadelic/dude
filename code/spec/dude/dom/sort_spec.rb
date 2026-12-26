@@ -140,6 +140,31 @@ describe Dude::Dom::Sort do
     end
   end
 
+  describe 'row in a subfolder' do
+    let(:doms) { { dom => { 'label' => label, 'path' => label } } }
+    let(:owner) { Object.new }
+    let(:file) { Object.new }
+    let(:mover) { Object.new }
+    let(:placed) { [] }
+
+    before do
+      stub(registry).parentage { owner }
+      stub(owner).dom { dom }
+      stub(Dude::Dudes::TranscriptFile).new { file }
+      stub(file).exist? { true }
+      stub(Dude::Dom::Move).new do |_, _, **opts|
+        placed << opts[:place] && mover
+      end
+      stub(mover).call
+      job('sub', name: 'zoo.s', cwd: "#{label}/sub")
+    end
+
+    it 'keeps the row in its subfolder' do
+      sut.call
+      expect(placed).to eq(["#{label}/sub"])
+    end
+  end
+
   describe 'don' do
     let(:store) { Object.new }
 

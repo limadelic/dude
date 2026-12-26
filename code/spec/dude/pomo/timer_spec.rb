@@ -66,6 +66,11 @@ describe Dude::Pomo::Timer do
     expect(Process.kill(0, File.read(lock).to_i)).to eq(1)
   end
 
+  it 'detaches the timer it starts' do
+    expect(Process).to receive(:detach).and_call_original
+    expect { sut.on }.to output(/started/).to_stdout
+  end
+
   it 'says already running when the lock holds a live timer.sh' do
     pid = stand_in_pid
     File.write(lock, "#{pid}\n")

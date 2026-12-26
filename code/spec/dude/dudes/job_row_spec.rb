@@ -36,6 +36,12 @@ describe Dude::Dudes::JobRow do
       expect(described_class.find(rows, '7f1a2b30-3009', 'fig')).to be_nil
     end
 
+    it 'finds the job id of a live job that has no session' do
+      unset = [{ 'id' => '7f1a2b33', 'name' => 'wren', 'sessionId' => nil }]
+      expect(described_class.find(unset, '7f1a2b33-3001', 'wren'))
+        .to eq(unset[0])
+    end
+
     it 'finds nothing when neither the session nor the job id is there' do
       expect(described_class.find(rows, '1a2b3c4d-0', 'wren')).to be_nil
     end
