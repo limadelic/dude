@@ -1,5 +1,6 @@
 require_relative '../local/resolver'
 require_relative '../local/session'
+require_relative '../dudes/parentage'
 
 module Dude
   module Helpers
@@ -12,7 +13,7 @@ module Dude
 
       def row? = @registry.roster[name]
 
-      def dom = @registry.roster.dig(name, 'dom')
+      def dom = Dude::Dudes::Parentage.new(@registry.roster).dom(name)
 
       def path = row? && Dude::Local::Resolver.path_of(name)
     end

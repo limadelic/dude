@@ -1,6 +1,7 @@
 require_relative '../dom/move'
 require_relative '../dudes/rename'
 require_relative '../dudes/aside'
+require_relative '../dudes/parentage'
 require_relative '../refusal'
 
 module Dude
@@ -26,12 +27,12 @@ module Dude
       end
 
       def forks(dude)
-        @registry.roster.filter_map do |name, row|
-          next unless row['parent'] == dude.name && row['dom'] == dude.dom
-          next if row['removed']
-
-          MoveTarget.new(name, row['id'], row['dom'])
-        end
+        roster = @registry.roster
+        owner = Dude::Dudes::Parentage.new(roster)
+        roster.keys
+          .select { |name| owner.parent(name) == dude.name }
+          .select { |name| owner.dom(name) == dude.dom }
+          .map { |name| MoveTarget.new(name, roster[name]['id'], dude.dom) }
       end
 
       private

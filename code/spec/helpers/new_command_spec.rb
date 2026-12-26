@@ -121,6 +121,28 @@ describe Dude::Helpers::NewCommand do
     end
   end
 
+  context 'when the caller is a fork with no dom' do
+    let(:words) { %w[new robin] }
+    let(:session) { Object.new }
+    let(:roster) do
+      {
+        'wren' => { 'dom' => 'fig', 'type' => 'solo' },
+        'wren ⑂ tern' => { 'id' => 't1', 'parent' => 'wren', 'fork' => 'tern' }
+      }
+    end
+
+    before do
+      stub(registry).roster { roster }
+      stub(Dude::Local::Session).current { session }
+      stub(session).name { 'wren ⑂ tern' }
+    end
+
+    it 'makes the solo of the dom of the parent' do
+      mock(creation).call
+      sut.call
+    end
+  end
+
   context 'when a dom is made with its emoji' do
     let(:words) { %w[new dom zulu 🦓] }
     let(:zulu) { Object.new }

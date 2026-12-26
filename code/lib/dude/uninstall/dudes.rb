@@ -1,4 +1,5 @@
 require 'fileutils'
+require_relative '../dudes/parentage'
 require_relative '../homes'
 require_relative 'dom_links'
 require_relative 'git_check'
@@ -50,6 +51,7 @@ module Dude
       def live = @live ||= self.class.live
 
       def sort(rows)
+        @parentage = Dude::Dudes::Parentage.new(rows)
         gone = {}
         rows.each { |name, row| sort_one(name, row, gone) }
         gone
@@ -93,8 +95,10 @@ module Dude
         return 'a link, not a folder' if File.symlink?(home)
         return 'not a folder' unless File.directory?(home)
 
-        'has your own text' unless OwnText.new(home, name, row['dom']).dude?
+        'has your own text' unless own?(name, home)
       end
+
+      def own?(name, home) = OwnText.new(home, name, @parentage.dom(name)).dude?
 
       def state_reason(name, row, home)
         return 'claude agents cannot run' unless live

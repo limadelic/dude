@@ -51,6 +51,38 @@ describe Dude::Uninstall::Dudes do
     expect(File.exist?(File.join(@home, 'dude/roster.json'))).to be false
   end
 
+  def fig_home(name)
+    path = File.join(@home, 'dudes', name)
+    FileUtils.mkdir_p(path)
+    Dude::Dudes::Home.files(name, 'fig').each { File.write(File.join(path, _1), _2) }
+    path
+  end
+
+  it 'moves a fork with no dom home of its parent dom' do
+    path = fig_home('wren ⑂ tern')
+    roster(
+      'wren' => { 'dom' => 'fig', 'home' => fig_home('wren') },
+      'wren ⑂ tern' => { 'parent' => 'wren', 'fork' => 'tern', 'home' => path }
+    )
+    expect(run_dudes).to eq []
+    claude = File.join(@folder, 'dudes/wren ⑂ tern/CLAUDE.md')
+    expect(File.exist?(claude)).to be true
+  end
+
+  it 'keeps a fork home with user lines and the dude text of its dom' do
+    path = File.join(@home, 'dudes', 'wren ⑂ tern')
+    FileUtils.mkdir_p(path)
+    Dude::Dudes::Home.files('wren ⑂ tern', 'fig').each { File.write(File.join(path, _1), _2) }
+    File.write(File.join(path, 'CLAUDE.local.md'), "# wren ⑂ tern\nmine\n")
+    roster(
+      'wren' => { 'dom' => 'fig' },
+      'wren ⑂ tern' => { 'parent' => 'wren', 'fork' => 'tern', 'home' => path }
+    )
+    expect(run_dudes).to include("#{path} (has your own text)")
+    local = File.join(path, 'CLAUDE.local.md')
+    expect(File.read(local)).to eq "# wren ⑂ tern\nmine\n"
+  end
+
   it 'keeps a dude home with the user files in it and names it' do
     path = home('ann')
     File.write(File.join(path, 'notes.txt'), 'mine')

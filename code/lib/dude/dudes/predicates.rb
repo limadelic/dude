@@ -4,10 +4,10 @@ require_relative 'parentage'
 module Dude
   module Dudes
     class Predicates
-      def initialize(roster, dons)
+      def initialize(roster, dons, parentage)
         @roster = roster
         @dons = dons
-        @parentage = Parentage.new(roster)
+        @parentage = parentage
       end
 
       def call(type: nil, forks: false, dom: nil, dudes: [], globs: [],

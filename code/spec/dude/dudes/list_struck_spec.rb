@@ -18,7 +18,7 @@ describe Dude::Dudes::List do
   def list_for(dir, silos, doms)
     path = File.join(dir, 'roster.json')
     File.write(path, JSON.generate('silos' => silos, 'doms' => doms))
-    registry = Dude::Transcript::DudeRegistry.new(path)
+    registry = Dude::Transcript::DudeRegistry.new(path).tap(&:load)
     store = Dude::Dom::Store.new(registry)
     described_class.new(agents, store, registry, jobs).call
   end

@@ -2,6 +2,7 @@ require_relative '../dom/retirement'
 require_relative '../sentence'
 require_relative '../dudes/aside'
 require_relative '../dudes/park'
+require_relative '../dudes/parentage'
 require_relative '../dudes/roster'
 require_relative '../dudes/start_folder'
 require_relative 'attempt'
@@ -60,8 +61,10 @@ module Dude
       end
 
       def launch_targets(targets, registry)
-        targets.map do |name, id, row|
-          [name, id, Dude::Dudes::StartFolder.of(name, row['dom'], registry)]
+        parentage = Dude::Dudes::Parentage.new(registry.roster)
+        targets.map do |name, id, _row|
+          dom = parentage.dom(name)
+          [name, id, Dude::Dudes::StartFolder.of(name, dom, registry)]
         end
       end
 

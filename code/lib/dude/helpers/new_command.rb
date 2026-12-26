@@ -78,7 +78,9 @@ module Dude
 
       def targets = Targets.new(@words, @registry).call
 
-      def parentage = @parentage ||= Dude::Dudes::Parentage.new(@registry.roster)
+      def parentage
+        @parentage ||= Dude::Dudes::Parentage.new(@registry.roster)
+      end
 
       def fork(dude)
         return refuse(dude) if parentage.fork?(dude.name)

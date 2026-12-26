@@ -4,7 +4,9 @@ require_relative '../../../lib/dude/dudes/keep'
 require_relative '../../../lib/dude/dudes/predicates'
 
 describe Dude::Dudes::Predicates do
-  let(:sut) { described_class.new(roster, Dude::Dudes::Dons.new(Object.new)) }
+  let(:parentage) { Dude::Dudes::Parentage.new(roster) }
+  let(:dons) { Dude::Dudes::Dons.new(Object.new, Dude::Dudes::Parked.new, parentage) }
+  let(:sut) { described_class.new(roster, dons, parentage) }
   let(:roster) do
     {
       'pine.kent' => { 'dom' => 'pine', 'type' => 'idol' },

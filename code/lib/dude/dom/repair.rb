@@ -1,3 +1,4 @@
+require_relative '../dudes/parentage'
 require_relative '../dudes/transcript_file'
 require_relative '../job/reader'
 require_relative 'move'
@@ -19,8 +20,9 @@ module Dude
       private
 
       def jobs
+        owner = Dudes::Parentage.new(@registry.roster)
         Job::Reader.new.call.select do |job|
-          @registry.roster.dig(job[:name], 'dom') == @dom &&
+          owner.dom(job[:name]) == @dom &&
             Dudes::TranscriptFile.new(job[:sessionId]).exist?
         end
       end

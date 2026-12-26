@@ -4,7 +4,9 @@ require_relative '../../../lib/dude/dudes/dons'
 describe Dude::Dudes::Dons do
   include RR::DSL
 
-  let(:sut) { described_class.new(Object.new, parked) }
+  let(:sut) do
+    described_class.new(Object.new, parked, Dude::Dudes::Parentage.new(roster))
+  end
   let(:parked) { Object.new }
   let(:parked_rows) { {} }
 

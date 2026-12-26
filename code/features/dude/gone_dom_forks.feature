@@ -20,3 +20,49 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
       fig
         fig.finch ⑂ egret
       """
+
+  Scenario: A fork with no dom of its own goes and comes back with its parent
+    * > dude dom plum rm
+    * > dude ls
+      """
+      ash
+        ash.heron
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+        fig.lark
+      ~plum
+        ~plum.finch
+        ~plum.wren
+      """
+    * > dude dom plum -rm
+    * > dude ls
+      """
+      ash
+        ash.heron
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+        plum.wren
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+        fig.lark
+      """
+
+  @roster:forkdom
+  Scenario: A fork with a dom of its own stays when the dom of its parent goes
+    * > dude dom plum rm
+    * > dude ls
+      """
+      ash
+        ash.heron
+        plum.finch ⑂ kite
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+        fig.lark
+      ~plum
+        ~plum.finch
+        ~plum.wren
+      """

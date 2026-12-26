@@ -60,11 +60,16 @@ describe Dude::Helpers::MoveCommand do
       expect(calls).to include([:move, 'reed', 'plum'], [:move, 'crow', 'plum'])
     end
 
-    it 'leaves a removed fork and prints no line for it' do
+    it 'moves a removed fork with its parent too' do
       roster['crow']['removed'] = true
-      expect { sut.call }
-        .to output("moved reed: dom/fig🔴 → dom/plum🎳\n").to_stdout
-      expect(calls).not_to include([:move, 'crow', 'plum'])
+      expect { sut.call }.to output(/moved crow/).to_stdout
+      expect(calls).to include([:move, 'crow', 'plum'])
+    end
+
+    it 'moves a fork with no dom with its parent' do
+      roster['tern'] = { 'id' => 't1', 'parent' => 'reed', 'fork' => 'tern' }
+      expect { sut.call }.to output(/moved tern/).to_stdout
+      expect(calls).to include([:move, 'tern', 'plum'])
     end
 
     it 'leaves a fork that is in another dom' do

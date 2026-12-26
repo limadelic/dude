@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../dudes/parentage'
 
 module Dude
   module Transcript
@@ -93,16 +94,17 @@ module Dude
       end
 
       def views(dudes)
-        gone, kept = dudes.partition { |_, row| gone?(row) }
+        owner = Dudes::Parentage.new(dudes)
+        gone, kept = dudes.partition { |name, row| gone?(row, owner.dom(name)) }
         [kept.to_h, gone.to_h]
       end
 
-      def gone?(row)
-        row['removed'] || dom_gone?(row)
+      def gone?(row, dom)
+        row['removed'] || dom_gone?(dom)
       end
 
-      def dom_gone?(row)
-        @all_doms.dig(row['dom'], 'removed')
+      def dom_gone?(dom)
+        @all_doms.dig(dom, 'removed')
       end
     end
   end

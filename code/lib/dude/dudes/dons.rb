@@ -8,9 +8,10 @@ module Dude
     class Dons
       INDENT = '  '
 
-      def initialize(registry, parked = Parked.new)
+      def initialize(registry, parked, parentage)
         @registry = registry
         @parked = parked
+        @parentage = parentage
       end
 
       def don(dom)
@@ -24,12 +25,16 @@ module Dude
       end
 
       def gone?(roster, name, rows)
-        roster.key?(name) && Parentage.new(roster).fork?(name) &&
+        roster.key?(name) && fork?(roster, name) &&
           rows.none? { |row| row['name'] == name } &&
           !@parked.read.key?(name)
       end
 
       private
+
+      def fork?(roster, name)
+        @parentage.fork?(name)
+      end
 
       def line(dom, rows, colors)
         name = don(dom)

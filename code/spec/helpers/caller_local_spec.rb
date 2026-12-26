@@ -29,6 +29,16 @@ describe Dude::Helpers::CallerLocal do
       expect(sut.dom).to eq 'fig'
     end
 
+    it 'is the dom of the parent when the caller is a fork with no dom' do
+      roster['wren']['dom'] = 'fig'
+      roster['wren ⑂ tern'] = {
+        'id' => 't1', 'parent' => 'wren', 'fork' => 'tern'
+      }
+      stub(session).name { 'wren ⑂ tern' }
+
+      expect(sut.dom).to eq 'fig'
+    end
+
     context 'when the caller has no row' do
       let(:roster) { {} }
 

@@ -987,6 +987,11 @@ describe Dude::Dudes::List do
       end
     end
 
+    it 'builds the parentage one time for all three rows' do
+      mock.proxy(Dude::Dudes::Parentage).new(anything).times(1)
+      sut.counts
+    end
+
     it 'reads the jobs one time for all doms' do
       sut.counts
       expect(reads).to eq([:read])

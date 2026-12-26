@@ -100,9 +100,7 @@ module Dude
 
       def dom_block(dom, rows, placed, kept)
         lines = dom_lines(dom, rows, placed, kept)
-        return [] if lines.empty?
-
-        [[Dom::Store.header(dom, dom['name']), lines]]
+        lines.empty? ? [] : [[Dom::Store.header(dom, dom['name']), lines]]
       end
 
       def dom_lines(dom, rows, placed, kept)
@@ -116,7 +114,9 @@ module Dude
         shown.select { |name, _| roster_kept.call(name, dom_of(name)) }
       end
 
-      def dom_of(name) = (@known & [Parentage.new(shown).dom(name)]).first
+      def dom_of(name) = (@known & [parentage.dom(name)]).first
+
+      def parentage = @parentage ||= Parentage.new(shown)
 
       def shown = @struck ? @registry.known_rows : @registry.plain_roster
 
@@ -137,9 +137,9 @@ module Dude
 
       def of(**query) = Keep.new(predicates.call(**query))
 
-      def predicates = @predicates ||= Predicates.new(shown, lookup)
+      def predicates = @predicates ||= Predicates.new(shown, lookup, parentage)
 
-      def lookup = @dons ||= Dons.new(@registry)
+      def lookup = @dons ||= Dons.new(@registry, Parked.new, parentage)
     end
   end
 end

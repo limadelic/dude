@@ -36,6 +36,16 @@ describe Dude::Helpers::Targets do
   describe '#call' do
     before { stub(Dude::Dudes::Aside).takeover(registry, words) }
 
+    it 'gives a fork with no dom the dom of its parent' do
+      stub(ENV).[] { nil }
+      roster['wren'] = { 'id' => 'w1', 'dom' => 'fig' }
+      roster['wren ⑂ tern'] = {
+        'id' => 't1', 'parent' => 'wren', 'fork' => 'tern'
+      }
+
+      expect(sut.send(:target, 'wren ⑂ tern').dom).to eq 'fig'
+    end
+
     it 'gives the name, id and dom of a dude with a roster row' do
       expect(sut.call).to eq(
         [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')]

@@ -12,7 +12,7 @@ module Dude
 
         private
 
-        def gone?(row)
+        def gone?(row, _dom)
           row['removed']
         end
 

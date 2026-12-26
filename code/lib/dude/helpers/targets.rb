@@ -2,6 +2,7 @@ require_relative '../dom/assignment'
 require_relative '../dom/store'
 require_relative '../loops/agents'
 require_relative '../dudes/aside'
+require_relative '../dudes/parentage'
 require_relative '../dudes/parked'
 require_relative '../refusal'
 require_relative 'move_target'
@@ -32,12 +33,17 @@ module Dude
 
       def target(name)
         row = @registry.roster[name]
-        return MoveTarget.new(name, current(name, row['id']), row['dom']) if row
+        return known(name, row) if row
 
         live = live_of(name)
         return parked(name) unless live
 
         MoveTarget.new(name, live['sessionId'], assignment.dom_of(live))
+      end
+
+      def known(name, row)
+        dom = Dude::Dudes::Parentage.new(@registry.roster).dom(name)
+        MoveTarget.new(name, current(name, row['id']), dom)
       end
 
       def live_of(name)
