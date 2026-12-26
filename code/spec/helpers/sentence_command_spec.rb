@@ -160,7 +160,8 @@ describe Dude::Helpers::SentenceCommand do
       end
 
       it 'exits with 1' do
-        expect_abort("dudes takes no name\n") { sut.call }
+        expect { sut.call }.to output(/Usage: dude FILTERS/).to_stderr
+          .and raise_error(SystemExit)
       end
     end
 

@@ -10,7 +10,17 @@ Feature: A command with subcommands takes no name
     Examples:
       | word       |
       | transcript |
-      | dudes      |
+
+  Scenario Outline: A word that is gone prints the usage, for <words>
+    * > dude <words>
+      | Usage: dude FILTERS [COMMAND] |
+
+    Examples:
+      | words        |
+      | dudes        |
+      | dudes list   |
+      | silos        |
+      | walter dudes |
 
   Scenario: An extra word after a command that takes none prints its usage
     * > dude version now

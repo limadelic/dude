@@ -5,7 +5,6 @@ require_relative '../global'
 require_relative '../hooks'
 require_relative '../command_shapes'
 require_relative 'transcript_command'
-require_relative 'dudes_command'
 
 module Dude
   module Helpers
@@ -24,9 +23,9 @@ module Dude
         'hooks' => lambda do |tail|
           tail.size == 1 && Dude::Hooks::WORDS.include?(tail[0])
         end,
-        'transcript' => ->(tail) { subs?(TranscriptCommand, tail) },
-        'dudes' => ->(tail) { subs?(DudesCommand, tail) }
+        'transcript' => ->(tail) { subs?(TranscriptCommand, tail) }
       }.freeze
+      GONE = %w[dudes silos]
 
       def self.subs?(klass, tail) = klass.all_commands.key?(tail.first)
 
@@ -40,6 +39,8 @@ module Dude
       end
 
       def word = @sentence.words.first
+
+      def gone? = GONE.include?(command)
 
       private
 

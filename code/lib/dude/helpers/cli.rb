@@ -5,7 +5,6 @@ require_relative '../dudes/list'
 require_relative '../sentence'
 require_relative '../sentence_help'
 require_relative 'recap_command'
-require_relative 'dudes_command'
 require_relative 'transcript_command'
 require_relative 'command'
 require_relative 'sentence_entry'
@@ -131,9 +130,6 @@ module Dude
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
       def no_worktree = Dude::NoWorktree.new.run
-
-      desc "dudes", "Manage dudes"
-      subcommand :dudes, DudesCommand
 
       desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand

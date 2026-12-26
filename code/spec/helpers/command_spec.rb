@@ -1,7 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
 require_relative '../../lib/dude/helpers/command'
-require_relative '../../lib/dude/helpers/dudes_command'
 require_relative '../../lib/dude/helpers/transcript_command'
 
 describe Dude::Helpers::Command do
@@ -29,7 +28,6 @@ describe Dude::Helpers::Command do
   end
 
   {
-    'dudes list' => %w[dudes list],
     'transcript scan' => %w[transcript scan],
     'recap guard' => %w[recap guard]
   }.each do |usage, words|

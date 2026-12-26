@@ -89,7 +89,7 @@ describe Dude::Helpers::BareCommand do
   context 'when a command word takes exactly the words that follow it' do
     [
       %w[news 5], %w[hooks on], %w[hooks off], %w[cat riley],
-      %w[transcript scan], %w[dudes list]
+      %w[transcript scan]
     ].each do |words|
       it "refuses #{words.join(' ')}" do
         expect(refused_after_name(*words)).to be true
@@ -97,10 +97,18 @@ describe Dude::Helpers::BareCommand do
     end
   end
 
+  context 'when a gone word comes' do
+    [%w[dudes], %w[dudes list], %w[silos]].each do |words|
+      it "is gone: #{words.join(' ')}" do
+        expect(described_class.new(Dude::Sentence.new(words))).to be_gone
+      end
+    end
+  end
+
   context 'when a command word is followed by free text' do
     [
       %w[abide by the rules], %w[hooks please], %w[news please],
-      %w[recap the day], %w[tcr this], %w[global warming], %w[dudes are here]
+      %w[recap the day], %w[tcr this], %w[global warming], %w[hello]
     ].each do |words|
       it "sends #{words.join(' ')}" do
         expect(refused_after_name(*words)).to be false

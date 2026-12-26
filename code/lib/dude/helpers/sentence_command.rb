@@ -27,7 +27,9 @@ module Dude
 
       def words = Dude::DefaultName.words(@sentence, @words)
 
-      def refused? = list_only_elsewhere? || ls_switch? || unknown?
+      def refused?
+        list_only_elsewhere? || ls_switch? || unknown? || bare.gone?
+      end
 
       private
 

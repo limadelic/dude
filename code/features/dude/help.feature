@@ -11,7 +11,6 @@ Feature: Help shows the commands and the words of a sentence
         dude bar [PIECE|on|off|sort]  # Print the bar or a piece, switch it
         dude doms                     # List doms: emoji, name, row count
         dude don                      # Show the don of a dom
-        dude dudes                    # Manage dudes
         dude global [SECTION]         # Print the global CLAUDE.md or one section of it
         dude help [COMMAND]           # Describe available commands or one specific command
         dude hooks [on|off]           # Put the dude hooks in or out of settings.json
@@ -97,15 +96,6 @@ Feature: Help shows the commands and the words of a sentence
   Scenario: Help of an unknown word prints the usage
     * > dude help gecko
       | Usage: dude FILTERS [COMMAND] |
-
-  Scenario: Help of dudes shows the real commands
-    * > dude dudes help
-      """
-      Commands:
-        dude dudes help [COMMAND]  # Describe subcommands or one specific subcommand
-        dude dudes list            # List all dudes
-        dude dudes tree            # Print a tree of all available commands
-      """
 
   Scenario: Help of recap shows the real commands
     * > dude recap help
