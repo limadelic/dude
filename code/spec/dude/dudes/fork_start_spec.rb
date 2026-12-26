@@ -28,7 +28,9 @@ describe Dude::Dudes::ForkStart do
   end
   let(:prompt) do
     'You are otter ⑂ kit now, a fork of otter. The open work stays with ' \
-      'otter. Say your name and your job in one line.'
+      'otter, and so do its running tasks, minions and loops: never start ' \
+      'them again, also when a notice says that they did not finish. Say ' \
+      'your name and your job in one line, then wait for your own work.'
   end
   let(:skip) { [] }
   let(:argv) do

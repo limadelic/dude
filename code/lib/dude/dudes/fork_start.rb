@@ -21,8 +21,10 @@ module Dude
 
       def prompt
         "You are #{@name} now, a fork of #{@parent.name}. " \
-          "The open work stays with #{@parent.name}. " \
-          'Say your name and your job in one line.'
+          "The open work stays with #{@parent.name}, and so do its running " \
+          'tasks, minions and loops: never start them again, also when a ' \
+          'notice says that they did not finish. Say your name and your job ' \
+          'in one line, then wait for your own work.'
       end
     end
   end
