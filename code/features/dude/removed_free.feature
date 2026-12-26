@@ -40,8 +40,10 @@ Feature: The name of a removed dude is free, and the removed dude comes back
   @roster:removedlive
   Scenario: A live dude named dude shows beside the removed one
     * > dude ls
-      | dude |
-      | ~dude |
+      """
+        ~dude
+        dude
+      """
 
   @roster:removedlive
   Scenario: Off reaches the live dude named dude
