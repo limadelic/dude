@@ -17,6 +17,7 @@ describe Dude::Dudes::ForkCreation do
   let(:calls) { [] }
 
   before do
+    stub(Dude::Dudes::ResumeFlags).default_registry { registry }
     stub(Dude::Dudes::FreshJobs).ids { ['job0'] }
     stub(Dude::Dudes::FreshJobs).new('otter ⑂ kit', ['job0']) { jobs }
     stub(jobs).drop { calls << :jobs }
@@ -55,7 +56,8 @@ describe Dude::Dudes::ForkCreation do
       it 'drops the row and the job' do
         mock(writer).drop('silos', 'otter ⑂ kit')
         mock(jobs).drop
-        sut.call
+        expect { sut.call }
+          .to output("failed: otter ⑂ kit: no room\n").to_stderr
       end
     end
 
@@ -82,7 +84,7 @@ describe Dude::Dudes::ForkCreation do
       let(:local_path) { '/fixture/home/CLAUDE.local.kit.md' }
 
       before do
-        stub(File).directory?(anything) { true }
+        stub(File).directory?('/fixture/home') { true }
         stub(File).exist?(local_path) { false }
         stub(File).write(local_path, "# otter ⑂ kit\n")
         stub(Dir).mktmpdir { '/fixture/tmp' }
@@ -91,7 +93,8 @@ describe Dude::Dudes::ForkCreation do
 
       it 'moves the local out' do
         mock(FileUtils).mv(local_path, '/fixture/tmp')
-        expect { sut.call }.to output.to_stderr
+        expect { sut.call }
+          .to output("failed: otter ⑂ kit: no room\n").to_stderr
       end
     end
 
@@ -99,7 +102,7 @@ describe Dude::Dudes::ForkCreation do
       let(:local_path) { '/fixture/home/CLAUDE.local.kit.md' }
 
       before do
-        stub(File).directory?(anything) { true }
+        stub(File).directory?('/fixture/home') { true }
         stub(File).exist?(local_path) { true }
         stub(start).call { raise Dude::Dudes::Claude::Failed, 'no room' }
       end
