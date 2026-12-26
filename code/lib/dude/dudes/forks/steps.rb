@@ -12,7 +12,7 @@ module Dude
         end
 
         def call
-          @row.add
+          @row.hold
           @local.make
           id = @session.start
           finish(id)
@@ -21,7 +21,7 @@ module Dude
         private
 
         def finish(id)
-          @row.add(id)
+          @row.seat(id)
           @session.wait(id)
           Place.new(id, @dude).call
         end

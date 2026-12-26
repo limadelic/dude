@@ -18,12 +18,12 @@ describe Dude::Dudes::Forks::Row do
 
   it 'adds the row with no id' do
     mock(writer).add('silos', 'otter ⑂ kit', row)
-    sut.add
+    sut.hold
   end
 
   it 'adds the row with the id of the fork' do
     mock(writer).add('silos', 'otter ⑂ kit', row.merge('id' => 'k9'))
-    sut.add('k9')
+    sut.seat('k9')
   end
 
   it 'drops the row' do
@@ -36,7 +36,7 @@ describe Dude::Dudes::Forks::Row do
 
     it 'adds the row with no dom key' do
       mock(writer).add('silos', 'otter ⑂ kit', row.except('dom'))
-      sut.add
+      sut.hold
     end
   end
 end

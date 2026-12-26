@@ -13,10 +13,10 @@ describe Dude::Dudes::Forks::Steps do
 
   before do
     stub(Dude::Dudes::Forks::Place).new('k9', dude) { place }
-    mock(row).add.ordered
+    mock(row).hold.ordered
     mock(local).make.ordered
     mock(session).start { 'k9' }.ordered
-    mock(row).add('k9').ordered
+    mock(row).seat('k9').ordered
     mock(session).wait('k9').ordered
     mock(place).call.ordered
   end
