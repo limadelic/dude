@@ -1,5 +1,5 @@
-require_relative '../dudes/fork_creation'
-require_relative '../dudes/fork_refusal'
+require_relative '../dudes/forks/creation'
+require_relative '../dudes/forks/refusal'
 require_relative '../loops/agents'
 
 module Dude
@@ -20,12 +20,12 @@ module Dude
         words = refusal(dude)
         return failed(words) if words
 
-        Dude::Dudes::ForkCreation.of(dude, @suffix, @registry).call
+        Dude::Dudes::Forks::Creation.of(dude, @suffix, @registry).call
       end
 
       def refusal(dude)
         name = "#{dude.name} ⑂ #{@suffix}"
-        Dude::Dudes::ForkRefusal.new(dude, name, @registry, @live).call
+        Dude::Dudes::Forks::Refusal.new(dude, name, @registry, @live).call
       end
 
       def failed(words)

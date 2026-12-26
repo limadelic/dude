@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/undo'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/forks/undo'
 
-describe Dude::Dudes::Undo do
+describe Dude::Dudes::Forks::Undo do
   include RR::DSL
 
   let(:sut) { described_class.new(*items) }

@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/fork_steps'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/forks/steps'
 
-describe Dude::Dudes::ForkSteps do
+describe Dude::Dudes::Forks::Steps do
   include RR::DSL
 
   let(:sut) { described_class.new(dude, row, local, session) }
@@ -12,7 +12,7 @@ describe Dude::Dudes::ForkSteps do
   let(:place) { Object.new }
 
   before do
-    stub(Dude::Dudes::ForkPlace).new('k9', dude) { place }
+    stub(Dude::Dudes::Forks::Place).new('k9', dude) { place }
     mock(row).add.ordered
     mock(local).make.ordered
     mock(session).start { 'k9' }.ordered

@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/fork_place'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/forks/place'
 
-describe Dude::Dudes::ForkPlace do
+describe Dude::Dudes::Forks::Place do
   include RR::DSL
 
   let(:dude) { Object.new }

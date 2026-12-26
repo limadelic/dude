@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/fork_creation'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/forks/creation'
 
-describe Dude::Dudes::ForkCreation do
+describe Dude::Dudes::Forks::Creation do
   include RR::DSL
 
   let(:sut) { described_class.new(steps, undo, words) }
@@ -83,15 +83,15 @@ describe Dude::Dudes::ForkCreation do
 
     before do
       stub(dude).name { 'otter' }
-      stub(Dude::Dudes::ForkRow).new(name, dude, 'kit') { parts[0] }
-      stub(Dude::Dudes::ForkLocal).new(name) { parts[1] }
-      stub(Dude::Dudes::ForkSession).new(name, dude, registry) { parts[2] }
+      stub(Dude::Dudes::Forks::Row).new(name, dude, 'kit') { parts[0] }
+      stub(Dude::Dudes::Forks::Local).new(name) { parts[1] }
+      stub(Dude::Dudes::Forks::Session).new(name, dude, registry) { parts[2] }
     end
 
     it 'gives the parts to the steps and to the undo' do
-      mock(Dude::Dudes::ForkSteps).new(dude, *parts) { steps }
-      mock(Dude::Dudes::Undo).new(*parts) { undo }
-      mock(Dude::Dudes::ForkWords).new(name) { words }
+      mock(Dude::Dudes::Forks::Steps).new(dude, *parts) { steps }
+      mock(Dude::Dudes::Forks::Undo).new(*parts) { undo }
+      mock(Dude::Dudes::Forks::Words).new(name) { words }
       described_class.of(dude, 'kit', registry)
     end
   end

@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/fork_local'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/forks/local'
 
-describe Dude::Dudes::ForkLocal do
+describe Dude::Dudes::Forks::Local do
   include RR::DSL
 
   let(:sut) { described_class.new('otter ⑂ kit') }

@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/fork_session'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/forks/session'
 
-describe Dude::Dudes::ForkSession do
+describe Dude::Dudes::Forks::Session do
   include RR::DSL
 
   let(:dude) { Object.new }
@@ -34,7 +34,7 @@ describe Dude::Dudes::ForkSession do
     before do
       stub(start).call { id }
       stub(Dude::Dudes::StartFolder).of('otter', 'fig', registry) { folder }
-      stub(Dude::Dudes::ForkStart)
+      stub(Dude::Dudes::Forks::Start)
         .new('otter ⑂ kit', folder, dude, fresh_registry) { start }
     end
 

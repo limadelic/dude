@@ -16,7 +16,7 @@ describe Dude::Helpers::NewForks do
   before do
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [] }
-    stub(Dude::Dudes::ForkRefusal)
+    stub(Dude::Dudes::Forks::Refusal)
       .new(otter, 'otter ⑂ kit', registry, []) { refusal }
     stub(refusal).call { words }
   end
@@ -40,7 +40,7 @@ describe Dude::Helpers::NewForks do
       end
 
       it 'makes no fork' do
-        dont_allow(Dude::Dudes::ForkCreation).of(otter, 'kit', registry)
+        dont_allow(Dude::Dudes::Forks::Creation).of(otter, 'kit', registry)
         sut.call
       end
     end
@@ -48,7 +48,7 @@ describe Dude::Helpers::NewForks do
 
   context 'when the dude can be forked' do
     before do
-      mock(Dude::Dudes::ForkCreation).of(otter, 'kit', registry) { creation }
+      mock(Dude::Dudes::Forks::Creation).of(otter, 'kit', registry) { creation }
     end
 
     it 'makes the fork and gives no dude back' do
@@ -67,10 +67,10 @@ describe Dude::Helpers::NewForks do
     let(:sut) { described_class.new([otter, lark], 'kit', registry) }
 
     before do
-      stub(Dude::Dudes::ForkRefusal)
+      stub(Dude::Dudes::Forks::Refusal)
         .new(lark, 'lark ⑂ kit', registry, []) { lark_refusal }
       stub(lark_refusal).call { nil }
-      stub(Dude::Dudes::ForkCreation).of(lark, 'kit', registry) { creation }
+      stub(Dude::Dudes::Forks::Creation).of(lark, 'kit', registry) { creation }
     end
 
     context 'when one dude of the set is refused' do
@@ -106,7 +106,7 @@ describe Dude::Helpers::NewForks do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Dudes::ForkCreation).of(otter, 'kit', registry) { failing }
+        stub(Dude::Dudes::Forks::Creation).of(otter, 'kit', registry) { failing }
         stub(failing).call { false }
       end
 

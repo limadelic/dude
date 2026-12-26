@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/fork_refusal'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/forks/refusal'
 
-describe Dude::Dudes::ForkRefusal do
+describe Dude::Dudes::Forks::Refusal do
   include RR::DSL
 
   let(:sut) { described_class.new(dude, 'otter ⑂ kit', registry, live) }

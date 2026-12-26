@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/fork_words'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/forks/words'
 
-describe Dude::Dudes::ForkWords do
+describe Dude::Dudes::Forks::Words do
   let(:words) { described_class.new('otter ⑂ kit') }
   let(:error) { RuntimeError.new('no paint') }
   let(:signal) { SignalException.new('TERM') }
