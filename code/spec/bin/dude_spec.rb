@@ -15,4 +15,18 @@ describe 'bin/dude' do
       end
     end.to output("failed: set too wide\n").to_stderr
   end
+
+  it 'prints the refusal when warnings are off' do
+    allow(Dude::Helpers::Cli).to receive(:start) do
+      raise Dude::Refusal, 'failed: set too wide'
+    end
+    verbose = $VERBOSE
+    $VERBOSE = nil
+
+    expect do
+      expect { load bin }.to raise_error(SystemExit)
+    end.to output("failed: set too wide\n").to_stderr
+  ensure
+    $VERBOSE = verbose
+  end
 end

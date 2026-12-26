@@ -8,6 +8,5 @@ require_relative '../lib/dude/refusal'
 begin
   Dude::Helpers::Cli.start(ARGV)
 rescue Dude::Dudes::Claude::Missing, Dude::Refusal => e
-  warn e.message
-  exit 1
+  abort e.message
 end
