@@ -50,6 +50,13 @@ jobs:
       - name: Install zsh
         run: sudo apt-get update && sudo apt-get install -y zsh
 
+      - name: Install elint
+        working-directory: code
+        run: |
+          cd "$(bundle show elint)"
+          gem build elint.gemspec -o "$RUNNER_TEMP/elint.gem"
+          gem install --local "$RUNNER_TEMP/elint.gem"
+
       - run: bundle exec rspec
 
   cukes:
