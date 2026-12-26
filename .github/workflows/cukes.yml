@@ -3,8 +3,6 @@ name: Cukes
 on:
   push:
     branches: ["**"]
-  pull_request:
-    types: [closed]
   delete:
 
 permissions:
@@ -16,7 +14,7 @@ concurrency:
 
 jobs:
   lint:
-    if: github.event_name != 'delete' && github.event.action != 'closed'
+    if: github.event_name != 'delete'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -34,7 +32,7 @@ jobs:
       - run: bundle exec rubocop
 
   test:
-    if: github.event_name != 'delete' && github.event.action != 'closed'
+    if: github.event_name != 'delete'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -55,7 +53,7 @@ jobs:
       - run: bundle exec rspec
 
   cukes:
-    if: github.event_name != 'delete' && github.event.action != 'closed'
+    if: github.event_name != 'delete'
     runs-on: ubuntu-latest
     permissions:
       contents: read
