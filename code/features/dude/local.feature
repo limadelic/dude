@@ -98,3 +98,49 @@ Feature: Local prints the local of this session, or one section of it
 
       - water the sprouts
       """
+
+  @roster:roled
+  Scenario: A dude name before local prints the whole local of that dude
+    * > dude lark local
+      """
+      # lark
+
+      - role: sings alone
+
+      ## Riley
+
+      - keep the choir in tune
+      ## Todo
+
+      - sing the high notes
+      ## Rules
+
+      - sing it loud
+      ## Plans
+
+      - book the hall
+
+      ## Cards
+
+      - #12: bake the bread, walter
+      """
+
+  @roster:roled
+  Scenario: A fork name before local prints the local of that fork
+    * > dude "wren ⑂ sprig" local
+      """
+      # sprig
+
+      ## Todo
+
+      - water the sprouts
+      - call the yard
+      ## Rules
+
+      - keep it short
+      """
+
+  @roster:roled
+  Scenario: A dude name before local with no local says so
+    * > dude fig.dash local
+      | no local at ~/fig/.claude/silos/dash/CLAUDE.local.md |

@@ -4,6 +4,7 @@ require_relative '../../sentence_help'
 require_relative '../../dom/unknown'
 require_relative '../../commands'
 require_relative 'bare_command'
+require_relative '../notes/local_named'
 require_relative '../usage'
 
 module Dude
@@ -19,7 +20,7 @@ module Dude
         end
 
         def call
-          return abort(refusal) if bare.refused?
+          return abort(refusal) if bare.refused? && !named_local?
           return usage if refused?
 
           run
@@ -35,6 +36,12 @@ module Dude
           "#{bare.word} takes no name"
         end
 
+        def named_local?
+          @sentence.command == Commands::MESSAGE &&
+            @sentence.words == ['local'] &&
+            @sentence.terms.any? { _1.kind == Sentence::NAMED }
+        end
+
         def refused?
           list_only_elsewhere? || ls_switch? || unknown? || bare.gone?
         end
@@ -45,10 +52,11 @@ module Dude
 
         def unknown? = !Commands::COMMANDS.key?(@sentence.command)
 
-        def run = Commands::COMMANDS[@sentence.command].new(
-          words,
-          @registry
-        ).call
+        def run
+          return Notes::LocalNamed.new(@words, @registry).call if named_local?
+
+          Commands::COMMANDS[@sentence.command].new(words, @registry).call
+        end
 
         def ls_switch?
           %w[on off].include?(@sentence.command) &&
