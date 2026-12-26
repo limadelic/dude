@@ -9,11 +9,6 @@ module LocalsCheck
     raise "Expected Locals #{expected} in #{path}, got #{actual}"
   end
 
-  def locals_absent_check(path)
-    text = File.read(File.join(home_path, path))
-    raise "Expected no Locals in #{path}" if text.match?(SECTION)
-  end
-
   def locals_rows(path)
     text = File.read(File.join(home_path, path))
     body = text[SECTION, 1]
