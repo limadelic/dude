@@ -18,6 +18,18 @@ describe Dude::Yolo do
   end
 
   around do |example|
+    shell, path = ENV.values_at('SHELL', 'PATH')
+    File.write('zsh', '')
+    File.chmod(0o755, 'zsh')
+    ENV['SHELL'] = File.expand_path('zsh')
+    ENV['PATH'] = "#{Dir.pwd}:#{path}"
+    example.run
+  ensure
+    ENV['SHELL'] = shell
+    ENV['PATH'] = path
+  end
+
+  around do |example|
     saved = ENV.to_h.slice('SSH_CONNECTION', 'KEYCHAIN_UNLOCKED')
     begin
       ENV.delete('SSH_CONNECTION')
@@ -86,6 +98,16 @@ describe Dude::Yolo do
       mock(sut).system(anything, 'zsh', '-c', resume) { true }
       sut.run
       expect(File.exist?('restart')).to be false
+    end
+
+    it 'resumes with no shell when SHELL is fish' do
+      ENV['SHELL'] = '/usr/bin/fish'
+      mock(sut).system(anything, *agents) { |env, *| leave_flag(env) }
+      mock(sut).system(
+        anything, 'claude', '--dangerously-skip-permissions',
+        '-c', 'u have been restarted continue if needed'
+      ) { true }
+      sut.run
     end
 
     it 'resumes again while a resumed run leaves the flag' do

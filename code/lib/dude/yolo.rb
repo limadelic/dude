@@ -1,7 +1,11 @@
 require 'tmpdir'
+require_relative 'yolo_shell'
 
 module Dude
   class Yolo
+    RESUME = 'claude --dangerously-skip-permissions ' \
+             '-c "u have been restarted continue if needed"'
+
     def run
       unlock
       code = Dir.mktmpdir('dude') { |dir| start(File.join(dir, 'restart')) }
@@ -58,9 +62,7 @@ module Dude
       File.delete(@flag)
       started = system(
         { 'DUDE_RESTART' => @flag },
-        'zsh', '-c',
-        'source ~/.zshrc; claude --dangerously-skip-permissions ' \
-        '-c "u have been restarted continue if needed"'
+        *YoloShell.new.argv(RESUME)
       )
       @code = exit_code(started)
     end
