@@ -1,4 +1,5 @@
 require_relative 'settings_record'
+require_relative 'hooks'
 
 module Dude
   class RecordedHooks
@@ -41,7 +42,14 @@ module Dude
 
     def recorded?(event, group, entry)
       writer_shape?(group, entry) &&
-        @lines.include?(SettingsRecord.line_of(event, group, entry))
+        (@lines.include?(SettingsRecord.line_of(event, group, entry)) ||
+          old_minion?(event, group, entry))
+    end
+
+    def old_minion?(event, group, entry)
+      hook = Hooks::OLD_MINION
+      event == hook.event && group['matcher'] == hook.matcher &&
+        Hooks.ours?(entry, hook)
     end
 
     def writer_shape?(group, entry)

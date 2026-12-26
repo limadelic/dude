@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/settings_cleanup'
+require 'dude/hooks'
 require 'tmpdir'
 require 'fileutils'
 
@@ -236,6 +237,93 @@ describe Dude::Uninstall::SettingsCleanup do
         ['dude hook lines in settings.json, edited or not recorded']
       )
       expect(File.binread(path)).to eq(was)
+    end
+  end
+
+  context 'with the old minion line' do
+    let(:old_command) { '/x/bin/dude minion dude' }
+    let(:old_minion) do
+      {
+        'matcher' => 'Bash|Edit|Write',
+        'hooks' => [{ 'type' => 'command', 'command' => old_command }]
+      }
+    end
+    let(:user) do
+      { 'theme' => 'dark', 'hooks' => { 'PreToolUse' => [old_minion] } }
+    end
+    let(:old_line) do
+      {
+        'event' => 'PreToolUse', 'matcher' => 'Bash|Edit|Write',
+        'command' => old_command
+      }
+    end
+
+    context 'with its record' do
+      before do
+        write(path, user)
+        write(record, 'hooks' => [old_line])
+      end
+
+      it 'takes the old line out' do
+        expect(run_cleanup).to eq([])
+        expect(read(path)).to eq('theme' => 'dark')
+      end
+    end
+
+    context 'then on of the new gem' do
+      before do
+        write(path, user)
+        write(record, 'hooks' => [old_line])
+        Dude::Hooks.new(
+          bin: '/x/bin/dude', path: path, record: Dude::SettingsRecord.new(record)
+        ).run(%w[on])
+      end
+
+      it 'takes the new line out and nothing of ours stays' do
+        sut = cleanup
+        expect(sut.run).to eq([])
+        expect(read(path)).to eq('theme' => 'dark')
+        expect(sut.record_left?).to be false
+      end
+    end
+
+    context 'with no record' do
+      before { write(path, user) }
+
+      it 'takes the old line out too' do
+        expect(run_cleanup).to eq([])
+        expect(read(path)).to eq('theme' => 'dark')
+      end
+    end
+
+    context 'beside minion lines that are not ours' do
+      let(:walter) do
+        {
+          'hooks' => [
+            { 'type' => 'command', 'command' => '/x/bin/dude minion walter' }
+          ]
+        }
+      end
+      let(:other) do
+        {
+          'matcher' => 'Bash|Edit|Write',
+          'hooks' => [
+            { 'type' => 'command', 'command' => '/usr/bin/other minion dude' }
+          ]
+        }
+      end
+      let(:user) do
+        { 'theme' => 'dark', 'hooks' => { 'PreToolUse' => [walter, other] } }
+      end
+
+      before { write(path, user) }
+
+      it 'keeps them and says the dude line is not recorded' do
+        expect(run_cleanup).to eq(
+          ['dude hook lines in settings.json, edited or not recorded']
+        )
+        expect(read(path)).to eq(user)
+      end
     end
   end
 end

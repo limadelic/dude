@@ -84,7 +84,7 @@ module Dude
       current = "#{@bin} #{hook.word}"
       exact = group['matcher'] == hook.matcher
       Array(group['hooks']).any? do |e|
-        ours?(e, hook) && (exact || e['command'] == current)
+        Hooks.ours?(e, hook) && (exact || e['command'] == current)
       end
     end
 
@@ -92,7 +92,7 @@ module Dude
       return group unless group['matcher'] == hook.matcher && group['hooks']
 
       entries = group['hooks'].map do |e|
-        ours?(e, hook) ? e.merge('command' => "#{@bin} #{hook.word}") : e
+        Hooks.ours?(e, hook) ? e.merge('command' => "#{@bin} #{hook.word}") : e
       end
       group.merge('hooks' => entries)
     end
@@ -107,9 +107,9 @@ module Dude
 
     def strip(group, hook)
       return group unless group['matcher'] == hook.matcher
-      return group unless Array(group['hooks']).any? { |e| ours?(e, hook) }
+      return group unless Array(group['hooks']).any? { Hooks.ours?(_1, hook) }
 
-      entries = group['hooks'].reject { |e| ours?(e, hook) }
+      entries = group['hooks'].reject { |e| Hooks.ours?(e, hook) }
       entries.empty? ? nil : group.merge('hooks' => entries)
     end
 
@@ -119,7 +119,7 @@ module Dude
       events.empty? ? data.except('hooks') : data.merge('hooks' => events)
     end
 
-    def ours?(entry, hook)
+    def self.ours?(entry, hook)
       bin, *words = entry['command'].to_s.split
       File.basename(bin.to_s) == 'dude' && words == hook.word.split
     end
