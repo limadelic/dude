@@ -19,6 +19,8 @@ module Dude
         usage
       end
 
+      def saved = read_cache
+
       private
 
       def last_good

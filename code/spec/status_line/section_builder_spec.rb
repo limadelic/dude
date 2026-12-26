@@ -70,7 +70,7 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
       stub(Dude::StatusLine::SunBand).new { five_hour_band }
       stub(Dude::StatusLine::DudeList).new { dude_list }
-      stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything, anything) { provider }
+      stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything) { provider }
     end
 
     context 'on a subscription' do

@@ -70,7 +70,7 @@ describe Dude::StatusLine::Runner do
       before do
         write_organization_type('claude_other')
         stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
-        stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything, anything) { provider }
+        stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything) { provider }
         stub(provider).get { spend }
         stub(spend).daily_bar { '🌞 enterprise_daily' }
         stub(spend).monthly_bar { '🌛 enterprise_monthly' }

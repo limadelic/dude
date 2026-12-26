@@ -109,13 +109,11 @@ module Dude
       end
 
       def enterprise_spend
-        @enterprise_spend ||= Dude::StatusLine::EnterpriseSpendProvider.new(
-          @session, token
-        ).get
-      end
+        return @enterprise_spend if defined?(@enterprise_spend)
 
-      def token
-        @memoized_token ||= Dude::StatusLine::AnthropicToken.fetch
+        @enterprise_spend = Dude::StatusLine::EnterpriseSpendProvider.new(
+          @session
+        ).get
       end
 
       def five_hour_band

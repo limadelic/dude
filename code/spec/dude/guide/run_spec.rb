@@ -51,6 +51,16 @@ RSpec.describe Dude::Guide::Run do
     expect(out).to include 'session=false'
   end
 
+  it 'gives the child DUDE_GUIDE' do
+    script = 'puts "guide=#{ENV.fetch("DUDE_GUIDE", "none")}"'
+    stub_const('Dude::Guide::Run::DUDE', [RbConfig.ruby, '-e', script])
+    run = described_class.new(['x'], [24, 80])
+    out = read_until(run, /guide=\S+\r?\n/)
+    run.code
+
+    expect(out).to include 'guide=1'
+  end
+
   it 'gives the end code of the child' do
     stub_const('Dude::Guide::Run::DUDE', [RbConfig.ruby, '-e', 'exit 3'])
     run = described_class.new(['x'], [24, 80])

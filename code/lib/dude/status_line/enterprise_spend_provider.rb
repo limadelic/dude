@@ -21,12 +21,25 @@ module Dude
       private
 
       def build_spend_object
+        return saved_spend if ENV.key?('DUDE_GUIDE')
+
+        live_spend
+      rescue StandardError
+        nil
+      end
+
+      def live_spend
         token = token_value
         return nil if token.nil? || token.empty?
 
         prepare_and_return_spend(token)
-      rescue StandardError
-        nil
+      end
+
+      def saved_spend
+        usage = Dude::StatusLine::SpendCache.new.saved
+        return nil unless usage && usage[:spend]
+
+        build_spend(usage)
       end
 
       def prepare_and_return_spend(token)

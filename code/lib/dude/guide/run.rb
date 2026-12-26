@@ -16,8 +16,10 @@ module Dude
 
       def initialize(words, size, input = { in: File::NULL })
         argv = command(size, words)
-        @screen, @keys, @pid = PTY.spawn(TERMINAL, *argv, **input)
+        @screen, @keys, @pid = PTY.spawn(environment, *argv, **input)
       end
+
+      def environment = TERMINAL.merge('DUDE_GUIDE' => '1')
 
       def command(size, words)
         ['sh', '-c', SIZE, 'sh', *size.map(&:to_s), *DUDE, *words]

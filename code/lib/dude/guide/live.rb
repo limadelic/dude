@@ -24,6 +24,8 @@ module Dude
 
       def command(_size, words) = ['sh', '-c', HOLD, 'sh', *DUDE, *words]
 
+      def environment = TERMINAL.merge('DUDE_GUIDE' => nil)
+
       def type(text)
         limit = now + WAIT
         running { @typing.synchronize { push(text.b, limit) } }
