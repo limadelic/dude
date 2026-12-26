@@ -1,5 +1,5 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/checks/eli_check'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/checks/eli_check'
 
 describe Dude::Dudes::Checks::EliCheck do
   include RR::DSL
