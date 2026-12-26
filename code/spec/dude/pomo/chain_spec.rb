@@ -54,6 +54,19 @@ describe Dude::Pomo::Chain do
       end
 
       it('marks the phase transitioning, then rings') { chain.run(work) }
+    end
+
+    context 'with the evening and no next phase' do
+      before do
+        mock(sleeper).call(1500)
+        mock(state).active? { true }
+        mock(state).active? { true }
+        mock(state).write('transitioning', 0, 1)
+        mock(alert).ring(work)
+        mock(Dude::Pomo::Step).new(work, 1000) { step }
+        stub(step).phase { nil }
+        mock(state).clear
+      end
 
       it('clears at the evening with no next phase') { chain.run(work) }
     end
