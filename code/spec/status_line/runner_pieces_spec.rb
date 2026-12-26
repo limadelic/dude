@@ -34,7 +34,7 @@ describe Dude::StatusLine::Runner do
   it 'makes no keychain or network call for enterprise with usage off' do
     write_organization_type('claude_enterprise')
     write_bar('usage' => false)
-    dont_allow(Open3).capture3
+    dont_allow(Dude::Child).capture3
     dont_allow(Net::HTTP).new
     expect(line).not_to include('ERROR')
   end
