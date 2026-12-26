@@ -12,7 +12,9 @@ describe Dude::Dom::Repair do
     }
   end
   let(:registry) do
-    Struct.new(:roster, :doms).new(roster, { 'zoo' => { 'path' => '/z' } })
+    Struct.new(:roster, :doms) do
+      def parentage = Dude::Dudes::Parentage.new(roster)
+    end.new(roster, { 'zoo' => { 'path' => '/z' } })
   end
   let(:place) { Object.new }
   let(:reader) { Object.new }

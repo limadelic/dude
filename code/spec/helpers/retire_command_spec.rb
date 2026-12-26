@@ -31,10 +31,12 @@ describe Dude::Helpers::RetireCommand do
     stub(selection).dude_names { names }
     stub(selection).all_names { names }
     stub(registry).roster { roster }
+    stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
     stub(registry).doms { doms }
     stub(registry).retired { retired }
     stub(registry).removed_rows { {} }
     stub(retired).roster { roster }
+    stub(retired).parentage { Dude::Dudes::Parentage.new(roster) }
     stub(retired).doms { doms }
     stub(Dude::Dudes::Roster).new { writer }
     stub(Dude::Loops::Agents).new { agents }

@@ -74,6 +74,10 @@ module Dude
         known_rows.keys
       end
 
+      def parentage
+        Dudes::Parentage.new(@all)
+      end
+
       def dude_id(name)
         dude_data = @roster[name]
         dude_data&.dig('id')

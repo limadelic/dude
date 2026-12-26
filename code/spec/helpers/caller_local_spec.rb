@@ -12,6 +12,7 @@ describe Dude::Helpers::CallerLocal do
 
   before do
     stub(registry).roster { roster }
+    stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
     stub(Dude::Local::Session).current { session }
     stub(session).name { 'wren' }
   end

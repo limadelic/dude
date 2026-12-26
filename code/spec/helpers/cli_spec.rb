@@ -282,6 +282,7 @@ describe Dude::Helpers::Cli do
       stub(registry).roster { roster }
       stub(registry).removed_rows { {} }
       stub(registry).plain_roster { roster }
+      stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
       stub(registry).removed { [] }
       stub(Dude::Dom::Store).new { store }
       stub(store).load { [{ 'name' => 'zulu' }] }

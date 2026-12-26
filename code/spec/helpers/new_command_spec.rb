@@ -133,6 +133,7 @@ describe Dude::Helpers::NewCommand do
 
     before do
       stub(registry).roster { roster }
+      stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
       stub(Dude::Local::Session).current { session }
       stub(session).name { 'wren ⑂ tern' }
     end
@@ -359,6 +360,7 @@ describe Dude::Helpers::NewCommand do
       stub(Dude::Helpers::Selection).new(words, registry) { selection }
       stub(selection).call
       stub(registry).roster { {} }
+      stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).add
     end
@@ -408,6 +410,7 @@ describe Dude::Helpers::NewCommand do
       stub(Dude::Helpers::Selection).new(words, registry) { selection }
       stub(selection).call { puts 'the set' }
       stub(registry).roster { rows }
+      stub(registry).parentage { Dude::Dudes::Parentage.new(rows) }
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).add
     end

@@ -13,7 +13,7 @@ module Dude
 
       def row? = @registry.roster[name]
 
-      def dom = Dude::Dudes::Parentage.new(@registry.roster).dom(name)
+      def dom = @registry.parentage.dom(name)
 
       def path = row? && Dude::Local::Resolver.path_of(name)
     end

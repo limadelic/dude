@@ -42,7 +42,7 @@ module Dude
       end
 
       def known(name, row)
-        dom = Dude::Dudes::Parentage.new(@registry.roster).dom(name)
+        dom = @registry.parentage.dom(name)
         MoveTarget.new(name, current(name, row['id']), dom)
       end
 

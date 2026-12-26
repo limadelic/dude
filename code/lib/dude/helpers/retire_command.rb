@@ -61,7 +61,7 @@ module Dude
       end
 
       def launch_targets(targets, registry)
-        parentage = Dude::Dudes::Parentage.new(registry.roster)
+        parentage = registry.parentage
         targets.map do |name, id, _row|
           dom = parentage.dom(name)
           [name, id, Dude::Dudes::StartFolder.of(name, dom, registry)]

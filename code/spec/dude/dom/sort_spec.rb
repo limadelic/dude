@@ -26,6 +26,7 @@ describe Dude::Dom::Sort do
     stub(registry).doms { doms }
     stub(registry).all_doms { doms }
     stub(registry).roster { {} }
+    stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
     stub(File).exist? { |path| files.key?(path) }
     stub(File).read { |path| files.fetch(path) }
     stub(File).write { |path, content| files[path] = content }

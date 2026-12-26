@@ -20,7 +20,7 @@ module Dude
       private
 
       def jobs
-        owner = Dudes::Parentage.new(@registry.roster)
+        owner = @registry.parentage
         Job::Reader.new.call.select do |job|
           owner.dom(job[:name]) == @dom &&
             Dudes::TranscriptFile.new(job[:sessionId]).exist?

@@ -22,6 +22,7 @@ describe Dude::Helpers::Targets do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).all_names { names }
     stub(registry).roster { roster }
+    stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).load { [] }
     stub(Dude::Loops::Agents).new { agents }

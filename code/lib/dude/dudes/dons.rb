@@ -25,16 +25,12 @@ module Dude
       end
 
       def gone?(roster, name, rows)
-        roster.key?(name) && fork?(roster, name) &&
+        roster.key?(name) && @parentage.fork?(name) &&
           rows.none? { |row| row['name'] == name } &&
           !@parked.read.key?(name)
       end
 
       private
-
-      def fork?(roster, name)
-        @parentage.fork?(name)
-      end
 
       def line(dom, rows, colors)
         name = don(dom)
