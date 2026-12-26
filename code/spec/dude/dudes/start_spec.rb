@@ -53,6 +53,7 @@ describe Dude::Dudes::Start do
   let(:ok) { true }
   let(:status) { Object.new }
   let(:out) { "backgrounded · #{job} · robin\n" }
+  let(:err) { '' }
 
   before do
     stub(Dir).home { user }
@@ -60,11 +61,11 @@ describe Dude::Dudes::Start do
     stub(status).success? { ok }
     FileUtils.mkdir_p(File.dirname(state))
     File.write(state, state_text)
-    stub(Open3).capture2e(unset, *argv, chdir: folder) { [out, status] }
+    stub(Open3).capture3(unset, *argv, chdir: folder) { [out, err, status] }
   end
 
   it 'runs claude in the folder with the arguments and no model' do
-    mock(Open3).capture2e(unset, *argv, chdir: folder) { [out, status] }
+    mock(Open3).capture3(unset, *argv, chdir: folder) { [out, err, status] }
     sut.call
   end
 
@@ -109,7 +110,7 @@ describe Dude::Dudes::Start do
 
   context 'when claude fails' do
     let(:ok) { false }
-    let(:out) { "starting\nno room\n" }
+    let(:err) { "starting\nno room\n" }
 
     it 'raises the last line that claude printed' do
       expect { sut.call }.to raise_error(Dude::Dudes::Start::Failed, 'no room')

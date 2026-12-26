@@ -85,6 +85,13 @@ Feature: Dude loops
       “remove Every 10 minutes Check the rolls” → sent to donny
       """
 
+  @roster:loopedmulti @claude:held @jobs:donny_yolo
+  Scenario: A loop that is removed waits for a yes from a dude with no prompts
+    * > dude loops rm 1
+      """
+      “remove Every 10 minutes Check the rolls” → held by donny
+      """
+
   @roster:loopedlong
   Scenario: A long loop is one line with the time in plain words
     * > dude loops

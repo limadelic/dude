@@ -7,7 +7,7 @@ module ClaudeSendStub
       args = ARGV
       text = args[args.index('--') + 1]
       prompt = args[args.index('--system-prompt') + 1]
-      name = prompt[/named (\\S+) with/, 1]
+      name = prompt[/named (.+?) with/, 1]
       id = text[/\\Arun CronDelete with id (\\S+)\\z/, 1]
       if id
         states = Dir.glob('#{@home}/.claude/jobs/*/state.json')

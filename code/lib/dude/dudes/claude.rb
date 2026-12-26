@@ -11,8 +11,10 @@ module Dude
 
       def self.run(*arguments, chdir: '.')
         check_folder(chdir)
-        out, status = Open3.capture2e(UNSET, 'claude', *arguments, chdir: chdir)
-        result(out, status)
+        out, err, status = Open3.capture3(
+          UNSET, 'claude', *arguments, chdir: chdir
+        )
+        result(out, err, status)
       rescue Errno::ENOENT
         raise Missing
       end
@@ -29,9 +31,12 @@ module Dude
 
       def self.no_state(job) = "no state for job #{job}"
 
-      def self.result(out, status)
+      def self.result(out, err, status)
         out.force_encoding(Encoding::UTF_8)
-        status.success? ? out : raise(Failed, last_line(out))
+        return out if status.success?
+
+        err.force_encoding(Encoding::UTF_8)
+        raise Failed, last_line(err.empty? ? out : err)
       end
 
       def self.check_folder(chdir)

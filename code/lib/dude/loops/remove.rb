@@ -23,12 +23,17 @@ module Dude
       end
 
       def send_cron_delete(row)
-        sent = Dude::Helpers::Attempt.call(row[0]) { message(row).call }
+        kind = nil
+        sent = Dude::Helpers::Attempt.call(row[0]) { kind = message(row).call }
         return false unless sent
 
-        text = "remove #{row[1]} #{Line.first(row[2])}"
-        puts Line.fit(Dude::Helpers::MessageCommand.sent(row[0], text))
+        announce(row, kind)
         true
+      end
+
+      def announce(row, kind)
+        text = "remove #{row[1]} #{Line.first(row[2])}"
+        puts Line.fit(Dude::Helpers::MessageCommand.sent(row[0], text, kind))
       end
 
       def message(row)

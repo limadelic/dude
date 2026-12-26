@@ -12,14 +12,15 @@ describe Dude::Dudes::Claude do
   let(:status) { Object.new }
   let(:ok) { true }
   let(:out) { "backgrounded · 1a2b3c4d · robin\n" }
+  let(:err) { '' }
   let(:terminal) { true }
   let(:ask) { Object.new }
 
   before do
     stub(Dir).exist? { true }
     stub(status).success? { ok }
-    stub(Open3).capture2e(unset, 'claude', *arguments, chdir: folder) do
-      [out, status]
+    stub(Open3).capture3(unset, 'claude', *arguments, chdir: folder) do
+      [out, err, status]
     end
     stub(Dude::Dudes::Claude::Ask).terminal? { terminal }
   end
@@ -31,7 +32,7 @@ describe Dude::Dudes::Claude do
 
     context 'when claude refuses the folder' do
       let(:ok) { false }
-      let(:out) { "starting\n#{refusal}\n" }
+      let(:err) { "starting\n#{refusal}\n" }
 
       context 'on a terminal' do
         before do
@@ -57,7 +58,7 @@ describe Dude::Dudes::Claude do
 
     context 'when claude fails for another reason on a terminal' do
       let(:ok) { false }
-      let(:out) { "no room\n" }
+      let(:err) { "no room\n" }
 
       it 'raises it without asking' do
         dont_allow(Dude::Dudes::Claude::Ask).new

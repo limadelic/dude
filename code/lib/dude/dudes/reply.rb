@@ -29,8 +29,25 @@ module Dude
       end
 
       def ok?(block)
-        text = Array(block['content']).first.to_h['text']
-        JSON.parse(text.to_s)['success'] == true
+        !block['is_error'] && texts(block).any? { |text| success?(text) }
+      end
+
+      def success?(text)
+        parsed = parse(text)
+        parsed.is_a?(Hash) && parsed['success'] == true
+      end
+
+      def parse(text)
+        JSON.parse(text)
+      rescue JSON::ParserError
+        nil
+      end
+
+      def texts(block)
+        parts = block['content']
+        return [parts] if parts.is_a?(String)
+
+        Array(parts).map { |part| part['text'].to_s }
       end
 
       def blocks(type)

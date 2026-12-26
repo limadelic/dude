@@ -1,15 +1,21 @@
 require 'json'
-require_relative '../job/find'
+require_relative 'job_row'
 
 module Dude
   module Dudes
     class Hold
       BYPASS = 'bypassPermissions'
-      FLAG = '--dangerously-skip-permissions'
+      SKIP = '--dangerously-skip-permissions'
+      MODE = '--permission-mode'
 
-      def initialize(name, out)
+      def initialize(name, out, rows)
         @name = name
         @out = out
+        @rows = rows
+      end
+
+      def self.bypass?(out)
+        new(nil, out, []).sender_mode == BYPASS
       end
 
       def held?
@@ -17,25 +23,34 @@ module Dude
         job = state
         return false unless sender && job
 
-        (sender == BYPASS) != bypass?(job)
+        sender != BYPASS && bypass?(job)
+      end
+
+      def sender_mode
+        parsed(@out.lines.first.to_s)&.dig('permissionMode')
       end
 
       private
 
-      def sender_mode
-        JSON.parse(@out.lines.first.to_s)['permissionMode']
-      rescue JSON::ParserError
-        nil
-      end
-
       def state
-        path = Job::Find.new('name', @name).call
-        path && JSON.parse(File.read(path))
+        id = JobRow.of(@rows, @name).first&.dig('id')
+        id && parsed(File.read("#{Dir.home}/.claude/jobs/#{id}/state.json"))
+      rescue SystemCallError
+        nil
+      end
+
+      def parsed(text)
+        data = JSON.parse(text)
+        data if data.is_a?(Hash)
       rescue JSON::ParserError
         nil
       end
 
-      def bypass?(job) = Array(job['respawnFlags']).include?(FLAG)
+      def bypass?(job)
+        flags = Array(job['respawnFlags']).map(&:to_s)
+        flags.include?(SKIP) || flags.include?("#{MODE}=#{BYPASS}") ||
+          flags.each_cons(2).include?([MODE, BYPASS])
+      end
     end
   end
 end

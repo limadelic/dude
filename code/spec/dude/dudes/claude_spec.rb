@@ -16,27 +16,28 @@ describe Dude::Dudes::Claude do
   let(:ok) { true }
   let(:status) { Object.new }
   let(:out) { "stopped 1a2b3c4d\n" }
+  let(:err) { "" }
 
   let(:exists) { true }
 
   before do
     stub(Dir).exist? { exists }
     stub(status).success? { ok }
-    stub(Open3).capture2e(unset, 'claude', *arguments, chdir: folder) do
-      [out, status]
+    stub(Open3).capture3(unset, 'claude', *arguments, chdir: folder) do
+      [out, err, status]
     end
   end
 
   it 'runs claude with the arguments in the folder and no model' do
-    mock(Open3).capture2e(unset, 'claude', *arguments, chdir: folder) do
-      [out, status]
+    mock(Open3).capture3(unset, 'claude', *arguments, chdir: folder) do
+      [out, err, status]
     end
     sut.run(*arguments, chdir: folder)
   end
 
   it 'runs claude in the current folder when none is given' do
-    mock(Open3).capture2e(unset, 'claude', *arguments, chdir: '.') do
-      [out, status]
+    mock(Open3).capture3(unset, 'claude', *arguments, chdir: '.') do
+      [out, err, status]
     end
     sut.run(*arguments)
   end
@@ -58,7 +59,7 @@ describe Dude::Dudes::Claude do
     let(:exists) { false }
 
     it 'raises that the folder is gone and runs nothing' do
-      dont_allow(Open3).capture2e
+      dont_allow(Open3).capture3
       expect { sut.run(*arguments, chdir: folder) }
         .to raise_error(sut::Failed, "no folder #{folder}")
     end
@@ -66,7 +67,7 @@ describe Dude::Dudes::Claude do
 
   context 'when claude is not on the PATH' do
     before do
-      stub(Open3).capture2e(unset, 'claude', *arguments, chdir: folder) do
+      stub(Open3).capture3(unset, 'claude', *arguments, chdir: folder) do
         raise Errno::ENOENT, 'claude'
       end
     end
@@ -98,11 +99,22 @@ describe Dude::Dudes::Claude do
 
   context 'when the failed line has a non-ASCII character' do
     let(:ok) { false }
-    let(:out) { "starting\nfull ⑂\n".force_encoding('US-ASCII') }
+    let(:err) { "starting\nfull ⑂\n".force_encoding('US-ASCII') }
 
-    it 'raises the last line that claude printed' do
+    it 'raises the last line that claude printed on stderr' do
       expect { sut.run(*arguments, chdir: folder) }
         .to raise_error(sut::Failed, 'full ⑂')
+    end
+  end
+
+  context 'when claude fails and writes the message on stderr' do
+    let(:ok) { false }
+    let(:out) { "" }
+    let(:err) { "starting\nno room\n" }
+
+    it 'raises the last line of stderr' do
+      expect { sut.run(*arguments, chdir: folder) }
+        .to raise_error(sut::Failed, 'no room')
     end
   end
 end

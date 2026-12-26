@@ -1,5 +1,6 @@
 require 'json'
 require_relative 'claude'
+require_relative '../loops/agents'
 require_relative 'hold'
 require_relative 'reply'
 
@@ -19,7 +20,15 @@ module Dude
         out = Claude.run(*arguments)
         raise Claude::Failed, 'the words did not arrive' unless sent?(out)
 
-        Hold.new(@name, out).held? ? :held : :sent
+        held?(out) ? :held : :sent
+      end
+
+      def held?(out)
+        return false if Hold.bypass?(out)
+
+        Hold.new(@name, out, Loops::Agents.new.rows).held?
+      rescue Claude::Failed, Claude::Missing
+        false
       end
 
       def sent?(out)

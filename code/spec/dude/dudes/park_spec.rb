@@ -34,6 +34,7 @@ describe Dude::Dudes::Park do
   end
   let(:status) { Object.new }
   let(:out) { "done\n" }
+  let(:err) { '' }
   let(:files) { {} }
   let(:calls) { [] }
 
@@ -44,18 +45,18 @@ describe Dude::Dudes::Park do
     stub(File).write { |file, content| files[file] = content }
     stub(File).rename { |from, to| files[to] = files.delete(from) }
     stub(Open3).capture2('claude', 'agents', '--json') do
-      [JSON.generate(live), status]
+      [JSON.generate(live), '', status]
     end
     stub(Open3).capture2('claude', 'agents', '--all', '--json') do
-      [JSON.generate(all), status]
+      [JSON.generate(all), '', status]
     end
-    stub(Open3).capture2e(unset, 'claude', 'stop', job, chdir: '.') do
+    stub(Open3).capture3(unset, 'claude', 'stop', job, chdir: '.') do
       calls << [:stop, files.key?(path)]
-      [out, status]
+      [out, err, status]
     end
-    stub(Open3).capture2e(unset, 'claude', 'rm', job, chdir: '.') do
+    stub(Open3).capture3(unset, 'claude', 'rm', job, chdir: '.') do
       calls << [:rm]
-      [out, status]
+      [out, err, status]
     end
     stub(status).success? { true }
     stub(Dude::Dudes::Scratch).new(job) { scratch }
@@ -230,8 +231,8 @@ describe Dude::Dudes::Park do
   it 'keeps the row and the tmp folder when claude rm fails' do
     failing = Object.new
     stub(failing).success? { false }
-    stub(Open3).capture2e(unset, 'claude', 'rm', job, chdir: '.') do
-      ['gone', failing]
+    stub(Open3).capture3(unset, 'claude', 'rm', job, chdir: '.') do
+      ['', 'gone', failing]
     end
     mock(scratch).park
     expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, 'gone')
@@ -243,8 +244,8 @@ describe Dude::Dudes::Park do
   it 'writes no seat row when the stop fails' do
     failing = Object.new
     stub(failing).success? { false }
-    stub(Open3).capture2e(unset, 'claude', 'stop', job, chdir: '.') do
-      ['gone', failing]
+    stub(Open3).capture3(unset, 'claude', 'stop', job, chdir: '.') do
+      ['', 'gone', failing]
     end
     dont_allow(seat).call
     expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, 'gone')
@@ -355,7 +356,7 @@ describe Dude::Dudes::Park do
     let(:all) { [row.merge('state' => 'idle')] }
 
     it 'does nothing' do
-      dont_allow(Open3).capture2e
+      dont_allow(Open3).capture3
       expect(sut.call).to be_nil
     end
   end
@@ -364,7 +365,7 @@ describe Dude::Dudes::Park do
     let(:live) { [] }
 
     it 'does nothing' do
-      dont_allow(Open3).capture2e
+      dont_allow(Open3).capture3
       expect(sut.call).to be_nil
     end
   end
@@ -373,7 +374,7 @@ describe Dude::Dudes::Park do
     let(:live) { [{ 'name' => 'robin', 'sessionId' => session, 'cwd' => cwd }] }
 
     it 'raises that it has no job and saves nothing' do
-      dont_allow(Open3).capture2e
+      dont_allow(Open3).capture3
       expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, 'no job')
       expect(files).to be_empty
     end

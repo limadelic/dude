@@ -22,6 +22,7 @@ describe Dude::Loops::Remove do
   end
 
   let(:failed) { {} }
+  let(:held) { [] }
 
   before do
     stub(Dude::Dudes::Message).new do |name, text|
@@ -31,10 +32,15 @@ describe Dude::Loops::Remove do
   end
 
   def sender(name)
-    reason = failed[name]
     Object.new.tap do |object|
-      stub(object).call { raise Dude::Dudes::Claude::Failed, reason if reason }
+      stub(object).call { outcome(name) }
     end
+  end
+
+  def outcome(name)
+    raise Dude::Dudes::Claude::Failed, failed[name] if failed[name]
+
+    held.include?(name) ? :held : :sent
   end
 
   describe 'rm 1 3' do
@@ -59,6 +65,31 @@ describe Dude::Loops::Remove do
           "“remove Every hour check” → sent to plum\n"
         ).to_stdout
       expect([sent, result]).to eq([expected, [false, true]])
+    end
+  end
+
+  describe 'rm 1 when the words to wren wait for a yes' do
+    let(:held) { ['wren'] }
+
+    it 'prints held by and returns true' do
+      result = nil
+      expect { result = sut.call([1]) }
+        .to output("“remove Every 10 minutes ping” → held by wren\n").to_stdout
+      expect(result).to eq([true])
+    end
+  end
+
+  describe 'rm 1 3 when the words to wren did not arrive' do
+    let(:failed) { { 'wren' => 'the words did not arrive' } }
+
+    it 'prints the failure with no sent line for wren' do
+      result = nil
+      expect { result = sut.call([1, 3]) }
+        .to output(
+          "failed: wren: the words did not arrive\n" \
+          "“remove Every hour check” → sent to plum\n"
+        ).to_stdout
+      expect(result).to eq([false, true])
     end
   end
 

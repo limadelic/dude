@@ -20,20 +20,21 @@ describe Dude::Dudes::Stop do
   let(:ok) { true }
   let(:status) { Object.new }
   let(:out) { "stopped #{job}\n" }
+  let(:err) { '' }
 
   before do
     stub(Open3).capture2('claude', 'agents', '--json') do
-      [JSON.generate(live), status]
+      [JSON.generate(live), '', status]
     end
-    stub(Open3).capture2e(unset, 'claude', 'stop', job, chdir: '.') do
-      [out, status]
+    stub(Open3).capture3(unset, 'claude', 'stop', job, chdir: '.') do
+      [out, err, status]
     end
     stub(status).success? { ok }
   end
 
   it 'stops the live session by its job id with no folder' do
-    mock(Open3).capture2e(unset, 'claude', 'stop', job, chdir: '.') do
-      [out, status]
+    mock(Open3).capture3(unset, 'claude', 'stop', job, chdir: '.') do
+      [out, err, status]
     end
     sut.call
   end
@@ -42,7 +43,7 @@ describe Dude::Dudes::Stop do
     let(:live) { [] }
 
     it 'does nothing' do
-      dont_allow(Open3).capture2e
+      dont_allow(Open3).capture3
       sut.call
     end
   end
@@ -50,9 +51,9 @@ describe Dude::Dudes::Stop do
   context 'when a block is given' do
     it 'yields once, just before it stops the session' do
       calls = []
-      stub(Open3).capture2e(unset, 'claude', 'stop', job, chdir: '.') do
+      stub(Open3).capture3(unset, 'claude', 'stop', job, chdir: '.') do
         calls << :stop
-        [out, status]
+        [out, err, status]
       end
       sut.call { calls << :yield }
       expect(calls).to eq(%i[yield stop])
@@ -62,7 +63,7 @@ describe Dude::Dudes::Stop do
       let(:live) { [] }
 
       it 'does not yield' do
-        dont_allow(Open3).capture2e
+        dont_allow(Open3).capture3
         expect { |block| sut.call(&block) }.not_to yield_control
       end
     end
@@ -72,14 +73,14 @@ describe Dude::Dudes::Stop do
     let(:live) { [{ 'name' => 'robin', 'sessionId' => session, 'cwd' => cwd }] }
 
     it 'raises that it has no job and runs nothing' do
-      dont_allow(Open3).capture2e
+      dont_allow(Open3).capture3
       expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, 'no job')
     end
   end
 
   context 'when claude fails' do
     let(:ok) { false }
-    let(:out) { "starting\nno room ⑂🦦\n" }
+    let(:err) { "starting\nno room ⑂🦦\n" }
 
     it 'raises the last line that claude printed' do
       expect { sut.call }

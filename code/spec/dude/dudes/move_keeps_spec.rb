@@ -34,9 +34,9 @@ describe 'a move and a rename keep what they hold' do
     Dude::Dudes::Parked.new(path).rename({ 'otter' => 'wren' }, {}, {})
     stub(Dude::Dudes::TranscriptFile).new('o1') { transcript }
     stub(status).success? { true }
-    mock(Open3).capture2e(
+    mock(Open3).capture3(
       unset, 'claude', '--bg', '--name', 'wren', '--resume', 'o1', chdir: @home
-    ) { ["backgrounded · 1a2b3c4d · wren\n", status] }
+    ) { ["backgrounded · 1a2b3c4d · wren\n", '', status] }
     registry = Object.new.tap { |roster| stub(roster).known_rows { {} } }
     parked = Dude::Dudes::Parked.new(path)
     Dude::Dudes::Unpark.new('wren', parked, nil, registry).call

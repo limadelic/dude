@@ -35,6 +35,7 @@ describe Dude::Dudes::Unpark do
   let(:status) { Object.new }
   let(:ok) { true }
   let(:out) { "backgrounded · 1a2b3c4d · robin\n" }
+  let(:err) { '' }
   let(:files) { {} }
   let(:exists) { true }
   let(:transcript) { Object.new }
@@ -50,16 +51,16 @@ describe Dude::Dudes::Unpark do
     stub(File).write { |file, content| files[file] = content }
     stub(File).rename { |from, to| files[to] = files.delete(from) }
     files[path] = JSON.generate(rows)
-    stub(Open3).capture2e { [out, status] }
+    stub(Open3).capture3 { [out, err, status] }
     stub(File).file? { |file| disk.include?(file) }
     stub(status).success? { ok }
   end
 
   it 'resumes the saved session under its name in its saved folder' do
-    mock(Open3).capture2e(
+    mock(Open3).capture3(
       unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
       chdir: cwd
-    ) { [out, status] }
+    ) { [out, err, status] }
     sut.call
   end
 
@@ -74,11 +75,11 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with no second name and no second settings' do
-      mock(Open3).capture2e(
+      mock(Open3).capture3(
         unset, 'claude', '--bg', '--resume', session,
         '--name', 'robin', '--settings', 'saved.json',
         chdir: cwd
-      ) { [out, status] }
+      ) { [out, err, status] }
       sut.call
     end
   end
@@ -99,7 +100,7 @@ describe Dude::Dudes::Unpark do
 
   context 'when claude fails' do
     let(:ok) { false }
-    let(:out) { "no room\n" }
+    let(:err) { "no room\n" }
 
     it 'raises the last line and keeps the row' do
       expect { sut.call }
@@ -112,7 +113,7 @@ describe Dude::Dudes::Unpark do
     let(:transcript_ok) { false }
 
     it 'raises that there is no transcript and keeps the row' do
-      dont_allow(Open3).capture2e
+      dont_allow(Open3).capture3
       expect { sut.call }
         .to raise_error(Dude::Dudes::Claude::Failed, "no transcript #{session}")
       expect(parked.read).to eq(rows)
@@ -123,7 +124,7 @@ describe Dude::Dudes::Unpark do
     let(:exists) { false }
 
     it 'raises that there is no folder and keeps the row' do
-      dont_allow(Open3).capture2e
+      dont_allow(Open3).capture3
       expect { sut.call }
         .to raise_error(Dude::Dudes::Claude::Failed, "no folder #{cwd}")
       expect(parked.read).to eq(rows)
@@ -141,10 +142,10 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the flags after the resume' do
-      mock(Open3).capture2e(
+      mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--add-dir', cwd, '--model', 'opus', chdir: cwd
-      ) { [out, status] }
+      ) { [out, err, status] }
       sut.call
     end
   end
@@ -159,10 +160,10 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes without it' do
-      mock(Open3).capture2e(
+      mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--model', 'opus', chdir: cwd
-      ) { [out, status] }
+      ) { [out, err, status] }
       sut.call
     end
   end
@@ -178,10 +179,10 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the name once' do
-      mock(Open3).capture2e(
+      mock(Open3).capture3(
         unset, 'claude', '--bg', '--resume', session,
         '--name', 'robin', '--model', 'opus', chdir: cwd
-      ) { [out, status] }
+      ) { [out, err, status] }
       sut.call
     end
   end
@@ -190,10 +191,10 @@ describe Dude::Dudes::Unpark do
     let(:known) { { 'robin' => { 'home' => home } } }
 
     it 'resumes with the settings of the home after the flags' do
-      mock(Open3).capture2e(
+      mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings, chdir: cwd
-      ) { [out, status] }
+      ) { [out, err, status] }
       sut.call
     end
 
@@ -208,10 +209,10 @@ describe Dude::Dudes::Unpark do
       end
 
       it 'resumes with the settings once, unchanged' do
-        mock(Open3).capture2e(
+        mock(Open3).capture3(
           unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
           '--settings', settings, '--model', 'opus', chdir: cwd
-        ) { [out, status] }
+        ) { [out, err, status] }
         sut.call
       end
     end
@@ -221,7 +222,7 @@ describe Dude::Dudes::Unpark do
     let(:rows) { {} }
 
     it 'runs nothing and returns nil' do
-      dont_allow(Open3).capture2e
+      dont_allow(Open3).capture3
       expect(sut.call).to be_nil
     end
   end
@@ -247,10 +248,10 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the name once' do
-      mock(Open3).capture2e(
+      mock(Open3).capture3(
         unset, 'claude', '--bg', '--resume', session,
         '--name=robin', '--model', 'opus', chdir: cwd
-      ) { [out, status] }
+      ) { [out, err, status] }
       sut.call
     end
   end
@@ -267,10 +268,10 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the settings once, unchanged' do
-      mock(Open3).capture2e(
+      mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         "--settings=#{settings}", '--model', 'opus', chdir: cwd
-      ) { [out, status] }
+      ) { [out, err, status] }
       sut.call
     end
   end
@@ -286,10 +287,10 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the settings and no skip flag' do
-      mock(Open3).capture2e(
+      mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--model', 'opus', '--settings', settings, chdir: cwd
-      ) { [out, status] }
+      ) { [out, err, status] }
       sut.call
     end
   end
@@ -308,10 +309,10 @@ describe Dude::Dudes::Unpark do
     end
 
     it 'resumes with the settings that hold both hooks' do
-      mock(Open3).capture2e(
+      mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', both, chdir: cwd
-      ) { [out, status] }
+      ) { [out, err, status] }
       sut.call
     end
   end
