@@ -1,10 +1,9 @@
 require_relative 'claude'
 require_relative 'fork_local'
+require_relative 'fork_place'
 require_relative 'fork_row'
 require_relative 'fork_session'
 require_relative 'hush'
-require_relative 'paint'
-require_relative '../dom/sort'
 
 module Dude
   module Dudes
@@ -40,14 +39,8 @@ module Dude
 
       def finish(id)
         @session.wait(id)
-        beside(id)
+        ForkPlace.new(id, @dude).call
         puts "made: #{@name}"
-      end
-
-      def beside(id)
-        color = Paint.job_of(@dude.id)&.dig(:color)
-        Paint.new(id, color).call if color
-        Dom::Sort.new(@dude.dom).call if @dude.dom
       end
 
       def quit(error)
