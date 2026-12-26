@@ -7,9 +7,8 @@ require_relative 'daily_checkpoint'
 module Dude
   module StatusLine
     class EnterpriseSpendProvider
-      def initialize(session, token = nil)
+      def initialize(session)
         @session = session
-        @token = token
       end
 
       def get
@@ -58,7 +57,7 @@ module Dude
       end
 
       def token_value
-        @token || Dude::StatusLine::AnthropicToken.fetch
+        Dude::StatusLine::AnthropicToken.fetch
       end
 
       def fetch_usage(token)

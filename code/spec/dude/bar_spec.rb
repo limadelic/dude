@@ -552,6 +552,22 @@ describe Dude::BarShow do
         .to raise_error(SystemExit, 'no bar yet for this session')
     end
   end
+
+  context 'under DUDE_GUIDE with a saved bar' do
+    around do |example|
+      ENV['DUDE_GUIDE'] = '1'
+      example.run
+    ensure
+      ENV.delete('DUDE_GUIDE')
+    end
+
+    before { dont_allow(Dude::StatusLine::AnthropicToken).fetch }
+
+    it 'prints nothing to show for usage and asks no token' do
+      expect { sut.run(['usage']) }
+        .to output("nothing to show for usage\n").to_stdout
+    end
+  end
 end
 
 describe Dude::BarShow, 'the bar of a status line run' do

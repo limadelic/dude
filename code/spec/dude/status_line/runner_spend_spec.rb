@@ -27,8 +27,7 @@ describe 'Runner spend_section integration' do
     end
 
     it 'shows rate limit bars, not enterprise spend' do
-      stub(Dude::StatusLine::EnterpriseSpend)
-        .new(anything) { raise "should not call" }
+      dont_allow(Dude::StatusLine::EnterpriseSpendProvider).new
       sut = Dude::StatusLine::Runner.new(session_input)
       output = capture_output { sut.run }
 
