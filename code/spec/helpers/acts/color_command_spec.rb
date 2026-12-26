@@ -158,7 +158,7 @@ describe Dude::Helpers::Acts::ColorCommand, 'bare color outside a session' do
   end
 
   it 'reads the live holder and takes no removed dude over' do
-    mock(Dude::Helpers::Targets).new(Dude::DefaultName::TARGET, registry, takeover: false) { targets }
+    mock(Dude::Helpers::Targets).new(Dude::Grammar::DefaultName::TARGET, registry, takeover: false) { targets }
     dont_allow(Dude::Dudes::Aside).takeover
 
     expect { sut.call }.to output("  \e[30;42mgreen\e[0m\n").to_stdout

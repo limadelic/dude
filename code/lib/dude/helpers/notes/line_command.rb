@@ -1,6 +1,6 @@
 require_relative '../../local/resolver'
 require_relative '../../local/field'
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 require_relative '../../dudes/parentage'
 require_relative '../selection'
 
@@ -13,7 +13,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @named = Dude::Sentence.new(words).terms.any?(&:name)
+          @named = Dude::Grammar::Sentence.new(words).terms.any?(&:name)
         end
 
         def call

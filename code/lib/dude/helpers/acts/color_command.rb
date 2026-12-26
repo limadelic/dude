@@ -1,6 +1,6 @@
-require_relative '../../default_name'
-require_relative '../../name'
-require_relative '../../sentence'
+require_relative '../../grammar/default_name'
+require_relative '../../grammar/name'
+require_relative '../../grammar/sentence'
 require_relative '../../dudes/paint'
 require_relative '../../dudes/lists/session_colors'
 require_relative '../power/attempt'
@@ -19,7 +19,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Sentence.new(words)
+          @sentence = Dude::Grammar::Sentence.new(words)
           @color = @sentence.words.first
         end
 
@@ -39,9 +39,9 @@ module Dude
 
         def show_dude
           dude = Targets.new(
-            Dude::DefaultName::TARGET, @registry, takeover: false
+            Dude::Grammar::DefaultName::TARGET, @registry, takeover: false
           ).call.first
-          abort "no dude named #{Dude::Name::DEFAULT}" unless dude
+          abort "no dude named #{Dude::Grammar::Name::DEFAULT}" unless dude
           job = Dude::Dudes::Paint.job_of(dude.id)
           abort Power::Attempt.line(dude.name) unless job
 

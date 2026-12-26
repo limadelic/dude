@@ -1,8 +1,8 @@
 require_relative '../../dom/jobs/move'
 require_relative '../../dom/jobs/sort'
 require_relative '../../dom/store'
-require_relative '../../name'
-require_relative '../../sentence'
+require_relative '../../grammar/name'
+require_relative '../../grammar/sentence'
 require_relative '../../dudes/moves/rename'
 require_relative '../../dudes/moves/mv_names'
 require_relative '../../dudes/moves/home_dom'
@@ -28,7 +28,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Sentence.new(words)
+          @sentence = Dude::Grammar::Sentence.new(words)
           @typed = @sentence.words
           @dom = into? ? @typed.last : target(@typed)
         end
@@ -47,7 +47,7 @@ module Dude
         def into? = @typed.size == 3 && @typed[1] == 'dom'
 
         def rename_into
-          return usage unless Dude::Name.good?(@typed.first)
+          return usage unless Dude::Grammar::Name.good?(@typed.first)
 
           dudes = Targets.new(@words, @registry, takeover: false).call
           checked(dudes)
@@ -103,7 +103,7 @@ module Dude
         end
 
         def rename
-          return usage unless Dude::Name.good?(@dom)
+          return usage unless Dude::Grammar::Name.good?(@dom)
 
           dudes = Targets.new(@words, @registry, takeover: false).call
           check.rename(dudes, @dom)

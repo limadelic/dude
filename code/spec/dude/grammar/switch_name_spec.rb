@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/switch_name'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/grammar/switch_name'
 
-describe Dude::SwitchName do
+describe Dude::Grammar::SwitchName do
   let(:roster) do
     {
       'kiwi' => {}, 'heron ⑂ pear' => {}, 'date' => { 'dom' => 'plum' },
@@ -169,9 +169,11 @@ describe Dude::SwitchName do
     let(:commands) { %w[abide yolo tell eli] }
 
     it 'does not take eli -rm as the lint command' do
-      at = Dude::AtName.new(%w[eli -rm], commands)
-      expect(Dude::OnOffDude.new(registry, [], at).taken?(%w[eli], '-rm', []))
-        .to be(false)
+      at = Dude::Grammar::AtName.new(%w[eli -rm], commands)
+      expect(
+        Dude::Grammar::OnOffDude.new(registry, [], at)
+          .taken?(%w[eli], '-rm', [])
+      ).to be(false)
     end
   end
 

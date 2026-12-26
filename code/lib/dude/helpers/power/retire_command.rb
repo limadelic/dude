@@ -1,5 +1,5 @@
 require_relative '../../dom/retirement'
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/parentage'
@@ -90,7 +90,7 @@ module Dude
         end
 
         def single_term
-          terms = Dude::Sentence.new(@words).terms
+          terms = Dude::Grammar::Sentence.new(@words).terms
           terms.first if terms.one? && !terms.first.minus?
         end
 

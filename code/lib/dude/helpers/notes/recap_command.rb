@@ -2,7 +2,7 @@ require_relative '../command'
 require 'json'
 require_relative '../../local/recap/line'
 require_relative '../../local/gate/guard'
-require_relative '../../sentence_help'
+require_relative '../../grammar/sentence_help'
 
 module Dude
   module Helpers
@@ -12,7 +12,8 @@ module Dude
 
         desc "line", "Print the local file of this session", hide: true
         def line(*words)
-          return abort(SentenceHelp.line('recap')) if words.any? || $stdin.tty?
+          return abort(Grammar::SentenceHelp.line('recap')) if words.any? ||
+            $stdin.tty?
 
           RecapCommand.recap(STDIN.read)
         rescue StandardError then nil

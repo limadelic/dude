@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/named'
 require_relative '../../../../lib/dude/dudes/parentage'
-require_relative '../../../../lib/dude/sentence'
+require_relative '../../../../lib/dude/grammar/sentence'
 
 describe Dude::Dudes::Lists::Named do
   let(:rows) do
@@ -23,7 +23,7 @@ describe Dude::Dudes::Lists::Named do
   end
 
   def named(*words)
-    described_class.new(Dude::Sentence.new(words).terms, registry)
+    described_class.new(Dude::Grammar::Sentence.new(words).terms, registry)
   end
 
   def refusal(*words)

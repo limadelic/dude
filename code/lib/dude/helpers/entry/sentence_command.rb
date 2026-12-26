@@ -1,6 +1,6 @@
-require_relative '../../sentence'
-require_relative '../../default_name'
-require_relative '../../sentence_help'
+require_relative '../../grammar/sentence'
+require_relative '../../grammar/default_name'
+require_relative '../../grammar/sentence_help'
 require_relative '../../dom/unknown'
 require_relative '../../commands'
 require_relative 'bare_command'
@@ -16,7 +16,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Sentence.new(words)
+          @sentence = Dude::Grammar::Sentence.new(words)
         end
 
         def call
@@ -28,10 +28,10 @@ module Dude
           abort e.message
         end
 
-        def words = Dude::DefaultName.words(@sentence, @words)
+        def words = Dude::Grammar::DefaultName.words(@sentence, @words)
 
         def refusal
-          return Dude::SentenceHelp.line(bare.word) if bare.unknown_word?
+          return Grammar::SentenceHelp.line(bare.word) if bare.unknown_word?
 
           "#{bare.word} takes no name"
         end
@@ -39,7 +39,7 @@ module Dude
         def named_local?
           @sentence.command == Commands::MESSAGE &&
             @sentence.words == ['local'] &&
-            @sentence.terms.any? { _1.kind == Sentence::NAMED }
+            @sentence.terms.any? { _1.kind == Grammar::Sentence::NAMED }
         end
 
         def refused?

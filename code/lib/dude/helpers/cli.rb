@@ -2,8 +2,8 @@ require 'thor'
 require 'json'
 require_relative '../dom/list'
 require_relative '../dudes/lists/list'
-require_relative '../sentence'
-require_relative '../sentence_help'
+require_relative '../grammar/sentence'
+require_relative '../grammar/sentence_help'
 require_relative 'notes/recap_command'
 require_relative 'transcript_command'
 require_relative 'command'
@@ -24,7 +24,7 @@ module Dude
   module Helpers
     class Cli < Command
       extend Entry::SentenceEntry
-      extend SentenceHelp
+      extend Grammar::SentenceHelp
 
       def self.exit_on_failure? = true
 

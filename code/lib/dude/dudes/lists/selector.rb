@@ -1,5 +1,5 @@
 require_relative '../../filters'
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 
 module Dude
   module Dudes
@@ -70,7 +70,7 @@ module Dude
           take_plain(kind)
         end
 
-        def scopes = { 'dom' => @doms, 'don' => @dons, Sentence::NAMED => @dudes }
+        def scopes = { 'dom' => @doms, 'don' => @dons, Grammar::Sentence::NAMED => @dudes }
 
         def take_named(kind, name)
           @kinds << kind

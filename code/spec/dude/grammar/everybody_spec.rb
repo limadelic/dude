@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/everybody'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/grammar/everybody'
 
-describe Dude::Everybody do
+describe Dude::Grammar::Everybody do
   [
     ['ls', true],
     ['ls ls', true],
@@ -25,7 +25,7 @@ describe Dude::Everybody do
     ['', false]
   ].each do |text, wide|
     it "says #{text.inspect} is #{wide ? 'everybody' : 'narrowed'}" do
-      terms = Dude::Sentence.new(text.split).terms
+      terms = Dude::Grammar::Sentence.new(text.split).terms
       expect(described_class.new(terms).call).to eq(wide)
     end
   end

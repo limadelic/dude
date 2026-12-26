@@ -1,6 +1,6 @@
-require_relative '../default_name'
-require_relative '../name'
-require_relative '../sentence'
+require_relative '../grammar/default_name'
+require_relative '../grammar/name'
+require_relative '../grammar/sentence'
 require_relative '../dom/creation'
 require_relative '../dom/fork_creation'
 require_relative '../dom/store'
@@ -20,7 +20,7 @@ module Dude
 
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
-      NAME = Dude::Name::SINGLE
+      NAME = Dude::Grammar::Name::SINGLE
       COLORED = ['color', Dude::Dudes::Paint::COLOR]
       SHAPES = [
         ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name],
@@ -33,7 +33,7 @@ module Dude
       def initialize(words, registry)
         @words = words
         @registry = registry
-        @sentence = Dude::Sentence.new(words)
+        @sentence = Dude::Grammar::Sentence.new(words)
       end
 
       def call
@@ -81,7 +81,7 @@ module Dude
 
       def suffix = @sentence.words.drop(1).join(' ')
 
-      def default? = Dude::DefaultName.new_default?(@sentence)
+      def default? = Dude::Grammar::DefaultName.new_default?(@sentence)
 
       def free? = bare_name? && dom_name.nil?
 

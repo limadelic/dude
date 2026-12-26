@@ -1,4 +1,4 @@
-require_relative '../everybody'
+require_relative '../grammar/everybody'
 require_relative '../refusal'
 
 module Dude
@@ -16,7 +16,7 @@ module Dude
       end
 
       def refuse_everybody(terms)
-        raise Refusal, 'that means more than one dude: name one' if Dude::Everybody.new(terms).call
+        raise Refusal, 'that means more than one dude: name one' if Dude::Grammar::Everybody.new(terms).call
       end
     end
   end

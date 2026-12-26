@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/sentence'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/grammar/sentence'
 
-describe Dude::Sentence do
+describe Dude::Grammar::Sentence do
   let(:sut) { described_class.new(sentence.split) }
   let(:reading) { [sut.filters, sut.command, sut.words] }
 

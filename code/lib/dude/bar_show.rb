@@ -1,5 +1,5 @@
-require_relative 'default_name'
-require_relative 'name'
+require_relative 'grammar/default_name'
+require_relative 'grammar/name'
 require_relative 'helpers'
 require_relative 'helpers/targets'
 require_relative 'status_line/runner'
@@ -51,7 +51,7 @@ module Dude
 
     def dude_id
       targets = Helpers::Targets.new(
-        DefaultName::TARGET, Helpers.registry, takeover: false
+        Grammar::DefaultName::TARGET, Helpers.registry, takeover: false
       )
       targets.call.first&.id
     end

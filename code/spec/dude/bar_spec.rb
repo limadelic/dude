@@ -569,7 +569,7 @@ describe Dude::BarShow do
     end
 
     it 'finds the dude without taking a removed one over' do
-      mock(Dude::Helpers::Targets).new(Dude::DefaultName::TARGET, anything, takeover: false) { targets }
+      mock(Dude::Helpers::Targets).new(Dude::Grammar::DefaultName::TARGET, anything, takeover: false) { targets }
       dont_allow(Dude::Dudes::Aside).takeover
       stub(Dude::StatusLine::BarSnapshot).read(nil) { nil }
 

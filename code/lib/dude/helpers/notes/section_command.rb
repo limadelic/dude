@@ -4,7 +4,7 @@ require_relative '../../job/reader'
 require_relative '../../local/block'
 require_relative '../../local/body'
 require_relative '../../local/resolver'
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 require_relative '../caller_local'
 
 module Dude
@@ -14,7 +14,7 @@ module Dude
         def call
           return (puts "no #{word}" if super.empty?) unless bare?
 
-          words = [Sentence::NAMED, *caller_name.split(' '), verb]
+          words = [Grammar::Sentence::NAMED, *caller_name.split(' '), verb]
           require_relative 'caller_section'
           CallerSection.new(words, @registry).call
         end
@@ -53,15 +53,15 @@ module Dude
           @colors ||= Dude::Dudes::Lists::SessionColors.new(Dude::Job::Reader.new.call)
         end
 
-        def alone? = terms.any? { |term| term.kind == Sentence::NAMED }
+        def alone? = terms.any? { |term| term.kind == Grammar::Sentence::NAMED }
 
         def word = verb == 'todo' ? 'todos' : verb
 
-        def terms = Dude::Sentence.new(@words).terms
+        def terms = Dude::Grammar::Sentence.new(@words).terms
 
         def id = ENV['CLAUDE_CODE_SESSION_ID']
 
-        def verb = Dude::Sentence.new(@words).command
+        def verb = Dude::Grammar::Sentence.new(@words).command
       end
     end
   end

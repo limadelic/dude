@@ -6,7 +6,7 @@ require_relative '../refusal'
 require_relative '../dudes/lists/known'
 require_relative '../dudes/lists/list'
 require_relative '../dudes/sleep/parked'
-require_relative '../sentence'
+require_relative '../grammar/sentence'
 require_relative '../dudes/lists/selector'
 require_relative '../transcript/dude_registry'
 require_relative 'sets'
@@ -18,7 +18,7 @@ module Dude
         @registry = registry
         @renderer = renderer
         @sets = Sets.new(sources, registry)
-        @sentence = Dude::Sentence.new(words)
+        @sentence = Dude::Grammar::Sentence.new(words)
         @selector = Dude::Dudes::Lists::Selector.new(@sentence.terms)
       end
 
@@ -71,7 +71,7 @@ module Dude
         pairs.each { |type, name| exact.verify!(type, name) }
         unknown = unknown_dude
         Dude::Dudes::Lists::Exact.abort_missing(
-          Sentence::NAMED,
+          Grammar::Sentence::NAMED,
           unknown
         ) if unknown
       end

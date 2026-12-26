@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/leading_name'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/grammar/leading_name'
 
-describe Dude::LeadingName do
+describe Dude::Grammar::LeadingName do
   let(:pool) { ['otter', 'reed', 'heron ⑂ pear', 'lime.birch'] }
   let(:names) { -> { pool } }
 

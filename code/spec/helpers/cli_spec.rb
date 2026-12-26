@@ -118,7 +118,7 @@ describe Dude::Helpers::Cli do
       cli = described_class
       [%w[status_line], %w[help]].each do |words|
         args = [words, Dude::Helpers.registry, cli.commands.keys, cli.typed]
-        expect(Dude::SwitchName.rewrite(*args)).to eq(words)
+        expect(Dude::Grammar::SwitchName.rewrite(*args)).to eq(words)
       end
     end
   end

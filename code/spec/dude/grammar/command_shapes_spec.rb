@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/command_shapes'
-require_relative '../../lib/dude/dudes/paint'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/grammar/command_shapes'
+require_relative '../../../lib/dude/dudes/paint'
 
-describe Dude::CommandShapes do
+describe Dude::Grammar::CommandShapes do
   let(:sut) { described_class.new(made_up) }
   let(:made_up) do
     {

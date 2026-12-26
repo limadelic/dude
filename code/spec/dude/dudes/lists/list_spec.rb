@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/list'
 require_relative '../../../../lib/dude/dudes/sleep/parked'
-require_relative '../../../../lib/dude/sentence'
+require_relative '../../../../lib/dude/grammar/sentence'
 
 describe Dude::Dudes::Lists::List do
   include RR::DSL
@@ -711,7 +711,7 @@ describe Dude::Dudes::Lists::List do
         { 'name' => 'gamma', 'state' => 'idle' }
       ]
     end
-    let(:selector) { Dude::Dudes::Lists::Selector.new(Dude::Sentence.new(words).terms) }
+    let(:selector) { Dude::Dudes::Lists::Selector.new(Dude::Grammar::Sentence.new(words).terms) }
     let(:output) do
       sut.call(**selector.options, minus: selector.minus.map(&:options))
     end

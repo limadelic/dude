@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/section_name'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/grammar/section_name'
 
-describe Dude::SectionName do
+describe Dude::Grammar::SectionName do
   let(:sut) { described_class.new(words, registry) }
   let(:registry) { Struct.new(:roster, :doms).new(roster, {}) }
   let(:roster) { { 'lark ⑂ local' => {}, 'lark ⑂ trill' => {} } }

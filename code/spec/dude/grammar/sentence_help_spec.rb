@@ -1,9 +1,12 @@
 require 'dude/helpers/cli'
-require 'dude/sentence_help'
+require 'dude/grammar/sentence_help'
 
-RSpec.describe Dude::SentenceHelp do
+RSpec.describe Dude::Grammar::SentenceHelp do
   let(:words) do
-    text = [Dude::Sentence.filter_words, Dude::Sentence.command_words].join(' ')
+    text = [
+      Dude::Grammar::Sentence.filter_words,
+      Dude::Grammar::Sentence.command_words
+    ].join(' ')
     text.split - ['NAME']
   end
   let(:commands) { Dude::Helpers::Cli.all_commands.keys }

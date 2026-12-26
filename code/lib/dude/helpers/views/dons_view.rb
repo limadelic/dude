@@ -1,4 +1,4 @@
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 require_relative '../../loops/agents'
 require_relative '../../dom/store'
 require_relative '../../dudes/lists/list'
@@ -28,7 +28,7 @@ module Dude
         end
 
         def options
-          Dude::Sentence.new(@words).terms.reject { |term| term.kind == 'dons' }
+          Dude::Grammar::Sentence.new(@words).terms.reject { |term| term.kind == 'dons' }
         end
 
         def list

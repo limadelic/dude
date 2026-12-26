@@ -25,7 +25,7 @@ describe Dude::Local::Body do
     let(:words) { described_class.words }
 
     it 'has no word that is a filter' do
-      expect(words & Dude::Sentence::FILTERS.keys).to eq([])
+      expect(words & Dude::Grammar::Sentence::FILTERS.keys).to eq([])
     end
 
     it 'has no word that is a Thor command' do

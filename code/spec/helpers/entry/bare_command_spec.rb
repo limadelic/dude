@@ -33,7 +33,7 @@ describe Dude::Helpers::Entry::BareCommand do
   end
 
   def refused(*words)
-    sentence = Dude::Sentence.new(['@', 'dew', 'global', *words])
+    sentence = Dude::Grammar::Sentence.new(['@', 'dew', 'global', *words])
     described_class.new(sentence).refused?
   end
 
@@ -58,7 +58,7 @@ describe Dude::Helpers::Entry::BareCommand do
   end
 
   def refused_after_name(*words)
-    sentence = Dude::Sentence.new(['@', 'dew', *words])
+    sentence = Dude::Grammar::Sentence.new(['@', 'dew', *words])
     described_class.new(sentence).refused?
   end
 
@@ -87,7 +87,8 @@ describe Dude::Helpers::Entry::BareCommand do
   context 'when a gone word comes' do
     [%w[dudes], %w[dudes list], %w[silos]].each do |words|
       it "is gone: #{words.join(' ')}" do
-        expect(described_class.new(Dude::Sentence.new(words))).to be_gone
+        expect(described_class.new(Dude::Grammar::Sentence.new(words)))
+          .to be_gone
       end
     end
   end
@@ -105,13 +106,13 @@ describe Dude::Helpers::Entry::BareCommand do
 
   context 'when a set is followed by a command word alone' do
     it 'refuses recap' do
-      sentence = Dude::Sentence.new(%w[loops recap])
+      sentence = Dude::Grammar::Sentence.new(%w[loops recap])
       expect(described_class.new(sentence).refused?).to be true
     end
   end
 
   def unknown_after_name(*words)
-    sentence = Dude::Sentence.new(['@', 'dew', *words])
+    sentence = Dude::Grammar::Sentence.new(['@', 'dew', *words])
     described_class.new(sentence)
   end
 
@@ -146,7 +147,7 @@ describe Dude::Helpers::Entry::BareCommand do
 
     it 'names the command words with no help line' do
       missing = Dude::Commands::COMMANDS.words.select do |word|
-        Dude::SentenceHelp.line(word).nil?
+        Dude::Grammar::SentenceHelp.line(word).nil?
       end
       expect(missing).to eq %w[list message]
     end
@@ -155,7 +156,7 @@ describe Dude::Helpers::Entry::BareCommand do
       Dude::Commands::COMMANDS.words.each do |word|
         next unless unknown_after_name(word, 'zzzzz').unknown_word?
 
-        expect(Dude::SentenceHelp.line(word)).not_to be_nil, word
+        expect(Dude::Grammar::SentenceHelp.line(word)).not_to be_nil, word
       end
     end
   end

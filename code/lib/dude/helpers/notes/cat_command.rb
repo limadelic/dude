@@ -5,7 +5,7 @@ require_relative '../../local/body'
 require_relative '../../local/session'
 require_relative '../../local/text'
 require_relative '../caller_local'
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 require_relative 'section_command'
 require_relative '../usage'
 
@@ -39,7 +39,7 @@ module Dude
         end
 
         def section?
-          command = Dude::Sentence.new(@words).command
+          command = Dude::Grammar::Sentence.new(@words).command
           Dude::Local::Body.words.include?(command)
         end
 

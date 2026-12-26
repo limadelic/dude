@@ -1,4 +1,4 @@
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 require_relative '../../eli'
 require_relative '../../local/block'
 require_relative '../../local/resolver'
@@ -32,7 +32,7 @@ module Dude
 
         private
 
-        def sentence = @sentence ||= Dude::Sentence.new(@words)
+        def sentence = @sentence ||= Dude::Grammar::Sentence.new(@words)
 
         def native?
           sentence.filters.empty?

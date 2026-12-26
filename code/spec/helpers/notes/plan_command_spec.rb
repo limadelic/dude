@@ -73,7 +73,7 @@ describe Dude::Helpers::Notes::PlanCommand do
       let(:words) { %w[plan matrix] }
 
       it 'takes the plans of that dude' do
-        stub(Dude::SectionName).default { nil }
+        stub(Dude::Grammar::SectionName).default { nil }
         stub(sut).caller_name { 'lana' }
         stub(File).file?(anything) { true }
         stub(File).binread(anything) { "# how\n" }

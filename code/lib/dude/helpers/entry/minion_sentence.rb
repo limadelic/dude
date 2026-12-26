@@ -1,5 +1,5 @@
 require_relative '../../minion'
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 
 module Dude
   module Helpers
@@ -8,7 +8,7 @@ module Dude
         SHAPES = [[:name], []]
 
         def initialize(words, _registry)
-          @sentence = Dude::Sentence.new(words)
+          @sentence = Dude::Grammar::Sentence.new(words)
         end
 
         def call = Dude::Minion.new(name).run

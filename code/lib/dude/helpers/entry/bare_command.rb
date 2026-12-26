@@ -1,10 +1,10 @@
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 require_relative '../../commands'
 require_relative '../../bar'
 require_relative '../../global'
 require_relative '../../hooks'
-require_relative '../../command_shapes'
-require_relative '../../sentence_help'
+require_relative '../../grammar/command_shapes'
+require_relative '../../grammar/sentence_help'
 require_relative '../transcript_command'
 
 module Dude
@@ -59,7 +59,7 @@ module Dude
         end
 
         def refusable?
-          lone? && !Dude::SentenceHelp.line(word).nil?
+          lone? && !Dude::Grammar::SentenceHelp.line(word).nil?
         end
 
         def command = Dude::Helpers::Cli.map.fetch(word, word)
@@ -82,7 +82,7 @@ module Dude
         end
 
         def command_word?(word)
-          return false if Dude::Sentence::FILTERS.key?(word)
+          return false if Dude::Grammar::Sentence::FILTERS.key?(word)
 
           Commands::COMMANDS.key?(word) ||
             Dude::Helpers::Cli.all_commands.key?(word) ||

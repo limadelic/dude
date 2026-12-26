@@ -1,10 +1,10 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/selector'
-require_relative '../../../../lib/dude/sentence'
+require_relative '../../../../lib/dude/grammar/sentence'
 
 describe Dude::Dudes::Lists::Selector do
   let(:sut) { described_class.new(terms) }
-  let(:terms) { Dude::Sentence.new(filters.join(' ').split).terms }
+  let(:terms) { Dude::Grammar::Sentence.new(filters.join(' ').split).terms }
 
   context 'when a dom and forks are given' do
     let(:filters) { ['dom rec', 'forks'] }
@@ -148,7 +148,7 @@ describe Dude::Dudes::Lists::Selector do
 
   context 'when the filters come in another order' do
     let(:filters) { ['@ nag', 'dom rec'] }
-    let(:other) { described_class.new(Dude::Sentence.new(%w[dom rec @ nag]).terms) }
+    let(:other) { described_class.new(Dude::Grammar::Sentence.new(%w[dom rec @ nag]).terms) }
 
     it 'keeps the same options' do
       expect(sut.options).to eq(other.options)

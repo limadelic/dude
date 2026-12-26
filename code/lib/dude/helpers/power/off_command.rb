@@ -1,4 +1,4 @@
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 require_relative '../views/list_command'
 require_relative 'switch_command'
 require_relative '../usage'
@@ -14,7 +14,7 @@ module Dude
         def initialize(words, registry)
           @words = words
           @registry = registry
-          @sentence = Dude::Sentence.new(words)
+          @sentence = Dude::Grammar::Sentence.new(words)
           @lists = Views::ListCommand.new(words, registry)
         end
 

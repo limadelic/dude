@@ -1,6 +1,6 @@
 require_relative '../../dudes/lists/known'
 require_relative '../../filters'
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 require_relative '../selection'
 
 module Dude
@@ -11,7 +11,7 @@ module Dude
           @words = words
           @registry = registry
           @sources = Filters.sources
-          @terms = Dude::Sentence.new(words).terms
+          @terms = Dude::Grammar::Sentence.new(words).terms
           @kind = list_kind
         end
 

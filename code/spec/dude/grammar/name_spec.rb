@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/name'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/grammar/name'
 
-describe Dude::Name do
+describe Dude::Grammar::Name do
   describe '.good?' do
     it 'takes a plain name and a name with a dot' do
       expect(described_class.good?('lime')).to be(true)

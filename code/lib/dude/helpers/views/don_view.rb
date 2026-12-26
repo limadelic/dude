@@ -1,5 +1,5 @@
 require_relative '../../dom/store'
-require_relative '../../sentence'
+require_relative '../../grammar/sentence'
 require_relative '../../dudes/lists/list'
 
 module Dude
@@ -18,7 +18,7 @@ module Dude
 
         private
 
-        def name = Dude::Sentence.new(@words).terms.first.name
+        def name = Dude::Grammar::Sentence.new(@words).terms.first.name
       end
     end
   end

@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/at_name'
-require_relative '../../lib/dude/dudes/claude'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/grammar/at_name'
+require_relative '../../../lib/dude/dudes/claude'
 
-describe Dude::AtName do
+describe Dude::Grammar::AtName do
   include RR::DSL
 
   %w[rm off ls yolo].each do |word|

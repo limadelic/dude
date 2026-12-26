@@ -1,7 +1,7 @@
 require_relative 'section_command'
 require_relative '../usage'
 require_relative '../../homes'
-require_relative '../../section_name'
+require_relative '../../grammar/section_name'
 
 module Dude
   module Helpers
@@ -21,7 +21,7 @@ module Dude
 
         private
 
-        def plan_id = Dude::Sentence.new(@words).words.first
+        def plan_id = Dude::Grammar::Sentence.new(@words).words.first
 
         def plan_file(owner)
           line = plans(owner).find { _1.start_with?("- #{plan_id}: ") }
@@ -53,7 +53,8 @@ module Dude
         def alone? = owners.size == 1
 
         def owners
-          @owners ||= bare? ? [Dude::SectionName.default || caller_name] : names
+          @owners ||=
+            bare? ? [Grammar::SectionName.default || caller_name] : names
         end
       end
     end
