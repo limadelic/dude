@@ -4,9 +4,20 @@ require_relative '../../../lib/dude/dudes/fork_creation'
 describe Dude::Dudes::ForkCreation do
   include RR::DSL
 
-  let(:dude) { Struct.new(:name, :id, :dom).new('otter', 'o1', 'fig') }
+  let(:dude) { Object.new }
+  let(:dom) { 'fig' }
   let(:sut) { described_class.new(dude, 'kit', registry) }
   let(:registry) { Object.new }
+  let(:fresh_registry) { Object.new }
+  let(:fork_start) { ['otter ⑂ kit', '/fixture/fig', dude, fresh_registry] }
+  let(:fork_row) do
+    { 'dom' => 'fig', 'parent' => 'otter', 'fork' => 'kit', 'id' => 'k9' }
+  end
+  let(:made) { "made: otter ⑂ kit\n" }
+  let(:no_room) { "failed: otter ⑂ kit: no room\n" }
+  let(:no_transcript) { "failed: otter ⑂ kit: no transcript for otter ⑂ kit\n" }
+  let(:no_own) { "failed: otter ⑂ kit: otter ⑂ kit got no own session\n" }
+  let(:interrupted) { "failed: interrupted\n" }
   let(:writer) { Object.new }
   let(:start) { Object.new }
   let(:waiter) { Object.new }
@@ -17,30 +28,45 @@ describe Dude::Dudes::ForkCreation do
   let(:calls) { [] }
 
   before do
-    stub(Dude::Dudes::ResumeFlags).default_registry { registry }
+    stub(dude).name { 'otter' }
+    stub(dude).id { 'o1' }
+    stub(dude).dom { dom }
+    stub(Dude::Dudes::ResumeFlags).default_registry { fresh_registry }
     stub(Dude::Dudes::FreshJobs).ids { ['job0'] }
     stub(Dude::Dudes::FreshJobs).new('otter ⑂ kit', ['job0']) { jobs }
     stub(jobs).drop { calls << :jobs }
-    stub(Dude::Dudes::StartFolder).of('otter', 'fig', registry) do
+    stub(Dude::Dudes::StartFolder).of('otter', dom, registry) do
       '/fixture/fig'
     end
     stub(Dude::Local::Resolver).path_of(anything, known: true) { local_path }
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).add
     stub(writer).drop('silos', 'otter ⑂ kit')
-    stub(Dude::Dudes::ForkStart)
-      .new('otter ⑂ kit', '/fixture/fig', dude, anything) { start }
+    stub(Dude::Dudes::ForkStart).new(*fork_start) { start }
     stub(start).call { 'k9' }
     stub(Dude::Dudes::TranscriptWait).new('k9') { waiter }
     stub(waiter).call { transcript }
     stub(Dude::Dudes::Paint).job_of('o1') { nil }
-    stub(Dude::Dom::Sort).new('fig') { sorter }
+    stub(Dude::Dom::Sort).new(dom) { sorter }
     stub(sorter).call
+    stub(Dude::Dudes::Hush).run { |&block| block.call }
+    stub(Dude::Dudes::Hush).quiet
+    stub(Dude::Dudes::Hush).each { |items, &block| items.each(&block) }
   end
 
   describe '#call' do
     it 'prints that the fork is made' do
-      expect { sut.call }.to output("made: otter ⑂ kit\n").to_stdout
+      expect { sut.call }.to output(made).to_stdout
+    end
+
+    it 'starts the fork with the registry read after the row is added' do
+      mock(Dude::Dudes::ForkStart).new(*fork_start) { start }
+      expect { sut.call }.to output(made).to_stdout
+    end
+
+    it 'adds the row again with the id of the fork' do
+      mock(writer).add('silos', 'otter ⑂ kit', fork_row)
+      expect { sut.call }.to output(made).to_stdout
     end
 
     it 'sorts the fork in the dom of its parent' do
@@ -50,17 +76,11 @@ describe Dude::Dudes::ForkCreation do
     end
 
     context 'when the parent has no dom' do
-      let(:dude) { Struct.new(:name, :id, :dom).new('otter', 'o1', nil) }
-
-      before do
-        stub(Dude::Dudes::StartFolder).of('otter', nil, registry) do
-          '/fixture/fig'
-        end
-      end
+      let(:dom) { nil }
 
       it 'does not sort and still makes the fork' do
         dont_allow(Dude::Dom::Sort).new
-        expect { sut.call }.to output("made: otter ⑂ kit\n").to_stdout
+        expect { sut.call }.to output(made).to_stdout
       end
     end
 
@@ -70,15 +90,13 @@ describe Dude::Dudes::ForkCreation do
       end
 
       it 'prints the failed line to stderr and returns false' do
-        expect { expect(sut.call).to be false }
-          .to output("failed: otter ⑂ kit: no room\n").to_stderr
+        expect { expect(sut.call).to be false }.to output(no_room).to_stderr
       end
 
       it 'drops the row and the job' do
         mock(writer).drop('silos', 'otter ⑂ kit')
         mock(jobs).drop
-        expect { sut.call }
-          .to output("failed: otter ⑂ kit: no room\n").to_stderr
+        expect { sut.call }.to output(no_room).to_stderr
       end
     end
 
@@ -88,9 +106,7 @@ describe Dude::Dudes::ForkCreation do
       it 'drops the row and the job' do
         mock(writer).drop('silos', 'otter ⑂ kit')
         mock(jobs).drop
-        expect { sut.call }
-          .to output("failed: otter ⑂ kit: no transcript for otter ⑂ kit\n")
-          .to_stderr
+        expect { sut.call }.to output(no_transcript).to_stderr
       end
     end
 
@@ -99,9 +115,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job' do
         mock(writer).drop('silos', 'otter ⑂ kit')
-        expect { sut.call }
-          .to output("failed: otter ⑂ kit: otter ⑂ kit got no own session\n")
-          .to_stderr
+        expect { sut.call }.to output(no_own).to_stderr
       end
     end
 
@@ -118,8 +132,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'moves the local out' do
         mock(FileUtils).mv(local_path, '/fixture/tmp')
-        expect { sut.call }
-          .to output("failed: otter ⑂ kit: no room\n").to_stderr
+        expect { sut.call }.to output(no_room).to_stderr
       end
     end
 
@@ -135,8 +148,7 @@ describe Dude::Dudes::ForkCreation do
       it 'keeps it' do
         dont_allow(File).write
         dont_allow(FileUtils).mv
-        expect { sut.call }
-          .to output("failed: otter ⑂ kit: no room\n").to_stderr
+        expect { sut.call }.to output(no_room).to_stderr
       end
     end
 
@@ -151,14 +163,21 @@ describe Dude::Dudes::ForkCreation do
     end
 
     context 'when the human stops the start' do
+      let(:exit_error) do
+        sut.call
+        nil
+      rescue SystemExit => error
+        error
+      end
+
       before { stub(start).call { raise Interrupt } }
 
-      it 'prints that it was interrupted and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("failed: interrupted\n").to_stderr
+      it 'prints that it was interrupted' do
+        expect { exit_error }.to output(interrupted).to_stderr
+      end
+
+      it 'exits 1' do
+        expect(exit_error.status).to eq(1)
       end
 
       it 'drops the row' do
@@ -166,63 +185,5 @@ describe Dude::Dudes::ForkCreation do
         expect { sut.call }.to raise_error(SystemExit)
       end
     end
-  end
-end
-
-describe Dude::Dudes::ForkCreation, 'with the rules of its parent' do
-  include RR::DSL
-
-  let(:user) { '/fixture/user' }
-  let(:home) { '/fixture/home/otter' }
-  let(:dude) { Struct.new(:name, :id, :dom).new('otter', 'o1', 'fig') }
-  let(:sut) { described_class.new(dude, 'kit', loaded) }
-  let(:parent) do
-    { 'otter' => { 'id' => 'o1', 'dom' => 'fig', 'home' => home } }
-  end
-  let(:loaded) { Object.new.tap { |read| stub(read).known_rows { parent } } }
-  let(:fresh) { Object.new.tap { |read| stub(read).known_rows { rows } } }
-  let(:rows) { parent.dup }
-  let(:writer) { Object.new }
-  let(:nothing) { Object.new.tap { |finder| stub(finder).call { nil } } }
-  let(:settings) { Dude::Dudes::Start.settings(home, ['CLAUDE.md']) }
-  let(:jobs) { Object.new }
-  let(:start) { Object.new }
-  let(:waiter) { Object.new }
-  let(:status) { Object.new }
-  let(:out) { "backgrounded · a1b2c3d4 · otter ⑂ kit\n" }
-  let(:sorter) { Object.new }
-
-  before do
-    stub(writer).add { |_, name, row| rows[name] = row }
-    stub(Dude::Dudes::Roster).new { writer }
-    stub(Dude::Dudes::ResumeFlags).default_registry { fresh }
-    stub(Dir).home { user }
-    stub(Dir).exist? { true }
-    stub(Dir).glob(anything) { [] }
-    stub(File).file? { |path| path == "#{home}/CLAUDE.md" }
-    stub(JSON).load_file("#{user}/.claude/jobs/a1b2c3d4/state.json") do
-      { 'sessionId' => 'k9' }
-    end
-    stub(Dude::Job::Find).new(anything, anything) { nothing }
-    stub(Dude::Dudes::FreshJobs).ids { ['a1b2c3d4'] }
-    stub(Dude::Dudes::FreshJobs).new(anything, anything) { jobs }
-    stub(jobs).drop
-    stub(Dude::Dudes::StartFolder).of(anything, anything, anything) { user }
-    stub(Dude::Local::Resolver).path_of(anything, known: true) { nil }
-    stub(Dude::Dudes::TranscriptWait).new('k9') { waiter }
-    stub(waiter).call { true }
-    stub(Dude::Dudes::Paint).job_of(anything) { nil }
-    stub(Dude::Dom::Sort).new('fig') { sorter }
-    stub(sorter).call
-    stub(status).success? { true }
-    mock(Dude::Child).capture3(
-      anything, 'claude', '--bg', '--name', 'otter ⑂ kit',
-      '--resume', 'o1', '--fork-session', '--settings', settings, anything,
-      chdir: user
-    ) { [out, '', status] }
-  end
-
-  it 'starts the fork with the settings of the parent CLAUDE.md' do
-    expect(sut.call).to be true
   end
 end
