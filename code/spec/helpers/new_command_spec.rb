@@ -34,8 +34,12 @@ describe Dude::Helpers::NewCommand do
   let(:off) { {} }
   let(:removed) { [] }
   let(:transcript) { Object.new }
+  let(:sort) { Object.new }
 
   before do
+    stub(Dude::Dom::Sort).new(anything) { sort }
+    stub(sort).call
+    stub(Dude::Dudes::Paint).job_of(anything) { nil }
     stub(Dude::Dudes::TranscriptFile).new(anything) { transcript }
     stub(transcript).exist? { true }
     stub(Dude::Dom::Store).new(registry) { store }

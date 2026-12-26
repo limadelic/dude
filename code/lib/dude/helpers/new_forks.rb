@@ -1,6 +1,8 @@
+require_relative '../dom/sort'
 require_relative '../dudes/claude'
 require_relative '../dudes/fork_start'
 require_relative '../dudes/name_taken'
+require_relative '../dudes/paint'
 require_relative '../dudes/parentage'
 require_relative '../dudes/roster'
 require_relative '../dudes/start_folder'
@@ -43,7 +45,14 @@ module Dude
         fail_same(name) if id == dude.id
         Dude::Dudes::Roster.new.add('silos', name, with_id(dude, id))
         Dude::Dudes::TranscriptWait.new(id).call
+        beside(dude, id)
         puts "made: #{name}"
+      end
+
+      def beside(dude, id)
+        color = Dude::Dudes::Paint.job_of(dude.id)&.dig(:color)
+        Dude::Dudes::Paint.new(id, color).call if color
+        Dude::Dom::Sort.new(dude.dom).call if dude.dom
       end
 
       def fail_same(name)
