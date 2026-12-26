@@ -7,7 +7,7 @@ describe Dude::Dudes::JobId do
   let(:folder) { '/fixture/dom/fig' }
   let(:job) { '1a2b3c4d' }
   let(:argv) do
-    ['--bg', '--name', 'robin', 'Say your name and your job in one line.']
+    ['--bg', '--name', 'robin', 'hi']
   end
   let(:out) { "backgrounded · #{job} · robin\n" }
 

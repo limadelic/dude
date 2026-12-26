@@ -419,16 +419,16 @@ describe Dude::Dudes::ResumeFlags do
         }
       end
 
-      it 'gives no settings' do
-        expect(described_class.settings('robin ⑂ kit', registry)).to eq([])
+      it 'gives no settings with no parent home' do
+        expect(settings).to eq([])
       end
     end
 
     context 'when the parent has no CLAUDE.md' do
       let(:disk) { ["#{home}/CLAUDE.local.md"] }
 
-      it 'gives no settings' do
-        expect(described_class.settings('robin ⑂ kit', registry)).to eq([])
+      it 'gives no settings with no parent CLAUDE.md' do
+        expect(settings).to eq([])
       end
     end
   end

@@ -384,9 +384,9 @@ describe Dude::Helpers::NewCommand do
       let(:refused) { [otter] }
 
       it 'exits 1' do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
+        expect { sut.call }.to raise_error(
+          an_instance_of(SystemExit).and(having_attributes(status: 1))
+        )
       end
     end
   end
