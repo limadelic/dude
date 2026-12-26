@@ -132,7 +132,7 @@ Feature: The Locals section of a core lists its live forks
       failed: lark ⑂ dew is a fork
       failed: otter ⑂ fog is a fork
       """
-    * > dude ls -forks
+    * > dude ls
       """
       🔴 fig
         ~lark
