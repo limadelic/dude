@@ -138,7 +138,8 @@ describe Dude::Helpers::MoveCommand do
       stub(Dude::Dudes::Unfork).new { unfork }
       stub(unfork).call
       stub(Dude::Dudes::Rename).new { renamer }
-      stub(renamer).call
+      stub(renamer).check
+      stub(renamer).write
       stub(Dude::Transcript::DudeRegistry).new { fresh }
       stub(Dude::Dudes::HomeMove).new { home_move }
       stub(home_move).call
@@ -147,6 +148,57 @@ describe Dude::Helpers::MoveCommand do
     it 'moves the fork with the name the parent has after the rename' do
       expect { sut.call }.to output(/moved pine/).to_stdout
       expect(calls).to include([:move, 'crow', 'plum'])
+    end
+
+    context 'when a fork is off' do
+      before do
+        stub(Dude::Dom::Move).new do |dom, name|
+          raise 'dom error: no job named crow' if name == 'crow'
+
+          fake_move.new(dom, name, calls)
+        end
+      end
+
+      it 'writes nothing: no rename, no home, no move' do
+        dont_allow(renamer).write
+        dont_allow(unfork).call
+        dont_allow(home_move).call
+        expect { sut.call }
+          .to raise_error('dom error: no job named crow')
+          .and output('').to_stdout
+        expect(calls).to eq([])
+      end
+    end
+
+    context 'when the new name is taken' do
+      before do
+        stub(renamer).check { abort 'failed: pine is there already' }
+      end
+
+      it 'writes nothing: no rename, no home, no move' do
+        dont_allow(renamer).write
+        dont_allow(unfork).call
+        dont_allow(home_move).call
+        expect { expect { sut.call }.to raise_error(SystemExit) }
+          .to output("failed: pine is there already\n").to_stderr
+        expect(calls).to eq([])
+      end
+    end
+  end
+
+  describe 'a plain rename with an off fork' do
+    let(:words) { %w[@ reed mv pine] }
+    let(:renamer) { Object.new }
+
+    before do
+      stub(Dude::Dudes::Rename).new { renamer }
+      stub(renamer).call { calls << :rename }
+      stub(Dude::Dom::Move).new { raise 'dom error: no job named crow' }
+    end
+
+    it 'renames and moves nothing' do
+      sut.call
+      expect(calls).to eq([:rename])
     end
   end
 end

@@ -80,6 +80,30 @@ Feature: Mv renames a dude and moves it into a dom in one command
     * > dude crowd on
       | on: crowd |
 
+  Scenario: A taken name with a good dom changes nothing
+    * > dude otter mv crow dom plum
+      | failed: crow is there already |
+    * > dude dom fig
+      """
+      🔴 fig
+        fig.oak
+        ~finch
+        ~heron
+        otter
+        otter ⑂ dew
+        reed
+      """
+
+  @roster:offfork
+  Scenario: An off fork stops the mv before any rename or move
+    * > dude wren mv sage dom plum
+      | dom error: no job named wren ⑂ dew |
+    * > dude dom fig
+      """
+      🔴 fig
+        ~wren
+      """
+
   @roster:crowded
   Scenario: A fork that moves into a home that is there keeps its files
     * > dude otter ⑂ dew mv crowd dom plum

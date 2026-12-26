@@ -54,7 +54,7 @@ Feature: Move a dude to another dom
       """
 
   @roster:leftfork
-  Scenario: A removed fork does not move and prints no line
+  Scenario: A removed fork stays behind and gets no line of its own
     * > dude wren mv plum
       """
       moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳

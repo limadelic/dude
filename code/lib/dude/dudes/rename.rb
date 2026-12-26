@@ -19,14 +19,8 @@ module Dude
 
       def call
         check
-        Parked.new.rename(names, *folder_moves)
-        apply(*folder_moves)
-        puts "#{dude.name} is #{@new} now"
+        write
       end
-
-      private
-
-      def dude = @dudes.first
 
       def check
         return failed("one name for #{@dudes.size} dudes") if @dudes.size != 1
@@ -35,6 +29,16 @@ module Dude
         failed("#{taken} is there already") if taken
         failed("#{@new} is there already") if target_exists?
       end
+
+      def write
+        Parked.new.rename(names, *folder_moves)
+        apply(*folder_moves)
+        puts "#{dude.name} is #{@new} now"
+      end
+
+      private
+
+      def dude = @dudes.first
 
       def apply(homes, agents)
         names.each do |old, new|

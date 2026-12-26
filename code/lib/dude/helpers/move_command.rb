@@ -44,9 +44,16 @@ module Dude
       def rename_into
         return usage unless Dude::Name.good?(@typed.first)
 
-        Dude::Dom::Store.new(@registry).open!(@dom)
-        dude = renamed
+        dudes = Targets.new(@words, @registry).call
+        checked(dudes)
+        dude = renamed(dudes.first)
         Dude::Dom::Sort.new(@dom).call if move(homed(dude))
+      end
+
+      def checked(dudes)
+        Dude::Dom::Store.new(@registry).open!(@dom)
+        Dude::Dudes::Rename.new(dudes, @typed.first, @registry).check
+        dudes.each { |dude| check(dude, []) }
       end
 
       def homed(dude)
@@ -55,14 +62,13 @@ module Dude
         dude
       end
 
-      def renamed
-        dudes = Targets.new(@words, @registry).call
+      def renamed(dude)
         unfork = Dude::Dudes::Unfork.new(
-          dudes.first.name, @typed.first, @dom, @registry
+          dude.name, @typed.first, @dom, @registry
         )
-        Dude::Dudes::Rename.new(dudes, @typed.first, @registry).call
+        Dude::Dudes::Rename.new([dude], @typed.first, @registry).write
         unfork.call
-        MoveTarget.new(@typed.first, dudes.first.id, dudes.first.dom)
+        MoveTarget.new(@typed.first, dude.id, dude.dom)
       end
 
       def move_all
