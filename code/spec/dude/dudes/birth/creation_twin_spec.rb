@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
+require_relative '../../../spec_helper'
 require 'tmpdir'
-require_relative '../../../lib/dude/dudes/creation'
-require_relative '../../../lib/dude/dudes/roster'
+require_relative '../../../../lib/dude/dudes/birth/creation'
+require_relative '../../../../lib/dude/dudes/roster'
 
-describe Dude::Dudes::Creation do
+describe Dude::Dudes::Birth::Creation do
   include RR::DSL
 
   let(:dir) { Dir.mktmpdir }
@@ -29,10 +29,10 @@ describe Dude::Dudes::Creation do
     Dude::Transcript::DudeRegistry.path = path
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [] }
-    stub(Dude::Dudes::Start).new(anything, anything, anything) { start }
+    stub(Dude::Dudes::Birth::Start).new(anything, anything, anything) { start }
     stub(start).call { id }
     stub(Dude::Dudes::Claude).run
-    stub(Dude::Dudes::TranscriptWait).new(id) { waiter }
+    stub(Dude::Dudes::Birth::TranscriptWait).new(id) { waiter }
     stub(waiter).call { true }
     stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { {} }

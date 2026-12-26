@@ -1,5 +1,5 @@
 require_relative 'home_rename'
-require_relative '../name_taken'
+require_relative '../birth/name_taken'
 require_relative '../parentage'
 require_relative '../sleep/parked'
 require_relative '../roster'
@@ -63,7 +63,7 @@ module Dude
         end
 
         def taken?(name)
-          NameTaken.new(name, @registry, others).call
+          Birth::NameTaken.new(name, @registry, others).call
         end
 
         def others

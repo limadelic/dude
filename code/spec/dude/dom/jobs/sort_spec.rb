@@ -150,7 +150,7 @@ describe Dude::Dom::Jobs::Sort do
     before do
       stub(registry).parentage { owner }
       stub(owner).dom { dom }
-      stub(Dude::Dudes::TranscriptFile).new { file }
+      stub(Dude::Dudes::Birth::TranscriptFile).new { file }
       stub(file).exist? { true }
       stub(Dude::Dom::Jobs::Move).new do |_, _, **opts|
         placed << opts[:place] && mover

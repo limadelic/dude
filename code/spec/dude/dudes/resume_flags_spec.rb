@@ -57,7 +57,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives no skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -83,7 +83,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'takes the mode of the one written last' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -98,7 +98,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives the skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home), skip]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home), skip]
       )
     end
 
@@ -107,7 +107,7 @@ describe Dude::Dudes::ResumeFlags do
 
       it 'gives no skip flag' do
         expect(described_class.flags('robin', registry, session)).to eq(
-          ['--settings', Dude::Dudes::Start.settings(home)]
+          ['--settings', Dude::Dudes::Birth::Start.settings(home)]
         )
       end
     end
@@ -123,7 +123,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives no skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -133,7 +133,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives no skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -144,20 +144,20 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives no skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
 
   it 'gives the settings with both hooks when both files are there' do
     expect(described_class.settings('robin', registry))
-      .to eq(['--settings', Dude::Dudes::Start.settings(home)])
+      .to eq(['--settings', Dude::Dudes::Birth::Start.settings(home)])
   end
 
   context 'when started by hand with prompts and both files are there' do
     it 'gives the settings and no skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -175,7 +175,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives the settings and the skip flag once' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home), skip]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home), skip]
       )
     end
   end
@@ -221,7 +221,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives no skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -241,7 +241,7 @@ describe Dude::Dudes::ResumeFlags do
     it 'gives no skip flag and does not ask the transcript' do
       dont_allow(Dude::Transcript::PermissionMode).new(transcript)
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -259,7 +259,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives the skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home), skip]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home), skip]
       )
     end
   end
@@ -271,7 +271,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives no skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -287,7 +287,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives no skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -327,7 +327,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives no skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -342,7 +342,7 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives the settings and no skip flag' do
       expect(described_class.flags('robin', registry, session)).to eq(
-        ['--settings', Dude::Dudes::Start.settings(home)]
+        ['--settings', Dude::Dudes::Birth::Start.settings(home)]
       )
     end
   end
@@ -351,7 +351,7 @@ describe Dude::Dudes::ResumeFlags do
     let(:disk) { ["#{home}/CLAUDE.local.md"] }
 
     it 'gives the settings with only that hook' do
-      only = Dude::Dudes::Start.settings(home, ['CLAUDE.local.md'])
+      only = Dude::Dudes::Birth::Start.settings(home, ['CLAUDE.local.md'])
       expect(described_class.settings('robin', registry))
         .to eq(['--settings', only])
     end

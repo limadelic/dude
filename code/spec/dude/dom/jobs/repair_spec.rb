@@ -30,7 +30,7 @@ describe Dude::Dom::Jobs::Repair do
     stub(place).of { '/z' }
     stub(Dude::Job::Reader).new { reader }
     stub(reader).call { jobs }
-    stub(Dude::Dudes::TranscriptFile).new('s1') { file }
+    stub(Dude::Dudes::Birth::TranscriptFile).new('s1') { file }
     stub(file).exist? { true }
     stub(Dude::Dom::Jobs::Move).new { |_, name| moved << name && mover }
     stub(mover).call

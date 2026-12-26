@@ -59,7 +59,7 @@ describe Dude::Helpers::Power::RestoreCommand,
     stub(retired).doms { { 'plum' => { 'path' => '/fixture/plum' } } }
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).restore { nil }
-    stub(Dude::Dudes::StartFolder).of { '/fixture/plum' }
+    stub(Dude::Dudes::Birth::StartFolder).of { '/fixture/plum' }
     stub(Dude::Helpers::Power::Relaunch).new { |targets|
       launched.concat(targets.map(&:first))
       relaunch

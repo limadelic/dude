@@ -2,7 +2,7 @@ require_relative '../claude'
 require_relative 'job_id'
 require_relative 'parked'
 require_relative '../resume_flags'
-require_relative '../transcript_file'
+require_relative '../birth/transcript_file'
 
 module Dude
   module Dudes
@@ -58,7 +58,7 @@ module Dude
         end
 
         def check_transcript(id)
-          return if TranscriptFile.new(id).exist?
+          return if Birth::TranscriptFile.new(id).exist?
 
           raise Claude::Failed, "no transcript #{id}"
         end

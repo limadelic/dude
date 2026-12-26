@@ -21,7 +21,7 @@ describe Dude::Helpers::NewCommand do
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).open!('fig')
     stub(store).load { [fig] }
-    stub(Dude::Dudes::Creation).new('robin', fig, registry, nil) { creation }
+    stub(Dude::Dudes::Birth::Creation).new('robin', fig, registry, nil) { creation }
     stub(creation).call
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { live }
@@ -87,7 +87,7 @@ describe Dude::Helpers::NewCommand do
     before do
       stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
       stub(caller_local).dom { 'fig' }
-      stub(Dude::Dudes::Creation).new('robin', fig, registry, 'orange') { creation }
+      stub(Dude::Dudes::Birth::Creation).new('robin', fig, registry, 'orange') { creation }
     end
 
     it 'makes the solo of the caller dom with the color' do
@@ -103,7 +103,7 @@ describe Dude::Helpers::NewCommand do
     before do
       stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
       stub(caller_local).dom { 'fig' }
-      stub(Dude::Dudes::Creation).new(nil, fig, registry, 'blue') { creation }
+      stub(Dude::Dudes::Birth::Creation).new(nil, fig, registry, 'blue') { creation }
     end
 
     it 'makes the default dude of the caller dom with the color' do
@@ -120,7 +120,7 @@ describe Dude::Helpers::NewCommand do
     before do
       stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
       stub(caller_local).dom { nil }
-      stub(Dude::Dudes::Creation).new('robin', nil, registry, nil) { free }
+      stub(Dude::Dudes::Birth::Creation).new('robin', nil, registry, nil) { free }
       stub(free).call
       dont_allow(store).open!
     end
@@ -169,7 +169,7 @@ describe Dude::Helpers::NewCommand do
     end
 
     it 'makes no solo' do
-      dont_allow(Dude::Dudes::Creation).new
+      dont_allow(Dude::Dudes::Birth::Creation).new
       sut.call
     end
   end
@@ -230,7 +230,8 @@ describe Dude::Helpers::NewCommand do
     let(:words) { %w[new solo robin ⑂ feat dom fig] }
 
     before do
-      stub(Dude::Dudes::Creation).new('robin ⑂ feat', fig, registry, nil) do
+      stub(Dude::Dudes::Birth::Creation)
+        .new('robin ⑂ feat', fig, registry, nil) do
         creation
       end
     end
@@ -246,7 +247,7 @@ describe Dude::Helpers::NewCommand do
 
     before do
       stub(store).open!('gecko') { abort 'unknown dom: gecko' }
-      dont_allow(Dude::Dudes::Creation).new
+      dont_allow(Dude::Dudes::Birth::Creation).new
     end
 
     it 'aborts with the unknown dom' do
@@ -267,7 +268,7 @@ describe Dude::Helpers::NewCommand do
     end
 
     it 'makes the solo in the dom named fig' do
-      mock(Dude::Dudes::Creation).new('robin', fig, registry, nil) { creation }
+      mock(Dude::Dudes::Birth::Creation).new('robin', fig, registry, nil) { creation }
       mock(creation).call
       sut.call
     end
@@ -277,7 +278,7 @@ describe Dude::Helpers::NewCommand do
     let(:words) { %w[new solo robin dom fig color orange] }
 
     before do
-      stub(Dude::Dudes::Creation).new('robin', fig, registry, 'orange') { creation }
+      stub(Dude::Dudes::Birth::Creation).new('robin', fig, registry, 'orange') { creation }
     end
 
     it 'makes the solo of the dom with the color' do
@@ -294,7 +295,8 @@ describe Dude::Helpers::NewCommand do
       let(:words) { sentence }
 
       before do
-        stub(Dude::Dudes::Creation).new('robin', fig, registry, 'orange') do
+        stub(Dude::Dudes::Birth::Creation)
+          .new('robin', fig, registry, 'orange') do
           creation
         end
       end
@@ -311,7 +313,7 @@ describe Dude::Helpers::NewCommand do
 
     before do
       args = ['robin ⑂ feat', fig, registry, 'orange']
-      stub(Dude::Dudes::Creation).new(*args) do
+      stub(Dude::Dudes::Birth::Creation).new(*args) do
         creation
       end
     end

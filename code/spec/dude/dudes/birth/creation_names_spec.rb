@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/creation'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/birth/creation'
 
-describe Dude::Dudes::Creation do
+describe Dude::Dudes::Birth::Creation do
   include RR::DSL
 
   let(:sut) { described_class.new(nil, dom, registry, nil) }
@@ -32,13 +32,13 @@ describe Dude::Dudes::Creation do
     stub(home).path { '/nowhere' }
     stub(home).make
     stub(home).discard
-    stub(Dude::Dudes::Start).new(anything, anything, anything) { start }
+    stub(Dude::Dudes::Birth::Start).new(anything, anything, anything) { start }
     stub(start).call { id }
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).add(anything, anything, anything)
     stub(writer).drop(anything, anything)
     stub(Dude::Dudes::Claude).run
-    stub(Dude::Dudes::TranscriptWait).new(id) { waiter }
+    stub(Dude::Dudes::Birth::TranscriptWait).new(id) { waiter }
     stub(waiter).call { true }
     stub(Dude::Dom::Jobs::Move).new(anything, anything) { Object.new.tap { |m| stub(m).call } }
     stub(Dude::Dom::Jobs::Sort).new(anything) { Object.new.tap { |s| stub(s).call } }
@@ -104,7 +104,7 @@ describe Dude::Dudes::Creation do
 
       it 'fails and makes nothing' do
         dont_allow(Dude::Dudes::Home).new(anything, anything, anything)
-        dont_allow(Dude::Dudes::Start).new(anything, anything, anything)
+        dont_allow(Dude::Dudes::Birth::Start).new(anything, anything, anything)
         dont_allow(writer).add(anything, anything, anything)
         expect do
           expect { sut.call }.to raise_error(SystemExit) do |error|

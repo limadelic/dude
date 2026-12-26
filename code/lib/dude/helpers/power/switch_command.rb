@@ -1,6 +1,6 @@
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/sleep/park'
-require_relative '../../dudes/start_folder'
+require_relative '../../dudes/birth/start_folder'
 require_relative 'attempt'
 require_relative 'relaunch'
 require_relative '../targets'
@@ -87,7 +87,7 @@ module Dude
         def caller?(dude) = dude.id == ENV['CLAUDE_CODE_SESSION_ID']
 
         def folder(dude)
-          Dude::Dudes::StartFolder.of(dude.name, dude.dom, @registry)
+          Dude::Dudes::Birth::StartFolder.of(dude.name, dude.dom, @registry)
         end
       end
     end

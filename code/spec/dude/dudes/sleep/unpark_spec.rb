@@ -2,7 +2,7 @@ require_relative '../../../../lib/dude/bin'
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/unpark'
 require_relative '../../../../lib/dude/dudes/sleep/park'
-require_relative '../../../../lib/dude/dudes/transcript_file'
+require_relative '../../../../lib/dude/dudes/birth/transcript_file'
 require 'fileutils'
 
 describe Dude::Dudes::Sleep::Unpark do
@@ -44,7 +44,7 @@ describe Dude::Dudes::Sleep::Unpark do
 
   before do
     stub(Dir).exist? { exists }
-    stub(Dude::Dudes::TranscriptFile).new(session) { transcript }
+    stub(Dude::Dudes::Birth::TranscriptFile).new(session) { transcript }
     stub(transcript).exist? { transcript_ok }
     stub(File).exist?(path) { files.key?(path) }
     stub(JSON).load_file(path) { JSON.parse(files.fetch(path)) }

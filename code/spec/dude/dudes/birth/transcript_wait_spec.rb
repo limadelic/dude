@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/transcript_wait'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/birth/transcript_wait'
 
-describe Dude::Dudes::TranscriptWait do
+describe Dude::Dudes::Birth::TranscriptWait do
   include RR::DSL
 
   let(:sut) { described_class.new(id) }

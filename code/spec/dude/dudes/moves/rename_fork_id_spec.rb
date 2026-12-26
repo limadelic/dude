@@ -32,7 +32,7 @@ describe Dude::Dudes::Moves::Rename do
     stub(Dude::Dudes::Roster).new { Object.new.tap { stub(_1).rename } }
     stub(Dude::Dudes::Moves::SessionRename).new { Object.new.tap { stub(_1).call } }
     stub(Dude::Dudes::Moves::HomeRename).new { nil }
-    stub(Dude::Dudes::NameTaken).new { Object.new.tap { stub(_1).call { false } } }
+    stub(Dude::Dudes::Birth::NameTaken).new { Object.new.tap { stub(_1).call { false } } }
   end
 
   it 'renames the live session of a fork with no roster id' do

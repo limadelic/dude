@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/creation'
-require_relative '../../../lib/dude/transcript/dude_registry'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/birth/creation'
+require_relative '../../../../lib/dude/transcript/dude_registry'
 
-describe Dude::Dudes::Creation do
+describe Dude::Dudes::Birth::Creation do
   include RR::DSL
 
   let(:folder) { Dir.mktmpdir('creation') }
@@ -28,9 +28,9 @@ describe Dude::Dudes::Creation do
     stub(Dude::Homes).start { folder }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [] }
-    stub(Dude::Dudes::Start).new { start }
+    stub(Dude::Dudes::Birth::Start).new { start }
     stub(start).call { answers.shift.call }
-    stub(Dude::Dudes::TranscriptWait).new(id) { waiter }
+    stub(Dude::Dudes::Birth::TranscriptWait).new(id) { waiter }
     stub(waiter).call { true }
   end
 

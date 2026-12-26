@@ -1,5 +1,5 @@
 require 'json'
-require_relative 'start'
+require_relative 'birth/start'
 require_relative '../job/find'
 require_relative '../local/session'
 require_relative '../transcript/dude_registry'
@@ -20,7 +20,7 @@ module Dude
         files = existing(home)
         return [] if files.empty?
 
-        ['--settings', Start.settings(home, files)]
+        ['--settings', Birth::Start.settings(home, files)]
       end
 
       def self.mode_of(flags)
@@ -32,7 +32,7 @@ module Dude
       end
 
       def self.skip(session)
-        skipped?(session) ? [Start::SKIP] : []
+        skipped?(session) ? [Birth::Start::SKIP] : []
       end
 
       def self.skipped?(session)
@@ -46,7 +46,7 @@ module Dude
       end
 
       def self.skip_words?(flags)
-        flags.include?(Start::SKIP) || bypass?(flags)
+        flags.include?(Birth::Start::SKIP) || bypass?(flags)
       end
 
       def self.file_mode(session)
@@ -103,7 +103,7 @@ module Dude
       def self.existing(home)
         return [] unless home
 
-        Start::FILES.select { |file| File.file?(File.join(home, file)) }
+        Birth::Start::FILES.select { |file| File.file?(File.join(home, file)) }
       end
 
       def self.default_registry

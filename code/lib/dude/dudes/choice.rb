@@ -1,6 +1,6 @@
 require_relative '../grammar/name'
 require_relative 'home'
-require_relative 'name_taken'
+require_relative 'birth/name_taken'
 require_relative 'aside'
 
 module Dude
@@ -21,12 +21,12 @@ module Dude
           .find { |name| free?(name) }
       end
 
-      def twin(name) = NameTaken.new(name, @registry, @rows).stored
+      def twin(name) = Birth::NameTaken.new(name, @registry, @rows).stored
 
       def taken?(n)
         return Aside.taken?(n, @registry, @rows, home_of(n)) if removed?(n)
 
-        NameTaken.new(n, @registry, @rows).call ||
+        Birth::NameTaken.new(n, @registry, @rows).call ||
           File.exist?(home_of(n).path)
       end
 

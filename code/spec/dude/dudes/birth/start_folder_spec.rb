@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/start_folder'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/birth/start_folder'
 
-describe Dude::Dudes::StartFolder do
+describe Dude::Dudes::Birth::StartFolder do
   include RR::DSL
 
   let(:registry) { Object.new }

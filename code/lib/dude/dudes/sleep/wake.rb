@@ -5,7 +5,7 @@ require_relative 'parked'
 require_relative '../resume_flags'
 require_relative 'restore'
 require_relative 'route'
-require_relative '../transcript_file'
+require_relative '../birth/transcript_file'
 require_relative 'unpark'
 
 module Dude
@@ -62,7 +62,7 @@ module Dude
         end
 
         def check_transcript
-          return if TranscriptFile.new(@session).exist?
+          return if Birth::TranscriptFile.new(@session).exist?
 
           raise Claude::Failed, "no transcript #{@session}"
         end

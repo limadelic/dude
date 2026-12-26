@@ -1,5 +1,5 @@
 require_relative '../../dudes/parentage'
-require_relative '../../dudes/transcript_file'
+require_relative '../../dudes/birth/transcript_file'
 require_relative '../../job/reader'
 require_relative 'move'
 require_relative 'place'
@@ -24,7 +24,7 @@ module Dude
           owner = @registry.parentage
           Job::Reader.new.call.select do |job|
             owner.dom(job[:name]) == @dom &&
-              Dudes::TranscriptFile.new(job[:sessionId]).exist?
+              Dudes::Birth::TranscriptFile.new(job[:sessionId]).exist?
           end
         end
 

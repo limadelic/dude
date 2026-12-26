@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/start'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/birth/start'
 
 require 'tmpdir'
 
-describe Dude::Dudes::Start do
+describe Dude::Dudes::Birth::Start do
   include RR::DSL
 
   around do |example|
@@ -108,7 +108,9 @@ describe Dude::Dudes::Start do
 
     it 'raises that the job has no state' do
       expect { sut.call }
-        .to raise_error(Dude::Dudes::Start::Failed, "no state for job #{job}")
+        .to raise_error(
+          Dude::Dudes::Birth::Start::Failed, "no state for job #{job}"
+        )
     end
   end
 
@@ -117,7 +119,8 @@ describe Dude::Dudes::Start do
     let(:err) { "starting\nno room\n" }
 
     it 'raises the last line that claude printed' do
-      expect { sut.call }.to raise_error(Dude::Dudes::Start::Failed, 'no room')
+      expect { sut.call }
+        .to raise_error(Dude::Dudes::Birth::Start::Failed, 'no room')
     end
   end
 end

@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/transcript_file'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/birth/transcript_file'
 
-describe Dude::Dudes::TranscriptFile do
+describe Dude::Dudes::Birth::TranscriptFile do
   include RR::DSL
 
   let(:id) { '1f23195b-1111-4222-8333-444455556666' }

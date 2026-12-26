@@ -4,7 +4,7 @@ require_relative '../grammar/sentence'
 require_relative '../dom/creation'
 require_relative '../dom/fork_creation'
 require_relative '../dom/store'
-require_relative '../dudes/creation'
+require_relative '../dudes/birth/creation'
 require_relative '../dudes/lists/named'
 require_relative '../dudes/paint'
 require_relative 'caller_local'
@@ -85,11 +85,11 @@ module Dude
 
       def free? = bare_name? && dom_name.nil?
 
-      def free_dude = Dudes::Creation.new(name, nil, @registry, color)
+      def free_dude = Dudes::Birth::Creation.new(name, nil, @registry, color)
 
       def solo_dude
         store.open!(dom_name)
-        Dude::Dudes::Creation.new(name, dom, @registry, color)
+        Dude::Dudes::Birth::Creation.new(name, dom, @registry, color)
       end
 
       def solo?

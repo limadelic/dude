@@ -28,7 +28,7 @@ describe Dude::Dudes::Aside do
     let(:taken) { Object.new }
 
     before do
-      stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken }
+      stub(Dude::Dudes::Birth::NameTaken).new('dude1', registry, []) { taken }
       stub(taken).call { false }
       stub(Dude::Dudes::Moves::Rename).new(anything, 'dude1', registry) { rename }
       stub(rename).call
@@ -43,9 +43,9 @@ describe Dude::Dudes::Aside do
 
     it 'skips a number that is taken' do
       taken1 = Object.new
-      stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken1 }
+      stub(Dude::Dudes::Birth::NameTaken).new('dude1', registry, []) { taken1 }
       stub(taken1).call { true }
-      stub(Dude::Dudes::NameTaken).new('dude2', registry, []) { taken }
+      stub(Dude::Dudes::Birth::NameTaken).new('dude2', registry, []) { taken }
       stub(Dude::Dudes::Moves::Rename).new(anything, 'dude2', registry) { rename }
       mock(writer).mark_was('dude2', 'dude')
       expect(sut.call).to eq('dude2')
@@ -54,9 +54,9 @@ describe Dude::Dudes::Aside do
     it 'counts up from the name with its number cut off' do
       numbered = described_class.new('dude1', registry)
       taken1 = Object.new
-      stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken1 }
+      stub(Dude::Dudes::Birth::NameTaken).new('dude1', registry, []) { taken1 }
       stub(taken1).call { true }
-      stub(Dude::Dudes::NameTaken).new('dude2', registry, []) { taken }
+      stub(Dude::Dudes::Birth::NameTaken).new('dude2', registry, []) { taken }
       stub(Dude::Dudes::Moves::Rename).new(anything, 'dude2', registry) { rename }
       mock(writer).mark_was('dude2', 'dude1')
       expect(numbered.call).to eq('dude2')
@@ -67,7 +67,7 @@ describe Dude::Dudes::Aside do
         FileUtils.mkdir_p(File.join(dir, 'dude1'))
         home = File.join(dir, 'dude')
         stub(registry).removed_rows { { 'dude' => { 'home' => home } } }
-        stub(Dude::Dudes::NameTaken).new('dude2', registry, []) { taken }
+        stub(Dude::Dudes::Birth::NameTaken).new('dude2', registry, []) { taken }
         stub(Dude::Dudes::Moves::Rename).new(anything, 'dude2', registry) { rename }
         mock(writer).mark_was('dude2', 'dude')
         expect(sut.call).to eq('dude2')
@@ -82,7 +82,7 @@ describe Dude::Dudes::Aside do
     def read = File.read(File.join(home, 'CLAUDE.md'))
 
     before do
-      stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken }
+      stub(Dude::Dudes::Birth::NameTaken).new('dude1', registry, []) { taken }
       stub(taken).call { false }
       stub(Dude::Dudes::Moves::Rename).new(anything, 'dude1', registry) { rename }
       stub(rename).call
@@ -147,7 +147,7 @@ describe Dude::Dudes::Aside do
 
     before do
       stub(registry).removed_rows { { 'dude' => { 'id' => 'd1' } } }
-      stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
+      stub(Dude::Dudes::Birth::NameTaken).new(anything, registry, anything) { taken_no }
       stub(taken_no).call { false }
     end
 
@@ -222,7 +222,7 @@ describe Dude::Dudes::Aside do
       stub(agents).rows('--all') do
         [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
       end
-      stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
+      stub(Dude::Dudes::Birth::NameTaken).new(anything, registry, anything) { taken_no }
       stub(Dude::Dudes::Sleep::Parked).new { parked }
       stub(parked).rename
       stub(parked).read { {} }
@@ -269,7 +269,7 @@ describe Dude::Dudes::Aside do
       stub(registry).retired { Object.new }
       stub(agents).rows { live }
       stub(agents).rows('--all') { live }
-      stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
+      stub(Dude::Dudes::Birth::NameTaken).new(anything, registry, anything) { taken_no }
       stub(taken_no).call { false }
       stub(Dude::Dudes::Moves::Rename).new(anything, 'dude1', registry) { rename }
       stub(rename).call

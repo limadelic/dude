@@ -5,7 +5,7 @@ require 'tmpdir'
 require 'fileutils'
 require 'rbconfig'
 require_relative '../spec_helper'
-require_relative '../../lib/dude/dudes/creation'
+require_relative '../../lib/dude/dudes/birth/creation'
 require_relative '../../lib/dude/dudes/hush'
 
 describe 'dude new ended by a signal' do
@@ -230,7 +230,7 @@ describe 'dude new ended by a signal' do
   end
 
   describe 'undo order' do
-    let(:made) { Dude::Dudes::Creation.new('walter', nil, nil, nil) }
+    let(:made) { Dude::Dudes::Birth::Creation.new('walter', nil, nil, nil) }
     let(:home_double) { double('home') }
     let(:roster_double) { double('roster', drop: nil) }
     let(:steps) { [] }
@@ -266,7 +266,7 @@ describe 'dude new ended by a signal' do
   end
 
   describe 'a signal in the first undo step after a refused make' do
-    let(:made) { Dude::Dudes::Creation.new('walter', nil, nil, nil) }
+    let(:made) { Dude::Dudes::Birth::Creation.new('walter', nil, nil, nil) }
     let(:steps) { [] }
 
     before do

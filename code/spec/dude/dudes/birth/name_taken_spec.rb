@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/name_taken'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/birth/name_taken'
 
-describe Dude::Dudes::NameTaken do
+describe Dude::Dudes::Birth::NameTaken do
   include RR::DSL
 
   let(:sut) { described_class.new(name, registry, live, parked) }

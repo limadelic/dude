@@ -32,7 +32,7 @@ describe 'a move and a rename keep what they hold' do
     path = File.join(@home, 'off.json')
     File.write(path, JSON.generate('otter' => { 'id' => 'o1', 'cwd' => @home }))
     Dude::Dudes::Sleep::Parked.new(path).rename({ 'otter' => 'wren' }, {}, {})
-    stub(Dude::Dudes::TranscriptFile).new('o1') { transcript }
+    stub(Dude::Dudes::Birth::TranscriptFile).new('o1') { transcript }
     stub(status).success? { true }
     mock(Dude::Launch::Child).capture3(
       unset, 'claude', '--bg', '--name', 'wren', '--resume', 'o1', chdir: @home

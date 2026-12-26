@@ -1,4 +1,4 @@
-require_relative '../dudes/name_taken'
+require_relative '../dudes/birth/name_taken'
 require_relative '../dudes/parentage'
 require_relative '../dudes/roster'
 require_relative '../loops/agents'
@@ -32,7 +32,7 @@ module Dude
       end
 
       def taken?(name)
-        Dude::Dudes::NameTaken.new(name, @registry, @live).call
+        Dude::Dudes::Birth::NameTaken.new(name, @registry, @live).call
       end
 
       def taken(name)

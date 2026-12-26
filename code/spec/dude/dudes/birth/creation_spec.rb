@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/creation'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/birth/creation'
 
-describe Dude::Dudes::Creation do
+describe Dude::Dudes::Birth::Creation do
   include RR::DSL
 
   let(:sut) { described_class.new(name, dom, registry, color) }
@@ -45,7 +45,7 @@ describe Dude::Dudes::Creation do
     stub(home).path { home_path }
     stub(home).make { calls << :make }
     stub(home).discard
-    stub(Dude::Dudes::Start).new(name, folder, home_path) { start }
+    stub(Dude::Dudes::Birth::Start).new(name, folder, home_path) { start }
     stub(start).call do
       calls << :start
       id
@@ -55,7 +55,7 @@ describe Dude::Dudes::Creation do
     stub(writer).add('silos', name, row.merge('id' => nil)) { calls << :pre }
     stub(writer).drop('silos', name) { calls << :drop }
     stub(Dude::Dudes::Claude).run { calls << :run }
-    stub(Dude::Dudes::TranscriptWait).new(id) { waiter }
+    stub(Dude::Dudes::Birth::TranscriptWait).new(id) { waiter }
     stub(waiter).call do
       calls << :wait
       transcript
@@ -138,7 +138,7 @@ describe Dude::Dudes::Creation do
     end
 
     context 'when the start fails' do
-      before { stub(start).call { raise Dude::Dudes::Start::Failed, 'no room' } }
+      before { stub(start).call { raise Dude::Dudes::Birth::Start::Failed, 'no room' } }
 
       it 'discards the home' do
         mock(home).discard
@@ -159,7 +159,7 @@ describe Dude::Dudes::Creation do
       end
 
       it 'waits for nothing' do
-        dont_allow(Dude::Dudes::TranscriptWait).new
+        dont_allow(Dude::Dudes::Birth::TranscriptWait).new
         expect { sut.call }.to raise_error(SystemExit)
       end
 
@@ -225,7 +225,7 @@ describe Dude::Dudes::Creation do
 
       before do
         stub(agents).rows('--all') { listed.shift }
-        stub(start).call { raise Dude::Dudes::Start::Failed, 'claude gave no job id' }
+        stub(start).call { raise Dude::Dudes::Birth::Start::Failed, 'claude gave no job id' }
       end
 
       it 'stops and removes the new job' do

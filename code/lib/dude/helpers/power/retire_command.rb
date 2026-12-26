@@ -4,7 +4,7 @@ require_relative '../../dudes/aside'
 require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/parentage'
 require_relative '../../dudes/roster'
-require_relative '../../dudes/start_folder'
+require_relative '../../dudes/birth/start_folder'
 require_relative 'attempt'
 require_relative 'relaunch'
 require_relative '../selection'
@@ -65,7 +65,7 @@ module Dude
           parentage = registry.parentage
           targets.map do |name, id, _row|
             dom = parentage.dom(name)
-            [name, id, Dude::Dudes::StartFolder.of(name, dom, registry)]
+            [name, id, Dude::Dudes::Birth::StartFolder.of(name, dom, registry)]
           end
         end
 

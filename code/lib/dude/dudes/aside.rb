@@ -1,4 +1,4 @@
-require_relative 'name_taken'
+require_relative 'birth/name_taken'
 require_relative 'moves/rename'
 require_relative 'roster'
 require_relative 'moves/mv_names'
@@ -63,7 +63,8 @@ module Dude
 
       def self.free?(free, name, registry, live, taken)
         home = registry.removed_rows.dig(name, 'home')
-        !taken.include?(free) && !NameTaken.new(free, registry, live).call &&
+        !taken.include?(free) &&
+          !Birth::NameTaken.new(free, registry, live).call &&
           !(home && File.exist?(File.join(File.dirname(home), free)))
       end
 
