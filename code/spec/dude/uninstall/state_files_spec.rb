@@ -45,6 +45,13 @@ describe Dude::Uninstall::StateFiles do
     expect(home_has?('status.json')).to be false
   end
 
+  it 'moves the saved guide copy' do
+    put('dude/guide.json', '{"text":"x","at":1}')
+    expect(sut.run).to eq([])
+    expect(moved('dude/guide.json')).to eq '{"text":"x","at":1}'
+    expect(home_has?('dude/guide.json')).to be false
+  end
+
   it 'leaves the restart file where it is' do
     put('dude/restart')
     expect(sut.run).to eq([])

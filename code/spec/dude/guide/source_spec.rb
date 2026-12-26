@@ -1,0 +1,151 @@
+require 'tmpdir'
+require 'json'
+require 'dude/guide/source'
+
+RSpec.describe Dude::Guide::Source do
+  around do |example|
+    Dir.mktmpdir do |dir|
+      @dir = File.realpath(dir)
+      example.run
+    end
+  end
+
+  let(:path) { File.join(@dir, 'dude', 'guide.json') }
+  let(:saved) { Dude::Guide::Saved.new(path) }
+  let(:now) { Time.now.to_i }
+  let(:judge) do
+    allowed = ['dude ls']
+    Struct.new(:allowed) { def allowed?(text) = allowed.include?(text) }
+      .new(allowed)
+  end
+
+  let(:entry) do
+    {
+      'id' => 'the_human', 'chapter' => 'the_human', 'name' => 'The human',
+      'number' => 6, 'lines' => ['A made-up line.']
+    }
+  end
+
+  def motd
+    <<~HTML
+      <template id="motd"><div class="motd"><span class="dude"><img src="data:image/webp;base64,AAAA" alt="x"></span><div class="facts">
+      <p class="user">dude@shell</p>
+      <pre class="banner">  __\n |  |\n</pre>
+      <p class="name">The Dude&#39;s Guide &amp; more</p>
+      <dl><dt>edition</dt><dd data-fact="edition">2026-12-25</dd><dt>chapters</dt><dd data-fact="chapters"></dd><dt>shell</dt><dd data-fact="shell">dude</dd></dl>
+      </div></div></template>
+    HTML
+  end
+
+  def good = page
+
+  def page(main: '<p>Hello dude</p>', search: [entry].to_json)
+    <<~HTML
+      <!DOCTYPE html>
+      <html><head><title>The Dude&#39;s Guide</title></head>
+      <body>#{motd}
+      <main id="book">#{main}</main>
+      <script type="application/json" id="search_index">#{search}</script>
+      </body></html>
+    HTML
+  end
+
+  def refused = page(search: 'not a list')
+
+  def copy(text = good, etag = '"abc"', at = now)
+    saved.write(Dude::Guide::Download::Page.new(text, etag), at)
+  end
+
+  def ask = described_class.new(judge, path).call
+
+  def download(result, etag = nil)
+    client = double(call: result)
+    expect(Dude::Guide::Download).to receive(:new).with(etag).and_return(client)
+  end
+
+  def new_page(text, etag = '"new"')
+    Dude::Guide::Download::Page.new(text, etag)
+  end
+
+  it 'takes a fresh good copy with no request and saved false' do
+    copy
+    expect(Dude::Guide::Download).not_to receive(:new)
+    expect(ask).to include(book: '<p>Hello dude</p>', saved: false)
+  end
+
+  it 'asks with the etag of a stale good copy' do
+    copy(good, '"abc"', now - 601)
+    download(:not_changed, '"abc"')
+    ask
+  end
+
+  it 'asks with no etag when there is no copy' do
+    download(nil)
+    expect(ask).to be_nil
+  end
+
+  it 'asks with no etag when the copy is refused now' do
+    copy(refused)
+    download(nil)
+    ask
+  end
+
+  it 'saves a new page that passes and says saved false' do
+    download(new_page(good))
+    expect(ask).to include(saved: false)
+    expect(saved.read.etag).to eq '"new"'
+  end
+
+  it 'keeps the saved copy when a new page is refused and says saved true' do
+    copy(good, '"abc"', now - 601)
+    download(new_page(refused), '"abc"')
+    expect(ask).to include(book: '<p>Hello dude</p>', saved: true)
+  end
+
+  it 'keeps the bytes of a good copy after a refused page' do
+    copy(good, '"abc"', now - 601)
+    before = File.binread(path)
+    download(new_page(refused), '"abc"')
+    ask
+    expect(File.binread(path)).to eq before
+  end
+
+  it 'is nil when a new page is refused and there is no copy' do
+    download(new_page(refused))
+    expect(ask).to be_nil
+  end
+
+  it 'takes the saved copy on not changed, saved false, with a new time' do
+    copy(good, '"abc"', now - 601)
+    download(:not_changed, '"abc"')
+    expect(ask).to include(saved: false)
+    expect(saved.read.at).to be_within(5).of(now)
+  end
+
+  it 'takes the saved copy when there is no net, however old' do
+    copy(good, '"abc"', now - 10_000_000)
+    download(nil, '"abc"')
+    expect(ask).to include(book: '<p>Hello dude</p>', saved: true)
+  end
+
+  it 'is nil when there is no net and no copy' do
+    download(nil)
+    expect(ask).to be_nil
+  end
+
+  it 'counts a copy from the future as old' do
+    copy(good, '"abc"', now + 3600)
+    download(:not_changed, '"abc"')
+    expect(ask).to include(saved: false)
+  end
+
+  it 'still gives the page when the copy cannot be written' do
+    folder = File.dirname(path)
+    FileUtils.mkdir_p(folder)
+    File.chmod(0o555, folder)
+    download(new_page(good))
+    expect(ask).to include(saved: false)
+  ensure
+    File.chmod(0o755, folder) if folder
+  end
+end
