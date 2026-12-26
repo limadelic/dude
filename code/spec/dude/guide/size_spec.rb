@@ -88,6 +88,34 @@ RSpec.describe Dude::Guide::Live do
     expect(File.exist?(mark)).to be false
   end
 
+  it 'refuses a type and a resize after the end with 410' do
+    stub_const('Dude::Guide::Live::HOLD', 'exit 3')
+    live = start
+    live.code
+    expect { live.type('a') }.to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 410 }
+    expect { live.resize([30, 100]) }.to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 410 }
+  end
+
+  it 'sends no signal after the child is reaped' do
+    stub_const('Dude::Guide::Live::HOLD', 'exit 3')
+    live = start
+    expect(Process).not_to receive(:kill)
+    live.stop
+  end
+
+  it 'stops two times without harm' do
+    stub_const('Dude::Guide::Live::LIMIT', 0.2)
+    live = start
+    live.stop
+    expect { live.stop }.not_to raise_error
+  end
+
+  it 'refuses a child that never stops itself, and reaps it' do
+    stub_const('Dude::Guide::Live::HOLD', 'sleep 60')
+    stub_const('Dude::Guide::Live::LIMIT', 0.2)
+    expect { start }.to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 503 }
+  end
+
   it 'never runs a command stopped before its start' do
     stub_const('Dude::Guide::Live::LIMIT', 0.2)
     live = start

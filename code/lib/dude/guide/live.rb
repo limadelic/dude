@@ -29,26 +29,56 @@ module Dude
         running { @typing.synchronize { push(text.b, limit) } }
       end
 
-      def resize(size) = running { @starting.synchronize { set(size) } }
+      def resize(size) = @starting.synchronize { running { set(size) } }
 
       def stop = @ending.synchronize { super }
 
       private
 
       def hold(size)
-        _, status = Process.waitpid2(@pid, Process::WUNTRACED)
+        status = settle
         return ended(status) unless status.stopped?
 
         @keys.winsize = size
         Thread.new { sleep LIMIT; guess(size) }
       end
 
-      def ended(status)
-        @status = status
-        @started = true
+      def settle
+        status = wait_stop(now + LIMIT)
+        return status if status
+
+        expire
       end
 
-      def guess(size) = @starting.synchronize { set(size) unless @started }
+      def expire
+        Process.kill('KILL', -@pid)
+        ended(Process.waitpid2(@pid).last)
+        stop
+        raise Reject, 503
+      end
+
+      def wait_stop(limit)
+        loop do
+          _, status = Process.waitpid2(@pid, Process::WUNTRACED | Process::WNOHANG)
+          return status if status || now > limit
+
+          sleep STEP
+        end
+      end
+
+      def ended(status)
+        @status, @started, @reaped = status, true, true
+      end
+
+      def wait = @status
+
+      def take = @starting.synchronize { super }
+
+      def kill(pid)
+        super unless @reaped
+      end
+
+      def guess(size) = @starting.synchronize { set(size) if @pid && !@started }
 
       def set(size)
         @keys.winsize = size
@@ -59,7 +89,7 @@ module Dude
       end
 
       def running
-        raise Reject, 410 unless @pid
+        raise Reject, 410 unless @pid && !@reaped
 
         yield
       rescue IOError, SystemCallError
