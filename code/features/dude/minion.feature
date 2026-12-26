@@ -215,8 +215,8 @@ Feature: Minion denies the main session of a dude legwork
 
     @hook:other_dude_local
     Examples:
-      | case                      |
-      | the local of another dude |
+      | case                                 |
+      | an edit of the local of another dude |
 
     @hook:local_through_dots
     Examples:
@@ -227,6 +227,17 @@ Feature: Minion denies the main session of a dude legwork
     Examples:
       | case                  |
       | Bash on its own local |
+
+  @roster:folders
+  Scenario Outline: The main session of a dude can <case>
+    * > dude minion
+      """
+      """
+
+    @hook:other_dude_local_read
+    Examples:
+      | case                           |
+      | read the local of another dude |
 
   @roster:stops
   Scenario Outline: The main session of a dude is told how to send <agent>
