@@ -4,6 +4,7 @@ require_relative '../../../lib/dude/dudes/fork_words'
 describe Dude::Dudes::ForkWords do
   let(:words) { described_class.new('otter ⑂ kit') }
   let(:error) { RuntimeError.new('no paint') }
+  let(:signal) { SignalException.new('TERM') }
 
   it 'says that the fork is made' do
     expect(words.made).to eq('made: otter ⑂ kit')
@@ -14,6 +15,6 @@ describe Dude::Dudes::ForkWords do
   end
 
   it 'says that the fork was interrupted' do
-    expect(words.failed(Interrupt.new)).to eq('failed: interrupted')
+    expect(words.failed(signal)).to eq('failed: interrupted')
   end
 end

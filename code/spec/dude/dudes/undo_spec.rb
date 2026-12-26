@@ -32,7 +32,7 @@ describe Dude::Dudes::Undo do
     end
 
     context 'when it is interrupted' do
-      let(:error) { Interrupt.new }
+      let(:error) { SignalException.new('TERM') }
 
       it 'returns the interrupt' do
         expect(failed).to be(error)
