@@ -6,7 +6,7 @@ describe Dude::Pomo::Chain do
   include RR::DSL
 
   let(:log) { [] }
-  let(:gone) { nil }
+  let(:gone) { [:sleep, 300] }
   let(:state) { Object.new }
   let(:alert) { Object.new }
   let(:sleeper) { ->(secs) { log << [:sleep, secs] } }
@@ -15,7 +15,6 @@ describe Dude::Pomo::Chain do
   let(:pause) { nil }
   let(:nxt) { brk }
   let(:step) { Object.new }
-  let(:last) { Object.new }
   let(:chain) do
     described_class.new(
       alert: alert, state: state, clock: -> { 1000 }, sleeper: sleeper
@@ -27,12 +26,9 @@ describe Dude::Pomo::Chain do
     stub(state).write { |*line| log << line }
     stub(state).clear { log << :clear }
     stub(alert).ring { |phase| log << [:ring, phase.label] }
-    stub(Dude::Pomo::Step).new { last }
     stub(Dude::Pomo::Step).new(work, 1000) { step }
     stub(step).phase { nxt }
     stub(step).pause { pause }
-    stub(last).phase { nil }
-    stub(last).pause { nil }
   end
 
   describe '#run' do
@@ -46,13 +42,30 @@ describe Dude::Pomo::Chain do
           [:ring, 'work'],
           ['break', 1300, 1],
           [:sleep, 300],
-          ['transitioning', 0, 1],
-          [:ring, 'break'],
           :clear
         ]
       end
 
       it 'goes on with the break and ends after it' do
+        expect(log).to eq(path)
+      end
+    end
+
+    context 'with a long break after work' do
+      let(:nxt) { Dude::Pomo::Phase.new('long break', 15, 1) }
+      let(:gone) { [:sleep, 900] }
+      let(:path) do
+        [
+          [:sleep, 1500],
+          ['transitioning', 0, 1],
+          [:ring, 'work'],
+          ['long break', 1900, 1],
+          [:sleep, 900],
+          :clear
+        ]
+      end
+
+      it 'goes on with the long break and ends after it' do
         expect(log).to eq(path)
       end
     end
@@ -68,8 +81,6 @@ describe Dude::Pomo::Chain do
           [:sleep, 600],
           ['break', 1300, 1],
           [:sleep, 300],
-          ['transitioning', 0, 1],
-          [:ring, 'break'],
           :clear
         ]
       end
@@ -79,7 +90,7 @@ describe Dude::Pomo::Chain do
       end
     end
 
-    context 'in the evening with no next phase' do
+    context 'with no next phase' do
       let(:nxt) { nil }
       let(:path) do
         [
@@ -122,15 +133,23 @@ describe Dude::Pomo::Chain do
   end
 
   describe '#write' do
-    it 'writes the label, the end and the round of a phase' do
-      chain.write(brk)
-      expect(log).to eq([['break', 1300, 1]])
+    context 'with the clock given' do
+      before { chain.write(brk) }
+
+      it 'writes the label, the end and the round of a phase' do
+        expect(log).to eq([['break', 1300, 1]])
+      end
     end
 
-    it 'counts from the time now by default' do
-      stub(Time).now { Time.at(1000) }
-      described_class.new(alert: alert, state: state).write(brk)
-      expect(log).to eq([['break', 1300, 1]])
+    context 'with no clock given' do
+      before do
+        stub(Time).now { Time.at(1000) }
+        described_class.new(alert: alert, state: state).write(brk)
+      end
+
+      it 'counts from the time now by default' do
+        expect(log).to eq([['break', 1300, 1]])
+      end
     end
   end
 end
