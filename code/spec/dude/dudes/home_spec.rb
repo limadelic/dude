@@ -51,6 +51,30 @@ describe Dude::Dudes::Home do
       sut.make
       expect(files["#{path}/CLAUDE.local.md"]).to eq("# robin\n")
     end
+
+    context 'when files are already there' do
+      let(:there) { [] }
+
+      before { stub(File).exist?(anything) { |file| there.include?(file) } }
+
+      it 'keeps a CLAUDE.md that is already there' do
+        there << "#{path}/CLAUDE.md"
+        sut.make
+        expect(files).not_to have_key("#{path}/CLAUDE.md")
+      end
+
+      it 'keeps a CLAUDE.local.md that is already there' do
+        there << "#{path}/CLAUDE.local.md"
+        sut.make
+        expect(files).not_to have_key("#{path}/CLAUDE.local.md")
+      end
+
+      it 'writes only the CLAUDE.local.md when the CLAUDE.md is there' do
+        there << "#{path}/CLAUDE.md"
+        sut.make
+        expect(files.keys).to eq(["#{path}/CLAUDE.local.md"])
+      end
+    end
   end
 
   describe 'make with no dom' do
@@ -67,16 +91,26 @@ describe Dude::Dudes::Home do
     before do
       stub(sut).path { path }
       stub(File).exist?(path) { true }
+      stub(File).exist?("#{path}/CLAUDE.md") { false }
+      stub(File).exist?("#{path}/CLAUDE.local.md") { false }
       stub(Dir).empty? { false }
     end
 
     it 'moves the dude folder into a new temp folder' do
+      stub(File).exist?("#{folder}/.claude") { false }
+      stub(File).exist?(path) { false }
+      sut.make
+      stub(File).exist?(path) { true }
       mock(FileUtils).mv(path, tmp)
       sut.discard
     end
 
     it 'removes the dudes folder when nothing else is in it' do
+      stub(File).exist?("#{folder}/.claude") { true }
       stub(Dir).empty? { true }
+      stub(File).exist?(path) { false }
+      sut.make
+      stub(File).exist?(path) { true }
       mock(Dir).rmdir("#{folder}/.claude/dudes")
       sut.discard
     end
@@ -101,7 +135,9 @@ describe Dude::Dudes::Home do
       before do
         stub(File).exist?(dot) { existed }
         stub(Dir).rmdir { |dir| gone << dir }
+        stub(File).exist?(path) { false }
         sut.make
+        stub(File).exist?(path) { true }
       end
 
       it 'takes out the claude folder when this run made it and it is empty' do

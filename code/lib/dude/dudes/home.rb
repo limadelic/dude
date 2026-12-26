@@ -9,6 +9,8 @@ module Dude
         @folder = folder
         @dom = dom
         @name = name
+        @made = {}
+        @new = {}
       end
 
       def path
@@ -21,22 +23,34 @@ module Dude
       end
 
       def make
-        @made_claude = !File.exist?(claude)
+        @made = {
+          claude: !File.exist?(claude), parent: !Dir.exist?(parent),
+          home: !File.exist?(path)
+        }
+        @new = Home.files(@name, @dom).reject { |file, _| there?(file) }
         FileUtils.mkdir_p(path)
-        Home.files(@name, @dom).each { write(_1, _2) }
+        @new.each { write(_1, _2) }
       end
 
       def discard
         return unless File.exist?(path)
+        return drop_new unless @made[:home]
 
         FileUtils.mv(path, Dir.mktmpdir)
-        Dir.rmdir(parent) if Dir.empty?(parent)
-        Dir.rmdir(claude) if @made_claude && Dir.empty?(claude)
+        made_dirs.each { Dir.rmdir(_1) if Dir.empty?(_1) }
       end
 
       def parent = File.dirname(path)
 
       private
+
+      def made_dirs
+        [(parent if @made[:parent]), (claude if @made[:claude])].compact
+      end
+
+      def there?(file) = File.exist?(File.join(path, file))
+
+      def drop_new = @new.each_key { File.delete(File.join(path, _1)) }
 
       def claude = File.join(@folder, '.claude')
 

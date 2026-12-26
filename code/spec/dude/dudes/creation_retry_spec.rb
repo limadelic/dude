@@ -43,4 +43,46 @@ describe Dude::Dudes::Creation do
     expect(rows).not_to include('robin')
     expect { make.call }.to output("made: robin\n").to_stdout
   end
+
+  context 'when a live dude shares the home of a removed one' do
+    let(:home) { File.join(folder, '.claude', 'dudes', 'walter') }
+    let(:kate) { { 'id' => 'k1', 'type' => 'solo', 'home' => home } }
+    let(:gone) do
+      { 'id' => 'w1', 'type' => 'solo', 'home' => home, 'removed' => true }
+    end
+    let(:walter) { described_class.new('walter', nil, registry, nil) }
+
+    before do
+      FileUtils.mkdir_p(home)
+      File.write(File.join(home, 'CLAUDE.md'), "kate's claude\n")
+      File.write(File.join(home, 'CLAUDE.local.md'), "kate's local\n")
+      roster = { 'silos' => { 'kate' => kate, 'walter' => gone }, 'doms' => {} }
+      File.write(roster_path, JSON.generate(roster))
+      registry.load
+    end
+
+    def kate_files
+      Dir.glob(File.join(home, '*')).to_h { [_1, File.binread(_1)] }
+    end
+
+    context 'when the start is good' do
+      let(:answers) { [-> { id }] }
+
+      it 'keeps the files of kate byte for byte' do
+        before_files = kate_files
+        walter.call
+        expect(kate_files).to eq before_files
+      end
+    end
+
+    context 'when the start fails' do
+      let(:answers) { [-> { raise Interrupt }] }
+
+      it 'keeps the files of kate byte for byte' do
+        before_files = kate_files
+        expect { walter.call }.to raise_error(SystemExit)
+        expect(kate_files).to eq before_files
+      end
+    end
+  end
 end
