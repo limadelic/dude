@@ -1,6 +1,11 @@
+require_relative '../dudes/claude'
+require_relative '../dudes/fork_start'
 require_relative '../dudes/name_taken'
 require_relative '../dudes/parentage'
 require_relative '../dudes/roster'
+require_relative '../dudes/start_folder'
+require_relative '../dudes/transcript_wait'
+require_relative '../local/resolver'
 require_relative '../loops/agents'
 
 module Dude
@@ -27,8 +32,41 @@ module Dude
 
       def add(dude, name)
         Dude::Dudes::Roster.new.add('silos', name, row(dude))
-        puts "made: #{name}"
+        local(name)
+        made(dude, name, start(dude, name))
         true
+      end
+
+      def made(dude, name, id)
+        fail_same(name) if id == dude.id
+        Dude::Dudes::Roster.new.add('silos', name, with_id(dude, id))
+        Dude::Dudes::TranscriptWait.new(id).call
+        puts "made: #{name}"
+      end
+
+      def fail_same(name)
+        raise Dude::Dudes::Claude::Failed, "#{name} got no own session"
+      end
+
+      def with_id(dude, id) = row(dude).merge('id' => id)
+
+      def start(dude, name)
+        Dude::Dudes::ForkStart.new(name, folder(dude), dude, @registry).call
+      end
+
+      def folder(dude)
+        home = Dude::Dudes::StartFolder.of(dude.name, dude.dom, @registry)
+        raise Dude::Dudes::Claude::Failed, 'no folder' unless home
+
+        File.expand_path(home)
+      end
+
+      def local(name)
+        path = Dude::Local::Resolver.path_of(name, known: true)
+        return unless path && File.directory?(File.dirname(path))
+        return if File.exist?(path)
+
+        File.write(path, "# #{name}\n")
       end
 
       def taken?(name)

@@ -58,21 +58,25 @@ Feature: The Locals section of a core lists its live forks
       | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
       | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
 
-  Scenario: -rm of a fork with no session restores its row
+  Scenario: -rm of a fork restores its row
     * > dude otter new fork kit
     * > dude otter ⑂ kit rm
       | removed: otter ⑂ kit |
     * > dude otter ⑂ kit -rm
-      | failed: no session: otter ⑂ kit |
+      | back: otter ⑂ kit |
     * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
       | - dew: ~/fig/.claude/silos/otter/CLAUDE.local.dew.md |
       | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
       | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
 
-  Scenario: On of a new fork with no session fails
+  Scenario: On of a new fork finds it on
     * > dude otter new fork kit
     * > dude otter ⑂ kit on
-      | failed: no session: otter ⑂ kit |
+      | otter ⑂ kit is on already |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+      """
+      # otter ⑂ kit
+      """
 
   Scenario: A new fork of two cores gets a row in each core
     * > dude ls -forks new fork kit
