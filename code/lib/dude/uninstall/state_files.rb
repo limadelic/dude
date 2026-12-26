@@ -8,7 +8,7 @@ module Dude
     class StateFiles
       PATHS = %w[
         dude/bar.json dude/settings.json dude/usage_cache.json
-        dude/usage_cache.json.lock dude/guide.json .spend-cache.json status.json
+        dude/usage_cache.json.lock .spend-cache.json status.json
       ].freeze
       KEYS = {
         'status.json' => %w[

@@ -14,11 +14,11 @@ module ScreenText
   end
 
   def openers
-    @guide ? [Spec::PathGuard.dir, @bin] : [Spec::PathGuard.dir]
+    [Spec::PathGuard.dir]
   end
 
   def guarded
-    @guide ? Spec::OpenCheck::GUIDE : Spec::OpenCheck::NAMES
+    Spec::OpenCheck::NAMES
   end
 
   def command_env

@@ -21,7 +21,7 @@ module Dude
       private
 
       def build_spend_object
-        return saved_spend if ENV.key?('DUDE_GUIDE')
+        return saved_spend if ENV.key?('DUDE_NO_KEYCHAIN')
 
         live_spend
       rescue StandardError
