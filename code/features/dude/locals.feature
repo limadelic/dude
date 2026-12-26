@@ -99,6 +99,36 @@ Feature: The Locals section of a core lists its live forks
       | - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md |
       | - kit: ~/fig/.claude/silos/lark/CLAUDE.local.kit.md |
 
+  Scenario: A new fork of a core with a removed fork is made
+    * > dude otter ⑂ dew rm
+      | removed: otter ⑂ dew |
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
+      | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
+      | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
+
+  Scenario: A new fork of the forks set makes nothing when a live fork is in it
+    * > dude otter ⑂ dew rm
+      | removed: otter ⑂ dew |
+    * > dude forks new fork kit
+      """
+      🔴 fig
+        ~lark ⑂ dew
+        ~otter ⑂ dew
+        ~otter ⑂ fog
+      failed: lark ⑂ dew is a fork
+      failed: otter ⑂ fog is a fork
+      """
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
+      """
+      # otter
+
+      ## Locals
+
+      - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
+      """
+
   Scenario: A new fork of a dude and a fork makes nothing
     * > dude ls lark lark ⑂ dew new fork kit
       """
