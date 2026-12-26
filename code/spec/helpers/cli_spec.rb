@@ -3,6 +3,7 @@ require_relative '../../lib/dude/helpers/cli'
 require_relative '../../lib/dude/pubs/tcr'
 require_relative '../../lib/dude/news/news'
 require_relative '../../lib/dude/pubs/alley_pr'
+require_relative '../../lib/dude/yolo'
 
 describe Dude::Helpers::Cli do
   include RR::DSL
@@ -145,6 +146,34 @@ describe Dude::Helpers::Cli do
           )
         end.to output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr
       end
+    end
+  end
+
+  describe 'a word with dashes' do
+    it 'gives the usage, exits 1 and sends no message' do
+      dont_allow(Dude::Helpers::SentenceCommand).new
+      %w[ls on dew].each do |word|
+        expect do
+          expect { described_class.start([word, '--help']) }.to(
+            raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          )
+        end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
+      end
+    end
+  end
+
+  describe 'yolo' do
+    it 'takes nothing after it and does not start' do
+      dont_allow(Dude::Yolo).new
+      expect do
+        expect { described_class.start(%w[yolo opus]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
     end
   end
 

@@ -15,7 +15,7 @@ Feature: Yolo opens the agent view with no permission prompts
   Scenario Outline: Yolo takes nothing after it, for <words>
     * > dude yolo <words>
       """
-      yolo takes nothing after it
+      Usage: dude FILTERS [COMMAND]
       """
 
     Examples:

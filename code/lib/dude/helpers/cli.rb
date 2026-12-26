@@ -104,7 +104,7 @@ module Dude
       desc "yolo", "Agent view with no permission prompts"
       stop_on_unknown_option! :yolo
       def yolo(*args)
-        abort 'yolo takes nothing after it' if args.any?
+        abort Usage::TEXT if args.any?
         require_relative '../yolo'
         Dude::Yolo.new.run
       end
