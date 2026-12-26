@@ -1,5 +1,5 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/pomo/pomo'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/pomo/pomo'
 
 describe Dude::Pomo::Pomo do
   include RR::DSL
