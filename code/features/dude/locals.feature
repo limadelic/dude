@@ -126,3 +126,22 @@ Feature: The Locals section of a core lists its live forks
         ~lark
         ~lark ⑂ dew
       """
+
+  @roster:noid
+  Scenario: A fork of a dude with no session is refused
+    * > dude otter new fork kit
+      | failed: no session: otter |
+    * > cat ~/.claude/dude/roster.json
+      """
+      {
+        "silos": {
+          "otter": {
+            "dom": "fig",
+            "type": "solo"
+          }
+        },
+        "doms": {
+          "fig": { "label": "fig", "path": "~/fig" }
+        }
+      }
+      """

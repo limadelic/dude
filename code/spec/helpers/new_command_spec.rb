@@ -33,8 +33,11 @@ describe Dude::Helpers::NewCommand do
   let(:parked) { Object.new }
   let(:off) { {} }
   let(:removed) { [] }
+  let(:transcript) { Object.new }
 
   before do
+    stub(Dude::Dudes::TranscriptFile).new(anything) { transcript }
+    stub(transcript).exist? { true }
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).open!('fig')
     stub(store).load { [fig] }
@@ -645,6 +648,91 @@ describe Dude::Helpers::NewCommand do
     it 'says only the made fork on stdout' do
       expect { sut.call }.to raise_error(SystemExit)
         .and output("made: lark ⑂ kit\n").to_stdout
+    end
+  end
+
+  shared_examples 'a dude with no session' do
+    it 'adds no row' do
+      dont_allow(roster).add
+      expect { sut.call }.to raise_error(SystemExit)
+    end
+
+    it 'says no session and exits 1' do
+      expect do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output("failed: no session: otter\n").to_stderr
+    end
+  end
+
+  context 'when a fork of a dude with no session is made' do
+    let(:words) { %w[@ otter new fork kit] }
+    let(:targets) { Object.new }
+    let(:roster) { Object.new }
+    let(:selection) { Object.new }
+    let(:otter) { Dude::Helpers::MoveTarget.new('otter', id, 'fig') }
+
+    before do
+      stub(Dude::Helpers::Targets).new(words, registry) { targets }
+      stub(targets).call { [otter] }
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).call
+      stub(registry).roster { {} }
+      stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
+      stub(registry).known_rows { {} }
+      stub(Dude::Dudes::Roster).new { roster }
+      dont_allow(Dude::Dudes::ForkStart).new
+    end
+
+    context 'when the dude has no id' do
+      let(:id) { nil }
+
+      it_behaves_like 'a dude with no session'
+    end
+
+    context 'when the transcript of the dude is not there' do
+      let(:id) { 'o1' }
+
+      before { stub(transcript).exist? { false } }
+
+      it_behaves_like 'a dude with no session'
+    end
+  end
+
+  context 'when one dude of a set has no session' do
+    include_context 'a fork starts'
+
+    let(:words) { %w[dom fig new fork kit] }
+    let(:targets) { Object.new }
+    let(:roster) { Object.new }
+    let(:selection) { Object.new }
+    let(:otter) { Dude::Helpers::MoveTarget.new('otter', nil, 'fig') }
+    let(:lark) { Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig') }
+    let(:lark_row) { { 'dom' => 'fig', 'parent' => 'lark', 'fork' => 'kit' } }
+
+    before do
+      stub(Dude::Helpers::Targets).new(words, registry) { targets }
+      stub(targets).call { [otter, lark] }
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).call
+      stub(registry).roster { {} }
+      stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
+      stub(registry).known_rows { {} }
+      stub(Dude::Dudes::Roster).new { roster }
+      stub(roster).add
+    end
+
+    it 'adds the row of the dude with a session only' do
+      mock(roster).add('silos', 'lark ⑂ kit', lark_row)
+      expect { sut.call }.to raise_error(SystemExit)
+    end
+
+    it 'says the made fork on stdout and the refusal on stderr' do
+      expect do
+        expect { sut.call }.to raise_error(SystemExit)
+      end.to output("made: lark ⑂ kit\n").to_stdout
+        .and output("failed: no session: otter\n").to_stderr
     end
   end
 end

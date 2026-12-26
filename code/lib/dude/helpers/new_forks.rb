@@ -4,6 +4,7 @@ require_relative '../dudes/name_taken'
 require_relative '../dudes/parentage'
 require_relative '../dudes/roster'
 require_relative '../dudes/start_folder'
+require_relative '../dudes/transcript_file'
 require_relative '../dudes/transcript_wait'
 require_relative '../local/resolver'
 require_relative '../loops/agents'
@@ -25,6 +26,7 @@ module Dude
       def fork(dude)
         name = "#{dude.name} ⑂ #{@suffix}"
         return refuse(dude) if parentage.fork?(dude.name)
+        return no_session(dude) unless session?(dude)
         return taken(name) if taken?(name)
 
         add(dude, name)
@@ -80,6 +82,15 @@ module Dude
 
       def refuse(dude)
         warn "failed: #{dude.name} is a fork"
+        false
+      end
+
+      def session?(dude)
+        dude.id && Dude::Dudes::TranscriptFile.new(dude.id).exist?
+      end
+
+      def no_session(dude)
+        warn "failed: no session: #{dude.name}"
         false
       end
 
