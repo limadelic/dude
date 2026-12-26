@@ -15,7 +15,9 @@ module CommandRun
 
   def change_folder(dir)
     capture('zsh', '-lic', "cd #{dir} && pwd")
-    @folder = @screen.strip if @status.zero?
+    raise "cd #{dir} failed:\n#{@output}" unless @status.zero?
+
+    @folder = @screen.strip
   end
 
   def rows_check(arg)
