@@ -56,7 +56,7 @@ Feature: Help shows the commands and the words of a sentence
       | off    | dude [NAME] off  # Stop a dude and keep his session                                                    |
       | sort   | dude dom NAME sort  # Sort the dudes of a dom, the don first                                           |
       | eli    | dude eli [global\|local]  # Check a rules file for faults, by line                                     |
-      | rm     | dude [NAME] rm  # Cross a dude off the list                                                            |
+      | rm     | dude [NAME] rm  # Stop a dude and cross him off the list                                               |
       | -rm    | dude [NAME] -rm  # Bring a removed dude back                                                           |
       | color  | dude [NAME] color [COLOR]  # Show or set the color of a dude                                           |
       | mv     | dude NAME mv NEW  # Give a dude a new name                                                             |
