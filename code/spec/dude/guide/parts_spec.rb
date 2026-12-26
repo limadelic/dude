@@ -132,6 +132,25 @@ RSpec.describe Dude::Guide::Parts do
     expect(call("<script>var x = '#{page}';</script>")).to be_nil
   end
 
+  it 'is nil when the html is not valid UTF-8' do
+    expect(call(page + "\xff")).to be_nil
+  end
+
+  it 'keeps the good page when the search holds a title, book and motd' do
+    tags = ['<title>x</title>', '<main id="book">x</main>']
+    tags << '<template id="motd">x</template>'
+    line = entry.merge('lines' => tags)
+    expect(call(page(search: [line].to_json)))
+      .to eq(call(page).merge(search: [line]))
+  end
+
+  it 'is nil when the title is only in the search' do
+    line = entry.merge('lines' => ['<title>x</title>'])
+    head = '<title>The Dude&#39;s Guide</title>'
+    html = page(search: [line].to_json).sub(head, '')
+    expect(call(html)).to be_nil
+  end
+
   it 'stays under 2 s with a broken text of 1 MB' do
     broken = '<main id="book"<script' * 50_000
     expect { Timeout.timeout(2) { call(broken) } }.not_to raise_error

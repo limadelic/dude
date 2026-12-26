@@ -12,7 +12,8 @@ module Dude
         @judge = judge
         @taken = taken
         @scan = Scan.new(html)
-        @live = @scan.live
+        @live = html.valid_encoding? ? @scan.live : ''
+        cut_index
       end
 
       def call
@@ -29,6 +30,11 @@ module Dude
       end
 
       def one(list) = list.size == 1 ? list.first : nil
+
+      def cut_index
+        @index = one(with(elements(@live, 'script'), 'id', 'search_index'))
+        @live = @live.sub(@index.whole, '') if @index
+      end
 
       def one_inner(html, name, id)
         one(with(elements(html, name), 'id', id))&.inner
@@ -72,7 +78,7 @@ module Dude
       end
 
       def search
-        body = one_inner(outside, 'script', 'search_index') or return
+        body = @index&.inner or return
         list(JSON.parse(body))
       rescue JSON::ParserError
         nil
