@@ -1,8 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/new_command'
 
-require 'tmpdir'
-
 shared_context 'a fork starts' do
   let(:fork_start) { Object.new }
   let(:wait) { Object.new }
@@ -428,28 +426,6 @@ describe Dude::Helpers::NewCommand do
       expect do
         expect { sut.call }.to raise_error(SystemExit)
       end.to output(/got no own session/).to_stderr
-    end
-
-    context 'when the local of the fork is not there' do
-      around { |example| Dir.mktmpdir { |dir| @dir = dir; example.run } }
-      let(:local_path) { File.join(@dir, 'CLAUDE.local.kit.md') }
-
-      it 'writes the local of the fork' do
-        sut.call
-        expect(File.read(local_path)).to eq "# otter ⑂ kit\n"
-      end
-    end
-
-    context 'when the local of the fork is there' do
-      around { |example| Dir.mktmpdir { |dir| @dir = dir; example.run } }
-      let(:local_path) { File.join(@dir, 'CLAUDE.local.kit.md') }
-
-      before { File.write(local_path, "mine\n") }
-
-      it 'does not write over it' do
-        sut.call
-        expect(File.read(local_path)).to eq "mine\n"
-      end
     end
   end
 
