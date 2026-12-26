@@ -65,4 +65,27 @@ describe Dude::Dudes::HomeMove do
 
     expect(JSON.load_file(job)['respawnFlags']).to eq(['--add-dir', old])
   end
+
+  it 'keeps the parked, job and roster homes when the move raises' do
+    job = "#{root}/.claude/jobs/j3/state.json"
+    FileUtils.mkdir_p(File.dirname(job))
+    state = {
+      'sessionId' => 'one',
+      'name' => 'otter',
+      'respawnFlags' => ['--add-dir', old]
+    }
+    File.write(job, JSON.generate(state))
+    roster = double(rehome: nil)
+    allow(Dude::Dudes::Roster).to receive(:new).and_return(roster)
+    allow(Dude::Dudes::HomeMerge).to receive(:new).and_raise(Errno::EACCES)
+
+    expect do
+      described_class.new('otter', 'plum', registry).call
+    end.to raise_error(Errno::EACCES)
+
+    parked_flags = JSON.load_file(parked).dig('otter ⑂ dew', 'flags')
+    expect(parked_flags).to eq(['--add-dir', old])
+    expect(JSON.load_file(job)['respawnFlags']).to eq(['--add-dir', old])
+    expect(roster).not_to have_received(:rehome)
+  end
 end

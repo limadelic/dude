@@ -41,6 +41,14 @@ describe Dude::Dudes::RenamedFlags do
       end
     end
 
+    context 'with a home that is gone' do
+      let(:homes) { { fig => plum } }
+
+      it 'gives the value after --add-dir the new path' do
+        expect(sut.call(['--add-dir', fig])).to eq(['--add-dir', plum])
+      end
+    end
+
     context 'with a home in the hooks of --settings' do
       let(:homes) { { fig => plum } }
       let(:text) { %({"hooks":"dude home_file #{fig}/CLAUDE.md"}) }

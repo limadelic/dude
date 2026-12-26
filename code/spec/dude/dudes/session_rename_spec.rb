@@ -191,6 +191,29 @@ describe Dude::Dudes::SessionRename do
     end
   end
 
+  context 'without an id' do
+    let(:id) { nil }
+    let(:job_state) { { 'name' => old_name, 'respawnFlags' => flags } }
+    let(:files) do
+      {
+        job => JSON.generate(job_state),
+        session => JSON.generate('name' => old_name),
+        other_session => JSON.generate('sessionId' => 'e5f6')
+      }
+    end
+    let(:globs) do
+      {
+        "#{home}/.claude/jobs/*/state.json" => [job],
+        "#{home}/.claude/sessions/*.json" => [session, other_session]
+      }
+    end
+
+    it 'changes no other job and no other session file' do
+      sut.call
+      expect(merges).to be_empty
+    end
+  end
+
   describe 'session' do
     it 'changes no other live session' do
       sut.call
@@ -215,6 +238,18 @@ describe Dude::Dudes::SessionRename do
         sut.call
         expect(writes[transcript].first)
           .to eq(title_line + name_line + setting_line)
+      end
+    end
+
+    context 'when the job already has the new name' do
+      let(:job_state) do
+        { 'sessionId' => id, 'name' => new_name, 'respawnFlags' => flags }
+      end
+
+      it 'appends the name lines' do
+        sut.call
+        expect(writes[transcript])
+          .to eq([title_line + name_line, { mode: 'a' }])
       end
     end
 

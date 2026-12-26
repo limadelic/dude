@@ -6,21 +6,31 @@ require_relative 'renamed_flags'
 module Dude
   module Dudes
     class SessionRename
-      def initialize(id, new, homes, agents)
+      def initialize(id, new, homes, agents, lines: true)
         @id = id
         @new = new
+        @lines = lines
         @flags = RenamedFlags.new(new, homes, agents)
       end
 
       def call
-        job = job_path
-        json = job ? JSON.parse(File.read(job)) : {}
-        Dude::Job::StateFile.new(job).merge(job_fields(json)) if job
+        return unless @id
+
+        json = job_state
         rename_sessions
-        append_transcripts(json)
+        append_transcripts(json) if @lines
       end
 
       private
+
+      def job_state
+        job = job_path
+        return {} unless job
+
+        json = JSON.parse(File.read(job))
+        Dude::Job::StateFile.new(job).merge(job_fields(json))
+        json
+      end
 
       def job_path
         Dude::Job::Find.new('sessionId', @id).call
@@ -40,8 +50,6 @@ module Dude
       end
 
       def append_transcripts(json)
-        return if json['name'] == @new
-
         flags = json.fetch('respawnFlags', [])
         transcripts.each { |path| File.write(path, records(flags), mode: 'a') }
       end
