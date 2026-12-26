@@ -18,7 +18,7 @@ module Dude
 
       def call
         return abort("#{bare.word} takes no name") if bare.refused?
-        return usage if list_only_elsewhere? || ls_switch? || unknown?
+        return usage if refused?
 
         run
       rescue Dude::Dom::Unknown => e
@@ -26,6 +26,8 @@ module Dude
       end
 
       def words = Dude::DefaultName.words(@sentence, @words)
+
+      def refused? = list_only_elsewhere? || ls_switch? || unknown?
 
       private
 

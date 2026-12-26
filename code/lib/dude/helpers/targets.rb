@@ -17,15 +17,18 @@ module Dude
       end
 
       def call
+        refuse_all
         Dude::Dudes::Aside.takeover(@registry, @words) if @takeover
-        names = Selection.new(@words, @registry).all_names
-        names.each { |name| refuse_many(name) }
         mine, others = names.map { |name| target(name) }
           .partition { |dude| dude.id == ENV['CLAUDE_CODE_SESSION_ID'] }
         others + mine
       end
 
       private
+
+      def names = Selection.new(@words, @registry).all_names
+
+      def refuse_all = names.each { |name| refuse_many(name) }
 
       def target(name)
         row = @registry.roster[name]

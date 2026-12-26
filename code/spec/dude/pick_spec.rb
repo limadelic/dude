@@ -117,6 +117,31 @@ describe Dude::Pick do
       .to eq(['more than one dude named fox: donny⑂ fox, finch⑂ fox', []])
   end
 
+  it 'refuses a dashed word with the usage' do
+    expect(pick('--gecko', 'walter', 'off'))
+      .to eq([Dude::Helpers::Usage::TEXT, []])
+  end
+
+  it 'refuses ls as the filter of off with the usage' do
+    expect(pick('off', 'ls')).to eq([Dude::Helpers::Usage::TEXT, []])
+  end
+
+  it 'refuses a section word with a name two dudes share' do
+    write_roster(
+      silos.merge(
+        'donny⑂ fox' => { 'id' => 'a1', 'type' => 'fork', 'parent' => 'donny' },
+        'finch⑂ fox' => { 'id' => 'b1', 'type' => 'fork', 'parent' => 'finch' }
+      )
+    )
+    expect(pick('fox', 'rules'))
+      .to eq(['more than one dude named fox: donny⑂ fox, finch⑂ fox', []])
+  end
+
+  it 'refuses when claude is not on the path' do
+    stub(agents).rows { raise Dude::Dudes::Claude::Missing }
+    expect(pick('walter', 'off')).to eq(['claude is not on PATH', []])
+  end
+
   it 'refuses a command word as the name to move' do
     expect(pick('mv', 'on')).to eq(['failed: on is a command, use @on', []])
   end
@@ -127,6 +152,32 @@ describe Dude::Pick do
     stub(agents).rows { [live] }
     before = tree
     expect(pick('walter', 'off')).to eq([nil, [['walter1', 'live']]])
+    expect(tree).to eq(before)
+  end
+
+  it 'renames a removed dude for a star in memory only' do
+    write_roster(silos.merge('walter' => { 'id' => 'old', 'removed' => true }))
+    live = { 'name' => 'walter', 'sessionId' => 'live', 'state' => 'running' }
+    stub(agents).rows { [live] }
+    before = tree
+    expect(pick('wal*', 'off')).to eq([nil, [['walter1', 'live']]])
+    expect(pick('wal*', 'off')).to eq(pick('wal*', 'off'))
+    expect(tree).to eq(before)
+  end
+
+  it 'renames a removed dude of a dom in memory only' do
+    write_roster(
+      silos.merge(
+        'fig.one' => {
+          'id' => 'old', 'type' => 'core', 'dom' => 'fig', 'removed' => true
+        }
+      )
+    )
+    live = { 'name' => 'fig.one', 'sessionId' => 'live', 'state' => 'running' }
+    stub(agents).rows { [live] }
+    before = tree
+    expect(pick('dom', 'fig', 'off')).to eq([nil, [['fig.one1', 'live']]])
+    expect(pick('dom', 'fig', 'off')).to eq(pick('dom', 'fig', 'off'))
     expect(tree).to eq(before)
   end
 end

@@ -58,6 +58,15 @@ describe Dude::Helpers::SwitchCommand do
     end
   end
 
+  context 'when off has no filter' do
+    let(:words) { %w[off] }
+
+    it 'refuses with the name needed' do
+      expect { sut.targets }
+        .to raise_error(Dude::Refusal, 'failed: off needs a name')
+    end
+  end
+
   describe '#off' do
     it 'stops the dude and prints it' do
       expect { sut.off }.to output("off: otter\n").to_stdout

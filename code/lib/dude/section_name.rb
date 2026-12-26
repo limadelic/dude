@@ -1,5 +1,6 @@
 require_relative 'local/body'
 require_relative 'name'
+require_relative 'refusal'
 require_relative 'sentence'
 
 module Dude
@@ -41,7 +42,8 @@ module Dude
       found = ending_in(group.first)
       return found.first if found.size < 2
 
-      abort "more than one dude named #{group.first}: #{found.join(', ')}"
+      names = found.join(', ')
+      raise Refusal, "more than one dude named #{group.first}: #{names}"
     end
 
     def ending_in(word)
