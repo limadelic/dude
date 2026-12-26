@@ -46,8 +46,8 @@ describe Dude::Helpers::MoveCommand do
     stub(store).known? { |name| doms.key?(name) }
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).move { |_, name, dom| calls << [:roster, name, dom] }
-    stub(Dude::Dom::Move).new { |dom, name| fake_move.new(dom, name, calls) }
-    stub(Dude::Dom::Sort).new { |dom| calls << [:sort, dom] && sort }
+    stub(Dude::Dom::Jobs::Move).new { |dom, name| fake_move.new(dom, name, calls) }
+    stub(Dude::Dom::Jobs::Sort).new { |dom| calls << [:sort, dom] && sort }
     stub(sort).call
   end
 
@@ -111,7 +111,7 @@ describe Dude::Helpers::MoveCommand do
 
   describe 'a fork that cannot move' do
     before do
-      stub(Dude::Dom::Move).new do |dom, name|
+      stub(Dude::Dom::Jobs::Move).new do |dom, name|
         raise 'dom error: no job named crow' if name == 'crow'
 
         fake_move.new(dom, name, calls)
@@ -160,7 +160,7 @@ describe Dude::Helpers::MoveCommand do
 
     context 'when a fork is off' do
       before do
-        stub(Dude::Dom::Move).new do |dom, name|
+        stub(Dude::Dom::Jobs::Move).new do |dom, name|
           raise 'dom error: no job named crow' if name == 'crow'
 
           fake_move.new(dom, name, calls)
@@ -203,7 +203,7 @@ describe Dude::Helpers::MoveCommand do
       stub(renamer).check
       stub(renamer).shared_home? { false }
       stub(renamer).write { calls << :rename }
-      stub(Dude::Dom::Move).new { raise 'dom error: no job named crow' }
+      stub(Dude::Dom::Jobs::Move).new { raise 'dom error: no job named crow' }
     end
 
     it 'renames and moves nothing' do

@@ -60,9 +60,9 @@ describe Dude::Dudes::Creation do
       calls << :wait
       transcript
     end
-    stub(Dude::Dom::Move).new(dom_name, name) { mover }
+    stub(Dude::Dom::Jobs::Move).new(dom_name, name) { mover }
     stub(mover).call { calls << :move }
-    stub(Dude::Dom::Sort).new(dom_name) { sorter }
+    stub(Dude::Dom::Jobs::Sort).new(dom_name) { sorter }
     stub(sorter).call { calls << :sort }
     stub(Dude::Dudes::Paint).new(id, nil) { unpainted }
     stub(unpainted).call do
@@ -83,12 +83,12 @@ describe Dude::Dudes::Creation do
     end
 
     it 'moves the solo to its dom' do
-      mock(Dude::Dom::Move).new(dom_name, name) { mover }
+      mock(Dude::Dom::Jobs::Move).new(dom_name, name) { mover }
       sut.call
     end
 
     it 'sorts the dom of the solo' do
-      mock(Dude::Dom::Sort).new(dom_name) { sorter }
+      mock(Dude::Dom::Jobs::Sort).new(dom_name) { sorter }
       sut.call
     end
 
@@ -127,12 +127,12 @@ describe Dude::Dudes::Creation do
       end
 
       it 'moves nothing' do
-        dont_allow(Dude::Dom::Move).new
+        dont_allow(Dude::Dom::Jobs::Move).new
         expect { sut.call }.to raise_error(SystemExit)
       end
 
       it 'sorts nothing' do
-        dont_allow(Dude::Dom::Sort).new
+        dont_allow(Dude::Dom::Jobs::Sort).new
         expect { sut.call }.to raise_error(SystemExit)
       end
     end
@@ -164,7 +164,7 @@ describe Dude::Dudes::Creation do
       end
 
       it 'moves nothing' do
-        dont_allow(Dude::Dom::Move).new
+        dont_allow(Dude::Dom::Jobs::Move).new
         expect { sut.call }.to raise_error(SystemExit)
       end
     end
@@ -350,7 +350,7 @@ describe Dude::Dudes::Creation do
         end
 
         it 'moves nothing' do
-          dont_allow(Dude::Dom::Move).new
+          dont_allow(Dude::Dom::Jobs::Move).new
           expect { sut.call }.to raise_error(SystemExit)
         end
 

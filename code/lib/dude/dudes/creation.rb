@@ -8,8 +8,8 @@ require_relative 'claude/missing'
 require_relative 'transcript_wait'
 require_relative 'hush'
 require_relative '../loops/agents'
-require_relative '../dom/move'
-require_relative '../dom/sort'
+require_relative '../dom/jobs/move'
+require_relative '../dom/jobs/sort'
 require_relative '../homes'
 
 module Dude
@@ -91,8 +91,8 @@ module Dude
       def place
         return unless @dom
 
-        Dom::Move.new(@dom['name'], @name).call
-        Dom::Sort.new(@dom['name']).call
+        Dom::Jobs::Move.new(@dom['name'], @name).call
+        Dom::Jobs::Sort.new(@dom['name']).call
       end
 
       def paint

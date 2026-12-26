@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dom/rank'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dom/jobs/rank'
 
-describe Dude::Dom::Rank do
+describe Dude::Dom::Jobs::Rank do
   let(:sut) { described_class }
   let(:don) { 'el' }
   let(:earlier) { '2026-10-01T00:00:00.000Z' }

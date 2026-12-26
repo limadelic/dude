@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dom/sort'
-require_relative '../../../lib/dude/helpers/cli'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dom/jobs/sort'
+require_relative '../../../../lib/dude/helpers/cli'
 
-describe Dude::Dom::Sort do
+describe Dude::Dom::Jobs::Sort do
   include RR::DSL
 
   let(:sut) { described_class.new(dom) }
@@ -152,7 +152,7 @@ describe Dude::Dom::Sort do
       stub(owner).dom { dom }
       stub(Dude::Dudes::TranscriptFile).new { file }
       stub(file).exist? { true }
-      stub(Dude::Dom::Move).new do |_, _, **opts|
+      stub(Dude::Dom::Jobs::Move).new do |_, _, **opts|
         placed << opts[:place] && mover
       end
       stub(mover).call

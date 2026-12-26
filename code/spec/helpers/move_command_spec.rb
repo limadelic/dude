@@ -48,8 +48,8 @@ describe Dude::Helpers::MoveCommand do
     stub(store).known? { |name| doms.key?(name) }
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).move { |_, name, dom| calls << [:roster, name, dom] }
-    stub(Dude::Dom::Move).new { |dom, name| fake_move.new(dom, name, calls) }
-    stub(Dude::Dom::Sort).new { |dom| calls << [:sort, dom] && sort }
+    stub(Dude::Dom::Jobs::Move).new { |dom, name| fake_move.new(dom, name, calls) }
+    stub(Dude::Dom::Jobs::Sort).new { |dom| calls << [:sort, dom] && sort }
     stub(sort).call
   end
 

@@ -1,4 +1,4 @@
-require_relative '../dom/move'
+require_relative '../dom/jobs/move'
 require_relative '../dudes/rename'
 require_relative '../dudes/aside'
 require_relative '../dudes/parentage'
@@ -41,7 +41,7 @@ module Dude
         return if seen.include?(dude.name) || dude.dom == @dom
 
         seen << dude.name
-        Dude::Dom::Move.new(@dom, dude.name).check
+        Dude::Dom::Jobs::Move.new(@dom, dude.name).check
         forks(dude).each { |fork| check(fork, seen) }
       end
     end

@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dom/repair'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dom/jobs/repair'
 
-describe Dude::Dom::Repair do
+describe Dude::Dom::Jobs::Repair do
   include RR::DSL
 
   let(:sut) { described_class.new('zoo', registry, 'zoo🦁') }
@@ -26,13 +26,13 @@ describe Dude::Dom::Repair do
   let(:moved) { [] }
 
   before do
-    stub(Dude::Dom::Place).new('zoo🦁', '/z') { place }
+    stub(Dude::Dom::Jobs::Place).new('zoo🦁', '/z') { place }
     stub(place).of { '/z' }
     stub(Dude::Job::Reader).new { reader }
     stub(reader).call { jobs }
     stub(Dude::Dudes::TranscriptFile).new('s1') { file }
     stub(file).exist? { true }
-    stub(Dude::Dom::Move).new { |_, name| moved << name && mover }
+    stub(Dude::Dom::Jobs::Move).new { |_, name| moved << name && mover }
     stub(mover).call
   end
 

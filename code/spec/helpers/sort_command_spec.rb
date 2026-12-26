@@ -21,7 +21,7 @@ describe Dude::Helpers::SortCommand do
   before do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
-    stub(Dude::Dom::Sort).new { |dom| calls << [:sort, dom] && sorter }
+    stub(Dude::Dom::Jobs::Sort).new { |dom| calls << [:sort, dom] && sorter }
     stub(sorter).call
   end
 

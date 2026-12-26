@@ -2,7 +2,7 @@ require_relative '../loops/agents'
 require_relative 'aside'
 require_relative 'parentage'
 require_relative '../dom/assignment'
-require_relative '../dom/rank'
+require_relative '../dom/jobs/rank'
 require_relative '../dom/store'
 require_relative '../transcript/dude_registry'
 require_relative '../job/reader'
@@ -106,7 +106,7 @@ module Dude
       def dom_lines(dom, rows, placed, kept)
         live = live_pairs(placed, dom['name'])
         (roster_rows(dom['name'], rows, kept) + live)
-          .sort_by { |key, _| Dom::Rank.of(key, lookup.don(dom)) }
+          .sort_by { |key, _| Dom::Jobs::Rank.of(key, lookup.don(dom)) }
       end
 
       def listed(rows, kept)

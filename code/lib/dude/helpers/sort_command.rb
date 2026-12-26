@@ -1,4 +1,4 @@
-require_relative '../dom/sort'
+require_relative '../dom/jobs/sort'
 require_relative '../sentence'
 require_relative 'targets'
 require_relative 'usage'
@@ -25,7 +25,7 @@ module Dude
       private
 
       def sort(dom)
-        Dude::Dom::Sort.new(dom).call
+        Dude::Dom::Jobs::Sort.new(dom).call
         puts "sorted: #{dom}"
       end
 

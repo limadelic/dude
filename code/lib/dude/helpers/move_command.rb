@@ -1,5 +1,5 @@
-require_relative '../dom/move'
-require_relative '../dom/sort'
+require_relative '../dom/jobs/move'
+require_relative '../dom/jobs/sort'
 require_relative '../dom/store'
 require_relative '../name'
 require_relative '../sentence'
@@ -51,7 +51,7 @@ module Dude
         dudes = Targets.new(@words, @registry, takeover: false).call
         checked(dudes)
         dude = renamed(ready(dudes).first)
-        Dude::Dom::Sort.new(@dom).call if move(homed(dude))
+        Dude::Dom::Jobs::Sort.new(@dom).call if move(homed(dude))
       end
 
       def checked(dudes)
@@ -94,7 +94,7 @@ module Dude
         Dude::Dom::Store.new(@registry).open!(@dom)
         moved = ready(Targets.new(@words, @registry, takeover: false).call)
           .select { |dude| move(dude) }
-        Dude::Dom::Sort.new(@dom).call if moved.any?
+        Dude::Dom::Jobs::Sort.new(@dom).call if moved.any?
       end
 
       def dom?
@@ -127,7 +127,7 @@ module Dude
 
       def transfer(dude)
         moved << dude.name
-        Dude::Dom::Move.new(@dom, dude.name).call
+        Dude::Dom::Jobs::Move.new(@dom, dude.name).call
         set_row(dude.name)
         Dude::Dudes::HomeDom.move(dude, @dom)
         puts "moved #{dude.name}: #{label(dude.dom)} → #{label(@dom)}"

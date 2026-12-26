@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dom/label'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dom/jobs/label'
 
-describe Dude::Dom::Label do
+describe Dude::Dom::Jobs::Label do
   include RR::DSL
 
   let(:sut) { described_class.new(dom, registry) }

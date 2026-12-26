@@ -8,7 +8,7 @@ require_relative '../../lib/dude/dudes/roster'
 require_relative '../../lib/dude/helpers/caller_local'
 require_relative '../../lib/dude/helpers/targets'
 require_relative '../../lib/dude/helpers/retire_command'
-require_relative '../../lib/dude/dom/repair'
+require_relative '../../lib/dude/dom/jobs/repair'
 
 OAK_SILOS = {
   'oak' => {
@@ -152,7 +152,7 @@ describe Dude::Helpers::RetireCommand do
   end
 end
 
-describe Dude::Dom::Repair do
+describe Dude::Dom::Jobs::Repair do
   include RR::DSL
 
   it 'repairs a kept fork with no dom under the dom of its removed parent' do
