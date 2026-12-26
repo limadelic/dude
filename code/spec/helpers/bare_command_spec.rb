@@ -64,32 +64,18 @@ describe Dude::Helpers::BareCommand do
 
   context 'when a command word stands alone after a name' do
     [
-      'abide', 'abided', 'sub', 'unpub', 'pub', 'tcr', 'transcript',
+      'tcr', 'transcript',
       'hooks', 'recap'
     ].each do |word|
       it "refuses #{word}" do
         expect(refused_after_name(word)).to be true
       end
     end
-
-    %w[ask tell reply].each do |word|
-      it "sends #{word}" do
-        expect(refused_after_name(word)).to be false
-      end
-    end
-  end
-
-  context 'when a no-name word is followed by a word' do
-    %w[pub sub unpub abided].each do |word|
-      it "refuses #{word} with a word after it" do
-        expect(refused_after_name(word, 'x')).to be true
-      end
-    end
   end
 
   context 'when a command word takes exactly the words that follow it' do
     [
-      %w[news 5], %w[hooks on], %w[hooks off], %w[cat riley],
+      %w[local rules], %w[hooks on], %w[hooks off], %w[cat riley],
       %w[transcript scan]
     ].each do |words|
       it "refuses #{words.join(' ')}" do
@@ -132,7 +118,7 @@ describe Dude::Helpers::BareCommand do
   context 'when a command word is followed by one word it does not know' do
     [
       %w[eli rules], %w[eli nonsense], %w[todo x], %w[bar nope],
-      %w[hooks please], %w[news please], %w[tcr this]
+      %w[hooks please], %w[cat please], %w[tcr this]
     ].each do |words|
       it "refuses #{words.join(' ')}" do
         expect(unknown_after_name(*words).refused?).to be true

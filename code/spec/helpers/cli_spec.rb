@@ -1,7 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
 require_relative '../../lib/dude/pubs/tcr'
-require_relative '../../lib/dude/news/news'
 require_relative '../../lib/dude/yolo'
 
 describe Dude::Helpers::Cli do
@@ -9,9 +8,6 @@ describe Dude::Helpers::Cli do
 
   let(:sut) { described_class.new }
   let(:tcr_instance) { Object.new }
-  let(:dude) { Object.new }
-  let(:dudes) { Object.new }
-  let(:pub_instance) { Object.new }
 
   describe '#tcr' do
     before do
@@ -46,67 +42,6 @@ describe Dude::Helpers::Cli do
 
       it 'passes files to Tcr' do
         expect { sut.invoke(:tcr, files) }.to raise_error(SystemExit)
-      end
-    end
-  end
-
-  describe '#reply' do
-    before do
-      stub(Dude::Pubs::Dudes).new { dudes }
-      stub(dudes).current { dude }
-    end
-
-    context 'when a dude is running' do
-      before { mock(dude).reply(to: 'sender', msg: 'hello back') }
-
-      it 'calls reply on current dude with to and msg' do
-        sut.invoke(:reply, ['sender', 'hello back'])
-      end
-    end
-
-    context 'when no dude is running' do
-      before { stub(dudes).current { nil } }
-
-      it 'says so in one line' do
-        expect_abort("failed: no dude running\n") do
-          sut.invoke(:reply, ['sender', 'hello'])
-        end
-      end
-    end
-  end
-
-  describe '#pub' do
-    before do
-      stub(Dude::Pubs::Pub).new { pub_instance }
-      stub(Dir).pwd { '/proj' }
-      stub(pub_instance).pub { 'myicon' }
-    end
-
-    context 'when Pub is created for the working directory' do
-      before { mock(Dude::Pubs::Pub).new(target: '/proj') { pub_instance } }
-
-      it 'calls Pub.new with current working directory' do
-        sut.invoke(:pub, ['myicon'])
-      end
-    end
-
-    context 'when a name is given' do
-      before { mock(pub_instance).pub('/proj', 'myicon') { 'myicon' } }
-
-      it 'calls pub method with name argument' do
-        sut.invoke(:pub, ['myicon'])
-      end
-    end
-
-    it 'prints the returned name' do
-      expect { sut.invoke(:pub, ['myicon']) }.to output("myicon\n").to_stdout
-    end
-
-    context 'when no name is given' do
-      before { mock(pub_instance).pub('/proj', nil) { '/proj' } }
-
-      it 'uses nil as default name' do
-        sut.invoke(:pub, [])
       end
     end
   end
@@ -296,44 +231,6 @@ describe Dude::Helpers::Cli do
     it 'prints only the rows that match the glob' do
       expect { described_class.start(%w[ls *widget]) }
         .to output("zulu\n  alpha.widget\n  beta.widget\n").to_stdout
-    end
-  end
-
-  describe 'news' do
-    let(:news) { Object.new }
-
-    it 'gives the default limit of 5 to the list' do
-      mock(Dude::News::News).new(limit: 5) { news }
-      mock(news).run
-      described_class.start(%w[news])
-    end
-
-    it 'gives the number after news as the limit' do
-      mock(Dude::News::News).new(limit: 3) { news }
-      mock(news).run
-      described_class.start(%w[news 3])
-    end
-
-    it 'takes a number and gives the usage for a word' do
-      dont_allow(Dude::News::News).new
-      expect do
-        expect { described_class.start(%w[news gecko]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
-    end
-
-    it 'gives the usage for dashes' do
-      dont_allow(Dude::News::News).new
-      expect do
-        expect { described_class.start(%w[news --limit 3]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
     end
   end
 

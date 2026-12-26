@@ -18,4 +18,4 @@ Feature: No dude command takes an option
       | cores --help   |
       | on --help      |
       | rm --help      |
-      | news --limit 3 |
+      | ls --limit 3    |

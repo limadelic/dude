@@ -3,7 +3,6 @@ require 'open3'
 module Spec
   module OpenCheck
     NAMES = %w[open xdg-open]
-    GUIDE = %w[open xdg-open claude security]
 
     def self.run(dirs, env, flags, names = NAMES)
       found = paths(env, flags, names)

@@ -37,20 +37,4 @@ describe Dude::Helpers::Command do
       )
     end
   end
-
-  it 'prints the usage for abide with words after it' do
-    expect { Dude::Helpers::Cli.start(%w[abide by the rules]) }.to(
-      raise_error(SystemExit, 'Usage: dude abide') do |error|
-        expect(error.status).to eq(1)
-      end
-    )
-  end
-
-  it 'prints the usage for unpub with a word after it' do
-    expect { klass.start(%w[unpub now]) }.to(
-      raise_error(SystemExit, 'Usage: dude unpub') do |error|
-        expect(error.status).to eq(1)
-      end
-    )
-  end
 end
