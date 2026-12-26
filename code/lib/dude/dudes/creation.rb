@@ -24,6 +24,7 @@ module Dude
 
       def call
         @name ||= free_name
+        return failed("#{other_case} is there already") if other_case
         return failed("#{@name} is there already") if taken?(@name)
 
         Aside.new(@name, @registry).call if removed?(@name)
@@ -40,14 +41,14 @@ module Dude
           .find { |name| !taken?(name) }
       end
 
-      def taken?(name)
-        return held?(name) if removed?(name)
+      def taken?(n)
+        return Aside.taken?(n, @registry, rows, home_of(n)) if removed?(n)
 
-        NameTaken.new(name, @registry, rows).call ||
-          File.exist?(home_of(name).path)
+        NameTaken.new(n, @registry, rows).call ||
+          File.exist?(home_of(n).path)
       end
 
-      def held?(name) = Aside.taken?(name, @registry, rows, home_of(name))
+      def other_case = NameTaken.new(@name, @registry, rows).stored
 
       def removed?(name) = @registry.removed.include?(name)
 
@@ -135,8 +136,7 @@ module Dude
       end
 
       def row(id)
-        { 'id' => id, **dom_of_row, 'type' => 'solo' }
-          .merge('home' => home.path)
+        { 'id' => id, **dom_of_row, 'type' => 'solo', 'home' => home.path }
       end
 
       def dom_of_row = @dom ? { 'dom' => @dom['name'] } : {}

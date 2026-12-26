@@ -67,6 +67,10 @@ Feature: New makes a dude in the dom of its caller
     * > dude new
       | made: dude1 |
 
+  Scenario: A taken name in other letters fails with the name of the roster
+    * > dude new OTTER
+      | failed: otter is there already |
+
   Scenario: A default dude name that is taken fails
     * > dude new
     * > dude new dude
