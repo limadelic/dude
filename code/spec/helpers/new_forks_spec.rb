@@ -75,14 +75,16 @@ describe Dude::Helpers::NewForks do
     context 'when one dude of the set is refused' do
       let(:words) { 'otter is a fork' }
 
-      it 'prints the refusal' do
-        stub(creation).call { true }
-        expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
-      end
+      context 'when the other fork is made' do
+        before { stub(creation).call { true } }
 
-      it 'gives back the refused one' do
-        stub(creation).call { true }
-        expect(sut.call).to eq([otter])
+        it 'prints the refusal' do
+          expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
+        end
+
+        it 'gives back the refused one' do
+          expect(sut.call).to eq([otter])
+        end
       end
 
       it 'makes the fork of the other dude' do

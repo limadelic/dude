@@ -158,7 +158,7 @@ describe Dude::Dudes::ForkCreation do
     context 'when claude is not on the path' do
       let(:start_error) { Dude::Dudes::Claude::Missing.new }
 
-      before do
+      let(:missed) do
         sut.call
       rescue Dude::Dudes::Claude::Missing
         nil
@@ -169,6 +169,7 @@ describe Dude::Dudes::ForkCreation do
       end
 
       it 'undoes everything' do
+        missed
         expect(calls).to eq(failed_start)
       end
     end
