@@ -1,0 +1,87 @@
+require 'net/http'
+require 'openssl'
+require 'timeout'
+require 'uri'
+require 'zlib'
+
+module Dude
+  module Guide
+    class Download
+      URL = URI('https://xvcd.org/matrix.html')
+      BYTES = 10 * 1024 * 1024
+      WAIT = 2
+      LIMIT = 5
+      Page = Struct.new(:text, :etag)
+      Over = Class.new(StandardError)
+      FAILS = [
+        Timeout::Error, Over, SocketError, SystemCallError, IOError, EOFError,
+        OpenSSL::SSL::SSLError, Zlib::Error, Net::ProtocolError,
+        Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError
+      ]
+
+      def initialize(etag = nil, url = URL, limit = LIMIT)
+        @etag = etag
+        @url = url
+        @limit = limit
+      end
+
+      def call
+        Timeout.timeout(@limit) { fetch }
+      rescue *FAILS
+        nil
+      end
+
+      private
+
+      def fetch
+        http.start do |net|
+          found = nil
+          net.request(get) { |res| found = reply(res) }
+          found
+        end
+      end
+
+      def http
+        net = Net::HTTP.new(@url.host, @url.port)
+        net.use_ssl = @url.scheme == 'https'
+        net.verify_mode = OpenSSL::SSL::VERIFY_PEER
+        limits(net)
+      end
+
+      def limits(net)
+        net.open_timeout = net.read_timeout = WAIT
+        net.max_retries = 0
+        net
+      end
+
+      def get
+        Net::HTTP::Get.new(@url).tap do |req|
+          req['User-Agent'] = 'dude'
+          req['If-None-Match'] = @etag if @etag
+        end
+      end
+
+      def reply(res)
+        case res.code
+        when '304' then :not_changed
+        when '200' then page(res)
+        end
+      end
+
+      def page(res)
+        return unless res.content_type == 'text/html'
+
+        text = body(res)
+        Page.new(text, res['ETag']) if text.valid_encoding?
+      end
+
+      def body(res)
+        text = String.new
+        res.read_body do |chunk|
+          raise Over, 'over 10 MB' if (text << chunk).bytesize > BYTES
+        end
+        text.force_encoding(Encoding::UTF_8)
+      end
+    end
+  end
+end
