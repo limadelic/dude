@@ -1,8 +1,8 @@
 module Dude
   class MinionAgent
-    BACKGROUND = 'send the minion in the background'.freeze
-    FORK = 'send a haiku minion, not a fork'.freeze
-    MODEL = 'send the minion with model haiku'.freeze
+    BACKGROUND = 'send the minion in the background'
+    FORK = 'send a haiku minion, not a fork'
+    MODEL = 'send the minion with model haiku'
     FRONT = /\A---\n(.*?)\n---\n/m
     MODEL_LINE = /^model:\s*(\S+)/
 
