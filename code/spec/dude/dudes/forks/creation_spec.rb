@@ -80,16 +80,18 @@ describe Dude::Dudes::Forks::Creation do
     let(:registry) { Object.new }
     let(:parts) { [Object.new, Object.new, Object.new] }
     let(:name) { 'otter ⑂ kit' }
+    let(:look) { Object.new }
 
     before do
       stub(dude).name { 'otter' }
       stub(Dude::Dudes::Forks::Row).new(name, dude, 'kit') { parts[0] }
       stub(Dude::Dudes::Forks::Local).new(name) { parts[1] }
       stub(Dude::Dudes::Forks::Session).new(name, dude, registry) { parts[2] }
+      stub(Dude::Dudes::Forks::Look).new(dude) { look }
     end
 
-    it 'gives the parts to the steps and to the undo' do
-      mock(Dude::Dudes::Forks::Steps).new(dude, *parts) { steps }
+    it 'gives the parts and the look to the steps and the parts to the undo' do
+      mock(Dude::Dudes::Forks::Steps).new(look, *parts) { steps }
       mock(Dude::Dudes::Forks::Undo).new(*parts) { undo }
       mock(Dude::Dudes::Forks::Words).new(name) { words }
       described_class.of(dude, 'kit', registry)

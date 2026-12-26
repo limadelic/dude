@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/forks/place'
+require_relative '../../../../lib/dude/dudes/forks/look'
 
-describe Dude::Dudes::Forks::Place do
+describe Dude::Dudes::Forks::Look do
   include RR::DSL
 
   let(:dude) { Object.new }
@@ -10,7 +10,7 @@ describe Dude::Dudes::Forks::Place do
   let(:paint) { Object.new }
   let(:sorter) { Object.new }
   let(:calls) { [] }
-  let(:sut) { described_class.new('k9', dude) }
+  let(:sut) { described_class.new(dude) }
 
   before do
     stub(dude).id { 'o1' }
@@ -23,7 +23,7 @@ describe Dude::Dudes::Forks::Place do
   end
 
   describe '#call' do
-    before { sut.call }
+    before { sut.call('k9') }
 
     it('paints, then sorts') { expect(calls).to eq(%i[paint sort]) }
 

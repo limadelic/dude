@@ -1,5 +1,6 @@
 require_relative '../claude'
 require_relative 'local'
+require_relative 'look'
 require_relative 'row'
 require_relative 'session'
 require_relative 'steps'
@@ -18,7 +19,8 @@ module Dude
             Local.new(name),
             Session.new(name, dude, registry)
           ]
-          new(Steps.new(dude, *parts), Undo.new(*parts), Words.new(name))
+          look = Look.new(dude)
+          new(Steps.new(look, *parts), Undo.new(*parts), Words.new(name))
         end
 
         def initialize(steps, undo, words)

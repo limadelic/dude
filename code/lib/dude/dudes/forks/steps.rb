@@ -1,11 +1,9 @@
-require_relative 'place'
-
 module Dude
   module Dudes
     module Forks
       class Steps
-        def initialize(dude, row, local, session)
-          @dude = dude
+        def initialize(look, row, local, session)
+          @look = look
           @row = row
           @local = local
           @session = session
@@ -23,7 +21,7 @@ module Dude
         def finish(id)
           @row.seat(id)
           @session.wait(id)
-          Place.new(id, @dude).call
+          @look.call(id)
         end
       end
     end
