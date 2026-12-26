@@ -1,4 +1,5 @@
 require_relative 'claude'
+require_relative 'claude/no_state'
 require_relative 'job_keep'
 require_relative 'parked'
 require_relative 'scratch'
@@ -28,7 +29,7 @@ module Dude
       def restore_keys(row)
         JobKeep.new(state_path).restore(row)
       rescue Errno::ENOENT
-        raise Claude::Failed, Claude.no_state(@job)
+        raise Claude::NoState, Claude.no_state(@job)
       end
 
       def state_path

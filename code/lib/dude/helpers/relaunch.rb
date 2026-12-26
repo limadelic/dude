@@ -24,7 +24,13 @@ module Dude
         job = Dude::Dudes::Wake.new(name, id, folder).call
         [name, job ? :launched : :on, job]
       rescue Dude::Dudes::Claude::Failed => e
-        [name, :failed, "#{name}: #{e.message}"]
+        [name, :failed, failure(name, e)]
+      end
+
+      def failure(name, error)
+        return error.message if error.is_a?(Dude::Dudes::Claude::NoState)
+
+        "#{name}: #{error.message}"
       end
 
       def launches(starts)
