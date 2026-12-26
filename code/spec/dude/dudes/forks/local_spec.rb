@@ -23,30 +23,31 @@ describe Dude::Dudes::Forks::Local do
       sut.make
     end
 
-    context 'when the local is there' do
-      let(:there) { true }
+    context 'when nothing is written' do
+      before { dont_allow(File).write(path, text) }
 
-      it 'keeps it' do
-        dont_allow(File).write(path, text)
-        sut.make
+      context 'when the local is there' do
+        let(:there) { true }
+
+        it 'keeps it' do
+          sut.make
+        end
       end
-    end
 
-    context 'when there is no path' do
-      let(:resolved) { nil }
+      context 'when there is no path' do
+        let(:resolved) { nil }
 
-      it 'makes nothing' do
-        dont_allow(File).write(path, text)
-        sut.make
+        it 'makes nothing' do
+          sut.make
+        end
       end
-    end
 
-    context 'when there is no folder' do
-      let(:folder) { false }
+      context 'when there is no folder' do
+        let(:folder) { false }
 
-      it 'makes nothing' do
-        dont_allow(File).write(path, text)
-        sut.make
+        it 'makes nothing' do
+          sut.make
+        end
       end
     end
   end
@@ -63,19 +64,21 @@ describe Dude::Dudes::Forks::Local do
       sut.drop
     end
 
-    it 'moves nothing if make wrote nothing' do
-      dont_allow(FileUtils).mv(path, '/fixture/tmp')
-      sut.drop
-    end
+    context 'when nothing is moved' do
+      before { dont_allow(FileUtils).mv(path, '/fixture/tmp') }
 
-    context 'when the local was there' do
-      let(:there) { true }
-
-      before { sut.make }
-
-      it 'moves nothing' do
-        dont_allow(FileUtils).mv(path, '/fixture/tmp')
+      it 'moves nothing if make wrote nothing' do
         sut.drop
+      end
+
+      context 'when the local was there' do
+        let(:there) { true }
+
+        before { sut.make }
+
+        it 'moves nothing' do
+          sut.drop
+        end
       end
     end
   end
