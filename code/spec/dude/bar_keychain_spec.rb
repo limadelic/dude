@@ -75,12 +75,12 @@ describe Dude::StatusLine::SectionBuilder do
     expect(File.exist?(mark('net.mark'))).to be false
   end
 
-  describe 'under DUDE_GUIDE' do
+  describe 'under DUDE_NO_KEYCHAIN' do
     around do |example|
-      ENV['DUDE_GUIDE'] = '1'
+      ENV['DUDE_NO_KEYCHAIN'] = '1'
       example.run
     ensure
-      ENV.delete('DUDE_GUIDE')
+      ENV.delete('DUDE_NO_KEYCHAIN')
     end
 
     before do
@@ -157,7 +157,7 @@ describe Dude::StatusLine::SectionBuilder do
     end
   end
 
-  describe 'without DUDE_GUIDE' do
+  describe 'without DUDE_NO_KEYCHAIN' do
     before do
       false_security
       net_stand_in
@@ -171,7 +171,7 @@ describe Dude::StatusLine::SectionBuilder do
     end
   end
 
-  describe 'without DUDE_GUIDE, with the token reader' do
+  describe 'without DUDE_NO_KEYCHAIN, with the token reader' do
     it 'still asks the token reader for an enterprise account' do
       mock(Dude::StatusLine::AnthropicToken).fetch { '' }
       dont_allow(Dude::StatusLine::AnthropicSpendClient).new

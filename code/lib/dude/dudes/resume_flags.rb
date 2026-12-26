@@ -23,25 +23,6 @@ module Dude
         ['--settings', Start.settings(home, files)]
       end
 
-      def self.default_mode
-        path = File.join(Local::Session.home, 'settings.json')
-        return 'default' unless File.file?(path)
-
-        mode_text(JSON.load_file(path))
-      rescue JSON::ParserError, SystemCallError
-        :unknown
-      end
-
-      def self.mode_text(data)
-        return :unknown unless data.is_a?(Hash)
-
-        perms = data.fetch('permissions', {})
-        return :unknown unless perms.is_a?(Hash)
-
-        mode = perms.fetch('defaultMode', 'default')
-        mode.is_a?(String) ? mode : :unknown
-      end
-
       def self.mode_of(flags)
         flags.each_cons(2) { |flag, word| return word if flag == MODE }
         flags.each do |word|

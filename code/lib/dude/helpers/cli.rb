@@ -100,12 +100,6 @@ module Dude
         Dude::News::News.new(limit: (words.first || 5).to_i).run
       end
 
-      desc "guide", "Open The Dude's Guide with a live prompt"
-      def guide
-        require_relative '../guide'
-        Dude::Guide.call
-      end
-
       desc "yolo", "Agent view with no permission prompts"
       stop_on_unknown_option! :yolo
       def yolo(*args)

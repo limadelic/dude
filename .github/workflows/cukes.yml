@@ -2,7 +2,7 @@ name: Cukes
 
 on:
   push:
-    branches: [main, wip]
+    branches: ["**"]
   pull_request:
     types: [closed]
   delete:
@@ -158,9 +158,36 @@ jobs:
           path: code/redirect/index.html
           if-no-files-found: error
 
+  badge:
+    needs: cukes
+    if: ${{ !cancelled() && github.event_name == 'push' && !contains(fromJSON('["main","wip"]'), github.ref_name) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: badge-cukes
+          path: ${{ runner.temp }}/badge-cukes
+
+      - name: Put the cukes badge in the PR body
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          BADGE_DIR: ${{ runner.temp }}/badge-cukes
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: ruby .github/badge.rb
+
   badges:
     needs: cukes
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (github.event_name != 'push' || contains(fromJSON('["main","wip"]'), github.ref_name)) }}
     permissions:
       contents: write
       actions: read
