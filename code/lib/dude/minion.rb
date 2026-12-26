@@ -1,6 +1,7 @@
 require 'json'
 require_relative 'local/resolver'
 require_relative 'local/session'
+require_relative 'minion_agent'
 require_relative 'minion_clock'
 require_relative 'minion_path'
 require_relative 'transcript/dude_registry'
@@ -58,12 +59,15 @@ module Dude
 
     def refusal(data, name)
       return if own_local?(data, name) || free_read?(data)
+      return MinionAgent.new(data['tool_input']).reason if agent?(data)
 
       tool = data['tool_name'].to_s
       return ASK if tool == 'Read'
 
       SEND if SENT.include?(tool) || tool.start_with?('mcp__')
     end
+
+    def agent?(data) = data['tool_name'] == 'Agent'
 
     def free_read?(data)
       data['tool_name'] == 'Read' &&

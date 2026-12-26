@@ -214,3 +214,20 @@ Feature: Minion denies the main session of a dude legwork
     Examples:
       | case                  |
       | Bash on its own local |
+
+  @roster:stops
+  Scenario Outline: The main session of a dude is told how to send <agent>
+    * > dude minion
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"<reason>"}}
+      """
+
+    @hook:agent_foreground
+    Examples:
+      | agent                      | reason                            |
+      | a minion in the foreground | send the minion in the background |
+
+    @hook:agent_fork
+    Examples:
+      | agent  | reason                          |
+      | a fork | send a haiku minion, not a fork |

@@ -180,10 +180,35 @@ describe Dude::Minion do
       end
     end
 
-    it 'lets Agent, SendMessage and Monitor through' do
-      %w[Agent SendMessage Monitor].each do |tool|
+    it 'lets SendMessage and Monitor through' do
+      %w[SendMessage Monitor].each do |tool|
         expect { hook('sid-reed', tool) }.not_to output.to_stdout
       end
+    end
+
+    it 'lets a background Agent call that is not a fork through' do
+      input = { 'tool_input' => { 'run_in_background' => true } }
+      expect { hook('sid-reed', 'Agent', input) }.not_to output.to_stdout
+    end
+
+    it 'denies an Agent call that is not in the background' do
+      [{}, { 'run_in_background' => false }].each do |agent|
+        input = { 'tool_input' => agent }
+        expect { hook('sid-reed', 'Agent', input) }
+          .to output(/send the minion in the background/).to_stdout
+      end
+    end
+
+    it 'denies a background fork' do
+      agent = { 'run_in_background' => true, 'subagent_type' => 'fork' }
+      input = { 'tool_input' => agent }
+      expect { hook('sid-reed', 'Agent', input) }
+        .to output(/send a haiku minion, not a fork/).to_stdout
+    end
+
+    it 'lets an Agent call with broken input through' do
+      input = { 'tool_input' => 'text' }
+      expect { hook('sid-reed', 'Agent', input) }.not_to output.to_stdout
     end
 
     def read_of(path, cwd = nil)
@@ -199,6 +224,14 @@ describe Dude::Minion do
     it 'refuses a relative dotdot path out of the cwd' do
       input = read_of('../../secret.txt', '/x/.claude/plans')
       expect { hook('sid-reed', 'Read', input) }
+        .to output(/ask for only what you need/).to_stdout
+    end
+
+    it 'reads a relative skill path from the cwd of a .claude folder only' do
+      free = read_of('skills/s/SKILL.md', '/x/.claude')
+      expect { hook('sid-reed', 'Read', free) }.not_to output.to_stdout
+      work = read_of('skills/s/SKILL.md', '/x/work')
+      expect { hook('sid-reed', 'Read', work) }
         .to output(/ask for only what you need/).to_stdout
     end
 
