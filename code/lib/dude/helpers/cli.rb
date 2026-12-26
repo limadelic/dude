@@ -9,6 +9,7 @@ require_relative 'minion_command'
 require_relative 'dudes_command'
 require_relative 'background_tasks_command'
 require_relative 'transcript_command'
+require_relative 'help'
 require_relative 'sentence_entry'
 require_relative 'current_dude'
 require_relative '../helpers'
@@ -28,6 +29,7 @@ module Dude
     class Cli < Thor
       extend SentenceEntry
       extend SentenceHelp
+      extend Help
       include CurrentDude
 
       def self.exit_on_failure? = true

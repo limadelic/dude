@@ -15,9 +15,9 @@ Feature: Help shows the commands and the words of a sentence
         dude don                      # Show the don of a dom
         dude dudes                    # Manage dudes
         dude global [SECTION]         # Print the global CLAUDE.md or one section of it
-        dude help [COMMAND]           # Describe available commands or one specific...
+        dude help [COMMAND]           # Describe available commands or one specific command
         dude hooks [on|off]           # Put the dude hooks in or out of settings.json
-        dude local [SECTION]          # Print the local of this session or one sect...
+        dude local [SECTION]          # Print the local of this session or one section of it
         dude minion [NAME]            # Hook: a dude sends the minion
         dude news [LIMIT]             # Report on latest Claude Code releases
         dude pomo [on]                # Show the pomo timer; on starts it
@@ -103,3 +103,22 @@ Feature: Help shows the commands and the words of a sentence
   Scenario: Help of an unknown word prints the usage
     * > dude help gecko
       | Usage: dude FILTERS [COMMAND] |
+
+  Scenario: Help of dudes shows the real commands
+    * > dude dudes help
+      """
+      Commands:
+        dude dudes help [COMMAND]  # Describe subcommands or one specific subcommand
+        dude dudes list            # List all dudes
+        dude dudes tree            # Print a tree of all available commands
+      """
+
+  Scenario: Help of recap shows the real commands
+    * > dude recap help
+      """
+      Commands:
+        dude recap guard           # Block writes to another session's local
+        dude recap help [COMMAND]  # Describe subcommands or one specific subcommand
+        dude recap line            # Print the local file of this session
+        dude recap tree            # Print a tree of all available commands
+      """

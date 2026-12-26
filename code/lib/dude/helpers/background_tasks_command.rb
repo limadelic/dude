@@ -1,8 +1,10 @@
+require_relative "help"
 require 'thor'
 
 module Dude
   module Helpers
     class BackgroundTasksCommand < Thor
+      extend Help
       desc "list", "List all background tasks"
       def list
         require_relative '../pubs/background_tasks_cli'
