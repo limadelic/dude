@@ -1,7 +1,10 @@
 ENV.delete('TERMINAL_EMULATOR')
 
 require 'simplecov'
+require_relative '../spec/path_guard'
 SimpleCov.command_name 'cucumber'
+
+Spec::PathGuard.install
 
 require 'open3'
 require_relative 'activity_server'

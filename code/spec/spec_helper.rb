@@ -1,7 +1,10 @@
 require 'simplecov'
 require 'rr'
 require 'tmpdir'
+require_relative '../lib/spec/path_guard'
 SimpleCov.command_name 'rspec'
+
+Spec::PathGuard.install
 
 record = File.join(Dir.mktmpdir('azor'), 'record')
 File.write(record, '')
