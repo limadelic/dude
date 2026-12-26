@@ -6,8 +6,10 @@ module Dude
     module ResumeFlags
       def self.flags(name, registry = default_registry)
         home = registry.known_rows.dig(name, 'home')
+        return [] unless home
+
         files = existing(home)
-        return [] if files.empty?
+        return [Start::SKIP] if files.empty?
 
         Start.flags(home, files)
       end

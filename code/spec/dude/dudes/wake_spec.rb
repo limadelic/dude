@@ -321,10 +321,10 @@ describe Dude::Dudes::Wake do
   context 'when the home has no files on disk' do
     let(:disk) { [] }
 
-    it 'resumes the session with no settings and no skip flag' do
+    it 'resumes the session with the skip flag and no settings' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        chdir: folder
+        skip, chdir: folder
       ) { [out, status] }
       sut.call
     end

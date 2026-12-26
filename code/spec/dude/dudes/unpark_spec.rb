@@ -275,6 +275,25 @@ describe Dude::Dudes::Unpark do
     end
   end
 
+  context 'when the row has a home and no settings flag' do
+    let(:known) { { 'robin' => { 'home' => home } } }
+    let(:rows) do
+      {
+        'robin' => {
+          'id' => session, 'cwd' => cwd, 'flags' => ['--model', 'opus']
+        }
+      }
+    end
+
+    it 'resumes with the settings and no skip flag' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--model', 'opus', '--settings', settings, chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
   context 'when the home has both files on disk' do
     let(:known) { { 'robin' => { 'home' => home } } }
     let(:disk) { ["#{home}/CLAUDE.md", "#{home}/CLAUDE.local.md"] }

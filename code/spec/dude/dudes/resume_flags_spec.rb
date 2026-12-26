@@ -31,8 +31,8 @@ describe Dude::Dudes::ResumeFlags do
   context 'when no file is there and the dude has a home' do
     let(:disk) { [] }
 
-    it 'gives no flags' do
-      expect(described_class.flags('robin', registry)).to eq([])
+    it 'gives the skip flag and no settings' do
+      expect(described_class.flags('robin', registry)).to eq([skip])
     end
   end
 
