@@ -28,10 +28,9 @@ module Dude
       end
 
       def leave(run, io)
-        loop do
-          IO.select([io])
-          return run.stop if gone?(io)
-        end
+        IO.select([io]) until gone?(io)
+        @ending = true
+        run.stop
       end
 
       def copy(run, io, out)

@@ -188,4 +188,47 @@ RSpec.describe Dude::Guide::Prompt do
     caller&.kill
     [screen, client, writer].each { _1&.close }
   end
+
+  it 'lets the next run wait while the reader who left still ends the run' do
+    prompt = described_class.new
+    client, writer = IO.pipe
+    screen, screen_end = IO.pipe
+    screen_end.close
+    stopped = Queue.new
+    entered = Queue.new
+    finish = Queue.new
+    slow = Struct.new(:screen, :stopped, :entered, :finish) do
+      def id = nil
+      def read = nil
+      def stop = stopped << true
+
+      def code
+        entered << true
+        finish.pop
+        0
+      end
+    end.new(screen, stopped, entered, finish)
+    quick = Struct.new(:screen) do
+      def id = nil
+      def read = nil
+      def stop = nil
+      def code = 0
+    end.new(screen)
+    allow(prompt).to receive(:run).and_return(slow, quick)
+    form = { 'line' => 'dude ls', 'rows' => '24', 'cols' => '80' }
+    reply = Dude::Guide::Reply.new(StringIO.new)
+    ending = Thread.new { prompt.call(form, client, reply) }
+    ending.report_on_exception = false
+    Timeout.timeout(2) { entered.pop }
+    writer.close
+    Timeout.timeout(2) { stopped.pop }
+    waiting = Thread.new { prompt.call(form, client, reply) }
+    waiting.report_on_exception = false
+    finish << true
+    expect(waiting.join(2)).not_to be_nil
+  ensure
+    finish&.push(true)
+    [ending, waiting].each { _1&.kill }
+    [screen, client, writer].each { _1&.close }
+  end
 end
