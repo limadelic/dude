@@ -11,7 +11,6 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | line                 | out                     |
       | dew help             | help takes no name      |
       | dew tree             | tree takes no name      |
-      | dew pub              | pub takes no name       |
       | dew bar brain        | bar takes no name       |
       | dew bar off          | bar takes no name       |
       | dew bar on           | bar takes no name       |
@@ -22,10 +21,6 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | dew home_file x      | home_file takes no name |
       | dew hooks            | hooks takes no name     |
       | dew tcr              | tcr takes no name       |
-      | dew unpub            | unpub takes no name     |
-      | dew abided           | abided takes no name    |
-      | dew sub              | sub takes no name       |
-      | dew pub x            | pub takes no name       |
 
   Scenario Outline: Free text that starts with a command word is sent to dew, for <line>
     * > dude <line>
@@ -42,9 +37,9 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | dew bar is empty, look     | bar is empty, look     |
       | dew bar is closed          | bar is closed          |
       | dew global warming         | global warming         |
-      | dew global warming news    | global warming news    |
+      | dew global warming report   | global warming report   |
       | dew local is down          | local is down          |
       | dew pomo is closed         | pomo is closed         |
       | dew home_file is closed    | home_file is closed    |
-      | dew abide by the rules     | abide by the rules     |
+      | dew tree is slow           | tree is slow           |
       | dew hooks are broken       | hooks are broken       |

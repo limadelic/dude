@@ -10,8 +10,6 @@ require_relative 'transcript_command'
 module Dude
   module Helpers
     class BareCommand
-      SENT = %w[ask tell reply].freeze
-      NO_NAME = %w[pub sub unpub abided]
       SECTIONS = Local::Body::HEADINGS.keys.freeze
       WORDS = {
         'bar' => ->(tail) { tail.all? { Dude::Bar::WORDS.include?(_1) } },
@@ -20,7 +18,6 @@ module Dude
         'global' => lambda do |tail|
           tail.size == 1 && Dude::Global.new.section?(tail)
         end,
-        'news' => ->(tail) { CommandShapes.numbers?(tail) },
         'hooks' => lambda do |tail|
           tail.size == 1 && Dude::Hooks::WORDS.include?(tail[0])
         end,
@@ -50,7 +47,7 @@ module Dude
 
       def known?
         tail = @sentence.words.drop(1)
-        return true if NO_NAME.include?(command) || tail.empty?
+        return true if tail.empty?
         return WORDS[command].call(tail) if WORDS.key?(command)
 
         fits?(tail)
@@ -84,7 +81,6 @@ module Dude
       end
 
       def command_word?(word)
-        return false if SENT.include?(word)
         return false if Dude::Sentence::FILTERS.key?(word)
 
         Commands::COMMANDS.key?(word) ||

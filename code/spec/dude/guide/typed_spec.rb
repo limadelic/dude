@@ -111,7 +111,7 @@ RSpec.describe Dude::Guide::Typed do
     'dude plans walter', 'dude walter local',
     'dude walter', 'dude @walter', 'dude kent.donny',
     'dude walter extra', 'dude recap', 'dude transcript', 'dude guide',
-    'dude news', 'dude yolo', 'dude walter cat riley extra',
+    'dude tree', 'dude yolo', 'dude walter cat riley extra',
     'dude walter local riley', 'dude walter local riley extra',
     'dude dom', 'dude dom nobody', 'dude dom xvcd', 'dude don xvcd',
     'dude mv walter donny', 'dude color walter red',

@@ -1,6 +1,5 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/context'
-require_relative '../../lib/dude/pubs/dudes'
 require_relative '../examples/shared'
 
 describe Dude::StatusLine::Context do
