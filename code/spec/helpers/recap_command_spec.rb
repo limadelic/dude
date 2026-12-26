@@ -15,6 +15,39 @@ describe Dude::Helpers::RecapCommand do
     end
   end
 
+  context 'when stdin is a terminal' do
+    before do
+      stub(STDIN).tty? { true }
+      stub(STDIN).read { raise Exception, 'stdin was read' }
+    end
+
+    it 'prints the usage line and exits 1 for dude recap' do
+      expect_abort("dude recap  # Give a session its local\n") do
+        described_class.start([])
+      end
+    end
+
+    it 'prints the usage line and exits 1 for dude recap line' do
+      expect_abort("dude recap  # Give a session its local\n") do
+        described_class.start(['line'])
+      end
+    end
+
+    it 'prints nothing and exits 0 for dude recap guard' do
+      expect { described_class.start(['guard']) }
+        .not_to output.to_stdout_from_any_process
+    end
+  end
+
+  context 'when stdin is a pipe' do
+    it 'still reads the pipe' do
+      stub(STDIN).tty? { false }
+      expect(STDIN).to receive(:read).and_return('')
+
+      sut.line
+    end
+  end
+
   def with_home(files, &block)
     Dir.mktmpdir { |home| stage(home, files, &block) }
   end

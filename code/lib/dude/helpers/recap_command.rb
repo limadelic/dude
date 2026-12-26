@@ -11,7 +11,7 @@ module Dude
 
       desc "line", "Print the local file of this session", hide: true
       def line(*words)
-        return abort(SentenceHelp.line('recap')) if words.any?
+        return abort(SentenceHelp.line('recap')) if words.any? || $stdin.tty?
 
         RecapCommand.recap(STDIN.read)
       rescue StandardError then nil
@@ -55,6 +55,8 @@ module Dude
       private
 
       def guarded_refusal
+        return if $stdin.tty?
+
         data = RecapCommand.hook_data(STDIN.read)
         data && Dude::Local::Guard.new(data, RecapCommand.claude_home).refusal
       rescue StandardError
