@@ -3,7 +3,7 @@ require_relative '../child'
 
 module Dude
   module Pomo
-    class Old
+    class Running
       PROCESS = /timer\.sh|dude pomo timer/
       FIELDS = 'pid=,pgid=,command='
 

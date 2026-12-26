@@ -12,7 +12,7 @@ describe Dude::Pomo::Timer do
   let(:state) { Object.new }
   let(:chain) { Object.new }
   let(:launcher) { Object.new }
-  let(:old) { Object.new }
+  let(:running) { Object.new }
   let(:sut) do
     described_class.new(
       state: state, launcher: launcher, chain: chain, out: out
@@ -20,8 +20,8 @@ describe Dude::Pomo::Timer do
   end
 
   before do
-    stub(Dude::Pomo::Old).new(state: state) { old }
-    stub(old).stop { calls << :old }
+    stub(Dude::Pomo::Running).new(state: state) { running }
+    stub(running).stop { calls << :running }
     stub(launcher).start do |&block|
       calls << :start
       block.call(ready)
@@ -36,10 +36,10 @@ describe Dude::Pomo::Timer do
 
     before { sut.on(phase, flags) }
 
-    it 'stops the old timer, starts, then locks, writes, says ready and runs' do
+    it 'stops the running timer, starts, locks, writes, says ready, runs' do
       expect(calls).to eq(
         [
-          :old,
+          :running,
           :start,
           [:lock, Process.pid],
           [:write, phase],

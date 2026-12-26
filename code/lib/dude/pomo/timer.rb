@@ -1,6 +1,6 @@
 require_relative 'state'
 require_relative 'phase'
-require_relative 'old'
+require_relative 'running'
 require_relative 'alert'
 require_relative 'chain'
 require_relative 'launcher'
@@ -20,7 +20,7 @@ module Dude
       end
 
       def on(phase = Phase.first, flags = [])
-        Old.new(state: @state).stop
+        Running.new(state: @state).stop
         @launcher.start { |ready| work(phase, ready) }
         line = "pomo started: #{phase.minutes} min (#{phase.label})"
         @out.puts [line, *flags].join(' ')
