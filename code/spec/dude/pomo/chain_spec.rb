@@ -94,19 +94,19 @@ describe Dude::Pomo::Chain do
 
     context 'with a lunch pause' do
       before do
-        mock(sleeper).call(1500)
-        mock(sleeper).call(600)
-        mock(sleeper).call(300)
+        mock(sleeper).call(1500).ordered
         mock(state).active? { true }
+        mock(state).write('transitioning', 0, 1).ordered
+        mock(alert).ring(work).ordered
         mock(state).active? { true }
-        mock(state).active? { false }
-        mock(state).write('transitioning', 0, 1)
-        mock(alert).ring(work)
         mock(Dude::Pomo::Step).new(work, 1000) { next_step }
         stub(next_step).phase { brk }
         stub(next_step).pause { 1600 }
-        mock(state).write('paused', 1600, 1)
-        mock(state).write('break', 1300, 1)
+        mock(state).write('paused', 1600, 1).ordered
+        mock(sleeper).call(600).ordered
+        mock(state).write('break', 1300, 1).ordered
+        mock(sleeper).call(300).ordered
+        mock(state).active? { false }
         mock(state).clear
       end
 
