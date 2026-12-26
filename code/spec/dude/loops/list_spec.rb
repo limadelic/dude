@@ -24,6 +24,7 @@ describe Dude::Loops::List do
     stub(File).foreach { |path, &block| read_lines(path, &block) }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows { |*flags| flags == ['--all'] ? all_rows : live_rows }
+    stub($stdout).tty? { false }
   end
 
   def matching(pattern)
@@ -102,6 +103,45 @@ describe Dude::Loops::List do
     let(:picked) { [['nag', 'Every 10 minutes', 'ping', '146042a8', session]] }
 
     it 'lists only the picked rows, numbered from 1' do
+      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping'])
+    end
+  end
+
+  describe 'a prompt of many lines' do
+    let(:picked) do
+      [
+        ['nag', 'Every 10 minutes', "\n  \nping\npong", '146042a8', session]
+      ]
+    end
+
+    it 'lists only the first line with text' do
+      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping'])
+    end
+  end
+
+  describe 'a pipe with no terminal' do
+    let(:picked) do
+      [['nag', 'Every 10 minutes', 'ping pong', '146042a8', session]]
+    end
+
+    before { stub($stdout).tty? { false } }
+
+    it 'lists the whole first line' do
+      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping pong'])
+    end
+  end
+
+  describe 'a terminal' do
+    let(:picked) do
+      [['nag', 'Every 10 minutes', 'ping pong', '146042a8', session]]
+    end
+
+    before do
+      stub($stdout).tty? { true }
+      stub(Thor::Shell::Terminal).terminal_width { 30 }
+    end
+
+    it 'cuts the line to the width of the terminal' do
       expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping'])
     end
   end

@@ -1,3 +1,4 @@
+require 'thor/shell/terminal'
 require 'json'
 require 'cronex'
 require_relative 'agents'
@@ -81,8 +82,21 @@ module Dude
         index, name, period = widths(rows)
         pattern = "%-#{index}d  %-#{name}s  %-#{period}s  %s"
         rows.each_with_index.map do |(label, text, prompt, _id, _session), i|
-          format(pattern, i + 1, label, text, prompt)
+          fit(format(pattern, i + 1, label, text, first_line(prompt)))
         end
+      end
+
+      def first_line(prompt)
+        prompt.to_s.lines.map(&:strip).find { |line| !line.empty? }.to_s
+      end
+
+      def fit(line)
+        wide = width
+        wide ? line[0, wide] : line
+      end
+
+      def width
+        Thor::Shell::Terminal.terminal_width if $stdout.tty?
       end
 
       def widths(rows)
