@@ -8,6 +8,35 @@ describe Dude::Helpers::Cli do
 
   let(:sut) { described_class.new }
   let(:tcr_instance) { Object.new }
+  let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
+  let(:done) { an_object_having_attributes(class: SystemExit, status: 0) }
+  let(:usage) { output("Usage: dude FILTERS [COMMAND]\n").to_stderr }
+  let(:usage_start) { output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr }
+  let(:pomo_error) { output(/\AERROR[^\n]*\nUsage[^\n]*\n\z/).to_stderr }
+  let(:widgets) { "zulu\n  alpha.widget\n  beta.widget\n" }
+  let(:no_bogus) { "failed: no dude named bogus\n" }
+  let(:keys) { described_class.commands.keys }
+  let(:parked) { Object.new }
+  let(:agents) { Object.new }
+  let(:words) { keys + described_class.map.keys }
+
+  def run(*args) = expect { sut.invoke(*args) }
+
+  def start(words) = expect { described_class.start(words) }
+
+  def cli(words) = described_class.start(words)
+
+  def no_disk
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
+    stub(parked).read { {} }
+    stub(Dude::Loops::Agents).new { agents }
+    stub(agents).rows('--all') { [] }
+  end
+
+  def rewrite(word)
+    rule = Dude::Grammar::SwitchName
+    rule.rewrite([word], Object.new, keys, described_class.typed)
+  end
 
   describe '#tcr' do
     before do
@@ -15,35 +44,24 @@ describe Dude::Helpers::Cli do
       stub(tcr_instance).run { true }
     end
 
-    it 'exits with code 0 on success' do
-      expect { sut.invoke(:tcr, %w[file.rb]) }.to(
-        raise_error(SystemExit) do |error|
-          expect(error.status).to eq(0)
-        end
-      )
-    end
+    it('exits 0 on success') { run(:tcr, %w[file.rb]).to raise_error(done) }
 
     context 'when the run fails' do
       before { stub(tcr_instance).run { false } }
 
-      it 'exits with code 1 on failure' do
-        expect { sut.invoke(:tcr, %w[file.rb]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end
+      it('exits 1 on failure') { run(:tcr, %w[file.rb]).to raise_error(quit) }
+    end
+  end
+
+  describe 'tcr with files' do
+    let(:files) { %w[lib/foo.rb] }
+
+    before do
+      mock(Dude::Commit::Tcr).new(files) { tcr_instance }
+      stub(tcr_instance).run { true }
     end
 
-    context 'when given files' do
-      let(:files) { %w[lib/foo.rb] }
-
-      before { mock(Dude::Commit::Tcr).new(files) { tcr_instance } }
-
-      it 'passes files to Tcr' do
-        expect { sut.invoke(:tcr, files) }.to raise_error(SystemExit)
-      end
-    end
+    it('passes files to Tcr') { run(:tcr, files).to raise_error(SystemExit) }
   end
 
   describe '#doms' do
@@ -54,83 +72,60 @@ describe Dude::Helpers::Cli do
       stub(dom_list).call { 'alpha 2' }
     end
 
-    it 'prints the dom list' do
-      expect { sut.invoke(:doms) }.to output("alpha 2\n").to_stdout
-    end
+    it('prints the dom list') { run(:doms).to output("alpha 2\n").to_stdout }
   end
 
   describe 'Thor usage errors' do
-    it 'exits 1 with no deprecation warning' do
-      expect do
-        expect { described_class.start(%w[pomo extra]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end.to output(/\AERROR[^\n]*\nUsage[^\n]*\n\z/).to_stderr
+    before { no_disk }
+
+    it('exits 1 with no deprecation warning') do
+      start(%w[pomo extra]).to raise_error(quit).and pomo_error
     end
 
-    it 'shows the sentence usage for words that are no command or filter' do
-      [%w[-gecko], %w[hi there], %w[alley-pr], %w[background_tasks]]
-        .each do |words|
-        expect do
-          expect { described_class.start(words) }.to(
-            raise_error(SystemExit) do |error|
-              expect(error.status).to eq(1)
-            end
-          )
-        end.to output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr
+    [
+      %w[-gecko], %w[hi there], %w[alley-pr], %w[background_tasks]
+    ].each do |words|
+      it("shows the sentence usage for #{words.join(' ')}") do
+        start(words).to raise_error(quit).and usage_start
       end
     end
   end
 
   describe 'a word with dashes' do
-    it 'gives the usage, exits 1 and sends no message' do
-      dont_allow(Dude::Helpers::Entry::SentenceCommand).new
-      %w[ls on dew].each do |word|
-        expect do
-          expect { described_class.start([word, '--help']) }.to(
-            raise_error(SystemExit) do |error|
-              expect(error.status).to eq(1)
-            end
-          )
-        end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
+    before { dont_allow(Dude::Helpers::Entry::SentenceCommand).new }
+
+    %w[ls on dew].each do |word|
+      it("gives the usage for #{word} --help") do
+        start([word, '--help']).to raise_error(quit).and usage
       end
     end
   end
 
   describe 'yolo' do
-    it 'takes nothing after it and does not start' do
-      dont_allow(Dude::Launch::Yolo).new
-      expect do
-        expect { described_class.start(%w[yolo opus]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
+    before { dont_allow(Dude::Launch::Yolo).new }
+
+    it('takes nothing after it and does not start') do
+      start(%w[yolo opus]).to raise_error(quit).and usage
     end
   end
 
   describe 'a command word that is no name' do
-    it 'asks claude for no names' do
-      dont_allow(Dude::Dudes::Lists::Known).new
-      cli = described_class
-      [%w[status_line], %w[help]].each do |words|
-        args = [words, Dude::Helpers.registry, cli.commands.keys, cli.typed]
-        expect(Dude::Grammar::SwitchName.rewrite(*args)).to eq(words)
-      end
+    before { dont_allow(Dude::Dudes::Lists::Known).new }
+
+    %w[status_line help].each do |word|
+      it("leaves #{word} as it is") { expect(rewrite(word)).to eq([word]) }
     end
   end
 
   describe 'the old status_line name' do
-    it 'runs bar' do
-      bar = Object.new
+    let(:bar) { Object.new }
+
+    before do
       mock(Dude::Display::Bar).new { bar }
       mock(bar).run([])
-
-      described_class.start(%w[status_line])
     end
+
+    it('runs bar') { cli(%w[status_line]) }
   end
 
   describe 'ls' do
@@ -146,30 +141,25 @@ describe Dude::Helpers::Cli do
       stub(registry).removed { [] }
       stub(Dude::Dudes::Lists::List).new { dude_list }
       stub(dude_list).call { 'alpha' }
+      no_disk
     end
 
-    it 'prints the dude list' do
-      expect { described_class.start(%w[ls]) }.to output("alpha\n").to_stdout
-    end
+    it('prints the dude list') { start(%w[ls]).to output("alpha\n").to_stdout }
 
-    it 'names the word that is no dude' do
-      expect_refusal("failed: no dude named bogus\n") do
-        described_class.start(%w[ls bogus])
-      end
+    it('names the word that is no dude') do
+      expect_refusal(no_bogus) { cli(%w[ls bogus]) }
     end
   end
 
   describe 'version' do
-    it 'prints only the number' do
-      expect { described_class.start(%w[version]) }
-        .to output(/\A\d+\.\d+\.\d+\n\z/).to_stdout
+    it('prints only the number') do
+      start(%w[version]).to output(/\A\d+\.\d+\.\d+\n\z/).to_stdout
     end
   end
 
   describe 'help' do
-    it 'adds the sentence lines after the Thor list' do
-      expect { described_class.start(%w[help]) }
-        .to output(/Sentence: dude FILTERS \[COMMAND\]/).to_stdout
+    it('adds the sentence lines after the Thor list') do
+      start(%w[help]).to output(/Sentence: dude FILTERS \[COMMAND\]/).to_stdout
     end
   end
 
@@ -185,8 +175,8 @@ describe Dude::Helpers::Cli do
       stub(dom_list).call { 'alpha 2' }
     end
 
-    it 'lists the doms for a bare dom' do
-      expect { described_class.start(%w[dom]) }.to output("alpha 2\n").to_stdout
+    it('lists the doms for a bare dom') do
+      start(%w[dom]).to output("alpha 2\n").to_stdout
     end
   end
 
@@ -195,6 +185,7 @@ describe Dude::Helpers::Cli do
     let(:store) { Object.new }
     let(:agents) { Object.new }
     let(:jobs) { Object.new }
+    let(:parentage) { Object.new }
     let(:roster) do
       {
         'alpha.widget' => { 'type' => 'widget', 'dom' => 'zulu' },
@@ -217,7 +208,7 @@ describe Dude::Helpers::Cli do
       stub(registry).roster { roster }
       stub(registry).removed_rows { {} }
       stub(registry).plain_roster { roster }
-      stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
+      stub(registry).parentage { parentage }
       stub(registry).removed { [] }
       stub(Dude::Dom::Store).new { store }
       stub(store).load { [{ 'name' => 'zulu' }] }
@@ -228,15 +219,12 @@ describe Dude::Helpers::Cli do
       stub(jobs).call { [] }
     end
 
-    it 'prints only the rows that match the glob' do
-      expect { described_class.start(%w[ls *widget]) }
-        .to output("zulu\n  alpha.widget\n  beta.widget\n").to_stdout
+    it('prints only the rows that match the glob') do
+      start(%w[ls *widget]).to output(widgets).to_stdout
     end
   end
 
   describe 'commands' do
-    it 'has no compact command' do
-      expect(described_class.commands.keys).not_to include('compact')
-    end
+    it('has no compact command') { expect(words).not_to include('compact') }
   end
 end
