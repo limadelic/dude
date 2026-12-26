@@ -111,6 +111,32 @@ describe Dude::Helpers::MessageCommand do
       end
     end
 
+    context 'when the words are a loops filter and nobody is found' do
+      let(:words) { %w[loops how are you] }
+      let(:dudes) { [] }
+
+      it 'prints 0 dudes and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("0 dudes\n").to_stdout
+      end
+    end
+
+    context 'when the words are a nags filter and nobody is found' do
+      let(:words) { %w[nags how are you] }
+      let(:dudes) { [] }
+
+      it 'prints 0 dudes and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("0 dudes\n").to_stdout
+      end
+    end
+
     context 'when a dude does not get the message' do
       let(:failed) { { 'elm.fern' => 'no answer from elm.fern' } }
 
