@@ -1,7 +1,7 @@
 require 'json'
 require_relative 'format'
-require_relative 'context_base'
-require_relative 'context_percentage'
+require_relative 'brain/context_base'
+require_relative 'brain/context_percentage'
 require_relative 'section_builder'
 require_relative 'bar_snapshot'
 require_relative 'requests'
@@ -13,7 +13,7 @@ module Dude
       include Dude::StatusLine::Format
 
       def initialize(json_input, activity: nil,
-        window: ENV[ContextPercentage::WINDOW], log: nil, models: nil)
+        window: ENV[Brain::ContextPercentage::WINDOW], log: nil, models: nil)
         @json = json_input
         @session = (JSON.parse(json_input) rescue default_session)
         @activity, @window, @log, @models = activity, window, log, models
@@ -54,7 +54,9 @@ module Dude
       end
 
       def context
-        @context ||= ContextBase.new(@session, percentage, @log || saved('log'))
+        @context ||= Brain::ContextBase.new(
+          @session, percentage, @log || saved('log')
+        )
       end
 
       def requests
@@ -77,7 +79,7 @@ module Dude
       end
 
       def percentage
-        @percentage ||= ContextPercentage.new(@session, @window)
+        @percentage ||= Brain::ContextPercentage.new(@session, @window)
       end
 
       def context_percentage

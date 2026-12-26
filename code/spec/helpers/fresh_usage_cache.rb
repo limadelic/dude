@@ -1,6 +1,6 @@
 require 'json'
 require 'tmpdir'
-require_relative '../../lib/dude/status_line/window_band'
+require_relative '../../lib/dude/status_line/bands/window_band'
 require_relative '../../lib/dude/transcript/usage_cache_store'
 
 RSpec.shared_context 'fresh usage cache' do
@@ -11,7 +11,8 @@ RSpec.shared_context 'fresh usage cache' do
   before do
     File.write(fresh_cache_path, JSON.generate(files: {}, windows: {}))
     stub_const(
-      'Dude::StatusLine::WindowBand::DEFAULT_CACHE_PATH', fresh_cache_path
+      'Dude::StatusLine::Bands::WindowBand::DEFAULT_CACHE_PATH',
+      fresh_cache_path
     )
     stub_const(
       'Dude::Transcript::UsageCacheStore::DEFAULT_PATH', fresh_cache_path

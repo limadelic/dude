@@ -27,7 +27,7 @@ describe 'Runner spend_section integration' do
     end
 
     it 'shows rate limit bars, not enterprise spend' do
-      dont_allow(Dude::StatusLine::EnterpriseSpendProvider).new
+      dont_allow(Dude::StatusLine::Spend::EnterpriseSpendProvider).new
       sut = Dude::StatusLine::Runner.new(session_input)
       output = capture_output { sut.run }
 
@@ -43,11 +43,12 @@ describe 'Runner spend_section integration' do
     let(:checkpoint_instance) { Object.new }
 
     before do
-      mock(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }.times(1)
-      stub(Dude::StatusLine::SpendCache).new { spend_cache_instance }
+      mock(Dude::StatusLine::Spend::AnthropicToken)
+        .fetch { 'test_token' }.times(1)
+      stub(Dude::StatusLine::Spend::SpendCache).new { spend_cache_instance }
       stub(spend_cache_instance).fetch { { spend: 100.5, limit: nil } }
-      stub(Dude::StatusLine::AnthropicSpendClient).new(anything) { Object.new }
-      stub(Dude::StatusLine::DailyCheckpoint).new { checkpoint_instance }
+      stub(Dude::StatusLine::Spend::AnthropicSpendClient).new(anything) { Object.new }
+      stub(Dude::StatusLine::Spend::DailyCheckpoint).new { checkpoint_instance }
       stub(checkpoint_instance).read {
         {
           spent: 50.0, date: Date.today.to_s, month_spend_at_day_start: 100.5,
@@ -55,7 +56,7 @@ describe 'Runner spend_section integration' do
         }
       }
       stub(checkpoint_instance).write(anything) { nil }
-      stub(Dude::StatusLine::EnterpriseSpend)
+      stub(Dude::StatusLine::Spend::EnterpriseSpend)
         .new(*([anything] * 6)) { enterprise_spend_instance }
       stub(enterprise_spend_instance).daily_bar { '🌞 enterprise_daily' }
       stub(enterprise_spend_instance).monthly_bar { '🌛 enterprise_monthly' }
@@ -80,7 +81,7 @@ describe 'Runner spend_section integration' do
     let(:session_input) { '{}' }
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
     end
 
     it 'shows context and models only, gracefully skips spend bars' do
@@ -98,10 +99,10 @@ describe 'Runner spend_section integration' do
     let(:checkpoint_instance) { Object.new }
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
-      stub(Dude::StatusLine::SpendCache).new { spend_cache_instance }
+      stub(Dude::StatusLine::Spend::AnthropicToken).fetch { 'test_token' }
+      stub(Dude::StatusLine::Spend::SpendCache).new { spend_cache_instance }
       stub(spend_cache_instance).fetch { { spend: nil, limit: nil } }
-      stub(Dude::StatusLine::DailyCheckpoint).new { checkpoint_instance }
+      stub(Dude::StatusLine::Spend::DailyCheckpoint).new { checkpoint_instance }
       stub(checkpoint_instance).read { {} }
       dont_allow(checkpoint_instance).write
     end
@@ -123,11 +124,12 @@ describe 'Runner spend_section integration' do
     let(:today) { Date.today.to_s }
 
     before do
-      mock(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }.times(1)
-      stub(Dude::StatusLine::SpendCache).new { spend_cache_instance }
+      mock(Dude::StatusLine::Spend::AnthropicToken)
+        .fetch { 'test_token' }.times(1)
+      stub(Dude::StatusLine::Spend::SpendCache).new { spend_cache_instance }
       stub(spend_cache_instance).fetch { { spend: 100.5, limit: nil } }
-      stub(Dude::StatusLine::AnthropicSpendClient).new(anything) { Object.new }
-      stub(Dude::StatusLine::DailyCheckpoint).new { checkpoint_instance }
+      stub(Dude::StatusLine::Spend::AnthropicSpendClient).new(anything) { Object.new }
+      stub(Dude::StatusLine::Spend::DailyCheckpoint).new { checkpoint_instance }
       stub(checkpoint_instance).read { { spent: 0, date: today } }
       mock(checkpoint_instance).write(
         spent: 100.5,
@@ -135,7 +137,7 @@ describe 'Runner spend_section integration' do
         month_spend_at_day_start: 100.5,
         days_left: anything
       ) { nil }
-      stub(Dude::StatusLine::EnterpriseSpend)
+      stub(Dude::StatusLine::Spend::EnterpriseSpend)
         .new(*([anything] * 6)) { enterprise_spend_instance }
       stub(enterprise_spend_instance).daily_bar { '🌞 enterprise_daily' }
       stub(enterprise_spend_instance).monthly_bar { '🌛 enterprise_monthly' }

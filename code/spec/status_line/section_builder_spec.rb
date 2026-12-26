@@ -16,17 +16,17 @@ describe Dude::StatusLine::Runner do
   let(:dude_list) { instance_double(Dude::StatusLine::DudeList, call: '🧙') }
   let(:five_hour_band) do
     instance_double(
-      Dude::StatusLine::SunBand,
+      Dude::StatusLine::Bands::SunBand,
       call: nil, dude_list_data: [dude_usage, registry]
     )
   end
   let(:spend) do
     instance_double(
-      Dude::StatusLine::EnterpriseSpend,
+      Dude::StatusLine::Spend::EnterpriseSpend,
       daily_bar: '🌞 ██░░░░░░░', monthly_bar: '🌛 ███░░░░░░'
     )
   end
-  let(:provider) { instance_double(Dude::StatusLine::EnterpriseSpendProvider, get: spend) }
+  let(:provider) { instance_double(Dude::StatusLine::Spend::EnterpriseSpendProvider, get: spend) }
 
   def write_account(type, email)
     account = { 'organizationType' => type, 'emailAddress' => email }
@@ -50,9 +50,9 @@ describe Dude::StatusLine::Runner do
     end
 
     it 'computes only the asked piece' do
-      dont_allow(Dude::StatusLine::AnthropicToken).fetch
-      dont_allow(Dude::StatusLine::SunBand).new
-      dont_allow(Dude::StatusLine::EnterpriseSpendProvider).new
+      dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch
+      dont_allow(Dude::StatusLine::Bands::SunBand).new
+      dont_allow(Dude::StatusLine::Spend::EnterpriseSpendProvider).new
 
       builder = Dude::StatusLine::SectionBuilder.new(session, {}, 41, 10)
 
@@ -67,10 +67,10 @@ describe Dude::StatusLine::Runner do
       pieces = { 'pomo' => true, 'account' => true }
       File.write(bar, JSON.generate('pieces' => pieces))
       stub(Dude::Pomo::Pomo).new { instance_double(Dude::Pomo::Pomo, to_s: nil) }
-      stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
-      stub(Dude::StatusLine::SunBand).new { five_hour_band }
+      stub(Dude::StatusLine::Spend::AnthropicToken).fetch { 'test_token' }
+      stub(Dude::StatusLine::Bands::SunBand).new { five_hour_band }
       stub(Dude::StatusLine::DudeList).new { dude_list }
-      stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything) { provider }
+      stub(Dude::StatusLine::Spend::EnterpriseSpendProvider).new(anything) { provider }
     end
 
     context 'on a subscription' do

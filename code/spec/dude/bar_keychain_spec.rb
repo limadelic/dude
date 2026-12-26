@@ -1,6 +1,6 @@
 require_relative '../spec_helper'
 require 'dude/status_line/section_builder'
-require 'dude/status_line/spend_cache'
+require 'dude/status_line/spend/spend_cache'
 
 describe Dude::StatusLine::SectionBuilder do
   include RR::DSL
@@ -35,7 +35,7 @@ describe Dude::StatusLine::SectionBuilder do
   def spend_path = File.expand_path('~/.claude/.spend-cache.json')
 
   def net_stand_in
-    stub(Dude::StatusLine::AnthropicSpendClient).new { net_called }
+    stub(Dude::StatusLine::Spend::AnthropicSpendClient).new { net_called }
     stub(Net::HTTP).new { net_called }
   end
 
@@ -173,8 +173,8 @@ describe Dude::StatusLine::SectionBuilder do
 
   describe 'without DUDE_NO_KEYCHAIN, with the token reader' do
     it 'still asks the token reader for an enterprise account' do
-      mock(Dude::StatusLine::AnthropicToken).fetch { '' }
-      dont_allow(Dude::StatusLine::AnthropicSpendClient).new
+      mock(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
+      dont_allow(Dude::StatusLine::Spend::AnthropicSpendClient).new
 
       expect(builder.build(['usage']).compact).to eq []
     end

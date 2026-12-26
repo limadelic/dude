@@ -1,0 +1,30 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/status_line/brain/context'
+
+describe Dude::StatusLine::Brain::Context do
+  before { stub_const('Dude::StatusLine::Format::JETBRAINS', false) }
+
+  def bar(pct, base)
+    described_class.new(pct, base).to_s[/🧠 ([█▓░]+)/, 1]
+  end
+
+  it 'shows no shaded cell at the base' do
+    expect(bar(44, 44)).to eq('████░░░░░')
+  end
+
+  it 'adds one shaded cell above a base that fills the same cells' do
+    expect(bar(45, 44)).to eq('████▓░░░░')
+  end
+
+  it 'keeps one shaded cell when a full bar is above the base' do
+    expect(bar(98, 97)).to eq('████████▓')
+  end
+
+  it 'shows a full solid bar at the base of 100%' do
+    expect(bar(100, 100)).to eq('█████████')
+  end
+
+  it 'shows the base in solid cells and the rest in shaded cells' do
+    expect(bar(74, 30)).to eq('███▓▓▓▓░░')
+  end
+end

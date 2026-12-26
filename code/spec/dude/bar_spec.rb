@@ -605,7 +605,7 @@ describe Dude::BarShow do
       ENV.delete('DUDE_NO_KEYCHAIN')
     end
 
-    before { dont_allow(Dude::StatusLine::AnthropicToken).fetch }
+    before { dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch }
 
     it 'prints nothing to show for usage and asks no token' do
       expect { sut.run(['usage']) }
@@ -639,7 +639,7 @@ describe Dude::BarShow, 'the bar of a status line run' do
   end
 
   it 'prints the same text as the status line that saved it' do
-    stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+    stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
     stub(Dude::StatusLine::StatusFile).save(anything, anything)
     stub(IO).select { nil }
     stub($stdin).tty? { false }
