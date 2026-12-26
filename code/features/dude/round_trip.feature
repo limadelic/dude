@@ -23,6 +23,14 @@ Feature: the commands run one after another in one home
       | walter is smokey now |
     * > dude smokey mv walter
       | smokey is walter now |
+    * > dude off walter
+      | off: walter |
+    * > dude rm walter
+      | removed: walter |
+    * > dude walter -rm
+      | back: walter |
+    * > dude walter rm
+      | removed: walter |
     * > dude rm
       | removed: dude |
     * > dude -rm

@@ -34,13 +34,18 @@ Feature: Local prints the local of this session, or one section of it
       """
 
   @dude:sprig
-  Scenario: Local with a part of a heading prints that section in any case
-    * > dude local RILE
+  Scenario Outline: Local with <word> prints the riley section
+    * > dude local <word>
       """
       ## Riley
 
       - keep the sprouts in the light
       """
+
+    Examples:
+      | word  |
+      | riley |
+      | RILE  |
 
   @dude:sprig
   Scenario: Local with a section that is not there says so
