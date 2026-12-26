@@ -11,7 +11,12 @@ describe Dude::Helpers::MoveCommand do
   let(:targets) { Object.new }
   let(:store) { Object.new }
   let(:writer) { Object.new }
-  let(:mover) { Object.new }
+  let(:fake_move) do
+    Struct.new(:dom, :name, :calls) do
+      def check = nil
+      def call = calls << [:move, name, dom]
+    end
+  end
   let(:sort) { Object.new }
   let(:dudes) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')] }
   let(:calls) { [] }
@@ -39,8 +44,7 @@ describe Dude::Helpers::MoveCommand do
     stub(store).known? { |name| doms.key?(name) }
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).move { |_, name, dom| calls << [:roster, name, dom] }
-    stub(Dude::Dom::Move).new { |dom, name| calls << [:move, name, dom] && mover }
-    stub(mover).call
+    stub(Dude::Dom::Move).new { |dom, name| fake_move.new(dom, name, calls) }
     stub(Dude::Dom::Sort).new { |dom| calls << [:sort, dom] && sort }
     stub(sort).call
   end

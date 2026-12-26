@@ -1,0 +1,28 @@
+{
+  "silos": {
+    "wren": {
+      "id": "7f1a2b3c-0601-4000-8000-000000000601",
+      "emoji": "🪨",
+      "dom": "fig",
+      "type": "solo"
+    },
+    "wren ⑂ dew": {
+      "id": "7f1a2b3c-0602-4000-8000-000000000602",
+      "emoji": "🪨",
+      "dom": "fig",
+      "fork": "dew",
+      "parent": "wren",
+      "removed": true
+    }
+  },
+  "doms": {
+    "fig": {
+      "label": "$HOME/dom/fig  🔴",
+      "path": "$HOME/fig"
+    },
+    "plum": {
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum"
+    }
+  }
+}

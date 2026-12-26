@@ -146,5 +146,11 @@ describe Dude::Dom::Move do
         sut.call
       }.to raise_error(Dude::Dom::Unknown, 'dom error: no job named nobody')
     end
+
+    it 'checks the job without a write' do
+      dont_allow(File).write
+      expect { sut.check }
+        .to raise_error(Dude::Dom::Unknown, 'dom error: no job named nobody')
+    end
   end
 end

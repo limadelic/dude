@@ -23,6 +23,8 @@ module Dude
         relocate(label, state_path, id)
       end
 
+      def check = job_path
+
       private
 
       def link

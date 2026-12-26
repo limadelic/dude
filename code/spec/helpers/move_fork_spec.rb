@@ -10,7 +10,12 @@ describe Dude::Helpers::MoveCommand do
   let(:targets) { Object.new }
   let(:store) { Object.new }
   let(:writer) { Object.new }
-  let(:mover) { Object.new }
+  let(:fake_move) do
+    Struct.new(:dom, :name, :calls) do
+      def check = nil
+      def call = calls << [:move, name, dom]
+    end
+  end
   let(:sort) { Object.new }
   let(:dudes) { [Dude::Helpers::MoveTarget.new('reed', 'r1', 'fig')] }
   let(:calls) { [] }
@@ -39,8 +44,7 @@ describe Dude::Helpers::MoveCommand do
     stub(store).known? { |name| doms.key?(name) }
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).move { |_, name, dom| calls << [:roster, name, dom] }
-    stub(Dude::Dom::Move).new { |dom, name| calls << [:move, name, dom] && mover }
-    stub(mover).call
+    stub(Dude::Dom::Move).new { |dom, name| fake_move.new(dom, name, calls) }
     stub(Dude::Dom::Sort).new { |dom| calls << [:sort, dom] && sort }
     stub(sort).call
   end
@@ -52,6 +56,13 @@ describe Dude::Helpers::MoveCommand do
       expect { sut.call }
         .to output("moved reed: dom/fig🔴 → dom/plum🎳\n#{fork_line}").to_stdout
       expect(calls).to include([:move, 'reed', 'plum'], [:move, 'crow', 'plum'])
+    end
+
+    it 'leaves a removed fork and prints no line for it' do
+      roster['crow']['removed'] = true
+      expect { sut.call }
+        .to output("moved reed: dom/fig🔴 → dom/plum🎳\n").to_stdout
+      expect(calls).not_to include([:move, 'crow', 'plum'])
     end
 
     it 'leaves a fork that is in another dom' do
@@ -91,20 +102,20 @@ describe Dude::Helpers::MoveCommand do
     end
   end
 
-  describe 'a fork whose own move fails' do
+  describe 'a fork that cannot move' do
     before do
       stub(Dude::Dom::Move).new do |dom, name|
         raise 'dom error: no job named crow' if name == 'crow'
 
-        calls << [:move, name, dom] && mover
+        fake_move.new(dom, name, calls)
       end
     end
 
-    it 'keeps the parent moved and raises for the fork' do
+    it 'writes nothing and raises for the fork' do
       expect { sut.call }
         .to raise_error('dom error: no job named crow')
-        .and output("moved reed: dom/fig🔴 → dom/plum🎳\n").to_stdout
-      expect(calls).to eq([[:move, 'reed', 'plum'], [:roster, 'reed', 'plum']])
+        .and output('').to_stdout
+      expect(calls).to eq([])
     end
   end
 

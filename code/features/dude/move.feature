@@ -43,6 +43,28 @@ Feature: Move a dude to another dom
     * > dude fork dew mv plum
       | moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
 
+  @roster:offfork
+  Scenario: An off fork stops the move before any write
+    * > dude wren mv plum
+      | dom error: no job named wren ⑂ dew |
+    * > dude dom fig
+      """
+      🔴 fig
+        ~wren
+      """
+
+  @roster:leftfork
+  Scenario: A removed fork does not move and prints no line
+    * > dude wren mv plum
+      """
+      moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳
+      """
+    * > dude dom plum
+      """
+      🎳 plum
+        ~wren
+      """
+
   Scenario: The words dom and fork name the place
     * > dude forks wren* mv dom fig fork feat
       | moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/fig ⑂ feat |

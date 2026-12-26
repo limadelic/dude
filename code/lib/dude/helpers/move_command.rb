@@ -67,7 +67,9 @@ module Dude
 
       def move_all
         Dude::Dom::Store.new(@registry).open!(@dom)
-        moved = Targets.new(@words, @registry).call.select { |dude| move(dude) }
+        dudes = Targets.new(@words, @registry).call
+        dudes.each { |dude| check(dude, []) }
+        moved = dudes.select { |dude| move(dude) }
         Dude::Dom::Sort.new(@dom).call if moved.any?
       end
 
@@ -97,6 +99,14 @@ module Dude
         true
       end
 
+      def check(dude, seen)
+        return if seen.include?(dude.name) || dude.dom == @dom
+
+        seen << dude.name
+        Dude::Dom::Move.new(@dom, dude.name).check
+        forks(dude).each { |fork| check(fork, seen) }
+      end
+
       def transfer(dude)
         moved << dude.name
         Dude::Dom::Move.new(@dom, dude.name).call
@@ -109,6 +119,7 @@ module Dude
       def forks(dude)
         @registry.roster.filter_map do |name, row|
           next unless row['parent'] == dude.name && row['dom'] == dude.dom
+          next if row['removed']
 
           MoveTarget.new(name, row['id'], row['dom'])
         end
