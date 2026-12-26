@@ -7,6 +7,16 @@ Feature: Hooks on and off
       | hooks are on already |
 
   @settings:hooksonoff
+  Scenario: Hooks on two times leaves the settings as one time does
+    * > dude hooks on
+    * > dude hooks on
+      | hooks are on already |
+    * > grep -c command ~/.claude/settings.json
+      """
+      6
+      """
+
+  @settings:hooksonoff
   Scenario: Hooks on then off gives back the same settings
     * > dude hooks on
     * > dude hooks off
