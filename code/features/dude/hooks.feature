@@ -77,6 +77,13 @@ Feature: Hooks on and off
       }
       """
 
+  @settings:recapmatch
+  Scenario: Hooks on leaves one bare recap beside a manual and an auto group
+    * > dude hooks on
+      | hooks are on |
+    * > grep -c "dude recap" ~/.claude/settings.json
+      | 2 |
+
   @settings:notjson
   Scenario: Settings that are not valid JSON change nothing
     * > dude hooks on

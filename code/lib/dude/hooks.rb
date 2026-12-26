@@ -2,20 +2,14 @@ require_relative 'local/session'
 require_relative 'settings_file'
 require_relative 'bin'
 require_relative 'settings_record'
+require_relative 'hooks/recap'
+require_relative 'hooks/table'
 
 module Dude
   class Hooks
     USAGE = 'Usage: dude hooks [on|off]'.freeze
     WORDS = %w[on off].freeze
-    Hook = Struct.new(:event, :matcher, :word, :needs)
-    OLD_MINION = Hook.new(
-      'PreToolUse', 'Bash|Edit|Write', 'minion dude', %w[Bash Edit Write]
-    )
-    HOOKS = [
-      Hook.new('PreToolUse', nil, 'minion', %w[*]),
-      Hook.new('PreCompact', nil, 'recap', %w[auto manual]),
-      Hook.new('SessionStart', 'compact', 'recap', %w[compact])
-    ].freeze
+    include Table
 
     def initialize(
       bin: Bin.path,
@@ -43,7 +37,19 @@ module Dude
       puts 'hooks are on'
     end
 
-    def place_all(data) = HOOKS.reduce(data) { |acc, h| place(acc, h) }
+    def place_all(data)
+      HOOKS.reduce(data) do |acc, h|
+        h == RECAP ? recap(acc) { _1.place(_2) } : place(acc, h)
+      end
+    end
+
+    def drop_all(data) = (HOOKS + [OLD_MINION]).reduce(data) { drop(_1, _2) }
+
+    def recap(data)
+      list = groups(data, RECAP.event)
+      kept = yield Recap.new(@bin, RECAP), list
+      kept == list ? data : put(data, RECAP, kept)
+    end
 
     def save(before, after)
       @file.write(after)
@@ -52,7 +58,7 @@ module Dude
 
     def off
       data = @file.read || abort('settings.json is not valid JSON')
-      left = (HOOKS + [OLD_MINION]).reduce(data) { |acc, h| drop(acc, h) }
+      left = recap(drop_all(data)) { _1.clear(_2) }
       return forget('hooks are off already') if left == data
 
       @file.write(left)
@@ -81,10 +87,9 @@ module Dude
     end
 
     def live?(group, hook)
-      current = "#{@bin} #{hook.word}"
-      exact = group['matcher'] == hook.matcher
+      same = group['matcher'] == hook.matcher
       Array(group['hooks']).any? do |e|
-        Hooks.ours?(e, hook) && (exact || e['command'] == current)
+        Hooks.ours?(e, hook) && (same || e['command'] == "#{@bin} #{hook.word}")
       end
     end
 
@@ -100,9 +105,7 @@ module Dude
     def drop(data, hook)
       all = groups(data, hook.event)
       kept = all.filter_map { |g| strip(g, hook) }
-      return data if kept == all
-
-      put(data, hook, kept)
+      kept == all ? data : put(data, hook, kept)
     end
 
     def strip(group, hook)

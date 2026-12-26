@@ -94,10 +94,11 @@ describe Dude::Hooks do
     end
   end
 
-  it 'adds no second recap on an event with a wider matcher' do
+  it 'moves a recap out of a wider matcher to one bare line on PreCompact' do
     settings('hooks' => { 'PreCompact' => [wide] })
     sut.run(%w[on])
-    expect(read_settings.dig('hooks', 'PreCompact')).to eq([wide])
+    expect(read_settings.dig('hooks', 'PreCompact'))
+      .to eq([{ 'hooks' => [recap] }])
   end
 
   it 'leaves the user line with a wider matcher on off' do
@@ -141,10 +142,11 @@ describe Dude::Hooks do
       expect(read_settings.dig("hooks", "PreToolUse").size).to eq(2)
     end
 
-    it "adds ours for manual on PreCompact" do
+    it "moves ours from a manual group to one bare line on PreCompact" do
       user("PreCompact", "manual")
       sut.run(%w[on])
-      expect(read_settings.dig("hooks", "PreCompact").size).to eq(2)
+      expect(read_settings.dig('hooks', 'PreCompact'))
+        .to eq([{ 'hooks' => [ours_recap] }])
     end
 
     it "adds nothing for a star matcher" do
@@ -153,16 +155,84 @@ describe Dude::Hooks do
       expect(read_settings.dig("hooks", "SessionStart").size).to eq(1)
     end
 
-    it "adds nothing for auto and manual on PreCompact" do
-      user("PreCompact", "auto|manual")
-      sut.run(%w[on])
-      expect(read_settings.dig("hooks", "PreCompact").size).to eq(1)
-    end
-
-    it "adds ours beside a wider line with a bare dude recap" do
+    it "moves a bare recap out of auto and manual to one bare line" do
       user("PreCompact", "auto|manual", "dude recap")
       sut.run(%w[on])
-      expect(read_settings.dig("hooks", "PreCompact").size).to eq(2)
+      expect(read_settings.dig("hooks", "PreCompact"))
+        .to eq([{ 'hooks' => [ours_recap] }])
+    end
+
+    it "moves a full path recap out of auto and manual to one bare line" do
+      user("PreCompact", "auto|manual", "/opt/homebrew/bin/dude recap")
+      sut.run(%w[on])
+      expect(read_settings.dig("hooks", "PreCompact"))
+        .to eq([{ 'hooks' => [ours_recap] }])
+    end
+  end
+
+  context 'with a PreCompact recap on a matcher that is only part of it' do
+    let(:manual) { { 'matcher' => 'manual', 'hooks' => [recap] } }
+    let(:auto) { { 'matcher' => 'auto', 'hooks' => [recap] } }
+
+    it 'puts one bare recap in place of a manual only group' do
+      settings('hooks' => { 'PreCompact' => [manual] })
+      sut.run(%w[on])
+      expect(read_settings.dig('hooks', 'PreCompact'))
+        .to eq([{ 'hooks' => [ours_recap] }])
+    end
+
+    it 'puts one bare recap in place of an auto only group' do
+      settings('hooks' => { 'PreCompact' => [auto] })
+      sut.run(%w[on])
+      expect(read_settings.dig('hooks', 'PreCompact'))
+        .to eq([{ 'hooks' => [ours_recap] }])
+    end
+
+    it 'keeps one bare recap when a manual only group is beside it' do
+      bare = { 'hooks' => [recap] }
+      settings('hooks' => { 'PreCompact' => [bare, manual] })
+      sut.run(%w[on])
+      expect(read_settings.dig('hooks', 'PreCompact')).to eq([bare])
+    end
+
+    it 'takes a full path dude recap out of a manual only group' do
+      full = '/opt/homebrew/bin/dude recap'
+      line = { 'type' => 'command', 'command' => full }
+      group = { 'matcher' => 'manual', 'hooks' => [line] }
+      settings('hooks' => { 'PreCompact' => [group] })
+      sut.run(%w[on])
+      expect(read_settings.dig('hooks', 'PreCompact'))
+        .to eq([{ 'hooks' => [ours_recap] }])
+    end
+
+    it 'keeps the user hook and the matcher of a shared manual group' do
+      group = { 'matcher' => 'manual', 'hooks' => [mine, recap] }
+      settings('hooks' => { 'PreCompact' => [group] })
+      sut.run(%w[on])
+      expect(read_settings.dig('hooks', 'PreCompact')).to eq(
+        [
+          { 'matcher' => 'manual', 'hooks' => [mine] },
+          { 'hooks' => [ours_recap] }
+        ]
+      )
+    end
+
+    it 'keeps a recap with words in a manual only group' do
+      words = { 'type' => 'command', 'command' => "#{bin} recap extra" }
+      group = { 'matcher' => 'manual', 'hooks' => [words] }
+      settings('hooks' => { 'PreCompact' => [group] })
+      sut.run(%w[on])
+      expect(read_settings.dig('hooks', 'PreCompact')).to eq(
+        [group, { 'hooks' => [ours_recap] }]
+      )
+    end
+
+    it 'changes no byte on the second on' do
+      settings('hooks' => { 'PreCompact' => [manual] })
+      sut.run(%w[on])
+      before = File.read(path)
+      expect { sut.run(%w[on]) }.to output("hooks are on already\n").to_stdout
+      expect(File.read(path)).to eq(before)
     end
   end
 

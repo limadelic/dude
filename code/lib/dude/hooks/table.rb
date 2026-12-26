@@ -1,0 +1,16 @@
+module Dude
+  class Hooks
+    module Table
+      Hook = Struct.new(:event, :matcher, :word, :needs)
+      OLD_MINION = Hook.new(
+        'PreToolUse', 'Bash|Edit|Write', 'minion dude', %w[Bash Edit Write]
+      )
+      RECAP = Hook.new('PreCompact', nil, 'recap', nil)
+      HOOKS = [
+        Hook.new('PreToolUse', nil, 'minion', %w[*]),
+        RECAP,
+        Hook.new('SessionStart', 'compact', 'recap', %w[compact])
+      ]
+    end
+  end
+end
