@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/nags/remove'
+require_relative '../../../lib/dude/loops/nag_remove'
 
-describe Dude::Nags::Remove do
+describe Dude::Loops::NagRemove do
   include RR::DSL
 
   let(:path) { '/fixture/home/.claude/jobs/a1b2c3d4/state.json' }

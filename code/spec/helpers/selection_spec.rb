@@ -1,6 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/selection'
-require_relative '../../lib/dude/nags/list'
+require_relative '../../lib/dude/loops/nag_list'
 require_relative '../../lib/dude/loops/list'
 require_relative '../../lib/dude/dudes/lists/colored'
 
@@ -668,7 +668,7 @@ describe Dude::Helpers::Selection do
     let(:args) { [%w[ls nags], registry] }
 
     before do
-      stub(Dude::Nags::List).new { nags }
+      stub(Dude::Loops::NagList).new { nags }
       stub(Dude::Loops::List).new { loops }
       mock(dude_list).call(nil, forks: false, sets: [['rec.one']]) { 'rec.one' }
     end
@@ -682,7 +682,7 @@ describe Dude::Helpers::Selection do
     let(:sources) { Dude::Filters.sources }
 
     before do
-      stub(Dude::Nags::List).new { nags }
+      stub(Dude::Loops::NagList).new { nags }
       stub(Dude::Loops::List).new { loops }
     end
 

@@ -1,11 +1,11 @@
 require 'json'
 require 'time'
-require_relative '../loops/agents'
-require_relative 'remove'
+require_relative 'agents'
+require_relative 'nag_remove'
 
 module Dude
-  module Nags
-    class List
+  module Loops
+    class NagList
       DAY = 86_400
       HOUR = 3600
 
@@ -18,9 +18,9 @@ module Dude
       end
 
       def clear(found, numbers)
-        Remove.new(found).call(numbers).each { |line| puts line }
+        NagRemove.new(found).call(numbers).each { |line| puts line }
         true
-      rescue Remove::Error => e
+      rescue NagRemove::Error => e
         warn e.message
         false
       end

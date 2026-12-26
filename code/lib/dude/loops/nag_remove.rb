@@ -1,8 +1,8 @@
 require 'json'
 
 module Dude
-  module Nags
-    class Remove
+  module Loops
+    class NagRemove
       Error = Class.new(StandardError)
       ATTACH = 'nags: %d waits on a prompt, attach to answer'
 

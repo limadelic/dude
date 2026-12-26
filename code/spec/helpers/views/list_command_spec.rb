@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/views/list_command'
-require_relative '../../../lib/dude/nags/list'
+require_relative '../../../lib/dude/loops/nag_list'
 require_relative '../../../lib/dude/loops/list'
 
 describe Dude::Helpers::Views::ListCommand do
@@ -22,7 +22,7 @@ describe Dude::Helpers::Views::ListCommand do
   let(:blocks) { [['🌊 bay', [['bay.reed', '  bay.reed']]]] }
 
   before do
-    stub(Dude::Nags::List).new { nags }
+    stub(Dude::Loops::NagList).new { nags }
     stub(Dude::Loops::List).new { loops }
     stub(Dude::Helpers::Selection).new { selection }
     stub(selection).blocks { blocks }

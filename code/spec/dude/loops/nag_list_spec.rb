@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/nags/list'
+require_relative '../../../lib/dude/loops/nag_list'
 
-describe Dude::Nags::List do
+describe Dude::Loops::NagList do
   include RR::DSL
 
   let(:sut) { described_class.new }
@@ -147,7 +147,7 @@ describe Dude::Nags::List do
       [['sonos', '1h', 'stuck', "#{jobs}/a1b2c3d4/state.json", false]]
     }
 
-    before { stub(Dude::Nags::Remove).new(picked) { remover } }
+    before { stub(Dude::Loops::NagRemove).new(picked) { remover } }
 
     context 'when a blocked nag is cleared' do
       before { stub(remover).call([1]) { [] } }
@@ -175,7 +175,7 @@ describe Dude::Nags::List do
     context 'when a nag number is not listed' do
       before do
         stub(remover).call([9]) do
-          raise Dude::Nags::Remove::Error, 'nags error: no nag 9'
+          raise Dude::Loops::NagRemove::Error, 'nags error: no nag 9'
         end
       end
 

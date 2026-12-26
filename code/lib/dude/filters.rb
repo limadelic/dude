@@ -4,7 +4,7 @@ require_relative 'grammar/sentence'
 module Dude
   module Filters
     SETS = Table.new(
-      'nags' => 'nags/list',
+      'nags' => 'loops/nag_list',
       'loops' => 'loops/list',
       'color' => 'dudes/lists/colored'
     )
