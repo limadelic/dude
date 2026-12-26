@@ -25,7 +25,6 @@ describe Dude::Dudes::ResumeFlags do
   end
   let(:transcripts) { [] }
   let(:mode) { 'bypassPermissions' }
-  let(:lines) { [JSON.generate('permissionMode' => mode)] }
 
   before do
     stub(File).file? { |file| disk.include?(file) }
@@ -401,12 +400,15 @@ describe Dude::Dudes::ResumeFlags do
         'robin ⑂ kit' => { 'parent' => 'robin', 'fork' => 'kit', 'id' => 'k9' }
       }
     end
-    let(:hook) { Dude::Dudes::Start.settings(home, ['CLAUDE.md']) }
+    let(:hook) { 'settings with the hook of CLAUDE.md' }
+    let(:settings) { described_class.settings('robin ⑂ kit', registry) }
+
+    before do
+      stub(Dude::Dudes::Start).settings(home, ['CLAUDE.md']) { hook }
+    end
 
     it 'gives the settings with the hook of the parent CLAUDE.md only' do
-      settings = described_class.settings('robin ⑂ kit', registry)
       expect(settings).to eq(['--settings', hook])
-      expect(settings.last).not_to include('CLAUDE.local.md')
     end
 
     context 'when the parent has no home' do
