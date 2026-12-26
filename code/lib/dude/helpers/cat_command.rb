@@ -5,11 +5,15 @@ require_relative '../local/body'
 require_relative '../local/session'
 require_relative '../local/text'
 require_relative 'caller_local'
+require_relative '../sentence'
 require_relative 'section_command'
+require_relative 'usage'
 
 module Dude
   module Helpers
     class CatCommand
+      include Usage
+
       FILES = %w[CLAUDE.md CLAUDE.local.md]
       SHAPES = [[Set.new(Dude::Local::Body::HEADINGS.keys)], []]
 
@@ -19,13 +23,24 @@ module Dude
       end
 
       def call
-        return SectionCommand.new(@words, @registry).call if @words.any?
+        return section if @words.any?
         return chain unless own.row?
 
         own_local
       end
 
       private
+
+      def section
+        return usage unless section?
+
+        SectionCommand.new(@words, @registry).call
+      end
+
+      def section?
+        command = Dude::Sentence.new(@words).command
+        Dude::Local::Body::HEADINGS.key?(command)
+      end
 
       def own = @own ||= CallerLocal.new(@registry)
 

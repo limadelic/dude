@@ -87,3 +87,9 @@ Feature: Cat prints the local files the caller reads
   Scenario: Me is no word
     * > dude me
       | Usage: dude FILTERS [COMMAND] |
+
+  Scenario: Cat of a set gives the usage
+    * > dude cat dom fig
+      """
+      Usage: dude FILTERS [COMMAND]
+      """

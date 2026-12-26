@@ -43,6 +43,14 @@ describe Dude::Helpers::CatCommand do
       end
     end
 
+    context 'when the verb is not a section' do
+      let(:sut) { described_class.new(%w[cat dom fig], registry) }
+
+      it 'warns the usage in one line and exits with 1' do
+        expect_abort("Usage: dude FILTERS [COMMAND]\n") { sut.call }
+      end
+    end
+
     context 'when the caller has a row' do
       before { stub(Dude::Local::Resolver).path_of('wren') { local } }
 
