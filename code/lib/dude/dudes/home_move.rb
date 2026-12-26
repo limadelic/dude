@@ -32,6 +32,8 @@ module Dude
       def repoint
         Parked.new.rename(group.to_h { [_1, _1] }, homes, {})
         group.each do |name|
+          next unless id_of(name)
+
           SessionRename.new(id_of(name), name, homes, {}).call
         end
       end

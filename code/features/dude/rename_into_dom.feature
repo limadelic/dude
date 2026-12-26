@@ -23,15 +23,6 @@ Feature: Mv renames a dude and moves it into a dom in one command
       # otter
       """
 
-  Scenario: The dude comes back from its new home
-    * > dude otter mv wren dom plum
-      """
-      otter is wren now
-      moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳
-      """
-    * > dude wren off
-    * > dude wren on
-
   Scenario: The new name may be the name of the dom
     * > dude otter mv plum dom plum
       """

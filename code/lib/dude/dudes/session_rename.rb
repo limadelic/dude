@@ -17,7 +17,7 @@ module Dude
         json = job ? JSON.parse(File.read(job)) : {}
         Dude::Job::StateFile.new(job).merge(job_fields(json)) if job
         rename_sessions
-        append_transcripts(json.fetch('respawnFlags', []))
+        append_transcripts(json)
       end
 
       private
@@ -39,7 +39,10 @@ module Dude
         end
       end
 
-      def append_transcripts(flags)
+      def append_transcripts(json)
+        return if json['name'] == @new
+
+        flags = json.fetch('respawnFlags', [])
         transcripts.each { |path| File.write(path, records(flags), mode: 'a') }
       end
 

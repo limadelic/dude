@@ -33,4 +33,36 @@ describe Dude::Dudes::HomeMove do
     expect(JSON.load_file(parked).dig('otter ⑂ dew', 'flags'))
       .to eq(['--add-dir', new])
   end
+
+  it 'points a live dude to the new home and writes its lines once' do
+    job = "#{root}/.claude/jobs/j1/state.json"
+    transcript = "#{root}/.claude/projects/p1/one.jsonl"
+    FileUtils.mkdir_p([File.dirname(job), File.dirname(transcript)])
+    flags = ['--add-dir', old]
+    state = { 'sessionId' => 'one', 'name' => 'otter', 'respawnFlags' => flags }
+    File.write(job, JSON.generate(state))
+    title = { 'type' => 'custom-title', 'customTitle' => 'otter' }
+    agent = { 'type' => 'agent-name', 'agentName' => 'otter' }
+    lines = [title, agent].map do |record|
+      "#{JSON.generate(record.merge('sessionId' => 'one'))}\n"
+    end
+    File.write(transcript, lines.join)
+
+    described_class.new('otter', 'plum', registry).call
+
+    expect(JSON.load_file(job)['respawnFlags']).to eq(['--add-dir', new])
+    expect(File.readlines(transcript).size).to eq(2)
+  end
+
+  it 'skips a fork row with no id' do
+    job = "#{root}/.claude/jobs/j2/state.json"
+    FileUtils.mkdir_p(File.dirname(job))
+    flags = ['--add-dir', old]
+    File.write(job, JSON.generate('name' => 'otter', 'respawnFlags' => flags))
+    rows['otter ⑂ fog'] = { 'home' => old, 'parent' => 'otter' }
+
+    described_class.new('otter', 'plum', registry).call
+
+    expect(JSON.load_file(job)['respawnFlags']).to eq(['--add-dir', old])
+  end
 end
