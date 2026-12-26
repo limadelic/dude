@@ -1,5 +1,8 @@
 ENV.delete('TERMINAL_EMULATOR')
 
+require_relative '../spec/home'
+Spec::Home.install
+
 require 'simplecov'
 require_relative '../spec/path_guard'
 SimpleCov.command_name 'cucumber'

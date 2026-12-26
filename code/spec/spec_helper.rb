@@ -1,13 +1,5 @@
-require 'fileutils'
-require 'tmpdir'
-
-gem_home = ENV.fetch('GEM_HOME', nil)
-gem_path = ENV.fetch('GEM_PATH', nil)
-spec_home = Dir.mktmpdir('spec_home')
-ENV['HOME'] = spec_home
-ENV['GEM_HOME'] = gem_home
-ENV['GEM_PATH'] = gem_path
-at_exit { FileUtils.rm_rf(spec_home) }
+require_relative '../lib/spec/home'
+Spec::Home.install
 
 require 'simplecov'
 require 'rr'
