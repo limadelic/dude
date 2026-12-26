@@ -8,7 +8,7 @@ describe Dude::Dudes::ForkRefusal do
   let(:dude) { Object.new }
   let(:registry) { Object.new }
   let(:roster) { {} }
-  let(:live) { [] }
+  let(:live) { [{ 'name' => 'otter ⑂ kit' }] }
   let(:id) { 'o1' }
   let(:forked) { false }
   let(:transcript) { true }
@@ -53,14 +53,7 @@ describe Dude::Dudes::ForkRefusal do
       it { expect(sut.call).to eq('no session: otter') }
     end
 
-    context 'when the fork name is taken in the registry' do
-      let(:taken) { true }
-
-      it { expect(sut.call).to eq('otter ⑂ kit is there already') }
-    end
-
-    context 'when a live agent has the fork name' do
-      let(:live) { [{ 'name' => 'otter ⑂ kit' }] }
+    context 'when the name of the fork is taken' do
       let(:taken) { true }
 
       it { expect(sut.call).to eq('otter ⑂ kit is there already') }

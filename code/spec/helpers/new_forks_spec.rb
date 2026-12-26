@@ -56,27 +56,39 @@ describe Dude::Helpers::NewForks do
     end
   end
 
-  context 'when one dude of the set is refused and the other is not' do
+  context 'when a set has two dudes' do
     let(:lark) { dude('lark') }
     let(:sut) { described_class.new([otter, lark], 'kit', registry) }
-    let(:words) { 'otter is a fork' }
 
     before do
       stub(Dude::Dudes::ForkRefusal)
         .new(lark, 'lark ⑂ kit', registry, []) { lark_refusal }
       stub(lark_refusal).call { nil }
-      mock(Dude::Dudes::ForkCreation).new(lark, 'kit', registry) { creation }
+      stub(Dude::Dudes::ForkCreation).new(lark, 'kit', registry) { creation }
     end
 
-    it 'makes the fork of the dude that is not refused' do
-      mock(creation).call { true }
-      expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
+    context 'when one dude of the set is refused' do
+      let(:words) { 'otter is a fork' }
+
+      it 'makes the fork of the other dude and gives back the refused one' do
+        mock(creation).call { true }
+        expect { expect(sut.call).to eq([otter]) }
+          .to output("failed: otter is a fork\n").to_stderr
+      end
     end
 
-    it 'gives back the refused dude only' do
-      mock(creation).call { true }
-      expect { expect(sut.call).to eq([otter]) }
-        .to output("failed: otter is a fork\n").to_stderr
+    context 'when the first fork of a set fails' do
+      let(:failing) { Object.new }
+
+      before do
+        stub(Dude::Dudes::ForkCreation).new(otter, 'kit', registry) { failing }
+        stub(failing).call { false }
+      end
+
+      it 'goes on to the next dude and gives back the failed one' do
+        mock(creation).call { true }
+        expect(sut.call).to eq([otter])
+      end
     end
   end
 end
