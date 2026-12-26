@@ -18,6 +18,14 @@ module Dude
       def restore(job)
         return unless File.directory?(parked)
 
+        move_back(job)
+      rescue Errno::EACCES
+        nil
+      end
+
+      private
+
+      def move_back(job)
         target = File.join(@home, '.claude', 'jobs', job, 'tmp')
         return File.rename(parked, target) unless File.directory?(target)
 
@@ -25,14 +33,18 @@ module Dude
         Dir.rmdir(parked) if Dir.empty?(parked)
       end
 
-      private
-
       def merge(target)
+        raise Errno::EACCES unless movable?(target)
+
         Dir.children(parked).each do |name|
           next if File.exist?(File.join(target, name))
 
           move(File.join(parked, name), File.join(target, name))
         end
+      end
+
+      def movable?(target)
+        [parked, target].all? { |dir| File.writable?(dir) }
       end
 
       def move(from, to)

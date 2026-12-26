@@ -143,5 +143,33 @@ describe Dude::Dudes::Scratch do
         expect(File.exist?(target)).to be(false)
       end
     end
+
+    context 'when the off folder cannot be moved back' do
+      before do
+        make(parked, 'notes.txt')
+        allow(File).to receive(:rename).and_raise(Errno::EACCES)
+      end
+
+      it 'lets the error go by and keeps the off folder and its files' do
+        expect { sut.restore('5e6f7a8b') }.not_to raise_error
+        expect(Dir.children(parked)).to eq(['notes.txt'])
+      end
+    end
+
+    context 'when the off folder is read-only' do
+      before do
+        make(parked, 'notes.txt')
+        make(target, 'fresh.txt')
+        File.chmod(0o555, parked)
+      end
+
+      after { File.chmod(0o755, parked) }
+
+      it 'moves nothing and keeps the off folder whole' do
+        expect { sut.restore('5e6f7a8b') }.not_to raise_error
+        expect(Dir.children(parked)).to eq(['notes.txt'])
+        expect(Dir.children(target)).to eq(['fresh.txt'])
+      end
+    end
   end
 end

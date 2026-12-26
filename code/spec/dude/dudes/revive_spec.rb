@@ -106,6 +106,65 @@ describe Dude::Dudes::Revive do
     end
   end
 
+  context 'when the parked folder cannot be moved back' do
+    let(:live_look) { 1 }
+    let(:live_ids) { [job, '5e6f7a8b'] }
+    let(:launches) { { 'robin' => job, 'wren' => '5e6f7a8b' } }
+    let(:rows) { { 'robin' => { 'id' => job, 'job' => '5e6f7a8b' } } }
+    let(:home) { @home }
+    let(:off) { File.join(home, '.claude', 'dude', 'off', '5e6f7a8b') }
+
+    around do |example|
+      Dir.mktmpdir('revive') do |dir|
+        @home = dir
+        FileUtils.mkdir_p(off)
+        FileUtils.mkdir_p(File.join(home, '.claude', 'jobs', job))
+        File.write(File.join(home, '.claude', 'jobs', job, 'state.json'), '{}')
+        example.run
+      end
+    end
+
+    before do
+      stub(Dir).home { home }
+      stub(File).rename { raise Errno::EACCES }
+    end
+
+    it 'brings the dude up and forgets its parked row, the folder stays' do
+      mock(parked).forget('robin')
+      mock(parked).forget('wren')
+      expect(sut.call).to eq({})
+      expect(sut.failed).to eq({})
+      expect(File.directory?(off)).to be(true)
+    end
+  end
+
+  context 'when the first on failed for no state and the second on has one' do
+    let(:rows) { { 'robin' => { 'id' => job, 'color' => 'green' } } }
+    let(:home) { @home }
+
+    around do |example|
+      Dir.mktmpdir('revive') do |dir|
+        @home = dir
+        example.run
+      end
+    end
+
+    it 'brings the dude up and forgets the parked row' do
+      stub(Dir).home { home }
+      expect(sut.call).to eq({})
+      expect(sut.failed).to eq({ 'robin' => "no state for job #{job}" })
+
+      FileUtils.mkdir_p(File.join(home, '.claude', 'jobs', job))
+      File.write(File.join(home, '.claude', 'jobs', job, 'state.json'), '{}')
+      second = described_class.new(
+        launches, parked: parked, agents: agents, clock: clock, sleeper: sleeper
+      )
+      mock(parked).forget('robin')
+      expect(second.call).to eq({})
+      expect(second.failed).to eq({})
+    end
+  end
+
   context 'when the session never comes up' do
     let(:live_look) { Float::INFINITY }
 
