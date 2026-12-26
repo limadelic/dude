@@ -84,5 +84,27 @@ describe Dude::Homes do
     it 'keeps a path outside the home whole' do
       expect(described_class.tilde('/elsewhere/x')).to eq('/elsewhere/x')
     end
+
+    it 'keeps a home in the middle of a longer path whole' do
+      expect(described_class.tilde('/elsewhere/fixture/fig/x'))
+        .to eq('/elsewhere/fixture/fig/x')
+    end
+
+    it 'is a tilde for a home after a space, a quote, a bracket or a colon' do
+      text = 'at /fixture/fig/x "/fixture/fig/y" (/fixture/fig/z)'
+      expect(described_class.tilde(text)).to eq('at ~/x "~/y" (~/z)')
+      expect(described_class.tilde('a:/fixture/fig/w')).to eq('a:~/w')
+    end
+
+    it 'is a tilde for a home at a line start in a text' do
+      expect(described_class.tilde("one\n/fixture/fig/x\n/fixture/fig-other/y"))
+        .to eq("one\n~/x\n/fixture/fig-other/y")
+    end
+
+    it 'keeps a home in a longer path of a text whole' do
+      text = 'see /elsewhere/fixture/fig/x and /fixture/fig/y'
+      expect(described_class.tilde(text))
+        .to eq('see /elsewhere/fixture/fig/x and ~/y')
+    end
   end
 end
