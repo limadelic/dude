@@ -11,8 +11,8 @@ module Dude
     end
 
     def self.hook_lines(settings)
-      settings.fetch('hooks', {}).flat_map do |event, groups|
-        groups.flat_map do |group|
+      (settings['hooks'] || {}).flat_map do |event, groups|
+        (groups || []).flat_map do |group|
           Array(group['hooks']).map { |entry| line_of(event, group, entry) }
         end
       end

@@ -3,13 +3,13 @@ require_relative 'settings_file'
 require_relative 'bin'
 require_relative 'settings_record'
 require_relative 'hooks/recap'
-require_relative 'hooks/table'
+require_relative 'hooks/wiring'
 
 module Dude
   class Hooks
     USAGE = 'Usage: dude hooks [on|off]'.freeze
     WORDS = %w[on off].freeze
-    include Table
+    include Wiring
 
     def initialize(
       bin: Bin.path,
@@ -117,9 +117,9 @@ module Dude
     end
 
     def put(data, hook, list)
-      events = data.fetch('hooks', {}).merge(hook.event => list)
-      events.delete(hook.event) if list.empty?
-      events.empty? ? data.except('hooks') : data.merge('hooks' => events)
+      all = (data['hooks'] || {}).merge(hook.event => list)
+      all.delete(hook.event) if list.empty?
+      all.empty? ? data.except('hooks') : data.merge('hooks' => all)
     end
 
     def self.ours?(entry, hook)
@@ -132,6 +132,6 @@ module Dude
       { 'matcher' => hook.matcher, 'hooks' => [command] }.compact
     end
 
-    def groups(data, event) = data.fetch('hooks', {}).fetch(event, [])
+    def groups(data, event) = (data['hooks'] || {})[event] || []
   end
 end

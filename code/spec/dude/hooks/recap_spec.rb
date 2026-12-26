@@ -32,6 +32,16 @@ describe Dude::Hooks::Recap do
     expect(sut.place(groups)).to eq(groups + [{ 'hooks' => [ours] }])
   end
 
+  it 'keeps one bare group when two bare groups have no matcher' do
+    groups = [{ 'hooks' => [bare] }, { 'hooks' => [bare] }]
+    expect(sut.place(groups)).to eq([{ 'hooks' => [ours] }])
+  end
+
+  it 'keeps the user hook in its group and ours once' do
+    groups = [{ 'hooks' => [mine, bare] }, { 'hooks' => [bare] }]
+    expect(sut.place(groups)).to eq([{ 'hooks' => [mine, ours] }])
+  end
+
   it 'takes every bare line out on clear and drops empty groups' do
     groups = [{ 'matcher' => 'auto', 'hooks' => [bare] }, { 'hooks' => [mine] }]
     expect(sut.clear(groups)).to eq([{ 'hooks' => [mine] }])

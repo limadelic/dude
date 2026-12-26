@@ -456,6 +456,38 @@ describe Dude::Hooks do
     end
   end
 
+  context 'with a null where the groups go' do
+    it 'puts our recap in when PreCompact is null' do
+      settings('hooks' => { 'PreCompact' => nil })
+      sut.run(%w[on])
+      expect(read_settings.dig('hooks', 'PreCompact'))
+        .to eq([{ 'hooks' => [ours_recap] }])
+    end
+
+    it 'puts our recap in when SessionStart is null' do
+      settings('hooks' => { 'SessionStart' => nil })
+      sut.run(%w[on])
+      expect(read_settings.dig('hooks', 'SessionStart')).to eq(
+        [{ 'matcher' => 'compact', 'hooks' => [ours_recap] }]
+      )
+    end
+
+    it 'puts the three hooks in when hooks is null' do
+      settings('hooks' => nil)
+      expect { sut.run(%w[on]) }.to output("hooks are on\n").to_stdout
+    end
+
+    it 'says off already when PreCompact is null' do
+      settings('hooks' => { 'PreCompact' => nil })
+      expect { sut.run(%w[off]) }.to output("hooks are off already\n").to_stdout
+    end
+
+    it 'says off already when hooks is null' do
+      settings('hooks' => nil)
+      expect { sut.run(%w[off]) }.to output("hooks are off already\n").to_stdout
+    end
+  end
+
   context 'with a user line that is dude minion other in our group' do
     let(:line) { { 'type' => 'command', 'command' => 'dude minion other' } }
     let(:group) { { 'matcher' => 'Bash|Edit|Write', 'hooks' => [line] } }
