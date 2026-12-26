@@ -63,6 +63,26 @@ describe Dude::Dudes::Unpark do
     sut.call
   end
 
+  context 'when the saved flags hold the name and the settings' do
+    let(:rows) do
+      {
+        'robin' => {
+          'id' => session, 'cwd' => cwd,
+          'flags' => ['--name', 'robin', '--settings', 'saved.json']
+        }
+      }
+    end
+
+    it 'resumes with no second name and no second settings' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session,
+        '--name', 'robin', '--settings', 'saved.json',
+        chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
   it 'keeps the row until the caller forgets it and returns the job id' do
     expect(sut.call).to eq('1a2b3c4d')
     expect(parked.read).to eq(rows)
@@ -142,6 +162,25 @@ describe Dude::Dudes::Unpark do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--model', 'opus', chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the saved flags have the name' do
+    let(:rows) do
+      {
+        'robin' => {
+          'id' => session, 'cwd' => cwd,
+          'flags' => ['--name', 'robin', '--model', 'opus']
+        }
+      }
+    end
+
+    it 'resumes with the name once' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session,
+        '--name', 'robin', '--model', 'opus', chdir: cwd
       ) { [out, status] }
       sut.call
     end

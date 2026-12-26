@@ -7,11 +7,12 @@ require_relative 'transcript_file'
 module Dude
   module Dudes
     class Unpark
-      def initialize(name, parked = Parked.new, folder = nil, registry = nil)
+      def initialize(name, parked = Parked.new, folder = nil,
+        registry = ResumeFlags.default_registry)
         @name = name
         @parked = parked
         @folder = folder
-        @registry = registry || ResumeFlags.default_registry
+        @registry = registry
       end
 
       def call
@@ -26,10 +27,16 @@ module Dude
       def resume(row)
         check_transcript(row['id'])
         JobId.launch(
-          '--bg', '--name', @name, '--resume', row['id'],
+          '--bg', *name(row), '--resume', row['id'],
           *flags(row),
           chdir: File.expand_path(@folder || row['cwd'])
         )
+      end
+
+      def name(row)
+        return [] if row.fetch('flags', []).include?('--name')
+
+        ['--name', @name]
       end
 
       def flags(row)

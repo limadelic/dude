@@ -58,7 +58,7 @@ describe Dude::Dudes::Wake do
       [out, status]
     end
     stub(Open3).capture2e(
-      unset, 'claude', '--bg', '--resume', session,
+      unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
       '--settings', settings, chdir: folder
     ) { [out, status] }
     stub(File).file? { |path| disk.include?(path) }
@@ -182,8 +182,61 @@ describe Dude::Dudes::Wake do
 
     it 'resumes the session in the expanded folder' do
       mock(Open3).capture2e(
-        unset, 'claude', '--bg', '--resume', session, '--settings', settings,
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--settings', settings,
         chdir: File.expand_path('~/plum')
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when a fork of the same name comes first in the roster' do
+    let(:name) { 'walter' }
+    let(:home) { '/fixture/home/walter' }
+    let(:known) do
+      {
+        'walter ⑂ dew' => { 'home' => '/fixture/home/dew' },
+        'walter' => { 'home' => home }
+      }
+    end
+
+    it 'resumes walter with his name and his own settings' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'walter', '--resume', session,
+        '--settings', settings, chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the fork of a dude comes back' do
+    let(:name) { 'walter ⑂ dew' }
+    let(:home) { '/fixture/home/dew' }
+    let(:known) do
+      {
+        'walter ⑂ dew' => { 'home' => home },
+        'walter' => { 'home' => '/fixture/home/walter' }
+      }
+    end
+
+    it 'resumes the fork under its full name with its own settings' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'walter ⑂ dew', '--resume', session,
+        '--settings', settings, chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when a removed dude comes back' do
+    let(:name) { 'dude2' }
+    let(:home) { '/fixture/home/dude2' }
+    let(:known) { { 'dude2' => { 'home' => home } } }
+
+    it 'resumes it under the name dude2' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'dude2', '--resume', session,
+        '--settings', settings, chdir: folder
       ) { [out, status] }
       sut.call
     end
@@ -236,7 +289,7 @@ describe Dude::Dudes::Wake do
 
     it 'resumes the session in the folder' do
       mock(Open3).capture2e(
-        unset, 'claude', '--bg', '--resume', session,
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings, chdir: folder
       ) { [out, status] }
       sut.call
@@ -246,7 +299,7 @@ describe Dude::Dudes::Wake do
   context 'when the session is not known' do
     it 'resumes the session in the folder' do
       mock(Open3).capture2e(
-        unset, 'claude', '--bg', '--resume', session,
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         '--settings', settings, chdir: folder
       ) { [out, status] }
       sut.call
@@ -258,7 +311,8 @@ describe Dude::Dudes::Wake do
 
     it 'resumes the session with no settings' do
       mock(Open3).capture2e(
-        unset, 'claude', '--bg', '--resume', session, chdir: folder
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        chdir: folder
       ) { [out, status] }
       sut.call
     end
@@ -269,7 +323,8 @@ describe Dude::Dudes::Wake do
 
     it 'resumes the session with no settings' do
       mock(Open3).capture2e(
-        unset, 'claude', '--bg', '--resume', session, chdir: folder
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        chdir: folder
       ) { [out, status] }
       sut.call
     end

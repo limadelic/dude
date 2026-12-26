@@ -11,12 +11,13 @@ require_relative '../loops/agents'
 module Dude
   module Dudes
     class Wake
-      def initialize(name, session, folder, parked = Parked.new, registry = nil)
+      def initialize(name, session, folder, parked = Parked.new,
+        registry = ResumeFlags.default_registry)
         @name = name
         @session = session
         @folder = folder
         @parked = parked
-        @registry = registry || ResumeFlags.default_registry
+        @registry = registry
       end
 
       def call
@@ -65,7 +66,7 @@ module Dude
         folder = File.expand_path(@folder)
         check_transcript
         JobId.launch(
-          '--bg', '--resume', @session,
+          '--bg', '--name', @name, '--resume', @session,
           *ResumeFlags.settings(@name, @registry), chdir: folder
         )
       end
