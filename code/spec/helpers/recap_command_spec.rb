@@ -9,6 +9,11 @@ describe Dude::Helpers::RecapCommand do
 
   let(:sut) { described_class.new }
 
+  it 'prints the usage line and exits 1 for a stray word' do
+    expect { sut.line('donny') }
+      .to raise_error(SystemExit, 'dude recap  # Give a session its local')
+  end
+
   def with_home(files, &block)
     Dir.mktmpdir { |home| stage(home, files, &block) }
   end

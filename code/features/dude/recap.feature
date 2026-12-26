@@ -15,3 +15,14 @@ Feature: Local after a compaction
   Scenario: Before a compaction
     * > dude local
       | The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path. |
+
+  Scenario Outline: A word after recap gives its usage, for <word>
+    * > dude recap <word>
+      """
+      dude recap  # Give a session its local
+      """
+
+    Examples:
+      | word  |
+      | donny |
+      | nope  |

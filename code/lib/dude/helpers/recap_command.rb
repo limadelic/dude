@@ -2,6 +2,7 @@ require 'thor'
 require 'json'
 require_relative '../local/line'
 require_relative '../local/guard'
+require_relative '../sentence_help'
 
 module Dude
   module Helpers
@@ -9,7 +10,9 @@ module Dude
       default_task :line
 
       desc "line", "Print the local file of this session"
-      def line
+      def line(*words)
+        return abort(SentenceHelp.line('recap')) if words.any?
+
         RecapCommand.recap(STDIN.read)
       rescue StandardError then nil
       end
