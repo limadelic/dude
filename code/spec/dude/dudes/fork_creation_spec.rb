@@ -6,54 +6,52 @@ describe Dude::Dudes::ForkCreation do
 
   let(:dude) { Object.new }
   let(:dom) { 'fig' }
-  let(:sut) { described_class.new(dude, 'kit', registry) }
   let(:registry) { Object.new }
-  let(:fresh_registry) { Object.new }
-  let(:fork_start) { ['otter ⑂ kit', '/fixture/fig', dude, fresh_registry] }
+  let(:sut) { described_class.new(dude, 'kit', registry) }
   let(:order) do
-    [[:add], [:local], [:registry], [:start], [:add, 'k9'], [:sort]]
+    [[:add], [:local], [:start], [:add, 'k9'], [:wait], [:sort]]
+  end
+  let(:undo) { [[:drop], [:drop_local], [:drop_session]] }
+  let(:failed_start) { [[:add], [:local], [:start], *undo] }
+  let(:failed_wait) do
+    [[:add], [:local], [:start], [:add, 'k9'], [:wait], *undo]
   end
   let(:made) { "made: otter ⑂ kit\n" }
   let(:no_room) { "failed: otter ⑂ kit: no room\n" }
   let(:no_transcript) { "failed: otter ⑂ kit: no transcript for otter ⑂ kit\n" }
-  let(:no_own) { "failed: otter ⑂ kit: otter ⑂ kit got no own session\n" }
   let(:interrupted) { "failed: interrupted\n" }
   let(:row) { Object.new }
-  let(:start) { Object.new }
-  let(:waiter) { Object.new }
-  let(:jobs) { Object.new }
-  let(:sorter) { Object.new }
   let(:local) { Object.new }
-  let(:transcript) { true }
+  let(:session) { Object.new }
+  let(:sorter) { Object.new }
   let(:calls) { [] }
 
   before do
     stub(dude).name { 'otter' }
     stub(dude).id { 'o1' }
     stub(dude).dom { dom }
+  end
+
+  before do
     stub(Dude::Dudes::ForkRow).new('otter ⑂ kit', dude, 'kit') { row }
     stub(row).add { |*args| calls << [:add, *args] }
     stub(row).drop { calls << [:drop] }
-    stub(Dude::Dudes::ResumeFlags).default_registry do
-      calls << [:registry]
-      fresh_registry
-    end
-    stub(Dude::Dudes::FreshJobs).ids { ['job0'] }
-    stub(Dude::Dudes::FreshJobs).new('otter ⑂ kit', ['job0']) { jobs }
-    stub(jobs).drop { calls << [:jobs] }
-    stub(Dude::Dudes::StartFolder).of('otter', dom, registry) do
-      '/fixture/fig'
-    end
     stub(Dude::Dudes::ForkLocal).new('otter ⑂ kit') { local }
     stub(local).make { calls << [:local] }
     stub(local).drop { calls << [:drop_local] }
-    stub(Dude::Dudes::ForkStart).new(*fork_start) { start }
-    stub(start).call do
+  end
+
+  before do
+    stub(Dude::Dudes::ForkSession).new('otter ⑂ kit', dude, registry) { session }
+    stub(session).start do
       calls << [:start]
       'k9'
     end
-    stub(Dude::Dudes::TranscriptWait).new('k9') { waiter }
-    stub(waiter).call { transcript }
+    stub(session).wait { |_id| calls << [:wait] }
+    stub(session).drop { calls << [:drop_session] }
+  end
+
+  before do
     stub(Dude::Dudes::Paint).job_of('o1') { nil }
     stub(Dude::Dom::Sort).new(dom) { sorter }
     stub(sorter).call { calls << [:sort] }
@@ -67,14 +65,13 @@ describe Dude::Dudes::ForkCreation do
       expect { sut.call }.to output(made).to_stdout
     end
 
-    it 'adds the first row, reads the registry, then starts the fork' do
+    it 'adds the row, makes the local, starts, then waits and sorts' do
       expect { sut.call }.to output(made).to_stdout
       expect(calls).to eq(order)
     end
 
-    it 'sorts the fork in the dom of its parent' do
+    it 'returns true when the fork is made' do
       expect { expect(sut.call).to be true }.not_to output.to_stderr
-      expect(calls).to include([:sort])
     end
 
     context 'when the parent has a color' do
@@ -102,43 +99,47 @@ describe Dude::Dudes::ForkCreation do
 
     context 'when the start fails' do
       before do
-        stub(start).call { raise Dude::Dudes::Claude::Failed, 'no room' }
+        stub(session).start do
+          calls << [:start]
+          raise Dude::Dudes::Claude::Failed, 'no room'
+        end
       end
 
       it 'prints the failed line to stderr and returns false' do
         expect { expect(sut.call).to be false }.to output(no_room).to_stderr
       end
 
-      it 'drops the row and the job' do
+      it 'undoes the row, the local and the session' do
         expect { sut.call }.to output(no_room).to_stderr
-        expect(calls - order).to eq([[:drop], [:drop_local], [:jobs]])
+        expect(calls).to eq(failed_start)
       end
     end
 
-    context 'when the transcript does not come in time' do
-      let(:transcript) { false }
+    context 'when the wait fails' do
+      before do
+        stub(session).wait do |_id|
+          calls << [:wait]
+          raise Dude::Dudes::Claude::Failed, 'no transcript for otter ⑂ kit'
+        end
+      end
 
-      it 'drops the row and the job' do
+      it 'prints the failed line and undoes everything' do
         expect { sut.call }.to output(no_transcript).to_stderr
-        expect(calls - order).to eq([[:drop], [:drop_local], [:jobs]])
-      end
-    end
-
-    context 'when the session is the one of the parent' do
-      before { stub(start).call { 'o1' } }
-
-      it 'drops the row and the job' do
-        expect { sut.call }.to output(no_own).to_stderr
-        expect(calls - order).to eq([[:drop], [:drop_local], [:jobs]])
+        expect(calls).to eq(failed_wait)
       end
     end
 
     context 'when claude is not on the path' do
-      before { stub(start).call { raise Dude::Dudes::Claude::Missing } }
+      before do
+        stub(session).start do
+          calls << [:start]
+          raise Dude::Dudes::Claude::Missing
+        end
+      end
 
-      it 'drops the row and the job, then raises again' do
+      it 'undoes everything, then raises again' do
         expect { sut.call }.to raise_error(Dude::Dudes::Claude::Missing)
-        expect(calls - order).to eq([[:drop], [:drop_local], [:jobs]])
+        expect(calls).to eq(failed_start)
       end
     end
 
@@ -150,7 +151,12 @@ describe Dude::Dudes::ForkCreation do
         error
       end
 
-      before { stub(start).call { raise Interrupt } }
+      before do
+        stub(session).start do
+          calls << [:start]
+          raise Interrupt
+        end
+      end
 
       it 'prints that it was interrupted' do
         expect { exit_error }.to output(interrupted).to_stderr
@@ -161,9 +167,9 @@ describe Dude::Dudes::ForkCreation do
           .to output(interrupted).to_stderr.and output('').to_stdout
       end
 
-      it 'drops the row and the job' do
+      it 'undoes everything' do
         expect { sut.call }.to raise_error(SystemExit)
-        expect(calls - order).to eq([[:drop], [:drop_local], [:jobs]])
+        expect(calls).to eq(failed_start)
       end
     end
   end

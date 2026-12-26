@@ -1,0 +1,47 @@
+require_relative 'claude'
+require_relative 'fork_start'
+require_relative 'fresh_jobs'
+require_relative 'resume_flags'
+require_relative 'start_folder'
+require_relative 'transcript_wait'
+
+module Dude
+  module Dudes
+    class ForkSession
+      def initialize(name, dude, registry)
+        @name = name
+        @dude = dude
+        @registry = registry
+        @jobs = FreshJobs.new(name, FreshJobs.ids)
+      end
+
+      def start
+        registry = ResumeFlags.default_registry
+        id = ForkStart.new(@name, folder, @dude, registry).call
+        fail_same if id == @dude.id
+        id
+      end
+
+      def wait(id)
+        return if TranscriptWait.new(id).call
+
+        raise Claude::Failed, "no transcript for #{@name}"
+      end
+
+      def drop = @jobs.drop
+
+      private
+
+      def folder
+        home = StartFolder.of(@dude.name, @dude.dom, @registry)
+        raise Claude::Failed, 'no folder' unless home
+
+        File.expand_path(home)
+      end
+
+      def fail_same
+        raise Claude::Failed, "#{@name} got no own session"
+      end
+    end
+  end
+end
