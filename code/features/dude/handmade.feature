@@ -1,18 +1,23 @@
-@roster:handmade
-Feature: The default dude, made by hand
+@roster:nodomlive
+Feature: A session made by hand is a dude too
 
-  Scenario: Off with no name stops the default dude
-    * > dude off
-      | off: dude |
-    * > dude dude.code on
-      | dude.code is on already |
+  Scenario: Rm takes out a session made by hand
+    * > dude wren rm
+      """
+      removed: wren
+      """
+    * > dude ls
+      """
+        ~wren
+      """
 
-  Scenario: On with no name starts the default dude
-    * > dude off
-      | off: dude |
-    * > dude dude.code off
-      | off: dude.code |
-    * > dude on
-      | on: dude |
-    * > dude dude.code off
-      | dude.code is off already |
+  Scenario: -rm brings back a session made by hand
+    * > dude wren rm
+    * > dude wren -rm
+      """
+      back: wren
+      """
+    * > dude ls
+      """
+        wren
+      """
