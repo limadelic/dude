@@ -101,6 +101,13 @@ Feature: Minion denies the main session of a dude legwork
       | case         |
       | a fork of it |
 
+  @roster:stops @hook:bash_of_dude
+  Scenario: The name with @ can come after minion
+    * > dude minion @dude
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      """
+
   @roster:stops @hook:another_dude
   Scenario: The name can come before minion
     * > dude dune.sage minion

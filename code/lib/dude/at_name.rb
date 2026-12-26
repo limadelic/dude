@@ -71,7 +71,7 @@ module Dude
     end
 
     def command_word?(word)
-      @commands.any? { |name| name.split.first == word }
+      word == 'minion' || @commands.any? { |name| name.split.first == word }
     end
 
     def at?(word)

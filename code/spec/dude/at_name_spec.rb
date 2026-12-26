@@ -13,4 +13,19 @@ describe Dude::AtName do
       end
     end
   end
+
+  it 'takes minion with @ as minion of the dude' do
+    expect(described_class.new(%w[minion @dune.sage], %w[yolo]).head)
+      .to eq(%w[minion dune.sage])
+  end
+
+  it 'keeps off with @ as it was' do
+    expect(described_class.new(%w[off @dune.sage], %w[yolo]).head)
+      .to eq(%w[off @dune.sage])
+  end
+
+  it 'keeps mv with @ as it was' do
+    expect(described_class.new(%w[mv @dune.sage], %w[yolo]).head)
+      .to eq(%w[mv @dune.sage])
+  end
 end
