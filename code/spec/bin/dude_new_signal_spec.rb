@@ -85,6 +85,14 @@ describe 'dude new ended by a signal' do
   def finish(reader, pid)
     text = Timeout.timeout(5) { drain(reader) }
     [text, wait_for(pid)]
+  ensure
+    kill_group(pid)
+  end
+
+  def kill_group(pid)
+    Process.kill('KILL', -pid)
+  rescue Errno::ESRCH, Errno::EPERM
+    nil
   end
 
   def wait_for(pid)
@@ -113,7 +121,11 @@ describe 'dude new ended by a signal' do
 
   def calls_text = File.exist?(calls) ? File.read(calls) : ''
 
-  def homes = Dir.glob(File.join([home, folder], '**', '*walter*'))
+  def homes
+    [home, folder].flat_map do |root|
+      Dir.glob(File.join(root, '**', '*walter*'), File::FNM_DOTMATCH)
+    end
+  end
 
   def again
     out, = Open3.capture2e(env, *command, chdir: folder)
