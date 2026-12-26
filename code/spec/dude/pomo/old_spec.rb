@@ -6,68 +6,98 @@ describe Dude::Pomo::Old do
 
   let(:state) { Object.new }
   let(:sut) { described_class.new(state: state) }
+  let(:pid) { 123 }
   let(:ps) { ['ps', '-p', '123', '-o', 'pgid=,command='] }
+  let(:ps_out) { "123 dude pomo timer\n" }
 
-  before { stub(state).locked_pid { 123 } }
-
-  it 'terms the group of a timer that leads its own group' do
-    stub(Dude::Child).capture2(*ps) { ["123 dude pomo timer\n", nil] }
-    mock(Process).kill('TERM', -123)
-    sut.stop
+  before do
+    stub(state).locked_pid { pid }
+    stub(Dude::Child).capture2(*ps) { [ps_out, nil] }
   end
 
-  it 'terms only the pid of a timer in another group' do
-    stub(Dude::Child).capture2(*ps) { ["456 dude pomo timer\n", nil] }
-    mock(Process).kill('TERM', 123)
-    sut.stop
+  context 'with a timer that leads its own group' do
+    it 'terms the group' do
+      mock(Process).kill('TERM', -123)
+      sut.stop
+    end
   end
 
-  it 'terms only the pid when the pid is in our own group' do
-    stub(Dude::Child).capture2(*ps) { ["123 dude pomo timer\n", nil] }
-    stub(Process).getpgrp { 123 }
-    mock(Process).kill('TERM', 123)
-    sut.stop
+  context 'with a timer in another group' do
+    let(:ps_out) { "456 dude pomo timer\n" }
+
+    it 'terms only the pid' do
+      mock(Process).kill('TERM', 123)
+      sut.stop
+    end
   end
 
-  it 'terms a timer.sh the same way' do
-    stub(Dude::Child).capture2(*ps) { ["456 sh timer.sh\n", nil] }
-    mock(Process).kill('TERM', 123)
-    sut.stop
+  context 'with a timer in our own group' do
+    before { stub(Process).getpgrp { 123 } }
+
+    it 'terms only the pid' do
+      mock(Process).kill('TERM', 123)
+      sut.stop
+    end
   end
 
-  it 'sends nothing when the pid is dead' do
-    stub(Dude::Child).capture2(*ps) { ['', nil] }
-    dont_allow(Process).kill
-    sut.stop
+  context 'with a timer.sh' do
+    let(:ps_out) { "456 sh timer.sh\n" }
+
+    it 'terms the pid the same way' do
+      mock(Process).kill('TERM', 123)
+      sut.stop
+    end
   end
 
-  it 'sends nothing when the pid is another program' do
-    stub(Dude::Child).capture2(*ps) { ["123 sleep 600\n", nil] }
-    dont_allow(Process).kill
-    sut.stop
+  context 'with a dead pid' do
+    let(:ps_out) { '' }
+
+    it 'sends nothing' do
+      dont_allow(Process).kill
+      sut.stop
+    end
   end
 
-  it 'sends nothing when the lock holds no pid' do
-    stub(state).locked_pid { nil }
-    dont_allow(Process).kill
-    sut.stop
+  context 'with another program on the pid' do
+    let(:ps_out) { "123 sleep 600\n" }
+
+    it 'sends nothing' do
+      dont_allow(Process).kill
+      sut.stop
+    end
   end
 
-  it 'sends nothing when the lock holds pid 1' do
-    stub(state).locked_pid { 1 }
-    dont_allow(Process).kill
-    sut.stop
+  context 'with no pid in the lock' do
+    let(:pid) { nil }
+
+    it 'sends nothing' do
+      dont_allow(Process).kill
+      sut.stop
+    end
   end
 
-  it 'sends nothing when the lock holds a negative number' do
-    stub(state).locked_pid { -5 }
-    dont_allow(Process).kill
-    sut.stop
+  context 'with pid 1 in the lock' do
+    let(:pid) { 1 }
+
+    it 'sends nothing' do
+      dont_allow(Process).kill
+      sut.stop
+    end
   end
 
-  it 'takes no error when the pid ends before the signal' do
-    stub(Dude::Child).capture2(*ps) { ["123 dude pomo timer\n", nil] }
-    mock(Process).kill('TERM', -123) { raise Errno::ESRCH }
-    expect { sut.stop }.not_to raise_error
+  context 'with a negative number in the lock' do
+    let(:pid) { -5 }
+
+    it 'sends nothing' do
+      dont_allow(Process).kill
+      sut.stop
+    end
+  end
+
+  context 'when the pid ends before the signal' do
+    it 'takes no error' do
+      mock(Process).kill('TERM', -123) { raise Errno::ESRCH }
+      expect { sut.stop }.not_to raise_error
+    end
   end
 end
