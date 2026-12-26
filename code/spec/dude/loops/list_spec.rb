@@ -146,6 +146,39 @@ describe Dude::Loops::List do
     end
   end
 
+  describe 'a terminal with wide characters' do
+    let(:picked) { [['nag', 'Every 10 minutes', prompt, '146042a8', session]] }
+
+    before do
+      stub($stdout).tty? { true }
+      stub(Thor::Shell::Terminal).terminal_width { 30 }
+    end
+
+    context 'with a prompt of emojis' do
+      let(:prompt) { '🐇' * 30 }
+
+      it 'cuts it to the emojis that fit, two columns each' do
+        expect(sut.call(picked)).to eq(["1  nag  Every 10 minutes  #{'🐇' * 2}"])
+      end
+    end
+
+    context 'with a wide character that would be half out' do
+      let(:prompt) { 'abc界' }
+
+      it 'leaves the character out' do
+        expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  abc'])
+      end
+    end
+
+    context 'with a wide character that fits exactly' do
+      let(:prompt) { 'ab界' }
+
+      it 'keeps the character' do
+        expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ab界'])
+      end
+    end
+  end
+
   describe 'carry only' do
     before do
       job

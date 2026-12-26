@@ -8,6 +8,11 @@ require_relative 'schedule'
 module Dude
   module Loops
     class List
+      WIDE = Regexp.union(
+        /\p{Emoji_Presentation}/, /\p{Han}/, /\p{Hangul}/,
+        /\p{Hiragana}/, /\p{Katakana}/
+      )
+
       def call(picked = rows)
         table(picked)
       end
@@ -92,7 +97,15 @@ module Dude
 
       def fit(line)
         wide = width
-        wide ? line[0, wide] : line
+        wide ? cut(line, wide) : line
+      end
+
+      def cut(line, wide)
+        used = 0
+        kept = line.each_char.take_while do |char|
+          (used += char.match?(WIDE) ? 2 : 1) <= wide
+        end
+        kept.join
       end
 
       def width
