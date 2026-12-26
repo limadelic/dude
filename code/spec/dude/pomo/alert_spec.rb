@@ -1,17 +1,19 @@
 require_relative '../../spec_helper'
 require 'dude/pomo/alert'
-require 'dude/pomo/phase'
 
 describe Dude::Pomo::Alert do
   include RR::DSL
 
   let(:calls) { [] }
   let(:shown) { [] }
-  let(:work) { Dude::Pomo::Phase.first }
-  let(:brk) { Dude::Pomo::Phase.named('break') }
-  let(:long) { Dude::Pomo::Phase.named('long break') }
+  let(:work) { Object.new }
+  let(:brk) { Object.new }
+  let(:long) { Object.new }
 
   before do
+    stub(work).label { 'work' }
+    stub(brk).label { 'break' }
+    stub(long).label { 'long break' }
     stub(Dude::Child).capture2 do |*argv|
       calls << argv.first
       shown << argv.last
