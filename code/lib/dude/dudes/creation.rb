@@ -1,6 +1,5 @@
-require_relative '../name'
 require_relative 'home'
-require_relative 'name_taken'
+require_relative 'choice'
 require_relative 'aside'
 require_relative 'paint'
 require_relative 'roster'
@@ -23,9 +22,9 @@ module Dude
       end
 
       def call
-        @name ||= free_name
-        return failed("#{other_case} is there already") if other_case
-        return failed("#{@name} is there already") if taken?(@name)
+        @name ||= choice.free
+        clear_twin
+        return failed("#{@name} is there already") if choice.taken?(@name)
 
         Aside.new(@name, @registry).call if removed?(@name)
         attempt { make }
@@ -33,22 +32,15 @@ module Dude
 
       private
 
-      def free_name
-        return Name::DEFAULT unless taken?(Name::DEFAULT)
+      def clear_twin
+        other = choice.twin(@name)
+        return unless other
+        return failed("#{other} is there already") if choice.taken?(other)
 
-        (1..).lazy
-          .map { |n| "#{Name::DEFAULT}#{n}" }
-          .find { |name| !taken?(name) }
+        Aside.new(other, @registry).call
       end
 
-      def taken?(n)
-        return Aside.taken?(n, @registry, rows, home_of(n)) if removed?(n)
-
-        NameTaken.new(n, @registry, rows).call ||
-          File.exist?(home_of(n).path)
-      end
-
-      def other_case = NameTaken.new(@name, @registry, rows).stored
+      def choice = @choice ||= Choice.new(@registry, live, @dom, folder)
 
       def removed?(name) = @registry.removed.include?(name)
 
@@ -57,8 +49,6 @@ module Dude
       rescue StandardError, Interrupt => e
         quit(e)
       end
-
-      def rows = @rows ||= live
 
       def live = Loops::Agents.new.rows('--all')
 
@@ -141,9 +131,7 @@ module Dude
 
       def dom_of_row = @dom ? { 'dom' => @dom['name'] } : {}
 
-      def home = @home ||= home_of(@name)
-
-      def home_of(name) = Home.new(folder, @dom&.dig('name'), name)
+      def home = @home ||= Home.new(folder, @dom&.dig('name'), @name)
 
       def folder = @dom ? @dom['path'] : Homes.start(Dir.pwd)
 

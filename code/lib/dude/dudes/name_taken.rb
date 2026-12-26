@@ -30,7 +30,7 @@ module Dude
           @parked.read.keys
       end
 
-      def live_names = @live.map { |row| row['name'] }
+      def live_names = @live.filter_map { |row| row['name'] }
     end
   end
 end

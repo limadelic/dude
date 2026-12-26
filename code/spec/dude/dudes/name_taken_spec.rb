@@ -63,6 +63,14 @@ describe Dude::Dudes::NameTaken do
       end
     end
 
+    context 'when a live row has no name' do
+      let(:live) { [{ 'id' => 'h1', 'name' => nil, 'sessionId' => 'h1' }] }
+
+      it 'is false' do
+        expect(sut.call).to be(false)
+      end
+    end
+
     context 'when only another case of the name is in the roster' do
       let(:name) { 'WREN' }
       let(:roster) { { 'wren' => { 'id' => 'w1' } } }
@@ -89,6 +97,15 @@ describe Dude::Dudes::NameTaken do
 
       it 'is the stored name' do
         expect(sut.stored).to eq('wren')
+      end
+    end
+
+    context 'when a live row has no name' do
+      let(:name) { 'Wren' }
+      let(:live) { [{ 'id' => 'h1', 'name' => nil, 'sessionId' => 'h1' }] }
+
+      it 'is nil' do
+        expect(sut.stored).to be_nil
       end
     end
 
