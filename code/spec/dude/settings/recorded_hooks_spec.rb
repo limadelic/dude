@@ -9,6 +9,7 @@ describe Dude::Settings::RecordedHooks do
   let(:mine) { { 'event' => 'PreCompact', 'command' => '/x/dude recap' } }
   let(:recap_entry) { { 'type' => 'command', 'command' => '/x/dude recap' } }
   let(:theirs_entry) { { 'type' => 'command', 'command' => '~/mine.sh' } }
+  let(:c_entry) { { 'type' => 'command', 'command' => 'c' } }
   let(:recap) { { 'hooks' => [recap_entry] } }
   let(:theirs) { { 'hooks' => [theirs_entry] } }
   let(:hooks) { { 'PreCompact' => [recap], 'Stop' => [theirs] } }
@@ -24,11 +25,17 @@ describe Dude::Settings::RecordedHooks do
     end
   end
 
-  context 'with a recorded line as the only hook' do
-    let(:data) { { 'hooks' => { 'PreCompact' => [recap] } } }
+  context 'with a recorded line as the only hook and other keys around it' do
+    let(:data) do
+      {
+        'theme' => 'dark',
+        'hooks' => { 'PreCompact' => [recap] },
+        'model' => 'opus'
+      }
+    end
 
-    it 'takes out the hooks key when it gets empty' do
-      expect(sut.strip(data)).to eq({})
+    it 'takes out the hooks key and keeps the other keys' do
+      expect(sut.strip(data)).to eq({ 'theme' => 'dark', 'model' => 'opus' })
     end
   end
 
@@ -60,7 +67,7 @@ describe Dude::Settings::RecordedHooks do
     let(:auto) do
       {
         'matcher' => 'auto',
-        'hooks' => [{ 'type' => 'command', 'command' => 'c' }]
+        'hooks' => [c_entry]
       }
     end
     let(:data) { { 'hooks' => { 'PreCompact' => [auto] } } }
@@ -70,13 +77,13 @@ describe Dude::Settings::RecordedHooks do
     end
   end
 
-  context 'with a line of another matcher' do
+  context 'with a recorded line that has no matcher and a group that has one' do
     let(:plain_line) { { 'event' => 'PreCompact', 'command' => 'c' } }
     let(:lines) { [plain_line] }
     let(:manual) do
       {
         'matcher' => 'manual',
-        'hooks' => [{ 'type' => 'command', 'command' => 'c' }]
+        'hooks' => [c_entry]
       }
     end
     let(:data) { { 'hooks' => { 'PreCompact' => [manual] } } }
@@ -121,6 +128,12 @@ describe Dude::Settings::RecordedHooks do
     it_behaves_like 'no change'
   end
 
+  context 'with an event that is not a list' do
+    let(:data) { { 'hooks' => { 'PreCompact' => 'none' } } }
+
+    it_behaves_like 'no change'
+  end
+
   context 'with a group that has no list of hooks' do
     let(:group) { { 'matcher' => 'Read', 'hooks' => nil } }
     let(:data) { { 'hooks' => { 'PreCompact' => [group] } } }
@@ -129,9 +142,7 @@ describe Dude::Settings::RecordedHooks do
   end
 
   context 'with an entry that has a key dude did not write' do
-    let(:entry) do
-      { 'type' => 'command', 'command' => '/x/dude recap', 'timeout' => 5 }
-    end
+    let(:entry) { recap_entry.merge('timeout' => 5) }
     let(:data) { { 'hooks' => { 'PreCompact' => [{ 'hooks' => [entry] }] } } }
 
     it_behaves_like 'no change'
