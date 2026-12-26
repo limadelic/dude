@@ -29,18 +29,20 @@ describe Dude::Nags::Remove do
   describe 'rm 1' do
     it 'sets the job to done and idle with no detail' do
       sut.call([1])
-      expect(JSON.parse(written[path])).to include(
-        'state' => 'done',
-        'tempo' => 'idle', 'detail' => ''
-      )
+      expect(JSON.parse(written[path]))
+        .to include(
+          'state' => 'done',
+          'tempo' => 'idle', 'detail' => ''
+        )
     end
 
     it 'keeps the other keys' do
       sut.call([1])
-      expect(JSON.parse(written[path])).to include(
-        'sessionId' => 'a1b2c3d4-x',
-        'name' => 'sonos'
-      )
+      expect(JSON.parse(written[path]))
+        .to include(
+          'sessionId' => 'a1b2c3d4-x',
+          'name' => 'sonos'
+        )
     end
   end
 

@@ -92,9 +92,10 @@ describe Dude::Nags::List do
     end
 
     it 'is listed with the prompt and the needs text' do
-      expect(sut.call).to eq(
-        ['1  nag ⑂ plum  1h  permission prompt: approve Bash: ls']
-      )
+      expect(sut.call)
+        .to eq(
+          ['1  nag ⑂ plum  1h  permission prompt: approve Bash: ls']
+        )
     end
   end
 
@@ -164,9 +165,10 @@ describe Dude::Nags::List do
       end
 
       it 'prints the attach line' do
-        expect { sut.clear(picked, [1]) }.to output(
-          "nags: 1 waits on a prompt, attach to answer\n"
-        ).to_stdout
+        expect { sut.clear(picked, [1]) }
+          .to output(
+            "nags: 1 waits on a prompt, attach to answer\n"
+          ).to_stdout
       end
     end
 
