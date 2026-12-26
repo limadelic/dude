@@ -169,8 +169,8 @@ describe 'dude new ended by a signal' do
     end
   end
 
-  describe 'ended as the guide ends it' do
-    def end_like_guide
+  describe 'ended by a hangup' do
+    def end_by_hangup
       reader, writer, pid = start
       screen_until(reader, 'Trust this folder?')
       [reader, writer].each(&:close)
@@ -185,7 +185,7 @@ describe 'dude new ended by a signal' do
       raise
     end
 
-    before { end_like_guide }
+    before { end_by_hangup }
 
     it 'ends in under 2 seconds with no roster row and no home' do
       expect(roster_text).not_to include('walter')

@@ -10,7 +10,7 @@ RSpec.describe ScreenText do
   let(:sut) do
     Class.new do
       include ScreenText
-      attr_accessor :home, :bin, :guide, :session_id
+      attr_accessor :home, :bin, :session_id
 
       def command_env = super.merge('ZDOTDIR' => @home)
       def tag_pomo_env = {}
@@ -37,42 +37,11 @@ RSpec.describe ScreenText do
     expect(File.exist?(marker)).to be false
   end
 
-  it 'guards only the own folder of a scenario that is not guide' do
+  it 'guards only the own folder' do
     expect(sut.openers).to eq([Spec::PathGuard.dir])
   end
 
-  it 'checks only the openers of a scenario that is not guide' do
+  it 'checks only the openers' do
     expect(sut.guarded).to eq(Spec::OpenCheck::NAMES)
-  end
-
-  it 'guards the own folder and the made-up bin of a guide scenario' do
-    sut.guide = true
-    expect(sut.openers).to eq([Spec::PathGuard.dir, bin])
-  end
-
-  it 'raises for a wrong open in a guide scenario' do
-    sut.guide = true
-    stand_in(wrong, 'open')
-    stand_in(bin, 'open', 'xdg-open', 'claude', 'security')
-    first_in_path(wrong, bin)
-    expect { sut.capture('touch', marker) }.to raise_error(/zsh runs open from/)
-  end
-
-  it 'raises for a wrong claude in a guide scenario' do
-    sut.guide = true
-    stand_in(wrong, 'claude')
-    stand_in(bin, 'open', 'xdg-open', 'claude', 'security')
-    first_in_path(wrong, bin)
-    expect { sut.capture('touch', marker) }
-      .to raise_error(/zsh runs claude from/)
-  end
-
-  it 'raises for a wrong security in a guide scenario' do
-    sut.guide = true
-    stand_in(wrong, 'security')
-    stand_in(bin, 'open', 'xdg-open', 'claude', 'security')
-    first_in_path(wrong, bin)
-    expect { sut.capture('touch', marker) }
-      .to raise_error(/zsh runs security from/)
   end
 end

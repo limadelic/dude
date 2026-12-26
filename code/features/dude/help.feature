@@ -9,7 +9,6 @@ Feature: Help shows the commands and the words of a sentence
         dude doms                  # List doms: emoji, name, row count
         dude don                   # Show the don of a dom
         dude global [SECTION]      # Print the global CLAUDE.md or one section of it
-        dude guide                 # Open The Dude's Guide with a live prompt
         dude help [COMMAND]        # Describe available commands or one specific command
         dude hooks [on|off]        # Put the dude hooks in or out of settings.json
         dude local [SECTION]       # Print the local of this session or one section of it

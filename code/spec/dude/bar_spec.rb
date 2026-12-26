@@ -597,12 +597,12 @@ describe Dude::BarShow do
     end
   end
 
-  context 'under DUDE_GUIDE with a saved bar' do
+  context 'under DUDE_NO_KEYCHAIN with a saved bar' do
     around do |example|
-      ENV['DUDE_GUIDE'] = '1'
+      ENV['DUDE_NO_KEYCHAIN'] = '1'
       example.run
     ensure
-      ENV.delete('DUDE_GUIDE')
+      ENV.delete('DUDE_NO_KEYCHAIN')
     end
 
     before { dont_allow(Dude::StatusLine::AnthropicToken).fetch }
