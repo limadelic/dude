@@ -12,6 +12,26 @@ require 'tmpdir'
 module DudeGrammar
   FIXTURES = File.expand_path('../fixtures', __dir__)
   ROOT = File.expand_path('../..', __dir__)
+
+  GROUPS = %w[roster homes state hook bar off jobs pomo settings].freeze
+
+  def self.fixture(*places)
+    hits = places.flat_map { |place| Dir.glob("#{FIXTURES}/#{place}") }
+    raise "two fixtures: #{hits.join(', ')}" if hits.size > 1
+
+    hits.first
+  end
+
+  def self.roster_json(name, kind)
+    file = "#{name}.#{kind}.json"
+    fixture(file, "roster/*/#{file}")
+  end
+
+  def self.home(name)
+    old = GROUPS.include?(name) ? [] : [name]
+    fixture(*old, "homes/#{name}")
+  end
+
   ANSI = /\e\[[\d;]*m/
   ROSTER = /\A@roster:(.+)\z/
   CLAUDE = /\A@claude:(.+)\z/
@@ -33,10 +53,22 @@ module DudeGrammar
   end
 
   def copy_fixture(name)
-    dir = File.join(FIXTURES, name)
-    FileUtils.cp_r(File.join(dir, '.'), @home) if File.directory?(dir)
+    dir = DudeGrammar.home(name)
+    check_roster(name, dir)
+    FileUtils.cp_r(File.join(dir, '.'), @home) if dir && File.directory?(dir)
     home_roster
     write_transcripts(name)
+  end
+
+  def check_roster(name, dir)
+    return if dir || name == NO_ROSTER || json_roster?(name)
+
+    raise "no fixture for roster #{name}"
+  end
+
+  def json_roster?(name)
+    DudeGrammar.roster_json(name, 'agents') ||
+      DudeGrammar.roster_json(name, 'live')
   end
 
   def home_roster

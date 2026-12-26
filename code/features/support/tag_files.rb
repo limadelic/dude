@@ -6,7 +6,15 @@ module TagFiles
     'bar' => '.claude/dude/bar.json',
     'off' => '.claude/dude/off.json'
   }.freeze
-  KINDS = [*PLACES.keys, 'hook', 'jobs', 'pomo'].freeze
+  SPOTS = {
+    'settings' => %w[settings],
+    'bar' => %w[bar state],
+    'off' => %w[off state],
+    'hook' => %w[hook hook/*],
+    'pomo' => %w[pomo],
+    'jobs' => %w[jobs]
+  }.freeze
+  KINDS = SPOTS.keys.freeze
 
   def tag_kinds(scenario)
     pairs = scenario.tags.map do |tag|
@@ -43,10 +51,14 @@ module TagFiles
   end
 
   def read_fixture(kind, name, ext = '.json')
-    source = File.join(DudeGrammar::FIXTURES, kind, "#{name}#{ext}")
-    raise "no fixture file #{source}" unless File.exist?(source)
+    source = fixture_of(kind, "#{name}#{ext}")
+    raise "no fixture file #{kind}/#{name}#{ext}" unless source
 
     File.read(source)
+  end
+
+  def fixture_of(kind, file)
+    DudeGrammar.fixture(*SPOTS.fetch(kind).map { |dir| "#{dir}/#{file}" })
   end
 
   def fixture_text(text)
@@ -61,8 +73,8 @@ module TagFiles
   end
 
   def tag_jobs(name)
-    source = File.join(DudeGrammar::FIXTURES, 'jobs', name)
-    raise "no fixture folder #{source}" unless File.directory?(source)
+    source = fixture_of('jobs', name)
+    raise "no fixture folder jobs/#{name}" unless File.directory?(source.to_s)
 
     dest = File.join(@home, '.claude', 'jobs')
     FileUtils.mkdir_p(dest)

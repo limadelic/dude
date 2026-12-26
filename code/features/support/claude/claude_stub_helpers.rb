@@ -84,8 +84,8 @@ module ClaudeStubHelpers
   end
 
   def fixture_json(name, kind)
-    path = File.join(DudeGrammar::FIXTURES, "#{name}.#{kind}.json")
-    File.read(path) if File.exist?(path)
+    path = DudeGrammar.roster_json(name, kind)
+    File.read(path) if path
   end
 
   def claude_stub
