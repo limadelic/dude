@@ -4,12 +4,18 @@ require_relative '../../../../lib/dude/dudes/forks/creation'
 describe Dude::Dudes::Forks::Creation do
   include RR::DSL
 
-  let(:sut) { described_class.new(steps, undo, 'otter ⑂ kit') }
-  let(:steps) { Object.new }
+  let(:sut) { described_class.new('otter ⑂ kit', row, local, session, look) }
+  let(:row) { Object.new }
+  let(:local) { Object.new }
+  let(:session) { Object.new }
+  let(:look) { Object.new }
   let(:undo) { Object.new }
   let(:exited) { an_instance_of(SystemExit).and(having_attributes(status: 1)) }
 
-  before { stub(Dude::Dudes::Hush).run { |&work| work.call } }
+  before do
+    stub(Dude::Dudes::Hush).run { |&work| work.call }
+    stub(Dude::Dudes::Forks::Undo).new(row, local, session) { undo }
+  end
 
   context 'when the steps are done' do
     before do
@@ -17,11 +23,16 @@ describe Dude::Dudes::Forks::Creation do
         work.call
         nil
       end
-      mock(steps).call.ordered
+      mock(row).hold.ordered
+      mock(local).make.ordered
+      mock(session).start { 'k9' }.ordered
+      mock(row).seat('k9').ordered
+      mock(session).wait('k9').ordered
+      mock(look).call('k9').ordered
       mock($stdout).puts('made: otter ⑂ kit').ordered
     end
 
-    it 'prints the made line after the steps' do
+    it 'runs the steps in their order' do
       sut.call
     end
 
@@ -74,21 +85,18 @@ describe Dude::Dudes::Forks::Creation do
   describe '.of' do
     let(:dude) { Object.new }
     let(:registry) { Object.new }
-    let(:parts) { [Object.new, Object.new, Object.new] }
     let(:name) { 'otter ⑂ kit' }
-    let(:look) { Object.new }
 
     before do
       stub(dude).name { 'otter' }
-      stub(Dude::Dudes::Forks::Row).new(name, dude, 'kit') { parts[0] }
-      stub(Dude::Dudes::Forks::Local).new(name) { parts[1] }
-      stub(Dude::Dudes::Forks::Session).new(name, dude, registry) { parts[2] }
+      stub(Dude::Dudes::Forks::Row).new(name, dude, 'kit') { row }
+      stub(Dude::Dudes::Forks::Local).new(name) { local }
+      stub(Dude::Dudes::Forks::Session).new(name, dude, registry) { session }
       stub(Dude::Dudes::Forks::Look).new(dude) { look }
     end
 
-    it 'gives the parts and the look to the steps and the parts to the undo' do
-      mock(Dude::Dudes::Forks::Steps).new(look, *parts) { steps }
-      mock(Dude::Dudes::Forks::Undo).new(*parts) { undo }
+    it 'gives the parts and the look to new in their order' do
+      mock(described_class).new(name, row, local, session, look)
       described_class.of(dude, 'kit', registry)
     end
   end

@@ -3,7 +3,6 @@ require_relative 'local'
 require_relative 'look'
 require_relative 'row'
 require_relative 'session'
-require_relative 'steps'
 require_relative '../hush'
 require_relative 'undo'
 
@@ -13,30 +12,37 @@ module Dude
       class Creation
         def self.of(dude, suffix, registry)
           name = "#{dude.name} ⑂ #{suffix}"
-          parts = [
-            Row.new(name, dude, suffix),
-            Local.new(name),
-            Session.new(name, dude, registry)
-          ]
-          look = Look.new(dude)
-          new(Steps.new(look, *parts), Undo.new(*parts), name)
+          row = Row.new(name, dude, suffix)
+          local = Local.new(name)
+          session = Session.new(name, dude, registry)
+          new(name, row, local, session, Look.new(dude))
         end
 
-        def initialize(steps, undo, name)
-          @steps = steps
-          @undo = undo
+        def initialize(name, row, local, session, look)
           @name = name
+          @row = row
+          @local = local
+          @session = session
+          @look = look
         end
 
         def call
-          Hush.run { finish(@undo.call { make }) }
+          Hush.run { finish(Undo.new(@row, @local, @session).call { make }) }
         end
 
         private
 
         def make
-          @steps.call
+          @row.hold
+          @local.make
+          settle(@session.start)
           puts "made: #{@name}"
+        end
+
+        def settle(id)
+          @row.seat(id)
+          @session.wait(id)
+          @look.call(id)
         end
 
         def finish(error)
