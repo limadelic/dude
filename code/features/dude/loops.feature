@@ -66,6 +66,18 @@ Feature: Dude loops
       “please stop now” → sent to dune.sage
       """
 
+  Scenario: Words after loops go to a dude with a loop
+    * > dude reef.kelp loops please stop now
+      """
+      “please stop now” → sent to reef.kelp
+      """
+
+  Scenario: Words after loops skip a dude with no loop
+    * > dude reef.tide loops please stop now
+      """
+      0 dudes
+      """
+
   @roster:loopedmulti
   Scenario: Loops rm names a loop of many lines by its first line
     * > dude loops rm 1
