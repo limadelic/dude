@@ -1,5 +1,5 @@
 require_relative '../../../spec_helper'
-require 'dude/child'
+require 'dude/launch/child'
 require 'dude/status_line/spend/anthropic_token'
 require 'open3'
 
@@ -26,7 +26,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
       stub(File).exist?(creds_path) { false }
       failed = Object.new
       def failed.success?; false; end
-      stub(Dude::Child).capture3(*keychain) { ['', '', failed] }
+      stub(Dude::Launch::Child).capture3(*keychain) { ['', '', failed] }
 
       token = sut.fetch
 
@@ -38,7 +38,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
       stub(File).read(creds_path) { 'invalid json {{{' }
       failed = Object.new
       def failed.success?; false; end
-      stub(Dude::Child).capture3(*keychain) { ['', '', failed] }
+      stub(Dude::Launch::Child).capture3(*keychain) { ['', '', failed] }
 
       token = sut.fetch
 
@@ -51,7 +51,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
       stub(File).read(creds_path) { JSON.generate(creds) }
       failed = Object.new
       def failed.success?; false; end
-      stub(Dude::Child).capture3(*keychain) { ['', '', failed] }
+      stub(Dude::Launch::Child).capture3(*keychain) { ['', '', failed] }
 
       token = sut.fetch
 
@@ -61,7 +61,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
     it 'lets an Interrupt of the keychain read through' do
       stub(File).exist?(creds_path) { false }
       dont_allow(Open3).capture3
-      stub(Dude::Child).capture3(*keychain) { raise Interrupt }
+      stub(Dude::Launch::Child).capture3(*keychain) { raise Interrupt }
 
       expect { sut.fetch }.to raise_error(Interrupt)
     end

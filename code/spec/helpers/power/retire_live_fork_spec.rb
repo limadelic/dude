@@ -45,13 +45,13 @@ describe Dude::Helpers::Power::RetireCommand do
     stub(writer).remove
     stub(Dude::Dudes::Sleep::Seat).new { seat }
     stub(seat).call
-    stub(Dude::Child).capture2('claude', 'agents', '--all', '--json') do
+    stub(Dude::Launch::Child).capture2('claude', 'agents', '--all', '--json') do
       [JSON.generate(rows), '', ok]
     end
-    stub(Dude::Child).capture2('claude', 'agents', '--json') do
+    stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
       [JSON.generate(rows), '', ok]
     end
-    stub(Dude::Child).capture3 do |*args, **|
+    stub(Dude::Launch::Child).capture3 do |*args, **|
       claude << args.drop_while { |arg| arg.is_a?(Hash) }
       ['', '', ok]
     end

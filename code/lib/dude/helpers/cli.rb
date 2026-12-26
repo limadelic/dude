@@ -13,7 +13,7 @@ require_relative '../display/bar'
 require_relative '../hooks'
 require_relative '../bin'
 require_relative '../global'
-require_relative '../no_worktree'
+require_relative '../launch/no_worktree'
 require_relative '../local_file'
 require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
@@ -54,8 +54,8 @@ module Dude
       stop_on_unknown_option! :yolo
       def yolo(*args)
         abort Usage::TEXT if args.any?
-        require_relative '../yolo'
-        Dude::Yolo.new.run
+        require_relative '../launch/yolo'
+        Dude::Launch::Yolo.new.run
       end
 
       desc "version", "Print the version of dude"
@@ -81,7 +81,7 @@ module Dude
       def twins = Dude::Dudes::Lists::Twins.new.run
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
-      def no_worktree = Dude::NoWorktree.new.run
+      def no_worktree = Dude::Launch::NoWorktree.new.run
 
       desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand

@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/no_worktree'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/launch/no_worktree'
 
-describe Dude::NoWorktree do
+describe Dude::Launch::NoWorktree do
   include RR::DSL
 
   def run(text)

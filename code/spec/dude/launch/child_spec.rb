@@ -1,9 +1,9 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/child'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/launch/child'
 require 'open3'
 require 'tmpdir'
 
-describe Dude::Child do
+describe Dude::Launch::Child do
   include RR::DSL
 
   let(:sut) { described_class }

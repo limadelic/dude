@@ -2,7 +2,7 @@ require_relative 'claude/failed'
 require_relative 'claude/busy'
 require_relative 'claude/missing'
 require_relative 'claude/ask'
-require_relative '../child'
+require_relative '../launch/child'
 
 module Dude
   module Dudes
@@ -11,7 +11,7 @@ module Dude
 
       def self.run(*arguments, chdir: '.')
         check_folder(chdir)
-        out, err, status = Child.capture3(
+        out, err, status = Launch::Child.capture3(
           UNSET, 'claude', *arguments,
           chdir: chdir
         )

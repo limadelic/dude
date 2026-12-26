@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require 'dude/yolo_shell'
+require_relative '../../spec_helper'
+require 'dude/launch/yolo_shell'
 require 'tmpdir'
 
-describe Dude::YoloShell do
+describe Dude::Launch::YoloShell do
   let(:line) { 'claude --dangerously-skip-permissions -c "go on"' }
   let(:direct) { ['claude', '--dangerously-skip-permissions', '-c', 'go on'] }
 

@@ -19,7 +19,9 @@ describe Dude::Dudes::Claude do
   before do
     stub(Dir).exist? { true }
     stub(status).success? { ok }
-    stub(Dude::Child).capture3(unset, 'claude', *arguments, chdir: folder) do
+    stub(Dude::Launch::Child).capture3(
+      unset, 'claude', *arguments, chdir: folder
+    ) do
       [out, err, status]
     end
     stub(Dude::Dudes::Claude::Ask).terminal? { terminal }

@@ -61,13 +61,13 @@ describe Dude::Dudes::Start do
     stub(status).success? { ok }
     FileUtils.mkdir_p(File.dirname(state))
     File.write(state, state_text)
-    stub(Dude::Child).capture3(unset, *argv, chdir: folder) do
+    stub(Dude::Launch::Child).capture3(unset, *argv, chdir: folder) do
       [out, err, status]
     end
   end
 
   it 'runs claude in the folder with the arguments and no model' do
-    mock(Dude::Child).capture3(unset, *argv, chdir: folder) do
+    mock(Dude::Launch::Child).capture3(unset, *argv, chdir: folder) do
       [out, err, status]
     end
     sut.call

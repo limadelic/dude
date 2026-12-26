@@ -6,7 +6,7 @@ describe Dude::Loops::Agents do
 
   context 'when claude is not on the PATH' do
     before do
-      stub(Dude::Child).capture2('claude', 'agents', '--json') do
+      stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
         raise Errno::ENOENT, 'claude'
       end
     end
@@ -18,7 +18,9 @@ describe Dude::Loops::Agents do
   end
   context 'when claude prints text that is not a list' do
     before do
-      stub(Dude::Child).capture2('claude', 'agents', '--all', '--json') do
+      stub(Dude::Launch::Child).capture2(
+        'claude', 'agents', '--all', '--json'
+      ) do
         ["oops\nmore\n", nil]
       end
     end
@@ -31,7 +33,9 @@ describe Dude::Loops::Agents do
 
   context 'when claude prints nothing' do
     before do
-      stub(Dude::Child).capture2('claude', 'agents', '--all', '--json') do
+      stub(Dude::Launch::Child).capture2(
+        'claude', 'agents', '--all', '--json'
+      ) do
         ['', nil]
       end
     end
@@ -46,7 +50,7 @@ describe Dude::Loops::Agents do
     let(:out) { '[{"name":"wren","state":"blocked"},{"name":"tern","pid":7}]' }
 
     before do
-      stub(Dude::Child).capture2('claude', 'agents', '--json') { [out, nil] }
+      stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') { [out, nil] }
     end
 
     it 'leaves the row out of the live rows' do
@@ -54,7 +58,9 @@ describe Dude::Loops::Agents do
     end
 
     it 'keeps the row in the rows with --all' do
-      stub(Dude::Child).capture2('claude', 'agents', '--all', '--json') do
+      stub(Dude::Launch::Child).capture2(
+        'claude', 'agents', '--all', '--json'
+      ) do
         [out, nil]
       end
       expect(described_class.new.rows('--all').size).to eq(2)

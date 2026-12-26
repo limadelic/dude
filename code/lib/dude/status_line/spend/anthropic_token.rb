@@ -1,5 +1,5 @@
 require 'json'
-require_relative '../../child'
+require_relative '../../launch/child'
 
 module Dude
   module StatusLine
@@ -30,7 +30,7 @@ module Dude
         end
 
         def self.capture_keychain
-          Dude::Child.capture3(
+          Dude::Launch::Child.capture3(
             'security', 'find-generic-password',
             '-s', 'Claude Code-credentials',
             '-w'

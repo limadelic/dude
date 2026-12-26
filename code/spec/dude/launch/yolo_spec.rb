@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require 'dude/yolo'
+require_relative '../../spec_helper'
+require 'dude/launch/yolo'
 require 'tmpdir'
 
-describe Dude::Yolo do
+describe Dude::Launch::Yolo do
   include RR::DSL
 
   let(:sut) { described_class.new }

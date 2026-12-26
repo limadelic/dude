@@ -23,20 +23,26 @@ describe Dude::Dudes::Claude do
   before do
     stub(Dir).exist? { exists }
     stub(status).success? { ok }
-    stub(Dude::Child).capture3(unset, 'claude', *arguments, chdir: folder) do
+    stub(Dude::Launch::Child).capture3(
+      unset, 'claude', *arguments, chdir: folder
+    ) do
       [out, err, status]
     end
   end
 
   it 'runs claude with the arguments in the folder and no model' do
-    mock(Dude::Child).capture3(unset, 'claude', *arguments, chdir: folder) do
+    mock(Dude::Launch::Child).capture3(
+      unset, 'claude', *arguments, chdir: folder
+    ) do
       [out, err, status]
     end
     sut.run(*arguments, chdir: folder)
   end
 
   it 'runs claude in the current folder when none is given' do
-    mock(Dude::Child).capture3(unset, 'claude', *arguments, chdir: '.') do
+    mock(Dude::Launch::Child).capture3(
+      unset, 'claude', *arguments, chdir: '.'
+    ) do
       [out, err, status]
     end
     sut.run(*arguments)
@@ -59,7 +65,7 @@ describe Dude::Dudes::Claude do
     let(:exists) { false }
 
     it 'raises that the folder is gone and runs nothing' do
-      dont_allow(Dude::Child).capture3
+      dont_allow(Dude::Launch::Child).capture3
       expect { sut.run(*arguments, chdir: folder) }
         .to raise_error(sut::Failed, "no folder #{folder}")
     end
@@ -67,7 +73,9 @@ describe Dude::Dudes::Claude do
 
   context 'when claude is not on the PATH' do
     before do
-      stub(Dude::Child).capture3(unset, 'claude', *arguments, chdir: folder) do
+      stub(Dude::Launch::Child).capture3(
+        unset, 'claude', *arguments, chdir: folder
+      ) do
         raise Errno::ENOENT, 'claude'
       end
     end

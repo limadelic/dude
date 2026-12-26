@@ -28,17 +28,21 @@ describe Dude::Dudes::Sleep::Stop do
   let(:err) { '' }
 
   before do
-    stub(Dude::Child).capture2('claude', 'agents', '--json') do
+    stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
       [JSON.generate(live), '', status]
     end
-    stub(Dude::Child).capture3(unset, 'claude', 'stop', job, chdir: '.') do
+    stub(Dude::Launch::Child).capture3(
+      unset, 'claude', 'stop', job, chdir: '.'
+    ) do
       [out, err, status]
     end
     stub(status).success? { ok }
   end
 
   it 'stops the live session by its job id with no folder' do
-    mock(Dude::Child).capture3(unset, 'claude', 'stop', job, chdir: '.') do
+    mock(Dude::Launch::Child).capture3(
+      unset, 'claude', 'stop', job, chdir: '.'
+    ) do
       [out, err, status]
     end
     sut.call
@@ -48,7 +52,7 @@ describe Dude::Dudes::Sleep::Stop do
     let(:live) { [] }
 
     it 'does nothing' do
-      dont_allow(Dude::Child).capture3
+      dont_allow(Dude::Launch::Child).capture3
       sut.call
     end
   end
@@ -56,7 +60,9 @@ describe Dude::Dudes::Sleep::Stop do
   context 'when a block is given' do
     it 'yields once, just before it stops the session' do
       calls = []
-      stub(Dude::Child).capture3(unset, 'claude', 'stop', job, chdir: '.') do
+      stub(Dude::Launch::Child).capture3(
+        unset, 'claude', 'stop', job, chdir: '.'
+      ) do
         calls << :stop
         [out, err, status]
       end
@@ -68,7 +74,7 @@ describe Dude::Dudes::Sleep::Stop do
       let(:live) { [] }
 
       it 'does not yield' do
-        dont_allow(Dude::Child).capture3
+        dont_allow(Dude::Launch::Child).capture3
         expect { |block| sut.call(&block) }.not_to yield_control
       end
     end
@@ -84,7 +90,7 @@ describe Dude::Dudes::Sleep::Stop do
     end
 
     it 'raises that it has no job and runs nothing' do
-      dont_allow(Dude::Child).capture3
+      dont_allow(Dude::Launch::Child).capture3
       expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, 'no job')
     end
   end

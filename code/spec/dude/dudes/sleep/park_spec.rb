@@ -44,17 +44,21 @@ describe Dude::Dudes::Sleep::Park do
     stub(FileUtils).mkdir_p
     stub(File).write { |file, content| files[file] = content }
     stub(File).rename { |from, to| files[to] = files.delete(from) }
-    stub(Dude::Child).capture2('claude', 'agents', '--json') do
+    stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
       [JSON.generate(live), '', status]
     end
-    stub(Dude::Child).capture2('claude', 'agents', '--all', '--json') do
+    stub(Dude::Launch::Child).capture2('claude', 'agents', '--all', '--json') do
       [JSON.generate(all), '', status]
     end
-    stub(Dude::Child).capture3(unset, 'claude', 'stop', job, chdir: '.') do
+    stub(Dude::Launch::Child).capture3(
+      unset, 'claude', 'stop', job, chdir: '.'
+    ) do
       calls << [:stop, files.key?(path)]
       [out, err, status]
     end
-    stub(Dude::Child).capture3(unset, 'claude', 'rm', job, chdir: '.') do
+    stub(Dude::Launch::Child).capture3(
+      unset, 'claude', 'rm', job, chdir: '.'
+    ) do
       calls << [:rm]
       [out, err, status]
     end
@@ -231,7 +235,9 @@ describe Dude::Dudes::Sleep::Park do
   it 'keeps the row and the tmp folder when claude rm fails' do
     failing = Object.new
     stub(failing).success? { false }
-    stub(Dude::Child).capture3(unset, 'claude', 'rm', job, chdir: '.') do
+    stub(Dude::Launch::Child).capture3(
+      unset, 'claude', 'rm', job, chdir: '.'
+    ) do
       ['', 'gone', failing]
     end
     mock(scratch).park
@@ -244,7 +250,9 @@ describe Dude::Dudes::Sleep::Park do
   it 'writes no seat row when the stop fails' do
     failing = Object.new
     stub(failing).success? { false }
-    stub(Dude::Child).capture3(unset, 'claude', 'stop', job, chdir: '.') do
+    stub(Dude::Launch::Child).capture3(
+      unset, 'claude', 'stop', job, chdir: '.'
+    ) do
       ['', 'gone', failing]
     end
     dont_allow(seat).call
@@ -359,7 +367,9 @@ describe Dude::Dudes::Sleep::Park do
     let(:all) { [row.merge('state' => 'done')] }
 
     it 'removes the job without a stop call' do
-      dont_allow(Dude::Child).capture3(unset, 'claude', 'stop', job, chdir: '.')
+      dont_allow(Dude::Launch::Child).capture3(
+        unset, 'claude', 'stop', job, chdir: '.'
+      )
       expect(sut.call).to be(true)
       expect(calls).to eq([[:rm]])
     end
@@ -370,7 +380,7 @@ describe Dude::Dudes::Sleep::Park do
     let(:all) { [row.merge('state' => 'idle')] }
 
     it 'does nothing' do
-      dont_allow(Dude::Child).capture3
+      dont_allow(Dude::Launch::Child).capture3
       expect(sut.call).to be_nil
     end
   end
@@ -379,7 +389,7 @@ describe Dude::Dudes::Sleep::Park do
     let(:live) { [] }
 
     it 'does nothing' do
-      dont_allow(Dude::Child).capture3
+      dont_allow(Dude::Launch::Child).capture3
       expect(sut.call).to be_nil
     end
   end
@@ -430,11 +440,15 @@ describe Dude::Dudes::Sleep::Park do
       stub(Dude::Dudes::Sleep::Scratch).new('9z9z9z9z') { none }
       stub(none).park
       [job, other['id']].each do |id|
-        stub(Dude::Child).capture3(unset, 'claude', 'stop', id, chdir: '.') do
+        stub(Dude::Launch::Child).capture3(
+          unset, 'claude', 'stop', id, chdir: '.'
+        ) do
           calls << [:stop, id]
           [out, err, status]
         end
-        stub(Dude::Child).capture3(unset, 'claude', 'rm', id, chdir: '.') do
+        stub(Dude::Launch::Child).capture3(
+          unset, 'claude', 'rm', id, chdir: '.'
+        ) do
           calls << [:rm, id]
           [out, err, status]
         end
@@ -455,7 +469,7 @@ describe Dude::Dudes::Sleep::Park do
     let(:all) { [row.merge('state' => 'idle')] }
 
     it 'does nothing' do
-      dont_allow(Dude::Child).capture3
+      dont_allow(Dude::Launch::Child).capture3
       expect(sut.call).to be_nil
     end
   end
@@ -470,7 +484,7 @@ describe Dude::Dudes::Sleep::Park do
     end
 
     it 'raises that it has no job and saves nothing' do
-      dont_allow(Dude::Child).capture3
+      dont_allow(Dude::Launch::Child).capture3
       expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, 'no job')
       expect(files).to be_empty
     end

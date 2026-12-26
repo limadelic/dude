@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
 require_relative '../../lib/dude/commit/tcr'
-require_relative '../../lib/dude/yolo'
+require_relative '../../lib/dude/launch/yolo'
 
 describe Dude::Helpers::Cli do
   include RR::DSL
@@ -101,7 +101,7 @@ describe Dude::Helpers::Cli do
 
   describe 'yolo' do
     it 'takes nothing after it and does not start' do
-      dont_allow(Dude::Yolo).new
+      dont_allow(Dude::Launch::Yolo).new
       expect do
         expect { described_class.start(%w[yolo opus]) }.to(
           raise_error(SystemExit) do |error|
