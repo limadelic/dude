@@ -1,6 +1,7 @@
 require_relative '../helpers/attempt'
 require_relative '../helpers/message_command'
 require_relative '../dudes/message'
+require_relative 'line'
 
 module Dude
   module Loops
@@ -25,8 +26,8 @@ module Dude
         sent = Dude::Helpers::Attempt.call(row[0]) { message(row).call }
         return false unless sent
 
-        text = "remove #{row[1]} #{row[2]}"
-        puts Dude::Helpers::MessageCommand.sent(row[0], text)
+        text = "remove #{row[1]} #{Line.first(row[2])}"
+        puts Line.fit(Dude::Helpers::MessageCommand.sent(row[0], text))
         true
       end
 

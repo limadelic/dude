@@ -65,12 +65,31 @@ describe Dude::Loops::Remove do
   describe 'rm 1 of a loop with a long multi-line prompt' do
     let(:rows) do
       prompt = "Check the build\nthe red tests to the human\nthen stop"
-      [['wren', 'Every 10 minutes', 'ping', 'c0ffee42', prompt]]
+      [['wren', 'Every 10 minutes', prompt, 'c0ffee42', 'one']]
     end
 
     it 'sends only the cron delete with the id, not the prompt' do
       sut.call([1])
       expect(sent).to eq([['wren', 'run CronDelete with id c0ffee42']])
+    end
+
+    it 'prints the first line of the prompt' do
+      expect { sut.call([1]) }
+        .to output("“remove Every 10 minutes Check the build” → sent to wren\n")
+        .to_stdout
+    end
+  end
+
+  describe 'rm 1 in a terminal of width 29' do
+    let(:rows) do
+      [['wren', 'Every 10 minutes', "ping pong\nmore", 'c0ffee42', 'one']]
+    end
+
+    before { stub(Dude::Loops::Line).width { 29 } }
+
+    it 'cuts the printed line to the width' do
+      expect { sut.call([1]) }
+        .to output("“remove Every 10 minutes ping\n").to_stdout
     end
   end
 

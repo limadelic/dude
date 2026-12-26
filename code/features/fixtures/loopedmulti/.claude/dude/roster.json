@@ -1,0 +1,13 @@
+{
+  "silos": {
+    "donny": {
+      "id": "3e5b7a01-0001-4000-8000-000000000001",
+      "emoji": "🎳",
+      "dom": "bowl",
+      "type": "silo"
+    }
+  },
+  "doms": {
+    "bowl": { "label": "🎳 bowl", "path": "~/bowl", "don": "bowl" }
+  }
+}

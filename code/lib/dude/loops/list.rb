@@ -1,6 +1,6 @@
-require 'thor/shell/terminal'
 require 'json'
 require_relative 'agents'
+require_relative 'line'
 require_relative 'period'
 require_relative 'remove'
 require_relative 'schedule'
@@ -8,10 +8,6 @@ require_relative 'schedule'
 module Dude
   module Loops
     class List
-      WIDE = Regexp.union(
-        /\p{Emoji_Presentation}/, /\p{Han}/, /\p{Hangul}/,
-        /\p{Hiragana}/, /\p{Katakana}/
-      )
       def call(picked = rows)
         table(picked)
       end
@@ -86,29 +82,8 @@ module Dude
         index, name, period = widths(rows)
         pattern = "%-#{index}d  %-#{name}s  %-#{period}s  %s"
         rows.each_with_index.map do |(label, text, prompt, _id, _session), i|
-          fit(format(pattern, i + 1, label, text, first_line(prompt)))
+          Line.fit(format(pattern, i + 1, label, text, Line.first(prompt)))
         end
-      end
-
-      def first_line(prompt)
-        prompt.to_s.lines.map(&:strip).find { |line| !line.empty? }.to_s
-      end
-
-      def fit(line)
-        wide = width
-        wide ? cut(line, wide) : line
-      end
-
-      def cut(line, wide)
-        used = 0
-        kept = line.each_char.take_while do |char|
-          (used += char.match?(WIDE) ? 2 : 1) <= wide
-        end
-        kept.join
-      end
-
-      def width
-        Thor::Shell::Terminal.terminal_width if $stdout.tty?
       end
 
       def widths(rows)

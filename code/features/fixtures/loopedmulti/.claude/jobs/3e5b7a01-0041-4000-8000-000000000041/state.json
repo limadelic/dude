@@ -1,0 +1,7 @@
+{
+  "name": "donny",
+  "sessionId": "3e5b7a01-0041-4000-8000-000000000041",
+  "inFlight": {
+    "kinds": ["session_cron"]
+  }
+}

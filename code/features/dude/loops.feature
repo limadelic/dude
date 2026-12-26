@@ -66,6 +66,13 @@ Feature: Dude loops
       “please stop now” → sent to dune.sage
       """
 
+  @roster:loopedmulti
+  Scenario: Loops rm names a loop of many lines by its first line
+    * > dude loops rm 1
+      """
+      “remove Every 10 minutes Check the rolls” → sent to donny
+      """
+
   @roster:loopedlong
   Scenario: A long loop is one line with the time in plain words
     * > dude loops
