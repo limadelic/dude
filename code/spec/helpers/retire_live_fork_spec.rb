@@ -30,6 +30,7 @@ describe Dude::Helpers::RetireCommand do
     ]
   end
   let(:claude) { [] }
+  let(:seat) { Object.new }
   let(:ok) { Struct.new(:success?).new(true) }
 
   before do
@@ -42,6 +43,8 @@ describe Dude::Helpers::RetireCommand do
     stub(registry).removed_rows { {} }
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).remove
+    stub(Dude::Dudes::Seat).new { seat }
+    stub(seat).call
     stub(Dude::Child).capture2('claude', 'agents', '--all', '--json') do
       [JSON.generate(rows), '', ok]
     end
