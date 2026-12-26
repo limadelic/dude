@@ -40,14 +40,14 @@ describe Dude::Helpers::NewForks do
     end
 
     it 'makes no fork' do
-      dont_allow(Dude::Dudes::ForkCreation).new(otter, 'kit', registry)
+      dont_allow(Dude::Dudes::ForkCreation).of(otter, 'kit', registry)
       sut.call
     end
   end
 
   context 'when the dude can be forked' do
     before do
-      mock(Dude::Dudes::ForkCreation).new(otter, 'kit', registry) { creation }
+      mock(Dude::Dudes::ForkCreation).of(otter, 'kit', registry) { creation }
     end
 
     it 'makes the fork and gives no dude back' do
@@ -69,7 +69,7 @@ describe Dude::Helpers::NewForks do
       stub(Dude::Dudes::ForkRefusal)
         .new(lark, 'lark ⑂ kit', registry, []) { lark_refusal }
       stub(lark_refusal).call { nil }
-      stub(Dude::Dudes::ForkCreation).new(lark, 'kit', registry) { creation }
+      stub(Dude::Dudes::ForkCreation).of(lark, 'kit', registry) { creation }
     end
 
     context 'when one dude of the set is refused' do
@@ -97,7 +97,7 @@ describe Dude::Helpers::NewForks do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Dudes::ForkCreation).new(otter, 'kit', registry) { failing }
+        stub(Dude::Dudes::ForkCreation).of(otter, 'kit', registry) { failing }
         stub(failing).call { false }
       end
 

@@ -20,7 +20,7 @@ module Dude
         words = refusal(dude)
         return failed(words) if words
 
-        Dude::Dudes::ForkCreation.new(dude, @suffix, @registry).call
+        Dude::Dudes::ForkCreation.of(dude, @suffix, @registry).call
       end
 
       def refusal(dude)
