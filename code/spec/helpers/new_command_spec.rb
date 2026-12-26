@@ -373,6 +373,40 @@ describe Dude::Helpers::NewCommand do
     end
   end
 
+  context 'when new fork is given a set' do
+    let(:words) { %w[@ otter new fork kit] }
+    let(:targets) { Object.new }
+    let(:selection) { Object.new }
+    let(:forks) { Object.new }
+    let(:named) { Object.new }
+    let(:otter) { Object.new }
+
+    before do
+      stub(Dude::Helpers::Targets).new(words, registry) { targets }
+      stub(targets).call { [otter] }
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).call
+      stub(Dude::Dudes::Named).new(anything, registry) { named }
+      stub(named).refuse
+    end
+
+    it 'calls NewForks with the dudes and the suffix' do
+      mock(Dude::Helpers::NewForks).new([otter], 'kit', registry) { forks }
+      stub(forks).call { [] }
+      sut.call
+    end
+
+    it 'exits 1 when NewForks gives back a refused dude' do
+      stub(Dude::Helpers::NewForks).new([otter], 'kit', registry) { forks }
+      stub(forks).call { [otter] }
+      expect do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output('').to_stdout
+    end
+  end
+
   context 'when a fork of the dudes in a set is made' do
     include_context 'a fork starts'
 
@@ -408,24 +442,6 @@ describe Dude::Helpers::NewCommand do
 
     it 'says the fork is made' do
       expect { sut.call }.to output("made: otter ⑂ kit\n").to_stdout
-    end
-
-    it 'starts the fork of the parent' do
-      mock(fork_start).call { 'k9' }
-      sut.call
-    end
-
-    it 'adds the row again with the id of the fork' do
-      mock(roster).add('silos', 'otter ⑂ kit', row.merge('id' => 'k9'))
-      sut.call
-    end
-
-    it 'never adds the id of the parent' do
-      stub(fork_start).call { 'o1' }
-      dont_allow(roster).add('silos', 'otter ⑂ kit', row.merge('id' => 'o1'))
-      expect do
-        expect { sut.call }.to raise_error(SystemExit)
-      end.to output(/got no own session/).to_stderr
     end
   end
 
@@ -471,29 +487,6 @@ describe Dude::Helpers::NewCommand do
       mock(roster).add('silos', 'otter ⑂ kit', fork_row('otter'))
       mock(roster).add('silos', 'lark ⑂ kit', fork_row('lark'))
       expect { sut.call }.to raise_error(SystemExit)
-    end
-
-    it 'goes on to the next core when one fork fails' do
-      stub(Dude::Dudes::ForkStart).new(
-        'otter ⑂ kit', anything, anything, anything
-      ) do
-        raise Dude::Dudes::Claude::Failed, 'no room'
-      end
-      mock(roster).add('silos', 'lark ⑂ kit', fork_row('lark'))
-      expect { sut.call }.to raise_error(SystemExit)
-    end
-
-    it 'prints the made fork and exits 1 when one fork fails' do
-      stub(Dude::Dudes::ForkStart).new(
-        'otter ⑂ kit', anything, anything, anything
-      ) do
-        raise Dude::Dudes::Claude::Failed, 'no room'
-      end
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("the set\nmade: lark ⑂ kit\n").to_stdout
     end
 
     it 'exits 1 when a dude is a fork' do
@@ -655,91 +648,6 @@ describe Dude::Helpers::NewCommand do
     it 'says only the made fork on stdout' do
       expect { sut.call }.to raise_error(SystemExit)
         .and output("made: lark ⑂ kit\n").to_stdout
-    end
-  end
-
-  shared_examples 'a dude with no session' do
-    it 'adds no row' do
-      dont_allow(roster).add
-      expect { sut.call }.to raise_error(SystemExit)
-    end
-
-    it 'says no session and exits 1' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("failed: no session: otter\n").to_stderr
-    end
-  end
-
-  context 'when a fork of a dude with no session is made' do
-    let(:words) { %w[@ otter new fork kit] }
-    let(:targets) { Object.new }
-    let(:roster) { Object.new }
-    let(:selection) { Object.new }
-    let(:otter) { Dude::Helpers::MoveTarget.new('otter', id, 'fig') }
-
-    before do
-      stub(Dude::Helpers::Targets).new(words, registry) { targets }
-      stub(targets).call { [otter] }
-      stub(Dude::Helpers::Selection).new(words, registry) { selection }
-      stub(selection).call
-      stub(registry).roster { {} }
-      stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
-      stub(registry).known_rows { {} }
-      stub(Dude::Dudes::Roster).new { roster }
-      dont_allow(Dude::Dudes::ForkStart).new
-    end
-
-    context 'when the dude has no id' do
-      let(:id) { nil }
-
-      it_behaves_like 'a dude with no session'
-    end
-
-    context 'when the transcript of the dude is not there' do
-      let(:id) { 'o1' }
-
-      before { stub(transcript).exist? { false } }
-
-      it_behaves_like 'a dude with no session'
-    end
-  end
-
-  context 'when one dude of a set has no session' do
-    include_context 'a fork starts'
-
-    let(:words) { %w[dom fig new fork kit] }
-    let(:targets) { Object.new }
-    let(:roster) { Object.new }
-    let(:selection) { Object.new }
-    let(:otter) { Dude::Helpers::MoveTarget.new('otter', nil, 'fig') }
-    let(:lark) { Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig') }
-    let(:lark_row) { { 'dom' => 'fig', 'parent' => 'lark', 'fork' => 'kit' } }
-
-    before do
-      stub(Dude::Helpers::Targets).new(words, registry) { targets }
-      stub(targets).call { [otter, lark] }
-      stub(Dude::Helpers::Selection).new(words, registry) { selection }
-      stub(selection).call
-      stub(registry).roster { {} }
-      stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
-      stub(registry).known_rows { {} }
-      stub(Dude::Dudes::Roster).new { roster }
-      stub(roster).add
-    end
-
-    it 'adds the row of the dude with a session only' do
-      mock(roster).add('silos', 'lark ⑂ kit', lark_row)
-      expect { sut.call }.to raise_error(SystemExit)
-    end
-
-    it 'says the made fork on stdout and the refusal on stderr' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit)
-      end.to output("made: lark ⑂ kit\n").to_stdout
-        .and output("failed: no session: otter\n").to_stderr
     end
   end
 end
