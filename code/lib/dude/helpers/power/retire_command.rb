@@ -1,11 +1,11 @@
 require_relative '../../dom/retirement'
-require_relative '../../grammar/sentence'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/parentage'
 require_relative '../../dudes/roster'
 require_relative '../../dudes/birth/start_folder'
 require_relative 'attempt'
+require_relative 'only_dom'
 require_relative 'relaunch'
 require_relative '../selection'
 require_relative '../targets'
@@ -21,7 +21,7 @@ module Dude
 
         def remove
           targets = removal_targets
-          dom_row(@registry).remove if dom_name
+          dom_row(@registry).remove if only_dom
           run(targets) { |name, id, _row| remove_dude(name, id) }
         end
 
@@ -36,7 +36,7 @@ module Dude
         private
 
         def unmark_all(targets, retired)
-          dom_row(retired).restore if dom_name
+          dom_row(retired).restore if only_dom
           targets.each { |name, _id, _row| unmark(name) }
         end
 
@@ -81,17 +81,11 @@ module Dude
         end
 
         def dom_row(registry)
-          Dude::Dom::Retirement.new(dom_name, registry)
+          Dude::Dom::Retirement.new(only_dom, registry)
         end
 
-        def dom_name
-          term = single_term
-          term.name if term&.kind == 'dom'
-        end
-
-        def single_term
-          terms = Dude::Grammar::Sentence.new(@words).terms
-          terms.first if terms.one? && !terms.first.minus?
+        def only_dom
+          OnlyDom.new(@words).name
         end
 
         def run(targets)
