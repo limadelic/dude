@@ -3,7 +3,8 @@ require_relative 'yolo_shell'
 
 module Dude
   class Yolo
-    RESUME = 'claude --dangerously-skip-permissions ' \
+    SKIP = '--dangerously-skip-permissions'
+    RESUME = "claude #{SKIP} " \
              '-c "u have been restarted continue if needed"'
 
     def run
@@ -36,7 +37,7 @@ module Dude
     def agents
       started = system(
         { 'DUDE_RESTART' => @flag },
-        'claude', 'agents', '--dangerously-skip-permissions'
+        'claude', 'agents', SKIP
       )
       missing_claude if started.nil?
       @code = exit_code(started)

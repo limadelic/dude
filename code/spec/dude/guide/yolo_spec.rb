@@ -19,7 +19,10 @@ RSpec.describe Dude::Guide::Server do
   let(:site) { "http://127.0.0.1:#{url.port}" }
   let(:cookie) { Net::HTTP.get_response(url)['Set-Cookie'].to_s[/\A[^;]+/] }
   let(:mine) { { 'Cookie' => cookie, 'Origin' => site } }
-  let(:text) { 'This starts Claude, the real one, on your machine. y/n' }
+  let(:text) do
+    'This starts Claude on your machine with no permission prompts: ' \
+      'it changes files and runs commands without asking you. y/n'
+  end
   let(:script) { "File.write('#{marker}', 'x'); puts 'yolo ready'" }
 
   before do

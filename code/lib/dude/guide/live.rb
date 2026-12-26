@@ -1,4 +1,6 @@
 require 'securerandom'
+require_relative '../yolo'
+require_relative 'ask'
 require_relative 'reject'
 require_relative 'run'
 
@@ -6,7 +8,7 @@ module Dude
   module Guide
     class Live < Run
       LINE = 'dude yolo'
-      ASK = 'This starts Claude, the real one, on your machine. y/n'
+      ASK = Ask.starts(Yolo::SKIP)
       WAIT = 5
       LIMIT = 1
       SETTLE = 5
