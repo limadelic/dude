@@ -1,0 +1,13 @@
+{
+  "silos": {},
+  "doms": {
+    "plum": {
+      "label": "~/plum",
+      "path": "~/plum"
+    },
+    "fig": {
+      "label": "~/fig",
+      "path": "~/fig"
+    }
+  }
+}

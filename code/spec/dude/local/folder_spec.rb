@@ -11,10 +11,10 @@ describe Dude::Local::Folder do
   let(:doms) { {} }
   let(:existing) { [] }
   let(:dom_path) { '/fixture/dom/bay' }
-  let(:silos) { "#{dom_path}/.claude/silos" }
+  let(:dudes) { "#{dom_path}/.claude/silos" }
 
   before do
-    stub(Dude::Transcript::SiloRegistry).new { registry }
+    stub(Dude::Transcript::DudeRegistry).new { registry }
     stub(registry).load
     stub(registry).roster { roster }
     stub(registry).doms { doms }
@@ -48,11 +48,19 @@ describe Dude::Local::Folder do
       end
     end
 
-    context 'when the local is only in the silo dir' do
-      let(:existing) { ["#{silos}/bay/CLAUDE.local.md"] }
+    context 'when the local is only in the dude dir' do
+      let(:existing) { ["#{dudes}/bay/CLAUDE.local.md"] }
 
-      it 'takes the silo dir' do
-        expect(sut.path).to eq("#{silos}/bay")
+      it 'takes the dude dir' do
+        expect(sut.path).to eq("#{dudes}/bay")
+      end
+    end
+
+    context 'when the local is only in the dudes dir' do
+      let(:existing) { ["#{dom_path}/.claude/dudes/bay/CLAUDE.local.md"] }
+
+      it 'takes the dudes dir' do
+        expect(sut.path).to eq("#{dom_path}/.claude/dudes/bay")
       end
     end
 
@@ -73,7 +81,7 @@ describe Dude::Local::Folder do
     end
   end
 
-  describe '#path of a silo of a dom with no path' do
+  describe '#path of a dude of a dom with no path' do
     let(:name) { 'pine.oak' }
     let(:roster) do
       {
@@ -168,11 +176,11 @@ describe Dude::Local::Folder do
       end
     end
 
-    context 'when the local is only in the dom silo dir' do
-      let(:existing) { ["#{silos}/moss/CLAUDE.local.md"] }
+    context 'when the local is only in the dom dude dir' do
+      let(:existing) { ["#{dudes}/moss/CLAUDE.local.md"] }
 
-      it 'takes the dom silo dir' do
-        expect(sut.path).to eq("#{silos}/moss")
+      it 'takes the dom dude dir' do
+        expect(sut.path).to eq("#{dudes}/moss")
       end
     end
 
@@ -190,33 +198,33 @@ describe Dude::Local::Folder do
     end
     let(:doms) { { 'bay' => { 'path' => dom_path } } }
 
-    context 'when the local is in the role silo dir' do
-      let(:existing) { ["#{silos}/oak/CLAUDE.local.md"] }
+    context 'when the local is in the role dude dir' do
+      let(:existing) { ["#{dudes}/oak/CLAUDE.local.md"] }
 
-      it 'takes the role silo dir' do
-        expect(sut.path).to eq("#{silos}/oak")
+      it 'takes the role dude dir' do
+        expect(sut.path).to eq("#{dudes}/oak")
       end
     end
 
-    context 'when the local is in the full name silo dir' do
-      let(:existing) { ["#{silos}/bay.oak/CLAUDE.local.md"] }
+    context 'when the local is in the full name dude dir' do
+      let(:existing) { ["#{dudes}/bay.oak/CLAUDE.local.md"] }
 
-      it 'takes the full name silo dir' do
-        expect(sut.path).to eq("#{silos}/bay.oak")
+      it 'takes the full name dude dir' do
+        expect(sut.path).to eq("#{dudes}/bay.oak")
       end
     end
 
     context 'when no local exists' do
-      it 'takes the role silo dir' do
-        expect(sut.path).to eq("#{silos}/oak")
+      it 'takes the role dude dir' do
+        expect(sut.path).to eq("#{dudes}/oak")
       end
     end
 
     context 'when the local is in the home of the idol' do
       let(:existing) { ['/bob/CLAUDE.local.md'] }
 
-      it 'takes the role silo dir' do
-        expect(sut.path).to eq("#{silos}/oak")
+      it 'takes the role dude dir' do
+        expect(sut.path).to eq("#{dudes}/oak")
       end
     end
   end
@@ -247,7 +255,35 @@ describe Dude::Local::Folder do
     end
   end
 
-  describe '#path of a session not in silos.json' do
+  describe '#path of two idols of one role in two doms' do
+    let(:roster) do
+      {
+        'reef.sage' => { 'type' => 'idol', 'dom' => 'reef', 'home' => '/bob' },
+        'dune.sage' => { 'type' => 'idol', 'dom' => 'dune', 'home' => '/bob' }
+      }
+    end
+    let(:doms) do
+      {
+        'reef' => { 'path' => '/fixture/reef' },
+        'dune' => { 'path' => '/fixture/dune' }
+      }
+    end
+    let(:existing) do
+      [
+        '/fixture/reef/.claude/silos/sage/CLAUDE.local.md',
+        '/fixture/dune/.claude/silos/sage/CLAUDE.local.md'
+      ]
+    end
+
+    it 'gives each one the local of its own dom' do
+      expect(described_class.new('reef.sage').path)
+        .to eq('/fixture/reef/.claude/silos/sage')
+      expect(described_class.new('dune.sage').path)
+        .to eq('/fixture/dune/.claude/silos/sage')
+    end
+  end
+
+  describe '#path of a session not in the roster' do
     let(:name) { 'nobody' }
 
     it 'is nil' do
@@ -255,7 +291,7 @@ describe Dude::Local::Folder do
     end
   end
 
-  describe '#path of a fork whose parent is not in silos.json' do
+  describe '#path of a fork whose parent is not in the roster' do
     let(:name) { 'nobody ⑂ zim' }
 
     it 'is nil' do

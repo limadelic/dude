@@ -4,13 +4,6 @@ require_relative '../../../lib/dude/local/merge'
 describe Dude::Local::Merge do
   include RR::DSL
 
-  around do |example|
-    saved = ENV.fetch('TZ', nil)
-    ENV['TZ'] = 'UTC'
-    example.run
-    ENV['TZ'] = saved
-  end
-
   let(:sut) { described_class.new(transcript) }
   let(:transcript) { '/zorb/session.jsonl' }
   let(:cache) { '/zorb/session.clean.json' }
@@ -21,8 +14,8 @@ describe Dude::Local::Merge do
   let(:first) { { time: '2035-01-06T09:00:00.000Z', text: 'sale at nune' } }
   let(:second) { { time: '2035-01-07T10:30:00.000Z', text: 'tide at noon' } }
   let(:list) { [same, first, second] }
-  let(:first_row) { 'Jan 6 9:00 AM sale at nune' }
-  let(:second_row) { 'Jan 7 10:30 AM tide at noon' }
+  let(:first_row) { "- sale at nune\n" }
+  let(:second_row) { "- tide at noon\n" }
   let(:written) { [] }
 
   before do
@@ -34,7 +27,7 @@ describe Dude::Local::Merge do
   end
 
   describe '#rows' do
-    it 'gives every word after the merged time, oldest first' do
+    it 'gives every word after the merged time, oldest first, as a list item' do
       expect(sut.rows).to eq([first_row, second_row])
     end
 
@@ -45,17 +38,26 @@ describe Dude::Local::Merge do
           text: 'sale <pasted_content>x</pasted_content> at nune'
         }
       end
-      let(:first_row) do
-        'Jan 6 9:00 AM sale <pasted_content>x</pasted_content> at nune'
-      end
+      let(:first_row) { "- sale <pasted_content>x</pasted_content> at nune\n" }
 
       it 'gives the paste raw' do
         expect(sut.rows).to eq([first_row, second_row])
       end
     end
 
+    context 'when a word has more lines' do
+      let(:first) do
+        { time: '2035-01-06T09:00:00.000Z', text: "sale\n## Rules\n\n- x" }
+      end
+      let(:first_row) { "- sale\n  ## Rules\n  \n  - x\n" }
+
+      it 'indents each more line by two spaces, under the item' do
+        expect(sut.rows).to eq([first_row, second_row])
+      end
+    end
+
     it 'leaves out a word at exactly the merged time' do
-      expect(sut.rows).not_to include(same[:text])
+      expect(sut.rows.join).not_to include(same[:text])
     end
 
     context 'when there is no transcript' do
@@ -83,6 +85,16 @@ describe Dude::Local::Merge do
         sut.rows
         sut.mark
         expect(written).to be_empty
+      end
+    end
+  end
+
+  describe '#locked' do
+    context 'when there is no transcript' do
+      let(:transcript) { nil }
+
+      it 'runs the block with no lock' do
+        expect(sut.locked('/zorb/CLAUDE.local.md') { :ran }).to eq(:ran)
       end
     end
   end

@@ -7,22 +7,22 @@ describe Dude::Helpers::DonsView do
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[dons] }
   let(:registry) { Object.new }
-  let(:silo_list) { Object.new }
+  let(:dude_list) { Object.new }
 
   before do
-    stub(Dude::Silo::List).new { silo_list }
-    stub(silo_list).dons(minus: []) { 'sancho' }
+    stub(Dude::Dudes::List).new { dude_list }
+    stub(dude_list).dons(minus: []) { 'plum' }
   end
 
   describe '#call' do
     it 'prints the dons' do
-      expect { sut.call }.to output("sancho\n").to_stdout
+      expect { sut.call }.to output("plum\n").to_stdout
     end
 
     context 'when a bare minus fork is given' do
       let(:words) { %w[dons -fork] }
 
-      before { stub(silo_list).dons(minus: [{ forks: true }]) { 'alpha' } }
+      before { stub(dude_list).dons(minus: [{ forks: true }]) { 'alpha' } }
 
       it 'prints the dons without the fork rows' do
         expect { sut.call }.to output("alpha\n").to_stdout

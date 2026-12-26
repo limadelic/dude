@@ -1,14 +1,13 @@
 @roster:moving
-Feature: New puts the silo in the place of its dom
+Feature: New puts the dude in the place of its dom
 
-  Scenario: A new silo in a forked dom is in the folder of that dom, in its order
-    * > dude silo wren mv fig ⑂ feat
-    * > dude new solo robin dom fig ⑂ feat
+  Scenario: A new dude in a plain dom is in its dom
+    * > dude new robin dom fig color orange
       | made: robin |
-      | (moved) |
-      | exit 0 |
-    * the session of "robin" is in the folder "dom/fig ⑂ feat"
-    * the agents screen has these numbers
-      | 1 | robin |
-      | 2 | wren |
-      |   | wren ⑂ dew |
+    * > dude dom fig
+      """
+      🔴 fig
+        robin
+        wren
+        wren ⑂ dew
+      """

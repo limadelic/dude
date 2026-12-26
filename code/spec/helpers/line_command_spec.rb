@@ -11,7 +11,7 @@ describe Dude::Helpers::LineCommand do
       const_set(:KINDS, %w[solo])
     end
   end
-  let(:words) { %w[silos note] }
+  let(:words) { %w[ls note] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
   let(:roster) do
@@ -32,8 +32,9 @@ describe Dude::Helpers::LineCommand do
 
   before do
     stub(registry).roster { roster }
+    stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
-    stub(selection).silo_names { names }
+    stub(selection).dude_names { names }
     stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
     stub(Dude::Local::Field).new do |path, key|
       Struct.new(:text).new(key == 'note' ? notes[path] : nil)
@@ -48,7 +49,7 @@ describe Dude::Helpers::LineCommand do
     end
 
     context 'when a fork is named alone' do
-      let(:words) { %w[silo wren ⑂ sprig note] }
+      let(:words) { %w[@ wren ⑂ sprig note] }
       let(:names) { ['wren ⑂ sprig'] }
 
       it 'prints the line of its origin' do

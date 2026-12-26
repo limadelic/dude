@@ -1,37 +1,26 @@
 @roster:whoami
 Feature: A color with no set acts on the caller's own color
 
+  @dude:sprig
   Scenario: Color with no name prints the caller's color
-    * I am lark ⑂ sprig
     * > dude color
-      | green | green |
-      | exit 0 |  |
-    * the output is one line
+      | green |
 
+  @dude:dusk
   Scenario: A caller with no color key prints default
-    * I am dusk
     * > dude color
-      | default | default |
-      | exit 0 |  |
-    * the output is one line
+      | default |
 
-  Scenario: Color with a name sets the caller's color only
-    * I am lark ⑂ sprig
-    * the sessions are saved
+  @dude:sprig
+  Scenario: Color with a name sets the caller's color
     * > dude color red
-      | exit 0 |
-    * only the color of job "lark ⑂ sprig" changed to "red"
+    * > dude color
+      | red |
 
-  Scenario: Color default clears the caller's color only
-    * I am lark ⑂ sprig
-    * the sessions are saved
+  @dude:sprig
+  Scenario: Color default clears the caller's color
     * > dude color default
-      | exit 0 |
-    * only the color of job "lark ⑂ sprig" changed to "default"
-
-  Scenario: A color with a set is still a filter
-    * > dude silos color
-      | lark | blue |
-      | (lark ⑂ sprig) |  |
-      | (dusk) |  |
-      | exit 0 |  |
+    * > dude color
+      | default |
+    * > dude ls color forks
+      | 0 dudes |

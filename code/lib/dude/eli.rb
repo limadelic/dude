@@ -1,32 +1,48 @@
-require 'open3'
+require 'stringio'
+require_relative 'homes'
 
 module Dude
   class Eli
     def self.argv(file, word)
-      ['eli', 'local', *word, file]
+      ['local', *word, file]
+    end
+
+    def self.local(argv)
+      require 'eli'
+      out = StringIO.new
+      code = swap(out, $stderr) { ::Eli::CLI.new(argv).run }
+      $stdout.print Homes.tilde(out.string)
+      code
     end
 
     def self.check(argv)
-      run_eli(argv) do |out, err, status|
-        next [] if status.exitstatus == 0
+      code, out, err = run(argv)
+      return [] if code.zero?
 
-        hits = out.lines(chomp: true)
-        status.exitstatus == 1 && hits.any? ? hits : [reason(err, status)]
-      end
+      hits = Homes.tilde(out).lines(chomp: true)
+      code == 1 && hits.any? ? hits : [reason(err, code)]
     end
 
-    def self.run_eli(argv)
-      yield(*Open3.capture3(*argv))
-    rescue Errno::ENOENT
-      ['eli: not found']
-    rescue SystemCallError => e
-      ["eli: #{e.message}"]
+    def self.run(argv)
+      require 'eli'
+      out, err = StringIO.new, StringIO.new
+      [swap(out, err) { ::Eli::CLI.new(argv).run }, out.string, err.string]
+    rescue StandardError => e
+      [2, '', e.message]
     end
 
-    def self.reason(err, status)
-      "eli: #{err.strip.empty? ? status.to_s : err.strip}"
+    def self.swap(out, err)
+      saved = [$stdout, $stderr]
+      $stdout, $stderr = out, err
+      yield
+    ensure
+      $stdout, $stderr = saved
     end
 
-    private_class_method :run_eli, :reason
+    def self.reason(err, code)
+      "eli: #{err.strip.empty? ? "exit #{code}" : err.strip}"
+    end
+
+    private_class_method :run, :swap, :reason
   end
 end

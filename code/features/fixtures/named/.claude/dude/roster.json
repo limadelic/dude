@@ -1,0 +1,86 @@
+{
+  "silos": {
+    "kiwi": {
+      "id": "7f1a2b40-2000-4000-8000-000000000001",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/kiwi"
+    },
+    "heron": {
+      "id": "7f1a2b40-2000-4000-8000-000000000002",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/heron"
+    },
+    "heron ⑂ pear": {
+      "id": "7f1a2b40-2000-4000-8000-000000000003",
+      "emoji": "🪨",
+      "dom": "plum",
+      "fork": "pear",
+      "parent": "heron",
+      "home": "$HOME/plum/.claude/silos/heron"
+    },
+    "date": {
+      "id": "7f1a2b40-2000-4000-8000-000000000004",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/date"
+    },
+    "date ⑂ fig": {
+      "id": "7f1a2b40-2000-4000-8000-000000000005",
+      "emoji": "🪨",
+      "dom": "plum",
+      "fork": "fig",
+      "parent": "date",
+      "home": "$HOME/plum/.claude/silos/date"
+    },
+    "eli": {
+      "id": "7f1a2b40-2000-4000-8000-00000000000a",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/eli"
+    },
+    "lime.birch": {
+      "id": "7f1a2b40-2000-4000-8000-000000000006",
+      "emoji": "🪨",
+      "dom": "oak",
+      "type": "solo",
+      "home": "$HOME/oak/.claude/silos/lime.birch"
+    },
+    "pear.maple": {
+      "id": "7f1a2b40-2000-4000-8000-000000000007",
+      "emoji": "🪨",
+      "dom": "oak",
+      "type": "solo",
+      "home": "$HOME/oak/.claude/silos/pear.maple"
+    },
+    "fig.maple": {
+      "id": "7f1a2b40-2000-4000-8000-000000000008",
+      "emoji": "🪨",
+      "dom": "oak",
+      "type": "solo",
+      "home": "$HOME/oak/.claude/silos/fig.maple"
+    },
+    "wren.egret": {
+      "id": "7f1a2b40-2000-4000-8000-000000000009",
+      "emoji": "🪨",
+      "dom": "oak",
+      "type": "solo",
+      "home": "$HOME/oak/.claude/silos/wren.egret"
+    }
+  },
+  "doms": {
+    "plum": {
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum"
+    },
+    "oak": {
+      "label": "$HOME/dom/oak  🌰",
+      "path": "$HOME/oak"
+    }
+  }
+}

@@ -1,15 +1,17 @@
-require_relative '../silo/parentage'
-require_relative '../transcript/silo_registry'
+require_relative '../dudes/parentage'
+require_relative '../transcript/dude_registry'
 require_relative '../dom/don_name'
+require_relative '../homes'
 
 module Dude
   module Local
     class Folder
       ROOT = 'CLAUDE.local.md'
 
-      def initialize(name, registry = nil)
+      def initialize(name, registry = nil, known: false)
         @name = name
         @registry = registry
+        @known = known
       end
 
       def path
@@ -26,7 +28,7 @@ module Dude
       private
 
       def owner
-        Dude::Silo::Parentage.new(roster).parent(@name) || @name
+        Dude::Dudes::Parentage.new(roster).parent(@name) || @name
       end
 
       def exist?(dir)
@@ -41,16 +43,16 @@ module Dude
 
       def order(owner, row, dom)
         return idol(row, owner, dom) if row['type'] == 'idol'
-        return [row['home'], silo(dom, owner), dom] if don?(owner, row)
+        return [row['home'], *dude(dom, owner), dom] if don?(owner, row)
 
-        [row['home'], silo(dom, owner)]
+        [row['home'], *dude(dom, owner)]
       end
 
       def idol(row, owner, dom)
         return [row['home']] unless owner.start_with?("#{row['dom']}.")
 
         role = owner.split('.').last
-        [silo(dom, role), silo(dom, "#{row['dom']}.#{role}")]
+        [*dude(dom, role), *dude(dom, "#{row['dom']}.#{role}")]
       end
 
       def don?(owner, row)
@@ -59,12 +61,12 @@ module Dude
         Dude::Dom::DonName.new(row['dom'], registry).call == owner
       end
 
-      def silo(dom, name)
-        File.join(dom, '.claude', 'silos', name) if dom
+      def dude(dom, name)
+        Homes.all(dom, name) if dom
       end
 
       def roster
-        registry.roster
+        @known ? registry.known_rows : registry.roster
       end
 
       def doms
@@ -72,7 +74,7 @@ module Dude
       end
 
       def registry
-        @registry ||= Dude::Transcript::SiloRegistry.new.tap(&:load)
+        @registry ||= Dude::Transcript::DudeRegistry.new.tap(&:load)
       end
     end
   end

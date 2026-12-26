@@ -1,0 +1,7 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "$DUDE bar",
+    "padding": 0
+  }
+}

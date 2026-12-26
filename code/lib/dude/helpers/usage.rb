@@ -1,3 +1,6 @@
+require_relative '../everybody'
+require_relative '../refusal'
+
 module Dude
   module Helpers
     module Usage
@@ -9,7 +12,11 @@ module Dude
       end
 
       def needs_name(verb)
-        abort "failed: #{verb} needs a name"
+        raise Refusal, "#{verb} needs a name"
+      end
+
+      def refuse_everybody(terms)
+        raise Refusal, 'that means more than one dude: name one' if Dude::Everybody.new(terms).call
       end
     end
   end

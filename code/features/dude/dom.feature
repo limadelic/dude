@@ -1,19 +1,14 @@
 @roster:zulu
-Feature: Dude dom
+Feature: Dom lists the dudes of a dom
 
-  Scenario: Dom lists its silos
+  Scenario: Dom lists its dudes
     * > dude dom zulu
-      | zulu |
-      | zulu.widget zulu.gear |
-      | (yank) |
-      | exit 0 |
-
-  Scenario: Dom rows contain the marker and the text
-    * > dude dom zulu
-      | zulu | zulu.widget |
-      |  | zulu.gear |
-      | ZULU | ZULU.WIDGET |
+      """
+      zulu
+        ~zulu.gear
+        ~zulu.widget
+      """
 
   Scenario: Unknown dom fails
     * > dude dom nope
-      | exit 1 |
+      | failed: unknown dom: nope |

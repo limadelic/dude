@@ -1,7 +1,7 @@
 require_relative '../sentence'
 require_relative '../loops/agents'
 require_relative '../dom/store'
-require_relative '../silo/list'
+require_relative '../dudes/list'
 require_relative 'usage'
 
 module Dude
@@ -31,7 +31,7 @@ module Dude
       end
 
       def list
-        Dude::Silo::List.new(
+        Dude::Dudes::List.new(
           Dude::Loops::Agents.new, Dude::Dom::Store.new(@registry), @registry
         )
       end

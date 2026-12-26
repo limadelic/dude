@@ -1,7 +1,7 @@
 require_relative '../transcript/usage_cache_store'
-require_relative '../transcript/silo_registry'
-require_relative '../transcript/current_silo'
-require_relative '../transcript/silo_usage'
+require_relative '../transcript/dude_registry'
+require_relative '../transcript/current_dude'
+require_relative '../transcript/dude_usage'
 require_relative '../transcript/band'
 require_relative '../transcript/cache_staleness_checker'
 require_relative 'price_table'
@@ -22,17 +22,17 @@ module Dude
 
       def call
         return nil if cache_is_stale?
-        return nil unless current_silo
+        return nil unless current_dude
 
-        band_for_silo(current_silo)
+        band_for_dude(current_dude)
       rescue StandardError
         nil
       end
 
-      def silo_list_data
+      def dude_list_data
         return nil if cache_is_stale?
 
-        [silo_usage, silo_registry]
+        [dude_usage, dude_registry]
       rescue StandardError
         nil
       end
@@ -43,16 +43,16 @@ module Dude
         Dude::Transcript::CacheStalenessChecker.new(@cache_path).stale?
       end
 
-      def band_for_silo(silo_id)
-        usage = silo_usage
+      def band_for_dude(dude_id)
+        usage = dude_usage
         return nil if usage.active_count <= 1
 
-        ratio = usage.ratio(silo_id)
+        ratio = usage.ratio(dude_id)
         band_color(ratio, usage.active_count) if ratio
       end
 
-      def current_silo
-        @current_silo ||= Dude::Transcript::CurrentSilo.new(silo_registry).call(
+      def current_dude
+        @current_dude ||= Dude::Transcript::CurrentDude.new(dude_registry).call(
           session_name: @session['session_name'],
           customTitle: @session['customTitle'],
           agentName: @session['agentName']
@@ -61,13 +61,13 @@ module Dude
 
       protected
 
-      def silo_registry
-        @registry ||= Dude::Transcript::SiloRegistry.new.tap(&:load)
+      def dude_registry
+        @registry ||= Dude::Transcript::DudeRegistry.new.tap(&:load)
       end
 
-      def silo_usage
-        @silo_usage ||= Dude::Transcript::SiloUsage.new(
-          cache_store, sessions_to_silos, @window
+      def dude_usage
+        @dude_usage ||= Dude::Transcript::DudeUsage.new(
+          cache_store, sessions_to_dudes, @window
         )
       end
 
@@ -81,20 +81,20 @@ module Dude
         @price_table ||= Dude::StatusLine::PriceTable.new
       end
 
-      def sessions_to_silos
-        roster = silo_registry.roster
+      def sessions_to_dudes
+        roster = dude_registry.roster
 
         session_ids.each_with_object({}) do |session_id, map|
-          silo_id = find_silo_for_session(session_id, roster)
-          map[session_id] = silo_id if silo_id
+          dude_id = find_dude_for_session(session_id, roster)
+          map[session_id] = dude_id if dude_id
         end
       end
 
-      def find_silo_for_session(session_id, roster)
-        roster.each_value do |silo_data|
-          return silo_data['id'] if silo_data['id'] == session_id
+      def find_dude_for_session(session_id, roster)
+        roster.each_value do |dude_data|
+          return dude_data['id'] if dude_data['id'] == session_id
         end
-        current_silo
+        current_dude
       end
 
       def session_ids

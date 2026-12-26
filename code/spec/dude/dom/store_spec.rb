@@ -7,7 +7,7 @@ describe Dude::Dom::Store do
   let(:sut) { described_class.new(registry) }
   let(:registry) { Object.new }
   let(:alpha_path) { '/home/user/dev/alpha' }
-  let(:silo_doms) do
+  let(:dude_doms) do
     {
       'alpha' => {
         'label' => '~/dom/alpha🅰',
@@ -20,7 +20,7 @@ describe Dude::Dom::Store do
 
   before do
     stub(registry).load
-    stub(registry).all_doms { silo_doms }
+    stub(registry).all_doms { dude_doms }
     dont_allow(File).exist?
     dont_allow(File).write
     dont_allow(JSON).load_file
@@ -61,7 +61,7 @@ describe Dude::Dom::Store do
 
   describe '.header' do
     it 'puts the dom emoji before the text' do
-      expect(described_class.header(silo_doms['beta'], 'beta'))
+      expect(described_class.header(dude_doms['beta'], 'beta'))
         .to eq("🏝\uFE0F beta")
     end
 
@@ -77,20 +77,20 @@ describe Dude::Dom::Store do
   end
 
   describe '#load' do
-    it 'lists the doms of silos.json' do
+    it 'lists the doms of the roster' do
       expect(sut.load.map { |dom| dom['name'] }).to eq(%w[alpha beta])
     end
 
-    it 'keeps the path that silos.json gives' do
+    it 'keeps the path that the roster gives' do
       expect(sut.load.first['path']).to eq(alpha_path)
     end
 
-    it 'has no path when silos.json gives only a label' do
+    it 'has no path when the roster gives only a label' do
       expect(sut.load.last['path']).to be_nil
     end
 
     context 'when a dom has a label and no path' do
-      let(:silo_doms) { { 'delta' => { 'label' => '~/dom/delta🎳' } } }
+      let(:dude_doms) { { 'delta' => { 'label' => '~/dom/delta🎳' } } }
 
       it 'keeps the emoji header' do
         expect(Dude::Dom::Store.header(sut.load.first, 'delta'))
@@ -103,7 +103,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when a dom has no path and no label' do
-      let(:silo_doms) { { 'gamma' => {} } }
+      let(:dude_doms) { { 'gamma' => {} } }
 
       it 'lists it with no path' do
         expect(sut.load.first['path']).to be_nil
@@ -115,7 +115,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when a fork is listed before its parent' do
-      let(:silo_doms) do
+      let(:dude_doms) do
         {
           'fig ⑂ feat' => { 'label' => '🌱 fig ⑂ feat' },
           'oak' => { 'label' => '🌳 oak' },
@@ -129,7 +129,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when a fork has no icon of its own' do
-      let(:silo_doms) do
+      let(:dude_doms) do
         {
           'fig' => { 'label' => '~/dom/fig  🔴' },
           'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat' }
@@ -143,7 +143,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when a fork has its own icon' do
-      let(:silo_doms) do
+      let(:dude_doms) do
         {
           'fig' => { 'label' => '~/dom/fig  🔴' },
           'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat 🌱' }
@@ -157,7 +157,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when the parent of a fork is removed' do
-      let(:silo_doms) do
+      let(:dude_doms) do
         {
           'fig' => { 'label' => '🔴 fig', 'removed' => true },
           'fig ⑂ feat' => { 'label' => '🌱 fig ⑂ feat' }
@@ -169,7 +169,7 @@ describe Dude::Dom::Store do
       end
     end
 
-    it 'reads silos.json on each load' do
+    it 'reads the roster on each load' do
       mock(registry).load.twice
       sut.load
       sut.load
@@ -178,7 +178,7 @@ describe Dude::Dom::Store do
   end
 
   describe '#known?' do
-    it 'is true for a dom in silos.json' do
+    it 'is true for a dom in the roster' do
       expect(sut.known?('beta')).to be(true)
     end
 
@@ -187,7 +187,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when the dom is removed' do
-      let(:silo_doms) { { 'elm' => { 'label' => '🌳 elm', 'removed' => true } } }
+      let(:dude_doms) { { 'elm' => { 'label' => '🌳 elm', 'removed' => true } } }
 
       it 'is true' do
         expect(sut.known?('elm')).to be(true)
@@ -196,19 +196,16 @@ describe Dude::Dom::Store do
   end
 
   describe '#names' do
-    it 'lists the doms of silos.json' do
+    it 'lists the doms of the roster' do
       expect(sut.names).to eq(%w[alpha beta])
     end
   end
 
   describe '#open!' do
     it 'aborts with exit 1 for a removed dom' do
-      silo_doms['beta']['removed'] = true
-      expect do
-        expect { sut.open!('beta') }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("failed: dom beta is removed\n").to_stderr
+      dude_doms['beta']['removed'] = true
+      expect { sut.open!('beta') }
+        .to raise_error(Dude::Refusal, "failed: dom beta is removed")
     end
 
     it 'returns quietly for an open dom' do
@@ -218,11 +215,8 @@ describe Dude::Dom::Store do
 
   describe '#verify!' do
     it 'aborts with exit 1 for an unknown dom' do
-      expect do
-        expect { sut.verify!('nobody') }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("unknown dom: nobody\n").to_stderr
+      expect { sut.verify!('nobody') }
+        .to raise_error(Dude::Refusal, 'failed: unknown dom: nobody')
     end
 
     it 'returns quietly for a known dom' do

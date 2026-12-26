@@ -9,8 +9,8 @@ module ClaudeRespawnStub
       row = rows.find { |job| job.values_at('id', 'sessionId').include?(id) }
       abort "No job matching '\#{id}'" unless row
       path = '#{File.join(@bin, 'live.json')}'
-      live = JSON.parse(File.read(path))
-      live << row unless live.any? { |job| job['id'] == row['id'] }
+      live = JSON.parse(File.read(path)).reject { |job| job['id'] == row['id'] }
+      live << row.merge('pid' => Process.pid)
       File.write(path, JSON.generate(live))
       puts "respawned \#{id}"
     RUBY

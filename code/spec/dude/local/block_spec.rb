@@ -19,8 +19,7 @@ describe Dude::Local::Block do
   let(:cwd) { "#{tmp}/dev" }
   let(:own) { "#{cwd}/CLAUDE.local.md" }
   let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
-  let(:roster) { {} }
-  let(:sut) { described_class.new(input, claude, roster) }
+  let(:sut) { described_class.new(input, claude) }
 
   before { allow(Dir).to receive(:home).and_return(tmp) }
 
@@ -59,30 +58,35 @@ describe Dude::Local::Block do
       end
     end
 
-    context 'when the own local is missing' do
-      before { session('pimp') }
+    context 'when the New section has text' do
+      before do
+        write(own, "rules\n## New\n\n- sale at nune\n")
+      end
 
-      it 'asks the silo to add its row' do
+      it 'adds the merge sentence to the line' do
         expect(sut.header).to eq(
-          'No local for pimp: ask silo to add your row.'
+          "Your local: #{own}. Merge its New section into Todo and Rules, " \
+          "then remove the New section and its heading."
         )
       end
     end
-  end
 
-  describe '#argv' do
-    let(:eli_argv) { Object.new }
-    let(:argv) { ['eli', 'local', 'gig', own] }
+    context 'when the New section is empty' do
+      before { write(own, "rules\n## New\n\n") }
 
-    before do
-      session('silo')
-      write(own, "rules\n")
-      stub(Dude::Silo::EliArgv).new(roster) { eli_argv }
-      stub(eli_argv).call('silo', own) { argv }
+      it 'gives the path line only' do
+        expect(sut.header).to eq("Your local: #{own}.")
+      end
     end
 
-    it 'is the argv that EliArgv gives for the silo and the own local' do
-      expect(sut.argv).to eq(argv)
+    context 'when the own local is missing' do
+      before { session('pimp') }
+
+      it 'asks the dude to add its row' do
+        expect(sut.header).to eq(
+          'No local for pimp: ask dude to add your row.'
+        )
+      end
     end
   end
 

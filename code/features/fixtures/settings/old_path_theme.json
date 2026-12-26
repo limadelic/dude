@@ -1,0 +1,9 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "/old/bin/dude status_line",
+    "padding": 2,
+    "refreshInterval": 5
+  },
+  "theme": "dark"
+}

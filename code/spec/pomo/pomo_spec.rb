@@ -54,6 +54,15 @@ describe Dude::Pomo::Pomo do
       expect(strip(sut.to_s)).to match(/░{9}/)
     end
 
+    it 'renders a pause as paused in red, with no bar' do
+      stub(File).read { "paused|#{future}|2" }
+
+      expect([strip(sut.to_s), sut.to_s.include?("\e[31m")])
+        .to eq(
+          ['🍅 paused', true]
+        )
+    end
+
     it 'renders active break timer with apple' do
       stub(File).read { "break|#{future}" }
 
@@ -88,6 +97,51 @@ describe Dude::Pomo::Pomo do
       stub(File).read { "unknown|#{future}" }
 
       expect(sut.to_s).not_to be_nil
+    end
+  end
+
+  describe 'a long break' do
+    [
+      [0, '░░░░░░░░░'],
+      [4, '██░░░░░░░'],
+      [8, '█████░░░░'],
+      [12, '███████░░']
+    ].each do |min, cells|
+      it "fills #{cells} after #{min} minutes" do
+        stub(File).read { "long break|#{Time.now.to_i + 900 - (min * 60)}|1" }
+
+        expect(strip(sut.to_s)).to eq("🍏 #{cells}")
+      end
+    end
+  end
+
+  describe 'a work session' do
+    [
+      [0, '░░░░░░░░░'],
+      [8, '███░░░░░░'],
+      [16, '██████░░░'],
+      [24, '█████████']
+    ].each do |min, cells|
+      it "fills #{cells} after #{min} minutes" do
+        stub(File).read { "default|#{Time.now.to_i + 1500 - (min * 60)}" }
+
+        expect(strip(sut.to_s)).to eq("🍅 #{cells}")
+      end
+    end
+  end
+
+  describe 'a break' do
+    [
+      [0, '░░░░░░░░░'],
+      [1, '██░░░░░░░'],
+      [2, '████░░░░░'],
+      [4, '███████░░']
+    ].each do |min, cells|
+      it "fills #{cells} after #{min} minutes" do
+        stub(File).read { "break|#{Time.now.to_i + 300 - (min * 60)}" }
+
+        expect(strip(sut.to_s)).to eq("🍏 #{cells}")
+      end
     end
   end
 end

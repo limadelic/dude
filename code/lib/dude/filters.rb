@@ -1,15 +1,16 @@
 require_relative 'table'
+require_relative 'sentence'
 
 module Dude
   module Filters
     SETS = Table.new(
       'nags' => 'nags/list',
       'loops' => 'loops/list',
-      'color' => 'silo/colored'
+      'color' => 'dudes/colored'
     )
 
     VIEWS = Table.new(
-      'silo' => 'helpers/check_view',
+      Sentence::NAMED => 'helpers/check_view',
       'don' => 'helpers/don_view',
       'doms' => 'helpers/doms_command',
       'dons' => 'helpers/dons_view'
@@ -20,5 +21,8 @@ module Dude
     def self.sources
       Hash.new { |hash, word| hash[word] = SETS[word].new }
     end
+
+    def self.rm?(filters, rest) =
+      rest.first == 'rm' && filters.any? { |text| SETS.key?(text) }
   end
 end

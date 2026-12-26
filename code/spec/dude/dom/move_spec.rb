@@ -21,7 +21,10 @@ describe Dude::Dom::Move do
   let(:files) { {} }
   let(:dirs) { [] }
   let(:merges) { {} }
-  let(:registry) { Object.new }
+  let(:roster) { {} }
+  let(:registry) do
+    Object.new.tap { |r| stub(r).load; stub(r).roster { roster } }
+  end
   let(:moved_state) {
     { 'cwd' => label, 'originCwd' => label, 'linkScanPath' => linked }
   }
@@ -44,7 +47,7 @@ describe Dude::Dom::Move do
   end
 
   before do
-    stub(Dude::Transcript::SiloRegistry).new { registry }
+    stub(Dude::Transcript::DudeRegistry).new { registry }
     stub(registry).load
     stub(registry).doms { { dom => { 'label' => label } } }
     stub(File).read { |path| files.fetch(path) }
@@ -119,6 +122,19 @@ describe Dude::Dom::Move do
         sut.call
       end
     end
+
+    context 'when the dom is a fork and there is no dir' do
+      let(:dom) { 'fig ⑂ feat' }
+      let(:label) { "#{home}/dom/fig ⑂ feat" }
+      let(:target) { "#{claude}/projects/-fixture-home-dom-fig ⑂ feat" }
+
+      before { dirs.delete(source_dir) }
+
+      it 'moves no dir' do
+        dont_allow(FileUtils).mv(source_dir, "#{target}/#{id}")
+        sut.call
+      end
+    end
   end
 
   describe 'a fork already moved' do
@@ -135,6 +151,14 @@ describe Dude::Dom::Move do
     end
   end
 
+  describe 'check with the transcript in the target' do
+    before { files[linked] = '' }
+
+    it 'passes' do
+      expect { sut.check }.not_to raise_error
+    end
+  end
+
   describe 'unknown job name' do
     let(:name) { 'nobody' }
 
@@ -145,6 +169,31 @@ describe Dude::Dom::Move do
       expect {
         sut.call
       }.to raise_error(Dude::Dom::Unknown, 'dom error: no job named nobody')
+    end
+
+    it 'checks the job without a write' do
+      dont_allow(File).write
+      expect { sut.check }
+        .to raise_error(Dude::Dom::Unknown, 'dom error: no job named nobody')
+    end
+  end
+
+  describe 'a job that is off' do
+    let(:roster) { { name => {} } }
+
+    before { files[state_path] = JSON.generate(state.merge('name' => 'other')) }
+
+    it 'raises that it is off and writes nothing' do
+      dont_allow(File).write
+      expect {
+        sut.call
+      }.to raise_error(Dude::Dom::Unknown, 'failed: rec ⑂ fandango is off')
+    end
+
+    it 'checks the job without a write' do
+      dont_allow(File).write
+      expect { sut.check }
+        .to raise_error(Dude::Dom::Unknown, 'failed: rec ⑂ fandango is off')
     end
   end
 end

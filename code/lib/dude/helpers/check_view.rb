@@ -1,5 +1,5 @@
 require_relative '../sentence'
-require_relative '../silo/report'
+require_relative '../dudes/report'
 
 module Dude
   module Helpers
@@ -10,7 +10,7 @@ module Dude
       end
 
       def call
-        report = Dude::Silo::Report.new(name, @registry.roster)
+        report = Dude::Dudes::Report.new(name, @registry.roster)
         puts report.call
         exit 1 unless report.ok?
       end

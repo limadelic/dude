@@ -1,0 +1,25 @@
+module Dude
+  module Dom
+    class Place
+      def self.inside?(folder, root)
+        folder == root || folder.to_s.start_with?("#{root}/")
+      end
+
+      def initialize(label, path)
+        @label = label
+        @roots = path ? roots(File.expand_path(path)) : []
+      end
+
+      def of(folder)
+        root = @roots.find { |path| Place.inside?(folder, path) }
+        @label + folder.delete_prefix(root) if root
+      end
+
+      private
+
+      def roots(path)
+        File.exist?(path) ? [path, File.realpath(path)].uniq : [path]
+      end
+    end
+  end
+end

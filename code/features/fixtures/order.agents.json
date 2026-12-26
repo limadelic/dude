@@ -1,0 +1,42 @@
+[
+  {
+    "id": "7f1a2b60",
+    "name": "dude",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5060,
+    "sessionId": "7f1a2b60-3000-4000-8000-000000003000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/dude"
+  },
+  {
+    "id": "7f1a2b62",
+    "name": "walter",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5062,
+    "sessionId": "7f1a2b62-3000-4000-8000-000000003002",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/dude"
+  },
+  {
+    "id": "7f1a2b63",
+    "name": "rm",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5063,
+    "sessionId": "7f1a2b63-3000-4000-8000-000000003003",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/dude"
+  },
+  {
+    "id": "7f1a2b64",
+    "name": "ls",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5064,
+    "sessionId": "7f1a2b64-3000-4000-8000-000000003004",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/dude"
+  }
+]

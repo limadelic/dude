@@ -9,13 +9,13 @@ describe Dude::Helpers::DomsCommand do
   let(:registry) { Object.new }
   let(:store) { Object.new }
   let(:list) { Object.new }
-  let(:silos) { Object.new }
+  let(:dudes) { Object.new }
   let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
-    stub(Dude::Silo::List).new { silos }
-    stub(Dude::Dom::List).new(store, silos, anything) { list }
+    stub(Dude::Dudes::List).new { dudes }
+    stub(Dude::Dom::List).new(store, dudes, anything) { list }
     stub(list).call { '🔴 fig 3' }
   end
 
@@ -60,7 +60,7 @@ describe Dude::Helpers::DomsCommand do
     let(:names) { ['fig', 'fig ⑂ dew'] }
 
     before do
-      stub(Dude::Dom::List).new(store, silos, anything) do |_, _, selection|
+      stub(Dude::Dom::List).new(store, dudes, anything) do |_, _, selection|
         stub(list).call do
           names.select { |name| selection.keep?(name) }.join("\n")
         end
@@ -75,8 +75,8 @@ describe Dude::Helpers::DomsCommand do
 
   [
     %w[doms off], %w[doms rm 1], %w[doms eli], %w[doms sort], %w[doms on],
-    %w[doms silos], %w[silos doms], %w[doms -doms], %w[doms nags],
-    %w[doms color green], %w[doms silo fig.finch], %w[doms don fig],
+    %w[doms ls], %w[ls doms], %w[doms -doms], %w[doms nags],
+    %w[doms color green], %w[doms @ fig.finch], %w[doms don fig],
     %w[doms fig], %w[doms dom]
   ].each do |sentence|
     context "when the sentence is #{sentence.join(' ')}" do

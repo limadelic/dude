@@ -1,0 +1,12 @@
+@roster:figforks
+Feature: Tcr says why it cannot run
+
+  Scenario Outline: Tcr refuses in one line, for <words>
+    * > dude <words>
+      | failed: <text> |
+
+    Examples:
+      | words             | text                                                  |
+      | tcr               | TCR requires at least one file                        |
+      | tcr notes.txt     | TCR only supports .rb, .ex, .exs, .cs, .ts, .js files |
+      | tcr dew.rb dew.ex | TCR files must be the same platform                   |

@@ -9,7 +9,7 @@ describe Dude::Helpers::Cli do
   let(:dude) { Object.new }
 
   before do
-    stub(Dude::Dudes::Dudes).new { dudes }
+    stub(Dude::Pubs::Dudes).new { dudes }
     stub(dudes).current { dude }
   end
 
@@ -37,10 +37,10 @@ describe Dude::Helpers::Cli do
       expect(output).to include('subfolder')
     end
 
-    it 'raises error when no dude is running' do
+    it 'says so in one line when no dude is running' do
       stub(dudes).current { nil }
 
-      expect { sut.sub('myapp') }.to raise_error('No dude running')
+      expect_abort("failed: no dude running\n") { sut.sub('myapp') }
     end
   end
 end

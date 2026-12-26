@@ -1,0 +1,22 @@
+[
+  {
+    "id": "7f1a2b60",
+    "name": "dude",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5060,
+    "sessionId": "7f1a2b60-3000-4000-8000-000000003000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig/.claude/dudes/dude1"
+  },
+  {
+    "id": "7f1a2b61",
+    "name": "dude.code",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5061,
+    "sessionId": "7f1a2b61-3000-4000-8000-000000003001",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig/.claude/dudes/dude1"
+  }
+]

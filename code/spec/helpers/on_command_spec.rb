@@ -21,18 +21,12 @@ describe Dude::Helpers::OnCommand do
     end
 
     context 'when on is given to a color' do
-      let(:words) { %w[silos color on] }
+      let(:words) { %w[dom fig color on] }
 
       it 'turns the set on' do
         mock(switch).on
         sut.call
       end
-    end
-
-    context 'when on has no filter' do
-      let(:words) { %w[on] }
-
-      it_behaves_like 'the usage'
     end
   end
 end

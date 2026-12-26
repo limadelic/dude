@@ -1,7 +1,7 @@
 require_relative '../local/resolver'
 require_relative '../local/field'
 require_relative '../sentence'
-require_relative '../silo/parentage'
+require_relative '../dudes/parentage'
 require_relative 'selection'
 
 module Dude
@@ -26,20 +26,25 @@ module Dude
       end
 
       def names
-        silos = Selection.new(@words, @registry).silo_names
-        return silos if @named
+        dudes = Selection.new(@words, @registry).dude_names
+        return dudes if @named
 
-        silos.select { |name| parentage.origin(name) == name }
+        dudes.select { |name| parentage.origin(name) == name }
       end
 
-      def parentage = Dude::Silo::Parentage.new(@registry.roster)
+      def parentage = @registry.parentage
 
       def line(owner)
-        path = Dude::Local::Resolver.path_of(owner)
-        text = Dude::Local::Field.new(path, self.class::KEY).text
+        text = Dude::Local::Field.new(path_of(owner), self.class::KEY).text
         return unless text && kind?(owner)
 
         "#{owner}  #{text}"
+      end
+
+      def path_of(owner)
+        return Dude::Local::Resolver.path_of(owner) if names.include?(owner)
+
+        Dude::Local::Resolver.parent_path(owner)
       end
 
       def kind?(owner) = self.class::KINDS.include?(parentage.kind(owner))

@@ -1,6 +1,7 @@
 require 'json'
-require 'cronex'
 require_relative 'agents'
+require_relative 'line'
+require_relative 'period'
 require_relative 'remove'
 require_relative 'schedule'
 
@@ -59,7 +60,8 @@ module Dude
       end
 
       def tasks(dir, state)
-        Schedule.new(dir, state['sessionId'], state['forkParentSessionId'])
+        session = state['resumeSessionId'] || state['sessionId']
+        Schedule.new(dir, session, state['forkParentSessionId'])
           .call
           .uniq { |_id, task| task.values_at('cron', 'prompt') }
       end
@@ -73,14 +75,14 @@ module Dude
       end
 
       def period(task)
-        Cronex::ExpressionDescriptor.new(task['cron']).description
+        Period.new(task['cron']).to_s
       end
 
       def table(rows)
         index, name, period = widths(rows)
         pattern = "%-#{index}d  %-#{name}s  %-#{period}s  %s"
         rows.each_with_index.map do |(label, text, prompt, _id, _session), i|
-          format(pattern, i + 1, label, text, prompt)
+          Line.fit(format(pattern, i + 1, label, text, Line.first(prompt)))
         end
       end
 

@@ -1,0 +1,105 @@
+Feature: New makes a dude with no dom when there is no dom to pick
+
+  @roster:freenewbare
+  Scenario: A name alone with no session makes a dude in the folder it is typed in
+    * > cd ~/fig
+    * > dude new robin
+      | made: robin |
+    * > ls ~/fig/.claude/dudes/robin
+      """
+      CLAUDE.local.md
+      CLAUDE.md
+      """
+    * > cat ~/fig/.claude/dudes/robin/CLAUDE.md
+      """
+      You are robin.
+      """
+
+  @roster:freenewbare
+  Scenario: A name alone with no roster and no dude folder makes a dude with no dom
+    * > cd ~/fig
+    * > dude new robin
+      | made: robin |
+    * > ls ~/fig/.claude/dudes
+      | robin |
+
+  @roster:freenew @dude:owl
+  Scenario: A session with no roster row makes a dude with no dom
+    * > cd ~/fig
+    * > dude new robin
+      | made: robin |
+    * > ls ~/fig/.claude/dudes
+      | robin |
+
+  @roster:freenew @dude:wren
+  Scenario: A caller typed inside its home makes the dude in the folder the home is in
+    * > cd ~/loon/.claude/silos/wren
+    * > dude new robin
+      | made: robin |
+    * > ls ~/loon/.claude/dudes
+      | robin |
+
+  @roster:freenew @dude:wren
+  Scenario: A dude made with a color is listed by name
+    * > cd ~/loon/.claude/silos/wren
+    * > dude new robin color orange
+    * > dude ls robin
+      """
+      ❔ no dom
+        robin
+      """
+
+  @roster:freenew @dude:owl
+  Scenario: A taken name fails
+    * > cd ~/fig
+    * > dude new wren
+      | failed: wren is there already |
+
+  @roster:freenew @dude:wren
+  Scenario: The life of a dude with no dom
+    * > cd ~/loon/.claude/silos/wren
+    * > dude new robin
+      | made: robin |
+    * > dude robin off
+      | off: robin |
+    * > dude robin on
+      | on: robin |
+    * > dude robin mv heron
+      | robin is heron now |
+    * > dude heron rm
+      | removed: heron |
+    * > dude ls heron
+      | ~heron |
+    * > dude heron -rm
+      | back: heron |
+
+  @roster:freenew
+  Scenario: On with no job and no off row turns on a dude with no dom
+    * > cd ~/loon
+    * > dude wren on
+      | on: wren |
+
+  @roster:freenewbare
+  Scenario Outline: A bad name with no dom makes nothing
+    * > cd ~/fig
+    * > dude new <word>
+      | <message> |
+    * > ls -a ~/fig
+      """
+      .
+      ..
+      .keep
+      """
+
+    Examples:
+      | word   | message                                |
+      | rob-in | Usage: dude FILTERS [COMMAND]          |
+      | robin* | Usage: dude FILTERS [COMMAND]          |
+      | core   | failed: core is a command, use @core   |
+      | off    | failed: off is a command, use @off     |
+
+  @roster:freenew @dude:wren
+  Scenario: A name whose old home is on disk with no roster row is taken
+    * > cd ~/loon/.claude/silos/finch
+    * > dude new finch
+      | failed: finch is there already |

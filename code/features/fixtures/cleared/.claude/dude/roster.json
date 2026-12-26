@@ -1,0 +1,23 @@
+{
+  "silos": {
+    "wren": {
+      "id": "7f1a2b3c-0601-4000-8000-000000000601",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/wren"
+    },
+    "dew": {
+      "id": "7f1a2b3c-0602-4000-8000-000000000602",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/dew"
+    }
+  },
+  "doms": {
+    "fig": {
+      "label": "fig",
+      "path": "$HOME/fig",
+      "don": "fig"
+    }
+  }
+}

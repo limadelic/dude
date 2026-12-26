@@ -1,6 +1,5 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/models'
-require_relative '../../lib/dude/transcript/request_counter'
 require_relative '../examples/shared'
 
 describe Dude::StatusLine::Models do
@@ -8,8 +7,8 @@ describe Dude::StatusLine::Models do
   include_context 'made-up home'
 
   describe 'to_s' do
-    let :request_counter do
-      Object.new
+    let :counts do
+      {}
     end
 
     let :transcript_path do
@@ -25,12 +24,7 @@ describe Dude::StatusLine::Models do
     end
 
     let :sut do
-      Dude::StatusLine::Models.new(session, {})
-    end
-
-    before do
-      stub(Dude::Transcript::RequestCounter).new { request_counter }
-      stub(request_counter).count(transcript_path) { counts }
+      Dude::StatusLine::Models.new(session, {}, counts)
     end
 
     context 'with usage across multiple models sorted descending' do
@@ -76,6 +70,18 @@ describe Dude::StatusLine::Models do
       end
     end
 
+    context 'with only opus in use' do
+      let :counts do
+        { 'opus' => 42 }
+      end
+
+      it 'renders only the opus bar in green' do
+        result = sut.to_s
+        expect(strip(result)).to eq('🎭¹⁰')
+        expect(result).to include("\033[42m\033[97m🎭¹⁰")
+      end
+    end
+
     context 'with models having zero requests' do
       let :counts do
         { 'haiku' => 50, 'opus' => 50 }
@@ -107,16 +113,6 @@ describe Dude::StatusLine::Models do
       end
 
       it 'returns current model emoji' do
-        expect(sut.to_s).to eq('🎭')
-      end
-    end
-
-    context 'when request counter raises error' do
-      before do
-        stub(request_counter).count(transcript_path) { raise StandardError }
-      end
-
-      it 'returns current model emoji without raising' do
         expect(sut.to_s).to eq('🎭')
       end
     end
@@ -269,6 +265,38 @@ describe Dude::StatusLine::Models do
         expect(result).to include('🐸⁵')
         expect(result).to include('🎸⁴')
         expect(result).to include('🎭¹')
+      end
+    end
+
+    context 'with haiku 50, opus 10 and opus current' do
+      let :counts do
+        { 'haiku' => 50, 'sonnet' => 0, 'opus' => 10 }
+      end
+
+      it 'shows 8 haiku cells and 2 opus cells, opus highlighted' do
+        result = sut.to_s
+        expect(strip(result)).to eq('🐸⁸🎭²')
+        expect(result).to include("\033[42m\033[97m🎭²")
+      end
+    end
+
+    context 'with equal usage and sonnet current' do
+      let :session do
+        {
+          'model' => { 'id' => 'claude-sonnet-4-5' },
+          'transcript_path' => transcript_path,
+          'rate_limits' => {}
+        }
+      end
+
+      let :counts do
+        { 'haiku' => 10, 'sonnet' => 10, 'opus' => 10 }
+      end
+
+      it 'shows 4, 3 and 3 cells, sonnet highlighted' do
+        result = sut.to_s
+        expect(strip(result)).to eq('🐸⁴🎸³🎭³')
+        expect(result).to include("\033[42m\033[97m🎸³")
       end
     end
   end

@@ -1,4 +1,5 @@
 require_relative 'section'
+require_relative 'text'
 
 module Dude
   module Local
@@ -14,9 +15,7 @@ module Dude
       def line
         return unless @path
 
-        riley_row(File.read(@path).lines)
-      rescue SystemCallError
-        nil
+        riley_row(Text.read(@path).lines)
       end
 
       private

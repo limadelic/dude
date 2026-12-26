@@ -1,5 +1,5 @@
+require_relative 'lock'
 require_relative 'marker'
-require_relative 'stamp'
 require_relative 'words'
 
 module Dude
@@ -19,6 +19,12 @@ module Dude
         marker.write(fresh.last[:at])
       end
 
+      def locked(local, &block)
+        return yield unless @transcript
+
+        Lock.new(Lock.key(local)).call(&block)
+      end
+
       private
 
       def fresh
@@ -35,15 +41,19 @@ module Dude
       end
 
       def marker
+        Marker.new("#{stem}.json")
+      end
+
+      def stem
         name = File.basename(@transcript, '.jsonl')
-        Marker.new(File.join(File.dirname(@transcript), "#{name}.clean.json"))
+        File.join(File.dirname(@transcript), "#{name}.clean")
       end
 
       def row(word)
-        "#{stamp(word)} #{word[:text]}"
+        head, *rest = word[:text].lines(chomp: true)
+        lines = ["- #{head}", *rest.map { |line| "  #{line}" }]
+        "#{lines.join("\n")}\n"
       end
-
-      def stamp(word) = Stamp.new(word[:at].getlocal).call
     end
   end
 end

@@ -1,3 +1,16 @@
 #!/usr/bin/env ruby
-require_relative '../lib/dude/helpers/cli'
-Dude::Helpers::Cli.start(ARGV)
+Encoding.default_external = Encoding::UTF_8
+ARGV.map! { |arg| arg.dup.force_encoding(Encoding::UTF_8) }
+begin
+  require_relative '../lib/dude/helpers/cli'
+  require_relative '../lib/dude/dudes/claude/missing'
+  require_relative '../lib/dude/refusal'
+
+  begin
+    Dude::Helpers::Cli.start(ARGV)
+  rescue Dude::Dudes::Claude::Missing, Dude::Refusal => e
+    abort e.message
+  end
+rescue Interrupt
+  exit 130
+end

@@ -1,0 +1,51 @@
+module Dude
+  class MinionPath
+    PICTURES = %w[.png .jpg .jpeg .gif .webp].freeze
+    FOLDERS = %w[plans skills commands].freeze
+
+    def initialize(path, cwd = nil)
+      @path = path
+      @cwd = cwd
+    end
+
+    def free?
+      return false unless @path.is_a?(String)
+
+      [expanded, real].any? { free_path?(_1) }
+    end
+
+    private
+
+    def expanded
+      File.expand_path(@path, @cwd)
+    end
+
+    def real
+      File.realdirpath(expanded)
+    rescue SystemCallError
+      expanded
+    end
+
+    def free_path?(path)
+      !picture?(path) && !agent?(path) &&
+        (claude_file?(path) || claude_folder?(path))
+    end
+
+    def picture?(path)
+      PICTURES.include?(File.extname(path).downcase)
+    end
+
+    def agent?(path)
+      File.dirname(path).end_with?('/agents')
+    end
+
+    def claude_file?(path)
+      File.basename(path).match?(/\ACLAUDE(\.local(\.[\w.-]+)?)?\.md\z/)
+    end
+
+    def claude_folder?(path)
+      pairs = path.split('/').each_cons(2)
+      pairs.any? { |dir, below| dir == '.claude' && FOLDERS.include?(below) }
+    end
+  end
+end

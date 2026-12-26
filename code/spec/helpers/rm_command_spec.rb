@@ -6,7 +6,7 @@ describe Dude::Helpers::RmCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silo otter rm] }
+  let(:words) { %w[@ otter rm] }
   let(:registry) { Object.new }
   let(:lists) { Object.new }
   let(:retire) { Object.new }
@@ -18,9 +18,19 @@ describe Dude::Helpers::RmCommand do
   end
 
   describe '#call' do
-    it 'takes the silos out' do
+    it 'takes the dudes out' do
       mock(retire).remove
       sut.call
+    end
+
+    context 'when the set is everybody' do
+      let(:words) { %w[ls rm] }
+
+      it 'refuses it and takes nothing out' do
+        dont_allow(retire).remove
+        dont_allow(Dude::Dudes::Claude).run
+        expect { sut.call }.to raise_error(SystemExit)
+      end
     end
 
     context 'when rm takes numbers of a list' do
@@ -52,7 +62,7 @@ describe Dude::Helpers::RmCommand do
     end
 
     context 'when rm has a number and no list' do
-      let(:words) { %w[silo otter rm 3] }
+      let(:words) { %w[@ otter rm 3] }
 
       it_behaves_like 'the usage'
     end

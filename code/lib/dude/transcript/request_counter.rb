@@ -1,90 +1,124 @@
 require 'json'
 require_relative '../model_families'
 require_relative 'line_parser'
+require_relative 'whole_lines'
 
 module Dude
   module Transcript
     class RequestCounter
       include LineParser
-      def count(path)
-        return {} unless File.exist?(path)
+      include WholeLines
 
-        perform_count(path)
-      rescue SystemCallError
-        {}
+      KEEP = 16
+      BUDGET = 32 << 20
+
+      def initialize(budget = BUDGET)
+        @budget = budget
       end
 
-      def perform_count(path)
-        counts = {}
-        process_transcript_file(path, counts)
-        process_subagent_files(path, counts)
-        counts
+      def advance(path, state = {})
+        files = read_all(path, files_of(state))
+        { 'files' => files, 'counts' => totals(files) }
       end
 
       private
 
-      def process_transcript_file(path, counts)
-        seen_ids = Set.new
-        File.read(path).each_line do |line|
-          parse_and_count(line, counts, seen_ids)
+      def read_all(path, saved)
+        left = @budget
+        paths_of(path).each_with_object({}) do |file, files|
+          cur, left = safe_read(file, saved[file], left)
+          files[file] = cur if cur
         end
       end
 
-      def process_subagent_files(path, counts)
-        subagent_dir = subagent_directory(path)
-        return unless subagent_dir && Dir.exist?(subagent_dir)
-
-        process_agent_files(subagent_dir, counts)
-      rescue SystemCallError
-        nil
+      def files_of(state)
+        files = state.is_a?(Hash) ? state['files'] : nil
+        files.is_a?(Hash) ? files : {}
       end
 
-      def subagent_directory(path)
+      def paths_of(path)
+        return [] unless path.is_a?(String) && File.file?(path)
+
+        [path, *subagent_files(path)]
+      end
+
+      def subagent_files(path)
         session_id = File.basename(path, '.jsonl')
-        File.join(File.dirname(path), session_id, 'subagents')
+        dir = File.join(File.dirname(path), session_id, 'subagents')
+        Dir.glob("#{dir}/agent-*.jsonl")
       end
 
-      def process_agent_files(subagent_dir, counts)
-        Dir.glob("#{subagent_dir}/agent-*.jsonl").each do |agent_file|
-          process_agent_file(agent_file, counts)
+      def safe_read(file, saved, left)
+        read_file(file, saved, left)
+      rescue SystemCallError
+        [nil, left]
+      end
+
+      def read_file(file, saved, left)
+        size = File.size(file)
+        cur = usable?(saved, size) ? saved : fresh
+        read_from(file, cur, size, left)
+      end
+
+      def read_from(file, cur, size, left)
+        from = cur['offset']
+        each_whole_line(file, from, [size, from + left].min) do |line|
+          cur = step(cur, line)
         end
+        [cur, left - (cur['offset'] - from)]
       end
 
-      def process_agent_file(agent_file, counts)
-        seen_ids = Set.new
-        File.read(agent_file).each_line do |line|
-          parse_and_count(line, counts, seen_ids)
+      def fresh = { 'offset' => 0, 'ids' => [], 'counts' => {} }
+
+      def usable?(saved, size)
+        saved.is_a?(Hash) && saved['offset'].is_a?(Integer) &&
+          saved['offset'].between?(0, size) &&
+          saved['ids'].is_a?(Array) && saved['counts'].is_a?(Hash)
+      end
+
+      def step(cur, line)
+        counted = count(cur, request_of(line))
+        counted.merge('offset' => cur['offset'] + line.bytesize)
+      end
+
+      def request_of(line)
+        parse_line(line) if line.include?('"model"') && line.include?('"id"')
+      end
+
+      def count(cur, parsed)
+        family, id = identity(parsed)
+        return cur unless family && !cur['ids'].include?(id)
+
+        remember(cur, family, id)
+      end
+
+      def identity(parsed)
+        message = parsed.is_a?(Hash) ? parsed['message'] : nil
+        return [] unless message.is_a?(Hash) && message['id'].is_a?(String)
+
+        [family_of(message['model']), message['id']]
+      end
+
+      def remember(cur, family, id)
+        total = cur['counts'].fetch(family, 0) + 1
+        cur.merge(
+          'ids' => (cur['ids'] + [id]).last(KEEP),
+          'counts' => cur['counts'].merge(family => total)
+        )
+      end
+
+      def family_of(model)
+        return unless model.is_a?(String)
+
+        Dude::ModelFamilies::ALL.map(&:first).find { |family| model.include?(family) }
+      end
+
+      def totals(files)
+        files.each_value.with_object({}) do |file, sum|
+          file['counts'].each do |family, n|
+            sum[family] = sum.fetch(family, 0) + n
+          end
         end
-      end
-
-      def parse_and_count(line, counts, seen_ids)
-        parsed = parse_line(line)
-        return unless parsed && valid_message?(parsed['message'], seen_ids)
-
-        family = extract_family_from_message(parsed['message'])
-        increment_count(parsed['message'], family, counts, seen_ids) if family
-      end
-
-      def valid_message?(message, seen_ids)
-        model = message&.dig('model')
-        id = message&.dig('id')
-        model && id && !seen_ids.include?(id)
-      end
-
-      def extract_family_from_message(message)
-        model = message&.dig('model')
-        extract_family(model) if model
-      end
-
-      def increment_count(message, family, counts, seen_ids)
-        id = message['id']
-        seen_ids.add(id)
-        counts[family] = (counts[family] || 0) + 1
-      end
-
-      def extract_family(model)
-        families = Dude::ModelFamilies::ALL.map(&:first)
-        families.find { |family| model.include?(family) }
       end
     end
   end

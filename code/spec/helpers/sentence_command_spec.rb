@@ -1,4 +1,6 @@
 require_relative '../spec_helper'
+require_relative '../../lib/dude/helpers/cli'
+require_relative '../../lib/dude/helpers/cat_command'
 require_relative '../../lib/dude/helpers/sentence_command'
 require_relative '../../lib/dude/helpers/rm_command'
 require_relative '../../lib/dude/helpers/on_command'
@@ -13,7 +15,9 @@ require_relative '../../lib/dude/helpers/show_command'
 require_relative '../../lib/dude/helpers/message_command'
 require_relative '../../lib/dude/helpers/role_command'
 require_relative '../../lib/dude/helpers/gig_command'
+require_relative '../../lib/dude/helpers/plan_command'
 require_relative '../../lib/dude/helpers/section_command'
+require_relative '../../lib/dude/helpers/minion_sentence'
 require_relative 'usage_examples'
 
 ROUTES = {
@@ -30,17 +34,25 @@ ROUTES = {
   'message' => Dude::Helpers::MessageCommand,
   'role' => Dude::Helpers::RoleCommand,
   'gig' => Dude::Helpers::GigCommand,
+  'plan' => Dude::Helpers::PlanCommand,
   'cat' => Dude::Helpers::CatCommand,
+  'minion' => Dude::Helpers::MinionSentence,
   'riley' => Dude::Helpers::SectionCommand,
   'todo' => Dude::Helpers::SectionCommand,
+  'todos' => Dude::Helpers::SectionCommand,
   'rules' => Dude::Helpers::SectionCommand,
-  'plans' => Dude::Helpers::SectionCommand
+  'plans' => Dude::Helpers::SectionCommand,
+  'cards' => Dude::Helpers::SectionCommand
 }
 
 SAMPLES = {
   'color' => %w[idol fig.finch color green],
-  'mv' => %w[silo wren mv plum],
+  'mv' => %w[@ wren mv plum],
   'new' => %w[new dom zulu],
+  'on' => %w[on @ dude],
+  'off' => %w[off @ dude],
+  'rm' => %w[rm @ dude],
+  '-rm' => %w[-rm @ dude],
   'list' => []
 }
 
@@ -48,7 +60,7 @@ describe Dude::Helpers::SentenceCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silos] }
+  let(:words) { %w[ls] }
   let(:registry) { Object.new }
   let(:actions) { Dude::Commands::COMMANDS }
 
@@ -91,8 +103,8 @@ describe Dude::Helpers::SentenceCommand do
   end
 
   describe '#call' do
-    context 'when the sentence is silo otter rm' do
-      let(:words) { %w[silo otter rm] }
+    context 'when the sentence is dude otter rm' do
+      let(:words) { %w[@ otter rm] }
       let(:command) { Object.new }
 
       before do
@@ -102,6 +114,59 @@ describe Dude::Helpers::SentenceCommand do
 
       it 'calls the command of the word' do
         sut.call
+      end
+    end
+
+    context 'when a command word comes after a name' do
+      let(:words) { %w[@ dew help] }
+
+      it 'sends no message to the dude' do
+        dont_allow(Dude::Dudes::Message).new
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'exits with 1' do
+        expect_abort("help takes no name\n") { sut.call }
+      end
+    end
+
+    context 'when a lone command word comes after a name' do
+      let(:words) { %w[@ dew tcr] }
+
+      it 'sends no message to the dude' do
+        dont_allow(Dude::Dudes::Message).new
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'exits with 1' do
+        expect_abort("tcr takes no name\n") { sut.call }
+      end
+    end
+
+    context 'when a lone command word comes after a set' do
+      let(:words) { %w[loops recap] }
+
+      it 'sends no message to the dude' do
+        dont_allow(Dude::Dudes::Message).new
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'exits with 1' do
+        expect_abort("recap takes no name\n") { sut.call }
+      end
+    end
+
+    context 'when a subcommand of dudes comes after a name' do
+      let(:words) { %w[@ dew dudes list] }
+
+      it 'sends no message to the dude' do
+        dont_allow(Dude::Dudes::Message).new
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'exits with 1' do
+        expect { sut.call }.to output(/Usage: dude FILTERS/).to_stderr
+          .and raise_error(SystemExit)
       end
     end
 
@@ -124,8 +189,10 @@ describe Dude::Helpers::SentenceCommand do
     end
 
     [
-      %w[silos color gren],
-      %w[silo otter color gren],
+      %w[ls color gren],
+      %w[@ otter color gren],
+      %w[ls on],
+      %w[off ls],
       %w[doms off],
       %w[doms dom fig off]
     ].each do |sentence|

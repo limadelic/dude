@@ -19,10 +19,15 @@ module Dude
       def call
         return usage if @sentence.terms.empty?
 
-        doms.each { |dom| Dude::Dom::Sort.new(dom).call }
+        doms.each { |dom| sort(dom) }
       end
 
       private
+
+      def sort(dom)
+        Dude::Dom::Sort.new(dom).call
+        puts "sorted: #{dom}"
+      end
 
       def doms
         Targets.new(@words, @registry).call.map(&:dom).compact.uniq

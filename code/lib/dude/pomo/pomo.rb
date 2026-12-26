@@ -1,4 +1,5 @@
 require_relative '../status_line/format'
+require_relative 'state'
 
 module Dude
   module Pomo
@@ -12,11 +13,14 @@ module Dude
       }
 
       def to_s
-        label, end_time = read_pomo_file
+        label, end_time = State.new.read
         return nil unless end_time&.> Time.now.to_i
+        return render_paused if label == 'paused'
 
         render_bar(label, end_time)
       end
+
+      def render_paused = "#{COLORS[:red]}🍅 paused#{COLORS[:reset]}"
 
       def render_bar(label, end_time)
         total, icon, color_key = pomo_config(label)
@@ -25,14 +29,6 @@ module Dude
       end
 
       private
-
-      def read_pomo_file
-        path = ENV.fetch('POMO_STATUS_FILE', '/tmp/pomo.status')
-        return nil unless File.exist?(path)
-
-        parts = File.read(path).split('|')
-        parts[0] != 'transitioning' && [parts[0], parts[1].to_i]
-      end
 
       def pomo_config(label)
         return POMO_TYPES[label] if POMO_TYPES[label]

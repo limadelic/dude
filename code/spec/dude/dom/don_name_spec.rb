@@ -26,13 +26,13 @@ describe Dude::Dom::DonName do
   end
 
   describe '#call' do
-    it 'takes the don that silos.json marks on the dom' do
+    it 'takes the don that the roster marks on the dom' do
       marks['zoo'] = { 'don' => 'yak' }
       roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
       expect(sut.call).to eq('yak')
     end
 
-    it 'takes the silo with the dom name when silos.json marks none' do
+    it 'takes the dude with the dom name when the roster marks none' do
       roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
       expect(sut.call).to eq('zoo')
     end
@@ -40,19 +40,19 @@ describe Dude::Dom::DonName do
     context 'when a roster don exists and CLAUDE.md claims another' do
       let(:claimed) { 'ant' }
 
-      it 'takes the don that silos.json marks on the dom' do
+      it 'takes the don that the roster marks on the dom' do
         marks['zoo'] = { 'don' => 'yak' }
         roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
         expect(sut.call).to eq('yak')
       end
 
-      it 'takes the silo with the dom name over the CLAUDE.md don' do
+      it 'takes the dude with the dom name over the CLAUDE.md don' do
         roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
         expect(sut.call).to eq('zoo')
       end
     end
 
-    context 'when no silo is marked or named as the dom' do
+    context 'when no dude is marked or named as the dom' do
       let(:claimed) { 'ant' }
 
       it 'takes the don that the CLAUDE.md of the dom path names' do
@@ -60,13 +60,13 @@ describe Dude::Dom::DonName do
       end
     end
 
-    context 'when neither silos.json nor CLAUDE.md names a don' do
+    context 'when neither the roster nor CLAUDE.md names a don' do
       it 'takes the dom name' do
         expect(sut.call).to eq('zoo')
       end
     end
 
-    context 'when silos.json has no entry for the dom' do
+    context 'when the roster has no entry for the dom' do
       let(:listed) { [] }
       let(:claimed) { 'ant' }
 

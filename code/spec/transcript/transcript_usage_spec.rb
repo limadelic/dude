@@ -37,9 +37,10 @@ describe Dude::Transcript::TranscriptUsage do
 
       expect(result[:id]).to eq('msg-1')
       expect(result[:model]).to eq('claude-opus-5')
-      expect(result[:usage]).to eq(
-        { 'input_tokens' => 100, 'output_tokens' => 50 }
-      )
+      expect(result[:usage])
+        .to eq(
+          { 'input_tokens' => 100, 'output_tokens' => 50 }
+        )
       expect(result[:epoch]).to be_a(Integer)
       expect(result[:session]).to eq('sess-123')
     end

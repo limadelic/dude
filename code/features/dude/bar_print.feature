@@ -1,0 +1,63 @@
+@roster:barred
+Feature: dude bar prints the bar that a session drew
+
+  Scenario: dude bar prints the saved bar of dude
+    * > dude bar
+      """
+      🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
+      """
+
+  Scenario Outline: dude bar <word> prints only the brain
+    * > dude bar <word>
+      """
+      🧠 █████░░░░
+      """
+
+    Examples:
+      | word    |
+      | brain   |
+      | context |
+
+  Scenario: dude bar usage prints only the sun and the moon
+    * > dude bar usage
+      """
+      🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
+      """
+
+  @roster:barmodels
+  Scenario: dude bar models prints only the models
+    * > dude bar models
+      """
+      🎭⁶🐸⁴
+      """
+
+  Scenario: A piece with nothing to show says so
+    * > dude bar account
+      | nothing to show for account |
+
+  @pomo:paused
+  Scenario: dude bar pomo shows a paused pomo
+    * > dude bar pomo
+      | 🍅 paused |
+
+  Scenario Outline: dude bar <word> off turns the brain off
+    * > dude bar <word> off
+      | brain is off |
+    * > cat ~/.claude/dude/bar.json
+      """
+      {
+        "pieces": {
+          "context": false
+        }
+      }
+      """
+
+    Examples:
+      | word    |
+      | brain   |
+      | context |
+
+  @roster:barless
+  Scenario: With no saved bar of dude it says so
+    * > dude bar
+      | no bar yet for dude |

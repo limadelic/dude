@@ -5,7 +5,7 @@ describe Dude::Helpers::SectionCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silos todo] }
+  let(:words) { %w[ls todo] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
   let(:roster) do
@@ -16,6 +16,7 @@ describe Dude::Helpers::SectionCommand do
     }
   end
   let(:names) { roster.keys }
+  let(:jobs) { [] }
   let(:sections) do
     {
       ['wren', 'todo'] => ["- water\n"],
@@ -25,22 +26,23 @@ describe Dude::Helpers::SectionCommand do
   end
 
   before do
+    stub(Dude::Job::Reader).new { Struct.new(:call).new(jobs) }
     stub(registry).roster { roster }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
-    stub(selection).silo_names { names }
+    stub(selection).dude_names { names }
     stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
     stub(Dude::Local::Body).new { |path, verb| Struct.new(:lines).new(sections.fetch([path, verb], [])) }
   end
 
   describe '#call' do
-    it 'prints the name and the section lines of each silo with a section' do
+    it 'prints the name and the section lines of each dude with a section' do
       expect { sut.call }.to output(
         "wren\n- water\nwren ⑂ sprig\n- call\noak\n- rake\n"
       ).to_stdout
     end
 
     context 'when a fork is named alone' do
-      let(:words) { %w[silo wren ⑂ sprig todo] }
+      let(:words) { %w[@ wren ⑂ sprig todo] }
       let(:names) { ['wren ⑂ sprig'] }
 
       it 'prints the name and the section lines of the fork itself' do
@@ -48,22 +50,51 @@ describe Dude::Helpers::SectionCommand do
       end
     end
 
-    context 'when a filter is given and the caller has a color' do
-      let(:words) { %w[silo wren ⑂ sprig todo] }
-      let(:names) { ['wren ⑂ sprig'] }
+    context 'when the named dude has a color' do
+      let(:words) { %w[@ wren todo] }
+      let(:names) { ['wren'] }
+      let(:roster) { { 'wren' => { 'type' => 'solo', 'id' => 'sid' } } }
+      let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
 
-      before do
-        stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
-        stub(Dude::Silo::Paint).job_of('sid') { { sessionId: 'sid', color: 'green' } }
+      it 'paints the name line in the color of that dude' do
+        expect { sut.call }.to output(
+          "\e[30;42mwren\e[0m\n- water\n"
+        ).to_stdout
       end
+    end
 
-      it 'prints the name line plain' do
-        expect { sut.call }.to output("wren ⑂ sprig\n- call\n").to_stdout
+    context 'when a named fork has a color' do
+      let(:words) { %w[@ wren ⑂ sprig todo] }
+      let(:names) { ['wren ⑂ sprig'] }
+      let(:roster) do
+        {
+          'wren ⑂ sprig' => {
+            'parent' => 'wren', 'fork' => 'sprig', 'id' => 'fid'
+          }
+        }
+      end
+      let(:jobs) { [{ sessionId: 'fid', color: 'green' }] }
+
+      it 'paints the name line of the fork in its color' do
+        expect { sut.call }.to output(
+          "\e[30;42mwren ⑂ sprig\e[0m\n- call\n"
+        ).to_stdout
+      end
+    end
+
+    context 'when the named dude has its color set to default' do
+      let(:words) { %w[@ wren todo] }
+      let(:names) { ['wren'] }
+      let(:roster) { { 'wren' => { 'type' => 'solo', 'id' => 'sid' } } }
+      let(:jobs) { [{ sessionId: 'sid', color: 'default' }] }
+
+      it 'prints the name line plain, with no escape codes' do
+        expect { sut.call }.to output("wren\n- water\n").to_stdout
       end
     end
 
     context 'when the verb is rules' do
-      let(:words) { %w[silos rules] }
+      let(:words) { %w[ls rules] }
       let(:names) { ['wren'] }
       let(:sections) { { ['wren', 'rules'] => ["- rule\n"] } }
 
@@ -72,12 +103,12 @@ describe Dude::Helpers::SectionCommand do
       end
     end
 
-    context 'when the silo has no section lines' do
+    context 'when the dude has no section lines' do
       let(:names) { ['wren'] }
       let(:sections) { { ['wren', 'todo'] => [] } }
 
-      it 'prints nothing' do
-        expect { sut.call }.to output('').to_stdout
+      it 'says so in one line' do
+        expect { sut.call }.to output("no todos\n").to_stdout
       end
     end
   end

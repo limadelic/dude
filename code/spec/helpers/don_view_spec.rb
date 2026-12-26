@@ -9,18 +9,18 @@ describe Dude::Helpers::DonView do
   let(:words) { %w[don alpha] }
   let(:registry) { Object.new }
   let(:store) { Object.new }
-  let(:silo_list) { Object.new }
+  let(:dude_list) { Object.new }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
     stub(store).verify!('alpha')
-    stub(Dude::Silo::List).new { silo_list }
-    stub(silo_list).dons('alpha') { 'sancho' }
+    stub(Dude::Dudes::List).new { dude_list }
+    stub(dude_list).dons('alpha') { 'plum' }
   end
 
   describe '#call' do
     it 'prints the don of the dom' do
-      expect { sut.call }.to output("sancho\n").to_stdout
+      expect { sut.call }.to output("plum\n").to_stdout
     end
 
     context 'when the dom is unknown' do

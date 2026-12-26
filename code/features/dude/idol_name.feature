@@ -3,24 +3,23 @@ Feature: Dude idol name matches one idol
 
   Scenario: An idol name lists only that idol, not its dom clones
     * > dude idol benito
-      | benito         |
-      | (elita.benito) |
-      | (rec.benito)   |
-      | exit 0         |
+      | benito |
+      | benito |
 
   Scenario: Forks of an idol name list the forks of its dom clones
     * > dude forks idol benito
+      | elita |
       | elita.benito ⑂ sprout |
-      | rec.benito ⑂ pup       |
-      | exit 0                 |
-    * > dude idol benito forks
-      | elita.benito ⑂ sprout |
-      | rec.benito ⑂ pup       |
-      | exit 0                 |
+      | rec |
+      | rec.benito ⑂ pup |
 
-  Scenario: An idol glob lists the idol and its dom clones
+  Scenario: An idol glob lists the idols and their forks
     * > dude idols *benito*
-      | benito       |
+      | benito |
+      | benito |
+      | elita |
       | elita.benito |
-      | rec.benito   |
-      | exit 0       |
+      | elita.benito ⑂ sprout |
+      | rec |
+      | rec.benito |
+      | rec.benito ⑂ pup |

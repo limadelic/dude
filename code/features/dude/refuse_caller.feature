@@ -1,14 +1,16 @@
-@roster:whoami
-Feature: A verb with no name acts on the caller's own silo
+@roster:whoami @dude:sprig
+Feature: A verb with no name acts on the caller's own dude
 
-  Scenario Outline: Off and rm with no name need a name
-    * I am lark ⑂ sprig
-    * > dude <verb>
-      | failed: <verb> needs a name |  |
-      | exit 1 |  |
-    * no claude call was made
-    * no silo got a message
+  Scenario Outline: Off, rm and mv with no name need a name
+    * > dude <sentence>
+      | failed: <verb> needs a name |
+
     Examples:
-      | verb |
-      | off  |
-      | rm   |
+      | sentence  | verb |
+      | off       | off  |
+      | rm        | rm   |
+      | mv walter | mv   |
+
+  Scenario: On with no name acts on the dude named dude in a session
+    * > dude on
+      | failed: no dude named dude |

@@ -32,14 +32,22 @@ describe Dude::Helpers::CatCommand do
       end
 
       context 'with filter words after the verb' do
-        let(:sut) { described_class.new(%w[cat todo silo wren], registry) }
+        let(:sut) { described_class.new(%w[cat todo @ wren], registry) }
 
-        before { mock(Dude::Helpers::SectionCommand).new(%w[todo silo wren], registry) { section } }
+        before { mock(Dude::Helpers::SectionCommand).new(%w[todo @ wren], registry) { section } }
 
         it 'passes the filter words on to the section verb' do
           mock(section).call
           sut.call
         end
+      end
+    end
+
+    context 'when the verb is not a section' do
+      let(:sut) { described_class.new(%w[cat dom fig], registry) }
+
+      it 'warns the usage in one line and exits with 1' do
+        expect_abort("Usage: dude FILTERS [COMMAND]\n") { sut.call }
       end
     end
 
@@ -60,7 +68,7 @@ describe Dude::Helpers::CatCommand do
 
         it 'aborts with the ask for a row' do
           expect_abort(
-            "No local for wren: ask silo to add your row.\n"
+            "No local for wren: ask dude to add your row.\n"
           ) { sut.call }
         end
       end

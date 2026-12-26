@@ -24,6 +24,7 @@ describe Dude::Loops::List do
     stub(File).foreach { |path, &block| read_lines(path, &block) }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows { |*flags| flags == ['--all'] ? all_rows : live_rows }
+    stub($stdout).tty? { false }
   end
 
   def matching(pattern)
@@ -106,6 +107,91 @@ describe Dude::Loops::List do
     end
   end
 
+  describe 'a prompt of many lines' do
+    let(:picked) do
+      [
+        ['nag', 'Every 10 minutes', "\n  \nping\npong", '146042a8', session]
+      ]
+    end
+
+    it 'lists only the first line with text' do
+      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping'])
+    end
+  end
+
+  describe 'a pipe with no terminal' do
+    let(:picked) do
+      [['nag', 'Every 10 minutes', 'ping pong', '146042a8', session]]
+    end
+
+    before { stub($stdout).tty? { false } }
+
+    it 'lists the whole first line' do
+      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping pong'])
+    end
+  end
+
+  describe 'a terminal' do
+    let(:picked) do
+      [['nag', 'Every 10 minutes', 'ping pong', '146042a8', session]]
+    end
+
+    before do
+      stub($stdout).tty? { true }
+      stub(Thor::Shell::Terminal).terminal_width { 30 }
+    end
+
+    it 'cuts the line to the width of the terminal' do
+      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping'])
+    end
+  end
+
+  describe 'a terminal with wide characters' do
+    let(:picked) { [['nag', 'Every 10 minutes', prompt, '146042a8', session]] }
+
+    before do
+      stub($stdout).tty? { true }
+      stub(Thor::Shell::Terminal).terminal_width { 30 }
+    end
+
+    context 'with a prompt of emojis' do
+      let(:prompt) { '🐇' * 30 }
+
+      it 'cuts it to the emojis that fit, two columns each' do
+        expect(sut.call(picked)).to eq(["1  nag  Every 10 minutes  #{'🐇' * 2}"])
+      end
+    end
+
+    context 'with a wide character that would be half out' do
+      let(:prompt) { 'abc界' }
+
+      it 'leaves the character out' do
+        expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  abc'])
+      end
+    end
+
+    context 'with a wide character that fits exactly' do
+      let(:prompt) { 'ab界' }
+
+      it 'keeps the character' do
+        expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ab界'])
+      end
+    end
+  end
+
+  describe 'a time of 0-30/10 * * * *' do
+    before do
+      job
+      carry(task('146042a8', '0-30/10 * * * *'))
+    end
+
+    let(:words) { 'Every 10 minutes, minutes 00 through 30 past the hour' }
+
+    it 'lists the period in words' do
+      expect(sut.call).to eq(["1  nag  #{words}  #{prompt}"])
+    end
+  end
+
   describe 'carry only' do
     before do
       job
@@ -131,6 +217,25 @@ describe Dude::Loops::List do
           '2  nag  Every 15 minutes  heartbeat'
         ]
       )
+    end
+  end
+
+  describe 'a session that was cleared' do
+    let(:cleared) { 'b057e923-1111-4222-8333-444455556666' }
+
+    before do
+      job
+      transcript(*create('a1a1a1a1', ten, 'before the clear'))
+      path = "#{jobs}/#{session}/state.json"
+      state = JSON.parse(files[path]).merge('resumeSessionId' => cleared)
+      files[path] = JSON.generate(state)
+      files["#{projects}/-proj/#{cleared}.jsonl"] =
+        create('b2b2b2b2', '*/15 * * * *', 'heartbeat')
+          .map { |record| JSON.generate(record) }.join("\n")
+    end
+
+    it 'lists the loop of the session that runs now' do
+      expect(sut.call).to eq(['1  nag  Every 15 minutes  heartbeat'])
     end
   end
 
@@ -287,12 +392,12 @@ describe Dude::Loops::List do
   describe 'cron job with no name' do
     before do
       job(name: nil)
-      all_rows << { 'id' => id, 'name' => 'sancho' }
+      all_rows << { 'id' => id, 'name' => 'plum' }
       carry(task('146042a8', ten))
     end
 
     it 'takes the name from claude agents --all' do
-      expect(sut.call).to eq(["1  sancho  Every 10 minutes  #{prompt}"])
+      expect(sut.call).to eq(["1  plum  Every 10 minutes  #{prompt}"])
     end
   end
 
@@ -366,14 +471,14 @@ describe Dude::Loops::List do
     context 'when a loop number is not listed' do
       before do
         stub(remover).call([9]) do
-          raise Dude::Loops::Remove::Error, 'loops error: no loop 9'
+          raise Dude::Loops::Remove::Error, 'no loop 9'
         end
       end
 
       it 'prints the error and returns false' do
         expect do
           expect(sut.clear(picked, [9])).to be false
-        end.to output("loops error: no loop 9\n").to_stderr
+        end.to output("no loop 9\n").to_stderr
       end
     end
   end

@@ -1,4 +1,4 @@
-require_relative '../silo/claude'
+require_relative '../dudes/claude'
 
 module Dude
   module Helpers
@@ -6,23 +6,19 @@ module Dude
       def self.call(name)
         yield
         true
-      rescue Dude::Silo::Claude::Failed => e
+      rescue Dude::Dudes::Claude::Failed => e
         puts "failed: #{name}: #{e.message}"
         false
-      end
-
-      def self.session(name, id, &block)
-        return no_session(name) unless id
-
-        call(name, &block)
       end
 
       def self.found(name, found)
         found ? true : no_session(name)
       end
 
+      def self.line(name) = "failed: no session: #{name}"
+
       def self.no_session(name)
-        puts "failed: no session: #{name}"
+        puts line(name)
         false
       end
     end

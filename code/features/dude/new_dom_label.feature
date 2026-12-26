@@ -2,12 +2,17 @@
 Feature: A new dom has a folder with its name
 
   Scenario: The folder of a new dom has the name, then the icon
-    * in the folder "zulu"
     * > dude new dom zulu 🦓
-    * > dude silo wren mv zulu
-      | moved wren: | dom/zulu  🦓 |
+    * > dude wren mv zulu
+      """
+      moved wren: ~/dom/fig  🔴 → dom/zulu  🦓
+      moved wren ⑂ dew: ~/dom/fig  🔴 → dom/zulu  🦓
+      """
 
   Scenario: The folder of a new forked dom has both names and no icon
     * > dude new dom plum ⑂ feat
-    * > dude silo wren mv plum ⑂ feat
-      | moved wren: | dom/plum ⑂ feat |
+    * > dude wren mv plum ⑂ feat
+      """
+      moved wren: ~/dom/fig  🔴 → dom/plum ⑂ feat
+      moved wren ⑂ dew: ~/dom/fig  🔴 → dom/plum ⑂ feat
+      """

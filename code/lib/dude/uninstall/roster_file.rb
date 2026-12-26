@@ -1,0 +1,108 @@
+require 'fileutils'
+require 'json'
+require_relative '../settings_file'
+require_relative 'git_check'
+require_relative 'mover'
+
+module Dude
+  class Uninstall
+    class RosterFile
+      PATH = 'dude/roster.json'.freeze
+
+      def initialize(home, folder)
+        @path = File.join(home, PATH)
+        @folder = folder
+        @git = GitCheck.new
+      end
+
+      def rows = section('silos')
+
+      def doms = section('doms').to_h.select { _2.is_a?(Hash) }
+
+      def stop(gone, leaving)
+        return [] unless File.exist?(@path)
+        return ["#{PATH} (a link, not a file)"] if File.symlink?(@path)
+        return [PATH] unless movable?(gone, leaving)
+        return if emptied?(gone, leaving, read)
+
+        ["#{PATH} (cannot copy)"] unless copy
+      end
+
+      def run(gone, leaving)
+        data = read
+        return moved if emptied?(gone, leaving, data)
+
+        cut(gone, leaving, data)
+      end
+
+      private
+
+      def movable?(gone, leaving)
+        (gone + leaving).any? && !read.nil? && !@git.tracked?(@path)
+      end
+
+      def section(key)
+        value = read&.fetch(key, {})
+        value if value.is_a?(Hash)
+      end
+
+      def emptied?(gone, leaving, data)
+        data.fetch('silos', {}).keys.all? { gone.include?(_1) } &&
+          data.fetch('doms', {}).keys.all? { leaving.include?(_1) } &&
+          data.except('silos', 'doms').values.all? { empty_list?(_1) }
+      end
+
+      def empty_list?(value)
+        (value.is_a?(Array) || value.is_a?(Hash)) && value.empty?
+      end
+
+      def moved
+        return [] if Mover.move(@path, File.join(@folder, PATH))
+
+        ["#{PATH} (cannot move)"]
+      end
+
+      def cut(gone, leaving, data)
+        store(pruned(data, gone, leaving))
+      rescue SystemCallError
+        ["#{PATH} (cannot write)"]
+      end
+
+      def pruned(data, gone, leaving)
+        dudes = data.fetch('silos', {}).except(*gone)
+        doms = data.fetch('doms', {}).except(*leaving)
+        data.merge('silos' => dudes, 'doms' => doms)
+      end
+
+      def store(data)
+        SettingsFile.new(@path).write(data)
+        []
+      end
+
+      def copy
+        FileUtils.mkdir_p(File.dirname(copy_path))
+        FileUtils.cp(@path, copy_path)
+        true
+      rescue SystemCallError
+        false
+      end
+
+      def copy_path = File.join(@folder, PATH)
+
+      def read
+        return {} unless File.exist?(@path)
+
+        data = JSON.load_file(@path)
+        data if valid?(data)
+      rescue JSON::ParserError, SystemCallError
+        nil
+      end
+
+      def valid?(data)
+        data.is_a?(Hash) && %w[silos doms].all? do |key|
+          data.fetch(key, {}).is_a?(Hash)
+        end
+      end
+    end
+  end
+end

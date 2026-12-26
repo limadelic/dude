@@ -9,6 +9,7 @@ module Dude
       include Usage
 
       SHAPES = [[:numbers]]
+      NUMBER = ->(word) { Integer(word, exception: false) || word }
 
       def initialize(words, registry)
         @words = words
@@ -18,15 +19,20 @@ module Dude
       end
 
       def call
+        refuse_everybody(@sentence.terms)
+        act
+      end
+
+      private
+
+      def act
         return RetireCommand.new(@words, @registry).remove if retiring?
         return needs_name('rm') if @sentence.terms.empty?
         return usage unless @lists.listed?
         return @lists.off if @sentence.words.empty?
 
-        @lists.rm(@sentence.words.map(&:to_i))
+        @lists.rm(@sentence.words.map(&NUMBER))
       end
-
-      private
 
       def retiring?
         !@lists.listed? && @sentence.words.empty? && @sentence.terms.any?

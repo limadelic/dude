@@ -1,23 +1,25 @@
 require_relative '../dom/store'
 require_relative '../filters'
 require_relative '../loops/agents'
-require_relative '../silo/exact'
-require_relative '../silo/list'
-require_relative '../silo/parked'
+require_relative '../dudes/exact'
+require_relative '../refusal'
+require_relative '../dudes/known'
+require_relative '../dudes/list'
+require_relative '../dudes/parked'
 require_relative '../sentence'
-require_relative '../silo/selector'
-require_relative '../transcript/silo_registry'
+require_relative '../dudes/selector'
+require_relative '../transcript/dude_registry'
 require_relative 'sets'
 
 module Dude
   module Helpers
     class Selection
-      def initialize(words, registry, sources = Filters.sources, renderer: Dude::Silo::List)
+      def initialize(words, registry, sources = Filters.sources, renderer: Dude::Dudes::List)
         @registry = registry
         @renderer = renderer
         @sets = Sets.new(sources, registry)
         @sentence = Dude::Sentence.new(words)
-        @selector = Dude::Silo::Selector.new(@sentence.terms)
+        @selector = Dude::Dudes::Selector.new(@sentence.terms)
       end
 
       def call
@@ -31,19 +33,29 @@ module Dude
         check_names
         return [] if @selector.contradictory?
 
-        silo_list(struck)
+        dude_list(struck)
           .blocks(@selector.type, forks: @selector.forks?, **options)
       end
 
       def all_names(every: false)
-        struck = every || named_struck?
-        names = blocks(struck: struck).flat_map do |_header, pairs|
-          pairs.map(&:first)
-        end
-        (names | (@selector.silos & parked_names)) - @registry.removed
+        refuse_hidden
+        (listed(every) | (@selector.dudes & parked_names)) - hidden
       end
 
-      def silo_names(every: false)
+      def listed(every)
+        blocks(struck: every || named_struck?).flat_map do |_header, pairs|
+          pairs.map(&:first)
+        end
+      end
+
+      def hidden = Dudes::Known.new(@registry).hidden
+
+      def refuse_hidden
+        gone = @selector.dudes & hidden
+        raise Refusal, "no dude named #{gone.first}" if gone.any?
+      end
+
+      def dude_names(every: false)
         all_names(every: every).select { |name| @registry.roster.key?(name) }
       end
 
@@ -57,8 +69,8 @@ module Dude
         store = Dude::Dom::Store.new(@registry)
         names.each { |name| store.verify!(name) }
         pairs.each { |type, name| exact.verify!(type, name) }
-        unknown = unknown_silo
-        Dude::Silo::Exact.abort_missing('silo', unknown) if unknown
+        unknown = unknown_dude
+        Dude::Dudes::Exact.abort_missing(Sentence::NAMED, unknown) if unknown
       end
 
       def names = selectors.flat_map { |s| s.doms + s.dons }
@@ -66,41 +78,36 @@ module Dude
       def pairs = selectors.flat_map(&:checks)
 
       def exact
-        @exact ||= Dude::Silo::Exact.new(@registry.known_rows, known_silos)
+        @exact ||= Dude::Dudes::Exact.new(@registry.known_rows, known_dudes)
       end
 
-      def unknown_silo
-        silos = selectors.flat_map(&:silos)
-        return if silos.empty?
+      def unknown_dude
+        dudes = selectors.flat_map(&:dudes)
+        return if dudes.empty?
 
-        (silos - known_silos).first
+        (dudes - known_dudes).first
       end
 
-      def known_silos
-        @known_silos ||= live_names | @registry.known | parked_names
-      end
-
-      def live_names
-        rows = Dude::Loops::Agents.new.rows('--all')
-        rows.map { |row| row['name'] } - @registry.removed
+      def known_dudes
+        @known_dudes ||= Dude::Dudes::Known.new(@registry).names
       end
 
       def parked_names
-        Dude::Silo::Parked.new.read.keys
+        Dude::Dudes::Parked.new.read.keys
       end
 
       def rows
         text = @selector.contradictory? ? '' : listing
-        text.empty? && @selector.filtered? && !@selector.dom ? '0 silos' : text
+        text.empty? && @selector.filtered? && !@selector.dom ? '0 dudes' : text
       end
 
       def listing
-        silo_list.call(@selector.type, forks: @selector.forks?, **options)
+        dude_list.call(@selector.type, forks: @selector.forks?, **options)
       end
 
-      def named_struck? = @selector.forks? || @selector.silos.any?
+      def named_struck? = @selector.forks? || @selector.dudes.any?
 
-      def silo_list(struck = named_struck?)
+      def dude_list(struck = named_struck?)
         store = Dude::Dom::Store.new
         @renderer.new(
           Dude::Loops::Agents.new, store, @registry,

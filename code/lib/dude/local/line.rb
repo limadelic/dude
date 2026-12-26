@@ -40,8 +40,12 @@ module Dude
         return unless path
 
         merge = Merge.new(@input['transcript_path'])
-        merge.mark if Writer.new(@input, merge, @block).call
+        merge.locked(path) { record(merge) }
         summary(path)
+      end
+
+      def record(merge)
+        merge.mark if Writer.new(merge, @block).call
       end
 
       def summary(path)

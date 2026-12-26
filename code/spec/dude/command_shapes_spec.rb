@@ -1,6 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/command_shapes'
-require_relative '../../lib/dude/silo/paint'
+require_relative '../../lib/dude/dudes/paint'
 
 describe Dude::CommandShapes do
   let(:sut) { described_class.new(made_up) }
@@ -8,14 +8,14 @@ describe Dude::CommandShapes do
     {
       'on' => command([[]]),
       'rm' => command([[:numbers]]),
-      'color' => command([[Dude::Silo::Paint::COLOR]]),
+      'color' => command([[Dude::Dudes::Paint::COLOR]]),
       'mv' => command([['dom', :name, 'fork', :name], ['dom', :name], [:name]]),
       'new' => command(
         [
           ['solo', :name], ['fork', :name],
           ['dom', :name, :name], ['dom', :name]
         ],
-        { 'solo' => ['color', Dude::Silo::Paint::COLOR] }
+        { 'solo' => ['color', Dude::Dudes::Paint::COLOR] }
       )
     }
   end
@@ -123,7 +123,7 @@ describe Dude::CommandShapes do
     end
 
     context 'when a top level TAIL is defined' do
-      let(:tail) { { 'color' => ['color', Dude::Silo::Paint::COLOR] } }
+      let(:tail) { { 'color' => ['color', Dude::Dudes::Paint::COLOR] } }
 
       before { stub_const('TAIL', tail) }
 

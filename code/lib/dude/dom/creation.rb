@@ -1,6 +1,6 @@
 require 'fileutils'
 require_relative 'store'
-require_relative '../silo/roster'
+require_relative '../dudes/roster'
 
 module Dude
   module Dom
@@ -26,7 +26,7 @@ module Dude
       def make
         FileUtils.mkdir_p(dir)
         links.each { |target, link| File.symlink(target, File.join(dir, link)) }
-        Silo::Roster.new.add('doms', @name, row)
+        Dudes::Roster.new.add('doms', @name, row)
         puts "made: #{Store.header({ 'emoji' => @emoji }, @name)}"
       end
 

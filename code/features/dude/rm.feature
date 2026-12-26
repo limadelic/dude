@@ -1,105 +1,205 @@
 @roster:retired
-Feature: Rm takes silos out, and -rm brings them back
+Feature: Rm takes dudes out, and -rm brings them back
 
-  Scenario: rm shows the silo struck
-    * > dude silo otter rm
+  Scenario: rm shows the dude struck
+    * > dude otter rm
       | removed: otter |
-      | exit 0 |
-    * > dude silos silo otter
+    * > dude ls otter
       | ~otter |
-      | exit 0 |
     * > dude dom plum
       | ~otter |
       | heron |
 
-  Scenario: -rm brings the silo back
-    * > dude silo otter rm
-    * > dude silo otter -rm
+  Scenario: -rm brings the dude back
+    * > dude otter rm
+    * > dude otter -rm
       | back: otter |
-      | exit 0 |
     * > dude dom plum
-      | otter |
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        heron ⑂ dew
+        heron ⑂ mist
+        otter
+      """
 
-  Scenario: Rm stops the silo and -rm resumes it by its session
-    * > dude silo otter rm
-    * > dude silo otter -rm
-      | back: otter |
-      | exit 0 |
-    * these claude calls were made
-      | stop 7f1a2b01 |
-      | rm 7f1a2b01 |
-      | --bg --name otter --resume 7f1a2b01-1000-4000-8000-000000001000 |
+  Scenario: Ls shows the dude the same before rm and after -rm
+    * > dude ls otter
+      """
+      🎳 plum
+        otter
+      """
+    * > dude otter rm
+    * > dude ls otter
+      | ~otter |
+    * > dude otter -rm
+    * > dude ls otter
+      """
+      🎳 plum
+        otter
+      """
 
-  Scenario: A silo that does not stop fails and shows struck
-    * > dude silo gull rm
-      | failed: |
-      | exit 1 |
+  Scenario: A dude that does not stop fails and shows struck
+    * > dude gull rm
+      | failed: gull: Could not stop gull |
     * > dude dom plum
       | ~gull |
       | heron |
 
-  Scenario: Rm takes out each silo of the set
-    * > dude forks rm
-      | removed: heron ⑂ dew |
-      | removed: heron ⑂ mist |
-      | exit 0 |
-    * > dude dom plum
-      | heron |
-      | (dew) |
-      | (mist) |
+  @claude:stuck
+  Scenario: -rm of a dude that does not come up keeps its row
+    * > dude otter rm
+      | removed: otter |
+    * > dude otter -rm
+      | failed: otter: not live after 60 s, state no job |
+    * > dude ls otter
+      """
+      🎳 plum
+        otter
+      """
 
-  Scenario: Rm after a dom shows the silos of that dom struck
+  @roster:busy
+  Scenario: Rm does not take out a busy dude
+    * > dude heron rm
+      | failed: heron: busy |
+    * > dude dom plum
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        heron ⑂ dew
+        heron ⑂ mist
+        otter
+      """
+
+  Scenario: Rm takes out each dude of the set
+    * > dude forks rm
+      """
+      removed: heron ⑂ dew
+      removed: heron ⑂ mist
+      """
+    * > dude dom plum
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        otter
+      """
+
+  @roster:empty
+  Scenario: Removing one dude leaves the other one on
+    * > dude new
+      | made: dude |
+    * > dude new walter
+      | made: walter |
+    * > dude rm walter
+      | removed: walter |
+    * > dude off
+      | off: dude |
+
+  Scenario: Rm after a dom shows the dudes of that dom struck
     * > dude dom elm rm
       | removed: elm.fern |
-      | exit 0 |
-    * > dude silos
+    * > dude ls
       | ~elm |
       | ~elm.fern |
       | heron |
 
   Scenario: Rm after a dom shows the dom struck in every list
     * > dude dom elm rm
-    * > dude silos
+    * > dude ls
       | ~🌳 elm |
       | ~elm |
       | ~elm.fern |
       | heron |
     * > dude doms
-      | ~🌳 elm |
-    * > dude doms
-      | 🌳 elm | 2 |
+      """
+      🎳 plum 6
+      ~🌳 elm  2
+      """
     * > dude dom elm
       | ~🌳 elm |
       | ~elm |
       | ~elm.fern |
-      | exit 0 |
 
   Scenario: A dom that is not in the roster is unknown
     * > dude dom gecko
-      | unknown dom: gecko |
-      | exit 1 |
+      | failed: unknown dom: gecko |
 
-  Scenario: -rm on the dom shows its silos plain again
+  Scenario: -rm on the dom brings its dudes back on
     * > dude dom elm rm
     * > dude dom elm -rm
       | back: 🌳 elm |
-      | exit 0 |
-    * > dude silos
-      | elm.fern |
-      | (~elm.fern) |
-      | heron |
+    * > dude ls
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        heron ⑂ dew
+        heron ⑂ mist
+        otter
+      🌳 elm
+        elm
+        elm.fern
+      """
 
-  Scenario: Rm of a silo leaves the neighbour whose name it contains plain
-    * > dude silo elm.fern rm
+  Scenario: Rm of a dude leaves the neighbour whose name it contains plain
+    * > dude elm.fern rm
       | removed: elm.fern |
-      | exit 0 |
-    * > dude silos
-      | ~elm.fern |
-      | elm |
-      | (~elm) |
-      | exit 0 |
+    * > dude ls
+      """
+      🎳 plum
+        plum
+        gull
+        heron
+        heron ⑂ dew
+        heron ⑂ mist
+        otter
+      🌳 elm
+        elm
+        ~elm.fern
+      """
 
   Scenario: An unknown name fails
-    * > dude silo gecko rm
-      | no silo named gecko |
-      | exit 1 |
+    * > dude gecko rm
+      | failed: no dude named gecko |
+
+  Scenario Outline: Rm refuses a set that is everybody and takes nothing out
+    * > dude <words>
+      | failed: that means more than one dude: name one |
+    * > dude ls otter
+      """
+      🎳 plum
+        otter
+      """
+
+    Examples:
+      | words          |
+      | ls rm          |
+      | rm ls          |
+      | ls rm 1        |
+      | * rm           |
+      | rm *           |
+      | ls -*finch* rm |
+
+  Scenario Outline: Restore refuses a set that is everybody and brings nothing back
+    * > dude otter rm
+      | removed: otter |
+    * > dude <words>
+      | failed: that means more than one dude: name one |
+    * > dude ls otter
+      | ~otter |
+
+    Examples:
+      | words           |
+      | -rm ls          |
+      | ls -rm          |
+      | -rm *           |
+      | * -rm           |
+      | ls -*otter* -rm |
+      | ls -color -rm   |

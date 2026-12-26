@@ -1,9 +1,16 @@
 require_relative '../dom/move'
 require_relative '../dom/sort'
 require_relative '../dom/store'
+require_relative '../name'
 require_relative '../sentence'
-require_relative '../silo/rename'
-require_relative '../silo/roster'
+require_relative '../dudes/rename'
+require_relative '../dudes/mv_names'
+require_relative '../dudes/home_dom'
+require_relative '../dudes/unfork'
+require_relative '../dudes/home_move'
+require_relative '../dudes/roster'
+require_relative '../refusal'
+require_relative 'move_check'
 require_relative 'targets'
 require_relative 'usage'
 
@@ -12,34 +19,95 @@ module Dude
     class MoveCommand
       include Usage
 
-      SHAPES = [['dom', :name, 'fork', :name], ['dom', :name], [:name]]
+      SHAPES = [
+        ['dom', :name, 'fork', :name], ['dom', :name],
+        [:name, 'dom', :name], [:name], []
+      ]
 
       def initialize(words, registry)
         @words = words
         @registry = registry
         @sentence = Dude::Sentence.new(words)
         @typed = @sentence.words
-        @dom = target(@typed)
+        @dom = into? ? @typed.last : target(@typed)
       end
 
       def call
-        return usage if @sentence.terms.empty?
+        refuse_everybody(@sentence.terms)
+        return needs_name('mv') if @sentence.terms.empty?
+        return rename_into if into?
         return rename unless dom?
 
-        Dude::Dom::Store.new(@registry).open!(@dom)
-        moved = Targets.new(@words, @registry).call.select { |silo| move(silo) }
-        Dude::Dom::Sort.new(@dom).call if moved.any?
+        move_all
       end
 
       private
+
+      def into? = @typed.size == 3 && @typed[1] == 'dom'
+
+      def rename_into
+        return usage unless Dude::Name.good?(@typed.first)
+
+        dudes = Targets.new(@words, @registry, takeover: false).call
+        checked(dudes)
+        dude = renamed(ready(dudes).first)
+        Dude::Dom::Sort.new(@dom).call if move(homed(dude))
+      end
+
+      def checked(dudes)
+        Dude::Dom::Store.new(@registry).open!(@dom)
+        check.rename(dudes, @typed.first)
+      end
+
+      def ready(dudes)
+        check.dudes(dudes)
+        takeover
+        dudes
+      end
+
+      def takeover
+        return if Dude::Dudes::Aside.plan(@registry, @words).empty?
+
+        Dude::Dudes::Aside.takeover(@registry, @words)
+        reload
+      end
+
+      def reload = @registry = Dude::Transcript::DudeRegistry.new.tap(&:load)
+
+      def check = MoveCheck.new(@registry, @dom, @words)
+
+      def homed(dude)
+        reload
+        Dude::Dudes::HomeMove.new(dude.name, @dom, @registry).call
+        dude
+      end
+
+      def renamed(dude)
+        Dude::Dudes::MvNames.rename([dude], @typed.first, @registry)
+        Dude::Dudes::Unfork.new(
+          dude.name, @typed.first, @dom, @registry
+        ).call
+        MoveTarget.new(@typed.first, dude.id, dude.dom)
+      end
+
+      def move_all
+        Dude::Dom::Store.new(@registry).open!(@dom)
+        moved = ready(Targets.new(@words, @registry, takeover: false).call)
+          .select { |dude| move(dude) }
+        Dude::Dom::Sort.new(@dom).call if moved.any?
+      end
 
       def dom?
         @typed.first == 'dom' || Dude::Dom::Store.new(@registry).known?(@dom)
       end
 
       def rename
-        silos = Targets.new(@words, @registry).call
-        Dude::Silo::Rename.new(silos, @dom, @registry).call
+        return usage unless Dude::Name.good?(@dom)
+
+        dudes = Targets.new(@words, @registry, takeover: false).call
+        check.rename(dudes, @dom)
+        takeover
+        Dude::Dudes::MvNames.rename(dudes, @dom, @registry)
       end
 
       def target(words)
@@ -48,19 +116,31 @@ module Dude
         words.drop(1).map { |word| word == 'fork' ? '⑂' : word }.join(' ')
       end
 
-      def move(silo)
-        return puts("#{silo.name} is in #{@dom} already") if silo.dom == @dom
+      def move(dude)
+        return if moved.include?(dude.name)
+        return puts("#{dude.name} is in #{@dom} already") if dude.dom == @dom
 
-        Dude::Dom::Move.new(@dom, silo.name).call
-        set_row(silo.name)
-        puts "moved #{silo.name}: #{label(silo.dom)} → #{label(@dom)}"
+        transfer(dude)
+        forks(dude).each { |fork| move(fork) }
         true
       end
+
+      def transfer(dude)
+        moved << dude.name
+        Dude::Dom::Move.new(@dom, dude.name).call
+        set_row(dude.name)
+        Dude::Dudes::HomeDom.move(dude, @dom)
+        puts "moved #{dude.name}: #{label(dude.dom)} → #{label(@dom)}"
+      end
+
+      def moved = @moved ||= []
+
+      def forks(dude) = check.forks(dude)
 
       def set_row(name)
         return unless @registry.roster.key?(name)
 
-        Dude::Silo::Roster.new.move('silos', name, @dom)
+        Dude::Dudes::Roster.new.move('silos', name, @dom)
       end
 
       def label(dom)

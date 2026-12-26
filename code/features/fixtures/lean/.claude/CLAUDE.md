@@ -1,0 +1,3 @@
+# Core rules
+
+- be concise

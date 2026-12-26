@@ -37,9 +37,9 @@ describe Dude::StatusLine::WindowBand do
       let(:usage) { Object.new }
 
       before do
-        stub(Dude::Transcript::CurrentSilo).new(registry) { current }
+        stub(Dude::Transcript::CurrentDude).new(registry) { current }
         stub(current).call { 'robin' }
-        stub(sut).silo_usage { usage }
+        stub(sut).dude_usage { usage }
         stub(usage).active_count { 2 }
         stub(usage).ratio('robin') { 3 }
       end
@@ -50,22 +50,22 @@ describe Dude::StatusLine::WindowBand do
     end
   end
 
-  describe '#silo_list_data' do
-    let(:silo_usage_double) { Object.new }
+  describe '#dude_list_data' do
+    let(:dude_usage_double) { Object.new }
     let(:registry_double) { Object.new }
 
     before do
       stub(sut).cache_is_stale? { cache_is_stale }
-      stub(sut).silo_usage { silo_usage_double }
-      stub(sut).silo_registry { registry_double }
+      stub(sut).dude_usage { dude_usage_double }
+      stub(sut).dude_registry { registry_double }
     end
 
     context 'when cache is warm' do
       let(:cache_is_stale) { false }
 
-      it 'returns array with silo_usage and registry' do
-        result = sut.silo_list_data
-        expect(result).to eq([silo_usage_double, registry_double])
+      it 'returns array with dude_usage and registry' do
+        result = sut.dude_list_data
+        expect(result).to eq([dude_usage_double, registry_double])
       end
     end
 
@@ -73,7 +73,7 @@ describe Dude::StatusLine::WindowBand do
       let(:cache_is_stale) { true }
 
       it 'returns nil' do
-        expect(sut.silo_list_data).to be_nil
+        expect(sut.dude_list_data).to be_nil
       end
     end
 
@@ -81,7 +81,7 @@ describe Dude::StatusLine::WindowBand do
       let(:cache_is_stale) { raise StandardError, 'cache check failed' }
 
       it 'returns nil' do
-        expect(sut.silo_list_data).to be_nil
+        expect(sut.dude_list_data).to be_nil
       end
     end
   end

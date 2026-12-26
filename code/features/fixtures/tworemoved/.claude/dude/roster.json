@@ -1,0 +1,7 @@
+{
+  "doms": {},
+  "silos": {
+    "dude1": { "id": "7f1a2b62-3000-4000-8000-000000003002", "type": "solo", "home": "$HOME/fig/.claude/dudes/dude1", "removed": true, "was": "dude" },
+    "dude2": { "id": "7f1a2b63-3000-4000-8000-000000003003", "type": "solo", "home": "$HOME/fig/.claude/dudes/dude2", "removed": true, "was": "dude" }
+  }
+}

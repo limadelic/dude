@@ -1,6 +1,8 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
-require_relative '../../lib/dude/dudes/tcr'
+require_relative '../../lib/dude/pubs/tcr'
+require_relative '../../lib/dude/news/news'
+require_relative '../../lib/dude/yolo'
 
 describe Dude::Helpers::Cli do
   include RR::DSL
@@ -13,7 +15,7 @@ describe Dude::Helpers::Cli do
 
   describe '#tcr' do
     before do
-      stub(Dude::Dudes::Tcr).new { tcr_instance }
+      stub(Dude::Pubs::Tcr).new { tcr_instance }
       stub(tcr_instance).run { true }
     end
 
@@ -40,7 +42,7 @@ describe Dude::Helpers::Cli do
     context 'when given files' do
       let(:files) { %w[lib/foo.rb] }
 
-      before { mock(Dude::Dudes::Tcr).new(files) { tcr_instance } }
+      before { mock(Dude::Pubs::Tcr).new(files) { tcr_instance } }
 
       it 'passes files to Tcr' do
         expect { sut.invoke(:tcr, files) }.to raise_error(SystemExit)
@@ -50,7 +52,7 @@ describe Dude::Helpers::Cli do
 
   describe '#reply' do
     before do
-      stub(Dude::Dudes::Dudes).new { dudes }
+      stub(Dude::Pubs::Dudes).new { dudes }
       stub(dudes).current { dude }
     end
 
@@ -65,23 +67,23 @@ describe Dude::Helpers::Cli do
     context 'when no dude is running' do
       before { stub(dudes).current { nil } }
 
-      it 'raises error when no dude is running' do
-        expect { sut.invoke(:reply, ['sender', 'hello']) }.to raise_error(
-          'No dude running'
-        )
+      it 'says so in one line' do
+        expect_abort("failed: no dude running\n") do
+          sut.invoke(:reply, ['sender', 'hello'])
+        end
       end
     end
   end
 
   describe '#pub' do
     before do
-      stub(Dude::Dudes::Pub).new { pub_instance }
+      stub(Dude::Pubs::Pub).new { pub_instance }
       stub(Dir).pwd { '/proj' }
       stub(pub_instance).pub { 'myicon' }
     end
 
     context 'when Pub is created for the working directory' do
-      before { mock(Dude::Dudes::Pub).new(target: '/proj') { pub_instance } }
+      before { mock(Dude::Pubs::Pub).new(target: '/proj') { pub_instance } }
 
       it 'calls Pub.new with current working directory' do
         sut.invoke(:pub, ['myicon'])
@@ -134,7 +136,8 @@ describe Dude::Helpers::Cli do
     end
 
     it 'shows the sentence usage for words that are no command or filter' do
-      [%w[-gecko], %w[hi there]].each do |words|
+      [%w[-gecko], %w[hi there], %w[alley-pr], %w[background_tasks]]
+        .each do |words|
         expect do
           expect { described_class.start(words) }.to(
             raise_error(SystemExit) do |error|
@@ -146,30 +149,85 @@ describe Dude::Helpers::Cli do
     end
   end
 
-  describe 'silos' do
+  describe 'a word with dashes' do
+    it 'gives the usage, exits 1 and sends no message' do
+      dont_allow(Dude::Helpers::SentenceCommand).new
+      %w[ls on dew].each do |word|
+        expect do
+          expect { described_class.start([word, '--help']) }.to(
+            raise_error(SystemExit) do |error|
+              expect(error.status).to eq(1)
+            end
+          )
+        end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
+      end
+    end
+  end
+
+  describe 'yolo' do
+    it 'takes nothing after it and does not start' do
+      dont_allow(Dude::Yolo).new
+      expect do
+        expect { described_class.start(%w[yolo opus]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
+    end
+  end
+
+  describe 'a command word that is no name' do
+    it 'asks claude for no names' do
+      dont_allow(Dude::Dudes::Known).new
+      cli = described_class
+      [%w[status_line], %w[help]].each do |words|
+        args = [words, Dude::Helpers.registry, cli.commands.keys, cli.typed]
+        expect(Dude::SwitchName.rewrite(*args)).to eq(words)
+      end
+    end
+  end
+
+  describe 'the old status_line name' do
+    it 'runs bar' do
+      bar = Object.new
+      mock(Dude::Bar).new { bar }
+      mock(bar).run([])
+
+      described_class.start(%w[status_line])
+    end
+  end
+
+  describe 'ls' do
     let(:registry) { Object.new }
-    let(:silo_list) { Object.new }
+    let(:dude_list) { Object.new }
 
     before do
       stub(Dude::Helpers).registry { registry }
       stub(registry).doms { {} }
       stub(registry).roster { {} }
-      stub(Dude::Silo::List).new { silo_list }
-      stub(silo_list).call { 'alpha' }
+      stub(registry).removed_rows { {} }
+      stub(registry).known { [] }
+      stub(registry).removed { [] }
+      stub(Dude::Dudes::List).new { dude_list }
+      stub(dude_list).call { 'alpha' }
     end
 
-    it 'prints the silo list' do
-      expect { described_class.start(%w[silos]) }.to output("alpha\n").to_stdout
+    it 'prints the dude list' do
+      expect { described_class.start(%w[ls]) }.to output("alpha\n").to_stdout
     end
 
-    it 'fails as too wide for a word that is no action' do
-      expect do
-        expect { described_class.start(%w[silos bogus]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end.to output("failed: set too wide\n").to_stdout
+    it 'names the word that is no dude' do
+      expect_refusal("failed: no dude named bogus\n") do
+        described_class.start(%w[ls bogus])
+      end
+    end
+  end
+
+  describe 'version' do
+    it 'prints only the number' do
+      expect { described_class.start(%w[version]) }
+        .to output(/\A\d+\.\d+\.\d+\n\z/).to_stdout
     end
   end
 
@@ -186,6 +244,8 @@ describe Dude::Helpers::Cli do
 
     before do
       stub(Dude::Helpers).registry { registry }
+      stub(registry).roster { {} }
+      stub(registry).removed_rows { {} }
       stub(Dude::Dom::List).new { dom_list }
       stub(dom_list).call { 'alpha 2' }
     end
@@ -195,7 +255,7 @@ describe Dude::Helpers::Cli do
     end
   end
 
-  describe 'silos with a glob' do
+  describe 'ls with a glob' do
     let(:registry) { Object.new }
     let(:store) { Object.new }
     let(:agents) { Object.new }
@@ -220,7 +280,9 @@ describe Dude::Helpers::Cli do
       stub(registry).doms { {} }
       stub(registry).all_doms { {} }
       stub(registry).roster { roster }
+      stub(registry).removed_rows { {} }
       stub(registry).plain_roster { roster }
+      stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
       stub(registry).removed { [] }
       stub(Dude::Dom::Store).new { store }
       stub(store).load { [{ 'name' => 'zulu' }] }
@@ -232,8 +294,46 @@ describe Dude::Helpers::Cli do
     end
 
     it 'prints only the rows that match the glob' do
-      expect { described_class.start(%w[silos *widget]) }
+      expect { described_class.start(%w[ls *widget]) }
         .to output("zulu\n  alpha.widget\n  beta.widget\n").to_stdout
+    end
+  end
+
+  describe 'news' do
+    let(:news) { Object.new }
+
+    it 'gives the default limit of 5 to the list' do
+      mock(Dude::News::News).new(limit: 5) { news }
+      mock(news).run
+      described_class.start(%w[news])
+    end
+
+    it 'gives the number after news as the limit' do
+      mock(Dude::News::News).new(limit: 3) { news }
+      mock(news).run
+      described_class.start(%w[news 3])
+    end
+
+    it 'takes a number and gives the usage for a word' do
+      dont_allow(Dude::News::News).new
+      expect do
+        expect { described_class.start(%w[news gecko]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
+    end
+
+    it 'gives the usage for dashes' do
+      dont_allow(Dude::News::News).new
+      expect do
+        expect { described_class.start(%w[news --limit 3]) }.to(
+          raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        )
+      end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
     end
   end
 

@@ -1,0 +1,36 @@
+require 'tempfile'
+
+module Dude
+  class Child
+    def self.capture2(*argv, chdir: '.')
+      pipe(argv, chdir, nil)
+    end
+
+    def self.capture3(*argv, chdir: '.')
+      Tempfile.create('claude') do |err|
+        out, status = pipe(argv, chdir, err)
+        err.rewind
+        [out, err.read, status]
+      end
+    end
+
+    def self.pipe(argv, chdir, err)
+      io = IO.popen(command(argv), 'r', **options(chdir, err))
+      [drain(io), $?]
+    end
+
+    def self.command(argv)
+      argv.first.is_a?(Hash) ? argv : [{}, *argv]
+    end
+
+    def self.drain(io)
+      io.read
+    ensure
+      io.close
+    end
+
+    def self.options(chdir, err)
+      { chdir: chdir, in: File::NULL, **(err ? { err: err } : {}) }
+    end
+  end
+end

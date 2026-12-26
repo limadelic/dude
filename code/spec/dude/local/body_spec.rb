@@ -14,15 +14,15 @@ describe Dude::Local::Body do
   end
 
   describe '#lines' do
-    it 'holds the lines of the todo section, as written' do
-      expect(sut.lines).to eq(["\n", "- water\n"])
+    it 'holds the lines of the todo section without the blank ends' do
+      expect(sut.lines).to eq(["- water\n"])
     end
 
     context 'when the verb is rules' do
       let(:verb) { 'rules' }
 
       it 'holds the lines of the rules section' do
-        expect(sut.lines).to eq(["\n", "- rule\n"])
+        expect(sut.lines).to eq(["- rule\n"])
       end
     end
 
@@ -34,7 +34,7 @@ describe Dude::Local::Body do
       end
     end
 
-    context 'when the silo has no local' do
+    context 'when the dude has no local' do
       let(:path) { nil }
 
       it 'holds no lines' do

@@ -14,13 +14,15 @@ describe Dude::Helpers::CallerSection do
       'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' }
     }
   end
+  let(:jobs) { [] }
   let(:names) { ['wren ⑂ sprig'] }
   let(:sections) { { ['wren ⑂ sprig', 'todo'] => ["- call\n"] } }
 
   before do
+    stub(Dude::Job::Reader).new { Struct.new(:call).new(jobs) }
     stub(registry).roster { roster }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
-    stub(selection).silo_names { names }
+    stub(selection).dude_names { names }
     stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
     stub(Dude::Local::Body).new { |path, verb| Struct.new(:lines).new(sections.fetch([path, verb], [])) }
   end
@@ -34,8 +36,7 @@ describe Dude::Helpers::CallerSection do
         stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
         stub(Dude::Local::Session).new { session }
         stub(session).name { caller_name }
-        stub(Dude::Helpers::Selection).new(%w[silo wren ⑂ sprig todo], registry) { selection }
-        stub(Dude::Silo::Paint).job_of('sid') { nil }
+        stub(Dude::Helpers::Selection).new(%w[@ wren ⑂ sprig todo], registry) { selection }
       end
 
       it 'prints the caller and its section lines' do
@@ -43,9 +44,7 @@ describe Dude::Helpers::CallerSection do
       end
 
       context 'when the caller has a color' do
-        before do
-          stub(Dude::Silo::Paint).job_of('sid') { { sessionId: 'sid', color: 'green' } }
-        end
+        let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
 
         it 'paints the name line in the caller color' do
           expect { sut.call }.to output(
@@ -67,7 +66,7 @@ describe Dude::Helpers::CallerSection do
 
         it 'aborts with the ask for a row' do
           expect_abort(
-            "No local for moth: ask silo to add your row.\n"
+            "No local for moth: ask dude to add your row.\n"
           ) { sut.call }
         end
       end

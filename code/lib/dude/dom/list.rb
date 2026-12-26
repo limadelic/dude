@@ -1,4 +1,4 @@
-require_relative '../silo/list'
+require_relative '../dudes/list'
 require_relative 'branch'
 require_relative 'selection'
 require_relative 'store'
@@ -8,16 +8,16 @@ module Dude
     class List
       def initialize(
         store = Store.new,
-        silos = Silo::List.new,
+        dudes = Dudes::List.new,
         selection = Selection.new([])
       )
         @store = store
-        @silos = silos
+        @dudes = dudes
         @selection = selection
       end
 
       def call
-        counts = @silos.counts
+        counts = @dudes.counts
         doms = kept
         rows = doms.map { |dom| row(dom, counts[dom['name']], doms) }
         lines(doms, rows).join("\n")

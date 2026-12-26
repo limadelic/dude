@@ -5,14 +5,13 @@ describe Dude::Helpers::RetireCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silo otter] }
+  let(:words) { %w[@ otter] }
   let(:registry) { Object.new }
   let(:retired) { Object.new }
   let(:selection) { Object.new }
+  let(:agents) { Object.new }
   let(:writer) { Object.new }
   let(:park) { Object.new }
-  let(:unpark) { Object.new }
-  let(:unparked) { nil }
   let(:wake) { Object.new }
   let(:names) { ['otter'] }
   let(:caller_id) { nil }
@@ -29,38 +28,47 @@ describe Dude::Helpers::RetireCommand do
     stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { caller_id }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(Dude::Helpers::Selection).new(words, retired) { selection }
-    stub(selection).silo_names { names }
+    stub(selection).dude_names { names }
+    stub(selection).all_names { names }
     stub(registry).roster { roster }
+    stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
     stub(registry).doms { doms }
     stub(registry).retired { retired }
+    stub(registry).removed_rows { {} }
     stub(retired).roster { roster }
+    stub(retired).parentage { Dude::Dudes::Parentage.new(roster) }
     stub(retired).doms { doms }
-    stub(Dude::Silo::Roster).new { writer }
+    stub(Dude::Dudes::Roster).new { writer }
+    stub(Dude::Loops::Agents).new { agents }
+    stub(agents).rows('--all') { [] }
     stub(writer).remove { |_, name| calls << [:mark, name] }
     stub(writer).restore { |_, name| calls << [:mark, name] }
-    stub(Dude::Silo::Park).new { |name, id| calls << [:park, id] && park }
+    stub(Dude::Dudes::Park).new { |name, id| calls << [:park, id] && park }
     stub(park).call { true }
-    stub(Dude::Silo::Unpark).new { unpark }
-    stub(unpark).call { unparked }
-    stub(Dude::Silo::Wake).new { |id, folder| calls << [:wake, id, folder] && wake }
+    stub(Dude::Dudes::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call
   end
 
   describe '#remove' do
-    it 'asks for the shown silos only' do
-      mock(selection).silo_names(every: false) { names }
+    it 'asks for the shown dudes only' do
+      mock(selection).all_names { names }
       sut.remove
     end
 
-    it 'marks the silo, then prints it' do
+    it 'sets aside only the removed dudes that the words name' do
+      mock(Dude::Dudes::Aside).takeover(registry, words)
+      sut.remove
+    end
+
+    it 'marks the dude, then prints it' do
       expect { sut.remove }.to output("removed: otter\n").to_stdout
       expect(calls).to eq([[:park, 'o1'], [:mark, 'otter']])
     end
 
-    context 'when the silo has no live row' do
+    context 'when the dude has no live row' do
       before { stub(park).call { nil } }
 
-      it 'marks the silo and prints it' do
+      it 'marks the dude and prints it' do
         expect { sut.remove }.to output("removed: otter\n").to_stdout
         expect(calls).to eq([[:park, 'o1'], [:mark, 'otter']])
       end
@@ -91,16 +99,18 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the live silo has no job' do
+    context 'when the live dude has no job' do
       let(:names) { %w[otter gull] }
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Silo::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no job' }
+        stub(Dude::Dudes::Park).new('otter', 'o1', dead: true) do
+          calls << [:park, 'o1'] && failing
+        end
+        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no job' }
       end
 
-      it 'marks the silo, names it as failed, and goes on' do
+      it 'marks the dude, names it as failed, and goes on' do
         expect do
           expect { sut.remove }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
@@ -123,14 +133,18 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the park of one silo fails' do
+    context 'when the park of one dude fails' do
       let(:names) { %w[otter gull] }
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Silo::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
-        mock(writer).remove('silos', 'otter') { calls << [:mark, 'otter'] }
+        stub(Dude::Dudes::Park).new('otter', 'o1', dead: true) do
+          calls << [:park, 'o1'] && failing
+        end
+        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
+        mock(writer).remove('silos', 'otter', 'o1') do
+          calls << [:mark, 'otter']
+        end
       end
 
       it 'prints the failure and gives the others their turn' do
@@ -152,12 +166,12 @@ describe Dude::Helpers::RetireCommand do
         stub(retirement).remove { calls << [:dom] }
       end
 
-      it 'marks the dom before the silos' do
+      it 'marks the dom before the dudes' do
         expect { sut.remove }.to output("removed: otter\n").to_stdout
         expect(calls).to eq([[:dom], [:park, 'o1'], [:mark, 'otter']])
       end
 
-      context 'when the dom has no silos' do
+      context 'when the dom has no dudes' do
         let(:names) { [] }
 
         it 'marks the dom only' do
@@ -192,7 +206,7 @@ describe Dude::Helpers::RetireCommand do
       let(:words) { %w[dom gecko rm] }
 
       before do
-        stub(selection).silo_names { abort 'unknown dom: gecko' }
+        stub(selection).all_names { abort 'unknown dom: gecko' }
         dont_allow(Dude::Dom::Retirement).new
       end
 
@@ -202,73 +216,117 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the dom of a silo is marked' do
+    context 'when the dom of a dude is marked' do
       let(:doms) { {} }
 
-      it 'takes the silo out without the folder of its dom' do
+      it 'takes the dude out without the folder of its dom' do
         expect { sut.remove }.to output("removed: otter\n").to_stdout
       end
     end
   end
 
   describe '#restore' do
-    let(:words) { %w[silo otter -rm] }
+    let(:words) { %w[@ otter -rm] }
 
     context 'when the set comes from the retired registry' do
       let(:live_set) { Object.new }
 
       before do
         stub(Dude::Helpers::Selection).new(words, registry) { live_set }
-        stub(live_set).silo_names { [] }
+        stub(live_set).dude_names { [] }
       end
 
       it 'restores the names that the retired registry gives' do
         expect { sut.restore }.to output("back: otter\n").to_stdout
       end
+
+      it 'sets aside only the removed dudes that the words name' do
+        mock(Dude::Dudes::Aside).takeover(registry, words)
+        expect { sut.restore }.to output("back: otter\n").to_stdout
+      end
     end
 
     context 'when the set is asked for every row' do
-      before { mock(selection).silo_names(every: true) { names } }
+      before { mock(selection).dude_names(every: true) { names } }
 
       it 'restores the rows that no session shows' do
         expect { sut.restore }.to output("back: otter\n").to_stdout
       end
     end
 
-    it 'unmarks the silo, wakes it in its dom folder, then prints it' do
+    it 'unmarks the dude, wakes it in its dom folder, then prints it' do
       expect { sut.restore }.to output("back: otter\n").to_stdout
       expect(calls).to eq(
         [[:mark, 'otter'], [:wake, 'o1', '/fixture/plum']]
       )
     end
 
-    context 'when the silo has a parked row' do
+    context 'when the dude is live and has a parked row' do
+      let(:wake) { Object.new }
+
       before do
-        mock(Dude::Silo::Unpark).new('otter') { unpark }
-        mock(unpark).call { true }
+        stub(Dude::Dudes::Wake).new('otter', 'o1', '/fixture/plum') { wake }
+        mock(wake).call { false }
+        dont_allow(Dude::Dudes::Claude).run
       end
 
-      it 'unmarks the silo and resumes it from the parked row' do
+      it 'wakes it through Wake only, never from the parked row' do
         expect { sut.restore }.to output("back: otter\n").to_stdout
-        expect(calls).to eq([[:mark, 'otter']])
       end
     end
 
-    context 'when the dom of the silo is marked' do
+    context 'when the launch of the dude comes up' do
+      let(:revival) { Object.new }
+
+      before do
+        stub(wake).call { 'j1' }
+        stub(Dude::Dudes::Revive).new { |launches| calls << [:revive, launches] && revival }
+        stub(revival).call { {} }
+        stub(revival).failed { {} }
+      end
+
+      it 'prints it back and exits 0' do
+        expect { sut.restore }.to output("back: otter\n").to_stdout
+        expect(calls).to include([:revive, { 'otter' => 'j1' }])
+      end
+    end
+
+    context 'when the launch of the dude does not come up' do
+      let(:revival) { Object.new }
+
+      before do
+        stub(wake).call { 'j1' }
+        stub(Dude::Dudes::Revive).new { |launches| calls << [:revive, launches] && revival }
+        stub(revival).call { { 'otter' => 'no job' } }
+        stub(revival).failed { {} }
+      end
+
+      it 'names the dude as failed, keeps its row and exits 1' do
+        expect do
+          expect { sut.restore }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output(
+          "failed: otter: not live after 60 s, state no job\n"
+        ).to_stdout
+      end
+    end
+
+    context 'when the dom of the dude is marked' do
       before { stub(registry).doms { {} } }
 
-      it 'wakes the silo in the folder of that dom' do
+      it 'wakes the dude in the folder of that dom' do
         expect { sut.restore }.to output("back: otter\n").to_stdout
         expect(calls).to include([:wake, 'o1', '/fixture/plum'])
       end
     end
 
-    context 'when the wake of the silo fails' do
+    context 'when the wake of the dude fails' do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Silo::Wake).new('o1', '/fixture/plum') { failing }
-        stub(failing).call { raise Dude::Silo::Claude::Failed, 'no room' }
+        stub(Dude::Dudes::Wake).new('otter', 'o1', '/fixture/plum') { failing }
+        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
       end
 
       it 'prints the failure, keeps the mark off, and exits 1' do
@@ -281,16 +339,22 @@ describe Dude::Helpers::RetireCommand do
       end
     end
 
-    context 'when the silo has no session id' do
+    context 'when the dude has no session id' do
       let(:roster) { { 'otter' => { 'dom' => 'plum' } } }
 
-      it 'restores the roster row, names the silo and exits 1' do
+      it 'restores the roster row, names the dude and exits 1' do
         expect do
           expect { sut.restore }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
         end.to output("failed: no session: otter\n").to_stdout
         expect(calls).to eq([[:mark, 'otter']])
+      end
+
+      it 'starts, stops and removes no claude' do
+        dont_allow(Dude::Dudes::Claude).run
+        dont_allow(Dude::Dudes::Claude).start
+        expect { sut.restore }.to raise_error(SystemExit)
       end
     end
 
@@ -303,7 +367,7 @@ describe Dude::Helpers::RetireCommand do
         stub(retirement).restore { calls << [:dom] }
       end
 
-      it 'unmarks the dom before the silos' do
+      it 'unmarks the dom before the dudes' do
         expect { sut.restore }.to output("back: otter\n").to_stdout
         expect(calls).to eq(
           [[:dom], [:mark, 'otter'], [:wake, 'o1', '/fixture/plum']]

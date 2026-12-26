@@ -47,4 +47,8 @@ describe Dude::Commands do
   it 'maps message to MessageCommand' do
     expect(table['message']).to eq(Dude::Helpers::MessageCommand)
   end
+
+  it 'maps minion to MinionSentence' do
+    expect(table['minion']).to eq(Dude::Helpers::MinionSentence)
+  end
 end

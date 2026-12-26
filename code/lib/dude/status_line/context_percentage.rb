@@ -5,10 +5,12 @@ module Dude
     class ContextPercentage
       include Dude::StatusLine::Format
 
+      WINDOW = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW'
       DEFAULT_WINDOW = 200_000
 
-      def initialize(session)
+      def initialize(session, window = ENV[WINDOW])
         @session = session
+        @window = window.to_i
       end
 
       def value
@@ -17,7 +19,15 @@ module Dude
         clamp(pct)
       end
 
+      def of(tokens)
+        clamp(
+          compact_window? ? percentage_from_tokens(tokens) : share(tokens)
+        )
+      end
+
       def calculate_percentage(tokens)
+        return fallback_percentage unless compact_window?
+
         tokens > 0 ? percentage_from_tokens(tokens) : fallback_percentage
       end
 
@@ -28,12 +38,22 @@ module Dude
 
       private
 
+      def compact_window? = @window > 0
+
+      def share(tokens)
+        (tokens * 100 / session_window_size.to_f).round
+      end
+
+      def session_window_size
+        size = @session.dig('context_window', 'context_window_size').to_i
+        size > 0 ? size : DEFAULT_WINDOW
+      end
+
       def autocompact_window
-        env_window = ENV['CLAUDE_CODE_AUTO_COMPACT_WINDOW'].to_i
         cw = @session['context_window'] || {}
         session_window = cw['context_window_size'].to_i
 
-        candidates = [env_window, session_window, DEFAULT_WINDOW]
+        candidates = [@window, session_window, DEFAULT_WINDOW]
           .select { |w| w > 0 }
         candidates.min
       end

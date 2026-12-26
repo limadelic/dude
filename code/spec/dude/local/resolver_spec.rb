@@ -15,9 +15,9 @@ describe Dude::Local::Resolver do
   let(:session) { Object.new }
   let(:idol_file) { "#{home}/.claude/silos/silo/CLAUDE.local.md" }
   let(:idol_exists) { false }
-  let(:full_file) { "#{home}/.claude/silos/sancho.kano/CLAUDE.local.md" }
+  let(:full_file) { "#{home}/.claude/silos/plum.kano/CLAUDE.local.md" }
   let(:full_exists) { false }
-  let(:full_dir) { "#{home}/.claude/silos/sancho.kano" }
+  let(:full_dir) { "#{home}/.claude/silos/plum.kano" }
   let(:full_dir_exists) { false }
   let(:kent_text) { nil }
   let(:kent_root) { "#{home}/.claude/silos/kent/CLAUDE.local.md" }
@@ -28,12 +28,14 @@ describe Dude::Local::Resolver do
   let(:doms) { {} }
 
   before do
-    stub(Dude::Transcript::SiloRegistry).new { registry }
+    stub(Dude::Transcript::DudeRegistry).new { registry }
     stub(registry).load
     stub(registry).roster { roster }
     stub(registry).doms { doms }
     stub(registry).all_doms { doms }
-    stub(File).exist?(anything) { false }
+    stub(File).exist?(anything) do |path|
+      path.include?('/.claude/silos/') && !path.end_with?('.md')
+    end
     stub(File).directory?(anything) { false }
     stub(File).directory?(kent_dir) { kent_dir_exists }
     stub(File).realpath(anything) { |path| path }
@@ -69,17 +71,28 @@ describe Dude::Local::Resolver do
     end
   end
 
-  describe '.silo' do
-    it 'is the silo base name of a dom name with a fork' do
-      expect(described_class.silo('dude.kent ⑂ fandango')).to eq('kent')
+  describe '.dude' do
+    it 'is the dude base name of a dom name with a fork' do
+      expect(described_class.dude('dude.kent ⑂ fandango')).to eq('kent')
     end
 
     it 'is the last part of a dotted name' do
-      expect(described_class.silo('a.b.c')).to eq('c')
+      expect(described_class.dude('a.b.c')).to eq('c')
     end
 
     it 'is the name when there is no dom or fork' do
-      expect(described_class.silo('kent')).to eq('kent')
+      expect(described_class.dude('kent')).to eq('kent')
+    end
+  end
+
+  describe '.parent_path' do
+    it 'resolves the path of a name with its known rows' do
+      stub(described_class).new(
+        { 'name' => 'wren', 'known' => true }, "#{Dir.home}/.claude"
+      ) { Struct.new(:path).new('/fixture/wren/CLAUDE.local.md') }
+
+      expect(described_class.parent_path('wren'))
+        .to eq('/fixture/wren/CLAUDE.local.md')
     end
   end
 
@@ -90,8 +103,8 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the fork is of a dotted name without a silo dir' do
-      let(:name) { 'sancho.kano ⑂ zim' }
+    context 'when the fork is of a dotted name without a dude dir' do
+      let(:name) { 'plum.kano ⑂ zim' }
 
       it 'is nil' do
         expect(sut.parent).to be_nil
@@ -113,12 +126,12 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the fork is of a dotted name with a silo dir' do
-      let(:name) { 'sancho.kano ⑂ zim' }
+    context 'when the fork is of a dotted name with a dude dir' do
+      let(:name) { 'plum.kano ⑂ zim' }
 
       before { stub(File).directory?("#{home}/.claude/silos/kano") { true } }
 
-      it 'is the silo dir of the parent' do
+      it 'is the dude dir of the parent' do
         expect(sut.parent).to eq("#{home}/.claude/silos/kano")
       end
     end
@@ -132,7 +145,7 @@ describe Dude::Local::Resolver do
     end
   end
 
-  describe 'a fork of a silo in silos.json with no folder' do
+  describe 'a fork of a dude in the roster with no folder' do
     let(:name) { 'wren ⑂ moss' }
     let(:roster) do
       {
@@ -152,7 +165,7 @@ describe Dude::Local::Resolver do
     end
   end
 
-  describe '#path of a session in silos.json' do
+  describe '#path of a session in the roster' do
     let(:cwd) { "#{home}/.claude/skills/silo" }
     let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
 
@@ -167,7 +180,7 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the local is in a dom silo dir and the cwd is a subfolder' do
+    context 'when the local is in a dom dude dir and the cwd is a subfolder' do
       let(:name) { 'moss' }
       let(:roster) do
         {
@@ -178,16 +191,41 @@ describe Dude::Local::Resolver do
       end
       let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
 
-      let(:silo_file) { '/fixture/dom/bay/.claude/silos/moss/CLAUDE.local.md' }
+      let(:dude_file) { '/fixture/dom/bay/.claude/silos/moss/CLAUDE.local.md' }
 
       before do
-        stub(File).exist?(silo_file) { true }
-        stub(File).read(silo_file) { '' }
+        stub(File).exist?(dude_file) { true }
+        stub(File).read(dude_file) { '' }
       end
 
-      it 'takes the dom silo dir local, not the cwd' do
+      it 'takes the dom dude dir local, not the cwd' do
         expect(sut.path).to eq(
           '/fixture/dom/bay/.claude/silos/moss/CLAUDE.local.md'
+        )
+      end
+    end
+
+    context 'when the local is in a dom dudes dir and the cwd is a subfolder' do
+      let(:name) { 'moss' }
+      let(:roster) do
+        {
+          'moss' => {
+            'type' => 'solo', 'dom' => 'bay', 'home' => '/fixture/moss'
+          }
+        }
+      end
+      let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
+
+      let(:dudes_file) { '/fixture/dom/bay/.claude/dudes/moss/CLAUDE.local.md' }
+
+      before do
+        stub(File).exist?(dudes_file) { true }
+        stub(File).read(dudes_file) { '' }
+      end
+
+      it 'takes the dom dudes dir local, not the cwd' do
+        expect(sut.path).to eq(
+          '/fixture/dom/bay/.claude/dudes/moss/CLAUDE.local.md'
         )
       end
     end
@@ -201,7 +239,7 @@ describe Dude::Local::Resolver do
       end
       let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
 
-      it 'takes the local of the silo dir under the dom path, not the home' do
+      it 'takes the local of the dude dir under the dom path, not the home' do
         expect(sut.path).to eq(
           '/fixture/dom/bay/.claude/silos/oak/CLAUDE.local.md'
         )
@@ -257,7 +295,7 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the fork has no row and its parent is in silos.json' do
+    context 'when the fork has no row and its parent is in the roster' do
       let(:name) { 'wren ⑂ moss' }
       let(:roster) do
         { 'wren' => { 'type' => 'core', 'home' => '/fixture/wren/home' } }
@@ -278,7 +316,7 @@ describe Dude::Local::Resolver do
       end
       let(:doms) { { 'bay' => { 'path' => '/fixture/dom/bay' } } }
 
-      it 'takes the fork local under the idol silo dir of the dom' do
+      it 'takes the fork local under the idol dude dir of the dom' do
         expect(sut.path).to eq(
           '/fixture/dom/bay/.claude/silos/oak/CLAUDE.local.fern.md'
         )
@@ -311,7 +349,7 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the session is not in silos.json' do
+    context 'when the session is not in the roster' do
       let(:name) { 'nobody' }
 
       it 'takes the root local of the cwd' do
@@ -320,7 +358,7 @@ describe Dude::Local::Resolver do
     end
   end
 
-  describe 'a silo in silos.json with no folder' do
+  describe 'a dude in the roster with no folder' do
     let(:name) { 'alpha' }
     let(:roster) { { 'alpha' => { 'type' => 'solo', 'dom' => 'bay' } } }
     let(:doms) { { 'bay' => {} } }
@@ -350,12 +388,12 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the root and the silo home both index a fork' do
+    context 'when the root and the dude home both index a fork' do
       let(:name) { 'zoo.kent ⑂ agg' }
       let(:root_text) { "# Locals\n\n- zoo.kent ⑂ agg: CLAUDE.local.agg.md\n" }
       let(:kent_text) { "# Locals\n\n- agg: agg/CLAUDE.local.md\n" }
 
-      it 'takes the silo home local' do
+      it 'takes the dude home local' do
         expect(sut.path).to eq("#{home}/.claude/silos/kent/agg/CLAUDE.local.md")
       end
     end
@@ -451,7 +489,7 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the session is the don of its dom home with a silo dir' do
+    context 'when the session is the don of its dom home with a dude dir' do
       let(:home) { '/fixture/ghost' }
       let(:name) { 'el' }
       let(:don_text) { "| @el | don |\n" }
@@ -475,14 +513,14 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the don has a dotted sibling silo dir' do
-      let(:home) { '/fixture/sancho' }
-      let(:name) { 'sancho' }
-      let(:don_text) { "| @sancho | don |\n" }
+    context 'when the don has a dotted sibling dude dir' do
+      let(:home) { '/fixture/plum' }
+      let(:name) { 'plum' }
+      let(:don_text) { "| @plum | don |\n" }
 
       before do
-        stub(File).directory?("#{home}/.claude/silos/sancho") { true }
-        stub(File).directory?("#{home}/.claude/silos/sancho.kano") { true }
+        stub(File).directory?("#{home}/.claude/silos/plum") { true }
+        stub(File).directory?("#{home}/.claude/silos/plum.kano") { true }
       end
 
       it 'takes the root local of the dom home' do
@@ -490,18 +528,18 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the session is an idol with a silo dir and another don' do
+    context 'when the session is an idol with a dude dir and another don' do
       let(:name) { 'cupid0' }
       let(:don_text) { "| @el | don |\n" }
 
       before { stub(File).directory?("#{home}/.claude/silos/cupid0") { true } }
 
-      it 'takes the missing local in the silo dir' do
+      it 'takes the missing local in the dude dir' do
         expect(sut.path).to eq("#{home}/.claude/silos/cupid0/CLAUDE.local.md")
       end
     end
 
-    context 'when a listed silo is the don and its folder is elsewhere' do
+    context 'when a listed dude is the don and its folder is elsewhere' do
       let(:home) { '/fixture/bay' }
       let(:name) { 'bay' }
       let(:elsewhere) { '/fixture/elsewhere' }
@@ -527,7 +565,7 @@ describe Dude::Local::Resolver do
     end
 
     context 'when the dotted name has a local under its full name' do
-      let(:name) { 'sancho.kano' }
+      let(:name) { 'plum.kano' }
       let(:idol_file) { "#{home}/.claude/silos/kano/CLAUDE.local.md" }
       let(:full_exists) { true }
 
@@ -537,7 +575,7 @@ describe Dude::Local::Resolver do
     end
 
     context 'when the dotted name has only an idol local' do
-      let(:name) { 'sancho.kano' }
+      let(:name) { 'plum.kano' }
       let(:idol_file) { "#{home}/.claude/silos/kano/CLAUDE.local.md" }
       let(:idol_exists) { true }
 
@@ -546,17 +584,17 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the dotted name has a silo dir without a local' do
-      let(:name) { 'sancho.kano' }
+    context 'when the dotted name has a dude dir without a local' do
+      let(:name) { 'plum.kano' }
       let(:full_dir_exists) { true }
       let(:root_text) { "rules\n" }
 
-      it 'takes the missing local in the silo dir, not the root local' do
+      it 'takes the missing local in the dude dir, not the root local' do
         expect(sut.path).to eq(full_file)
       end
     end
 
-    context 'when a dom home has the silo dir under the user home' do
+    context 'when a dom home has the dude dir under the user home' do
       let(:home) { '/fixture/dom' }
       let(:name) { 'code' }
       let(:user_dir) { '/user/.claude/silos/code' }
@@ -566,7 +604,7 @@ describe Dude::Local::Resolver do
         stub(File).directory?(user_dir) { true }
       end
 
-      it 'takes the local in the user silo dir' do
+      it 'takes the local in the user dude dir' do
         expect(sut.path).to eq("#{user_dir}/CLAUDE.local.md")
       end
     end
@@ -581,12 +619,12 @@ describe Dude::Local::Resolver do
       end
     end
 
-    context 'when the plain name has a local under its silo' do
+    context 'when the plain name has a local under its dude' do
       let(:name) { 'sonos' }
       let(:idol_file) { "#{home}/.claude/silos/sonos/CLAUDE.local.md" }
       let(:idol_exists) { true }
 
-      it 'takes the local under the silo' do
+      it 'takes the local under the dude' do
         expect(sut.path).to eq(idol_file)
       end
     end
@@ -595,7 +633,7 @@ describe Dude::Local::Resolver do
       let(:name) { 'rec.kent ⑂ fandango' }
       let(:kent_text) { "# Locals\n\n- fandango: x.md\n" }
 
-      it 'takes the indexed local of the idol silo' do
+      it 'takes the indexed local of the idol dude' do
         expect(sut.path).to eq("#{home}/.claude/silos/kent/x.md")
       end
     end
@@ -604,7 +642,7 @@ describe Dude::Local::Resolver do
       let(:name) { 'rec.kent ⑂ fandango' }
       let(:root_text) { "# Locals\n\n- fandango: x\n" }
 
-      it 'takes the fork local under the idol silo' do
+      it 'takes the fork local under the idol dude' do
         expect(sut.path).to eq(
           "#{home}/.claude/silos/kent/CLAUDE.local.fandango.md"
         )
@@ -618,7 +656,7 @@ describe Dude::Local::Resolver do
 
       before { stub(File).directory?("#{home}/.claude/silos/benito") { true } }
 
-      it 'takes the fork local under the parent silo home' do
+      it 'takes the fork local under the parent dude home' do
         expect(sut.path).to eq(
           "#{home}/.claude/silos/benito/CLAUDE.local.fandango.md"
         )
@@ -639,12 +677,12 @@ describe Dude::Local::Resolver do
       let(:name) { 'rec.kent ⑂ fandango' }
       let(:kent_fork) { "#{home}/.claude/silos/kent/CLAUDE.local.fandango.md" }
 
-      it 'takes the fork local under the idol silo' do
+      it 'takes the fork local under the idol dude' do
         expect(sut.path).to eq(kent_fork)
       end
     end
 
-    context 'when a dotted fork has no silo dir of its parent' do
+    context 'when a dotted fork has no dude dir of its parent' do
       let(:name) { 'silo.kent ⑂ zim' }
       let(:kent_dir_exists) { false }
 
@@ -671,7 +709,7 @@ describe Dude::Local::Resolver do
       end
       let(:kent_fork) { "#{home}/.claude/silos/kent/CLAUDE.local.fandango.md" }
 
-      it 'takes the fork local under the idol silo' do
+      it 'takes the fork local under the idol dude' do
         expect(sut.path).to eq(kent_fork)
       end
     end
@@ -683,7 +721,7 @@ describe Dude::Local::Resolver do
       end
       let(:kent_pro) { "#{home}/.claude/silos/kent/CLAUDE.local.pro.md" }
 
-      it 'takes the fork local under the idol silo' do
+      it 'takes the fork local under the idol dude' do
         expect(sut.path).to eq(kent_pro)
       end
     end
@@ -703,7 +741,7 @@ describe Dude::Local::Resolver do
       let(:kent_text) { "# Locals\n\n- pro: pro/notes.txt\n" }
       let(:kent_pro) { "#{home}/.claude/silos/kent/CLAUDE.local.pro.md" }
 
-      it 'takes the fork local under the idol silo' do
+      it 'takes the fork local under the idol dude' do
         expect(sut.path).to eq(kent_pro)
       end
     end

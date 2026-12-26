@@ -4,6 +4,7 @@
     "name": "bay.reed",
     "status": "waiting",
     "waitingFor": "permission",
+    "pid": 6205,
     "startedAt": 1796000000000,
     "cwd": "$HOME/bay"
   },
@@ -11,6 +12,7 @@
     "id": "7f1a2b3c-0031-4000-8000-000000000031",
     "name": "moss.pike",
     "status": "idle",
+    "pid": 6206,
     "startedAt": 1796000000000,
     "cwd": "$HOME/moss"
   },
@@ -18,6 +20,7 @@
     "id": "7f1a2b3c-0041-4000-8000-000000000041",
     "name": "bay.sand",
     "status": "idle",
+    "pid": 6207,
     "startedAt": 1796000000000,
     "cwd": "$HOME/bay"
   }

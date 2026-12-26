@@ -10,16 +10,16 @@ module Dude
       end
 
       def call
-        silo_don || claimed_don || @name
+        dude_don || claimed_don || @name
       end
 
       private
 
-      def silo_don
-        @registry.doms.dig(@name, 'don') || same_name_silo
+      def dude_don
+        @registry.doms.dig(@name, 'don') || same_name_dude
       end
 
-      def same_name_silo
+      def same_name_dude
         @name if @registry.roster.key?(@name)
       end
 

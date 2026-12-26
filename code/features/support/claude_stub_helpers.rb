@@ -1,34 +1,43 @@
-require_relative 'azor_stub'
+require_relative 'claude_send_stub'
 require_relative 'claude_bg_stub'
 require_relative 'claude_respawn_stub'
 require_relative 'claude_restart_stub'
+require_relative 'claude_rm_stub'
 require_relative 'claude_stop_stub'
+require_relative 'claude_trust_stub'
+require_relative 'claude_broken_stub'
 require_relative 'security_stub'
 
 module ClaudeStubHelpers
-  include AzorStub
+  include ClaudeSendStub
   include ClaudeBgStub
+  include ClaudeTrustStub
+  include ClaudeBrokenStub
   include ClaudeRespawnStub
   include ClaudeRestartStub
+  include ClaudeRmStub
   include ClaudeStopStub
   include SecurityStub
 
   def write_claude_stub(name)
-    write_bin('all.json', fixture_json(name, 'agents').gsub('$HOME', @home))
+    agents = fixture_json(name, 'agents') || '[]'
+    write_bin('all.json', agents.gsub('$HOME', @home))
     live = fixture_json(name, 'live') || '[]'
     write_bin('live.json', live.gsub('$HOME', @home))
     write_scripts
   end
 
   def write_scripts
-    write_bin('azor', azor_stub, 0o755)
     write_bin('bg.sh', bg_stub, 0o755)
+    write_bin('send.rb', send_stub, 0o755)
     write_bin('stop.rb', stop_stub, 0o755)
     write_bin('respawn.rb', respawn_stub, 0o755)
     write_tools
   end
 
   def write_tools
+    write_bin('rm.rb', rm_stub, 0o755)
+    write_bin('trust.rb', trust_stub, 0o755)
     write_bin('claude', claude_stub, 0o755)
     write_bin('security', security_stub, 0o755)
     write_bin('live.rb', live_stub, 0o755)
@@ -38,6 +47,40 @@ module ClaudeStubHelpers
     path = File.join(@bin, file)
     File.write(path, text)
     File.chmod(mode, path)
+  end
+
+  def write_transcripts(name)
+    fixture_ids(name).each { |id| touch_transcript(id) }
+  end
+
+  def touch_transcript(id)
+    dir = File.join(@home, '.claude', 'projects', 'fixture')
+    FileUtils.mkdir_p(dir)
+    FileUtils.touch(File.join(dir, "#{id}.jsonl"))
+  end
+
+  def fixture_ids(name)
+    %w[agents live].flat_map { |kind| job_ids(name, kind) } + dude_ids
+  end
+
+  def job_ids(name, kind)
+    JSON.parse(fixture_json(name, kind) || '[]').flat_map do |row|
+      row.values_at('sessionId', 'id').compact
+    end
+  end
+
+  def dude_ids
+    rows = roster_files.flat_map { |path| roster_rows(path) }
+    rows.map { |row| row['id'] }.compact
+  end
+
+  def roster_files
+    pattern = File.join(@home, '**', '{roster,silos}.json')
+    Dir.glob(pattern, File::FNM_DOTMATCH)
+  end
+
+  def roster_rows(path)
+    JSON.parse(File.read(path)).fetch('silos', {}).values
   end
 
   def fixture_json(name, kind)
@@ -51,11 +94,12 @@ module ClaudeStubHelpers
       #!/bin/sh
       case "$*" in
         "agents --all --json") '#{live}' '#{File.join(@bin, 'all.json')}' ;;
-        "agents --json") '#{live}' '#{File.join(@bin, 'live.json')}' ;;
+        "agents --json") '#{live}' '#{File.join(@bin, 'live.json')}' live ;;
         "stop "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'stop.rb')}' "$@" ;;
-        "rm "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}' ;;
-        "respawn "*) '#{File.join(@bin, 'respawn.rb')}' "$@" ;;
-        *--bg*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'bg.sh')}' "$@" ;;
+        "rm "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'rm.rb')}' "$@" ;;
+        "respawn "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'respawn.rb')}' "$@" ;;
+        "-p "*) '#{File.join(@bin, 'send.rb')}' "$@" ;;
+        *--bg*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'trust.rb')}' "$@" && '#{File.join(@bin, 'bg.sh')}' "$@" ;;
         #{restart_cases}
         *) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; echo '[]' ;;
       esac
@@ -66,9 +110,9 @@ module ClaudeStubHelpers
     <<~RB
       #!/usr/bin/env ruby
       require 'json'
-      rows = JSON.parse(File.read(ARGV.fetch(0)))
+      rows = JSON.parse(File.read(ARGV.fetch(0), encoding: 'UTF-8'))
       files = Dir.glob('#{@home}/.claude/jobs/*/state.json')
-      jobs = files.map { |f| JSON.parse(File.read(f)) }
+      jobs = files.map { |f| JSON.parse(File.read(f, encoding: 'UTF-8')) }
       rows.each do |row|
         sid = row['sessionId']
         job = sid && jobs.find { |j| j['sessionId'] == sid }

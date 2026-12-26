@@ -1,0 +1,22 @@
+[
+  {
+    "id": "7f1a2b3c",
+    "name": "wren",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5010,
+    "sessionId": "7f1a2b3c-0501-4000-8000-000000000501",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/elm/.claude/silos/wren"
+  },
+  {
+    "id": "7f1a2b3d",
+    "name": "swift",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5011,
+    "sessionId": "7f1a2b3c-0505-4000-8000-000000000505",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/elm"
+  }
+]

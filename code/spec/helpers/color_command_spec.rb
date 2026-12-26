@@ -10,7 +10,7 @@ describe Dude::Helpers::ColorCommand do
   let(:targets) { Object.new }
   let(:selection) { Object.new }
   let(:calls) { [] }
-  let(:silos) do
+  let(:dudes) do
     [
       Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig'),
       Dude::Helpers::MoveTarget.new('finch', 'f1', 'fig')
@@ -20,8 +20,8 @@ describe Dude::Helpers::ColorCommand do
 
   before do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
-    stub(targets).call { silos }
-    stub(Dude::Silo::Paint).new do |id, color|
+    stub(targets).call { dudes }
+    stub(Dude::Dudes::Paint).new do |id, color|
       calls << [:paint, id, color]
       painter(paints.fetch(id))
     end
@@ -39,7 +39,7 @@ describe Dude::Helpers::ColorCommand do
 
     before do
       stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
-      stub(Dude::Silo::Paint).job_of('sid') { job }
+      stub(Dude::Dudes::Paint).job_of('sid') { job }
     end
 
     it 'prints the color of the caller in that color' do
@@ -79,17 +79,17 @@ describe Dude::Helpers::ColorCommand do
   end
 
   describe '#call' do
-    it 'paints each silo of the set, then lists the set' do
+    it 'paints each dude of the set, then lists the set' do
       sut.call
       expect(calls).to eq(
         [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]]
       )
     end
 
-    context 'when a silo has no session before a good one' do
+    context 'when a dude has no session before a good one' do
       let(:paints) { { 'l1' => false, 'f1' => true } }
 
-      it 'names the silo and exits 1' do
+      it 'names the dude and exits 1' do
         expect do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
@@ -97,7 +97,7 @@ describe Dude::Helpers::ColorCommand do
         end.to output("failed: no session: lark\n").to_stdout
       end
 
-      it 'still paints the good silo with the color, then lists the set' do
+      it 'still paints the good dude with the color, then lists the set' do
         expect { sut.call }.to raise_error(SystemExit)
         expect(calls).to eq(
           [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]]
@@ -106,7 +106,7 @@ describe Dude::Helpers::ColorCommand do
     end
 
     context 'when the set is empty' do
-      let(:silos) { [] }
+      let(:dudes) { [] }
 
       it 'paints nothing, then lists the set' do
         sut.call
@@ -117,5 +117,72 @@ describe Dude::Helpers::ColorCommand do
         expect { sut.call }.not_to raise_error
       end
     end
+  end
+end
+
+describe Dude::Helpers::ColorCommand, 'when the set is everybody' do
+  it 'refuses it before it paints anything' do
+    expect { described_class.new(%w[ls color green], Object.new).call }
+      .to raise_error(SystemExit)
+  end
+end
+
+describe Dude::Helpers::ColorCommand, 'when the set takes -color' do
+  include RR::DSL
+
+  let(:words) { %w[ls -color color green] }
+  let(:registry) { Object.new }
+
+  before do
+    stub(Dude::Helpers::Targets).new(words, registry) { Struct.new(:call).new([]) }
+    stub(Dude::Helpers::Selection).new(words, registry) { Struct.new(:call).new(nil) }
+  end
+
+  it 'does not refuse the set' do
+    expect { described_class.new(words, registry).call }.not_to raise_error
+  end
+end
+
+describe Dude::Helpers::ColorCommand, 'bare color outside a session' do
+  include RR::DSL
+
+  let(:registry) { Object.new }
+  let(:targets) { Object.new }
+  let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
+  let(:sut) { described_class.new(%w[color], registry) }
+
+  before do
+    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
+    stub(targets).call { [Dude::Helpers::MoveTarget.new('ann', 'sid', nil)] }
+    stub(Dude::Dudes::Paint).job_of('sid') { job }
+  end
+
+  it 'reads the live holder and takes no removed dude over' do
+    mock(Dude::Helpers::Targets).new(Dude::DefaultName::TARGET, registry, takeover: false) { targets }
+    dont_allow(Dude::Dudes::Aside).takeover
+
+    expect { sut.call }.to output("  \e[30;42mgreen\e[0m\n").to_stdout
+  end
+end
+
+describe Dude::Helpers::ColorCommand, 'a dude with no dom' do
+  include RR::DSL
+
+  let(:registry) { Object.new }
+  let(:targets) { Object.new }
+  let(:words) { %w[idol finch color green] }
+  let(:sut) { described_class.new(words, registry) }
+
+  before do
+    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(targets).call { [Dude::Helpers::MoveTarget.new('finch', 'f1', nil)] }
+    stub(Dude::Helpers::Selection).new(words, registry) { Struct.new(:call).new(nil) }
+  end
+
+  it 'paints the dude green' do
+    painter = Object.new
+    stub(painter).call { true }
+    mock(Dude::Dudes::Paint).new('f1', 'green') { painter }
+    sut.call
   end
 end

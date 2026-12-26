@@ -1,42 +1,74 @@
 require 'json'
 require_relative 'format'
-require_relative '../dudes/dudes'
+require_relative 'context_base'
 require_relative 'context_percentage'
-require_relative 'dudes'
 require_relative 'section_builder'
+require_relative 'bar_snapshot'
+require_relative 'requests'
+require_relative '../bar_state'
 
 module Dude
   module StatusLine
     class Runner
       include Dude::StatusLine::Format
 
-      def initialize(json_input, activity: nil, dudes: nil, cwd: Dir.pwd)
+      def initialize(json_input, activity: nil,
+        window: ENV[ContextPercentage::WINDOW], log: nil, models: nil)
+        @json = json_input
         @session = (JSON.parse(json_input) rescue default_session)
-        @activity, @dudes, @cwd = activity, dudes, cwd
+        @activity, @window, @log, @models = activity, window, log, models
       end
 
       def run
-        dudes = create_dudes_instance
-        puts build_status_line(dudes, dudes.tick)
+        line = draw(BarState.new.enabled, tick: true)
+        BarSnapshot.save(
+          @session, @json, @window, context.state, models: requests.state
+        )
+        puts line
       rescue StandardError => e
         handle_error(e)
       end
 
+      def draw(names, tick: false)
+        SectionBuilder.new(
+          @session, @activity, context_percentage, base(tick),
+          counts(names, tick)
+        ).build(names).compact.join(' ')
+      end
+
       private
+
+      def base(tick)
+        tick ? context.tick : context.peek
+      end
+
+      def counts(names, tick)
+        return requests.counts unless tick && names.include?('models')
+        return requests.counts unless subscribed?
+
+        requests.tick
+      end
+
+      def subscribed?
+        Dude::StatusLine::Account.new(@session).subscription?
+      end
+
+      def context
+        @context ||= ContextBase.new(@session, percentage, @log || saved('log'))
+      end
+
+      def requests
+        @requests ||= Requests.new(@session, @models || saved('models'))
+      end
+
+      def saved(key)
+        saved = BarSnapshot.read(@session['session_id'])
+        saved.is_a?(Hash) ? saved[key] : nil
+      end
 
       def default_session
         warn "Error parsing JSON: #{$!.message}"
         {}
-      end
-
-      def create_dudes_instance
-        Dude::StatusLine::Dudes.new(
-          @session, dudes_list, @cwd, context_percentage
-        )
-      end
-
-      def dudes_list
-        @dudes_list ||= @dudes || load_dudes
       end
 
       def handle_error(e)
@@ -44,20 +76,12 @@ module Dude
         puts "🧠 [ERROR: #{e.class}]"
       end
 
+      def percentage
+        @percentage ||= ContextPercentage.new(@session, @window)
+      end
+
       def context_percentage
-        @context_percentage ||= Dude::StatusLine::ContextPercentage.new(@session).value
-      end
-
-      def build_status_line(dudes_instance, base_pct)
-        sections = SectionBuilder.new(
-          @session, @activity,
-          context_percentage, base_pct
-        ).build
-        [*sections.compact, dudes_instance.to_s].compact.join(' ')
-      end
-
-      def load_dudes
-        Dude::Dudes::Dudes.new.all
+        @context_percentage ||= percentage.value
       end
     end
   end

@@ -1,0 +1,85 @@
+{
+  "silos": {
+    "benito": {
+      "id": "7f1a2b3c-0301-4000-8000-000000000301",
+      "emoji": "🐕",
+      "dom": "benito",
+      "type": "idol",
+      "home": "$HOME/personas/benito"
+    },
+    "fig.finch": {
+      "id": "7f1a2b3c-0302-4000-8000-000000000302",
+      "emoji": "🪵",
+      "dom": "fig",
+      "type": "idol"
+    },
+    "fig.dash": {
+      "id": "7f1a2b3c-0303-4000-8000-000000000303",
+      "emoji": "🌲",
+      "dom": "fig",
+      "type": "idol"
+    },
+    "otter": {
+      "id": "7f1a2b3c-0304-4000-8000-000000000304",
+      "emoji": "🦦",
+      "dom": "fig",
+      "type": "core",
+      "home": "$HOME/fig/.claude/silos/otter"
+    },
+    "otter ⑂ dew": {
+      "id": "7f1a2b3c-0305-4000-8000-000000000305",
+      "emoji": "🌱",
+      "dom": "fig",
+      "fork": "dew",
+      "parent": "otter"
+    },
+    "rec.benito": {
+      "id": "7f1a2b3c-0306-4000-8000-000000000306",
+      "emoji": "🐩",
+      "dom": "rec",
+      "type": "idol",
+      "removed": true
+    },
+    "rec.benito ⑂ pup": {
+      "id": "7f1a2b3c-0307-4000-8000-000000000307",
+      "emoji": "🦴",
+      "dom": "rec",
+      "fork": "pup",
+      "parent": "rec.benito"
+    },
+    "wren": {
+      "id": "7f1a2b3c-0308-4000-8000-000000000308",
+      "emoji": "🪶",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/wren",
+      "removed": true
+    },
+    "wren ⑂ sprig": {
+      "id": "7f1a2b3c-0309-4000-8000-000000000309",
+      "emoji": "🌿",
+      "dom": "fig",
+      "fork": "sprig",
+      "parent": "wren"
+    },
+    "lark": {
+      "id": "7f1a2b3c-0310-4000-8000-000000000310",
+      "emoji": "🐦",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/lark"
+    },
+    "lark ⑂ trill": {
+      "id": "7f1a2b3c-0311-4000-8000-000000000311",
+      "emoji": "🐣",
+      "dom": "fig",
+      "fork": "trill",
+      "parent": "lark"
+    }
+  },
+  "doms": {
+    "benito": { "label": "benito", "path": "$HOME/benito", "don": "benito" },
+    "fig": { "label": "fig", "path": "$HOME/fig", "don": "fig" },
+    "rec": { "label": "rec", "path": "$HOME/rec", "don": "rec" }
+  }
+}

@@ -1,135 +1,176 @@
 @roster:switched
-Feature: On and off start and stop silos
+Feature: On and off start and stop dudes
 
-  Scenario: Off stops the silo, and it stays in its dom
-    * > dude silo otter off
+  Scenario: Off stops the dude, and it stays in its dom
+    * > dude otter off
       | off: otter |
-      | exit 0 |
     * > dude dom plum
       | otter |
-    * > dude silo otter off
+    * > dude otter off
       | otter is off already |
-      | exit 0 |
 
-  Scenario: Off keeps the silo plain in the silos list
-    * > dude silo otter off
+  Scenario: Off keeps the dude plain in the dudes list
+    * > dude otter off
       | off: otter |
-      | exit 0 |
-    * > dude silos silo otter
-      | otter |
-      | (~otter) |
-      | exit 0 |
+    * > dude ls otter
+      """
+      🎳 plum
+        otter
+      """
 
-  Scenario: On starts a silo that is off
-    * > dude silo wren on
+  Scenario: On starts a dude that is off
+    * > dude wren on
       | on: wren |
-      | exit 0 |
-    * > dude silo wren on
+    * > dude wren on
       | wren is on already |
-      | exit 0 |
 
-  Scenario: On brings back a silo that has no job
-    * > dude silo finch on
+  Scenario: On brings back a dude that has no job
+    * > dude finch on
       | on: finch |
-      | exit 0 |
 
-  Scenario: Off and on take each silo of the set
+  Scenario: Off and on take each dude of the set
     * > dude dom elm off
-      | off: elm.fern |
-      | off: elm.reed |
-      | (otter) |
-      | exit 0 |
+      """
+      off: elm.fern
+      off: elm.reed
+      """
     * > dude on dom elm
-      | on: elm.fern |
-      | on: elm.reed |
-      | exit 0 |
+      """
+      on: elm.fern
+      on: elm.reed
+      """
 
-  Scenario: Off stops a busy silo
-    * > dude silo heron off
-      | off: heron |
-      | exit 0 |
-    * these claude calls were made
-      | stop 7f1a2b21 |
-      | rm 7f1a2b21 |
+  Scenario: Off does not stop a busy dude
+    * > dude heron off
+      | failed: heron: busy |
 
-  Scenario: On gives back the flags that the silo had
-    Given the job of session "7f1a2b20-2000-4000-8000-000000002002" has these respawn flags
-      | --name | heron | --add-dir | /plum/heron | --model | opus |
-    * > dude silo heron off
-      | off: heron |
-      | exit 0 |
-    * > dude silo heron on
-      | on: heron |
-      | exit 0 |
-    * these claude calls were made
-      | stop 7f1a2b21 |
-      | rm 7f1a2b21 |
-      | --bg --name heron --resume 7f1a2b20-2000-4000-8000-000000002002 --add-dir /plum/heron --model opus |
-
-  Scenario: Off stops the silo and removes its job
-    * > dude silo otter off
+  Scenario: On after off wakes the dude again
+    * > dude otter off
       | off: otter |
-      | exit 0 |
-    * these claude calls were made
-      | stop 7f1a2b20 |
-      | rm 7f1a2b20 |
-
-  Scenario: On after off resumes the same session
-    * > dude silo otter off
-      | off: otter |
-      | exit 0 |
-    * > dude silo otter on
+    * > dude otter on
       | on: otter |
-      | exit 0 |
-    * these claude calls were made
-      | stop 7f1a2b20 |
-      | rm 7f1a2b20 |
-      | --bg --name otter --resume 7f1a2b20-2000-4000-8000-000000002001 |
 
-  Scenario: A silo that does not stop fails, and the others stop
-    * > dude silo gull silo otter off
-      | failed: | gull |
-      | off: | otter |
-    * > dude silo otter off
+  Scenario: A dude that does not stop fails, and the others stop
+    * > dude gull otter off
+      """
+      failed: gull: Could not stop gull
+      off: otter
+      """
+    * > dude otter off
       | otter is off already |
-
-  Scenario: Off on a stopped silo only removes its job, and on resumes it
-    * > dude silo tern off
-      | off: tern |
-      | exit 0 |
-    * these claude calls were made
-      | rm 7f1a2b29 |
 
   Scenario: An unknown name fails
-    * > dude silo gecko off
-      | no silo named gecko |
-      | exit 1 |
+    * > dude gecko off
+      | failed: no dude named gecko |
 
   Scenario: Off with no set stops nothing
     * > dude off
-      | failed: off needs a name |  |
-      | exit 1 |  |
-    * > dude silo otter on
+      | failed: no dude named dude |
+    * > dude otter on
       | otter is on already |
 
-  Scenario: On after off brings back each silo that the dom shows, and leaves out a fork that is gone
+  Scenario: On after off brings back each dude that the dom shows
     * > dude dom oak off
-      | off: jay |
-      | off: jay ⑂ mist |
-      | (dusk) |
-      | exit 0 |
+      """
+      off: jay
+      off: jay ⑂ mist
+      off: jay ⑂ wick
+      """
     * > dude dom oak
-      | jay ⑂ mist |
-      | (dusk) |
+      """
+      🌰 oak
+        jay
+        jay ⑂ mist
+        jay ⑂ wick
+      """
     * > dude dom oak on
-      | on: jay |
-      | on: jay ⑂ mist |
-      | (dusk) |
-      | exit 0 |
+      """
+      on: jay
+      on: jay ⑂ mist
+      on: jay ⑂ wick
+      """
 
   Scenario: On of forks starts a gone fork and skips a live one
     * > dude forks on
-      | on: | jay ⑂ dusk |
-      | jay ⑂ mist | is on already |
-    * these claude calls were made
-      | --bg --resume 7f1a2b20-2000-4000-8000-000000002012 |
+      """
+      on: jay ⑂ dusk
+      jay ⑂ mist is on already
+      jay ⑂ wick is on already
+      """
+
+  Scenario: A set of dudes that are on already says so
+    * > dude dom oak on
+      """
+      jay is on already
+      jay ⑂ mist is on already
+      jay ⑂ wick is on already
+      """
+
+  Scenario Outline: On and off refuse a set that is everybody
+    * > dude <words>
+      | failed: that means more than one dude: name one |
+
+    Examples:
+      | words     |
+      | on *      |
+      | off *     |
+      | on -forks |
+
+  Scenario Outline: Ls only lists
+    * > dude <words>
+      | Usage: dude FILTERS [COMMAND] |
+
+    Examples:
+      | words        |
+      | ls on        |
+      | off ls       |
+      | ls forks off |
+
+  @roster:diedon
+  Scenario: A dude whose session died with no process comes on
+    * > dude wren on
+      | on: wren |
+    * > dude ls
+      """
+      🎳 plum
+        ~finch
+        gull
+        heron
+        otter
+        tern
+        wren
+      🌳 elm
+        elm.fern
+        elm.reed
+      🌰 oak
+        jay
+        jay ⑂ mist
+        jay ⑂ wick
+      """
+
+  @roster:diedon
+  Scenario: A dude whose session ended stays in the list, not removed
+    * > dude ls
+      """
+      🎳 plum
+        ~finch
+        gull
+        heron
+        otter
+        tern
+        wren
+      🌳 elm
+        elm.fern
+        elm.reed
+      🌰 oak
+        jay
+        jay ⑂ mist
+        jay ⑂ wick
+      """
+
+  @roster:diedon
+  Scenario: A message to a dude whose session ended says it is off
+    * > dude wren the rug ties the room
+      """
+      wren is off
+      """

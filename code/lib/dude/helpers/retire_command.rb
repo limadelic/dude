@@ -1,11 +1,14 @@
 require_relative '../dom/retirement'
 require_relative '../sentence'
-require_relative '../silo/park'
-require_relative '../silo/roster'
-require_relative '../silo/unpark'
-require_relative '../silo/wake'
+require_relative '../dudes/aside'
+require_relative '../dudes/park'
+require_relative '../dudes/parentage'
+require_relative '../dudes/roster'
+require_relative '../dudes/start_folder'
 require_relative 'attempt'
+require_relative 'relaunch'
 require_relative 'selection'
+require_relative 'targets'
 
 module Dude
   module Helpers
@@ -16,16 +19,17 @@ module Dude
       end
 
       def remove
-        targets = pending(@registry)
+        targets = removal_targets
         dom_row(@registry).remove if dom_name
-        run(targets) { |name, id, _row| remove_silo(name, id) }
+        run(targets) { |name, id, _row| remove_dude(name, id) }
       end
 
       def restore
+        Dude::Dudes::Aside.takeover(@registry, @words)
         retired = @registry.retired
         targets = pending(retired, every: true)
         unmark_all(targets, retired)
-        run(targets, session: true) { |*target| wake_back(*target, retired) }
+        report(Relaunch.new(launch_targets(targets, retired)).call)
       end
 
       private
@@ -35,31 +39,44 @@ module Dude
         targets.each { |name, _id, _row| unmark(name) }
       end
 
-      def remove_silo(name, id)
+      def remove_dude(name, id)
         park(name, id)
-        mark(name)
+        mark(name, id)
         puts "removed: #{name}"
       end
 
       def park(name, id)
-        Dude::Silo::Park.new(name, id).call
-      rescue Dude::Silo::Claude::Failed
-        mark(name)
+        Dude::Dudes::Park.new(name, id, dead: true).call
+      rescue Dude::Dudes::Claude::Failed => e
+        mark(name, id) unless e.is_a?(Dude::Dudes::Claude::Busy)
         raise
       end
 
-      def mark(name)
-        Dude::Silo::Roster.new.remove('silos', name)
+      def mark(name, id)
+        Dude::Dudes::Roster.new.remove('silos', name, id)
       end
 
       def unmark(name)
-        Dude::Silo::Roster.new.restore('silos', name)
+        Dude::Dudes::Roster.new.restore('silos', name)
       end
 
-      def wake_back(name, id, row, registry)
-        Dude::Silo::Unpark.new(name).call ||
-          Dude::Silo::Wake.new(id, folder(registry, row)).call
-        puts "back: #{name}"
+      def launch_targets(targets, registry)
+        parentage = registry.parentage
+        targets.map do |name, id, _row|
+          dom = parentage.dom(name)
+          [name, id, Dude::Dudes::StartFolder.of(name, dom, registry)]
+        end
+      end
+
+      def report(results)
+        results.each { |result| puts back_line(result) }
+        exit 1 if results.any? { |_name, status, _value| status == :failed }
+      end
+
+      def back_line((name, status, value))
+        return "failed: #{value}" if status == :failed
+
+        "back: #{name}"
       end
 
       def dom_row(registry)
@@ -76,23 +93,34 @@ module Dude
         terms.first if terms.one? && !terms.first.minus?
       end
 
-      def run(targets, session: false)
+      def run(targets)
         results = targets.map do |name, id, row|
-          attempt(name, id, session) { yield name, id, row }
+          Attempt.call(name) { yield name, id, row }
         end
         exit 1 if results.include?(false)
       end
 
-      def attempt(name, id, session, &block)
-        return Attempt.session(name, id, &block) if session
-
-        Attempt.call(name, &block)
+      def removal_targets
+        Targets.new(@words, @registry).call.map do |dude|
+          [dude.name, dude.id, @registry.roster[dude.name]]
+        end
       end
 
       def pending(registry, every: false)
-        names = Selection.new(@words, registry).silo_names(every: every)
+        names = Selection.new(words_for(registry), registry)
+          .dude_names(every: every)
         ordered(names.map { |name| [name, registry.roster[name]] })
           .map { |name, row| [name, row['id'], row] }
+      end
+
+      def words_for(registry)
+        @words.map { |word| set_aside_name(word, registry) || word }
+      end
+
+      def set_aside_name(word, registry)
+        return if registry.roster.key?(word)
+
+        registry.roster.select { |_, row| row['was'] == word }.keys.last
       end
 
       def ordered(pairs)
@@ -100,10 +128,6 @@ module Dude
           row['id'] == ENV['CLAUDE_CODE_SESSION_ID']
         end
         others + mine
-      end
-
-      def folder(registry, row)
-        registry.doms.dig(row['dom'], 'path')
       end
     end
   end

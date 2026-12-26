@@ -9,45 +9,40 @@ require_relative 'price_table'
 require_relative 'sun_band'
 require_relative 'week_band'
 require_relative 'account_band'
-require_relative 'silo_list'
-require_relative '../transcript/silo_usage'
-require_relative '../transcript/silo_registry'
+require_relative 'dude_list'
+require_relative '../transcript/dude_usage'
+require_relative '../transcript/dude_registry'
 require_relative '../transcript/usage_cache_store'
 
 module Dude
   module StatusLine
     class SectionBuilder
-      def initialize(session, activity, context_pct, base_pct)
-        @session = session
-        @activity = activity
-        @context_pct = context_pct
-        @base_pct = base_pct
+      def initialize(session, activity, context_pct, base_pct, counts = {})
+        @session, @activity = session, activity
+        @context_pct, @base_pct, @counts = context_pct, base_pct, counts
         @account = Dude::StatusLine::Account.new(session)
       end
 
-      def build
-        if @account.subscription?
-          rate_limit_sections
-        else
-          enterprise_sections
-        end
+      PIECES = {
+        'context' => :context_section,
+        'pomo' => :pomo_section,
+        'usage' => :usage_section,
+        'models' => :models_section,
+        'account' => :account_section
+      }.freeze
+
+      def build(names = PIECES.keys)
+        names.flat_map { |name| Array(send(PIECES.fetch(name))) }
       end
 
       private
 
-      def rate_limit_sections
-        [
-          context_section, pomo_section, five_hour_section, silo_list_section,
-          seven_day_section, models_section, account_section
-        ]
-      end
-
-      def enterprise_sections
-        [
-          context_section, pomo_section,
-          enterprise_daily_section, enterprise_monthly_section, models_section,
-          account_section
-        ]
+      def usage_section
+        if @account.subscription?
+          [five_hour_section, dude_list_section, seven_day_section]
+        else
+          [enterprise_daily_section, enterprise_monthly_section]
+        end
       end
 
       def context_section
@@ -59,7 +54,7 @@ module Dude
       end
 
       def models_section
-        Dude::StatusLine::Models.new(@session, activity_data).to_s
+        Dude::StatusLine::Models.new(@session, activity_data, @counts).to_s
       end
 
       def account_section
@@ -83,11 +78,11 @@ module Dude
         ).to_s
       end
 
-      def silo_list_section
+      def dude_list_section
         return unless @session['rate_limits']&.dig('five_hour') &&
-          (data = five_hour_band&.silo_list_data)
+          (data = five_hour_band&.dude_list_data)
 
-        Dude::StatusLine::SiloList.new(*data).call.then { |r| r.empty? ? nil : r }
+        Dude::StatusLine::DudeList.new(*data).call.then { |r| r.empty? ? nil : r }
       rescue StandardError
         nil
       end
@@ -114,13 +109,11 @@ module Dude
       end
 
       def enterprise_spend
-        @enterprise_spend ||= Dude::StatusLine::EnterpriseSpendProvider.new(
-          @session, token
-        ).get
-      end
+        return @enterprise_spend if defined?(@enterprise_spend)
 
-      def token
-        @memoized_token ||= Dude::StatusLine::AnthropicToken.fetch
+        @enterprise_spend = Dude::StatusLine::EnterpriseSpendProvider.new(
+          @session
+        ).get
       end
 
       def five_hour_band

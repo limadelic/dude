@@ -1,4 +1,6 @@
 require_relative 'line_command'
+require_relative '../dudes/session_colors'
+require_relative '../job/reader'
 require_relative '../local/block'
 require_relative '../local/body'
 require_relative '../local/resolver'
@@ -9,16 +11,16 @@ module Dude
   module Helpers
     class SectionCommand < LineCommand
       def call
-        return super unless bare?
+        return (puts "no #{word}" if super.empty?) unless bare?
 
-        words = ['silo', *caller_name.split(' '), verb]
+        words = [Sentence::NAMED, *caller_name.split(' '), verb]
         require_relative 'caller_section'
         CallerSection.new(words, @registry).call
       end
 
       private
 
-      def bare? = Dude::Sentence.new(@words).terms.empty?
+      def bare? = terms.empty?
 
       def caller_name
         name = own.name
@@ -32,15 +34,29 @@ module Dude
 
       def owners = names
 
-      def names = Selection.new(@words, @registry).silo_names
+      def names = Selection.new(@words, @registry).dude_names
 
       def line(owner)
         path = Dude::Local::Resolver.path_of(owner)
         lines = Dude::Local::Body.new(path, verb).lines
-        "#{heading(owner)}\n#{lines.join}" if lines.any?
+        return "#{heading(owner)}\n#{lines.join}" if lines.any?
+
+        "#{heading(owner)}\nno #{word}" if alone?
       end
 
-      def heading(owner) = owner
+      def heading(owner) = colors.tint(owner, session(owner))
+
+      def session(owner) = @registry.roster.dig(owner, 'id')
+
+      def colors
+        @colors ||= Dude::Dudes::SessionColors.new(Dude::Job::Reader.new.call)
+      end
+
+      def alone? = terms.any? { |term| term.kind == Sentence::NAMED }
+
+      def word = verb == 'todo' ? 'todos' : verb
+
+      def terms = Dude::Sentence.new(@words).terms
 
       def id = ENV['CLAUDE_CODE_SESSION_ID']
 

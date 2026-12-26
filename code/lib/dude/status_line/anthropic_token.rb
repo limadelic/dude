@@ -1,5 +1,5 @@
 require 'json'
-require 'open3'
+require_relative '../child'
 
 module Dude
   module StatusLine
@@ -29,7 +29,7 @@ module Dude
       end
 
       def self.capture_keychain
-        Open3.capture3(
+        Dude::Child.capture3(
           'security', 'find-generic-password',
           '-s', 'Claude Code-credentials',
           '-w'

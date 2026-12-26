@@ -1,0 +1,21 @@
+{
+  "silos": {
+    "lark": {
+      "id": "7f1a2b3c-0401-4000-8000-000000000401",
+      "emoji": "🐦",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/lark"
+    },
+    "lark ⑂ sprig": {
+      "id": "7f1a2b3c-0402-4000-8000-000000000402",
+      "emoji": "🌿",
+      "dom": "fig",
+      "fork": "sprig",
+      "parent": "lark"
+    }
+  },
+  "doms": {
+    "fig": { "label": "fig", "path": "$HOME/fig", "don": "fig" }
+  }
+}

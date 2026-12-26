@@ -1,0 +1,117 @@
+require 'json'
+require_relative '../dudes/parentage'
+
+module Dude
+  module Transcript
+    class DudeRegistry
+      ROSTER = '~/.claude/dude/roster.json'.freeze
+      OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
+
+      class << self
+        attr_writer :path
+
+        def path
+          @path || roster_path
+        end
+
+        private
+
+        def roster_path
+          old = File.expand_path(OLD_ROSTER)
+          new = File.expand_path(ROSTER)
+          File.exist?(old) && !File.exist?(new) ? old : new
+        end
+      end
+
+      def initialize(path = self.class.path)
+        @path = path
+        @roster, @all = {}, {}
+        @all_doms, @doms = {}, {}
+        @removed_rows = {}
+      end
+
+      def load
+        return unless File.exist?(@path)
+
+        assign(JSON.load_file(@path))
+      rescue JSON::ParserError, StandardError
+        assign({})
+      end
+
+      def roster
+        @roster
+      end
+
+      def doms
+        @doms
+      end
+
+      def removed
+        @removed_rows.keys
+      end
+
+      def removed_rows
+        @removed_rows
+      end
+
+      def retired
+        Retired.new(@path).tap(&:load)
+      end
+
+      def all_doms
+        @all_doms
+      end
+
+      def plain_roster
+        @roster.merge(@removed_rows.reject { |_, row| row['fork'] })
+      end
+
+      def known_rows
+        @roster.merge(@removed_rows)
+      end
+
+      def known
+        known_rows.keys
+      end
+
+      def parentage
+        Dudes::Parentage.new(@all)
+      end
+
+      def dude_id(name)
+        dude_data = @roster[name]
+        dude_data&.dig('id')
+      end
+
+      def emoji(name)
+        dude_data = @roster[name]
+        dude_data&.dig('emoji')
+      end
+
+      private
+
+      def assign(data)
+        @all = data.dig('silos') || {}
+        @all_doms = data.dig('doms') || {}
+        @roster, @removed_rows = views(@all)
+        @doms = @all_doms.reject { |_, row| row['removed'] }
+      end
+
+      def views(dudes)
+        owner = Dudes::Parentage.new(dudes)
+        gone, kept = dudes.partition { |name, row| gone?(row, owner.dom(name)) }
+        [kept.to_h, gone.to_h]
+      end
+
+      def gone?(row, dom)
+        row['removed'] || dom_gone?(dom)
+      end
+
+      def dom_gone?(dom)
+        @all_doms.dig(dom, 'removed')
+      end
+    end
+  end
+end
+
+require_relative 'dude_registry/retired'

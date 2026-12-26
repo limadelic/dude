@@ -1,0 +1,22 @@
+[
+  {
+    "id": "7c7c7c7c",
+    "name": "fin",
+    "state": "stopped",
+    "status": "stopped",
+    "pid": null,
+    "sessionId": "7c7c7c7c-2000-4000-8000-000000005001",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig"
+  },
+  {
+    "id": "7d7d7d7d",
+    "name": "fin",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5071,
+    "sessionId": "7d7d7d7d-2000-4000-8000-000000005002",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig"
+  }
+]

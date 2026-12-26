@@ -1,6 +1,12 @@
 require 'rspec/core/rake_task'
+require_relative 'lib/ship'
 
 RSpec::Core::RakeTask.new(:spec)
+
+desc 'Ship a green sha to another Mac: ship[sha,host,builds]'
+task :ship, [:sha, :host, :builds] do |_, args|
+  Ship.new(args[:sha], args[:host], args[:builds]).call
+end
 
 desc 'Build and install gem'
 task :install do
@@ -19,6 +25,7 @@ end
 desc 'Run rubocop with auto-correct on lib'
 task :cop do
   sh 'bundle exec rubocop -a lib/'
+  sh 'bundle exec rubocop --only Dude/FilesPerFolder Rakefile'
 end
 
 desc 'Verify installed binary works'

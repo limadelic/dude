@@ -1,8 +1,10 @@
 require:
   - ./cops/one_class_per_file.rb
+  - ./cops/step_list.rb
+  - ./cops/files_per_folder.rb
 
 AllCops:
-  TargetRubyVersion: 3.0
+  TargetRubyVersion: 3.3
   NewCops: disable
   SuggestExtensions: false
 
@@ -25,6 +27,33 @@ Dude/OneClassPerFile:
   Enabled: true
   Include:
     - lib/**/*.rb
+
+Dude/StepList:
+  Enabled: true
+  Severity: error
+  File: features/step_definitions/dude_steps.rb
+  Steps:
+    - keyword: When
+      pattern: '^> (.+)$'
+
+Dude/FilesPerFolder:
+  Enabled: true
+  Severity: info
+  Include:
+    - Rakefile
+  Roots:
+    - lib
+    - spec
+    - features
+  Files:
+    - "*.rb"
+    - "*.feature"
+  Skip:
+    - "lib"
+    - "features/fixtures*"
+    - "spec/fixtures*"
+  Min: 3
+  Max: 15
 
 Metrics/BlockLength:
   Enabled: false

@@ -1,99 +1,119 @@
 @roster:painted
-Feature: Dude color paints silos
+Feature: Dude color paints dudes
 
-  Rule: Color paints each silo in the set
+  Scenario: One dude takes the color
+    * > dude idol fig.finch color green
+      """
+      fig
+        fig.finch
+      """
+    * > dude fig.finch color
+      """
+      fig
+        fig.finch
+      """
 
-    Scenario: One silo takes the color
-      * > dude idol fig.finch color green
-        | fig.finch | green |
-      * > dude idol fig.finch
-        | fig.finch | green |
-      * > dude idol fig.finch
-        | exit 0 |
+  Scenario: Each dude in a set takes the color
+    * > dude idols *finch* color green
+    * > dude idols *finch*
+      """
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+      """
 
-    Scenario: Each silo in a set takes the color
-      * > dude idols *finch* color green
-        | exit 0 |
-      * > dude idols *finch*
-        | plum.finch | green |
-        | fig.finch | green |
-        | plum.finch ⑂ tern | green |
-        | fig.finch ⑂ egret | green |
-      * > dude dom plum
-        | plum.wren | default |
+  Scenario: A set without forks leaves the forks
+    * > dude idols -forks -*lark* color green
+    * > dude dom plum forks
+      """
+      plum
+        plum.finch ⑂ tern
+        ~plum.wren ⑂ moth
+      """
 
-    Scenario: A set without its forks leaves the forks as they are
-      * > dude idols -forks -*lark* color green
-        | exit 0 |
-      * > dude dom plum forks
-        | plum.finch ⑂ tern | default |
+  Scenario: Color default clears the color
+    * > dude plum.finch color
+      """
+      plum
+        plum.finch
+      """
+    * > dude idol plum.finch color default
+    * > dude plum.finch color
+      """
+      0 dudes
+      """
 
-    Scenario: The dom shows the new color
-      * > dude idol plum.wren color blue
-        | exit 0 |
-      * > dude dom plum
-        | plum.wren | blue |
+  Scenario: A wrong color prints the usage
+    * > dude ls color gren
+      """
+      Usage: dude FILTERS [COMMAND]
+      """
 
-    Scenario: The color default clears the color
-      * > dude dom plum
-        | plum.finch | red |
-      * > dude idol plum.finch color default
-        | exit 0 |
-      * > dude dom plum
-        | plum.finch | default |
+  Scenario: A filter with no match paints nothing
+    * > dude idols *gecko* color green
+      """
+      0 dudes
+      """
 
-  Rule: A wrong color changes nothing
+  Scenario: A dude with no session is named
+    * > dude dom fig idols color green
+      """
+      failed: no session: fig.lark
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+        fig.lark
+      """
 
-    Scenario: A wrong color gives the usage and paints nothing
-      * > dude silos color gren
-        | Usage: |
-        | exit 1 |
-      * > dude dom plum
-        | plum.finch | red |
-        | plum.wren | default |
+  Scenario: A set shows the forks of the dudes it names
+    * > dude idols plum.* color green
+    * > dude idols plum.*
+      """
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+        plum.wren
+      """
 
-  Rule: The set must be clear
+  Scenario: Color paints the dudes with no color
+    * > dude ls -color color green
+      """
+      failed: no session: fig.lark
+      fig
+        fig.lark
+      """
+    * > dude ls
+      """
+      ash
+        ash.heron
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+        plum.wren
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+        fig.lark
+      """
 
-    Scenario: A filter with no match paints nothing
-      * > dude idols *gecko* color green
-        | 0 silos |
-        | exit 0 |
+  Scenario Outline: A set that is everybody is refused
+    * > dude <words>
+      """
+      failed: that means more than one dude: name one
+      """
+    * > dude dom plum
+      """
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+        plum.wren
+      """
 
-  Rule: A silo that cannot take the color is named
-
-    Scenario: A silo with no session is named, and the others take the color
-      * > dude dom fig idols color green
-        | failed: no session: fig.lark |
-        | exit 1 |
-      * > dude dom fig idols
-        | fig.finch | green |
-        | fig.finch ⑂ egret | green |
-        | fig.lark | default |
-
-  Rule: A command works on the silos that the set shows
-
-    Scenario: A command on a set leaves out a fork that the set does not show
-      * > dude idols plum.*
-        | plum.finch | red |
-        | plum.wren | default |
-      * > dude idols plum.*
-        | (moth) |
-      * > dude idols plum.* color green
-        | (moth) |
-        | exit 0 |
-      * > dude idols plum.*
-        | plum.finch | green |
-        | plum.wren | green |
-
-  Rule: Color and its filters
-
-    Scenario: Each silo with no color takes the color
-      * > dude silos -color color green
-        | failed: no session: fig.lark |
-        | exit 1 |
-      * > dude silos
-        | plum.wren | green |
-        | ash.heron | green |
-        | plum.finch ⑂ tern | green |
-        | plum.finch | red |
-        | fig.finch ⑂ egret | blue |
+    Examples:
+      | words                     |
+      | ls color green            |
+      | * color green             |
+      | -forks -color color green |

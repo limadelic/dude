@@ -1,4 +1,4 @@
-require_relative '../silo/roster'
+require_relative '../dudes/roster'
 require_relative 'store'
 
 module Dude
@@ -10,14 +10,14 @@ module Dude
       end
 
       def remove
-        Dude::Silo::Roster.new.remove('doms', @name)
+        Dude::Dudes::Roster.new.remove('doms', @name)
         puts "removed: #{text}"
       end
 
       def restore
         return unless marked?
 
-        Dude::Silo::Roster.new.restore('doms', @name)
+        Dude::Dudes::Roster.new.restore('doms', @name)
         puts "back: #{text}"
       end
 

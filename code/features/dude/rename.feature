@@ -1,89 +1,138 @@
 @roster:renaming
-Feature: Mv gives a silo a new name
+Feature: Mv gives a dude a new name
 
-  Scenario: A name that is no dom is the new name of the silo and its forks
-    * > dude silo otter mv wren
+  Scenario: A name that is no dom is the new name of the dude and its forks
+    * > dude otter mv wren
       | otter is wren now |
-      | exit 0 |
     * > dude dom fig
-      | wren |
-      | wren ⑂ dew |
-      | (otter) |
-    * the rows come in this order
-      | reed |
-      | wren |
-      | wren ⑂ dew |
+      """
+      🔴 fig
+        fig.oak
+        ~finch
+        ~heron
+        reed
+        wren
+        wren ⑂ dew
+      """
 
-  Scenario: The home folder and the agent file get the new name
-    * > dude silo otter mv wren
-    * these files are in the home
-      | fig/.claude/silos/wren/.claude/agents/wren.md |
-      | (fig/.claude/silos/otter) |
-
-  Scenario: A silo with a new name keeps its session
-    * > dude silo otter mv wren
-    * > dude silo wren off
-      | off: wren |
-      | exit 0 |
-    * > dude silo wren on
-      | on: wren |
-      | exit 0 |
-    * these claude calls were made
-      | stop 7f1a2b30 |
-      | rm 7f1a2b30 |
-      | --bg --name wren --resume 7f1a2b30-3000-4000-8000-000000003001 --add-dir $HOME/fig/.claude/silos/wren --agent wren |
-
-  Scenario: A parked silo that is renamed comes back with its new folder and agent
-    * > dude silo otter off
-      | off: otter |
-      | exit 0 |
-    * > dude silo otter mv wren
-    * > dude silo wren on
-      | on: wren |
-      | exit 0 |
-    * these claude calls were made
-      | stop 7f1a2b30 |
-      | rm 7f1a2b30 |
-      | --bg --name wren --resume 7f1a2b30-3000-4000-8000-000000003001 --add-dir $HOME/fig/.claude/silos/wren --agent wren |
-
-  Scenario: A fork alone gets the name as typed
-    * > dude silo otter ⑂ dew mv otter ⑂ fog
-      | otter ⑂ dew is otter ⑂ fog now |
-      | exit 0 |
-    * > dude dom fig
-      | otter |
-      | otter ⑂ fog |
-      | (dew) |
-
-  Scenario Outline: A name that is taken changes nothing
-    * > dude silo otter mv <name>
-      | failed: |
-      | <name> |
-      | exit 1 |
-    * > dude dom fig
-      | otter |
-      | otter ⑂ dew |
+  Scenario Outline: Ls shows the new name of a dude in a dom
+    * > dude <sentence>
+      | otter is wren now |
+    * > dude ls
+      """
+      🔴 fig
+        fig.oak
+        ~finch
+        ~heron
+        reed
+        wren
+        wren ⑂ dew
+      🎳 plum
+        crow
+        jay
+      """
 
     Examples:
-      | name   | why                    |
-      | reed   | live                   |
-      | finch  | no session             |
-      | heron  | removed                |
-      | lark   | its fork name is taken |
+      | sentence      |
+      | otter mv wren |
+      | mv otter wren |
 
-  Scenario: A set of more than one silo gets no new name
-    * > dude dom plum mv wren
+  Scenario: A dude with a new name turns off and on
+    * > dude otter mv wren
+      | otter is wren now |
+    * > dude wren off
+      | off: wren |
+    * > dude wren on
+      | on: wren |
+
+  Scenario: A parked dude that is renamed comes back
+    * > dude otter off
+      | off: otter |
+    * > dude otter mv wren
+      | otter is wren now |
+    * > dude wren on
+      | on: wren |
+
+  Scenario: A fork alone gets the name as typed
+    * > dude otter ⑂ dew mv otter ⑂ fog
+      | otter ⑂ dew is otter ⑂ fog now |
+    * > dude dom fig
+      """
+      🔴 fig
+        fig.oak
+        ~finch
+        ~heron
+        otter
+        otter ⑂ fog
+        reed
+      """
+
+  Scenario Outline: A name that is taken changes nothing
+    * > dude otter mv <name>
       | failed: |
-      | exit 1 |
+      | <name> |
+    * > dude dom fig
+      """
+      🔴 fig
+        fig.oak
+        ~finch
+        ~heron
+        otter
+        otter ⑂ dew
+        reed
+      """
+
+    Examples:
+      | name   |
+      | reed   |
+      | finch  |
+      | heron  |
+      | lark   |
+
+  Scenario: A set of more than one dude gets no new name
+    * > dude dom plum mv wren
+      | failed: one name for 2 dudes |
     * > dude dom plum
-      | crow |
-      | jay |
-      | (wren) |
+      """
+      🎳 plum
+        crow
+        jay
+      """
 
   Scenario: An idol gets a new name
-    * > dude silo fig.oak mv fig.elm
+    * > dude fig.oak mv fig.elm
       | fig.oak is fig.elm now |
-      | exit 0 |
     * > dude dom fig
-      | fig.elm |
-      | (fig.oak) |
+      """
+      🔴 fig
+        fig.elm
+        ~finch
+        ~heron
+        otter
+        otter ⑂ dew
+        reed
+      """
+
+  @roster:forkmv
+  Scenario: A live fork keeps its session when its parent gets a new name
+    * > dude wren mv moss
+    * > dude forks
+      """
+      🔴 fig
+        ~lark ⑂ dew
+        moss ⑂ fix
+        otter ⑂ dew
+      """
+
+  @roster:forkmv
+  Scenario: A live fork comes back with its parent's old name
+    * > dude wren mv moss
+    * > dude moss mv wren
+      | moss is wren now |
+    * > dude forks
+      """
+      🔴 fig
+        ~lark ⑂ dew
+        otter ⑂ dew
+        wren ⑂ fix
+      """

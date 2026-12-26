@@ -1,0 +1,126 @@
+@roster:stops
+Feature: Hooks on and off
+
+  Scenario: Hooks on two times says it the second time
+    * > dude hooks on
+    * > dude hooks on
+      | hooks are on already |
+
+  @settings:hooksonoff
+  Scenario: Hooks on two times leaves the settings as one time does
+    * > dude hooks on
+    * > dude hooks on
+      | hooks are on already |
+    * > grep -c command ~/.claude/settings.json
+      """
+      6
+      """
+
+  @settings:hooksonoff
+  Scenario: Hooks on then off gives back the same settings
+    * > dude hooks on
+    * > dude hooks off
+      | hooks are off |
+    * > cat ~/.claude/settings.json
+      """
+      {
+        "theme": "dark",
+        "env": {
+          "CLAUDE_X": "1"
+        }
+      }
+      """
+
+  @settings:nohooks
+  Scenario: Hooks off with no hooks changes nothing and says it is off already
+    * > dude hooks off
+      | hooks are off already |
+    * > cat ~/.claude/settings.json
+      """
+      {
+        "theme": "dark"
+      }
+      """
+
+  @settings:userhooks
+  Scenario: Hooks off gives back the user hooks
+    * > dude hooks on
+    * > dude hooks off
+    * > cat ~/.claude/settings.json
+      """
+      {
+        "hooks": {
+          "PreToolUse": [
+            {
+              "matcher": "Read",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/usr/local/bin/mine check"
+                }
+              ]
+            }
+          ],
+          "PreCompact": [
+            {
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/usr/local/bin/mine save"
+                }
+              ]
+            }
+          ],
+          "SessionStart": [
+            {
+              "matcher": "startup",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "/usr/local/bin/mine start"
+                }
+              ]
+            }
+          ]
+        },
+        "theme": "dark"
+      }
+      """
+
+  @settings:recapmatch
+  Scenario: Hooks on leaves one bare recap beside a manual and an auto group
+    * > dude hooks on
+      | hooks are on |
+    * > grep matcher ~/.claude/settings.json
+      """
+              "matcher": "compact",
+      """
+
+  @settings:notjson
+  Scenario: Settings that are not valid JSON change nothing
+    * > dude hooks on
+      | settings.json is not valid JSON |
+    * > cat ~/.claude/settings.json
+      """
+      { "theme": "dark",
+      """
+
+  Scenario: Any other word prints the usage
+    * > dude hooks nope
+      | Usage: dude hooks [on\|off] |
+    * > ls -A ~/.claude
+      """
+      dude
+      projects
+      sessions
+      """
+
+  Scenario: A name that is no dude before hooks says so
+    * > dude walter hooks on
+      | failed: no dude named walter |
+    * > ls -A ~/.claude
+      """
+      dude
+      projects
+      sessions
+      """

@@ -14,7 +14,7 @@ module Dude
 
       def start
         pattern = /\A#{@level} #{Regexp.escape(@name)}\z/
-        @lines.index { |line| line.strip.match?(pattern) }
+        @lines.index { |line| line.rstrip.match?(pattern) }
       end
 
       def stop

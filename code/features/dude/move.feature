@@ -1,78 +1,129 @@
 @roster:moving
-Feature: Move a silo to another dom
+Feature: Move a dude to another dom
 
-  Scenario: Move puts the silo in the dom and shows the old and the new folder
-    * > dude silo wren mv plum
-      | moved wren: | dom/fig  🔴 → |
-      | → | dom/plum  🎳 |
-    * > dude dom plum
-      | wren |
-    * > dude dom fig -forks
-      | (wren) |
-    * > dude silo wren mv plum
+  Scenario: Move puts the dude in the dom and shows the old and the new folder
+    * > dude wren mv plum
+      | moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
+    * > dude ls
+      """
+      🎳 plum
+        wren
+        wren ⑂ dew
+      """
+    * > dude wren mv plum
       | wren is in plum already |
-      | exit 0 |
 
   Scenario: A name with spaces needs no quotes
-    * > dude silo wren ⑂ dew mv plum
-      | moved wren ⑂ dew: | dom/plum  🎳 |
-    * > dude silo wren mv plum
-      | moved wren: | dom/plum  🎳 |
+    * > dude wren ⑂ dew mv plum
+      | moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
+    * > dude wren mv plum
+      | moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
 
-  Scenario: A silo that is in the dom already does not change
-    * > dude silo wren mv fig
-      | wren is in fig already |
-      | (moved) |
-      | exit 0 |
+  Scenario: A dude that is in the dom already does not change
+    * > dude wren mv fig
+      """
+      wren is in fig already
+      """
 
-  Scenario: An unknown silo fails with its name
-    * > dude silo gecko mv plum
-      | no silo named gecko |
-      | exit 1 |
+  Scenario: An unknown dude fails with its name
+    * > dude gecko mv plum
+      | failed: no dude named gecko |
 
   Scenario: A forked dom with the folder of its parent is a new place
-    * > dude silo wren mv fig ⑂ feat
-      | moved wren: | dom/fig  🔴 → |
-      | → | dom/fig ⑂ feat |
-    * > dude dom fig ⑂ feat
-      | wren |
-    * > dude dom fig -forks
-      | (wren) |
+    * > dude wren mv fig ⑂ feat
+      | moved wren: ~/dom/fig  🔴 → ~/dom/fig ⑂ feat |
+    * > dude ls
+      """
+      fig ⑂ feat
+        wren
+        wren ⑂ dew
+      """
 
-  Scenario: A silo that moves there and back keeps its history
-    * the history of "wren" is saved
-    * > dude silo wren mv plum
-    * > dude silo wren mv fig
-      | moved wren: | dom/fig  🔴 |
-    * the history of "wren" is unchanged
-    * > dude silo wren mv plum
-      | moved wren: | dom/plum  🎳 |
-    * the history of "wren" is unchanged
+  Scenario: A dude that moves there and back
+    * > dude wren mv plum
+      | moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
+    * > dude wren mv fig
+      | moved wren: ~/dom/plum  🎳 → ~/dom/fig  🔴 |
+    * > dude wren mv plum
+      | moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
 
   Scenario: A fork moves by its fork name
     * > dude fork dew mv plum
-      | moved wren ⑂ dew: | dom/plum  🎳 |
+      | moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
+
+  @roster:offfork
+  Scenario: An off fork stops the move before any write
+    * > dude wren mv plum
+      | failed: wren ⑂ dew is off |
+    * > dude dom fig
+      """
+      🔴 fig
+        ~wren
+      """
+
+  @roster:switched
+  Scenario: An off dude stops the move before any write
+    * > dude wren mv elm
+      | failed: wren is off |
+    * > dude dom plum
+      """
+      🎳 plum
+        ~finch
+        gull
+        heron
+        otter
+        tern
+        wren
+      """
+
+  @roster:leftfork
+  Scenario: A removed fork stays behind and gets no line of its own
+    * > dude wren mv plum
+      """
+      moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳
+      """
+    * > dude dom plum
+      """
+      🎳 plum
+        ~wren
+      """
 
   Scenario: The words dom and fork name the place
     * > dude forks wren* mv dom fig fork feat
-      | moved wren ⑂ dew: | dom/fig  🔴 → |
-      | → | dom/fig ⑂ feat |
+      | moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/fig ⑂ feat |
     * > dude dom fig ⑂ feat
       | wren ⑂ dew |
 
   Scenario: A dom that does not exist changes nothing
-    * > dude silo wren mv dom gecko
-      | unknown dom: gecko |
-      | exit 1 |
+    * > dude wren mv dom gecko
+      | failed: unknown dom: gecko |
     * > dude dom fig
-      | wren |
-      | (gecko) |
+      """
+      🔴 fig
+        wren
+        wren ⑂ dew
+      """
 
-  Scenario: A silo cannot move into a removed dom
+  Scenario: A dude cannot move into a removed dom
     * > dude dom fig rm
-      | exit 0 |
-    * > dude silo wren mv dom fig
+    * > dude wren mv dom fig
       | failed: dom fig is removed |
-      | exit 1 |
     * > dude dom fig
       | wren |
+
+  Scenario Outline: Move refuses a set that is everybody and moves nothing
+    * > dude <words>
+      | failed: that means more than one dude: name one |
+    * > dude dom fig
+      | wren |
+    * > dude dom plum
+      """
+      """
+
+    Examples:
+      | words                  |
+      | ls mv dom plum         |
+      | ls mv plum             |
+      | * mv dom plum          |
+      | ls -*wren* mv dom plum |
+      | ls -color mv dom plum  |

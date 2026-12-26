@@ -32,14 +32,8 @@ description: Dude Code acceptance testing DSL and rules
 
 ### Run a dude command and verify output
 ```gherkin
-* > /alley-pr:
-  | Cannot run on main branch |
-```
-
-### Negative assertion (parens = NOT present)
-```gherkin
-* > /alley-pr:
-  | (should not see this) |
+* > dude new robin dom fig color orange
+  | made: robin |
 ```
 
 ### Multi-line stubs and assertions

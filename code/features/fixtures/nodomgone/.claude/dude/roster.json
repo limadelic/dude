@@ -1,0 +1,11 @@
+{
+  "silos": {
+    "finch": {
+      "id": "7f1a2b30-1000-4000-8000-000000001000",
+      "emoji": "🪶",
+      "type": "solo",
+      "home": "~/loon/.claude/silos/finch"
+    }
+  },
+  "doms": {}
+}

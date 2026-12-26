@@ -1,0 +1,12 @@
+[
+  {
+    "id": "7f1a2b30",
+    "name": "finch",
+    "state": "stopped",
+    "status": "stopped",
+    "pid": 5030,
+    "sessionId": "7f1a2b30-1000-4000-8000-000000001000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/loon/.claude/silos/finch"
+  }
+]

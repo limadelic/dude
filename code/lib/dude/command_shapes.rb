@@ -5,13 +5,17 @@ module Dude
     NUMBER = /\A\d+\z/
     JOIN = '⑂'
 
+    def self.numbers?(words)
+      words.size <= 1 && words.all? { _1.match?(NUMBER) }
+    end
+
     def initialize(commands = Commands::COMMANDS)
       @commands = commands
     end
 
     def command?(word) = shapes(word).any?
 
-    def command_words = @commands.words.select { |word| command?(word) }
+    def command_words = @commands.shown.select { |word| command?(word) }
 
     def command_at(words)
       found = shape_at(words)

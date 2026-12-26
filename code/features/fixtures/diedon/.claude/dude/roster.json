@@ -1,0 +1,98 @@
+{
+  "silos": {
+    "otter": {
+      "id": "7f1a2b20-2000-4000-8000-000000002001",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/otter"
+    },
+    "heron": {
+      "id": "7f1a2b21-2000-4000-8000-000000002002",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/heron"
+    },
+    "gull": {
+      "id": "7f1a2b22-2000-4000-8000-000000002003",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/gull"
+    },
+    "wren": {
+      "id": "7f1a2b23-2000-4000-8000-000000002004",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/wren"
+    },
+    "finch": {
+      "id": "7f1a2b24-2000-4000-8000-000000002005",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/finch"
+    },
+    "elm.fern": {
+      "id": "7f1a2b25-2000-4000-8000-000000002006",
+      "emoji": "🪨",
+      "dom": "elm",
+      "type": "solo",
+      "home": "$HOME/elm/.claude/silos/elm.fern"
+    },
+    "elm.reed": {
+      "id": "7f1a2b26-2000-4000-8000-000000002007",
+      "emoji": "🪨",
+      "dom": "elm",
+      "type": "solo",
+      "home": "$HOME/elm/.claude/silos/elm.reed"
+    },
+    "jay": {
+      "id": "7f1a2b27-2000-4000-8000-000000002008",
+      "emoji": "🪨",
+      "dom": "oak",
+      "type": "solo",
+      "home": "$HOME/oak/.claude/silos/jay"
+    },
+    "jay ⑂ mist": {
+      "id": "7f1a2b28-2000-4000-8000-000000002009",
+      "emoji": "🪨",
+      "dom": "oak",
+      "fork": "mist",
+      "parent": "jay",
+      "home": "$HOME/oak/.claude/silos/jay"
+    },
+    "jay ⑂ wick": {
+      "id": "7f1a2b2a-2000-4000-8000-000000002013",
+      "emoji": "🪨",
+      "dom": "oak",
+      "fork": "wick",
+      "parent": "jay",
+      "home": "$HOME/oak/.claude/silos/jay"
+    },
+    "jay ⑂ dusk": {
+      "id": "7f1a2b2c-2000-4000-8000-000000002012",
+      "emoji": "🪨",
+      "dom": "oak",
+      "fork": "dusk",
+      "parent": "jay",
+      "home": "$HOME/oak/.claude/silos/jay"
+    }
+  },
+  "doms": {
+    "plum": {
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum"
+    },
+    "elm": {
+      "label": "$HOME/dom/elm  🌳",
+      "path": "$HOME/elm"
+    },
+    "oak": {
+      "label": "$HOME/dom/oak  🌰",
+      "path": "$HOME/oak"
+    }
+  }
+}

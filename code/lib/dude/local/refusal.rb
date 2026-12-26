@@ -7,7 +7,7 @@ module Dude
       end
 
       def text
-        "Blocked: #{reason}. Send the line to the silo that owns #{@target}."
+        "Blocked: #{reason}. Send the line to the dude that owns #{@target}."
       end
 
       private

@@ -1,0 +1,58 @@
+[
+  {
+    "name": "ash.heron",
+    "state": "idle",
+    "pid": 4601,
+    "sessionId": "5e7c0a10-0101-4000-8000-000000000101",
+    "cwd": "$HOME/ash"
+  },
+  {
+    "name": "plum.finch",
+    "state": "idle",
+    "pid": 4602,
+    "sessionId": "5e7c0a10-0102-4000-8000-000000000102",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "fig.finch",
+    "state": "idle",
+    "pid": 4603,
+    "sessionId": "5e7c0a10-0103-4000-8000-000000000103",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "name": "plum.wren",
+    "state": "idle",
+    "pid": 4604,
+    "sessionId": "5e7c0a10-0104-4000-8000-000000000104",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "plum.finch ⑂ tern",
+    "state": "idle",
+    "pid": 4605,
+    "sessionId": "5e7c0a10-0105-4000-8000-000000000105",
+    "cwd": "$HOME/plum"
+  },
+  {
+    "name": "fig.finch ⑂ egret",
+    "state": "idle",
+    "pid": 4606,
+    "sessionId": "5e7c0a10-0106-4000-8000-000000000106",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "name": "fig.lark",
+    "state": "idle",
+    "pid": 4607,
+    "sessionId": "5e7c0a10-0107-4000-8000-000000000107",
+    "cwd": "$HOME/fig"
+  },
+  {
+    "name": "plum.finch ⑂ kite",
+    "state": "idle",
+    "pid": 4609,
+    "sessionId": "5e7c0a10-0109-4000-8000-000000000109",
+    "cwd": "$HOME/ash"
+  }
+]

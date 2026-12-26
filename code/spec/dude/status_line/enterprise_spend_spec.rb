@@ -14,11 +14,12 @@ describe Dude::StatusLine::EnterpriseSpend do
   let(:sut) do
     described_class.new(
       month_spend, today_spend, time_provider, date_provider,
-      checkpoint
+      checkpoint, limit
     )
   end
   let(:month_spend) { 50.0 }
   let(:today_spend) { 10.0 }
+  let(:limit) { 175.0 }
   let(:time_provider) { proc { Time.new(2026, 6, 15, 12, 0, 0) } }
   let(:date_provider) { proc { Date.new(2026, 6, 15) } }
 
@@ -100,7 +101,8 @@ describe Dude::StatusLine::EnterpriseSpend do
         15.0,
         half_day_provider,
         date_provider,
-        cp
+        cp,
+        175.0
       )
 
       result = sut_half_day.daily_bar
@@ -118,7 +120,7 @@ describe Dude::StatusLine::EnterpriseSpend do
       )
       sut_end_of_month = described_class.new(
         50.0, 10.0, time_provider,
-        date_provider, cp
+        date_provider, cp, 175.0
       )
 
       result = sut_end_of_month.daily_bar
@@ -153,12 +155,64 @@ describe Dude::StatusLine::EnterpriseSpend do
     it 'shows higher fill when more of month is spent' do
       sut_later = described_class.new(
         100.0, 50.0, time_provider,
-        date_provider, checkpoint
+        date_provider, checkpoint, 175.0
       )
 
       result = sut_later.monthly_bar
 
       expect(result).to include('🌛')
+    end
+  end
+
+  describe 'without a monthly limit' do
+    let(:limit) { nil }
+
+    it 'shows the day spend in dollars on the sun' do
+      expect(sut.daily_bar).to eq('🌞 $10.00')
+    end
+
+    it 'shows the month spend in dollars on the moon' do
+      expect(sut.monthly_bar).to eq('🌛 $50.00')
+    end
+
+    it 'shows dollars when the limit is 0' do
+      sut_zero = described_class.new(
+        50.0, 10.0, time_provider, date_provider, checkpoint, 0
+      )
+
+      expect(sut_zero.monthly_bar).to eq('🌛 $50.00')
+    end
+
+    it 'shows the day spend in dollars when the limit is 0' do
+      sut_zero = described_class.new(
+        50.0, 10.0, time_provider, date_provider, checkpoint, 0
+      )
+
+      expect(sut_zero.daily_bar).to eq('🌞 $10.00')
+    end
+  end
+
+  describe 'with a monthly limit from the usage reply' do
+    let(:limit) { 250.0 }
+
+    def strip(text)
+      Dude::StatusLine::Format.strip(text)
+    end
+
+    it 'fills the moon by month spend / limit' do
+      expect(strip(sut.monthly_bar)).to eq('🌛 ██░░░░░░░')
+    end
+
+    it 'fills the sun by day spend / day budget from the same limit' do
+      cp = Dude::StatusLine::DailyCheckpoint.new(checkpoint_path)
+      cp.write(
+        spent: 40.0,
+        date: '2026-06-15',
+        month_spend_at_day_start: 40.0,
+        days_left: 10
+      )
+
+      expect(strip(sut.daily_bar)).to eq('🌞 ████░░░░░')
     end
   end
 
@@ -168,7 +222,7 @@ describe Dude::StatusLine::EnterpriseSpend do
 
       sut_later_spend = described_class.new(
         60.0, 20.0, time_provider,
-        date_provider, checkpoint
+        date_provider, checkpoint, 175.0
       )
       bar2 = sut_later_spend.daily_bar
 

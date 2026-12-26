@@ -1,5 +1,7 @@
 require_relative '../helpers/attempt'
-require_relative '../silo/message'
+require_relative '../helpers/message_command'
+require_relative '../dudes/message'
+require_relative 'line'
 
 module Dude
   module Loops
@@ -16,16 +18,26 @@ module Dude
       private
 
       def row_for(number)
-        row = number.positive? && @rows[number - 1]
-        row || raise(Error, "loops error: no loop #{number}")
+        row = number.is_a?(Integer) && number.positive? && @rows[number - 1]
+        row || raise(Error, "no loop #{number}")
       end
 
       def send_cron_delete(row)
-        Dude::Helpers::Attempt.call(row[0]) { message(row).call }
+        kind = nil
+        sent = Dude::Helpers::Attempt.call(row[0]) { kind = message(row).call }
+        return false unless sent
+
+        announce(row, kind)
+        true
+      end
+
+      def announce(row, kind)
+        text = "remove #{row[1]} #{Line.first(row[2])}"
+        puts Line.fit(Dude::Helpers::MessageCommand.sent(row[0], text, kind))
       end
 
       def message(row)
-        Dude::Silo::Message.new(row[0], "run CronDelete with id #{row[3]}")
+        Dude::Dudes::Message.new(row[0], "run CronDelete with id #{row[3]}")
       end
     end
   end

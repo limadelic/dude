@@ -4,6 +4,7 @@ require_relative 'location'
 require_relative 'index'
 require_relative '../dom/don'
 require_relative 'folder'
+require_relative '../homes'
 
 module Dude
   module Local
@@ -11,15 +12,17 @@ module Dude
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
 
-      def self.silo(name) = name.sub(FORK, '').split('.').last.to_s
+      def self.dude(name) = name.sub(FORK, '').split('.').last.to_s
 
       def self.fork_path(folder, fork)
         File.join(folder, "CLAUDE.local.#{fork}.md")
       end
 
-      def self.path_of(name)
-        new({ 'name' => name }, "#{Dir.home}/.claude").path
+      def self.path_of(name, known: nil)
+        new({ 'name' => name, 'known' => known }, "#{Dir.home}/.claude").path
       end
+
+      def self.parent_path(name) = path_of(name, known: true)
 
       def initialize(input, claude)
         @input = input
@@ -69,10 +72,10 @@ module Dude
         idol_home if File.directory?(idol_home)
       end
 
-      def silo_dir
+      def dude_dir
         return if fork || base.empty?
 
-        dir = folder || (silo_homes.find { |path| silo?(path) } unless listed?)
+        dir = folder || (dude_homes.find { |path| dude?(path) } unless listed?)
         location.real(dir) if dir
       end
 
@@ -91,25 +94,25 @@ module Dude
 
       private
 
-      def folder = Folder.new(name).path
+      def folder = Folder.new(name, known: @input['known']).path
 
-      def listed? = Folder.new(name).listed?
+      def listed? = Folder.new(name, known: @input['known']).listed?
 
       def owner_dir
         [
           File.join(File.dirname(home), base),
-          File.join(home, '.claude', 'silos', base)
+          Homes.existing(home, base)
         ].find { |path| File.exist?(File.join(path, ROOT)) }
       end
 
       def idol_home
-        File.join(home, '.claude', 'silos', self.class.silo(name))
+        Homes.existing(home, self.class.dude(name))
       end
 
-      def silo_homes
+      def dude_homes
         [
-          File.join(home, '.claude', 'silos', base), idol_home,
-          File.join(Dir.home, '.claude', 'silos', self.class.silo(name))
+          Homes.existing(home, base), idol_home,
+          Homes.existing(Dir.home, self.class.dude(name))
         ]
       end
 
@@ -127,10 +130,10 @@ module Dude
       end
 
       def idol_local
-        File.join(silo_dir, ROOT) if silo_dir
+        File.join(dude_dir, ROOT) if dude_dir
       end
 
-      def silo?(dir)
+      def dude?(dir)
         File.directory?(dir) || File.exist?(File.join(dir, ROOT))
       end
 

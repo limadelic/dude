@@ -1,0 +1,33 @@
+{
+  "silos": {
+    "finch": {
+      "id": "7f1a2b30-1000-4000-8000-000000001000",
+      "emoji": "🪶",
+      "type": "solo",
+      "home": "~/loon/.claude/silos/finch"
+    },
+    "heron": {
+      "id": "7f1a2b32-1000-4000-8000-000000001000",
+      "emoji": "🐦",
+      "type": "solo",
+      "home": "~/loon/.claude/silos/heron"
+    },
+    "otter": {
+      "id": "7f1a2b31-1000-4000-8000-000000001000",
+      "emoji": "🐙",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/otter"
+    },
+    "wren": {
+      "id": "7f1a2b33-1000-4000-8000-000000001000",
+      "emoji": "🐤",
+      "type": "solo",
+      "home": "~/loon/.claude/silos/wren",
+      "removed": true
+    }
+  },
+  "doms": {
+    "plum": { "label": "🎳 plum", "path": "~/plum" }
+  }
+}

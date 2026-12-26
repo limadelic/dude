@@ -1,70 +1,61 @@
-require_relative '../helpers/json'
-require_relative './inbox'
-require_relative './path_resolver'
+require 'fileutils'
+require 'tmpdir'
+require_relative '../homes'
 
 module Dude
   module Dudes
     class Home
-      include ::Dude::Helpers::Json
-
-      def list_dude_names(dir)
-        Dir.children(dir).select { |n| File.symlink?(File.join(dir, n)) }
-      rescue
-        []
+      def initialize(folder, dom, name)
+        @folder = folder
+        @dom = dom
+        @name = name
+        @made = {}
+        @new = {}
       end
 
-      def read_dude_link(dudes_dir, name)
-        link_path = File.join(dudes_dir, name)
-        return nil unless File.symlink?(link_path)
-
-        link_target = File.readlink(link_path)
-        target = path_resolver.expand_target(link_target, dudes_dir)
-        is_accessible?(target) ? target : nil
+      def path
+        Homes.existing(@folder, @name)
       end
 
-      def read_dude_data(target)
-        icon = read_icon(File.join(target, 'CLAUDE.md'))
-        return nil unless icon
-
-        compose_dude_data(icon, target)
+      def self.files(name, dom)
+        who = dom ? "You are #{name}, a solo of #{dom}." : "You are #{name}."
+        { 'CLAUDE.md' => "#{who}\n", 'CLAUDE.local.md' => "# #{name}\n" }
       end
+
+      def make
+        @made = {
+          claude: !File.exist?(claude), parent: !Dir.exist?(parent),
+          home: !File.exist?(path)
+        }
+        @new = Home.files(@name, @dom).reject { |file, _| there?(file) }
+        FileUtils.mkdir_p(path)
+        @new.each { write(_1, _2) }
+      end
+
+      def discard
+        return unless File.exist?(path)
+        return drop_new unless @made[:home]
+
+        FileUtils.mv(path, Dir.mktmpdir)
+        made_dirs.each { Dir.rmdir(_1) if Dir.empty?(_1) }
+      end
+
+      def parent = File.dirname(path)
 
       private
 
-      def compose_dude_data(icon, target)
-        dude_dir = File.join(target, 'dudes')
-        inbox_file = File.join(dude_dir, 'inbox.json')
-        {
-          icon: icon, target: target, status: read_status(dude_dir),
-          inbox: ::Dude::Dudes::Inbox.new(inbox_file), dude_dir: dude_dir
-        }
+      def made_dirs
+        [(parent if @made[:parent]), (claude if @made[:claude])].compact
       end
 
-      def read_status(dude_dir)
-        read_json(File.join(dude_dir, 'status.json')) || {}
-      end
+      def there?(file) = File.exist?(File.join(path, file))
 
-      def path_resolver
-        @path_resolver ||= ::Dude::Dudes::PathResolver.new
-      end
+      def drop_new = @new.each_key { File.delete(File.join(path, _1)) }
 
-      def canonical_path(path)
-        File.realpath(path)
-      rescue Errno::ENOENT
-        path
-      end
+      def claude = File.join(@folder, '.claude')
 
-      def is_accessible?(target)
-        ::Dude::Dudes::Dudes.pids.any? do |_pid, cwd|
-          match_paths?(target, cwd)
-        end
-      end
-
-      def match_paths?(target, cwd)
-        canonical_target = canonical_path(target)
-        canonical_cwd = canonical_path(cwd)
-        canonical_target == canonical_cwd ||
-          File.dirname(canonical_target) == canonical_cwd
+      def write(file, text)
+        File.write(File.join(path, file), text)
       end
     end
   end

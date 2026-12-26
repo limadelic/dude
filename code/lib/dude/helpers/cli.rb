@@ -1,19 +1,32 @@
 require 'thor'
 require 'json'
 require_relative '../dom/list'
-require_relative '../silo/list'
+require_relative '../dudes/list'
 require_relative '../sentence'
-require_relative 'local_command'
-require_relative 'dudes_command'
-require_relative 'background_tasks_command'
+require_relative '../sentence_help'
+require_relative 'recap_command'
 require_relative 'transcript_command'
+require_relative 'command'
 require_relative 'sentence_entry'
+require_relative 'current_dude'
 require_relative '../helpers'
+require_relative '../bar'
+require_relative '../hooks'
+require_relative '../bin'
+require_relative '../global'
+require_relative '../no_worktree'
+require_relative '../local_file'
+require_relative '../dudes/home_file'
+require_relative '../dudes/twins'
+require_relative '../pomo/pomo'
+require_relative '../pomo/command'
 
 module Dude
   module Helpers
-    class Cli < Thor
+    class Cli < Command
       extend SentenceEntry
+      extend SentenceHelp
+      include CurrentDude
 
       def self.exit_on_failure? = true
 
@@ -27,32 +40,20 @@ module Dude
         puts Dude::Dom::List.new.call
       end
 
-      desc "status_line", "Render status line"
-      def status_line
-        require_relative '../status_line/runner'
-        input = STDIN.read
-        input = '{}' if input.strip.empty?
-        Dude::StatusLine::Runner.new(input, dudes: Dude::Dudes::Dudes.new.all).run
-      end
-
-      desc "pomo", "Render pomo timer"
-      def pomo
-        require_relative '../pomo/pomo'
-        puts Dude::Pomo::Pomo.new.to_s
-      end
+      desc "home_file PATH", "Print a home file for the hook", hide: true
+      def home_file(path) = Dude::Dudes::HomeFile.new(path).call
+      desc "pomo [on]", "Show the pomo timer; on starts it"
+      def pomo(word = nil) = Dude::Pomo::Command.new.run(word)
 
       desc "pub [NAME]", "Register as a pub dude"
       def pub(name = nil)
-        require_relative '../dudes/dudes'
-        require_relative '../dudes/pub'
-        result = Dude::Dudes::Pub.new(target: Dir.pwd).pub(Dir.pwd, name)
-        puts result
+        require_relative '../pubs/dudes'
+        require_relative '../pubs/pub'
+        puts Dude::Pubs::Pub.new(target: Dir.pwd).pub(Dir.pwd, name)
       end
 
       desc "sub [NAME]", "Register as a sub dude (private to nearest pub)"
-      def sub(name = nil)
-        puts current_dude.sub(name)
-      end
+      def sub(name = nil) = puts(current_dude.sub(name))
 
       desc "unpub", "Tear down all pub dudes"
       def unpub
@@ -73,9 +74,7 @@ module Dude
       end
 
       desc "abide", "Watch inbox and return first message"
-      def abide
-        puts current_dude.abide
-      end
+      def abide = puts(current_dude.abide)
 
       desc "abided [FROM] [REPLY]", "Dequeue wip, optionally reply"
       def abided(from = nil, reply = nil)
@@ -89,55 +88,63 @@ module Dude
 
       desc "tcr FILES", "Test && commit || revert"
       def tcr(*files)
-        require_relative '../dudes/tcr'
-        result = Dude::Dudes::Tcr.new(files).run
+        require_relative '../pubs/tcr'
+        result = Dude::Pubs::Tcr.new(files).run
         exit(result ? 0 : 1)
       end
 
-      desc "news [OPTIONS]", "Report on latest Claude Code releases"
-      option :limit, type: :numeric, default: 5,
-        desc: "Number of releases to show"
-      def news
+      desc "news [LIMIT]", "Report on latest Claude Code releases"
+      def news(*words)
+        abort Usage::TEXT unless CommandShapes.numbers?(words)
         require_relative '../news/news'
-        Dude::News::News.new(limit: options[:limit]).run
+        Dude::News::News.new(limit: (words.first || 5).to_i).run
       end
 
-      desc "yolo [ARGS]", "Agent view with no permission prompts"
+      desc "guide", "Open The Dude's Guide with a live prompt"
+      def guide
+        require_relative '../guide'
+        Dude::Guide.call
+      end
+
+      desc "yolo", "Agent view with no permission prompts"
       stop_on_unknown_option! :yolo
       def yolo(*args)
+        abort Usage::TEXT if args.any?
         require_relative '../yolo'
-        Dude::Yolo.new.run(*args)
+        Dude::Yolo.new.run
       end
 
-      desc "alley-pr", "Create PR for current branch"
-      def alley_pr
-        require_relative '../dudes/alley_pr'
-        puts Dude::Dudes::AlleyPr.new.execute
-      rescue StandardError => e
-        puts e.message
-      end
+      desc "version", "Print the version of dude"
+      def version = puts(Dude::Bin.version)
 
-      desc "dudes", "Manage dudes"
-      subcommand :dudes, DudesCommand
+      desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
+      def global(*words) = Dude::Global.new.run(words)
 
-      desc "background_tasks", "Manage background tasks"
-      subcommand :background_tasks, BackgroundTasksCommand
+      desc "local [SECTION]",
+        "Print the local of this session or one section of it"
+      def local(*words) = Dude::LocalFile.new.run(words)
 
-      desc "transcript", "Manage transcripts"
+      desc "bar [PIECE] [on|off]",
+        "Print the bar or one piece: brain, usage or models; " \
+        "on and off switch it"
+      def bar(*words) = Dude::Bar.new.run(words)
+      map 'status_line' => :bar
+
+      desc "hooks [on|off]", "Put the dude hooks in or out of settings.json"
+      def hooks(*words) = Dude::Hooks.new.run(words)
+
+      desc "twins", "List the twins and the strays as JSON", hide: true
+      def twins = Dude::Dudes::Twins.new.run
+
+      desc "no_worktree", "Hook: an agent gets no worktree", hide: true
+      def no_worktree = Dude::NoWorktree.new.run
+
+      desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand
 
-      private
-
-      def current_dude
-        require_relative '../dudes/dudes'
-        dudes.current or raise "No dude running"
-      end
-
-      def dudes
-        @dudes ||= Dude::Dudes::Dudes.new
-      end
-
-      register LocalCommand, 'local', 'local', 'Local file of this session'
+      register RecapCommand, 'recap', 'recap',
+        'Before a compact, save what you typed in the local ' \
+        '(dude hooks on runs it)'
     end
   end
 end

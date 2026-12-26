@@ -8,50 +8,50 @@ describe Dude::Helpers::ShowCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[silos] }
+  let(:words) { %w[ls] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
   let(:lists) { Object.new }
 
   before do
     stub(Dude::Helpers::Selection)
-      .new(words, registry, renderer: Dude::Silo::List) { selection }
+      .new(words, registry, renderer: Dude::Dudes::List) { selection }
     stub(selection).call
     stub(Dude::Helpers::ListCommand).new(words, registry) { lists }
     stub(lists).listed? { false }
   end
 
   describe '#call' do
-    context 'when the silos are listed' do
-      it 'gives the selection the silo list as its renderer' do
+    context 'when the dudes are listed' do
+      it 'gives the selection the dude list as its renderer' do
         mock(Dude::Helpers::Selection)
-          .new(words, registry, renderer: Dude::Silo::List) { selection }
+          .new(words, registry, renderer: Dude::Dudes::List) { selection }
         sut.call
       end
     end
 
-    context 'when filters only narrow the silos' do
+    context 'when filters only narrow the dudes' do
       let(:words) { %w[dom fig forks] }
 
-      it 'lists the silos of the set' do
+      it 'lists the dudes of the set' do
         mock(selection).call
         sut.call
       end
     end
 
-    context 'when color is a filter of the silos' do
+    context 'when color is a filter of the dudes' do
       let(:words) { %w[idols color] }
 
-      it 'lists the colored silos' do
+      it 'lists the colored dudes' do
         mock(selection).call
         sut.call
       end
     end
 
-    context 'when color is taken out of the silos' do
-      let(:words) { %w[silos -color] }
+    context 'when color is taken out of the dudes' do
+      let(:words) { %w[ls -color] }
 
-      it 'lists the silos without color' do
+      it 'lists the dudes without color' do
         mock(selection).call
         sut.call
       end
@@ -60,7 +60,7 @@ describe Dude::Helpers::ShowCommand do
     context 'when a minus filter is the only word' do
       let(:words) { %w[-forks] }
 
-      it 'lists the silos of the set' do
+      it 'lists the dudes of the set' do
         mock(selection).call
         sut.call
       end
@@ -77,15 +77,15 @@ describe Dude::Helpers::ShowCommand do
       end
     end
 
-    context 'when silo NAME is the only filter' do
-      let(:words) { %w[silo fig.finch] }
+    context 'when dude NAME is the only filter' do
+      let(:words) { %w[@ fig.finch] }
       let(:view) { Object.new }
 
       before do
         stub(Dude::Helpers::CheckView).new(words, registry) { view }
       end
 
-      it 'calls the check of the silo' do
+      it 'calls the check of the dude' do
         mock(view).call
         sut.call
       end

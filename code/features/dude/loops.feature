@@ -1,27 +1,100 @@
 @roster:looped
 Feature: Dude loops
 
-  Scenario: The loops list the looped silos as numbered rows, not the silo without one
+  Scenario: The loops list the looped dudes
     * > dude loops
-      | 1 | dune.sage |
-      | 2 | reef.kelp |
-      | (reef.tide) | |
+      """
+      1  dune.sage  At 9:00 AM       sweep the dunes
+      2  reef.kelp  Every 5 minutes  check the tide
+      """
+
+  Scenario: Ls loops lists the same loops
+    * > dude ls loops
+      """
+      1  dune.sage  At 9:00 AM       sweep the dunes
+      2  reef.kelp  Every 5 minutes  check the tide
+      """
+
+  Scenario: A dom lists its own loops
+    * > dude dom reef loops
+      """
+      1  reef.kelp  Every 5 minutes  check the tide
+      """
+
+  Scenario Outline: A name lists the loops of that dude, for <line>
+    * > dude <line>
+      """
+      1  dune.sage  At 9:00 AM  sweep the dunes
+      """
+
+    Examples:
+      | line            |
+      | dune.sage loops |
+      | loops dune.sage |
+
+  Scenario Outline: A wrong word after loops is refused, for <line>
+    * > dude <line>
+      """
+      <out>
+      """
+
+    Examples:
+      | line          | out                  |
+      | loops nobody  | failed: no dude named nobody |
+      | loops rm nope | no loop nope         |
+      | loops rm 9    | no loop 9            |
+      | loops stopp   | failed: no dude named stopp  |
+
+  Scenario: Loops rm names each loop it removes
+    * > dude loops rm 1 2
+      """
+      “remove At 9:00 AM sweep the dunes” → sent to dune.sage
+      “remove Every 5 minutes check the tide” → sent to reef.kelp
+      """
+
+  Scenario: Loops off names each loop it removes
+    * > dude loops off
+      """
+      “remove At 9:00 AM sweep the dunes” → sent to dune.sage
+      “remove Every 5 minutes check the tide” → sent to reef.kelp
+      """
+
+  Scenario: Free words after loops go to each looped dude
+    * > dude loops please stop now
+      """
+      “please stop now” → sent to reef.kelp
+      “please stop now” → sent to dune.sage
+      """
+
+  Scenario: Words after loops go to a dude with a loop
+    * > dude reef.kelp loops please stop now
+      """
+      “please stop now” → sent to reef.kelp
+      """
+
+  Scenario: Words after loops skip a dude with no loop
+    * > dude reef.tide loops please stop now
+      """
+      0 dudes
+      """
+
+  @roster:loopedmulti
+  Scenario: Loops rm names a loop of many lines by its first line
+    * > dude loops rm 1
+      """
+      “remove Every 10 minutes Check the rolls” → sent to donny
+      """
+
+  @roster:loopedmulti @claude:held @jobs:donny_yolo
+  Scenario: A loop that is removed waits for a yes from a dude with no prompts
+    * > dude loops rm 1
+      """
+      “remove Every 10 minutes Check the rolls” → held by donny
+      """
+
+  @roster:loopedlong
+  Scenario: A long loop is one line with the time in plain words
     * > dude loops
-      | exit 0 |
-
-  Scenario: Silos loops shows the same numbered rows
-    * > dude silos loops
-      | 1 | dune.sage |
-      | 2 | reef.kelp |
-      | (🌊) | |
-      | (reef.tide) | |
-    * > dude silos loops
-      | exit 0 |
-
-  Scenario: A dom with loops numbers only the loops of that dom
-    * > dude dom reef loops
-      | 1 | reef.kelp |
-      | (🌊) | |
-      | (dune.sage) | |
-    * > dude dom reef loops
-      | exit 0 |
+      """
+      1  reef.tide  Every 10 minutes  watch the moon
+      """

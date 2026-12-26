@@ -2,7 +2,7 @@ require_relative '../sentence'
 require_relative '../dom/list'
 require_relative '../dom/selection'
 require_relative '../dom/store'
-require_relative '../silo/list'
+require_relative '../dudes/list'
 require_relative 'usage'
 
 module Dude
@@ -29,7 +29,7 @@ module Dude
       def dom_list
         store = Dude::Dom::Store.new(@registry)
         dom_names.each { |name| store.verify!(name) }
-        Dude::Dom::List.new(store, Dude::Silo::List.new, dom_selection)
+        Dude::Dom::List.new(store, Dude::Dudes::List.new, dom_selection)
       end
 
       def dom_selection = Dude::Dom::Selection.new(@sentence.terms)

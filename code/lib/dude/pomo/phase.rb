@@ -1,0 +1,41 @@
+module Dude
+  module Pomo
+    class Phase
+      WORK = 25
+      BREAK = 5
+      LONG_BREAK = 15
+      ROUNDS = 4
+
+      attr_reader :label, :minutes, :round
+
+      def self.first
+        new('work', WORK, 1)
+      end
+
+      def initialize(label, minutes, round)
+        @label = label
+        @minutes = minutes
+        @round = round
+      end
+
+      def seconds
+        minutes * 60
+      end
+
+      def next
+        return after_work if label == 'work'
+        return Phase.first if label == 'long break'
+
+        Phase.new('work', WORK, round + 1)
+      end
+
+      private
+
+      def after_work
+        return Phase.new('break', BREAK, round) if round < ROUNDS
+
+        Phase.new('long break', LONG_BREAK, 1)
+      end
+    end
+  end
+end

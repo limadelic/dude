@@ -2,7 +2,7 @@ name: Cukes
 
 on:
   push:
-    branches: [wip, done]
+    branches: [main, wip]
   pull_request:
     types: [closed]
   delete:
@@ -15,6 +15,45 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
+  lint:
+    if: github.event_name != 'delete' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+          working-directory: code
+
+      - run: bundle exec rubocop
+
+  test:
+    if: github.event_name != 'delete' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+          working-directory: code
+
+      - name: Install zsh
+        run: sudo apt-get update && sudo apt-get install -y zsh
+
+      - run: bundle exec rspec
+
   cukes:
     if: github.event_name != 'delete' && github.event.action != 'closed'
     runs-on: ubuntu-latest
@@ -40,10 +79,12 @@ jobs:
       - name: Install zsh
         run: sudo apt-get update && sudo apt-get install -y zsh
 
-      - name: Install eli
+      - name: Install elint
+        working-directory: code
         run: |
-          npm install -g github:limadelic/eli#wip
-          echo "$(npm prefix -g)/bin" >> "$GITHUB_PATH"
+          cd "$(bundle show elint)"
+          gem build elint.gemspec -o "$RUNNER_TEMP/elint.gem"
+          gem install --local "$RUNNER_TEMP/elint.gem"
 
       - name: Install dude
         working-directory: code
@@ -63,26 +104,37 @@ jobs:
         env:
           CUCUMBER_PUBLISH_ENABLED: "false"
         run: |
+          mkdir -p "$RUNNER_TEMP/parts"
+          grep -rc Scenario features --include='*.feature' |
+            sort -t: -k2 -rn | cut -d: -f1 |
+            xargs -P "$(nproc)" -n 4 sh -c '
+              part="$RUNNER_TEMP/parts/$$"
+              SIMPLECOV_DIR="$part" bundle exec cucumber \
+                --publish-quiet --strict \
+                --format progress \
+                --format message --out "$part.ndjson" \
+                --format json --out "$part.json" \
+                "$@" > "$part.log" 2>&1
+              code=$?
+              cat "$part.log"
+              exit $code
+            ' cucumber
+
+      - name: Merge the reports
+        if: ${{ !cancelled() }}
+        working-directory: code
+        run: |
           mkdir -p reports
-          bundle exec cucumber -P --publish-quiet --tags 'not @wip and not @live' \
-            --require lib/cuke/env.rb \
-            --require features/step_definitions/dude_grammar_steps.rb \
-            --require features/step_definitions/status_line_steps.rb \
-            --require features/step_definitions/pomo_steps.rb \
-            --require features/step_definitions/yolo_steps.rb \
-            --format progress \
-            --format html --out reports/report.html \
-            --format json --out reports/cucumber.json \
-            features/dude features/status_line.feature features/pomo.feature
+          bundle exec ruby ../.github/merge_cukes.rb "$RUNNER_TEMP/parts" reports
 
       - id: cukes
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/cukes@dde54f475a45e2ec8cb88098fd5d2aad8c546109
+        uses: limadelic/badge/cukes@08d7a33af4d2834fcd2515bdfcb9ad843099dc32
         with:
           json: code/reports/cucumber.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@dde54f475a45e2ec8cb88098fd5d2aad8c546109
+        uses: limadelic/badge/make@08d7a33af4d2834fcd2515bdfcb9ad843099dc32
         with:
           label: cukes
           message: ${{ steps.cukes.outputs.message }}
@@ -115,6 +167,6 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@dde54f475a45e2ec8cb88098fd5d2aad8c546109
+    uses: limadelic/badge/.github/workflows/badge.yml@08d7a33af4d2834fcd2515bdfcb9ad843099dc32
     with:
       labels: cukes=report.html

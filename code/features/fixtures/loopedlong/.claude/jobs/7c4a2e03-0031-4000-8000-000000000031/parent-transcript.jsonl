@@ -1,0 +1,1 @@
+{"attachment":{"type":"session_cron_carry","tasks":[{"id":"t-tide-1","cron":"4-59/10 * * * *","prompt":"watch the moon\nsay the tide"}]}}

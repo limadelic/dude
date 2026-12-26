@@ -1,11 +1,14 @@
+require_relative '../default_name'
+require_relative '../name'
 require_relative '../sentence'
 require_relative '../dom/creation'
 require_relative '../dom/fork_creation'
 require_relative '../dom/store'
-require_relative '../silo/creation'
-require_relative '../silo/paint'
-require_relative '../silo/parentage'
-require_relative '../silo/roster'
+require_relative '../dudes/creation'
+require_relative '../dudes/named'
+require_relative '../dudes/paint'
+require_relative 'caller_local'
+require_relative 'new_forks'
 require_relative 'selection'
 require_relative 'targets'
 require_relative 'usage'
@@ -17,10 +20,15 @@ module Dude
 
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
+      NAME = Dude::Name::SINGLE
+      COLORED = ['color', Dude::Dudes::Paint::COLOR]
       SHAPES = [
-        ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name]
+        ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name],
+        [NAME], COLORED, []
       ]
-      TAIL = { 'solo' => ['color', Dude::Silo::Paint::COLOR] }
+      TAIL = Hash.new do |_, head|
+        COLORED if head == 'solo' || NAME.match?(head)
+      end
 
       def initialize(words, registry)
         @words = words
@@ -31,11 +39,12 @@ module Dude
       def call
         return new_dom if new_dom?
         return new_forks if fork_of_set?
-        return usage unless solo_of_dom?
+        return usage unless solo? || default? || free?
 
-        store.open!(dom_name)
-        Dude::Silo::Creation.new(name, dom, @registry, color).call
+        dude.call
       end
+
+      def dude = dom_name ? solo_dude : free_dude
 
       private
 
@@ -44,53 +53,54 @@ module Dude
       end
 
       def new_dom
-        return fork_dom if FORK.match?(name)
-        return usage unless PLAIN.match?(name)
+        return fork_dom if FORK.match?(dom_words)
+        return usage unless PLAIN.match?(dom_words)
 
-        Dude::Dom::Creation.new(*name.split(' '), @registry).call
+        Dude::Dom::Creation.new(*dom_words.split(' '), @registry).call
       end
 
       def fork_dom
-        store.open!(Dude::Dom::Store.parent(name))
-        Dude::Dom::ForkCreation.new(name, @registry).call
+        store.open!(Dude::Dom::Store.parent(dom_words))
+        Dude::Dom::ForkCreation.new(dom_words, @registry).call
       end
+
+      def dom_words = @sentence.words.drop(1).join(' ')
 
       def fork_of_set?
         @sentence.words.first == 'fork' && @sentence.terms.any?
       end
 
       def new_forks
+        Dude::Dudes::Named.new(@sentence.terms, @registry).refuse
         Selection.new(@words, @registry).call
-        failed = targets.reject { |silo| fork(silo) }
+        failed = NewForks.new(targets, suffix, @registry).call
         exit 1 if failed.any?
       end
 
       def targets = Targets.new(@words, @registry).call
 
-      def parentage = @parentage ||= Dude::Silo::Parentage.new(@registry.roster)
-
-      def fork(silo)
-        return refuse(silo) if parentage.fork?(silo.name)
-
-        name = "#{silo.name} ⑂ #{suffix}"
-        Dude::Silo::Roster.new.add('silos', name, row(silo, name))
-        puts "made: #{name}"
-        true
-      end
-
-      def refuse(silo)
-        puts "failed: #{silo.name} is a fork"
-        false
-      end
-
-      def row(silo, name)
-        { 'dom' => silo.dom, 'parent' => silo.name, 'fork' => suffix }
-      end
-
       def suffix = @sentence.words.drop(1).join(' ')
 
-      def solo_of_dom?
-        @sentence.words.first == 'solo' && plain_dom?
+      def default? = Dude::DefaultName.new_default?(@sentence)
+
+      def free? = bare_name? && dom_name.nil?
+
+      def free_dude = Dudes::Creation.new(name, nil, @registry, color)
+
+      def solo_dude
+        store.open!(dom_name)
+        Dude::Dudes::Creation.new(name, dom, @registry, color)
+      end
+
+      def solo?
+        return plain_dom? if @sentence.words.first == 'solo'
+
+        bare_name? && dom_name
+      end
+
+      def bare_name?
+        NAME.match?(@sentence.words.first.to_s) &&
+          (@sentence.terms.empty? || plain_dom?)
       end
 
       def plain_dom?
@@ -98,17 +108,21 @@ module Dude
         terms.one? && terms.first.kind == 'dom' && !terms.first.minus?
       end
 
-      def name = solo_words.join(' ')
+      def name = default? ? nil : solo_words.join(' ')
 
       def solo_words
-        colored? ? @sentence.words[1..-3] : @sentence.words.drop(1)
+        words = @sentence.words
+        words = words.drop(1) if words.first == 'solo'
+        colored? ? words[0..-3] : words
       end
 
       def color = colored? ? @sentence.words.last : nil
 
       def colored? = @sentence.words[-2] == 'color'
 
-      def dom_name = @sentence.terms.first.name
+      def dom_name
+        @sentence.terms.first&.name || CallerLocal.new(@registry).dom
+      end
 
       def dom = store.load.find { |entry| entry['name'] == dom_name }
 

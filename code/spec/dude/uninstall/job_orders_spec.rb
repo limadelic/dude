@@ -1,0 +1,51 @@
+require_relative '../../spec_helper'
+require 'dude/uninstall/job_orders'
+require 'tmpdir'
+require 'fileutils'
+
+describe Dude::Uninstall::JobOrders do
+  around do |example|
+    Dir.mktmpdir do |dir|
+      @home = File.join(File.realpath(dir), '.claude')
+      @folder = File.join(File.realpath(dir), 'folder')
+      example.run
+    end
+  end
+
+  def job(id, session)
+    dir = File.join(@home, 'jobs', id)
+    FileUtils.mkdir_p(dir)
+    File.write(File.join(dir, 'state.json'), state(session))
+    File.write(File.join(dir, 'order'), '2')
+    dir
+  end
+
+  def state(session) = JSON.generate('sessionId' => session)
+
+  it 'moves the order of a job of a gone dude' do
+    job('j1', 'sess-a')
+    described_class.new(@home, @folder, ['sess-a']).run
+    expect(File.exist?(File.join(@home, 'jobs/j1/order'))).to be false
+    expect(File.read(File.join(@folder, 'jobs/j1/order'))).to eq '2'
+  end
+
+  it 'keeps the order of a job of another dude' do
+    job('j2', 'sess-b')
+    described_class.new(@home, @folder, ['sess-a']).run
+    expect(File.exist?(File.join(@home, 'jobs/j2/order'))).to be true
+  end
+
+  it 'names the order of a gone job that cannot move' do
+    job('j1', 'sess-a')
+    allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
+    notes = described_class.new(@home, @folder, ['sess-a']).run
+    expect(notes).to eq ['jobs/j1/order (cannot move)']
+  end
+
+  it 'skips a job whose state is not JSON' do
+    FileUtils.mkdir_p(File.join(@home, 'jobs/j3'))
+    File.write(File.join(@home, 'jobs/j3/state.json'), '{ nope')
+    run = -> { described_class.new(@home, @folder, ['sess-a']).run }
+    expect(run).not_to raise_error
+  end
+end
