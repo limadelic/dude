@@ -43,5 +43,19 @@ describe Dude::Dudes::Seat do
         %w[fig oak oak2]
       )
     end
+
+    it 'writes no row for a fork' do
+      sut.call('oak ⑂ fig', 'o3')
+      expect(JSON.parse(files[path])['silos'].keys).to eq(%w[fig oak])
+    end
+
+    it 'writes the dom of the live row' do
+      doms = [{ 'name' => 'xvcd', 'path' => '/fixture/xvcd' }]
+      row = { 'name' => 'oak2', 'cwd' => '/fixture/xvcd/x' }
+      sut.call('oak2', 'o2', row, doms)
+      expect(JSON.parse(files[path])['silos']['oak2']).to eq(
+        'id' => 'o2', 'type' => 'solo', 'dom' => 'xvcd'
+      )
+    end
   end
 end

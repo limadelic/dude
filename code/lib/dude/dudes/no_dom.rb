@@ -7,15 +7,24 @@ module Dude
         @heading = doms.empty? ? nil : HEADING
       end
 
-      def head(roster, live)
-        rows = (@heading ? roster : roster + live).sort_by(&:first)
-        rows.empty? ? [] : [[nil, rows]]
+      def head(pairs)
+        return [] if @heading
+
+        block(nil, pairs)
       end
 
-      def tail(live)
-        return [] if @heading.nil? || live.empty?
+      def tail(pairs)
+        return [] unless @heading
 
-        [[@heading, live.sort_by(&:first)]]
+        block(@heading, pairs)
+      end
+
+      private
+
+      def block(heading, pairs)
+        return [] if pairs.empty?
+
+        [[heading, pairs.sort_by(&:first)]]
       end
     end
   end

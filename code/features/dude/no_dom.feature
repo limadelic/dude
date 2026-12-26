@@ -7,13 +7,16 @@ Feature: A dude with no dom
         finch
       """
 
-  @roster:nodomplum
-  Scenario: Ls lists the dude with no dom above the doms
+  @roster:nodomboth @off:heron
+  Scenario: Ls lists the dudes with no dom under the no dom heading, last
     * > dude ls
       """
-        finch
       🎳 plum
         otter
+      ❔ no dom
+        finch
+        heron
+        ~wren
       """
 
   @roster:nodomlive

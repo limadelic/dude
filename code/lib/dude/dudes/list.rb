@@ -39,9 +39,9 @@ module Dude
         kept = subtract(of(type: type, **query), minus)
         doms, rows, placed = gather(kept)
         no_dom = NoDom.new(doms)
-        live = placed.fetch(nil, []).map { |row| [row['name'], live_line(row)] }
-        no_dom.head(roster_rows(nil, rows, kept), live) +
-          dom_blocks(doms, rows, placed, kept) + no_dom.tail(live)
+        pairs = roster_rows(nil, rows, kept) + live_pairs(placed, nil)
+        no_dom.head(pairs) +
+          dom_blocks(doms, rows, placed, kept) + no_dom.tail(pairs)
       end
 
       def counts
@@ -105,9 +105,7 @@ module Dude
       end
 
       def dom_lines(dom, rows, placed, kept)
-        live = placed.fetch(dom['name'], []).map do |row|
-          [row['name'], live_line(row)]
-        end
+        live = live_pairs(placed, dom['name'])
         (roster_rows(dom['name'], rows, kept) + live)
           .sort_by { |key, _| Dom::Rank.of(key, lookup.don(dom)) }
       end
@@ -124,6 +122,10 @@ module Dude
           live = rows.find { |row| row['name'] == name }
           [name, @colors.roster_line(name, data, live)]
         end
+      end
+
+      def live_pairs(placed, name)
+        placed.fetch(name, []).map { |row| [row['name'], live_line(row)] }
       end
 
       def live_line(row)

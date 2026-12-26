@@ -151,9 +151,9 @@ describe Dude::Dudes::List do
       end
       let(:live) { [] }
 
-      it 'prints it first, with no heading' do
-        expect(sut.call.split("\n").first(2))
-          .to eq(["  \e[9mfinch\e[0m", '🐶 alpha'])
+      it 'prints it last, under the no dom heading' do
+        expect(sut.call.split("\n").last(2))
+          .to eq(['❔ no dom', "  \e[9mfinch\e[0m"])
       end
     end
 

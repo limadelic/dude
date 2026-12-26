@@ -2,35 +2,29 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/no_dom'
 
 describe Dude::Dudes::NoDom do
-  let(:pairs) { [['wren', 'w'], ['finch', 'f']] }
-  let(:sorted) { [['finch', 'f'], ['wren', 'w']] }
+  let(:pairs) { [['wren', 'w'], ['finch', 'f'], ['oak', 'o']] }
+  let(:sorted) { [['finch', 'f'], ['oak', 'o'], ['wren', 'w']] }
+  let(:doms) { [{ 'name' => 'plum' }] }
 
   describe '#head with no doms' do
-    it 'gives the roster and the live pairs in one list by name' do
-      expect(described_class.new([]).head(pairs, [['oak', 'o']]))
-        .to eq([[nil, [['finch', 'f'], ['oak', 'o'], ['wren', 'w']]]])
+    it 'gives the pairs in one list by name' do
+      expect(described_class.new([]).head(pairs)).to eq([[nil, sorted]])
     end
 
     it 'gives nothing when there are no pairs' do
-      expect(described_class.new([]).head([], [])).to eq([])
+      expect(described_class.new([]).head([])).to eq([])
     end
   end
 
   describe '#head with doms' do
-    it 'gives the roster pairs sorted by name under no heading' do
-      expect(described_class.new([{ 'name' => 'plum' }]).head(pairs, []))
-        .to eq([[nil, sorted]])
-    end
-
-    it 'leaves the live pairs out' do
-      expect(described_class.new([{ 'name' => 'plum' }]).head([], pairs))
-        .to eq([])
+    it 'gives nothing, the no dom list goes at the end' do
+      expect(described_class.new(doms).head(pairs)).to eq([])
     end
   end
 
   describe '#tail' do
-    it 'gives the live pairs sorted by name under the no dom heading' do
-      expect(described_class.new([{ 'name' => 'plum' }]).tail(pairs))
+    it 'gives the pairs sorted by name under the no dom heading' do
+      expect(described_class.new(doms).tail(pairs))
         .to eq([['❔ no dom', sorted]])
     end
 
@@ -38,8 +32,8 @@ describe Dude::Dudes::NoDom do
       expect(described_class.new([]).tail(pairs)).to eq([])
     end
 
-    it 'gives nothing when there are no live pairs' do
-      expect(described_class.new([{ 'name' => 'plum' }]).tail([])).to eq([])
+    it 'gives nothing when there are no pairs' do
+      expect(described_class.new(doms).tail([])).to eq([])
     end
   end
 end

@@ -80,7 +80,7 @@ module Dude
         Claude.run('stop', row['id']) unless row['state'] == 'stopped'
         move(row['id'])
         Claude.run('rm', row['id'])
-        @seat.call(@name, @session)
+        @seat.call(@name, @session, row)
         true
       end
 

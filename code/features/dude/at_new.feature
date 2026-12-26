@@ -8,6 +8,7 @@ Feature: New takes a name with @ as a dude, and refuses a bare command word
       | made: walter |
     * > dude ls
       """
+      ❔ no dom
         rm
         walter
         ~wren
@@ -18,6 +19,7 @@ Feature: New takes a name with @ as a dude, and refuses a bare command word
       | failed: <word> is a command, use @<word> |
     * > dude ls
       """
+      ❔ no dom
         ~wren
       """
 

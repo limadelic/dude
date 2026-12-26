@@ -45,6 +45,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
     * > dude new robin color orange
     * > dude ls robin
       """
+      ❔ no dom
         robin
       """
 

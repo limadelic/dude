@@ -193,9 +193,9 @@ describe Dude::Dudes::Park do
   end
 
   it 'seats the dude in the roster with its session, after it removes' do
-    mock(seat).call('robin', session)
+    stub(seat).call { |*args| calls << [:seat, *args.first(2)] }
     sut.call
-    expect(calls).to eq([[:stop, true], [:rm]])
+    expect(calls).to eq([[:stop, true], [:rm], [:seat, 'robin', session]])
   end
 
   it 'keeps the row of the session in the parked file' do
@@ -237,6 +237,16 @@ describe Dude::Dudes::Park do
     expect(parked.read).to eq(
       'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
     )
+  end
+
+  it 'writes no seat row when the stop fails' do
+    failing = Object.new
+    stub(failing).success? { false }
+    stub(Open3).capture2e(unset, 'claude', 'stop', job, chdir: '.') do
+      ['gone', failing]
+    end
+    dont_allow(seat).call
+    expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, 'gone')
   end
 
   it 'yields before it saves and stops' do
@@ -286,6 +296,11 @@ describe Dude::Dudes::Park do
       expect { sut.call { calls << [:yield] } }
         .to raise_error(Dude::Dudes::Claude::Busy, 'busy')
       expect(calls).to be_empty
+    end
+
+    it 'writes no seat row' do
+      dont_allow(seat).call
+      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Busy)
     end
   end
 
