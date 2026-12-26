@@ -9,6 +9,7 @@ require_relative 'question'
 require_relative 'reject'
 require_relative 'rm_dude'
 require_relative 'typed'
+require_relative 'unrm_dude'
 
 module Dude
   module Guide
@@ -16,7 +17,7 @@ module Dude
       TYPE = { 'Content-Type' => 'application/json' }
       VERBS = {
         'new' => NewDude, 'on' => OnDude, 'off' => OffDude,
-        'color' => ColorDude, 'rm' => RmDude
+        'color' => ColorDude, 'rm' => RmDude, '-rm' => UnrmDude
       }
       GONE = "this question is over\n"
 
