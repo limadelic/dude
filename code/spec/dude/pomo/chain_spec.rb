@@ -43,14 +43,12 @@ describe Dude::Pomo::Chain do
 
     context 'with a status at the end of the phase' do
       before do
-        mock(sleeper).call(1500)
+        stub(sleeper).call(1500)
         mock(state).active? { true }
-        mock(state).active? { true }
+        mock(state).active? { false }
         mock(state).write('transitioning', 0, 1).ordered
         mock(alert).ring(work).ordered
-        mock(Dude::Pomo::Step).new(work, 1000) { step }
-        stub(step).phase { nil }
-        mock(state).clear
+        stub(state).clear
       end
 
       it('marks the phase transitioning, then rings') { chain.run(work) }
