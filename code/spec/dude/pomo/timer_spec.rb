@@ -28,24 +28,34 @@ describe Dude::Pomo::Timer do
     stub(chain).run { |work| calls << [:run, work] }
   end
 
-  it 'stops the old timer before the launcher starts' do
-    sut.on(phase)
-    expect(calls.first(2)).to eq(%i[old start])
+  describe '#on' do
+    let(:flags) { [] }
+
+    before { sut.on(phase, flags) }
+
+    it 'stops the old timer before the launcher starts' do
+      expect(calls.first(2)).to eq(%i[old start])
+    end
+
+    it 'says the phase it starts' do
+      expect(out.string).to eq("pomo started: 25 min (work)\n")
+    end
+
+    context 'with flags' do
+      let(:flags) { ['-sound', '-msg'] }
+
+      it 'says the flags after the phase it starts' do
+        expect(out.string).to eq("pomo started: 25 min (work) -sound -msg\n")
+      end
+    end
   end
 
-  it 'says the phase it starts' do
-    sut.on(phase)
-    expect(out.string).to eq("pomo started: 25 min (work)\n")
-  end
+  describe '#work' do
+    before { sut.work(phase, ready) }
 
-  it 'says the flags after the phase it starts' do
-    sut.on(phase, ['-sound', '-msg'])
-    expect(out.string).to eq("pomo started: 25 min (work) -sound -msg\n")
-  end
-
-  it 'locks its pid, writes the phase, says ready, then runs the chain' do
-    sut.work(phase, ready)
-    expect(calls)
-      .to eq([[:lock, Process.pid], [:write, phase], :ready, [:run, phase]])
+    it 'locks its pid, writes the phase, says ready, then runs the chain' do
+      expect(calls)
+        .to eq([[:lock, Process.pid], [:write, phase], :ready, [:run, phase]])
+    end
   end
 end

@@ -1,7 +1,7 @@
 module Dude
   module Pomo
     class Launcher
-      NAME = 'dude pomo timer'.freeze
+      NAME = 'dude pomo timer'
 
       def start(&work)
         reader, writer = IO.pipe
