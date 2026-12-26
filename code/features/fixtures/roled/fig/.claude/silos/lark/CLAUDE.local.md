@@ -14,3 +14,7 @@
 ## Plans
 
 - book the hall
+
+## Cards
+
+- #12: bake the bread, walter

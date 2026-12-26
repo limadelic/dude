@@ -5,7 +5,7 @@ require_relative 'sentence'
 
 module Dude
   class SectionName
-    VERBS = Local::Body::HEADINGS.keys
+    VERBS = [*Local::Body::HEADINGS.keys, 'plan']
 
     def initialize(args, registry)
       @words = args.flat_map(&:split) - ['cat']
@@ -15,7 +15,7 @@ module Dude
     def call
       return unless verb && name
 
-      [Sentence::NAMED, *name.split, verb]
+      [Sentence::NAMED, *name.split, verb, *id_words]
     end
 
     private
@@ -24,12 +24,21 @@ module Dude
 
     def name = @name ||= group.empty? ? default : exact || last_part
 
-    def default = (Name::DEFAULT if ENV['CLAUDE_CODE_SESSION_ID'].nil?)
+    def default = self.class.default
+
+    def self.default = (Name::DEFAULT if ENV['CLAUDE_CODE_SESSION_ID'].nil?)
 
     def group
       left = @words.dup
       left.delete_at(left.first == verb ? 0 : -1)
+      left.shift(id_words.size)
       left.map { |word| word.sub(/\A@(?=.)/, '') }
+    end
+
+    def id_words
+      return [] unless verb == 'plan' && @words.first == 'plan'
+
+      @words.drop(1).take(1)
     end
 
     def exact

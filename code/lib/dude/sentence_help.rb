@@ -31,7 +31,9 @@ module Dude
       'todo' => ['[NAME] todo', 'Print the todos of a dude'],
       'todos' => ['[NAME] todos', 'Print the todos of a dude'],
       'rules' => ['[NAME] rules', 'Print the rules of a dude'],
-      'plans' => ['[NAME] plans', 'Print the plans of a dude']
+      'plans' => ['[NAME] plans', 'Print the plans of a dude'],
+      'cards' => ['[NAME] cards', 'Print the cards of a dude'],
+      'plan' => ['[NAME] plan ID', 'Print a plan of a dude']
     }
 
     def start(args = ARGV, config = {})

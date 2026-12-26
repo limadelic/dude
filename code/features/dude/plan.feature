@@ -1,0 +1,97 @@
+@roster:planned
+Feature: Dude plan prints a plan file named in the Plans of a dude
+
+  Scenario: A named dude prints the plan of its id
+    * > dude dude plan matrix
+      | failed: no file at ~/.claude/plans/no-such-plan.md |
+
+  Scenario: A dude with no name prints the plan of its id
+    * > dude plan matrix
+      | failed: no file at ~/.claude/plans/no-such-plan.md |
+
+  Scenario: A plan of the Plans prints as it is
+    * > dude dude plan hall
+      """
+      # Hall
+
+      The hall has **two doors**.
+
+      Each door opens on the lane.
+      """
+
+  Scenario: A dude with no name prints the plan of the Plans
+    * > dude plan hall
+      """
+      # Hall
+
+      The hall has **two doors**.
+
+      Each door opens on the lane.
+      """
+
+  Scenario: A plan with no id prints the usage line of a named dude
+    * > dude dude plan
+      | Usage: dude FILTERS [COMMAND] |
+
+  Scenario: An id that is not in the Plans names no plan
+    * > dude plan nope
+      | failed: no plan named nope |
+
+  Scenario: A plan with no id prints the usage line
+    * > dude plan
+      | Usage: dude FILTERS [COMMAND] |
+
+  Scenario: An id that is a command word prints its plan
+    * > dude dude plan bar
+      """
+      # Bar
+
+      The bar is poured by hand.
+      """
+
+  Scenario: An id that is the name of a dude prints its plan
+    * > dude dude plan lark
+      """
+      # Lark
+
+      The lark sings at dawn.
+      """
+
+  Scenario: A dude with no name takes a command word as the id
+    * > dude plan bar
+      """
+      # Bar
+
+      The bar is poured by hand.
+      """
+
+  Scenario: A dom prints the row and the plan of each dude with the id
+    * > dude dom fig plan hall
+      """
+      dude
+      # Hall
+
+      The hall has **two doors**.
+
+      Each door opens on the lane.
+      lark
+      # Lark hall
+
+      The lark hall has **one door**.
+      """
+
+  Scenario: A dom where no dude has the id fails
+    * > dude dom fig plan nowhere
+      | failed: no plan named nowhere |
+
+  Scenario: A named dude after the id prints its plan of the id
+    * > dude plan hall lark
+      """
+      # Lark hall
+
+      The lark hall has **one door**.
+      """
+
+  Scenario: An id that is rm names no plan of a dude
+    * > dude lark plan rm
+      | failed: no plan named rm |

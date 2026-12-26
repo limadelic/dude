@@ -1,4 +1,6 @@
 require_relative '../spec_helper'
+require_relative '../../lib/dude/helpers/cli'
+require_relative '../../lib/dude/helpers/cat_command'
 require_relative '../../lib/dude/helpers/sentence_command'
 require_relative '../../lib/dude/helpers/rm_command'
 require_relative '../../lib/dude/helpers/on_command'
@@ -13,6 +15,7 @@ require_relative '../../lib/dude/helpers/show_command'
 require_relative '../../lib/dude/helpers/message_command'
 require_relative '../../lib/dude/helpers/role_command'
 require_relative '../../lib/dude/helpers/gig_command'
+require_relative '../../lib/dude/helpers/plan_command'
 require_relative '../../lib/dude/helpers/section_command'
 require_relative '../../lib/dude/helpers/minion_sentence'
 require_relative 'usage_examples'
@@ -31,13 +34,15 @@ ROUTES = {
   'message' => Dude::Helpers::MessageCommand,
   'role' => Dude::Helpers::RoleCommand,
   'gig' => Dude::Helpers::GigCommand,
+  'plan' => Dude::Helpers::PlanCommand,
   'cat' => Dude::Helpers::CatCommand,
   'minion' => Dude::Helpers::MinionSentence,
   'riley' => Dude::Helpers::SectionCommand,
   'todo' => Dude::Helpers::SectionCommand,
   'todos' => Dude::Helpers::SectionCommand,
   'rules' => Dude::Helpers::SectionCommand,
-  'plans' => Dude::Helpers::SectionCommand
+  'plans' => Dude::Helpers::SectionCommand,
+  'cards' => Dude::Helpers::SectionCommand
 }
 
 SAMPLES = {

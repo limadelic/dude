@@ -6,7 +6,7 @@ module Dude
     class Body
       HEADINGS = {
         'riley' => 'Riley', 'todo' => 'Todo', 'todos' => 'Todo',
-        'rules' => 'Rules', 'plans' => 'Plans'
+        'rules' => 'Rules', 'plans' => 'Plans', 'cards' => 'Cards'
       }
       LEVEL = '##'
       DEPTH = '#{1,2}'

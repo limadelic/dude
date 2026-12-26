@@ -1,0 +1,53 @@
+require_relative 'section_command'
+require_relative 'usage'
+require_relative '../homes'
+require_relative '../section_name'
+
+module Dude
+  module Helpers
+    class PlanCommand < SectionCommand
+      include Usage
+
+      SHAPES = [[/./], []]
+
+      def call
+        return usage unless plan_id
+
+        found = owners.to_h { [_1, plan_file(_1)] }.compact
+        abort "failed: no plan named #{plan_id}" if found.empty?
+        found.each { |owner, file| show(owner, file) }
+      end
+
+      private
+
+      def plan_id = Dude::Sentence.new(@words).words.first
+
+      def plan_file(owner)
+        line = plans(owner).find { _1.start_with?("- #{plan_id}: ") }
+        line && File.expand_path(line.rpartition(', ').last.strip)
+      end
+
+      def plans(owner)
+        Local::Body.new(Local::Resolver.path_of(owner), 'plans').lines
+      end
+
+      def show(owner, file)
+        return fail_file(file) unless File.file?(file)
+
+        print "#{heading(owner)}\n" unless alone?
+        print File.binread(file)
+      end
+
+      def fail_file(file)
+        message = "failed: no file at #{Homes.tilde(file)}"
+        alone? ? abort(message) : puts(message)
+      end
+
+      def alone? = owners.size == 1
+
+      def owners
+        @owners ||= bare? ? [Dude::SectionName.default || caller_name] : names
+      end
+    end
+  end
+end

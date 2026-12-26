@@ -34,11 +34,12 @@ Feature: Dude todo prints the todo lines of the dudes in a set
       | lark |
       | <line> |
     Examples:
-      | verb  | line                     |
-      | riley | - keep the choir in tune |
-      | todo  | - sing the high notes    |
-      | rules | - sing it loud           |
-      | plans | - book the hall          |
+      | verb  | line                          |
+      | riley | - keep the choir in tune      |
+      | todo  | - sing the high notes         |
+      | rules | - sing it loud                |
+      | plans | - book the hall               |
+      | cards | - #12: bake the bread, walter |
 
   Scenario: A word after a fork that is no section verb is a message to the fork
     * > dude dom fig fork sprig notes

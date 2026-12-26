@@ -31,7 +31,7 @@ Feature: Help shows the commands and the words of a sentence
 
       Sentence: dude FILTERS [COMMAND]
       Sentence filters: doms dons ls cores solos idols forks nags loops color NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME
-      Sentence commands: on off sort eli -rm rm color mv new role gig cat riley todo todos rules plans
+      Sentence commands: on off sort eli -rm rm color mv new role gig plan cat riley todo todos rules plans cards
       """
 
   Scenario Outline: Help of a word says in one line what it does
@@ -69,6 +69,8 @@ Feature: Help shows the commands and the words of a sentence
       | todo   | dude [NAME] todo  # Print the todos of a dude                                                          |
       | rules  | dude [NAME] rules  # Print the rules of a dude                                                         |
       | plans  | dude [NAME] plans  # Print the plans of a dude                                                         |
+      | cards  | dude [NAME] cards  # Print the cards of a dude                                                         |
+      | plan   | dude [NAME] plan ID  # Print a plan of a dude                                                          |
       | bar    | dude bar [PIECE] [on\|off]  # Print the bar or one piece: brain, usage or models; on and off switch it |
       | global | dude global [SECTION]  # Print the global CLAUDE.md or one section of it                               |
       | local  | dude local [SECTION]  # Print the local of this session or one section of it                           |

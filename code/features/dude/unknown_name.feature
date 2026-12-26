@@ -15,6 +15,8 @@ Feature: A name that is no dude, with a command, says so
       | nobody riley    | failed: no dude named nobody |
       | nobody rules    | failed: no dude named nobody |
       | nobody plans    | failed: no dude named nobody |
+      | nobody plan hall | failed: no dude named nobody |
+      | nobody cards    | failed: no dude named nobody |
       | nobody cat todos | failed: no dude named nobody |
       | cat nobody todo | failed: no dude named nobody |
       | nobody mv       | failed: no dude named nobody |
