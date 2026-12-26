@@ -48,6 +48,24 @@ describe Dude::LocalFile do
     expect { sut.run([]) }.to raise_error(SystemExit)
   end
 
+  it 'says no local with the home as ~' do
+    allow(Dir).to receive(:home).and_return('/fixture/home')
+    allow(sut).to receive(:path).and_return(
+      '/fixture/home/lanes/walter/CLAUDE.local.md'
+    )
+    expect { sut.run(['riley']) }.to raise_error(
+      SystemExit, 'no local at ~/lanes/walter/CLAUDE.local.md'
+    )
+  end
+
+  it 'says no local with a path outside the home whole' do
+    allow(Dir).to receive(:home).and_return('/fixture/home')
+    allow(sut).to receive(:path).and_return('/elsewhere/walter/CLAUDE.local.md')
+    expect { sut.run(['riley']) }.to raise_error(
+      SystemExit, 'no local at /elsewhere/walter/CLAUDE.local.md'
+    )
+  end
+
   it 'prints the local when stdin is not hook JSON' do
     stdin('not json')
     Dir.mktmpdir do |dir|

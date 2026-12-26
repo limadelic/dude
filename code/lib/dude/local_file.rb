@@ -1,5 +1,6 @@
 require 'json'
 require_relative 'document'
+require_relative 'homes'
 require_relative 'helpers'
 require_relative 'local/block'
 require_relative 'helpers/caller_local'
@@ -18,7 +19,7 @@ module Dude
 
     def print_local(words)
       file = path
-      missing = "no local at #{file}"
+      missing = "no local at #{Homes.tilde(file)}"
       unreadable = "cannot read #{file}"
       Document.new(file, missing, unreadable).run(words)
     end

@@ -21,5 +21,9 @@ module Dude
     def self.home?(path)
       [OLD, NEW].include?(File.basename(File.dirname(path)))
     end
+
+    def self.tilde(text)
+      text.gsub(%r{#{Regexp.escape(Dir.home)}(?=/)}, '~')
+    end
   end
 end

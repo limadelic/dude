@@ -1,4 +1,5 @@
 require 'stringio'
+require_relative 'homes'
 
 module Dude
   class Eli
@@ -10,7 +11,7 @@ module Dude
       require 'eli'
       out = StringIO.new
       code = swap(out, $stderr) { ::Eli::CLI.new(argv).run }
-      $stdout.print tilde(out.string)
+      $stdout.print Homes.tilde(out.string)
       code
     end
 
@@ -18,7 +19,7 @@ module Dude
       code, out, err = run(argv)
       return [] if code.zero?
 
-      hits = tilde(out).lines(chomp: true)
+      hits = Homes.tilde(out).lines(chomp: true)
       code == 1 && hits.any? ? hits : [reason(err, code)]
     end
 
@@ -42,10 +43,6 @@ module Dude
       "eli: #{err.strip.empty? ? "exit #{code}" : err.strip}"
     end
 
-    def self.tilde(text)
-      text.gsub(%r{#{Regexp.escape(Dir.home)}(?=/)}, '~')
-    end
-
-    private_class_method :run, :swap, :reason, :tilde
+    private_class_method :run, :swap, :reason
   end
 end
