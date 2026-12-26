@@ -9,6 +9,8 @@ describe Dude::Helpers::RecapCommand do
 
   let(:sut) { described_class.new }
 
+  before { stub(STDIN).tty? { false } }
+
   it 'prints the usage line and exits 1 for a stray word' do
     expect_abort("dude recap  # Give a session its local\n") do
       sut.line('donny')
@@ -45,6 +47,19 @@ describe Dude::Helpers::RecapCommand do
       expect(STDIN).to receive(:read).and_return('')
 
       sut.line
+    end
+
+    it 'prints the local of the session it reads' do
+      stub(STDIN).tty? { false }
+      stub(STDIN).read { '{"session_id":"sid","cwd":"/fixture/silo"}' }
+      stub(Dir).home { '/fixture' }
+      stub(File).directory?('/fixture/silo') { true }
+      line = Object.new
+      stub(line).call { 'Your local: /fixture/silo/CLAUDE.local.md.' }
+      stub(Dude::Local::Line).new(anything, anything) { line }
+
+      expect { sut.line }
+        .to output("Your local: /fixture/silo/CLAUDE.local.md.\n").to_stdout
     end
   end
 
