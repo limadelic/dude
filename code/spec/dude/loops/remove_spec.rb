@@ -62,6 +62,18 @@ describe Dude::Loops::Remove do
     end
   end
 
+  describe 'rm 1 of a loop with a long multi-line prompt' do
+    let(:rows) do
+      prompt = "Check the build\nthe red tests to the human\nthen stop"
+      [['wren', 'Every 10 minutes', 'ping', 'c0ffee42', prompt]]
+    end
+
+    it 'sends only the cron delete with the id, not the prompt' do
+      sut.call([1])
+      expect(sent).to eq([['wren', 'run CronDelete with id c0ffee42']])
+    end
+  end
+
   describe 'rm 1 9' do
     it 'raises and sends nothing' do
       error = 'no loop 9'

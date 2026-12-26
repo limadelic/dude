@@ -1,7 +1,7 @@
 require 'thor/shell/terminal'
 require 'json'
-require 'cronex'
 require_relative 'agents'
+require_relative 'period'
 require_relative 'remove'
 require_relative 'schedule'
 
@@ -12,7 +12,6 @@ module Dude
         /\p{Emoji_Presentation}/, /\p{Han}/, /\p{Hangul}/,
         /\p{Hiragana}/, /\p{Katakana}/
       )
-
       def call(picked = rows)
         table(picked)
       end
@@ -80,8 +79,7 @@ module Dude
       end
 
       def period(task)
-        Cronex::ExpressionDescriptor.new(task['cron']).description
-          .sub(/, minutes \d+ through \d+ past the hour/, '')
+        Period.new(task['cron']).to_s
       end
 
       def table(rows)
