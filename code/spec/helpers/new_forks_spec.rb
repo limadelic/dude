@@ -43,7 +43,7 @@ describe Dude::Helpers::NewForks do
     end
 
     it 'makes no fork' do
-      dont_allow(Dude::Dudes::ForkCreation).new
+      dont_allow(Dude::Dudes::ForkCreation).new(otter, 'kit', registry)
       expect { sut.call }.to output("failed: no session: otter\n").to_stderr
     end
   end
@@ -66,7 +66,7 @@ describe Dude::Helpers::NewForks do
     end
 
     it 'makes no fork' do
-      dont_allow(Dude::Dudes::ForkCreation).new
+      dont_allow(Dude::Dudes::ForkCreation).new(otter, 'kit', registry)
       expect { sut.call }
         .to output("failed: otter is a fork\n").to_stderr
     end
@@ -81,7 +81,7 @@ describe Dude::Helpers::NewForks do
     end
 
     it 'makes no fork' do
-      dont_allow(Dude::Dudes::ForkCreation).new
+      dont_allow(Dude::Dudes::ForkCreation).new(otter, 'kit', registry)
       expect { sut.call }
         .to output("failed: otter ⑂ kit is there already\n").to_stderr
     end
