@@ -114,4 +114,4 @@ module Dude
   end
 end
 
-require_relative 'dude_registry/retired'
+require_relative 'retired'
