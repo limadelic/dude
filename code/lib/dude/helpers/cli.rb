@@ -15,7 +15,7 @@ require_relative '../bin'
 require_relative '../global'
 require_relative '../no_worktree'
 require_relative '../local_file'
-require_relative '../dudes/home_file'
+require_relative '../dudes/talk/home_file'
 require_relative '../dudes/twins'
 require_relative '../pomo/pomo'
 require_relative '../pomo/command'
@@ -39,7 +39,7 @@ module Dude
       end
 
       desc "home_file PATH", "Print a home file for the hook", hide: true
-      def home_file(path) = Dude::Dudes::HomeFile.new(path).call
+      def home_file(path) = Dude::Dudes::Talk::HomeFile.new(path).call
       desc "pomo [on]", "Show the pomo timer; on starts it"
       def pomo(word = nil) = Dude::Pomo::Command.new.run(word)
 

@@ -25,7 +25,7 @@ describe Dude::Loops::Remove do
   let(:held) { [] }
 
   before do
-    stub(Dude::Dudes::Message).new do |name, text|
+    stub(Dude::Dudes::Talk::Message).new do |name, text|
       sent << [name, text]
       sender(name)
     end

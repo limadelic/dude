@@ -1,6 +1,6 @@
 require_relative '../../loops/agents'
 require_relative '../../sentence'
-require_relative '../../dudes/message'
+require_relative '../../dudes/talk/message'
 require_relative '../power/attempt'
 require_relative '../targets'
 require_relative '../usage'
@@ -64,7 +64,7 @@ module Dude
         end
 
         def send_text(name)
-          Dude::Dudes::Message.new(name, @text).call
+          Dude::Dudes::Talk::Message.new(name, @text).call
         end
 
         def live

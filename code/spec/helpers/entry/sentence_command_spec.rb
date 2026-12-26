@@ -121,7 +121,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
       let(:words) { %w[@ dew help] }
 
       it 'sends no message to the dude' do
-        dont_allow(Dude::Dudes::Message).new
+        dont_allow(Dude::Dudes::Talk::Message).new
         expect { sut.call }.to raise_error(SystemExit)
       end
 
@@ -134,7 +134,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
       let(:words) { %w[@ dew tcr] }
 
       it 'sends no message to the dude' do
-        dont_allow(Dude::Dudes::Message).new
+        dont_allow(Dude::Dudes::Talk::Message).new
         expect { sut.call }.to raise_error(SystemExit)
       end
 
@@ -147,7 +147,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
       let(:words) { %w[loops recap] }
 
       it 'sends no message to the dude' do
-        dont_allow(Dude::Dudes::Message).new
+        dont_allow(Dude::Dudes::Talk::Message).new
         expect { sut.call }.to raise_error(SystemExit)
       end
 
@@ -160,7 +160,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
       let(:words) { %w[@ dew dudes list] }
 
       it 'sends no message to the dude' do
-        dont_allow(Dude::Dudes::Message).new
+        dont_allow(Dude::Dudes::Talk::Message).new
         expect { sut.call }.to raise_error(SystemExit)
       end
 

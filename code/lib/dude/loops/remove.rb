@@ -1,6 +1,6 @@
 require_relative '../helpers/power/attempt'
 require_relative '../helpers/acts/message_command'
-require_relative '../dudes/message'
+require_relative '../dudes/talk/message'
 require_relative 'line'
 
 module Dude
@@ -42,7 +42,10 @@ module Dude
       end
 
       def message(row)
-        Dude::Dudes::Message.new(row[0], "run CronDelete with id #{row[3]}")
+        Dude::Dudes::Talk::Message.new(
+          row[0],
+          "run CronDelete with id #{row[3]}"
+        )
       end
     end
   end

@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/message'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/talk/message'
 
-describe Dude::Dudes::Message do
+describe Dude::Dudes::Talk::Message do
   let(:text) { 'run CronDelete with id c0ffee42' }
   let(:sut) { described_class.new('wren', text) }
   let(:bin) { Dir.mktmpdir('message_bin') }

@@ -1,9 +1,9 @@
 require 'tmpdir'
 require 'fileutils'
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/hold'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/talk/hold'
 
-describe Dude::Dudes::Hold do
+describe Dude::Dudes::Talk::Hold do
   include RR::DSL
 
   around { |ex| Dir.mktmpdir { |dir| @home = dir; ex.run } }

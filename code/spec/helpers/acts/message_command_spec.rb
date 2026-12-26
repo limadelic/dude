@@ -25,7 +25,7 @@ describe Dude::Helpers::Acts::MessageCommand do
     stub(targets).call { dudes }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows.with_no_args { live }
-    stub(Dude::Dudes::Message).new do |name, text|
+    stub(Dude::Dudes::Talk::Message).new do |name, text|
       sent << [name, text]
       sender(name)
     end
