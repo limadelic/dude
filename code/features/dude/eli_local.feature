@@ -16,7 +16,7 @@ Feature: Dude lints the local of this session with eli inside dude
   @dude:dusk
   Scenario: Eli local says there is no local when the session has none
     * > dude eli local
-      | No local for dusk: ask dude to add your row. |
+      | no local at ~/fig/.claude/silos/dusk/CLAUDE.local.md |
 
   Scenario: Eli local with a word in front shows the usage
     * > dude ls eli local

@@ -139,7 +139,21 @@ describe Dude::Helpers::EliCommand do
       context 'when the local file is missing' do
         before { stub(File).exist?(path) { false } }
 
-        it 'aborts with the missing local line' do
+        it 'aborts with the path of the missing local' do
+          message = 'no local at /fixture/wasp/CLAUDE.local.md'
+          expect { sut.call }.to raise_error(SystemExit, message) do |error|
+            expect(error.status).to eq(1)
+          end
+        end
+      end
+
+      context 'when the session has no roster row' do
+        let(:session) { Struct.new(:name).new('moth.wasp') }
+        let(:path) { nil }
+
+        before { stub(Dude::Local::Resolver).path_of('moth.wasp') { nil } }
+
+        it 'aborts with the ask for a row' do
           message = 'No local for moth.wasp: ask dude to add your row.'
           expect { sut.call }.to raise_error(SystemExit, message) do |error|
             expect(error.status).to eq(1)
@@ -177,8 +191,8 @@ describe Dude::Helpers::EliCommand do
         context 'when the dude has no roster row' do
           let(:path) { nil }
 
-          it 'aborts with the ask for a row' do
-            message = 'No local for dude: ask dude to add your row.'
+          it 'aborts with no dude named dude' do
+            message = 'no dude named dude'
             expect { sut.call }.to raise_error(SystemExit, message) do |error|
               expect(error.status).to eq(1)
             end

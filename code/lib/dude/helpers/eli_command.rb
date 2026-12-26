@@ -53,9 +53,10 @@ module Dude
       end
 
       def missing(name, path, session)
-        return Dude::Local::Block.missing(name) if session || !path
+        return "no local at #{Dude::Homes.tilde(path)}" if path
+        return Dude::Local::Block.missing(name) if session
 
-        "no local at #{Dude::Homes.tilde(path)}"
+        "no dude named #{name}"
       end
 
       def eli_argv(name, path)
