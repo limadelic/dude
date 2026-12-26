@@ -66,7 +66,7 @@ describe Dude::Local::Block do
       it 'adds the merge sentence to the line' do
         expect(sut.header).to eq(
           "Your local: #{own}. Merge its New section into Todo and Rules, " \
-          "then empty it."
+          "then remove the New section and its heading."
         )
       end
     end

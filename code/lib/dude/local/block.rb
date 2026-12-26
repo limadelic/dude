@@ -6,7 +6,8 @@ module Dude
   module Local
     class Block
       PARENT = "Your parent's local is not yours."
-      MERGE = 'Merge its New section into Todo and Rules, then empty it.'
+      MERGE = 'Merge its New section into Todo and Rules, ' \
+              'then remove the New section and its heading.'
       HEADING = 'New'
 
       def self.missing(name) = "No local for #{name}: ask dude to add your row."
