@@ -18,7 +18,7 @@ module Dude
         step = Step.new(@phase, now)
         return [[:clear]] unless step.phase
 
-        pause(step) + [[:write, step.phase]] + Plan.new(step.phase).turn
+        pause(step) + [[:write, step.phase], [:turn, step.phase]]
       end
 
       private

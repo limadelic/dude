@@ -85,7 +85,7 @@ describe Dude::Pomo::Chain do
       it('clears the state') { chain.play([[:clear]]) }
     end
 
-    context 'with a run' do
+    context 'with a turn' do
       let(:plan) { Object.new }
 
       before do
@@ -94,7 +94,9 @@ describe Dude::Pomo::Chain do
         mock(sleeper).call(300)
       end
 
-      it('plays the turn of the phase') { chain.run(work) }
+      it('plays the turn of the phase') { chain.play([[:turn, work]]) }
+
+      it('runs the turn of the phase') { chain.run(work) }
     end
   end
 

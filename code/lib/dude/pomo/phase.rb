@@ -25,6 +25,12 @@ module Dude
         @round = round
       end
 
+      def ==(other)
+        other.is_a?(Phase) && parts == other.parts
+      end
+
+      def parts = [label, minutes, round]
+
       def seconds
         minutes * 60
       end

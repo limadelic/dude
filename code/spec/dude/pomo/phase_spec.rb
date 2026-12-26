@@ -34,6 +34,16 @@ describe Dude::Pomo::Phase do
     end
   end
 
+  it 'is equal to a phase of the same label, minutes and round' do
+    expect(described_class.new('break', 5, 1))
+      .to eq(described_class.new('break', 5, 1))
+  end
+
+  it 'is not equal to a phase of another round' do
+    expect(described_class.new('work', 25, 1))
+      .not_to eq(described_class.new('work', 25, 2))
+  end
+
   it 'gets nil for an unknown label' do
     expect(described_class.named('sideways')).to be_nil
   end

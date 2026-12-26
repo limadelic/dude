@@ -15,7 +15,7 @@ module Dude
         @sleeper = sleeper
       end
 
-      def run(phase) = play(Plan.new(phase).turn)
+      def run(phase) = play([[:turn, phase]])
 
       def play(moves)
         @moves = moves.dup
@@ -45,6 +45,8 @@ module Dude
       def follow(phase)
         @moves = Plan.new(phase).after(@clock.call)
       end
+
+      def turn(phase) = @moves = Plan.new(phase).turn
 
       def clear = @state.clear
     end
