@@ -1,133 +1,119 @@
 require_relative '../../spec_helper'
 require 'dude/pomo/chain'
 require 'dude/pomo/phase'
+require 'dude/pomo/plan'
 
 describe Dude::Pomo::Chain do
   include RR::DSL
 
-  let(:log) { [] }
-  let(:gone) { [:sleep, 300] }
-  let(:state) { Object.new }
-  let(:alert) { Object.new }
-  let(:sleeper) { ->(secs) { log << [:sleep, secs] } }
   let(:work) { Dude::Pomo::Phase.first }
   let(:brk) { Dude::Pomo::Phase.new('break', 5, 1) }
-  let(:pause) { nil }
-  let(:nxt) { brk }
-  let(:step) { Object.new }
+  let(:state) { Object.new }
+  let(:alert) { Object.new }
+  let(:sleeper) { ->(_secs) {} }
   let(:chain) do
     described_class.new(
       alert: alert, state: state, clock: -> { 1000 }, sleeper: sleeper
     )
   end
 
-  before do
-    stub(state).active? { log.last != gone }
-    stub(state).write { |*line| log << line }
-    stub(state).clear { log << :clear }
-    stub(alert).ring { |phase| log << [:ring, phase.label] }
-    stub(Dude::Pomo::Step).new(work, 1000) { step }
-    stub(step).phase { nxt }
-    stub(step).pause { pause }
-  end
+  describe '#play' do
+    context 'with a wait' do
+      before { mock(sleeper).call(300) }
 
-  describe '#run' do
-    before { chain.run(work) }
-
-    let(:start) do
-      [[:sleep, 1500], ['transitioning', 0, 1], [:ring, 'work']]
+      it('sleeps the seconds') { chain.play([[:wait, 300]]) }
     end
 
-    context 'with a break after work' do
-      let(:gone) { [:ring, 'break'] }
-      let(:path) do
-        start + [
-          ['break', 1300, 1],
-          [:sleep, 300],
-          ['transitioning', 0, 1],
-          [:ring, 'break'],
-          :clear
-        ]
+    context 'with a check of an active status' do
+      before do
+        mock(state).active? { true }
+        mock(sleeper).call(300)
       end
 
-      it 'goes on with the break and ends after it' do
-        expect(log).to eq(path)
-      end
+      it('goes on with the next move') { chain.play([[:check], [:wait, 300]]) }
     end
 
-    context 'with a long break after work' do
-      let(:nxt) { Dude::Pomo::Phase.new('long break', 15, 1) }
-      let(:gone) { [:sleep, 900] }
-      let(:path) { start + [['long break', 1900, 1], [:sleep, 900], :clear] }
-
-      it 'goes on with the long break and ends after it' do
-        expect(log).to eq(path)
+    context 'with a check of no status' do
+      before do
+        mock(state).active? { false }
+        mock(state).clear
+        dont_allow(sleeper).call(300)
       end
+
+      it('clears and stops') { chain.play([[:check], [:wait, 300]]) }
     end
 
-    context 'with a lunch pause after work' do
-      let(:pause) { 1600 }
-      let(:path) do
-        start + [
-          ['paused', 1600, 1],
-          [:sleep, 600],
-          ['break', 1300, 1],
-          [:sleep, 300],
-          :clear
-        ]
-      end
+    context 'with a mark' do
+      before { mock(state).write('transitioning', 0, 1) }
 
-      it 'pauses until the lunch ends and goes on with the break' do
-        expect(log).to eq(path)
-      end
+      it('marks the phase as transitioning') { chain.play([[:mark, 1]]) }
     end
 
-    context 'with no next phase' do
-      let(:nxt) { nil }
-      let(:path) { start + [:clear] }
+    context 'with a ring' do
+      before { mock(alert).ring(work) }
 
-      it 'ends after the work alert' do
-        expect(log).to eq(path)
-      end
+      it('rings the alert') { chain.play([[:ring, work]]) }
     end
 
-    context 'when the status is gone in the sleep' do
-      let(:gone) { [:sleep, 1500] }
-      let(:path) { [[:sleep, 1500], :clear] }
+    context 'with a pause' do
+      before { mock(state).write('paused', 1600, 1) }
 
-      it 'stops without an alert' do
-        expect(log).to eq(path)
-      end
+      it('writes the pause until its end') { chain.play([[:pause, 1600, 1]]) }
     end
 
-    context 'when the status is gone after the alert' do
-      let(:gone) { [:ring, 'work'] }
-      let(:path) { start + [:clear] }
+    context 'with a rest' do
+      before { mock(sleeper).call(600) }
 
-      it 'stops without a next phase' do
-        expect(log).to eq(path)
+      it('sleeps until the end by the clock') { chain.play([[:rest, 1600]]) }
+    end
+
+    context 'with a follow' do
+      let(:plan) { Object.new }
+
+      before do
+        mock(Dude::Pomo::Plan).new(work) { plan }
+        mock(plan).after(1000) { [[:wait, 300]] }
+        mock(sleeper).call(300)
       end
+
+      it('plays what the plan says after now') { chain.play([[:follow, work]]) }
+    end
+
+    context 'with a clear' do
+      before { mock(state).clear }
+
+      it('clears the state') { chain.play([[:clear]]) }
+    end
+
+    context 'with a run' do
+      let(:plan) { Object.new }
+
+      before do
+        mock(Dude::Pomo::Plan).new(work) { plan }
+        mock(plan).turn { [[:wait, 300]] }
+        mock(sleeper).call(300)
+      end
+
+      it('plays the turn of the phase') { chain.run(work) }
     end
   end
 
   describe '#write' do
     context 'with the clock given' do
-      before { chain.write(brk) }
+      before { mock(state).write('break', 1300, 1) }
 
-      it 'writes the label, the end and the round of a phase' do
-        expect(log).to eq([['break', 1300, 1]])
-      end
+      it('writes the label, the end and the round') { chain.write(brk) }
     end
 
     context 'with no clock given' do
       before do
         stub(Time).now { Time.at(1000) }
-        described_class.new(alert: alert, state: state).write(brk)
+        mock(state).write('break', 1300, 1)
       end
 
-      it 'counts from the time now by default' do
-        expect(log).to eq([['break', 1300, 1]])
-      end
+      let(:no_clock) { described_class.new(alert: alert, state: state) }
+
+      it('counts from the time now') { no_clock.write(brk) }
     end
   end
 end

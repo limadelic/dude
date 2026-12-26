@@ -1,5 +1,5 @@
 require_relative 'state'
-require_relative 'step'
+require_relative 'plan'
 require_relative 'alert'
 
 module Dude
@@ -15,9 +15,11 @@ module Dude
         @sleeper = sleeper
       end
 
-      def run(phase)
-        phase = turn(phase) while phase
-        @state.clear
+      def run(phase) = play(Plan.new(phase).turn)
+
+      def play(moves)
+        @moves = moves.dup
+        send(*@moves.shift) until @moves.empty?
       end
 
       def write(phase)
@@ -26,28 +28,25 @@ module Dude
 
       private
 
-      def turn(phase)
-        @sleeper.call(phase.seconds)
-        return unless @state.active?
+      def wait(secs) = @sleeper.call(secs)
 
-        @state.write('transitioning', 0, phase.round)
-        @alert.ring(phase)
-        follow(Step.new(phase, @clock.call)) if @state.active?
+      def check
+        @moves = [[:clear]] unless @state.active?
       end
 
-      def follow(step)
-        nxt = step.phase
-        return unless nxt
+      def mark(round) = @state.write('transitioning', 0, round)
 
-        rest(step, nxt) if step.pause
-        write(nxt)
-        nxt
+      def ring(phase) = @alert.ring(phase)
+
+      def pause(till, round) = @state.write('paused', till, round)
+
+      def rest(till) = @sleeper.call(till - @clock.call)
+
+      def follow(phase)
+        @moves = Plan.new(phase).after(@clock.call)
       end
 
-      def rest(step, nxt)
-        @state.write('paused', step.pause, nxt.round)
-        @sleeper.call(step.pause - @clock.call)
-      end
+      def clear = @state.clear
     end
   end
 end
