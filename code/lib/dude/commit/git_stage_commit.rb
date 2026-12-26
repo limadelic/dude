@@ -1,5 +1,5 @@
 module Dude
-  module Pubs
+  module Commit
     class GitStageCommit
       def initialize(files)
         @files = files

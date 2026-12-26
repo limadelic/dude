@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
-require_relative "../../lib/dude/pubs/tests_runner"
+require_relative "../../lib/dude/commit/tests_runner"
 
-describe Dude::Pubs::TestsRunner do
+describe Dude::Commit::TestsRunner do
   include RR::DSL
 
   let(:files) { %w[spec/foo_spec.rb] }

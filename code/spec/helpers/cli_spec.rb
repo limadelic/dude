@@ -1,6 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
-require_relative '../../lib/dude/pubs/tcr'
+require_relative '../../lib/dude/commit/tcr'
 require_relative '../../lib/dude/yolo'
 
 describe Dude::Helpers::Cli do
@@ -11,7 +11,7 @@ describe Dude::Helpers::Cli do
 
   describe '#tcr' do
     before do
-      stub(Dude::Pubs::Tcr).new { tcr_instance }
+      stub(Dude::Commit::Tcr).new { tcr_instance }
       stub(tcr_instance).run { true }
     end
 
@@ -38,7 +38,7 @@ describe Dude::Helpers::Cli do
     context 'when given files' do
       let(:files) { %w[lib/foo.rb] }
 
-      before { mock(Dude::Pubs::Tcr).new(files) { tcr_instance } }
+      before { mock(Dude::Commit::Tcr).new(files) { tcr_instance } }
 
       it 'passes files to Tcr' do
         expect { sut.invoke(:tcr, files) }.to raise_error(SystemExit)

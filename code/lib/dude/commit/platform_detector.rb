@@ -1,5 +1,5 @@
 module Dude
-  module Pubs
+  module Commit
     class PlatformDetector
       EXTENSION_MAP = {
         '.rb' => :ruby,

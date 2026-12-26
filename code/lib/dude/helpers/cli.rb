@@ -45,8 +45,8 @@ module Dude
 
       desc "tcr FILES", "Test && commit || revert"
       def tcr(*files)
-        require_relative '../pubs/tcr'
-        result = Dude::Pubs::Tcr.new(files).run
+        require_relative '../commit/tcr'
+        result = Dude::Commit::Tcr.new(files).run
         exit(result ? 0 : 1)
       end
 

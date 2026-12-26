@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
-require_relative '../../lib/dude/pubs/platform_detector'
+require_relative '../../lib/dude/commit/platform_detector'
 
-describe Dude::Pubs::PlatformDetector do
+describe Dude::Commit::PlatformDetector do
   describe '.detect' do
     context 'single ruby file' do
       it 'returns :ruby' do

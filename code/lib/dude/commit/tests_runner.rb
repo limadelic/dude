@@ -1,11 +1,11 @@
 module Dude
-  module Pubs
-    class Linter
+  module Commit
+    class TestsRunner
       COMMANDS = {
-        ruby: ->(files) { "bundle exec rubocop #{files.join(' ')}" },
-        elixir: ->(files) { "mix credo #{files.join(' ')}" },
-        dotnet: ->(_files) { "dotnet format --verify-no-changes" },
-        node: ->(_files) { "npm run lint" }
+        ruby: ->(files) { "bundle exec rspec #{files.join(' ')}" },
+        elixir: ->(files) { "mix test #{files.join(' ')}" },
+        dotnet: ->(_files) { "dotnet test" },
+        node: ->(_files) { "npm test" }
       }
 
       def initialize(files, platform = :ruby)

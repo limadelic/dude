@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
-require_relative "../../lib/dude/pubs/git_revert"
+require_relative "../../lib/dude/commit/git_revert"
 
-describe Dude::Pubs::GitRevert do
+describe Dude::Commit::GitRevert do
   include RR::DSL
 
   let(:sut) { described_class.new(files) }

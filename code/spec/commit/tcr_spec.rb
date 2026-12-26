@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
-require_relative "../../lib/dude/pubs/tcr"
+require_relative "../../lib/dude/commit/tcr"
 
-describe Dude::Pubs::Tcr do
+describe Dude::Commit::Tcr do
   include RR::DSL
 
   let(:files) { %w[file.rb] }
@@ -12,11 +12,11 @@ describe Dude::Pubs::Tcr do
   let(:revert) { Object.new }
 
   before do
-    stub(Dude::Pubs::PlatformDetector).detect(files) { :ruby }
-    stub(Dude::Pubs::TestsRunner).new(files, :ruby) { tests_runner }
-    stub(Dude::Pubs::Linter).new(files, :ruby) { linter }
-    stub(Dude::Pubs::GitStageCommit).new(files) { commit }
-    stub(Dude::Pubs::GitRevert).new(files) { revert }
+    stub(Dude::Commit::PlatformDetector).detect(files) { :ruby }
+    stub(Dude::Commit::TestsRunner).new(files, :ruby) { tests_runner }
+    stub(Dude::Commit::Linter).new(files, :ruby) { linter }
+    stub(Dude::Commit::GitStageCommit).new(files) { commit }
+    stub(Dude::Commit::GitRevert).new(files) { revert }
     stub(tests_runner).pass? { true }
     stub(linter).pass? { true }
     stub(commit).execute

@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
-require_relative "../../lib/dude/pubs/git_stage_commit"
+require_relative "../../lib/dude/commit/git_stage_commit"
 
-describe Dude::Pubs::GitStageCommit do
+describe Dude::Commit::GitStageCommit do
   include RR::DSL
 
   let(:sut) { described_class.new(files) }

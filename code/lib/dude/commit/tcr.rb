@@ -5,7 +5,7 @@ require_relative 'git_revert'
 require_relative 'platform_detector'
 
 module Dude
-  module Pubs
+  module Commit
     class Tcr
       def initialize(files)
         @files = files
