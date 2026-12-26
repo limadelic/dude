@@ -1,11 +1,9 @@
 require_relative 'rename/family'
 require_relative 'rename/folder'
-require_relative '../birth/name_taken'
+require_relative 'rename/known'
 require_relative '../sleep/parked'
 require_relative '../roster'
 require_relative 'session_rename'
-require_relative '../../loops/agents'
-require_relative '../../helpers/lookup'
 
 module Dude
   module Dudes
@@ -14,9 +12,7 @@ module Dude
         def initialize(dudes, new_name, registry)
           @dudes = dudes
           @new = new_name
-          @registry = registry
-          @rows = registry.retired.known_rows
-          @live = Loops::Agents.new.rows('--all')
+          @known = Known.new(registry)
         end
 
         def call
@@ -33,7 +29,7 @@ module Dude
         end
 
         def write
-          ids = family.names.keys.to_h { |old| [old, id_of(old)] }
+          ids = family.names.keys.to_h { |old| [old, @known.id(old)] }
           homes, agents = folder.homes, folder.agents
           Sleep::Parked.new.rename(family.names, homes, agents)
           apply(ids, homes, agents)
@@ -48,7 +44,9 @@ module Dude
 
         def dude = @dudes.first
 
-        def family = @family ||= Family.new(dude.name, @new, @rows, @live)
+        def family
+          @family ||= Family.new(dude.name, @new, @known.rows, @known.live)
+        end
 
         def announce
           family.lines.each { |line| puts line }
@@ -63,22 +61,11 @@ module Dude
         end
 
         def taken?(name)
-          Birth::NameTaken.new(name, @registry, others).call
-        end
-
-        def others
-          @live.reject { |row| row['sessionId'] == id_of(dude.name) }
+          @known.taken?(name, dude.name)
         end
 
         def folder
           @folder ||= Folder.new(family.home, family.names, family.shared?)
-        end
-
-        def id_of(name)
-          row = @rows.fetch(name, {})
-          return row['id'] if row['removed']
-
-          Helpers::Lookup.new(@live).id(name, row)
         end
 
         def failed(text)
