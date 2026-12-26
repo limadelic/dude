@@ -13,12 +13,8 @@ module Dude
         @label = names.empty? ? 'work' : names.join(' ')
       end
 
-      def sound?
-        !flags.include?('-sound')
-      end
-
-      def msg?
-        !flags.include?('-msg')
+      def phase
+        Phase.named(label)
       end
 
       def unknown

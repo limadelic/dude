@@ -14,9 +14,9 @@ module Dude
         'REST 😌', 'RECHARGE ⚡', 'CHILL 🧊', 'DECOMPRESS 🎈', 'RESET 🔄'
       ]
 
-      def initialize(sound: true, msg: true)
-        @sound = sound
-        @msg = msg
+      def initialize(flags = [])
+        @sound = !flags.include?('-sound')
+        @msg = !flags.include?('-msg')
       end
 
       def ring(phase)

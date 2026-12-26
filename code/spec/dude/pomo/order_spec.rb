@@ -2,52 +2,74 @@ require_relative '../../spec_helper'
 require 'dude/pomo/order'
 
 describe Dude::Pomo::Order do
-  ORDER = Dude::Pomo::Order
-  let(:typed) { ORDER.new(%w[-msg -sound]) }
+  let(:sut) { described_class }
 
-  {
-    [] => 'work',
-    %w[work] => 'work',
-    %w[break] => 'break',
-    %w[long break] => 'long break',
-    %w[-sound break] => 'break',
-    %w[break -msg] => 'break',
-    %w[long break -msg] => 'long break'
-  }.each do |words, label|
-    it("label of #{words}") { expect(ORDER.new(words).label).to eq label }
+  it 'takes no words as work' do
+    expect(sut.new([]).label).to eq 'work'
   end
 
-  {
-    [] => true,
-    %w[-sound] => false,
-    %w[-msg] => true,
-    %w[-sound -msg] => false
-  }.each do |words, sound|
-    it("sound of #{words}") { expect(ORDER.new(words).sound?).to eq sound }
+  it 'takes work as work' do
+    expect(sut.new(%w[work]).label).to eq 'work'
   end
 
-  {
-    [] => true,
-    %w[-sound] => true,
-    %w[-msg] => false,
-    %w[-sound -msg] => false
-  }.each do |words, msg|
-    it("msg of #{words}") { expect(ORDER.new(words).msg?).to eq msg }
+  it 'takes break as break' do
+    expect(sut.new(%w[break]).label).to eq 'break'
   end
 
-  it('keeps the flag order') { expect(typed.flags).to eq %w[-msg -sound] }
-
-  {
-    %w[-sound break] => nil,
-    [] => nil,
-    %w[-gecko] => '-gecko',
-    %w[sideways] => 'sideways'
-  }.each do |words, bad|
-    it("unknown of #{words}") { expect(ORDER.new(words).unknown).to eq bad }
+  it 'takes -sound break as break' do
+    expect(sut.new(%w[-sound break]).label).to eq 'break'
   end
 
-  it('gives the error with the usage') do
-    expect(ORDER.new(%w[sideways]).error)
-      .to eq "ERROR: pomo does not know sideways\n#{ORDER::USAGE}"
+  it 'takes break -msg as break' do
+    expect(sut.new(%w[break -msg]).label).to eq 'break'
+  end
+
+  it 'takes long break as long break' do
+    expect(sut.new(%w[long break]).label).to eq 'long break'
+  end
+
+  it 'takes long break -msg as long break' do
+    expect(sut.new(%w[long break -msg]).label).to eq 'long break'
+  end
+
+  it 'keeps the flag order' do
+    expect(sut.new(%w[-msg -sound]).flags).to eq %w[-msg -sound]
+  end
+
+  it 'finds no unknown word in -sound break' do
+    expect(sut.new(%w[-sound break]).unknown).to be_nil
+  end
+
+  it 'finds no unknown word in no words' do
+    expect(sut.new([]).unknown).to be_nil
+  end
+
+  it 'finds -gecko as unknown' do
+    expect(sut.new(%w[-gecko]).unknown).to eq '-gecko'
+  end
+
+  it 'finds sideways as unknown' do
+    expect(sut.new(%w[sideways]).unknown).to eq 'sideways'
+  end
+
+  it 'gives the work phase of 25 minutes' do
+    expect(sut.new([]).phase.minutes).to eq 25
+  end
+
+  it 'gives the break phase of 5 minutes' do
+    expect(sut.new(%w[break]).phase.minutes).to eq 5
+  end
+
+  it 'gives the long break phase of 15 minutes' do
+    expect(sut.new(%w[long break]).phase.minutes).to eq 15
+  end
+
+  it 'gives no phase for sideways' do
+    expect(sut.new(%w[sideways]).phase).to be_nil
+  end
+
+  it 'gives the error with the usage' do
+    expect(sut.new(%w[sideways]).error)
+      .to eq "ERROR: pomo does not know sideways\n#{sut::USAGE}"
   end
 end

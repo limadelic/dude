@@ -20,46 +20,38 @@ describe Dude::Pomo::Alert do
     end
   end
 
-  it 'plays the sound, then shows the dialog' do
-    described_class.new.ring(work)
-    expect(calls).to eq(['afplay', 'osascript'])
-  end
-
-  it 'leaves the sound out when sound is off' do
-    described_class.new(sound: false).ring(work)
-    expect(calls).to eq(['osascript'])
-  end
-
-  it 'leaves the dialog out when msg is off' do
-    described_class.new(msg: false).ring(work)
-    expect(calls).to eq(['afplay'])
-  end
-
-  it 'calls nothing when both are off' do
-    described_class.new(sound: false, msg: false).ring(work)
-    expect(calls).to eq([])
+  {
+    [] => %w[afplay osascript],
+    %w[-sound] => %w[osascript],
+    %w[-msg] => %w[afplay],
+    %w[-sound -msg] => []
+  }.each do |flags, played|
+    it("calls #{played} with the flags #{flags}") do
+      described_class.new(flags).ring(work)
+      expect(calls).to eq played
+    end
   end
 
   it 'shows a break text after work' do
-    described_class.new(sound: false).ring(work)
+    described_class.new(%w[-sound]).ring(work)
     expect(described_class::BREAK_MSGS.any? { |w| shown.last.include?(w) })
       .to be(true)
   end
 
   it 'shows a work text after a break' do
-    described_class.new(sound: false).ring(brk)
+    described_class.new(%w[-sound]).ring(brk)
     expect(described_class::WORK_MSGS.any? { |w| shown.last.include?(w) })
       .to be(true)
   end
 
   it 'shows a work text after a long break' do
-    described_class.new(sound: false).ring(long)
+    described_class.new(%w[-sound]).ring(long)
     expect(described_class::WORK_MSGS.any? { |w| shown.last.include?(w) })
       .to be(true)
   end
 
   it 'gives up after 300 seconds' do
-    described_class.new(sound: false).ring(work)
+    described_class.new(%w[-sound]).ring(work)
     expect(shown.last).to include('giving up after 300')
   end
 end
