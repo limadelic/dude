@@ -1,21 +1,17 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/fork_start'
-require_relative '../../../lib/dude/helpers/move_target'
 
 describe Dude::Dudes::ForkStart do
   include RR::DSL
 
   let(:sut) { described_class.new('otter ⑂ kit', folder, parent, registry) }
   let(:folder) { '/fixture/dom/fig' }
-  let(:parent) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
+  let(:parent) { Object.new }
   let(:registry) { Object.new }
   let(:user) { '/fixture/home/otter' }
   let(:job) { '1a2b3c4d' }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:state) { "#{user}/.claude/jobs/#{job}/state.json" }
-  let(:unset) do
-    { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
-  end
   let(:prompt) do
     'You are otter ⑂ kit now, a fork of otter. The open work stays with ' \
       'otter, and so do its running tasks, minions and loops: never start ' \
@@ -25,30 +21,22 @@ describe Dude::Dudes::ForkStart do
   let(:skip) { [] }
   let(:argv) do
     [
-      'claude', '--bg', '--name', 'otter ⑂ kit',
+      '--bg', '--name', 'otter ⑂ kit',
       '--resume', 'o1', '--fork-session', *skip, prompt
     ]
   end
-  let(:ok) { true }
-  let(:status) { Object.new }
-  let(:out) { "backgrounded · #{job} · otter ⑂ kit\n" }
-  let(:err) { '' }
 
   before do
+    stub(parent).id { 'o1' }
+    stub(parent).name { 'otter' }
     stub(Dir).home { user }
-    stub(Dir).exist? { true }
-    stub(status).success? { ok }
     stub(Dude::Dudes::ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
+    stub(Dude::Dudes::JobId).launch(*argv, chdir: folder) { job }
     stub(JSON).load_file(state) { { 'sessionId' => session } }
-    stub(Dude::Child).capture3(unset, *argv, chdir: folder) do
-      [out, err, status]
-    end
   end
 
   it 'runs claude to fork the parent session in the folder' do
-    mock(Dude::Child).capture3(unset, *argv, chdir: folder) do
-      [out, err, status]
-    end
+    mock(Dude::Dudes::JobId).launch(*argv, chdir: folder) { job }
     sut.call
   end
 
@@ -60,9 +48,7 @@ describe Dude::Dudes::ForkStart do
     let(:skip) { ['--dangerously-skip-permissions'] }
 
     it 'adds the skip flag after the fork session' do
-      mock(Dude::Child).capture3(unset, *argv, chdir: folder) do
-        [out, err, status]
-      end
+      mock(Dude::Dudes::JobId).launch(*argv, chdir: folder) { job }
       sut.call
     end
   end
@@ -70,6 +56,7 @@ describe Dude::Dudes::ForkStart do
   context 'when the state file is missing' do
     before do
       stub(JSON).load_file(state) { raise Errno::ENOENT, state }
+      stub(Dude::Dudes::Claude).no_state(job) { "no state for job #{job}" }
     end
 
     it 'raises that the job has no state' do
