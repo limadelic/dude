@@ -4,7 +4,8 @@ module Dude
   class Yolo
     def run
       unlock
-      Dir.mktmpdir('dude') { |dir| start(File.join(dir, 'restart')) }
+      code = Dir.mktmpdir('dude') { |dir| start(File.join(dir, 'restart')) }
+      exit code unless code.zero?
     end
 
     private
@@ -13,6 +14,7 @@ module Dude
       @flag = flag
       agents
       resume while restart?
+      @code
     end
 
     def unlock
@@ -33,11 +35,19 @@ module Dude
         'claude', 'agents', '--dangerously-skip-permissions'
       )
       missing_claude if started.nil?
+      @code = exit_code(started)
     end
 
     def missing_claude
       warn 'command not found: claude'
       exit 127
+    end
+
+    def exit_code(ok)
+      return 0 if ok
+
+      status = $?
+      status.signaled? ? 128 + status.termsig : status.exitstatus
     end
 
     def restart?
@@ -46,12 +56,13 @@ module Dude
 
     def resume
       File.delete(@flag)
-      system(
+      started = system(
         { 'DUDE_RESTART' => @flag },
         'zsh', '-c',
         'source ~/.zshrc; claude --dangerously-skip-permissions ' \
         '-c "u have been restarted continue if needed"'
       )
+      @code = exit_code(started)
     end
   end
 end

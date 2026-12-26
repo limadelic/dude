@@ -39,6 +39,10 @@ describe Dude::Yolo do
     true
   end
 
+  def fail_with(code)
+    system('sh', '-c', "exit #{code}")
+  end
+
   describe '#run' do
     it 'runs claude agents with the skip flag' do
       mock(sut).system(anything, *agents) { true }
@@ -128,9 +132,48 @@ describe Dude::Yolo do
       expect(File.exist?(File.dirname(flag))).to be false
     end
 
-    it 'does not exit when claude runs and fails' do
-      mock(sut).system(anything, *agents) { false }
+    it 'exits with the status of claude when claude fails' do
+      mock(sut).system(anything, *agents) { fail_with(3) }
+      expect { sut.run }.to raise_error(SystemExit) do |error|
+        expect(error.status).to eq 3
+      end
+    end
+
+    it 'exits with 128 plus the signal when claude is killed' do
+      mock(sut).system(anything, *agents) do
+        system('sh', '-c', 'kill -TERM $$')
+      end
+      expect { sut.run }.to raise_error(SystemExit) do |error|
+        expect(error.status).to eq 143
+      end
+    end
+
+    it 'restarts after an error and exits with the status of the last run' do
+      mock(sut).system(anything, *agents) do |env, *|
+        leave_flag(env)
+        fail_with(3)
+      end
+      mock(sut).system(anything, 'zsh', '-c', resume) { true }
       expect { sut.run }.not_to raise_error
+    end
+
+    it 'removes the private folder when claude fails' do
+      flag = nil
+      mock(sut).system(anything, *agents) do |env, *|
+        flag = flag_in(env)
+        fail_with(3)
+      end
+      expect { sut.run }.to raise_error(SystemExit)
+      expect(File.exist?(File.dirname(flag))).to be false
+    end
+
+    it 'prints no line when claude fails' do
+      mock(sut).system(anything, *agents) { fail_with(3) }
+      expect do
+        expect do
+          expect { sut.run }.to raise_error(SystemExit)
+        end.not_to output.to_stdout
+      end.not_to output.to_stderr
     end
   end
 
