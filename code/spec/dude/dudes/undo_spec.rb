@@ -22,37 +22,29 @@ describe Dude::Dudes::Undo do
   end
 
   context 'when the work fails' do
-    before { stub(hush).each(items) }
-
-    it 'makes the signals quiet' do
-      mock(hush).quiet
-      failed
+    before do
+      stub(hush).quiet
+      stub(hush).each(items)
     end
 
-    context 'with quiet signals' do
-      before { stub(hush).quiet }
+    it 'returns the same error' do
+      expect(failed).to be(error)
+    end
 
-      it 'returns the same error' do
+    context 'when it is interrupted' do
+      let(:error) { Interrupt.new }
+
+      it 'returns the interrupt' do
         expect(failed).to be(error)
-      end
-
-      context 'when it is interrupted' do
-        let(:error) { Interrupt.new }
-
-        it 'returns the interrupt' do
-          expect(failed).to be(error)
-        end
       end
     end
   end
 
   context 'when the items are dropped' do
-    before do
-      stub(hush).quiet
-      stub(hush).each(items) { |all, &drop| all.each(&drop) }
-    end
+    before { stub(hush).each(items) { |all, &drop| all.each(&drop) } }
 
-    it 'drops them in their order' do
+    it 'drops them in their order after the signals are quiet' do
+      mock(hush).quiet.ordered
       items.each { |item| mock(item).drop.ordered }
       failed
     end
