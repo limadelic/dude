@@ -11,22 +11,23 @@ describe Dude::Pomo::Step do
   let(:lunch_end) { at.(13) }
 
   it 'goes from work at 10:00 to a break' do
-    expect(described_class.new(work, at.(10)).phase.label).to eq('break')
+    expect(described_class.new(work, at.(10)).phase)
+      .to have_attributes(label: 'break')
   end
 
   it 'goes from a break to work of the next round' do
-    next_phase = described_class.new(brk, at.(10)).phase
-    expect([next_phase.label, next_phase.round]).to eq(['work', 2])
+    expect(described_class.new(brk, at.(10)).phase)
+      .to have_attributes(label: 'work', round: 2)
   end
 
   it 'goes from work of round 4 to a long break' do
-    next_phase = described_class.new(fourth, at.(10)).phase
-    expect([next_phase.label, next_phase.round]).to eq(['long break', 1])
+    expect(described_class.new(fourth, at.(10)).phase)
+      .to have_attributes(label: 'long break', round: 1)
   end
 
   it 'goes from a long break to work of round 1' do
-    next_phase = described_class.new(long, at.(10)).phase
-    expect([next_phase.label, next_phase.round]).to eq(['work', 1])
+    expect(described_class.new(long, at.(10)).phase)
+      .to have_attributes(label: 'work', round: 1)
   end
 
   it 'has no pause at 11:59' do
