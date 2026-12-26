@@ -90,10 +90,11 @@ describe Dude::StatusLine::Runner do
       before { write_account('claude_max', 'ham@example.test') }
 
       it 'pins the line' do
-        expect(capture_output { sut.run }).to eq(
-          "\e[38;5;226m🧠 ████░░░░░\e[0m " \
-          "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[32m🌛 █░░░░░░░░\e[0m 🎭 🐹\n"
-        )
+        expect(capture_output { sut.run })
+          .to eq(
+            "\e[38;5;226m🧠 ████░░░░░\e[0m " \
+            "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[32m🌛 █░░░░░░░░\e[0m 🎭 🐹\n"
+          )
       end
 
       context 'with an email that matches no key' do
@@ -113,9 +114,10 @@ describe Dude::StatusLine::Runner do
       before { write_account('claude_enterprise', 'bear@example.test') }
 
       it 'pins the line' do
-        expect(capture_output { sut.run }).to eq(
-          "\e[38;5;226m🧠 ████░░░░░\e[0m 🌞 ██░░░░░░░ 🌛 ███░░░░░░ 🎭 🐰\n"
-        )
+        expect(capture_output { sut.run })
+          .to eq(
+            "\e[38;5;226m🧠 ████░░░░░\e[0m 🌞 ██░░░░░░░ 🌛 ███░░░░░░ 🎭 🐰\n"
+          )
       end
     end
   end

@@ -175,9 +175,10 @@ describe Dude::StatusLine::Format do
           let(:options) { { band: :yellow } }
 
           it 'keeps one space before bars' do
-            expect(subject).to eq(
-              "#{bg_yellow}🌞 #{reset}#{yellow}#{bars}#{reset}"
-            )
+            expect(subject)
+              .to eq(
+                "#{bg_yellow}🌞 #{reset}#{yellow}#{bars}#{reset}"
+              )
           end
         end
 
@@ -192,9 +193,10 @@ describe Dude::StatusLine::Format do
             let(:options) { { band: :yellow } }
 
             it 'adds a space before bars' do
-              expect(subject).to eq(
-                "#{bg_yellow}🌞 #{reset}#{yellow} #{bars}#{reset}"
-              )
+              expect(subject)
+                .to eq(
+                  "#{bg_yellow}🌞 #{reset}#{yellow} #{bars}#{reset}"
+                )
             end
           end
         end

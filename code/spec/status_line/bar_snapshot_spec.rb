@@ -8,9 +8,10 @@ describe Dude::StatusLine::BarSnapshot do
   it 'saves the input and the window under the session id' do
     described_class.save(session, '{"a":1}', '180000', {}, dir)
 
-    expect(described_class.read('abc-123', dir)).to eq(
-      'input' => '{"a":1}', 'window' => '180000', 'log' => {}, 'models' => {}
-    )
+    expect(described_class.read('abc-123', dir))
+      .to eq(
+        'input' => '{"a":1}', 'window' => '180000', 'log' => {}, 'models' => {}
+      )
   end
 
   it 'saves the models state under its own key' do
