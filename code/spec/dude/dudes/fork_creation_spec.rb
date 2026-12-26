@@ -88,7 +88,9 @@ describe Dude::Dudes::ForkCreation do
       it 'drops the row and the job' do
         mock(writer).drop('silos', 'otter ⑂ kit')
         mock(jobs).drop
-        expect { sut.call }.to output.to_stderr
+        expect { sut.call }
+          .to output("failed: otter ⑂ kit: no transcript for otter ⑂ kit\n")
+          .to_stderr
       end
     end
 
@@ -97,7 +99,9 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job' do
         mock(writer).drop('silos', 'otter ⑂ kit')
-        expect { sut.call }.to output.to_stderr
+        expect { sut.call }
+          .to output("failed: otter ⑂ kit: otter ⑂ kit got no own session\n")
+          .to_stderr
       end
     end
 
