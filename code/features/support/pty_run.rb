@@ -9,6 +9,7 @@ module PtyRun
   def pty_run(args, answer)
     raise 'no @roster tag: refusing to run on the real home' unless @home
 
+    Spec::OpenCheck.run(Spec::PathGuard.dir, { 'HOME' => @home })
     output = +''
     @status = in_time(output) { pty_spawn(args, answer, output) }.exitstatus
     @screen = @output = output.delete("\r")

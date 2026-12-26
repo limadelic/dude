@@ -1,5 +1,7 @@
+require 'fileutils'
 require 'open3'
 require 'tmpdir'
+require_relative 'open_check'
 require_relative 'path_marks'
 require_relative 'path_scan'
 
@@ -18,13 +20,19 @@ module Spec
         ENV['PATH'] = "#{dir}:#{claude_dir}:#{ENV.fetch('PATH')}"
         scan
         check_shells
-        dir
+        at_exit { remove([dir, claude_dir, env['HOME']]) }
       end
 
       def check_shells
         process_check([dir, claude_dir], env)
+        return unless zsh?
+
         check([dir, claude_dir], env)
         check([dir, claude_dir], env, %w[-c])
+      end
+
+      def zsh?
+        !resolve('zsh', ENV.fetch('PATH')).empty?
       end
 
       def prepare
@@ -33,6 +41,10 @@ module Spec
         NAMES.each { |name| write(name) }
         home = Dir.mktmpdir('guard_home')
         @env = { 'HOME' => home, 'ZDOTDIR' => home }
+      end
+
+      def remove(paths)
+        paths.each { |path| FileUtils.rm_rf(path) }
       end
 
       def write(name)
@@ -59,24 +71,16 @@ module Spec
         hits.find { |file| File.executable?(file) }.to_s
       end
 
-      def check(dirs, env = {}, flags = %w[-ic], gone = [], bin = nil)
-        verify('zsh', lookup(['zsh', *flags], env, bin), dirs, gone)
+      def check(dirs, env = {}, flags = %w[-ic], bin = nil)
+        verify('zsh', lookup(['zsh', *flags], env, bin), dirs)
       end
 
       def shell_check(bin, home)
-        check([dir, claude_dir, bin], zsh_env(home), %w[-lic], [], bin)
-      end
-
-      def shell_check_without_claude(home, bin = nil)
-        check([dir, *bin], zsh_env(home), %w[-lic], %w[claude], bin)
+        check([dir, claude_dir, bin], zsh_env(home), %w[-lic], bin)
       end
 
       def zsh_env(home)
         { 'HOME' => home, 'ZDOTDIR' => nil }
-      end
-
-      def drop_claude(folders)
-        folders.reject { |folder| File.exist?(File.join(folder, 'claude')) }
       end
 
       def lookup(shell, env, bin)
@@ -106,18 +110,16 @@ module Spec
         NAMES.zip(paths).to_h { |name, path| [name, marks.mark(path.to_s)] }
       end
 
-      def verify(where, found, dirs, gone = [])
+      def verify(where, found, dirs)
         NAMES.each do |name|
-          want = wanted(name, dirs, gone)
+          want = wanted(name, dirs)
           next if want.include?(found[name])
 
           fail_on(where, name, found[name], want)
         end
       end
 
-      def wanted(name, dirs, gone)
-        return [''] if gone.include?(name)
-
+      def wanted(name, dirs)
         dirs.map { |dir| File.join(dir, name) }
       end
 

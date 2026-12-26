@@ -46,6 +46,31 @@ RSpec.describe Spec::PathGuard do
       .to eq(Spec::PathGuard::NAMES)
   end
 
+  it 'skips the zsh probes when there is no zsh' do
+    allow(Spec::PathGuard).to receive(:zsh?).and_return(false)
+    expect(Spec::PathGuard).not_to receive(:check)
+    Spec::PathGuard.check_shells
+  end
+
+  it 'removes the made-up folders of a run' do
+    folder = Dir.mktmpdir
+    Spec::PathGuard.remove([folder])
+    expect(File.exist?(folder)).to be false
+  end
+
+  it 'passes a login shell that finds the false open first' do
+    bin = false_bin(Spec::PathGuard::NAMES)
+    zshrc("#{bin}:/usr/bin:/bin")
+    expect { Spec::OpenCheck.run(bin, zsh_env) }.not_to raise_error
+  end
+
+  it 'stops a login shell that finds the real open first' do
+    bin = false_bin(Spec::PathGuard::NAMES)
+    zshrc("/usr/bin:#{bin}:/bin")
+    expect { Spec::OpenCheck.run(bin, zsh_env) }
+      .to raise_error(/zsh runs open from \/usr\/bin\/open/)
+  end
+
   it 'installs the false bin first in the process PATH' do
     expect(ENV.fetch('PATH').split(':').first).to eq(Spec::PathGuard.dir)
   end
@@ -101,12 +126,6 @@ RSpec.describe Spec::PathGuard do
     end
   end
 
-  it 'drops every folder with a claude, real or false' do
-    real = false_bin(%w[claude])
-    folders = [real, Spec::PathGuard.claude_dir, Spec::PathGuard.dir]
-    expect(Spec::PathGuard.drop_claude(folders)).to eq([Spec::PathGuard.dir])
-  end
-
   it 'accepts a login shell that puts the false bin and stubs first' do
     bin = false_bin(Spec::PathGuard::NAMES)
     zshrc("#{bin}:/usr/bin:/bin")
@@ -118,27 +137,6 @@ RSpec.describe Spec::PathGuard do
     zshrc('/usr/bin:/bin')
     expect_abort(/zsh runs open from \/usr\/bin\/open/) do
       Spec::PathGuard.shell_check(bin, home)
-    end
-  end
-
-  it 'accepts that claude is not found in the no claude mode' do
-    zshrc("#{Spec::PathGuard.dir}:/usr/bin:/bin")
-    expect { Spec::PathGuard.shell_check_without_claude(home) }
-      .not_to raise_error
-  end
-
-  it 'accepts a stub folder in the no claude mode' do
-    stub = false_bin(Spec::PathGuard::NAMES - %w[claude])
-    zshrc("#{stub}:#{Spec::PathGuard.dir}:/usr/bin:/bin")
-    expect { Spec::PathGuard.shell_check_without_claude(home, stub) }
-      .not_to raise_error
-  end
-
-  it 'refuses a real claude left in the PATH in the no claude mode' do
-    real = false_bin(%w[claude])
-    zshrc("#{real}:#{Spec::PathGuard.dir}:/usr/bin:/bin")
-    expect_abort(/zsh runs claude from .*claude, not nothing/) do
-      Spec::PathGuard.shell_check_without_claude(home)
     end
   end
 
