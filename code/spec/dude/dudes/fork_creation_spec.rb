@@ -172,8 +172,8 @@ describe Dude::Dudes::ForkCreation, 'with the rules of its parent' do
     stub(Dir).exist? { true }
     stub(Dir).glob(anything) { [] }
     stub(File).file? { |path| path == "#{home}/CLAUDE.md" }
-    stub(File).read(anything, encoding: Encoding::UTF_8) do
-      JSON.generate('sessionId' => 'k9')
+    stub(JSON).load_file("#{user}/.claude/jobs/a1b2c3d4/state.json") do
+      { 'sessionId' => 'k9' }
     end
     stub(Dude::Job::Find).new(anything, anything) { nothing }
     stub(Dude::Dudes::FreshJobs).ids { ['a1b2c3d4'] }

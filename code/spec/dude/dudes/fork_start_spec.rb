@@ -13,7 +13,6 @@ describe Dude::Dudes::ForkStart do
   let(:job) { '1a2b3c4d' }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:state) { "#{user}/.claude/jobs/#{job}/state.json" }
-  let(:state_text) { JSON.generate('sessionId' => session) }
   let(:unset) do
     { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
   end
@@ -40,7 +39,7 @@ describe Dude::Dudes::ForkStart do
     stub(Dir).exist? { true }
     stub(status).success? { ok }
     stub(Dude::Dudes::ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
-    stub(File).read(state, encoding: Encoding::UTF_8) { state_text }
+    stub(JSON).load_file(state) { { 'sessionId' => session } }
     stub(Dude::Child).capture3(unset, *argv, chdir: folder) do
       [out, err, status]
     end
@@ -70,9 +69,7 @@ describe Dude::Dudes::ForkStart do
 
   context 'when the state file is missing' do
     before do
-      stub(File).read(state, encoding: Encoding::UTF_8) do
-        raise Errno::ENOENT, state
-      end
+      stub(JSON).load_file(state) { raise Errno::ENOENT, state }
     end
 
     it 'raises that the job has no state' do
