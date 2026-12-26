@@ -1,7 +1,7 @@
 require 'json'
 require 'shellwords'
 require_relative 'claude'
-require_relative 'job_id'
+require_relative 'sleep/job_id'
 require_relative '../bin'
 
 module Dude
@@ -20,7 +20,7 @@ module Dude
       end
 
       def call
-        session(JobId.launch(*command, chdir: @folder))
+        session(Sleep::JobId.launch(*command, chdir: @folder))
       end
 
       private

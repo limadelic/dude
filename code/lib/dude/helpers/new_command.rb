@@ -1,11 +1,11 @@
-require_relative '../default_name'
-require_relative '../name'
-require_relative '../sentence'
+require_relative '../grammar/default_name'
+require_relative '../grammar/name'
+require_relative '../grammar/sentence'
 require_relative '../dom/creation'
 require_relative '../dom/fork_creation'
 require_relative '../dom/store'
 require_relative '../dudes/creation'
-require_relative '../dudes/named'
+require_relative '../dudes/lists/named'
 require_relative '../dudes/paint'
 require_relative 'caller_local'
 require_relative 'new_forks'
@@ -20,7 +20,7 @@ module Dude
 
       PLAIN = /\A\S+ \S+\z/
       FORK = /\A\S+ ⑂ \S+\z/
-      NAME = Dude::Name::SINGLE
+      NAME = Dude::Grammar::Name::SINGLE
       COLORED = ['color', Dude::Dudes::Paint::COLOR]
       SHAPES = [
         ['solo', :name], ['fork', :name], ['dom', :name, :name], ['dom', :name],
@@ -33,7 +33,7 @@ module Dude
       def initialize(words, registry)
         @words = words
         @registry = registry
-        @sentence = Dude::Sentence.new(words)
+        @sentence = Dude::Grammar::Sentence.new(words)
       end
 
       def call
@@ -71,7 +71,7 @@ module Dude
       end
 
       def new_forks
-        Dude::Dudes::Named.new(@sentence.terms, @registry).refuse
+        Dude::Dudes::Lists::Named.new(@sentence.terms, @registry).refuse
         Selection.new(@words, @registry).call
         failed = NewForks.new(targets, suffix, @registry).call
         exit 1 if failed.any?
@@ -81,7 +81,7 @@ module Dude
 
       def suffix = @sentence.words.drop(1).join(' ')
 
-      def default? = Dude::DefaultName.new_default?(@sentence)
+      def default? = Dude::Grammar::DefaultName.new_default?(@sentence)
 
       def free? = bare_name? && dom_name.nil?
 

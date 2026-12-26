@@ -12,7 +12,6 @@ Spec::PathGuard.install
 require 'open3'
 require_relative 'activity_server'
 require_relative 'dude'
-require_relative 'status_line_result'
 require_relative '../dude/helpers/cli'
 
 module Cuke

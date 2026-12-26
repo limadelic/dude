@@ -1,0 +1,76 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/power/rm_command'
+require_relative '../../examples/usage_examples'
+
+describe Dude::Helpers::Power::RmCommand do
+  include RR::DSL
+
+  let(:sut) { described_class.new(words, registry) }
+  let(:words) { %w[@ otter rm] }
+  let(:registry) { Object.new }
+  let(:lists) { Object.new }
+  let(:retire) { Object.new }
+
+  before do
+    stub(Dude::Helpers::Views::ListCommand).new(words, registry) { lists }
+    stub(lists).listed? { false }
+    stub(Dude::Helpers::Power::RetireCommand).new(words, registry) { retire }
+  end
+
+  describe '#call' do
+    it 'takes the dudes out' do
+      mock(retire).remove
+      sut.call
+    end
+
+    context 'when the set is everybody' do
+      let(:words) { %w[ls rm] }
+
+      it 'refuses it and takes nothing out' do
+        dont_allow(retire).remove
+        dont_allow(Dude::Dudes::Claude).run
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+    end
+
+    context 'when rm takes numbers of a list' do
+      let(:words) { %w[dom fig nags rm 2] }
+
+      before { stub(lists).listed? { true } }
+
+      it 'clears the numbered rows of the list command' do
+        mock(lists).rm([2])
+        sut.call
+      end
+    end
+
+    context 'when rm of a list has no number' do
+      let(:words) { %w[dom fig nags rm] }
+
+      before { stub(lists).listed? { true } }
+
+      it 'clears every row of the list command' do
+        mock(lists).off
+        sut.call
+      end
+    end
+
+    context 'when rm has no filter' do
+      let(:words) { %w[rm] }
+
+      it_behaves_like 'the name needed', 'rm'
+    end
+
+    context 'when rm has a number and no list' do
+      let(:words) { %w[@ otter rm 3] }
+
+      it_behaves_like 'the usage'
+    end
+
+    context 'when rm is given to color' do
+      let(:words) { %w[color rm 1] }
+
+      it_behaves_like 'the usage'
+    end
+  end
+end

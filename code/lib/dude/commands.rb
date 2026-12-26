@@ -3,22 +3,30 @@ require_relative 'local/body'
 
 module Dude
   module Commands
-    SECTION = 'helpers/section_command'
-    COMMANDS = Table.new(
-      {
-        'on' => 'helpers/on_command', 'off' => 'helpers/off_command',
-        'sort' => 'helpers/sort_command', 'eli' => 'helpers/eli_command',
-        '-rm' => 'helpers/restore_command', 'rm' => 'helpers/rm_command',
-        'color' => 'helpers/color_command', 'mv' => 'helpers/move_command',
-        'new' => 'helpers/new_command', 'list' => 'helpers/show_command',
-        'message' => 'helpers/message_command',
-        'role' => 'helpers/role_command', 'gig' => 'helpers/gig_command',
-        'plan' => 'helpers/plan_command',
-        'cat' => 'helpers/cat_command', 'minion' => 'helpers/minion_sentence',
-        **Local::Body::HEADINGS.keys.to_h { |word| [word, SECTION] }
-      },
-      ['minion']
-    )
+    SECTION = 'helpers/notes/section_command'
+    BUILT_IN = {
+      'on' => 'helpers/power/on_command',
+      'off' => 'helpers/power/off_command',
+      'sort' => 'helpers/acts/sort_command',
+      'eli' => 'helpers/notes/eli_command',
+      '-rm' => 'helpers/power/restore_command',
+      'rm' => 'helpers/power/rm_command',
+      'color' => 'helpers/acts/color_command',
+      'mv' => 'helpers/acts/move_command',
+      'new' => 'helpers/new_command', 'list' => 'helpers/views/show_command',
+      'message' => 'helpers/acts/message_command',
+      'role' => 'helpers/notes/role_command',
+      'gig' => 'helpers/notes/gig_command',
+      'plan' => 'helpers/notes/plan_command',
+      'cat' => 'helpers/notes/cat_command',
+      'minion' => 'helpers/entry/minion_sentence'
+    }
+
+    def self.paths(words)
+      BUILT_IN.merge(words.to_h { [_1, SECTION] }) { |_, built, _| built }
+    end
+
+    COMMANDS = Table.new(paths(Local::Body.words), ['minion'])
     LIST = 'list'
     MESSAGE = 'message'
   end

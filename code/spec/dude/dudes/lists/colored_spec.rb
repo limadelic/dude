@@ -1,0 +1,57 @@
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/lists/colored'
+
+describe Dude::Dudes::Lists::Colored do
+  include RR::DSL
+
+  let(:sut) { described_class.new(agents, jobs) }
+  let(:registry) { Object.new }
+  let(:agents) { Object.new }
+  let(:jobs) { Object.new }
+  let(:colors) { Object.new }
+  let(:roster) { { 'fig.finch' => { 'id' => 'sid-1' } } }
+  let(:rows) { [{ 'name' => 'plum.finch', 'sessionId' => 'sid-2' }] }
+
+  before do
+    stub(registry).roster { roster }
+    stub(agents).rows('--all') { rows }
+    stub(jobs).call { [] }
+    stub(Dude::Dudes::Lists::SessionColors).new([]) { colors }
+    stub(colors).roster_colored? { false }
+    stub(colors).colored? { false }
+  end
+
+  describe '#names' do
+    context 'when a rostered dude is colored' do
+      before { stub(colors).roster_colored? { true } }
+
+      it 'lists the rostered dude' do
+        expect(sut.names(registry)).to eq(['fig.finch'])
+      end
+    end
+
+    context 'when a rostered dude is live' do
+      let(:row) { { 'name' => 'fig.finch', 'sessionId' => 'sid-3' } }
+      let(:rows) { [row] }
+
+      it 'reads the color of its live session' do
+        mock(colors).roster_colored?(roster['fig.finch'], row) { true }
+        expect(sut.names(registry)).to eq(['fig.finch'])
+      end
+    end
+
+    context 'when a live dude has a colored session' do
+      before { stub(colors).colored? { true } }
+
+      it 'lists the live dude' do
+        expect(sut.names(registry)).to eq(['plum.finch'])
+      end
+    end
+
+    context 'when no dude is colored' do
+      it 'lists no dude' do
+        expect(sut.names(registry)).to eq([])
+      end
+    end
+  end
+end

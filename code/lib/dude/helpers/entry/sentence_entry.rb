@@ -1,0 +1,120 @@
+require_relative '../../grammar/sentence'
+require_relative '../../refusal'
+require_relative '../../grammar/section_name'
+require_relative '../../grammar/switch_name'
+require_relative 'sentence_command'
+require_relative '../usage'
+
+module Dude
+  module Helpers
+    module Entry
+      module SentenceEntry
+        include Usage
+
+        NAME_VERBS = [
+          *Local::Body.words, 'on', 'off', 'rm',
+          'ls'
+        ].freeze
+        DASHED = /\A(--|-[hD?]\z)/
+
+        def start(args = ARGV, config = {})
+          return usage if dashed?(args)
+
+          args = checked(args, Dude::Helpers.registry)
+          return super unless Dude::Grammar::Sentence.starts?(args)
+
+          SentenceCommand.new(args, Dude::Helpers.registry).call
+        end
+
+        def checked(args, registry)
+          rewrite(args, registry).tap { check_named(_1, registry) }
+        end
+
+        def dashed?(args)
+          args.first != 'yolo' && args.first(2).any?(DASHED)
+        end
+
+        def check_named(args, registry)
+          name = unnamed(args, registry)
+          raise Refusal, "no dude named #{name}" if name
+        end
+
+        def unnamed(args, registry)
+          first, second, *rest = args - ['cat']
+          return first if verb?(second) && nobody?(first, registry)
+          return second if takes_name?(first, rest) && nobody?(second, registry)
+        end
+
+        def takes_name?(word, rest)
+          return rest.size == 1 if word == 'mv'
+
+          rest.empty? && NAME_VERBS.include?(word)
+        end
+
+        def verb?(word)
+          return true if word == 'ls'
+          return false if word.nil? || Dude::Grammar::Sentence::FILTERS.key?(word)
+
+          typed.include?(word) || Dude::Grammar::Sentence.known?(word)
+        end
+
+        def nobody?(word, registry)
+          return false unless word && Dude::Grammar::Name::SINGLE.match?(word)
+          return false if word.match?(Dude::Grammar::CommandShapes::NUMBER)
+
+          free?(word) && !registry.doms.key?(word) && !owned?(word, registry)
+        end
+
+        def owned?(word, registry)
+          registry.roster.keys.any? do |name|
+            name == word || name.end_with?(".#{word}", "⑂ #{word}")
+          end
+        end
+
+        def free?(word) = !typed.include?(word) && !Dude::Grammar::Sentence.known?(word)
+
+        def rewrite(args, registry)
+          swap(args) ||
+            Dude::Grammar::SectionName.new(args, registry).call ||
+            Dude::Grammar::SwitchName.rewrite(
+              args, registry, commands.keys, typed, switches
+            )
+        end
+
+        def swap(args)
+          set, name, *rest = args.flat_map(&:split)
+          return unless rest.empty? && numbered?(set) && named?(name)
+
+          [Grammar::Sentence::NAMED, name, set]
+        end
+
+        def numbered?(set)
+          Dude::Filters::SETS.key?(set) &&
+            Dude::Filters.sources[set].respond_to?(:clear)
+        end
+
+        def named?(word)
+          word && Dude::Grammar::Name::SINGLE.match?(word) && free?(word) &&
+            !word.match?(Dude::Grammar::CommandShapes::NUMBER)
+        end
+
+        def typed = all_commands.keys + map.keys
+
+        def switches
+          all_commands.select { |_, cmd| cmd.usage.match?(/\b(on|off)\b/) }.keys
+        end
+
+        def handle_no_command_error(*)
+          usage
+        end
+
+        def help(shell, subcommand = false)
+          super
+          shell.say "Sentence: dude FILTERS [COMMAND]"
+          shell.say "Sentence filters: #{Dude::Grammar::Sentence.filter_words}"
+          shell.say "Sentence commands: #{Dude::Grammar::Sentence.command_words}"
+        end
+      end
+    end
+  end
+end

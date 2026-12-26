@@ -3,20 +3,18 @@ name: Cukes
 on:
   push:
     branches: ["**"]
-  pull_request:
-    types: [closed]
   delete:
 
 permissions:
   contents: read
 
 concurrency:
-  group: cukes-${{ github.ref }}
+  group: cukes-${{ github.event_name }}-${{ github.event_name == 'delete' && github.event.ref || github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   lint:
-    if: github.event_name != 'delete' && github.event.action != 'closed'
+    if: github.event_name != 'delete'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -34,7 +32,7 @@ jobs:
       - run: bundle exec rubocop
 
   test:
-    if: github.event_name != 'delete' && github.event.action != 'closed'
+    if: github.event_name != 'delete'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -52,10 +50,16 @@ jobs:
       - name: Install zsh
         run: sudo apt-get update && sudo apt-get install -y zsh
 
+      - name: Install elint
+        working-directory: code
+        run: |
+          (cd "$(bundle show elint)" && gem build elint.gemspec -o "$RUNNER_TEMP/elint.gem")
+          bundle exec gem install --local "$RUNNER_TEMP/elint.gem"
+
       - run: bundle exec rspec
 
   cukes:
-    if: github.event_name != 'delete' && github.event.action != 'closed'
+    if: github.event_name != 'delete'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -129,12 +133,12 @@ jobs:
 
       - id: cukes
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/cukes@08d7a33af4d2834fcd2515bdfcb9ad843099dc32
+        uses: limadelic/badge/cukes@18350de64fcfa5d4af419e3e4fccb673468692e9
         with:
           json: code/reports/cucumber.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@08d7a33af4d2834fcd2515bdfcb9ad843099dc32
+        uses: limadelic/badge/make@18350de64fcfa5d4af419e3e4fccb673468692e9
         with:
           label: cukes
           message: ${{ steps.cukes.outputs.message }}
@@ -194,6 +198,6 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@08d7a33af4d2834fcd2515bdfcb9ad843099dc32
+    uses: limadelic/badge/.github/workflows/badge.yml@18350de64fcfa5d4af419e3e4fccb673468692e9
     with:
       labels: cukes=report.html

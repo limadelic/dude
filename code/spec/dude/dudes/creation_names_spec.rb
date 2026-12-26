@@ -26,7 +26,7 @@ describe Dude::Dudes::Creation do
     stub(registry).removed_rows { {} }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { rows }
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { {} }
     stub(Dude::Dudes::Home).new(anything, anything, anything) { home }
     stub(home).path { '/nowhere' }
@@ -40,8 +40,8 @@ describe Dude::Dudes::Creation do
     stub(Dude::Dudes::Claude).run
     stub(Dude::Dudes::TranscriptWait).new(id) { waiter }
     stub(waiter).call { true }
-    stub(Dude::Dom::Move).new(anything, anything) { Object.new.tap { |m| stub(m).call } }
-    stub(Dude::Dom::Sort).new(anything) { Object.new.tap { |s| stub(s).call } }
+    stub(Dude::Dom::Jobs::Move).new(anything, anything) { Object.new.tap { |m| stub(m).call } }
+    stub(Dude::Dom::Jobs::Sort).new(anything) { Object.new.tap { |s| stub(s).call } }
     stub(Dude::Dudes::Aside).new(anything, registry) { aside }
     stub(aside).call { calls << :aside }
   end

@@ -22,7 +22,7 @@ describe Dude::Dudes::Creation do
     stub(registry).removed { [] }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [] }
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { {} }
     stub(File).exist?(home_path) { false }
     stub(Dude::Dudes::Home).new { home }

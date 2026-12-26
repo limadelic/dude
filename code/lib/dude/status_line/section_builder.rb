@@ -1,13 +1,13 @@
 require_relative '../helpers/json'
 require_relative '../pomo/pomo'
-require_relative 'context'
+require_relative 'brain/context'
 require_relative 'models'
 require_relative 'account'
 require_relative 'rate_limit'
-require_relative 'enterprise_spend_provider'
+require_relative 'spend/enterprise_spend_provider'
 require_relative 'price_table'
-require_relative 'sun_band'
-require_relative 'week_band'
+require_relative 'bands/sun_band'
+require_relative 'bands/week_band'
 require_relative 'account_band'
 require_relative 'dude_list'
 require_relative '../transcript/dude_usage'
@@ -46,7 +46,7 @@ module Dude
       end
 
       def context_section
-        Dude::StatusLine::Context.new(@context_pct, @base_pct).to_s
+        Dude::StatusLine::Brain::Context.new(@context_pct, @base_pct).to_s
       end
 
       def pomo_section
@@ -111,17 +111,17 @@ module Dude
       def enterprise_spend
         return @enterprise_spend if defined?(@enterprise_spend)
 
-        @enterprise_spend = Dude::StatusLine::EnterpriseSpendProvider.new(
+        @enterprise_spend = Dude::StatusLine::Spend::EnterpriseSpendProvider.new(
           @session
         ).get
       end
 
       def five_hour_band
-        @five_hour_band ||= Dude::StatusLine::SunBand.new(@session)
+        @five_hour_band ||= Dude::StatusLine::Bands::SunBand.new(@session)
       end
 
       def seven_day_band
-        @seven_day_band ||= Dude::StatusLine::WeekBand.new(@session).call
+        @seven_day_band ||= Dude::StatusLine::Bands::WeekBand.new(@session).call
       end
 
       def band_if_present(window)

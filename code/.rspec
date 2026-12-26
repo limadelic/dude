@@ -1,4 +1,4 @@
 --require spec_helper
---require helpers/dude_registry_fixture
---require helpers/spawn_guard
---require helpers/home_guard
+--require guards/dude_registry_fixture
+--require guards/spawn_guard
+--require guards/home_guard

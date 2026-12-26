@@ -3,7 +3,7 @@ require_relative '../dom/store'
 require_relative '../loops/agents'
 require_relative '../dudes/aside'
 require_relative '../dudes/parentage'
-require_relative '../dudes/parked'
+require_relative '../dudes/sleep/parked'
 require_relative '../refusal'
 require_relative 'lookup'
 require_relative 'move_target'
@@ -61,7 +61,7 @@ module Dude
       end
 
       def parked(name)
-        row = Dude::Dudes::Parked.new.read.fetch(name)
+        row = Dude::Dudes::Sleep::Parked.new.read.fetch(name)
         MoveTarget.new(name, row['id'], nil)
       end
 

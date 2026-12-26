@@ -1,9 +1,9 @@
-require_relative 'parked'
+require_relative 'sleep/parked'
 
 module Dude
   module Dudes
     class NameTaken
-      def initialize(name, registry, live, parked = Parked.new)
+      def initialize(name, registry, live, parked = Sleep::Parked.new)
         @name = name
         @registry = registry
         @live = live

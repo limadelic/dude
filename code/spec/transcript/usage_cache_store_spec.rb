@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/usage_cache_store'
 require_relative '../../lib/dude/transcript/usage_cache'
-require_relative '../helpers/fresh_usage_cache'
+require_relative '../examples/fresh_usage_cache'
 
 describe Dude::Transcript::UsageCacheStore do
   include RR::DSL

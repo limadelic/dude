@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
-require_relative '../../lib/dude/pubs/tcr'
-require_relative '../../lib/dude/yolo'
+require_relative '../../lib/dude/commit/tcr'
+require_relative '../../lib/dude/launch/yolo'
 
 describe Dude::Helpers::Cli do
   include RR::DSL
@@ -11,7 +11,7 @@ describe Dude::Helpers::Cli do
 
   describe '#tcr' do
     before do
-      stub(Dude::Pubs::Tcr).new { tcr_instance }
+      stub(Dude::Commit::Tcr).new { tcr_instance }
       stub(tcr_instance).run { true }
     end
 
@@ -38,7 +38,7 @@ describe Dude::Helpers::Cli do
     context 'when given files' do
       let(:files) { %w[lib/foo.rb] }
 
-      before { mock(Dude::Pubs::Tcr).new(files) { tcr_instance } }
+      before { mock(Dude::Commit::Tcr).new(files) { tcr_instance } }
 
       it 'passes files to Tcr' do
         expect { sut.invoke(:tcr, files) }.to raise_error(SystemExit)
@@ -86,7 +86,7 @@ describe Dude::Helpers::Cli do
 
   describe 'a word with dashes' do
     it 'gives the usage, exits 1 and sends no message' do
-      dont_allow(Dude::Helpers::SentenceCommand).new
+      dont_allow(Dude::Helpers::Entry::SentenceCommand).new
       %w[ls on dew].each do |word|
         expect do
           expect { described_class.start([word, '--help']) }.to(
@@ -101,7 +101,7 @@ describe Dude::Helpers::Cli do
 
   describe 'yolo' do
     it 'takes nothing after it and does not start' do
-      dont_allow(Dude::Yolo).new
+      dont_allow(Dude::Launch::Yolo).new
       expect do
         expect { described_class.start(%w[yolo opus]) }.to(
           raise_error(SystemExit) do |error|
@@ -114,11 +114,11 @@ describe Dude::Helpers::Cli do
 
   describe 'a command word that is no name' do
     it 'asks claude for no names' do
-      dont_allow(Dude::Dudes::Known).new
+      dont_allow(Dude::Dudes::Lists::Known).new
       cli = described_class
       [%w[status_line], %w[help]].each do |words|
         args = [words, Dude::Helpers.registry, cli.commands.keys, cli.typed]
-        expect(Dude::SwitchName.rewrite(*args)).to eq(words)
+        expect(Dude::Grammar::SwitchName.rewrite(*args)).to eq(words)
       end
     end
   end
@@ -126,7 +126,7 @@ describe Dude::Helpers::Cli do
   describe 'the old status_line name' do
     it 'runs bar' do
       bar = Object.new
-      mock(Dude::Bar).new { bar }
+      mock(Dude::Display::Bar).new { bar }
       mock(bar).run([])
 
       described_class.start(%w[status_line])
@@ -144,7 +144,7 @@ describe Dude::Helpers::Cli do
       stub(registry).removed_rows { {} }
       stub(registry).known { [] }
       stub(registry).removed { [] }
-      stub(Dude::Dudes::List).new { dude_list }
+      stub(Dude::Dudes::Lists::List).new { dude_list }
       stub(dude_list).call { 'alpha' }
     end
 

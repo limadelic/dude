@@ -1,0 +1,87 @@
+require_relative '../../grammar/default_name'
+require_relative '../../grammar/name'
+require_relative '../../grammar/sentence'
+require_relative '../../dudes/paint'
+require_relative '../../dudes/lists/session_colors'
+require_relative '../power/attempt'
+require_relative '../selection'
+require_relative '../targets'
+require_relative '../usage'
+
+module Dude
+  module Helpers
+    module Acts
+      class ColorCommand
+        include Usage
+
+        SHAPES = [[Dude::Dudes::Paint::COLOR], []]
+
+        def initialize(words, registry)
+          @words = words
+          @registry = registry
+          @sentence = Dude::Grammar::Sentence.new(words)
+          @color = @sentence.words.first
+        end
+
+        def call
+          return show_dude if default?
+          return own if @sentence.terms.empty?
+          return usage unless @color
+
+          paint_dudes
+        end
+
+        private
+
+        def default? = outside_session? && @sentence.terms.empty? && @color.nil?
+
+        def outside_session? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
+
+        def show_dude
+          dude = Targets.new(
+            Dude::Grammar::DefaultName::TARGET, @registry, takeover: false
+          ).call.first
+          abort "no dude named #{Dude::Grammar::Name::DEFAULT}" unless dude
+          job = Dude::Dudes::Paint.job_of(dude.id)
+          abort Power::Attempt.line(dude.name) unless job
+
+          show(job, dude.id)
+        end
+
+        def paint_dudes
+          refuse_everybody(@sentence.terms) unless only_unpainted?
+          dudes = Targets.new(@words, @registry).call
+          failed = dudes.reject { |dude| paint(dude) }
+          Selection.new(@words, @registry).call
+          exit 1 if failed.any?
+        end
+
+        def only_unpainted?
+          terms = @sentence.terms
+          return false unless terms.size == 2
+
+          terms.any? { |term| term.kind == 'ls' && !term.minus? } &&
+            terms.any? { |term| term.minus? && term.kind == 'color' }
+        end
+
+        def own
+          id = ENV['CLAUDE_CODE_SESSION_ID']
+          job = Dude::Dudes::Paint.job_of(id)
+          abort 'failed: no session' unless job
+
+          @color ? Dude::Dudes::Paint.new(id, @color).call : show(job, id)
+        end
+
+        def show(job, id)
+          name = job[:color] || 'default'
+          puts Dude::Dudes::Lists::SessionColors.new([job]).paint(name, id)
+        end
+
+        def paint(dude)
+          painted = dude.id && Dude::Dudes::Paint.new(dude.id, @color).call
+          Power::Attempt.found(dude.name, painted)
+        end
+      end
+    end
+  end
+end

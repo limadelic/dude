@@ -1,30 +1,30 @@
 require 'thor'
 require 'json'
 require_relative '../dom/list'
-require_relative '../dudes/list'
-require_relative '../sentence'
-require_relative '../sentence_help'
-require_relative 'recap_command'
+require_relative '../dudes/lists/list'
+require_relative '../grammar/sentence'
+require_relative '../grammar/sentence_help'
+require_relative 'notes/recap_command'
 require_relative 'transcript_command'
 require_relative 'command'
-require_relative 'sentence_entry'
+require_relative 'entry/sentence_entry'
 require_relative '../helpers'
-require_relative '../bar'
+require_relative '../display/bar'
 require_relative '../hooks'
 require_relative '../bin'
-require_relative '../global'
-require_relative '../no_worktree'
-require_relative '../local_file'
-require_relative '../dudes/home_file'
-require_relative '../dudes/twins'
+require_relative '../texts/global'
+require_relative '../launch/no_worktree'
+require_relative '../texts/local_file'
+require_relative '../dudes/talk/home_file'
+require_relative '../dudes/lists/twins'
 require_relative '../pomo/pomo'
 require_relative '../pomo/command'
 
 module Dude
   module Helpers
     class Cli < Command
-      extend SentenceEntry
-      extend SentenceHelp
+      extend Entry::SentenceEntry
+      extend Grammar::SentenceHelp
 
       def self.exit_on_failure? = true
 
@@ -39,14 +39,14 @@ module Dude
       end
 
       desc "home_file PATH", "Print a home file for the hook", hide: true
-      def home_file(path) = Dude::Dudes::HomeFile.new(path).call
+      def home_file(path) = Dude::Dudes::Talk::HomeFile.new(path).call
       desc "pomo [on]", "Show the pomo timer; on starts it"
       def pomo(word = nil) = Dude::Pomo::Command.new.run(word)
 
       desc "tcr FILES", "Test && commit || revert"
       def tcr(*files)
-        require_relative '../pubs/tcr'
-        result = Dude::Pubs::Tcr.new(files).run
+        require_relative '../commit/tcr'
+        result = Dude::Commit::Tcr.new(files).run
         exit(result ? 0 : 1)
       end
 
@@ -54,39 +54,39 @@ module Dude
       stop_on_unknown_option! :yolo
       def yolo(*args)
         abort Usage::TEXT if args.any?
-        require_relative '../yolo'
-        Dude::Yolo.new.run
+        require_relative '../launch/yolo'
+        Dude::Launch::Yolo.new.run
       end
 
       desc "version", "Print the version of dude"
       def version = puts(Dude::Bin.version)
 
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
-      def global(*words) = Dude::Global.new.run(words)
+      def global(*words) = Dude::Texts::Global.new.run(words)
 
       desc "local [SECTION]",
         "Print the local of this session or one section of it"
-      def local(*words) = Dude::LocalFile.new.run(words)
+      def local(*words) = Dude::Texts::LocalFile.new.run(words)
 
       desc "bar [PIECE] [on|off]",
         "Print the bar or one piece: brain, usage or models; " \
         "on and off switch it"
-      def bar(*words) = Dude::Bar.new.run(words)
+      def bar(*words) = Dude::Display::Bar.new.run(words)
       map 'status_line' => :bar
 
       desc "hooks [on|off]", "Put the dude hooks in or out of settings.json"
       def hooks(*words) = Dude::Hooks.new.run(words)
 
       desc "twins", "List the twins and the strays as JSON", hide: true
-      def twins = Dude::Dudes::Twins.new.run
+      def twins = Dude::Dudes::Lists::Twins.new.run
 
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
-      def no_worktree = Dude::NoWorktree.new.run
+      def no_worktree = Dude::Launch::NoWorktree.new.run
 
       desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand
 
-      register RecapCommand, 'recap', 'recap',
+      register Notes::RecapCommand, 'recap', 'recap',
         'Before a compact, save what you typed in the local ' \
         '(dude hooks on runs it)'
     end

@@ -44,10 +44,6 @@ module Cuke
       end
     end
 
-    def self.set_response(data)
-      @@response_data = data
-    end
-
     def self.find_free_port
       server = TCPServer.new('127.0.0.1', 0)
       port = server.addr[1]

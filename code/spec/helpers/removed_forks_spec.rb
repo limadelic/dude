@@ -3,12 +3,12 @@ require 'json'
 require 'tmpdir'
 require_relative '../../lib/dude/transcript/dude_registry'
 require_relative '../../lib/dude/helpers/move_target'
-require_relative '../../lib/dude/dudes/list'
+require_relative '../../lib/dude/dudes/lists/list'
 require_relative '../../lib/dude/dudes/roster'
 require_relative '../../lib/dude/helpers/caller_local'
 require_relative '../../lib/dude/helpers/targets'
-require_relative '../../lib/dude/helpers/retire_command'
-require_relative '../../lib/dude/dom/repair'
+require_relative '../../lib/dude/helpers/power/retire_command'
+require_relative '../../lib/dude/dom/jobs/repair'
 
 OAK_SILOS = {
   'oak' => {
@@ -59,7 +59,7 @@ describe Dude::Dudes::Roster do
   end
 end
 
-describe Dude::Dudes::List do
+describe Dude::Dudes::Lists::List do
   include RR::DSL
 
   it 'shows a kept fork in the dom of its removed fork parent' do
@@ -136,7 +136,7 @@ describe Dude::Helpers::Targets do
   end
 end
 
-describe Dude::Helpers::RetireCommand do
+describe Dude::Helpers::Power::RetireCommand do
   include RR::DSL
 
   it 'starts a kept fork with no dom in the dom of its removed parent' do
@@ -152,7 +152,7 @@ describe Dude::Helpers::RetireCommand do
   end
 end
 
-describe Dude::Dom::Repair do
+describe Dude::Dom::Jobs::Repair do
   include RR::DSL
 
   it 'repairs a kept fork with no dom under the dom of its removed parent' do

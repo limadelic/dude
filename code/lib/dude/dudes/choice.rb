@@ -1,4 +1,4 @@
-require_relative '../name'
+require_relative '../grammar/name'
 require_relative 'home'
 require_relative 'name_taken'
 require_relative 'aside'
@@ -14,10 +14,10 @@ module Dude
       end
 
       def free
-        return Name::DEFAULT if free?(Name::DEFAULT)
+        return Grammar::Name::DEFAULT if free?(Grammar::Name::DEFAULT)
 
         (1..).lazy
-          .map { |n| "#{Name::DEFAULT}#{n}" }
+          .map { |n| "#{Grammar::Name::DEFAULT}#{n}" }
           .find { |name| free?(name) }
       end
 

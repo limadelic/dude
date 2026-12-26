@@ -1,6 +1,6 @@
 require 'fileutils'
 require 'json'
-require_relative '../settings_file'
+require_relative '../settings/settings_file'
 require_relative 'git_check'
 require_relative 'mover'
 
@@ -75,7 +75,7 @@ module Dude
       end
 
       def store(data)
-        SettingsFile.new(@path).write(data)
+        Settings::SettingsFile.new(@path).write(data)
         []
       end
 

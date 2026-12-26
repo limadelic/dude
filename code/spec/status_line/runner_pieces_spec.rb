@@ -1,6 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/runner'
-require_relative '../helpers/fresh_usage_cache'
+require_relative '../examples/fresh_usage_cache'
 
 describe Dude::StatusLine::Runner do
   include RR::DSL
@@ -34,7 +34,7 @@ describe Dude::StatusLine::Runner do
   it 'makes no keychain or network call for enterprise with usage off' do
     write_organization_type('claude_enterprise')
     write_bar('usage' => false)
-    dont_allow(Dude::Child).capture3
+    dont_allow(Dude::Launch::Child).capture3
     dont_allow(Net::HTTP).new
     expect(line).not_to include('ERROR')
   end

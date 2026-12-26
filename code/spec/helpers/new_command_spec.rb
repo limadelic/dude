@@ -25,7 +25,7 @@ describe Dude::Helpers::NewCommand do
     stub(creation).call
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { live }
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { off }
     stub(registry).removed { removed }
   end

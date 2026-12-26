@@ -1,11 +1,11 @@
 require 'json'
 require_relative 'local/resolver'
 require_relative 'local/session'
-require_relative 'minion_agent'
-require_relative 'minion_clock'
-require_relative 'minion_path'
+require_relative 'minion/minion_agent'
+require_relative 'minion/minion_clock'
+require_relative 'minion/minion_path'
 require_relative 'transcript/dude_registry'
-require_relative 'dudes/parked'
+require_relative 'dudes/sleep/parked'
 
 module Dude
   class Minion
@@ -93,7 +93,7 @@ module Dude
     end
 
     def parked
-      Dudes::Parked.new(File.join(@home, 'dude', 'off.json')).read
+      Dudes::Sleep::Parked.new(File.join(@home, 'dude', 'off.json')).read
     end
 
     def own_local?(data, name)

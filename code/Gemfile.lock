@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/limadelic/eli.git
-  revision: 9e08ffe5bae2f48070187bb8c1d7d18acd23b57e
-  branch: port5
+  revision: 803714204cccd1ae6a5a4831315741f468a01e76
+  ref: 803714204cccd1ae6a5a4831315741f468a01e76
   specs:
     elint (0.0.2)
 
@@ -10,7 +10,7 @@ PATH
   specs:
     duder (0.2.7)
       cronex
-      elint (~> 0.0.1)
+      elint (~> 0.0.2)
       thor
 
 GEM

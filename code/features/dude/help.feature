@@ -21,7 +21,7 @@ Feature: Help shows the commands and the words of a sentence
 
       Sentence: dude FILTERS [COMMAND]
       Sentence filters: doms dons ls cores solos idols forks nags loops color NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME
-      Sentence commands: on off sort eli -rm rm color mv new role gig plan cat riley todo todos rules plans cards
+      Sentence commands: on off sort eli -rm rm color mv new role gig plan cat locals riley todo plans cards rules todos
       """
 
   Scenario Outline: Help of a word says in one line what it does

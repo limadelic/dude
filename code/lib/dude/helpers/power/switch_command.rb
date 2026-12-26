@@ -1,0 +1,95 @@
+require_relative '../../grammar/sentence'
+require_relative '../../dudes/sleep/park'
+require_relative '../../dudes/start_folder'
+require_relative 'attempt'
+require_relative 'relaunch'
+require_relative '../targets'
+require_relative '../usage'
+
+module Dude
+  module Helpers
+    module Power
+      class SwitchCommand
+        include Usage
+
+        def initialize(words, registry)
+          @words = words
+          @registry = registry
+          @sentence = Dude::Grammar::Sentence.new(words)
+        end
+
+        def off
+          run { |dude| stop(dude) }
+        end
+
+        def on
+          results = Relaunch.new(targets.map { |dude| launch(dude) }).call
+          results.each { |result| puts line(result) }
+          exit 1 if results.any? { |_name, status, _value| status == :failed }
+        end
+
+        def targets(takeover: true)
+          check
+          return Targets.new(@words, @registry).call if takeover
+
+          Targets.new(@words, @registry, takeover: false).call
+        end
+
+        private
+
+        def check
+          refuse_everybody(@sentence.terms)
+          empty = @sentence.terms.empty?
+          needs_name('off') if empty && @sentence.command == 'off'
+        end
+
+        def run
+          results = targets.map do |dude|
+            Attempt.call(dude.name) { yield dude }
+          end
+          exit 1 if results.include?(false)
+        end
+
+        def self.already(name) = "#{name} is off already"
+
+        def stop(dude)
+          return puts(SwitchCommand.already(dude.name)) unless running?(dude)
+
+          park(dude)
+          puts "off: #{dude.name}" unless caller?(dude)
+        end
+
+        def running?(dude) = Dude::Dudes::Sleep::Park.new(
+          dude.name,
+          dude.id
+        ).live?
+
+        def park(dude)
+          Dude::Dudes::Sleep::Park.new(dude.name, dude.id).call do
+            announce(dude) if caller?(dude)
+          end
+        end
+
+        def announce(dude)
+          puts "off: #{dude.name}"
+          $stdout.flush
+        end
+
+        def launch(dude) = [dude.name, dude.id, folder(dude)]
+
+        def line((name, status, value))
+          return "#{name} is on already" if status == :on
+          return "on: #{name}" if status == :launched
+
+          "failed: #{value}"
+        end
+
+        def caller?(dude) = dude.id == ENV['CLAUDE_CODE_SESSION_ID']
+
+        def folder(dude)
+          Dude::Dudes::StartFolder.of(dude.name, dude.dom, @registry)
+        end
+      end
+    end
+  end
+end

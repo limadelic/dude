@@ -1,0 +1,28 @@
+{
+  "silos": {
+    "lark": {
+      "id": "7a1b2c3d-0401-4000-8000-000000000401",
+      "emoji": "🐦",
+      "dom": "fig",
+      "type": "solo",
+      "home": "$HOME/fig/.claude/silos/lark"
+    },
+    "lark ⑂ local": {
+      "id": "7a1b2c3d-0402-4000-8000-000000000402",
+      "emoji": "🐣",
+      "dom": "fig",
+      "fork": "local",
+      "parent": "lark"
+    },
+    "lark ⑂ trill": {
+      "id": "7a1b2c3d-0403-4000-8000-000000000403",
+      "emoji": "🐥",
+      "dom": "fig",
+      "fork": "trill",
+      "parent": "lark"
+    }
+  },
+  "doms": {
+    "fig": { "label": "fig", "path": "$HOME/fig", "don": "fig" }
+  }
+}

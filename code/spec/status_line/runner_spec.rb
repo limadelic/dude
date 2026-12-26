@@ -1,6 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/runner'
-require_relative '../helpers/fresh_usage_cache'
+require_relative '../examples/fresh_usage_cache'
 
 describe Dude::StatusLine::Runner do
   include RR::DSL
@@ -19,9 +19,9 @@ describe Dude::StatusLine::Runner do
     context 'on Max before the first API answer' do
       before do
         write_organization_type('claude_max')
-        dont_allow(Dude::StatusLine::AnthropicToken).fetch
-        dont_allow(Dude::StatusLine::AnthropicSpendClient).new
-        dont_allow(Dude::StatusLine::EnterpriseSpendProvider).new
+        dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch
+        dont_allow(Dude::StatusLine::Spend::AnthropicSpendClient).new
+        dont_allow(Dude::StatusLine::Spend::EnterpriseSpendProvider).new
       end
 
       it 'shows empty sun and moon bars' do
@@ -52,7 +52,7 @@ describe Dude::StatusLine::Runner do
 
       before do
         write_organization_type('claude_max')
-        dont_allow(Dude::StatusLine::AnthropicToken).fetch
+        dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch
       end
 
       it 'shows the rate limit bars' do
@@ -69,8 +69,8 @@ describe Dude::StatusLine::Runner do
 
       before do
         write_organization_type('claude_other')
-        stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
-        stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything) { provider }
+        stub(Dude::StatusLine::Spend::AnthropicToken).fetch { 'test_token' }
+        stub(Dude::StatusLine::Spend::EnterpriseSpendProvider).new(anything) { provider }
         stub(provider).get { spend }
         stub(spend).daily_bar { '🌞 enterprise_daily' }
         stub(spend).monthly_bar { '🌛 enterprise_monthly' }
@@ -86,7 +86,7 @@ describe Dude::StatusLine::Runner do
 
     context 'when the claude file is missing' do
       before do
-        stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+        stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       end
 
       it 'shows no sun or moon bars' do
@@ -100,7 +100,7 @@ describe Dude::StatusLine::Runner do
     context 'when the claude file is broken' do
       before do
         write_claude_json('{ "oauthAccount": ')
-        stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+        stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       end
 
       it 'shows no sun or moon bars' do
@@ -118,7 +118,7 @@ describe Dude::StatusLine::Runner do
     let(:env_window) { nil }
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       stub(ENV).[] do |key|
         key == 'CLAUDE_CODE_AUTO_COMPACT_WINDOW' ? env_window : ENV[key]
       end
@@ -247,7 +247,7 @@ describe Dude::StatusLine::Runner do
       end
 
       before do
-        stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+        stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       end
 
       it 'renders neither sun nor moon emojis' do
@@ -331,7 +331,7 @@ describe Dude::StatusLine::Runner do
     end
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       stub(Dude::Transcript::UsageCacheStore).new { cache_store }
       stub(cache_store).load { cache }
       stub(Dude::Transcript::DudeRegistry).new { registry }
@@ -463,7 +463,7 @@ describe Dude::StatusLine::Runner do
     end
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       stub(Dude::Pomo::Pomo).new { instance_double(Dude::Pomo::Pomo, to_s: nil) }
       stub(Dude::Transcript::UsageCacheStore).new { cache_store }
       stub(cache_store).load { cache }
@@ -501,7 +501,7 @@ describe Dude::StatusLine::Runner do
     let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
     let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
     let(:dude_list) { instance_double(Dude::StatusLine::DudeList) }
-    let(:five_hour_band) { instance_double(Dude::StatusLine::SunBand) }
+    let(:five_hour_band) { instance_double(Dude::StatusLine::Bands::SunBand) }
     let(:input) do
       {
         'context_window' => { 'used_percentage' => 10 },
@@ -516,8 +516,8 @@ describe Dude::StatusLine::Runner do
     end
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
-      stub(Dude::StatusLine::SunBand).new { five_hour_band }
+      stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
+      stub(Dude::StatusLine::Bands::SunBand).new { five_hour_band }
       stub(five_hour_band).call { nil }
       stub(five_hour_band).dude_list_data { [dude_usage, registry] }
       stub(Dude::StatusLine::DudeList).new { dude_list }
@@ -599,7 +599,7 @@ describe Dude::StatusLine::Runner do
     end
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       stub(Dude::Transcript::UsageCacheStore).new { cache_store }
       stub(cache_store).load { cache }
       stub(cache).instance_variable_get { {} }
@@ -652,7 +652,7 @@ describe Dude::StatusLine::Runner do
     end
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       stub(Dude::Transcript::UsageCacheStore).new { cache_store }
       stub(cache_store).load { cache }
       stub(Dude::Transcript::DudeRegistry).new { registry }

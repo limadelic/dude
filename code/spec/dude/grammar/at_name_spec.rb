@@ -1,0 +1,31 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/grammar/at_name'
+require_relative '../../../lib/dude/dudes/claude'
+
+describe Dude::Grammar::AtName do
+  include RR::DSL
+
+  %w[rm off ls yolo].each do |word|
+    it "refuses the bare command word #{word} before any claude call" do
+      dont_allow(Dude::Dudes::Claude).run(anything, anything)
+      expect_refusal("failed: #{word} is a command, use @#{word}\n") do
+        described_class.new(['new', word], %w[yolo]).special
+      end
+    end
+  end
+
+  it 'takes minion with @ as minion of the dude' do
+    expect(described_class.new(%w[minion @dune.sage], %w[yolo]).head)
+      .to eq(%w[minion dune.sage])
+  end
+
+  it 'keeps off with @ as it was' do
+    expect(described_class.new(%w[off @dune.sage], %w[yolo]).head)
+      .to eq(%w[off @dune.sage])
+  end
+
+  it 'strips the @ from the name of mv' do
+    expect(described_class.new(%w[mv @dune.sage], %w[yolo]).special)
+      .to eq(%w[mv dune.sage])
+  end
+end

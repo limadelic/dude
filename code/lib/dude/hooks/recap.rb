@@ -38,7 +38,7 @@ module Dude
 
       def bare?(group) = Array(group['hooks']).any? { ours?(_1) }
 
-      def ours?(entry) = Hooks.ours?(entry, @hook)
+      def ours?(entry) = @hook.ours?(entry)
 
       def command = "#{@bin} #{@hook.word}"
 

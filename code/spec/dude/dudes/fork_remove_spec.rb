@@ -2,7 +2,7 @@ require_relative '../../spec_helper'
 require 'json'
 require 'tmpdir'
 require_relative '../../../lib/dude/dudes/roster'
-require_relative '../../../lib/dude/dudes/list'
+require_relative '../../../lib/dude/dudes/lists/list'
 require_relative '../../../lib/dude/dom/store'
 require_relative '../../../lib/dude/transcript/dude_registry'
 
@@ -27,7 +27,10 @@ describe Dude::Dudes::Roster do
     registry = Dude::Transcript::DudeRegistry.new(path)
     registry.load
     store = Dude::Dom::Store.new(registry)
-    list = Dude::Dudes::List.new(agents, store, registry, jobs, **options)
+    list = Dude::Dudes::Lists::List.new(
+      agents, store, registry, jobs,
+**options
+    )
     list
   end
 
@@ -144,7 +147,10 @@ describe Dude::Dudes::Roster do
       registry.load
       stub(Dude::Loops::Agents).new { agents }
       oak = Struct.new(:name, :id, :dom).new('oak', 'o1', nil)
-      names = Dude::Dudes::Rename.new([oak], 'elm', registry).send(:names)
+      names = Dude::Dudes::Moves::Rename.new(
+        [oak], 'elm',
+        registry
+      ).send(:names)
       expect(names).to eq('oak' => 'elm', 'oak ⑂ fig' => 'elm ⑂ fig')
     end
   end
