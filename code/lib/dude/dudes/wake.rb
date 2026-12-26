@@ -66,7 +66,7 @@ module Dude
         check_transcript
         JobId.launch(
           '--bg', '--name', @name, '--resume', @session,
-          *ResumeFlags.flags(@name, registry), chdir: folder
+          *ResumeFlags.flags(@name, registry, @session), chdir: folder
         )
       end
 

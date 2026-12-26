@@ -316,4 +316,69 @@ describe Dude::Dudes::Unpark do
       sut.call
     end
   end
+
+  context 'when the saved flags have no skip and the transcript says bypass' do
+    let(:flags) { ['--model', 'opus'] }
+    let(:rows) do
+      { 'robin' => { 'id' => session, 'cwd' => cwd, 'flags' => flags } }
+    end
+    let(:claude) { '/fixture' }
+    let(:transcript_path) do
+      "#{claude}/.claude/projects/-fixture-dom-robin/#{session}.jsonl"
+    end
+    let(:reader) do
+      Object.new.tap { |read| stub(read).call { 'bypassPermissions' } }
+    end
+    let(:nothing) { Object.new.tap { |finder| stub(finder).call { nil } } }
+
+    before do
+      stub(Dir).home { claude }
+      stub(File).mtime { Time.at(0) }
+      stub(Dir).glob("#{claude}/.claude/projects/*/#{session}.jsonl") do
+        [transcript_path]
+      end
+      stub(Dude::Job::Find).new('sessionId', session) { nothing }
+      stub(Dude::Job::Find).new('resumeSessionId', session) { nothing }
+      stub(Dude::Transcript::PermissionMode).new(transcript_path) { reader }
+    end
+
+    it 'resumes without the skip flag' do
+      mock(Open3).capture3(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--model', 'opus', chdir: cwd
+      ) { [out, err, status] }
+      sut.call
+    end
+  end
+
+  context 'when the row has no flags and its transcript says bypass' do
+    let(:rows) { { 'robin' => { 'id' => session, 'cwd' => cwd } } }
+    let(:claude) { '/fixture' }
+    let(:transcript_path) do
+      "#{claude}/.claude/projects/-fixture-dom-robin/#{session}.jsonl"
+    end
+    let(:reader) do
+      Object.new.tap { |read| stub(read).call { 'bypassPermissions' } }
+    end
+    let(:nothing) { Object.new.tap { |finder| stub(finder).call { nil } } }
+
+    before do
+      stub(Dir).home { claude }
+      stub(File).mtime { Time.at(0) }
+      stub(Dir).glob("#{claude}/.claude/projects/*/#{session}.jsonl") do
+        [transcript_path]
+      end
+      stub(Dude::Job::Find).new('sessionId', session) { nothing }
+      stub(Dude::Job::Find).new('resumeSessionId', session) { nothing }
+      stub(Dude::Transcript::PermissionMode).new(transcript_path) { reader }
+    end
+
+    it 'resumes with the skip flag' do
+      mock(Open3).capture3(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--dangerously-skip-permissions', chdir: cwd
+      ) { [out, err, status] }
+      sut.call
+    end
+  end
 end

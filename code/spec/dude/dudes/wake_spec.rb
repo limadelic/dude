@@ -2,6 +2,7 @@ require_relative '../../../lib/dude/bin'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/wake'
 require_relative '../../../lib/dude/dudes/transcript_file'
+require_relative '../../../lib/dude/job/find'
 
 describe Dude::Dudes::Wake do
   include RR::DSL
@@ -61,11 +62,14 @@ describe Dude::Dudes::Wake do
     end
     stub(Open3).capture3(
       unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-      '--settings', settings, skip, chdir: folder
+      '--settings', settings, chdir: folder
     ) { [out, err, status] }
     stub(File).file? { |path| disk.include?(path) }
     stub(status).success? { ok }
+    stub(Dude::Job::Find).new(anything, anything) { no_job }
   end
+
+  let(:no_job) { Object.new.tap { |found| stub(found).call { nil } } }
 
   context 'when the session is live' do
     let(:live) { [row] }
@@ -185,7 +189,7 @@ describe Dude::Dudes::Wake do
     it 'resumes the session in the expanded folder' do
       mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        '--settings', settings, skip,
+        '--settings', settings,
         chdir: File.expand_path('~/plum')
       ) { [out, err, status] }
       sut.call
@@ -205,7 +209,7 @@ describe Dude::Dudes::Wake do
     it 'resumes walter with his name and his own settings' do
       mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'walter', '--resume', session,
-        '--settings', settings, skip, chdir: folder
+        '--settings', settings, chdir: folder
       ) { [out, err, status] }
       sut.call
     end
@@ -237,7 +241,7 @@ describe Dude::Dudes::Wake do
     it 'resumes it under the name dude2' do
       mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'dude2', '--resume', session,
-        '--settings', settings, skip, chdir: folder
+        '--settings', settings, chdir: folder
       ) { [out, err, status] }
       sut.call
     end
@@ -291,7 +295,7 @@ describe Dude::Dudes::Wake do
     it 'resumes the session in the folder' do
       mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        '--settings', settings, skip, chdir: folder
+        '--settings', settings, chdir: folder
       ) { [out, err, status] }
       sut.call
     end
@@ -301,7 +305,7 @@ describe Dude::Dudes::Wake do
     it 'resumes the session in the folder' do
       mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        '--settings', settings, skip, chdir: folder
+        '--settings', settings, chdir: folder
       ) { [out, err, status] }
       sut.call
     end
@@ -322,10 +326,10 @@ describe Dude::Dudes::Wake do
   context 'when the home has no files on disk' do
     let(:disk) { [] }
 
-    it 'resumes the session with the skip flag and no settings' do
+    it 'resumes the session with no settings and no skip flag' do
       mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        skip, chdir: folder
+        chdir: folder
       ) { [out, err, status] }
       sut.call
     end
@@ -367,6 +371,26 @@ describe Dude::Dudes::Wake do
     end
   end
 
+  context 'when the job of the session has the skip flag' do
+    let(:job_path) { '/fixture/jobs/1a2b3c4d/state.json' }
+    let(:found) { Object.new.tap { |hit| stub(hit).call { job_path } } }
+
+    before do
+      stub(Dude::Job::Find).new('sessionId', session) { found }
+      stub(File).read(job_path) do
+        JSON.generate('respawnFlags' => [skip])
+      end
+    end
+
+    it 'resumes with the settings and the skip flag once' do
+      mock(Open3).capture3(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--settings', settings, skip, chdir: folder
+      ) { [out, err, status] }
+      sut.call
+    end
+  end
+
   context 'when claude fails' do
     let(:ok) { false }
     let(:err) { "starting\nno room ⑂🦦\n" }
@@ -399,10 +423,10 @@ describe Dude::Dudes::Wake do
       JSON.generate('hooks' => { 'SessionStart' => [{ 'hooks' => hooks }] })
     end
 
-    it 'resumes with the settings that hold both hooks and the skip flag' do
+    it 'resumes with the settings that hold both hooks and no skip flag' do
       mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        '--settings', both, skip, chdir: folder
+        '--settings', both, chdir: folder
       ) { [out, err, status] }
       sut.call
     end
