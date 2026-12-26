@@ -2,12 +2,12 @@ require 'fileutils'
 require 'json'
 require 'open3'
 require_relative '../support/dude_grammar'
-require_relative '../support/locals_check'
+require_relative '../support/checks/locals_check'
 require_relative '../support/me_session'
-require_relative '../support/number_check'
-require_relative '../support/order_check'
+require_relative '../support/checks/number_check'
+require_relative '../support/checks/order_check'
 require_relative '../support/screen_text'
-require_relative '../support/sentence_check'
+require_relative '../support/checks/sentence_check'
 
 World(DudeGrammar)
 World(NumberCheck)

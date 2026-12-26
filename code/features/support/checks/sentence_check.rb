@@ -6,7 +6,7 @@ module SentenceCheck
   end
 
   def reading(text)
-    require_relative '../../lib/dude/grammar/sentence'
+    require_relative '../../../lib/dude/grammar/sentence'
     read = Dude::Grammar::Sentence.new(text.split)
     {
       'sentence' => text, 'filters' => read.filters.join(', '),
