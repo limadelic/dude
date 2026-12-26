@@ -10,7 +10,9 @@ describe Dude::Dudes::ForkCreation do
   let(:registry) { Object.new }
   let(:fresh_registry) { Object.new }
   let(:fork_start) { ['otter ⑂ kit', '/fixture/fig', dude, fresh_registry] }
-  let(:order) { [[:add], [:registry], [:start], [:add, 'k9'], [:sort]] }
+  let(:order) do
+    [[:add], [:local], [:registry], [:start], [:add, 'k9'], [:sort]]
+  end
   let(:made) { "made: otter ⑂ kit\n" }
   let(:no_room) { "failed: otter ⑂ kit: no room\n" }
   let(:no_transcript) { "failed: otter ⑂ kit: no transcript for otter ⑂ kit\n" }
@@ -21,7 +23,7 @@ describe Dude::Dudes::ForkCreation do
   let(:waiter) { Object.new }
   let(:jobs) { Object.new }
   let(:sorter) { Object.new }
-  let(:local_path) { nil }
+  let(:local) { Object.new }
   let(:transcript) { true }
   let(:calls) { [] }
 
@@ -42,7 +44,9 @@ describe Dude::Dudes::ForkCreation do
     stub(Dude::Dudes::StartFolder).of('otter', dom, registry) do
       '/fixture/fig'
     end
-    stub(Dude::Local::Resolver).path_of(anything, known: true) { local_path }
+    stub(Dude::Dudes::ForkLocal).new('otter ⑂ kit') { local }
+    stub(local).make { calls << [:local] }
+    stub(local).drop { calls << [:drop_local] }
     stub(Dude::Dudes::ForkStart).new(*fork_start) { start }
     stub(start).call do
       calls << [:start]
@@ -107,7 +111,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job' do
         expect { sut.call }.to output(no_room).to_stderr
-        expect(calls - order).to eq([[:drop], [:jobs]])
+        expect(calls - order).to eq([[:drop], [:drop_local], [:jobs]])
       end
     end
 
@@ -116,7 +120,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job' do
         expect { sut.call }.to output(no_transcript).to_stderr
-        expect(calls - order).to eq([[:drop], [:jobs]])
+        expect(calls - order).to eq([[:drop], [:drop_local], [:jobs]])
       end
     end
 
@@ -125,40 +129,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job' do
         expect { sut.call }.to output(no_own).to_stderr
-        expect(calls - order).to eq([[:drop], [:jobs]])
-      end
-    end
-
-    context 'when the local of the fork was made' do
-      let(:local_path) { '/fixture/home/CLAUDE.local.kit.md' }
-
-      before do
-        stub(File).directory?('/fixture/home') { true }
-        stub(File).exist?(local_path) { false }
-        stub(File).write(local_path, "# otter ⑂ kit\n")
-        stub(Dir).mktmpdir { '/fixture/tmp' }
-        stub(start).call { raise Dude::Dudes::Claude::Failed, 'no room' }
-      end
-
-      it 'moves the local out' do
-        mock(FileUtils).mv(local_path, '/fixture/tmp')
-        expect { sut.call }.to output(no_room).to_stderr
-      end
-    end
-
-    context 'when the local of the fork was there' do
-      let(:local_path) { '/fixture/home/CLAUDE.local.kit.md' }
-
-      before do
-        stub(File).directory?('/fixture/home') { true }
-        stub(File).exist?(local_path) { true }
-        stub(start).call { raise Dude::Dudes::Claude::Failed, 'no room' }
-      end
-
-      it 'keeps it' do
-        dont_allow(File).write
-        dont_allow(FileUtils).mv
-        expect { sut.call }.to output(no_room).to_stderr
+        expect(calls - order).to eq([[:drop], [:drop_local], [:jobs]])
       end
     end
 
@@ -167,7 +138,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job, then raises again' do
         expect { sut.call }.to raise_error(Dude::Dudes::Claude::Missing)
-        expect(calls - order).to eq([[:drop], [:jobs]])
+        expect(calls - order).to eq([[:drop], [:drop_local], [:jobs]])
       end
     end
 
@@ -192,7 +163,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job' do
         expect { sut.call }.to raise_error(SystemExit)
-        expect(calls - order).to eq([[:drop], [:jobs]])
+        expect(calls - order).to eq([[:drop], [:drop_local], [:jobs]])
       end
     end
   end

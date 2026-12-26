@@ -1,6 +1,5 @@
-require 'fileutils'
-require 'tmpdir'
 require_relative 'claude'
+require_relative 'fork_local'
 require_relative 'fork_row'
 require_relative 'fork_start'
 require_relative 'fresh_jobs'
@@ -10,17 +9,16 @@ require_relative 'resume_flags'
 require_relative 'start_folder'
 require_relative 'transcript_wait'
 require_relative '../dom/sort'
-require_relative '../local/resolver'
 
 module Dude
   module Dudes
     class ForkCreation
       def initialize(dude, suffix, registry)
         @dude = dude
-        @suffix = suffix
         @registry = registry
         @name = "#{dude.name} ⑂ #{suffix}"
         @row = ForkRow.new(@name, dude, suffix)
+        @local = ForkLocal.new(@name)
       end
 
       def call
@@ -39,7 +37,7 @@ module Dude
 
       def make
         @row.add
-        local
+        @local.make
         registry = ResumeFlags.default_registry
         @id = ForkStart.new(@name, folder, @dude, registry).call
         finish
@@ -73,15 +71,6 @@ module Dude
         File.expand_path(home)
       end
 
-      def local
-        path = Local::Resolver.path_of(@name, known: true)
-        return unless path && File.directory?(File.dirname(path))
-        return if File.exist?(path)
-
-        File.write(path, "# #{@name}\n")
-        @made_local = path
-      end
-
       def quit(error)
         undo
         raise error if error.is_a?(Claude::Missing)
@@ -103,11 +92,7 @@ module Dude
 
       def drop_row = @row.drop
 
-      def drop_local
-        return unless @made_local
-
-        FileUtils.mv(@made_local, Dir.mktmpdir)
-      end
+      def drop_local = @local.drop
 
       def drop_jobs = @jobs.drop
     end
