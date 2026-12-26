@@ -18,7 +18,7 @@ module Dude
       'off' => ['[NAME] off', 'Stop a dude and keep his session'],
       'sort' => ['dom NAME sort', 'Sort the dudes of a dom, the don first'],
       'eli' => ['eli [global|local]', 'Check a rules file for faults, by line'],
-      'rm' => ['[NAME] rm', 'Stop a dude and cross him off the list'],
+      'rm' => ['[NAME] rm', 'Stop a dude and strike it through in dude ls'],
       '-rm' => ['[NAME] -rm', 'Bring a removed dude back'],
       'color' => ['[NAME] color [COLOR]', 'Show or set the color of a dude'],
       'mv' => ['NAME mv NEW', 'Give a dude a new name'],
