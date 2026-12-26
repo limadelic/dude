@@ -3,7 +3,6 @@ require_relative 'helpers/cli'
 require_relative 'helpers/sentence_command'
 require_relative 'helpers/switch_command'
 require_relative 'helpers/usage'
-require_relative 'dudes/aside'
 require_relative 'dudes/claude/missing'
 
 module Dude
@@ -34,8 +33,7 @@ module Dude
         command.words,
         @registry
       ).targets(takeover: false)
-      renames = Dudes::Aside.plan(@registry, dudes.map(&:name)).to_h
-      dudes.map { |dude| [renames.fetch(dude.name, dude.name), dude.id] }
+      dudes.map { |dude| [dude.name, dude.id] }
     end
 
     def checked = Helpers::Cli.checked(@words, @registry)

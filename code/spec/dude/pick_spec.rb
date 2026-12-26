@@ -4,6 +4,7 @@ require_relative '../../lib/dude/transcript/dude_registry'
 require_relative '../../lib/dude/loops/agents'
 require_relative '../../lib/dude/helpers/switch_command'
 require 'json'
+require 'stringio'
 require 'tmpdir'
 require 'fileutils'
 
@@ -32,12 +33,22 @@ describe Dude::Pick do
     stub(agents).rows { [] }
     ENV.delete('CLAUDE_CODE_SESSION_ID')
     ENV['HOME'] = home
+    stub(Dude::Transcript::DudeRegistry).path { roster_path }
+    @old_path = ENV['PATH']
+    bin = File.join(home, 'bin')
+    FileUtils.mkdir_p(bin)
+    File.write(File.join(bin, 'claude'), "#!/bin/sh\nexit 0\n")
+    File.chmod(0o755, File.join(bin, 'claude'))
+    ENV['PATH'] = "#{bin}:#{@old_path}"
     FileUtils.mkdir_p(dude_dir)
     write_roster(silos)
     File.write(File.join(dude_dir, 'off.json'), '{}')
   end
 
-  after { ENV['HOME'] = @old_home }
+  after do
+    ENV['HOME'] = @old_home
+    ENV['PATH'] = @old_path
+  end
 
   def write_roster(rows)
     File.write(roster_path, JSON.generate('silos' => rows, 'doms' => doms))
@@ -53,6 +64,59 @@ describe Dude::Pick do
   def pick(*words) = described_class.new(words, registry).call
 
   def names(result) = result.last.map(&:first)
+
+  def removed_silos
+    silos.merge(
+      'walter' => { 'id' => 'old', 'removed' => true },
+      'fig.one' => {
+        'id' => 'old2', 'type' => 'core', 'dom' => 'fig', 'removed' => true
+      }
+    )
+  end
+
+  def live_rows
+    [live_row('walter', 'live'), live_row('fig.one', 'live2')]
+  end
+
+  def live_row(name, id)
+    { 'name' => name, 'id' => id, 'sessionId' => id, 'state' => 'running' }
+  end
+
+  def printed(names, verb)
+    names.map { |name| verb == :off ? "off: #{name}" : "#{name} is on already" }
+  end
+
+  def shown(text)
+    text.lines.map(&:chomp).grep(/\Aon: |\Aoff: | is on already\z/)
+  end
+
+  def run_real(words, verb)
+    shown(capture { send_command(words, verb) })
+  end
+
+  def send_command(words, verb)
+    command = Dude::Helpers::SwitchCommand.new(sentence(words).words, registry)
+    verb == :off ? command.off : command.on
+  end
+
+  def sentence(words)
+    checked = Dude::Helpers::Cli.checked(words, registry)
+    Dude::Helpers::SentenceCommand.new(checked, registry)
+  end
+
+  def capture
+    out = StringIO.new
+    swap(out) { yield }
+    out.string
+  end
+
+  def swap(out)
+    $stdout = out
+    yield
+  rescue SystemExit
+  ensure
+    $stdout = STDOUT
+  end
 
   it 'picks one name for off' do
     expect(pick('walter', 'off')).to eq([nil, [['walter', 'w1']]])
@@ -93,6 +157,26 @@ describe Dude::Pick do
     words = %w[fi* off]
     command = Dude::Helpers::SwitchCommand.new(words, registry)
     expect(names(pick(*words))).to eq(command.targets.map(&:name))
+  end
+
+  it 'takes the names the real command prints and writes' do
+    stub(agents).rows { live_rows }
+    {
+      %w[off walter] => :off, %w[off wal*] => :off, %w[off dom fig] => :off,
+      %w[on wal*] => :on, %w[on dom fig] => :on
+    }.each do |words, verb|
+      write_roster(removed_silos)
+      File.write(File.join(dude_dir, 'off.json'), '{}')
+      before = tree
+      names = pick(*words).last.map(&:first)
+      expect(tree).to eq(before)
+      expect(run_real(words, verb)).to eq(printed(names, verb))
+      next unless verb == :off
+
+      names.each do |name|
+        expect(File.read(File.join(dude_dir, 'off.json'))).to include(name)
+      end
+    end
   end
 
   it 'writes no file and prints nothing' do
@@ -146,26 +230,26 @@ describe Dude::Pick do
     expect(pick('mv', 'on')).to eq(['failed: on is a command, use @on', []])
   end
 
-  it 'renames a removed dude that has the name of a live one in memory only' do
+  it 'keeps the name of a live dude that a removed dude had in memory only' do
     write_roster(silos.merge('walter' => { 'id' => 'old', 'removed' => true }))
     live = { 'name' => 'walter', 'sessionId' => 'live', 'state' => 'running' }
     stub(agents).rows { [live] }
     before = tree
-    expect(pick('walter', 'off')).to eq([nil, [['walter1', 'live']]])
+    expect(pick('walter', 'off')).to eq([nil, [['walter', 'live']]])
     expect(tree).to eq(before)
   end
 
-  it 'renames a removed dude for a star in memory only' do
+  it 'keeps the name of a live dude for a star in memory only' do
     write_roster(silos.merge('walter' => { 'id' => 'old', 'removed' => true }))
     live = { 'name' => 'walter', 'sessionId' => 'live', 'state' => 'running' }
     stub(agents).rows { [live] }
     before = tree
-    expect(pick('wal*', 'off')).to eq([nil, [['walter1', 'live']]])
+    expect(pick('wal*', 'off')).to eq([nil, [['walter', 'live']]])
     expect(pick('wal*', 'off')).to eq(pick('wal*', 'off'))
     expect(tree).to eq(before)
   end
 
-  it 'renames a removed dude of a dom in memory only' do
+  it 'keeps the name of a live dude of a dom in memory only' do
     write_roster(
       silos.merge(
         'fig.one' => {
@@ -176,7 +260,7 @@ describe Dude::Pick do
     live = { 'name' => 'fig.one', 'sessionId' => 'live', 'state' => 'running' }
     stub(agents).rows { [live] }
     before = tree
-    expect(pick('dom', 'fig', 'off')).to eq([nil, [['fig.one1', 'live']]])
+    expect(pick('dom', 'fig', 'off')).to eq([nil, [['fig.one', 'live']]])
     expect(pick('dom', 'fig', 'off')).to eq(pick('dom', 'fig', 'off'))
     expect(tree).to eq(before)
   end
