@@ -59,14 +59,23 @@ module Dude
 
       def ready(dudes)
         check.dudes(dudes)
-        Dude::Dudes::Aside.takeover(@registry, @words)
+        takeover
         dudes
       end
+
+      def takeover
+        return if Dude::Dudes::Aside.plan(@registry, @words).empty?
+
+        Dude::Dudes::Aside.takeover(@registry, @words)
+        reload
+      end
+
+      def reload = @registry = Dude::Transcript::DudeRegistry.new.tap(&:load)
 
       def check = MoveCheck.new(@registry, @dom, @words)
 
       def homed(dude)
-        @registry = Dude::Transcript::DudeRegistry.new.tap(&:load)
+        reload
         Dude::Dudes::HomeMove.new(dude.name, @dom, @registry).call
         dude
       end
@@ -95,9 +104,9 @@ module Dude
         return usage unless Dude::Name.good?(@dom)
 
         dudes = Targets.new(@words, @registry, takeover: false).call
-        renamer = check.rename(dudes, @dom)
-        Dude::Dudes::Aside.takeover(@registry, @words)
-        renamer.write
+        check.rename(dudes, @dom)
+        takeover
+        Dude::Dudes::Rename.new(dudes, @dom, @registry).write
       end
 
       def target(words)

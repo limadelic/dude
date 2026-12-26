@@ -23,7 +23,7 @@ module Dude
 
       private
 
-      def fork? = @row.key?('fork') && !@new.include?('⑂')
+      def fork? = @row&.key?('fork') && !@new.include?('⑂')
 
       def local? = File.exist?(local)
 

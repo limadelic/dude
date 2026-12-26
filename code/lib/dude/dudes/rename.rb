@@ -113,6 +113,7 @@ module Dude
       end
 
       def id_of(name)
+        return dude.id if name == dude.name && dude.respond_to?(:id)
         return @rows[name]['id'] if @rows.key?(name)
 
         @live.find { |row| row['name'] == name }['sessionId']

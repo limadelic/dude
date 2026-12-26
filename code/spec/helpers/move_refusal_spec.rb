@@ -69,11 +69,21 @@ describe Dude::Helpers::MoveCommand do
   end
 
   it 'writes nothing when the name is taken' do
-    refused(%w[@ walter mv walter2 dom plum], SystemExit)
+    before = tree
+    words = %w[@ walter mv walter2 dom plum]
+    expect { described_class.new(words, registry).call }
+      .to output("failed: walter2 is there already\n").to_stdout
+      .and raise_error(SystemExit) { |error| expect(error.status).to eq(1) }
+    expect(tree).to eq(before)
   end
 
   it 'writes nothing when the name is taken by the takeover' do
-    refused(%w[@ walter mv walter1 dom plum], SystemExit)
+    before = tree
+    words = %w[@ walter mv walter1 dom plum]
+    expect { described_class.new(words, registry).call }
+      .to output('').to_stdout
+      .and raise_error(SystemExit) { |error| expect(error.status).to eq(1) }
+    expect(tree).to eq(before)
   end
 
   it 'writes nothing when the dude has no transcript' do
