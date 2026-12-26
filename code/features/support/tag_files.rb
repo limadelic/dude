@@ -8,9 +8,9 @@ module TagFiles
   }.freeze
   SPOTS = {
     'settings' => %w[settings],
-    'bar' => %w[bar state],
-    'off' => %w[off state],
-    'hook' => %w[hook hook/*],
+    'bar' => %w[state],
+    'off' => %w[state],
+    'hook' => %w[hook/*],
     'pomo' => %w[pomo],
     'jobs' => %w[jobs]
   }.freeze

@@ -13,8 +13,6 @@ module DudeGrammar
   FIXTURES = File.expand_path('../fixtures', __dir__)
   ROOT = File.expand_path('../..', __dir__)
 
-  GROUPS = %w[roster homes state hook bar off jobs pomo settings].freeze
-
   def self.fixture(*places)
     hits = places.flat_map { |place| Dir.glob("#{FIXTURES}/#{place}") }
     raise "two fixtures: #{hits.join(', ')}" if hits.size > 1
@@ -23,13 +21,11 @@ module DudeGrammar
   end
 
   def self.roster_json(name, kind)
-    file = "#{name}.#{kind}.json"
-    fixture(file, "roster/*/#{file}")
+    fixture("roster/*/#{name}.#{kind}.json")
   end
 
   def self.home(name)
-    old = GROUPS.include?(name) ? [] : [name]
-    fixture(*old, "homes/#{name}")
+    fixture("homes/#{name}")
   end
 
   ANSI = /\e\[[\d;]*m/
