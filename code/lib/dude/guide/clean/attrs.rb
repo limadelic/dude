@@ -9,10 +9,12 @@ module Dude
           title
         ]
         ID = /\A[a-z][a-z0-9_]*\z/
+        DATA = /\A[A-Za-z0-9_-]+\z/
         HREF = /\A#[a-z][a-z0-9_]*\z/
         SRC = %r{\Ahttps://xvcd\.org/[A-Za-z0-9_/.-]+\z}
         RULES = {
-          'class' => :classes, 'id' => :id, 'aria-label' => :label,
+          'class' => :classes, 'id' => :id, 'data-id' => :data_id,
+          'aria-label' => :label,
           'aria-hidden' => :hidden, 'role' => :role, 'href' => :link,
           'src' => :source, 'alt' => :alt
         }
@@ -33,6 +35,8 @@ module Dude
         private
 
         def list
+          return [] if @name == 'ol'
+
           @pairs.keys.map { |key| [key, check(key)] }.select(&:last)
         end
 
@@ -50,6 +54,12 @@ module Dude
         def id(key)
           value = text(key)
           value if value.match?(ID) && @ids.add?(value)
+        end
+
+        def data_id(key)
+          return unless @name == 'li'
+
+          pick(key, DATA)
         end
 
         def label(key) = Text.plain(@pairs[key])

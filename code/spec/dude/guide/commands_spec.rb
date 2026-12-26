@@ -10,12 +10,12 @@ RSpec.describe Dude::Guide::Commands do
   end
 
   def marks(raw)
-    html = Dude::Guide::Clean.new(raw).html
+    html = Dude::Guide::Clean.new(raw, []).html
     described_class.new(html, judge).html
   end
 
   def stays(raw)
-    expect(marks(raw)).to eq Dude::Guide::Clean.new(raw).html
+    expect(marks(raw)).to eq Dude::Guide::Clean.new(raw, []).html
   end
 
   def code(text) = "<pre><code>#{text}\n</code></pre>"
@@ -48,6 +48,19 @@ RSpec.describe Dude::Guide::Commands do
     allow(IO).to receive(:popen).and_raise('spawned')
     expect(marks(plain('dude new walter'))).to eq marked('dude new walter')
     expect(marks(plain('dude yolo'))).to eq marked('dude yolo')
+  end
+
+  it 'marks dude ls when the space is inside the prompt span' do
+    inside = '<span class="front dude">dude:~$ </span>'
+    raw = code("#{inside}dude ls")
+    expect(marks(raw)).to eq code("#{inside}#{put('dude ls')}")
+    expect(marks(raw)).to include('data-put="dude ls"')
+  end
+
+  it 'leaves what the judge refuses when the space is inside the span' do
+    inside = '<span class="front dude">dude:~$ </span>'
+    stays(code("#{inside}rm -rf x"))
+    stays(code("#{inside}dude ls; rm x"))
   end
 
   it 'marks a dude command after a you prompt' do

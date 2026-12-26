@@ -62,6 +62,7 @@ module Dude
       def get
         Net::HTTP::Get.new(@url).tap do |req|
           req['User-Agent'] = 'dude'
+          req['Accept-Encoding'] = 'identity'
           req['If-None-Match'] = @etag if @etag
         end
       end
@@ -76,8 +77,10 @@ module Dude
 
       def page(res)
         return :bad unless res.content_type == 'text/html'
+        return :bad if res['Content-Encoding']
 
         text = body(res)
+        cut(res, text)
         text.valid_encoding? ? Page.new(text, res['ETag']) : :bad
       end
 
@@ -87,6 +90,11 @@ module Dude
           raise Over, 'over 10 MB' if (text << chunk).bytesize > BYTES
         end
         text.force_encoding(Encoding::UTF_8)
+      end
+
+      def cut(res, text)
+        return unless res.content_length
+        raise EOFError, 'cut short' if text.bytesize != res.content_length
       end
     end
   end

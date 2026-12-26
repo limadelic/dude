@@ -39,7 +39,7 @@ RSpec.describe Dude::Guide::Parts do
     HTML
   end
 
-  def call(html) = described_class.new(html, judge).call
+  def call(html) = described_class.new(html, judge, []).call
 
   it 'takes the four parts of a good page' do
     expect(call(page)).to eq(
@@ -61,12 +61,41 @@ RSpec.describe Dude::Guide::Parts do
     expect(call(page.sub('id="book"', 'id="other"'))).to be_nil
   end
 
-  it 'is nil when the banner is missing' do
-    expect(call(page(motd: ''))).to be_nil
+  it 'takes an empty banner art when the banner is missing' do
+    expect(call(page(motd: motd('')))[:banner][:art]).to eq ''
   end
 
-  it 'is nil when the search index is missing' do
-    expect(call(page.sub('id="search_index"', 'id="other"'))).to be_nil
+  it 'takes an empty banner when the motd is missing' do
+    expect(call(page(motd: ''))[:banner]).to eq(
+      art: '', user: '', name: '', edition: '', shell: ''
+    )
+  end
+
+  it 'is nil when the banner is two times in one motd' do
+    two = "<pre class=\"banner\">a</pre><pre class=\"banner\">b</pre>"
+    expect(call(page(motd: motd(two)))).to be_nil
+  end
+
+  it 'takes an empty search when the search index is missing' do
+    expect(call(page.sub('id="search_index"', 'id="other"'))[:search])
+      .to eq []
+  end
+
+  it 'is nil when the search index is not a list of entries' do
+    expect(call(page(search: '[1]'))).to be_nil
+  end
+
+  it 'is nil when the search index is not closed' do
+    html = page.sub('</script>', '').sub(/\n<\/body>/, '')
+    expect(call(html)).to be_nil
+  end
+
+  it 'is nil when the motd is not closed' do
+    expect(call(page(motd: motd.sub('</template>', '')))).to be_nil
+  end
+
+  it 'is nil when the banner is not closed' do
+    expect(call(page(motd: motd('<pre class="banner">  __')))).to be_nil
   end
 
   it 'is nil when the title is two times' do

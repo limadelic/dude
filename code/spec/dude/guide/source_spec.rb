@@ -1,6 +1,23 @@
 require 'tmpdir'
 require 'json'
+require 'dude/guide/judge'
 require 'dude/guide/source'
+require 'open3'
+
+RSpec.describe 'the guide frame under a C locale' do
+  it 'loads with the frame read as UTF-8' do
+    lib = File.expand_path('../../../lib', __dir__)
+    env = {
+      'LANG' => 'C', 'LC_ALL' => 'C', 'RUBYOPT' => nil,
+      'RUBYLIB' => nil, 'BUNDLE_GEMFILE' => nil
+    }
+    out, status = Open3.capture2e(
+      env, RbConfig.ruby, '-I', lib, '-e',
+      "require 'dude/guide/source'; p Dude::Guide::Source::TAKEN.size"
+    )
+    expect(status).to be_success, out
+  end
+end
 
 RSpec.describe Dude::Guide::Source do
   around do |example|
@@ -73,6 +90,19 @@ RSpec.describe Dude::Guide::Source do
     expect(ask).to include(book: '<p>Hello dude</p>', saved: false, line: nil)
   end
 
+  it 'drops a book id that is a real id of the frame' do
+    copy(page(main: '<span id="search">x</span>'))
+    expect(ask[:book]).to eq '<span>x</span>'
+  end
+
+  it 'gives a run button to a line the judge takes, not to one it refuses' do
+    line = '<span class="front dude">dude:~$</span> '
+    lines = "#{line}dude ls\n#{line}dude ls | sh\n"
+    copy(page(main: "<pre><code>#{lines}</code></pre>"))
+    real = described_class.new(Dude::Guide::Judge.new, path).call
+    expect(real[:book].scan('class="put"').size).to eq 1
+  end
+
   it 'asks with the etag of a stale good copy' do
     copy(good, '"abc"', now - 601)
     download(:not_changed, '"abc"')
@@ -82,7 +112,8 @@ RSpec.describe Dude::Guide::Source do
   it 'asks with no etag when there is no copy' do
     download(:net)
     expect(ask).to eq(
-      line: 'No net, man. The first time, the Guide needs it once.'
+      line: 'The first start gets the book from the internet. ' \
+        'Connect, then run dude guide again.'
     )
   end
 
@@ -90,7 +121,7 @@ RSpec.describe Dude::Guide::Source do
     copy(refused)
     download(:bad)
     expect(ask).to eq(
-      line: 'The Guide came in all wrong, man. Try again later.'
+      line: 'The book did not arrive complete. Run dude guide again later.'
     )
   end
 
@@ -105,8 +136,8 @@ RSpec.describe Dude::Guide::Source do
     download(new_page(refused), '"abc"')
     expect(ask).to include(
       book: '<p>Hello dude</p>', saved: true,
-      line: 'The new Guide came in all wrong, man. ' \
-        'This is the last copy you got.'
+      line: 'The new book did not arrive complete, so this is your ' \
+        'last saved copy.'
     )
   end
 
@@ -121,14 +152,14 @@ RSpec.describe Dude::Guide::Source do
   it 'says the bad book line when a new page is refused and there is no copy' do
     download(new_page(refused))
     expect(ask).to eq(
-      line: 'The Guide came in all wrong, man. Try again later.'
+      line: 'The book did not arrive complete. Run dude guide again later.'
     )
   end
 
   it 'says the bad book line when not changed and there is no copy' do
     download(:not_changed)
     expect(ask).to eq(
-      line: 'The Guide came in all wrong, man. Try again later.'
+      line: 'The book did not arrive complete. Run dude guide again later.'
     )
   end
 
@@ -144,14 +175,16 @@ RSpec.describe Dude::Guide::Source do
     download(:net, '"abc"')
     expect(ask).to include(
       book: '<p>Hello dude</p>', saved: true,
-      line: 'No net, man. This is the last copy you got.'
+      line: 'There is no internet connection, so this is your last ' \
+        'saved copy of the book.'
     )
   end
 
   it 'says the no net line when there is no net and no copy' do
     download(:net)
     expect(ask).to eq(
-      line: 'No net, man. The first time, the Guide needs it once.'
+      line: 'The first start gets the book from the internet. ' \
+        'Connect, then run dude guide again.'
     )
   end
 

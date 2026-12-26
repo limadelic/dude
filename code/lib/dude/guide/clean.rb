@@ -12,7 +12,7 @@ module Dude
       DEPTH = 32
       TAGS = %w[
         p span code li section div footer pre ul dd dt dl h1 h2
-        strong a img
+        strong a img ol
       ]
       VOID = %w[img]
       CONTROL = /[\x00-\x08\x0b-\x1f\x7f]/
@@ -21,7 +21,7 @@ module Dude
       RAW = %r{<(script|style|iframe|svg|math|template|noscript|textarea|
         title|object|embed|xmp|plaintext)(?=[\s/>])}ix
 
-      def initialize(text, taken = [])
+      def initialize(text, taken)
         raise Limit, 'over 2 MB' if text.bytesize > BYTES
 
         @in = StringScanner.new(clean(text))

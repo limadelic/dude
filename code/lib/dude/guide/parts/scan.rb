@@ -45,9 +45,14 @@ module Dude
         def script(s)
           open = s.scan(/<script\b[^<>]*>/i) or return s.getch
           body = s.scan_until(close_tag('script'))
-          return s.terminate && '' unless body
+          return unclosed(s, open) unless body
 
           open.include?('search_index') ? open + body : ''
+        end
+
+        def unclosed(s, open)
+          s.terminate
+          open.include?('search_index') ? open : ''
         end
 
         def element(s, text, name)

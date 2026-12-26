@@ -4,7 +4,8 @@ module Dude
   module Guide
     class Commands
       BLOCK = %r{<pre[^>]*><code[^>]*>.*?</code></pre>}m
-      PROMPT = %r{<span class="front (?:dude|you)">(?:dude:~\$|you\$)</span> }
+      SPAN = %r{<span class="front (?:dude|you)">(?:dude:~\$|you\$)}
+      PROMPT = %r{#{SPAN}(?: </span>|</span> )}
       LINE = /(#{PROMPT})([^\n<]*)(?=\n|<\/code>)/
       ASCII = /\A[\x20-\x7e]+\z/
       PUT = '<span class="put" role="button" tabindex="0" ' \

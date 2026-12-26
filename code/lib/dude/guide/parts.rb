@@ -7,8 +7,11 @@ module Dude
   module Guide
     class Parts
       KEYS = %w[chapter id lines name number]
+      OPEN_INDEX = /<script\b[^<>]*search_index/i
+      OPEN_MOTD = /<template\b[^<>]*\bid\s*=\s*["']?[^"'<>]*\bmotd\b/i
+      OPEN_BANNER = /<pre\b[^<>]*\bclass\s*=\s*["']?[^"'<>]*\bbanner\b/i
 
-      def initialize(html, judge, taken = [])
+      def initialize(html, judge, taken)
         @judge = judge
         @taken = taken
         @scan = Scan.new(html)
@@ -32,7 +35,9 @@ module Dude
       def one(list) = list.size == 1 ? list.first : nil
 
       def cut_index
-        @index = one(with(elements(@live, 'script'), 'id', 'search_index'))
+        found = with(elements(@live, 'script'), 'id', 'search_index')
+        @missing = found.empty? && !OPEN_INDEX.match?(@live)
+        @index = one(found)
         @live = @live.sub(@index.whole, '') if @index
       end
 
@@ -66,9 +71,12 @@ module Dude
       end
 
       def banner
-        motd = one_inner(outside, 'template', 'motd') or return
+        found = motd_list
+        return blank if found.empty? && !OPEN_MOTD.match?(outside)
+
+        motd = one(found)&.inner or return
         parts = {
-          art: text_of(motd, 'pre', 'class', 'banner'),
+          art: art(motd),
           user: text_of(motd, 'p', 'class', 'user'),
           name: text_of(motd, 'p', 'class', 'name'),
           edition: text_of(motd, 'dd', 'data-fact', 'edition'),
@@ -77,7 +85,21 @@ module Dude
         parts unless parts.value?(nil)
       end
 
+      def motd_list = with(elements(outside, 'template'), 'id', 'motd')
+
+      def blank = { art: '', user: '', name: '', edition: '', shell: '' }
+
+      def art(motd)
+        found = with(elements(motd, 'pre'), 'class', 'banner')
+        return '' if found.empty? && !OPEN_BANNER.match?(motd)
+
+        el = one(found) or return
+        Clean::Text.value(el.inner)
+      end
+
       def search
+        return [] if @missing
+
         body = @index&.inner or return
         list(JSON.parse(body))
       rescue JSON::ParserError

@@ -5,12 +5,17 @@ require_relative 'saved'
 module Dude
   module Guide
     class Source
+      FRAME = File.join(__dir__, 'page', 'frame.html')
+      TAKEN = File.read(FRAME, encoding: 'UTF-8').scan(/\bid="([^"]+)"/).flatten
       FRESH = 10 * 60
-      NET_FIRST = 'No net, man. The first time, the Guide needs it once.'
-      NET_COPY = 'No net, man. This is the last copy you got.'
-      BAD_FIRST = 'The Guide came in all wrong, man. Try again later.'
-      BAD_COPY = 'The new Guide came in all wrong, man. ' \
-        'This is the last copy you got.'
+      NET_FIRST = 'The first start gets the book from the internet. ' \
+        'Connect, then run dude guide again.'
+      NET_COPY = 'There is no internet connection, so this is your last ' \
+        'saved copy of the book.'
+      BAD_FIRST = 'The book did not arrive complete. ' \
+        'Run dude guide again later.'
+      BAD_COPY = 'The new book did not arrive complete, so this is your ' \
+        'last saved copy.'
 
       def initialize(judge, path = nil)
         @judge = judge
@@ -62,7 +67,7 @@ module Dude
       end
 
       def parts(text)
-        Parts.new(text, @judge).call
+        Parts.new(text, @judge, TAKEN).call
       rescue StandardError
         nil
       end

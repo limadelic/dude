@@ -118,6 +118,18 @@ RSpec.describe Dude::Guide::Download do
     expect(fetch(reply('200 OK', gzip, 'not gzip'))).to eq :bad
   end
 
+  it 'says bad on a cut gzip body with its full Content-Length' do
+    full = Zlib.gzip('x' * 5000)
+    body = full.byteslice(0, full.bytesize / 2)
+    out = reply('200 OK', "#{gzip}Content-Length: #{body.bytesize}\r\n", body)
+    expect(fetch(out)).to eq :bad
+  end
+
+  it 'asks for identity bytes, so the body is not unpacked' do
+    fetch(reply('304 Not Modified'))
+    expect(asked.first).to include("Accept-Encoding: identity\r\n")
+  end
+
   it 'says net on a slow drip past the time limit' do
     thread = Thread.new do
       socket = server.accept
@@ -146,6 +158,17 @@ RSpec.describe Dude::Guide::Download do
     expect(described_class.new(nil, base).call).to eq :net
     expect(asked.size).to eq 1
     thread.kill
+  end
+
+  it 'says net when the body is cut short of Content-Length' do
+    out = reply('200 OK', "#{html}Content-Length: 100\r\n", 'hi')
+    expect(fetch(out)).to eq :net
+  end
+
+  it 'says net when a chunked body has no last chunk' do
+    head = "#{html}Transfer-Encoding: chunked\r\n"
+    out = reply('200 OK', head, "2\r\nhi\r\n")
+    expect(fetch(out)).to eq :net
   end
 
   it 'says bad on the wrong type' do

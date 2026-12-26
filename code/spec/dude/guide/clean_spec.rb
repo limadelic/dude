@@ -61,6 +61,19 @@ RSpec.describe Dude::Guide::Clean do
     expect(clean('<b>bold</b> <em>x</em>')).to eq 'bold x'
   end
 
+  it 'keeps an ol bare, with no attributes' do
+    expect(clean('<ol class="pattern" start="3"><li>x</li></ol>'))
+      .to eq '<ol><li>x</li></ol>'
+  end
+
+  it 'drops the look class but keeps the text of its block' do
+    expect(clean('<div class="look">x</div>')).to eq '<div>x</div>'
+  end
+
+  it 'drops an img from an outside address' do
+    expect(clean('<img src="https://evil.example/x.png">')).to eq ''
+  end
+
   it 'drops a style that loads an address' do
     expect(clean('<style>@import url(//evil.example);</style>x')).to eq 'x'
   end
@@ -129,6 +142,21 @@ RSpec.describe Dude::Guide::Clean do
     expect(clean('<dt id="term_a">x</dt>')).to eq '<dt id="term_a">x</dt>'
   end
 
+  it 'keeps a plain data-id on a list row' do
+    expect(clean('<li data-id="the_human">x</li>'))
+      .to eq '<li data-id="the_human">x</li>'
+  end
+
+  it 'cuts a data-id on another tag' do
+    expect(clean('<p data-id="a">x</p>')).to eq '<p>x</p>'
+  end
+
+  it 'cuts a data-id with a bad value' do
+    ['a"b', 'a b', 'javascript:x', '&lt;b&gt;', 'a..b'].each do |value|
+      expect(clean(%(<li data-id='#{value}'>x</li>))).to eq '<li>x</li>'
+    end
+  end
+
   it 'escapes text once and keeps entities as they are' do
     expect(clean('a &amp; b < c > "d"'))
       .to eq 'a &amp; b &lt; c &gt; &quot;d&quot;'
@@ -150,7 +178,8 @@ RSpec.describe Dude::Guide::Clean do
   end
 
   it 'keeps the depth of 32 and raises over it' do
-    expect(clean('<div>' * 32).length).to be > 0
+    expect(clean('<div>' * 32))
+      .to eq(('<div>' * 32) + ('</div>' * 32))
     expect { clean('<div>' * 33) }
       .to raise_error(Dude::Guide::Clean::Limit, 'nesting over 32')
   end
