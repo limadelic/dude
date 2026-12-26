@@ -26,14 +26,17 @@ module Dude
       send(words[0])
     end
 
+    def on?(data = read) = place_all(drop(data, OLD_MINION)) == data
+
     private
 
-    def on
-      data = @file.read || abort('settings.json is not valid JSON')
-      fixed = place_all(drop(data, OLD_MINION))
-      return puts('hooks are on already') if fixed == data
+    def read = @file.read || abort('settings.json is not valid JSON')
 
-      save(data, fixed)
+    def on
+      data = read
+      return puts('hooks are on already') if on?(data)
+
+      save(data, place_all(drop(data, OLD_MINION)))
       puts 'hooks are on'
     end
 
@@ -57,7 +60,7 @@ module Dude
     end
 
     def off
-      data = @file.read || abort('settings.json is not valid JSON')
+      data = read
       left = recap(drop_all(data)) { _1.clear(_2) }
       return forget('hooks are off already') if left == data
 
@@ -77,9 +80,8 @@ module Dude
       put(data, hook, list.map { |g| aim(g, hook) })
     end
 
-    def present?(data, hook)
+    def present?(data, hook) =
       groups(data, hook.event).any? { |g| covers?(g, hook) && live?(g, hook) }
-    end
 
     def covers?(group, hook)
       words = group['matcher'].to_s.split('|')

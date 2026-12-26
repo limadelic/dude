@@ -448,6 +448,47 @@ describe Dude::Bar do
       expect(read_record).to eq('statusLine' => ours)
     end
   end
+
+  describe '#on?' do
+    it 'is false with no settings file and makes no file' do
+      expect(sut.on?).to be(false)
+      expect(File.exist?(path)).to be(false)
+      expect(File.exist?(record_path)).to be(false)
+    end
+
+    it 'is true with our status line at this path and changes no byte' do
+      settings('statusLine' => ours)
+      before = File.read(path)
+      expect(sut.on?).to be(true)
+      expect(File.read(path)).to eq(before)
+      expect(File.exist?(record_path)).to be(false)
+    end
+
+    it 'is false with no status line and changes no byte' do
+      settings('theme' => 'dark')
+      expect(sut.on?).to be(false)
+      expect(read_settings).to eq('theme' => 'dark')
+    end
+
+    it 'is false with our status line at another path' do
+      settings('statusLine' => ours.merge('command' => '/old/dude bar'))
+      expect(sut.on?).to be(false)
+    end
+
+    it 'is false with another status line and changes no byte' do
+      other = { 'type' => 'command', 'command' => '/usr/bin/tool status_line' }
+      settings('statusLine' => other)
+      expect(sut.on?).to be(false)
+      expect(read_settings).to eq('statusLine' => other)
+    end
+
+    it 'aborts and changes no byte when settings are not valid JSON' do
+      File.write(path, '{ nope')
+      expect { sut.on? }
+        .to raise_error(SystemExit, 'settings.json is not valid JSON')
+      expect(File.read(path)).to eq('{ nope')
+    end
+  end
 end
 
 describe Dude::BarShow do

@@ -33,6 +33,11 @@ module Dude
       dispatch(words.map { BarState.name_of(_1) })
     end
 
+    def on?(settings = read)
+      entry = settings['statusLine']
+      entry.is_a?(Hash) && entry['command'] == command
+    end
+
     private
 
     def dispatch(words)
@@ -79,22 +84,16 @@ module Dude
 
     def switch?(words) = words.size == 1 && SWITCHES.include?(words.first)
 
-    def on
-      add(read)
-    end
+    def on = add(read)
 
-    def off
-      remove(read)
-    end
+    def off = remove(read)
 
-    def read
-      @file.read || abort('settings.json is not valid JSON')
-    end
+    def read = @file.read || abort('settings.json is not valid JSON')
 
     def add(settings)
       entry = settings['statusLine']
       return abort('another status line is there') if entry && !ours?(entry)
-      return puts('bar is on already') if entry && entry['command'] == command
+      return puts('bar is on already') if on?(settings)
 
       save(settings, entry_for(entry))
       puts 'bar is on'
