@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/line_command'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/notes/line_command'
 
-describe Dude::Helpers::LineCommand do
+describe Dude::Helpers::Notes::LineCommand do
   include RR::DSL
 
   let(:sut) { sut_class.new(words, registry) }

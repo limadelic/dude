@@ -1,22 +1,22 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
-require_relative '../../lib/dude/helpers/cat_command'
+require_relative '../../lib/dude/helpers/notes/cat_command'
 require_relative '../../lib/dude/helpers/sentence_command'
 require_relative '../../lib/dude/helpers/rm_command'
 require_relative '../../lib/dude/helpers/on_command'
 require_relative '../../lib/dude/helpers/off_command'
 require_relative '../../lib/dude/helpers/sort_command'
-require_relative '../../lib/dude/helpers/eli_command'
+require_relative '../../lib/dude/helpers/notes/eli_command'
 require_relative '../../lib/dude/helpers/restore_command'
 require_relative '../../lib/dude/helpers/color_command'
 require_relative '../../lib/dude/helpers/move_command'
 require_relative '../../lib/dude/helpers/new_command'
 require_relative '../../lib/dude/helpers/show_command'
 require_relative '../../lib/dude/helpers/message_command'
-require_relative '../../lib/dude/helpers/role_command'
-require_relative '../../lib/dude/helpers/gig_command'
-require_relative '../../lib/dude/helpers/plan_command'
-require_relative '../../lib/dude/helpers/section_command'
+require_relative '../../lib/dude/helpers/notes/role_command'
+require_relative '../../lib/dude/helpers/notes/gig_command'
+require_relative '../../lib/dude/helpers/notes/plan_command'
+require_relative '../../lib/dude/helpers/notes/section_command'
 require_relative '../../lib/dude/helpers/minion_sentence'
 require_relative 'usage_examples'
 
@@ -24,7 +24,7 @@ ROUTES = {
   'on' => Dude::Helpers::OnCommand,
   'off' => Dude::Helpers::OffCommand,
   'sort' => Dude::Helpers::SortCommand,
-  'eli' => Dude::Helpers::EliCommand,
+  'eli' => Dude::Helpers::Notes::EliCommand,
   '-rm' => Dude::Helpers::RestoreCommand,
   'rm' => Dude::Helpers::RmCommand,
   'color' => Dude::Helpers::ColorCommand,
@@ -32,17 +32,17 @@ ROUTES = {
   'new' => Dude::Helpers::NewCommand,
   'list' => Dude::Helpers::ShowCommand,
   'message' => Dude::Helpers::MessageCommand,
-  'role' => Dude::Helpers::RoleCommand,
-  'gig' => Dude::Helpers::GigCommand,
-  'plan' => Dude::Helpers::PlanCommand,
-  'cat' => Dude::Helpers::CatCommand,
+  'role' => Dude::Helpers::Notes::RoleCommand,
+  'gig' => Dude::Helpers::Notes::GigCommand,
+  'plan' => Dude::Helpers::Notes::PlanCommand,
+  'cat' => Dude::Helpers::Notes::CatCommand,
   'minion' => Dude::Helpers::MinionSentence,
-  'riley' => Dude::Helpers::SectionCommand,
-  'todo' => Dude::Helpers::SectionCommand,
-  'todos' => Dude::Helpers::SectionCommand,
-  'rules' => Dude::Helpers::SectionCommand,
-  'plans' => Dude::Helpers::SectionCommand,
-  'cards' => Dude::Helpers::SectionCommand
+  'riley' => Dude::Helpers::Notes::SectionCommand,
+  'todo' => Dude::Helpers::Notes::SectionCommand,
+  'todos' => Dude::Helpers::Notes::SectionCommand,
+  'rules' => Dude::Helpers::Notes::SectionCommand,
+  'plans' => Dude::Helpers::Notes::SectionCommand,
+  'cards' => Dude::Helpers::Notes::SectionCommand
 }
 
 SAMPLES = {

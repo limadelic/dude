@@ -4,7 +4,7 @@ require_relative '../dom/list'
 require_relative '../dudes/list'
 require_relative '../sentence'
 require_relative '../sentence_help'
-require_relative 'recap_command'
+require_relative 'notes/recap_command'
 require_relative 'transcript_command'
 require_relative 'command'
 require_relative 'sentence_entry'
@@ -86,7 +86,7 @@ module Dude
       desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand
 
-      register RecapCommand, 'recap', 'recap',
+      register Notes::RecapCommand, 'recap', 'recap',
         'Before a compact, save what you typed in the local ' \
         '(dude hooks on runs it)'
     end

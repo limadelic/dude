@@ -1,10 +1,10 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/cli'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/cli'
 require 'fileutils'
 require 'json'
 require 'tmpdir'
 
-describe Dude::Helpers::RecapCommand do
+describe Dude::Helpers::Notes::RecapCommand do
   include RR::DSL
 
   let(:sut) { described_class.new }

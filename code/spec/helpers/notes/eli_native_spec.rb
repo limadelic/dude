@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
+require_relative '../../spec_helper'
 require 'eli'
-require_relative '../../lib/dude/helpers/eli_native'
+require_relative '../../../lib/dude/helpers/notes/eli_native'
 
-describe Dude::Helpers::EliNative do
+describe Dude::Helpers::Notes::EliNative do
   include RR::DSL
 
   let(:cli) { Object.new }

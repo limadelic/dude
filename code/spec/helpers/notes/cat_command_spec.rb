@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/cat_command'
-require_relative '../../lib/dude/helpers/section_command'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/notes/cat_command'
+require_relative '../../../lib/dude/helpers/notes/section_command'
 
-describe Dude::Helpers::CatCommand do
+describe Dude::Helpers::Notes::CatCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(['cat'], registry) }
@@ -24,7 +24,7 @@ describe Dude::Helpers::CatCommand do
       let(:sut) { described_class.new(%w[cat todo], registry) }
       let(:section) { Object.new }
 
-      before { stub(Dude::Helpers::SectionCommand).new(['todo'], registry) { section } }
+      before { stub(Dude::Helpers::Notes::SectionCommand).new(['todo'], registry) { section } }
 
       it 'runs the section verb on the caller' do
         mock(section).call
@@ -34,7 +34,7 @@ describe Dude::Helpers::CatCommand do
       context 'with filter words after the verb' do
         let(:sut) { described_class.new(%w[cat todo @ wren], registry) }
 
-        before { mock(Dude::Helpers::SectionCommand).new(%w[todo @ wren], registry) { section } }
+        before { mock(Dude::Helpers::Notes::SectionCommand).new(%w[todo @ wren], registry) { section } }
 
         it 'passes the filter words on to the section verb' do
           mock(section).call

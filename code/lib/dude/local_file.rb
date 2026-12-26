@@ -4,13 +4,13 @@ require_relative 'homes'
 require_relative 'helpers'
 require_relative 'local/block'
 require_relative 'helpers/caller_local'
-require_relative 'helpers/recap_command'
+require_relative 'helpers/notes/recap_command'
 
 module Dude
   class LocalFile
     def run(words)
       text = words.empty? ? stdin : ''
-      return Helpers::RecapCommand.recap(text) if hook?(text)
+      return Helpers::Notes::RecapCommand.recap(text) if hook?(text)
 
       print_local(words)
     end

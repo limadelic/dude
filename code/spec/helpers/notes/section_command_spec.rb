@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/section_command'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/notes/section_command'
 
-describe Dude::Helpers::SectionCommand do
+describe Dude::Helpers::Notes::SectionCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }

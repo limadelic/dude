@@ -17,7 +17,7 @@ describe Dude::Commands do
   end
 
   it 'maps eli to EliCommand' do
-    expect(table['eli']).to eq(Dude::Helpers::EliCommand)
+    expect(table['eli']).to eq(Dude::Helpers::Notes::EliCommand)
   end
 
   it 'maps -rm to RestoreCommand' do

@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/eli_command'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/notes/eli_command'
 
-describe Dude::Helpers::EliCommand do
+describe Dude::Helpers::Notes::EliCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -62,7 +62,7 @@ describe Dude::Helpers::EliCommand do
       let(:native) { Object.new }
 
       before do
-        stub(Dude::Helpers::EliNative).new('global') { native }
+        stub(Dude::Helpers::Notes::EliNative).new('global') { native }
         stub(native).call { 0 }
       end
 

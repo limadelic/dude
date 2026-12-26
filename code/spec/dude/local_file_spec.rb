@@ -30,7 +30,7 @@ describe Dude::LocalFile do
 
   it 'does the recap for hook JSON on stdin with no words' do
     stdin(hook)
-    expect(Dude::Helpers::RecapCommand).to receive(:recap).with(hook)
+    expect(Dude::Helpers::Notes::RecapCommand).to receive(:recap).with(hook)
     sut.run([])
   end
 
@@ -107,7 +107,7 @@ describe Dude::LocalFile do
   it 'does the recap for hook JSON written to a pipe 0.2 seconds late' do
     reader, writer = IO.pipe
     sender = Thread.new { sleep 0.2 and writer.write(hook) and writer.close }
-    expect(Dude::Helpers::RecapCommand).to receive(:recap).with(hook)
+    expect(Dude::Helpers::Notes::RecapCommand).to receive(:recap).with(hook)
     with_pipe_stdin(reader) { sut.run([]) }
     sender.join
   ensure
@@ -118,7 +118,7 @@ describe Dude::LocalFile do
   it 'does the recap for large hook JSON on a pipe' do
     reader, writer = IO.pipe
     sender = Thread.new { writer.write(big_hook) and writer.close }
-    expect(Dude::Helpers::RecapCommand).to receive(:recap).with(big_hook)
+    expect(Dude::Helpers::Notes::RecapCommand).to receive(:recap).with(big_hook)
     with_pipe_stdin(reader) { sut.run([]) }
     sender.join
   ensure
