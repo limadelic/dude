@@ -26,4 +26,14 @@ RSpec.describe Dude::Guide::Live do
   ensure
     live&.stop
   end
+
+  it 'gives the end code of a program that ended, and refuses after' do
+    stub_const('Dude::Guide::Run::DUDE', [RbConfig.ruby, '-e', 'exit 3'])
+    live = described_class.new([24, 80])
+    expect(live.code).to eq 3
+    expect { live.type('a') }.to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 410 }
+    expect { live.resize([30, 100]) }.to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 410 }
+  ensure
+    live&.stop
+  end
 end

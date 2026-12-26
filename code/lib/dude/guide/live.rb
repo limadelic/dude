@@ -8,8 +8,6 @@ module Dude
       LINE = 'dude yolo'
       ASK = 'This starts Claude, the real one, on your machine. y/n'
       WAIT = 5
-      STEP = 0.05
-      STEPS = 40
       LIMIT = 1
       HOLD = 'kill -STOP $$; exec "$@"'
 
@@ -17,7 +15,6 @@ module Dude
 
       def initialize(size)
         @id = SecureRandom.urlsafe_base64(16)
-        @typing, @ending, @starting = Array.new(3) { Mutex.new }
         super(['yolo'], size, {})
         hold(size)
       end
@@ -28,59 +25,45 @@ module Dude
 
       def type(text)
         limit = now + WAIT
-        running { @typing.synchronize { push(text.b, limit) } }
+        locked { running { push(text.b, limit) } }
       end
 
-      def resize(size) = @starting.synchronize { running { set(size) } }
-
-      def stop = @ending.synchronize { super }
+      def resize(size) = locked { running { set(size) } }
 
       private
 
       def hold(size)
-        status = settle
-        return ended(status) unless status.stopped?
+        return unless settle.stopped?
 
-        @keys.winsize = size
+        start(size)
         Thread.new { sleep LIMIT; guess(size) }
       end
 
-      def settle
-        status = wait_stop(now + LIMIT)
-        return status if status
-
-        expire
+      def start(size)
+        @keys.winsize = size
+      rescue StandardError
+        stop
+        raise
       end
 
+      def settle = wait_stop(now + LIMIT) || expire
+
       def expire
-        Process.kill('KILL', -@pid)
-        ended(Process.waitpid2(@pid).last)
+        locked { kill_now unless reap }
         stop
         raise Reject, 503
       end
 
       def wait_stop(limit)
         loop do
-          _, status = Process.waitpid2(@pid, Process::WUNTRACED | Process::WNOHANG)
+          status = locked { reap(Process::WUNTRACED | Process::WNOHANG) }
           return status if status || now > limit
 
           sleep STEP
         end
       end
 
-      def ended(status)
-        @status, @started, @reaped = status, true, true
-      end
-
-      def wait = @status
-
-      def take = @starting.synchronize { super }
-
-      def kill(pid)
-        super unless @reaped
-      end
-
-      def guess(size) = @starting.synchronize { set(size) if @pid && !@started }
+      def guess(size) = locked { set(size) unless @started || @status }
 
       def set(size)
         @keys.winsize = size
@@ -91,7 +74,7 @@ module Dude
       end
 
       def running
-        raise Reject, 410 unless @pid && !@reaped
+        raise Reject, 410 if reap
 
         yield
       rescue IOError, SystemCallError
@@ -103,8 +86,6 @@ module Dude
       end
 
       def put(bytes, limit)
-        raise Reject, 410 unless @pid
-
         count = @keys.write_nonblock(bytes, exception: false)
         return bytes.byteslice(count..) if count.is_a?(Integer)
 
@@ -117,27 +98,6 @@ module Dude
         return if left.positive? && @keys.wait_writable(left)
 
         raise Reject, 503
-      end
-
-      def now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-
-      def finish(pid)
-        hang_up(pid)
-        STEPS.times { still?(pid) }
-        super
-      end
-
-      def hang_up(pid)
-        @starting.synchronize do
-          @started = true
-          Process.kill('HUP', -pid)
-          Process.kill('CONT', -pid)
-        end
-      end
-
-      def still?(pid)
-        sleep STEP
-        Process.kill(0, -pid)
       end
     end
   end
