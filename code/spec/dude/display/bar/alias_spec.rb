@@ -1,5 +1,5 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/display/bar_state'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/display/bar_state'
 
 describe Dude::Display::BarState do
   it 'maps brain to context' do
