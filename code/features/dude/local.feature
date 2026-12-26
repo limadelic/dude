@@ -144,3 +144,20 @@ Feature: Local prints the local of this session, or one section of it
   Scenario: A dude name before local with no local says so
     * > dude fig.dash local
       | no local at ~/fig/.claude/silos/dash/CLAUDE.local.md |
+
+  @roster:forkshort @dude:lark
+  Scenario: A command word before todo is the caller's section, not a fork's
+    * > dude local todo
+      """
+      ## Todo
+
+      - sing the high notes
+      """
+
+  @roster:forkshort @dude:lark
+  Scenario: A full fork name before todo prints the todo of that fork
+    * > dude "lark ⑂ local" todo
+      """
+      lark ⑂ local
+      - hum the local
+      """

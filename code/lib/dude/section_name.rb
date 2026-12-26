@@ -1,3 +1,4 @@
+require_relative 'helpers/cli'
 require_relative 'local/body'
 require_relative 'name'
 require_relative 'refusal'
@@ -46,13 +47,18 @@ module Dude
     end
 
     def last_part
-      return if group.size > 1 || @registry.doms.key?(group.first)
+      return if group.size > 1 || short_taken?
 
       found = ending_in(group.first)
       return found.first if found.size < 2
 
       names = found.join(', ')
       raise Refusal, "more than one dude named #{group.first}: #{names}"
+    end
+
+    def short_taken?
+      @registry.doms.key?(group.first) ||
+        Helpers::Cli.all_commands.key?(group.first)
     end
 
     def ending_in(word)
