@@ -43,6 +43,27 @@ describe Dude::Dudes::ForkCreation do
       expect { sut.call }.to output("made: otter ⑂ kit\n").to_stdout
     end
 
+    it 'sorts the fork in the dom of its parent' do
+      mock(Dude::Dom::Sort).new('fig') { sorter }
+      mock(sorter).call
+      expect { expect(sut.call).to be true }.not_to output.to_stderr
+    end
+
+    context 'when the parent has no dom' do
+      let(:dude) { Struct.new(:name, :id, :dom).new('otter', 'o1', nil) }
+
+      before do
+        stub(Dude::Dudes::StartFolder).of('otter', nil, registry) do
+          '/fixture/fig'
+        end
+      end
+
+      it 'does not sort and still makes the fork' do
+        dont_allow(Dude::Dom::Sort).new
+        expect { sut.call }.to output("made: otter ⑂ kit\n").to_stdout
+      end
+    end
+
     context 'when the start fails' do
       before do
         stub(start).call { raise Dude::Dudes::Claude::Failed, 'no room' }

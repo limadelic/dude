@@ -71,12 +71,12 @@ Feature: The Locals section of a core lists its live forks
 
   Scenario: On of a new fork finds it on
     * > dude otter new fork kit
-    * > dude otter ⑂ kit on
-      | otter ⑂ kit is on already |
     * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
       """
       # otter ⑂ kit
       """
+    * > dude otter ⑂ kit on
+      | otter ⑂ kit is on already |
 
   @roster:kept
   Scenario: A local that was there before stays when a new fork takes its name
