@@ -26,17 +26,42 @@ describe 'bin/dude fork of a named fork' do
 
   def seed_home(home, silos)
     FileUtils.mkdir_p(File.dirname(gone_roster(home)))
-    doms = { 'plum' => { 'path' => home } }
+    doms = { 'plum' => { 'path' => home, 'label' => File.join(home, 'plum') } }
     json = JSON.generate('silos' => silos, 'doms' => doms)
     File.write(gone_roster(home), json)
+    seed_transcripts(home, silos)
   end
 
-  def fake_claude(fake)
+  def seed_transcripts(home, silos)
+    dir = File.join(home, '.claude', 'projects', 'plum')
+    FileUtils.mkdir_p(dir)
+    silos.each_value do |row|
+      File.write(File.join(dir, "#{row['id']}.jsonl"), '')
+    end
+  end
+
+  def fake_claude(home, fake)
     log = File.join(fake, 'calls.log')
     path = File.join(fake, 'claude')
-    File.write(path, "#!/bin/sh\necho \"$*\" >> '#{log}'\necho '[]'\n")
+    File.write(path, fake_script(home, log))
     File.chmod(0o755, path)
     log
+  end
+
+  def fake_script(home, log)
+    "#!/bin/sh\necho \"$*\" >> '#{log}'\n" \
+      "if [ \"$1\" = --bg ]; then #{bg_steps(home)}; else echo '[]'; fi\n"
+  end
+
+  def bg_steps(home)
+    jobs = File.join(home, '.claude', 'jobs', 'abc1')
+    projects = File.join(home, '.claude', 'projects', 'plum')
+    [
+      "mkdir -p '#{jobs}' '#{projects}'",
+      "echo '{\"sessionId\":\"s9\"}' > '#{jobs}/state.json'",
+      "touch '#{projects}/s9.jsonl'",
+      'echo backgrounded abc1'
+    ].join('; ')
   end
 
   def bin_env(home, fake)
@@ -46,7 +71,7 @@ describe 'bin/dude fork of a named fork' do
 
   def sandbox(home, fake, words, silos)
     seed_home(home, silos)
-    log = fake_claude(fake)
+    log = fake_claude(home, fake)
     out, err, status = Open3.capture3(
       bin_env(home, fake), RbConfig.ruby, bin, *words, chdir: home
     )
