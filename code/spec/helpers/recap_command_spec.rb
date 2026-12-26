@@ -8,11 +8,15 @@ describe Dude::Helpers::RecapCommand do
   include RR::DSL
 
   let(:sut) { described_class.new }
+  let(:usage) do
+    'dude recap  # Before a compact, save what you typed in the local ' \
+      "(dude hooks on runs it)\n"
+  end
 
   before { stub(STDIN).tty? { false } }
 
   it 'prints the usage line and exits 1 for a stray word' do
-    expect_abort("dude recap  # Give a session its local\n") do
+    expect_abort(usage) do
       sut.line('donny')
     end
   end
@@ -24,13 +28,13 @@ describe Dude::Helpers::RecapCommand do
     end
 
     it 'prints the usage line and exits 1 for dude recap' do
-      expect_abort("dude recap  # Give a session its local\n") do
+      expect_abort(usage) do
         described_class.start([])
       end
     end
 
     it 'prints the usage line and exits 1 for dude recap line' do
-      expect_abort("dude recap  # Give a session its local\n") do
+      expect_abort(usage) do
         described_class.start(['line'])
       end
     end

@@ -29,7 +29,7 @@ Feature: Local after a compaction
   Scenario Outline: A word after recap gives its usage, for <word>
     * > dude recap <word>
       """
-      dude recap  # Give a session its local
+      dude recap  # Before a compact, save what you typed in the local (dude hooks on runs it)
       """
 
     Examples:

@@ -15,12 +15,12 @@ RSpec.describe Dude::SentenceHelp do
 
   it 'gives the usage and the description in one line' do
     expect(described_class.text(%w[help ls]))
-      .to eq 'dude ls [FILTERS]  # List the dudes under their doms'
+      .to eq 'dude ls  # List your dudes'
   end
 
   it 'gives a line for each word, in order' do
     expect(described_class.text(%w[help ls solos]))
-      .to eq "dude ls [FILTERS]  # List the dudes under their doms\n" \
+      .to eq "dude ls  # List your dudes\n" \
              'dude solos [COMMAND]  # List the solo dudes'
   end
 
@@ -31,8 +31,9 @@ RSpec.describe Dude::SentenceHelp do
 
   it 'gives the usage of a command by its alias' do
     expect(described_class.text(%w[help status_line]))
-      .to eq 'dude bar [PIECE|on|off|sort]  # ' \
-             'Print the bar or a piece, switch it'
+      .to eq 'dude bar [PIECE] [on|off]  # ' \
+             'Print the bar or one piece: brain, usage or models; ' \
+             'on and off switch it'
   end
 
   it 'gives nothing when a word is unknown' do

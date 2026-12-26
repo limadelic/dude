@@ -118,7 +118,9 @@ module Dude
         "Print the local of this session or one section of it"
       def local(*words) = Dude::LocalFile.new.run(words)
 
-      desc "bar [PIECE|on|off|sort]", "Print the bar or a piece, switch it"
+      desc "bar [PIECE] [on|off]",
+        "Print the bar or one piece: brain, usage or models; " \
+        "on and off switch it"
       def bar(*words) = Dude::Bar.new.run(words)
       map 'status_line' => :bar
 
@@ -134,7 +136,9 @@ module Dude
       desc "transcript", "Manage transcripts", hide: true
       subcommand :transcript, TranscriptCommand
 
-      register RecapCommand, 'recap', 'recap', 'Give a session its local'
+      register RecapCommand, 'recap', 'recap',
+        'Before a compact, save what you typed in the local ' \
+        '(dude hooks on runs it)'
     end
   end
 end
