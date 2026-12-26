@@ -15,6 +15,7 @@ module Dude
         'bar' => ->(tail) { tail.all? { Dude::Bar::WORDS.include?(_1) } },
         'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
         'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
+        'pomo' => ->(tail) { tail.size == 1 },
         'global' => lambda do |tail|
           tail.size == 1 && Dude::Global.new.section?(tail)
         end,
