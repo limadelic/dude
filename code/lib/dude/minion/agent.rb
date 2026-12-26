@@ -1,6 +1,6 @@
 module Dude
   class Minion
-    class MinionAgent
+    class Agent
       BACKGROUND = 'send the minion in the background'
       FORK = 'send a haiku minion, not a fork'
       MODEL = 'send the minion with model haiku'

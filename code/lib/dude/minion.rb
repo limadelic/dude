@@ -1,9 +1,9 @@
 require 'json'
 require_relative 'local/resolver'
 require_relative 'local/session'
-require_relative 'minion/minion_agent'
-require_relative 'minion/minion_clock'
-require_relative 'minion/minion_path'
+require_relative 'minion/agent'
+require_relative 'minion/clock'
+require_relative 'minion/path'
 require_relative 'transcript/dude_registry'
 require_relative 'dudes/sleep/parked'
 
@@ -70,12 +70,12 @@ module Dude
     def agent?(data) = data['tool_name'] == 'Agent'
 
     def agent_reason(data)
-      MinionAgent.new(data['tool_input'], @home, data['cwd']).reason
+      Agent.new(data['tool_input'], @home, data['cwd']).reason
     end
 
     def free_read?(data)
       data['tool_name'] == 'Read' &&
-        MinionPath.new(data.dig('tool_input', 'file_path'), data['cwd']).free?
+        Path.new(data.dig('tool_input', 'file_path'), data['cwd']).free?
     end
 
     def target(id)
@@ -113,7 +113,7 @@ module Dude
     def late?(data)
       return false if FREE.include?(data['tool_name']) || !data.key?('agent_id')
 
-      MinionClock.new(log_of(data)).late?
+      Clock.new(log_of(data)).late?
     end
 
     def log_of(data)

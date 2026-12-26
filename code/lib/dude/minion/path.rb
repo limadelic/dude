@@ -1,6 +1,6 @@
 module Dude
   class Minion
-    class MinionPath
+    class Path
       PICTURES = %w[.png .jpg .jpeg .gif .webp].freeze
       FOLDERS = %w[plans skills commands].freeze
 

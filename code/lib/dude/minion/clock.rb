@@ -3,7 +3,7 @@ require 'time'
 
 module Dude
   class Minion
-    class MinionClock
+    class Clock
       LIMIT = 600
 
       def initialize(path, now = Time.now)
