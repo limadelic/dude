@@ -16,10 +16,8 @@ module Dude
       end
 
       def run(phase)
-        loop do
-          phase = turn(phase)
-          return @state.clear unless phase
-        end
+        phase = turn(phase) while phase
+        @state.clear
       end
 
       def write(phase)
