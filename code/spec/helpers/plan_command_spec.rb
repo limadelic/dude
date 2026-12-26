@@ -13,8 +13,8 @@ describe Dude::Helpers::PlanCommand do
   before do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).dude_names { ['lana'] }
-    stub(Dude::Local::Resolver).path_of('lana') { 'lana.md' }
-    stub(Dude::Local::Body).new('lana.md', 'plans') do
+    stub(Dude::Local::Resolver).path_of('lana') { '/data/lana/lana.md' }
+    stub(Dude::Local::Body).new('/data/lana/lana.md', 'plans') do
       Struct.new(:lines).new(plans)
     end
   end
@@ -78,6 +78,28 @@ describe Dude::Helpers::PlanCommand do
         stub(File).file?(anything) { true }
         stub(File).binread(anything) { "# how\n" }
         expect { sut.call }.to output("# how\n").to_stdout
+      end
+    end
+
+    context 'with no comma after the id' do
+      let(:words) { %w[@ lana plan moon] }
+      let(:plans) { ["- moon: /data/plans/moon.md\n"] }
+
+      it 'takes the whole rest of the line as the path' do
+        stub(File).file?('/data/plans/moon.md') { true }
+        stub(File).binread('/data/plans/moon.md') { "# moon\n" }
+        expect { sut.call }.to output("# moon\n").to_stdout
+      end
+    end
+
+    context 'with a relative path' do
+      let(:words) { %w[@ lana plan moon] }
+      let(:plans) { ["- moon: plans/mars/moon.md\n"] }
+
+      it 'reads the path from the folder of the local' do
+        stub(File).file?('/data/lana/plans/mars/moon.md') { true }
+        stub(File).binread('/data/lana/plans/mars/moon.md') { "# moon\n" }
+        expect { sut.call }.to output("# moon\n").to_stdout
       end
     end
 

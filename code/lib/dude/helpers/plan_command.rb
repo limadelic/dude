@@ -24,8 +24,14 @@ module Dude
 
       def plan_file(owner)
         line = plans(owner).find { _1.start_with?("- #{plan_id}: ") }
-        line && File.expand_path(line.rpartition(', ').last.strip)
+        line && File.expand_path(path_of(line), local_folder(owner))
       end
+
+      def path_of(line)
+        line.delete_prefix("- #{plan_id}: ").rpartition(', ').last.strip
+      end
+
+      def local_folder(owner) = File.dirname(Local::Resolver.path_of(owner))
 
       def plans(owner)
         Local::Body.new(Local::Resolver.path_of(owner), 'plans').lines

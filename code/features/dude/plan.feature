@@ -92,6 +92,14 @@ Feature: Dude plan prints a plan file named in the Plans of a dude
       The lark hall has **one door**.
       """
 
+  Scenario: A relative plan with no comma is read from the folder of the local
+    * > dude lark plan moon
+      """
+      # Moon
+
+      The moon is up at night.
+      """
+
   Scenario: An id that is rm names no plan of a dude
     * > dude lark plan rm
       | failed: no plan named rm |
