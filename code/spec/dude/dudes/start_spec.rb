@@ -123,8 +123,12 @@ describe Dude::Dudes::Start do
 end
 
 describe Dude::Dudes::Start, '.settings' do
+  include RR::DSL
+
+  before { stub(Dude::Bin).path { '/fixture/bin/dude' } }
+
   let(:home) { '/fixture/home/robin' }
-  let(:command) { "#{Dude::Bin.path} home_file #{home}/CLAUDE.md" }
+  let(:command) { "/fixture/bin/dude home_file #{home}/CLAUDE.md" }
   let(:hook) { { 'type' => 'command', 'command' => command } }
   let(:settings) do
     { 'hooks' => { 'SessionStart' => [{ 'hooks' => [hook] }] } }
@@ -133,10 +137,5 @@ describe Dude::Dudes::Start, '.settings' do
   it 'gives the text of one hook for CLAUDE.md' do
     expect(described_class.settings(home, ['CLAUDE.md']))
       .to eq(JSON.generate(settings))
-  end
-
-  it 'gives no hook for CLAUDE.local.md' do
-    expect(described_class.settings(home, ['CLAUDE.md']))
-      .not_to include('CLAUDE.local.md')
   end
 end
