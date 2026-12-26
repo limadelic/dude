@@ -19,16 +19,14 @@ describe Dude::Pomo::Alert do
     end
   end
 
-  it 'shows the first break text after work' do
-    expect(alert.calls('work').last.last).to include('TIME TO REFRESH 🔋')
-  end
-
-  it 'shows the first work text after a break' do
-    expect(alert.calls('break').last.last).to include('TIME TO FOCUS 🎯')
-  end
-
-  it 'shows the first work text after a long break' do
-    expect(alert.calls('long break').last.last).to include('TIME TO FOCUS 🎯')
+  {
+    'work' => 'REFRESH 🔋',
+    'break' => 'FOCUS 🎯',
+    'long break' => 'FOCUS 🎯'
+  }.each do |label, text|
+    it "shows the first text of #{label} alert as #{text}" do
+      expect(alert.calls(label).last.last).to include("TIME TO #{text}")
+    end
   end
 
   it 'shows the title of the pomo' do

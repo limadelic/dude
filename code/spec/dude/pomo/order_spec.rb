@@ -4,64 +4,43 @@ require 'dude/pomo/order'
 describe Dude::Pomo::Order do
   let(:sut) { described_class }
 
-  it 'takes no words as work' do
-    expect(sut.new([]).label).to eq 'work'
-  end
-
-  it 'takes work as work' do
-    expect(sut.new(%w[work]).label).to eq 'work'
-  end
-
-  it 'takes break as break' do
-    expect(sut.new(%w[break]).label).to eq 'break'
-  end
-
-  it 'takes -sound break as break' do
-    expect(sut.new(%w[-sound break]).label).to eq 'break'
-  end
-
-  it 'takes break -msg as break' do
-    expect(sut.new(%w[break -msg]).label).to eq 'break'
-  end
-
-  it 'takes long break as long break' do
-    expect(sut.new(%w[long break]).label).to eq 'long break'
-  end
-
-  it 'takes long break -msg as long break' do
-    expect(sut.new(%w[long break -msg]).label).to eq 'long break'
+  {
+    '' => 'work',
+    'work' => 'work',
+    'break' => 'break',
+    '-sound break' => 'break',
+    'break -msg' => 'break',
+    'long break' => 'long break',
+    'long break -msg' => 'long break'
+  }.each do |words, label|
+    it "takes '#{words}' as #{label}" do
+      expect(sut.new(words.split).label).to eq label
+    end
   end
 
   it 'keeps the flag order' do
     expect(sut.new(%w[-msg -sound]).flags).to eq %w[-msg -sound]
   end
 
-  it 'finds no unknown word in -sound break' do
-    expect(sut.new(%w[-sound break]).unknown).to be_nil
+  {
+    '-sound break' => nil,
+    '' => nil,
+    '-gecko' => '-gecko',
+    'sideways' => 'sideways'
+  }.each do |words, unknown|
+    it "finds #{unknown || 'no unknown word'} in '#{words}'" do
+      expect(sut.new(words.split).unknown).to eq unknown
+    end
   end
 
-  it 'finds no unknown word in no words' do
-    expect(sut.new([]).unknown).to be_nil
-  end
-
-  it 'finds -gecko as unknown' do
-    expect(sut.new(%w[-gecko]).unknown).to eq '-gecko'
-  end
-
-  it 'finds sideways as unknown' do
-    expect(sut.new(%w[sideways]).unknown).to eq 'sideways'
-  end
-
-  it 'gives the work phase of 25 minutes' do
-    expect(sut.new([]).phase.minutes).to eq 25
-  end
-
-  it 'gives the break phase of 5 minutes' do
-    expect(sut.new(%w[break]).phase.minutes).to eq 5
-  end
-
-  it 'gives the long break phase of 15 minutes' do
-    expect(sut.new(%w[long break]).phase.minutes).to eq 15
+  {
+    '' => 25,
+    'break' => 5,
+    'long break' => 15
+  }.each do |words, minutes|
+    it "gives the phase of #{minutes} minutes for '#{words}'" do
+      expect(sut.new(words.split).phase.minutes).to eq minutes
+    end
   end
 
   it 'gives no phase for sideways' do
