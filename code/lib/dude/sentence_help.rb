@@ -26,6 +26,7 @@ module Dude
       'role' => ['FILTERS role', 'Print the role line of idols and cores'],
       'gig' => ['FILTERS gig', 'Print the gig line of solos'],
       'cat' => ['cat [SECTION]', 'Print your local, or each CLAUDE.md'],
+      'minion' => ['minion [NAME]', 'Hook: a dude sends the minion'],
       'riley' => ['[NAME] riley', 'Print the riley of a dude'],
       'todo' => ['[NAME] todo', 'Print the todos of a dude'],
       'todos' => ['[NAME] todos', 'Print the todos of a dude'],

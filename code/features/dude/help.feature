@@ -18,7 +18,6 @@ Feature: Help shows the commands and the words of a sentence
         dude help [COMMAND]           # Describe available commands or one specific command
         dude hooks [on|off]           # Put the dude hooks in or out of settings.json
         dude local [SECTION]          # Print the local of this session or one section of it
-        dude minion [NAME]            # Hook: a dude sends the minion
         dude news [LIMIT]             # Report on latest Claude Code releases
         dude pomo [on]                # Show the pomo timer; on starts it
         dude pub [NAME]               # Register as a pub dude

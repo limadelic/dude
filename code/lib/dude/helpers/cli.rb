@@ -5,7 +5,6 @@ require_relative '../dudes/list'
 require_relative '../sentence'
 require_relative '../sentence_help'
 require_relative 'recap_command'
-require_relative 'minion_command'
 require_relative 'dudes_command'
 require_relative 'background_tasks_command'
 require_relative 'transcript_command'
@@ -152,7 +151,6 @@ module Dude
       subcommand :transcript, TranscriptCommand
 
       register RecapCommand, 'recap', 'recap', 'Give a session its local'
-      register MinionCommand, 'minion', 'minion [NAME]', MinionCommand::HELP
     end
   end
 end
