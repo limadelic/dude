@@ -1,6 +1,6 @@
 require_relative '../../grammar/sentence'
 require_relative '../../commands'
-require_relative '../../bar'
+require_relative '../../display/bar'
 require_relative '../../global'
 require_relative '../../hooks'
 require_relative '../../grammar/command_shapes'
@@ -13,7 +13,7 @@ module Dude
       class BareCommand
         SECTIONS = Local::Body.words.freeze
         WORDS = {
-          'bar' => ->(tail) { tail.all? { Dude::Bar::WORDS.include?(_1) } },
+          'bar' => ->(tail) { tail.all? { Display::Bar::WORDS.include?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'global' => lambda do |tail|

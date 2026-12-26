@@ -9,7 +9,7 @@ require_relative 'transcript_command'
 require_relative 'command'
 require_relative 'entry/sentence_entry'
 require_relative '../helpers'
-require_relative '../bar'
+require_relative '../display/bar'
 require_relative '../hooks'
 require_relative '../bin'
 require_relative '../global'
@@ -71,7 +71,7 @@ module Dude
       desc "bar [PIECE] [on|off]",
         "Print the bar or one piece: brain, usage or models; " \
         "on and off switch it"
-      def bar(*words) = Dude::Bar.new.run(words)
+      def bar(*words) = Dude::Display::Bar.new.run(words)
       map 'status_line' => :bar
 
       desc "hooks [on|off]", "Put the dude hooks in or out of settings.json"

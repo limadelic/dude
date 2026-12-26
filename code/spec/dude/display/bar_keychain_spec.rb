@@ -1,4 +1,4 @@
-require_relative '../spec_helper'
+require_relative '../../spec_helper'
 require 'dude/status_line/section_builder'
 require 'dude/status_line/spend/spend_cache'
 

@@ -1,10 +1,10 @@
-require_relative '../spec_helper'
-require 'dude/bar'
+require_relative '../../spec_helper'
+require 'dude/display/bar'
 require 'tmpdir'
-require_relative '../examples/shared'
-require_relative '../helpers/fresh_usage_cache'
+require_relative '../../examples/shared'
+require_relative '../../helpers/fresh_usage_cache'
 
-describe Dude::Bar do
+describe Dude::Display::Bar do
   around do |example|
     Dir.mktmpdir do |dir|
       @dir = File.realpath(dir)
@@ -16,7 +16,7 @@ describe Dude::Bar do
   let(:command) { '/opt/tools/dude bar' }
   let(:path) { File.join(@dir, 'settings.json') }
   let(:bar_path) { File.join(@dir, 'dude', 'bar.json') }
-  let(:pieces) { Dude::BarState.new(bar_path) }
+  let(:pieces) { Dude::Display::BarState.new(bar_path) }
   let(:record_path) { File.join(@dir, 'dude', 'settings.json') }
   let(:record) { Dude::Settings::SettingsRecord.new(record_path) }
   let(:sut) do
@@ -60,8 +60,8 @@ describe Dude::Bar do
 
   context 'with no word' do
     it 'changes no settings file' do
-      allow(Dude::BarShow).to receive(:new)
-        .and_return(instance_double(Dude::BarShow, run: nil))
+      allow(Dude::Display::BarShow).to receive(:new)
+        .and_return(instance_double(Dude::Display::BarShow, run: nil))
       sut.run([])
       expect(File.exist?(path)).to be(false)
     end
@@ -491,7 +491,7 @@ describe Dude::Bar do
   end
 end
 
-describe Dude::BarShow do
+describe Dude::Display::BarShow do
   include RR::DSL
   include_context 'made-up home'
 
@@ -530,7 +530,7 @@ describe Dude::BarShow do
   end
 
   it 'draws a piece by its own word when the piece is off' do
-    Dude::BarState.new.set('context', false)
+    Dude::Display::BarState.new.set('context', false)
     mock(Dude::StatusLine::Runner).new('{}', window: 'win', log: 'log', models: 'mod') { runner }
     stub(runner).draw(['context']) { 'BAR' }
 
@@ -550,7 +550,7 @@ describe Dude::BarShow do
 
   it 'draws the enabled pieces when the open pipe sends nothing' do
     state = Object.new
-    stub(Dude::BarState).new { state }
+    stub(Dude::Display::BarState).new { state }
     stub(state).enabled { ['context'] }
     stub(IO).select { nil }
     stub($stdin).tty? { false }
@@ -614,7 +614,7 @@ describe Dude::BarShow do
   end
 end
 
-describe Dude::BarShow, 'the bar of a status line run' do
+describe Dude::Display::BarShow, 'the bar of a status line run' do
   include RR::DSL
   include_context 'made-up home'
   include_context 'fresh usage cache'
@@ -646,6 +646,6 @@ describe Dude::BarShow, 'the bar of a status line run' do
     line = run_status_line
 
     expect(line).to include('🧠')
-    expect { Dude::BarShow.new.run([]) }.to output(line).to_stdout
+    expect { Dude::Display::BarShow.new.run([]) }.to output(line).to_stdout
   end
 end
