@@ -1,0 +1,100 @@
+require 'rbconfig'
+require 'timeout'
+require 'tmpdir'
+require 'dude/guide/live'
+
+RSpec.describe Dude::Guide::Live do
+  include_context 'made-up home'
+
+  around { |example| Dir.mktmpdir('size') { |dir| @dir = dir; example.run } }
+
+  let(:mark) { File.join(@dir, 'mark') }
+  let(:lives) { [] }
+  let(:script) do
+    <<~'RUBY'
+      require 'io/console'
+      tty = IO.console
+      show = -> { $stdout.syswrite("size=#{tty.winsize}\n") }
+      trap('WINCH') { show.call }
+      File.write(ARGV.first, 'ran')
+      show.call
+      $stdin.raw do
+        loop do
+          text = $stdin.readpartial(1024).unpack1('H*')
+          $stdout.syswrite("keys=#{text}\n")
+        end
+      end
+    RUBY
+  end
+
+  before do
+    stub_const('Dude::Guide::Run::DUDE', [RbConfig.ruby, '-e', script, mark])
+  end
+
+  after { lives.each(&:stop) }
+
+  def start(size = [24, 148])
+    Dude::Guide::Live.new(size).tap { lives << _1 }
+  end
+
+  def until_text(live, text)
+    out = +''
+    Timeout.timeout(5) { out << live.read until out.include?(text) }
+    out
+  end
+
+  def gone?(pid)
+    Process.kill(0, pid)
+    false
+  rescue Errno::ESRCH
+    true
+  end
+
+  it 'has the true size before the first instruction, ten times' do
+    10.times do
+      live = start
+      live.resize([46, 140])
+      out = until_text(live, 'size=[46, 140]')
+      expect(out[/size=\[[^\]]*\]/]).to eq 'size=[46, 140]'
+      live.stop
+      lives.clear
+    end
+  end
+
+  it 'starts with the guess when no size comes in time' do
+    stub_const('Dude::Guide::Live::LIMIT', 0.2)
+    expect(until_text(start, 'size=[24, 148]')).to include 'size=[24, 148]'
+  end
+
+  it 'sees a later resize' do
+    stub_const('Dude::Guide::Live::LIMIT', 0.2)
+    live = start
+    until_text(live, 'size=[24, 148]')
+    live.resize([30, 100])
+    expect(until_text(live, 'size=[30, 100]')).to include 'size=[30, 100]'
+  end
+
+  it 'delivers keys written before the start' do
+    stub_const('Dude::Guide::Live::LIMIT', 0.2)
+    live = start
+    live.type('ab')
+    expect(until_text(live, 'keys=6162')).to include 'keys=6162'
+  end
+
+  it 'is an ended run when the command ends before its start' do
+    stub_const('Dude::Guide::Live::HOLD', 'exit 3')
+    live = start
+    expect(live.code).to eq 3
+    expect(File.exist?(mark)).to be false
+  end
+
+  it 'never runs a command stopped before its start' do
+    stub_const('Dude::Guide::Live::LIMIT', 0.2)
+    live = start
+    pid = live.instance_variable_get(:@pid)
+    live.stop
+    sleep 0.4
+    expect(File.exist?(mark)).to be false
+    Timeout.timeout(5) { sleep 0.05 until gone?(pid) }
+  end
+end
