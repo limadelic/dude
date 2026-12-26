@@ -5,15 +5,17 @@ require_relative 'job_keep'
 require_relative 'job_row'
 require_relative 'parked'
 require_relative 'scratch'
+require_relative 'seat'
 require_relative 'stop'
 
 module Dude
   module Dudes
     class Park < Stop
-      def initialize(name, session, parked = Parked.new)
+      def initialize(name, session, parked = Parked.new, seat = Seat.new)
         super(name, session)
         @name = name
         @parked = parked
+        @seat = seat
       end
 
       def call(&announce)
@@ -78,6 +80,7 @@ module Dude
         Claude.run('stop', row['id']) unless row['state'] == 'stopped'
         move(row['id'])
         Claude.run('rm', row['id'])
+        @seat.call(@name, @session)
         true
       end
 

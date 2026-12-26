@@ -5,8 +5,10 @@ require 'fileutils'
 describe Dude::Dudes::Park do
   include RR::DSL
 
-  let(:sut) { described_class.new('robin', session, parked) }
+  let(:sut) { described_class.new('robin', session, parked, seat) }
   let(:parked) { Dude::Dudes::Parked.new(path) }
+  let(:seat) { Dude::Dudes::Seat.new(silos) }
+  let(:silos) { '/fixture/silos.json' }
   let(:path) { '/fixture/.claude/dude/off.json' }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:job) { '1a2b3c4d' }
@@ -65,6 +67,7 @@ describe Dude::Dudes::Park do
     stub(JSON).load_file(state_path) { state_file }
     stub(File).exist?(order_path) { orders.key?(order_path) }
     stub(File).read(order_path) { orders.fetch(order_path) }
+    stub(seat).call
   end
 
   let(:orders) { {} }
@@ -185,6 +188,12 @@ describe Dude::Dudes::Park do
   end
 
   it 'saves the row, then stops the session, then removes it' do
+    sut.call
+    expect(calls).to eq([[:stop, true], [:rm]])
+  end
+
+  it 'seats the dude in the roster with its session, after it removes' do
+    mock(seat).call('robin', session)
     sut.call
     expect(calls).to eq([[:stop, true], [:rm]])
   end

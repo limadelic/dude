@@ -62,10 +62,7 @@ module Dude
       end
 
       def plain_roster
-        shown = @removed_rows.reject do |_, row|
-          row['fork'] || !(row['dom'] || row['home'])
-        end
-        @roster.merge(shown)
+        @roster.merge(@removed_rows.reject { |_, row| row['fork'] })
       end
 
       def known_rows

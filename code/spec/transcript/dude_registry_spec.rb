@@ -361,11 +361,11 @@ describe Dude::Transcript::DudeRegistry do
       expect(sut.plain_roster.keys).to eq(['heron', 'otter'])
     end
 
-    it 'hides a removed row made by hand, with no dom and no home' do
+    it 'shows a removed row made by hand, with no dom and no home' do
       marked_data['silos']['wren'] = { 'id' => 'uuid-wren', 'removed' => true }
       sut.load
 
-      expect(sut.plain_roster.keys).to eq(['heron', 'otter'])
+      expect(sut.plain_roster.keys).to eq(['heron', 'otter', 'wren'])
     end
 
     context 'when the marked row is a fork' do

@@ -178,6 +178,30 @@ describe Dude::Dudes::Roster do
       sut.restore('silos', 'fig')
       expect(files[path]).to eq(text)
     end
+
+    context 'when the row is a solo with no home and no dom' do
+      let(:data) do
+        {
+          'silos' => { 'wren' => { 'id' => 'w1', 'type' => 'solo' } },
+          'doms' => {}
+        }
+      end
+      let(:removed) do
+        {
+          'silos' => {
+            'wren' => { 'id' => 'w1', 'type' => 'solo', 'removed' => true }
+          },
+          'doms' => {}
+        }
+      end
+
+      it 'takes removed off and keeps the solo row as it was' do
+        sut.restore('silos', 'wren')
+        expect(JSON.parse(files[path])['silos']).to eq(
+          'wren' => { 'id' => 'w1', 'type' => 'solo' }
+        )
+      end
+    end
   end
 
   describe 'rehome' do
@@ -242,6 +266,12 @@ describe Dude::Dudes::Roster do
     let(:names) { { 'otter' => 'wren', 'otter ⑂ dew' => 'wren ⑂ dew' } }
     let(:homes) { {} }
     let(:renamed) { JSON.parse(files[path]) }
+
+    it 'gives a row that off made the new name' do
+      sut.rename({ 'oak' => 'bark' }, {})
+      expect(renamed.dig('silos', 'bark')).to eq('id' => 'o1')
+      expect(renamed['silos']).not_to have_key('oak')
+    end
 
     it 'keeps the place of each renamed dude' do
       sut.rename(names, homes)

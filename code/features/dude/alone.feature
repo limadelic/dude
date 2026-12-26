@@ -1,10 +1,10 @@
 @roster:alone
-Feature: Rm takes a session made by hand out of the list
+Feature: Rm crosses a session made by hand off the list
 
-  Scenario: Rm takes the session out of the list
+  Scenario: Rm crosses the session off the list
     * > dude rm dude
       | removed: dude |
     * > dude ls
       """
-
+        ~dude
       """

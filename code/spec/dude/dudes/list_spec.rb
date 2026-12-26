@@ -417,6 +417,82 @@ describe Dude::Dudes::List do
     end
   end
 
+  describe 'with a solo row that has no home and no dom' do
+    let(:roster) { { 'wren' => { 'id' => 'w1', 'type' => 'solo' } } }
+    let(:dom_of) { { 'wren' => nil } }
+    let(:live) { [] }
+
+    it 'prints it struck when it is not live' do
+      expect(sut.call.split("\n")).to include("  \e[9mwren\e[0m")
+    end
+
+    context 'when it is off' do
+      let(:parked_rows) { { 'wren' => { 'id' => 'w1', 'cwd' => '/w' } } }
+
+      it 'prints its name plain' do
+        expect(sut.call.split("\n")).to include('  wren')
+      end
+    end
+
+    context 'when it is removed' do
+      let(:roster) do
+        { 'wren' => { 'id' => 'w1', 'type' => 'solo', 'removed' => true } }
+      end
+      let(:removed_rows) { roster }
+
+      it 'prints its name struck through' do
+        expect(sut.call.split("\n")).to include("  \e[9mwren\e[0m")
+      end
+    end
+  end
+
+  describe 'with no dom, one list by name' do
+    let(:doms) { [] }
+    let(:roster) { {} }
+    let(:dom_of) { { 'dude' => nil, 'dude1' => nil, 'dude2' => nil } }
+    let(:lines) { sut.call.split("\n") }
+
+    context 'when a live dude has no row and a removed dude1 is there' do
+      let(:live) do
+        [{ 'name' => 'dude', 'state' => 'idle', 'status' => 'stale' }]
+      end
+      let(:removed_rows) do
+        { 'dude1' => { 'id' => 'd1', 'type' => 'solo', 'removed' => true } }
+      end
+
+      it 'prints dude first, then the struck dude1' do
+        expect(lines).to eq(["  \e[1mdude\e[0m", "  \e[9mdude1\e[0m"])
+      end
+    end
+
+    context 'when a removed dude1 is there and a live dude2 has no row' do
+      let(:live) do
+        [{ 'name' => 'dude2', 'state' => 'idle', 'status' => 'stale' }]
+      end
+      let(:removed_rows) do
+        { 'dude1' => { 'id' => 'd1', 'type' => 'solo', 'removed' => true } }
+      end
+
+      it 'prints the struck dude1 first, then dude2' do
+        expect(lines).to eq(["  \e[9mdude1\e[0m", "  \e[1mdude2\e[0m"])
+      end
+    end
+
+    context 'when two live dudes with no row come in the wrong order' do
+      let(:live) do
+        [
+          { 'name' => 'zed', 'state' => 'idle', 'status' => 'stale' },
+          { 'name' => 'amy', 'state' => 'idle', 'status' => 'stale' }
+        ]
+      end
+      let(:dom_of) { { 'zed' => nil, 'amy' => nil } }
+
+      it 'prints them by name' do
+        expect(lines).to eq(["  \e[1mamy\e[0m", "  \e[1mzed\e[0m"])
+      end
+    end
+  end
+
   describe 'with the forks filter' do
     let(:lines) { sut.call(forks: true).split("\n") }
 

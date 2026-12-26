@@ -40,8 +40,8 @@ module Dude
         doms, rows, placed = gather(kept)
         no_dom = NoDom.new(doms)
         live = placed.fetch(nil, []).map { |row| [row['name'], live_line(row)] }
-        no_dom.roster(roster_rows(nil, rows, kept)) +
-          dom_blocks(doms, rows, placed, kept) + no_dom.live(live)
+        no_dom.head(roster_rows(nil, rows, kept), live) +
+          dom_blocks(doms, rows, placed, kept) + no_dom.tail(live)
       end
 
       def counts

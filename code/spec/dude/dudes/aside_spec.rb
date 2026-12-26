@@ -188,6 +188,7 @@ describe Dude::Dudes::Aside do
     let(:scratch) { Object.new }
     let(:rename) { Object.new }
     let(:roster) { Object.new }
+    let(:seat) { Object.new }
     let(:taken_no) { Object.new }
 
     before do
@@ -204,6 +205,8 @@ describe Dude::Dudes::Aside do
       stub(rename).call
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).mark_was
+      stub(Dude::Dudes::Seat).new { seat }
+      stub(seat).call
       stub(Dude::Dudes::Parked).new { parked }
       stub(Dude::Job::Find).new(anything, anything) { finder }
       stub(finder).call { nil }
