@@ -2,23 +2,14 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/fork_start'
 require_relative '../../../lib/dude/helpers/move_target'
 
-require 'tmpdir'
-
 describe Dude::Dudes::ForkStart do
   include RR::DSL
-
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @user = dir
-      example.run
-    end
-  end
 
   let(:sut) { described_class.new('otter ⑂ kit', folder, parent, registry) }
   let(:folder) { '/fixture/dom/fig' }
   let(:parent) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
   let(:registry) { Object.new }
-  let(:user) { @user }
+  let(:user) { '/fixture/home/otter' }
   let(:job) { '1a2b3c4d' }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:state) { "#{user}/.claude/jobs/#{job}/state.json" }
@@ -49,8 +40,7 @@ describe Dude::Dudes::ForkStart do
     stub(Dir).exist? { true }
     stub(status).success? { ok }
     stub(Dude::Dudes::ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
-    FileUtils.mkdir_p(File.dirname(state))
-    File.write(state, state_text)
+    stub(File).read(state, encoding: Encoding::UTF_8) { state_text }
     stub(Dude::Child).capture3(unset, *argv, chdir: folder) do
       [out, err, status]
     end
@@ -79,7 +69,11 @@ describe Dude::Dudes::ForkStart do
   end
 
   context 'when the state file is missing' do
-    before { FileUtils.mv(state, File.join(user, 'moved.json')) }
+    before do
+      stub(File).read(state, encoding: Encoding::UTF_8) do
+        raise Errno::ENOENT, state
+      end
+    end
 
     it 'raises that the job has no state' do
       expect { sut.call }
