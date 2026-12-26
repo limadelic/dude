@@ -104,6 +104,14 @@ RSpec.describe Dude::Guide::OffDude do
     )
   end
 
+  it 'fails with the busy line of the shell when the sessions fail' do
+    allow_any_instance_of(Dude::Dudes::Park).to receive(:live?)
+      .and_raise(Dude::Dudes::Claude::Busy, 'busy')
+    expect { question('off walter') }.to raise_error(
+      Dude::Guide::Failed, "failed: walter: busy\n"
+    )
+  end
+
   it 'prints the busy line of the command after the y' do
     allow_any_instance_of(Dude::Dudes::Park).to receive(:call)
       .and_raise(Dude::Dudes::Claude::Busy, 'busy')

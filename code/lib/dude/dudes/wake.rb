@@ -4,9 +4,9 @@ require_relative 'job_row'
 require_relative 'parked'
 require_relative 'resume_flags'
 require_relative 'restore'
+require_relative 'route'
 require_relative 'transcript_file'
 require_relative 'unpark'
-require_relative '../loops/agents'
 
 module Dude
   module Dudes
@@ -20,38 +20,24 @@ module Dude
       end
 
       def call
-        live = live_row
+        live = route.live
         return on_already(live) if live
 
-        row = stopped
+        row = route.stopped
         return respawn(row) if row
 
-        Unpark.new(@name, @parked, @folder, @registry).call || resume
+        revive
       end
 
       private
 
+      def route = @route ||= Route.new(@name, @session, @folder, @parked)
+
+      def revive = Unpark.new(@name, @parked, @folder, @registry).call || resume
+
       def on_already(row)
         Restore.new(@name, row['id'], @parked).call
         false
-      end
-
-      def live_row
-        agents.rows.find { |row| row['name'] == @name } ||
-          JobRow.find(agents.rows, @session, @name)
-      end
-
-      def stopped
-        rows = agents.rows('--all').select { |row| row['id'] }
-        JobRow.find(rows, @session, @name) || by_name(rows)
-      end
-
-      def by_name(rows)
-        found = rows.select { |row| row['name'] == @name }
-        return found.first if found.size < 2
-
-        ids = found.map { |row| row['id'] }.join(', ')
-        raise Claude::Failed, "#{found.size} sessions: #{ids}"
       end
 
       def respawn(row)
@@ -75,8 +61,6 @@ module Dude
 
         raise Claude::Failed, "no transcript #{@session}"
       end
-
-      def agents = Loops::Agents.new
 
       def registry = @registry ||= ResumeFlags.default_registry
     end

@@ -1,6 +1,7 @@
 require 'json'
 require_relative 'start'
 require_relative '../job/find'
+require_relative '../local/session'
 require_relative '../transcript/dude_registry'
 require_relative '../transcript/permission_mode'
 
@@ -20,6 +21,33 @@ module Dude
         return [] if files.empty?
 
         ['--settings', Start.settings(home, files)]
+      end
+
+      def self.default_mode
+        path = File.join(Local::Session.home, 'settings.json')
+        return 'default' unless File.file?(path)
+
+        mode_text(JSON.load_file(path))
+      rescue JSON::ParserError, SystemCallError
+        :unknown
+      end
+
+      def self.mode_text(data)
+        return :unknown unless data.is_a?(Hash)
+
+        perms = data.fetch('permissions', {})
+        return :unknown unless perms.is_a?(Hash)
+
+        mode = perms.fetch('defaultMode', 'default')
+        mode.is_a?(String) ? mode : :unknown
+      end
+
+      def self.mode_of(flags)
+        flags.each_cons(2) { |flag, word| return word if flag == MODE }
+        flags.each do |word|
+          return word.delete_prefix("#{MODE}=") if word.start_with?("#{MODE}=")
+        end
+        nil
       end
 
       def self.skip(session)

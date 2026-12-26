@@ -107,6 +107,17 @@ RSpec.describe Dude::Guide::Prompt do
     expect(ran).to be_empty
   end
 
+  it 'shows the failed line of the lookup, asks nothing, runs nothing' do
+    allow_any_instance_of(Dude::Dudes::Park).to receive(:live?)
+      .and_call_original
+    allow_any_instance_of(Dude::Loops::Agents).to receive(:rows)
+      .and_raise(Dude::Dudes::Claude::Failed, 'boom')
+    call('dude off walter')
+    expect(page).to eq "failed: walter: boom\n"
+    expect(out).to include("\e]777;exit=1\a")
+    expect(ran).to be_empty
+  end
+
   it 'refuses a yes when walter is off meanwhile with 410' do
     code = asked('dude off walter')['code']
     allow_any_instance_of(Dude::Dudes::Park).to receive(:live?) { false }

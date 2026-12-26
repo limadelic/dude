@@ -21,6 +21,14 @@ module Dude
         resume(row)
       end
 
+      def flags(row)
+        saved = row.fetch('flags', [])
+        return saved if flag?(row, '--settings')
+        return saved + ResumeFlags.settings(@name, registry) if kept?(row)
+
+        ResumeFlags.flags(@name, registry, row['id'])
+      end
+
       private
 
       def resume(row)
@@ -38,14 +46,6 @@ module Dude
         return [] if flag?(row, '--name')
 
         ['--name', @name]
-      end
-
-      def flags(row)
-        saved = row.fetch('flags', [])
-        return saved if flag?(row, '--settings')
-        return saved + ResumeFlags.settings(@name, registry) if kept?(row)
-
-        ResumeFlags.flags(@name, registry, row['id'])
       end
 
       def kept?(row) = row.key?('flags')

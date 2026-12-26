@@ -183,6 +183,21 @@ describe Dude::Dudes::Wake do
     end
   end
 
+  context 'when an old job of the same name is beside the own session' do
+    let(:old) do
+      {
+        'name' => 'robin', 'sessionId' => 'a0ld0000-1111', 'id' => 'a0ld0000',
+        'cwd' => '/fixture/old', 'state' => 'stopped'
+      }
+    end
+    let(:all) { [old, row.except('pid')] }
+
+    it 'respawns the own job id, not the old job' do
+      mock(Dude::Dudes::Claude).start('respawn', job, chdir: cwd)
+      expect(sut.call).to eq(job)
+    end
+  end
+
   context 'when a stopped session with a job has no transcript' do
     let(:all) { [row] }
     let(:transcript_ok) { false }

@@ -87,22 +87,6 @@ RSpec.describe Dude::Guide::Consent do
     end
   end
 
-  it 'refuses on with 422 and starts nothing' do
-    before = tree
-    {
-      'dude on' => Dude::Guide::Typed::BOOK,
-      'dude on walter' => Dude::Guide::Typed::BOOK,
-      'dude walter on' => Dude::Guide::Typed::REFUSED
-    }.each do |line, text|
-      expect { consent.words(line, nil) }
-        .to raise_error(Dude::Guide::Reject) { |e|
-          expect(e.status).to eq 422
-          expect(e.message).to eq text
-        }
-    end
-    expect(tree).to eq before
-  end
-
   context 'when walter is running' do
     let(:live) { true }
 
@@ -127,6 +111,27 @@ RSpec.describe Dude::Guide::Consent do
       code = asked('dude off walter')
       allow_any_instance_of(Dude::Dudes::Park).to receive(:live?) { false }
       refused('dude off walter', code)
+    end
+  end
+
+  context 'when the line is on walter' do
+    before do
+      silos = { 'donny' => {}, 'walter' => { 'id' => 'w', 'home' => home } }
+      File.write(roster, JSON.dump('doms' => {}, 'silos' => silos))
+    end
+
+    it 'asks the question of on walter' do
+      expect { consent.words('dude on walter', nil) }
+        .to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 428 }
+    end
+
+    it 'refuses a yes when the text changed before it' do
+      code = asked('dude on walter')
+      File.write(
+        File.join(home, '.claude', 'settings.json'),
+        JSON.dump('permissions' => { 'defaultMode' => 'bypassPermissions' })
+      )
+      refused('dude on walter', code)
     end
   end
 

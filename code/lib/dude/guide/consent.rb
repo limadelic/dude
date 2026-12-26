@@ -3,6 +3,7 @@ require_relative 'failed'
 require_relative 'live'
 require_relative 'new_dude'
 require_relative 'off_dude'
+require_relative 'on_dude'
 require_relative 'question'
 require_relative 'reject'
 require_relative 'typed'
@@ -11,7 +12,7 @@ module Dude
   module Guide
     class Consent
       TYPE = { 'Content-Type' => 'application/json' }
-      VERBS = { 'new' => NewDude, 'off' => OffDude }
+      VERBS = { 'new' => NewDude, 'on' => OnDude, 'off' => OffDude }
       GONE = "this question is over\n"
 
       def initialize(question = Question.new)

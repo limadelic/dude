@@ -2,6 +2,7 @@ require_relative '../helpers/cli'
 require_relative '../dudes/claude/missing'
 require_relative '../helpers/targets'
 require_relative '../name'
+require_relative 'failed'
 require_relative '../transcript/dude_registry'
 require_relative 'read_shapes'
 require_relative 'reject'
@@ -17,6 +18,8 @@ module Dude
         yield
       rescue Dudes::Claude::Missing, SystemExit => e
         refuse("#{e.message}\n")
+      rescue Dudes::Claude::Failed => e
+        raise Failed, "failed: #{name}: #{e.message}\n"
       end
 
       def name

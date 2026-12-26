@@ -1,0 +1,55 @@
+require_relative 'claude'
+require_relative 'job_row'
+require_relative 'parked'
+require_relative '../loops/agents'
+
+module Dude
+  module Dudes
+    class Route
+      def initialize(name, session, folder, parked = Parked.new)
+        @name = name
+        @session = session
+        @folder = folder
+        @parked = parked
+      end
+
+      def live
+        agents.rows.find { |row| row['name'] == @name } ||
+          JobRow.find(agents.rows, @session, @name)
+      end
+
+      def stopped
+        rows = agents.rows('--all').select { |row| row['id'] }
+        JobRow.find(rows, @session, @name) || by_name(rows)
+      end
+
+      def parked
+        return if stopped
+
+        @parked.read[@name]
+      end
+
+      def cwd
+        row = stopped
+        return row['cwd'] if row
+
+        found = parked
+        return File.expand_path(@folder || found['cwd']) if found
+
+        File.expand_path(@folder) if @folder
+      end
+
+      private
+
+      def by_name(rows)
+        found = rows.select { |row| row['name'] == @name }
+        return found.first if found.size < 2
+
+        ids = found.map { |row| row['id'] }.join(', ')
+        raise Claude::Failed, "#{found.size} sessions: #{ids}"
+      end
+
+      def agents = Loops::Agents.new
+    end
+  end
+end
