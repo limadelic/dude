@@ -179,8 +179,8 @@ RSpec.describe Dude::Guide::OnDude do
 
     it 'says the mode is not known' do
       expect(question('on walter')).to eq(
-        'This starts walter. Its permission mode is not known: it can ' \
-        'be one that does not ask you. y/n'
+        'This starts walter. dude does not know its permission mode and ' \
+        'passes none: Claude starts with its own settings. y/n'
       )
     end
   end
@@ -190,8 +190,21 @@ RSpec.describe Dude::Guide::OnDude do
 
     it 'says the mode is not known' do
       expect(question('on walter')).to eq(
-        'This starts walter. Its permission mode is not known: it can ' \
-        'be one that does not ask you. y/n'
+        'This starts walter. dude does not know its permission mode and ' \
+        'passes none: Claude starts with its own settings. y/n'
+      )
+    end
+  end
+
+  context 'with an unreadable settings file and a saved mode flag' do
+    let(:settings) { 'not json' }
+    let(:row) {
+      { 'id' => 'd', 'cwd' => home, 'flags' => %w[--permission-mode=plan] }
+    }
+
+    it 'names the mode and not the unknown one' do
+      expect(question('on walter')).to eq(
+        'This starts walter in the permission mode plan. y/n'
       )
     end
   end
@@ -456,8 +469,8 @@ RSpec.describe Dude::Guide::OnDude do
 
       it 'says the mode is not known' do
         expect(question('on walter')).to eq(
-          'This starts walter. Its permission mode is not known: it can ' \
-          'be one that does not ask you. y/n'
+          'This starts walter. dude does not know its permission mode and ' \
+          'passes none: Claude starts with its own settings. y/n'
         )
       end
     end
@@ -535,8 +548,8 @@ RSpec.describe Dude::Guide::OnDude do
 
       it 'says the mode is not known' do
         expect(question('on walter')).to eq(
-          'This starts walter. Its permission mode is not known: it can ' \
-          'be one that does not ask you. y/n'
+          'This starts walter. dude does not know its permission mode and ' \
+          'passes none: Claude starts with its own settings. y/n'
         )
       end
     end

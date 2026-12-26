@@ -20,8 +20,8 @@ module Dude
       FREE = 'This starts %s with no permission prompts: it changes ' \
         'files and runs commands without asking you. y/n'
       MODE = 'This starts %s in the permission mode %s. y/n'
-      UNKNOWN = 'This starts %s. Its permission mode is not known: it can ' \
-        'be one that does not ask you. y/n'
+      UNKNOWN = 'This starts %s. dude does not know its permission mode and ' \
+        'passes none: Claude starts with its own settings. y/n'
 
       def initialize(words)
         @words = words
