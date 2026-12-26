@@ -8,6 +8,7 @@ require_relative '../refusal'
 require_relative 'failed'
 require_relative 'folder_mode'
 require_relative 'named'
+require_relative 'respawn_mode'
 require_relative 'typed'
 
 module Dude
@@ -37,7 +38,21 @@ module Dude
         dude = check
         @route = route(dude)
         no_folder unless @route.cwd || @route.stopped || @route.parked
-        mode(flags(dude))
+        start_mode(dude)
+      end
+
+      def start_mode(dude)
+        list = flags(dude)
+        return respawn(list) if @route.stopped
+
+        mode(list)
+      end
+
+      def respawn(list)
+        saved = RespawnMode.saved(list)
+        return mode(list) if saved.nil? || saved == folder_mode
+
+        RespawnMode.new(name, saved, folder_mode).question
       end
 
       def verb = 'on'

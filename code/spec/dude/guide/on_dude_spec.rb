@@ -29,7 +29,7 @@ RSpec.describe Dude::Guide::OnDude do
     FileUtils.mkdir_p(File.join(home, '.claude'))
     File.write(
       File.join(home, '.claude', 'settings.json'),
-      JSON.dump(settings)
+      settings.is_a?(String) ? settings : JSON.dump(settings)
     ) if settings
     allow(Dude::Transcript::DudeRegistry).to receive(:path).and_return(roster)
     allow(Dude::Dudes::Parked).to receive(:new).and_return(
@@ -60,6 +60,22 @@ RSpec.describe Dude::Guide::OnDude do
   def mode(name,
     word) = "This starts #{name} in the permission mode #{word}. y/n"
 
+  def respawn(saved, settings)
+    "This starts walter again. dude passes no permission mode: Claude " \
+      "can use the saved one (#{saved}) or the one in its settings " \
+      "(#{settings}). y/n"
+  end
+
+  def stop_walter
+    stopped = {
+      'id' => 'j', 'name' => 'walter', 'sessionId' => 'w', 'cwd' => home,
+      'state' => 'stopped'
+    }
+    allow_any_instance_of(Dude::Loops::Agents).to receive(:rows) do |_, *a|
+      a.empty? ? [] : [stopped]
+    end
+  end
+
   def snapshot
     Dir.glob(File.join(home, '**', '*'), File::FNM_DOTMATCH).sort.map do |path|
       [path, File.file?(path) ? File.read(path) : nil]
@@ -79,8 +95,106 @@ RSpec.describe Dude::Guide::OnDude do
       end
     end
 
-    it 'names the mode of the job' do
-      expect(question('on walter')).to eq mode('walter', 'acceptEdits')
+    it 'names the saved mode and the settings mode' do
+      expect(question('on walter')).to eq(
+        respawn('acceptEdits', 'prompts on')
+      )
+    end
+  end
+
+  context 'when the stopped job is respawned' do
+    before { stop_walter }
+
+    context 'with a skip flag and settings that prompt' do
+      let(:job) { %w[--dangerously-skip-permissions] }
+      let(:settings) { { 'permissions' => { 'defaultMode' => 'default' } } }
+
+      it 'names both modes' do
+        expect(question('on walter')).to eq(
+          respawn('no prompts', 'prompts on')
+        )
+      end
+    end
+
+    context 'with a plan flag and settings with no prompts' do
+      let(:job) { %w[--permission-mode plan] }
+      let(:settings) do
+        { 'permissions' => { 'defaultMode' => 'bypassPermissions' } }
+      end
+
+      it 'names the saved plan and no prompts' do
+        expect(question('on walter')).to eq(
+          respawn('plan', 'no prompts')
+        )
+      end
+    end
+
+    context 'with a stopped job in another folder whose settings name plan' do
+      let(:folder) { File.join(home, 'other') }
+      let(:job) { %w[--permission-mode acceptEdits] }
+      let(:settings) do
+        { 'permissions' => { 'defaultMode' => 'bypassPermissions' } }
+      end
+
+      before do
+        FileUtils.mkdir_p(File.join(folder, '.claude'))
+        File.write(
+          File.join(folder, '.claude', 'settings.json'),
+          JSON.dump('permissions' => { 'defaultMode' => 'plan' })
+        )
+        stopped = {
+          'id' => 'j', 'name' => 'walter', 'sessionId' => 'w',
+          'cwd' => folder, 'state' => 'stopped'
+        }
+        allow_any_instance_of(Dude::Loops::Agents).to receive(:rows) do |_, *a|
+          a.empty? ? [] : [stopped]
+        end
+      end
+
+      it 'names the saved mode and the mode of that folder' do
+        expect(question('on walter')).to eq respawn('acceptEdits', 'plan')
+      end
+    end
+
+    context 'with a plan flag and unreadable settings' do
+      let(:job) { %w[--permission-mode plan] }
+      let(:settings) { '{' }
+
+      it 'names the settings as not known' do
+        expect(question('on walter')).to eq(
+          respawn('plan', 'not known')
+        )
+      end
+    end
+
+    context 'with a skip flag and settings with no prompts' do
+      let(:job) { %w[--dangerously-skip-permissions] }
+      let(:settings) do
+        { 'permissions' => { 'defaultMode' => 'bypassPermissions' } }
+      end
+
+      it 'says no prompts' do
+        expect(question('on walter')).to eq free('walter')
+      end
+    end
+
+    context 'with a saved mode that equals the settings mode' do
+      let(:job) { %w[--permission-mode acceptEdits] }
+      let(:settings) { { 'permissions' => { 'defaultMode' => 'acceptEdits' } } }
+
+      it 'names the mode' do
+        expect(question('on walter')).to eq mode('walter', 'acceptEdits')
+      end
+    end
+
+    context 'with no saved flag and settings with no prompts' do
+      let(:settings) do
+        { 'permissions' => { 'defaultMode' => 'bypassPermissions' } }
+      end
+
+      it 'says no prompts as now' do
+        expect(question('on walter')).to eq free('walter')
+      end
     end
   end
 
@@ -177,7 +291,7 @@ RSpec.describe Dude::Guide::OnDude do
   context 'with a settings file that is an array' do
     let(:settings) { [] }
 
-    it 'says the mode is not known' do
+    it 'says dude passes no mode' do
       expect(question('on walter')).to eq(
         'This starts walter. dude does not know its permission mode and ' \
         'passes none: Claude starts with its own settings. y/n'
@@ -185,10 +299,10 @@ RSpec.describe Dude::Guide::OnDude do
     end
   end
 
-  context 'with a settings file that is a string' do
-    let(:settings) { 'not json' }
+  context 'with a settings file that is a JSON string' do
+    let(:settings) { '"not json"' }
 
-    it 'says the mode is not known' do
+    it 'says dude passes no mode' do
       expect(question('on walter')).to eq(
         'This starts walter. dude does not know its permission mode and ' \
         'passes none: Claude starts with its own settings. y/n'
@@ -197,7 +311,7 @@ RSpec.describe Dude::Guide::OnDude do
   end
 
   context 'with an unreadable settings file and a saved mode flag' do
-    let(:settings) { 'not json' }
+    let(:settings) { '{' }
     let(:row) {
       { 'id' => 'd', 'cwd' => home, 'flags' => %w[--permission-mode=plan] }
     }
@@ -206,6 +320,33 @@ RSpec.describe Dude::Guide::OnDude do
       expect(question('on walter')).to eq(
         'This starts walter in the permission mode plan. y/n'
       )
+    end
+  end
+
+  context 'with a broken settings file and a parked row with two-word plan' do
+    let(:settings) { '{' }
+    let(:row) {
+      { 'id' => 'd', 'cwd' => home, 'flags' => %w[--permission-mode plan] }
+    }
+
+    it 'names the plan mode' do
+      expect(question('on walter')).to eq(
+        'This starts walter in the permission mode plan. y/n'
+      )
+    end
+  end
+
+  context 'with a broken settings file and a parked row with the skip flag' do
+    let(:settings) { '{' }
+    let(:row) {
+      {
+        'id' => 'd', 'cwd' => home,
+        'flags' => %w[--dangerously-skip-permissions]
+      }
+    }
+
+    it 'says no prompts' do
+      expect(question('on walter')).to eq free('walter')
     end
   end
 
@@ -287,6 +428,25 @@ RSpec.describe Dude::Guide::OnDude do
     let(:settings) {
       { 'permissions' => { 'defaultMode' => 'bypassPermissions' } }
     }
+
+    it 'says no prompts' do
+      expect(question('on walter')).to eq free('walter')
+    end
+  end
+
+  context 'with nothing saved, a bypassPermissions default and a subfolder' do
+    let(:data) do
+      silos = {
+        'walter' => { 'id' => 'w', 'home' => File.join(home, 'work') },
+        'dude' => { 'id' => 'd', 'home' => home }
+      }
+      { 'doms' => {}, 'silos' => silos }
+    end
+    let(:settings) {
+      { 'permissions' => { 'defaultMode' => 'bypassPermissions' } }
+    }
+
+    before { FileUtils.mkdir_p(File.join(home, 'work')) }
 
     it 'says no prompts' do
       expect(question('on walter')).to eq free('walter')
@@ -419,7 +579,7 @@ RSpec.describe Dude::Guide::OnDude do
     end
 
     it 'names the start of that job' do
-      expect(question('on walter')).to eq free('walter')
+      expect(question('on walter')).to eq respawn('no prompts', 'prompts on')
     end
   end
 
@@ -444,7 +604,7 @@ RSpec.describe Dude::Guide::OnDude do
     end
 
     it 'takes the stopped job before the parked row' do
-      expect(question('on walter')).to eq mode('walter', 'acceptEdits')
+      expect(question('on walter')).to eq respawn('acceptEdits', 'prompts on')
     end
   end
 
@@ -467,7 +627,7 @@ RSpec.describe Dude::Guide::OnDude do
         File.write(File.join(folder, '.claude', 'settings.json'), text)
       end
 
-      it 'says the mode is not known' do
+      it 'says dude passes no mode' do
         expect(question('on walter')).to eq(
           'This starts walter. dude does not know its permission mode and ' \
           'passes none: Claude starts with its own settings. y/n'
@@ -546,7 +706,7 @@ RSpec.describe Dude::Guide::OnDude do
     context "with user settings whose permissions is #{value.inspect}" do
       let(:settings) { { 'permissions' => value } }
 
-      it 'says the mode is not known' do
+      it 'says dude passes no mode' do
         expect(question('on walter')).to eq(
           'This starts walter. dude does not know its permission mode and ' \
           'passes none: Claude starts with its own settings. y/n'
