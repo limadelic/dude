@@ -449,4 +449,22 @@ describe Dude::Dudes::Creation do
       end
     end
   end
+
+  describe '#name, #folder and #taken?' do
+    it 'names the dude with the name given' do
+      expect(sut.name).to eq 'robin'
+    end
+
+    it 'takes the folder of the dom' do
+      expect(sut.folder).to eq folder
+    end
+
+    context 'when the roster has the name' do
+      let(:roster) { { 'robin' => { 'id' => 'r1' } } }
+
+      it 'is taken' do
+        expect(sut.taken?).to be_truthy
+      end
+    end
+  end
 end
