@@ -7,8 +7,9 @@ require_relative '../dom/store'
 require_relative '../dudes/creation'
 require_relative '../dudes/named'
 require_relative '../dudes/paint'
+require_relative '../dudes/parentage'
+require_relative '../dudes/roster'
 require_relative 'caller_local'
-require_relative 'new_forks'
 require_relative 'selection'
 require_relative 'targets'
 require_relative 'usage'
@@ -73,11 +74,33 @@ module Dude
       def new_forks
         Dude::Dudes::Named.new(@sentence.terms, @registry).refuse
         Selection.new(@words, @registry).call
-        failed = NewForks.new(targets, suffix, @registry).call
+        failed = targets.reject { |dude| fork(dude) }
         exit 1 if failed.any?
       end
 
       def targets = Targets.new(@words, @registry).call
+
+      def parentage
+        @parentage ||= Dude::Dudes::Parentage.new(@registry.roster)
+      end
+
+      def fork(dude)
+        return refuse(dude) if parentage.fork?(dude.name)
+
+        name = "#{dude.name} ⑂ #{suffix}"
+        Dude::Dudes::Roster.new.add('silos', name, row(dude, name))
+        puts "made: #{name}"
+        true
+      end
+
+      def refuse(dude)
+        warn "failed: #{dude.name} is a fork"
+        false
+      end
+
+      def row(dude, name)
+        { 'dom' => dude.dom, 'parent' => dude.name, 'fork' => suffix }.compact
+      end
 
       def suffix = @sentence.words.drop(1).join(' ')
 
