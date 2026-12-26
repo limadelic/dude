@@ -1,0 +1,60 @@
+{
+  "silos": {
+    "ash.heron": {
+      "id": "5e7c0a10-0101-4000-8000-000000000101",
+      "emoji": "🌳",
+      "dom": "ash",
+      "type": "core"
+    },
+    "plum.finch": {
+      "id": "5e7c0a10-0102-4000-8000-000000000102",
+      "emoji": "🪵",
+      "dom": "plum",
+      "type": "idol"
+    },
+    "fig.finch": {
+      "id": "5e7c0a10-0103-4000-8000-000000000103",
+      "emoji": "🪵",
+      "dom": "fig",
+      "type": "idol"
+    },
+    "plum.wren": {
+      "id": "5e7c0a10-0104-4000-8000-000000000104",
+      "emoji": "🌲",
+      "dom": "plum",
+      "type": "idol"
+    },
+    "plum.finch ⑂ tern": {
+      "id": "5e7c0a10-0105-4000-8000-000000000105",
+      "emoji": "🌱",
+      "dom": "plum",
+      "fork": "tern",
+      "parent": "plum.finch"
+    },
+    "fig.finch ⑂ egret": {
+      "id": "5e7c0a10-0106-4000-8000-000000000106",
+      "emoji": "🌿",
+      "dom": "fig",
+      "fork": "egret",
+      "parent": "fig.finch"
+    },
+    "fig.lark": {
+      "id": "5e7c0a10-0107-4000-8000-000000000107",
+      "emoji": "🌾",
+      "dom": "fig",
+      "type": "idol"
+    },
+    "plum.wren ⑂ moth": {
+      "id": "5e7c0a10-0108-4000-8000-000000000108",
+      "emoji": "🍂",
+      "dom": "plum",
+      "fork": "moth",
+      "parent": "plum.wren"
+    }
+  },
+  "doms": {
+    "ash": { "label": "ash", "path": "~/ash", "don": "ash" },
+    "plum": { "label": "plum", "path": "~/plum", "don": "plum" },
+    "fig": { "label": "fig", "path": "~/fig", "don": "fig" }
+  }
+}
