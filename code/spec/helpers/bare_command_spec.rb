@@ -1,5 +1,6 @@
 require_relative '../spec_helper'
 require 'dude/helpers/bare_command'
+require 'dude/helpers/sentence_command'
 require 'dude/helpers/cli'
 require 'fileutils'
 require 'tmpdir'
@@ -143,7 +144,26 @@ describe Dude::Helpers::BareCommand do
     end
 
     it 'keeps the takes-no-name refusal for a word it knows' do
+      words = ['@', 'dew', 'bar', 'brain']
       expect(unknown_after_name('bar', 'brain').unknown_word?).to be false
+      expect(Dude::Helpers::SentenceCommand.new(words, nil).refusal)
+        .to eq 'bar takes no name'
+    end
+  end
+
+  context 'when a command word has no help line' do
+    %w[list message].each do |word|
+      it "sends #{word} followed by one unknown word" do
+        expect(unknown_after_name(word, 'tasks').refused?).to be false
+      end
+    end
+
+    it 'refuses an unknown word only with a help line, never with nil' do
+      Dude::Commands::COMMANDS.words.each do |word|
+        next unless unknown_after_name(word, 'zzzzz').unknown_word?
+
+        expect(Dude::SentenceHelp.line(word)).not_to be_nil, word
+      end
     end
   end
 

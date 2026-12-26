@@ -8,12 +8,12 @@ Feature: A command word with one word it does not know prints its help line
       """
 
     Examples:
-      | line          | out                                                                                                    |
-      | dew eli rules | dude eli [global\|local]  # Check a rules file for faults, by line                                     |
-      | dew eli nonsense | dude eli [global\|local]  # Check a rules file for faults, by line                            |
-      | dew todo x    | dude [NAME] todo  # Print the todos of a dude                                                          |
-      | dew bar nope  | dude bar [PIECE] [on\|off]  # Print the bar or one piece: brain, usage or models; on and off switch it |
-      | dew hooks please | dude hooks [on\|off]  # Put the dude hooks in or out of settings.json |
+      | line             | out                                                                                                    |
+      | dew eli rules    | dude eli [global\|local]  # Check a rules file for faults, by line                                     |
+      | dew eli nonsense | dude eli [global\|local]  # Check a rules file for faults, by line                                     |
+      | dew todo x       | dude [NAME] todo  # Print the todos of a dude                                                          |
+      | dew bar nope     | dude bar [PIECE] [on\|off]  # Print the bar or one piece: brain, usage or models; on and off switch it |
+      | dew hooks please | dude hooks [on\|off]  # Put the dude hooks in or out of settings.json                                  |
 
   Scenario Outline: More than one word after a command word is sent to dew, for <line>
     * > dude <line>

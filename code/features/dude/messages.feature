@@ -26,8 +26,8 @@ Feature: Words after a set are a message to its dudes
       | Usage: |
 
   Scenario: A command with more words is a message, not the command
-    * > dude otter off please
-      | “off please” → sent to otter |
+    * > dude otter off please now
+      | “off please now” → sent to otter |
     * > dude otter on
       | otter is on already |
 

@@ -4,6 +4,7 @@ require_relative '../bar'
 require_relative '../global'
 require_relative '../hooks'
 require_relative '../command_shapes'
+require_relative '../sentence_help'
 require_relative 'transcript_command'
 
 module Dude
@@ -36,7 +37,7 @@ module Dude
       def refused?
         @sentence.command == Commands::MESSAGE &&
           @sentence.filters.any? && command_word?(word) &&
-          (known? || lone?)
+          (known? || lone_with_help?)
       end
 
       def unknown_word? = refused? && !known?
@@ -57,6 +58,10 @@ module Dude
 
       def lone?
         @sentence.words.size == 2 && command != 'global'
+      end
+
+      def lone_with_help?
+        lone? && !Dude::SentenceHelp.line(word).nil?
       end
 
       def command = Dude::Helpers::Cli.map.fetch(word, word)
