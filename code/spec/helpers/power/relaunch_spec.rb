@@ -132,14 +132,11 @@ describe Dude::Helpers::Power::Relaunch do
     end
   end
 
-  context 'when the dude has a parked row and no live job' do
+  context 'when Wake brings up no job, the dude is reported as on' do
     let(:targets) { [['otter', session, folder]] }
     let(:wake) { Object.new }
 
     before do
-      stub(parked).read do
-        { 'otter' => { 'id' => session, 'cwd' => folder, 'job' => job } }
-      end
       stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
       mock(wake).call { false }
       stub(Dude::Dudes::Sleep::Revive).new({}) { revive }
