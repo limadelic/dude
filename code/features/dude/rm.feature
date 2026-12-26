@@ -90,6 +90,17 @@ Feature: Rm takes dudes out, and -rm brings them back
         otter
       """
 
+  @roster:empty
+  Scenario: Removing one dude leaves the other one on
+    * > dude new
+      | made: dude |
+    * > dude new walter
+      | made: walter |
+    * > dude rm walter
+      | removed: walter |
+    * > dude off
+      | off: dude |
+
   Scenario: Rm after a dom shows the dudes of that dom struck
     * > dude dom elm rm
       | removed: elm.fern |
@@ -119,7 +130,7 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude dom gecko
       | unknown dom: gecko |
 
-  Scenario: -rm on the dom shows its dudes struck in the list
+  Scenario: -rm on the dom brings its dudes back on
     * > dude dom elm rm
     * > dude dom elm -rm
       | back: 🌳 elm |
@@ -133,7 +144,7 @@ Feature: Rm takes dudes out, and -rm brings them back
         heron ⑂ mist
         otter
       🌳 elm
-        ~elm
+        elm
         elm.fern
       """
 

@@ -8,7 +8,7 @@ Feature: New takes a name with @ as a dude, and refuses a bare command word
       | made: walter |
     * > dude ls
       """
-        ~rm
+        rm
         walter
         ~wren
       """

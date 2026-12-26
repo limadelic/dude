@@ -6,6 +6,6 @@ Feature: Off keeps the tmp folder of a job, and on gives it back
       | off: otter |
     * > dude otter on
       | on: otter |
-    * > ls ~/.claude/jobs/1a2b3c4d/tmp
+    * > ls ~/.claude/jobs/7f1a2b20/tmp
       | draft.md |
       | notes.txt |
