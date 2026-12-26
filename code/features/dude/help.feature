@@ -19,7 +19,7 @@ Feature: Help shows the commands and the words of a sentence
         dude hooks [on|off]           # Put the dude hooks in or out of settings.json
         dude local [SECTION]          # Print the local of this session or one sect...
         dude minion NAME              # Hook: a dude sends the minion
-        dude news                     # Report on latest Claude Code releases
+        dude news [LIMIT]             # Report on latest Claude Code releases
         dude pomo [on]                # Show the pomo timer; on starts it
         dude pub [NAME]               # Register as a pub dude
         dude recap                    # Give a session its local

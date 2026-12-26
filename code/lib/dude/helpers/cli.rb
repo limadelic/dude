@@ -95,10 +95,11 @@ module Dude
         exit(result ? 0 : 1)
       end
 
-      desc "news", "Report on latest Claude Code releases"
-      def news
+      desc "news [LIMIT]", "Report on latest Claude Code releases"
+      def news(*words)
+        abort Usage::TEXT unless words.size <= 1 && words.all? { |w| w.match?(/\A\d+\z/) }
         require_relative '../news/news'
-        Dude::News::News.new(limit: 5).run
+        Dude::News::News.new(limit: (words.first || 5).to_i).run
       end
 
       desc "yolo", "Agent view with no permission prompts"
