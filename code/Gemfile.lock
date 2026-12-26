@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/limadelic/eli.git
-  revision: 803714204cccd1ae6a5a4831315741f468a01e76
-  ref: 803714204cccd1ae6a5a4831315741f468a01e76
+  revision: 1846a8cea84c6d03c86ba65a837396d354d397c6
+  ref: 1846a8cea84c6d03c86ba65a837396d354d397c6
   specs:
     elint (0.0.2)
 
@@ -83,14 +83,14 @@ GEM
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
     rspec-support (3.13.7)
-    rubocop (1.86.0)
-      json (~> 2.3)
+    rubocop (1.92.2)
+      json (>= 2.3)
       language_server-protocol (~> 3.17.0.2)
       lint_roller (~> 1.1.0)
-      parallel (~> 1.10)
+      parallel (>= 1.10)
       parser (>= 3.3.0.2)
       rainbow (>= 2.2.2, < 4.0)
-      regexp_parser (>= 2.9.3, < 3.0)
+      regexp_parser (>= 2.11.3, < 3.0)
       rubocop-ast (>= 1.49.0, < 2.0)
       ruby-progressbar (~> 1.7)
       unicode-display_width (>= 2.4.0, < 4.0)
@@ -128,7 +128,7 @@ DEPENDENCIES
   rake
   rr
   rspec
-  rubocop
+  rubocop (= 1.92.2)
   simplecov
   webrick
 

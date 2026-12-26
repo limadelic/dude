@@ -4,7 +4,8 @@ gemspec
 gem 'rake'
 gem 'elint',
   git: 'https://github.com/limadelic/eli.git',
-  ref: '803714204cccd1ae6a5a4831315741f468a01e76'
+  ref: '1846a8cea84c6d03c86ba65a837396d354d397c6'
+gem 'rubocop', '1.92.2'
 
 group :test do
   gem 'rspec'
