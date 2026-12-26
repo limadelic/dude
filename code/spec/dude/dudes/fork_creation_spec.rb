@@ -51,11 +51,8 @@ describe Dude::Dudes::ForkCreation do
     stub(Dude::Dudes::TranscriptWait).new('k9') { waiter }
     stub(waiter).call { transcript }
     stub(Dude::Dudes::Paint).job_of('o1') { nil }
-    stub(Dude::Dom::Sort).new(dom) do
-      calls << [:sort]
-      sorter
-    end
-    stub(sorter).call
+    stub(Dude::Dom::Sort).new(dom) { sorter }
+    stub(sorter).call { calls << [:sort] }
     stub(Dude::Dudes::Hush).run { |&block| block.call }
     stub(Dude::Dudes::Hush).quiet
     stub(Dude::Dudes::Hush).each { |items, &block| items.each(&block) }
@@ -110,7 +107,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job' do
         expect { sut.call }.to output(no_room).to_stderr
-        expect(calls).to include([:drop], [:jobs])
+        expect(calls - order).to eq([[:drop], [:jobs]])
       end
     end
 
@@ -119,7 +116,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job' do
         expect { sut.call }.to output(no_transcript).to_stderr
-        expect(calls).to include([:drop], [:jobs])
+        expect(calls - order).to eq([[:drop], [:jobs]])
       end
     end
 
@@ -128,7 +125,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job' do
         expect { sut.call }.to output(no_own).to_stderr
-        expect(calls).to include([:drop], [:jobs])
+        expect(calls - order).to eq([[:drop], [:jobs]])
       end
     end
 
@@ -170,7 +167,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job, then raises again' do
         expect { sut.call }.to raise_error(Dude::Dudes::Claude::Missing)
-        expect(calls).to include([:drop], [:jobs])
+        expect(calls - order).to eq([[:drop], [:jobs]])
       end
     end
 
@@ -193,9 +190,9 @@ describe Dude::Dudes::ForkCreation do
           .to output(interrupted).to_stderr.and output('').to_stdout
       end
 
-      it 'drops the row' do
+      it 'drops the row and the job' do
         expect { sut.call }.to raise_error(SystemExit)
-        expect(calls).to include([:drop])
+        expect(calls - order).to eq([[:drop], [:jobs]])
       end
     end
   end
