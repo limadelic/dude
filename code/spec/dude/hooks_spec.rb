@@ -19,7 +19,7 @@ describe Dude::Hooks do
   let(:recap) { { 'type' => 'command', 'command' => "#{bin} recap" } }
   let(:ours_recap) { { 'type' => 'command', 'command' => "#{bin} recap" } }
   let(:ours_minion) do
-    { 'type' => 'command', 'command' => "#{bin} minion dude" }
+    { 'type' => 'command', 'command' => "#{bin} minion" }
   end
 
   def settings(data)
@@ -44,7 +44,7 @@ describe Dude::Hooks do
     expect(read_settings['hooks'].keys)
       .to eq(%w[PreToolUse PreCompact SessionStart])
     expect(read_settings.dig('hooks', 'PreToolUse'))
-      .to eq([{ 'matcher' => 'Bash|Edit|Write', 'hooks' => [ours_minion] }])
+      .to eq([{ 'hooks' => [ours_minion] }])
     expect(read_settings.dig('hooks', 'PreCompact'))
       .to eq([{ 'hooks' => [ours_recap] }])
     expect(read_settings.dig('hooks', 'SessionStart'))
@@ -190,13 +190,35 @@ describe Dude::Hooks do
       { 'matcher' => 'Bash|Edit|Write', 'timeout' => 5, 'hooks' => [old_line] }
     end
 
-    it 'aims our entry at the current path in place and says on' do
+    it 'turns our old line into the new one and says on' do
       settings('hooks' => { 'PreToolUse' => [old_group] })
       expect { sut.run(%w[on]) }.to output("hooks are on\n").to_stdout
-      entry = read_settings.dig('hooks', 'PreToolUse').first
-      expect(entry['timeout']).to eq(5)
-      command = { 'type' => 'command', 'command' => "#{bin} minion dude" }
-      expect(entry['hooks']).to eq([command])
+      expect(read_settings.dig('hooks', 'PreToolUse'))
+        .to eq([{ 'hooks' => [ours_minion] }])
+    end
+
+    it 'keeps one new line when on runs over the old and the new line' do
+      both = [old_group, { 'hooks' => [ours_minion] }]
+      settings('hooks' => { 'PreToolUse' => both })
+      sut.run(%w[on])
+      expect(read_settings.dig('hooks', 'PreToolUse'))
+        .to eq([{ 'hooks' => [ours_minion] }])
+    end
+
+    it 'takes out the old and the new line on off' do
+      both = [old_group, { 'hooks' => [ours_minion] }]
+      settings('hooks' => { 'PreToolUse' => both })
+      sut.run(%w[off])
+      expect(read_settings).to eq({})
+    end
+
+    it 'keeps a minion line of another name' do
+      line = { 'type' => 'command', 'command' => "#{bin} minion walter" }
+      other = { 'hooks' => [line] }
+      settings('hooks' => { 'PreToolUse' => [other] })
+      sut.run(%w[on])
+      sut.run(%w[off])
+      expect(read_settings).to eq('hooks' => { 'PreToolUse' => [other] })
     end
 
     it 'says on already and changes no byte with the current path' do
@@ -230,13 +252,14 @@ describe Dude::Hooks do
     let(:star) { { 'matcher' => '*', 'hooks' => [old] } }
     let(:ours) { { 'matcher' => 'Bash|Edit|Write', 'hooks' => [ours_line] } }
     let(:ours_line) {
-      { 'type' => 'command', 'command' => "#{bin} minion dude" }
+      { 'type' => 'command', 'command' => "#{bin} minion" }
     }
 
     it 'leaves the star group and adds ours beside it' do
       settings('hooks' => { 'PreToolUse' => [star] })
       expect { sut.run(%w[on]) }.to output("hooks are on\n").to_stdout
-      expect(read_settings.dig('hooks', 'PreToolUse')).to eq([star, ours])
+      expect(read_settings.dig('hooks', 'PreToolUse'))
+        .to eq([star, { 'hooks' => [ours_line] }])
     end
 
     it 'takes only ours on off and keeps the star group' do
@@ -281,11 +304,7 @@ describe Dude::Hooks do
       sut.run(%w[on])
       expect(recorded).to eq(
         [
-          {
-            'event' => 'PreToolUse',
-            'matcher' => 'Bash|Edit|Write',
-            'command' => "#{bin} minion dude"
-          },
+          { 'event' => 'PreToolUse', 'command' => "#{bin} minion" },
           { 'event' => 'PreCompact', 'command' => "#{bin} recap" },
           {
             'event' => 'SessionStart',
@@ -315,8 +334,7 @@ describe Dude::Hooks do
       sut.run(%w[on])
       expect(recorded.first).to eq(
         'event' => 'PreToolUse',
-        'matcher' => 'Bash|Edit|Write',
-        'command' => "#{bin} minion dude"
+        'command' => "#{bin} minion"
       )
     end
 
@@ -335,7 +353,7 @@ describe Dude::Hooks do
       settings('hooks' => { 'PreCompact' => [{ 'hooks' => [mine] }] })
       sut.run(%w[on])
       expect(recorded.map { _1['command'] })
-        .to eq(["#{bin} recap", "#{bin} minion dude", "#{bin} recap"])
+        .to eq(["#{bin} recap", "#{bin} minion", "#{bin} recap"])
     end
 
     it 'is gone on off' do

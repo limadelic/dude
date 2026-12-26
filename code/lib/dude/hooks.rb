@@ -8,11 +8,11 @@ module Dude
     USAGE = 'Usage: dude hooks [on|off]'.freeze
     WORDS = %w[on off].freeze
     Hook = Struct.new(:event, :matcher, :word, :needs)
+    OLD_MINION = Hook.new(
+      'PreToolUse', 'Bash|Edit|Write', 'minion dude', %w[Bash Edit Write]
+    )
     HOOKS = [
-      Hook.new(
-        'PreToolUse', 'Bash|Edit|Write', 'minion dude',
-        %w[Bash Edit Write]
-      ),
+      Hook.new('PreToolUse', nil, 'minion', %w[*]),
       Hook.new('PreCompact', nil, 'recap', %w[auto manual]),
       Hook.new('SessionStart', 'compact', 'recap', %w[compact])
     ].freeze
@@ -36,12 +36,14 @@ module Dude
 
     def on
       data = @file.read || abort('settings.json is not valid JSON')
-      fixed = HOOKS.reduce(data) { |acc, h| place(acc, h) }
+      fixed = place_all(drop(data, OLD_MINION))
       return puts('hooks are on already') if fixed == data
 
       save(data, fixed)
       puts 'hooks are on'
     end
+
+    def place_all(data) = HOOKS.reduce(data) { |acc, h| place(acc, h) }
 
     def save(before, after)
       @file.write(after)
@@ -50,7 +52,7 @@ module Dude
 
     def off
       data = @file.read || abort('settings.json is not valid JSON')
-      left = HOOKS.reduce(data) { |acc, h| drop(acc, h) }
+      left = (HOOKS + [OLD_MINION]).reduce(data) { |acc, h| drop(acc, h) }
       return forget('hooks are off already') if left == data
 
       @file.write(left)
