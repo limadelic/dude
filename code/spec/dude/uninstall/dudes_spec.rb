@@ -249,12 +249,12 @@ describe Dude::Uninstall::Dudes do
     expect(described_class).not_to receive(:live)
     run_dudes
   end
-  it 'keeps a pub file in the dudes folder and names it' do
+  it 'keeps a user file in the dudes folder and names it' do
     FileUtils.mkdir_p(File.join(@home, 'dudes'))
-    File.write(File.join(@home, 'dudes/inbox.json'), '[]')
+    File.write(File.join(@home, 'dudes/notes.json'), '[]')
     roster('ann' => { 'home' => home('ann') })
-    expect(run_dudes).to include 'dudes/inbox.json'
-    expect(File.exist?(File.join(@home, 'dudes/inbox.json'))).to be true
+    expect(run_dudes).to include 'dudes/notes.json'
+    expect(File.exist?(File.join(@home, 'dudes/notes.json'))).to be true
   end
 
   it 'keeps a dude whose cwd reaches its home through a symlink' do
