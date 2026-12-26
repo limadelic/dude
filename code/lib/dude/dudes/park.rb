@@ -11,11 +11,14 @@ require_relative 'stop'
 module Dude
   module Dudes
     class Park < Stop
-      def initialize(name, session, parked = Parked.new, seat = Seat.new)
+      def initialize(
+        name, session, parked = Parked.new, seat = Seat.new, dead: false
+      )
         super(name, session)
         @name = name
         @parked = parked
         @seat = seat
+        @dead = dead
       end
 
       def call(&announce)
@@ -28,7 +31,13 @@ module Dude
       private
 
       def live
-        super || stopped
+        super || stopped || corpse
+      end
+
+      def corpse
+        return unless @dead
+
+        @corpse = gone
       end
 
       def stopped
@@ -36,6 +45,14 @@ module Dude
           row['state'] == 'stopped'
         end
         JobRow.find(stopped, @session, @name)
+      end
+
+      def gone
+        return unless @session
+
+        Loops::Agents.new.rows('--all').find do |row|
+          !row['pid'] && row['sessionId'] == @session
+        end
       end
 
       def job_path(row)
@@ -77,11 +94,15 @@ module Dude
       end
 
       def remove(row)
-        Claude.run('stop', row['id']) unless row['state'] == 'stopped'
+        Claude.run('stop', row['id']) unless halted?(row)
         move(row['id'])
         Claude.run('rm', row['id'])
         @seat.call(@name, @session, row)
         true
+      end
+
+      def halted?(row)
+        row['state'] == 'stopped' || row.equal?(@corpse)
       end
 
       def move(job)

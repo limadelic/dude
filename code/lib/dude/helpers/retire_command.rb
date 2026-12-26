@@ -46,7 +46,7 @@ module Dude
       end
 
       def park(name, id)
-        Dude::Dudes::Park.new(name, id).call
+        Dude::Dudes::Park.new(name, id, dead: true).call
       rescue Dude::Dudes::Claude::Failed => e
         mark(name, id) unless e.is_a?(Dude::Dudes::Claude::Busy)
         raise

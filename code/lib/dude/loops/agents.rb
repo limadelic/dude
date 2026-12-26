@@ -6,13 +6,18 @@ module Dude
   module Loops
     class Agents
       def rows(*flags)
+        all = parsed(*flags)
+        flags.include?('--all') ? all : all.select { |row| row['pid'] }
+      end
+
+      private
+
+      def parsed(*flags)
         out = capture(*flags)
         JSON.parse(out)
       rescue JSON::ParserError
         raise Dudes::Claude::Missing, line(out)
       end
-
-      private
 
       def capture(*flags)
         Open3.capture2('claude', 'agents', *flags, '--json').first

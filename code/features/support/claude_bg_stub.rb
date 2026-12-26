@@ -45,7 +45,7 @@ module ClaudeBgStub
       FileUtils.mkdir_p([job, dir])
       state = { name: name, sessionId: sid, cwd: cwd, state: 'working', respawnFlags: flags }
       File.write(File.join(job, 'state.json'), JSON.generate(state))
-      row = { id: id, name: name, state: 'idle', status: 'idle', sessionId: sid, cwd: cwd }
+      row = { id: id, name: name, state: 'idle', status: 'idle', pid: Process.pid, sessionId: sid, cwd: cwd }
       %w[live.json all.json].each do |file|
         path = File.join('#{@bin}', file)
         rows = JSON.parse(File.read(path)).reject { |job| job['id'] == id }

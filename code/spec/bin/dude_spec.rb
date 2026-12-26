@@ -86,7 +86,7 @@ describe 'bin/dude' do
     end
 
     def fake_claude
-      rows = line([{ name: name, id: 'abcd1234', state: 'running' }])
+      rows = line([{ name: name, id: 'abcd1234', state: 'running', pid: 4242 }])
       sender = [line(type: 'system', permissionMode: 'default')] + reply
       path = File.join(fake, 'claude')
       File.write(path, script(rows, sender))

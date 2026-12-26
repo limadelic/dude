@@ -117,7 +117,6 @@ module ClaudeStubHelpers
         sid = row['sessionId']
         job = sid && jobs.find { |j| j['sessionId'] == sid }
         row['name'] = job['name'] if job && job['name']
-        row['pid'] ||= 4242 if ARGV[1]
       end
       puts JSON.generate(rows)
     RB

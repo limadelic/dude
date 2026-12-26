@@ -1,6 +1,7 @@
 require_relative '../../../lib/dude/bin'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/unpark'
+require_relative '../../../lib/dude/dudes/park'
 require_relative '../../../lib/dude/dudes/transcript_file'
 require 'fileutils'
 
@@ -62,6 +63,22 @@ describe Dude::Dudes::Unpark do
       chdir: cwd
     ) { [out, err, status] }
     sut.call
+  end
+
+  context 'when a dead dude was parked with its flags' do
+    let(:flag) { '--dangerously-skip-permissions' }
+
+    before do
+      Dude::Dudes::Parked.new(path).save('robin', session, cwd, [flag], {})
+    end
+
+    it 'resumes the same session in its folder with its flags' do
+      mock(Open3).capture3(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        flag, chdir: cwd
+      ) { [out, err, status] }
+      sut.call
+    end
   end
 
   context 'when the saved flags hold the name and the settings' do
@@ -215,6 +232,50 @@ describe Dude::Dudes::Unpark do
         ) { [out, err, status] }
         sut.call
       end
+    end
+  end
+
+  context 'when a dead dude is removed for rm and then comes back' do
+    let(:skip) { '--dangerously-skip-permissions' }
+    let(:state) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
+    let(:dead) do
+      {
+        'name' => 'robin', 'sessionId' => session, 'id' => '1a2b3c4d',
+        'cwd' => cwd, 'status' => 'idle'
+      }
+    end
+    let(:seat) { Object.new }
+    let(:finder) { Object.new }
+    let(:none) { Object.new }
+    let(:keep) { Object.new }
+    let(:scratch) { Object.new }
+
+    before do
+      stub(Open3).capture2('claude', 'agents', '--json') { ['[]', '', status] }
+      stub(Open3).capture2('claude', 'agents', '--all', '--json') do
+        [JSON.generate([dead]), '', status]
+      end
+      stub(Dude::Job::Find).new('sessionId', session) { finder }
+      stub(finder).call { state }
+      stub(Dude::Job::Find).new('resumeSessionId', session) { none }
+      stub(none).call
+      flags = ['--name', 'robin', skip]
+      stub(JSON).load_file(state) { { 'respawnFlags' => flags } }
+      stub(Dude::Dudes::JobKeep).new(state) { keep }
+      stub(keep).snapshot { {} }
+      stub(Dude::Dudes::Scratch).new('1a2b3c4d') { scratch }
+      stub(scratch).park
+      stub(seat).call
+    end
+
+    it 'comes back with the same session, folder and flag, once' do
+      park = Dude::Dudes::Park.new('robin', session, parked, seat, dead: true)
+      park.call
+      mock(Open3).capture3(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        skip, chdir: cwd
+      ) { [out, err, status] }
+      sut.call
     end
   end
 

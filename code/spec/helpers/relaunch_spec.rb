@@ -17,7 +17,7 @@ describe Dude::Helpers::Relaunch do
     stub(Dir).home { '/fixture' }
     stub(status).success? { true }
     stub(Open3).capture2('claude', 'agents', '--json') do
-      [JSON.generate(live), status]
+      [JSON.generate(live.map { |row| row.merge('pid' => 4242) }), status]
     end
   end
 

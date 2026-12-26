@@ -27,7 +27,7 @@ module Dude
       end
 
       def roster_line(name, data, live)
-        return paint(name, live['sessionId']) if live && !data['removed']
+        return paint(name, pid_id(live)) if live && !data['removed']
         return paint(name, data['id']) if off?(name, data)
 
         paint(name, data['id'], '9')
@@ -42,6 +42,10 @@ module Dude
       end
 
       private
+
+      def pid_id(live)
+        live['pid'] ? live['sessionId'] : nil
+      end
 
       def off?(name, data)
         !data['removed'] && @parked.read.key?(name)

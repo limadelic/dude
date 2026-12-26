@@ -18,7 +18,7 @@ describe Dude::Dudes::Park do
     [
       {
         'name' => 'robin', 'sessionId' => session, 'id' => job,
-        'cwd' => cwd, 'state' => state, 'status' => state
+        'cwd' => cwd, 'state' => state, 'status' => state, 'pid' => 4242
       }
     ]
   end
@@ -264,7 +264,7 @@ describe Dude::Dudes::Park do
       [
         {
           'name' => 'robin', 'sessionId' => later, 'id' => job,
-          'cwd' => cwd, 'state' => 'idle', 'status' => 'idle'
+          'cwd' => cwd, 'state' => 'idle', 'status' => 'idle', 'pid' => 4242
         }
       ]
     end
@@ -351,6 +351,20 @@ describe Dude::Dudes::Park do
     end
   end
 
+  context 'when a dead job is done and has no pid' do
+    let(:sut) do
+      described_class.new('robin', session, parked, seat, dead: true)
+    end
+    let(:live) { [] }
+    let(:all) { [row.merge('state' => 'done')] }
+
+    it 'removes the job without a stop call' do
+      dont_allow(Open3).capture3(unset, 'claude', 'stop', job, chdir: '.')
+      expect(sut.call).to be(true)
+      expect(calls).to eq([[:rm]])
+    end
+  end
+
   context 'when the session is idle but not live' do
     let(:live) { [] }
     let(:all) { [row.merge('state' => 'idle')] }
@@ -398,8 +412,62 @@ describe Dude::Dudes::Park do
     end
   end
 
+  context 'when the dead session is removed for rm' do
+    let(:sut) do
+      described_class.new('robin', session, parked, seat, dead: true)
+    end
+    let(:live) { [] }
+    let(:other) do
+      { 'name' => 'robin', 'sessionId' => 'other', 'id' => '9z9z9z9z' }
+    end
+    let(:all) { [other, row.merge('state' => 'idle')] }
+    let(:none) { Object.new }
+
+    before do
+      stub(Dude::Job::Find).new('sessionId', 'other') { none }
+      stub(Dude::Job::Find).new('resumeSessionId', 'other') { none }
+      stub(none).call
+      stub(Dude::Dudes::Scratch).new('9z9z9z9z') { none }
+      stub(none).park
+      [job, other['id']].each do |id|
+        stub(Open3).capture3(unset, 'claude', 'stop', id, chdir: '.') do
+          calls << [:stop, id]
+          [out, err, status]
+        end
+        stub(Open3).capture3(unset, 'claude', 'rm', id, chdir: '.') do
+          calls << [:rm, id]
+          [out, err, status]
+        end
+      end
+    end
+
+    it 'removes the job of that session only, without a stop' do
+      expect(sut.call).to be(true)
+      expect(calls).to eq([[:rm, job]])
+      expect(parked.read).to eq(
+        'robin' => { 'id' => session, 'cwd' => cwd, 'job' => job }
+      )
+    end
+  end
+
+  context 'when the dead session is only for off' do
+    let(:live) { [] }
+    let(:all) { [row.merge('state' => 'idle')] }
+
+    it 'does nothing' do
+      dont_allow(Open3).capture3
+      expect(sut.call).to be_nil
+    end
+  end
+
   context 'when the live session has no job' do
-    let(:live) { [{ 'name' => 'robin', 'sessionId' => session, 'cwd' => cwd }] }
+    let(:live) do
+      [
+        {
+          'name' => 'robin', 'sessionId' => session, 'cwd' => cwd, 'pid' => 4242
+        }
+      ]
+    end
 
     it 'raises that it has no job and saves nothing' do
       dont_allow(Open3).capture3

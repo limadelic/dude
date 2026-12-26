@@ -3,6 +3,7 @@
     "id": "9a1e0c01",
     "name": "reef.kelp",
     "status": "idle",
+    "pid": 6201,
     "startedAt": 1796000000000,
     "cwd": "/reef"
   },
@@ -10,6 +11,7 @@
     "id": "8b3f1d02",
     "name": "dune.sage",
     "status": "idle",
+    "pid": 6202,
     "startedAt": 1796000000000,
     "cwd": "/dune"
   }

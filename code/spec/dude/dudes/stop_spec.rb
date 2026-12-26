@@ -9,7 +9,12 @@ describe Dude::Dudes::Stop do
   let(:job) { '1a2b3c4d' }
   let(:cwd) { '/fixture/dom/robin' }
   let(:live) do
-    [{ 'name' => 'robin', 'sessionId' => session, 'id' => job, 'cwd' => cwd }]
+    [
+      {
+        'name' => 'robin', 'sessionId' => session, 'id' => job,
+        'cwd' => cwd, 'pid' => 4242
+      }
+    ]
   end
   let(:unset) do
     {
@@ -70,7 +75,13 @@ describe Dude::Dudes::Stop do
   end
 
   context 'when the live session has no job' do
-    let(:live) { [{ 'name' => 'robin', 'sessionId' => session, 'cwd' => cwd }] }
+    let(:live) do
+      [
+        {
+          'name' => 'robin', 'sessionId' => session, 'cwd' => cwd, 'pid' => 4242
+        }
+      ]
+    end
 
     it 'raises that it has no job and runs nothing' do
       dont_allow(Open3).capture3

@@ -3,24 +3,28 @@
     "sessionId": "7f1a2b3c-0401-4000-8000-000000000401",
     "name": "lark",
     "status": "idle",
+    "pid": 6101,
     "cwd": "$HOME/fig/.claude/silos/lark"
   },
   {
     "sessionId": "7f1a2b3c-0402-4000-8000-000000000402",
     "name": "lark ⑂ sprig",
     "status": "idle",
+    "pid": 6102,
     "cwd": "$HOME/fig/.claude/silos/lark"
   },
   {
     "sessionId": "7f1a2b3c-0403-4000-8000-000000000403",
     "name": "moth",
     "status": "idle",
+    "pid": 6103,
     "cwd": "$HOME/fig"
   },
   {
     "sessionId": "7f1a2b3c-0500-4000-8000-000000000500",
     "name": "dude",
     "status": "idle",
+    "pid": 6104,
     "cwd": "$HOME/fig"
   }
 ]

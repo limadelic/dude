@@ -104,7 +104,9 @@ describe Dude::Helpers::RetireCommand do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Dudes::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
+        stub(Dude::Dudes::Park).new('otter', 'o1', dead: true) do
+          calls << [:park, 'o1'] && failing
+        end
         stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no job' }
       end
 
@@ -136,7 +138,9 @@ describe Dude::Helpers::RetireCommand do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Dudes::Park).new('otter', 'o1') { calls << [:park, 'o1'] && failing }
+        stub(Dude::Dudes::Park).new('otter', 'o1', dead: true) do
+          calls << [:park, 'o1'] && failing
+        end
         stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
         mock(writer).remove('silos', 'otter', 'o1') do
           calls << [:mark, 'otter']

@@ -125,3 +125,52 @@ Feature: On and off start and stop dudes
       | ls on        |
       | off ls       |
       | ls forks off |
+
+  @roster:diedon
+  Scenario: A dude whose session died with no process comes on
+    * > dude wren on
+      | on: wren |
+    * > dude ls
+      """
+      🎳 plum
+        ~finch
+        gull
+        heron
+        otter
+        tern
+        wren
+      🌳 elm
+        elm.fern
+        elm.reed
+      🌰 oak
+        jay
+        jay ⑂ mist
+        jay ⑂ wick
+      """
+
+  @roster:diedon
+  Scenario: A dude whose session ended shows as off
+    * > dude ls
+      """
+      🎳 plum
+        ~finch
+        gull
+        heron
+        otter
+        tern
+        wren
+      🌳 elm
+        elm.fern
+        elm.reed
+      🌰 oak
+        jay
+        jay ⑂ mist
+        jay ⑂ wick
+      """
+
+  @roster:diedon
+  Scenario: A message to a dude whose session ended says it is off
+    * > dude wren the rug ties the room
+      """
+      wren is off
+      """

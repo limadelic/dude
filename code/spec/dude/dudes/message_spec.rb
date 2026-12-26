@@ -39,7 +39,7 @@ describe Dude::Dudes::Message do
   end
 
   def row(state: 'running')
-    JSON.generate([{ name: 'wren', id: 'abcd1234', state: state }])
+    JSON.generate([{ name: 'wren', id: 'abcd1234', state: state, pid: 4242 }])
   end
 
   def job(flags)

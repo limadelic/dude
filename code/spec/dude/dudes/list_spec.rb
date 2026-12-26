@@ -761,8 +761,14 @@ describe Dude::Dudes::List do
     let(:dom_of) { { 'rec.one' => 'rec', 'rec ⑂ new' => 'rec' } }
     let(:live) do
       [
-        { 'name' => 'rec.one', 'sessionId' => 'sid-one', 'state' => 'idle' },
-        { 'name' => 'rec ⑂ new', 'sessionId' => 'sid-new', 'state' => 'busy' }
+        {
+          'name' => 'rec.one', 'sessionId' => 'sid-one', 'state' => 'idle',
+          'pid' => 4002
+        },
+        {
+          'name' => 'rec ⑂ new', 'sessionId' => 'sid-new', 'state' => 'busy',
+          'pid' => 4003
+        }
       ]
     end
 
@@ -1037,7 +1043,9 @@ describe Dude::Dudes::List do
     end
 
     context 'when the don is live with a session color' do
-      let(:live) { [{ 'name' => 'beta', 'sessionId' => 'sid-beta' }] }
+      let(:live) do
+        [{ 'name' => 'beta', 'sessionId' => 'sid-beta', 'pid' => 4001 }]
+      end
       let(:job_list) { [{ color: 'red', sessionId: 'sid-beta' }] }
 
       it 'prints the don with its background and no strikethrough' do

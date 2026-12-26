@@ -29,7 +29,10 @@ describe Dude::Dudes::Wake do
   let(:job) { '1a2b3c4d' }
   let(:cwd) { '/fixture/dom/robin' }
   let(:row) do
-    { 'name' => 'robin', 'sessionId' => session, 'id' => job, 'cwd' => cwd }
+    {
+      'name' => 'robin', 'sessionId' => session, 'id' => job,
+      'cwd' => cwd, 'pid' => 4242
+    }
   end
   let(:live) { [] }
   let(:all) { [] }
@@ -168,6 +171,15 @@ describe Dude::Dudes::Wake do
       dont_allow(Open3).capture3
       expect { sut.call }
         .to raise_error(Dude::Dudes::Claude::Failed, "no folder #{cwd}")
+    end
+  end
+
+  context 'when a dead dude has respawnFlags' do
+    let(:all) { [row.except('pid')] }
+
+    it 'respawns the job once' do
+      mock(Dude::Dudes::Claude).start('respawn', job, chdir: cwd)
+      expect(sut.call).to eq(job)
     end
   end
 

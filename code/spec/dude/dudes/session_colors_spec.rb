@@ -142,6 +142,24 @@ describe Dude::Dudes::SessionColors do
       end
     end
 
+    context 'when the dude is done with a color and no pid' do
+      let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
+      let(:live) { { 'sessionId' => 'sid-1', 'state' => 'done' } }
+
+      it 'prints its name plain' do
+        expect(sut.roster_line(name, data, live)).to eq(plain)
+      end
+    end
+
+    context 'when the dude is stopped with a color and no pid' do
+      let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
+      let(:live) { { 'sessionId' => 'sid-1', 'state' => 'stopped' } }
+
+      it 'prints its name plain' do
+        expect(sut.roster_line(name, data, live)).to eq(plain)
+      end
+    end
+
     context 'when the dude is off' do
       let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
 
