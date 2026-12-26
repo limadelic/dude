@@ -69,9 +69,13 @@ describe Dude::Helpers::Power::SwitchCommand do
   end
 
   describe '#off' do
+    let(:caller_id) { 'g1' }
+
     before do
       stub(Dude::Dudes::Sleep::Park).new('otter', 's1') { parked }
+      stub(Dude::Dudes::Sleep::Park).new('gull', 'g1') { gull_parked }
       stub(parked).live? { stopped }
+      stub(gull_parked).live? { stopped }
     end
 
     context 'when the dude is live' do
@@ -93,15 +97,12 @@ describe Dude::Helpers::Power::SwitchCommand do
 
     context 'when the dude of the caller is in the set' do
       let(:dudes) { [otter, gull] }
-      let(:caller_id) { 'g1' }
 
       before do
-        stub(Dude::Dudes::Sleep::Park).new('gull', 'g1') { gull_parked }
-        stub(gull_parked).live? { stopped }
         mock(parked).call { |&block| block.call }.ordered
-        mock(sut).puts('off: otter').ordered
+        mock($stdout).puts('off: otter').ordered
         mock(gull_parked).call { |&block| block.call }.ordered
-        mock(sut).puts('off: gull').ordered
+        mock($stdout).puts('off: gull').ordered
         mock($stdout).flush.ordered
       end
 
@@ -110,28 +111,20 @@ describe Dude::Helpers::Power::SwitchCommand do
 
     context 'when the caller is off already' do
       let(:dudes) { [gull] }
-      let(:caller_id) { 'g1' }
+      let(:stopped) { nil }
       let(:text) { "gull is off already\n" }
 
-      before do
-        stub(Dude::Dudes::Sleep::Park).new('gull', 'g1') { gull_parked }
-        stub(gull_parked).live? { nil }
-        dont_allow(gull_parked).call
-      end
+      before { dont_allow(gull_parked).call }
 
       it('says it is off already, as for any other dude') { run_off.to said }
     end
 
     context 'when the caller has no job' do
       let(:dudes) { [gull] }
-      let(:caller_id) { 'g1' }
       let(:text) { "failed: gull: no job\n" }
+      let(:gull_parked) { failing }
 
-      before do
-        stub(Dude::Dudes::Sleep::Park).new('gull', 'g1') { failing }
-        stub(failing).live? { true }
-        stub(failing).call { raise oops, 'no job' }
-      end
+      before { stub(failing).call { raise oops, 'no job' } }
 
       it('prints only the failure and exits 1') { run_off.to exit_with }
     end
@@ -139,10 +132,9 @@ describe Dude::Helpers::Power::SwitchCommand do
     context 'when the stop of one dude fails' do
       let(:dudes) { [gull, otter] }
       let(:text) { "failed: gull: no room\noff: otter\n" }
+      let(:gull_parked) { failing }
 
       before do
-        stub(Dude::Dudes::Sleep::Park).new('gull', 'g1') { failing }
-        stub(failing).live? { true }
         mock(failing).call { raise oops, 'no room' }.ordered
         mock(parked).call { |&block| block.call }.ordered
       end
