@@ -11,7 +11,12 @@ describe Dude::Helpers::Power::RetireCommand do
   let(:retirement) { Object.new }
   let(:park) { Object.new }
   let(:writer) { Object.new }
-  let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', 'o1', 'plum')] }
+  let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'plum') }
+  let(:dudes) { [otter] }
+  let(:gull) { Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum') }
+  let(:gull_park) { Object.new }
+  let(:fork) { 'heron ⑂ dew' }
+  let(:both) { "failed: otter: no room\nremoved: gull\n" }
 
   def remove
     sut.remove
@@ -36,37 +41,56 @@ describe Dude::Helpers::Power::RetireCommand do
   end
 
   describe '#remove' do
-    it 'parks the dude, then marks it, then prints it' do
-      mock(park).call.ordered
-      mock(writer).remove('silos', 'otter', 'o1').ordered
-      expect { remove }.to output("removed: otter\n").to_stdout
+    context 'when the dude is parked and marked' do
+      before do
+        mock(park).call.ordered
+        mock(writer).remove('silos', 'otter', 'o1').ordered
+      end
+
+      it 'parks the dude, then marks it, then prints it' do
+        expect { remove }.to output("removed: otter\n").to_stdout
+      end
     end
 
-    it 'parks the dude dead' do
-      mock(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
-      expect { remove }.to output("removed: otter\n").to_stdout
+    context 'when the dude is parked dead' do
+      before do
+        mock(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
+      end
+
+      it 'parks the dude dead' do
+        expect { remove }.to output("removed: otter\n").to_stdout
+      end
     end
 
-    it 'marks the dude in the silos group by its own id' do
-      mock(writer).remove('silos', 'otter', 'o1')
-      expect { remove }.to output("removed: otter\n").to_stdout
+    context 'when the dude is marked in the silos group' do
+      before { mock(writer).remove('silos', 'otter', 'o1') }
+
+      it 'marks the dude by its own id and prints it' do
+        expect { remove }.to output("removed: otter\n").to_stdout
+      end
     end
 
     context 'when the park finds no live row' do
-      before { stub(park).call { nil } }
+      before do
+        stub(park).call { nil }
+        mock(writer).remove('silos', 'otter', 'o1')
+      end
 
       it 'marks the dude and prints it' do
-        mock(writer).remove('silos', 'otter', 'o1')
         expect { remove }.to output("removed: otter\n").to_stdout
       end
     end
 
     context 'when the fork has no id' do
-      let(:dudes) { [Dude::Helpers::MoveTarget.new('otter ⑂ kit', nil, 'plum')] }
+      let(:kit) { 'otter ⑂ kit' }
+      let(:dudes) { [Dude::Helpers::MoveTarget.new(kit, nil, 'plum')] }
+
+      before do
+        mock(Dude::Dudes::Sleep::Park).new(kit, nil, dead: true) { park }
+        mock(writer).remove('silos', kit, nil)
+      end
 
       it 'marks the fork removed and prints it' do
-        mock(Dude::Dudes::Sleep::Park).new('otter ⑂ kit', nil, dead: true) { park }
-        mock(writer).remove('silos', 'otter ⑂ kit', nil)
         expect { remove }.to output("removed: otter ⑂ kit\n").to_stdout
       end
     end
@@ -74,40 +98,50 @@ describe Dude::Helpers::Power::RetireCommand do
     context 'when the set is empty' do
       let(:dudes) { [] }
 
+      before { dont_allow(writer).remove }
+
       it 'prints nothing' do
-        dont_allow(writer).remove
         expect { remove }.not_to output.to_stdout
       end
     end
 
     context 'when the dude has a live fork' do
+      before do
+        stub(registry).roster { { fork => { 'id' => 'd1' } } }
+        dont_allow(Dude::Dudes::Sleep::Park).new(fork, anything, anything)
+        dont_allow(writer).remove('silos', fork, anything)
+      end
+
       it 'parks and marks only the named dude' do
-        stub(registry).roster { { 'heron ⑂ dew' => { 'id' => 'd1' } } }
-        dont_allow(Dude::Dudes::Sleep::Park).new('heron ⑂ dew', anything, anything)
-        dont_allow(writer).remove('silos', 'heron ⑂ dew', anything)
         expect { remove }.to output("removed: otter\n").to_stdout
       end
     end
 
     context 'when the park of the dude fails' do
-      let(:gull) { Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum') }
-      let(:gull_park) { Object.new }
-      let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', 'o1', 'plum'), gull] }
+      let(:dudes) { [otter, gull] }
 
       before do
         stub(park).call { raise Dude::Dudes::Claude::Failed, 'no room' }
-        stub(Dude::Dudes::Sleep::Park).new('gull', 'g1', dead: true) { gull_park }
+        stub(Dude::Dudes::Sleep::Park).new('gull', 'g1', dead: true) do
+          gull_park
+        end
         stub(gull_park).call
       end
 
-      it 'marks the failed dude' do
-        mock(writer).remove('silos', 'otter', 'o1')
-        exit_status
+      context 'when it marks the failed dude' do
+        before { mock(writer).remove('silos', 'otter', 'o1') }
+
+        it 'marks the failed dude' do
+          exit_status
+        end
       end
 
-      it 'prints the failure and gives the next dude its turn' do
-        mock(writer).remove('silos', 'gull', 'g1')
-        expect { exit_status }.to output("failed: otter: no room\nremoved: gull\n").to_stdout
+      context 'when it gives the next dude its turn' do
+        before { mock(writer).remove('silos', 'gull', 'g1') }
+
+        it 'prints the failure, then the next dude' do
+          expect { exit_status }.to output(both).to_stdout
+        end
       end
 
       it 'exits 1 at the end' do
@@ -116,10 +150,12 @@ describe Dude::Helpers::Power::RetireCommand do
     end
 
     context 'when the park of the dude is busy' do
-      before { stub(park).call { raise Dude::Dudes::Claude::Busy, 'busy' } }
+      before do
+        stub(park).call { raise Dude::Dudes::Claude::Busy, 'busy' }
+        dont_allow(writer).remove
+      end
 
       it 'does not mark the dude' do
-        dont_allow(writer).remove
         exit_status
       end
 
@@ -139,18 +175,24 @@ describe Dude::Helpers::Power::RetireCommand do
         stub(Dude::Dom::Retirement).new('plum', registry) { retirement }
       end
 
-      it 'marks the dom before the dudes' do
-        mock(retirement).remove.ordered
-        mock(park).call.ordered
-        mock(writer).remove('silos', 'otter', 'o1').ordered
-        expect { remove }.to output("removed: otter\n").to_stdout
+      context 'when the dom has dudes' do
+        before do
+          mock(retirement).remove.ordered
+          mock(park).call.ordered
+          mock(writer).remove('silos', 'otter', 'o1').ordered
+        end
+
+        it 'marks the dom before the dudes' do
+          expect { remove }.to output("removed: otter\n").to_stdout
+        end
       end
 
       context 'when the dom has no dudes' do
         let(:dudes) { [] }
 
+        before { mock(retirement).remove }
+
         it 'marks the dom only' do
-          mock(retirement).remove
           expect { remove }.not_to output.to_stdout
         end
       end
@@ -159,9 +201,12 @@ describe Dude::Helpers::Power::RetireCommand do
     context 'when the words name a dude and no dom' do
       let(:words) { %w[otter rm] }
 
-      it 'removes the dude and leaves the dom row as it is' do
+      before do
         dont_allow(Dude::Dom::Retirement).new
         mock(writer).remove('silos', 'otter', 'o1')
+      end
+
+      it 'removes the dude and leaves the dom row as it is' do
         expect { remove }.to output("removed: otter\n").to_stdout
       end
     end
@@ -169,9 +214,12 @@ describe Dude::Helpers::Power::RetireCommand do
     context 'when the dom comes with another filter' do
       let(:words) { %w[dom plum forks rm] }
 
-      it 'removes the dude and leaves the dom row as it is' do
+      before do
         dont_allow(Dude::Dom::Retirement).new
         mock(writer).remove('silos', 'otter', 'o1')
+      end
+
+      it 'removes the dude and leaves the dom row as it is' do
         expect { remove }.to output("removed: otter\n").to_stdout
       end
     end
@@ -179,9 +227,12 @@ describe Dude::Helpers::Power::RetireCommand do
     context 'when the dom is taken out by a minus' do
       let(:words) { %w[-dom plum rm] }
 
-      it 'removes the dude and leaves the dom row as it is' do
+      before do
         dont_allow(Dude::Dom::Retirement).new
         mock(writer).remove('silos', 'otter', 'o1')
+      end
+
+      it 'removes the dude and leaves the dom row as it is' do
         expect { remove }.to output("removed: otter\n").to_stdout
       end
     end
@@ -189,11 +240,13 @@ describe Dude::Helpers::Power::RetireCommand do
     context 'when Targets refuses the set' do
       let(:words) { %w[dom gecko rm] }
 
-      before { stub(targets).call { raise Dude::Refusal, 'unknown dom: gecko' } }
-
-      it 'marks nothing and goes up' do
+      before do
+        stub(targets).call { raise Dude::Refusal, 'unknown dom: gecko' }
         dont_allow(writer).remove
         dont_allow(Dude::Dom::Retirement).new
+      end
+
+      it 'marks nothing and goes up' do
         expect { sut.remove }.to raise_error(SystemExit)
       end
     end
