@@ -47,6 +47,8 @@ module Dude
 
       def change(path, file)
         text = File.read(path, encoding: 'UTF-8')
+        return puts("left: #{path}") unless text.valid_encoding?
+
         changed = text.sub(FIRST[file]) { first_line(file, $~) }
         File.write(path, changed) unless changed == text
       end

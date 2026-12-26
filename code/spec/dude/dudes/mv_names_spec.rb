@@ -79,6 +79,16 @@ describe Dude::Dudes::MvNames do
     File.chmod(0o644, path)
   end
 
+  it 'keeps a file that is not UTF-8 and changes the other' do
+    path = File.join(home, 'CLAUDE.md')
+    bytes = "You are otter.\n\xE9\n".b
+    File.binwrite(path, bytes)
+    write('CLAUDE.local.md', "# otter\n")
+    expect { mv }.to output("left: #{path}\n").to_stdout
+    expect(File.binread(path)).to eq(bytes)
+    expect(read('CLAUDE.local.md')).to eq("# wren\n")
+  end
+
   it 'reads and writes UTF-8 whatever the default encoding' do
     was = Encoding.default_external
     write('CLAUDE.md', "You are otter.\n")
