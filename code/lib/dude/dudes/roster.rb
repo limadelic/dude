@@ -18,7 +18,7 @@ module Dude
 
       def remove(group, name, id = nil)
         write(group, [name]) do |data|
-          data[group][name] ||= Parentage.row(name, id)
+          data[group][name] ||= Parentage.row(name, id, data[group])
           data[group][name]['removed'] = true
         end
       end

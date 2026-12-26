@@ -4,11 +4,13 @@ module Dude
       MARK = ' ⑂ '
       LOCAL_WORDS = { 'idol' => 'role', 'core' => 'role', 'solo' => 'gig' }
 
-      def self.row(name, id)
+      def self.row(name, id, rows = {})
         parent, fork = name.split(MARK, 2)
         return { 'id' => id, 'type' => 'solo' } unless fork
 
-        { 'id' => id, 'parent' => parent, 'fork' => fork }
+        row = { 'id' => id, 'parent' => parent, 'fork' => fork }
+        dom = rows.dig(parent, 'dom')
+        dom ? row.merge('dom' => dom) : row
       end
 
       def initialize(roster)

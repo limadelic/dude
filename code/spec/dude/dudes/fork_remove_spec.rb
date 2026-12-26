@@ -57,6 +57,72 @@ describe Dude::Dudes::Roster do
     end
   end
 
+  def dom_roster(dir, silos)
+    path = File.join(dir, 'roster.json')
+    doms = { 'plum' => {} }
+    File.write(path, JSON.generate('silos' => silos, 'doms' => doms))
+    path
+  end
+
+  it 'gives a removed fork with no row the dom of its parent' do
+    Dir.mktmpdir('forkrow') do |dir|
+      oak = { 'oak' => { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' } }
+      path = dom_roster(dir, oak)
+      described_class.new(path).remove('silos', 'oak ⑂ fig', 'f1')
+      row = JSON.load_file(path).dig('silos', 'oak ⑂ fig')
+      expect(row).to eq(
+        'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig', 'dom' => 'plum',
+        'removed' => true
+      )
+    end
+  end
+
+  it 'shows a removed fork with no row under its dom in dom forks' do
+    Dir.mktmpdir('forkrow') do |dir|
+      oak = { 'oak' => { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' } }
+      path = dom_roster(dir, oak)
+      described_class.new(path).remove('silos', 'oak ⑂ fig', 'f1')
+      out = lists(path, struck: true).call(nil, forks: true, dom: 'plum')
+      expect(out).to include('oak ⑂ fig')
+      expect(out).not_to include('no dom')
+    end
+  end
+
+  it 'lists a dude whose dom is unknown under no dom, with the others' do
+    Dir.mktmpdir('forkrow') do |dir|
+      silos = {
+        'finch' => { 'id' => 'f1', 'type' => 'solo', 'dom' => 'ghost' },
+        'otter' => { 'id' => 'o1', 'type' => 'solo', 'dom' => 'plum' }
+      }
+      path = dom_roster(dir, silos)
+      out = lists(path).call.gsub(/\e\[\d+m/, '')
+      expect(out).to eq("plum\n  otter\n❔ no dom\n  finch")
+    end
+  end
+
+  it 'restores a removed fork with no row as a fork row' do
+    Dir.mktmpdir('forkrow') do |dir|
+      path = removed_fork(dir)
+      described_class.new(path).restore('silos', 'oak ⑂ fig')
+      row = JSON.load_file(path).dig('silos', 'oak ⑂ fig')
+      expect(row).to eq('id' => 'f1', 'parent' => 'oak', 'fork' => 'fig')
+      out = lists(path, struck: true).call(nil, forks: true)
+      expect(out).to include('oak ⑂ fig')
+    end
+  end
+
+  it 'renames a removed fork with no row along with its parent' do
+    Dir.mktmpdir('forkrow') do |dir|
+      path = removed_fork(dir)
+      registry = Dude::Transcript::DudeRegistry.new(path)
+      registry.load
+      stub(Dude::Loops::Agents).new { agents }
+      oak = Struct.new(:name, :id, :dom).new('oak', 'o1', nil)
+      names = Dude::Dudes::Rename.new([oak], 'elm', registry).send(:names)
+      expect(names).to eq('oak' => 'elm', 'oak ⑂ fig' => 'elm ⑂ fig')
+    end
+  end
+
   it 'writes a solo row for a removed name with no fork' do
     Dir.mktmpdir('forkrow') do |dir|
       path = File.join(dir, 'roster.json')

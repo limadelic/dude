@@ -70,8 +70,8 @@ module Dude
         @colors = SessionColors.new(@jobs.call)
         doms = @store.load
         rows = @agents.rows('--all')
-        assignment = Dom::Assignment.new(doms)
-        [doms, rows, unlisted(rows, kept, assignment)]
+        @known = [*doms.map { |dom| dom['name'] }, *@registry.all_doms.keys]
+        [doms, rows, unlisted(rows, kept, Dom::Assignment.new(doms))]
       end
 
       def unlisted(rows, kept, assignment)
@@ -112,8 +112,10 @@ module Dude
 
       def listed(rows, kept)
         roster_kept = @struck ? kept : kept.with(predicates.of_live(rows))
-        shown.select { |name, data| roster_kept.call(name, data['dom']) }
+        shown.select { |name, data| roster_kept.call(name, known(data['dom'])) }
       end
+
+      def known(dom) = (dom if @known.include?(dom))
 
       def shown = @struck ? @registry.known_rows : @registry.plain_roster
 
