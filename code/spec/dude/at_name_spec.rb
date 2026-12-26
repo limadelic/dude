@@ -8,7 +8,7 @@ describe Dude::AtName do
   %w[rm off ls yolo].each do |word|
     it "refuses the bare command word #{word} before any claude call" do
       dont_allow(Dude::Dudes::Claude).run(anything, anything)
-      expect_abort("failed: #{word} is a command, use @#{word}\n") do
+      expect_refusal("failed: #{word} is a command, use @#{word}\n") do
         described_class.new(['new', word], %w[yolo]).special
       end
     end

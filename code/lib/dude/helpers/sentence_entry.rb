@@ -1,4 +1,5 @@
 require_relative '../sentence'
+require_relative '../refusal'
 require_relative '../section_name'
 require_relative '../switch_name'
 require_relative 'sentence_command'
@@ -31,7 +32,7 @@ module Dude
 
       def check_named(args, registry)
         name = unnamed(args, registry)
-        abort "no dude named #{name}" if name
+        raise Refusal, "no dude named #{name}" if name
       end
 
       def unnamed(args, registry)

@@ -25,16 +25,15 @@ module Dude
         abort e.message
       end
 
+      def words = Dude::DefaultName.words(@sentence, @words)
+
       private
 
       def bare = @bare ||= BareCommand.new(@sentence)
 
       def unknown? = !Commands::COMMANDS.key?(@sentence.command)
 
-      def run
-        words = Dude::DefaultName.words(@sentence, @words)
-        Commands::COMMANDS[@sentence.command].new(words, @registry).call
-      end
+      def run = Commands::COMMANDS[@sentence.command].new(words, @registry).call
 
       def ls_switch?
         %w[on off].include?(@sentence.command) &&

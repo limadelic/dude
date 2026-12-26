@@ -62,6 +62,8 @@ describe Dude::Helpers::OffCommand do
     context 'when off has no filter' do
       let(:words) { %w[off] }
 
+      before { stub(switch).off { raise Dude::Refusal, 'failed: off needs a name' } }
+
       it_behaves_like 'the name needed', 'off'
     end
 

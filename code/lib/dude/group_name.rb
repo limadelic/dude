@@ -1,5 +1,6 @@
 require_relative 'command_shapes'
 require_relative 'sentence'
+require_relative 'refusal'
 
 module Dude
   class GroupName
@@ -28,7 +29,7 @@ module Dude
       return found.first if found.one?
 
       message = "more than one dude named #{word}: #{found.join(', ')}"
-      abort(found.empty? ? "no dude named #{word}" : message)
+      raise Refusal, (found.empty? ? "no dude named #{word}" : message)
     end
   end
 end

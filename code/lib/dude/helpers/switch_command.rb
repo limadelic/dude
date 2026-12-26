@@ -18,23 +18,32 @@ module Dude
       end
 
       def off
-        refuse_everybody(@sentence.terms)
         run { |dude| stop(dude) }
       end
 
       def on
-        refuse_everybody(@sentence.terms)
-
-        targets = Targets.new(@words, @registry).call
         results = Relaunch.new(targets.map { |dude| launch(dude) }).call
         results.each { |result| puts line(result) }
         exit 1 if results.any? { |_name, status, _value| status == :failed }
       end
 
+      def targets(takeover: true)
+        check
+        return Targets.new(@words, @registry).call if takeover
+
+        Targets.new(@words, @registry, takeover: false).call
+      end
+
       private
 
+      def check
+        refuse_everybody(@sentence.terms)
+        empty = @sentence.terms.empty?
+        needs_name('off') if empty && @sentence.command == 'off'
+      end
+
       def run
-        results = Targets.new(@words, @registry).call.map do |dude|
+        results = targets.map do |dude|
           Attempt.call(dude.name) { yield dude }
         end
         exit 1 if results.include?(false)

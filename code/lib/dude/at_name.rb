@@ -1,4 +1,5 @@
 require_relative 'name'
+require_relative 'refusal'
 require_relative 'sentence'
 require_relative 'commands'
 require_relative 'filters'
@@ -94,7 +95,7 @@ module Dude
       return name_of(word) if at_word?(word)
       return word unless refused.include?(word)
 
-      abort "failed: #{word} is a command, use @#{word}"
+      raise Refusal, "failed: #{word} is a command, use @#{word}"
     end
 
     GRAMMAR = %w[solo fork dom color]

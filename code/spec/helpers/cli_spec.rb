@@ -218,13 +218,9 @@ describe Dude::Helpers::Cli do
     end
 
     it 'names the word that is no dude' do
-      expect do
-        expect { described_class.start(%w[ls bogus]) }.to(
-          raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        )
-      end.to output("no dude named bogus\n").to_stderr
+      expect_refusal("no dude named bogus\n") do
+        described_class.start(%w[ls bogus])
+      end
     end
   end
 

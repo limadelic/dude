@@ -1,4 +1,5 @@
 require_relative 'sentence'
+require_relative 'refusal'
 
 module Dude
   class LeadingName
@@ -84,7 +85,7 @@ module Dude
       return if found.empty?
       return [found.first.split, 1] if found.one?
 
-      abort "more than one dude named #{word}: #{found.join(', ')}"
+      raise Refusal, "more than one dude named #{word}: #{found.join(', ')}"
     end
 
     def single?(words)
