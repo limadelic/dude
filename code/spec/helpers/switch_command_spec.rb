@@ -17,6 +17,7 @@ describe Dude::Helpers::SwitchCommand do
   let(:stopped) { "stopped\n" }
   let(:woken) { 'job1' }
   let(:revived) { {} }
+  let(:failed) { {} }
   let(:calls) { [] }
 
   before do
@@ -40,6 +41,7 @@ describe Dude::Helpers::SwitchCommand do
       revival
     end
     stub(revival).call { revived }
+    stub(revival).failed { failed }
   end
 
   context 'when the set is everybody' do
@@ -163,6 +165,18 @@ describe Dude::Helpers::SwitchCommand do
       it 'says it is on already and waits for nothing' do
         expect { sut.on }.to output("otter is on already\n").to_stdout
         expect(calls).to eq([[:wake, 's1', '/fixture/plum'], [:revive, {}]])
+      end
+    end
+
+    context 'when the job of the dude has no state' do
+      let(:failed) { { 'otter' => 'no state for job job1' } }
+
+      it 'prints only the failure line and exits 1' do
+        expect do
+          expect { sut.on }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("failed: no state for job job1\n").to_stdout
       end
     end
 

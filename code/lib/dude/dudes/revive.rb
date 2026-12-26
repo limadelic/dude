@@ -1,4 +1,5 @@
 require_relative '../loops/agents'
+require_relative 'claude'
 require_relative 'parked'
 require_relative 'restore'
 
@@ -19,13 +20,15 @@ module Dude
         @sleeper = sleeper
       end
 
+      def failed = @failed ||= {}
+
       def call
         return {} if @launches.empty?
 
         waiting = poll(@launches, @clock.call + LIMIT)
         gone = @launches.keys - waiting.keys
         gone.each { |name| revive(name, @launches[name]) }
-        waiting.to_h { |name, job| [name, state(job)] }
+        waiting.except(*failed.keys).to_h { |name, job| [name, state(job)] }
       end
 
       private
@@ -45,6 +48,8 @@ module Dude
 
       def revive(name, job)
         Restore.new(name, job, @parked).call
+      rescue Claude::Failed => e
+        failed[name] = e.message
       end
 
       def state(job)

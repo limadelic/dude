@@ -18,6 +18,7 @@ describe Dude::Dudes::Revive do
   let(:sleeper) { ->(step) { now[0] += step } }
   let(:looks) { [] }
   let(:live_look) { 3 }
+  let(:live_ids) { [job] }
   let(:all_rows) { [{ 'id' => job, 'state' => 'idle' }] }
   let(:rows) { {} }
 
@@ -28,7 +29,9 @@ describe Dude::Dudes::Revive do
       next all_rows if flags.any?
 
       looks << true
-      looks.size >= live_look ? [{ 'id' => job, 'pid' => 4242 }] : []
+      next [] if looks.size < live_look
+
+      live_ids.map { |id| { 'id' => id, 'pid' => 4242 } }
     end
   end
 
@@ -74,6 +77,32 @@ describe Dude::Dudes::Revive do
       mock(scratch).restore(job)
       mock(parked).forget('robin')
       expect(sut.call).to eq({})
+    end
+  end
+
+  context 'when the job of the parked row has no state file' do
+    let(:rows) { { 'robin' => { 'id' => job, 'color' => 'green' } } }
+
+    before { stub(Dir).home { '/fixture' } }
+
+    it 'fails with the no state line and keeps the parked row' do
+      dont_allow(parked).forget
+      expect(sut.call).to eq({})
+      expect(sut.failed).to eq({ 'robin' => "no state for job #{job}" })
+    end
+  end
+
+  context 'when two dudes are launched and only one has no state file' do
+    let(:live_look) { 1 }
+    let(:live_ids) { [job, '5e6f7a8b'] }
+    let(:launches) { { 'robin' => job, 'wren' => '5e6f7a8b' } }
+    let(:rows) { { 'robin' => { 'id' => job, 'color' => 'green' } } }
+
+    before { stub(Dir).home { '/fixture' } }
+
+    it 'fails the dude with no state and leaves the other one on' do
+      expect(sut.call).to eq({})
+      expect(sut.failed).to eq({ 'robin' => "no state for job #{job}" })
     end
   end
 

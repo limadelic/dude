@@ -44,7 +44,7 @@ module Dude
       def session(job)
         JSON.load_file(state(job))['sessionId']
       rescue Errno::ENOENT
-        raise Failed, "no state for job #{job}"
+        raise Failed, Claude.no_state(job)
       end
 
       def state(job) = File.join(Dir.home, '.claude', 'jobs', job, 'state.json')

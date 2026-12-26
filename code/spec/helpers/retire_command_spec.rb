@@ -276,6 +276,7 @@ describe Dude::Helpers::RetireCommand do
         stub(wake).call { 'j1' }
         stub(Dude::Dudes::Revive).new { |launches| calls << [:revive, launches] && revival }
         stub(revival).call { {} }
+        stub(revival).failed { {} }
       end
 
       it 'prints it back and exits 0' do
@@ -291,6 +292,7 @@ describe Dude::Helpers::RetireCommand do
         stub(wake).call { 'j1' }
         stub(Dude::Dudes::Revive).new { |launches| calls << [:revive, launches] && revival }
         stub(revival).call { { 'otter' => 'no job' } }
+        stub(revival).failed { {} }
       end
 
       it 'names the dude as failed, keeps its row and exits 1' do

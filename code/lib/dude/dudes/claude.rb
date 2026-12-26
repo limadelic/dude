@@ -27,6 +27,8 @@ module Dude
 
       def self.refused?(error) = error.message.include?('not trusted')
 
+      def self.no_state(job) = "no state for job #{job}"
+
       def self.result(out, status)
         out.force_encoding(Encoding::UTF_8)
         status.success? ? out : raise(Failed, last_line(out))

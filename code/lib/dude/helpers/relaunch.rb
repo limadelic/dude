@@ -11,8 +11,9 @@ module Dude
 
       def call
         starts = @targets.map { |name, id, folder| start(name, id, folder) }
-        waits = Dude::Dudes::Revive.new(launches(starts)).call
-        starts.map { |start| settle(start, waits) }
+        revive = Dude::Dudes::Revive.new(launches(starts))
+        waits = revive.call
+        starts.map { |start| settle(start, waits, revive.failed) }
       end
 
       private
@@ -31,7 +32,8 @@ module Dude
         found.to_h { |name, _status, job| [name, job] }
       end
 
-      def settle((name, status, value), waits)
+      def settle((name, status, value), waits, failed)
+        return [name, :failed, failed[name]] if failed.key?(name)
         return [name, status, value] unless waits.key?(name)
 
         limit = Dude::Dudes::Revive::LIMIT
