@@ -62,13 +62,15 @@ describe Dude::Helpers::Power::Relaunch do
       stub(revive).failed { { 'robin' => "no state for job #{job}" } }
     end
 
+    let(:settled) do
+      [
+        ['robin', :failed, "no state for job #{job}"],
+        ['wren', :launched, 'job2']
+      ]
+    end
+
     it 'settles the failed dude with its line and the other as launched' do
-      expect(sut.call).to eq(
-        [
-          ['robin', :failed, "no state for job #{job}"],
-          ['wren', :launched, 'job2']
-        ]
-      )
+      expect(sut.call).to eq settled
     end
   end
 
