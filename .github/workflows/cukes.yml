@@ -129,12 +129,12 @@ jobs:
 
       - id: cukes
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/cukes@08d7a33af4d2834fcd2515bdfcb9ad843099dc32
+        uses: limadelic/badge/cukes@18350de64fcfa5d4af419e3e4fccb673468692e9
         with:
           json: code/reports/cucumber.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@08d7a33af4d2834fcd2515bdfcb9ad843099dc32
+        uses: limadelic/badge/make@18350de64fcfa5d4af419e3e4fccb673468692e9
         with:
           label: cukes
           message: ${{ steps.cukes.outputs.message }}
@@ -194,6 +194,6 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@08d7a33af4d2834fcd2515bdfcb9ad843099dc32
+    uses: limadelic/badge/.github/workflows/badge.yml@18350de64fcfa5d4af419e3e4fccb673468692e9
     with:
       labels: cukes=report.html
