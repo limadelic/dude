@@ -14,6 +14,7 @@ require_relative '../../lib/dude/helpers/message_command'
 require_relative '../../lib/dude/helpers/role_command'
 require_relative '../../lib/dude/helpers/gig_command'
 require_relative '../../lib/dude/helpers/section_command'
+require_relative '../../lib/dude/helpers/minion_sentence'
 require_relative 'usage_examples'
 
 ROUTES = {
@@ -31,6 +32,7 @@ ROUTES = {
   'role' => Dude::Helpers::RoleCommand,
   'gig' => Dude::Helpers::GigCommand,
   'cat' => Dude::Helpers::CatCommand,
+  'minion' => Dude::Helpers::MinionSentence,
   'riley' => Dude::Helpers::SectionCommand,
   'todo' => Dude::Helpers::SectionCommand,
   'todos' => Dude::Helpers::SectionCommand,

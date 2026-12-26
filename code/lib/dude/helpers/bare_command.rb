@@ -12,6 +12,7 @@ module Dude
   module Helpers
     class BareCommand
       SENT = %w[ask tell reply].freeze
+      NO_NAME = %w[pub sub unpub abided]
       SECTIONS = Local::Body::HEADINGS.keys.freeze
       WORDS = {
         'bar' => ->(tail) { tail.all? { Dude::Bar::WORDS.include?(_1) } },
@@ -46,7 +47,7 @@ module Dude
 
       def nameless?
         tail = @sentence.words.drop(1)
-        return true if tail.empty?
+        return true if NO_NAME.include?(command) || tail.empty?
         return WORDS[command].call(tail) if WORDS.key?(command)
 
         fits?(tail)

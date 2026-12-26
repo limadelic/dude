@@ -22,6 +22,10 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | dew home_file x      | home_file takes no name |
       | dew hooks            | hooks takes no name     |
       | dew tcr              | tcr takes no name       |
+      | dew unpub            | unpub takes no name     |
+      | dew abided           | abided takes no name    |
+      | dew sub              | sub takes no name       |
+      | dew pub x            | pub takes no name       |
 
   Scenario Outline: Free text that starts with a command word is sent to dew, for <line>
     * > dude <line>

@@ -63,7 +63,7 @@ describe Dude::Helpers::BareCommand do
 
   context 'when a command word stands alone after a name' do
     [
-      'abide', 'abided', 'sub', 'unpub', 'tcr', 'transcript',
+      'abide', 'abided', 'sub', 'unpub', 'pub', 'tcr', 'transcript',
       'background_tasks', 'hooks', 'recap'
     ].each do |word|
       it "refuses #{word}" do
@@ -74,6 +74,14 @@ describe Dude::Helpers::BareCommand do
     %w[ask tell reply].each do |word|
       it "sends #{word}" do
         expect(refused_after_name(word)).to be false
+      end
+    end
+  end
+
+  context 'when a no-name word is followed by a word' do
+    %w[pub sub unpub abided].each do |word|
+      it "refuses #{word} with a word after it" do
+        expect(refused_after_name(word, 'x')).to be true
       end
     end
   end

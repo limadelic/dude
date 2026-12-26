@@ -101,6 +101,12 @@ Feature: Minion denies the main session of a dude legwork
       | case         |
       | a fork of it |
 
+  @roster:stops @hook:another_dude
+  Scenario: The name can come before minion
+    * > dude dune.sage minion
+      """
+      """
+
   @roster:stops @hook:send_message
   Scenario: Another tool of the main session can do the work
     * > dude minion
