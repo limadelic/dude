@@ -6,63 +6,57 @@ describe Dude::Pomo::Command do
 
   let(:timer) { Object.new }
   let(:alert) { Object.new }
-  let(:work) { Object.new }
-  let(:brk) { Object.new }
+  let(:phase) { Object.new }
+  let(:order) { Object.new }
   let(:sut) { described_class.new }
+  let(:label) { 'work' }
+  let(:flags) { [] }
+  let(:sound) { true }
+  let(:msg) { true }
+  let(:unknown) { nil }
 
   before do
+    stub(Dude::Pomo::Order).new(anything) { order }
+    stub(order).label { label }
+    stub(order).flags { flags }
+    stub(order).sound? { sound }
+    stub(order).msg? { msg }
+    stub(order).unknown { unknown }
+    stub(order).error { 'ERROR: text' }
+    stub(Dude::Pomo::Phase).named(label) { phase }
+    stub(Dude::Pomo::Alert).new(sound: sound, msg: msg) { alert }
     stub(Dude::Pomo::Timer).new(alert: alert) { timer }
-    stub(sut).abort { raise SystemExit }
-    stub(work).label { 'work' }
-    stub(brk).label { 'break' }
-    stub(Dude::Pomo::Phase).named('work') { work }
-    stub(Dude::Pomo::Phase).named('break') { brk }
+    stub(timer).on { nil }
   end
 
-  it 'rings sound and dialog with no minus word' do
-    mock(Dude::Pomo::Alert).new(sound: true, msg: true) { alert }
-    mock(timer).on(work, [])
-    sut.run([])
-  end
+  it('starts the timer on the phase') { mock(timer).on(phase, []); sut.run([]) }
 
-  it 'turns the sound off for -sound' do
-    mock(Dude::Pomo::Alert).new(sound: false, msg: true) { alert }
-    mock(timer).on(work, %w[-sound])
-    sut.run(%w[-sound])
-  end
+  context 'with a phase and a flag' do
+    let(:label) { 'break' }
+    let(:flags) { %w[-sound] }
+    let(:sound) { false }
 
-  it 'turns the dialog off for -msg' do
-    mock(Dude::Pomo::Alert).new(sound: true, msg: false) { alert }
-    mock(timer).on(work, %w[-msg])
-    sut.run(%w[-msg])
-  end
-
-  it 'turns both off for -sound -msg' do
-    mock(Dude::Pomo::Alert).new(sound: false, msg: false) { alert }
-    mock(timer).on(work, %w[-sound -msg])
-    sut.run(%w[-sound -msg])
-  end
-
-  it 'takes the phase after a minus word' do
-    mock(Dude::Pomo::Alert).new(sound: false, msg: true) { alert }
-    mock(timer).on(brk, %w[-sound])
-    sut.run(%w[-sound break])
-  end
-
-  it 'aborts on an unknown minus word and starts nothing' do
-    dont_allow(timer).on(anything, anything)
-    expect { sut.run(%w[-gecko]) }.to raise_error(SystemExit)
-  end
-
-  context 'with an unknown phase' do
     before do
-      stub(Dude::Pomo::Alert).new { alert }
-      stub(Dude::Pomo::Phase).named('gecko') { nil }
+      mock(Dude::Pomo::Alert).new(sound: false, msg: true) { alert }
+      mock(timer).on(phase, %w[-sound])
     end
 
-    it 'aborts and starts nothing' do
-      dont_allow(timer).on(anything, anything)
-      expect { sut.run(%w[gecko]) }.to raise_error(SystemExit)
+    it('starts the break with the flag') { sut.run(%w[-sound break]) }
+  end
+
+  context 'with an unknown word' do
+    let(:unknown) { 'gecko' }
+
+    before { dont_allow(timer).on(anything, anything) }
+
+    it 'aborts with the error of the order' do
+      expect { sut.run(%w[gecko]) }
+        .to output("ERROR: text\n").to_stderr.and raise_error(SystemExit)
+    end
+
+    it('starts nothing') do
+      expect { sut.run(%w[gecko]) }
+        .to output.to_stderr.and raise_error(SystemExit)
     end
   end
 end
