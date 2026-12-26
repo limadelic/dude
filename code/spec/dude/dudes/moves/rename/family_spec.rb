@@ -94,8 +94,9 @@ describe Dude::Dudes::Moves::Rename::Family do
     end
   end
 
-  context 'with a sibling that starts the same' do
-    let(:rows) { super().merge('otter2' => { 'id' => 's1' }) }
+  context 'with a live sibling that starts the same' do
+    let(:rows) { super().merge('otter2' => { 'id' => 'o2' }) }
+    let(:live) { super() + [{ 'name' => 'otter2', 'sessionId' => 'o2' }] }
 
     it 'leaves it out' do
       expect(family.names).to eq(names)

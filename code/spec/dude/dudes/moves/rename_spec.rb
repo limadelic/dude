@@ -27,6 +27,8 @@ describe Dude::Dudes::Moves::Rename do
   let(:fork_taken) { false }
   let(:blocked) { false }
   let(:shared) { false }
+  let(:taken_name) { 'wren' }
+  let(:failure) { "failed: #{taken_name} is there already\n" }
   let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
   let(:moves) do
     [
@@ -86,21 +88,19 @@ describe Dude::Dudes::Moves::Rename do
 
     context 'with a taken name' do
       let(:wren_taken) { true }
-      let(:failure) { "failed: wren is there already\n" }
 
       it_behaves_like 'a refusal'
     end
 
     context 'with a taken name of a fork' do
       let(:fork_taken) { true }
-      let(:failure) { "failed: wren ⑂ dew is there already\n" }
+      let(:taken_name) { 'wren ⑂ dew' }
 
       it_behaves_like 'a refusal'
     end
 
     context 'with a blocked folder' do
       let(:blocked) { true }
-      let(:failure) { "failed: wren is there already\n" }
 
       it_behaves_like 'a refusal'
     end
@@ -109,7 +109,7 @@ describe Dude::Dudes::Moves::Rename do
       before { dont_allow(steps).play }
 
       it('passes and writes nothing') do
-        expect { sut.check }.not_to raise_error
+        expect(sut.check).to be_nil
       end
     end
   end
@@ -119,7 +119,6 @@ describe Dude::Dudes::Moves::Rename do
 
     context 'with a taken name' do
       let(:wren_taken) { true }
-      let(:failure) { "failed: wren is there already\n" }
 
       it_behaves_like 'a refusal'
     end
@@ -144,8 +143,8 @@ describe Dude::Dudes::Moves::Rename do
 
       it('is true') { expect(sut.shared_home?).to be true }
 
-      it('gives the folder the shared home') do
-        expect { sut.check }.not_to raise_error
+      it('builds the folder with the shared home') do
+        expect(sut.check).to be_nil
       end
     end
   end
