@@ -35,7 +35,9 @@ describe Dude::Helpers::MoveCommand do
   end
 
   before do
-    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(Dude::Helpers::Targets).new(words, registry, takeover: false) { targets }
+    stub(Dude::Dudes::Aside).takeover
+    stub(Dude::Dudes::Aside).plan { [] }
     stub(targets).call { dudes }
     stub(registry).roster { roster }
     stub(registry).doms { doms }
@@ -185,7 +187,8 @@ describe Dude::Helpers::MoveCommand do
 
       before do
         stub(Dude::Dudes::Rename).new(dudes, 'ferret', registry) { renamer }
-        stub(renamer).call { calls << :rename }
+        stub(renamer).check
+        stub(renamer).write { calls << :rename }
       end
 
       it 'renames the set and moves nothing' do

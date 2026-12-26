@@ -138,6 +138,14 @@ describe Dude::Dom::Move do
     end
   end
 
+  describe 'check with the transcript in the target' do
+    before { files[linked] = '' }
+
+    it 'passes' do
+      expect { sut.check }.not_to raise_error
+    end
+  end
+
   describe 'unknown job name' do
     let(:name) { 'nobody' }
 

@@ -7,6 +7,8 @@ require_relative '../dudes/rename'
 require_relative '../dudes/unfork'
 require_relative '../dudes/home_move'
 require_relative '../dudes/roster'
+require_relative '../refusal'
+require_relative 'move_check'
 require_relative 'targets'
 require_relative 'usage'
 
@@ -44,17 +46,24 @@ module Dude
       def rename_into
         return usage unless Dude::Name.good?(@typed.first)
 
-        dudes = Targets.new(@words, @registry).call
+        dudes = Targets.new(@words, @registry, takeover: false).call
         checked(dudes)
-        dude = renamed(dudes.first)
+        dude = renamed(ready(dudes).first)
         Dude::Dom::Sort.new(@dom).call if move(homed(dude))
       end
 
       def checked(dudes)
         Dude::Dom::Store.new(@registry).open!(@dom)
-        Dude::Dudes::Rename.new(dudes, @typed.first, @registry).check
-        dudes.each { |dude| check(dude, []) }
+        check.rename(dudes, @typed.first)
       end
+
+      def ready(dudes)
+        check.dudes(dudes)
+        Dude::Dudes::Aside.takeover(@registry, @words)
+        dudes
+      end
+
+      def check = MoveCheck.new(@registry, @dom, @words)
 
       def homed(dude)
         @registry = Dude::Transcript::DudeRegistry.new.tap(&:load)
@@ -73,9 +82,8 @@ module Dude
 
       def move_all
         Dude::Dom::Store.new(@registry).open!(@dom)
-        dudes = Targets.new(@words, @registry).call
-        dudes.each { |dude| check(dude, []) }
-        moved = dudes.select { |dude| move(dude) }
+        moved = ready(Targets.new(@words, @registry, takeover: false).call)
+          .select { |dude| move(dude) }
         Dude::Dom::Sort.new(@dom).call if moved.any?
       end
 
@@ -86,8 +94,10 @@ module Dude
       def rename
         return usage unless Dude::Name.good?(@dom)
 
-        dudes = Targets.new(@words, @registry).call
-        Dude::Dudes::Rename.new(dudes, @dom, @registry).call
+        dudes = Targets.new(@words, @registry, takeover: false).call
+        renamer = check.rename(dudes, @dom)
+        Dude::Dudes::Aside.takeover(@registry, @words)
+        renamer.write
       end
 
       def target(words)
@@ -105,14 +115,6 @@ module Dude
         true
       end
 
-      def check(dude, seen)
-        return if seen.include?(dude.name) || dude.dom == @dom
-
-        seen << dude.name
-        Dude::Dom::Move.new(@dom, dude.name).check
-        forks(dude).each { |fork| check(fork, seen) }
-      end
-
       def transfer(dude)
         moved << dude.name
         Dude::Dom::Move.new(@dom, dude.name).call
@@ -122,14 +124,7 @@ module Dude
 
       def moved = @moved ||= []
 
-      def forks(dude)
-        @registry.roster.filter_map do |name, row|
-          next unless row['parent'] == dude.name && row['dom'] == dude.dom
-          next if row['removed']
-
-          MoveTarget.new(name, row['id'], row['dom'])
-        end
-      end
+      def forks(dude) = check.forks(dude)
 
       def set_row(name)
         return unless @registry.roster.key?(name)

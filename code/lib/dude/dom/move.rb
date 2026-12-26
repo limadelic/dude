@@ -19,11 +19,14 @@ module Dude
       def call
         label = @place || link
         state_path = job_path
-        id = JSON.parse(File.read(state_path))['sessionId']
+        id = session_id(state_path)
         relocate(label, state_path, id)
       end
 
-      def check = job_path
+      def check
+        id = session_id(job_path)
+        source_for(id) if moving?(@place || link, id)
+      end
 
       private
 
@@ -31,10 +34,21 @@ module Dude
         Label.new(@dom, Transcript::DudeRegistry.new.tap(&:load)).call
       end
 
+      def session_id(state_path)
+        JSON.parse(File.read(state_path))['sessionId']
+      end
+
+      def moving?(label, id)
+        !File.exist?(transcript(label, id))
+      end
+
+      def transcript(label, id)
+        "#{target_for(label)}/#{id}.jsonl"
+      end
+
       def relocate(label, state_path, id)
-        transcript = "#{target_for(label)}/#{id}.jsonl"
-        move(id, target_for(label)) unless File.exist?(transcript)
-        update(state_path, state_fields(label, transcript))
+        move(id, target_for(label)) if moving?(label, id)
+        update(state_path, state_fields(label, transcript(label, id)))
         sessions(id).each { |path| update(path, session_fields(label)) }
       end
 
