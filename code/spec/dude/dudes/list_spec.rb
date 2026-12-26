@@ -55,9 +55,18 @@ describe Dude::Dudes::List do
       {
         'name' => 'alpha.one ⑂ fork', 'state' => 'busy', 'status' => 'stale'
       },
-      { 'name' => 'beta.one', 'state' => 'waiting', 'status' => 'stale' },
-      { 'name' => 'beta ⑂ y', 'state' => 'idle', 'status' => 'stale' },
-      { 'name' => 'gamma', 'state' => 'idle', 'status' => 'stale' }
+      {
+        'name' => 'beta.one', 'state' => 'waiting', 'status' => 'stale',
+        'pid' => 4010
+      },
+      {
+        'name' => 'beta ⑂ y', 'state' => 'idle', 'status' => 'stale',
+        'pid' => 4011
+      },
+      {
+        'name' => 'gamma', 'state' => 'idle', 'status' => 'stale',
+        'pid' => 4012
+      }
     ]
   end
 
@@ -232,7 +241,12 @@ describe Dude::Dudes::List do
 
     context 'when a live dude maps to a dom the roster does not list' do
       let(:live) do
-        [{ 'name' => 'delta.one', 'state' => 'idle', 'status' => 'stale' }]
+        [
+          {
+            'name' => 'delta.one', 'state' => 'idle', 'status' => 'stale',
+            'pid' => 4013
+          }
+        ]
       end
 
       it 'prints that dom after the roster doms' do
@@ -299,7 +313,7 @@ describe Dude::Dudes::List do
     context 'when a live fork has its parent in the dom' do
       let(:live) do
         [
-          { 'name' => 'alpha ⑂ x', 'state' => 'idle' },
+          { 'name' => 'alpha ⑂ x', 'state' => 'idle', 'pid' => 4014 },
           { 'name' => 'alpha', 'state' => 'idle' }
         ]
       end
@@ -360,8 +374,8 @@ describe Dude::Dudes::List do
       end
       let(:live) do
         [
-          { 'name' => 'b.c', 'state' => 'idle' },
-          { 'name' => 'b', 'state' => 'idle' }
+          { 'name' => 'b.c', 'state' => 'idle', 'pid' => 4015 },
+          { 'name' => 'b', 'state' => 'idle', 'pid' => 4016 }
         ]
       end
       let(:dom_of) { super().merge('b' => 'alpha', 'b.c' => 'alpha') }
@@ -454,7 +468,7 @@ describe Dude::Dudes::List do
 
     context 'when a live dude has no row and a removed dude1 is there' do
       let(:live) do
-        [{ 'name' => 'dude', 'state' => 'idle', 'status' => 'stale' }]
+        [{ 'name' => 'dude', 'state' => 'idle', 'pid' => 4017 }]
       end
       let(:removed_rows) do
         { 'dude1' => { 'id' => 'd1', 'type' => 'solo', 'removed' => true } }
@@ -467,7 +481,7 @@ describe Dude::Dudes::List do
 
     context 'when a removed dude1 is there and a live dude2 has no row' do
       let(:live) do
-        [{ 'name' => 'dude2', 'state' => 'idle', 'status' => 'stale' }]
+        [{ 'name' => 'dude2', 'state' => 'idle', 'pid' => 4018 }]
       end
       let(:removed_rows) do
         { 'dude1' => { 'id' => 'd1', 'type' => 'solo', 'removed' => true } }
@@ -481,8 +495,8 @@ describe Dude::Dudes::List do
     context 'when two live dudes with no row come in the wrong order' do
       let(:live) do
         [
-          { 'name' => 'zed', 'state' => 'idle', 'status' => 'stale' },
-          { 'name' => 'amy', 'state' => 'idle', 'status' => 'stale' }
+          { 'name' => 'zed', 'state' => 'idle', 'pid' => 4019 },
+          { 'name' => 'amy', 'state' => 'idle', 'pid' => 4020 }
         ]
       end
       let(:dom_of) { { 'zed' => nil, 'amy' => nil } }
@@ -815,6 +829,17 @@ describe Dude::Dudes::List do
       end
     end
 
+    context 'when a new row has no pid and a found color' do
+      let(:live) do
+        [{ 'name' => 'rec ⑂ new', 'sessionId' => 'sid-new', 'state' => 'busy' }]
+      end
+      let(:job_list) { [{ color: 'red', sessionId: 'sid-new' }] }
+
+      it 'prints the row plain' do
+        expect(sut.call.split("\n")).to include('  rec ⑂ new')
+      end
+    end
+
     context 'when the job matches by resumeSessionId' do
       let(:job_list) { [{ color: 'green', resumeSessionId: 'sid-new' }] }
 
@@ -833,9 +858,9 @@ describe Dude::Dudes::List do
   describe 'with name filters' do
     let(:live) do
       [
-        { 'name' => 'silo ⑂ nag', 'state' => 'idle' },
-        { 'name' => 'dude.nag', 'state' => 'idle' },
-        { 'name' => 'elle.one', 'state' => 'idle' }
+        { 'name' => 'silo ⑂ nag', 'state' => 'idle', 'pid' => 4021 },
+        { 'name' => 'dude.nag', 'state' => 'idle', 'pid' => 4022 },
+        { 'name' => 'elle.one', 'state' => 'idle', 'pid' => 4023 }
       ]
     end
 

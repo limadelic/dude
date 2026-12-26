@@ -33,6 +33,12 @@ module Dude
         paint(name, data['id'], '9')
       end
 
+      def live(row)
+        return paint(row['name'], nil) unless pid?(row)
+
+        paint(row['name'], row['sessionId'], '1')
+      end
+
       def roster_colored?(data, live)
         colored?(live ? live['sessionId'] : data['id'])
       end
@@ -43,8 +49,10 @@ module Dude
 
       private
 
+      def pid?(live) = live['pid']
+
       def pid_id(live)
-        live['pid'] ? live['sessionId'] : nil
+        pid?(live) ? live['sessionId'] : nil
       end
 
       def off?(name, data)

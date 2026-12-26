@@ -131,9 +131,7 @@ module Dude
         placed.fetch(name, []).map { |row| [row['name'], live_line(row)] }
       end
 
-      def live_line(row)
-        @colors.paint(row['name'], row['sessionId'], '1')
-      end
+      def live_line(row) = @colors.live(row)
 
       def of(**query) = Keep.new(predicates.call(**query))
 
