@@ -6,6 +6,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
       """
       otter is wren now
       moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳
+      moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳
       """
     * > dude dom plum
       """
@@ -13,6 +14,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
         crow
         jay
         wren
+        wren ⑂ dew
       """
     * > cat ~/plum/.claude/dudes/wren/CLAUDE.local.md
       """
@@ -28,11 +30,13 @@ Feature: Mv renames a dude and moves it into a dom in one command
       """
       otter is plum now
       moved plum: ~/dom/fig  🔴 → ~/dom/plum  🎳
+      moved plum ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳
       """
     * > dude dom plum
       """
       🎳 plum
         plum
+        plum ⑂ dew
         crow
         jay
       """

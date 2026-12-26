@@ -89,12 +89,29 @@ module Dude
       end
 
       def move(dude)
+        return if moved.include?(dude.name)
         return puts("#{dude.name} is in #{@dom} already") if dude.dom == @dom
 
+        transfer(dude)
+        forks(dude).each { |fork| move(fork) }
+        true
+      end
+
+      def transfer(dude)
+        moved << dude.name
         Dude::Dom::Move.new(@dom, dude.name).call
         set_row(dude.name)
         puts "moved #{dude.name}: #{label(dude.dom)} → #{label(@dom)}"
-        true
+      end
+
+      def moved = @moved ||= []
+
+      def forks(dude)
+        @registry.roster.filter_map do |name, row|
+          next unless row['parent'] == dude.name && row['dom'] == dude.dom
+
+          MoveTarget.new(name, row['id'], row['dom'])
+        end
       end
 
       def set_row(name)
