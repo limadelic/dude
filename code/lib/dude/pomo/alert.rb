@@ -14,29 +14,36 @@ module Dude
         'REST 😌', 'RECHARGE ⚡', 'CHILL 🧊', 'DECOMPRESS 🎈', 'RESET 🔄'
       ]
 
-      def initialize(flags = [])
+      def initialize(flags = [], pick: ->(texts) { texts.sample })
         @sound = !flags.include?('-sound')
         @msg = !flags.include?('-msg')
+        @pick = pick
+      end
+
+      def calls(label)
+        list = []
+        list << ['afplay', SOUND] if @sound
+        list << ['osascript', '-e', script(label)] if @msg
+        list
       end
 
       def ring(phase)
-        Child.capture2('afplay', SOUND) if @sound
-        Child.capture2('osascript', '-e', script(phase)) if @msg
+        calls(phase.label).each { |argv| Child.capture2(*argv) }
       end
 
       private
 
-      def script(phase)
-        "display dialog \"#{body(phase)}\" with title \"#{TITLE}\" " \
+      def script(label)
+        "display dialog \"#{body(label)}\" with title \"#{TITLE}\" " \
           'buttons {"OK"} default button "OK" giving up after 300'
       end
 
-      def body(phase)
-        "         TIME TO #{words(phase).sample}"
+      def body(label)
+        "         TIME TO #{@pick.call(words(label))}"
       end
 
-      def words(phase)
-        phase.label.include?('break') ? WORK_MSGS : BREAK_MSGS
+      def words(label)
+        label.include?('break') ? WORK_MSGS : BREAK_MSGS
       end
     end
   end
