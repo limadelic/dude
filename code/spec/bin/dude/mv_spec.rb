@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/cli'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/cli'
 
 describe 'bin/dude mv of a session with no id in the roster' do
-  let(:bin) { File.expand_path('../../bin/dude', __dir__) }
+  let(:bin) { File.expand_path('../../../bin/dude', __dir__) }
   let(:home) { Dir.mktmpdir('mv_home') }
   let(:fake) { Dir.mktmpdir('mv_claude') }
   let(:env) do
@@ -66,7 +66,7 @@ describe 'bin/dude mv of a session with no id in the roster' do
 
   def fake_claude
     path = File.join(fake, 'claude')
-    FileUtils.cp(File.expand_path('mv_claude', __dir__), path)
+    FileUtils.cp(File.expand_path('../mv_claude', __dir__), path)
     File.chmod(0o755, path)
   end
 

@@ -4,12 +4,12 @@ require 'timeout'
 require 'tmpdir'
 require 'fileutils'
 require 'rbconfig'
-require_relative '../spec_helper'
-require_relative '../../lib/dude/dudes/birth/creation'
-require_relative '../../lib/dude/dudes/hush'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/dudes/birth/creation'
+require_relative '../../../lib/dude/dudes/hush'
 
 describe 'dude new ended by a signal' do
-  let(:bin) { File.expand_path('../../bin/dude', __dir__) }
+  let(:bin) { File.expand_path('../../../bin/dude', __dir__) }
   let(:home) { Dir.mktmpdir('new_home') }
   let(:folder) { Dir.mktmpdir('new_folder') }
   let(:fake) { Dir.mktmpdir('new_claude') }

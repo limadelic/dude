@@ -3,10 +3,10 @@ require 'timeout'
 require 'tmpdir'
 require 'fileutils'
 require 'rbconfig'
-require_relative '../spec_helper'
+require_relative '../../spec_helper'
 
 describe 'Ctrl-C while dude waits for claude' do
-  let(:bin) { File.expand_path('../../bin/dude', __dir__) }
+  let(:bin) { File.expand_path('../../../bin/dude', __dir__) }
   let(:home) { Dir.mktmpdir('ctrlc_home') }
   let(:folder) { Dir.mktmpdir('ctrlc_folder') }
   let(:fake) { Dir.mktmpdir('ctrlc_claude') }

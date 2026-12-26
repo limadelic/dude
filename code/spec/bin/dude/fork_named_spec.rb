@@ -1,4 +1,4 @@
-require_relative '../spec_helper'
+require_relative '../../spec_helper'
 require 'fileutils'
 require 'json'
 require 'open3'
@@ -18,7 +18,7 @@ describe 'bin/dude fork of a named fork' do
     { 'id' => 'l1', 'parent' => 'oak', 'fork' => 'live', 'dom' => 'plum' }
   end
 
-  def bin = File.expand_path('../../bin/dude', __dir__)
+  def bin = File.expand_path('../../../bin/dude', __dir__)
 
   def gone_roster(home) = File.join(home, '.claude', 'dude', 'roster.json')
 
