@@ -1,9 +1,8 @@
 require_relative 'rename/family'
 require_relative 'rename/folder'
 require_relative 'rename/known'
-require_relative '../sleep/parked'
-require_relative '../roster'
-require_relative 'session_rename'
+require_relative 'rename/plan'
+require_relative 'rename/steps'
 
 module Dude
   module Dudes
@@ -29,10 +28,10 @@ module Dude
         end
 
         def write
-          ids = family.names.keys.to_h { |old| [old, @known.id(old)] }
+          ids = known_ids
           homes, agents = folder.homes, folder.agents
-          Sleep::Parked.new.rename(family.names, homes, agents)
-          apply(ids, homes, agents)
+          moves = Plan.new(family.names, ids, homes, agents).moves
+          Steps.new(folder).play(moves)
           announce
         end
 
@@ -48,16 +47,12 @@ module Dude
           @family ||= Family.new(dude.name, @new, @known.rows, @known.live)
         end
 
-        def announce
-          family.lines.each { |line| puts line }
+        def known_ids
+          family.names.keys.to_h { |old| [old, @known.id(old)] }
         end
 
-        def apply(ids, homes, agents)
-          family.names.each do |old, new|
-            SessionRename.new(ids[old], new, homes, agents).call
-          end
-          Roster.new.rename(family.names, homes)
-          folder.call
+        def announce
+          family.lines.each { |line| puts line }
         end
 
         def taken?(name)
