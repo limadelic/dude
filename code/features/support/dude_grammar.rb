@@ -1,6 +1,6 @@
 require_relative 'claude/claude_modes'
 require_relative 'claude/claude_stub_helpers'
-require_relative 'command_run'
+require_relative 'run/command_run'
 require_relative 'checks/compare_rules'
 require_relative 'checks/paint_check'
 require_relative 'tag_files'

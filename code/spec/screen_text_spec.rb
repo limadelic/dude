@@ -1,6 +1,6 @@
 require 'fileutils'
 require 'tmpdir'
-require_relative '../features/support/screen_text'
+require_relative '../features/support/run/screen_text'
 
 RSpec.describe ScreenText do
   let(:home) { Dir.mktmpdir }
