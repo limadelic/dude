@@ -21,3 +21,22 @@ Feature: A session made by hand is a dude too
       """
         wren
       """
+
+  Scenario: Off turns off a session made by hand
+    * > dude wren off
+      """
+      off: wren
+      """
+
+  Scenario: On brings back a session made by hand
+    * > dude wren off
+    * > dude wren on
+      """
+      on: wren
+      """
+
+  Scenario: Color colors a session made by hand
+    * > dude wren color red
+      """
+        wren
+      """
