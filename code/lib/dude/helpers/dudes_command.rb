@@ -5,6 +5,10 @@ require_relative '../pubs/dudes'
 module Dude
   module Helpers
     class DudesCommand < Thor
+      def self.handle_no_command_error(*)
+        abort('dudes takes no name')
+      end
+
       desc "list", "List all dudes"
       def list
         require 'json'

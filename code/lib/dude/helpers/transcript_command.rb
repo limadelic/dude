@@ -3,6 +3,10 @@ require 'thor'
 module Dude
   module Helpers
     class TranscriptCommand < Thor
+      def self.handle_no_command_error(*)
+        abort('transcript takes no name')
+      end
+
       desc "scan", "Scan transcripts and update usage cache"
       def scan
         run_scan_with_cleanup
