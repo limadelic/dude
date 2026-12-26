@@ -30,6 +30,10 @@ describe Dude::Dudes::ForkCreation do
     it 'returns true' do
       expect(sut.call).to be true
     end
+
+    it 'prints nothing to stderr' do
+      expect { sut.call }.not_to output.to_stderr
+    end
   end
 
   context 'when a step fails' do
@@ -68,6 +72,27 @@ describe Dude::Dudes::ForkCreation do
 
     it 'raises it again' do
       expect { sut.call }.to raise_error(Dude::Dudes::Claude::Missing)
+    end
+  end
+
+  describe '.of' do
+    let(:dude) { Object.new }
+    let(:registry) { Object.new }
+    let(:parts) { [Object.new, Object.new, Object.new] }
+    let(:name) { 'otter ⑂ kit' }
+
+    before do
+      stub(dude).name { 'otter' }
+      stub(Dude::Dudes::ForkRow).new(name, dude, 'kit') { parts[0] }
+      stub(Dude::Dudes::ForkLocal).new(name) { parts[1] }
+      stub(Dude::Dudes::ForkSession).new(name, dude, registry) { parts[2] }
+    end
+
+    it 'gives the parts to the steps and to the undo' do
+      mock(Dude::Dudes::ForkSteps).new(dude, *parts) { steps }
+      mock(Dude::Dudes::Undo).new(*parts) { undo }
+      mock(Dude::Dudes::ForkWords).new(name) { words }
+      described_class.of(dude, 'kit', registry)
     end
   end
 end
