@@ -301,6 +301,28 @@ describe Dude::Dudes::Aside do
       expect(fresh.removed_rows.dig('dude1', 'id')).to eq('d1')
       expect(fresh.removed_rows).not_to have_key('dude')
     end
+
+    it 'lets off pick the live dude named dude after the takeover' do
+      rows = [
+        { 'name' => 'dude', 'sessionId' => 'd1', 'state' => 'running' },
+        { 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }
+      ]
+      selection = Object.new
+      store = Object.new
+      assignment = Object.new
+      stub(live).rows('--all') { rows }
+      stub(Dude::Dudes::SessionRename).new('d1', 'dude1', anything, anything) { session }
+      stub(session).call { rows.first['name'] = 'dude1' }
+      described_class.takeover(real, %w[dude])
+      stub(Dude::Helpers::Selection).new(anything, real) { selection }
+      stub(selection).all_names { ['dude'] }
+      stub(Dude::Dom::Store).new(anything) { store }
+      stub(store).load { [] }
+      stub(Dude::Dom::Assignment).new(anything) { assignment }
+      stub(assignment).dom_of { nil }
+      targets = Dude::Helpers::Targets.new(%w[dude], real, takeover: false).call
+      expect(targets.map(&:id)).to eq(['x9'])
+    end
   end
 
   describe '.names' do

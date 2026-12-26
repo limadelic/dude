@@ -50,3 +50,11 @@ Feature: The name of a removed dude is free, and the removed dude comes back
       dude is dude1 now
       off: dude
       """
+
+  @roster:removedlive
+  Scenario: Rm reaches the live dude named dude
+    * > dude rm dude
+      """
+      dude is dude1 now
+      removed: dude
+      """
