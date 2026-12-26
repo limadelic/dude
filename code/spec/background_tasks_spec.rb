@@ -27,10 +27,11 @@ describe Dude::Helpers::BackgroundTasks do
     it 'returns process hashes with pid, parent_pid, and command' do
       stub(Dude::Pubs::Dudes).pids { { 1000 => '/proj/.claude' } }
 
-      expect(Dude::Helpers::BackgroundTasks.list).to contain_exactly(
-        { pid: 2000, parent_pid: 1000, command: "dude abide" },
-        { pid: 2001, parent_pid: 1000, command: "dude watch" }
-      )
+      expect(Dude::Helpers::BackgroundTasks.list)
+        .to contain_exactly(
+          { pid: 2000, parent_pid: 1000, command: "dude abide" },
+          { pid: 2001, parent_pid: 1000, command: "dude watch" }
+        )
     end
 
     it 'handles nested hierarchy with correct parent_pids' do
@@ -40,10 +41,11 @@ describe Dude::Helpers::BackgroundTasks do
       stub(walker).command_for(2000) { "ruby -e dude" }
       stub(walker).command_for(3000) { "dude watch" }
 
-      expect(Dude::Helpers::BackgroundTasks.list).to contain_exactly(
-        { pid: 2000, parent_pid: 1000, command: "ruby -e dude" },
-        { pid: 3000, parent_pid: 2000, command: "dude watch" }
-      )
+      expect(Dude::Helpers::BackgroundTasks.list)
+        .to contain_exactly(
+          { pid: 2000, parent_pid: 1000, command: "ruby -e dude" },
+          { pid: 3000, parent_pid: 2000, command: "dude watch" }
+        )
     end
 
     it 'passes all live dude pids to walker' do
@@ -55,10 +57,11 @@ describe Dude::Helpers::BackgroundTasks do
       stub(walker).command_for(1001) { "dude abide" }
       stub(walker).command_for(2001) { "dude watch" }
 
-      expect(Dude::Helpers::BackgroundTasks.list).to contain_exactly(
-        { pid: 1001, parent_pid: 1000, command: "dude abide" },
-        { pid: 2001, parent_pid: 2000, command: "dude watch" }
-      )
+      expect(Dude::Helpers::BackgroundTasks.list)
+        .to contain_exactly(
+          { pid: 1001, parent_pid: 1000, command: "dude abide" },
+          { pid: 2001, parent_pid: 2000, command: "dude watch" }
+        )
     end
   end
 
@@ -72,7 +75,8 @@ describe Dude::Helpers::BackgroundTasks do
     it 'raises on invalid pid' do
       stub(Process).kill('TERM', 99999) { raise Errno::ESRCH }
 
-      expect { Dude::Helpers::BackgroundTasks.kill(99999) }.to raise_error(Errno::ESRCH)
+      expect { Dude::Helpers::BackgroundTasks.kill(99999) }
+        .to raise_error(Errno::ESRCH)
     end
   end
 end
