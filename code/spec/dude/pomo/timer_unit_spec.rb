@@ -25,11 +25,16 @@ describe Dude::Pomo::Timer do
     expect(calls).to eq(%i[stop start])
   end
 
-  it 'says the break phase it starts' do
-    stub(phase).minutes { 5 }
-    stub(phase).label { 'break' }
-    mock(sut).puts('pomo started: 5 min (break)')
-    sut.on(phase)
+  context 'with a break phase' do
+    before do
+      stub(phase).minutes { 5 }
+      stub(phase).label { 'break' }
+    end
+
+    it 'says the break phase it starts' do
+      mock(sut).puts('pomo started: 5 min (break)')
+      sut.on(phase)
+    end
   end
 
   describe '#chain' do
@@ -60,15 +65,18 @@ describe Dude::Pomo::Timer do
       stub(alert).ring
     end
 
-    it 'does not ring when the status is gone at the end of a phase' do
-      stub(state).active? { false }
-      dont_allow(alert).ring
-      timer.chain(work)
+    context 'when the status is gone at the end of a phase' do
+      let(:active) { [false] }
+
+      it 'does not ring' do
+        dont_allow(alert).ring
+        timer.chain(work)
+      end
     end
 
     it 'ends the chain when the status is gone after the alert' do
       mock(alert).ring(work)
-      mock(state).clear
+      dont_allow(work).next
       timer.chain(work)
     end
 
@@ -83,11 +91,12 @@ describe Dude::Pomo::Timer do
     end
 
     context 'at 16:20' do
+      let(:active) { [true, true] }
       before { stub(quiet).evening? { true } }
 
       it 'rings the last phase one time and ends' do
         mock(alert).ring(work)
-        mock(state).clear
+        dont_allow(work).next
         timer.chain(work)
       end
     end
