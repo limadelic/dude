@@ -89,7 +89,9 @@ RSpec.describe Dude::Guide::Source do
   it 'asks with no etag when the copy is refused now' do
     copy(refused)
     download(:bad)
-    ask
+    expect(ask).to eq(
+      line: 'The Guide came in all wrong, man. Try again later.'
+    )
   end
 
   it 'saves a new page that passes and says saved false' do
@@ -118,6 +120,13 @@ RSpec.describe Dude::Guide::Source do
 
   it 'says the bad book line when a new page is refused and there is no copy' do
     download(new_page(refused))
+    expect(ask).to eq(
+      line: 'The Guide came in all wrong, man. Try again later.'
+    )
+  end
+
+  it 'says the bad book line when not changed and there is no copy' do
+    download(:not_changed)
     expect(ask).to eq(
       line: 'The Guide came in all wrong, man. Try again later.'
     )
