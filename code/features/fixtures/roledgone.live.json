@@ -1,0 +1,12 @@
+[
+  {
+    "id": "7f1a2b32",
+    "name": "wren ⑂ sprig",
+    "state": "idle",
+    "status": "idle",
+    "pid": 6032,
+    "sessionId": "7f1a2b3c-0309-4000-8000-000000000309",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig/.claude/silos/wren"
+  }
+]

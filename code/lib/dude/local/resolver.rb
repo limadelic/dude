@@ -18,9 +18,11 @@ module Dude
         File.join(folder, "CLAUDE.local.#{fork}.md")
       end
 
-      def self.path_of(name)
-        new({ 'name' => name }, "#{Dir.home}/.claude").path
+      def self.path_of(name, known: nil)
+        new({ 'name' => name, 'known' => known }, "#{Dir.home}/.claude").path
       end
+
+      def self.parent_path(name) = path_of(name, known: true)
 
       def initialize(input, claude)
         @input = input
@@ -92,9 +94,9 @@ module Dude
 
       private
 
-      def folder = Folder.new(name).path
+      def folder = Folder.new(name, known: @input['known']).path
 
-      def listed? = Folder.new(name).listed?
+      def listed? = Folder.new(name, known: @input['known']).listed?
 
       def owner_dir
         [

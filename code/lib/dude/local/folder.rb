@@ -8,9 +8,10 @@ module Dude
     class Folder
       ROOT = 'CLAUDE.local.md'
 
-      def initialize(name, registry = nil)
+      def initialize(name, registry = nil, known: false)
         @name = name
         @registry = registry
+        @known = known
       end
 
       def path
@@ -65,7 +66,7 @@ module Dude
       end
 
       def roster
-        registry.roster
+        @known ? registry.known_rows : registry.roster
       end
 
       def doms

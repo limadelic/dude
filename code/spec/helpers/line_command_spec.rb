@@ -57,21 +57,6 @@ describe Dude::Helpers::LineCommand do
       end
     end
 
-    context 'when the parent of a kept fork is removed' do
-      let(:roster) do
-        { 'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' } }
-      end
-      let(:all) { roster.merge('wren' => { 'type' => 'solo' }) }
-      let(:words) { %w[@ wren ⑂ sprig note] }
-      let(:names) { ['wren ⑂ sprig'] }
-
-      before { stub(registry).parentage { Dude::Dudes::Parentage.new(all) } }
-
-      it 'prints the line of its origin' do
-        expect { sut.call }.to output("wren  tends the yard\n").to_stdout
-      end
-    end
-
     context 'when only a fork is in the set, unnamed' do
       let(:names) { ['wren ⑂ sprig'] }
 

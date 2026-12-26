@@ -85,6 +85,17 @@ describe Dude::Local::Resolver do
     end
   end
 
+  describe '.parent_path' do
+    it 'resolves the path of a name with its known rows' do
+      stub(described_class).new(
+        { 'name' => 'wren', 'known' => true }, "#{Dir.home}/.claude"
+      ) { Struct.new(:path).new('/fixture/wren/CLAUDE.local.md') }
+
+      expect(described_class.parent_path('wren'))
+        .to eq('/fixture/wren/CLAUDE.local.md')
+    end
+  end
+
   describe '#parent' do
     context 'when the name has no fork' do
       it 'is nil' do
