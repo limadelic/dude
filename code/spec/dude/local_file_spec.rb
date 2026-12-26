@@ -58,6 +58,18 @@ describe Dude::LocalFile do
     )
   end
 
+  it 'says cannot read with the home as ~' do
+    allow(Dir).to receive(:home).and_return('/fixture/home')
+    allow(sut).to receive(:path).and_return(
+      '/fixture/home/lanes/walter/CLAUDE.local.md'
+    )
+    allow(File).to receive(:file?).and_return(true)
+    allow(File).to receive(:binread).and_raise(Errno::EACCES)
+    expect { sut.run(['riley']) }.to raise_error(
+      SystemExit, 'cannot read ~/lanes/walter/CLAUDE.local.md'
+    )
+  end
+
   it 'says no local with a path outside the home whole' do
     allow(Dir).to receive(:home).and_return('/fixture/home')
     allow(sut).to receive(:path).and_return('/elsewhere/walter/CLAUDE.local.md')

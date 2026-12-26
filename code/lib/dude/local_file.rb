@@ -20,7 +20,7 @@ module Dude
     def print_local(words)
       file = path
       missing = "no local at #{Homes.tilde(file)}"
-      unreadable = "cannot read #{file}"
+      unreadable = "cannot read #{Homes.tilde(file)}"
       Document.new(file, missing, unreadable).run(words)
     end
 

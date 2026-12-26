@@ -96,6 +96,12 @@ describe Dude::Homes do
       expect(described_class.tilde('a:/fixture/fig/w')).to eq('a:~/w')
     end
 
+    it 'is a tilde for a home after an equals sign, a comma or a semicolon' do
+      expect(described_class.tilde('file=/fixture/fig/x')).to eq('file=~/x')
+      expect(described_class.tilde('a,/fixture/fig/y;/fixture/fig/z'))
+        .to eq('a,~/y;~/z')
+    end
+
     it 'is a tilde for a home at a line start in a text' do
       expect(described_class.tilde("one\n/fixture/fig/x\n/fixture/fig-other/y"))
         .to eq("one\n~/x\n/fixture/fig-other/y")
