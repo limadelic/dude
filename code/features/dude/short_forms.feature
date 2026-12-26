@@ -20,7 +20,7 @@ Feature: Rm, -rm and mv take a dude by its name alone
   Scenario: Rm after a role that is more than one dude changes nothing
     * > dude maple rm
       """
-      more than one dude named maple: pear.maple, fig.maple
+      failed: more than one dude named maple: pear.maple, fig.maple
       """
     * > dude dom oak
       """
@@ -60,7 +60,7 @@ Feature: Rm, -rm and mv take a dude by its name alone
   Scenario: Mv after a role that is more than one dude changes nothing
     * > dude maple mv sage
       """
-      more than one dude named maple: pear.maple, fig.maple
+      failed: more than one dude named maple: pear.maple, fig.maple
       """
     * > dude dom oak
       """

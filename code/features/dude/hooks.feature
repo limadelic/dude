@@ -98,7 +98,7 @@ Feature: Hooks on and off
 
   Scenario: A name that is no dude before hooks says so
     * > dude walter hooks on
-      | no dude named walter |
+      | failed: no dude named walter |
     * > ls -A ~/.claude
       """
       dude

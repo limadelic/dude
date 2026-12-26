@@ -216,7 +216,7 @@ describe Dude::Dom::Store do
   describe '#verify!' do
     it 'aborts with exit 1 for an unknown dom' do
       expect { sut.verify!('nobody') }
-        .to raise_error(Dude::Refusal, 'unknown dom: nobody')
+        .to raise_error(Dude::Refusal, 'failed: unknown dom: nobody')
     end
 
     it 'returns quietly for a known dom' do

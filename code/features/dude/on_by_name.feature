@@ -15,7 +15,7 @@ Feature: On wakes a dude
 
   Scenario: One role that is more than one dude wakes nothing
     * > dude maple on
-      | more than one dude named maple: |
+      | failed: more than one dude named maple: |
       | fig.maple |
       | pear.maple |
 

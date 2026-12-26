@@ -52,7 +52,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
 
   Scenario: A dom that does not exist changes nothing
     * > dude otter mv wren dom gecko
-      | unknown dom: gecko |
+      | failed: unknown dom: gecko |
     * > dude dom fig
       """
       🔴 fig

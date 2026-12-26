@@ -11,4 +11,4 @@ Feature: Dom lists the dudes of a dom
 
   Scenario: Unknown dom fails
     * > dude dom nope
-      | unknown dom: nope |
+      | failed: unknown dom: nope |

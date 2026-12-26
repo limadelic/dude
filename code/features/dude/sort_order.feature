@@ -12,7 +12,7 @@ Feature: Sort of a dom shows its order and its errors
 
   Scenario: Sort with an unknown dom fails
     * > dude dom gecko sort
-      | unknown dom: gecko |
+      | failed: unknown dom: gecko |
 
   Scenario: Sort with no set gives the usage
     * > dude sort

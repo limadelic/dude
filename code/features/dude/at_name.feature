@@ -61,12 +61,12 @@ Feature: A word with @ is always a dude, never a command or a filter word
 
     Examples:
       | line        | out                  |
-      | -rm walter  | no dude named walter |
-      | -rm @walter | no dude named walter |
+      | -rm walter  | failed: no dude named walter |
+      | -rm @walter | failed: no dude named walter |
 
   Scenario: A command word is never a dude
     * > dude ls rm
-      | set too wide |
+      | failed: that means more than one dude: name one |
 
   Scenario Outline: A bad name shows the usage, for <line>
     * > dude <line>

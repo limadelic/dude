@@ -146,11 +146,12 @@ describe Dude::Pick do
   end
 
   it 'refuses a missing dude' do
-    expect(pick('nobody', 'off')).to eq(['no dude named nobody', []])
+    expect(pick('nobody', 'off')).to eq(['failed: no dude named nobody', []])
   end
 
   it 'refuses a set too wide' do
-    expect(pick('*', 'off')).to eq(['failed: set too wide', []])
+    expect(pick('*', 'off'))
+      .to eq(['failed: that means more than one dude: name one', []])
   end
 
   it 'takes exactly the names the command takes for a glob' do
@@ -197,8 +198,8 @@ describe Dude::Pick do
         'finch⑂ fox' => { 'id' => 'b1', 'type' => 'fork', 'parent' => 'finch' }
       )
     )
-    expect(pick('fox', 'off'))
-      .to eq(['more than one dude named fox: donny⑂ fox, finch⑂ fox', []])
+    text = 'failed: more than one dude named fox: donny⑂ fox, finch⑂ fox'
+    expect(pick('fox', 'off')).to eq([text, []])
   end
 
   it 'refuses a dashed word with the usage' do
@@ -217,8 +218,8 @@ describe Dude::Pick do
         'finch⑂ fox' => { 'id' => 'b1', 'type' => 'fork', 'parent' => 'finch' }
       )
     )
-    expect(pick('fox', 'rules'))
-      .to eq(['more than one dude named fox: donny⑂ fox, finch⑂ fox', []])
+    text = 'failed: more than one dude named fox: donny⑂ fox, finch⑂ fox'
+    expect(pick('fox', 'rules')).to eq([text, []])
   end
 
   it 'refuses when claude is not on the path' do

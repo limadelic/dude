@@ -22,7 +22,7 @@ module Dude
         clash = Dude::Dudes::Aside.plan(@registry, @words).map(&:last)
         return renamer unless clash.include?(name)
 
-        raise Refusal, "failed: #{name} is there already"
+        raise Refusal, "#{name} is there already"
       end
 
       def forks(dude)

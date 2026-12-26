@@ -12,11 +12,11 @@ module Dude
       end
 
       def needs_name(verb)
-        raise Refusal, "failed: #{verb} needs a name"
+        raise Refusal, "#{verb} needs a name"
       end
 
       def refuse_everybody(terms)
-        raise Refusal, 'failed: set too wide' if Dude::Everybody.new(terms).call
+        raise Refusal, 'that means more than one dude: name one' if Dude::Everybody.new(terms).call
       end
     end
   end

@@ -19,7 +19,7 @@ Feature: Words after a set are a message to its dudes
 
   Scenario: A message to all dudes is too wide
     * > dude ls hi there
-      | failed: set too wide |
+      | failed: that means more than one dude: name one |
 
   Scenario: Words with no set show the usage
     * > dude hi there

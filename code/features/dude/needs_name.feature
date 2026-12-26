@@ -3,7 +3,7 @@ Feature: A verb with no name says it needs one
 
   Scenario Outline: A verb with no name means dude
     * > dude <sentence>
-      | no dude named dude |
+      | failed: no dude named dude |
     Examples:
       | sentence     |
       | on           |

@@ -27,7 +27,7 @@ Feature: Move a dude to another dom
 
   Scenario: An unknown dude fails with its name
     * > dude gecko mv plum
-      | no dude named gecko |
+      | failed: no dude named gecko |
 
   Scenario: A forked dom with the folder of its parent is a new place
     * > dude wren mv fig ⑂ feat
@@ -96,7 +96,7 @@ Feature: Move a dude to another dom
 
   Scenario: A dom that does not exist changes nothing
     * > dude wren mv dom gecko
-      | unknown dom: gecko |
+      | failed: unknown dom: gecko |
     * > dude dom fig
       """
       🔴 fig
@@ -113,7 +113,7 @@ Feature: Move a dude to another dom
 
   Scenario Outline: Move refuses a set that is everybody and moves nothing
     * > dude <words>
-      | failed: set too wide |
+      | failed: that means more than one dude: name one |
     * > dude dom fig
       | wren |
     * > dude dom plum

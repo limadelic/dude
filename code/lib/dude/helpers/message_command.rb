@@ -42,7 +42,7 @@ module Dude
       end
 
       def too_wide
-        puts 'failed: set too wide'
+        puts Refusal.new('that means more than one dude: name one').message
         exit 1
       end
 

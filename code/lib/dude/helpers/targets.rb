@@ -50,7 +50,7 @@ module Dude
         running = agents.count do |agent|
           agent['name'] == name && agent['state'] != 'stopped'
         end
-        raise Refusal, "failed: more than one dude named #{name}" if running > 1
+        raise Refusal, "more than one dude named #{name}" if running > 1
       end
 
       def current(name, id)

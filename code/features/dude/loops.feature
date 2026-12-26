@@ -40,10 +40,10 @@ Feature: Dude loops
 
     Examples:
       | line          | out                  |
-      | loops nobody  | no dude named nobody |
+      | loops nobody  | failed: no dude named nobody |
       | loops rm nope | no loop nope         |
       | loops rm 9    | no loop 9            |
-      | loops stopp   | no dude named stopp  |
+      | loops stopp   | failed: no dude named stopp  |
 
   Scenario: Loops rm names each loop it removes
     * > dude loops rm 1 2

@@ -7,4 +7,4 @@ Feature: Dude don filter
 
   Scenario: An unknown dom in the chain is an error
     * > dude nags don nobody
-      | unknown dom: nobody |
+      | failed: unknown dom: nobody |

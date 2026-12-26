@@ -102,7 +102,7 @@ Feature: Dude color paints dudes
   Scenario Outline: A set that is everybody is refused
     * > dude <words>
       """
-      failed: set too wide
+      failed: that means more than one dude: name one
       """
     * > dude dom plum
       """

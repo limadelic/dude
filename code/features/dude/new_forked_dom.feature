@@ -30,7 +30,7 @@ Feature: New makes a forked dom
 
   Scenario: An unknown parent fails and makes nothing
     * > dude new dom gecko ⑂ feat
-      | unknown dom: gecko |
+      | failed: unknown dom: gecko |
     * > dude doms
       """
       🎳 plum 3

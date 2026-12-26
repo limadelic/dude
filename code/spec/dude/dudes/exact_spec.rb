@@ -29,22 +29,22 @@ describe Dude::Dudes::Exact do
 
     it 'aborts an unknown idol name' do
       expect { sut.verify!('idol', 'gecko') }
-        .to raise_error(SystemExit, 'no idol named gecko')
+        .to raise_error(SystemExit, 'failed: no idol named gecko')
     end
 
     it 'aborts a partial role' do
       expect { sut.verify!('idol', 'ken') }
-        .to raise_error(SystemExit, 'no idol named ken')
+        .to raise_error(SystemExit, 'failed: no idol named ken')
     end
 
     it 'aborts a name that is only a fork' do
       expect { sut.verify!('idol', 'sprig') }
-        .to raise_error(SystemExit, 'no idol named sprig')
+        .to raise_error(SystemExit, 'failed: no idol named sprig')
     end
 
     it 'aborts an idol name given for another type' do
       expect { sut.verify!('core', 'rec.kent') }
-        .to raise_error(SystemExit, 'no core named rec.kent')
+        .to raise_error(SystemExit, 'failed: no core named rec.kent')
     end
 
     it 'passes a core by its exact name' do
@@ -53,12 +53,12 @@ describe Dude::Dudes::Exact do
 
     it 'aborts a core given by a role' do
       expect { sut.verify!('core', 'kent') }
-        .to raise_error(SystemExit, 'no core named kent')
+        .to raise_error(SystemExit, 'failed: no core named kent')
     end
 
     it 'aborts a solo given as a core' do
       expect { sut.verify!('core', 'fern') }
-        .to raise_error(SystemExit, 'no core named fern')
+        .to raise_error(SystemExit, 'failed: no core named fern')
     end
 
     it 'passes a solo by its exact name' do
@@ -67,7 +67,7 @@ describe Dude::Dudes::Exact do
 
     it 'aborts an unknown solo name' do
       expect { sut.verify!('solo', 'gecko') }
-        .to raise_error(SystemExit, 'no solo named gecko')
+        .to raise_error(SystemExit, 'failed: no solo named gecko')
     end
 
     it 'passes a fork by its full name' do
@@ -76,7 +76,7 @@ describe Dude::Dudes::Exact do
 
     it 'aborts a live fork with no row by its full name' do
       expect { sut.verify!('fork', 'oak ⑂ bloom') }
-        .to raise_error(SystemExit, 'no fork named oak ⑂ bloom')
+        .to raise_error(SystemExit, 'failed: no fork named oak ⑂ bloom')
     end
 
     it 'passes a fork by its suffix' do
@@ -85,22 +85,22 @@ describe Dude::Dudes::Exact do
 
     it 'aborts a live fork with no row by its suffix' do
       expect { sut.verify!('fork', 'bloom') }
-        .to raise_error(SystemExit, 'no fork named bloom')
+        .to raise_error(SystemExit, 'failed: no fork named bloom')
     end
 
     it 'aborts a suffix that is only a dude name' do
       expect { sut.verify!('fork', 'moss') }
-        .to raise_error(SystemExit, 'no fork named moss')
+        .to raise_error(SystemExit, 'failed: no fork named moss')
     end
 
     it 'aborts a fork given by its parent' do
       expect { sut.verify!('fork', 'oak') }
-        .to raise_error(SystemExit, 'no fork named oak')
+        .to raise_error(SystemExit, 'failed: no fork named oak')
     end
 
     it 'aborts an unknown fork name' do
       expect { sut.verify!('fork', 'gecko') }
-        .to raise_error(SystemExit, 'no fork named gecko')
+        .to raise_error(SystemExit, 'failed: no fork named gecko')
     end
   end
 end

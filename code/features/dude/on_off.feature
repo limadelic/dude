@@ -61,11 +61,11 @@ Feature: On and off start and stop dudes
 
   Scenario: An unknown name fails
     * > dude gecko off
-      | no dude named gecko |
+      | failed: no dude named gecko |
 
   Scenario: Off with no set stops nothing
     * > dude off
-      | no dude named dude |
+      | failed: no dude named dude |
     * > dude otter on
       | otter is on already |
 
@@ -108,7 +108,7 @@ Feature: On and off start and stop dudes
 
   Scenario Outline: On and off refuse a set that is everybody
     * > dude <words>
-      | failed: set too wide |
+      | failed: that means more than one dude: name one |
 
     Examples:
       | words     |

@@ -7,26 +7,26 @@ Feature: A name that is no dude, with a command, says so
 
     Examples:
       | line            | out                  |
-      | nobody off      | no dude named nobody |
-      | nobody on       | no dude named nobody |
-      | nobody color    | no dude named nobody |
-      | nobody todos    | no dude named nobody |
-      | nobody todo     | no dude named nobody |
-      | nobody riley    | no dude named nobody |
-      | nobody rules    | no dude named nobody |
-      | nobody plans    | no dude named nobody |
-      | nobody cat todos | no dude named nobody |
-      | cat nobody todo | no dude named nobody |
-      | nobody mv       | no dude named nobody |
-      | nobody abide    | no dude named nobody |
-      | off nobody      | no dude named nobody |
-      | on nobody       | no dude named nobody |
-      | color nobody    | no dude named nobody |
-      | todos nobody    | no dude named nobody |
-      | todo nobody     | no dude named nobody |
-      | nobody ls       | no dude named nobody |
-      | ls nobody       | no dude named nobody |
-      | mv nobody zed   | no dude named nobody |
+      | nobody off      | failed: no dude named nobody |
+      | nobody on       | failed: no dude named nobody |
+      | nobody color    | failed: no dude named nobody |
+      | nobody todos    | failed: no dude named nobody |
+      | nobody todo     | failed: no dude named nobody |
+      | nobody riley    | failed: no dude named nobody |
+      | nobody rules    | failed: no dude named nobody |
+      | nobody plans    | failed: no dude named nobody |
+      | nobody cat todos | failed: no dude named nobody |
+      | cat nobody todo | failed: no dude named nobody |
+      | nobody mv       | failed: no dude named nobody |
+      | nobody abide    | failed: no dude named nobody |
+      | off nobody      | failed: no dude named nobody |
+      | on nobody       | failed: no dude named nobody |
+      | color nobody    | failed: no dude named nobody |
+      | todos nobody    | failed: no dude named nobody |
+      | todo nobody     | failed: no dude named nobody |
+      | nobody ls       | failed: no dude named nobody |
+      | ls nobody       | failed: no dude named nobody |
+      | mv nobody zed   | failed: no dude named nobody |
 
   Scenario Outline: <line> keeps its own answer
     * > dude <line>

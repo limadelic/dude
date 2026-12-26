@@ -95,7 +95,7 @@ module Dude
       return name_of(word) if at_word?(word)
       return word unless refused.include?(word)
 
-      raise Refusal, "failed: #{word} is a command, use @#{word}"
+      raise Refusal, "#{word} is a command, use @#{word}"
     end
 
     GRAMMAR = %w[solo fork dom color]

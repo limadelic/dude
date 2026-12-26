@@ -21,7 +21,7 @@ Feature: Ls lists the dudes, with their filters
   @roster:finches
   Scenario: A name that is no dude is refused
     * > dude ls gecko
-      | no dude named gecko |
+      | failed: no dude named gecko |
 
   @roster:finches
   Scenario: Rename of two dudes fails and counts dudes

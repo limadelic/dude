@@ -25,7 +25,7 @@ Feature: Dude dons
   @roster:finches
   Scenario: An unknown dom is an error
     * > dude don nobody
-      | unknown dom: nobody |
+      | failed: unknown dom: nobody |
 
   @roster:finches
   Scenario: A bare don prints usage

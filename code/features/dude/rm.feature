@@ -128,7 +128,7 @@ Feature: Rm takes dudes out, and -rm brings them back
 
   Scenario: A dom that is not in the roster is unknown
     * > dude dom gecko
-      | unknown dom: gecko |
+      | failed: unknown dom: gecko |
 
   Scenario: -rm on the dom brings its dudes back on
     * > dude dom elm rm
@@ -167,11 +167,11 @@ Feature: Rm takes dudes out, and -rm brings them back
 
   Scenario: An unknown name fails
     * > dude gecko rm
-      | no dude named gecko |
+      | failed: no dude named gecko |
 
   Scenario Outline: Rm refuses a set that is everybody and takes nothing out
     * > dude <words>
-      | failed: set too wide |
+      | failed: that means more than one dude: name one |
     * > dude ls otter
       """
       🎳 plum
@@ -191,7 +191,7 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude otter rm
       | removed: otter |
     * > dude <words>
-      | failed: set too wide |
+      | failed: that means more than one dude: name one |
     * > dude ls otter
       | ~otter |
 

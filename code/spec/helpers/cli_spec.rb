@@ -218,7 +218,7 @@ describe Dude::Helpers::Cli do
     end
 
     it 'names the word that is no dude' do
-      expect_refusal("no dude named bogus\n") do
+      expect_refusal("failed: no dude named bogus\n") do
         described_class.start(%w[ls bogus])
       end
     end

@@ -62,7 +62,7 @@ module Dude
       def open!(name)
         verify!(name)
         dom = load.find { |entry| entry['name'] == name }
-        raise Refusal, "failed: dom #{name} is removed" if dom['removed']
+        raise Refusal, "dom #{name} is removed" if dom['removed']
       end
 
       def path_of(dom)

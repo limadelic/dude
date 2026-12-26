@@ -83,7 +83,7 @@ Feature: A dom can have forks
 
   Scenario: An unknown forked dom fails with its full name
     * > dude dom fig ⑂ gecko
-      | unknown dom: fig ⑂ gecko |
+      | failed: unknown dom: fig ⑂ gecko |
 
   Scenario: The don of a forked dom has no icon
     * > dude dons

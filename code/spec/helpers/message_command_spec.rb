@@ -112,7 +112,7 @@ describe Dude::Helpers::MessageCommand do
       end
 
       it 'names the unknown dude on stderr and exits 1' do
-        expect_refusal("no dude named gecko\n") { sut.call }
+        expect_refusal("failed: no dude named gecko\n") { sut.call }
       end
     end
 
@@ -124,7 +124,9 @@ describe Dude::Helpers::MessageCommand do
           expect { sut.call }.to raise_error(SystemExit) do |error|
             expect(error.status).to eq(1)
           end
-        end.to output("failed: set too wide\n").to_stdout
+        end
+          .to output("failed: that means more than one dude: name one\n")
+          .to_stdout
         expect(sent).to eq([])
       end
     end
