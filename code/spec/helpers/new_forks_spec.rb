@@ -64,6 +64,52 @@ describe Dude::Helpers::NewForks do
       expect { expect(sut.call).to eq([otter]) }
         .to output("failed: otter is a fork\n").to_stderr
     end
+
+    it 'makes no fork' do
+      dont_allow(Dude::Dudes::ForkCreation).new
+      expect { sut.call }
+        .to output("failed: otter is a fork\n").to_stderr
+    end
+  end
+
+  context 'when the fork name is taken' do
+    before { stub(taken).call { true } }
+
+    it 'refuses the dude with the name taken' do
+      expect { expect(sut.call).to eq([otter]) }
+        .to output("failed: otter ⑂ kit is there already\n").to_stderr
+    end
+
+    it 'makes no fork' do
+      dont_allow(Dude::Dudes::ForkCreation).new
+      expect { sut.call }
+        .to output("failed: otter ⑂ kit is there already\n").to_stderr
+    end
+  end
+
+  context 'when one dude of the set has a taken fork' do
+    let(:lark) { dude('lark', 'l1') }
+    let(:sut) { described_class.new([otter, lark], 'kit', registry) }
+    let(:taken_otter) { Object.new }
+
+    before do
+      stub(Dude::Dudes::NameTaken).new('otter ⑂ kit', registry, []) do
+        taken_otter
+      end
+      stub(taken_otter).call { true }
+    end
+
+    it 'refuses only the dude with the taken fork' do
+      expect { expect(sut.call).to eq([otter]) }
+        .to output("failed: otter ⑂ kit is there already\n").to_stderr
+    end
+
+    it 'makes the fork of the other dude only' do
+      dont_allow(Dude::Dudes::ForkCreation).new(otter, 'kit', registry)
+      mock(Dude::Dudes::ForkCreation).new(lark, 'kit', registry) { creation }
+      mock(creation).call { true }
+      sut.call
+    end
   end
 
   context 'when one dude of the set has no session' do
