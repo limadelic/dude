@@ -64,7 +64,7 @@ describe Dude::Helpers::BareCommand do
   context 'when a command word stands alone after a name' do
     [
       'abide', 'abided', 'sub', 'unpub', 'pub', 'tcr', 'transcript',
-      'background_tasks', 'hooks', 'recap'
+      'hooks', 'recap'
     ].each do |word|
       it "refuses #{word}" do
         expect(refused_after_name(word)).to be true
@@ -89,7 +89,7 @@ describe Dude::Helpers::BareCommand do
   context 'when a command word takes exactly the words that follow it' do
     [
       %w[news 5], %w[hooks on], %w[hooks off], %w[cat riley],
-      %w[transcript scan], %w[background_tasks list], %w[dudes list]
+      %w[transcript scan], %w[dudes list]
     ].each do |words|
       it "refuses #{words.join(' ')}" do
         expect(refused_after_name(*words)).to be true

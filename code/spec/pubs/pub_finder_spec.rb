@@ -1,4 +1,5 @@
 require_relative '../spec_helper'
+require_relative "../../lib/dude"
 require_relative "../../lib/dude/pubs/pub_finder"
 
 describe Dude::Pubs::PubFinder do
@@ -7,7 +8,7 @@ describe Dude::Pubs::PubFinder do
   describe '.find_nearest_pub' do
     let(:proj_claude) { '/proj/.claude' }
     let(:dudes_dir) { File.join(proj_claude, 'dudes') }
-    let(:global_dudes) { File.expand_path('~/.claude/dudes') }
+    let(:global_dudes) { Dude::GLOBAL_DIR }
 
     before do
       stub(File).exist?(anything) { true }

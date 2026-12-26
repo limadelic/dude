@@ -6,7 +6,6 @@ require_relative '../sentence'
 require_relative '../sentence_help'
 require_relative 'recap_command'
 require_relative 'dudes_command'
-require_relative 'background_tasks_command'
 require_relative 'transcript_command'
 require_relative 'command'
 require_relative 'sentence_entry'
@@ -133,19 +132,8 @@ module Dude
       desc "no_worktree", "Hook: an agent gets no worktree", hide: true
       def no_worktree = Dude::NoWorktree.new.run
 
-      desc "alley-pr", "Create PR for current branch"
-      def alley_pr
-        require_relative '../pubs/alley_pr'
-        puts Dude::Pubs::AlleyPr.new.execute
-      rescue StandardError => e
-        puts e.message
-      end
-
       desc "dudes", "Manage dudes"
       subcommand :dudes, DudesCommand
-
-      desc "background_tasks", "Manage background tasks"
-      subcommand :background_tasks, BackgroundTasksCommand
 
       desc "transcript", "Manage transcripts"
       subcommand :transcript, TranscriptCommand

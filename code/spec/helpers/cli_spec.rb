@@ -2,7 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
 require_relative '../../lib/dude/pubs/tcr'
 require_relative '../../lib/dude/news/news'
-require_relative '../../lib/dude/pubs/alley_pr'
 require_relative '../../lib/dude/yolo'
 
 describe Dude::Helpers::Cli do
@@ -137,7 +136,8 @@ describe Dude::Helpers::Cli do
     end
 
     it 'shows the sentence usage for words that are no command or filter' do
-      [%w[-gecko], %w[hi there]].each do |words|
+      [%w[-gecko], %w[hi there], %w[alley-pr], %w[background_tasks]]
+        .each do |words|
         expect do
           expect { described_class.start(words) }.to(
             raise_error(SystemExit) do |error|
@@ -181,7 +181,7 @@ describe Dude::Helpers::Cli do
     it 'asks claude for no names' do
       dont_allow(Dude::Dudes::Known).new
       cli = described_class
-      [%w[status_line], %w[alley-pr], %w[help]].each do |words|
+      [%w[status_line], %w[help]].each do |words|
         args = [words, Dude::Helpers.registry, cli.commands.keys, cli.typed]
         expect(Dude::SwitchName.rewrite(*args)).to eq(words)
       end
@@ -337,24 +337,6 @@ describe Dude::Helpers::Cli do
           end
         )
       end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
-    end
-  end
-
-  describe 'alley-pr' do
-    let(:alley) { Object.new }
-
-    it 'prints what the class returns' do
-      stub(Dude::Pubs::AlleyPr).new { alley }
-      stub(alley).execute { 'https://github.com/BuildBot/dude/pull/1' }
-      expect { described_class.start(%w[alley-pr]) }
-        .to output("https://github.com/BuildBot/dude/pull/1\n").to_stdout
-    end
-
-    it 'prints the message of an error the class raises' do
-      stub(Dude::Pubs::AlleyPr).new { alley }
-      stub(alley).execute { raise 'No PR found' }
-      expect { described_class.start(%w[alley-pr]) }
-        .to output("No PR found\n").to_stdout
     end
   end
 

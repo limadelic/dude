@@ -7,9 +7,7 @@ Feature: Help shows the commands and the words of a sentence
       Commands:
         dude abide                    # Watch inbox and return first message
         dude abided [FROM] [REPLY]    # Dequeue wip, optionally reply
-        dude alley-pr                 # Create PR for current branch
         dude ask NAME MESSAGE         # Ask a dude something
-        dude background_tasks         # Manage background tasks
         dude bar [PIECE|on|off|sort]  # Print the bar or a piece, switch it
         dude doms                     # List doms: emoji, name, row count
         dude don                      # Show the don of a dom
@@ -79,7 +77,6 @@ Feature: Help shows the commands and the words of a sentence
       | hooks     | dude hooks [on\|off]  # Put the dude hooks in or out of settings.json |
       | yolo      | dude yolo  # Agent view with no permission prompts      |
       | doms      | dude doms  # List doms: emoji, name, row count                  |
-      | alley-pr  | dude alley-pr  # Create PR for current branch                   |
 
   Scenario: Help of two words prints a line for each, in order
     * > dude help ls solos

@@ -3,7 +3,6 @@ require_relative '../../lib/dude/helpers/cli'
 require_relative '../../lib/dude/helpers/command'
 require_relative '../../lib/dude/helpers/dudes_command'
 require_relative '../../lib/dude/helpers/transcript_command'
-require_relative '../../lib/dude/helpers/background_tasks_command'
 
 describe Dude::Helpers::Command do
   let(:klass) do
@@ -32,7 +31,6 @@ describe Dude::Helpers::Command do
   {
     'dudes list' => %w[dudes list],
     'transcript scan' => %w[transcript scan],
-    'background_tasks list' => %w[background_tasks list],
     'recap guard' => %w[recap guard]
   }.each do |usage, words|
     it "prints the whole command for #{usage}" do
