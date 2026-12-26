@@ -37,14 +37,14 @@ module Dude
       end
 
       def first(result)
-        result.is_a?(String) ? result.lines.first.to_s.strip : ''
+        result.is_a?(String) ? Hold.first_line(result).strip : ''
       end
 
       def held?(out)
         return false if Hold.bypass?(out)
 
         Hold.new(@name, out, Loops::Agents.new.rows).held?
-      rescue Claude::Failed, Claude::Missing
+      rescue Claude::Missing
         false
       end
 

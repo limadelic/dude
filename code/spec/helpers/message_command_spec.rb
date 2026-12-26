@@ -17,6 +17,7 @@ describe Dude::Helpers::MessageCommand do
     ]
   end
   let(:failed) { {} }
+  let(:kinds) { {} }
   let(:sent) { [] }
 
   before do
@@ -33,8 +34,14 @@ describe Dude::Helpers::MessageCommand do
   def sender(name)
     reason = failed[name]
     Object.new.tap do |object|
-      stub(object).call { raise Dude::Dudes::Claude::Failed, reason if reason }
+      stub(object).call { outcome(name, reason) }
     end
+  end
+
+  def outcome(name, reason)
+    raise Dude::Dudes::Claude::Failed, reason if reason
+
+    kinds.fetch(name, :sent)
   end
 
   describe '#call' do
@@ -63,6 +70,45 @@ describe Dude::Helpers::MessageCommand do
       end
     end
 
+    context 'when a dude is held' do
+      let(:kinds) { { 'elm.fern' => :held } }
+
+      it 'says held by and exits 0' do
+        expect { sut.call }.to output(<<~OUT).to_stdout
+          “please push your work” → held by elm.fern
+          “please push your work” → sent to elm.reed
+        OUT
+      end
+    end
+
+    context 'when no dude is live' do
+      let(:live) { [] }
+
+      it 'says each is off and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output(<<~OUT).to_stdout
+          elm.fern is off
+          elm.reed is off
+        OUT
+      end
+    end
+
+    context 'when the set is empty' do
+      let(:words) { %w[dom elm hi] }
+      let(:dudes) { [] }
+
+      it 'prints 0 dudes and exits 1' do
+        expect do
+          expect { sut.call }.to raise_error(SystemExit) do |error|
+            expect(error.status).to eq(1)
+          end
+        end.to output("0 dudes\n").to_stdout
+      end
+    end
+
     context 'when a dude does not get the message' do
       let(:failed) { { 'elm.fern' => 'no answer from elm.fern' } }
 
@@ -84,7 +130,9 @@ describe Dude::Helpers::MessageCommand do
       let(:dudes) { [] }
 
       it 'is a message to the set' do
-        expect { sut.call }.to output("0 dudes\n").to_stdout
+        expect do
+          expect { sut.call }.to raise_error(SystemExit)
+        end.to output("0 dudes\n").to_stdout
       end
     end
 
@@ -93,7 +141,9 @@ describe Dude::Helpers::MessageCommand do
       let(:dudes) { [] }
 
       it 'is a message to the empty set, not too wide' do
-        expect { sut.call }.to output("0 dudes\n").to_stdout
+        expect do
+          expect { sut.call }.to raise_error(SystemExit)
+        end.to output("0 dudes\n").to_stdout
       end
     end
 

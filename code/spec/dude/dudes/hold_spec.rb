@@ -120,6 +120,12 @@ describe Dude::Dudes::Hold do
     expect(described_class.new('donny', line, live(LIVE)).held?).to be false
   end
 
+  it 'holds when a blank line comes before the system line' do
+    write('live', job(LIVE, ['--dangerously-skip-permissions']))
+    sender = described_class.new('donny', "\n#{out}", live(LIVE))
+    expect(sender.held?).to be true
+  end
+
   it 'sends when the sender output is no hash' do
     write('live', job(LIVE, ['--dangerously-skip-permissions']))
     expect(described_class.new('donny', "[1]\n", live(LIVE)).held?).to be false

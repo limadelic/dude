@@ -18,6 +18,10 @@ module Dude
         new(nil, out, []).sender_mode == BYPASS
       end
 
+      def self.first_line(text)
+        text.lines.find { |line| !line.strip.empty? }.to_s
+      end
+
       def held?
         sender = sender_mode
         job = state
@@ -27,7 +31,7 @@ module Dude
       end
 
       def sender_mode
-        parsed(@out.lines.first.to_s)&.dig('permissionMode')
+        parsed(self.class.first_line(@out))&.dig('permissionMode')
       end
 
       private

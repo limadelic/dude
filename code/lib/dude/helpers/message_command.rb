@@ -31,10 +31,15 @@ module Dude
       end
 
       def deliver_to(dudes)
-        return puts('0 dudes') if dudes.empty?
+        return fail_run('0 dudes') if dudes.empty?
 
         results = dudes.map { |dude| deliver(dude) }
-        exit 1 if results.include?(false)
+        exit 1 if results.include?(false) || !results.include?(true)
+      end
+
+      def fail_run(line)
+        puts line
+        exit 1
       end
 
       private

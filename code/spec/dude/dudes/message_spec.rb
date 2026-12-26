@@ -81,6 +81,11 @@ describe Dude::Dudes::Message do
       expect(sut.call).to eq(:sent)
     end
 
+    it 'sends when no live row exists' do
+      fake_claude(sender('default'), agents: '[]')
+      expect(sut.call).to eq(:sent)
+    end
+
     it 'holds the text when the live job of the name is held' do
       job(['--dangerously-skip-permissions'])
       fake_claude(sender('default'), agents: row)
@@ -162,6 +167,14 @@ describe Dude::Dudes::Message do
 
     it 'raises the result of a JSON line, never the raw JSON' do
       line = JSON.generate(type: 'result', result: "Not logged in\nrun login")
+      fake_claude([line], exit_code: 1)
+      expect {
+        sut.call
+      }.to raise_error(Dude::Dudes::Claude::Failed, 'Not logged in')
+    end
+
+    it 'raises the first line with text of a result that starts blank' do
+      line = JSON.generate(type: 'result', result: "\nNot logged in\nrun login")
       fake_claude([line], exit_code: 1)
       expect {
         sut.call
