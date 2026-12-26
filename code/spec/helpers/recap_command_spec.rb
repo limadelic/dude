@@ -10,8 +10,9 @@ describe Dude::Helpers::RecapCommand do
   let(:sut) { described_class.new }
 
   it 'prints the usage line and exits 1 for a stray word' do
-    expect { sut.line('donny') }
-      .to raise_error(SystemExit, 'dude recap  # Give a session its local')
+    expect_abort("dude recap  # Give a session its local\n") do
+      sut.line('donny')
+    end
   end
 
   def with_home(files, &block)

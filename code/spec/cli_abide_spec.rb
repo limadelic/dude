@@ -40,8 +40,7 @@ describe Dude::Helpers::Cli do
     it 'says so in one line when no dude is running' do
       stub(dudes).current { nil }
 
-      expect { sut.sub('myapp') }
-        .to raise_error(SystemExit, 'failed: no dude running')
+      expect_abort("failed: no dude running\n") { sut.sub('myapp') }
     end
   end
 end

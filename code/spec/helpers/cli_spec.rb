@@ -69,8 +69,9 @@ describe Dude::Helpers::Cli do
       before { stub(dudes).current { nil } }
 
       it 'says so in one line' do
-        expect { sut.invoke(:reply, ['sender', 'hello']) }
-          .to raise_error(SystemExit, 'failed: no dude running')
+        expect_abort("failed: no dude running\n") do
+          sut.invoke(:reply, ['sender', 'hello'])
+        end
       end
     end
   end
