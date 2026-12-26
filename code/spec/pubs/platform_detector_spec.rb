@@ -58,29 +58,38 @@ describe Dude::Pubs::PlatformDetector do
     end
 
     context 'unknown extension' do
-      it 'raises error' do
+      it 'says so in one line' do
         expect {
           described_class.detect(['app.py'])
         }.to raise_error(
-          RuntimeError,
-          /TCR only supports .rb, .ex, .exs, .cs, .ts, .js files/
+          SystemExit,
+          /failed: TCR only supports .rb, .ex, .exs, .cs, .ts, .js files/
         )
       end
     end
 
     context 'mixed platforms' do
-      it 'raises error' do
+      it 'says so in one line' do
         expect {
           described_class.detect(['app.rb', 'app.ex'])
-        }.to raise_error(RuntimeError, /TCR files must be the same platform/)
+        }.to raise_error(
+          SystemExit,
+          /failed: TCR files must be the same platform/
+        )
       end
     end
 
     context 'empty files list' do
-      it 'raises error' do
+      it 'says so in one line' do
         expect {
           described_class.detect([])
-        }.to raise_error(RuntimeError, /TCR requires at least one file/)
+        }.to raise_error(SystemExit, /failed: TCR requires at least one file/)
+      end
+
+      it 'exits with 1' do
+        expect {
+          described_class.detect([])
+        }.to raise_error(SystemExit) { |error| expect(error.status).to eq 1 }
       end
     end
   end
