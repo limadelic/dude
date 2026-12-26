@@ -35,6 +35,10 @@ module Dude
         minutes * 60
       end
 
+      def break?
+        label != 'work'
+      end
+
       def next
         return after_work if label == 'work'
         return Phase.first if label == 'long break'

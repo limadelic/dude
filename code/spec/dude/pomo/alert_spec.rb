@@ -7,6 +7,7 @@ describe Dude::Pomo::Alert do
 
   let(:pick) { ->(texts) { texts.first } }
   let(:alert) { described_class.new(%w[-sound], pick: pick) }
+  let(:work) { Dude::Pomo::Phase.first }
 
   {
     [] => %w[afplay osascript],
@@ -15,26 +16,26 @@ describe Dude::Pomo::Alert do
     %w[-sound -msg] => []
   }.each do |flags, names|
     it "runs #{names} with the flags #{flags}" do
-      expect(described_class.new(flags).calls('work').map(&:first)).to eq names
+      expect(described_class.new(flags).calls(work).map(&:first)).to eq names
     end
   end
 
   {
-    'work' => 'REFRESH 🔋',
-    'break' => 'FOCUS 🎯',
-    'long break' => 'FOCUS 🎯'
-  }.each do |label, text|
-    it "shows the first text of #{label} alert as #{text}" do
-      expect(alert.calls(label).last.last).to include("TIME TO #{text}")
+    Dude::Pomo::Phase.first => 'REFRESH 🔋',
+    Dude::Pomo::Phase.named('break') => 'FOCUS 🎯',
+    Dude::Pomo::Phase.named('long break') => 'FOCUS 🎯'
+  }.each do |phase, text|
+    it "shows the first text of #{phase.label} alert as #{text}" do
+      expect(alert.calls(phase).last.last).to include("TIME TO #{text}")
     end
   end
 
   it 'shows the title of the pomo' do
-    expect(alert.calls('work').last.last).to include('with title "🍅  POMO"')
+    expect(alert.calls(work).last.last).to include('with title "🍅  POMO"')
   end
 
   it 'gives up after 300 seconds' do
-    expect(alert.calls('work').last.last).to include('giving up after 300')
+    expect(alert.calls(work).last.last).to include('giving up after 300')
   end
 
   it 'hands the sound to the child' do

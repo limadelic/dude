@@ -47,4 +47,16 @@ describe Dude::Pomo::Phase do
   it 'gets nil for an unknown label' do
     expect(described_class.named('sideways')).to be_nil
   end
+
+  it 'is no break for work' do
+    expect(described_class.named('work')).not_to be_break
+  end
+
+  it 'is a break for break' do
+    expect(described_class.named('break')).to be_break
+  end
+
+  it 'is a break for long break' do
+    expect(described_class.named('long break')).to be_break
+  end
 end

@@ -20,30 +20,30 @@ module Dude
         @pick = pick
       end
 
-      def calls(label)
+      def calls(phase)
         list = []
         list << ['afplay', SOUND] if @sound
-        list << ['osascript', '-e', script(label)] if @msg
+        list << ['osascript', '-e', script(phase)] if @msg
         list
       end
 
       def ring(phase)
-        calls(phase.label).each { |argv| Child.capture2(*argv) }
+        calls(phase).each { |argv| Child.capture2(*argv) }
       end
 
       private
 
-      def script(label)
-        "display dialog \"#{body(label)}\" with title \"#{TITLE}\" " \
+      def script(phase)
+        "display dialog \"#{body(phase)}\" with title \"#{TITLE}\" " \
           'buttons {"OK"} default button "OK" giving up after 300'
       end
 
-      def body(label)
-        "         TIME TO #{@pick.call(words(label))}"
+      def body(phase)
+        "         TIME TO #{@pick.call(words(phase))}"
       end
 
-      def words(label)
-        label.include?('break') ? WORK_MSGS : BREAK_MSGS
+      def words(phase)
+        phase.break? ? WORK_MSGS : BREAK_MSGS
       end
     end
   end
