@@ -41,3 +41,10 @@ Feature: Words after a set are a message to its dudes
       """
       failed: heron: the words did not arrive
       """
+
+  @claude:held @jobs:heron_yolo
+  Scenario: A dude with no prompts holds the words for a yes
+    * > dude heron hi there
+      """
+      “hi there” → held by heron
+      """

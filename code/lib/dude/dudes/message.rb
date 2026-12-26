@@ -1,5 +1,6 @@
 require 'json'
 require_relative 'claude'
+require_relative 'hold'
 require_relative 'reply'
 
 module Dude
@@ -17,6 +18,8 @@ module Dude
       def call
         out = Claude.run(*arguments)
         raise Claude::Failed, 'the words did not arrive' unless sent?(out)
+
+        Hold.new(@name, out).held? ? :held : :sent
       end
 
       def sent?(out)

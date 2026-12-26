@@ -12,7 +12,9 @@ module Dude
 
       SHAPES = []
 
-      def self.sent(name, text) = "“#{text}” → sent to #{name}"
+      def self.sent(name, text, kind = :sent)
+        "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"
+      end
 
       def initialize(words, registry)
         @words = words
@@ -49,8 +51,9 @@ module Dude
       def deliver(dude)
         return puts("#{dude.name} is off") unless live.include?(dude.name)
 
-        sent = Attempt.call(dude.name) { send_text(dude.name) }
-        puts self.class.sent(dude.name, @text) if sent
+        kind = nil
+        sent = Attempt.call(dude.name) { kind = send_text(dude.name) }
+        puts self.class.sent(dude.name, @text, kind) if sent
         sent
       end
 

@@ -8,7 +8,8 @@ module ClaudeModes
     'broken_then_good' => :broken_claude,
     'echo' => :echo_claude,
     'stuck' => :stuck_claude,
-    'unsent' => :unsent_claude
+    'unsent' => :unsent_claude,
+    'held' => :held_claude
   }.freeze
 
   def set_claude_mode(mode)
@@ -32,6 +33,8 @@ module ClaudeModes
   def unsent_claude
     File.write(File.join(@bin, 'unsent'), '')
   end
+
+  def held_claude = nil
 
   def stuck_claude
     write_bin('bg.sh', bg_stub_silent, 0o755)

@@ -30,6 +30,8 @@ module ClaudeSendStub
       call = { type: 'tool_use', id: 'call1', name: 'SendMessage', input: input }
       back = { type: 'tool_result', tool_use_id: 'call1' }
       back[:content] = [{ type: 'text', text: JSON.generate(success: ok) }]
+      init = { type: 'system', subtype: 'init', permissionMode: 'default' }
+      puts JSON.generate(init)
       puts JSON.generate(type: 'assistant', message: { content: [call] })
       puts JSON.generate(type: 'user', message: { content: [back] })
     RUBY
