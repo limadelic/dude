@@ -186,17 +186,138 @@ describe Dude::Minion do
       end
     end
 
-    it 'lets a background Agent call that is not a fork through' do
-      input = { 'tool_input' => { 'run_in_background' => true } }
+    def write_agent(text)
+      dir = File.join(@claude, 'agents')
+      FileUtils.mkdir_p(dir)
+      File.write(File.join(dir, 'k.md'), text)
+    end
+
+    def file_with(model)
+      write_agent("---\nname: k\nmodel: #{model}\n---\nbody\n")
+    end
+
+    def file_without_model
+      write_agent("---\nname: k\n---\nbody\n")
+    end
+
+    def agent_call(model = nil)
+      tool = { 'run_in_background' => true, 'subagent_type' => 'k' }
+      tool['model'] = model if model
+      { 'cwd' => File.join(@home, 'work'), 'tool_input' => tool }
+    end
+
+    def passes_agent(input)
       expect { hook('sid-reed', 'Agent', input) }.not_to output.to_stdout
     end
 
+    def refuses_model(input)
+      expect { hook('sid-reed', 'Agent', input) }
+        .to output(/send the minion with model haiku/).to_stdout
+    end
+
+    it 'lets a background haiku Agent call through with no file' do
+      passes_agent(agent_call('haiku'))
+    end
+
+    it 'refuses a background Agent call on sonnet or opus with no file' do
+      refuses_model(agent_call('sonnet'))
+      refuses_model(agent_call('opus'))
+    end
+
+    it 'refuses a background Agent call with no model and no file' do
+      refuses_model(agent_call)
+    end
+
+    it 'refuses a call with no model when the file has no model line' do
+      file_without_model
+      refuses_model(agent_call)
+    end
+
+    it 'lets a call with no model through when the file is on haiku' do
+      file_with('haiku')
+      passes_agent(agent_call)
+    end
+
+    it 'lets a call with no model through when the file is on opus' do
+      file_with('opus')
+      passes_agent(agent_call)
+    end
+
+    it 'refuses a call with no model when the file is on sonnet' do
+      file_with('sonnet')
+      refuses_model(agent_call)
+    end
+
+    it 'lets a haiku call through whatever the file says' do
+      file_with('sonnet')
+      passes_agent(agent_call('haiku'))
+    end
+
+    it 'refuses a sonnet call whatever the file says' do
+      file_with('opus')
+      refuses_model(agent_call('sonnet'))
+    end
+
+    it 'refuses an opus call when the file is not on opus' do
+      file_with('haiku')
+      refuses_model(agent_call('opus'))
+    end
+
+    it 'lets an opus call through when the file is on opus' do
+      file_with('opus')
+      passes_agent(agent_call('opus'))
+    end
+
+    it 'refuses an opus call when the file is on sonnet' do
+      file_with('sonnet')
+      refuses_model(agent_call('opus'))
+    end
+
+    it 'lets a call through when the file is there but cannot be read' do
+      FileUtils.mkdir_p(File.join(@claude, 'agents', 'k.md'))
+      passes_agent(agent_call)
+    end
+
+    it 'lets a claude-haiku call through with no file' do
+      passes_agent(agent_call('claude-haiku-5-5'))
+    end
+
+    it 'lets a claude-opus call through when the file is on claude-opus' do
+      file_with('claude-opus-5-6')
+      passes_agent(agent_call('claude-opus-5-6'))
+    end
+
+    it 'lets a call with no model through when the file is on claude-haiku' do
+      file_with('claude-haiku-5-5')
+      passes_agent(agent_call)
+    end
+
+    it 'refuses a claude-opus call with no file' do
+      refuses_model(agent_call('claude-opus-5-6'))
+    end
+
+    it 'refuses a claude-opus call when the file is on haiku' do
+      file_with('haiku')
+      refuses_model(agent_call('claude-opus-5-6'))
+    end
+
+    it 'reads the file of the project before the one of the home' do
+      file_with('sonnet')
+      project = File.join(@home, 'work', '.claude', 'agents')
+      FileUtils.mkdir_p(project)
+      File.write(File.join(project, 'k.md'), "---\nmodel: haiku\n---\n")
+      passes_agent(agent_call)
+    end
+
     it 'denies an Agent call that is not in the background' do
-      [{}, { 'run_in_background' => false }].each do |agent|
-        input = { 'tool_input' => agent }
-        expect { hook('sid-reed', 'Agent', input) }
-          .to output(/send the minion in the background/).to_stdout
-      end
+      agent = { 'run_in_background' => false }
+      input = { 'tool_input' => agent }
+      expect { hook('sid-reed', 'Agent', input) }
+        .to output(/send the minion in the background/).to_stdout
+    end
+
+    it 'lets an Agent call with no background field through' do
+      passes_agent({ 'tool_input' => { 'model' => 'haiku' } })
     end
 
     it 'denies a background fork' do

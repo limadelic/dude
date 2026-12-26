@@ -59,7 +59,7 @@ module Dude
 
     def refusal(data, name)
       return if own_local?(data, name) || free_read?(data)
-      return MinionAgent.new(data['tool_input']).reason if agent?(data)
+      return agent_reason(data) if agent?(data)
 
       tool = data['tool_name'].to_s
       return ASK if tool == 'Read'
@@ -68,6 +68,10 @@ module Dude
     end
 
     def agent?(data) = data['tool_name'] == 'Agent'
+
+    def agent_reason(data)
+      MinionAgent.new(data['tool_input'], @home, data['cwd']).reason
+    end
 
     def free_read?(data)
       data['tool_name'] == 'Read' &&

@@ -231,3 +231,8 @@ Feature: Minion denies the main session of a dude legwork
     Examples:
       | agent  | reason                          |
       | a fork | send a haiku minion, not a fork |
+
+    @hook:agent_not_haiku
+    Examples:
+      | agent                 | reason                           |
+      | a minion not on haiku | send the minion with model haiku |
