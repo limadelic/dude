@@ -164,6 +164,23 @@ describe Dude::Helpers::Targets do
         expect(sut.call).to eq([])
       end
     end
+    context 'when a fork of the name is live too' do
+      let(:names) { ['otter'] }
+      let(:roster) { {} }
+      let(:agent_rows) do
+        [
+          { 'name' => 'otter ⑂ fig', 'sessionId' => 'f9', 'pid' => 2 },
+          { 'name' => 'otter', 'sessionId' => 'o9', 'pid' => 1 }
+        ]
+      end
+
+      it 'gives only the live session of the name' do
+        expect(sut.call).to eq(
+          [Dude::Helpers::MoveTarget.new('otter', 'o9', 'plum')]
+        )
+      end
+    end
+
     context 'when two running sessions have the name of a roster row' do
       let(:agent_rows) do
         [
