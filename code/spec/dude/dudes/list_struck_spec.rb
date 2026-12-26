@@ -26,9 +26,8 @@ describe Dude::Dudes::List do
   context 'with no doms' do
     it 'prints a removed dude that is live once, struck' do
       Dir.mktmpdir('listreal') do |dir|
-        out = list_for(dir, silos, doms)
-        expect(out.scan('otter').size).to eq(1)
-        expect(out).to include("\e[9motter\e[0m")
+        expect(list_for(dir, silos, doms))
+          .to eq("  \e[9motter\e[0m")
       end
     end
   end
@@ -42,9 +41,9 @@ describe Dude::Dudes::List do
 
     it 'prints a removed dude that is live once, struck' do
       Dir.mktmpdir('listreal') do |dir|
-        out = list_for(dir, silos, doms)
-        expect(out.scan('otter').size).to eq(1)
-        expect(out).to include("\e[9motter\e[0m")
+        expect(list_for(dir, silos, doms)).to eq(
+          "🐶 alpha\n  \e[9malpha.one\e[0m\n  \e[9motter\e[0m"
+        )
       end
     end
   end

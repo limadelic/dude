@@ -157,16 +157,6 @@ describe Dude::Dudes::List do
       end
     end
 
-    context 'when a removed dude is live and has no roster row' do
-      let(:removed) { ['otter'] }
-      let(:live) { [{ 'name' => 'otter', 'state' => 'idle' }] }
-      let(:dom_of) { { 'otter' => 'alpha' } }
-
-      it 'does not print it' do
-        expect(sut.call).not_to include('otter')
-      end
-    end
-
     context 'when a removed dude is live in its own session' do
       let(:removed) { ['otter'] }
       let(:live) do

@@ -193,9 +193,10 @@ describe Dude::Dudes::Park do
   end
 
   it 'seats the dude in the roster with its session, after it removes' do
-    stub(seat).call { |*args| calls << [:seat, *args.first(2)] }
+    stub(seat).call { |*args| calls << [:seat, *args] }
     sut.call
-    expect(calls).to eq([[:stop, true], [:rm], [:seat, 'robin', session]])
+    expect(calls)
+      .to eq([[:stop, true], [:rm], [:seat, 'robin', session, live.first]])
   end
 
   it 'keeps the row of the session in the parked file' do

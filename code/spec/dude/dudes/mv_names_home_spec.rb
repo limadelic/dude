@@ -1,6 +1,7 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/mv_names'
 require_relative '../../../lib/dude/dudes/parked'
+require_relative '../../../lib/dude/dudes/aside'
 require_relative '../../../lib/dude/helpers/move_target'
 require 'fileutils'
 require 'json'
@@ -76,6 +77,44 @@ describe Dude::Dudes::MvNames do
       rename('otter', 'fig')
       expect(read_home(home, 'CLAUDE.md')).to eq("You are otter.\n")
       expect(read_home(home, 'CLAUDE.local.md')).to eq("# otter\n")
+    end
+  end
+
+  context 'when a removed dude has the same home' do
+    before do
+      write_roster(
+        'otter' => { 'id' => 'o1', 'dom' => 'fig', 'home' => home },
+        'finch' => {
+          'id' => 'f2', 'dom' => 'fig', 'home' => home, 'removed' => true
+        }
+      )
+      write_home(home, "You are otter.\n", "# otter\n")
+    end
+
+    it 'keeps both files byte for byte' do
+      rename('otter', 'fig')
+      expect(read_home(home, 'CLAUDE.md')).to eq("You are otter.\n")
+      expect(read_home(home, 'CLAUDE.local.md')).to eq("# otter\n")
+    end
+  end
+
+  context 'when a removed dude steps aside for a new one' do
+    let(:walter) { File.join(root, 'fig/.claude/silos/walter') }
+
+    before do
+      write_roster(
+        'walter' => {
+          'id' => 'w1', 'dom' => 'fig', 'home' => walter, 'removed' => true
+        }
+      )
+      write_home(walter, "You are walter.\n", "# walter\n")
+    end
+
+    it 'gives the first line of both files the new name in its home' do
+      Dude::Dudes::Aside.new('walter', fresh).call('walter1')
+      new_home = fresh.removed_rows.dig('walter1', 'home')
+      expect(read_home(new_home, 'CLAUDE.md')).to eq("You are walter1.\n")
+      expect(read_home(new_home, 'CLAUDE.local.md')).to eq("# walter1\n")
     end
   end
 

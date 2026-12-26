@@ -79,6 +79,19 @@ describe Dude::Dudes::MvNames do
     File.chmod(0o644, path)
   end
 
+  it 'prints a file it can not read and changes the other' do
+    path = File.join(home, 'CLAUDE.md')
+    write('CLAUDE.md', "You are otter.\n")
+    write('CLAUDE.local.md', "# otter\n")
+    File.chmod(0o000, path)
+    expect { mv }.to output("left: #{path}\n").to_stdout
+    File.chmod(0o644, path)
+    expect(read('CLAUDE.md')).to eq("You are otter.\n")
+    expect(read('CLAUDE.local.md')).to eq("# wren\n")
+  ensure
+    File.chmod(0o644, path)
+  end
+
   it 'keeps a file that is not UTF-8 and changes the other' do
     path = File.join(home, 'CLAUDE.md')
     bytes = "You are otter.\n\xE9\n".b
