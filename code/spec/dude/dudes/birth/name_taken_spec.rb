@@ -39,6 +39,15 @@ describe Dude::Dudes::Birth::NameTaken do
       end
     end
 
+    context 'when a fork of the name is in the roster' do
+      let(:name) { 'wren ⑂ dew' }
+      let(:roster) { { 'wren ⑂ dew' => { 'id' => 'x1' } } }
+
+      it 'is true' do
+        expect(sut.call).to be(true)
+      end
+    end
+
     context 'when a removed dude has the name' do
       let(:removed) { ['wren'] }
 

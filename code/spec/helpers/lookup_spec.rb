@@ -23,6 +23,10 @@ describe Dude::Helpers::Lookup do
       it 'gives the live session id' do
         expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w9'
       end
+
+      it 'gives the live session id when the roster row has no id' do
+        expect(sut.id('wren', {})).to eq 'w9'
+      end
     end
 
     context 'when the dude is not live' do

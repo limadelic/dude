@@ -73,6 +73,10 @@ describe Dude::Dudes::Moves::Rename::Family do
     it 'renames the fork to the new name' do
       expect(family.names).to eq('otter ⑂ dew' => 'wren')
     end
+
+    it 'is shared with the home of its parent' do
+      expect(family.shared?).to be true
+    end
   end
 
   context 'with a fork whose name has no mark' do
