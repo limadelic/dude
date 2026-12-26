@@ -91,8 +91,9 @@ describe Dude::Dudes::MvNames do
       write_home(home, "You are otter.\n", "# otter\n")
     end
 
-    it 'keeps both files byte for byte' do
+    it 'keeps both files byte for byte and names the row wren' do
       rename('otter', 'fig')
+      expect(fresh.roster.dig('wren', 'home')).to eq(home)
       expect(read_home(home, 'CLAUDE.md')).to eq("You are otter.\n")
       expect(read_home(home, 'CLAUDE.local.md')).to eq("# otter\n")
     end
@@ -112,7 +113,8 @@ describe Dude::Dudes::MvNames do
 
     it 'gives the first line of both files the new name in its home' do
       Dude::Dudes::Aside.new('walter', fresh).call('walter1')
-      new_home = fresh.removed_rows.dig('walter1', 'home')
+      new_home = File.join(root, 'fig/.claude/silos/walter1')
+      expect(File.file?(File.join(new_home, 'CLAUDE.md'))).to be true
       expect(read_home(new_home, 'CLAUDE.md')).to eq("You are walter1.\n")
       expect(read_home(new_home, 'CLAUDE.local.md')).to eq("# walter1\n")
     end
