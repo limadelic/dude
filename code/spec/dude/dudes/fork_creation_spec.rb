@@ -79,7 +79,7 @@ describe Dude::Dudes::ForkCreation do
       expect(calls).to eq(order)
     end
 
-    it 'writes the first row before the start, with no id' do
+    it 'writes the first row with no id' do
       mock(writer).add('silos', 'otter ⑂ kit', first_row)
       expect { sut.call }.to output(made).to_stdout
     end
@@ -202,7 +202,7 @@ describe Dude::Dudes::ForkCreation do
         expect { exit_error }.to output(interrupted).to_stderr
       end
 
-      it 'exits 1 with no output on stdout' do
+      it 'exits 1' do
         expect { expect(exit_error.status).to eq(1) }
           .to output(interrupted).to_stderr.and output('').to_stdout
       end
