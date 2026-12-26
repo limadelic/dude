@@ -19,8 +19,12 @@ describe Dude::Pomo::Timer do
   end
 
   let(:state) { Dude::Pomo::State.new }
-  let(:sut) { described_class.new(clock: -> { 1000 }) }
+  let(:alert) { Object.new }
+  let(:rung) { [] }
+  let(:sut) { described_class.new(clock: -> { 1000 }, alert: alert) }
   let(:lock) { File.join(@dir, 'pomo.lock') }
+
+  before { stub(alert).ring { |phase| rung << phase.label } }
 
   def stop_locked
     pid = File.exist?(lock) ? File.read(lock).to_i : 0
@@ -57,7 +61,8 @@ describe Dude::Pomo::Timer do
   end
 
   it 'ends the phase 25 minutes from the wall clock by default' do
-    expect { described_class.new.on }.to output(/started/).to_stdout
+    expect { described_class.new(alert: alert).on }
+      .to output(/started/).to_stdout
     _label, end_time, _round = state.read
     expect(end_time).to be_within(2).of(Time.now.to_i + 1500)
   ensure
@@ -98,7 +103,11 @@ describe Dude::Pomo::Timer do
       end
     end
     let(:morning) { Time.local(2026, 12, 25, 9).to_i }
-    let(:timer) { described_class.new(clock: -> { morning }, sleeper: sleeper) }
+    let(:timer) do
+      described_class.new(clock: -> { morning }, sleeper: sleeper, alert: alert)
+    end
+
+    before { state.write('work', morning + 1500, 1) }
 
     it 'sleeps each phase of one full cycle in order' do
       timer.chain(Dude::Pomo::Phase.first)
@@ -108,6 +117,25 @@ describe Dude::Pomo::Timer do
     it 'leaves the status at the last phase it started' do
       timer.chain(Dude::Pomo::Phase.first)
       expect(state.read).to eq(['work', morning + 1500, 1])
+    end
+
+    it 'rings the alert at the end of each phase' do
+      timer.chain(Dude::Pomo::Phase.first)
+      expect(rung.first(2)).to eq(['work', 'break'])
+    end
+
+    it 'does not ring when the status is gone at the end of a phase' do
+      gone = described_class.new(
+        clock: -> { morning }, sleeper: ->(_secs) { state.clear }, alert: alert
+      )
+      gone.chain(Dude::Pomo::Phase.first)
+      expect(rung).to eq([])
+    end
+
+    it 'ends the chain when the status is gone after the alert' do
+      stub(alert).ring { state.clear }
+      timer.chain(Dude::Pomo::Phase.first)
+      expect([slept, state.read]).to eq([[1500], nil])
     end
   end
 
@@ -127,7 +155,11 @@ describe Dude::Pomo::Timer do
         raise StopIteration if slept.size == 3
       end
     end
-    let(:timer) { described_class.new(clock: clock, sleeper: sleeper) }
+    let(:timer) do
+      described_class.new(clock: clock, sleeper: sleeper, alert: alert)
+    end
+
+    before { state.write('work', 0, 1) }
 
     def start_at(hour, min)
       @now = Time.local(2026, 12, 25, hour, min).to_i
@@ -155,6 +187,12 @@ describe Dude::Pomo::Timer do
         .to eq(
           [[1500], false, false]
         )
+    end
+
+    it 'still rings the last phase at 16:20 and then ends' do
+      start_at(16, 5)
+      timer.chain(Dude::Pomo::Phase.first)
+      expect([rung, slept, state.read]).to eq([['work'], [1500], nil])
     end
   end
 end

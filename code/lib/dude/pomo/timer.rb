@@ -2,6 +2,7 @@ require_relative 'state'
 require_relative 'phase'
 require_relative 'quiet'
 require_relative 'old'
+require_relative 'alert'
 
 module Dude
   module Pomo
@@ -10,11 +11,12 @@ module Dude
 
       def initialize(
         state: State.new, clock: -> { Time.now.to_i },
-        sleeper: ->(secs) { sleep secs }
+        sleeper: ->(secs) { sleep secs }, alert: Alert.new
       )
         @state = state
         @clock = clock
         @sleeper = sleeper
+        @alert = alert
       end
 
       def on(phase = Phase.first)
@@ -26,13 +28,21 @@ module Dude
       def chain(phase)
         loop do
           @sleeper.call(phase.seconds)
-          return @state.clear if Quiet.new(@clock.call).evening?
+          return @state.clear unless finish(phase)
 
           phase = next_phase(phase)
         end
       end
 
       private
+
+      def finish(phase)
+        return false unless @state.active?
+
+        @state.write('transitioning', 0, phase.round)
+        @alert.ring(phase)
+        @state.active? && !Quiet.new(@clock.call).evening?
+      end
 
       def next_phase(phase)
         quiet = Quiet.new(@clock.call)
