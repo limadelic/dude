@@ -8,14 +8,17 @@ module Dude
 
     def self.local(argv)
       require 'eli'
-      ::Eli::CLI.new(argv).run
+      out = StringIO.new
+      code = swap(out, $stderr) { ::Eli::CLI.new(argv).run }
+      $stdout.print tilde(out.string)
+      code
     end
 
     def self.check(argv)
       code, out, err = run(argv)
       return [] if code.zero?
 
-      hits = out.lines(chomp: true)
+      hits = tilde(out).lines(chomp: true)
       code == 1 && hits.any? ? hits : [reason(err, code)]
     end
 
@@ -39,6 +42,10 @@ module Dude
       "eli: #{err.strip.empty? ? "exit #{code}" : err.strip}"
     end
 
-    private_class_method :run, :swap, :reason
+    def self.tilde(text)
+      text.gsub(%r{#{Regexp.escape(Dir.home)}(?=/)}, '~')
+    end
+
+    private_class_method :run, :swap, :reason, :tilde
   end
 end

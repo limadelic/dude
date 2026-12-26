@@ -45,6 +45,18 @@ describe Dude::Eli do
     it 'returns the code of elint' do
       expect(described_class.local(argv)).to eq(2)
     end
+
+    context 'when the local is in the home' do
+      let(:file) { "#{Dir.home}/plum/CLAUDE.local.md" }
+      let(:code) { 1 }
+      let(:out) { "#{file}:3 plum/pit too ripe\n" }
+      let(:err) { '' }
+
+      it 'prints the home as a tilde' do
+        expect { described_class.local(argv) }
+          .to output("~/plum/CLAUDE.local.md:3 plum/pit too ripe\n").to_stdout
+      end
+    end
   end
 
   describe '.check' do
@@ -60,6 +72,17 @@ describe Dude::Eli do
         expect(described_class.check(argv)).to eq(
           ["#{file}:3 plum/pit too ripe", "#{file}:9 fig/jam too sweet"]
         )
+      end
+    end
+
+    context 'when the hits are in the home' do
+      let(:file) { "#{Dir.home}/plum/CLAUDE.local.md" }
+      let(:code) { 1 }
+      let(:out) { "#{file}:3 plum/pit too ripe\n" }
+
+      it 'returns the hits with the home as a tilde' do
+        expect(described_class.check(argv))
+          .to eq(['~/plum/CLAUDE.local.md:3 plum/pit too ripe'])
       end
     end
 
