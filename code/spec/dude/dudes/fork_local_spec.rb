@@ -67,5 +67,16 @@ describe Dude::Dudes::ForkLocal do
       dont_allow(FileUtils).mv(path, '/fixture/tmp')
       sut.drop
     end
+
+    context 'when the local was there' do
+      let(:there) { true }
+
+      before { sut.make }
+
+      it 'moves nothing' do
+        dont_allow(FileUtils).mv(path, '/fixture/tmp')
+        sut.drop
+      end
+    end
   end
 end
