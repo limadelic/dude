@@ -3,7 +3,6 @@ require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/roster'
 require_relative 'attempt'
 require_relative 'only_dom'
-require_relative 'restore'
 require_relative '../targets'
 
 module Dude
@@ -16,13 +15,9 @@ module Dude
         end
 
         def remove
-          targets = removal_list
+          targets = Targets.new(@words, @registry).call
           dom_row(@registry).remove if only_dom
-          run(targets) { |name, id, _row| remove_dude(name, id) }
-        end
-
-        def restore
-          Restore.new(@words, @registry).call
+          run(targets) { |dude| remove_dude(dude.name, dude.id) }
         end
 
         private
@@ -53,16 +48,10 @@ module Dude
         end
 
         def run(targets)
-          results = targets.map do |name, id, row|
-            Attempt.call(name) { yield name, id, row }
+          results = targets.map do |dude|
+            Attempt.call(dude.name) { yield dude }
           end
           exit 1 if results.include?(false)
-        end
-
-        def removal_list
-          Targets.new(@words, @registry).call.map do |dude|
-            [dude.name, dude.id, @registry.roster[dude.name]]
-          end
         end
       end
     end

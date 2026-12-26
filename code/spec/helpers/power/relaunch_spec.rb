@@ -71,4 +71,64 @@ describe Dude::Helpers::Power::Relaunch do
       )
     end
   end
+
+  context 'when the dude has no session id' do
+    let(:targets) { [['otter', nil, folder]] }
+
+    before do
+      stub(Dude::Dudes::Sleep::Revive).new({}) { revive }
+      stub(revive).call { {} }
+      stub(revive).failed { {} }
+    end
+
+    let(:revive) { Object.new }
+
+    it 'fails the dude with the no session line' do
+      expect(sut.call).to eq [['otter', :failed, 'no session: otter']]
+    end
+
+    it 'wakes no claude for it' do
+      dont_allow(Dude::Dudes::Sleep::Wake).new
+      sut.call
+    end
+  end
+
+  context 'when the launch does not come up in time' do
+    let(:targets) { [['otter', session, folder]] }
+    let(:wake) { Object.new }
+    let(:revive) { Object.new }
+
+    before do
+      stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+      stub(wake).call { job }
+      stub(Dude::Dudes::Sleep::Revive).new({ 'otter' => job }) { revive }
+      stub(revive).call { { 'otter' => 'no job' } }
+      stub(revive).failed { {} }
+    end
+
+    it 'fails the dude with the time limit and its state' do
+      expect(sut.call)
+        .to eq [['otter', :failed, 'otter: not live after 60 s, state no job']]
+    end
+  end
+
+  context 'when the dude has a parked row and no live job' do
+    let(:targets) { [['otter', session, folder]] }
+    let(:wake) { Object.new }
+
+    before do
+      stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+      mock(wake).call { false }
+      stub(Dude::Dudes::Sleep::Revive).new({}) { revive }
+      stub(revive).call { {} }
+      stub(revive).failed { {} }
+      dont_allow(Dude::Dudes::Claude).run
+    end
+
+    let(:revive) { Object.new }
+
+    it 'wakes it through Wake only and reports it as on' do
+      expect(sut.call).to eq [['otter', :on, false]]
+    end
+  end
 end
