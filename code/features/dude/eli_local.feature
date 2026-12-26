@@ -14,7 +14,7 @@ Feature: Dude lints the local of this session with eli inside dude
       """
 
   @dude:dusk
-  Scenario: Eli local says there is no local when the session has none
+  Scenario: Eli local says where the local should be when the file is not there
     * > dude eli local
       | no local at ~/fig/.claude/silos/dusk/CLAUDE.local.md |
 
