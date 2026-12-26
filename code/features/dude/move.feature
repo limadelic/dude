@@ -4,8 +4,12 @@ Feature: Move a dude to another dom
   Scenario: Move puts the dude in the dom and shows the old and the new folder
     * > dude wren mv plum
       | moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳 |
-    * > dude dom plum
-      | wren |
+    * > dude ls
+      """
+      🎳 plum
+        wren
+        wren ⑂ dew
+      """
     * > dude wren mv plum
       | wren is in plum already |
 
@@ -28,8 +32,12 @@ Feature: Move a dude to another dom
   Scenario: A forked dom with the folder of its parent is a new place
     * > dude wren mv fig ⑂ feat
       | moved wren: ~/dom/fig  🔴 → ~/dom/fig ⑂ feat |
-    * > dude dom fig ⑂ feat
-      | wren |
+    * > dude ls
+      """
+      fig ⑂ feat
+        wren
+        wren ⑂ dew
+      """
 
   Scenario: A dude that moves there and back
     * > dude wren mv plum

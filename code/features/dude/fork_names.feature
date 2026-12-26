@@ -30,7 +30,9 @@ Feature: A fork is found by its own name or by its suffix
   @roster:painted
   Scenario: Without the word forks, a star does not look at the fork name
     * > dude ls t*
-      | 0 dudes |
+      """
+      0 dudes
+      """
 
   @roster:painted
   Scenario Outline: <line> finds the one fork by its suffix

@@ -93,11 +93,22 @@ Feature: Mv gives a dude a new name
     * > dude dom plum mv wren
       | failed: one name for 2 dudes |
     * > dude dom plum
-      | crow |
-      | jay |
+      """
+      🎳 plum
+        crow
+        jay
+      """
 
   Scenario: An idol gets a new name
     * > dude fig.oak mv fig.elm
       | fig.oak is fig.elm now |
     * > dude dom fig
-      | fig.elm |
+      """
+      🔴 fig
+        fig.elm
+        ~finch
+        ~heron
+        otter
+        otter ⑂ dew
+        reed
+      """
