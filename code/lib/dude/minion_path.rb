@@ -3,33 +3,49 @@ module Dude
     PICTURES = %w[.png .jpg .jpeg .gif .webp].freeze
     FOLDERS = %w[plans skills commands].freeze
 
-    def initialize(path)
+    def initialize(path, cwd = nil)
       @path = path
+      @cwd = cwd
     end
 
     def free?
-      return false unless @path.is_a?(String) && !picture? && !agent?
+      return false unless @path.is_a?(String)
 
-      claude_file? || claude_folder?
+      [expanded, real].any? { free_path?(_1) }
     end
 
     private
 
-    def picture?
-      PICTURES.include?(File.extname(@path).downcase)
+    def expanded
+      File.expand_path(@path, @cwd)
     end
 
-    def agent?
-      File.dirname(@path).end_with?('/agents')
+    def real
+      File.realdirpath(expanded)
+    rescue SystemCallError
+      expanded
     end
 
-    def claude_file?
-      File.basename(@path).match?(/\ACLAUDE(\.[\w.-]+)?\.md\z/)
+    def free_path?(path)
+      !picture?(path) && !agent?(path) &&
+        (claude_file?(path) || claude_folder?(path))
     end
 
-    def claude_folder?
-      parts = @path.split('/')
-      parts.include?('.claude') && parts.intersect?(FOLDERS)
+    def picture?(path)
+      PICTURES.include?(File.extname(path).downcase)
+    end
+
+    def agent?(path)
+      File.dirname(path).end_with?('/agents')
+    end
+
+    def claude_file?(path)
+      File.basename(path).match?(/\ACLAUDE(\.local(\.[\w.-]+)?)?\.md\z/)
+    end
+
+    def claude_folder?(path)
+      pairs = path.split('/').each_cons(2)
+      pairs.any? { |dir, below| dir == '.claude' && FOLDERS.include?(below) }
     end
   end
 end

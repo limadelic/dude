@@ -185,6 +185,72 @@ describe Dude::Minion do
         expect { hook('sid-reed', tool) }.not_to output.to_stdout
       end
     end
+
+    def read_of(path, cwd = nil)
+      { 'cwd' => cwd, 'tool_input' => { 'file_path' => path } }
+    end
+
+    it 'refuses a dotdot path that climbs out of a plan folder' do
+      input = read_of('/x/.claude/plans/../../secret.txt')
+      expect { hook('sid-reed', 'Read', input) }
+        .to output(/ask for only what you need/).to_stdout
+    end
+
+    it 'refuses a relative dotdot path out of the cwd' do
+      input = read_of('../../secret.txt', '/x/.claude/plans')
+      expect { hook('sid-reed', 'Read', input) }
+        .to output(/ask for only what you need/).to_stdout
+    end
+
+    it 'refuses a plan folder that is not directly below .claude' do
+      input = read_of('/w/skills/.claude/private.md')
+      expect { hook('sid-reed', 'Read', input) }
+        .to output(/ask for only what you need/).to_stdout
+    end
+
+    it 'lets a skill directly below the .claude of a silo through' do
+      path = '/w/silos/reed/.claude/skills/s/SKILL.md'
+      expect { hook('sid-reed', 'Read', read_of(path)) }.not_to output.to_stdout
+    end
+
+    it 'refuses a CLAUDE file with any other name' do
+      %w[/x/CLAUDE.notes.md /x/CLAUDE.md.md].each do |path|
+        expect { hook('sid-reed', 'Read', read_of(path)) }
+          .to output(/ask for only what you need/).to_stdout
+      end
+    end
+
+    it 'lets a file link through when its real path is a free one' do
+      skill = File.join(@home, 'store', '.claude', 'skills', 's', 'SKILL.md')
+      FileUtils.mkdir_p(File.dirname(skill))
+      File.write(skill, '')
+      link = File.join(@home, 'x', 'SKILL.md')
+      FileUtils.mkdir_p(File.dirname(link))
+      File.symlink(skill, link)
+      expect { hook('sid-reed', 'Read', read_of(link)) }.not_to output.to_stdout
+    end
+
+    it 'lets a folder link to .claude through' do
+      claude = File.join(@home, 'store', '.claude')
+      skill = File.join(claude, 'skills', 's', 'SKILL.md')
+      FileUtils.mkdir_p(File.dirname(skill))
+      File.write(skill, '')
+      File.symlink(claude, File.join(@home, 'link'))
+      path = File.join(@home, 'link', 'skills', 's', 'SKILL.md')
+      expect { hook('sid-reed', 'Read', read_of(path)) }.not_to output.to_stdout
+    end
+
+    it 'refuses an MCP call or a notebook edit on the own local' do
+      own = File.join(@home, 'reed', 'CLAUDE.local.md')
+      FileUtils.mkdir_p(File.dirname(own))
+      File.write(own, '')
+      stub(Dude::Local::Resolver).path_of('reed') { own }
+      %w[mcp__x__y NotebookEdit].each do |tool|
+        input = { 'tool_input' => { 'file_path' => own } }
+        expect { hook('sid-reed', tool, input) }
+          .to output(/permissionDecisionReason":"send the minion"/).to_stdout
+      end
+    end
   end
 
   context 'when it edits a file' do

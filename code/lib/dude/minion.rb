@@ -9,6 +9,7 @@ require_relative 'dudes/parked'
 module Dude
   class Minion
     SENT = %w[Bash Edit Write NotebookEdit Grep Glob WebSearch WebFetch].freeze
+    OWN = %w[Edit Write Read].freeze
     FREE = %w[SendMessage StructuredOutput].freeze
     SEND = 'send the minion'.freeze
     ASK = 'send the minion, and ask for only what you need'.freeze
@@ -66,7 +67,7 @@ module Dude
 
     def free_read?(data)
       data['tool_name'] == 'Read' &&
-        MinionPath.new(data.dig('tool_input', 'file_path')).free?
+        MinionPath.new(data.dig('tool_input', 'file_path'), data['cwd']).free?
     end
 
     def target(id)
@@ -88,7 +89,8 @@ module Dude
     end
 
     def own_local?(data, name)
-      data['tool_name'] != 'Bash' && own?(data['tool_input']['file_path'], name)
+      OWN.include?(data['tool_name']) &&
+        own?(data['tool_input']['file_path'], name)
     rescue StandardError
       false
     end
