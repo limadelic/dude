@@ -9,40 +9,60 @@ describe Dude::Dudes::Forks::Look do
   let(:job) { { color: 'blue' } }
   let(:paint) { Object.new }
   let(:sorter) { Object.new }
-  let(:calls) { [] }
   let(:sut) { described_class.new(dude) }
 
   before do
     stub(dude).id { 'o1' }
     stub(dude).dom { dom }
     stub(Dude::Dudes::Paint).job_of('o1') { job }
-    stub(Dude::Dudes::Paint).new('k9', 'blue') { paint }
-    stub(paint).call { calls << :paint }
-    stub(Dude::Dom::Sort).new('fig') { sorter }
-    stub(sorter).call { calls << :sort }
   end
 
   describe '#call' do
-    before { sut.call('k9') }
+    context 'when the parent has a color and a dom' do
+      before do
+        mock(Dude::Dudes::Paint).new('k9', 'blue') { paint }
+        mock(paint).call.ordered
+        mock(Dude::Dom::Sort).new('fig') { sorter }
+        mock(sorter).call.ordered
+      end
 
-    it('paints, then sorts') { expect(calls).to eq(%i[paint sort]) }
+      it('paints, then sorts') { sut.call('k9') }
+    end
 
     context 'when the parent has no color' do
       let(:job) { {} }
 
-      it { expect(calls).to eq([:sort]) }
+      before do
+        dont_allow(Dude::Dudes::Paint).new
+        mock(Dude::Dom::Sort).new('fig') { sorter }
+        mock(sorter).call
+      end
+
+      it { sut.call('k9') }
     end
 
     context 'when the parent has no job' do
       let(:job) { nil }
 
-      it { expect(calls).to eq([:sort]) }
+      before do
+        dont_allow(Dude::Dudes::Paint).new
+        mock(Dude::Dom::Sort).new('fig') { sorter }
+        mock(sorter).call
+      end
+
+      it { sut.call('k9') }
     end
 
     context 'when the parent has no dom' do
       let(:dom) { nil }
 
-      it { expect(calls).to eq([:paint]) }
+      before do
+        mock(Dude::Dudes::Paint).new('k9', 'blue') { paint }
+        mock(paint).call
+        dont_allow(Dude::Dom::Sort).new
+      end
+
+      it { sut.call('k9') }
     end
   end
 end
