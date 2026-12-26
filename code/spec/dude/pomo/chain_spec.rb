@@ -34,14 +34,18 @@ describe Dude::Pomo::Chain do
   describe '#run' do
     before { chain.run(work) }
 
+    let(:start) do
+      [[:sleep, 1500], ['transitioning', 0, 1], [:ring, 'work']]
+    end
+
     context 'with a break after work' do
+      let(:gone) { [:ring, 'break'] }
       let(:path) do
-        [
-          [:sleep, 1500],
-          ['transitioning', 0, 1],
-          [:ring, 'work'],
+        start + [
           ['break', 1300, 1],
           [:sleep, 300],
+          ['transitioning', 0, 1],
+          [:ring, 'break'],
           :clear
         ]
       end
@@ -54,16 +58,7 @@ describe Dude::Pomo::Chain do
     context 'with a long break after work' do
       let(:nxt) { Dude::Pomo::Phase.new('long break', 15, 1) }
       let(:gone) { [:sleep, 900] }
-      let(:path) do
-        [
-          [:sleep, 1500],
-          ['transitioning', 0, 1],
-          [:ring, 'work'],
-          ['long break', 1900, 1],
-          [:sleep, 900],
-          :clear
-        ]
-      end
+      let(:path) { start + [['long break', 1900, 1], [:sleep, 900], :clear] }
 
       it 'goes on with the long break and ends after it' do
         expect(log).to eq(path)
@@ -73,10 +68,7 @@ describe Dude::Pomo::Chain do
     context 'with a lunch pause after work' do
       let(:pause) { 1600 }
       let(:path) do
-        [
-          [:sleep, 1500],
-          ['transitioning', 0, 1],
-          [:ring, 'work'],
+        start + [
           ['paused', 1600, 1],
           [:sleep, 600],
           ['break', 1300, 1],
@@ -92,14 +84,7 @@ describe Dude::Pomo::Chain do
 
     context 'with no next phase' do
       let(:nxt) { nil }
-      let(:path) do
-        [
-          [:sleep, 1500],
-          ['transitioning', 0, 1],
-          [:ring, 'work'],
-          :clear
-        ]
-      end
+      let(:path) { start + [:clear] }
 
       it 'ends after the work alert' do
         expect(log).to eq(path)
@@ -117,14 +102,7 @@ describe Dude::Pomo::Chain do
 
     context 'when the status is gone after the alert' do
       let(:gone) { [:ring, 'work'] }
-      let(:path) do
-        [
-          [:sleep, 1500],
-          ['transitioning', 0, 1],
-          [:ring, 'work'],
-          :clear
-        ]
-      end
+      let(:path) { start + [:clear] }
 
       it 'stops without a next phase' do
         expect(log).to eq(path)
