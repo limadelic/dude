@@ -42,7 +42,8 @@ ROUTES = {
   'todos' => Dude::Helpers::Notes::SectionCommand,
   'rules' => Dude::Helpers::Notes::SectionCommand,
   'plans' => Dude::Helpers::Notes::SectionCommand,
-  'cards' => Dude::Helpers::Notes::SectionCommand
+  'cards' => Dude::Helpers::Notes::SectionCommand,
+  'locals' => Dude::Helpers::Notes::SectionCommand
 }
 
 SAMPLES = {

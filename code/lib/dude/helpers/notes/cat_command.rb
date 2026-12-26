@@ -16,7 +16,7 @@ module Dude
         include Usage
 
         FILES = %w[CLAUDE.md CLAUDE.local.md]
-        SHAPES = [[Set.new(Dude::Local::Body::HEADINGS.keys)], []]
+        SHAPES = [[Set.new(Dude::Local::Body.words)], []]
 
         def initialize(words, registry)
           @words = words.drop(1)
@@ -40,7 +40,7 @@ module Dude
 
         def section?
           command = Dude::Sentence.new(@words).command
-          Dude::Local::Body::HEADINGS.key?(command)
+          Dude::Local::Body.words.include?(command)
         end
 
         def own = @own ||= CallerLocal.new(@registry)

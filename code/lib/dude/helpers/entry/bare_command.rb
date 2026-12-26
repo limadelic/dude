@@ -11,7 +11,7 @@ module Dude
   module Helpers
     module Entry
       class BareCommand
-        SECTIONS = Local::Body::HEADINGS.keys.freeze
+        SECTIONS = Local::Body.words.freeze
         WORDS = {
           'bar' => ->(tail) { tail.all? { Dude::Bar::WORDS.include?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },

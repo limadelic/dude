@@ -1,3 +1,5 @@
+require_relative 'local/body'
+
 module Dude
   module SentenceHelp
     LINES = {
@@ -27,12 +29,8 @@ module Dude
       'gig' => ['FILTERS gig', 'Print the gig line of solos'],
       'cat' => ['cat [SECTION]', 'Print your local, or each CLAUDE.md'],
       'minion' => ['minion [NAME]', 'Hook: a dude sends the minion'],
-      'riley' => ['[NAME] riley', 'Print the riley of a dude'],
       'todo' => ['[NAME] todo', 'Print the todos of a dude'],
       'todos' => ['[NAME] todos', 'Print the todos of a dude'],
-      'rules' => ['[NAME] rules', 'Print the rules of a dude'],
-      'plans' => ['[NAME] plans', 'Print the plans of a dude'],
-      'cards' => ['[NAME] cards', 'Print the cards of a dude'],
       'plan' => ['[NAME] plan ID', 'Print a plan of a dude']
     }
 
@@ -54,8 +52,13 @@ module Dude
       "dude #{usage}  # #{text}" if usage
     end
 
+    def self.section?(word) = Local::Body.words.include?(word)
+
+    def self.section(word) = ["[NAME] #{word}", "Print the #{word} of a dude"]
+
     def self.entry(word)
       return LINES[word] if LINES.key?(word)
+      return section(word) if section?(word)
 
       name = Dude::Helpers::Cli.map.fetch(word, word).to_s.tr('-', '_')
       command = Dude::Helpers::Cli.all_commands[name]

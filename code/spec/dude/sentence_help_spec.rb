@@ -10,7 +10,9 @@ RSpec.describe Dude::SentenceHelp do
 
   it 'has a line for each word that is no command of its own' do
     expect(described_class::LINES.keys)
-      .to match_array(words.uniq - commands + ['minion'])
+      .to match_array(
+        words.uniq - commands - Dude::Local::Body.words + %w[todo todos minion]
+      )
   end
 
   it 'gives the usage and the description in one line' do

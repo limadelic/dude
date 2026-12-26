@@ -13,6 +13,26 @@ describe Dude::Local::Body do
     stub(Dude::Local::Text).read { text }
   end
 
+  describe '.words' do
+    it 'takes a made up title as a command word' do
+      expect(described_class.words(['Ideas'])).to include('ideas')
+    end
+
+    it 'has riley, plans and locals from the template' do
+      expect(described_class.words).to include('riley', 'plans', 'locals')
+    end
+
+    let(:words) { described_class.words }
+
+    it 'has no word that is a filter' do
+      expect(words & Dude::Sentence::FILTERS.keys).to eq([])
+    end
+
+    it 'has no word that is a Thor command' do
+      expect(words & Dude::Helpers::Cli.all_commands.keys).to eq([])
+    end
+  end
+
   describe '#lines' do
     it 'holds the lines of the todo section without the blank ends' do
       expect(sut.lines).to eq(["- water\n"])

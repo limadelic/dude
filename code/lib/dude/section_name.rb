@@ -6,7 +6,7 @@ require_relative 'sentence'
 
 module Dude
   class SectionName
-    VERBS = [*Local::Body::HEADINGS.keys, 'plan']
+    VERBS = [*Local::Body.words, 'plan']
 
     def initialize(args, registry)
       @words = args.flat_map(&:split) - ['cat']

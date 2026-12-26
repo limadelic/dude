@@ -4,6 +4,18 @@ require_relative '../../lib/dude/commands'
 describe Dude::Commands do
   let(:table) { Dude::Commands::COMMANDS }
 
+  describe '.paths' do
+    it 'keeps the built-in command over a section with its word' do
+      expect(described_class.paths(['cat'])['cat'])
+        .to eq('helpers/notes/cat_command')
+    end
+
+    it 'maps a section word to SectionCommand' do
+      expect(described_class.paths(['ideas'])['ideas'])
+        .to eq(Dude::Commands::SECTION)
+    end
+  end
+
   it 'maps on to OnCommand' do
     expect(table['on']).to eq(Dude::Helpers::Power::OnCommand)
   end

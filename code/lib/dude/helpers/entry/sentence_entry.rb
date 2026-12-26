@@ -12,7 +12,7 @@ module Dude
         include Usage
 
         NAME_VERBS = [
-          *Local::Body::HEADINGS.keys, 'on', 'off', 'rm',
+          *Local::Body.words, 'on', 'off', 'rm',
           'ls'
         ].freeze
         DASHED = /\A(--|-[hD?]\z)/

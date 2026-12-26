@@ -280,7 +280,7 @@ describe Dude::Sentence do
       expect(sut.command_words)
         .to eq(
           'on off sort eli -rm rm color mv new role gig plan cat ' \
-          'riley todo todos rules plans cards'
+          'locals riley todo plans cards rules todos'
         )
     end
   end

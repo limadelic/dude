@@ -2,7 +2,9 @@ source 'https://rubygems.org'
 gemspec
 
 gem 'rake'
-gem 'elint', git: 'https://github.com/limadelic/eli.git', branch: 'wip'
+gem 'elint',
+  git: 'https://github.com/limadelic/eli.git',
+  ref: '803714204cccd1ae6a5a4831315741f468a01e76'
 
 group :test do
   gem 'rspec'
