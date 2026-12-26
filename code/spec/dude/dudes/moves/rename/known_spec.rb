@@ -10,12 +10,13 @@ describe Dude::Dudes::Moves::Rename::Known do
   let(:source) { Object.new }
   let(:lookup) { Object.new }
   let(:check) { Object.new }
-  let(:rest) { [{ 'name' => 'dew', 'sessionId' => 'd9' }] }
+  let(:dew) { { 'name' => 'dew', 'sessionId' => 'd9' } }
+  let(:rest) { [dew] }
   let(:rows) { { 'otter' => { 'id' => 'o1' } } }
   let(:live) do
     [
       { 'name' => 'otter', 'sessionId' => 'o9' },
-      { 'name' => 'dew', 'sessionId' => 'd9' }
+      dew
     ]
   end
 
@@ -42,30 +43,29 @@ describe Dude::Dudes::Moves::Rename::Known do
     end
 
     describe '#id' do
+      before { mock(Dude::Helpers::Lookup).new(live) { lookup } }
+
       context 'when the row is removed' do
-        let(:rows) { { 'fern' => { 'id' => 'f1', 'removed' => true } } }
+        let(:row) { { 'id' => 'f1', 'removed' => true } }
+        let(:rows) { { 'fern' => row } }
 
-        before { dont_allow(Dude::Helpers::Lookup).new }
+        before { mock(lookup).id('fern', row) { 'f1' } }
 
-        it('is the id of the row') { expect(sut.id('fern')).to eq('f1') }
+        it('is the lookup id of the removed row') do
+          expect(sut.id('fern')).to eq('f1')
+        end
       end
 
       context 'when the dude is live' do
         let(:rows) { { 'wren' => { 'id' => 'w1' } } }
 
-        before do
-          mock(Dude::Helpers::Lookup).new(live) { lookup }
-          mock(lookup).id('wren', { 'id' => 'w1' }) { 'w9' }
-        end
+        before { mock(lookup).id('wren', { 'id' => 'w1' }) { 'w9' } }
 
         it('is the live lookup id') { expect(sut.id('wren')).to eq('w9') }
       end
 
       context 'when the name has no row' do
-        before do
-          mock(Dude::Helpers::Lookup).new(live) { lookup }
-          mock(lookup).id('fern', {}) { 'f9' }
-        end
+        before { mock(lookup).id('fern', {}) { 'f9' } }
 
         it('is the lookup id, no row') { expect(sut.id('fern')).to eq('f9') }
       end

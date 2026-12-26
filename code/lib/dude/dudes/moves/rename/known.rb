@@ -17,8 +17,6 @@ module Dude
 
           def id(name)
             row = @rows.fetch(name, {})
-            return row['id'] if row['removed']
-
             Helpers::Lookup.new(@live).id(name, row)
           end
 

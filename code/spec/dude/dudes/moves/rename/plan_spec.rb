@@ -35,7 +35,7 @@ describe Dude::Dudes::Moves::Rename::Plan do
     it('gives one session move') { expect(sut.moves).to eq(list) }
   end
 
-  context 'with no folder' do
+  context 'with no homes' do
     let(:homes) { {} }
     let(:agents) { {} }
     let(:list) do
