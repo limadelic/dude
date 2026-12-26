@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/refusal'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/gate/refusal'
 
-describe Dude::Local::Refusal do
+describe Dude::Local::Gate::Refusal do
   let(:sut) { described_class.new(own, target) }
   let(:own) { '/fixture/silo/CLAUDE.local.local.md' }
   let(:target) { '/fixture/kent/CLAUDE.local.md' }

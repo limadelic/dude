@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/copy'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/gate/copy'
 
-describe Dude::Local::Copy do
+describe Dude::Local::Gate::Copy do
   let(:sut) { described_class.new(args) }
 
   describe '#targets' do

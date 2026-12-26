@@ -60,7 +60,7 @@ describe Dude::Helpers::RecapCommand do
       stub(File).directory?('/fixture/silo') { true }
       line = Object.new
       stub(line).call { 'Your local: /fixture/silo/CLAUDE.local.md.' }
-      stub(Dude::Local::Line).new(anything, anything) { line }
+      stub(Dude::Local::Recap::Line).new(anything, anything) { line }
 
       expect { sut.line }
         .to output("Your local: /fixture/silo/CLAUDE.local.md.\n").to_stdout
@@ -158,9 +158,9 @@ describe Dude::Helpers::RecapCommand do
       stub(STDIN).read { stdin }
       stub(Dir).home { '/fixture' }
       stub(File).directory?('/fixture/silo') { true }
-      stub(Dude::Local::Line).new(anything, anything) { line }
+      stub(Dude::Local::Recap::Line).new(anything, anything) { line }
       stub(line).call { local }
-      stub(Dude::Local::Guard).new(anything, '/fixture/.claude') { guard }
+      stub(Dude::Local::Gate::Guard).new(anything, '/fixture/.claude') { guard }
     end
 
     describe '#line' do

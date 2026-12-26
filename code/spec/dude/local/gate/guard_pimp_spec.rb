@@ -1,10 +1,10 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/guard'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/gate/guard'
 require 'fileutils'
 require 'json'
 require 'tmpdir'
 
-describe Dude::Local::Guard do
+describe Dude::Local::Gate::Guard do
   around do |example|
     Dir.mktmpdir do |dir|
       @tmp = File.realpath(dir)

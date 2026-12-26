@@ -1,10 +1,10 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/line'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/recap/line'
 require 'fileutils'
 require 'json'
 require 'tmpdir'
 
-describe Dude::Local::Line do
+describe Dude::Local::Recap::Line do
   around do |example|
     Dir.mktmpdir do |dir|
       @tmp = File.realpath(dir)
@@ -247,7 +247,7 @@ describe Dude::Local::Line do
 
     before do
       local_of('silo')
-      allow(Dude::Local::Writer).to receive(:new)
+      allow(Dude::Local::Recap::Writer).to receive(:new)
     end
 
     it 'prints only the local path line' do
@@ -256,7 +256,7 @@ describe Dude::Local::Line do
 
     it 'spawns nothing' do
       line
-      expect(Dude::Local::Writer).not_to have_received(:new)
+      expect(Dude::Local::Recap::Writer).not_to have_received(:new)
     end
   end
 
@@ -276,14 +276,14 @@ describe Dude::Local::Line do
 
     before do
       local_of('silo')
-      allow(Dude::Local::Merge).to receive(:new).and_return(merge)
+      allow(Dude::Local::Recap::Merge).to receive(:new).and_return(merge)
       allow(merge).to receive(:locked) { |&block| block.call }
-      allow(Dude::Local::Writer).to receive(:new).and_return(writer)
+      allow(Dude::Local::Recap::Writer).to receive(:new).and_return(writer)
     end
 
     it 'runs the writer with the merge and the block' do
       line
-      expect(Dude::Local::Writer).to have_received(:new)
+      expect(Dude::Local::Recap::Writer).to have_received(:new)
         .with(merge, an_instance_of(Dude::Local::Block))
     end
 
@@ -369,7 +369,7 @@ describe Dude::Local::Line do
     end
 
     it 'writes the new words one time' do
-      allow_any_instance_of(Dude::Local::Marker).to receive(:time)
+      allow_any_instance_of(Dude::Local::Recap::Marker).to receive(:time)
         .and_wrap_original do |original|
           time = original.call
           if Thread.current[:hold]
@@ -415,11 +415,11 @@ describe Dude::Local::Line do
 
       def other_line
         block = Dude::Local::Block.new(other_input, claude)
-        Dude::Local::Line.new(other_input, block).call
+        Dude::Local::Recap::Line.new(other_input, block).call
       end
 
       it 'keeps the words of both, one time each' do
-        allow_any_instance_of(Dude::Local::Marker).to receive(:time)
+        allow_any_instance_of(Dude::Local::Recap::Marker).to receive(:time)
           .and_wrap_original do |original|
             if Thread.current[:hold]
               held.push(:held)
@@ -454,11 +454,11 @@ describe Dude::Local::Line do
     end
 
     context 'when another recap keeps the lock past the limit' do
-      before { stub_const('Dude::Local::Lock::LIMIT', 0.2) }
+      before { stub_const('Dude::Local::Recap::Lock::LIMIT', 0.2) }
 
       it 'saves the words and prints the summary' do
         holder = Thread.new do
-          Dude::Local::Merge.new(transcript).locked(own) do
+          Dude::Local::Recap::Merge.new(transcript).locked(own) do
             held.push(:held)
             release.pop
           end

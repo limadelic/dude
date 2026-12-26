@@ -1,7 +1,7 @@
 require_relative 'command'
 require 'json'
-require_relative '../local/line'
-require_relative '../local/guard'
+require_relative '../local/recap/line'
+require_relative '../local/gate/guard'
 require_relative '../sentence_help'
 
 module Dude
@@ -41,7 +41,7 @@ module Dude
 
       def self.show(data)
         block = Dude::Local::Block.new(data, claude_home)
-        text = Dude::Local::Line.new(data, block).call
+        text = Dude::Local::Recap::Line.new(data, block).call
         puts text unless text.to_s.empty?
         $stdout.flush
       end
@@ -58,9 +58,13 @@ module Dude
         return if $stdin.tty?
 
         data = RecapCommand.hook_data(STDIN.read)
-        data && Dude::Local::Guard.new(data, RecapCommand.claude_home).refusal
+        data && refusal_for(data)
       rescue StandardError
         nil
+      end
+
+      def refusal_for(data)
+        Dude::Local::Gate::Guard.new(data, RecapCommand.claude_home).refusal
       end
     end
   end

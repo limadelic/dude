@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/statements'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/gate/statements'
 
-describe Dude::Local::Statements do
+describe Dude::Local::Gate::Statements do
   let(:sut) { described_class.new(command) }
 
   describe '#call' do

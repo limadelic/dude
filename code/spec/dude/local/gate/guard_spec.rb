@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/guard'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/gate/guard'
 require 'tmpdir'
 require 'etc'
 
-describe Dude::Local::Guard do
+describe Dude::Local::Gate::Guard do
   include RR::DSL
 
   let(:sut) { described_class.new(input, claude) }

@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/merge'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/recap/merge'
 
-describe Dude::Local::Merge do
+describe Dude::Local::Recap::Merge do
   include RR::DSL
 
   let(:sut) { described_class.new(transcript) }
@@ -19,10 +19,10 @@ describe Dude::Local::Merge do
   let(:written) { [] }
 
   before do
-    stub(Dude::Local::Marker).new(cache) { marker }
+    stub(Dude::Local::Recap::Marker).new(cache) { marker }
     stub(marker).time { Time.parse(merged) }
     stub(marker).write { |time| written << time }
-    stub(Dude::Local::Words).new(transcript) { words }
+    stub(Dude::Local::Recap::Words).new(transcript) { words }
     stub(words).call { list }
   end
 
@@ -63,7 +63,7 @@ describe Dude::Local::Merge do
     context 'when there is no transcript' do
       let(:transcript) { nil }
 
-      before { dont_allow(Dude::Local::Words).new }
+      before { dont_allow(Dude::Local::Recap::Words).new }
 
       it 'gives no rows' do
         expect(sut.rows).to eq([])

@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/marker'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/recap/marker'
 require 'json'
 
-describe Dude::Local::Marker do
+describe Dude::Local::Recap::Marker do
   include RR::DSL
 
   let(:sut) { described_class.new(cache) }

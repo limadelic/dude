@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/writer'
-require_relative '../../../lib/dude/local/body'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/recap/writer'
+require_relative '../../../../lib/dude/local/body'
 require 'tmpdir'
 
-describe Dude::Local::Writer do
+describe Dude::Local::Recap::Writer do
   around do |example|
     Dir.mktmpdir do |dir|
       @dir = File.realpath(dir)
