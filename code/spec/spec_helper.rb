@@ -3,7 +3,6 @@ Spec::Home.install
 
 require 'simplecov'
 require 'rr'
-require 'tmpdir'
 require_relative '../lib/spec/path_guard'
 SimpleCov.command_name 'rspec'
 
@@ -59,16 +58,6 @@ RSpec.configure do |config|
     RR.verify
   ensure
     RR.reset
-  end
-
-  config.around do |example|
-    old = ENV.fetch('POMO_STATUS_FILE', nil)
-    Dir.mktmpdir do |dir|
-      ENV['POMO_STATUS_FILE'] = File.join(dir, 'pomo.status')
-      example.run
-    end
-  ensure
-    ENV['POMO_STATUS_FILE'] = old
   end
 
   # This option will default to `:apply_to_host_groups` in RSpec 4 (and will
