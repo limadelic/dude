@@ -42,9 +42,10 @@ describe Dude::Transcript::RequestCounter do
       request('claude-fable-5', 'msg-3'), request('claude-haiku-4-5', 'msg-4')
     )
 
-    expect(counts_of(sut.advance(path, {}))).to eq(
-      'opus' => 1, 'sonnet' => 1, 'fable' => 1, 'haiku' => 1
-    )
+    expect(counts_of(sut.advance(path, {})))
+      .to eq(
+        'opus' => 1, 'sonnet' => 1, 'fable' => 1, 'haiku' => 1
+      )
   end
 
   it 'saves the offset after the last whole line' do
@@ -58,9 +59,10 @@ describe Dude::Transcript::RequestCounter do
     state = sut.advance(path, {})
     append_log(request('claude-sonnet-5', 'msg-2'))
 
-    expect(counts_of(sut.advance(path, state))).to eq(
-      'opus' => 1, 'sonnet' => 1
-    )
+    expect(counts_of(sut.advance(path, state)))
+      .to eq(
+        'opus' => 1, 'sonnet' => 1
+      )
   end
 
   it 'does not read the bytes before the saved offset again' do
@@ -133,9 +135,10 @@ describe Dude::Transcript::RequestCounter do
   end
 
   it 'counts nothing for a missing log' do
-    expect(sut.advance(File.join(dir, 'none.jsonl'), {})).to eq(
-      'files' => {}, 'counts' => {}
-    )
+    expect(sut.advance(File.join(dir, 'none.jsonl'), {}))
+      .to eq(
+        'files' => {}, 'counts' => {}
+      )
   end
 
   it 'counts nothing without a log path' do
@@ -211,17 +214,19 @@ describe Dude::Transcript::RequestCounter do
     write_log(*(1..10).map { opus("msg-#{_1}") })
     budget = opus('msg-1').bytesize * 3
 
-    expect(counts_of(described_class.new(budget).advance(path, {}))).to eq(
-      'opus' => 3
-    )
+    expect(counts_of(described_class.new(budget).advance(path, {})))
+      .to eq(
+        'opus' => 3
+      )
   end
 
   it 'reads a line longer than the budget whole' do
     write_log(opus('msg-1'), opus('msg-2'))
 
-    expect(counts_of(described_class.new(5).advance(path, {}))).to eq(
-      'opus' => 1
-    )
+    expect(counts_of(described_class.new(5).advance(path, {})))
+      .to eq(
+        'opus' => 1
+      )
   end
 
   it 'gives the same counts after small draws as one full read' do
