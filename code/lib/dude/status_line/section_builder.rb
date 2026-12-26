@@ -12,7 +12,7 @@ require_relative 'account_band'
 require_relative 'dude_list'
 require_relative '../transcript/dude_usage'
 require_relative '../transcript/dude_registry'
-require_relative '../transcript/usage_cache_store'
+require_relative '../transcript/tally/cache_store'
 
 module Dude
   module StatusLine

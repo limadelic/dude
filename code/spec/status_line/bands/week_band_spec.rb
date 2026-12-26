@@ -2,8 +2,8 @@ require 'tmpdir'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/bands/week_band'
 require_relative '../../examples/fresh_usage_cache'
-require_relative '../../../lib/dude/transcript/usage_cache_store'
-require_relative '../../../lib/dude/transcript/usage_cache'
+require_relative '../../../lib/dude/transcript/tally/cache_store'
+require_relative '../../../lib/dude/transcript/tally/cache'
 require_relative '../../../lib/dude/transcript/dude_registry'
 
 describe Dude::StatusLine::Bands::WeekBand do
@@ -43,12 +43,12 @@ describe Dude::StatusLine::Bands::WeekBand do
         }
         File.write(dudes_path, JSON.generate(dudes_data))
 
-        cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
+        cache_store = Dude::Transcript::Tally::CacheStore.new(cache_path)
         registry = Dude::Transcript::DudeRegistry.new(dudes_path)
         registry.load
 
         parsed_cache_data = JSON.parse(json_str, symbolize_names: true)
-        cache = Dude::Transcript::UsageCache.new(SimplePriceTable.new)
+        cache = Dude::Transcript::Tally::Cache.new(SimplePriceTable.new)
         cache.from_h(parsed_cache_data)
 
         sut = described_class.new(
@@ -96,12 +96,12 @@ describe Dude::StatusLine::Bands::WeekBand do
         }
         File.write(dudes_path, JSON.generate(dudes_data))
 
-        cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
+        cache_store = Dude::Transcript::Tally::CacheStore.new(cache_path)
         registry = Dude::Transcript::DudeRegistry.new(dudes_path)
         registry.load
 
         parsed_cache_data = JSON.parse(json_str, symbolize_names: true)
-        cache = Dude::Transcript::UsageCache.new(SimplePriceTable.new)
+        cache = Dude::Transcript::Tally::Cache.new(SimplePriceTable.new)
         cache.from_h(parsed_cache_data)
 
         sut = described_class.new(
@@ -140,7 +140,7 @@ describe Dude::StatusLine::Bands::WeekBand do
         }
         File.write(dudes_path, JSON.generate(dudes_data))
 
-        cache_store = Dude::Transcript::UsageCacheStore.new(cache_path)
+        cache_store = Dude::Transcript::Tally::CacheStore.new(cache_path)
         registry = Dude::Transcript::DudeRegistry.new(dudes_path)
         registry.load
         cache = cache_store.load(SimplePriceTable.new)

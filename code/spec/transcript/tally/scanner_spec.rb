@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/transcript/usage_scanner'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/transcript/tally/scanner'
 
-describe Dude::Transcript::UsageScanner do
+describe Dude::Transcript::Tally::Scanner do
   include RR::DSL
   let(:sut) { described_class.new }
 

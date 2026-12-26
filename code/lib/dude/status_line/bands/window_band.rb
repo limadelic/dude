@@ -1,4 +1,4 @@
-require_relative '../../transcript/usage_cache_store'
+require_relative '../../transcript/tally/cache_store'
 require_relative '../../transcript/dude_registry'
 require_relative '../../transcript/current_dude'
 require_relative '../../transcript/dude_usage'
@@ -76,7 +76,7 @@ module Dude
         private
 
         def cache_store
-          @cache ||= Dude::Transcript::UsageCacheStore.new.load(price_table)
+          @cache ||= Dude::Transcript::Tally::CacheStore.new.load(price_table)
         end
 
         def price_table

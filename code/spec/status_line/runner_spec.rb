@@ -311,8 +311,8 @@ describe Dude::StatusLine::Runner do
 
   describe 'band rendering' do
     let(:sut) { described_class.new(input.to_json) }
-    let(:cache) { instance_double(Dude::Transcript::UsageCache) }
-    let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
+    let(:cache) { instance_double(Dude::Transcript::Tally::Cache) }
+    let(:cache_store) { instance_double(Dude::Transcript::Tally::CacheStore) }
     let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
     let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
     let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
@@ -332,7 +332,7 @@ describe Dude::StatusLine::Runner do
 
     before do
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
-      stub(Dude::Transcript::UsageCacheStore).new { cache_store }
+      stub(Dude::Transcript::Tally::CacheStore).new { cache_store }
       stub(cache_store).load { cache }
       stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load
@@ -465,7 +465,7 @@ describe Dude::StatusLine::Runner do
     before do
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       stub(Dude::Pomo::Pomo).new { instance_double(Dude::Pomo::Pomo, to_s: nil) }
-      stub(Dude::Transcript::UsageCacheStore).new { cache_store }
+      stub(Dude::Transcript::Tally::CacheStore).new { cache_store }
       stub(cache_store).load { cache }
       stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load
@@ -475,8 +475,8 @@ describe Dude::StatusLine::Runner do
       stub(current_dude).call { nil }
     end
 
-    let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
-    let(:cache) { instance_double(Dude::Transcript::UsageCache) }
+    let(:cache_store) { instance_double(Dude::Transcript::Tally::CacheStore) }
+    let(:cache) { instance_double(Dude::Transcript::Tally::Cache) }
     let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
     let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
     let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
@@ -575,8 +575,8 @@ describe Dude::StatusLine::Runner do
       described_class.new(input.to_json)
     end
     let(:band) { instance_double(Dude::Transcript::Band) }
-    let(:cache) { instance_double(Dude::Transcript::UsageCache) }
-    let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
+    let(:cache) { instance_double(Dude::Transcript::Tally::Cache) }
+    let(:cache_store) { instance_double(Dude::Transcript::Tally::CacheStore) }
     let(:cache_checker) { instance_double(Dude::Transcript::CacheStalenessChecker) }
     let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
     let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
@@ -600,7 +600,7 @@ describe Dude::StatusLine::Runner do
 
     before do
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
-      stub(Dude::Transcript::UsageCacheStore).new { cache_store }
+      stub(Dude::Transcript::Tally::CacheStore).new { cache_store }
       stub(cache_store).load { cache }
       stub(cache).instance_variable_get { {} }
       stub(Dude::Transcript::DudeRegistry).new { registry }
@@ -632,8 +632,8 @@ describe Dude::StatusLine::Runner do
 
   describe 'moon band rendering' do
     let(:sut) { described_class.new(input.to_json) }
-    let(:cache) { instance_double(Dude::Transcript::UsageCache) }
-    let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
+    let(:cache) { instance_double(Dude::Transcript::Tally::Cache) }
+    let(:cache_store) { instance_double(Dude::Transcript::Tally::CacheStore) }
     let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
     let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
     let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
@@ -653,7 +653,7 @@ describe Dude::StatusLine::Runner do
 
     before do
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
-      stub(Dude::Transcript::UsageCacheStore).new { cache_store }
+      stub(Dude::Transcript::Tally::CacheStore).new { cache_store }
       stub(cache_store).load { cache }
       stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load

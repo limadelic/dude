@@ -1,6 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/cache_staleness_checker'
-require_relative '../../lib/dude/transcript/usage_cache'
+require_relative '../../lib/dude/transcript/tally/cache'
 
 describe Dude::Transcript::CacheStalenessChecker do
   include RR::DSL

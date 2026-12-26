@@ -1,9 +1,9 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/transcript/usage_cache_store'
-require_relative '../../lib/dude/transcript/usage_cache'
-require_relative '../examples/fresh_usage_cache'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/transcript/tally/cache_store'
+require_relative '../../../lib/dude/transcript/tally/cache'
+require_relative '../../examples/fresh_usage_cache'
 
-describe Dude::Transcript::UsageCacheStore do
+describe Dude::Transcript::Tally::CacheStore do
   include RR::DSL
   let(:sut) { described_class.new(cache_path) }
 
@@ -45,7 +45,7 @@ describe Dude::Transcript::UsageCacheStore do
       it 'loads cache data from file' do
         cache = sut.load(price_table)
 
-        expect(cache).to be_a(Dude::Transcript::UsageCache)
+        expect(cache).to be_a(Dude::Transcript::Tally::Cache)
         expect(cache.window_start(window_name)).to eq(window_start)
       end
 
@@ -64,7 +64,7 @@ describe Dude::Transcript::UsageCacheStore do
       it 'returns empty cache' do
         cache = sut.load(price_table)
 
-        expect(cache).to be_a(Dude::Transcript::UsageCache)
+        expect(cache).to be_a(Dude::Transcript::Tally::Cache)
         expect(cache.window_start(window_name)).to eq(Float::INFINITY)
       end
     end
@@ -78,7 +78,7 @@ describe Dude::Transcript::UsageCacheStore do
       it 'returns empty cache on parse error' do
         cache = sut.load(price_table)
 
-        expect(cache).to be_a(Dude::Transcript::UsageCache)
+        expect(cache).to be_a(Dude::Transcript::Tally::Cache)
       end
     end
 
@@ -92,13 +92,13 @@ describe Dude::Transcript::UsageCacheStore do
       it 'returns empty cache on error' do
         cache = sut.load(price_table)
 
-        expect(cache).to be_a(Dude::Transcript::UsageCache)
+        expect(cache).to be_a(Dude::Transcript::Tally::Cache)
       end
     end
   end
 
   describe '#save' do
-    let(:cache) { Dude::Transcript::UsageCache.new(price_table) }
+    let(:cache) { Dude::Transcript::Tally::Cache.new(price_table) }
 
     before do
       cache.set_window_start(window_name, window_start)
@@ -130,7 +130,7 @@ describe Dude::Transcript::UsageCacheStore do
   end
 
   describe 'save and load roundtrip' do
-    let(:cache) { Dude::Transcript::UsageCache.new(price_table) }
+    let(:cache) { Dude::Transcript::Tally::Cache.new(price_table) }
     let(:cache_data) do
       {
         files: { '/path/to/file' => [12345, 5000] },
@@ -172,7 +172,7 @@ describe Dude::Transcript::UsageCacheStore do
     include_context 'fresh usage cache'
 
     it 'saves to the made-up file when the context is on' do
-      cache = Dude::Transcript::UsageCache.new(price_table)
+      cache = Dude::Transcript::Tally::Cache.new(price_table)
       cache.set_window_start(window_name, window_start)
       described_class.new.save(cache)
 
@@ -182,7 +182,7 @@ describe Dude::Transcript::UsageCacheStore do
   end
 
   describe 'path' do
-    let(:cache) { Dude::Transcript::UsageCache.new(price_table) }
+    let(:cache) { Dude::Transcript::Tally::Cache.new(price_table) }
     let(:relative_path) { 'cache/usage_cache.json' }
     let(:tilde_path) { '~/.claude/dude/usage_cache.json' }
 
@@ -198,7 +198,7 @@ describe Dude::Transcript::UsageCacheStore do
     end
 
     it 'expands the default path' do
-      stub_const('Dude::Transcript::UsageCacheStore::DEFAULT_PATH', tilde_path)
+      stub_const('Dude::Transcript::Tally::CacheStore::DEFAULT_PATH', tilde_path)
       mock(File).rename(is_a(String), File.expand_path(tilde_path))
 
       described_class.new.save(cache)

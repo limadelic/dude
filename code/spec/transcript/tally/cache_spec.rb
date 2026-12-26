@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/transcript/usage_cache'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/transcript/tally/cache'
 
-describe Dude::Transcript::UsageCache do
+describe Dude::Transcript::Tally::Cache do
   include RR::DSL
   let(:sut) { described_class.new(price_table) }
 

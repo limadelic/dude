@@ -1,7 +1,7 @@
 require 'json'
 require 'tmpdir'
 require_relative '../../lib/dude/status_line/bands/window_band'
-require_relative '../../lib/dude/transcript/usage_cache_store'
+require_relative '../../lib/dude/transcript/tally/cache_store'
 
 RSpec.shared_context 'fresh usage cache' do
   let(:fresh_cache_path) do
@@ -15,7 +15,7 @@ RSpec.shared_context 'fresh usage cache' do
       fresh_cache_path
     )
     stub_const(
-      'Dude::Transcript::UsageCacheStore::DEFAULT_PATH', fresh_cache_path
+      'Dude::Transcript::Tally::CacheStore::DEFAULT_PATH', fresh_cache_path
     )
   end
 end
