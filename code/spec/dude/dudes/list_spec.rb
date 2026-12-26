@@ -67,6 +67,7 @@ describe Dude::Dudes::List do
     stub(registry).all_doms { all_doms }
     stub(registry).removed { removed }
     stub(registry).known_rows { roster.merge(removed_rows) }
+    stub(registry).removed_rows { removed_rows }
     stub(registry).plain_roster do
       roster.merge(removed_rows.reject { |_, row| row['fork'] })
     end
@@ -156,13 +157,54 @@ describe Dude::Dudes::List do
       end
     end
 
-    context 'when a removed dude is live and has no roster row' do
+    context 'when a removed dude is live in its own session' do
       let(:removed) { ['otter'] }
-      let(:live) { [{ 'name' => 'otter', 'state' => 'idle' }] }
+      let(:live) do
+        [{ 'name' => 'otter', 'sessionId' => 'own', 'state' => 'idle' }]
+      end
       let(:dom_of) { { 'otter' => 'alpha' } }
+
+      before do
+        stub(registry).removed_rows { { 'otter' => { 'id' => 'own' } } }
+      end
 
       it 'does not print it' do
         expect(sut.call).not_to include('otter')
+      end
+    end
+
+    context 'when a removed dude name is live in another session' do
+      let(:removed) { ['otter'] }
+      let(:live) do
+        [{ 'name' => 'otter', 'sessionId' => 'other', 'state' => 'idle' }]
+      end
+      let(:dom_of) { { 'otter' => 'alpha' } }
+
+      before do
+        stub(registry).removed_rows { { 'otter' => { 'id' => 'own' } } }
+      end
+
+      it 'prints it' do
+        expect(sut.call).to include('otter')
+      end
+    end
+
+    context 'when a removed dude is live in its own session and another' do
+      let(:removed) { ['otter'] }
+      let(:live) do
+        [
+          { 'name' => 'otter', 'sessionId' => 'own', 'state' => 'idle' },
+          { 'name' => 'otter', 'sessionId' => 'other', 'state' => 'idle' }
+        ]
+      end
+      let(:dom_of) { { 'otter' => 'alpha' } }
+
+      before do
+        stub(registry).removed_rows { { 'otter' => { 'id' => 'own' } } }
+      end
+
+      it 'prints only the other session' do
+        expect(sut.call.scan('otter').size).to eq(1)
       end
     end
 

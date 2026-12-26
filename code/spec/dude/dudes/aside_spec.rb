@@ -1,6 +1,10 @@
 require_relative '../../spec_helper'
 require 'tmpdir'
 require_relative '../../../lib/dude/dudes/aside'
+require_relative '../../../lib/dude/helpers/switch_command'
+require_relative '../../../lib/dude/dudes/scratch'
+require_relative '../../../lib/dude/helpers/selection'
+require_relative '../../../lib/dude/dom/assignment'
 
 describe Dude::Dudes::Aside do
   include RR::DSL
@@ -131,6 +135,151 @@ describe Dude::Dudes::Aside do
     it 'is taken by a live job of another session' do
       rows = [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'idle' }]
       expect(described_class.taken?('dude', registry, rows, home)).to be(true)
+    end
+  end
+
+  describe 'the live dude named dude is kept' do
+    let(:retired) { Object.new }
+    let(:parked) { Object.new }
+    let(:roster) { Object.new }
+
+    before do
+      stub(registry).retired { retired }
+      stub(retired).known_rows { { 'dude' => { 'id' => 'd1' } } }
+      stub(registry).removed_rows { { 'dude' => { 'id' => 'd1' } } }
+      stub(agents).rows('--all') do
+        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
+      end
+      stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
+      stub(Dude::Dudes::Parked).new { parked }
+      stub(parked).rename
+      stub(Dude::Dudes::Roster).new { roster }
+      stub(roster).rename
+      stub(roster).mark_was
+      stub(Dude::Dudes::SessionRename).new(anything, anything, anything, anything) { session }
+      stub(session).call
+    end
+
+    let(:taken_no) { Object.new }
+    let(:session) { Object.new }
+
+    it 'gives the name dude1 to the removed session, not to the live one' do
+      stub(taken_no).call { false }
+      mock(Dude::Dudes::SessionRename).new('d1', 'dude1', {}, {}) { session }
+      described_class.takeover(registry, %w[dude])
+    end
+  end
+
+  describe 'dude off after the takeover' do
+    let(:parked) { @parked ||= Dude::Dudes::Parked.new(File.join(Dir.mktmpdir, 'off.json')) }
+    let(:live) do
+      [
+        {
+          'name' => 'dude', 'sessionId' => 'x9', 'id' => 'j9',
+          'cwd' => '/fixture/dude', 'state' => 'running'
+        }
+      ]
+    end
+    let(:stops) { [] }
+    let(:finder) { Object.new }
+    let(:scratch) { Object.new }
+    let(:rename) { Object.new }
+    let(:roster) { Object.new }
+    let(:taken_no) { Object.new }
+
+    before do
+      parked
+      stub(registry).removed { ['dude'] }
+      stub(registry).removed_rows { { 'dude' => { 'id' => 'd1' } } }
+      stub(registry).roster { {} }
+      stub(registry).retired { Object.new }
+      stub(agents).rows { live }
+      stub(agents).rows('--all') { live }
+      stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
+      stub(taken_no).call { false }
+      stub(Dude::Dudes::Rename).new(anything, 'dude1', registry) { rename }
+      stub(rename).call
+      stub(Dude::Dudes::Roster).new { roster }
+      stub(roster).mark_was
+      stub(Dude::Dudes::Parked).new { parked }
+      stub(Dude::Job::Find).new(anything, anything) { finder }
+      stub(finder).call { nil }
+      stub(Dude::Dudes::Scratch).new(anything) { scratch }
+      stub(scratch).park
+      stub(Dude::Dudes::Claude).run { |*args| stops << args }
+      stub(Dude::Helpers::Selection).new(anything, registry) { selection }
+      stub(selection).all_names { ['dude'] }
+      stub(Dude::Dom::Store).new(registry) { store }
+      stub(store).load { nil }
+      stub(Dude::Dom::Assignment).new(nil) { assignment }
+      stub(assignment).dom_of { nil }
+    end
+
+    let(:selection) { Object.new }
+    let(:assignment) { Object.new }
+    let(:store) { Object.new }
+
+    it 'parks the live dude with its own session and stops that one' do
+      sut = Dude::Helpers::SwitchCommand.new(%w[dude off], registry)
+      expect { sut.off }.to output("off: dude\n").to_stdout
+      expect(parked.read.dig('dude', 'id')).to eq('x9')
+      expect(stops).to eq([['stop', 'j9'], ['rm', 'j9']])
+      expect(parked.read.values.map { |row| row['id'] }).not_to include('d1')
+    end
+  end
+
+  describe '.hidden?' do
+    let(:own) { { 'name' => 'dude', 'sessionId' => 'own' } }
+    let(:other) { { 'name' => 'dude', 'sessionId' => 'x9' } }
+
+    before do
+      stub(registry).removed { ['dude'] }
+      stub(registry).removed_rows { { 'dude' => { 'id' => 'own' } } }
+    end
+
+    it 'hides the row of the removed session' do
+      expect(described_class.hidden?(registry, [own], own)).to be(true)
+    end
+
+    it 'shows the row of another session with the same name' do
+      expect(described_class.hidden?(registry, [other], other)).to be(false)
+    end
+
+    it 'hides the removed row even when another session holds the name' do
+      expect(described_class.hidden?(registry, [own, other], own)).to be(true)
+    end
+  end
+
+  describe 'the takeover on the real registry' do
+    let(:dir) { Dir.mktmpdir }
+    let(:path) { File.join(dir, 'roster.json') }
+    let(:real) { Dude::Transcript::DudeRegistry.new(path).tap(&:load) }
+    let(:parked) { Dude::Dudes::Parked.new(File.join(dir, 'off.json')) }
+    let(:session) { Object.new }
+    let(:live) { Object.new }
+
+    before do
+      @saved = Dude::Transcript::DudeRegistry.instance_variable_get(:@path)
+      Dude::Transcript::DudeRegistry.path = path
+      Dude::Dudes::Roster.new(path).remove('silos', 'dude', 'd1')
+      parked
+      stub(Dude::Dudes::Parked).new { parked }
+      stub(Dude::Loops::Agents).new { live }
+      stub(live).rows('--all') do
+        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
+      end
+      stub(Dude::Dudes::SessionRename).new(anything, anything, anything, anything) { session }
+      stub(session).call
+    end
+
+    after { Dude::Transcript::DudeRegistry.instance_variable_set(:@path, @saved) }
+
+    it 'marks dude1 as removed with the id of the removed dude' do
+      described_class.takeover(real, %w[dude])
+      fresh = Dude::Transcript::DudeRegistry.new(path).tap(&:load)
+      expect(fresh.removed).to eq(['dude1'])
+      expect(fresh.removed_rows.dig('dude1', 'id')).to eq('d1')
+      expect(fresh.removed_rows).not_to have_key('dude')
     end
   end
 

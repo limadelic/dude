@@ -36,3 +36,17 @@ Feature: The name of a removed dude is free, and the removed dude comes back
       dude is dude1 now
       back: dude1
       """
+
+  @roster:removedlive
+  Scenario: A live dude named dude shows beside the removed one
+    * > dude ls
+      | dude |
+      | ~dude |
+
+  @roster:removedlive
+  Scenario: Off reaches the live dude named dude
+    * > dude off dude
+      """
+      dude is dude1 now
+      off: dude
+      """

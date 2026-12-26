@@ -1,3 +1,4 @@
+require_relative '../dudes/known'
 require_relative '../filters'
 require_relative '../sentence'
 require_relative 'selection'
@@ -47,7 +48,8 @@ module Dude
 
       def narrowed
         rows = @terms.one? ? source.rows : picked
-        rows.reject { |row| @registry.removed.include?(row.first) }
+        gone = Dudes::Known.new(@registry).hidden
+        rows.reject { |row| gone.include?(row.first) }
       end
 
       def picked

@@ -23,6 +23,13 @@ module Dude
         File.exist?(path) && path != registry.removed_rows.dig(name, 'home')
       end
 
+      def self.hidden?(registry, live, row)
+        name = row['name']
+        id = registry.removed_rows.dig(name, 'id')
+        registry.removed.include?(name) &&
+          (!held?(live, name, id) || row['sessionId'] == id)
+      end
+
       def self.held?(live, name, id)
         live.any? do |job|
           job['name'] == name && job['sessionId'] != id &&

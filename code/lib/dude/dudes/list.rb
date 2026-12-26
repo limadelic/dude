@@ -1,4 +1,5 @@
 require_relative '../loops/agents'
+require_relative 'aside'
 require_relative '../dom/assignment'
 require_relative '../dom/rank'
 require_relative '../dom/store'
@@ -75,7 +76,7 @@ module Dude
 
       def unlisted(rows, kept, assignment)
         rows.reject { |row| @registry.roster.key?(row['name']) }
-          .reject { |row| @registry.removed.include?(row['name']) }
+          .reject { |row| Aside.hidden?(@registry, rows, row) }
           .select { |row| kept.call(row['name'], assignment.dom_of(row)) }
           .group_by { |row| assignment.dom_of(row) }
       end

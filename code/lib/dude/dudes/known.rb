@@ -24,8 +24,9 @@ module Dude
       end
 
       def hidden
-        @registry.removed.reject do |name|
-          Aside.held?(agents, name, @registry.removed_rows.dig(name, 'id'))
+        @registry.removed.select do |name|
+          rows = agents.select { |row| row['name'] == name }
+          rows.all? { |row| Aside.hidden?(@registry, agents, row) }
         end
       end
 

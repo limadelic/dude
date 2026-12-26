@@ -12,6 +12,7 @@ describe Dude::Helpers::ListCommand do
   let(:selection) { Object.new }
   let(:nags) { Object.new }
   let(:loops) { Object.new }
+  let(:live) { Object.new }
   let(:nag_row) { ['bay.reed', '1h', 'stuck', '/fixture/a/state.json', false] }
   let(:other_nag) {
     ['moss.pike', '2d', 'login', '/fixture/b/state.json', false]
@@ -26,6 +27,9 @@ describe Dude::Helpers::ListCommand do
     stub(Dude::Helpers::Selection).new { selection }
     stub(selection).blocks { blocks }
     stub(registry).removed { [] }
+    stub(registry).removed_rows { {} }
+    stub(Dude::Loops::Agents).new { live }
+    stub(live).rows('--all') { [] }
     stub(nags).rows { [nag_row, other_nag] }
     stub(nags).clear { true }
     stub(loops).rows { [loop_row, other_loop] }
@@ -180,6 +184,66 @@ describe Dude::Helpers::ListCommand do
             expect(error.status).to eq(1)
           end
         end
+      end
+    end
+  end
+
+  describe 'off and rm take exactly what ls shows' do
+    let(:agents) { Object.new }
+    let(:words) { %w[nags] }
+    let(:blocks) { [] }
+
+    before do
+      stub(Dude::Loops::Agents).new { agents }
+      stub(registry).removed { ['bay.reed'] }
+      stub(registry).removed_rows { { 'bay.reed' => { 'id' => 'old' } } }
+    end
+
+    context 'when another live session holds the removed name' do
+      before do
+        stub(agents).rows {
+          [{ 'name' => 'bay.reed', 'sessionId' => 'new', 'state' => 'running' }]
+        }
+      end
+
+      it 'lists both nags' do
+        mock(nags).call([nag_row, other_nag]) {
+          ['1  bay.reed', '2  moss.pike']
+        }
+        expect { sut.list }.to output("1  bay.reed\n2  moss.pike\n").to_stdout
+      end
+
+      it 'clears both nags with off' do
+        mock(nags).clear([nag_row, other_nag], [1, 2]) { true }
+        sut.off
+      end
+
+      it 'clears both nags with rm' do
+        mock(nags).clear([nag_row, other_nag], [1, 2]) { true }
+        sut.rm([1, 2])
+      end
+    end
+
+    context 'when the removed dude own session still lives' do
+      before do
+        stub(agents).rows {
+          [{ 'name' => 'bay.reed', 'sessionId' => 'old', 'state' => 'running' }]
+        }
+      end
+
+      it 'lists only the other nag' do
+        mock(nags).call([other_nag]) { ['1  moss.pike'] }
+        expect { sut.list }.to output("1  moss.pike\n").to_stdout
+      end
+
+      it 'clears only the other nag with off' do
+        mock(nags).clear([other_nag], [1]) { true }
+        sut.off
+      end
+
+      it 'clears only the other nag with rm' do
+        mock(nags).clear([other_nag], [1]) { true }
+        sut.rm([1])
       end
     end
   end
