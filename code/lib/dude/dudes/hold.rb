@@ -33,7 +33,8 @@ module Dude
       private
 
       def state
-        id = JobRow.of(@rows, @name).first&.dig('id')
+        jobs = JobRow.of(@rows, @name)
+        id = jobs.first&.dig('id') if jobs.size == 1
         id && parsed(File.read("#{Dir.home}/.claude/jobs/#{id}/state.json"))
       rescue SystemCallError
         nil

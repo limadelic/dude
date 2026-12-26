@@ -4,7 +4,8 @@ module Dude
   module Dudes
     class Reply
       def initialize(out, name, text)
-        @lines = out.lines.map { |line| JSON.parse(line) }
+        @lines = out.lines.reject { |line| line.strip.empty? }
+          .map { |line| JSON.parse(line) }
         @name = name
         @text = text
       end

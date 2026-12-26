@@ -27,7 +27,7 @@ module Dude
         Ask.new(arguments, chdir, e.message).call
       end
 
-      def self.refused?(error) = error.message.include?('not trusted')
+      def self.refused?(error) = error.all.include?('not trusted')
 
       def self.no_state(job) = "no state for job #{job}"
 
@@ -36,7 +36,7 @@ module Dude
         return out if status.success?
 
         err.force_encoding(Encoding::UTF_8)
-        raise Failed, last_line(err.empty? ? out : err)
+        raise Failed.new(last_line(err.empty? ? out : err), all: out + err)
       end
 
       def self.check_folder(chdir)

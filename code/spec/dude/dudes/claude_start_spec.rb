@@ -56,6 +56,29 @@ describe Dude::Dudes::Claude do
       end
     end
 
+    context 'when the refusal is on stdout and a warning on stderr' do
+      let(:ok) { false }
+      let(:out) { "#{refusal}\n" }
+      let(:err) { "warning: slow start\n" }
+
+      it 'asks on the terminal' do
+        stub(Dude::Dudes::Claude::Ask)
+          .new(arguments, folder, 'warning: slow start') { ask }
+        stub(ask).call { 'backgrounded · 2b3c4d5e' }
+        job = sut.start(*arguments, chdir: folder)
+        expect(job).to eq 'backgrounded · 2b3c4d5e'
+      end
+    end
+
+    context 'when a success quotes the refusal' do
+      let(:out) { "#{refusal}\n" }
+
+      it 'returns the output and asks nothing' do
+        dont_allow(Dude::Dudes::Claude::Ask).new
+        expect(sut.start(*arguments, chdir: folder)).to eq out
+      end
+    end
+
     context 'when claude fails for another reason on a terminal' do
       let(:ok) { false }
       let(:err) { "no room\n" }
