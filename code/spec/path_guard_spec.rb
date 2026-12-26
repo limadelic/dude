@@ -61,13 +61,13 @@ RSpec.describe Spec::PathGuard do
   it 'passes a login shell that finds the false open first' do
     bin = false_bin(Spec::PathGuard::NAMES)
     zshrc("#{bin}:/usr/bin:/bin")
-    expect { Spec::OpenCheck.run(bin, zsh_env, %w[-lic]) }.not_to raise_error
+    expect { Spec::OpenCheck.run([bin], zsh_env, %w[-lic]) }.not_to raise_error
   end
 
   it 'stops a login shell that finds the real open first' do
     bin = false_bin(Spec::PathGuard::NAMES)
     zshrc("/usr/bin:#{bin}:/bin")
-    expect { Spec::OpenCheck.run(bin, zsh_env, %w[-lic]) }
+    expect { Spec::OpenCheck.run([bin], zsh_env, %w[-lic]) }
       .to raise_error(/zsh runs open from \/usr\/bin\/open/)
   end
 

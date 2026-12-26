@@ -6,11 +6,19 @@ module ScreenText
   GEM_PATH = GemSandbox.answers({}).to_h['GEM_PATH'].to_s
 
   def capture(*command, input: '')
-    Spec::OpenCheck.run(Spec::PathGuard.dir, command_env, %w[-lic])
+    Spec::OpenCheck.run(openers, command_env, %w[-lic], guarded)
     options = { chdir: @folder || lane, stdin_data: input }
     @screen, errors, status = Open3.capture3(command_env, *command, **options)
     @output = @screen + errors
     @status = status.exitstatus
+  end
+
+  def openers
+    @guide ? [Spec::PathGuard.dir, @bin] : [Spec::PathGuard.dir]
+  end
+
+  def guarded
+    @guide ? Spec::OpenCheck::GUIDE : Spec::OpenCheck::NAMES
   end
 
   def command_env

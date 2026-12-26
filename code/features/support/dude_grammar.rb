@@ -2,6 +2,7 @@ require_relative 'claude_modes'
 require_relative 'claude_stub_helpers'
 require_relative 'command_run'
 require_relative 'compare_rules'
+require_relative 'guide_opener_stub'
 require_relative 'paint_check'
 require_relative 'tag_files'
 require 'fileutils'
@@ -22,6 +23,7 @@ module DudeGrammar
   include ClaudeModes
   include CommandRun
   include CompareRules
+  include GuideOpenerStub
   include TagFiles
 
   def roster_setup(name)
@@ -47,6 +49,7 @@ module DudeGrammar
   def write_zshrc(folders = [@bin, File.join(ROOT, 'bin'), ENV.fetch('PATH')])
     path = folders.join(':')
     rc = "export PATH=\"#{path}\"\nalias dude='noglob dude'\n"
+    rc += "export http_proxy=http://127.0.0.1:9\n" if @guide
     File.write(File.join(@home, '.zshrc'), rc)
   end
 
@@ -79,7 +82,10 @@ Before do |scenario|
   caller_name = dude_name_of(scenario)
   needs_home = mode || caller_name || tag_kinds(scenario).any?
   roster = name || (DudeGrammar::NO_ROSTER if needs_home)
+  @guide = scenario.location.file.end_with?('guide.feature')
+  @time_limit = 20 if @guide
   roster_setup(roster) if roster
+  write_opener if roster && @guide
   tag_files(scenario)
   set_claude_mode(mode) if mode
   @session_id = caller_session(caller_name) if caller_name
