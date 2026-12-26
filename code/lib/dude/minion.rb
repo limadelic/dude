@@ -2,13 +2,16 @@ require 'json'
 require_relative 'local/resolver'
 require_relative 'local/session'
 require_relative 'minion_clock'
+require_relative 'minion_path'
 require_relative 'transcript/dude_registry'
 require_relative 'dudes/parked'
 
 module Dude
   class Minion
-    TOOLS = %w[Bash Edit Write].freeze
+    SENT = %w[Bash Edit Write NotebookEdit Grep Glob WebSearch WebFetch].freeze
     FREE = %w[SendMessage StructuredOutput].freeze
+    SEND = 'send the minion'.freeze
+    ASK = 'send the minion, and ask for only what you need'.freeze
     TIME_UP = 'time is up: report what is done and ' \
               'what is left, then stop'.freeze
 
@@ -47,9 +50,23 @@ module Dude
 
       name = target(data['session_id'])
       return unless name
-      return 'send the minion' if main?(data) && !own_local?(data, name)
+      return refusal(data, name) unless data.key?('agent_id')
 
       TIME_UP if late?(data)
+    end
+
+    def refusal(data, name)
+      return if own_local?(data, name) || free_read?(data)
+
+      tool = data['tool_name'].to_s
+      return ASK if tool == 'Read'
+
+      SEND if SENT.include?(tool) || tool.start_with?('mcp__')
+    end
+
+    def free_read?(data)
+      data['tool_name'] == 'Read' &&
+        MinionPath.new(data.dig('tool_input', 'file_path')).free?
     end
 
     def target(id)
@@ -81,10 +98,6 @@ module Dude
 
       own = File.realdirpath(Dude::Local::Resolver.path_of(name))
       [path, File.expand_path(path)].all? { File.realdirpath(_1) == own }
-    end
-
-    def main?(data)
-      TOOLS.include?(data['tool_name']) && !data.key?('agent_id')
     end
 
     def late?(data)

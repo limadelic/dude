@@ -152,6 +152,39 @@ describe Dude::Minion do
       input = { 'tool_input' => { 'file_path' => own } }
       expect { hook('sid-reed', 'Edit', input) }.not_to output.to_stdout
     end
+
+    it 'denies each search, web and notebook tool of a dude' do
+      %w[Grep Glob WebSearch WebFetch NotebookEdit mcp__x__y].each do |tool|
+        expect { hook('sid-reed', tool) }
+          .to output(/permissionDecisionReason":"send the minion"/).to_stdout
+      end
+    end
+
+    it 'asks a dude for only what it needs when it reads a file' do
+      paths = ['/x/notes.txt', '/x/pic.png', '/x/.claude/agents/k.md', nil]
+      paths.each do |path|
+        input = { 'tool_input' => { 'file_path' => path } }
+        expect { hook('sid-reed', 'Read', input) }
+          .to output(/ask for only what you need/).to_stdout
+      end
+    end
+
+    it 'lets a dude read a CLAUDE file, a plan, a skill or a command' do
+      %w[
+        /x/CLAUDE.md /x/CLAUDE.local.md /x/CLAUDE.local.reed.md
+        /x/.claude/plans/a.md /x/.claude/skills/s/SKILL.md
+        /x/.claude/commands/c.md
+      ].each do |path|
+        input = { 'tool_input' => { 'file_path' => path } }
+        expect { hook('sid-reed', 'Read', input) }.not_to output.to_stdout
+      end
+    end
+
+    it 'lets Agent, SendMessage and Monitor through' do
+      %w[Agent SendMessage Monitor].each do |tool|
+        expect { hook('sid-reed', tool) }.not_to output.to_stdout
+      end
+    end
   end
 
   context 'when it edits a file' do

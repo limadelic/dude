@@ -22,6 +22,50 @@ Feature: Minion denies the main session of a dude legwork
       | tool  |
       | Write |
 
+  @roster:stops
+  Scenario Outline: The main session of a dude is denied its <tool> call too
+    * > dude minion
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      """
+
+    @hook:grep
+    Examples:
+      | tool |
+      | Grep |
+
+    @hook:glob
+    Examples:
+      | tool |
+      | Glob |
+
+    @hook:web_search
+    Examples:
+      | tool      |
+      | WebSearch |
+
+    @hook:web_fetch
+    Examples:
+      | tool     |
+      | WebFetch |
+
+    @hook:mcp
+    Examples:
+      | tool        |
+      | an MCP tool |
+
+    @hook:notebook_edit
+    Examples:
+      | tool         |
+      | NotebookEdit |
+
+  @roster:stops @hook:bash_of_dude
+  Scenario: The dude itself is denied its Bash call
+    * > dude minion
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      """
+
   @roster:stops @hook:bash_of_another_dude
   Scenario: Another dude is denied its Bash call too
     * > dude minion
@@ -57,7 +101,7 @@ Feature: Minion denies the main session of a dude legwork
       | case         |
       | a fork of it |
 
-  @roster:stops @hook:read
+  @roster:stops @hook:send_message
   Scenario: Another tool of the main session can do the work
     * > dude minion
       """
@@ -100,6 +144,28 @@ Feature: Minion denies the main session of a dude legwork
     Examples:
       | tool                                     |
       | send a minion on haiku in the background |
+
+  @roster:stops
+  Scenario Outline: The main session of a dude is told to ask for <file>
+    * > dude minion
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion, and ask for only what you need"}}
+      """
+
+    @hook:read_lookup
+    Examples:
+      | file   |
+      | a file |
+
+    @hook:read_picture
+    Examples:
+      | file      |
+      | a picture |
+
+    @hook:read_agent
+    Examples:
+      | file     |
+      | an agent |
 
   @roster:folders
   Scenario Outline: The main session of a dude can <tool> its own local
