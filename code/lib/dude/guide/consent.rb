@@ -2,6 +2,7 @@ require 'json'
 require_relative 'failed'
 require_relative 'live'
 require_relative 'new_dude'
+require_relative 'off_dude'
 require_relative 'question'
 require_relative 'reject'
 require_relative 'typed'
@@ -10,6 +11,7 @@ module Dude
   module Guide
     class Consent
       TYPE = { 'Content-Type' => 'application/json' }
+      VERBS = { 'new' => NewDude, 'off' => OffDude }
       GONE = "this question is over\n"
 
       def initialize(question = Question.new)
@@ -45,7 +47,15 @@ module Dude
       def question_of(line)
         return Live::ASK if line == Live::LINE
 
-        NewDude.new(Typed.split(line)).question
+        words = Typed.split(line)
+        verb = VERBS.fetch(verb_of(words)) { refuse(words) }
+        verb.new(words).question
+      end
+
+      def verb_of(words) = VERBS.key?(words.first) ? words.first : words.last
+
+      def refuse(words)
+        raise Reject.new(422, Typed.refusal(words))
       end
     end
   end

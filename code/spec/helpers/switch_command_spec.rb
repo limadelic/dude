@@ -27,6 +27,7 @@ describe Dude::Helpers::SwitchCommand do
     stub(registry).doms { doms }
     stub(Dude::Dudes::Park).new do |_name, id|
       stopper = Object.new
+      stub(stopper).live? { stopped }
       stub(stopper).call do |&block|
         block&.call if stopped
         calls << [:stop, id]
@@ -122,6 +123,7 @@ describe Dude::Helpers::SwitchCommand do
 
       before do
         stub(Dude::Dudes::Park).new('gull', 'g1') { failing }
+        stub(failing).live? { true }
         stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no job' }
       end
 
@@ -143,8 +145,12 @@ describe Dude::Helpers::SwitchCommand do
       end
 
       before do
-        stub(Dude::Dudes::Park).new('gull', 'g1') { calls << [:stop, 'g1'] && failing }
-        stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
+        stub(Dude::Dudes::Park).new('gull', 'g1') { failing }
+        stub(failing).live? { true }
+        stub(failing).call do
+          calls << [:stop, 'g1']
+          raise Dude::Dudes::Claude::Failed, 'no room'
+        end
       end
 
       it 'prints the failure, stops the others and exits 1' do

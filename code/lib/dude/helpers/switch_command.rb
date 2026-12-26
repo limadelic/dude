@@ -49,12 +49,16 @@ module Dude
         exit 1 if results.include?(false)
       end
 
-      def stop(dude)
-        done = park(dude)
-        return puts("#{dude.name} is off already") unless done
+      def self.already(name) = "#{name} is off already"
 
+      def stop(dude)
+        return puts(SwitchCommand.already(dude.name)) unless running?(dude)
+
+        park(dude)
         puts "off: #{dude.name}" unless caller?(dude)
       end
+
+      def running?(dude) = Dude::Dudes::Park.new(dude.name, dude.id).live?
 
       def park(dude)
         Dude::Dudes::Park.new(dude.name, dude.id).call do

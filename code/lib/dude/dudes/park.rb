@@ -21,6 +21,10 @@ module Dude
         @dead = dead
       end
 
+      def live?
+        !live.nil?
+      end
+
       def call(&announce)
         row = live
         return unless row

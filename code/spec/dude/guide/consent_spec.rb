@@ -81,9 +81,52 @@ RSpec.describe Dude::Guide::Consent do
   end
 
   it 'refuses a change that has no question' do
-    %w[rm\ walter mv\ sage walter\ off global\ some\ new\ text].each do |line|
+    %w[rm\ walter mv\ sage global\ some\ new\ text].each do |line|
       expect { consent.words("dude #{line}", nil) }
         .to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 422 }
+    end
+  end
+
+  it 'refuses on with 422 and starts nothing' do
+    before = tree
+    {
+      'dude on' => Dude::Guide::Typed::BOOK,
+      'dude on walter' => Dude::Guide::Typed::BOOK,
+      'dude walter on' => Dude::Guide::Typed::REFUSED
+    }.each do |line, text|
+      expect { consent.words(line, nil) }
+        .to raise_error(Dude::Guide::Reject) { |e|
+          expect(e.status).to eq 422
+          expect(e.message).to eq text
+        }
+    end
+    expect(tree).to eq before
+  end
+
+  context 'when walter is running' do
+    let(:live) { true }
+
+    before do
+      silos = { 'donny' => {}, 'walter' => { 'id' => 'w' } }
+      File.write(roster, JSON.dump('doms' => {}, 'silos' => silos))
+      allow_any_instance_of(Dude::Dudes::Park).to receive(:live?) { live }
+    end
+
+    it 'gives the question of dude off and runs nothing' do
+      before = tree
+      expect(asked('dude off walter')).to be_a(String)
+      expect(tree).to eq before
+    end
+
+    it 'lets y run off walter once' do
+      code = asked('dude off walter')
+      expect(consent.words('dude off walter', code)).to eq %w[off walter]
+    end
+
+    it 'refuses a yes when walter is off meanwhile' do
+      code = asked('dude off walter')
+      allow_any_instance_of(Dude::Dudes::Park).to receive(:live?) { false }
+      refused('dude off walter', code)
     end
   end
 

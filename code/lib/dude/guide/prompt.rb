@@ -36,8 +36,10 @@ module Dude
 
         Run.new(words, size)
       rescue Failed, SystemCallError => e
-        FailedRun.new(e.message)
+        FailedRun.new(e.message, code(e))
       end
+
+      def code(error) = error.is_a?(Failed) ? error.code : 1
 
       def area(form) = form.values_at('rows', 'cols').map { lines(_1) }
 
