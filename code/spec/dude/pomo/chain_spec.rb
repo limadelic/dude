@@ -32,9 +32,9 @@ describe Dude::Pomo::Chain do
 
     context 'with no status after the sleep' do
       before do
-        stub(sleeper).call(1500)
-        mock(state).active? { false }
-        mock(state).clear
+        mock(sleeper).call(1500).ordered
+        mock(state).active? { false }.ordered
+        mock(state).clear.ordered
         dont_allow(alert).ring(anything)
       end
 
