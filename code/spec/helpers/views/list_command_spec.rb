@@ -1,9 +1,9 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/list_command'
-require_relative '../../lib/dude/nags/list'
-require_relative '../../lib/dude/loops/list'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/views/list_command'
+require_relative '../../../lib/dude/nags/list'
+require_relative '../../../lib/dude/loops/list'
 
-describe Dude::Helpers::ListCommand do
+describe Dude::Helpers::Views::ListCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }

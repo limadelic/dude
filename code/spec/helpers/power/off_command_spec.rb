@@ -12,7 +12,7 @@ describe Dude::Helpers::Power::OffCommand do
   let(:switch) { Object.new }
 
   before do
-    stub(Dude::Helpers::ListCommand).new(words, registry) { lists }
+    stub(Dude::Helpers::Views::ListCommand).new(words, registry) { lists }
     stub(lists).listed? { false }
     stub(Dude::Helpers::Power::SwitchCommand).new(words, registry) { switch }
   end

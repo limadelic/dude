@@ -1,5 +1,5 @@
 require_relative '../../sentence'
-require_relative '../list_command'
+require_relative '../views/list_command'
 require_relative 'switch_command'
 require_relative '../usage'
 
@@ -15,7 +15,7 @@ module Dude
           @words = words
           @registry = registry
           @sentence = Dude::Sentence.new(words)
-          @lists = ListCommand.new(words, registry)
+          @lists = Views::ListCommand.new(words, registry)
         end
 
         def call

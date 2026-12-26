@@ -41,7 +41,7 @@ describe Dude::Commands do
   end
 
   it 'maps list to ShowCommand' do
-    expect(table['list']).to eq(Dude::Helpers::ShowCommand)
+    expect(table['list']).to eq(Dude::Helpers::Views::ShowCommand)
   end
 
   it 'maps message to MessageCommand' do

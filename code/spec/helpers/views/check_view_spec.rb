@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/check_view'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/views/check_view'
 
-describe Dude::Helpers::CheckView do
+describe Dude::Helpers::Views::CheckView do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }

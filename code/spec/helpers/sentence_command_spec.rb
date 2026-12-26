@@ -11,7 +11,7 @@ require_relative '../../lib/dude/helpers/power/restore_command'
 require_relative '../../lib/dude/helpers/acts/color_command'
 require_relative '../../lib/dude/helpers/acts/move_command'
 require_relative '../../lib/dude/helpers/new_command'
-require_relative '../../lib/dude/helpers/show_command'
+require_relative '../../lib/dude/helpers/views/show_command'
 require_relative '../../lib/dude/helpers/acts/message_command'
 require_relative '../../lib/dude/helpers/notes/role_command'
 require_relative '../../lib/dude/helpers/notes/gig_command'
@@ -30,7 +30,7 @@ ROUTES = {
   'color' => Dude::Helpers::Acts::ColorCommand,
   'mv' => Dude::Helpers::Acts::MoveCommand,
   'new' => Dude::Helpers::NewCommand,
-  'list' => Dude::Helpers::ShowCommand,
+  'list' => Dude::Helpers::Views::ShowCommand,
   'message' => Dude::Helpers::Acts::MessageCommand,
   'role' => Dude::Helpers::Notes::RoleCommand,
   'gig' => Dude::Helpers::Notes::GigCommand,
@@ -68,7 +68,7 @@ describe Dude::Helpers::SentenceCommand do
     let(:words) { %w[doms] }
     let(:list) { Object.new }
 
-    before { stub(Dude::Helpers::ShowCommand).new(words, registry) { list } }
+    before { stub(Dude::Helpers::Views::ShowCommand).new(words, registry) { list } }
 
     it 'sends the list to the list command' do
       mock(list).call

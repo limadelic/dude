@@ -1,10 +1,10 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/show_command'
-require_relative '../../lib/dude/helpers/doms_command'
-require_relative '../../lib/dude/helpers/check_view'
-require_relative '../../lib/dude/helpers/don_view'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/views/show_command'
+require_relative '../../../lib/dude/helpers/views/doms_command'
+require_relative '../../../lib/dude/helpers/views/check_view'
+require_relative '../../../lib/dude/helpers/views/don_view'
 
-describe Dude::Helpers::ShowCommand do
+describe Dude::Helpers::Views::ShowCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -17,7 +17,7 @@ describe Dude::Helpers::ShowCommand do
     stub(Dude::Helpers::Selection)
       .new(words, registry, renderer: Dude::Dudes::List) { selection }
     stub(selection).call
-    stub(Dude::Helpers::ListCommand).new(words, registry) { lists }
+    stub(Dude::Helpers::Views::ListCommand).new(words, registry) { lists }
     stub(lists).listed? { false }
   end
 
@@ -82,7 +82,7 @@ describe Dude::Helpers::ShowCommand do
       let(:view) { Object.new }
 
       before do
-        stub(Dude::Helpers::CheckView).new(words, registry) { view }
+        stub(Dude::Helpers::Views::CheckView).new(words, registry) { view }
       end
 
       it 'calls the check of the dude' do
@@ -96,7 +96,7 @@ describe Dude::Helpers::ShowCommand do
       let(:view) { Object.new }
 
       before do
-        stub(Dude::Helpers::DomsCommand).new(words, registry) { view }
+        stub(Dude::Helpers::Views::DomsCommand).new(words, registry) { view }
       end
 
       it 'calls the doms view' do
@@ -111,7 +111,7 @@ describe Dude::Helpers::ShowCommand do
 
       before do
         stub(lists).listed? { true }
-        stub(Dude::Helpers::DomsCommand).new(words, registry) { view }
+        stub(Dude::Helpers::Views::DomsCommand).new(words, registry) { view }
       end
 
       it 'calls the doms view before the list' do
@@ -125,7 +125,7 @@ describe Dude::Helpers::ShowCommand do
       let(:view) { Object.new }
 
       before do
-        stub(Dude::Helpers::DonView).new(words, registry) { view }
+        stub(Dude::Helpers::Views::DonView).new(words, registry) { view }
       end
 
       it 'calls the don of the dom' do

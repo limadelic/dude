@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/don_view'
-require_relative '../../lib/dude/dom/unknown'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/views/don_view'
+require_relative '../../../lib/dude/dom/unknown'
 
-describe Dude::Helpers::DonView do
+describe Dude::Helpers::Views::DonView do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }

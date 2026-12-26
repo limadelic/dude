@@ -14,7 +14,7 @@ module Dude
         'rm' => 'helpers/power/rm_command',
         'color' => 'helpers/acts/color_command',
         'mv' => 'helpers/acts/move_command',
-        'new' => 'helpers/new_command', 'list' => 'helpers/show_command',
+        'new' => 'helpers/new_command', 'list' => 'helpers/views/show_command',
         'message' => 'helpers/acts/message_command',
         'role' => 'helpers/notes/role_command',
         'gig' => 'helpers/notes/gig_command',

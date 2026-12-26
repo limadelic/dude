@@ -12,7 +12,7 @@ describe Dude::Helpers::Power::RmCommand do
   let(:retire) { Object.new }
 
   before do
-    stub(Dude::Helpers::ListCommand).new(words, registry) { lists }
+    stub(Dude::Helpers::Views::ListCommand).new(words, registry) { lists }
     stub(lists).listed? { false }
     stub(Dude::Helpers::Power::RetireCommand).new(words, registry) { retire }
   end

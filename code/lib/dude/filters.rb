@@ -10,10 +10,10 @@ module Dude
     )
 
     VIEWS = Table.new(
-      Sentence::NAMED => 'helpers/check_view',
-      'don' => 'helpers/don_view',
-      'doms' => 'helpers/doms_command',
-      'dons' => 'helpers/dons_view'
+      Sentence::NAMED => 'helpers/views/check_view',
+      'don' => 'helpers/views/don_view',
+      'doms' => 'helpers/views/doms_command',
+      'dons' => 'helpers/views/dons_view'
     )
 
     LIST_ONLY = %w[doms dons]
