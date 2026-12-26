@@ -1,6 +1,8 @@
 require_relative '../homes'
 require_relative 'home_merge'
+require_relative 'parked'
 require_relative 'roster'
+require_relative 'session_rename'
 
 module Dude
   module Dudes
@@ -14,6 +16,7 @@ module Dude
       def call
         return unless moves?
 
+        repoint
         HomeMerge.new(old, new).call
         Roster.new.rehome('silos', group, new)
       end
@@ -25,6 +28,17 @@ module Dude
       def old = row&.dig('home')
 
       def new = Homes.make(@dom_path, @name)
+
+      def repoint
+        Parked.new.rename(group.to_h { [_1, _1] }, homes, {})
+        group.each do |name|
+          SessionRename.new(id_of(name), name, homes, {}).call
+        end
+      end
+
+      def homes = { old => new }
+
+      def id_of(name) = @registry.roster[name]['id']
 
       def moves?
         old && !row.key?('fork') && !old.start_with?("#{@dom_path}/") && own?
