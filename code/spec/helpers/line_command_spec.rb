@@ -32,6 +32,7 @@ describe Dude::Helpers::LineCommand do
 
   before do
     stub(registry).roster { roster }
+    stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).dude_names { names }
     stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
@@ -50,6 +51,21 @@ describe Dude::Helpers::LineCommand do
     context 'when a fork is named alone' do
       let(:words) { %w[@ wren ⑂ sprig note] }
       let(:names) { ['wren ⑂ sprig'] }
+
+      it 'prints the line of its origin' do
+        expect { sut.call }.to output("wren  tends the yard\n").to_stdout
+      end
+    end
+
+    context 'when the parent of a kept fork is removed' do
+      let(:roster) do
+        { 'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' } }
+      end
+      let(:all) { roster.merge('wren' => { 'type' => 'solo' }) }
+      let(:words) { %w[@ wren ⑂ sprig note] }
+      let(:names) { ['wren ⑂ sprig'] }
+
+      before { stub(registry).parentage { Dude::Dudes::Parentage.new(all) } }
 
       it 'prints the line of its origin' do
         expect { sut.call }.to output("wren  tends the yard\n").to_stdout

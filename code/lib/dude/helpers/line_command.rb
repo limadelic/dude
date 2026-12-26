@@ -32,7 +32,7 @@ module Dude
         dudes.select { |name| parentage.origin(name) == name }
       end
 
-      def parentage = Dude::Dudes::Parentage.new(@registry.roster)
+      def parentage = @registry.parentage
 
       def line(owner)
         path = Dude::Local::Resolver.path_of(owner)

@@ -18,6 +18,7 @@ describe Dude::Helpers::GigCommand do
 
   before do
     stub(registry).roster { roster }
+    stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).dude_names { names }
     stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
