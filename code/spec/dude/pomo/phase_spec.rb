@@ -37,12 +37,13 @@ describe Dude::Pomo::Phase do
     phases = Array.new(8).each_with_object([described_class.first]) do |_, all|
       all << all.last.next
     end
-    expect(phases.map { |phase| step(phase) }).to eq(
-      [
-        ['work', 25, 1], ['break', 5, 1], ['work', 25, 2],
-        ['break', 5, 2], ['work', 25, 3], ['break', 5, 3],
-        ['work', 25, 4], ['long break', 15, 1], ['work', 25, 1]
-      ]
-    )
+    expect(phases.map { |phase| step(phase) })
+      .to eq(
+        [
+          ['work', 25, 1], ['break', 5, 1], ['work', 25, 2],
+          ['break', 5, 2], ['work', 25, 3], ['break', 5, 3],
+          ['work', 25, 4], ['long break', 15, 1], ['work', 25, 1]
+        ]
+      )
   end
 end

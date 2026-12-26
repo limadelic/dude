@@ -158,9 +158,10 @@ describe Dude::Pomo::Timer do
       state.write('work', 0, 4)
       state.lock(kept)
       timer.chain(Dude::Pomo::Phase.first)
-      expect([slept, File.exist?(state.status_path), File.exist?(lock)]).to eq(
-        [[1500], false, false]
-      )
+      expect([slept, File.exist?(state.status_path), File.exist?(lock)])
+        .to eq(
+          [[1500], false, false]
+        )
     end
   end
 end

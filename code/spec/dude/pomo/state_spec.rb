@@ -28,9 +28,10 @@ describe Dude::Pomo::State do
 
   it 'defaults to /tmp/pomo.status and /tmp/pomo.lock' do
     ENV.delete('POMO_STATUS_FILE')
-    expect([sut.status_path, sut.lock_path]).to eq(
-      %w[/tmp/pomo.status /tmp/pomo.lock]
-    )
+    expect([sut.status_path, sut.lock_path])
+      .to eq(
+        %w[/tmp/pomo.status /tmp/pomo.lock]
+      )
   end
 
   describe '#read' do

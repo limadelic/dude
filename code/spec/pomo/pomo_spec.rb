@@ -57,9 +57,10 @@ describe Dude::Pomo::Pomo do
     it 'renders a pause as paused in red, with no bar' do
       stub(File).read { "paused|#{future}|2" }
 
-      expect([strip(sut.to_s), sut.to_s.include?("\e[31m")]).to eq(
-        ['🍅 paused', true]
-      )
+      expect([strip(sut.to_s), sut.to_s.include?("\e[31m")])
+        .to eq(
+          ['🍅 paused', true]
+        )
     end
 
     it 'renders active break timer with apple' do
