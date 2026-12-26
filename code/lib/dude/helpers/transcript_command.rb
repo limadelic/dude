@@ -1,10 +1,8 @@
-require_relative "help"
-require 'thor'
+require_relative 'command'
 
 module Dude
   module Helpers
-    class TranscriptCommand < Thor
-      extend Help
+    class TranscriptCommand < Command
       def self.handle_no_command_error(*)
         abort('transcript takes no name')
       end

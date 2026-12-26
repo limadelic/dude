@@ -1,5 +1,4 @@
-require_relative "help"
-require 'thor'
+require_relative 'command'
 require 'json'
 require_relative '../local/line'
 require_relative '../local/guard'
@@ -7,8 +6,7 @@ require_relative '../sentence_help'
 
 module Dude
   module Helpers
-    class RecapCommand < Thor
-      extend Help
+    class RecapCommand < Command
       default_task :line
 
       desc "line", "Print the local file of this session"

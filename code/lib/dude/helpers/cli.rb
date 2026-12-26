@@ -9,7 +9,7 @@ require_relative 'minion_command'
 require_relative 'dudes_command'
 require_relative 'background_tasks_command'
 require_relative 'transcript_command'
-require_relative 'help'
+require_relative 'command'
 require_relative 'sentence_entry'
 require_relative 'current_dude'
 require_relative '../helpers'
@@ -26,10 +26,9 @@ require_relative '../pomo/command'
 
 module Dude
   module Helpers
-    class Cli < Thor
+    class Cli < Command
       extend SentenceEntry
       extend SentenceHelp
-      extend Help
       include CurrentDude
 
       def self.exit_on_failure? = true

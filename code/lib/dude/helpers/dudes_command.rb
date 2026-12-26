@@ -1,12 +1,10 @@
-require_relative 'help'
-require 'thor'
+require_relative 'command'
 require 'json'
 require_relative '../pubs/dudes'
 
 module Dude
   module Helpers
-    class DudesCommand < Thor
-      extend Help
+    class DudesCommand < Command
       def self.handle_no_command_error(*)
         abort('dudes takes no name')
       end

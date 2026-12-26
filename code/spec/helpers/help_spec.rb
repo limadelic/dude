@@ -5,13 +5,15 @@ describe 'help at a width of 80' do
   before { ENV['THOR_COLUMNS'] = '80' }
   after { ENV.delete('THOR_COLUMNS') }
 
-  def help_of(*words)
-    $stdout = out = StringIO.new
-    Dude::Helpers::Cli.start(['help', *words])
-    out.string
+  def capture(*argv)
+    original, $stdout = $stdout, StringIO.new
+    Dude::Helpers::Cli.start(argv)
+    $stdout.string
   ensure
-    $stdout = STDOUT
+    $stdout = original
   end
+
+  def help_of(*words) = capture('help', *words)
 
   it 'prints no command name with _command in the help of dude' do
     expect(help_of).not_to include('_command')
@@ -21,10 +23,20 @@ describe 'help at a width of 80' do
     expect(help_of).not_to include('...')
   end
 
-  %w[dudes background_tasks transcript recap].each do |sub|
+  Dude::Helpers::Cli.subcommand_classes.each do |sub, klass|
     it "prints the real commands in the help of #{sub}" do
-      expect(help_of(sub)).not_to include('_command')
-      expect(help_of(sub)).not_to include('...')
+      [help_of(sub), capture(sub, 'help')].each do |text|
+        expect(text).not_to include('_command')
+        expect(text).not_to include('...')
+      end
+    end
+
+    klass.all_commands.each_key do |name|
+      it "prints the whole help of #{sub} #{name}" do
+        text = capture(sub, 'help', name)
+        expect(text).not_to include('_command'), name
+        expect(text).not_to include('...'), name
+      end
     end
   end
 
