@@ -3,315 +3,173 @@ require 'dude/status_line/spend/daily_checkpoint'
 
 describe Dude::StatusLine::Spend::DailyCheckpoint do
   include RR::DSL
-  let(:status_path) { File.expand_path('~/.claude/status.json') }
-  let(:sut) { described_class.new(status_path) }
+  let(:path) { '/home/dude/.claude/status.json' }
+  let(:tmp) { path + '.tmp' }
+  let(:sut) { described_class.new(path) }
+  let(:file) { nil }
+  let(:text) { JSON.generate(file) }
+  let(:locked) do
+    {
+      'spent' => 100, 'date' => '2026-06-15',
+      'month_spend_at_day_start' => 500, 'days_left' => 16
+    }
+  end
+  let(:lock) { { month_spend_at_day_start: 500, days_left: 16 } }
+  let(:written) { [] }
+  let(:calls) { [] }
+  let(:saved) { JSON.parse(written.last) }
+
+  before do
+    stub(File).exist?(path) { !file.nil? }
+    stub(File).read(path) { text }
+    stub(File).write(tmp, is_a(String)) do |_, data|
+      written << data
+      calls << :write
+    end
+    stub(File).rename(tmp, path) { calls << :rename }
+  end
 
   describe '#read' do
-    it 'returns empty hash when file does not exist' do
-      stub(File).exist?(status_path) { false }
-
-      result = sut.read
-
-      expect(result).to eq({})
+    it 'returns empty hash when no file' do
+      expect(sut.read).to eq({})
     end
 
-    it 'returns checkpoint data when file has valid data' do
-      file_content = {
-        'spent' => 42,
-        'date' => '2026-06-03',
-        'color' => 'green'
-      }
-      stub(File).exist?(status_path) { true }
-      stub(File).read(status_path) { JSON.generate(file_content) }
+    context 'with checkpoint data' do
+      let(:file) do
+        { 'spent' => 42, 'date' => '2026-06-03', 'color' => 'green' }
+      end
 
-      result = sut.read
+      it 'returns spent and date only' do
+        expect(sut.read).to eq({ spent: 42, date: '2026-06-03' })
+      end
+    end
 
-      expect(result).to eq(
+    context 'with only a date' do
+      let(:file) { { 'date' => '2026-06-03' } }
+
+      it 'returns only the key in the file' do
+        expect(sut.read).to eq({ date: '2026-06-03' })
+      end
+    end
+
+    context 'with corrupted JSON' do
+      let(:file) { {} }
+      let(:text) { 'invalid json' }
+
+      it 'returns empty hash' do
+        expect(sut.read).to eq({})
+      end
+    end
+
+    context 'with locked values' do
+      let(:file) { locked }
+      let(:wanted) do
         {
-          spent: 42,
-          date: '2026-06-03'
+          spent: 100, date: '2026-06-15',
+          month_spend_at_day_start: 500, days_left: 16
         }
-      )
-    end
+      end
 
-    it 'returns empty hash when JSON is corrupted' do
-      stub(File).exist?(status_path) { true }
-      stub(File).read(status_path) { 'invalid json' }
-
-      result = sut.read
-
-      expect(result).to eq({})
-    end
-
-    it 'returns only keys that exist in file' do
-      file_content = {
-        'date' => '2026-06-03'
-      }
-      stub(File).exist?(status_path) { true }
-      stub(File).read(status_path) { JSON.generate(file_content) }
-
-      result = sut.read
-
-      expect(result).to eq({ date: '2026-06-03' })
-    end
-
-    it 'ignores other keys in the file' do
-      file_content = {
-        'spent' => 42,
-        'color' => 'blue',
-        'other_key' => 'ignored'
-      }
-      stub(File).exist?(status_path) { true }
-      stub(File).read(status_path) { JSON.generate(file_content) }
-
-      result = sut.read
-
-      expect(result).to eq({ spent: 42 })
+      it 'reads the checkpoint and the lock values' do
+        expect(sut.read).to eq(wanted)
+      end
     end
   end
 
   describe '#write' do
-    it 'creates file when it does not exist' do
-      stub(File).exist?(status_path) { false }
-      written_data = nil
-      tmp_path = status_path + '.tmp'
-      stub(File).write(tmp_path, is_a(String)) do |path, data|
-        written_data = JSON.parse(data)
+    context 'with no file' do
+      before { sut.write(spent: 10, date: '2026-06-03') }
+
+      it 'writes the checkpoint' do
+        expect(saved).to eq({ 'spent' => 10, 'date' => '2026-06-03' })
       end
-      stub(File).rename(tmp_path, status_path)
 
-      sut.write(spent: 10, date: '2026-06-03')
-
-      expect(written_data['spent']).to eq(10)
-      expect(written_data['date']).to eq('2026-06-03')
-    end
-
-    it 'updates existing file and preserves other keys' do
-      existing_content = { 'color' => 'green', 'other' => 'value' }
-      stub(File).exist?(status_path) { true }
-      stub(File).read(status_path) { JSON.generate(existing_content) }
-      written_data = nil
-      tmp_path = status_path + '.tmp'
-      stub(File).write(tmp_path, is_a(String)) do |path, data|
-        written_data = JSON.parse(data)
+      it 'writes to tmp, then renames' do
+        expect(calls).to eq([:write, :rename])
       end
-      stub(File).rename(tmp_path, status_path)
-
-      sut.write(spent: 15, date: '2026-06-04')
-
-      expect(written_data['spent']).to eq(15)
-      expect(written_data['date']).to eq('2026-06-04')
-      expect(written_data['color']).to eq('green')
-      expect(written_data['other']).to eq('value')
     end
 
-    it 'overwrites existing checkpoint values' do
-      existing_content = { 'spent' => 5, 'date' => '2026-06-02' }
-      stub(File).exist?(status_path) { true }
-      stub(File).read(status_path) { JSON.generate(existing_content) }
-      written_data = nil
-      tmp_path = status_path + '.tmp'
-      stub(File).write(tmp_path, is_a(String)) do |path, data|
-        written_data = JSON.parse(data)
+    context 'with a file' do
+      let(:file) { { 'color' => 'green', 'other' => 'value' } }
+      let(:wanted) do
+        {
+          'color' => 'green', 'other' => 'value',
+          'spent' => 15, 'date' => '2026-06-04'
+        }
       end
-      stub(File).rename(tmp_path, status_path)
 
-      sut.write(spent: 20, date: '2026-06-03')
+      before { sut.write(spent: 15, date: '2026-06-04') }
 
-      expect(written_data['spent']).to eq(20)
-      expect(written_data['date']).to eq('2026-06-03')
-    end
-
-    it 'uses default path when none provided' do
-      sut_default = described_class.new
-      default_path = File.expand_path('~/.claude/status.json')
-      stub(File).exist?(default_path) { true }
-      stub(File).read(default_path) { JSON.generate({}) }
-      written_data = nil
-      tmp_path = default_path + '.tmp'
-      stub(File).write(tmp_path, is_a(String)) do |path, data|
-        written_data = JSON.parse(data)
+      it 'keeps other keys and writes the checkpoint' do
+        expect(saved).to eq(wanted)
       end
-      stub(File).rename(tmp_path, default_path)
-
-      sut_default.write(spent: 5, date: '2026-06-03')
-
-      expect(written_data['spent']).to eq(5)
     end
 
-    it 'writes valid JSON format' do
-      stub(File).exist?(status_path) { false }
-      written_data = nil
-      tmp_path = status_path + '.tmp'
-      stub(File).write(tmp_path, is_a(String)) do |path, data|
-        written_data = JSON.parse(data)
+    context 'with an old checkpoint' do
+      let(:file) { { 'spent' => 5, 'date' => '2026-06-02' } }
+
+      before { sut.write(spent: 20, date: '2026-06-03') }
+
+      it 'overwrites the checkpoint' do
+        expect(saved).to eq({ 'spent' => 20, 'date' => '2026-06-03' })
       end
-      stub(File).rename(tmp_path, status_path)
-
-      sut.write(spent: 8, date: '2026-06-03')
-
-      expect(written_data).to be_a(Hash)
-      expect(written_data['spent']).to eq(8)
-      expect(written_data['date']).to eq('2026-06-03')
     end
 
-    it 'uses atomic write with .tmp file' do
-      tmp_path = status_path + '.tmp'
-      stub(File).exist?(status_path) { false }
-      write_called = false
-      rename_called = false
-
-      stub(File).write(tmp_path, is_a(String)) { write_called = true }
-      stub(File).rename(tmp_path, status_path) { rename_called = true }
-
-      sut.write(spent: 12, date: '2026-06-03')
-
-      expect(write_called).to be true
-      expect(rename_called).to be true
-    end
-
-    it 'writes to .tmp then renames to final path' do
-      tmp_path = status_path + '.tmp'
-      stub(File).exist?(status_path) { false }
-      call_order = []
-
-      stub(File).write(tmp_path, is_a(String)) { call_order << :write }
-      stub(File).rename(tmp_path, status_path) { call_order << :rename }
-
-      sut.write(spent: 12, date: '2026-06-03')
-
-      expect(call_order).to eq([:write, :rename])
-    end
-
-    it 'snapshots month_spend_at_day_start and days_left on new day' do
-      stub(File).exist?(status_path) { false }
-      written_data = nil
-      tmp_path = status_path + '.tmp'
-      stub(File).write(tmp_path, is_a(String)) do |path, data|
-        written_data = JSON.parse(data)
+    context 'with locked values' do
+      let(:file) { locked }
+      let(:wanted) do
+        {
+          'spent' => 150, 'date' => '2026-06-16',
+          'month_spend_at_day_start' => 480, 'days_left' => 15
+        }
       end
-      stub(File).rename(tmp_path, status_path)
 
-      sut.write(
-        spent: 100, date: '2026-06-15', month_spend_at_day_start: 500,
-        days_left: 16
-      )
-
-      expect(written_data['month_spend_at_day_start']).to eq(500)
-      expect(written_data['days_left']).to eq(16)
-    end
-
-    it 'persists lock values with checkpoint fields' do
-      stub(File).exist?(status_path) { false }
-      written_data = nil
-      tmp_path = status_path + '.tmp'
-      stub(File).write(tmp_path, is_a(String)) do |path, data|
-        written_data = JSON.parse(data)
+      before do
+        sut.write(
+          spent: 150, date: '2026-06-16',
+          month_spend_at_day_start: 480, days_left: 15
+        )
       end
-      stub(File).rename(tmp_path, status_path)
 
-      sut.write(
-        spent: 75, date: '2026-06-15', month_spend_at_day_start: 450,
-        days_left: 16
-      )
-
-      expect(written_data['spent']).to eq(75)
-      expect(written_data['date']).to eq('2026-06-15')
-      expect(written_data['month_spend_at_day_start']).to eq(450)
-      expect(written_data['days_left']).to eq(16)
-    end
-
-    it 'omits lock values when not provided' do
-      stub(File).exist?(status_path) { false }
-      written_data = nil
-      tmp_path = status_path + '.tmp'
-      stub(File).write(tmp_path, is_a(String)) do |path, data|
-        written_data = JSON.parse(data)
+      it 'takes fresh lock values on new day' do
+        expect(saved).to eq(wanted)
       end
-      stub(File).rename(tmp_path, status_path)
-
-      sut.write(spent: 90, date: '2026-06-15')
-
-      expect(written_data).not_to have_key('month_spend_at_day_start')
-      expect(written_data).not_to have_key('days_left')
-    end
-  end
-
-  describe 'daily budget lock behavior' do
-    it 'reads locked values when present' do
-      file_content = {
-        'spent' => 100,
-        'date' => '2026-06-15',
-        'month_spend_at_day_start' => 500,
-        'days_left' => 16
-      }
-      stub(File).exist?(status_path) { true }
-      stub(File).read(status_path) { JSON.generate(file_content) }
-
-      result = sut.read
-
-      expect(result[:month_spend_at_day_start]).to eq(500)
-      expect(result[:days_left]).to eq(16)
     end
 
-    it 'keeps locked values on same day re-read' do
-      initial_content = {
-        'spent' => 100,
-        'date' => '2026-06-15',
-        'month_spend_at_day_start' => 500,
-        'days_left' => 16
-      }
-      stub(File).exist?(status_path) { true }
-      stub(File).read(status_path) { JSON.generate(initial_content) }
-
-      result = sut.read
-
-      expect(result[:month_spend_at_day_start]).to eq(500)
-      expect(result[:days_left]).to eq(16)
-    end
-
-    it 'allows fresh lock values on new day' do
-      existing_content = {
-        'spent' => 100,
-        'date' => '2026-06-15',
-        'month_spend_at_day_start' => 500,
-        'days_left' => 16
-      }
-      stub(File).exist?(status_path) { true }
-      stub(File).read(status_path) { JSON.generate(existing_content) }
-      written_data = nil
-      tmp_path = status_path + '.tmp'
-      stub(File).write(tmp_path, is_a(String)) do |path, data|
-        written_data = JSON.parse(data)
+    context 'with lock values' do
+      let(:wanted) do
+        {
+          'spent' => 75, 'date' => '2026-06-15',
+          'month_spend_at_day_start' => 500, 'days_left' => 16
+        }
       end
-      stub(File).rename(tmp_path, status_path)
 
-      sut.write(
-        spent: 150, date: '2026-06-16', month_spend_at_day_start: 480,
-        days_left: 15
-      )
+      before { sut.write(spent: 75, date: '2026-06-15', **lock) }
 
-      expect(written_data['date']).to eq('2026-06-16')
-      expect(written_data['month_spend_at_day_start']).to eq(480)
-      expect(written_data['days_left']).to eq(15)
+      it 'writes the checkpoint with lock values' do
+        expect(saved).to eq(wanted)
+      end
     end
 
-    it 'maintains backward compatibility with existing fields' do
-      stub(File).exist?(status_path) { false }
-      written_data = nil
-      tmp_path = status_path + '.tmp'
-      stub(File).write(tmp_path, is_a(String)) do |path, data|
-        written_data = JSON.parse(data)
+    context 'without lock values' do
+      before { sut.write(spent: 90, date: '2026-06-15') }
+
+      it 'omits lock values' do
+        expect(saved).to eq({ 'spent' => 90, 'date' => '2026-06-15' })
       end
-      stub(File).rename(tmp_path, status_path)
+    end
 
-      sut.write(
-        spent: 120, date: '2026-06-15', month_spend_at_day_start: 500,
-        days_left: 16
-      )
+    context 'with no path given' do
+      let(:sut) { described_class.new }
 
-      expect(written_data['spent']).to eq(120)
-      expect(written_data['date']).to eq('2026-06-15')
+      before do
+        stub(Dir).home { '/home/dude' }
+        sut.write(spent: 5, date: '2026-06-03')
+      end
+
+      it 'writes the default status file' do
+        expect(saved).to eq({ 'spent' => 5, 'date' => '2026-06-03' })
+      end
     end
   end
 end
