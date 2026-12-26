@@ -13,7 +13,7 @@ describe Dude::Commands do
   end
 
   it 'maps sort to SortCommand' do
-    expect(table['sort']).to eq(Dude::Helpers::SortCommand)
+    expect(table['sort']).to eq(Dude::Helpers::Acts::SortCommand)
   end
 
   it 'maps eli to EliCommand' do
@@ -29,11 +29,11 @@ describe Dude::Commands do
   end
 
   it 'maps color to ColorCommand' do
-    expect(table['color']).to eq(Dude::Helpers::ColorCommand)
+    expect(table['color']).to eq(Dude::Helpers::Acts::ColorCommand)
   end
 
   it 'maps mv to MoveCommand' do
-    expect(table['mv']).to eq(Dude::Helpers::MoveCommand)
+    expect(table['mv']).to eq(Dude::Helpers::Acts::MoveCommand)
   end
 
   it 'maps new to NewCommand' do
@@ -45,7 +45,7 @@ describe Dude::Commands do
   end
 
   it 'maps message to MessageCommand' do
-    expect(table['message']).to eq(Dude::Helpers::MessageCommand)
+    expect(table['message']).to eq(Dude::Helpers::Acts::MessageCommand)
   end
 
   it 'maps minion to MinionSentence' do

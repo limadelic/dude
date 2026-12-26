@@ -1,13 +1,13 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/move_command'
-require_relative '../../lib/dude/transcript/dude_registry'
-require_relative '../../lib/dude/loops/agents'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/acts/move_command'
+require_relative '../../../lib/dude/transcript/dude_registry'
+require_relative '../../../lib/dude/loops/agents'
 require 'json'
 require 'stringio'
 require 'tmpdir'
 require 'fileutils'
 
-describe Dude::Helpers::MoveCommand do
+describe Dude::Helpers::Acts::MoveCommand do
   include RR::DSL
 
   let(:home) { Dir.mktmpdir }

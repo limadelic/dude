@@ -1,10 +1,10 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/move_command'
-require_relative 'usage_examples'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/acts/move_command'
+require_relative '../usage_examples'
 require 'fileutils'
 require 'tmpdir'
 
-describe Dude::Helpers::MoveCommand do
+describe Dude::Helpers::Acts::MoveCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -276,7 +276,7 @@ describe Dude::Helpers::MoveCommand do
   end
 end
 
-describe Dude::Helpers::MoveCommand, 'when the set is everybody' do
+describe Dude::Helpers::Acts::MoveCommand, 'when the set is everybody' do
   it 'refuses it before it moves anything' do
     expect { described_class.new(%w[ls mv plum], Object.new).call }
       .to raise_error(SystemExit)

@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/sort_command'
-require_relative 'usage_examples'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/acts/sort_command'
+require_relative '../usage_examples'
 
-describe Dude::Helpers::SortCommand do
+describe Dude::Helpers::Acts::SortCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }

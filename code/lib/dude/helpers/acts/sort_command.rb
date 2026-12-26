@@ -1,0 +1,39 @@
+require_relative '../../dom/jobs/sort'
+require_relative '../../sentence'
+require_relative '../targets'
+require_relative '../usage'
+
+module Dude
+  module Helpers
+    module Acts
+      class SortCommand
+        include Usage
+
+        SHAPES = [[]]
+
+        def initialize(words, registry)
+          @words = words
+          @registry = registry
+          @sentence = Dude::Sentence.new(words)
+        end
+
+        def call
+          return usage if @sentence.terms.empty?
+
+          doms.each { |dom| sort(dom) }
+        end
+
+        private
+
+        def sort(dom)
+          Dude::Dom::Jobs::Sort.new(dom).call
+          puts "sorted: #{dom}"
+        end
+
+        def doms
+          Targets.new(@words, @registry).call.map(&:dom).compact.uniq
+        end
+      end
+    end
+  end
+end

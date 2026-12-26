@@ -1,8 +1,8 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/move_check'
-require_relative '../../lib/dude/helpers/move_target'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/acts/move_check'
+require_relative '../../../lib/dude/helpers/move_target'
 
-describe Dude::Helpers::MoveCheck do
+describe Dude::Helpers::Acts::MoveCheck do
   let(:registry) { Struct.new(:roster).new(roster) }
   let(:roster) do
     {

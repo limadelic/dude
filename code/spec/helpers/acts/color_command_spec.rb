@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/color_command'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/acts/color_command'
 
-describe Dude::Helpers::ColorCommand do
+describe Dude::Helpers::Acts::ColorCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -120,14 +120,14 @@ describe Dude::Helpers::ColorCommand do
   end
 end
 
-describe Dude::Helpers::ColorCommand, 'when the set is everybody' do
+describe Dude::Helpers::Acts::ColorCommand, 'when the set is everybody' do
   it 'refuses it before it paints anything' do
     expect { described_class.new(%w[ls color green], Object.new).call }
       .to raise_error(SystemExit)
   end
 end
 
-describe Dude::Helpers::ColorCommand, 'when the set takes -color' do
+describe Dude::Helpers::Acts::ColorCommand, 'when the set takes -color' do
   include RR::DSL
 
   let(:words) { %w[ls -color color green] }
@@ -143,7 +143,7 @@ describe Dude::Helpers::ColorCommand, 'when the set takes -color' do
   end
 end
 
-describe Dude::Helpers::ColorCommand, 'bare color outside a session' do
+describe Dude::Helpers::Acts::ColorCommand, 'bare color outside a session' do
   include RR::DSL
 
   let(:registry) { Object.new }
@@ -165,7 +165,7 @@ describe Dude::Helpers::ColorCommand, 'bare color outside a session' do
   end
 end
 
-describe Dude::Helpers::ColorCommand, 'a dude with no dom' do
+describe Dude::Helpers::Acts::ColorCommand, 'a dude with no dom' do
   include RR::DSL
 
   let(:registry) { Object.new }

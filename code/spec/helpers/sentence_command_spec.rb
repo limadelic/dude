@@ -5,14 +5,14 @@ require_relative '../../lib/dude/helpers/sentence_command'
 require_relative '../../lib/dude/helpers/power/rm_command'
 require_relative '../../lib/dude/helpers/power/on_command'
 require_relative '../../lib/dude/helpers/power/off_command'
-require_relative '../../lib/dude/helpers/sort_command'
+require_relative '../../lib/dude/helpers/acts/sort_command'
 require_relative '../../lib/dude/helpers/notes/eli_command'
 require_relative '../../lib/dude/helpers/power/restore_command'
-require_relative '../../lib/dude/helpers/color_command'
-require_relative '../../lib/dude/helpers/move_command'
+require_relative '../../lib/dude/helpers/acts/color_command'
+require_relative '../../lib/dude/helpers/acts/move_command'
 require_relative '../../lib/dude/helpers/new_command'
 require_relative '../../lib/dude/helpers/show_command'
-require_relative '../../lib/dude/helpers/message_command'
+require_relative '../../lib/dude/helpers/acts/message_command'
 require_relative '../../lib/dude/helpers/notes/role_command'
 require_relative '../../lib/dude/helpers/notes/gig_command'
 require_relative '../../lib/dude/helpers/notes/plan_command'
@@ -23,15 +23,15 @@ require_relative 'usage_examples'
 ROUTES = {
   'on' => Dude::Helpers::Power::OnCommand,
   'off' => Dude::Helpers::Power::OffCommand,
-  'sort' => Dude::Helpers::SortCommand,
+  'sort' => Dude::Helpers::Acts::SortCommand,
   'eli' => Dude::Helpers::Notes::EliCommand,
   '-rm' => Dude::Helpers::Power::RestoreCommand,
   'rm' => Dude::Helpers::Power::RmCommand,
-  'color' => Dude::Helpers::ColorCommand,
-  'mv' => Dude::Helpers::MoveCommand,
+  'color' => Dude::Helpers::Acts::ColorCommand,
+  'mv' => Dude::Helpers::Acts::MoveCommand,
   'new' => Dude::Helpers::NewCommand,
   'list' => Dude::Helpers::ShowCommand,
-  'message' => Dude::Helpers::MessageCommand,
+  'message' => Dude::Helpers::Acts::MessageCommand,
   'role' => Dude::Helpers::Notes::RoleCommand,
   'gig' => Dude::Helpers::Notes::GigCommand,
   'plan' => Dude::Helpers::Notes::PlanCommand,
