@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/fork_start'
+require_relative '../../../lib/dude/helpers/move_target'
 
 require 'tmpdir'
 
