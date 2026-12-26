@@ -5,99 +5,48 @@ describe Dude::Pomo::Old do
   include RR::DSL
 
   let(:state) { Object.new }
-  let(:sut) { described_class.new(state: state) }
   let(:pid) { 123 }
-  let(:ps) { ['ps', '-p', '123', '-o', 'pgid=,command='] }
-  let(:ps_out) { "123 dude pomo timer\n" }
+  let(:ps_out) { "123 123 dude pomo timer\n" }
+  let(:sut) { described_class.new(state: state, own: 500) }
 
   before do
     stub(state).locked_pid { pid }
-    stub(Dude::Child).capture2(*ps) { [ps_out, nil] }
+    stub(Dude::Child).capture2 { [ps_out, nil] }
   end
 
-  context 'with a timer that leads its own group' do
-    it 'terms the group' do
-      mock(Process).kill('TERM', -123)
-      sut.stop
+  [
+    ['a timer that leads its own group', 500, '123 123 dude pomo timer', -123],
+    ['a timer in another group', 500, '123 456 dude pomo timer', 123],
+    ['a timer in our own group', 123, '123 123 dude pomo timer', 123],
+    ['a timer.sh in another group', 500, '123 456 sh timer.sh', 123],
+    ['a dead pid', 500, '', nil],
+    ['another program', 500, '123 123 sleep 600', nil],
+    ['pid 1', 500, '1 1 dude pomo timer', nil],
+    ['pid 0', 500, '0 0 dude pomo timer', nil]
+  ].each do |name, own, line, want|
+    it "gives #{want.inspect} for #{name}" do
+      expect(described_class.new(own: own).target(line)).to eq want
     end
   end
 
-  context 'with a timer in another group' do
-    let(:ps_out) { "456 dude pomo timer\n" }
-
-    it 'terms only the pid' do
-      mock(Process).kill('TERM', 123)
-      sut.stop
-    end
+  it 'sends TERM to the target of the lock' do
+    mock(Process).kill('TERM', -123)
+    sut.stop
   end
 
-  context 'with a timer in our own group' do
-    before { stub(Process).getpgrp { 123 } }
-
-    it 'terms only the pid' do
-      mock(Process).kill('TERM', 123)
-      sut.stop
-    end
+  it 'takes no error when the pid ends before the signal' do
+    mock(Process).kill('TERM', -123) { raise Errno::ESRCH }
+    expect { sut.stop }.not_to raise_error
   end
 
-  context 'with a timer.sh' do
-    let(:ps_out) { "456 sh timer.sh\n" }
+  [nil, 1, -5].each do |no_pid|
+    context "with #{no_pid.inspect} in the lock" do
+      let(:pid) { no_pid }
 
-    it 'terms the pid the same way' do
-      mock(Process).kill('TERM', 123)
-      sut.stop
-    end
-  end
-
-  context 'with a dead pid' do
-    let(:ps_out) { '' }
-
-    it 'sends nothing' do
-      dont_allow(Process).kill
-      sut.stop
-    end
-  end
-
-  context 'with another program on the pid' do
-    let(:ps_out) { "123 sleep 600\n" }
-
-    it 'sends nothing' do
-      dont_allow(Process).kill
-      sut.stop
-    end
-  end
-
-  context 'with no pid in the lock' do
-    let(:pid) { nil }
-
-    it 'sends nothing' do
-      dont_allow(Process).kill
-      sut.stop
-    end
-  end
-
-  context 'with pid 1 in the lock' do
-    let(:pid) { 1 }
-
-    it 'sends nothing' do
-      dont_allow(Process).kill
-      sut.stop
-    end
-  end
-
-  context 'with a negative number in the lock' do
-    let(:pid) { -5 }
-
-    it 'sends nothing' do
-      dont_allow(Process).kill
-      sut.stop
-    end
-  end
-
-  context 'when the pid ends before the signal' do
-    it 'takes no error' do
-      mock(Process).kill('TERM', -123) { raise Errno::ESRCH }
-      expect { sut.stop }.not_to raise_error
+      it 'asks nothing' do
+        dont_allow(Dude::Child).capture2
+        sut.stop
+      end
     end
   end
 end

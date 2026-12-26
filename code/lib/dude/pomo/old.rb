@@ -5,37 +5,37 @@ module Dude
   module Pomo
     class Old
       PROCESS = /timer\.sh|dude pomo timer/
+      FIELDS = 'pid=,pgid=,command='
 
-      def initialize(state: State.new)
+      def initialize(state: State.new, own: Process.getpgrp)
         @state = state
+        @own = own
       end
 
       def stop
         pid = @state.locked_pid.to_i
-        return unless pid > 1
+        term(target(ps(pid))) if pid > 1
+      end
 
-        pgid, command = ps(pid)
-        return unless PROCESS.match?(command.to_s)
+      def target(line)
+        pid, pgid, command = line.to_s.split(' ', 3)
+        pid = pid.to_i
+        return unless pid > 1 && PROCESS.match?(command.to_s)
 
-        term(pid, pgid.to_i)
+        leader = pgid.to_i == pid && pid != @own
+        leader ? -pid : pid
       end
 
       private
 
-      def ps(pid)
-        out, = Child.capture2('ps', '-p', pid.to_s, '-o', 'pgid=,command=')
-        out.split(' ', 2)
-      end
-
-      def term(pid, pgid)
-        Process.kill('TERM', target(pid, pgid))
+      def term(aim)
+        Process.kill('TERM', aim) if aim
       rescue Errno::ESRCH
         nil
       end
 
-      def target(pid, pgid)
-        leader = pgid == pid && pid != Process.getpgrp
-        leader ? -pid : pid
+      def ps(pid)
+        Child.capture2('ps', '-p', pid.to_s, '-o', FIELDS).first
       end
     end
   end
