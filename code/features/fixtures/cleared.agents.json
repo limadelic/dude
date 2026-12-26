@@ -1,0 +1,22 @@
+[
+  {
+    "id": "7f1a2b3c-0611",
+    "name": "wren",
+    "state": "idle",
+    "status": "idle",
+    "pid": 6011,
+    "sessionId": "7f1a2b3c-0601-4000-8000-000000000601",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig/.claude/silos/wren"
+  },
+  {
+    "id": "7f1a2b3c-0602",
+    "name": "dew",
+    "state": "idle",
+    "status": "idle",
+    "pid": 6012,
+    "sessionId": "7f1a2b3c-0612-4000-8000-000000000612",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig/.claude/silos/dew"
+  }
+]
