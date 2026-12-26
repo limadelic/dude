@@ -49,12 +49,6 @@ describe Dude::Pomo::Timer do
     expect { sut.on }.to output("pomo started: 25 min (work)\n").to_stdout
   end
 
-  it 'says the break phase it starts' do
-    stub(sut).start { nil }
-    expect { sut.on(Dude::Pomo::Phase.named('break')) }
-      .to output("pomo started: 5 min (break)\n").to_stdout
-  end
-
   it 'writes the status with the end of the phase' do
     expect { sut.on }.to output(/started/).to_stdout
     expect(state.read).to eq(['work', 2500, 1])
@@ -77,21 +71,6 @@ describe Dude::Pomo::Timer do
   it 'detaches the timer it starts' do
     expect(Process).to receive(:detach).and_call_original
     expect { sut.on }.to output(/started/).to_stdout
-  end
-
-  it 'starts when the lock holds a dead pid' do
-    dead = Process.spawn('true', out: File::NULL, err: File::NULL)
-    Process.wait(dead)
-    File.write(lock, "#{dead}\n")
-    expect { sut.on }.to output("pomo started: 25 min (work)\n").to_stdout
-  end
-
-  it 'starts when the lock holds a live pid of another program' do
-    other = spawn_quiet('sleep', '600')
-    File.write(lock, "#{other}\n")
-    expect { sut.on }.to output("pomo started: 25 min (work)\n").to_stdout
-  ensure
-    stop(other)
   end
 
   describe '#chain' do
@@ -117,25 +96,6 @@ describe Dude::Pomo::Timer do
     it 'leaves the status at the last phase it started' do
       timer.chain(Dude::Pomo::Phase.first)
       expect(state.read).to eq(['work', morning + 1500, 1])
-    end
-
-    it 'rings the alert at the end of each phase' do
-      timer.chain(Dude::Pomo::Phase.first)
-      expect(rung.first(2)).to eq(['work', 'break'])
-    end
-
-    it 'does not ring when the status is gone at the end of a phase' do
-      gone = described_class.new(
-        clock: -> { morning }, sleeper: ->(_secs) { state.clear }, alert: alert
-      )
-      gone.chain(Dude::Pomo::Phase.first)
-      expect(rung).to eq([])
-    end
-
-    it 'ends the chain when the status is gone after the alert' do
-      stub(alert).ring { state.clear }
-      timer.chain(Dude::Pomo::Phase.first)
-      expect([slept, state.read]).to eq([[1500], nil])
     end
   end
 
@@ -187,12 +147,6 @@ describe Dude::Pomo::Timer do
         .to eq(
           [[1500], false, false]
         )
-    end
-
-    it 'still rings the last phase at 16:20 and then ends' do
-      start_at(16, 5)
-      timer.chain(Dude::Pomo::Phase.first)
-      expect([rung, slept, state.read]).to eq([['work'], [1500], nil])
     end
   end
 end

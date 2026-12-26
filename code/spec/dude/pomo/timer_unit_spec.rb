@@ -24,4 +24,72 @@ describe Dude::Pomo::Timer do
     sut.on(phase)
     expect(calls).to eq(%i[stop start])
   end
+
+  it 'says the break phase it starts' do
+    stub(phase).minutes { 5 }
+    stub(phase).label { 'break' }
+    mock(sut).puts('pomo started: 5 min (break)')
+    sut.on(phase)
+  end
+
+  describe '#chain' do
+    let(:work) { Object.new }
+    let(:brk) { Object.new }
+    let(:quiet) { Object.new }
+    let(:active) { [true, false] }
+    let(:timer) do
+      described_class.new(
+        state: state, clock: -> { 1000 },
+        sleeper: ->(_secs) { nil }, alert: alert
+      )
+    end
+
+    before do
+      stub(work).seconds { 1500 }
+      stub(work).round { 1 }
+      stub(work).next { brk }
+      stub(brk).label { 'break' }
+      stub(brk).seconds { 300 }
+      stub(brk).round { 1 }
+      stub(Dude::Pomo::Quiet).new { quiet }
+      stub(quiet).evening? { false }
+      stub(quiet).lunch? { false }
+      stub(state).active? { active.shift }
+      stub(state).write
+      stub(state).clear
+      stub(alert).ring
+    end
+
+    it 'does not ring when the status is gone at the end of a phase' do
+      stub(state).active? { false }
+      dont_allow(alert).ring
+      timer.chain(work)
+    end
+
+    it 'ends the chain when the status is gone after the alert' do
+      mock(alert).ring(work)
+      mock(state).clear
+      timer.chain(work)
+    end
+
+    context 'through work and the break' do
+      let(:active) { [true, true, true, false] }
+
+      it 'rings work and then the break, one alert each' do
+        mock(alert).ring(work)
+        mock(alert).ring(brk)
+        timer.chain(work)
+      end
+    end
+
+    context 'at 16:20' do
+      before { stub(quiet).evening? { true } }
+
+      it 'rings the last phase one time and ends' do
+        mock(alert).ring(work)
+        mock(state).clear
+        timer.chain(work)
+      end
+    end
+  end
 end
