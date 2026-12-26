@@ -1,17 +1,14 @@
 require 'json'
 require_relative 'local/resolver'
 require_relative 'local/session'
+require_relative 'minion_clock'
 
 module Dude
   class Minion
     TOOLS = %w[Bash Edit Write].freeze
-    DENY = {
-      hookSpecificOutput: {
-        hookEventName: 'PreToolUse',
-        permissionDecision: 'deny',
-        permissionDecisionReason: 'send the minion'
-      }
-    }.freeze
+    FREE = %w[SendMessage StructuredOutput].freeze
+    TIME_UP = 'time is up: report what is done and ' \
+              'what is left, then stop'.freeze
 
     def initialize(name, home = Dude::Local::Session.home)
       @name = name
@@ -19,15 +16,22 @@ module Dude
     end
 
     def run
-      puts JSON.generate(DENY) if deny?
+      reason = @name && reason_of(JSON.parse(input))
+      puts JSON.generate(deny(reason)) if reason
     rescue StandardError
       nil
     end
 
     private
 
-    def deny?
-      @name && data_deny?(JSON.parse(input))
+    def deny(reason)
+      {
+        hookSpecificOutput: {
+          hookEventName: 'PreToolUse',
+          permissionDecision: 'deny',
+          permissionDecisionReason: reason
+        }
+      }
     end
 
     def input
@@ -36,9 +40,11 @@ module Dude
       $stdin.read
     end
 
-    def data_deny?(data)
-      data.is_a?(Hash) && main?(data) &&
-        owner(data['session_id']) == @name && !own_local?(data)
+    def reason_of(data)
+      return unless data.is_a?(Hash) && owner(data['session_id']) == @name
+      return 'send the minion' if main?(data) && !own_local?(data)
+
+      TIME_UP if late?(data)
     end
 
     def own_local?(data)
@@ -56,6 +62,17 @@ module Dude
 
     def main?(data)
       TOOLS.include?(data['tool_name']) && !data.key?('agent_id')
+    end
+
+    def late?(data)
+      return false if FREE.include?(data['tool_name']) || !data.key?('agent_id')
+
+      MinionClock.new(log_of(data)).late?
+    end
+
+    def log_of(data)
+      base = data.fetch('transcript_path').delete_suffix('.jsonl')
+      File.join(base, 'subagents', "agent-#{data['agent_id']}.jsonl")
     end
 
     def owner(id) = Dude::Local::Session.new(id, @home).name

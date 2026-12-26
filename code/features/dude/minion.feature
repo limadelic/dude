@@ -95,3 +95,10 @@ Feature: Minion denies the main session of a dude legwork
     Examples:
       | case                  |
       | Bash on its own local |
+
+  @roster:stops @hook:old_minion @jobs:old_minion
+  Scenario: A minion older than 10 minutes is stopped
+    * > dude minion dune.sage
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"time is up: report what is done and what is left, then stop"}}
+      """

@@ -182,4 +182,110 @@ describe Dude::Minion do
       denied(@own)
     end
   end
+
+  context 'when it is a minion' do
+    before do
+      @transcript = File.join(@home, 'jobs', 'sid-dune-sage.jsonl')
+      @log = File.join(
+        @home, 'jobs', 'sid-dune-sage', 'subagents', 'agent-a1.jsonl'
+      )
+      FileUtils.mkdir_p(File.dirname(@log))
+    end
+
+    def log(*rows)
+      File.write(@log, rows.map { JSON.generate(_1) }.join("\n"))
+    end
+
+    def job(stamp)
+      { 'timestamp' => stamp, 'origin' => { 'kind' => 'coordinator' } }
+    end
+
+    def call(now, tool = 'Bash', name = 'dune.sage')
+      text = JSON.generate(
+        'session_id' => 'sid-dune-sage', 'agent_id' => 'a1',
+        'tool_name' => tool, 'transcript_path' => @transcript,
+        'tool_input' => {}
+      )
+      stub(STDIN).read { text }
+      stub(Time).now { Time.iso8601(now) }
+      described_class.new(name, @claude).run
+    end
+
+    def stopped(now, tool = 'Bash', name = 'dune.sage')
+      expect { call(now, tool, name) }.to output(
+        /time is up: report what is done and what is left, then stop/
+      ).to_stdout
+    end
+
+    def passed(now, tool = 'Bash', name = 'dune.sage')
+      expect { call(now, tool, name) }.not_to output.to_stdout
+    end
+
+    it 'is let through at 9 minutes of its job' do
+      log(job('2026-01-02T03:00:00.000Z'))
+      passed('2026-01-02T03:09:00.000Z')
+    end
+
+    it 'is stopped at 10 minutes of its job' do
+      log(job('2026-01-02T03:00:00.000Z'))
+      stopped('2026-01-02T03:10:00.000Z')
+    end
+
+    it 'counts from the newest job' do
+      log(job('2026-01-02T03:00:00.000Z'), job('2026-01-02T03:30:00.000Z'))
+      passed('2026-01-02T03:35:00.000Z')
+      stopped('2026-01-02T03:40:00.000Z')
+    end
+
+    it 'does not move the clock with a queued message' do
+      log(
+        job('2026-01-02T03:00:00.000Z'),
+        {
+          'type' => 'attachment', 'timestamp' => '2026-01-02T03:08:00.000Z',
+          'attachment' => { 'origin' => { 'kind' => 'coordinator' } }
+        }
+      )
+      stopped('2026-01-02T03:10:00.000Z')
+    end
+
+    it 'does not move the clock with a task notification' do
+      log(
+        job('2026-01-02T03:00:00.000Z'),
+        {
+          'timestamp' => '2026-01-02T03:08:00.000Z',
+          'origin' => { 'kind' => 'task-notification' }
+        }
+      )
+      stopped('2026-01-02T03:10:00.000Z')
+    end
+
+    it 'takes the next timestamp when the mark has none' do
+      log(
+        { 'origin' => { 'kind' => 'coordinator' } },
+        { 'timestamp' => '2026-01-02T03:00:00.000Z' }
+      )
+      passed('2026-01-02T03:09:00.000Z')
+      stopped('2026-01-02T03:10:00.000Z')
+    end
+
+    it 'skips a bad line' do
+      File.write(@log, "{\n#{JSON.generate(job('2026-01-02T03:00:00.000Z'))}")
+      stopped('2026-01-02T03:10:00.000Z')
+    end
+
+    it 'is let through when there is no log' do
+      passed('2026-01-02T03:10:00.000Z')
+    end
+
+    it 'is let through for a dude with another name' do
+      log(job('2026-01-02T03:00:00.000Z'))
+      passed('2026-01-02T03:10:00.000Z', 'Bash', 'dude')
+    end
+
+    it 'is let through for SendMessage and StructuredOutput' do
+      log(job('2026-01-02T03:00:00.000Z'))
+      passed('2026-01-02T03:10:00.000Z', 'SendMessage')
+      passed('2026-01-02T03:10:00.000Z', 'StructuredOutput')
+    end
+  end
 end
