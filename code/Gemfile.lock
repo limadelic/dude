@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/limadelic/eli.git
-  revision: 861d3c4cd2737a27008a3f75632c18d9a56ac8bd
-  branch: wip
+  revision: 9e08ffe5bae2f48070187bb8c1d7d18acd23b57e
+  branch: port5
   specs:
     elint (0.0.2)
 
