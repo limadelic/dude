@@ -1,4 +1,4 @@
-require_relative '../parked'
+require_relative '../sleep/parked'
 
 module Dude
   module Dudes
@@ -11,7 +11,7 @@ module Dude
           'pink' => '48;5;205'
         }
 
-        def initialize(jobs, parked = Parked.new)
+        def initialize(jobs, parked = Sleep::Parked.new)
           @jobs = jobs
           @parked = parked
         end

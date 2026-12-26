@@ -1,7 +1,7 @@
 require_relative 'home_rename'
 require_relative '../name_taken'
 require_relative '../parentage'
-require_relative '../parked'
+require_relative '../sleep/parked'
 require_relative '../roster'
 require_relative 'session_rename'
 require_relative '../../loops/agents'
@@ -34,7 +34,7 @@ module Dude
 
         def write
           ids = names.keys.to_h { |old| [old, id_of(old)] }
-          Parked.new.rename(names, *folder_moves)
+          Sleep::Parked.new.rename(names, *folder_moves)
           apply(ids, *folder_moves)
           announce
         end

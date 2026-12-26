@@ -5,7 +5,7 @@ require_relative '../../../../lib/dude/dudes/lists/predicates'
 
 describe Dude::Dudes::Lists::Predicates do
   let(:parentage) { Dude::Dudes::Parentage.new(roster) }
-  let(:dons) { Dude::Dudes::Lists::Dons.new(Object.new, Dude::Dudes::Parked.new, parentage) }
+  let(:dons) { Dude::Dudes::Lists::Dons.new(Object.new, Dude::Dudes::Sleep::Parked.new, parentage) }
   let(:sut) { described_class.new(roster, dons, parentage) }
   let(:roster) do
     {

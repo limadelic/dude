@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/scratch'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/sleep/scratch'
 require 'fileutils'
 require 'tmpdir'
 
-describe Dude::Dudes::Scratch do
+describe Dude::Dudes::Sleep::Scratch do
   around do |example|
     Dir.mktmpdir('scratch') do |home|
       @home = home

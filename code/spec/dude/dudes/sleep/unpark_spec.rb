@@ -1,15 +1,15 @@
-require_relative '../../../lib/dude/bin'
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/unpark'
-require_relative '../../../lib/dude/dudes/park'
-require_relative '../../../lib/dude/dudes/transcript_file'
+require_relative '../../../../lib/dude/bin'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/sleep/unpark'
+require_relative '../../../../lib/dude/dudes/sleep/park'
+require_relative '../../../../lib/dude/dudes/transcript_file'
 require 'fileutils'
 
-describe Dude::Dudes::Unpark do
+describe Dude::Dudes::Sleep::Unpark do
   include RR::DSL
 
   let(:sut) { described_class.new('robin', parked, nil, registry) }
-  let(:parked) { Dude::Dudes::Parked.new(path) }
+  let(:parked) { Dude::Dudes::Sleep::Parked.new(path) }
   let(:home) { '/fixture/home/robin' }
   let(:known) { {} }
   let(:registry) do
@@ -69,7 +69,10 @@ describe Dude::Dudes::Unpark do
     let(:flag) { '--dangerously-skip-permissions' }
 
     before do
-      Dude::Dudes::Parked.new(path).save('robin', session, cwd, [flag], {})
+      Dude::Dudes::Sleep::Parked.new(path).save(
+        'robin', session, cwd, [flag],
+        {}
+      )
     end
 
     it 'resumes the same session in its folder with its flags' do
@@ -263,15 +266,18 @@ describe Dude::Dudes::Unpark do
       stub(none).call
       flags = ['--name', 'robin', skip]
       stub(JSON).load_file(state) { { 'respawnFlags' => flags } }
-      stub(Dude::Dudes::JobKeep).new(state) { keep }
+      stub(Dude::Dudes::Sleep::JobKeep).new(state) { keep }
       stub(keep).snapshot { {} }
-      stub(Dude::Dudes::Scratch).new('1a2b3c4d') { scratch }
+      stub(Dude::Dudes::Sleep::Scratch).new('1a2b3c4d') { scratch }
       stub(scratch).park
       stub(seat).call
     end
 
     it 'comes back with the same session, folder and flag, once' do
-      park = Dude::Dudes::Park.new('robin', session, parked, seat, dead: true)
+      park = Dude::Dudes::Sleep::Park.new(
+        'robin', session, parked, seat,
+        dead: true
+      )
       park.call
       mock(Dude::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,

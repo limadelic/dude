@@ -43,7 +43,7 @@ describe Dude::Helpers::Power::RetireCommand do
     stub(registry).removed_rows { {} }
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).remove
-    stub(Dude::Dudes::Seat).new { seat }
+    stub(Dude::Dudes::Sleep::Seat).new { seat }
     stub(seat).call
     stub(Dude::Child).capture2('claude', 'agents', '--all', '--json') do
       [JSON.generate(rows), '', ok]

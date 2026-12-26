@@ -1,13 +1,13 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/park'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/sleep/park'
 require 'fileutils'
 
-describe Dude::Dudes::Park do
+describe Dude::Dudes::Sleep::Park do
   include RR::DSL
 
   let(:sut) { described_class.new('robin', session, parked, seat) }
-  let(:parked) { Dude::Dudes::Parked.new(path) }
-  let(:seat) { Dude::Dudes::Seat.new(silos) }
+  let(:parked) { Dude::Dudes::Sleep::Parked.new(path) }
+  let(:seat) { Dude::Dudes::Sleep::Seat.new(silos) }
   let(:silos) { '/fixture/silos.json' }
   let(:path) { '/fixture/.claude/dude/off.json' }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
@@ -59,7 +59,7 @@ describe Dude::Dudes::Park do
       [out, err, status]
     end
     stub(status).success? { true }
-    stub(Dude::Dudes::Scratch).new(job) { scratch }
+    stub(Dude::Dudes::Sleep::Scratch).new(job) { scratch }
     stub(scratch).park
     stub(Dude::Job::Find).new('sessionId', session) { finder }
     stub(finder).call { found }
@@ -427,7 +427,7 @@ describe Dude::Dudes::Park do
       stub(Dude::Job::Find).new('sessionId', 'other') { none }
       stub(Dude::Job::Find).new('resumeSessionId', 'other') { none }
       stub(none).call
-      stub(Dude::Dudes::Scratch).new('9z9z9z9z') { none }
+      stub(Dude::Dudes::Sleep::Scratch).new('9z9z9z9z') { none }
       stub(none).park
       [job, other['id']].each do |id|
         stub(Dude::Child).capture3(unset, 'claude', 'stop', id, chdir: '.') do

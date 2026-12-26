@@ -13,7 +13,7 @@ describe Dude::Helpers::Power::Relaunch do
   let(:live) { [] }
 
   before do
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(Dir).home { '/fixture' }
     stub(status).success? { true }
     stub(Dude::Child).capture2('claude', 'agents', '--json') do
@@ -48,9 +48,14 @@ describe Dude::Helpers::Power::Relaunch do
     before do
       stub(robin_wake).call { 'job1' }
       stub(wren_wake).call { 'job2' }
-      stub(Dude::Dudes::Wake).new('robin', session, folder) { robin_wake }
-      stub(Dude::Dudes::Wake).new('wren', '9c8d7e6f-x', folder) { wren_wake }
-      stub(Dude::Dudes::Revive).new({ 'robin' => 'job1', 'wren' => 'job2' }) do
+      stub(Dude::Dudes::Sleep::Wake).new('robin', session, folder) { robin_wake }
+      stub(Dude::Dudes::Sleep::Wake).new('wren', '9c8d7e6f-x', folder) { wren_wake }
+      stub(Dude::Dudes::Sleep::Revive).new(
+        {
+          'robin' => 'job1',
+          'wren' => 'job2'
+        }
+      ) do
         revive
       end
       stub(revive).call { {} }

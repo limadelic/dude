@@ -2,10 +2,10 @@ require 'spec_helper'
 require 'dude/dudes/lists/known'
 
 RSpec.describe Dude::Dudes::Lists::Known do
-  let(:parked) { instance_double(Dude::Dudes::Parked, read: {}) }
+  let(:parked) { instance_double(Dude::Dudes::Sleep::Parked, read: {}) }
 
   before do
-    allow(Dude::Dudes::Parked).to receive(:new).and_return(parked)
+    allow(Dude::Dudes::Sleep::Parked).to receive(:new).and_return(parked)
   end
 
   it 'leaves out a session with no name' do

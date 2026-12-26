@@ -139,7 +139,7 @@ module Dude
         def predicates = @predicates ||=
                            Predicates.new(shown, lookup, parentage)
 
-        def lookup = @dons ||= Dons.new(@registry, Parked.new, parentage)
+        def lookup = @dons ||= Dons.new(@registry, Sleep::Parked.new, parentage)
       end
     end
   end

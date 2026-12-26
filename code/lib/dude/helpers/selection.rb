@@ -5,7 +5,7 @@ require_relative '../dudes/lists/exact'
 require_relative '../refusal'
 require_relative '../dudes/lists/known'
 require_relative '../dudes/lists/list'
-require_relative '../dudes/parked'
+require_relative '../dudes/sleep/parked'
 require_relative '../sentence'
 require_relative '../dudes/lists/selector'
 require_relative '../transcript/dude_registry'
@@ -99,7 +99,7 @@ module Dude
       end
 
       def parked_names
-        Dude::Dudes::Parked.new.read.keys
+        Dude::Dudes::Sleep::Parked.new.read.keys
       end
 
       def rows

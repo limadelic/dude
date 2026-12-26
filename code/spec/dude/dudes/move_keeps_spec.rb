@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/parked'
-require_relative '../../../lib/dude/dudes/unpark'
+require_relative '../../../lib/dude/dudes/sleep/parked'
+require_relative '../../../lib/dude/dudes/sleep/unpark'
 require_relative '../../../lib/dude/job/state_file'
 require 'json'
 require 'tmpdir'
@@ -31,15 +31,15 @@ describe 'a move and a rename keep what they hold' do
   it 'a rename resumes the session id under the new name' do
     path = File.join(@home, 'off.json')
     File.write(path, JSON.generate('otter' => { 'id' => 'o1', 'cwd' => @home }))
-    Dude::Dudes::Parked.new(path).rename({ 'otter' => 'wren' }, {}, {})
+    Dude::Dudes::Sleep::Parked.new(path).rename({ 'otter' => 'wren' }, {}, {})
     stub(Dude::Dudes::TranscriptFile).new('o1') { transcript }
     stub(status).success? { true }
     mock(Dude::Child).capture3(
       unset, 'claude', '--bg', '--name', 'wren', '--resume', 'o1', chdir: @home
     ) { ["backgrounded · 1a2b3c4d · wren\n", '', status] }
     registry = Object.new.tap { |roster| stub(roster).known_rows { {} } }
-    parked = Dude::Dudes::Parked.new(path)
-    Dude::Dudes::Unpark.new('wren', parked, nil, registry).call
+    parked = Dude::Dudes::Sleep::Parked.new(path)
+    Dude::Dudes::Sleep::Unpark.new('wren', parked, nil, registry).call
   end
 
   def transcript

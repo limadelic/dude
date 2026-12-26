@@ -40,7 +40,7 @@ describe Dude::Helpers::Selection do
     stub(Dude::Dom::Store).new { store }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [{ 'name' => 'nag' }] }
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { {} }
     stub(renderer).new { dude_list }
     stub(dude_list).call { listing }

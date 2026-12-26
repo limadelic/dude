@@ -1,6 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/mv_names'
-require_relative '../../../../lib/dude/dudes/parked'
+require_relative '../../../../lib/dude/dudes/sleep/parked'
 require_relative '../../../../lib/dude/dudes/aside'
 require_relative '../../../../lib/dude/helpers/move_target'
 require 'fileutils'
@@ -17,8 +17,8 @@ describe Dude::Dudes::Moves::MvNames do
     allow(Dude::Loops::Agents).to receive(:new).and_return(double(rows: []))
     allow(Dude::Dudes::Moves::SessionRename).to receive(:new)
       .and_return(double(call: nil))
-    allow(Dude::Dudes::Parked).to receive(:new)
-      .and_return(Dude::Dudes::Parked.new(File.join(root, 'off.json')))
+    allow(Dude::Dudes::Sleep::Parked).to receive(:new)
+      .and_return(Dude::Dudes::Sleep::Parked.new(File.join(root, 'off.json')))
   end
 
   after { FileUtils.remove_entry(root) }

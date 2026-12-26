@@ -34,7 +34,7 @@ describe Dude::Dudes::Creation do
     stub(Dude::Dudes::Claude).run
     stub(Dude::Dudes::TranscriptWait).new(id) { waiter }
     stub(waiter).call { true }
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { {} }
     stub(parked).rename
     stub(Dude::Dudes::Moves::SessionRename).new(anything, anything, anything, anything) { session }

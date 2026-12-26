@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/parked'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/sleep/parked'
 require 'fileutils'
 
-describe Dude::Dudes::Parked do
+describe Dude::Dudes::Sleep::Parked do
   include RR::DSL
 
   let(:sut) { described_class.new(path) }

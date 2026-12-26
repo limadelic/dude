@@ -25,7 +25,7 @@ describe Dude::Helpers::Power::SwitchCommand do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
     stub(registry).doms { doms }
-    stub(Dude::Dudes::Park).new do |_name, id|
+    stub(Dude::Dudes::Sleep::Park).new do |_name, id|
       stopper = Object.new
       stub(stopper).live? { stopped }
       stub(stopper).call do |&block|
@@ -35,9 +35,9 @@ describe Dude::Helpers::Power::SwitchCommand do
       end
       stopper
     end
-    stub(Dude::Dudes::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
+    stub(Dude::Dudes::Sleep::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call { woken }
-    stub(Dude::Dudes::Revive).new do |launches|
+    stub(Dude::Dudes::Sleep::Revive).new do |launches|
       calls << [:revive, launches]
       revival
     end
@@ -122,7 +122,7 @@ describe Dude::Helpers::Power::SwitchCommand do
       let(:caller_id) { 'g1' }
 
       before do
-        stub(Dude::Dudes::Park).new('gull', 'g1') { failing }
+        stub(Dude::Dudes::Sleep::Park).new('gull', 'g1') { failing }
         stub(failing).live? { true }
         stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no job' }
       end
@@ -145,7 +145,7 @@ describe Dude::Helpers::Power::SwitchCommand do
       end
 
       before do
-        stub(Dude::Dudes::Park).new('gull', 'g1') { failing }
+        stub(Dude::Dudes::Sleep::Park).new('gull', 'g1') { failing }
         stub(failing).live? { true }
         stub(failing).call do
           calls << [:stop, 'g1']
@@ -227,7 +227,7 @@ describe Dude::Helpers::Power::SwitchCommand do
 
       before do
         stub(registry).roster { {} }
-        stub(Dude::Dudes::Wake).new('otter', 's1', nil) { failing }
+        stub(Dude::Dudes::Sleep::Wake).new('otter', 's1', nil) { failing }
         stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no folder' }
       end
 
@@ -249,7 +249,7 @@ describe Dude::Helpers::Power::SwitchCommand do
       end
 
       before do
-        stub(Dude::Dudes::Wake).new('gull', 'g1', '/fixture/plum') { failing }
+        stub(Dude::Dudes::Sleep::Wake).new('gull', 'g1', '/fixture/plum') { failing }
         stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
       end
 

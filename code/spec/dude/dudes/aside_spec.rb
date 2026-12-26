@@ -3,7 +3,7 @@ require 'tmpdir'
 require_relative '../../../lib/dude/dudes/aside'
 require_relative '../../../lib/dude/dudes/moves/mv_names'
 require_relative '../../../lib/dude/helpers/power/switch_command'
-require_relative '../../../lib/dude/dudes/scratch'
+require_relative '../../../lib/dude/dudes/sleep/scratch'
 require_relative '../../../lib/dude/helpers/selection'
 require_relative '../../../lib/dude/dom/assignment'
 
@@ -223,7 +223,7 @@ describe Dude::Dudes::Aside do
         [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
       end
       stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
-      stub(Dude::Dudes::Parked).new { parked }
+      stub(Dude::Dudes::Sleep::Parked).new { parked }
       stub(parked).rename
       stub(parked).read { {} }
       stub(Dude::Dudes::Roster).new { roster }
@@ -244,7 +244,7 @@ describe Dude::Dudes::Aside do
   end
 
   describe 'dude off after the takeover' do
-    let(:parked) { @parked ||= Dude::Dudes::Parked.new(File.join(Dir.mktmpdir, 'off.json')) }
+    let(:parked) { @parked ||= Dude::Dudes::Sleep::Parked.new(File.join(Dir.mktmpdir, 'off.json')) }
     let(:live) do
       [
         {
@@ -275,12 +275,12 @@ describe Dude::Dudes::Aside do
       stub(rename).call
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).mark_was
-      stub(Dude::Dudes::Seat).new { seat }
+      stub(Dude::Dudes::Sleep::Seat).new { seat }
       stub(seat).call
-      stub(Dude::Dudes::Parked).new { parked }
+      stub(Dude::Dudes::Sleep::Parked).new { parked }
       stub(Dude::Job::Find).new(anything, anything) { finder }
       stub(finder).call { nil }
-      stub(Dude::Dudes::Scratch).new(anything) { scratch }
+      stub(Dude::Dudes::Sleep::Scratch).new(anything) { scratch }
       stub(scratch).park
       stub(Dude::Dudes::Claude).run { |*args| stops << args }
       stub(Dude::Helpers::Selection).new(anything, registry) { selection }
@@ -350,7 +350,7 @@ describe Dude::Dudes::Aside do
     let(:dir) { Dir.mktmpdir }
     let(:path) { File.join(dir, 'roster.json') }
     let(:real) { Dude::Transcript::DudeRegistry.new(path).tap(&:load) }
-    let(:parked) { Dude::Dudes::Parked.new(File.join(dir, 'off.json')) }
+    let(:parked) { Dude::Dudes::Sleep::Parked.new(File.join(dir, 'off.json')) }
     let(:session) { Object.new }
     let(:live) { Object.new }
 
@@ -359,7 +359,7 @@ describe Dude::Dudes::Aside do
       Dude::Transcript::DudeRegistry.path = path
       Dude::Dudes::Roster.new(path).remove('silos', 'dude', 'd1')
       parked
-      stub(Dude::Dudes::Parked).new { parked }
+      stub(Dude::Dudes::Sleep::Parked).new { parked }
       stub(Dude::Loops::Agents).new { live }
       stub(live).rows('--all') do
         [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
@@ -405,7 +405,7 @@ describe Dude::Dudes::Aside do
     let(:parked) { Object.new }
 
     before do
-      stub(Dude::Dudes::Parked).new { parked }
+      stub(Dude::Dudes::Sleep::Parked).new { parked }
       stub(parked).read { {} }
       stub(registry).roster { {} }
       stub(registry).removed { ['dude'] }
@@ -458,7 +458,7 @@ describe Dude::Dudes::Aside do
     let(:dir) { Dir.mktmpdir }
     let(:path) { File.join(dir, 'roster.json') }
     let(:real) { Dude::Transcript::DudeRegistry.new(path).tap(&:load) }
-    let(:parked) { Dude::Dudes::Parked.new(File.join(dir, 'off.json')) }
+    let(:parked) { Dude::Dudes::Sleep::Parked.new(File.join(dir, 'off.json')) }
     let(:live) { Object.new }
     let(:session) { Object.new }
 
@@ -467,7 +467,7 @@ describe Dude::Dudes::Aside do
       Dude::Transcript::DudeRegistry.path = path
       Dude::Dudes::Roster.new(path).remove('silos', 'dude', 'd1')
       parked
-      stub(Dude::Dudes::Parked).new { parked }
+      stub(Dude::Dudes::Sleep::Parked).new { parked }
       stub(Dude::Loops::Agents).new { live }
       stub(live).rows('--all') do
         [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]

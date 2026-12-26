@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/stop'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/sleep/stop'
 
-describe Dude::Dudes::Stop do
+describe Dude::Dudes::Sleep::Stop do
   include RR::DSL
 
   let(:sut) { described_class.new('robin', session) }

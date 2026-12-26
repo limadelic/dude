@@ -1,6 +1,6 @@
 require_relative '../../dudes/claude'
-require_relative '../../dudes/revive'
-require_relative '../../dudes/wake'
+require_relative '../../dudes/sleep/revive'
+require_relative '../../dudes/sleep/wake'
 
 module Dude
   module Helpers
@@ -12,7 +12,7 @@ module Dude
 
         def call
           starts = @targets.map { |name, id, folder| start(name, id, folder) }
-          revive = Dude::Dudes::Revive.new(launches(starts))
+          revive = Dude::Dudes::Sleep::Revive.new(launches(starts))
           waits = revive.call
           starts.map { |start| settle(start, waits, revive.failed) }
         end
@@ -22,7 +22,7 @@ module Dude
         def start(name, id, folder)
           return [name, :failed, "no session: #{name}"] unless id
 
-          job = Dude::Dudes::Wake.new(name, id, folder).call
+          job = Dude::Dudes::Sleep::Wake.new(name, id, folder).call
           [name, job ? :launched : :on, job]
         rescue Dude::Dudes::Claude::Failed => e
           [name, :failed, failure(name, e)]
@@ -43,7 +43,7 @@ module Dude
           return [name, :failed, failed[name]] if failed.key?(name)
           return [name, status, value] unless waits.key?(name)
 
-          limit = Dude::Dudes::Revive::LIMIT
+          limit = Dude::Dudes::Sleep::Revive::LIMIT
           text = "#{name}: not live after #{limit} s, state #{waits[name]}"
           [name, :failed, text]
         end

@@ -1,8 +1,8 @@
-require 'dude/dudes/route'
+require 'dude/dudes/sleep/route'
 
-RSpec.describe Dude::Dudes::Route do
+RSpec.describe Dude::Dudes::Sleep::Route do
   let(:sut) { described_class.new('walter', 'roster-session', nil, parked) }
-  let(:parked) { Dude::Dudes::Parked.new('/fixture/off.json') }
+  let(:parked) { Dude::Dudes::Sleep::Parked.new('/fixture/off.json') }
   let(:rows) do
     [
       {

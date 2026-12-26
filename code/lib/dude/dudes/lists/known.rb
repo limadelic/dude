@@ -1,4 +1,4 @@
-require_relative '../parked'
+require_relative '../sleep/parked'
 require_relative '../aside'
 require_relative '../../loops/agents'
 
@@ -17,7 +17,7 @@ module Dude
         end
 
         def names
-          live | @registry.known | Parked.new.read.keys
+          live | @registry.known | Sleep::Parked.new.read.keys
         end
 
         def pool

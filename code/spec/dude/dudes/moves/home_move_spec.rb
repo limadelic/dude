@@ -19,7 +19,7 @@ describe Dude::Dudes::Moves::HomeMove do
 
   before do
     allow(Dir).to receive(:home).and_return(root)
-    stub_const('Dude::Dudes::Parked::DEFAULT_PATH', parked)
+    stub_const('Dude::Dudes::Sleep::Parked::DEFAULT_PATH', parked)
     allow(Dude::Dudes::Roster).to receive(:new).and_return(double(rehome: nil))
     [old, File.dirname(parked)].each { |path| FileUtils.mkdir_p(path) }
     row = { 'id' => 'two', 'flags' => ['--add-dir', old] }

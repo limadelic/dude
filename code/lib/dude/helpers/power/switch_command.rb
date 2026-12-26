@@ -1,5 +1,5 @@
 require_relative '../../sentence'
-require_relative '../../dudes/park'
+require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/start_folder'
 require_relative 'attempt'
 require_relative 'relaunch'
@@ -59,10 +59,13 @@ module Dude
           puts "off: #{dude.name}" unless caller?(dude)
         end
 
-        def running?(dude) = Dude::Dudes::Park.new(dude.name, dude.id).live?
+        def running?(dude) = Dude::Dudes::Sleep::Park.new(
+          dude.name,
+          dude.id
+        ).live?
 
         def park(dude)
-          Dude::Dudes::Park.new(dude.name, dude.id).call do
+          Dude::Dudes::Sleep::Park.new(dude.name, dude.id).call do
             announce(dude) if caller?(dude)
           end
         end

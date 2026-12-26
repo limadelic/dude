@@ -1,15 +1,15 @@
-require_relative '../../../lib/dude/bin'
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/wake'
-require_relative '../../../lib/dude/dudes/transcript_file'
-require_relative '../../../lib/dude/job/find'
+require_relative '../../../../lib/dude/bin'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/sleep/wake'
+require_relative '../../../../lib/dude/dudes/transcript_file'
+require_relative '../../../../lib/dude/job/find'
 
-describe Dude::Dudes::Wake do
+describe Dude::Dudes::Sleep::Wake do
   include RR::DSL
 
   let(:sut) { described_class.new(name, session, folder, parked, registry) }
   let(:name) { 'robin' }
-  let(:parked) { Dude::Dudes::Parked.new('/fixture/off.json') }
+  let(:parked) { Dude::Dudes::Sleep::Parked.new('/fixture/off.json') }
   let(:home) { '/fixture/home/robin' }
   let(:known) { { 'robin' => { 'home' => home } } }
   let(:registry) do
@@ -104,7 +104,7 @@ describe Dude::Dudes::Wake do
     end
 
     it 'restores the keys into the live job, then forgets the row' do
-      mock(Dude::Dudes::JobKeep)
+      mock(Dude::Dudes::Sleep::JobKeep)
         .new('/fixture/.claude/jobs/1a2b3c4d/state.json') { keep }
       mock(keep).restore(parked_row)
       mock(parked).forget('robin')
@@ -121,13 +121,13 @@ describe Dude::Dudes::Wake do
     before do
       stub(Dir).home { '/fixture' }
       stub(parked).read { { 'robin' => parked_row } }
-      stub(Dude::Dudes::JobKeep).new(anything) { keep }
+      stub(Dude::Dudes::Sleep::JobKeep).new(anything) { keep }
       stub(keep).restore
       stub(parked).forget
     end
 
     it 'moves the tmp folder of the parked job into the live job' do
-      mock(Dude::Dudes::Scratch).new('7f1a2b30') { scratch }
+      mock(Dude::Dudes::Sleep::Scratch).new('7f1a2b30') { scratch }
       mock(scratch).restore('1a2b3c4d')
       sut.call
     end

@@ -2,7 +2,7 @@ require_relative '../../loops/agents'
 require_relative '../../local/resolver'
 require_relative 'eli'
 require_relative 'eli_argv'
-require_relative '../parked'
+require_relative '../sleep/parked'
 
 module Dude
   module Dudes
@@ -75,7 +75,7 @@ module Dude
         def parent_file = File.join(parent_dir, Local::Resolver::ROOT)
 
         def parked?
-          Parked.new.read.key?(@name)
+          Sleep::Parked.new.read.key?(@name)
         end
 
         def bad_rows

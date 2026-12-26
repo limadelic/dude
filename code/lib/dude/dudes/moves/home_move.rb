@@ -1,6 +1,6 @@
 require_relative '../../homes'
 require_relative 'home_merge'
-require_relative '../parked'
+require_relative '../sleep/parked'
 require_relative '../roster'
 require_relative 'session_rename'
 
@@ -31,7 +31,7 @@ module Dude
         def new = Homes.make(@dom_path, @name)
 
         def repoint
-          Parked.new.rename(group.to_h { [_1, _1] }, homes, {})
+          Sleep::Parked.new.rename(group.to_h { [_1, _1] }, homes, {})
           group.each do |name|
             SessionRename.new(id_of(name), name, homes, {}, lines: false).call
           end

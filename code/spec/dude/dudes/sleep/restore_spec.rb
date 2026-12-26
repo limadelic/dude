@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/restore'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/sleep/restore'
 
-describe Dude::Dudes::Restore do
+describe Dude::Dudes::Sleep::Restore do
   include RR::DSL
 
   let(:sut) { described_class.new('robin', job, parked) }
@@ -17,7 +17,7 @@ describe Dude::Dudes::Restore do
 
   context 'when the state file is there' do
     before do
-      stub(Dude::Dudes::JobKeep).new(anything) { keep }
+      stub(Dude::Dudes::Sleep::JobKeep).new(anything) { keep }
       stub(keep).restore
     end
 

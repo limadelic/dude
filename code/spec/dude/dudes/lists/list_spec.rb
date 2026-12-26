@@ -1,6 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/list'
-require_relative '../../../../lib/dude/dudes/parked'
+require_relative '../../../../lib/dude/dudes/sleep/parked'
 require_relative '../../../../lib/dude/sentence'
 
 describe Dude::Dudes::Lists::List do
@@ -80,7 +80,7 @@ describe Dude::Dudes::Lists::List do
     stub(registry).plain_roster do
       roster.merge(removed_rows.reject { |_, row| row['fork'] })
     end
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { parked_rows }
     stub(store).load { doms }
     stub(jobs).call do

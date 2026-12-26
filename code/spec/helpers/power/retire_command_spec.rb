@@ -43,9 +43,9 @@ describe Dude::Helpers::Power::RetireCommand do
     stub(agents).rows('--all') { [] }
     stub(writer).remove { |_, name| calls << [:mark, name] }
     stub(writer).restore { |_, name| calls << [:mark, name] }
-    stub(Dude::Dudes::Park).new { |name, id| calls << [:park, id] && park }
+    stub(Dude::Dudes::Sleep::Park).new { |name, id| calls << [:park, id] && park }
     stub(park).call { true }
-    stub(Dude::Dudes::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
+    stub(Dude::Dudes::Sleep::Wake).new { |_name, id, folder| calls << [:wake, id, folder] && wake }
     stub(wake).call
   end
 
@@ -104,7 +104,7 @@ describe Dude::Helpers::Power::RetireCommand do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Dudes::Park).new('otter', 'o1', dead: true) do
+        stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) do
           calls << [:park, 'o1'] && failing
         end
         stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no job' }
@@ -138,7 +138,7 @@ describe Dude::Helpers::Power::RetireCommand do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Dudes::Park).new('otter', 'o1', dead: true) do
+        stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) do
           calls << [:park, 'o1'] && failing
         end
         stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
@@ -265,7 +265,7 @@ describe Dude::Helpers::Power::RetireCommand do
       let(:wake) { Object.new }
 
       before do
-        stub(Dude::Dudes::Wake).new('otter', 'o1', '/fixture/plum') { wake }
+        stub(Dude::Dudes::Sleep::Wake).new('otter', 'o1', '/fixture/plum') { wake }
         mock(wake).call { false }
         dont_allow(Dude::Dudes::Claude).run
       end
@@ -280,7 +280,7 @@ describe Dude::Helpers::Power::RetireCommand do
 
       before do
         stub(wake).call { 'j1' }
-        stub(Dude::Dudes::Revive).new { |launches| calls << [:revive, launches] && revival }
+        stub(Dude::Dudes::Sleep::Revive).new { |launches| calls << [:revive, launches] && revival }
         stub(revival).call { {} }
         stub(revival).failed { {} }
       end
@@ -296,7 +296,7 @@ describe Dude::Helpers::Power::RetireCommand do
 
       before do
         stub(wake).call { 'j1' }
-        stub(Dude::Dudes::Revive).new { |launches| calls << [:revive, launches] && revival }
+        stub(Dude::Dudes::Sleep::Revive).new { |launches| calls << [:revive, launches] && revival }
         stub(revival).call { { 'otter' => 'no job' } }
         stub(revival).failed { {} }
       end
@@ -325,7 +325,7 @@ describe Dude::Helpers::Power::RetireCommand do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Dudes::Wake).new('otter', 'o1', '/fixture/plum') { failing }
+        stub(Dude::Dudes::Sleep::Wake).new('otter', 'o1', '/fixture/plum') { failing }
         stub(failing).call { raise Dude::Dudes::Claude::Failed, 'no room' }
       end
 

@@ -26,7 +26,7 @@ describe Dude::Dudes::Creation do
     stub(registry).removed_rows { {} }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { rows }
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { {} }
     stub(Dude::Dudes::Home).new(anything, anything, anything) { home }
     stub(home).path { '/nowhere' }

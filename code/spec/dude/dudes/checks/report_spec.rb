@@ -92,7 +92,7 @@ describe Dude::Dudes::Checks::Report do
       let(:parked) { Object.new }
 
       before do
-        stub(Dude::Dudes::Parked).new { parked }
+        stub(Dude::Dudes::Sleep::Parked).new { parked }
         stub(parked).read { parked_rows }
       end
 

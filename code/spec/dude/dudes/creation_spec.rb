@@ -37,7 +37,7 @@ describe Dude::Dudes::Creation do
     stub(registry).removed { removed }
     stub(registry).removed_rows { {} }
     stub(Dude::Loops::Agents).new { agents }
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { {} }
     stub(agents).rows('--all') { rows }
     stub(File).exist?(home_path) { home_exists }

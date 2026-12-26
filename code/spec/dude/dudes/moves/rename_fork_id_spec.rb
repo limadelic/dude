@@ -23,7 +23,7 @@ describe Dude::Dudes::Moves::Rename do
     stub(registry).retired { retired }
     stub(retired).known_rows { rows }
     stub(Dude::Loops::Agents).new { Object.new.tap { stub(_1).rows { live } } }
-    stub(Dude::Dudes::Parked).new do
+    stub(Dude::Dudes::Sleep::Parked).new do
       Object.new.tap do
         stub(_1).rename
         stub(_1).read { {} }

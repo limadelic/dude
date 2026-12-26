@@ -1,7 +1,7 @@
 require_relative '../../dom/retirement'
 require_relative '../../sentence'
 require_relative '../../dudes/aside'
-require_relative '../../dudes/park'
+require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/parentage'
 require_relative '../../dudes/roster'
 require_relative '../../dudes/start_folder'
@@ -47,7 +47,7 @@ module Dude
         end
 
         def park(name, id)
-          Dude::Dudes::Park.new(name, id, dead: true).call
+          Dude::Dudes::Sleep::Park.new(name, id, dead: true).call
         rescue Dude::Dudes::Claude::Failed => e
           mark(name, id) unless e.is_a?(Dude::Dudes::Claude::Busy)
           raise

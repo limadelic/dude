@@ -1,7 +1,7 @@
 require_relative '../../dom/don_name'
 require_relative '../../dom/store'
 require_relative '../parentage'
-require_relative '../parked'
+require_relative '../sleep/parked'
 
 module Dude
   module Dudes

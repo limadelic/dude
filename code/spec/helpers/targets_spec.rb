@@ -115,7 +115,7 @@ describe Dude::Helpers::Targets do
       let(:parked) { Object.new }
 
       before do
-        stub(Dude::Dudes::Parked).new { parked }
+        stub(Dude::Dudes::Sleep::Parked).new { parked }
         stub(parked).read { { 'wren ⑂ tern' => { 'id' => 't1' } } }
       end
 
@@ -131,7 +131,7 @@ describe Dude::Helpers::Targets do
       let(:parked) { Object.new }
 
       before do
-        stub(Dude::Dudes::Parked).new { parked }
+        stub(Dude::Dudes::Sleep::Parked).new { parked }
         stub(parked).read { { 'wick' => { 'id' => 'p1', 'cwd' => '/x' } } }
       end
 

@@ -58,7 +58,7 @@ describe Dude::Dudes::Moves::Rename do
     stub(folder).call { calls << :folder }
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).rename(names, homes) { calls << :roster }
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).rename(names, homes, agents) { calls << :parked }
     stub(parked).read { {} }
     stub(session).call

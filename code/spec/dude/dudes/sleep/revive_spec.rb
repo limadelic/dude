@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/revive'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/sleep/revive'
 
-describe Dude::Dudes::Revive do
+describe Dude::Dudes::Sleep::Revive do
   include RR::DSL
 
   let(:sut) do
@@ -54,7 +54,7 @@ describe Dude::Dudes::Revive do
     end
 
     it 'restores the keys into the new job, then forgets the row' do
-      mock(Dude::Dudes::JobKeep).new(state_path) { keep }
+      mock(Dude::Dudes::Sleep::JobKeep).new(state_path) { keep }
       mock(keep).restore({ 'id' => job, 'color' => 'green' })
       mock(parked).forget('robin')
       expect(sut.call).to eq({})
@@ -69,11 +69,11 @@ describe Dude::Dudes::Revive do
     before do
       stub(Dir).home { '/fixture' }
       stub(keep).restore
-      stub(Dude::Dudes::JobKeep).new { keep }
+      stub(Dude::Dudes::Sleep::JobKeep).new { keep }
     end
 
     it 'restores the scratch folder into the new job, then forgets the row' do
-      mock(Dude::Dudes::Scratch).new('5e6f7a8b') { scratch }
+      mock(Dude::Dudes::Sleep::Scratch).new('5e6f7a8b') { scratch }
       mock(scratch).restore(job)
       mock(parked).forget('robin')
       expect(sut.call).to eq({})
