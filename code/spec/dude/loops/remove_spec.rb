@@ -56,7 +56,7 @@ describe Dude::Loops::Remove do
       expect { result = sut.call([1, 3]) }
         .to output(
           "failed: wren: no answer from wren\n" \
-          "sent to plum: remove Every hour check\n"
+          "“remove Every hour check” → sent to plum\n"
         ).to_stdout
       expect([sent, result]).to eq([expected, [false, true]])
     end
@@ -64,7 +64,7 @@ describe Dude::Loops::Remove do
 
   describe 'rm 1 9' do
     it 'raises and sends nothing' do
-      error = 'loops error: no loop 9'
+      error = 'no loop 9'
       expect { sut.call([1, 9]) }.to raise_error(described_class::Error, error)
       expect(sent).to eq([])
     end
@@ -72,7 +72,7 @@ describe Dude::Loops::Remove do
 
   describe 'rm nope' do
     it 'raises and sends nothing' do
-      error = 'loops error: no loop nope'
+      error = 'no loop nope'
       expect { sut.call(['nope']) }
         .to raise_error(described_class::Error, error)
       expect(sent).to eq([])
@@ -81,7 +81,7 @@ describe Dude::Loops::Remove do
 
   describe 'rm 0' do
     it 'raises and sends nothing' do
-      error = 'loops error: no loop 0'
+      error = 'no loop 0'
       expect { sut.call([0]) }.to raise_error(described_class::Error, error)
       expect(sent).to eq([])
     end

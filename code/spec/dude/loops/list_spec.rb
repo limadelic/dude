@@ -385,14 +385,14 @@ describe Dude::Loops::List do
     context 'when a loop number is not listed' do
       before do
         stub(remover).call([9]) do
-          raise Dude::Loops::Remove::Error, 'loops error: no loop 9'
+          raise Dude::Loops::Remove::Error, 'no loop 9'
         end
       end
 
       it 'prints the error and returns false' do
         expect do
           expect(sut.clear(picked, [9])).to be false
-        end.to output("loops error: no loop 9\n").to_stderr
+        end.to output("no loop 9\n").to_stderr
       end
     end
   end

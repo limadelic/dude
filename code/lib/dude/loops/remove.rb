@@ -1,4 +1,5 @@
 require_relative '../helpers/attempt'
+require_relative '../helpers/message_command'
 require_relative '../dudes/message'
 
 module Dude
@@ -17,14 +18,15 @@ module Dude
 
       def row_for(number)
         row = number.is_a?(Integer) && number.positive? && @rows[number - 1]
-        row || raise(Error, "loops error: no loop #{number}")
+        row || raise(Error, "no loop #{number}")
       end
 
       def send_cron_delete(row)
         sent = Dude::Helpers::Attempt.call(row[0]) { message(row).call }
         return false unless sent
 
-        puts "sent to #{row[0]}: remove #{row[1]} #{row[2]}"
+        text = "remove #{row[1]} #{row[2]}"
+        puts Dude::Helpers::MessageCommand.sent(row[0], text)
         true
       end
 

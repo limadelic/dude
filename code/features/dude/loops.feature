@@ -39,24 +39,24 @@ Feature: Dude loops
       """
 
     Examples:
-      | line          | out                       |
-      | loops nobody  | no dude named nobody      |
-      | loops rm nope | loops error: no loop nope |
-      | loops rm 9    | loops error: no loop 9    |
-      | loops stopp   | no dude named stopp       |
+      | line          | out                  |
+      | loops nobody  | no dude named nobody |
+      | loops rm nope | no loop nope         |
+      | loops rm 9    | no loop 9            |
+      | loops stopp   | no dude named stopp  |
 
   Scenario: Loops rm names each loop it removes
     * > dude loops rm 1 2
       """
-      sent to dune.sage: remove At 9:00 AM sweep the dunes
-      sent to reef.kelp: remove Every 5 minutes check the tide
+      “remove At 9:00 AM sweep the dunes” → sent to dune.sage
+      “remove Every 5 minutes check the tide” → sent to reef.kelp
       """
 
   Scenario: Loops off names each loop it removes
     * > dude loops off
       """
-      sent to dune.sage: remove At 9:00 AM sweep the dunes
-      sent to reef.kelp: remove Every 5 minutes check the tide
+      “remove At 9:00 AM sweep the dunes” → sent to dune.sage
+      “remove Every 5 minutes check the tide” → sent to reef.kelp
       """
 
   Scenario: Free words after loops go to each looped dude

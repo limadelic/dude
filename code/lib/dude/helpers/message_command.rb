@@ -12,6 +12,8 @@ module Dude
 
       SHAPES = []
 
+      def self.sent(name, text) = "“#{text}” → sent to #{name}"
+
       def initialize(words, registry)
         @words = words
         @registry = registry
@@ -48,7 +50,7 @@ module Dude
         return puts("#{dude.name} is off") unless live.include?(dude.name)
 
         sent = Attempt.call(dude.name) { send_text(dude.name) }
-        puts "“#{@text}” → sent to #{dude.name}" if sent
+        puts self.class.sent(dude.name, @text) if sent
         sent
       end
 
