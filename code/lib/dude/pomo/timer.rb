@@ -19,10 +19,11 @@ module Dude
         @alert = alert
       end
 
-      def on(phase = Phase.first)
+      def on(phase = Phase.first, flags = [])
         Old.new(state: @state).stop
         start(phase)
-        puts "pomo started: #{phase.minutes} min (#{phase.label})"
+        line = "pomo started: #{phase.minutes} min (#{phase.label})"
+        puts [line, *flags].join(' ')
       end
 
       def chain(phase)

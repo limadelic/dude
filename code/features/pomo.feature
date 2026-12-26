@@ -42,7 +42,33 @@ Feature: Pomo
       | 🍏 ░░░░░░░░░ |
 
   @pomo:none
+  Scenario: Pomo break with both minus words says so
+    * > dude pomo break -sound -msg
+      | pomo started: 5 min (break) -sound -msg |
+
+  @pomo:none
+  Scenario: Pomo with a minus word and no phase starts work
+    * > dude pomo -sound
+      | pomo started: 25 min (work) -sound |
+
+  @pomo:none
+  Scenario: Pomo with a minus word before the phase
+    * > dude pomo -sound break
+      | pomo started: 5 min (break) -sound |
+
+  @pomo:none
+  Scenario: Pomo with a minus word after a long break
+    * > dude pomo long break -msg
+      | pomo started: 15 min (long break) -msg |
+
+  @pomo:none
   Scenario: An unknown word prints usage
     * > dude pomo sideways
       | ERROR: pomo does not know sideways |
-      | Usage: dude pomo [work\|break\|long break] |
+      | Usage: dude pomo [work\|break\|long break] [-sound] [-msg] |
+
+  @pomo:none
+  Scenario: An unknown minus word prints usage
+    * > dude pomo -gecko
+      | ERROR: pomo does not know -gecko |
+      | Usage: dude pomo [work\|break\|long break] [-sound] [-msg] |

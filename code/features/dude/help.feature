@@ -12,7 +12,7 @@ Feature: Help shows the commands and the words of a sentence
         dude help [COMMAND]        # Describe available commands or one specific command
         dude hooks [on|off]        # Put the dude hooks in or out of settings.json
         dude local [SECTION]       # Print the local of this session or one section of it
-        dude pomo [PHASE]          # Start the timer: work, break, long break
+        dude pomo [PHASE]          # Start the timer: work, break, long break; -sound -msg
         dude recap                 # Before a compact, save what you typed in the local (dude hooks on runs it)
         dude tcr FILES             # Test && commit || revert
         dude tree                  # Print a tree of all available commands
