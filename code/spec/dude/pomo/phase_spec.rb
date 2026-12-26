@@ -11,6 +11,14 @@ describe Dude::Pomo::Phase do
     expect(described_class.first.seconds).to eq(1500)
   end
 
+  it 'gives the seconds of a break' do
+    expect(described_class.named('break').seconds).to eq(300)
+  end
+
+  it 'gives the seconds of a long break' do
+    expect(described_class.named('long break').seconds).to eq(900)
+  end
+
   {
     ['work', 25, 1] => ['break', 5, 1],
     ['break', 5, 1] => ['work', 25, 2],
