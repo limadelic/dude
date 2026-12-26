@@ -65,3 +65,10 @@ Feature: Dude loops
       “please stop now” → sent to reef.kelp
       “please stop now” → sent to dune.sage
       """
+
+  @roster:loopedlong
+  Scenario: A long loop is one line with the time in plain words
+    * > dude loops
+      """
+      1  reef.tide  Every 10 minutes  watch the moon
+      """

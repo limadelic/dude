@@ -81,6 +81,7 @@ module Dude
 
       def period(task)
         Cronex::ExpressionDescriptor.new(task['cron']).description
+          .sub(/, minutes \d+ through \d+ past the hour/, '')
       end
 
       def table(rows)
