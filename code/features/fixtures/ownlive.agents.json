@@ -1,0 +1,12 @@
+[
+  {
+    "id": "7f1a2b60",
+    "name": "dude",
+    "state": "busy",
+    "status": "busy",
+    "pid": 5060,
+    "sessionId": "7f1a2b60-3000-4000-8000-000000003000",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig/.claude/dudes/dude"
+  }
+]
