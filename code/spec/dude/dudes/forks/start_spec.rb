@@ -31,7 +31,6 @@ describe Dude::Dudes::Forks::Start do
     stub(parent).name { 'otter' }
     stub(Dir).home { user }
     stub(Dude::Dudes::ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
-    stub(Dude::Dudes::JobId).launch(*argv, chdir: folder) { job }
     stub(JSON).load_file(state) { { 'sessionId' => session } }
   end
 
@@ -40,8 +39,24 @@ describe Dude::Dudes::Forks::Start do
     sut.call
   end
 
-  it 'returns the session id of the job' do
-    expect(sut.call).to eq session
+  context 'when the job is launched' do
+    before { stub(Dude::Dudes::JobId).launch(*argv, chdir: folder) { job } }
+
+    it 'returns the session id of the job' do
+      expect(sut.call).to eq session
+    end
+
+    context 'when the state file is missing' do
+      before do
+        stub(JSON).load_file(state) { raise Errno::ENOENT, state }
+        stub(Dude::Dudes::Claude).no_state(job) { "no state for job #{job}" }
+      end
+
+      it 'raises that the job has no state' do
+        expect { sut.call }
+          .to raise_error(Dude::Dudes::Start::Failed, "no state for job #{job}")
+      end
+    end
   end
 
   context 'when the parent is skipped' do
@@ -50,18 +65,6 @@ describe Dude::Dudes::Forks::Start do
     it 'adds the skip flag after the fork session' do
       mock(Dude::Dudes::JobId).launch(*argv, chdir: folder) { job }
       sut.call
-    end
-  end
-
-  context 'when the state file is missing' do
-    before do
-      stub(JSON).load_file(state) { raise Errno::ENOENT, state }
-      stub(Dude::Dudes::Claude).no_state(job) { "no state for job #{job}" }
-    end
-
-    it 'raises that the job has no state' do
-      expect { sut.call }
-        .to raise_error(Dude::Dudes::Start::Failed, "no state for job #{job}")
     end
   end
 end
