@@ -19,9 +19,6 @@ describe Dude::Dudes::Forks::Session do
     stub(dude).name { 'otter' }
     stub(dude).id { 'o1' }
     stub(dude).dom { 'fig' }
-  end
-
-  before do
     stub(Dude::Dudes::FreshJobs).ids { ['job0'] }
     stub(Dude::Dudes::FreshJobs).new('otter ⑂ kit', ['job0']) { jobs }
     stub(Dude::Dudes::ResumeFlags).default_registry { fresh_registry }
