@@ -66,3 +66,20 @@ Feature: The name of a removed dude is free, and the removed dude comes back
       dude is dude1 now
       removed: dude
       """
+
+  @roster:removedmv
+  Scenario: A live dude with the name of a removed one gets a new name
+    * > dude dude mv quill
+      """
+      dude is dude2 now
+      dude is quill now
+      """
+    * > dude ls
+      """
+        ~dude2
+        quill
+      """
+    * > cat ~/fig/.claude/dudes/dude1/CLAUDE.local.md
+      """
+      - riley: the rug ties the room
+      """
