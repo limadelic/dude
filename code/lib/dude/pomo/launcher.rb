@@ -5,7 +5,7 @@ module Dude
 
       def start(&work)
         reader, writer = IO.pipe
-        Process.detach(fork { child(writer, &work) })
+        Process.detach(Process.fork { child(writer, &work) })
         writer.close
         reader.read
       end

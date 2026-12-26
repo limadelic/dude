@@ -26,6 +26,8 @@ module Dude
         @out.puts [line, *flags].join(' ')
       end
 
+      private
+
       def work(phase, ready)
         @state.lock(Process.pid)
         @chain.write(phase)
