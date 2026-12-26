@@ -9,6 +9,7 @@ module Dude
       ASK = 'This starts Claude, the real one, on your machine. y/n'
       WAIT = 5
       LIMIT = 1
+      SETTLE = 5
       HOLD = 'kill -STOP $$; exec "$@"'
 
       attr_reader :id
@@ -21,11 +22,12 @@ module Dude
 
       def command(_size, words) = ['sh', '-c', HOLD, 'sh', *DUDE, *words]
 
-      def environment = TERMINAL.merge('DUDE_GUIDE' => nil)
+      def environment
+        TERMINAL.merge('DUDE_GUIDE' => nil, 'KEYCHAIN_UNLOCKED' => 'true')
+      end
 
       def type(text)
-        limit = now + WAIT
-        locked { running { push(text.b, limit) } }
+        push(text.b, now + WAIT)
       end
 
       def resize(size) = locked { running { set(size) } }
@@ -33,7 +35,7 @@ module Dude
       private
 
       def hold(size)
-        return unless settle.stopped?
+        return stop unless settle.stopped?
 
         start(size)
         Thread.new { sleep LIMIT; guess(size) }
@@ -46,7 +48,7 @@ module Dude
         raise
       end
 
-      def settle = wait_stop(now + LIMIT) || expire
+      def settle = wait_stop(now + SETTLE) || expire
 
       def expire
         locked { kill_now unless reap }
@@ -90,11 +92,15 @@ module Dude
       end
 
       def put(bytes, limit)
-        count = @keys.write_nonblock(bytes, exception: false)
+        count = locked { write(bytes) }
         return bytes.byteslice(count..) if count.is_a?(Integer)
 
         room(limit)
         bytes
+      end
+
+      def write(bytes)
+        running { @keys.write_nonblock(bytes, exception: false) }
       end
 
       def room(limit)
@@ -102,6 +108,8 @@ module Dude
         return if left.positive? && @keys.wait_writable(left)
 
         raise Reject, 503
+      rescue IOError
+        raise Reject, 410
       end
     end
   end

@@ -27,6 +27,8 @@ RSpec.describe Dude::Guide::Run do
   end
 
   let(:background) { ['sh', '-c', 'trap "" HUP; sleep 60 & echo $!'] }
+  let(:up) { ['sh', '-c', 'trap "" HUP; echo up; sleep 60'] }
+  let(:forks) { ['sh', '-c', 'sleep 60 & echo $!; sleep 60'] }
 
   def read_until(run, pattern)
     out = +''
@@ -103,14 +105,18 @@ RSpec.describe Dude::Guide::Run do
   end
 
   it 'ends the whole group when stop comes before the group is up' do
-    stub_const('Dude::Guide::Run::DUDE', ['sh', '-c', 'sleep 60 & sleep 60'])
+    stub_const('Dude::Guide::Run::DUDE', forks)
     run = described_class.new(['x'], [24, 80])
     pid = run.instance_variable_get(:@pid)
     within(5) { sleep 0.01 until Process.getpgid(pid) == pid }
+    background = read_until(run, /(\d+)\r?\n/)[/(\d+)\r?\n/, 1].to_i
     within(5) { run.stop }
-    expect(gone?(pid)).to be true
+    expect([gone?(pid), gone?(background)]).to eq [true, true]
   ensure
     end_run(run)
+    if background && !zombie_or_gone?(background)
+      Process.kill('KILL', background)
+    end
   end
 
   it 'gives 137 to a code call that waits while stop ends the child' do
@@ -139,15 +145,52 @@ RSpec.describe Dude::Guide::Run do
   end
 
   it 'signals the group one time when two stops come at once' do
-    stub_const('Dude::Guide::Run::DUDE', ['sh', '-c', 'sleep 60', 'sh'])
+    stub_const('Dude::Guide::Run::DUDE', up)
     run = described_class.new(['x'], [24, 80])
     pid = run.instance_variable_get(:@pid)
+    read_until(run, /up\r?\n/)
     allow(Process).to receive(:kill).and_call_original
-    expect(gone?(pid)).to be false
-    within(10) { 2.times.map { Thread.new { run.stop } }.each(&:join) }
+    first = Thread.new { run.stop }
+    sleep 0.1
+    second = Thread.new { run.stop }
+    sleep 0.1
+    expect { Process.kill(0, pid) }.not_to raise_error
+    within(10) { [first, second].each(&:join) }
     expect(Process).to have_received(:kill).with('HUP', anything).once
   ensure
     end_run(run)
+    Process.kill('KILL', -pid) if pid && !zombie_or_gone?(pid)
+  end
+
+  it 'ends the wait by the clock when each step is slow' do
+    stub_const('Dude::Guide::Run::DUDE', up)
+    run = described_class.new(['x'], [24, 80])
+    pid = run.instance_variable_get(:@pid)
+    read_until(run, /up\r?\n/)
+    allow(Process).to receive(:waitpid2).and_wrap_original do |original, *args|
+      sleep 0.2
+      original.call(*args)
+    end
+    within(5) { run.stop }
+    expect(gone?(pid)).to be true
+  ensure
+    end_run(run)
+    Process.kill('KILL', -pid) if pid && !zombie_or_gone?(pid)
+  end
+
+  it 'returns at once when stop comes again after a KILL that did not land' do
+    stub_const('Dude::Guide::Run::DUDE', up)
+    run = described_class.new(['x'], [24, 80])
+    pid = run.instance_variable_get(:@pid)
+    read_until(run, /up\r?\n/)
+    allow(run).to receive(:signal).and_call_original
+    allow(run).to receive(:signal).with('KILL')
+    within(10) { run.stop }
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    within(5) { run.stop }
+    expect(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).to be < 1
+  ensure
+    Process.kill('KILL', -pid) if pid && !zombie_or_gone?(pid)
   end
 
   it 'returns the code when a background child keeps the output open' do

@@ -63,6 +63,12 @@ RSpec.describe Dude::Guide::Live do
     expect(until_text(start, 'size=[24, 148]')).to include 'size=[24, 148]'
   end
 
+  it 'waits for a slow child to stop itself while the timer is short' do
+    stub_const('Dude::Guide::Live::HOLD', 'sleep 0.5; kill -STOP $$; exec "$@"')
+    stub_const('Dude::Guide::Live::LIMIT', 0.2)
+    expect(until_text(start, 'size=[24, 148]')).to include 'size=[24, 148]'
+  end
+
   it 'sees a later resize' do
     stub_const('Dude::Guide::Live::LIMIT', 0.2)
     live = start
@@ -109,13 +115,17 @@ RSpec.describe Dude::Guide::Live do
 
   it 'refuses a child that never stops itself, and reaps it' do
     stub_const('Dude::Guide::Live::HOLD', 'sleep 60')
-    stub_const('Dude::Guide::Live::LIMIT', 0.2)
+    stub_const('Dude::Guide::Live::SETTLE', 0.2)
     pids = []
     allow(PTY).to receive(:spawn).and_wrap_original do |original, *args, **opts|
       original.call(*args, **opts).tap { pids << _1.last }
     end
     expect { start }.to raise_error(Dude::Guide::Reject) { expect(_1.status).to eq 503 }
-    expect(gone?(pids.first)).to be true
+    expect { Process.waitpid(pids.first, Process::WNOHANG) }.to raise_error(Errno::ECHILD)
+  ensure
+    if pids.first && !zombie_or_gone?(pids.first)
+      Process.kill('KILL', -pids.first)
+    end
   end
 
   it 'ends and reaps the child when the size cannot be set, and raises again' do
@@ -131,16 +141,25 @@ RSpec.describe Dude::Guide::Live do
       end
     end
     expect { start }.to raise_error(Errno::EIO)
-    expect(gone?(pids.first)).to be true
+    expect { Process.waitpid(pids.first, Process::WNOHANG) }.to raise_error(Errno::ECHILD)
     expect(ios.first).to be_closed
+  ensure
+    if pids.first && !zombie_or_gone?(pids.first)
+      Process.kill('KILL', -pids.first)
+    end
   end
 
   it 'never runs a command stopped before its start' do
     stub_const('Dude::Guide::Live::LIMIT', 0.2)
+    timers = []
+    allow(Thread).to receive(:new).and_wrap_original do |make, &block|
+      make.call(&block).tap { timers << _1 }
+    end
     live = start
+    ours = timers.dup
     pid = live.instance_variable_get(:@pid)
     within(5) { live.stop }
-    sleep 0.4
+    within(5) { ours.each(&:join) }
     expect(File.exist?(mark)).to be false
     expect(gone?(pid)).to be true
   end

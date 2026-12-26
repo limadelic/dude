@@ -1,12 +1,18 @@
 require_relative 'consent'
 require_relative 'failed'
 require_relative 'failed_run'
+require_relative 'live'
+require_relative 'pour'
 require_relative 'reject'
 require_relative 'run'
+require_relative 'typing'
 
 module Dude
   module Guide
     class Prompt
+      include Pour
+      include Typing
+
       BUSY = "one command at a time\n"
       WAIT = 3.5
       STEP = 0.05
@@ -26,6 +32,8 @@ module Dude
 
       def run(form, size)
         words = @consent.words(*form.values_at('line', 'code'))
+        return Live.new(size) if form['line'] == Live::LINE
+
         Run.new(words, size)
       rescue Failed, SystemCallError => e
         FailedRun.new(e.message)
@@ -59,48 +67,19 @@ module Dude
       end
 
       def play(run, io, reply)
-        @ending = false
-        @run = run
-        reply.stream { |out| pour(run, io, out) }
+        begin_run(run)
+        reply.stream(headers(run)) { |out| pour(run, io, out) }
       ensure
         close(run)
       end
 
-      def pour(run, io, out)
-        return unless copy(run, io, out)
-
-        mark = end_mark(run)
-        close(run)
-        out << mark
+      def begin_run(run)
+        @ending = false
+        @run = run
+        run.stop if @stopped
       end
 
-      def close(run)
-        return unless @run.equal?(run)
-
-        @ending = true
-        run.stop
-        @run = nil
-        @gate.unlock if @gate.owned?
-      end
-
-      def end_mark(run) = "\e]777;exit=#{run.code}\a"
-
-      def copy(run, io, out)
-        while here?(run, io)
-          text = run.read or return true
-          out << text
-        end
-      end
-
-      def here?(run, io)
-        loop do
-          ready, = IO.select([run.screen, io])
-          return false if ready.include?(io) && gone?(io)
-          return true if ready.include?(run.screen)
-        end
-      end
-
-      def gone?(io) = io.read_nonblock(1024, exception: false).nil?
+      def headers(run) = run.is_a?(Live) ? { 'Run' => run.id } : {}
     end
   end
 end

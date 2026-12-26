@@ -12,7 +12,7 @@ module Dude
       }
       SIZE = 'stty rows "$1" cols "$2" <&2; shift 2; exec "$@"'
       STEP = 0.05
-      STEPS = 40
+      END_WAIT = 2
 
       attr_reader :screen
 
@@ -42,6 +42,8 @@ module Dude
       end
 
       def stop
+        return if @gone
+
         [@screen, @keys].each(&:close)
         locked { ask_end }
         wait_end
@@ -92,11 +94,8 @@ module Dude
       end
 
       def wait_end
-        STEPS.times do
-          return if locked { reap }
-
-          sleep STEP
-        end
+        limit = now + END_WAIT
+        sleep STEP until locked { reap } || now > limit
       end
 
       def kill_now
