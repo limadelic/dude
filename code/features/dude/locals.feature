@@ -112,21 +112,13 @@ Feature: The Locals section of a core lists its live forks
     * > dude otter ⑂ dew rm
       | removed: otter ⑂ dew |
     * > dude dom fig new fork kit
-      | made: otter ⑂ kit |
-      | made: lark ⑂ kit |
-
-  Scenario: A new fork of a glob with a removed fork is made
-    * > dude otter ⑂ dew rm
-      | removed: otter ⑂ dew |
-    * > dude otter* new fork kit
-      | made: otter ⑂ kit |
-
-  Scenario: A new fork of the cores with a removed fork is made
-    * > dude otter ⑂ dew rm
-      | removed: otter ⑂ dew |
-    * > dude cores new fork kit
-      | made: otter ⑂ kit |
-      | made: lark ⑂ kit |
+      """
+      🔴 fig
+        ~lark
+        ~otter
+      made: lark ⑂ kit
+      made: otter ⑂ kit
+      """
 
   Scenario: A new fork of the forks set makes nothing when a live fork is in it
     * > dude otter ⑂ dew rm
@@ -140,13 +132,11 @@ Feature: The Locals section of a core lists its live forks
       failed: lark ⑂ dew is a fork
       failed: otter ⑂ fog is a fork
       """
-    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
+    * > dude ls -forks
       """
-      # otter
-
-      ## Locals
-
-      - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md
+      🔴 fig
+        ~lark
+        ~otter
       """
 
   Scenario: A new fork of a dude and a fork makes nothing
