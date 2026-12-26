@@ -28,7 +28,7 @@ module Dude
         waiting = poll(@launches, @clock.call + LIMIT)
         gone = @launches.keys - waiting.keys
         gone.each { |name| revive(name, @launches[name]) }
-        waiting.except(*failed.keys).to_h { |name, job| [name, state(job)] }
+        waiting.to_h { |name, job| [name, state(job)] }
       end
 
       private
