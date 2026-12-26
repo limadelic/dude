@@ -158,6 +158,13 @@ describe Dude::Helpers::BareCommand do
       end
     end
 
+    it 'names the command words with no help line' do
+      missing = Dude::Commands::COMMANDS.words.select do |word|
+        Dude::SentenceHelp.line(word).nil?
+      end
+      expect(missing).to eq %w[list message]
+    end
+
     it 'refuses an unknown word only with a help line, never with nil' do
       Dude::Commands::COMMANDS.words.each do |word|
         next unless unknown_after_name(word, 'zzzzz').unknown_word?

@@ -37,7 +37,7 @@ module Dude
       def refused?
         @sentence.command == Commands::MESSAGE &&
           @sentence.filters.any? && command_word?(word) &&
-          (known? || lone_with_help?)
+          (known? || refusable?)
       end
 
       def unknown_word? = refused? && !known?
@@ -60,7 +60,7 @@ module Dude
         @sentence.words.size == 2 && command != 'global'
       end
 
-      def lone_with_help?
+      def refusable?
         lone? && !Dude::SentenceHelp.line(word).nil?
       end
 
