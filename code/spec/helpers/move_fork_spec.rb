@@ -141,6 +141,7 @@ describe Dude::Helpers::MoveCommand do
       stub(unfork).call
       stub(Dude::Dudes::Rename).new { renamer }
       stub(renamer).check
+      stub(renamer).shared_home? { false }
       stub(renamer).write
       stub(Dude::Transcript::DudeRegistry).new { fresh }
       stub(Dude::Dudes::HomeMove).new { home_move }
@@ -195,6 +196,7 @@ describe Dude::Helpers::MoveCommand do
     before do
       stub(Dude::Dudes::Rename).new { renamer }
       stub(renamer).check
+      stub(renamer).shared_home? { false }
       stub(renamer).write { calls << :rename }
       stub(Dude::Dom::Move).new { raise 'dom error: no job named crow' }
     end

@@ -188,6 +188,7 @@ describe Dude::Helpers::MoveCommand do
       before do
         stub(Dude::Dudes::Rename).new(dudes, 'ferret', registry) { renamer }
         stub(renamer).check
+        stub(renamer).shared_home? { false }
         stub(renamer).write { calls << :rename }
       end
 

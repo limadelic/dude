@@ -1,6 +1,7 @@
 require_relative '../../spec_helper'
 require 'tmpdir'
 require_relative '../../../lib/dude/dudes/aside'
+require_relative '../../../lib/dude/dudes/mv_names'
 require_relative '../../../lib/dude/helpers/switch_command'
 require_relative '../../../lib/dude/dudes/scratch'
 require_relative '../../../lib/dude/helpers/selection'
@@ -19,6 +20,8 @@ describe Dude::Dudes::Aside do
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [] }
     stub(registry).removed_rows { {} }
+    stub(rename).shared_home? { false }
+    stub(Dude::Dudes::MvNames).removed_home { nil }
   end
 
   describe '#call' do
@@ -69,6 +72,72 @@ describe Dude::Dudes::Aside do
         mock(writer).mark_was('dude2', 'dude')
         expect(sut.call).to eq('dude2')
       end
+    end
+  end
+
+  describe 'the home of a set-aside dude' do
+    let(:home) { Dir.mktmpdir }
+    let(:taken) { Object.new }
+
+    def read = File.read(File.join(home, 'CLAUDE.md'))
+
+    before do
+      stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken }
+      stub(taken).call { false }
+      stub(Dude::Dudes::Rename).new(anything, 'dude1', registry) { rename }
+      stub(rename).call
+      stub(rename).shared_home? { false }
+      stub(Dude::Dudes::Roster).new { writer }
+      stub(writer).mark_was
+      stub(registry).removed_rows { { 'dude' => { 'home' => home } } }
+      stub(Dude::Dudes::MvNames).removed_home { home }
+      File.write(File.join(home, 'CLAUDE.md'), "You are dude.\n")
+    end
+
+    it 'leaves both files as they were when the rename is refused' do
+      local = File.join(home, 'CLAUDE.local.md')
+      File.write(local, "# dude\n")
+      stub(rename).call { raise SystemExit }
+      expect { sut.call }.to raise_error(SystemExit)
+      expect(read).to eq("You are dude.\n")
+      expect(File.read(local)).to eq("# dude\n")
+    end
+
+    it 'keeps the first line when another dude shares the home' do
+      stub(rename).shared_home? { true }
+      sut.call
+      expect(read).to eq("You are dude.\n")
+    end
+
+    it 'gives the first line the new name when set aside by mv' do
+      sut.call
+      expect(read).to eq("You are dude1.\n")
+    end
+
+    it 'gives the first line the new name when set aside by dude new' do
+      described_class.new('dude', registry).call
+      expect(read).to eq("You are dude1.\n")
+    end
+
+    it 'keeps a first line that a person changed' do
+      File.write(File.join(home, 'CLAUDE.md'), "You are dude, a fan.\n")
+      sut.call
+      expect(read).to eq("You are dude, a fan.\n")
+    end
+
+    it 'gives the first line the new name when the dude has a dom' do
+      stub(registry).removed_rows do
+        { 'dude' => { 'home' => home, 'dom' => 'fig' } }
+      end
+      File.write(File.join(home, 'CLAUDE.md'), "You are dude, a solo of fig.\n")
+      sut.call
+      expect(read).to eq("You are dude1, a solo of fig.\n")
+    end
+
+    it 'does nothing and keeps the number when the row has no home' do
+      stub(Dude::Dudes::MvNames).removed_home { nil }
+      expect(sut.call).to eq('dude1')
+      expect(read).to eq("You are dude.\n")
     end
   end
 

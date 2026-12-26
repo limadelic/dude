@@ -1,6 +1,7 @@
 require_relative 'name_taken'
 require_relative 'rename'
 require_relative 'roster'
+require_relative 'mv_names'
 require_relative '../loops/agents'
 
 module Dude
@@ -72,9 +73,17 @@ module Dude
       end
 
       def call(free = Aside.free_name(@name, @registry, []))
-        Rename.new([Named.new(@name)], free, @registry).call
+        shared = move(free)
+        MvNames.new(shared ? nil : MvNames.removed_home(free), @name, free).call
         Roster.new.mark_was(free, @name)
         free
+      end
+
+      private
+
+      def move(free)
+        rename = Rename.new([Named.new(@name)], free, @registry)
+        rename.shared_home?.tap { rename.call }
       end
     end
   end

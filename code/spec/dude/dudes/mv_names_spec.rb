@@ -8,7 +8,7 @@ describe Dude::Dudes::MvNames do
 
   def read(file) = File.read(File.join(home, file))
 
-  def mv(dom = nil) = described_class.new(home, 'otter', 'wren', dom).call
+  def mv = described_class.new(home, 'otter', 'wren').call
 
   it 'gives the first line of each file the new name' do
     write('CLAUDE.md', "You are otter.\n")
@@ -50,7 +50,7 @@ describe Dude::Dudes::MvNames do
   end
 
   it 'is no error without a home' do
-    sut = described_class.new(nil, 'otter', 'wren', nil)
+    sut = described_class.new(nil, 'otter', 'wren')
     expect { sut.call }.not_to raise_error
   end
 
@@ -62,9 +62,31 @@ describe Dude::Dudes::MvNames do
     expect(read('CLAUDE.local.md')).to eq("# otter2\n")
   end
 
-  it 'gives a dude in a dom the words of its dom' do
+  it 'keeps the dom of a dude in the first line' do
     write('CLAUDE.md', "You are otter, a solo of fig.\n")
-    mv('fig')
+    mv
     expect(read('CLAUDE.md')).to eq("You are wren, a solo of fig.\n")
+  end
+
+  it 'prints a file it can not write and changes the other' do
+    path = File.join(home, 'CLAUDE.md')
+    write('CLAUDE.md', "You are otter.\n")
+    write('CLAUDE.local.md', "# otter\n")
+    File.chmod(0o444, path)
+    expect { mv }.to output("left: #{path}\n").to_stdout
+    expect(read('CLAUDE.local.md')).to eq("# wren\n")
+  ensure
+    File.chmod(0o644, path)
+  end
+
+  it 'reads and writes UTF-8 whatever the default encoding' do
+    was = Encoding.default_external
+    write('CLAUDE.md', "You are otter.\n")
+    Encoding.default_external = 'US-ASCII'
+    described_class.new(home, 'otter', 'josé').call
+    expect(File.read(File.join(home, 'CLAUDE.md'), encoding: 'UTF-8'))
+      .to eq("You are josé.\n")
+  ensure
+    Encoding.default_external = was
   end
 end

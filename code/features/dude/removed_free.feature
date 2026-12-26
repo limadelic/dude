@@ -12,6 +12,10 @@ Feature: The name of a removed dude is free, and the removed dude comes back
     * > dude ls
       | dude |
       | dude1 |
+    * > cat ~/fig/.claude/dudes/dude1/CLAUDE.md
+      """
+      You are dude1.
+      """
 
   Scenario: -rm dude brings the removed dude back as dude1
     * > dude rm dude

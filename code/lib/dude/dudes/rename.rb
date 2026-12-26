@@ -36,6 +36,10 @@ module Dude
         announce
       end
 
+      def shared_home?
+        @rows.any? { |name, row| !names.key?(name) && row['home'] == home }
+      end
+
       private
 
       def dude = @dudes.first
@@ -77,10 +81,6 @@ module Dude
         return unless home && File.exist?(home)
 
         @folder ||= HomeRename.new(home, names, shared_home?)
-      end
-
-      def shared_home?
-        @rows.any? { |name, row| !names.key?(name) && row['home'] == home }
       end
 
       def home
