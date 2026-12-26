@@ -400,6 +400,7 @@ describe Dude::Helpers::NewCommand do
       stub(registry).known_rows { {} }
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).add
+      stub(roster).drop
     end
 
     it 'adds the fork row of the dude to the roster' do
@@ -424,7 +425,9 @@ describe Dude::Helpers::NewCommand do
     it 'never adds the id of the parent' do
       stub(fork_start).call { 'o1' }
       dont_allow(roster).add('silos', 'otter ⑂ kit', row.merge('id' => 'o1'))
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
+      expect do
+        expect { sut.call }.to raise_error(SystemExit)
+      end.to output(/got no own session/).to_stderr
     end
 
     context 'when the local of the fork is not there' do
@@ -485,12 +488,36 @@ describe Dude::Helpers::NewCommand do
       stub(registry).known_rows { rows }
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).add
+      stub(roster).drop
     end
 
     it 'adds a fork row to each core and none to the fork' do
       mock(roster).add('silos', 'otter ⑂ kit', fork_row('otter'))
       mock(roster).add('silos', 'lark ⑂ kit', fork_row('lark'))
       expect { sut.call }.to raise_error(SystemExit)
+    end
+
+    it 'goes on to the next core when one fork fails' do
+      stub(Dude::Dudes::ForkStart).new(
+        'otter ⑂ kit', anything, anything, registry
+      ) do
+        raise Dude::Dudes::Claude::Failed, 'no room'
+      end
+      mock(roster).add('silos', 'lark ⑂ kit', fork_row('lark'))
+      expect { sut.call }.to raise_error(SystemExit)
+    end
+
+    it 'prints the made fork and exits 1 when one fork fails' do
+      stub(Dude::Dudes::ForkStart).new(
+        'otter ⑂ kit', anything, anything, registry
+      ) do
+        raise Dude::Dudes::Claude::Failed, 'no room'
+      end
+      expect do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output("the set\nmade: lark ⑂ kit\n").to_stdout
     end
 
     it 'exits 1 when a dude is a fork' do
