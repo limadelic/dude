@@ -46,11 +46,26 @@ Feature: Move a dude to another dom
   @roster:offfork
   Scenario: An off fork stops the move before any write
     * > dude wren mv plum
-      | dom error: no job named wren ⑂ dew |
+      | failed: wren ⑂ dew is off |
     * > dude dom fig
       """
       🔴 fig
         ~wren
+      """
+
+  @roster:switched
+  Scenario: An off dude stops the move before any write
+    * > dude wren mv elm
+      | failed: wren is off |
+    * > dude dom plum
+      """
+      🎳 plum
+        ~finch
+        gull
+        heron
+        otter
+        tern
+        wren
       """
 
   @roster:leftfork

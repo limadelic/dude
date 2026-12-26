@@ -58,10 +58,13 @@ module Dude
         return "#{claude}/jobs/#{@job}/state.json" if @job
 
         path = Dude::Job::Find.new('name', @name).call
-        raise Unknown, "dom error: no job named #{@name}" unless path
+        return path if path
+        raise Unknown, "failed: #{@name} is off" if roster.key?(@name)
 
-        path
+        raise Unknown, "dom error: no job named #{@name}"
       end
+
+      def roster = Transcript::DudeRegistry.new.tap(&:load).roster
 
       def move(id, target)
         source = source_for(id)

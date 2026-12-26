@@ -97,7 +97,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
   @roster:offfork
   Scenario: An off fork stops the mv before any rename or move
     * > dude wren mv sage dom plum
-      | dom error: no job named wren ⑂ dew |
+      | failed: wren ⑂ dew is off |
     * > dude dom fig
       """
       🔴 fig

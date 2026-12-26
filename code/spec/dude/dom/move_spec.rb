@@ -21,7 +21,10 @@ describe Dude::Dom::Move do
   let(:files) { {} }
   let(:dirs) { [] }
   let(:merges) { {} }
-  let(:registry) { Object.new }
+  let(:roster) { {} }
+  let(:registry) do
+    Object.new.tap { |r| stub(r).load; stub(r).roster { roster } }
+  end
   let(:moved_state) {
     { 'cwd' => label, 'originCwd' => label, 'linkScanPath' => linked }
   }
@@ -151,6 +154,25 @@ describe Dude::Dom::Move do
       dont_allow(File).write
       expect { sut.check }
         .to raise_error(Dude::Dom::Unknown, 'dom error: no job named nobody')
+    end
+  end
+
+  describe 'a job that is off' do
+    let(:roster) { { name => {} } }
+
+    before { files[state_path] = JSON.generate(state.merge('name' => 'other')) }
+
+    it 'raises that it is off and writes nothing' do
+      dont_allow(File).write
+      expect {
+        sut.call
+      }.to raise_error(Dude::Dom::Unknown, 'failed: rec ⑂ fandango is off')
+    end
+
+    it 'checks the job without a write' do
+      dont_allow(File).write
+      expect { sut.check }
+        .to raise_error(Dude::Dom::Unknown, 'failed: rec ⑂ fandango is off')
     end
   end
 end
