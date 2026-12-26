@@ -42,7 +42,7 @@ module Dude
         ).call.first
         abort "no dude named #{Dude::Name::DEFAULT}" unless dude
         job = Dude::Dudes::Paint.job_of(dude.id)
-        abort "failed: no session: #{dude.name}" unless job
+        abort Attempt.line(dude.name) unless job
 
         show(job, dude.id)
       end

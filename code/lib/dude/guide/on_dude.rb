@@ -4,6 +4,7 @@ require_relative '../dudes/route'
 require_relative '../dudes/start'
 require_relative '../dudes/start_folder'
 require_relative '../dudes/unpark'
+require_relative '../helpers/attempt'
 require_relative '../refusal'
 require_relative 'failed'
 require_relative 'folder_mode'
@@ -73,7 +74,7 @@ module Dude
 
       def already = raise(Failed.new("#{name} is on already\n", 0))
 
-      def no_session = raise(Failed, "failed: no session: #{name}\n")
+      def no_session = raise(Failed, "#{Helpers::Attempt.line(name)}\n")
 
       def no_folder = raise(Dudes::Claude::Failed, 'no folder')
 

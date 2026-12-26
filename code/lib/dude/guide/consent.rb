@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'color_dude'
 require_relative 'failed'
 require_relative 'live'
 require_relative 'new_dude'
@@ -12,7 +13,9 @@ module Dude
   module Guide
     class Consent
       TYPE = { 'Content-Type' => 'application/json' }
-      VERBS = { 'new' => NewDude, 'on' => OnDude, 'off' => OffDude }
+      VERBS = {
+        'new' => NewDude, 'on' => OnDude, 'off' => OffDude, 'color' => ColorDude
+      }
       GONE = "this question is over\n"
 
       def initialize(question = Question.new)
@@ -53,7 +56,11 @@ module Dude
         verb.new(words).question
       end
 
-      def verb_of(words) = VERBS.key?(words.first) ? words.first : words.last
+      def verb_of(words)
+        return words.first if VERBS.key?(words.first)
+
+        words[-2] == 'color' ? 'color' : words.last
+      end
 
       def refuse(words)
         raise Reject.new(422, Typed.refusal(words))

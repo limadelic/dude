@@ -15,8 +15,10 @@ module Dude
         found ? true : no_session(name)
       end
 
+      def self.line(name) = "failed: no session: #{name}"
+
       def self.no_session(name)
-        puts "failed: no session: #{name}"
+        puts line(name)
         false
       end
     end
