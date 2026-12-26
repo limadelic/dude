@@ -34,3 +34,10 @@ Feature: Words after a set are a message to its dudes
   Scenario: A wrong color is not a message
     * > dude otter color gren
       | Usage: |
+
+  @claude:unsent
+  Scenario: Words that do not arrive are a failure
+    * > dude heron hi there
+      """
+      failed: heron: the words did not arrive
+      """

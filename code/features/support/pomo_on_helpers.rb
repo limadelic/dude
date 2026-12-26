@@ -36,7 +36,7 @@ module PomoOnHelpers
 
   def make_false_stubs(bin)
     Dir.mkdir(bin)
-    %w[claude azor].each { |name| write_false(File.join(bin, name)) }
+    %w[claude].each { |name| write_false(File.join(bin, name)) }
   end
 
   def write_false(path)

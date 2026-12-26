@@ -7,7 +7,7 @@ require_relative 'path_scan'
 
 module Spec
   class PathGuard
-    NAMES = %w[open claude azor security xdg-open]
+    NAMES = %w[open claude security xdg-open]
     FALSE = "#!/bin/sh\necho \"refused: $0 $*\" >&2\nexit 1\n"
     PROBE = 'for n in "$@"; do printf "%s\n" "$(command -v "$n")"; done'
     ROOT = File.expand_path('../..', __dir__)

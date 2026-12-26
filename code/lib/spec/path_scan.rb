@@ -3,7 +3,7 @@ module Spec
     DIRS = %w[lib bin spec features]
     PATHS = '(?:/usr/bin|/bin|/usr/sbin|/usr/local/bin|' \
             '/opt/homebrew/bin|/\.local/bin)'
-    GUARDED = '(?:open|claude|azor|security|xdg-open)'
+    GUARDED = '(?:open|claude|security|xdg-open)'
     FULL = %r{#{PATHS}/#{GUARDED}\b}
 
     def self.hits(root)

@@ -1,11 +1,13 @@
-module AzorStub
-  def azor_stub
+module ClaudeSendStub
+  def send_stub
     <<~RUBY
       #!#{RbConfig.ruby}
       require 'json'
 
-      abort 'usage: azor NAME TEXT' unless ARGV.size == 2
-      name, text = ARGV
+      args = ARGV
+      text = args[args.index('--') + 1]
+      prompt = args[args.index('--system-prompt') + 1]
+      name = prompt[/named (\\S+) with/, 1]
       id = text[/\\Arun CronDelete with id (\\S+)\\z/, 1]
       if id
         states = Dir.glob('#{@home}/.claude/jobs/*/state.json')
@@ -22,8 +24,14 @@ module AzorStub
           puts "no answer from \#{name}"
           exit 1
         end
-        File.write('#{@bin}/azor.log', "\#{name}\\t\#{text}\\n", mode: 'a')
       end
+      ok = !File.exist?('#{@bin}/unsent')
+      input = { to: name, summary: 'words', message: text }
+      call = { type: 'tool_use', id: 'call1', name: 'SendMessage', input: input }
+      back = { type: 'tool_result', tool_use_id: 'call1' }
+      back[:content] = [{ type: 'text', text: JSON.generate(success: ok) }]
+      puts JSON.generate(type: 'assistant', message: { content: [call] })
+      puts JSON.generate(type: 'user', message: { content: [back] })
     RUBY
   end
 end

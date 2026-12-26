@@ -7,7 +7,8 @@ module ClaudeModes
     'trusts_fig' => :trust_fig,
     'broken_then_good' => :broken_claude,
     'echo' => :echo_claude,
-    'stuck' => :stuck_claude
+    'stuck' => :stuck_claude,
+    'unsent' => :unsent_claude
   }.freeze
 
   def set_claude_mode(mode)
@@ -26,6 +27,10 @@ module ClaudeModes
 
   def echo_claude
     write_bin('claude', "#!/bin/sh\necho \"$*\"\n", 0o755)
+  end
+
+  def unsent_claude
+    File.write(File.join(@bin, 'unsent'), '')
   end
 
   def stuck_claude
