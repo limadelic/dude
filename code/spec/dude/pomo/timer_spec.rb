@@ -48,6 +48,12 @@ describe Dude::Pomo::Timer do
     expect { sut.on }.to output("pomo started: 25 min (work)\n").to_stdout
   end
 
+  it 'starts a break phase and says so' do
+    break_phase = Dude::Pomo::Phase.named('break')
+    expect { sut.on(break_phase) }
+      .to output("pomo started: 5 min (break)\n").to_stdout
+  end
+
   it 'writes the status with the end of the phase' do
     expect { sut.on }.to output(/started/).to_stdout
     expect(state.read).to eq(['work', 2500, 1])

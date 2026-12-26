@@ -40,8 +40,8 @@ module Dude
 
       desc "home_file PATH", "Print a home file for the hook", hide: true
       def home_file(path) = Dude::Dudes::HomeFile.new(path).call
-      desc "pomo [on]", "Show the pomo timer; on starts it"
-      def pomo(word = nil) = Dude::Pomo::Command.new.run(word)
+      desc "pomo [PHASE]", "Start the timer: work, break, long break"
+      def pomo(*words) = Dude::Pomo::Command.new.run(words)
 
       desc "tcr FILES", "Test && commit || revert"
       def tcr(*files)

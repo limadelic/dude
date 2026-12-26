@@ -33,6 +33,23 @@ describe Dude::Pomo::Phase do
     expect(step(phase.next)).to eq(['work', 25, 1])
   end
 
+  it 'gets the work phase by its label' do
+    expect(step(described_class.named('work'))).to eq(['work', 25, 1])
+  end
+
+  it 'gets the break phase by its label' do
+    expect(step(described_class.named('break'))).to eq(['break', 5, 1])
+  end
+
+  it 'gets the long break phase by its label' do
+    expect(step(described_class.named('long break')))
+      .to eq(['long break', 15, 1])
+  end
+
+  it 'gets nil for an unknown label' do
+    expect(described_class.named('sideways')).to be_nil
+  end
+
   it 'runs one full cycle of nine phases and starts over' do
     phases = Array.new(8).each_with_object([described_class.first]) do |_, all|
       all << all.last.next

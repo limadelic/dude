@@ -1,14 +1,16 @@
-require_relative 'pomo'
+require_relative 'phase'
 require_relative 'timer'
 
 module Dude
   module Pomo
     class Command
-      def run(word)
-        return puts(Pomo.new.to_s) if word.nil?
-        return Timer.new.on if word == 'on'
+      def run(words)
+        label = words.empty? ? 'work' : words.join(' ')
+        phase = Phase.named(label)
+        return Timer.new.on(phase) if phase
 
-        abort "ERROR: pomo does not know #{word}\nUsage: dude pomo [on]"
+        abort "ERROR: pomo does not know #{label}\n" \
+          'Usage: dude pomo [work|break|long break]'
       end
     end
   end

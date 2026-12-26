@@ -17,11 +17,11 @@ module Dude
         @sleeper = sleeper
       end
 
-      def on
+      def on(phase = Phase.first)
         return puts('pomo already running') if running?
 
-        start
-        puts 'pomo started: 25 min (work)'
+        start(phase)
+        puts "pomo started: #{phase.minutes} min (#{phase.label})"
       end
 
       def chain(phase)
@@ -60,16 +60,16 @@ module Dude
         PROCESS.match?(command)
       end
 
-      def start
+      def start(phase)
         reader, writer = IO.pipe
-        Process.detach(fork { child(writer) })
+        Process.detach(fork { child(writer, phase) })
         writer.close
         reader.read
       end
 
-      def child(writer)
+      def child(writer, phase)
         detach
-        chain(take_over(writer))
+        chain(take_over(writer, phase))
       ensure
         exit!(0)
       end
@@ -79,8 +79,7 @@ module Dude
         silence
       end
 
-      def take_over(writer)
-        phase = Phase.first
+      def take_over(writer, phase)
         hold_lock
         write(phase)
         writer.close
