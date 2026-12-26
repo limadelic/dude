@@ -37,5 +37,5 @@ Feature: A name that is no dude, with a command, says so
     Examples:
       | line                 | out                           |
       | help xyz             | Usage: dude FILTERS [COMMAND] |
-      | local riley          | failed: no session            |
+      | local riley          | No local for dude: ask dude to add your row. |
       | nobody "hello there" | Usage: dude FILTERS [COMMAND] |

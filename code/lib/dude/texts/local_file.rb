@@ -5,6 +5,7 @@ require_relative '../helpers'
 require_relative '../local/block'
 require_relative '../helpers/caller_local'
 require_relative '../helpers/notes/recap_command'
+require_relative '../grammar/section_name'
 
 module Dude
   module Texts
@@ -41,11 +42,10 @@ module Dude
 
       def path
         own = Helpers::CallerLocal.new(Helpers.registry)
-        name = own.name
+        name = own.name || Grammar::SectionName.default
         abort 'failed: no session' unless name
-        abort Local::Block.missing(name) unless own.path
-
-        own.path
+        file = own.name ? own.path : Local::Resolver.path_of(name)
+        file || abort(Local::Block.missing(name))
       end
     end
   end

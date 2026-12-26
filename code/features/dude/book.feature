@@ -93,7 +93,7 @@ Feature: Part 1 of the book, one chapter after another
     * > dude on
       | on: dude |
     * > dude local
-      | failed: no session |
+      | # dude |
     * > dude eli global
       """
       """
