@@ -1,0 +1,35 @@
+require_relative '../home_rename'
+
+module Dude
+  module Dudes
+    module Moves
+      class Rename
+        class Folder
+          def initialize(home, names, shared)
+            @home = home
+            @names = names
+            @shared = shared
+          end
+
+          def homes = move ? move.homes : {}
+
+          def agents = move ? move.agents : {}
+
+          def blocked?
+            homes.values.any? { |path| File.exist?(path) }
+          end
+
+          def call = move&.call
+
+          private
+
+          def move
+            return unless @home && File.exist?(@home)
+
+            @move ||= HomeRename.new(@home, @names, @shared)
+          end
+        end
+      end
+    end
+  end
+end

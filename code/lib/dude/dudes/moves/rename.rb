@@ -1,5 +1,5 @@
-require_relative 'home_rename'
 require_relative 'rename/family'
+require_relative 'rename/folder'
 require_relative '../birth/name_taken'
 require_relative '../sleep/parked'
 require_relative '../roster'
@@ -29,13 +29,14 @@ module Dude
 
           taken = family.targets.find { |name| taken?(name) }
           failed("#{taken} is there already") if taken
-          failed("#{@new} is there already") if target_exists?
+          failed("#{@new} is there already") if folder.blocked?
         end
 
         def write
           ids = family.names.keys.to_h { |old| [old, id_of(old)] }
-          Sleep::Parked.new.rename(family.names, *folder_moves)
-          apply(ids, *folder_moves)
+          homes, agents = folder.homes, folder.agents
+          Sleep::Parked.new.rename(family.names, homes, agents)
+          apply(ids, homes, agents)
           announce
         end
 
@@ -58,7 +59,7 @@ module Dude
             SessionRename.new(ids[old], new, homes, agents).call
           end
           Roster.new.rename(family.names, homes)
-          folder&.call
+          folder.call
         end
 
         def taken?(name)
@@ -69,20 +70,8 @@ module Dude
           @live.reject { |row| row['sessionId'] == id_of(dude.name) }
         end
 
-        def target_exists?
-          folder_moves.first.values.any? { |path| File.exist?(path) }
-        end
-
-        def folder_moves
-          return [{}, {}] unless folder
-
-          [folder.homes, folder.agents]
-        end
-
         def folder
-          return unless family.home && File.exist?(family.home)
-
-          @folder ||= HomeRename.new(family.home, family.names, family.shared?)
+          @folder ||= Folder.new(family.home, family.names, family.shared?)
         end
 
         def id_of(name)
