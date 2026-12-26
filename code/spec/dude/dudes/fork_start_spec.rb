@@ -1,0 +1,67 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/dudes/fork_start'
+
+describe Dude::Dudes::ForkStart do
+  include RR::DSL
+
+  let(:sut) { described_class.new('otter ⑂ kit', folder, parent, registry) }
+  let(:folder) { '/fixture/dom/fig' }
+  let(:parent) { Object.new }
+  let(:registry) { Object.new }
+  let(:user) { '/fixture/home/otter' }
+  let(:job) { '1a2b3c4d' }
+  let(:session) { '1f23195b-1111-4222-8333-444455556666' }
+  let(:state) { "#{user}/.claude/jobs/#{job}/state.json" }
+  let(:prompt) do
+    'You are otter ⑂ kit now, a fork of otter. The open work stays with ' \
+      'otter, and so do its running tasks, minions and loops: never start ' \
+      'them again, also when a notice says that they did not finish. Say ' \
+      'your name and your job in one line, then wait for your own work.'
+  end
+  let(:skip) { [] }
+  let(:argv) do
+    [
+      '--bg', '--name', 'otter ⑂ kit',
+      '--resume', 'o1', '--fork-session', *skip, prompt
+    ]
+  end
+
+  before do
+    stub(parent).id { 'o1' }
+    stub(parent).name { 'otter' }
+    stub(Dir).home { user }
+    stub(Dude::Dudes::ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
+    stub(Dude::Dudes::JobId).launch(*argv, chdir: folder) { job }
+    stub(JSON).load_file(state) { { 'sessionId' => session } }
+  end
+
+  it 'runs claude to fork the parent session in the folder' do
+    mock(Dude::Dudes::JobId).launch(*argv, chdir: folder) { job }
+    sut.call
+  end
+
+  it 'returns the session id of the job' do
+    expect(sut.call).to eq session
+  end
+
+  context 'when the parent is skipped' do
+    let(:skip) { ['--dangerously-skip-permissions'] }
+
+    it 'adds the skip flag after the fork session' do
+      mock(Dude::Dudes::JobId).launch(*argv, chdir: folder) { job }
+      sut.call
+    end
+  end
+
+  context 'when the state file is missing' do
+    before do
+      stub(JSON).load_file(state) { raise Errno::ENOENT, state }
+      stub(Dude::Dudes::Claude).no_state(job) { "no state for job #{job}" }
+    end
+
+    it 'raises that the job has no state' do
+      expect { sut.call }
+        .to raise_error(Dude::Dudes::Start::Failed, "no state for job #{job}")
+    end
+  end
+end

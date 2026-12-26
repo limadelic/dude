@@ -1,6 +1,7 @@
+require_relative '../dudes/fork_creation'
 require_relative '../dudes/name_taken'
 require_relative '../dudes/parentage'
-require_relative '../dudes/roster'
+require_relative '../dudes/transcript_file'
 require_relative '../loops/agents'
 
 module Dude
@@ -20,15 +21,10 @@ module Dude
       def fork(dude)
         name = "#{dude.name} ⑂ #{@suffix}"
         return refuse(dude) if parentage.fork?(dude.name)
+        return no_session(dude) unless session?(dude)
         return taken(name) if taken?(name)
 
-        add(dude, name)
-      end
-
-      def add(dude, name)
-        Dude::Dudes::Roster.new.add('silos', name, row(dude))
-        puts "made: #{name}"
-        true
+        Dude::Dudes::ForkCreation.new(dude, @suffix, @registry).call
       end
 
       def taken?(name)
@@ -45,8 +41,13 @@ module Dude
         false
       end
 
-      def row(dude)
-        { 'dom' => dude.dom, 'parent' => dude.name, 'fork' => @suffix }.compact
+      def session?(dude)
+        dude.id && Dude::Dudes::TranscriptFile.new(dude.id).exist?
+      end
+
+      def no_session(dude)
+        warn "failed: no session: #{dude.name}"
+        false
       end
 
       def parentage = Dude::Dudes::Parentage.new(@registry.roster)

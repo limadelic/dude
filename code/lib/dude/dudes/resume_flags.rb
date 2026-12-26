@@ -16,11 +16,18 @@ module Dude
       end
 
       def self.settings(name, registry = default_registry)
-        home = registry.known_rows.dig(name, 'home')
-        files = existing(home)
+        home, files = home_of(name, registry)
+        files = existing(home, files)
         return [] if files.empty?
 
         ['--settings', Start.settings(home, files)]
+      end
+
+      def self.home_of(name, registry)
+        row = registry.known_rows.fetch(name, {})
+        return [row['home'], Start::FILES] unless row['parent']
+
+        [registry.known_rows.dig(row['parent'], 'home'), ['CLAUDE.md']]
       end
 
       def self.mode_of(flags)
@@ -100,10 +107,10 @@ module Dude
           Job::Find.new('resumeSessionId', session).call
       end
 
-      def self.existing(home)
+      def self.existing(home, files)
         return [] unless home
 
-        Start::FILES.select { |file| File.file?(File.join(home, file)) }
+        files.select { |file| File.file?(File.join(home, file)) }
       end
 
       def self.default_registry
