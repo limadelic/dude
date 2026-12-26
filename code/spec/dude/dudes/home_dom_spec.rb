@@ -50,6 +50,12 @@ describe Dude::Dudes::HomeDom do
     expect(read).to eq("You are wren, a solo of fig.\n")
   end
 
+  it 'keeps the first line of a shared home when another dude moves' do
+    write("You are otter, a solo of fig.\n")
+    move('wren', 'fig', 'plum')
+    expect(read).to eq("You are otter, a solo of fig.\n")
+  end
+
   it 'keeps a first line with a space after the dom' do
     write("You are otter, a solo of fig. \n")
     move('otter', 'fig', 'plum')
