@@ -10,8 +10,16 @@ describe Dude::Dudes::ForkCreation do
   let(:registry) { Object.new }
   let(:fresh_registry) { Object.new }
   let(:fork_start) { ['otter ⑂ kit', '/fixture/fig', dude, fresh_registry] }
+  let(:first_row) { { 'dom' => 'fig', 'parent' => 'otter', 'fork' => 'kit' } }
+  let(:no_dom_row) { { 'parent' => 'otter', 'fork' => 'kit' } }
   let(:fork_row) do
     { 'dom' => 'fig', 'parent' => 'otter', 'fork' => 'kit', 'id' => 'k9' }
+  end
+  let(:order) do
+    [
+      [:add, 'silos', 'otter ⑂ kit', first_row], [:registry], [:start],
+      [:add, 'silos', 'otter ⑂ kit', fork_row]
+    ]
   end
   let(:made) { "made: otter ⑂ kit\n" }
   let(:no_room) { "failed: otter ⑂ kit: no room\n" }
@@ -31,19 +39,25 @@ describe Dude::Dudes::ForkCreation do
     stub(dude).name { 'otter' }
     stub(dude).id { 'o1' }
     stub(dude).dom { dom }
-    stub(Dude::Dudes::ResumeFlags).default_registry { fresh_registry }
+    stub(Dude::Dudes::ResumeFlags).default_registry do
+      calls << [:registry]
+      fresh_registry
+    end
     stub(Dude::Dudes::FreshJobs).ids { ['job0'] }
     stub(Dude::Dudes::FreshJobs).new('otter ⑂ kit', ['job0']) { jobs }
-    stub(jobs).drop { calls << :jobs }
+    stub(jobs).drop
     stub(Dude::Dudes::StartFolder).of('otter', dom, registry) do
       '/fixture/fig'
     end
     stub(Dude::Local::Resolver).path_of(anything, known: true) { local_path }
     stub(Dude::Dudes::Roster).new { writer }
-    stub(writer).add
+    stub(writer).add { |*args| calls << [:add, *args] }
     stub(writer).drop('silos', 'otter ⑂ kit')
     stub(Dude::Dudes::ForkStart).new(*fork_start) { start }
-    stub(start).call { 'k9' }
+    stub(start).call do
+      calls << [:start]
+      'k9'
+    end
     stub(Dude::Dudes::TranscriptWait).new('k9') { waiter }
     stub(waiter).call { transcript }
     stub(Dude::Dudes::Paint).job_of('o1') { nil }
@@ -59,8 +73,14 @@ describe Dude::Dudes::ForkCreation do
       expect { sut.call }.to output(made).to_stdout
     end
 
-    it 'starts the fork with the registry read after the row is added' do
+    it 'adds the first row, reads the registry, then starts the fork' do
       mock(Dude::Dudes::ForkStart).new(*fork_start) { start }
+      expect { sut.call }.to output(made).to_stdout
+      expect(calls).to eq(order)
+    end
+
+    it 'writes the first row before the start, with no id' do
+      mock(writer).add('silos', 'otter ⑂ kit', first_row)
       expect { sut.call }.to output(made).to_stdout
     end
 
@@ -80,6 +100,11 @@ describe Dude::Dudes::ForkCreation do
 
       it 'does not sort and still makes the fork' do
         dont_allow(Dude::Dom::Sort).new
+        expect { sut.call }.to output(made).to_stdout
+      end
+
+      it 'writes the first row with no dom key' do
+        mock(writer).add('silos', 'otter ⑂ kit', no_dom_row)
         expect { sut.call }.to output(made).to_stdout
       end
     end
@@ -115,6 +140,7 @@ describe Dude::Dudes::ForkCreation do
 
       it 'drops the row and the job' do
         mock(writer).drop('silos', 'otter ⑂ kit')
+        mock(jobs).drop
         expect { sut.call }.to output(no_own).to_stderr
       end
     end
@@ -176,8 +202,9 @@ describe Dude::Dudes::ForkCreation do
         expect { exit_error }.to output(interrupted).to_stderr
       end
 
-      it 'exits 1' do
-        expect(exit_error.status).to eq(1)
+      it 'exits 1 with no output on stdout' do
+        expect { expect(exit_error.status).to eq(1) }
+          .to output(interrupted).to_stderr.and output('').to_stdout
       end
 
       it 'drops the row' do
