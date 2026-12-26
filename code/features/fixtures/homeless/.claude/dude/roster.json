@@ -1,0 +1,10 @@
+{
+  "doms": {},
+  "silos": {
+    "walter": {
+      "id": "7f1a2b64-3000-4000-8000-000000003004",
+      "type": "solo",
+      "removed": true
+    }
+  }
+}
