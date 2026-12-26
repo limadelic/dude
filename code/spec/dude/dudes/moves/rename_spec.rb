@@ -34,108 +34,92 @@ describe Dude::Dudes::Moves::Rename do
       'otter ⑂ heron' => 'wren ⑂ heron', 'otter ⑂ crow' => 'wren ⑂ crow'
     }
   end
+  let(:sessions) do
+    {
+      'o1' => 'wren', 'd1' => 'wren ⑂ dew',
+      'h1' => 'wren ⑂ heron', 'c1' => 'wren ⑂ crow'
+    }
+  end
   let(:homes) { { home => target } }
   let(:agents) { { 'otter' => 'wren' } }
   let(:folder) { Object.new }
   let(:shared) { false }
   let(:writer) { Object.new }
   let(:parked) { Object.new }
-  let(:agents_source) { Object.new }
+  let(:live_source) { Object.new }
   let(:session) { Object.new }
-  let(:calls) { [] }
+  let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
 
   before do
     stub(registry).roster { roster }
     stub(registry).removed { removed }
     stub(registry).retired { retired }
     stub(retired).known_rows { rows }
-    stub(Dude::Loops::Agents).new { agents_source }
-    stub(agents_source).rows('--all') { live }
+    stub(Dude::Loops::Agents).new { live_source }
+    stub(live_source).rows('--all') { live }
     stub(File).exist? { |path| folders.include?(path) }
     stub(Dude::Dudes::Moves::HomeRename).new(home, names, shared) { folder }
     stub(folder).homes { homes }
     stub(folder).agents { agents }
-    stub(folder).call { calls << :folder }
     stub(Dude::Dudes::Roster).new { writer }
-    stub(writer).rename(names, homes) { calls << :roster }
     stub(Dude::Dudes::Sleep::Parked).new { parked }
-    stub(parked).rename(names, homes, agents) { calls << :parked }
     stub(parked).read { {} }
     stub(session).call
-    session_for('o1', 'wren')
-    session_for('d1', 'wren ⑂ dew')
-    session_for('h1', 'wren ⑂ heron')
-    session_for('c1', 'wren ⑂ crow')
   end
 
-  def session_for(id, name)
-    stub(Dude::Dudes::Moves::SessionRename).new(id, name, homes, agents) do
-      calls << [:session, id, name]
-      session
+  def steps
+    mock(parked).rename(names, homes, agents).ordered
+    sessions.each do |id, name|
+      mock(Dude::Dudes::Moves::SessionRename)
+        .new(id, name, homes, agents) { session }.ordered
     end
   end
 
-  shared_examples 'a rename without a folder step' do
-    it 'renames the sessions and the roster and moves no folder' do
-      dont_allow(Dude::Dudes::Moves::HomeRename).new
-      sut.call
-      expect(calls).to eq(
-        [
-          :parked,
-          [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
-          [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
-          :roster
-        ]
-      )
-    end
+  def renames
+    steps
+    mock(writer).rename(names, homes).ordered
+    mock(folder).call.ordered
+  end
+
+  def bare_renames
+    dont_allow(Dude::Dudes::Moves::HomeRename).new
+    steps
+    mock(writer).rename(names, homes).ordered
+  end
+
+  def no_writes
+    dont_allow(parked).rename
+    dont_allow(writer).rename
+    dont_allow(folder).call
+    dont_allow(Dude::Dudes::Moves::SessionRename).new
   end
 
   shared_examples 'a name that is taken' do
-    it 'prints the taken name and exits 1' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("failed: #{taken} is there already\n").to_stdout
+    let(:failure) { "failed: #{taken} is there already\n" }
+
+    before { no_writes }
+
+    it('prints the taken name and exits 1') do
+      expect { sut.call }.to raise_error(quit).and output(failure).to_stdout
     end
 
-    it 'changes nothing' do
-      expect { sut.call }.to raise_error(SystemExit)
-      expect(calls).to eq([])
-    end
-
-    it 'says no dude is in a new name' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit)
-      end.not_to output(/ now\n/).to_stdout
-    end
+    it('changes nothing') { expect { sut.call }.to raise_error(quit) }
   end
 
   describe '#call' do
-    it 'renames the parked rows first, then the rest' do
-      sut.call
-      expect(calls).to eq(
-        [
-          :parked,
-          [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
-          [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
-          :roster, :folder
-        ]
-      )
+    let(:said) do
+      "otter is wren now\n" \
+      "otter ⑂ crow is wren ⑂ crow now\n" \
+      "otter ⑂ dew is wren ⑂ dew now\n" \
+      "otter ⑂ heron is wren ⑂ heron now\n"
     end
 
-    it 'renames the parked rows of the dudes and forks with homes and agents' do
-      mock(parked).rename(names, homes, agents) { calls << :parked }
-      sut.call
-    end
+    context 'when the rename is free' do
+      before { renames }
 
-    it 'says the dude is in its new name' do
-      expect { sut.call }.to output(
-        "otter is wren now\n" \
-        "otter ⑂ crow is wren ⑂ crow now\n" \
-        "otter ⑂ dew is wren ⑂ dew now\n" \
-        "otter ⑂ heron is wren ⑂ heron now\n"
-      ).to_stdout
+      it('renames parked, sessions, roster, folder') { sut.call }
+
+      it('says each new name') { expect { sut.call }.to output(said).to_stdout }
     end
 
     context 'when the set is a fork alone' do
@@ -144,18 +128,14 @@ describe Dude::Dudes::Moves::Rename do
       end
       let(:new_name) { 'otter ⑂ fog' }
       let(:names) { { 'otter ⑂ dew' => 'otter ⑂ fog' } }
+      let(:sessions) { { 'd1' => 'otter ⑂ fog' } }
       let(:homes) { {} }
       let(:agents) { {} }
       let(:shared) { true }
 
-      before { session_for('d1', 'otter ⑂ fog') }
+      before { renames }
 
-      it 'renames only that fork, with the home of its parent' do
-        sut.call
-        expect(calls).to eq(
-          [:parked, [:session, 'd1', 'otter ⑂ fog'], :roster, :folder]
-        )
-      end
+      it('renames only that fork, with the home of its parent') { sut.call }
     end
 
     context 'when a clone of an idol is renamed and the idol keeps the home' do
@@ -169,20 +149,16 @@ describe Dude::Dudes::Moves::Rename do
       let(:dudes) { [Dude::Helpers::MoveTarget.new('plum.rolo', 'r1', 'fig')] }
       let(:new_name) { 'plum.zed' }
       let(:names) { { 'plum.rolo' => 'plum.zed' } }
+      let(:sessions) { { 'r1' => 'plum.zed' } }
       let(:home) { idol }
       let(:folders) { [idol] }
       let(:homes) { {} }
       let(:agents) { {} }
       let(:shared) { true }
 
-      before { session_for('r1', 'plum.zed') }
+      before { renames }
 
-      it 'renames the clone and leaves the folder of the idol' do
-        sut.call
-        expect(calls).to eq(
-          [:parked, [:session, 'r1', 'plum.zed'], :roster, :folder]
-        )
-      end
+      it('renames the clone and leaves the folder of the idol') { sut.call }
     end
 
     context 'when a fork has a name without the mark' do
@@ -194,20 +170,16 @@ describe Dude::Dudes::Moves::Rename do
         )
       end
       let(:names) { super().merge('plum' => 'plum') }
-
-      before { session_for('p1', 'plum') }
-
-      it 'keeps its name and renames its session, then the roster' do
-        sut.call
-        expect(calls).to eq(
-          [
-            :parked,
-            [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
-            [:session, 'h1', 'wren ⑂ heron'], [:session, 'p1', 'plum'],
-            [:session, 'c1', 'wren ⑂ crow'], :roster, :folder
-          ]
-        )
+      let(:sessions) do
+        {
+          'o1' => 'wren', 'd1' => 'wren ⑂ dew', 'h1' => 'wren ⑂ heron',
+          'p1' => 'plum', 'c1' => 'wren ⑂ crow'
+        }
       end
+
+      before { renames }
+
+      it('keeps the name of the fork and renames its session') { sut.call }
     end
 
     context 'when the new name is the name of the dude' do
@@ -230,7 +202,9 @@ describe Dude::Dudes::Moves::Rename do
       let(:homes) { {} }
       let(:agents) { {} }
 
-      it_behaves_like 'a rename without a folder step'
+      before { bare_renames }
+
+      it('renames the sessions and the roster, no folder') { sut.call }
     end
 
     context 'when the home folder is not on disk' do
@@ -238,7 +212,9 @@ describe Dude::Dudes::Moves::Rename do
       let(:homes) { {} }
       let(:agents) { {} }
 
-      it_behaves_like 'a rename without a folder step'
+      before { bare_renames }
+
+      it('renames the sessions and the roster, no folder') { sut.call }
     end
 
     context 'when the set has two dudes' do
@@ -248,18 +224,16 @@ describe Dude::Dudes::Moves::Rename do
           Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
         ]
       end
-      it 'prints one name for 2 dudes and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("failed: one name for 2 dudes\n").to_stdout
+
+      let(:failure) { "failed: one name for 2 dudes\n" }
+
+      before { no_writes }
+
+      it('prints one name for 2 dudes and exits 1') do
+        expect { sut.call }.to raise_error(quit).and output(failure).to_stdout
       end
 
-      it 'changes nothing' do
-        expect { sut.call }.to raise_error(SystemExit)
-        expect(calls).to eq([])
-      end
+      it('changes nothing') { expect { sut.call }.to raise_error(quit) }
     end
 
     context 'when the roster has the new name' do
@@ -323,37 +297,28 @@ describe Dude::Dudes::Moves::Rename do
       let(:homes) { {} }
       let(:agents) { {} }
 
-      it 'renames the sessions, then the roster, then the folder' do
-        expect { sut.call }.not_to raise_error
-        expect(calls).to eq(
-          [
-            :parked,
-            [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
-            [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
-            :roster, :folder
-          ]
-        )
-      end
+      before { renames }
+
+      it('renames the sessions, then the roster, then the folder') { sut.call }
     end
 
-    it 'reads the homes and the agents before the first write' do
-      stub(folder).homes do
-        calls << :homes
-        homes
+    context 'when the homes and agents are read before the first write' do
+      before do
+        mock(folder).homes.ordered { homes }
+        mock(folder).agents.ordered { agents }
+        mock(parked).rename(names, homes, agents).ordered do
+          stub(folder).homes { homes }
+          stub(folder).agents { agents }
+        end
+        sessions.each do |id, name|
+          mock(Dude::Dudes::Moves::SessionRename)
+            .new(id, name, homes, agents) { session }.ordered
+        end
+        mock(writer).rename(names, homes).ordered
+        mock(folder).call.ordered
       end
-      stub(folder).agents do
-        calls << :agents
-        agents
-      end
-      sut.call
-      expect(calls).to eq(
-        [
-          :homes, :agents, :homes, :agents, :parked, :homes, :agents,
-          [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
-          [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
-          :roster, :folder
-        ]
-      )
+
+      it('reads them first, then renames') { sut.call }
     end
 
     context 'when a sibling dude starts with the same name' do
@@ -364,17 +329,9 @@ describe Dude::Dudes::Moves::Rename do
         super() + [{ 'name' => 'otter2', 'sessionId' => 'o2' }]
       end
 
-      it 'renames no sibling, only the dude and its forks' do
-        sut.call
-        expect(calls).to eq(
-          [
-            :parked,
-            [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
-            [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
-            :roster, :folder
-          ]
-        )
-      end
+      before { renames }
+
+      it('renames no sibling, only the dude and its forks') { sut.call }
     end
 
     context 'when two live forks have no roster row' do
@@ -382,20 +339,11 @@ describe Dude::Dudes::Moves::Rename do
         super() + [{ 'name' => 'otter ⑂ fog', 'sessionId' => 'f1' }]
       end
       let(:names) { super().merge('otter ⑂ fog' => 'wren ⑂ fog') }
+      let(:sessions) { super().merge('f1' => 'wren ⑂ fog') }
 
-      before { session_for('f1', 'wren ⑂ fog') }
+      before { renames }
 
-      it 'renames each fork with its own session id' do
-        sut.call
-        expect(calls).to eq(
-          [
-            :parked,
-            [:session, 'o1', 'wren'], [:session, 'd1', 'wren ⑂ dew'],
-            [:session, 'h1', 'wren ⑂ heron'], [:session, 'c1', 'wren ⑂ crow'],
-            [:session, 'f1', 'wren ⑂ fog'], :roster, :folder
-          ]
-        )
-      end
+      it('renames each fork with its own session id') { sut.call }
     end
   end
 end
