@@ -36,6 +36,11 @@ describe Dude::Dudes::Forks::Creation do
       sut.call
     end
 
+    it 'runs the steps in a hush' do
+      mock(Dude::Dudes::Hush).run { |&work| work.call }
+      sut.call
+    end
+
     it 'returns true' do
       expect(sut.call).to be true
     end
