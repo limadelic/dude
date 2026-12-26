@@ -53,6 +53,12 @@ RSpec.describe Dude::Guide::Parts do
     )
   end
 
+  it 'is nil when the search holds a lone surrogate, as the parse refuses it' do
+    search = '[{"chapter":"Intro","id":"a","lines":["x"],' \
+      '"name":"\ud800","number":1}]'
+    expect(call(page(search: search))).to be_nil
+  end
+
   it 'is nil when the title is missing' do
     expect(call(page.sub(%r{<title>.*?</title>}, ''))).to be_nil
   end

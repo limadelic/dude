@@ -238,6 +238,16 @@ RSpec.describe Dude::Guide::Run do
     end_run(run)
   end
 
+  it 'gives a typed ;x to the child as one argument, no shell' do
+    stub_const('Dude::Guide::Run::DUDE', [RbConfig.ruby, '-e', 'p ARGV'])
+    run = described_class.new(['global', ';x'], [24, 80])
+    out = read_until(run, /\]\r?\n/)
+    within(5) { run.code }
+    expect(out).to include '["global", ";x"]'
+  ensure
+    end_run(run)
+  end
+
   it 'stop comes back while a child writes and nobody reads' do
     script = 'loop { puts "x" * 1000 }'
     stub_const('Dude::Guide::Run::DUDE', [RbConfig.ruby, '-e', script])

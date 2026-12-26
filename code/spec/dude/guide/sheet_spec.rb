@@ -145,4 +145,26 @@ RSpec.describe Dude::Guide::Sheet do
       '<meta name="dude-live" content="">'
     )
   end
+
+  def hostile(field)
+    raw = '<img src=x onerror=alert(1)>'
+    return parts.merge(title: raw) if field == :title
+    return parts.merge(search: [{ id: 'a', name: raw }]) if field == :search
+
+    parts.merge(banner: parts[:banner].merge(field => raw))
+  end
+
+  esc = '&lt;img src=x onerror=alert(1)&gt;'
+  FIELDS = {
+    title: esc, art: esc, user: esc, name: esc, edition: esc, shell: esc,
+    search: '\u003cimg src=x onerror=alert(1)>'
+  }
+
+  FIELDS.each do |field, shown|
+    it "shows the #{field} text as plain words, never as a tag" do
+      html = fill(hostile(field))
+      expect(html).not_to include('<img src=x')
+      expect(html).to include(shown)
+    end
+  end
 end

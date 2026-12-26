@@ -29,4 +29,22 @@ RSpec.describe Dude::Guide::Pour do
   ensure
     [door, left].each { _1&.close }
   end
+
+  it 'raises nothing when a leave and a close come at once' do
+    left, right = UNIXSocket.pair
+    right.close
+    counted = Struct.new(:stops) { def stop = self.stops += 1; def code = 0 }
+    run = counted.new(0)
+    pour = Class.new { include Dude::Guide::Pour; public :leave, :close }.new
+    pour.instance_variable_set(:@run, run)
+    pour.instance_variable_set(:@gate, Mutex.new)
+    threads = [
+      Thread.new { pour.leave(run, left) },
+      Thread.new { pour.close(run) }
+    ]
+    expect { threads.each(&:join) }.not_to raise_error
+    expect(run.stops).to be_between(1, 2)
+  ensure
+    [left, right].each { _1&.close }
+  end
 end
