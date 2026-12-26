@@ -14,4 +14,13 @@ RSpec.describe 'the run home' do
     out, = Open3.capture2('sh', '-c', 'printf %s "$HOME"')
     expect(out).to eq(Dir.home)
   end
+
+  it 'takes ZDOTDIR out of the environment' do
+    helper = File.expand_path('../lib/spec/home', __dir__)
+    code = 'require ARGV[0]; Spec::Home.install; '
+    code += 'print ENV["ZDOTDIR"].inspect'
+    env = { 'ZDOTDIR' => 'made-up' }
+    out, = Open3.capture2(env, RbConfig.ruby, '-e', code, helper)
+    expect(out).to eq('nil')
+  end
 end
