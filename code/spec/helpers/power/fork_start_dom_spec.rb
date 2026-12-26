@@ -26,4 +26,17 @@ describe Dude::Helpers::Power::Pending do
   it 'starts a fork with no dom in the dom of its parent' do
     expect(sut.call).to eq([['oak ⑂ fig', 'f1', '/fixture/plum']])
   end
+
+  context 'when the parent is removed' do
+    let(:roster) do
+      {
+        'oak' => { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum', 'removed' => true },
+        'oak ⑂ fig' => { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' }
+      }
+    end
+
+    it 'starts a fork with no dom in the dom of its removed parent' do
+      expect(sut.call).to eq([['oak ⑂ fig', 'f1', '/fixture/plum']])
+    end
+  end
 end

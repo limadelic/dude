@@ -136,22 +136,6 @@ describe Dude::Helpers::Targets do
   end
 end
 
-describe Dude::Helpers::Power::RetireCommand do
-  include RR::DSL
-
-  it 'starts a kept fork with no dom in the dom of its removed parent' do
-    Dir.mktmpdir('removedretire') do |dir|
-      registry = registry_at(dir, OAK_SILOS)
-      stub(Dude::Dudes::Birth::StartFolder).of { |_, dom, _| dom }
-      retire = described_class.new([], registry)
-      launched = retire.send(
-        :launch_targets, [['oak ⑂ fig', 'f1', nil]], registry
-      )
-      expect(launched.first.last).to eq('plum')
-    end
-  end
-end
-
 describe Dude::Dom::Jobs::Repair do
   include RR::DSL
 
