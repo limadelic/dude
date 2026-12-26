@@ -361,6 +361,7 @@ describe Dude::Helpers::NewCommand do
       stub(selection).call
       stub(registry).roster { {} }
       stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
+      stub(registry).known_rows { {} }
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).add
     end
@@ -411,6 +412,7 @@ describe Dude::Helpers::NewCommand do
       stub(selection).call { puts 'the set' }
       stub(registry).roster { rows }
       stub(registry).parentage { Dude::Dudes::Parentage.new(rows) }
+      stub(registry).known_rows { rows }
       stub(Dude::Dudes::Roster).new { roster }
       stub(roster).add
     end
@@ -433,8 +435,7 @@ describe Dude::Helpers::NewCommand do
           expect(error.status).to eq(1)
         end
       end.to output(
-        "the set\nmade: otter ⑂ kit\nfailed: otter ⑂ dew is a fork\n" \
-        "made: lark ⑂ kit\n"
+        "the set\nmade: otter ⑂ kit\nmade: lark ⑂ kit\n"
       ).to_stdout
     end
   end

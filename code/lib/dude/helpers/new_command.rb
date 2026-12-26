@@ -5,6 +5,7 @@ require_relative '../dom/creation'
 require_relative '../dom/fork_creation'
 require_relative '../dom/store'
 require_relative '../dudes/creation'
+require_relative '../dudes/named'
 require_relative '../dudes/paint'
 require_relative '../dudes/parentage'
 require_relative '../dudes/roster'
@@ -71,6 +72,7 @@ module Dude
       end
 
       def new_forks
+        Dude::Dudes::Named.new(@sentence.terms, @registry).refuse
         Selection.new(@words, @registry).call
         failed = targets.reject { |dude| fork(dude) }
         exit 1 if failed.any?
@@ -92,7 +94,7 @@ module Dude
       end
 
       def refuse(dude)
-        puts "failed: #{dude.name} is a fork"
+        warn "failed: #{dude.name} is a fork"
         false
       end
 

@@ -86,19 +86,19 @@ Feature: The Locals section of a core lists its live forks
       | - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md |
       | - kit: ~/fig/.claude/silos/lark/CLAUDE.local.kit.md |
 
-  Scenario: A new fork of a core and a fork makes a row in the core only
+  Scenario: A new fork of a dude and a fork makes nothing
     * > dude ls lark lark ⑂ dew new fork kit
-      | made: lark ⑂ kit |
-      | failed: lark ⑂ dew is a fork |
+      """
+      failed: lark ⑂ dew is a fork
+      """
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.md
-      | - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md |
-      | - kit: ~/fig/.claude/silos/lark/CLAUDE.local.kit.md |
+      """
+      # lark
 
-  Scenario: A fork named by dude shows struck in the set print
-    * > dude ls lark lark ⑂ dew new fork kit
-      | ~lark ⑂ dew |
-      | made: lark ⑂ kit |
-      | failed: lark ⑂ dew is a fork |
+      ## Locals
+
+      - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md
+      """
 
   Scenario: A dude named without a fork word does not show its gone forks
     * > dude ls lark
@@ -114,3 +114,11 @@ Feature: The Locals section of a core lists its live forks
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.md
       | - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md |
       | - kit: ~/fig/.claude/silos/lark/CLAUDE.local.kit.md |
+
+  Scenario: A fork named by dude shows struck in the set print
+    * > dude ls lark lark ⑂ dew
+      """
+      🔴 fig
+        ~lark
+        ~lark ⑂ dew
+      """
