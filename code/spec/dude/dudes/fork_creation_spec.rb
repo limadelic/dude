@@ -95,6 +95,20 @@ describe Dude::Dudes::ForkCreation do
       expect { expect(sut.call).to be true }.not_to output.to_stderr
     end
 
+    context 'when the parent has a color' do
+      let(:paint) { Object.new }
+
+      before do
+        stub(Dude::Dudes::Paint).job_of('o1') { { color: 'blue' } }
+      end
+
+      it 'paints the fork in the color of the parent' do
+        mock(Dude::Dudes::Paint).new('k9', 'blue') { paint }
+        mock(paint).call
+        expect { sut.call }.to output(made).to_stdout
+      end
+    end
+
     context 'when the parent has no dom' do
       let(:dom) { nil }
 
