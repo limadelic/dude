@@ -9,6 +9,8 @@ module Dude
       end
 
       def call
+        return unless @value
+
         Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").find do |path|
           match?(path)
         end

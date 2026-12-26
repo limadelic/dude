@@ -68,4 +68,15 @@ describe Dude::Job::Find do
       expect(sut.call).to be_nil
     end
   end
+
+  context 'when the value is nil and a job has no such key' do
+    let(:key) { 'sessionId' }
+    let(:value) { nil }
+
+    before { write('a-no-session', JSON.generate('name' => 'nag')) }
+
+    it 'is nil' do
+      expect(sut.call).to be_nil
+    end
+  end
 end

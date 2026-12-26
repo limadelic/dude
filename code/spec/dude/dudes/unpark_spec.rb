@@ -401,24 +401,20 @@ describe Dude::Dudes::Unpark do
     end
   end
 
-  context 'when the saved flags are an empty list' do
+  context 'when the saved flags have the permission mode bypass' do
     let(:rows) do
-      { 'robin' => { 'id' => session, 'cwd' => cwd, 'flags' => [] } }
-    end
-    let(:claude) { '/fixture' }
-    let(:nothing) { Object.new.tap { |finder| stub(finder).call { nil } } }
-
-    before do
-      stub(Dir).home { claude }
-      stub(Dir).glob("#{claude}/.claude/projects/*/#{session}.jsonl") { [] }
-      stub(Dude::Job::Find).new('sessionId', session) { nothing }
-      stub(Dude::Job::Find).new('resumeSessionId', session) { nothing }
+      {
+        'robin' => {
+          'id' => session, 'cwd' => cwd,
+          'flags' => ['--permission-mode', 'bypassPermissions']
+        }
+      }
     end
 
-    it 'resumes with no skip flag' do
+    it 'resumes with the permission mode once' do
       mock(Open3).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        chdir: cwd
+        '--permission-mode', 'bypassPermissions', chdir: cwd
       ) { [out, err, status] }
       sut.call
     end

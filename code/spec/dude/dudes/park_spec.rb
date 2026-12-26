@@ -370,6 +370,34 @@ describe Dude::Dudes::Park do
     end
   end
 
+  context 'when the live row has no session id' do
+    let(:job) { session[0, 8] }
+    let(:live) do
+      [
+        {
+          'name' => 'robin', 'id' => job, 'cwd' => cwd,
+          'state' => 'idle', 'status' => 'idle'
+        }
+      ]
+    end
+    let(:other) { '/fixture/.claude/jobs/other/state.json' }
+    let(:flag) { '--dangerously-skip-permissions' }
+
+    before do
+      stub.proxy(Dude::Job::Find).new('sessionId', nil)
+      stub.proxy(Dude::Job::Find).new('resumeSessionId', nil)
+      stub(Dir).home { '/fixture' }
+      stub(Dir).glob('/fixture/.claude/jobs/*/state.json') { [other] }
+      stub(File).read(other) { JSON.generate('respawnFlags' => [flag]) }
+      stub(JSON).load_file(other) { { 'respawnFlags' => [flag] } }
+    end
+
+    it 'saves no flags of another job' do
+      sut.call
+      expect(parked.read.dig('robin', 'flags')).to be_nil
+    end
+  end
+
   context 'when the live session has no job' do
     let(:live) { [{ 'name' => 'robin', 'sessionId' => session, 'cwd' => cwd }] }
 
