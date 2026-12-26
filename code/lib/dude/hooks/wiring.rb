@@ -1,7 +1,12 @@
 module Dude
   class Hooks
     module Wiring
-      Hook = Struct.new(:event, :matcher, :word, :needs)
+      Hook = Struct.new(:event, :matcher, :word, :needs) do
+        def ours?(entry)
+          bin, *words = entry['command'].to_s.split
+          File.basename(bin.to_s) == 'dude' && words == word.split
+        end
+      end
       OLD_MINION = Hook.new(
         'PreToolUse', 'Bash|Edit|Write', 'minion dude', %w[Bash Edit Write]
       )
