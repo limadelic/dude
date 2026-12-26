@@ -35,8 +35,11 @@ module Dude
 
       def refused?
         @sentence.command == Commands::MESSAGE &&
-          @sentence.filters.any? && command_word?(word) && nameless?
+          @sentence.filters.any? && command_word?(word) &&
+          (known? || lone?)
       end
+
+      def unknown_word? = refused? && !known?
 
       def word = @sentence.words.first
 
@@ -44,12 +47,16 @@ module Dude
 
       private
 
-      def nameless?
+      def known?
         tail = @sentence.words.drop(1)
         return true if NO_NAME.include?(command) || tail.empty?
         return WORDS[command].call(tail) if WORDS.key?(command)
 
         fits?(tail)
+      end
+
+      def lone?
+        @sentence.words.size == 2 && command != 'global'
       end
 
       def command = Dude::Helpers::Cli.map.fetch(word, word)

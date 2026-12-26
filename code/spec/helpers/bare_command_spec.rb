@@ -107,8 +107,8 @@ describe Dude::Helpers::BareCommand do
 
   context 'when a command word is followed by free text' do
     [
-      %w[abide by the rules], %w[hooks please], %w[news please],
-      %w[recap the day], %w[tcr this], %w[global warming], %w[hello]
+      %w[abide by the rules], %w[recap the day], %w[global warming],
+      %w[hello]
     ].each do |words|
       it "sends #{words.join(' ')}" do
         expect(refused_after_name(*words)).to be false
@@ -120,6 +120,38 @@ describe Dude::Helpers::BareCommand do
     it 'refuses recap' do
       sentence = Dude::Sentence.new(%w[loops recap])
       expect(described_class.new(sentence).refused?).to be true
+    end
+  end
+
+  def unknown_after_name(*words)
+    sentence = Dude::Sentence.new(['@', 'dew', *words])
+    described_class.new(sentence)
+  end
+
+  context 'when a command word is followed by one word it does not know' do
+    [
+      %w[eli rules], %w[eli nonsense], %w[todo x], %w[bar nope],
+      %w[hooks please], %w[news please], %w[tcr this]
+    ].each do |words|
+      it "refuses #{words.join(' ')}" do
+        expect(unknown_after_name(*words).refused?).to be true
+      end
+
+      it "prints the help line for #{words.join(' ')}" do
+        expect(unknown_after_name(*words).unknown_word?).to be true
+      end
+    end
+
+    it 'keeps the takes-no-name refusal for a word it knows' do
+      expect(unknown_after_name('bar', 'brain').unknown_word?).to be false
+    end
+  end
+
+  context 'when a command word is followed by more than one word' do
+    [%w[loops please stop now], %w[donny of]].each do |words|
+      it "sends #{words.join(' ')}" do
+        expect(unknown_after_name(*words).refused?).to be false
+      end
     end
   end
 end

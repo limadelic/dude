@@ -1,5 +1,6 @@
 require_relative '../sentence'
 require_relative '../default_name'
+require_relative '../sentence_help'
 require_relative '../dom/unknown'
 require_relative '../commands'
 require_relative 'bare_command'
@@ -17,7 +18,7 @@ module Dude
       end
 
       def call
-        return abort("#{bare.word} takes no name") if bare.refused?
+        return abort(refusal) if bare.refused?
         return usage if refused?
 
         run
@@ -26,6 +27,12 @@ module Dude
       end
 
       def words = Dude::DefaultName.words(@sentence, @words)
+
+      def refusal
+        return Dude::SentenceHelp.line(bare.word) if bare.unknown_word?
+
+        "#{bare.word} takes no name"
+      end
 
       def refused?
         list_only_elsewhere? || ls_switch? || unknown? || bare.gone?
