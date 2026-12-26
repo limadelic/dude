@@ -17,3 +17,13 @@ Feature: Sort of a dom shows its order and its errors
   Scenario: Sort with no set gives the usage
     * > dude sort
       | Usage: |
+
+  @roster:figforks
+  Scenario Outline: Sort says which dom it sorted
+    * > dude <command>
+      | sorted: fig |
+
+    Examples:
+      | command      |
+      | dom fig sort |
+      | sort dom fig |
