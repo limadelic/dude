@@ -6,6 +6,7 @@ module Dude
   module Guide
     class Saved
       PATH = '~/.claude/dude/guide.json'
+      LIMIT = 6 * Download::BYTES
 
       Copy = Struct.new(:text, :etag, :at)
 
@@ -14,7 +15,7 @@ module Dude
       end
 
       def read
-        return unless File.file?(@path) && File.size(@path) <= Download::BYTES
+        return unless File.file?(@path) && File.size(@path) <= LIMIT
 
         copy(parse(File.binread(@path)))
       rescue StandardError
@@ -22,7 +23,7 @@ module Dude
       end
 
       def write(page, at = Time.now.to_i)
-        temp = "#{@path}.tmp.#{$$}"
+        temp = "#{@path}.tmp.#{$$}.#{Thread.current.object_id}"
         swap(temp, dump(page, at))
       rescue StandardError
         FileUtils.rm_f(temp)
@@ -49,6 +50,7 @@ module Dude
       def copy(data)
         return unless data.is_a?(Hash)
         return unless data['text'].is_a?(String) && data['at'].is_a?(Integer)
+        return if data['text'].bytesize > Download::BYTES
 
         Copy.new(data['text'], data['etag'], data['at'])
       end

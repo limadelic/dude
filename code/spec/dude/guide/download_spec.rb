@@ -1,6 +1,8 @@
 require 'socket'
 require 'zlib'
+require 'tmpdir'
 require 'dude/guide/download'
+require 'dude/guide/saved'
 
 RSpec.describe Dude::Guide::Download do
   let(:asked) { [] }
@@ -150,6 +152,20 @@ RSpec.describe Dude::Guide::Download do
 
   it 'returns nil on bad bytes' do
     expect(fetch(reply('200 OK', html, "\xff\xfe".b))).to be_nil
+  end
+
+  it 'returns nil on a broken CA store' do
+    allow(Net::HTTP).to receive(:new).and_raise(OpenSSL::X509::StoreError)
+    expect(described_class.new(nil, base).call).to be_nil
+  end
+
+  it 'returns nil on a saved etag with a line break' do
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, 'guide.json')
+      File.write(path, JSON.generate(text: '<p>hi</p>', etag: "a\nb", at: 1))
+      copy = Dude::Guide::Saved.new(path).read
+      expect(described_class.new(copy.etag, base).call).to be_nil
+    end
   end
 
   it 'returns nil with no connection' do

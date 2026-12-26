@@ -15,7 +15,7 @@ module Dude
       Over = Class.new(StandardError)
       FAILS = [
         Timeout::Error, Over, SocketError, SystemCallError, IOError, EOFError,
-        OpenSSL::SSL::SSLError, Zlib::Error, Net::ProtocolError,
+        OpenSSL::OpenSSLError, ArgumentError, Zlib::Error, Net::ProtocolError,
         Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError
       ]
 

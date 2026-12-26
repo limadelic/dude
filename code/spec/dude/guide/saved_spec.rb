@@ -40,10 +40,41 @@ RSpec.describe Dude::Guide::Saved do
     expect(sut.read).to be_nil
   end
 
-  it 'reads nil when the file is over 10 MB' do
+  it 'reads nil when the file is over the file limit' do
     FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, 'x' * (11 * 1024 * 1024))
+    File.write(path, 'x' * (Dude::Guide::Saved::LIMIT + 1))
     expect(sut.read).to be_nil
+  end
+
+  it 'reads back a page at the limit full of quotes' do
+    text = '"' * Dude::Guide::Download::BYTES
+    quotes = Dude::Guide::Download::Page.new(text, '"abc"')
+    sut.write(quotes, 100)
+    expect(sut.read.text).to eq quotes.text
+  end
+
+  it 'reads nil when the page text is over 10 MB' do
+    FileUtils.mkdir_p(File.dirname(path))
+    big = 'x' * (Dude::Guide::Download::BYTES + 1)
+    File.write(path, JSON.generate(text: big, etag: nil, at: 1))
+    expect(sut.read).to be_nil
+  end
+
+  it 'names the temp file apart for each thread' do
+    names = []
+    allow(File).to receive(:rename).and_wrap_original do |rename, from, to|
+      names << from
+      rename.call(from, to)
+    end
+    Thread.new { sut.write(page) }.join
+    Thread.new { sut.write(page) }.join
+    expect(names.uniq.size).to eq 2
+  end
+
+  it 'leaves no temp file behind when the rename fails' do
+    allow(File).to receive(:rename).and_raise(Errno::EACCES)
+    sut.write(page)
+    expect(Dir.children(File.dirname(path))).to eq []
   end
 
   it 'reads nil when the bytes are not UTF-8' do
