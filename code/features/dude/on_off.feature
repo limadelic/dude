@@ -149,7 +149,7 @@ Feature: On and off start and stop dudes
       """
 
   @roster:diedon
-  Scenario: A dude whose session ended shows as off
+  Scenario: A dude whose session ended stays in the list, not removed
     * > dude ls
       """
       🎳 plum
