@@ -1,7 +1,5 @@
 require_relative '../dudes/fork_creation'
-require_relative '../dudes/name_taken'
-require_relative '../dudes/parentage'
-require_relative '../dudes/transcript_file'
+require_relative '../dudes/fork_refusal'
 require_relative '../loops/agents'
 
 module Dude
@@ -19,38 +17,21 @@ module Dude
       private
 
       def fork(dude)
-        name = "#{dude.name} ⑂ #{@suffix}"
-        return refuse(dude) if parentage.fork?(dude.name)
-        return no_session(dude) unless session?(dude)
-        return taken(name) if taken?(name)
+        words = refusal(dude)
+        return failed(words) if words
 
         Dude::Dudes::ForkCreation.new(dude, @suffix, @registry).call
       end
 
-      def taken?(name)
-        Dude::Dudes::NameTaken.new(name, @registry, @live).call
+      def refusal(dude)
+        name = "#{dude.name} ⑂ #{@suffix}"
+        Dude::Dudes::ForkRefusal.new(dude, name, @registry, @live).call
       end
 
-      def taken(name)
-        warn "failed: #{name} is there already"
+      def failed(words)
+        warn "failed: #{words}"
         false
       end
-
-      def refuse(dude)
-        warn "failed: #{dude.name} is a fork"
-        false
-      end
-
-      def session?(dude)
-        dude.id && Dude::Dudes::TranscriptFile.new(dude.id).exist?
-      end
-
-      def no_session(dude)
-        warn "failed: no session: #{dude.name}"
-        false
-      end
-
-      def parentage = Dude::Dudes::Parentage.new(@registry.roster)
     end
   end
 end
