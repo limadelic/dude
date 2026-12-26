@@ -55,6 +55,12 @@ describe Dude::Pomo::Chain do
       it('rings the alert') { chain.play([[:ring, work]]) }
     end
 
+    context 'with a write' do
+      before { mock(state).write('break', 1300, 1) }
+
+      it('writes the phase and its end') { chain.play([[:write, brk]]) }
+    end
+
     context 'with a pause' do
       before { mock(state).write('paused', 1600, 1) }
 
