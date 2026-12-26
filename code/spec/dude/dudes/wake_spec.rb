@@ -1,3 +1,4 @@
+require_relative '../../../lib/dude/bin'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/wake'
 require_relative '../../../lib/dude/dudes/transcript_file'
@@ -5,9 +6,22 @@ require_relative '../../../lib/dude/dudes/transcript_file'
 describe Dude::Dudes::Wake do
   include RR::DSL
 
-  let(:sut) { described_class.new(name, session, folder, parked) }
+  let(:sut) { described_class.new(name, session, folder, parked, registry) }
   let(:name) { 'robin' }
   let(:parked) { Dude::Dudes::Parked.new('/fixture/off.json') }
+  let(:home) { '/fixture/home/robin' }
+  let(:known) { { 'robin' => { 'home' => home } } }
+  let(:registry) do
+    Object.new.tap { |roster| stub(roster).known_rows { known } }
+  end
+  let(:disk) { ["#{home}/CLAUDE.md"] }
+  let(:settings) do
+    hook = {
+      'type' => 'command',
+      'command' => "#{Dude::Bin.path} home_file #{home}/CLAUDE.md"
+    }
+    JSON.generate('hooks' => { 'SessionStart' => [{ 'hooks' => [hook] }] })
+  end
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:folder) { '/fixture/dom/fig' }
   let(:job) { '1a2b3c4d' }
@@ -44,8 +58,10 @@ describe Dude::Dudes::Wake do
       [out, status]
     end
     stub(Open3).capture2e(
-      unset, 'claude', '--bg', '--resume', session, chdir: folder
+      unset, 'claude', '--bg', '--resume', session,
+      '--settings', settings, chdir: folder
     ) { [out, status] }
+    stub(File).file? { |path| disk.include?(path) }
     stub(status).success? { ok }
   end
 
@@ -166,7 +182,7 @@ describe Dude::Dudes::Wake do
 
     it 'resumes the session in the expanded folder' do
       mock(Open3).capture2e(
-        unset, 'claude', '--bg', '--resume', session,
+        unset, 'claude', '--bg', '--resume', session, '--settings', settings,
         chdir: File.expand_path('~/plum')
       ) { [out, status] }
       sut.call
@@ -220,7 +236,8 @@ describe Dude::Dudes::Wake do
 
     it 'resumes the session in the folder' do
       mock(Open3).capture2e(
-        unset, 'claude', '--bg', '--resume', session, chdir: folder
+        unset, 'claude', '--bg', '--resume', session,
+        '--settings', settings, chdir: folder
       ) { [out, status] }
       sut.call
     end
@@ -228,6 +245,29 @@ describe Dude::Dudes::Wake do
 
   context 'when the session is not known' do
     it 'resumes the session in the folder' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session,
+        '--settings', settings, chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the roster has no home for the dude' do
+    let(:known) { {} }
+
+    it 'resumes the session with no settings' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--resume', session, chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the home has no files on disk' do
+    let(:disk) { [] }
+
+    it 'resumes the session with no settings' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--resume', session, chdir: folder
       ) { [out, status] }

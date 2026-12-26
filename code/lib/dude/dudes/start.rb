@@ -31,12 +31,14 @@ module Dude
         ]
       end
 
-      def settings
-        hooks = FILES.map { |file| hook(File.join(@home, file)) }
+      def settings = self.class.settings(@home)
+
+      def self.settings(home, files = FILES)
+        hooks = files.map { |file| hook(File.join(home, file)) }
         JSON.generate('hooks' => { 'SessionStart' => [{ 'hooks' => hooks }] })
       end
 
-      def hook(path)
+      def self.hook(path)
         command = Shellwords.join([Bin.path, 'home_file', path])
         { 'type' => 'command', 'command' => command }
       end

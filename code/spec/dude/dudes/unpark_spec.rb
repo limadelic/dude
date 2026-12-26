@@ -1,3 +1,4 @@
+require_relative '../../../lib/dude/bin'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/unpark'
 require_relative '../../../lib/dude/dudes/transcript_file'
@@ -6,8 +7,21 @@ require 'fileutils'
 describe Dude::Dudes::Unpark do
   include RR::DSL
 
-  let(:sut) { described_class.new('robin', parked) }
+  let(:sut) { described_class.new('robin', parked, nil, registry) }
   let(:parked) { Dude::Dudes::Parked.new(path) }
+  let(:home) { '/fixture/home/robin' }
+  let(:known) { {} }
+  let(:registry) do
+    Object.new.tap { |roster| stub(roster).known_rows { known } }
+  end
+  let(:disk) { ["#{home}/CLAUDE.md"] }
+  let(:settings) do
+    hook = {
+      'type' => 'command',
+      'command' => "#{Dude::Bin.path} home_file #{home}/CLAUDE.md"
+    }
+    JSON.generate('hooks' => { 'SessionStart' => [{ 'hooks' => [hook] }] })
+  end
   let(:path) { '/fixture/.claude/dude/off.json' }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:cwd) { '/fixture/dom/robin' }
@@ -37,6 +51,7 @@ describe Dude::Dudes::Unpark do
     stub(File).rename { |from, to| files[to] = files.delete(from) }
     files[path] = JSON.generate(rows)
     stub(Open3).capture2e { [out, status] }
+    stub(File).file? { |file| disk.include?(file) }
     stub(status).success? { ok }
   end
 
@@ -129,6 +144,37 @@ describe Dude::Dudes::Unpark do
         '--model', 'opus', chdir: cwd
       ) { [out, status] }
       sut.call
+    end
+  end
+
+  context 'when the roster has the home of the dude' do
+    let(:known) { { 'robin' => { 'home' => home } } }
+
+    it 'resumes with the settings of the home after the flags' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--settings', settings, chdir: cwd
+      ) { [out, status] }
+      sut.call
+    end
+
+    context 'when the saved flags have the settings' do
+      let(:rows) do
+        {
+          'robin' => {
+            'id' => session, 'cwd' => cwd,
+            'flags' => ['--settings', settings, '--model', 'opus']
+          }
+        }
+      end
+
+      it 'resumes with the settings once, unchanged' do
+        mock(Open3).capture2e(
+          unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+          '--settings', settings, '--model', 'opus', chdir: cwd
+        ) { [out, status] }
+        sut.call
+      end
     end
   end
 

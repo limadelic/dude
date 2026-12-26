@@ -2,6 +2,7 @@ require_relative 'claude'
 require_relative 'job_id'
 require_relative 'job_row'
 require_relative 'parked'
+require_relative 'resume_flags'
 require_relative 'restore'
 require_relative 'transcript_file'
 require_relative 'unpark'
@@ -10,11 +11,12 @@ require_relative '../loops/agents'
 module Dude
   module Dudes
     class Wake
-      def initialize(name, session, folder, parked = Parked.new)
+      def initialize(name, session, folder, parked = Parked.new, registry = nil)
         @name = name
         @session = session
         @folder = folder
         @parked = parked
+        @registry = registry || ResumeFlags.default_registry
       end
 
       def call
@@ -24,7 +26,7 @@ module Dude
         row = stopped
         return respawn(row) if row
 
-        Unpark.new(@name, @parked, @folder).call || resume
+        Unpark.new(@name, @parked, @folder, @registry).call || resume
       end
 
       private
@@ -62,7 +64,10 @@ module Dude
 
         folder = File.expand_path(@folder)
         check_transcript
-        JobId.launch('--bg', '--resume', @session, chdir: folder)
+        JobId.launch(
+          '--bg', '--resume', @session,
+          *ResumeFlags.settings(@name, @registry), chdir: folder
+        )
       end
 
       def check_transcript
