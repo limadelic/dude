@@ -61,6 +61,10 @@ RSpec.describe Dude::Guide::Clean do
     expect(clean('<b>bold</b> <em>x</em>')).to eq 'bold x'
   end
 
+  it 'drops a style that loads an address' do
+    expect(clean('<style>@import url(//evil.example);</style>x')).to eq 'x'
+  end
+
   it 'drops main and list but keeps their words' do
     expect(clean('<main>a</main><list>b</list>')).to eq 'ab'
   end
@@ -98,6 +102,12 @@ RSpec.describe Dude::Guide::Clean do
   it 'keeps one attribute of a doubled attribute name' do
     expect(clean('<p class="pattern" class="page">x</p>'))
       .to eq '<p class="pattern">x</p>'
+  end
+
+  it 'drops the href of a link to a taken id and keeps its text' do
+    expect(clean('<a href="#shell">x</a>', ['shell'])).to eq '<a>x</a>'
+    expect(clean('<a href="#top">go</a>', ['shell']))
+      .to eq '<a href="#top">go</a>'
   end
 
   it 'keeps the class and id of a section' do

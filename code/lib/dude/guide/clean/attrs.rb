@@ -17,10 +17,11 @@ module Dude
           'src' => :source, 'alt' => :alt
         }
 
-        def initialize(name, pairs, ids)
+        def initialize(name, pairs, ids, taken)
           @name = name
           @pairs = pairs.uniq(&:first).to_h
           @ids = ids
+          @taken = taken
         end
 
         def drop? = @name == 'img' && !source('src')
@@ -61,7 +62,12 @@ module Dude
           word if text(key) == word
         end
 
-        def link(key) = @name == 'a' && pick(key, HREF)
+        def link(key)
+          return unless @name == 'a'
+
+          value = pick(key, HREF)
+          value unless value && @taken.include?(value.delete_prefix('#'))
+        end
 
         def source(key) = @name == 'img' && pick(key, SRC)
 

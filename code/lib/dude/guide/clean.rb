@@ -25,9 +25,9 @@ module Dude
         raise Limit, 'over 2 MB' if text.bytesize > BYTES
 
         @in = StringScanner.new(clean(text))
-        @ids = Set.new(taken)
-        @out = []
-        @stack = []
+        @taken = Set.new(taken)
+        @ids = @taken.dup
+        @out, @stack = [], []
       end
 
       def html
@@ -88,7 +88,7 @@ module Dude
       def element(tag)
         return unless TAGS.include?(tag.name)
 
-        attrs = Attrs.new(tag.name, tag.pairs, @ids)
+        attrs = Attrs.new(tag.name, tag.pairs, @ids, @taken)
         return if attrs.drop?
 
         @out << "<#{tag.name}#{attrs}>"

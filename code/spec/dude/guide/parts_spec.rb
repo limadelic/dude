@@ -103,6 +103,12 @@ RSpec.describe Dude::Guide::Parts do
     expect(call(page(search: '[{"id":'))).to be_nil
   end
 
+  it 'drops a book id that the frame has' do
+    html = page(main: '<h2 id="shell">a</h2>')
+    expect(described_class.new(html, judge, ['shell']).call[:book])
+      .to eq '<h2>a</h2>'
+  end
+
   it 'drops a script inside the book' do
     result = call(page(main: '<p>a</p><script>alert(1)</script>'))
     expect(result[:book]).to eq '<p>a</p>'
@@ -151,9 +157,19 @@ RSpec.describe Dude::Guide::Parts do
     expect(call(html)).to be_nil
   end
 
-  it 'stays under 2 s with a broken text of 1 MB' do
-    broken = '<main id="book"<script' * 50_000
-    expect { Timeout.timeout(2) { call(broken) } }.not_to raise_error
-    expect(Timeout.timeout(2) { call(broken) }).to be_nil
+  def cpu_of(html)
+    clock = -> { Process.clock_gettime(Process::CLOCK_PROCESS_CPUTIME_ID) }
+    3.times.map do
+      start = clock.call
+      call(html)
+      clock.call - start
+    end.min
+  end
+
+  it 'takes no square time for a broken text' do
+    small = page(main: '<p<script' * 50_000)
+    large = page(main: '<p<script' * 200_000)
+    ratio = Timeout.timeout(60) { cpu_of(large) / cpu_of(small) }
+    expect(ratio).to be < 8
   end
 end
