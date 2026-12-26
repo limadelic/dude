@@ -20,6 +20,8 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | dew pomo on          | pomo takes no name      |
       | dew help ls          | help takes no name      |
       | dew home_file x      | home_file takes no name |
+      | dew hooks            | hooks takes no name     |
+      | dew tcr              | tcr takes no name       |
 
   Scenario Outline: Free text that starts with a command word is sent to dew, for <line>
     * > dude <line>
@@ -42,5 +44,3 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | dew home_file is closed    | home_file is closed    |
       | dew abide by the rules     | abide by the rules     |
       | dew hooks are broken       | hooks are broken       |
-      | dew hooks                  | hooks                  |
-      | dew tcr                    | tcr                    |

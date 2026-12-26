@@ -123,6 +123,32 @@ describe Dude::Helpers::SentenceCommand do
       end
     end
 
+    context 'when a lone command word comes after a name' do
+      let(:words) { %w[@ dew tcr] }
+
+      it 'sends no message to the dude' do
+        dont_allow(Dude::Dudes::Message).new
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'exits with 1' do
+        expect_abort("tcr takes no name\n") { sut.call }
+      end
+    end
+
+    context 'when a lone command word comes after a set' do
+      let(:words) { %w[loops recap] }
+
+      it 'sends no message to the dude' do
+        dont_allow(Dude::Dudes::Message).new
+        expect { sut.call }.to raise_error(SystemExit)
+      end
+
+      it 'exits with 1' do
+        expect_abort("recap takes no name\n") { sut.call }
+      end
+    end
+
     context 'when the sort of a dom is unknown' do
       let(:words) { %w[dom zoo sort] }
       let(:sort) { Object.new }

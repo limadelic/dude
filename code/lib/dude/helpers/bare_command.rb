@@ -2,20 +2,32 @@ require_relative '../sentence'
 require_relative '../commands'
 require_relative '../bar'
 require_relative '../global'
+require_relative '../hooks'
+require_relative '../command_shapes'
+require_relative 'transcript_command'
+require_relative 'background_tasks_command'
 
 module Dude
   module Helpers
     class BareCommand
-      SENT = %w[
-        abide abided ask tell reply sub unpub tcr transcript
-        background_tasks hooks recap
-      ].freeze
+      SENT = %w[ask tell reply].freeze
       SECTIONS = Local::Body::HEADINGS.keys.freeze
       WORDS = {
         'bar' => ->(tail) { tail.all? { Dude::Bar::WORDS.include?(_1) } },
         'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
-        'global' => ->(tail) { tail.size == 1 && Dude::Global.new.section?(tail) }
+        'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
+        'global' => lambda do |tail|
+          tail.size == 1 && Dude::Global.new.section?(tail)
+        end,
+        'news' => ->(tail) { CommandShapes.numbers?(tail) },
+        'hooks' => lambda do |tail|
+          tail.size == 1 && Dude::Hooks::WORDS.include?(tail[0])
+        end,
+        'transcript' => ->(tail) { subs?(TranscriptCommand, tail) },
+        'background_tasks' => ->(tail) { subs?(BackgroundTasksCommand, tail) }
       }.freeze
+
+      def self.subs?(klass, tail) = klass.all_commands.key?(tail.first)
 
       def initialize(sentence)
         @sentence = sentence

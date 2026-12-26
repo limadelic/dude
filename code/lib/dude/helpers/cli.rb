@@ -97,7 +97,7 @@ module Dude
 
       desc "news [LIMIT]", "Report on latest Claude Code releases"
       def news(*words)
-        abort Usage::TEXT unless words.size <= 1 && words.all? { |w| w.match?(/\A\d+\z/) }
+        abort Usage::TEXT unless CommandShapes.numbers?(words)
         require_relative '../news/news'
         Dude::News::News.new(limit: (words.first || 5).to_i).run
       end

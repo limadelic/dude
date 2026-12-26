@@ -55,4 +55,55 @@ describe Dude::Helpers::BareCommand do
       expect(refused('plan', 'mode')).to be false
     end
   end
+
+  def refused_after_name(*words)
+    sentence = Dude::Sentence.new(['@', 'dew', *words])
+    described_class.new(sentence).refused?
+  end
+
+  context 'when a command word stands alone after a name' do
+    [
+      'abide', 'abided', 'sub', 'unpub', 'tcr', 'transcript',
+      'background_tasks', 'hooks', 'recap'
+    ].each do |word|
+      it "refuses #{word}" do
+        expect(refused_after_name(word)).to be true
+      end
+    end
+
+    %w[ask tell reply].each do |word|
+      it "sends #{word}" do
+        expect(refused_after_name(word)).to be false
+      end
+    end
+  end
+
+  context 'when a command word takes exactly the words that follow it' do
+    [
+      %w[news 5], %w[hooks on], %w[hooks off], %w[cat riley],
+      %w[transcript scan], %w[background_tasks list]
+    ].each do |words|
+      it "refuses #{words.join(' ')}" do
+        expect(refused_after_name(*words)).to be true
+      end
+    end
+  end
+
+  context 'when a command word is followed by free text' do
+    [
+      %w[abide by the rules], %w[hooks please], %w[news please],
+      %w[recap the day], %w[tcr this], %w[global warming]
+    ].each do |words|
+      it "sends #{words.join(' ')}" do
+        expect(refused_after_name(*words)).to be false
+      end
+    end
+  end
+
+  context 'when a set is followed by a command word alone' do
+    it 'refuses recap' do
+      sentence = Dude::Sentence.new(%w[loops recap])
+      expect(described_class.new(sentence).refused?).to be true
+    end
+  end
 end

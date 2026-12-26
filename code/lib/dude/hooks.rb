@@ -6,6 +6,7 @@ require_relative 'settings_record'
 module Dude
   class Hooks
     USAGE = 'Usage: dude hooks [on|off]'.freeze
+    WORDS = %w[on off].freeze
     Hook = Struct.new(:event, :matcher, :word, :needs)
     HOOKS = [
       Hook.new(
@@ -27,7 +28,7 @@ module Dude
     end
 
     def run(words)
-      abort(USAGE) unless words.size == 1 && %w[on off].include?(words[0])
+      abort(USAGE) unless words.size == 1 && WORDS.include?(words[0])
       send(words[0])
     end
 

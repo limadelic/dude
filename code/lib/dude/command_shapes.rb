@@ -5,6 +5,10 @@ module Dude
     NUMBER = /\A\d+\z/
     JOIN = '⑂'
 
+    def self.numbers?(words)
+      words.size <= 1 && words.all? { _1.match?(NUMBER) }
+    end
+
     def initialize(commands = Commands::COMMANDS)
       @commands = commands
     end
