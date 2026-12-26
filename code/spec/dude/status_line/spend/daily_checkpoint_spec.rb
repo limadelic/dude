@@ -16,17 +16,13 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
   end
   let(:lock) { { month_spend_at_day_start: 500, days_left: 16 } }
   let(:written) { [] }
-  let(:calls) { [] }
   let(:saved) { JSON.parse(written.last) }
 
   before do
     stub(File).exist?(path) { !file.nil? }
     stub(File).read(path) { text }
-    stub(File).write(tmp, is_a(String)) do |_, data|
-      written << data
-      calls << :write
-    end
-    stub(File).rename(tmp, path) { calls << :rename }
+    stub(File).write(tmp, is_a(String)) { |_, data| written << data }
+    stub(File).rename(tmp, path)
   end
 
   describe '#read' do
@@ -41,6 +37,14 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
 
       it 'returns spent and date only' do
         expect(sut.read).to eq({ spent: 42, date: '2026-06-03' })
+      end
+    end
+
+    context 'with only spent' do
+      let(:file) { { 'spent' => 7 } }
+
+      it 'returns only the key in the file' do
+        expect(sut.read).to eq({ spent: 7 })
       end
     end
 
@@ -61,7 +65,7 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
       end
     end
 
-    context 'with locked values' do
+    context 'with lock values in the file' do
       let(:file) { locked }
       let(:wanted) do
         {
@@ -83,10 +87,17 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
       it 'writes the checkpoint' do
         expect(saved).to eq({ 'spent' => 10, 'date' => '2026-06-03' })
       end
+    end
 
-      it 'writes to tmp, then renames' do
-        expect(calls).to eq([:write, :rename])
+    context 'with no file, in order' do
+      let(:save) { sut.write(spent: 10, date: '2026-06-03') }
+
+      before do
+        mock(File).write(tmp, is_a(String)).ordered
+        mock(File).rename(tmp, path).ordered
       end
+
+      it('writes to tmp, then renames') { save }
     end
 
     context 'with a file' do
@@ -115,7 +126,7 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
       end
     end
 
-    context 'with locked values' do
+    context 'with old lock values in the file' do
       let(:file) { locked }
       let(:wanted) do
         {
@@ -136,7 +147,7 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
       end
     end
 
-    context 'with lock values' do
+    context 'with new lock values' do
       let(:wanted) do
         {
           'spent' => 75, 'date' => '2026-06-15',
