@@ -98,10 +98,11 @@ describe Dude::Uninstall::DomLinks do
     rows = gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' })
     plan = sut(made, rows, []).plan
     expect(plan.leaving).to eq []
-    expect(plan.notes).to eq [
-      "#{path('ann')} (its dudes stay)",
-      "#{path('ann  🐶')} (its dudes stay)"
-    ]
+    expect(plan.notes)
+      .to eq [
+        "#{path('ann')} (its dudes stay)",
+        "#{path('ann  🐶')} (its dudes stay)"
+      ]
     expect(here?('ann')).to be true
   end
 
@@ -141,10 +142,11 @@ describe Dude::Uninstall::DomLinks do
     made_links
     allow(Dude::Uninstall::Mover).to receive(:move).and_return(false)
     notes, failed = sut.move(sut.plan)
-    expect(notes).to eq [
-      "#{path('ann')} (cannot move)",
-      "#{path('ann  🐶')} (cannot move)"
-    ]
+    expect(notes)
+      .to eq [
+        "#{path('ann')} (cannot move)",
+        "#{path('ann  🐶')} (cannot move)"
+      ]
     expect(failed).to eq ['ann', 'ann']
   end
 
@@ -196,9 +198,10 @@ describe Dude::Uninstall::DomLinks do
     File.symlink(real, alias_path)
     link('bob', real)
     rows = { 'ann' => { 'home' => alias_path } }
-    expect(sut(made, rows, ['ann']).plan.notes).to eq [
-      "#{path('bob')} (points to a gone dude home)"
-    ]
+    expect(sut(made, rows, ['ann']).plan.notes)
+      .to eq [
+        "#{path('bob')} (points to a gone dude home)"
+      ]
   end
 
   it 'names a link to a stayed dude home' do

@@ -66,9 +66,10 @@ describe Dude::Uninstall::RosterFile do
     write('silos' => dudes, 'doms' => { 'd' => {}, 'e' => {} })
     expect(sut.stop(['a'], ['d'])).to be_nil
     expect(sut.run(['a'], ['d'])).to eq []
-    expect(stored).to eq(
-      'silos' => { 'b' => { 'x' => 1 }, 'c' => {} }, 'doms' => { 'e' => {} }
-    )
+    expect(stored)
+      .to eq(
+        'silos' => { 'b' => { 'x' => 1 }, 'c' => {} }, 'doms' => { 'e' => {} }
+      )
     expect(JSON.parse(File.read(copy))['silos'].keys).to eq %w[a b c]
   end
 

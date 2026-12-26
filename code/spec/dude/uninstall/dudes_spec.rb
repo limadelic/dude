@@ -285,7 +285,8 @@ describe Dude::Uninstall::Dudes do
     roster('ann' => { 'home' => path })
     git = double(tracked?: true)
     allow(Dude::Uninstall::GitCheck).to receive(:new).and_return(git)
-    expect(run_dudes).to include("#{path} (#{Dude::Uninstall::GitCheck::REASON})")
+    expect(run_dudes)
+      .to include("#{path} (#{Dude::Uninstall::GitCheck::REASON})")
   end
 
   it 'cuts the gone row and keeps the other top keys' do
@@ -345,10 +346,11 @@ describe Dude::Uninstall::Dudes do
     )
     File.symlink(File.join(@home, 'dudes/bob'), File.join(@dom, 'bob'))
     File.write(File.join(@home, 'dudes/bob/notes.txt'), 'mine')
-    expect(run_dudes).to include(
-      "#{File.join(@dom, 'bob')} (its dude stays)",
-      "#{File.join(@home, 'dudes/bob')} (has your own text)"
-    )
+    expect(run_dudes)
+      .to include(
+        "#{File.join(@dom, 'bob')} (its dude stays)",
+        "#{File.join(@home, 'dudes/bob')} (has your own text)"
+      )
   end
 
   it 'goes with two rows that share a missing home, with no crash' do
