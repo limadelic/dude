@@ -54,7 +54,7 @@ describe Dude::Dudes::Sleep::Revive do
     end
 
     it 'restores the keys into the new job, then forgets the row' do
-      mock(Dude::Dudes::Sleep::JobKeep).new(state_path) { keep }
+      mock(Dude::Dudes::Sleep::Run::Keep).new(state_path) { keep }
       mock(keep).restore({ 'id' => job, 'color' => 'green' })
       mock(parked).forget('robin')
       expect(sut.call).to eq({})
@@ -69,7 +69,7 @@ describe Dude::Dudes::Sleep::Revive do
     before do
       stub(Dir).home { '/fixture' }
       stub(keep).restore
-      stub(Dude::Dudes::Sleep::JobKeep).new { keep }
+      stub(Dude::Dudes::Sleep::Run::Keep).new { keep }
     end
 
     it 'restores the scratch folder into the new job, then forgets the row' do

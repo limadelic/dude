@@ -1,8 +1,8 @@
 require 'json'
 require_relative '../../job/find'
 require_relative '../claude'
-require_relative 'job_keep'
-require_relative 'job_row'
+require_relative 'run/keep'
+require_relative 'run/row'
 require_relative 'parked'
 require_relative 'scratch'
 require_relative 'seat'
@@ -49,7 +49,7 @@ module Dude
           stopped = Loops::Agents.new.rows('--all').select do |row|
             row['state'] == 'stopped'
           end
-          JobRow.find(stopped, @session, @name)
+          Run::Row.find(stopped, @session, @name)
         end
 
         def gone
@@ -90,7 +90,7 @@ module Dude
         end
 
         def keep(path, job)
-          path ? JobKeep.new(path).snapshot(job) : {}
+          path ? Run::Keep.new(path).snapshot(job) : {}
         end
 
         def check(row, job)

@@ -1,5 +1,5 @@
 require_relative '../claude'
-require_relative 'job_row'
+require_relative 'run/row'
 require_relative 'parked'
 require_relative '../../loops/agents'
 
@@ -16,12 +16,12 @@ module Dude
 
         def live
           agents.rows.find { |row| row['name'] == @name } ||
-            JobRow.find(agents.rows, @session, @name)
+            Run::Row.find(agents.rows, @session, @name)
         end
 
         def stopped
           rows = agents.rows('--all').select { |row| row['id'] }
-          JobRow.find(rows, @session, @name) || by_name(rows)
+          Run::Row.find(rows, @session, @name) || by_name(rows)
         end
 
         def parked

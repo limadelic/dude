@@ -1,6 +1,6 @@
 require_relative '../claude'
-require_relative 'job_id'
-require_relative 'job_row'
+require_relative 'run/id'
+require_relative 'run/row'
 require_relative 'parked'
 require_relative '../resume_flags'
 require_relative 'restore'
@@ -55,7 +55,7 @@ module Dude
 
           folder = File.expand_path(@folder)
           check_transcript
-          JobId.launch(
+          Run::Id.launch(
             '--bg', '--name', @name, '--resume', @session,
             *ResumeFlags.flags(@name, registry, @session), chdir: folder
           )

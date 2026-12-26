@@ -1,5 +1,5 @@
 require_relative '../claude'
-require_relative 'job_id'
+require_relative 'run/id'
 require_relative 'parked'
 require_relative '../resume_flags'
 require_relative '../birth/transcript_file'
@@ -34,7 +34,7 @@ module Dude
 
         def resume(row)
           check_transcript(row['id'])
-          JobId.launch(
+          Run::Id.launch(
             '--bg', *name(row), '--resume', row['id'],
             *flags(row),
             chdir: File.expand_path(@folder || row['cwd'])

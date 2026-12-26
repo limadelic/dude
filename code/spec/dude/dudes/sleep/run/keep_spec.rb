@@ -1,7 +1,7 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/sleep/job_keep'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/sleep/run/keep'
 
-describe Dude::Dudes::Sleep::JobKeep do
+describe Dude::Dudes::Sleep::Run::Keep do
   include RR::DSL
 
   let(:sut) { described_class.new(path) }

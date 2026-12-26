@@ -1,5 +1,5 @@
 require 'json'
-require_relative '../sleep/job_row'
+require_relative '../sleep/run/row'
 
 module Dude
   module Dudes
@@ -38,7 +38,7 @@ module Dude
         private
 
         def state
-          jobs = Sleep::JobRow.of(@rows, @name)
+          jobs = Sleep::Run::Row.of(@rows, @name)
           id = jobs.first&.dig('id') if jobs.size == 1
           id && parsed(File.read("#{Dir.home}/.claude/jobs/#{id}/state.json"))
         rescue SystemCallError

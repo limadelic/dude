@@ -1,5 +1,5 @@
 require_relative '../claude'
-require_relative 'job_row'
+require_relative 'run/row'
 require_relative '../../loops/agents'
 
 module Dude
@@ -23,7 +23,7 @@ module Dude
         private
 
         def live
-          JobRow.find(Loops::Agents.new.rows, @session, @name)
+          Run::Row.find(Loops::Agents.new.rows, @session, @name)
         end
       end
     end

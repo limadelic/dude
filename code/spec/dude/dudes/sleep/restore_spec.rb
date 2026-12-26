@@ -17,7 +17,7 @@ describe Dude::Dudes::Sleep::Restore do
 
   context 'when the state file is there' do
     before do
-      stub(Dude::Dudes::Sleep::JobKeep).new(anything) { keep }
+      stub(Dude::Dudes::Sleep::Run::Keep).new(anything) { keep }
       stub(keep).restore
     end
 

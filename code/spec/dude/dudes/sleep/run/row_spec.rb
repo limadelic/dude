@@ -1,7 +1,7 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/sleep/job_row'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/sleep/run/row'
 
-describe Dude::Dudes::Sleep::JobRow do
+describe Dude::Dudes::Sleep::Run::Row do
   let(:rows) do
     [
       { 'id' => '7f1a2b30', 'name' => 'wren', 'sessionId' => '7f1a2b30-3001' },

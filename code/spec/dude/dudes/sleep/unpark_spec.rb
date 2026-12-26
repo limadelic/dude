@@ -268,7 +268,7 @@ describe Dude::Dudes::Sleep::Unpark do
       stub(none).call
       flags = ['--name', 'robin', skip]
       stub(JSON).load_file(state) { { 'respawnFlags' => flags } }
-      stub(Dude::Dudes::Sleep::JobKeep).new(state) { keep }
+      stub(Dude::Dudes::Sleep::Run::Keep).new(state) { keep }
       stub(keep).snapshot { {} }
       stub(Dude::Dudes::Sleep::Scratch).new('1a2b3c4d') { scratch }
       stub(scratch).park

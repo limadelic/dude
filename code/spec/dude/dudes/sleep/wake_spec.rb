@@ -106,7 +106,7 @@ describe Dude::Dudes::Sleep::Wake do
     end
 
     it 'restores the keys into the live job, then forgets the row' do
-      mock(Dude::Dudes::Sleep::JobKeep)
+      mock(Dude::Dudes::Sleep::Run::Keep)
         .new('/fixture/.claude/jobs/1a2b3c4d/state.json') { keep }
       mock(keep).restore(parked_row)
       mock(parked).forget('robin')
@@ -123,7 +123,7 @@ describe Dude::Dudes::Sleep::Wake do
     before do
       stub(Dir).home { '/fixture' }
       stub(parked).read { { 'robin' => parked_row } }
-      stub(Dude::Dudes::Sleep::JobKeep).new(anything) { keep }
+      stub(Dude::Dudes::Sleep::Run::Keep).new(anything) { keep }
       stub(keep).restore
       stub(parked).forget
     end
