@@ -10,23 +10,13 @@ describe Dude::Dudes::ForkCreation do
   let(:registry) { Object.new }
   let(:fresh_registry) { Object.new }
   let(:fork_start) { ['otter ⑂ kit', '/fixture/fig', dude, fresh_registry] }
-  let(:first_row) { { 'dom' => 'fig', 'parent' => 'otter', 'fork' => 'kit' } }
-  let(:no_dom_row) { { 'parent' => 'otter', 'fork' => 'kit' } }
-  let(:fork_row) do
-    { 'dom' => 'fig', 'parent' => 'otter', 'fork' => 'kit', 'id' => 'k9' }
-  end
-  let(:order) do
-    [
-      [:add, 'silos', 'otter ⑂ kit', first_row], [:registry], [:start],
-      [:add, 'silos', 'otter ⑂ kit', fork_row]
-    ]
-  end
+  let(:order) { [[:add], [:registry], [:start], [:add, 'k9'], [:sort]] }
   let(:made) { "made: otter ⑂ kit\n" }
   let(:no_room) { "failed: otter ⑂ kit: no room\n" }
   let(:no_transcript) { "failed: otter ⑂ kit: no transcript for otter ⑂ kit\n" }
   let(:no_own) { "failed: otter ⑂ kit: otter ⑂ kit got no own session\n" }
   let(:interrupted) { "failed: interrupted\n" }
-  let(:writer) { Object.new }
+  let(:row) { Object.new }
   let(:start) { Object.new }
   let(:waiter) { Object.new }
   let(:jobs) { Object.new }
@@ -39,20 +29,20 @@ describe Dude::Dudes::ForkCreation do
     stub(dude).name { 'otter' }
     stub(dude).id { 'o1' }
     stub(dude).dom { dom }
+    stub(Dude::Dudes::ForkRow).new('otter ⑂ kit', dude, 'kit') { row }
+    stub(row).add { |*args| calls << [:add, *args] }
+    stub(row).drop { calls << [:drop] }
     stub(Dude::Dudes::ResumeFlags).default_registry do
       calls << [:registry]
       fresh_registry
     end
     stub(Dude::Dudes::FreshJobs).ids { ['job0'] }
     stub(Dude::Dudes::FreshJobs).new('otter ⑂ kit', ['job0']) { jobs }
-    stub(jobs).drop
+    stub(jobs).drop { calls << [:jobs] }
     stub(Dude::Dudes::StartFolder).of('otter', dom, registry) do
       '/fixture/fig'
     end
     stub(Dude::Local::Resolver).path_of(anything, known: true) { local_path }
-    stub(Dude::Dudes::Roster).new { writer }
-    stub(writer).add { |*args| calls << [:add, *args] }
-    stub(writer).drop('silos', 'otter ⑂ kit')
     stub(Dude::Dudes::ForkStart).new(*fork_start) { start }
     stub(start).call do
       calls << [:start]
@@ -61,7 +51,10 @@ describe Dude::Dudes::ForkCreation do
     stub(Dude::Dudes::TranscriptWait).new('k9') { waiter }
     stub(waiter).call { transcript }
     stub(Dude::Dudes::Paint).job_of('o1') { nil }
-    stub(Dude::Dom::Sort).new(dom) { sorter }
+    stub(Dude::Dom::Sort).new(dom) do
+      calls << [:sort]
+      sorter
+    end
     stub(sorter).call
     stub(Dude::Dudes::Hush).run { |&block| block.call }
     stub(Dude::Dudes::Hush).quiet
@@ -74,25 +67,13 @@ describe Dude::Dudes::ForkCreation do
     end
 
     it 'adds the first row, reads the registry, then starts the fork' do
-      mock(Dude::Dudes::ForkStart).new(*fork_start) { start }
       expect { sut.call }.to output(made).to_stdout
       expect(calls).to eq(order)
     end
 
-    it 'writes the first row with no id' do
-      mock(writer).add('silos', 'otter ⑂ kit', first_row)
-      expect { sut.call }.to output(made).to_stdout
-    end
-
-    it 'adds the row again with the id of the fork' do
-      mock(writer).add('silos', 'otter ⑂ kit', fork_row)
-      expect { sut.call }.to output(made).to_stdout
-    end
-
     it 'sorts the fork in the dom of its parent' do
-      mock(Dude::Dom::Sort).new('fig') { sorter }
-      mock(sorter).call
       expect { expect(sut.call).to be true }.not_to output.to_stderr
+      expect(calls).to include([:sort])
     end
 
     context 'when the parent has a color' do
@@ -116,11 +97,6 @@ describe Dude::Dudes::ForkCreation do
         dont_allow(Dude::Dom::Sort).new
         expect { sut.call }.to output(made).to_stdout
       end
-
-      it 'writes the first row with no dom key' do
-        mock(writer).add('silos', 'otter ⑂ kit', no_dom_row)
-        expect { sut.call }.to output(made).to_stdout
-      end
     end
 
     context 'when the start fails' do
@@ -133,9 +109,8 @@ describe Dude::Dudes::ForkCreation do
       end
 
       it 'drops the row and the job' do
-        mock(writer).drop('silos', 'otter ⑂ kit')
-        mock(jobs).drop
         expect { sut.call }.to output(no_room).to_stderr
+        expect(calls).to include([:drop], [:jobs])
       end
     end
 
@@ -143,9 +118,8 @@ describe Dude::Dudes::ForkCreation do
       let(:transcript) { false }
 
       it 'drops the row and the job' do
-        mock(writer).drop('silos', 'otter ⑂ kit')
-        mock(jobs).drop
         expect { sut.call }.to output(no_transcript).to_stderr
+        expect(calls).to include([:drop], [:jobs])
       end
     end
 
@@ -153,9 +127,8 @@ describe Dude::Dudes::ForkCreation do
       before { stub(start).call { 'o1' } }
 
       it 'drops the row and the job' do
-        mock(writer).drop('silos', 'otter ⑂ kit')
-        mock(jobs).drop
         expect { sut.call }.to output(no_own).to_stderr
+        expect(calls).to include([:drop], [:jobs])
       end
     end
 
@@ -196,9 +169,8 @@ describe Dude::Dudes::ForkCreation do
       before { stub(start).call { raise Dude::Dudes::Claude::Missing } }
 
       it 'drops the row and the job, then raises again' do
-        mock(writer).drop('silos', 'otter ⑂ kit')
-        mock(jobs).drop
         expect { sut.call }.to raise_error(Dude::Dudes::Claude::Missing)
+        expect(calls).to include([:drop], [:jobs])
       end
     end
 
@@ -222,8 +194,8 @@ describe Dude::Dudes::ForkCreation do
       end
 
       it 'drops the row' do
-        mock(writer).drop('silos', 'otter ⑂ kit')
         expect { sut.call }.to raise_error(SystemExit)
+        expect(calls).to include([:drop])
       end
     end
   end

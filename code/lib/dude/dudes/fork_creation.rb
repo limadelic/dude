@@ -1,12 +1,12 @@
 require 'fileutils'
 require 'tmpdir'
 require_relative 'claude'
+require_relative 'fork_row'
 require_relative 'fork_start'
 require_relative 'fresh_jobs'
 require_relative 'hush'
 require_relative 'paint'
 require_relative 'resume_flags'
-require_relative 'roster'
 require_relative 'start_folder'
 require_relative 'transcript_wait'
 require_relative '../dom/sort'
@@ -20,6 +20,7 @@ module Dude
         @suffix = suffix
         @registry = registry
         @name = "#{dude.name} ⑂ #{suffix}"
+        @row = ForkRow.new(@name, dude, suffix)
       end
 
       def call
@@ -37,7 +38,7 @@ module Dude
       end
 
       def make
-        Roster.new.add('silos', @name, row)
+        @row.add
         local
         registry = ResumeFlags.default_registry
         @id = ForkStart.new(@name, folder, @dude, registry).call
@@ -46,7 +47,7 @@ module Dude
 
       def finish
         fail_same if @id == @dude.id
-        Roster.new.add('silos', @name, row(@id))
+        @row.add(@id)
         raise Claude::Failed, "no transcript for #{@name}" unless wait
 
         beside
@@ -81,13 +82,6 @@ module Dude
         @made_local = path
       end
 
-      def row(id = nil)
-        {
-          'dom' => @dude.dom, 'parent' => @dude.name, 'fork' => @suffix,
-          'id' => id
-        }.compact
-      end
-
       def quit(error)
         undo
         raise error if error.is_a?(Claude::Missing)
@@ -107,7 +101,7 @@ module Dude
         Hush.each(%i[drop_row drop_local drop_jobs]) { send(_1) }
       end
 
-      def drop_row = Roster.new.drop('silos', @name)
+      def drop_row = @row.drop
 
       def drop_local
         return unless @made_local
