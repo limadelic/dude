@@ -1,5 +1,5 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/minion'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/minion'
 require 'English'
 require 'fileutils'
 require 'json'
@@ -54,7 +54,7 @@ describe Dude::Minion do
   it 'is quiet when stdin is a pipe that never sends' do
     reader, writer = IO.pipe
     out_r, out_w = IO.pipe
-    lib = File.expand_path('../../lib', __dir__)
+    lib = File.expand_path('../../../lib', __dir__)
     code = "require 'dude/minion'; Dude::Minion.new('dune.sage').run"
     cmd = [RbConfig.ruby, '-I', lib, '-e', code]
     pid = Process.spawn(*cmd, in: reader, out: out_w)
