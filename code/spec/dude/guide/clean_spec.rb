@@ -1,3 +1,4 @@
+require 'timeout'
 require 'dude/guide/clean'
 
 RSpec.describe Dude::Guide::Clean do
@@ -147,6 +148,27 @@ RSpec.describe Dude::Guide::Clean do
   it 'raises over 2 MB' do
     expect { clean('x' * (2 * 1024 * 1024 + 1)) }
       .to raise_error(Dude::Guide::Clean::Limit, 'over 2 MB')
+  end
+
+  [
+    '</a', '<a ', '<!--', '<', '<script>', '<a href="', '&', '&#'
+  ].each do |broken|
+    it "cleans a broken text of #{broken.inspect} in time" do
+      expect { Timeout.timeout(2) { clean(broken * 32_000) } }
+        .not_to raise_error
+    end
+  end
+
+  it 'keeps a close tag from taking the tag after it' do
+    expect(clean('</a <b>x')).to eq '&lt;/a x'
+  end
+
+  it 'drops a script after a broken close tag' do
+    expect(clean('</a <script>alert(1)</script>')).to eq '&lt;/a '
+  end
+
+  it 'keeps a close tag from eating the tag after a paragraph' do
+    expect(clean('<p>a</p <b>b</b>')).to eq '<p>a&lt;/p b</p>'
   end
 
   [

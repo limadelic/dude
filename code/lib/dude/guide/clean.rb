@@ -17,7 +17,7 @@ module Dude
       VOID = %w[img]
       CONTROL = /[\x00-\x08\x0b-\x1f\x7f]/
       JUNK = /<!--.*?(?:-->|\z)|<[!?][^>]*>?/m
-      CLOSING = %r{</([a-zA-Z][a-zA-Z0-9]*)[^>]*>}
+      CLOSING = %r{</([a-zA-Z][a-zA-Z0-9]*)[^<>]*>}
       RAW = %r{<(script|style|iframe|svg|math|template|noscript|textarea|
         title|object|embed|xmp|plaintext)(?=[\s/>])}ix
 
