@@ -32,18 +32,22 @@ module Dude
       def code
         raise IOError unless @pid
 
-        status = @status || Process.wait2(@pid).last
+        status = wait
         @pid = nil
         status.exitstatus || (128 + status.termsig)
       end
 
       def stop
-        pid, @pid = @pid
+        pid = take
         kill(pid) if pid
         [@screen, @keys].each(&:close)
       end
 
       private
+
+      def wait = Process.wait2(@pid).last
+
+      def take = @pid.tap { @pid = nil }
 
       def kill(pid)
         Process.detach(pid)
