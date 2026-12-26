@@ -67,10 +67,10 @@ RSpec.describe Dude::Guide::Source do
     Dude::Guide::Download::Page.new(text, etag)
   end
 
-  it 'takes a fresh good copy with no request and saved false' do
+  it 'takes a fresh good copy with no request, saved false and no line' do
     copy
     expect(Dude::Guide::Download).not_to receive(:new)
-    expect(ask).to include(book: '<p>Hello dude</p>', saved: false)
+    expect(ask).to include(book: '<p>Hello dude</p>', saved: false, line: nil)
   end
 
   it 'asks with the etag of a stale good copy' do
@@ -80,26 +80,32 @@ RSpec.describe Dude::Guide::Source do
   end
 
   it 'asks with no etag when there is no copy' do
-    download(nil)
-    expect(ask).to be_nil
+    download(:net)
+    expect(ask).to eq(
+      line: 'No net, man. The first time, the Guide needs it once.'
+    )
   end
 
   it 'asks with no etag when the copy is refused now' do
     copy(refused)
-    download(nil)
+    download(:bad)
     ask
   end
 
   it 'saves a new page that passes and says saved false' do
     download(new_page(good))
-    expect(ask).to include(saved: false)
+    expect(ask).to include(saved: false, line: nil)
     expect(saved.read.etag).to eq '"new"'
   end
 
-  it 'keeps the saved copy when a new page is refused and says saved true' do
+  it 'keeps the saved copy when a new page is refused' do
     copy(good, '"abc"', now - 601)
     download(new_page(refused), '"abc"')
-    expect(ask).to include(book: '<p>Hello dude</p>', saved: true)
+    expect(ask).to include(
+      book: '<p>Hello dude</p>', saved: true,
+      line: 'The new Guide came in all wrong, man. ' \
+        'This is the last copy you got.'
+    )
   end
 
   it 'keeps the bytes of a good copy after a refused page' do
@@ -110,33 +116,40 @@ RSpec.describe Dude::Guide::Source do
     expect(File.binread(path)).to eq before
   end
 
-  it 'is nil when a new page is refused and there is no copy' do
+  it 'says the bad book line when a new page is refused and there is no copy' do
     download(new_page(refused))
-    expect(ask).to be_nil
+    expect(ask).to eq(
+      line: 'The Guide came in all wrong, man. Try again later.'
+    )
   end
 
   it 'takes the saved copy on not changed, saved false, with a new time' do
     copy(good, '"abc"', now - 601)
     download(:not_changed, '"abc"')
-    expect(ask).to include(saved: false)
+    expect(ask).to include(saved: false, line: nil)
     expect(saved.read.at).to be_within(5).of(now)
   end
 
   it 'takes the saved copy when there is no net, however old' do
     copy(good, '"abc"', now - 10_000_000)
-    download(nil, '"abc"')
-    expect(ask).to include(book: '<p>Hello dude</p>', saved: true)
+    download(:net, '"abc"')
+    expect(ask).to include(
+      book: '<p>Hello dude</p>', saved: true,
+      line: 'No net, man. This is the last copy you got.'
+    )
   end
 
-  it 'is nil when there is no net and no copy' do
-    download(nil)
-    expect(ask).to be_nil
+  it 'says the no net line when there is no net and no copy' do
+    download(:net)
+    expect(ask).to eq(
+      line: 'No net, man. The first time, the Guide needs it once.'
+    )
   end
 
   it 'counts a copy from the future as old' do
     copy(good, '"abc"', now + 3600)
     download(:not_changed, '"abc"')
-    expect(ask).to include(saved: false)
+    expect(ask).to include(saved: false, line: nil)
   end
 
   it 'still gives the page when the copy cannot be written' do
@@ -144,7 +157,7 @@ RSpec.describe Dude::Guide::Source do
     FileUtils.mkdir_p(folder)
     File.chmod(0o555, folder)
     download(new_page(good))
-    expect(ask).to include(saved: false)
+    expect(ask).to include(saved: false, line: nil)
   ensure
     File.chmod(0o755, folder) if folder
   end

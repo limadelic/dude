@@ -84,41 +84,41 @@ RSpec.describe Dude::Guide::Download do
     expect(asked.first.join).not_to match(/^Cookie:/i)
   end
 
-  it 'returns nil on redirect to another host' do
+  it 'says bad on redirect to another host' do
     out = reply('302 Found', "Location: http://127.0.0.1:#{target.addr[1]}/x\r\n")
-    expect(fetch(out)).to be_nil
+    expect(fetch(out)).to eq :bad
     expect(IO.select([target], nil, nil, 0)).to be_nil
   end
 
-  it 'returns nil on redirect to the same host without a second request' do
+  it 'says bad on redirect to the same host without a second request' do
     out = reply('302 Found', "Location: #{base}\r\n")
-    expect(fetch(out)).to be_nil
+    expect(fetch(out)).to eq :bad
     expect(asked.size).to eq 1
   end
 
-  it 'returns nil on 404' do
-    expect(fetch(reply('404 Not Found', html, 'no'))).to be_nil
+  it 'says bad on 404' do
+    expect(fetch(reply('404 Not Found', html, 'no'))).to eq :bad
   end
 
-  it 'returns nil on 500' do
-    expect(fetch(reply('500 Internal Server Error'))).to be_nil
+  it 'says bad on 500' do
+    expect(fetch(reply('500 Internal Server Error'))).to eq :bad
   end
 
-  it 'returns nil over 10 MB without Content-Length' do
+  it 'says bad over 10 MB without Content-Length' do
     big = 'x' * (11 * 1024 * 1024)
-    expect(fetch(reply('200 OK', html, big))).to be_nil
+    expect(fetch(reply('200 OK', html, big))).to eq :bad
   end
 
-  it 'returns nil over 10 MB unpacked from gzip' do
+  it 'says bad over 10 MB unpacked from gzip' do
     big = Zlib.gzip('x' * (11 * 1024 * 1024))
-    expect(fetch(reply('200 OK', gzip, big))).to be_nil
+    expect(fetch(reply('200 OK', gzip, big))).to eq :bad
   end
 
-  it 'returns nil on a broken gzip body' do
-    expect(fetch(reply('200 OK', gzip, 'not gzip'))).to be_nil
+  it 'says bad on a broken gzip body' do
+    expect(fetch(reply('200 OK', gzip, 'not gzip'))).to eq :bad
   end
 
-  it 'returns nil on a slow drip past the time limit' do
+  it 'says net on a slow drip past the time limit' do
     thread = Thread.new do
       socket = server.accept
       read_head(socket)
@@ -127,50 +127,53 @@ RSpec.describe Dude::Guide::Download do
     rescue IOError, SystemCallError
       nil
     end
-    expect(described_class.new(nil, base, 0.3).call).to be_nil
+    expect(described_class.new(nil, base, 0.3).call).to eq :net
     thread.kill
   end
 
-  [Net::ProtocolError, Net::HTTPHeaderSyntaxError, IOError].each do |error|
-    it "returns nil on #{error}" do
+  [
+    [Net::ProtocolError, :bad], [Net::HTTPHeaderSyntaxError, :bad],
+    [IOError, :net]
+  ].each do |error, cause|
+    it "says #{cause} on #{error}" do
       allow(Net::HTTP).to receive(:new).and_raise(error)
-      expect(described_class.new(nil, base).call).to be_nil
+      expect(described_class.new(nil, base).call).to eq cause
     end
   end
 
-  it 'sends the GET once when the connection is cut' do
+  it 'says net when the connection is cut' do
     thread = serve(nil, reply('200 OK', html, 'hi'))
-    expect(described_class.new(nil, base).call).to be_nil
+    expect(described_class.new(nil, base).call).to eq :net
     expect(asked.size).to eq 1
     thread.kill
   end
 
-  it 'returns nil on the wrong type' do
+  it 'says bad on the wrong type' do
     out = reply('200 OK', "Content-Type: text/plain\r\n", 'hi')
-    expect(fetch(out)).to be_nil
+    expect(fetch(out)).to eq :bad
   end
 
-  it 'returns nil on bad bytes' do
-    expect(fetch(reply('200 OK', html, "\xff\xfe".b))).to be_nil
+  it 'says bad on bad bytes' do
+    expect(fetch(reply('200 OK', html, "\xff\xfe".b))).to eq :bad
   end
 
-  it 'returns nil on a broken CA store' do
+  it 'says net on a broken CA store' do
     allow(Net::HTTP).to receive(:new).and_raise(OpenSSL::X509::StoreError)
-    expect(described_class.new(nil, base).call).to be_nil
+    expect(described_class.new(nil, base).call).to eq :net
   end
 
-  it 'returns nil on a saved etag with a line break' do
+  it 'says bad on a saved etag with a line break' do
     Dir.mktmpdir do |dir|
       path = File.join(dir, 'guide.json')
       File.write(path, JSON.generate(text: '<p>hi</p>', etag: "a\nb", at: 1))
       copy = Dude::Guide::Saved.new(path).read
-      expect(described_class.new(copy.etag, base).call).to be_nil
+      expect(described_class.new(copy.etag, base).call).to eq :bad
     end
   end
 
-  it 'returns nil with no connection' do
+  it 'says net with no connection' do
     url = URI("http://127.0.0.1:#{closed}/matrix.html")
-    expect(described_class.new(nil, url).call).to be_nil
+    expect(described_class.new(nil, url).call).to eq :net
   end
 
   it 'is https to xvcd.org with the certificate checked' do

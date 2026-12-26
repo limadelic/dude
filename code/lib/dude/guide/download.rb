@@ -13,9 +13,12 @@ module Dude
       LIMIT = 5
       Page = Struct.new(:text, :etag)
       Over = Class.new(StandardError)
-      FAILS = [
-        Timeout::Error, Over, SocketError, SystemCallError, IOError, EOFError,
-        OpenSSL::OpenSSLError, ArgumentError, Zlib::Error, Net::ProtocolError,
+      NET = [
+        Timeout::Error, SocketError, SystemCallError, IOError, EOFError,
+        OpenSSL::OpenSSLError
+      ]
+      BAD = [
+        Over, ArgumentError, Zlib::Error, Net::ProtocolError,
         Net::HTTPBadResponse, Net::HTTPHeaderSyntaxError
       ]
 
@@ -27,8 +30,10 @@ module Dude
 
       def call
         Timeout.timeout(@limit) { fetch }
-      rescue *FAILS
-        nil
+      rescue *NET
+        :net
+      rescue *BAD
+        :bad
       end
 
       private
@@ -65,14 +70,15 @@ module Dude
         case res.code
         when '304' then :not_changed
         when '200' then page(res)
+        else :bad
         end
       end
 
       def page(res)
-        return unless res.content_type == 'text/html'
+        return :bad unless res.content_type == 'text/html'
 
         text = body(res)
-        Page.new(text, res['ETag']) if text.valid_encoding?
+        text.valid_encoding? ? Page.new(text, res['ETag']) : :bad
       end
 
       def body(res)
