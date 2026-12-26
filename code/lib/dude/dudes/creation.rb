@@ -30,6 +30,12 @@ module Dude
         attempt { make }
       end
 
+      def name = @name ||= choice.free
+
+      def folder = @dom ? @dom['path'] : Homes.start(Dir.pwd)
+
+      def taken? = choice.taken?(name)
+
       private
 
       def clear_twin
@@ -132,8 +138,6 @@ module Dude
       def dom_of_row = @dom ? { 'dom' => @dom['name'] } : {}
 
       def home = @home ||= Home.new(folder, @dom&.dig('name'), @name)
-
-      def folder = @dom ? @dom['path'] : Homes.start(Dir.pwd)
 
       def failed(text)
         puts "failed: #{text}"

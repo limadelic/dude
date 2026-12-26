@@ -41,8 +41,10 @@ module Dude
         return new_forks if fork_of_set?
         return usage unless solo? || default? || free?
 
-        dom_name ? solo_dude : free_dude
+        dude.call
       end
+
+      def dude = dom_name ? solo_dude : free_dude
 
       private
 
@@ -102,11 +104,11 @@ module Dude
 
       def free? = bare_name? && dom_name.nil?
 
-      def free_dude = Dudes::Creation.new(name, nil, @registry, color).call
+      def free_dude = Dudes::Creation.new(name, nil, @registry, color)
 
       def solo_dude
         store.open!(dom_name)
-        Dude::Dudes::Creation.new(name, dom, @registry, color).call
+        Dude::Dudes::Creation.new(name, dom, @registry, color)
       end
 
       def solo?
