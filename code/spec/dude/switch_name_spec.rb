@@ -134,4 +134,20 @@ describe Dude::SwitchName do
         .to eq(%w[@ abide on])
     end
   end
+
+  context 'when a sentence command is a dude full name' do
+    before { roster['eli'] = {} }
+
+    {
+      %w[eli color purple] => %w[@ eli color purple],
+      %w[eli mv zed] => %w[@ eli mv zed],
+      %w[eli rm] => %w[@ eli rm],
+      %w[eli on] => %w[@ eli on]
+    }.each do |args, expected|
+      it "gives #{args.join(' ')} to the dude" do
+        expect(described_class.rewrite(args, registry, commands))
+          .to eq(expected)
+      end
+    end
+  end
 end

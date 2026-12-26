@@ -3,6 +3,10 @@ Feature: Dude color paints dudes
 
   Scenario: One dude takes the color
     * > dude idol fig.finch color green
+      """
+      fig
+        fig.finch
+      """
     * > dude fig.finch color
       """
       fig

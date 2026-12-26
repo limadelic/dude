@@ -13,14 +13,16 @@ module Dude
     def taken?(group, word, rest)
       name = group.join(' ')
       return false if @at.marked?(group)
-      return @at.plain?(group) unless on_off?(word, rest) && dude?(name)
+      return @at.plain?(group) unless dude?(name)
 
-      @switches.include?(name)
+      on_off?(word, rest) && @switches.include?(name)
     end
 
     private
 
-    def dude?(name) = @registry.roster.key?(name)
+    def dude?(name)
+      @registry.roster.key?(name) || @registry.removed.include?(name)
+    end
 
     def on_off?(word, rest) = ON_OFF.include?(word) && rest.empty?
   end
