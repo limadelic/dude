@@ -1,5 +1,5 @@
 require_relative '../../grammar/sentence'
-require_relative 'retire_command'
+require_relative 'restore'
 require_relative '../usage'
 
 module Dude
@@ -18,7 +18,7 @@ module Dude
 
         def call
           refuse_everybody(@sentence.terms)
-          RetireCommand.new(@words, @registry).restore
+          Restore.new(@words, @registry).call
         end
       end
     end
