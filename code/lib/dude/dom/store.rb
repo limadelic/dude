@@ -1,4 +1,5 @@
 require_relative '../transcript/dude_registry'
+require_relative '../refusal'
 require_relative 'branch'
 
 module Dude
@@ -55,13 +56,13 @@ module Dude
       end
 
       def verify!(name)
-        abort "unknown dom: #{name}" unless known?(name)
+        raise Refusal, "unknown dom: #{name}" unless known?(name)
       end
 
       def open!(name)
         verify!(name)
         dom = load.find { |entry| entry['name'] == name }
-        abort "failed: dom #{name} is removed" if dom['removed']
+        raise Refusal, "failed: dom #{name} is removed" if dom['removed']
       end
 
       def path_of(dom)

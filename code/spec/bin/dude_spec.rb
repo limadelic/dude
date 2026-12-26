@@ -1,0 +1,18 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/helpers/cli'
+
+describe 'bin/dude' do
+  let(:bin) { File.expand_path('../../bin/dude', __dir__) }
+
+  it 'prints a refusal on stderr and exits 1' do
+    allow(Dude::Helpers::Cli).to receive(:start) do
+      raise Dude::Refusal, 'failed: set too wide'
+    end
+
+    expect do
+      expect { load bin }.to raise_error(SystemExit) do |error|
+        expect(error.status).to eq(1)
+      end
+    end.to output("failed: set too wide\n").to_stderr
+  end
+end

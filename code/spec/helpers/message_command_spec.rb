@@ -112,11 +112,7 @@ describe Dude::Helpers::MessageCommand do
       end
 
       it 'names the unknown dude on stderr and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("no dude named gecko\n").to_stderr
+        expect_refusal("no dude named gecko\n") { sut.call }
       end
     end
 

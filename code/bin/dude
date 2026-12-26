@@ -3,10 +3,11 @@ Encoding.default_external = Encoding::UTF_8
 ARGV.map! { |arg| arg.dup.force_encoding(Encoding::UTF_8) }
 require_relative '../lib/dude/helpers/cli'
 require_relative '../lib/dude/dudes/claude/missing'
+require_relative '../lib/dude/refusal'
 
 begin
   Dude::Helpers::Cli.start(ARGV)
-rescue Dude::Dudes::Claude::Missing => e
+rescue Dude::Dudes::Claude::Missing, Dude::Refusal => e
   warn e.message
   exit 1
 end

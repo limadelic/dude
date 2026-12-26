@@ -173,11 +173,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[fork oak] }
 
       it 'exits 1 naming the fork' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("no fork named oak\n").to_stderr
+        expect_refusal("no fork named oak\n") { sut.call }
       end
     end
 
@@ -444,9 +440,7 @@ describe Dude::Helpers::Selection do
 
         it 'names it as no dude, as for a name not known' do
           stub(dude_list).blocks { [] }
-          expect { sut.all_names }
-            .to output("no dude named otter\n").to_stderr
-            .and raise_error(SystemExit)
+          expect_refusal("no dude named otter\n") { sut.all_names }
         end
 
         it 'leaves the removed dude out of all names' do
@@ -460,11 +454,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[@ nope] }
 
       it 'exits 1 naming the dude' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("no dude named nope\n").to_stderr
+        expect_refusal("no dude named nope\n") { sut.call }
       end
     end
 

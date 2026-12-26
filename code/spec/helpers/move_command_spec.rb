@@ -49,9 +49,7 @@ describe Dude::Helpers::MoveCommand do
     let(:words) { %w[mv plum] }
 
     it 'needs a name and moves nothing' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit)
-      end.to output("failed: mv needs a name\n").to_stderr
+      expect_refusal("failed: mv needs a name\n") { sut.call }
       expect(calls).to eq([])
     end
   end

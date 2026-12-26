@@ -204,11 +204,8 @@ describe Dude::Dom::Store do
   describe '#open!' do
     it 'aborts with exit 1 for a removed dom' do
       dude_doms['beta']['removed'] = true
-      expect do
-        expect { sut.open!('beta') }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("failed: dom beta is removed\n").to_stderr
+      expect { sut.open!('beta') }
+        .to raise_error(Dude::Refusal, "failed: dom beta is removed")
     end
 
     it 'returns quietly for an open dom' do
@@ -218,11 +215,8 @@ describe Dude::Dom::Store do
 
   describe '#verify!' do
     it 'aborts with exit 1 for an unknown dom' do
-      expect do
-        expect { sut.verify!('nobody') }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("unknown dom: nobody\n").to_stderr
+      expect { sut.verify!('nobody') }
+        .to raise_error(Dude::Refusal, 'unknown dom: nobody')
     end
 
     it 'returns quietly for a known dom' do

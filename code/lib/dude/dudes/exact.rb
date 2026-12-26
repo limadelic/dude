@@ -1,5 +1,6 @@
 require_relative 'parentage'
 require_relative '../sentence'
+require_relative '../refusal'
 
 module Dude
   module Dudes
@@ -13,7 +14,7 @@ module Dude
       LABELS = { Sentence::NAMED => 'dude' }
 
       def self.abort_missing(type, name)
-        abort "no #{LABELS.fetch(type, type)} named #{name}"
+        raise Refusal, "no #{LABELS.fetch(type, type)} named #{name}"
       end
 
       def verify!(type, name)

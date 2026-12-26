@@ -3,6 +3,7 @@ require_relative '../dom/store'
 require_relative '../loops/agents'
 require_relative '../dudes/aside'
 require_relative '../dudes/parked'
+require_relative '../refusal'
 require_relative 'move_target'
 require_relative 'selection'
 
@@ -46,7 +47,7 @@ module Dude
         running = agents.count do |agent|
           agent['name'] == name && agent['state'] != 'stopped'
         end
-        abort "failed: more than one dude named #{name}" if running > 1
+        raise Refusal, "failed: more than one dude named #{name}" if running > 1
       end
 
       def current(name, id)

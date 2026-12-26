@@ -2,6 +2,7 @@ require_relative '../dom/store'
 require_relative '../filters'
 require_relative '../loops/agents'
 require_relative '../dudes/exact'
+require_relative '../refusal'
 require_relative '../dudes/known'
 require_relative '../dudes/list'
 require_relative '../dudes/parked'
@@ -51,7 +52,7 @@ module Dude
 
       def refuse_hidden
         gone = @selector.dudes & hidden
-        abort "no dude named #{gone.first}" if gone.any?
+        raise Refusal, "no dude named #{gone.first}" if gone.any?
       end
 
       def dude_names(every: false)
