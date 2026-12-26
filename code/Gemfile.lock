@@ -8,7 +8,7 @@ GIT
 PATH
   remote: .
   specs:
-    duder (0.2.6)
+    duder (0.2.7)
       cronex
       elint (~> 0.0.1)
       thor
