@@ -1,11 +1,11 @@
-require_relative '../spec_helper'
-require 'dude/helpers/bare_command'
-require 'dude/helpers/sentence_command'
+require_relative '../../spec_helper'
+require 'dude/helpers/entry/bare_command'
+require 'dude/helpers/entry/sentence_command'
 require 'dude/helpers/cli'
 require 'fileutils'
 require 'tmpdir'
 
-describe Dude::Helpers::BareCommand do
+describe Dude::Helpers::Entry::BareCommand do
   let(:text) do
     <<~MD
       # Rules
@@ -132,7 +132,7 @@ describe Dude::Helpers::BareCommand do
     it 'keeps the takes-no-name refusal for a word it knows' do
       words = ['@', 'dew', 'bar', 'brain']
       expect(unknown_after_name('bar', 'brain').unknown_word?).to be false
-      expect(Dude::Helpers::SentenceCommand.new(words, nil).refusal)
+      expect(Dude::Helpers::Entry::SentenceCommand.new(words, nil).refusal)
         .to eq 'bar takes no name'
     end
   end

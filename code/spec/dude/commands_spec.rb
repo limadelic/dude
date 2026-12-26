@@ -49,6 +49,6 @@ describe Dude::Commands do
   end
 
   it 'maps minion to MinionSentence' do
-    expect(table['minion']).to eq(Dude::Helpers::MinionSentence)
+    expect(table['minion']).to eq(Dude::Helpers::Entry::MinionSentence)
   end
 end

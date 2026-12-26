@@ -20,7 +20,7 @@ module Dude
         'gig' => 'helpers/notes/gig_command',
         'plan' => 'helpers/notes/plan_command',
         'cat' => 'helpers/notes/cat_command',
-        'minion' => 'helpers/minion_sentence',
+        'minion' => 'helpers/entry/minion_sentence',
         **Local::Body::HEADINGS.keys.to_h { |word| [word, SECTION] }
       },
       ['minion']

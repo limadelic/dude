@@ -1,24 +1,24 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/cli'
-require_relative '../../lib/dude/helpers/notes/cat_command'
-require_relative '../../lib/dude/helpers/sentence_command'
-require_relative '../../lib/dude/helpers/power/rm_command'
-require_relative '../../lib/dude/helpers/power/on_command'
-require_relative '../../lib/dude/helpers/power/off_command'
-require_relative '../../lib/dude/helpers/acts/sort_command'
-require_relative '../../lib/dude/helpers/notes/eli_command'
-require_relative '../../lib/dude/helpers/power/restore_command'
-require_relative '../../lib/dude/helpers/acts/color_command'
-require_relative '../../lib/dude/helpers/acts/move_command'
-require_relative '../../lib/dude/helpers/new_command'
-require_relative '../../lib/dude/helpers/views/show_command'
-require_relative '../../lib/dude/helpers/acts/message_command'
-require_relative '../../lib/dude/helpers/notes/role_command'
-require_relative '../../lib/dude/helpers/notes/gig_command'
-require_relative '../../lib/dude/helpers/notes/plan_command'
-require_relative '../../lib/dude/helpers/notes/section_command'
-require_relative '../../lib/dude/helpers/minion_sentence'
-require_relative 'usage_examples'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/cli'
+require_relative '../../../lib/dude/helpers/notes/cat_command'
+require_relative '../../../lib/dude/helpers/entry/sentence_command'
+require_relative '../../../lib/dude/helpers/power/rm_command'
+require_relative '../../../lib/dude/helpers/power/on_command'
+require_relative '../../../lib/dude/helpers/power/off_command'
+require_relative '../../../lib/dude/helpers/acts/sort_command'
+require_relative '../../../lib/dude/helpers/notes/eli_command'
+require_relative '../../../lib/dude/helpers/power/restore_command'
+require_relative '../../../lib/dude/helpers/acts/color_command'
+require_relative '../../../lib/dude/helpers/acts/move_command'
+require_relative '../../../lib/dude/helpers/new_command'
+require_relative '../../../lib/dude/helpers/views/show_command'
+require_relative '../../../lib/dude/helpers/acts/message_command'
+require_relative '../../../lib/dude/helpers/notes/role_command'
+require_relative '../../../lib/dude/helpers/notes/gig_command'
+require_relative '../../../lib/dude/helpers/notes/plan_command'
+require_relative '../../../lib/dude/helpers/notes/section_command'
+require_relative '../../../lib/dude/helpers/entry/minion_sentence'
+require_relative '../usage_examples'
 
 ROUTES = {
   'on' => Dude::Helpers::Power::OnCommand,
@@ -36,7 +36,7 @@ ROUTES = {
   'gig' => Dude::Helpers::Notes::GigCommand,
   'plan' => Dude::Helpers::Notes::PlanCommand,
   'cat' => Dude::Helpers::Notes::CatCommand,
-  'minion' => Dude::Helpers::MinionSentence,
+  'minion' => Dude::Helpers::Entry::MinionSentence,
   'riley' => Dude::Helpers::Notes::SectionCommand,
   'todo' => Dude::Helpers::Notes::SectionCommand,
   'todos' => Dude::Helpers::Notes::SectionCommand,
@@ -56,7 +56,7 @@ SAMPLES = {
   'list' => []
 }
 
-describe Dude::Helpers::SentenceCommand do
+describe Dude::Helpers::Entry::SentenceCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }

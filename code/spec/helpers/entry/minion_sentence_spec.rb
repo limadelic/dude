@@ -1,7 +1,7 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/minion_sentence'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/entry/minion_sentence'
 
-describe Dude::Helpers::MinionSentence do
+describe Dude::Helpers::Entry::MinionSentence do
   def send_minion(words)
     minion = double('minion', run: nil)
     expect(Dude::Minion).to receive(:new).with(*expected).and_return(minion)

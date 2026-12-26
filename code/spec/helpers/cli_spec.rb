@@ -86,7 +86,7 @@ describe Dude::Helpers::Cli do
 
   describe 'a word with dashes' do
     it 'gives the usage, exits 1 and sends no message' do
-      dont_allow(Dude::Helpers::SentenceCommand).new
+      dont_allow(Dude::Helpers::Entry::SentenceCommand).new
       %w[ls on dew].each do |word|
         expect do
           expect { described_class.start([word, '--help']) }.to(

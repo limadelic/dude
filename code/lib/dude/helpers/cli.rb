@@ -7,7 +7,7 @@ require_relative '../sentence_help'
 require_relative 'notes/recap_command'
 require_relative 'transcript_command'
 require_relative 'command'
-require_relative 'sentence_entry'
+require_relative 'entry/sentence_entry'
 require_relative '../helpers'
 require_relative '../bar'
 require_relative '../hooks'
@@ -23,7 +23,7 @@ require_relative '../pomo/command'
 module Dude
   module Helpers
     class Cli < Command
-      extend SentenceEntry
+      extend Entry::SentenceEntry
       extend SentenceHelp
 
       def self.exit_on_failure? = true
