@@ -15,6 +15,11 @@ Eli/FilesPerFolder:
     - lib
     - spec
     - features
+
+Eli/FewFiles:
+  Severity: info
+
+Eli/FilePrefix:
   Severity: info
 
 Eli/MethodName:
