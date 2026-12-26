@@ -12,8 +12,9 @@ Give your Claude Code sessions a name, notes that survive a compact, and a bar t
 
 ```sh
 gem install duder
-dude new     # make a dude in this folder and start him
-dude yolo    # the agent view: open his row and talk to him
+dude new        # make a dude in this folder and start him
+dude bar on     # the bar: how full he is
+dude yolo       # the agent view: open his row and talk to him
 ```
 
 `dude new` and `dude yolo` run Claude Code with no permission prompts. Use them where you can live with that.
@@ -42,7 +43,7 @@ dude ls          # see your dudes
 dude yolo        # the agent view, with no permission prompts
 dude off         # send him to sleep
 dude on          # and back
-dude help        # every command; the guide covers the ones you need
+dude help        # all the commands; the guide covers the ones you need
 ```
 
 With no name, a command is about the dude called `dude`. For another one, say the name: `dude new walter`, `dude walter off`.
