@@ -19,7 +19,7 @@ module Dude
 
       def live(form)
         run = @run
-        return run if run.is_a?(Live) && run.id == form['run']
+        return run if run&.id && run.id == form['run']
 
         raise Reject, 410
       end

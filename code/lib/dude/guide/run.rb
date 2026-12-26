@@ -12,9 +12,10 @@ module Dude
       }
       SIZE = 'stty rows "$1" cols "$2" <&2; shift 2; exec "$@"'
       STEP = 0.05
-      END_WAIT = 2
 
       attr_reader :screen
+
+      def id = nil
 
       def initialize(words, size, input = { in: File::NULL })
         @lock = Mutex.new
@@ -94,9 +95,11 @@ module Dude
       end
 
       def wait_end
-        limit = now + END_WAIT
+        limit = now + grace
         sleep STEP until locked { reap } || now > limit
       end
+
+      def grace = 2
 
       def kill_now
         return if @killed || reap

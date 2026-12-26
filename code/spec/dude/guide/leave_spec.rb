@@ -136,6 +136,7 @@ RSpec.describe Dude::Guide::Prompt do
       def stop = writer.close
       def read = nil
       def code = 0
+      def id = nil
     end.new(screen, screen_end)
     entered = Queue.new
     release = Queue.new
@@ -165,6 +166,7 @@ RSpec.describe Dude::Guide::Prompt do
     entered = Queue.new
     done = Queue.new
     run = Struct.new(:screen, :entered, :done) do
+      def id = nil
       def read = nil
       def stop = done << true
 

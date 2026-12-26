@@ -47,6 +47,8 @@ RSpec.describe 'a run and the line after it' do
     Class.new do
       attr_reader :screen
 
+      def id = nil
+
       def initialize(stopping, gate)
         @stopping = stopping
         @gate = gate

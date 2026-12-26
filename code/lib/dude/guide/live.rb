@@ -1,15 +1,17 @@
 require 'securerandom'
 require_relative '../yolo'
 require_relative 'ask'
+require_relative 'feed'
 require_relative 'reject'
 require_relative 'run'
 
 module Dude
   module Guide
     class Live < Run
+      include Feed
+
       LINE = 'dude yolo'
       ASK = Ask.starts(Yolo::SKIP)
-      WAIT = 5
       LIMIT = 1
       SETTLE = 5
       HOLD = 'kill -STOP $$; exec "$@"'
@@ -27,12 +29,6 @@ module Dude
       def environment
         TERMINAL.merge('DUDE_GUIDE' => nil, 'KEYCHAIN_UNLOCKED' => 'true')
       end
-
-      def type(text)
-        push(text.b, now + WAIT)
-      end
-
-      def resize(size) = locked { running { set(size) } }
 
       private
 
@@ -79,39 +75,6 @@ module Dude
 
         @started = true
         Process.kill('CONT', @pid)
-      end
-
-      def running
-        raise Reject, 410 if reap
-
-        yield
-      rescue IOError, SystemCallError
-        raise Reject, 410
-      end
-
-      def push(bytes, limit)
-        bytes = put(bytes, limit) until bytes.empty?
-      end
-
-      def put(bytes, limit)
-        count = locked { write(bytes) }
-        return bytes.byteslice(count..) if count.is_a?(Integer)
-
-        room(limit)
-        bytes
-      end
-
-      def write(bytes)
-        running { @keys.write_nonblock(bytes, exception: false) }
-      end
-
-      def room(limit)
-        left = limit - now
-        return if left.positive? && @keys.wait_writable(left)
-
-        raise Reject, 503
-      rescue IOError
-        raise Reject, 410
       end
     end
   end

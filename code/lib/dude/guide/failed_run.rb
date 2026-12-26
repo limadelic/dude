@@ -12,6 +12,8 @@ module Dude
 
       def read = @screen.gets
 
+      def id = nil
+
       def stop = @screen.close
     end
   end

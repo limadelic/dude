@@ -1,3 +1,4 @@
+require_relative 'asked'
 require_relative 'consent'
 require_relative 'failed'
 require_relative 'failed_run'
@@ -32,11 +33,16 @@ module Dude
 
       def run(form, size)
         words = @consent.words(*form.values_at('line', 'code'))
-        return Live.new(size) if form['line'] == Live::LINE
-
-        Run.new(words, size)
+        pick(form, words, size)
       rescue Failed, SystemCallError => e
         FailedRun.new(e.message, code(e))
+      end
+
+      def pick(form, words, size)
+        return Live.new(size) if form['line'] == Live::LINE
+        return Asked.new(words, size) if words.first == 'new'
+
+        Run.new(words, size)
       end
 
       def code(error) = error.is_a?(Failed) ? error.code : 1
@@ -81,7 +87,7 @@ module Dude
         run.stop if @stopped
       end
 
-      def headers(run) = run.is_a?(Live) ? { 'Run' => run.id } : {}
+      def headers(run) = run.id ? { 'Run' => run.id } : {}
     end
   end
 end
