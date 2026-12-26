@@ -19,7 +19,7 @@ describe Dude::Helpers::Notes::LocalNamed do
 
   describe '#call' do
     it 'prints the whole local of the named dude' do
-      stub(Dude::Document).new(path, anything, anything) { document }
+      stub(Dude::Texts::Document).new(path, anything, anything) { document }
       mock(document).run([])
 
       sut.call

@@ -1,4 +1,4 @@
-require_relative '../../document'
+require_relative '../../texts/document'
 require_relative '../../homes'
 require_relative '../../local/resolver'
 require_relative '../selection'
@@ -21,7 +21,7 @@ module Dude
         def show(name)
           path = Dude::Local::Resolver.path_of(name)
           missing = "no local at #{Homes.tilde(path)}"
-          Dude::Document.new(path, missing, missing).run([])
+          Dude::Texts::Document.new(path, missing, missing).run([])
         end
       end
     end

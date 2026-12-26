@@ -1,9 +1,9 @@
-require_relative '../spec_helper'
-require 'dude/global'
+require_relative '../../spec_helper'
+require 'dude/texts/global'
 require 'fileutils'
 require 'tmpdir'
 
-describe Dude::Global do
+describe Dude::Texts::Global do
   let(:sut) { described_class.new }
   let(:file) { File.join(Dir.home, '.claude', 'CLAUDE.md') }
   let(:text) do

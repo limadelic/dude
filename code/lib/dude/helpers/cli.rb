@@ -12,9 +12,9 @@ require_relative '../helpers'
 require_relative '../display/bar'
 require_relative '../hooks'
 require_relative '../bin'
-require_relative '../global'
+require_relative '../texts/global'
 require_relative '../launch/no_worktree'
-require_relative '../local_file'
+require_relative '../texts/local_file'
 require_relative '../dudes/talk/home_file'
 require_relative '../dudes/lists/twins'
 require_relative '../pomo/pomo'
@@ -62,11 +62,11 @@ module Dude
       def version = puts(Dude::Bin.version)
 
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
-      def global(*words) = Dude::Global.new.run(words)
+      def global(*words) = Dude::Texts::Global.new.run(words)
 
       desc "local [SECTION]",
         "Print the local of this session or one section of it"
-      def local(*words) = Dude::LocalFile.new.run(words)
+      def local(*words) = Dude::Texts::LocalFile.new.run(words)
 
       desc "bar [PIECE] [on|off]",
         "Print the bar or one piece: brain, usage or models; " \

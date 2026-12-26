@@ -1,9 +1,9 @@
-require_relative '../spec_helper'
-require 'dude/local_file'
+require_relative '../../spec_helper'
+require 'dude/texts/local_file'
 require 'tmpdir'
 require 'timeout'
 
-describe Dude::LocalFile do
+describe Dude::Texts::LocalFile do
   let(:sut) { described_class.new }
   let(:hook) { '{"hook_event_name":"SessionStart","cwd":"/tmp"}' }
   let(:big_hook) { hook.chop + ',"pad":"' + ('x' * 200_000) + '"}' }

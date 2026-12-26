@@ -1,7 +1,7 @@
 require_relative '../../grammar/sentence'
 require_relative '../../commands'
 require_relative '../../display/bar'
-require_relative '../../global'
+require_relative '../../texts/global'
 require_relative '../../hooks'
 require_relative '../../grammar/command_shapes'
 require_relative '../../grammar/sentence_help'
@@ -17,7 +17,7 @@ module Dude
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'global' => lambda do |tail|
-            tail.size == 1 && Dude::Global.new.section?(tail)
+            tail.size == 1 && Dude::Texts::Global.new.section?(tail)
           end,
           'hooks' => lambda do |tail|
             tail.size == 1 && Dude::Hooks::WORDS.include?(tail[0])
