@@ -10,8 +10,14 @@ module Dude
 
       def call
         Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").find do |path|
-          JSON.parse(File.read(path))[@key] == @value
+          match?(path)
         end
+      end
+
+      def match?(path)
+        JSON.parse(File.read(path))[@key] == @value
+      rescue JSON::ParserError, SystemCallError
+        false
       end
     end
   end

@@ -27,20 +27,29 @@ module Dude
       end
 
       def self.skipped?(session)
-        flags = job_flags(session)
-        return skipped_words?(flags) if flags.any?
+        return false unless session
+        return false if broken?(session)
 
-        transcript_mode(session) == BYPASS
+        flags = job_flags(session)
+        return skip_words?(flags) if flags
+
+        file_mode(session) == BYPASS
       end
 
-      def self.skipped_words?(flags)
+      def self.skip_words?(flags)
         flags.include?(Start::SKIP) || bypass?(flags)
       end
 
-      def self.transcript_mode(session)
+      def self.file_mode(session)
         path = Dir.glob("#{Dir.home}/.claude/projects/*/#{session}.jsonl")
-          .max_by { File.mtime(_1) }
+          .max_by { mtime(_1) }
         path && Transcript::PermissionMode.new(path).call
+      end
+
+      def self.mtime(path)
+        File.mtime(path)
+      rescue SystemCallError
+        Time.at(0)
       end
 
       def self.bypass?(flags)
@@ -49,10 +58,32 @@ module Dude
       end
 
       def self.job_flags(session)
-        path = job_path(session)
-        path ? Array(JSON.parse(File.read(path))['respawnFlags']) : []
+        state = read_job(job_path(session))
+        state&.key?('respawnFlags') ? Array(state['respawnFlags']) : nil
+      end
+
+      def self.read_job(path)
+        path && JSON.parse(File.read(path))
       rescue JSON::ParserError, SystemCallError
-        []
+        nil
+      end
+
+      def self.broken?(session)
+        return false if job_path(session)
+
+        path = own_path(session)
+        File.file?(path) && !parsed?(path)
+      end
+
+      def self.parsed?(path)
+        JSON.parse(File.read(path))
+        true
+      rescue JSON::ParserError, SystemCallError
+        false
+      end
+
+      def self.own_path(session)
+        "#{Dir.home}/.claude/jobs/#{session[0, 8]}/state.json"
       end
 
       def self.job_path(session)

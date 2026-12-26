@@ -226,12 +226,40 @@ describe Dude::Dudes::ResumeFlags do
     end
   end
 
-  context 'when the job file is broken' do
-    let(:state) { '{ broken' }
+  context 'when its own job file is broken and no job is found' do
+    let(:finder) { nothing }
+    let(:own) { "#{claude}/.claude/jobs/1f23195b/state.json" }
+    let(:disk) { ["#{home}/CLAUDE.md", "#{home}/CLAUDE.local.md", own] }
+    let(:transcripts) { [transcript] }
+    let(:reader) { Object.new.tap { |read| stub(read).call { mode } } }
 
-    it 'gives no skip flag' do
+    before do
+      stub(File).read(own) { '{ broken' }
+      stub(Dude::Transcript::PermissionMode).new(transcript) { reader }
+    end
+
+    it 'gives no skip flag and does not ask the transcript' do
+      dont_allow(Dude::Transcript::PermissionMode).new(transcript)
       expect(described_class.flags('robin', registry, session)).to eq(
         ['--settings', Dude::Dudes::Start.settings(home)]
+      )
+    end
+  end
+
+  context 'when another dude job is broken and no own job is found' do
+    let(:finder) { nothing }
+    let(:other) { "#{claude}/.claude/jobs/9f8e7d6c/state.json" }
+    let(:transcripts) { [transcript] }
+    let(:reader) { Object.new.tap { |read| stub(read).call { mode } } }
+
+    before do
+      stub(File).read(other) { '{ broken' }
+      stub(Dude::Transcript::PermissionMode).new(transcript) { reader }
+    end
+
+    it 'gives the skip flag' do
+      expect(described_class.flags('robin', registry, session)).to eq(
+        ['--settings', Dude::Dudes::Start.settings(home), skip]
       )
     end
   end
@@ -264,6 +292,61 @@ describe Dude::Dudes::ResumeFlags do
     end
   end
 
+  context 'when the session id is nil and a job has the skip' do
+    let(:disk) { [] }
+    let(:flags) { [skip] }
+
+    before do
+      stub(Dude::Job::Find).new('sessionId', nil) { finder }
+      stub(Dude::Job::Find).new('resumeSessionId', nil) { nothing }
+    end
+
+    it 'gives no skip flag' do
+      expect(described_class.flags('robin', registry, nil)).to eq([])
+    end
+  end
+
+  context 'when its job has no flags and the transcript says bypass' do
+    let(:disk) { [] }
+    let(:transcripts) { [transcript] }
+    let(:reader) { Object.new.tap { |read| stub(read).call { mode } } }
+
+    before { stub(Dude::Transcript::PermissionMode).new(transcript) { reader } }
+
+    it 'gives no skip flag' do
+      expect(described_class.flags('robin', registry, session)).to eq([])
+    end
+  end
+
+  context 'when the transcript is a dangling symlink' do
+    let(:finder) { nothing }
+    let(:dangling) { "#{claude}/.claude/projects/-fixture-x/#{session}.jsonl" }
+    let(:transcripts) { [dangling] }
+
+    before { stub(File).mtime(dangling) { raise Errno::ENOENT, dangling } }
+
+    it 'gives no skip flag' do
+      expect(described_class.flags('robin', registry, session)).to eq(
+        ['--settings', Dude::Dudes::Start.settings(home)]
+      )
+    end
+  end
+
+  context 'when started by hand with prompts and the transcript says default' do
+    let(:finder) { nothing }
+    let(:transcripts) { [transcript] }
+    let(:mode) { 'default' }
+    let(:reader) { Object.new.tap { |read| stub(read).call { mode } } }
+
+    before { stub(Dude::Transcript::PermissionMode).new(transcript) { reader } }
+
+    it 'gives the settings and no skip flag' do
+      expect(described_class.flags('robin', registry, session)).to eq(
+        ['--settings', Dude::Dudes::Start.settings(home)]
+      )
+    end
+  end
+
   context 'when only one file is there' do
     let(:disk) { ["#{home}/CLAUDE.local.md"] }
 
@@ -279,6 +362,27 @@ describe Dude::Dudes::ResumeFlags do
 
     it 'gives no settings' do
       expect(described_class.settings('robin', registry)).to eq([])
+    end
+  end
+
+  context 'when started by hand with no files and the transcript says bypass' do
+    let(:disk) { [] }
+    let(:finder) { nothing }
+    let(:transcripts) { [transcript] }
+    let(:reader) { Object.new.tap { |read| stub(read).call { mode } } }
+
+    before { stub(Dude::Transcript::PermissionMode).new(transcript) { reader } }
+
+    it 'gives the skip flag and no settings' do
+      expect(described_class.flags('robin', registry, session)).to eq([skip])
+    end
+
+    context 'when the last mode is default' do
+      let(:mode) { 'default' }
+
+      it 'gives no flags' do
+        expect(described_class.flags('robin', registry, session)).to eq([])
+      end
     end
   end
 

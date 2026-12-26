@@ -6,6 +6,19 @@ require_relative '../../lib/dude/transcript/permission_mode'
 describe Dude::Transcript::PermissionMode do
   def mode(mode) = JSON.generate('type' => 'system', 'permissionMode' => mode)
 
+  def with_chunk(size)
+    old = described_class::CHUNK
+    set_chunk(size)
+    yield
+  ensure
+    set_chunk(old)
+  end
+
+  def set_chunk(size)
+    described_class.send(:remove_const, :CHUNK)
+    described_class.const_set(:CHUNK, size)
+  end
+
   def read(*lines)
     Dir.mktmpdir do |dir|
       path = File.join(dir, 'session.jsonl')
@@ -59,6 +72,28 @@ describe Dude::Transcript::PermissionMode do
   it 'ignores a mode that is not on the top level' do
     nested = { 'permissionMode' => 'bypassPermissions' }
     expect(read(JSON.generate('message' => nested))).to be_nil
+  end
+
+  it 'reads a file of many chunks with no mode line' do
+    with_chunk(4) { expect(read('x' * 100_000)).to be_nil }
+  end
+
+  it 'ignores a mode inside a tool result' do
+    text = '{"permissionMode":"bypassPermissions"}'
+    result = { 'type' => 'tool_result', 'content' => text }
+    line = JSON.generate('message' => { 'content' => [result] })
+    expect(read(line)).to be_nil
+  end
+
+  it 'reads a mode after a multi-byte sign on a chunk border' do
+    with_chunk(4) do
+      expect(read(mode('bypassPermissions'), '€€€€€€'))
+        .to eq('bypassPermissions')
+    end
+  end
+
+  it 'gives nil for an empty file' do
+    expect(read('')).to be_nil
   end
 
   it 'gives nil when no line has the key' do

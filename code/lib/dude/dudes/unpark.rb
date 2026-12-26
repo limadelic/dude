@@ -43,10 +43,12 @@ module Dude
       def flags(row)
         saved = row.fetch('flags', [])
         return saved if flag?(row, '--settings')
-        return saved + ResumeFlags.settings(@name, registry) if saved.any?
+        return saved + ResumeFlags.settings(@name, registry) if kept?(row)
 
         ResumeFlags.flags(@name, registry, row['id'])
       end
+
+      def kept?(row) = row.key?('flags')
 
       def flag?(row, flag)
         row.fetch('flags', []).any? do |word|

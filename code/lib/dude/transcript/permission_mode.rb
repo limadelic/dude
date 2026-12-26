@@ -10,20 +10,33 @@ module Dude
       end
 
       def call
-        File.open(@path, 'rb') { |file| last(file, file.size) }
+        File.open(@path, 'rb') { |file| last(file) }
       rescue SystemCallError
         nil
       end
 
       private
 
-      def last(file, pos, rest = ''.b)
-        return mode_of(rest) if pos.zero?
+      def last(file, rest = ''.b)
+        starts(file.size).reverse_each do |start|
+          mode, rest = block(file, start, rest)
+          return mode if mode
+        end
+        mode_of(rest)
+      end
 
-        size = [CHUNK, pos].min
-        file.seek(pos - size)
-        lines = (file.read(size) + rest).split("\n", -1)
-        found(lines.drop(1)) || last(file, pos - size, lines.first)
+      def block(file, start, rest)
+        lines = (chunk(file, start) + rest).split("\n", -1)
+        [found(lines.drop(1)), lines.first]
+      end
+
+      def starts(size)
+        (0...size).step(CHUNK).to_a
+      end
+
+      def chunk(file, start)
+        file.seek(start)
+        file.read(CHUNK)
       end
 
       def found(lines)

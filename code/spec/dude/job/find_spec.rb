@@ -49,6 +49,17 @@ describe Dude::Job::Find do
     end
   end
 
+  context 'when a broken job sorts first' do
+    let(:key) { 'sessionId' }
+    let(:value) { 'sid-2' }
+
+    before { write('a-broken', '{ broken') }
+
+    it 'passes it over and finds the job of the session' do
+      expect(sut.call).to eq(path('kent'))
+    end
+  end
+
   context 'when no job has the value' do
     let(:key) { 'name' }
     let(:value) { 'nobody' }

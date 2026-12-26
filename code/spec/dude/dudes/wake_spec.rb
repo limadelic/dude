@@ -391,6 +391,29 @@ describe Dude::Dudes::Wake do
     end
   end
 
+  context 'when only the transcript says bypass' do
+    let(:transcript) { '/fixture/projects/-fixture/1f23.jsonl' }
+    let(:reader) do
+      Object.new.tap { |read| stub(read).call { 'bypassPermissions' } }
+    end
+    let(:pattern) { "/fixture/.claude/projects/*/#{session}.jsonl" }
+
+    before do
+      stub(Dir).home { '/fixture' }
+      stub(Dir).glob(pattern) { [transcript] }
+      stub(File).mtime(transcript) { Time.at(0) }
+      stub(Dude::Transcript::PermissionMode).new(transcript) { reader }
+    end
+
+    it 'resumes with the settings and the skip flag once' do
+      mock(Open3).capture3(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--settings', settings, skip, chdir: folder
+      ) { [out, err, status] }
+      sut.call
+    end
+  end
+
   context 'when claude fails' do
     let(:ok) { false }
     let(:err) { "starting\nno room ⑂🦦\n" }
