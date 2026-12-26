@@ -66,7 +66,7 @@ describe 'bin/dude mv of a session with no id in the roster' do
 
   def fake_claude
     path = File.join(fake, 'claude')
-    FileUtils.cp(File.expand_path('../fixtures/mv_claude', __dir__), path)
+    FileUtils.cp(File.expand_path('mv_claude', __dir__), path)
     File.chmod(0o755, path)
   end
 
