@@ -277,6 +277,7 @@ describe Dude::Local::Line do
     before do
       local_of('silo')
       allow(Dude::Local::Merge).to receive(:new).and_return(merge)
+      allow(merge).to receive(:locked) { |&block| block.call }
       allow(Dude::Local::Writer).to receive(:new).and_return(writer)
     end
 
