@@ -346,6 +346,7 @@ describe Dude::Helpers::NewCommand do
     let(:targets) { Object.new }
     let(:selection) { Object.new }
     let(:forks) { Object.new }
+    let(:refused) { [] }
     let(:named) { Object.new }
     let(:otter) { Object.new }
 
@@ -356,29 +357,32 @@ describe Dude::Helpers::NewCommand do
       stub(selection).call
       stub(Dude::Dudes::Named).new(anything, registry) { named }
       stub(named).refuse
+      stub(Dude::Helpers::NewForks).new([otter], 'kit', registry) { forks }
+      stub(forks).call { refused }
     end
 
     it 'calls NewForks with the dudes and the suffix' do
       mock(Dude::Helpers::NewForks).new([otter], 'kit', registry) { forks }
-      stub(forks).call { [] }
       sut.call
     end
 
     it 'prints the set before it forks' do
-      stub(Dude::Helpers::NewForks).new([otter], 'kit', registry) { forks }
-      stub(forks).call { [] }
       stub(selection).call { puts 'the set' }
-      expect { sut.call }.to output("the set\n").to_stdout
+      stub(forks).call do
+        puts 'the forks'
+        refused
+      end
+      expect { sut.call }.to output("the set\nthe forks\n").to_stdout
     end
 
-    it 'exits 1 when NewForks gives back a refused dude' do
-      stub(Dude::Helpers::NewForks).new([otter], 'kit', registry) { forks }
-      stub(forks).call { [otter] }
-      expect do
+    context 'when NewForks gives back a refused dude' do
+      let(:refused) { [otter] }
+
+      it 'exits 1' do
         expect { sut.call }.to raise_error(SystemExit) do |error|
           expect(error.status).to eq(1)
         end
-      end.to output('').to_stdout
+      end
     end
   end
 end
