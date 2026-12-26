@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/eli_check'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/checks/eli_check'
 require 'eli'
 
-describe Dude::Dudes::EliCheck do
+describe Dude::Dudes::Checks::EliCheck do
   include RR::DSL
 
   let(:path) { '/fixture/moth/CLAUDE.local.md' }

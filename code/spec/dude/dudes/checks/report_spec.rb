@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/report'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/checks/report'
 
-describe Dude::Dudes::Report do
+describe Dude::Dudes::Checks::Report do
   include RR::DSL
 
   let(:sut) { described_class.new(name, roster) }
@@ -41,9 +41,9 @@ describe Dude::Dudes::Report do
     end
     stub(File).exist?(anything) { false }
     stub(File).exist?(path) { exists }
-    stub(Dude::Dudes::EliArgv).new(roster) { eli_argv }
+    stub(Dude::Dudes::Checks::EliArgv).new(roster) { eli_argv }
     stub(eli_argv).call(name, path) { argv }
-    stub(Dude::Dudes::Eli).new(argv) { eli }
+    stub(Dude::Dudes::Checks::Eli).new(argv) { eli }
     stub(eli).call { 'ok eli' }
   end
 
@@ -185,7 +185,7 @@ describe Dude::Dudes::Report do
       let(:argv) { %W[local gig #{path}] }
 
       it 'checks the local with the argv of EliArgv' do
-        mock(Dude::Dudes::Eli).new(%W[local gig #{path}]) { eli }
+        mock(Dude::Dudes::Checks::Eli).new(%W[local gig #{path}]) { eli }
         expect(sut.call[2]).to eq('ok eli')
       end
     end
@@ -220,7 +220,7 @@ describe Dude::Dudes::Report do
       end
 
       it 'does not run eli' do
-        dont_allow(Dude::Dudes::Eli).new(anything)
+        dont_allow(Dude::Dudes::Checks::Eli).new(anything)
         sut.call
       end
     end
@@ -229,7 +229,7 @@ describe Dude::Dudes::Report do
       let(:path) { "#{Dir.home}/CLAUDE.local.md" }
 
       it 'does not run eli' do
-        dont_allow(Dude::Dudes::Eli).new(anything)
+        dont_allow(Dude::Dudes::Checks::Eli).new(anything)
         sut.call
       end
     end

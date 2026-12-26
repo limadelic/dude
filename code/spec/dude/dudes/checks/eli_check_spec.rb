@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/eli_check'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/checks/eli_check'
 
-describe Dude::Dudes::EliCheck do
+describe Dude::Dudes::Checks::EliCheck do
   include RR::DSL
 
   let(:sut) { described_class.new(blocks, roster, agents) }

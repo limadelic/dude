@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/eli_argv'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/checks/eli_argv'
 
-describe Dude::Dudes::EliArgv do
+describe Dude::Dudes::Checks::EliArgv do
   include RR::DSL
 
   let(:sut) { described_class.new(roster) }

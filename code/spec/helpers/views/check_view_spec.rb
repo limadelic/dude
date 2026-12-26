@@ -12,7 +12,7 @@ describe Dude::Helpers::Views::CheckView do
 
   before do
     stub(registry).roster { roster }
-    stub(Dude::Dudes::Report).new('fig.finch', roster) { report }
+    stub(Dude::Dudes::Checks::Report).new('fig.finch', roster) { report }
     stub(report).call { ['ok state: idle pid 4242'] }
     stub(report).ok? { true }
   end

@@ -3,8 +3,8 @@ require_relative '../../eli'
 require_relative '../../local/block'
 require_relative '../../local/resolver'
 require_relative '../../local/session'
-require_relative '../../dudes/eli_argv'
-require_relative '../../dudes/eli_check'
+require_relative '../../dudes/checks/eli_argv'
+require_relative '../../dudes/checks/eli_check'
 require_relative 'eli_native'
 require_relative '../selection'
 require_relative '../usage'
@@ -40,7 +40,7 @@ module Dude
 
         def lint
           blocks = Selection.new(@words, @registry).blocks
-          check = Dude::Dudes::EliCheck.new(blocks, @registry.roster)
+          check = Dude::Dudes::Checks::EliCheck.new(blocks, @registry.roster)
           puts check.lines
           exit 1 if check.failed?
         end
@@ -61,7 +61,7 @@ module Dude
         end
 
         def eli_argv(name, path)
-          Dude::Dudes::EliArgv.new(@registry.roster).call(name, path)
+          Dude::Dudes::Checks::EliArgv.new(@registry.roster).call(name, path)
         end
       end
     end
