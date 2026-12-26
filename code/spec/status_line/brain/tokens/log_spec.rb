@@ -1,8 +1,8 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/status_line/brain/context_log'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/status_line/brain/tokens/log'
 require 'tmpdir'
 
-describe Dude::StatusLine::Brain::ContextLog do
+describe Dude::StatusLine::Brain::Tokens::Log do
   let(:path) { File.join(Dir.mktmpdir('log'), 'session.jsonl') }
   let(:sut) { described_class.new(path) }
 

@@ -1,12 +1,12 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/status_line/brain/context_base'
-require_relative '../../../lib/dude/status_line/brain/context_percentage'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/status_line/brain/tokens/base'
+require_relative '../../../../lib/dude/status_line/brain/tokens/percentage'
 require 'tmpdir'
 
-describe Dude::StatusLine::Brain::ContextBase do
+describe Dude::StatusLine::Brain::Tokens::Base do
   let(:path) { File.join(Dir.mktmpdir('log'), 'session.jsonl') }
   let(:session) { { 'transcript_path' => path } }
-  let(:percentage) { Dude::StatusLine::Brain::ContextPercentage.new(context, '200000') }
+  let(:percentage) { Dude::StatusLine::Brain::Tokens::Percentage.new(context, '200000') }
   let(:context) do
     { 'context_window' => { 'total_input_tokens' => 124_000 } }
   end
@@ -68,7 +68,7 @@ describe Dude::StatusLine::Brain::ContextBase do
       s = session.merge('context_window' => { 'total_input_tokens' => tokens })
       described_class.new(
         s,
-        Dude::StatusLine::Brain::ContextPercentage.new(s, '200000'), state
+        Dude::StatusLine::Brain::Tokens::Percentage.new(s, '200000'), state
       ).tick
     end
   end

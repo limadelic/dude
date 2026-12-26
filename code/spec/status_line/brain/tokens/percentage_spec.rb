@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/status_line/brain/context_percentage'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/status_line/brain/tokens/percentage'
 
-describe Dude::StatusLine::Brain::ContextPercentage do
+describe Dude::StatusLine::Brain::Tokens::Percentage do
   include RR::DSL
 
   let(:sut) { described_class.new(session) }

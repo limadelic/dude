@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/status_line/brain/context_percentage'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/status_line/brain/tokens/percentage'
 
-describe Dude::StatusLine::Brain::ContextPercentage, 'window argument' do
+describe Dude::StatusLine::Brain::Tokens::Percentage, 'window argument' do
   include RR::DSL
 
   let(:session) { { 'context_window' => { 'total_input_tokens' => 63_650 } } }

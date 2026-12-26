@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/status_line/brain/context_percentage'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/status_line/brain/tokens/percentage'
 
-describe Dude::StatusLine::Brain::ContextPercentage do
+describe Dude::StatusLine::Brain::Tokens::Percentage do
   let(:session) { { 'context_window' => { 'context_window_size' => 200_000 } } }
 
   describe '#of with compact window' do
