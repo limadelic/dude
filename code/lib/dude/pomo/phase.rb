@@ -5,11 +5,18 @@ module Dude
       BREAK = 5
       LONG_BREAK = 15
       ROUNDS = 4
+      MINUTES = { 'work' => WORK, 'break' => BREAK, 'long break' => LONG_BREAK }
 
       attr_reader :label, :minutes, :round
 
       def self.first
         new('work', WORK, 1)
+      end
+
+      def self.named(label)
+        return unless MINUTES.key?(label)
+
+        new(label, MINUTES[label], 1)
       end
 
       def initialize(label, minutes, round)
