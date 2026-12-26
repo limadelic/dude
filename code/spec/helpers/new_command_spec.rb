@@ -366,13 +366,18 @@ describe Dude::Helpers::NewCommand do
       sut.call
     end
 
-    it 'prints the set before it forks' do
-      stub(selection).call { puts 'the set' }
-      stub(forks).call do
-        puts 'the forks'
-        refused
+    context 'when the set and the forks print' do
+      before do
+        stub(selection).call { puts 'the set' }
+        stub(forks).call do
+          puts 'the forks'
+          refused
+        end
       end
-      expect { sut.call }.to output("the set\nthe forks\n").to_stdout
+
+      it 'prints the set before it forks' do
+        expect { sut.call }.to output("the set\nthe forks\n").to_stdout
+      end
     end
 
     context 'when NewForks gives back a refused dude' do
