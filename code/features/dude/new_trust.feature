@@ -5,8 +5,9 @@ Feature: New asks for trust and leaves nothing when it fails
     * > dude new robin
       | failed: Workspace not trusted. Run `claude` in |
       | once and accept the trust prompt, then retry. |
-    * > dude ls
+    * > cat ~/.claude/dude/roster.json
       """
+      cat: ~/.claude/dude/roster.json: No such file or directory
       """
 
   @claude:trusts_fig

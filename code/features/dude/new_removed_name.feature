@@ -1,7 +1,7 @@
 @roster:homeless
-Feature: New refuses the name of a removed dude
+Feature: New keeps a folder that is there
 
-  Scenario: New refuses a removed name and the folder keeps its files
+  Scenario: New refuses a name when a folder of an unknown dude is there
     * > dude new walter
       """
       failed: walter is there already
