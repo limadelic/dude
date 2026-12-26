@@ -13,6 +13,8 @@ module Dude
       pieces: #{SHOWN.join(' ')}
     TEXT
     SWITCHES = %w[on off].freeze
+    SORT = 'sort'
+    WORDS = [*SHOWN, *SWITCHES, SORT].freeze
     OURS = %w[bar status_line].freeze
 
     def initialize(
@@ -35,7 +37,7 @@ module Dude
 
     def dispatch(words)
       return BarShow.new.run(words) if show?(words)
-      return sort(words.drop(1)) if words.first == 'sort'
+      return sort(words.drop(1)) if words.first == SORT
       return piece(*words) if words.size == 2 && SWITCHES.include?(words[1])
       return send(words.first) if switch?(words)
 
@@ -128,9 +130,7 @@ module Dude
     def entry_for(entry)
       return entry.merge('command' => command) if entry
 
-      {
-        'type' => 'command', 'command' => command, 'padding' => 0
-      }
+      { 'type' => 'command', 'command' => command, 'padding' => 0 }
     end
 
     def command = "#{@bin} bar"

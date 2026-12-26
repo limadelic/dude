@@ -69,10 +69,28 @@ module Dude
       def free?(word) = !typed.include?(word) && !Dude::Sentence.known?(word)
 
       def rewrite(args, registry)
-        Dude::SectionName.new(args, registry).call ||
+        swap(args) ||
+          Dude::SectionName.new(args, registry).call ||
           Dude::SwitchName.rewrite(
             args, registry, commands.keys, typed, switches
           )
+      end
+
+      def swap(args)
+        set, name, *rest = args.flat_map(&:split)
+        return unless rest.empty? && numbered?(set) && named?(name)
+
+        [Sentence::NAMED, name, set]
+      end
+
+      def numbered?(set)
+        Dude::Filters::SETS.key?(set) &&
+          Dude::Filters.sources[set].respond_to?(:clear)
+      end
+
+      def named?(word)
+        word && Dude::Name::SINGLE.match?(word) && free?(word) &&
+          !word.match?(Dude::CommandShapes::NUMBER)
       end
 
       def typed = all_commands.keys + map.keys

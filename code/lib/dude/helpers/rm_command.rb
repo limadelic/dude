@@ -9,6 +9,7 @@ module Dude
       include Usage
 
       SHAPES = [[:numbers]]
+      NUMBER = ->(word) { Integer(word, exception: false) || word }
 
       def initialize(words, registry)
         @words = words
@@ -30,7 +31,7 @@ module Dude
         return usage unless @lists.listed?
         return @lists.off if @sentence.words.empty?
 
-        @lists.rm(@sentence.words.map(&:to_i))
+        @lists.rm(@sentence.words.map(&NUMBER))
       end
 
       def retiring?

@@ -21,5 +21,8 @@ module Dude
     def self.sources
       Hash.new { |hash, word| hash[word] = SETS[word].new }
     end
+
+    def self.rm?(filters, rest) =
+      rest.first == 'rm' && filters.any? { |text| SETS.key?(text) }
   end
 end

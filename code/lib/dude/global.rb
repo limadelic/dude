@@ -6,10 +6,15 @@ module Dude
     FILE = 'CLAUDE.md'
 
     def run(words)
-      path = File.join(Local::Session.home, FILE)
       missing = 'no global CLAUDE.md'
       unreadable = 'cannot read the global CLAUDE.md'
       Document.new(path, missing, unreadable).run(words)
     end
+
+    def section?(words) = Document.new(path, '', '').found?(words)
+
+    private
+
+    def path = File.join(Local::Session.home, FILE)
   end
 end

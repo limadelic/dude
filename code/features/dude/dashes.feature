@@ -1,5 +1,5 @@
 @roster:figforks
-Feature: No dude command takes a word with dashes
+Feature: No dude command takes an option
 
   Scenario Outline: A word with dashes gives the usage and sends nothing, for <words>
     * > dude <words>

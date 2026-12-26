@@ -20,6 +20,11 @@ module Dude
       puts section(lines, words.join(' '))
     end
 
+    def found?(words)
+      File.file?(@path) &&
+        pick(headings(read), words.join(' ').downcase).size == 1
+    end
+
     private
 
     def read

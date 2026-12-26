@@ -16,12 +16,16 @@ module Dude
       private
 
       def row_for(number)
-        row = number.positive? && @rows[number - 1]
+        row = number.is_a?(Integer) && number.positive? && @rows[number - 1]
         row || raise(Error, "loops error: no loop #{number}")
       end
 
       def send_cron_delete(row)
-        Dude::Helpers::Attempt.call(row[0]) { message(row).call }
+        sent = Dude::Helpers::Attempt.call(row[0]) { message(row).call }
+        return false unless sent
+
+        puts "sent to #{row[0]}: remove #{row[1]} #{row[2]}"
+        true
       end
 
       def message(row)

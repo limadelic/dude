@@ -74,9 +74,9 @@ module Dude
       message_or_usage(filters, rest)
     end
 
-    def command_form?(filters, rest)
-      SHAPES.whole_command?(rest) && !(filters.any? && rest.first == 'cat')
-    end
+    def command_form?(filters, rest) =
+      (SHAPES.whole_command?(rest) || Filters.rm?(filters, rest)) &&
+        !(filters.any? && rest.first == 'cat')
 
     def message_or_usage(filters, rest)
       return [[], 'usage', []] if usage?(filters, rest)

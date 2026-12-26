@@ -225,5 +225,17 @@ describe Dude::Helpers::ListCommand do
         sut.rm([1])
       end
     end
+
+    context 'when a wrong word is given to loops' do
+      let(:words) { %w[dom bay loops rm nope] }
+
+      before { stub(loops).clear { false } }
+
+      it 'exits 1' do
+        expect { sut.rm(['nope']) }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end
+    end
   end
 end
