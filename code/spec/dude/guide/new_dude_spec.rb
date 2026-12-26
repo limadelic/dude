@@ -21,12 +21,15 @@ RSpec.describe Dude::Guide::NewDude do
   def question(line) = described_class.new(line.split(' ', -1)).question
 
   def text(name, folder = '~/rug')
-    "This makes #{name} in #{folder} and starts it. y/n"
+    "This makes #{name} in #{folder} and starts it with no permission " \
+      'prompts: it changes files and runs commands without asking you. y/n'
   end
 
   def moving(old, free, name = 'walter', folder = '~/rug')
     "An old dude has the name #{old}, so it gets the name #{free}. " \
-      "This makes a new #{name} in #{folder} and starts it. y/n"
+      "This makes a new #{name} in #{folder} and starts it with no " \
+      'permission prompts: it changes files and runs commands without ' \
+      'asking you. y/n'
   end
 
   def refusal(line)

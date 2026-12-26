@@ -4,6 +4,7 @@ require_relative '../helpers/new_command'
 require_relative '../name'
 require_relative '../transcript/dude_registry'
 require_relative 'failed'
+require_relative 'on_dude'
 require_relative 'read_shapes'
 require_relative 'reject'
 require_relative 'typed'
@@ -11,6 +12,7 @@ require_relative 'typed'
 module Dude
   module Guide
     class NewDude
+      TAIL = OnDude::FREE_TAIL
       COLOR = ['color', Dudes::Paint::COLOR]
       FORMS = [[], [:name], COLOR, [:name, *COLOR]]
       WORD = /\A[[:alnum:]_.]+\z/
@@ -32,7 +34,7 @@ module Dude
         old = dude.moved
         return moving(*old) if old
 
-        "This makes #{dude.name} in #{folder} and starts it. y/n"
+        "This makes #{dude.name} in #{folder} and starts it #{TAIL}"
       end
 
       def form? = @verb == 'new' && FORMS.any? { fits?(_1) }
@@ -49,7 +51,7 @@ module Dude
 
       def moving(old, free)
         "An old dude has the name #{old}, so it gets the name #{free}. " \
-          "This makes a new #{dude.name} in #{folder} and starts it. y/n"
+          "This makes a new #{dude.name} in #{folder} and starts it #{TAIL}"
       end
 
       def there = "failed: #{dude.name} is there already\n"

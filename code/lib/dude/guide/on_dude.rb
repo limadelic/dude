@@ -18,8 +18,9 @@ module Dude
 
       PROMPTS = 'This starts %s with permission prompts on: it asks you ' \
         'before it makes a change that you did not allow yet. y/n'
-      FREE = 'This starts %s with no permission prompts: it changes ' \
-        'files and runs commands without asking you. y/n'
+      FREE_TAIL = 'with no permission prompts: it changes files and runs ' \
+        'commands without asking you. y/n'
+      FREE = "This starts %s #{FREE_TAIL}"
       MODE = 'This starts %s in the permission mode %s. y/n'
       UNKNOWN = 'This starts %s. dude does not know its permission mode and ' \
         'passes none: Claude starts with its own settings. y/n'
