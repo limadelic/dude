@@ -32,8 +32,6 @@ Anything deterministic belongs in the Dude gem (Ruby). Shell scripts are fine fo
 ## Ubiquitous Language
 
 - **dude** — an agent session, the gem, the whole project
-- **inbox** — where messages land for a dude
-- **watch** — listen for new messages in an inbox
 
 ## The Loop
 
