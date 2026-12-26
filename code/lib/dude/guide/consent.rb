@@ -1,4 +1,6 @@
 require 'json'
+require_relative 'failed'
+require_relative 'live'
 require_relative 'new_dude'
 require_relative 'question'
 require_relative 'reject'
@@ -23,15 +25,27 @@ module Dude
       private
 
       def ask(line)
-        text = NewDude.new(Typed.split(line)).question
+        text = question_of(line)
         code = @question.ask(line, text)
         raise Reject.new(428, JSON.generate(question: text, code:), TYPE)
       end
 
       def agreed(line, code)
         text = @question.take(line, code)
-        same = text && NewDude.new(Typed.split(line)).question == text
+        same = text && current(line) == text
         same ? Typed.split(line) : raise(Reject.new(410, GONE))
+      end
+
+      def current(line)
+        question_of(line)
+      rescue Failed
+        nil
+      end
+
+      def question_of(line)
+        return Live::ASK if line == Live::LINE
+
+        NewDude.new(Typed.split(line)).question
       end
     end
   end

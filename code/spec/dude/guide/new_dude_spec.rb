@@ -5,7 +5,8 @@ require 'dude/guide/new_dude'
 RSpec.describe Dude::Guide::NewDude do
   include_context 'made-up home'
 
-  let(:rug) { File.join(ENV.fetch('HOME'), 'rug') }
+  let(:home) { ENV.fetch('HOME') }
+  let(:rug) { File.join(home, 'rug') }
   let(:live) { [] }
   let(:data) { { 'doms' => {}, 'silos' => { 'donny' => { 'id' => 'd' } } } }
   let(:roster) { File.join(ENV.fetch('HOME'), 'roster.json') }
@@ -19,14 +20,37 @@ RSpec.describe Dude::Guide::NewDude do
 
   def question(line) = described_class.new(line.split(' ', -1)).question
 
-  def text(name, folder = 'rug')
-    "This makes #{name} in #{folder}, and starts him. y/n"
+  def text(name, folder = '~/rug')
+    "This makes #{name} in #{folder} and starts it. y/n"
+  end
+
+  def moving(old, free, name = 'walter', folder = '~/rug')
+    "An old dude has the name #{old}, so it gets the name #{free}. " \
+      "This makes a new #{name} in #{folder} and starts it. y/n"
   end
 
   def refusal(line)
     question(line)
   rescue Dude::Guide::Reject => e
     [e.status, e.message]
+  end
+
+  def snapshot
+    Dir.glob(File.join(home, '**', '*'), File::FNM_DOTMATCH).sort.map do |path|
+      [path, File.file?(path) ? File.read(path) : nil]
+    end
+  end
+
+  def run_new(name)
+    allow(Dude::Dudes::Start).to receive(:new).and_return(double(call: 'id'))
+    allow(Dude::Dudes::TranscriptWait)
+      .to receive(:new).and_return(double(call: true))
+    registry = Dude::Transcript::DudeRegistry.new.tap(&:load)
+    Dude::Dudes::Creation.new(name, nil, registry, nil).call
+  end
+
+  def roster_names
+    JSON.parse(File.read(roster)).fetch('silos').keys
   end
 
   {
@@ -63,11 +87,90 @@ RSpec.describe Dude::Guide::NewDude do
   end
 
   it 'writes nothing before the y' do
-    home = ENV.fetch('HOME')
-    before = Dir.glob(File.join(home, '**', '*'), File::FNM_DOTMATCH).sort
+    before = snapshot
     question('new walter')
-    expect(Dir.glob(File.join(home, '**', '*'), File::FNM_DOTMATCH).sort)
-      .to eq before
+    expect(snapshot).to eq before
+  end
+
+  context 'when the name is removed and the old one moves aside' do
+    let(:data) do
+      silos = { 'donny' => { 'id' => 'd' }, 'dude' => { 'removed' => true } }
+      { 'doms' => {}, 'silos' => silos }
+    end
+
+    it 'asks to move the old one to the next free name' do
+      expect(question('new')).to eq moving('dude', 'dude1', 'dude')
+    end
+
+    it 'asks with the tilde folder of the old one too' do
+      allow(Dir).to receive(:pwd).and_return(File.join(home, 'demo'))
+      expect(question('new')).to eq moving('dude', 'dude1', 'dude', '~/demo')
+    end
+
+    it 'writes nothing before the y, though the run moves the folders' do
+      before = snapshot
+      question('new')
+      expect(snapshot).to eq before
+    end
+  end
+
+  context 'when a removed Walter is the twin of the name' do
+    let(:data) do
+      silos = { 'donny' => { 'id' => 'd' }, 'Walter' => { 'removed' => true } }
+      { 'doms' => {}, 'silos' => silos }
+    end
+
+    before { allow(Dir).to receive(:pwd).and_return(File.join(home, 'demo')) }
+
+    it 'asks with the name the run gives' do
+      expect(question('new walter'))
+        .to eq moving('Walter', 'Walter1', 'walter', '~/demo')
+      run_new('walter')
+      expect(roster_names).to include('walter', 'Walter1')
+    end
+  end
+
+  context 'when a removed walter is the name' do
+    let(:data) do
+      silos = { 'donny' => { 'id' => 'd' }, 'walter' => { 'removed' => true } }
+      { 'doms' => {}, 'silos' => silos }
+    end
+
+    before { allow(Dir).to receive(:pwd).and_return(File.join(home, 'demo')) }
+
+    it 'asks with the name the run gives' do
+      expect(question('new walter'))
+        .to eq moving('walter', 'walter1', 'walter', '~/demo')
+      run_new('walter')
+      expect(roster_names).to include('walter', 'walter1')
+    end
+  end
+
+  context 'when the twin of the name is there' do
+    let(:data) do
+      silos = { 'donny' => { 'id' => 'd' }, 'Walter' => { 'id' => 'w' } }
+      { 'doms' => {}, 'silos' => silos }
+    end
+
+    it 'fails with the twin name and asks nothing' do
+      expect { question('new walter') }.to raise_error(
+        Dude::Guide::Failed, "failed: Walter is there already\n"
+      )
+    end
+  end
+
+  context 'when the name and its twin are both there' do
+    let(:live) { [{ 'name' => 'walter' }] }
+    let(:data) do
+      silos = { 'donny' => { 'id' => 'd' }, 'Walter' => { 'id' => 'w' } }
+      { 'doms' => {}, 'silos' => silos }
+    end
+
+    it 'fails with the twin name, as the run does' do
+      expect { question('new walter') }.to raise_error(
+        Dude::Guide::Failed, "failed: Walter is there already\n"
+      )
+    end
   end
 
   context 'when the default names are taken' do
@@ -76,11 +179,52 @@ RSpec.describe Dude::Guide::NewDude do
     it 'asks with the next free name' do
       expect(question('new')).to eq text('dude2')
     end
+
+    it 'asks with the tilde folder for the second line too' do
+      allow(Dir).to receive(:pwd).and_return(File.join(home, 'demo'))
+      expect(question('new')).to eq text('dude2', '~/demo')
+    end
   end
 
   it 'asks with the folder of the dom of the home' do
     allow(Dir).to receive(:pwd).and_return("#{rug}/.claude/dudes/donny")
     expect(question('new walter')).to eq text('walter')
+  end
+
+  context 'where the folder is' do
+    def folder_text(path)
+      allow(Dir).to receive(:pwd).and_return(path)
+      question('new walter')
+    end
+
+    it 'is a tilde for the home itself' do
+      expect(folder_text(home)).to eq text('walter', '~')
+    end
+
+    it 'is a tilde for a folder in the home' do
+      expect(folder_text(File.join(home, 'demo')))
+        .to eq text('walter', '~/demo')
+    end
+
+    it 'is a tilde for a folder two levels deep' do
+      expect(folder_text(File.join(home, 'demo', 'rug')))
+        .to eq text('walter', '~/demo/rug')
+    end
+
+    it 'is the full path outside the home' do
+      expect(folder_text('/elsewhere/rug'))
+        .to eq text('walter', '/elsewhere/rug')
+    end
+
+    it 'is the full path for a folder that only starts like the home' do
+      expect(folder_text("#{home}other"))
+        .to eq text('walter', "#{home}other")
+    end
+
+    it 'is a tilde when the home is a link and the folder is resolved' do
+      FileUtils.mkdir_p(rug)
+      expect(folder_text(File.realpath(rug))).to eq text('walter', '~/rug')
+    end
   end
 
   context 'when the caller is in a dom' do
@@ -95,7 +239,7 @@ RSpec.describe Dude::Guide::NewDude do
     end
 
     it 'asks with the folder of the dom' do
-      expect(question('new walter')).to eq text('walter', 'lane')
+      expect(question('new walter')).to eq text('walter', '~/rug/lane')
     end
 
     context 'when the dom is unknown' do

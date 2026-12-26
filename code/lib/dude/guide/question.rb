@@ -18,7 +18,8 @@ module Dude
       end
 
       def take(line, code)
-        return unless @asked && OpenSSL.secure_compare(code, @asked[:code])
+        return unless @asked && code
+        return unless OpenSSL.secure_compare(code, @asked[:code])
 
         asked, @asked = @asked
         asked[:text] if asked[:line] == line && fresh?(asked)

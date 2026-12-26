@@ -22,11 +22,17 @@ module Dude
 
       def question
         refuse(Typed.refusal([@verb, *@rest])) unless form?
-        raise Failed, there if dude.taken?
-
-        "This makes #{dude.name} in #{folder}, and starts him. y/n"
+        check
+        text
       rescue Dudes::Claude::Missing, SystemExit => e
         refuse("#{e.message}\n")
+      end
+
+      def text
+        old = dude.moved
+        return moving(*old) if old
+
+        "This makes #{dude.name} in #{folder} and starts it. y/n"
       end
 
       def form? = @verb == 'new' && FORMS.any? { fits?(_1) }
@@ -35,7 +41,20 @@ module Dude
 
       def refuse(text) = raise(Reject.new(422, text))
 
+      def check
+        other = dude.blocked
+        raise Failed, twin_there(other) if other
+        raise Failed, there if dude.taken?
+      end
+
+      def moving(old, free)
+        "An old dude has the name #{old}, so it gets the name #{free}. " \
+          "This makes a new #{dude.name} in #{folder} and starts it. y/n"
+      end
+
       def there = "failed: #{dude.name} is there already\n"
+
+      def twin_there(other) = "failed: #{other} is there already\n"
 
       def fits?(form)
         form.size == @rest.size && form.zip(@rest).all? do |slot, word|
@@ -54,7 +73,20 @@ module Dude
 
       def registry = Transcript::DudeRegistry.new.tap(&:load)
 
-      def folder = File.basename(dude.folder)
+      def folder
+        path = dude.folder
+        home = real(Dir.home)
+        full = real(path)
+        return path unless full == home || full.start_with?("#{home}/")
+
+        "~#{full.delete_prefix(home)}"
+      end
+
+      def real(path)
+        return File.realpath(path) if File.exist?(path)
+
+        File.join(real(File.dirname(path)), File.basename(path))
+      end
     end
   end
 end

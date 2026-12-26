@@ -36,14 +36,19 @@ module Dude
 
       def taken? = choice.taken?(name)
 
+      def blocked = choice.twin(name).then { _1 if _1 && choice.taken?(_1) }
+
+      def moved
+        old = choice.twin(name) || (name if removed?(name))
+        old && [old, Aside.free_name(old, @registry, [])]
+      end
+
       private
 
       def clear_twin
-        other = choice.twin(@name)
-        return unless other
-        return failed("#{other} is there already") if choice.taken?(other)
+        return failed("#{blocked} is there already") if blocked
 
-        Aside.new(other, @registry).call
+        Aside.new(choice.twin(@name), @registry).call if choice.twin(@name)
       end
 
       def choice = @choice ||= Choice.new(@registry, live, @dom, folder)

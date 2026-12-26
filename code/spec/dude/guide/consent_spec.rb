@@ -62,6 +62,13 @@ RSpec.describe Dude::Guide::Consent do
     refused('dude new sage', code)
   end
 
+  it 'refuses a yes when the name was taken meanwhile' do
+    code = asked('dude new walter')
+    silos = { 'donny' => {}, 'walter' => {} }
+    File.write(roster, JSON.dump('doms' => {}, 'silos' => silos))
+    refused('dude new walter', code)
+  end
+
   it 'refuses an unknown code' do
     asked('dude new walter')
     refused('dude new walter', 'unknown')

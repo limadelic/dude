@@ -34,6 +34,11 @@ RSpec.describe Dude::Guide::Question do
     expect(question.take('dude new', code)).to eq 'text'
   end
 
+  it 'keeps the open question when no code is sent' do
+    expect(question.take('dude new', nil)).to be_nil
+    expect(question.take('dude new', code)).to eq 'text'
+  end
+
   it 'ends the old question with a new one' do
     fresh = question.ask('dude new', 'fresh')
     expect(question.take('dude new', code)).to be_nil
