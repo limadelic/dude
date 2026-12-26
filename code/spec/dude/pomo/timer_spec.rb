@@ -4,6 +4,8 @@ require 'dude/pomo/timer'
 require 'tmpdir'
 
 describe Dude::Pomo::Timer do
+  include RR::DSL
+
   around do |example|
     old = ENV.fetch('POMO_STATUS_FILE', nil)
     Dir.mktmpdir do |dir|
@@ -39,18 +41,13 @@ describe Dude::Pomo::Timer do
     pid
   end
 
-  def stand_in_pid
-    File.write(File.join(@dir, 'timer.sh'), "sleep 600\n")
-    spawn_quiet('sh', File.join(@dir, 'timer.sh'))
-  end
-
   it 'starts a work phase and says so' do
     expect { sut.on }.to output("pomo started: 25 min (work)\n").to_stdout
   end
 
-  it 'starts a break phase and says so' do
-    break_phase = Dude::Pomo::Phase.named('break')
-    expect { sut.on(break_phase) }
+  it 'says the break phase it starts' do
+    stub(sut).start { nil }
+    expect { sut.on(Dude::Pomo::Phase.named('break')) }
       .to output("pomo started: 5 min (break)\n").to_stdout
   end
 
@@ -75,21 +72,6 @@ describe Dude::Pomo::Timer do
   it 'detaches the timer it starts' do
     expect(Process).to receive(:detach).and_call_original
     expect { sut.on }.to output(/started/).to_stdout
-  end
-
-  it 'says already running when the lock holds a live timer.sh' do
-    pid = stand_in_pid
-    File.write(lock, "#{pid}\n")
-    expect { sut.on }.to output("pomo already running\n").to_stdout
-  ensure
-    stop(pid)
-  end
-
-  it 'starts no second timer when one runs' do
-    expect { sut.on }.to output(/started/).to_stdout
-    pid = File.read(lock).to_i
-    expect { sut.on }.to output("pomo already running\n").to_stdout
-    expect(File.read(lock).to_i).to eq(pid)
   end
 
   it 'starts when the lock holds a dead pid' do

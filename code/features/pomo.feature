@@ -33,11 +33,13 @@ Feature: Pomo
       | 🍏 ░░░░░░░░░ |
 
   @pomo:none
-  Scenario: A second pomo says the timer runs
+  Scenario: A second pomo replaces the running one
     * > dude pomo
       | pomo started: 25 min (work) |
-    * > dude pomo
-      | pomo already running |
+    * > dude pomo break
+      | pomo started: 5 min (break) |
+    * > dude bar pomo
+      | 🍏 ░░░░░░░░░ |
 
   @pomo:none
   Scenario: An unknown word prints usage

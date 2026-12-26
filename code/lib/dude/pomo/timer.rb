@@ -1,12 +1,12 @@
 require_relative 'state'
 require_relative 'phase'
 require_relative 'quiet'
+require_relative 'old'
 
 module Dude
   module Pomo
     class Timer
       NAME = 'dude pomo timer'.freeze
-      PROCESS = /timer\.sh|dude pomo timer/
 
       def initialize(
         state: State.new, clock: -> { Time.now.to_i },
@@ -18,8 +18,7 @@ module Dude
       end
 
       def on(phase = Phase.first)
-        return puts('pomo already running') if running?
-
+        Old.new(state: @state).stop
         start(phase)
         puts "pomo started: #{phase.minutes} min (#{phase.label})"
       end
@@ -46,18 +45,6 @@ module Dude
       def rest(phase, quiet)
         @state.write('paused', quiet.lunch_end, phase.round)
         @sleeper.call(quiet.lunch_end - @clock.call)
-      end
-
-      def running?
-        pid = @state.locked_pid.to_i
-        pid.positive? && pomo?(pid)
-      end
-
-      def pomo?(pid)
-        command = IO.popen(
-          ['ps', '-p', pid.to_s, '-o', 'command='], err: File::NULL, &:read
-        )
-        PROCESS.match?(command)
       end
 
       def start(phase)
