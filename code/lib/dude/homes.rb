@@ -23,7 +23,8 @@ module Dude
     end
 
     def self.tilde(text)
-      text.gsub(%r{(?<![\w.~-])#{Regexp.escape(Dir.home)}(?=/)}, '~')
+      home = Regexp.escape(Dir.home)
+      text.gsub(%r{(?:\e\[[\d;]*m|(?<![\w.~/-]))\K#{home}(?=/)}, '~')
     end
   end
 end

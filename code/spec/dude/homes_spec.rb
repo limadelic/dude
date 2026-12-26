@@ -107,6 +107,16 @@ describe Dude::Homes do
         .to eq("one\n~/x\n/fixture/fig-other/y")
     end
 
+    it 'is a tilde for a home after a colour code' do
+      expect(described_class.tilde("\e[31m/fixture/fig/x"))
+        .to eq("\e[31m~/x")
+    end
+
+    it 'keeps a home right after a slash whole' do
+      expect(described_class.tilde('file:///fixture/fig/x'))
+        .to eq('file:///fixture/fig/x')
+    end
+
     it 'keeps a home in a longer path of a text whole' do
       text = 'see /elsewhere/fixture/fig/x and /fixture/fig/y'
       expect(described_class.tilde(text))
