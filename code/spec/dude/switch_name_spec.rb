@@ -150,4 +150,39 @@ describe Dude::SwitchName do
       end
     end
   end
+
+  context 'when a dude named eli is also the lint command' do
+    let(:commands) { %w[abide yolo tell eli] }
+
+    before { roster['eli'] = {} }
+
+    ['eli', 'eli local', 'eli global'].each do |args|
+      it "leaves #{args} to the lint" do
+        expect(described_class.rewrite(args.split, registry, commands))
+          .to eq(args.split)
+      end
+    end
+  end
+
+  context 'when the dude eli is removed' do
+    let(:removed) { { 'eli' => {} } }
+    let(:commands) { %w[abide yolo tell eli] }
+
+    it 'does not take eli -rm as the lint command' do
+      at = Dude::AtName.new(%w[eli -rm], commands)
+      expect(Dude::OnOffDude.new(registry, [], at).taken?(%w[eli], '-rm', []))
+        .to be(false)
+    end
+  end
+
+  context 'when a dude is named like a command word' do
+    let(:commands) { %w[abide yolo tell loops] }
+
+    before { roster['loops'] = {} }
+
+    it 'wakes the dude on loops on' do
+      expect(described_class.rewrite(%w[loops on], registry, commands))
+        .to eq(%w[@ loops on])
+    end
+  end
 end

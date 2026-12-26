@@ -21,6 +21,9 @@ Feature: A dude named eli acts like each other dude
 
   Scenario: The removed dude eli comes back
     * > dude eli rm
+      """
+      removed: eli
+      """
     * > dude eli -rm
       """
       back: eli
