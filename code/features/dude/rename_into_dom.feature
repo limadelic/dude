@@ -23,7 +23,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
 
       - dew: ~/plum/.claude/dudes/wren/CLAUDE.local.dew.md
 
-      # otter
+      # wren
       """
 
   Scenario: The new name may be the name of the dom

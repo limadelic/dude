@@ -4,6 +4,7 @@ require_relative '../dom/store'
 require_relative '../name'
 require_relative '../sentence'
 require_relative '../dudes/rename'
+require_relative '../dudes/mv_names'
 require_relative '../dudes/unfork'
 require_relative '../dudes/home_move'
 require_relative '../dudes/roster'
@@ -84,7 +85,7 @@ module Dude
         unfork = Dude::Dudes::Unfork.new(
           dude.name, @typed.first, @dom, @registry
         )
-        Dude::Dudes::Rename.new([dude], @typed.first, @registry).write
+        Dude::Dudes::MvNames.rename([dude], @typed.first, @registry)
         unfork.call
         MoveTarget.new(@typed.first, dude.id, dude.dom)
       end
@@ -106,7 +107,7 @@ module Dude
         dudes = Targets.new(@words, @registry, takeover: false).call
         check.rename(dudes, @dom)
         takeover
-        Dude::Dudes::Rename.new(dudes, @dom, @registry).write
+        Dude::Dudes::MvNames.rename(dudes, @dom, @registry)
       end
 
       def target(words)
