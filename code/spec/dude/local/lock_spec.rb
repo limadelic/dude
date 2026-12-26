@@ -1,8 +1,5 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/line'
 require_relative '../../../lib/dude/local/lock'
-require 'fileutils'
-require 'json'
 require 'tmpdir'
 
 describe Dude::Local::Lock do
@@ -55,66 +52,21 @@ describe Dude::Local::Lock do
     first.join
   end
 
-  describe 'two recap runs of one session' do
-    let(:cwd) { "#{tmp}/dev" }
-    let(:claude) { "#{tmp}/.claude" }
-    let(:own) { "#{cwd}/CLAUDE.local.md" }
-    let(:transcript) { "#{tmp}/session.jsonl" }
-    let(:input) do
-      {
-        'session_id' => 'sid', 'cwd' => cwd,
-        'hook_event_name' => 'PreCompact', 'transcript_path' => transcript
-      }
-    end
-    let(:word) do
-      {
-        'type' => 'user', 'timestamp' => '2030-01-06T09:00:00.000Z',
-        'origin' => { 'kind' => 'human' }, 'promptSource' => 'typed',
-        'uuid' => 'typed-uuid',
-        'message' => { 'role' => 'user', 'content' => 'ship it' }
-      }
-    end
+  it 'runs the block when the lock file cannot be opened' do
+    File.write("#{tmp}/file", 'not a folder')
+    expect(described_class.new("#{tmp}/file/x.lock").call { :ran }).to eq(:ran)
+  end
 
-    before do
-      allow(Dir).to receive(:home).and_return(tmp)
-      allow(Dude::StatusLine::StatusFile).to receive(:load).and_return({})
-      allow(Dude::StatusLine::StatusFile).to receive(:save)
-      FileUtils.mkdir_p(cwd)
-      FileUtils.mkdir_p("#{claude}/sessions")
-      File.write(
-        "#{claude}/sessions/1.json",
-        JSON.generate('sessionId' => 'sid', 'name' => 'silo')
-      )
-      File.write(own, "rules\n")
-      File.write(transcript, "#{JSON.generate(word)}\n")
-    end
-
-    def line
-      block = Dude::Local::Block.new(input, claude)
-      Dude::Local::Line.new(input, block).call
-    end
-
-    it 'writes the new words one time' do
-      allow_any_instance_of(Dude::Local::Marker).to receive(:time)
-        .and_wrap_original do |original|
-          time = original.call
-          if Thread.current[:hold]
-            held.push(:held)
-            release.pop
-          end
-          time
-        end
-      first = Thread.new do
-        Thread.current[:hold] = true
-        line
+  it 'gives up on a path another holder keeps past the limit' do
+    first = Thread.new do
+      described_class.new(path).call do
+        held.push(:held)
+        release.pop
       end
-      held.pop
-      second = Thread.new { line }
-      expect(second.join(0.5)).to be_nil
-      release.push(:go)
-      first.join
-      second.join
-      expect(File.read(own).scan('- ship it').size).to eq(1)
     end
+    held.pop
+    expect(described_class.new(path, 0.2).call { :gave_up }).to eq(:gave_up)
+    release.push(:go)
+    first.join
   end
 end

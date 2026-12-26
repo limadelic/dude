@@ -88,4 +88,14 @@ describe Dude::Local::Merge do
       end
     end
   end
+
+  describe '#locked' do
+    context 'when there is no transcript' do
+      let(:transcript) { nil }
+
+      it 'runs the block with no lock' do
+        expect(sut.locked('/zorb/CLAUDE.local.md') { :ran }).to eq(:ran)
+      end
+    end
+  end
 end

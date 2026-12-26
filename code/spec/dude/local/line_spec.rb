@@ -340,4 +340,135 @@ describe Dude::Local::Line do
       expect(line).to be_nil
     end
   end
+
+  describe 'two recap runs of one session' do
+    let(:held) { Queue.new }
+    let(:release) { Queue.new }
+    let(:transcript) { "#{tmp}/session.jsonl" }
+    let(:word) do
+      {
+        'type' => 'user', 'timestamp' => '2030-01-06T09:00:00.000Z',
+        'origin' => { 'kind' => 'human' }, 'promptSource' => 'typed',
+        'uuid' => 'typed-uuid',
+        'message' => { 'role' => 'user', 'content' => 'ship it' }
+      }
+    end
+    let(:input) do
+      {
+        'session_id' => 'sid', 'cwd' => cwd,
+        'hook_event_name' => 'PreCompact', 'transcript_path' => transcript
+      }
+    end
+    let(:summary) do
+      "The local at #{own} holds all state. Keep only this path."
+    end
+
+    before do
+      local_of('silo')
+      File.write(transcript, "#{JSON.generate(word)}\n")
+    end
+
+    it 'writes the new words one time' do
+      allow_any_instance_of(Dude::Local::Marker).to receive(:time)
+        .and_wrap_original do |original|
+          time = original.call
+          if Thread.current[:hold]
+            held.push(:held)
+            release.pop
+          end
+          time
+        end
+      first = Thread.new do
+        Thread.current[:hold] = true
+        line
+      end
+      held.pop
+      second = Thread.new { line }
+      expect(second.join(0.5)).to be_nil
+      release.push(:go)
+      first.join
+      second.join
+      expect(File.read(own).scan('- ship it').size).to eq(1)
+    end
+
+    context 'when two sessions write one local at once' do
+      let(:other_transcript) { "#{tmp}/other.jsonl" }
+      let(:other_input) do
+        input.merge(
+          'session_id' => 'sid2', 'transcript_path' => other_transcript
+        )
+      end
+      let(:other_word) do
+        word.merge(
+          'uuid' => 'other-uuid',
+          'message' => { 'role' => 'user', 'content' => 'other words' }
+        )
+      end
+
+      before do
+        File.write(
+          "#{claude}/sessions/2.json",
+          JSON.generate('sessionId' => 'sid2', 'name' => 'silo')
+        )
+        File.write(other_transcript, "#{JSON.generate(other_word)}\n")
+      end
+
+      def other_line
+        block = Dude::Local::Block.new(other_input, claude)
+        Dude::Local::Line.new(other_input, block).call
+      end
+
+      it 'keeps the words of both, one time each' do
+        allow_any_instance_of(Dude::Local::Marker).to receive(:time)
+          .and_wrap_original do |original|
+            if Thread.current[:hold]
+              held.push(:held)
+              release.pop
+            end
+            original.call
+          end
+        first = Thread.new do
+          Thread.current[:hold] = true
+          line
+        end
+        held.pop
+        second = Thread.new { other_line }
+        blocked = second.join(0.5).nil?
+        release.push(:go)
+        first.join
+        second.join
+        text = File.read(own)
+        expect(blocked).to be(true)
+        expect(text.scan('- ship it').size).to eq(1)
+        expect(text.scan('- other words').size).to eq(1)
+      end
+    end
+
+    context 'when the lock file cannot be opened' do
+      before { File.write("#{claude}/dude", 'not a folder') }
+
+      it 'saves the words and prints the summary' do
+        expect(line).to eq(summary)
+        expect(File.read(own)).to include('- ship it')
+      end
+    end
+
+    context 'when another recap keeps the lock past the limit' do
+      before { stub_const('Dude::Local::Lock::LIMIT', 0.2) }
+
+      it 'saves the words and prints the summary' do
+        holder = Thread.new do
+          Dude::Local::Merge.new(transcript).locked(own) do
+            held.push(:held)
+            release.pop
+          end
+        end
+        held.pop(timeout: 5)
+        expect(line).to eq(summary)
+        expect(File.read(own)).to include('- ship it')
+        release.push(:go)
+        holder.join
+      end
+    end
+  end
 end

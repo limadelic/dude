@@ -40,7 +40,7 @@ module Dude
         return unless path
 
         merge = Merge.new(@input['transcript_path'])
-        merge.locked { record(merge) }
+        merge.locked(path) { record(merge) }
         summary(path)
       end
 

@@ -19,10 +19,10 @@ module Dude
         marker.write(fresh.last[:at])
       end
 
-      def locked(&block)
+      def locked(local, &block)
         return yield unless @transcript
 
-        Lock.new("#{stem}.lock").call(&block)
+        Lock.new(Lock.key(local)).call(&block)
       end
 
       private
