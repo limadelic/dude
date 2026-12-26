@@ -15,8 +15,12 @@ describe Dude::Dudes::ForkCreation do
   let(:failed_wait) do
     [[:add], [:local], [:start], [:add, 'k9'], [:wait], *undo]
   end
+  let(:failed_place) do
+    [[:add], [:local], [:start], [:add, 'k9'], [:wait], [:place], *undo]
+  end
   let(:made) { "made: otter ⑂ kit\n" }
   let(:no_room) { "failed: otter ⑂ kit: no room\n" }
+  let(:no_paint) { "failed: otter ⑂ kit: no paint\n" }
   let(:no_transcript) { "failed: otter ⑂ kit: no transcript for otter ⑂ kit\n" }
   let(:interrupted) { "failed: interrupted\n" }
   let(:row) { Object.new }
@@ -99,6 +103,20 @@ describe Dude::Dudes::ForkCreation do
       it 'prints the failed line and undoes everything' do
         expect { sut.call }.to output(no_transcript).to_stderr
         expect(calls).to eq(failed_wait)
+      end
+    end
+
+    context 'when the place fails' do
+      before do
+        stub(place).call do
+          calls << [:place]
+          raise Dude::Dudes::Claude::Failed, 'no paint'
+        end
+      end
+
+      it 'prints the failed line and undoes everything' do
+        expect { sut.call }.to output(no_paint).to_stderr
+        expect(calls).to eq(failed_place)
       end
     end
 
