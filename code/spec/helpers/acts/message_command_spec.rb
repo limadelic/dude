@@ -6,9 +6,12 @@ describe Dude::Helpers::Acts::MessageCommand do
 
   let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[dom elm please push your work] }
+  let(:text) { 'please push your work' }
   let(:registry) { Object.new }
   let(:targets) { Object.new }
   let(:agents) { Object.new }
+  let(:fern) { Object.new }
+  let(:reed) { Object.new }
   let(:live) { [{ 'name' => 'elm.fern' }, { 'name' => 'elm.reed' }] }
   let(:dudes) do
     [
@@ -16,180 +19,133 @@ describe Dude::Helpers::Acts::MessageCommand do
       Dude::Helpers::MoveTarget.new('elm.reed', 'r1', 'elm')
     ]
   end
-  let(:failed) { {} }
-  let(:kinds) { {} }
-  let(:sent) { [] }
+  let(:fern_sent) { "“please push your work” → sent to elm.fern\n" }
+  let(:reed_sent) { "“please push your work” → sent to elm.reed\n" }
+  let(:fern_held) { "“please push your work” → held by elm.fern\n" }
+  let(:fern_off) { "elm.fern is off\n" }
+  let(:fern_failed) { "failed: elm.fern: no answer\n" }
+  let(:both_sent) { "#{fern_sent}#{reed_sent}" }
+  let(:off_sent) { "#{fern_off}#{reed_sent}" }
+  let(:held_sent) { "#{fern_held}#{reed_sent}" }
+  let(:failed_sent) { "#{fern_failed}#{reed_sent}" }
+  let(:none_off) { "elm.fern is off\nelm.reed is off\n" }
+  let(:zero) { "0 dudes\n" }
+  let(:zero_exit) { raise_error(quit).and output(zero).to_stdout }
+  let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
+  let(:none_exit) { raise_error(quit).and output(none_off).to_stdout }
+  let(:failed_exit) { raise_error(quit).and output(failed_sent).to_stdout }
+  let(:silent_exit) { raise_error(SystemExit).and output('').to_stdout }
+  let(:too_wide) { "failed: that means more than one dude: name one\n" }
+  let(:wide_exit) { raise_error(quit).and output(too_wide).to_stdout }
+  let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
+  let(:usage_exit) { raise_error(quit).and output(usage).to_stderr }
+
+  def run = expect { sut.call }
 
   before do
     stub(Dude::Helpers::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows.with_no_args { live }
-    stub(Dude::Dudes::Talk::Message).new do |name, text|
-      sent << [name, text]
-      sender(name)
-    end
-  end
-
-  def sender(name)
-    reason = failed[name]
-    Object.new.tap do |object|
-      stub(object).call { outcome(name, reason) }
-    end
-  end
-
-  def outcome(name, reason)
-    raise Dude::Dudes::Claude::Failed, reason if reason
-
-    kinds.fetch(name, :sent)
+    stub(fern).call { :sent }
+    stub(reed).call { :sent }
+    stub(Dude::Dudes::Talk::Message).new('elm.fern', text) { fern }
+    stub(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }
   end
 
   describe '#call' do
-    it 'prints the message and the dude for each one that got it' do
-      expect { sut.call }.to output(<<~OUT).to_stdout
-        “please push your work” → sent to elm.fern
-        “please push your work” → sent to elm.reed
-      OUT
-      expect(sent).to eq(
-        [
-          ['elm.fern', 'please push your work'],
-          ['elm.reed', 'please push your work']
-        ]
-      )
+    context 'when both dudes are live' do
+      before do
+        mock(Dude::Dudes::Talk::Message).new('elm.fern', text) { fern }.ordered
+        mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }.ordered
+      end
+
+      it('sends the text to each dude in order') { sut.call }
+
+      it('says each dude that got it') { run.to output(both_sent).to_stdout }
     end
 
     context 'when a dude is not live' do
       let(:live) { [{ 'name' => 'elm.reed' }] }
 
-      it 'says it is off and sends it nothing' do
-        expect { sut.call }.to output(<<~OUT).to_stdout
-          elm.fern is off
-          “please push your work” → sent to elm.reed
-        OUT
-        expect(sent).to eq([['elm.reed', 'please push your work']])
+      before do
+        dont_allow(Dude::Dudes::Talk::Message).new('elm.fern', text)
+        mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }
       end
+
+      it('says it is off, sends the rest') { run.to output(off_sent).to_stdout }
     end
 
     context 'when a dude is held' do
-      let(:kinds) { { 'elm.fern' => :held } }
+      before { stub(fern).call { :held } }
 
-      it 'says held by and exits 0' do
-        expect do
-          expect { sut.call }.not_to raise_error
-        end.to output(<<~OUT).to_stdout
-          “please push your work” → held by elm.fern
-          “please push your work” → sent to elm.reed
-        OUT
-      end
+      it('says held by and exits 0') { run.to output(held_sent).to_stdout }
     end
 
     context 'when no dude is live' do
       let(:live) { [] }
 
-      it 'says each is off and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output(<<~OUT).to_stdout
-          elm.fern is off
-          elm.reed is off
-        OUT
-      end
+      before { dont_allow(Dude::Dudes::Talk::Message).new }
+
+      it('says each is off and exits 1') { run.to none_exit }
     end
 
     context 'when the set is empty' do
       let(:words) { %w[dom elm hi] }
       let(:dudes) { [] }
 
-      it 'prints 0 dudes and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("0 dudes\n").to_stdout
-      end
+      it('prints 0 dudes and exits 1') { run.to zero_exit }
     end
 
     context 'when the words are a loops filter and nobody is found' do
       let(:words) { %w[loops how are you] }
       let(:dudes) { [] }
 
-      it 'prints 0 dudes and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("0 dudes\n").to_stdout
-      end
+      it('prints 0 dudes and exits 1') { run.to zero_exit }
     end
 
     context 'when the words are a nags filter and nobody is found' do
       let(:words) { %w[nags how are you] }
       let(:dudes) { [] }
 
-      it 'prints 0 dudes and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("0 dudes\n").to_stdout
-      end
+      it('prints 0 dudes and exits 1') { run.to zero_exit }
     end
 
     context 'when a dude does not get the message' do
-      let(:failed) { { 'elm.fern' => 'no answer from elm.fern' } }
-
-      it 'prints the failure, sends to the others and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output(<<~OUT).to_stdout
-          failed: elm.fern: no answer from elm.fern
-          “please push your work” → sent to elm.reed
-        OUT
-        expect(sent.size).to eq(2)
+      before do
+        stub(fern).call { raise Dude::Dudes::Claude::Failed, 'no answer' }
+        mock(Dude::Dudes::Talk::Message).new('elm.fern', text) { fern }
+        mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }
       end
+
+      it('prints the failure and the rest, exits 1') { run.to failed_exit }
     end
 
     context 'when the filter is a ls word with a minus color' do
       let(:words) { %w[ls -color hi] }
       let(:dudes) { [] }
 
-      it 'is a message to the set' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit)
-        end.to output("0 dudes\n").to_stdout
-      end
+      it('is a message to the set') { run.to zero_exit }
     end
 
     context 'when a ls word is taken out of the set' do
       let(:words) { %w[ls -ls hi] }
       let(:dudes) { [] }
 
-      it 'is a message to the empty set, not too wide' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit)
-        end.to output("0 dudes\n").to_stdout
-      end
+      it('is a message to the empty set') { run.to zero_exit }
     end
 
     context 'when the dude is unknown' do
       let(:words) { %w[@ gecko hi] }
 
       before do
-        stub(targets).call { Dude::Dudes::Lists::Exact.abort_missing('@', 'gecko') }
+        dont_allow(Dude::Dudes::Talk::Message).new
+        stub(targets).call { raise Dude::Refusal, 'no dude named gecko' }
       end
 
-      it 'prints nothing and sends nothing' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit)
-        end.to output('').to_stdout
-        expect(sent).to eq([])
-      end
+      it('prints nothing and sends nothing') { run.to silent_exit }
 
-      it 'names the unknown dude on stderr and exits 1' do
+      it('names the unknown dude on stderr and exits 1') do
         expect_refusal("failed: no dude named gecko\n") { sut.call }
       end
     end
@@ -197,29 +153,17 @@ describe Dude::Helpers::Acts::MessageCommand do
     context 'when every filter is ls' do
       let(:words) { %w[ls ls hi there] }
 
-      it 'fails as too wide and sends nothing' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end
-          .to output("failed: that means more than one dude: name one\n")
-          .to_stdout
-        expect(sent).to eq([])
-      end
+      before { dont_allow(Dude::Dudes::Talk::Message).new }
+
+      it('fails as too wide and exits 1') { run.to wide_exit }
     end
 
     context 'when there is no filter' do
       let(:words) { %w[hi there] }
 
-      it 'prints the usage and sends nothing' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
-        expect(sent).to eq([])
-      end
+      before { dont_allow(Dude::Dudes::Talk::Message).new }
+
+      it('prints the usage and exits 1') { run.to usage_exit }
     end
   end
 end
