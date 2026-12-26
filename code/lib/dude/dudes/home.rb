@@ -21,6 +21,7 @@ module Dude
       end
 
       def make
+        @made_claude = !File.exist?(claude)
         FileUtils.mkdir_p(path)
         Home.files(@name, @dom).each { write(_1, _2) }
       end
@@ -30,11 +31,14 @@ module Dude
 
         FileUtils.mv(path, Dir.mktmpdir)
         Dir.rmdir(parent) if Dir.empty?(parent)
+        Dir.rmdir(claude) if @made_claude && Dir.empty?(claude)
       end
 
       def parent = File.dirname(path)
 
       private
+
+      def claude = File.join(@folder, '.claude')
 
       def write(file, text)
         File.write(File.join(path, file), text)

@@ -39,6 +39,7 @@ describe Dude::Dudes::Creation do
       expect { make.call }.to raise_error(SystemExit)
     end.to output("failed: interrupted\n").to_stdout
     expect(File.exist?(home_path)).to be false
+    expect(File.exist?(File.join(folder, '.claude'))).to be false
     expect(rows).not_to include('robin')
     expect { make.call }.to output("made: robin\n").to_stdout
   end

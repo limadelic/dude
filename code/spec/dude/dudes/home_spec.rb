@@ -91,5 +91,40 @@ describe Dude::Dudes::Home do
       dont_allow(FileUtils).mv
       expect { sut.discard }.not_to raise_error
     end
+
+    context 'with the claude folder' do
+      let(:dot) { "#{folder}/.claude" }
+      let(:dudes) { "#{folder}/.claude/dudes" }
+      let(:existed) { false }
+      let(:gone) { [] }
+
+      before do
+        stub(File).exist?(dot) { existed }
+        stub(Dir).rmdir { |dir| gone << dir }
+        sut.make
+      end
+
+      it 'takes out the claude folder when this run made it and it is empty' do
+        stub(Dir).empty? { true }
+        sut.discard
+        expect(gone).to eq([dudes, dot])
+      end
+
+      it 'keeps the claude folder when it has a file of another' do
+        stub(Dir).empty? { |dir| dir == dudes }
+        sut.discard
+        expect(gone).to eq([dudes])
+      end
+
+      context 'when the claude folder was there before' do
+        let(:existed) { true }
+
+        it 'keeps the empty claude folder' do
+          stub(Dir).empty? { true }
+          sut.discard
+          expect(gone).to eq([dudes])
+        end
+      end
+    end
   end
 end
