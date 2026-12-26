@@ -1,4 +1,4 @@
-require_relative '../../features/support/run/gem_sandbox'
+require_relative '../features/support/run/gem_sandbox'
 
 RSpec.describe GemSandbox do
   let(:root) do
