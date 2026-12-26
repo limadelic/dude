@@ -19,7 +19,7 @@ World(MeSession)
 
 HOME_ROSTERS = %w[
   plain twobars
-  folders linked stops checked moving retired switched sorting renaming locals
+  folders stops checked moving retired switched sorting renaming locals
   roled whoami named byname freenew removedfree
 ]
 
