@@ -4,6 +4,10 @@ require_relative '../../lib/dude/helpers/cli'
 describe 'bin/dude' do
   let(:bin) { File.expand_path('../../bin/dude', __dir__) }
 
+  def bundler_off
+    ENV.keys.grep(/\A(BUNDLE|RUBYOPT|RUBYLIB)/).to_h { [_1, nil] }
+  end
+
   it 'prints a refusal on stderr and exits 1' do
     allow(Dude::Helpers::Cli).to receive(:start) do
       raise Dude::Refusal, 'that means more than one dude: name one'
@@ -40,10 +44,6 @@ describe 'bin/dude' do
         'LC_ALL' => 'C',
         'PATH' => "#{fake}:/usr/bin:/bin"
       }.merge(bundler_off)
-    end
-
-    def bundler_off
-      ENV.keys.grep(/\A(BUNDLE|RUBYOPT|RUBYLIB)/).to_h { [_1, nil] }
     end
 
     def line(data)
@@ -107,6 +107,39 @@ describe 'bin/dude' do
       expect(out).to eq("“hello” → held by #{name}\n")
       expect(err).to eq('')
       expect(status.exitstatus).to eq(0)
+    end
+  end
+
+  describe 'a run cut short while the files load' do
+    let(:home) { Dir.mktmpdir('bin_home') }
+    let(:folder) { Dir.mktmpdir('bin_thor') }
+    let(:env) do
+      { 'HOME' => home, 'PATH' => ENV.fetch('PATH') }.merge(bundler_off)
+    end
+
+    after do
+      FileUtils.rm_rf(home)
+      FileUtils.rm_rf(folder)
+    end
+
+    def run_with(thor)
+      File.write(File.join(folder, 'thor.rb'), thor)
+      Open3.capture3(env, RbConfig.ruby, '-I', folder, bin, 'version')
+    end
+
+    it 'exits 130 with no output on Ctrl-C' do
+      out, err, status = run_with(
+        "Process.kill('INT', Process.pid)\nsleep 1\n"
+      )
+      expect(out).to eq('')
+      expect(err).to eq('')
+      expect(status.exitstatus).to eq(130)
+    end
+
+    it 'names the LoadError and no NameError' do
+      _out, err, _status = run_with("raise LoadError, 'x'\n")
+      expect(err).to include('x (LoadError)')
+      expect(err).not_to include('NameError')
     end
   end
 end
