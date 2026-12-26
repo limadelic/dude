@@ -37,10 +37,11 @@ describe Dude::Helpers::Cli do
       expect(output).to include('subfolder')
     end
 
-    it 'raises error when no dude is running' do
+    it 'says so in one line when no dude is running' do
       stub(dudes).current { nil }
 
-      expect { sut.sub('myapp') }.to raise_error('No dude running')
+      expect { sut.sub('myapp') }
+        .to raise_error(SystemExit, 'failed: no dude running')
     end
   end
 end

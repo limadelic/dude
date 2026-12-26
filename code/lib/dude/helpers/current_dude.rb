@@ -5,7 +5,7 @@ module Dude
 
       def current_dude
         require_relative '../pubs/dudes'
-        current_dudes.current or raise "No dude running"
+        current_dudes.current or abort 'failed: no dude running'
       end
 
       def current_dudes

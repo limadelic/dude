@@ -68,10 +68,9 @@ describe Dude::Helpers::Cli do
     context 'when no dude is running' do
       before { stub(dudes).current { nil } }
 
-      it 'raises error when no dude is running' do
-        expect { sut.invoke(:reply, ['sender', 'hello']) }.to raise_error(
-          'No dude running'
-        )
+      it 'says so in one line' do
+        expect { sut.invoke(:reply, ['sender', 'hello']) }
+          .to raise_error(SystemExit, 'failed: no dude running')
       end
     end
   end
