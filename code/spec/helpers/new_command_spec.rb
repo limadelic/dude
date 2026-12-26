@@ -11,6 +11,11 @@ describe Dude::Helpers::NewCommand do
   let(:creation) { Object.new }
   let(:fig) { { 'name' => 'fig', 'path' => '/fixture/dom/fig' } }
   let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
+  let(:agents) { Object.new }
+  let(:live) { [] }
+  let(:parked) { Object.new }
+  let(:off) { {} }
+  let(:removed) { [] }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
@@ -18,6 +23,11 @@ describe Dude::Helpers::NewCommand do
     stub(store).load { [fig] }
     stub(Dude::Dudes::Creation).new('robin', fig, registry, nil) { creation }
     stub(creation).call
+    stub(Dude::Loops::Agents).new { agents }
+    stub(agents).rows('--all') { live }
+    stub(Dude::Dudes::Parked).new { parked }
+    stub(parked).read { off }
+    stub(registry).removed { removed }
   end
 
   shared_examples 'the usage' do
@@ -465,6 +475,119 @@ describe Dude::Helpers::NewCommand do
     it 'adds the fork row with no dom key' do
       mock(roster).add('silos', 'otter ⑂ kit', row)
       sut.call
+    end
+  end
+
+  shared_examples 'a taken fork' do
+    it 'adds no row' do
+      dont_allow(roster).add
+      expect { sut.call }.to raise_error(SystemExit)
+    end
+
+    it 'says it is there already and exits 1' do
+      expect do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output("failed: otter ⑂ kit is there already\n").to_stderr
+    end
+
+    it 'says no fork is made' do
+      expect { sut.call }.to raise_error(SystemExit).and output('').to_stdout
+    end
+  end
+
+  context 'when a fork of a dude is taken' do
+    let(:words) { %w[@ otter new fork kit] }
+    let(:targets) { Object.new }
+    let(:roster) { Object.new }
+    let(:selection) { Object.new }
+    let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
+    let(:rows) do
+      {
+        'otter ⑂ kit' => { 'id' => 'k1', 'parent' => 'otter', 'fork' => 'kit' }
+      }
+    end
+
+    before do
+      stub(Dude::Helpers::Targets).new(words, registry) { targets }
+      stub(targets).call { [otter] }
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).call
+      stub(registry).roster { rows }
+      stub(registry).parentage { Dude::Dudes::Parentage.new(rows) }
+      stub(registry).known_rows { rows }
+      stub(Dude::Dudes::Roster).new { roster }
+    end
+
+    context 'when the roster has the fork' do
+      it_behaves_like 'a taken fork'
+    end
+
+    context 'when the fork is removed' do
+      let(:rows) { {} }
+      let(:removed) { ['otter ⑂ kit'] }
+
+      it_behaves_like 'a taken fork'
+    end
+
+    context 'when the fork has a live session' do
+      let(:rows) { {} }
+      let(:live) { [{ 'name' => 'otter ⑂ kit', 'sessionId' => 'k1' }] }
+
+      it_behaves_like 'a taken fork'
+    end
+
+    context 'when the fork is switched off' do
+      let(:rows) { {} }
+      let(:off) { { 'otter ⑂ kit' => { 'id' => 'k1' } } }
+
+      it_behaves_like 'a taken fork'
+    end
+  end
+
+  context 'when one fork of a set is taken' do
+    let(:words) { %w[dom fig new fork kit] }
+    let(:targets) { Object.new }
+    let(:roster) { Object.new }
+    let(:selection) { Object.new }
+    let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
+    let(:lark) { Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig') }
+    let(:rows) do
+      {
+        'otter ⑂ kit' => { 'id' => 'k1', 'parent' => 'otter', 'fork' => 'kit' }
+      }
+    end
+    let(:lark_row) { { 'dom' => 'fig', 'parent' => 'lark', 'fork' => 'kit' } }
+
+    before do
+      stub(Dude::Helpers::Targets).new(words, registry) { targets }
+      stub(targets).call { [otter, lark] }
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).call
+      stub(registry).roster { rows }
+      stub(registry).parentage { Dude::Dudes::Parentage.new(rows) }
+      stub(registry).known_rows { rows }
+      stub(Dude::Dudes::Roster).new { roster }
+      stub(roster).add
+    end
+
+    it 'adds the row of the free fork only' do
+      mock(roster).add('silos', 'lark ⑂ kit', lark_row)
+      expect { sut.call }.to raise_error(SystemExit)
+    end
+
+    it 'says the taken fork and exits 1' do
+      expect do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output("failed: otter ⑂ kit is there already\n").to_stderr
+    end
+
+    it 'says only the made fork on stdout' do
+      expect { sut.call }.to raise_error(SystemExit)
+        .and output("made: lark ⑂ kit\n").to_stdout
     end
   end
 end

@@ -6,6 +6,13 @@ Feature: A plain name is a dude
       | made: otter ⑂ kit |
 
   @roster:figforks
+  Scenario: A new fork with a taken name fails
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > dude otter new fork kit
+      | failed: otter ⑂ kit is there already |
+
+  @roster:figforks
   Scenario: A plain name after a dom takes only that name
     * > dude dom fig otter off
       | otter is off already |
