@@ -64,15 +64,14 @@ describe Dude::Dudes::Roster do
     path
   end
 
-  it 'gives a removed fork with no row the dom of its parent' do
+  it 'writes a removed fork with no row without a dom' do
     Dir.mktmpdir('forkrow') do |dir|
       oak = { 'oak' => { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' } }
       path = dom_roster(dir, oak)
       described_class.new(path).remove('silos', 'oak ⑂ fig', 'f1')
       row = JSON.load_file(path).dig('silos', 'oak ⑂ fig')
       expect(row).to eq(
-        'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig', 'dom' => 'plum',
-        'removed' => true
+        'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig', 'removed' => true
       )
     end
   end
@@ -108,6 +107,33 @@ describe Dude::Dudes::Roster do
       expect(row).to eq('id' => 'f1', 'parent' => 'oak', 'fork' => 'fig')
       out = lists(path, struck: true).call(nil, forks: true)
       expect(out).to include('oak ⑂ fig')
+    end
+  end
+
+  it 'gives a restored fork the dom its parent gets after the remove' do
+    Dir.mktmpdir('forkrow') do |dir|
+      path = removed_fork(dir)
+      data = JSON.load_file(path)
+      data['silos']['oak']['dom'] = 'plum'
+      data['doms']['plum'] = {}
+      File.write(path, JSON.generate(data))
+      described_class.new(path).restore('silos', 'oak ⑂ fig')
+      roster = JSON.load_file(path)['silos']
+      expect(Dude::Dudes::Parentage.new(roster).dom('oak ⑂ fig')).to eq('plum')
+    end
+  end
+
+  it 'keeps the own dom of a removed fork over the dom of its parent' do
+    Dir.mktmpdir('forkrow') do |dir|
+      path = removed_fork(dir)
+      data = JSON.load_file(path)
+      data['silos']['oak']['dom'] = 'plum'
+      data['silos']['oak ⑂ fig'] = {
+        'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig', 'dom' => 'elm'
+      }
+      File.write(path, JSON.generate(data))
+      roster = JSON.load_file(path)['silos']
+      expect(Dude::Dudes::Parentage.new(roster).dom('oak ⑂ fig')).to eq('elm')
     end
   end
 

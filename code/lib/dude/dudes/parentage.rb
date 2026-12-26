@@ -4,13 +4,11 @@ module Dude
       MARK = ' ⑂ '
       LOCAL_WORDS = { 'idol' => 'role', 'core' => 'role', 'solo' => 'gig' }
 
-      def self.row(name, id, rows = {})
+      def self.row(name, id)
         parent, fork = name.split(MARK, 2)
         return { 'id' => id, 'type' => 'solo' } unless fork
 
-        row = { 'id' => id, 'parent' => parent, 'fork' => fork }
-        dom = rows.dig(parent, 'dom')
-        dom ? row.merge('dom' => dom) : row
+        { 'id' => id, 'parent' => parent, 'fork' => fork }
       end
 
       def initialize(roster)
@@ -29,6 +27,10 @@ module Dude
         fork?(name) && [name, @roster[name]['fork']].any? do |value|
           File.fnmatch(query, value)
         end
+      end
+
+      def dom(name)
+        @roster.dig(name, 'dom') || @roster.dig(parent(name), 'dom')
       end
 
       def kind(name)

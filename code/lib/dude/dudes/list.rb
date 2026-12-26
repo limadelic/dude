@@ -1,5 +1,6 @@
 require_relative '../loops/agents'
 require_relative 'aside'
+require_relative 'parentage'
 require_relative '../dom/assignment'
 require_relative '../dom/rank'
 require_relative '../dom/store'
@@ -92,7 +93,7 @@ module Dude
       end
 
       def dom_order(doms, placed, kept, rows)
-        rostered = listed(rows, kept).values.filter_map { |d| d['dom'] }
+        rostered = listed(rows, kept).keys.filter_map { |name| dom_of(name) }
         names = doms.map { |d| d['name'] }
         Dom::Store.order(rostered | (names & placed.keys))
       end
@@ -112,10 +113,10 @@ module Dude
 
       def listed(rows, kept)
         roster_kept = @struck ? kept : kept.with(predicates.of_live(rows))
-        shown.select { |name, data| roster_kept.call(name, known(data['dom'])) }
+        shown.select { |name, _| roster_kept.call(name, dom_of(name)) }
       end
 
-      def known(dom) = (dom if @known.include?(dom))
+      def dom_of(name) = (@known & [Parentage.new(shown).dom(name)]).first
 
       def shown = @struck ? @registry.known_rows : @registry.plain_roster
 

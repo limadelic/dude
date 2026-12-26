@@ -3,6 +3,22 @@ require_relative '../../../lib/dude/dudes/parentage'
 
 describe Dude::Dudes::Parentage do
   let(:sut) { described_class.new(roster) }
+
+  it 'gives a fork with no dom of its own the dom of its parent' do
+    roster = {
+      'oak' => { 'dom' => 'plum', 'type' => 'core' },
+      'oak ⑂ fig' => { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' }
+    }
+    expect(described_class.new(roster).dom('oak ⑂ fig')).to eq('plum')
+  end
+
+  it 'keeps the own dom of a fork over the dom of its parent' do
+    roster = {
+      'oak' => { 'dom' => 'plum', 'type' => 'core' },
+      'oak ⑂ fig' => { 'parent' => 'oak', 'fork' => 'fig', 'dom' => 'elm' }
+    }
+    expect(described_class.new(roster).dom('oak ⑂ fig')).to eq('elm')
+  end
   let(:roster) do
     {
       'oak' => { 'dom' => 'oak', 'type' => 'core' },

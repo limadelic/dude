@@ -6,6 +6,7 @@ require_relative 'group_name'
 require_relative 'dudes/aside'
 require_relative 'dudes/known'
 require_relative 'dudes/paint'
+require_relative 'dudes/parentage'
 require_relative 'on_off_dude'
 
 module Dude
@@ -89,9 +90,8 @@ module Dude
       [[before, after].find(&:any?), word, []]
     end
 
-    def mv_or_color(word, before, after)
+    def mv_or_color(word, before, after) =
       word == 'mv' ? mv_at(before, after) : color_group(before, after)
-    end
 
     def mv_group(before, after)
       [before, 'mv', after] if move?(after) || mid?(after, 'dom')
@@ -140,8 +140,9 @@ module Dude
     def dude?(term)
       return false unless term.name
 
-      @registry.roster.any? do |name, row|
-        [name, row['dom'], name.split('.').first].include?(term.name)
+      parentage = Dudes::Parentage.new(@registry.roster)
+      @registry.roster.any? do |name, _row|
+        [name, parentage.dom(name), name.split('.').first].include?(term.name)
       end
     end
   end
