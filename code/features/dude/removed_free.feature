@@ -25,6 +25,8 @@ Feature: The name of a removed dude is free, and the removed dude comes back
     * > dude rm dude
       | removed: dude |
     * > dude new
+      | dude is dude1 now |
+      | dude ⑂ feat is dude1 ⑂ feat now |
       | made: dude |
     * > dude forks
       | dude1 ⑂ feat |

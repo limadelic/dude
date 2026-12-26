@@ -103,6 +103,12 @@ describe Dude::Dudes::Rename do
       expect { sut.call }.to raise_error(SystemExit)
       expect(calls).to eq([])
     end
+
+    it 'says no dude is in a new name' do
+      expect do
+        expect { sut.call }.to raise_error(SystemExit)
+      end.not_to output(/ now\n/).to_stdout
+    end
   end
 
   describe '#call' do
@@ -124,7 +130,12 @@ describe Dude::Dudes::Rename do
     end
 
     it 'says the dude is in its new name' do
-      expect { sut.call }.to output("otter is wren now\n").to_stdout
+      expect { sut.call }.to output(
+        "otter is wren now\n" \
+        "otter ⑂ crow is wren ⑂ crow now\n" \
+        "otter ⑂ dew is wren ⑂ dew now\n" \
+        "otter ⑂ heron is wren ⑂ heron now\n"
+      ).to_stdout
     end
 
     context 'when the set is a fork alone' do

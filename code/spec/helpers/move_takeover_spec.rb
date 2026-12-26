@@ -91,6 +91,7 @@ describe Dude::Helpers::MoveCommand do
   def run_mv(words)
     original, $stdout = $stdout, StringIO.new
     described_class.new(words, registry).call
+    $stdout.string
   ensure
     $stdout = original
   end
@@ -100,6 +101,12 @@ describe Dude::Helpers::MoveCommand do
       write_job('walter', 'old')
       write_session('old', 'walter')
       write_transcript('old')
+    end
+
+    it 'prints one line for the dude when it has no fork' do
+      stub(agents).rows { [live.first] }
+      expect(run_mv(%w[@ walter mv sage]))
+        .to eq("walter is walter1 now\nwalter is sage now\n")
     end
 
     it 'keeps the removed walter as walter1 with its own files' do
@@ -136,12 +143,26 @@ describe Dude::Helpers::MoveCommand do
       write_transcript('d1')
     end
 
-    it 'moves walter and its fork to plum without a half move' do
-      expect { run_mv(%w[@ walter mv dom plum]) }.not_to raise_error
+    it 'moves the live walter to plum and the fork stays with walter1' do
+      run_mv(%w[@ walter mv dom plum])
+      expect(rows_of(state['roster']))
+        .to eq('walter1' => ['old', true], 'walter1 ⑂ dew' => ['d1', false])
+      expect(state['jobs']['/.claude/jobs/w2/state.json'])
+        .to include('name' => 'walter')
     end
 
-    it 'renames to sage and moves to plum without a half move' do
-      expect { run_mv(%w[@ walter mv sage dom plum]) }.not_to raise_error
+    it 'renames the live walter to sage and the fork stays with walter1' do
+      run_mv(%w[@ walter mv sage dom plum])
+      expect(rows_of(state['roster']))
+        .to eq('walter1' => ['old', true], 'walter1 ⑂ dew' => ['d1', false])
+      expect(state['jobs']['/.claude/jobs/w2/state.json'])
+        .to include('name' => 'sage')
+    end
+
+    it 'names the fork that goes aside on the line after its parent' do
+      expect(run_mv(%w[@ walter mv sage])).to start_with(
+        "walter is walter1 now\nwalter ⑂ dew is walter1 ⑂ dew now\n"
+      )
     end
   end
 

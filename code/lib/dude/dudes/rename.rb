@@ -33,12 +33,19 @@ module Dude
       def write
         Parked.new.rename(names, *folder_moves)
         apply(*folder_moves)
-        puts "#{dude.name} is #{@new} now"
+        announce
       end
 
       private
 
       def dude = @dudes.first
+
+      def announce
+        puts "#{dude.name} is #{@new} now"
+        changed.except(dude.name).sort.each do |old, new|
+          puts "#{old} is #{new} now"
+        end
+      end
 
       def apply(homes, agents)
         names.each do |old, new|

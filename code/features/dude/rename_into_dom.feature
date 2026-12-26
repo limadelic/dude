@@ -5,6 +5,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
     * > dude otter mv wren dom plum
       """
       otter is wren now
+      otter ⑂ dew is wren ⑂ dew now
       moved wren: ~/dom/fig  🔴 → ~/dom/plum  🎳
       moved wren ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳
       """
@@ -29,6 +30,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
     * > dude otter mv plum dom plum
       """
       otter is plum now
+      otter ⑂ dew is plum ⑂ dew now
       moved plum: ~/dom/fig  🔴 → ~/dom/plum  🎳
       moved plum ⑂ dew: ~/dom/fig  🔴 → ~/dom/plum  🎳
       """
