@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
+require_relative '../spec_helper'
 require 'json'
 require 'tmpdir'
-require_relative '../../../lib/dude/transcript/dude_registry'
+require_relative '../../lib/dude/transcript/dude_registry'
 
 describe Dude::Transcript::DudeRegistry do
   def registry_of(dir)

@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dudes/sleep/parked'
-require_relative '../../../lib/dude/dudes/sleep/unpark'
-require_relative '../../../lib/dude/job/state_file'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/sleep/parked'
+require_relative '../../../../lib/dude/dudes/sleep/unpark'
+require_relative '../../../../lib/dude/job/state_file'
 require 'json'
 require 'tmpdir'
 
