@@ -2,4 +2,4 @@
 
 ## Shortcuts
 
-- kld: DJ Khaled
+- zip: Keep it short
