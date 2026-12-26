@@ -74,7 +74,9 @@ describe Dude::Helpers::MessageCommand do
       let(:kinds) { { 'elm.fern' => :held } }
 
       it 'says held by and exits 0' do
-        expect { sut.call }.to output(<<~OUT).to_stdout
+        expect do
+          expect { sut.call }.not_to raise_error
+        end.to output(<<~OUT).to_stdout
           “please push your work” → held by elm.fern
           “please push your work” → sent to elm.reed
         OUT
