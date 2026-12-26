@@ -5,9 +5,9 @@ require_relative '../../grammar/name'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/moves/rename'
 require_relative '../../dudes/moves/mv_names'
-require_relative '../../dudes/moves/home_dom'
+require_relative '../../dudes/moves/relocate/dom'
 require_relative '../../dudes/moves/unfork'
-require_relative '../../dudes/moves/home_move'
+require_relative '../../dudes/moves/relocate/move'
 require_relative '../../dudes/roster'
 require_relative '../../refusal'
 require_relative 'move_check'
@@ -79,7 +79,7 @@ module Dude
 
         def homed(dude)
           reload
-          Dude::Dudes::Moves::HomeMove.new(dude.name, @dom, @registry).call
+          Dude::Dudes::Moves::Relocate::Move.new(dude.name, @dom, @registry).call
           dude
         end
 
@@ -130,7 +130,7 @@ module Dude
           moved << dude.name
           Dude::Dom::Jobs::Move.new(@dom, dude.name).call
           set_row(dude.name)
-          Dude::Dudes::Moves::HomeDom.move(dude, @dom)
+          Dude::Dudes::Moves::Relocate::Dom.move(dude, @dom)
           puts "moved #{dude.name}: #{label(dude.dom)} → #{label(@dom)}"
         end
 

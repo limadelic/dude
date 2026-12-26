@@ -1,4 +1,4 @@
-require_relative '../home_rename'
+require_relative '../relocate/rename'
 
 module Dude
   module Dudes
@@ -26,7 +26,7 @@ module Dude
           def move
             return unless @home && File.exist?(@home)
 
-            @move ||= HomeRename.new(@home, @names, @shared)
+            @move ||= Relocate::Rename.new(@home, @names, @shared)
           end
         end
       end

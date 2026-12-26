@@ -149,7 +149,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       stub(renamer).shared_home? { false }
       stub(renamer).write
       stub(Dude::Transcript::DudeRegistry).new { fresh }
-      stub(Dude::Dudes::Moves::HomeMove).new { home_move }
+      stub(Dude::Dudes::Moves::Relocate::Move).new { home_move }
       stub(home_move).call
     end
 

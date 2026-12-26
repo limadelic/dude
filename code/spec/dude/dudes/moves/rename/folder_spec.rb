@@ -8,7 +8,7 @@ describe Dude::Dudes::Moves::Rename::Folder do
   let(:home) { '/h/otter' }
   let(:names) { { 'otter' => 'wren' } }
   let(:shared) { true }
-  let(:mover) { Dude::Dudes::Moves::HomeRename }
+  let(:mover) { Dude::Dudes::Moves::Relocate::Rename }
   let(:move) { Object.new }
   let(:homes) { { '/h/otter' => '/h/wren' } }
   let(:agents) { { 'otter' => 'wren' } }
@@ -38,13 +38,13 @@ describe Dude::Dudes::Moves::Rename::Folder do
   context 'with a home on disk' do
     before { stub(File).exist?('/h/otter') { true } }
 
-    context 'that calls HomeRename' do
+    context 'that calls Relocate::Rename' do
       before do
         mock(mover).new('/h/otter', names, true) { move }
         mock(move).call
       end
 
-      it('calls HomeRename with the home, names and shared') { sut.call }
+      it('calls Relocate::Rename with the home, names and shared') { sut.call }
     end
 
     context 'with a move' do
@@ -57,8 +57,8 @@ describe Dude::Dudes::Moves::Rename::Folder do
       context 'that moves' do
         before { stub(File).exist?('/h/wren') { taken } }
 
-        it('has the homes of HomeRename') { expect(sut.homes).to eq(homes) }
-        it('has the agents of HomeRename') { expect(sut.agents).to eq(agents) }
+        it('has the homes of Relocate::Rename') { expect(sut.homes).to eq(homes) }
+        it('has the agents of Relocate::Rename') { expect(sut.agents).to eq(agents) }
 
         it('is not blocked when the target is free') do
           expect(sut.blocked?).to be false

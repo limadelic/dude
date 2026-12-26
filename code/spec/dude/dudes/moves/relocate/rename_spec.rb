@@ -1,7 +1,7 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/moves/home_rename'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/moves/relocate/rename'
 
-describe Dude::Dudes::Moves::HomeRename do
+describe Dude::Dudes::Moves::Relocate::Rename do
   include RR::DSL
 
   let(:sut) { described_class.new(home, names) }

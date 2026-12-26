@@ -1,9 +1,9 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/moves/home_dom'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/moves/relocate/dom'
 require 'fileutils'
 require 'tmpdir'
 
-describe Dude::Dudes::Moves::HomeDom do
+describe Dude::Dudes::Moves::Relocate::Dom do
   let(:home) { Dir.mktmpdir }
   let(:claude) { File.join(home, 'CLAUDE.md') }
 
