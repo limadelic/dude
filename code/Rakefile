@@ -19,6 +19,7 @@ end
 desc 'Run rubocop with auto-correct on lib'
 task :cop do
   sh 'bundle exec rubocop -a lib/'
+  sh 'bundle exec rubocop --only Dude/FilesPerFolder Rakefile'
 end
 
 desc 'Verify installed binary works'
