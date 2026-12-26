@@ -23,7 +23,7 @@ describe Dude::Dudes::ForkCreation do
       mock($stdout).puts('made: otter').ordered
     end
 
-    it 'says made after the steps' do
+    it 'prints the made line after the steps' do
       sut.call
     end
 
@@ -40,7 +40,7 @@ describe Dude::Dudes::ForkCreation do
       stub(words).failed(error) { 'failed: otter' }
     end
 
-    it 'says why' do
+    it 'prints the failed line' do
       expect { sut.call }.to output("failed: otter\n").to_stderr
     end
 

@@ -14,15 +14,12 @@ describe Dude::Helpers::NewForks do
   let(:words) { nil }
 
   before do
-    $stderr = StringIO.new
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { [] }
     stub(Dude::Dudes::ForkRefusal)
       .new(otter, 'otter ⑂ kit', registry, []) { refusal }
     stub(refusal).call { words }
   end
-
-  after { $stderr = STDERR }
 
   def dude(name)
     Object.new.tap { |found| stub(found).name { name } }
@@ -35,13 +32,17 @@ describe Dude::Helpers::NewForks do
       expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
     end
 
-    it 'gives the dude back' do
-      expect(sut.call).to eq([otter])
-    end
+    context 'with a quiet screen' do
+      before { stub(Warning).warn }
 
-    it 'makes no fork' do
-      dont_allow(Dude::Dudes::ForkCreation).of(otter, 'kit', registry)
-      sut.call
+      it 'gives the dude back' do
+        expect(sut.call).to eq([otter])
+      end
+
+      it 'makes no fork' do
+        dont_allow(Dude::Dudes::ForkCreation).of(otter, 'kit', registry)
+        sut.call
+      end
     end
   end
 
@@ -82,14 +83,22 @@ describe Dude::Helpers::NewForks do
           expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
         end
 
-        it 'gives back the refused one' do
-          expect(sut.call).to eq([otter])
+        context 'with a quiet screen' do
+          before { stub(Warning).warn }
+
+          it 'gives back the refused one' do
+            expect(sut.call).to eq([otter])
+          end
         end
       end
 
-      it 'makes the fork of the other dude' do
-        mock(creation).call { true }
-        sut.call
+      context 'with a quiet screen' do
+        before { stub(Warning).warn }
+
+        it 'makes the fork of the other dude' do
+          mock(creation).call { true }
+          sut.call
+        end
       end
     end
 
