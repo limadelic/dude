@@ -23,24 +23,27 @@ describe Dude::Uninstall do
 
   it 'moves the dude state, prints the folder and says nothing stayed' do
     put('status.json')
-    expect { uninstall }.to output(
-      /went to \S+\nNothing of dude stayed\.\n/
-    ).to_stdout
+    expect { uninstall }
+      .to output(
+        /went to \S+\nNothing of dude stayed\.\n/
+      ).to_stdout
     expect(File.exist?(File.join(@home, 'status.json'))).to be false
   end
 
   it 'names what is left in the dude folder by its path' do
     put('dude/restart')
-    expect { uninstall }.to output(
-      %r{Stayed: dude/restart; your files and Claude Code\n}
-    ).to_stdout
+    expect { uninstall }
+      .to output(
+        %r{Stayed: dude/restart; your files and Claude Code\n}
+      ).to_stdout
   end
 
   it 'names a user file in the dude folder' do
     put('dude/notes.txt')
-    expect { uninstall }.to output(
-      %r{Stayed: dude/notes.txt; your files}
-    ).to_stdout
+    expect { uninstall }
+      .to output(
+        %r{Stayed: dude/notes.txt; your files}
+      ).to_stdout
   end
 
   it 'names the roster by its path' do
@@ -84,9 +87,10 @@ describe Dude::Uninstall do
   it 'prints the folder and the Stayed line when a move fails' do
     put('status.json')
     allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
-    expect { uninstall }.to output(
-      %r{went to \S+\nStayed: status.json \(cannot move\); your files}
-    ).to_stdout
+    expect { uninstall }
+      .to output(
+        %r{went to \S+\nStayed: status.json \(cannot move\); your files}
+      ).to_stdout
   end
   it 'says one line and goes on when a part fails' do
     put('status.json')
@@ -100,9 +104,10 @@ describe Dude::Uninstall do
   it 'keeps the notes so far and names the rest as stopped' do
     allow(Dude::Uninstall::StateFiles).to receive(:new)
       .and_raise(StandardError.new('boom'))
-    expect { uninstall }.to output(
-      /Stayed: the rest \(uninstall stopped\); your files/
-    ).to_stdout
+    expect { uninstall }
+      .to output(
+        /Stayed: the rest \(uninstall stopped\); your files/
+      ).to_stdout
   end
 
   it 'keeps the user own files byte for byte' do

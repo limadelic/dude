@@ -43,9 +43,10 @@ describe Dude::SettingsFile do
 
     it 'writes two space JSON with a newline at the end' do
       sut.write('theme' => 'dark', 'env' => { 'A' => '1' })
-      expect(File.read(path)).to eq(
-        "{\n  \"theme\": \"dark\",\n  \"env\": {\n    \"A\": \"1\"\n  }\n}\n"
-      )
+      expect(File.read(path))
+        .to eq(
+          "{\n  \"theme\": \"dark\",\n  \"env\": {\n    \"A\": \"1\"\n  }\n}\n"
+        )
     end
 
     it 'makes a new file readable as 0644' do

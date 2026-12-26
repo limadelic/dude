@@ -112,9 +112,10 @@ describe Dude::Global do
 
     it 'names the headings when a part is in more than one' do
       failure(['plan']) do |message|
-        expect(message).to eq(
-          'more than one section named plan: PLAN MODE, Plan mode notes'
-        )
+        expect(message)
+          .to eq(
+            'more than one section named plan: PLAN MODE, Plan mode notes'
+          )
       end
     end
 

@@ -69,9 +69,10 @@ describe Dude::Eli do
       let(:out) { "#{file}:3 plum/pit too ripe\n#{file}:9 fig/jam too sweet\n" }
 
       it 'returns the hits as lines' do
-        expect(described_class.check(argv)).to eq(
-          ["#{file}:3 plum/pit too ripe", "#{file}:9 fig/jam too sweet"]
-        )
+        expect(described_class.check(argv))
+          .to eq(
+            ["#{file}:3 plum/pit too ripe", "#{file}:9 fig/jam too sweet"]
+          )
       end
     end
 

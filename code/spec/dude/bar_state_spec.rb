@@ -23,10 +23,11 @@ describe Dude::BarState do
   end
 
   it 'has pomo and account off and the rest on with no file' do
-    expect(sut.states).to eq(
-      'context' => true, 'pomo' => false, 'usage' => true,
-      'models' => true, 'account' => false
-    )
+    expect(sut.states)
+      .to eq(
+        'context' => true, 'pomo' => false, 'usage' => true,
+        'models' => true, 'account' => false
+      )
     expect(sut.enabled).to eq(%w[context usage models])
   end
 
@@ -37,9 +38,10 @@ describe Dude::BarState do
   describe '#set' do
     it 'writes a piece that is off as pretty JSON with a newline' do
       sut.set('models', false)
-      expect(File.read(path)).to eq(
-        "{\n  \"pieces\": {\n    \"models\": false\n  }\n}\n"
-      )
+      expect(File.read(path))
+        .to eq(
+          "{\n  \"pieces\": {\n    \"models\": false\n  }\n}\n"
+        )
     end
 
     it 'makes the folder when it is not there' do
@@ -54,9 +56,10 @@ describe Dude::BarState do
 
     it 'writes a piece that is off by default as on' do
       sut.set('pomo', true)
-      expect(File.read(path)).to eq(
-        "{\n  \"pieces\": {\n    \"pomo\": true\n  }\n}\n"
-      )
+      expect(File.read(path))
+        .to eq(
+          "{\n  \"pieces\": {\n    \"pomo\": true\n  }\n}\n"
+        )
     end
 
     it 'removes the name and the file when a piece is off by default again' do
@@ -74,10 +77,11 @@ describe Dude::BarState do
     it 'keeps the other pieces and the keys it does not know' do
       write('{"pieces": {"sort": ["a"], "pomo": false}, "other": 1}')
       sut.set('models', false)
-      expect(JSON.parse(File.read(path))).to eq(
-        'pieces' => { 'sort' => ['a'], 'pomo' => false, 'models' => false },
-        'other' => 1
-      )
+      expect(JSON.parse(File.read(path)))
+        .to eq(
+          'pieces' => { 'sort' => ['a'], 'pomo' => false, 'models' => false },
+          'other' => 1
+        )
     end
 
     it 'keeps the other keys when the last piece is on again' do
@@ -90,34 +94,38 @@ describe Dude::BarState do
   describe '#states' do
     it 'is off only for the pieces that are false in the file' do
       write('{"pieces": {"models": false, "pomo": true}}')
-      expect(sut.states).to eq(
-        'context' => true, 'pomo' => true, 'usage' => true,
-        'models' => false, 'account' => false
-      )
+      expect(sut.states)
+        .to eq(
+          'context' => true, 'pomo' => true, 'usage' => true,
+          'models' => false, 'account' => false
+        )
     end
 
     it 'is the defaults when the file is not valid JSON' do
       write('{ "pieces":')
-      expect(sut.states).to eq(
-        'context' => true, 'pomo' => false, 'usage' => true,
-        'models' => true, 'account' => false
-      )
+      expect(sut.states)
+        .to eq(
+          'context' => true, 'pomo' => false, 'usage' => true,
+          'models' => true, 'account' => false
+        )
     end
 
     it 'is the defaults when the file is not an object' do
       write('[1, 2]')
-      expect(sut.states).to eq(
-        'context' => true, 'pomo' => false, 'usage' => true,
-        'models' => true, 'account' => false
-      )
+      expect(sut.states)
+        .to eq(
+          'context' => true, 'pomo' => false, 'usage' => true,
+          'models' => true, 'account' => false
+        )
     end
 
     it 'is the defaults when pieces is not an object' do
       write('{"pieces": [false]}')
-      expect(sut.states).to eq(
-        'context' => true, 'pomo' => false, 'usage' => true,
-        'models' => true, 'account' => false
-      )
+      expect(sut.states)
+        .to eq(
+          'context' => true, 'pomo' => false, 'usage' => true,
+          'models' => true, 'account' => false
+        )
     end
   end
 
@@ -148,9 +156,10 @@ describe Dude::BarState do
   describe '#sort' do
     it 'puts the named pieces first and writes the order' do
       sut.sort(%w[models usage])
-      expect(JSON.parse(File.read(path))).to eq(
-        'order' => %w[models usage context pomo account]
-      )
+      expect(JSON.parse(File.read(path)))
+        .to eq(
+          'order' => %w[models usage context pomo account]
+        )
     end
 
     it 'counts a name given twice once' do
@@ -172,9 +181,10 @@ describe Dude::BarState do
     it 'keeps the pieces when the order goes' do
       write('{"pieces": {"models": false}, "order": ["usage"]}')
       sut.sort([])
-      expect(JSON.parse(File.read(path))).to eq(
-        'pieces' => { 'models' => false }
-      )
+      expect(JSON.parse(File.read(path)))
+        .to eq(
+          'pieces' => { 'models' => false }
+        )
     end
   end
 

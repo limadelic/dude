@@ -265,10 +265,11 @@ describe Dude::Sentence do
     let(:sut) { described_class }
 
     it 'lists each filter, with NAME where it takes one' do
-      expect(sut.filter_words).to eq(
-        'doms dons ls cores solos idols forks nags loops color ' \
-        'NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME'
-      )
+      expect(sut.filter_words)
+        .to eq(
+          'doms dons ls cores solos idols forks nags loops color ' \
+          'NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME'
+        )
     end
   end
 
@@ -276,10 +277,11 @@ describe Dude::Sentence do
     let(:sut) { described_class }
 
     it 'lists each command' do
-      expect(sut.command_words).to eq(
-        'on off sort eli -rm rm color mv new role gig cat ' \
-        'riley todo todos rules plans'
-      )
+      expect(sut.command_words)
+        .to eq(
+          'on off sort eli -rm rm color mv new role gig cat ' \
+          'riley todo todos rules plans'
+        )
     end
   end
 end

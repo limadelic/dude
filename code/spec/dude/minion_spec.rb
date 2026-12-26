@@ -529,9 +529,10 @@ describe Dude::Minion do
     end
 
     def stopped(now, tool = 'Bash', name = 'dune.sage', id = 'sid-dune-sage')
-      expect { call(now, tool, name, id) }.to output(
-        /time is up: report what is done and what is left, then stop/
-      ).to_stdout
+      expect { call(now, tool, name, id) }
+        .to output(
+          /time is up: report what is done and what is left, then stop/
+        ).to_stdout
     end
 
     def passed(now, tool = 'Bash', name = 'dune.sage', id = 'sid-dune-sage')

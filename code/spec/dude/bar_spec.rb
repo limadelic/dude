@@ -175,10 +175,11 @@ describe Dude::Bar do
     it 'keeps the pieces that are on or off' do
       sut.run(%w[models off])
       sut.run(%w[sort usage])
-      expect(read_bar).to eq(
-        'pieces' => { 'models' => false },
-        'order' => %w[usage context pomo models account]
-      )
+      expect(read_bar)
+        .to eq(
+          'pieces' => { 'models' => false },
+          'order' => %w[usage context pomo models account]
+        )
     end
 
     it 'exits 1 with no change for a name that is no piece' do
@@ -212,9 +213,10 @@ describe Dude::Bar do
 
     it 'adds the status line at the end' do
       expect { sut.run(['on']) }.to output("bar is on\n").to_stdout
-      expect(read_settings).to eq(
-        'theme' => 'dark', 'env' => { 'A' => '1' }, 'statusLine' => ours
-      )
+      expect(read_settings)
+        .to eq(
+          'theme' => 'dark', 'env' => { 'A' => '1' }, 'statusLine' => ours
+        )
     end
   end
 
@@ -231,13 +233,14 @@ describe Dude::Bar do
 
     it 'replaces only the command and keeps the other keys in order' do
       expect { sut.run(['on']) }.to output("bar is on\n").to_stdout
-      expect(read_settings).to eq(
-        'statusLine' => {
-          'type' => 'command', 'command' => command,
-          'padding' => 2, 'refreshInterval' => 5
-        },
-        'theme' => 'dark'
-      )
+      expect(read_settings)
+        .to eq(
+          'statusLine' => {
+            'type' => 'command', 'command' => command,
+            'padding' => 2, 'refreshInterval' => 5
+          },
+          'theme' => 'dark'
+        )
     end
   end
 
