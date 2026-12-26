@@ -424,9 +424,11 @@ describe Dude::Helpers::NewCommand do
     end
 
     it 'exits 1 when a dude is a fork' do
-      expect { sut.call }.to raise_error(SystemExit) do |error|
-        expect(error.status).to eq(1)
-      end
+      expect do
+        expect { sut.call }.to raise_error(SystemExit) do |error|
+          expect(error.status).to eq(1)
+        end
+      end.to output("failed: otter ⑂ dew is a fork\n").to_stderr
     end
 
     it 'prints the set, then a line per dude' do

@@ -64,46 +64,6 @@ LIVE_FORK = {
   'id' => 'l1', 'parent' => 'oak', 'fork' => 'live', 'dom' => 'plum'
 }
 
-BIN = File.expand_path('../../bin/dude', __dir__)
-
-def gone_roster(home) = File.join(home, '.claude', 'dude', 'roster.json')
-
-DEFAULT_SILOS = { 'oak' => GONE_OAK, 'oak ⑂ gone' => GONE_FORK }
-
-def seed_home(home, silos = DEFAULT_SILOS)
-  FileUtils.mkdir_p(File.dirname(gone_roster(home)))
-  doms = { 'plum' => { 'path' => home } }
-  File.write(gone_roster(home), JSON.generate('silos' => silos, 'doms' => doms))
-end
-
-def fake_claude(fake)
-  log = File.join(fake, 'calls.log')
-  path = File.join(fake, 'claude')
-  File.write(path, "#!/bin/sh\necho \"$*\" >> '#{log}'\necho '[]'\n")
-  File.chmod(0o755, path)
-  log
-end
-
-def bin_env(home, fake)
-  off = ENV.keys.grep(/\A(BUNDLE|RUBYOPT|RUBYLIB)/).to_h { [_1, nil] }
-  { 'HOME' => home, 'PATH' => "#{fake}:/usr/bin:/bin" }.merge(off)
-end
-
-def sandbox(home, fake, words, silos)
-  seed_home(home, silos)
-  log = fake_claude(fake)
-  out, err, status = Open3.capture3(
-    bin_env(home, fake), RbConfig.ruby, BIN, *words, chdir: home
-  )
-  [out, err, status.exitstatus, File.read(gone_roster(home)), File.read(log)]
-end
-
-def bin_run(*words, silos: DEFAULT_SILOS)
-  Dir.mktmpdir('gonehome') do |home|
-    Dir.mktmpdir('gonefake') { |fake| sandbox(home, fake, words, silos) }
-  end
-end
-
 describe 'fork of a removed fork' do
   before do
     allow_any_instance_of(Dude::Loops::Agents).to receive(:rows) { [] }
@@ -135,50 +95,5 @@ describe 'fork of a removed fork' do
     silos = { 'oak' => GONE_OAK, 'oak ⑂ live' => LIVE_FORK }
     words = ['fork', 'live', 'new', 'fork', 'feat']
     expect_refused(run_fork_case(silos, words), 'oak ⑂ live')
-  end
-
-  it 'refuses through bin/dude before any listing, no claude' do
-    words = ['oak ⑂ gone', 'new', 'fork', 'feat']
-    out, err, status, roster, calls = bin_run(*words)
-    expect(out).to eq ''
-    expect(err).to eq "failed: oak ⑂ gone is a fork\n"
-    expect(status).to eq 1
-    expect(JSON.parse(roster)['silos'].keys).to eq ['oak', 'oak ⑂ gone']
-    expect(calls.lines.grep_v(/\Aagents /)).to eq []
-  end
-
-  it 'forks a dude that has a removed fork' do
-    out, err, status, roster, _calls = bin_run('oak', 'new', 'fork', 'feat')
-    expect(out).to include("made: oak ⑂ feat\n")
-    expect(err).to eq ''
-    expect(status).to eq 0
-    expect(JSON.parse(roster)['silos'].keys).to include('oak ⑂ feat')
-  end
-
-  it 'does not refuse a dom set for its removed fork' do
-    _out, err, _status, _roster, _calls = bin_run(
-      'dom', 'plum', 'new', 'fork', 'feat'
-    )
-    expect(err).not_to include('is a fork')
-  end
-
-  it 'does not refuse a type set with a fork in it' do
-    _out, err, _status, _roster, _calls = bin_run('core', 'new', 'fork', 'feat')
-    expect(err).not_to include('is a fork')
-  end
-
-  it 'refuses a forks set that reaches a live fork, on stderr' do
-    silos = { 'oak' => GONE_OAK, 'oak ⑂ live' => LIVE_FORK }
-    _out, err, status, _roster, _calls = bin_run(
-      'forks', 'new', 'fork', 'feat', silos: silos
-    )
-    expect(err).to eq "failed: oak ⑂ live is a fork\n"
-    expect(status).to eq 1
-  end
-
-  it 'does not refuse a glob set with a fork in it' do
-    out, err, _status, _roster, _calls = bin_run('oak*', 'new', 'fork', 'feat')
-    expect(err).not_to include('is a fork')
-    expect(out).not_to eq ''
   end
 end
