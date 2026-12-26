@@ -32,16 +32,8 @@ Anything deterministic belongs in the Dude gem (Ruby). Shell scripts are fine fo
 ## Ubiquitous Language
 
 - **dude** — an agent session, the gem, the whole project
-- **abide** — an agent listening for work
-- **pub** — register a dude in the global registry
-- **unpub** — tear down a dude from the registry
-- **sub** — register as a private dude under a pub
-- **tell** — send a message, no reply expected
-- **ask** — send a message, reply expected
 - **inbox** — where messages land for a dude
 - **watch** — listen for new messages in an inbox
-- **reply** — respond to an ask, continues the conversation
-- **abided** — done with a message, clear inbox
 
 ## The Loop
 

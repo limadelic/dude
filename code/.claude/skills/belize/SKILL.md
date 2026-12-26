@@ -41,9 +41,8 @@ description: Dude Code acceptance testing DSL and rules
 * ~ gh release list
   | v2.1.96 |
   | v2.1.95 |
-* > /news:
-  | v2.1.96 |
-  | v2.1.95 |
+* > dude help ls
+  | dude ls  # List your dudes |
 ```
 
 ## Scenarios

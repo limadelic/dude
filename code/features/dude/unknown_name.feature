@@ -20,7 +20,7 @@ Feature: A name that is no dude, with a command, says so
       | nobody cat todos | failed: no dude named nobody |
       | cat nobody todo | failed: no dude named nobody |
       | nobody mv       | failed: no dude named nobody |
-      | nobody abide    | failed: no dude named nobody |
+      | nobody tree     | failed: no dude named nobody |
       | off nobody      | failed: no dude named nobody |
       | on nobody       | failed: no dude named nobody |
       | color nobody    | failed: no dude named nobody |
