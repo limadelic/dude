@@ -1,56 +1,35 @@
 require_relative '../../spec_helper'
-require 'dude/pomo/phase'
 require 'dude/pomo/step'
 
 describe Dude::Pomo::Step do
-  let(:work) { Dude::Pomo::Phase.first }
-  let(:brk) { Dude::Pomo::Phase.new('break', 5, 1) }
-  let(:fourth) { Dude::Pomo::Phase.new('work', 25, 4) }
-  let(:long) { Dude::Pomo::Phase.new('long break', 15, 1) }
+  include RR::DSL
+
+  let(:phase) { Object.new }
   let(:at) { ->(hour, min = 0) { Time.local(2026, 1, 5, hour, min).to_i } }
+
+  before { stub(phase).next { :next_phase } }
+
+  {
+    '10:00' => [[10, 0], :next_phase],
+    '16:19' => [[16, 19], :next_phase],
+    '16:20' => [[16, 20], nil]
+  }.each do |label, (time, expected)|
+    it "gives #{expected.inspect} at #{label}" do
+      expect(described_class.new(phase, at.(*time)).phase).to eq(expected)
+    end
+  end
+
   let(:lunch_end) { at.(13) }
 
-  it 'goes from work at 10:00 to a break' do
-    expect(described_class.new(work, at.(10)).phase)
-      .to have_attributes(label: 'break')
-  end
-
-  it 'goes from a break to work of the next round' do
-    expect(described_class.new(brk, at.(10)).phase)
-      .to have_attributes(label: 'work', round: 2)
-  end
-
-  it 'goes from work of round 4 to a long break' do
-    expect(described_class.new(fourth, at.(10)).phase)
-      .to have_attributes(label: 'long break', round: 1)
-  end
-
-  it 'goes from a long break to work of round 1' do
-    expect(described_class.new(long, at.(10)).phase)
-      .to have_attributes(label: 'work', round: 1)
-  end
-
-  it 'has no pause at 11:59' do
-    expect(described_class.new(work, at.(11, 59)).pause).to be_nil
-  end
-
-  it 'pauses to 13:00 at 12:00' do
-    expect(described_class.new(work, at.(12)).pause).to eq(lunch_end)
-  end
-
-  it 'pauses to 13:00 at 12:59' do
-    expect(described_class.new(work, at.(12, 59)).pause).to eq(lunch_end)
-  end
-
-  it 'has no pause at 13:00' do
-    expect(described_class.new(work, at.(13)).pause).to be_nil
-  end
-
-  it 'goes on at 16:19' do
-    expect(described_class.new(work, at.(16, 19)).phase).not_to be_nil
-  end
-
-  it 'has no next phase at 16:20' do
-    expect(described_class.new(work, at.(16, 20)).phase).to be_nil
+  {
+    '11:59' => [[11, 59], false],
+    '12:00' => [[12, 0], true],
+    '12:59' => [[12, 59], true],
+    '13:00' => [[13, 0], false]
+  }.each do |label, (time, paused)|
+    it "#{paused ? 'pauses' : 'has no pause'} at #{label}" do
+      expect(described_class.new(phase, at.(*time)).pause)
+        .to eq(paused ? lunch_end : nil)
+    end
   end
 end
