@@ -2,7 +2,7 @@ name: Cukes
 
 on:
   push:
-    branches: [main, wip]
+    branches: ["**"]
   pull_request:
     types: [closed]
   delete:
@@ -160,7 +160,7 @@ jobs:
 
   badges:
     needs: cukes
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (github.event_name != 'push' || contains(fromJSON('["main","wip"]'), github.ref_name)) }}
     permissions:
       contents: write
       actions: read
