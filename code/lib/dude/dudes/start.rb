@@ -10,6 +10,7 @@ module Dude
       Failed = Claude::Failed
 
       PROMPT = 'Say your name and your job in one line.'
+      SKIP = '--dangerously-skip-permissions'
       FILES = %w[CLAUDE.md CLAUDE.local.md].freeze
 
       def initialize(name, folder, home)
@@ -25,13 +26,12 @@ module Dude
       private
 
       def command
-        [
-          '--bg', '--name', @name, '--settings', settings,
-          '--dangerously-skip-permissions', PROMPT
-        ]
+        ['--bg', '--name', @name, *self.class.flags(@home), PROMPT]
       end
 
-      def settings = self.class.settings(@home)
+      def self.flags(home, files = FILES)
+        ['--settings', settings(home, files), SKIP]
+      end
 
       def self.settings(home, files = FILES)
         hooks = files.map { |file| hook(File.join(home, file)) }

@@ -22,6 +22,7 @@ describe Dude::Dudes::Wake do
     }
     JSON.generate('hooks' => { 'SessionStart' => [{ 'hooks' => [hook] }] })
   end
+  let(:skip) { '--dangerously-skip-permissions' }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:folder) { '/fixture/dom/fig' }
   let(:job) { '1a2b3c4d' }
@@ -59,7 +60,7 @@ describe Dude::Dudes::Wake do
     end
     stub(Open3).capture2e(
       unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-      '--settings', settings, chdir: folder
+      '--settings', settings, skip, chdir: folder
     ) { [out, status] }
     stub(File).file? { |path| disk.include?(path) }
     stub(status).success? { ok }
@@ -183,7 +184,7 @@ describe Dude::Dudes::Wake do
     it 'resumes the session in the expanded folder' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        '--settings', settings,
+        '--settings', settings, skip,
         chdir: File.expand_path('~/plum')
       ) { [out, status] }
       sut.call
@@ -195,7 +196,7 @@ describe Dude::Dudes::Wake do
     let(:home) { '/fixture/home/walter' }
     let(:known) do
       {
-        'walter ⑂ dew' => { 'home' => '/fixture/home/dew' },
+        'walter ⑂ dew' => { 'parent' => 'walter', 'fork' => 'dew' },
         'walter' => { 'home' => home }
       }
     end
@@ -203,7 +204,7 @@ describe Dude::Dudes::Wake do
     it 'resumes walter with his name and his own settings' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'walter', '--resume', session,
-        '--settings', settings, chdir: folder
+        '--settings', settings, skip, chdir: folder
       ) { [out, status] }
       sut.call
     end
@@ -211,18 +212,17 @@ describe Dude::Dudes::Wake do
 
   context 'when the fork of a dude comes back' do
     let(:name) { 'walter ⑂ dew' }
-    let(:home) { '/fixture/home/dew' }
     let(:known) do
       {
-        'walter ⑂ dew' => { 'home' => home },
+        'walter ⑂ dew' => { 'parent' => 'walter', 'fork' => 'dew' },
         'walter' => { 'home' => '/fixture/home/walter' }
       }
     end
 
-    it 'resumes the fork under its full name with its own settings' do
+    it 'resumes the fork under its full name with no settings' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'walter ⑂ dew', '--resume', session,
-        '--settings', settings, chdir: folder
+        chdir: folder
       ) { [out, status] }
       sut.call
     end
@@ -236,7 +236,7 @@ describe Dude::Dudes::Wake do
     it 'resumes it under the name dude2' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'dude2', '--resume', session,
-        '--settings', settings, chdir: folder
+        '--settings', settings, skip, chdir: folder
       ) { [out, status] }
       sut.call
     end
@@ -290,7 +290,7 @@ describe Dude::Dudes::Wake do
     it 'resumes the session in the folder' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        '--settings', settings, chdir: folder
+        '--settings', settings, skip, chdir: folder
       ) { [out, status] }
       sut.call
     end
@@ -300,7 +300,7 @@ describe Dude::Dudes::Wake do
     it 'resumes the session in the folder' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        '--settings', settings, chdir: folder
+        '--settings', settings, skip, chdir: folder
       ) { [out, status] }
       sut.call
     end
@@ -309,7 +309,7 @@ describe Dude::Dudes::Wake do
   context 'when the roster has no home for the dude' do
     let(:known) { {} }
 
-    it 'resumes the session with no settings' do
+    it 'resumes the session with no settings and no skip flag' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         chdir: folder
@@ -321,10 +321,46 @@ describe Dude::Dudes::Wake do
   context 'when the home has no files on disk' do
     let(:disk) { [] }
 
-    it 'resumes the session with no settings' do
+    it 'resumes the session with no settings and no skip flag' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the parked row has the settings and no skip flag' do
+    let(:parked_row) do
+      { 'id' => session, 'flags' => ['--settings', settings] }
+    end
+
+    before do
+      stub(parked).read { { 'robin' => parked_row } }
+    end
+
+    it 'resumes the parked job with its saved flags and no skip flag' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--settings', settings, chdir: folder
+      ) { [out, status] }
+      sut.call
+    end
+  end
+
+  context 'when the parked row has the skip flag' do
+    let(:parked_row) do
+      { 'id' => session, 'flags' => ['--settings', settings, skip] }
+    end
+
+    before do
+      stub(parked).read { { 'robin' => parked_row } }
+    end
+
+    it 'resumes the parked job with its saved skip flag once' do
+      mock(Open3).capture2e(
+        unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
+        '--settings', settings, skip, chdir: folder
       ) { [out, status] }
       sut.call
     end
@@ -362,10 +398,10 @@ describe Dude::Dudes::Wake do
       JSON.generate('hooks' => { 'SessionStart' => [{ 'hooks' => hooks }] })
     end
 
-    it 'resumes with the settings that hold both hooks' do
+    it 'resumes with the settings that hold both hooks and the skip flag' do
       mock(Open3).capture2e(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
-        '--settings', both, chdir: folder
+        '--settings', both, skip, chdir: folder
       ) { [out, status] }
       sut.call
     end

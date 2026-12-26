@@ -4,12 +4,16 @@ require_relative '../transcript/dude_registry'
 module Dude
   module Dudes
     module ResumeFlags
-      def self.settings(name, registry = default_registry)
+      def self.flags(name, registry = default_registry)
         home = registry.known_rows.dig(name, 'home')
         files = existing(home)
         return [] if files.empty?
 
-        ['--settings', Start.settings(home, files)]
+        Start.flags(home, files)
+      end
+
+      def self.settings(name, registry = default_registry)
+        flags(name, registry) - [Start::SKIP]
       end
 
       def self.existing(home)
