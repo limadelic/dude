@@ -393,4 +393,41 @@ describe Dude::Dudes::ResumeFlags do
       expect(described_class.settings('robin', registry)).to eq([])
     end
   end
+
+  context 'when the name is a fork of the dude' do
+    let(:known) do
+      {
+        'robin' => { 'home' => home },
+        'robin ⑂ kit' => { 'parent' => 'robin', 'fork' => 'kit', 'id' => 'k9' }
+      }
+    end
+    let(:hook) { Dude::Dudes::Start.settings(home, ['CLAUDE.md']) }
+
+    it 'gives the settings with the hook of the parent CLAUDE.md only' do
+      settings = described_class.settings('robin ⑂ kit', registry)
+      expect(settings).to eq(['--settings', hook])
+      expect(settings.last).not_to include('CLAUDE.local.md')
+    end
+
+    context 'when the parent has no home' do
+      let(:known) do
+        {
+          'robin' => {},
+          'robin ⑂ kit' => { 'parent' => 'robin', 'fork' => 'kit' }
+        }
+      end
+
+      it 'gives no settings' do
+        expect(described_class.settings('robin ⑂ kit', registry)).to eq([])
+      end
+    end
+
+    context 'when the parent has no CLAUDE.md' do
+      let(:disk) { ["#{home}/CLAUDE.local.md"] }
+
+      it 'gives no settings' do
+        expect(described_class.settings('robin ⑂ kit', registry)).to eq([])
+      end
+    end
+  end
 end

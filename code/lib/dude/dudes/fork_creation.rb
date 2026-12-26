@@ -5,6 +5,7 @@ require_relative 'fork_start'
 require_relative 'fresh_jobs'
 require_relative 'hush'
 require_relative 'paint'
+require_relative 'resume_flags'
 require_relative 'roster'
 require_relative 'start_folder'
 require_relative 'transcript_wait'
@@ -38,7 +39,8 @@ module Dude
       def make
         Roster.new.add('silos', @name, row)
         local
-        @id = ForkStart.new(@name, folder, @dude, @registry).call
+        registry = ResumeFlags.default_registry
+        @id = ForkStart.new(@name, folder, @dude, registry).call
         finish
       end
 

@@ -11,7 +11,7 @@ shared_context 'a fork starts' do
   before do
     stub(Dude::Dudes::StartFolder).of(anything, anything, registry) { '/fixture/fig' }
     stub(Dude::Local::Resolver).path_of(anything, known: true) { local_path }
-    stub(Dude::Dudes::ForkStart).new(anything, '/fixture/fig', anything, registry) { fork_start }
+    stub(Dude::Dudes::ForkStart).new(anything, '/fixture/fig', anything, anything) { fork_start }
     stub(fork_start).call { 'k9' }
     stub(Dude::Dudes::TranscriptWait).new('k9') { wait }
     stub(wait).call { true }
@@ -499,7 +499,7 @@ describe Dude::Helpers::NewCommand do
 
     it 'goes on to the next core when one fork fails' do
       stub(Dude::Dudes::ForkStart).new(
-        'otter ⑂ kit', anything, anything, registry
+        'otter ⑂ kit', anything, anything, anything
       ) do
         raise Dude::Dudes::Claude::Failed, 'no room'
       end
@@ -509,7 +509,7 @@ describe Dude::Helpers::NewCommand do
 
     it 'prints the made fork and exits 1 when one fork fails' do
       stub(Dude::Dudes::ForkStart).new(
-        'otter ⑂ kit', anything, anything, registry
+        'otter ⑂ kit', anything, anything, anything
       ) do
         raise Dude::Dudes::Claude::Failed, 'no room'
       end
