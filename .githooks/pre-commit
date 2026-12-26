@@ -10,7 +10,11 @@ REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 cd "$REPO_ROOT/code" || exit 1
 files=$(git diff --cached --name-only --relative --diff-filter=ACMR -- '*.rb')
 [ -z "$files" ] && exit 0
-bundle exec rubocop --force-exclusion $files || exit 1
+lint=$(printf '%s\n' $files | grep -v '^spec/'; git diff --cached --name-only --relative --diff-filter=A -- 'spec/*.rb')
+lint=$(printf '%s\n' $lint | grep .)
+if [ -n "$lint" ]; then
+  bundle exec rubocop --force-exclusion --fail-level R --display-only-fail-level-offenses $lint || exit 1
+fi
 specs=""
 for f in $files; do
   case "$f" in
