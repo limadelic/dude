@@ -18,6 +18,19 @@ Feature: dude bar prints the bar that a session drew
       | brain   |
       | context |
 
+  Scenario: dude bar usage prints only the sun and the moon
+    * > dude bar usage
+      """
+      🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
+      """
+
+  @roster:barmodels
+  Scenario: dude bar models prints only the models
+    * > dude bar models
+      """
+      🎭⁶🐸⁴
+      """
+
   Scenario: A piece with nothing to show says so
     * > dude bar account
       | nothing to show for account |
