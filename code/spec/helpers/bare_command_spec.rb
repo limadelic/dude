@@ -81,7 +81,7 @@ describe Dude::Helpers::BareCommand do
   context 'when a command word takes exactly the words that follow it' do
     [
       %w[news 5], %w[hooks on], %w[hooks off], %w[cat riley],
-      %w[transcript scan], %w[background_tasks list]
+      %w[transcript scan], %w[background_tasks list], %w[dudes list]
     ].each do |words|
       it "refuses #{words.join(' ')}" do
         expect(refused_after_name(*words)).to be true
@@ -92,7 +92,7 @@ describe Dude::Helpers::BareCommand do
   context 'when a command word is followed by free text' do
     [
       %w[abide by the rules], %w[hooks please], %w[news please],
-      %w[recap the day], %w[tcr this], %w[global warming]
+      %w[recap the day], %w[tcr this], %w[global warming], %w[dudes are here]
     ].each do |words|
       it "sends #{words.join(' ')}" do
         expect(refused_after_name(*words)).to be false

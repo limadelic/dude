@@ -6,6 +6,7 @@ require_relative '../hooks'
 require_relative '../command_shapes'
 require_relative 'transcript_command'
 require_relative 'background_tasks_command'
+require_relative 'dudes_command'
 
 module Dude
   module Helpers
@@ -24,7 +25,8 @@ module Dude
           tail.size == 1 && Dude::Hooks::WORDS.include?(tail[0])
         end,
         'transcript' => ->(tail) { subs?(TranscriptCommand, tail) },
-        'background_tasks' => ->(tail) { subs?(BackgroundTasksCommand, tail) }
+        'background_tasks' => ->(tail) { subs?(BackgroundTasksCommand, tail) },
+        'dudes' => ->(tail) { subs?(DudesCommand, tail) }
       }.freeze
 
       def self.subs?(klass, tail) = klass.all_commands.key?(tail.first)
