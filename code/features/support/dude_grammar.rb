@@ -1,5 +1,5 @@
-require_relative 'claude_modes'
-require_relative 'claude_stub_helpers'
+require_relative 'claude/claude_modes'
+require_relative 'claude/claude_stub_helpers'
 require_relative 'command_run'
 require_relative 'compare_rules'
 require_relative 'paint_check'

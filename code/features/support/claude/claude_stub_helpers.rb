@@ -1,5 +1,5 @@
 require_relative 'claude_send_stub'
-require_relative 'claude_bg_stub'
+require_relative '../claude_bg_stub'
 require_relative 'claude_respawn_stub'
 require_relative 'claude_restart_stub'
 require_relative 'claude_rm_stub'
