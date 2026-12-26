@@ -45,10 +45,17 @@ module Dude
       end
 
       def local
-        name = Dude::Local::Session.current.name || 'dude'
+        session = Dude::Local::Session.current.name
+        name = session || 'dude'
         path = Dude::Local::Resolver.path_of(name)
-        abort Dude::Local::Block.missing(name) unless path && File.exist?(path)
+        abort missing(name, path, session) unless path && File.exist?(path)
         exit Dude::Eli.local(eli_argv(name, path))
+      end
+
+      def missing(name, path, session)
+        return Dude::Local::Block.missing(name) if session || !path
+
+        "no local at #{Dude::Homes.tilde(path)}"
       end
 
       def eli_argv(name, path)

@@ -160,6 +160,30 @@ describe Dude::Helpers::EliCommand do
         it 'checks the local of dude' do
           expect { sut.call }.to raise_error(SystemExit)
         end
+
+        context 'when the local file is missing under the home' do
+          let(:path) { File.join(Dir.home, 'fig/CLAUDE.local.md') }
+
+          before { stub(File).exist?(path) { false } }
+
+          it 'aborts with the path printed as a tilde' do
+            message = 'no local at ~/fig/CLAUDE.local.md'
+            expect { sut.call }.to raise_error(SystemExit, message) do |error|
+              expect(error.status).to eq(1)
+            end
+          end
+        end
+
+        context 'when the dude has no roster row' do
+          let(:path) { nil }
+
+          it 'aborts with the ask for a row' do
+            message = 'No local for dude: ask dude to add your row.'
+            expect { sut.call }.to raise_error(SystemExit, message) do |error|
+              expect(error.status).to eq(1)
+            end
+          end
+        end
       end
     end
   end

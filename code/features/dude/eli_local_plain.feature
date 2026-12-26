@@ -12,3 +12,8 @@ Feature: Dude lints the local of dude in a plain shell with eli
       | ~/fig/.claude/silos/dude/CLAUDE.local.md:1 local/gig needs a gig line |
       | ~/fig/.claude/silos/dude/CLAUDE.local.md:3 local/shape "## Plans" is not a section, use "## Locals", "## Riley", "## Todo" or "## Rules" |
       | ~/fig/.claude/silos/dude/CLAUDE.local.md:5 local/keyed must be "- <key>: <words>" |
+
+  @roster:plainless
+  Scenario: Eli local with no local file says so
+    * > dude eli local
+      | no local at ~/fig/.claude/silos/dude/CLAUDE.local.md |
