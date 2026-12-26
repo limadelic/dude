@@ -12,6 +12,11 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
       """
       """
 
+  @roster:starred
+  Scenario: Eli global names a shortcut marked with a star in place of a dash
+    * > dude eli global
+      | ~/.claude/CLAUDE.md:7 Shortcuts mark * is not - |
+
   Scenario: Eli global says what is missing when there is no global CLAUDE.md
     * > dude eli global
       | no ~/.claude/CLAUDE.md |

@@ -1,8 +1,8 @@
-Feature: the commands run one after another in one home
+Feature: Part 1 of the book, one chapter after another
 
-  @roster:tripped
-  Scenario: Each command works after the ones before it
-    * > cd ~/project
+  @roster:reader
+  Scenario: Bootstrap
+    * > cd rug
     * > dude yolo
       """
       """
@@ -11,7 +11,6 @@ Feature: the commands run one after another in one home
     * > dude ls
       """
         dude
-        donny
       """
     * > dude off
       | off: dude |
@@ -19,27 +18,38 @@ Feature: the commands run one after another in one home
       | on: dude |
     * > dude new walter color blue
       | made: walter |
+    * > dude walter off
+      | off: walter |
+    * > dude walter on
+      | on: walter |
+    * > dude off walter
+      | off: walter |
     * > dude walter mv smokey
       | walter is smokey now |
     * > dude smokey mv walter
       | smokey is walter now |
-    * > dude off walter
-      | off: walter |
+    * > dude rm
+      | removed: dude |
+    * > dude -rm
+      | back: dude |
     * > dude rm walter
       | removed: walter |
     * > dude walter -rm
       | back: walter |
     * > dude walter rm
       | removed: walter |
-    * > dude rm
-      | removed: dude |
-    * > dude -rm
-      | back: dude |
-    * > dude on
-      | dude is on already |
+    * > dude off
+      | off: dude |
+
+  @roster:reader
+  Scenario: Bar
+    * > dude new
+      | made: dude |
     * > dude bar on
       | bar is on |
     * > dude bar
+      | no bar yet for dude |
+    * > dude bar brain
       | no bar yet for dude |
     * > dude bar brain off
       | brain is off |
@@ -57,6 +67,11 @@ Feature: the commands run one after another in one home
       | bar is on |
     * > dude bar models on
       | models is on |
+
+  @roster:ruler
+  Scenario: Rules
+    * > dude new
+      | made: dude |
     * > dude global
       """
       # Core rules
@@ -65,25 +80,33 @@ Feature: the commands run one after another in one home
 
       # Shortcuts
 
-      * tldr: say it again in one line
-      """
-    * > dude global shortcuts
-      """
-      # Shortcuts
-
-      * tldr: say it again in one line
+      - tldr: say it again in one line
       """
     * > dude global short
       """
       # Shortcuts
 
-      * tldr: say it again in one line
+      - tldr: say it again in one line
       """
     * > dude off
       | off: dude |
     * > dude on
       | on: dude |
+    * > dude local
+      | failed: no session |
     * > dude eli global
-      | ~/.claude/CLAUDE.md:7 Shortcuts mark * is not - |
+      """
+      """
+
+  @roster:ruler
+  Scenario: Abide
+    * > dude new
+      | made: dude |
+    * > dude off
+      | off: dude |
+    * > dude on
+      | on: dude |
     * > dude hooks on
       | hooks are on |
+    * > dude hooks off
+      | hooks are off |
