@@ -34,7 +34,7 @@ RSpec.describe Dude::Guide::Server do
   end
 
   def ask(verb, path, headers = {}, body = nil)
-    Net::HTTP.start('127.0.0.1', url.port) do |http|
+    Net::HTTP.start('127.0.0.1', url.port, read_timeout: 10) do |http|
       http.send_request(verb, path, body, headers)
     end
   end

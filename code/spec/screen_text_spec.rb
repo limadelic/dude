@@ -41,6 +41,10 @@ RSpec.describe ScreenText do
     expect(sut.openers).to eq([Spec::PathGuard.dir])
   end
 
+  it 'checks only the openers of a scenario that is not guide' do
+    expect(sut.guarded).to eq(Spec::OpenCheck::NAMES)
+  end
+
   it 'guards the own folder and the made-up bin of a guide scenario' do
     sut.guide = true
     expect(sut.openers).to eq([Spec::PathGuard.dir, bin])

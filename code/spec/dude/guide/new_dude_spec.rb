@@ -222,8 +222,19 @@ RSpec.describe Dude::Guide::NewDude do
     end
 
     it 'is a tilde when the home is a link and the folder is resolved' do
-      FileUtils.mkdir_p(rug)
-      expect(folder_text(File.realpath(rug))).to eq text('walter', '~/rug')
+      saved = ENV.fetch('HOME')
+      Dir.mktmpdir do |real|
+        FileUtils.mkdir_p(File.join(real, 'rug'))
+        Dir.mktmpdir do |dir|
+          link = File.join(dir, 'home')
+          File.symlink(real, link)
+          ENV['HOME'] = link
+          expect(folder_text(File.realpath(File.join(link, 'rug'))))
+            .to eq text('walter', '~/rug')
+        end
+      end
+    ensure
+      ENV['HOME'] = saved
     end
   end
 

@@ -49,7 +49,11 @@ module Dude
         end
       end
 
-      def gone?(io) = io.read_nonblock(1024, exception: false).nil?
+      def gone?(io)
+        io.read_nonblock(1024, exception: false).nil?
+      rescue Errno::ECONNRESET
+        true
+      end
     end
   end
 end

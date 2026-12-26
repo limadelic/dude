@@ -35,4 +35,8 @@ RSpec.describe Spec::OpenCheck do
     expect { Spec::OpenCheck.check(dirs, 'open', nil) }
       .to raise_error(/zsh runs open from nothing/)
   end
+
+  it 'checks security in a guide scenario' do
+    expect(Spec::OpenCheck::GUIDE).to include('security')
+  end
 end

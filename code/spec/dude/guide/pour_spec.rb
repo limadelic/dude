@@ -17,4 +17,16 @@ RSpec.describe Dude::Guide::Pour do
   ensure
     [left, right].each { _1&.close }
   end
+
+  it 'ends the run when a reader resets the connection' do
+    door = TCPServer.new('127.0.0.1', 0)
+    reader = TCPSocket.new('127.0.0.1', door.addr[1])
+    left = door.accept
+    reader.setsockopt(Socket::SOL_SOCKET, Socket::SO_LINGER, [1, 0].pack('ii'))
+    reader.close
+    pour.leave(run, left)
+    expect(run.stopped).to be true
+  ensure
+    [door, left].each { _1&.close }
+  end
 end
