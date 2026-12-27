@@ -858,10 +858,9 @@ describe Dude::Dudes::Lists::List do
       let(:removed) { ['otter'] }
       let(:live) { super() + [{ 'name' => 'otter' }] }
       let(:dom_of) { super().merge('otter' => 'beta') }
+      let(:sizes) { sut.counts.values_at('alpha', 'beta') }
 
-      it('counts two alpha and three beta rows') do
-        expect(sut.counts.values_at('alpha', 'beta')).to eq([2, 3])
-      end
+      it('counts two alpha and three beta rows') { expect(sizes).to eq([2, 3]) }
     end
 
     context 'when the parentage comes from outside' do
