@@ -11,10 +11,11 @@ module Dude
           @base = base
         end
 
-        def park
+        def park(at = Time.now.to_i)
           return unless @files.directory?(tmp) && !@dirs.empty?(tmp)
 
           @tools.mkdir_p(@base, mode: 0o700)
+          set_aside(at) if @files.directory?(parked)
           @tools.mv(tmp, parked)
         end
 
@@ -26,6 +27,15 @@ module Dude
         end
 
         private
+
+        def set_aside(at)
+          restore(@job) unless @dirs.empty?(parked)
+          @tools.mv(parked, aside(at)) if @files.directory?(parked)
+        end
+
+        def aside(at)
+          @files.join(@base, "#{@job}.#{at}")
+        end
 
         def move_back(job, from)
           target = @files.join(@home, '.claude', 'jobs', job, 'tmp')

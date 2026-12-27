@@ -47,29 +47,115 @@ describe Dude::Dudes::Sleep::Scratch do
   end
 
   describe '#park' do
-    let(:result) { sut.park }
+    let(:result) { sut.park(at) }
+    let(:at) { 1700000000 }
+    let(:aside) { '/s/1a2b3c4d.1700000000' }
 
-    context 'when the tmp folder has files' do
+    before { stub(files).join(base, '1a2b3c4d.1700000000') { aside } }
+
+    def filled_tmp
+      stub(files).directory?(tmp) { true }
+      stub(dirs).empty?(tmp) { false }
+      mock(tools).mkdir_p(base, mode: 0o700)
+    end
+
+    context 'when there is no leftover' do
       before do
-        stub(files).directory?(tmp) { true }
-        stub(dirs).empty?(tmp) { false }
-        mock(tools).mkdir_p(base, mode: 0o700)
+        filled_tmp
+        stub(files).directory?(parked) { false }
         mock(tools).mv(tmp, parked) { :moved }
       end
 
-      it('moves the tmp folder to the base') { expect(result).to be(:moved) }
-      it('makes the base 0700') { expect(result).to be(:moved) }
+      it('moves only the tmp folder') { expect(result).to be(:moved) }
     end
 
-    context 'when the tmp folder is empty' do
+    context 'when the leftover has names the job lacks' do
+      before do
+        filled_tmp
+        mock(files).directory?(parked) { true }.twice
+        mock(files).directory?(parked) { false }
+        mock(dirs).empty?(parked) { false }
+        mock(dirs).empty?(parked) { true }
+        stub(dirs).children(parked) { %w[notes.txt] }
+        stub(files).writable?(parked) { true }
+        stub(files).writable?(tmp) { true }
+        stub(files).join(parked, 'notes.txt') { notes }
+        stub(files).join(tmp, 'notes.txt') { notes_to }
+        stub(files).exist?(notes_to) { false }
+        entry(notes)
+        mock(dirs).rmdir(parked)
+        mock(tools).mv(notes, notes_to).ordered
+        mock(tools).mv(tmp, parked) { :moved }.ordered
+      end
+
+      it('moves the new names in first') { expect(result).to be(:moved) }
+    end
+
+    context 'when a leftover name is in the job tmp too' do
+      before do
+        filled_tmp
+        stub(files).directory?(parked) { true }
+        stub(dirs).empty?(parked) { false }
+        stub(dirs).children(parked) { %w[notes.txt] }
+        stub(files).writable?(parked) { true }
+        stub(files).writable?(tmp) { true }
+        stub(files).join(tmp, 'notes.txt') { notes_to }
+        stub(files).exist?(notes_to) { true }
+        dont_allow(tools).mv(notes, notes_to)
+        mock(tools).mv(parked, aside).ordered
+        mock(tools).mv(tmp, parked) { :moved }.ordered
+      end
+
+      it('moves the leftover aside first') { expect(result).to be(:moved) }
+    end
+
+    context 'when the leftover is empty' do
+      before do
+        filled_tmp
+        stub(files).directory?(parked) { true }
+        stub(dirs).empty?(parked) { true }
+        mock(tools).mv(parked, aside).ordered
+        mock(tools).mv(tmp, parked) { :moved }.ordered
+      end
+
+      it('moves the empty leftover aside too') { expect(result).to be(:moved) }
+    end
+
+    context 'when the restore is refused' do
+      before do
+        filled_tmp
+        stub(files).directory?(parked) { true }
+        stub(dirs).empty?(parked) { false }
+        stub(files).writable?(parked) { false }
+        mock(tools).mv(parked, aside).ordered
+        mock(tools).mv(tmp, parked) { :moved }.ordered
+      end
+
+      it('moves the leftover aside anyway') { expect(result).to be(:moved) }
+    end
+
+    context 'when the tmp folder is empty and a leftover is there' do
       before do
         stub(files).directory?(tmp) { true }
         stub(dirs).empty?(tmp) { true }
+        stub(files).directory?(parked) { true }
         dont_allow(tools).mkdir_p
         dont_allow(tools).mv
       end
 
-      it('moves nothing from an empty tmp') { expect(result).to be_nil }
+      it('moves nothing') { expect(result).to be_nil }
+    end
+
+    context 'when the move aside fails' do
+      before do
+        filled_tmp
+        stub(files).directory?(parked) { true }
+        stub(dirs).empty?(parked) { true }
+        mock(tools).mv(parked, aside) { raise Errno::EACCES }
+        dont_allow(tools).mv(tmp, parked)
+      end
+
+      it('raises the error') { expect { result }.to raise_error(Errno::EACCES) }
     end
 
     context 'when there is no tmp folder' do
@@ -257,6 +343,7 @@ describe Dude::Dudes::Sleep::Scratch do
       stub(files).directory?(tmp) { true }
       stub(dirs).empty?(tmp) { false }
       stub(files).join('/tmp/dude/off', job) { '/tmp/dude/off/1a2b3c4d' }
+      stub(files).directory?('/tmp/dude/off/1a2b3c4d') { false }
       mock(tools).mkdir_p('/tmp/dude/off', mode: 0o700)
       mock(tools).mv(tmp, '/tmp/dude/off/1a2b3c4d') { :moved }
     end
@@ -307,6 +394,7 @@ describe Dude::Dudes::Sleep::Scratch do
       before do
         stub(files).directory?(tmp) { true }
         stub(dirs).empty?(tmp) { false }
+        stub(files).directory?(parked) { false }
         mock(FileUtils).mkdir_p(base, mode: 0o700)
         mock(FileUtils).mv(tmp, parked) { :moved }
       end
@@ -329,6 +417,7 @@ describe Dude::Dudes::Sleep::Scratch do
 
       before do
         stub(dirs).empty?(tmp) { false }
+        stub(File).directory?(parked) { false }
         mock(File).directory?(tmp) { true }
         mock(tools).mkdir_p(base, mode: 0o700)
         mock(tools).mv(tmp, parked) { :moved }
