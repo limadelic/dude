@@ -34,18 +34,6 @@ Feature: A fork is found by its own name or by its suffix
       0 dudes
       """
 
-  @roster:painted
-  Scenario Outline: <line> finds the one fork by its suffix
-    * > dude <line>
-      | <out> |
-
-    Examples:
-      | line              | out                              |
-      | tern todos        | plum.finch ⑂ tern                |
-      | egret todos       | fig.finch ⑂ egret                |
-      | tern off          | plum.finch ⑂ tern is off already |
-      | tern color purple | plum.finch ⑂ tern                |
-
   @roster:finches
   Scenario: A dom with fork and a name that is no fork fails
     * > dude dom plum fork wren

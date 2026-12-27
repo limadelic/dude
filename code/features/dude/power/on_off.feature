@@ -59,7 +59,7 @@ Feature: On and off start and stop dudes
     * > dude otter off
       | otter is off already |
 
-  Scenario: An unknown name fails
+  Scenario: Off with an unknown name fails
     * > dude gecko off
       | failed: no dude named gecko |
 

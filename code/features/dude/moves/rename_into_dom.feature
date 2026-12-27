@@ -50,7 +50,7 @@ Feature: Mv renames a dude and moves it into a dom in one command
       moved fog: ~/dom/fig  🔴 → ~/dom/plum  🎳
       """
 
-  Scenario: A dom that does not exist changes nothing
+  Scenario: mv into a dom that does not exist changes nothing
     * > dude otter mv wren dom gecko
       | failed: unknown dom: gecko |
     * > dude dom fig

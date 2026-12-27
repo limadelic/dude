@@ -174,7 +174,7 @@ Feature: Rm takes dudes out, and -rm brings them back
         ~elm.fern
       """
 
-  Scenario: An unknown name fails
+  Scenario: Rm with an unknown name fails
     * > dude gecko rm
       | failed: no dude named gecko |
 
