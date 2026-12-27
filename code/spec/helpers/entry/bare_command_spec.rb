@@ -79,6 +79,7 @@ describe Dude::Helpers::Entry::BareCommand do
       end
 
     it('is not unknown') { expect(unknown('transcript scan')).to be false }
+    it('is not unknown: pomo on') { expect(unknown('pomo on')).to be false }
   end
 
   context 'when the sentence is a command other than a message' do
