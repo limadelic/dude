@@ -10,7 +10,8 @@ module Dude
       def read
         return {} unless File.exist?(@path)
 
-        JSON.parse(File.read(@path))
+        data = JSON.parse(File.read(@path))
+        data.is_a?(Hash) ? data : {}
       rescue JSON::ParserError, StandardError
         {}
       end

@@ -45,5 +45,16 @@ describe Dude::Transcript::RosterFile do
 
       it('gives an empty roster') { expect(sut.read).to eq({}) }
     end
+
+    { 'an array' => '[]', 'null' => 'null' }.each do |kind, json|
+      context "when the JSON is #{kind}" do
+        before do
+          stub(File).exist?(path) { true }
+          stub(File).read(path) { json }
+        end
+
+        it('gives an empty roster') { expect(sut.read).to eq({}) }
+      end
+    end
   end
 end
