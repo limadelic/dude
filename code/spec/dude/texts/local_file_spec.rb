@@ -28,7 +28,7 @@ describe Dude::Texts::LocalFile do
 
   def run_with(words) = expect { sut.run(words) }
 
-  def runs(words, from = sut) = expect { from.run(words) }.not_to raise_error
+  def runs(words, from = sut) = from.run(words)
 
   def exits(words, msg) = run_with(words).to raise_error(SystemExit, msg)
 
