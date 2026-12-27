@@ -61,8 +61,29 @@ describe Dude::StatusLine::Bands::WindowBand do
       it('has no color') { expect(sut.call).to be_nil }
     end
 
-    context 'when the staleness check raises' do
-      let(:stale) { raise StandardError, 'cache check failed' }
+    context 'when a session has no dude in the roster' do
+      let(:costs) { super().merge('session-x' => 30) }
+
+      before do
+        current = Object.new
+        stub(current).call { 'walter-id' }
+        mock(Dude::Transcript::CurrentDude).new(registry) { current }.once
+      end
+
+      it('finds the current dude once') { sut.call }
+    end
+
+    context 'when a roster row is not a hash' do
+      let(:sut) do
+        described_class.new(
+          session_data, window: '5h', cache: cache, staleness: staleness
+        )
+      end
+
+      before do
+        mock(Dude::Transcript::DudeRegistry).new { registry }
+        stub(registry).load { raise TypeError, 'no implicit conversion' }
+      end
 
       it('has no color') { expect(sut.call).to be_nil }
     end
@@ -183,8 +204,17 @@ describe Dude::StatusLine::Bands::WindowBand do
       it('has no list') { expect(sut.list_data).to be_nil }
     end
 
-    context 'when the staleness check raises' do
-      let(:stale) { raise StandardError, 'cache check failed' }
+    context 'when a roster row is not a hash' do
+      let(:sut) do
+        described_class.new(
+          session_data, window: '5h', cache: cache, staleness: staleness
+        )
+      end
+
+      before do
+        mock(Dude::Transcript::DudeRegistry).new { registry }
+        stub(registry).load { raise TypeError, 'no implicit conversion' }
+      end
 
       it('has no list') { expect(sut.list_data).to be_nil }
     end

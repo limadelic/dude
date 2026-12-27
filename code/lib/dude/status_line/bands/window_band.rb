@@ -13,7 +13,9 @@ module Dude
         DEFAULT_CACHE_PATH = '~/.claude/dude/usage_cache.json'
 
         def initialize(session_data, window:, cache: nil, registry: nil,
-          cache_path: nil, staleness: checker(cache_path))
+          staleness: Dude::Transcript::CacheStalenessChecker.new(
+            File.expand_path(DEFAULT_CACHE_PATH)
+          ))
           @session = session_data
           @window = window
           @cache = cache
@@ -23,10 +25,9 @@ module Dude
 
         def call
           return nil if stale?
-          return nil unless current_dude
 
           band_of(current_dude)
-        rescue StandardError
+        rescue TypeError
           nil
         end
 
@@ -34,17 +35,11 @@ module Dude
           return nil if stale?
 
           [dude_usage, registry]
-        rescue StandardError
+        rescue TypeError
           nil
         end
 
         private
-
-        def checker(path)
-          Dude::Transcript::CacheStalenessChecker.new(
-            path || File.expand_path(DEFAULT_CACHE_PATH)
-          )
-        end
 
         def stale?
           @staleness.stale?
