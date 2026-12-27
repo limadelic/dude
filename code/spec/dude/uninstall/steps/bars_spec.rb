@@ -187,6 +187,13 @@ describe Dude::Uninstall::Steps::Bars do
       it('stays for everything') { expect(result).to eq [] }
     end
 
+    context 'when git cannot be run for lack of permission' do
+      let(:answer) { raise Errno::EACCES }
+      let(:note) { ['dude/bars (cannot read)'] }
+
+      it('names the bars folder') { expect(result).to eq note }
+    end
+
     context 'when git fails inside a repo' do
       let(:ok) { false }
 
