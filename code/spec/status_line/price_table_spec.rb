@@ -27,7 +27,8 @@ describe Dude::StatusLine::PriceTable do
     }
   end
 
-  let(:sut) { Dude::StatusLine::PriceTable.new(rates) }
+  let(:rate_file) { Object.new }
+  let(:sut) { Dude::StatusLine::PriceTable.new }
   let(:opus) { 'claude-opus-4-6' }
   let(:unknown) { 'claude-unknown-model' }
   let(:warning) { output(/Unknown model: #{unknown}/).to_stderr }
@@ -42,6 +43,11 @@ describe Dude::StatusLine::PriceTable do
       'cache_creation_input_tokens' => 1_000_000,
       'cache_read_input_tokens' => 1_000_000
     }
+  end
+
+  before do
+    mock(Dude::StatusLine::RateFile).new.with_no_args { rate_file }
+    mock(rate_file).read.with_no_args { rates }
   end
 
   describe '#cost' do
@@ -74,14 +80,7 @@ describe Dude::StatusLine::PriceTable do
   end
 
   describe 'the default rates' do
-    let(:rate_file) { Object.new }
-
-    before do
-      mock(Dude::StatusLine::RateFile).new { rate_file }
-      mock(rate_file).read { rates }
-    end
-
-    let(:cost) { described_class.new.cost(opus, input_only) }
+    let(:cost) { sut.cost(opus, input_only) }
 
     it('come from the rate file') { expect(cost).to eq(5.0) }
   end
