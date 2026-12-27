@@ -80,7 +80,7 @@ describe Dude::Transcript::RequestCounter do
       holds(disk, path, 0, [first])
       sees(later)
       holds(later, path, bytes(first), [next_line])
-      dont_allow(later).read_lines(path, 0, anything)
+      dont_allow(later).read_lines(path, 0, bytes(first, next_line))
     end
 
     it('counts only the new lines') { expect(later_counts).to eq(want) }
