@@ -67,6 +67,13 @@ describe Dude::StatusLine::RateLimit do
         it('is green') { expect(output).to include("\e[32m") }
       end
 
+      context 'at ratio 1.2 (YELLOW: 1.0 < ratio, below 1.5)' do
+        let(:used_pct) { 12 }
+        let(:elapsed_pct) { 10 }
+
+        it('is yellow') { expect(output).to start_with("\e[38;5;226m") }
+      end
+
       context 'at ratio 1.5 (YELLOW: 1.0 < ratio <= 2.0)' do
         let(:used_pct) { 30 }
         let(:elapsed_pct) { 20 }
