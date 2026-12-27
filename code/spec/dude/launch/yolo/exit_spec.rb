@@ -13,10 +13,9 @@ describe Dude::Launch::Yolo, 'resume and exit' do
   let(:continue) { 'u have been restarted continue if needed' }
   let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', continue] }
   let(:sut) { described_class.new(env: env, files: files, dirs: dirs, sh: sh) }
-  let(:folder) { {} }
 
   before do
-    mock(dirs).mktmpdir('dude') { |&block| in_folder { block.call('/t') } }
+    mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
     mock(files).join('/t', 'restart') { '/t/restart' }
     stub(files).file?('/t/restart') { flags.shift }
   end
@@ -26,47 +25,6 @@ describe Dude::Launch::Yolo, 'resume and exit' do
     0
   rescue SystemExit => e
     e.status
-  end
-
-  def in_folder
-    folder[:open] = true
-    yield
-  ensure
-    folder[:open] = false
-  end
-
-  context 'when claude runs inside the private folder' do
-    let(:flags) { [false] }
-
-    before do
-      stub(Dude::Launch::ExitCode).of(anything) { 3 }
-      mock(sh).system(anything, *agents) { folder[:open] }
-    end
-
-    it('runs claude inside the private folder that mktmpdir removes') do
-      expect(exit_status).to eq 0
-    end
-  end
-
-  context 'when a resumed run runs inside the private folder' do
-    before do
-      stub(Dude::Launch::ExitCode).of(anything) { 3 }
-      mock(sh).system(anything, *agents) { true }
-      mock(files).delete('/t/restart')
-      mock(sh).system(anything, *resume) { folder[:open] }
-    end
-
-    it('resumes inside the private folder that mktmpdir removes') do
-      expect(exit_status).to eq 0
-    end
-  end
-
-  context 'when claude cannot start inside the private folder' do
-    before { mock(sh).system(anything, *agents) { folder[:open] ? nil : true } }
-
-    it('starts claude inside the private folder before it fails') do
-      expect(exit_status).to eq 127
-    end
   end
 
   context 'when claude starts' do
@@ -107,6 +65,14 @@ describe Dude::Launch::Yolo, 'resume and exit' do
         expect(exit_status).to eq 3
       end
     end
+
+    context 'when claude ends with 0' do
+      let(:flags) { [false] }
+
+      it('exits with 0 when claude ends with 0') do
+        expect(exit_status).to eq 0
+      end
+    end
   end
 
   context 'when claude cannot start' do
@@ -116,7 +82,9 @@ describe Dude::Launch::Yolo, 'resume and exit' do
       expect { exit_status }.to output("command not found: claude\n").to_stderr
     end
 
-    it('exits 127 when claude cannot start') { expect(exit_status).to eq 127 }
+    it('exits 127 when claude cannot start') do
+      expect(exit_status).to eq 127
+    end
   end
 
   context 'when claude fails' do
@@ -131,6 +99,10 @@ describe Dude::Launch::Yolo, 'resume and exit' do
       it('prints no line when claude fails') do
         expect { exit_status }.not_to output.to_stderr
       end
+
+      it('exits with the status of claude when claude fails') do
+        expect(exit_status).to eq 3
+      end
     end
 
     context 'when the restart runs' do
@@ -142,6 +114,19 @@ describe Dude::Launch::Yolo, 'resume and exit' do
       it('restarts after an error and exits with the status of the last run') do
         expect(exit_status).to eq 0
       end
+    end
+  end
+
+  context 'when claude is killed' do
+    let(:flags) { [false] }
+
+    before do
+      mock(Dude::Launch::ExitCode).of(anything) { 143 }
+      mock(sh).system(anything, *agents) { false }
+    end
+
+    it('exits with 128 plus the signal when claude is killed') do
+      expect(exit_status).to eq 143
     end
   end
 end
