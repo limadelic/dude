@@ -56,7 +56,7 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
         mock(dudes).call { '' }
       end
 
-      it('is not there') { expect(usage).to eq([quiet('🌞'), quiet('🌛')]) }
+      it('has no dude piece') { expect(usage).to eq([quiet('🌞'), quiet('🌛')]) }
     end
 
     context 'when the cache is stale' do
@@ -64,21 +64,15 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
 
       before { dont_allow(list).new }
 
-      it('is not there') { expect(usage).to eq([quiet('🌞'), quiet('🌛')]) }
+      it('has no dude piece') { expect(usage).to eq([quiet('🌞'), quiet('🌛')]) }
     end
   end
 
   context 'with only the seven days' do
     let(:session) { { 'rate_limits' => { 'seven_day' => {} } } }
 
-    before do
-      stub(sun).new(session) { band }
-      stub(band).list_data { data }
-      stub(list).new('usage', 'registry') { dudes }
-      stub(dudes).call { hot }
-      mock(week).new(session) { band }
-    end
+    before { mock(week).new(session) { band } }
 
-    it('is not there') { expect(usage).to eq([quiet('🌞'), quiet('🌛')]) }
+    it('has no dude piece') { expect(usage).to eq([quiet('🌞'), quiet('🌛')]) }
   end
 end
