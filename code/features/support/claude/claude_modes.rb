@@ -23,7 +23,7 @@ module ClaudeModes
 
   def bad_claude
     write_trust('*')
-    write_bin('claude', broken_claude_stub, 0o755)
+    write_bin('claude', broken_stub, 0o755)
   end
 
   def echo_claude
@@ -37,7 +37,7 @@ module ClaudeModes
   def held_claude = nil
 
   def stuck_claude
-    write_bin('bg.sh', bg_stub_silent, 0o755)
+    write_bin('bg.sh', silent_stub, 0o755)
   end
 
   def fig_folder

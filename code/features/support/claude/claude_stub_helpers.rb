@@ -106,7 +106,7 @@ module ClaudeStubHelpers
         "respawn "*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'respawn.rb')}' "$@" ;;
         "-p "*) '#{File.join(@bin, 'send.rb')}' "$@" ;;
         *--bg*) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; '#{File.join(@bin, 'trust.rb')}' "$@" && '#{File.join(@bin, 'bg.sh')}' "$@" ;;
-        #{restart_cases}
+        #{restarts}
         *) echo "$*" >> '#{File.join(@bin, 'claude.log')}'; echo '[]' ;;
       esac
     SH

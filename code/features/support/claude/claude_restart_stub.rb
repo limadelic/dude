@@ -1,5 +1,5 @@
 module ClaudeRestartStub
-  def restart_cases
+  def restarts
     log = bin_path('claude.log')
     <<~SH
       "agents --dangerously-skip-permissions"*)

@@ -1,5 +1,5 @@
 module ClaudeBrokenStub
-  def broken_claude_stub
+  def broken_stub
     started = File.join(@bin, 'job_started')
     log = File.join(@bin, 'claude.log')
     <<~SH
