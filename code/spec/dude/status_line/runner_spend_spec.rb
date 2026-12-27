@@ -12,6 +12,10 @@ describe Dude::StatusLine::Runner do
   let(:checkpoint) { Object.new }
   let(:enterprise) { Object.new }
   let(:input) { '{}' }
+  let(:today) { Date.new(2026, 6, 15) }
+  let(:memory) { Object.new }
+  let(:client) { Object.new }
+  let(:both) { "#{daily} #{monthly}\n" }
   let(:spend) { Dude::StatusLine::Spend }
   let(:daily) { '🌞 enterprise_daily' }
   let(:monthly) { '🌛 enterprise_monthly' }
@@ -19,16 +23,19 @@ describe Dude::StatusLine::Runner do
   let(:sut) { described_class.new(input, bars:, bar:) }
 
   before do
-    stub(bar).enabled { %w[usage] }
-    stub(bars).read(anything) { nil }
-    stub(bars).save(anything, anything, anything, anything, models: anything) do
-      nil
-    end
-    stub(Dude::StatusLine::Bands::SunBand).new(anything) { sun }
-    stub(Dude::StatusLine::Bands::WeekBand).new(anything) { week }
-    stub(sun).call { nil }
-    stub(sun).list_data { nil }
-    stub(week).call { nil }
+    stub(ENV).[]('CLAUDE_CODE_AUTO_COMPACT_WINDOW') { nil }
+    stub(ENV).[]('TERMINAL_EMULATOR') { nil }
+    stub(Date).today.with_no_args { today }
+    stub(bar).enabled.with_no_args { %w[usage] }
+    stub(bars).read(nil) { nil }
+    stub(bars).save(
+      JSON.parse(input), input, nil, { 'floor' => 0 }, models: {}
+    ) { nil }
+    stub(Dude::StatusLine::Bands::SunBand).new(JSON.parse(input)) { sun }
+    stub(Dude::StatusLine::Bands::WeekBand).new(JSON.parse(input)) { week }
+    stub(sun).call.with_no_args { nil }
+    stub(sun).list_data.with_no_args { nil }
+    stub(week).call.with_no_args { nil }
   end
 
   context 'with rate limits' do
@@ -41,79 +48,94 @@ describe Dude::StatusLine::Runner do
       )
     end
 
-    before { dont_allow(spend::EnterpriseSpendProvider).new }
+    before { dont_allow(spend::EnterpriseSpendProvider).new.with_no_args }
 
-    it('shows the sun bar') { expect(output).to include('🌞') }
-    it('shows the moon bar') { expect(output).to include('🌛') }
+    let(:shown) { "\e[32m🌞 ██░░░░░░░\e[0m \e[32m🌛 █░░░░░░░░\e[0m\n" }
+
+    it('shows the sun and moon bars') { expect(output).to eq(shown) }
   end
 
   context 'without rate limits and with a token' do
     before do
-      mock(spend::AnthropicToken).fetch { 'test_token' }.times(1)
-      stub(spend::SpendCache).new { cache }
-      stub(cache).fetch { { spend: 100.5, limit: nil } }
-      stub(spend::AnthropicSpendClient).new(anything) { Object.new }
-      stub(spend::DailyCheckpoint).new { checkpoint }
-      stub(checkpoint).read do
-        {
-          spent: 50.0, date: Date.today.to_s, month_spend_at_day_start: 100.5,
-          days_left: 15
-        }
+      mock(spend::AnthropicToken).fetch.with_no_args { 'test_token' }.times(1)
+      stub(spend::SpendCache).new.with_no_args { cache }
+      stub(cache).fetch.with_no_args { |&stale| stale.call }
+      stub(spend::AnthropicSpendClient).new('test_token') { client }
+      stub(client).fetch.with_no_args { { spend: 100.5, limit: nil } }
+      stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
+      stub(checkpoint).read.with_no_args { locked }
+      stub(spend::MemoryCheckpoint).new(locked) { memory }
+      stub(memory).read.with_no_args { locked }
+      stub(spend::EnterpriseSpend).new(100.5, 50.5, nil, nil, memory, nil) do
+        enterprise
       end
-      stub(checkpoint).write(anything) { nil }
-      stub(spend::EnterpriseSpend).new(*([anything] * 6)) { enterprise }
-      stub(enterprise).daily_bar { daily }
-      stub(enterprise).monthly_bar { monthly }
+      stub(enterprise).daily_bar.with_no_args { daily }
+      stub(enterprise).monthly_bar.with_no_args { monthly }
     end
 
-    it('shows the daily spend bar') { expect(output).to include(daily) }
-    it('shows the monthly spend bar') { expect(output).to include(monthly) }
+    let(:locked) do
+      {
+        spent: 50.0, date: today.to_s, month_spend_at_day_start: 100.5,
+        days_left: 16
+      }
+    end
+
+    it('shows the daily and monthly spend bars') { expect(output).to eq(both) }
   end
 
   context 'without rate limits and with an empty token' do
     before do
-      stub(spend::AnthropicToken).fetch { '' }
-      mock(spend::AnthropicSpendClient).new(anything).times(0)
+      stub(spend::AnthropicToken).fetch.with_no_args { '' }
+      stub(spend::SpendCache).new.with_no_args { cache }
+      stub(cache).fetch.with_no_args { { spend: 100.5, limit: nil } }
+      stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
+      stub(checkpoint).read.with_no_args { {} }
+      dont_allow(spend::AnthropicSpendClient).new('')
     end
 
-    it('shows no daily spend bar') { expect(output).not_to include(daily) }
-    it('shows no sun') { expect(output).not_to include('🌞') }
+    it('shows no spend bars') { expect(output).to eq("\n") }
   end
 
   context 'with a usage call that has no value' do
     before do
-      stub(spend::AnthropicToken).fetch { 'test_token' }
-      stub(spend::SpendCache).new { cache }
-      stub(cache).fetch { { spend: nil, limit: nil } }
-      stub(spend::DailyCheckpoint).new { checkpoint }
-      stub(checkpoint).read { {} }
+      stub(spend::AnthropicToken).fetch.with_no_args { 'test_token' }
+      stub(spend::SpendCache).new.with_no_args { cache }
+      stub(cache).fetch.with_no_args { { spend: nil, limit: nil } }
+      stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
+      stub(checkpoint).read.with_no_args { {} }
       dont_allow(checkpoint).write
     end
 
-    it('shows no sun') { expect(output).not_to include('🌞') }
-    it('shows no moon') { expect(output).not_to include('🌛') }
-    it('shows no error') { expect(output).not_to include('ERROR') }
+    it('shows no spend bars and no error') { expect(output).to eq("\n") }
   end
 
   context 'with a legacy checkpoint without lock fields on the same day' do
-    let(:today) { Date.today.to_s }
-
-    before do
-      mock(spend::AnthropicToken).fetch { 'test_token' }.times(1)
-      stub(spend::SpendCache).new { cache }
-      stub(cache).fetch { { spend: 100.5, limit: nil } }
-      stub(spend::AnthropicSpendClient).new(anything) { Object.new }
-      stub(spend::DailyCheckpoint).new { checkpoint }
-      stub(checkpoint).read { { spent: 0, date: today } }
-      mock(checkpoint).write(
-        spent: 100.5, date: today, month_spend_at_day_start: 100.5,
-        days_left: anything
-      ) { nil }
-      stub(spend::EnterpriseSpend).new(*([anything] * 6)) { enterprise }
-      stub(enterprise).daily_bar { daily }
-      stub(enterprise).monthly_bar { monthly }
+    let(:stale) { { spent: 0, date: today.to_s } }
+    let(:locked) do
+      {
+        spent: 100.5, date: today.to_s, month_spend_at_day_start: 100.5,
+        days_left: 16
+      }
     end
 
-    it('shows the daily spend bar') { expect(output).to include(daily) }
+    before do
+      mock(spend::AnthropicToken).fetch.with_no_args { 'test_token' }.times(1)
+      stub(spend::SpendCache).new.with_no_args { cache }
+      stub(cache).fetch.with_no_args { |&stale| stale.call }
+      stub(spend::AnthropicSpendClient).new('test_token') { client }
+      stub(client).fetch.with_no_args { { spend: 100.5, limit: nil } }
+      stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
+      stub(checkpoint).read.with_no_args { stale }
+      mock(checkpoint).write(**locked) { nil }
+      stub(spend::MemoryCheckpoint).new(locked) { memory }
+      stub(memory).read.with_no_args { locked }
+      stub(spend::EnterpriseSpend).new(100.5, 0, nil, nil, memory, nil) do
+        enterprise
+      end
+      stub(enterprise).daily_bar.with_no_args { daily }
+      stub(enterprise).monthly_bar.with_no_args { monthly }
+    end
+
+    it('shows the daily and monthly spend bars') { expect(output).to eq(both) }
   end
 end
