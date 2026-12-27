@@ -1,4 +1,5 @@
 require_relative 'section_command'
+require_relative 'plan_file'
 require_relative '../usage'
 require_relative '../../homes'
 require_relative '../../grammar/section_name'
@@ -14,7 +15,7 @@ module Dude
         def call
           return usage unless plan_id
 
-          found = owners.to_h { [_1, plan_file(_1)] }.compact
+          found = owners.to_h { [_1, PlanFile.new(_1, plan_id).path] }.compact
           abort "failed: no plan named #{plan_id}" if found.empty?
           found.each { |owner, file| show(owner, file) }
         end
@@ -22,21 +23,6 @@ module Dude
         private
 
         def plan_id = Dude::Grammar::Sentence.new(@words).words.first
-
-        def plan_file(owner)
-          line = plans(owner).find { _1.start_with?("- #{plan_id}: ") }
-          line && File.expand_path(path_of(line), local_folder(owner))
-        end
-
-        def path_of(line)
-          line.delete_prefix("- #{plan_id}: ").rpartition(', ').last.strip
-        end
-
-        def local_folder(owner) = File.dirname(Local::Resolver.path_of(owner))
-
-        def plans(owner)
-          Local::Body.new(Local::Resolver.path_of(owner), 'plans').lines
-        end
 
         def show(owner, file)
           return fail_file(file) unless File.file?(file)

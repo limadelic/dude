@@ -5,47 +5,44 @@ describe Dude::Helpers::Notes::PlanCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[@ lana plan matrix] }
+  let(:words) { ['@', 'lana', 'plan', id] }
+  let(:id) { 'matrix' }
+  let(:names) { ['lana'] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
-  let(:plans) { ["- matrix: how it works, ~/.claude/plans/matrix.md\n"] }
+  let(:file) { Object.new }
+  let(:path) { '/data/lana/plans/matrix.md' }
+  let(:there) { true }
+  let(:text) { "# how\n" }
+  let(:reader) { Object.new }
+  let(:colors) { Object.new }
 
   before do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
-    stub(selection).dude_names { ['lana'] }
-    stub(Dude::Local::Resolver).path_of('lana') { '/data/lana/lana.md' }
-    stub(Dude::Local::Body).new('/data/lana/lana.md', 'plans') do
-      Struct.new(:lines).new(plans)
-    end
+    stub(selection).dude_names { names }
+    stub(registry).roster { {} }
+    stub(Dude::Helpers::Notes::PlanFile).new('lana', id) { file }
+    stub(file).path { path }
+    stub(File).file?(path) { there }
+    stub(File).binread(path) { text }
   end
+
+  def run = sut.call
 
   describe '#call' do
     context 'with the id in the Plans' do
-      before do
-        stub(File).file?(anything) { true }
-        stub(File).binread(anything) { "# how\n\nbytes\n" }
-      end
-
       it 'prints the file as it is' do
-        expect { sut.call }.to output("# how\n\nbytes\n").to_stdout
+        expect { sut.call }.to output(text).to_stdout
       end
     end
 
-    context 'with an id that the Plans do not name' do
-      let(:words) { %w[@ lana plan nope] }
+    context 'with an id that no plan names' do
+      let(:id) { 'nope' }
+      let(:path) { nil }
+      let(:message) { 'failed: no plan named nope' }
 
-      it 'fails with no plan named the id' do
-        expect { sut.call }.to raise_error(SystemExit)
-      end
-    end
-
-    context 'with a local that has no Plans' do
-      let(:plans) { [] }
-
-      it 'fails with no plan named the id' do
-        expect { sut.call }
-          .to raise_error(SystemExit)
-          .and output(/no plan named matrix/).to_stderr
+      it 'aborts with no plan named the id' do
+        expect { sut.call }.to raise_error(SystemExit, message)
       end
     end
 
@@ -53,61 +50,74 @@ describe Dude::Helpers::Notes::PlanCommand do
       let(:words) { %w[@ lana plan] }
 
       it 'prints the usage line and exits' do
-        expect { sut.call }
-          .to raise_error(SystemExit).and output(/Usage/).to_stderr
+        expect { run }.to raise_error(SystemExit).and output(/Usage/).to_stderr
       end
     end
 
     context 'with rm as the id' do
-      let(:words) { %w[@ lana plan rm] }
-      let(:plans) { ["- rm: how the rm is run, ~/.claude/plans/rm.md\n"] }
+      let(:id) { 'rm' }
+      let(:text) { "# rm\n" }
 
       it 'reads rm as the id and not as the command' do
-        stub(File).file?(anything) { true }
-        stub(File).binread(anything) { "# rm\n" }
-        expect { sut.call }.to output("# rm\n").to_stdout
+        expect { sut.call }.to output(text).to_stdout
       end
     end
 
     context 'with no name in the session of a dude' do
       let(:words) { %w[plan matrix] }
+      let(:own) { Object.new }
+
+      before do
+        stub(Dude::Grammar::SectionName).default { nil }
+        stub(Dude::Helpers::CallerLocal).new(registry) { own }
+        stub(own).name { 'lana' }
+        stub(own).path { '/data/lana/lana.md' }
+      end
 
       it 'takes the plans of that dude' do
-        stub(Dude::Grammar::SectionName).default { nil }
-        stub(sut).caller_name { 'lana' }
-        stub(File).file?(anything) { true }
-        stub(File).binread(anything) { "# how\n" }
-        expect { sut.call }.to output("# how\n").to_stdout
-      end
-    end
-
-    context 'with no comma after the id' do
-      let(:words) { %w[@ lana plan moon] }
-      let(:plans) { ["- moon: /data/plans/moon.md\n"] }
-
-      it 'takes the whole rest of the line as the path' do
-        stub(File).file?('/data/plans/moon.md') { true }
-        stub(File).binread('/data/plans/moon.md') { "# moon\n" }
-        expect { sut.call }.to output("# moon\n").to_stdout
-      end
-    end
-
-    context 'with a relative path' do
-      let(:words) { %w[@ lana plan moon] }
-      let(:plans) { ["- moon: plans/mars/moon.md\n"] }
-
-      it 'reads the path from the folder of the local' do
-        stub(File).file?('/data/lana/plans/mars/moon.md') { true }
-        stub(File).binread('/data/lana/plans/mars/moon.md') { "# moon\n" }
-        expect { sut.call }.to output("# moon\n").to_stdout
+        expect { sut.call }.to output(text).to_stdout
       end
     end
 
     context 'with a file that is not there' do
-      it 'fails with the file shown with a tilde' do
-        stub(File).file?(anything) { false }
-        expect { sut.call }
-          .to raise_error(SystemExit).and output(%r{no file at ~/}).to_stderr
+      let(:there) { false }
+      let(:path) { File.expand_path('~/.claude/plans/matrix.md') }
+      let(:message) { 'failed: no file at ~/.claude/plans/matrix.md' }
+
+      it 'aborts with the file shown with a tilde' do
+        expect { sut.call }.to raise_error(SystemExit, message)
+      end
+    end
+
+    context 'with two owners' do
+      let(:names) { ['lana', 'mars'] }
+      let(:mars) { Object.new }
+      let(:mars_path) { '/data/mars/plans/matrix.md' }
+
+      before do
+        stub(Dude::Job::Reader).new { reader }
+        stub(reader).call { [] }
+        stub(Dude::Dudes::Lists::SessionColors).new([]) { colors }
+        stub(colors).tint('lana', nil) { 'LANA' }
+        stub(colors).tint('mars', nil) { 'MARS' }
+        stub(Dude::Helpers::Notes::PlanFile).new('mars', id) { mars }
+        stub(mars).path { mars_path }
+        stub(File).file?(mars_path) { true }
+        stub(File).binread(mars_path) { "# mars\n" }
+      end
+
+      it 'prints each file under its heading' do
+        expect { sut.call }.to output("LANA\n# how\nMARS\n# mars\n").to_stdout
+      end
+
+      context 'with no file for one of them' do
+        let(:out) { "LANA\n# how\nfailed: no file at #{mars_path}\n" }
+
+        before { stub(File).file?(mars_path) { false } }
+
+        it 'puts the failure with no heading for that owner' do
+          expect { sut.call }.to output(out).to_stdout
+        end
       end
     end
   end
