@@ -15,7 +15,7 @@ module Dude
         raise Refusal, "#{verb} needs a name"
       end
 
-      def refuse_everybody(terms)
+      def needs_one(terms)
         raise Refusal, 'that means more than one dude: name one' if Dude::Grammar::Everybody.new(terms).call
       end
     end

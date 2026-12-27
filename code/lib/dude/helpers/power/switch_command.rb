@@ -38,7 +38,7 @@ module Dude
         private
 
         def check
-          refuse_everybody(@sentence.terms)
+          needs_one(@sentence.terms)
           empty = @sentence.terms.empty?
           needs_name('off') if empty && @sentence.command == 'off'
         end

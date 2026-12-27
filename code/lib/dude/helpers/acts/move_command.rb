@@ -25,7 +25,7 @@ module Dude
         end
 
         def call
-          refuse_everybody(@sentence.terms)
+          needs_one(@sentence.terms)
           return needs_name('mv') if @sentence.terms.empty?
           return rename_into(@typed.first) if into?
           return rename(@dom) unless dom?

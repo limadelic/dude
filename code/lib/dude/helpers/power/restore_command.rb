@@ -17,7 +17,7 @@ module Dude
         end
 
         def call
-          refuse_everybody(@sentence.terms)
+          needs_one(@sentence.terms)
           Restore.new(@words, @registry).call
         end
       end

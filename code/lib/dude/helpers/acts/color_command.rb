@@ -49,7 +49,7 @@ module Dude
         end
 
         def paint_dudes
-          refuse_everybody(@sentence.terms) unless unpainted?
+          needs_one(@sentence.terms) unless unpainted?
           dudes = Target::Targets.new(@words, @registry).call
           failed = dudes.reject { |dude| paint(dude) }
           Selection.new(@words, @registry).call
