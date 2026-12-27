@@ -28,6 +28,14 @@ describe Dude::Display::Bar::Input do
       it('is empty') { expect(sut.read).to eq '' }
     end
 
+    context 'with another limit' do
+      let(:sut) { described_class.new(io, 5) }
+
+      before { mock(io).wait_readable(5) { nil } }
+
+      it('is empty') { expect(sut.read).to eq '' }
+    end
+
     context 'with a terminal' do
       let(:tty) { true }
 

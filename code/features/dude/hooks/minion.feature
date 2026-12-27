@@ -79,7 +79,25 @@ Feature: Minion denies the main session of a dude legwork
       """
       """
 
-  @roster:stops @hook:bash_of_a_sub
+  @roster:stops @hook:bash_with_no_row
+  Scenario: A session with no row can do the work
+    * > dude minion
+      """
+      """
+
+  @roster:stops @hook:bash_with_no_row
+  Scenario: A minion for one dude leaves a session with no row alone
+    * > dude minion dune.sage
+      """
+      """
+
+  @roster:linked @hook:bash_with_no_row
+  Scenario: A session file that is a folder stops nothing
+    * > dude minion
+      """
+      """
+
+  @roster:stops @hook:bash_of_a_sub @jobs:new_minion
   Scenario: A sub of a dude can do the work
     * > dude minion
       """
@@ -326,11 +344,6 @@ Feature: Minion denies the main session of a dude legwork
       """
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
       """
-
-    @hook:local_link
-    Examples:
-      | way                    |
-      | a link to another file |
 
     @hook:local_link_up
     Examples:

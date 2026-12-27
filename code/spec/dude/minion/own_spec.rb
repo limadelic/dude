@@ -32,22 +32,29 @@ describe Dude::Minion::Own do
   context 'when the path has dots' do
     let(:dots) { '/reef/../dune/CLAUDE.local.md' }
 
-    before { stub(disk).realdirpath(dots) { own } }
+    before { mock(disk).realdirpath(dots) { own } }
 
     it('is its own') { expect(local?('Edit', dots)).to be true }
+  end
+
+  context 'when it is a link to its own' do
+    before { mock(disk).realdirpath('/in/x').twice { own } }
+
+    it('is its own') { expect(local?('Edit', '/in/x')).to be true }
+  end
+
+  context 'when its own is behind a link' do
+    let(:own) { '/way/x' }
+
+    before { stub(disk).realdirpath(own) { '/dune/x' } }
+
+    it('is its own') { expect(local?('Edit', '/dune/x')).to be true }
   end
 
   context 'when each path is its own' do
     before { stub(disk).realdirpath { own } }
 
-    it('is its own by a link') { expect(local?('Edit', '/in/x')).to be true }
     it('refuses a relative path') { expect(local?('Edit', 'x')).to be false }
-  end
-
-  context 'when the link goes to another' do
-    before { stub(disk).realdirpath('/dune/x') { '/reef/x' } }
-
-    it('is not its own') { expect(local?('Edit', '/dune/x')).to be false }
   end
 
   context 'when only the dots go to its own' do

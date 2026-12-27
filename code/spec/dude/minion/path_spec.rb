@@ -18,6 +18,12 @@ describe Dude::Minion::Path do
     expect(free?('/x/.claude/skills/s/pic.PNG')).to be false
   end
 
+  %w[jpg jpeg gif webp].each do |type|
+    it "refuses a #{type} of a skill" do
+      expect(free?("/x/.claude/skills/pic.#{type}")).to be false
+    end
+  end
+
   it 'refuses an agent' do
     expect(free?('/x/.claude/agents/k.md')).to be false
   end
@@ -73,6 +79,12 @@ describe Dude::Minion::Path do
     before { stub(disk).realdirpath('/x/s') { '/x/.claude/skills/s' } }
 
     it('is allowed') { expect(free?('/x/s')).to be true }
+  end
+
+  context 'when it is a CLAUDE.md that links to notes' do
+    before { stub(disk).realdirpath('/x/CLAUDE.md') { '/x/notes.txt' } }
+
+    it('is allowed') { expect(free?('/x/CLAUDE.md')).to be true }
   end
 
   context 'when its folder is missing' do

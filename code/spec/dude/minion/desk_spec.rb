@@ -1,0 +1,76 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/minion'
+
+describe Dude::Minion::Desk do
+  include RR::DSL
+
+  let(:files) { Object.new }
+  let(:asked) { nil }
+  let(:sut) { described_class.new(asked, '/h', files) }
+
+  describe '#log' do
+    let(:file) { '/t/sid/subagents/agent-a1.jsonl' }
+    let(:log) { sut.log('/t/sid.jsonl', 'a1') }
+
+    context 'with a file' do
+      before { stub(files).foreach(file) { %w[a b] } }
+
+      it('has its lines') { expect(log).to eq %w[a b] }
+    end
+
+    context 'with no file' do
+      before { stub(files).foreach(file) { raise Errno::ENOENT } }
+
+      it('is empty') { expect(log).to eq [] }
+    end
+  end
+
+  describe '#name' do
+    let(:session) { Object.new }
+    let(:roster) { Object.new }
+    let(:parked) { Object.new }
+    let(:name) { nil }
+
+    before do
+      stub(Dude::Local::Session).new('sid', '/h') { session }
+      stub(Dude::Transcript::DudeRegistry).new('/h/dude/roster.json') { roster }
+      stub(Dude::Dudes::Sleep::Parked).new('/h/dude/off.json') { parked }
+      stub(session).name { name }
+      stub(roster).load
+      stub(roster).known { ['reed'] }
+      stub(parked).read { { 'hare' => {} } }
+    end
+
+    it('is nobody with no row') { expect(sut.name('sid')).to be_nil }
+
+    context 'with a dude of the roster' do
+      let(:name) { 'reed' }
+
+      it('is the dude') { expect(sut.name('sid')).to eq 'reed' }
+
+      context 'when another is asked' do
+        let(:asked) { 'dude' }
+
+        it('is nobody') { expect(sut.name('sid')).to be_nil }
+      end
+    end
+
+    context 'with a parked dude' do
+      let(:name) { 'hare' }
+
+      it('is the dude') { expect(sut.name('sid')).to eq 'hare' }
+    end
+  end
+
+  describe 'the objects of a call' do
+    before do
+      stub(Dude::Minion::Own).new('reed') { :own }
+      stub(Dude::Minion::Path).new('x', '/w') { :path }
+      stub(Dude::Minion::Definitions).new('/h', '/w') { :agents }
+    end
+
+    it('has the own local') { expect(sut.own('reed')).to eq :own }
+    it('has the path') { expect(sut.path('x', '/w')).to eq :path }
+    it('has the agents') { expect(sut.definitions('/w')).to eq :agents }
+  end
+end
