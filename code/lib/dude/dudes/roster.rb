@@ -29,12 +29,9 @@ module Dude
       end
 
       def drop(group, name)
-        @lock.hold do
-          return unless @store.read.dig(group, name)
-          return @store.discard if only_row?(group, name)
+        return unless row?(group, name)
 
-          change(group, [name]) { |data| data[group].delete(name) }
-        end
+        @lock.hold { drop_locked(group, name) }
       end
 
       def restore(group, name)
@@ -75,6 +72,17 @@ module Dude
       end
 
       private
+
+      def drop_locked(group, name)
+        return unless row?(group, name)
+        return @store.discard if only_row?(group, name)
+
+        change(group, [name]) { |data| data[group].delete(name) }
+      end
+
+      def row?(group, name)
+        @store.read.dig(group, name)
+      end
 
       def only_row?(group, name)
         @store.read.all? do |key, value|

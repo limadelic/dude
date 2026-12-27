@@ -112,8 +112,23 @@ describe Dude::Dudes::Roster do
     context 'when the row is not there' do
       let(:name) { 'nobody' }
 
+      it('takes no lock') { dont_allow(lock).hold }
       it('writes nothing') { dont_allow(store).save }
       it('keeps the file') { dont_allow(store).discard }
+    end
+
+    context 'when the row is gone when the lock comes' do
+      let(:gone) { JSON.generate('silos' => { 'oak' => oak }, 'doms' => doms) }
+
+      before do
+        stub(lock).hold do |&work|
+          stub(store).read { JSON.parse(gone) }
+          work.call
+        end
+      end
+
+      it('saves nothing') { dont_allow(store).save }
+      it('discards nothing') { dont_allow(store).discard }
     end
 
     context 'when it is the last row' do
@@ -246,7 +261,7 @@ describe Dude::Dudes::Roster do
 
     context 'when the last row is dropped' do
       let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
-      let(:held) { %i[hold read read discard] }
+      let(:held) { %i[read hold read read discard release] }
       let(:order) { record { sut.drop('silos', 'fig') } }
 
       before { stub(store).discard { events << :discard } }
