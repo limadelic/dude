@@ -122,6 +122,17 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       account off
       """
 
+  Scenario: Sort takes the brain by its word
+    * > dude bar sort models brain
+      """
+      bar off
+      models on
+      brain on
+      pomo off
+      usage on
+      account off
+      """
+
   @bar:models_off
   Scenario: Sort keeps a piece that is off
     * > dude bar sort usage
