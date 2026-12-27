@@ -17,7 +17,7 @@ module Dude
 
       def to_s
         elapsed = @window_len - (@resets_at - @clock.call.to_i)
-        elapsed_pct = clamp(elapsed * 100 / @window_len.to_f)
+        elapsed_pct = [(elapsed * 100 / @window_len.to_f).to_i, 0].max
         ratio = elapsed_pct <= 0 ? 0 : @used_pct / elapsed_pct.to_f
         color = ratio_color(ratio)
         bar(clamp(@used_pct), @emoji, color: color, band: @band)
