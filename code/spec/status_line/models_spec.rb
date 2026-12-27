@@ -38,7 +38,7 @@ describe Dude::StatusLine::Models do
       let(:counts) { {} }
 
       it 'shows only the current model' do
-        expect(sut.personal_usage_display).to eq('🎭')
+        expect(sut.personal).to eq('🎭')
       end
     end
 
