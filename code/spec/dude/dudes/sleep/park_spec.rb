@@ -74,7 +74,7 @@ describe Dude::Dudes::Sleep::Park do
     stub(by_resume).call { resumed }
     stub(scratch).new(job) { scratch_job }
     stub(keep).new(state_path) { keeper }
-    stub(keeper).snapshot { snapshot }
+    stub(keeper).snapshot(state_file) { snapshot }
   end
 
   def park_all(id: session, flags: nil, kept: {}, seated: live.first)
@@ -516,13 +516,14 @@ describe Dude::Dudes::Sleep::Park do
     let(:live) do
       [{ 'name' => 'robin', 'sessionId' => session, 'cwd' => cwd }]
     end
+    let(:caught) { [error.class, error.message] }
 
     before do
       dont_allow(parked).save
       dont_allow(claude).run
     end
 
-    it('raises that it has no job') { expect(error.message).to eq('no job') }
+    it('raises that it has no job') { expect(caught).to eq([failed, 'no job']) }
 
     context 'with a block' do
       let(:result) { sut.call { yielded.call } }
