@@ -75,17 +75,6 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
 
       before do
         dont_allow(File).read.with_any_args
-        saves(wanted)
-      end
-
-      it('writes the checkpoint') { write_now }
-    end
-
-    context 'with no file, in order' do
-      let(:wanted) { { 'spent' => 10, 'date' => '2026-06-03' } }
-
-      before do
-        dont_allow(File).read.with_any_args
         mock(File).write(tmp, JSON.generate(wanted)).ordered
         mock(File).rename(tmp, path).ordered
       end

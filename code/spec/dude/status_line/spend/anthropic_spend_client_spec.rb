@@ -21,7 +21,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   end
   let(:sut) { described_class.new('test_token', http) }
   let(:result) { sut.fetch }
-  let(:scheme) { URI(url).scheme }
+  let(:cost_url) { 'https://api.anthropic.com/api/oauth/usage' }
 
   before { port.get(URI(url), headers) { reply } }
 
@@ -33,7 +33,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
     it('uses a new Http') { expect(result[:spend]).to eq 50.0 }
   end
 
-  it('sends the token only over https') { expect(scheme).to eq 'https' }
+  it('asks the usage of Anthropic') { expect(url).to eq cost_url }
 
   describe 'the spend' do
     it('is in dollars') { expect(result[:spend]).to eq 50.0 }
@@ -52,7 +52,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
     context 'when used_credits is 0' do
       let(:usage) { { 'used_credits' => 0 } }
 
-      it('is 0') { expect(result).to eq(spend: 0.0, limit: nil) }
+      it('is 0.0 spend') { expect(result).to eql(spend: 0.0, limit: nil) }
     end
   end
 
@@ -66,7 +66,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
     context 'when monthly_limit is 0' do
       let(:usage) { { 'used_credits' => 5000, 'monthly_limit' => 0 } }
 
-      it('is 0') { expect(result[:limit]).to eq 0 }
+      it('is 0.0 limit') { expect(result[:limit]).to eql 0.0 }
     end
 
     context 'when monthly_limit is null' do

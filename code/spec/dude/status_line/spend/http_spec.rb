@@ -6,7 +6,7 @@ describe Dude::StatusLine::Spend::Http do
   include RR::DSL
 
   let(:sut) { described_class.new }
-  let(:uri) { URI(Dude::StatusLine::Spend::AnthropicSpendClient::API_URL) }
+  let(:uri) { URI('https://api.example.test/usage') }
   let(:headers) { { 'X-Token' => 'abc' } }
   let(:status) { '200 OK' }
   let(:head) { "HTTP/1.1 #{status}\r\nContent-Length: 5\r\n\r\n" }
@@ -22,11 +22,11 @@ describe Dude::StatusLine::Spend::Http do
     let(:net) { Object.new }
     let(:session) { Object.new }
     let(:sent) do
-      satisfy { |it| it.path == uri.path && it['X-Token'] == 'abc' }
+      satisfy { |it| it.path == '/usage' && it['X-Token'] == 'abc' }
     end
 
     before do
-      stub(net).new(uri.host, 443) { session }
+      stub(net).new('api.example.test', 443) { session }
       stub(session).use_ssl = true
       stub(session).request(sent) { reply }
     end
@@ -38,7 +38,7 @@ describe Dude::StatusLine::Spend::Http do
     let(:request) { sut.request(uri, headers) }
 
     it('is a get') { expect(request).to be_a Net::HTTP::Get }
-    it('asks for the path') { expect(request.path).to eq uri.path }
+    it('asks for the path') { expect(request.path).to eq '/usage' }
     it('carries the headers') { expect(request['X-Token']).to eq 'abc' }
   end
 
@@ -46,7 +46,7 @@ describe Dude::StatusLine::Spend::Http do
     let(:session) { sut.session(uri) }
 
     it('uses ssl') { expect(session.use_ssl?).to be true }
-    it('uses the host') { expect(session.address).to eq uri.host }
+    it('uses the host') { expect(session.address).to eq 'api.example.test' }
     it('uses port 443') { expect(session.port).to eq 443 }
   end
 
