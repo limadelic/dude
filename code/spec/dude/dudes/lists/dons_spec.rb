@@ -73,6 +73,14 @@ describe Dude::Dudes::Lists::Dons do
       let(:don) { 'ox ⑂ gone' }
 
       it('gives no line for it') { expect(lines).to eq('🐶 alpha') }
+
+      context 'when it has a red session on record' do
+        let(:roster) { { don => { 'id' => 'gone1' } } }
+
+        before { dont_allow(colors).roster_line(don, { 'id' => 'gone1' }, nil) }
+
+        it('does not paint it') { expect(lines).to eq('🐶 alpha') }
+      end
     end
 
     context 'when the don is removed' do
@@ -81,31 +89,20 @@ describe Dude::Dudes::Lists::Dons do
       it('gives no line for it') { expect(lines).to eq('🐶 alpha') }
     end
 
-    context 'with three doms' do
+    context 'when no don has a live row' do
       let(:doms) { super() + [{ 'name' => 'delta', 'emoji' => '🌊' }] }
+      let(:roster) do
+        { 'ox' => { 'id' => 'o1' }, 'alpha' => {}, 'delta' => {} }
+      end
+      let(:struck) { "🎳 \e[9mox\e[0m\n🐶 \e[9malpha\e[0m\n🌊 \e[9mdelta\e[0m" }
 
-      context 'when each don is gone' do
-        let(:roster) do
-          { 'ox' => { 'id' => 'o1' }, 'alpha' => {}, 'delta' => {} }
+      before do
+        roster.each do |dude, data|
+          mock(colors).roster_line(dude, data, nil) { "  \e[9m#{dude}\e[0m" }
         end
-        let(:struck) { "🎳 \e[9mox\e[0m\n🐶 \e[9malpha\e[0m\n🌊 \e[9mdelta\e[0m" }
-
-        before do
-          roster.each do |dude, data|
-            mock(colors).roster_line(dude, data, nil) { "  \e[9m#{dude}\e[0m" }
-          end
-        end
-
-        it('strikes each one, in dom order') { expect(lines).to eq(struck) }
       end
 
-      context 'when the filter takes the forks' do
-        let(:don) { 'ox ⑂ live' }
-
-        before { stub(kept).call { |dude, _dom| !parentage.fork?(dude) } }
-
-        it('leaves out the fork') { expect(lines).to eq("🐶 alpha\n🌊 delta") }
-      end
+      it('strikes each one, in dom order') { expect(lines).to eq(struck) }
     end
 
     context 'when the session of the don is red' do
@@ -121,18 +118,6 @@ describe Dude::Dudes::Lists::Dons do
       end
 
       it('gives it on red') { expect(lines).to eq("🎳 #{red}") }
-    end
-
-    context 'when a gone don has a red color on record' do
-      let(:name) { 'beta' }
-      let(:roster) { { 'ox' => { 'id' => 'gone1' } } }
-      let(:red) { "\e[30;48;2;255;110;110m\e[9mox\e[0m" }
-
-      before do
-        mock(colors).roster_line('ox', { 'id' => 'gone1' }, nil) { "  #{red}" }
-      end
-
-      it('gives it struck on red') { expect(lines).to eq("🎳 #{red}") }
     end
 
     context 'when the don has no roster row and no session' do

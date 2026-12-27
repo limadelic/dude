@@ -170,6 +170,15 @@ describe Dude::Dudes::Lists::SessionColors do
       it 'paints its name on the color of the session' do
         expect(sut.roster_line(name, data, live)).to eq(painted('30;42'))
       end
+
+      context 'when the color is red' do
+        let(:jobs) { [{ sessionId: 'sid-2', color: 'red' }] }
+        let(:red) { painted('30;48;2;255;110;110') }
+
+        it 'paints its name on red' do
+          expect(sut.roster_line(name, data, live)).to eq(red)
+        end
+      end
     end
 
     context 'when the dude is gone with a color' do
@@ -178,6 +187,15 @@ describe Dude::Dudes::Lists::SessionColors do
 
       it 'strikes its name on top of the color' do
         expect(sut.roster_line(name, data, nil)).to eq(struck)
+      end
+
+      context 'when the color is red' do
+        let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
+        let(:struck) { "  \e[30;48;2;255;110;110m\e[9mnag\e[0m" }
+
+        it 'strikes its name on red' do
+          expect(sut.roster_line(name, data, nil)).to eq(struck)
+        end
       end
     end
 
