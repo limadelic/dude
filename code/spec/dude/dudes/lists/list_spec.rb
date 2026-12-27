@@ -941,6 +941,47 @@ describe Dude::Dudes::Lists::List do
     end
   end
 
+  describe 'with a child dom whose parent dom is left out' do
+    let(:doms) do
+      super() + [{ 'name' => 'alpha ⑂ x', 'label' => '~/dom/alpha ⑂ x' }]
+    end
+    let(:roster) do
+      super().merge(
+        'beta.solo' => { 'dom' => 'beta', 'type' => 'solo' },
+        'x.solo' => { 'dom' => 'alpha ⑂ x', 'type' => 'solo' }
+      )
+    end
+    let(:live) do
+      super() + [
+        { 'name' => 'beta.solo', 'state' => 'idle' },
+        { 'name' => 'x.solo', 'state' => 'idle' }
+      ]
+    end
+    let(:solo_names) { sut.blocks('solo').flat_map(&:last).map(&:first) }
+
+    it('keeps the child dom in roster order when its parent has no kept row') do
+      expect(solo_names).to eq(['beta.solo', 'x.solo'])
+    end
+  end
+
+  describe 'with a live dude in a dom the store does not list' do
+    let(:live) { super() + [{ 'name' => 'ghost.one', 'state' => 'idle' }] }
+    let(:dom_of) { super().merge('ghost.one' => 'ghost') }
+
+    it('leaves out the live dude') do
+      expect(sut.call).not_to include('ghost.one')
+    end
+  end
+
+  describe 'with a roster dude that has no dom' do
+    let(:roster) { super().merge('finch' => { 'type' => 'solo' }) }
+    let(:core_names) { sut.blocks('core').flat_map(&:last).map(&:first) }
+
+    it('leaves out a roster dude with no dom that the type drops') do
+      expect(core_names).not_to include('finch')
+    end
+  end
+
   describe '#counts' do
     it 'counts the rows each dom listing prints, gone cores included' do
       expect(sut.counts).to eq('beta' => 3, 'alpha' => 2, 'delta' => 0)
