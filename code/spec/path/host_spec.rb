@@ -85,6 +85,15 @@ RSpec.describe Spec::Path::Host do
       it('gives the executable') { expect(act).to eq '/b/zsh' }
     end
 
+    context 'when two executables are in the path' do
+      before do
+        stub(File).executable?('/a/zsh') { true }
+        stub(File).executable?('/b/zsh') { true }
+      end
+
+      it('gives the first one') { expect(act).to eq '/a/zsh' }
+    end
+
     context 'when the file is there but not executable' do
       subject(:act) { host.which('zsh', '/a') }
 
@@ -114,10 +123,28 @@ RSpec.describe Spec::Path::Host do
   end
 
   describe '.at_exit' do
-    subject(:act) { host.at_exit(kernel: Kernel) { 'done' } }
+    context 'when the kernel is given' do
+      subject(:act) { host.at_exit(kernel: Kernel) { 'done' } }
 
-    before { mock(Kernel).at_exit { 'done' } }
+      before { mock(Kernel).at_exit { 'done' } }
 
-    it('registers the block with the kernel') { expect(act).to eq 'done' }
+      it('registers the block with the kernel') { expect(act).to eq 'done' }
+    end
+
+    context 'when the kernel calls the block' do
+      subject(:act) { host.at_exit { 'done' } }
+
+      before { mock(Kernel).at_exit { |&block| block.call } }
+
+      it('gives the value of the block') { expect(act).to eq 'done' }
+    end
+
+    context 'when no kernel is given' do
+      subject(:act) { host.at_exit { 'done' } }
+
+      before { mock(Kernel).at_exit { 'done' } }
+
+      it('registers the block with Kernel') { expect(act).to eq 'done' }
+    end
   end
 end
