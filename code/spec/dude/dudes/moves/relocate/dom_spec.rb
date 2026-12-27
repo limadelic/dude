@@ -66,6 +66,14 @@ describe Dude::Dudes::Moves::Relocate::Dom do
     it('keeps the first line') { move }
   end
 
+  context 'with the old dom on a later line' do
+    let(:text) { "keep me\nYou are otter, a solo of fig.\n" }
+
+    before { dont_allow(files).binwrite }
+
+    it('keeps the text when the old dom is not on the first line') { move }
+  end
+
   context 'with a first line of another name' do
     let(:text) { "You are wren, a solo of fig.\n" }
 
@@ -168,18 +176,6 @@ describe Dude::Dudes::Moves::Relocate::Dom do
     end
 
     it('writes the first line that Home.files gives for each dom') { move }
-  end
-  context 'with the real File' do
-    let(:sut) { described_class.new(name, old, to, home) }
-    let(:out) { "You are otter, a solo of plum.\nkeep me\n" }
-
-    before do
-      mock(File).file?(path) { true }
-      mock(File).binread(path) { text }
-      mock(File).binwrite(path, out)
-    end
-
-    it('writes the file on the disk') { move }
   end
 
   context 'with a dude from the roster on the real File' do
