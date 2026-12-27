@@ -48,20 +48,11 @@ module Dude
           File.rename(tmp, @path)
         end
 
-        def field(data, key, data_key)
-          data.key?(data_key) ? { key => data[data_key] } : {}
-        end
-
         def fields(data)
-          field(data, :spent, 'spent')
-            .merge(field(data, :date, 'date'))
-            .merge(
-              field(
-                data, :month_spend_at_day_start,
-                'month_spend_at_day_start'
-              )
-            )
-            .merge(field(data, :days_left, 'days_left'))
+          %w[spent date month_spend_at_day_start days_left]
+            .each_with_object({}) do |name, out|
+              out[name.to_sym] = data[name] if data.key?(name)
+            end
         end
       end
     end
