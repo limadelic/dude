@@ -5,6 +5,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   include RR::DSL
 
   let(:http) { Object.new }
+  let(:port) { stub(http) }
   let(:body) { { 'extra_usage' => usage } }
   let(:usage) { { 'used_credits' => 5000 } }
   let(:text) { JSON.generate(body) }
@@ -21,7 +22,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   let(:sut) { described_class.new('test_token', url, http) }
   let(:result) { sut.fetch }
 
-  before { stub(http).get(URI(url), headers) { reply } }
+  before { port.get(URI(url), headers) { reply } }
 
   context 'when no url is given' do
     let(:sut) { described_class.new('test_token', nil, http) }
@@ -94,6 +95,8 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   end
 
   describe 'no value' do
+    let(:port) { mock(http) }
+
     context 'when extra_usage is missing' do
       let(:body) { { 'data' => 'something' } }
 
