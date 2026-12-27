@@ -4,9 +4,10 @@ module Dude
       PICTURES = %w[.png .jpg .jpeg .gif .webp].freeze
       FOLDERS = %w[plans skills commands].freeze
 
-      def initialize(path, cwd = nil)
+      def initialize(path, cwd = nil, disk = File)
         @path = path
         @cwd = cwd
+        @disk = disk
       end
 
       def free?
@@ -22,14 +23,14 @@ module Dude
       end
 
       def real
-        File.realdirpath(expanded)
+        @disk.realdirpath(expanded)
       rescue SystemCallError
         expanded
       end
 
       def free_path?(path)
         !picture?(path) && !agent?(path) &&
-          (claude_file?(path) || claude_folder?(path))
+          (claude_file?(path) || in_claude?(path))
       end
 
       def picture?(path)
@@ -44,7 +45,7 @@ module Dude
         File.basename(path).match?(/\ACLAUDE(\.local(\.[\w.-]+)?)?\.md\z/)
       end
 
-      def claude_folder?(path)
+      def in_claude?(path)
         pairs = path.split('/').each_cons(2)
         pairs.any? { |dir, below| dir == '.claude' && FOLDERS.include?(below) }
       end

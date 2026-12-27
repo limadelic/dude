@@ -282,3 +282,24 @@ Feature: Minion denies the main session of a dude legwork
     Examples:
       | file                 |
       | the file of the work |
+
+  @roster:linked
+  Scenario Outline: The main session of a dude can read a skill <way>
+    * > dude minion
+      """
+      """
+
+    @hook:read_file_link
+    Examples:
+      | way                 |
+      | by a link to a file |
+
+    @hook:read_folder_link
+    Examples:
+      | way                   |
+      | by a link to a folder |
+
+    @hook:read_from_claude
+    Examples:
+      | way                     |
+      | from its folder .claude |
