@@ -41,11 +41,13 @@ describe Dude::Launch::Program do
 
   describe '#run' do
     let(:file) { '/a b/xvcd' }
+    let(:status) { Object.new }
 
     before do
       mock(process).spawn([file, file]) { 7 }
-      mock(process).wait2(7) { [7, :ended] }
-      mock(Dude::Launch::ExitCode).of(:ended) { 3 }
+      mock(process).wait2(7) { [7, status] }
+      stub(status).signaled? { false }
+      stub(status).exitstatus { 3 }
     end
 
     it('gives its status') { expect(sut.run(file)).to eq 3 }
