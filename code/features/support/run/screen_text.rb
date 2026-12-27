@@ -3,7 +3,9 @@ require 'open3'
 require_relative 'gem_sandbox'
 
 module ScreenText
-  GEM_PATH = GemSandbox.answers({}).to_h['GEM_PATH'].to_s
+  def self.gem_path
+    @gem_path ||= GemSandbox.answers({}).to_h['GEM_PATH'].to_s
+  end
 
   def capture(*command, input: '')
     Spec::OpenCheck.run(openers, command_env, %w[-lic], guarded)
@@ -25,7 +27,7 @@ module ScreenText
     vars = {
       'HOME' => @home,
       'CLAUDE_CODE_SESSION_ID' => @session_id,
-      'GEM_PATH' => GEM_PATH,
+      'GEM_PATH' => ScreenText.gem_path,
       'skip_global_compinit' => '1'
     }
     unbundled.merge(vars).merge(pomo_env)

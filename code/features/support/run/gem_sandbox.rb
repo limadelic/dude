@@ -15,7 +15,7 @@ module GemSandbox
 
   def self.answers(env)
     home, tmp, bin = ask(env, 'ruby', '-rtmpdir', '-e', RUBY_ASKS)
-    gem_home = ask(env, 'gem', 'env', 'home').first
+    gem_home = ask(env, 'gem', 'env', 'home').first.to_s
     gem_path = ask(env, 'gem', 'env', 'gempath')
       .first.split(File::PATH_SEPARATOR)
     [['HOME', home], ['GEM_HOME', gem_home]] +
