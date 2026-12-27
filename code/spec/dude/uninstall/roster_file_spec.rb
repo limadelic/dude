@@ -292,9 +292,12 @@ describe Dude::Uninstall::RosterFile do
   context 'with the default files' do
     let(:sut) { described_class.new('/h', '/f') }
 
-    before { mock(File).exist?(path) { false } }
+    before do
+      mock(File).exist?(path) { true }
+      mock(File).read(path) { text }
+    end
 
-    it('has no rows') { expect(sut.rows).to eq({}) }
+    it('has the rows') { expect(sut.rows).to eq('a' => {}, 'b' => {}) }
   end
 
   context 'with the default tools' do
