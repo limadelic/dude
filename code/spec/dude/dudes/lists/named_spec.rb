@@ -1,30 +1,32 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/named'
-
 describe Dude::Dudes::Lists::Named do
   include RR::DSL
 
-  let(:selector) { Object.new }
-  let(:parentage) { Object.new }
   let(:registry) { Object.new }
+  let(:parentage) { Object.new }
   let(:rows) { {} }
-  let(:dudes) { [] }
-  let(:groups) { [] }
+  let(:terms) { [] }
 
   before do
-    stub(Dude::Dudes::Lists::Selector).new { selector }
-    stub(registry).parentage { parentage }
     stub(registry).known_rows { rows }
-    stub(selector).dudes { dudes }
-    stub(selector).groups { groups }
+    stub(registry).parentage { parentage }
   end
 
-  def refusal = described_class.new([], registry).refuse
+  def term(kind, name = nil)
+    Object.new.tap do |term|
+      stub(term).kind { kind }
+      stub(term).name { name }
+      stub(term).minus? { false }
+    end
+  end
+
+  def refusal = described_class.new(terms, registry).refuse
 
   def refuses(name) = raise_error(Dude::Refusal, "failed: #{name} is a fork")
 
   context 'with a live fork named in full' do
-    let(:dudes) { ['oak ⑂ live'] }
+    let(:terms) { [term('@', 'oak ⑂ live')] }
 
     before { stub(parentage).fork?('oak ⑂ live') { true } }
 
@@ -32,15 +34,15 @@ describe Dude::Dudes::Lists::Named do
   end
 
   context 'with a removed fork named in full' do
-    let(:dudes) { ['oak ⑂ gone'] }
+    let(:terms) { [term('@', 'oak ⑂ gone')] }
 
     before { stub(parentage).fork?('oak ⑂ gone') { true } }
 
     it('refuses it') { expect { refusal }.to refuses('oak ⑂ gone') }
   end
 
-  context 'with two live forks named in full' do
-    let(:dudes) { ['oak ⑂ live', 'oak ⑂ gone'] }
+  context 'with two forks named in full' do
+    let(:terms) { [term('@', 'oak ⑂ live'), term('@', 'oak ⑂ gone')] }
 
     before do
       stub(parentage).fork?('oak ⑂ live') { true }
@@ -51,11 +53,10 @@ describe Dude::Dudes::Lists::Named do
   end
 
   context 'with a fork named by suffix' do
-    let(:groups) { ['gone'] }
+    let(:terms) { [term('fork', 'gone')] }
     let(:rows) { { 'oak ⑂ live' => {}, 'oak ⑂ gone' => {} } }
 
     before do
-      stub(parentage).fork?('oak ⑂ live') { true }
       stub(parentage).fork?('oak ⑂ gone') { true }
       stub(parentage).fork_named?('oak ⑂ live', 'gone') { false }
       stub(parentage).fork_named?('oak ⑂ gone', 'gone') { true }
@@ -65,7 +66,7 @@ describe Dude::Dudes::Lists::Named do
   end
 
   context 'with a plain dude' do
-    let(:dudes) { ['oak'] }
+    let(:terms) { [term('@', 'oak')] }
 
     before { stub(parentage).fork?('oak') { false } }
 
@@ -73,18 +74,42 @@ describe Dude::Dudes::Lists::Named do
   end
 
   context 'with a dom set' do
-    let(:rows) { { 'oak ⑂ live' => {} } }
+    let(:terms) { [term('dom', 'plum')] }
+    let(:rows) { { 'oak' => {}, 'oak ⑂ gone' => {} } }
 
-    before { stub(parentage).fork?('oak ⑂ live') { true } }
+    before do
+      stub(parentage).dom('oak') { 'plum' }
+      stub(parentage).dom('oak ⑂ gone') { 'plum' }
+      stub(parentage).fork?('oak') { false }
+      stub(parentage).fork?('oak ⑂ gone') { true }
+    end
 
     it('does not refuse it') { expect { refusal }.not_to raise_error }
   end
 
   context 'with a type set' do
+    let(:terms) { [term('cores')] }
+    let(:rows) { { 'oak' => {}, 'oak ⑂ live' => {} } }
+
+    before do
+      stub(parentage).kind('oak') { 'core' }
+      stub(parentage).kind('oak ⑂ live') { 'core' }
+      stub(parentage).fork?('oak') { false }
+      stub(parentage).fork?('oak ⑂ live') { true }
+    end
+
     it('does not refuse it') { expect { refusal }.not_to raise_error }
   end
 
   context 'with a glob set' do
+    let(:terms) { [term('oak*')] }
+    let(:rows) { { 'oak' => {}, 'oak ⑂ live' => {} } }
+
+    before do
+      stub(parentage).fork?('oak') { false }
+      stub(parentage).fork?('oak ⑂ live') { true }
+    end
+
     it('does not refuse it') { expect { refusal }.not_to raise_error }
   end
 end
