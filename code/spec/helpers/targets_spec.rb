@@ -134,7 +134,7 @@ describe Dude::Helpers::Target::Targets do
         let(:agent_rows) { [live] }
         let(:wanted) { [move.new('heron', 'h0', 'plum')] }
 
-        it('gives the stopped session') { expect(found).to eq(wanted) }
+        it('gives the only stopped session') { expect(found).to eq(wanted) }
       end
 
       context 'when two stopped rows have the name' do
@@ -180,7 +180,7 @@ describe Dude::Helpers::Target::Targets do
       let(:parked_rows) { { fork => { 'id' => 't1' } } }
       let(:wanted) { [move.new(fork, 't1', 'fig')] }
 
-      it('gives the parked id') { expect(found).to eq(wanted) }
+      it('gives the parked id of the fork') { expect(found).to eq(wanted) }
     end
 
     context 'when the dude is parked and not live' do
@@ -222,7 +222,7 @@ describe Dude::Helpers::Target::Targets do
         ]
       end
 
-      it('gives the roster id') { expect(target('wren').id).to eq 'w9' }
+      it('picks the live roster id') { expect(target('wren').id).to eq 'w9' }
     end
 
     context 'when a dead row has the name of a roster row' do
@@ -268,7 +268,7 @@ describe Dude::Helpers::Target::Targets do
         ]
       end
 
-      it('refuses the name') { expect { sut.call }.to refused('wren') }
+      it('refuses two running rows') { expect { sut.call }.to refused('wren') }
     end
 
     context 'when the second name has two running sessions' do
