@@ -32,12 +32,4 @@ describe Dude::Disk::Report do
 
     it('ends with its time') { expect(text).to eq("#{table}\n#{note}") }
   end
-
-  context 'with no measurement' do
-    let(:measured) { nil }
-
-    it('shows only the free space') do
-      expect(text).to eq("no sizes yet\nfree  16 GB")
-    end
-  end
 end

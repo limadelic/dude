@@ -1,17 +1,14 @@
 require_relative 'free'
-require_relative 'measured'
 
 module Dude
   module Disk
     class Report
-      def initialize(measured = Measured.load, free = Free.new)
+      def initialize(measured, free = Free.new)
         @measured = measured
         @free = { 'free' => free.size }
       end
 
       def to_s
-        return ['no sizes yet', *rows(@free)].join("\n") unless @measured
-
         rows = rows(@measured.sizes.merge(@free), @measured.changes)
         [*rows, @measured.note].compact.join("\n")
       end
