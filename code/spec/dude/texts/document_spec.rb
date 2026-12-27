@@ -9,10 +9,10 @@ describe Dude::Texts::Document do
   let(:content) { text }
   let(:text) { "# Local\n\n## Riley\n\nkeep it\n\n## Todo\n\n- one\n" }
   let(:riley) { "## Riley\n\nkeep it\n" }
-  let(:nope) { 'no section named nope' }
+  let(:no_nope) { 'no section named nope' }
   let(:cannot) { 'cannot read' }
-  let(:none) { 'no section named riley' }
-  let(:sut) { described_class.new(file, 'no local', 'cannot read') }
+  let(:no_riley) { 'no section named riley' }
+  let(:sut) { described_class.new(file, 'no local', cannot) }
 
   before do
     stub(File).file?(file) { exists }
@@ -49,7 +49,7 @@ describe Dude::Texts::Document do
 
   it('finds no missing section') { expect(found(%w[nope])).to be false }
 
-  it('aborts') { run_with(%w[nope]).to raise_error(SystemExit, nope) }
+  it('aborts') { run_with(%w[nope]).to raise_error(SystemExit, no_nope) }
 
   context 'with a title that is part of another' do
     let(:text) { "## Rule\n\nshort\n\n## Rules\n\nlong\n" }
@@ -62,8 +62,8 @@ describe Dude::Texts::Document do
     let(:text) { "## Rules\n\n## Rulers\n" }
     let(:both) { 'more than one section named rule: Rules, Rulers' }
 
-    it('aborts') { run_with(%w[rule]).to raise_error(SystemExit, both) }
-    it('finds none') { expect(found(%w[rule])).to be false }
+    it('aborts on two') { run_with(%w[rule]).to raise_error(SystemExit, both) }
+    it('finds none of two') { expect(found(%w[rule])).to be false }
   end
 
   context 'with a section at the end and no newline' do
@@ -75,7 +75,7 @@ describe Dude::Texts::Document do
   context 'with a heading inside a fence' do
     let(:text) { "```\ncode\n## Riley\n```\n" }
 
-    it('is not a section') { exits(%w[riley], none) }
+    it('is not a section') { exits(%w[riley], no_riley) }
   end
 
   context 'with a section after a fence' do
@@ -93,31 +93,31 @@ describe Dude::Texts::Document do
   context 'with an indented fence' do
     let(:text) { "  ```\n## Riley\n  ```\n\n## Todo\n" }
 
-    it('opens an indented fence') { exits(%w[riley], none) }
+    it('opens an indented fence') { exits(%w[riley], no_riley) }
   end
 
   context 'with a tilde fence of three' do
     let(:text) { "~~~\n## Riley\n~~~\n\n## Todo\n" }
 
-    it('opens a tilde fence') { exits(%w[riley], none) }
+    it('opens a tilde fence') { exits(%w[riley], no_riley) }
   end
 
   context 'with an indented fence closed by its mark' do
     let(:text) { "  ```\n  code\n  ```\n\n## Riley\n\nkeep it\n" }
 
-    it('shows the section') { printed(%w[riley]).to output(riley).to_stdout }
+    it('shows past a fence') { printed(%w[riley]).to output(riley).to_stdout }
   end
 
   context 'with a line that ends in the mark' do
     let(:text) { "```\nend ```\n## Riley\n\nkeep it\n```\n" }
 
-    it('does not close on a mark at the end') { exits(%w[riley], none) }
+    it('does not close on a mark at the end') { exits(%w[riley], no_riley) }
   end
 
   context 'with a longer closing mark' do
     let(:text) { "```\ncode\n````\n\n## Riley\n\nkeep it\n" }
 
-    it('shows the section') { printed(%w[riley]).to output(riley).to_stdout }
+    it('shows past long mark') { printed(%w[riley]).to output(riley).to_stdout }
   end
 
   context 'with an emoji in a heading' do
@@ -195,7 +195,7 @@ describe Dude::Texts::Document do
     let(:exists) { false }
 
     it('says missing') { run_with([]).to raise_error(SystemExit, 'no local') }
-    it('finds none') { expect(found(%w[riley])).to be false }
+    it('finds no riley') { expect(found(%w[riley])).to be false }
   end
 
   context 'with a file that cannot be read' do
