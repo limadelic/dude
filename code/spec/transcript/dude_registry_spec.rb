@@ -7,6 +7,7 @@ describe Dude::Transcript::DudeRegistry do
   let(:file) { stub!.read { data }.subject }
   let(:sut) { described_class.new('/silos.json', source: file) }
   let(:reg) { sut.tap(&:load) }
+  let(:retired) { sut.retired }
   let(:names) { %w[alpha beta alpha.kent] }
   let(:data) do
     {
@@ -78,9 +79,18 @@ describe Dude::Transcript::DudeRegistry do
     it('reads the class path') { expect(fresh.roster.keys).to eq(names) }
   end
 
+  describe 'custom path' do
+    let(:given) { described_class.new('/given.json').tap(&:load) }
+
+    before { mock(Dude::Transcript::RosterFile).new('/given.json') { file } }
+
+    it('reads the given path') { expect(given.roster.keys).to eq(names) }
+  end
+
   describe 'roster path' do
     let(:old_roster) { File.expand_path(described_class::OLD_ROSTER) }
     let(:new_roster) { File.expand_path(described_class::ROSTER) }
+    let(:chosen) { described_class.path }
 
     before { described_class.path = nil }
 
@@ -92,7 +102,7 @@ describe Dude::Transcript::DudeRegistry do
         stub(File).exist?(new_roster) { false }
       end
 
-      it('is the state folder') { expect(described_class.path).to eq(new_roster) }
+      it('is the state folder') { expect(chosen).to eq(new_roster) }
     end
 
     context 'when only the old file is there' do
@@ -101,7 +111,7 @@ describe Dude::Transcript::DudeRegistry do
         stub(File).exist?(new_roster) { false }
       end
 
-      it('is the old file') { expect(described_class.path).to eq(old_roster) }
+      it('is the old file') { expect(chosen).to eq(old_roster) }
     end
 
     context 'when both files are there' do
@@ -110,7 +120,7 @@ describe Dude::Transcript::DudeRegistry do
         stub(File).exist?(new_roster) { true }
       end
 
-      it('is the state folder') { expect(described_class.path).to eq(new_roster) }
+      it('is the state folder') { expect(chosen).to eq(new_roster) }
     end
   end
 
@@ -128,19 +138,22 @@ describe Dude::Transcript::DudeRegistry do
       }
     end
 
-    it('leaves the marked dude out') { expect(reg.roster.keys).to eq(['heron']) }
+    let(:otter) { data['silos']['otter'] }
+    let(:shown) { reg.plain_roster.keys }
+
+    it('drops the marked dude') { expect(reg.roster.keys).to eq(['heron']) }
     it('leaves the marked dom out') { expect(reg.doms.keys).to eq(['plum']) }
     it('gives the marked names') { expect(reg.removed).to eq(['otter']) }
-    it('knows the row') { expect(reg.known_rows['otter']).to eq(data['silos']['otter']) }
+    it('knows the row') { expect(reg.known_rows['otter']).to eq(otter) }
     it('knows every row') { expect(reg.known_rows.keys).to eq(%w[heron otter]) }
-    it('shows the marked dude') { expect(reg.plain_roster.keys).to eq(%w[heron otter]) }
+    it('shows the marked dude') { expect(shown).to eq(%w[heron otter]) }
 
     context 'with a removed row made by hand' do
       let(:data) do
         { 'silos' => { 'wren' => { 'id' => 'uuid-w', 'removed' => true } } }
       end
 
-      it('shows it in the plain roster') { expect(reg.plain_roster.keys).to eq(['wren']) }
+      it('shows it in the plain roster') { expect(shown).to eq(['wren']) }
     end
 
     context 'when the marked row is a fork' do
@@ -149,15 +162,17 @@ describe Dude::Transcript::DudeRegistry do
           'silos' => {
             'heron' => { 'id' => 'uuid-h', 'dom' => 'plum' },
             'heron ⑂ kit' => {
-              'dom' => 'plum', 'parent' => 'heron', 'fork' => 'kit', 'removed' => true
+              'dom' => 'plum', 'parent' => 'heron', 'fork' => 'kit',
+              'removed' => true
             }
           },
           'doms' => { 'plum' => { 'label' => 'P' } }
         }
       end
+      let(:pair) { ['heron', 'heron ⑂ kit'] }
 
-      it('hides the marked fork') { expect(reg.plain_roster.keys).to eq(['heron']) }
-      it('keeps the fork in rows') { expect(reg.known_rows.keys).to eq(['heron', 'heron ⑂ kit']) }
+      it('hides the marked fork') { expect(shown).to eq(['heron']) }
+      it('keeps the fork in rows') { expect(reg.known).to eq(pair) }
     end
 
     context 'when a fork has no dom of its own' do
@@ -171,9 +186,10 @@ describe Dude::Transcript::DudeRegistry do
           'doms' => { 'gull' => { 'label' => 'G', 'removed' => true } }
         }
       end
+      let(:pair) { ['heron', 'heron ⑂ kit'] }
 
       it('takes the fork out') { expect(reg.roster.keys).to eq(['fern']) }
-      it('gives the fork as removed') { expect(reg.removed).to eq(['heron', 'heron ⑂ kit']) }
+      it('gives the fork as removed') { expect(reg.removed).to eq(pair) }
     end
 
     context 'when the marked dude is in a removed dom' do
@@ -186,7 +202,7 @@ describe Dude::Transcript::DudeRegistry do
         }
       end
 
-      it('keeps the dude in rows') { expect(reg.known_rows.keys).to eq(['otter']) }
+      it('keeps the dude in rows') { expect(reg.known).to eq(%w[otter]) }
       it('shows the dude') { expect(reg.plain_roster.keys).to eq(['otter']) }
     end
 
@@ -204,10 +220,12 @@ describe Dude::Transcript::DudeRegistry do
           }
         }
       end
+      let(:dropped) { %w[fern otter] }
+      let(:plain) { %w[heron fern otter] }
 
       it('takes the dude out') { expect(reg.roster.keys).to eq(['heron']) }
-      it('gives the dude as removed') { expect(reg.removed).to eq(%w[fern otter]) }
-      it('shows the dude in plain') { expect(reg.plain_roster.keys).to eq(%w[heron fern otter]) }
+      it('gives the dude as removed') { expect(reg.removed).to eq(dropped) }
+      it('shows it in plain') { expect(reg.plain_roster.keys).to eq(plain) }
     end
 
     context 'when the dom of a dude has no row' do
@@ -243,14 +261,16 @@ describe Dude::Transcript::DudeRegistry do
       }
     end
 
-    it('has the removed dudes') { expect(sut.retired.roster.keys).to eq(['otter']) }
-    it('has the other names') { expect(sut.retired.removed).to eq(['heron']) }
-    it('keeps the doms') { expect(sut.retired.doms.keys).to eq(['plum']) }
+    it('has the removed dudes') { expect(retired.roster.keys).to eq(%w[otter]) }
+    it('has the other names') { expect(retired.removed).to eq(%w[heron]) }
+    it('keeps the doms') { expect(retired.doms.keys).to eq(%w[plum]) }
 
     context 'when a dom is marked' do
-      let(:data) { { 'silos' => {}, 'doms' => { 'gull' => { 'removed' => true } } } }
+      let(:data) do
+        { 'silos' => {}, 'doms' => { 'gull' => { 'removed' => true } } }
+      end
 
-      it('keeps the marked dom') { expect(sut.retired.doms.keys).to eq(['gull']) }
+      it('keeps the marked dom') { expect(retired.doms.keys).to eq(%w[gull]) }
     end
 
     context 'when the dom of a dude is removed' do
@@ -264,7 +284,7 @@ describe Dude::Transcript::DudeRegistry do
         }
       end
 
-      it('leaves the dude out') { expect(sut.retired.roster.keys).to eq(['otter']) }
+      it('leaves the dude out') { expect(retired.roster.keys).to eq(%w[otter]) }
     end
   end
 
@@ -279,7 +299,7 @@ describe Dude::Transcript::DudeRegistry do
       }
     end
 
-    it('has the roster and removed names') { expect(reg.known).to eq(%w[heron otter]) }
-    it('has the names in retired') { expect(sut.retired.known).to eq(%w[otter heron]) }
+    it('has all names') { expect(reg.known).to eq(%w[heron otter]) }
+    it('has them in retired') { expect(retired.known).to eq(%w[otter heron]) }
   end
 end
