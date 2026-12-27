@@ -9,6 +9,7 @@ require_relative '../dudes/lists/known'
 require_relative '../dudes/paint'
 require_relative '../dudes/parentage'
 require_relative 'on_off_dude'
+require_relative 'value_group'
 
 module Dude
   module Grammar
@@ -93,29 +94,15 @@ module Dude
         [[before, after].find(&:any?), word, []]
       end
 
-      def group_of(word, before, after) =
-        word == 'mv' ? mv_at(before, after) : color_group(before, after)
+      def group_of(word, before, after)
+        return mv_at(before, after) if word == 'mv'
+
+        ValueGroup.new(word, Dudes::Paint::COLOR).call(before, after)
+      end
 
       def mv_group(before, after)
         [before, 'mv', after] if move?(after) || mid?(after, 'dom')
       end
-
-      def color_group(before, after)
-        return front_color(after) if before.empty?
-        return unless after.size <= 1 && after.all? { |word| colour?(word) }
-
-        [before, 'color', after]
-      end
-
-      def front_color(after)
-        return if after.empty? || after.size > 2
-        return if after.one? && colour?(after.first)
-        return if after.size == 2 && !colour?(after.last)
-
-        [[after.first], 'color', after.drop(1)]
-      end
-
-      def colour?(word) = word.match?(Dude::Dudes::Paint::COLOR)
 
       def mv_at(before, after)
         before.empty? ? front_mv(after) : mv_group(before, after)
