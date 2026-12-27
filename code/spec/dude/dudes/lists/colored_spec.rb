@@ -14,16 +14,16 @@ describe Dude::Dudes::Lists::Colored do
   let(:jobs_list) { [] }
   let(:names) { sut.names(registry) }
 
-  before do
-    stub(registry).roster { roster }
-    stub(agents).rows('--all') { rows }
-    stub(jobs).call { jobs_list }
-    stub(Dude::Dudes::Lists::SessionColors).new([]) { colors }
-    stub(colors).row_colored? { false }
-    stub(colors).colored? { false }
-  end
-
   describe '#names' do
+    before do
+      stub(registry).roster { roster }
+      stub(agents).rows('--all') { rows }
+      stub(jobs).call { jobs_list }
+      stub(Dude::Dudes::Lists::SessionColors).new([]) { colors }
+      stub(colors).row_colored? { false }
+      stub(colors).colored? { false }
+    end
+
     context 'when a rostered dude is colored' do
       before { stub(colors).row_colored? { true } }
 
@@ -77,6 +77,28 @@ describe Dude::Dudes::Lists::Colored do
       it 'lists no dude' do
         expect(sut.names(registry)).to eq([])
       end
+    end
+  end
+
+  describe 'with the default arguments' do
+    let(:sut) { described_class.new }
+    let(:color) { 'red' }
+    let(:job) { { sessionId: 'sid-2', color: color } }
+
+    before do
+      stub(registry).roster { roster }
+      mock(Dude::Loops::Agents).new { agents }
+      mock(Dude::Job::Reader).new { jobs }
+      stub(agents).rows('--all') { rows }
+      stub(jobs).call { [job] }
+    end
+
+    it('takes rows from Loops::Agents') { expect(names).to eq(['plum.finch']) }
+
+    context 'when the job color is the default' do
+      let(:color) { 'default' }
+
+      it('takes jobs from Job::Reader') { expect(names).to eq([]) }
     end
   end
 end
