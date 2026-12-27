@@ -45,6 +45,15 @@ describe Dude::StatusLine::Account do
       it('is a subscription') { expect(sut.subscription?).to be true }
     end
 
+    context 'with rate_limits and a file that is no subscription' do
+      let(:session) { { 'rate_limits' => { 'five_hour' => {} } } }
+      let(:account) { { 'organizationType' => 'claude_other' } }
+
+      before { save_account }
+
+      it('is a subscription') { expect(sut.subscription?).to be true }
+    end
+
     context 'with empty rate_limits in the session' do
       let(:session) { { 'rate_limits' => {} } }
 
