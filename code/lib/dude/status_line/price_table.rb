@@ -4,8 +4,8 @@ require_relative '../model_families'
 module Dude
   module StatusLine
     class PriceTable
-      def initialize
-        @rates = load_rates
+      def initialize(rates = load_rates)
+        @rates = rates
       end
 
       def cost(model, usage)
