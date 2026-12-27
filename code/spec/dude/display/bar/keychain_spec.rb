@@ -114,6 +114,12 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       end
     end
 
+    context 'with a checkpoint that raises' do
+      let(:day) { raise NoMethodError }
+
+      it('has no spend') { expect(sut.get).to be_nil }
+    end
+
     context 'with a limit' do
       let(:saved) { { spend: 12.5, limit: 100 } }
 
@@ -133,6 +139,25 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
         end
       end
     end
+  end
+
+  describe 'on a new day' do
+    let(:saved_day) do
+      {
+        spent: 12.5, date: '2026-06-15', month_spend_at_day_start: 12.5,
+        days_left: 16
+      }
+    end
+
+    before do
+      stub(Date).today { Date.new(2026, 6, 15) }
+      mock(token).fetch { 'abc' }
+      stub(cache).fetch { { spend: 12.5, limit: nil } }
+      stub(checkpoint).read { day }
+      mock(checkpoint).write(**saved_day)
+    end
+
+    it('saves the days left of the month') { sut.get }
   end
 
   describe 'without DUDE_NO_KEYCHAIN' do
