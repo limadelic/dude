@@ -32,6 +32,14 @@ describe Dude::Homes do
     end
   end
 
+  describe '.existing with the default files' do
+    let(:found) { described_class.existing(folder, 'robin') }
+
+    before { mock(File).exist?(old) { false } }
+
+    it('reads the silos home with File') { expect(found).to eq(dudes) }
+  end
+
   describe '.start' do
     it 'is the folder above a silos home' do
       expect(described_class.start(old)).to eq('/fixture/fig')
