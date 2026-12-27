@@ -7,6 +7,12 @@ describe Dude::Local::Text do
   let(:sut) { described_class }
   let(:file) { '/fixture/silo/CLAUDE.local.md' }
 
+  describe '.exist?' do
+    before { mock(File).exist?(file) { true } }
+
+    it('asks the disk') { expect(sut.exist?(file)).to be(true) }
+  end
+
   describe '.read' do
     before { stub(File).read(file) { 'rules' } }
 

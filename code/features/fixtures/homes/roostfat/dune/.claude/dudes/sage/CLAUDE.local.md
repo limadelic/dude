@@ -1,0 +1,42 @@
+## Rules
+- rug1: it ties the room
+- rug2: it ties the room
+- rug3: it ties the room
+- rug4: it ties the room
+- rug5: it ties the room
+- rug6: it ties the room
+- rug7: it ties the room
+- rug8: it ties the room
+- rug9: it ties the room
+- rug10: it ties the room
+- rug11: it ties the room
+- rug12: it ties the room
+- rug13: it ties the room
+- rug14: it ties the room
+- rug15: it ties the room
+- rug16: it ties the room
+- rug17: it ties the room
+- rug18: it ties the room
+- rug19: it ties the room
+- rug20: it ties the room
+- rug21: it ties the room
+- rug22: it ties the room
+- rug23: it ties the room
+- rug24: it ties the room
+- rug25: it ties the room
+- rug26: it ties the room
+- rug27: it ties the room
+- rug28: it ties the room
+- rug29: it ties the room
+- rug30: it ties the room
+- rug31: it ties the room
+- rug32: it ties the room
+- rug33: it ties the room
+- rug34: it ties the room
+- rug35: it ties the room
+- rug36: it ties the room
+- rug37: it ties the room
+- rug38: it ties the room
+- rug39: it ties the room
+## New
+- bowl on Tuesday

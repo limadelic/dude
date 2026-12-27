@@ -1,19 +1,23 @@
 require_relative 'resolver'
-require_relative 'section'
 require_relative 'text'
+require_relative 'tidy'
 
 module Dude
   module Local
     class Block
       PARENT = "Your parent's local is not yours."
-      MERGE = 'Merge its New section into Todo and Rules, ' \
-              'then remove the New section and its heading.'
-      HEADING = 'New'
 
       def self.missing(name) = "No local for #{name}: ask dude to add your row."
 
-      def initialize(input, claude)
-        @resolver = Resolver.new(input, claude)
+      def initialize(
+        input, claude,
+        resolver: Resolver.new(input, claude),
+        text: Text,
+        tidy: Tidy.new(input)
+      )
+        @resolver = resolver
+        @text = text
+        @tidy = tidy
       end
 
       def path
@@ -21,7 +25,7 @@ module Dude
       end
 
       def writable?
-        path && (File.exist?(path) || dude_file?)
+        path && (@text.exist?(path) || dude_file?)
       end
 
       def header
@@ -35,21 +39,15 @@ module Dude
 
       def sentence
         line = @resolver.fork ? forked : "#{head}."
-        new_text? ? "#{line} #{MERGE}" : line
+        [line, @tidy.line(path)].compact.join(' ')
       end
 
       def forked = "#{head} (fork of #{@resolver.base}). #{PARENT}"
 
       def head = "Your local: #{path}#{state}"
 
-      def new_text?
-        lines = Text.read(path).lines
-        body = lines[Section.new(lines, HEADING, '##').body]
-        body.any? { |line| !line.strip.empty? }
-      end
-
       def state
-        ' (missing, create it)' unless File.exist?(path)
+        ' (missing, create it)' unless @text.exist?(path)
       end
 
       def dude_file?

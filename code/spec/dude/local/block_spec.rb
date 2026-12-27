@@ -58,19 +58,6 @@ describe Dude::Local::Block do
       end
     end
 
-    context 'when the New section has text' do
-      before do
-        write(own, "rules\n## New\n\n- sale at nune\n")
-      end
-
-      it 'adds the merge sentence to the line' do
-        expect(sut.header).to eq(
-          "Your local: #{own}. Merge its New section into Todo and Rules, " \
-          "then remove the New section and its heading."
-        )
-      end
-    end
-
     context 'when the New section is empty' do
       before { write(own, "rules\n## New\n\n") }
 

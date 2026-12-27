@@ -250,8 +250,8 @@ describe Dude::Local::Recap::Line do
       allow(Dude::Local::Recap::Writer).to receive(:new)
     end
 
-    it 'prints only the local path line' do
-      expect(line).to eq("Your local: #{own}.")
+    it 'orders the tidy after the local path' do
+      expect(line).to start_with("Your local: #{own}. Tidy the whole local")
     end
 
     it 'spawns nothing' do
