@@ -207,7 +207,6 @@ describe Dude::StatusLine::Format do
   describe '#emoji_group' do
     describe 'inactive emoji' do
       let(:output) { emoji_group('🎭', 5, false, green) }
-      let(:plain) { fmt.strip(output) }
 
       it('includes color code') { expect(output).to include(green) }
 
@@ -226,7 +225,6 @@ describe Dude::StatusLine::Format do
 
     describe 'active emoji' do
       let(:output) { emoji_group('🎭', 5, true, green) }
-      let(:plain) { fmt.strip(output) }
       let(:on_yellow) { emoji_group('🎭', 5, true, yellow) }
       let(:on_red) { emoji_group('🎭', 5, true, red) }
 
@@ -262,7 +260,6 @@ describe Dude::StatusLine::Format do
       end
 
       {
-        'handles string count' => ['⁹⁺', '⁹⁺'],
         'renders multi-digit count 10' => [10, '¹⁰'],
         'renders multi-digit count 42' => [42, '⁴²'],
         'renders multi-digit count 137' => [137, '¹³⁷'],

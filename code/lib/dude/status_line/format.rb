@@ -72,8 +72,6 @@ module Dude
       end
 
       def superscript(count)
-        return count if count.is_a?(String)
-
         count.to_s.each_char.map { |d| DIGIT_SUPERSCRIPTS[d] }.join
       end
 
