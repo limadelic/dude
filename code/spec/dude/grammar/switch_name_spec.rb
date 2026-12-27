@@ -93,45 +93,37 @@ describe Dude::Grammar::SwitchName do
   context 'when -rm names a removed dude' do
     let(:removed) { { 'wren.egret' => {} } }
 
-    it 'finds it among the removed dudes' do
-      expect(described_class.rewrite(%w[egret -rm], registry, commands))
-        .to eq(['@', 'wren.egret', '-rm'])
+    it('finds it among the removed dudes') do
+      expect(rewrite(%w[egret -rm])).to eq(['@', 'wren.egret', '-rm'])
     end
 
-    it 'does not find a kept dude' do
-      expect do
-        described_class.rewrite(%w[kiwi -rm], registry, commands)
-      end.to raise_error(SystemExit)
+    it('does not find a kept dude') do
+      expect(rewrite(%w[kiwi -rm])).to eq('failed: no dude named kiwi')
     end
   end
 
   context 'when one role is more than one dude' do
-    it 'aborts' do
-      expect { described_class.rewrite(%w[maple on], registry, commands) }
-        .to raise_error(SystemExit)
+    it('aborts') do
+      expect(rewrite(%w[maple on])).to start_with('failed: more than one')
     end
   end
 
   context 'when no dude has the name' do
-    it 'aborts' do
-      expect { described_class.rewrite(%w[gecko on], registry, commands) }
-        .to raise_error(SystemExit)
+    it('aborts') do
+      expect(rewrite(%w[gecko on])).to eq('failed: no dude named gecko')
     end
   end
 
   context 'when the first word is a command that is no dude' do
-    it 'leaves the args to that command' do
-      expect(described_class.rewrite(%w[yolo on], registry, commands))
-        .to eq(%w[yolo on])
+    it('leaves the args to that command') do
+      expect(rewrite(%w[yolo on])).to eq(%w[yolo on])
     end
   end
 
   context 'when the first word is a command and a dude full name' do
-    it 'wakes the dude' do
-      roster['abide'] = {}
-      expect(described_class.rewrite(%w[abide on], registry, commands))
-        .to eq(%w[@ abide on])
-    end
+    before { roster['abide'] = {} }
+
+    it('wakes the dude') { expect(rewrite(%w[abide on])).to eq(%w[@ abide on]) }
   end
 
   context 'when a sentence command is a dude full name' do
@@ -143,10 +135,7 @@ describe Dude::Grammar::SwitchName do
       %w[eli rm] => %w[@ eli rm],
       %w[eli on] => %w[@ eli on]
     }.each do |args, expected|
-      it "gives #{args.join(' ')} to the dude" do
-        expect(described_class.rewrite(args, registry, commands))
-          .to eq(expected)
-      end
+      it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
     end
   end
 
@@ -156,23 +145,18 @@ describe Dude::Grammar::SwitchName do
     before { roster['eli'] = {} }
 
     ['eli', 'eli local', 'eli global'].each do |args|
-      it "leaves #{args} to the lint" do
-        expect(described_class.rewrite(args.split, registry, commands))
-          .to eq(args.split)
-      end
+      it(args) { expect(rewrite(args.split)).to eq(args.split) }
     end
   end
 
   context 'when the dude eli is removed' do
     let(:removed) { { 'eli' => {} } }
     let(:commands) { %w[abide yolo tell eli] }
+    let(:at) { Dude::Grammar::AtName.new(%w[eli -rm], commands) }
+    let(:on_off) { Dude::Grammar::OnOffDude.new(registry, [], at) }
 
-    it 'does not take eli -rm as the lint command' do
-      at = Dude::Grammar::AtName.new(%w[eli -rm], commands)
-      expect(
-        Dude::Grammar::OnOffDude.new(registry, [], at)
-          .taken?(%w[eli], '-rm', [])
-      ).to be(false)
+    it('does not take eli -rm as the lint command') do
+      expect(on_off.taken?(%w[eli], '-rm', [])).to be(false)
     end
   end
 
@@ -181,9 +165,8 @@ describe Dude::Grammar::SwitchName do
 
     before { roster['loops'] = {} }
 
-    it 'wakes the dude on loops on' do
-      expect(described_class.rewrite(%w[loops on], registry, commands))
-        .to eq(%w[@ loops on])
+    it('wakes the dude on loops on') do
+      expect(rewrite(%w[loops on])).to eq(%w[@ loops on])
     end
   end
 
