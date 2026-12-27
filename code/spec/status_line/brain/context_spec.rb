@@ -1,10 +1,10 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/brain/context'
-require_relative '../../examples/shared'
 
 describe Dude::StatusLine::Brain::Context do
   include RR::DSL
-  include_context 'StatusLine helpers'
+
+  let(:colors) { Dude::StatusLine::Format::COLORS }
 
   before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
@@ -17,9 +17,7 @@ describe Dude::StatusLine::Brain::Context do
     context 'at 0%' do
       let(:percentage) { 0 }
 
-      it 'returns 9-block bar' do
-        expect(bar.length).to eq(9)
-      end
+      it('draws nine empty cells') { expect(bar).to eq('░' * 9) }
 
       it 'shows 0 filled blocks' do
         expect(bar.count("▓")).to eq(0)
@@ -29,9 +27,7 @@ describe Dude::StatusLine::Brain::Context do
     context 'at 33%' do
       let(:percentage) { 33 }
 
-      it 'returns 9-block bar' do
-        expect(bar.length).to eq(9)
-      end
+      it('draws three shaded cells') { expect(bar).to eq('▓▓▓░░░░░░') }
 
       it 'shows 3 filled blocks' do
         expect(bar.count("▓")).to eq(3)
@@ -41,9 +37,7 @@ describe Dude::StatusLine::Brain::Context do
     context 'at 66%' do
       let(:percentage) { 66 }
 
-      it 'returns 9-block bar' do
-        expect(bar.length).to eq(9)
-      end
+      it('draws six shaded cells') { expect(bar).to eq('▓▓▓▓▓▓░░░') }
 
       it 'shows 6 filled blocks' do
         expect(bar.count("▓")).to eq(6)
@@ -53,9 +47,7 @@ describe Dude::StatusLine::Brain::Context do
     context 'at 100%' do
       let(:percentage) { 100 }
 
-      it 'returns 9-block bar' do
-        expect(bar.length).to eq(9)
-      end
+      it('draws nine shaded cells') { expect(bar).to eq('▓' * 9) }
 
       it 'shows 9 filled blocks' do
         expect(bar.count("▓")).to eq(9)
@@ -65,6 +57,10 @@ describe Dude::StatusLine::Brain::Context do
     describe 'color coding' do
       def output_at(pct)
         described_class.new(pct).to_s
+      end
+
+      def painted(color, cells)
+        "#{colors[color]}🧠 #{cells}#{colors[:reset]}"
       end
 
       {
@@ -82,7 +78,13 @@ describe Dude::StatusLine::Brain::Context do
         expect(output_at(67)).to eq("\e[31m🧠 ▓▓▓▓▓▓░░░\e[0m")
       end
 
-      include_examples 'color threshold', 25, 50, 80
+      {
+        'is green at 25%' => [25, :green, '▓▓░░░░░░░'],
+        'is yellow at 50%' => [50, :yellow, '▓▓▓▓▓░░░░'],
+        'is red at 80%' => [80, :red, '▓▓▓▓▓▓▓░░']
+      }.each do |name, (pct, color, cells)|
+        it(name) { expect(output_at(pct)).to eq(painted(color, cells)) }
+      end
     end
   end
 
