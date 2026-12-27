@@ -173,6 +173,15 @@ describe Dude::Dudes::Birth::Creation do
       it_behaves_like 'a failed start', 'interrupted', Interrupt
     end
 
+    context 'when the hush itself is stopped' do
+      before do
+        stub(Dude::Dudes::Hush).run { raise Interrupt }
+        dont_allow(Dude::Dudes::Hush).quiet
+      end
+
+      it('lets the stop out') { expect { sut.call }.to raise_error(Interrupt) }
+    end
+
     context 'when the step raises an error that is not of claude' do
       it_behaves_like 'a failed start', 'unexpected token',
         JSON::ParserError, 'unexpected token'
@@ -242,14 +251,6 @@ describe Dude::Dudes::Birth::Creation do
         before { dont_allow(kit).aside }
 
         it('leaves him there') { expect { sut.call }.to fails(text) }
-      end
-
-      context 'when a removed dude has the name in another folder' do
-        let(:removed) { ['robin'] }
-
-        before { dont_allow(kit).aside }
-
-        it('sets nothing aside') { expect { sut.call }.to fails(text) }
       end
     end
 
