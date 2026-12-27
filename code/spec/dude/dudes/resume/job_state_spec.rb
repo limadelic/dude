@@ -18,7 +18,6 @@ describe Dude::Dudes::Resume::JobState do
   let(:disk) do
     Object.new.tap do |files|
       stub(files).file? { |file| exists.include?(file) }
-      stub(files).read { state }
     end
   end
   let(:by_id) { Object.new.tap { |lookup| stub(lookup).call { found } } }
@@ -37,12 +36,16 @@ describe Dude::Dudes::Resume::JobState do
   context 'when the job has respawn flags' do
     let(:found) { path }
 
+    before { stub(disk).read(path) { state } }
+
     it('gives the flags of the job') { expect(sut.flags).to eq(flags) }
   end
 
   context 'when the job has no respawn flags' do
     let(:found) { path }
     let(:state) { '{}' }
+
+    before { stub(disk).read(path) { state } }
 
     it('gives no flags') { expect(sut.flags).to be_nil }
   end
@@ -51,12 +54,16 @@ describe Dude::Dudes::Resume::JobState do
     let(:found) { path }
     let(:state) { '{"respawnFlags":null}' }
 
+    before { stub(disk).read(path) { state } }
+
     it('gives an empty list') { expect(sut.flags).to eq([]) }
   end
 
   context 'when the job file is not json' do
     let(:found) { path }
     let(:state) { '{ broken' }
+
+    before { stub(disk).read(path) { state } }
 
     it('gives no flags') { expect(sut.flags).to be_nil }
   end
@@ -85,18 +92,20 @@ describe Dude::Dudes::Resume::JobState do
     let(:exists) { [own] }
     let(:state) { '{ broken' }
 
+    before { stub(disk).read(own) { state } }
+
     it('is broken') { expect(sut.broken?).to be(true) }
   end
 
   context 'when no job is found and the own job file is fine' do
     let(:exists) { [own] }
 
+    before { stub(disk).read(own) { state } }
+
     it('is not broken') { expect(sut.broken?).to be(false) }
   end
 
   context 'when no job is found and there is no own job file' do
-    before { stub(disk).read(own) { raise Errno::ENOENT, own } }
-
     it('is not broken') { expect(sut.broken?).to be(false) }
   end
 
@@ -124,14 +133,13 @@ describe Dude::Dudes::Resume::JobState do
 
   context 'when it is made with a session and no finder' do
     let(:found) { path }
+    let(:made) { described_class.new(session, disk: disk) }
 
     before do
       mock(Dude::Job::Find).new('sessionId', session) { by_id }
       stub(disk).read(path) { JSON.generate('respawnFlags' => flags) }
     end
 
-    it('finds the job with Job::Find') do
-      expect(described_class.new(session, disk: disk).flags).to eq(flags)
-    end
+    it('finds the job with Job::Find') { expect(made.flags).to eq(flags) }
   end
 end
