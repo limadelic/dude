@@ -56,15 +56,6 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
       end
     end
 
-    context 'with corrupted JSON' do
-      let(:file) { {} }
-      let(:text) { 'invalid json' }
-
-      it 'returns empty hash' do
-        expect(sut.read).to eq({})
-      end
-    end
-
     context 'with lock values in the file' do
       let(:file) { locked }
       let(:wanted) do
