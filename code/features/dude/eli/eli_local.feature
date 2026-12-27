@@ -19,3 +19,13 @@ Feature: Dude lints the local of this session with eli inside dude
   Scenario: Eli local with a word in front shows the usage
     * > dude ls eli local
       | Usage: dude FILTERS [COMMAND] |
+
+  Scenario: Eli local with a name in front or behind lints that dude like eli does
+    * > dude lark eli local
+      """
+      0 of 1 fail, 1 has no local
+      """
+    * > dude eli local lark
+      """
+      0 of 1 fail, 1 has no local
+      """

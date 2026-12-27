@@ -1,3 +1,4 @@
+require_relative '../../../filters'
 require_relative '../../../grammar/sentence'
 require_relative '../../../dudes/checks/eli_check'
 require_relative 'native'
@@ -13,6 +14,8 @@ module Dude
           include Usage
 
           SHAPES = [['global'], ['pr'], ['local'], []]
+          TAIL = { 'local' => [:name] }
+          NAMED_KINDS = [Filters::NAMED, 'dom']
 
           def initialize(words, registry)
             @words = words
@@ -20,7 +23,7 @@ module Dude
           end
 
           def call
-            return lint if sentence.words.empty?
+            return lint(lint_words) if lint?
             return usage unless native?
             return local if sentence.words.first == 'local'
 
@@ -35,8 +38,26 @@ module Dude
             sentence.filters.empty?
           end
 
-          def lint
-            blocks = Selection.new(@words, @registry).blocks
+          def lint? = sentence.words.empty? || named_local? || tail_local?
+
+          def lint_words
+            return [Filters::NAMED, sentence.words.last] if tail_local?
+
+            @words
+          end
+
+          def named_local?
+            sentence.words == ['local'] && sentence.filters.any? &&
+              sentence.terms.all? { |term| NAMED_KINDS.include?(term.kind) }
+          end
+
+          def tail_local?
+            sentence.filters.empty? && sentence.words.size == 2 &&
+              sentence.words.first == 'local'
+          end
+
+          def lint(words)
+            blocks = Selection.new(words, @registry).blocks
             check = Dude::Dudes::Checks::EliCheck.new(blocks, @registry.roster)
             puts check.lines
             exit 1 if check.failed?

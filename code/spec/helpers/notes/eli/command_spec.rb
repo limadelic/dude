@@ -107,5 +107,52 @@ describe Dude::Helpers::Notes::Eli::Command do
 
       it('exits with the code of local') { run.to raise_error(exit_status(2)) }
     end
+
+    context 'when a named dude comes before the word local' do
+      let(:words) { %w[@ lark eli local] }
+      let(:lines) { ['0 of 1 fail'] }
+
+      before do
+        stub(check).failed? { false }
+        mock($stdout).puts(lines)
+      end
+
+      it('checks the named dude') { expect(sut.call).to be_nil }
+    end
+
+    context 'when a name comes after the word local' do
+      let(:words) { %w[eli local lark] }
+      let(:lines) { ['0 of 1 fail'] }
+
+      before do
+        stub(Dude::Helpers::Selection).new(%w[@ lark], registry) { selection }
+        stub(check).failed? { false }
+        mock($stdout).puts(lines)
+      end
+
+      it('checks the named dude') { expect(sut.call).to be_nil }
+    end
+
+    context 'when a filter comes before the word local and a name follows' do
+      let(:words) { %w[ls eli local lark] }
+
+      before do
+        mock(Warning).warn("#{Dude::Helpers::Usage::TEXT}\n", category: nil)
+        dont_allow(Dude::Helpers::Notes::Eli::Local).new
+      end
+
+      it('exits 1') { run.to raise_error(having_attributes(status: 1)) }
+    end
+
+    context 'when a named dude comes before the word global' do
+      let(:words) { %w[@ lark eli global] }
+
+      before do
+        mock(Warning).warn("#{Dude::Helpers::Usage::TEXT}\n", category: nil)
+        dont_allow(Dude::Helpers::Notes::Eli::Native).new
+      end
+
+      it('exits 1') { run.to raise_error(having_attributes(status: 1)) }
+    end
   end
 end
