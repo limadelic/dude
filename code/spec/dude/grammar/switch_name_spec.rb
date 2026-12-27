@@ -41,7 +41,10 @@ describe Dude::Grammar::SwitchName do
       ['tell', 'ash', 'on'] => ['tell', 'ash', 'on'],
       ['off', 'kiwi'] => %w[@ kiwi off],
       ['birch', 'off'] => %w[@ lime.birch off],
-      ['silo', 'gecko', 'off'] => ['silo', 'gecko', 'off']
+      ['silo', 'gecko', 'off'] => ['silo', 'gecko', 'off'],
+      ['@kiwi'] => %w[@ kiwi],
+      ['@kiwi', 'off'] => %w[@ kiwi off],
+      ['kiwi on'] => %w[@ kiwi on]
     }.each do |args, expected|
       it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
     end
@@ -111,7 +114,8 @@ describe Dude::Grammar::SwitchName do
 
   {
     'one role is more than one dude' => [%w[maple on], 'failed: more than'],
-    'no dude has the name' => [%w[gecko on], 'failed: no dude named gecko']
+    'no dude has the name' => [%w[gecko on], 'failed: no dude named gecko'],
+    'the mv word is a command' => [%w[mv mv], 'failed: mv is a command']
   }.each do |name, (args, text)|
     it("aborts when #{name}") { expect(rewrite(args)).to start_with(text) }
   end
@@ -178,7 +182,8 @@ describe Dude::Grammar::SwitchName do
     'a dom filter with a bad word is usage' =>
       [%w[dom @kiwi x on], %w[usage]],
     'a marked name with two words is usage' => [%w[@kiwi x on], %w[usage]],
-    'a bad marked name is usage' => [%w[@-x on], %w[usage]]
+    'a bad marked name is usage' => [%w[@-x on], %w[usage]],
+    'a bad mark after a command is usage' => [%w[abide @-x off], %w[usage]]
   }.each do |name, (args, expected)|
     it(name) { expect(rewrite(args)).to eq(expected) }
   end
