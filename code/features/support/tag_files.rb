@@ -1,8 +1,10 @@
 require 'fileutils'
 require_relative 'df_stub'
+require_relative 'du_stub'
 
 module TagFiles
   include DfStub
+  include DuStub
 
   PLACES = {
     'settings' => '.claude/settings.json',
@@ -32,6 +34,7 @@ module TagFiles
   def tag_files(scenario)
     @hook_input = ''
     tag_kinds(scenario).each { |kind, name| tag_file(kind, name) }
+    tag_du if scenario.tags.map(&:name).include?('@du')
   end
 
   def tag_file(kind, name)

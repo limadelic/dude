@@ -9,6 +9,7 @@ module CommandRun
     return change_folder(command.delete_prefix('cd ')) if cd?(command)
 
     capture('zsh', '-lic', command, input: @hook_input)
+    wait_disk
   end
 
   def cd?(command) = command.start_with?('cd ')
