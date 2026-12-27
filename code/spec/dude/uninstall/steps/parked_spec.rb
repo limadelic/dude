@@ -227,6 +227,7 @@ describe Dude::Uninstall::Steps::Parked do
       before do
         mock(File).read('/h/dude/off.json', encoding: 'UTF-8') { '{"mine":1}' }
         stub(File).directory?('/h/dude/off') { false }
+        stub(Dude::Uninstall::GitCheck).new { git }
       end
 
       it('names nothing') { expect(result).to eq [] }
