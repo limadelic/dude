@@ -1,38 +1,24 @@
 RSpec.describe Spec::OpenCheck do
-  let(:false_dir) { Dir.mktmpdir }
-  let(:scenario_bin) { Dir.mktmpdir }
-  let(:dirs) { [false_dir, scenario_bin] }
+  let(:dirs) { ['/false', '/scenario'] }
+  let(:only) { ['/false'] }
 
-  it 'accepts an opener from the false bin' do
-    path = File.join(false_dir, 'open')
-    expect { Spec::OpenCheck.check(dirs, 'open', path) }.not_to raise_error
+  def pass(name, path, allowed = dirs)
+    expect { Spec::OpenCheck.check(allowed, name, path) }.not_to raise_error
   end
 
-  it 'accepts an opener from the scenario bin' do
-    path = File.join(scenario_bin, 'xdg-open')
-    expect { Spec::OpenCheck.check(dirs, 'xdg-open', path) }.not_to raise_error
+  def refuse(name, path, allowed = dirs, msg = /zsh runs open from/)
+    expect { Spec::OpenCheck.check(allowed, name, path) }.to raise_error(msg)
   end
 
-  it 'refuses the real open' do
-    real = %w[/usr/bin open].join('/')
-    expect { Spec::OpenCheck.check(dirs, 'open', real) }
-      .to raise_error(/zsh runs open from/)
-  end
+  it('accepts the false bin') { pass('open', '/false/open') }
 
-  it 'refuses an opener from any other folder' do
-    path = File.join(Dir.mktmpdir, 'open')
-    expect { Spec::OpenCheck.check(dirs, 'open', path) }
-      .to raise_error(/zsh runs open from/)
-  end
+  it('accepts the scenario bin') { pass('xdg-open', '/scenario/xdg-open') }
 
-  it 'refuses the scenario bin when only the false bin is allowed' do
-    path = File.join(scenario_bin, 'open')
-    expect { Spec::OpenCheck.check([false_dir], 'open', path) }
-      .to raise_error(/zsh runs open from/)
-  end
+  it('refuses the real open') { refuse('open', %w[/usr/bin open].join('/')) }
 
-  it 'refuses when the shell finds no opener' do
-    expect { Spec::OpenCheck.check(dirs, 'open', nil) }
-      .to raise_error(/zsh runs open from nothing/)
-  end
+  it('refuses a folder outside') { refuse('open', '/other/open') }
+
+  it('refuses the scenario bin') { refuse('open', '/scenario/open', only) }
+
+  it('refuses no opener') { refuse('open', nil, dirs, /from nothing/) }
 end
