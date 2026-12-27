@@ -25,7 +25,7 @@ describe Dude::StatusLine::Runner do
     stub(bar).enabled { %w[context usage models] }
     stub(sections).new(input, 10, 30, {}) { builder }
     stub(builder).build { %w[🧠 🎭] }
-    stub(Dude::StatusLine::Brain::Tokens::Base).new { context }
+    stub(Dude::StatusLine::Tokens::Base).new { context }
     stub(context).tick { 30 }
     stub(context).peek { 10 }
     stub(context).state { {} }
@@ -100,7 +100,7 @@ describe Dude::StatusLine::Runner do
     end
 
     before do
-      key = Dude::StatusLine::Brain::Tokens::Percentage::WINDOW
+      key = Dude::StatusLine::Tokens::Percentage::WINDOW
       stub(ENV).[](key) { '250000' }
       stub(sections).new(input, 59, 30, {}) { builder }
     end
@@ -173,7 +173,7 @@ describe Dude::StatusLine::Runner do
 
     before do
       stub(bars).read('sid') { { 'log' => { 'tokens' => 5 } } }
-      mock(Dude::StatusLine::Brain::Tokens::Base).new(
+      mock(Dude::StatusLine::Tokens::Base).new(
         input, anything, { 'tokens' => 5 }
       ) { context }
     end
@@ -197,7 +197,7 @@ describe Dude::StatusLine::Runner do
     let(:saved) { { 'log' => { 'tokens' => 5 } } }
 
     before do
-      mock(Dude::StatusLine::Brain::Tokens::Base).new(
+      mock(Dude::StatusLine::Tokens::Base).new(
         input, anything, { 'tokens' => 1 }
       ) { context }
     end
@@ -244,13 +244,13 @@ describe Dude::StatusLine::Runner do
     it('draws the line with no snapshot') { expect(printed).to end_with(line) }
   end
 
-  context 'when the default Display::Bar::State is stubbed to enable usage' do
+  context 'when the default Dude::Bar::State is stubbed to enable usage' do
     let(:sut) do
       described_class.new(input.to_json, bars: bars, sections: sections)
     end
 
     before do
-      stub(Dude::Display::Bar::State).new { bar }
+      stub(Dude::Bar::State).new { bar }
       stub(bar).enabled { %w[usage] }
       mock(builder).build(%w[usage]) { %w[🧠 🎭] }
     end
@@ -292,7 +292,7 @@ describe Dude::StatusLine::Runner, 'context build' do
     stub(builder).build { %w[🧠 🎭] }
     stub(context).tick { 30 }
     stub(context).state { {} }
-    mock(Dude::StatusLine::Brain::Tokens::Base).new(
+    mock(Dude::StatusLine::Tokens::Base).new(
       input, anything, nil
     ) { context }
   end

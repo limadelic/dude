@@ -155,7 +155,7 @@ describe Dude::Texts::LocalFile do
       let(:typed) { hook }
 
       before do
-        mock(Dude::Display::Bar::Input).new { input }
+        mock(Dude::Bar::Input).new { input }
         mock(recap).recap(hook) { 'recapped' }
       end
 

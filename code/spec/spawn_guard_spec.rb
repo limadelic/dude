@@ -90,10 +90,10 @@ SPAWN_LETS = [
 describe Spec::SpawnGuard do
   include RR::DSL
 
-  let(:through) { Spec::SpawnGuard::Through.new }
+  let(:through) { Spec::Through.new }
 
   before { Spec::SpawnGuard.through = through }
-  after { Spec::SpawnGuard.through = Spec::SpawnGuard::Through.new }
+  after { Spec::SpawnGuard.through = Spec::Through.new }
 
   def way(owner, name, args, &block)
     (owner ? Object.const_get(owner) : self).send(name, *args, &block)
@@ -104,7 +104,7 @@ describe Spec::SpawnGuard do
   def private?(name) = Kernel.private_method_defined?(name)
 
   describe 'refuses' do
-    let(:error) { Spec::SpawnGuard::SpawnGuardError }
+    let(:error) { Spec::SpawnGuardError }
 
     before { dont_allow(through).call }
 

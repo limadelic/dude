@@ -141,7 +141,7 @@ describe Dude::Texts::LocalFile do
 
     context 'with no input given' do
       before do
-        mock(Dude::Display::Bar::Input).new { input }
+        mock(Dude::Bar::Input).new { input }
         mock(input).read { '' }
         mock(Dude::Texts::Document).new(file, no_file, cannot_file) { document }
         mock(document).run([])

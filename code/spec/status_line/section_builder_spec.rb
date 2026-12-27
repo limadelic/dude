@@ -26,7 +26,7 @@ describe Dude::StatusLine::SectionBuilder do
   let(:sun_value) { nil }
   let(:week_value) { nil }
   let(:hot) { '🧙' }
-  let(:brain) { Dude::StatusLine::Brain::Context::EMOJI }
+  let(:brain) { Dude::StatusLine::Context::EMOJI }
   let(:models_text) { '🎭' }
   let(:tomato_text) { '🍅' }
   let(:day_bar) { 'DAY' }

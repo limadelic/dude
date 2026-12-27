@@ -12,7 +12,8 @@ Eli/RealObject:
   Severity: info
 
 Eli/FewFiles:
-  Severity: info
+  Skip:
+    - "features/fixtures*"
 
 Eli/MethodName:
   Allowed:

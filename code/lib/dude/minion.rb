@@ -1,12 +1,12 @@
 require 'json'
-require_relative 'display/bar/input'
+require_relative 'bar/input'
 require_relative 'minion/desk'
 require_relative 'minion/rule'
 
 module Dude
   class Minion
     def initialize(
-      name, input = Display::Bar::Input.new, rule = Rule.new(Desk.new(name))
+      name, input = Dude::Bar::Input.new, rule = Rule.new(Desk.new(name))
     )
       @input = input
       @rule = rule

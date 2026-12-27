@@ -1,7 +1,7 @@
 require 'open3'
 require 'pty'
-require_relative 'spawn_guard/spawn_guard_error'
-require_relative 'spawn_guard/through'
+require_relative 'spawn_guard_error'
+require_relative 'through'
 
 module Spec
   module SpawnGuard

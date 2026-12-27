@@ -1,11 +1,11 @@
 require 'json'
 require_relative 'format'
-require_relative 'brain/tokens/base'
-require_relative 'brain/tokens/percentage'
+require_relative 'tokens/base'
+require_relative 'tokens/percentage'
 require_relative 'section_builder'
 require_relative 'bar_snapshot'
 require_relative 'requests'
-require_relative '../display/bar/state'
+require_relative '../bar/state'
 
 module Dude
   module StatusLine
@@ -13,8 +13,8 @@ module Dude
       include Dude::StatusLine::Format
 
       def initialize(json_input,
-        window: ENV[Brain::Tokens::Percentage::WINDOW], log: nil, models: nil,
-        bars: BarSnapshot, bar: Display::Bar::State.new,
+        window: ENV[Tokens::Percentage::WINDOW], log: nil, models: nil,
+        bars: BarSnapshot, bar: Dude::Bar::State.new,
         sections: SectionBuilder)
         @json = json_input
         @session = (JSON.parse(json_input) rescue no_session)
@@ -57,7 +57,7 @@ module Dude
       end
 
       def context
-        @context ||= Brain::Tokens::Base.new(
+        @context ||= Tokens::Base.new(
           @session, percentage, @log || saved('log')
         )
       end
@@ -82,7 +82,7 @@ module Dude
       end
 
       def percentage
-        Brain::Tokens::Percentage.new(@session, @window)
+        Tokens::Percentage.new(@session, @window)
       end
 
       def context_pct

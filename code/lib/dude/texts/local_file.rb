@@ -6,12 +6,12 @@ require_relative '../local/block'
 require_relative '../helpers/caller_local'
 require_relative '../helpers/notes/recap_command'
 require_relative '../grammar/section_name'
-require_relative '../display/bar/input'
+require_relative '../bar/input'
 
 module Dude
   module Texts
     class LocalFile
-      def initialize(input = Display::Bar::Input.new)
+      def initialize(input = Dude::Bar::Input.new)
         @input = input
       end
 

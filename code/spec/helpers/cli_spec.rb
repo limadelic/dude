@@ -143,7 +143,7 @@ describe Dude::Helpers::Cli do
     let(:bar) { Object.new }
 
     before do
-      mock(Dude::Display::Bar).new { bar }
+      mock(Dude::Bar).new { bar }
       mock(bar).run([])
     end
 

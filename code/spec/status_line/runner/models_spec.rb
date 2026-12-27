@@ -37,10 +37,10 @@ describe Dude::StatusLine::Runner, 'models' do
     stub(bars).read(session['session_id']) { saved }
     stub(bars).save { nil }
     stub(bar).enabled { %w[models] }
-    stub(Dude::StatusLine::Brain::Tokens::Percentage)
+    stub(Dude::StatusLine::Tokens::Percentage)
       .new(session, nil) { percentage }
     stub(percentage).value { 10 }
-    stub(Dude::StatusLine::Brain::Tokens::Base)
+    stub(Dude::StatusLine::Tokens::Base)
       .new(session, percentage, nil) { context }
     stub(context).tick { 30 }
     stub(context).peek { 10 }

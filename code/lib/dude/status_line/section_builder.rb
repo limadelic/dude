@@ -1,5 +1,5 @@
 require_relative '../pomo/pomo'
-require_relative 'brain/context'
+require_relative 'context'
 require_relative 'models'
 require_relative 'spend/enterprise_spend_provider'
 require_relative 'bands/sun_band'
@@ -43,7 +43,7 @@ module Dude
       end
 
       def context
-        Dude::StatusLine::Brain::Context.new(@context_pct, @base_pct).to_s
+        Dude::StatusLine::Context.new(@context_pct, @base_pct).to_s
       end
 
       def pomo
