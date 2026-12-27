@@ -30,4 +30,10 @@ describe Dude::Dudes::Talk::Jobs do
 
     it('gives nil') { expect(sut.read(id)).to be_nil }
   end
+
+  context 'when the state file cannot be read' do
+    before { stub(disk).read(path) { raise Errno::EACCES } }
+
+    it('gives nil') { expect(sut.read(id)).to be_nil }
+  end
 end
