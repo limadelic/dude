@@ -47,8 +47,10 @@ module Dude
           def id_of(name) = @registry.roster[name]['id']
 
           def moves?
-            old && !row.key?('fork') && !old.start_with?("#{@dom_path}/") && own?
+            old && !row.key?('fork') && !in_dom? && own?
           end
+
+          def in_dom? = old.start_with?("#{@dom_path}/")
 
           def own?
             @registry.roster.none? do |name, dude|

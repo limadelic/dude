@@ -1,91 +1,132 @@
 require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/relocate/move'
-require 'tmpdir'
 
 describe Dude::Dudes::Moves::Relocate::Move do
-  let(:root) { File.realpath(Dir.mktmpdir) }
-  let(:old) { "#{root}/fig/.claude/silos/otter" }
-  let(:new) { "#{root}/plum/.claude/dudes/otter" }
-  let(:parked) { "#{root}/.claude/dude/off.json" }
+  include RR::DSL
+
+  let(:old) { '/fig/.claude/silos/otter' }
+  let(:new) { '/plum/.claude/dudes/otter' }
+  let(:homes) { { old => new } }
+  let(:group) { ['otter', 'otter ⑂ dew'] }
+  let(:names) { group.to_h { [_1, _1] } }
   let(:rows) do
     {
       'otter' => { 'id' => 'one', 'home' => old },
       'otter ⑂ dew' => { 'id' => 'two', 'home' => old, 'parent' => 'otter' }
     }
   end
-  let(:registry) do
-    double(roster: rows, doms: { 'plum' => { 'path' => "#{root}/plum" } })
+  let(:doms) { { 'plum' => { 'path' => '/plum' } } }
+  let(:registry) { Object.new }
+  let(:merge_class) { Object.new }
+  let(:merge) { Object.new }
+  let(:rename_class) { Object.new }
+  let(:renamer) { Object.new }
+  let(:parked) { Object.new }
+  let(:roster) { Object.new }
+  let(:move) do
+    described_class.new(
+      'otter', 'plum', registry,
+      merge: merge_class, parked:, roster:, rename: rename_class
+    )
+  end
+
+  def rename_call(id, name)
+    mock(rename_class).new(id, name, homes, {}, lines: false) { renamer }
   end
 
   before do
-    allow(Dir).to receive(:home).and_return(root)
-    stub_const('Dude::Dudes::Sleep::Parked::DEFAULT_PATH', parked)
-    allow(Dude::Dudes::Roster).to receive(:new).and_return(double(rehome: nil))
-    [old, File.dirname(parked)].each { |path| FileUtils.mkdir_p(path) }
-    row = { 'id' => 'two', 'flags' => ['--add-dir', old] }
-    File.write(parked, JSON.generate('otter ⑂ dew' => row))
+    stub(registry).roster { rows }
+    stub(registry).doms { doms }
+    stub(merge_class).new { merge }
+    stub(merge).call
+    stub(rename_class).new { renamer }
+    stub(renamer).call
+    stub(parked).rename
+    stub(roster).rehome
   end
 
-  after { FileUtils.remove_entry(root) }
+  context 'a live dude with a home outside its dom' do
+    before { mock(merge_class).new(old, new) { merge } }
+    before { mock(merge).call }
 
-  it 'points a parked fork to the new home' do
-    described_class.new('otter', 'plum', registry).call
-    expect(JSON.load_file(parked).dig('otter ⑂ dew', 'flags'))
-      .to eq(['--add-dir', new])
+    it('merges the old home into the new one') { move.call }
   end
 
-  it 'points a live dude to the new home and writes its lines once' do
-    job = "#{root}/.claude/jobs/j1/state.json"
-    transcript = "#{root}/.claude/projects/p1/one.jsonl"
-    FileUtils.mkdir_p([File.dirname(job), File.dirname(transcript)])
-    flags = ['--add-dir', old]
-    state = { 'sessionId' => 'one', 'name' => 'otter', 'respawnFlags' => flags }
-    File.write(job, JSON.generate(state))
-    title = { 'type' => 'custom-title', 'customTitle' => 'otter' }
-    agent = { 'type' => 'agent-name', 'agentName' => 'otter' }
-    lines = [title, agent].map do |record|
-      "#{JSON.generate(record.merge('sessionId' => 'one'))}\n"
+  context 'a live dude with a home outside its dom, parked rows' do
+    before { mock(parked).rename(names, homes, {}) }
+
+    it('points the parked rows of the group to the new home') { move.call }
+  end
+
+  context 'a live dude with a home outside its dom, roster' do
+    before { mock(roster).rehome('silos', group, new) }
+
+    it('rehomes the group in the roster') { move.call }
+  end
+
+  context 'a live dude with a home outside its dom, sessions' do
+    before do
+      rename_call('one', 'otter')
+      rename_call('two', 'otter ⑂ dew')
+      mock(renamer).call.twice
     end
-    File.write(transcript, lines.join)
 
-    described_class.new('otter', 'plum', registry).call
-
-    expect(JSON.load_file(job)['respawnFlags']).to eq(['--add-dir', new])
-    expect(File.readlines(transcript).size).to eq(2)
+    it('renames each session of the group without its lines') { move.call }
   end
 
-  it 'skips a fork row with no id' do
-    job = "#{root}/.claude/jobs/j2/state.json"
-    FileUtils.mkdir_p(File.dirname(job))
-    flags = ['--add-dir', old]
-    File.write(job, JSON.generate('name' => 'otter', 'respawnFlags' => flags))
-    rows['otter ⑂ fog'] = { 'home' => old, 'parent' => 'otter' }
+  context 'a fork row with no id' do
+    let(:rows) do
+      super().merge('otter ⑂ fog' => { 'home' => old, 'parent' => 'otter' })
+    end
 
-    described_class.new('otter', 'plum', registry).call
+    before { rename_call(nil, 'otter ⑂ fog') }
 
-    expect(JSON.load_file(job)['respawnFlags']).to eq(['--add-dir', old])
+    it('renames the fork with no id') { move.call }
   end
 
-  it 'keeps the parked, job and roster homes when the move raises' do
-    job = "#{root}/.claude/jobs/j3/state.json"
-    FileUtils.mkdir_p(File.dirname(job))
-    state = {
-      'sessionId' => 'one',
-      'name' => 'otter',
-      'respawnFlags' => ['--add-dir', old]
-    }
-    File.write(job, JSON.generate(state))
-    roster = double(rehome: nil)
-    allow(Dude::Dudes::Roster).to receive(:new).and_return(roster)
-    allow(Dude::Dudes::Moves::Relocate::Merge).to receive(:new).and_raise(Errno::EACCES)
+  context 'the merge raises' do
+    before do
+      mock(merge).call { raise Errno::EACCES }
+      dont_allow(parked).rename
+      dont_allow(roster).rehome
+    end
 
-    expect do
-      described_class.new('otter', 'plum', registry).call
-    end.to raise_error(Errno::EACCES)
+    it('leaves the parked rows and the roster as they were') do
+      expect { move.call }.to raise_error(Errno::EACCES)
+    end
+  end
 
-    parked_flags = JSON.load_file(parked).dig('otter ⑂ dew', 'flags')
-    expect(parked_flags).to eq(['--add-dir', old])
-    expect(JSON.load_file(job)['respawnFlags']).to eq(['--add-dir', old])
-    expect(roster).not_to have_received(:rehome)
+  context 'a name missing from the roster' do
+    let(:rows) { {} }
+
+    before { dont_allow(merge_class).new }
+
+    it('does not move a dude with no row') { move.call }
+  end
+
+  context 'a fork row' do
+    let(:rows) do
+      { 'otter' => { 'id' => 'one', 'home' => old, 'fork' => 'dew' } }
+    end
+
+    before { dont_allow(merge_class).new }
+
+    it('does not move a fork') { move.call }
+  end
+
+  context 'a home already in its dom' do
+    let(:old) { '/plum/.claude/silos/otter' }
+
+    before { dont_allow(merge_class).new }
+
+    it('does not move a dude that is home') { move.call }
+  end
+
+  context 'a home shared with a dude outside the group' do
+    let(:rows) { super().merge('fig' => { 'id' => 'three', 'home' => old }) }
+
+    before { dont_allow(merge_class).new }
+
+    it('does not move a home that another dude keeps') { move.call }
   end
 end
