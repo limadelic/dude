@@ -7,6 +7,7 @@ describe Dude::Dom::Jobs::Repair do
   let(:sut) { described_class.new('zoo', registry, 'zoo🦁') }
   let(:registry) { Object.new }
   let(:owner) { Object.new }
+  let(:owner_dom) { 'zoo' }
   let(:place) { Object.new }
   let(:reader) { Object.new }
   let(:file) { Object.new }
@@ -26,9 +27,8 @@ describe Dude::Dom::Jobs::Repair do
   before do
     stub(registry).doms { { 'zoo' => { 'path' => '/z' } } }
     stub(registry).parentage { owner }
-    stub(owner).dom('oak ⑂ fig') { 'zoo' }
+    stub(owner).dom('oak ⑂ fig') { owner_dom }
     stub(Dude::Dom::Jobs::Place).new('zoo🦁', '/z') { place }
-    stub(place).of { nil }
     stub(place).of('/home') { '/z' }
     stub(Dude::Job::Reader).new { reader }
     stub(reader).call { jobs }
@@ -43,8 +43,19 @@ describe Dude::Dom::Jobs::Repair do
     it('moves the fork into the dom of the dude') { sut.call }
   end
 
-  describe 'a job outside the dom' do
+  describe 'a job in a folder of no dom' do
     let(:jobs) { [job('/jobs/j1', cwd: '/elsewhere')] }
+
+    before do
+      stub(place).of('/elsewhere') { nil }
+      dont_allow(Dude::Dom::Jobs::Move).new
+    end
+
+    it('skips the job') { sut.call }
+  end
+
+  describe 'a job of an owner in another dom' do
+    let(:owner_dom) { 'plum' }
 
     before { dont_allow(Dude::Dom::Jobs::Move).new }
 

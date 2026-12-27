@@ -5,7 +5,6 @@ require_relative '../../lib/dude/dudes/lists/list'
 require_relative '../../lib/dude/dudes/roster'
 require_relative '../../lib/dude/helpers/caller_local'
 require_relative '../../lib/dude/helpers/target/known_target'
-require_relative '../../lib/dude/dom/jobs/owned'
 
 OAK_SILOS = {
   'oak' => {
@@ -173,43 +172,4 @@ describe Dude::Helpers::Target::KnownTarget do
   before { stub(lookup).id { 'live1' } }
 
   it('gives id and dom of a kept fork') { expect(pair).to eq(%w[live1 plum]) }
-end
-
-describe Dude::Dom::Jobs::Owned do
-  include RR::DSL
-
-  let(:silos) { OAK_SILOS }
-  let(:registry) do
-    Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
-  end
-  let(:source) do
-    Object.new.tap do |double|
-      stub(double).read { { 'silos' => silos, 'doms' => {} } }
-    end
-  end
-  let(:parentage) { registry.parentage }
-  let(:reader) { Object.new }
-  let(:files) { { 's1' => true, 's2' => false, 's3' => true } }
-  let(:transcripts) do
-    Object.new.tap { |double| stub(double).new { |id| transcript(files[id]) } }
-  end
-  let(:sut) { described_class.new('plum', parentage, reader, transcripts) }
-  let(:names) { sut.call.map { |job| job[:name] } }
-  let(:want) { ['oak ⑂ fig'] }
-
-  def transcript(exists)
-    Object.new.tap { |file| stub(file).exist? { exists } }
-  end
-
-  before do
-    stub(reader).call do
-      [
-        { name: 'oak ⑂ fig', sessionId: 's1' },
-        { name: 'oak ⑂ fig', sessionId: 's2' },
-        { name: 'ash', sessionId: 's3' }
-      ]
-    end
-  end
-
-  it('lists a fork of a removed parent') { expect(names).to eq(want) }
 end
