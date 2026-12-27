@@ -130,6 +130,8 @@ describe Dude::Hooks do
   context 'with settings that are not valid JSON' do
     let(:data) { nil }
 
+    before { dont_allow(file).write }
+
     it 'stops on' do
       expect { run('on') }.to raise_error(SystemExit, broken)
     end
