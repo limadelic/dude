@@ -82,7 +82,7 @@ module Spec
         end
 
         def lookup(shell, env)
-          marks = Marks.new(env['HOME'], nil)
+          marks = Marks.new(env['HOME'])
           @found ||= {}
           found = key(shell, env, marks)
           stored = @found[found] ||= names_found(shell, env, marks)

@@ -1,8 +1,8 @@
 module Spec
   module Path
     class Marks
-      def initialize(home, bin)
-        pairs = [[home, '@@HOME@@'], [bin, '@@BIN@@']]
+      def initialize(home)
+        pairs = [[home, '@@HOME@@']]
         @pairs = pairs.reject { |path, _| path.nil? }
       end
 
