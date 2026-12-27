@@ -217,4 +217,76 @@ describe Dude::Dudes::Sleep::Scratch do
       it('moves nothing and lets go') { expect { result }.not_to raise_error }
     end
   end
+
+  describe 'the defaults' do
+    context 'with the default home' do
+      let(:sut) { described_class.new(job, files:, dirs:, tools:) }
+
+      before do
+        mock(Dir).home { home }
+        stub(files).directory?(parked) { false }
+      end
+
+      it('reads the home folder') { expect(sut.restore(next_job)).to be_nil }
+    end
+
+    context 'with the default files' do
+      let(:sut) { described_class.new(job, home:, dirs:, tools:) }
+
+      before { mock(File).directory?(parked) { false } }
+
+      it('checks the off folder') { expect(sut.restore(next_job)).to be_nil }
+    end
+
+    context 'with the default dirs' do
+      let(:sut) { described_class.new(job, home:, files:, tools:) }
+
+      before do
+        stub(files).directory?(tmp) { true }
+        mock(Dir).empty?(tmp) { true }
+        dont_allow(tools).mkdir_p
+        dont_allow(files).rename
+      end
+
+      it('asks the tmp folder if it is empty') { expect(sut.park).to be_nil }
+    end
+
+    context 'with the default tools' do
+      let(:sut) { described_class.new(job, home:, files:, dirs:) }
+
+      before do
+        stub(files).directory?(tmp) { true }
+        stub(dirs).empty?(tmp) { false }
+        stub(files).dirname(parked) { off }
+        mock(FileUtils).mkdir_p(off)
+        mock(files).rename(tmp, parked) { :moved }
+      end
+
+      it('makes the off folder') { expect(sut.park).to be(:moved) }
+    end
+  end
+
+  describe 'the path words' do
+    context 'with the tmp path' do
+      let(:sut) { described_class.new(job, home:, dirs:, tools:) }
+
+      before { mock(File).directory?(tmp) { false } }
+
+      it('reads the whole tmp path') { expect(sut.park).to be_nil }
+    end
+
+    context 'with the off path' do
+      let(:sut) { described_class.new(job, home:, dirs:, tools:) }
+
+      before do
+        stub(dirs).empty?(tmp) { false }
+        mock(File).directory?(tmp) { true }
+        mock(File).dirname(parked) { off }
+        mock(tools).mkdir_p(off)
+        mock(File).rename(tmp, parked) { :moved }
+      end
+
+      it('moves to the whole off path') { expect(sut.park).to be(:moved) }
+    end
+  end
 end
