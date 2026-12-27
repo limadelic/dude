@@ -60,6 +60,19 @@ describe Dude::Job::Find do
     end
   end
 
+  context 'when two jobs hold the session' do
+    let(:key) { 'sessionId' }
+    let(:value) { 'sid-2' }
+    let(:files) do
+      {
+        'kent' => { 'sessionId' => 'sid-2' },
+        'nag' => { 'sessionId' => 'sid-2' }
+      }
+    end
+
+    it('takes the first') { expect(sut.call).to eq(path('kent')) }
+  end
+
   context 'when no job has the value' do
     let(:key) { 'name' }
     let(:value) { 'nobody' }

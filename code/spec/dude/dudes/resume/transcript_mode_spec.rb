@@ -18,9 +18,7 @@ describe Dude::Dudes::Resume::TranscriptMode do
       stub(files).mtime { Time.at(0) }
     end
   end
-  let(:reader) do
-    Object.new.tap { |read| stub(read).call { mode } }
-  end
+  let(:reader) { Object.new.tap { |read| stub(read).call { mode } } }
   let(:permission) { Object.new }
   let(:sut) { described_class.new(session, disk: disk, permission: permission) }
 
@@ -34,7 +32,7 @@ describe Dude::Dudes::Resume::TranscriptMode do
     it('gives the mode of the transcript') { expect(sut.mode).to eq(mode) }
   end
 
-  context 'when two folders hold a transcript of the session' do
+  context 'when two folders hold a transcript' do
     let(:transcripts) { [older, newer] }
     let(:mode) { 'default' }
 
@@ -47,7 +45,7 @@ describe Dude::Dudes::Resume::TranscriptMode do
     it('gives the mode of the last one') { expect(sut.mode).to eq(mode) }
   end
 
-  context 'when a transcript has no mtime' do
+  context 'when one transcript has no mtime' do
     let(:transcripts) { [older, newer] }
     let(:mode) { 'default' }
 
@@ -60,7 +58,37 @@ describe Dude::Dudes::Resume::TranscriptMode do
     it('gives the mode of the timed one') { expect(sut.mode).to eq(mode) }
   end
 
-  context 'when there is no transcript' do
+  context 'when the only transcript has no mtime and no mode' do
+    let(:transcripts) { [older] }
+    let(:mode) { nil }
+
+    before do
+      stub(disk).mtime(older) { raise Errno::ENOENT, older }
+      stub(permission).new(older) { reader }
+    end
+
     it('gives no mode') { expect(sut.mode).to be_nil }
+  end
+
+  context 'when there is no transcript' do
+    before { dont_allow(permission).new }
+
+    it('gives no mode') { expect(sut.mode).to be_nil }
+  end
+
+  context 'when it is made with a session and no disk' do
+    before { mock(Dude::Dudes::Resume::Disk).new { disk } }
+
+    it('makes its disk') { described_class.new(session, permission:) }
+  end
+
+  context 'when it is made with a session and no permission reader' do
+    let(:transcripts) { [older] }
+
+    before { mock(Dude::Transcript::PermissionMode).new(older) { reader } }
+
+    it('reads the mode with the permission reader') do
+      expect(described_class.new(session, disk: disk).mode).to eq(mode)
+    end
   end
 end

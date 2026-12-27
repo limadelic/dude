@@ -21,17 +21,17 @@ describe Dude::Dudes::Resume::JobState do
       stub(files).read { state }
     end
   end
+  let(:by_id) { Object.new.tap { |lookup| stub(lookup).call { found } } }
+  let(:by_resume) do
+    Object.new.tap { |lookup| stub(lookup).call { next_found } }
+  end
   let(:finder) { Object.new }
   let(:sut) { described_class.new(session, disk: disk, finder: finder) }
 
   before do
     stub(Dir).home { claude }
-    stub(finder).new('sessionId', session) { lookup(found) }
-    stub(finder).new('resumeSessionId', session) { lookup(next_found) }
-  end
-
-  def lookup(hit)
-    Object.new.tap { |by| stub(by).call { hit } }
+    stub(finder).new('sessionId', session) { by_id }
+    stub(finder).new('resumeSessionId', session) { by_resume }
   end
 
   context 'when the job has respawn flags' do
@@ -45,6 +45,13 @@ describe Dude::Dudes::Resume::JobState do
     let(:state) { '{}' }
 
     it('gives no flags') { expect(sut.flags).to be_nil }
+  end
+
+  context 'when the respawn flags are null' do
+    let(:found) { path }
+    let(:state) { '{"respawnFlags":null}' }
+
+    it('gives an empty list') { expect(sut.flags).to eq([]) }
   end
 
   context 'when the job file is not json' do
@@ -88,6 +95,8 @@ describe Dude::Dudes::Resume::JobState do
   end
 
   context 'when no job is found and there is no own job file' do
+    before { stub(disk).read(own) { raise Errno::ENOENT, own } }
+
     it('is not broken') { expect(sut.broken?).to be(false) }
   end
 
@@ -97,5 +106,24 @@ describe Dude::Dudes::Resume::JobState do
     let(:state) { '{ broken' }
 
     it('is not broken') { expect(sut.broken?).to be(false) }
+  end
+
+  context 'when it is made with a session and no disk' do
+    before { mock(Dude::Dudes::Resume::Disk).new { disk } }
+
+    it('makes its disk') { described_class.new(session, finder: finder) }
+  end
+
+  context 'when it is made with a session and no finder' do
+    let(:found) { path }
+
+    before do
+      mock(Dude::Job::Find).new('sessionId', session) { by_id }
+      stub(disk).read(path) { JSON.generate('respawnFlags' => flags) }
+    end
+
+    it('finds the job with Job::Find') do
+      expect(described_class.new(session, disk: disk).flags).to eq(flags)
+    end
   end
 end

@@ -3,6 +3,8 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/resume/disk'
 
 describe Dude::Dudes::Resume::Disk do
+  include RR::DSL
+
   let(:sut) { described_class.new }
   let(:file) { File.expand_path(__FILE__) }
   let(:folder) { File.dirname(file) }
@@ -16,5 +18,9 @@ describe Dude::Dudes::Resume::Disk do
 
   it('lists the matching files') { expect(sut.glob(pattern)).to include(file) }
 
-  it('gives the mtime of a file') { expect(sut.mtime(file)).to be_a(Time) }
+  context 'when the file has a time' do
+    before { stub(File).mtime(file) { Time.at(7) } }
+
+    it('gives its mtime') { expect(sut.mtime(file)).to eq(Time.at(7)) }
+  end
 end
