@@ -36,4 +36,10 @@ describe Dude::Dudes::Talk::Jobs do
 
     it('gives nil') { expect(sut.read(id)).to be_nil }
   end
+
+  context 'when the disk fails with a bug' do
+    before { stub(disk).read(path) { raise 'bug' } }
+
+    it('raises it') { expect { sut.read(id) }.to raise_error('bug') }
+  end
 end
