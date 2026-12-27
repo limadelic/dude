@@ -10,7 +10,7 @@ module Dude
       def read
         data = JSON.parse(File.read(@path))
         data.is_a?(Hash) ? data : {}
-      rescue JSON::ParserError, StandardError
+      rescue StandardError
         {}
       end
     end
