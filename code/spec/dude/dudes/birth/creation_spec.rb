@@ -387,3 +387,25 @@ describe Dude::Dudes::Birth::Creation do
     end
   end
 end
+
+describe Dude::Dudes::Birth::Creation, 'when call asks for the choice' do
+  include RR::DSL
+
+  let(:sut) { described_class.new('robin', dom, registry, nil) }
+  let(:registry) { Object.new }
+  let(:folder) { '/fixture/dom/fig' }
+  let(:dom) { { 'name' => 'fig', 'path' => folder } }
+  let(:choice) { Object.new }
+  let(:agents) { Object.new }
+  let(:rows) { [{ 'name' => 'robin' }] }
+
+  before do
+    stub(Dude::Loops::Agents).new { agents }
+    stub(agents).rows('--all') { rows }
+    mock(Dude::Dudes::Choice).new(registry, rows, dom, folder) { choice }.once
+    stub(choice).twin('robin') { nil }
+    stub(choice).taken?('robin') { true }
+  end
+
+  it('makes one choice') { expect { sut.call }.to raise_error(SystemExit) }
+end
