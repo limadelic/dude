@@ -6,14 +6,14 @@ require_relative '../../lib/dude/transcript/permission_mode'
 describe Dude::Transcript::PermissionMode do
   include RR::DSL
 
-  subject(:got) { read(*lines) }
+  subject(:got) { described_class.new(path).call }
 
   let(:path) { '/log/session.jsonl' }
   let(:plain) { mode('default') }
   let(:bypass) { mode('bypassPermissions') }
   let(:cut) { '{"type":"system","permissionMode":"default","ti' }
   let(:filler) { JSON.generate('text' => 'x' * 200_000) }
-  let(:tail) { 'y' * 65_505 }
+  let(:pad) { 'y' * 65_470 }
   let(:big) { 'x' * 100_000 }
   let(:user) { JSON.generate('type' => 'user') }
   let(:bare) { JSON.generate('permissionMode') }
@@ -29,14 +29,13 @@ describe Dude::Transcript::PermissionMode do
     result = { 'type' => 'tool_result', 'content' => text }
     JSON.generate('message' => { 'content' => [result] })
   end
+  let(:text) { lines.map { "#{_1}\n" }.join }
+
+  before do
+    stub(File).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
+  end
 
   def mode(name) = JSON.generate('type' => 'system', 'permissionMode' => name)
-
-  def read(*lines)
-    text = lines.map { "#{_1}\n" }.join
-    stub(File).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
-    described_class.new(path).call
-  end
 
   def with_chunk(size)
     old = described_class::CHUNK
@@ -94,7 +93,7 @@ describe Dude::Transcript::PermissionMode do
   end
 
   context 'with a mode line over the border of two chunks' do
-    let(:lines) { [plain, bypass, tail] }
+    let(:lines) { [plain, pad, bypass] }
 
     it('reads a mode over a border') { expect(got).to eq('bypassPermissions') }
   end
@@ -146,8 +145,6 @@ describe Dude::Transcript::PermissionMode do
   end
 
   context 'when the file cannot be read' do
-    subject(:got) { described_class.new(path).call }
-
     before { stub(File).open(path, 'rb') { raise Errno::ENOENT } }
 
     it('gives nil') { expect(got).to be_nil }
