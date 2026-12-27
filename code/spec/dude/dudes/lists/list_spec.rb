@@ -62,22 +62,11 @@ describe Dude::Dudes::Lists::List do
   end
   let(:live) do
     [
-      { 'name' => 'alpha.one', 'state' => 'idle', 'status' => 'stale' },
-      {
-        'name' => 'alpha.one ⑂ fork', 'state' => 'busy', 'status' => 'stale'
-      },
-      {
-        'name' => 'beta.one', 'state' => 'waiting', 'status' => 'stale',
-        'pid' => 4010
-      },
-      {
-        'name' => 'beta ⑂ y', 'state' => 'idle', 'status' => 'stale',
-        'pid' => 4011
-      },
-      {
-        'name' => 'gamma', 'state' => 'idle', 'status' => 'stale',
-        'pid' => 4012
-      }
+      { 'name' => 'alpha.one', 'state' => 'idle' },
+      { 'name' => 'alpha.one ⑂ fork', 'state' => 'busy' },
+      { 'name' => 'beta.one', 'state' => 'waiting', 'pid' => 4010 },
+      { 'name' => 'beta ⑂ y', 'state' => 'idle', 'pid' => 4011 },
+      { 'name' => 'gamma', 'state' => 'idle', 'pid' => 4012 }
     ]
   end
 
@@ -238,7 +227,15 @@ describe Dude::Dudes::Lists::List do
     end
 
     context 'when a dom has a live dude' do
-      it('prints the dom header only') { expect(rows).to include('🎳 beta') }
+      let(:wanted) do
+        [
+          '🐶 alpha', '  alpha.one', '  alpha.one ⑂ fork', '🎳 beta',
+          "  \e[1mbeta ⑂ y\e[0m", "  \e[1mbeta.one\e[0m",
+          "  \e[9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
+        ].join("\n")
+      end
+
+      it('prints the whole listing') { expect(text).to eq(wanted) }
     end
 
     context 'when a new live dude has the name of a dom' do
@@ -255,10 +252,7 @@ describe Dude::Dudes::Lists::List do
     context 'when a live dude maps to a dom the roster does not list' do
       let(:live) do
         [
-          {
-            'name' => 'delta.one', 'state' => 'idle', 'status' => 'stale',
-            'pid' => 4013
-          }
+          { 'name' => 'delta.one', 'state' => 'idle', 'pid' => 4013 }
         ]
       end
 
@@ -859,26 +853,15 @@ describe Dude::Dudes::Lists::List do
     it('counts the gone cores too') { expect(sut.counts).to eq(totals) }
 
     context 'when a fork is gone and a removed dude is live' do
-      let(:listing) do
-        described_class.new(crowd, store, registry, tasks, assignment: places)
-      end
-      let(:crowd) { Object.new }
-      let(:tasks) { Object.new }
-      let(:sizes) { listing.blocks.first(2).map { |_, rows| rows.size } }
       let(:roster) { super().merge('beta ⑂ gone' => gone) }
       let(:gone) { { 'dom' => 'beta', 'parent' => 'beta', 'fork' => 'gone' } }
       let(:removed) { ['otter'] }
       let(:live) { super() + [{ 'name' => 'otter' }] }
       let(:dom_of) { super().merge('otter' => 'beta') }
 
-      before do
-        stub(crowd).rows('--all') { live }
-        stub(tasks).call.with_no_args { job_list }
+      it('counts two alpha and three beta rows') do
+        expect(sut.counts.values_at('alpha', 'beta')).to eq([2, 3])
       end
-
-      let(:shown_counts) { sut.counts.values_at('alpha', 'beta') }
-
-      it('counts the same rows as listed') { expect(shown_counts).to eq(sizes) }
     end
 
     context 'when the parentage comes from outside' do
