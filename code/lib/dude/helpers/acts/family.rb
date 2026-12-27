@@ -35,13 +35,16 @@ module Dude
 
         def forks(dude)
           rows = @registry.roster
+          fork_names(dude, rows).map do |name|
+            Target::MoveTarget.new(name, rows[name]['id'], dude.dom)
+          end
+        end
+
+        def fork_names(dude, rows)
           owner = Dude::Dudes::Parentage.new(rows)
           rows.keys
             .select { |name| owner.parent(name) == dude.name }
             .select { |name| owner.dom(name) == dude.dom }
-            .map do |name|
-              Target::MoveTarget.new(name, rows[name]['id'], dude.dom)
-            end
         end
 
         private
