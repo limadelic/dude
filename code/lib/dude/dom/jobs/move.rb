@@ -50,7 +50,7 @@ module Dude
         def relocate(label, state_path, id)
           move(id, target_for(label)) if moving?(label, id)
           update(state_path, state_fields(label, transcript(label, id)))
-          sessions(id).each { |path| update(path, session_fields(label)) }
+          sessions(id).each { |path| update(path, live_fields(label)) }
         end
 
         def target_for(label)
@@ -61,7 +61,7 @@ module Dude
           { 'cwd' => label, 'originCwd' => label, 'linkScanPath' => transcript }
         end
 
-        def session_fields(label)
+        def live_fields(label)
           { 'cwd' => label, 'nameSource' => 'user' }
         end
 
