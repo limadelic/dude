@@ -7,8 +7,6 @@ require_relative '../transcript/dude_registry'
 module Dude
   module Dudes
     module ResumeFlags
-      MODE = '--permission-mode'
-
       def self.flags(name, registry, session,
         skip: Resume::SkipFlag.new(session))
         settings(name, registry) + skip.call
@@ -20,14 +18,6 @@ module Dude
         return [] if files.empty?
 
         ['--settings', Birth::Start.settings(home, files)]
-      end
-
-      def self.mode_of(flags)
-        flags.each_cons(2) { |flag, word| return word if flag == MODE }
-        flags.each do |word|
-          return word.delete_prefix("#{MODE}=") if word.start_with?("#{MODE}=")
-        end
-        nil
       end
 
       def self.existing(home, disk)

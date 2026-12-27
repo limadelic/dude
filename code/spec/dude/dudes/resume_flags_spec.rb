@@ -10,48 +10,51 @@ describe Dude::Dudes::ResumeFlags do
   let(:registry) do
     Object.new.tap { |roster| stub(roster).known_rows { known } }
   end
-  let(:files) { ["#{home}/CLAUDE.md", "#{home}/CLAUDE.local.md"] }
-  let(:disk) do
-    Object.new.tap { |found| stub(found).file? { |file| files.include?(file) } }
-  end
   let(:names) { %w[CLAUDE.md CLAUDE.local.md] }
-  let(:local) { ['CLAUDE.local.md'] }
+  let(:present) { names }
+  let(:disk) do
+    Object.new.tap do |disk_double|
+      names.each do |name|
+        stub(disk_double).file?("#{home}/#{name}") { present.include?(name) }
+      end
+    end
+  end
+  let(:local_names) { ['CLAUDE.local.md'] }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
-  let(:skip) { '--dangerously-skip-permissions' }
-  let(:skip_words) { [skip] }
-  let(:skipper) { Object.new.tap { |flag| stub(flag).call { skip_words } } }
-  let(:settings) { '{"hooks":{}}' }
-  let(:hooked) { ['--settings', settings] }
-  let(:hooked_skip) { ['--settings', settings, skip] }
+  let(:skip_word) { '--dangerously-skip-permissions' }
+  let(:skip_flags) { [skip_word] }
+  let(:skip_flag) { Object.new.tap { |flag| stub(flag).call { skip_flags } } }
+  let(:hook_json) { '{"hooks":{}}' }
+  let(:hooked) { ['--settings', hook_json] }
+  let(:hooked_skip) { ['--settings', hook_json, skip_word] }
   let(:settings_run) { described_class.settings('robin', registry) }
   let(:flags_run) do
-    described_class.flags('robin', registry, session, skip: skipper)
+    described_class.flags('robin', registry, session, skip: skip_flag)
   end
   let(:default_run) { described_class.flags('robin', registry, session) }
-  let(:mode) { described_class.method(:mode_of) }
 
   before { stub(Dude::Dudes::Resume::Disk).new.with_no_args { disk } }
 
   context 'when both files are there' do
     before do
-      mock(Dude::Dudes::Birth::Start).settings(home, names) { settings }
+      mock(Dude::Dudes::Birth::Start).settings(home, names) { hook_json }
     end
 
     it('gives both hooks') { expect(settings_run).to eq(hooked) }
   end
 
   context 'when only the local file is there' do
-    let(:files) { ["#{home}/CLAUDE.local.md"] }
+    let(:present) { local_names }
 
     before do
-      mock(Dude::Dudes::Birth::Start).settings(home, local) { settings }
+      mock(Dude::Dudes::Birth::Start).settings(home, local_names) { hook_json }
     end
 
     it('gives the local hook') { expect(settings_run).to eq(hooked) }
   end
 
   context 'when no file is there' do
-    let(:files) { [] }
+    let(:present) { [] }
 
     before { dont_allow(Dude::Dudes::Birth::Start).settings }
 
@@ -66,43 +69,35 @@ describe Dude::Dudes::ResumeFlags do
     it('gives no settings') { expect(settings_run).to eq([]) }
   end
 
-  context 'when the disk is not given' do
-    before do
-      mock(Dude::Dudes::Birth::Start).settings(home, names) { settings }
-    end
-
-    it('reads the files on the disk') { expect(settings_run).to eq(hooked) }
-  end
-
   context 'when the settings and the skip flag are there' do
     before do
-      mock(Dude::Dudes::Birth::Start).settings(home, names) { settings }
+      mock(Dude::Dudes::Birth::Start).settings(home, names) { hook_json }
     end
 
     it('gives settings, then skip') { expect(flags_run).to eq(hooked_skip) }
   end
 
   context 'when no file is there and the skip flag is there' do
-    let(:files) { [] }
+    let(:present) { [] }
 
     before { dont_allow(Dude::Dudes::Birth::Start).settings }
 
-    it('gives the skip flag') { expect(flags_run).to eq([skip]) }
+    it('gives the skip flag') { expect(flags_run).to eq([skip_word]) }
   end
 
   context 'when the skip flag is not there' do
-    let(:skip_words) { [] }
+    let(:skip_flags) { [] }
 
     before do
-      mock(Dude::Dudes::Birth::Start).settings(home, names) { settings }
+      mock(Dude::Dudes::Birth::Start).settings(home, names) { hook_json }
     end
 
     it('gives the settings') { expect(flags_run).to eq(hooked) }
   end
 
   context 'when no file is there and no skip flag is there' do
-    let(:files) { [] }
-    let(:skip_words) { [] }
+    let(:present) { [] }
+    let(:skip_flags) { [] }
 
     before { dont_allow(Dude::Dudes::Birth::Start).settings }
 
@@ -111,19 +106,11 @@ describe Dude::Dudes::ResumeFlags do
 
   context 'when the skip flag is not given' do
     before do
-      stub(Dude::Dudes::Resume::SkipFlag).new(session) { skipper }
-      mock(Dude::Dudes::Birth::Start).settings(home, names) { settings }
+      mock(Dude::Dudes::Resume::SkipFlag).new(session) { skip_flag }
+      mock(Dude::Dudes::Birth::Start).settings(home, names) { hook_json }
     end
 
     it('asks the skip flag') { expect(default_run).to eq(hooked_skip) }
-  end
-
-  {
-    ['--permission-mode', 'bypassPermissions'] => 'bypassPermissions',
-    ['--permission-mode=acceptEdits'] => 'acceptEdits',
-    ['--name', 'robin'] => nil
-  }.each do |words, wanted|
-    it("reads #{wanted.inspect}") { expect(mode.call(words)).to eq(wanted) }
   end
 
   context 'when the roster is loaded' do
