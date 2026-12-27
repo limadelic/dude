@@ -6,7 +6,7 @@ module CommandRun
   end
 
   def run_shell(command)
-    return change_folder(command.delete_prefix('cd ')) if cd?(command)
+    return go_to(command.delete_prefix('cd ')) if cd?(command)
 
     capture('zsh', '-lic', command, input: @hook_input)
     wait_disk
@@ -14,7 +14,7 @@ module CommandRun
 
   def cd?(command) = command.start_with?('cd ')
 
-  def change_folder(dir)
+  def go_to(dir)
     capture('zsh', '-lic', "cd #{dir} && pwd")
     raise "cd #{dir} failed:\n#{@output}" unless @status.zero?
 
@@ -22,32 +22,32 @@ module CommandRun
   end
 
   def rows_check(arg)
-    return docstring_check(arg) unless arg.is_a?(Cucumber::MultilineArgument::DataTable)
+    return doc_check(arg) unless arg.is_a?(Cucumber::MultilineArgument::DataTable)
 
-    line_rows_check(arg)
+    table_check(arg)
   end
 
-  def line_rows_check(table)
+  def table_check(table)
     table.raw.each do |row|
       raise "Expected one column, got #{row.inspect}" unless row.size == 1
 
-      row_text_check(row.first.strip.gsub('$HOME', File.realpath(@home)))
+      row_check(row.first.strip.gsub('$HOME', File.realpath(@home)))
     end
   end
 
-  def row_text_check(text)
+  def row_check(text)
     return struck_check(text.delete_prefix('~')) if struck_row?(text)
 
-    line_check_text(text)
+    line_check(text)
   end
 
-  def line_check_text(text)
+  def line_check(text)
     wanted = home_text(text)
     found = home_text(plain).lines.any? { |line| line.include?(wanted) }
     raise "Expected a line with '#{text}' in:\n#{plain}" unless found
   end
 
-  def docstring_check(text)
+  def doc_check(text)
     wanted = trim_rows(doc_rows(text.to_s))
     found = trim_rows(screen_rows)
     return if wanted == found
