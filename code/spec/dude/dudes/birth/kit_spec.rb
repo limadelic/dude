@@ -24,14 +24,6 @@ describe Dude::Dudes::Birth::Kit do
     end
   end
 
-  describe '#spare' do
-    before do
-      stub(Dude::Dudes::Aside).free_name('robin', registry, []) { 'robin1' }
-    end
-
-    it('is the free name') { expect(sut.spare('robin')).to eq('robin1') }
-  end
-
   describe '#home' do
     before { stub(Dude::Dudes::Home).new('/fig', 'fig', 'robin') { role } }
 

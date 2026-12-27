@@ -25,8 +25,6 @@ module Dude
 
         def aside(name) = Aside.new(name, @registry).call
 
-        def spare(name) = Aside.free_name(name, @registry, [])
-
         def home(folder, dom, name) = Home.new(folder, dom, name)
 
         def jobs(name) = Jobs.new(name)
