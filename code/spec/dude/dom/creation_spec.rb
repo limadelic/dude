@@ -63,6 +63,20 @@ describe Dude::Dom::Creation do
       end
     end
 
+    context 'when the roster is the default one' do
+      let(:sut) { described_class.new(name, emoji, registry, folder) }
+      let(:row) { { 'label' => '~/dom/zulu  🦓', 'path' => '/fixture/here' } }
+
+      before do
+        stub(Dude::Dudes::Roster).new.with_no_args { roster }
+        stub(folder).path { '/fixture/here' }
+        stub(folder).link
+        mock(roster).add('doms', 'zulu', row)
+      end
+
+      it('adds the dom to the default roster') { sut.call }
+    end
+
     context 'when the roster has the dom' do
       let(:doms) { { 'zulu' => { 'label' => '~/dom/zulu' } } }
       let(:ended) { raise_error(SystemExit) { expect(_1.status).to eq(1) } }
