@@ -491,9 +491,20 @@ describe Dude::Dudes::Sleep::Wake do
       ) { [out, err, status] }
     end
 
-    it('reads the default parked file and roster and resumes') do
-      sut.call
+    it('reads the default parked file and roster and resumes') { sut.call }
+  end
+
+  context 'when the wake gets no roster' do
+    let(:sut) { described_class.new(name, session, folder, parked) }
+
+    before do
+      mock(Dude::Dudes::ResumeFlags).default_registry { registry }
+      mock(Dude::Launch::Child).capture3(
+        *start, '--settings', settings, chdir: folder
+      ) { [out, err, status] }
     end
+
+    it('resumes with the default roster') { sut.call }
   end
 
   context 'when the parked row has flags and no settings' do
