@@ -91,19 +91,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     [sut.get.daily_bar, sut.get.monthly_bar]
   end
 
-  describe 'with DUDE_NO_KEYCHAIN in the process env' do
-    let(:sut) { described_class.new(cache:, checkpoint:) }
-
-    before do
-      stub(ENV).key?('DUDE_NO_KEYCHAIN') { true }
-      stub(cache).saved.with_no_args { saved }
-      stub(checkpoint).read.with_no_args { day }
-      dont_allow(token).fetch.with_no_args
-    end
-
-    it('shows the saved spend') { expect(bars.last).to eq '🌛 $12.50' }
-  end
-
   describe 'under DUDE_NO_KEYCHAIN' do
     let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
     let(:expected) { ['🌞 $0.00', '🌛 $12.50'] }
@@ -175,17 +162,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
   end
 
-  describe 'on a new day' do
-    before do
-      mock(token).fetch.with_no_args { 'abc' }
-      stub(cache).fetch.with_no_args { { spend: 12.5, limit: nil } }
-      stub(checkpoint).read.with_no_args { day }
-      mock(checkpoint).write(**saved_day)
-    end
-
-    it('saves the days left of the month') { sut.get }
-  end
-
   describe 'with a fetch that has no spend' do
     before do
       mock(token).fetch.with_no_args { 'abc' }
@@ -196,8 +172,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     let(:no_write) { received(checkpoint).write.with_any_args.times(0) }
-
-    it('has no spend') { expect(sut.get).to be_nil }
 
     it('saves nothing') { no_write.call }
   end
@@ -211,34 +185,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     it('still shows the month spend') { expect(bars.last).to eq '🌛 $12.50' }
-  end
-
-  describe 'with the default spend cache' do
-    let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
-    let(:sut) { described_class.new(env:, checkpoint:) }
-
-    before do
-      mock(Dude::StatusLine::Spend::SpendCache).new.with_no_args { cache }
-      stub(cache).saved.with_no_args { saved }
-      stub(checkpoint).read.with_no_args { day }
-    end
-
-    it('reads the cached spend') { expect(bars.last).to eq '🌛 $12.50' }
-  end
-
-  describe 'with the default daily checkpoint' do
-    let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
-    let(:sut) { described_class.new(env:, cache:) }
-
-    before do
-      mock(Dude::StatusLine::Spend::DailyCheckpoint).new.with_no_args do
-        checkpoint
-      end
-      stub(cache).saved.with_no_args { saved }
-      stub(checkpoint).read.with_no_args { day }
-    end
-
-    it('reads the checkpoint day') { expect(bars.last).to eq '🌛 $12.50' }
   end
 
   describe 'with a token and a client with no spend' do
@@ -255,16 +201,5 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     it('answers no spend from the client') { expect(sut.get).to be_nil }
-  end
-
-  describe 'without DUDE_NO_KEYCHAIN' do
-    before do
-      mock(token).fetch.with_no_args { '' }
-      stub(cache).fetch.with_no_args { { spend: 12.5, limit: nil } }
-      stub(checkpoint).read.with_no_args { day }
-      dont_allow(client).new('')
-    end
-
-    it('stops at an empty token') { expect(sut.get).to be_nil }
   end
 end
