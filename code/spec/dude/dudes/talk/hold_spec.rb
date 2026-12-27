@@ -7,7 +7,7 @@ describe Dude::Dudes::Talk::Hold do
   let(:jobs) { Object.new }
   let(:id) { 'live' }
   let(:state) { job_json(['--dangerously-skip-permissions']) }
-  let(:rows) { [row('live')] }
+  let(:rows) { [agent_row('live')] }
   let(:mode) { 'default' }
   let(:init) do
     "#{JSON.generate(type: 'system', subtype: 'init', permissionMode: mode)}\n"
@@ -19,7 +19,7 @@ describe Dude::Dudes::Talk::Hold do
     JSON.generate(name: 'donny', respawnFlags: flags)
   end
 
-  def row(id, name = 'donny')
+  def agent_row(id, name = 'donny')
     { 'id' => id, 'name' => name, 'pid' => 4242, 'state' => 'idle' }
   end
 
@@ -83,7 +83,7 @@ describe Dude::Dudes::Talk::Hold do
     end
 
     context 'when a row of another dude comes first' do
-      let(:rows) { [row('aaa', 'wren'), row('live')] }
+      let(:rows) { [agent_row('aaa', 'wren'), agent_row('live')] }
 
       it('holds') { expect(sut.held?).to be true }
     end
@@ -127,7 +127,7 @@ describe Dude::Dudes::Talk::Hold do
       'reversed' => %w[live aaa]
     }.each do |order, ids|
       context "when two rows have the name, #{order}" do
-        let(:rows) { ids.map { |row_id| row(row_id) } }
+        let(:rows) { ids.map { |row_id| agent_row(row_id) } }
 
         it('sends') { expect(sut.held?).to be false }
       end
