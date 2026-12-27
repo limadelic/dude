@@ -16,13 +16,7 @@ describe Dude::Local::Locals do
   end
   let(:section) { "## Locals\n\n- dew: #{dir}/CLAUDE.local.dew.md\n\n" }
   let(:added) { "#{section}#{text}" }
-  let(:dew_row) { { 'id' => 'o2', 'fork' => 'dew', 'parent' => 'otter' } }
-  let(:dudes) do
-    {
-      'otter' => { 'id' => 'o1', 'type' => 'core' },
-      'otter ⑂ dew' => dew_row
-    }
-  end
+  let(:dudes) { { 'otter' => { 'id' => 'o1', 'type' => 'core' } } }
   let(:written) do
     sut.call
     files[path]

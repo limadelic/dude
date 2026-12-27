@@ -87,7 +87,7 @@ describe Dude::Dom::Store do
   end
 
   describe '#load' do
-    let(:fork_row) { sut.load.last }
+    let(:fork_row) { sut.load.find { |dom| dom['name'] == 'fig ⑂ feat' } }
 
     it 'lists the doms of the roster' do
       expect(sut.load.map { |dom| dom['name'] }).to eq(%w[alpha beta])
