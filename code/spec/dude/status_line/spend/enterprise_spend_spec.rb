@@ -56,11 +56,15 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
       it('shows nothing') { expect(sut.daily_bar).to be_nil }
 
-      context 'when more is spent in the day' do
-        let(:month) { 70.0 }
-        let(:today) { 20.0 }
+      context 'when the month rises between two reads' do
+        let(:month) { 50.0 }
+        let(:later) do
+          described_class.new(60.0, 20.0, clock, calendar, checkpoint, limit)
+        end
 
-        it('shows nothing') { expect(sut.daily_bar).to be_nil }
+        it 'shows nothing in both' do
+          expect([sut, later].map(&:daily_bar)).to eq([nil, nil])
+        end
       end
     end
 
