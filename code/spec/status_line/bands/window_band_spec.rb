@@ -53,6 +53,20 @@ describe Dude::StatusLine::Bands::WindowBand do
       it('has no color') { expect(sut.call).to be_nil }
     end
 
+    context 'when only one dude spends' do
+      let(:costs) do
+        { 'walter-id' => 30, 'donny-id' => 0, 'maude-id' => 0 }
+      end
+
+      it('has no color') { expect(sut.call).to be_nil }
+    end
+
+    context 'when no dude is named' do
+      let(:session_data) { { 'session_name' => 'nobody' } }
+
+      it('has no color') { expect(sut.call).to be_nil }
+    end
+
     context 'when the staleness check raises' do
       let(:stale) { raise StandardError, 'cache check failed' }
 
@@ -84,19 +98,68 @@ describe Dude::StatusLine::Bands::WindowBand do
 
       before do
         mock(Dude::Transcript::Tally::CacheStore).new { store }
-        mock(store).load(anything) { cache }
+        mock(store).load(is_a(Dude::StatusLine::PriceTable)) { cache }
       end
 
       it('loads the cache it makes') { sut.call }
+    end
+
+    context 'with the default staleness check' do
+      let(:sut) do
+        described_class.new(
+          session_data, window: '5h', cache: cache, registry: registry
+        )
+      end
+      let(:path) { File.expand_path('~/.claude/dude/usage_cache.json') }
+
+      before do
+        mock(Dude::Transcript::CacheStalenessChecker).new(path) { staleness }
+      end
+
+      it('checks the default cache') { sut.call }
     end
   end
 
   describe '#dude_list_data' do
     context 'when the cache is warm' do
+      let(:usage) { Object.new }
+      let(:sessions) do
+        {
+          'walter-id' => 'walter-id',
+          'donny-id' => 'donny-id',
+          'maude-id' => 'maude-id'
+        }
+      end
+
+      before do
+        mock(Dude::Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
+      end
+
+      it('has the usage') { expect(sut.dude_list_data.first).to be(usage) }
+
       it('has the registry') { expect(sut.dude_list_data.last).to be(registry) }
 
-      it('has the same usage each time') do
-        expect(sut.dude_list_data.first).to be(sut.dude_list_data.first)
+      it('makes the usage once') { 2.times { sut.dude_list_data } }
+
+      context 'when a session has no dude in the roster' do
+        let(:costs) { super().merge('session-x' => 30) }
+        let(:sessions) do
+          {
+            'walter-id' => 'walter-id',
+            'donny-id' => 'donny-id',
+            'maude-id' => 'maude-id',
+            'session-x' => 'walter-id'
+          }
+        end
+
+        it('maps the session to the current dude') { sut.dude_list_data }
+      end
+
+      context 'when no dude is current' do
+        let(:session_data) { { 'session_name' => 'nobody' } }
+        let(:costs) { super().merge('session-x' => 30) }
+
+        it('leaves the session out') { sut.dude_list_data }
       end
     end
 
