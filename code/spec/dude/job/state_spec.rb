@@ -25,6 +25,6 @@ describe Dude::Job::State do
   context 'when the file is empty' do
     let(:text) { '' }
 
-    it('raises') { expect { parsed }.to raise_error(JSON::ParserError) }
+    it('fails on empty') { expect { parsed }.to raise_error(JSON::ParserError) }
   end
 end
