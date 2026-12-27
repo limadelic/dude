@@ -12,7 +12,7 @@ module Dude
 
       def command?(word) = shapes(word).any?
 
-      def command_words = @commands.shown.select { |word| command?(word) }
+      def verbs = @commands.shown.select { |word| command?(word) }
 
       def command_at(words)
         found = shape_at(words)
@@ -21,7 +21,7 @@ module Dude
         [found.first, found.last + tail_size(words, found.last)]
       end
 
-      def whole_command?(words)
+      def whole?(words)
         found = command_at(words)
         found && found.last == words.size - 1
       end
@@ -40,7 +40,7 @@ module Dude
         tail = tail_of(name, solo.first)
         return false unless tail && fit(tail, rest) == rest.size
 
-        whole_command?([name, *solo, *rest])
+        whole?([name, *solo, *rest])
       end
 
       def name_size(words) = words[1] == JOIN ? 3 : 1

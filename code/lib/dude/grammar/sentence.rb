@@ -45,7 +45,7 @@ module Dude
         FILTERS.select { _2 }.keys.map { "#{_1} NAME".delete_prefix('@ ') }
       end
 
-      def self.command_words = SHAPES.command_words.join(' ')
+      def self.command_words = SHAPES.verbs.join(' ')
 
       def initialize(words)
         @filters, @command, @words = read(words)
@@ -76,7 +76,7 @@ module Dude
       end
 
       def command_form?(filters, rest) =
-        (SHAPES.whole_command?(rest) || Filters.rm?(filters, rest)) &&
+        (SHAPES.whole?(rest) || Filters.rm?(filters, rest)) &&
           !(filters.any? && rest.first == 'cat')
 
       def message_or_usage(filters, rest)
@@ -118,7 +118,7 @@ module Dude
       end
 
       def command_tail?(words)
-        return false unless SHAPES.whole_command?(words)
+        return false unless SHAPES.whole?(words)
 
         words.size > 1 || !plain?(words.first)
       end

@@ -85,21 +85,21 @@ describe Dude::Grammar::CommandShapes do
     end
   end
 
-  describe '#whole_command?' do
+  describe '#whole?' do
     it 'is true when the words are the whole command' do
-      expect(sut.whole_command?(%w[rm 1 22])).to be(true)
+      expect(sut.whole?(%w[rm 1 22])).to be(true)
     end
 
     it 'is false when a word is left over after the numbers' do
-      expect(sut.whole_command?(%w[rm 1 x])).to be(false)
+      expect(sut.whole?(%w[rm 1 x])).to be(false)
     end
 
     it 'is false when a word is left over after the name' do
-      expect(sut.whole_command?(%w[mv fig extra])).to be(false)
+      expect(sut.whole?(%w[mv fig extra])).to be(false)
     end
 
     it 'is false when the first word is no command' do
-      expect(sut.whole_command?(%w[nobody fig])).to be_falsey
+      expect(sut.whole?(%w[nobody fig])).to be_falsey
     end
   end
 
