@@ -1,9 +1,13 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/helpers/acts/move_check'
-require_relative '../../../../lib/dude/helpers/move_target'
+require_relative '../../../../lib/dude/helpers/acts/family'
 
-describe Dude::Helpers::Acts::MoveCheck do
-  let(:registry) { Struct.new(:roster).new(roster) }
+describe Dude::Helpers::Acts::Family do
+  include RR::DSL
+
+  let(:sut) { described_class.new('plum', registry, mover) }
+  let(:registry) { Object.new }
+  let(:mover) { Object.new }
+  let(:reed) { Dude::Helpers::MoveTarget.new('reed', 'r1', 'fig') }
   let(:roster) do
     {
       'reed' => { 'id' => 'r1', 'dom' => 'fig' },
@@ -15,10 +19,20 @@ describe Dude::Helpers::Acts::MoveCheck do
       'tern' => { 'id' => 't1', 'parent' => 'reed', 'fork' => 'tern' }
     }
   end
-  let(:sut) { described_class.new(registry, 'plum', %w[@ reed mv plum]) }
+
+  before { stub(registry).roster { roster } }
 
   it 'lists the forks of a dude in its dom, with a fork that has no dom' do
-    names = sut.forks(Dude::Helpers::MoveTarget.new('reed', 'r1', 'fig'))
-    expect(names.map(&:name)).to eq(%w[crow wren tern])
+    expect(sut.forks(reed).map(&:name)).to eq(%w[crow wren tern])
+  end
+
+  describe 'a fork that cannot move' do
+    before do
+      stub(mover).check { |dude| raise 'crow is off' if dude.name == 'crow' }
+    end
+
+    it 'raises for the fork' do
+      expect { sut.check(reed) }.to raise_error('crow is off')
+    end
   end
 end
