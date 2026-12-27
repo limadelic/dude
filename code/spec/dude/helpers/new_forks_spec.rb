@@ -4,12 +4,9 @@ require_relative '../../../lib/dude/helpers/new_forks'
 describe Dude::Helpers::NewForks do
   include RR::DSL
 
-  let(:sut) do
-    described_class.new(
-      dudes, 'feat', registry,
-      agents: agents, roster: roster, parked: parked
-    )
-  end
+  let(:sut) { build(agents:, roster:, parked:) }
+
+  def build(**args) = described_class.new(dudes, 'feat', registry, **args)
   let(:dudes) { [dude] }
   let(:dude) { Object.new }
   let(:agents) { Object.new }
@@ -27,10 +24,11 @@ describe Dude::Helpers::NewForks do
   let(:live) { [] }
   let(:parked_rows) { {} }
   let(:fork_row) { { 'dom' => 'plum', 'parent' => 'oak', 'fork' => 'feat' } }
+  let(:dom) { 'plum' }
 
   before do
     stub(dude).name { name }
-    stub(dude).dom { 'plum' }
+    stub(dude).dom { dom }
     stub(registry).roster { rows }
     stub(registry).removed { removed }
     stub(parked).read { parked_rows }
@@ -96,6 +94,33 @@ describe Dude::Helpers::NewForks do
     it('says it is taken') { expect { sut.call }.to output(taken).to_stderr }
 
     it('reports the dude as failed') { expect(sut.call).to eq [dude] }
+  end
+
+  context 'when the dude has no dom' do
+    let(:dom) { nil }
+    let(:bare_row) { { 'parent' => 'oak', 'fork' => 'feat' } }
+
+    before { mock(roster).add('silos', 'oak ⑂ feat', bare_row) }
+
+    it('writes the fork row with no dom key') { sut.call }
+  end
+
+  context 'when the agents are not given' do
+    before { mock(Dude::Loops::Agents).new { agents } }
+
+    it('reads the live rows of the default agents') { build(roster:, parked:) }
+  end
+
+  context 'when the roster is not given' do
+    before { mock(Dude::Dudes::Roster).new { roster } }
+
+    it('takes the default roster') { build(agents:, parked:) }
+  end
+
+  context 'when the parked dudes are not given' do
+    before { mock(Dude::Dudes::Sleep::Parked).new { parked } }
+
+    it('takes the default parked dudes') { build(agents:, roster:) }
   end
 
   context 'when the fork name is parked' do
