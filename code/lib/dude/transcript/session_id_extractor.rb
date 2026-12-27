@@ -3,15 +3,15 @@ module Dude
     class SessionIdExtractor
       def call(path)
         if path.include?('/subagents/')
-          extract_parent_session_id(path)
+          parent_id(path)
         else
-          extract_direct_session_id(path)
+          own_id(path)
         end
       end
 
       private
 
-      def extract_parent_session_id(path)
+      def parent_id(path)
         parts = path.split('/')
         subagents_index = parts.index('subagents')
         return nil unless subagents_index && subagents_index > 0
@@ -19,7 +19,7 @@ module Dude
         parts[subagents_index - 1]
       end
 
-      def extract_direct_session_id(path)
+      def own_id(path)
         File.basename(path, '.jsonl')
       end
     end
