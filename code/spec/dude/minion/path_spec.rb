@@ -97,8 +97,10 @@ end
 describe Dude::Minion::Path, 'with the default disk' do
   include RR::DSL
 
-  it 'reads the real path off the disk' do
-    mock(File).realdirpath('/x/.claude/plans/a.md') { '/x/.claude/plans/a.md' }
-    expect(described_class.new('/x/.claude/plans/a.md').free?).to be true
-  end
+  let(:path) { '/x/.claude/plans/a.md' }
+  let(:sut) { described_class.new(path) }
+
+  before { mock(File).realdirpath(path) { path } }
+
+  it('allows the real path') { expect(sut.free?).to be true }
 end

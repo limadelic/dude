@@ -53,6 +53,7 @@ describe Dude::Minion, 'with an input that never sends' do
   let(:io) { Object.new }
   let(:rule) { Object.new }
   let(:input) { Dude::Display::Bar::Input.new(io) }
+  let(:minion) { described_class.new('dune.sage', input, rule) }
 
   before do
     stub(io).tty? { false }
@@ -61,9 +62,7 @@ describe Dude::Minion, 'with an input that never sends' do
     stub(rule).reason { 'why' }
   end
 
-  it 'is quiet' do
-    expect { described_class.new('dune.sage', input, rule).run }.not_to output.to_stdout
-  end
+  it('is quiet') { expect { minion.run }.not_to output.to_stdout }
 end
 
 describe Dude::Minion, 'with the default input' do
@@ -71,14 +70,16 @@ describe Dude::Minion, 'with the default input' do
 
   let(:input) { Object.new }
   let(:rule) { Object.new }
+  let(:minion) { described_class.new('dune.sage') }
 
-  it 'reads the bar input' do
+  before do
     mock(Dude::Display::Bar::Input).new { input }
     stub(Dude::Minion::Rule).new { rule }
     stub(input).read { '{}' }
     stub(rule).reason { nil }
-    expect { described_class.new('dune.sage').run }.not_to output.to_stdout
   end
+
+  it('reads the bar input') { expect { minion.run }.not_to output.to_stdout }
 end
 
 describe Dude::Minion, 'with the default rule' do
@@ -87,12 +88,14 @@ describe Dude::Minion, 'with the default rule' do
   let(:input) { Object.new }
   let(:desk) { Object.new }
   let(:rule) { Object.new }
+  let(:minion) { described_class.new('dune.sage', input) }
 
-  it 'builds the rule of the desk' do
+  before do
     mock(Dude::Minion::Desk).new('dune.sage') { desk }
     mock(Dude::Minion::Rule).new(desk) { rule }
     stub(input).read { '{}' }
     stub(rule).reason { nil }
-    expect { described_class.new('dune.sage', input).run }.not_to output.to_stdout
   end
+
+  it('builds its rule') { expect { minion.run }.not_to output.to_stdout }
 end

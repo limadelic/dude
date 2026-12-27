@@ -77,9 +77,11 @@ describe Dude::Minion::Desk do
   describe 'the default files' do
     include RR::DSL
 
-    it 'reads the log off the disk' do
-      mock(File).foreach('/t/sid/subagents/agent-a1.jsonl') { %w[a b] }
-      expect(described_class.new(nil, '/h').log('/t/sid.jsonl', 'a1')).to eq %w[a b]
-    end
+    let(:file) { '/t/sid/subagents/agent-a1.jsonl' }
+    let(:log) { described_class.new(nil, '/h').log('/t/sid.jsonl', 'a1') }
+
+    before { mock(File).foreach(file) { %w[a b] } }
+
+    it('has its lines off the disk') { expect(log).to eq %w[a b] }
   end
 end

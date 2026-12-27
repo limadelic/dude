@@ -60,9 +60,13 @@ end
 describe Dude::Minion::Definitions, 'with the default files' do
   include RR::DSL
 
-  it 'reads the file off the disk' do
-    mock(File).exist?('/w/.claude/agents/walter.md') { true }
-    mock(File).read('/w/.claude/agents/walter.md') { 'of the project' }
-    expect(described_class.new('/h/.claude', '/w').text('walter')).to eq 'of the project'
+  let(:project) { '/w/.claude/agents/walter.md' }
+  let(:text) { described_class.new('/h/.claude', '/w').text('walter') }
+
+  before do
+    mock(File).exist?(project) { true }
+    mock(File).read(project) { 'of the project' }
   end
+
+  it('is the file of the project') { expect(text).to eq 'of the project' }
 end
