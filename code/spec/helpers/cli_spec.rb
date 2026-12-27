@@ -166,7 +166,7 @@ describe Dude::Helpers::Cli do
   describe 'hdd' do
     before { mock(Dude::Disk::Hdd).new.mock!.run }
 
-    it('prints the sizes') { cli(%w[hdd]) }
+    it('runs the report') { cli(%w[hdd]) }
   end
 
   describe 'help' do

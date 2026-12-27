@@ -9,13 +9,13 @@ module Dude
       end
 
       def to_s
-        rows = rows(@measured.sizes.merge(@free), @measured.changes)
-        [*rows, @measured.note].compact.join("\n")
+        sizes = @measured.sizes.merge(@free)
+        [*rows(sizes, @measured.changes), @measured.note].compact.join("\n")
       end
 
       private
 
-      def rows(sizes, changes = {})
+      def rows(sizes, changes)
         sizes = column(sizes, '%d')
         changes = column(changes, '%+d')
         sizes.map { |name, size| "#{name.ljust(4)}#{size}#{changes[name]}" }
