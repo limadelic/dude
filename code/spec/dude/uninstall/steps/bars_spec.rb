@@ -20,6 +20,7 @@ describe Dude::Uninstall::Steps::Bars do
   let(:exist) { true }
   let(:empty) { false }
   let(:ok) { true }
+  let(:repo) { true }
   let(:answer) { ['', '', status] }
   let(:git) { ['git', '-C', '/h/dude/bars', 'ls-files', '--', '.'] }
 
@@ -30,7 +31,7 @@ describe Dude::Uninstall::Steps::Bars do
     stub(status).success? { ok }
     stub(shell).capture3(*git) { answer }
     stub(files).symlink?('/h/dude/bars') { link }
-    stub(files).exist? { true }
+    stub(files).exist? { repo }
     stub(files).lstat { stat }
     stub(stat).file? { plain }
     stub(files).read { texts.fetch(_1, now) }
@@ -84,6 +85,15 @@ describe Dude::Uninstall::Steps::Bars do
       end
 
       it('takes only the bars, no note') { expect(result).to eq [] }
+    end
+
+    context 'outside a repo, when git cannot run' do
+      let(:repo) { false }
+      let(:ok) { false }
+
+      before { moved('a-1.json') }
+
+      it('moves the bar file, as no repo tracks it') { expect(result).to eq [] }
     end
   end
 

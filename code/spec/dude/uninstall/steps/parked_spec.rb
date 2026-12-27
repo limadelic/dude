@@ -205,6 +205,17 @@ describe Dude::Uninstall::Steps::Parked do
     it('does not look in it') { expect(result).to eq [] }
   end
 
+  context 'when a file stands where the off folder should be' do
+    let(:kids) { ['j9'] }
+
+    before do
+      moved
+      dont_allow(dirs).rmdir
+    end
+
+    it('names nothing and does not look in it') { expect(result).to eq [] }
+  end
+
   context 'with the real objects of the defaults' do
     context 'with a File that reads a file of the user' do
       let(:sut) { described_class.new('/h', '/f', names) }
@@ -236,8 +247,8 @@ describe Dude::Uninstall::Steps::Parked do
 
       before do
         stub(Dude::Uninstall::GitCheck).new { git }
-        stub(FileUtils).mkdir_p
-        mock(FileUtils).mv('/h/dude/off.json', '/f/dude/off.json')
+        mock(Dude::Uninstall::Mover)
+          .move('/h/dude/off.json', '/f/dude/off.json') { true }
       end
 
       it('moves it') { expect(result).to eq [] }

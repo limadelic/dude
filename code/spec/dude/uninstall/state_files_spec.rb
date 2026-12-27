@@ -163,10 +163,8 @@ describe Dude::Uninstall::StateFiles do
       let(:texts) { { '/h/status.json' => status } }
 
       before do
-        stub(FileUtils).mkdir_p('/f')
-        mock(FileUtils).mv('/h/status.json', '/f/status.json') do
-          raise Errno::EACCES
-        end
+        mock(Dude::Uninstall::Mover)
+          .move('/h/status.json', '/f/status.json') { false }
       end
 
       it('names it') { expect(result).to eq ['status.json (cannot move)'] }
