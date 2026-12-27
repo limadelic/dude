@@ -66,6 +66,20 @@ describe Dude::Dudes::Roster do
     it('saves the new row last') { mock(store).save(added) }
   end
 
+  context 'when the row is gone when the lock comes' do
+    let(:reads) { [data, { 'silos' => { 'oak' => oak }, 'doms' => {} }] }
+
+    before do
+      stub(lock).hold { |&work| work.call }
+      stub(store).read { reads.shift }
+    end
+
+    after { sut.drop('silos', 'fig') }
+
+    it('saves nothing') { dont_allow(store).save }
+    it('discards nothing') { dont_allow(store).discard }
+  end
+
   context 'when the last row is dropped' do
     let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
 

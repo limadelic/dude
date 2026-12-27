@@ -149,20 +149,6 @@ describe Dude::Dudes::Roster do
       it('keeps the file') { dont_allow(store).discard }
     end
 
-    context 'when the row is gone when the lock comes' do
-      let(:gone) { JSON.generate('silos' => { 'oak' => oak }, 'doms' => doms) }
-
-      before do
-        stub(lock).hold do |&work|
-          stub(store).read { JSON.parse(gone) }
-          work.call
-        end
-      end
-
-      it('saves nothing') { dont_allow(store).save }
-      it('discards nothing') { dont_allow(store).discard }
-    end
-
     context 'when it is the last row' do
       let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
 
