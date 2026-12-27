@@ -1,5 +1,5 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/acts/move_command'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/helpers/acts/move_command'
 
 describe Dude::Helpers::Acts::MoveCommand do
   include RR::DSL
