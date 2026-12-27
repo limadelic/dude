@@ -1,12 +1,11 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
+require_relative 'child_env'
 
 describe 'bin/dude' do
-  let(:bin) { File.expand_path('../../bin/dude', __dir__) }
+  include ChildEnv
 
-  def bundler_off
-    ENV.keys.grep(/\A(BUNDLE|RUBYOPT|RUBYLIB)/).to_h { [_1, nil] }
-  end
+  let(:bin) { File.expand_path('../../bin/dude', __dir__) }
 
   it 'prints a refusal on stderr and exits 1' do
     allow(Dude::Helpers::Cli).to receive(:start) do
@@ -43,7 +42,7 @@ describe 'bin/dude' do
         'HOME' => home,
         'LC_ALL' => 'C',
         'PATH' => "#{fake}:/usr/bin:/bin"
-      }.merge(bundler_off)
+      }.merge(bundler_off, 'RUBYLIB' => eli_lib)
     end
 
     def line(data)
@@ -114,7 +113,10 @@ describe 'bin/dude' do
     let(:home) { Dir.mktmpdir('bin_home') }
     let(:folder) { Dir.mktmpdir('bin_thor') }
     let(:env) do
-      { 'HOME' => home, 'PATH' => ENV.fetch('PATH') }.merge(bundler_off)
+      {
+        'HOME' => home,
+        'PATH' => ENV.fetch('PATH')
+      }.merge(bundler_off, 'RUBYLIB' => eli_lib)
     end
 
     after do

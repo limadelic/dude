@@ -15,7 +15,6 @@ Eli/FewFiles:
   Severity: info
 
 Eli/MethodName:
-  Severity: info
   Allowed:
     - exit_on_failure?
     - handle_argument_error

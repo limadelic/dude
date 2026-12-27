@@ -5,10 +5,13 @@ require 'tmpdir'
 require 'fileutils'
 require 'rbconfig'
 require_relative '../../spec_helper'
+require_relative '../child_env'
 require_relative '../../../lib/dude/dudes/birth/creation'
 require_relative '../../../lib/dude/dudes/hush'
 
 describe 'dude new ended by a signal' do
+  include ChildEnv
+
   let(:bin) { File.expand_path('../../../bin/dude', __dir__) }
   let(:home) { Dir.mktmpdir('new_home') }
   let(:folder) { Dir.mktmpdir('new_folder') }
@@ -48,14 +51,10 @@ describe 'dude new ended by a signal' do
       'CLAUDE_CODE_SESSION_ID' => nil,
       'GEM_HOME' => ENV.fetch('GEM_HOME', nil),
       'GEM_PATH' => ENV.fetch('GEM_PATH', nil)
-    }.merge(bundler_off)
+    }.merge(bundler_off, 'RUBYLIB' => eli_lib)
   end
 
   after { [home, folder, fake].each { FileUtils.rm_rf(_1) } }
-
-  def bundler_off
-    ENV.keys.grep(/\A(BUNDLE|RUBYOPT|RUBYLIB)/).to_h { [_1, nil] }
-  end
 
   SHELL = 'cd "$0" && exec "$@"'
 
@@ -109,7 +108,7 @@ describe 'dude new ended by a signal' do
     finish(reader, pid)
   end
 
-  def end_in_group(file)
+  def hup_group(file)
     reader, _writer, pid = start
     screen_until(reader, 'Trust this folder?')
     File.write(file, '')
@@ -134,9 +133,9 @@ describe 'dude new ended by a signal' do
 
   %w[HUP TERM INT].each do |signal|
     describe signal do
-      let!(:text_and_status) { end_at(signal) }
-      let(:text) { text_and_status.first }
-      let(:status) { text_and_status.last }
+      let!(:end_result) { end_at(signal) }
+      let(:text) { end_result.first }
+      let(:status) { end_result.last }
 
       it 'ends by itself with no trace' do
         expect(status.exitstatus).not_to eq(0)
@@ -160,7 +159,7 @@ describe 'dude new ended by a signal' do
   end
 
   describe 'a second HUP while undo runs' do
-    let!(:status) { end_in_group(hold) }
+    let!(:status) { hup_group(hold) }
 
     it 'ends failed and leaves no roster row and no home' do
       expect(status.exitstatus).to eq(1)
@@ -170,22 +169,22 @@ describe 'dude new ended by a signal' do
   end
 
   describe 'ended by a hangup' do
-    def end_by_hangup
+    def hangup_end
       reader, writer, pid = start
       screen_until(reader, 'Trust this folder?')
       [reader, writer].each(&:close)
       Process.kill('HUP', -pid)
-      wait_or_kill(pid)
+      wait_kill(pid)
     end
 
-    def wait_or_kill(pid)
+    def wait_kill(pid)
       Timeout.timeout(2) { Process.wait2(pid) }
     rescue Timeout::Error
       Process.kill('KILL', -pid)
       raise
     end
 
-    before { end_by_hangup }
+    before { hangup_end }
 
     it 'ends in under 2 seconds with no roster row and no home' do
       expect(roster_text).not_to include('walter')
@@ -198,10 +197,10 @@ describe 'dude new ended by a signal' do
       reader, _writer, pid = start
       screen_until(reader, 'Trust this folder?')
       File.write(stuck, agent_calls.to_s)
-      hup_and_wait(pid)
+      hup_wait(pid)
     end
 
-    def hup_and_wait(pid)
+    def hup_wait(pid)
       Process.kill('HUP', -pid)
       Timeout.timeout(10) { sleep 0.05 until agent_calls > noted }
     ensure
@@ -222,7 +221,7 @@ describe 'dude new ended by a signal' do
   end
 
   describe 'a job the false claude made' do
-    let!(:status) { end_in_group(job) }
+    let!(:status) { hup_group(job) }
 
     it 'is stopped and removed in the undo' do
       expect(calls_text).to include('stop job1', 'rm job1')
@@ -232,19 +231,19 @@ describe 'dude new ended by a signal' do
   describe 'undo order' do
     let(:made) { Dude::Dudes::Birth::Creation.new('walter', nil, nil, nil) }
     let(:home_double) { double('home') }
-    let(:roster_double) { double('roster', drop: nil) }
+    let(:fake_roster) { double('roster', drop: nil) }
     let(:steps) { [] }
 
     before do
-      allow(Dude::Dudes::Roster).to receive(:new).and_return(roster_double)
-      allow(roster_double).to receive(:drop) { steps << :row }
+      allow(Dude::Dudes::Roster).to receive(:new).and_return(fake_roster)
+      allow(fake_roster).to receive(:drop) { steps << :row }
       allow(made).to receive(:home).and_return(home_double)
       allow(home_double).to receive(:discard) { steps << :home }
       allow(made).to receive(:drop_jobs) { steps << :jobs }
     end
 
     it 'runs home and jobs after a roster error' do
-      allow(roster_double).to receive(:drop).and_raise(IOError, 'row')
+      allow(fake_roster).to receive(:drop).and_raise(IOError, 'row')
       expect { Dude::Dudes::Hush.run { made.send(:undo) } }
         .to raise_error(IOError, 'row')
       expect(steps).to eq(%i[home jobs])
@@ -258,7 +257,7 @@ describe 'dude new ended by a signal' do
     end
 
     it 'keeps the first error when a later step raises too' do
-      allow(roster_double).to receive(:drop).and_raise(IOError, 'first')
+      allow(fake_roster).to receive(:drop).and_raise(IOError, 'first')
       allow(made).to receive(:drop_jobs).and_raise(IOError, 'second')
       expect { Dude::Dudes::Hush.run { made.send(:undo) } }
         .to raise_error(IOError, 'first')
@@ -283,7 +282,8 @@ describe 'dude new ended by a signal' do
     end
 
     it 'runs all three undo steps and says the first error' do
-      expect { made.call }.to output("failed: refused\n").to_stdout
+      expect { made.call }
+        .to output("failed: refused\n").to_stdout
         .and raise_error(SystemExit)
       expect(steps).to eq(%i[row home jobs])
     end

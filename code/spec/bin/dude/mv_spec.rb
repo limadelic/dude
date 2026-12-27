@@ -1,7 +1,10 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/cli'
+require_relative '../child_env'
 
 describe 'bin/dude mv of a session with no id in the roster' do
+  include ChildEnv
+
   let(:bin) { File.expand_path('../../../bin/dude', __dir__) }
   let(:home) { Dir.mktmpdir('mv_home') }
   let(:fake) { Dir.mktmpdir('mv_claude') }
@@ -10,17 +13,13 @@ describe 'bin/dude mv of a session with no id in the roster' do
       'HOME' => home,
       'LC_ALL' => 'en_US.UTF-8',
       'PATH' => "#{fake}:#{File.dirname(RbConfig.ruby)}:/usr/bin:/bin"
-    }.merge(bundler_off)
+    }.merge(bundler_off, 'RUBYLIB' => eli_lib)
   end
   let(:oak) { '5e7c0a10-0300-4000-8000-000000000300' }
   let(:feat) { '5e7c0a10-0301-4000-8000-000000000301' }
   let(:finch) { '5e7c0a10-0302-4000-8000-000000000302' }
   let(:wren) { '5e7c0a10-0303-4000-8000-000000000303' }
   let(:wren2) { '7a1b2c30-0304-4000-8000-000000000304' }
-
-  def bundler_off
-    ENV.keys.grep(/\A(BUNDLE|RUBYOPT|RUBYLIB)/).to_h { [_1, nil] }
-  end
 
   def dude(*args)
     Open3.capture3(env, RbConfig.ruby, bin, *args)

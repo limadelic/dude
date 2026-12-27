@@ -4,8 +4,11 @@ require 'tmpdir'
 require 'fileutils'
 require 'rbconfig'
 require_relative '../../spec_helper'
+require_relative '../child_env'
 
 describe 'Ctrl-C while dude waits for claude' do
+  include ChildEnv
+
   let(:bin) { File.expand_path('../../../bin/dude', __dir__) }
   let(:home) { Dir.mktmpdir('ctrlc_home') }
   let(:folder) { Dir.mktmpdir('ctrlc_folder') }
@@ -45,16 +48,12 @@ describe 'Ctrl-C while dude waits for claude' do
       'CLAUDE_CODE_SESSION_ID' => nil,
       'GEM_HOME' => ENV.fetch('GEM_HOME', nil),
       'GEM_PATH' => ENV.fetch('GEM_PATH', nil)
-    }.merge(bundler_off)
+    }.merge(bundler_off, 'RUBYLIB' => eli_lib)
   end
 
   let(:cd_shell) { 'cd "$0" && exec "$@"' }
 
   after { [home, folder, fake].each { FileUtils.rm_rf(_1) } }
-
-  def bundler_off
-    ENV.keys.grep(/\A(BUNDLE|RUBYOPT|RUBYLIB)/).to_h { [_1, nil] }
-  end
 
   def start(*args)
     File.write(File.join(fake, 'claude'), stand_in)
