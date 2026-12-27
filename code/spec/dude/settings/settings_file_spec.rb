@@ -23,6 +23,14 @@ describe Dude::Settings::SettingsFile do
       expect(sut.read).to be_nil
     end
 
+    context 'with a file that is not valid JSON' do
+      before { File.write(path, '{ "a": ') }
+
+      it('keeps bytes') do
+        expect { sut.read }.not_to change { File.read(path) }
+      end
+    end
+
     it 'is nil when the JSON is not an object' do
       File.write(path, '[1, 2]')
       expect(sut.read).to be_nil

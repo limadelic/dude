@@ -17,7 +17,7 @@ module Dude
         end
       end
       OLD_MINION = Hook.new(
-        'PreToolUse', 'Bash|Edit|Write', 'minion dude', %w[Bash Edit Write]
+        'PreToolUse', 'Bash|Edit|Write', 'minion dude'
       )
       RECAP = Hook.new('PreCompact', nil, 'recap', nil)
       HOOKS = [

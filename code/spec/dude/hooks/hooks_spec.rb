@@ -64,6 +64,11 @@ describe Dude::Hooks do
     context 'with the hooks there' do
       let(:placed) { data }
 
+      before do
+        dont_allow(file).write
+        dont_allow(record).add_hooks
+      end
+
       it 'writes nothing and says on already' do
         expect { run('on') }.to output("hooks are on already\n").to_stdout
       end
@@ -98,6 +103,8 @@ describe Dude::Hooks do
       context 'with empty settings' do
         let(:data) { {} }
 
+        before { dont_allow(file).write }
+
         it 'makes no file and says off already' do
           expect { run('off') }.to output("hooks are off already\n").to_stdout
         end
@@ -106,7 +113,10 @@ describe Dude::Hooks do
   end
 
   describe '#on?' do
-    before { stub(groups).place(data) { placed } }
+    before do
+      stub(groups).place(data) { placed }
+      dont_allow(file).write
+    end
 
     context 'with the hooks there' do
       let(:placed) { data }
@@ -130,7 +140,10 @@ describe Dude::Hooks do
   context 'with settings that are not valid JSON' do
     let(:data) { nil }
 
-    before { dont_allow(file).write }
+    before do
+      dont_allow(file).write
+      dont_allow(record).add_hooks
+    end
 
     it 'stops on' do
       expect { run('on') }.to raise_error(SystemExit, broken)
