@@ -70,8 +70,9 @@ describe Dude::StatusLine::RateLimit do
       context 'at ratio 1.2 (YELLOW: 1.0 < ratio, below 1.5)' do
         let(:used_pct) { 12 }
         let(:elapsed_pct) { 10 }
+        let(:shown) { "\e[38;5;226m🌞 █░░░░░░░░\e[0m" }
 
-        it('is yellow') { expect(output).to start_with("\e[38;5;226m") }
+        it('is yellow') { expect(output).to eq(shown) }
       end
 
       context 'at ratio 1.5 (YELLOW: 1.0 < ratio <= 2.0)' do
@@ -95,6 +96,13 @@ describe Dude::StatusLine::RateLimit do
         it('is red') { expect(output).to include("\e[31m") }
       end
 
+      context 'at ratio 2.2 (RED: just over 2.0)' do
+        let(:used_pct) { 44 }
+        let(:elapsed_pct) { 20 }
+
+        it('is red') { expect(output).to eq("\e[31m🌞 ████░░░░░\e[0m") }
+      end
+
       context 'when no time has elapsed (ratio 0, GREEN)' do
         let(:used_pct) { 50 }
 
@@ -105,7 +113,7 @@ describe Dude::StatusLine::RateLimit do
         let(:used_pct) { 5 }
         let(:elapsed_pct) { 0.5 }
 
-        it('is green') { expect(output).to start_with("\e[32m") }
+        it('is green') { expect(output).to eq("\e[32m🌞 █░░░░░░░░\e[0m") }
       end
     end
 
