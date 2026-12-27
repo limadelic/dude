@@ -32,5 +32,5 @@ describe Dude::Helpers::Target::Targets do
 
   def call = described_class.new(words, registry).call
 
-  it('refuses the name') { expect(value { call }).to eq message }
+  it('refuses two dudes with one name') { expect(value { call }).to eq message }
 end
