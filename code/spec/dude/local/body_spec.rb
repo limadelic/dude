@@ -1,6 +1,7 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/body'
-require_relative '../../../lib/dude/helpers/cli'
+require_relative '../../../lib/dude/grammar/sentence'
+require_relative '../../examples/local_words'
 
 describe Dude::Local::Body do
   include RR::DSL
@@ -12,22 +13,15 @@ describe Dude::Local::Body do
 
   describe '.words' do
     let(:words) { described_class.words }
-    let(:commands) { Dude::Helpers::Cli.all_commands.keys }
 
     it 'takes a made up title as a command word' do
       expect(described_class.words(['Ideas'])).to include('ideas')
     end
 
-    it 'has riley, plans and locals from the template' do
-      expect(words).to include('riley', 'plans', 'locals')
-    end
+    it('has the local words') { expect(words).to match_array(LOCAL_WORDS) }
 
     it 'has no word that is a filter' do
       expect(words & Dude::Grammar::Sentence::FILTERS.keys).to eq([])
-    end
-
-    it 'has no word that is a Thor command' do
-      expect(words & commands).to eq([])
     end
   end
 

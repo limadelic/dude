@@ -1,5 +1,6 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
+require_relative '../examples/local_words'
 require_relative '../../lib/dude/commit/tcr'
 require_relative '../../lib/dude/launch/guide'
 require_relative '../../lib/dude/launch/yolo'
@@ -226,8 +227,12 @@ describe Dude::Helpers::Cli do
   end
 
   describe 'commands' do
+    let(:all_keys) { described_class.all_commands.keys }
+
     it('has no compact command') do
       expect(command_list).not_to include('compact')
     end
+
+    it('has no command word') { expect(LOCAL_WORDS & all_keys).to eq([]) }
   end
 end

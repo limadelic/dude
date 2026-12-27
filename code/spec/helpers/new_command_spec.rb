@@ -26,9 +26,6 @@ describe Dude::Helpers::NewCommand do
   let(:selection) { Object.new }
   let(:roster) { Object.new }
   let(:otter) { Dude::Helpers::Target::MoveTarget.new('otter', 'o1', 'fig') }
-  let(:taken) { "failed: otter ⑂ kit is there already\n" }
-  let(:made) { "made: otter ⑂ kit\n" }
-  let(:lark_made) { "made: lark ⑂ kit\n" }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
@@ -56,10 +53,6 @@ describe Dude::Helpers::NewCommand do
     mock(store).open!('fig') if dom
     mock(birth).new(name, dom, registry, color) { maker }
     mock(maker).call
-  end
-
-  def fork_row(parent)
-    { 'dom' => 'fig', 'parent' => parent, 'fork' => 'kit' }
   end
 
   def caller_in(dom)
@@ -327,7 +320,7 @@ describe Dude::Helpers::NewCommand do
     %w[new solo robin color dom fig],
     %w[new solo robin please]
   ].each do |sentence|
-    context "when the sentence is #{sentence.join(' ')}" do
+    context "when the sentence is #{sentence.inspect}" do
       let(:words) { sentence }
 
       it_behaves_like 'the usage'
@@ -368,9 +361,12 @@ describe Dude::Helpers::NewCommand do
       stub(forks).call { refused }
     end
 
-    it 'calls NewForks with the dudes and the suffix' do
-      mock(Dude::Helpers::NewForks).new([otter], 'kit', registry) { forks }
-      sut.call
+    context 'when the forks are made' do
+      before do
+        mock(Dude::Helpers::NewForks).new([otter], 'kit', registry) { forks }
+      end
+
+      it('calls NewForks with the dudes and the suffix') { sut.call }
     end
 
     context 'when the set and the forks print' do
@@ -390,12 +386,7 @@ describe Dude::Helpers::NewCommand do
     context 'when NewForks gives back a refused dude' do
       let(:refused) { [otter] }
 
-      it 'exits 1' do
-        expect { sut.call }
-          .to raise_error(
-            an_instance_of(SystemExit).and(having_attributes(status: 1))
-          )
-      end
+      it('exits 1') { expect(run_sut.status).to eq(1) }
     end
   end
 end

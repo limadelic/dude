@@ -11,6 +11,7 @@ describe Dude::Helpers::Views::DomsCommand do
   let(:list) { Object.new }
   let(:dudes) { Object.new }
   let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
+  let(:row) { "🔴 fig 3\n" }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
@@ -19,14 +20,15 @@ describe Dude::Helpers::Views::DomsCommand do
     stub(list).call { '🔴 fig 3' }
   end
 
+  def run_sut
+    sut.call
+  rescue SystemExit => error
+    error
+  end
+
   shared_examples 'the usage' do
-    it 'prints the usage to stderr and exits 1' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output(usage).to_stderr
-    end
+    it('prints the usage') { expect { run_sut }.to output(usage).to_stderr }
+    it('exits 1') { expect(run_sut.status).to eq(1) }
   end
 
   context 'when doms is the only word' do
@@ -45,13 +47,19 @@ describe Dude::Helpers::Views::DomsCommand do
     end
   end
 
+  context 'when a star word is a filter' do
+    let(:words) { %w[doms fig*] }
+
+    it('prints the doms') { expect { sut.call }.to output(row).to_stdout }
+  end
+
   context 'when a dom name is given' do
     let(:words) { %w[doms dom fig] }
 
-    it 'checks that the dom is known' do
-      mock(store).verify!('fig')
-      expect { sut.call }.to output("🔴 fig 3\n").to_stdout
-    end
+    before { mock(store).verify!('fig') }
+
+    it('checks that the dom is known') { sut.call }
+    it('prints the dom') { expect { sut.call }.to output(row).to_stdout }
   end
 
   context 'when a fork is the filter' do
