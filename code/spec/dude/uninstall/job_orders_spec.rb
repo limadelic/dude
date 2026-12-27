@@ -128,7 +128,7 @@ describe Dude::Uninstall::JobOrders do
       mock(Dude::Uninstall::Mover).move(order, target) { true }
     end
 
-    it('reads the order from the disk') { expect(notes).to eq [] }
+    it('checks the order via File, then moves it') { expect(notes).to eq [] }
   end
 
   context 'with the default Dir' do
