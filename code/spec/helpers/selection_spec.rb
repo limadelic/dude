@@ -31,7 +31,6 @@ describe Dude::Helpers::Selection do
 
   before do
     stub(registry).roster { roster_rows }
-    stub(registry).doms { { 'sun' => {} } }
     stub(registry).removed { [] }
     stub(registry).known { ['rec.one', 'sun.one'] }
     stub(registry).known_rows { roster_rows }
@@ -96,7 +95,11 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[forks dom rec] }
       let(:listing) { "🎳 rec\n  rec ⑂ new" }
 
-      it 'prints the dom and type rows' do
+      before do
+        mock(dude_list).call(nil, forks: true, dom: 'rec') { listing }
+      end
+
+      it 'prints the dom and type rows when the type comes first' do
         expect { sut.call }.to output("🎳 rec\n  rec ⑂ new\n").to_stdout
       end
     end
@@ -104,7 +107,11 @@ describe Dude::Helpers::Selection do
     context 'when the dom comes before the type' do
       let(:listing) { "🎳 rec\n  rec ⑂ new" }
 
-      it 'prints the dom and type rows' do
+      before do
+        mock(dude_list).call(nil, forks: true, dom: 'rec') { listing }
+      end
+
+      it 'prints the dom and type rows when the dom comes first' do
         expect { sut.call }.to output("🎳 rec\n  rec ⑂ new\n").to_stdout
       end
     end
@@ -134,11 +141,7 @@ describe Dude::Helpers::Selection do
       end
 
       it 'exits 1 naming the idol' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("no idol named gecko\n").to_stderr
+        expect_abort("no idol named gecko\n") { sut.call }
       end
     end
 
@@ -164,8 +167,7 @@ describe Dude::Helpers::Selection do
       end
 
       it 'aborts, a live name with the mark and no roster row is no fork' do
-        expect { sut.call }
-          .to raise_error(SystemExit, 'failed: no fork named moss')
+        must_refuse("failed: no fork named moss\n") { sut.call }
       end
     end
 
@@ -320,8 +322,17 @@ describe Dude::Helpers::Selection do
     context 'when the dom and type match no row' do
       let(:listing) { '' }
 
-      it 'prints nothing' do
+      it 'prints nothing when the dom and type match no row' do
         expect { sut.call }.to output('').to_stdout
+      end
+    end
+
+    context 'when the forks are listed and no row is left' do
+      let(:words) { %w[forks] }
+      let(:listing) { '' }
+
+      it 'prints an empty line when no row matches and no dom is given' do
+        expect { sut.call }.to output("\n").to_stdout
       end
     end
 
@@ -329,7 +340,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom rec @ nag] }
       let(:listing) { '' }
 
-      it 'prints nothing' do
+      it 'prints nothing when the dom and a dude match no row' do
         expect { sut.call }.to output('').to_stdout
       end
     end
@@ -337,15 +348,23 @@ describe Dude::Helpers::Selection do
     context 'when two different doms are given' do
       let(:words) { %w[dom rec dom sun] }
 
-      it 'prints nothing' do
+      it 'prints nothing when two different doms are given' do
         expect { sut.call }.to output('').to_stdout
+      end
+
+      context 'when the list has rows anyway' do
+        let(:listing) { 'rec.one' }
+
+        it 'still prints nothing for two different doms' do
+          expect { sut.call }.to output('').to_stdout
+        end
       end
     end
 
     context 'when two different doms and a dude are given' do
       let(:words) { %w[dom rec dom sun @ nag] }
 
-      it 'prints nothing' do
+      it 'prints nothing when two different doms and a dude are given' do
         expect { sut.call }.to output('').to_stdout
       end
     end
@@ -354,11 +373,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom nope] }
 
       it 'exits 1 naming the dom' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("unknown dom: nope\n").to_stderr
+        expect_abort("unknown dom: nope\n") { sut.call }
       end
     end
 
@@ -366,11 +381,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[forks dom nope] }
 
       it 'exits 1 naming the dom' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("unknown dom: nope\n").to_stderr
+        expect_abort("unknown dom: nope\n") { sut.call }
       end
     end
 
@@ -383,11 +394,48 @@ describe Dude::Helpers::Selection do
         stub(agents).rows('--all') do
           [{ 'name' => 'otter', 'sessionId' => 'x', 'state' => 'idle' }]
         end
+        stub(dude_list).blocks { [['plum', [['otter', 'x']]]] }
       end
 
       it 'keeps the live dude as a name' do
-        stub(dude_list).blocks { [['plum', [['otter', 'x']]]] }
         expect(sut.all_names).to eq(['otter'])
+      end
+    end
+
+    context 'when no dude is named' do
+      let(:words) { %w[forks] }
+      let(:listing) { 'oak ⑂ thorn' }
+
+      before { dont_allow(Dude::Dudes::Lists::Known).new }
+
+      it 'does not read the known names' do
+        expect { sut.call }.to output("oak ⑂ thorn\n").to_stdout
+      end
+    end
+
+    context 'when a removed dude that no row shows is named' do
+      let(:words) { %w[@ otter] }
+
+      before do
+        stub(registry).known { ['otter'] }
+        stub(registry).removed { ['otter'] }
+      end
+
+      it 'takes the hidden removed dude as a known name' do
+        expect { sut.call }.to output("0 dudes\n").to_stdout
+      end
+    end
+
+    context 'when a removed dude with no live row is in the list' do
+      let(:words) { %w[forks] }
+
+      before do
+        stub(registry).removed { ['otter'] }
+        stub(dude_list).blocks { [['plum', [['otter', 'x']]]] }
+      end
+
+      it 'leaves the hidden removed dude out of all names' do
+        expect(sut.all_names).to eq([])
       end
     end
 
@@ -396,10 +444,10 @@ describe Dude::Helpers::Selection do
 
       before do
         stub(registry).known_rows { { 'heron' => { 'type' => 'solo' } } }
+        dont_allow(Dude::Dudes::Lists::Exact).refuse
       end
 
       it 'takes the solo as a known name' do
-        dont_allow(Dude::Dudes::Lists::Exact).refuse
         expect { sut.call }.to output('').to_stdout
       end
     end
@@ -407,10 +455,12 @@ describe Dude::Helpers::Selection do
     context 'when the registry knows a dude that is not in its roster' do
       let(:words) { %w[@ otter] }
 
-      before { stub(registry).known { ['otter'] } }
+      before do
+        stub(registry).known { ['otter'] }
+        dont_allow(Dude::Dudes::Lists::Exact).refuse
+      end
 
       it 'takes the dude as a known name' do
-        dont_allow(Dude::Dudes::Lists::Exact).refuse
         expect { sut.call }.to output("0 dudes\n").to_stdout
       end
     end
@@ -420,16 +470,29 @@ describe Dude::Helpers::Selection do
 
       before do
         stub(parked).read { { 'otter' => { 'id' => 'a1', 'cwd' => '/x' } } }
+        dont_allow(Dude::Dudes::Lists::Exact).refuse
       end
 
       it 'takes the dude as a known name' do
-        dont_allow(Dude::Dudes::Lists::Exact).refuse
         expect { sut.call }.to output("0 dudes\n").to_stdout
       end
 
-      it 'gives the parked dude as a name of the set' do
-        stub(dude_list).blocks { [] }
-        expect(sut.all_names).to eq(['otter'])
+      context 'when the list has no row for the parked dude' do
+        before { stub(dude_list).blocks { [] } }
+
+        it 'gives the parked dude as a name of the set' do
+          expect(sut.all_names).to eq(['otter'])
+        end
+      end
+
+      context 'when another dude is named' do
+        let(:words) { %w[@ rec.one] }
+
+        before { stub(dude_list).blocks { [] } }
+
+        it 'does not give the parked dude nobody named' do
+          expect(sut.all_names).to eq([])
+        end
       end
 
       context 'when the parked dude is removed' do
@@ -438,14 +501,20 @@ describe Dude::Helpers::Selection do
           stub(registry).removed_rows { { 'otter' => { 'id' => 'o' } } }
         end
 
-        it 'names it as no dude, as for a name not known' do
-          stub(dude_list).blocks { [] }
-          must_refuse("failed: no dude named otter\n") { sut.all_names }
+        context 'when the list has no row for it' do
+          before { stub(dude_list).blocks { [] } }
+
+          it 'names it as no dude, as for a name not known' do
+            must_refuse("failed: no dude named otter\n") { sut.all_names }
+          end
         end
 
-        it 'leaves the removed dude out of all names' do
-          stub(dude_list).blocks { [['plum', [['otter', 'x']]]] }
-          expect { sut.all_names }.to raise_error(SystemExit)
+        context 'when the list has its row' do
+          before { stub(dude_list).blocks { [['plum', [['otter', 'x']]]] } }
+
+          it 'refuses the removed dude even when the list has its row' do
+            must_refuse("failed: no dude named otter\n") { sut.all_names }
+          end
         end
       end
     end
@@ -460,7 +529,6 @@ describe Dude::Helpers::Selection do
 
     context 'when dude_names is asked for' do
       let(:words) { %w[dom fig] }
-      let(:dude_list) { Object.new }
       let(:blocks) { [['🎳 rec', [['rec.one', 'a'], ['gull', 'b']]]] }
 
       before do
@@ -471,16 +539,26 @@ describe Dude::Helpers::Selection do
         expect(sut.dude_names).to eq(['rec.one'])
       end
 
-      it 'gives the names the list shows' do
-        mock(renderer)
-          .new(anything, anything, registry, struck: false) { dude_list }
-        expect(sut.all_names).to eq(['rec.one', 'gull'])
+      context 'when the names are asked with the list without struck rows' do
+        before do
+          mock(renderer)
+            .new(anything, anything, registry, struck: false) { dude_list }
+        end
+
+        it 'gives the names the list shows' do
+          expect(sut.all_names).to eq(['rec.one', 'gull'])
+        end
       end
 
-      it 'gives every row of the set when asked for every' do
-        mock(renderer)
-          .new(anything, anything, registry, struck: true) { dude_list }
-        expect(sut.dude_names(every: true)).to eq(['rec.one'])
+      context 'when every row is asked for' do
+        before do
+          mock(renderer)
+            .new(anything, anything, registry, struck: true) { dude_list }
+        end
+
+        it 'gives every row of the set when asked for every' do
+          expect(sut.dude_names(every: true)).to eq(['rec.one'])
+        end
       end
     end
 
@@ -492,9 +570,12 @@ describe Dude::Helpers::Selection do
       context 'when the set is forks' do
         let(:words) { %w[forks] }
 
-        it 'gives the gone forks too' do
+        before do
           mock(renderer)
             .new(anything, anything, registry, struck: true) { dude_list }
+        end
+
+        it 'gives the gone forks too' do
           expect(sut.all_names).to eq(['rec.one'])
         end
       end
@@ -502,9 +583,12 @@ describe Dude::Helpers::Selection do
       context 'when a dude is named' do
         let(:words) { %w[@ rec.one] }
 
-        it 'gives the gone row of the dude too' do
+        before do
           mock(renderer)
             .new(anything, anything, registry, struck: true) { dude_list }
+        end
+
+        it 'gives the gone row of the dude too' do
           expect(sut.all_names).to eq(['rec.one'])
         end
       end
@@ -517,11 +601,7 @@ describe Dude::Helpers::Selection do
         before { stub(store).verify!(verb) { abort "unknown dom: #{verb}" } }
 
         it 'reads the word as a dom name and exits 1' do
-          expect do
-            expect { sut.call }.to raise_error(SystemExit) do |error|
-              expect(error.status).to eq(1)
-            end
-          end.to output("unknown dom: #{verb}\n").to_stderr
+          expect_abort("unknown dom: #{verb}\n") { sut.call }
         end
       end
     end
@@ -592,11 +672,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[nags don nope] }
 
       it 'exits 1 naming the dom' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("unknown dom: nope\n").to_stderr
+        expect_abort("unknown dom: nope\n") { sut.call }
       end
     end
 
@@ -655,31 +731,13 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[ls -dom nope] }
 
       it 'exits 1 naming the dom' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("unknown dom: nope\n").to_stderr
+        expect_abort("unknown dom: nope\n") { sut.call }
       end
     end
   end
 
-  describe 'when no sources are given' do
-    let(:args) { [%w[ls nags], registry] }
-
-    before do
-      stub(Dude::Loops::NagList).new { nags }
-      stub(Dude::Loops::List).new { loops }
-      mock(dude_list).call(nil, forks: false, sets: [['rec.one']]) { 'rec.one' }
-    end
-
-    it 'reads the nags double for the nags filter' do
-      expect { sut.call }.to output("rec.one\n").to_stdout
-    end
-  end
-
   describe 'default sources' do
-    let(:sources) { Dude::Filters.sources }
+    let(:args) { [words, registry] }
 
     before do
       stub(Dude::Loops::NagList).new { nags }
@@ -763,12 +821,18 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[dom nope eli] }
 
       it 'exits 1 naming the dom' do
-        expect do
-          expect { sut.blocks }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("unknown dom: nope\n").to_stderr
+        expect_abort("unknown dom: nope\n") { sut.blocks }
       end
+    end
+  end
+
+  describe '#blocks with the forks' do
+    let(:words) { %w[forks] }
+
+    before { mock(dude_list).blocks(nil, forks: true) { [] } }
+
+    it 'asks the blocks for the forks' do
+      sut.blocks
     end
   end
 end
