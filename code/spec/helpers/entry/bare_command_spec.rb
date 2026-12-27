@@ -55,7 +55,7 @@ describe Dude::Helpers::Entry::BareCommand do
       mock(global).section?(%w[shortcuts]) { true }
     end
 
-    it('refuses global shortcuts') { expect(unset.refused?).to be true }
+    it('refuses with the default global') { expect(unset.refused?).to be true }
   end
 
   context 'when no global is given and global comes alone' do
@@ -85,13 +85,13 @@ describe Dude::Helpers::Entry::BareCommand do
   end
 
   context 'when local, cat or hooks takes its word' do
-    let(:texts) { ['local rules', 'cat riley', 'hooks on'] }
-
-    it('takes its word') { expect(texts.map { unknown(_1) }).to all(be false) }
+    ['local rules', 'cat riley', 'hooks on'].each do |text|
+      it("is not unknown: #{text}") { expect(unknown(text)).to be false }
+    end
   end
 
   context 'when the sentence is a command other than a message' do
-    it('sends it') { expect(refused('tcr', ['@ dew'], 'list')).to be false }
+    it('sends a list') { expect(refused('tcr', ['@ dew'], 'list')).to be false }
   end
 
   context 'when a gone word comes' do
@@ -115,7 +115,7 @@ describe Dude::Helpers::Entry::BareCommand do
   end
 
   context 'when a set is followed by a command word alone' do
-    it('refuses recap') { expect(refused('recap', ['loops'])).to be true }
+    it('refuses after a set') { expect(refused('recap', ['loops'])).to be true }
   end
 
   context 'when a command word is followed by one word it does not know' do
