@@ -1,4 +1,4 @@
-require 'open3'
+require_relative 'path/host'
 
 module Spec
   module OpenCheck
@@ -11,7 +11,7 @@ module Spec
 
     def self.paths(env, flags, names)
       probe = "command -v #{names.join(' ')}"
-      out, = Open3.capture2(env, 'zsh', *flags, probe)
+      out = Path::Host.shell(env, 'zsh', *flags, probe)
       out.lines(chomp: true)
     end
 

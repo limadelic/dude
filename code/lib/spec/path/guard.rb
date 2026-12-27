@@ -1,7 +1,5 @@
-require 'fileutils'
-require 'open3'
-require 'tmpdir'
 require_relative '../open_check'
+require_relative 'host'
 require_relative 'marks'
 require_relative 'scan'
 
@@ -33,25 +31,24 @@ module Spec
         end
 
         def zsh?
-          !resolve('zsh', ENV.fetch('PATH')).empty?
+          !Host.which('zsh', ENV.fetch('PATH')).empty?
         end
 
         def prepare
-          @dir = Dir.mktmpdir('false_bin')
-          @claude_dir = Dir.mktmpdir('false_claude')
+          @dir = Host.mktmpdir('false_bin')
+          @claude_dir = Host.mktmpdir('false_claude')
           NAMES.each { |name| write(name) }
-          home = Dir.mktmpdir('guard_home')
+          home = Host.mktmpdir('guard_home')
           @env = { 'HOME' => home, 'ZDOTDIR' => home }
         end
 
         def remove(paths)
-          paths.each { |path| FileUtils.rm_rf(path) }
+          paths.each { |path| Host.remove(path) }
         end
 
         def write(name)
           path = File.join(name == 'claude' ? claude_dir : dir, name)
-          File.write(path, FALSE)
-          File.chmod(0o755, path)
+          Host.script(path, FALSE)
         end
 
         def scan
@@ -64,13 +61,8 @@ module Spec
 
         def process_check(dirs, env = {})
           path = env.fetch('PATH', ENV.fetch('PATH'))
-          found = NAMES.to_h { |name| [name, resolve(name, path)] }
+          found = NAMES.to_h { |name| [name, Host.which(name, path)] }
           verify('process', found, dirs)
-        end
-
-        def resolve(name, path)
-          hits = path.split(':').map { |dir| File.join(dir, name) }
-          hits.find { |file| File.executable?(file) }.to_s
         end
 
         def check(dirs, env = {}, flags = %w[-ic], bin = nil)
@@ -99,15 +91,12 @@ module Spec
         end
 
         def rc_text(home)
-          %w[.zshenv .zshrc].map { |file| read(File.join(home, file)) }.join
-        end
-
-        def read(path)
-          File.exist?(path) ? File.read(path) : ''
+          files = %w[.zshenv .zshrc]
+          files.map { |file| Host.read(File.join(home, file)) }.join
         end
 
         def names_found(shell, env, marks)
-          out, = Open3.capture3(env, *shell, PROBE, 'guard', *NAMES)
+          out = Host.shell(env, *shell, PROBE, 'guard', *NAMES)
           paths = out.lines(chomp: true)
           NAMES.zip(paths).to_h { |name, path| [name, marks.mark(path.to_s)] }
         end
@@ -127,9 +116,8 @@ module Spec
 
         def fail_on(where, name, found, want)
           shown = found.empty? ? 'nothing' : found
-          goal = want.map { |path| path.empty? ? 'nothing' : path }
           abort "path guard: #{where} runs #{name} from #{shown}, " \
-                "not #{goal.join(' or ')}"
+                "not #{want.join(' or ')}"
         end
       end
     end
