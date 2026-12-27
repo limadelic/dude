@@ -157,6 +157,12 @@ describe Dude::Helpers::Entry::SentenceCommand do
       end
     end
 
+    context 'when a lone bar comes after a set' do
+      let(:words) { %w[loops bar] }
+
+      it('takes no name') { expect_abort("bar takes no name\n") { sut.call } }
+    end
+
     context 'when a subcommand of dudes comes after a name' do
       let(:words) { %w[@ dew dudes list] }
 

@@ -40,6 +40,8 @@ describe Dude::Texts::Document do
 
   it('finds a section') { expect(sut.found?(%w[riley])).to be true }
 
+  it('finds a part in any case') { expect(sut.found?(%w[RIL])).to be true }
+
   it('finds no missing section') { expect(sut.found?(%w[nope])).to be false }
 
   it('aborts') { run_with(%w[nope]).to raise_error(SystemExit, nope) }

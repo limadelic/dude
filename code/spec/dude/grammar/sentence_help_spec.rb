@@ -46,6 +46,8 @@ RSpec.describe Dude::Grammar::SentenceHelp do
              'on and off switch it'
   end
 
+  it('has no line for list') { expect(described_class.line('list')).to be_nil }
+
   it 'gives nothing when a word is unknown' do
     expect(described_class.text(%w[help ls gecko])).to be_nil
   end

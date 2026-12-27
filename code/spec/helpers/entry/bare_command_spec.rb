@@ -9,6 +9,9 @@ describe Dude::Helpers::Entry::BareCommand do
   let(:unset) do
     described_class.new(sentence(%w[global shortcuts], ['@ dew'], 'message'))
   end
+  let(:alone) do
+    described_class.new(sentence(%w[global], ['@ dew'], 'message'))
+  end
 
   def sentence(words, filters, command)
     double = Object.new
@@ -53,6 +56,12 @@ describe Dude::Helpers::Entry::BareCommand do
     end
 
     it('asks the global of the home') { expect(unset.refused?).to be true }
+  end
+
+  context 'when no global is given and global comes alone' do
+    before { mock(Dude::Texts::Global).new { global } }
+
+    it('builds the global of the home') { expect(alone.refused?).to be true }
   end
 
   context 'when a command word stands alone after a name' do
