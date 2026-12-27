@@ -292,6 +292,25 @@ describe Dude::Uninstall::DomLinks do
     end
   end
 
+  context 'with a fork whose parent row is gone' do
+    let(:fork) { 'ann⑂fast' }
+    let(:doms) do
+      row = { 'label' => "~/dom/#{fork}", 'path' => '/code', 'parent' => 'ann' }
+      { fork => row }
+    end
+    let(:plan) { sut(doms).plan }
+    let(:notes) { ["#{at('ann')} (points to a gone dude home)"] }
+
+    before do
+      folder_has('ann', fork)
+      entry('ann', '/h/ann')
+      entry(fork, 'ann')
+    end
+
+    it('names the parent link as gone') { expect(plan.notes).to eq notes }
+    it('leaves a fork with no parent row') { expect(plan.leaving).to eq [fork] }
+  end
+
   context 'with a link to a dude home' do
     let(:rows) { gone }
     let(:notes) { swept(sut(made, rows)) }
@@ -388,6 +407,21 @@ describe Dude::Uninstall::DomLinks do
     it('keeps the link') { sut.move(sut.plan) }
   end
 
+  context 'with a relative link in the dom' do
+    let(:gone) { { 'ann' => { 'home' => '/roster/folder/ann' } } }
+
+    before do
+      folder_has('bob')
+      entry('bob', 'ann')
+      absent('ann')
+      absent('ann  🐶')
+    end
+
+    let(:plan) { sut.plan }
+
+    it('reads it from the dom, not the folder') { expect(plan.notes).to eq [] }
+  end
+
   context 'with a link whose home is missing' do
     let(:rows) { { 'ann' => { 'home' => '/nowhere-else' } } }
 
@@ -425,5 +459,13 @@ describe Dude::Uninstall::DomLinks do
 
     it('names nothing') { expect(plan.notes).to eq [] }
     it('moves nothing') { expect(plan.moves).to eq [] }
+  end
+
+  context 'with no disk given' do
+    let(:bare) { described_class.new(dom, folder, {}, {}, []) }
+
+    before { stub.instance_of(Dude::Uninstall::DomDisk).dir?(dom) { false } }
+
+    it('reads the dom folder from DomDisk') { expect(bare.plan.notes).to eq [] }
   end
 end
