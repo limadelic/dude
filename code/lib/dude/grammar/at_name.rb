@@ -16,7 +16,7 @@ module Dude
       end
 
       def special
-        return %w[usage] if mv_to_nothing?
+        return %w[usage] if bare_mv?
         return new_args if @args.first == 'new'
         return mv_args if @args.first == 'mv' && @args.size == 2
       end
@@ -55,7 +55,7 @@ module Dude
 
       private
 
-      def mv_to_nothing?
+      def bare_mv?
         @words.size > 2 && @words.last == 'mv' && at_first?(@words.first)
       end
 
