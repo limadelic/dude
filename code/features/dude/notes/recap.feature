@@ -96,6 +96,22 @@ Feature: Local after a compaction
       - ship it
       """
 
+  @roster:roostpast @hook:precompactwords
+  Scenario: Before a compaction only the words since the last one go in the local
+    * > dude recap
+      """
+      The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
+      """
+    * > cat ~/dune/.claude/dudes/sage/CLAUDE.local.md
+      """
+      ## Rules
+      - tone: plain words
+
+      ## New
+
+      - ship it
+      """
+
   Scenario: Recap guard prints nothing
     * > dude recap guard
 

@@ -6,16 +6,15 @@ module Dude
     module Recap
       class Marker
         KEY = 'merged'
-        DEFAULT = '2026-12-19T19:16:12.262Z'
 
         def initialize(cache)
           @cache = cache
         end
 
         def time
-          Time.parse(data.fetch(KEY, DEFAULT))
-        rescue ArgumentError, TypeError
-          Time.parse(DEFAULT)
+          Time.parse(data.fetch(KEY))
+        rescue KeyError, ArgumentError, TypeError
+          nil
         end
 
         def write(time)
