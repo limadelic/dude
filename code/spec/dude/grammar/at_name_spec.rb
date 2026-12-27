@@ -28,4 +28,19 @@ describe Dude::Grammar::AtName do
     expect(described_class.new(%w[mv @dune.sage], %w[yolo]).special)
       .to eq(%w[mv dune.sage])
   end
+
+  def run(args) = described_class.new(args, %w[yolo])
+
+  {
+    'bare mv after a name' => [[:special], %w[@dune.sage off mv], %w[usage]],
+    'name then mv' => [[:special], %w[@dune.sage mv], nil],
+    'mv with no name first' => [[:special], %w[off dune.sage mv], nil],
+    'mv, name, new' => [[:special], %w[mv @dune.sage new], nil],
+    'name first' => [[:head], %w[@dune.sage off], %w[@ dune.sage off]],
+    'lone @ kept' => [[:head], %w[yolo @], %w[yolo @]],
+    'dashed name' => [[:head], %w[yolo @dune-sage], %w[usage]],
+    'plain word name' => [[:name_of, 'dune-sage'], %w[yolo], 'dune-sage']
+  }.each do |name, (meth, args, wanted)|
+    it(name) { expect(run(args).public_send(*meth)).to eq(wanted) }
+  end
 end
