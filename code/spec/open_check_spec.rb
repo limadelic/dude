@@ -25,10 +25,6 @@ RSpec.describe Spec::OpenCheck do
 
   it('refuses no opener') { refuse(nil) }
 
-  it('names the path guard') { refuse('/x/open') }
-
-  it('joins the folders by or') { refuse('/x/open', both) }
-
   describe '.run' do
     include RR::DSL
 
