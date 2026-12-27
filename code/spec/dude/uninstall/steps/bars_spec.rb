@@ -145,6 +145,29 @@ describe Dude::Uninstall::Steps::Bars do
       it('stays for it') { expect(result).to eq [] }
     end
 
+    context 'with a bar file that cannot be read' do
+      let(:names) { ['a-1.json'] }
+      let(:now) { raise Errno::EACCES }
+
+      it('stays for it') { expect(result).to eq [] }
+    end
+
+    context 'when git fails in a repo that marks the folder' do
+      let(:repo) { false }
+      let(:ok) { false }
+
+      before { stub(files).exist?(Pathname.new('/h/dude/bars/.git')) { true } }
+
+      it('stays for everything') { expect(result).to eq [] }
+    end
+
+    context 'with a hash of other keys under a bar name' do
+      let(:names) { ['a-1.json'] }
+      let(:texts) { { '/h/dude/bars/a-1.json' => '{"mine":1}' } }
+
+      it('stays for it') { expect(result).to eq [] }
+    end
+
     context 'with a file that git tracks' do
       let(:answer) { ["a-1.json\n", '', status] }
 
@@ -226,15 +249,16 @@ describe Dude::Uninstall::Steps::Bars do
       it('stays for everything') { expect(result).to eq [] }
     end
 
-    context 'with a Mover that moves to the folder' do
+    context 'with the default mover' do
       let(:sut) { described_class.new('/h', '/f', files, dirs, shell) }
 
       before do
-        stub(FileUtils).mkdir_p
-        mock(FileUtils).mv('/h/dude/bars/a-1.json', '/f/dude/bars/a-1.json')
+        mock(Dude::Uninstall::Mover).move(
+          '/h/dude/bars/a-1.json', '/f/dude/bars/a-1.json'
+        ) { true }
       end
 
-      it('moves the bar file') { expect(sut.run).to eq [] }
+      it('moves the bar file by the real Mover') { expect(sut.run).to eq [] }
     end
   end
 end
