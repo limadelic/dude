@@ -156,7 +156,7 @@ describe Dude::Uninstall::Steps::Bars do
       let(:repo) { false }
       let(:ok) { false }
 
-      before { stub(files).exist?(Pathname.new('/h/dude/bars/.git')) { true } }
+      before { stub(files).exist?(anything) { _1.to_s.end_with?('/.git') } }
 
       it('stays for everything') { expect(result).to eq [] }
     end
