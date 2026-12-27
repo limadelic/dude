@@ -22,11 +22,11 @@ describe Dude::StatusLine::Spend::Http do
     let(:net) { Object.new }
     let(:session) { Object.new }
     let(:sent) do
-      satisfy { |it| it.path == '/api/oauth/usage' && it['X-Token'] == 'abc' }
+      satisfy { |it| it.path == uri.path && it['X-Token'] == 'abc' }
     end
 
     before do
-      stub(net).new('api.anthropic.com', 443) { session }
+      stub(net).new(uri.host, 443) { session }
       stub(session).use_ssl = true
       stub(session).request(sent) { reply }
     end
@@ -38,7 +38,7 @@ describe Dude::StatusLine::Spend::Http do
     let(:request) { sut.request(uri, headers) }
 
     it('is a get') { expect(request).to be_a Net::HTTP::Get }
-    it('asks for the path') { expect(request.path).to eq '/api/oauth/usage' }
+    it('asks for the path') { expect(request.path).to eq uri.path }
     it('carries the headers') { expect(request['X-Token']).to eq 'abc' }
   end
 
@@ -46,7 +46,7 @@ describe Dude::StatusLine::Spend::Http do
     let(:session) { sut.session(uri) }
 
     it('uses ssl') { expect(session.use_ssl?).to be true }
-    it('uses the host') { expect(session.address).to eq 'api.anthropic.com' }
+    it('uses the host') { expect(session.address).to eq uri.host }
     it('uses port 443') { expect(session.port).to eq 443 }
   end
 
@@ -58,7 +58,7 @@ describe Dude::StatusLine::Spend::Http do
     context 'when the reply is a refusal' do
       let(:status) { '401 Unauthorized' }
 
-      it('is empty') { expect(sut.text(reply)).to be_nil }
+      it('is nil') { expect(sut.text(reply)).to be_nil }
     end
   end
 end
