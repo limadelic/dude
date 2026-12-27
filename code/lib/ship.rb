@@ -93,10 +93,10 @@ class Ship
       'gem metadata', "gem specification duder -v #{version} metadata"
     )
     abort "#{@host} has another build" unless spec.include?(@commit)
-    prove_version
+    prove_shown
   end
 
-  def prove_version
+  def prove_shown
     output = there('dude version', 'dude version')
     lines = output.lines.map(&:strip).reject { |line| line.include?(NOISE) }
     return if lines.include?(version)
