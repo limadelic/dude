@@ -1,11 +1,7 @@
 require_relative '../../grammar/sentence'
-require_relative '../../eli'
-require_relative '../../local/block'
-require_relative '../../local/resolver'
-require_relative '../../local/session'
-require_relative '../../dudes/checks/eli_argv'
 require_relative '../../dudes/checks/eli_check'
 require_relative 'eli_native'
+require_relative 'eli_local'
 require_relative '../selection'
 require_relative '../usage'
 
@@ -46,22 +42,7 @@ module Dude
         end
 
         def local
-          session = Dude::Local::Session.current.name
-          name = session || 'dude'
-          path = Dude::Local::Resolver.path_of(name)
-          abort missing(name, path, session) unless path && File.exist?(path)
-          exit Dude::Eli.local(eli_argv(name, path))
-        end
-
-        def missing(name, path, session)
-          return "no local at #{Dude::Homes.tilde(path)}" if path
-          return Dude::Local::Block.missing(name) if session
-
-          "no dude named #{name}"
-        end
-
-        def eli_argv(name, path)
-          Dude::Dudes::Checks::EliArgv.new(@registry.roster).call(name, path)
+          exit EliLocal.new(@registry).call
         end
       end
     end
