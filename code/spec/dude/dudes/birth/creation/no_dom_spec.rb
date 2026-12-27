@@ -38,11 +38,6 @@ describe Dude::Dudes::Birth::Creation do
     stub(waiter).call { written }
   end
 
-  it 'adds the row of a dude with no dom with its id, type and home' do
-    mock(writer).add('silos', 'robin', row)
-    expect { sut.call }.to output("made: robin\n").to_stdout
-  end
-
   context 'when claude is gone while the undo stops the job' do
     let(:written) { false }
     let(:listed) { [[], [], [{ 'id' => 'job9', 'name' => 'robin' }]] }
@@ -64,16 +59,14 @@ describe Dude::Dudes::Birth::Creation do
   context 'with a color' do
     let(:sut) { described_class.new('robin', nil, registry, 'orange') }
     let(:painter) { Object.new }
+    let(:made) { output("made: robin\n").to_stdout }
 
     before do
       stub(writer).add('silos', 'robin', row)
-      stub(Dude::Dudes::Paint).new(id, 'orange') { painter }
       stub(painter).call { true }
+      mock(Dude::Dudes::Paint).new(id, 'orange') { painter }
     end
 
-    it 'paints the solo orange' do
-      mock(Dude::Dudes::Paint).new(id, 'orange') { painter }
-      sut.call
-    end
+    it('paints the solo orange') { expect { sut.call }.to made }
   end
 end

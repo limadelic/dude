@@ -17,6 +17,7 @@ describe Dude::Dudes::Birth::Creation do
   let(:dom_name) { 'fig' }
   let(:folder) { '/fixture/dom/fig' }
   let(:path) { "#{folder}/.claude/silos/robin" }
+  let(:walter) { '/plum/.claude/dudes/walter' }
   let(:id) { '1f23195b-1111-4222-8333-444455556666' }
   let(:registry) { Object.new }
   let(:removed) { [] }
@@ -41,19 +42,24 @@ describe Dude::Dudes::Birth::Creation do
     stub(kit).choice(dom, folder) { choice }
     stub(choice).twin('robin') { twin }
     stub(home).path { path }
-    stub(kit).drop(anything)
-    stub(home).discard
-    stub(jobs).drop
   end
 
   def opens
-    mock.proxy(Dude::Dudes::Hush).run
+    mock(Dude::Dudes::Hush).run { |&block| block.call }
+    fetches
+  end
+
+  def fetches
     mock(kit).jobs('robin') { jobs }
     mock(kit).home(folder, dom_name, 'robin') { home }
   end
 
   def begins
     opens
+    reserves
+  end
+
+  def reserves
     mock(jobs).note.ordered
     mock(home).make.ordered
     mock(kit).add('robin', row.merge('id' => nil)).ordered
@@ -61,6 +67,10 @@ describe Dude::Dudes::Birth::Creation do
 
   def starts
     begins
+    launches
+  end
+
+  def launches
     mock(kit).start('robin', folder, path) { id }.ordered
     mock(kit).add('robin', row).ordered
     waits
@@ -175,11 +185,17 @@ describe Dude::Dudes::Birth::Creation do
 
     context 'when the hush itself is stopped' do
       before do
-        stub(Dude::Dudes::Hush).run { raise Interrupt }
+        mock(Dude::Dudes::Hush).run { |&block| block.call; raise Interrupt }
         dont_allow(Dude::Dudes::Hush).quiet
+        fetches
+        reserves
+        launches
+        places
       end
 
-      it('lets the stop out') { expect { sut.call }.to raise_error(Interrupt) }
+      let(:stopped) { raise_error(Interrupt).and(made) }
+
+      it('lets the stop out') { expect { sut.call }.to stopped }
     end
 
     context 'when the step raises an error that is not of claude' do
@@ -313,7 +329,8 @@ describe Dude::Dudes::Birth::Creation do
       let(:row) { { 'id' => id, 'type' => 'solo', 'home' => path } }
 
       before do
-        stub(Dir).pwd { '/plum/.claude/dudes/walter' }
+        stub(Dir).pwd { walter }
+        mock(Dude::Homes).start(walter) { '/plum' }.any_times
         starts
         dont_allow(kit).place
       end
@@ -395,21 +412,20 @@ end
 describe Dude::Dudes::Birth::Creation, 'when call asks for the choice' do
   include RR::DSL
 
-  let(:sut) { described_class.new('robin', dom, registry, nil) }
+  let(:sut) { described_class.new('robin', dom, registry, nil, kit) }
   let(:registry) { Object.new }
   let(:folder) { '/fixture/dom/fig' }
   let(:dom) { { 'name' => 'fig', 'path' => folder } }
+  let(:kit) { Object.new }
   let(:choice) { Object.new }
-  let(:agents) { Object.new }
-  let(:rows) { [{ 'name' => 'robin' }] }
+  let(:failed) { output("failed: robin is there already\n").to_stdout }
+  let(:quits) { raise_error(SystemExit).and(failed) }
 
   before do
-    stub(Dude::Loops::Agents).new { agents }
-    stub(agents).rows('--all') { rows }
-    mock(Dude::Dudes::Choice).new(registry, rows, dom, folder) { choice }.once
+    mock(kit).choice(dom, folder) { choice }.once
     stub(choice).twin('robin') { nil }
     stub(choice).taken?('robin') { true }
   end
 
-  it('makes one choice') { expect { sut.call }.to raise_error(SystemExit) }
+  it('makes one choice') { expect { sut.call }.to quits }
 end
