@@ -26,8 +26,7 @@ describe Dude::StatusLine::Bands::SunBand do
     stub(registry).roster { roster }
     stub(registry).dude_id { |name| roster.dig(name, 'id') }
     stub(cache).session_ids { costs.keys }
-    stub(cache).cost('5h', anything) { |_, id| costs[id] }
-    stub(cache).cost('7d', anything) { 0 }
+    stub(cache).cost('5h', anything) { |_, id| costs.fetch(id, 0) }
   end
 
   it('is yellow at two times the average') { expect(sut.call).to eq(:yellow) }

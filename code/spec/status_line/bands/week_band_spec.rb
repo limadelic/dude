@@ -26,8 +26,7 @@ describe Dude::StatusLine::Bands::WeekBand do
     stub(registry).roster { roster }
     stub(registry).dude_id { |name| roster.dig(name, 'id') }
     stub(cache).session_ids { costs.keys }
-    stub(cache).cost('7d', anything) { |_, id| costs[id] }
-    stub(cache).cost('5h', anything) { 0 }
+    stub(cache).cost('7d', anything) { |_, id| costs.fetch(id, 0) }
   end
 
   it('is yellow at two times the average') { expect(sut.call).to eq(:yellow) }
@@ -47,5 +46,15 @@ describe Dude::StatusLine::Bands::WeekBand do
     let(:costs) { { 'walter-id' => 10 } }
 
     it('has no color') { expect(sut.call).to be_nil }
+  end
+
+  context 'when the cache is warm' do
+    let(:usage) { Object.new }
+
+    before do
+      mock(Dude::Transcript::DudeUsage).new(cache, anything, '7d') { usage }
+    end
+
+    it('reads the week window') { sut.list_data }
   end
 end

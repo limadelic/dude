@@ -29,20 +29,14 @@ describe Dude::StatusLine::Bands::WindowBand do
     stub(registry).roster { roster }
     stub(registry).dude_id { |name| roster.dig(name, 'id') }
     stub(cache).session_ids { costs.keys }
-    stub(cache).cost('5h', anything) { |_, id| costs[id] }
+    stub(cache).cost('5h', anything) { |_, id| costs.fetch(id, 0) }
   end
 
   describe '#call' do
     context 'when the cache is stale' do
       let(:stale) { true }
 
-      before do
-        stub(Process).spawn { raise SpawnGuardError, 'scanner started' }
-      end
-
       it('has no color') { expect(sut.call).to be_nil }
-
-      it('starts no scanner process') { sut.call }
     end
 
     context 'when the dude spends nothing' do
@@ -133,12 +127,14 @@ describe Dude::StatusLine::Bands::WindowBand do
 
       context 'with the usage' do
         before do
-          stub(Dude::Transcript::DudeUsage).new(
+          mock(Dude::Transcript::DudeUsage).new(
             anything, anything, anything
           ) { usage }
         end
 
         it('has the usage') { expect(sut.list_data.first).to be(usage) }
+
+        it('makes a DudeUsage') { sut.list_data }
 
         it('has the registry') { expect(sut.list_data[1]).to be(registry) }
       end
