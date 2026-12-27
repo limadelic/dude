@@ -40,7 +40,6 @@ describe Dude::Dudes::Birth::Creation do
     stub(registry).removed { removed }
     stub(kit).choice(dom, folder) { choice }
     stub(choice).twin('robin') { twin }
-    stub(choice).taken?('robin') { taken }
     stub(home).path { path }
     stub(kit).drop(anything)
     stub(home).discard
@@ -96,6 +95,8 @@ describe Dude::Dudes::Birth::Creation do
   end
 
   describe '#call' do
+    before { stub(choice).taken?('robin') { taken } }
+
     context 'when all goes well' do
       before do
         starts
@@ -335,7 +336,10 @@ describe Dude::Dudes::Birth::Creation do
   describe '#taken?' do
     let(:taken) { Object.new }
 
-    before { mock(kit).choice(dom, folder) { choice }.once }
+    before do
+      mock(kit).choice(dom, folder) { choice }.once
+      mock(choice).taken?('robin') { taken }
+    end
 
     it('hands on the answer') { expect(sut.taken?).to be(taken) }
   end
