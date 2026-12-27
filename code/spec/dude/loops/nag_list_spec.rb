@@ -28,7 +28,7 @@ describe Dude::Loops::NagList do
     stub(File).read { |file| files.fetch(file) { raise Errno::ENOENT } }
     stub(Time).now { now }
     stub(Dude::Loops::Agents).new { agents }
-    stub(agents).rows('--all') { all_rows }
+    mock(agents).rows('--all') { all_rows }.at_most(1)
     job(dir: 'a1b2c3d4', name: 'sonos')
   end
 
