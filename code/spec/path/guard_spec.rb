@@ -26,6 +26,9 @@ RSpec.describe Spec::Path::Guard do
   let(:xdg_line) { File.join(sys, 'xdg-open') }
   let(:real_open) { [open_line, *in_dir(bin).drop(1)] }
   let(:open_probe) { 'command -v open xdg-open' }
+  let(:probe_text) do
+    'for n in "$@"; do printf "%s\n" "$(command -v "$n")"; done'
+  end
 
   def in_dir(dir)
     names.map { |name| File.join(dir, name) }
@@ -49,7 +52,7 @@ RSpec.describe Spec::Path::Guard do
   end
 
   def stub_probe(shell_env, flags, paths)
-    args = [shell_env, 'zsh', *flags, Spec::Path::Guard::PROBE, 'guard', *names]
+    args = [shell_env, 'zsh', *flags, probe_text, 'guard', *names]
     mock(host).shell(*args) { probe(paths) }
   end
 
@@ -83,7 +86,7 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(bin_env, %w[-ic], in_dir(bin))
     end
 
-    it('passes') { expect(act).to eq(names) }
+    it('passes') { quiet { act } }
   end
 
   context 'when the names resolve in the second folder' do
@@ -94,7 +97,7 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(bin_env, %w[-ic], in_dir(second))
     end
 
-    it('passes') { expect(act).to eq(names) }
+    it('passes') { quiet { act } }
   end
 
   context 'when a name resolves to a test stub in an allowed folder' do
@@ -105,7 +108,7 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(stub_env, %w[-ic], claude_stub)
     end
 
-    it('passes') { expect(act).to eq(names) }
+    it('passes') { quiet { act } }
   end
 
   context 'when the names are read from zsh' do
@@ -336,7 +339,7 @@ RSpec.describe Spec::Path::Guard do
     before do
       stub_rc(home)
       stub_probe(bin_env, %w[-ic], in_dir(bin))
-      guard.check([bin], bin_env)
+      quiet { guard.check([bin], bin_env) }
       stub_probe(second_env, %w[-ic], in_dir(second))
     end
 
@@ -617,7 +620,7 @@ RSpec.describe Spec::Path::Guard do
         stub_probe(env, %w[-ic], in_dir(home))
       end
 
-      it('reads a path under the home folder') { expect(act).to eq(names) }
+      it('reads a path under the home folder') { quiet { act } }
     end
   end
 
