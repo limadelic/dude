@@ -1,174 +1,167 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/status_line/brain/tokens/log'
-require 'tmpdir'
+require 'stringio'
 
 describe Dude::StatusLine::Brain::Tokens::Log do
-  let(:path) { File.join(Dir.mktmpdir('log'), 'session.jsonl') }
-  let(:sut) { described_class.new(path) }
+  include RR::DSL
+
+  let(:path) { '/h/session.jsonl' }
+  let(:files) { Object.new }
+  let(:text) { +'' }
+  let(:sut) { described_class.new(path, files:) }
+  let(:state) { sut.advance({}) }
+  let(:none) { described_class.new(nil) }
+  let(:kept) { { 'offset' => 5 } }
+  let(:compact) { line(type: 'system', subtype: 'compact_boundary') }
+  let(:filler) { line(type: 'user') * 100_000 }
+  let(:whole) { usage(100).bytesize }
+  let(:counts) do
+    {
+      input_tokens: 5,
+      cache_read_input_tokens: 60,
+      cache_creation_input_tokens: 2
+    }
+  end
+  let(:sums) { line(message: { usage: counts }) }
+  let(:next_state) do
+    { 'path' => path, 'offset' => text.bytesize, 'tokens' => 40, 'mark' => 0 }
+  end
+  let(:stale) { { 'offset' => 9_999, 'tokens' => 7 } }
+  let(:other) { { 'path' => '/other.jsonl', 'offset' => 0, 'tokens' => 999 } }
+  let(:broken) { { 'path' => path, 'offset' => 0, 'tokens' => 'abc' } }
+
+  def line(hash) = "#{JSON.generate(hash)}\n"
 
   def usage(tokens, side: false)
-    line = { isSidechain: side, message: { usage: { input_tokens: tokens } } }
-    "#{JSON.generate(line)}\n"
+    line(isSidechain: side, message: { usage: { input_tokens: tokens } })
   end
 
-  def compact = "#{JSON.generate(
-    type: 'system',
-    subtype: 'compact_boundary'
-  )}\n"
+  def tokens_of(from = {}) = sut.advance(from)['tokens']
 
-  def write_log(*lines) = File.write(path, lines.join)
-
-  def append_log(*lines) = File.write(path, lines.join, mode: 'a')
-
-  def tokens_of(state = {}) = sut.advance(state)['tokens']
+  before do
+    stub(files).file?(path) { true }
+    stub(files).size(path) { text.bytesize }
+    stub(files).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
+    stub(File).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
+  end
 
   context 'without a log' do
-    it 'keeps the state' do
-      state = { 'offset' => 5 }
-      expect(described_class.new(nil).advance(state)).to eq(state)
-    end
+    it('keeps the state') { expect(none.advance(kept)).to eq(kept) }
   end
 
   context 'with requests in the log' do
-    before { write_log(usage(100), usage(200)) }
+    before { text << usage(100) << usage(200) }
 
-    it 'takes the tokens of the first request' do
-      expect(tokens_of).to eq(100)
-    end
+    it('takes the tokens of the first request') { expect(tokens_of).to eq(100) }
 
-    it 'reads up to the end of the log' do
-      expect(sut.advance({})['offset']).to eq(File.size(path))
-    end
+    it('reads to the end') { expect(state['offset']).to eq(text.bytesize) }
 
-    it 'sums input, cache read and cache creation tokens' do
-      line = {
-        message: {
-          usage: {
-            input_tokens: 5, cache_read_input_tokens: 60,
-            cache_creation_input_tokens: 2
-          }
-        }
-      }
-      write_log("#{JSON.generate(line)}\n")
+    context 'with input, cache read and cache creation tokens' do
+      before { text.replace(sums) }
 
-      expect(tokens_of).to eq(67)
+      it('sums the three token counts') { expect(tokens_of).to eq(67) }
     end
   end
 
   context 'with a sidechain request first' do
-    before { write_log(usage(900, side: true), usage(200)) }
+    before { text << usage(900, side: true) << usage(200) }
 
-    it 'takes the first request of the main chain' do
-      expect(tokens_of).to eq(200)
-    end
+    it('takes the main chain request') { expect(tokens_of).to eq(200) }
   end
 
   context 'with a compact in the log' do
-    before { write_log(usage(100), compact, usage(20), usage(30)) }
+    before { text << usage(100) << compact << usage(20) << usage(30) }
 
-    it 'takes the first request after the last compact' do
-      expect(tokens_of).to eq(20)
-    end
+    it('takes the request after a compact') { expect(tokens_of).to eq(20) }
   end
 
   context 'with a compact and no request after it' do
-    before { write_log(usage(100), compact) }
+    before { text << usage(100) << compact }
 
-    it 'has no tokens' do
-      expect(tokens_of).to be_nil
-    end
+    it('has no tokens') { expect(tokens_of).to be_nil }
   end
 
   context 'with a compact far back in a big log' do
-    before do
-      filler = "#{JSON.generate(type: 'user')}\n" * 100_000
-      write_log(compact, filler, usage(77))
-    end
+    before { text << compact << filler << usage(77) }
 
-    it 'finds the compact across the chunks and takes its first request' do
-      expect(tokens_of).to eq(77)
-    end
+    it('finds the compact across the chunks') { expect(tokens_of).to eq(77) }
   end
 
   context 'with an incomplete last line' do
-    before { write_log(usage(100), usage(200).chomp) }
+    before { text << usage(100) << usage(200).chomp }
 
-    it 'reads only the complete lines' do
-      partial = usage(200).chomp.bytesize
-      expect(sut.advance({})['offset']).to eq(File.size(path) - partial)
-    end
+    it('stops at the whole line') { expect(state['offset']).to eq(whole) }
 
-    it 'reads the line when it is complete' do
-      state = sut.advance({})
-      append_log("\n")
-      expect(sut.advance(state)['tokens']).to eq(100)
+    context 'when the line is completed' do
+      before do
+        state
+        text << "\n"
+      end
+
+      it('reads the line') { expect(sut.advance(state)['tokens']).to eq(100) }
     end
   end
 
   context 'with a second tick' do
-    before { write_log(compact, usage(40)) }
-
-    it 'reads only the bytes after the offset' do
-      state = sut.advance({})
-      append_log(usage(999))
-      expect(sut.advance(state)).to eq(
-        'path' => path, 'offset' => File.size(path), 'tokens' => 40, 'mark' => 0
-      )
+    before do
+      text << compact << usage(40)
+      state
     end
 
-    it 'keeps the saved tokens when a line before the offset changes' do
-      state = sut.advance({})
-      write_log(compact, usage(20))
+    context 'when bytes are appended' do
+      before { text << usage(999) }
 
-      expect(sut.advance(state)['tokens']).to eq(40)
+      it('reads the new bytes') { expect(sut.advance(state)).to eq(next_state) }
     end
 
-    it 'takes a new compact from the new bytes' do
-      state = sut.advance({})
-      append_log(compact, usage(15))
-      expect(sut.advance(state)['tokens']).to eq(15)
+    context 'when a line before the offset changes' do
+      before { text.replace(compact + usage(20)) }
+
+      it('keeps the tokens') { expect(tokens_of(state)).to eq(40) }
+    end
+
+    context 'when a compact is appended' do
+      before { text << compact << usage(15) }
+
+      it('takes a new compact') { expect(tokens_of(state)).to eq(15) }
     end
   end
 
   context 'with a log that became shorter' do
-    before { write_log(usage(50)) }
+    before { text << usage(50) }
 
-    it 'scans the log again' do
-      expect(sut.advance('offset' => 9_999, 'tokens' => 7)['tokens']).to eq(50)
-    end
+    it('scans the log again') { expect(tokens_of(stale)).to eq(50) }
   end
 
   context 'with no request in the log' do
-    before { write_log("{\"type\":\"user\"}\n") }
+    before { text << line(type: 'user') }
 
-    it 'has no tokens' do
-      expect(tokens_of).to be_nil
-    end
+    it('has no tokens') { expect(tokens_of).to be_nil }
   end
 
   context 'with a zero token line' do
-    before { write_log(usage(0), usage(200)) }
+    before { text << usage(0) << usage(200) }
 
-    it 'skips the line with no tokens' do
-      expect(tokens_of).to eq(200)
-    end
+    it('skips the line with no tokens') { expect(tokens_of).to eq(200) }
   end
 
   context 'with a state of another file' do
-    before { write_log(usage(100)) }
+    before { text << usage(100) }
 
-    it 'scans the log again' do
-      state = { 'path' => '/other.jsonl', 'offset' => 0, 'tokens' => 999 }
-      expect(sut.advance(state)['tokens']).to eq(100)
-    end
+    it('scans the log again') { expect(tokens_of(other)).to eq(100) }
   end
 
   context 'with a broken token count in the state' do
-    before { write_log(usage(100)) }
+    before { text << usage(100) }
 
-    it 'scans the log again' do
-      state = { 'path' => path, 'offset' => 0, 'tokens' => 'abc' }
-      expect(sut.advance(state)['tokens']).to eq(100)
-    end
+    it('scans the log again') { expect(tokens_of(broken)).to eq(100) }
+  end
+
+  context 'with the default files' do
+    let(:sut) { described_class.new(path) }
+
+    before { mock(File).file?(path) { false } }
+
+    it('asks the real file') { expect(sut.advance({})).to eq({}) }
   end
 end
