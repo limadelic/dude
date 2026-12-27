@@ -18,7 +18,7 @@ describe Dude::Grammar::SwitchName do
 
   before do
     stub(Dude::Dudes::Lists::Known).new(registry) { known }
-    stub(known).pool { roster.keys + removed.keys }
+    stub(known).pool { roster.keys }
     stub(registry).roster { roster }
     stub(registry).removed { removed.keys }
     stub(registry).removed_rows { removed }
@@ -102,7 +102,8 @@ describe Dude::Grammar::SwitchName do
       'finds it among the removed dudes' =>
         [%w[egret -rm], %w[@ wren.egret -rm]],
       'does not find a kept dude' =>
-        [%w[kiwi -rm], 'failed: no dude named kiwi']
+        [%w[kiwi -rm], 'failed: no dude named kiwi'],
+      'names a removed dude with a word' => [%w[egret on], %w[@ wren.egret on]]
     }.each do |name, (args, expected)|
       it(name) { expect(rewrite(args)).to eq(expected) }
     end
