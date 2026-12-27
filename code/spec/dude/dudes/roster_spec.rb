@@ -11,139 +11,151 @@ describe Dude::Dudes::Roster do
   let(:oak) { { 'id' => 'o1' } }
   let(:doms) { { 'robin' => { 'label' => '🐦⑂' } } }
   let(:data) { { 'silos' => { 'fig' => fig, 'oak' => oak }, 'doms' => doms } }
-  let(:saved) { [] }
-  let(:followed) { [] }
 
   before do
-    stub(store).read { data }
-    stub(store).save { |rows| saved << JSON.generate(rows) }
-    stub(cores).follow { |_, *call, &work| follow(call, &work) }
+    text = JSON.generate(data)
+    stub(store).read { JSON.parse(text) }
+    stub(cores).follow { |*, &work| work.call }
   end
 
-  def follow(call)
-    followed << call
-    yield
+  def rows(dudes, doms = self.doms)
+    text = JSON.generate('silos' => dudes, 'doms' => doms)
+    satisfy { |saved| JSON.generate(saved) == text }
   end
-
-  def text(dudes) = JSON.generate('silos' => dudes, 'doms' => doms)
 
   describe '#add' do
     let(:otter) { { 'id' => 'ot1' } }
-    let(:added) { text('fig' => fig, 'oak' => oak, 'otter' => otter) }
+    let(:added) { rows('fig' => fig, 'oak' => oak, 'otter' => otter) }
 
-    before { sut.add('silos', 'otter', otter) }
+    after { sut.add('silos', 'otter', otter) }
 
-    it('puts the new row last') { expect(saved).to eq([added]) }
-    it('follows its core') { expect(followed).to eq([['silos', ['otter']]]) }
+    it('puts the new row last') { mock(store).save(added) }
+    it('follows its core') { mock(cores).follow(data, 'silos', ['otter']) }
   end
 
   describe '#add of a dom' do
     let(:plum) { { 'label' => '🍑' } }
-    let(:added) { data.merge('doms' => doms.merge('plum' => plum)) }
+    let(:added) { rows(data['silos'], doms.merge('plum' => plum)) }
 
-    before { sut.add('doms', 'plum', plum) }
+    after { sut.add('doms', 'plum', plum) }
 
-    it('adds it to the doms') { expect(saved).to eq([JSON.generate(added)]) }
+    it('adds it to the doms') { mock(store).save(added) }
   end
 
   describe '#remove of a dom' do
     let(:robin) { { 'label' => '🐦⑂', 'removed' => true } }
-    let(:removed) { data.merge('doms' => { 'robin' => robin }) }
+    let(:removed) { rows(data['silos'], 'robin' => robin) }
 
-    before { sut.remove('doms', 'robin') }
+    after { sut.remove('doms', 'robin') }
 
-    it('sets removed on it') { expect(saved).to eq([JSON.generate(removed)]) }
+    it('sets removed on it') { mock(store).save(removed) }
   end
 
   describe '#remove' do
-    let(:gone) { fig.merge('removed' => true) }
-    let(:removed) { text('fig' => gone, 'oak' => oak) }
+    let(:gone) { { 'id' => 'f1', 'removed' => true } }
+    let(:removed) { rows('fig' => gone, 'oak' => oak) }
 
-    before { sut.remove('silos', 'fig') }
+    after { sut.remove('silos', 'fig') }
 
-    it('sets removed on the row') { expect(saved).to eq([removed]) }
-    it('follows its core') { expect(followed).to eq([['silos', ['fig']]]) }
+    it('sets removed on the row') { mock(store).save(removed) }
+    it('follows its core') { mock(cores).follow(data, 'silos', ['fig']) }
   end
 
   describe '#drop' do
     let(:name) { 'fig' }
-    let(:discards) { [] }
 
-    before do
-      stub(store).discard { discards << :file }
-      sut.drop('silos', name)
+    after { sut.drop('silos', name) }
+
+    context 'when a row is left' do
+      before { dont_allow(store).discard }
+
+      it('takes the row out') { mock(store).save(rows('oak' => oak)) }
     end
-
-    it('takes the row out') { expect(saved).to eq([text('oak' => oak)]) }
-    it('keeps the file') { expect(discards).to eq([]) }
 
     context 'when the row is not there' do
       let(:name) { 'nobody' }
 
-      it('writes nothing') { expect(saved).to eq([]) }
+      it('writes nothing') { dont_allow(store).save }
+      it('keeps the file') { dont_allow(store).discard }
     end
 
     context 'when it is the last row' do
       let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
 
-      it('moves the file away') { expect(discards).to eq([:file]) }
-      it('writes no empty file') { expect(saved).to eq([]) }
+      before { dont_allow(store).save }
+
+      it('moves the file away') { mock(store).discard }
     end
 
     context 'when only a dude is left' do
       let(:doms) { {} }
 
-      it('writes the dude') { expect(saved).to eq([text('oak' => oak)]) }
+      it('writes the dude') { mock(store).save(rows('oak' => oak)) }
     end
 
     context 'when only a dom is left' do
       let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => doms } }
 
-      it('writes the dom') { expect(saved).to eq([text({})]) }
+      it('writes the dom') { mock(store).save(rows({})) }
     end
   end
 
   describe '#restore' do
-    let(:fig) { { 'id' => 'f1', 'type' => 'solo', 'removed' => true } }
-    let(:solo) { { 'id' => 'f1', 'type' => 'solo' } }
-    let(:restored) { text('fig' => solo, 'oak' => oak) }
+    let(:fig) { { 'id' => 'f1', 'removed' => true } }
+    let(:back) { { 'id' => 'f1' } }
+    let(:restored) { rows('fig' => back, 'oak' => oak) }
 
-    before { sut.restore('silos', 'fig') }
+    after { sut.restore('silos', 'fig') }
 
-    it('takes only removed off') { expect(saved).to eq([restored]) }
-    it('follows its core') { expect(followed).to eq([['silos', ['fig']]]) }
+    it('takes removed off') { mock(store).save(restored) }
+    it('follows its core') { mock(cores).follow(data, 'silos', ['fig']) }
+
+    context 'when the row is a solo' do
+      let(:fig) { { 'id' => 'f1', 'type' => 'solo', 'removed' => true } }
+      let(:back) { { 'id' => 'f1', 'type' => 'solo' } }
+
+      it('keeps its type') { mock(store).save(restored) }
+    end
   end
 
   describe '#rehome' do
-    let(:moved) { fig.merge('home' => '/fig/new') }
-    let(:rehomed) { text('fig' => moved, 'oak' => oak) }
+    let(:moved) { { 'id' => 'f1', 'home' => '/fig/new' } }
+    let(:rehomed) { rows('fig' => moved, 'oak' => oak) }
 
-    before { sut.rehome('silos', ['fig'], '/fig/new') }
+    after { sut.rehome('silos', ['fig'], '/fig/new') }
 
-    it('sets the home of the row') { expect(saved).to eq([rehomed]) }
+    it('sets the home of the row') { mock(store).save(rehomed) }
   end
 
   describe '#move' do
-    let(:plum) { fig.merge('dom' => 'plum') }
-    let(:moved) { text('fig' => plum, 'oak' => oak) }
+    let(:plum) { { 'id' => 'f1', 'dom' => 'plum' } }
+    let(:moved) { rows('fig' => plum, 'oak' => oak) }
 
-    before { sut.move('silos', 'fig', 'plum') }
+    after { sut.move('silos', 'fig', 'plum') }
 
-    it('sets the dom of the row') { expect(saved).to eq([moved]) }
-    it('follows no core') { expect(followed).to eq([['silos', []]]) }
+    it('sets the dom of the row') { mock(store).save(moved) }
+    it('follows no core') { mock(cores).follow(data, 'silos', []) }
   end
 
   describe '#rename' do
     let(:oak) { { 'id' => 'o1', 'home' => '/old' } }
     let(:bark) { { 'id' => 'o1', 'home' => '/new' } }
-    let(:renamed) { text('fig' => fig, 'bark' => bark) }
+    let(:renamed) { rows('fig' => fig, 'bark' => bark) }
 
-    before { sut.rename({ 'oak' => 'bark' }, { '/old' => '/new' }) }
+    after { sut.rename({ 'oak' => 'bark' }, { '/old' => '/new' }) }
 
-    it('saves the new name and home') { expect(saved).to eq([renamed]) }
+    it('saves the new name and home') { mock(store).save(renamed) }
 
     it 'follows the cores of the old and the new name' do
-      expect(followed).to eq([['silos', %w[oak bark]]])
+      mock(cores).follow(data, 'silos', %w[oak bark])
     end
+  end
+
+  describe 'a write that the cores do not start' do
+    before { stub(cores).follow }
+
+    after { sut.remove('silos', 'fig') }
+
+    it('saves nothing') { dont_allow(store).save }
   end
 end

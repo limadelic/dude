@@ -8,8 +8,14 @@ describe Dude::Dudes::Roster::Store do
   let(:path) { '/fig/roster.json' }
   let(:temp) { '/fig/roster.json.tmp' }
   let(:data) { { 'silos' => { 'oak⑂🦦' => {} }, 'doms' => {} } }
-  let(:text) { JSON.pretty_generate(data) }
-  let(:steps) { [] }
+  let(:text) { <<~JSON.chomp }
+    {
+      "silos": {
+        "oak⑂🦦": {}
+      },
+      "doms": {}
+    }
+  JSON
 
   describe '#read' do
     before { stub(File).read { |*call| ascii(*call) } }
@@ -19,44 +25,31 @@ describe Dude::Dudes::Roster::Store do
     end
 
     it('reads UTF-8 in a C locale') { expect(sut.read).to eq(data) }
+  end
 
-    context 'when there is no file' do
-      let(:data) { { 'doms' => {}, 'silos' => {} } }
+  describe '#read with no file' do
+    let(:data) { { 'doms' => {}, 'silos' => {} } }
 
-      before { stub(File).read { raise Errno::ENOENT } }
+    before { stub(File).read { raise Errno::ENOENT } }
 
-      it('gives two empty groups') { expect(sut.read).to eq(data) }
-    end
+    it('gives two empty groups') { expect(sut.read).to eq(data) }
   end
 
   describe '#save' do
-    let(:saving) do
-      [[:folder, '/fig'], [:write, temp, text], [:rename, temp, path]]
-    end
-
     before do
-      stub(FileUtils).mkdir_p { |dir| steps << [:folder, dir] }
-      stub(File).write { |*call| steps << [:write, *call] }
-      stub(File).rename { |*call| steps << [:rename, *call] }
-      sut.save(data)
+      mock(FileUtils).mkdir_p('/fig').ordered
+      mock(File).write(temp, text).ordered
+      mock(File).rename(temp, path).ordered
     end
 
-    it 'makes the folder, writes a temp file, then renames it' do
-      expect(steps).to eq(saving)
-    end
-
-    it 'keeps a ⑂ name and an emoji as they are' do
-      expect(steps[1].last).to include('"oak⑂🦦": {')
-    end
+    it('writes a temp file, then renames it') { sut.save(data) }
   end
 
   describe '#discard' do
-    before do
-      stub(Dir).mktmpdir { '/plum' }
-      stub(FileUtils).mv { |*call| steps << call }
-      sut.discard
-    end
+    before { stub(Dir).mktmpdir { '/plum' } }
 
-    it('moves the file away') { expect(steps).to eq([[path, '/plum']]) }
+    after { sut.discard }
+
+    it('moves the file away') { mock(FileUtils).mv(path, '/plum') }
   end
 end
