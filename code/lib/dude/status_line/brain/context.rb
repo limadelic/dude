@@ -57,7 +57,7 @@ module Dude
         def grown? = @context_percentage > @base_percentage
 
         def total_color
-          pct_color(clamp(@context_percentage), LO, HI)
+          pct_color(@context_percentage, LO, HI)
         end
       end
     end
