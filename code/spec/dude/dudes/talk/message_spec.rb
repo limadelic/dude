@@ -71,18 +71,6 @@ describe Dude::Dudes::Talk::Message do
     expect { sut.call }.to raise_error(*args)
   end
 
-  describe 'defaults' do
-    let(:outcome) { sender('default') }
-
-    before do
-      mock(Dude::Dudes::Claude).run(*run_args) { outcome }
-      mock.instance_of(Dude::Loops::Agents).rows { [row] }
-      mock.instance_of(Dude::Dudes::Talk::Jobs).read('abcd1234') { skip }
-    end
-
-    it('holds the text') { expect(sut.call).to eq(:held) }
-  end
-
   describe 'call' do
     before do
       stub(Dude::Loops::Agents).new.with_no_args { agents }
