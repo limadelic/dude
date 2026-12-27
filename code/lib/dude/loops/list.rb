@@ -1,5 +1,5 @@
-require 'json'
 require_relative 'agents'
+require_relative 'jobs'
 require_relative 'line'
 require_relative 'period'
 require_relative 'remove'
@@ -31,13 +31,7 @@ module Dude
       private
 
       def live_loops
-        job_states.select { |_dir, state| cron?(state) && live?(id(state)) }
-      end
-
-      def job_states
-        Dir.glob("#{Dir.home}/.claude/jobs/*/state.json").map do |path|
-          [File.dirname(path), JSON.parse(File.read(path))]
-        end
+        jobs.states.select { |_dir, state| cron?(state) && live?(id(state)) }
       end
 
       def cron?(state)
@@ -61,21 +55,11 @@ module Dude
 
       def tasks(dir, state)
         session = state['resumeSessionId'] || state['sessionId']
-        parent = state['forkParentSessionId']
-        Schedule.new(carry(dir), transcript(session), transcript(parent))
+        own = jobs.transcript(session)
+        parent = jobs.transcript(state['forkParentSessionId'])
+        Schedule.new(jobs.carry(dir), own, parent)
           .call
           .uniq { |_id, task| task.values_at('cron', 'prompt') }
-      end
-
-      def carry(dir) = lines("#{dir}/parent-transcript.jsonl")
-
-      def transcript(id)
-        id ? lines("#{Dir.home}/.claude/projects/*/#{id}.jsonl") : []
-      end
-
-      def lines(pattern)
-        path = Dir.glob(pattern).first
-        path ? File.foreach(path) : []
       end
 
       def name(state)
@@ -112,6 +96,10 @@ module Dude
 
       def live_rows
         @live_rows ||= agents.rows
+      end
+
+      def jobs
+        @jobs ||= Jobs.new
       end
 
       def agents
