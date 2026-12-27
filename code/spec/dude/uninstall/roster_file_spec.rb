@@ -312,7 +312,7 @@ describe Dude::Uninstall::RosterFile do
 
     before { mock(Dude::Dudes::Roster::Lock).new(path) { lock } }
 
-    it('makes the lock') { expect(sut.rows).to eq('a' => {}, 'b' => {}) }
+    it('makes lock, has rows') { expect(sut.rows).to eq('a' => {}, 'b' => {}) }
   end
 
   describe 'the lock' do
