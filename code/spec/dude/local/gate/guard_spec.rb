@@ -148,7 +148,6 @@ describe Dude::Local::Gate::Guard do
   let(:cannot) { /\ABlocked: cannot resolve your local: / }
 
   before do
-    stub(Dude::Local::Resolver).new(anything, claude) { resolver }
     stub(resolver).path { own }
     stub(File).exist?(is_a(String)) { true }
     stub(File).directory?(is_a(String)) { false }
@@ -161,6 +160,7 @@ describe Dude::Local::Gate::Guard do
       'cwd' => '/fixture/silo', 'tool_name' => tool_name,
       'tool_input' => tool_input
     }
+    stub(Dude::Local::Resolver).new(input, claude) { resolver }
     described_class.new(input, claude).refusal
   end
 

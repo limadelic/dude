@@ -20,10 +20,10 @@ describe Dude::StatusLine::Account do
     reads('oauthAccount' => account)
   end
 
-  def broken_file
+  def broken_file(error = JSON::ParserError)
     json = file
     stub(files).new(path) { json }
-    stub(json).read { raise JSON::ParserError, 'broken' }
+    stub(json).read { raise error, 'broken' }
   end
 
   describe 'email' do
@@ -51,6 +51,12 @@ describe Dude::StatusLine::Account do
       before { broken_file }
 
       it('is nil when the file is broken') { expect(email).to be_nil }
+    end
+
+    context 'with a file that has bad encoding' do
+      before { broken_file(EncodingError) }
+
+      it('is nil when the encoding is bad') { expect(email).to be_nil }
     end
 
     context 'with no files given' do

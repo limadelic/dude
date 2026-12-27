@@ -8,11 +8,14 @@ describe Dude::StatusLine::BarSnapshot, '.save' do
   let(:file) { Object.new }
   let(:session) { { 'session_id' => 'abc-123' } }
   let(:models) { { 'counts' => { 'opus' => 2 } } }
-  let(:args) { [session, '{}', nil, {}, '/bars'] }
+  let(:args) { [session, '{"a":1}', 180_000, { 'turns' => 2 }, '/bars'] }
   let(:save) { described_class.save(*args, files:) }
   let(:save_models) { described_class.save(*args, models:, files:) }
   let(:snapshot) do
-    { 'input' => '{}', 'window' => nil, 'log' => {}, 'models' => {} }
+    {
+      'input' => '{"a":1}', 'window' => 180_000,
+      'log' => { 'turns' => 2 }, 'models' => {}
+    }
   end
 
   context 'with a session id' do
