@@ -17,8 +17,7 @@ describe Dude::Grammar::SwitchName do
   let(:commands) { %w[abide yolo tell] }
 
   before do
-    stub(Dude::Dudes::Lists::Known).new { known }
-    stub(known).names { roster.keys }
+    stub(Dude::Dudes::Lists::Known).new(registry) { known }
     stub(known).pool { roster.keys }
     stub(registry).roster { roster }
     stub(registry).removed { removed.keys }
@@ -148,11 +147,9 @@ describe Dude::Grammar::SwitchName do
   context 'when the dude eli is removed' do
     let(:removed) { { 'eli' => {} } }
     let(:commands) { %w[abide yolo tell eli] }
-    let(:at) { Dude::Grammar::AtName.new(%w[eli -rm], commands) }
-    let(:on_off) { Dude::Grammar::OnOffDude.new(registry, [], at) }
-    let(:taken) { on_off.taken?(%w[eli], '-rm', []) }
+    let(:args) { %w[eli -rm] }
 
-    it('does not take eli -rm as the lint') { expect(taken).to be(false) }
+    it('leaves eli -rm as the args') { expect(rewrite(args)).to eq(args) }
   end
 
   context 'when a dude is named like a command word' do
