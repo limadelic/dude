@@ -131,6 +131,22 @@ describe Dude::Dudes::Talk::Hold do
     it('is false with prompts') { expect(asks.call(init)).to be false }
   end
 
+  describe '.first_line' do
+    let(:line) { described_class.first_line(text) }
+
+    context 'when the text is blank' do
+      let(:text) { " \n" }
+
+      it('is empty') { expect(line).to eq '' }
+    end
+
+    context 'when the text has two lines' do
+      let(:text) { "one\ntwo\n" }
+
+      it('is the first one') { expect(line).to eq "one\n" }
+    end
+  end
+
   context 'with the default jobs' do
     let(:sut) { described_class.new('donny', out, rows) }
 
