@@ -37,7 +37,8 @@ describe Dude::StatusLine::SectionBuilder do
 
     context 'with no spend' do
       let(:other) { builder.build(%w[context usage]).compact }
-      let(:brain) { "\e[32m🧠 ░░░░░░░░░\e[0m" }
+      let(:colors) { Dude::StatusLine::Format::COLORS }
+      let(:brain) { "#{colors[:green]}🧠 ░░░░░░░░░#{colors[:reset]}" }
 
       before do
         stub(provider).get { nil }
