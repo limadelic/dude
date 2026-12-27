@@ -66,10 +66,36 @@ describe Dude::Uninstall::SettingsCleanup do
     it('copies the settings from before') { expect(result).to eq([]) }
   end
 
+  context 'with a dude hook that stays after the change' do
+    let(:other) { { 'type' => 'command', 'command' => '/x/bin/dude other' } }
+    let(:groups) { [{ 'hooks' => [entry, other] }] }
+    let(:user) { super().merge('hooks' => { 'PreCompact' => groups }) }
+
+    before do
+      mock(backup).copy(path, copy)
+      stub(file).write
+    end
+
+    it('says the dude hook that stays') { expect(result).to eq([hooks_note]) }
+  end
+
   context 'with the lines of the record gone' do
     let(:user) { { 'theme' => 'dark' } }
 
     it('says the record is no longer needed') { expect(left).to be false }
+  end
+
+  context 'with a null statusLine and no record' do
+    let(:user) { { 'theme' => 'dark', 'statusLine' => nil } }
+    let(:recorded) { nil }
+
+    before do
+      dont_allow(file).write
+
+      dont_allow(backup).copy
+    end
+
+    it('keeps the null and changes nothing') { expect(result).to eq([]) }
   end
 
   context 'with a statusLine that is not the record' do
