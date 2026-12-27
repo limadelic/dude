@@ -2,6 +2,17 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/everybody'
 
 describe Dude::Grammar::Everybody do
+  include RR::DSL
+
+  def term(word)
+    Object.new.tap do |row|
+      stub(row).kind { word.delete_prefix('-') }
+      stub(row).minus? { word.start_with?('-') }
+    end
+  end
+
+  def terms(text) = text.split.map { |word| term(word) }
+
   [
     ['ls', true],
     ['ls ls', true],
@@ -25,8 +36,7 @@ describe Dude::Grammar::Everybody do
     ['', false]
   ].each do |text, wide|
     it "says #{text.inspect} is #{wide ? 'everybody' : 'narrowed'}" do
-      terms = Dude::Grammar::Sentence.new(text.split).terms
-      expect(described_class.new(terms).call).to eq(wide)
+      expect(described_class.new(terms(text)).call).to eq(wide)
     end
   end
 end

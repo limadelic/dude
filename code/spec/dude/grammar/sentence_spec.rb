@@ -259,6 +259,17 @@ describe Dude::Grammar::Sentence do
           ]
         )
     end
+
+    def term_pair(text)
+      described_class.new([text]).terms.map { [_1.kind, _1.minus?] }.first
+    end
+
+    [
+      ['ls', ['ls', false]], ['*', ['*', false]], ['**?', ['**?', false]],
+      ['*finch*', ['*finch*', false]], ['-*finch*', ['*finch*', true]]
+    ].each do |text, pair|
+      it("reads #{text} as #{pair}") { expect(term_pair(text)).to eq(pair) }
+    end
   end
 
   describe '.filter_words' do
