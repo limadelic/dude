@@ -29,13 +29,17 @@ describe Dude::StatusLine::Models do
         let(:subscribed) { false }
 
         it('shows only the current model') { expect(sut.to_s).to eq('🎭') }
+
+        it('is enterprise') { expect(sut).to be_enterprise }
       end
     end
 
     context 'with no counts' do
       let(:counts) { {} }
 
-      it('shows only the current model') { expect(sut.to_s).to eq('🎭') }
+      it 'shows only the current model' do
+        expect(sut.personal_usage_display).to eq('🎭')
+      end
     end
 
     context 'with only another model' do
@@ -55,6 +59,15 @@ describe Dude::StatusLine::Models do
       let(:counts) { { 'haiku' => 100, 'opus' => 0 } }
 
       it('leaves it out') { expect(sut.to_s).to eq(green('🐸¹⁰')) }
+    end
+
+    context 'with two models at zero' do
+      let(:counts) do
+        { 'sonnet' => 0, 'haiku' => 50, 'fable' => 0, 'opus' => 50 }
+      end
+      let(:bar) { "#{green('🐸⁵')}#{current('🎭⁵')}" }
+
+      it('leaves both out') { expect(sut.to_s).to eq(bar) }
     end
 
     context 'with two equal models' do
