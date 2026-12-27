@@ -137,6 +137,34 @@ describe Dude::Helpers::Acts::MoveCommand do
     end
   end
 
+  describe 'mv two words with no dom after them' do
+    let(:words) { %w[@ reed pine dom] }
+
+    before do
+      stub(crew).known?('pine dom') { false }
+      dont_allow(crew).open!
+      dont_allow(crew).move
+    end
+
+    it 'stops with the usage line' do
+      expect { sut.call }.to raise_error(SystemExit)
+    end
+  end
+
+  describe 'mv four words with dom in the second place' do
+    let(:words) { %w[@ reed pine dom plum extra] }
+
+    before do
+      stub(crew).known?('pine dom plum extra') { false }
+      dont_allow(crew).open!
+      dont_allow(crew).move
+    end
+
+    it 'stops with the usage line' do
+      expect { sut.call }.to raise_error(SystemExit)
+    end
+  end
+
   describe 'a plain rename' do
     let(:words) { %w[@ reed mv pine] }
 

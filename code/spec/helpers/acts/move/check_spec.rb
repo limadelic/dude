@@ -26,6 +26,24 @@ describe Dude::Helpers::Acts::Family do
     expect(sut.forks(reed).map(&:name)).to eq(%w[crow wren tern])
   end
 
+  describe 'a dude in the dom already' do
+    let(:dude) { Dude::Helpers::MoveTarget.new('pine', 'p1', 'plum') }
+
+    before { dont_allow(mover).check }
+
+    it('is not checked') { sut.check(dude) }
+  end
+
+  describe 'a fork that is its own parent' do
+    let(:roster) do
+      { 'reed' => { 'id' => 'r1', 'dom' => 'fig', 'parent' => 'reed' } }
+    end
+
+    before { mock(mover).check(reed).once }
+
+    it('is checked once') { sut.check(reed) }
+  end
+
   describe 'a fork that cannot move' do
     before do
       stub(mover).check { |dude| raise 'crow is off' if dude.name == 'crow' }

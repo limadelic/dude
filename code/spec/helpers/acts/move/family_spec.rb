@@ -37,10 +37,14 @@ describe Dude::Helpers::Acts::Family do
   describe 'a dude of a dom' do
     let(:dom) { 'fig' }
 
+    let(:printed) { [] }
+
     before do
-      mock(mover).move(heron) { expect(out.string).to eq('') }
+      mock(mover).move(heron) { printed << out.string.dup }
       sut.move(heron)
     end
+
+    it('prints nothing before the move') { expect(printed).to eq(['']) }
 
     it('prints both labels after the move') { expect(out.string).to eq(line) }
   end

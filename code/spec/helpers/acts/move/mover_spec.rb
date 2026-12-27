@@ -50,7 +50,7 @@ describe Dude::Helpers::Acts::Mover do
     end
 
     context 'when the dude is live with no row' do
-      let(:rows) { { 'pine' => { 'id' => 'p1' } } }
+      let(:rows) { {} }
 
       before do
         mock(job).call.ordered
