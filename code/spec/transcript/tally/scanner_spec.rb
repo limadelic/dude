@@ -31,8 +31,8 @@ describe Dude::Transcript::Tally::Scanner do
   let(:content) { file_content }
   let(:file_size) { file_content.bytesize }
 
-  let(:parse_1) { first_record }
-  let(:parse_2) { last_record }
+  let(:parse_1) { first_record.merge(session: 'line-sess') }
+  let(:parse_2) { last_record.merge(session: 'line-sess') }
   let(:first_record) do
     {
       id: 'msg-1', model: 'claude-opus-5', usage: { 'input_tokens' => 100 },
@@ -62,10 +62,10 @@ describe Dude::Transcript::Tally::Scanner do
     stub(handle).close { nil }
     stub(handle).seek { 0 }
     stub(usage).parse { nil }
-    stub(usage).parse(line_1) { parse_1 }
-    stub(usage).parse(line_2) { parse_2 }
+    stub(usage).parse(line_1) { parse_1&.dup }
+    stub(usage).parse(line_2) { parse_2&.dup }
     stub(extractor).call(file_path) { session_id }
-    stub(cache).file_state { cached }
+    stub(cache).file_state(file_path) { cached }
     stub(cache).set_file_state { nil }
     stub(cache).add { nil }
   end
@@ -84,7 +84,7 @@ describe Dude::Transcript::Tally::Scanner do
     end
 
     context 'with no cached state, stored state' do
-      before { mock(cache).set_file_state(file_path, mtime, file_size) }
+      before { mock(cache).set_file_state(file_path, is_a(Float), file_size) }
 
       it('stores the Float mtime and the size after the last line') { scan }
     end
@@ -164,6 +164,58 @@ describe Dude::Transcript::Tally::Scanner do
       it('adds only the new record') { scan }
     end
 
+    context 'when the cached offset is the file size' do
+      let(:cached) { [900.0, file_size] }
+      let(:content) { '' }
+
+      before { mock(handle).seek(file_size) }
+
+      it('reads from the file size') { scan }
+    end
+
+    context 'with an empty line' do
+      let(:file_content) { "#{line_1}\n\n#{line_2}\n" }
+
+      before { dont_allow(usage).parse('') }
+
+      it('skips the empty line') { scan }
+    end
+
+    context 'with invalid UTF-8 bytes in a line' do
+      let(:file_content) { "\xA9\"}\n".b }
+
+      before { mock(usage).parse("\uFFFD\"}") { nil } }
+
+      it('parses the scrubbed line') { scan }
+    end
+
+    context 'with the default files' do
+      let(:sut) { described_class.new(usage:, extractor:) }
+
+      before do
+        mock(File).stat(file_path) { stat }
+        mock(File).open(file_path, 'rb') { handle }
+      end
+
+      it('reads the file with File') { scan }
+    end
+
+    context 'with the default usage' do
+      let(:sut) { described_class.new(files:, extractor:) }
+
+      before { mock(Dude::Transcript::TranscriptUsage).new { usage } }
+
+      it('parses with the transcript usage') { scan }
+    end
+
+    context 'with the default extractor' do
+      let(:sut) { described_class.new(files:, usage:) }
+
+      before { mock(Dude::Transcript::SessionIdExtractor).new { extractor } }
+
+      it('names the session with the extractor') { scan }
+    end
+
     context 'when the file does not exist' do
       let(:missing_path) { '/nonexistent/file.jsonl' }
       let(:paths) { [missing_path, file_path] }
@@ -204,6 +256,7 @@ describe Dude::Transcript::Tally::Scanner do
         stub(handle_2).read { "#{line_1}\n" }
         stub(handle_2).close { nil }
         stub(extractor).call(other_path) { 'sess-456' }
+        stub(cache).file_state(other_path) { nil }
         mock(cache).set_file_state(other_path, 1001.0, line_1.bytesize + 1)
       end
 
