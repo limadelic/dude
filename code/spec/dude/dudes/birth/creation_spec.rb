@@ -227,8 +227,6 @@ describe Dude::Dudes::Birth::Creation do
 
       before do
         stub(kit).home(folder, dom_name, 'robin') { home }
-        stub(kit).drop('robin')
-        stub(home).discard
         stub(Dude::Dudes::Hush).quiet
         dont_allow(kit).jobs
         dont_allow(home).make
@@ -269,6 +267,7 @@ describe Dude::Dudes::Birth::Creation do
 
     context 'when a twin of the name is held' do
       let(:twin) { 'Robin' }
+      let(:text) { 'Robin is there already' }
 
       before do
         stub(choice).taken?('Robin') { true }
@@ -278,9 +277,7 @@ describe Dude::Dudes::Birth::Creation do
         dont_allow(kit).add
       end
 
-      it('says the twin is there and makes nothing') do
-        expect { sut.call }.to fails('Robin is there already')
-      end
+      it('says the twin is there') { expect { sut.call }.to fails(text) }
     end
 
     context 'when a twin of the name is free' do
@@ -307,6 +304,21 @@ describe Dude::Dudes::Birth::Creation do
 
       it('sets him aside first') { expect { sut.call }.to made }
     end
+
+    context 'when there is no dom' do
+      let(:dom) { nil }
+      let(:dom_name) { nil }
+      let(:folder) { '/plum' }
+      let(:row) { { 'id' => id, 'type' => 'solo', 'home' => path } }
+
+      before do
+        stub(Dir).pwd { '/plum/.claude/dudes/walter' }
+        starts
+        dont_allow(kit).place
+      end
+
+      it('makes it with no dom') { expect { sut.call }.to made }
+    end
   end
 
   describe '#name' do
@@ -327,9 +339,18 @@ describe Dude::Dudes::Birth::Creation do
     context 'when there is no dom' do
       let(:dom) { nil }
 
-      before { stub(Dir).pwd { '/plum/.claude/dudes/walter' } }
+      before do
+        stub(Dir).pwd { '/plum/.claude/dudes/walter' }
+        mock(Dude::Homes).start('/plum/.claude/dudes/walter') { '/plum' }
+      end
 
       it('is the folder of the terminal') { expect(sut.folder).to eq('/plum') }
+
+      context 'when the home is made' do
+        before { mock(kit).home('/plum', nil, 'robin') { home } }
+
+        it('is the home of the kit') { expect(sut.send(:home)).to be(home) }
+      end
     end
   end
 
