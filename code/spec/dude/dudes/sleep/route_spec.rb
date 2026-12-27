@@ -74,4 +74,13 @@ describe Dude::Dudes::Sleep::Route do
       it('finds nothing') { expect(sut.stopped).to be_nil }
     end
   end
+
+  context 'when no agents are given' do
+    let(:sut) { described_class.new('walter', session, folder) }
+    let(:live) { [{ 'name' => 'walter', 'sessionId' => 'other' }] }
+
+    before { stub(Dude::Loops::Agents).new { agents } }
+
+    it('asks the loops for the rows') { expect(sut.live).to eq live.first }
+  end
 end
