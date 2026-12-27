@@ -136,6 +136,18 @@ describe Dude::Helpers::Target::Targets do
         it('gives the stopped session') { expect(found).to eq(wanted) }
       end
 
+      context 'when two stopped rows have the name' do
+        let(:agent_rows) do
+          [
+            { 'name' => 'heron', 'sessionId' => 'h0', 'state' => 'stopped' },
+            { 'name' => 'heron', 'sessionId' => 'h2', 'state' => 'stopped' }
+          ]
+        end
+        let(:wanted) { [move.new('heron', 'h0', 'plum')] }
+
+        it('gives the first stopped session') { expect(found).to eq(wanted) }
+      end
+
       context 'when the dude of the name went aside' do
         let(:agent_rows) do
           [
