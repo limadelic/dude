@@ -27,12 +27,13 @@ class Ship
     def archive(folder)
       tar = File.join(folder, 'dude.tar')
       @shell.run(
-        'git archive', 'git', '-C', top, 'archive', '-o', tar, @commit, 'code'
+        'git archive', 'git', '-C', repo_top, 'archive', '-o', tar, @commit,
+        'code'
       )
       tar
     end
 
-    def top
+    def repo_top
       @shell.run('git rev-parse', 'git', 'rev-parse', '--show-toplevel').strip
     end
 

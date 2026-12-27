@@ -55,7 +55,7 @@ module Dude
 
         def paths
           case @input['tool_name']
-          when 'Bash' then scanned(tool['command'].to_s)
+          when 'Bash' then local_paths(tool['command'].to_s)
           when 'Edit', 'Write', 'MultiEdit' then [tool['file_path']]
           when 'NotebookEdit' then [tool['notebook_path']]
           else []
@@ -64,7 +64,7 @@ module Dude
 
         def tool = @input['tool_input'].then { it.is_a?(Hash) ? it : {} }
 
-        def scanned(command)
+        def local_paths(command)
           bash_paths(command).flat_map { |path| path.scan(LOCAL_PATH) }
         end
 

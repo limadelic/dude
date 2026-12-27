@@ -11,7 +11,7 @@ module Dude
 
       def take
         start = Time.now
-        sizes = sizes()
+        sizes = folder_sizes
         totals = totals()
         time = (Time.now - start).round(1)
         {
@@ -22,7 +22,7 @@ module Dude
 
       private
 
-      def sizes
+      def folder_sizes
         @folders.list.to_h { |path| [path, size(path)] }
       end
 
