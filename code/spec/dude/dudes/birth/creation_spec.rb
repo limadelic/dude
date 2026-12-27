@@ -368,24 +368,6 @@ describe Dude::Dudes::Birth::Creation do
       end
     end
   end
-
-  describe '#moved' do
-    before { stub(kit).spare { |name| "#{name}1" } }
-
-    it('is nobody') { expect(sut.moved).to be_nil }
-
-    context 'when a removed dude has the name' do
-      let(:removed) { ['robin'] }
-
-      it('is him') { expect(sut.moved).to eq(%w[robin robin1]) }
-    end
-
-    context 'when a twin has the name in other letters' do
-      let(:twin) { 'Robin' }
-
-      it('is the twin') { expect(sut.moved).to eq(%w[Robin Robin1]) }
-    end
-  end
 end
 
 describe Dude::Dudes::Birth::Creation, 'when call asks for the choice' do

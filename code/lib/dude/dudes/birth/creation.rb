@@ -30,11 +30,6 @@ module Dude
 
         def blocked = choice.twin(name).then { _1 if _1 && choice.taken?(_1) }
 
-        def moved
-          old = choice.twin(name) || (name if removed?(name))
-          old && [old, @kit.spare(old)]
-        end
-
         private
 
         def clear_twin
