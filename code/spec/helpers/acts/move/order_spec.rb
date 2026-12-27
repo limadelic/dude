@@ -17,13 +17,13 @@ describe Dude::Helpers::Acts::MoveCommand do
     stub(crew).check
     stub(crew).takeover { steps << [:takeover] }
     stub(crew).rename { |dudes, name| steps << [:rename, dudes, name] }
-    stub(crew).rehome { |_, name| steps << [:rehome] && name }
-    stub(crew).move { |dudes| steps << [:move, dudes] }
+    stub(crew).rehome { |_, name, _| steps << [:rehome] && name }
+    stub(crew).move { |*moved| steps << [:move, *moved] }
   end
 
   def refused
     sut.call
-  rescue RuntimeError
+  rescue RuntimeError, SystemExit
     steps
   end
 
@@ -31,16 +31,90 @@ describe Dude::Helpers::Acts::MoveCommand do
     let(:words) { %w[@ reed mv plum] }
 
     context 'when a fork is off' do
-      before { stub(crew).check(['reed']) { raise 'off' } }
+      before { stub(crew).check(['reed'], 'plum') { raise 'off' } }
 
       it('writes nothing') { expect(refused).to eq([]) }
+
+      it('prints nothing') { expect { refused }.not_to output.to_stdout }
     end
+  end
+
+  shared_examples 'a move to' do |dom|
+    before do
+      mock(crew).open!(dom)
+      sut.call
+    end
+
+    it('moves the dude') { expect(steps.last).to eq([:move, ['reed'], dom]) }
+  end
+
+  describe 'mv X with the fork of a dom' do
+    let(:words) { %w[@ reed mv fig ⑂ feat] }
+
+    it_behaves_like 'a move to', 'fig ⑂ feat'
+  end
+
+  describe 'mv dom X' do
+    let(:words) { %w[@ reed mv dom fig] }
+
+    it_behaves_like 'a move to', 'fig'
+  end
+
+  describe 'mv dom X fork Y' do
+    let(:words) { %w[@ reed mv dom fig fork feat] }
+
+    it_behaves_like 'a move to', 'fig ⑂ feat'
+  end
+
+  shared_examples 'an unknown dom' do |dom|
+    let(:known) { false }
+
+    before { stub(crew).open!(dom) { raise 'unknown dom' } }
+
+    it('stops') { expect { sut.call }.to raise_error('unknown dom') }
+
+    it('moves and renames nothing') { expect(refused).to eq([]) }
+  end
+
+  describe 'mv dom X with an unknown dom' do
+    let(:words) { %w[@ reed mv dom gecko] }
+
+    it_behaves_like 'an unknown dom', 'gecko'
+  end
+
+  describe 'mv dom with no dom after it' do
+    let(:words) { %w[@ reed mv dom] }
+
+    it_behaves_like 'an unknown dom', ''
+  end
+
+  describe 'mv X without a filter' do
+    let(:words) { %w[mv plum] }
+    let(:error) { 'failed: mv needs a name' }
+
+    it 'needs a name' do
+      expect { sut.call }.to raise_error(SystemExit, error)
+    end
+
+    it('moves nothing') { expect(refused).to eq([]) }
+  end
+
+  describe 'mv X for everybody' do
+    let(:words) { %w[ls mv plum] }
+    let(:error) { /more than one dude/ }
+
+    it 'refuses it' do
+      expect { sut.call }.to raise_error(SystemExit, error)
+    end
+
+    it('moves nothing') { expect(refused).to eq([]) }
   end
 
   describe 'mv NEW dom X' do
     let(:words) { %w[@ reed mv pine dom plum] }
+    let(:move) { [:move, ['pine'], 'plum'] }
     let(:all) do
-      [[:takeover], [:rename, ['reed'], 'pine'], [:rehome], [:move, ['pine']]]
+      [[:takeover], [:rename, ['reed'], 'pine'], [:rehome], move]
     end
 
     context 'when all is good' do
@@ -50,9 +124,11 @@ describe Dude::Helpers::Acts::MoveCommand do
     end
 
     context 'when a fork is off' do
-      before { stub(crew).check(['reed']) { raise 'off' } }
+      before { stub(crew).check(['reed'], 'plum') { raise 'off' } }
 
       it('writes nothing') { expect(refused).to eq([]) }
+
+      it('prints nothing') { expect { refused }.not_to output.to_stdout }
     end
 
     context 'when the new name is taken' do

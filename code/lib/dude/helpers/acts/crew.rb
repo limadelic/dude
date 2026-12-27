@@ -1,73 +1,60 @@
-require_relative '../../dom/jobs/sort'
-require_relative '../../dom/store'
-require_relative '../../dudes/aside'
-require_relative '../../dudes/moves/mv_names'
-require_relative '../../dudes/moves/relocate/move'
-require_relative '../../dudes/moves/rename'
-require_relative '../../dudes/moves/unfork'
 require_relative '../../refusal'
-require_relative '../../transcript/dude_registry'
-require_relative '../targets'
-require_relative 'family'
+require_relative '../move_target'
 
 module Dude
   module Helpers
     module Acts
       class Crew
-        def initialize(words, registry, dom)
-          @words = words
+        def initialize(registry, kit)
           @registry = registry
-          @dom = dom
+          @kit = kit
         end
 
-        def known? = store.known?(@dom)
+        def known?(dom) = @kit.store(@registry).known?(dom)
 
-        def open! = store.open!(@dom)
+        def open!(dom) = @kit.store(@registry).open!(dom)
 
-        def dudes = Targets.new(@words, @registry, takeover: false).call
+        def dudes = @kit.dudes(@registry)
 
         def free!(dudes, name)
-          Dude::Dudes::Moves::Rename.new(dudes, name, @registry).check
+          @kit.free!(dudes, name, @registry)
           return unless aside.map(&:last).include?(name)
 
           raise Refusal, "#{name} is there already"
         end
 
-        def check(dudes) = dudes.each { |dude| family.check(dude) }
+        def check(dudes, dom)
+          family = @kit.family(dom, @registry)
+          dudes.each { |dude| family.check(dude) }
+        end
 
         def takeover
           return if aside.empty?
 
-          Dude::Dudes::Aside.takeover(@registry, @words)
+          @kit.takeover(@registry)
           reload
         end
 
-        def rename(dudes, name)
-          Dude::Dudes::Moves::MvNames.rename(dudes, name, @registry)
-        end
+        def rename(dudes, name) = @kit.rename(dudes, name, @registry)
 
-        def rehome(dude, name)
-          Dude::Dudes::Moves::Unfork.new(dude.name, name, @dom, @registry).call
+        def rehome(dude, name, dom)
+          @kit.unfork(dude.name, name, dom, @registry)
           reload
-          Dude::Dudes::Moves::Relocate::Move.new(name, @dom, @registry).call
+          @kit.rehome(name, dom, @registry)
           MoveTarget.new(name, dude.id, dude.dom)
         end
 
-        def move(dudes)
-          movers = family
-          moved = dudes.select { |dude| movers.move(dude) }
-          Dude::Dom::Jobs::Sort.new(@dom).call if moved.any?
+        def move(dudes, dom)
+          family = @kit.family(dom, @registry)
+          moved = dudes.select { |dude| family.move(dude) }
+          @kit.sort(dom) if moved.any?
         end
 
         private
 
-        def store = Dude::Dom::Store.new(@registry)
+        def aside = @kit.aside(@registry)
 
-        def family = Family.new(@dom, @registry)
-
-        def aside = Dude::Dudes::Aside.plan(@registry, @words)
-
-        def reload = @registry = Dude::Transcript::DudeRegistry.new.tap(&:load)
+        def reload = @registry = @kit.registry
       end
     end
   end

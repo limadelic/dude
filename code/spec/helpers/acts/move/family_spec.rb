@@ -1,0 +1,67 @@
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/helpers/acts/family'
+
+describe Dude::Helpers::Acts::Family do
+  include RR::DSL
+
+  let(:sut) { described_class.new('fig ⑂ feat', registry, mover, out) }
+  let(:registry) { Object.new }
+  let(:mover) { Object.new }
+  let(:out) { StringIO.new }
+  let(:heron) { Dude::Helpers::MoveTarget.new('heron', 'h1', dom) }
+  let(:doms) do
+    {
+      'fig' => { 'label' => '~/dom/fig🔴' },
+      'fig ⑂ feat' => { 'label' => '~/dom/fig🔴⑂feat' }
+    }
+  end
+
+  before do
+    stub(registry).roster { {} }
+    stub(registry).doms { doms }
+  end
+
+  describe 'a dude of a dom' do
+    let(:dom) { 'fig' }
+    let(:line) { "moved heron: dom/fig🔴 → dom/fig🔴⑂feat\n" }
+
+    before do
+      mock(mover).move(heron)
+      sut.move(heron)
+    end
+
+    it('prints both labels') { expect(out.string).to eq(line) }
+  end
+
+  describe 'a dude with no dom' do
+    let(:dom) { nil }
+
+    before do
+      stub(mover).move
+      sut.move(heron)
+    end
+
+    it 'shows no old label' do
+      expect(out.string).to eq("moved heron: no dom → dom/fig🔴⑂feat\n")
+    end
+  end
+
+  describe 'a dude that is in the dom already' do
+    let(:dom) { 'fig ⑂ feat' }
+
+    before do
+      dont_allow(mover).move
+      sut.move(heron)
+    end
+
+    it 'says so and moves nothing' do
+      expect(out.string).to eq("heron is in fig ⑂ feat already\n")
+    end
+  end
+
+  describe 'the answer for a dude that is in the dom already' do
+    let(:dom) { 'fig ⑂ feat' }
+
+    it('is nil') { expect(sut.move(heron)).to be_nil }
+  end
+end

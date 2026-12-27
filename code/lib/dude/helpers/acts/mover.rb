@@ -6,9 +6,16 @@ module Dude
   module Helpers
     module Acts
       class Mover
-        def initialize(dom, registry)
+        def initialize(
+          dom, registry, jobs: Dude::Dom::Jobs::Move,
+          roster: Dude::Dudes::Roster.new,
+          homes: Dude::Dudes::Moves::Relocate::Dom
+        )
           @dom = dom
           @registry = registry
+          @jobs = jobs
+          @roster = roster
+          @homes = homes
         end
 
         def check(dude) = job(dude).check
@@ -16,17 +23,17 @@ module Dude
         def move(dude)
           job(dude).call
           set_row(dude.name)
-          Dude::Dudes::Moves::Relocate::Dom.move(dude, @dom)
+          @homes.move(dude, @dom)
         end
 
         private
 
-        def job(dude) = Dude::Dom::Jobs::Move.new(@dom, dude.name)
+        def job(dude) = @jobs.new(@dom, dude.name)
 
         def set_row(name)
           return unless @registry.roster.key?(name)
 
-          Dude::Dudes::Roster.new.move('silos', name, @dom)
+          @roster.move('silos', name, @dom)
         end
       end
     end
