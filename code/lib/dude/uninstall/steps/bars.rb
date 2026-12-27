@@ -1,4 +1,5 @@
 require 'open3'
+require 'pathname'
 require_relative '../../status_line/bar_snapshot'
 require_relative '../mover'
 
