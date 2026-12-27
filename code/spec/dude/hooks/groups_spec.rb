@@ -159,6 +159,10 @@ describe Dude::Hooks::Groups do
       sut.clear('hooks' => { event => [group] }).dig('hooks', event)
     end
 
+    def wide(*lines)
+      { 'matcher' => 'startup|resume|compact', 'hooks' => lines }
+    end
+
     it 'takes out a recap under a wider matcher' do
       expect(start('startup|resume|compact', recap)).to be_nil
     end
@@ -173,6 +177,10 @@ describe Dude::Hooks::Groups do
 
     it 'keeps the line of the user in the group' do
       expect(tool('*', minion, user).first['hooks']).to eq([user])
+    end
+
+    it 'keeps the line of the user under a wide matcher' do
+      expect(clear('SessionStart', wide(recap, user))).to eq([wide(user)])
     end
   end
 end
