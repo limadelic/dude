@@ -126,7 +126,7 @@ describe Dude::Local::Recap::Merge do
         let(:sut) { described_class.new(transcript) }
         let(:locks) { Dude::Local::Recap::Lock }
 
-        it 'holds the real one' do
+        it 'takes the Lock class when no lock is given' do
           expect(saved).to eq([first_row, second_row])
         end
       end

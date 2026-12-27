@@ -12,11 +12,10 @@ describe Dude::Local::Recap::Line do
   let(:roles) { { base: base, compact: compact } }
   let(:line) { described_class.new(input, block, **roles).call }
 
+  before { stub(block).header { header } }
+
   context 'when the event is not PreCompact' do
-    before do
-      stub(block).header { header }
-      dont_allow(compact).call
-    end
+    before { dont_allow(compact).call }
 
     %w[startup clear compact].each do |source|
       context "when the source is #{source}" do
@@ -73,10 +72,7 @@ describe Dude::Local::Recap::Line do
       context "when the source is #{source}" do
         let(:input) { ids.merge('source' => source) }
 
-        before do
-          stub(block).header { header }
-          mock(base).forget
-        end
+        before { mock(base).forget }
 
         it('forgets its own session') { expect(line).to eq(header) }
       end
