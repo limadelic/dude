@@ -7,20 +7,22 @@ module Dude
   module Dudes
     module Sleep
       class Route
-        def initialize(name, session, folder, parked = Parked.new)
+        def initialize(name, session, folder, parked = Parked.new,
+          agents = Loops::Agents.new)
           @name = name
           @session = session
           @folder = folder
           @parked = parked
+          @agents = agents
         end
 
         def live
-          agents.rows.find { |row| row['name'] == @name } ||
-            Run::Row.find(agents.rows, @session, @name)
+          @agents.rows.find { |row| row['name'] == @name } ||
+            Run::Row.find(@agents.rows, @session, @name)
         end
 
         def stopped
-          rows = agents.rows('--all').select { |row| row['id'] }
+          rows = @agents.rows('--all').select { |row| row['id'] }
           Run::Row.find(rows, @session, @name) || by_name(rows)
         end
 
@@ -49,8 +51,6 @@ module Dude
           ids = found.map { |row| row['id'] }.join(', ')
           raise Claude::Failed, "#{found.size} sessions: #{ids}"
         end
-
-        def agents = Loops::Agents.new
       end
     end
   end
