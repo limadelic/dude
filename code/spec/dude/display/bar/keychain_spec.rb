@@ -36,7 +36,7 @@ describe Dude::StatusLine::SectionBuilder do
     end
 
     context 'with no spend' do
-      let(:other) { builder.build(%w[context usage]).compact }
+      let(:other) { builder.build(%w[context usage]) }
       let(:colors) { Dude::StatusLine::Format::COLORS }
       let(:brain) do
         "#{colors[:green]}#{Dude::StatusLine::Brain::Context::EMOJI} " \
@@ -50,7 +50,7 @@ describe Dude::StatusLine::SectionBuilder do
 
       it('shows no bar') { expect(usage).to eq [nil, nil] }
 
-      it('shows the other pieces alone') { expect(other).to eq [brain] }
+      it('shows the other pieces') { expect(other).to eq [brain, nil, nil] }
     end
   end
 
@@ -116,7 +116,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       dont_allow(client).new('abc')
     end
 
-    let(:no_write) { received(checkpoint).write(**saved_day).times(0) }
+    let(:no_write) { received(checkpoint).write.with_any_args.times(0) }
 
     it('shows the saved day and month') { expect(bars).to eq expected }
 
@@ -187,13 +187,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   end
 
   describe 'with a fetch that has no spend' do
-    let(:nil_day) do
-      {
-        spent: nil, date: '2026-06-15',
-        month_spend_at_day_start: nil, days_left: 16
-      }
-    end
-
     before do
       mock(token).fetch.with_no_args { 'abc' }
       stub(cache).fetch.with_no_args { { spend: nil, limit: nil } }
@@ -202,7 +195,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       sut.get
     end
 
-    let(:no_write) { received(checkpoint).write(**nil_day).times(0) }
+    let(:no_write) { received(checkpoint).write.with_any_args.times(0) }
 
     it('has no spend') { expect(sut.get).to be_nil }
 
