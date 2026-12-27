@@ -73,21 +73,6 @@ describe Dude::StatusLine::Bands::WindowBand do
       it('finds the current dude once') { sut.call }
     end
 
-    context 'when a roster row is not a hash' do
-      let(:sut) do
-        described_class.new(
-          session_data, window: '5h', cache: cache, staleness: staleness
-        )
-      end
-
-      before do
-        mock(Dude::Transcript::DudeRegistry).new { registry }
-        stub(registry).load { raise TypeError, 'no implicit conversion' }
-      end
-
-      it('has no color') { expect(sut.call).to be_nil }
-    end
-
     context 'with the default registry' do
       let(:sut) do
         described_class.new(
@@ -200,21 +185,6 @@ describe Dude::StatusLine::Bands::WindowBand do
 
     context 'when the cache is stale' do
       let(:stale) { true }
-
-      it('has no list') { expect(sut.list_data).to be_nil }
-    end
-
-    context 'when a roster row is not a hash' do
-      let(:sut) do
-        described_class.new(
-          session_data, window: '5h', cache: cache, staleness: staleness
-        )
-      end
-
-      before do
-        mock(Dude::Transcript::DudeRegistry).new { registry }
-        stub(registry).load { raise TypeError, 'no implicit conversion' }
-      end
 
       it('has no list') { expect(sut.list_data).to be_nil }
     end

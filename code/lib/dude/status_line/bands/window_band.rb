@@ -27,16 +27,12 @@ module Dude
           return nil if stale?
 
           band_of(current_dude)
-        rescue TypeError
-          nil
         end
 
         def list_data
           return nil if stale?
 
           [dude_usage, registry]
-        rescue TypeError
-          nil
         end
 
         private
