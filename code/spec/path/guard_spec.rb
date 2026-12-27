@@ -26,6 +26,7 @@ RSpec.describe Spec::Path::Guard do
   let(:xdg_line) { File.join(sys, 'xdg-open') }
   let(:real_open) { [open_line, *in_dir(bin).drop(1)] }
   let(:real_msg) { /zsh runs open from #{sys}\/open/ }
+  let(:open_probe) { 'command -v open xdg-open' }
 
   def in_dir(dir)
     names.map { |name| File.join(dir, name) }
@@ -54,7 +55,7 @@ RSpec.describe Spec::Path::Guard do
   end
 
   def stub_open(shell_env, flags, paths)
-    mock(host).shell(shell_env, 'zsh', *flags, 'command -v open xdg-open') do
+    mock(host).shell(shell_env, 'zsh', *flags, open_probe) do
       probe(paths)
     end
   end
@@ -83,7 +84,7 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(bin_env, %w[-ic], in_dir(bin))
     end
 
-    it('passes') { quiet { act } }
+    it('passes') { expect(act).to eq(names) }
   end
 
   context 'when the names resolve in the second folder' do
@@ -94,7 +95,7 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(bin_env, %w[-ic], in_dir(second))
     end
 
-    it('passes') { quiet { act } }
+    it('passes') { expect(act).to eq(names) }
   end
 
   context 'when a name resolves to a test stub in an allowed folder' do
@@ -105,7 +106,7 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(stub_env, %w[-ic], claude_stub)
     end
 
-    it('passes') { quiet { act } }
+    it('passes') { expect(act).to eq(names) }
   end
 
   context 'when the names are read from zsh' do
@@ -423,7 +424,7 @@ RSpec.describe Spec::Path::Guard do
     let(:act) { guard.install }
     let(:claude) { "/fake/#{mark}/claude" }
     let(:new_path) { "#{bin}:#{claude}:#{sys}" }
-    let(:script) { "#!/bin/sh\necho \"refused: $0 $*\" >&2\nexit 1\n" }
+    let(:script) { Spec::Path::Guard::FALSE }
 
     def stub_env
       stub(ENV).fetch('PATH') { sys }
@@ -508,16 +509,6 @@ RSpec.describe Spec::Path::Guard do
       end
 
       it('writes open to the false bin') { quiet { act } }
-    end
-
-    context 'when install has run' do
-      before do
-        stub_install
-        stub(scanner).hits { [] }
-        quiet { act }
-      end
-
-      it('sets ZDOTDIR to the made-up home') { expect(guard.env).to eq(env) }
     end
   end
 

@@ -12,14 +12,14 @@ module Spec
       ROOT = File.expand_path('../../..', __dir__)
 
       class << self
-        attr_reader :dir, :claude_dir, :env, :found
+        attr_reader :dir, :claude_dir, :found
 
         def install
           prepare
           ENV['PATH'] = path_with(dirs, ENV.fetch('PATH'))
           scan
-          check_shells(dirs, env)
-          Host.at_exit { remove([*dirs, env['HOME']]) }
+          check_shells(dirs, @env)
+          Host.at_exit { remove([*dirs, @env['HOME']]) }
         end
 
         def dirs
