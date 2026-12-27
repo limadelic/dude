@@ -63,7 +63,8 @@ describe Dude::Transcript::RequestCounter do
     'claude-opus-5' => 'opus',
     'claude-sonnet-5' => 'sonnet',
     'claude-fable-5' => 'fable',
-    'claude-haiku-4-5' => 'haiku'
+    'claude-haiku-4-5' => 'haiku',
+    'claude-opus-sonnet-5' => 'opus'
   }.each do |model, family|
     context "with a #{model} request" do
       before { holds(disk, path, 0, [request(model, 'msg-1')]) }
@@ -417,8 +418,8 @@ describe Dude::Transcript::RequestCounter do
     let(:sut) { described_class.new(disk: disk) }
 
     before do
-      stub(disk).size(path) { described_class::BUDGET + 1 }
-      mock(disk).read_lines(path, 0, described_class::BUDGET) { [] }
+      stub(disk).size(path) { (32 << 20) + 1 }
+      mock(disk).read_lines(path, 0, 32 << 20) { [] }
     end
 
     it('reads 32 MB at most') { expect(counts).to eq({}) }
