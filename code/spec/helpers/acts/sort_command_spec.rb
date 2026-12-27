@@ -10,7 +10,6 @@ describe Dude::Helpers::Acts::SortCommand do
   let(:registry) { Object.new }
   let(:targets) { Object.new }
   let(:sorter) { Object.new }
-  let(:calls) { [] }
   let(:dudes) do
     [
       Dude::Helpers::Target::MoveTarget.new('wren', 'w1', 'fig'),
@@ -21,20 +20,34 @@ describe Dude::Helpers::Acts::SortCommand do
   before do
     stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
-    stub(Dude::Dom::Jobs::Sort).new { |dom| calls << [:sort, dom] && sorter }
-    stub(sorter).call
+  end
+
+  def run
+    sut.call
+  rescue SystemExit => e
+    e
   end
 
   describe '#call' do
     context 'when sort has no filter' do
       let(:words) { %w[sort] }
 
+      before { dont_allow(Dude::Dom::Jobs::Sort).new }
+
       it_behaves_like 'the usage'
     end
 
-    it 'sorts the dom of the dudes once' do
-      sut.call
-      expect(calls).to eq([[:sort, 'fig']])
+    context 'when the dudes are of one dom' do
+      let(:sorted) { "sorted: fig\n" }
+
+      before do
+        mock(Dude::Dom::Jobs::Sort).new('fig') { sorter }
+        mock(sorter).call
+      end
+
+      it('sorts the dom of the dudes') { run }
+
+      it('prints the dom') { expect { run }.to output(sorted).to_stdout }
     end
 
     context 'when the set has dudes of two doms' do
@@ -45,10 +58,13 @@ describe Dude::Helpers::Acts::SortCommand do
         ]
       end
 
-      it 'sorts each dom of the set' do
-        sut.call
-        expect(calls).to eq([[:sort, 'fig'], [:sort, 'plum']])
+      before do
+        mock(Dude::Dom::Jobs::Sort).new('fig') { sorter }
+        mock(Dude::Dom::Jobs::Sort).new('plum') { sorter }
+        mock(sorter).call.twice
       end
+
+      it('sorts each dom of the set') { run }
     end
 
     context 'when a dude has no dom' do
@@ -59,19 +75,20 @@ describe Dude::Helpers::Acts::SortCommand do
         ]
       end
 
-      it 'sorts only the dom of the other dude' do
-        sut.call
-        expect(calls).to eq([[:sort, 'fig']])
+      before do
+        mock(Dude::Dom::Jobs::Sort).new('fig') { sorter }
+        mock(sorter).call
       end
+
+      it('sorts only the dom of the other dude') { run }
     end
 
     context 'when the set is empty' do
       let(:dudes) { [] }
 
-      it 'sorts nothing' do
-        sut.call
-        expect(calls).to eq([])
-      end
+      before { dont_allow(Dude::Dom::Jobs::Sort).new }
+
+      it('sorts nothing') { run }
     end
   end
 end
