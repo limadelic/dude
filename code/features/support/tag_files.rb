@@ -55,7 +55,7 @@ module TagFiles
 
   def touch_off_transcripts(text)
     JSON.parse(text).each_value do |row|
-      touch_transcript(row['id']) if row['id']
+      touch_log(row['id']) if row['id']
       FileUtils.mkdir_p(row['cwd']) if row['cwd']
     end
   end

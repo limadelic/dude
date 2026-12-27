@@ -19,15 +19,15 @@ module ClaudeStubHelpers
   include ClaudeStopStub
   include SecurityStub
 
-  def write_claude_stub(name)
+  def write_claude(name)
     agents = fixture_json(name, 'agents') || '[]'
     write_bin('all.json', agents.gsub('$HOME', @home))
     live = fixture_json(name, 'live') || '[]'
     write_bin('live.json', live.gsub('$HOME', @home))
-    write_scripts
+    write_stubs
   end
 
-  def write_scripts
+  def write_stubs
     write_bin('bg.sh', bg_stub, 0o755)
     write_bin('send.rb', send_stub, 0o755)
     write_bin('stop.rb', stop_stub, 0o755)
@@ -55,11 +55,11 @@ module ClaudeStubHelpers
     File.chmod(mode, path)
   end
 
-  def write_transcripts(name)
-    fixture_ids(name).each { |id| touch_transcript(id) }
+  def write_logs(name)
+    fixture_ids(name).each { |id| touch_log(id) }
   end
 
-  def touch_transcript(id)
+  def touch_log(id)
     dir = File.join(@home, '.claude', 'projects', 'fixture')
     FileUtils.mkdir_p(dir)
     FileUtils.touch(File.join(dir, "#{id}.jsonl"))

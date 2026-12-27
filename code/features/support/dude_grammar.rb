@@ -46,7 +46,7 @@ module DudeGrammar
     @home = Dir.mktmpdir('home', DudeGrammar.run_root)
     copy_fixture(name)
     @bin = Dir.mktmpdir('bin', DudeGrammar.run_root)
-    write_claude_stub(name)
+    write_claude(name)
     write_zshrc
   end
 
@@ -55,7 +55,7 @@ module DudeGrammar
     check_roster(name, dir)
     FileUtils.cp_r(File.join(dir, '.'), @home) if dir && File.directory?(dir)
     home_roster
-    write_transcripts(name)
+    write_logs(name)
   end
 
   def check_roster(name, dir)
