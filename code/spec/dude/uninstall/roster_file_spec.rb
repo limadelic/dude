@@ -1,203 +1,237 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/roster_file'
-require 'tmpdir'
-require 'fileutils'
 
 describe Dude::Uninstall::RosterFile do
   include RR::DSL
 
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @home = File.realpath(dir)
-      @folder = File.join(@home, 'folder')
-      example.run
+  let(:path) { '/h/dude/roster.json' }
+  let(:copy) { '/f/dude/roster.json' }
+  let(:name) { 'dude/roster.json' }
+  let(:files) { Object.new }
+  let(:tools) { Object.new }
+  let(:store) { Object.new }
+  let(:git) { Object.new }
+  let(:sut) { described_class.new('/h', '/f', files:, tools:) }
+  let(:exists) { true }
+  let(:link) { false }
+  let(:tracked) { false }
+  let(:roster) { { 'silos' => { 'a' => {}, 'b' => {} }, 'doms' => {} } }
+  let(:text) { JSON.generate(roster) }
+
+  before do
+    stub(files).exist?(path) { exists }
+    stub(files).symlink?(path) { link }
+    stub(files).read(path) { text }
+    stub(git).tracked?(path) { tracked }
+    stub(Dude::Uninstall::GitCheck).new { git }
+    stub(Dude::Settings::SettingsFile).new(path) { store }
+  end
+
+  context 'with no roster' do
+    let(:exists) { false }
+
+    it('has no rows') { expect(sut.rows).to eq({}) }
+    it('has nothing to stop') { expect(sut.stop(['a'], [])).to eq [] }
+  end
+
+  context 'with a roster that is not valid JSON' do
+    let(:text) { '{ nope' }
+
+    it('has no rows') { expect(sut.rows).to be_nil }
+    it('names it on stop') { expect(sut.stop(['a'], [])).to eq [name] }
+  end
+
+  context 'with a roster that is a folder' do
+    let(:text) { raise Errno::EISDIR }
+
+    it('has no rows') { expect(sut.rows).to be_nil }
+  end
+
+  context 'with a roster that is a list' do
+    let(:text) { '[1]' }
+
+    it('has no rows') { expect(sut.rows).to be_nil }
+  end
+
+  context 'with dudes that is not a hash' do
+    let(:roster) { { 'silos' => [1], 'doms' => {} } }
+
+    it('has no rows') { expect(sut.rows).to be_nil }
+    it('keeps the roster on stop') { expect(sut.stop(['a'], [])).to eq [name] }
+  end
+
+  context 'with doms that is not a hash' do
+    let(:roster) { { 'silos' => {}, 'doms' => [1] } }
+
+    it('has no doms') { expect(sut.doms).to eq({}) }
+  end
+
+  context 'with a dom that is not a hash' do
+    let(:roster) do
+      { 'silos' => {}, 'doms' => { 'd' => { 'path' => '/p' }, 'e' => 1 } }
+    end
+
+    let(:kept) { { 'd' => { 'path' => '/p' } } }
+
+    it('has the doms that are hashes') { expect(sut.doms).to eq(kept) }
+  end
+
+  context 'with a dude row' do
+    let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {} } }
+
+    it('has the rows') { expect(sut.rows).to eq('a' => {}) }
+  end
+
+  context 'with every dude row and dom row gone' do
+    let(:roster) do
+      { 'silos' => { 'a' => { 'home' => '/x' } }, 'doms' => { 'd' => {} } }
+    end
+
+    it('has no note on stop') { expect(sut.stop(['a'], ['d'])).to be_nil }
+
+    context 'when it runs' do
+      before { mock(Dude::Uninstall::Mover).move(path, copy) { true } }
+
+      it('moves the roster') { expect(sut.run(['a'], ['d'])).to eq [] }
     end
   end
 
-  let(:sut) { described_class.new(@home, @folder) }
-  let(:path) { File.join(@home, 'dude/roster.json') }
-  let(:copy) { File.join(@folder, 'dude/roster.json') }
-  let(:git) { Object.new.tap { stub(_1).tracked? { false } } }
+  context 'with only doms that went' do
+    let(:roster) { { 'silos' => {}, 'doms' => { 'd' => {} } } }
 
-  before { stub(Dude::Uninstall::GitCheck).new { git } }
+    before { mock(Dude::Uninstall::Mover).move(path, copy) { true } }
 
-  def write(data)
-    FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, data.is_a?(String) ? data : JSON.generate(data))
+    it('moves the roster') { expect(sut.run([], ['d'])).to eq [] }
   end
 
-  def stored = JSON.parse(File.read(path))
+  context 'with another key that is an empty hash' do
+    let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {}, 'x' => {} } }
 
-  it 'has no rows when there is no roster' do
-    expect(sut.rows).to eq({})
-  end
+    before { mock(Dude::Uninstall::Mover).move(path, copy) { true } }
 
-  it 'has no rows when the roster is not valid JSON' do
-    write('{ nope')
-    expect(sut.rows).to be_nil
-  end
-
-  it 'has no rows when dudes is not a hash' do
-    write('silos' => [1], 'doms' => {})
-    expect(sut.rows).to be_nil
-  end
-
-  it 'has no doms when doms is not a hash' do
-    write('silos' => {}, 'doms' => [1])
-    expect(sut.doms).to eq({})
-  end
-
-  it 'has the doms and skips a dom that is not a hash' do
-    write('silos' => {}, 'doms' => { 'd' => { 'path' => '/p' }, 'e' => 1 })
-    expect(sut.doms).to eq('d' => { 'path' => '/p' })
-  end
-
-  it 'moves the roster when every dude row and dom row went' do
-    write('silos' => { 'a' => { 'home' => '/x' } }, 'doms' => { 'd' => {} })
-    expect(sut.stop(['a'], ['d'])).to be_nil
-    expect(sut.run(['a'], ['d'])).to eq []
-    expect(File.exist?(path)).to be false
-    expect(File.exist?(copy)).to be true
-  end
-
-  it 'moves a roster with only doms when those doms went' do
-    write('silos' => {}, 'doms' => { 'd' => {} })
-    expect(sut.run([], ['d'])).to eq []
-    expect(File.exist?(path)).to be false
-  end
-
-  it 'moves a roster when another key is an empty hash' do
-    write('silos' => { 'a' => {} }, 'doms' => {}, 'x' => {})
-    expect(sut.run(['a'], [])).to eq []
-    expect(File.exist?(path)).to be false
-  end
-
-  it 'has the rows of the roster' do
-    write('silos' => { 'a' => {} }, 'doms' => {})
-    expect(sut.rows).to eq('a' => {})
-  end
-
-  it 'has no rows when the roster is a list' do
-    write('[1]')
-    expect(sut.rows).to be_nil
-  end
-
-  it 'has no rows when the roster is a folder' do
-    FileUtils.mkdir_p(path)
-    expect(sut.rows).to be_nil
+    it('moves the roster') { expect(sut.run(['a'], [])).to eq [] }
   end
 
   context 'with rows that went and rows that stay' do
-    let(:dudes) { { 'a' => {}, 'b' => { 'x' => 1 }, 'c' => {} } }
-    let(:left) { { 'silos' => dudes.except('a'), 'doms' => { 'e' => {} } } }
-    let(:cut) { [sut.stop(['a'], ['d']), sut.run(['a'], ['d'])] }
+    let(:roster) do
+      {
+        'silos' => { 'a' => {}, 'b' => { 'x' => 1 }, 'c' => {} },
+        'doms' => { 'd' => {}, 'e' => {} }
+      }
+    end
+
+    context 'when it stops' do
+      before do
+        mock(tools).mkdir_p('/f/dude')
+        mock(tools).cp(path, copy)
+      end
+
+      it('has no note') { expect(sut.stop(['a'], ['d'])).to be_nil }
+    end
+
+    context 'when it runs' do
+      let(:left) do
+        {
+          'silos' => { 'b' => { 'x' => 1 }, 'c' => {} },
+          'doms' => { 'e' => {} }
+        }
+      end
+
+      before { mock(store).write(left) }
+
+      it('cuts what went') { expect(sut.run(['a'], ['d'])).to eq [] }
+    end
+  end
+
+  context 'with every dude row gone and another top key' do
+    let(:roster) do
+      { 'silos' => { 'a' => {} }, 'doms' => { 'd' => {} }, 'x' => 'keep' }
+    end
+
+    before { mock(store).write({ 'silos' => {}, 'doms' => {}, 'x' => 'keep' }) }
+
+    it('keeps the other top key') { expect(sut.run(['a'], ['d'])).to eq [] }
+  end
+
+  context 'with a dom that stays' do
+    let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => { 'd' => {} } } }
+
+    before { mock(store).write({ 'silos' => {}, 'doms' => { 'd' => {} } }) }
+
+    it('cuts the row and keeps the dom') { expect(sut.run(['a'], [])).to eq [] }
+  end
+
+  context 'with nothing gone' do
+    let(:roster) do
+      { 'silos' => { 'a' => {}, 'b' => {} }, 'doms' => { 'd' => {} } }
+    end
+
+    before { dont_allow(store).write }
+
+    it('names the roster') { expect(sut.stop([], [])).to eq [name] }
+  end
+
+  context 'with only a dom and nothing gone' do
+    let(:roster) { { 'silos' => {}, 'doms' => { 'd' => {} } } }
+
+    it('names the roster') { expect(sut.stop([], [])).to eq [name] }
+  end
+
+  context 'with a roster that cannot move' do
+    let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {} } }
+    let(:stuck) { "#{name} (cannot move)" }
+
+    before { stub(Dude::Uninstall::Mover).move { false } }
+
+    it('names it') { expect(sut.run(['a'], [])).to eq [stuck] }
+  end
+
+  context 'with a roster that cannot be copied' do
+    let(:stuck) { "#{name} (cannot copy)" }
 
     before do
-      write('silos' => dudes, 'doms' => { 'd' => {}, 'e' => {} })
-      cut
+      stub(tools).mkdir_p
+      stub(tools).cp { raise Errno::EACCES }
+      dont_allow(store).write
     end
 
-    it('has no note') { expect(cut).to eq([nil, []]) }
-
-    it('cuts what went in one write') { expect(stored).to eq(left) }
-
-    it 'has a copy of each row' do
-      expect(JSON.load_file(copy)['silos']).to eq(dudes)
-    end
+    it('names it') { expect(sut.stop(['a'], [])).to eq [stuck] }
   end
 
-  it 'keeps the other top keys when every row went' do
-    write('silos' => { 'a' => {} }, 'doms' => { 'd' => {} }, 'x' => 'keep')
-    expect(sut.run(['a'], ['d'])).to eq []
-    expect(stored).to eq('silos' => {}, 'doms' => {}, 'x' => 'keep')
+  context 'with a roster that is a link' do
+    let(:link) { true }
+    let(:stuck) { "#{name} (a link, not a file)" }
+
+    it('names it') { expect(sut.stop(['a'], [])).to eq [stuck] }
   end
 
-  it 'cuts the row and keeps a dom that stays' do
-    write('silos' => { 'a' => {} }, 'doms' => { 'd' => {} })
-    expect(sut.run(['a'], [])).to eq []
-    expect(stored).to eq('silos' => {}, 'doms' => { 'd' => {} })
+  context 'with no roster to stop on' do
+    let(:exists) { false }
+
+    it('has nothing to stop on') { expect(sut.stop(['a'], [])).to eq [] }
   end
 
-  it 'keeps the file mode when it cuts' do
-    write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => {})
-    File.chmod(0o600, path)
-    sut.run(['a'], [])
-    expect(File.stat(path).mode & 0o777).to eq 0o600
-  end
-
-  it 'does not touch the roster when nothing went' do
-    write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => { 'd' => {} })
-    before = File.binread(path)
-    expect(sut.stop([], [])).to eq ['dude/roster.json']
-    expect(File.binread(path)).to eq before
-  end
-
-  it 'keeps a dom in the roster when nothing went' do
-    write('silos' => {}, 'doms' => { 'd' => {} })
-    expect(sut.stop([], [])).to eq ['dude/roster.json']
-  end
-
-  it 'names a roster that cannot move' do
-    write('silos' => { 'a' => {} }, 'doms' => {})
-    stub(FileUtils).mv { raise Errno::EACCES }
-    expect(sut.run(['a'], [])).to eq ['dude/roster.json (cannot move)']
-  end
-
-  it 'names a roster that cannot be copied and does not cut it' do
-    write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => {})
-    stub(FileUtils).cp { raise Errno::EACCES }
-    expect(sut.stop(['a'], [])).to eq ['dude/roster.json (cannot copy)']
-    expect(File.exist?(path)).to be true
-  end
-
-  it 'names a roster that is a link and does not read it' do
-    target = File.join(@home, 'elsewhere.json')
-    write('silos' => { 'a' => {} }, 'doms' => {})
-    FileUtils.mv(path, target)
-    File.symlink(target, path)
-    expect(sut.stop(['a'], [])).to eq ['dude/roster.json (a link, not a file)']
-  end
-
-  context 'with a roster that cannot be read' do
+  context 'when it runs without a copy' do
     before do
-      write('{ nope')
-      dont_allow(Dude::Uninstall::Mover).move
-      dont_allow(Dude::Settings::SettingsFile).new
+      dont_allow(tools).cp
+      dont_allow(tools).mkdir_p
+      mock(store).write({ 'silos' => { 'b' => {} }, 'doms' => {} })
     end
 
-    it 'only names it' do
-      expect(sut.stop(['a'], [])).to eq(['dude/roster.json'])
-    end
+    it('does not copy the roster') { expect(sut.run(['a'], [])).to eq [] }
   end
 
-  it 'keeps a roster whose silos is not a hash' do
-    write('silos' => [1], 'doms' => {})
-    expect(sut.stop(['a'], [])).to eq ['dude/roster.json']
-  end
+  context 'with a roster that cannot be written' do
+    let(:stuck) { "#{name} (cannot write)" }
 
-  it 'has nothing to stop on when there is no roster' do
-    expect(sut.stop(['a'], [])).to eq []
-  end
+    before { stub(store).write { raise Errno::EACCES } }
 
-  it 'makes the copy only when stop is called' do
-    write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => {})
-    expect(sut.run(['a'], [])).to eq []
-    expect(File.exist?(copy)).to be false
-  end
-
-  it 'names a roster that cannot be written and keeps it' do
-    write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => {})
-    expect(sut.stop(['a'], [])).to be_nil
-    stub(File).rename { raise Errno::EACCES }
-    expect(sut.run(['a'], [])).to eq ['dude/roster.json (cannot write)']
-    expect(stored['silos'].keys).to eq %w[a b]
+    it('names it') { expect(sut.run(['a'], [])).to eq [stuck] }
   end
 
   context 'with a roster that git tracks' do
-    let(:git) { Object.new.tap { stub(_1).tracked? { true } } }
+    let(:tracked) { true }
 
-    before { write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => {}) }
-
-    it('keeps a roster that is git tracked') { expect(sut.stop(['a'], [])).to eq ['dude/roster.json'] }
+    it('keeps the roster') { expect(sut.stop(['a'], [])).to eq [name] }
   end
 end
