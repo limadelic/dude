@@ -28,7 +28,16 @@ describe Dude::Helpers::TranscriptCommand do
     sut.scan
   end
 
+  def scan_help = described_class.start(%w[help scan])
+
+  let(:config) { { class_options: { 'quiet' => true } } }
+  let(:made) { described_class.new([], {}, config) }
+
   it('aborts when a name follows') { expect_abort(name_error) { dew } }
+
+  it('keeps the class options') { expect(made.options['quiet']).to be(true) }
+
+  it('names the cache') { expect { scan_help }.to output(/cache/).to_stdout }
 
   context 'when scanning' do
     before do
