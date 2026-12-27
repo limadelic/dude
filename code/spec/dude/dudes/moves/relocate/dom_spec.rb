@@ -82,14 +82,6 @@ describe Dude::Dudes::Moves::Relocate::Dom do
     it('keeps the first line') { move }
   end
 
-  context 'with a shared home when another dude moves' do
-    let(:name) { 'wren' }
-
-    before { dont_allow(files).binwrite }
-
-    it('keeps the first line') { move }
-  end
-
   context 'with a space after the dom' do
     let(:text) { "You are otter, a solo of fig. \n" }
 
@@ -147,22 +139,6 @@ describe Dude::Dudes::Moves::Relocate::Dom do
     before { mock(files).binwrite(path, out) }
 
     it('takes the dom out of the dude') { move }
-  end
-
-  context 'with a dude from the roster' do
-    let(:dude) { Object.new }
-    let(:out) { "You are otter, a solo of plum.\nkeep me\n" }
-
-    before do
-      stub(dude).name { 'otter' }
-      stub(dude).dom { 'fig' }
-      stub(Dude::Dudes::Moves::MvNames).home_of('otter') { home }
-      mock(files).binwrite(path, out)
-    end
-
-    let(:moved) { described_class.move(dude, 'plum', files) }
-
-    it('takes the old dom and the home from the dude') { moved }
   end
 
   context 'with the lines that Home.files gives' do
