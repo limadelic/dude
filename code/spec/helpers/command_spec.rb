@@ -25,10 +25,13 @@ describe Dude::Helpers::Command do
   describe 'a top-level command that takes no name' do
     let(:args) { %w[version now] }
     let(:usage) { 'Usage: dude version' }
+    let(:run) { -> { cli.start(args) } }
 
     it 'refuses one word after version' do
       expect { cli.start(args) }.to raise_error(SystemExit, usage)
     end
+
+    it('exits 1') { expect(run).to raise_error(having_attributes(status: 1)) }
   end
 
   describe 'a command with a name and a wrong count' do
