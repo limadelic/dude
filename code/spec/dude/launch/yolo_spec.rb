@@ -6,7 +6,7 @@ describe Dude::Launch::Yolo do
   include RR::DSL
 
   let(:sh) { Kernel }
-  let(:sut) { described_class.new(ENV, File, Dir, sh) }
+  let(:sut) { described_class.new(env: ENV, files: File, dirs: Dir, sh: sh) }
   let(:resume) do
     'source ~/.zshrc; claude --dangerously-skip-permissions ' \
       '-c "u have been restarted continue if needed"'

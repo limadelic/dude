@@ -8,62 +8,44 @@ describe Dude::Launch::Yolo, '#run' do
   let(:files) { Object.new }
   let(:dirs) { Object.new }
   let(:sh) { double }
-  let(:sut) { described_class.new(env, files, dirs, sh) }
+  let(:flags) { [false] }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
-  let(:resume) do
-    ['claude', '--dangerously-skip-permissions',
-     '-c', 'u have been restarted continue if needed']
-  end
+  let(:resume) { %w[claude --dangerously-skip-permissions -c] + ['u have been restarted continue if needed'] }
+  let(:sut) { described_class.new(env: env, files: files, dirs: dirs, sh: sh) }
 
   before do
     mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
     mock(files).join('/t', 'restart') { '/t/restart' }
+    stub(files).file?('/t/restart') { flags.shift }
   end
 
-  it 'runs claude agents with the skip flag' do
-    mock(sh).system(anything, *agents) { true }
-    mock(files).file?('/t/restart') { false }
-    sut.run
-  end
+  it('runs claude agents with the skip flag') { mock(sh).system(anything, *agents) { true }; sut.run }
+  it('gives claude the flag path in DUDE_RESTART') { mock(sh).system(flag, *agents) { true }; sut.run }
+  it('does not set DUDE_RESTART in ENV') { mock(sh).system(anything, *agents) { true }; sut.run; expect(env.key?('DUDE_RESTART')).to be false }
 
-  it 'gives claude the flag path in DUDE_RESTART' do
-    mock(sh).system(flag, anything, anything, anything) { true }
-    mock(files).file?('/t/restart') { false }
-    sut.run
-  end
+  describe 'when the flag is left by a run' do
+    let(:flags) { [true, false] }
 
-  it 'does not set DUDE_RESTART in ENV' do
-    mock(sh).system(anything, *agents) { true }
-    mock(files).file?('/t/restart') { false }
-    sut.run
-    expect(env.key?('DUDE_RESTART')).to be false
-  end
-
-  it 'runs inside the private folder that mktmpdir removes' do
-    mock(sh).system(anything, *agents) { true }
-    mock(files).file?('/t/restart') { false }
-    sut.run
-  end
-
-  it 'resumes while the flag is left by a run' do
-    count = 0
-    mock(sh).system(anything, *agents) { true }
-    mock(files).file?('/t/restart') { (count += 1) == 1 }.times(2)
-    mock(files).delete('/t/restart')
-    mock(sh).system(anything, *resume) { true }
-    sut.run
+    it('resumes with the flag removed') { mock(sh).system(anything, *agents) { true }; mock(files).delete('/t/restart'); mock(sh).system(anything, *resume) { true }; sut.run; expect(flags).to be_empty }
   end
 end
 
 describe Dude::Launch::Yolo, 'defaults' do
   include RR::DSL
 
-  it 'uses the real Dir, File and Kernel by default' do
-    mock(Dir).mktmpdir('dude') { |&block| block.call('/t') }
-    mock(File).join('/t', 'restart') { '/t/restart' }
-    mock(File).file?('/t/restart') { false }
-    mock(Kernel).system(anything, 'claude', 'agents', '--dangerously-skip-permissions') { true }
-    described_class.new.run
+  let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
+  let(:files) { Object.new }
+  let(:dirs) { Object.new }
+  let(:sh) { double }
+
+  before do
+    stub(files).join { '/t/restart' }
+    stub(files).file?('/t/restart') { false }
   end
+
+  it('takes ENV by default') { mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }; mock(ENV)['SSH_CONNECTION'] { '' }; mock(sh).system(anything, *agents) { true }; described_class.new(files: files, dirs: dirs, sh: sh).run }
+  it('takes Kernel by default') { mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }; mock(Kernel).system(anything, *agents) { true }; described_class.new(env: {}, files: files, dirs: dirs).run }
+  it('takes File by default') { mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }; mock(File).join('/t', 'restart') { '/t/restart' }; mock(File).file?('/t/restart') { false }; mock(sh).system(anything, *agents) { true }; described_class.new(env: {}, dirs: dirs, sh: sh).run }
+  it('takes Dir by default') { mock(Dir).mktmpdir('dude') { |&block| block.call('/t') }; mock(sh).system(anything, *agents) { true }; described_class.new(env: {}, files: files, sh: sh).run }
 end

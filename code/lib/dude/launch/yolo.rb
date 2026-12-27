@@ -8,7 +8,7 @@ module Dude
       RESUME = "claude #{SKIP} " \
                '-c "u have been restarted continue if needed"'
 
-      def initialize(env = ENV, files = File, dirs = Dir, sh = Kernel)
+      def initialize(env: ENV, files: File, dirs: Dir, sh: Kernel)
         @env = env
         @files = files
         @dirs = dirs
