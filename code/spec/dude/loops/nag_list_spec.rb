@@ -81,9 +81,13 @@ describe Dude::Loops::NagList do
   end
 
   describe 'a job that is not blocked' do
-    before { job(dir: 'b2c3d4e5', name: 'done one', state: 'done') }
+    %w[done working].each do |state|
+      context "when it is #{state}" do
+        before { job(dir: 'b2c3d4e5', name: 'other', state:) }
 
-    it('is left out') { expect(got).to eq(sonos) }
+        it('leaves out the job') { expect(got).to eq(sonos) }
+      end
+    end
   end
 
   describe 'a job file that is not state.json' do
@@ -93,7 +97,7 @@ describe Dude::Loops::NagList do
       )
     end
 
-    it('is left out') { expect(got).to eq(sonos) }
+    it('leaves out the other file') { expect(got).to eq(sonos) }
   end
 
   describe 'a job with no name' do
