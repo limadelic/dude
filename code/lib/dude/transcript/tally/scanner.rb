@@ -69,11 +69,10 @@ module Dude
         end
 
         def read_file_from(path, offset)
-          f = @files.open(path, 'rb')
-          f.seek(offset) if offset > 0
-          content = f.read
-          f.close
-          content.b
+          @files.open(path, 'rb') do |f|
+            f.seek(offset) if offset > 0
+            f.read.b
+          end
         end
       end
     end

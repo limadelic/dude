@@ -57,9 +57,8 @@ describe Dude::Transcript::Tally::Scanner do
 
   before do
     stub(files).stat(file_path) { stat }
-    stub(files).open(file_path, 'rb') { handle }
+    stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
     stub(handle).read { content }
-    stub(handle).close { nil }
     stub(handle).seek { 0 }
     stub(usage).parse { nil }
     stub(usage).parse(line_1) { parse_1&.dup }
@@ -81,6 +80,18 @@ describe Dude::Transcript::Tally::Scanner do
       before { mock(cache).add('week', last_record) }
 
       it('adds the second line to the week window') { scan }
+    end
+
+    context 'with no cached state, first line, week window' do
+      before { mock(cache).add('week', first_record) }
+
+      it('adds the first line to the week window') { scan }
+    end
+
+    context 'with no cached state, second line, 5h window' do
+      before { mock(cache).add('5h', last_record) }
+
+      it('adds the second line to the 5h window') { scan }
     end
 
     context 'with no cached state, stored state' do
@@ -194,7 +205,7 @@ describe Dude::Transcript::Tally::Scanner do
 
       before do
         mock(File).stat(file_path) { stat }
-        mock(File).open(file_path, 'rb') { handle }
+        mock(File).open(file_path, 'rb') { |&block| block.call(handle) }
       end
 
       it('reads the file with File') { scan }
@@ -252,9 +263,8 @@ describe Dude::Transcript::Tally::Scanner do
 
       before do
         stub(files).stat(other_path) { stat_2 }
-        stub(files).open(other_path, 'rb') { handle_2 }
+        stub(files).open(other_path, 'rb') { |&block| block.call(handle_2) }
         stub(handle_2).read { "#{line_1}\n" }
-        stub(handle_2).close { nil }
         stub(extractor).call(other_path) { 'sess-456' }
         stub(cache).file_state(other_path) { nil }
         mock(cache).set_file_state(other_path, 1001.0, line_1.bytesize + 1)
