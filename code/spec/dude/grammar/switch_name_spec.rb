@@ -187,4 +187,34 @@ describe Dude::Grammar::SwitchName do
         .to eq(%w[@ loops on])
     end
   end
+
+  def rewrite(args) = described_class.rewrite(args, registry, commands)
+
+  {
+    'a bare color is the head' => [%w[color], %w[color]],
+    'dom is no name after mv' => [%w[mv dom @-x], %w[mv dom @-x]],
+    'a wildcard before mv is no dude' => [%w[* mv dom fig], %w[* mv dom fig]],
+    'a bad mark after mv is usage' => [%w[birch mv @-x], %w[usage]],
+    'a dom filter with a dude is kept' => [%w[dom @kiwi on], %w[dom @kiwi on]],
+    'a dom filter with a bad word is usage' =>
+      [%w[dom @kiwi x on], %w[usage]],
+    'a marked name with two words is usage' => [%w[@kiwi x on], %w[usage]],
+    'a bad marked name is usage' => [%w[@-x on], %w[usage]]
+  }.each do |name, (args, expected)|
+    it(name) { expect(rewrite(args)).to eq(expected) }
+  end
+
+  context 'when a dude is named like a colour' do
+    let(:roster) { super().merge('green' => {}) }
+    let(:args) { %w[color green] }
+
+    it('keeps color green for the color') { expect(rewrite(args)).to eq(args) }
+  end
+
+  context 'when a command word is also a dude name' do
+    let(:roster) { super().merge('abide' => {}) }
+    let(:args) { %w[abide] }
+
+    it('keeps the abide command') { expect(rewrite(args)).to eq(args) }
+  end
 end
