@@ -9,7 +9,6 @@ Eli/RealObject:
   Values:
     - Dude::Helpers::Target::MoveTarget
     - Dude::Grammar::Sentence::Filter
-  Severity: info
 
 Eli/FewFiles:
   Skip:
@@ -21,14 +20,3 @@ Eli/MethodName:
     - handle_argument_error
     - handle_no_command_error
 
-Eli/ExampleLength:
-  Severity: info
-
-Eli/SpecSetup:
-  Severity: info
-
-Eli/UnitSpec:
-  Severity: info
-
-Eli/HandStub:
-  Severity: info
