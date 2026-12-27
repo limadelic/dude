@@ -79,8 +79,7 @@ describe Dude::Dudes::Moves::SessionRename do
       before { stub(File).write(transcript, written, mode: 'a') { 0 } }
 
       context 'with the flags of the session' do
-        it('gives the job the new name') { sut.call }
-        it('renames the --name value') { sut.call }
+        it('gives the job the new name and the --name value') { sut.call }
       end
 
       context 'with an agent in agents' do
@@ -122,7 +121,6 @@ describe Dude::Dudes::Moves::SessionRename do
         let(:homes) { { fig => plum } }
         let(:flags) { ['--add-dir', fig_link] }
         let(:wanted_flags) { moved_flags }
-        let(:files) { super().merge(fig => '', fig_link => '') }
 
         before { stub(File).identical?(fig_link, fig) { true } }
 
