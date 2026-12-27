@@ -33,7 +33,7 @@ describe Dude::Helpers::Target::Targets do
   before do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).all_names { names }
-    stub(Dude::Loops::Agents).new { agents }
+    stub(Dude::Loops::Agents).new.with_no_args { agents }
     stub(Dude::Dudes::Sleep::Parked).new.with_no_args { parked }
     stub(parked).read { parked_rows }
   end
