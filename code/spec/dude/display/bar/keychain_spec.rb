@@ -75,6 +75,19 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
   end
 
+  describe 'with DUDE_NO_KEYCHAIN in the process env' do
+    let(:sut) { described_class.new({}, cache:, checkpoint:) }
+
+    before do
+      stub(ENV).key?('DUDE_NO_KEYCHAIN') { true }
+      stub(cache).saved { saved }
+      stub(checkpoint).read { day }
+      dont_allow(token).fetch
+    end
+
+    it('shows the saved spend') { expect(sut.get).not_to be_nil }
+  end
+
   describe 'under DUDE_NO_KEYCHAIN' do
     let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
 
@@ -90,10 +103,15 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       expect(bars).to eq ['🌞 $0.00', '🌛 $12.50']
     end
 
-    context 'with no saved spend' do
-      let(:saved) { nil }
+    {
+      'with no cache' => nil,
+      'with a cache of no spend' => { spend: nil, limit: nil }
+    }.each do |name, usage|
+      context name do
+        let(:saved) { usage }
 
-      it('has no spend') { expect(sut.get).to be_nil }
+        it('has no spend') { expect(sut.get).to be_nil }
+      end
     end
 
     context 'with a limit' do
@@ -120,6 +138,8 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   describe 'without DUDE_NO_KEYCHAIN' do
     before do
       mock(token).fetch { '' }
+      stub(cache).fetch { { spend: 12.5, limit: nil } }
+      stub(checkpoint).read { day }
       dont_allow(client).new
     end
 
