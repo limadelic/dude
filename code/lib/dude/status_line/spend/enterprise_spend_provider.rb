@@ -9,8 +9,9 @@ module Dude
   module StatusLine
     module Spend
       class EnterpriseSpendProvider
-        def initialize(session)
-          @session = session
+        def initialize(session, env: ENV, cache: SpendCache.new,
+          checkpoint: DailyCheckpoint.new)
+          @session, @env, @cache, @checkpoint = session, env, cache, checkpoint
         end
 
         def get
@@ -22,7 +23,7 @@ module Dude
         private
 
         def load_spend
-          return saved_spend if ENV.key?('DUDE_NO_KEYCHAIN')
+          return saved_spend if @env.key?('DUDE_NO_KEYCHAIN')
 
           live_spend
         rescue StandardError
@@ -37,7 +38,7 @@ module Dude
         end
 
         def saved_spend
-          usage = Dude::StatusLine::Spend::SpendCache.new.saved
+          usage = @cache.saved
           return nil unless usage && usage[:spend]
 
           build_spend(usage)
@@ -60,7 +61,7 @@ module Dude
         end
 
         def today_data(month_spend)
-          data = Dude::StatusLine::Spend::DailyCheckpoint.new.read
+          data = @checkpoint.read
           today = Date.today.to_s
           data = day_start(month_spend) if stale?(data, today)
           MemoryCheckpoint.new(data)
@@ -85,20 +86,17 @@ module Dude
         end
 
         def fetch_usage(token)
-          Dude::StatusLine::Spend::SpendCache.new.fetch do
+          @cache.fetch do
             c = Dude::StatusLine::Spend::AnthropicSpendClient
-            u = ENV['CLAUDE_ACTIVITY_URL']
+            u = @env['CLAUDE_ACTIVITY_URL']
             (u ? c.new(token, u) : c.new(token)).fetch
           end
         end
 
         def save_day(month_spend)
-          checkpoint = Dude::StatusLine::Spend::DailyCheckpoint.new
-          return unless stale?(
-            checkpoint.read, Date.today.to_s
-          )
+          return unless stale?(@checkpoint.read, Date.today.to_s)
 
-          checkpoint.write(**day_start(month_spend))
+          @checkpoint.write(**day_start(month_spend))
         rescue StandardError
         end
 
@@ -107,8 +105,7 @@ module Dude
             data[:month_spend_at_day_start].nil? || data[:days_left].nil?
         end
 
-        def spent_today(month_spend,
-          checkpoint = Dude::StatusLine::Spend::DailyCheckpoint.new)
+        def spent_today(month_spend, checkpoint = @checkpoint)
           checkpoint_spent = checkpoint.read[:spent] || 0
           month_spend - checkpoint_spent
         end
