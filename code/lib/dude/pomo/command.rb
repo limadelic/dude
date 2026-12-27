@@ -1,14 +1,14 @@
-require_relative 'pomo'
 require_relative 'timer'
+require_relative 'alert'
+require_relative 'order'
 
 module Dude
   module Pomo
     class Command
-      def run(word)
-        return puts(Pomo.new.to_s) if word.nil?
-        return Timer.new.on if word == 'on'
-
-        abort "ERROR: pomo does not know #{word}\nUsage: dude pomo [on]"
+      def run(words)
+        order = Order.new(words)
+        abort order.error if order.unknown
+        Timer.new(alert: Alert.new(order.flags)).on(order.phase, order.flags)
       end
     end
   end

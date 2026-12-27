@@ -10,6 +10,7 @@ module Spec
         gems
         @dir = Dir.mktmpdir('spec_home')
         ENV['HOME'] = ENV['TMPDIR'] = dir
+        ENV['POMO_STATUS_FILE'] = File.join(dir, 'pomo.status')
         at_exit { FileUtils.rm_rf(dir) }
       end
 
