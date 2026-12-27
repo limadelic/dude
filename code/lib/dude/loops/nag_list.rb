@@ -59,7 +59,7 @@ module Dude
       def detail(state, row)
         return "#{row['waitingFor']}: #{state['needs']}" if waiting?(row)
 
-        state['detail'].to_s
+        state['detail']
       end
 
       def age(state, row)
