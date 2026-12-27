@@ -227,6 +227,15 @@ describe Dude::Dudes::Moves::SessionRename do
       it('appends the custom title and the agent name once') { sut.call }
     end
 
+    context 'with a job that has no respawnFlags' do
+      let(:job_state) { { 'sessionId' => id, 'name' => old_name } }
+      let(:agents) { { old_name => 'dew' } }
+
+      before { mock(File).write(transcript, written, mode: 'a') }
+
+      it('appends no agent setting for a job without flags') { sut.call }
+    end
+
     context 'with lines false' do
       let(:sut) do
         described_class.new(id, new_name, homes, agents, lines: false)
