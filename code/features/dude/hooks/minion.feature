@@ -354,3 +354,9 @@ Feature: Minion denies the main session of a dude legwork
     * > dude minion
       """
       """
+
+  @roster:agents @hook:agent_no_text
+  Scenario: The main session of a dude can send a minion with no text to read
+    * > dude minion
+      """
+      """

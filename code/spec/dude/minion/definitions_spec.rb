@@ -7,7 +7,7 @@ describe Dude::Minion::Definitions do
   let(:files) { Object.new }
   let(:cwd) { '/fixture/work' }
   let(:sut) { described_class.new('/fixture/.claude', cwd, files) }
-  let(:home) { "/fixture/.claude/agents/#{name}.md" }
+  let(:home) { '/fixture/.claude/agents/walter.md' }
   let(:project) { '/fixture/work/.claude/agents/walter.md' }
   let(:found) { [] }
   let(:name) { 'walter' }
@@ -29,11 +29,12 @@ describe Dude::Minion::Definitions do
     context 'with no cwd' do
       let(:cwd) { nil }
 
-      it('is the one of the home') { expect(text).to eq 'of the home' }
+      it('is still of the home') { expect(text).to eq 'of the home' }
     end
 
     context 'with no name' do
       let(:name) { nil }
+      let(:found) { ['/fixture/.claude/agents/.md'] }
 
       it('is empty') { expect(text).to eq '' }
     end
@@ -46,9 +47,11 @@ describe Dude::Minion::Definitions do
   end
 
   context 'when the file cannot be read' do
-    let(:found) { [home] }
+    let(:name) { 'broken' }
+    let(:broken) { '/fixture/.claude/agents/broken.md' }
+    let(:found) { [broken] }
 
-    before { stub(files).read(home) { raise Errno::EISDIR } }
+    before { stub(files).read(broken) { raise Errno::EISDIR } }
 
     it('is not known') { expect(text).to be_nil }
   end
