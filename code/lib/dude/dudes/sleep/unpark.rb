@@ -8,11 +8,13 @@ module Dude
   module Dudes
     module Sleep
       class Unpark
-        def initialize(name, parked = Parked.new, folder = nil, registry = nil)
+        def initialize(name, parked = Parked.new, folder = nil, registry = nil,
+          transcripts = Birth::TranscriptFile)
           @name = name
           @parked = parked
           @folder = folder
           @registry = registry
+          @transcripts = transcripts
         end
 
         def call
@@ -58,7 +60,7 @@ module Dude
         end
 
         def check_transcript(id)
-          return if Birth::TranscriptFile.new(id).exist?
+          return if @transcripts.new(id).exist?
 
           raise Claude::Failed, "no transcript #{id}"
         end
