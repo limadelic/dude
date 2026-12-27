@@ -69,11 +69,20 @@ describe Dude::StatusLine::Runner do
     end
 
     before do
-      stub(ENV).[](anything) { '250000' }
+      key = Dude::StatusLine::Brain::Tokens::Percentage::WINDOW
+      stub(ENV).[](key) { '250000' }
       stub(sections).new(input, nil, 59, 30, {}) { builder }
     end
 
     it('sizes the context by the window') { expect(output).to end_with(line) }
+  end
+
+  context 'with a 9% used percentage' do
+    let(:input) { { 'context_window' => { 'used_percentage' => 9 } } }
+
+    before { mock(sections).new(input, nil, 9, 30, {}) { builder } }
+
+    it('draws the 9% context') { expect(output).to end_with(line) }
   end
 
   context 'when a piece fails' do

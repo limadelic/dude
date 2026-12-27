@@ -82,11 +82,11 @@ module Dude
       end
 
       def percentage
-        @percentage ||= Brain::Tokens::Percentage.new(@session, @window)
+        Brain::Tokens::Percentage.new(@session, @window)
       end
 
       def context_pct
-        @context_pct ||= percentage.value
+        percentage.value
       end
     end
   end
