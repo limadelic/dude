@@ -18,6 +18,11 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
   let(:band) { Object.new }
   let(:dudes) { Object.new }
   let(:data) { %w[usage registry] }
+  let(:paint) { Dude::StatusLine::Format::COLORS }
+
+  def quiet(emoji)
+    "#{paint[:green]}#{emoji} #{'░' * 9}#{paint[:reset]}"
+  end
 
   before do
     stub(account).subscription? { true }
@@ -32,14 +37,14 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
     end
 
     context 'when a dude is hot' do
-      let(:order) { [/🌞/, '🧙', /🌛/] }
+      let(:want) { [quiet('🌞'), '🧙', quiet('🌛')] }
 
       before do
         mock(list).new('usage', 'registry') { dudes }
         mock(dudes).call { '🧙' }
       end
 
-      it('is after the sun') { expect(usage).to match(order) }
+      it('is after the sun') { expect(usage).to eq(want) }
     end
 
     context 'when no dude is hot' do
@@ -48,7 +53,7 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
         mock(dudes).call { '' }
       end
 
-      it('is not there') { expect(usage).to match([/🌞/, /🌛/]) }
+      it('is not there') { expect(usage).to eq([quiet('🌞'), quiet('🌛')]) }
     end
 
     context 'when the cache is stale' do
@@ -56,7 +61,7 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
 
       before { dont_allow(list).new }
 
-      it('is not there') { expect(usage).to match([/🌞/, /🌛/]) }
+      it('is not there') { expect(usage).to eq([quiet('🌞'), quiet('🌛')]) }
     end
   end
 
@@ -71,6 +76,6 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
       mock(week).new(session) { band }
     end
 
-    it('is not there') { expect(usage).to match([/🌞/, /🌛/]) }
+    it('is not there') { expect(usage).to eq([quiet('🌞'), quiet('🌛')]) }
   end
 end
