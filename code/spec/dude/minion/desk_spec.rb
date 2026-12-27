@@ -73,4 +73,13 @@ describe Dude::Minion::Desk do
     it('has the path') { expect(sut.path('x', '/w')).to eq :path }
     it('has the agents') { expect(sut.definitions('/w')).to eq :agents }
   end
+
+  describe 'the default files' do
+    include RR::DSL
+
+    it 'reads the log off the disk' do
+      mock(File).foreach('/t/sid/subagents/agent-a1.jsonl') { %w[a b] }
+      expect(described_class.new(nil, '/h').log('/t/sid.jsonl', 'a1')).to eq %w[a b]
+    end
+  end
 end

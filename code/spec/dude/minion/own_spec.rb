@@ -80,4 +80,12 @@ describe Dude::Minion::Own do
 
     it('has no own') { expect(local?('Edit', '/dune/x')).to be false }
   end
+
+  context 'with the default disk' do
+    let(:sut) { described_class.new('dune', resolver) }
+
+    before { mock(File).realdirpath(own) { own }.times(3) }
+
+    it('is its own on the disk') { expect(local?('Edit', own)).to be true }
+  end
 end

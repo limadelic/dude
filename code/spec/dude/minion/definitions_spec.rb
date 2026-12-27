@@ -56,3 +56,13 @@ describe Dude::Minion::Definitions do
     it('is not known') { expect(text).to be_nil }
   end
 end
+
+describe Dude::Minion::Definitions, 'with the default files' do
+  include RR::DSL
+
+  it 'reads the file off the disk' do
+    mock(File).exist?('/w/.claude/agents/walter.md') { true }
+    mock(File).read('/w/.claude/agents/walter.md') { 'of the project' }
+    expect(described_class.new('/h/.claude', '/w').text('walter')).to eq 'of the project'
+  end
+end

@@ -93,3 +93,12 @@ describe Dude::Minion::Path do
     it('allows CLAUDE.md') { expect(free?('/x/CLAUDE.md')).to be true }
   end
 end
+
+describe Dude::Minion::Path, 'with the default disk' do
+  include RR::DSL
+
+  it 'reads the real path off the disk' do
+    mock(File).realdirpath('/x/.claude/plans/a.md') { '/x/.claude/plans/a.md' }
+    expect(described_class.new('/x/.claude/plans/a.md').free?).to be true
+  end
+end

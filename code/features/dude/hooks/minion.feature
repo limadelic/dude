@@ -345,6 +345,11 @@ Feature: Minion denies the main session of a dude legwork
       {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
       """
 
+    @hook:local_link
+    Examples:
+      | way                    |
+      | a link to another file |
+
     @hook:local_link_up
     Examples:
       | way                           |
