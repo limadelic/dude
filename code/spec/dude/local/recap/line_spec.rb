@@ -250,9 +250,13 @@ describe Dude::Local::Recap::Line do
       allow(Dude::Local::Recap::Writer).to receive(:new)
     end
 
-    it 'orders the tidy after the local path' do
-      expect(line).to start_with("Your local: #{own}. Tidy the whole local")
+    let(:tidy) do
+      "Your local: #{own}. Tidy the whole local: one short line per key, " \
+        'cut what is done or old, move the details of a dude to its local, ' \
+        '40 lines and 6 KB at most. Never cut or reword the riley line.'
     end
+
+    it('orders the tidy after the path') { expect(line).to eq(tidy) }
 
     it 'spawns nothing' do
       line

@@ -64,6 +64,16 @@ describe Dude::Local::Tidy do
     end
   end
 
+  %w[startup resume clear].each do |source|
+    context "on a #{source} over the cap" do
+      let(:input) { { 'source' => source } }
+      let(:body) { "- a\n" * 41 }
+      let(:tidy) { "It is 41 lines and 0.2 KB. Tidy #{order}" }
+
+      it('orders the tidy') { expect(line).to eq(tidy) }
+    end
+  end
+
   context 'on a prompt over by bytes only' do
     let(:body) { "#{'ñ' * 3072}\n" }
 
