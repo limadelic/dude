@@ -492,4 +492,151 @@ RSpec.describe Spec::Path::Guard do
       it('lists it') { expect(act).to eq([hit]) }
     end
   end
+
+  describe 'the install of the guard' do
+    let(:act) { guard.install }
+    let(:claude) { "/fake/#{mark}/claude" }
+    let(:new_path) { "#{bin}:#{claude}:#{sys}" }
+    let(:script) { "#!/bin/sh\necho \"refused: $0 $*\" >&2\nexit 1\n" }
+
+    def stub_env
+      stub(ENV).fetch('PATH') { sys }
+      mock(ENV).[]=('PATH', new_path)
+    end
+
+    def stub_dirs
+      stub(host).mktmpdir('false_bin') { bin }
+      stub(host).mktmpdir('false_claude') { claude }
+      stub(host).mktmpdir('guard_home') { home }
+    end
+
+    def stub_host
+      stub(host).script
+      stub(host).remove
+      stub(host).at_exit
+    end
+
+    def stub_install(found = bin_found(bin, names), zsh = '')
+      stub_env
+      stub_dirs
+      stub_host
+      stub_which(sys, found)
+      stub(host).which('zsh', sys) { zsh }
+    end
+
+    context 'when the scan and the names are clean' do
+      before do
+        stub_install
+        stub(scanner).hits { [] }
+      end
+
+      it('passes') { quiet { act } }
+    end
+
+    context 'when the scan finds a full path' do
+      let(:hit) { "lib/run.rb: #{open_line}" }
+
+      before do
+        stub_install
+        mock(scanner).hits(Spec::Path::Guard::ROOT) { [hit] }
+      end
+
+      it('refuses') { expect_abort(/full path to a guarded command/) { act } }
+    end
+
+    context 'when the process finds the real open' do
+      before do
+        stub_install(bin_found(bin, names).merge('open' => open_line))
+        stub(scanner).hits { [] }
+      end
+
+      it('refuses') { expect_abort(/process runs open from/) { act } }
+    end
+
+    context 'when zsh finds the real open first' do
+      before do
+        stub_install(bin_found(bin, names), '/bin/zsh')
+        stub(scanner).hits { [] }
+        stub_rc(home)
+        stub_probe(env, %w[-ic], real_open)
+      end
+
+      it('refuses') { expect_abort(real_msg) { act } }
+    end
+
+    context 'when every name gets the refusing script' do
+      before do
+        stub_install
+        stub(scanner).hits { [] }
+        mock(host).script(anything, script).times(4)
+      end
+
+      it('writes the refusing script') { quiet { act } }
+    end
+
+    context 'when open is written to the false bin' do
+      before do
+        stub_install
+        stub(scanner).hits { [] }
+        mock(host).script(File.join(bin, 'open'), anything)
+      end
+
+      it('writes open to the false bin') { quiet { act } }
+    end
+
+    context 'when install has run' do
+      before do
+        stub_install
+        stub(scanner).hits { [] }
+        quiet { act }
+      end
+
+      it('sets ZDOTDIR to the made-up home') { expect(guard.env).to eq(env) }
+    end
+  end
+
+  describe 'the lookup of the names' do
+    let(:act) { guard.lookup(['zsh', '-ic'], bin_env, bin) }
+
+    context 'when only the zshenv changes' do
+      let(:moved_env) { bin_env.merge('HOME' => other) }
+      let(:act) { guard.lookup(['zsh', '-ic'], moved_env, bin) }
+
+      before do
+        stub_rc(home)
+        stub_probe(bin_env, %w[-ic], in_dir(bin))
+        guard.lookup(['zsh', '-ic'], bin_env, bin)
+        stub_rc(other, zshenv: "# #{rand}\n")
+        stub_probe(moved_env, %w[-ic], in_dir(bin))
+      end
+
+      it('looks up again') { expect(act).to eq(bin_found(bin, names)) }
+    end
+
+    context 'when zsh does not print the last name' do
+      before do
+        stub_rc(home)
+        stub_probe(bin_env, %w[-ic], in_dir(bin).first(3))
+      end
+
+      it('reads a missing name as empty') { expect(act['xdg-open']).to eq('') }
+    end
+
+    context 'when zsh finds the names in the home folder' do
+      let(:act) { guard.check([home], env) }
+
+      before do
+        stub_rc(home)
+        stub_probe(env, %w[-ic], in_dir(home))
+      end
+
+      it('reads a path under the home folder') { quiet { act } }
+    end
+  end
+
+  describe 'the root of the scan' do
+    let(:code) { File.expand_path('../..', __dir__) }
+
+    it('is the code folder') { expect(Spec::Path::Guard::ROOT).to eq(code) }
+  end
 end
