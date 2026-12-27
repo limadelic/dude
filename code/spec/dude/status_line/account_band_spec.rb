@@ -6,69 +6,51 @@ describe Dude::StatusLine::AccountBand do
 
   let(:account) { Object.new }
   let(:sut) { described_class.new(account) }
+  let(:email) { 'ham@example.test' }
+  let(:map) { { 'ham@' => '🐹', 'mus@' => '🐭' } }
   let(:map_json) { File.expand_path('~/.claude/dude/accounts.json') }
+  let(:text) { JSON.generate(map) }
 
-  def write_map(map)
-    stub(JSON).load_file(map_json) { map }
+  before do
+    stub(account).email { email }
+    stub(File).read(map_json, encoding: Encoding::UTF_8) { text }
   end
 
-  context 'with an email that starts with a key' do
-    before do
-      stub(account).email { 'ham@example.test' }
-      write_map('ham@' => '🐹', 'mus@' => '🐭')
-    end
+  it('returns the emoji of the key') { expect(sut.call).to eq('🐹') }
 
-    it 'returns the emoji of the key' do
-      expect(sut.call).to eq('🐹')
-    end
+  context 'with another key' do
+    let(:email) { 'mus@example.test' }
 
-    it 'returns the emoji of the other key' do
-      stub(account).email { 'mus@example.test' }
-
-      expect(sut.call).to eq('🐭')
-    end
+    it('returns its emoji') { expect(sut.call).to eq('🐭') }
   end
 
   context 'with two keys that match' do
-    before do
-      stub(account).email { 'ham@example.test' }
-      write_map('ham' => '🐹', 'ham@' => '🐭')
-    end
+    let(:map) { { 'ham' => '🐹', 'ham@' => '🐭' } }
 
-    it 'returns the emoji of the first key' do
-      expect(sut.call).to eq('🐹')
-    end
+    it('returns the first key emoji') { expect(sut.call).to eq('🐹') }
   end
 
-  context 'with an email that matches no key' do
-    before do
-      stub(account).email { 'zed@example.test' }
-      write_map('ham@' => '🐹')
-    end
+  context 'with no key that matches' do
+    let(:email) { 'zed@example.test' }
 
-    it 'returns nil' do
-      expect(sut.call).to be_nil
-    end
+    it('returns nil') { expect(sut.call).to be_nil }
+  end
+
+  context 'with a key inside the email' do
+    let(:email) { 'xham@example.test' }
+
+    it('returns nil when key is not a prefix') { expect(sut.call).to be_nil }
   end
 
   context 'without a map file' do
-    before do
-      stub(account).email { 'ham@example.test' }
-      stub(JSON).load_file(map_json) { raise Errno::ENOENT, map_json }
-    end
+    let(:text) { raise Errno::ENOENT, map_json }
 
-    it 'returns nil' do
-      expect(sut.call).to be_nil
-    end
+    it('returns nil') { expect(sut.call).to be_nil }
   end
 
   context 'without an email' do
-    before do
-      stub(account).email { nil }
-    end
+    let(:email) { nil }
 
-    it 'returns nil' do
-      expect(sut.call).to be_nil
-    end
+    it('returns nil') { expect(sut.call).to be_nil }
   end
 end

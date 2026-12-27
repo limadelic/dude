@@ -15,13 +15,14 @@ describe Dude::Dudes::Birth::TranscriptFile do
   end
 
   describe '#exist?' do
-    it 'is true when a project folder has the transcript' do
-      found << "#{home}/.claude/projects/-fixture-dom-fig/#{id}.jsonl"
-      expect(sut.exist?).to be true
+    context 'with the transcript in a project folder' do
+      let(:found) { ["#{home}/.claude/projects/fig/#{id}.jsonl"] }
+
+      it('is true when a project has it') { expect(sut.exist?).to be true }
     end
 
-    it 'is false when no project folder has the transcript' do
-      expect(sut.exist?).to be false
+    context 'with no project folder that has it' do
+      it('is false when no project has it') { expect(sut.exist?).to be false }
     end
   end
 end

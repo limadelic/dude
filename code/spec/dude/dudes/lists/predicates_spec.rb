@@ -267,6 +267,7 @@ describe Dude::Dudes::Lists::Predicates do
     let(:roster) { super().merge(fig_roster) }
 
     it('leaves out the fork') { expect(kept?(crow, fig_feat)).to be false }
+    it('leaves out a plain row') { expect(kept?('gamma', nil)).to be false }
   end
 
   context 'with a dom and forks' do
@@ -302,6 +303,12 @@ describe Dude::Dudes::Lists::Predicates do
       before { mock(dons).gone?(roster, 'oak', rows) { false } }
 
       it('keeps the row that is not gone') { expect(kept?(*oak)).to be true }
+    end
+
+    context 'when the dons do not call the fork gone' do
+      before { mock(dons).gone?(roster, live, rows) { false } }
+
+      it('keeps a live fork') { expect(kept?(live, 'pine')).to be true }
     end
 
     context 'when the dons call the row gone' do
