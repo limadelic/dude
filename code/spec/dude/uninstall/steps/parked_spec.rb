@@ -1,160 +1,234 @@
 require_relative '../../../spec_helper'
 require 'dude/uninstall/steps/parked'
-require 'tmpdir'
-require 'fileutils'
 
 describe Dude::Uninstall::Steps::Parked do
   include RR::DSL
 
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @home = File.join(File.realpath(dir), '.claude')
-      @folder = File.join(File.realpath(dir), 'folder')
-      FileUtils.mkdir_p(File.join(@home, 'dude'))
-      example.run
-    end
+  let(:sut) { described_class.new('/h', '/f', names, files, dirs, mover, git) }
+  let(:result) { sut.run }
+  let(:names) { ['ann'] }
+  let(:files) { Object.new }
+  let(:dirs) { Object.new }
+  let(:mover) { Object.new }
+  let(:git) { Object.new }
+  let(:text) { '{"ann":{}}' }
+  let(:tracked) { false }
+  let(:folders) { [] }
+  let(:links) { [] }
+  let(:kids) { [] }
+  let(:empty) { [] }
+  let(:off) { '/h/dude/off' }
+  let(:job) { '/h/dude/off/j1' }
+
+  before do
+    stub(git).tracked?('/h/dude/off.json') { tracked }
+    stub(files).read('/h/dude/off.json', encoding: 'UTF-8') { text }
+    stub(files).directory? { folders.include?(_1) }
+    stub(files).symlink? { links.include?(_1) }
+    stub(dirs).children(off) { kids }
+    stub(dirs).empty? { empty.include?(_1) }
   end
 
-  def write_off(data)
-    File.write(File.join(@home, 'dude/off.json'), JSON.generate(data))
+  def moved(ok = true)
+    mock(mover).move('/h/dude/off.json', '/f/dude/off.json') { ok }
   end
 
-  def job_file(job, name)
-    dir = File.join(@home, 'dude/off', job)
-    FileUtils.mkdir_p(dir)
-    File.write(File.join(dir, name), 'x')
+  context 'when every dude went' do
+    before { moved }
+
+    it('moves off.json and names nothing') { expect(result).to eq [] }
   end
 
-  def run_parked(names = ['ann'])
-    described_class.new(@home, @folder, names).run
-  end
-
-  it 'moves off.json when every dude went' do
-    write_off('ann' => { 'job' => 'j1' })
-    expect(run_parked).to eq []
-    expect(File.exist?(File.join(@home, 'dude/off.json'))).to be false
-    expect(File.exist?(File.join(@folder, 'dude/off.json'))).to be true
-  end
-
-  it 'names a job folder that no entry owns' do
-    write_off('ann' => { 'job' => 'j1' })
-    job_file('j9', 'z.txt')
-    expect(run_parked).to eq ['dude/off/j9 (session files)']
-    expect(File.exist?(File.join(@home, 'dude/off/j9/z.txt'))).to be true
-  end
-
-  it 'removes an empty job folder and the off folder when empty' do
-    write_off('ann' => { 'job' => 'j1' })
-    FileUtils.mkdir_p(File.join(@home, 'dude/off/j1'))
-    expect(run_parked).to eq []
-    expect(Dir.exist?(File.join(@home, 'dude/off'))).to be false
-  end
-
-  it 'moves nothing outside the off folder for a job that climbs out' do
-    write_off('ann' => { 'job' => '../../..' })
-    File.write(File.join(@home, 'dude/notes.txt'), 'mine')
-    expect(run_parked).to eq []
-    expect(File.read(File.join(@home, 'dude/notes.txt'))).to eq 'mine'
-  end
-
-  it 'names off.json when it cannot move' do
-    write_off('ann' => { 'job' => 'j1' })
-    allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
-    expect(run_parked).to eq ['dude/off.json (cannot move)']
-  end
-
-  it 'keeps off.json when a parked dude stays' do
-    write_off('ann' => {}, 'bob' => {})
-    run_parked
-    expect(File.exist?(File.join(@home, 'dude/off.json'))).to be true
-  end
-
-  it 'keeps an empty off.json' do
-    write_off({})
-    run_parked([])
-    expect(File.exist?(File.join(@home, 'dude/off.json'))).to be true
-  end
-
-  context 'with the disk from outside' do
-    let(:sut) { described_class.new('/h', '/f', names, files, dirs) }
-    let(:names) { ['ann'] }
-    let(:files) { Object.new }
-    let(:dirs) { Object.new }
-    let(:git) { Object.new }
-    let(:text) { '{"ann":{}}' }
-    let(:tracked) { false }
-    let(:off) { '/h/dude/off' }
-    let(:job) { '/h/dude/off/j1' }
-    let(:folders) { [] }
-    let(:links) { [] }
+  context 'with a job folder that no entry owns' do
+    let(:kids) { ['j9'] }
+    let(:folders) { [off, '/h/dude/off/j9'] }
+    let(:note) { ['dude/off/j9 (session files)'] }
 
     before do
-      stub(Dude::Uninstall::GitCheck).new { git }
-      stub(git).tracked?('/h/dude/off.json') { tracked }
-      stub(files).read('/h/dude/off.json', encoding: 'UTF-8') { text }
-      stub(files).directory? { folders.include?(_1) }
-      stub(files).symlink? { links.include?(_1) }
+      moved
+      dont_allow(dirs).rmdir
     end
 
-    before { dont_allow(Dude::Uninstall::Mover).move }
+    it('names the job folder and keeps it') { expect(result).to eq note }
+  end
 
-    context 'with an off.json of the user' do
-      let(:names) { [] }
-      let(:text) { '{"mine":1}' }
+  context 'with an empty job folder and an empty off folder' do
+    let(:kids) { ['j1'] }
+    let(:folders) { [off, job] }
+    let(:empty) { [job, off] }
 
-      it('leaves it, with no note') { expect(sut.run).to eq [] }
+    before do
+      moved
+      mock(dirs).rmdir(job) { kids.delete('j1') }
+      mock(dirs).rmdir(off)
     end
 
-    context 'with an off.json that git tracks' do
-      let(:tracked) { true }
+    it('removes the job folder and the off folder') { expect(result).to eq [] }
+  end
 
-      it('leaves it, with no note') { expect(sut.run).to eq [] }
+  context 'with a job that climbs out of the off folder' do
+    let(:kids) { ['../../..'] }
+    let(:folders) { [off] }
+    let(:note) { ['dude/off/../../.. (session files)'] }
+
+    before do
+      moved
+      dont_allow(dirs).rmdir
     end
 
-    context 'with an off.json that is not JSON' do
-      let(:text) { 'my notes' }
+    it('names it and removes nothing') { expect(result).to eq note }
+  end
 
-      it('leaves it, with no note') { expect(sut.run).to eq [] }
+  context 'when off.json cannot move' do
+    let(:note) { ['dude/off.json (cannot move)'] }
+
+    before { moved(false) }
+
+    it('names off.json') { expect(result).to eq note }
+  end
+
+  context 'when a parked dude stays' do
+    let(:text) { '{"ann":{},"bob":{}}' }
+
+    before { dont_allow(mover).move }
+
+    it('keeps off.json') { expect(result).to eq [] }
+  end
+
+  context 'with an empty off.json' do
+    let(:names) { [] }
+    let(:text) { '{}' }
+
+    before { dont_allow(mover).move }
+
+    it('keeps it') { expect(result).to eq [] }
+  end
+
+  context 'with an off.json of the user' do
+    let(:names) { [] }
+    let(:text) { '{"mine":1}' }
+
+    before { dont_allow(mover).move }
+
+    it('leaves it, with no note') { expect(result).to eq [] }
+  end
+
+  context 'with an off.json that git tracks' do
+    let(:tracked) { true }
+
+    before { dont_allow(mover).move }
+
+    it('leaves it, with no note') { expect(result).to eq [] }
+  end
+
+  context 'with an off.json that is not JSON' do
+    let(:text) { 'my notes' }
+
+    before { dont_allow(mover).move }
+
+    it('leaves it, with no note') { expect(result).to eq [] }
+  end
+
+  context 'with no off.json' do
+    let(:text) { raise Errno::ENOENT }
+
+    before { dont_allow(mover).move }
+
+    it('names nothing') { expect(result).to eq [] }
+  end
+
+  context 'with a job folder that has files' do
+    let(:text) { '{}' }
+    let(:kids) { ['j1'] }
+    let(:folders) { [off, job] }
+    let(:note) { ['dude/off/j1 (session files)'] }
+
+    before do
+      dont_allow(mover).move
+      dont_allow(dirs).rmdir
     end
 
-    context 'with no off.json' do
-      let(:text) { raise Errno::ENOENT }
+    it('keeps the job folder, named once') { expect(result).to eq note }
+  end
 
-      it('names nothing') { expect(sut.run).to eq [] }
+  context 'with a job folder that is a link' do
+    let(:text) { '{}' }
+    let(:kids) { ['j1'] }
+    let(:folders) { [off, job] }
+    let(:links) { [job] }
+    let(:note) { ['dude/off/j1 (session files)'] }
+    let(:empty) { [job] }
+
+    before do
+      dont_allow(mover).move
+      dont_allow(dirs).rmdir
     end
 
-    context 'with an off folder' do
-      let(:text) { '{}' }
-      let(:folders) { [off, job] }
-      let(:empty) { [] }
-      let(:note) { ['dude/off/j1 (session files)'] }
+    it('keeps the link') { expect(result).to eq note }
+  end
+
+  context 'when the off folder is a link' do
+    let(:names) { [] }
+    let(:kids) { ['j1'] }
+    let(:folders) { [off] }
+    let(:links) { [off] }
+
+    before do
+      dont_allow(mover).move
+      dont_allow(dirs).rmdir
+    end
+
+    it('does not look in it') { expect(result).to eq [] }
+  end
+
+  context 'with the real objects of the defaults' do
+    context 'with a File that reads a file of the user' do
+      let(:sut) { described_class.new('/h', '/f', names) }
 
       before do
-        stub(dirs).children(off) { ['j1'] }
-        stub(dirs).empty? { empty.include?(_1) }
-        dont_allow(dirs).rmdir
+        mock(File).read('/h/dude/off.json', encoding: 'UTF-8') { '{"mine":1}' }
+        stub(File).directory?('/h/dude/off') { false }
       end
 
-      it('keeps a job with files, named once') { expect(sut.run).to eq note }
+      it('names nothing') { expect(result).to eq [] }
+    end
 
-      context 'with a file in the job folder' do
-        before { stub(dirs).children(job) { ['notes.txt'] } }
+    context 'with a Dir that finds an empty off folder' do
+      let(:sut) { described_class.new('/h', '/f', names, files) }
+      let(:text) { '{"mine":1}' }
+      let(:folders) { [off] }
 
-        it('keeps the files of a job folder') { expect(sut.run).to eq note }
+      before do
+        stub(Dir).children(off) { [] }
+        stub(Dir).empty?(off) { true }
+        mock(Dir).rmdir(off)
       end
 
-      context 'with a link to an empty folder' do
-        let(:links) { [job] }
-        let(:empty) { [job] }
+      it('removes it') { expect(result).to eq [] }
+    end
 
-        it('keeps the link') { expect(sut.run).to eq note }
+    context 'with a Mover that moves off.json' do
+      let(:sut) { described_class.new('/h', '/f', names, files, dirs) }
+
+      before do
+        stub(Dude::Uninstall::GitCheck).new { git }
+        stub(FileUtils).mkdir_p
+        mock(FileUtils).mv('/h/dude/off.json', '/f/dude/off.json')
       end
 
-      context 'when it is a link' do
-        let(:links) { [off] }
+      it('moves it') { expect(result).to eq [] }
+    end
 
-        it('does not look in it') { expect(sut.run).to eq [] }
+    context 'with a GitCheck that says git tracks off.json' do
+      let(:sut) { described_class.new('/h', '/f', names, files, dirs) }
+      let(:tracked) { true }
+
+      before do
+        mock(Dude::Uninstall::GitCheck).new { git }
+        dont_allow(Dude::Uninstall::Mover).move
       end
+
+      it('leaves it') { expect(result).to eq [] }
     end
   end
 end

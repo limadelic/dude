@@ -6,16 +6,16 @@ module Dude
   class Uninstall
     class Steps
       class Parked
-        def initialize(home, folder, names, files = File, dirs = Dir)
-          @dude = File.join(home, 'dude')
-          @folder = folder
-          @names = names
-          @files = files
-          @dirs = dirs
+        def initialize(
+          home, folder, names, files = File, dirs = Dir, mover = Mover,
+          git = GitCheck.new
+        )
+          @dude, @folder, @names = File.join(home, 'dude'), folder, names
+          @files, @dirs, @mover, @git = files, dirs, mover, git
         end
 
         def run
-          notes = gone? && !off_json_moved? ? ['dude/off.json (cannot move)'] : []
+          notes = gone? && !off_moved? ? ['dude/off.json (cannot move)'] : []
           notes + sessions
         end
 
@@ -27,7 +27,7 @@ module Dude
             data.keys.all? { @names.include?(_1) } && !tracked?
         end
 
-        def tracked? = GitCheck.new.tracked?(off_json)
+        def tracked? = @git.tracked?(off_json)
 
         def read
           JSON.parse(@files.read(off_json, encoding: 'UTF-8'))
@@ -37,8 +37,8 @@ module Dude
 
         def off_json = File.join(@dude, 'off.json')
 
-        def off_json_moved?
-          Mover.move(off_json, File.join(@folder, 'dude/off.json'))
+        def off_moved?
+          @mover.move(off_json, File.join(@folder, 'dude/off.json'))
         end
 
         def off = File.join(@dude, 'off')
