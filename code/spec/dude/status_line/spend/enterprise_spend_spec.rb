@@ -4,6 +4,8 @@ require 'dude/status_line/spend/enterprise_spend'
 describe Dude::StatusLine::Spend::EnterpriseSpend do
   include RR::DSL
 
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
   let(:sut) do
     described_class.new(
       month, today, clock, calendar, checkpoint, limit, rates: rates
