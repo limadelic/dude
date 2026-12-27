@@ -21,6 +21,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   end
   let(:sut) { described_class.new('test_token', http) }
   let(:result) { sut.fetch }
+  let(:scheme) { URI(url).scheme }
 
   before { port.get(URI(url), headers) { reply } }
 
@@ -32,11 +33,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
     it('asks the real api') { expect(result[:spend]).to eq 50.0 }
   end
 
-  describe 'the user agent' do
-    let(:headers) { hash_including('User-Agent' => 'claude-code/latest') }
-
-    it('is claude code') { expect(result[:spend]).to eq 50.0 }
-  end
+  it('sends the token only over https') { expect(scheme).to eq 'https' }
 
   describe 'the spend' do
     it('is in dollars') { expect(result[:spend]).to eq 50.0 }

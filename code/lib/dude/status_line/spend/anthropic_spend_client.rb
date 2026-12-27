@@ -7,7 +7,6 @@ module Dude
     module Spend
       class AnthropicSpendClient
         API_URL = 'https://api.anthropic.com/api/oauth/usage'
-        LOOPBACK = %w[127.0.0.1 localhost ::1].freeze
 
         def initialize(token, http = Http.new)
           @token = token
@@ -15,7 +14,7 @@ module Dude
         end
 
         def fetch
-          usage(JSON.parse(@http.get(uri, headers))) if secure?
+          usage(JSON.parse(@http.get(uri, headers)))
         rescue StandardError
           nil
         end
@@ -23,12 +22,6 @@ module Dude
         private
 
         def uri = @uri ||= URI(API_URL)
-
-        def secure?
-          return true if uri.scheme == 'https'
-
-          uri.scheme == 'http' && LOOPBACK.include?(uri.hostname)
-        end
 
         def headers
           {
