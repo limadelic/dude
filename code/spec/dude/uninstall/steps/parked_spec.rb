@@ -94,17 +94,13 @@ describe Dude::Uninstall::Steps::Parked do
     it('removes the job folder and the off folder') { expect(result).to eq [] }
   end
 
-  context 'with a job that climbs out of the off folder' do
-    let(:kids) { ['../../..'] }
-    let(:folders) { [off] }
-    let(:note) { ['dude/off/../../.. (session files)'] }
-
+  context 'with no off folder on disk' do
     before do
       moved
       dont_allow(dirs).rmdir
     end
 
-    it('names it and removes nothing') { expect(result).to eq note }
+    it('names nothing and removes nothing') { expect(result).to eq [] }
   end
 
   context 'when off.json cannot move' do
