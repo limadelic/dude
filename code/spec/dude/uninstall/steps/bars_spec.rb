@@ -4,6 +4,8 @@ require 'tmpdir'
 require 'fileutils'
 
 describe Dude::Uninstall::Steps::Bars do
+  include RR::DSL
+
   around do |example|
     Dir.mktmpdir do |dir|
       @home = File.realpath(dir)
@@ -56,20 +58,6 @@ describe Dude::Uninstall::Steps::Bars do
     expect(run).to eq ['dude/bars (cannot read)']
   end
 
-  context 'with a file of the user beside the bar files' do
-    let(:names) { %w[bar-one.json bar-two.json mine.json] }
-
-    def left = names.select { home_has?(_1) }
-
-    before { names.zip([now, now, '{"mine":1}']) { put(*_1) } }
-
-    it('names nothing') { expect(run).to eq [] }
-
-    it 'takes out only the bar files' do
-      expect { run }.to change { left }.to(['mine.json'])
-    end
-  end
-
   it 'moves a dude bar file and names nothing' do
     put('bar-one.json', now)
     expect(run).to eq []
@@ -89,14 +77,6 @@ describe Dude::Uninstall::Steps::Bars do
     run
 
     expect(home_has?('a.b.json')).to be true
-  end
-
-  it 'stays for a symlink' do
-    FileUtils.mkdir_p(bars)
-    File.symlink(File.join(@home, 'target'), File.join(bars, 'a-1.json'))
-    run
-
-    expect(File.symlink?(File.join(bars, 'a-1.json'))).to be true
   end
 
   it 'stays for a file that git tracks' do
@@ -149,5 +129,76 @@ describe Dude::Uninstall::Steps::Bars do
     run
 
     expect(File.file?(File.join(target, 'a-1.json'))).to be true
+  end
+
+  context 'with the disk from outside' do
+    let(:sut) { described_class.new('/h', '/f', files, dirs, shell) }
+    let(:files) { Object.new }
+    let(:dirs) { Object.new }
+    let(:shell) { Object.new }
+    let(:status) { Object.new }
+    let(:stat) { Object.new }
+    let(:mover) { Dude::Uninstall::Mover }
+    let(:names) { ['a-1.json'] }
+    let(:plain) { true }
+    let(:exist) { true }
+    let(:answer) { ["b-2.json\n", '', status] }
+    let(:git) { ['git', '-C', '/h/dude/bars', 'ls-files', '--', '.'] }
+
+    before do
+      stub(dirs).exist?('/h/dude/bars') { exist }
+      stub(dirs).children('/h/dude/bars') { names }
+      stub(dirs).empty?('/h/dude/bars') { false }
+      stub(status).success? { true }
+      stub(shell).capture3(*git) { answer }
+    end
+
+    before do
+      stub(files).symlink?('/h/dude/bars') { false }
+      stub(files).exist? { true }
+      stub(files).lstat { stat }
+      stub(stat).file? { plain }
+      stub(files).read { _1.end_with?('/mine.json') ? '{"mine":1}' : now }
+    end
+
+    context 'with a file of the user and a tracked one beside the bars' do
+      let(:names) { %w[bar-one.json bar-two.json mine.json b-2.json] }
+
+      before do
+        %w[bar-one.json bar-two.json].each do |name|
+          mock(mover).move("/h/dude/bars/#{name}", "/f/dude/bars/#{name}")
+        end
+      end
+
+      it('takes only the bars, no note') { expect(sut.run).to eq [] }
+    end
+
+    context 'with a file that stays' do
+      before { dont_allow(mover).move }
+
+      context 'when it is a link to a bar file' do
+        let(:plain) { false }
+
+        it('leaves the link') { expect(sut.run).to eq [] }
+      end
+
+      context 'when its name goes on after .json' do
+        let(:names) { ['a-1.json.bak'] }
+
+        it('leaves it') { expect(sut.run).to eq [] }
+      end
+
+      context 'when there is no bars folder' do
+        let(:exist) { false }
+
+        it('names nothing') { expect(sut.run).to eq [] }
+      end
+
+      context 'when git is not there' do
+        let(:answer) { raise Errno::ENOENT }
+
+        it('leaves all, with no note') { expect(sut.run).to eq [] }
+      end
+    end
   end
 end

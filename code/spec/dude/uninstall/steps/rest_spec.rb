@@ -43,7 +43,7 @@ describe Dude::Uninstall::Steps::Rest do
     context 'with a note of a longer name' do
       let(:notes) { ['dude/restart.old (cannot move)'] }
 
-      it('names both') { expect(rest).to include('dude/restart') }
+      it('names each file still') { expect(rest).to eq(stay) }
     end
 
     context 'with an empty folder' do
