@@ -5,25 +5,20 @@ require 'eli'
 describe Dude::Dudes::Checks::EliCheck do
   include RR::DSL
 
-  let(:path) { '/fixture/moth/CLAUDE.local.md' }
   let(:roster) { { 'moth.gnat' => { 'dom' => 'moth', 'type' => 'solo' } } }
   let(:blocks) { [['🦋 moth', [['moth.gnat', '  moth.gnat']]]] }
-  let(:agents) { Object.new }
-  let(:sut) { described_class.new(blocks, roster, agents) }
+  let(:locals) { Object.new }
+  let(:sut) { described_class.new(blocks, roster, locals) }
+  let(:lines) do
+    ['🦋 moth', '  moth.gnat', '    eli: boom', '1 of 1 fail']
+  end
 
   before do
-    stub(agents).rows('--all') { [] }
-    stub(Dude::Local::Resolver).new(anything, anything) do
-      Struct.new(:path).new(path)
-    end
-    stub(File).exist?(path) { true }
+    stub(locals).of('moth.gnat') { '/fixture/moth/CLAUDE.local.md' }
     stub(::Eli::CLI).new(anything) { raise 'boom' }
   end
 
-  it 'shows the error for that dude and fails' do
-    expect(sut.lines).to eq(
-      ['🦋 moth', '  moth.gnat', '    eli: boom', '1 of 1 fail']
-    )
-    expect(sut.failed?).to be(true)
-  end
+  it('shows the error for that dude') { expect(sut.lines).to eq(lines) }
+
+  it('fails') { expect(sut.failed?).to be(true) }
 end

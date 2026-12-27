@@ -1,7 +1,7 @@
 require_relative '../../eli'
-require_relative '../../loops/agents'
 require_relative '../../local/resolver'
 require_relative 'eli_argv'
+require_relative 'paths'
 
 module Dude
   module Dudes
@@ -10,10 +10,11 @@ module Dude
         SKIP = :skip
         NONE = :none
 
-        def initialize(blocks, roster, agents = Loops::Agents.new)
+        def initialize(blocks, roster, paths = Paths.new, eli = Dude::Eli)
           @blocks = blocks
           @argv = EliArgv.new(roster)
-          @cwds = agents.rows('--all').to_h { |row| [row['name'], row['cwd']] }
+          @paths = paths
+          @eli = eli
         end
 
         def lines
@@ -41,17 +42,10 @@ module Dude
         end
 
         def check(name)
-          path = path_of(name)
-          return Dude::Eli.check(@argv.call(name, path)) if exists?(path)
+          path = @paths.of(name)
+          return @eli.check(@argv.call(name, path)) if path
 
           name.match?(Local::Resolver::FORK) ? SKIP : NONE
-        end
-
-        def exists?(path) = path && File.exist?(path)
-
-        def path_of(name)
-          input = { 'name' => name, 'cwd' => @cwds[name] }
-          Local::Resolver.new(input, "#{Dir.home}/.claude").path
         end
 
         def failing
