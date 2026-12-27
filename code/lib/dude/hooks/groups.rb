@@ -10,17 +10,15 @@ module Dude
         @bin = bin
       end
 
-      def place(data)
-        HOOKS.reduce(drop(data, OLD_MINION)) do |acc, h|
-          edit(acc, h) { _1.place(_2) }
-        end
-      end
+      def place(data) = edit_all(data) { _1.place(_2) }
 
-      def clear(data) = edit(drop_all(data), RECAP) { _1.clear(_2) }
+      def clear(data) = edit_all(data) { _1.clear(_2) }
 
       private
 
-      def drop_all(data) = (HOOKS + [OLD_MINION]).reduce(data) { drop(_1, _2) }
+      def edit_all(data, &)
+        HOOKS.reduce(drop(data, OLD_MINION)) { |acc, h| edit(acc, h, &) }
+      end
 
       def edit(data, hook)
         list = groups(data, hook.event)

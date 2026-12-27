@@ -9,7 +9,7 @@ module Dude
       def place(groups)
         line = line_from(groups)
         home = groups.find { @hook.covers?(_1) && holds?(_1) }
-        list = groups.filter_map { |g| sweep(g, (line if g.equal?(home))) }
+        list = groups.filter_map { |g| settle(g, (line if g.equal?(home))) }
         home ? list : list + [group(line)]
       end
 
@@ -23,8 +23,10 @@ module Dude
         { 'command' => "#{@bin} #{@hook.word}", **slow.to_h.slice('timeout') }
       end
 
+      def settle(group, line) = holds?(group) ? sweep(group, line) : group
+
       def sweep(group, line)
-        return group unless holds?(group)
+        return group unless mine?(group)
 
         entries = line ? aim(group, line) : group['hooks'].reject { ours?(_1) }
         entries.empty? ? nil : group.merge('hooks' => entries)
@@ -39,9 +41,9 @@ module Dude
         end
       end
 
-      def holds?(group)
-        @hook.reaches?(group) && Array(group['hooks']).any? { ours?(_1) }
-      end
+      def holds?(group) = @hook.reaches?(group) && mine?(group)
+
+      def mine?(group) = Array(group['hooks']).any? { ours?(_1) }
 
       def ours?(entry) = @hook.ours?(entry)
 

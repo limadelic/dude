@@ -31,6 +31,9 @@ describe Dude::Hooks::Groups do
     let(:bin_data) do
       { 'hooks' => { 'PreToolUse' => [{ 'hooks' => [old_bin] }] } }
     end
+    let(:star_old) { { 'matcher' => '*', 'hooks' => [old_bin] } }
+    let(:star_new) { { 'matcher' => '*', 'hooks' => [minion] } }
+    let(:star_data) { { 'hooks' => { 'PreToolUse' => [star_old] } } }
     let(:old_data) { { 'hooks' => { 'PreToolUse' => [old_group] } } }
     let(:null_data) { { 'hooks' => { 'PreToolUse' => [null_group] } } }
 
@@ -48,6 +51,10 @@ describe Dude::Hooks::Groups do
 
     it 'aims an old bin path at the new bin' do
       expect(pre_tool[bin_data]).to eq([minion_group])
+    end
+
+    it 'aims an old bin path under a star at the new bin' do
+      expect(pre_tool[star_data]).to eq([star_new])
     end
 
     it 'drops the old minion group' do
@@ -136,6 +143,36 @@ describe Dude::Hooks::Groups do
 
     it 'does not change its input' do
       expect { sut.clear(data) }.not_to change { data.to_s }
+    end
+  end
+
+  describe '#clear under any matcher' do
+    def start(matcher, *lines)
+      clear('SessionStart', 'matcher' => matcher, 'hooks' => lines)
+    end
+
+    def tool(matcher, *lines)
+      clear('PreToolUse', 'matcher' => matcher, 'hooks' => lines)
+    end
+
+    def clear(event, group)
+      sut.clear('hooks' => { event => [group] }).dig('hooks', event)
+    end
+
+    it 'takes out a recap under a wider matcher' do
+      expect(start('startup|resume|compact', recap)).to be_nil
+    end
+
+    it 'takes out a recap under a matcher with no compact' do
+      expect(start('startup', recap)).to be_nil
+    end
+
+    it('takes out a star minion') { expect(tool('*', minion)).to be_nil }
+
+    it('takes out a Bash minion') { expect(tool('Bash', old_bin)).to be_nil }
+
+    it 'keeps the line of the user in the group' do
+      expect(tool('*', minion, user).first['hooks']).to eq([user])
     end
   end
 end

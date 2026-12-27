@@ -100,7 +100,7 @@ Feature: Hooks on and off
   Scenario: Hooks on leaves one recap for each event
     * > dude hooks on
       | hooks are on |
-    * > cat ~/.claude/settings.json | sed 's|/.*/dude|dude|'
+    * > cat ~/.claude/settings.json | sed "s|$(whence -p dude)|current|"
       """
       {
         "hooks": {
@@ -109,7 +109,7 @@ Feature: Hooks on and off
               "hooks": [
                 {
                   "type": "command",
-                  "command": "dude recap",
+                  "command": "current recap",
                   "timeout": 300
                 }
               ]
@@ -121,7 +121,7 @@ Feature: Hooks on and off
               "hooks": [
                 {
                   "type": "command",
-                  "command": "dude recap"
+                  "command": "current recap"
                 }
               ]
             }
@@ -131,13 +131,23 @@ Feature: Hooks on and off
               "hooks": [
                 {
                   "type": "command",
-                  "command": "dude minion"
+                  "command": "current minion"
                 }
               ]
             }
           ]
         }
       }
+      """
+
+  @settings:recappair
+  Scenario: Hooks on then off leaves no line of ours
+    * > dude hooks on
+    * > dude hooks off
+      | hooks are off |
+    * > cat ~/.claude/settings.json
+      """
+      {}
       """
 
   @settings:notjson

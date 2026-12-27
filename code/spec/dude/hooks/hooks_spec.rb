@@ -101,14 +101,6 @@ describe Dude::Hooks do
       .to eq([{ 'hooks' => [recap] }])
   end
 
-  it 'leaves the user line with a wider matcher on off' do
-    line = { 'matcher' => 'startup|resume|compact', 'hooks' => [recap] }
-    settings('hooks' => { 'SessionStart' => [line] })
-    sut.run(%w[on])
-    sut.run(%w[off])
-    expect(read_settings).to eq('hooks' => { 'SessionStart' => [line] })
-  end
-
   it 'takes out only our group and keeps the other keys' do
     user = { 'PreToolUse' => [{ 'matcher' => 'Read', 'hooks' => [mine] }] }
     settings('hooks' => user, 'theme' => 'dark')
