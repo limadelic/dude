@@ -10,14 +10,13 @@ describe Dude::Eli do
   let(:code) { 0 }
   let(:out) { '' }
   let(:err) { '' }
-
-  before do
-    stub(linter).run(argv) do
-      $stdout.print out
-      $stderr.print err
-      code
-    end
+  let(:reply) do
+    $stdout.print out
+    $stderr.print err
+    code
   end
+
+  before { stub(linter).run(argv) { reply } }
 
   describe '.argv' do
     it 'is local with the word and the file' do
@@ -109,17 +108,13 @@ describe Dude::Eli do
     end
 
     context 'when elint crashes' do
-      before { stub(linter).run(argv) { raise 'boom' } }
+      let(:reply) { raise 'boom' }
 
       it('returns the error') { expect(check).to eq(['eli: boom']) }
 
       it 'puts back the standard output and error' do
         expect { check }.not_to(change { [$stdout, $stderr] })
       end
-    end
-
-    it 'puts back the standard output and error' do
-      expect { check }.not_to(change { [$stdout, $stderr] })
     end
   end
 end
