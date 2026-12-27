@@ -6,9 +6,10 @@ module Dude
     class SettingsFile
       MODE = 0o644
 
-      def initialize(path, swap: Swap.new)
+      def initialize(path, swap: Swap.new, files: File)
         @path = path
         @swap = swap
+        @files = files
       end
 
       def read
@@ -26,15 +27,15 @@ module Dude
       private
 
       def text
-        File.exist?(@path) ? File.read(@path) : '{}'
+        @files.exist?(@path) ? @files.read(@path) : '{}'
       end
 
       def target
-        File.exist?(@path) ? File.realpath(@path) : @path
+        @files.exist?(@path) ? @files.realpath(@path) : @path
       end
 
       def mode_of(path)
-        File.exist?(path) ? File.stat(path).mode & 0o7777 : MODE
+        @files.exist?(path) ? @files.stat(path).mode & 0o7777 : MODE
       end
     end
   end

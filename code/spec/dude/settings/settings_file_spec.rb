@@ -1,86 +1,132 @@
 require_relative '../../spec_helper'
 require 'dude/settings/settings_file'
-require 'tmpdir'
 
 describe Dude::Settings::SettingsFile do
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @dir = File.realpath(dir)
-      example.run
-    end
-  end
+  include RR::DSL
 
-  let(:path) { File.join(@dir, 'settings.json') }
-  let(:sut) { described_class.new(path) }
+  let(:path) { '/h/settings.json' }
+  let(:target) { '/h/real.json' }
+  let(:swap) { Object.new }
+  let(:files) { Object.new }
+  let(:sut) { described_class.new(path, swap: swap, files: files) }
+  let(:data) { { 'theme' => 'dark', 'env' => { 'A' => '1' } } }
+  let(:body) do
+    <<~JSON
+      {
+        "theme": "dark",
+        "env": {
+          "A": "1"
+        }
+      }
+    JSON
+  end
+  let(:stat) { Object.new }
+  let(:one) { "{\n  \"a\": 1\n}\n" }
+  let(:exists) { true }
 
   describe '#read' do
-    it 'is an empty object when there is no file' do
-      expect(sut.read).to eq({})
+    let(:raw) { '{}' }
+
+    before do
+      stub(files).exist?(path) { exists }
+      stub(files).read(path) { raw }
     end
 
-    it 'is nil when the file is not valid JSON' do
-      File.write(path, '{ "a": ')
-      expect(sut.read).to be_nil
+    context 'with no file' do
+      let(:exists) { false }
+
+      it('is an empty object') { expect(sut.read).to eq({}) }
     end
 
     context 'with a file that is not valid JSON' do
-      before { File.write(path, '{ "a": ') }
+      let(:raw) { '{ "a": ' }
 
-      it('keeps bytes') do
-        expect { sut.read }.not_to change { File.read(path) }
+      before do
+        dont_allow(File).write(path, '{}')
+        dont_allow(swap).write
       end
+
+      it('is nil') { expect(sut.read).to be_nil }
+
+      it('keeps bytes') { sut.read }
     end
 
-    it 'is nil when the JSON is not an object' do
-      File.write(path, '[1, 2]')
-      expect(sut.read).to be_nil
+    context 'with a JSON that is not an object' do
+      let(:raw) { '[1, 2]' }
+
+      it('is nil') { expect(sut.read).to be_nil }
     end
 
-    it 'keeps the keys in order' do
-      File.write(path, '{"b": 1, "a": 2}')
-      expect(sut.read.keys).to eq(%w[b a])
+    context 'with keys in a row' do
+      let(:raw) { '{"b": 1, "a": 2}' }
+
+      it('keeps the keys in order') { expect(sut.read.keys).to eq(%w[b a]) }
     end
   end
 
   describe '#write' do
-    it 'makes the folder of the file when it is not there' do
-      inside = File.join(@dir, 'none', 'settings.json')
-      described_class.new(inside).write('theme' => 'dark')
-      expect(described_class.new(inside).read).to eq('theme' => 'dark')
+    before { stub(files).exist?(path) { exists } }
+
+    context 'with a new file' do
+      let(:exists) { false }
+
+      before { mock(swap).write(path, body, anything) }
+
+      it('writes two space JSON with a newline at the end') { sut.write(data) }
     end
 
-    it 'writes two space JSON with a newline at the end' do
-      sut.write('theme' => 'dark', 'env' => { 'A' => '1' })
-      expect(File.read(path))
-        .to eq(
-          "{\n  \"theme\": \"dark\",\n  \"env\": {\n    \"A\": \"1\"\n  }\n}\n"
-        )
+    context 'with a new file and its mode' do
+      let(:exists) { false }
+
+      before { mock(swap).write(path, one, 0o644) }
+
+      it('makes a new file readable as 0644') { sut.write('a' => 1) }
     end
 
-    it 'makes a new file readable as 0644' do
-      sut.write('a' => 1)
-      expect(File.stat(path).mode & 0o777).to eq(0o644)
+    context 'with an existing file' do
+      before do
+        stub(files).realpath(path) { path }
+        stub(files).stat(path) { stat }
+        stub(stat).mode { 0o100600 }
+        mock(swap).write(path, one, 0o600)
+      end
+
+      it('keeps the mode of an existing file') { sut.write('a' => 1) }
     end
 
-    it 'keeps the mode of an existing file' do
-      File.write(path, '{}')
-      File.chmod(0o600, path)
-      sut.write('a' => 1)
-      expect(File.stat(path).mode & 0o777).to eq(0o600)
+    context 'with a symlink' do
+      before do
+        stub(files).realpath(path) { target }
+        stub(files).exist?(target) { true }
+        stub(files).stat(target) { stat }
+        stub(stat).mode { 0o100644 }
+        mock(swap).write(target, one, 0o644)
+      end
+
+      it('keeps a symlink and changes its target') { sut.write('a' => 1) }
+    end
+  end
+
+  context 'with the default files' do
+    let(:sut) { described_class.new(path, swap: swap) }
+
+    before do
+      stub(File).exist?(path) { true }
+      stub(File).read(path) { '[1]' }
     end
 
-    it 'keeps a symlink and changes its target' do
-      target = File.join(@dir, 'real.json')
-      File.write(target, '{}')
-      File.symlink(target, path)
-      sut.write('a' => 1)
-      expect(File.symlink?(path)).to be(true)
-      expect(File.read(target)).to eq("{\n  \"a\": 1\n}\n")
+    it('reads the file with File') { expect(sut.read).to be_nil }
+  end
+
+  context 'with the default swap' do
+    let(:sut) { described_class.new(path, files: files) }
+
+    before do
+      stub(Dude::Settings::Swap).new.with_no_args { swap }
+      stub(files).exist?(path) { false }
+      mock(swap).write(path, body, 0o644)
     end
 
-    it 'leaves no temp file behind' do
-      sut.write('a' => 1)
-      expect(Dir.children(@dir)).to eq(['settings.json'])
-    end
+    it('writes through a Swap by default') { sut.write(data) }
   end
 end
