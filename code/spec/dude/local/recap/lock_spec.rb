@@ -326,5 +326,14 @@ describe Dude::Local::Recap::Lock do
 
       it('expands the path first') { expect(relative).to end_with(digest) }
     end
+
+    context 'with the default files' do
+      let(:expanded) { "#{Digest::SHA1.hexdigest(path)}.lock" }
+      let(:bare) { described_class.key(path) }
+
+      before { mock(File).realpath(path) { path } }
+
+      it('keys the path with File') { expect(bare).to end_with(expanded) }
+    end
   end
 end
