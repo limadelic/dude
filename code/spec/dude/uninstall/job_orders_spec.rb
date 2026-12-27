@@ -44,8 +44,19 @@ describe Dude::Uninstall::JobOrders do
 
   it 'names the order of a gone job that cannot move' do
     job('j1', 'sess-a')
-    allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
+    stub(FileUtils).mv { raise Errno::EACCES }
     expect(notes).to eq ['jobs/j1/order (cannot move)']
+  end
+
+  context 'with a state that cannot be read' do
+    let(:state_path) { File.join(@home, 'jobs/j1/state.json') }
+
+    before do
+      job('j1', 'sess-a')
+      stub(JSON).load_file(state_path) { raise Errno::EACCES }
+    end
+
+    it('skips a job whose state cannot be read') { expect(notes).to eq [] }
   end
 
   it 'skips a job whose state is not JSON' do

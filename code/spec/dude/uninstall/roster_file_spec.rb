@@ -139,13 +139,13 @@ describe Dude::Uninstall::RosterFile do
 
   it 'names a roster that cannot move' do
     write('silos' => { 'a' => {} }, 'doms' => {})
-    allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
+    stub(FileUtils).mv { raise Errno::EACCES }
     expect(sut.run(['a'], [])).to eq ['dude/roster.json (cannot move)']
   end
 
   it 'names a roster that cannot be copied and does not cut it' do
     write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => {})
-    allow(FileUtils).to receive(:cp).and_raise(Errno::EACCES)
+    stub(FileUtils).cp { raise Errno::EACCES }
     expect(sut.stop(['a'], [])).to eq ['dude/roster.json (cannot copy)']
     expect(File.exist?(path)).to be true
   end
@@ -188,7 +188,7 @@ describe Dude::Uninstall::RosterFile do
   it 'names a roster that cannot be written and keeps it' do
     write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => {})
     expect(sut.stop(['a'], [])).to be_nil
-    allow(File).to receive(:rename).and_raise(Errno::EACCES)
+    stub(File).rename { raise Errno::EACCES }
     expect(sut.run(['a'], [])).to eq ['dude/roster.json (cannot write)']
     expect(stored['silos'].keys).to eq %w[a b]
   end
