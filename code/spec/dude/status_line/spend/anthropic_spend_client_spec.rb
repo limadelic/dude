@@ -1,191 +1,177 @@
 require_relative '../../../spec_helper'
 require 'dude/status_line/spend/anthropic_spend_client'
 
-describe Dude::StatusLine::Spend::AnthropicSpendClient do
+describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   include RR::DSL
-  let(:http_mock) { Object.new }
-  let(:response_mock) { Net::HTTPOK.new('1.1', '200', 'OK') }
-  let(:http_factory) { proc { http_mock } }
-  let(:sut) { described_class.new(token, http_factory) }
-  let(:token) { 'test_token' }
 
-  before do
-    stub(http_mock).request(anything) { response_mock }
+  let(:http) { Object.new }
+  let(:body) { { 'extra_usage' => usage } }
+  let(:usage) { { 'used_credits' => 5000 } }
+  let(:text) { JSON.generate(body) }
+  let(:url) { 'https://api.example.test/usage' }
+  let(:headers) do
+    {
+      'Authorization' => 'Bearer test_token',
+      'anthropic-version' => '2023-06-01',
+      'Content-Type' => 'application/json',
+      'User-Agent' => 'claude-code/latest'
+    }
+  end
+  let(:sut) { described_class.new('test_token', url, http) }
+  let(:result) { sut.fetch }
+
+  before { stub(http).get(URI(url), headers) { text } }
+
+  context 'when no url is given' do
+    let(:sut) { described_class.new('test_token', nil, http) }
+    let(:default) { 'https://api.anthropic.com/api/oauth/usage' }
+
+    before { mock(http).get(URI(default), headers) { text } }
+
+    it('asks the api of anthropic') { expect(result[:spend]).to eq 50.0 }
   end
 
-  def reply(body)
-    stub(response_mock).body { JSON.generate(body) }
-  end
+  describe 'the spend' do
+    it 'is in dollars' do
+      expect(result[:spend]).to eq 50.0
+    end
 
-  def ipv6_server
-    TCPServer.new('::1', 0)
-  rescue SystemCallError
-    nil
-  end
-
-  def answer(conn, body)
-    conn.gets("\r\n\r\n")
-    head = "HTTP/1.1 200 OK\r\nContent-Length: #{body.bytesize}\r\n\r\n"
-    conn.write(head + body)
-    conn.close
-  end
-
-  describe '#fetch' do
-    it 'sets User-Agent header' do
-      verify = proc do |req|
-        expect(req['User-Agent']).to eq('claude-code/latest')
-        response_mock
+    context 'when the activity server replies' do
+      let(:body) do
+        {
+          'results' => [{ 'metrics' => { 'spend' => 12.5 } }],
+          'extra_usage' => { 'used_credits' => 5000, 'monthly_limit' => 25_000 }
+        }
       end
-      stub(http_mock).request { |req| verify.call(req) }
-      reply('extra_usage' => { 'used_credits' => 5000 })
 
-      sut.fetch
+      it 'comes from its metrics' do
+        expect(result).to eq(spend: 12.5, limit: 250.0)
+      end
     end
 
-    it 'returns spend in dollars from API response' do
-      reply('extra_usage' => { 'used_credits' => 5000 })
+    context 'when used_credits is 0' do
+      let(:usage) { { 'used_credits' => 0 } }
 
-      expect(sut.fetch[:spend]).to eq(50.0)
-    end
-
-    it 'returns the monthly limit in dollars from the same reply' do
-      reply(
-        'extra_usage' => { 'used_credits' => 5000, 'monthly_limit' => 25_000 }
-      )
-
-      expect(sut.fetch[:limit]).to eq(250.0)
-    end
-
-    it 'returns spend from the activity server reply' do
-      reply(
-        'results' => [{ 'metrics' => { 'spend' => 12.5 } }],
-        'extra_usage' => { 'monthly_limit' => 25_000 }
-      )
-
-      expect(sut.fetch).to eq(spend: 12.5, limit: 250.0)
-    end
-
-    it 'returns no value when extra_usage missing' do
-      reply('data' => 'something')
-
-      expect(sut.fetch).to be_nil
-    end
-
-    it 'returns no value when the reply is empty' do
-      reply({})
-
-      expect(sut.fetch).to be_nil
-    end
-
-    it 'returns no value when used_credits missing' do
-      reply('extra_usage' => { 'other_field' => 100 })
-
-      expect(sut.fetch).to be_nil
-    end
-
-    it 'returns no value when the reply is null' do
-      reply(nil)
-
-      expect(sut.fetch).to be_nil
-    end
-
-    it 'returns 0 spend when used_credits is 0' do
-      reply('extra_usage' => { 'used_credits' => 0 })
-
-      expect(sut.fetch).to eq(spend: 0.0, limit: nil)
-    end
-
-    it 'returns no limit when monthly_limit is null' do
-      reply('extra_usage' => { 'used_credits' => 5000, 'monthly_limit' => nil })
-
-      expect(sut.fetch[:limit]).to be_nil
-    end
-
-    it 'returns no limit when monthly_limit is missing' do
-      reply('extra_usage' => { 'used_credits' => 5000 })
-
-      expect(sut.fetch[:limit]).to be_nil
-    end
-
-    it 'returns no limit when the reply has no extra_usage' do
-      reply('results' => [{ 'metrics' => { 'spend' => 12.5 } }])
-
-      expect(sut.fetch).to eq(spend: 12.5, limit: nil)
-    end
-
-    it 'returns a limit of 0 when monthly_limit is 0' do
-      reply('extra_usage' => { 'used_credits' => 5000, 'monthly_limit' => 0 })
-
-      expect(sut.fetch[:limit]).to eq(0)
-    end
-
-    it 'returns no value when API call fails' do
-      stub(http_mock).request { raise StandardError, 'network error' }
-
-      expect(sut.fetch).to be_nil
-    end
-
-    it 'returns no value when the reply is not a success' do
-      unauthorized = Net::HTTPUnauthorized.new('1.1', '401', 'Unauthorized')
-      stub(http_mock).request(anything) { unauthorized }
-      stub(unauthorized).body { JSON.generate('error' => 'denied') }
-
-      expect(sut.fetch).to be_nil
-    end
-
-    it 'returns no value when the reply is not JSON' do
-      stub(response_mock).body { 'not json' }
-
-      expect(sut.fetch).to be_nil
-    end
-
-    it 'makes no request to a plain http host that is not loopback' do
-      calls = []
-      factory = proc { |uri| calls << uri && http_mock }
-      url = 'http://api.example.test/'
-      reply('extra_usage' => { 'used_credits' => 5000 })
-
-      expect(described_class.new(token, factory, url).fetch).to be_nil
-      expect(calls).to be_empty
-    end
-
-    it 'makes a request to plain http on loopback' do
-      client = described_class.new(token, http_factory, 'http://127.0.0.1:1/')
-      reply('extra_usage' => { 'used_credits' => 5000 })
-
-      expect(client.fetch[:spend]).to eq(50.0)
-    end
-
-    it 'reaches a plain http server on ipv6 loopback' do
-      server = ipv6_server
-      skip 'no ipv6 loopback' unless server
-      body = JSON.generate('extra_usage' => { 'used_credits' => 1250 })
-      serve = Thread.new { answer(server.accept, body) }
-      url = "http://[::1]:#{server.addr[1]}/"
-      client = described_class.new(token, nil, url)
-
-      expect(client.fetch[:spend]).to eq(12.5)
-    ensure
-      serve&.kill
-      server&.close
+      it('is 0') { expect(result).to eq(spend: 0.0, limit: nil) }
     end
   end
 
-  describe 'default http factory' do
-    it 'uses ssl for https' do
-      http = described_class.new(token).send(
-        :default_http_factory, URI('https://api.example.test/')
-      )
+  describe 'the limit' do
+    context 'when monthly_limit is set' do
+      let(:usage) { { 'used_credits' => 5000, 'monthly_limit' => 25_000 } }
 
-      expect(http.use_ssl?).to eq(true)
+      it('is in dollars') { expect(result[:limit]).to eq 250.0 }
     end
 
-    it 'skips ssl for http' do
-      http = described_class.new(token).send(
-        :default_http_factory, URI('http://127.0.0.1:1/')
-      )
+    context 'when monthly_limit is 0' do
+      let(:usage) { { 'used_credits' => 5000, 'monthly_limit' => 0 } }
 
-      expect(http.use_ssl?).to eq(false)
+      it('is 0') { expect(result[:limit]).to eq 0 }
+    end
+
+    context 'when monthly_limit is null' do
+      let(:usage) { { 'used_credits' => 5000, 'monthly_limit' => nil } }
+
+      it('is empty') { expect(result).to eq(spend: 50.0, limit: nil) }
+    end
+
+    context 'when monthly_limit is missing' do
+      it('is empty') { expect(result).to eq(spend: 50.0, limit: nil) }
+    end
+
+    context 'when extra_usage is missing' do
+      let(:body) { { 'results' => [{ 'metrics' => { 'spend' => 12.5 } }] } }
+
+      it('is empty') { expect(result).to eq(spend: 12.5, limit: nil) }
+    end
+  end
+
+  describe 'no value' do
+    context 'when extra_usage is missing' do
+      let(:body) { { 'data' => 'something' } }
+
+      it('returns nil') { expect(result).to be_nil }
+    end
+
+    context 'when the reply is empty' do
+      let(:body) { {} }
+
+      it('returns nil') { expect(result).to be_nil }
+    end
+
+    context 'when used_credits is missing' do
+      let(:usage) { { 'other_field' => 100 } }
+
+      it('returns nil') { expect(result).to be_nil }
+    end
+
+    context 'when the reply is null' do
+      let(:body) { nil }
+
+      it('returns nil') { expect(result).to be_nil }
+    end
+
+    context 'when the reply is not JSON' do
+      let(:text) { 'not json' }
+
+      it('returns nil') { expect(result).to be_nil }
+    end
+
+    context 'when the reply is not a success' do
+      let(:text) { nil }
+
+      it('returns nil') { expect(result).to be_nil }
+    end
+
+    context 'when the network fails' do
+      before { stub(http).get(URI(url), headers) { raise 'network error' } }
+
+      it('returns nil') { expect(result).to be_nil }
+    end
+  end
+
+  context 'when the url is broken' do
+    let(:sut) { described_class.new('test_token', 'http://[', http) }
+
+    it('returns nil') { expect(result).to be_nil }
+  end
+
+  context 'when the url is not http' do
+    let(:url) { 'ftp://localhost/' }
+
+    it('returns nil') { expect(result).to be_nil }
+  end
+
+  describe 'plain http' do
+    context 'with a host that is not loopback' do
+      let(:url) { 'http://api.example.test/' }
+      let(:asked) { [] }
+
+      before { stub(http).get { asked.push(url) && text } }
+
+      it('returns nil') { expect(result).to be_nil }
+
+      it 'makes no request' do
+        expect { result }.not_to change(asked, :size)
+      end
+    end
+
+    context 'with loopback' do
+      let(:url) { 'http://127.0.0.1:1/' }
+
+      it('returns the spend') { expect(result[:spend]).to eq 50.0 }
+    end
+
+    context 'with localhost' do
+      let(:url) { 'http://localhost:1/' }
+
+      it('returns the spend') { expect(result[:spend]).to eq 50.0 }
+    end
+
+    context 'with ipv6 loopback' do
+      let(:url) { 'http://[::1]:8080/' }
+
+      it('returns the spend') { expect(result[:spend]).to eq 50.0 }
     end
   end
 end

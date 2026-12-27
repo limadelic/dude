@@ -88,7 +88,7 @@ module Dude
           Dude::StatusLine::Spend::SpendCache.new.fetch do
             c = Dude::StatusLine::Spend::AnthropicSpendClient
             u = ENV['CLAUDE_ACTIVITY_URL']
-            (u ? c.new(token, nil, u) : c.new(token)).fetch
+            (u ? c.new(token, u) : c.new(token)).fetch
           end
         end
 
