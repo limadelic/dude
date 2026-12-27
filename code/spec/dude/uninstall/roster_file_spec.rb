@@ -38,7 +38,15 @@ describe Dude::Uninstall::RosterFile do
     let(:text) { '{ nope' }
 
     it('has no rows') { expect(sut.rows).to be_nil }
-    it('names it on stop') { expect(sut.stop(['a'], [])).to eq [name] }
+
+    context 'on stop' do
+      before do
+        dont_allow(Dude::Uninstall::Mover).move
+        dont_allow(Dude::Settings::SettingsFile).new
+      end
+
+      it('only names it') { expect(sut.stop(['a'], [])).to eq [name] }
+    end
   end
 
   context 'with a roster that is a folder' do
@@ -147,6 +155,14 @@ describe Dude::Uninstall::RosterFile do
       end
 
       it('has no note') { expect(sut.stop(['a'], ['d'])).to be_nil }
+
+      context 'before any cut' do
+        let(:note) { sut.stop(['a'], ['d']) }
+
+        before { dont_allow(store).write }
+
+        it('has a copy of each row') { expect(note).to be_nil }
+      end
     end
 
     context 'when it runs' do
@@ -222,13 +238,9 @@ describe Dude::Uninstall::RosterFile do
     let(:link) { true }
     let(:stuck) { "#{name} (a link, not a file)" }
 
-    it('names it') { expect(sut.stop(['a'], [])).to eq [stuck] }
-  end
+    before { dont_allow(files).read(path) }
 
-  context 'with no roster to stop on' do
-    let(:exists) { false }
-
-    it('has nothing to stop on') { expect(sut.stop(['a'], [])).to eq [] }
+    it('names it, no read') { expect(sut.stop(['a'], [])).to eq [stuck] }
   end
 
   context 'when it runs without a copy' do
@@ -244,9 +256,14 @@ describe Dude::Uninstall::RosterFile do
   context 'with a roster that cannot be written' do
     let(:stuck) { "#{name} (cannot write)" }
 
-    before { stub(store).write { raise Errno::EACCES } }
+    let(:left) { { 'silos' => { 'b' => {} }, 'doms' => {} } }
 
-    it('names it') { expect(sut.run(['a'], [])).to eq [stuck] }
+    before do
+      mock(store).write(left) { raise Errno::EACCES }
+      dont_allow(Dude::Uninstall::Mover).move
+    end
+
+    it('names it and keeps it') { expect(sut.run(['a'], [])).to eq [stuck] }
   end
 
   context 'with a roster that git tracks' do
