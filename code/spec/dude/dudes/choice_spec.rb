@@ -31,6 +31,18 @@ describe Dude::Dudes::Choice do
     before { stub(homes).new(folder, 'fig', 'dude2') { home } }
 
     it('is the first free number') { expect(sut.free).to eq('dude2') }
+
+    context 'when a live session holds the first name' do
+      let(:roster) { {} }
+      let(:rows) { [{ 'name' => 'dude', 'sessionId' => 'x9' }] }
+
+      before do
+        stub(homes).new(folder, 'fig', 'dude') { home }
+        stub(homes).new(folder, 'fig', 'dude1') { home }
+      end
+
+      it('is the next number') { expect(sut.free).to eq('dude1') }
+    end
   end
 
   describe '#taken?' do
