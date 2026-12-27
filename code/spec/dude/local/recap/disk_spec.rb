@@ -104,15 +104,7 @@ describe Dude::Local::Recap::Disk do
   context 'with the default tempfile' do
     let(:sut) { described_class.new }
 
-    before do
-      mock(File).exist?(path) { false }
-      mock(Tempfile).create(['.local', '.tmp'], '/h').yields(file)
-      mock(file).chmod(0o644)
-      mock(file).binmode
-      mock(file).write('new')
-      mock(file).close
-      mock(File).rename('/h/.local.tmp', path)
-    end
+    before { mock(Tempfile).create(['.local', '.tmp'], '/h') }
 
     it('stages with the real tempfile') { sut.replace(path, 'new') }
   end

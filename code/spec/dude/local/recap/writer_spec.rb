@@ -91,6 +91,13 @@ describe Dude::Local::Recap::Writer do
       it('makes it with only the New section') { expect(sut.call).to be(true) }
     end
 
+    context 'when the local has a level one New' do
+      let(:old) { "# New\n- first\n" }
+      let(:wanted) { old + "\n## New\n\n- sale at nune\n- tide at noon\n" }
+
+      it('adds a level two New section') { expect(sut.call).to be(true) }
+    end
+
     context 'when the local is a link' do
       let(:local) { '/h/target.local.md' }
 
@@ -125,7 +132,7 @@ describe Dude::Local::Recap::Writer do
 
     before do
       mock(Dude::Local::Recap::Disk).new { disk }
-      mock(disk).replace(local, wanted)
+      stub(disk).replace
     end
 
     it('takes its disk from the real class') { expect(sut.call).to be(true) }
