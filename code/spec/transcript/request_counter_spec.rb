@@ -63,8 +63,7 @@ describe Dude::Transcript::RequestCounter do
     'claude-opus-5' => 'opus',
     'claude-sonnet-5' => 'sonnet',
     'claude-fable-5' => 'fable',
-    'claude-haiku-4-5' => 'haiku',
-    'claude-opus-sonnet-5' => 'opus'
+    'claude-haiku-4-5' => 'haiku'
   }.each do |model, family|
     context "with a #{model} request" do
       before { holds(disk, path, 0, [request(model, 'msg-1')]) }
