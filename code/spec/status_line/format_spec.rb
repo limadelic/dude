@@ -74,6 +74,9 @@ describe Dude::StatusLine::Format do
   end
 
   describe '#bar' do
+    let(:terminal) { nil }
+    before { stub(ENV).[]('TERMINAL_EMULATOR') { terminal } }
+
     let(:plain) { fmt.strip(bar(50, '🧠')) }
     let(:low) { bar(10, '🎯') }
     let(:custom) { bar(25, '💰', color: red) }
@@ -81,8 +84,8 @@ describe Dude::StatusLine::Format do
     let(:lo_custom) { bar(40, '🎯', lo: 50, hi: 75) }
     let(:zero) { fmt.strip(bar(0, '🧠')) }
     let(:small) { fmt.strip(bar(1, '🧠')) }
-    let(:full) { fmt.strip(bar(150, '🎯', jetbrains: false)) }
-    let(:empty) { fmt.strip(bar(-10, '🎯', jetbrains: false)) }
+    let(:full) { fmt.strip(bar(150, '🎯')) }
+    let(:empty) { fmt.strip(bar(-10, '🎯')) }
     let(:sun) { fmt.strip(bar(50, '🌞')) }
 
     {
@@ -114,22 +117,22 @@ describe Dude::StatusLine::Format do
 
     describe 'terminal default' do
       context 'in JetBrains' do
-        before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+        let(:terminal) { 'JetBrains-JediTerm' }
 
         it('adds a second space') { expect(sun).to eq('🌞  █████░░░░') }
       end
 
       context 'outside JetBrains' do
-        before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+        let(:terminal) { nil }
 
         it('keeps one space before bars') { expect(sun).to eq('🌞 █████░░░░') }
       end
     end
 
     describe 'emoji spacing' do
-      let(:options) { { jetbrains: false } }
+      let(:band) { nil }
 
-      subject { bar(50, emoji, **options) }
+      subject { bar(50, emoji, band: band) }
 
       context 'with brain emoji' do
         let(:emoji) { '🧠' }
@@ -138,7 +141,7 @@ describe Dude::StatusLine::Format do
         it('keeps one space before bars') { expect(subject).to eq(want) }
 
         context 'with red band' do
-          let(:options) { { jetbrains: false, band: :red } }
+          let(:band) { :red }
           let(:want) { "#{bg_red}🧠 #{reset}#{yellow}#{bars}#{reset}" }
 
           it('keeps one space with a red band') { expect(subject).to eq(want) }
@@ -159,20 +162,20 @@ describe Dude::StatusLine::Format do
         it('keeps one space before bars') { expect(subject).to eq(want) }
 
         context 'with band' do
-          let(:options) { { jetbrains: false, band: :yellow } }
+          let(:band) { :yellow }
           let(:want) { "#{bg_yellow}🌞 #{reset}#{yellow}#{bars}#{reset}" }
 
           it('keeps one space with a band') { expect(subject).to eq(want) }
         end
 
         context 'with JetBrains' do
-          let(:options) { { jetbrains: true } }
+          let(:terminal) { 'JetBrains-JediTerm' }
           let(:want) { "#{yellow}🌞  #{bars}#{reset}" }
 
           it('adds a second space before bars') { expect(subject).to eq(want) }
 
           context 'with band' do
-            let(:options) { { jetbrains: true, band: :yellow } }
+            let(:band) { :yellow }
             let(:want) { "#{bg_yellow}🌞 #{reset}#{yellow} #{bars}#{reset}" }
 
             it('adds a space with a band') { expect(subject).to eq(want) }

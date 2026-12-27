@@ -6,7 +6,7 @@ describe Dude::StatusLine::Brain::Context do
   include RR::DSL
   include_context 'StatusLine helpers'
 
-  before { stub_const('Dude::StatusLine::Format::JETBRAINS', false) }
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
   describe '#to_s' do
     let(:sut) {

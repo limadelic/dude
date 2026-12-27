@@ -2,7 +2,9 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/brain/context'
 
 describe Dude::StatusLine::Brain::Context do
-  before { stub_const('Dude::StatusLine::Format::JETBRAINS', false) }
+  include RR::DSL
+
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
   def bar(pct, base)
     described_class.new(pct, base).to_s[/🧠 ([█▓░]+)/, 1]
