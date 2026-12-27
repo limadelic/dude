@@ -32,16 +32,16 @@ module Dude
       private
 
       def nags
-        (blocked_paths | waiting_paths).map { |path| nag(path) }
+        (blocked | waiting).map { |path| nag(path) }
       end
 
-      def blocked_paths
+      def blocked
         job_states
           .select { |_path, state| state['state'] == 'blocked' }
           .map(&:first)
       end
 
-      def waiting_paths
+      def waiting
         all_rows
           .select { |row| waiting?(row) }
           .map { |row| job_path(row['id']) }
