@@ -6,10 +6,10 @@ describe Dude::Dudes::Resume::TranscriptMode do
   include RR::DSL
 
   let(:session) { '1f23195b-1111-4222-8333-444444444444' }
-  let(:claude) { '/fixture' }
-  let(:pattern) { "#{claude}/.claude/projects/*/#{session}.jsonl" }
-  let(:older) { "#{claude}/.claude/projects/-fixture-a/#{session}.jsonl" }
-  let(:newer) { "#{claude}/.claude/projects/-fixture-b/#{session}.jsonl" }
+  let(:home) { '/fixture' }
+  let(:pattern) { "#{home}/.claude/projects/*/#{session}.jsonl" }
+  let(:older) { "#{home}/.claude/projects/-fixture-a/#{session}.jsonl" }
+  let(:newer) { "#{home}/.claude/projects/-fixture-b/#{session}.jsonl" }
   let(:transcripts) { [] }
   let(:mode) { 'bypassPermissions' }
   let(:disk) do
@@ -21,7 +21,7 @@ describe Dude::Dudes::Resume::TranscriptMode do
   let(:permission) { Object.new }
   let(:sut) { described_class.new(session, disk: disk, permission: permission) }
 
-  before { stub(Dir).home { claude } }
+  before { stub(Dir).home.with_no_args { home } }
 
   context 'when the transcript is there' do
     let(:transcripts) { [older] }
@@ -86,13 +86,13 @@ describe Dude::Dudes::Resume::TranscriptMode do
 
   context 'when it is made with a session and no permission reader' do
     let(:transcripts) { [older] }
-    let(:made) { described_class.new(session, disk: disk) }
+    let(:no_reader) { described_class.new(session, disk: disk) }
 
     before do
       stub(disk).mtime(older) { Time.at(0) }
       mock(Dude::Transcript::PermissionMode).new(older) { reader }
     end
 
-    it('reads the mode with the reader') { expect(made.mode).to eq(mode) }
+    it('reads the mode with the reader') { expect(no_reader.mode).to eq(mode) }
   end
 end

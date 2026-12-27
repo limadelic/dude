@@ -6,82 +6,85 @@ describe Dude::Dudes::Resume::JobState do
   include RR::DSL
 
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
-  let(:claude) { '/fixture' }
-  let(:own) { "#{claude}/.claude/jobs/1f23195b/state.json" }
-  let(:path) { "#{claude}/.claude/jobs/1a2b3c4d/state.json" }
-  let(:other) { "#{claude}/.claude/jobs/9f8e7d6c/state.json" }
-  let(:found) { nil }
-  let(:next_found) { nil }
+  let(:home) { '/fixture' }
+  let(:own_path) { "#{home}/.claude/jobs/1f23195b/state.json" }
+  let(:job_path) { "#{home}/.claude/jobs/1a2b3c4d/state.json" }
+  let(:resume_path) { "#{home}/.claude/jobs/9f8e7d6c/state.json" }
+  let(:id_found) { nil }
+  let(:resume_found) { nil }
   let(:flags) { ['--name', 'robin'] }
-  let(:state) { JSON.generate('respawnFlags' => flags) }
-  let(:exists) { [] }
+  let(:json) { JSON.generate('respawnFlags' => flags) }
+  let(:present) { false }
   let(:disk) do
     Object.new.tap do |files|
-      stub(files).file? { |file| exists.include?(file) }
+      stub(files).file?(own_path) { present }
     end
   end
-  let(:by_id) { Object.new.tap { |lookup| stub(lookup).call { found } } }
+  let(:by_id) do
+    Object.new.tap { |lookup| stub(lookup).call { id_found } }
+  end
   let(:by_resume) do
-    Object.new.tap { |lookup| stub(lookup).call { next_found } }
+    Object.new.tap { |lookup| stub(lookup).call { resume_found } }
   end
   let(:finder) { Object.new }
   let(:sut) { described_class.new(session, disk: disk, finder: finder) }
 
   before do
-    stub(Dir).home { claude }
+    stub(Dir).home.with_no_args { home }
     stub(finder).new('sessionId', session) { by_id }
     stub(finder).new('resumeSessionId', session) { by_resume }
   end
 
   context 'when the job has respawn flags' do
-    let(:found) { path }
+    let(:id_found) { job_path }
 
-    before { stub(disk).read(path) { state } }
+    before { stub(disk).read(job_path) { json } }
 
     it('gives the flags of the job') { expect(sut.flags).to eq(flags) }
   end
 
   context 'when the job has no respawn flags' do
-    let(:found) { path }
-    let(:state) { '{}' }
+    let(:id_found) { job_path }
+    let(:json) { '{}' }
 
-    before { stub(disk).read(path) { state } }
+    before { stub(disk).read(job_path) { json } }
 
     it('gives no flags') { expect(sut.flags).to be_nil }
   end
 
   context 'when the respawn flags are null' do
-    let(:found) { path }
-    let(:state) { '{"respawnFlags":null}' }
+    let(:id_found) { job_path }
+    let(:json) { '{"respawnFlags":null}' }
 
-    before { stub(disk).read(path) { state } }
+    before { stub(disk).read(job_path) { json } }
 
     it('gives an empty list') { expect(sut.flags).to eq([]) }
   end
 
   context 'when the job file is not json' do
-    let(:found) { path }
-    let(:state) { '{ broken' }
+    let(:id_found) { job_path }
+    let(:json) { '{ broken' }
 
-    before { stub(disk).read(path) { state } }
+    before { stub(disk).read(job_path) { json } }
 
     it('gives no flags') { expect(sut.flags).to be_nil }
   end
 
   context 'when the job file cannot be read' do
-    let(:found) { path }
+    let(:id_found) { job_path }
 
-    before { stub(disk).read(path) { raise Errno::EACCES, path } }
+    before { stub(disk).read(job_path) { raise Errno::EACCES, job_path } }
 
     it('gives no flags') { expect(sut.flags).to be_nil }
   end
 
   context 'when no job is found by session id' do
-    let(:next_found) { other }
+    let(:resume_found) { resume_path }
+    let(:flags) { ['--permission-mode', 'plan'] }
 
-    before { stub(disk).read(other) { JSON.generate('respawnFlags' => [1]) } }
+    before { stub(disk).read(resume_path) { json } }
 
-    it('gives the flags of the resume job') { expect(sut.flags).to eq([1]) }
+    it('gives the flags of the resume job') { expect(sut.flags).to eq(flags) }
   end
 
   context 'when no job is found' do
@@ -89,18 +92,18 @@ describe Dude::Dudes::Resume::JobState do
   end
 
   context 'when no job is found and the own job file is broken' do
-    let(:exists) { [own] }
-    let(:state) { '{ broken' }
+    let(:present) { true }
+    let(:json) { '{ broken' }
 
-    before { stub(disk).read(own) { state } }
+    before { stub(disk).read(own_path) { json } }
 
     it('is broken') { expect(sut.broken?).to be(true) }
   end
 
   context 'when no job is found and the own job file is fine' do
-    let(:exists) { [own] }
+    let(:present) { true }
 
-    before { stub(disk).read(own) { state } }
+    before { stub(disk).read(own_path) { json } }
 
     it('is not broken') { expect(sut.broken?).to be(false) }
   end
@@ -110,17 +113,17 @@ describe Dude::Dudes::Resume::JobState do
   end
 
   context 'when no job is found and the own job file cannot be read' do
-    let(:exists) { [own] }
+    let(:present) { true }
 
-    before { stub(disk).read(own) { raise Errno::EACCES, own } }
+    before { stub(disk).read(own_path) { raise Errno::EACCES, own_path } }
 
     it('is broken when unreadable') { expect(sut.broken?).to be(true) }
   end
 
   context 'when a job is found and the own job file is broken' do
-    let(:found) { path }
-    let(:exists) { [own] }
-    let(:state) { '{ broken' }
+    let(:id_found) { job_path }
+    let(:present) { true }
+    let(:json) { '{ broken' }
 
     it('is not broken') { expect(sut.broken?).to be(false) }
   end
@@ -132,14 +135,14 @@ describe Dude::Dudes::Resume::JobState do
   end
 
   context 'when it is made with a session and no finder' do
-    let(:found) { path }
-    let(:made) { described_class.new(session, disk: disk) }
+    let(:id_found) { job_path }
+    let(:no_finder) { described_class.new(session, disk: disk) }
 
     before do
       mock(Dude::Job::Find).new('sessionId', session) { by_id }
-      stub(disk).read(path) { JSON.generate('respawnFlags' => flags) }
+      stub(disk).read(job_path) { json }
     end
 
-    it('finds the job with Job::Find') { expect(made.flags).to eq(flags) }
+    it('finds the job with Job::Find') { expect(no_finder.flags).to eq(flags) }
   end
 end
