@@ -127,7 +127,7 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
       mock(sh).system(anything, *agents) { true }
       stub(files).file?('/t/restart') { flags.shift }
       mock(files).delete('/t/restart')
-      mock(sh).system(anything, *resume) { env.fetch('KEYCHAIN_UNLOCKED') }
+      mock(sh).system(anything, *resume) { env['KEYCHAIN_UNLOCKED'] == 'true' }
     end
 
     it('has KEYCHAIN_UNLOCKED set when the resume run starts over ssh') do

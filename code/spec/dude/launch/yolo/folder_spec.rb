@@ -32,7 +32,9 @@ describe Dude::Launch::Yolo, 'the private folder' do
     folder[:open] = true
     return '/t' unless block
 
-    block.call('/t').tap { folder[:open] = false }
+    block.call('/t')
+  ensure
+    folder[:open] = false if block
   end
 
   def outcome
@@ -59,6 +61,7 @@ describe Dude::Launch::Yolo, 'the private folder' do
     it('resumes inside the private folder') do
       expect(exit_status).to eq 0
     end
+    it('closes the folder') { expect(outcome).to eq [0, false] }
   end
 
   context 'when claude cannot start inside the private folder' do
@@ -67,6 +70,7 @@ describe Dude::Launch::Yolo, 'the private folder' do
     it('starts claude inside the private folder before it fails') do
       expect(exit_status).to eq 127
     end
+    it('closes the folder') { expect(outcome).to eq [127, false] }
   end
 
   context 'when claude fails' do

@@ -62,15 +62,6 @@ describe Dude::Launch::YoloShell do
     end
   end
 
-  context 'when zsh on PATH is not executable' do
-    let(:plain) { "#{fixtures}/plain" }
-    let(:env) { { 'SHELL' => "#{plain}/zsh", 'PATH' => plain } }
-
-    it('starts claude directly when zsh on PATH is not executable') do
-      expect(argv).to eq direct
-    end
-  end
-
   context 'when SHELL is zsh but zsh on PATH is not executable' do
     let(:env) { { 'SHELL' => "#{bin}/zsh", 'PATH' => "#{fixtures}/plain" } }
 

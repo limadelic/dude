@@ -8,7 +8,6 @@ describe Dude::Launch::Yolo, '#run' do
   let(:files) { Object.new }
   let(:dirs) { Object.new }
   let(:sh) { Object.new }
-  let(:flags) { [false] }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:note) { 'u have been restarted continue if needed' }
   let(:agents) { %w[claude agents --dangerously-skip-permissions] }
@@ -20,7 +19,6 @@ describe Dude::Launch::Yolo, '#run' do
   before do
     mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
     mock(files).join('/t', 'restart') { '/t/restart' }
-    stub(files).file?('/t/restart') { flags.shift }
   end
 
   def exit_status
@@ -31,7 +29,10 @@ describe Dude::Launch::Yolo, '#run' do
   end
 
   context 'when claude starts' do
-    before { mock(sh).system(anything, *agents) { true } }
+    before do
+      mock(sh).system(anything, *agents) { true }
+      mock(files).file?('/t/restart') { false }
+    end
 
     it('runs claude agents with the skip flag') do
       expect(exit_status).to eq 0
@@ -43,7 +44,10 @@ describe Dude::Launch::Yolo, '#run' do
   end
 
   context 'when claude gets the flag path' do
-    before { mock(sh).system(flag, *agents) { true } }
+    before do
+      mock(sh).system(flag, *agents) { true }
+      mock(files).file?('/t/restart') { false }
+    end
 
     it('gives claude the flag path in DUDE_RESTART') do
       expect(exit_status).to eq 0
@@ -51,16 +55,16 @@ describe Dude::Launch::Yolo, '#run' do
   end
 
   context 'when the flag is left by a run' do
-    let(:flags) { [true, false] }
-
     before do
-      mock(sh).system(anything, *agents) { true }
-      mock(files).delete('/t/restart')
-      mock(sh).system(anything, *resume) { true }
+      mock(sh).system(anything, *agents) { true }.ordered
+      mock(files).file?('/t/restart') { true }.ordered
+      mock(files).delete('/t/restart').once.ordered
+      mock(sh).system(anything, *resume) { true }.ordered
+      mock(files).file?('/t/restart') { false }.ordered
     end
 
     it('resumes with the flag removed') do
-      expect { exit_status }.to change { flags.size }.from(2).to(0)
+      expect(exit_status).to eq 0
     end
   end
 end
