@@ -48,7 +48,7 @@ module CommandRun
   end
 
   def docstring_check(text)
-    wanted = trim_rows(docstring_rows(text.to_s))
+    wanted = trim_rows(doc_rows(text.to_s))
     found = trim_rows(screen_rows)
     return if wanted == found
 

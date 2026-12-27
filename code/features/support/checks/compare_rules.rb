@@ -28,7 +28,7 @@ module CompareRules
     text.gsub('$HOME', '~').gsub(File.realpath(@home), '~')
   end
 
-  def docstring_rows(text)
+  def doc_rows(text)
     text.lines.map do |line|
       [home_text(line.sub(STRUCK_MARK, '\1')).rstrip, line.match?(STRUCK_MARK)]
     end
