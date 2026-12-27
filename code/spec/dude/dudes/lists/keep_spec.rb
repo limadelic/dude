@@ -2,12 +2,22 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/keep'
 
 describe Dude::Dudes::Lists::Keep do
-  let(:sut) { described_class.new(predicates) }
-  let(:predicates) { [pine, owned] }
-  let(:pine) { ->(name, _owner) { name.start_with?('pine') } }
-  let(:owned) { ->(_name, owner) { owner == 'pine' } }
-  let(:kent) { ->(name, _owner) { name == 'pine.kent' } }
-  let(:dash) { ->(name, _owner) { name == 'pine.dash' } }
+  include RR::DSL
+
+  let(:sut) { described_class.new([pine, owned]) }
+  let(:pine) { Object.new }
+  let(:owned) { Object.new }
+  let(:kent) { Object.new }
+  let(:dash) { Object.new }
+
+  before do
+    stub(pine).call('pine.kent', 'pine') { true }
+    stub(pine).call('pine.kent', 'oak') { true }
+    stub(owned).call('pine.kent', 'pine') { true }
+    stub(owned).call('pine.kent', 'oak') { false }
+    stub(kent).call('pine.kent', 'pine') { true }
+    stub(dash).call('pine.kent', 'pine') { false }
+  end
 
   describe '#call' do
     it 'keeps a row that passes every predicate' do
@@ -24,6 +34,8 @@ describe Dude::Dudes::Lists::Keep do
   end
 
   describe '#without' do
+    let(:both) { sut.without(kent).without(dash) }
+
     it 'leaves out a row that the excluded predicate keeps' do
       expect(sut.without(kent).call('pine.kent', 'pine')).to be false
     end
@@ -33,12 +45,20 @@ describe Dude::Dudes::Lists::Keep do
     end
 
     it 'keeps the excluded rule when a predicate is added' do
-      expect(sut.without(kent).with(dash).call('pine.kent', 'pine')).to be false
+      expect(sut.without(kent).with(pine).call('pine.kent', 'pine')).to be false
+    end
+
+    it 'keeps every excluded rule when another is left out' do
+      expect(both.call('pine.kent', 'pine')).to be false
+    end
+
+    it 'leaves out a row that a base predicate rejects' do
+      expect(sut.without(dash).call('pine.kent', 'oak')).to be false
     end
   end
 
   describe '#with' do
-    let(:predicates) { [pine] }
+    let(:sut) { described_class.new([pine]) }
 
     it 'keeps a row that passes the added predicate' do
       expect(sut.with(kent).call('pine.kent', 'pine')).to be true
