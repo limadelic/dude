@@ -16,9 +16,13 @@ describe Dude::Loops::Remove do
   let(:attempt) { Dude::Helpers::Power::Attempt }
   let(:message) { Dude::Dudes::Talk::Message }
   let(:command) { Dude::Helpers::Acts::MessageCommand }
+  let(:line) { Dude::Loops::Line }
   let(:pair) { [1, 3] }
   let(:one) { [1] }
-  let(:out) { "remove Every 10 minutes ping\nremove Every hour check\n" }
+  let(:out) do
+    "“remove Every 10 minutes ping” → sent to wren\n" \
+    "“remove Every hour check” → sent to plum\n"
+  end
 
   def sender(kind)
     Object.new.tap { |object| stub(object).call { kind } }
@@ -35,8 +39,12 @@ describe Dude::Loops::Remove do
     mock(message).new(name, "run CronDelete with id #{id}") { sender(kind) }
   end
 
+  def shown(name, text, kind)
+    "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"
+  end
+
   def says(name, text, kind)
-    mock(command).sent(name, text, kind) { text }
+    mock(command).sent(name, text, kind) { shown(name, text, kind) }
   end
 
   before { stub($stdout).puts }
@@ -57,7 +65,7 @@ describe Dude::Loops::Remove do
   end
 
   describe 'rm 1 3 when wren fails' do
-    let(:out) { "remove Every hour check\n" }
+    let(:out) { "“remove Every hour check” → sent to plum\n" }
 
     before do
       mock(attempt).call('wren') { false }
@@ -71,7 +79,7 @@ describe Dude::Loops::Remove do
   end
 
   describe 'rm 1 when the words to wren wait for a yes' do
-    let(:out) { "remove Every 10 minutes ping\n" }
+    let(:out) { "“remove Every 10 minutes ping” → held by wren\n" }
 
     before do
       yields('wren')
@@ -83,12 +91,28 @@ describe Dude::Loops::Remove do
     it('returns true when held') { expect(sut.call(one)).to eq([true]) }
   end
 
+  describe 'rm 1 in a terminal of width 29' do
+    let(:rows) do
+      [['wren', 'Every 10 minutes', "ping pong\nmore", 'c0ffee42', 'one']]
+    end
+    let(:out) { "“remove Every 10 minutes ping\n" }
+
+    before do
+      mock(line).width { 29 }
+      yields('wren')
+      sends('wren', 'c0ffee42', :sent)
+      says('wren', 'remove Every 10 minutes ping pong', :sent)
+    end
+
+    it('cuts to width') { expect { sut.call(one) }.to output(out).to_stdout }
+  end
+
   describe 'rm 1 of a loop with a long multi-line prompt' do
     let(:rows) do
       prompt = "Check the build\nthe red tests to the human\nthen stop"
       [['wren', 'Every 10 minutes', prompt, 'c0ffee42', 'one']]
     end
-    let(:out) { "remove Every 10 minutes Check the build\n" }
+    let(:out) { "“remove Every 10 minutes Check the build” → sent to wren\n" }
 
     before do
       yields('wren')
