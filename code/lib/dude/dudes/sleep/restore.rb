@@ -24,7 +24,7 @@ module Dude
 
         def keep(row)
           restore_keys(row)
-          Scratch.new(row['job']).restore(@job) if row['job']
+          Scratch.new(row['job']).restore(@job)
         end
 
         def restore_keys(row)
