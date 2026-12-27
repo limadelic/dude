@@ -58,21 +58,34 @@ Feature: The Locals section of a core lists its live forks
       | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
       | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
 
-  Scenario: -rm of a fork with no session restores its row
+  Scenario: -rm of a fork restores its row
     * > dude otter new fork kit
     * > dude otter ⑂ kit rm
       | removed: otter ⑂ kit |
     * > dude otter ⑂ kit -rm
-      | failed: no session: otter ⑂ kit |
+      | back: otter ⑂ kit |
     * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
       | - dew: ~/fig/.claude/silos/otter/CLAUDE.local.dew.md |
       | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
       | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
 
-  Scenario: On of a new fork with no session fails
+  Scenario: On of a new fork finds it on
     * > dude otter new fork kit
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+      """
+      # otter ⑂ kit
+      """
     * > dude otter ⑂ kit on
-      | failed: no session: otter ⑂ kit |
+      | otter ⑂ kit is on already |
+
+  @roster:kept
+  Scenario: A local that was there before stays when a new fork takes its name
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
+      """
+      - riley: tune the kit
+      """
 
   Scenario: A new fork of two cores gets a row in each core
     * > dude ls -forks new fork kit
@@ -85,6 +98,46 @@ Feature: The Locals section of a core lists its live forks
     * > cat ~/fig/.claude/silos/lark/CLAUDE.local.md
       | - dew: ~/fig/.claude/silos/lark/CLAUDE.local.dew.md |
       | - kit: ~/fig/.claude/silos/lark/CLAUDE.local.kit.md |
+
+  Scenario: A new fork of a core with a removed fork is made
+    * > dude otter ⑂ dew rm
+      | removed: otter ⑂ dew |
+    * > dude otter new fork kit
+      | made: otter ⑂ kit |
+    * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
+      | - fog: ~/fig/.claude/silos/otter/CLAUDE.local.fog.md |
+      | - kit: ~/fig/.claude/silos/otter/CLAUDE.local.kit.md |
+
+  Scenario: A new fork of a dom with a removed fork is made
+    * > dude otter ⑂ dew rm
+      | removed: otter ⑂ dew |
+    * > dude dom fig new fork kit
+      """
+      🔴 fig
+        ~lark
+        ~otter
+      made: lark ⑂ kit
+      made: otter ⑂ kit
+      """
+
+  Scenario: A new fork of the forks set makes nothing when a live fork is in it
+    * > dude otter ⑂ dew rm
+      | removed: otter ⑂ dew |
+    * > dude forks new fork kit
+      """
+      🔴 fig
+        ~lark ⑂ dew
+        ~otter ⑂ dew
+        ~otter ⑂ fog
+      failed: lark ⑂ dew is a fork
+      failed: otter ⑂ fog is a fork
+      """
+    * > dude ls
+      """
+      🔴 fig
+        ~lark
+        ~otter
+      """
 
   Scenario: A new fork of a dude and a fork makes nothing
     * > dude ls lark lark ⑂ dew new fork kit
@@ -121,4 +174,23 @@ Feature: The Locals section of a core lists its live forks
       🔴 fig
         ~lark
         ~lark ⑂ dew
+      """
+
+  @roster:noid
+  Scenario: A fork of a dude with no session is refused
+    * > dude otter new fork kit
+      | failed: no session: otter |
+    * > cat ~/.claude/dude/roster.json
+      """
+      {
+        "silos": {
+          "otter": {
+            "dom": "fig",
+            "type": "solo"
+          }
+        },
+        "doms": {
+          "fig": { "label": "fig", "path": "~/fig" }
+        }
+      }
       """

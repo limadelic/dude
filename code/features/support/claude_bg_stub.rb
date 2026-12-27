@@ -35,7 +35,7 @@ module ClaudeBgStub
         end
       end
       free = #{SESSIONS.inspect}.find { |s| !File.directory?(File.join(home, '.claude', 'jobs', s[0, 8])) }
-      sid = resume || free || abort('no id left for a new dude')
+      sid = (resume unless flags.include?('--fork-session')) || free || abort('no id left for a new dude')
       id = sid[0, 8]
       name = ARGV.each_cons(2).to_h['--name'].to_s
       cwd = Dir.pwd

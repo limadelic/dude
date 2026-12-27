@@ -7,6 +7,7 @@ require_relative 'start'
 require_relative 'claude/missing'
 require_relative 'transcript_wait'
 require_relative 'hush'
+require_relative 'fresh_jobs'
 require_relative '../loops/agents'
 require_relative '../dom/move'
 require_relative '../dom/sort'
@@ -62,10 +63,10 @@ module Dude
         quit(e)
       end
 
-      def live = Loops::Agents.new.rows('--all')
+      def live = FreshJobs.live
 
       def make
-        @before = agent_ids
+        @jobs = FreshJobs.new(@name, FreshJobs.ids)
         home.make
         reserve
         start
@@ -117,27 +118,7 @@ module Dude
 
       def drop_home = home.discard
 
-      def drop_jobs
-        fresh_jobs.each { |job| %w[stop rm].each { |verb| quietly(verb, job) } }
-      end
-
-      def fresh_jobs
-        return [] unless @before
-
-        live.select { |row| mine?(row) }.map { |row| row['id'] }
-      rescue Claude::Missing
-        []
-      end
-
-      def mine?(row) = row['name'] == @name && !@before.include?(row['id'])
-
-      def agent_ids = live.map { |row| row['id'] }
-
-      def quietly(*arguments)
-        Claude.run(*arguments)
-      rescue Claude::Failed, Claude::Missing
-        nil
-      end
+      def drop_jobs = @jobs&.drop
 
       def row(id)
         { 'id' => id, **dom_of_row, 'type' => 'solo', 'home' => home.path }

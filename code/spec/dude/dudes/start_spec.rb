@@ -121,3 +121,21 @@ describe Dude::Dudes::Start do
     end
   end
 end
+
+describe Dude::Dudes::Start, '.settings' do
+  include RR::DSL
+
+  before { stub(Dude::Bin).path { '/fixture/bin/dude' } }
+
+  let(:home) { '/fixture/home/robin' }
+  let(:command) { "/fixture/bin/dude home_file #{home}/CLAUDE.md" }
+  let(:hook) { { 'type' => 'command', 'command' => command } }
+  let(:settings) do
+    { 'hooks' => { 'SessionStart' => [{ 'hooks' => [hook] }] } }
+  end
+
+  it 'gives the text of one hook for CLAUDE.md' do
+    expect(described_class.settings(home, ['CLAUDE.md']))
+      .to eq(JSON.generate(settings))
+  end
+end

@@ -62,9 +62,15 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       }
       """
 
-  Scenario: A fork of the live dude is made and the removed dude keeps its row
+  Scenario: A fork of a live dude with no row fails and the removed dude keeps its row
     * > cd ~/fig
     * > dude dude new fork feat
+      """
+        ~dude
+        dude
+      dude is dude2 now
+      failed: dude ⑂ feat: no folder
+      """
     * > cat ~/.claude/dude/roster.json
       """
       {
@@ -76,10 +82,6 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
             "home": "~/fig/.claude/dudes/dude2",
             "removed": true,
             "was": "dude"
-          },
-          "dude ⑂ feat": {
-            "parent": "dude",
-            "fork": "feat"
           }
         }
       }
