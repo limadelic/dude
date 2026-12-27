@@ -70,6 +70,10 @@ module Dude
         store = Dude::Dom::Store.new(@registry)
         names.each { |name| store.verify!(name) }
         pairs.each { |type, name| exact.verify!(type, name) }
+        check_known
+      end
+
+      def check_known
         unknown = unknown_dude
         Dude::Dudes::Lists::Exact.refuse(
           Filters::NAMED,

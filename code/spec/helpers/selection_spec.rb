@@ -527,6 +527,14 @@ describe Dude::Helpers::Selection do
       end
     end
 
+    context 'when the dom and the dude are both unknown' do
+      let(:words) { %w[@ nope dom nope] }
+
+      it 'checks the dom before the dude' do
+        expect { sut.call }.to raise_error(SystemExit, 'unknown dom: nope')
+      end
+    end
+
     context 'when dude_names is asked for' do
       let(:words) { %w[dom fig] }
       let(:blocks) { [['🎳 rec', [['rec.one', 'a'], ['gull', 'b']]]] }
