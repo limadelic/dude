@@ -114,7 +114,6 @@ GEM
     unicode-display_width (3.2.0)
       unicode-emoji (~> 4.1)
     unicode-emoji (4.2.0)
-    webrick (1.9.2)
 
 PLATFORMS
   arm64-darwin-24
@@ -130,7 +129,6 @@ DEPENDENCIES
   rspec
   rubocop (= 1.92.2)
   simplecov
-  webrick
 
 BUNDLED WITH
    2.6.9

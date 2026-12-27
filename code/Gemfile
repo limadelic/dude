@@ -9,7 +9,6 @@ gem 'rubocop', '1.92.2'
 
 group :test do
   gem 'rspec'
-  gem 'webrick'
   gem 'cucumber'
   gem 'cucumber-cucumber-expressions', '~> 18.1'
   gem 'simplecov', require: false
