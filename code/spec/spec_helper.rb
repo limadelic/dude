@@ -3,10 +3,10 @@ Spec::Home.install
 
 require 'simplecov'
 require 'rr'
-require_relative '../lib/spec/path_guard'
+require_relative '../lib/spec/path/guard'
 SimpleCov.command_name 'rspec'
 
-Spec::PathGuard.install
+Spec::Path::Guard.install
 
 ENV['ZDOTDIR'] = File.expand_path('helpers/shell', __dir__)
 ENV.delete('GIT_INDEX_FILE')

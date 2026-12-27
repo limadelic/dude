@@ -14,7 +14,7 @@ module ScreenText
   end
 
   def openers
-    [Spec::PathGuard.dir]
+    [Spec::Path::Guard.dir]
   end
 
   def guarded

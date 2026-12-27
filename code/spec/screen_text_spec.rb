@@ -38,7 +38,7 @@ RSpec.describe ScreenText do
   end
 
   it 'guards only the own folder' do
-    expect(sut.openers).to eq([Spec::PathGuard.dir])
+    expect(sut.openers).to eq([Spec::Path::Guard.dir])
   end
 
   it 'checks only the openers' do

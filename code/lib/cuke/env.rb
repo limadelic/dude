@@ -4,10 +4,10 @@ require_relative '../spec/home'
 Spec::Home.install
 
 require 'simplecov'
-require_relative '../spec/path_guard'
+require_relative '../spec/path/guard'
 SimpleCov.command_name 'cucumber'
 
-Spec::PathGuard.install
+Spec::Path::Guard.install
 
 require 'open3'
 require_relative 'activity_server'
