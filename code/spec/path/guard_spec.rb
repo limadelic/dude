@@ -5,7 +5,7 @@ RSpec.describe Spec::Path::Guard do
   let(:host) { Spec::Path::Host }
   let(:scanner) { Spec::Path::Scan }
   let(:open_check) { Spec::OpenCheck }
-  let(:names) { Spec::Path::Guard::NAMES }
+  let(:names) { %w[open claude security xdg-open] }
   let(:mark) { rand.to_s }
   let(:home) { "/fake/#{mark}/home" }
   let(:bin) { "/fake/#{mark}/bin" }
@@ -75,7 +75,9 @@ RSpec.describe Spec::Path::Guard do
   end
 
   def quiet(&action)
-    capture_output { expect(&action).not_to raise_error }
+    result = nil
+    capture_output { expect { result = action.call }.not_to raise_error }
+    result
   end
 
   context 'when the names resolve in the false bin' do
@@ -86,7 +88,7 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(bin_env, %w[-ic], in_dir(bin))
     end
 
-    it('passes') { quiet { act } }
+    it('passes') { expect(quiet { act }).to eq(names) }
   end
 
   context 'when the names resolve in the second folder' do
@@ -97,7 +99,7 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(bin_env, %w[-ic], in_dir(second))
     end
 
-    it('passes') { quiet { act } }
+    it('passes') { expect(quiet { act }).to eq(names) }
   end
 
   context 'when a name resolves to a test stub in an allowed folder' do
@@ -108,7 +110,7 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(stub_env, %w[-ic], claude_stub)
     end
 
-    it('passes') { quiet { act } }
+    it('passes') { expect(quiet { act }).to eq(names) }
   end
 
   context 'when the names are read from zsh' do
@@ -213,7 +215,7 @@ RSpec.describe Spec::Path::Guard do
     it('puts the false bins first') { expect(act).to eq(want) }
   end
 
-  Spec::Path::Guard::NAMES.each do |name|
+  %w[open claude security xdg-open].each do |name|
     context "when #{name} is not in the false bin" do
       let(:act) { guard.process_check([bin], bin_env) }
       let(:msg) do
@@ -620,7 +622,7 @@ RSpec.describe Spec::Path::Guard do
         stub_probe(env, %w[-ic], in_dir(home))
       end
 
-      it('reads a path under the home folder') { quiet { act } }
+      it('reads the home folder') { expect(quiet { act }).to eq(names) }
     end
   end
 
