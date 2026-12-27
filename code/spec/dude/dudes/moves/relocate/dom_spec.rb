@@ -142,9 +142,9 @@ describe Dude::Dudes::Moves::Relocate::Dom do
       mock(files).binwrite(path, out)
     end
 
-    it('takes the old dom and the home from the dude') do
-      described_class.move(dude, 'plum', files)
-    end
+    let(:moved) { described_class.move(dude, 'plum', files) }
+
+    it('takes the old dom and the home from the dude') { moved }
   end
 
   context 'with the lines that Home.files gives' do
