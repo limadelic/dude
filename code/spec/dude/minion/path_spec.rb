@@ -8,13 +8,17 @@ describe Dude::Minion::Path do
 
   def free?(path, cwd) = described_class.new(path, cwd, disk).free?
 
+  def free_on(path, cwd)
+    stub(disk).realdirpath(File.expand_path(path, cwd)) { _1 }
+    free?(path, cwd)
+  end
+
   context 'when the disk gives each path as it is' do
-    before { stub(disk).realdirpath(anything) { |path| path } }
+    it('refuses no path') { expect(free?(nil, '/')).to be false }
 
     {
       'refuses notes' => ['/x/notes.txt', false],
       'refuses a picture' => ['/x/pic.png', false],
-      'refuses no path' => [nil, false],
       'refuses a picture of a skill' => ['/x/.claude/skills/pic.PNG', false],
       'refuses a jpg of a skill' => ['/x/.claude/skills/pic.jpg', false],
       'refuses a jpeg of a skill' => ['/x/.claude/skills/pic.jpeg', false],
@@ -37,7 +41,7 @@ describe Dude::Minion::Path do
       'refuses skills above .claude' => ['/w/skills/.claude/p.md', false],
       'refuses dots out of plans' => ['/x/.claude/plans/../../s.txt', false]
     }.each do |name, (path, wanted)|
-      it(name) { expect(free?(path, '/')).to be wanted }
+      it(name) { expect(free_on(path, '/')).to be wanted }
     end
 
     {
@@ -45,20 +49,22 @@ describe Dude::Minion::Path do
       'allows a skill from .claude' => ['skills/SKILL.md', '/x/.claude', true],
       'refuses a skill from work' => ['skills/s/SKILL.md', '/x/work', false]
     }.each do |name, (path, cwd, wanted)|
-      it(name) { expect(free?(path, cwd)).to be wanted }
+      it(name) { expect(free_on(path, cwd)).to be wanted }
     end
   end
 
   context 'when it is a link to a skill' do
     before { stub(disk).realdirpath('/x/s') { '/x/.claude/skills/s' } }
 
-    it('is allowed') { expect(free?('/x/s', '/')).to be true }
+    it('allows a link to a skill') { expect(free?('/x/s', '/')).to be true }
   end
 
   context 'when it is a CLAUDE.md that links to notes' do
-    before { stub(disk).realdirpath('/x/CLAUDE.md') { '/x/notes.txt' } }
+    let(:claude) { '/x/CLAUDE.md' }
 
-    it('is allowed') { expect(free?('/x/CLAUDE.md', '/')).to be true }
+    before { stub(disk).realdirpath(claude) { '/x/notes.txt' } }
+
+    it('allows a linked CLAUDE.md') { expect(free?(claude, '/')).to be true }
   end
 
   context 'when its folder is missing' do
