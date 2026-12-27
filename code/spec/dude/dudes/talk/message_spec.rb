@@ -8,7 +8,7 @@ describe Dude::Dudes::Talk::Message do
   let(:name) { 'wren' }
   let(:claude) { Object.new }
   let(:agents) { Object.new.tap { stub(_1).rows { rows } } }
-  let(:jobs) { Object.new }
+  let(:jobs) { Object.new.tap { stub(_1).read(nil) { nil } } }
   let(:sut) do
     described_class.new(name, text, claude: claude, agents: agents, jobs: jobs)
   end
@@ -81,7 +81,9 @@ describe Dude::Dudes::Talk::Message do
     end
 
     context 'when no live row exists' do
-      before { dont_allow(jobs).read }
+      let(:outcome) { sender('default') }
+
+      before { mock(jobs).read(nil) { nil } }
 
       it('sends') { expect(sut.call).to eq(:sent) }
     end
@@ -111,8 +113,6 @@ describe Dude::Dudes::Talk::Message do
       context "when two live rows have the name, #{order}" do
         let(:outcome) { sender('default') }
         let(:rows) { ids.map { |id| row.merge('id' => id) } }
-
-        before { stub(jobs).read { skip } }
 
         it('sends the text') { expect(sut.call).to eq(:sent) }
       end

@@ -42,7 +42,7 @@ module Dude
         def state
           jobs = Sleep::Run::Row.of(@rows, @name)
           id = jobs.first&.dig('id') if jobs.size == 1
-          text = @jobs.read(id) if id
+          text = @jobs.read(id)
           text && parsed(text)
         end
 
