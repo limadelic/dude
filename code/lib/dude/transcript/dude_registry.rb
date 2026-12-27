@@ -53,7 +53,7 @@ module Dude
       end
 
       def retired
-        Retired.new(@path).tap(&:load)
+        Retired.new(@path, source: @source).tap(&:load)
       end
 
       def all_doms
