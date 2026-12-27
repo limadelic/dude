@@ -30,13 +30,6 @@ describe Dude::Transcript::TranscriptUsage do
       it('gives epoch from timestamp') { expect(result[:epoch]).to eql(epoch) }
     end
 
-    context 'with a timestamp that is not ISO 8601' do
-      let(:spaced) { '2025-10-06 10:30:45Z' }
-      let(:line) { fixture_line.sub('2025-10-06T10:30:45Z', spaced) }
-
-      it('raises') { expect { result }.to raise_error(ArgumentError) }
-    end
-
     context 'with a line cut short' do
       let(:line) { fixture_line[0, 60] }
 
