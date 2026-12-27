@@ -5,7 +5,7 @@ module Dude
     class NagRemove
       Error = Class.new(StandardError)
       ATTACH = 'nags: %d waits on a prompt, attach to answer'
-      FINISHED = { 'state' => 'done', 'tempo' => 'idle', 'detail' => '' }.freeze
+      FINISHED = { 'state' => 'done', 'tempo' => 'idle', 'detail' => '' }
 
       def initialize(rows) = @rows = rows
 
