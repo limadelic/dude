@@ -4,6 +4,8 @@ require_relative '../../../lib/dude/status_line/section_builder'
 describe Dude::StatusLine::SectionBuilder, 'bands' do
   include RR::DSL
 
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
   let(:sut) do
     described_class.new(
       session, nil, 0, 0, account: account, sun: sun, week: week
