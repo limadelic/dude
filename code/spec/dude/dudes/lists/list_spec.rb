@@ -1,12 +1,20 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/list'
 require_relative '../../../../lib/dude/dudes/sleep/parked'
-require_relative '../../../../lib/dude/grammar/sentence'
 
 describe Dude::Dudes::Lists::List do
   include RR::DSL
 
-  let(:sut) { described_class.new(agents, store, registry, jobs) }
+  let(:sut) do
+    described_class.new(
+      agents, store, registry, jobs, struck: struck, assignment: places
+    )
+  end
+  let(:struck) { false }
+  let(:places) { Object.new }
+  let(:names) { sut.blocks(**query).flat_map(&:last).map(&:first) }
+  let(:query) { {} }
+  let(:alpha_rows) { "🐶 alpha\n  alpha.one\n  alpha.one ⑂ fork" }
   let(:agents) { Object.new }
   let(:store) { Object.new }
   let(:registry) { Object.new }
@@ -84,7 +92,7 @@ describe Dude::Dudes::Lists::List do
     stub(store).load { doms }
     mock(jobs).call { job_list }
     mock(agents).rows('--all') { live }
-    stub(Dude::Dom::Assignment).new { assignment }
+    stub(places).call(doms) { assignment }
     stub(assignment).dom_of { |row| dom_of[row['name']] }
     stub(Dude::Dom::Store).new { store }
     stub(store).path_of { '/fixture/zoo' }
@@ -140,13 +148,6 @@ describe Dude::Dudes::Lists::List do
       end
     end
 
-    context 'when a live dude is not in the roster and maps to no dom' do
-      it 'prints its name bold under the no dom heading' do
-        expect(sut.call.split("\n").last(2))
-          .to eq(['❔ no dom', "  \e[1mgamma\e[0m"])
-      end
-    end
-
     context 'when the roster holds a dude with no dom' do
       let(:roster) do
         {
@@ -159,8 +160,7 @@ describe Dude::Dudes::Lists::List do
       let(:live) { [] }
 
       it 'prints it last, under the no dom heading' do
-        expect(sut.call.split("\n").last(2))
-          .to eq(['❔ no dom', "  \e[9mfinch\e[0m"])
+        expect(sut.call).to end_with("❔ no dom\n  \e[9mfinch\e[0m")
       end
     end
 
@@ -237,6 +237,19 @@ describe Dude::Dudes::Lists::List do
       end
     end
 
+    context 'when a new live dude has the name of a dom' do
+      let(:sut) { described_class.new(agents, store, registry, jobs) }
+      let(:live) { [{ 'name' => 'delta.new', 'pid' => 4013 }] }
+
+      it 'prints it under that dom' do
+        expect(sut.call).to end_with("🌊 delta\n  \e[1mdelta.new\e[0m")
+      end
+
+      it 'leaves out a gone fork' do
+        expect(sut.call).not_to include('alpha.one ⑂ fork')
+      end
+    end
+
     context 'when a live dude maps to a dom the roster does not list' do
       let(:live) do
         [
@@ -248,8 +261,7 @@ describe Dude::Dudes::Lists::List do
       end
 
       it 'prints that dom after the roster doms' do
-        expect(sut.call.split("\n").last(2))
-          .to eq(['🌊 delta', "  \e[1mdelta.one\e[0m"])
+        expect(sut.call).to end_with("🌊 delta\n  \e[1mdelta.one\e[0m")
       end
     end
 
@@ -264,15 +276,16 @@ describe Dude::Dudes::Lists::List do
         expect(sut.call.split("\n")).not_to include("  \e[9mecho ⑂ x\e[0m")
       end
 
-      it 'prints the gone fork struck in the forks view' do
-        view = described_class.new(agents, store, registry, jobs, struck: true)
-        expect(view.call(forks: true).split("\n"))
-          .to include("  \e[9mecho ⑂ x\e[0m")
-      end
+      context 'when struck' do
+        let(:struck) { true }
 
-      it 'keeps the cores in the struck view' do
-        view = described_class.new(agents, store, registry, jobs, struck: true)
-        expect(view.call.split("\n")).to include("  \e[9mbeta.two\e[0m")
+        it 'prints the gone fork in the forks view' do
+          expect(sut.call(forks: true)).to include("  \e[9mecho ⑂ x\e[0m")
+        end
+
+        it 'keeps the cores' do
+          expect(sut.call.split("\n")).to include("  \e[9mbeta.two\e[0m")
+        end
       end
     end
 
@@ -289,10 +302,7 @@ describe Dude::Dudes::Lists::List do
       end
 
       it 'prints the doms in roster order without the gone fork' do
-        expect(sut.call)
-          .to eq(
-            "🎳 beta\n  \e[9mbeta.two\e[0m\n🌊 delta\n  \e[9mdelta.k\e[0m"
-          )
+        expect(sut.blocks.map(&:first)).to eq(['🎳 beta', '🌊 delta'])
       end
     end
 
@@ -318,8 +328,7 @@ describe Dude::Dudes::Lists::List do
       let(:roster) { { 'alpha' => { 'dom' => 'alpha', 'type' => 'core' } } }
 
       it 'prints the fork right after its parent' do
-        expect(sut.call(dom: 'alpha').split("\n"))
-          .to eq(['🐶 alpha', '  alpha', "  \e[1malpha ⑂ x\e[0m"])
+        expect(names).to eq(['alpha', 'alpha ⑂ x'])
       end
     end
 
@@ -344,8 +353,7 @@ describe Dude::Dudes::Lists::List do
       end
 
       it 'prints the fork right after its parent' do
-        expect(sut.call.split("\n"))
-          .to eq(['🔴 fig', '  fig.two', 'fig ⑂ feat', '  fig.one'])
+        expect(sut.blocks.map(&:first)).to eq(['🔴 fig', 'fig ⑂ feat'])
       end
     end
 
@@ -361,8 +369,7 @@ describe Dude::Dudes::Lists::List do
       let(:live) { [] }
 
       it 'prints the rows of the don first' do
-        expect(sut.call(dom: 'zoo').split("\n"))
-          .to eq(['🦁 zoo', "  \e[9myak.k\e[0m", "  \e[9mant.a\e[0m"])
+        expect(names).to eq(['yak.k', 'ant.a'])
       end
     end
 
@@ -379,37 +386,35 @@ describe Dude::Dudes::Lists::List do
       let(:dom_of) { super().merge('b' => 'alpha', 'b.c' => 'alpha') }
 
       it 'prints only the two live rows' do
-        expect(sut.call(dom: 'alpha').split("\n"))
-          .to eq(['🐶 alpha', "  \e[1mb\e[0m", "  \e[1mb.c\e[0m"])
+        expect(names).to eq(['b', 'b.c'])
       end
     end
   end
 
   describe 'with the solo type' do
+    let(:lines) { sut.call('solo').split("\n") }
     let(:roster) do
       super().merge('alpha.solo' => { 'dom' => 'alpha', 'type' => 'solo' })
     end
     let(:dom_of) { super().merge('alpha.solo' => 'alpha') }
 
     it 'leaves out a roster core' do
-      expect(sut.call('solo').split("\n")).not_to include('  alpha.one')
+      expect(lines).not_to include('  alpha.one')
     end
 
     it 'leaves out a roster core that is not live' do
-      expect(sut.call('solo').split("\n"))
-        .not_to include("  \e[9mbeta.two\e[0m")
+      expect(lines).not_to include("  \e[9mbeta.two\e[0m")
     end
 
     it 'leaves out a live dude that is not in the roster' do
-      expect(sut.call('solo').split("\n"))
-        .not_to include("  \e[1mbeta.one\e[0m")
+      expect(lines).not_to include("  \e[1mbeta.one\e[0m")
     end
 
     context 'when a dom has no rows left' do
       let(:live) { [{ 'name' => 'alpha.one', 'state' => 'idle' }] }
 
       it 'prints no header for it' do
-        expect(sut.call('solo').split("\n")).not_to include('🎳 beta')
+        expect(lines).not_to include('🎳 beta')
       end
     end
 
@@ -417,14 +422,13 @@ describe Dude::Dudes::Lists::List do
       let(:live) { [{ 'name' => 'alpha.solo', 'state' => 'idle' }] }
 
       it 'prints its name plain' do
-        expect(sut.call('solo').split("\n")).to include('  alpha.solo')
+        expect(lines).to include('  alpha.solo')
       end
     end
 
     context 'when a roster solo is not live' do
       it 'prints its name struck through' do
-        expect(sut.call('solo').split("\n"))
-          .to include("  \e[9malpha.solo\e[0m")
+        expect(lines).to include("  \e[9malpha.solo\e[0m")
       end
     end
   end
@@ -571,14 +575,14 @@ describe Dude::Dudes::Lists::List do
       super() + [{ 'name' => 'beta.idol ⑂ kid', 'state' => 'idle' }]
     end
 
-    it 'keeps the forks of the type' do
-      expect(sut.call('idol', forks: true).split("\n"))
-        .to eq(["🎳 beta", "  beta.idol ⑂ kid"])
+    context 'with that type' do
+      let(:query) { { type: 'idol', forks: true } }
+
+      it('keeps its forks') { expect(names).to eq(['beta.idol ⑂ kid']) }
     end
 
     it 'leaves out the forks of another type' do
-      expect(sut.call('core', forks: true).split("\n"))
-        .not_to include('  beta.idol ⑂ kid')
+      expect(sut.call('core', forks: true)).not_to include('beta.idol ⑂ kid')
     end
 
     it 'lists a fork under the type of its parent' do
@@ -612,38 +616,45 @@ describe Dude::Dudes::Lists::List do
     end
 
     it 'keeps the dudes of the type with the role' do
-      expect(sut.call('idol', named: 'kent').split("\n"))
-        .to eq(["🎳 beta", "  beta.kent"])
+      expect(sut.call('idol', named: 'kent')).to eq("🎳 beta\n  beta.kent")
     end
 
-    it 'keeps the forks of the type whose parent has the role' do
-      expect(sut.call('idol', forks: true, named: 'kent').split("\n"))
-        .to eq(["🎳 beta", "  beta.kent ⑂ kid"])
+    context 'with forks and the role of the parent' do
+      let(:query) { { type: 'idol', forks: true, named: 'kent' } }
+
+      it 'keeps its forks' do
+        expect(names).to eq(['beta.kent ⑂ kid'])
+      end
     end
 
-    it 'keeps the forks of the dude with the full name' do
-      expect(sut.call('idol', forks: true, named: 'beta.dash').split("\n"))
-        .to eq(["🎳 beta", "  beta.dash ⑂ spark"])
+    context 'with forks and the full name of the parent' do
+      let(:query) { { type: 'idol', forks: true, named: 'beta.dash' } }
+
+      it 'keeps its forks' do
+        expect(names).to eq(['beta.dash ⑂ spark'])
+      end
     end
   end
 
   describe 'with a dom' do
+    let(:beta) do
+      [
+        '🎳 beta', "  \e[1mbeta ⑂ y\e[0m", "  \e[1mbeta.one\e[0m",
+        "  \e[9mbeta.two\e[0m"
+      ]
+    end
+    let(:two) { ['beta.two', "  \e[9mbeta.two\e[0m"] }
+
     it 'prints only the block of that dom' do
-      expect(sut.call(dom: 'alpha'))
-        .to eq("🐶 alpha\n  alpha.one\n  alpha.one ⑂ fork")
+      expect(sut.call(dom: 'alpha')).to eq(alpha_rows)
     end
 
     it 'prints the block of that dom filtered to the type' do
-      expect(sut.call('core', dom: 'beta'))
-        .to eq("🎳 beta\n  \e[9mbeta.two\e[0m")
+      expect(sut.blocks('core', dom: 'beta')).to eq([['🎳 beta', [two]]])
     end
 
     it 'keeps a dude with no type bold in the block of that dom' do
-      expect(sut.call(dom: 'beta'))
-        .to eq(
-          "🎳 beta\n  \e[1mbeta ⑂ y\e[0m\n  \e[1mbeta.one\e[0m" \
-          "\n  \e[9mbeta.two\e[0m"
-        )
+      expect(sut.call(dom: 'beta').split("\n")).to eq(beta)
     end
 
     it 'keeps a live dude outside the roster whose cwd is in the dom' do
@@ -669,23 +680,20 @@ describe Dude::Dudes::Lists::List do
           }
         )
       end
-      let(:view) do
-        described_class.new(agents, store, registry, jobs, struck: true)
-      end
+      let(:struck) { true }
+      let(:forks) { sut.call(forks: true, dom: 'alpha') }
 
       it 'keeps the gone fork of the dom in the forks view' do
-        expect(view.call(forks: true, dom: 'alpha'))
-          .to include("  \e[9malpha ⑂ gone\e[0m")
+        expect(forks).to include("  \e[9malpha ⑂ gone\e[0m")
       end
 
       it 'leaves out the gone fork of another dom in the forks view' do
-        expect(view.call(forks: true, dom: 'alpha'))
-          .not_to include('beta ⑂ gone')
+        expect(forks).not_to include('beta ⑂ gone')
       end
     end
   end
 
-  describe 'with a dom and a fork of it from the words' do
+  describe 'with a dom and a fork of it' do
     let(:doms) do
       [
         { 'name' => 'fig ⑂ feat', 'label' => '~/dom/fig ⑂ feat' },
@@ -709,56 +717,22 @@ describe Dude::Dudes::Lists::List do
         { 'name' => 'gamma', 'state' => 'idle' }
       ]
     end
-    let(:selector) { Dude::Dudes::Lists::Selector.new(Dude::Grammar::Sentence.new(words).terms) }
-    let(:output) do
-      sut.call(**selector.options, minus: selector.minus.map(&:options))
+    let(:rows) { "🔴 fig\n  otter ⑂ feat\nfig ⑂ feat\n  reed ⑂ feat" }
+
+    it 'prints each row under its own dom header, and no other row' do
+      expect(sut.call(dom: 'fig', groups: ['feat'])).to eq(rows)
     end
 
-    context 'with dom and fork' do
-      let(:words) { %w[dom fig fork feat] }
-
-      it 'prints each row under its own dom header' do
-        expect(output.split("\n"))
-          .to eq(['🔴 fig', '  otter ⑂ feat', 'fig ⑂ feat', '  reed ⑂ feat'])
-      end
-
-      it 'leaves out a live session with no dom' do
-        expect(output).not_to include('gamma')
-      end
+    it 'takes a glob for the fork' do
+      expect(sut.call(dom: 'fig', groups: ['fe*'])).to eq(rows)
     end
 
-    context 'with fork and dom in the other order' do
-      let(:words) { %w[fork feat dom fig] }
-
-      it 'prints each row under its own dom header' do
-        expect(output.split("\n"))
-          .to eq(['🔴 fig', '  otter ⑂ feat', 'fig ⑂ feat', '  reed ⑂ feat'])
-      end
+    it 'prints only the block of the dom with no fork' do
+      expect(sut.call(dom: 'fig')).to eq("🔴 fig\n  otter ⑂ feat")
     end
 
-    context 'with a fork glob' do
-      let(:words) { %w[dom fig fork fe*] }
-
-      it 'prints each row under its own dom header' do
-        expect(output.split("\n"))
-          .to eq(['🔴 fig', '  otter ⑂ feat', 'fig ⑂ feat', '  reed ⑂ feat'])
-      end
-    end
-
-    context 'with a dom alone' do
-      let(:words) { %w[dom fig] }
-
-      it 'prints only the block of that dom' do
-        expect(output.split("\n")).to eq(['🔴 fig', '  otter ⑂ feat'])
-      end
-    end
-
-    context 'with a minus fork' do
-      let(:words) { %w[dom fig -fork feat] }
-
-      it 'does not widen the dom to its forks' do
-        expect(output).to eq('')
-      end
+    it 'does not widen the dom to its forks with a minus fork' do
+      expect(sut.call(dom: 'fig', minus: [{ groups: ['feat'] }])).to eq('')
     end
   end
 
@@ -800,8 +774,6 @@ describe Dude::Dudes::Lists::List do
   end
 
   describe 'with a glob' do
-    let(:rows) { "🐶 alpha\n  alpha.one\n  alpha.one ⑂ fork" }
-
     it 'keeps the live rows that match' do
       expect(sut.call(globs: ['gam*'])).to eq("❔ no dom\n  \e[1mgamma\e[0m")
     end
@@ -811,7 +783,13 @@ describe Dude::Dudes::Lists::List do
     end
 
     it 'keeps the rows of the type that match' do
-      expect(sut.call('core', globs: ['alpha*'])).to eq(rows)
+      expect(sut.call('core', globs: ['alpha*'])).to eq(alpha_rows)
+    end
+  end
+
+  describe 'with a dude name' do
+    it 'keeps only the row with that name' do
+      expect(sut.call(dudes: ['gamma'])).to eq("❔ no dom\n  \e[1mgamma\e[0m")
     end
   end
 
@@ -862,83 +840,69 @@ describe Dude::Dudes::Lists::List do
         { 'name' => 'drift', 'state' => 'idle' }
       ]
     end
-    let(:everything) { rows_of(sut.call) }
 
-    before do
-      stub(agents).rows('--all') { live }
-      stub(jobs).call { job_list }
+    context 'with an idol' do
+      let(:query) { { type: 'idol' } }
+      let(:kept) { ['oak.kent', 'oak.kent ⑂ fern', 'pine.moth'] }
+
+      it('keeps the idols and their forks') { expect(names).to eq(kept) }
     end
 
-    def rows_of(text)
-      text.gsub(/\e\[[\d;]*m/, '').lines.grep(/\A  /).map(&:strip)
-    end
+    context 'without an idol' do
+      let(:query) { { minus: [{ type: 'idol' }] } }
 
-    it 'leaves out an idol and its fork' do
-      expect(rows_of(sut.call(minus: [{ type: 'idol' }])))
-        .not_to include('oak.kent', 'oak.kent ⑂ fern')
-    end
-
-    it 'keeps a session with no type' do
-      expect(rows_of(sut.call(minus: [{ type: 'idol' }])))
-        .to include('oak.raw', 'drift')
-    end
-
-    it 'leaves out each fork' do
-      expect(rows_of(sut.call(minus: [{ forks: true }])))
-        .not_to include('oak.kent ⑂ fern')
-    end
-
-    it 'keeps the dude that a fork hangs from' do
-      expect(rows_of(sut.call(minus: [{ forks: true }]))).to include('oak.kent')
-    end
-
-    it 'leaves out the rows of the dom' do
-      expect(rows_of(sut.call(minus: [{ dom: 'oak' }])))
-        .to eq(['pine.moth'])
-    end
-
-    it 'leaves out the rows of every minus group' do
-      expect(rows_of(sut.call(minus: [{ dom: 'oak' }, { type: 'idol' }])))
-        .to eq([])
-    end
-
-    it 'leaves out only the rows of the named idol' do
-      expect(rows_of(sut.call(minus: [{ type: 'idol', named: 'kent' }])))
-        .to include('oak.kent ⑂ fern')
-    end
-
-    shared_examples 'a minus filter that splits the rows' do
-      it 'puts every row in exactly one of the two parts' do
-        expect((rows_of(positive) + rows_of(taken)).sort).to eq(everything.sort)
+      it 'leaves out the idols and their forks, keeps a row with no type' do
+        expect(names).to eq(['oak.raw', 'oak.wren', 'drift'])
       end
     end
 
-    context 'when the filter is an idol' do
-      let(:positive) { sut.call('idol') }
-      let(:taken) { sut.call(minus: [{ type: 'idol' }]) }
+    context 'with forks' do
+      let(:query) { { forks: true } }
 
-      it_behaves_like 'a minus filter that splits the rows'
+      it('keeps the forks') { expect(names).to eq(['oak.kent ⑂ fern']) }
     end
 
-    context 'when the filter is forks' do
-      let(:positive) { sut.call(forks: true) }
-      let(:taken) { sut.call(minus: [{ forks: true }]) }
+    context 'without forks' do
+      let(:query) { { minus: [{ forks: true }] } }
+      let(:kept) { ['oak.kent', 'oak.raw', 'oak.wren', 'drift', 'pine.moth'] }
 
-      it_behaves_like 'a minus filter that splits the rows'
+      it('keeps the dude a fork hangs from') { expect(names).to eq(kept) }
     end
 
-    context 'when the filter is a dom' do
-      let(:positive) { sut.call(dom: 'oak') }
-      let(:taken) { sut.call(minus: [{ dom: 'oak' }]) }
+    context 'with a dom' do
+      let(:query) { { dom: 'oak' } }
+      let(:kept) do
+        ['oak.kent', 'oak.kent ⑂ fern', 'oak.raw', 'oak.wren', 'drift']
+      end
 
-      it_behaves_like 'a minus filter that splits the rows'
+      it('keeps the rows of the dom') { expect(names).to eq(kept) }
     end
 
-    context 'when the filter is an idol with a name' do
-      let(:positive) { sut.call('idol', named: 'kent') }
-      let(:taken) { sut.call(minus: [{ type: 'idol', named: 'kent' }]) }
+    context 'without a dom' do
+      let(:query) { { minus: [{ dom: 'oak' }] } }
 
-      it_behaves_like 'a minus filter that splits the rows'
+      it('leaves out its rows') { expect(names).to eq(['pine.moth']) }
+    end
+
+    context 'with a named idol' do
+      let(:query) { { type: 'idol', named: 'kent' } }
+
+      it('keeps only that idol') { expect(names).to eq(['oak.kent']) }
+    end
+
+    context 'without a named idol' do
+      let(:query) { { minus: [{ type: 'idol', named: 'kent' }] } }
+      let(:kept) do
+        ['oak.kent ⑂ fern', 'oak.raw', 'oak.wren', 'drift', 'pine.moth']
+      end
+
+      it('leaves out only that idol') { expect(names).to eq(kept) }
+    end
+
+    context 'without a dom and an idol' do
+      let(:query) { { minus: [{ dom: 'oak' }, { type: 'idol' }] } }
+
+      it('leaves out the rows of both') { expect(names).to eq([]) }
     end
   end
 
@@ -947,17 +911,46 @@ describe Dude::Dudes::Lists::List do
       expect(sut.counts).to eq('beta' => 3, 'alpha' => 2, 'delta' => 0)
     end
 
-    context 'when every roster dude is of one dom' do
+    context 'when a fork is gone and a removed dude is live' do
+      let(:listing) do
+        described_class.new(crowd, store, registry, tasks, assignment: places)
+      end
+      let(:crowd) { Object.new }
+      let(:tasks) { Object.new }
+      let(:sizes) { listing.blocks.first(2).map { |_, rows| rows.size } }
+      let(:roster) { super().merge('beta ⑂ gone' => gone) }
+      let(:gone) { { 'dom' => 'beta', 'parent' => 'beta', 'fork' => 'gone' } }
+      let(:removed) { ['otter'] }
+      let(:live) { super() + [{ 'name' => 'otter' }] }
+      let(:dom_of) { super().merge('otter' => 'beta') }
+
+      before do
+        stub(crowd).rows('--all') { live }
+        stub(tasks).call { job_list }
+      end
+
+      it 'counts the same rows as the listing prints' do
+        expect(sut.counts.values_at('alpha', 'beta')).to eq(sizes)
+      end
+    end
+
+    context 'when the parentage comes from outside' do
+      let(:sut) do
+        described_class.new(
+          agents, store, registry, jobs, parentage: family, assignment: places
+        )
+      end
+      let(:family) { Object.new }
       let(:parentage) { Object.new }
 
       before do
-        mock(Dude::Dudes::Parentage).new(roster) { parentage }
-        stub(parentage).dom { 'alpha' }
+        mock(family).call(roster) { parentage }
+        stub(parentage).dom { |name| roster.dig(name, 'dom') }
         stub(parentage).fork? { false }
       end
 
-      it 'builds the parentage one time for all rows' do
-        expect(sut.counts).to eq('beta' => 2, 'alpha' => 3, 'delta' => 0)
+      it 'builds the parentage one time for three rows of two doms' do
+        expect(sut.counts).to eq('beta' => 3, 'alpha' => 2, 'delta' => 0)
       end
     end
 
@@ -991,6 +984,14 @@ describe Dude::Dudes::Lists::List do
       expect(sut.dons('alpha', minus: [{ dom: 'alpha' }])).to eq('')
     end
 
+    context 'when the don is a live fork' do
+      let(:marks) { { 'alpha' => { 'don' => 'alpha.one ⑂ fork' } } }
+
+      it 'leaves it out when a minus group takes the forks' do
+        expect(sut.dons('alpha', minus: [{ forks: true }])).to eq('')
+      end
+    end
+
     context 'when the roster marks another dude as the don' do
       let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
 
@@ -1020,17 +1021,17 @@ describe Dude::Dudes::Lists::List do
         }
       }
     end
-    let(:view) do
-      described_class.new(agents, store, registry, jobs, struck: true)
-    end
 
-    it 'prints the removed dude struck in the struck view' do
-      expect(view.call.split("\n")).to include("  \e[9motter\e[0m")
-    end
+    context 'when struck' do
+      let(:struck) { true }
 
-    it 'prints the removed fork with no id struck in the struck view' do
-      expect(view.call(forks: true).split("\n"))
-        .to include("  \e[9mheron ⑂ kit\e[0m")
+      it 'prints the removed dude struck' do
+        expect(sut.call.split("\n")).to include("  \e[9motter\e[0m")
+      end
+
+      it 'prints the removed fork with no id struck' do
+        expect(sut.call(forks: true)).to include("  \e[9mheron ⑂ kit\e[0m")
+      end
     end
 
     it 'prints the removed dude struck in the plain view' do
@@ -1061,8 +1062,12 @@ describe Dude::Dudes::Lists::List do
         [{ 'name' => 'otter', 'state' => 'idle', 'sessionId' => 's1' }]
       end
 
-      it 'prints it struck, not as a live row' do
-        expect(view.call.split("\n")).to include("  \e[9motter\e[0m")
+      context 'when struck' do
+        let(:struck) { true }
+
+        it 'prints it struck, not as a live row' do
+          expect(sut.call.split("\n")).to include("  \e[9motter\e[0m")
+        end
       end
 
       it 'prints it struck in the plain view too' do

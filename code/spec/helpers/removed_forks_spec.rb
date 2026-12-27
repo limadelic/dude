@@ -99,8 +99,7 @@ describe Dude::Dudes::Lists::List do
       store = Object.new
       stub(store).load { [{ 'name' => 'plum' }] }
       list = described_class.new(agents, store, registry, jobs, struck: false)
-      list.counts
-      expect(list.send(:parentage).dom('oak ⑂ fig')).to eq('plum')
+      expect(list.counts).to eq('plum' => 2)
     end
   end
 end

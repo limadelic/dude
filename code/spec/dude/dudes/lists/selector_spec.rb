@@ -250,6 +250,22 @@ describe Dude::Dudes::Lists::Selector do
     end
   end
 
+  context 'when a fork name comes before dom' do
+    let(:filters) { ['fork sprout', 'dom oak'] }
+
+    it 'keeps the dom and the fork name as the group' do
+      expect(sut.options).to eq(dom: 'oak', groups: ['sprout'])
+    end
+  end
+
+  context 'when a fork glob follows dom' do
+    let(:filters) { ['dom oak', 'fork sp*'] }
+
+    it 'keeps the glob as the group' do
+      expect(sut.options).to eq(dom: 'oak', groups: ['sp*'])
+    end
+  end
+
   context 'when two fork names are given' do
     let(:filters) { ['fork dew', 'fork mist'] }
 
