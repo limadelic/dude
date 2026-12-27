@@ -5,6 +5,7 @@ require_relative '../dudes/aside'
 require_relative '../dudes/parentage'
 require_relative '../dudes/sleep/parked'
 require_relative '../refusal'
+require_relative 'known_target'
 require_relative 'lookup'
 require_relative 'move_target'
 require_relative 'selection'
@@ -12,11 +13,10 @@ require_relative 'selection'
 module Dude
   module Helpers
     class Targets
-      def initialize(words, registry, takeover: true, lookup: nil)
+      def initialize(words, registry, takeover: true)
         @words = words
         @registry = registry
         @takeover = takeover
-        @lookup = lookup
       end
 
       def call
@@ -35,17 +35,12 @@ module Dude
 
       def target(name)
         row = @registry.roster[name]
-        return known(name, row) if row
+        return KnownTarget.new(lookup, @registry.parentage).of(name, row) if row
 
         live = live_of(name)
         return parked(name) unless live
 
         MoveTarget.new(name, live['sessionId'], assignment.dom_of(live))
-      end
-
-      def known(name, row)
-        dom = @registry.parentage.dom(name)
-        MoveTarget.new(name, lookup.id(name, row), dom)
       end
 
       def live_of(name)

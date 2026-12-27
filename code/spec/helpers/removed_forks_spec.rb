@@ -4,8 +4,8 @@ require_relative '../../lib/dude/helpers/move_target'
 require_relative '../../lib/dude/dudes/lists/list'
 require_relative '../../lib/dude/dudes/roster'
 require_relative '../../lib/dude/helpers/caller_local'
-require_relative '../../lib/dude/helpers/targets'
-require_relative '../../lib/dude/dom/jobs/repair'
+require_relative '../../lib/dude/helpers/known_target'
+require_relative '../../lib/dude/dom/jobs/owned'
 
 OAK_SILOS = {
   'oak' => {
@@ -14,14 +14,19 @@ OAK_SILOS = {
   'oak ⑂ fig' => { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' }
 }
 
-def registry_at(silos, doms = {})
-  Dude::Transcript::DudeRegistry.new('roster.json').tap do |registry|
-    registry.send(:assign, 'silos' => silos, 'doms' => doms)
-  end
-end
-
 describe Dude::Transcript::DudeRegistry do
-  let(:dom) { registry_at(OAK_SILOS).parentage.dom('oak ⑂ fig') }
+  include RR::DSL
+
+  let(:silos) { OAK_SILOS }
+  let(:registry) do
+    Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
+  end
+  let(:source) do
+    Object.new.tap do |double|
+      stub(double).read { { 'silos' => silos, 'doms' => {} } }
+    end
+  end
+  let(:dom) { registry.parentage.dom('oak ⑂ fig') }
 
   it('gives a kept fork its removed parent dom') { expect(dom).to eq('plum') }
 end
@@ -75,8 +80,8 @@ describe Dude::Dudes::Lists::List do
   end
 
   context 'with a removed fork between a kept fork and its parent' do
-    let(:registry) do
-      registry_at(
+    let(:silos) do
+      {
         'oak' => { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' },
         'oak ⑂ mid' => {
           'id' => 'm1', 'parent' => 'oak', 'fork' => 'mid',
@@ -85,7 +90,15 @@ describe Dude::Dudes::Lists::List do
         'oak ⑂ mid ⑂ fig' => {
           'id' => 'f1', 'parent' => 'oak ⑂ mid', 'fork' => 'fig'
         }
-      )
+      }
+    end
+    let(:registry) do
+      Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
+    end
+    let(:source) do
+      Object.new.tap do |double|
+        stub(double).read { { 'silos' => silos, 'doms' => {} } }
+      end
     end
     let(:struck) { true }
     let(:want) { { 'plum' => 3 } }
@@ -96,7 +109,15 @@ describe Dude::Dudes::Lists::List do
   end
 
   context 'with a live kept fork under a removed parent' do
-    let(:registry) { registry_at(OAK_SILOS) }
+    let(:silos) { OAK_SILOS }
+    let(:registry) do
+      Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
+    end
+    let(:source) do
+      Object.new.tap do |double|
+        stub(double).read { { 'silos' => silos, 'doms' => {} } }
+      end
+    end
     let(:struck) { false }
     let(:live) do
       [{ 'name' => 'oak ⑂ fig', 'state' => 'idle', 'status' => 'stale' }]
@@ -112,8 +133,17 @@ end
 describe Dude::Helpers::CallerLocal do
   include RR::DSL
 
+  let(:silos) { OAK_SILOS }
+  let(:registry) do
+    Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
+  end
+  let(:source) do
+    Object.new.tap do |double|
+      stub(double).read { { 'silos' => silos, 'doms' => {} } }
+    end
+  end
   let(:session) { Object.new }
-  let(:dom) { described_class.new(registry_at(OAK_SILOS)).dom }
+  let(:dom) { described_class.new(registry).dom }
 
   before do
     stub(Dude::Local::Session).current { session }
@@ -123,14 +153,21 @@ describe Dude::Helpers::CallerLocal do
   it('gives a kept fork its removed parent dom') { expect(dom).to eq('plum') }
 end
 
-describe Dude::Helpers::Targets do
+describe Dude::Helpers::KnownTarget do
   include RR::DSL
 
+  let(:silos) { OAK_SILOS }
+  let(:registry) do
+    Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
+  end
+  let(:source) do
+    Object.new.tap do |double|
+      stub(double).read { { 'silos' => silos, 'doms' => {} } }
+    end
+  end
   let(:lookup) { Object.new }
-  let(:registry) { registry_at(OAK_SILOS) }
-  let(:sut) { described_class.new([], registry, lookup: lookup) }
-  let(:row) { registry.roster['oak ⑂ fig'] }
-  let(:target) { sut.send(:known, 'oak ⑂ fig', row) }
+  let(:sut) { described_class.new(lookup, registry.parentage) }
+  let(:target) { sut.of('oak ⑂ fig', registry.roster['oak ⑂ fig']) }
   let(:pair) { [target.id, target.dom] }
 
   before { stub(lookup).id { 'live1' } }
@@ -138,14 +175,26 @@ describe Dude::Helpers::Targets do
   it('gives id and dom of a kept fork') { expect(pair).to eq(%w[live1 plum]) }
 end
 
-describe Dude::Dom::Jobs::Repair do
+describe Dude::Dom::Jobs::Owned do
   include RR::DSL
 
-  let(:registry) { registry_at(OAK_SILOS, 'plum' => { 'path' => '/plum' }) }
+  let(:silos) { OAK_SILOS }
+  let(:registry) do
+    Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
+  end
+  let(:source) do
+    Object.new.tap do |double|
+      stub(double).read { { 'silos' => silos, 'doms' => {} } }
+    end
+  end
+  let(:parentage) { registry.parentage }
   let(:reader) { Object.new }
   let(:files) { { 's1' => true, 's2' => false, 's3' => true } }
-  let(:jobs) { described_class.new('plum', registry, 'label').send(:jobs) }
-  let(:names) { jobs.map { |job| job[:name] } }
+  let(:transcripts) do
+    Object.new.tap { |double| stub(double).new { |id| transcript(files[id]) } }
+  end
+  let(:sut) { described_class.new('plum', parentage, reader, transcripts) }
+  let(:names) { sut.call.map { |job| job[:name] } }
   let(:want) { ['oak ⑂ fig'] }
 
   def transcript(exists)
@@ -153,7 +202,6 @@ describe Dude::Dom::Jobs::Repair do
   end
 
   before do
-    stub(Dude::Job::Reader).new { reader }
     stub(reader).call do
       [
         { name: 'oak ⑂ fig', sessionId: 's1' },
@@ -161,7 +209,6 @@ describe Dude::Dom::Jobs::Repair do
         { name: 'ash', sessionId: 's3' }
       ]
     end
-    stub(Dude::Dudes::Birth::TranscriptFile).new { |id| transcript(files[id]) }
   end
 
   it('lists a fork of a removed parent') { expect(names).to eq(want) }
