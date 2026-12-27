@@ -12,6 +12,7 @@ describe Dude::Display::Bar::Show do
   let(:line) { Object.new }
   let(:bar) { output("BAR\n").to_stdout }
   let(:none) { output("nothing to show for brain\n").to_stdout }
+  let(:enabled) { %w[context models] }
   let(:sut) do
     described_class.new(
       state, snapshot: snapshot, runner: runner, input: input,
@@ -22,10 +23,17 @@ describe Dude::Display::Bar::Show do
     { 'input' => '{}', 'window' => 'win', 'log' => 'log', 'models' => 'mod' }
   end
 
+  def show(*words)
+    sut.run(words)
+  rescue SystemExit => e
+    raise "stopped: #{e.message}"
+  end
+
   before do
     stub(session).id { 'sid' }
-    stub(session).who { 'larry' }
+    stub(session).who { 'this session' }
     stub(snapshot).read('sid') { saved }
+    stub(state).enabled { enabled }
   end
 
   context 'with a saved bar' do
@@ -34,33 +42,40 @@ describe Dude::Display::Bar::Show do
         .new('{}', window: 'win', log: 'log', models: 'mod') { line }
     end
 
-    context 'with a piece, on or off' do
-      before do
-        dont_allow(state).enabled
-        stub(line).draw(%w[models]) { 'BAR' }
-        stub(line).draw(%w[context]) { '' }
+    context 'with something to show for the brain' do
+      before { stub(line).draw(%w[context]) { 'BAR' } }
+
+      it('draws it') { expect { show('context') }.to bar }
+
+      context 'when the brain is off' do
+        let(:enabled) { %w[models] }
+
+        it('draws it by its word') { expect { show('context') }.to bar }
       end
+    end
 
-      it('draws it') { expect { sut.run(%w[models]) }.to bar }
+    context 'with nothing to show for the brain' do
+      before { stub(line).draw(%w[context]) { '' } }
 
-      it('has none to show') { expect { sut.run(%w[context]) }.to none }
+      it('says so') { expect { show('context') }.to none }
     end
 
     context 'with no input' do
       before do
         stub(input).read { "\n" }
-        stub(state).enabled { %w[context models] }
         stub(line).draw(%w[context models]) { 'BAR' }
       end
 
-      it('draws the enabled pieces') { expect { sut.run([]) }.to bar }
+      it('draws the enabled pieces') { expect { show }.to bar }
     end
   end
 
   context 'with the input of a status line' do
+    let(:json) { '{"session_id":"sid"}' }
+
     before do
-      stub(input).read { '{"a":1}' }
-      mock(runner).new('{"a":1}') { line }
+      stub(input).read { json }
+      mock(runner).new(json) { line }
       stub(line).run { :ran }
     end
 
@@ -69,7 +84,7 @@ describe Dude::Display::Bar::Show do
 
   context 'with no saved bar' do
     let(:saved) { nil }
-    let(:stop) { raise_error(SystemExit, 'no bar yet for larry') }
+    let(:stop) { raise_error(SystemExit, 'no bar yet for this session') }
 
     it('says whose bar') { expect { sut.run(%w[context]) }.to stop }
   end

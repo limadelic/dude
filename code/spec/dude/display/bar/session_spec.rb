@@ -19,18 +19,23 @@ describe Dude::Display::Bar::Session do
   context 'in a plain shell' do
     let(:env) { {} }
     let(:found) { Object.new }
-    let(:dudes) { [Dude::Helpers::MoveTarget.new('dude', 'dude-sid', nil)] }
+    let(:dudes) { %w[dude lark].map { target(_1) } }
+
+    def target(name)
+      Dude::Helpers::MoveTarget.new(name, "#{name}-sid", nil)
+    end
 
     it('is dude') { expect(sut.who).to eq 'dude' }
 
     context 'with a look for dude that takes no removed one over' do
       before do
+        dont_allow(Dude::Dudes::Aside).takeover
         mock(targets)
           .new(%w[@ dude], anything, takeover: false) { found }
         stub(found).call { dudes }
       end
 
-      it('has the id of dude') { expect(sut.id).to eq 'dude-sid' }
+      it('has the id of dude, not of lark') { expect(sut.id).to eq 'dude-sid' }
 
       context 'when there is none' do
         let(:dudes) { [] }

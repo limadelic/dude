@@ -7,14 +7,24 @@ describe Dude::Display::Bar::Pieces do
   let(:state) { Object.new }
   let(:switch) { Object.new }
   let(:valid) { true }
+  let(:word) { 'on' }
   let(:sut) { described_class.new(state, switch) }
   let(:unknown) { raise_error(SystemExit, 'no piece named nope') }
   let(:broken) { raise_error(SystemExit, 'bar.json is not valid JSON') }
 
+  def tell(...)
+    sut.public_send(...)
+  rescue SystemExit => e
+    raise "stopped: #{e.message}"
+  end
+
   before do
     stub(state).names { %w[context models] }
     stub(state).valid? { valid }
-    stub(switch).word { 'on' }
+    stub(switch).word { word }
+    dont_allow(switch).on
+    dont_allow(switch).off
+    dont_allow(Dude::Settings::SettingsFile).new
   end
 
   describe '#set' do
@@ -24,30 +34,40 @@ describe Dude::Display::Bar::Pieces do
       before { mock(state).set('context', false) }
 
       it 'puts the piece off and says so by its own word' do
-        expect { sut.set('context', 'off') }.to said
+        expect { tell(:set, 'context', 'off') }.to said
       end
     end
 
     context 'with on' do
+      let(:said) { output("models is on\n").to_stdout }
+
       before { mock(state).set('models', true) }
 
       it 'puts the piece on and says so' do
-        expect { sut.set('models', 'on') }.to output("models is on\n").to_stdout
+        expect { tell(:set, 'models', 'on') }.to said
       end
     end
   end
 
   describe '#sort' do
-    let(:list) { "bar on\nmodels on\nbrain off\n" }
+    let(:list) { "bar #{word}\nmodels on\nbrain off\n" }
 
     before do
-      mock(state).sort(%w[models]) do
+      mock(state).sort(%w[models context]) do
         stub(state).states { { 'models' => true, 'context' => false } }
       end
     end
 
     it 'sorts, then lists the bar and each piece in order' do
-      expect { sut.sort(%w[models]) }.to output(list).to_stdout
+      expect { tell(:sort, %w[models context]) }.to output(list).to_stdout
+    end
+
+    context 'with the bar off' do
+      let(:word) { 'off' }
+
+      it 'lists the bar as off' do
+        expect { tell(:sort, %w[models context]) }.to output(list).to_stdout
+      end
     end
   end
 

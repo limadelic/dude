@@ -14,19 +14,28 @@ describe Dude::Display::Bar do
     )
   end
   let(:unknown) { raise_error(SystemExit, 'no piece named nope') }
+  let(:refused) do
+    raise_error(SystemExit, usage).and output("#{usage}\n").to_stderr
+  end
   let(:usage) do
     "Usage: dude bar [on|off|PIECE|PIECE on|off|sort [PIECE...]]\n" \
       'pieces: brain pomo usage models account'
   end
 
+  def answer(*words)
+    sut.run(words)
+  rescue SystemExit => e
+    e.message
+  end
+
   before { stub(state).names { %w[context models] } }
 
   it 'prints the usage for three words' do
-    expect { sut.run(%w[models on off]) }.to raise_error(SystemExit, usage)
+    expect { sut.run(%w[models on off]) }.to refused
   end
 
   it 'prints the usage for three words with a bad one' do
-    expect { sut.run(%w[nope on off]) }.to raise_error(SystemExit, usage)
+    expect { sut.run(%w[nope on off]) }.to refused
   end
 
   it 'names a bad word after a switch' do
@@ -50,12 +59,16 @@ describe Dude::Display::Bar do
       stub(pieces).sort([]) { :listed }
     end
 
-    it('shows the bar') { expect(sut.run([])).to eq :bar }
-    it('shows a piece') { expect(sut.run(%w[brain])).to eq :brain }
-    it('goes on') { expect(sut.run(%w[on])).to eq :on }
-    it('goes off') { expect(sut.run(%w[off])).to eq :off }
-    it('sets a piece') { expect(sut.run(%w[brain off])).to eq :set }
-    it('sorts') { expect(sut.run(%w[sort models brain])).to eq :sorted }
-    it('sorts no names') { expect(sut.run(%w[sort])).to eq :listed }
+    it('shows the bar') { expect(answer).to eq :bar }
+    it('shows a piece') { expect(answer('brain')).to eq :brain }
+    it('goes on') { expect(answer('on')).to eq :on }
+    it('goes off') { expect(answer('off')).to eq :off }
+    it('sets a piece') { expect(answer('brain', 'off')).to eq :set }
+
+    it 'sorts by the words of the pieces' do
+      expect(answer('sort', 'models', 'brain')).to eq :sorted
+    end
+
+    it('sorts no names') { expect(answer('sort')).to eq :listed }
   end
 end

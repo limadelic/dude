@@ -17,7 +17,12 @@ describe Dude::Display::Bar::Switch do
   let(:bare) { { 'theme' => 'dark', 'env' => { 'A' => '1' } } }
   let(:settings) { bare }
 
-  before { stub(file).read { settings } }
+  before do
+    stub(file).read { settings }
+    dont_allow(state).set
+    dont_allow(state).sort
+    dont_allow(Dude::Display::Bar::State).new
+  end
 
   describe '#on' do
     let(:turn) { sut.on }
