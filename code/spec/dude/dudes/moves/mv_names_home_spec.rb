@@ -9,14 +9,14 @@ describe Dude::Dudes::Moves::MvNames do
   let(:dudes) { [move] }
   let(:new_name) { 'wren' }
   let(:home) { "/fig/#{new_name}" }
+  let(:md) { "#{home}/CLAUDE.md" }
+  let(:local) { "#{home}/CLAUDE.local.md" }
   let(:registry) { Object.new }
   let(:rows) { {} }
   let(:removed) { {} }
   let(:loaded) { Object.new }
   let(:rename) { Object.new }
-  let(:mv) { Object.new }
-  let(:retitle) { Object.new }
-  let(:act) { described_class.rename(dudes, new_name, registry, mv:) }
+  let(:act) { described_class.rename(dudes, new_name, registry) }
 
   before do
     stub(loaded).roster { rows }
@@ -34,8 +34,10 @@ describe Dude::Dudes::Moves::MvNames do
     context 'when the home is the dude alone' do
       before do
         mock(loaded).load
-        mock(mv).new(home, 'otter', new_name) { retitle }
-        mock(retitle).call
+        stub(File).exist?(md) { true }
+        stub(File).exist?(local) { false }
+        stub(File).read(md, encoding: 'UTF-8') { "You are otter.\n" }
+        mock(File).write(md, "You are wren.\n")
       end
 
       it('gives the new name the home of the new name') { act }
@@ -44,11 +46,10 @@ describe Dude::Dudes::Moves::MvNames do
     context 'when another dude has the same home' do
       before do
         stub(rename).shared_home? { true }
-        mock(mv).new(nil, 'otter', new_name) { retitle }
-        mock(retitle).call
+        dont_allow(File).write
       end
 
-      it('keeps the home that is shared, with no home to retitle') { act }
+      it('keeps the home that is shared, with no file written') { act }
     end
 
     context 'when a dude is renamed a second time' do
@@ -57,8 +58,10 @@ describe Dude::Dudes::Moves::MvNames do
 
       before do
         mock(loaded).load
-        mock(mv).new(home, 'wren', new_name) { retitle }
-        mock(retitle).call
+        stub(File).exist?(md) { true }
+        stub(File).exist?(local) { false }
+        stub(File).read(md, encoding: 'UTF-8') { "You are wren.\n" }
+        mock(File).write(md, "You are walt.\n")
       end
 
       it('gives the new name the home of the new name') { act }
