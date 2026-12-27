@@ -4,28 +4,21 @@ require 'dude/uninstall/git_check'
 describe Dude::Uninstall::GitCheck do
   include RR::DSL
 
-  let(:files) { Object.new }
-  let(:sut) { described_class.new(files:) }
+  let(:sut) { described_class.new }
   let(:path) { '/h/w/a.json' }
   let(:tracked) { sut.tracked?(path) }
   let(:args) { ['git', '-C', '/h/w', 'ls-files', '--', 'a.json'] }
   let(:ok) { Object.new.tap { stub(_1).success? { true } } }
   let(:failed) { Object.new.tap { stub(_1).success? { false } } }
 
-  def stand(entry, folder: false, file: false)
-    stub(files).exist?(entry) { folder || file }
-    stub(files).directory?(entry) { folder }
-    stub(files).file?(entry) { file }
-  end
-
   def ascent(dir)
     dir == File.dirname(dir) ? [dir] : [dir, *ascent(File.dirname(dir))]
   end
 
-  def stand_up(from, repo = nil, **kind)
+  def stand_up(from, repo = nil)
     ascent(from).each do |dir|
       entry = File.join(dir, '.git')
-      stand(entry, **(entry == repo ? kind : {}))
+      stub(File).exist?(entry) { entry == repo }
     end
   end
 
@@ -52,7 +45,7 @@ describe Dude::Uninstall::GitCheck do
 
   context 'with a .git folder above the file' do
     before do
-      stand_up('/h/w/a.json', '/h/w/.git', folder: true)
+      stand_up('/h/w/a.json', '/h/w/.git')
       mock(Open3).capture3(*args) { ['', 'fatal', failed] }
     end
 
@@ -61,7 +54,7 @@ describe Dude::Uninstall::GitCheck do
 
   context 'with a .git file above the file, as a worktree has' do
     before do
-      stand_up('/h/w/a.json', '/h/w/.git', file: true)
+      stand_up('/h/w/a.json', '/h/w/.git')
       mock(Open3).capture3(*args) { ['', 'fatal', failed] }
     end
 
@@ -73,7 +66,7 @@ describe Dude::Uninstall::GitCheck do
     let(:gone_args) { ['git', '-C', '/h/w/gone', 'ls-files', '--', 'x.json'] }
 
     before do
-      stand_up('/h/w/gone/x.json', '/h/w/.git', folder: true)
+      stand_up('/h/w/gone/x.json', '/h/w/.git')
       mock(Open3).capture3(*gone_args) { ['', 'cannot cd', failed] }
     end
 
@@ -86,7 +79,7 @@ describe Dude::Uninstall::GitCheck do
     let(:here) { File.expand_path('.') }
 
     before do
-      stand_up(File.expand_path(path), "#{here}/.git", folder: true)
+      stand_up(File.expand_path(path), "#{here}/.git")
       mock(Open3).capture3(*args) { ['', 'fatal', failed] }
     end
 
@@ -100,8 +93,6 @@ describe Dude::Uninstall::GitCheck do
   end
 
   context 'with the default File' do
-    let(:sut) { described_class.new }
-
     before do
       mock(File).exist?('/h/w/a.json/.git') { false }
       mock(File).exist?('/h/w/.git') { true }
