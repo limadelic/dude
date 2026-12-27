@@ -10,7 +10,7 @@ describe Dude::StatusLine::Brain::Tokens::Log do
   let(:text) { +'' }
   let(:sut) { described_class.new(path, files:) }
   let(:state) { sut.advance({}) }
-  let(:none) { described_class.new(nil) }
+  let(:none) { described_class.new(nil, files:) }
   let(:kept) { { 'offset' => 5 } }
   let(:compact) { line(type: 'system', subtype: 'compact_boundary') }
   let(:filler) { line(type: 'user') * 100_000 }
@@ -26,9 +26,19 @@ describe Dude::StatusLine::Brain::Tokens::Log do
   let(:next_state) do
     { 'path' => path, 'offset' => text.bytesize, 'tokens' => 40, 'mark' => 0 }
   end
-  let(:stale) { { 'offset' => 9_999, 'tokens' => 7 } }
+  let(:counted) do
+    { 'path' => path, 'offset' => text.bytesize, 'tokens' => 10, 'mark' => nil }
+  end
+  let(:mark_at) { compact.bytesize + usage(40).bytesize }
+  let(:stale) do
+    { 'path' => path, 'offset' => text.bytesize + 1, 'tokens' => 7 }
+  end
   let(:other) { { 'path' => '/other.jsonl', 'offset' => 0, 'tokens' => 999 } }
   let(:broken) { { 'path' => path, 'offset' => 0, 'tokens' => 'abc' } }
+  let(:odd_offset) { { 'path' => path, 'offset' => 'abc', 'tokens' => 7 } }
+  let(:broken_mark) do
+    { 'path' => path, 'offset' => 0, 'tokens' => 7, 'mark' => 'abc' }
+  end
 
   def line(hash) = "#{JSON.generate(hash)}\n"
 
@@ -46,6 +56,8 @@ describe Dude::StatusLine::Brain::Tokens::Log do
   end
 
   context 'without a log' do
+    before { dont_allow(files).file? }
+
     it('keeps the state') { expect(none.advance(kept)).to eq(kept) }
   end
 
@@ -75,16 +87,36 @@ describe Dude::StatusLine::Brain::Tokens::Log do
     it('takes the request after a compact') { expect(tokens_of).to eq(20) }
   end
 
+  context 'with two compacts in the log' do
+    before do
+      text << usage(100) << compact << usage(20) << compact << usage(30)
+    end
+
+    it('takes the request after the last compact') do
+      expect(tokens_of).to eq(30)
+    end
+  end
+
   context 'with a compact and no request after it' do
     before { text << usage(100) << compact }
 
     it('has no tokens') { expect(tokens_of).to be_nil }
   end
 
-  context 'with a compact far back in a big log' do
-    before { text << compact << filler << usage(77) }
+  context 'with a partial compact at the end' do
+    before { text << usage(100) << '{"subtype":"compact_boundary"' }
 
-    it('finds the compact across the chunks') { expect(tokens_of).to eq(77) }
+    it('has no tokens') { expect(tokens_of).to be_nil }
+  end
+
+  context 'with a compact far back in a big log' do
+    before { text << usage(55) << compact << filler << usage(77) }
+
+    let(:head) { usage(55).bytesize }
+
+    it('finds the compact in the chunks') { expect(state['mark']).to eq(head) }
+
+    it('takes the request after it') { expect(tokens_of).to eq(77) }
   end
 
   context 'with an incomplete last line' do
@@ -100,6 +132,25 @@ describe Dude::StatusLine::Brain::Tokens::Log do
 
       it('reads the line') { expect(sut.advance(state)['tokens']).to eq(100) }
     end
+  end
+
+  context 'with a state past the first request' do
+    before { text << usage(10) << usage(40) }
+
+    let(:mid) { { 'path' => path, 'offset' => usage(10).bytesize } }
+
+    it('reads from the offset') { expect(sut.advance(mid)['tokens']).to eq(40) }
+  end
+
+  context 'with a non-ASCII line' do
+    before do
+      text << usage(10)
+      state
+    end
+
+    before { text << line(note: 'é') << usage(40) }
+
+    it('counts the bytes') { expect(sut.advance(state)).to eq(counted) }
   end
 
   context 'with a second tick' do
@@ -124,6 +175,24 @@ describe Dude::StatusLine::Brain::Tokens::Log do
       before { text << compact << usage(15) }
 
       it('takes a new compact') { expect(tokens_of(state)).to eq(15) }
+
+      it('moves the mark') { expect(sut.advance(state)['mark']).to eq(mark_at) }
+    end
+  end
+
+  context 'with no request yet' do
+    before do
+      text << compact
+      state
+    end
+
+    context 'when a request is appended' do
+      before do
+        text << usage(20)
+        dont_allow(files).open
+      end
+
+      it('takes it from the new bytes') { expect(tokens_of(state)).to eq(20) }
     end
   end
 
@@ -137,6 +206,24 @@ describe Dude::StatusLine::Brain::Tokens::Log do
     before { text << line(type: 'user') }
 
     it('has no tokens') { expect(tokens_of).to be_nil }
+  end
+
+  context 'with a line that names usage and has no message' do
+    before { text << line(note: 'usage') }
+
+    it('has no tokens') { expect(tokens_of).to be_nil }
+  end
+
+  context 'with a message that has no usage' do
+    before { text << line(message: { role: 'user' }, note: 'usage') }
+
+    it('has no tokens') { expect(tokens_of).to be_nil }
+  end
+
+  context 'with a broken line that names usage' do
+    before { text << "{\"usage\"\n" << usage(200) }
+
+    it('skips the broken line') { expect(tokens_of).to eq(200) }
   end
 
   context 'with a zero token line' do
@@ -155,6 +242,18 @@ describe Dude::StatusLine::Brain::Tokens::Log do
     before { text << usage(100) }
 
     it('scans the log again') { expect(tokens_of(broken)).to eq(100) }
+  end
+
+  context 'with a broken offset in the state' do
+    before { text << usage(100) }
+
+    it('scans the log again') { expect(tokens_of(odd_offset)).to eq(100) }
+  end
+
+  context 'with a broken mark in the state' do
+    before { text << usage(100) }
+
+    it('has no mark') { expect(sut.advance(broken_mark)['mark']).to be_nil }
   end
 
   context 'with the default files' do
