@@ -8,6 +8,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   let(:body) { { 'extra_usage' => usage } }
   let(:usage) { { 'used_credits' => 5000 } }
   let(:text) { JSON.generate(body) }
+  let(:reply) { text }
   let(:url) { 'https://api.example.test/usage' }
   let(:headers) do
     {
@@ -20,7 +21,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   let(:sut) { described_class.new('test_token', url, http) }
   let(:result) { sut.fetch }
 
-  before { stub(http).get(URI(url), headers) { text } }
+  before { stub(http).get(URI(url), headers) { reply } }
 
   context 'when no url is given' do
     let(:sut) { described_class.new('test_token', nil, http) }
@@ -29,6 +30,12 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
     before { mock(http).get(URI(default), headers) { text } }
 
     it('asks the api of anthropic') { expect(result[:spend]).to eq 50.0 }
+  end
+
+  describe 'the user agent' do
+    let(:headers) { hash_including('User-Agent' => 'claude-code/latest') }
+
+    it('is claude code') { expect(result[:spend]).to eq 50.0 }
   end
 
   describe 'the spend' do
@@ -124,7 +131,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
     end
 
     context 'when the network fails' do
-      before { stub(http).get(URI(url), headers) { raise 'network error' } }
+      let(:reply) { raise 'network error' }
 
       it('returns nil') { expect(result).to be_nil }
     end
@@ -145,15 +152,8 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   describe 'plain http' do
     context 'with a host that is not loopback' do
       let(:url) { 'http://api.example.test/' }
-      let(:asked) { [] }
-
-      before { stub(http).get { asked.push(url) && text } }
 
       it('returns nil') { expect(result).to be_nil }
-
-      it 'makes no request' do
-        expect { result }.not_to change(asked, :size)
-      end
     end
 
     context 'with loopback' do

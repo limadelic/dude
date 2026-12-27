@@ -4,12 +4,18 @@ module Dude
   module StatusLine
     module Spend
       class Http
-        def get(uri, headers)
-          text(session(uri).request(Net::HTTP::Get.new(uri.path, headers)))
+        def initialize(net = Net::HTTP)
+          @net = net
         end
 
+        def get(uri, headers)
+          text(session(uri).request(request(uri, headers)))
+        end
+
+        def request(uri, headers) = Net::HTTP::Get.new(uri.path, headers)
+
         def session(uri)
-          http = Net::HTTP.new(uri.hostname, uri.port)
+          http = @net.new(uri.hostname, uri.port)
           http.use_ssl = uri.scheme == 'https'
           http
         end
