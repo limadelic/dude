@@ -37,12 +37,13 @@ describe Dude::StatusLine::SectionBuilder do
 
     context 'with no spend' do
       let(:other) { builder.build(%w[context usage]).compact }
+      let(:brain) { "\e[32m🧠 ░░░░░░░░░\e[0m" }
 
       before { stub(provider).get { nil } }
 
       it('shows no bar') { expect(usage.compact).to eq [] }
 
-      it('shows the other pieces alone') { expect(other.size).to eq 1 }
+      it('shows the other pieces alone') { expect(other).to eq [brain] }
     end
   end
 
@@ -52,7 +53,7 @@ describe Dude::StatusLine::SectionBuilder do
       dont_allow(spend_class).new
     end
 
-    it('never asks for the spend') { expect(usage.compact.size).to eq 2 }
+    it('never asks for the spend') { usage }
   end
 end
 
