@@ -67,7 +67,7 @@ describe Dude::Display::Bar::Switch do
     context 'with a bar to forget' do
       before do
         mock(state).forget
-        mock(record).forget_statusline
+        mock(record).forget_bar
       end
 
       context 'with our status line' do
@@ -105,7 +105,7 @@ describe Dude::Display::Bar::Switch do
       dont_allow(file).write
       dont_allow(state).forget
       dont_allow(record).statusline
-      dont_allow(record).forget_statusline
+      dont_allow(record).forget_bar
     end
 
     context 'with another status line' do

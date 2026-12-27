@@ -61,7 +61,7 @@ module Dude
 
         def forget(words)
           @state.forget
-          @record.forget_statusline
+          @record.forget_bar
           puts words
         end
       end

@@ -85,10 +85,10 @@ describe Dude::Settings::SettingsRecord do
     end
   end
 
-  describe '#forget_statusline' do
+  describe '#forget_bar' do
     it 'removes the file when the status line was the only part' do
       sut.statusline(entry)
-      sut.forget_statusline
+      sut.forget_bar
       expect(File.exist?(path)).to be(false)
     end
 
@@ -98,12 +98,12 @@ describe Dude::Settings::SettingsRecord do
         {},
         'hooks' => { 'PreCompact' => [{ 'hooks' => [recap_command] }] }
       )
-      sut.forget_statusline
+      sut.forget_bar
       expect(record).to eq('hooks' => [recap])
     end
 
     it 'writes nothing when there is no record' do
-      sut.forget_statusline
+      sut.forget_bar
       expect(File.exist?(path)).to be(false)
     end
   end

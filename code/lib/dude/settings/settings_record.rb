@@ -29,7 +29,7 @@ module Dude
 
       def statusline(entry) = put('statusLine', entry)
 
-      def forget_statusline = put('statusLine', nil)
+      def forget_bar = put('statusLine', nil)
 
       def add_hooks(before, after)
         now = SettingsRecord.hook_lines(after)
