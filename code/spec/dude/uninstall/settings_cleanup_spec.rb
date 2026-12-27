@@ -95,6 +95,13 @@ describe Dude::Uninstall::SettingsCleanup do
     it('keeps the record, its line is there') { expect(left).to be true }
   end
 
+  context 'with a statusLine that the user edited' do
+    let(:user) { { 'statusLine' => status.merge('padding' => 0) } }
+    let(:recorded) { { 'statusLine' => status } }
+
+    it('keeps the record, its command is there') { expect(left).to be true }
+  end
+
   context 'with a settings.json that is read-only' do
     let(:writable) { false }
 
