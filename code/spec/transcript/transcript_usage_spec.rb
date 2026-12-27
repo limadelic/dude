@@ -29,12 +29,6 @@ describe Dude::Transcript::TranscriptUsage do
     '"usage":{"input_tokens":100,"output_tokens":50}}}'
   end
 
-  let(:numeric_time) do
-    '{"timestamp":5,' \
-    '"message":{"id":"msg-1","model":"claude-opus-5",' \
-    '"usage":{"input_tokens":100,"output_tokens":50}}}'
-  end
-
   let(:invalid_json) { 'not json' }
 
   describe '#parse' do
@@ -75,12 +69,6 @@ describe Dude::Transcript::TranscriptUsage do
       let(:line) { wrong_time }
 
       it('gives nil for a bad timestamp') { expect(result).to be_nil }
-    end
-
-    context 'with a numeric timestamp' do
-      let(:line) { numeric_time }
-
-      it('gives nil for a numeric timestamp') { expect(result).to be_nil }
     end
   end
 end

@@ -4,28 +4,28 @@ require_relative '../../lib/dude/transcript/tally/cache'
 
 describe Dude::Transcript::CacheStalenessChecker do
   include RR::DSL
-  let(:sut) { described_class.new(cache_path, files:) }
+  let(:sut) { described_class.new(cache_path, files: file_system) }
 
   let(:cache_path) { '/home/user/.claude/dude/usage_cache.json' }
   let(:file_path) { '/path/to/file.jsonl' }
-  let(:files) { Object.new }
+  let(:file_system) { Object.new }
   let(:stat) { Object.new }
   let(:tracked) { {} }
-  let(:cache) { JSON.generate(files: tracked, windows: {}) }
+  let(:cache_text) { JSON.generate(files: tracked, windows: {}) }
 
   before do
-    stub(files).read(cache_path, encoding: Encoding::UTF_8) { cache }
+    stub(file_system).read(cache_path, encoding: Encoding::UTF_8) { cache_text }
   end
 
   describe '#stale?' do
     context 'with a missing cache file' do
-      let(:cache) { raise Errno::ENOENT }
+      let(:cache_text) { raise Errno::ENOENT }
 
       it('is stale when the cache file is missing') { expect(sut).to be_stale }
     end
 
     context 'with a corrupt cache file' do
-      let(:cache) { 'bad json' }
+      let(:cache_text) { 'bad json' }
 
       it('is stale when the cache JSON is corrupt') { expect(sut).to be_stale }
     end
@@ -38,7 +38,7 @@ describe Dude::Transcript::CacheStalenessChecker do
       let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(files).stat(file_path) { stat }
+        stub(file_system).stat(file_path) { stat }
         stub(stat).mtime { Time.at(2000) }
         stub(stat).size { 5000 }
       end
@@ -50,7 +50,7 @@ describe Dude::Transcript::CacheStalenessChecker do
       let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(files).stat(file_path) { stat }
+        stub(file_system).stat(file_path) { stat }
         stub(stat).mtime { Time.at(1000) }
         stub(stat).size { 6000 }
       end
@@ -62,7 +62,7 @@ describe Dude::Transcript::CacheStalenessChecker do
       let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(files).stat(file_path) { stat }
+        stub(file_system).stat(file_path) { stat }
         stub(stat).mtime { Time.at(1000) }
         stub(stat).size { 5000 }
       end
@@ -74,7 +74,7 @@ describe Dude::Transcript::CacheStalenessChecker do
       let(:tracked) { { file_path => [100.0, 5000] } }
 
       before do
-        stub(files).stat(file_path) { stat }
+        stub(file_system).stat(file_path) { stat }
         stub(stat).mtime { Time.at(100) }
         stub(stat).size { 5000 }
       end
@@ -86,7 +86,7 @@ describe Dude::Transcript::CacheStalenessChecker do
       let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(files).stat(file_path) { raise Errno::ENOENT }
+        stub(file_system).stat(file_path) { raise Errno::ENOENT }
       end
 
       it('is fresh when a tracked file is gone') { expect(sut).not_to be_stale }
@@ -96,7 +96,7 @@ describe Dude::Transcript::CacheStalenessChecker do
       let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(files).stat(file_path) { raise Errno::EACCES }
+        stub(file_system).stat(file_path) { raise Errno::EACCES }
       end
 
       it('is stale when a file cannot be read') { expect(sut).to be_stale }
@@ -107,7 +107,7 @@ describe Dude::Transcript::CacheStalenessChecker do
     let(:sut) { described_class.new(cache_path) }
 
     before do
-      mock(File).read(cache_path, encoding: Encoding::UTF_8) { cache }
+      mock(File).read(cache_path, encoding: Encoding::UTF_8) { cache_text }
     end
 
     it('reads the cache from File by default') { expect(sut).not_to be_stale }
