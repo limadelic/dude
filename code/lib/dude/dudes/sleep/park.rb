@@ -13,19 +13,14 @@ module Dude
   module Dudes
     module Sleep
       class Park < Stop
-        Deps = Struct.new(:agents, :state, :finder, :scratch, :keep, :claude)
-
         def initialize(
-          name, session, parked = Parked.new, seat = Seat.new, dead: false,
-          deps: Deps.new(
-            Loops::Agents.new, Job::State, Job::Find, Scratch, Run::Keep, Claude
-          )
+          name, session, parked = Parked.new, seat = Seat.new, dead: false
         )
           super(name, session)
           @parked = parked
           @seat = seat
           @dead = dead
-          @deps = deps
+          @agents = Loops::Agents.new
         end
 
         def live?
@@ -42,7 +37,7 @@ module Dude
         private
 
         def live
-          Run::Row.find(@deps.agents.rows, @session, @name) || stopped || corpse
+          Run::Row.find(@agents.rows, @session, @name) || stopped || corpse
         end
 
         def corpse
@@ -52,7 +47,7 @@ module Dude
         end
 
         def stopped
-          stopped = @deps.agents.rows('--all').select do |row|
+          stopped = @agents.rows('--all').select do |row|
             row['state'] == 'stopped'
           end
           Run::Row.find(stopped, @session, @name)
@@ -61,14 +56,14 @@ module Dude
         def gone
           return unless @session
 
-          @deps.agents.rows('--all').find do |row|
+          @agents.rows('--all').find do |row|
             !row['pid'] && row['sessionId'] == @session
           end
         end
 
         def job_path(row)
-          @deps.finder.new('sessionId', row['sessionId']).call ||
-            @deps.finder.new('resumeSessionId', row['sessionId']).call
+          Job::Find.new('sessionId', row['sessionId']).call ||
+            Job::Find.new('resumeSessionId', row['sessionId']).call
         end
 
         def busy?(row, job)
@@ -81,7 +76,7 @@ module Dude
         end
 
         def park(row, path, &announce)
-          job = path && @deps.state.read(path)
+          job = path && Job::State.read(path)
           check(row, job)
           yield if block_given?
           save(row, job, path)
@@ -96,7 +91,7 @@ module Dude
         end
 
         def keep(path, job)
-          path ? @deps.keep.new(path).snapshot(job) : {}
+          path ? Run::Keep.new(path).snapshot(job) : {}
         end
 
         def check(row, job)
@@ -105,9 +100,9 @@ module Dude
         end
 
         def remove(row)
-          @deps.claude.run('stop', row['id']) unless halted?(row)
+          Claude.run('stop', row['id']) unless halted?(row)
           move(row['id'])
-          @deps.claude.run('rm', row['id'])
+          Claude.run('rm', row['id'])
           @seat.call(@name, @session, row)
           true
         end
@@ -117,7 +112,7 @@ module Dude
         end
 
         def move(job)
-          @deps.scratch.new(job).park
+          Scratch.new(job).park
         rescue SystemCallError => e
           raise Claude::Failed, e.message
         end

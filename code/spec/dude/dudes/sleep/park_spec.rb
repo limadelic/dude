@@ -7,7 +7,7 @@ describe Dude::Dudes::Sleep::Park do
   let(:sut) do
     described_class.new(
       'robin', session, parked, seat,
-      dead: dead, deps: deps
+      dead: dead
     )
   end
   let(:result) { sut.call }
@@ -46,34 +46,24 @@ describe Dude::Dudes::Sleep::Park do
   let(:parked) { Object.new }
   let(:seat) { Object.new }
   let(:agents) { Object.new }
-  let(:state) { Object.new }
-  let(:finder) { Object.new }
   let(:by_session) { Object.new }
   let(:by_resume) { Object.new }
-  let(:scratch) { Object.new }
   let(:scratch_job) { Object.new }
-  let(:keep) { Object.new }
   let(:keeper) { Object.new }
-  let(:claude) { Object.new }
-  let(:deps) { Object.new }
+  let(:claude) { Dude::Dudes::Claude }
   let(:yielded) { Object.new }
 
   before do
-    stub(deps).agents { agents }
-    stub(deps).state { state }
-    stub(deps).finder { finder }
-    stub(deps).scratch { scratch }
-    stub(deps).keep { keep }
-    stub(deps).claude { claude }
+    stub(Dude::Loops::Agents).new.with_no_args { agents }
     stub(agents).rows.with_no_args { live }
     stub(agents).rows('--all') { all }
-    stub(state).read(state_path) { state_file }
-    stub(finder).new('sessionId', session) { by_session }
+    stub(Dude::Job::State).read(state_path) { state_file }
+    stub(Dude::Job::Find).new('sessionId', session) { by_session }
     stub(by_session).call { found }
-    stub(finder).new('resumeSessionId', session) { by_resume }
+    stub(Dude::Job::Find).new('resumeSessionId', session) { by_resume }
     stub(by_resume).call { resumed }
-    stub(scratch).new(job) { scratch_job }
-    stub(keep).new(state_path) { keeper }
+    stub(Dude::Dudes::Sleep::Scratch).new(job) { scratch_job }
+    stub(Dude::Dudes::Sleep::Run::Keep).new(state_path) { keeper }
     stub(keeper).snapshot(state_file) { snapshot }
   end
 
@@ -257,8 +247,8 @@ describe Dude::Dudes::Sleep::Park do
     end
 
     before do
-      stub(finder).new('sessionId', later) { by_session }
-      stub(finder).new('resumeSessionId', later) { by_resume }
+      stub(Dude::Job::Find).new('sessionId', later) { by_session }
+      stub(Dude::Job::Find).new('resumeSessionId', later) { by_resume }
       park_all(id: later)
     end
 
@@ -348,9 +338,9 @@ describe Dude::Dudes::Sleep::Park do
     let(:all) { [row.except('pid'), stopped_row] }
 
     before do
-      stub(finder).new('sessionId', later) { by_session }
-      stub(finder).new('resumeSessionId', later) { by_resume }
-      stub(scratch).new(session[0, 8]) { scratch_job }
+      stub(Dude::Job::Find).new('sessionId', later) { by_session }
+      stub(Dude::Job::Find).new('resumeSessionId', later) { by_resume }
+      stub(Dude::Dudes::Sleep::Scratch).new(session[0, 8]) { scratch_job }
       mock(parked).save(
         'robin', later, cwd, nil, { 'job' => session[0, 8] }
       ).ordered
@@ -440,7 +430,7 @@ describe Dude::Dudes::Sleep::Park do
   context 'when there is no row to park' do
     let(:live) { [] }
 
-    before { dont_allow(scratch).new }
+    before { dont_allow(Dude::Dudes::Sleep::Scratch).new }
 
     it('moves no job') { expect(result).to be_nil }
   end
@@ -464,7 +454,7 @@ describe Dude::Dudes::Sleep::Park do
 
     before do
       dont_allow(parked).save
-      dont_allow(scratch).new
+      dont_allow(Dude::Dudes::Sleep::Scratch).new
       dont_allow(claude).run
     end
 
@@ -493,12 +483,12 @@ describe Dude::Dudes::Sleep::Park do
     end
 
     before do
-      stub(finder).new('sessionId', nil) { by_session }
-      stub(finder).new('resumeSessionId', nil) { by_resume }
+      stub(Dude::Job::Find).new('sessionId', nil) { by_session }
+      stub(Dude::Job::Find).new('resumeSessionId', nil) { by_resume }
       park_all(id: nil)
     end
 
-    it('saves no flags of another job') { expect(result).to be(true) }
+    it('saves the row without flags') { expect(result).to be(true) }
   end
 
   context 'when the dead session is removed for rm' do
@@ -539,17 +529,10 @@ describe Dude::Dudes::Sleep::Park do
   context 'when the collaborators are the defaults' do
     let(:found) { state_path }
     let(:sut) { described_class.new('robin', session) }
-    let(:claude) { Dude::Dudes::Claude }
 
     before do
-      mock(Dude::Dudes::Sleep::Parked).new { parked }
-      mock(Dude::Dudes::Sleep::Seat).new { seat }
-      mock(Dude::Loops::Agents).new { agents }
-      mock(Dude::Job::State).read(state_path) { state_file }
-      mock(Dude::Job::Find).new('sessionId', session) { by_session }
-      stub(Dude::Job::Find).new('resumeSessionId', session) { by_resume }
-      mock(Dude::Dudes::Sleep::Scratch).new(job) { scratch_job }
-      mock(Dude::Dudes::Sleep::Run::Keep).new(state_path) { keeper }
+      mock(Dude::Dudes::Sleep::Parked).new.with_no_args { parked }
+      mock(Dude::Dudes::Sleep::Seat).new.with_no_args { seat }
       park_all(flags: flags)
     end
 
@@ -558,10 +541,7 @@ describe Dude::Dudes::Sleep::Park do
 
   context 'when dead is not passed and the row has no pid' do
     let(:sut) do
-      described_class.new(
-        'robin', session, parked, seat,
-        deps: deps
-      )
+      described_class.new('robin', session, parked, seat)
     end
     let(:live) { [] }
     let(:all) { [row.except('pid').merge('state' => 'idle')] }
