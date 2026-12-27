@@ -5,14 +5,23 @@ describe Dude::StatusLine::Brain::Context do
   include RR::DSL
 
   let(:colors) { Dude::StatusLine::Format::COLORS }
+  let(:terminal) { nil }
 
-  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { terminal } }
+
+  def output_at(pct)
+    described_class.new(pct).to_s
+  end
+
+  def painted(color, cells)
+    "#{colors[color]}🧠 #{cells}#{colors[:reset]}"
+  end
 
   describe '#to_s' do
     let(:sut) {
       described_class.new(percentage)
     }
-    let(:bar) { sut.to_s.gsub(/\e\[[^m]*m/, '')[/🧠 ([▓░]+)/, 1] }
+    let(:bar) { sut.to_s[/🧠 ([▓░]+)/, 1] }
 
     context 'at 0%' do
       let(:percentage) { 0 }
@@ -54,31 +63,19 @@ describe Dude::StatusLine::Brain::Context do
       end
     end
 
+    context 'in JetBrains' do
+      let(:terminal) { 'JetBrains-JediTerm' }
+      let(:padded) { painted(:yellow, ' ▓▓▓░░░░░░') }
+
+      it('pads the emoji') { expect(output_at(33)).to eq(padded) }
+    end
+
     describe 'color coding' do
-      def output_at(pct)
-        described_class.new(pct).to_s
-      end
-
-      def painted(color, cells)
-        "#{colors[color]}🧠 #{cells}#{colors[:reset]}"
-      end
-
       {
-        'yellow at lower bound' => [33, "\e[38;5;226m🧠 ▓▓▓░░░░░░\e[0m"],
-        'yellow at upper bound' => [66, "\e[38;5;226m🧠 ▓▓▓▓▓▓░░░\e[0m"]
-      }.each do |name, (pct, want)|
-        it(name) { expect(output_at(pct)).to eq(want) }
-      end
-
-      it('is green just under the lower bound') do
-        expect(output_at(32)).to eq("\e[32m🧠 ▓▓▓░░░░░░\e[0m")
-      end
-
-      it('is red just over the upper bound') do
-        expect(output_at(67)).to eq("\e[31m🧠 ▓▓▓▓▓▓░░░\e[0m")
-      end
-
-      {
+        'yellow at lower bound' => [33, :yellow, '▓▓▓░░░░░░'],
+        'yellow at upper bound' => [66, :yellow, '▓▓▓▓▓▓░░░'],
+        'is green just under the lower bound' => [32, :green, '▓▓▓░░░░░░'],
+        'is red just over the upper bound' => [67, :red, '▓▓▓▓▓▓░░░'],
         'is green at 25%' => [25, :green, '▓▓░░░░░░░'],
         'is yellow at 50%' => [50, :yellow, '▓▓▓▓▓░░░░'],
         'is red at 80%' => [80, :red, '▓▓▓▓▓▓▓░░']
@@ -90,7 +87,7 @@ describe Dude::StatusLine::Brain::Context do
 
   describe '#to_s with a base' do
     let(:sut) { described_class.new(percentage, base) }
-    let(:bar) { sut.to_s.gsub(/\e\[[^m]*m/, '')[/🧠 (.+)/, 1] }
+    let(:bar) { sut.to_s[/🧠 ([█▓░]+)/, 1] }
     let(:percentage) { 50 }
     let(:base) { 10 }
 
@@ -106,13 +103,12 @@ describe Dude::StatusLine::Brain::Context do
     context 'with a base bigger than the context' do
       let(:percentage) { 50 }
       let(:base) { 80 }
-      let(:yellow_bar) { "\e[38;5;226m🧠 █████░░░░\e[0m" }
 
       it 'never draws more cells than the context' do
         expect(bar).to eq('█████░░░░')
       end
 
-      it('paints the bar yellow') { expect(sut.to_s).to eq(yellow_bar) }
+      it('is yellow') { expect(sut.to_s).to eq(painted(:yellow, '█████░░░░')) }
     end
 
     context 'when the base fills the same cells' do
@@ -139,7 +135,7 @@ describe Dude::StatusLine::Brain::Context do
       let(:base) { 0 }
 
       it 'is the plain bar' do
-        expect(sut.to_s).to eq(described_class.new(percentage).to_s)
+        expect(sut.to_s).to eq(output_at(percentage))
       end
     end
   end
@@ -149,16 +145,12 @@ describe Dude::StatusLine::Brain::Context do
       described_class.new(pct, pct).to_s
     end
 
-    it 'shows 0% as empty cells in green' do
-      expect(shown(0)).to eq("\e[32m🧠 ░░░░░░░░░\e[0m")
-    end
-
-    it 'shows 10% as one solid cell in green' do
-      expect(shown(10)).to eq("\e[32m🧠 █░░░░░░░░\e[0m")
-    end
-
-    it 'shows 90% as eight solid cells in red' do
-      expect(shown(90)).to eq("\e[31m🧠 ████████░\e[0m")
+    {
+      'shows 0% as empty cells in green' => [0, :green, '░░░░░░░░░'],
+      'shows 10% as one solid cell in green' => [10, :green, '█░░░░░░░░'],
+      'shows 90% as eight solid cells in red' => [90, :red, '████████░']
+    }.each do |name, (pct, color, cells)|
+      it(name) { expect(shown(pct)).to eq(painted(color, cells)) }
     end
   end
 end
