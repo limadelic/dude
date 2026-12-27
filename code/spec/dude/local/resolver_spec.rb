@@ -554,6 +554,34 @@ describe Dude::Local::Resolver do
       it('takes the full name local') { expect(path).to eq(full_file) }
     end
 
+    context 'when a dotted fork has a dude dir of its base and no parent' do
+      let(:name) { 'plum.kano ⑂ zim' }
+      let(:plum_dir) { true }
+
+      it('takes no path') { expect(path).to be_nil }
+    end
+
+    context 'when the index row has a trailing space' do
+      let(:name) { 'pro' }
+      let(:root_text) { "# Locals\n\n- pro: pro/CLAUDE.local.md  \n" }
+      let(:want) { "#{home}/pro/CLAUDE.local.md" }
+
+      it('takes the local without the space') { expect(path).to eq(want) }
+    end
+
+    context 'when the indexed local is a link' do
+      let(:name) { 'pro' }
+      let(:root_text) { "# Locals\n\n- pro: pro/CLAUDE.local.md\n" }
+      let(:want) { '/fixture/real/CLAUDE.local.md' }
+
+      before do
+        stub(File).exist?("#{home}/pro/CLAUDE.local.md") { true }
+        stub(File).realpath("#{home}/pro/CLAUDE.local.md") { want }
+      end
+
+      it('takes the real path') { expect(path).to eq(want) }
+    end
+
     context 'when a dom home has the dude dir under the user home' do
       let(:home) { '/fixture/dom' }
       let(:name) { 'code' }
