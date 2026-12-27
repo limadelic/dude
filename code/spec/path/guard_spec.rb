@@ -621,6 +621,13 @@ RSpec.describe Spec::Path::Guard do
     end
   end
 
+  describe 'the refusing script' do
+    let(:refusal) { "#!/bin/sh\necho \"refused: $0 $*\" >&2\nexit 1\n" }
+    let(:text) { Spec::Path::Guard::FALSE }
+
+    it('exits 1 with the refusal') { expect(text).to eq(refusal) }
+  end
+
   describe 'the root of the scan' do
     let(:code) { File.expand_path('../..', __dir__) }
 
