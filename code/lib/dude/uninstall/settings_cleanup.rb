@@ -85,7 +85,8 @@ module Dude
       end
 
       def hooks_note(data)
-        HOOKS if Settings::SettingsRecord.hook_lines(data).any? { dude?(_1['command']) }
+        lines = Settings::SettingsRecord.hook_lines(data)
+        HOOKS if lines.any? { dude?(_1['command']) }
       end
 
       def dude?(command)
