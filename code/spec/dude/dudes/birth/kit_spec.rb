@@ -55,7 +55,7 @@ describe Dude::Dudes::Birth::Kit do
       stub(role).call { false }
     end
 
-    it('waits for the transcript') { expect(sut.written?('r1')).to be(false) }
+    it('gives the wait answer') { expect(sut.written?('r1')).to be(false) }
   end
 
   describe '#aside' do
