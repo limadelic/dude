@@ -30,7 +30,7 @@ describe Dude::Dudes::ResumeFlags do
   let(:default_run) { described_class.flags('robin', registry, session) }
   let(:mode) { described_class.method(:mode_of) }
 
-  before { stub(Dude::Dudes::Resume::Disk).new { disk } }
+  before { stub(Dude::Dudes::Resume::Disk).new.with_no_args { disk } }
 
   context 'when both files are there' do
     before do
