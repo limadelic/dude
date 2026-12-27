@@ -35,6 +35,19 @@ describe Dude::Helpers::Notes::PlanFile do
       end
     end
 
+    context 'with another line that names the id' do
+      let(:plans) do
+        [
+          "- note: see - matrix: here, plans/no.md\n",
+          "- matrix: /data/plans/matrix.md\n"
+        ]
+      end
+
+      it 'takes the line that starts with the id' do
+        expect(sut.path).to eq '/data/plans/matrix.md'
+      end
+    end
+
     context 'with no line for the id' do
       let(:plans) { ["- moon: /data/plans/moon.md\n"] }
 
