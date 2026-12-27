@@ -48,7 +48,7 @@ describe Dude::Loops::Jobs do
       stub(File).foreach(first) { ['first line'].each }
     end
 
-    it('has the first lines') { expect(found.to_a).to eq(['first line']) }
+    it('reads the first one') { expect(found.to_a).to eq(['first line']) }
   end
 
   context 'with no transcript for a session' do
