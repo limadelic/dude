@@ -33,9 +33,7 @@ describe Dude::Display::Bar::State do
       let(:data) { { 'order' => %w[models nope models 3 usage] } }
       let(:want) { %w[models usage context pomo account] }
 
-      it('has the stored order, then the rest') {
-        expect(sut.names).to eq(want)
-      }
+      it('has the stored order first') { expect(sut.names).to eq(want) }
     end
 
     context 'with a stored order that is not a list' do
@@ -46,17 +44,13 @@ describe Dude::Display::Bar::State do
   end
 
   describe '#states' do
-    it('has pomo and account off with no file') {
-      expect(sut.states).to eq(plain)
-    }
+    it('has pomo and account off') { expect(sut.states).to eq(plain) }
 
     context 'with pieces stored' do
       let(:data) { { 'pieces' => { 'models' => false, 'pomo' => true } } }
       let(:want) { plain.merge('models' => false, 'pomo' => true) }
 
-      it('is off only for the pieces that are false') {
-        expect(sut.states).to eq(want)
-      }
+      it('is off for the false pieces') { expect(sut.states).to eq(want) }
     end
 
     context 'with no valid file' do
@@ -77,18 +71,16 @@ describe Dude::Display::Bar::State do
       let(:pieces) { { 'context' => false, 'pomo' => true, 'models' => false } }
       let(:data) { { 'pieces' => pieces } }
 
-      it('lists the pieces that are on in order') {
-        expect(sut.enabled).to eq(%w[pomo usage])
-      }
+      let(:want) { %w[pomo usage] }
+
+      it('lists the pieces that are on') { expect(sut.enabled).to eq(want) }
     end
 
     context 'with a stored order' do
       let(:data) { { 'order' => %w[models usage] } }
       let(:want) { %w[models usage context] }
 
-      it('lists the pieces that are on in the stored order') {
-        expect(sut.enabled).to eq(want)
-      }
+      it('lists the stored order') { expect(sut.enabled).to eq(want) }
     end
   end
 
