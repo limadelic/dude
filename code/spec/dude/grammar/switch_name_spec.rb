@@ -235,9 +235,15 @@ describe Dude::Grammar::SwitchName do
     let(:on_off) { Object.new }
     let(:args) { %w[kiwi on] }
     let(:wake) { rewrite(args) }
-    let(:at) { is_a(Dude::Grammar::AtName) }
+    let(:at) { Object.new }
 
     before do
+      stub(Dude::Grammar::AtName).new(args, commands) { at }
+      stub(at).special { nil }
+      stub(at).name_of('kiwi') { 'kiwi' }
+      stub(at).mv_rest('on', []) { [] }
+      stub(at).strip(%w[kiwi]) { %w[kiwi] }
+      stub(at).marked?(%w[kiwi]) { false }
       mock(Dude::Grammar::OnOffDude).new(registry, switches, at) { on_off }
       mock(on_off).taken?(%w[kiwi], 'on', []) { false }
     end
