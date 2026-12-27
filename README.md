@@ -4,7 +4,9 @@
 
 <!-- badges-start -->
 
-[![cukes](https://limadelic.github.io/dude/main/cukes/badge.svg?v=52182797247)](https://limadelic.github.io/dude/main/cukes/report.html)
+[![cukes](https://limadelic.github.io/dude/main/cukes/badge.svg?v=52186336720)](https://limadelic.github.io/dude/main/cukes/report.html)
+[![specs](https://limadelic.github.io/dude/main/specs/badge.svg?v=52186336720)](https://limadelic.github.io/dude/main/specs/specs.html)
+[![lint](https://limadelic.github.io/dude/main/lint/badge.svg?v=52186336720)](https://limadelic.github.io/dude/main/lint/lint.html)
 
 <!-- badges-end -->
 
