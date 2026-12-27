@@ -161,26 +161,31 @@ describe Dude::Dudes::Lists::List do
         }
       end
       let(:live) { [] }
-
-      it 'prints it last, under the no dom heading' do
-        expect(sut.call).to end_with("❔ no dom\n  \e[9mfinch\e[0m")
+      let(:shown) do
+        "🐶 alpha\n  \e[9malpha.one\e[0m\n❔ no dom\n  \e[9mfinch\e[0m"
       end
+
+      it('prints it last') { expect(sut.call).to eq(shown) }
     end
 
     context 'when the dom of a roster dude is not there' do
+      let(:doms) { [{ 'name' => 'plum', 'label' => '~/dom/plum🦚' }] }
       let(:roster) do
         {
           'finch' => {
             'type' => 'solo', 'dom' => 'ghost',
             'home' => '/fixture/loon/.claude/silos/finch'
           },
-          'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' }
+          'otter' => { 'type' => 'solo', 'dom' => 'plum' }
         }
       end
       let(:live) { [] }
+      let(:shown) do
+        "🦚 plum\n  \e[9motter\e[0m\n❔ no dom\n  \e[9mfinch\e[0m"
+      end
 
-      it 'prints it last, under the no dom heading' do
-        expect(sut.call).to end_with("❔ no dom\n  \e[9mfinch\e[0m")
+      it('prints the known dom, then the unknown dom under no dom') do
+        expect(sut.call).to eq(shown)
       end
     end
 
@@ -1041,8 +1046,25 @@ describe Dude::Dudes::Lists::List do
     end
   end
 
+  describe 'a restored fork' do
+    let(:doms) { [{ 'name' => 'plum', 'label' => '~/dom/plum🦚' }] }
+    let(:roster) do
+      {
+        'oak' => { 'dom' => 'plum', 'type' => 'core' },
+        'oak ⑂ fig' => { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' }
+      }
+    end
+    let(:live) { [] }
+    let(:struck) { true }
+
+    let(:shown) { "🦚 plum\n  \e[9moak ⑂ fig\e[0m" }
+
+    it('lists it as a fork row') { expect(sut.call(forks: true)).to eq(shown) }
+  end
+
   describe 'removed dudes' do
     let(:removed) { ['otter', 'heron ⑂ kit'] }
+    let(:kit) { 'heron ⑂ kit' }
     let(:removed_rows) do
       {
         'otter' => { 'id' => 'o1', 'dom' => 'alpha', 'removed' => true },
@@ -1064,9 +1086,9 @@ describe Dude::Dudes::Lists::List do
         expect(sut.call(forks: true)).to include("  \e[9mheron ⑂ kit\e[0m")
       end
 
-      it 'prints the removed fork struck one time in forks' do
-        expect(sut.call(forks: true).scan('heron ⑂ kit').size).to eq(1)
-      end
+      let(:forks) { sut.call(forks: true) }
+
+      it('prints the fork once') { expect(forks.scan(kit).size).to eq(1) }
 
       context 'when the removed fork has no dom of its own' do
         let(:removed_rows) do
@@ -1078,9 +1100,10 @@ describe Dude::Dudes::Lists::List do
           }
         end
 
-        it 'shows it under the dom of its parent in dom forks' do
-          expect(sut.call(forks: true, dom: 'alpha')).to include('heron ⑂ kit')
-        end
+        let(:dom_forks) { sut.call(forks: true, dom: 'alpha') }
+        let(:shown) { "🐶 alpha\n  alpha.one ⑂ fork\n  \e[9m#{kit}\e[0m" }
+
+        it('shows it under its parent') { expect(dom_forks).to eq(shown) }
       end
 
       context 'when the dom of the removed fork is unknown' do
@@ -1094,9 +1117,11 @@ describe Dude::Dudes::Lists::List do
         end
 
         let(:listed) { sut.call(forks: true) }
-        let(:nodom) { "❔ no dom\n  \e[9mheron ⑂ kit\e[0m" }
+        let(:shown) do
+          "🐶 alpha\n  alpha.one ⑂ fork\n❔ no dom\n  \e[9m#{kit}\e[0m"
+        end
 
-        it('shows it under no dom') { expect(listed).to include(nodom) }
+        it('shows it under no dom') { expect(listed).to eq(shown) }
       end
     end
 
