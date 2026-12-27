@@ -21,8 +21,7 @@ module Dude
           id: parsed.dig('message', 'id'),
           model: parsed.dig('message', 'model'),
           usage: parsed.dig('message', 'usage'),
-          epoch: Time.iso8601(parsed['timestamp']).to_i,
-          session: parsed['sessionId']
+          epoch: Time.iso8601(parsed['timestamp']).to_i
         }
       end
     end

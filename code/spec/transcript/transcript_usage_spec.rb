@@ -34,7 +34,6 @@ describe Dude::Transcript::TranscriptUsage do
       it('gives model') { expect(result[:model]).to eq('claude-opus-5') }
       it('gives usage') { expect(result[:usage]).to eq(usage) }
       it('gives epoch from timestamp') { expect(result[:epoch]).to eql(epoch) }
-      it('gives session') { expect(result[:session]).to eq('sess-123') }
     end
 
     context 'with a line cut short' do
