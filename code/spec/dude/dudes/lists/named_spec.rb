@@ -70,7 +70,7 @@ describe Dude::Dudes::Lists::Named do
 
     before { stub(parentage).fork?('oak') { false } }
 
-    it('does not refuse it') { expect { refusal }.not_to raise_error }
+    it('does not refuse it') { expect(refusal).to eq nil }
   end
 
   context 'with a dom set' do
@@ -84,7 +84,7 @@ describe Dude::Dudes::Lists::Named do
       stub(parentage).fork?('oak ⑂ gone') { true }
     end
 
-    it('does not refuse it') { expect { refusal }.not_to raise_error }
+    it('does not refuse it') { expect(refusal).to eq nil }
   end
 
   context 'with a type set' do
@@ -98,7 +98,7 @@ describe Dude::Dudes::Lists::Named do
       stub(parentage).fork?('oak ⑂ live') { true }
     end
 
-    it('does not refuse it') { expect { refusal }.not_to raise_error }
+    it('does not refuse it') { expect(refusal).to eq nil }
   end
 
   context 'with a glob set' do
@@ -110,6 +110,6 @@ describe Dude::Dudes::Lists::Named do
       stub(parentage).fork?('oak ⑂ live') { true }
     end
 
-    it('does not refuse it') { expect { refusal }.not_to raise_error }
+    it('does not refuse it') { expect(refusal).to eq nil }
   end
 end
