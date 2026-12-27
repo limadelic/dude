@@ -67,7 +67,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
         end
       end
 
-      it('gets spend from its checkpoint') { expect(bar).to eq '🌛 $40.00' }
+      it('builds the default checkpoint, bar from the cache') do
+        expect(bar).to eq '🌛 $40.00'
+      end
     end
   end
 
@@ -114,14 +116,14 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     context 'with a checkpoint of today' do
-      let(:write) { received(checkpoint).write(**day_start).times(0) }
+      let(:no_write) { received(checkpoint).write(**day_start).times(0) }
 
       before do
         stub(checkpoint).write(**day_start)
         sut.get
       end
 
-      it('writes no checkpoint') { write.call }
+      it('writes no checkpoint') { no_write.call }
     end
 
     {
