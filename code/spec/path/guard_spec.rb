@@ -152,7 +152,7 @@ RSpec.describe Spec::Path::Guard do
   end
 
   context 'when the env has no PATH' do
-    let(:act) { guard.process_check([bin], {}) }
+    let(:act) { guard.path_check([bin], {}) }
 
     before { stub_which(ENV.fetch('PATH'), bin_found(bin, names)) }
 
@@ -217,7 +217,7 @@ RSpec.describe Spec::Path::Guard do
 
   Spec::Path::Guard::NAMES.each do |name|
     context "when #{name} is not in the false bin" do
-      let(:act) { guard.process_check([bin], bin_env) }
+      let(:act) { guard.path_check([bin], bin_env) }
       let(:msg) do
         "path guard: process runs #{name} from nothing, not #{bin}/#{name}\n"
       end
@@ -229,7 +229,7 @@ RSpec.describe Spec::Path::Guard do
   end
 
   context 'when a name is in neither folder' do
-    let(:act) { guard.process_check([bin, other], bin_env) }
+    let(:act) { guard.path_check([bin, other], bin_env) }
     let(:msg) do
       "path guard: process runs open from nothing, " \
         "not #{bin}/open or #{other}/open\n"

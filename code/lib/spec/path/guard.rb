@@ -31,7 +31,7 @@ module Spec
         end
 
         def check_shells(dirs, env)
-          process_check(dirs, env)
+          path_check(dirs, env)
           return unless zsh?(env)
 
           check(dirs, env)
@@ -71,7 +71,7 @@ module Spec
                 "#{hits.join("\n")}"
         end
 
-        def process_check(dirs, env)
+        def path_check(dirs, env)
           path = search(env)
           found = NAMES.to_h { |name| [name, Host.which(name, path)] }
           verify('process', found, dirs)
