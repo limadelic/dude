@@ -68,4 +68,14 @@ describe Dude::Dudes::Birth::Jobs do
       it('runs the claude') { sut.drop }
     end
   end
+
+  describe '#note' do
+    context 'with no agents given' do
+      let(:sut) { described_class.new('robin') }
+
+      before { mock(Dude::Loops::Agents).new { agents } }
+
+      it('notes the jobs of the agents') { expect(sut.note).to eq(%w[job1]) }
+    end
+  end
 end
