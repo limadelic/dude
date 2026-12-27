@@ -8,21 +8,27 @@ module Dude
       class Lock
         LIMIT = 5
 
-        def self.key(local)
+        def self.key(local, files: File)
           folder = File.join(Dir.home, '.claude', 'dude', 'locks')
-          File.join(folder, "#{Digest::SHA1.hexdigest(real(local))}.lock")
+          digest = Digest::SHA1.hexdigest(real(local, files))
+          File.join(folder, "#{digest}.lock")
         end
 
-        def self.real(local)
+        def self.real(local, files)
           path = File.expand_path(local)
-          File.realpath(path)
+          files.realpath(path)
         rescue SystemCallError
           path
         end
 
-        def initialize(path, limit = LIMIT)
+        def initialize(
+          path, limit = LIMIT, files: File, folders: FileUtils, timer: Timeout
+        )
           @path = path
           @limit = limit
+          @files = files
+          @folders = folders
+          @timer = timer
         end
 
         def call
@@ -37,14 +43,14 @@ module Dude
         private
 
         def open
-          FileUtils.mkdir_p(File.dirname(@path))
-          File.open(@path, File::RDWR | File::CREAT)
+          @folders.mkdir_p(File.dirname(@path))
+          @files.open(@path, File::RDWR | File::CREAT)
         rescue SystemCallError
           nil
         end
 
         def held?(file)
-          Timeout.timeout(@limit) { file.flock(File::LOCK_EX) }
+          @timer.timeout(@limit) { file.flock(File::LOCK_EX) }
         rescue Timeout::Error, SystemCallError
           false
         end
