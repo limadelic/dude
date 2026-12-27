@@ -117,7 +117,7 @@ end
 
 Before('@xvcd:none') { without_xvcd }
 
-After { stop_pomo_timer if @home }
+After { stop_timer if @home }
 
 def roster_of(tag)
   tag[DudeGrammar::ROSTER, 1]

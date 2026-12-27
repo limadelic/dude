@@ -28,7 +28,7 @@ module ScreenText
       'GEM_PATH' => GEM_PATH,
       'skip_global_compinit' => '1'
     }
-    unbundled.merge(vars).merge(tag_pomo_env)
+    unbundled.merge(vars).merge(pomo_env)
   end
 
   def unbundled = ENV.keys.grep(/\A(BUNDLE|RUBY)/).to_h { [_1, nil] }

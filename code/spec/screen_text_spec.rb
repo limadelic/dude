@@ -13,7 +13,7 @@ RSpec.describe ScreenText do
       attr_accessor :home, :bin, :session_id
 
       def command_env = super.merge('ZDOTDIR' => @home)
-      def tag_pomo_env = {}
+      def pomo_env = {}
     end.new.tap { |sut| sut.home = home; sut.bin = bin }
   end
 

@@ -49,11 +49,11 @@ module TagFiles
   def tag_fixture(kind, name)
     text = fixture_text(read_fixture(kind, name))
     place(kind, text)
-    touch_off_transcripts(text) if kind == 'off'
+    touch_off(text) if kind == 'off'
     write_bin('df', df_stub, 0o755) if kind == 'disk'
   end
 
-  def touch_off_transcripts(text)
+  def touch_off(text)
     JSON.parse(text).each_value do |row|
       touch_log(row['id']) if row['id']
       FileUtils.mkdir_p(row['cwd']) if row['cwd']
@@ -105,11 +105,11 @@ module TagFiles
     File.write(@pomo_status, "#{label}|#{ends_at}|#{round}\n")
   end
 
-  def tag_pomo_env
+  def pomo_env
     @pomo_status ? { 'POMO_STATUS_FILE' => @pomo_status } : {}
   end
 
-  def stop_pomo_timer
+  def stop_timer
     lock = File.join(@home, 'pomo.lock')
     pid = File.exist?(lock) ? File.read(lock).to_i : 0
     Process.kill('TERM', -pid) if @pomo_status && pid.positive?
