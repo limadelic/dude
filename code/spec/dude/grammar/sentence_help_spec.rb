@@ -10,6 +10,9 @@ RSpec.describe Dude::Grammar::SentenceHelp do
     text.split - ['NAME']
   end
   let(:commands) { Dude::Helpers::Cli.all_commands.keys }
+  let(:missing) do
+    Dude::Commands::COMMANDS.words.select { described_class.line(_1).nil? }
+  end
 
   it 'has a line for each word that is no command of its own' do
     expect(described_class::LINES.keys)
@@ -47,6 +50,7 @@ RSpec.describe Dude::Grammar::SentenceHelp do
   end
 
   it('has no line for list') { expect(described_class.line('list')).to be_nil }
+  it('no line for list or message') { expect(missing).to eq %w[list message] }
 
   it 'gives nothing when a word is unknown' do
     expect(described_class.text(%w[help ls gecko])).to be_nil
