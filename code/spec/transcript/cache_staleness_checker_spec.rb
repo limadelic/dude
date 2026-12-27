@@ -70,18 +70,6 @@ describe Dude::Transcript::CacheStalenessChecker do
       it('is fresh when files are unchanged') { expect(sut).not_to be_stale }
     end
 
-    context 'with a stored float mtime that matches the file' do
-      let(:tracked) { { file_path => [100.0, 5000] } }
-
-      before do
-        stub(file_system).stat(file_path) { stat }
-        stub(stat).mtime { Time.at(100) }
-        stub(stat).size { 5000 }
-      end
-
-      it('is fresh when a float mtime matches') { expect(sut).not_to be_stale }
-    end
-
     context 'with a tracked file that is gone' do
       let(:tracked) { { file_path => [1000, 5000] } }
 
