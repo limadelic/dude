@@ -5,16 +5,13 @@ require_relative 'minion/agent'
 require_relative 'minion/clock'
 require_relative 'minion/definitions'
 require_relative 'minion/path'
+require_relative 'minion/refusal'
 require_relative 'transcript/dude_registry'
 require_relative 'dudes/sleep/parked'
 
 module Dude
   class Minion
-    SENT = %w[Bash Edit Write NotebookEdit Grep Glob WebSearch WebFetch].freeze
     OWN = %w[Edit Write Read].freeze
-    FREE = %w[SendMessage StructuredOutput].freeze
-    SEND = 'send the minion'.freeze
-    ASK = 'send the minion, and ask for only what you need'.freeze
     TIME_UP = 'time is up: report what is done and ' \
               'what is left, then stop'.freeze
 
@@ -62,10 +59,7 @@ module Dude
       return if own_local?(data, name) || free_read?(data)
       return agent_reason(data) if agent?(data)
 
-      tool = data['tool_name'].to_s
-      return ASK if tool == 'Read'
-
-      SEND if SENT.include?(tool) || tool.start_with?('mcp__')
+      Refusal.new(data['tool_name']).reason
     end
 
     def agent?(data) = data['tool_name'] == 'Agent'
@@ -113,7 +107,7 @@ module Dude
     end
 
     def late?(data)
-      return false if FREE.include?(data['tool_name']) || !data.key?('agent_id')
+      return false if Refusal.new(data['tool_name']).free?
 
       Clock.new(File.foreach(log_of(data))).late?
     end

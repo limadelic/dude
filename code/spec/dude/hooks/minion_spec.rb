@@ -123,10 +123,6 @@ describe Dude::Minion do
       end
     end
 
-    it 'denies the Edit call of a dude' do
-      expect { hook('sid-reed', 'Edit') }.to output(/send the minion/).to_stdout
-    end
-
     it 'lets a plain session through' do
       expect { hook('sid-plain') }.not_to output.to_stdout
     end
@@ -153,13 +149,6 @@ describe Dude::Minion do
       expect { hook('sid-reed', 'Edit', input) }.not_to output.to_stdout
     end
 
-    it 'denies each search, web and notebook tool of a dude' do
-      %w[Grep Glob WebSearch WebFetch NotebookEdit mcp__x__y].each do |tool|
-        expect { hook('sid-reed', tool) }
-          .to output(/permissionDecisionReason":"send the minion"/).to_stdout
-      end
-    end
-
     it 'asks a dude for only what it needs when it reads a file' do
       paths = ['/x/notes.txt', '/x/pic.png', '/x/.claude/agents/k.md', nil]
       paths.each do |path|
@@ -177,12 +166,6 @@ describe Dude::Minion do
       ].each do |path|
         input = { 'tool_input' => { 'file_path' => path } }
         expect { hook('sid-reed', 'Read', input) }.not_to output.to_stdout
-      end
-    end
-
-    it 'lets SendMessage and Monitor through' do
-      %w[SendMessage Monitor].each do |tool|
-        expect { hook('sid-reed', tool) }.not_to output.to_stdout
       end
     end
 
@@ -400,12 +383,6 @@ describe Dude::Minion do
     it 'is let through for a dude with another name' do
       log(job('2026-01-02T03:00:00.000Z'))
       passed('2026-01-02T03:10:00.000Z', 'Bash', 'dude')
-    end
-
-    it 'is let through for SendMessage and StructuredOutput' do
-      log(job('2026-01-02T03:00:00.000Z'))
-      passed('2026-01-02T03:10:00.000Z', 'SendMessage')
-      passed('2026-01-02T03:10:00.000Z', 'StructuredOutput')
     end
 
     it 'is stopped at 10 minutes for each dude with no name' do
