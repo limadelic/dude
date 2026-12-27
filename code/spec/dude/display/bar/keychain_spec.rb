@@ -161,19 +161,19 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   end
 
   describe 'with a fetch that has no spend' do
-    let(:written) { [] }
+    let(:saves) { [] }
 
     before do
       mock(token).fetch { 'abc' }
       stub(cache).fetch { { spend: nil, limit: nil } }
       stub(checkpoint).read { day }
-      stub(checkpoint).write { |**saved| written << saved }
+      stub(checkpoint).write { |**saved| saves << saved }
       sut.get
     end
 
     it('has no spend') { expect(sut.get).to be_nil }
 
-    it('saves nothing') { expect(written).to eq [] }
+    it('saves nothing') { expect(saves).to be_empty }
   end
 
   describe 'without DUDE_NO_KEYCHAIN' do
