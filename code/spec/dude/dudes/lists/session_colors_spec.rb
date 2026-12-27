@@ -48,7 +48,7 @@ describe Dude::Dudes::Lists::SessionColors do
     end
   end
 
-  Dude::Dudes::Lists::SessionColors::BACKGROUNDS.each do |shade, code|
+  backgrounds.each do |shade, code|
     rgb = rgb_of.call(code)
     next unless rgb
 
