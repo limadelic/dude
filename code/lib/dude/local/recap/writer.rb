@@ -1,5 +1,5 @@
-require 'tempfile'
 require_relative '../section'
+require_relative 'disk'
 
 module Dude
   module Local
@@ -7,11 +7,11 @@ module Dude
       class Writer
         HEADING = 'New'
         LEVEL = '##'
-        MODE = 0o644
 
-        def initialize(merge, block)
+        def initialize(merge, block, disk: Disk.new)
           @merge = merge
           @block = block
+          @disk = disk
         end
 
         def call
@@ -24,38 +24,11 @@ module Dude
         private
 
         def save(rows)
-          path = target
-          replace(path, merged(current(path), rows).join)
+          path = @disk.target(@block.path)
+          @disk.replace(path, merged(@disk.read(path), rows).join)
           true
         rescue SystemCallError
           false
-        end
-
-        def current(path)
-          File.exist?(path) ? File.binread(path) : ''.b
-        end
-
-        def target
-          path = @block.path
-          File.exist?(path) ? File.realpath(path) : path
-        end
-
-        def replace(path, text)
-          Tempfile.create(['.local', '.tmp'], File.dirname(path)) do |file|
-            stage(file, text, mode_of(path))
-            File.rename(file.path, path)
-          end
-        end
-
-        def stage(file, text, mode)
-          file.chmod(mode)
-          file.binmode
-          file.write(text)
-          file.close
-        end
-
-        def mode_of(path)
-          File.exist?(path) ? File.stat(path).mode & 0o7777 : MODE
         end
 
         def merged(text, rows)
