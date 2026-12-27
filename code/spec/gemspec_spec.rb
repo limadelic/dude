@@ -2,20 +2,31 @@ RSpec.describe 'duder.gemspec' do
   let(:sut) do
     Gem::Specification.load(File.expand_path('../duder.gemspec', __dir__))
   end
+  let(:json) { 'lib/dude/status_line/price_rates.json' }
+  let(:source) { 'https://github.com/limadelic/dude' }
+  let(:bare) { sut.files.reject { |f| f.end_with?('.rb') } }
+  let(:kept) do
+    sut.files.grep(%r{\A(spec|features|lib/spec|lib/cuke)(/|\.rb\z)})
+  end
 
   it 'is named duder' do
     expect(sut.name).to eq 'duder'
   end
 
-  it 'is authored by limadelic with no email' do
+  it 'is authored by limadelic' do
     expect(sut.authors).to eq ['limadelic']
+  end
+
+  it 'has no author email' do
     expect(sut.email).to be_nil
   end
 
-  it 'links to the homepage and to its source' do
+  it 'links to the homepage' do
     expect(sut.homepage).to eq 'https://xvcd.org/'
-    expect(sut.metadata['source_code_uri'])
-      .to eq 'https://github.com/limadelic/dude'
+  end
+
+  it 'links to its source code' do
+    expect(sut.metadata['source_code_uri']).to eq source
   end
 
   it 'ships the rubygems plugin that takes out what dude wrote' do
@@ -23,18 +34,14 @@ RSpec.describe 'duder.gemspec' do
   end
 
   it 'ships the price rates json' do
-    expect(sut.files).to include('lib/dude/status_line/price_rates.json')
+    expect(sut.files).to include(json)
   end
 
-  it 'ships only the command and its library' do
-    expect(sut.files.reject { |f| f.end_with?('.rb') })
-      .to contain_exactly(
-        'bin/dude',
-        'lib/dude/status_line/price_rates.json'
-      )
+  it 'ships just the command and json' do
+    expect(bare).to eq(['bin/dude', json])
   end
 
   it 'leaves out the cukes and specs' do
-    expect(sut.files.grep(%r{\Alib/(cuke|spec)/})).to be_empty
+    expect(kept).to be_empty
   end
 end
