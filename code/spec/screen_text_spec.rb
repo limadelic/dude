@@ -25,14 +25,14 @@ RSpec.describe ScreenText do
     end
   end
 
-  def first_in_path(*dirs)
+  def path_first(*dirs)
     path = [*dirs, '/usr/bin', '/bin'].join(':')
     File.write(File.join(home, '.zshrc'), "export PATH=\"#{path}\"\n")
   end
 
   it 'raises and does not start when a wrong open comes first' do
     stand_in(wrong, 'open', 'xdg-open')
-    first_in_path(wrong)
+    path_first(wrong)
     expect { sut.capture('touch', marker) }.to raise_error(/zsh runs open from/)
     expect(File.exist?(marker)).to be false
   end
