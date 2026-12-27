@@ -1,45 +1,45 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/runner'
 
-describe Dude::StatusLine::Runner do
+describe Dude::StatusLine::Runner, 'saved log' do
   include RR::DSL
 
-  it 'starts the context from the log state saved for the session' do
-    input = { 'session_id' => 'sid', 'context_window' => {} }.to_json
-    stub(Dude::StatusLine::BarSnapshot).read('sid') do
-      { 'log' => { 'tokens' => 65_130 } }
-    end
-
-    context = described_class.new(input, window: '200000').send(:context)
-
-    expect(context.state).to eq('tokens' => 65_130)
+  let(:session) do
+    { 'session_id' => 'sid', 'context_window' => { 'used_percentage' => 43 } }
   end
-
-  it 'starts from the saved log state and reads no status file' do
-    input = { 'session_id' => 'sid', 'context_window' => {} }.to_json
-    dont_allow(Dude::StatusLine::StatusFile).load
-    stub(Dude::StatusLine::BarSnapshot).read('sid') do
-      { 'log' => { 'tokens' => 65_130 } }
-    end
-
-    context = described_class.new(input, window: '200000').send(:context)
-
-    expect(context.state).to eq('tokens' => 65_130)
+  let(:bars) { Object.new }
+  let(:saved) { { 'log' => { 'tokens' => 65_130 } } }
+  let(:log) { nil }
+  let(:sut) do
+    described_class.new(session.to_json, window: '200000', log: log, bars: bars)
   end
+  let(:line) { sut.draw(%w[context]) }
 
-  it 'draws the context bar from the saved log state' do
-    input = {
-      'session_id' => 'sid', 'context_window' => { 'used_percentage' => 43 }
-    }.to_json
-    stub(Dude::StatusLine::StatusFile).home { '/fixture/home/.claude' }
-    stub(Dude::StatusLine::StatusFile).load(anything) { {} }
-    dont_allow(Dude::StatusLine::StatusFile).save(anything, anything)
-    stub(Dude::StatusLine::BarSnapshot).read('sid') do
-      { 'log' => { 'tokens' => 65_130 } }
-    end
+  before { stub(bars).read('sid') { saved } }
 
-    line = described_class.new(input, window: '200000').draw(%w[context])
-
+  it 'draws the context from the log saved for the session' do
     expect(line).to include('████▓')
+  end
+
+  context 'with the status file closed' do
+    before { dont_allow(Dude::StatusLine::StatusFile).load }
+
+    it('draws the context') { expect(line).to include('████▓') }
+  end
+
+  context 'when no bar is saved' do
+    let(:saved) { nil }
+
+    it 'draws the context of the session' do
+      expect(line).to include('████░')
+    end
+  end
+
+  context 'when the log is given' do
+    let(:log) { { 'tokens' => 16_700 } }
+
+    it 'draws the given log' do
+      expect(line).to include('█▓▓▓')
+    end
   end
 end

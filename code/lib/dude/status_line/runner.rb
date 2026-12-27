@@ -13,15 +13,17 @@ module Dude
       include Dude::StatusLine::Format
 
       def initialize(json_input, activity: nil,
-        window: ENV[Brain::Tokens::Percentage::WINDOW], log: nil, models: nil)
+        window: ENV[Brain::Tokens::Percentage::WINDOW], log: nil, models: nil,
+        bars: BarSnapshot)
         @json = json_input
         @session = (JSON.parse(json_input) rescue default_session)
         @activity, @window, @log, @models = activity, window, log, models
+        @bars = bars
       end
 
       def run
         line = draw(Display::BarState.new.enabled, tick: true)
-        BarSnapshot.save(
+        @bars.save(
           @session, @json, @window, context.state, models: requests.state
         )
         puts line
@@ -64,7 +66,7 @@ module Dude
       end
 
       def saved(key)
-        saved = BarSnapshot.read(@session['session_id'])
+        saved = @bars.read(@session['session_id'])
         saved.is_a?(Hash) ? saved[key] : nil
       end
 
