@@ -301,7 +301,7 @@ describe Dude::Dudes::Sleep::Park do
 
     before { park_all }
 
-    it('returns true') { expect(result).to be(true) }
+    it('parks a job with other kinds in flight') { expect(result).to be(true) }
   end
 
   context 'when the session is stopped' do
@@ -313,7 +313,7 @@ describe Dude::Dudes::Sleep::Park do
       remove_only(all.first)
     end
 
-    it('returns true') { expect(result).to be(true) }
+    it('parks a stopped session without a stop') { expect(result).to be(true) }
   end
 
   context 'when the live session is done' do
@@ -321,7 +321,7 @@ describe Dude::Dudes::Sleep::Park do
 
     before { park_all }
 
-    it('returns true') { expect(result).to be(true) }
+    it('parks a live session that is done') { expect(result).to be(true) }
   end
 
   context 'when asked if the session is live' do
@@ -337,7 +337,7 @@ describe Dude::Dudes::Sleep::Park do
 
     before { remove_only(all.first) }
 
-    it('returns true') { expect(result).to be(true) }
+    it('parks a dead done job without pid') { expect(result).to be(true) }
   end
 
   context 'when the live row is also listed as stopped' do
@@ -379,8 +379,14 @@ describe Dude::Dudes::Sleep::Park do
     it('is not live') { expect(sut.live?).to be(false) }
   end
 
-  context 'when there is no row to park' do
-    let(:live) { [] }
+  context 'when the live row has no session' do
+    let(:session) { nil }
+    let(:row) do
+      {
+        'name' => 'robin', 'sessionId' => nil, 'id' => job, 'cwd' => cwd,
+        'state' => 'idle', 'status' => 'idle', 'pid' => 4242
+      }
+    end
 
     before do
       dont_allow(parked).save
@@ -431,7 +437,7 @@ describe Dude::Dudes::Sleep::Park do
 
     before { remove_only(all.last) }
 
-    it('returns true') { expect(result).to be(true) }
+    it('removes a dead session for rm') { expect(result).to be(true) }
   end
 
   context 'when the live session has no job' do
