@@ -6,10 +6,11 @@ describe Dude::Helpers::NewForks do
 
   let(:sut) do
     described_class.new(
-      [dude], 'feat', registry,
+      dudes, 'feat', registry,
       agents: agents, roster: roster, parked: parked
     )
   end
+  let(:dudes) { [dude] }
   let(:dude) { Object.new }
   let(:agents) { Object.new }
   let(:roster) { Object.new }
@@ -42,6 +43,21 @@ describe Dude::Helpers::NewForks do
     it('adds the fork row to the silos') { sut.call }
     it('prints the made line') { expect { sut.call }.to output(made).to_stdout }
     it('reports no failure') { expect(sut.call).to eq [] }
+  end
+
+  context 'when the set holds two free dudes' do
+    let(:dudes) { [dude, elm] }
+    let(:elm) { Object.new }
+    let(:both) { "made: oak ⑂ feat\nmade: elm ⑂ feat\n" }
+
+    before do
+      stub(elm).name { 'elm' }
+      stub(elm).dom { 'plum' }
+      mock(roster).add('silos', 'oak ⑂ feat', fork_row)
+      mock(roster).add('silos', 'elm ⑂ feat', fork_row.merge('parent' => 'elm'))
+    end
+
+    it('prints both lines') { expect { sut.call }.to output(both).to_stdout }
   end
 
   context 'when the dude has a removed fork' do
