@@ -53,7 +53,7 @@ describe Dude::Transcript::TranscriptUsage do
       it('gives id') { expect(result[:id]).to eq('msg-1') }
       it('gives model') { expect(result[:model]).to eq('claude-opus-5') }
       it('gives usage') { expect(result[:usage]).to eq(usage) }
-      it('gives epoch from timestamp') { expect(result[:epoch]).to eq(epoch) }
+      it('gives epoch from timestamp') { expect(result[:epoch]).to eql(epoch) }
       it('gives session') { expect(result[:session]).to eq('sess-123') }
     end
 
