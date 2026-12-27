@@ -13,12 +13,24 @@ describe Dude::Uninstall::Dudes::Jobs do
   let(:rows) { [{ 'name' => 'zed', 'state' => 'idle' }.merge(job)] }
   let(:reason) { sut.reason('ann', '/h/ann', id) }
 
-  before { stub(paths).of { real[_1] } }
+  before { stub(paths).of(is_a(String)) { real[_1] } }
 
   describe '#reason' do
     before { mock(live).rows { rows } }
 
     it('has no reason for another dude') { expect(reason).to be_nil }
+
+    context 'with no jobs' do
+      let(:rows) { [] }
+
+      it('does not run') { expect(reason).to be_nil }
+    end
+
+    context 'with two jobs of its name after another' do
+      let(:rows) { super() + ([{ 'name' => 'ann' }] * 2) }
+
+      it('runs') { expect(reason).to eq('runs now') }
+    end
 
     context 'with no id in the roster' do
       let(:id) { nil }
@@ -91,12 +103,6 @@ describe Dude::Uninstall::Dudes::Jobs do
     it 'asks claude one time for two dudes' do
       expect([reason, sut.reason('bob', '/h/bob', id)]).to eq([nil, nil])
     end
-  end
-
-  context 'with nobody to check' do
-    before { dont_allow(live).rows }
-
-    it('does not ask claude') { expect(sut).to be_a(described_class) }
   end
 
   context 'with the real claude and paths' do

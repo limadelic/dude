@@ -35,6 +35,8 @@ describe Dude::Uninstall::DomLinks do
 
   def here?(name) = File.symlink?(path(name))
 
+  def swept(dom = sut) = dom.plan.tap { dom.move(_1) }.notes
+
   it 'plans both links of a dom with no staying dude' do
     made_links
     plan = sut.plan
@@ -95,36 +97,41 @@ describe Dude::Uninstall::DomLinks do
     expect(plan.notes).to eq []
   end
 
-  it 'keeps a dom whose dude stays and names its links' do
-    made_links
-    rows = gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' })
-    plan = sut(made, rows, []).plan
-    expect(plan.leaving).to eq []
-    expect(plan.notes)
-      .to eq [
-        "#{path('ann')} (its dudes stay)",
-        "#{path('ann  🐶')} (its dudes stay)"
-      ]
-    expect(here?('ann')).to be true
+  context 'with bob who stays in the dom of ann' do
+    let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' }) }
+    let(:notes) { ['ann', 'ann  🐶'].map { "#{path(_1)} (its dudes stay)" } }
+
+    before { made_links }
+
+    it 'keeps the dom and names its links' do
+      expect(sut(made, rows, []).plan.to_a).to eq([[], [], notes])
+    end
+
+    context 'with other links in the folder' do
+      let(:links) { ['ann', 'ann  🐶', 'bob', 'team'] }
+
+      before do
+        link('bob', '/h/bob')
+        link('team', '/elsewhere')
+        swept(sut(made, rows))
+      end
+
+      it('keeps each link') { expect(links.map { here?(_1) }).to all(be(true)) }
+    end
   end
 
-  it 'keeps every link of a dom when ann goes and bob stays' do
-    made_links
-    link('bob', '/h/bob')
-    link('team', '/elsewhere')
-    rows = gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' })
-    dom = sut(made, rows, ['ann'])
-    dom.move(dom.plan)
-    expect(['ann', 'ann  🐶', 'bob', 'team'].map { here?(_1) }).to all(be true)
-  end
+  context 'with a link whose text is not the row path' do
+    let(:notes) { ["#{path('ann')} (not made by dude)"] }
+    let(:moves) { [['ann  🐶', 'ann']] }
 
-  it 'keeps a link whose text is not the row path and names it' do
-    link('ann', '/elsewhere')
-    link('ann  🐶', 'ann')
-    plan = sut.plan
-    expect(plan.leaving).to eq []
-    expect(plan.notes).to eq ["#{path('ann')} (not made by dude)"]
-    expect(plan.moves).to eq [['ann  🐶', 'ann']]
+    before do
+      link('ann', '/elsewhere')
+      link('ann  🐶', 'ann')
+    end
+
+    it 'keeps it, names it and moves the other' do
+      expect(sut.plan.to_a).to eq([[], moves, notes])
+    end
   end
 
   it 'keeps a link whose text is not the dom name and names it' do
@@ -140,16 +147,17 @@ describe Dude::Uninstall::DomLinks do
     expect(sut.plan.notes).to eq ["#{path('ann')} (not made by dude)"]
   end
 
-  it 'names a link that cannot move and keeps its dom row' do
-    made_links
-    allow(Dude::Uninstall::Mover).to receive(:move).and_return(false)
-    notes, failed = sut.move(sut.plan)
-    expect(notes)
-      .to eq [
-        "#{path('ann')} (cannot move)",
-        "#{path('ann  🐶')} (cannot move)"
-      ]
-    expect(failed).to eq ['ann', 'ann']
+  context 'when no link can move' do
+    let(:notes) { ['ann', 'ann  🐶'].map { "#{path(_1)} (cannot move)" } }
+
+    before do
+      made_links
+      stub(Dude::Uninstall::Mover).move { false }
+    end
+
+    it 'names each and keeps its dom row' do
+      expect(sut.move(sut.plan)).to eq([notes, %w[ann ann]])
+    end
   end
 
   context 'with a fork of a dom' do
@@ -187,88 +195,72 @@ describe Dude::Uninstall::DomLinks do
     end
   end
 
-  it 'names a link to a gone dude home and keeps it' do
-    link('bob', '/h/ann')
-    expect(sut.plan.notes).to eq ["#{path('bob')} (points to a gone dude home)"]
-    expect(here?('bob')).to be true
-  end
-
-  it 'names a link to a gone dude home by its real path' do
-    real = File.join(@root, 'ann-real')
-    Dir.mkdir(real)
-    alias_path = File.join(@root, 'alias')
-    File.symlink(real, alias_path)
-    link('bob', real)
-    rows = { 'ann' => { 'home' => alias_path } }
-    expect(sut(made, rows, ['ann']).plan.notes)
-      .to eq [
-        "#{path('bob')} (points to a gone dude home)"
-      ]
-  end
-
-  context 'with a home that has moved' do
-    let(:gone) { { 'ann' => { 'home' => "#{@root}/ann" } } }
-    let(:notes) { ["#{path('bob')} (points to a gone dude home)"] }
-
-    context 'with a relative link' do
-      before { link('bob', '../ann') }
-
-      it('names it') { expect(sut.plan.notes).to eq(notes) }
-    end
-
-    context 'with a link through another link' do
-      before do
-        link('alias', '..')
-        link('bob', "#{path('alias')}/ann")
-      end
-
-      it('names it') { expect(sut.plan.notes).to eq(notes) }
-    end
-  end
-
-  context 'with a link to a stayed dude home' do
-    let(:rows) { gone.merge('bob' => { 'home' => '/h/bob' }) }
-    let(:roster) { Object.new }
-    let(:notes) { ["#{path('bob')} (its dude stays)"] }
+  context 'with a link to a dude home' do
+    let(:rows) { gone }
+    let(:notes) { swept(sut(made, rows)) }
+    let(:went) { ["#{path('bob')} (points to a gone dude home)"] }
+    let(:stays) { ["#{path('bob')} (its dude stays)"] }
 
     before do
-      link('bob', '/h/bob')
-      stub(roster).stop([], []) { nil }
-      stub(roster).run([], []) { [] }
       dont_allow(Dude::Uninstall::Mover).move
-      dont_allow(File).delete
+      dont_allow(Dir).rmdir
     end
 
-    it 'only names it' do
-      expect(sut(made, rows, []).sweep(roster, [])).to eq(notes)
+    context 'when its dude went' do
+      before { link('bob', '/h/ann') }
+
+      it('names it and keeps it') { expect(notes).to eq(went) }
     end
-  end
 
-  it 'names a link to a stayed home by its real path' do
-    real = File.join(@root, 'bob-real')
-    Dir.mkdir(real)
-    alias_path = File.join(@root, 'alias')
-    File.symlink(real, alias_path)
-    link('bob', real)
-    rows = gone.merge('bob' => { 'home' => alias_path })
-    expect(
-      sut(
-        made, rows,
-        ['ann']
-      ).plan.notes
-    ).to eq ["#{path('bob')} (its dude stays)"]
-  end
+    context 'when its dude stays' do
+      let(:rows) { gone.merge('bob' => { 'home' => '/h/bob' }) }
 
-  it 'names a link to a home that both a gone and a stayed row point to' do
-    link('bob', '/h/bob')
-    rows = { 'ann' => { 'home' => '/h/bob' }, 'bob' => { 'home' => '/h/bob' } }
-    expect(
-      sut(
-        made, rows,
-        ['ann']
-      ).plan.notes
-    ).to eq ["#{path('bob')} (its dude stays)"]
-    expect(here?('bob')).to be true
+      before { link('bob', '/h/bob') }
+
+      it('names it and keeps it') { expect(notes).to eq(stays) }
+
+      context 'when a gone row has the same home' do
+        let(:gone) { { 'ann' => { 'home' => '/h/bob' } } }
+
+        it('names it as stayed') { expect(notes).to eq(stays) }
+      end
+    end
+
+    context 'with a home that has moved' do
+      let(:gone) { { 'ann' => { 'home' => "#{@root}/ann" } } }
+
+      context 'with a relative link' do
+        before { link('bob', '../ann') }
+
+        it('names it and keeps it') { expect(notes).to eq(went) }
+      end
+
+      context 'with a link through another link' do
+        before do
+          link('alias', '..')
+          link('bob', "#{path('alias')}/ann")
+        end
+
+        it('names it and keeps it') { expect(notes).to eq(went) }
+      end
+    end
+
+    context 'with a home that the roster has through a link' do
+      let(:gone) { { 'ann' => { 'home' => path('alias') } } }
+
+      before do
+        link('alias', @root)
+        link('bob', @root)
+      end
+
+      it('names it by its real path') { expect(notes).to include(*went) }
+
+      context 'when its dude stays' do
+        let(:rows) { { 'bob' => { 'home' => path('alias') } } }
+
+        it('names it by its real path') { expect(notes).to include(*stays) }
+      end
+    end
   end
 
   it 'does not name a link to anything else' do
@@ -283,14 +275,17 @@ describe Dude::Uninstall::DomLinks do
     expect(sut(made, rows, ['ann']).plan.notes).to eq []
   end
 
-  it 'keeps each dom and names the dom folder that it cannot read' do
-    made_links
-    File.chmod(0o000, @dom)
-    plan = sut.plan
-    expect(plan.notes).to eq ["#{@dom} (cannot read)"]
-    expect(plan.leaving).to eq []
-  ensure
-    File.chmod(0o755, @dom)
+  context 'with a dom folder that it cannot read' do
+    before do
+      made_links
+      File.chmod(0o000, @dom)
+    end
+
+    after { File.chmod(0o755, @dom) }
+
+    it 'keeps each dom and names the folder' do
+      expect(sut.plan.to_a).to eq([[], [], ["#{@dom} (cannot read)"]])
+    end
   end
 
   it 'does nothing when there is no dom folder' do

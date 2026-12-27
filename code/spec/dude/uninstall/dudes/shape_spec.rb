@@ -54,10 +54,28 @@ describe Dude::Uninstall::Dudes::Shape do
     let(:link) { true }
 
     it('keeps it') { expect(reason).to eq('a link, not a folder') }
+
+    context 'when it is broken or goes to a file' do
+      let(:folder) { false }
+
+      it('is a link first') { expect(reason).to eq('a link, not a folder') }
+    end
   end
 
   context 'with an old silos home' do
     let(:home) { '/h/.claude/silos/ann' }
+
+    it('keeps it') { expect(reason).to eq('not a .claude/dudes home') }
+
+    context 'when it is a link' do
+      let(:link) { true }
+
+      it('is old first') { expect(reason).to eq('not a .claude/dudes home') }
+    end
+  end
+
+  context 'with the home of another name' do
+    let(:home) { '/h/.claude/dudes/bob' }
 
     it('keeps it') { expect(reason).to eq('not a .claude/dudes home') }
   end

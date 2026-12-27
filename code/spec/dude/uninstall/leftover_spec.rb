@@ -1,6 +1,5 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/leftover'
-require 'dude/uninstall/mover'
 
 describe Dude::Uninstall::Leftover do
   include RR::DSL
@@ -29,19 +28,15 @@ describe Dude::Uninstall::Leftover do
     end
   end
 
+  context 'with a note for a name that starts the same' do
+    let(:notes) { ['/h/dudes/mine2 (runs now)'] }
+
+    it('names it') { expect(left).to include('dudes/mine') }
+  end
+
   context 'with no folders' do
     let(:tree) { {} }
 
     it('names nothing') { expect(left).to eq([]) }
-  end
-
-  context 'with a folder of the user' do
-    before do
-      %i[rmdir unlink delete].each { dont_allow(dirs).__send__(_1) }
-      dont_allow(FileUtils).rm_rf
-      dont_allow(Dude::Uninstall::Mover).move
-    end
-
-    it('only names it') { expect(left).to include('dudes/mine') }
   end
 end

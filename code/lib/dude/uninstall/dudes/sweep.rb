@@ -1,6 +1,7 @@
 require_relative '../dom_links'
 require_relative '../job_orders'
 require_relative '../leftover'
+require_relative 'links'
 
 module Dude
   class Uninstall
@@ -23,7 +24,7 @@ module Dude
 
         def links(rows, names)
           dom = DomLinks.new(@dom, @folder, @roster.doms, rows, names)
-          dom.sweep(@roster, names)
+          Links.new(dom, @roster).run(names)
         end
 
         def orders(gone)

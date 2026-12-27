@@ -9,10 +9,11 @@ describe Dude::Uninstall::Live do
   let(:status) { Object.new }
   let(:good) { true }
   let(:out) { '[{"name":"ann"}]' }
+  let(:answer) { [out, '', status] }
 
   before do
     stub(status).success? { good }
-    stub(child).capture3(*command) { [out, '', status] }
+    stub(child).capture3(*command) { answer }
   end
 
   it 'has the rows of claude' do
@@ -38,7 +39,7 @@ describe Dude::Uninstall::Live do
   end
 
   context 'when claude is missing' do
-    before { stub(child).capture3(*command) { raise Errno::ENOENT } }
+    let(:answer) { raise Errno::ENOENT }
 
     it('has no rows') { expect(described_class.rows).to be_nil }
   end

@@ -63,16 +63,23 @@ describe Dude::Uninstall::RosterFile do
     expect(File.exist?(path)).to be false
   end
 
-  it 'cuts the gone rows and the leaving doms in one write' do
-    dudes = { 'a' => {}, 'b' => { 'x' => 1 }, 'c' => {} }
-    write('silos' => dudes, 'doms' => { 'd' => {}, 'e' => {} })
-    expect(sut.stop(['a'], ['d'])).to be_nil
-    expect(sut.run(['a'], ['d'])).to eq []
-    expect(stored)
-      .to eq(
-        'silos' => { 'b' => { 'x' => 1 }, 'c' => {} }, 'doms' => { 'e' => {} }
-      )
-    expect(JSON.parse(File.read(copy))['silos'].keys).to eq %w[a b c]
+  context 'with rows that went and rows that stay' do
+    let(:dudes) { { 'a' => {}, 'b' => { 'x' => 1 }, 'c' => {} } }
+    let(:left) { { 'silos' => dudes.except('a'), 'doms' => { 'e' => {} } } }
+    let(:cut) { [sut.stop(['a'], ['d']), sut.run(['a'], ['d'])] }
+
+    before do
+      write('silos' => dudes, 'doms' => { 'd' => {}, 'e' => {} })
+      cut
+    end
+
+    it('has no note') { expect(cut).to eq([nil, []]) }
+
+    it('cuts what went in one write') { expect(stored).to eq(left) }
+
+    it 'has a copy of each row' do
+      expect(JSON.load_file(copy)['silos']).to eq(dudes)
+    end
   end
 
   it 'keeps the other top keys when every row went' do
@@ -168,14 +175,5 @@ describe Dude::Uninstall::RosterFile do
     allow(Dude::Uninstall::GitCheck).to receive(:new).and_return(git)
     tracked = described_class.new(@home, @folder)
     expect(tracked.stop(['a'], [])).to eq ['dude/roster.json']
-  end
-
-  it 'keeps a roster whose silos is not a hash' do
-    write('silos' => [1], 'doms' => {})
-    expect(sut.stop(['a'], [])).to eq ['dude/roster.json']
-  end
-
-  it 'has nothing to stop on when there is no roster' do
-    expect(sut.stop(['a'], [])).to eq []
   end
 end

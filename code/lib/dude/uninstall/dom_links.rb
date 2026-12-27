@@ -19,15 +19,6 @@ module Dude
         @stayed = rows.except(*gone)
       end
 
-      def sweep(roster, gone)
-        plan = self.plan
-        stop = roster.stop(gone, plan.leaving)
-        return plan.notes + stop if stop
-
-        notes, failed = move(plan)
-        plan.notes + notes + roster.run(gone, plan.leaving - failed)
-      end
-
       def plan
         plan = Plan.new([], [], [])
         return plan.tap { _1.notes << note(@dom, UNREAD) } if unread?

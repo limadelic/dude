@@ -100,7 +100,9 @@ describe Dude::Uninstall::Dudes::Disk do
       expect(File.read(File.join(root, 'f/dudes/ann/CLAUDE.md'))).to eq('mine')
     end
 
-    it('leaves no home behind') { expect(sut.absent?(dudes)).to be(true) }
+    it('leaves no home behind') { expect(sut.absent?(home)).to be(true) }
+
+    it('leaves no empty folder') { expect(sut.absent?(dudes)).to be(true) }
   end
 
   context 'with the real mover' do

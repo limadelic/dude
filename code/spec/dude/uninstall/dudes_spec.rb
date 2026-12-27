@@ -21,7 +21,7 @@ describe Dude::Uninstall::Dudes do
     stub(roster).rows { rows }
     stub(disk).linked? { linked }
     stub(disk).absent? { absent.include?(_1) }
-    stub(stay).reason { |name, home, all| all && reasons[[name, home]] }
+    stub(stay).reason(anything, anything, rows) { reasons[[_1, _2]] }
   end
 
   describe '#run' do
@@ -89,6 +89,12 @@ describe Dude::Uninstall::Dudes do
       let(:swept) { rows.slice('ann') }
 
       it('has an empty home') { expect(notes).to eq([' (no home)']) }
+
+      context 'with a hash that has no home' do
+        let(:bob) { {} }
+
+        it('has one too') { expect(notes).to eq([' (no home)']) }
+      end
     end
 
     context 'with a roster that cannot be read' do
@@ -110,6 +116,14 @@ describe Dude::Uninstall::Dudes do
     end
 
     it('asks nobody who must stay') { expect(gone).to eq([]) }
+
+    context 'with its own stay' do
+      let(:sut) { described_class.new(notes, roster, sweep, disk) }
+
+      before { dont_allow(Dude::Uninstall::Live).rows }
+
+      it('does not ask claude') { expect(gone).to eq([]) }
+    end
   end
 
   context 'when the dudes folder is a link' do
@@ -133,12 +147,16 @@ describe Dude::Uninstall::Dudes do
       stub(described_class::Disk).new('/h', '/f') { disk }
       stub(described_class::Stay).new { stay }
       stub(described_class::Sweep)
-        .new('/h', '/f', '/d', notes, roster) { sweep }
+        .new('/h', '/f', '/d', notes, roster) { _4.equal?(notes) && sweep }
       mock(disk).move('ann', '/h/ann') { true }
       mock(sweep).run(rows, rows.slice('ann'))
       mock(disk).tidy
     end
 
     it('gives the one that went') { expect(gone).to eq(['ann']) }
+
+    it 'tells the caller who stays' do
+      expect { gone }.to change { notes }.to(['/h/bob (runs now)'])
+    end
   end
 end
