@@ -40,8 +40,6 @@ module Dude
 
       def usage_share(counts)
         total = counts.values.sum
-        return '' if total.zero?
-
         emoji_counts = ranked(counts, total)
         fit(emoji_counts, counts)
           .map { |model_name, count| render_model(model_name, count) }.join

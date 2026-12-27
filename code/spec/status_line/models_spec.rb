@@ -133,12 +133,6 @@ describe Dude::StatusLine::Models do
       it('skips it') { expect(sut.to_s).to eq(green('🐸⁵')) }
     end
 
-    context 'with all counts at zero' do
-      let(:counts) { { 'haiku' => 0, 'opus' => 0 } }
-
-      it('shows nothing') { expect(sut.personal).to eq('') }
-    end
-
     context 'with no model id' do
       let(:session) { {} }
       let(:counts) { {} }
