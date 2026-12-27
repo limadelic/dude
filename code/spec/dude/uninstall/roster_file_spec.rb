@@ -52,6 +52,19 @@ describe Dude::Uninstall::RosterFile do
     it('has nil rows') { expect(sut.rows).to be_nil }
   end
 
+  context 'with a roster that is broken JSON' do
+    let(:text) { '{' }
+    let(:error) { JSON::ParserError }
+
+    before do
+      dont_allow(Dude::Uninstall::Mover).move(path, copy)
+      dont_allow(tools).cp(path, copy)
+    end
+
+    it('fails on run') { expect { sut.run(['a'], []) }.to raise_error(error) }
+    it('fails on stop') { expect { sut.stop(['a'], []) }.to raise_error(error) }
+  end
+
   context 'with dudes that is not a hash' do
     let(:roster) { { 'silos' => [1], 'doms' => {} } }
 
