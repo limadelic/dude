@@ -64,6 +64,18 @@ describe Dude::Dudes::Talk::Hold do
       it('sends') { expect(sut.held?).to be false }
     end
 
+    context 'when the state file is no hash' do
+      let(:state) { '[1]' }
+
+      it('sends') { expect(sut.held?).to be false }
+    end
+
+    context 'when the sender output is no hash' do
+      let(:out) { "[1]\n" }
+
+      it('sends') { expect(sut.held?).to be false }
+    end
+
     context 'when the state has no flags' do
       let(:state) { JSON.generate(name: 'donny') }
 
