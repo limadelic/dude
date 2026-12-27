@@ -13,7 +13,7 @@ module Dude
 
         SHAPES = []
 
-        def self.sent(name, text, kind = :sent)
+        def self.sent(name, text, kind)
           "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"
         end
 
