@@ -1,8 +1,8 @@
 require_relative '../../../spec_helper'
-require 'dude/display/bar_state'
+require 'dude/display/bar/state'
 require 'tmpdir'
 
-describe Dude::Display::BarState do
+describe Dude::Display::Bar::State do
   around do |example|
     Dir.mktmpdir do |dir|
       @dir = File.realpath(dir)

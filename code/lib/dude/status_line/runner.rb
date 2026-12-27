@@ -5,7 +5,7 @@ require_relative 'brain/tokens/percentage'
 require_relative 'section_builder'
 require_relative 'bar_snapshot'
 require_relative 'requests'
-require_relative '../display/bar_state'
+require_relative '../display/bar/state'
 
 module Dude
   module StatusLine
@@ -22,7 +22,7 @@ module Dude
       end
 
       def run
-        line = draw(Display::BarState.new.enabled, tick: true)
+        line = draw(Display::Bar::State.new.enabled, tick: true)
         @bars.save(
           @session, @json, @window, context.state, models: requests.state
         )

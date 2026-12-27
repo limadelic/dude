@@ -1,7 +1,7 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/display/bar_state'
+require_relative '../../../../lib/dude/display/bar/state'
 
-describe Dude::Display::BarState do
+describe Dude::Display::Bar::State do
   it 'maps brain to context' do
     expect(described_class.name_of('brain')).to eq('context')
   end

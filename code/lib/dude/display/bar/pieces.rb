@@ -10,7 +10,7 @@ module Dude
         def set(name, word)
           check([name])
           @state.set(name, word == 'on')
-          puts "#{BarState.shown(name)} is #{word}"
+          puts "#{State.shown(name)} is #{word}"
         end
 
         def sort(named)
@@ -29,7 +29,7 @@ module Dude
         end
 
         def line(name, on)
-          puts "#{BarState.shown(name)} #{on ? 'on' : 'off'}"
+          puts "#{State.shown(name)} #{on ? 'on' : 'off'}"
         end
       end
     end

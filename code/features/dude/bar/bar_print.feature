@@ -61,3 +61,14 @@ Feature: dude bar prints the bar that a session drew
   Scenario: With no saved bar of dude it says so
     * > dude bar
       | no bar yet for dude |
+
+  @roster:barless @hook:status_line
+  Scenario: dude bar prints the bar that the status line drew
+    * > dude bar
+      """
+      🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
+      """
+    * > dude bar < /dev/null
+      """
+      🧠 █████░░░░ 🌞 ░░░░░░░░░ 🌛 ░░░░░░░░░
+      """

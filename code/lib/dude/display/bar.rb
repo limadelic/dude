@@ -1,12 +1,12 @@
-require_relative 'bar_state'
-require_relative 'bar_show'
 require_relative 'bar/pieces'
+require_relative 'bar/show'
+require_relative 'bar/state'
 require_relative 'bar/switch'
 
 module Dude
   module Display
     class Bar
-      SHOWN = StatusLine::SectionBuilder::PIECES.keys.map { BarState.shown(_1) }
+      SHOWN = StatusLine::SectionBuilder::PIECES.keys.map { State.shown(_1) }
       USAGE = <<~TEXT.chomp
         Usage: dude bar [on|off|PIECE|PIECE on|off|sort [PIECE...]]
         pieces: #{SHOWN.join(' ')}
@@ -16,8 +16,8 @@ module Dude
       WORDS = [*SHOWN, *SWITCHES, SORT].freeze
 
       def initialize(
-        state: BarState.new, switch: Switch.new(state),
-        pieces: Pieces.new(state, switch), show: BarShow.new
+        state: State.new, switch: Switch.new(state),
+        pieces: Pieces.new(state, switch), show: Show.new(state)
       )
         @state = state
         @switch = switch
@@ -26,7 +26,7 @@ module Dude
       end
 
       def run(words)
-        dispatch(words.map { BarState.name_of(_1) })
+        dispatch(words.map { State.name_of(_1) })
       end
 
       private
