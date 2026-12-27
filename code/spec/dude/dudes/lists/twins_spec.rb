@@ -69,7 +69,10 @@ describe Dude::Dudes::Lists::Twins do
     let(:label) { '/link' }
     let(:rows) { [row('one', 'finch', '/real')] }
 
-    before { stub(File).realpath('/link') { '/real' } }
+    before do
+      stub(File).realpath('/link') { '/real' }
+      stub(File).realpath('/real') { '/real' }
+    end
 
     it 'has no stray for a session in the real folder' do
       expect { sut.run }.to output(json([], [])).to_stdout

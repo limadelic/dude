@@ -29,7 +29,7 @@ module Dude
 
         def folder(label)
           path = File.expand_path(label)
-          Uninstall::RealPath.of(path) || path
+          Uninstall::RealPath.folder(path)
         end
       end
     end

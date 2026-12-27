@@ -6,6 +6,8 @@ module Dude
       rescue SystemCallError
         nil
       end
+
+      def self.folder(path) = of(path) || path
     end
   end
 end

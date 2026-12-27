@@ -1,3 +1,5 @@
+require_relative '../../uninstall/real_path'
+
 module Dude
   module Dudes
     module Lists
@@ -11,7 +13,7 @@ module Dude
         def call
           @rows.filter_map do |row|
             cwd = job(row)&.dig(:cwd) || row['cwd']
-            next if @doms.include?(cwd)
+            next if @doms.include?(Uninstall::RealPath.folder(cwd))
 
             row.slice('name', 'sessionId', 'state').merge('cwd' => cwd)
           end
