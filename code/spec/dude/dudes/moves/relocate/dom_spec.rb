@@ -28,6 +28,16 @@ describe Dude::Dudes::Moves::Relocate::Dom do
     it('gives the first line the new dom and keeps the rest') { move }
   end
 
+  context 'with a letter that is not ASCII in the old dom' do
+    let(:old) { 'añ' }
+    let(:text) { "You are otter, a solo of añ.\nkeep me\n".b }
+    let(:out) { "You are otter, a solo of plum.\nkeep me\n".b }
+
+    before { mock(files).binwrite(path, out) }
+
+    it('gives the first line the new dom from the binary file') { move }
+  end
+
   context 'with a dude that has no dom' do
     let(:text) { "You are otter.\n" }
     let(:old) { nil }
