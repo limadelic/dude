@@ -4,7 +4,7 @@ require_relative '../../../../lib/dude/dudes/talk/jobs'
 describe Dude::Dudes::Talk::Jobs do
   include RR::DSL
 
-  before { stub(Dir).home { '/fixture/home' } }
+  before { stub(Dir).home.with_no_args { '/fixture/home' } }
 
   let(:id) { 'abcd1234' }
   let(:path) { "/fixture/home/.claude/jobs/#{id}/state.json" }
