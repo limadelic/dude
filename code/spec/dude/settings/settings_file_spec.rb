@@ -27,40 +27,49 @@ describe Dude::Settings::SettingsFile do
   describe '#read' do
     let(:raw) { '{}' }
 
-    before do
-      stub(files).exist?(path) { exists }
-      stub(files).read(path) { raw }
-    end
+    before { stub(files).exist?(path) { exists } }
 
     context 'with no file' do
       let(:exists) { false }
 
+      before { dont_allow(files).read(path) }
+
       it('is an empty object') { expect(sut.read).to eq({}) }
     end
 
-    context 'with a file that is not valid JSON' do
-      let(:raw) { '{ "a": ' }
+    context 'with a file' do
+      before { stub(files).read(path) { raw } }
 
-      before do
-        dont_allow(File).write(path, '{}')
-        dont_allow(swap).write
+      context 'that cannot be read' do
+        let(:raw) { raise Errno::EACCES, path }
+
+        it('raises') { expect { sut.read }.to raise_error(Errno::EACCES) }
       end
 
-      it('is nil') { expect(sut.read).to be_nil }
+      context 'that is not valid JSON' do
+        let(:raw) { '{ "a": ' }
 
-      it('keeps bytes') { sut.read }
-    end
+        before do
+          dont_allow(File).write(path, '{}')
+          dont_allow(swap).write
+        end
 
-    context 'with a JSON that is not an object' do
-      let(:raw) { '[1, 2]' }
+        it('is nil') { expect(sut.read).to be_nil }
 
-      it('is nil') { expect(sut.read).to be_nil }
-    end
+        it('keeps bytes') { sut.read }
+      end
 
-    context 'with keys in a row' do
-      let(:raw) { '{"b": 1, "a": 2}' }
+      context 'that is not an object' do
+        let(:raw) { '[1, 2]' }
 
-      it('keeps the keys in order') { expect(sut.read.keys).to eq(%w[b a]) }
+        it('is nil') { expect(sut.read).to be_nil }
+      end
+
+      context 'with keys in a row' do
+        let(:raw) { '{"b": 1, "a": 2}' }
+
+        it('keeps the keys in order') { expect(sut.read.keys).to eq(%w[b a]) }
+      end
     end
   end
 
@@ -92,6 +101,17 @@ describe Dude::Settings::SettingsFile do
       end
 
       it('keeps the mode of an existing file') { sut.write('a' => 1) }
+    end
+
+    context 'with an existing file that has a special bit in its mode' do
+      before do
+        stub(files).realpath(path) { path }
+        stub(files).stat(path) { stat }
+        stub(stat).mode { 0o104644 }
+        mock(swap).write(path, one, 0o4644)
+      end
+
+      it('keeps the special bit of an existing file') { sut.write('a' => 1) }
     end
 
     context 'with a symlink' do
