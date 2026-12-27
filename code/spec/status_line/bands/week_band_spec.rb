@@ -27,6 +27,7 @@ describe Dude::StatusLine::Bands::WeekBand do
     stub(registry).dude_id { |name| roster.dig(name, 'id') }
     stub(cache).session_ids { costs.keys }
     stub(cache).cost('7d', anything) { |_, id| costs[id] }
+    stub(cache).cost('5h', anything) { 0 }
   end
 
   it('is yellow at two times the average') { expect(sut.call).to eq(:yellow) }

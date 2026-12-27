@@ -53,6 +53,12 @@ describe Dude::StatusLine::Bands::WindowBand do
       it('has no color') { expect(sut.call).to be_nil }
     end
 
+    context 'when the staleness check raises' do
+      let(:stale) { raise StandardError, 'cache check failed' }
+
+      it('has no color') { expect(sut.call).to be_nil }
+    end
+
     context 'with the default registry' do
       let(:sut) do
         described_class.new(
@@ -89,8 +95,8 @@ describe Dude::StatusLine::Bands::WindowBand do
     context 'when the cache is warm' do
       it('has the registry') { expect(sut.dude_list_data.last).to be(registry) }
 
-      it('has the usage') do
-        expect(sut.dude_list_data.first).to be_a(Dude::Transcript::DudeUsage)
+      it('has the same usage each time') do
+        expect(sut.dude_list_data.first).to be(sut.dude_list_data.first)
       end
     end
 
