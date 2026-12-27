@@ -71,18 +71,18 @@ module Dude
             raise ArgumentError, 'unbalanced quote'
           end
 
-          Statements.new(command).call.flat_map { |text| statement_paths(text) }
+          Statements.new(command).call.flat_map { |text| paths_in(text) }
         end
 
-        def statement_paths(text)
-          text.scan(SEGMENT).flat_map { |segment| segment_paths(segment) }
+        def paths_in(text)
+          text.scan(SEGMENT).flat_map { |segment| part_paths(segment) }
         end
 
         def unbalanced?(command)
           command.gsub(QUOTED_RUN, '').match?(/['"]/)
         end
 
-        def segment_paths(segment)
+        def part_paths(segment)
           tokens = segment.scan(TOKEN)
           command = Command.new(tokens.map { |token| unquote(token) }).call
           redirects(tokens) + nested(command) + run(command)
@@ -105,11 +105,11 @@ module Dude
           tokens.each_index.filter_map do |index|
             token = tokens[index]
             rest = token[REDIRECT, 1] unless token.start_with?("'", '"')
-            redirect_target(rest, tokens[index + 1]) if rest
+            target_of(rest, tokens[index + 1]) if rest
           end
         end
 
-        def redirect_target(rest, following)
+        def target_of(rest, following)
           target = rest.empty? ? following : rest
           unquote(target) if target
         end
