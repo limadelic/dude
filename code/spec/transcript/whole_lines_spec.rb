@@ -11,7 +11,7 @@ describe Dude::Transcript::WholeLines do
   let(:text) { "one\ntwo".b }
   let(:gained) do
     [].tap do |got|
-      reader.each_whole_line(path, 0, 7) do |line|
+      reader.whole_lines(path, 0, 7) do |line|
         got << line
         io.string << "\n" if got.size == 1
       end
@@ -21,7 +21,7 @@ describe Dude::Transcript::WholeLines do
   before { stub(File).open(path, 'rb') { |&block| block.call(io) } }
 
   def read(from, stop)
-    [].tap { |got| reader.each_whole_line(path, from, stop) { got << _1 } }
+    [].tap { |got| reader.whole_lines(path, from, stop) { got << _1 } }
   end
 
   it('yields a line the log gained') { expect(gained).to eq(%W[one\n two\n]) }

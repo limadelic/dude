@@ -13,7 +13,7 @@ module Dude
 
       def read_lines(path, from, stop)
         [].tap do |all|
-          each_whole_line(path, from, stop) { |line| all << line }
+          whole_lines(path, from, stop) { |line| all << line }
         end
       end
     end

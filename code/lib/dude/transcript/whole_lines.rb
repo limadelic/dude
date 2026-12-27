@@ -1,7 +1,7 @@
 module Dude
   module Transcript
     module WholeLines
-      def each_whole_line(path, from, stop, &)
+      def whole_lines(path, from, stop, &)
         File.open(path, 'rb') do |file|
           file.seek(from)
           lines(file, from, stop, &)

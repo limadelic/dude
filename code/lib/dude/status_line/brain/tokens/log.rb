@@ -51,7 +51,7 @@ module Dude
 
           def consume(state, size)
             cur = state.slice('offset', 'tokens', 'mark').merge('path' => @path)
-            each_whole_line(@path, cur['offset'], size) do |line|
+            whole_lines(@path, cur['offset'], size) do |line|
               cur = step(cur, line)
             end
             cur
@@ -68,7 +68,7 @@ module Dude
           def reset(cur) = cur.merge('tokens' => nil, 'mark' => cur['offset'])
 
           def first_usage(from, size)
-            each_whole_line(@path, from, size) do |line|
+            whole_lines(@path, from, size) do |line|
               tokens = usage_of(line)
               return tokens if tokens
             end
