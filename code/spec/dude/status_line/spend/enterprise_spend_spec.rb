@@ -51,6 +51,12 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       it('takes the budget from it') { expect(sut.daily_bar).to eq('🌞 bar') }
     end
 
+    context 'with an infinite limit' do
+      let(:limit) { JSON.parse('[1e400]').first }
+
+      it('shows nothing') { expect(sut.daily_bar).to be_nil }
+    end
+
     context 'when the day budget is not locked' do
       let(:locked) { {} }
 
@@ -168,6 +174,12 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
         it('shows dollars') { expect(sut.monthly_bar).to eq('🌛 $60.00') }
       end
+    end
+
+    context 'with a negative limit' do
+      let(:limit) { -240.0 }
+
+      it('shows dollars') { expect(sut.monthly_bar).to eq('🌛 $60.00') }
     end
   end
 

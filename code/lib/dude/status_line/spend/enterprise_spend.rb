@@ -75,8 +75,8 @@ module Dude
         def checkpoint_valid?(data)
           current_date = @date_provider.call.to_s
           data[:date] == current_date &&
-            data[:month_spend_at_day_start] && data[:days_left] &&
-            data[:days_left].to_i > 0
+            data[:month_spend_at_day_start] &&
+            data[:days_left] > 0
         end
 
         def default_time
@@ -92,7 +92,7 @@ module Dude
           return nil unless checkpoint_valid?(checkpoint_data)
 
           (@limit - checkpoint_data[:month_spend_at_day_start]) /
-            checkpoint_data[:days_left].to_f
+            checkpoint_data[:days_left]
         end
 
         def next_midnight
