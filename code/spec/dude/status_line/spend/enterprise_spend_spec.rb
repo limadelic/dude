@@ -227,7 +227,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
     end
   end
 
-  describe 'the real clock and calendar' do
+  describe 'with the default clock and calendar' do
     let(:sut) do
       described_class.new(
         month, today, nil, nil, checkpoint, limit, rates: rates
