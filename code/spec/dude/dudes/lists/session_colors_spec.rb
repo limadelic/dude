@@ -65,6 +65,14 @@ describe Dude::Dudes::Lists::SessionColors do
     end
   end
 
+  context 'with no color' do
+    let(:color) { nil }
+
+    it 'paints the name plain' do
+      expect(sut.paint(name, 'sid-1')).to eq(plain)
+    end
+  end
+
   context 'with a session that matches no job' do
     it 'paints the name plain' do
       expect(sut.paint(name, 'sid-9')).to eq(plain)
@@ -102,6 +110,19 @@ describe Dude::Dudes::Lists::SessionColors do
       it 'is false' do
         expect(sut.colored?('sid-9')).to be false
       end
+    end
+  end
+
+  describe '#live' do
+    let(:color) { 'green' }
+    let(:row) { { 'name' => 'nag', 'sessionId' => 'sid-1', 'pid' => 4003 } }
+
+    it 'paints the name bold on top of the color' do
+      expect(sut.live(row)).to eq("  \e[30;42m\e[1mnag\e[0m")
+    end
+
+    it 'gives the name plain when the row has no pid' do
+      expect(sut.live(row.except('pid'))).to eq(plain)
     end
   end
 

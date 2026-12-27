@@ -168,6 +168,22 @@ describe Dude::Dudes::Lists::Predicates do
       end
     end
 
+    context 'with two globs' do
+      let(:globs) { ['pine*', '*dash'] }
+
+      it 'keeps a row both match' do
+        expect(kept.call('pine.dash', 'pine')).to be true
+      end
+
+      it 'leaves out a row only the first matches' do
+        expect(kept.call('pine.kent', 'pine')).to be false
+      end
+
+      it 'leaves out a row only the second matches' do
+        expect(kept.call('oak.dash', 'oak')).to be false
+      end
+    end
+
     context 'with a fork glob on the fork' do
       let(:fork_globs) { ['spr*'] }
 

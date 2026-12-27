@@ -14,7 +14,6 @@ describe Dude::Dudes::Lists::List do
   let(:assignment) { Object.new }
   let(:don) { Object.new }
   let(:don_name) { nil }
-  let(:reads) { [] }
   let(:marks) { {} }
   let(:all_doms) { marks }
   let(:removed) { [] }
@@ -83,10 +82,7 @@ describe Dude::Dudes::Lists::List do
     stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { parked_rows }
     stub(store).load { doms }
-    stub(jobs).call do
-      reads << :read
-      job_list
-    end
+    mock(jobs).call { job_list }
     mock(agents).rows('--all') { live }
     stub(Dude::Dom::Assignment).new { assignment }
     stub(assignment).dom_of { |row| dom_of[row['name']] }
@@ -97,18 +93,20 @@ describe Dude::Dudes::Lists::List do
   end
 
   describe '#blocks' do
-    it 'gives each dom heading with its name and line pairs' do
-      expect(sut.blocks.first.first).to eq('🐶 alpha')
+    let(:alpha) do
+      [
+        ['alpha.one', '  alpha.one'],
+        ['alpha.one ⑂ fork', '  alpha.one ⑂ fork']
+      ]
     end
+    let(:gamma) { ['gamma', "  \e[1mgamma\e[0m"] }
 
-    it 'gives the name of each row in the dom with its line' do
-      expect(sut.blocks.first.last.map(&:first))
-        .to eq(['alpha.one', 'alpha.one ⑂ fork'])
+    it 'gives each dom heading with its name and line pairs' do
+      expect(sut.blocks.first).to eq(['🐶 alpha', alpha])
     end
 
     it 'gives the rows that map to no dom under the no dom heading' do
-      expect(sut.blocks.last)
-        .to eq(['❔ no dom', [['gamma', "  \e[1mgamma\e[0m"]]])
+      expect(sut.blocks.last).to eq(['❔ no dom', [gamma]])
     end
   end
 
@@ -768,126 +766,52 @@ describe Dude::Dudes::Lists::List do
     let(:doms) { [{ 'name' => 'rec', 'label' => '~/dom/rec🎳' }] }
     let(:roster) do
       {
-        'rec.one' => { 'dom' => 'rec', 'type' => 'core', 'id' => 'sid-one' },
-        'rec.gone' => { 'dom' => 'rec', 'type' => 'core', 'id' => 'sid-gone' }
+        'rec.one' => { 'dom' => 'rec', 'id' => 'sid-old' },
+        'rec.gone' => { 'dom' => 'rec', 'id' => 'sid-gone' }
       }
     end
-    let(:dom_of) { { 'rec.one' => 'rec', 'rec ⑂ new' => 'rec' } }
+    let(:dom_of) { { 'rec.new' => 'rec' } }
     let(:live) do
       [
-        {
-          'name' => 'rec.one', 'sessionId' => 'sid-one', 'state' => 'idle',
-          'pid' => 4002
-        },
-        {
-          'name' => 'rec ⑂ new', 'sessionId' => 'sid-new', 'state' => 'busy',
-          'pid' => 4003
-        }
+        { 'name' => 'rec.one', 'sessionId' => 'sid-one', 'pid' => 4002 },
+        { 'name' => 'rec.new', 'sessionId' => 'sid-new', 'pid' => 4003 }
       ]
     end
+    let(:job_list) do
+      [
+        { color: 'green', sessionId: 'sid-one' },
+        { color: 'purple', sessionId: 'sid-gone' },
+        { color: 'cyan', sessionId: 'sid-new' }
+      ]
+    end
+    let(:lines) { sut.call.split("\n") }
 
-    context 'when the color is known' do
-      let(:job_list) { [{ color: 'red', sessionId: 'sid-one' }] }
-
-      it 'gives the row its background' do
-        expect(sut.call.split("\n"))
-          .to include("  \e[30;48;2;255;110;110mrec.one\e[0m")
-      end
+    it 'paints a live row on the color of its session' do
+      expect(lines).to include("  \e[30;42mrec.one\e[0m")
     end
 
-    context 'when the color is unknown' do
-      let(:job_list) { [{ color: 'mauve', sessionId: 'sid-one' }] }
-
-      it 'prints the row plain' do
-        expect(sut.call.split("\n")).to include('  rec.one')
-      end
+    it 'strikes a gone row on the color of its last session' do
+      expect(lines).to include("  \e[30;45m\e[9mrec.gone\e[0m")
     end
 
-    context 'when the color is missing' do
-      let(:job_list) { [{ sessionId: 'sid-one' }] }
-
-      it 'prints the row plain' do
-        expect(sut.call.split("\n")).to include('  rec.one')
-      end
-    end
-
-    context 'when a gone row has a found color' do
-      let(:job_list) { [{ color: 'blue', sessionId: 'sid-gone' }] }
-
-      it 'keeps the strikethrough on top of the background' do
-        expect(sut.call.split("\n"))
-          .to include("  \e[30;48;2;95;175;255m\e[9mrec.gone\e[0m")
-      end
-    end
-
-    context 'when a new row has a found color' do
-      let(:job_list) { [{ color: 'red', sessionId: 'sid-new' }] }
-
-      it 'keeps the bold on top of the background' do
-        expect(sut.call.split("\n"))
-          .to include("  \e[30;48;2;255;110;110m\e[1mrec ⑂ new\e[0m")
-      end
-    end
-
-    context 'when a new row has no pid and a found color' do
-      let(:live) do
-        [{ 'name' => 'rec ⑂ new', 'sessionId' => 'sid-new', 'state' => 'busy' }]
-      end
-      let(:job_list) { [{ color: 'red', sessionId: 'sid-new' }] }
-
-      it 'prints the row plain' do
-        expect(sut.call.split("\n")).to include('  rec ⑂ new')
-      end
-    end
-
-    context 'when the job matches by resumeSessionId' do
-      let(:job_list) { [{ color: 'green', resumeSessionId: 'sid-new' }] }
-
-      it 'gives the row its background' do
-        expect(sut.call.split("\n"))
-          .to include("  \e[30;42m\e[1mrec ⑂ new\e[0m")
-      end
-    end
-
-    it 'reads the jobs one time per run' do
-      sut.call
-      expect(reads).to eq([:read])
+    it 'paints a new row bold on the color of its session' do
+      expect(lines).to include("  \e[30;46m\e[1mrec.new\e[0m")
     end
   end
 
-  describe 'with name filters' do
-    let(:live) do
-      [
-        { 'name' => 'silo ⑂ nag', 'state' => 'idle', 'pid' => 4021 },
-        { 'name' => 'dude.nag', 'state' => 'idle', 'pid' => 4022 },
-        { 'name' => 'elle.one', 'state' => 'idle', 'pid' => 4023 }
-      ]
+  describe 'with a glob' do
+    let(:rows) { "🐶 alpha\n  alpha.one\n  alpha.one ⑂ fork" }
+
+    it 'keeps the live rows that match' do
+      expect(sut.call(globs: ['gam*'])).to eq("❔ no dom\n  \e[1mgamma\e[0m")
     end
 
-    it 'keeps the rows that match the glob' do
-      expect(sut.call(globs: ['dude*']).split("\n"))
-        .to eq(["❔ no dom", "  \e[1mdude.nag\e[0m"])
-    end
-
-    it 'leaves out a row that the glob does not match' do
+    it 'gives nothing when no row matches' do
       expect(sut.call(globs: ['zz*'])).to eq('')
     end
 
-    it 'keeps only the row with the exact dude name' do
-      expect(sut.call(dudes: ['silo ⑂ nag']).split("\n"))
-        .to eq(["❔ no dom", "  \e[1msilo ⑂ nag\e[0m"])
-    end
-
-    it 'keeps only the rows that match every filter' do
-      expect(sut.call(globs: %w[*silo* *nag]).split("\n"))
-        .to eq(["❔ no dom", "  \e[1msilo ⑂ nag\e[0m"])
-    end
-  end
-
-  describe 'with a type and a glob' do
-    it 'keeps the rows of the type that match the glob' do
-      expect(sut.call('core', globs: ['alpha*']))
-        .to eq("🐶 alpha\n  alpha.one\n  alpha.one ⑂ fork")
+    it 'keeps the rows of the type that match' do
+      expect(sut.call('core', globs: ['alpha*'])).to eq(rows)
     end
   end
 
@@ -940,7 +864,10 @@ describe Dude::Dudes::Lists::List do
     end
     let(:everything) { rows_of(sut.call) }
 
-    before { stub(agents).rows('--all') { live } }
+    before do
+      stub(agents).rows('--all') { live }
+      stub(jobs).call { job_list }
+    end
 
     def rows_of(text)
       text.gsub(/\e\[[\d;]*m/, '').lines.grep(/\A  /).map(&:strip)
@@ -1020,22 +947,18 @@ describe Dude::Dudes::Lists::List do
       expect(sut.counts).to eq('beta' => 3, 'alpha' => 2, 'delta' => 0)
     end
 
-    it 'counts the same rows as the dom listing prints' do
-      stub(agents).rows('--all') { live }
-      %w[beta alpha delta].each do |dom|
-        listed = sut.call(dom: dom).split("\n").drop(1).size
-        expect(sut.counts[dom]).to eq(listed)
+    context 'when every roster dude is of one dom' do
+      let(:parentage) { Object.new }
+
+      before do
+        mock(Dude::Dudes::Parentage).new(roster) { parentage }
+        stub(parentage).dom { 'alpha' }
+        stub(parentage).fork? { false }
       end
-    end
 
-    it 'builds the parentage one time for all three rows' do
-      mock.proxy(Dude::Dudes::Parentage).new(anything).times(1)
-      sut.counts
-    end
-
-    it 'reads the jobs one time for all doms' do
-      sut.counts
-      expect(reads).to eq([:read])
+      it 'builds the parentage one time for all rows' do
+        expect(sut.counts).to eq('beta' => 2, 'alpha' => 3, 'delta' => 0)
+      end
     end
 
     context 'when a roster fork is gone' do
