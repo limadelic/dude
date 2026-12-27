@@ -268,6 +268,19 @@ describe Dude::Uninstall::RosterFile do
     it('names it and keeps it') { expect(sut.run(['a'], [])).to eq [stuck] }
   end
 
+  context 'with a full disk' do
+    let(:stuck) { "#{name} (cannot write)" }
+
+    let(:left) { { 'silos' => { 'b' => {} }, 'doms' => {} } }
+
+    before do
+      mock(store).write(left) { raise Errno::ENOSPC }
+      dont_allow(Dude::Uninstall::Mover).move
+    end
+
+    it('names it and keeps it') { expect(sut.run(['a'], [])).to eq [stuck] }
+  end
+
   context 'with a roster that git tracks' do
     let(:tracked) { true }
 
