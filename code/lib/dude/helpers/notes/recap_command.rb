@@ -1,5 +1,6 @@
 require_relative '../command'
 require 'json'
+require_relative '../../local/block'
 require_relative '../../local/recap/line'
 require_relative '../../local/gate/guard'
 require_relative '../../grammar/sentence_help'
@@ -10,12 +11,21 @@ module Dude
       class RecapCommand < Command
         default_task :line
 
+        def initialize(
+          args = [], options = {}, config = {},
+          home: Dir.home, stdin: $stdin
+        )
+          super(args, options, config)
+          @home = home
+          @stdin = stdin
+        end
+
         desc "line", "Print the local file of this session", hide: true
         def line(*words)
           return abort(Grammar::SentenceHelp.line('recap')) if words.any? ||
-            $stdin.tty?
+            @stdin.tty?
 
-          RecapCommand.recap(STDIN.read)
+          RecapCommand.recap(@stdin.read, @home)
         rescue StandardError then nil
         end
 
@@ -28,9 +38,9 @@ module Dude
           exit 2
         end
 
-        def self.recap(text)
+        def self.recap(text, home = Dir.home)
           data = hook_data(text)
-          show(data) if data
+          show(data, home) if data
         rescue StandardError then nil
         end
 
@@ -41,8 +51,8 @@ module Dude
           nil
         end
 
-        def self.show(data)
-          block = Dude::Local::Block.new(data, claude_home)
+        def self.show(data, home)
+          block = Dude::Local::Block.new(data, "#{home}/.claude")
           text = Dude::Local::Recap::Line.new(data, block).call
           puts text unless text.to_s.empty?
           $stdout.flush
@@ -52,21 +62,19 @@ module Dude
           cwd.is_a?(String) && File.directory?(cwd)
         end
 
-        def self.claude_home = "#{Dir.home}/.claude"
-
         private
 
         def guarded_refusal
-          return if $stdin.tty?
+          return if @stdin.tty?
 
-          data = RecapCommand.hook_data(STDIN.read)
+          data = RecapCommand.hook_data(@stdin.read)
           data && refusal_for(data)
         rescue StandardError
           nil
         end
 
         def refusal_for(data)
-          Dude::Local::Gate::Guard.new(data, RecapCommand.claude_home).refusal
+          Dude::Local::Gate::Guard.new(data, "#{@home}/.claude").refusal
         end
       end
     end
