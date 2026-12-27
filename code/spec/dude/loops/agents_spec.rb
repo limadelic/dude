@@ -4,66 +4,74 @@ require_relative '../../../lib/dude/loops/agents'
 describe Dude::Loops::Agents do
   include RR::DSL
 
+  let(:sut) { described_class.new }
+  let(:missing) { Dude::Dudes::Claude::Missing }
+  let(:status) { Object.new }
+
   context 'when claude is not on the PATH' do
+    let(:go) { sut.rows }
+
     before do
       stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
         raise Errno::ENOENT, 'claude'
       end
     end
 
-    it 'raises Missing' do
-      expect { described_class.new.rows }
-        .to raise_error(Dude::Dudes::Claude::Missing)
-    end
+    it('raises Missing') { expect { go }.to raise_error(missing) }
   end
-  context 'when claude prints text that is not a list' do
+
+  context 'when claude prints text on two lines' do
+    let(:go) { sut.rows('--all') }
+
     before do
       stub(Dude::Launch::Child).capture2(
         'claude', 'agents', '--all', '--json'
       ) do
-        ["oops\nmore\n", nil]
+        ["oops\nmore\n", status]
       end
     end
 
-    it 'raises Missing with the one line claude printed' do
-      expect { described_class.new.rows('--all') }
-        .to raise_error(Dude::Dudes::Claude::Missing, 'oops more')
-    end
+    it('raises Missing') { expect { go }.to raise_error(missing, 'oops more') }
   end
 
   context 'when claude prints nothing' do
+    let(:go) { sut.rows('--all') }
+    let(:text) { 'claude agents failed' }
+
     before do
       stub(Dude::Launch::Child).capture2(
         'claude', 'agents', '--all', '--json'
       ) do
-        ['', nil]
+        ['', status]
       end
     end
 
-    it 'raises Missing that says claude agents failed' do
-      expect { described_class.new.rows('--all') }
-        .to raise_error(Dude::Dudes::Claude::Missing, 'claude agents failed')
-    end
+    it('raises Missing') { expect { go }.to raise_error(missing, text) }
   end
 
-  context 'when a row has no pid' do
-    let(:out) { '[{"name":"wren","state":"blocked"},{"name":"tern","pid":7}]' }
+  context 'when a row has no pid or a null pid' do
+    let(:out) {
+      JSON.generate(
+        [
+          { 'name' => 'wren', 'state' => 'blocked' },
+          { 'name' => 'lark', 'pid' => nil },
+          { 'name' => 'tern', 'pid' => 7 }
+        ]
+      )
+    }
+    let(:names) { sut.rows.map { |row| row['name'] } }
+    let(:all) { sut.rows('--all') }
 
     before do
-      stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') { [out, nil] }
-    end
-
-    it 'leaves the row out of the live rows' do
-      expect(described_class.new.rows.map { |row| row['name'] }).to eq(['tern'])
-    end
-
-    it 'keeps the row in the rows with --all' do
+      stub(Dude::Launch::Child).capture2(
+        'claude', 'agents', '--json'
+      ) { [out, status] }
       stub(Dude::Launch::Child).capture2(
         'claude', 'agents', '--all', '--json'
-      ) do
-        [out, nil]
-      end
-      expect(described_class.new.rows('--all').size).to eq(2)
+      ) { [out, status] }
     end
+
+    it('leaves out the rows with no pid') { expect(names).to eq(['tern']) }
+    it('keeps every row with --all') { expect(all.size).to eq(3) }
   end
 end

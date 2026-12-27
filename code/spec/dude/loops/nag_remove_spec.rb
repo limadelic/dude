@@ -6,12 +6,13 @@ describe Dude::Loops::NagRemove do
 
   let(:path) { '/fixture/home/.claude/jobs/a1b2c3d4/state.json' }
   let(:other) { '/fixture/home/.claude/jobs/b2c3d4e5/state.json' }
+  let(:session) { 'a1b2c3d4-x' }
   let(:rows) {
     [['sonos', '1h', 'stuck', path], ['alpha', '2d', 'waits', other]]
   }
   let(:state) {
     {
-      'sessionId' => 'a1b2c3d4-x', 'state' => 'blocked', 'tempo' => 'blocked',
+      'sessionId' => session, 'state' => 'blocked', 'tempo' => 'blocked',
       'detail' => 'stuck', 'name' => 'sonos'
     }
   }
@@ -19,6 +20,8 @@ describe Dude::Loops::NagRemove do
     { path => JSON.generate(state), other => JSON.generate(state) }
   }
   let(:written) { {} }
+  let(:saved) { JSON.parse(written[path]) }
+  let(:error) { described_class::Error }
   let(:sut) { described_class.new(rows) }
 
   before do
@@ -27,37 +30,58 @@ describe Dude::Loops::NagRemove do
   end
 
   describe 'rm 1' do
-    it 'sets the job to done and idle with no detail' do
-      sut.call([1])
-      expect(JSON.parse(written[path]))
-        .to include(
-          'state' => 'done',
-          'tempo' => 'idle', 'detail' => ''
-        )
-    end
+    before { sut.call([1]) }
 
-    it 'keeps the other keys' do
-      sut.call([1])
-      expect(JSON.parse(written[path]))
-        .to include(
-          'sessionId' => 'a1b2c3d4-x',
-          'name' => 'sonos'
-        )
-    end
+    it('sets the state to done') { expect(saved['state']).to eq('done') }
+    it('sets the tempo to idle') { expect(saved['tempo']).to eq('idle') }
+    it('clears the detail') { expect(saved['detail']).to eq('') }
+    it('keeps the session id') { expect(saved['sessionId']).to eq(session) }
+    it('keeps the name') { expect(saved['name']).to eq('sonos') }
   end
 
   describe 'rm 1 2' do
-    it 'writes every chosen job' do
-      sut.call([1, 2])
-      expect(written.keys).to eq([path, other])
-    end
+    before { sut.call([1, 2]) }
+
+    it('writes every chosen job') { expect(written.keys).to eq([path, other]) }
   end
 
-  describe 'rm 1 9' do
-    it 'raises and writes nothing' do
-      error = 'nags error: no nag 9'
-      expect { sut.call([1, 9]) }.to raise_error(described_class::Error, error)
-      expect(written).to eq({})
+  describe 'rm 2 1' do
+    before { sut.call([2, 1]) }
+
+    it('keeps the order given') { expect(written.keys).to eq([other, path]) }
+  end
+
+  describe 'no such nag' do
+    let(:go) { sut.call(numbers) }
+
+    before { dont_allow(File).write }
+
+    context 'past the last row' do
+      let(:numbers) { [1, 9] }
+      let(:text) { 'nags error: no nag 9' }
+
+      it('raises for nag 9') { expect { go }.to raise_error(error, text) }
+    end
+
+    context 'at zero' do
+      let(:numbers) { [0] }
+      let(:text) { 'nags error: no nag 0' }
+
+      it('raises for nag 0') { expect { go }.to raise_error(error, text) }
+    end
+
+    context 'not a number' do
+      let(:numbers) { ['x'] }
+      let(:text) { 'nags error: no nag x' }
+
+      it('raises for nag x') { expect { go }.to raise_error(error, text) }
+    end
+
+    context 'negative' do
+      let(:numbers) { [-1] }
+      let(:text) { 'nags error: no nag -1' }
+
+      it('raises for nag -1') { expect { go }.to raise_error(error, text) }
     end
   end
 
@@ -72,23 +96,20 @@ describe Dude::Loops::NagRemove do
       ]
     }
     let(:attach) { ['nags: 1 waits on a prompt, attach to answer'] }
+    let(:one) { sut.call([1]) }
+    let(:two) { sut.call([1, 2]) }
+    let(:twice) { sut.call([1, 1]) }
 
-    it 'prints the attach line and writes nothing for it' do
-      expect(sut.call([1])).to eq(attach)
-      expect(written).to eq({})
-    end
+    before { dont_allow(File).write(path, anything) }
 
-    it 'still clears the other chosen rows with exit 0' do
-      expect(sut.call([1, 2])).to eq(attach)
-      expect(written.keys).to eq([other])
-    end
-  end
+    it('prints the attach line, writes nothing') { expect(one).to eq(attach) }
+    it('prints the attach line for two rows') { expect(two).to eq(attach) }
+    it('prints a line for each repeat') { expect(twice).to eq(attach * 2) }
 
-  describe 'rm 0' do
-    it 'raises and writes nothing' do
-      error = 'nags error: no nag 0'
-      expect { sut.call([0]) }.to raise_error(described_class::Error, error)
-      expect(written).to eq({})
+    describe 'rm 1 2' do
+      before { two }
+
+      it('clears the other row') { expect(written.keys).to eq([other]) }
     end
   end
 end
