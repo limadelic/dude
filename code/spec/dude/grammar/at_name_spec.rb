@@ -99,4 +99,17 @@ describe Dude::Grammar::AtName do
     it('refuses nags') { expect { nags.special }.to raise_error(Dude::Refusal) }
     it('does not refuse -rm') { expect { dashed.special }.not_to raise_error }
   end
+
+  context 'with the head and command breaks the sweep found' do
+    let(:shaped) { described_class.new(%w[mv @dune.sage], ['mv NAME']) }
+    let(:quoted) { run(['yolo @dune.sage']) }
+    let(:after) { run(%w[yolo @dune.sage solo]) }
+    let(:mv_dune) { %w[mv dune.sage] }
+    let(:yolo_dune) { %w[yolo dune.sage] }
+    let(:after_want) { %w[yolo dune.sage solo] }
+
+    it('takes mv NAME') { expect(shaped.head).to eq(mv_dune) }
+    it('splits quoted words') { expect(quoted.head).to eq(yolo_dune) }
+    it('keeps words after a name') { expect(after.head).to eq(after_want) }
+  end
 end
