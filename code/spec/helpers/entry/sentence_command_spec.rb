@@ -1,5 +1,4 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/cli'
 require_relative '../../../lib/dude/helpers/notes/cat_command'
 require_relative '../../../lib/dude/helpers/entry/sentence_command'
 require_relative '../../../lib/dude/helpers/power/rm_command'
@@ -18,7 +17,6 @@ require_relative '../../../lib/dude/helpers/notes/gig_command'
 require_relative '../../../lib/dude/helpers/notes/plan_command'
 require_relative '../../../lib/dude/helpers/notes/section_command'
 require_relative '../../../lib/dude/helpers/entry/minion_sentence'
-require_relative '../../examples/usage_examples'
 
 ROUTES = {
   'on' => Dude::Helpers::Power::OnCommand,
@@ -63,7 +61,6 @@ describe Dude::Helpers::Entry::SentenceCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[ls] }
   let(:registry) { Object.new }
   let(:actions) { Dude::Commands::COMMANDS }
   let(:result) { outcome { sut.call } }
@@ -117,7 +114,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
 
         before do
           (ROUTES.values - [klass]).each do |other|
-            stub(other).new { Object.new }
+            stub(other).new(words, registry) { Object.new }
           end
           mock(klass).new(words, registry) { command }
           mock(command).call
