@@ -88,4 +88,13 @@ describe Dude::Dudes::Birth::Kit do
 
     it('moves, then sorts the dom') { sut.place('fig', 'robin') }
   end
+
+  describe '#drop' do
+    before do
+      mock(Dude::Dudes::Roster).new { role }
+      mock(role).drop('silos', 'robin')
+    end
+
+    it('drops the name from the live rows') { sut.drop('robin') }
+  end
 end
