@@ -61,15 +61,11 @@ module Dude
         private
 
         def add_to_window(window_name, record)
-          window = ensure_window(window_name)
+          window = @windows.fetch(window_name)
           cost = @price_table.cost(record[:model], record[:usage])
           session = record[:session]
           window[:costs][session] = (window[:costs][session] || 0) + cost
           window[:seen_ids].add(record[:id])
-        end
-
-        def ensure_window(window_name)
-          @windows[window_name] ||= new_window(Float::INFINITY)
         end
 
         def new_window(start)
