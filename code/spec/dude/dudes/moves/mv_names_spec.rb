@@ -27,7 +27,7 @@ describe Dude::Dudes::Moves::MvNames do
     end
   end
 
-  it('is no error without a home') { expect { none.call }.not_to raise_error }
+  it('does nothing without a home') { expect(none.call).to eq nil }
 
   context 'with the old name on both files' do
     before do
