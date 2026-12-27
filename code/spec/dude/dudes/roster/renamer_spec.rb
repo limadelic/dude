@@ -29,14 +29,28 @@ describe Dude::Dudes::Roster::Renamer do
   let(:data) { { 'silos' => dudes, 'doms' => doms } }
   let(:renamed) { data['silos'] }
   let(:fork) { renamed['wren ⑂ dew'] }
-  let(:order) { ['wren', 'wren ⑂ dew', 'fig', 'oak', 'elm'] }
+  let(:rows) do
+    [
+      ['wren', { 'id' => 'ot1', 'home' => '/homes/new' }],
+      ['wren ⑂ dew', wren_dew],
+      ['fig', { 'id' => 'f1', 'parent' => 'wren', 'home' => '/homes/fig' }],
+      ['oak', { 'id' => 'o1' }],
+      ['elm', elm]
+    ]
+  end
+  let(:wren_dew) do
+    {
+      'id' => 'ot2', 'parent' => 'wren', 'fork' => 'dew',
+      'home' => '/homes/new'
+    }
+  end
   let(:elm) { { 'id' => 'e1', 'parent' => 'wren', 'removed' => true } }
 
   let!(:old) { JSON.generate(data) }
 
   before { described_class.new(names, homes).call(data) }
 
-  it('keeps the place of each dude') { expect(renamed.keys).to eq(order) }
+  it('keeps each row in its place') { expect(renamed.to_a).to eq(rows) }
   it('renames the parent of a fork') { expect(fork['parent']).to eq('wren') }
   it('keeps the fork of a fork') { expect(fork['fork']).to eq('dew') }
   it('changes each same home') { expect(fork['home']).to eq('/homes/new') }
@@ -81,6 +95,24 @@ describe Dude::Dudes::Roster::Renamer do
 
     it('keeps him removed') { expect(renamed['elm1']).to eq(elm) }
     it('drops his old name') { expect(renamed).not_to have_key('elm') }
+  end
+
+  context 'when a removed dude has a live fork' do
+    let(:names) { { 'elm' => 'elm1', 'elm ⑂ dew' => 'elm1 ⑂ dew' } }
+    let(:dudes) do
+      {
+        'elm' => { 'id' => 'e1', 'removed' => true },
+        'elm ⑂ dew' => { 'id' => 'd1', 'parent' => 'elm', 'fork' => 'dew' }
+      }
+    end
+    let(:rows) do
+      {
+        'elm1' => { 'id' => 'e1', 'removed' => true },
+        'elm1 ⑂ dew' => { 'id' => 'd1', 'parent' => 'elm1', 'fork' => 'dew' }
+      }
+    end
+
+    it('keeps the fork with him') { expect(renamed).to eq(rows) }
   end
 
   context 'when a row is only an id' do

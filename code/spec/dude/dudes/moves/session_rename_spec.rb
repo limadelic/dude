@@ -214,6 +214,14 @@ describe Dude::Dudes::Moves::SessionRename do
     end
   end
 
+  describe 'the session of a job' do
+    let(:named) { { 'name' => new_name, 'nameSource' => 'user' } }
+
+    before { sut.call }
+
+    it('gets the new name too') { expect(merges[session]).to eq(named) }
+  end
+
   describe 'session' do
     it 'changes no other live session' do
       sut.call

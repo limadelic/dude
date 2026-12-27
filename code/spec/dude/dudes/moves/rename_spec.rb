@@ -122,6 +122,14 @@ describe Dude::Dudes::Moves::Rename do
 
       it_behaves_like 'a refusal'
     end
+
+    context 'when the rename is free' do
+      before { mock(steps).play(moves) { puts 'moved' } }
+
+      it('plays the moves, then prints the lines') do
+        expect(&act).to output(said).to_stdout
+      end
+    end
   end
 
   describe '#write' do
