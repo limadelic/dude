@@ -1,19 +1,19 @@
 require 'json'
 require_relative '../model_families'
 require_relative 'line_parser'
-require_relative 'whole_lines'
+require_relative 'log_disk'
 
 module Dude
   module Transcript
     class RequestCounter
       include LineParser
-      include WholeLines
 
       KEEP = 16
       BUDGET = 32 << 20
 
-      def initialize(budget = BUDGET)
+      def initialize(budget = BUDGET, disk: LogDisk.new)
         @budget = budget
+        @disk = disk
       end
 
       def advance(path, state = {})
@@ -37,7 +37,7 @@ module Dude
       end
 
       def paths_of(path)
-        return [] unless path.is_a?(String) && File.file?(path)
+        return [] unless path.is_a?(String) && @disk.file?(path)
 
         [path, *subagent_files(path)]
       end
@@ -45,7 +45,7 @@ module Dude
       def subagent_files(path)
         session_id = File.basename(path, '.jsonl')
         dir = File.join(File.dirname(path), session_id, 'subagents')
-        Dir.glob("#{dir}/agent-*.jsonl")
+        @disk.glob("#{dir}/agent-*.jsonl")
       end
 
       def safe_read(file, saved, left)
@@ -55,14 +55,14 @@ module Dude
       end
 
       def read_file(file, saved, left)
-        size = File.size(file)
+        size = @disk.size(file)
         cur = usable?(saved, size) ? saved : fresh
         read_from(file, cur, size, left)
       end
 
       def read_from(file, cur, size, left)
         from = cur['offset']
-        each_whole_line(file, from, [size, from + left].min) do |line|
+        @disk.read_lines(file, from, [size, from + left].min).each do |line|
           cur = step(cur, line)
         end
         [cur, left - (cur['offset'] - from)]
