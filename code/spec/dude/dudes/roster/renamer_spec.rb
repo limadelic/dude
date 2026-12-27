@@ -75,6 +75,14 @@ describe Dude::Dudes::Roster::Renamer do
     end
   end
 
+  context 'when the dude is removed' do
+    let(:names) { { 'elm' => 'elm1' } }
+    let(:elm) { { 'id' => 'e1', 'parent' => 'otter', 'removed' => true } }
+
+    it('keeps him removed') { expect(renamed['elm1']).to eq(elm) }
+    it('drops his old name') { expect(renamed).not_to have_key('elm') }
+  end
+
   context 'when a row is only an id' do
     let(:names) { { 'oak' => 'bark' } }
 

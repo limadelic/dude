@@ -34,26 +34,31 @@ describe Dude::Dudes::Aside::Kit do
 
   describe '#move' do
     let(:dudes) { [described_class::Named.new('dude')] }
+    let(:move) { sut.move('dude', 'fig') }
 
     before do
       stub(Dude::Dudes::Moves::Rename).new(dudes, 'fig', registry) { helper }
-      stub(helper).shared_home? { true }
-      mock(helper).call
+      mock(helper).shared_home? { true }.ordered
+      mock(helper).call.ordered
     end
 
-    it 'renames him and tells if the home is shared' do
-      expect(sut.move('dude', 'fig')).to be(true)
-    end
+    it('renames him, tells of a shared home') { expect(move).to be(true) }
+  end
+
+  describe '#retitle' do
+    before { dont_allow(File).write }
+
+    it('writes nothing with no home') { sut.retitle(nil, 'dude', 'fig') }
   end
 
   describe '#mark_was' do
+    let(:marked) { sut.mark_was('fig', 'dude') }
+
     before do
       stub(Dude::Dudes::Roster).new { helper }
       stub(helper).mark_was('fig', 'dude') { 'fig' }
     end
 
-    it 'writes the old name' do
-      expect(sut.mark_was('fig', 'dude')).to eq('fig')
-    end
+    it('writes the old name') { expect(marked).to eq('fig') }
   end
 end

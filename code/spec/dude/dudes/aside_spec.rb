@@ -8,9 +8,6 @@ describe Dude::Dudes::Aside do
   let(:kit) { Object.new }
   let(:live) { [{ 'name' => 'dude', 'sessionId' => 'x9' }] }
   let(:rows) { { 'dude' => { 'id' => 'd1', 'home' => '/fig/dude' } } }
-  let(:shared) { false }
-  let(:home) { '/fig/dude1' }
-  let(:done) { [] }
 
   before do
     stub(registry).removed { ['dude'] }
@@ -18,73 +15,83 @@ describe Dude::Dudes::Aside do
     stub(kit).live { live }
     stub(kit).taken? { false }
     stub(kit).there? { false }
-    stub(kit).move { |*names| done.push([:move, *names]) && shared }
-    stub(kit).home('dude1') { home }
-    stub(kit).retitle { |*names| done << [:retitle, *names] }
-    stub(kit).mark_was { |*names| done << [:was, *names] }
+    stub(kit).home('dude1') { '/fig/dude1' }
+  end
+
+  def goes_aside(home, shared: false)
+    mock(kit).move('dude', 'dude1') { shared }.ordered
+    mock(kit).retitle(home, 'dude', 'dude1').ordered
+    mock(kit).mark_was('dude1', 'dude').ordered
+  end
+
+  def no_writes
+    dont_allow(kit).retitle
+    dont_allow(kit).mark_was
   end
 
   describe '#call' do
     let(:call) { described_class.new('dude', registry, kit).call }
-    let(:steps) do
-      [
-        [:move, 'dude', 'dude1'], [:retitle, home, 'dude', 'dude1'],
-        [:was, 'dude1', 'dude']
-      ]
-    end
 
-    it('gives the first free number') { expect(call).to eq('dude1') }
+    context 'when the home is his own' do
+      before { goes_aside('/fig/dude1') }
 
-    it 'moves him, then changes the first lines and marks his old name' do
-      expect { call }.to change { done }.to(steps)
+      it('moves, retitles and marks him') { expect(call).to eq('dude1') }
     end
 
     context 'when another dude shares the home' do
-      let(:shared) { true }
-      let(:kept) { [:retitle, nil, 'dude', 'dude1'] }
+      before { goes_aside(nil, shared: true) }
 
-      it 'keeps the first lines' do
-        expect { call }.to change { done[1] }.to(kept)
-      end
+      it('keeps the first lines') { expect(call).to eq('dude1') }
     end
 
     context 'when the row has no home' do
-      let(:home) { nil }
+      before do
+        stub(kit).home('dude1') { nil }
+        goes_aside(nil)
+      end
 
-      it('keeps the number') { expect(call).to eq('dude1') }
+      it('gives no home to retitle') { expect(call).to eq('dude1') }
     end
 
     context 'when the move is refused' do
-      let(:refused) { expect { call }.to raise_error(SystemExit) }
-
-      before { stub(kit).move { raise SystemExit } }
-
-      it 'changes nothing' do
-        expect { refused }.not_to(change { done })
+      before do
+        mock(kit).move('dude', 'dude1') { raise SystemExit }
+        no_writes
       end
+
+      it('writes nothing') { expect { call }.to raise_error(SystemExit) }
     end
   end
 
   describe '.takeover' do
     let(:takeover) { described_class.takeover(registry, %w[dude], kit) }
 
-    it 'moves a removed dude whose name a live session holds' do
-      expect { takeover }.to change { done.first }.to([:move, 'dude', 'dude1'])
+    context 'when a live session holds the name' do
+      before { goes_aside('/fig/dude1') }
+
+      it('moves him') { expect(takeover).to eq([%w[dude dude1]]) }
     end
 
     context 'when only his own session has the name' do
-      before { live.first['sessionId'] = 'd1' }
+      before do
+        live.first['sessionId'] = 'd1'
+        dont_allow(kit).move
+        no_writes
+      end
 
-      it('moves nobody') { expect { takeover }.not_to(change { done }) }
+      it('moves nobody') { expect(takeover).to eq([]) }
     end
   end
 
   describe '.plan' do
     let(:plan) { described_class.plan(registry, %w[dude], kit) }
 
-    it('gives the new name') { expect(plan).to eq([%w[dude dude1]]) }
+    before do
+      dont_allow(kit).move
+      no_writes
+    end
 
-    it('changes nothing') { expect { plan }.not_to(change { done }) }
+    it('only gives the new name') { expect(plan).to eq([%w[dude dude1]]) }
   end
 
   describe '.free_name' do
@@ -112,9 +119,8 @@ describe Dude::Dudes::Aside do
 
   describe '.names' do
     let(:rows) { { 'dude' => { 'was' => 'walter' }, 'fig' => {} } }
+    let(:names) { described_class.names(registry) }
 
-    it 'gives the removed names and the names they were before' do
-      expect(described_class.names(registry)).to eq(%w[dude walter])
-    end
+    it('gives the old names too') { expect(names).to eq(%w[dude walter]) }
   end
 end

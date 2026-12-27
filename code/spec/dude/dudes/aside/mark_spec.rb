@@ -1,0 +1,20 @@
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/roster'
+
+describe Dude::Dudes::Roster, '#mark_was of a removed dude' do
+  include RR::DSL
+
+  let(:sut) { described_class.new('/fig', store: store, cores: cores) }
+  let(:store) { Object.new }
+  let(:cores) { Object.new }
+  let(:row) { { 'id' => 'd1', 'removed' => true } }
+  let(:marked) { { 'silos' => { 'dude1' => row.merge('was' => 'dude') } } }
+
+  before do
+    stub(store).read { { 'silos' => { 'dude1' => row } } }
+    stub(cores).follow { |*_, &work| work.call }
+    mock(store).save(marked)
+  end
+
+  it('keeps his id and removed') { sut.mark_was('dude1', 'dude') }
+end

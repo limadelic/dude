@@ -18,9 +18,7 @@ describe Dude::Dudes::Aside::Plan do
   end
 
   describe '#call' do
-    it 'gives a held name the first free number' do
-      expect(plan).to eq([%w[dude dude1]])
-    end
+    it('gives the first number') { expect(plan).to eq([%w[dude dude1]]) }
 
     context 'when only his own session has the name' do
       before { live.first['sessionId'] = 'd1' }
@@ -35,10 +33,9 @@ describe Dude::Dudes::Aside::Plan do
 
       context 'when the words name both' do
         let(:words) { %w[dude dude1] }
+        let(:both) { [%w[dude dude2], %w[dude1 dude3]] }
 
-        it 'gives each its own number' do
-          expect(plan).to eq([%w[dude dude2], %w[dude1 dude3]])
-        end
+        it('gives each its own number') { expect(plan).to eq(both) }
       end
     end
   end

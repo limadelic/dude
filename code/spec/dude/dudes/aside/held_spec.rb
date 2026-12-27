@@ -89,9 +89,7 @@ describe Dude::Dudes::Aside::Held do
 
     it('shows another live session') { expect(sut.hidden?(job)).to be(false) }
 
-    it 'hides the removed session while another one holds the name' do
-      expect(sut.hidden?(own)).to be(true)
-    end
+    it('hides the removed one') { expect(sut.hidden?(own)).to be(true) }
 
     context 'when only the removed session is live' do
       let(:id) { 'd1' }

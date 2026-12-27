@@ -104,6 +104,14 @@ describe Dude::Helpers::Targets do
       end
     end
 
+    context 'when the removed dude of the name went aside' do
+      let(:names) { ['heron'] }
+      let(:aside) { { 'name' => 'heron1', 'sessionId' => 'd1' } }
+      let(:agent_rows) { [aside, { 'name' => 'heron', 'sessionId' => 'x9' }] }
+
+      it('gives the live id') { expect(sut.call.map(&:id)).to eq(['x9']) }
+    end
+
     context 'when the roster row of a fork has no id' do
       let(:roster) do
         {
