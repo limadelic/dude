@@ -4,6 +4,7 @@ require_relative '../../../lib/dude/dudes/paint'
 
 describe Dude::Grammar::CommandShapes do
   let(:sut) { described_class.new(made_up) }
+  let(:real) { described_class.new }
   let(:made_up) do
     {
       'on' => command([[]]),
@@ -31,6 +32,7 @@ describe Dude::Grammar::CommandShapes do
     [
       ['on', %w[on], ['on', 0]],
       ['rm numbers', %w[rm 1 22], ['rm', 2]],
+      ['rm number with a letter', %w[rm 1x], ['rm', 0]],
       ['color', %w[color green], ['color', 1]],
       ['mv dom fork', %w[mv dom fig fork feat], ['mv', 4]],
       ['mv dom', %w[mv dom fig], ['mv', 2]],
@@ -83,6 +85,15 @@ describe Dude::Grammar::CommandShapes do
     it 'is false for a word that is not in the table' do
       expect(sut.command?('silos')).to be(false)
     end
+
+    it('knows mv by default') { expect(real.command?('mv')).to be(true) }
+  end
+
+  describe '#verbs' do
+    let(:verbs) { real.verbs }
+
+    it('takes shown commands with a shape') { expect(verbs).to include('mv') }
+    it('leaves out list') { expect(verbs).not_to include('list') }
   end
 
   describe '#whole?' do
@@ -121,6 +132,8 @@ describe Dude::Grammar::CommandShapes do
     it 'is false when the command has no tail' do
       expect(sut.tail_started?(%w[on color])).to be(false)
     end
+
+    it('is false when no command starts') { expect(sut.tail_started?(%w[nobody])).to be(false) }
 
     context 'when a top level TAIL is defined' do
       let(:tail) { { 'color' => ['color', Dude::Dudes::Paint::COLOR] } }
