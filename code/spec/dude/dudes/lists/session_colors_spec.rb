@@ -158,7 +158,7 @@ describe Dude::Dudes::Lists::SessionColors do
     before { stub(parked).read { parked_rows } }
 
     context 'when the dude has no row and is not off' do
-      let(:struck) { "  \e[9mnag\e[0m" }
+      let(:struck) { "  \e[2;9mnag\e[0m" }
 
       it('prints its name struck through') { expect(line).to eq(struck) }
     end
@@ -180,13 +180,13 @@ describe Dude::Dudes::Lists::SessionColors do
 
     context 'when the dude is gone with a color' do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'green' }] }
-      let(:struck) { "  \e[30;#{colors['green']}m\e[9mnag\e[0m" }
+      let(:struck) { "  \e[30;#{colors['green']}m\e[2;9mnag\e[0m" }
 
       it('strikes the name on the color') { expect(line).to eq(struck) }
 
       context 'when the color is red' do
         let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
-        let(:struck) { "  \e[30;#{colors['red']}m\e[9mnag\e[0m" }
+        let(:struck) { "  \e[30;#{colors['red']}m\e[2;9mnag\e[0m" }
 
         it('strikes the name on red') { expect(line).to eq(struck) }
       end
@@ -223,7 +223,7 @@ describe Dude::Dudes::Lists::SessionColors do
     context 'when the dude is off and removed' do
       let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
       let(:data) { { 'id' => 'sid-1', 'removed' => true } }
-      let(:struck) { "  \e[9mnag\e[0m" }
+      let(:struck) { "  \e[2;9mnag\e[0m" }
 
       it('prints the name struck through') { expect(line).to eq(struck) }
     end

@@ -71,7 +71,7 @@ describe Dude::Dom::List do
       let(:counts) { { 'rec' => 27 } }
 
       it 'prints the line struck' do
-        expect(sut.call).to eq("\e[9m🔴 rec 27\e[0m")
+        expect(sut.call).to eq("\e[2;9m🔴 rec 27\e[0m")
       end
     end
 
@@ -85,7 +85,7 @@ describe Dude::Dom::List do
       let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
 
       it 'prints the fork struck under its struck parent' do
-        expect(sut.call).to eq("\e[9m🔴 fig  4\e[0m\n\e[9m└─ feat 3\e[0m")
+        expect(sut.call).to eq("\e[2;9m🔴 fig  4\e[0m\n\e[2;9m└─ feat 3\e[0m")
       end
     end
 
@@ -100,7 +100,7 @@ describe Dude::Dom::List do
       let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
 
       it 'prints the parent header struck' do
-        expect(sut.call).to eq("\e[9m🔴 fig  4\e[0m\n\e[9m└─ feat 3\e[0m")
+        expect(sut.call).to eq("\e[2;9m🔴 fig  4\e[0m\n\e[2;9m└─ feat 3\e[0m")
       end
     end
 
@@ -115,7 +115,7 @@ describe Dude::Dom::List do
       let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
 
       it 'prints the parent header plain and the fork struck' do
-        expect(sut.call).to eq("🔴 fig  4\n\e[9m└─ feat 3\e[0m")
+        expect(sut.call).to eq("🔴 fig  4\n\e[2;9m└─ feat 3\e[0m")
       end
     end
 

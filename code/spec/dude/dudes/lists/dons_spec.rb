@@ -94,11 +94,13 @@ describe Dude::Dudes::Lists::Dons do
       let(:roster) do
         { 'ox' => { 'id' => 'o1' }, 'alpha' => {}, 'delta' => {} }
       end
-      let(:struck) { "🎳 \e[9mox\e[0m\n🐶 \e[9malpha\e[0m\n🌊 \e[9mdelta\e[0m" }
+      let(:struck) do
+        "🎳 \e[2;9mox\e[0m\n🐶 \e[2;9malpha\e[0m\n🌊 \e[2;9mdelta\e[0m"
+      end
 
       before do
         roster.each do |dude, data|
-          mock(colors).roster_line(dude, data, nil) { "  \e[9m#{dude}\e[0m" }
+          mock(colors).roster_line(dude, data, nil) { "  \e[2;9m#{dude}\e[0m" }
         end
       end
 

@@ -24,7 +24,7 @@ describe Dude::Dom::Store do
   let(:legacy_dom) { { 'label' => '~/dom/fig🔴⑂feat' } }
   let(:plain_dom) { { 'label' => 'plain' } }
   let(:removed_dom) { { 'label' => '🌳 elm', 'removed' => true } }
-  let(:struck_elm) { "\e[9m🌳 elm\e[0m" }
+  let(:struck_elm) { "\e[2;9m🌳 elm\e[0m" }
   let(:forks) { ['fig', 'oak', 'fig ⑂ feat', 'fig ⑂ dew'] }
   let(:ordered) { ['fig', 'fig ⑂ dew', 'fig ⑂ feat', 'oak'] }
   let(:orphans) { ['oak', 'fig ⑂ feat', 'dew'] }

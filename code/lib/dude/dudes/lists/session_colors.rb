@@ -1,4 +1,5 @@
 require_relative '../sleep/parked'
+require_relative '../../dom/store'
 
 module Dude
   module Dudes
@@ -31,7 +32,7 @@ module Dude
           return paint(name, pid_id(live)) if live && !data['removed']
           return paint(name, data['id']) if off?(name, data)
 
-          paint(name, data['id'], '9')
+          paint(name, data['id'], Dom::Store::REMOVED)
         end
 
         def live(row)
