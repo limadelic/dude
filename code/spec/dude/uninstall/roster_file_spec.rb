@@ -17,6 +17,9 @@ describe Dude::Uninstall::RosterFile do
   let(:sut) { described_class.new(@home, @folder) }
   let(:path) { File.join(@home, 'dude/roster.json') }
   let(:copy) { File.join(@folder, 'dude/roster.json') }
+  let(:git) { double(tracked?: false) }
+
+  before { stub(Dude::Uninstall::GitCheck).new { git } }
 
   def write(data)
     FileUtils.mkdir_p(File.dirname(path))
@@ -61,6 +64,27 @@ describe Dude::Uninstall::RosterFile do
     write('silos' => {}, 'doms' => { 'd' => {} })
     expect(sut.run([], ['d'])).to eq []
     expect(File.exist?(path)).to be false
+  end
+
+  it 'moves a roster when another key is an empty hash' do
+    write('silos' => { 'a' => {} }, 'doms' => {}, 'x' => {})
+    expect(sut.run(['a'], [])).to eq []
+    expect(File.exist?(path)).to be false
+  end
+
+  it 'has the rows of the roster' do
+    write('silos' => { 'a' => {} }, 'doms' => {})
+    expect(sut.rows).to eq('a' => {})
+  end
+
+  it 'has no rows when the roster is a list' do
+    write('[1]')
+    expect(sut.rows).to be_nil
+  end
+
+  it 'has no rows when the roster is a folder' do
+    FileUtils.mkdir_p(path)
+    expect(sut.rows).to be_nil
   end
 
   context 'with rows that went and rows that stay' do
@@ -169,11 +193,11 @@ describe Dude::Uninstall::RosterFile do
     expect(stored['silos'].keys).to eq %w[a b]
   end
 
-  it 'keeps a roster that is git tracked' do
-    write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => {})
-    git = double(tracked?: true)
-    allow(Dude::Uninstall::GitCheck).to receive(:new).and_return(git)
-    tracked = described_class.new(@home, @folder)
-    expect(tracked.stop(['a'], [])).to eq ['dude/roster.json']
+  context 'with a roster that git tracks' do
+    let(:git) { double(tracked?: true) }
+
+    before { write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => {}) }
+
+    it('keeps a roster that is git tracked') { expect(sut.stop(['a'], [])).to eq ['dude/roster.json'] }
   end
 end
