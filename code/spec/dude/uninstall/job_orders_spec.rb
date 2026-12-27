@@ -1,91 +1,89 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/job_orders'
-require 'tmpdir'
-require 'fileutils'
 
 describe Dude::Uninstall::JobOrders do
   include RR::DSL
 
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @home = File.join(File.realpath(dir), '.claude')
-      @folder = File.join(File.realpath(dir), 'folder')
-      example.run
-    end
+  let(:home) { '/h/.claude' }
+  let(:folder) { '/f' }
+  let(:state_path) { "#{home}/jobs/j1/state.json" }
+  let(:order) { "#{home}/jobs/j1/order" }
+  let(:target) { '/f/jobs/j1/order' }
+  let(:files) { Object.new }
+  let(:dirs) { Object.new }
+  let(:git) { Object.new }
+  let(:ids) { ['sess-a'] }
+  let(:text) { JSON.generate('sessionId' => 'sess-a') }
+  let(:present) { true }
+  let(:tracked) { false }
+  let(:notes) { described_class.new(home, folder, ids, files:, dirs:).run }
+
+  before do
+    stub(dirs).glob("#{home}/jobs/*/state.json") { [state_path] }
+    stub(files).read(state_path) { text }
+    stub(files).file?(order) { present }
+    stub(git).tracked?(order) { tracked }
+    stub(Dude::Uninstall::GitCheck).new { git }
   end
 
-  let(:git) { Object.new.tap { stub(_1).tracked? { false } } }
-  let(:notes) { described_class.new(@home, @folder, ['sess-a']).run }
+  context 'with the order of a gone dude' do
+    before { mock(Dude::Uninstall::Mover).move(order, target) { true } }
 
-  before { stub(Dude::Uninstall::GitCheck).new { git } }
-
-  def job(id, session)
-    dir = File.join(@home, 'jobs', id)
-    FileUtils.mkdir_p(dir)
-    File.write(File.join(dir, 'state.json'), state(session))
-    File.write(File.join(dir, 'order'), '2')
-    dir
+    it('moves the order') { expect(notes).to eq [] }
   end
 
-  def state(session) = JSON.generate('sessionId' => session)
+  context 'with the order of another dude' do
+    let(:text) { JSON.generate('sessionId' => 'sess-b') }
 
-  it 'moves the order of a job of a gone dude' do
-    job('j1', 'sess-a')
-    described_class.new(@home, @folder, ['sess-a']).run
-    expect(File.exist?(File.join(@home, 'jobs/j1/order'))).to be false
-    expect(File.read(File.join(@folder, 'jobs/j1/order'))).to eq '2'
+    before { dont_allow(Dude::Uninstall::Mover).move }
+
+    it('keeps the order') { expect(notes).to eq [] }
   end
 
-  it 'keeps the order of a job of another dude' do
-    job('j2', 'sess-b')
-    described_class.new(@home, @folder, ['sess-a']).run
-    expect(File.exist?(File.join(@home, 'jobs/j2/order'))).to be true
-  end
+  context 'with an order that cannot move' do
+    let(:stuck_note) { 'jobs/j1/order (cannot move)' }
 
-  it 'names the order of a gone job that cannot move' do
-    job('j1', 'sess-a')
-    stub(FileUtils).mv { raise Errno::EACCES }
-    expect(notes).to eq ['jobs/j1/order (cannot move)']
+    before { mock(Dude::Uninstall::Mover).move(order, target) { false } }
+
+    it('names the order') { expect(notes).to eq [stuck_note] }
   end
 
   context 'with a state that cannot be read' do
-    let(:state_path) { File.join(@home, 'jobs/j1/state.json') }
+    let(:text) { raise Errno::EACCES }
 
-    before do
-      job('j1', 'sess-a')
-      stub(JSON).load_file(state_path) { raise Errno::EACCES }
-    end
+    before { dont_allow(Dude::Uninstall::Mover).move }
 
-    it('skips a job whose state cannot be read') { expect(notes).to eq [] }
+    it('skips the job') { expect(notes).to eq [] }
   end
 
-  it 'skips a job whose state is not JSON' do
-    FileUtils.mkdir_p(File.join(@home, 'jobs/j3'))
-    File.write(File.join(@home, 'jobs/j3/state.json'), '{ nope')
-    run = -> { described_class.new(@home, @folder, ['sess-a']).run }
-    expect(run).not_to raise_error
+  context 'with a state that is not JSON' do
+    let(:text) { '{ nope' }
+
+    before { dont_allow(Dude::Uninstall::Mover).move }
+
+    it('skips the job') { expect(notes).to eq [] }
   end
 
-  it 'skips a job whose state is a list' do
-    dir = File.join(@home, 'jobs/j6')
-    FileUtils.mkdir_p(dir)
-    File.write(File.join(dir, 'state.json'), '[1]')
-    File.write(File.join(dir, 'order'), '2')
-    expect(notes).to eq []
+  context 'with a state that is a list' do
+    let(:text) { '[1]' }
+
+    before { dont_allow(Dude::Uninstall::Mover).move }
+
+    it('skips the job') { expect(notes).to eq [] }
   end
 
-  it 'skips a job with no order' do
-    dir = File.join(@home, 'jobs/j5')
-    FileUtils.mkdir_p(dir)
-    File.write(File.join(dir, 'state.json'), state('sess-a'))
-    expect(notes).to eq []
+  context 'with no order' do
+    let(:present) { false }
+
+    before { dont_allow(Dude::Uninstall::Mover).move }
+
+    it('skips the job') { expect(notes).to eq [] }
   end
 
   context 'with an order that git tracks' do
-    let(:git) { Object.new.tap { stub(_1).tracked? { true } } }
+    let(:tracked) { true }
+    let(:tracked_note) { 'jobs/j1/order (git tracks it or cannot check it)' }
 
-    before { job('j1', 'sess-a') }
-
-    it('names the order that git tracks') { expect(notes).to eq ['jobs/j1/order (git tracks it or cannot check it)'] }
+    it('names the order') { expect(notes).to eq [tracked_note] }
   end
 end
