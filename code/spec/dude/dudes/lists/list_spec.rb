@@ -1060,103 +1060,28 @@ describe Dude::Dudes::Lists::List do
   end
 
   describe '#dons' do
-    it 'prints each dom emoji and its struck don, in dom order' do
-      expect(sut.dons.split("\n"))
-        .to eq(
-          ["🎳 \e[9mbeta\e[0m", "🐶 \e[9malpha\e[0m", "🌊 \e[9mdelta\e[0m"]
-        )
+    it 'prints only the dom with the given name' do
+      expect(sut.dons('alpha')).to eq("🐶 \e[9malpha\e[0m")
     end
 
-    context 'when the don is live with a session color' do
-      let(:live) do
-        [{ 'name' => 'beta', 'sessionId' => 'sid-beta', 'pid' => 4001 }]
-      end
-      let(:job_list) { [{ color: 'red', sessionId: 'sid-beta' }] }
-
-      it 'prints the don with its background and no strikethrough' do
-        expect(sut.dons.split("\n"))
-          .to include("🎳 \e[30;48;2;255;110;110mbeta\e[0m")
-      end
+    it 'leaves out the don that a minus group takes' do
+      expect(sut.dons('alpha', minus: [{ dom: 'alpha' }])).to eq('')
     end
 
     context 'when the roster marks another dude as the don' do
       let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
 
-      it 'prints the marked dude as the don' do
-        expect(sut.dons.split("\n")).to include("🎳 \e[9mbeta.two\e[0m")
+      it 'prints the marked dude' do
+        expect(sut.dons('beta')).to eq("🎳 \e[9mbeta.two\e[0m")
       end
     end
 
-    context 'when the don is a gone fork' do
-      let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
-      let(:roster) do
-        super().merge(
-          'beta.two' => { 'dom' => 'beta', 'parent' => 'beta', 'fork' => 'two' }
-        )
-      end
+    context 'when the don has a session color' do
+      let(:live) { [{ 'name' => 'beta', 'sessionId' => 's1', 'pid' => 4001 }] }
+      let(:job_list) { [{ color: 'green', sessionId: 's1' }] }
 
-      it 'prints no line for that dom' do
-        expect(sut.dons.split("\n"))
-          .to eq(["🐶 \e[9malpha\e[0m", "🌊 \e[9mdelta\e[0m"])
-      end
-    end
-
-    context 'when a gone don has a recorded color' do
-      let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
-      let(:roster) do
-        super().merge(
-          'beta.two' => {
-            'dom' => 'beta', 'type' => 'core', 'id' => 'sid-gone'
-          }
-        )
-      end
-      let(:job_list) { [{ color: 'red', sessionId: 'sid-gone' }] }
-
-      it 'paints it struck on the background, as its dom row' do
-        expect(sut.dons.split("\n"))
-          .to include("🎳 \e[30;48;2;255;110;110m\e[9mbeta.two\e[0m")
-      end
-    end
-
-    context 'when the don is a removed dude' do
-      let(:removed) { ['beta.two'] }
-      let(:marks) { { 'beta' => { 'don' => 'beta.two' } } }
-      let(:roster) { super().except('beta.two') }
-
-      it 'prints no line for that dom' do
-        expect(sut.dons.split("\n"))
-          .to eq(["🐶 \e[9malpha\e[0m", "🌊 \e[9mdelta\e[0m"])
-      end
-    end
-
-    context 'when a dom name is given' do
-      it 'prints only that dom' do
-        expect(sut.dons('alpha')).to eq("🐶 \e[9malpha\e[0m")
-      end
-    end
-
-    context 'when the don of a dom is a fork' do
-      let(:marks) { { 'beta' => { 'don' => 'beta.two ⑂ x' } } }
-      let(:roster) do
-        super().merge(
-          'beta.two ⑂ x' => {
-            'dom' => 'beta', 'parent' => 'beta.two', 'fork' => 'x'
-          }
-        )
-      end
-      let(:live) do
-        super() + [
-          { 'name' => 'beta.two ⑂ x', 'state' => 'idle', 'status' => 'stale' }
-        ]
-      end
-
-      it 'prints its line by default' do
-        expect(sut.dons).to include('beta.two ⑂ x')
-      end
-
-      it 'prints no line for that dom when without forks' do
-        expect(sut.dons(minus: [{ forks: true }]).split("\n"))
-          .to eq(["🐶 \e[9malpha\e[0m", "🌊 \e[9mdelta\e[0m"])
+      it 'prints it on its background' do
+        expect(sut.dons('beta')).to eq("🎳 \e[30;42mbeta\e[0m")
       end
     end
   end

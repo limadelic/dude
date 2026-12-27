@@ -9,15 +9,17 @@ module Dude
       class Dons
         INDENT = '  '
 
-        def initialize(registry, parked, parentage)
+        def initialize(
+          registry, parked, parentage,
+          names = ->(dom) { Dom::DonName.new(dom, registry).call }
+        )
           @registry = registry
           @parked = parked
           @parentage = parentage
+          @names = names
         end
 
-        def don(dom)
-          Dom::DonName.new(dom['name'], @registry).call
-        end
+        def don(dom) = @names.call(dom['name'])
 
         def lines(doms, rows, colors, name, kept)
           doms.select { |dom| name.nil? || dom['name'] == name }

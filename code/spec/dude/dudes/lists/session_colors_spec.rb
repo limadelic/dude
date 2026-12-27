@@ -142,6 +142,24 @@ describe Dude::Dudes::Lists::SessionColors do
       end
     end
 
+    context 'when the dude is live with a color and a pid' do
+      let(:jobs) { [{ sessionId: 'sid-2', color: 'green' }] }
+      let(:live) { { 'sessionId' => 'sid-2', 'pid' => 4001 } }
+
+      it 'paints its name on the color of the session' do
+        expect(sut.roster_line(name, data, live)).to eq(painted('30;42'))
+      end
+    end
+
+    context 'when the dude is gone with a color' do
+      let(:jobs) { [{ sessionId: 'sid-1', color: 'green' }] }
+      let(:struck) { "  \e[30;42m\e[9mnag\e[0m" }
+
+      it 'strikes its name on top of the color' do
+        expect(sut.roster_line(name, data, nil)).to eq(struck)
+      end
+    end
+
     context 'when the dude is done with a color and no pid' do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
       let(:live) { { 'sessionId' => 'sid-1', 'state' => 'done' } }
