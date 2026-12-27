@@ -20,7 +20,7 @@ describe Dude::Transcript::Tally::CacheStore do
 
     context 'when the file is read' do
       before do
-        stub(files).read(path, encoding: Encoding::UTF_8) { '{"files":{}}' }
+        mock(files).read(path, encoding: Encoding::UTF_8) { '{"files":{}}' }
         mock(cache).from_h({ 'files' => {} })
       end
 
@@ -29,7 +29,7 @@ describe Dude::Transcript::Tally::CacheStore do
 
     context 'when the file is missing' do
       before do
-        stub(files).read(path, encoding: Encoding::UTF_8) do
+        mock(files).read(path, encoding: Encoding::UTF_8) do
           raise Errno::ENOENT
         end
         dont_allow(cache).from_h
@@ -40,7 +40,7 @@ describe Dude::Transcript::Tally::CacheStore do
 
     context 'when the JSON is invalid' do
       before do
-        stub(files).read(path, encoding: Encoding::UTF_8) { '{ nope' }
+        mock(files).read(path, encoding: Encoding::UTF_8) { '{ nope' }
         dont_allow(cache).from_h
       end
 
@@ -49,7 +49,7 @@ describe Dude::Transcript::Tally::CacheStore do
 
     context 'when the read raises' do
       before do
-        stub(files).read(path, encoding: Encoding::UTF_8) { raise IOError }
+        mock(files).read(path, encoding: Encoding::UTF_8) { raise IOError }
         dont_allow(cache).from_h
       end
 
