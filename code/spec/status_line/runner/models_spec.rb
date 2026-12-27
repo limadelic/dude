@@ -1,6 +1,6 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/status_line/runner'
-require_relative '../examples/shared'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/status_line/runner'
+require_relative '../../examples/shared'
 
 describe Dude::StatusLine::Runner, 'models' do
   include RR::DSL

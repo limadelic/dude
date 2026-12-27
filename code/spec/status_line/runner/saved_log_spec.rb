@@ -1,5 +1,5 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/status_line/runner'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/status_line/runner'
 
 describe Dude::StatusLine::Runner do
   include RR::DSL
