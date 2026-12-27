@@ -4,20 +4,24 @@ module Dude
   module Dudes
     module Sleep
       class Scratch
-        def initialize(job, home: Dir.home)
+        def initialize(job, home: Dir.home, files: File, dirs: Dir,
+          tools: FileUtils)
           @job = job
           @home = home
+          @files = files
+          @dirs = dirs
+          @tools = tools
         end
 
         def park
-          return unless File.directory?(tmp) && !Dir.empty?(tmp)
+          return unless @files.directory?(tmp) && !@dirs.empty?(tmp)
 
-          FileUtils.mkdir_p(File.dirname(parked))
-          File.rename(tmp, parked)
+          @tools.mkdir_p(@files.dirname(parked))
+          @files.rename(tmp, parked)
         end
 
         def restore(job)
-          return unless File.directory?(parked)
+          return unless @files.directory?(parked)
 
           move_back(job)
         rescue Errno::EACCES
@@ -27,49 +31,49 @@ module Dude
         private
 
         def move_back(job)
-          target = File.join(@home, '.claude', 'jobs', job, 'tmp')
-          return File.rename(parked, target) unless File.directory?(target)
+          target = @files.join(@home, '.claude', 'jobs', job, 'tmp')
+          return @files.rename(parked, target) unless @files.directory?(target)
 
           merge(target)
-          Dir.rmdir(parked) if Dir.empty?(parked)
+          @dirs.rmdir(parked) if @dirs.empty?(parked)
         end
 
         def merge(target)
           raise Errno::EACCES unless movable?(target)
 
-          Dir.children(parked).each do |name|
-            next if File.exist?(File.join(target, name))
+          @dirs.children(parked).each do |name|
+            next if @files.exist?(@files.join(target, name))
 
-            move(File.join(parked, name), File.join(target, name))
+            move(@files.join(parked, name), @files.join(target, name))
           end
         end
 
         def movable?(target)
-          [parked, target].all? { |dir| File.writable?(dir) }
+          [parked, target].all? { |dir| @files.writable?(dir) }
         end
 
         def move(from, to)
-          locked?(from) ? move_locked(from, to) : File.rename(from, to)
+          locked?(from) ? move_locked(from, to) : @files.rename(from, to)
         end
 
         def move_locked(from, to)
-          mode = File.stat(from).mode & 0o777
-          File.chmod(0o700, from)
-          File.rename(from, to)
+          mode = @files.stat(from).mode & 0o777
+          @files.chmod(0o700, from)
+          @files.rename(from, to)
         ensure
-          File.chmod(mode, File.exist?(to) ? to : from)
+          @files.chmod(mode, @files.exist?(to) ? to : from)
         end
 
         def locked?(path)
-          File.lstat(path).directory? && !File.writable?(path)
+          @files.lstat(path).directory? && !@files.writable?(path)
         end
 
         def tmp
-          File.join(@home, '.claude', 'jobs', @job, 'tmp')
+          @files.join(@home, '.claude', 'jobs', @job, 'tmp')
         end
 
         def parked
-          File.join(@home, '.claude', 'dude', 'off', @job)
+          @files.join(@home, '.claude', 'dude', 'off', @job)
         end
       end
     end
