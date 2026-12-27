@@ -679,7 +679,9 @@ describe Dude::Dudes::Lists::List do
     let(:lines) { sut.call.split("\n") }
 
     let(:one) { "  \e[38;2;0;0;0;#{backgrounds['green']}mrec.one\e[0m" }
-    let(:gone) { "  \e[38;2;0;0;0;#{backgrounds['purple']}m\e[2;9mrec.gone\e[0m" }
+    let(:gone) do
+      "  \e[38;2;0;0;0;#{backgrounds['purple']}m\e[2;9mrec.gone\e[0m"
+    end
     let(:fresh) { "  \e[38;2;0;0;0;#{backgrounds['cyan']}m\e[1mrec.new\e[0m" }
 
     it('paints a live row') { expect(lines).to include(one) }
