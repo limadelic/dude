@@ -40,7 +40,7 @@ module Dude
           paint(row['name'], row['sessionId'], '1')
         end
 
-        def roster_colored?(data, live)
+        def row_colored?(data, live)
           colored?(live ? live['sessionId'] : data['id'])
         end
 

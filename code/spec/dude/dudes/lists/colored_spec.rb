@@ -17,13 +17,13 @@ describe Dude::Dudes::Lists::Colored do
     stub(agents).rows('--all') { rows }
     stub(jobs).call { [] }
     stub(Dude::Dudes::Lists::SessionColors).new([]) { colors }
-    stub(colors).roster_colored? { false }
+    stub(colors).row_colored? { false }
     stub(colors).colored? { false }
   end
 
   describe '#names' do
     context 'when a rostered dude is colored' do
-      before { stub(colors).roster_colored? { true } }
+      before { stub(colors).row_colored? { true } }
 
       it 'lists the rostered dude' do
         expect(sut.names(registry)).to eq(['fig.finch'])
@@ -35,7 +35,7 @@ describe Dude::Dudes::Lists::Colored do
       let(:rows) { [row] }
 
       it 'reads the color of its live session' do
-        mock(colors).roster_colored?(roster['fig.finch'], row) { true }
+        mock(colors).row_colored?(roster['fig.finch'], row) { true }
         expect(sut.names(registry)).to eq(['fig.finch'])
       end
     end

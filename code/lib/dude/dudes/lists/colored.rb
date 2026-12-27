@@ -21,7 +21,7 @@ module Dude
 
         def rostered(registry, colors, rows)
           registry.roster.select do |name, data|
-            colors.roster_colored?(
+            colors.row_colored?(
               data, rows.find { |row|
                       row['name'] == name
                     }

@@ -126,13 +126,13 @@ describe Dude::Dudes::Lists::SessionColors do
     end
   end
 
-  describe '#roster_colored?' do
+  describe '#row_colored?' do
     let(:data) { { 'id' => 'sid-1' } }
     let(:live) { nil }
 
     context 'when the dude is not live' do
       it 'checks the id in the roster' do
-        expect(sut.roster_colored?(data, live)).to be true
+        expect(sut.row_colored?(data, live)).to be true
       end
     end
 
@@ -141,7 +141,7 @@ describe Dude::Dudes::Lists::SessionColors do
       let(:live) { { 'sessionId' => 'sid-1' } }
 
       it 'checks the live session' do
-        expect(sut.roster_colored?(data, live)).to be true
+        expect(sut.row_colored?(data, live)).to be true
       end
     end
   end
