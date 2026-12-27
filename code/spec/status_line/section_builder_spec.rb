@@ -60,13 +60,13 @@ describe Dude::StatusLine::SectionBuilder do
     { account: account, sun: sun, week: week, list: list, spend: spend }
   end
   let(:builder) do
-    described_class.new(session, 41, 41, **deps)
+    described_class.new(session, 41, 41, {}, **deps)
   end
 
   describe 'named pieces' do
     let(:piece) { builder.build(['context']) }
     let(:context_out) do
-      described_class.new(session, 10, 60, **deps).build(['context'])
+      described_class.new(session, 10, 60, {}, **deps).build(['context'])
     end
     let(:context_bar) { ["\e[32m🧠 █░░░░░░░░\e[0m"] }
     let(:tomato) { Object.new.tap { |p| stub(p).to_s { '🍅' } } }
@@ -288,7 +288,7 @@ describe Dude::StatusLine::SectionBuilder do
     let(:seven_bar) { "\e[32m🌛 █░░░░░░░░\e[0m" }
     let(:usage_pieces) { [five_bar, '🧙', seven_bar] }
     let(:without) { deps }
-    let(:built) { described_class.new(session, 41, 41, **without) }
+    let(:built) { described_class.new(session, 41, 41, {}, **without) }
     let(:usage) { built.build(['usage']) }
     let(:sun_class) { Dude::StatusLine::Bands::SunBand }
     let(:week_class) { Dude::StatusLine::Bands::WeekBand }
