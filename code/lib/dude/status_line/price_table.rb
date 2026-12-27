@@ -11,7 +11,7 @@ module Dude
       def cost(model, usage)
         family = extract_model_family(model)
         rates = @rates[family] || handle_unknown_model(model)
-        calculate_cost(rates, usage)
+        total_cost(rates, usage)
       end
 
       private
@@ -32,25 +32,25 @@ module Dude
         @rates['opus']
       end
 
-      def calculate_cost(rates, usage)
-        input = cost_for_tokens(usage, 'input_tokens', rates['input'])
-        output = cost_for_tokens(usage, 'output_tokens', rates['output'])
-        cache_create = cache_creation_cost(usage, rates)
-        cache_read = cache_read_cost(usage, rates)
+      def total_cost(rates, usage)
+        input = token_cost(usage, 'input_tokens', rates['input'])
+        output = token_cost(usage, 'output_tokens', rates['output'])
+        cache_create = write_cost(usage, rates)
+        cache_read = read_cost(usage, rates)
         input + output + cache_create + cache_read
       end
 
-      def cost_for_tokens(usage, token_key, rate)
+      def token_cost(usage, token_key, rate)
         (usage.fetch(token_key, 0) / 1_000_000.0) * rate
       end
 
-      def cache_creation_cost(usage, rates)
+      def write_cost(usage, rates)
         token_key = 'cache_creation_input_tokens'
-        cost_for_tokens(usage, token_key, rates['cache_creation'])
+        token_cost(usage, token_key, rates['cache_creation'])
       end
 
-      def cache_read_cost(usage, rates)
-        cost_for_tokens(usage, 'cache_read_input_tokens', rates['cache_read'])
+      def read_cost(usage, rates)
+        token_cost(usage, 'cache_read_input_tokens', rates['cache_read'])
       end
     end
   end
