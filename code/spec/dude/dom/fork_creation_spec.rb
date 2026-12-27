@@ -32,16 +32,13 @@ describe Dude::Dom::ForkCreation do
         stub(roster).add
       end
 
-      describe 'the link' do
-        before { mock(folder).link([['fig', 'fig ⑂ feat']]) }
+      describe 'the link and the row' do
+        before do
+          mock(folder).link([['fig', 'fig ⑂ feat']]).ordered
+          mock(roster).add('doms', 'fig ⑂ feat', row).ordered
+        end
 
-        it('is only the fork name to the parent') { sut.call }
-      end
-
-      describe 'the row' do
-        before { mock(roster).add('doms', 'fig ⑂ feat', row) }
-
-        it('has the label, the parent path and the parent') { sut.call }
+        it('links to the parent, then adds the row') { sut.call }
       end
 
       it 'prints the made fork with no icon' do

@@ -31,8 +31,20 @@ describe Dude::Dom::Folder do
   context 'with the real folders' do
     let(:sut) { described_class.new }
 
-    before { stub(Dir).pwd { '/fixture/zulu' } }
+    describe '#path' do
+      before { stub(Dir).pwd { '/fixture/zulu' } }
 
-    it('is where you are') { expect(sut.path).to eq('/fixture/zulu') }
+      it('is where you are') { expect(sut.path).to eq('/fixture/zulu') }
+    end
+
+    describe '#link' do
+      before do
+        stub(Dir).home { '/h' }
+        stub(FileUtils).mkdir_p
+        mock(File).symlink('fig', '/h/dom/fig')
+      end
+
+      it('makes the link on the disk') { sut.link([%w[fig fig]]) }
+    end
   end
 end
