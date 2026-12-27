@@ -225,6 +225,15 @@ describe Dude::Dudes::Lists::SessionColors do
       end
     end
 
+    context 'when the dude is off with a color' do
+      let(:jobs) { [{ sessionId: 'sid-1', color: 'green' }] }
+      let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
+      let(:green) { "  \e[30;42mnag\e[0m" }
+      let(:line) { sut.roster_line(name, data, nil) }
+
+      it('paints its off name on the color') { expect(line).to eq(green) }
+    end
+
     context 'when the dude is off and removed' do
       let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
       let(:data) { { 'id' => 'sid-1', 'removed' => true } }
@@ -233,5 +242,22 @@ describe Dude::Dudes::Lists::SessionColors do
         expect(sut.roster_line(name, data, nil)).to eq("  \e[9mnag\e[0m")
       end
     end
+  end
+
+  describe '#roster_line with the default parked' do
+    include RR::DSL
+
+    let(:sut) { described_class.new(jobs) }
+    let(:parked) { Object.new }
+    let(:data) { { 'id' => 'sid-1' } }
+    let(:line) { sut.roster_line(name, data, nil) }
+    let(:red) { painted('30;48;2;255;110;110') }
+
+    before do
+      mock(Dude::Dudes::Sleep::Parked).new { parked }
+      stub(parked).read { { 'nag' => { 'id' => 'sid-1' } } }
+    end
+
+    it('paints the off name on the job color') { expect(line).to eq(red) }
   end
 end
