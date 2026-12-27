@@ -5,6 +5,7 @@ module Dude
     class NagRemove
       Error = Class.new(StandardError)
       ATTACH = 'nags: %d waits on a prompt, attach to answer'
+      FINISHED = { 'state' => 'done', 'tempo' => 'idle', 'detail' => '' }.freeze
 
       def initialize(rows) = @rows = rows
 
@@ -24,15 +25,7 @@ module Dude
 
       def clear(path)
         state = JSON.parse(File.read(path))
-        File.write(
-          path,
-          JSON.pretty_generate(
-            state.merge(
-              'state' => 'done', 'tempo' => 'idle',
-              'detail' => ''
-            )
-          )
-        )
+        File.write(path, JSON.pretty_generate(state.merge(FINISHED)))
       end
     end
   end
