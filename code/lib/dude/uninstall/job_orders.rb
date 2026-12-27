@@ -30,7 +30,7 @@ module Dude
 
       def move(job)
         order = File.join(job, 'order')
-        return unless File.exist?(order)
+        return unless File.file?(order)
 
         rel = "jobs/#{File.basename(job)}/order"
         return "#{rel} (#{GitCheck::REASON})" if @git.tracked?(order)
