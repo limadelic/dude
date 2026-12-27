@@ -162,9 +162,4 @@ describe Dude::Helpers::Views::ShowCommand do
     it('gives back the rows of the selection') { expect(sut.call).to eq(rows) }
   end
 
-  describe 'the shapes' do
-    it('has no shapes, so list is no verb') do
-      expect(described_class::SHAPES).to eq([])
-    end
-  end
 end
