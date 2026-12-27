@@ -9,8 +9,18 @@ describe Dude::Uninstall::DomLinks do
   let(:folder) { '/roster/folder' }
   let(:made) { { 'ann' => { 'label' => '~/dom/ann  🐶', 'path' => '/code' } } }
   let(:gone) { { 'ann' => { 'home' => '/h/ann', 'dom' => 'ann' } } }
+  let(:fork) { 'ann⑂fast' }
+  let(:fork_row) do
+    { 'label' => "~/dom/#{fork}", 'path' => '/code', 'parent' => 'ann' }
+  end
 
-  before { stub(disk).real(anything) { nil } }
+  before do
+    %w[
+      / /h /h/ann /h/bob /elsewhere /code /nowhere /nowhere-else /roster
+      /roster/ann /roster/dom /roster/dom/ann /roster/dom/alias/ann
+      /roster/folder /roster/folder/ann
+    ].each { stub(disk).real(_1) { nil } }
+  end
 
   def at(name) = File.join(dom, name)
 
@@ -22,6 +32,10 @@ describe Dude::Uninstall::DomLinks do
     stub(disk).dir?(dom) { true }
     stub(disk).readable?(dom) { true }
     stub(disk).children(dom) { names }
+  end
+
+  def stub_moves(*names, ok: true)
+    names.each { stub(disk).move(at(_1), File.join(folder, 'dom', _1)) { ok } }
   end
 
   def entry(name, target)
@@ -50,10 +64,9 @@ describe Dude::Uninstall::DomLinks do
     before { made_links }
 
     let(:plan) { sut.plan }
-
-    it('leaves the dom name') { expect(plan.leaving).to eq ['ann'] }
     let(:moves) { [['ann', 'ann'], ['ann  🐶', 'ann']] }
 
+    it('leaves the dom name') { expect(plan.leaving).to eq ['ann'] }
     it('moves both links') { expect(plan.moves).to eq moves }
     it('names nothing') { expect(plan.notes).to eq [] }
   end
@@ -70,15 +83,12 @@ describe Dude::Uninstall::DomLinks do
     let(:result) { sut.move(sut.plan) }
 
     it('returns no failures') { expect(result).to eq [[], []] }
-    it('moves the first link') { sut.move(sut.plan) }
-    it('moves the second link') { sut.move(sut.plan) }
-    it('removes the empty dom folder') { sut.move(sut.plan) }
   end
 
   context 'when a user file is in the dom' do
     before do
       made_links
-      stub(disk).move { true }
+      stub_moves('ann', 'ann  🐶')
       stub(disk).empty?(dom) { false }
       dont_allow(disk).rmdir
     end
@@ -144,10 +154,9 @@ describe Dude::Uninstall::DomLinks do
     end
 
     let(:plan) { sut({ 'ann' => { 'label' => '~/dom/ann  🐶' } }).plan }
-
-    it('leaves the row') { expect(plan.leaving).to eq ['ann'] }
     let(:moves) { [['ann  🐶', 'ann']] }
 
+    it('leaves the row') { expect(plan.leaving).to eq ['ann'] }
     it('moves the label link') { expect(plan.moves).to eq moves }
     it('names nothing') { expect(plan.notes).to eq [] }
   end
@@ -264,22 +273,20 @@ describe Dude::Uninstall::DomLinks do
 
     before do
       made_links
-      stub(disk).move { false }
-      stub(disk).empty?(dom) { false }
+      stub_moves('ann', 'ann  🐶', ok: false)
+      stub(disk).empty?(dom) { true }
+      dont_allow(disk).rmdir
     end
 
     let(:result) { sut.move(sut.plan) }
 
     it('names each link') { expect(result.first).to eq notes }
     it('keeps the dom row') { expect(result.last).to eq %w[ann ann] }
+    it('keeps the empty dom folder') { sut.move(sut.plan) }
   end
 
   context 'with a fork of a dom' do
-    let(:fork) { 'ann⑂fast' }
-    let(:doms) do
-      row = { 'label' => "~/dom/#{fork}", 'path' => '/code', 'parent' => 'ann' }
-      made.merge(fork => row)
-    end
+    let(:doms) { made.merge(fork => fork_row) }
 
     before do
       folder_has('ann', 'ann  🐶', fork)
@@ -289,13 +296,11 @@ describe Dude::Uninstall::DomLinks do
     end
 
     let(:plan) { sut(doms).plan }
-
     let(:leaving) { ['ann', fork] }
+    let(:parent_moves) { [['ann', 'ann'], ['ann  🐶', 'ann']] }
 
     it('leaves the parent and the fork') { expect(plan.leaving).to eq leaving }
-    let(:parents) { [['ann', 'ann'], ['ann  🐶', 'ann']] }
-
-    it('moves the parent links') { expect(plan.moves.first(2)).to eq parents }
+    it('moves the parents') { expect(plan.moves.first(2)).to eq parent_moves }
     it('moves the fork link') { expect(plan.moves.last).to eq [fork, fork] }
     it('names nothing') { expect(plan.notes).to eq [] }
 
@@ -313,30 +318,27 @@ describe Dude::Uninstall::DomLinks do
 
       def kept(name) = "#{at(name)} (its dudes stay)"
 
-      it('keeps the parent link') { expect(plan.notes).to include kept('ann') }
-      it('keeps the fork link') { expect(plan.notes).to include kept(fork) }
+      it('keeps the links of the parent and the fork') do
+        expect(plan.notes).to eq [kept('ann'), kept('ann  🐶'), kept(fork)]
+      end
+
       it('moves nothing') { expect(plan.moves).to eq [] }
     end
 
     context 'when the fork moves' do
       before do
-        stub(disk).move { true }
+        stub_moves('ann', 'ann  🐶')
         stub(disk).empty?(dom) { true }
         mock(disk).move(at(fork), File.join(folder, 'dom', fork)) { true }
         mock(disk).rmdir(dom)
       end
 
-      it('moves the fork link') { sut(doms).move(sut(doms).plan) }
-      it('removes the dom folder') { sut(doms).move(sut(doms).plan) }
+      it('moves the fork, then the dom') { sut(doms).move(sut(doms).plan) }
     end
   end
 
   context 'with a fork whose parent row is gone' do
-    let(:fork) { 'ann⑂fast' }
-    let(:doms) do
-      row = { 'label' => "~/dom/#{fork}", 'path' => '/code', 'parent' => 'ann' }
-      { fork => row }
-    end
+    let(:doms) { { fork => fork_row } }
     let(:plan) { sut(doms).plan }
     let(:notes) { ["#{at('ann')} (points to a gone dude home)"] }
 
@@ -368,7 +370,7 @@ describe Dude::Uninstall::DomLinks do
     let(:went) { ["#{at('bob')} (points to a gone dude home)"] }
     let(:stays) { ["#{at('bob')} (its dude stays)"] }
 
-    def swept(dom) = dom.plan.tap { dom.move(_1) }.notes
+    def swept(run) = run.plan.tap { run.move(_1) }.notes
 
     before do
       folder_has('bob')
@@ -381,7 +383,7 @@ describe Dude::Uninstall::DomLinks do
     context 'when its dude went' do
       before { entry('bob', '/h/ann') }
 
-      it('names it and keeps it') { expect(notes).to eq(went) }
+      it('names it as gone') { expect(notes).to eq(went) }
     end
 
     context 'when a gone row has no home' do
@@ -397,7 +399,7 @@ describe Dude::Uninstall::DomLinks do
 
       before { entry('bob', '/h/bob') }
 
-      it('names it and keeps it') { expect(notes).to eq(stays) }
+      it('names it as staying') { expect(notes).to eq(stays) }
 
       context 'when a gone row has the same home' do
         let(:gone) { { 'ann' => { 'home' => '/h/bob' } } }
@@ -412,7 +414,7 @@ describe Dude::Uninstall::DomLinks do
       context 'with a relative link' do
         before { entry('bob', '../ann') }
 
-        it('names it and keeps it') { expect(notes).to eq(went) }
+        it('names a relative link as gone') { expect(notes).to eq(went) }
       end
 
       context 'with a link through another link' do
@@ -422,7 +424,7 @@ describe Dude::Uninstall::DomLinks do
           stub(disk).real(at('alias')) { '/roster' }
         end
 
-        it('names it and keeps it') { expect(notes).to eq(went) }
+        it('names a link through a link as gone') { expect(notes).to eq(went) }
       end
     end
 
@@ -431,16 +433,15 @@ describe Dude::Uninstall::DomLinks do
 
       before do
         stub(disk).real('/roster/alias') { '/roster' }
-        stub(disk).real('/roster') { '/roster' }
         entry('bob', '/roster')
       end
 
-      it('names it by its real path') { expect(notes).to eq(went) }
+      it('names the real path as gone') { expect(notes).to eq(went) }
 
       context 'when its dude stays' do
         let(:rows) { { 'bob' => { 'home' => '/roster/alias' } } }
 
-        it('names it by its real path') { expect(notes).to eq(stays) }
+        it('names the real path as staying') { expect(notes).to eq(stays) }
       end
     end
   end
@@ -456,6 +457,18 @@ describe Dude::Uninstall::DomLinks do
 
     it('names nothing') { expect(sut.plan.notes).to eq [] }
     it('keeps the link') { sut.move(sut.plan) }
+  end
+
+  context 'with a plain file in the dom' do
+    before do
+      folder_has('mine')
+      plain('mine')
+      absent('ann')
+      absent('ann  🐶')
+      dont_allow(disk).readlink
+    end
+
+    it('names nothing') { expect(sut.plan.notes).to eq [] }
   end
 
   context 'with a relative link in the dom' do
@@ -513,10 +526,10 @@ describe Dude::Uninstall::DomLinks do
   end
 
   context 'with no disk given' do
-    let(:bare) { described_class.new(dom, folder, {}, {}, []) }
+    let(:without_disk) { described_class.new(dom, folder, {}, {}, []) }
 
     before { mock(Dude::Uninstall::DomDisk).new { disk } }
 
-    it('builds the disk from DomDisk') { bare }
+    it('builds the disk from DomDisk') { without_disk }
   end
 end
