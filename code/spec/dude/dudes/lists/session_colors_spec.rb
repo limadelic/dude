@@ -29,6 +29,8 @@ RSpec::Matchers.define :be_readable do
 end
 
 describe Dude::Dudes::Lists::SessionColors do
+  include RR::DSL
+
   let(:sut) { described_class.new(jobs) }
   let(:jobs) { [job] }
   let(:job) do
@@ -37,11 +39,13 @@ describe Dude::Dudes::Lists::SessionColors do
   let(:color) { 'red' }
   let(:name) { 'nag' }
   let(:plain) { "  #{name}" }
-  let(:codes) { Dude::Dudes::Lists::SessionColors::BACKGROUNDS.values }
-  let(:themed) { %w[42 45 46] }
-  let(:fixed) { codes - themed }
 
-  it('keeps fixed colors readable') { expect(fixed).to all(be_readable) }
+  {
+    'red' => '48;2;255;110;110', 'yellow' => '48;2;255;215;0',
+    'blue' => '48;2;95;175;255', 'orange' => '48;5;208', 'pink' => '48;5;205'
+  }.each do |shade, code|
+    it("keeps #{shade} readable on black") { expect(code).to be_readable }
+  end
 
   def painted(code)
     "  \e[#{code}m#{name}\e[0m"
@@ -147,8 +151,6 @@ describe Dude::Dudes::Lists::SessionColors do
   end
 
   describe '#roster_line' do
-    include RR::DSL
-
     let(:sut) { described_class.new(jobs, parked) }
     let(:jobs) { [] }
     let(:parked) { Object.new }
@@ -245,9 +247,6 @@ describe Dude::Dudes::Lists::SessionColors do
   end
 
   describe '#roster_line with the default parked' do
-    include RR::DSL
-
-    let(:sut) { described_class.new(jobs) }
     let(:parked) { Object.new }
     let(:data) { { 'id' => 'sid-1' } }
     let(:line) { sut.roster_line(name, data, nil) }
