@@ -15,9 +15,16 @@ describe Dude::Launch::Boot do
     before do
       mock(encoding).default_external = Encoding::UTF_8
       mock(cli).start(['walter'])
+      stub(shell).exit
     end
 
     it('sets the default external encoding to UTF-8') { boot }
+
+    context 'when no exit is wanted' do
+      before { dont_allow(shell).exit }
+
+      it('does not exit with a status') { boot }
+    end
   end
 
   context 'when the argv is not UTF-8' do

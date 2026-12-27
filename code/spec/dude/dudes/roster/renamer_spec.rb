@@ -150,4 +150,13 @@ describe Dude::Dudes::Roster::Renamer do
 
     it('changes nothing') { expect(JSON.generate(data)).to eq(old) }
   end
+
+  context 'when the rename goes there and back' do
+    let(:back) { { 'wren' => 'otter', 'wren ⑂ dew' => 'otter ⑂ dew' } }
+    let(:back_homes) { { '/homes/new' => '/homes/old' } }
+
+    before { described_class.new(back, back_homes).call(data) }
+
+    it('gives the roster as it was') { expect(JSON.generate(data)).to eq(old) }
+  end
 end
