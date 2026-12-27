@@ -159,6 +159,28 @@ describe Dude::Dudes::Sleep::Scratch do
       it('gives the locked folder its mode back') { expect(result).to be_nil }
     end
 
+    context 'when an entry is a locked folder and the move lands' do
+      let(:answers) { [false, true] }
+
+      before do
+        both_exist
+        stub(dirs).children(parked) { %w[vault] }
+        stub(files).join(parked, 'vault') { vault }
+        stub(files).join(target, 'vault') { vault_to }
+        stub(files).exist?(vault_to) { answers.shift }
+        entry(vault, directory: true)
+        stub(files).writable?(vault) { false }
+        stub(files).stat(vault) { stat }
+        stub(stat).mode { 0o40555 }
+        mock(files).chmod(0o700, vault).ordered
+        mock(files).rename(vault, vault_to).ordered
+        mock(files).chmod(0o555, vault_to).ordered
+        stub(dirs).empty?(parked) { false }
+      end
+
+      it('gives the moved folder its mode back') { expect(result).to be_nil }
+    end
+
     context 'when an entry is a link to nothing' do
       before do
         both_exist
