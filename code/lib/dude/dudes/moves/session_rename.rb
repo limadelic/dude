@@ -58,16 +58,22 @@ module Dude
         end
 
         def records(flags)
-          list = [
+          list = name_records + [agent_record(flags)]
+          list.compact.map { |record| line(record) }.join
+        end
+
+        def name_records
+          [
             { 'type' => 'custom-title', 'customTitle' => @new },
             { 'type' => 'agent-name', 'agentName' => @new }
           ]
+        end
+
+        def agent_record(flags)
           agent = new_agent(flags)
-          list << {
-            'type' => 'agent-setting',
-            'agentSetting' => agent
-          } if agent
-          list.map { |record| line(record) }.join
+          return unless agent
+
+          { 'type' => 'agent-setting', 'agentSetting' => agent }
         end
 
         def line(fields)
