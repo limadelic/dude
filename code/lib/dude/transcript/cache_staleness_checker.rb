@@ -19,7 +19,8 @@ module Dude
       private
 
       def changed?
-        cache_data = JSON.parse(@files.read(@cache_path))
+        text = @files.read(@cache_path, encoding: Encoding::UTF_8)
+        cache_data = JSON.parse(text)
         cache_data['files'].any? do |file_path, (mtime, offset)|
           file_changed?(file_path, mtime, offset)
         end

@@ -14,7 +14,7 @@ describe Dude::Transcript::CacheStalenessChecker do
   let(:cache) { JSON.generate(files: tracked, windows: {}) }
 
   before do
-    stub(files).read(cache_path) { cache }
+    stub(files).read(cache_path, encoding: Encoding::UTF_8) { cache }
   end
 
   describe '#stale?' do
@@ -101,5 +101,15 @@ describe Dude::Transcript::CacheStalenessChecker do
 
       it('is stale when a file cannot be read') { expect(sut).to be_stale }
     end
+  end
+
+  describe 'the default files' do
+    let(:sut) { described_class.new(cache_path) }
+
+    before do
+      mock(File).read(cache_path, encoding: Encoding::UTF_8) { cache }
+    end
+
+    it('reads the real files by itself') { expect(sut).not_to be_stale }
   end
 end
