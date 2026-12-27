@@ -167,6 +167,31 @@ describe Dude::Dudes::Parentage do
     it 'gives the parent of a fork with a dotted name' do
       expect(sut.origin('cedar.kin')).to eq('cedar')
     end
+
+    context 'with a dom clone whose core is not an idol' do
+      let(:clone) { 'pine.cedar' }
+      let(:roster) do
+        {
+          'pine.cedar' => { 'dom' => 'pine', 'type' => 'idol' },
+          'cedar' => { 'dom' => 'pine', 'type' => 'core' }
+        }
+      end
+
+      it('keeps the clone name') { expect(sut.origin(clone)).to eq(clone) }
+    end
+
+    context 'with a dom clone whose name has two dots' do
+      let(:clone) { 'pine.cedar.x' }
+      let(:idol) { 'cedar.x' }
+      let(:roster) do
+        {
+          'pine.cedar.x' => { 'dom' => 'pine', 'type' => 'idol' },
+          'cedar.x' => { 'dom' => 'pine', 'type' => 'idol' }
+        }
+      end
+
+      it('gives the idol') { expect(sut.origin(clone)).to eq(idol) }
+    end
   end
 
   describe '#kind' do
