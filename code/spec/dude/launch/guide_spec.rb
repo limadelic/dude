@@ -33,6 +33,8 @@ describe Dude::Launch::Guide do
 
     before { stub(program).find { nil } }
 
+    it('ends with 1') { run.to raise_error(having_attributes(status: 1)) }
+
     it('says what to install') do
       run.to raise_error(Dude::Refusal, missing)
     end
