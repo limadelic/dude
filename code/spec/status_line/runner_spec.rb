@@ -108,6 +108,7 @@ describe Dude::StatusLine::Runner do
     let(:sut) { described_class.new(input.to_json) }
 
     context 'without rate_limits key (Enterprise)' do
+      let(:output) { capture_output { sut.run } }
       let(:input) do
         {
           'context_window' => { 'used_percentage' => 10 },
@@ -126,6 +127,8 @@ describe Dude::StatusLine::Runner do
         expect(output).to include('🧠')
         expect(output).to include('🎭')
       end
+
+      it('shows no sun or moon') { expect(output).not_to match(/🌞|🌛/) }
     end
   end
 

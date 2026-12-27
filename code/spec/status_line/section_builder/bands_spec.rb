@@ -53,6 +53,14 @@ describe Dude::StatusLine::SectionBuilder, 'bands' do
     it('paints the moon') { expect(usage[1]).to include("\e[41m🌛") }
   end
 
+  context 'without a five hour window' do
+    let(:limits) { { 'seven_day' => use } }
+
+    before { dont_allow(sun).new(session) }
+
+    it('makes no sun band') { expect(usage[0]).to start_with("\e[32m🌞") }
+  end
+
   context 'without parts' do
     let(:sut) { described_class.new(session, nil, 0, 0) }
     let(:colors) { %i[red yellow] }
