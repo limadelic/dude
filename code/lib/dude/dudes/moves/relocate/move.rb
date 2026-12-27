@@ -31,7 +31,7 @@ module Dude
 
           def row = @registry.roster[@name]
 
-          def old = row&.dig('home')
+          def old = row['home']
 
           def new = Homes.make(@dom_path, @name)
 

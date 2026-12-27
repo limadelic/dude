@@ -74,6 +74,33 @@ describe Dude::Dudes::Moves::Relocate::Move do
     it('renames each session of the group without its lines') { move.call }
   end
 
+  context 'a home that shares the text of the dom path' do
+    let(:old) { '/plumtree/.claude/silos/otter' }
+
+    before { mock(merge_class).new(old, new) { merge } }
+    before { mock(merge).call }
+
+    it('moves a home that only shares the text of the dom') { move.call }
+  end
+
+  context 'a roster dude outside the group with another home' do
+    let(:rows) do
+      super().merge('fig' => { 'id' => 'three', 'home' => '/fig/silos' })
+    end
+
+    before do
+      mock(merge_class).new(old, new) { merge }
+      mock(merge).call
+      mock(parked).rename(names, homes, {})
+      mock(roster).rehome('silos', group, new)
+      rename_call('one', 'otter')
+      rename_call('two', 'otter ⑂ dew')
+      mock(renamer).call.twice
+    end
+
+    it('moves the group and leaves a dude on another home') { move.call }
+  end
+
   context 'a fork row with no id' do
     let(:rows) do
       super().merge('otter ⑂ fog' => { 'home' => old, 'parent' => 'otter' })
