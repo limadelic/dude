@@ -59,7 +59,9 @@ describe Dude::Dudes::Moves::Relocate::Rename do
   end
 
   def decode(path, opts)
-    disk.fetch(path).dup.force_encoding(opts.fetch(:encoding, locale))
+    disk.fetch(path) { raise Errno::ENOENT, path }.dup.force_encoding(
+      opts.fetch(:encoding, locale)
+    )
   end
 
   describe 'homes' do
@@ -248,8 +250,20 @@ describe Dude::Dudes::Moves::Relocate::Rename do
     context 'with a C locale' do
       let(:locale) { Encoding::BINARY }
 
+      before { mock(files).read(locals_path, encoding: 'UTF-8') { locals } }
+
       it('reads Locals as UTF-8') { expect(locals_out).to eq(locals_want) }
     end
+  end
+
+  describe 'call before the folder moves' do
+    before do
+      mock(mover).mv(home, target) do
+        expect(disk[locals_path]).to eq(locals_want)
+      end
+    end
+
+    it('renames the Locals first') { written }
   end
 
   describe 'call without a folder move' do
