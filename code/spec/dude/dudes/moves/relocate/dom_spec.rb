@@ -185,6 +185,6 @@ describe Dude::Dudes::Moves::Relocate::Dom do
       mock(File).binwrite(path, out)
     end
 
-    it('writes the file of the dude on the disk') { described_class.move(dude, 'plum') }
+    it('writes the file') { described_class.move(dude, 'plum') }
   end
 end
