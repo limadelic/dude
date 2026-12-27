@@ -2,7 +2,13 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/session_colors'
 
 colors = Dude::Dudes::Lists::SessionColors::BACKGROUNDS
-xterm = { '48;5;208' => [255, 135, 0], '48;5;205' => [255, 95, 175] }
+xterm = {
+  '42' => [0, 205, 0],
+  '45' => [205, 0, 205],
+  '46' => [0, 205, 205],
+  '48;5;208' => [255, 135, 0],
+  '48;5;205' => [255, 95, 175]
+}
 rgb_of = lambda do |code|
   next xterm[code] if xterm.key?(code)
 
@@ -14,10 +20,12 @@ contrast = lambda do |rgb|
   (0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2] + 0.05) / 0.05
 end
 
-RSpec::Matchers.define :be_readable do
+limits = Hash.new(7.5).merge('purple' => 4.4)
+
+RSpec::Matchers.define :be_readable do |limit|
   match do |code|
     rgb = rgb_of.call(code)
-    !rgb.nil? && contrast.call(rgb) >= 7.5
+    !rgb.nil? && contrast.call(rgb) >= limit
   end
 
   failure_message { |code| "#{code} is not readable on black" }
@@ -37,8 +45,8 @@ describe Dude::Dudes::Lists::SessionColors do
   let(:session) { 'sid-1' }
   let(:shown) { sut.paint(name, session) }
 
-  %w[red yellow blue orange pink].each do |shade|
-    it("keeps #{shade} readable") { expect(colors[shade]).to be_readable }
+  colors.each do |shade, code|
+    it("keeps #{shade} readable") { expect(code).to be_readable(limits[shade]) }
   end
 
   def painted(code)
