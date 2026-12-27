@@ -1,11 +1,11 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/lists/dons'
-require_relative '../../../../lib/dude/dudes/lists/keep'
 require_relative '../../../../lib/dude/dudes/lists/predicates'
 
 describe Dude::Dudes::Lists::Predicates do
-  let(:parentage) { Dude::Dudes::Parentage.new(roster) }
-  let(:dons) { Dude::Dudes::Lists::Dons.new(Object.new, Dude::Dudes::Sleep::Parked.new, parentage) }
+  include RR::DSL
+
+  let(:parentage) { Object.new }
+  let(:dons) { Object.new }
   let(:sut) { described_class.new(roster, dons, parentage) }
   let(:roster) do
     {
@@ -20,15 +20,6 @@ describe Dude::Dudes::Lists::Predicates do
       }
     }
   end
-  let(:type) { nil }
-  let(:forks) { false }
-  let(:dom) { nil }
-  let(:dudes) { [] }
-  let(:globs) { [] }
-  let(:fork_globs) { [] }
-  let(:sets) { [] }
-  let(:named) { nil }
-  let(:groups) { [] }
   let(:fig_roster) do
     {
       'otter ⑂ feat' => {
@@ -46,277 +37,277 @@ describe Dude::Dudes::Lists::Predicates do
       }
     }
   end
-  let(:kept) do
-    Dude::Dudes::Lists::Keep.new(
-      sut.call(
-        type: type, forks: forks, dom: dom, dudes: dudes, globs: globs,
-        fork_globs: fork_globs, sets: sets, named: named, groups: groups
-      )
+  let(:live) { 'pine.kent ⑂ live' }
+  let(:sprout) { 'oak ⑂ sprout' }
+  let(:crow) { 'crow ⑂ feat' }
+  let(:fig_feat) { 'fig ⑂ feat' }
+  let(:reed) { 'reed ⑂ feat' }
+  let(:bolt) { 'fig ⑂ bolt' }
+  let(:figs) { 'figs ⑂ feat' }
+  let(:dash) { ['pine.dash', 'pine'] }
+  let(:kent) { ['pine.kent', 'pine'] }
+  let(:oak) { ['oak', 'oak'] }
+  let(:oak_dash) { ['oak.dash', 'oak'] }
+  let(:type) { nil }
+  let(:forks) { false }
+  let(:dom) { nil }
+  let(:dudes) { [] }
+  let(:globs) { [] }
+  let(:fork_globs) { [] }
+  let(:sets) { [] }
+  let(:named) { nil }
+  let(:groups) { [] }
+  let(:preds) do
+    sut.call(
+      type: type, forks: forks, dom: dom, dudes: dudes, globs: globs,
+      fork_globs: fork_globs, sets: sets, named: named, groups: groups
     )
   end
 
-  describe '#call' do
-    context 'with a type' do
-      let(:type) { 'idol' }
+  def kept?(name, owner)
+    preds.all? { |predicate| predicate.call(name, owner) }
+  end
 
-      it 'keeps a row of the type' do
-        expect(kept.call('pine.kent', 'pine')).to be true
-      end
+  context 'with no filter' do
+    let(:preds) { sut.call }
 
-      it 'leaves out a row of another type' do
-        expect(kept.call('oak', 'oak')).to be false
-      end
+    it('keeps any row') { expect(kept?('oak', 'oak')).to be true }
+  end
+
+  context 'with a type' do
+    let(:type) { 'idol' }
+
+    before do
+      stub(parentage).kind('pine.kent') { 'idol' }
+      stub(parentage).kind('oak') { 'core' }
     end
 
-    context 'with forks' do
-      let(:forks) { true }
+    it('keeps the type') { expect(kept?('pine.kent', 'pine')).to be true }
+    it('leaves out another type') { expect(kept?('oak', 'oak')).to be false }
+  end
 
-      it 'keeps a fork' do
-        expect(kept.call('oak ⑂ sprout', 'oak')).to be true
-      end
+  context 'with forks' do
+    let(:forks) { true }
 
-      it 'leaves out a dude that is not a fork' do
-        expect(kept.call('oak', 'oak')).to be false
-      end
+    before do
+      stub(parentage).fork?(sprout) { true }
+      stub(parentage).fork?('oak') { false }
     end
 
-    context 'with a dude or fork name' do
-      let(:dudes) { ['oak ⑂ sprout'] }
+    it('keeps a fork') { expect(kept?(sprout, 'oak')).to be true }
+    it('leaves out a dude') { expect(kept?('oak', 'oak')).to be false }
+  end
 
-      it 'keeps the row with that name' do
-        expect(kept.call('oak ⑂ sprout', 'oak')).to be true
-      end
+  context 'with a dude or fork name' do
+    let(:dudes) { [sprout] }
 
-      it 'leaves out a row with another name' do
-        expect(kept.call('pine.dash', 'pine')).to be false
-      end
+    it('keeps the named row') { expect(kept?(sprout, 'oak')).to be true }
+    it('leaves out a row of another name') { expect(kept?(*dash)).to be false }
+  end
+
+  context 'with a name and no forks' do
+    let(:named) { 'kent' }
+
+    before do
+      stub(parentage).named?('pine.kent', 'kent', false) { true }
+      stub(parentage).named?(live, 'kent', false) { false }
     end
 
-    context 'with a name and no forks' do
-      let(:named) { 'kent' }
+    it('keeps the dude that has the role') { expect(kept?(*kent)).to be true }
+    it('leaves out a fork') { expect(kept?(live, 'pine')).to be false }
+  end
 
-      it 'keeps the dude the name names' do
-        expect(kept.call('pine.kent', 'pine')).to be true
-      end
+  context 'with a name and forks' do
+    let(:named) { 'kent' }
+    let(:forks) { true }
 
-      it 'leaves out a fork of that dude' do
-        expect(kept.call('pine.kent ⑂ live', 'pine')).to be false
-      end
+    before do
+      stub(parentage).fork?(live) { true }
+      stub(parentage).fork?('pine.kent') { false }
+      stub(parentage).named?(live, 'kent', true) { true }
     end
 
-    context 'with a name and forks' do
-      let(:named) { 'kent' }
-      let(:forks) { true }
+    it('keeps the fork of the role') { expect(kept?(live, 'pine')).to be true }
+    it('leaves out the dude') { expect(kept?('pine.kent', 'pine')).to be false }
+  end
 
-      it 'keeps a fork of that dude' do
-        expect(kept.call('pine.kent ⑂ live', 'pine')).to be true
-      end
+  context 'with a fork suffix as a group' do
+    let(:groups) { ['sprout'] }
 
-      it 'leaves out the dude itself' do
-        expect(kept.call('pine.kent', 'pine')).to be false
-      end
+    before do
+      stub(parentage).fork_named?(sprout, 'sprout') { true }
+      stub(parentage).fork_named?(live, 'sprout') { false }
     end
 
-    context 'with a fork suffix as a group' do
-      let(:groups) { ['sprout'] }
+    it('keeps the suffix') { expect(kept?(sprout, 'oak')).to be true }
+    it('leaves out another suffix') { expect(kept?(live, 'pine')).to be false }
+  end
 
-      it 'keeps a fork with that suffix' do
-        expect(kept.call('oak ⑂ sprout', 'oak')).to be true
-      end
-
-      it 'leaves out a fork with another suffix' do
-        expect(kept.call('pine.moss ⑂ live', 'pine')).to be false
-      end
+  context 'with two fork suffixes as groups' do
+    let(:groups) { %w[sprout live] }
+    let(:roster) do
+      super().merge(
+        'pine.moss ⑂ live' => {
+          'dom' => 'pine', 'parent' => 'pine.moss', 'fork' => 'live'
+        }
+      )
     end
 
-    context 'with two fork suffixes as groups' do
-      let(:groups) { %w[sprout live] }
-      let(:roster) do
-        super().merge(
-          'pine.moss ⑂ live' => {
-            'dom' => 'pine', 'parent' => 'pine.moss', 'fork' => 'live'
-          }
-        )
-      end
+    let(:moss) { 'pine.moss ⑂ live' }
 
-      it 'keeps a fork with either suffix' do
-        expect(kept.call('pine.moss ⑂ live', 'pine')).to be true
-      end
+    before do
+      stub(parentage).fork_named?(moss, 'sprout') { false }
+      stub(parentage).fork_named?(moss, 'live') { true }
     end
 
-    context 'with a dom' do
-      let(:dom) { 'pine' }
+    it('keeps either suffix') { expect(kept?(moss, 'pine')).to be true }
+  end
 
-      it 'keeps a row of that dom' do
-        expect(kept.call('pine.dash', 'pine')).to be true
-      end
+  context 'with a dom' do
+    let(:dom) { 'pine' }
 
-      it 'leaves out a row of another dom' do
-        expect(kept.call('oak', 'oak')).to be false
-      end
+    it('keeps the dom') { expect(kept?('pine.dash', 'pine')).to be true }
+    it('leaves out another dom') { expect(kept?(*oak)).to be false }
+  end
+
+  context 'with a glob' do
+    let(:globs) { ['pine*'] }
+
+    it('keeps the row the glob matches') { expect(kept?(*dash)).to be true }
+    it('leaves out a row the glob misses') { expect(kept?(*oak)).to be false }
+  end
+
+  context 'with two globs' do
+    let(:globs) { ['pine*', '*dash'] }
+
+    it('keeps both matches') { expect(kept?('pine.dash', 'pine')).to be true }
+    it('leaves out row of glob 1 only') { expect(kept?(*kent)).to be false }
+    it('leaves out row of glob 2 only') { expect(kept?(*oak_dash)).to be false }
+  end
+
+  context 'with a fork glob on the fork' do
+    let(:fork_globs) { ['spr*'] }
+
+    before do
+      stub(parentage).fork_named?(sprout, 'spr*') { true }
+      stub(parentage).fork_named?('pine.dash', 'spr*') { false }
     end
 
-    context 'with a glob' do
-      let(:globs) { ['pine*'] }
+    it('keeps the fork by glob') { expect(kept?(sprout, 'oak')).to be true }
 
-      it 'keeps a row the glob matches' do
-        expect(kept.call('pine.dash', 'pine')).to be true
-      end
+    it('leaves out a row the glob misses') { expect(kept?(*dash)).to be false }
+  end
 
-      it 'leaves out a row the glob does not match' do
-        expect(kept.call('oak', 'oak')).to be false
-      end
+  context 'with a fork glob on the full name' do
+    let(:fork_globs) { ['oak*'] }
+
+    before { stub(parentage).fork_named?(sprout, 'oak*') { true } }
+
+    it('keeps the full name') { expect(kept?(sprout, 'oak')).to be true }
+  end
+
+  context 'with a set' do
+    let(:sets) { [['pine.dash']] }
+
+    it('keeps the set row') { expect(kept?('pine.dash', 'pine')).to be true }
+    it('leaves out a row not in the set') { expect(kept?(*oak)).to be false }
+  end
+
+  context 'with a dom and a fork group' do
+    let(:dom) { 'fig' }
+    let(:groups) { ['feat'] }
+    let(:roster) { super().merge(fig_roster) }
+
+    before do
+      stub(parentage).fork_named?('otter ⑂ feat', 'feat') { true }
+      stub(parentage).fork_named?(crow, 'feat') { true }
+      stub(parentage).fork_named?(reed, 'feat') { true }
+      stub(parentage).fork_named?(figs, 'feat') { true }
     end
 
-    context 'with two globs' do
-      let(:globs) { ['pine*', '*dash'] }
+    it('keeps the dom row') { expect(kept?('otter ⑂ feat', 'fig')).to be true }
+    it('keeps a fork in the dom') { expect(kept?(crow, fig_feat)).to be true }
+    it('leaves out a fork of bolt') { expect(kept?(reed, bolt)).to be false }
+    it('leaves out a longer dom') { expect(kept?(figs, figs)).to be false }
+    it('leaves out no owner') { expect(kept?(crow, nil)).to be false }
+  end
 
-      it 'keeps a row both match' do
-        expect(kept.call('pine.dash', 'pine')).to be true
-      end
+  context 'with a dom and two fork groups' do
+    let(:dom) { 'fig' }
+    let(:groups) { %w[feat bolt] }
+    let(:roster) { super().merge(fig_roster) }
 
-      it 'leaves out a row only the first matches' do
-        expect(kept.call('pine.kent', 'pine')).to be false
-      end
+    before { stub(parentage).fork_named?(reed, 'feat') { true } }
 
-      it 'leaves out a row only the second matches' do
-        expect(kept.call('oak.dash', 'oak')).to be false
-      end
-    end
+    it('keeps either group') { expect(kept?(reed, bolt)).to be true }
+  end
 
-    context 'with a fork glob on the fork' do
-      let(:fork_globs) { ['spr*'] }
+  context 'with the dom of the parent and a fork group' do
+    let(:dom) { 'plum' }
+    let(:groups) { ['feat'] }
+    let(:roster) { super().merge(fig_roster) }
 
-      it 'keeps a fork whose fork the glob matches' do
-        expect(kept.call('oak ⑂ sprout', 'oak')).to be true
-      end
+    before { stub(parentage).fork_named?(crow, 'feat') { true } }
 
-      it 'leaves out a row the glob does not match' do
-        expect(kept.call('pine.dash', 'pine')).to be false
-      end
-    end
+    it('leaves out other doms') { expect(kept?(crow, fig_feat)).to be false }
+  end
 
-    context 'with a fork glob on the full name' do
-      let(:fork_globs) { ['oak*'] }
+  context 'with a dom and a fork glob group' do
+    let(:dom) { 'fig' }
+    let(:groups) { ['fe*'] }
+    let(:roster) { super().merge(fig_roster) }
 
-      it 'keeps a fork whose full name the glob matches' do
-        expect(kept.call('oak ⑂ sprout', 'oak')).to be true
-      end
-    end
+    before { stub(parentage).fork_named?(crow, 'fe*') { true } }
 
-    context 'with a set' do
-      let(:sets) { [['pine.dash']] }
+    it('keeps a fork of the glob') { expect(kept?(crow, fig_feat)).to be true }
+  end
 
-      it 'keeps a row in the set' do
-        expect(kept.call('pine.dash', 'pine')).to be true
-      end
+  context 'with a dom and no fork group' do
+    let(:dom) { 'fig' }
+    let(:roster) { super().merge(fig_roster) }
 
-      it 'leaves out a row outside the set' do
-        expect(kept.call('oak', 'oak')).to be false
-      end
-    end
+    it('leaves out the fork') { expect(kept?(crow, fig_feat)).to be false }
+  end
 
-    context 'with a dom and a fork group' do
-      let(:dom) { 'fig' }
-      let(:groups) { ['feat'] }
-      let(:roster) { super().merge(fig_roster) }
+  context 'with a dom and forks' do
+    let(:dom) { 'fig' }
+    let(:forks) { true }
+    let(:roster) { super().merge(fig_roster) }
 
-      it 'keeps a row of the dom with the group' do
-        expect(kept.call('otter ⑂ feat', 'fig')).to be true
-      end
+    before { stub(parentage).fork?(crow) { true } }
 
-      it 'keeps a fork whose dom is a fork of the dom with the group' do
-        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be true
-      end
+    it('leaves out the fork') { expect(kept?(crow, fig_feat)).to be false }
+  end
 
-      it 'leaves out a fork whose dom is another fork of the dom' do
-        expect(kept.call('reed ⑂ feat', 'fig ⑂ bolt')).to be false
-      end
+  context 'with a fork dom as the dom' do
+    let(:dom) { 'fig ⑂ feat' }
+    let(:roster) { super().merge(fig_roster) }
 
-      it 'leaves out a fork whose dom starts with the dom name' do
-        expect(kept.call('figs ⑂ feat', 'figs ⑂ feat')).to be false
-      end
-
-      it 'leaves out a row with no dom' do
-        expect(kept.call('gamma', nil)).to be false
-      end
-    end
-
-    context 'with the dom of the parent and a fork group' do
-      let(:dom) { 'plum' }
-      let(:groups) { ['feat'] }
-      let(:roster) { super().merge(fig_roster) }
-
-      it 'leaves out a fork that lives in another dom' do
-        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be false
-      end
-    end
-
-    context 'with a dom and a fork glob group' do
-      let(:dom) { 'fig' }
-      let(:groups) { ['fe*'] }
-      let(:roster) { super().merge(fig_roster) }
-
-      it 'keeps a fork whose dom is a fork of the dom the glob matches' do
-        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be true
-      end
-    end
-
-    context 'with a dom and no fork group' do
-      let(:dom) { 'fig' }
-      let(:roster) { super().merge(fig_roster) }
-
-      it 'leaves out a fork whose dom is a fork of the dom' do
-        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be false
-      end
-    end
-
-    context 'with a dom and forks' do
-      let(:dom) { 'fig' }
-      let(:forks) { true }
-      let(:roster) { super().merge(fig_roster) }
-
-      it 'leaves out a fork whose dom is a fork of the dom' do
-        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be false
-      end
-    end
-
-    context 'with a fork dom as the dom' do
-      let(:dom) { 'fig ⑂ feat' }
-      let(:roster) { super().merge(fig_roster) }
-
-      it 'keeps a row whose dom is that fork dom' do
-        expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be true
-      end
-    end
+    it('keeps a row of that dom') { expect(kept?(crow, fig_feat)).to be true }
   end
 
   describe '#of_dom' do
-    let(:kept) { Dude::Dudes::Lists::Keep.new([sut.of_dom('fig')]) }
+    let(:preds) { [sut.of_dom('fig')] }
+    let(:roster) { super().merge(fig_roster) }
 
-    it 'keeps a row whose dom is the dom' do
-      expect(kept.call('otter ⑂ feat', 'fig')).to be true
-    end
-
-    it 'leaves out a fork whose dom is a fork of the dom' do
-      expect(kept.call('crow ⑂ feat', 'fig ⑂ feat')).to be false
-    end
+    it('keeps the dom') { expect(kept?('otter ⑂ feat', 'fig')).to be true }
+    it('leaves out a fork') { expect(kept?(crow, fig_feat)).to be false }
   end
 
   describe '#of_live' do
-    let(:rows) { [{ 'name' => 'pine.kent ⑂ live' }] }
-    let(:live) { Dude::Dudes::Lists::Keep.new([sut.of_live(rows)]) }
+    let(:preds) { [sut.of_live(rows)] }
+    let(:rows) { [{ 'name' => live }] }
 
-    it 'keeps a core dude that is not live' do
-      expect(live.call('oak', 'oak')).to be true
+    context 'when the dons do not call the row gone' do
+      before { mock(dons).gone?(roster, 'oak', rows) { false } }
+
+      it('keeps the row that is not gone') { expect(kept?(*oak)).to be true }
     end
 
-    it 'keeps a fork that is live' do
-      expect(live.call('pine.kent ⑂ live', 'pine')).to be true
-    end
+    context 'when the dons call the row gone' do
+      before { mock(dons).gone?(roster, sprout, rows) { true } }
 
-    it 'leaves out a fork that is not live' do
-      expect(live.call('oak ⑂ sprout', 'oak')).to be false
+      it('leaves out the row') { expect(kept?(sprout, 'oak')).to be false }
     end
   end
 end

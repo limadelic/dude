@@ -265,11 +265,24 @@ describe Dude::Grammar::Sentence do
       described_class.new([text]).terms.map { [_1.kind, _1.minus?] }.first
     end
 
+    def filter(text) = described_class.new(text.split).terms.first
+
     [
       ['ls', ['ls', false]], ['*', ['*', false]], ['**?', ['**?', false]],
       ['*finch*', ['*finch*', false]], ['-*finch*', ['*finch*', true]]
     ].each do |text, pair|
       it("reads #{text} as #{pair}") { expect(term_pair(text)).to eq(pair) }
+    end
+
+    [
+      ['cores', described_class::Filter.new('cores', nil, false)],
+      ['core oak', described_class::Filter.new('core', 'oak', false)],
+      ['idol kent', described_class::Filter.new('idol', 'kent', false)],
+      ['solo fern', described_class::Filter.new('solo', 'fern', false)],
+      ['don rec', described_class::Filter.new('don', 'rec', false)],
+      ['-idol kent', described_class::Filter.new('idol', 'kent', true)]
+    ].each do |text, term|
+      it("reads #{text} as its filter") { expect(filter(text)).to eq(term) }
     end
   end
 

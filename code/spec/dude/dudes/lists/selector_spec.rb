@@ -4,411 +4,346 @@ require_relative '../../../../lib/dude/grammar/sentence'
 
 describe Dude::Dudes::Lists::Selector do
   let(:sut) { described_class.new(terms) }
-  let(:terms) { Dude::Grammar::Sentence.new(filters.join(' ').split).terms }
+  let(:opts) { sut.options }
+  let(:minus_opts) { sut.minus.map(&:options) }
+  let(:minus_types) { sut.minus.map(&:type) }
+  let(:minus_forks) { sut.minus.map(&:forks?) }
+  let(:minus_words) { sut.minus.map(&:filters) }
+
+  def term(kind, name = nil, minus = false)
+    Dude::Grammar::Sentence::Filter.new(kind, name, minus)
+  end
+
+  def minus(kind, name = nil) = term(kind, name, true)
 
   context 'when a dom and forks are given' do
-    let(:filters) { ['dom rec', 'forks'] }
+    let(:terms) { [term('dom', 'rec'), term('forks')] }
 
-    it 'keeps the dom' do
-      expect(sut.dom).to eq('rec')
-    end
-
-    it 'keeps the forks filter' do
-      expect(sut.forks?).to be true
-    end
-
-    it 'is not contradictory' do
-      expect(sut.contradictory?).to be false
-    end
+    it('keeps the dom') { expect(sut.dom).to eq('rec') }
+    it('keeps the forks filter') { expect(sut.forks?).to be true }
+    it('is not contradictory') { expect(sut.contradictory?).to be false }
   end
 
   context 'when two different doms are given' do
-    let(:filters) { ['dom rec', 'dom sun'] }
+    let(:terms) { [term('dom', 'rec'), term('dom', 'sun')] }
 
-    it 'is contradictory' do
-      expect(sut.contradictory?).to be true
-    end
+    it('is contradictory') { expect(sut.contradictory?).to be true }
+    it('keeps the first dom') { expect(sut.dom).to eq('rec') }
+  end
+
+  context 'when two names of one type are given' do
+    let(:terms) { [term('core', 'oak'), term('core', 'fern')] }
+
+    it('is contradictory') { expect(sut.contradictory?).to be true }
+    it('keeps the first name') { expect(sut.named).to eq('oak') }
   end
 
   context 'when two different types are given' do
-    let(:filters) { %w[cores idols] }
+    let(:terms) { [term('cores'), term('idols')] }
 
-    it 'is contradictory' do
-      expect(sut.contradictory?).to be true
-    end
+    it('is contradictory') { expect(sut.contradictory?).to be true }
+    it('keeps the first type') { expect(sut.type).to eq('core') }
+  end
+
+  context 'when a type is followed by a word that is no plural' do
+    let(:terms) { [term('cores'), term('ls')] }
+
+    it('is not contradictory') { expect(sut.contradictory?).to be false }
   end
 
   context 'when forks are given with a type' do
-    let(:filters) { %w[forks cores] }
+    let(:terms) { [term('forks'), term('cores')] }
 
-    it 'keeps the type' do
-      expect(sut.type).to eq('core')
-    end
-
-    it 'keeps the forks filter' do
-      expect(sut.forks?).to be true
-    end
+    it('keeps the type') { expect(sut.type).to eq('core') }
+    it('keeps the forks filter') { expect(sut.forks?).to be true }
   end
 
   context 'when a dude is given by its exact name' do
-    let(:filters) { ['@ nag'] }
+    let(:terms) { [term('@', 'nag')] }
 
-    it 'keeps the name in the options' do
-      expect(sut.options).to eq(dudes: ['nag'])
-    end
+    it('keeps the name in the options') { expect(opts).to eq(dudes: ['nag']) }
+    it('is filtered by the dude name') { expect(sut.filtered?).to be true }
   end
 
   context 'when a glob is given alone' do
-    let(:filters) { %w[*kent] }
+    let(:terms) { [term('*kent')] }
 
-    it 'keeps the glob in the options' do
-      expect(sut.options).to eq(globs: ['*kent'])
-    end
+    it('keeps the glob in the options') { expect(opts).to eq(globs: ['*kent']) }
+    it('is filtered by the glob') { expect(sut.filtered?).to be true }
   end
 
   context 'when a glob comes with a dom and forks' do
-    let(:filters) { ['dom rec', 'forks', '*kent*'] }
+    let(:terms) { [term('dom', 'rec'), term('forks'), term('*kent*')] }
+    let(:expected) { { dom: 'rec', fork_globs: ['*kent*'] } }
 
-    it 'keeps the glob and the dom' do
-      expect(sut.options).to eq(dom: 'rec', fork_globs: ['*kent*'])
-    end
+    it('keeps the glob and the dom') { expect(opts).to eq(expected) }
   end
 
   context 'when a glob comes before the plural' do
-    let(:filters) { %w[*kent ls] }
+    let(:terms) { [term('*kent'), term('ls')] }
 
-    it 'keeps the glob in the options' do
-      expect(sut.options).to eq(globs: ['*kent'])
-    end
+    it('keeps the glob in the options') { expect(opts).to eq(globs: ['*kent']) }
   end
 
   context 'when a glob with a star in the middle follows ls' do
-    let(:filters) { ['ls', 'nag*', 'forks'] }
+    let(:terms) { [term('ls'), term('nag*'), term('forks')] }
+    let(:expected) { { fork_globs: ['nag*'] } }
 
-    it 'keeps the glob as a fork glob' do
-      expect(sut.options).to eq(fork_globs: ['nag*'])
-    end
-
-    it 'keeps the forks filter' do
-      expect(sut.forks?).to be true
-    end
+    it('keeps the glob as a fork glob') { expect(opts).to eq(expected) }
+    it('keeps the forks filter') { expect(sut.forks?).to be true }
   end
 
   context 'when a glob comes before forks' do
-    let(:filters) { %w[fe* forks] }
+    let(:terms) { [term('fe*'), term('forks')] }
+    let(:expected) { { fork_globs: ['fe*'] } }
 
-    it 'keeps the glob as a fork glob' do
-      expect(sut.options).to eq(fork_globs: ['fe*'])
-    end
+    it('keeps the glob as a fork glob') { expect(opts).to eq(expected) }
   end
 
   context 'when a fork glob is given' do
-    let(:filters) { %w[forks fe*] }
+    let(:terms) { [term('forks'), term('fe*')] }
 
-    it 'is filtered' do
-      expect(sut.filtered?).to be true
-    end
+    it('is filtered by the fork glob') { expect(sut.filtered?).to be true }
   end
 
   context 'when a glob is taken out of forks' do
-    let(:filters) { %w[forks -fe*] }
+    let(:terms) { [term('forks'), minus('fe*')] }
+    let(:expected) { [{ fork_globs: ['fe*'] }] }
 
-    it 'keeps the glob as a fork glob in the minus filter' do
-      expect(sut.minus.map(&:options)).to eq([{ fork_globs: ['fe*'] }])
-    end
-
-    it 'keeps no plain glob' do
-      expect(sut.globs).to be_empty
-    end
+    it('keeps the minus fork glob') { expect(minus_opts).to eq(expected) }
+    it('keeps no plain glob') { expect(sut.globs).to be_empty }
   end
 
   context 'when a glob is taken out before forks' do
-    let(:filters) { %w[-fe* forks] }
+    let(:terms) { [minus('fe*'), term('forks')] }
+    let(:expected) { [{ fork_globs: ['fe*'] }] }
 
-    it 'keeps the glob as a fork glob in the minus filter' do
-      expect(sut.minus.map(&:options)).to eq([{ fork_globs: ['fe*'] }])
-    end
+    it('keeps the minus fork glob') { expect(minus_opts).to eq(expected) }
   end
 
   context 'when forks is taken out of a glob' do
-    let(:filters) { %w[-forks fe*] }
+    let(:terms) { [minus('forks'), term('fe*')] }
+    let(:expected) { { globs: ['fe*'] } }
 
-    it 'keeps the glob as a whole name glob' do
-      expect(sut.options).to eq(globs: ['fe*'])
-    end
+    it('keeps the glob as a name glob') { expect(opts).to eq(expected) }
   end
 
   context 'when a glob comes with ls and no forks' do
-    let(:filters) { %w[ls fe*] }
+    let(:terms) { [term('ls'), term('fe*')] }
+    let(:expected) { { globs: ['fe*'] } }
 
-    it 'keeps the glob as a whole name glob' do
-      expect(sut.options).to eq(globs: ['fe*'])
-    end
+    it('keeps the glob for names, not forks') { expect(opts).to eq(expected) }
   end
 
   context 'when the filters come in another order' do
-    let(:filters) { ['@ nag', 'dom rec'] }
-    let(:other) { described_class.new(Dude::Grammar::Sentence.new(%w[dom rec @ nag]).terms) }
+    let(:terms) { [term('@', 'nag'), term('dom', 'rec')] }
+    let(:expected) { { dom: 'rec', dudes: ['nag'] } }
 
-    it 'keeps the same options' do
-      expect(sut.options).to eq(other.options)
-    end
+    it('keeps the same options in any order') { expect(opts).to eq(expected) }
   end
 
   context 'when an idol role follows forks' do
-    let(:filters) { ['forks', 'idol kent'] }
+    let(:terms) { [term('forks'), term('idol', 'kent')] }
 
-    it 'keeps the idol type' do
-      expect(sut.type).to eq('idol')
-    end
-
-    it 'keeps the forks filter' do
-      expect(sut.forks?).to be true
-    end
-
-    it 'keeps the role as the name' do
-      expect(sut.options).to eq(named: 'kent')
-    end
+    it('keeps the idol type') { expect(sut.type).to eq('idol') }
+    it('keeps the forks filter') { expect(sut.forks?).to be true }
+    it('keeps the role as the name') { expect(opts).to eq(named: 'kent') }
   end
 
   context 'when the idols filter is given' do
-    let(:filters) { %w[idols] }
+    let(:terms) { [term('idols')] }
 
-    it 'keeps the idol type' do
-      expect(sut.type).to eq('idol')
-    end
+    it('keeps the idol type') { expect(sut.type).to eq('idol') }
+  end
+
+  context 'when a filter word is given alone' do
+    let(:terms) { [term('nags')] }
+
+    it('keeps no type') { expect(sut.type).to be_nil }
+    it('is filtered by the filter word') { expect(sut.filtered?).to be true }
+  end
+
+  context 'when a don is given alone' do
+    let(:terms) { [term('don', 'rec')] }
+
+    it('is filtered by the don alone') { expect(sut.filtered?).to be true }
   end
 
   %w[core solo].each do |type|
     context "when a #{type} name follows forks" do
-      let(:filters) { ['forks', "#{type} oak"] }
+      let(:terms) { [term('forks'), term(type, 'oak')] }
+      let(:expected) { [[type, 'oak']] }
 
-      it 'keeps the type and the name' do
-        expect(sut.options).to eq(named: 'oak')
-        expect(sut.type).to eq(type)
-      end
-
-      it 'checks the name for its type' do
-        expect(sut.checks).to eq([[type, 'oak']])
-      end
+      it('keeps the name') { expect(opts).to eq(named: 'oak') }
+      it('keeps the type') { expect(sut.type).to eq(type) }
+      it('gives the name and its type') { expect(sut.checks).to eq(expected) }
     end
   end
 
   context 'when a solo name follows dom' do
-    let(:filters) { ['dom moss', 'solo fern'] }
+    let(:terms) { [term('dom', 'moss'), term('solo', 'fern')] }
+    let(:expected) { { dom: 'moss', named: 'fern' } }
 
-    it 'keeps the dom and the name' do
-      expect(sut.options).to eq(dom: 'moss', named: 'fern')
-    end
+    it('keeps the dom and the name') { expect(opts).to eq(expected) }
   end
 
   context 'when two names of different types are given' do
-    let(:filters) { ['core oak', 'solo fern'] }
+    let(:terms) { [term('core', 'oak'), term('solo', 'fern')] }
 
-    it 'is contradictory' do
-      expect(sut.contradictory?).to be true
-    end
+    it('is contradictory') { expect(sut.contradictory?).to be true }
+    it('is filtered by the names') { expect(sut.filtered?).to be true }
   end
 
   context 'when a fork name is followed by a fork glob' do
-    let(:filters) { %w[fork feat fe*] }
+    let(:terms) { [term('fork', 'feat'), term('fe*')] }
+    let(:expected) { { groups: ['feat'], fork_globs: ['fe*'] } }
 
-    it 'keeps the glob as a fork glob and the name as a group' do
-      expect(sut.options).to eq(groups: ['feat'], fork_globs: ['fe*'])
-    end
-
-    it 'keeps no plain glob' do
-      expect(sut.globs).to be_empty
-    end
+    it('keeps the glob and the group') { expect(opts).to eq(expected) }
+    it('keeps no plain glob') { expect(sut.globs).to be_empty }
   end
 
   context 'when a fork name follows a plural' do
-    let(:filters) { ['ls', 'fork oak ⑂ sprout'] }
+    let(:terms) { [term('ls'), term('fork', 'oak ⑂ sprout')] }
+    let(:expected) { { groups: ['oak ⑂ sprout'] } }
+    let(:checked) { [['fork', 'oak ⑂ sprout']] }
 
-    it 'keeps the fork name as the group' do
-      expect(sut.options).to eq(groups: ['oak ⑂ sprout'])
-    end
-
-    it 'keeps the forks filter' do
-      expect(sut.forks?).to be true
-    end
-
-    it 'checks the fork name' do
-      expect(sut.checks).to eq([['fork', 'oak ⑂ sprout']])
-    end
+    it('keeps the fork name as the group') { expect(opts).to eq(expected) }
+    it('keeps the forks filter') { expect(sut.forks?).to be true }
+    it('checks the fork name') { expect(sut.checks).to eq(checked) }
   end
 
   context 'when a fork name follows dom' do
-    let(:filters) { ['dom oak', 'fork sprout'] }
+    let(:terms) { [term('dom', 'oak'), term('fork', 'sprout')] }
+    let(:expected) { { dom: 'oak', groups: ['sprout'] } }
 
-    it 'keeps the dom and the fork name as the group' do
-      expect(sut.options).to eq(dom: 'oak', groups: ['sprout'])
-    end
-
-    it 'is filtered' do
-      expect(sut.filtered?).to be true
-    end
+    it('keeps the dom and the fork group') { expect(opts).to eq(expected) }
+    it('is filtered by the fork group') { expect(sut.filtered?).to be true }
   end
 
   context 'when a fork name comes before dom' do
-    let(:filters) { ['fork sprout', 'dom oak'] }
+    let(:terms) { [term('fork', 'sprout'), term('dom', 'oak')] }
+    let(:expected) { { dom: 'oak', groups: ['sprout'] } }
 
-    it 'keeps the dom and the fork name as the group' do
-      expect(sut.options).to eq(dom: 'oak', groups: ['sprout'])
-    end
+    it('keeps the dom and the fork group') { expect(opts).to eq(expected) }
   end
 
   context 'when a fork glob follows dom' do
-    let(:filters) { ['dom oak', 'fork sp*'] }
+    let(:terms) { [term('dom', 'oak'), term('fork', 'sp*')] }
+    let(:expected) { { dom: 'oak', groups: ['sp*'] } }
 
-    it 'keeps the glob as the group' do
-      expect(sut.options).to eq(dom: 'oak', groups: ['sp*'])
-    end
+    it('keeps the glob as the group') { expect(opts).to eq(expected) }
   end
 
   context 'when two fork names are given' do
-    let(:filters) { ['fork dew', 'fork mist'] }
+    let(:terms) { [term('fork', 'dew'), term('fork', 'mist')] }
+    let(:expected) { { groups: %w[dew mist] } }
 
-    it 'keeps both names as groups' do
-      expect(sut.options).to eq(groups: %w[dew mist])
-    end
+    it('keeps both names as groups') { expect(opts).to eq(expected) }
   end
 
   context 'when a fork name is taken out' do
-    let(:filters) { ['ls', '-fork dew'] }
+    let(:terms) { [term('ls'), minus('fork', 'dew')] }
+    let(:expected) { [{ groups: ['dew'] }] }
 
-    it 'keeps the fork name in a minus filter' do
-      expect(sut.minus.map(&:options)).to eq([{ groups: ['dew'] }])
-    end
-
-    it 'keeps no plain group' do
-      expect(sut.groups).to be_empty
-    end
+    it('keeps the minus fork name') { expect(minus_opts).to eq(expected) }
+    it('keeps no plain group') { expect(sut.groups).to be_empty }
   end
 
   context 'when a don follows nags' do
-    let(:filters) { ['nags', 'don rec'] }
+    let(:terms) { [term('nags'), term('don', 'rec')] }
 
-    it 'keeps the don dom' do
-      expect(sut.dons).to eq(['rec'])
-    end
-
-    it 'keeps the nags filter' do
-      expect(sut.filters).to eq(['nags'])
-    end
+    it('keeps the don dom') { expect(sut.dons).to eq(['rec']) }
+    it('keeps the nags filter') { expect(sut.filters).to eq(['nags']) }
+    it('is filtered by the don after nags') { expect(sut.filtered?).to be true }
   end
 
   context 'when nags follows a dom' do
-    let(:filters) { ['dom rec', 'nags'] }
+    let(:terms) { [term('dom', 'rec'), term('nags')] }
 
-    it 'keeps the nags filter and the dom' do
-      expect(sut.filters).to eq(['nags'])
-      expect(sut.dom).to eq('rec')
-    end
+    it('keeps the nags filter') { expect(sut.filters).to eq(['nags']) }
+    it('keeps the dom') { expect(sut.dom).to eq('rec') }
+  end
+
+  context 'when a dom alone is given' do
+    let(:terms) { [term('dom', 'rec')] }
+
+    it('is not filtered') { expect(sut.filtered?).to be false }
   end
 
   context 'when both filters are given' do
-    let(:filters) { ['nags', 'dom rec', 'loops'] }
+    let(:terms) { [term('nags'), term('dom', 'rec'), term('loops')] }
+    let(:expected) { %w[nags loops] }
 
-    it 'keeps both filters in the order given' do
-      expect(sut.filters).to eq(%w[nags loops])
-    end
+    it('keeps both filters in order') { expect(sut.filters).to eq(expected) }
   end
 
   context 'when a minus type is given' do
-    let(:filters) { ['-idols'] }
+    let(:terms) { [minus('idols')] }
+    let(:expected) { ['idol'] }
 
-    it 'keeps the type in a minus filter' do
-      expect(sut.minus.map(&:type)).to eq(['idol'])
-    end
-
-    it 'keeps no plain type' do
-      expect(sut.type).to be_nil
-    end
+    it('keeps the minus type') { expect(minus_types).to eq(expected) }
+    it('keeps no plain type') { expect(sut.type).to be_nil }
   end
 
   context 'when a minus forks filter follows ls' do
-    let(:filters) { ['ls', '-forks'] }
+    let(:terms) { [term('ls'), minus('forks')] }
+    let(:expected) { [true] }
 
-    it 'keeps the forks in a minus filter' do
-      expect(sut.minus.map(&:forks?)).to eq([true])
-    end
-
-    it 'keeps no plain forks filter' do
-      expect(sut.forks?).to be false
-    end
-
-    it 'is filtered' do
-      expect(sut.filtered?).to be true
-    end
+    it('keeps the minus forks') { expect(minus_forks).to eq(expected) }
+    it('keeps no plain forks filter') { expect(sut.forks?).to be false }
+    it('is filtered by the minus forks') { expect(sut.filtered?).to be true }
   end
 
   context 'when a minus name is given' do
-    let(:filters) { ['-idol kent'] }
+    let(:terms) { [minus('idol', 'kent')] }
+    let(:expected) { [{ named: 'kent' }] }
+    let(:kinds) { ['idol'] }
 
-    it 'keeps the type and the name in the minus filter' do
-      expect(sut.minus.map(&:options)).to eq([{ named: 'kent' }])
-      expect(sut.minus.map(&:type)).to eq(['idol'])
-    end
+    it('keeps the minus name') { expect(minus_opts).to eq(expected) }
+    it('keeps the minus type') { expect(minus_types).to eq(kinds) }
   end
 
   context 'when a minus glob follows ls' do
-    let(:filters) { ['ls', '-*finch*'] }
+    let(:terms) { [term('ls'), minus('*finch*')] }
+    let(:expected) { [{ globs: ['*finch*'] }] }
 
-    it 'keeps the glob in a minus filter' do
-      expect(sut.minus.map(&:options)).to eq([{ globs: ['*finch*'] }])
-    end
-
-    it 'keeps no plain glob' do
-      expect(sut.globs).to be_empty
-    end
+    it('keeps the minus glob') { expect(minus_opts).to eq(expected) }
+    it('keeps no plain glob') { expect(sut.globs).to be_empty }
   end
 
   context 'when a plain filter follows a minus filter' do
-    let(:filters) { ['ls', '-forks', 'dom rec'] }
+    let(:terms) { [term('ls'), minus('forks'), term('dom', 'rec')] }
 
-    it 'keeps the dom as a plain filter' do
-      expect(sut.dom).to eq('rec')
-    end
-
-    it 'keeps the forks in the minus filter' do
-      expect(sut.minus.map(&:forks?)).to eq([true])
-    end
+    it('keeps the dom as a plain filter') { expect(sut.dom).to eq('rec') }
+    it('keeps the minus forks') { expect(minus_forks).to eq([true]) }
   end
 
   context 'when a fork name is followed by a minus filter' do
-    let(:filters) { ['ls', 'fork oak', '-forks', 'dom rec'] }
-
-    it 'keeps the fork name as the group' do
-      expect(sut.groups).to eq(['oak'])
+    let(:terms) do
+      [term('ls'), term('fork', 'oak'), minus('forks'), term('dom', 'rec')]
     end
 
-    it 'keeps the dom after the minus filter' do
-      expect(sut.dom).to eq('rec')
-    end
+    it('keeps the fork name as the group') { expect(sut.groups).to eq(['oak']) }
+    it('keeps the dom after the minus filter') { expect(sut.dom).to eq('rec') }
   end
 
   context 'when two minus filters are given' do
-    let(:filters) { ['-idols', '-forks'] }
+    let(:terms) { [minus('idols'), minus('forks')] }
 
-    it 'keeps both minus filters' do
-      expect(sut.minus.size).to eq(2)
-    end
+    it('keeps both minus filters') { expect(sut.minus.size).to eq(2) }
   end
 
   context 'when color is a filter' do
-    let(:filters) { %w[idols color] }
+    let(:terms) { [term('idols'), term('color')] }
+    let(:expected) { ['color'] }
 
-    it 'keeps the color in the filters' do
-      expect(sut.filters).to eq(['color'])
-    end
+    it('keeps the color in the filters') { expect(sut.filters).to eq(expected) }
   end
 
   context 'when color is taken out of the filters' do
-    let(:filters) { %w[ls -color] }
+    let(:terms) { [term('ls'), minus('color')] }
+    let(:expected) { [['color']] }
 
-    it 'keeps the color in a minus filter' do
-      expect(sut.minus.map(&:filters)).to eq([['color']])
-    end
+    it('keeps color as a minus word') { expect(minus_words).to eq(expected) }
   end
 end

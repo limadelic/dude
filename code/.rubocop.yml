@@ -8,6 +8,7 @@ Eli/RealObject:
   Ours: Dude
   Values:
     - Dude::Helpers::Target::MoveTarget
+    - Dude::Grammar::Sentence::Filter
   Severity: info
 
 Eli/FilesPerFolder:
