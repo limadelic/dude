@@ -14,7 +14,7 @@ describe Dude::Uninstall::JobOrders do
     end
   end
 
-  let(:git) { double(tracked?: false) }
+  let(:git) { Object.new.tap { stub(_1).tracked? { false } } }
   let(:notes) { described_class.new(@home, @folder, ['sess-a']).run }
 
   before { stub(Dude::Uninstall::GitCheck).new { git } }
@@ -71,7 +71,7 @@ describe Dude::Uninstall::JobOrders do
   end
 
   context 'with an order that git tracks' do
-    let(:git) { double(tracked?: true) }
+    let(:git) { Object.new.tap { stub(_1).tracked? { true } } }
 
     before { job('j1', 'sess-a') }
 

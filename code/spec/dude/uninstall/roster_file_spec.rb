@@ -17,7 +17,7 @@ describe Dude::Uninstall::RosterFile do
   let(:sut) { described_class.new(@home, @folder) }
   let(:path) { File.join(@home, 'dude/roster.json') }
   let(:copy) { File.join(@folder, 'dude/roster.json') }
-  let(:git) { double(tracked?: false) }
+  let(:git) { Object.new.tap { stub(_1).tracked? { false } } }
 
   before { stub(Dude::Uninstall::GitCheck).new { git } }
 
@@ -194,7 +194,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with a roster that git tracks' do
-    let(:git) { double(tracked?: true) }
+    let(:git) { Object.new.tap { stub(_1).tracked? { true } } }
 
     before { write('silos' => { 'a' => {}, 'b' => {} }, 'doms' => {}) }
 
