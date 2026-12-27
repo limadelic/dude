@@ -284,6 +284,14 @@ describe Dude::Uninstall::DomLinks do
       it('names it and keeps it') { expect(notes).to eq(went) }
     end
 
+    context 'when a gone row has no home' do
+      let(:gone) { { 'ann' => {} } }
+
+      before { entry('bob', '.') }
+
+      it('names nothing') { expect(notes).to eq [] }
+    end
+
     context 'when its dude stays' do
       let(:rows) { gone.merge('bob' => { 'home' => '/h/bob' }) }
 
@@ -378,6 +386,7 @@ describe Dude::Uninstall::DomLinks do
       stub(disk).dir?(dom) { false }
       absent('ann')
       absent('ann  🐶')
+      dont_allow(disk).children
     end
 
     let(:plan) { sut.plan }
