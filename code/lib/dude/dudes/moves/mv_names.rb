@@ -9,11 +9,11 @@ module Dude
         LOCAL = /\A# (?<name>.+)\n/
         FIRST = { 'CLAUDE.md' => WHO, 'CLAUDE.local.md' => LOCAL }
 
-        def self.rename(dudes, name, registry)
+        def self.rename(dudes, name, registry, mv: self)
           rename = Rename.new(dudes, name, registry)
           shared = rename.shared_home?
           rename.write
-          new(shared ? nil : home_of(name), dudes.first.name, name).call
+          mv.new(shared ? nil : home_of(name), dudes.first.name, name).call
         end
 
         def self.home_of(name)

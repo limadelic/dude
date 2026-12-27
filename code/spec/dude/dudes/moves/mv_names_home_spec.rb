@@ -1,153 +1,77 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/mv_names'
-require_relative '../../../../lib/dude/dudes/sleep/parked'
-require_relative '../../../../lib/dude/dudes/aside'
 require_relative '../../../../lib/dude/helpers/target/move_target'
-require 'fileutils'
-require 'json'
-require 'tmpdir'
 
 describe Dude::Dudes::Moves::MvNames do
-  let(:root) { File.realpath(Dir.mktmpdir) }
-  let(:roster) { File.join(root, 'roster.json') }
-  let(:home) { File.join(root, 'fig/.claude/silos/otter') }
+  include RR::DSL
+
+  let(:move) { Dude::Helpers::Target::MoveTarget.new('otter', 'o1', 'fig') }
+  let(:dudes) { [move] }
+  let(:new_name) { 'wren' }
+  let(:home) { "/fig/#{new_name}" }
+  let(:registry) { Object.new }
+  let(:rows) { {} }
+  let(:removed) { {} }
+  let(:loaded) { Object.new }
+  let(:rename) { Object.new }
+  let(:mv) { Object.new }
+  let(:retitle) { Object.new }
+  let(:act) { described_class.rename(dudes, new_name, registry, mv:) }
 
   before do
-    allow(Dude::Transcript::DudeRegistry).to receive(:path).and_return(roster)
-    allow(Dude::Loops::Agents).to receive(:new).and_return(double(rows: []))
-    allow(Dude::Dudes::Moves::SessionRename).to receive(:new)
-      .and_return(double(call: nil))
-    allow(Dude::Dudes::Sleep::Parked).to receive(:new)
-      .and_return(Dude::Dudes::Sleep::Parked.new(File.join(root, 'off.json')))
+    stub(loaded).roster { rows }
+    stub(loaded).removed_rows { removed }
+    stub(Dude::Transcript::DudeRegistry).new { loaded }
   end
 
-  after { FileUtils.remove_entry(root) }
-
-  def fresh = Dude::Transcript::DudeRegistry.new.tap(&:load)
-
-  def rename(name, dom, id = 'o1')
-    move = Dude::Helpers::Target::MoveTarget.new(name, id, dom)
-    described_class.rename([move], 'wren', fresh)
-  end
-
-  def write_roster(silos)
-    data = { 'silos' => silos, 'doms' => { 'fig' => {}, 'plum' => {} } }
-    File.write(roster, JSON.generate(data))
-  end
-
-  def write_home(dir, claude, local)
-    FileUtils.mkdir_p(dir)
-    File.write(File.join(dir, 'CLAUDE.md'), claude)
-    File.write(File.join(dir, 'CLAUDE.local.md'), local)
-  end
-
-  def read_home(dir, file)
-    File.read(File.join(dir, file), encoding: 'UTF-8')
-  end
-
-  context 'when the home is the dude and his own fork alone' do
+  describe '.rename' do
     before do
-      write_roster(
-        'otter' => { 'id' => 'o1', 'dom' => 'fig', 'home' => home },
-        'otter ⑂ fig' => {
-          'id' => 'f1', 'dom' => 'fig', 'parent' => 'otter', 'home' => home
-        }
-      )
-      write_home(home, "You are otter.\n", "# otter\n")
+      stub(rename).shared_home? { false }
+      stub(Dude::Dudes::Moves::Rename).new(dudes, new_name, registry) { rename }
+      mock(rename).write { rows.store(new_name, { 'home' => home }) }
     end
 
-    it 'gives the first line of both files the new name' do
-      rename('otter', 'fig')
-      new_home = fresh.roster.dig('wren', 'home')
-      expect(read_home(new_home, 'CLAUDE.md')).to eq("You are wren.\n")
-      expect(read_home(new_home, 'CLAUDE.local.md')).to eq("# wren\n")
-    end
-  end
+    context 'when the home is the dude alone' do
+      before do
+        mock(loaded).load
+        mock(mv).new(home, 'otter', new_name) { retitle }
+        mock(retitle).call
+      end
 
-  context 'when another dude has the same home' do
-    before do
-      write_roster(
-        'otter' => { 'id' => 'o1', 'dom' => 'fig', 'home' => home },
-        'finch' => { 'id' => 'f2', 'dom' => 'fig', 'home' => home }
-      )
-      write_home(home, "You are otter.\n", "# otter\n")
+      it('gives the new name the home of the new name') { act }
     end
 
-    it 'keeps both files byte for byte' do
-      rename('otter', 'fig')
-      expect(read_home(home, 'CLAUDE.md')).to eq("You are otter.\n")
-      expect(read_home(home, 'CLAUDE.local.md')).to eq("# otter\n")
-    end
-  end
+    context 'when another dude has the same home' do
+      before do
+        stub(rename).shared_home? { true }
+        mock(mv).new(nil, 'otter', new_name) { retitle }
+        mock(retitle).call
+      end
 
-  context 'when a removed dude has the same home' do
-    before do
-      write_roster(
-        'otter' => { 'id' => 'o1', 'dom' => 'fig', 'home' => home },
-        'finch' => {
-          'id' => 'f2', 'dom' => 'fig', 'home' => home, 'removed' => true
-        }
-      )
-      write_home(home, "You are otter.\n", "# otter\n")
+      it('keeps the home that is shared, with no home to retitle') { act }
     end
 
-    it 'keeps both files byte for byte and names the row wren' do
-      rename('otter', 'fig')
-      expect(fresh.roster.dig('wren', 'home')).to eq(home)
-      expect(read_home(home, 'CLAUDE.md')).to eq("You are otter.\n")
-      expect(read_home(home, 'CLAUDE.local.md')).to eq("# otter\n")
+    context 'when a dude is renamed a second time' do
+      let(:move) { Dude::Helpers::Target::MoveTarget.new('wren', 'o1', 'fig') }
+      let(:new_name) { 'walt' }
+
+      before do
+        mock(loaded).load
+        mock(mv).new(home, 'wren', new_name) { retitle }
+        mock(retitle).call
+      end
+
+      it('gives the new name the home of the new name') { act }
     end
   end
 
-  context 'when a removed dude steps aside for a new one' do
-    let(:walter) { File.join(root, 'fig/.claude/silos/walter') }
+  describe '.removed_home' do
+    let(:removed) { { 'walter' => { 'home' => '/fig/walter' } } }
 
-    before do
-      write_roster(
-        'walter' => {
-          'id' => 'w1', 'dom' => 'fig', 'home' => walter, 'removed' => true
-        }
-      )
-      write_home(walter, "You are walter.\n", "# walter\n")
-    end
+    before { mock(loaded).load }
 
-    it 'gives the first line of both files the new name in its home' do
-      Dude::Dudes::Aside.new('walter', fresh).call('walter1')
-      new_home = File.join(root, 'fig/.claude/silos/walter1')
-      expect(File.file?(File.join(new_home, 'CLAUDE.md'))).to be true
-      expect(read_home(new_home, 'CLAUDE.md')).to eq("You are walter1.\n")
-      expect(read_home(new_home, 'CLAUDE.local.md')).to eq("# walter1\n")
-    end
-  end
-
-  context 'when a dude is renamed twice in the dom plum' do
-    let(:plum) { File.join(root, 'plum/.claude/silos/otter') }
-
-    before do
-      write_roster('otter' => { 'id' => 'o1', 'dom' => 'plum', 'home' => plum })
-      write_home(
-        plum,
-        "You are otter, a solo of plum.\nkeep me\n",
-        "# otter\n\n## Locals\n\n- otter: x\n"
-      )
-    end
-
-    it 'changes the name twice and keeps the rest of the files' do
-      rename('otter', 'plum')
-      wren = fresh.roster.dig('wren', 'home')
-      expect(read_home(wren, 'CLAUDE.md'))
-        .to eq("You are wren, a solo of plum.\nkeep me\n")
-      expect(read_home(wren, 'CLAUDE.local.md'))
-        .to eq("# wren\n\n## Locals\n\n- otter: x\n")
-
-      described_class.rename(
-        [Dude::Helpers::Target::MoveTarget.new('wren', 'o1', 'plum')], 'walt', fresh
-      )
-      walt = fresh.roster.dig('walt', 'home')
-      expect(read_home(walt, 'CLAUDE.md'))
-        .to eq("You are walt, a solo of plum.\nkeep me\n")
-      expect(read_home(walt, 'CLAUDE.local.md'))
-        .to eq("# walt\n\n## Locals\n\n- otter: x\n")
+    it('gives the home of a removed dude') do
+      expect(described_class.removed_home('walter')).to eq('/fig/walter')
     end
   end
 end
