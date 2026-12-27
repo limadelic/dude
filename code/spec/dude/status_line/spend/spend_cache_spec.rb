@@ -34,7 +34,8 @@ describe Dude::StatusLine::Spend::SpendCache do
     context 'with a fresh cache' do
       let(:usage) { sut.fetch { raise 'asked' } }
 
-      after { received(files).write.with_any_args.times(0) }
+      before { stub(files).write }
+      after { received(files).write.with_any_args.times(0).call }
 
       it('returns the cached value') { expect(usage).to eq cache_value }
     end
@@ -44,7 +45,8 @@ describe Dude::StatusLine::Spend::SpendCache do
       let(:cached) { { 'updated_at' => (now - 60).iso8601, 'spend' => 25.5 } }
       let(:no_limit) { { spend: 25.5, limit: nil } }
 
-      after { received(files).write.with_any_args.times(0) }
+      before { stub(files).write }
+      after { received(files).write.with_any_args.times(0).call }
 
       it('reads the missing limit as nil') { expect(usage).to eq no_limit }
     end
