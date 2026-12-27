@@ -38,14 +38,17 @@ describe Dude::StatusLine::SectionBuilder do
     context 'with no spend' do
       let(:other) { builder.build(%w[context usage]).compact }
       let(:colors) { Dude::StatusLine::Format::COLORS }
-      let(:brain) { "#{colors[:green]}🧠 ░░░░░░░░░#{colors[:reset]}" }
+      let(:brain) do
+        "#{colors[:green]}#{Dude::StatusLine::Brain::Context::EMOJI} " \
+          "░░░░░░░░░#{colors[:reset]}"
+      end
 
       before do
         stub(provider).get.with_no_args { nil }
         stub(ENV).[]('TERMINAL_EMULATOR') { nil }
       end
 
-      it('shows no bar') { expect(usage.compact).to eq [] }
+      it('shows no bar') { expect(usage).to eq [nil, nil] }
 
       it('shows the other pieces alone') { expect(other).to eq [brain] }
     end
@@ -85,9 +88,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   let(:client) { Dude::StatusLine::Spend::AnthropicSpendClient }
 
   def bars
-    [sut.get.daily_bar, sut.get.monthly_bar].map do |bar|
-      bar.gsub(/\e\[[^m]*m/, '')
-    end
+    [sut.get.daily_bar, sut.get.monthly_bar]
   end
 
   describe 'with DUDE_NO_KEYCHAIN in the process env' do
@@ -110,19 +111,23 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     before do
       stub(cache).saved.with_no_args { saved }
       stub(checkpoint).read.with_no_args { day }
-      dont_allow(checkpoint).write(**saved_day)
+      stub(checkpoint).write
       dont_allow(token).fetch.with_no_args
       dont_allow(client).new('abc')
     end
 
+    let(:no_write) { received(checkpoint).write(**saved_day).times(0) }
+
     it('shows the saved day and month') { expect(bars).to eq expected }
+
+    it('writes no checkpoint') { bars.then { no_write.call } }
 
     {
       'with no cache' => nil,
       'with a cache of no spend' => { spend: nil, limit: nil }
-    }.each do |name, usage|
+    }.each do |name, saved_cache|
       context name do
-        let(:saved) { usage }
+        let(:saved) { saved_cache }
 
         it('has no spend') { expect(sut.get).to be_nil }
       end
@@ -143,8 +148,16 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     context 'with a limit' do
+      let(:colors) { Dude::StatusLine::Format::COLORS }
       let(:saved) { { spend: 12.5, limit: 100 } }
-      let(:expected) { ["🌞 #{'░' * 9}", "🌛 █#{'░' * 8}"] }
+      let(:expected) do
+        [
+          "#{colors[:green]}🌞 #{'░' * 9}#{colors[:reset]}",
+          "#{colors[:red]}🌛 █#{'░' * 8}#{colors[:reset]}"
+        ]
+      end
+
+      before { stub(Time).now.with_no_args { Time.new(2026, 6, 2, 12) } }
 
       {
         'with no status' => {},
@@ -185,15 +198,15 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       mock(token).fetch.with_no_args { 'abc' }
       stub(cache).fetch.with_no_args { { spend: nil, limit: nil } }
       stub(checkpoint).read.with_no_args { day }
-      stub(checkpoint).write(**nil_day)
+      stub(checkpoint).write
       sut.get
     end
 
-    let(:write) { received(checkpoint).write(**nil_day).times(0) }
+    let(:no_write) { received(checkpoint).write(**nil_day).times(0) }
 
     it('has no spend') { expect(sut.get).to be_nil }
 
-    it('saves nothing') { write.call }
+    it('saves nothing') { no_write.call }
   end
 
   describe 'with a checkpoint that cannot write' do
@@ -240,7 +253,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
     before do
       mock(token).fetch.with_no_args { 'abc' }
-      stub(cache).fetch.with_no_args { |&block| block.call }
+      stub(cache).fetch.with_no_args do |&block|
+        block.call || { spend: nil, limit: nil }
+      end
       stub(checkpoint).read.with_no_args { day }
       mock(client).new('abc') { usage_client }
       stub(usage_client).fetch.with_no_args { nil }
