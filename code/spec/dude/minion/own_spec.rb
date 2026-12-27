@@ -50,8 +50,9 @@ describe Dude::Minion::Own do
 
     context 'when the path is relative' do
       let(:rel) { 'CLAUDE.local.md' }
+      let(:any_local) { satisfy { _1.end_with?('CLAUDE.local.md') } }
 
-      before { stub(disk).realdirpath(anything) { own } }
+      before { stub(disk).realdirpath(any_local) { own } }
 
       it('refuses a relative path') { expect(local?('Edit', rel)).to be false }
     end
