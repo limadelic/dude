@@ -114,6 +114,7 @@ describe Dude::StatusLine::Format do
     it('shows at least 1 block') { expect(small.count('█')).to be >= 1 }
     it('caps the bar at 100 percent') { expect(full).to include('█' * 9) }
     it('empties the bar below 0 percent') { expect(empty).to include('░' * 9) }
+    it('no band by default') { expect(bar(50, '🧠')).not_to include("\e[41m") }
 
     describe 'terminal default' do
       context 'in JetBrains' do
@@ -205,6 +206,7 @@ describe Dude::StatusLine::Format do
       before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
       it('no space') { expect(fmt.strip(output)).to eq('🎭³') }
+      it('colors the emoji') { expect(output).to eq("#{green}🎭³#{reset}") }
     end
   end
 
@@ -282,5 +284,7 @@ describe Dude::StatusLine::Format do
     }.each do |name, (input, wanted)|
       it(name) { expect(fmt.strip(input)).to eq(wanted) }
     end
+
+    it('removes a bare reset') { expect(fmt.strip("\e[m")).to eq('') }
   end
 end
