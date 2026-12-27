@@ -21,6 +21,7 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
   let(:dudes) { Object.new }
   let(:data) { %w[usage registry] }
   let(:paint) { Dude::StatusLine::Format::COLORS }
+  let(:hot) { '🧙' }
 
   def quiet(emoji)
     "#{paint[:green]}#{emoji} #{'░' * 9}#{paint[:reset]}"
@@ -39,11 +40,11 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
     end
 
     context 'when a dude is hot' do
-      let(:want) { [quiet('🌞'), '🧙', quiet('🌛')] }
+      let(:want) { [quiet('🌞'), hot, quiet('🌛')] }
 
       before do
         mock(list).new('usage', 'registry') { dudes }
-        mock(dudes).call { '🧙' }
+        mock(dudes).call { hot }
       end
 
       it('is after the sun') { expect(usage).to eq(want) }
@@ -74,7 +75,7 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
       stub(sun).new(session) { band }
       stub(band).list_data { data }
       stub(list).new('usage', 'registry') { dudes }
-      stub(dudes).call { '🧙' }
+      stub(dudes).call { hot }
       mock(week).new(session) { band }
     end
 
