@@ -139,30 +139,30 @@ describe Dude::Uninstall::StateFiles do
     it('moves only the state files') { expect(result).to eq [] }
   end
 
-  context 'with the real objects of the defaults' do
-    let(:real_git) { Object.new }
-
-    context 'with the status file' do
+  context 'with the default File, GitCheck and Mover' do
+    context 'with a status file' do
       let(:sut) { described_class.new('/h', '/f') }
+      let(:git_check) { Object.new }
 
       before do
         stub(File).file? { _1 == '/h/status.json' }
         stub(File).read { status }
-        mock(Dude::Uninstall::GitCheck).new { real_git }
-        stub(real_git).tracked? { false }
+        mock(Dude::Uninstall::GitCheck).new { git_check }
+        stub(git_check).tracked? { false }
         mock(Dude::Uninstall::Mover)
           .move('/h/status.json', '/f/status.json') { true }
       end
 
-      it('moves it with the real objects') { expect(result).to eq [] }
+      it('moves it through the defaults') { expect(result).to eq [] }
     end
 
-    context 'with git that cannot run' do
+    context 'with a GitCheck that cannot check the file' do
       let(:sut) { described_class.new('/h', '/f', files: files, mover: mover) }
       let(:there) { ['/h/status.json'] }
+      let(:tracked) { ['/h/status.json'] }
       let(:note) { "status.json (#{reason})" }
 
-      before { stub(Open3).capture3 { raise Errno::ENOENT } }
+      before { mock(Dude::Uninstall::GitCheck).new { git } }
 
       it('keeps it and names why') { expect(result).to eq [note] }
     end

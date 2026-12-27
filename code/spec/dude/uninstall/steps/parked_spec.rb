@@ -203,6 +203,7 @@ describe Dude::Uninstall::Steps::Parked do
     before do
       dont_allow(mover).move
       dont_allow(dirs).rmdir
+      dont_allow(dirs).children(off)
     end
 
     it('does not look in it') { expect(result).to eq [] }
@@ -216,7 +217,7 @@ describe Dude::Uninstall::Steps::Parked do
       dont_allow(dirs).rmdir
     end
 
-    it('names nothing and does not look in it') { expect(result).to eq [] }
+    it('names nothing and removes nothing') { expect(result).to eq [] }
   end
 
   context 'with the real objects of the defaults' do

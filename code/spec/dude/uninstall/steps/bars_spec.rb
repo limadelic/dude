@@ -151,7 +151,7 @@ describe Dude::Uninstall::Steps::Bars do
       it('stays for it') { expect(result).to eq [] }
     end
 
-    context 'when git cannot run and the seam answers' do
+    context 'when git cannot run' do
       let(:answer) { raise Errno::ENOENT }
 
       it('stays for everything') { expect(result).to eq [] }
