@@ -1,6 +1,7 @@
 require 'json'
 require_relative '../../helpers'
 require_relative '../../job/reader'
+require_relative '../../uninstall/real_path'
 require_relative '../../loops/agents'
 require_relative 'strays'
 require_relative 'twin_groups'
@@ -23,8 +24,12 @@ module Dude
         private
 
         def doms
-          Helpers.registry.doms.values
-            .map { |dom| File.expand_path(dom['label']) }
+          Helpers.registry.doms.values.map { |dom| folder(dom['label']) }
+        end
+
+        def folder(label)
+          path = File.expand_path(label)
+          Uninstall::RealPath.of(path) || path
         end
       end
     end
