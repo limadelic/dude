@@ -47,7 +47,7 @@ describe Dude::Dudes::Birth::Jobs do
       context 'when claude is gone on the stop' do
         before { stops(claude, missing) }
 
-        it('still removes the job') { sut.drop }
+        it('still removes the job') { expect(sut.drop).to eq(%w[job9]) }
       end
 
       context 'when claude is gone before the list' do
