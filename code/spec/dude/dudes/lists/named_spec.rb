@@ -5,7 +5,6 @@ describe Dude::Dudes::Lists::Named do
 
   let(:registry) { Object.new }
   let(:parentage) { Object.new }
-  let(:filter) { Dude::Grammar::Sentence::Filter }
   let(:rows) { {} }
   let(:terms) { [] }
 
@@ -14,7 +13,9 @@ describe Dude::Dudes::Lists::Named do
     stub(registry).parentage { parentage }
   end
 
-  def term(kind, name = nil) = filter.new(kind, name, false)
+  def term(kind, name = nil)
+    Dude::Grammar::Sentence::Filter.new(kind, name, false)
+  end
 
   def refusal = described_class.new(terms, registry).refuse
 
