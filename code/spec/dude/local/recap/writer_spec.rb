@@ -85,7 +85,7 @@ describe Dude::Local::Recap::Writer do
     end
 
     context 'when the local is empty' do
-      let(:old) { '' }
+      let(:old) { ''.b }
       let(:wanted) { "## New\n\n- sale at nune\n- tide at noon\n" }
 
       it('makes it with only the New section') { expect(sut.call).to be(true) }
@@ -132,7 +132,7 @@ describe Dude::Local::Recap::Writer do
 
     before do
       mock(Dude::Local::Recap::Disk).new { disk }
-      stub(disk).replace
+      stub(disk).replace(path, wanted)
     end
 
     it('takes its disk from the real class') { expect(sut.call).to be(true) }
