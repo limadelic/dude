@@ -50,11 +50,11 @@ module Dude
           { 'DUDE_RESTART' => @flag },
           'claude', 'agents', SKIP
         )
-        missing_claude if started.nil?
+        no_claude if started.nil?
         @code = exit_code(started)
       end
 
-      def missing_claude
+      def no_claude
         warn 'command not found: claude'
         exit 127
       end
