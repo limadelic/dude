@@ -12,6 +12,7 @@ describe Dude::Dom::Creation do
   let(:doms) { {} }
   let(:folder) { Object.new }
   let(:roster) { Object.new }
+  let(:said) { output("made: 🦓 zulu\n").to_stdout }
 
   before do
     stub(registry).retired { retired }
@@ -22,20 +23,22 @@ describe Dude::Dom::Creation do
     let(:links) { [['/fixture/here', bare], [bare, full]] }
     let(:row) { { 'label' => "~/dom/#{full}", 'path' => '/fixture/here' } }
 
-    before do
-      stub(folder).path { '/fixture/here' }
-      stub(folder).link
-      stub(roster).add
-    end
+    before { stub(folder).path { '/fixture/here' } }
 
     describe 'the links' do
-      before { mock(folder).link(links) }
+      before do
+        mock(folder).link(links)
+        stub(roster).add('doms', bare, row)
+      end
 
       it('are the name and the name with its emoji') { sut.call }
     end
 
     describe 'the row' do
-      before { mock(roster).add('doms', bare, row) }
+      before do
+        stub(folder).link(links)
+        mock(roster).add('doms', bare, row)
+      end
 
       it('has the label and the path') { sut.call }
     end
@@ -52,25 +55,27 @@ describe Dude::Dom::Creation do
     end
 
     context 'when the dom is made' do
+      let(:links) { [['/fixture/here', 'zulu'], ['zulu', 'zulu  🦓']] }
+      let(:row) { { 'label' => '~/dom/zulu  🦓', 'path' => '/fixture/here' } }
+
       before do
-        stub(folder).path
-        stub(folder).link
-        stub(roster).add
+        stub(folder).path { '/fixture/here' }
+        stub(folder).link(links)
+        stub(roster).add('doms', 'zulu', row)
       end
 
-      it 'prints the made dom with its emoji' do
-        expect { sut.call }.to output("made: 🦓 zulu\n").to_stdout
-      end
+      it('prints the made dom') { expect { sut.call }.to said }
     end
 
     context 'when the roster is the default one' do
       let(:sut) { described_class.new(name, emoji, registry, folder) }
+      let(:links) { [['/fixture/here', 'zulu'], ['zulu', 'zulu  🦓']] }
       let(:row) { { 'label' => '~/dom/zulu  🦓', 'path' => '/fixture/here' } }
 
       before do
         stub(Dude::Dudes::Roster).new.with_no_args { roster }
         stub(folder).path { '/fixture/here' }
-        stub(folder).link
+        stub(folder).link(links)
         mock(roster).add('doms', 'zulu', row)
       end
 
