@@ -38,10 +38,7 @@ module Dude
         end
 
         def saved_spend
-          usage = @cache.saved
-          return nil unless usage && usage[:spend]
-
-          build_spend(usage)
+          build_spend(@cache.saved)
         end
 
         def spend_for(token)
