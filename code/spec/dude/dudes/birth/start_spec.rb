@@ -123,4 +123,14 @@ describe Dude::Dudes::Birth::Start do
         .to raise_error(Dude::Dudes::Birth::Start::Failed, 'no room')
     end
   end
+
+  context 'when claude gives no job id' do
+    let(:out) { "started\n" }
+
+    let(:failed) { Dude::Dudes::Birth::Start::Failed }
+
+    it('raises that claude gave no job id') do
+      expect { sut.call }.to raise_error(failed, 'claude gave no job id')
+    end
+  end
 end

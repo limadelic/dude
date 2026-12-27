@@ -195,6 +195,14 @@ describe Dude::Dudes::Birth::Creation do
 
         it('leaves him there') { expect { sut.call }.to fails(text) }
       end
+
+      context 'when a removed dude has the name in another folder' do
+        let(:removed) { ['robin'] }
+
+        before { dont_allow(kit).aside }
+
+        it('sets nothing aside') { expect { sut.call }.to fails(text) }
+      end
     end
 
     context 'when a removed dude has the name' do
