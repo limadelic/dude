@@ -26,6 +26,7 @@ describe Dude::Display::Bar::Switch do
 
   describe '#on' do
     let(:turn) { sut.on }
+    let(:already_on) { output("bar is on already\n").to_stdout }
 
     context 'with no status line' do
       before do
@@ -55,14 +56,14 @@ describe Dude::Display::Bar::Switch do
         dont_allow(record).statusline
       end
 
-      it 'writes nothing' do
-        expect { turn }.to output("bar is on already\n").to_stdout
-      end
+      it('writes nothing') { expect { turn }.to already_on }
     end
   end
 
   describe '#off' do
     let(:turn) { sut.off }
+    let(:said_off) { output("bar is off\n").to_stdout }
+    let(:already_off) { output("bar is off already\n").to_stdout }
 
     context 'with a bar to forget' do
       before do
@@ -75,9 +76,7 @@ describe Dude::Display::Bar::Switch do
 
         before { mock(file).write({ 'theme' => 'dark', 'a' => 1 }) }
 
-        it 'takes it out' do
-          expect { turn }.to output("bar is off\n").to_stdout
-        end
+        it('takes it out') { expect { turn }.to said_off }
       end
 
       context 'with our status line at another path' do
@@ -85,17 +84,13 @@ describe Dude::Display::Bar::Switch do
 
         before { mock(file).write({}) }
 
-        it 'takes it out' do
-          expect { turn }.to output("bar is off\n").to_stdout
-        end
+        it('takes it out') { expect { turn }.to said_off }
       end
 
       context 'with no status line' do
         before { dont_allow(file).write }
 
-        it 'writes nothing' do
-          expect { turn }.to output("bar is off already\n").to_stdout
-        end
+        it('writes nothing') { expect { turn }.to already_off }
       end
     end
   end
@@ -137,5 +132,42 @@ describe Dude::Display::Bar::Switch do
     context 'with no status line' do
       it('is off') { expect(sut.word).to eq 'off' }
     end
+  end
+
+  context 'with the default file' do
+    let(:sut) { described_class.new(state, command: command, record: record) }
+
+    before do
+      mock(Dude::Local::Session).home { '/made/up/.claude' }
+      mock(Dude::Settings::SettingsFile)
+        .new('/made/up/.claude/settings.json') { file }
+    end
+
+    it('reads the settings of home') { expect(sut.word).to eq 'off' }
+  end
+
+  context 'with the default command' do
+    let(:sut) { described_class.new(state, file: file, record: record) }
+    let(:settings) { { 'statusLine' => ours } }
+    let(:already) { output("bar is on already\n").to_stdout }
+
+    before do
+      mock(Dude::Bin).path { '/opt/tools/dude' }
+      dont_allow(file).write
+    end
+
+    it('is on already') { expect { sut.on }.to already }
+  end
+
+  context 'with the default record' do
+    let(:sut) { described_class.new(state, command: command, file: file) }
+
+    before do
+      mock(Dude::Settings::SettingsRecord).new { record }
+      mock(file).write(bare.merge('statusLine' => ours))
+      mock(record).statusline(ours)
+    end
+
+    it('adds it') { expect { sut.on }.to output("bar is on\n").to_stdout }
   end
 end
