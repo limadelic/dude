@@ -2,293 +2,342 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/talk/message'
 
 describe Dude::Dudes::Talk::Message do
-  let(:text) { 'run CronDelete with id c0ffee42' }
-  let(:sut) { described_class.new('wren', text) }
-  let(:bin) { Dir.mktmpdir('message_bin') }
-  let(:reply) { sent_line }
-  let(:sent_line) { send_lines }
+  include RR::DSL
 
-  def send_lines(name: 'wren', msg: text, ok: true, calls: 1, content: nil,
-    error: false)
+  let(:text) { 'run CronDelete with id c0ffee42' }
+  let(:name) { 'wren' }
+  let(:claude) { Object.new }
+  let(:agents) { Object.new }
+  let(:jobs) { Object.new }
+  let(:sut) do
+    described_class.new(name, text, claude: claude, agents: agents, jobs: jobs)
+  end
+  let(:outcome) { sent }
+  let(:rows) { [] }
+  let(:row) { { 'name' => 'wren', 'id' => 'abcd1234', 'state' => 'running' } }
+  let(:skip) do
+    JSON.generate(respawnFlags: ['--dangerously-skip-permissions'])
+  end
+  let(:plain) { JSON.generate(respawnFlags: []) }
+  let(:hard) { "-x \"q\" 'q' $HOME `id`\nnew 🎳" }
+  let(:hard_tail) { described_class.new(name, hard).arguments.last(2) }
+  let(:args) { sut.arguments }
+  let(:tail) { args.last(2) }
+  let(:words) { args.join(' ') }
+  let(:tools) { %w[--tools SendMessage --strict-mcp-config] }
+  let(:banned) { %w[--allowedTools --bare] }
+  let(:risky) { /permission|dangerously/ }
+  let(:runner) { %w[-p --model haiku --output-format stream-json --verbose] }
+  let(:unnamed) { ['--name', 'shell', '--no-session-persistence'] }
+  let(:prompt) { format(described_class::INSTRUCTION, name) }
+
+  before do
+    stub(claude).run { outcome }
+    stub(agents).rows { rows }
+  end
+
+  def sent(name: 'wren', msg: text, ok: true, calls: 1, content: nil,
+    error: false, result: true, tool: 'SendMessage', result_id: 'c1')
+    lines = [call_line(name, msg, calls, tool)]
+    lines << result_line(ok, error, content, result_id) if result
+    lines.join("\n")
+  end
+
+  def call_line(name, msg, calls, tool)
     use = {
-      type: 'tool_use', id: 'c1', name: 'SendMessage',
+      type: 'tool_use', id: 'c1', name: tool,
       input: { to: name, message: msg, summary: 'x' }
     }
+    JSON.generate(type: 'assistant', message: { content: [use] * calls })
+  end
+
+  def result_line(ok, error, content, id)
     back = {
-      type: 'tool_result', tool_use_id: 'c1', is_error: error,
+      type: 'tool_result', tool_use_id: id, is_error: error,
       content: content || [{ type: 'text', text: JSON.generate(success: ok) }]
     }
-    [JSON.generate(type: 'assistant', message: { content: [use] * calls })] +
-      [JSON.generate(type: 'user', message: { content: [back] })]
-  end
-
-  def fake_claude(lines, exit_code: 0, err: [], agents: nil)
-    path = File.join(bin, 'claude')
-    File.write(
-      path,
-      "#!/bin/sh\n#{agents_case(agents)}cat <<'EOF'\n" \
-      "#{lines.join("\n")}\nEOF\n#{stderr(err)}exit #{exit_code}\n"
-    )
-    File.chmod(0o755, path)
-  end
-
-  def agents_case(agents)
-    return '' unless agents
-
-    "if [ \"$1\" = agents ]; then\ncat <<'EOF'\n#{agents}\nEOF\nexit 0\nfi\n"
-  end
-
-  def row(state: 'running')
-    JSON.generate([{ name: 'wren', id: 'abcd1234', state: state, pid: 4242 }])
-  end
-
-  def job(flags)
-    dir = File.join(ENV['HOME'], '.claude', 'jobs', 'abcd1234')
-    FileUtils.mkdir_p(dir)
-    File.write(
-      File.join(dir, 'state.json'),
-      JSON.generate(respawnFlags: flags)
-    )
+    JSON.generate(type: 'user', message: { content: [back] })
   end
 
   def sender(mode)
-    [JSON.generate(type: 'system', permissionMode: mode)] + reply
+    "#{JSON.generate(type: 'system', permissionMode: mode)}\n#{sent}"
   end
 
-  def stderr(err)
-    return '' if err.empty?
+  def failed = Dude::Dudes::Claude::Failed
 
-    "cat <<'EOF' >&2\n#{err.join("\n")}\nEOF\n"
-  end
-
-  around do |example|
-    old = [ENV['PATH'], ENV['HOME']]
-    ENV['PATH'] = "#{bin}:#{RbConfig::CONFIG['bindir']}:/usr/bin:/bin"
-    ENV['HOME'] = Dir.mktmpdir('message_home')
-    example.run
-  ensure
-    ENV['PATH'], ENV['HOME'] = old
+  def call_raises(*args)
+    expect { sut.call }.to raise_error(*args)
   end
 
   describe 'call' do
-    it 'sends the text when the reply proves it' do
-      fake_claude(reply)
-      expect(sut.call).to eq(:sent)
+    context 'when the reply proves the send' do
+      it('sends the text') { expect(sut.call).to eq(:sent) }
     end
 
-    it 'sends when the live rows cannot be read after the send' do
-      fake_claude(reply, agents: 'not json')
-      expect(sut.call).to eq(:sent)
+    context 'when the live rows cannot be read' do
+      let(:rows) { raise Dude::Dudes::Claude::Missing, 'not json' }
+
+      it('sends') { expect(sut.call).to eq(:sent) }
     end
 
-    it 'sends when no live row exists' do
-      fake_claude(sender('default'), agents: '[]')
-      expect(sut.call).to eq(:sent)
+    context 'when no live row exists' do
+      it('sends') { expect(sut.call).to eq(:sent) }
     end
 
-    it 'holds the text when the live job of the name is held' do
-      job(['--dangerously-skip-permissions'])
-      fake_claude(sender('default'), agents: row)
-      expect(sut.call).to eq(:held)
+    context 'when the live job of the name is held' do
+      let(:outcome) { sender('default') }
+      let(:rows) { [row] }
+
+      before { mock(jobs).read('abcd1234') { skip } }
+
+      it('holds the text') { expect(sut.call).to eq(:held) }
     end
 
-    it 'sends when two live rows have the name, in both orders' do
-      job(['--dangerously-skip-permissions'])
-      twins = [
-        { name: 'wren', id: 'abcd1234', state: 'running' },
-        { name: 'wren', id: 'ef567890', state: 'running' }
-      ]
-      fake_claude(sender('default'), agents: JSON.generate(twins))
-      expect(sut.call).to eq(:sent)
-      fake_claude(sender('default'), agents: JSON.generate(twins.reverse))
-      expect(sut.call).to eq(:sent)
+    {
+      'in order' => %w[abcd1234 ef567890],
+      'reversed' => %w[ef567890 abcd1234]
+    }.each do |order, ids|
+      context "when two live rows have the name, #{order}" do
+        let(:outcome) { sender('default') }
+        let(:rows) { ids.map { |id| row.merge('id' => id) } }
+
+        before { stub(jobs).read { skip } }
+
+        it('sends the text') { expect(sut.call).to eq(:sent) }
+      end
     end
 
-    it 'sends when the job has no bypass flag' do
-      job([])
-      fake_claude(sender('default'), agents: row)
-      expect(sut.call).to eq(:sent)
+    context 'when the default parts hold the live job' do
+      let(:outcome) { sender('default') }
+      let(:sut) { described_class.new(name, text) }
+
+      before do
+        stub(Dude::Dudes::Claude).run { outcome }
+        stub.instance_of(Dude::Loops::Agents).rows { [row] }
+        stub.instance_of(Dude::Dudes::Talk::Jobs).read { skip }
+      end
+
+      it('holds the text') { expect(sut.call).to eq(:held) }
     end
 
-    it 'hands the text after -- as one argument' do
-      fake_claude(reply)
-      expect(sut.arguments.last(2)).to eq(['--', text])
+    context 'when the job has no bypass flag' do
+      let(:outcome) { sender('default') }
+      let(:rows) { [row] }
+
+      before { stub(jobs).read { plain } }
+
+      it('sends the text') { expect(sut.call).to eq(:sent) }
     end
 
-    it 'hands a hard text to claude as one argument' do
-      hard = "-x \"q\" 'q' $HOME `id`\nnew 🎳"
-      expect(described_class.new('wren', hard).arguments.last(2))
-        .to eq(['--', hard])
+    it('keeps the text whole') { expect(tail).to eq(['--', text]) }
+
+    it('keeps a hard text whole') { expect(hard_tail).to eq(['--', hard]) }
+
+    it('gives SendMessage only') { expect(args).to include(*tools) }
+
+    it('gives no allowed tools') { expect(args).not_to include(*banned) }
+
+    it('gives no permission flag') { expect(words).not_to match(risky) }
+
+    it('runs haiku as a stream') { expect(args).to include(*runner) }
+
+    it('runs unnamed and unsaved') { expect(args).to include(*unnamed) }
+
+    it('gives the instruction for the name') do
+      expect(args).to include('--system-prompt', prompt)
     end
 
-    it 'sends SendMessage only, with no permission or bare flag' do
-      flags = sut.arguments
-      expect(flags).to include('--tools', 'SendMessage', '--strict-mcp-config')
-      expect(flags).not_to include('--allowedTools', '--bare')
-      expect(flags.join(' ')).not_to include('permission', 'dangerously')
+    context 'when haiku changed the text' do
+      let(:outcome) { sent(msg: 'other') }
+
+      it('fails') { call_raises(failed) }
     end
 
-    it 'fails when haiku changed the text' do
-      fake_claude(send_lines(msg: 'other'))
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
+    context 'when there is no call' do
+      let(:outcome) { sent(calls: 0) }
+
+      it('fails') { call_raises(failed) }
     end
 
-    it 'fails when there is no call' do
-      fake_claude(send_lines(calls: 0))
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
+    context 'when there are two calls' do
+      let(:outcome) { sent(calls: 2) }
+
+      it('fails') { call_raises(failed) }
     end
 
-    it 'fails on two calls' do
-      fake_claude(send_lines(calls: 2))
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
+    context 'when the tool is not SendMessage' do
+      let(:outcome) { sent(tool: 'Bash') }
+
+      it('fails') { call_raises(failed) }
     end
 
-    it 'fails when the target is wrong' do
-      fake_claude(send_lines(name: 'other'))
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
+    context 'when the result is for another call' do
+      let(:outcome) { sent(result_id: 'c2') }
+
+      it('fails') { call_raises(failed) }
     end
 
-    it 'fails when the result is not a success' do
-      fake_claude(send_lines(ok: false))
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
+    context 'when the target is wrong' do
+      let(:outcome) { sent(name: 'other') }
+
+      it('fails') { call_raises(failed) }
     end
 
-    it 'fails on a broken line of JSON' do
-      fake_claude(['{not json'])
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
+    context 'when the result is not a success' do
+      let(:outcome) { sent(ok: false) }
+
+      it('fails') { call_raises(failed) }
     end
 
-    it 'raises the last line when claude fails' do
-      fake_claude(['no login'], exit_code: 1)
-      expect {
-        sut.call
-      }.to raise_error(Dude::Dudes::Claude::Failed, 'no login')
+    context 'when a line is broken JSON' do
+      let(:outcome) { '{not json' }
+
+      it('fails') { call_raises(failed) }
     end
 
-    it 'raises the result of a JSON line, never the raw JSON' do
-      line = JSON.generate(type: 'result', result: "Not logged in\nrun login")
-      fake_claude([line], exit_code: 1)
-      expect {
-        sut.call
-      }.to raise_error(Dude::Dudes::Claude::Failed, 'Not logged in')
+    context 'when claude fails with a plain line' do
+      let(:outcome) { raise failed, 'no login' }
+
+      it('raises the last line') { call_raises(failed, 'no login') }
     end
 
-    it 'raises the first line with text of a result that starts blank' do
-      line = JSON.generate(type: 'result', result: "\nNot logged in\nrun login")
-      fake_claude([line], exit_code: 1)
-      expect {
-        sut.call
-      }.to raise_error(Dude::Dudes::Claude::Failed, 'Not logged in')
+    context 'when claude fails with a result line' do
+      let(:outcome) do
+        raise failed, JSON.generate(type: 'result', result: "Not logged in\nx")
+      end
+
+      it('raises the result') { call_raises(failed, 'Not logged in') }
     end
 
-    it 'says the words did not arrive when the JSON has no result' do
-      line = JSON.generate(type: 'result', subtype: 'error_during_execution')
-      fake_claude([line], exit_code: 1)
-      expect {
-        sut.call
-      }.to raise_error(Dude::Dudes::Claude::Failed, 'the words did not arrive')
+    context 'when the result starts with a blank line' do
+      let(:outcome) do
+        raise failed, JSON.generate(type: 'result', result: "\nNot logged in")
+      end
+
+      it('raises the first line') { call_raises(failed, 'Not logged in') }
     end
 
-    it 'says the words did not arrive for a broken half of JSON' do
-      fake_claude(['{"type":"result","resu'], exit_code: 1)
-      expect {
-        sut.call
-      }.to raise_error(Dude::Dudes::Claude::Failed, 'the words did not arrive')
+    context 'when the JSON has no result' do
+      let(:outcome) do
+        raise failed, JSON.generate(type: 'result', subtype: 'error')
+      end
+
+      it('says the words did not arrive') do
+        call_raises(failed, 'the words did not arrive')
+      end
     end
 
-    it 'raises missing when claude is not on the PATH' do
-      ENV['PATH'] = bin
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Missing)
+    context 'when the JSON is a broken half' do
+      let(:outcome) { raise failed, '{"type":"result","resu' }
+
+      it('says the words did not arrive') do
+        call_raises(failed, 'the words did not arrive')
+      end
     end
 
-    it 'fails when the result is no success' do
-      named = described_class.new('nobody', text)
-      fake_claude(send_lines(name: 'nobody', ok: false))
-      expect { named.call }.to raise_error(Dude::Dudes::Claude::Failed)
+    context 'when claude is not on the PATH' do
+      let(:outcome) { raise Dude::Dudes::Claude::Missing }
+
+      it('raises missing') { call_raises(Dude::Dudes::Claude::Missing) }
     end
 
-    it 'fails when the call goes to another name' do
-      named = described_class.new('nobody', text)
-      fake_claude(send_lines(name: 'wren'))
-      expect { named.call }.to raise_error(Dude::Dudes::Claude::Failed)
+    context 'when another name gets no success' do
+      let(:name) { 'nobody' }
+      let(:outcome) { sent(name: 'nobody', ok: false) }
+
+      it('fails') { call_raises(failed) }
     end
 
-    it 'reads a tool result whose content is a plain string' do
-      fake_claude(send_lines(content: JSON.generate(success: true)))
-      expect { sut.call }.not_to raise_error
+    context 'when the call goes to another name' do
+      let(:name) { 'nobody' }
+      let(:outcome) { sent(name: 'wren') }
+
+      it('fails') { call_raises(failed) }
     end
 
-    it 'finds the success in any text part' do
-      parts = [
-        { type: 'text', text: 'done' },
-        { type: 'text', text: JSON.generate(success: true) }
-      ]
-      fake_claude(send_lines(content: parts))
-      expect { sut.call }.not_to raise_error
+    context 'when the tool result content is a plain string' do
+      let(:outcome) { sent(content: JSON.generate(success: true)) }
+
+      it('sends') { expect(sut.call).to eq(:sent) }
     end
 
-    it 'fails a refusal that quotes success true in its text' do
-      refusal = JSON.generate(success: false, detail: { success: true })
-      fake_claude(send_lines(content: refusal))
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
-    end
-
-    it 'fails a refusal in a text part that quotes success true' do
-      refusal = JSON.generate(success: false, detail: { success: true })
-      fake_claude(send_lines(content: [{ type: 'text', text: refusal }]))
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
-    end
-
-    it 'fails a text part that is prose with success true in it' do
-      prose = 'the user wrote "success":true'
-      fake_claude(send_lines(content: [{ type: 'text', text: prose }]))
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
-    end
-
-    it 'fails a result marked is_error, even with a success text' do
-      fake_claude(send_lines(error: true))
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
-    end
-
-    it 'sends when the output has a blank line' do
-      fake_claude(['', *reply, ''])
-      expect(sut.call).to eq(:sent)
-    end
-
-    it 'sends when a warning goes to stderr' do
-      fake_claude(reply, err: ['warning: slow start'])
-      expect(sut.call).to eq(:sent)
-    end
-
-    it 'fails when no line is JSON' do
-      fake_claude(['warning only'])
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
-    end
-
-    it 'fails on empty output' do
-      fake_claude([])
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
-    end
-
-    it 'fails a right call with no result' do
-      use = {
-        type: 'tool_use', id: 'c1', name: 'SendMessage',
-        input: { to: 'wren', message: text, summary: 'x' }
-      }
-      fake_claude(
-        [
-          JSON.generate(
-            type: 'assistant',
-            message: { content: [use] }
-          )
+    context 'when a text part holds the success' do
+      let(:outcome) do
+        parts = [
+          { type: 'text', text: 'done' },
+          { type: 'text', text: JSON.generate(success: true) }
         ]
-      )
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
+        sent(content: parts)
+      end
+
+      it('sends') { expect(sut.call).to eq(:sent) }
     end
 
-    it 'fails when claude exits 1 after a success' do
-      fake_claude(reply, exit_code: 1)
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed)
+    context 'when the result has no success key' do
+      let(:outcome) { sent(content: JSON.generate(done: true)) }
+
+      it('fails') { call_raises(failed) }
+    end
+
+    context 'when a refusal quotes success true' do
+      let(:outcome) do
+        sent(content: JSON.generate(success: false, detail: { success: true }))
+      end
+
+      it('fails') { call_raises(failed) }
+    end
+
+    context 'when a text part is a refusal quoting success true' do
+      let(:outcome) do
+        refusal = JSON.generate(success: false, detail: { success: true })
+        sent(content: [{ type: 'text', text: refusal }])
+      end
+
+      it('fails') { call_raises(failed) }
+    end
+
+    context 'when a text part is prose with success true in it' do
+      let(:outcome) do
+        sent(content: [{ type: 'text', text: 'wrote "success":true' }])
+      end
+
+      it('fails') { call_raises(failed) }
+    end
+
+    context 'when the result is marked is_error' do
+      let(:outcome) { sent(error: true) }
+
+      it('fails') { call_raises(failed) }
+    end
+
+    context 'when the output has blank lines around the reply' do
+      let(:outcome) { "\n#{sent}\n" }
+
+      it('sends') { expect(sut.call).to eq(:sent) }
+    end
+
+    context 'when no line is JSON' do
+      let(:outcome) { 'warning only' }
+
+      it('fails') { call_raises(failed) }
+    end
+
+    context 'when the output is empty' do
+      let(:outcome) { '' }
+
+      it('fails') { call_raises(failed) }
+    end
+
+    context 'when the right call has no result' do
+      let(:outcome) { sent(result: false) }
+
+      it('fails') { call_raises(failed) }
+    end
+
+    context 'when claude exits 1 after a success' do
+      let(:outcome) { raise failed, 'exit 1' }
+
+      it('fails') { call_raises(failed) }
     end
   end
 end

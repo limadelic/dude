@@ -2,6 +2,7 @@ require 'json'
 require_relative '../claude'
 require_relative '../../loops/agents'
 require_relative 'hold'
+require_relative 'jobs'
 require_relative 'reply'
 
 module Dude
@@ -15,13 +16,17 @@ module Dude
 
         NOT_ARRIVED = 'the words did not arrive'
 
-        def initialize(name, text)
+        def initialize(name, text, claude: Claude,
+          agents: Loops::Agents.new, jobs: Jobs.new)
           @name = name
           @text = text
+          @claude = claude
+          @agents = agents
+          @jobs = jobs
         end
 
         def call
-          out = Claude.run(*arguments)
+          out = @claude.run(*arguments)
           raise Claude::Failed, NOT_ARRIVED unless sent?(out)
 
           held?(out) ? :held : :sent
@@ -45,7 +50,7 @@ module Dude
         def held?(out)
           return false if Hold.bypass?(out)
 
-          Hold.new(@name, out, Loops::Agents.new.rows).held?
+          Hold.new(@name, out, @agents.rows, @jobs).held?
         rescue Claude::Missing
           false
         end

@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../sleep/run/row'
+require_relative 'jobs'
 
 module Dude
   module Dudes
@@ -9,10 +10,11 @@ module Dude
         SKIP = '--dangerously-skip-permissions'
         MODE = '--permission-mode'
 
-        def initialize(name, out, rows)
+        def initialize(name, out, rows, jobs = Jobs.new)
           @name = name
           @out = out
           @rows = rows
+          @jobs = jobs
         end
 
         def self.bypass?(out)
@@ -40,9 +42,8 @@ module Dude
         def state
           jobs = Sleep::Run::Row.of(@rows, @name)
           id = jobs.first&.dig('id') if jobs.size == 1
-          id && parsed(File.read("#{Dir.home}/.claude/jobs/#{id}/state.json"))
-        rescue SystemCallError
-          nil
+          text = @jobs.read(id) if id
+          text && parsed(text)
         end
 
         def parsed(text)
