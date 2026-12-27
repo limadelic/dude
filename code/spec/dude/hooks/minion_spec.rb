@@ -82,7 +82,9 @@ describe Dude::Minion, 'with the default input' do
     stub(rule).reason { 'why' }
   end
 
-  it('reads the bar input') { expect { minion.run }.to output(/why/).to_stdout }
+  it('reads stdin and denies with the reason') do
+    expect { minion.run }.to output(/why/).to_stdout
+  end
 end
 
 describe Dude::Minion, 'with the default rule' do
