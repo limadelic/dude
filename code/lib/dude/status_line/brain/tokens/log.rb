@@ -39,10 +39,10 @@ module Dude
           def count?(value) = value.nil? || value.is_a?(Integer)
 
           def fresh(size)
-            mark = compact_start(size)
+            mark = compact_at(size)
             {
               'path' => @path,
-              'offset' => last_newline_end(size),
+              'offset' => lines_end(size),
               'tokens' => first_usage(mark || 0, size),
               'mark' => mark
             }
@@ -74,12 +74,12 @@ module Dude
             nil
           end
 
-          def compact_start(size)
+          def compact_at(size)
             mark = rfind(COMPACT, size)
             mark && (rfind("\n", mark) || -1) + 1
           end
 
-          def last_newline_end(size)
+          def lines_end(size)
             newline = rfind("\n", size)
             newline ? newline + 1 : 0
           end
