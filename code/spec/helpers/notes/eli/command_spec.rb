@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/notes/eli_command'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/helpers/notes/eli/command'
 
-describe Dude::Helpers::Notes::EliCommand do
+describe Dude::Helpers::Notes::Eli::Command do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -62,7 +62,7 @@ describe Dude::Helpers::Notes::EliCommand do
       let(:native) { Object.new }
 
       before do
-        stub(Dude::Helpers::Notes::EliNative).new('global') { native }
+        stub(Dude::Helpers::Notes::Eli::Native).new('global') { native }
         mock(native).call { 2 }
       end
 
@@ -76,7 +76,7 @@ describe Dude::Helpers::Notes::EliCommand do
 
       before do
         mock(Warning).warn("#{Dude::Helpers::Usage::TEXT}\n", category: nil)
-        dont_allow(Dude::Helpers::Notes::EliNative).new
+        dont_allow(Dude::Helpers::Notes::Eli::Native).new
       end
 
       it('exits 1') { run.to raise_error(having_attributes(status: 1)) }
@@ -87,7 +87,7 @@ describe Dude::Helpers::Notes::EliCommand do
 
       before do
         mock(Warning).warn("#{Dude::Helpers::Usage::TEXT}\n", category: nil)
-        dont_allow(Dude::Helpers::Notes::EliLocal).new
+        dont_allow(Dude::Helpers::Notes::Eli::Local).new
       end
 
       it('exits 1') { run.to raise_error(having_attributes(status: 1)) }
@@ -98,9 +98,9 @@ describe Dude::Helpers::Notes::EliCommand do
       let(:local) { Object.new }
 
       before do
-        stub(Dude::Helpers::Notes::EliLocal).new(registry) { local }
+        stub(Dude::Helpers::Notes::Eli::Local).new(registry) { local }
         mock(local).call { 2 }
-        dont_allow(Dude::Helpers::Notes::EliNative).new
+        dont_allow(Dude::Helpers::Notes::Eli::Native).new
       end
 
       it('exits with the code of local') do

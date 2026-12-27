@@ -1,5 +1,5 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/lists/strays'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/lists/strays'
 
 describe Dude::Dudes::Lists::Strays do
   include RR::DSL

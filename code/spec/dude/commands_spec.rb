@@ -28,8 +28,8 @@ describe Dude::Commands do
     expect(table['sort']).to eq(Dude::Helpers::Acts::SortCommand)
   end
 
-  it 'maps eli to EliCommand' do
-    expect(table['eli']).to eq(Dude::Helpers::Notes::EliCommand)
+  it 'maps eli to Command' do
+    expect(table['eli']).to eq(Dude::Helpers::Notes::Eli::Command)
   end
 
   it 'maps -rm to RestoreCommand' do

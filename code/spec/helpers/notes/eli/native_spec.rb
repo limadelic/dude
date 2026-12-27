@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/notes/eli_native'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/helpers/notes/eli/native'
 
-describe Dude::Helpers::Notes::EliNative do
+describe Dude::Helpers::Notes::Eli::Native do
   include RR::DSL
 
   let(:linter) { Object.new }

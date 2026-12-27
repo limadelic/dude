@@ -8,7 +8,7 @@ module Dude
       'on' => 'helpers/power/on_command',
       'off' => 'helpers/power/off_command',
       'sort' => 'helpers/acts/sort_command',
-      'eli' => 'helpers/notes/eli_command',
+      'eli' => 'helpers/notes/eli/command',
       '-rm' => 'helpers/power/restore_command',
       'rm' => 'helpers/power/rm_command',
       'color' => 'helpers/acts/color_command',

@@ -5,7 +5,7 @@ require_relative '../../../lib/dude/helpers/power/rm_command'
 require_relative '../../../lib/dude/helpers/power/on_command'
 require_relative '../../../lib/dude/helpers/power/off_command'
 require_relative '../../../lib/dude/helpers/acts/sort_command'
-require_relative '../../../lib/dude/helpers/notes/eli_command'
+require_relative '../../../lib/dude/helpers/notes/eli/command'
 require_relative '../../../lib/dude/helpers/power/restore_command'
 require_relative '../../../lib/dude/helpers/acts/color_command'
 require_relative '../../../lib/dude/helpers/acts/move_command'
@@ -22,7 +22,7 @@ ROUTES = {
   'on' => Dude::Helpers::Power::OnCommand,
   'off' => Dude::Helpers::Power::OffCommand,
   'sort' => Dude::Helpers::Acts::SortCommand,
-  'eli' => Dude::Helpers::Notes::EliCommand,
+  'eli' => Dude::Helpers::Notes::Eli::Command,
   '-rm' => Dude::Helpers::Power::RestoreCommand,
   'rm' => Dude::Helpers::Power::RmCommand,
   'color' => Dude::Helpers::Acts::ColorCommand,

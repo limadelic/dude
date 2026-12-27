@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/helpers/notes/eli_local'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/helpers/notes/eli/local'
 
-describe Dude::Helpers::Notes::EliLocal do
+describe Dude::Helpers::Notes::Eli::Local do
   include RR::DSL
 
   let(:sut) { described_class.new(registry) }

@@ -1,5 +1,5 @@
-require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/dudes/lists/twin_groups'
+require_relative '../../../../spec_helper'
+require_relative '../../../../../lib/dude/dudes/lists/twin_groups'
 
 describe Dude::Dudes::Lists::TwinGroups do
   def row(id, name = 'finch', cwd = '/fig')
