@@ -47,10 +47,10 @@ describe Dude::Dudes::Sleep::Scratch do
   end
 
   describe '#park' do
-    let(:result) { sut.park(at) }
-    let(:at) { 1700000000 }
+    let(:result) { sut.park }
     let(:aside) { '/s/1a2b3c4d.1700000000' }
 
+    before { stub(Time).now { Time.at(1700000000) } }
     before { stub(files).join(base, '1a2b3c4d.1700000000') { aside } }
 
     def filled_tmp
