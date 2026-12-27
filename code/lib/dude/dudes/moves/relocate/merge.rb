@@ -8,41 +8,47 @@ module Dude
         class Merge
           LOCAL = 'CLAUDE.local.md'
 
-          def initialize(from, to)
+          def initialize(from, to, files: File, folders: Dir, moves: FileUtils)
             @from = from
             @to = to
+            @files = files
+            @folders = folders
+            @moves = moves
           end
 
           def call
-            return unless File.exist?(@from)
-            return merge(@from, @to) if File.exist?(@to)
+            return unless @files.exist?(@from)
+            return merge(@from, @to) if @files.exist?(@to)
 
-            FileUtils.mkdir_p(File.dirname(@to))
-            FileUtils.mv(@from, @to)
+            @moves.mkdir_p(File.dirname(@to))
+
+            @moves.mv(@from, @to)
           end
 
           private
 
           def merge(from, to)
-            Dir.children(from).each do |name|
+            @folders.children(from).each do |name|
               entry(File.join(from, name), File.join(to, name))
             end
-            Dir.rmdir(from) if Dir.empty?(from)
+            @folders.rmdir(from) if @folders.empty?(from)
           end
 
           def entry(from, to)
-            return FileUtils.mv(from, to) unless File.exist?(to)
+            return @moves.mv(from, to) unless @files.exist?(to)
             return merge(from, to) if [from, to].all? { real_folder?(_1) }
 
             keep(from, to)
           end
 
-          def real_folder?(path) = File.directory?(path) && !File.symlink?(path)
+          def real_folder?(path)
+            @files.directory?(path) && !@files.symlink?(path)
+          end
 
           def keep(from, to)
             name = File.basename(to)
             bak = name == LOCAL ? Bak.aside(to) : Bak.free(to)
-            FileUtils.mv(from, name == LOCAL ? to : bak)
+            @moves.mv(from, name == LOCAL ? to : bak)
             puts "both had #{name}: the old one is #{File.basename(bak)}"
           end
         end
