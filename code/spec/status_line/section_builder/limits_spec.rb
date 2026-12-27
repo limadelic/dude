@@ -22,6 +22,12 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
   let(:week) { Object.new }
   let(:spend) { Object.new }
   let(:band) { Object.new }
+  let(:paint) { Dude::StatusLine::Format::COLORS }
+
+  def bar(color, emoji, filled)
+    "#{paint[color]}#{emoji} #{'█' * filled}#{'░' * (9 - filled)}" \
+    "#{paint[:reset]}"
+  end
 
   before do
     stub(account).subscription? { true }
@@ -32,14 +38,14 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
     dont_allow(spend).new
   end
 
-  it('has a green sun') { expect(usage[0]).to eq("\e[32m🌞 ████░░░░░\e[0m") }
-  it('then a green moon') { expect(usage[1]).to eq("\e[32m🌛 █░░░░░░░░\e[0m") }
+  it('has a green sun') { expect(usage[0]).to eq(bar(:green, '🌞', 4)) }
+  it('then a green moon') { expect(usage[1]).to eq(bar(:green, '🌛', 1)) }
 
   context 'when the use runs ahead of the clock' do
     before { [hours, days].each { |use| use['used_percentage'] = 99 } }
 
-    it('has a yellow sun') { expect(usage[0]).to start_with("\e[38;5;226m🌞") }
-    it('has a yellow moon') { expect(usage[1]).to start_with("\e[38;5;226m🌛") }
+    it('has a yellow sun') { expect(usage[0]).to eq(bar(:yellow, '🌞', 9)) }
+    it('has a yellow moon') { expect(usage[1]).to eq(bar(:yellow, '🌛', 9)) }
   end
 
   context 'with only the five hours' do
