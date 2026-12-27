@@ -2,114 +2,142 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/mv_names'
 
 describe Dude::Dudes::Moves::MvNames do
-  let(:home) { Dir.mktmpdir }
+  include RR::DSL
 
-  def write(file, text) = File.write(File.join(home, file), text)
+  let(:files) { Object.new }
+  let(:home) { '/h' }
+  let(:md) { '/h/CLAUDE.md' }
+  let(:local) { '/h/CLAUDE.local.md' }
+  let(:left) { "left: #{md}\n" }
+  let(:texts) { { md => "You are otter.\n", local => "# otter\n" } }
+  let(:unreadable) { nil }
+  let(:new_name) { 'wren' }
+  let(:sut) { described_class.new(home, 'otter', new_name, files:) }
+  let(:none) { described_class.new(nil, 'otter', 'wren', files:) }
+  let(:printed) { output(left).to_stdout }
 
-  def read(file) = File.read(File.join(home, file))
+  before do
+    [md, local].each do |path|
+      stub(files).exist?(path) { texts.key?(path) }
+      stub(files).read(path, encoding: 'UTF-8') do
+        raise Errno::EACCES, path if path == unreadable
 
-  def mv = described_class.new(home, 'otter', 'wren').call
-
-  it 'gives the first line of each file the new name' do
-    write('CLAUDE.md', "You are otter.\n")
-    write('CLAUDE.local.md', "# otter\n")
-    mv
-    expect(read('CLAUDE.md')).to eq("You are wren.\n")
-    expect(read('CLAUDE.local.md')).to eq("# wren\n")
+        texts[path]
+      end
+    end
   end
 
-  it 'keeps a first line that a person changed' do
-    write('CLAUDE.md', "You are otter, a fan.\n")
-    mv
-    expect(read('CLAUDE.md')).to eq("You are otter, a fan.\n")
+  it('is no error without a home') { expect { none.call }.not_to raise_error }
+
+  context 'with the old name on both files' do
+    before do
+      mock(files).write(md, "You are wren.\n")
+      mock(files).write(local, "# wren\n")
+    end
+
+    it('gives the first line of each file the new name') { sut.call }
   end
 
-  it 'keeps the old name further down' do
-    write('CLAUDE.local.md', "# otter\n\n## Locals\n\n- otter: x\n")
-    mv
-    expect(read('CLAUDE.local.md')).to eq("# wren\n\n## Locals\n\n- otter: x\n")
+  context 'with a first line that a person changed' do
+    let(:texts) { { md => "You are otter, a fan.\n" } }
+
+    before { dont_allow(files).write }
+
+    it('keeps a first line that a person changed') { sut.call }
   end
 
-  it 'keeps the end of a file that has no newline' do
-    write('CLAUDE.md', "You are otter.\nmore")
-    mv
-    expect(read('CLAUDE.md')).to eq("You are wren.\nmore")
+  context 'with the old name further down' do
+    let(:texts) { { local => "# otter\n\n## Locals\n\n- otter: x\n" } }
+
+    before { mock(files).write(local, "# wren\n\n## Locals\n\n- otter: x\n") }
+
+    it('keeps the old name further down') { sut.call }
   end
 
-  it 'keeps a first line with no newline' do
-    write('CLAUDE.md', 'You are otter.')
-    mv
-    expect(read('CLAUDE.md')).to eq('You are otter.')
+  context 'with no newline after the first line' do
+    let(:texts) { { md => "You are otter.\nmore" } }
+
+    before { mock(files).write(md, "You are wren.\nmore") }
+
+    it('keeps the end of a file that has no newline') { sut.call }
   end
 
-  it 'is no error when a file is missing' do
-    write('CLAUDE.md', "You are otter.\n")
-    mv
-    expect(File.exist?(File.join(home, 'CLAUDE.local.md'))).to be(false)
-    expect(read('CLAUDE.md')).to eq("You are wren.\n")
+  context 'with a first line that has no newline' do
+    let(:texts) { { md => 'You are otter.' } }
+
+    before { dont_allow(files).write }
+
+    it('keeps a first line with no newline') { sut.call }
   end
 
-  it 'is no error without a home' do
-    sut = described_class.new(nil, 'otter', 'wren')
-    expect { sut.call }.not_to raise_error
+  context 'with no local file' do
+    let(:texts) { { md => "You are otter.\n" } }
+
+    before { mock(files).write(md, "You are wren.\n") }
+
+    it('is no error when a file is missing') { sut.call }
   end
 
-  it 'keeps a name that starts with the old name' do
-    write('CLAUDE.md', "You are otter2.\n")
-    write('CLAUDE.local.md', "# otter2\n")
-    mv
-    expect(read('CLAUDE.md')).to eq("You are otter2.\n")
-    expect(read('CLAUDE.local.md')).to eq("# otter2\n")
+  context 'with a name that starts with the old name' do
+    let(:texts) { { md => "You are otter2.\n", local => "# otter2\n" } }
+
+    before { dont_allow(files).write }
+
+    it('keeps a name that starts with the old name') { sut.call }
   end
 
-  it 'keeps the dom of a dude in the first line' do
-    write('CLAUDE.md', "You are otter, a solo of fig.\n")
-    mv
-    expect(read('CLAUDE.md')).to eq("You are wren, a solo of fig.\n")
+  context 'with a dom in the first line' do
+    let(:texts) { { md => "You are otter, a solo of fig.\n" } }
+
+    before { mock(files).write(md, "You are wren, a solo of fig.\n") }
+
+    it('keeps the dom of a dude in the first line') { sut.call }
   end
 
-  it 'prints a file it can not write and changes the other' do
-    path = File.join(home, 'CLAUDE.md')
-    write('CLAUDE.md', "You are otter.\n")
-    write('CLAUDE.local.md', "# otter\n")
-    File.chmod(0o444, path)
-    expect { mv }.to output("left: #{path}\n").to_stdout
-    expect(read('CLAUDE.local.md')).to eq("# wren\n")
-  ensure
-    File.chmod(0o644, path)
+  context 'with a file it can not write' do
+    before do
+      mock(files).write(md, "You are wren.\n") { raise Errno::EACCES, md }
+      mock(files).write(local, "# wren\n")
+    end
+
+    it('prints a file it can not write') { expect { sut.call }.to printed }
   end
 
-  it 'prints a file it can not read and changes the other' do
-    path = File.join(home, 'CLAUDE.md')
-    write('CLAUDE.md', "You are otter.\n")
-    write('CLAUDE.local.md', "# otter\n")
-    File.chmod(0o000, path)
-    expect { mv }.to output("left: #{path}\n").to_stdout
-    File.chmod(0o644, path)
-    expect(read('CLAUDE.md')).to eq("You are otter.\n")
-    expect(read('CLAUDE.local.md')).to eq("# wren\n")
-  ensure
-    File.chmod(0o644, path)
+  context 'with a file it can not read' do
+    let(:unreadable) { md }
+
+    before { mock(files).write(local, "# wren\n") }
+
+    it('prints a file it can not read') { expect { sut.call }.to printed }
   end
 
-  it 'keeps a file that is not UTF-8 and changes the other' do
-    path = File.join(home, 'CLAUDE.md')
-    bytes = "You are otter.\n\xE9\n".b
-    File.binwrite(path, bytes)
-    write('CLAUDE.local.md', "# otter\n")
-    expect { mv }.to output("left: #{path}\n").to_stdout
-    expect(File.binread(path)).to eq(bytes)
-    expect(read('CLAUDE.local.md')).to eq("# wren\n")
+  context 'with a file that is not UTF-8' do
+    let(:texts) { { md => "You are otter.\n\xE9\n", local => "# otter\n" } }
+
+    before { mock(files).write(local, "# wren\n") }
+
+    it('keeps a file that is not UTF-8') { expect { sut.call }.to printed }
   end
 
-  it 'reads and writes UTF-8 whatever the default encoding' do
-    was = Encoding.default_external
-    write('CLAUDE.md', "You are otter.\n")
-    Encoding.default_external = 'US-ASCII'
-    described_class.new(home, 'otter', 'josé').call
-    expect(File.read(File.join(home, 'CLAUDE.md'), encoding: 'UTF-8'))
-      .to eq("You are josé.\n")
-  ensure
-    Encoding.default_external = was
+  context 'with a name that is not ASCII' do
+    let(:texts) { { md => "You are otter.\n" } }
+    let(:new_name) { 'josé' }
+
+    before { mock(files).write(md, "You are josé.\n") }
+
+    it('reads and writes UTF-8') { sut.call }
+  end
+
+  context 'with the default files' do
+    let(:sut) { described_class.new(home, 'otter', 'wren') }
+
+    before do
+      stub(File).exist?(md) { true }
+      stub(File).exist?(local) { false }
+      stub(File).read(md, encoding: 'UTF-8') { "You are otter.\n" }
+      mock(File).write(md, "You are wren.\n")
+    end
+
+    it('uses the files of the disk by default') { sut.call }
   end
 end
