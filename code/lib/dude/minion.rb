@@ -115,7 +115,7 @@ module Dude
     def late?(data)
       return false if FREE.include?(data['tool_name']) || !data.key?('agent_id')
 
-      Clock.new(log_of(data)).late?
+      Clock.new(File.foreach(log_of(data))).late?
     end
 
     def log_of(data)

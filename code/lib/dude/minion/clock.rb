@@ -6,8 +6,8 @@ module Dude
     class Clock
       LIMIT = 600
 
-      def initialize(path, now = Time.now)
-        @path = path
+      def initialize(lines, now = Time.now)
+        @lines = lines
         @now = now
       end
 
@@ -19,9 +19,7 @@ module Dude
       private
 
       def job_start
-        start = nil
-        File.foreach(@path) { |line| start = next_start(start, line) }
-        start
+        @lines.reduce(nil) { |start, line| next_start(start, line) }
       end
 
       def next_start(start, line)
