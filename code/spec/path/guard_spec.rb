@@ -25,7 +25,6 @@ RSpec.describe Spec::Path::Guard do
   let(:open_line) { File.join(sys, 'open') }
   let(:xdg_line) { File.join(sys, 'xdg-open') }
   let(:real_open) { [open_line, *in_dir(bin).drop(1)] }
-  let(:real_msg) { /zsh runs open from #{sys}\/open/ }
   let(:open_probe) { 'command -v open xdg-open' }
 
   def in_dir(dir)
@@ -176,7 +175,9 @@ RSpec.describe Spec::Path::Guard do
 
     before { stub_open(shell_env, %w[-lic], [open_line, "#{bin}/xdg-open"]) }
 
-    it('stops') { expect { act }.to raise_error(real_msg) }
+    let(:msg) { "path guard: zsh runs open from #{sys}/open, not #{bin}/open" }
+
+    it('stops') { expect { act }.to raise_error(msg) }
   end
 
   context "when zsh finds no xdg-open" do
@@ -184,7 +185,9 @@ RSpec.describe Spec::Path::Guard do
 
     before { stub_open(shell_env, %w[-lic], [File.join(bin, "open")]) }
 
-    let(:msg) { /runs xdg-open from nothing/ }
+    let(:msg) do
+      "path guard: zsh runs xdg-open from nothing, not #{bin}/xdg-open"
+    end
 
     it("refuses") { expect { act }.to raise_error(msg) }
   end
@@ -218,27 +221,32 @@ RSpec.describe Spec::Path::Guard do
       stub(host).mktmpdir('false_bin') { bin }
       stub(host).mktmpdir('false_claude') { claude }
       stub(host).mktmpdir('guard_home') { home }
-      stub(host).script
-      stub(host).files { [] }
+      names.each do |name|
+        path = File.join(name == 'claude' ? claude : bin, name)
+        stub(host).script(path, Spec::Path::Guard::FALSE)
+      end
+      Spec::Path::Scan::DIRS.each do |dir|
+        stub(host).files(File.join(Spec::Path::Guard::ROOT, dir)) { [] }
+      end
       stub_which(sys, bin_found(bin, names))
       stub(host).which('zsh', sys) { '' }
     end
 
     context 'when it sets the PATH' do
-      before { stub(host).at_exit }
+      before { stub(host).at_exit.with_no_args }
 
       it('sets the PATH to the false bins first') { quiet { act } }
     end
 
     context 'when it registers the cleanup' do
-      before { mock(host).at_exit }
+      before { mock(host).at_exit.with_no_args }
 
       it('registers the cleanup') { quiet { act } }
     end
 
     context 'when the cleanup runs at the exit' do
       before do
-        stub(host).at_exit { |&block| block.call }
+        stub(host).at_exit.with_no_args { |&block| block.call }
         mock(host).remove(bin)
         mock(host).remove(claude)
         mock(host).remove(home)
@@ -251,7 +259,9 @@ RSpec.describe Spec::Path::Guard do
   Spec::Path::Guard::NAMES.each do |name|
     context "when #{name} is not in the false bin" do
       let(:act) { guard.process_check([bin], bin_env) }
-      let(:msg) { /path guard: process runs #{name} from nothing/ }
+      let(:msg) do
+        "path guard: process runs #{name} from nothing, not #{bin}/#{name}\n"
+      end
 
       before { stub_which(bin_env['PATH'], bin_found(bin, names - [name])) }
 
@@ -261,7 +271,10 @@ RSpec.describe Spec::Path::Guard do
 
   context 'when a name is in neither folder' do
     let(:act) { guard.process_check([bin, other], bin_env) }
-    let(:msg) { /not #{bin}\/open or #{other}\/open/ }
+    let(:msg) do
+      "path guard: process runs open from nothing, " \
+        "not #{bin}/open or #{other}/open\n"
+    end
 
     before { stub_which(bin_env['PATH'], {}) }
 
@@ -276,7 +289,11 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(bin_env, %w[-ic], real_open)
     end
 
-    it('refuses') { expect_abort(real_msg) { act } }
+    let(:msg) do
+      "path guard: zsh runs open from #{sys}/open, not #{bin}/open\n"
+    end
+
+    it('refuses') { expect_abort(msg) { act } }
   end
 
   context 'when a plain zsh finds the real open' do
@@ -287,7 +304,11 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(bin_env, %w[-c], real_open)
     end
 
-    it('refuses') { expect_abort(real_msg) { act } }
+    let(:msg) do
+      "path guard: zsh runs open from #{sys}/open, not #{bin}/open\n"
+    end
+
+    it('refuses') { expect_abort(msg) { act } }
   end
 
   context 'when a file has a full path to open' do
@@ -334,11 +355,15 @@ RSpec.describe Spec::Path::Guard do
   context 'when the scan finds a full path' do
     let(:act) { guard.scan }
 
+    let(:msg) do
+      "path guard: full path to a guarded command:\nlib/run.rb: full\n"
+    end
+
     before do
       mock(scanner).hits(Spec::Path::Guard::ROOT) { ['lib/run.rb: full'] }
     end
 
-    it('refuses') { expect_abort(/full path to a guarded command/) { act } }
+    it('refuses') { expect_abort(msg) { act } }
   end
 
   context 'when the scan finds nothing' do
@@ -357,7 +382,11 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(other_env, %w[-ic], in_dir(real))
     end
 
-    it('refuses') { expect_abort(/zsh runs open from/) { act } }
+    let(:msg) do
+      "path guard: zsh runs open from #{real}/open, not #{bin}/open\n"
+    end
+
+    it('refuses') { expect_abort(msg) { act } }
   end
 
   context 'when the first folder changes and the zshrc does not' do
@@ -384,7 +413,11 @@ RSpec.describe Spec::Path::Guard do
       stub_probe(wrong_env, %w[-ic], real_open)
     end
 
-    it('looks up again') { expect_abort(/zsh runs open from/) { act } }
+    let(:msg) do
+      "path guard: zsh runs open from #{sys}/open, not #{bin}/open\n"
+    end
+
+    it('looks up again') { expect_abort(msg) { act } }
   end
 
   %w[bin spec].each do |dir|
@@ -437,10 +470,15 @@ RSpec.describe Spec::Path::Guard do
       stub(host).mktmpdir('guard_home') { home }
     end
 
+    def script_path(name)
+      File.join(name == 'claude' ? claude : bin, name)
+    end
+
     def stub_host
-      stub(host).script
-      stub(host).remove
-      stub(host).at_exit
+      names.each do |name|
+        stub(host).script(script_path(name), Spec::Path::Guard::FALSE)
+      end
+      stub(host).at_exit.with_no_args
     end
 
     def stub_install(found = bin_found(bin, names), zsh = '')
@@ -454,7 +492,7 @@ RSpec.describe Spec::Path::Guard do
     context 'when the scan and the names are clean' do
       before do
         stub_install
-        stub(scanner).hits { [] }
+        stub(scanner).hits(Spec::Path::Guard::ROOT) { [] }
       end
 
       it('passes') { quiet { act } }
@@ -462,40 +500,51 @@ RSpec.describe Spec::Path::Guard do
 
     context 'when the scan finds a full path' do
       let(:hit) { "lib/run.rb: #{open_line}" }
+      let(:msg) { "path guard: full path to a guarded command:\n#{hit}\n" }
 
       before do
         stub_install
         mock(scanner).hits(Spec::Path::Guard::ROOT) { [hit] }
       end
 
-      it('refuses') { expect_abort(/full path to a guarded command/) { act } }
+      it('refuses') { expect_abort(msg) { act } }
     end
 
     context 'when the process finds the real open' do
-      before do
-        stub_install(bin_found(bin, names).merge('open' => open_line))
-        stub(scanner).hits { [] }
+      let(:msg) do
+        "path guard: process runs open from #{sys}/open, " \
+          "not #{bin}/open or #{claude}/open\n"
       end
 
-      it('refuses') { expect_abort(/process runs open from/) { act } }
+      before do
+        stub_install(bin_found(bin, names).merge('open' => open_line))
+        stub(scanner).hits(Spec::Path::Guard::ROOT) { [] }
+      end
+
+      it('refuses') { expect_abort(msg) { act } }
     end
 
     context 'when zsh finds the real open first' do
+      let(:msg) do
+        "path guard: zsh runs open from #{sys}/open, " \
+          "not #{bin}/open or #{claude}/open\n"
+      end
+
       before do
         stub_install(bin_found(bin, names), '/bin/zsh')
-        stub(scanner).hits { [] }
+        stub(scanner).hits(Spec::Path::Guard::ROOT) { [] }
         stub_rc(home)
         stub_probe(env, %w[-ic], real_open)
       end
 
-      it('refuses') { expect_abort(real_msg) { act } }
+      it('refuses') { expect_abort(msg) { act } }
     end
 
     context 'when every name gets the refusing script' do
       before do
         stub_install
-        stub(scanner).hits { [] }
-        mock(host).script(anything, script).times(4)
+        stub(scanner).hits(Spec::Path::Guard::ROOT) { [] }
+        names.each { |name| mock(host).script(script_path(name), script) }
       end
 
       it('writes the refusing script') { quiet { act } }
@@ -504,8 +553,8 @@ RSpec.describe Spec::Path::Guard do
     context 'when open is written to the false bin' do
       before do
         stub_install
-        stub(scanner).hits { [] }
-        mock(host).script(File.join(bin, 'open'), anything)
+        stub(scanner).hits(Spec::Path::Guard::ROOT) { [] }
+        mock(host).script(script_path('open'), script)
       end
 
       it('writes open to the false bin') { quiet { act } }
