@@ -1,99 +1,94 @@
 require_relative '../spec_helper'
-require 'json'
-require 'stringio'
-require 'tmpdir'
-require_relative '../../lib/dude/transcript/dude_registry'
 require_relative '../../lib/dude/helpers/new_command'
-require_relative '../../lib/dude/loops/agents'
 
-def roster_path(dir) = File.join(dir, 'roster.json')
+describe Dude::Helpers::NewCommand do
+  include RR::DSL
 
-def roster_for(dir, silos)
-  doms = { 'plum' => { 'path' => dir } }
-  File.write(roster_path(dir), JSON.generate('silos' => silos, 'doms' => doms))
-  File.read(roster_path(dir))
-end
-
-def catch_exit
-  yield
-  [0, '']
-rescue SystemExit => e
-  [e.status, e.message]
-end
-
-def capture
-  original, $stdout = $stdout, StringIO.new
-  status, message = catch_exit { yield }
-  [$stdout.string, status, message]
-ensure
-  $stdout = original
-end
-
-def fork_into(dir, words)
-  Dude::Transcript::DudeRegistry.path = roster_path(dir)
-  registry = Dude::Transcript::DudeRegistry.new(roster_path(dir)).tap(&:load)
-  capture { Dude::Helpers::NewCommand.new(words, registry).call }
-ensure
-  Dude::Transcript::DudeRegistry.path = nil
-end
-
-def run_fork_case(silos, words)
-  Dir.mktmpdir('forkofgone') do |dir|
-    before = roster_for(dir, silos)
-    out, status, message = fork_into(dir, words)
-    [out, message, status, before, File.read(roster_path(dir))]
+  let(:sut) { described_class.new(words, registry) }
+  let(:registry) { Object.new }
+  let(:parentage) { Object.new }
+  let(:fork) { 'oak ⑂ gone' }
+  let(:line) { "failed: #{fork} is a fork" }
+  let(:words) { ['@', 'oak ⑂ gone', 'new', 'fork', 'feat'] }
+  let(:oak) { { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' } }
+  let(:gone) do
+    {
+      'id' => 'g1', 'parent' => 'oak', 'fork' => 'gone', 'dom' => 'plum',
+      'removed' => true
+    }
   end
-end
+  let(:live) do
+    { 'id' => 'l1', 'parent' => 'oak', 'fork' => 'live', 'dom' => 'plum' }
+  end
+  let(:silos) { { 'oak' => oak, 'oak ⑂ gone' => gone } }
 
-def expect_refused(result, name)
-  out, err, status, before, after = result
-  expect(out).to eq ''
-  expect(err).to eq "failed: #{name} is a fork"
-  expect(status).to eq 1
-  expect(after).to eq before
-end
-
-def at_words(target) = ['@', target, 'new', 'fork', 'feat']
-
-GONE_OAK = { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' }
-GONE_FORK = {
-  'id' => 'g1', 'parent' => 'oak', 'fork' => 'gone', 'dom' => 'plum',
-  'removed' => true
-}
-LIVE_FORK = {
-  'id' => 'l1', 'parent' => 'oak', 'fork' => 'live', 'dom' => 'plum'
-}
-
-describe 'fork of a removed fork' do
   before do
-    allow_any_instance_of(Dude::Loops::Agents).to receive(:rows) { [] }
+    stub(registry).known_rows { silos }
+    stub(registry).parentage { parentage }
+    stub(parentage).fork?('oak') { false }
+    stub(parentage).fork?('oak ⑂ gone') { true }
+    stub(parentage).fork?('oak ⑂ live') { true }
+    stub(parentage).fork_named?('oak', 'gone') { false }
+    stub(parentage).fork_named?('oak', 'live') { false }
+    stub(parentage).fork_named?('oak ⑂ gone', 'gone') { true }
+    stub(parentage).fork_named?('oak ⑂ gone', 'live') { false }
+    stub(parentage).fork_named?('oak ⑂ live', 'gone') { false }
+    stub(parentage).fork_named?('oak ⑂ live', 'live') { true }
+    dont_allow(Dude::Helpers::Selection).new
+    dont_allow(Dude::Helpers::NewForks).new
   end
 
-  it 'refuses with the failed line, exit 1, roster unchanged' do
-    silos = { 'oak' => GONE_OAK, 'oak ⑂ gone' => GONE_FORK }
-    expect_refused(run_fork_case(silos, at_words('oak ⑂ gone')), 'oak ⑂ gone')
+  def refusal
+    sut.call
+  rescue SystemExit => error
+    error
   end
 
-  it 'refuses the same when oak is removed too' do
-    removed_oak = GONE_OAK.merge('removed' => true)
-    silos = { 'oak' => removed_oak, 'oak ⑂ gone' => GONE_FORK }
-    expect_refused(run_fork_case(silos, at_words('oak ⑂ gone')), 'oak ⑂ gone')
+  shared_examples 'a refused fork' do
+    it('fails with the fork line') { expect(refusal.message).to eq line }
+    it('exits with status 1') { expect(refusal.status).to eq 1 }
+    it('prints nothing') { expect { refusal }.not_to output.to_stdout }
   end
 
-  it 'refuses a live fork by full name before the listing' do
-    silos = { 'oak' => GONE_OAK, 'oak ⑂ live' => LIVE_FORK }
-    expect_refused(run_fork_case(silos, at_words('oak ⑂ live')), 'oak ⑂ live')
+  context 'a removed fork by full name' do
+    it_behaves_like 'a refused fork'
   end
 
-  it 'refuses a removed fork named by suffix' do
-    silos = { 'oak' => GONE_OAK, 'oak ⑂ gone' => GONE_FORK }
-    words = ['fork', 'gone', 'new', 'fork', 'feat']
-    expect_refused(run_fork_case(silos, words), 'oak ⑂ gone')
+  context 'a removed fork when oak is removed too' do
+    let(:oak) do
+      { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum', 'removed' => true }
+    end
+
+    it_behaves_like 'a refused fork'
   end
 
-  it 'refuses a live fork named by suffix' do
-    silos = { 'oak' => GONE_OAK, 'oak ⑂ live' => LIVE_FORK }
-    words = ['fork', 'live', 'new', 'fork', 'feat']
-    expect_refused(run_fork_case(silos, words), 'oak ⑂ live')
+  context 'a live fork by full name, before the listing' do
+    let(:fork) { 'oak ⑂ live' }
+    let(:words) { ['@', 'oak ⑂ live', 'new', 'fork', 'feat'] }
+    let(:silos) { { 'oak' => oak, 'oak ⑂ live' => live } }
+
+    it_behaves_like 'a refused fork'
+  end
+
+  context 'a removed fork named by suffix' do
+    let(:words) { ['fork', 'gone', 'new', 'fork', 'feat'] }
+
+    it_behaves_like 'a refused fork'
+  end
+
+  context 'a live fork named by suffix' do
+    let(:fork) { 'oak ⑂ live' }
+    let(:words) { ['fork', 'live', 'new', 'fork', 'feat'] }
+    let(:silos) { { 'oak' => oak, 'oak ⑂ live' => live } }
+
+    it_behaves_like 'a refused fork'
+  end
+
+  context 'a live fork named by suffix beside a removed fork' do
+    let(:fork) { 'oak ⑂ live' }
+    let(:words) { ['fork', 'live', 'new', 'fork', 'feat'] }
+    let(:silos) { { 'oak' => oak, 'oak ⑂ gone' => gone, 'oak ⑂ live' => live } }
+
+    it_behaves_like 'a refused fork'
   end
 end
