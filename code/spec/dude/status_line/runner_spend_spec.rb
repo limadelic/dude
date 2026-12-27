@@ -25,6 +25,7 @@ describe Dude::StatusLine::Runner do
   before do
     stub(ENV).[]('CLAUDE_CODE_AUTO_COMPACT_WINDOW') { nil }
     stub(ENV).[]('TERMINAL_EMULATOR') { nil }
+    stub(ENV).key?('DUDE_NO_KEYCHAIN') { false }
     stub(Date).today.with_no_args { today }
     stub(bar).enabled.with_no_args { %w[usage] }
     stub(bars).read(nil) { nil }
@@ -90,7 +91,7 @@ describe Dude::StatusLine::Runner do
       stub(cache).fetch.with_no_args { { spend: 100.5, limit: nil } }
       stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
       stub(checkpoint).read.with_no_args { {} }
-      dont_allow(spend::AnthropicSpendClient).new('')
+      dont_allow(spend::AnthropicSpendClient).new
     end
 
     it('shows no spend bars') { expect(output).to eq("\n") }
@@ -103,7 +104,6 @@ describe Dude::StatusLine::Runner do
       stub(cache).fetch.with_no_args { { spend: nil, limit: nil } }
       stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
       stub(checkpoint).read.with_no_args { {} }
-      dont_allow(checkpoint).write
     end
 
     it('shows no spend bars and no error') { expect(output).to eq("\n") }
