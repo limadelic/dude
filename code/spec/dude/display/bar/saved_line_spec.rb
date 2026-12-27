@@ -5,11 +5,11 @@ require 'dude/status_line/runner'
 describe Dude::Display::Bar::Show do
   include RR::DSL
 
-  let(:context_window) do
+  let(:usage) do
     { 'total_input_tokens' => 124_000, 'total_output_tokens' => 0 }
   end
   let(:json) {
-    { 'session_id' => 'sid', 'context_window' => context_window }.to_json
+    { 'session_id' => 'sid', 'context_window' => usage }.to_json
   }
   let(:saved) { {} }
   let(:bars) { Object.new }

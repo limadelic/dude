@@ -9,13 +9,13 @@ describe Dude::StatusLine::Runner do
   include_context 'StatusLine helpers'
   include_context 'made-up home'
 
-  let(:sut) { Dude::StatusLine::Runner.new(session_input) }
-  let(:pomo_instance) { Object.new }
-  let(:session_input) { session }
+  let(:sut) { Dude::StatusLine::Runner.new(input) }
+  let(:pomo) { Object.new }
+  let(:input) { session }
 
   before do
-    stub(pomo_instance).to_s { nil }
-    stub(Dude::Pomo::Pomo).new { pomo_instance }
+    stub(pomo).to_s { nil }
+    stub(Dude::Pomo::Pomo).new { pomo }
   end
 
   describe 'Structure and order' do
@@ -54,7 +54,7 @@ describe Dude::StatusLine::Runner do
 
   describe 'Error handling' do
     context 'with invalid JSON input' do
-      let(:session_input) { 'bad' }
+      let(:input) { 'bad' }
 
       it 'handles gracefully' do
         output = screen_of { sut.run }
@@ -64,7 +64,7 @@ describe Dude::StatusLine::Runner do
     end
 
     context 'with empty JSON' do
-      let(:session_input) { '{}' }
+      let(:input) { '{}' }
 
       it 'handles gracefully' do
         output = screen_of { sut.run }
