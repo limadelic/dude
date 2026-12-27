@@ -1,16 +1,20 @@
 require_relative '../dudes/birth/name_taken'
 require_relative '../dudes/parentage'
 require_relative '../dudes/roster'
+require_relative '../dudes/sleep/parked'
 require_relative '../loops/agents'
 
 module Dude
   module Helpers
     class NewForks
-      def initialize(dudes, suffix, registry)
-        @dudes = dudes
-        @suffix = suffix
-        @registry = registry
-        @live = Loops::Agents.new.rows('--all')
+      def initialize(
+        dudes, suffix, registry,
+        agents: Loops::Agents.new, roster: Dude::Dudes::Roster.new,
+        parked: Dude::Dudes::Sleep::Parked.new
+      )
+        @dudes, @suffix, @registry = dudes, suffix, registry
+        @roster, @parked = roster, parked
+        @live = agents.rows('--all')
       end
 
       def call = @dudes.reject { |dude| fork(dude) }
@@ -26,13 +30,13 @@ module Dude
       end
 
       def add(dude, name)
-        Dude::Dudes::Roster.new.add('silos', name, row(dude))
+        @roster.add('silos', name, row(dude))
         puts "made: #{name}"
         true
       end
 
       def taken?(name)
-        Dude::Dudes::Birth::NameTaken.new(name, @registry, @live).call
+        Dude::Dudes::Birth::NameTaken.new(name, @registry, @live, @parked).call
       end
 
       def taken(name)
