@@ -34,7 +34,7 @@ module Dude
 
         def home?
           folder = File.dirname(@path)
-          rows.values.map { |row| row['home'] }
+          rows.values.filter_map { |row| row['home'] }
             .any? { |home| File.expand_path(home) == folder }
         end
 

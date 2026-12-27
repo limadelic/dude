@@ -83,6 +83,13 @@ describe Dude::Dudes::Talk::HomeFile do
     end
   end
 
+  context 'when a fork row has no home and comes first' do
+    let(:fork) { { 'fork' => 'w' } }
+    let(:rows) { { 'fig ⑂ w' => fork, 'fig' => { 'home' => home } } }
+
+    it('prints the path line, then the file') { prints(shown) }
+  end
+
   context 'when the folder is not the home of any row' do
     let(:rows) do
       { 'ann' => { 'home' => '/h/ann' }, 'fig' => { 'home' => '/h/other' } }
