@@ -8,11 +8,13 @@ module Dude
       class EnterpriseSpend
         include Dude::StatusLine::Format
         def initialize(month_spend, today_spend, time_provider = nil,
-          date_provider = nil, checkpoint = nil, limit = nil)
+          date_provider = nil, checkpoint = nil, limit = nil,
+          rates = RateLimit)
           @month_spend, @today_spend, @limit = month_spend, today_spend, limit
           @time_provider = time_provider || method(:default_time)
           @date_provider = date_provider || method(:default_date)
           @checkpoint = checkpoint
+          @rates = rates
         end
 
         def daily_bar
@@ -47,7 +49,7 @@ module Dude
 
         def rate_limit_for_day(budget)
           used_pct = (@today_spend / budget) * 100
-          Dude::StatusLine::RateLimit.new(
+          @rates.new(
             used_pct: used_pct,
             resets_at: next_midnight,
             window_len: 86400,
@@ -56,7 +58,7 @@ module Dude
         end
 
         def rate_limit_for_month(used_pct)
-          Dude::StatusLine::RateLimit.new(
+          @rates.new(
             used_pct: used_pct,
             resets_at: first_of_next_month_ts,
             window_len: seconds_in_current_month,
@@ -65,8 +67,7 @@ module Dude
         end
 
         def read_checkpoint
-          checkpoint = @checkpoint || Dude::StatusLine::Spend::DailyCheckpoint.new
-          checkpoint.read
+          (@checkpoint || DailyCheckpoint.new).read
         end
 
         def checkpoint_valid?(data)
