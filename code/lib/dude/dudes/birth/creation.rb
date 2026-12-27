@@ -108,10 +108,10 @@ module Dude
         def jobs = @jobs ||= @kit.jobs(@name)
 
         def row(id)
-          { 'id' => id, **dom_of_row, 'type' => 'solo', 'home' => home.path }
+          { 'id' => id, **dom_row, 'type' => 'solo', 'home' => home.path }
         end
 
-        def dom_of_row = @dom ? { 'dom' => @dom['name'] } : {}
+        def dom_row = @dom ? { 'dom' => @dom['name'] } : {}
 
         def home = @home ||= @kit.home(folder, @dom&.dig('name'), @name)
 
