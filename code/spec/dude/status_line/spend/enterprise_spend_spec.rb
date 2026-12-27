@@ -52,7 +52,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
         let(:today) { 15.0 }
         let(:used) { 150.0 }
 
-        it('shows the same day bar') { expect(sut.daily_bar).to eq('🌞 bar') }
+        it('shows a bar above 100%') { expect(sut.daily_bar).to eq('🌞 bar') }
       end
 
       context 'with another limit' do
@@ -169,7 +169,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
             .times(2)
         end
 
-        it('uses the saved lock twice') { expect(bars).to eq(['🌞 bar'] * 2) }
+        it('shows the bar with the lock') { expect(bars).to eq(['🌞 bar'] * 2) }
       end
     end
   end
