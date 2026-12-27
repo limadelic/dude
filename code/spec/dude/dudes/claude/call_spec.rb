@@ -38,6 +38,19 @@ describe Dude::Dudes::Claude::Call do
     end
   end
 
+  context 'when no child is given' do
+    let(:sut) { described_class.new }
+
+    before do
+      mock(Dude::Launch::Child).folder?(folder) { true }
+      mock(Dude::Launch::Child).capture3(*command, chdir: folder) do
+        [out, err, status]
+      end
+    end
+
+    it('runs claude through the real child') { expect(result).to eq out }
+  end
+
   context 'when the folder is empty' do
     let(:folder) { nil }
     let(:exists) { false }
@@ -89,6 +102,13 @@ describe Dude::Dudes::Claude::Call do
 
     it 'keeps all that claude printed' do
       expect { result }.to raise_error { expect(_1.all).to eq out }
+    end
+
+    context 'when the message has spaces around it' do
+      let(:out) { '' }
+      let(:err) { "  no room  \n" }
+
+      it('trims spaces') { expect { result }.to raise_error(failed, 'no room') }
     end
 
     context 'when the output ends with empty lines' do
