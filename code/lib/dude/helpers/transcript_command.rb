@@ -7,6 +7,14 @@ module Dude
         abort('transcript takes no name')
       end
 
+      def initialize(args = [], opts = {}, config = {}, files: File, dirs: Dir,
+        scanner: -> { Dude::Transcript::Tally::Scanner.new })
+        super(args, opts, config)
+        @files = files
+        @dirs = dirs
+        @scanner = scanner
+      end
+
       desc "scan", "Scan transcripts and update usage cache"
       def scan
         scan_once
@@ -44,8 +52,8 @@ module Dude
       end
 
       def save_scan(cache)
-        scanner = Dude::Transcript::Tally::Scanner.new
-        paths = Dir.glob(File.expand_path('~/.claude/**/*.jsonl'))
+        scanner = @scanner.call
+        paths = @dirs.glob(@files.expand_path('~/.claude/**/*.jsonl'))
         scanner.scan(cache, paths, ['5h', '7d'])
         Dude::Transcript::Tally::CacheStore.new.save(cache)
         puts "scan complete"
@@ -56,8 +64,8 @@ module Dude
       end
 
       def drop_lock
-        lock_path = File.expand_path('~/.claude/dude/usage_cache.json.lock')
-        File.delete(lock_path) if File.exist?(lock_path)
+        lock_path = @files.expand_path('~/.claude/dude/usage_cache.json.lock')
+        @files.delete(lock_path) if @files.exist?(lock_path)
       end
     end
   end
