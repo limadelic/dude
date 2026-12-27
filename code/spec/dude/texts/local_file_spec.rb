@@ -16,7 +16,10 @@ describe Dude::Texts::LocalFile do
   let(:big_hook) { hook.chop + ',"pad":"' + ('x' * 200_000) + '"}' }
   let(:no_local) { 'no local at ~/lanes/walter/CLAUDE.local.md' }
   let(:cannot_read) { 'cannot read ~/lanes/walter/CLAUDE.local.md' }
+  let(:no_file) { 'no local at /fixture/dude/CLAUDE.local.md' }
+  let(:cannot_file) { 'cannot read /fixture/dude/CLAUDE.local.md' }
   let(:no_elsewhere) { 'no local at /elsewhere/walter/CLAUDE.local.md' }
+  let(:unread) { 'cannot read /elsewhere/walter/CLAUDE.local.md' }
   let(:none) { 'failed: no session' }
   let(:unnamed) { 'No local for dude: ask dude to add your row.' }
 
@@ -86,7 +89,7 @@ describe Dude::Texts::LocalFile do
       before do
         stub(input).read { 'not json' }
         dont_allow(Dude::Helpers::Notes::RecapCommand).recap
-        mock(Dude::Texts::Document).new(file, anything, anything) { document }
+        mock(Dude::Texts::Document).new(file, no_file, cannot_file) { document }
         mock(document).run([])
       end
 
@@ -97,7 +100,7 @@ describe Dude::Texts::LocalFile do
       before do
         stub(input).read { '42' }
         dont_allow(Dude::Helpers::Notes::RecapCommand).recap
-        mock(Dude::Texts::Document).new(file, anything, anything) { document }
+        mock(Dude::Texts::Document).new(file, no_file, cannot_file) { document }
         mock(document).run([])
       end
 
@@ -108,7 +111,7 @@ describe Dude::Texts::LocalFile do
       before do
         stub(input).read { '' }
         dont_allow(Dude::Helpers::Notes::RecapCommand).recap
-        mock(Dude::Texts::Document).new(file, anything, anything) { document }
+        mock(Dude::Texts::Document).new(file, no_file, cannot_file) { document }
         mock(document).run([])
       end
 
@@ -118,7 +121,7 @@ describe Dude::Texts::LocalFile do
     context 'with words' do
       before do
         dont_allow(input).read
-        mock(Dude::Texts::Document).new(file, anything, anything) { document }
+        mock(Dude::Texts::Document).new(file, no_file, cannot_file) { document }
         mock(document).run(['riley'])
       end
 
@@ -128,11 +131,12 @@ describe Dude::Texts::LocalFile do
     context 'with no input given' do
       before do
         mock(Dude::Display::Bar::Input).new { input }
-        mock(Dude::Texts::Document).new(file, anything, anything) { document }
-        mock(document).run(['riley'])
+        mock(input).read { '' }
+        mock(Dude::Texts::Document).new(file, no_file, cannot_file) { document }
+        mock(document).run([])
       end
 
-      it('reads the bar input by default') { runs(%w[riley], bar) }
+      it('reads the bar input by default') { runs([], bar) }
     end
   end
 
@@ -166,7 +170,7 @@ describe Dude::Texts::LocalFile do
       stub(Dude::Grammar::SectionName).default { 'dude' }
       stub(Dude::Local::Resolver).path_of('dude') { file }
       dont_allow(input).read
-      mock(Dude::Texts::Document).new(file, no_local, anything) { document }
+      mock(Dude::Texts::Document).new(file, no_local, cannot_read) { document }
       mock(document).run(['riley'])
     end
 
@@ -181,7 +185,7 @@ describe Dude::Texts::LocalFile do
       stub(Dude::Grammar::SectionName).default { 'dude' }
       stub(Dude::Local::Resolver).path_of('dude') { file }
       dont_allow(input).read
-      mock(Dude::Texts::Document).new(file, anything, cannot_read) { document }
+      mock(Dude::Texts::Document).new(file, no_local, cannot_read) { document }
       mock(document).run(['riley'])
     end
 
@@ -196,7 +200,7 @@ describe Dude::Texts::LocalFile do
       stub(Dude::Grammar::SectionName).default { 'dude' }
       stub(Dude::Local::Resolver).path_of('dude') { file }
       dont_allow(input).read
-      mock(Dude::Texts::Document).new(file, no_elsewhere, anything) { document }
+      mock(Dude::Texts::Document).new(file, no_elsewhere, unread) { document }
       mock(document).run(['riley'])
     end
 
