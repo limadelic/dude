@@ -220,6 +220,14 @@ describe Dude::Dom::Store do
     end
   end
 
+  describe '.new' do
+    before { mock(Dude::Transcript::DudeRegistry).new { registry } }
+
+    it 'lists the doms of the default registry' do
+      expect(described_class.new.names).to eq(%w[alpha beta])
+    end
+  end
+
   describe '#names' do
     it 'lists the dom names' do
       expect(sut.names).to eq(%w[alpha beta])
