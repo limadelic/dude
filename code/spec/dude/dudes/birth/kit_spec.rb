@@ -58,6 +58,24 @@ describe Dude::Dudes::Birth::Kit do
     it('waits for the transcript') { expect(sut.written?('r1')).to be(false) }
   end
 
+  describe '#aside' do
+    before do
+      mock(Dude::Dudes::Aside).new('robin', registry) { role }
+      mock(role).call { 'robin2' }
+    end
+
+    it('gives the free name') { expect(sut.aside('robin')).to eq('robin2') }
+  end
+
+  describe '#paint' do
+    before do
+      mock(Dude::Dudes::Paint).new('1f23', 'red') { role }
+      mock(role).call { true }
+    end
+
+    it('gives true') { expect(sut.paint('1f23', 'red')).to be(true) }
+  end
+
   describe '#place' do
     let(:sorter) { Object.new }
 
