@@ -21,7 +21,9 @@ module Dude
           return view.new(@words, @registry).call if view?
           return @lists.list if @lists.listed?
 
-          Selection.new(@words, @registry, renderer: Dude::Dudes::Lists::List).call
+          Selection.new(
+            @words, @registry, renderer: Dude::Dudes::Lists::List
+          ).call
         end
 
         private

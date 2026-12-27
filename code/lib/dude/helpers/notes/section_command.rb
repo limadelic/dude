@@ -50,7 +50,9 @@ module Dude
         def session(owner) = @registry.roster.dig(owner, 'id')
 
         def colors
-          @colors ||= Dude::Dudes::Lists::SessionColors.new(Dude::Job::Reader.new.call)
+          @colors ||= Dude::Dudes::Lists::SessionColors.new(
+            Dude::Job::Reader.new.call
+          )
         end
 
         def alone? = terms.any? { |term| term.kind == Grammar::Sentence::NAMED }

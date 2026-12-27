@@ -3,7 +3,9 @@ require_relative '../../../lib/dude/grammar/sentence'
 require_relative '../../../lib/dude/dom/selection'
 
 describe Dude::Dom::Selection do
-  let(:sut) { described_class.new(Dude::Grammar::Sentence.new(sentence.split).terms) }
+  let(:sut) do
+    described_class.new(Dude::Grammar::Sentence.new(sentence.split).terms)
+  end
 
   [
     ['doms', 'fig', true],

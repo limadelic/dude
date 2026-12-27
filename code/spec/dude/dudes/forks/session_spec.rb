@@ -30,7 +30,8 @@ describe Dude::Dudes::Forks::Session do
     before do
       stub(Dude::Dudes::ResumeFlags).loaded { fresh }
       stub(start).call { id }
-      stub(Dude::Dudes::Birth::StartFolder).of('otter', 'fig', registry) { folder }
+      stub(Dude::Dudes::Birth::StartFolder)
+        .of('otter', 'fig', registry) { folder }
       stub(Dude::Dudes::Forks::Start)
         .new('otter ⑂ kit', folder, dude, fresh) { start }
     end
@@ -58,8 +59,10 @@ describe Dude::Dudes::Forks::Session do
     before do
       stub(Dude::Transcript::DudeRegistry).new { roster }
       stub(roster).load
-      stub(Dude::Dudes::Birth::StartFolder).of('otter', 'fig', registry) { '/fixture/fig' }
-      mock(Dude::Dudes::Forks::Start).new('otter ⑂ kit', '/fixture/fig', dude, roster) { start }
+      stub(Dude::Dudes::Birth::StartFolder)
+        .of('otter', 'fig', registry) { '/fixture/fig' }
+      mock(Dude::Dudes::Forks::Start)
+        .new('otter ⑂ kit', '/fixture/fig', dude, roster) { start }
       stub(start).call { 'k9' }
     end
 

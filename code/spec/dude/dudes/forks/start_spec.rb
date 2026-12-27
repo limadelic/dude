@@ -40,7 +40,9 @@ describe Dude::Dudes::Forks::Start do
   end
 
   context 'when the job is launched' do
-    before { stub(Dude::Dudes::Sleep::Run::Id).launch(*argv, chdir: folder) { job } }
+    before do
+      stub(Dude::Dudes::Sleep::Run::Id).launch(*argv, chdir: folder) { job }
+    end
 
     it 'returns the session id of the job' do
       expect(sut.call).to eq session
@@ -49,12 +51,14 @@ describe Dude::Dudes::Forks::Start do
     context 'when the state file is missing' do
       before do
         stub(JSON).load_file(state) { raise Errno::ENOENT, state }
-        stub(Dude::Dudes::Claude).no_state(job) { "no state for job #{job}" }
+        stub(Dude::Dudes::Claude).no_state(job) { state_error }
       end
+
+      let(:state_error) { "no state for job #{job}" }
 
       it 'raises that the job has no state' do
         expect { sut.call }
-          .to raise_error(Dude::Dudes::Birth::Start::Failed, "no state for job #{job}")
+          .to raise_error(Dude::Dudes::Birth::Start::Failed, state_error)
       end
     end
   end

@@ -76,7 +76,8 @@ describe Ship do
 
   shared_examples 'stops before any build' do
     it 'stops before any build' do
-      expect { ship.call }.to raise_error(SystemExit)
+      expect { ship.call }
+        .to raise_error(SystemExit)
         .and output(/#{sha} has no green CI/).to_stderr
       expect(calls.map(&:first)).to eq(%w[git gh])
     end
@@ -104,7 +105,8 @@ describe Ship do
     let(:broken) { 'scp' }
 
     it 'exits with no line in the builds file' do
-      expect { ship.call }.to raise_error(SystemExit)
+      expect { ship.call }
+        .to raise_error(SystemExit)
         .and output(/scp failed/).to_stderr
       expect(File.exist?(builds)).to be false
     end
@@ -130,7 +132,8 @@ describe Ship do
     let(:broken) { 'install' }
 
     it 'exits with no line in the builds file' do
-      expect { ship.call }.to raise_error(SystemExit)
+      expect { ship.call }
+        .to raise_error(SystemExit)
         .and output(/gem install failed/).to_stderr
       expect(File.exist?(builds)).to be false
     end

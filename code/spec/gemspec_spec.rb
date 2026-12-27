@@ -1,5 +1,7 @@
 RSpec.describe 'duder.gemspec' do
-  let(:sut) { Gem::Specification.load(File.expand_path('../duder.gemspec', __dir__)) }
+  let(:sut) do
+    Gem::Specification.load(File.expand_path('../duder.gemspec', __dir__))
+  end
 
   it 'is named duder' do
     expect(sut.name).to eq 'duder'

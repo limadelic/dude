@@ -37,10 +37,11 @@ describe Dude::Local::Gate::Guard do
   end
 
   it 'refuses pimp writing the dev root local' do
-    expect(refusal_for("#{cwd}/CLAUDE.local.md")).to eq(
-      "Blocked: you can only write your own local: #{own}. " \
-        "Send the line to the dude that owns #{cwd}/CLAUDE.local.md."
-    )
+    expect(refusal_for("#{cwd}/CLAUDE.local.md"))
+      .to eq(
+        "Blocked: you can only write your own local: #{own}. " \
+          "Send the line to the dude that owns #{cwd}/CLAUDE.local.md."
+      )
   end
 
   it 'allows pimp writing its own local' do
@@ -58,12 +59,14 @@ describe Dude::Local::Gate::Guard do
       FileUtils.mkdir_p(dude)
     end
 
+    let(:refusal) do
+      "Blocked: you can only write your own local: " \
+        "#{dude}/CLAUDE.local.md. " \
+        "Send the line to the dude that owns #{cwd}/CLAUDE.local.md."
+    end
+
     it 'refuses the root local' do
-      expect(refusal_for("#{cwd}/CLAUDE.local.md")).to eq(
-        "Blocked: you can only write your own local: " \
-          "#{dude}/CLAUDE.local.md. " \
-          "Send the line to the dude that owns #{cwd}/CLAUDE.local.md."
-      )
+      expect(refusal_for("#{cwd}/CLAUDE.local.md")).to eq(refusal)
     end
   end
 end

@@ -57,8 +57,10 @@ describe Dude::Dudes::Moves::Rename::Folder do
       context 'that moves' do
         before { stub(File).exist?('/h/wren') { taken } }
 
-        it('has the homes of Relocate::Rename') { expect(sut.homes).to eq(homes) }
-        it('has the agents of Relocate::Rename') { expect(sut.agents).to eq(agents) }
+        it('has the homes of Relocate::Rename') do
+          expect(sut.homes).to eq(homes)
+        end
+        it('has the agents of the move') { expect(sut.agents).to eq(agents) }
 
         it('is not blocked when the target is free') do
           expect(sut.blocked?).to be false

@@ -106,7 +106,8 @@ describe Dude::Helpers::NewForks do
       let(:failing) { Object.new }
 
       before do
-        stub(Dude::Dudes::Forks::Creation).of(otter, 'kit', registry) { failing }
+        stub(Dude::Dudes::Forks::Creation)
+          .of(otter, 'kit', registry) { failing }
         stub(failing).call { false }
       end
 

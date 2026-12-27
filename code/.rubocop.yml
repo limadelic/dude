@@ -30,11 +30,5 @@ Eli/SpecSetup:
 Eli/UnitSpec:
   Severity: info
 
-Eli/ExpectTo:
-  Severity: info
-
 Eli/HandStub:
-  Severity: info
-
-Layout/LineLength:
   Severity: info

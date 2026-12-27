@@ -81,9 +81,8 @@ describe Dude::Helpers::Acts::ColorCommand do
   describe '#call' do
     it 'paints each dude of the set, then lists the set' do
       sut.call
-      expect(calls).to eq(
-        [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]]
-      )
+      expect(calls)
+        .to eq([[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]])
     end
 
     context 'when a dude has no session before a good one' do
@@ -99,9 +98,8 @@ describe Dude::Helpers::Acts::ColorCommand do
 
       it 'still paints the good dude with the color, then lists the set' do
         expect { sut.call }.to raise_error(SystemExit)
-        expect(calls).to eq(
-          [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]]
-        )
+        expect(calls)
+          .to eq([[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]])
       end
     end
 
@@ -134,8 +132,12 @@ describe Dude::Helpers::Acts::ColorCommand, 'when the set takes -color' do
   let(:registry) { Object.new }
 
   before do
-    stub(Dude::Helpers::Target::Targets).new(words, registry) { Struct.new(:call).new([]) }
-    stub(Dude::Helpers::Selection).new(words, registry) { Struct.new(:call).new(nil) }
+    stub(Dude::Helpers::Target::Targets).new(words, registry) do
+      Struct.new(:call).new([])
+    end
+    stub(Dude::Helpers::Selection).new(words, registry) do
+      Struct.new(:call).new(nil)
+    end
   end
 
   it 'does not refuse the set' do
@@ -153,12 +155,16 @@ describe Dude::Helpers::Acts::ColorCommand, 'bare color outside a session' do
 
   before do
     stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
-    stub(targets).call { [Dude::Helpers::Target::MoveTarget.new('ann', 'sid', nil)] }
+    stub(targets).call do
+      [Dude::Helpers::Target::MoveTarget.new('ann', 'sid', nil)]
+    end
     stub(Dude::Dudes::Paint).job_of('sid') { job }
   end
 
   it 'reads the live holder and takes no removed dude over' do
-    mock(Dude::Helpers::Target::Targets).new(Dude::Grammar::DefaultName::TARGET, registry, takeover: false) { targets }
+    mock(Dude::Helpers::Target::Targets).new(
+      Dude::Grammar::DefaultName::TARGET, registry, takeover: false
+    ) { targets }
     dont_allow(Dude::Dudes::Aside).takeover
 
     expect { sut.call }.to output("  \e[30;42mgreen\e[0m\n").to_stdout
@@ -175,8 +181,12 @@ describe Dude::Helpers::Acts::ColorCommand, 'a dude with no dom' do
 
   before do
     stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
-    stub(targets).call { [Dude::Helpers::Target::MoveTarget.new('finch', 'f1', nil)] }
-    stub(Dude::Helpers::Selection).new(words, registry) { Struct.new(:call).new(nil) }
+    stub(targets).call do
+      [Dude::Helpers::Target::MoveTarget.new('finch', 'f1', nil)]
+    end
+    stub(Dude::Helpers::Selection).new(words, registry) do
+      Struct.new(:call).new(nil)
+    end
   end
 
   it 'paints the dude green' do

@@ -70,7 +70,9 @@ module Dude
           take_plain(kind)
         end
 
-        def scopes = { 'dom' => @doms, 'don' => @dons, Grammar::Sentence::NAMED => @dudes }
+        def scopes
+          { 'dom' => @doms, 'don' => @dons, Grammar::Sentence::NAMED => @dudes }
+        end
 
         def take_named(kind, name)
           @kinds << kind

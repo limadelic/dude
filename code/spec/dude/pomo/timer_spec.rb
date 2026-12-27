@@ -33,20 +33,21 @@ describe Dude::Pomo::Timer do
 
   describe '#on' do
     let(:flags) { [] }
+    let(:steps) do
+      [
+        :running,
+        :start,
+        [:lock, Process.pid],
+        [:write, phase],
+        :ready,
+        [:run, phase]
+      ]
+    end
 
     before { sut.on(phase, flags) }
 
     it 'stops the running timer, starts, locks, writes, says ready, runs' do
-      expect(calls).to eq(
-        [
-          :running,
-          :start,
-          [:lock, Process.pid],
-          [:write, phase],
-          :ready,
-          [:run, phase]
-        ]
-      )
+      expect(calls).to eq(steps)
     end
 
     it 'says the phase it starts' do

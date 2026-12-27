@@ -24,7 +24,7 @@ module Dude
 
       def send_delete(row)
         kind = nil
-        sent = Dude::Helpers::Power::Attempt.call(row[0]) { kind = message(row).call }
+        sent = Helpers::Power::Attempt.call(row[0]) { kind = message(row).call }
         return false unless sent
 
         announce(row, kind)

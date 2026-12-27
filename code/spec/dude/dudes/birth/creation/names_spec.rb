@@ -40,8 +40,12 @@ describe Dude::Dudes::Birth::Creation do
     stub(Dude::Dudes::Claude).run
     stub(Dude::Dudes::Birth::TranscriptWait).new(id) { waiter }
     stub(waiter).call { true }
-    stub(Dude::Dom::Jobs::Move).new(anything, anything) { Object.new.tap { |m| stub(m).call } }
-    stub(Dude::Dom::Jobs::Sort).new(anything) { Object.new.tap { |s| stub(s).call } }
+    stub(Dude::Dom::Jobs::Move).new(anything, anything) do
+      Object.new.tap { |m| stub(m).call }
+    end
+    stub(Dude::Dom::Jobs::Sort).new(anything) do
+      Object.new.tap { |s| stub(s).call }
+    end
     stub(Dude::Dudes::Aside).new(anything, registry) { aside }
     stub(aside).call { calls << :aside }
   end

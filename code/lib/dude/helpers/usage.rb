@@ -16,7 +16,9 @@ module Dude
       end
 
       def needs_one(terms)
-        raise Refusal, 'that means more than one dude: name one' if Dude::Grammar::Everybody.new(terms).call
+        return unless Dude::Grammar::Everybody.new(terms).call
+
+        raise Refusal, 'that means more than one dude: name one'
       end
     end
   end

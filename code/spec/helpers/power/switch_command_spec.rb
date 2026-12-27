@@ -188,7 +188,9 @@ describe Dude::Helpers::Power::SwitchCommand do
     end
 
     context 'when the dude has no session id' do
-      let(:dudes) { [Dude::Helpers::Target::MoveTarget.new('otter', nil, 'plum')] }
+      let(:dudes) do
+        [Dude::Helpers::Target::MoveTarget.new('otter', nil, 'plum')]
+      end
       let(:text) { "failed: no session: otter\n" }
 
       before do
@@ -200,7 +202,9 @@ describe Dude::Helpers::Power::SwitchCommand do
     end
 
     context 'when the dude has no dom' do
-      let(:dudes) { [Dude::Helpers::Target::MoveTarget.new('otter', 's1', nil)] }
+      let(:dudes) do
+        [Dude::Helpers::Target::MoveTarget.new('otter', 's1', nil)]
+      end
       let(:text) { "failed: otter: no folder\n" }
 
       before do

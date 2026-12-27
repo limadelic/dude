@@ -14,7 +14,8 @@ require_relative 'sets'
 module Dude
   module Helpers
     class Selection
-      def initialize(words, registry, sources = Filters.sources, renderer: Dude::Dudes::Lists::List)
+      def initialize(words, registry, sources = Filters.sources,
+        renderer: Dude::Dudes::Lists::List)
         @registry = registry
         @renderer = renderer
         @sets = Sets.new(sources, registry)

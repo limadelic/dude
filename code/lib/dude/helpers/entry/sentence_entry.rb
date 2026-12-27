@@ -53,7 +53,8 @@ module Dude
 
         def verb?(word)
           return true if word == 'ls'
-          return false if word.nil? || Dude::Grammar::Sentence::FILTERS.key?(word)
+          return false if word.nil?
+          return false if Dude::Grammar::Sentence::FILTERS.key?(word)
 
           typed.include?(word) || Dude::Grammar::Sentence.known?(word)
         end
@@ -71,7 +72,9 @@ module Dude
           end
         end
 
-        def free?(word) = !typed.include?(word) && !Dude::Grammar::Sentence.known?(word)
+        def free?(word)
+          !typed.include?(word) && !Dude::Grammar::Sentence.known?(word)
+        end
 
         def rewrite(args, registry)
           swap(args) ||

@@ -28,7 +28,9 @@ module Dude
         end
 
         def options
-          Dude::Grammar::Sentence.new(@words).terms.reject { |term| term.kind == 'dons' }
+          Dude::Grammar::Sentence.new(@words).terms.reject do |term|
+            term.kind == 'dons'
+          end
         end
 
         def list

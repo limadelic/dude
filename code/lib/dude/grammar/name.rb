@@ -5,7 +5,8 @@ module Dude
   module Grammar
     module Name
       DEFAULT = 'dude'
-      KEYWORDS = [*Sentence::FILTERS.select { |_, takes| takes }.keys, *Filters::SETS.words]
+      TAKES = Sentence::FILTERS.select { |_, takes| takes }.keys
+      KEYWORDS = [*TAKES, *Filters::SETS.words]
       FORK = ' ⑂ '
       SINGLE = /\A(?!(?:#{KEYWORDS.join('|')})\z)[^\s⑂*@-]+\z/
 

@@ -89,10 +89,11 @@ describe Dude::Local::Gate::Guard do
         before { stub(resolver).path { nil } }
 
         it 'refuses the write as unresolved' do
-          expect(sut.refusal).to eq(
-            'Blocked: no local resolved for this session. ' \
-              "Send the line to the dude that owns #{other}."
-          )
+          expect(sut.refusal)
+            .to eq(
+              'Blocked: no local resolved for this session. ' \
+                "Send the line to the dude that owns #{other}."
+            )
         end
       end
 

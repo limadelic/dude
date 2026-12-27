@@ -55,10 +55,10 @@ describe Dude::Texts::LocalFile do
       stub(Dude::Local::Resolver).path_of('dude') { nil }
     end
 
+    let(:message) { 'No local for dude: ask dude to add your row.' }
+
     it 'says there is no local for dude' do
-      expect { sut.run(%w[todo]) }.to raise_error(
-        SystemExit, 'No local for dude: ask dude to add your row.'
-      )
+      expect { sut.run(%w[todo]) }.to raise_error(SystemExit, message)
     end
   end
 

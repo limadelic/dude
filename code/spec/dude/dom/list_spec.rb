@@ -161,10 +161,10 @@ describe Dude::Dom::List do
         }
       end
 
+      let(:tree) { "🔴 fig   4\n├─ dew   4\n└─ feat  5\n🌳 oak  13\n└─ ash   1" }
+
       it 'prints a last branch mark for the last fork of each parent' do
-        expect(sut.call).to eq(
-          "🔴 fig   4\n├─ dew   4\n└─ feat  5\n🌳 oak  13\n└─ ash   1"
-        )
+        expect(sut.call).to eq(tree)
       end
     end
 

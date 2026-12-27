@@ -17,7 +17,9 @@ module Dude
           'bar' => ->(tail) { tail.all? { Display::Bar::WORDS.include?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
-          'pomo' => ->(tail) { Dude::Pomo::Phase::MINUTES.key?(tail.join(' ')) },
+          'pomo' => lambda do |tail|
+            Dude::Pomo::Phase::MINUTES.key?(tail.join(' '))
+          end,
           'hooks' => lambda do |tail|
             tail.size == 1 && Dude::Hooks::WORDS.include?(tail[0])
           end,
