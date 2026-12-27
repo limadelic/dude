@@ -32,8 +32,8 @@ describe Dude::Helpers::TranscriptCommand do
   def scan_help = described_class.start(%w[help scan])
 
   def stub_store
-    stub(Dude::StatusLine::PriceTable).new { price }
-    stub(Dude::Transcript::Tally::CacheStore).new { store }
+    stub(Dude::StatusLine::PriceTable).new.with_no_args { price }
+    stub(Dude::Transcript::Tally::CacheStore).new.with_no_args { store }
     stub(store).load(price) { cache }
     stub(store).save(cache)
   end
@@ -51,8 +51,8 @@ describe Dude::Helpers::TranscriptCommand do
 
   context 'when scanning' do
     before do
-      stub(Dude::StatusLine::PriceTable).new { price }
-      stub(Dude::Transcript::Tally::CacheStore).new { store }
+      stub(Dude::StatusLine::PriceTable).new.with_no_args { price }
+      stub(Dude::Transcript::Tally::CacheStore).new.with_no_args { store }
       mock(store).load(price) { cache }
       mock(files).expand_path('~/.claude/**/*.jsonl') { jsonl }
       mock(files).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
