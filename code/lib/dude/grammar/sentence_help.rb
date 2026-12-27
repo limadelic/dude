@@ -37,6 +37,10 @@ module Dude
         'plan' => ['[NAME] plan ID', 'Print a plan of a dude']
       }
 
+      BOOK = %w[
+        yolo new ls on off mv rm bar global local eli hooks recap
+      ]
+
       def start(args = ARGV, config = {})
         text = Dude::Grammar::SentenceHelp.text(args)
         text ? puts(text) : super
@@ -53,6 +57,15 @@ module Dude
       def self.line(word)
         usage, text = entry(word)
         "dude #{usage}  # #{text}" if usage
+      end
+
+      def self.book?(row) = BOOK.include?(row.first.split[1])
+
+      def self.book_rows
+        BOOK.map do |word|
+          usage, text = entry(word)
+          ["dude #{usage}", "# #{text}"]
+        end
       end
 
       def self.section?(word) = Local::Body.words.include?(word)

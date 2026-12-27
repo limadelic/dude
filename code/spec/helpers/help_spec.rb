@@ -6,6 +6,7 @@ describe Dude::Helpers::Cli, '.help' do
 
   let(:shell) { Object.new }
   let(:cli) { Dude::Helpers::Cli }
+  let(:book_shell) { Dude::Helpers::BookShell }
 
   before { stub(shell).say }
 
@@ -19,7 +20,7 @@ describe Dude::Helpers::Cli, '.help' do
 
   describe 'the wrapped shell' do
     before do
-      mock(Dude::Helpers::WholeShell).new(shell) { shell }
+      mock(Dude::Helpers::WholeShell).new(is_a(book_shell)) { shell }
       stub(shell).print_table
     end
 
@@ -28,7 +29,7 @@ describe Dude::Helpers::Cli, '.help' do
 
   describe 'the help without a subcommand' do
     before do
-      mock(Dude::Helpers::WholeShell).new(shell) { shell }
+      mock(Dude::Helpers::WholeShell).new(is_a(book_shell)) { shell }
       mock(shell).print_table(
         satisfy { |list| list.none? { |row| row.first.split.include?('cli') } },
         indent: 2, truncate: true
@@ -40,7 +41,7 @@ describe Dude::Helpers::Cli, '.help' do
 
   describe 'the help with a subcommand' do
     before do
-      mock(Dude::Helpers::WholeShell).new(shell) { shell }
+      mock(Dude::Helpers::WholeShell).new(is_a(book_shell)) { shell }
       mock(shell).print_table(
         satisfy { |list| list.any? { |row| row.first.split.include?('cli') } },
         indent: 2, truncate: true
@@ -52,7 +53,7 @@ describe Dude::Helpers::Cli, '.help' do
 
   describe 'the help of dude' do
     before do
-      mock(Dude::Helpers::WholeShell).new(shell) { shell }
+      mock(Dude::Helpers::WholeShell).new(is_a(book_shell)) { shell }
       mock(shell).print_table(
         satisfy { |list| missing(list, described_class) == [] },
         indent: 2, truncate: true

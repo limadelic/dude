@@ -5,6 +5,7 @@ require_relative '../../grammar/section_name'
 require_relative '../../grammar/switch_name'
 require_relative 'sentence_command'
 require_relative '../usage'
+require_relative '../book_shell'
 
 module Dude
   module Helpers
@@ -113,7 +114,7 @@ module Dude
         end
 
         def help(shell, subcommand = false)
-          super
+          super(BookShell.new(shell), subcommand)
           shell.say "Sentence: dude FILTERS [COMMAND]"
           shell.say "Sentence filters: #{Dude::Grammar::Sentence.filter_words}"
           shell.say "Sentence commands: #{Dude::Grammar::Sentence.verbs}"
