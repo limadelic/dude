@@ -23,6 +23,7 @@ describe Dude::Dudes::Forks::Creation do
         work.call
         nil
       end
+      mock(Dude::Dudes::Hush).run { |&work| work.call }
       mock(row).hold.ordered
       mock(local).make.ordered
       mock(session).start { 'k9' }.ordered
@@ -38,7 +39,6 @@ describe Dude::Dudes::Forks::Creation do
 
     it 'runs the steps in a hush' do
       sut.call
-      received(Dude::Dudes::Hush).run.call
     end
 
     it 'returns true' do
@@ -70,15 +70,20 @@ describe Dude::Dudes::Forks::Creation do
     context 'when it was stopped by a signal' do
       let(:error) { SignalException.new('TERM') }
 
+      before { mock(Warning).warn("failed: interrupted\n", category: nil) }
+
       it 'prints the interrupted line and exits 1' do
-        expect { sut.call }
-          .to output("failed: interrupted\n").to_stderr.and raise_error(exited)
+        expect { sut.call }.to raise_error(exited)
       end
     end
   end
 
   context 'when claude is missing' do
-    let(:error) { Dude::Dudes::Claude::Missing.new }
+    let(:error) do
+      raise Dude::Dudes::Claude::Missing, 'claude is not on PATH'
+    rescue Dude::Dudes::Claude::Missing => e
+      e
+    end
 
     before { stub(undo).call { error } }
 
@@ -98,11 +103,21 @@ describe Dude::Dudes::Forks::Creation do
       stub(Dude::Dudes::Forks::Local).new(name) { local }
       stub(Dude::Dudes::Forks::Session).new(name, dude, registry) { session }
       stub(Dude::Dudes::Forks::Look).new(dude) { look }
+      stub(undo).call do |&work|
+        work.call
+        nil
+      end
+      mock(row).hold.ordered
+      mock(local).make.ordered
+      mock(session).start { 'k9' }.ordered
+      mock(row).seat('k9').ordered
+      mock(session).wait('k9').ordered
+      mock(look).call('k9').ordered
+      mock($stdout).puts('made: otter ⑂ kit').ordered
     end
 
-    it 'gives the parts and the look to new in their order' do
-      mock(described_class).new(name, row, local, session, look)
-      described_class.of(dude, 'kit', registry)
+    it 'makes the fork from its parts and the look' do
+      described_class.of(dude, 'kit', registry).call
     end
   end
 end

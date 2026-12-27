@@ -18,9 +18,10 @@ describe Dude::Dudes::Forks::Local do
   end
 
   describe '#make' do
-    it 'writes the first line of the local' do
-      mock(File).write(path, text)
-      sut.make
+    context 'when the local is missing' do
+      before { mock(File).write(path, text) }
+
+      it('writes the first line of the local') { sut.make }
     end
 
     context 'when nothing is written' do
@@ -58,10 +59,13 @@ describe Dude::Dudes::Forks::Local do
       stub(Dir).mktmpdir { '/fixture/tmp' }
     end
 
-    it 'moves the file that make wrote' do
-      mock(FileUtils).mv(path, '/fixture/tmp')
-      sut.make
-      sut.drop
+    context 'when make wrote the file' do
+      before do
+        mock(FileUtils).mv(path, '/fixture/tmp')
+        sut.make
+      end
+
+      it('moves the file that make wrote') { sut.drop }
     end
 
     context 'when nothing is moved' do

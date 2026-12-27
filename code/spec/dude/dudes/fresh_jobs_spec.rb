@@ -19,25 +19,39 @@ describe Dude::Dudes::FreshJobs do
     stub(Dude::Dudes::Claude).run
   end
 
-  it 'stops and removes a new job of the name' do
-    mock(Dude::Dudes::Claude).run('stop', 'job1')
-    mock(Dude::Dudes::Claude).run('rm', 'job1')
-    sut.drop
+  context 'when a new job of the name comes' do
+    before do
+      mock(Dude::Dudes::Claude).run('stop', 'job1').ordered
+      mock(Dude::Dudes::Claude).run('rm', 'job1').ordered
+    end
+
+    it('stops and removes a new job of the name') { sut.drop }
   end
 
-  it 'never stops a job from before' do
-    dont_allow(Dude::Dudes::Claude).run('stop', 'job0')
-    dont_allow(Dude::Dudes::Claude).run('rm', 'job0')
-    sut.drop
+  context 'when a job from before comes' do
+    before do
+      dont_allow(Dude::Dudes::Claude).run('stop', 'job0')
+      dont_allow(Dude::Dudes::Claude).run('rm', 'job0')
+    end
+
+    it('never stops a job from before') { sut.drop }
   end
 
   context 'when a new job has another name' do
     let(:rows) { [{ 'id' => 'job2', 'name' => 'walter' }] }
 
-    it 'never stops it' do
-      dont_allow(Dude::Dudes::Claude).run('stop', 'job2')
-      sut.drop
+    before { dont_allow(Dude::Dudes::Claude).run('stop', 'job2') }
+
+    it('never stops it') { sut.drop }
+  end
+
+  context 'when the agents are missing' do
+    before do
+      stub(agents).rows('--all') { raise Dude::Dudes::Claude::Missing }
+      dont_allow(Dude::Dudes::Claude).run
     end
+
+    it('runs nothing') { sut.drop }
   end
 
   context 'when stopping a job fails' do
@@ -52,13 +66,11 @@ describe Dude::Dudes::FreshJobs do
       stub(Dude::Dudes::Claude).run('stop', 'job1') do
         raise Dude::Dudes::Claude::Failed, 'busy'
       end
+      mock(Dude::Dudes::Claude).run('rm', 'job1').ordered
+      mock(Dude::Dudes::Claude).run('stop', 'job2').ordered
+      mock(Dude::Dudes::Claude).run('rm', 'job2').ordered
     end
 
-    it 'goes on to remove and stop the next job' do
-      mock(Dude::Dudes::Claude).run('rm', 'job1')
-      mock(Dude::Dudes::Claude).run('stop', 'job2')
-      mock(Dude::Dudes::Claude).run('rm', 'job2')
-      sut.drop
-    end
+    it('goes on to remove and stop the next job') { sut.drop }
   end
 end

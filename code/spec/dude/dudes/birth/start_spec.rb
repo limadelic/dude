@@ -12,7 +12,8 @@ describe Dude::Dudes::Birth::Start do
   let(:job) { '1a2b3c4d' }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:state) { "#{user}/.claude/jobs/#{job}/state.json" }
-  let(:stored) { JSON.generate('sessionId' => session) }
+  let(:file) { Object.new }
+  let(:stored) { { 'sessionId' => session } }
   let(:failed) { Dude::Dudes::Claude::Failed }
   let(:unset) do
     {
@@ -38,7 +39,8 @@ describe Dude::Dudes::Birth::Start do
     stub(Dir).home { user }
     stub(Dude::Launch::Child).folder?(folder) { true }
     stub(status).success? { ok }
-    stub(File).read(state, encoding: Encoding::UTF_8) { stored }
+    stub(Dude::JsonFile).new(state) { file }
+    stub(file).read { stored }
     mock(Dude::Launch::Child).capture3(unset, *argv, chdir: folder) do
       [out, err, status]
     end
@@ -69,10 +71,17 @@ describe Dude::Dudes::Birth::Start do
   end
 
   context 'when the state file is missing' do
-    let(:stored) { raise Errno::ENOENT, state }
+    let(:stored) { nil }
     let(:text) { 'no state for job 1a2b3c4d' }
 
     it('raises for no state') { expect { start }.to raise_error(failed, text) }
+  end
+
+  context 'when the state file is broken' do
+    let(:stored) { raise JSON::ParserError }
+    let(:parse) { JSON::ParserError }
+
+    it('raises the parse error') { expect { start }.to raise_error(parse) }
   end
 
   context 'when claude fails' do

@@ -58,7 +58,7 @@ describe Dude::Dudes::Forks::Session do
 
     before do
       stub(Dude::Transcript::DudeRegistry).new { roster }
-      stub(roster).load
+      mock(roster).load
       stub(Dude::Dudes::Birth::StartFolder)
         .of('otter', 'fig', registry) { '/fixture/fig' }
       mock(Dude::Dudes::Forks::Start)
@@ -86,9 +86,8 @@ describe Dude::Dudes::Forks::Session do
   end
 
   describe '#drop' do
-    it 'drops the jobs' do
-      mock(jobs).drop
-      sut.drop
-    end
+    before { mock(jobs).drop }
+
+    it('drops the jobs') { sut.drop }
   end
 end

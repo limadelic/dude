@@ -16,27 +16,29 @@ describe Dude::Dudes::Forks::Row do
     stub(Dude::Dudes::Roster).new { writer }
   end
 
-  it 'adds the row with no id' do
-    mock(writer).add('silos', 'otter ⑂ kit', row)
-    sut.hold
+  context 'when the fork is held' do
+    before { mock(writer).add('silos', 'otter ⑂ kit', row) }
+
+    it('adds the row with no id') { sut.hold }
   end
 
-  it 'adds the row with the id of the fork' do
-    mock(writer).add('silos', 'otter ⑂ kit', row.merge('id' => 'k9'))
-    sut.seat('k9')
+  context 'when the fork is seated' do
+    before { mock(writer).add('silos', 'otter ⑂ kit', row.merge('id' => 'k9')) }
+
+    it('adds the row with the id of the fork') { sut.seat('k9') }
   end
 
-  it 'drops the row' do
-    mock(writer).drop('silos', 'otter ⑂ kit')
-    sut.drop
+  context 'when the fork is dropped' do
+    before { mock(writer).drop('silos', 'otter ⑂ kit') }
+
+    it('drops the row') { sut.drop }
   end
 
   context 'when the parent has no dom' do
     let(:dom) { nil }
 
-    it 'adds the row with no dom key' do
-      mock(writer).add('silos', 'otter ⑂ kit', row.except('dom'))
-      sut.hold
-    end
+    before { mock(writer).add('silos', 'otter ⑂ kit', row.except('dom')) }
+
+    it('adds the row with no dom key') { sut.hold }
   end
 end

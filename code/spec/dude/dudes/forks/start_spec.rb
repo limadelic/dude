@@ -12,6 +12,9 @@ describe Dude::Dudes::Forks::Start do
   let(:job) { '1a2b3c4d' }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:state) { "#{user}/.claude/jobs/#{job}/state.json" }
+  let(:failed) { Dude::Dudes::Birth::Start::Failed }
+  let(:file) { Object.new }
+  let(:stored) { { 'sessionId' => session } }
   let(:prompt) do
     'You are otter ⑂ kit now, a fork of otter. The open work stays with ' \
       'otter, and so do its running tasks, minions and loops: never start ' \
@@ -31,12 +34,16 @@ describe Dude::Dudes::Forks::Start do
     stub(parent).name { 'otter' }
     stub(Dir).home { user }
     stub(Dude::Dudes::ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
-    stub(JSON).load_file(state) { { 'sessionId' => session } }
+    stub(Dude::JsonFile).new(state) { file }
+    stub(file).read { stored }
   end
 
-  it 'runs claude to fork the parent session in the folder' do
-    mock(Dude::Dudes::Sleep::Run::Id).launch(*argv, chdir: folder) { job }
-    sut.call
+  context 'when claude is run' do
+    before do
+      mock(Dude::Dudes::Sleep::Run::Id).launch(*argv, chdir: folder) { job }
+    end
+
+    it('runs claude to fork the parent session in the folder') { sut.call }
   end
 
   context 'when the job is launched' do
@@ -49,16 +56,10 @@ describe Dude::Dudes::Forks::Start do
     end
 
     context 'when the state file is missing' do
-      before do
-        stub(JSON).load_file(state) { raise Errno::ENOENT, state }
-        stub(Dude::Dudes::Claude).no_state(job) { state_error }
-      end
-
-      let(:state_error) { "no state for job #{job}" }
+      before { stub(file).read { nil } }
 
       it 'raises that the job has no state' do
-        expect { sut.call }
-          .to raise_error(Dude::Dudes::Birth::Start::Failed, state_error)
+        expect { sut.call }.to raise_error(failed, 'no state for job 1a2b3c4d')
       end
     end
   end
@@ -66,9 +67,10 @@ describe Dude::Dudes::Forks::Start do
   context 'when the parent is skipped' do
     let(:skip) { ['--dangerously-skip-permissions'] }
 
-    it 'adds the skip flag after the fork session' do
+    before do
       mock(Dude::Dudes::Sleep::Run::Id).launch(*argv, chdir: folder) { job }
-      sut.call
     end
+
+    it('adds the skip flag after the fork session') { sut.call }
   end
 end

@@ -33,16 +33,13 @@ describe Dude::Helpers::NewForks do
     end
 
     context 'with a quiet screen' do
-      before { stub(Warning).warn }
-
-      it 'gives the dude back' do
-        expect(sut.call).to eq([otter])
-      end
-
-      it 'makes no fork' do
+      before do
+        stub(Warning).warn
         dont_allow(Dude::Dudes::Forks::Creation).of(otter, 'kit', registry)
-        sut.call
       end
+
+      it('gives the dude back') { expect(sut.call).to eq([otter]) }
+      it('makes no fork') { sut.call }
     end
   end
 
@@ -51,14 +48,18 @@ describe Dude::Helpers::NewForks do
       mock(Dude::Dudes::Forks::Creation).of(otter, 'kit', registry) { creation }
     end
 
-    it 'makes the fork and gives no dude back' do
-      mock(creation).call { true }
-      expect(sut.call).to eq([])
+    context 'when the fork is made' do
+      before { mock(creation).call { true } }
+
+      it('gives no dude back') { expect(sut.call).to eq([]) }
     end
 
-    it 'gives the dude back when the fork fails' do
-      mock(creation).call { false }
-      expect(sut.call).to eq([otter])
+    context 'when the fork fails' do
+      before { mock(creation).call { false } }
+
+      it 'gives the dude back when the fork fails' do
+        expect(sut.call).to eq([otter])
+      end
     end
   end
 
@@ -79,7 +80,7 @@ describe Dude::Helpers::NewForks do
       context 'when the other fork is made' do
         before { stub(creation).call { true } }
 
-        it 'prints the refusal' do
+        it 'prints the refusal of the refused dude' do
           expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
         end
 
@@ -93,12 +94,12 @@ describe Dude::Helpers::NewForks do
       end
 
       context 'with a quiet screen' do
-        before { stub(Warning).warn }
-
-        it 'makes the fork of the other dude' do
+        before do
+          stub(Warning).warn
           mock(creation).call { true }
-          sut.call
         end
+
+        it('makes the fork of the other dude') { sut.call }
       end
     end
 
@@ -109,10 +110,10 @@ describe Dude::Helpers::NewForks do
         stub(Dude::Dudes::Forks::Creation)
           .of(otter, 'kit', registry) { failing }
         stub(failing).call { false }
+        mock(creation).call { true }
       end
 
       it 'goes on to the next dude and gives back the failed one' do
-        mock(creation).call { true }
         expect(sut.call).to eq([otter])
       end
     end
