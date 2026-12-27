@@ -19,9 +19,6 @@ Eli/FilesPerFolder:
 Eli/FewFiles:
   Severity: info
 
-Eli/FilePrefix:
-  Severity: info
-
 Eli/MethodName:
   Severity: info
 
