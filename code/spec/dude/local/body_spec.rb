@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/local/body'
+require_relative '../../../lib/dude/helpers/cli'
 
 describe Dude::Local::Body do
   include RR::DSL
