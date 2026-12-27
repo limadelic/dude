@@ -1,4 +1,5 @@
 require 'json'
+require_relative 'display/bar/input'
 require_relative 'local/session'
 require_relative 'minion/agent'
 require_relative 'minion/clock'
@@ -15,13 +16,16 @@ module Dude
     TIME_UP = 'time is up: report what is done and ' \
               'what is left, then stop'.freeze
 
-    def initialize(name, home = Dude::Local::Session.home)
+    def initialize(
+      name, input = Display::Bar::Input.new, home = Dude::Local::Session.home
+    )
       @name = name
+      @input = input
       @home = home
     end
 
     def run
-      reason = reason_of(JSON.parse(input))
+      reason = reason_of(JSON.parse(@input.read))
       puts JSON.generate(deny(reason)) if reason
     rescue StandardError
       nil
@@ -37,12 +41,6 @@ module Dude
           permissionDecisionReason: reason
         }
       }
-    end
-
-    def input
-      return '' unless IO.select([$stdin], nil, nil, 1)
-
-      $stdin.read
     end
 
     def reason_of(data)
