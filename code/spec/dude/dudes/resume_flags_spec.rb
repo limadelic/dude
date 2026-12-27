@@ -19,17 +19,17 @@ describe Dude::Dudes::ResumeFlags do
       end
     end
   end
-  let(:local_names) { ['CLAUDE.local.md'] }
+  let(:local_only) { ['CLAUDE.local.md'] }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
-  let(:skip_word) { '--dangerously-skip-permissions' }
-  let(:skip_flags) { [skip_word] }
-  let(:skip_flag) { Object.new.tap { |flag| stub(flag).call { skip_flags } } }
+  let(:flag_text) { '--dangerously-skip-permissions' }
+  let(:word_list) { [flag_text] }
+  let(:asker) { Object.new.tap { |flag| stub(flag).call { word_list } } }
   let(:hook_json) { '{"hooks":{}}' }
   let(:hooked) { ['--settings', hook_json] }
-  let(:hooked_skip) { ['--settings', hook_json, skip_word] }
+  let(:hooked_skip) { ['--settings', hook_json, flag_text] }
   let(:settings_run) { described_class.settings('robin', registry) }
   let(:flags_run) do
-    described_class.flags('robin', registry, session, skip: skip_flag)
+    described_class.flags('robin', registry, session, skip: asker)
   end
   let(:default_run) { described_class.flags('robin', registry, session) }
 
@@ -44,10 +44,10 @@ describe Dude::Dudes::ResumeFlags do
   end
 
   context 'when only the local file is there' do
-    let(:present) { local_names }
+    let(:present) { local_only }
 
     before do
-      mock(Dude::Dudes::Birth::Start).settings(home, local_names) { hook_json }
+      mock(Dude::Dudes::Birth::Start).settings(home, local_only) { hook_json }
     end
 
     it('gives the local hook') { expect(settings_run).to eq(hooked) }
@@ -82,11 +82,11 @@ describe Dude::Dudes::ResumeFlags do
 
     before { dont_allow(Dude::Dudes::Birth::Start).settings }
 
-    it('gives the skip flag') { expect(flags_run).to eq([skip_word]) }
+    it('gives the skip flag') { expect(flags_run).to eq([flag_text]) }
   end
 
   context 'when the skip flag is not there' do
-    let(:skip_flags) { [] }
+    let(:word_list) { [] }
 
     before do
       mock(Dude::Dudes::Birth::Start).settings(home, names) { hook_json }
@@ -97,7 +97,7 @@ describe Dude::Dudes::ResumeFlags do
 
   context 'when no file is there and no skip flag is there' do
     let(:present) { [] }
-    let(:skip_flags) { [] }
+    let(:word_list) { [] }
 
     before { dont_allow(Dude::Dudes::Birth::Start).settings }
 
@@ -106,7 +106,7 @@ describe Dude::Dudes::ResumeFlags do
 
   context 'when the skip flag is not given' do
     before do
-      mock(Dude::Dudes::Resume::SkipFlag).new(session) { skip_flag }
+      mock(Dude::Dudes::Resume::SkipFlag).new(session) { asker }
       mock(Dude::Dudes::Birth::Start).settings(home, names) { hook_json }
     end
 
