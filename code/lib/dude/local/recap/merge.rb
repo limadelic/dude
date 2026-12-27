@@ -6,7 +6,8 @@ module Dude
   module Local
     module Recap
       class Merge
-        def initialize(transcript)
+        def initialize(transcript, lock = Lock)
+          @lock = lock
           @transcript = transcript && File.expand_path(transcript)
         end
 
@@ -23,7 +24,7 @@ module Dude
         def locked(local, &block)
           return yield unless @transcript
 
-          Lock.new(Lock.key(local)).call(&block)
+          @lock.new(@lock.key(local)).call(&block)
         end
 
         private

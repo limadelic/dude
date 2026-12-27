@@ -27,6 +27,45 @@ describe Dude::Local::Block do
     end
   end
 
+  context 'when the local is of a fork' do
+    let(:forked) do
+      "Your local: #{path} (fork of silo). Your parent's local is not yours."
+    end
+
+    before do
+      stub(resolver).fork { 'zim' }
+      stub(resolver).base { 'silo' }
+      stub(tidy).line(path) { nil }
+    end
+
+    it('names the parent') { expect(block.header).to eq(forked) }
+  end
+
+  context 'when the cwd is missing' do
+    before { stub(resolver).root { nil } }
+
+    it('gives nothing') { expect(block.header).to be_nil }
+  end
+
+  context 'when there is no local' do
+    let(:name) { 'pimp' }
+    let(:missing) { 'No local for pimp: ask dude to add your row.' }
+
+    before do
+      stub(resolver).name { name }
+      stub(resolver).dude_dir { nil }
+      stub(text).exist?(path) { false }
+    end
+
+    it('asks for the row') { expect(block.header).to eq(missing) }
+
+    context 'when the session has no name' do
+      let(:name) { '' }
+
+      it('gives nothing') { expect(block.header).to be_nil }
+    end
+  end
+
   context 'when there is nothing to tidy' do
     before { mock(tidy).line(path) { nil } }
 

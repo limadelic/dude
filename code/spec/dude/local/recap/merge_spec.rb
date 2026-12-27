@@ -90,6 +90,30 @@ describe Dude::Local::Recap::Merge do
   end
 
   describe '#locked' do
+    let(:sut) { described_class.new(transcript, locks) }
+    let(:locks) { Object.new }
+    let(:lock) { Object.new }
+    let(:local) { '/zorb/CLAUDE.local.md' }
+    let(:ran) { sut.locked(local) { :ran } }
+
+    before do
+      stub(locks).key(local) { '/locks/zorb.lock' }
+      stub(locks).new('/locks/zorb.lock') { lock }
+      stub(lock).call { |&block| [:held, block.call] }
+      dont_allow(marker).time
+      dont_allow(words).call
+    end
+
+    it 'holds the lock of the local and reads no word before it' do
+      expect(ran).to eq(%i[held ran])
+    end
+
+    context 'when another session has the same local' do
+      let(:transcript) { '/zorb/other.jsonl' }
+
+      it('holds the same lock') { expect(ran).to eq(%i[held ran]) }
+    end
+
     context 'when there is no transcript' do
       let(:transcript) { nil }
 

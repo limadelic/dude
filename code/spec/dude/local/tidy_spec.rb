@@ -74,6 +74,15 @@ describe Dude::Local::Tidy do
     end
   end
 
+  %w[startup resume clear].each do |source|
+    context "on a #{source} under the cap" do
+      let(:input) { { 'source' => source } }
+      let(:body) { "Riley: x\n- dude local: Y\n- rulings: X\n" }
+
+      it('says nothing') { expect(line).to be_nil }
+    end
+  end
+
   context 'on a prompt over by bytes only' do
     let(:body) { "#{'ñ' * 3072}\n" }
 

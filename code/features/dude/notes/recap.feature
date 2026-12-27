@@ -41,6 +41,52 @@ Feature: Local after a compaction
       """
       Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md.
       """
+    * > cat ~/dune/.claude/dudes/sage/CLAUDE.local.md
+      """
+      ## Rules
+      - tone: plain words since Dec 2
+      - scope: dune only
+      # Locals
+      - dune.sage ⑂ ember: CLAUDE.local.ember.md
+      """
+
+  @roster:roostwords @hook:precompactwords
+  Scenario: Before a compaction the new words go in the local one time
+    * > dude recap
+      """
+      The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only the riley below and this path.
+      - riley: keep the   rug, "man"
+      """
+    * > dude recap
+      """
+      The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only the riley below and this path.
+      - riley: keep the   rug, "man"
+      """
+    * > cat ~/dune/.claude/dudes/sage/CLAUDE.local.md
+      """
+      ## Riley
+      - riley: keep the   rug, "man"
+
+      ## New
+
+      - ship it
+      """
+
+  @roster:roostjam @hook:precompactwords
+  Scenario: Before a compaction the words are saved with no lock too
+    * > dude recap
+      """
+      The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
+      """
+    * > cat ~/dune/.claude/dudes/sage/CLAUDE.local.md
+      """
+      ## Rules
+      - tone: plain words
+
+      ## New
+
+      - ship it
+      """
 
   Scenario: Recap guard prints nothing
     * > dude recap guard
