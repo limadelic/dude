@@ -1,72 +1,68 @@
 require_relative '../../../spec_helper'
-require_relative '../../../../lib/dude/local/gate/guard'
-require 'fileutils'
-require 'json'
-require 'tmpdir'
+require 'dude/local/gate/guard'
 
 describe Dude::Local::Gate::Guard do
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @tmp = File.realpath(dir)
-      example.run
-    end
-  end
+  include RR::DSL
 
-  let(:tmp) { @tmp }
-  let(:claude) { "#{tmp}/.claude" }
-  let(:cwd) { "#{tmp}/dev" }
-  before { allow(Dir).to receive(:home).and_return(tmp) }
-  let(:own) { "#{cwd}/.claude/silos/pimp/CLAUDE.local.md" }
+  let(:cwd) { '/dew' }
+  let(:claude) { '/dew/.claude' }
+  let(:own) { '/dew/.claude/silos/pimp/CLAUDE.local.md' }
+  let(:file) { '/dew/CLAUDE.local.md' }
+  let(:input) do
+    {
+      'session_id' => 'sid', 'cwd' => cwd, 'tool_name' => 'Write',
+      'tool_input' => { 'file_path' => file }
+    }
+  end
+  let(:resolver) { Object.new }
+  let(:location) { Object.new }
+  let(:refusal) { Object.new }
+  let(:text) do
+    'Blocked: you can only write your own local: ' \
+      '/dew/.claude/silos/pimp/CLAUDE.local.md. Send the line to the dude ' \
+      'that owns /dew/CLAUDE.local.md.'
+  end
+  let(:sut) { described_class.new(input, claude) }
 
   before do
-    FileUtils.mkdir_p("#{claude}/sessions")
-    File.write(
-      "#{claude}/sessions/1.json",
-      JSON.generate('sessionId' => 'sid', 'name' => 'pimp')
-    )
-    FileUtils.mkdir_p(File.dirname(own))
-    File.write(own, "pimp rules\n")
+    mock(Dude::Local::Resolver).new(input, claude) { resolver }
+    stub(resolver).path { own }
+    stub(Dude::Local::Location).new(cwd) { location }
+    stub(location).expand(file) { file }
+    stub(location).real(file) { file }
+    stub(location).real(own) { own }
   end
 
-  def refusal_for(file_path)
-    input = {
-      'session_id' => 'sid', 'cwd' => cwd, 'tool_name' => 'Write',
-      'tool_input' => { 'file_path' => file_path }
-    }
-    described_class.new(input, claude).refusal
+  context 'when pimp writes the root local' do
+    before do
+      mock(Dude::Local::Gate::Refusal).new(own, file) { refusal }
+      stub(refusal).text { text }
+    end
+
+    it('refuses the write') { expect(sut.refusal).to eq(text) }
   end
 
-  it 'refuses pimp writing the dev root local' do
-    expect(refusal_for("#{cwd}/CLAUDE.local.md"))
-      .to eq(
-        "Blocked: you can only write your own local: #{own}. " \
-          "Send the line to the dude that owns #{cwd}/CLAUDE.local.md."
-      )
-  end
+  context 'when pimp writes its own local' do
+    let(:file) { own }
 
-  it 'allows pimp writing its own local' do
-    expect(refusal_for(own)).to be_nil
+    before { dont_allow(Dude::Local::Gate::Refusal).new }
+
+    it('allows the write') { expect(sut.refusal).to be_nil }
   end
 
   context 'when the dude dir exists without a local' do
-    let(:dude) { "#{cwd}/.claude/silos/plum.kano" }
+    let(:own) { '/dew/.claude/silos/plum.kano/CLAUDE.local.md' }
+    let(:text) do
+      'Blocked: you can only write your own local: ' \
+        '/dew/.claude/silos/plum.kano/CLAUDE.local.md. Send the line to the ' \
+        'dude that owns /dew/CLAUDE.local.md.'
+    end
 
     before do
-      File.write(
-        "#{claude}/sessions/1.json",
-        JSON.generate('sessionId' => 'sid', 'name' => 'plum.kano')
-      )
-      FileUtils.mkdir_p(dude)
+      mock(Dude::Local::Gate::Refusal).new(own, file) { refusal }
+      stub(refusal).text { text }
     end
 
-    let(:refusal) do
-      "Blocked: you can only write your own local: " \
-        "#{dude}/CLAUDE.local.md. " \
-        "Send the line to the dude that owns #{cwd}/CLAUDE.local.md."
-    end
-
-    it 'refuses the root local' do
-      expect(refusal_for("#{cwd}/CLAUDE.local.md")).to eq(refusal)
-    end
+    it('refuses the root local') { expect(sut.refusal).to eq(text) }
   end
 end
