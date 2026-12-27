@@ -82,6 +82,13 @@ describe Dude::Display::Bar::State do
 
       it('lists the stored order') { expect(sut.enabled).to eq(want) }
     end
+
+    context 'with no saved file' do
+      let(:data) { nil }
+      let(:want) { %w[context usage models] }
+
+      it('lists the defaults that are on') { expect(sut.enabled).to eq(want) }
+    end
   end
 
   describe '#valid?' do
