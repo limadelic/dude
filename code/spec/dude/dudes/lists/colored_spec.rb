@@ -16,6 +16,7 @@ describe Dude::Dudes::Lists::Colored do
 
   describe '#names' do
     let(:colored) { false }
+    let(:live_colored) { false }
 
     before do
       stub(registry).roster { roster }
@@ -23,15 +24,15 @@ describe Dude::Dudes::Lists::Colored do
       stub(jobs).call { jobs_list }
       stub(Dude::Dudes::Lists::SessionColors).new([]) { colors }
       stub(colors).row_colored?(roster['fig.finch'], nil) { colored }
-      stub(colors).colored? { false }
+      rows.each do |row|
+        stub(colors).colored?(row['sessionId']) { live_colored }
+      end
     end
 
     context 'when a rostered dude is colored' do
       let(:colored) { true }
 
-      it 'lists the rostered dude' do
-        expect(sut.names(registry)).to eq(['fig.finch'])
-      end
+      it('lists the rostered dude') { expect(names).to eq(['fig.finch']) }
     end
 
     context 'when a rostered dude is live' do
@@ -43,15 +44,13 @@ describe Dude::Dudes::Lists::Colored do
     end
 
     context 'when a live dude has a colored session' do
-      before { stub(colors).colored? { true } }
+      let(:live_colored) { true }
 
-      it 'lists the live dude' do
-        expect(sut.names(registry)).to eq(['plum.finch'])
-      end
+      it('lists the live dude') { expect(names).to eq(['plum.finch']) }
     end
 
     context 'when a live row is asked by its session id' do
-      before { mock(colors).colored?('sid-2') { true } }
+      let(:live_colored) { true }
 
       it('asks by session id') { expect(names).to eq(['plum.finch']) }
     end
@@ -74,9 +73,7 @@ describe Dude::Dudes::Lists::Colored do
     end
 
     context 'when no dude is colored' do
-      it 'lists no dude' do
-        expect(sut.names(registry)).to eq([])
-      end
+      it('lists no dude') { expect(names).to eq([]) }
     end
   end
 
