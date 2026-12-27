@@ -6,7 +6,7 @@ describe Dude::Dudes::Roster::Store do
 
   let(:sut) { described_class.new(path) }
   let(:path) { '/fig/roster.json' }
-  let(:temp) { '/fig/roster.json.tmp' }
+  let(:temp) { "#{path}.tmp.#{$$}" }
   let(:data) { { 'silos' => { 'oak⑂🦦' => {} }, 'doms' => {} } }
   let(:text) { <<~JSON.chomp }
     {

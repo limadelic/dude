@@ -43,7 +43,7 @@ module Dude
         end
 
         def write_file(data)
-          tmp = @path + '.tmp'
+          tmp = "#{@path}.tmp.#{$$}"
           File.write(tmp, JSON.generate(data))
           File.rename(tmp, @path)
         end
