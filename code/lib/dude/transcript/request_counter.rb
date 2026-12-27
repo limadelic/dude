@@ -39,10 +39,10 @@ module Dude
       def paths_of(path)
         return [] unless path.is_a?(String) && @disk.file?(path)
 
-        [path, *subagent_files(path)]
+        [path, *sub_files(path)]
       end
 
-      def subagent_files(path)
+      def sub_files(path)
         session_id = File.basename(path, '.jsonl')
         dir = File.join(File.dirname(path), session_id, 'subagents')
         @disk.glob("#{dir}/agent-*.jsonl")
