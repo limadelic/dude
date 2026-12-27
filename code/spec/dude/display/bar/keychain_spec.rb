@@ -15,6 +15,7 @@ describe Dude::StatusLine::SectionBuilder do
   let(:builder) do
     described_class.new(session, 0, 0, {}, account:, spend: spend_class)
   end
+  let(:usage) { builder.build(['usage']) }
 
   describe 'with an enterprise account' do
     before do
@@ -23,25 +24,25 @@ describe Dude::StatusLine::SectionBuilder do
     end
 
     context 'with a spend' do
+      let(:bars) { ['🌞 $0.00', '🌛 $12.50'] }
+
       before do
         stub(provider).get { spend }
         stub(spend).daily_bar { '🌞 $0.00' }
         stub(spend).monthly_bar { '🌛 $12.50' }
       end
 
-      it('shows the day and the month of the spend') do
-        expect(builder.build(['usage'])).to eq ['🌞 $0.00', '🌛 $12.50']
-      end
+      it('shows the day and the month') { expect(usage).to eq bars }
     end
 
     context 'with no spend' do
+      let(:other) { builder.build(%w[context usage]).compact }
+
       before { stub(provider).get { nil } }
 
-      it('shows no bar') { expect(builder.build(['usage']).compact).to eq [] }
+      it('shows no bar') { expect(usage.compact).to eq [] }
 
-      it('shows the other pieces alone') do
-        expect(builder.build(%w[context usage]).compact.size).to eq 1
-      end
+      it('shows the other pieces alone') { expect(other.size).to eq 1 }
     end
   end
 
@@ -51,9 +52,7 @@ describe Dude::StatusLine::SectionBuilder do
       dont_allow(spend_class).new
     end
 
-    it('never asks for the spend') do
-      expect(builder.build(['usage']).compact.size).to eq 2
-    end
+    it('never asks for the spend') { expect(usage.compact.size).to eq 2 }
   end
 end
 
@@ -90,6 +89,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
   describe 'under DUDE_NO_KEYCHAIN' do
     let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
+    let(:expected) { ['🌞 $0.00', '🌛 $12.50'] }
 
     before do
       stub(cache).saved { saved }
@@ -99,9 +99,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       dont_allow(client).new
     end
 
-    it('shows the saved spend as the day and the month') do
-      expect(bars).to eq ['🌞 $0.00', '🌛 $12.50']
-    end
+    it('shows the saved day and month') { expect(bars).to eq expected }
 
     {
       'with no cache' => nil,
@@ -122,6 +120,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
     context 'with a limit' do
       let(:saved) { { spend: 12.5, limit: 100 } }
+      let(:expected) { ["🌞 #{'░' * 9}", "🌛 █#{'░' * 8}"] }
 
       {
         'with no status' => {},
@@ -133,9 +132,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
         context name do
           let(:day) { status }
 
-          it('shows the sun at 0 and the moon') do
-            expect(bars).to eq ["🌞 #{'░' * 9}", "🌛 █#{'░' * 8}"]
-          end
+          it('shows the sun at 0 and the moon') { expect(bars).to eq expected }
         end
       end
     end
@@ -161,19 +158,16 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   end
 
   describe 'with a fetch that has no spend' do
-    let(:saves) { [] }
-
     before do
       mock(token).fetch { 'abc' }
       stub(cache).fetch { { spend: nil, limit: nil } }
       stub(checkpoint).read { day }
-      stub(checkpoint).write { |**saved| saves << saved }
-      sut.get
+      dont_allow(checkpoint).write
     end
 
     it('has no spend') { expect(sut.get).to be_nil }
 
-    it('saves nothing') { expect(saves).to be_empty }
+    it('saves nothing') { sut.get }
   end
 
   describe 'without DUDE_NO_KEYCHAIN' do
