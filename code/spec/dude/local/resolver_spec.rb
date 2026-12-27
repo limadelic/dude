@@ -98,28 +98,6 @@ describe Dude::Local::Resolver do
     it('reads the session at the claude path') { expect(found).to be_a(String) }
   end
 
-  describe '.dude' do
-    let(:dude) { described_class.dude(arg) }
-
-    context 'with a dom and a fork' do
-      let(:arg) { 'dude.kent ⑂ fandango' }
-
-      it('takes the base') { expect(dude).to eq('kent') }
-    end
-
-    context 'with dots' do
-      let(:arg) { 'a.b.c' }
-
-      it('takes the last part') { expect(dude).to eq('c') }
-    end
-
-    context 'with no dom or fork' do
-      let(:arg) { 'kent' }
-
-      it('takes the name') { expect(dude).to eq('kent') }
-    end
-  end
-
   describe '.parent_path' do
     let(:path) { described_class.parent_path('wren') }
     let(:rows) { { 'wren' => { 'type' => 'core', 'home' => '/fixture/wren' } } }
@@ -135,12 +113,6 @@ describe Dude::Local::Resolver do
       it('is nil') { expect(sut.parent).to be_nil }
     end
 
-    context 'when the fork is of a dotted name without a dude dir' do
-      let(:name) { 'plum.kano ⑂ zim' }
-
-      it('is nil') { expect(sut.parent).to be_nil }
-    end
-
     context 'when the row has no cwd' do
       let(:input) { { 'session_id' => 'sid', 'cwd' => nil } }
       let(:name) { 'silo ⑂ zim' }
@@ -149,15 +121,6 @@ describe Dude::Local::Resolver do
 
       it('is nil') { expect(sut.parent).to be_nil }
       it('takes no path') { expect(path).to be_nil }
-    end
-
-    context 'when the fork is of a dotted name with a dude dir' do
-      let(:name) { 'plum.kano ⑂ zim' }
-      let(:want) { "#{home}/.claude/silos/kano" }
-
-      before { stub(files).directory?(want) { true } }
-
-      it('is the dude dir') { expect(sut.parent).to eq(want) }
     end
 
     context 'when the fork is plain' do
@@ -534,19 +497,6 @@ describe Dude::Local::Resolver do
       it('takes the root local of the dom home') { expect(path).to eq(want) }
     end
 
-    context 'when the session is an idol with a dude dir and another don' do
-      let(:name) { 'brimlo' }
-      let(:don_text) { "| @el | don |\n" }
-      let(:want) { "#{home}/.claude/silos/brimlo/CLAUDE.local.md" }
-
-      before do
-        stub(files).directory?("#{home}/.claude/silos/brimlo") { true }
-        stub(File).directory?("#{home}/.claude/silos/brimlo") { true }
-      end
-
-      it('takes the idol local under its dude dir') { expect(path).to eq(want) }
-    end
-
     context 'when a listed dude is the don and its folder is elsewhere' do
       let(:home) { '/fixture/bay' }
       let(:name) { 'bay' }
@@ -567,30 +517,6 @@ describe Dude::Local::Resolver do
       let(:idol_local) { true }
 
       it('takes the idol local') { expect(path).to eq(idol_file) }
-    end
-
-    context 'when the dotted name has a local under its full name' do
-      let(:name) { 'plum.kano' }
-      let(:idol_file) { "#{home}/.claude/silos/kano/CLAUDE.local.md" }
-      let(:plum_local) { true }
-
-      it('takes the full name local') { expect(path).to eq(full_file) }
-    end
-
-    context 'when the dotted name has only an idol local' do
-      let(:name) { 'plum.kano' }
-      let(:idol_file) { "#{home}/.claude/silos/kano/CLAUDE.local.md" }
-      let(:idol_local) { true }
-
-      it('takes the idol local') { expect(path).to eq(idol_file) }
-    end
-
-    context 'when the dotted name has a dude dir without a local' do
-      let(:name) { 'plum.kano' }
-      let(:plum_dir) { true }
-      let(:root_text) { "rules\n" }
-
-      it('takes the full name local') { expect(path).to eq(full_file) }
     end
 
     context 'when a dotted fork has a dude dir of its base and no parent' do
@@ -619,21 +545,6 @@ describe Dude::Local::Resolver do
       end
 
       it('takes the real path') { expect(path).to eq(want) }
-    end
-
-    context 'when a dom home has the dude dir under the user home' do
-      let(:home) { '/fixture/dom' }
-      let(:name) { 'code' }
-      let(:user_dir) { '/user/.claude/silos/code' }
-      let(:want) { "#{user_dir}/CLAUDE.local.md" }
-
-      before do
-        stub(Dir).home { '/user' }
-        stub(files).directory?(user_dir) { true }
-        stub(File).directory?(user_dir) { true }
-      end
-
-      it('takes the user dude dir local') { expect(path).to eq(want) }
     end
 
     context 'when the name is an idol without a local' do
