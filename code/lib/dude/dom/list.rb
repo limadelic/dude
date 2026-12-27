@@ -43,13 +43,16 @@ module Dude
         parent = Store.parent(dom['name'])
         return [] if parent.nil? || shown?(picked, parent)
 
+        [parent_row(parent, all)]
+      end
+
+      def parent_row(parent, all)
         owner = all.find { |entry| entry['name'] == parent } || {}
-        header = {
+        {
           'name' => parent,
           'emoji' => Store.emoji(owner),
           'removed' => owner['removed']
         }
-        [header]
       end
 
       def row(dom, count, doms)
