@@ -7,33 +7,46 @@ describe Dude::Dudes::Home do
   let(:sut) { described_class.new(folder, 'fig', 'robin', **roles) }
   let(:roles) { { files:, tools:, dirs: } }
   let(:folder) { '/fixture/fig' }
-  let(:path) { "#{folder}/.claude/dudes/robin" }
+  let(:claude_dir) { "#{folder}/.claude" }
+  let(:dudes) { "#{claude_dir}/dudes" }
+  let(:silos) { "#{claude_dir}/silos/robin" }
+  let(:path) { "#{dudes}/robin" }
+  let(:claude_md) { "#{path}/CLAUDE.md" }
+  let(:local_md) { "#{path}/CLAUDE.local.md" }
   let(:claude) { "You are robin, a solo of fig.\n" }
   let(:local) { "# robin\n" }
   let(:files) { Object.new }
   let(:tools) { Object.new }
   let(:dirs) { Object.new }
+  let(:silos_there) { false }
+  let(:home_there) { false }
+  let(:claude_there) { false }
+  let(:md_there) { false }
+  let(:local_there) { false }
+  let(:parent_there) { false }
 
   before do
-    stub(files).exist?(anything) { false }
-    stub(dirs).exist?(anything) { false }
+    stub(files).exist?(silos) { silos_there }
+    stub(files).exist?(path) { home_there }
+    stub(files).exist?(claude_dir) { claude_there }
+    stub(files).exist?(claude_md) { md_there }
+    stub(files).exist?(local_md) { local_there }
+    stub(dirs).exist?(dudes) { parent_there }
   end
 
   describe 'path' do
     it('is the dudes folder') { expect(sut.path).to eq(path) }
 
     context 'when only the silos home is on disk' do
-      let(:silos) { "#{folder}/.claude/silos/robin" }
-
-      before { stub(files).exist?(silos) { true } }
+      let(:silos_there) { true }
 
       it('is the silos folder') { expect(sut.path).to eq(silos) }
     end
 
     context 'when the dudes home is on disk' do
-      before { stub(files).exist?(path) { true } }
+      let(:home_there) { true }
 
-      it('is the dudes folder') { expect(sut.path).to eq(path) }
+      it('is the dudes folder when on disk') { expect(sut.path).to eq(path) }
     end
   end
 
@@ -46,7 +59,8 @@ describe Dude::Dudes::Home do
   describe 'make' do
     context 'with the folder' do
       before do
-        stub(files).write(anything, anything)
+        stub(files).write(claude_md, claude)
+        stub(files).write(local_md, local)
         mock(tools).mkdir_p(path)
       end
 
@@ -55,9 +69,9 @@ describe Dude::Dudes::Home do
 
     context 'with the CLAUDE.md' do
       before do
-        stub(tools).mkdir_p
-        stub(files).write("#{path}/CLAUDE.local.md", local)
-        mock(files).write("#{path}/CLAUDE.md", claude)
+        stub(tools).mkdir_p(path)
+        stub(files).write(local_md, local)
+        mock(files).write(claude_md, claude)
       end
 
       it('writes the CLAUDE.md of the dude') { sut.make }
@@ -65,31 +79,33 @@ describe Dude::Dudes::Home do
 
     context 'with the CLAUDE.local.md' do
       before do
-        stub(tools).mkdir_p
-        stub(files).write("#{path}/CLAUDE.md", claude)
-        mock(files).write("#{path}/CLAUDE.local.md", local)
+        stub(tools).mkdir_p(path)
+        stub(files).write(claude_md, claude)
+        mock(files).write(local_md, local)
       end
 
       it('writes the CLAUDE.local.md of the dude') { sut.make }
     end
 
     context 'when a CLAUDE.md is already there' do
+      let(:md_there) { true }
+
       before do
-        stub(tools).mkdir_p
-        stub(files).exist?("#{path}/CLAUDE.md") { true }
-        dont_allow(files).write("#{path}/CLAUDE.md", anything)
-        mock(files).write("#{path}/CLAUDE.local.md", local)
+        stub(tools).mkdir_p(path)
+        dont_allow(files).write(claude_md, claude)
+        mock(files).write(local_md, local)
       end
 
       it('keeps the CLAUDE.md') { sut.make }
     end
 
     context 'when a CLAUDE.local.md is already there' do
+      let(:local_there) { true }
+
       before do
-        stub(tools).mkdir_p
-        stub(files).exist?("#{path}/CLAUDE.local.md") { true }
-        dont_allow(files).write("#{path}/CLAUDE.local.md", anything)
-        mock(files).write("#{path}/CLAUDE.md", claude)
+        stub(tools).mkdir_p(path)
+        dont_allow(files).write(local_md, local)
+        mock(files).write(claude_md, claude)
       end
 
       it('keeps the CLAUDE.local.md') { sut.make }
@@ -100,12 +116,17 @@ describe Dude::Dudes::Home do
     let(:real) { described_class.new(folder, 'fig', 'robin') }
 
     before do
-      stub(File).exist?(anything) { false }
-      stub(File).write(anything, anything)
-      stub(Dir).exist?(anything) { false }
-      stub(Dir).empty?(anything) { false }
+      stub(File).exist?(silos) { false }
+      stub(File).exist?(claude_dir) { false }
+      stub(File).exist?(claude_md) { false }
+      stub(File).exist?(local_md) { false }
+      stub(File).write(claude_md, claude)
+      stub(File).write(local_md, local)
+      stub(Dir).exist?(dudes) { false }
+      stub(Dir).empty?(dudes) { false }
+      stub(Dir).empty?(claude_dir) { false }
       stub(Dir).mktmpdir { '/fixture/tmp' }
-      stub(FileUtils).mkdir_p
+      stub(FileUtils).mkdir_p(path)
     end
 
     context 'when the command made the home' do
@@ -116,18 +137,19 @@ describe Dude::Dudes::Home do
         mock(FileUtils).mv(path, '/fixture/tmp')
       end
 
-      it('moves the home') { real.discard }
+      it('moves the home with the real classes') { real.discard }
     end
   end
 
   describe 'make with no dom' do
     let(:sut) { described_class.new(folder, nil, 'finch', **roles) }
-    let(:path) { "#{folder}/.claude/dudes/finch" }
+    let(:path) { "#{dudes}/finch" }
+    let(:silos) { "#{claude_dir}/silos/finch" }
 
     before do
-      stub(tools).mkdir_p
-      stub(files).write("#{path}/CLAUDE.local.md", "# finch\n")
-      mock(files).write("#{path}/CLAUDE.md", "You are finch.\n")
+      stub(tools).mkdir_p(path)
+      stub(files).write(local_md, "# finch\n")
+      mock(files).write(claude_md, "You are finch.\n")
     end
 
     it('writes a CLAUDE.md that names the dude with no solo line') { sut.make }
@@ -135,22 +157,20 @@ describe Dude::Dudes::Home do
 
   describe 'discard' do
     let(:tmp) { '/fixture/tmp' }
-    let(:dot) { "#{folder}/.claude" }
-    let(:dudes) { "#{folder}/.claude/dudes" }
-    let(:existed) { false }
-    let(:parent_there) { false }
+    let(:dudes_empty) { false }
+    let(:claude_empty) { false }
 
     before do
       stub(dirs).mktmpdir { tmp }
-      stub(dirs).empty?(anything) { false }
-      stub(dirs).exist?(dudes) { parent_there }
-      stub(files).exist?(dot) { existed }
-      stub(tools).mkdir_p
-      stub(files).write(anything, anything)
+      stub(dirs).empty?(dudes) { dudes_empty }
+      stub(dirs).empty?(claude_dir) { claude_empty }
+      stub(tools).mkdir_p(path)
+      stub(files).write(claude_md, claude)
+      stub(files).write(local_md, local)
     end
 
     context 'when the command never made the home' do
-      before { dont_allow(tools).mv(anything, anything) }
+      before { dont_allow(tools).mv }
 
       it('does nothing') { sut.discard }
     end
@@ -169,9 +189,10 @@ describe Dude::Dudes::Home do
       end
 
       context 'removes the dudes folder when nothing else is in it' do
+        let(:dudes_empty) { true }
+
         before do
-          stub(tools).mv
-          stub(dirs).empty?(dudes) { true }
+          stub(tools).mv(path, tmp)
           mock(dirs).rmdir(dudes)
         end
 
@@ -180,59 +201,61 @@ describe Dude::Dudes::Home do
 
       context 'keeps the dudes folder when other dudes are in it' do
         before do
-          stub(tools).mv
-          dont_allow(dirs).rmdir(anything)
+          stub(tools).mv(path, tmp)
+          dont_allow(dirs).rmdir
         end
 
-        it('keeps the dudes folder') { sut.discard }
+        it('keeps the dudes folder with other dudes') { sut.discard }
       end
 
       context 'keeps the dudes folder when it was there before the command' do
         let(:parent_there) { true }
+        let(:dudes_empty) { true }
+        let(:claude_empty) { true }
 
         before do
-          stub(tools).mv
-          stub(dirs).empty?(dudes) { true }
-          stub(dirs).empty?(dot) { true }
-          mock(dirs).rmdir(dot)
+          stub(tools).mv(path, tmp)
+          mock(dirs).rmdir(claude_dir)
           dont_allow(dirs).rmdir(dudes)
         end
 
-        it('keeps the dudes folder') { sut.discard }
+        it('keeps the dudes folder that was there before') { sut.discard }
       end
 
       context 'with the claude folder' do
-        before { stub(tools).mv }
+        before { stub(tools).mv(path, tmp) }
 
         context 'when this run made it and it is empty' do
+          let(:dudes_empty) { true }
+          let(:claude_empty) { true }
+
           before do
-            stub(dirs).empty?(dudes) { true }
-            stub(dirs).empty?(dot) { true }
             mock(dirs).rmdir(dudes).ordered
-            mock(dirs).rmdir(dot).ordered
+            mock(dirs).rmdir(claude_dir).ordered
           end
 
           it('takes out the claude folder') { sut.discard }
         end
 
         context 'when it has a file of another' do
+          let(:dudes_empty) { true }
+
           before do
-            stub(dirs).empty?(dudes) { true }
             mock(dirs).rmdir(dudes)
-            dont_allow(dirs).rmdir(dot)
+            dont_allow(dirs).rmdir(claude_dir)
           end
 
           it('keeps the claude folder') { sut.discard }
         end
 
         context 'when the claude folder was there before' do
-          let(:existed) { true }
+          let(:claude_there) { true }
+          let(:dudes_empty) { true }
+          let(:claude_empty) { true }
 
           before do
-            stub(dirs).empty?(dudes) { true }
-            stub(dirs).empty?(dot) { true }
             mock(dirs).rmdir(dudes)
-            dont_allow(dirs).rmdir(dot)
+            dont_allow(dirs).rmdir(claude_dir)
           end
 
           it('keeps the empty claude folder') { sut.discard }
@@ -245,7 +268,7 @@ describe Dude::Dudes::Home do
         mock(files).exist?(path) { false }.ordered
         sut.make
         mock(files).exist?(path) { false }.ordered
-        dont_allow(tools).mv(anything, anything)
+        dont_allow(tools).mv
       end
 
       it('moves nothing') { sut.discard }
