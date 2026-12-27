@@ -1,107 +1,105 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/talk/home_file'
 
-require 'tmpdir'
-
 describe Dude::Dudes::Talk::HomeFile do
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @dir = File.realpath(dir)
-      example.run
-    end
-  end
+  include RR::DSL
 
-  let(:home) { File.join(@dir, 'fig home') }
-  let(:path) { File.join(home, 'CLAUDE.md') }
-  let(:registry) { File.join(@dir, 'roster.json') }
-  let(:rows) { { 'fig' => { 'home' => home } } }
-  let(:sut) { described_class.new(path, registry) }
+  let(:home) { '/h/fig' }
+  let(:path) { "#{home}/CLAUDE.md" }
+  let(:registry) { '/h/roster.json' }
+  let(:files) { Object.new }
+  let(:rows) do
+    { 'ann' => { 'home' => '/h/ann' }, 'fig' => { 'home' => home } }
+  end
+  let(:roster) { JSON.generate('silos' => rows) }
+  let(:text) { "You are fig.\n" }
+  let(:exists) { true }
+  let(:label) { "Your CLAUDE.md: #{path}" }
+  let(:shown) { "#{label}\n#{text}" }
+  let(:pointer) { "Read #{path} now, all of it, before you do anything else." }
+  let(:stranger) do
+    "not a dude of this machine: #{home}; " \
+      'open claude there and answer the trust prompt'
+  end
+  let(:sut) { described_class.new(path, registry, files:) }
 
   before do
-    FileUtils.mkdir_p(home)
-    File.write(registry, JSON.generate('silos' => rows))
+    stub(files).exist?(path) { exists }
+    stub(files).size(path) { text.bytesize }
+    stub(files).read(path) { text }
+    stub(files).read(registry, encoding: Encoding::UTF_8) { roster }
   end
 
-  context 'when the folder is the home of a roster row' do
-    before { File.write(path, "You are fig.\n") }
+  def prints(out) = expect { sut.call }.to output(out).to_stdout
 
-    it 'prints the path line of the file, then the file' do
-      expect { sut.call }
-        .to output("Your CLAUDE.md: #{path}\nYou are fig.\n").to_stdout
-    end
+  context 'when the folder is the home of a roster row' do
+    it('prints the path line, then the file') { prints(shown) }
 
     context 'when the file is over 10000 bytes' do
-      before { File.write(path, 'x' * 10_001) }
+      let(:text) { 'x' * 10_001 }
+      let(:shown) { "#{label}\n#{pointer}\n" }
 
-      it 'prints the path line, then a pointer to the file' do
-        pointer = "Read #{path} now, all of it, before you do anything else."
-        expect { sut.call }
-          .to output("Your CLAUDE.md: #{path}\n#{pointer}\n").to_stdout
-      end
+      it('prints the path line, then a pointer') { prints(shown) }
     end
 
     context 'when the file is exactly 10000 bytes' do
-      before { File.write(path, 'x' * 10_000) }
+      let(:text) { 'x' * 10_000 }
+      let(:shown) { "#{label}\n#{text}\n" }
 
-      it 'prints the path line, then the file' do
-        text = "Your CLAUDE.md: #{path}\n#{'x' * 10_000}\n"
-        expect { sut.call }.to output(text).to_stdout
-      end
+      it('prints the path line, then the whole file') { prints(shown) }
     end
 
     context 'when the file is the local of the dude' do
-      let(:path) { File.join(home, 'CLAUDE.local.md') }
-
-      before { File.write(path, "# fig\n") }
-
-      it 'prints the local path line with its rule, then the file' do
-        line = "Your local: #{path}. Your riley, todos and rules go in it, " \
-               'and in no other CLAUDE.local.md.'
-        expect { sut.call }.to output("#{line}\n# fig\n").to_stdout
+      let(:path) { "#{home}/CLAUDE.local.md" }
+      let(:text) { "# fig\n" }
+      let(:label) do
+        "Your local: #{path}. Your riley, todos and rules go in it, " \
+          'and in no other CLAUDE.local.md.'
       end
+
+      it('prints the local line with its rule, then the file') { prints(shown) }
     end
-  end
 
-  context 'when a row has no home and the folder is the current folder' do
-    let(:rows) { { 'fig' => { 'home' => '/other' }, 'ghost' => {} } }
+    context 'with the default registry' do
+      let(:sut) { described_class.new(path, files:) }
 
-    before { File.write(path, 'You are fig.') }
+      before { mock(Dude::Transcript::DudeRegistry).path { registry } }
 
-    it 'prints one line that says to open claude there, not the file' do
-      text = "not a dude of this machine: #{home}; " \
-             'open claude there and answer the trust prompt'
-      Dir.chdir(home) do
-        expect { sut.call }.to output("#{text}\n").to_stdout
-      end
+      it('reads the roster of the registry') { prints(shown) }
     end
   end
 
   context 'when the folder is not the home of any row' do
-    let(:rows) { { 'fig' => { 'home' => '/other' } } }
-
-    before { File.write(path, 'You are fig.') }
-
-    it 'prints one line that says to open claude there' do
-      text = "not a dude of this machine: #{home}; " \
-             'open claude there and answer the trust prompt'
-      expect { sut.call }.to output("#{text}\n").to_stdout
+    let(:rows) do
+      { 'ann' => { 'home' => '/h/ann' }, 'fig' => { 'home' => '/h/other' } }
     end
+
+    it('prints the stranger line, not the file') { prints("#{stranger}\n") }
   end
 
-  context 'when the file is missing' do
-    it 'prints nothing' do
-      expect { sut.call }.to output('').to_stdout
-    end
+  context 'when the roster has no dudes' do
+    let(:roster) { '{}' }
+
+    it('prints the stranger line') { prints("#{stranger}\n") }
   end
 
   context 'when the roster is missing' do
-    before do
-      File.write(path, 'You are fig.')
-      FileUtils.mv(registry, File.join(@dir, 'moved.json'))
-    end
+    let(:roster) { raise Errno::ENOENT }
 
-    it 'prints the stranger line' do
-      expect { sut.call }.to output(/not a dude of this machine/).to_stdout
-    end
+    it('prints the stranger line') { prints("#{stranger}\n") }
+  end
+
+  context 'when the file is missing' do
+    let(:exists) { false }
+
+    it('prints nothing') { prints('') }
+  end
+
+  context 'with the default files' do
+    let(:sut) { described_class.new(path, registry) }
+
+    before { mock(File).exist?(path) { false } }
+
+    it('prints nothing') { prints('') }
   end
 end
