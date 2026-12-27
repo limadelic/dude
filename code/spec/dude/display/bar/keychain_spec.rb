@@ -112,6 +112,14 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       end
     end
 
+    context 'with a day that has no spent' do
+      let(:day) do
+        { date: Date.today.to_s, month_spend_at_day_start: 5, days_left: 10 }
+      end
+
+      it('counts the day from zero') { expect(bars.first).to eq '🌞 $12.50' }
+    end
+
     context 'with a checkpoint that raises' do
       let(:day) { raise NoMethodError }
 
@@ -162,12 +170,31 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       mock(token).fetch { 'abc' }
       stub(cache).fetch { { spend: nil, limit: nil } }
       stub(checkpoint).read { day }
-      dont_allow(checkpoint).write
+      stub(checkpoint).write
+      sut.get
+    end
+
+    let(:write) do
+      received(checkpoint).write(
+        spent: anything, date: anything,
+        month_spend_at_day_start: anything, days_left: anything
+      ).times(0)
     end
 
     it('has no spend') { expect(sut.get).to be_nil }
 
-    it('saves nothing') { sut.get }
+    it('saves nothing') { write.call }
+  end
+
+  describe 'with a checkpoint that cannot write' do
+    before do
+      mock(token).fetch { 'abc' }
+      stub(cache).fetch { { spend: 12.5, limit: nil } }
+      stub(checkpoint).read { day }
+      stub(checkpoint).write { raise Errno::ENOSPC }
+    end
+
+    it('still shows the month spend') { expect(bars.last).to eq '🌛 $12.50' }
   end
 
   describe 'with the default spend cache' do
