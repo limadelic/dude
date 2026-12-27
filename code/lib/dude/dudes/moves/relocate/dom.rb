@@ -11,7 +11,7 @@ module Dude
             new(dude.name, dude.dom, dom, home, files).call
           end
 
-          def initialize(name, old, new, home, files = File)
+          def initialize(name, old, new, home, files)
             @name = name
             @old = old
             @new = new
