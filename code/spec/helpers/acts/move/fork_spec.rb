@@ -49,9 +49,7 @@ describe Dude::Helpers::Acts::Family do
 
     it('prints a line for each') { expect(out.string).to eq(lines) }
 
-    it 'moves the fork too' do
-      expect(moves).to eq(%w[reed crow])
-    end
+    it('moves the fork too') { expect(moves).to eq(%w[reed crow]) }
   end
 
   describe 'a parent with a fork that has no dom' do
@@ -70,9 +68,20 @@ describe Dude::Helpers::Acts::Family do
 
     it('prints one line for each') { expect(out.string).to eq(lines) }
 
-    it 'moves the fork once' do
-      expect(moves).to eq(%w[reed crow])
+    it('moves the fork once') { expect(moves).to eq(%w[reed crow]) }
+  end
+
+  describe 'a parent and its fork after a rename' do
+    let(:set) { [Dude::Helpers::MoveTarget.new('pine', 'r1', 'fig')] }
+    let(:fork) { 'pine ⑂ dew' }
+    let(:roster) do
+      {
+        'pine' => { 'id' => 'r1', 'dom' => 'fig' },
+        fork => { 'id' => 'd1', 'dom' => 'fig', 'parent' => 'pine' }
+      }
     end
+
+    it('moves the fork by its new name') { expect(moves).to eq(['pine', fork]) }
   end
 
   describe 'a fork that is its own parent' do

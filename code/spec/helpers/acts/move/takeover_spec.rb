@@ -261,10 +261,20 @@ describe Dude::Helpers::Acts::MoveCommand do
         .to all(eq('plum'))
     end
 
-    it 'renames to sage and moves to plum' do
-      run_mv(%w[@ walter mv sage dom plum])
-      expect(state['roster'].values.map { |row| row['dom'] })
-        .to all(eq('plum'))
+    context 'when it gets a new name too' do
+      let(:moved) do
+        {
+          'sage' => ['w2', 'plum', nil],
+          'sage ⑂ dew' => %w[d1 plum sage]
+        }
+      end
+      let(:rows) do
+        state['roster'].transform_values { |r| r.values_at(*%w[id dom parent]) }
+      end
+
+      before { run_mv(%w[@ walter mv sage dom plum]) }
+
+      it('moves sage and its fork to plum') { expect(rows).to eq(moved) }
     end
   end
 end
