@@ -17,10 +17,14 @@ require_relative '../transcript/tally/cache_store'
 module Dude
   module StatusLine
     class SectionBuilder
-      def initialize(session, activity, context_pct, base_pct, counts = {})
+      def initialize(session, activity, context_pct, base_pct, counts = {},
+        account: Account.new(session), sun: Bands::SunBand,
+        week: Bands::WeekBand, list: DudeList,
+        spend: Spend::EnterpriseSpendProvider)
         @session, @activity = session, activity
         @context_pct, @base_pct, @counts = context_pct, base_pct, counts
-        @account = Dude::StatusLine::Account.new(session)
+        @account, @sun, @week = account, sun, week
+        @list, @spend = list, spend
       end
 
       PIECES = {
@@ -82,7 +86,7 @@ module Dude
         return unless @session['rate_limits']&.dig('five_hour') &&
           (data = five_hour_band&.dude_list_data)
 
-        Dude::StatusLine::DudeList.new(*data).call.then { |r| r.empty? ? nil : r }
+        @list.new(*data).call.then { |r| r.empty? ? nil : r }
       rescue StandardError
         nil
       end
@@ -111,17 +115,15 @@ module Dude
       def enterprise_spend
         return @enterprise_spend if defined?(@enterprise_spend)
 
-        @enterprise_spend = Dude::StatusLine::Spend::EnterpriseSpendProvider.new(
-          @session
-        ).get
+        @enterprise_spend = @spend.new(@session).get
       end
 
       def five_hour_band
-        @five_hour_band ||= Dude::StatusLine::Bands::SunBand.new(@session)
+        @five_hour_band ||= @sun.new(@session)
       end
 
       def seven_day_band
-        @seven_day_band ||= Dude::StatusLine::Bands::WeekBand.new(@session).call
+        @seven_day_band ||= @week.new(@session).call
       end
 
       def band_if_present(window)
