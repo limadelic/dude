@@ -100,6 +100,14 @@ describe Dude::Dudes::Resume::JobState do
     it('is not broken') { expect(sut.broken?).to be(false) }
   end
 
+  context 'when no job is found and the own job file cannot be read' do
+    let(:exists) { [own] }
+
+    before { stub(disk).read(own) { raise Errno::EACCES, own } }
+
+    it('is broken when unreadable') { expect(sut.broken?).to be(true) }
+  end
+
   context 'when a job is found and the own job file is broken' do
     let(:found) { path }
     let(:exists) { [own] }
