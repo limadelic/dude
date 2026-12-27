@@ -1,0 +1,28 @@
+module Dude
+  module Dudes
+    module Lists
+      class Strays
+        def initialize(rows, jobs, doms)
+          @rows = rows
+          @jobs = jobs
+          @doms = doms
+        end
+
+        def call
+          @rows.filter_map do |row|
+            cwd = job(row)&.dig(:cwd) || row['cwd']
+            next if @doms.include?(cwd)
+
+            row.slice('name', 'sessionId', 'state').merge('cwd' => cwd)
+          end
+        end
+
+        private
+
+        def job(row)
+          @jobs.find { |job| job[:sessionId] == row['sessionId'] }
+        end
+      end
+    end
+  end
+end
