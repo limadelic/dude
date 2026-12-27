@@ -64,4 +64,19 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       it('gets the spend from its checkpoint') { expect(bar).to eq '🌛 $40.00' }
     end
   end
+
+  describe 'with the real env' do
+    let(:cache) { Object.new }
+    let(:sut) { described_class.new(cache:, checkpoint:) }
+    let(:bar) { sut.get.monthly_bar }
+
+    before do
+      mock(ENV).key?('DUDE_NO_KEYCHAIN') { true }
+      mock(cache).saved { { spend: 40.0, limit: nil } }
+      stub(checkpoint).read { {} }
+      dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch
+    end
+
+    it('reads the saved spend from ENV') { expect(bar).to eq '🌛 $40.00' }
+  end
 end
