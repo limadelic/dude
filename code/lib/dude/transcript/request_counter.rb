@@ -16,7 +16,7 @@ module Dude
         @disk = disk
       end
 
-      def advance(path, state = {})
+      def advance(path, state)
         files = read_all(path, files_of(state))
         { 'files' => files, 'counts' => totals(files) }
       end

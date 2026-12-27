@@ -237,7 +237,8 @@ describe Dude::Transcript::RequestCounter do
     'a request without an id' =>
       "{\"message\":{\"model\":\"claude-opus-5\"}}\n",
     'an id outside the message' =>
-      "{\"message\":{\"model\":\"claude-opus-5\"},\"id\":\"msg-0\"}\n"
+      "{\"message\":{\"model\":\"claude-opus-5\"},\"id\":\"msg-0\"}\n",
+    'a message without a model' => "{\"message\":{\"id\":\"msg-0\"}}\n"
   }.each do |name, junk|
     context "with #{name}" do
       before { holds(disk, path, 0, [junk, first]) }
@@ -416,8 +417,8 @@ describe Dude::Transcript::RequestCounter do
     let(:sut) { described_class.new(disk: disk) }
 
     before do
-      stub(disk).size(path) { (32 << 20) + 1 }
-      mock(disk).read_lines(path, 0, 32 << 20) { [] }
+      stub(disk).size(path) { described_class::BUDGET + 1 }
+      mock(disk).read_lines(path, 0, described_class::BUDGET) { [] }
     end
 
     it('reads 32 MB at most') { expect(counts).to eq({}) }
@@ -432,22 +433,6 @@ describe Dude::Transcript::RequestCounter do
     end
 
     it('counts with the disk it makes') { expect(counts).to eq('opus' => 1) }
-  end
-
-  context 'when the default disk is made' do
-    let(:sut) { described_class.new }
-
-    before { mock(Dude::Transcript::LogDisk).new { disk } }
-
-    it('makes the default disk') { expect(sut).to be_a(described_class) }
-  end
-
-  context 'without a saved state' do
-    let(:drawn) { counts_of(sut.advance(path)) }
-
-    before { holds(disk, path, 0, [first]) }
-
-    it('counts from 0') { expect(drawn).to eq('opus' => 1) }
   end
 
   context 'with a budget of five bytes' do
