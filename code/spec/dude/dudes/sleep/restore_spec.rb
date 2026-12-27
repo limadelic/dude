@@ -4,8 +4,11 @@ require_relative '../../../../lib/dude/dudes/sleep/restore'
 describe Dude::Dudes::Sleep::Restore do
   include RR::DSL
 
+  subject(:result) { sut.call }
+
   let(:sut) { described_class.new('robin', job, parked) }
   let(:parked) { Object.new }
+  let(:rows) { { 'robin' => row } }
   let(:job) { '1a2b3c4d' }
   let(:row) { { 'id' => '5e6f7a8b', 'color' => 'green', 'job' => '5e6f7a8b' } }
   let(:keep) { Object.new }
@@ -14,7 +17,7 @@ describe Dude::Dudes::Sleep::Restore do
 
   before do
     stub(Dir).home { '/fixture' }
-    stub(parked).read { { 'robin' => row } }
+    stub(parked).read { rows }
   end
 
   context 'when the state file is there' do
@@ -27,12 +30,10 @@ describe Dude::Dudes::Sleep::Restore do
       mock(parked).forget('robin') { :forgot }
     end
 
-    it('restores the keys into the job and forgets the parked row') do
-      expect(sut.call).to be(:forgot)
-    end
+    it('restores the keys, then forgets') { expect(result).to be(:forgot) }
   end
 
-  context 'when the parked row has a job whose scratch folder waits' do
+  context 'when the row has a job whose scratch folder waits' do
     before do
       stub(Dude::Dudes::Sleep::Run::Keep).new { keep }
       stub(keep).restore
@@ -41,18 +42,30 @@ describe Dude::Dudes::Sleep::Restore do
       mock(parked).forget('robin') { :forgot }
     end
 
-    it('restores the scratch folder into the job, then forgets the row') do
-      expect(sut.call).to be(:forgot)
-    end
+    it('moves the scratch into the job') { expect(result).to be(:forgot) }
   end
 
-  context 'when the job has no state file' do
+  context 'when the job has no state file, and the row stays' do
+    let(:error) { Dude::Dudes::Claude::NoState }
     let(:message) { "no state for job #{job}" }
 
-    before { dont_allow(parked).forget }
-
-    it('raises that the job has no state and keeps the parked row') do
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, message)
+    before do
+      mock(Dude::Dudes::Sleep::Run::Keep).new(state_path) { keep }
+      mock(keep).restore(row) { raise Errno::ENOENT, state_path }
+      dont_allow(parked).forget
     end
+
+    it('raises no state') { expect { result }.to raise_error(error, message) }
+  end
+
+  context 'when the dude has no parked row' do
+    let(:rows) { {} }
+
+    before do
+      dont_allow(Dude::Dudes::Sleep::Run::Keep).new
+      mock(parked).forget('robin') { :forgot }
+    end
+
+    it('keeps no state, then forgets') { expect(result).to be(:forgot) }
   end
 end
