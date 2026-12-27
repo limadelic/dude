@@ -1,0 +1,60 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/local/locals_block'
+
+describe Dude::Local::LocalsBlock do
+  include RR::DSL
+
+  let(:sut) { described_class.new('otter', dudes, dir) }
+  let(:dir) { '/fixture/fig/.claude/silos/otter' }
+  let(:dew_row) { { 'id' => 'o2', 'fork' => 'dew', 'parent' => 'otter' } }
+  let(:fog_row) { { 'id' => 'o3', 'fork' => 'fog', 'parent' => 'otter' } }
+  let(:dudes) do
+    {
+      'otter' => { 'id' => 'o1', 'type' => 'core' },
+      'otter ⑂ dew' => dew_row,
+      'lark' => { 'id' => 'l1', 'type' => 'core' },
+      'lark ⑂ dew' => { 'id' => 'l2', 'fork' => 'dew', 'parent' => 'lark' }
+    }
+  end
+  let(:dew_path) { "#{dir}/CLAUDE.local.dew.md" }
+  let(:fog_path) { "#{dir}/CLAUDE.local.fog.md" }
+  let(:head) { ["## #{Dude::Local::Index::HEADING}\n", "\n"] }
+  let(:dew) { "- dew: #{dew_path}\n" }
+  let(:fog) { "- fog: #{fog_path}\n" }
+
+  before do
+    stub(Dude::Local::Resolver).fork_path(dir, 'dew') { dew_path }
+  end
+
+  it 'lists the fork of the core and no fork of another dude' do
+    expect(sut.lines).to eq([*head, dew, "\n"])
+  end
+
+  context 'with a second live fork' do
+    let(:dudes) { super().merge('otter ⑂ fog' => fog_row) }
+
+    before { stub(Dude::Local::Resolver).fork_path(dir, 'fog') { fog_path } }
+
+    it 'lists the live forks of the core in roster order' do
+      expect(sut.lines).to eq([*head, dew, fog, "\n"])
+    end
+  end
+
+  context 'with the fork removed' do
+    let(:dew_row) do
+      { 'id' => 'o2', 'fork' => 'dew', 'parent' => 'otter', 'removed' => true }
+    end
+
+    it 'leaves out a removed fork' do
+      expect(sut.lines).to eq([])
+    end
+  end
+
+  context 'with no fork of the core' do
+    let(:dudes) { super().except('otter ⑂ dew') }
+
+    it 'is empty when the core has no live fork' do
+      expect(sut.lines).to eq([])
+    end
+  end
+end

@@ -1,5 +1,6 @@
 require_relative 'folder'
 require_relative 'index'
+require_relative 'locals_block'
 require_relative 'resolver'
 require_relative 'section'
 require_relative 'text'
@@ -39,17 +40,7 @@ module Dude
       end
 
       def block
-        return [] if rows.empty?
-
-        ["## #{Index::HEADING}\n", "\n", *rows, "\n"]
-      end
-
-      def rows
-        @dudes.values.filter_map do |row|
-          next unless row['parent'] == @core && !row['removed']
-
-          "- #{row['fork']}: #{Resolver.fork_path(folder, row['fork'])}\n"
-        end
+        LocalsBlock.new(@core, @dudes, folder).lines
       end
     end
   end
