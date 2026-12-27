@@ -161,5 +161,4 @@ describe Dude::Helpers::Views::ShowCommand do
 
     it('gives back the rows of the selection') { expect(sut.call).to eq(rows) }
   end
-
 end
