@@ -96,6 +96,50 @@ Feature: Hooks on and off
               "matcher": "compact",
       """
 
+  @settings:recappair
+  Scenario: Hooks on leaves one recap for each event
+    * > dude hooks on
+      | hooks are on |
+    * > cat ~/.claude/settings.json | sed 's|/.*/dude|dude|'
+      """
+      {
+        "hooks": {
+          "PreCompact": [
+            {
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "dude recap",
+                  "timeout": 300
+                }
+              ]
+            }
+          ],
+          "SessionStart": [
+            {
+              "matcher": "startup|resume|compact",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "dude recap"
+                }
+              ]
+            }
+          ],
+          "PreToolUse": [
+            {
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "dude minion"
+                }
+              ]
+            }
+          ]
+        }
+      }
+      """
+
   @settings:notjson
   Scenario: Settings that are not valid JSON change nothing
     * > dude hooks on

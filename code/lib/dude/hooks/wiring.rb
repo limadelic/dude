@@ -6,6 +6,15 @@ module Dude
           bin, *words = entry['command'].to_s.split
           File.basename(bin.to_s) == 'dude' && words == word.split
         end
+
+        def reaches?(group) = needs.nil? || covers?(group)
+
+        def covers?(group)
+          return group['matcher'].nil? unless needs
+
+          words = group['matcher'].to_s.split('|')
+          words.empty? || words.include?('*') || (needs - words).empty?
+        end
       end
       OLD_MINION = Hook.new(
         'PreToolUse', 'Bash|Edit|Write', 'minion dude', %w[Bash Edit Write]

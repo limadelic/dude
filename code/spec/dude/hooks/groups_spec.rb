@@ -63,6 +63,52 @@ describe Dude::Hooks::Groups do
     end
   end
 
+  describe '#place on a recap that is there already' do
+    let(:old) { { 'type' => 'command', 'command' => 'dude recap' } }
+    let(:slow) { old.merge('timeout' => 300) }
+    let(:wide) { { 'matcher' => 'startup|resume|compact' } }
+    let(:wide_old) { wide.merge('hooks' => [old]) }
+    let(:wide_new) { wide.merge('hooks' => [recap]) }
+    let(:exact) { { 'matcher' => 'compact', 'hooks' => [old] } }
+    let(:shared) { { 'matcher' => 'compact', 'hooks' => [user, old] } }
+    let(:rest) { { 'matcher' => 'compact', 'hooks' => [user] } }
+    let(:startup) { { 'matcher' => 'startup', 'hooks' => [old] } }
+    let(:fresh) { { 'matcher' => 'compact', 'hooks' => [recap] } }
+    let(:auto) { { 'matcher' => 'auto|manual', 'hooks' => [slow] } }
+    let(:slow_new) { [{ 'hooks' => [recap.merge('timeout' => 300)] }] }
+    let(:once) { sut.place('hooks' => { 'SessionStart' => [wide_old, exact] }) }
+
+    def place(event, list)
+      sut.place('hooks' => { event => list })['hooks'][event]
+    end
+
+    def start(*list) = place('SessionStart', list)
+
+    def compact(*list) = place('PreCompact', list)
+
+    it('aims an old line') { expect(start(wide_old)).to eq([wide_new]) }
+
+    it 'keeps the first line of a pair' do
+      expect(start(wide_old, exact)).to eq([wide_new])
+    end
+
+    it 'keeps the line of the user' do
+      expect(start(wide_old, shared)).to eq([wide_new, rest])
+    end
+
+    it 'keeps a line that does not cover the event' do
+      expect(start(startup)).to eq([startup, fresh])
+    end
+
+    it('changes nothing again') { expect(sut.place(once)).to eq(once) }
+
+    it 'keeps the timeout of a pair' do
+      expect(compact(auto, { 'hooks' => [old] })).to eq(slow_new)
+    end
+
+    it('keeps the timeout') { expect(compact(auto)).to eq(slow_new) }
+  end
+
   describe '#clear' do
     let(:user_only) do
       { 'hooks' => { 'PreToolUse' => [{ 'hooks' => [user] }] } }

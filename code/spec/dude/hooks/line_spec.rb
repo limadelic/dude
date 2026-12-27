@@ -1,7 +1,7 @@
 require_relative '../../spec_helper'
 require 'dude/hooks'
 
-describe Dude::Hooks::Recap do
+describe Dude::Hooks::Line do
   let(:bin) { '/opt/tools/dude' }
   let(:hook) { Dude::Hooks::RECAP }
   let(:sut) { described_class.new(bin, hook) }
