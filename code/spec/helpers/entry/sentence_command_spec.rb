@@ -55,7 +55,7 @@ SAMPLES = {
   'list' => []
 }
 
-USAGE = "#{Dude::Helpers::Usage::TEXT}\n"
+USAGE = "Usage: dude FILTERS [COMMAND]\n"
 
 describe Dude::Helpers::Entry::SentenceCommand do
   include RR::DSL
@@ -63,7 +63,6 @@ describe Dude::Helpers::Entry::SentenceCommand do
   let(:sut) { described_class.new(words, registry) }
   let(:registry) { Object.new }
   let(:actions) { Dude::Commands::COMMANDS }
-  let(:silent) { output('').to_stderr }
   let(:code) do
     sut.call
     0
@@ -86,7 +85,11 @@ describe Dude::Helpers::Entry::SentenceCommand do
       dont_allow(Dude::Helpers::Notes::LocalNamed).new
     end
 
-    it('calls the list command') { expect { expect(code).to eq 0 }.to silent }
+    it('calls the list command') { expect(code).to eq 0 }
+
+    it('prints nothing for doms') do
+      expect { code }.to output('').to_stderr
+    end
   end
 
   describe 'routes' do
@@ -109,7 +112,11 @@ describe Dude::Helpers::Entry::SentenceCommand do
           mock(command).call
         end
 
-        it("calls #{klass}") { expect { expect(code).to eq 0 }.to silent }
+        it("calls #{klass}") { expect(code).to eq 0 }
+
+        it("prints nothing for #{word}") do
+          expect { code }.to output('').to_stderr
+        end
       end
     end
   end
@@ -125,7 +132,11 @@ describe Dude::Helpers::Entry::SentenceCommand do
         guard(Dude::Helpers::Power::RmCommand)
       end
 
-      it('calls the command') { expect { expect(code).to eq 0 }.to silent }
+      it('calls the command') { expect(code).to eq 0 }
+
+      it('prints nothing for @ otter rm') do
+        expect { code }.to output('').to_stderr
+      end
     end
 
     context 'when on comes with no name' do
@@ -139,7 +150,11 @@ describe Dude::Helpers::Entry::SentenceCommand do
         guard(on_command)
       end
 
-      it('defaults the name') { expect { expect(code).to eq 0 }.to silent }
+      it('defaults the name') { expect(code).to eq 0 }
+
+      it('prints nothing for on') do
+        expect { code }.to output('').to_stderr
+      end
     end
 
     {
@@ -158,14 +173,22 @@ describe Dude::Helpers::Entry::SentenceCommand do
     }.each do |name, (sentence, text)|
       context "when #{name}" do
         let(:words) { sentence }
-        let(:prints) { output(text).to_stderr }
 
         before do
           dont_allow(Dude::Dudes::Talk::Message).new
           guard
         end
 
-        it('exits 1 and prints') { expect { expect(code).to eq 1 }.to prints }
+        context 'with the status' do
+          before { $stderr = StringIO.new }
+          after { $stderr = STDERR }
+
+          it("exits 1 on #{sentence.join(' ')}") { expect(code).to eq 1 }
+        end
+
+        it("prints the text on #{sentence.join(' ')}") do
+          expect { code }.to output(text).to_stderr
+        end
       end
     end
 
@@ -173,7 +196,6 @@ describe Dude::Helpers::Entry::SentenceCommand do
       let(:words) { %w[dom zoo sort] }
       let(:sort) { Object.new }
       let(:error) { 'dom error: no label for zoo' }
-      let(:prints) { output("#{error}\n").to_stderr }
 
       before do
         stub(actions['sort']).new(words, registry) { sort }
@@ -181,7 +203,16 @@ describe Dude::Helpers::Entry::SentenceCommand do
         guard(actions['sort'])
       end
 
-      it('exits 1 and prints') { expect { expect(code).to eq 1 }.to prints }
+      context 'with the status' do
+        before { $stderr = StringIO.new }
+        after { $stderr = STDERR }
+
+        it('exits 1 on dom zoo sort') { expect(code).to eq 1 }
+      end
+
+      it('prints the error on dom zoo sort') do
+        expect { code }.to output("#{error}\n").to_stderr
+      end
     end
 
     [
@@ -194,11 +225,19 @@ describe Dude::Helpers::Entry::SentenceCommand do
     ].each do |sentence|
       context "when the sentence is #{sentence.join(' ')}" do
         let(:words) { sentence }
-        let(:prints) { output(USAGE).to_stderr }
 
         before { guard }
 
-        it('exits 1 and prints') { expect { expect(code).to eq 1 }.to prints }
+        context 'with the status' do
+          before { $stderr = StringIO.new }
+          after { $stderr = STDERR }
+
+          it("exits 1 on #{sentence.join(' ')}") { expect(code).to eq 1 }
+        end
+
+        it("prints the usage on #{sentence.join(' ')}") do
+          expect { code }.to output(USAGE).to_stderr
+        end
       end
     end
   end
@@ -219,7 +258,11 @@ describe Dude::Helpers::Entry::SentenceCommand do
           guard
         end
 
-        it('runs the local') { expect { expect(code).to eq 0 }.to silent }
+        it("runs the local on #{sentence.join(' ')}") { expect(code).to eq 0 }
+
+        it("prints nothing on #{sentence.join(' ')}") do
+          expect { code }.to output('').to_stderr
+        end
       end
     end
 
@@ -234,7 +277,11 @@ describe Dude::Helpers::Entry::SentenceCommand do
         dont_allow(Dude::Helpers::Notes::LocalNamed).new
       end
 
-      it('runs the command') { expect { expect(code).to eq 0 }.to silent }
+      it('runs the command') { expect(code).to eq 0 }
+
+      it('prints nothing on @ walter new local') do
+        expect { code }.to output('').to_stderr
+      end
     end
   end
 end
