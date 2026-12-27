@@ -187,8 +187,15 @@ describe Dude::Dudes::Birth::Creation do
       let(:hush) { Dude::Dudes::Hush }
       let(:stopped) { raise_error(Interrupt).and(made) }
 
+      def interrupted(hush)
+        mock(hush).run do |&block|
+          block.call
+          hush.fire('INT')
+        end
+      end
+
       before do
-        mock(hush).run { |&block| block.call; hush.fire('INT') }
+        interrupted(hush)
         mock(hush).quiet
         fetches
         reserves
@@ -331,7 +338,7 @@ describe Dude::Dudes::Birth::Creation do
 
       before do
         stub(Dir).pwd { walter }
-        mock(Dude::Homes).start(walter) { '/plum' }.any_times
+        stub(Dude::Homes).start(walter) { '/plum' }
         starts
         dont_allow(kit).place
       end
