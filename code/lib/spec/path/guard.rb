@@ -19,7 +19,7 @@ module Spec
           ENV['PATH'] = path_with(dirs, ENV.fetch('PATH'))
           scan
           check_shells(dirs, env)
-          at_exit { remove([*dirs, env['HOME']]) }
+          Host.at_exit { remove([*dirs, env['HOME']]) }
         end
 
         def dirs

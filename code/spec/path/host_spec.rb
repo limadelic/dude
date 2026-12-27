@@ -112,4 +112,12 @@ RSpec.describe Spec::Path::Host do
 
     it('gives the stdout') { expect(act).to eq 'out' }
   end
+
+  describe '.at_exit' do
+    subject(:act) { host.at_exit(kernel: Kernel) { 'done' } }
+
+    before { mock(Kernel).at_exit { 'done' } }
+
+    it('registers the block with the kernel') { expect(act).to eq 'done' }
+  end
 end

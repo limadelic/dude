@@ -212,7 +212,7 @@ RSpec.describe Spec::Path::Guard do
     expect(guard.path_with([bin, other], sys)).to eq("#{bin}:#{other}:#{sys}")
   end
 
-  context 'when install sets the PATH' do
+  context 'when install runs' do
     let(:act) { guard.install }
     let(:claude) { "/fake/#{mark}/claude" }
     let(:new_path) { "#{bin}:#{claude}:#{sys}" }
@@ -229,7 +229,28 @@ RSpec.describe Spec::Path::Guard do
       stub(host).which('zsh', sys) { '' }
     end
 
-    it('sets the PATH to the false bins first') { act }
+    context 'when it sets the PATH' do
+      before { stub(host).at_exit }
+
+      it('sets the PATH to the false bins first') { act }
+    end
+
+    context 'when it registers the cleanup' do
+      before { mock(host).at_exit }
+
+      it('registers the cleanup') { act }
+    end
+
+    context 'when the cleanup runs at the exit' do
+      before do
+        stub(host).at_exit { |&block| block.call }
+        mock(host).remove(bin)
+        mock(host).remove(claude)
+        mock(host).remove(home)
+      end
+
+      it('cleans up at the exit') { act }
+    end
   end
 
   Spec::Path::Guard::NAMES.each do |name|
