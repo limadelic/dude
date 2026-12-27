@@ -18,13 +18,10 @@ module Dude
       }.freeze
 
       def initialize(
-        home, folder, keep: [], files: File, git: GitCheck.new
+        home, folder, keep: [], files: File, git: GitCheck.new, mover: Mover
       )
-        @home = home
-        @folder = folder
-        @keep = keep
-        @files = files
-        @git = git
+        @home, @folder, @keep = home, folder, keep
+        @files, @git, @mover = files, git, mover
       end
 
       def run
@@ -40,7 +37,7 @@ module Dude
         from = File.join(@home, path)
         reason = keep_reason(path, from)
         return "#{path} (#{reason})" if reason
-        return if Mover.move(from, File.join(@folder, path))
+        return if @mover.move(from, File.join(@folder, path))
 
         "#{path} (cannot move)"
       end

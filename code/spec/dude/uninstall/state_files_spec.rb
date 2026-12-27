@@ -1,154 +1,164 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/state_files'
-require 'tmpdir'
-require 'fileutils'
 
 describe Dude::Uninstall::StateFiles do
   include RR::DSL
 
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @home = File.realpath(dir)
-      @folder = File.join(@home, 'folder')
-      example.run
-    end
-  end
-
-  let(:sut) { described_class.new(@home, @folder) }
+  let(:args) { { keep: keep, files: files, git: git, mover: mover } }
+  let(:sut) { described_class.new('/h', '/f', **args) }
+  let(:keep) { [] }
+  let(:files) { Object.new }
+  let(:git) { Object.new }
+  let(:mover) { Object.new }
+  let(:there) { [] }
+  let(:texts) { {} }
+  let(:tracked) { [] }
+  let(:result) { sut.run }
   let(:reason) { 'git tracks it or cannot check it' }
+  let(:note) { 'status.json (not written by dude)' }
+  let(:status) { '{"base":{"s1":"x"},"days_left":3}' }
+  let(:cache) { '{"updated_at":"2026-01-01T00:00:00Z","spend":1.5,"limit":10}' }
 
-  def status = '{"base":{"s1":"x"},"days_left":3}'
-
-  def cache = '{"updated_at":"2026-01-01T00:00:00Z","spend":1.5,"limit":10}'
-
-  def text_of(path)
-    { 'status.json' => status, '.spend-cache.json' => cache }.fetch(path, path)
+  before do
+    stub(files).file? { there.include?(_1) }
+    stub(files).read { texts.fetch(_1) { raise Errno::EACCES } }
+    stub(git).tracked? { tracked.include?(_1) }
   end
 
-  def put(path, text = text_of(path))
-    full = File.join(@home, path)
-    FileUtils.mkdir_p(File.dirname(full))
-    File.write(full, text)
-  end
-
-  def moved(path) = File.read(File.join(@folder, path))
-
-  def home_has?(path) = File.exist?(File.join(@home, path))
-
-  it 'moves the files dude wrote into the folder, same paths' do
-    %w[
-      dude/bar.json dude/settings.json dude/usage_cache.json
-      dude/usage_cache.json.lock .spend-cache.json status.json
-    ].each { put(_1) }
-    expect(sut.run).to eq([])
-    lock = 'dude/usage_cache.json.lock'
-    expect(moved(lock)).to eq lock
-    expect(moved('status.json')).to eq status
-    expect(home_has?('status.json')).to be false
-  end
-
-  it 'leaves the restart file where it is' do
-    put('dude/restart')
-    expect(sut.run).to eq([])
-    expect(home_has?('dude/restart')).to be true
-  end
-
-  it 'leaves a kept file where it is' do
-    put('dude/settings.json')
-    described_class.new(@home, @folder, keep: ['dude/settings.json']).run
-    expect(home_has?('dude/settings.json')).to be true
-  end
-
-  it 'keeps a file that git tracks and names why' do
-    put('status.json')
-    system('git', '-C', @home, 'init', '-q')
-    system('git', '-C', @home, 'add', 'status.json')
-    expect(sut.run).to eq(["status.json (#{reason})"])
-    expect(home_has?('status.json')).to be true
-  end
-
-  context 'with git that tracks the state file' do
-    let(:sut) { described_class.new('/h', '/f', files: files, git: git) }
-    let(:files) { Object.new }
-    let(:git) { Object.new }
-
-    let(:note) { "status.json (#{reason})" }
+  context 'with the state files dude wrote' do
+    let(:state) do
+      %w[
+        dude/bar.json dude/settings.json dude/usage_cache.json
+        dude/usage_cache.json.lock .spend-cache.json status.json
+      ]
+    end
+    let(:there) { state.map { "/h/#{_1}" } }
+    let(:texts) do
+      { '/h/status.json' => status, '/h/.spend-cache.json' => cache }
+    end
 
     before do
-      stub(files).file? { _1 == '/h/status.json' }
-      stub(git).tracked?('/h/status.json') { true }
+      state.each { mock(mover).move("/h/#{_1}", "/f/#{_1}") { true } }
     end
 
-    it('keeps the file and names why') { expect(sut.run).to eq [note] }
+    it('moves each state file into the folder') { expect(result).to eq [] }
+  end
+
+  context 'with the restart file' do
+    let(:there) { ['/h/dude/restart'] }
+
+    before { dont_allow(mover).move }
+
+    it('leaves it where it is') { expect(result).to eq [] }
+  end
+
+  context 'with a kept file' do
+    let(:keep) { ['dude/settings.json'] }
+    let(:there) { ['/h/dude/settings.json'] }
+
+    before { dont_allow(mover).move }
+
+    it('leaves it where it is') { expect(result).to eq [] }
+  end
+
+  context 'with a file that git tracks' do
+    let(:there) { ['/h/status.json'] }
+    let(:tracked) { ['/h/status.json'] }
+    let(:note) { "status.json (#{reason})" }
+
+    before { dont_allow(mover).move }
+
+    it('keeps it and names why') { expect(result).to eq [note] }
   end
 
   context 'with a status file that cannot be read' do
-    let(:sut) { described_class.new('/h', '/f', files: files, git: git) }
-    let(:files) { Object.new }
-    let(:git) { Object.new }
+    let(:there) { ['/h/status.json'] }
 
-    let(:note) { 'status.json (not written by dude)' }
+    before { dont_allow(mover).move }
 
-    before do
-      stub(files).file? { _1 == '/h/status.json' }
-      stub(files).read('/h/status.json') { raise Errno::EACCES }
-      stub(git).tracked? { false }
-    end
-
-    it('keeps the file, names it and goes on') { expect(sut.run).to eq [note] }
+    it('keeps it and names it') { expect(result).to eq [note] }
   end
 
-  it 'keeps a file that git cannot run to check and names why' do
-    put('status.json')
-    allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
-    expect(sut.run).to eq(["status.json (#{reason})"])
-    expect(home_has?('status.json')).to be true
-  end
+  not_dude = ['[1]', '{}', '{"mine":1}', '{"base":{},"mine":1}', 'not json']
+  not_dude.each do |text|
+    context "with a status file of #{text}" do
+      let(:there) { ['/h/status.json'] }
+      let(:texts) { { '/h/status.json' => text } }
 
-  it 'names a file that cannot move' do
-    put('status.json')
-    allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
-    expect(sut.run).to eq(['status.json (cannot move)'])
-  end
+      before { dont_allow(mover).move }
 
-  it 'keeps a state file that is not a dude object and names it' do
-    texts = ['[1]', '{}', '{"mine":1}', '{"base":{},"mine":1}', 'not json']
-    texts.each do |text|
-      put('status.json', text)
-      expect(sut.run).to eq(['status.json (not written by dude)'])
-      expect(home_has?('status.json')).to be true
+      it('keeps it and names it') { expect(result).to eq [note] }
     end
   end
 
-  it 'keeps a cache file with a key dude does not write' do
-    put('.spend-cache.json', '{"updated_at":"x","mine":1}')
-    expect(sut.run).to eq(['.spend-cache.json (not written by dude)'])
-    expect(home_has?('.spend-cache.json')).to be true
+  context 'with a cache file that has a key dude does not write' do
+    let(:there) { ['/h/.spend-cache.json'] }
+    let(:texts) { { '/h/.spend-cache.json' => '{"updated_at":"x","mine":1}' } }
+    let(:note) { '.spend-cache.json (not written by dude)' }
+
+    before { dont_allow(mover).move }
+
+    it('keeps it and names it') { expect(result).to eq [note] }
   end
 
   context 'with files of the user beside the state' do
-    let(:sut) { described_class.new('/h', '/f', files: files, git: git) }
-    let(:files) { Object.new }
-    let(:git) { Object.new }
-    let(:mover) { Dude::Uninstall::Mover }
     let(:there) do
       %w[
         /h/skills/mine/SKILL.md /h/agents/mine.md /h/hooks/mine.rb
         /h/shell.zshrc /h/dude/bar.json /h/status.json
       ]
     end
+    let(:texts) { { '/h/status.json' => status } }
 
     before do
-      stub(files).file? { there.include?(_1) }
-      stub(files).read('/h/status.json') { '{"spent":1}' }
-      stub(git).tracked? { false }
       mock(mover).move('/h/dude/bar.json', '/f/dude/bar.json') { true }
       mock(mover).move('/h/status.json', '/f/status.json') { true }
-      dont_allow(files).write
-      others = there - %w[/h/dude/bar.json /h/status.json]
-      others.each { dont_allow(mover).move(_1, anything) }
     end
 
-    it('moves only the state') { expect(sut.run).to eq [] }
+    it('moves only the state files') { expect(result).to eq [] }
+  end
+
+  context 'with the real objects of the defaults' do
+    let(:real_git) { Object.new }
+
+    context 'with the status file' do
+      let(:sut) { described_class.new('/h', '/f') }
+
+      before do
+        stub(File).file? { _1 == '/h/status.json' }
+        stub(File).read { status }
+        mock(Dude::Uninstall::GitCheck).new { real_git }
+        stub(real_git).tracked? { false }
+        stub(FileUtils).mkdir_p('/f')
+        mock(FileUtils).mv('/h/status.json', '/f/status.json')
+      end
+
+      it('moves it with the real objects') { expect(result).to eq [] }
+    end
+
+    context 'with git that cannot run' do
+      let(:sut) { described_class.new('/h', '/f', files: files, mover: mover) }
+      let(:there) { ['/h/status.json'] }
+      let(:note) { "status.json (#{reason})" }
+
+      before { stub(Open3).capture3 { raise Errno::ENOENT } }
+
+      it('keeps it and names why') { expect(result).to eq [note] }
+    end
+
+    context 'with a file that cannot move' do
+      let(:sut) { described_class.new('/h', '/f', files: files, git: git) }
+      let(:there) { ['/h/status.json'] }
+      let(:texts) { { '/h/status.json' => status } }
+
+      before do
+        stub(FileUtils).mkdir_p('/f')
+        mock(FileUtils).mv('/h/status.json', '/f/status.json') do
+          raise Errno::EACCES
+        end
+      end
+
+      it('names it') { expect(result).to eq ['status.json (cannot move)'] }
+    end
   end
 end
