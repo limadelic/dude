@@ -212,6 +212,26 @@ RSpec.describe Spec::Path::Guard do
     expect(guard.path_with([bin, other], sys)).to eq("#{bin}:#{other}:#{sys}")
   end
 
+  context 'when install sets the PATH' do
+    let(:act) { guard.install }
+    let(:claude) { "/fake/#{mark}/claude" }
+    let(:new_path) { "#{bin}:#{claude}:#{sys}" }
+
+    before do
+      stub(ENV).fetch('PATH') { sys }
+      mock(ENV).[]=('PATH', new_path)
+      stub(host).mktmpdir('false_bin') { bin }
+      stub(host).mktmpdir('false_claude') { claude }
+      stub(host).mktmpdir('guard_home') { home }
+      stub(host).script
+      stub(host).files { [] }
+      stub_which(sys, bin_found(bin, names))
+      stub(host).which('zsh', sys) { '' }
+    end
+
+    it('sets the PATH to the false bins first') { act }
+  end
+
   Spec::Path::Guard::NAMES.each do |name|
     context "when #{name} is not in the false bin" do
       let(:act) { guard.process_check([bin], bin_env) }
