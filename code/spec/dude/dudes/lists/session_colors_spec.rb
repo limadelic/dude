@@ -2,7 +2,7 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/session_colors'
 
 colors = Dude::Dudes::Lists::SessionColors::BACKGROUNDS
-xterm = { colors['orange'] => [255, 135, 0], colors['pink'] => [255, 95, 175] }
+xterm = { '48;5;208' => [255, 135, 0], '48;5;205' => [255, 95, 175] }
 rgb_of = lambda do |code|
   next xterm[code] if xterm.key?(code)
 

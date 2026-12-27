@@ -1,6 +1,9 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/list'
 require_relative '../../../../lib/dude/dudes/sleep/parked'
+require_relative '../../../../lib/dude/dudes/lists/session_colors'
+
+backgrounds = Dude::Dudes::Lists::SessionColors::BACKGROUNDS
 
 describe Dude::Dudes::Lists::List do
   include RR::DSL
@@ -681,9 +684,9 @@ describe Dude::Dudes::Lists::List do
     end
     let(:lines) { sut.call.split("\n") }
 
-    let(:one) { "  \e[30;42mrec.one\e[0m" }
-    let(:gone) { "  \e[30;45m\e[9mrec.gone\e[0m" }
-    let(:fresh) { "  \e[30;46m\e[1mrec.new\e[0m" }
+    let(:one) { "  \e[30;#{backgrounds['green']}mrec.one\e[0m" }
+    let(:gone) { "  \e[30;#{backgrounds['purple']}m\e[9mrec.gone\e[0m" }
+    let(:fresh) { "  \e[30;#{backgrounds['cyan']}m\e[1mrec.new\e[0m" }
 
     it('paints a live row') { expect(lines).to include(one) }
     it('strikes a gone row') { expect(lines).to include(gone) }
@@ -941,7 +944,7 @@ describe Dude::Dudes::Lists::List do
       let(:live) { [{ 'name' => 'beta', 'sessionId' => 's1', 'pid' => 4001 }] }
       let(:job_list) { [{ color: 'green', sessionId: 's1' }] }
 
-      let(:green) { "🎳 \e[30;42mbeta\e[0m" }
+      let(:green) { "🎳 \e[30;#{backgrounds['green']}mbeta\e[0m" }
 
       it('prints it on its color') { expect(sut.dons('beta')).to eq(green) }
     end

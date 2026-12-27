@@ -1,5 +1,8 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/dons'
+require_relative '../../../../lib/dude/dudes/lists/session_colors'
+
+backgrounds = Dude::Dudes::Lists::SessionColors::BACKGROUNDS
 
 describe Dude::Dudes::Lists::Dons do
   include RR::DSL
@@ -109,7 +112,7 @@ describe Dude::Dudes::Lists::Dons do
       let(:name) { 'beta' }
       let(:roster) { { 'ox' => { 'id' => 's1' } } }
       let(:rows) { [{ 'name' => 'elk' }, { 'name' => 'ox', 'pid' => 4001 }] }
-      let(:red) { "\e[30;48;2;255;110;110mox\e[0m" }
+      let(:red) { "\e[30;#{backgrounds['red']}mox\e[0m" }
 
       before do
         mock(colors).roster_line('ox', { 'id' => 's1' }, rows.last) do
