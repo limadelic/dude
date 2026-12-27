@@ -23,7 +23,7 @@ describe Dude::Minion do
   it('is quiet with no input') { quiet { '' } }
   it('is quiet when it cannot read') { quiet { raise IOError } }
 
-  context 'with a JSON array' do
+  context 'when the rule fails on a JSON array' do
     before { stub(rule).reason([]) { raise TypeError } }
 
     it('is quiet') { quiet { '[]' } }
@@ -41,24 +41,25 @@ describe Dude::Minion do
 
     context 'with a reason' do
       let(:why) { 'why' }
+      let(:deny) do
+        '{"hookSpecificOutput":{"hookEventName":"PreToolUse",' \
+          '"permissionDecision":"deny","permissionDecisionReason":"why"}}'
+      end
 
-      it('denies') { expect { sut.run }.to output(/"deny".*:"why"/).to_stdout }
+      it('denies') { expect { sut.run }.to output("#{deny}\n").to_stdout }
     end
   end
 end
 
-describe Dude::Minion, 'with an input that never sends' do
+describe Dude::Minion, 'with an input that sends nothing' do
   include RR::DSL
 
-  let(:io) { Object.new }
+  let(:input) { Object.new }
   let(:rule) { Object.new }
-  let(:input) { Dude::Display::Bar::Input.new(io) }
   let(:minion) { described_class.new('dune.sage', input, rule) }
 
   before do
-    stub(io).tty? { false }
-    mock(io).wait_readable(1) { nil }
-    dont_allow(io).read
+    mock(input).read { '' }
     stub(rule).reason { 'why' }
   end
 
@@ -76,10 +77,10 @@ describe Dude::Minion, 'with the default input' do
     mock(Dude::Display::Bar::Input).new { input }
     stub(Dude::Minion::Rule).new { rule }
     stub(input).read { '{}' }
-    stub(rule).reason { nil }
+    stub(rule).reason { 'why' }
   end
 
-  it('reads the bar input') { expect { minion.run }.not_to output.to_stdout }
+  it('reads the bar input') { expect { minion.run }.to output(/why/).to_stdout }
 end
 
 describe Dude::Minion, 'with the default rule' do
@@ -94,8 +95,8 @@ describe Dude::Minion, 'with the default rule' do
     mock(Dude::Minion::Desk).new('dune.sage') { desk }
     mock(Dude::Minion::Rule).new(desk) { rule }
     stub(input).read { '{}' }
-    stub(rule).reason { nil }
+    stub(rule).reason { 'why' }
   end
 
-  it('builds its rule') { expect { minion.run }.not_to output.to_stdout }
+  it('builds its rule') { expect { minion.run }.to output(/why/).to_stdout }
 end

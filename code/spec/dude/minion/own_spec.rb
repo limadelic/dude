@@ -81,10 +81,19 @@ describe Dude::Minion::Own do
     it('has no own') { expect(local?('Edit', '/dune/x')).to be false }
   end
 
-  context 'with the default disk' do
-    let(:sut) { described_class.new('dune', resolver) }
+  context 'when the typed path resolves elsewhere' do
+    before { stub(disk).realdirpath('/dune/x') { '/reef/x' } }
 
-    before { mock(File).realdirpath(own) { own }.times(3) }
+    it('is not its own') { expect(local?('Edit', '/dune/x')).to be false }
+  end
+
+  context 'with the default disk and resolver' do
+    let(:sut) { described_class.new('dune') }
+
+    before do
+      mock(Dude::Local::Resolver).path_of('dune') { own }
+      mock(File).realdirpath(own) { own }.times(3)
+    end
 
     it('is its own on the disk') { expect(local?('Edit', own)).to be true }
   end

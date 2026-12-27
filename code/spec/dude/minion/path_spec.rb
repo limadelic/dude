@@ -32,8 +32,13 @@ describe Dude::Minion::Path do
     expect(free?('/x/.claude/skills/agents/k.md')).to be false
   end
 
+  it 'allows a folder that ends in agents' do
+    expect(free?('/x/.claude/plans/magents/a.md')).to be true
+  end
+
   it('allows CLAUDE.md') { expect(free?('/x/CLAUDE.md')).to be true }
   it('allows a local') { expect(free?('/x/CLAUDE.local.md')).to be true }
+  it('refuses MYCLAUDE.md') { expect(free?('/x/MYCLAUDE.md')).to be false }
 
   it 'allows the local of a dude' do
     expect(free?('/x/CLAUDE.local.reed.md')).to be true
@@ -91,16 +96,16 @@ describe Dude::Minion::Path do
     before { stub(disk).realdirpath { raise Errno::ENOENT } }
 
     it('allows CLAUDE.md') { expect(free?('/x/CLAUDE.md')).to be true }
+    it('refuses notes') { expect(free?('/x/notes.txt')).to be false }
   end
 end
 
 describe Dude::Minion::Path, 'with the default disk' do
   include RR::DSL
 
-  let(:path) { '/x/.claude/plans/a.md' }
-  let(:sut) { described_class.new(path) }
+  let(:sut) { described_class.new('/x/link') }
 
-  before { mock(File).realdirpath(path) { path } }
+  before { mock(File).realdirpath('/x/link') { '/x/.claude/plans/a.md' } }
 
   it('allows the real path') { expect(sut.free?).to be true }
 end

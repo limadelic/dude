@@ -84,6 +84,12 @@ describe Dude::Minion::Rule do
     end
   end
 
+  context 'with a JSON array' do
+    it('raises TypeError') do
+      expect { described_class.new(desk).reason([]) }.to raise_error(TypeError)
+    end
+  end
+
   context 'when it is a minion' do
     let(:row) { '{"timestamp":"2020-01-01T00:00:00Z"}' }
     let(:log) { [row] }
