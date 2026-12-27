@@ -2,6 +2,11 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/session_colors'
 
 colors = Dude::Dudes::Lists::SessionColors::BACKGROUNDS
+homes = {
+  'red' => '48;2;255;110;110', 'green' => '42', 'yellow' => '48;2;255;215;0',
+  'blue' => '48;2;95;175;255', 'purple' => '45', 'cyan' => '46',
+  'orange' => '48;5;208', 'pink' => '48;5;205'
+}
 xterm = {
   '42' => [0, 205, 0],
   '45' => [205, 0, 205],
@@ -45,7 +50,7 @@ describe Dude::Dudes::Lists::SessionColors do
   let(:session) { 'sid-1' }
   let(:shown) { sut.paint(name, session) }
 
-  colors.each do |shade, code|
+  homes.each do |shade, code|
     it("keeps #{shade} readable") { expect(code).to be_readable(limits[shade]) }
   end
 
@@ -53,7 +58,7 @@ describe Dude::Dudes::Lists::SessionColors do
     "  \e[#{code}m#{name}\e[0m"
   end
 
-  colors.each do |shade, code|
+  homes.each do |shade, code|
     context "when the job color is #{shade}" do
       let(:color) { shade }
       let(:wanted) { painted("30;#{code}") }
