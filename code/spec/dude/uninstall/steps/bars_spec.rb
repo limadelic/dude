@@ -21,6 +21,7 @@ describe Dude::Uninstall::Steps::Bars do
   let(:empty) { false }
   let(:ok) { true }
   let(:repo) { true }
+  let(:marked) { repo }
   let(:answer) { ['', '', status] }
   let(:git) { ['git', '-C', '/h/dude/bars', 'ls-files', '--', '.'] }
 
@@ -31,7 +32,7 @@ describe Dude::Uninstall::Steps::Bars do
     stub(status).success? { ok }
     stub(shell).capture3(*git) { answer }
     stub(files).symlink?('/h/dude/bars') { link }
-    stub(files).exist? { repo }
+    stub(files).exist? { _1.to_s.end_with?('/.git') ? marked : repo }
     stub(files).lstat { stat }
     stub(stat).file? { plain }
     stub(files).read { texts.fetch(_1, now) }
@@ -155,8 +156,7 @@ describe Dude::Uninstall::Steps::Bars do
     context 'when git fails in a repo that marks the folder' do
       let(:repo) { false }
       let(:ok) { false }
-
-      before { stub(files).exist?(anything) { _1.to_s.end_with?('/.git') } }
+      let(:marked) { true }
 
       it('stays for everything') { expect(result).to eq [] }
     end
