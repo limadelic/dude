@@ -1,27 +1,39 @@
 require_relative '../spec_helper'
 require_relative "../../lib/dude/commit/git_revert"
 
-describe Dude::Commit::GitRevert do
+describe Dude::Commit::GitRevert, '#execute' do
   include RR::DSL
 
-  let(:sut) { described_class.new(files) }
-  let(:files) { %w[lib/foo.rb] }
+  let(:shell) { Object.new }
 
-  describe '#execute' do
+  context 'with single file' do
+    let(:sut) { described_class.new(%w[lib/foo.rb], shell: shell) }
+
     before do
-      mock(sut).system(/git checkout/).at_least(1)
+      mock(shell).system('git checkout lib/foo.rb') { true }
     end
 
-    it 'restores single file to HEAD' do
-      sut.execute
+    it('restores the file to HEAD') { sut.execute }
+  end
+
+  context 'with two files' do
+    let(:sut) { described_class.new(%w[lib/foo.rb lib/bar.rb], shell: shell) }
+
+    before do
+      mock(shell).system('git checkout lib/foo.rb') { true }
+      mock(shell).system('git checkout lib/bar.rb') { true }
     end
 
-    context 'with multiple files' do
-      let(:files) { %w[lib/foo.rb lib/bar.rb] }
+    it('restores both files to HEAD') { sut.execute }
+  end
 
-      it 'restores all files to HEAD' do
-        sut.execute
-      end
+  context 'with no shell given' do
+    let(:sut) { described_class.new(%w[lib/foo.rb]) }
+
+    before do
+      mock(Kernel).system('git checkout lib/foo.rb') { true }
     end
+
+    it('restores via Kernel by default') { sut.execute }
   end
 end
