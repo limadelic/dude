@@ -140,6 +140,7 @@ describe Dude::Local::Recap::Lock do
   describe '.key' do
     let(:files) { Object.new }
     let(:key) { described_class.key(path, files:) }
+    let(:folder) { '/u/.claude/dude/locks/' }
     let(:digest) { "#{Digest::SHA1.hexdigest('/r/session.clean.lock')}.lock" }
 
     context 'when realpath fails' do
@@ -148,6 +149,25 @@ describe Dude::Local::Recap::Lock do
       before { stub(files).realpath(path) { raise Errno::EACCES } }
 
       it('keys the expanded path') { expect(key).to end_with(expanded) }
+    end
+
+    context 'when the key is made' do
+      before do
+        stub(Dir).home { '/u' }
+        stub(files).realpath(path) { path }
+      end
+
+      it('keys in the locks folder') { expect(key).to start_with(folder) }
+    end
+
+    context 'when realpath fails for a relative path' do
+      let(:absolute) { File.expand_path('a.lock') }
+      let(:expanded) { "#{Digest::SHA1.hexdigest(absolute)}.lock" }
+      let(:relative) { described_class.key('a.lock', files:) }
+
+      before { stub(files).realpath(absolute) { raise Errno::EACCES } }
+
+      it('keys the expanded path') { expect(relative).to end_with(expanded) }
     end
 
     context 'when realpath gives the target' do
