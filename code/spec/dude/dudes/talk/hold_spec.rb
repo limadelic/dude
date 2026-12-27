@@ -134,8 +134,11 @@ describe Dude::Dudes::Talk::Hold do
   context 'with the default jobs' do
     let(:sut) { described_class.new('donny', out, rows) }
 
-    before { mock.instance_of(Dude::Dudes::Talk::Jobs).read(id) { state } }
+    before do
+      mock(Dude::Dudes::Talk::Jobs).new { jobs }
+      mock(jobs).read(id) { state }
+    end
 
-    it('holds the live job') { expect(sut.held?).to be true }
+    it('reads the state of the live job') { expect(sut.held?).to be true }
   end
 end
