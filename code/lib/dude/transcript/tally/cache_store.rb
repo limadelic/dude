@@ -8,15 +8,17 @@ module Dude
       class CacheStore
         DEFAULT_PATH = '~/.claude/dude/usage_cache.json'
 
-        def initialize(path = nil)
+        def initialize(path = nil, files: File, tools: FileUtils)
           @path = path || File.expand_path(DEFAULT_PATH)
+          @files = files
+          @tools = tools
         end
 
         def load(price_table)
           cache = Cache.new(price_table)
-          cache.from_h(JSON.load_file(@path)) if File.exist?(@path)
+          cache.from_h(read) if @files.exist?(@path)
           cache
-        rescue JSON::ParserError, StandardError
+        rescue StandardError
           Cache.new(price_table)
         end
 
@@ -24,9 +26,15 @@ module Dude
           data = cache.to_h
           temp_path = @path + ".tmp.#{$$}"
 
-          FileUtils.mkdir_p(File.dirname(@path))
-          File.write(temp_path, JSON.generate(data))
-          File.rename(temp_path, @path)
+          @tools.mkdir_p(File.dirname(@path))
+          @files.write(temp_path, JSON.generate(data))
+          @files.rename(temp_path, @path)
+        end
+
+        private
+
+        def read
+          JSON.parse(@files.read(@path, encoding: Encoding::UTF_8))
         end
       end
     end
