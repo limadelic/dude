@@ -80,6 +80,15 @@ describe Dude::Uninstall::JobOrders do
     it('skips the job') { expect(notes).to eq [] }
   end
 
+  context 'with a folder named like the order' do
+    before do
+      stub(files).file?(order) { false }
+      mock(Dude::Uninstall::Mover).move(order, target) { true }
+    end
+
+    it('moves the folder named order') { expect(notes).to eq [] }
+  end
+
   context 'with an order that git tracks' do
     let(:tracked) { true }
     let(:tracked_note) { 'jobs/j1/order (git tracks it or cannot check it)' }
