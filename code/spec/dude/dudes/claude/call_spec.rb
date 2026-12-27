@@ -53,6 +53,12 @@ describe Dude::Dudes::Claude::Call do
     end
   end
 
+  context 'when claude succeeds with a warning on stderr' do
+    let(:err) { "warning: slow start\n" }
+
+    it('returns the output') { expect(result).to eq out }
+  end
+
   context 'when the folder does not exist' do
     let(:exists) { false }
 

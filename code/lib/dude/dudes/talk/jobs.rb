@@ -2,8 +2,12 @@ module Dude
   module Dudes
     module Talk
       class Jobs
+        def initialize(disk = File)
+          @disk = disk
+        end
+
         def read(id)
-          File.read("#{Dir.home}/.claude/jobs/#{id}/state.json")
+          @disk.read("#{Dir.home}/.claude/jobs/#{id}/state.json")
         rescue SystemCallError
           nil
         end

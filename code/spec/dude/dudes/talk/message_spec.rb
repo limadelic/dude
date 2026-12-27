@@ -7,7 +7,7 @@ describe Dude::Dudes::Talk::Message do
   let(:text) { 'run CronDelete with id c0ffee42' }
   let(:name) { 'wren' }
   let(:claude) { Object.new }
-  let(:agents) { Object.new }
+  let(:agents) { Object.new.tap { stub(_1).rows { rows } } }
   let(:jobs) { Object.new }
   let(:sut) do
     described_class.new(name, text, claude: claude, agents: agents, jobs: jobs)
@@ -31,10 +31,7 @@ describe Dude::Dudes::Talk::Message do
   let(:unnamed) { ['--name', 'shell', '--no-session-persistence'] }
   let(:prompt) { format(described_class::INSTRUCTION, name) }
 
-  before do
-    stub(claude).run { outcome }
-    stub(agents).rows { rows }
-  end
+  before { stub(claude).run { outcome } }
 
   def sent(name: 'wren', msg: text, ok: true, calls: 1, content: nil,
     error: false, result: true, tool: 'SendMessage', result_id: 'c1')
@@ -118,6 +115,15 @@ describe Dude::Dudes::Talk::Message do
       end
 
       it('holds the text') { expect(sut.call).to eq(:held) }
+    end
+
+    context 'when the sender runs with no prompts' do
+      let(:outcome) { sender('bypassPermissions') }
+      let(:agents) { Object.new }
+
+      before { dont_allow(agents).rows }
+
+      it('sends') { expect(sut.call).to eq(:sent) }
     end
 
     context 'when the job has no bypass flag' do
