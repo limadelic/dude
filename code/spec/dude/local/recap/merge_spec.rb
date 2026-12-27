@@ -78,20 +78,18 @@ describe Dude::Local::Recap::Merge do
       stub(words).call { list }
     end
 
-    it 'writes the time of the newest word' do
-      mock(marker).write(Time.parse(second[:time]))
-      sut.rows
-      sut.mark
+    context 'when words are new' do
+      before { mock(marker).write(Time.parse(second[:time])) }
+
+      it('writes the time of the newest word') { sut.mark }
     end
 
     context 'when no word is new' do
       let(:list) { [same] }
 
-      it 'writes nothing' do
-        dont_allow(marker).write
-        sut.rows
-        sut.mark
-      end
+      before { dont_allow(marker).write }
+
+      it('writes nothing') { sut.mark }
     end
   end
 
