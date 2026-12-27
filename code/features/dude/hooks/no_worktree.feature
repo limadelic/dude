@@ -8,8 +8,6 @@ Feature: No worktree stops an agent that asks for its own worktree
 
   Scenario Outline: <case> goes on with no word
     * > dude no_worktree
-      """
-      """
 
     @hook:no_isolation
     Examples:

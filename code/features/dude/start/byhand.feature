@@ -13,6 +13,9 @@ Feature: A session made by hand is a dude too
 
   Scenario: -rm brings back a session made by hand
     * > dude wren rm
+      """
+      removed: wren
+      """
     * > dude wren -rm
       """
       back: wren
@@ -30,6 +33,9 @@ Feature: A session made by hand is a dude too
 
   Scenario: On brings back a session made by hand
     * > dude wren off
+      """
+      off: wren
+      """
     * > dude wren on
       """
       on: wren

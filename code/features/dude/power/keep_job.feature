@@ -16,6 +16,7 @@ Feature: Off and rm keep the color, label and order of a job
   @roster:switched @jobs:otter_keys
   Scenario: Rm then -rm keeps the color and the label
     * > dude otter rm
+      | removed: otter |
     * > dude otter -rm
       | back: otter |
     * > cat ~/.claude/jobs/7f1a2b20/state.json

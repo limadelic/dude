@@ -43,6 +43,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
   Scenario: A dude made with a color is listed by name
     * > cd ~/loon/.claude/silos/wren
     * > dude new robin color orange
+      | made: robin |
     * > dude ls robin
       """
       ❔ no dom

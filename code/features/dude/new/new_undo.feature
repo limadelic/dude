@@ -7,7 +7,5 @@ Feature: New leaves nothing when it fails
       failed: the job did not start
       """
     * > dude ls
-      """
-      """
     * > dude new robin
       | made: robin |

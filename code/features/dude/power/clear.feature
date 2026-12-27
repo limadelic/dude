@@ -20,6 +20,7 @@ Feature: Off and rm clear the nags and the loops of a set
 
   Scenario: With nags and loops, off clears the last one and the other narrows
     * > dude nags loops off
+      | “remove Every 5 minutes check the tide” → sent to bay.reed |
     * > dude loops
       | bay.sand |
     * > dude nags

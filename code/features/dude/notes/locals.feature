@@ -15,6 +15,7 @@ Feature: The Locals section of a core lists its live forks
 
   Scenario: -rm puts the row of the fork back
     * > dude otter ⑂ dew rm
+      | removed: otter ⑂ dew |
     * > dude otter ⑂ dew -rm
       | back: otter ⑂ dew |
     * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
@@ -60,6 +61,9 @@ Feature: The Locals section of a core lists its live forks
 
   Scenario: -rm of a fork restores its row
     * > dude otter new fork kit
+      | 🔴 fig |
+      |   ~otter |
+      | made: otter ⑂ kit |
     * > dude otter ⑂ kit rm
       | removed: otter ⑂ kit |
     * > dude otter ⑂ kit -rm
@@ -71,6 +75,9 @@ Feature: The Locals section of a core lists its live forks
 
   Scenario: On of a new fork finds it on
     * > dude otter new fork kit
+      | 🔴 fig |
+      |   ~otter |
+      | made: otter ⑂ kit |
     * > cat ~/fig/.claude/silos/otter/CLAUDE.local.kit.md
       """
       # otter ⑂ kit

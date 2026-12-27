@@ -76,38 +76,26 @@ Feature: Minion denies the main session of a dude legwork
   @roster:stops @hook:bash_of_plain_claude
   Scenario: A plain claude session can do the work
     * > dude minion
-      """
-      """
 
   @roster:stops @hook:bash_with_no_row
   Scenario: A session with no row can do the work
     * > dude minion
-      """
-      """
 
   @roster:stops @hook:bash_with_no_row
   Scenario: A minion for one dude leaves a session with no row alone
     * > dude minion dune.sage
-      """
-      """
 
   @roster:linked @hook:bash_with_no_row
   Scenario: A session file that is a folder stops nothing
     * > dude minion
-      """
-      """
 
   @roster:stops @hook:bash_of_a_sub @jobs:new_minion
   Scenario: A sub of a dude can do the work
     * > dude minion
-      """
-      """
 
   @roster:stops
   Scenario Outline: A minion for one dude leaves <case> alone
     * > dude minion dune.sage
-      """
-      """
 
     @hook:another_dude
     Examples:
@@ -129,14 +117,10 @@ Feature: Minion denies the main session of a dude legwork
   @roster:stops @hook:another_dude
   Scenario: The name can come before minion
     * > dude dune.sage minion
-      """
-      """
 
   @roster:stops @hook:send_message
   Scenario: Another tool of the main session can do the work
     * > dude minion
-      """
-      """
 
   @roster:stops @hook:old_minion @jobs:old_minion
   Scenario: A minion older than 10 minutes is stopped
@@ -148,14 +132,10 @@ Feature: Minion denies the main session of a dude legwork
   @roster:stops @hook:old_minion_message @jobs:old_minion
   Scenario: A minion older than 10 minutes can send a message
     * > dude minion
-      """
-      """
 
   @roster:stops
   Scenario Outline: The main session of a dude can <tool>
     * > dude minion
-      """
-      """
 
     @hook:read_plan
     Examples:
@@ -207,8 +187,6 @@ Feature: Minion denies the main session of a dude legwork
   @roster:folders
   Scenario Outline: The main session of a dude can <tool> its own local
     * > dude minion
-      """
-      """
 
     @hook:own_local_read
     Examples:
@@ -255,8 +233,6 @@ Feature: Minion denies the main session of a dude legwork
   @roster:folders
   Scenario Outline: The main session of a dude can <case>
     * > dude minion
-      """
-      """
 
     @hook:other_dude_local_read
     Examples:
@@ -288,8 +264,6 @@ Feature: Minion denies the main session of a dude legwork
   @roster:agents
   Scenario Outline: The main session of a dude can send a minion on haiku by <file>
     * > dude minion
-      """
-      """
 
     @hook:agent_home_haiku
     Examples:
@@ -304,8 +278,6 @@ Feature: Minion denies the main session of a dude legwork
   @roster:linked
   Scenario Outline: The main session of a dude can read a skill <way>
     * > dude minion
-      """
-      """
 
     @hook:read_file_link
     Examples:
@@ -325,8 +297,6 @@ Feature: Minion denies the main session of a dude legwork
   @roster:linked
   Scenario Outline: The main session of a dude can edit its own local <case>
     * > dude minion
-      """
-      """
 
     @hook:own_local_link
     Examples:
@@ -370,11 +340,7 @@ Feature: Minion denies the main session of a dude legwork
   @roster:stops @hook:old_minion
   Scenario: A minion with no log can do the work
     * > dude minion
-      """
-      """
 
   @roster:agents @hook:agent_no_text
   Scenario: The main session of a dude can send a minion with no text to read
     * > dude minion
-      """
-      """

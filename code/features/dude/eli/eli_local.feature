@@ -10,8 +10,6 @@ Feature: Dude lints the local of this session with eli inside dude
   @roster:tidy @dude:dusk
   Scenario: Eli local prints nothing when the local of this session is clean
     * > dude eli local
-      """
-      """
 
   @dude:dusk
   Scenario: Eli local says where the local should be when the file is not there

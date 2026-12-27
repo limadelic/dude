@@ -13,6 +13,9 @@ Feature: New makes a forked dom
 
   Scenario: A new dude in the forked dom is not in its parent
     * > dude new dom plum ⑂ feat
+      """
+      made: plum ⑂ feat
+      """
     * > dude new solo robin dom plum ⑂ feat
       | made: robin |
     * > dude dom plum ⑂ feat

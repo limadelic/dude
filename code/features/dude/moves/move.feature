@@ -106,6 +106,9 @@ Feature: Move a dude to another dom
 
   Scenario: A dude cannot move into a removed dom
     * > dude dom fig rm
+      | removed: 🔴 fig |
+      | removed: wren |
+      | removed: wren ⑂ dew |
     * > dude wren mv dom fig
       | failed: dom fig is removed |
     * > dude dom fig
@@ -117,8 +120,6 @@ Feature: Move a dude to another dom
     * > dude dom fig
       | wren |
     * > dude dom plum
-      """
-      """
 
     Examples:
       | words                  |

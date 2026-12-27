@@ -15,6 +15,14 @@ Feature: Dude color paints dudes
 
   Scenario: Each dude in a set takes the color
     * > dude idols *finch* color green
+      """
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+      fig
+        fig.finch
+        fig.finch ⑂ egret
+      """
     * > dude idols *finch*
       """
       plum
@@ -27,6 +35,13 @@ Feature: Dude color paints dudes
 
   Scenario: A set without forks leaves the forks
     * > dude idols -forks -*lark* color green
+      """
+      plum
+        plum.finch
+        plum.wren
+      fig
+        fig.finch
+      """
     * > dude dom plum forks
       """
       plum
@@ -41,6 +56,10 @@ Feature: Dude color paints dudes
         plum.finch
       """
     * > dude idol plum.finch color default
+      """
+      plum
+        plum.finch
+      """
     * > dude plum.finch color
       """
       0 dudes
@@ -70,6 +89,12 @@ Feature: Dude color paints dudes
 
   Scenario: A set shows the forks of the dudes it names
     * > dude idols plum.* color green
+      """
+      plum
+        plum.finch
+        plum.finch ⑂ tern
+        plum.wren
+      """
     * > dude idols plum.*
       """
       plum

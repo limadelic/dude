@@ -4,6 +4,10 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
   Scenario: Color paints the live dude and the removed dude keeps its row
     * > cd ~/fig
     * > dude dude color red
+      """
+      dude is dude2 now
+        dude
+      """
     * > cat ~/.claude/dude/roster.json
       """
       {
@@ -23,6 +27,10 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
   Scenario: Off stops the live dude and the removed dude keeps its row
     * > cd ~/fig
     * > dude dude off
+      """
+      dude is dude2 now
+      off: dude
+      """
     * > cat ~/.claude/dude/roster.json
       """
       {
@@ -46,6 +54,10 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
   Scenario: A message reaches the live dude and the removed dude keeps its row
     * > cd ~/fig
     * > dude dude hi there
+      """
+      dude is dude2 now
+      “hi there” → sent to dude
+      """
     * > cat ~/.claude/dude/roster.json
       """
       {

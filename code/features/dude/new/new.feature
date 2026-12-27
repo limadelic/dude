@@ -23,6 +23,9 @@ Feature: New makes a dude
 
   Scenario: A new solo shows in its dom
     * > dude new solo robin dom fig
+      """
+      made: robin
+      """
     * > dude dom fig
       """
       🔴 fig
@@ -34,5 +37,11 @@ Feature: New makes a dude
 
   Scenario: A dude cannot go in a removed dom
     * > dude dom fig rm
+      """
+      removed: 🔴 fig
+      removed: fig
+      removed: fig.finch
+      removed: fig.heron
+      """
     * > dude new solo robin dom fig
       | failed: dom fig is removed |

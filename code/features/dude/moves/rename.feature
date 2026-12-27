@@ -116,6 +116,8 @@ Feature: Mv gives a dude a new name
   @roster:forkmv
   Scenario: A live fork keeps its session when its parent gets a new name
     * > dude wren mv moss
+      | wren is moss now |
+      | wren ⑂ fix is moss ⑂ fix now |
     * > dude forks
       """
       🔴 fig
@@ -127,6 +129,8 @@ Feature: Mv gives a dude a new name
   @roster:forkmv
   Scenario: A live fork comes back with its parent's old name
     * > dude wren mv moss
+      | wren is moss now |
+      | wren ⑂ fix is moss ⑂ fix now |
     * > dude moss mv wren
       | moss is wren now |
     * > dude forks

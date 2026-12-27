@@ -98,8 +98,6 @@ Feature: Local after a compaction
 
   Scenario: Recap guard prints nothing
     * > dude recap guard
-      """
-      """
 
   Scenario Outline: A word after recap gives its usage, for <word>
     * > dude recap <word>

@@ -3,6 +3,12 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
 
   Scenario: A removed dom keeps its forks in the list
     * > dude dom plum rm
+      """
+      removed: plum
+      removed: plum.finch
+      removed: plum.finch ⑂ tern
+      removed: plum.wren
+      """
     * > dude forks
       """
       fig
@@ -12,6 +18,12 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
         ~plum.wren ⑂ moth
       """
     * > dude dom plum -rm
+      """
+      back: plum
+      back: plum.finch
+      back: plum.finch ⑂ tern
+      back: plum.wren
+      """
     * > dude forks
       """
       plum
@@ -23,6 +35,12 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
 
   Scenario: A fork with no dom of its own goes and comes back with its parent
     * > dude dom plum rm
+      """
+      removed: plum
+      removed: plum.finch
+      removed: plum.finch ⑂ tern
+      removed: plum.wren
+      """
     * > dude ls
       """
       ash
@@ -36,6 +54,12 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
         ~plum.wren
       """
     * > dude dom plum -rm
+      """
+      back: plum
+      back: plum.finch
+      back: plum.finch ⑂ tern
+      back: plum.wren
+      """
     * > dude ls
       """
       ash
@@ -53,6 +77,12 @@ Feature: A removed dom shows its forks struck, and -rm brings them back
   @roster:forkdom
   Scenario: A fork with a dom of its own stays when the dom of its parent goes
     * > dude dom plum rm
+      """
+      removed: plum
+      removed: plum.finch
+      removed: plum.finch ⑂ tern
+      removed: plum.wren
+      """
     * > dude ls
       """
       ash

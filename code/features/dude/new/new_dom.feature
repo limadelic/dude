@@ -22,6 +22,7 @@ Feature: New makes a dom
 
   Scenario: A new dude can go in the new dom at once
     * > dude new dom zulu 🦓
+      | made: 🦓 zulu |
     * > dude new solo robin dom zulu
       | made: robin |
     * > dude dom zulu solos

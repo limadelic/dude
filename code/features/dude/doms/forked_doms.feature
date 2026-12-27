@@ -46,6 +46,11 @@ Feature: A dom can have forks
 
   Scenario: A removed fork strikes only itself under its live parent
     * > dude dom "fig ⑂ feat" rm
+      """
+      removed: fig ⑂ feat
+      removed: robin
+      removed: fig.heron ⑂ feat
+      """
     * > dude doms fork feat
       | 🔴 fig  3 |
       | ~└─ feat 1 |

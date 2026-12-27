@@ -9,8 +9,6 @@ Feature: Dude lints the global CLAUDE.md and the PR with eli inside dude
   @roster:lean
   Scenario: Eli global prints nothing when the global CLAUDE.md is clean
     * > dude eli global
-      """
-      """
 
   @roster:starred
   Scenario: Eli global names a shortcut marked with a star in place of a dash

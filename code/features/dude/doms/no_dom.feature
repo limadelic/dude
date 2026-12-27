@@ -68,6 +68,7 @@ Feature: A dude with no dom
   @roster:nodom
   Scenario: -rm brings a dude with no dom back
     * > dude finch rm
+      | removed: finch |
     * > dude finch -rm
       | back: finch |
 

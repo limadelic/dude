@@ -12,6 +12,7 @@ Feature: Rm takes dudes out, and -rm brings them back
 
   Scenario: -rm brings the dude back
     * > dude otter rm
+      | removed: otter |
     * > dude otter -rm
       | back: otter |
     * > dude dom plum
@@ -32,9 +33,11 @@ Feature: Rm takes dudes out, and -rm brings them back
         otter
       """
     * > dude otter rm
+      | removed: otter |
     * > dude ls otter
       | ~otter |
     * > dude otter -rm
+      | back: otter |
     * > dude ls otter
       """
       🎳 plum
@@ -111,6 +114,9 @@ Feature: Rm takes dudes out, and -rm brings them back
 
   Scenario: Rm after a dom shows the dom struck in every list
     * > dude dom elm rm
+      | removed: 🌳 elm |
+      | removed: elm |
+      | removed: elm.fern |
     * > dude ls
       | ~🌳 elm |
       | ~elm |
@@ -132,6 +138,9 @@ Feature: Rm takes dudes out, and -rm brings them back
 
   Scenario: -rm on the dom brings its dudes back on
     * > dude dom elm rm
+      | removed: 🌳 elm |
+      | removed: elm |
+      | removed: elm.fern |
     * > dude dom elm -rm
       | back: 🌳 elm |
     * > dude ls

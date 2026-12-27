@@ -3,12 +3,18 @@ Feature: Hooks on and off
 
   Scenario: Hooks on two times says it the second time
     * > dude hooks on
+      """
+      hooks are on
+      """
     * > dude hooks on
       | hooks are on already |
 
   @settings:hooksonoff
   Scenario: Hooks on two times leaves the settings as one time does
     * > dude hooks on
+      """
+      hooks are on
+      """
     * > dude hooks on
       | hooks are on already |
     * > grep -c command ~/.claude/settings.json
@@ -19,6 +25,9 @@ Feature: Hooks on and off
   @settings:hooksonoff
   Scenario: Hooks on then off gives back the same settings
     * > dude hooks on
+      """
+      hooks are on
+      """
     * > dude hooks off
       | hooks are off |
     * > cat ~/.claude/settings.json
@@ -45,7 +54,13 @@ Feature: Hooks on and off
   @settings:userhooks
   Scenario: Hooks off gives back the user hooks
     * > dude hooks on
+      """
+      hooks are on
+      """
     * > dude hooks off
+      """
+      hooks are off
+      """
     * > cat ~/.claude/settings.json
       """
       {
@@ -143,6 +158,9 @@ Feature: Hooks on and off
   @settings:recappair
   Scenario: Hooks on then off leaves no line of ours
     * > dude hooks on
+      """
+      hooks are on
+      """
     * > dude hooks off
       | hooks are off |
     * > cat ~/.claude/settings.json

@@ -63,7 +63,9 @@ Feature: New makes a dude in the dom of its caller
 
   Scenario: A dude that is off keeps its name
     * > dude new
-    * > dude off
+      | made: dude |
+    * > dude dude off
+      | off: dude |
     * > dude new
       | made: dude1 |
 
@@ -73,11 +75,13 @@ Feature: New makes a dude in the dom of its caller
 
   Scenario: A default dude name that is taken fails
     * > dude new
+      | made: dude |
     * > dude new dude
       | failed: dude is there already |
 
   Scenario Outline: A color in the same sentence still makes the dude
     * > dude <sentence>
+      | made: robin |
     * > dude dom elm
       """
       elm
@@ -94,6 +98,7 @@ Feature: New makes a dude in the dom of its caller
 
   Scenario: New with a color alone makes the default dude
     * > dude new color blue
+      | made: dude |
     * > dude dom elm
       """
       elm

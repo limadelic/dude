@@ -33,11 +33,17 @@ Feature: Rm, -rm and mv take a dude by its name alone
 
   Scenario: -rm after a full name brings that dude back
     * > dude lime.birch rm
+      """
+      removed: lime.birch
+      """
     * > dude lime.birch -rm
       | back: lime.birch |
 
   Scenario: -rm after a fork name with the fork mark brings the fork back
     * > dude date fig rm
+      """
+      removed: date ⑂ fig
+      """
     * > dude "date ⑂ fig" -rm
       | back: date ⑂ fig |
 
@@ -77,6 +83,9 @@ Feature: Rm, -rm and mv take a dude by its name alone
 
   Scenario: Rm with the words the file takes no dude
     * > dude kiwi rm the file
+      """
+      Usage: dude FILTERS [COMMAND]
+      """
     * > dude dom plum
       """
       🎳 plum

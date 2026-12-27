@@ -4,8 +4,6 @@ Feature: Part 1 of the book, one chapter after another
   Scenario: Bootstrap
     * > cd rug
     * > dude yolo
-      """
-      """
     * > dude new
       | made: dude |
     * > dude ls
@@ -95,8 +93,6 @@ Feature: Part 1 of the book, one chapter after another
     * > dude local
       | failed: no session |
     * > dude eli global
-      """
-      """
 
   @roster:ruler
   Scenario: Abide
