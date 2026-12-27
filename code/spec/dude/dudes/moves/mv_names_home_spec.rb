@@ -70,11 +70,10 @@ describe Dude::Dudes::Moves::MvNames do
 
   describe '.removed_home' do
     let(:removed) { { 'walter' => { 'home' => '/fig/walter' } } }
+    let(:gone) { described_class.removed_home('walter') }
 
     before { mock(loaded).load }
 
-    it('gives the home of a removed dude') do
-      expect(described_class.removed_home('walter')).to eq('/fig/walter')
-    end
+    it('gives the home of a removed dude') { expect(gone).to eq('/fig/walter') }
   end
 end
