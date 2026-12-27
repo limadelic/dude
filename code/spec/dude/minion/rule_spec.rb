@@ -99,7 +99,7 @@ describe Dude::Minion::Rule do
       stub(desk).log('/t.jsonl', 'a1') { log }
     end
 
-    it('stops an old one') { expect(reason).to match(/\Atime is up: report/) }
+    it('stops an old one') { expect(reason).to match(/\Atime is up: stop now/) }
 
     context 'with SendMessage' do
       let(:tool) { 'SendMessage' }

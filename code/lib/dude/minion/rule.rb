@@ -5,8 +5,9 @@ require_relative 'refusal'
 module Dude
   class Minion
     class Rule
-      TIME_UP = 'time is up: report what is done and ' \
-                'what is left, then stop'.freeze
+      TIME_UP = 'time is up: stop now, report what is done and ' \
+                'what is left. Tell the dude: BABY STEPS, cut the job ' \
+                'smaller and send a new minion'
 
       def initialize(desk)
         @desk = desk

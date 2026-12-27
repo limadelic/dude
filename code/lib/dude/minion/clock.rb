@@ -4,7 +4,7 @@ require 'time'
 module Dude
   class Minion
     class Clock
-      LIMIT = 600
+      LIMIT = 300
 
       def initialize(lines, now = Time.now)
         @lines = lines

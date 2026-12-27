@@ -14,8 +14,8 @@ describe Dude::Minion::Clock do
     described_class.new(lines, now).late?
   end
 
-  it('is not late at 9 minutes') { expect(late('03:09')).to be false }
-  it('is late at 10 minutes') { expect(late('03:10')).to be true }
+  it('is not late at 4 minutes') { expect(late('03:04')).to be false }
+  it('is late at 5 minutes') { expect(late('03:05')).to be true }
 
   context 'when no line is an order' do
     let(:rows) { [at('03:00'), at('03:08')] }
@@ -31,16 +31,16 @@ describe Dude::Minion::Clock do
     context 'with a stamp on the next line' do
       let(:rows) { [order, at('03:00')] }
 
-      it('is not late at 9 minutes') { expect(late('03:09')).to be false }
-      it('is late at 10 minutes') { expect(late('03:10')).to be true }
+      it('is not late at 4 minutes') { expect(late('03:04')).to be false }
+      it('is late at 5 minutes') { expect(late('03:05')).to be true }
     end
   end
 
   context 'when there are two orders' do
     let(:rows) { [start, at('03:30').merge(order)] }
 
-    it('is not late for the newest') { expect(late('03:35')).to be false }
-    it('is late for the newest') { expect(late('03:40')).to be true }
+    it('is not late for the newest') { expect(late('03:34')).to be false }
+    it('is late for the newest') { expect(late('03:35')).to be true }
   end
 
   context 'when a message is queued' do
