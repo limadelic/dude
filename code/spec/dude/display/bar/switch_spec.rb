@@ -24,8 +24,14 @@ describe Dude::Display::Bar::Switch do
     dont_allow(Dude::Display::Bar::State).new
   end
 
+  def halt
+    yield
+  rescue SystemExit => e
+    e.message
+  end
+
   describe '#on' do
-    let(:turn) { sut.on }
+    let(:turn) { halt { sut.on } }
     let(:already_on) { output("bar is on already\n").to_stdout }
 
     context 'with no status line' do
@@ -61,7 +67,7 @@ describe Dude::Display::Bar::Switch do
   end
 
   describe '#off' do
-    let(:turn) { sut.off }
+    let(:turn) { halt { sut.off } }
     let(:said_off) { output("bar is off\n").to_stdout }
     let(:already_off) { output("bar is off already\n").to_stdout }
 
@@ -156,11 +162,12 @@ describe Dude::Display::Bar::Switch do
       dont_allow(file).write
     end
 
-    it('is on already') { expect { sut.on }.to already }
+    it('is on already') { expect { halt { sut.on } }.to already }
   end
 
   context 'with the default record' do
     let(:sut) { described_class.new(state, command: command, file: file) }
+    let(:turn) { halt { sut.on } }
 
     before do
       mock(Dude::Settings::SettingsRecord).new { record }
@@ -168,6 +175,6 @@ describe Dude::Display::Bar::Switch do
       mock(record).statusline(ours)
     end
 
-    it('adds it') { expect { sut.on }.to output("bar is on\n").to_stdout }
+    it('adds it') { expect { turn }.to output("bar is on\n").to_stdout }
   end
 end
