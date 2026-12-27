@@ -136,11 +136,11 @@ describe Dude::Dudes::Talk::Hold do
 
   describe '.bypass?' do
     let(:bypassed) { "#{JSON.generate(permissionMode: 'bypassPermissions')}\n" }
-    let(:asks) { described_class.method(:bypass?) }
+    let(:bypass_fn) { described_class.method(:bypass?) }
 
-    it('is true with no prompts') { expect(asks.call(bypassed)).to be true }
+    it('is true with no prompts') { expect(bypass_fn[bypassed]).to be true }
 
-    it('is false with prompts') { expect(asks.call(init)).to be false }
+    it('is false with prompts') { expect(bypass_fn[init]).to be false }
   end
 
   describe '.first_line' do
