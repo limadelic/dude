@@ -26,9 +26,7 @@ module Dude
 
       def run
         present = PATHS.select { file?(_1) && !@keep.include?(_1) }
-        notes = present.filter_map { review(_1) }
-        remove_dude_folder
-        notes
+        present.filter_map { review(_1) }
       end
 
       private
@@ -55,13 +53,6 @@ module Dude
         data.is_a?(Hash) && !data.empty? && (data.keys - keys).empty?
       rescue StandardError
         false
-      end
-
-      def remove_dude_folder
-        dir = File.join(@home, 'dude')
-        return if File.symlink?(dir) || !Dir.exist?(dir)
-
-        Dir.rmdir(dir) if Dir.empty?(dir)
       end
     end
   end
