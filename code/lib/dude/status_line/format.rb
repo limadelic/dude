@@ -29,19 +29,19 @@ module Dude
         [[value.to_i, 0].max, 100].min
       end
 
-      def color_for_pct(pct, lo = 33, hi = 66)
+      def pct_color(pct, lo = 33, hi = 66)
         pct < lo ? COLORS[:green] : (pct <= hi ? COLORS[:yellow] : COLORS[:red])
       end
 
       def bar(pct, emoji, lo: 33, hi: 66, color: nil, band: nil)
         filled = bar_filled(pct)
-        col = color || color_for_pct(clamp(pct), lo, hi)
+        col = color || pct_color(clamp(pct), lo, hi)
         pad = jetbrains? ? ' ' : ''
         bars = bar_segments(filled)
-        emoji_with_band(emoji, col, pad, bars, band)
+        band_bar(emoji, col, pad, bars, band)
       end
 
-      def emoji_with_band(emoji, col, pad, bars, band)
+      def band_bar(emoji, col, pad, bars, band)
         bg = band == :yellow ? COLORS[:bg_yellow] : COLORS[:bg_red] if band
         return "#{col}#{emoji}#{pad} #{bars}#{COLORS[:reset]}" unless bg
 
@@ -64,14 +64,14 @@ module Dude
       end
 
       def emoji_group(emoji, count, active, color)
-        sup = format_superscript(count)
+        sup = superscript(count)
         pad = jetbrains? ? ' ' : ''
         fg = color == COLORS[:yellow] ? "\033[30m" : WHITE
         active ? "#{BG_MAP[color]}#{fg}#{emoji}#{pad}#{sup}#{COLORS[:reset]}" :
                emoji_str(emoji, color, sup)
       end
 
-      def format_superscript(count)
+      def superscript(count)
         return count if count.is_a?(String)
 
         count.to_s.each_char.map { |d| DIGIT_SUPERSCRIPTS[d] }.join

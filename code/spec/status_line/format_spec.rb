@@ -45,7 +45,7 @@ describe Dude::StatusLine::Format do
     end
   end
 
-  describe '#color_for_pct' do
+  describe '#pct_color' do
     {
       'returns green below threshold' => [25, :green],
       'returns green at lower threshold minus 1' => [32, :green],
@@ -57,7 +57,7 @@ describe Dude::StatusLine::Format do
       'returns red at high value' => [100, :red],
       'returns green for 0' => [0, :green]
     }.each do |name, (pct, color)|
-      it(name) { expect(color_for_pct(pct)).to eq(colors[color]) }
+      it(name) { expect(pct_color(pct)).to eq(colors[color]) }
     end
   end
 
