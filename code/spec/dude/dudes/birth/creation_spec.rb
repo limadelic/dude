@@ -61,9 +61,9 @@ describe Dude::Dudes::Birth::Creation do
   end
 
   def reserves
+    mock(kit).claim('robin', row.merge('id' => nil)) { true }.ordered
     mock(jobs).note.ordered
     mock(home).make.ordered
-    mock(kit).add('robin', row.merge('id' => nil)).ordered
   end
 
   def starts
@@ -313,6 +313,24 @@ describe Dude::Dudes::Birth::Creation do
 
         it('leaves him there') { expect { sut.call }.to fails(text) }
       end
+    end
+
+    context 'when the claim is refused' do
+      let(:text) { 'robin is there already' }
+
+      before do
+        mock(Dude::Dudes::Hush).run { |&block| block.call }
+        mock(kit).home(folder, dom_name, 'robin') { home }
+        mock(kit).claim('robin', row.merge('id' => nil)) { false }
+        dont_allow(kit).jobs
+        dont_allow(home).make
+        dont_allow(kit).start
+        dont_allow(kit).add
+        dont_allow(kit).drop
+        dont_allow(Dude::Dudes::Hush).quiet
+      end
+
+      it('says it is there already') { expect { sut.call }.to fails(text) }
     end
 
     context 'when a removed dude has the name' do

@@ -18,7 +18,7 @@ module Dude
 
         def call
           clear_twin
-          return failed("#{@name} is there already") if choice.taken?(@name)
+          return refuse if choice.taken?(@name)
 
           @kit.aside(@name) if removed?(@name)
           Hush.run { attempt { make } }
@@ -49,14 +49,14 @@ module Dude
         end
 
         def make
+          claim
           jobs.note
           home.make
-          reserve
           start
           finish
         end
 
-        def reserve = @kit.add(@name, row(nil))
+        def claim = @kit.claim(@name, row(nil)) || refuse
 
         def start
           @id = @kit.start(@name, folder, home.path)
@@ -107,6 +107,8 @@ module Dude
         def dom_row = @dom ? { 'dom' => @dom['name'] } : {}
 
         def home = @home ||= @kit.home(folder, @dom&.dig('name'), @name)
+
+        def refuse = failed("#{@name} is there already")
 
         def failed(text)
           puts "failed: #{text}"

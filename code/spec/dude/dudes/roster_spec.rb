@@ -37,6 +37,38 @@ describe Dude::Dudes::Roster do
     it('follows its core') { mock(cores).follow(data, 'silos', ['otter']) }
   end
 
+  describe '#claim' do
+    let(:otter) { { 'id' => 'ot1' } }
+    let(:added) { rows('fig' => fig, 'oak' => oak, 'otter' => otter) }
+
+    context 'when the name is free' do
+      after { sut.claim('silos', 'otter', otter) }
+
+      it('saves the new row last') { mock(store).save(added) }
+      it('follows its core') { mock(cores).follow(data, 'silos', ['otter']) }
+    end
+
+    context 'when the name is free and it is claimed' do
+      let(:claim) { sut.claim('silos', 'otter', otter) }
+
+      before { stub(store).save }
+
+      it('gives true') { expect(claim).to be(true) }
+    end
+
+    context 'when the name is taken' do
+      let(:claim) { sut.claim('silos', 'fig', otter) }
+
+      before do
+        dont_allow(store).save
+        dont_allow(cores).follow
+      end
+
+      it('saves nothing') { claim }
+      it('gives false') { expect(claim).to be(false) }
+    end
+  end
+
   describe '#add of a dom' do
     let(:plum) { { 'label' => '🍑' } }
     let(:added) { rows(data['silos'], doms.merge('plum' => plum)) }
@@ -258,6 +290,13 @@ describe Dude::Dudes::Roster do
     end
 
     it('reads and saves inside it') { expect(order).to eq(held) }
+
+    context 'when a name is claimed' do
+      let(:held) { %i[hold read read save release] }
+      let(:order) { record { sut.claim('silos', 'otter', { 'id' => 'ot1' }) } }
+
+      it('reads and saves inside one hold') { expect(order).to eq(held) }
+    end
 
     context 'when the last row is dropped' do
       let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }

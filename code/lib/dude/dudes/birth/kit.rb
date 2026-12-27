@@ -33,6 +33,8 @@ module Dude
 
         def add(name, row) = Roster.new.add('silos', name, row)
 
+        def claim(name, row) = Roster.new.claim('silos', name, row)
+
         def drop(name) = Roster.new.drop('silos', name)
 
         def written?(id) = TranscriptWait.new(id).call

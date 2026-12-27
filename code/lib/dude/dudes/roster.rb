@@ -21,6 +21,10 @@ module Dude
         write(group, [name]) { |data| data[group][name] = row }
       end
 
+      def claim(group, name, row)
+        @lock.hold { claim_locked(group, name, row) }
+      end
+
       def remove(group, name, id = nil)
         write(group, [name]) do |data|
           data[group][name] ||= Parentage.row(name, id)
@@ -72,6 +76,13 @@ module Dude
       end
 
       private
+
+      def claim_locked(group, name, row)
+        return false if row?(group, name)
+
+        change(group, [name]) { |data| data[group][name] = row }
+        true
+      end
 
       def drop_locked(group, name)
         return unless row?(group, name)
