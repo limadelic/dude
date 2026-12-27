@@ -15,7 +15,7 @@ describe Dude::StatusLine::Requests do
     let(:want) { { 'opus' => 2 } }
 
     before do
-      stub(Dude::Transcript::RequestCounter).new { counter }
+      stub(Dude::Transcript::RequestCounter).new.with_no_args { counter }
       mock(counter).advance(path, {}) { drawn }
     end
 
@@ -26,7 +26,7 @@ describe Dude::StatusLine::Requests do
     let(:want) { { 'opus' => 3 } }
 
     before do
-      stub(Dude::Transcript::RequestCounter).new { counter }
+      stub(Dude::Transcript::RequestCounter).new.with_no_args { counter }
       mock(counter).advance(path, {}) { drawn }
       mock(counter).advance(path, drawn) { later }
       requests.tick
@@ -40,7 +40,7 @@ describe Dude::StatusLine::Requests do
     let(:kept) { described_class.new(session, requests.state) }
 
     before do
-      stub(Dude::Transcript::RequestCounter).new { counter }
+      stub(Dude::Transcript::RequestCounter).new.with_no_args { counter }
       mock(counter).advance(path, {}) { drawn }
       requests.tick
     end
@@ -69,7 +69,7 @@ describe Dude::StatusLine::Requests do
     let(:nothing) { { 'files' => {}, 'counts' => {} } }
 
     before do
-      stub(Dude::Transcript::RequestCounter).new { counter }
+      stub(Dude::Transcript::RequestCounter).new.with_no_args { counter }
       mock(counter).advance(nil, {}) { nothing }
     end
 
