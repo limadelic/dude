@@ -69,14 +69,16 @@ end
 describe Dude::Minion, 'with the default input' do
   include RR::DSL
 
-  let(:input) { Object.new }
+  let(:desk) { Object.new }
   let(:rule) { Object.new }
   let(:minion) { described_class.new('dune.sage') }
 
   before do
-    mock(Dude::Display::Bar::Input).new { input }
-    stub(Dude::Minion::Rule).new { rule }
-    stub(input).read { '{}' }
+    mock(Dude::Minion::Desk).new('dune.sage') { desk }
+    mock(Dude::Minion::Rule).new(desk) { rule }
+    stub($stdin).tty? { false }
+    stub($stdin).wait_readable(1) { true }
+    stub($stdin).read { '{}' }
     stub(rule).reason { 'why' }
   end
 

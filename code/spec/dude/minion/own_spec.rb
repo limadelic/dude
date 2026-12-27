@@ -81,7 +81,7 @@ describe Dude::Minion::Own do
     it('has no own') { expect(local?('Edit', '/dune/x')).to be false }
   end
 
-  context 'when the typed path resolves elsewhere' do
+  context 'when the typed path is a link to another file' do
     before { stub(disk).realdirpath('/dune/x') { '/reef/x' } }
 
     it('is not its own') { expect(local?('Edit', '/dune/x')).to be false }
