@@ -90,11 +90,11 @@ describe Dude::Dudes::Resume::JobState do
   context 'when the own job and the resume job have flags' do
     let(:id_found) { job_path }
     let(:resume_found) { resume_path }
-    let(:other) { JSON.generate('respawnFlags' => ['--model', 'opus']) }
+    let(:resume_json) { JSON.generate('respawnFlags' => ['--model', 'opus']) }
 
     before do
       stub(disk).read(job_path) { json }
-      stub(disk).read(resume_path) { other }
+      stub(disk).read(resume_path) { resume_json }
     end
 
     it('takes the own job flags first') { expect(sut.flags).to eq(flags) }
