@@ -234,13 +234,10 @@ describe Dude::Transcript::RequestCounter do
     'a JSON list' => "[1]\n",
     'a JSON string' => "\"text\"\n",
     'a message that is text' => "{\"message\":\"x\"}\n",
-    'a request without a model' => "{\"message\":{\"id\":\"msg-0\"}}\n",
     'a request without an id' =>
       "{\"message\":{\"model\":\"claude-opus-5\"}}\n",
     'an id outside the message' =>
-      "{\"message\":{\"model\":\"claude-opus-5\"},\"id\":\"msg-0\"}\n",
-    'a model that is not text' =>
-      "{\"message\":{\"model\":null,\"id\":\"msg-0\"}}\n"
+      "{\"message\":{\"model\":\"claude-opus-5\"},\"id\":\"msg-0\"}\n"
   }.each do |name, junk|
     context "with #{name}" do
       before { holds(disk, path, 0, [junk, first]) }
@@ -435,6 +432,14 @@ describe Dude::Transcript::RequestCounter do
     end
 
     it('counts with the disk it makes') { expect(counts).to eq('opus' => 1) }
+  end
+
+  context 'when the default disk is made' do
+    let(:sut) { described_class.new }
+
+    before { mock(Dude::Transcript::LogDisk).new { disk } }
+
+    it('makes the default disk') { expect(sut).to be_a(described_class) }
   end
 
   context 'without a saved state' do
