@@ -15,17 +15,19 @@ describe Dude::Dudes::Lists::Colored do
   let(:names) { sut.names(registry) }
 
   describe '#names' do
+    let(:colored) { false }
+
     before do
       stub(registry).roster { roster }
       stub(agents).rows('--all') { rows }
       stub(jobs).call { jobs_list }
       stub(Dude::Dudes::Lists::SessionColors).new([]) { colors }
-      stub(colors).row_colored? { false }
+      stub(colors).row_colored?(roster['fig.finch'], nil) { colored }
       stub(colors).colored? { false }
     end
 
     context 'when a rostered dude is colored' do
-      before { stub(colors).row_colored? { true } }
+      let(:colored) { true }
 
       it 'lists the rostered dude' do
         expect(sut.names(registry)).to eq(['fig.finch'])
