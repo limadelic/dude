@@ -227,4 +227,39 @@ describe Dude::Display::Bar::State do
       it('removes nothing') { sut.forget }
     end
   end
+
+  describe 'the defaults' do
+    context 'with the default files' do
+      let(:sut) { described_class.new(path, tools:, store:) }
+
+      before do
+        mock(File).exist?(path) { true }
+        mock(File).delete(path)
+      end
+
+      it('removes the file with File') { sut.forget }
+    end
+
+    context 'with the default tools' do
+      let(:sut) { described_class.new(path, files:, store:) }
+
+      before do
+        mock(FileUtils).mkdir_p(dir)
+        stub(store).write
+      end
+
+      it('makes the folder with FileUtils') { sut.set('models', false) }
+    end
+
+    context 'with the default store' do
+      let(:sut) { described_class.new(path, files:, tools:) }
+
+      before do
+        stub(File).exist?(path) { true }
+        stub(File).read(path) { '{"pieces": {"models": false}}' }
+      end
+
+      it('reads the file') { expect(sut.states['models']).to be(false) }
+    end
+  end
 end
