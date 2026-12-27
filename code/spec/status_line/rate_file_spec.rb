@@ -13,4 +13,15 @@ describe Dude::StatusLine::RateFile do
 
     it('gives the rates of the file') { expect(read).to eq(data) }
   end
+
+  describe 'the default path' do
+    let(:default_path) do
+      File.expand_path('../../lib/dude/status_line/price_rates.json', __dir__)
+    end
+    let(:default_read) { described_class.new.read }
+
+    before { mock(File).read(default_path) { '{"opus": {"input": 5}}' } }
+
+    it('reads the rates beside the lib') { expect(default_read).to eq(data) }
+  end
 end
