@@ -107,6 +107,16 @@ describe Dude::Dudes::Birth::NameTaken do
       it('is nil') { expect(sut.stored).to be_nil }
     end
 
+    context 'when two names are there and only the twin is taken' do
+      let(:name) { 'OTTER' }
+      let(:roster) { { 'reed' => {} } }
+      let(:removed) { ['plum', 'Otter'] }
+
+      it 'is the twin, not the first name' do
+        expect(sut.stored).to eq('Otter')
+      end
+    end
+
     context 'when a free name is given' do
       let(:roster) { { 'otter' => { 'id' => 'o1' } } }
 
