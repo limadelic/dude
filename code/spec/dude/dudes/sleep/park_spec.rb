@@ -209,6 +209,8 @@ describe Dude::Dudes::Sleep::Park do
   end
 
   context 'when the move fails' do
+    let(:denied) { 'Permission denied - off' }
+
     before do
       mock(parked).save('robin', session, cwd, nil, { 'job' => job }).ordered
       mock(claude).run('stop', job).ordered
@@ -218,7 +220,7 @@ describe Dude::Dudes::Sleep::Park do
 
     it('raises a failure') { expect(error).to be_a(failed) }
 
-    it('says the move failed') { expect(error.message).to match(/denied/) }
+    it('says the move failed') { expect(error.message).to eq(denied) }
   end
 
   context 'when claude rm fails' do
