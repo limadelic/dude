@@ -5,12 +5,11 @@ require_relative 'mover'
 module Dude
   class Uninstall
     class JobOrders
-      def initialize(home, folder, ids,
-        files: File, dirs: Dir, git: GitCheck.new)
+      def initialize(home, folder, ids)
         @home = home
         @folder = folder
         @ids = ids
-        @files, @dirs, @git = files, dirs, git
+        @git = GitCheck.new
       end
 
       def run
@@ -21,17 +20,17 @@ module Dude
 
       private
 
-      def states = @dirs.glob(File.join(@home, 'jobs', '*', 'state.json'))
+      def states = Dir.glob(File.join(@home, 'jobs', '*', 'state.json'))
 
       def session(state)
-        JSON.parse(@files.read(state))['sessionId']
+        JSON.parse(File.read(state))['sessionId']
       rescue JSON::ParserError, TypeError, SystemCallError
         nil
       end
 
       def move(job)
         order = File.join(job, 'order')
-        return unless @files.exist?(order)
+        return unless File.exist?(order)
 
         rel = "jobs/#{File.basename(job)}/order"
         return "#{rel} (#{GitCheck::REASON})" if @git.tracked?(order)
