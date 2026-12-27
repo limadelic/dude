@@ -678,9 +678,9 @@ describe Dude::Dudes::Lists::List do
     end
     let(:lines) { sut.call.split("\n") }
 
-    let(:one) { "  \e[30;#{backgrounds['green']}mrec.one\e[0m" }
-    let(:gone) { "  \e[30;#{backgrounds['purple']}m\e[2;9mrec.gone\e[0m" }
-    let(:fresh) { "  \e[30;#{backgrounds['cyan']}m\e[1mrec.new\e[0m" }
+    let(:one) { "  \e[38;2;0;0;0;#{backgrounds['green']}mrec.one\e[0m" }
+    let(:gone) { "  \e[38;2;0;0;0;#{backgrounds['purple']}m\e[2;9mrec.gone\e[0m" }
+    let(:fresh) { "  \e[38;2;0;0;0;#{backgrounds['cyan']}m\e[1mrec.new\e[0m" }
 
     it('paints a live row') { expect(lines).to include(one) }
     it('strikes a gone row') { expect(lines).to include(gone) }
@@ -926,7 +926,7 @@ describe Dude::Dudes::Lists::List do
       let(:live) { [{ 'name' => 'beta', 'sessionId' => 's1', 'pid' => 4001 }] }
       let(:job_list) { [{ color: 'green', sessionId: 's1' }] }
 
-      let(:green) { "🎳 \e[30;#{backgrounds['green']}mbeta\e[0m" }
+      let(:green) { "🎳 \e[38;2;0;0;0;#{backgrounds['green']}mbeta\e[0m" }
 
       it('prints it on its color') { expect(sut.dons('beta')).to eq(green) }
     end

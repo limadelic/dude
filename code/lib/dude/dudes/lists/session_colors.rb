@@ -6,10 +6,10 @@ module Dude
     module Lists
       class SessionColors
         BACKGROUNDS = {
-          'red' => '48;2;255;110;110', 'green' => '42',
-          'yellow' => '48;2;255;215;0', 'blue' => '48;2;95;175;255',
-          'purple' => '45', 'cyan' => '46', 'orange' => '48;5;208',
-          'pink' => '48;5;205'
+          'red' => '48;2;240;71;71', 'green' => '48;2;22;163;74',
+          'yellow' => '48;2;202;138;4', 'blue' => '48;2;106;155;204',
+          'purple' => '48;2;133;127;189', 'cyan' => '48;2;8;145;178',
+          'orange' => '48;2;217;119;87', 'pink' => '48;5;205'
         }
 
         def initialize(jobs, parked = Sleep::Parked.new)
@@ -59,7 +59,7 @@ module Dude
 
         def background(session_id)
           code = BACKGROUNDS[color(session_id)]
-          "30;#{code}" if code
+          "38;2;0;0;0;#{code}" if code
         end
 
         def color(session_id)
