@@ -24,8 +24,6 @@ module Dude
         private
 
         def file_token
-          return nil unless @file.exist?(@path)
-
           token_in(JSON.parse(@file.read(@path)))
         rescue StandardError
           nil

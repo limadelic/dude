@@ -34,28 +34,19 @@ describe Dude::StatusLine::Spend::AnthropicToken do
 
   describe '#fetch' do
     context 'with a credentials file' do
-      before do
-        stub(file).exist?(path) { true }
-        stub(file).read(path) { json }
-      end
+      before { stub(file).read(path) { json } }
 
       it('returns the file token') { expect(token).to eq 'file_token' }
     end
 
     context 'with a file that raises Interrupt' do
-      before do
-        stub(file).exist?(path) { true }
-        stub(file).read(path) { raise Interrupt }
-      end
+      before { stub(file).read(path) { raise Interrupt } }
 
       it('raises Interrupt') { expect { token }.to raise_error(Interrupt) }
     end
 
     context 'with no file' do
-      before do
-        stub(file).exist?(path) { false }
-        dont_allow(file).read
-      end
+      before { mock(file).read(path) { raise Errno::ENOENT } }
 
       context 'with a failed keychain' do
         before { key_fails }
@@ -102,10 +93,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
       'a file of no token' => '{}'
     }.each do |name, text|
       context "with #{name}" do
-        before do
-          stub(file).exist?(path) { true }
-          stub(file).read(path) { text }
-        end
+        before { stub(file).read(path) { text } }
 
         context 'with a failed keychain' do
           before { key_fails }
@@ -127,8 +115,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
 
     context 'with the credentials file of the home' do
       before do
-        stub(File).exist?(home) { true }
-        stub(File).read(home) { json }
+        mock(File).read(home) { json }
         stub(Dude::Launch::Child).capture3 { ['', '', status] }
       end
 
@@ -137,9 +124,11 @@ describe Dude::StatusLine::Spend::AnthropicToken do
 
     context 'with no file and a keychain token' do
       before do
-        stub(File).exist? { false }
+        mock(File).read(home) { raise Errno::ENOENT }
         stub(status).success? { true }
-        stub(Dude::Launch::Child).capture3 { [keychain_out, '', status] }
+        mock(Dude::Launch::Child).capture3(*keychain) do
+          [keychain_out, '', status]
+        end
       end
 
       it('returns the keychain token') { expect(token).to eq 'key_token' }
