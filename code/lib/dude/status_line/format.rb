@@ -31,10 +31,11 @@ module Dude
         pct < lo ? COLORS[:green] : (pct <= hi ? COLORS[:yellow] : COLORS[:red])
       end
 
-      def bar(pct, emoji, lo: 33, hi: 66, color: nil, band: nil)
+      def bar(pct, emoji, lo: 33, hi: 66, color: nil, band: nil,
+        jetbrains: JETBRAINS)
         filled = bar_filled(pct)
         col = color || color_for_pct(clamp(pct), lo, hi)
-        pad = JETBRAINS ? ' ' : ''
+        pad = jetbrains ? ' ' : ''
         bars = bar_segments(filled)
         emoji_with_band(emoji, col, pad, bars, band)
       end
@@ -56,17 +57,17 @@ module Dude
         "#{'█' * filled}#{'░' * (9 - filled)}"
       end
 
-      def emoji_str(emoji, color, sup)
-        pad = JETBRAINS ? ' ' : ''
+      def emoji_str(emoji, color, sup, jetbrains: JETBRAINS)
+        pad = jetbrains ? ' ' : ''
         "#{color}#{emoji}#{pad}#{sup}#{COLORS[:reset]}"
       end
 
-      def emoji_group(emoji, count, active, color)
+      def emoji_group(emoji, count, active, color, jetbrains: JETBRAINS)
         sup = format_superscript(count)
-        pad = JETBRAINS ? ' ' : ''
+        pad = jetbrains ? ' ' : ''
         fg = color == COLORS[:yellow] ? "\033[30m" : WHITE
         active ? "#{BG_MAP[color]}#{fg}#{emoji}#{pad}#{sup}#{COLORS[:reset]}" :
-               emoji_str(emoji, color, sup)
+               emoji_str(emoji, color, sup, jetbrains: jetbrains)
       end
 
       def format_superscript(count)
