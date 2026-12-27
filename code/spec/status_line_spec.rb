@@ -53,6 +53,8 @@ describe Dude::StatusLine::Runner do
   end
 
   describe 'Error handling' do
+    before { stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' } }
+
     context 'with invalid JSON input' do
       let(:input) { 'bad' }
 
