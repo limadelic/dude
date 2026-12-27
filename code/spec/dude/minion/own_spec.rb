@@ -81,13 +81,10 @@ describe Dude::Minion::Own do
     it('has no own') { expect(local?('Edit', '/dune/x')).to be false }
   end
 
-  context 'when the typed path is a link to another file' do
-    before do
-      mock(disk).realdirpath(own) { own }.ordered
-      mock(disk).realdirpath(own) { '/reef/x' }.ordered
-    end
+  context 'when the typed path resolves to a file with another name' do
+    before { stub(disk).realdirpath('/dune/x') { '/reef/x' } }
 
-    it('is not its own') { expect(local?('Edit', own)).to be false }
+    it('is not its own') { expect(local?('Edit', '/dune/x')).to be false }
   end
 
   context 'with the default disk and resolver' do
