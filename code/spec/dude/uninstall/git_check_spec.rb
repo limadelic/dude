@@ -12,6 +12,23 @@ describe Dude::Uninstall::GitCheck do
   let(:ok) { Object.new.tap { stub(_1).success? { true } } }
   let(:failed) { Object.new.tap { stub(_1).success? { false } } }
 
+  def stand(entry, folder: false, file: false)
+    stub(files).exist?(entry) { folder || file }
+    stub(files).directory?(entry) { folder }
+    stub(files).file?(entry) { file }
+  end
+
+  def ascent(dir)
+    dir == File.dirname(dir) ? [dir] : [dir, *ascent(File.dirname(dir))]
+  end
+
+  def stand_up(from, repo = nil, **kind)
+    ascent(from).each do |dir|
+      entry = File.join(dir, '.git')
+      stand(entry, **(entry == repo ? kind : {}))
+    end
+  end
+
   context 'with git that tracks the file' do
     before { mock(Open3).capture3(*args) { ["a.json\n", '', ok] } }
 
@@ -26,9 +43,7 @@ describe Dude::Uninstall::GitCheck do
 
   context 'with no git repo above the file' do
     before do
-      %w[/h/w/a.json/.git /h/w/.git /h/.git /.git].each do
-        stub(files).exist?(_1) { false }
-      end
+      stand_up('/h/w/a.json')
       mock(Open3).capture3(*args) { ['', 'fatal: not a repo', failed] }
     end
 
@@ -37,8 +52,7 @@ describe Dude::Uninstall::GitCheck do
 
   context 'with a .git folder above the file' do
     before do
-      stub(files).exist?('/h/w/a.json/.git') { false }
-      stub(files).exist?('/h/w/.git') { true }
+      stand_up('/h/w/a.json', '/h/w/.git', folder: true)
       mock(Open3).capture3(*args) { ['', 'fatal', failed] }
     end
 
@@ -47,11 +61,7 @@ describe Dude::Uninstall::GitCheck do
 
   context 'with a .git file above the file, as a worktree has' do
     before do
-      %w[/h/w/a.json/.git /h/w/.git].each do
-        stub(files).directory?(_1) { false }
-      end
-      stub(files).exist?('/h/w/a.json/.git') { false }
-      stub(files).exist?('/h/w/.git') { true }
+      stand_up('/h/w/a.json', '/h/w/.git', file: true)
       mock(Open3).capture3(*args) { ['', 'fatal', failed] }
     end
 
@@ -63,9 +73,7 @@ describe Dude::Uninstall::GitCheck do
     let(:gone_args) { ['git', '-C', '/h/w/gone', 'ls-files', '--', 'x.json'] }
 
     before do
-      stub(files).exist?('/h/w/gone/x.json/.git') { false }
-      stub(files).exist?('/h/w/gone/.git') { false }
-      stub(files).exist?('/h/w/.git') { true }
+      stand_up('/h/w/gone/x.json', '/h/w/.git', folder: true)
       mock(Open3).capture3(*gone_args) { ['', 'cannot cd', failed] }
     end
 
@@ -75,10 +83,10 @@ describe Dude::Uninstall::GitCheck do
   context 'with a relative path' do
     let(:path) { 'a.json' }
     let(:args) { ['git', '-C', '.', 'ls-files', '--', 'a.json'] }
+    let(:here) { File.expand_path('.') }
 
     before do
-      stub(files).exist?("#{File.expand_path(path)}/.git") { false }
-      stub(files).exist?("#{File.expand_path('.')}/.git") { true }
+      stand_up(File.expand_path(path), "#{here}/.git", folder: true)
       mock(Open3).capture3(*args) { ['', 'fatal', failed] }
     end
 
