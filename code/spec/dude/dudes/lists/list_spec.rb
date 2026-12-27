@@ -184,9 +184,7 @@ describe Dude::Dudes::Lists::List do
         "🦚 plum\n  \e[9motter\e[0m\n❔ no dom\n  \e[9mfinch\e[0m"
       end
 
-      it('prints the known dom, then the unknown dom under no dom') do
-        expect(sut.call).to eq(shown)
-      end
+      it('prints known dom, then no dom') { expect(sut.call).to eq(shown) }
     end
 
     context 'when a removed dude is live and has no roster row' do
@@ -958,10 +956,9 @@ describe Dude::Dudes::Lists::List do
       ]
     end
     let(:solo_names) { sut.blocks('solo').flat_map(&:last).map(&:first) }
+    let(:solo) { ['beta.solo', 'x.solo'] }
 
-    it('keeps the child dom in roster order when its parent has no kept row') do
-      expect(solo_names).to eq(['beta.solo', 'x.solo'])
-    end
+    it('keeps the child dom in roster order') { expect(solo_names).to eq(solo) }
   end
 
   describe 'with a roster dude that has no dom' do
@@ -1148,11 +1145,9 @@ describe Dude::Dudes::Lists::List do
       end
 
       it('strikes the removed dude') { expect(sut.call).to eq(struck_text) }
-      it('strikes the removed fork') { expect(forks).to eq(fork_text) }
-
       let(:forks) { sut.call(forks: true) }
 
-      it('prints the fork once') { expect(forks.scan(kit).size).to eq(1) }
+      it('strikes the removed fork') { expect(forks).to eq(fork_text) }
 
       context 'when the removed fork has no dom of its own' do
         let(:removed_rows) do
