@@ -42,11 +42,9 @@ describe Dude::Launch::Program do
   describe '#run' do
     let(:file) { '/a b/xvcd' }
     let(:status) { Object.new }
-    let(:hush) { Object.new }
-    let(:run) { sut.run(file, hush:) }
+    let(:run) { sut.run(file) }
 
     before do
-      stub(hush).run { |&work| work.call }
       mock(process).spawn([file, file]) { 7 }
       stub(status).signaled? { false }
       stub(status).exitstatus { 3 }
@@ -58,7 +56,7 @@ describe Dude::Launch::Program do
       it('gives its status') { expect(run).to eq 3 }
     end
 
-    %w[INT TERM HUP].each do |sig|
+    %w[TERM HUP].each do |sig|
       context "when #{sig} comes while it waits" do
         before do
           mock(process).wait2(7) { raise SignalException, sig }.ordered
@@ -66,18 +64,28 @@ describe Dude::Launch::Program do
           mock(process).wait2(7) { [7, status] }.ordered
         end
 
-        it("passes #{sig} on, then gives its status") { expect(run).to eq 3 }
+        it("sends #{sig} on to the child with its pid") { run }
+        it('gives the status the child ends with') { expect(run).to eq 3 }
       end
     end
 
-    context 'when the child has ended already' do
+    context 'when INT comes while it waits' do
       before do
-        mock(process).wait2(7) { raise SignalException, 'TERM' }.ordered
-        mock(process).kill('TERM', 7) { raise Errno::ESRCH }.ordered
-        mock(process).wait2(7) { [7, status] }.ordered
+        mock(process).wait2(7) { raise Interrupt }
+        dont_allow(process).kill.with_any_args
       end
 
-      it('still gives its status') { expect(run).to eq 3 }
+      it('lets Interrupt go up') { expect { run }.to raise_error(Interrupt) }
+    end
+
+    context 'when a second signal comes while it winds down' do
+      before do
+        mock(process).wait2(7) { raise SignalException, 'TERM' }.ordered
+        mock(process).kill('TERM', 7).ordered
+        mock(process).wait2(7) { raise SignalException, 'HUP' }.ordered
+      end
+
+      it('lets it go up') { expect { run }.to raise_error(SignalException) }
     end
   end
 end
