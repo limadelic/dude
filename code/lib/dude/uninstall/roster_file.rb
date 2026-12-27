@@ -95,7 +95,7 @@ module Dude
 
         data = JSON.parse(@files.read(@path))
         data if valid?(data)
-      rescue JSON::ParserError, SystemCallError
+      rescue SystemCallError
         nil
       end
 

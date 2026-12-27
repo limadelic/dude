@@ -34,21 +34,6 @@ describe Dude::Uninstall::RosterFile do
     it('has nothing to stop') { expect(sut.stop(['a'], [])).to eq [] }
   end
 
-  context 'with a roster that is not valid JSON' do
-    let(:text) { '{ nope' }
-
-    it('has no rows') { expect(sut.rows).to be_nil }
-
-    context 'on stop' do
-      before do
-        dont_allow(Dude::Uninstall::Mover).move
-        dont_allow(Dude::Settings::SettingsFile).new
-      end
-
-      it('only names it') { expect(sut.stop(['a'], [])).to eq [name] }
-    end
-  end
-
   context 'with a roster that is a folder' do
     let(:text) { raise Errno::EISDIR }
 
