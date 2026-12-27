@@ -15,45 +15,38 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
     }
   end
   let(:lock) { { month_spend_at_day_start: 500, days_left: 16 } }
-  let(:written) { [] }
-  let(:saved) { JSON.parse(written.last) }
 
   before do
     stub(File).exist?(path) { !file.nil? }
     stub(File).read(path) { text }
-    stub(File).write(tmp, is_a(String)) { |_, data| written << data }
-    stub(File).rename(tmp, path)
   end
 
   describe '#read' do
-    it 'returns empty hash when no file' do
-      expect(sut.read).to eq({})
-    end
+    subject(:read) { sut.read }
+
+    it('returns empty hash when no file') { expect(read).to eq({}) }
 
     context 'with checkpoint data' do
       let(:file) do
         { 'spent' => 42, 'date' => '2026-06-03', 'color' => 'green' }
       end
+      let(:wanted) { { spent: 42, date: '2026-06-03' } }
 
-      it 'returns spent and date only' do
-        expect(sut.read).to eq({ spent: 42, date: '2026-06-03' })
-      end
+      it('returns spent and date only') { expect(read).to eq(wanted) }
     end
 
     context 'with only spent' do
       let(:file) { { 'spent' => 7 } }
+      let(:wanted) { { spent: 7 } }
 
-      it 'returns only the key in the file' do
-        expect(sut.read).to eq({ spent: 7 })
-      end
+      it('returns only spent') { expect(read).to eq(wanted) }
     end
 
     context 'with only a date' do
       let(:file) { { 'date' => '2026-06-03' } }
+      let(:wanted) { { date: '2026-06-03' } }
 
-      it 'returns only the key in the file' do
-        expect(sut.read).to eq({ date: '2026-06-03' })
-      end
+      it('returns only the date') { expect(read).to eq(wanted) }
     end
 
     context 'with lock values in the file' do
@@ -65,30 +58,39 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
         }
       end
 
-      it 'reads the checkpoint and the lock values' do
-        expect(sut.read).to eq(wanted)
-      end
+      it('reads all four values') { expect(read).to eq(wanted) }
     end
   end
 
   describe '#write' do
-    context 'with no file' do
-      before { sut.write(spent: 10, date: '2026-06-03') }
+    subject(:write_now) { sut.write(spent: 10, date: '2026-06-03') }
 
-      it 'writes the checkpoint' do
-        expect(saved).to eq({ 'spent' => 10, 'date' => '2026-06-03' })
+    def saves(data)
+      mock(File).write(tmp, JSON.generate(data))
+      mock(File).rename(tmp, path)
+    end
+
+    context 'with no file' do
+      let(:wanted) { { 'spent' => 10, 'date' => '2026-06-03' } }
+
+      before do
+        dont_allow(File).read.with_any_args
+        saves(wanted)
       end
+
+      it('writes the checkpoint') { write_now }
     end
 
     context 'with no file, in order' do
-      let(:save) { sut.write(spent: 10, date: '2026-06-03') }
+      let(:wanted) { { 'spent' => 10, 'date' => '2026-06-03' } }
 
       before do
-        mock(File).write(tmp, is_a(String)).ordered
+        dont_allow(File).read.with_any_args
+        mock(File).write(tmp, JSON.generate(wanted)).ordered
         mock(File).rename(tmp, path).ordered
       end
 
-      it('writes to tmp, then renames') { save }
+      it('writes to tmp, then renames') { write_now }
     end
 
     context 'with a file' do
@@ -100,21 +102,22 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
         }
       end
 
-      before { sut.write(spent: 15, date: '2026-06-04') }
+      subject(:write_now) { sut.write(spent: 15, date: '2026-06-04') }
 
-      it 'keeps other keys and writes the checkpoint' do
-        expect(saved).to eq(wanted)
-      end
+      before { saves(wanted) }
+
+      it('keeps other keys and writes the checkpoint') { write_now }
     end
 
     context 'with an old checkpoint' do
       let(:file) { { 'spent' => 5, 'date' => '2026-06-02' } }
+      let(:wanted) { { 'spent' => 20, 'date' => '2026-06-03' } }
 
-      before { sut.write(spent: 20, date: '2026-06-03') }
+      subject(:write_now) { sut.write(spent: 20, date: '2026-06-03') }
 
-      it 'overwrites the checkpoint' do
-        expect(saved).to eq({ 'spent' => 20, 'date' => '2026-06-03' })
-      end
+      before { saves(wanted) }
+
+      it('overwrites the checkpoint') { write_now }
     end
 
     context 'with old lock values in the file' do
@@ -126,16 +129,16 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
         }
       end
 
-      before do
+      subject(:write_now) do
         sut.write(
           spent: 150, date: '2026-06-16',
           month_spend_at_day_start: 480, days_left: 15
         )
       end
 
-      it 'takes fresh lock values on new day' do
-        expect(saved).to eq(wanted)
-      end
+      before { saves(wanted) }
+
+      it('takes fresh lock values on new day') { write_now }
     end
 
     context 'with new lock values' do
@@ -146,32 +149,42 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
         }
       end
 
-      before { sut.write(spent: 75, date: '2026-06-15', **lock) }
+      subject(:write_now) { sut.write(spent: 75, date: '2026-06-15', **lock) }
 
-      it 'writes the checkpoint with lock values' do
-        expect(saved).to eq(wanted)
+      before do
+        dont_allow(File).read.with_any_args
+        saves(wanted)
       end
+
+      it('writes the checkpoint with lock values') { write_now }
     end
 
     context 'without lock values' do
-      before { sut.write(spent: 90, date: '2026-06-15') }
+      let(:wanted) { { 'spent' => 90, 'date' => '2026-06-15' } }
 
-      it 'omits lock values' do
-        expect(saved).to eq({ 'spent' => 90, 'date' => '2026-06-15' })
+      subject(:write_now) { sut.write(spent: 90, date: '2026-06-15') }
+
+      before do
+        dont_allow(File).read.with_any_args
+        saves(wanted)
       end
+
+      it('omits lock values') { write_now }
     end
 
     context 'with no path given' do
       let(:sut) { described_class.new }
+      let(:wanted) { { 'spent' => 5, 'date' => '2026-06-03' } }
+
+      subject(:write_now) { sut.write(spent: 5, date: '2026-06-03') }
 
       before do
         stub(Dir).home { '/home/dude' }
-        sut.write(spent: 5, date: '2026-06-03')
+        dont_allow(File).read.with_any_args
+        saves(wanted)
       end
 
-      it 'writes the default status file' do
-        expect(saved).to eq({ 'spent' => 5, 'date' => '2026-06-03' })
-      end
+      it('writes the default status file') { write_now }
     end
   end
 end
