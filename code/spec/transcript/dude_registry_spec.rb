@@ -66,6 +66,10 @@ describe Dude::Transcript::DudeRegistry do
     it('is empty before load') { expect(sut.all_doms).to eq({}) }
   end
 
+  describe '#removed_rows' do
+    it('is empty before load') { expect(sut.removed_rows).to eq({}) }
+  end
+
   describe 'default source' do
     let(:fresh) { described_class.new.tap(&:load) }
 
@@ -88,8 +92,10 @@ describe Dude::Transcript::DudeRegistry do
   end
 
   describe 'roster path' do
-    let(:old_roster) { File.expand_path(described_class::OLD_ROSTER) }
-    let(:new_roster) { File.expand_path(described_class::ROSTER) }
+    let(:old_roster) do
+      File.expand_path('~/dude/silos/silo/.claude/skills/silo/silos.json')
+    end
+    let(:new_roster) { File.expand_path('~/.claude/dude/roster.json') }
     let(:chosen) { described_class.path }
 
     before { described_class.path = nil }
@@ -128,7 +134,10 @@ describe Dude::Transcript::DudeRegistry do
     let(:data) do
       {
         'silos' => {
-          'otter' => { 'id' => 'uuid-o', 'dom' => 'plum', 'removed' => true },
+          'otter' => {
+            'id' => 'uuid-o', 'dom' => 'plum', 'removed' => true,
+            'emoji' => '🦦'
+          },
           'heron' => { 'id' => 'uuid-h', 'dom' => 'plum' }
         },
         'doms' => {
@@ -141,7 +150,13 @@ describe Dude::Transcript::DudeRegistry do
     let(:otter) { data['silos']['otter'] }
     let(:shown) { reg.plain_roster.keys }
 
+    let(:marked) { { 'otter' => otter } }
+
     it('drops the marked dude') { expect(reg.roster.keys).to eq(['heron']) }
+    it('gives the removed rows') { expect(reg.removed_rows).to eq(marked) }
+    it('gives the dom') { expect(reg.parentage.dom('heron')).to eq('plum') }
+    it('gives no id for removed') { expect(reg.dude_id('otter')).to be_nil }
+    it('gives no emoji for removed') { expect(reg.emoji('otter')).to be_nil }
     it('leaves the marked dom out') { expect(reg.doms.keys).to eq(['plum']) }
     it('gives the marked names') { expect(reg.removed).to eq(['otter']) }
     it('knows the row') { expect(reg.known_rows['otter']).to eq(otter) }
