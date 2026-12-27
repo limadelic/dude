@@ -24,9 +24,10 @@ module Dude
 
       def self.parent_path(name) = path_of(name, known: true)
 
-      def initialize(input, claude)
+      def initialize(input, claude, files: File)
         @input = input
         @claude = claude
+        @files = files
       end
 
       def path
@@ -49,7 +50,7 @@ module Dude
       def base = name.sub(FORK, '')
 
       def home
-        File.realpath(@input['cwd'].to_s)
+        @files.realpath(@input['cwd'].to_s)
       rescue SystemCallError
         nil
       end
@@ -69,7 +70,7 @@ module Dude
         return if listed? || !home
         return owner unless base.include?('.')
 
-        idol_home if File.directory?(idol_home)
+        idol_home if @files.directory?(idol_home)
       end
 
       def dude_dir
@@ -89,7 +90,7 @@ module Dude
         return home if base == File.basename(home)
 
         dir = owner_dir || (home if indexed_key)
-        File.realpath(dir) if dir
+        @files.realpath(dir) if dir
       end
 
       private
@@ -101,18 +102,18 @@ module Dude
       def owner_dir
         [
           File.join(File.dirname(home), base),
-          Homes.existing(home, base)
-        ].find { |path| File.exist?(File.join(path, ROOT)) }
+          Homes.existing(home, base, files: @files)
+        ].find { |path| @files.exist?(File.join(path, ROOT)) }
       end
 
       def idol_home
-        Homes.existing(home, self.class.dude(name))
+        Homes.existing(home, self.class.dude(name), files: @files)
       end
 
       def dude_homes
         [
-          Homes.existing(home, base), idol_home,
-          Homes.existing(Dir.home, self.class.dude(name))
+          Homes.existing(home, base, files: @files), idol_home,
+          Homes.existing(Dir.home, self.class.dude(name), files: @files)
         ]
       end
 
@@ -134,12 +135,12 @@ module Dude
       end
 
       def dude?(dir)
-        File.directory?(dir) || File.exist?(File.join(dir, ROOT))
+        @files.directory?(dir) || @files.exist?(File.join(dir, ROOT))
       end
 
       def table(root)
         file = File.join(root, ROOT)
-        Index.new(File.exist?(file) ? Text.read(file) : '')
+        Index.new(@files.exist?(file) ? Text.read(file) : '')
       end
 
       def location
