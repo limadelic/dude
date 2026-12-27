@@ -38,7 +38,7 @@ module Dude
       end
 
       def all_names(every: false)
-        refuse_hidden
+        check_hidden
         (listed(every) | (@selector.dudes & parked_names)) - hidden
       end
 
@@ -50,7 +50,7 @@ module Dude
 
       def hidden = Dudes::Lists::Known.new(@registry).hidden
 
-      def refuse_hidden
+      def check_hidden
         gone = @selector.dudes & hidden
         raise Refusal, "no dude named #{gone.first}" if gone.any?
       end
