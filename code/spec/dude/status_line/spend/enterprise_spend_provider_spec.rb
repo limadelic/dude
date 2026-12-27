@@ -14,4 +14,18 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
     it('is the month spend minus the day start') { expect(spent).to eq 10.0 }
   end
+
+  describe '#get' do
+    let(:cache) { Object.new }
+    let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
+    let(:sut) { described_class.new(env:, cache:, checkpoint:) }
+
+    before do
+      stub(checkpoint).read { {} }
+      dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch
+      mock(cache).saved { { spend: 40.0, limit: 200.0 } }
+    end
+
+    it('reads the saved spend with no token') { expect(sut.get).not_to be_nil }
+  end
 end
