@@ -29,6 +29,6 @@ jobs:
           bundler-cache: true
           working-directory: code
 
-      - run: bundle exec rubocop --fail-level R --display-only-fail-level-offenses
+      - run: bundle exec rubocop --fail-level R
 
       - run: bundle exec rake names

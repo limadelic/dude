@@ -28,10 +28,9 @@ task :features do
   sh 'bundle exec cucumber --tags "not @wip and not @live"'
 end
 
-desc 'Run rubocop with auto-correct on lib'
+desc 'Run rubocop on the whole code folder, the line of CI'
 task :cop do
-  sh 'bundle exec rubocop -a lib/'
-  sh 'bundle exec rubocop --only Eli/FilesPerFolder Rakefile'
+  sh 'bundle exec rubocop --fail-level R'
 end
 
 desc 'Verify installed binary works'
