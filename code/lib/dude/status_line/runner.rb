@@ -14,15 +14,16 @@ module Dude
 
       def initialize(json_input, activity: nil,
         window: ENV[Brain::Tokens::Percentage::WINDOW], log: nil, models: nil,
-        bars: BarSnapshot)
+        bars: BarSnapshot, bar: Display::Bar::State.new,
+        sections: SectionBuilder)
         @json = json_input
-        @session = (JSON.parse(json_input) rescue default_session)
+        @session = (JSON.parse(json_input) rescue no_session)
         @activity, @window, @log, @models = activity, window, log, models
-        @bars = bars
+        @bars, @bar, @sections = bars, bar, sections
       end
 
       def run
-        line = draw(Display::Bar::State.new.enabled, tick: true)
+        line = draw(@bar.enabled, tick: true)
         @bars.save(
           @session, @json, @window, context.state, models: requests.state
         )
@@ -32,8 +33,8 @@ module Dude
       end
 
       def draw(names, tick: false)
-        SectionBuilder.new(
-          @session, @activity, context_percentage, base(tick),
+        @sections.new(
+          @session, @activity, context_pct, base(tick),
           counts(names, tick)
         ).build(names).compact.join(' ')
       end
@@ -70,7 +71,7 @@ module Dude
         saved.is_a?(Hash) ? saved[key] : nil
       end
 
-      def default_session
+      def no_session
         warn "Error parsing JSON: #{$!.message}"
         {}
       end
@@ -84,8 +85,8 @@ module Dude
         @percentage ||= Brain::Tokens::Percentage.new(@session, @window)
       end
 
-      def context_percentage
-        @context_percentage ||= percentage.value
+      def context_pct
+        @context_pct ||= percentage.value
       end
     end
   end
