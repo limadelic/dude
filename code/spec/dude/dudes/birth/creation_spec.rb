@@ -4,6 +4,12 @@ require_relative '../../../../lib/dude/dudes/birth/creation'
 describe Dude::Dudes::Birth::Creation do
   include RR::DSL
 
+  around do |example|
+    example.run
+  rescue SystemExit
+    raise 'the call exited'
+  end
+
   let(:sut) { described_class.new(name, dom, registry, color, kit) }
   let(:name) { 'robin' }
   let(:color) { nil }
@@ -16,6 +22,7 @@ describe Dude::Dudes::Birth::Creation do
   let(:removed) { [] }
   let(:kit) { Object.new }
   let(:choice) { Object.new }
+  let(:asked) { [] }
   let(:twin) { nil }
   let(:taken) { false }
   let(:written) { true }
@@ -32,7 +39,7 @@ describe Dude::Dudes::Birth::Creation do
 
   before do
     stub(registry).removed { removed }
-    stub(kit).choice(dom, folder) { choice }
+    stub(kit).choice(dom, folder) { asked << choice; choice }
     stub(choice).twin('robin') { twin }
     stub(choice).taken?('robin') { taken }
     stub(home).path { path }
@@ -275,6 +282,31 @@ describe Dude::Dudes::Birth::Creation do
         expect { sut.call }.to fails('Robin is there already')
       end
     end
+
+    context 'when a twin of the name is free' do
+      let(:twin) { 'Robin' }
+
+      before do
+        stub(choice).taken?('Robin') { false }
+        mock(kit).aside('Robin')
+        starts
+        places
+      end
+
+      it('sets the twin aside first') { expect { sut.call }.to made }
+    end
+
+    context 'when a removed dude comes before him' do
+      let(:removed) { ['eve', 'robin'] }
+
+      before do
+        mock(kit).aside('robin')
+        starts
+        places
+      end
+
+      it('sets him aside first') { expect { sut.call }.to made }
+    end
   end
 
   describe '#name' do
@@ -305,6 +337,32 @@ describe Dude::Dudes::Birth::Creation do
     let(:taken) { Object.new }
 
     it('hands on the answer') { expect(sut.taken?).to be(taken) }
+
+    def asks = 2.times { sut.taken? }
+
+    it('asks once') { expect { asks }.to change { asked.size }.by(1) }
+  end
+
+  describe 'the default kit' do
+    let(:got) { [] }
+    let(:bare) { described_class.new(name, dom, registry, color) }
+
+    before do
+      stub(Dude::Dudes::Birth::Kit).new do |reg|
+        got << reg
+        kit
+      end
+    end
+
+    it('takes registry') { expect { bare }.to change { got }.to([registry]) }
+  end
+
+  describe '#place' do
+    let(:dom) { nil }
+
+    before { dont_allow(kit).place }
+
+    it('places nothing with no dom') { expect(sut.send(:place)).to be_nil }
   end
 
   describe '#blocked' do
