@@ -50,6 +50,13 @@ describe Dude::StatusLine::Models do
       it('shows it in full') { expect(sut.to_s).to eq(green('🐸¹⁰')) }
     end
 
+    context 'with an unknown model id' do
+      let(:model) { 'claude-mystery-1' }
+      let(:counts) { { 'haiku' => 100 } }
+
+      it('shows it unmarked') { expect(sut.to_s).to eq(green('🐸¹⁰')) }
+    end
+
     context 'with only the current model' do
       let(:counts) { { 'opus' => 42 } }
 
