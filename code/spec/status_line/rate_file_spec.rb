@@ -18,6 +18,6 @@ describe Dude::StatusLine::RateFile do
   end
 
   describe 'the path' do
-    it('sits beside the lib') { expect(path).to eq(default_path) }
+    it('points at price_rates.json') { expect(path).to eq(default_path) }
   end
 end
