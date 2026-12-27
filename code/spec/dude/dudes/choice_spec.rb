@@ -28,7 +28,11 @@ describe Dude::Dudes::Choice do
   describe '#free' do
     let(:roster) { { 'dude' => {}, 'dude1' => {} } }
 
-    before { stub(homes).new(folder, 'fig', 'dude2') { home } }
+    before do
+      stub(homes).new(folder, 'fig', 'dude') { home }
+      stub(homes).new(folder, 'fig', 'dude1') { home }
+      stub(homes).new(folder, 'fig', 'dude2') { home }
+    end
 
     it('is the first free number') { expect(sut.free).to eq('dude2') }
 
@@ -36,12 +40,40 @@ describe Dude::Dudes::Choice do
       let(:roster) { {} }
       let(:rows) { [{ 'name' => 'dude', 'sessionId' => 'x9' }] }
 
+      it('is the next number') { expect(sut.free).to eq('dude1') }
+    end
+
+    context 'when the default name in other letters is on' do
+      let(:roster) { { 'Dude' => {} } }
+
+      it('skips the name in other letters') { expect(sut.free).to eq('dude1') }
+    end
+
+    context 'when the default name in other letters is removed and not held' do
+      let(:roster) { {} }
+      let(:removed) { ['Dude'] }
+
+      before do
+        stub(homes).new(folder, 'fig', 'dude') { home }
+        stub(homes).new(folder, 'fig', 'Dude') { home }
+        mock(Dude::Dudes::Aside).taken?('Dude', registry, rows, home) { false }
+      end
+
+      it('takes the default name') { expect(sut.free).to eq('dude') }
+    end
+
+    context 'when the default name in other letters is removed and held' do
+      let(:roster) { {} }
+      let(:removed) { ['Dude'] }
+
       before do
         stub(homes).new(folder, 'fig', 'dude') { home }
         stub(homes).new(folder, 'fig', 'dude1') { home }
+        stub(homes).new(folder, 'fig', 'Dude') { home }
+        mock(Dude::Dudes::Aside).taken?('Dude', registry, rows, home) { true }
       end
 
-      it('is the next number') { expect(sut.free).to eq('dude1') }
+      it('skips the removed name it holds') { expect(sut.free).to eq('dude1') }
     end
   end
 

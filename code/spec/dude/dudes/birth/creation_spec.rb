@@ -125,13 +125,29 @@ describe Dude::Dudes::Birth::Creation do
     context 'when the call gets no name' do
       let(:name) { nil }
 
-      before do
-        stub(choice).free { 'robin' }
-        starts
-        places
+      before { stub(choice).free { 'robin' } }
+
+      context 'when the free name has no twin' do
+        before do
+          starts
+          places
+        end
+
+        it('makes the free name') { expect { sut.call }.to made }
       end
 
-      it('makes the free name') { expect { sut.call }.to made }
+      context 'when the free name has a twin' do
+        let(:twin) { 'Robin' }
+
+        before do
+          stub(choice).taken?('Robin') { false }
+          mock(kit).aside('Robin').ordered
+          starts
+          places
+        end
+
+        it('sets its twin aside') { expect { sut.call }.to made }
+      end
     end
 
     context 'when there is no color' do
@@ -310,7 +326,7 @@ describe Dude::Dudes::Birth::Creation do
 
       before do
         stub(choice).taken?('Robin') { false }
-        mock(kit).aside('Robin')
+        mock(kit).aside('Robin').ordered
         starts
         places
       end
