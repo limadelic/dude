@@ -118,6 +118,13 @@ describe Dude::StatusLine::RateLimit do
         it('is green') { expect(output).to include("\e[32m") }
       end
 
+      context 'past the reset (elapsed clamped to 100: YELLOW)' do
+        let(:used_pct) { 150 }
+        let(:elapsed_pct) { 200 }
+
+        it('is yellow') { expect(output).to eq("\e[38;5;226m🌞 █████████\e[0m") }
+      end
+
       context 'in the first 1% of the window (share clamped to 0: GREEN)' do
         let(:used_pct) { 5 }
         let(:elapsed_pct) { 0.5 }
