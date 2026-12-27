@@ -50,7 +50,7 @@ describe Dude::Dudes::Lists::SessionColors do
   let(:session) { 'sid-1' }
   let(:shown) { sut.paint(name, session) }
 
-  homes.each do |shade, code|
+  colors.each do |shade, code|
     it("keeps #{shade} readable") { expect(code).to be_readable(limits[shade]) }
   end
 
