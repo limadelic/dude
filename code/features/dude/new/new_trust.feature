@@ -10,6 +10,17 @@ Feature: New asks for trust and leaves nothing when it fails
       cat: ~/.claude/dude/roster.json: No such file or directory
       """
 
+  @claude:disclaimer
+  Scenario: A claude that wants the disclaimer fails with the hint
+    * > dude new walter
+      """
+      failed: run `dude yolo` first
+      """
+    * > cat ~/.claude/dude/roster.json
+      """
+      cat: ~/.claude/dude/roster.json: No such file or directory
+      """
+
   @claude:trusts_fig
   Scenario: A folder that the claude trusts makes the dude
     * > dude new robin

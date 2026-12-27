@@ -9,7 +9,8 @@ module ClaudeModes
     'echo' => :echo_claude,
     'stuck' => :stuck_claude,
     'unsent' => :no_send,
-    'held' => :held_claude
+    'held' => :held_claude,
+    'disclaimer' => :no_disclaim
   }.freeze
 
   def claude_as(mode)
@@ -35,6 +36,20 @@ module ClaudeModes
   end
 
   def held_claude = nil
+
+  def no_disclaim
+    write_bin('claude', refuse_stub, 0o755)
+  end
+
+  def refuse_stub
+    <<~SH
+      #!/bin/sh
+      case "$*" in
+        *--bg*) echo '--bg with bypassPermissions requires accepting the disclaimer first. Run `claude --dangerously-skip-permissions` once interactively.'; exit 1 ;;
+        *) echo '[]' ;;
+      esac
+    SH
+  end
 
   def stuck_claude
     write_bin('bg.sh', silent_stub, 0o755)

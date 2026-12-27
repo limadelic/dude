@@ -50,6 +50,19 @@ describe Dude::Dudes::Claude::Start do
     end
   end
 
+  context 'when claude asks for the disclaimer' do
+    let(:disclaimer) do
+      '--bg with bypassPermissions requires accepting the disclaimer first. ' \
+        'Run `claude --dangerously-skip-permissions` once interactively.'
+    end
+    let(:yolo) { 'run `dude yolo` first' }
+    let(:failure) { failed.new(disclaimer, all: "#{disclaimer}\n") }
+
+    it 'raises the yolo hint without asking' do
+      expect { result }.to raise_error(failed, yolo)
+    end
+  end
+
   context 'when claude fails for another reason on a terminal' do
     let(:failure) { failed.new('no room') }
 
