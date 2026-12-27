@@ -36,13 +36,13 @@ module Dude
       def switched
         group, word, rest = switch_group
         return @at.head unless group
-        return %w[usage] if group.any? { |part| @at.name_of(part).nil? }
+        return usage if group.any? { |part| @at.name_of(part).nil? }
 
         named(group, word, @at.mv_rest(word, rest))
       end
 
       def named(group, word, rest)
-        return %w[usage] if rest.include?(nil)
+        return usage if rest.include?(nil)
 
         on_off = OnOffDude.new(@registry, @switches, @at)
         return @args if command? || on_off.taken?(group, word, rest)
@@ -53,6 +53,8 @@ module Dude
 
       def words = @args.flat_map(&:split)
 
+      def usage = %w[usage]
+
       def named_args(group, word, rest)
         name = GroupName.new(
           word == REMOVED ? Dudes::Aside.names(@registry) : pool
@@ -60,7 +62,7 @@ module Dude
         return [Sentence::NAMED, *name.split(' '), word, *rest] if name
         return [*rest, word, *group] if front_dom?(word, rest)
 
-        group.size > 1 && @at.marked?(group) ? %w[usage] : @args
+        group.size > 1 && @at.marked?(group) ? usage : @args
       end
 
       def front_dom?(word, rest) =

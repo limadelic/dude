@@ -290,6 +290,7 @@ describe Dude::Grammar::SwitchName do
     before { stub(registry).known { roster.keys } }
 
     it('raises Missing') { expect { rewrite(args) }.to raise_error(missing) }
+    it('reads a bare name') { expect(rewrite(%w[kiwi])).to eq(%w[@ kiwi]) }
   end
 
   context 'when a command word is also a dude name' do
