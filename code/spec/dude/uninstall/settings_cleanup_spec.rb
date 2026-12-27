@@ -45,18 +45,22 @@ describe Dude::Uninstall::SettingsCleanup do
         'PreToolUse' => [
           {
             'hooks' => [
-              { 'type' => 'command', 'command' => '/x/dude minion' }
+              { 'type' => 'command', 'command' => '/opt/tools/dude minion' }
             ]
           }
         ],
         'PreCompact' => [
-          { 'hooks' => [{ 'type' => 'command', 'command' => '/x/dude recap' }] }
+          {
+            'hooks' => [
+              { 'type' => 'command', 'command' => '/opt/tools/dude recap' }
+            ]
+          }
         ],
         'SessionStart' => [
           {
             'matcher' => 'compact',
             'hooks' => [
-              { 'type' => 'command', 'command' => '/x/dude recap' }
+              { 'type' => 'command', 'command' => '/opt/tools/dude recap' }
             ]
           }
         ]
@@ -66,11 +70,11 @@ describe Dude::Uninstall::SettingsCleanup do
   let(:on_record) do
     {
       'hooks' => [
-        { 'event' => 'PreToolUse', 'command' => '/x/dude minion' },
-        { 'event' => 'PreCompact', 'command' => '/x/dude recap' },
+        { 'event' => 'PreToolUse', 'command' => '/opt/tools/dude minion' },
+        { 'event' => 'PreCompact', 'command' => '/opt/tools/dude recap' },
         {
           'event' => 'SessionStart', 'matcher' => 'compact',
-          'command' => '/x/dude recap'
+          'command' => '/opt/tools/dude recap'
         }
       ]
     }
