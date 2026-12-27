@@ -145,6 +145,17 @@ describe Dude::StatusLine::Models do
       it('trims the first two models') { expect(sut.to_s).to eq(bar) }
     end
 
+    context 'with four models of 80, 15, 3 and 2 counts' do
+      let(:counts) do
+        { 'haiku' => 80, 'opus' => 15, 'sonnet' => 3, 'fable' => 2 }
+      end
+      let(:bar) do
+        "#{green('🐸⁷')}#{current('🎭¹')}#{green('🎸¹')}#{green('🦄¹')}"
+      end
+
+      it('trims the two to one, not the top') { expect(sut.to_s).to eq(bar) }
+    end
+
     context 'with a model that has no emoji' do
       let(:counts) { { 'haiku' => 10, 'mystery' => 10 } }
 
