@@ -247,6 +247,14 @@ describe Dude::Transcript::RequestCounter do
     end
   end
 
+  context 'with a message that has a null model' do
+    let(:nulled) { %({"message":{"model":null,"id":"msg-0","usage":{}}}\n) }
+
+    before { holds(disk, path, 0, [nulled, first]) }
+
+    it('counts only the request') { expect(counts).to eq('opus' => 1) }
+  end
+
   context 'with a line without the model word' do
     let(:text) { '{"note":"x","id":"msg-0"}' }
 
