@@ -1,207 +1,64 @@
 require_relative '../../spec_helper'
 require 'dude/display/bar'
-require 'tmpdir'
 require_relative '../../examples/shared'
 require_relative '../../examples/fresh_usage_cache'
 
 describe Dude::Display::Bar do
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @dir = File.realpath(dir)
-      example.run
-    end
-  end
+  include RR::DSL
 
-  let(:command) { '/opt/tools/dude bar' }
-  let(:path) { File.join(@dir, 'settings.json') }
-  let(:bar_path) { File.join(@dir, 'dude', 'bar.json') }
-  let(:pieces) { Dude::Display::BarState.new(bar_path) }
-  let(:record_path) { File.join(@dir, 'dude', 'settings.json') }
-  let(:record) { Dude::Settings::SettingsRecord.new(record_path) }
-  let(:switch) do
-    file = Dude::Settings::SettingsFile.new(path)
-    Dude::Display::Bar::Switch.new(
-      pieces, command: command, file: file, record: record
+  let(:state) { Object.new }
+  let(:switch) { Object.new }
+  let(:pieces) { Object.new }
+  let(:show) { Object.new }
+  let(:sut) do
+    described_class.new(
+      state: state, switch: switch, pieces: pieces, show: show
     )
   end
-  let(:sut) { described_class.new(pieces: pieces, switch: switch) }
-  let(:ours) { { 'type' => 'command', 'command' => command, 'padding' => 0 } }
-
-  before { FileUtils.mkdir_p(File.dirname(bar_path)) }
-
-  def settings(data)
-    File.write(path, JSON.generate(data))
-  end
-
-  def read_settings
-    JSON.parse(File.read(path))
-  end
-
-  def read_bar
-    JSON.parse(File.read(bar_path))
-  end
-
+  let(:unknown) { raise_error(SystemExit, 'no piece named nope') }
   let(:usage) do
     "Usage: dude bar [on|off|PIECE|PIECE on|off|sort [PIECE...]]\n" \
       'pieces: brain pomo usage models account'
   end
 
-  it 'prints usage and exits 1 for a word that is not a switch or a piece' do
-    expect { sut.run(%w[models on off]) }
-      .to raise_error(SystemExit, usage)
+  before { stub(state).names { %w[context models] } }
+
+  it 'prints the usage for three words' do
+    expect { sut.run(%w[models on off]) }.to raise_error(SystemExit, usage)
   end
 
-  it 'prints the piece error and exits 1 for a word that is not a piece' do
-    expect { sut.run(%w[nope]) }
-      .to raise_error(SystemExit, 'no piece named nope')
+  it 'prints the usage for three words with a bad one' do
+    expect { sut.run(%w[nope on off]) }.to raise_error(SystemExit, usage)
   end
 
-  it 'prints the piece error for a word after a piece that is no piece' do
-    expect { sut.run(%w[brain nope]) }
-      .to raise_error(SystemExit, 'no piece named nope')
+  it 'names a bad word after a switch' do
+    expect { sut.run(%w[on nope]) }.to unknown
   end
 
-  context 'with no word' do
-    it 'changes no settings file' do
-      allow(Dude::Display::BarShow).to receive(:new)
-        .and_return(instance_double(Dude::Display::BarShow, run: nil))
-      sut.run([])
-      expect(File.exist?(path)).to be(false)
-    end
+  it('names a bad word') { expect { sut.run(%w[nope]) }.to unknown }
+
+  it 'names a bad word after a piece' do
+    expect { sut.run(%w[brain nope]) }.to unknown
   end
 
-  context 'with sort and no names' do
-    before { File.write(bar_path, '{}') }
-
-    it 'lists the bar and each piece in order, with the defaults' do
-      expect { sut.run(%w[sort]) }.to output(<<~OUT).to_stdout
-        bar off
-        brain on
-        pomo off
-        usage on
-        models on
-        account off
-      OUT
+  context 'with a word for each part' do
+    before do
+      stub(show).run([]) { :bar }
+      stub(show).run(%w[context]) { :brain }
+      stub(switch).on { :on }
+      stub(switch).off { :off }
+      stub(pieces).set('context', 'off') { :set }
+      stub(pieces).sort(%w[models context]) { :sorted }
+      stub(pieces).sort([]) { :listed }
     end
 
-    it 'says bar on with our status line' do
-      settings('statusLine' => ours)
-      expect { sut.run(%w[sort]) }.to output(/\Abar on\n/).to_stdout
-    end
-
-    it 'says bar off with another status line' do
-      settings('statusLine' => { 'type' => 'command', 'command' => 'x' })
-      expect { sut.run(%w[sort]) }.to output(/\Abar off\n/).to_stdout
-    end
-
-    it 'shows the pieces that are off' do
-      File.write(bar_path, JSON.generate('pieces' => { 'models' => false }))
-      expect { sut.run(%w[sort]) }.to output(/^models off$/).to_stdout
-    end
-
-    it 'exits 1 with a settings file that is not valid JSON' do
-      File.write(path, '{ "theme": ')
-      expect { sut.run(%w[sort]) }
-        .to raise_error(SystemExit, 'settings.json is not valid JSON')
-    end
-  end
-
-  describe 'PIECE on|off' do
-    it 'prints the piece off and writes it to bar.json' do
-      expect { sut.run(%w[models off]) }.to output("models is off\n").to_stdout
-      expect(read_bar).to eq('pieces' => { 'models' => false })
-    end
-
-    it 'prints the same line again and changes nothing' do
-      sut.run(%w[models off])
-      expect { sut.run(%w[models off]) }.to output("models is off\n").to_stdout
-      expect(read_bar).to eq('pieces' => { 'models' => false })
-    end
-
-    it 'takes the piece back to on and removes the file' do
-      sut.run(%w[models off])
-      expect { sut.run(%w[models on]) }.to output("models is on\n").to_stdout
-      expect(File.exist?(bar_path)).to be(false)
-    end
-
-    it 'exits 1 with no change for a name that is no piece' do
-      expect { sut.run(%w[nope off]) }
-        .to raise_error(SystemExit, 'no piece named nope')
-      expect(File.exist?(bar_path)).to be(false)
-    end
-
-    it 'exits 1 and changes nothing with a bar.json that is not valid JSON' do
-      File.write(bar_path, '{ "pieces":')
-      expect { sut.run(%w[models off]) }
-        .to raise_error(SystemExit, 'bar.json is not valid JSON')
-      expect(File.read(bar_path)).to eq('{ "pieces":')
-    end
-
-    it 'changes no bar.json on bar on' do
-      sut.run(%w[models off])
-      sut.run(['on'])
-      expect(read_bar).to eq('pieces' => { 'models' => false })
-    end
-
-    it 'changes no settings.json' do
-      settings('theme' => 'dark')
-      sut.run(%w[models off])
-      expect(read_settings).to eq('theme' => 'dark')
-    end
-  end
-
-  describe 'sort' do
-    it 'prints the list with the named pieces first' do
-      expect { sut.run(%w[sort models usage]) }.to output(<<~OUT).to_stdout
-        bar off
-        models on
-        usage on
-        brain on
-        pomo off
-        account off
-      OUT
-    end
-
-    it 'writes the order to bar.json' do
-      sut.run(%w[sort models usage])
-      expect(read_bar).to eq(
-        'order' => %w[models usage context pomo account]
-      )
-    end
-
-    it 'takes the order out with no names and removes the file' do
-      sut.run(%w[sort models])
-      sut.run(['sort'])
-      expect(File.exist?(bar_path)).to be(false)
-    end
-
-    it 'keeps the pieces that are on or off' do
-      sut.run(%w[models off])
-      sut.run(%w[sort usage])
-      expect(read_bar)
-        .to eq(
-          'pieces' => { 'models' => false },
-          'order' => %w[usage context pomo models account]
-        )
-    end
-
-    it 'exits 1 with no change for a name that is no piece' do
-      expect { sut.run(%w[sort nope]) }
-        .to raise_error(SystemExit, 'no piece named nope')
-      expect(File.exist?(bar_path)).to be(false)
-    end
-
-    it 'exits 1 and changes nothing with a bar.json that is not valid JSON' do
-      File.write(bar_path, '{ "pieces":')
-      expect { sut.run(%w[sort models]) }
-        .to raise_error(SystemExit, 'bar.json is not valid JSON')
-      expect(File.read(bar_path)).to eq('{ "pieces":')
-    end
-
-    it 'makes no file with no names and no file' do
-      sut.run(['sort'])
-      expect(File.exist?(bar_path)).to be(false)
-    end
+    it('shows the bar') { expect(sut.run([])).to eq :bar }
+    it('shows a piece') { expect(sut.run(%w[brain])).to eq :brain }
+    it('goes on') { expect(sut.run(%w[on])).to eq :on }
+    it('goes off') { expect(sut.run(%w[off])).to eq :off }
+    it('sets a piece') { expect(sut.run(%w[brain off])).to eq :set }
+    it('sorts') { expect(sut.run(%w[sort models brain])).to eq :sorted }
+    it('sorts no names') { expect(sut.run(%w[sort])).to eq :listed }
   end
 end
 
