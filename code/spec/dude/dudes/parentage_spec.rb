@@ -64,7 +64,7 @@ describe Dude::Dudes::Parentage do
   describe '#parent' do
     {
       'gives the parent of a roster fork' => ['oak ⑂ sprout', 'oak'],
-      'gives nothing for a live fork with no row' => ['oak ⑂ bloom', nil],
+      'gives no parent for a live fork with no row' => ['oak ⑂ bloom', nil],
       'gives nothing for a roster core' => ['oak', nil]
     }.each do |name, (dude, want)|
       it(name) { expect(sut.parent(dude)).to eq(want) }
@@ -84,7 +84,7 @@ describe Dude::Dudes::Parentage do
         ['oak ⑂ sprout', 'sprou', false],
       'leaves out a fork by its parent' => ['oak ⑂ sprout', 'oak', false],
       'leaves out a dude that is not a fork' => ['oak', 'oak', false],
-      'leaves out a live fork with no row' =>
+      'leaves out a live fork with no row by its fork' =>
         ['oak ⑂ bloom', 'bloom', false],
       'matches a fork by a glob on its fork' =>
         ['otter ⑂ feat', 'fe*', true],
@@ -152,7 +152,7 @@ describe Dude::Dudes::Parentage do
       'gives the type of a dude' => ['cedar', 'idol'],
       'gives the type of the parent for a roster fork' =>
         ['cedar ⑂ kid', 'idol'],
-      'gives nothing for a live fork with no row' => ['oak ⑂ bloom', nil],
+      'gives no kind for a live fork with no row' => ['oak ⑂ bloom', nil],
       'gives nothing for a fork whose parent is not in the roster' =>
         ['zed ⑂ x', nil]
     }.each do |name, (dude, want)|
@@ -224,9 +224,9 @@ describe Dude::Dudes::Parentage do
         ['pine.kent ⑂ mint', 'pine.kent', true, true],
       'leaves out a fork of another role' =>
         ['pine.dash ⑂ spark', 'kent', true, false],
-      'leaves out a dude that is not a fork' =>
+      'leaves out a dude that is not a fork when forks are asked' =>
         ['pine.kent', 'kent', true, false],
-      'leaves out a live fork with no row' =>
+      'leaves out a live fork with no row by its parent' =>
         ['oak ⑂ bloom', 'oak', true, false],
       'matches a clone fork by its idol full name' =>
         ['elita.benito ⑂ sprout', 'benito', true, true]
