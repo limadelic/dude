@@ -13,16 +13,16 @@ module Dude
       end
 
       def call
-        hot_dudes = find_hot_dudes
+        hot_dudes = hottest
         return '' if hot_dudes.empty?
 
-        emojis = build_emoji_list(hot_dudes)
+        emojis = emoji_list(hot_dudes)
         emojis.join
       end
 
       private
 
-      def find_hot_dudes
+      def hottest
         all_dudes = @dude_usage
           .instance_variable_get(:@sessions_to_dudes)
           .values.uniq
@@ -41,13 +41,13 @@ module Dude
         ratio && ratio >= 2.0
       end
 
-      def build_emoji_list(hot_dudes)
-        dude_names = find_dude_names(hot_dudes)
-        emojis = collect_emojis(dude_names)
+      def emoji_list(hot_dudes)
+        dude_names = names_of(hot_dudes)
+        emojis = emojis_of(dude_names)
         emojis.length <= 6 ? emojis : cap_emojis(emojis)
       end
 
-      def collect_emojis(dude_names)
+      def emojis_of(dude_names)
         dude_names.each_with_object([]) { |name, list| add_emoji(name, list) }
       end
 
@@ -67,7 +67,7 @@ module Dude
         Dude::Transcript::Band.new(ratio, @dude_usage.active_count).color
       end
 
-      def find_dude_names(hot_dude_ids)
+      def names_of(hot_dude_ids)
         all_dudes = @registry.instance_variable_get(:@roster)
         all_dudes.select do |_, data|
           hot_dude_ids.include?(data&.dig('id'))
