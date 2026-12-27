@@ -11,9 +11,7 @@ module Dude
       end
 
       def run
-        return puts(Report.new(@measured)) if @measured
-
-        puts 'no measurement yet'
+        puts(@measured ? Report.new(@measured) : 'no measurement yet')
         @launcher.start
       end
     end
