@@ -72,12 +72,14 @@ describe Dude::Uninstall::StateFiles do
     let(:files) { Object.new }
     let(:git) { Object.new }
 
+    let(:note) { "status.json (#{reason})" }
+
     before do
       stub(files).file? { _1 == '/h/status.json' }
       stub(git).tracked?('/h/status.json') { true }
     end
 
-    it('keeps the file and names why') { expect(sut.run).to eq ["status.json (#{reason})"] }
+    it('keeps the file and names why') { expect(sut.run).to eq [note] }
   end
 
   context 'with a status file that cannot be read' do
@@ -85,13 +87,15 @@ describe Dude::Uninstall::StateFiles do
     let(:files) { Object.new }
     let(:git) { Object.new }
 
+    let(:note) { 'status.json (not written by dude)' }
+
     before do
       stub(files).file? { _1 == '/h/status.json' }
       stub(files).read('/h/status.json') { raise Errno::EACCES }
       stub(git).tracked? { false }
     end
 
-    it('keeps the file, names it and goes on') { expect(sut.run).to eq ['status.json (not written by dude)'] }
+    it('keeps the file, names it and goes on') { expect(sut.run).to eq [note] }
   end
 
   it 'keeps a file that git cannot run to check and names why' do
@@ -140,6 +144,9 @@ describe Dude::Uninstall::StateFiles do
       stub(git).tracked? { false }
       mock(mover).move('/h/dude/bar.json', '/f/dude/bar.json') { true }
       mock(mover).move('/h/status.json', '/f/status.json') { true }
+      dont_allow(files).write
+      others = there - %w[/h/dude/bar.json /h/status.json]
+      others.each { dont_allow(mover).move(_1, anything) }
     end
 
     it('moves only the state') { expect(sut.run).to eq [] }

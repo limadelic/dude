@@ -1,5 +1,6 @@
 require_relative '../../../spec_helper'
 require 'dude/uninstall/steps/rest'
+require 'dude/uninstall/mover'
 
 describe Dude::Uninstall::Steps::Rest do
   include RR::DSL
@@ -27,6 +28,7 @@ describe Dude::Uninstall::Steps::Rest do
       stub(dirs)
         .glob('**/*', File::FNM_DOTMATCH, base: '/h/dude') { found }
       stub(files).file? { %w[/h/dude/bars /h/dude/off].none?(_1) }
+      dont_allow(Dude::Uninstall::Mover).move
     end
 
     it 'names each file but the parked ones, in order' do

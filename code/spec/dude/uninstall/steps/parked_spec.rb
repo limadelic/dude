@@ -91,7 +91,7 @@ describe Dude::Uninstall::Steps::Parked do
     before do
       stub(Dude::Uninstall::GitCheck).new { git }
       stub(git).tracked?('/h/dude/off.json') { tracked }
-      stub(files).read { text }
+      stub(files).read('/h/dude/off.json', encoding: 'UTF-8') { text }
       stub(files).directory? { folders.include?(_1) }
       stub(files).symlink? { links.include?(_1) }
     end
@@ -136,6 +136,12 @@ describe Dude::Uninstall::Steps::Parked do
       end
 
       it('keeps a job with files, named once') { expect(sut.run).to eq note }
+
+      context 'with a file in the job folder' do
+        before { stub(dirs).children(job) { ['notes.txt'] } }
+
+        it('keeps the files of a job folder') { expect(sut.run).to eq note }
+      end
 
       context 'with a link to an empty folder' do
         let(:links) { [job] }

@@ -113,11 +113,11 @@ describe Dude::Uninstall::Steps::Bars do
     expect(Dir.exist?(bars)).to be false
   end
 
-  it 'keeps the bars folder when a file stays' do
+  it 'keeps a file of the user beside the bars' do
     put('mine.json', '{"mine":1}')
     run
 
-    expect(Dir.exist?(bars)).to be true
+    expect(home_has?('mine.json')).to be true
   end
 
   it 'does not touch a symlinked bars folder' do

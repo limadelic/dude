@@ -41,6 +41,8 @@ describe Dude::Uninstall do
     let(:why) { "dude uninstall stopped: boom\n" }
     let(:stayed) { "#{went}Stayed: a; #{rest}; your files and Claude Code\n" }
 
+    before { dont_allow(Dude::Uninstall::Mover).move }
+
     it 'keeps the notes so far and names the rest' do
       expect { sut.run }.to output(stayed).to_stdout.and output.to_stderr
     end
@@ -49,10 +51,7 @@ describe Dude::Uninstall do
       expect { sut.run }.to output(why).to_stderr.and output.to_stdout
     end
 
-    it 'moves no file after the failure' do
-      dont_allow(Dude::Uninstall::Mover).move
-      expect { sut.run }.to output.to_stdout.and output.to_stderr
-    end
+    it('moves no file') { expect { sut.run }.to output(stayed).to_stdout }
   end
 
   describe '.run' do
