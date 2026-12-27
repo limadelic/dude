@@ -965,12 +965,10 @@ describe Dude::Dudes::Lists::List do
   end
 
   describe 'with a roster dude that has no dom' do
-    let(:roster) { super().merge('finch' => { 'type' => 'solo' }) }
-    let(:core_names) { sut.blocks('core').flat_map(&:last).map(&:first) }
+    let(:roster) { super().merge('finch' => { 'type' => 'core' }) }
+    let(:last_head) { sut.blocks('core').last.first }
 
-    it('leaves out a roster dude with no dom that the type drops') do
-      expect(core_names).not_to include('finch')
-    end
+    it('lists it under no dom') { expect(last_head).to eq('❔ no dom') }
   end
 
   describe '#counts' do
@@ -1118,6 +1116,13 @@ describe Dude::Dudes::Lists::List do
   describe 'removed dudes' do
     let(:removed) { ['otter', 'heron ⑂ kit'] }
     let(:kit) { 'heron ⑂ kit' }
+    let(:plain_text) do
+      [
+        '🐶 alpha', '  alpha.one', '  alpha.one ⑂ fork', "  \e[9motter\e[0m",
+        '🎳 beta', "  \e[1mbeta ⑂ y\e[0m", "  \e[1mbeta.one\e[0m",
+        "  \e[9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
+      ].join("\n")
+    end
     let(:removed_rows) do
       {
         'otter' => { 'id' => 'o1', 'dom' => 'alpha', 'removed' => true },
@@ -1130,14 +1135,20 @@ describe Dude::Dudes::Lists::List do
 
     context 'when struck' do
       let(:struck) { true }
-
-      it 'prints the removed dude struck' do
-        expect(sut.call.split("\n")).to include("  \e[9motter\e[0m")
+      let(:struck_text) do
+        [
+          '🐶 alpha', '  alpha.one', '  alpha.one ⑂ fork',
+          "  \e[9m#{kit}\e[0m", "  \e[9motter\e[0m", '🎳 beta',
+          "  \e[1mbeta ⑂ y\e[0m", "  \e[1mbeta.one\e[0m",
+          "  \e[9mbeta.two\e[0m", '❔ no dom', "  \e[1mgamma\e[0m"
+        ].join("\n")
+      end
+      let(:fork_text) do
+        ['🐶 alpha', '  alpha.one ⑂ fork', "  \e[9m#{kit}\e[0m"].join("\n")
       end
 
-      it 'prints the removed fork with no id struck' do
-        expect(sut.call(forks: true)).to include("  \e[9mheron ⑂ kit\e[0m")
-      end
+      it('strikes the removed dude') { expect(sut.call).to eq(struck_text) }
+      it('strikes the removed fork') { expect(forks).to eq(fork_text) }
 
       let(:forks) { sut.call(forks: true) }
 
@@ -1178,9 +1189,7 @@ describe Dude::Dudes::Lists::List do
       end
     end
 
-    it 'prints the removed dude struck in the plain view' do
-      expect(sut.call.split("\n")).to include("  \e[9motter\e[0m")
-    end
+    it('strikes it in plain') { expect(sut.call).to eq(plain_text) }
 
     context 'when the dom of a removed dude is removed' do
       let(:all_doms) { { 'gull' => { 'label' => '~/dom/gull🐦' } } }
