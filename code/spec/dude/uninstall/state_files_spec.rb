@@ -140,8 +140,8 @@ describe Dude::Uninstall::StateFiles do
         stub(File).read { status }
         mock(Dude::Uninstall::GitCheck).new { real_git }
         stub(real_git).tracked? { false }
-        stub(FileUtils).mkdir_p('/f')
-        mock(FileUtils).mv('/h/status.json', '/f/status.json')
+        mock(Dude::Uninstall::Mover)
+          .move('/h/status.json', '/f/status.json') { true }
       end
 
       it('moves it with the real objects') { expect(result).to eq [] }

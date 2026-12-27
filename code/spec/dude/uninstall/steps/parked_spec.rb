@@ -17,6 +17,7 @@ describe Dude::Uninstall::Steps::Parked do
   let(:links) { [] }
   let(:kids) { [] }
   let(:empty) { [] }
+  let(:gone) { [] }
   let(:off) { '/h/dude/off' }
   let(:job) { '/h/dude/off/j1' }
 
@@ -25,7 +26,9 @@ describe Dude::Uninstall::Steps::Parked do
     stub(files).read('/h/dude/off.json', encoding: 'UTF-8') { text }
     stub(files).directory? { folders.include?(_1) }
     stub(files).symlink? { links.include?(_1) }
-    stub(dirs).children(off) { kids }
+    stub(dirs).children(off) do
+      gone.include?(off) ? raise(Errno::ENOENT) : kids
+    end
     stub(dirs).empty? { empty.include?(_1) }
   end
 
@@ -88,7 +91,7 @@ describe Dude::Uninstall::Steps::Parked do
     before do
       moved
       mock(dirs).rmdir(job) { kids.delete('j1') }
-      mock(dirs).rmdir(off)
+      mock(dirs).rmdir(off) { gone << off }
     end
 
     it('removes the job folder and the off folder') { expect(result).to eq [] }
