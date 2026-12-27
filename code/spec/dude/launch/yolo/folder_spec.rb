@@ -8,17 +8,28 @@ describe Dude::Launch::Yolo, 'the private folder' do
   let(:files) { Object.new }
   let(:dirs) { Object.new }
   let(:sh) { Object.new }
-  let(:flags) { [false] }
+  let(:folder) { Object.new }
+  let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
-  let(:continue) { 'u have been restarted continue if needed' }
-  let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', continue] }
+  let(:resume) do
+    [
+      'claude', '--dangerously-skip-permissions', '-c',
+      'u have been restarted continue if needed'
+    ]
+  end
   let(:sut) { described_class.new(env: env, files: files, dirs: dirs, sh: sh) }
-  let(:folder) { {} }
 
   before do
-    mock(dirs).mktmpdir('dude') { |&block| make_folder(&block) }
+    mock(dirs).mktmpdir('dude') { |&block| in_folder(&block) }
     mock(files).join('/t', 'restart') { '/t/restart' }
-    stub(files).file?('/t/restart') { flags.shift }
+    mock(folder).open.ordered
+  end
+
+  def in_folder(&block)
+    folder.open
+    block&.call('/t')
+  ensure
+    folder.close
   end
 
   def exit_status
@@ -28,59 +39,70 @@ describe Dude::Launch::Yolo, 'the private folder' do
     e.status
   end
 
-  def make_folder(&block)
-    folder[:open] = true
-    return '/t' unless block
-
-    block.call('/t')
-  ensure
-    folder[:open] = false if block
-  end
-
-  def outcome
-    [exit_status, folder[:open]]
-  end
-
-  context 'when claude runs inside the private folder' do
-    before { mock(sh).system(anything, *agents) { folder[:open] } }
+  context 'when claude runs in the private folder' do
+    before do
+      mock(sh).system(flag, *agents) { true }.ordered
+      mock(files).file?('/t/restart') { false }
+      mock(folder).close.ordered
+    end
 
     it('runs claude inside the private folder') do
       expect(exit_status).to eq 0
     end
+
+    it('removes the private folder after a good run') do
+      expect(exit_status).to eq 0
+    end
   end
 
-  context 'when a resumed run runs inside the private folder' do
-    let(:flags) { [true, false] }
-
+  context 'when a resumed run runs in the private folder' do
     before do
-      mock(sh).system(anything, *agents) { true }
-      mock(files).delete('/t/restart')
-      mock(sh).system(anything, *resume) { folder[:open] }
+      mock(sh).system(flag, *agents) { true }.ordered
+      mock(files).file?('/t/restart') { true }.ordered
+      mock(files).delete('/t/restart').ordered
+      mock(sh).system(flag, *resume) { true }.ordered
+      mock(files).file?('/t/restart') { false }.ordered
+      mock(folder).close.ordered
     end
 
     it('resumes inside the private folder') do
       expect(exit_status).to eq 0
     end
-    it('closes the folder') { expect(outcome).to eq [0, false] }
+
+    it('removes the private folder after a resumed run') do
+      expect(exit_status).to eq 0
+    end
   end
 
-  context 'when claude cannot start inside the private folder' do
-    before { mock(sh).system(anything, *agents) { folder[:open] ? nil : true } }
+  context 'when claude cannot start in the private folder' do
+    before do
+      mock(sh).system(flag, *agents) { nil }.ordered
+      mock(folder).close.ordered
+    end
 
-    it('starts claude inside the private folder before it fails') do
+    it('exits 127 when claude cannot start') do
       expect(exit_status).to eq 127
     end
-    it('closes the folder') { expect(outcome).to eq [127, false] }
+
+    it('removes the private folder when claude cannot start') do
+      expect(exit_status).to eq 127
+    end
   end
 
-  context 'when claude fails' do
+  context 'when claude fails in the private folder' do
     before do
       mock(Dude::Launch::ExitCode).of(anything) { 3 }
-      mock(sh).system(anything, *agents) { folder[:open] ? false : true }
+      mock(sh).system(flag, *agents) { false }.ordered
+      mock(files).file?('/t/restart') { false }
+      mock(folder).close.ordered
+    end
+
+    it('exits with the status of claude') do
+      expect(exit_status).to eq 3
     end
 
     it('removes the private folder when claude fails') do
-      expect(outcome).to eq [3, false]
+      expect(exit_status).to eq 3
     end
   end
 end

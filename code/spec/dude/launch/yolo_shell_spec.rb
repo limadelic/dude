@@ -13,7 +13,7 @@ describe Dude::Launch::YoloShell do
   let(:argv) { described_class.new(env).argv(line) }
 
   context 'when SHELL is zsh' do
-    it('sources the zshrc in zsh, the same call as before') do
+    it('sources the zshrc in zsh') do
       expect(argv).to eq ['zsh', '-c', "source ~/.zshrc; #{line}"]
     end
 
@@ -117,7 +117,7 @@ describe Dude::Launch::YoloShell do
       stub(ENV).fetch('PATH', '') { bin }
     end
 
-    it('takes ENV by default, with no change to ENV') do
+    it('takes ENV by default and finds zsh on its PATH') do
       expect(described_class.new.argv(line)).to eq zsh_argv
     end
   end

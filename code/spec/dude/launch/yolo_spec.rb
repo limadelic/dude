@@ -5,6 +5,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
   include RR::DSL
 
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
+  let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:files) { Object.new }
   let(:dirs) { Object.new }
   let(:sh) { Object.new }
@@ -24,7 +25,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
       mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
       stub(files).join { '/t/restart' }
       stub(files).file?('/t/restart') { false }
-      mock(sh).system(anything, *agents) { true }
+      mock(sh).system(flag, *agents) { true }
     end
 
     it('takes ENV by default') do
@@ -39,7 +40,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
       mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
       stub(files).join { '/t/restart' }
       stub(files).file?('/t/restart') { false }
-      mock(Kernel).system(anything, *agents) { true }
+      mock(Kernel).system(flag, *agents) { true }
     end
 
     it('takes Kernel by default') do
@@ -54,7 +55,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
       mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
       mock(File).join('/t', 'restart') { '/t/restart' }
       mock(File).file?('/t/restart') { false }
-      mock(sh).system(anything, *agents) { true }
+      mock(sh).system(flag, *agents) { true }
     end
 
     it('takes File by default') do
@@ -69,7 +70,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
       mock(Dir).mktmpdir('dude') { |&block| block.call('/t') }
       stub(files).join { '/t/restart' }
       stub(files).file?('/t/restart') { false }
-      mock(sh).system(anything, *agents) { true }
+      mock(sh).system(flag, *agents) { true }
     end
 
     it('takes Dir by default') do
@@ -86,6 +87,7 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
   let(:dirs) { Object.new }
   let(:sh) { Object.new }
   let(:flags) { [false] }
+  let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:keychain) { '/k/login.keychain-db' }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
   let(:continue) { 'u have been restarted continue if needed' }
@@ -110,7 +112,7 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
   context 'over ssh' do
     before do
       mock(sh).system('security', 'unlock-keychain', keychain) { true }.ordered
-      mock(sh).system(anything, *agents) { true }.ordered
+      mock(sh).system(flag, *agents) { true }.ordered
       stub(files).file?('/t/restart') { false }
     end
 
@@ -124,10 +126,10 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
 
     before do
       mock(sh).system('security', 'unlock-keychain', keychain) { true }
-      mock(sh).system(anything, *agents) { true }
+      mock(sh).system(flag, *agents) { true }
       stub(files).file?('/t/restart') { flags.shift }
       mock(files).delete('/t/restart')
-      mock(sh).system(anything, *resume) { env['KEYCHAIN_UNLOCKED'] == 'true' }
+      mock(sh).system(flag, *resume) { env['KEYCHAIN_UNLOCKED'] == 'true' }
     end
 
     it('has KEYCHAIN_UNLOCKED set when the resume run starts over ssh') do
@@ -138,7 +140,7 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
   context 'when the unlock fails' do
     before do
       mock(sh).system('security', 'unlock-keychain', keychain) { false }
-      mock(sh).system(anything, *agents) { true }
+      mock(sh).system(flag, *agents) { true }
       stub(files).file?('/t/restart') { false }
     end
 
@@ -150,7 +152,7 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
   context 'when the unlock is not due' do
     before do
       dont_allow(sh).system('security', anything, anything)
-      stub(sh).system(anything, *agents) { true }
+      stub(sh).system(flag, *agents) { true }
       stub(files).file?('/t/restart') { false }
     end
 
@@ -184,7 +186,7 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
 
     before do
       mock(sh).system('security', 'unlock-keychain', keychain) { true }
-      stub(sh).system(anything, *agents) { true }
+      stub(sh).system(flag, *agents) { true }
       stub(files).file?('/t/restart') { false }
     end
 

@@ -30,7 +30,7 @@ describe Dude::Launch::Yolo, '#run' do
 
   context 'when claude starts' do
     before do
-      mock(sh).system(anything, *agents) { true }
+      mock(sh).system(flag, *agents) { true }
       mock(files).file?('/t/restart') { false }
     end
 
@@ -41,25 +41,29 @@ describe Dude::Launch::Yolo, '#run' do
     it('does not set DUDE_RESTART in ENV') do
       expect { exit_status }.not_to change { env.key?('DUDE_RESTART') }
     end
-  end
-
-  context 'when claude gets the flag path' do
-    before do
-      mock(sh).system(flag, *agents) { true }
-      mock(files).file?('/t/restart') { false }
-    end
 
     it('gives claude the flag path in DUDE_RESTART') do
       expect(exit_status).to eq 0
+    end
+
+    context 'when a restart file is in the current folder' do
+      before do
+        dont_allow(files).file?('restart')
+        dont_allow(files).delete('restart')
+      end
+
+      it('leaves a restart file in the current folder alone') do
+        expect(exit_status).to eq 0
+      end
     end
   end
 
   context 'when the flag is left by a run' do
     before do
-      mock(sh).system(anything, *agents) { true }.ordered
+      mock(sh).system(flag, *agents) { true }.ordered
       mock(files).file?('/t/restart') { true }.ordered
       mock(files).delete('/t/restart').once.ordered
-      mock(sh).system(anything, *resume) { true }.ordered
+      mock(sh).system(flag, *resume) { true }.ordered
       mock(files).file?('/t/restart') { false }.ordered
     end
 
