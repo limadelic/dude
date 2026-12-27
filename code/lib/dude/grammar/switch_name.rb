@@ -84,14 +84,14 @@ module Dude
       def group_at(at)
         word = words[at]
         before, after = words.take(at), words.drop(at + 1)
-        return mv_or_color(word, before, after) if %w[mv color].include?(word)
+        return group_of(word, before, after) if %w[mv color].include?(word)
 
         return unless [before, after].count(&:any?) == 1
 
         [[before, after].find(&:any?), word, []]
       end
 
-      def mv_or_color(word, before, after) =
+      def group_of(word, before, after) =
         word == 'mv' ? mv_at(before, after) : color_group(before, after)
 
       def mv_group(before, after)
