@@ -51,8 +51,15 @@ describe Dude::Launch::Child do
       it('runs in it') { expect(result).to eq ["/\n", '', 0] }
     end
 
-    context 'when the child reads stdin' do
+    context 'when dude has text on its stdin' do
       let(:argv) { ['cat'] }
+
+      around do |example|
+        stdin = $stdin.dup
+        $stdin.reopen(__FILE__)
+        example.run
+        $stdin.reopen(stdin)
+      end
 
       it('gets an empty stdin that ends') { expect(result).to eq ['', '', 0] }
     end

@@ -10,47 +10,35 @@ describe Dude::Dudes::Claude::Start do
   let(:folder) { '/fixture/dom/fig' }
   let(:arguments) { ['--bg', '--name', 'robin'] }
   let(:refusal) { 'Workspace not trusted. Run `claude` once.' }
-  let(:message) { refusal }
   let(:failed) { Dude::Dudes::Claude::Failed }
-  let(:failure) { failed.new(message, all: "starting\n#{refusal}\n") }
+  let(:failure) { failed.new(refusal, all: "starting\n#{refusal}\n") }
+  let(:reply) { raise failure }
   let(:terminal) { true }
   let(:sut) { described_class.new(call, ask) }
   let(:result) { sut.run(*arguments, chdir: folder) }
 
   before do
-    stub(call).run(*arguments, chdir: folder) { raise failure }
+    stub(call).run(*arguments, chdir: folder) { reply }
     stub(ask).terminal? { terminal }
-    stub(ask).new(arguments, folder, message) { question }
+    stub(ask).new(arguments, folder, refusal) { question }
     stub(question).call { 'backgrounded · 2b3c4d5e' }
   end
 
   context 'when claude runs' do
-    let(:out) { "backgrounded · 1a2b3c4d · robin\n" }
+    let(:reply) { "backgrounded · 1a2b3c4d · robin\n" }
 
-    before { stub(call).run(*arguments, chdir: folder) { out } }
-
-    it('returns the output') { expect(result).to eq out }
+    it('returns the output') { expect(result).to eq reply }
 
     context 'when the output quotes the refusal' do
-      let(:out) { "#{refusal}\n" }
+      let(:reply) { "#{refusal}\n" }
 
-      before { dont_allow(ask).new }
-
-      it('asks nothing') { expect(result).to eq out }
+      it('asks nothing') { expect(result).to eq reply }
     end
   end
 
   context 'when claude refuses the folder' do
     it 'asks on the terminal and returns the job it made' do
       expect(result).to eq 'backgrounded · 2b3c4d5e'
-    end
-
-    context 'when the message is a warning' do
-      let(:message) { 'warning: slow start' }
-
-      it 'asks on the terminal' do
-        expect(result).to eq 'backgrounded · 2b3c4d5e'
-      end
     end
 
     context 'when there is no terminal' do
@@ -64,8 +52,6 @@ describe Dude::Dudes::Claude::Start do
 
   context 'when claude fails for another reason on a terminal' do
     let(:failure) { failed.new('no room') }
-
-    before { dont_allow(ask).new }
 
     it 'raises it without asking' do
       expect { result }.to raise_error(failed, 'no room')

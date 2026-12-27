@@ -94,11 +94,11 @@ describe Dude::Dudes::Claude::Call do
     end
 
     context 'when the message is on stderr' do
-      let(:out) { "hello\n" }
-      let(:err) { "starting\nno room\n" }
+      let(:out) { "Workspace not trusted.\n" }
+      let(:err) { "starting\nwarning: slow start\n" }
 
       it 'raises the last line of stderr' do
-        expect { result }.to raise_error(failed, 'no room')
+        expect { result }.to raise_error(failed, 'warning: slow start')
       end
 
       it 'keeps stdout and stderr' do
