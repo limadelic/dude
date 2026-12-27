@@ -57,6 +57,14 @@ describe Dude::Uninstall::StateFiles do
     it('moves it into the folder') { expect(result).to eq [] }
   end
 
+  context 'with the restart file' do
+    let(:there) { ['/h/dude/restart'] }
+
+    before { dont_allow(mover).move }
+
+    it('leaves it where it is') { expect(result).to eq [] }
+  end
+
   context 'with a kept file' do
     let(:keep) { ['dude/settings.json'] }
     let(:there) { ['/h/dude/settings.json'] }
@@ -164,6 +172,17 @@ describe Dude::Uninstall::StateFiles do
       end
 
       it('moves it through the defaults') { expect(result).to eq [] }
+    end
+
+    context 'with a GitCheck that says the file is tracked' do
+      let(:sut) { described_class.new('/h', '/f', files: files, mover: mover) }
+      let(:there) { ['/h/status.json'] }
+      let(:tracked) { ['/h/status.json'] }
+      let(:note) { "status.json (#{reason})" }
+
+      before { mock(Dude::Uninstall::GitCheck).new { git } }
+
+      it('keeps it and names why') { expect(result).to eq [note] }
     end
 
     context 'with a file that cannot move' do
