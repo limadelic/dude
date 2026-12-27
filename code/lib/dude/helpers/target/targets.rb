@@ -14,17 +14,21 @@ module Dude
   module Helpers
     module Target
       class Targets
-        def initialize(words, registry, takeover: true)
+        def initialize(
+          words, registry, takeover: true,
+          session: ENV['CLAUDE_CODE_SESSION_ID']
+        )
           @words = words
           @registry = registry
           @takeover = takeover
+          @session = session
         end
 
         def call
           refuse_all
           Dude::Dudes::Aside.takeover(@registry, @words) if @takeover
           mine, others = names.map { |name| target(name) }
-            .partition { |dude| dude.id == ENV['CLAUDE_CODE_SESSION_ID'] }
+            .partition { |dude| dude.id == @session }
           others + mine
         end
 
