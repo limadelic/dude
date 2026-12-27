@@ -49,8 +49,9 @@ describe Dude::Uninstall::SettingsCleanup do
 
   context 'with the record of the statusLine and the hook line' do
     before do
-      mock(backup).copy(path, copy)
-      mock(file).write({ 'theme' => 'dark' })
+      mock(backup).copy(path, copy).ordered
+      mock(file).write({ 'theme' => 'dark' }).ordered
+      dont_allow(backup).copy(anything, satisfy { _1.end_with?('.bak') })
     end
 
     it('takes out the recorded lines') { expect(result).to eq([]) }
@@ -153,8 +154,8 @@ describe Dude::Uninstall::SettingsCleanup do
     end
 
     before do
-      mock(backup).copy(path, copy)
-      mock(file).write(kept)
+      mock(backup).copy(path, copy).ordered
+      mock(file).write(kept).ordered
     end
 
     it('keeps the theme and the own lines') { expect(result).to eq([]) }
@@ -204,8 +205,8 @@ describe Dude::Uninstall::SettingsCleanup do
     end
 
     before do
-      mock(backup).copy(path, copy)
-      mock(file).write({ 'theme' => 'dark' })
+      mock(backup).copy(path, copy).ordered
+      mock(file).write({ 'theme' => 'dark' }).ordered
     end
 
     context 'with its record' do
