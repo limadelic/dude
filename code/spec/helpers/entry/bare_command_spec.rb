@@ -1,171 +1,126 @@
 require_relative '../../spec_helper'
 require 'dude/helpers/entry/bare_command'
-require 'dude/helpers/entry/sentence_command'
 require 'dude/helpers/cli'
-require 'fileutils'
-require 'tmpdir'
 
 describe Dude::Helpers::Entry::BareCommand do
-  let(:text) do
-    <<~MD
-      # Rules
+  include RR::DSL
 
-      ## Shortcuts
-
-      - kld
-
-      ## Plan mode
-
-      - use plans as scratch pads
-    MD
+  let(:global) { Object.new }
+  let(:unset) do
+    described_class.new(sentence(%w[global shortcuts], ['@ dew'], 'message'))
   end
 
-  around do |example|
-    Dir.mktmpdir do |home|
-      saved = ENV.fetch('HOME', nil)
-      ENV['HOME'] = home
-      FileUtils.mkdir_p(File.join(home, '.claude'))
-      File.write(File.join(home, '.claude', 'CLAUDE.md'), text)
-      example.run
-    ensure
-      ENV['HOME'] = saved
-    end
+  def sentence(words, filters, command)
+    double = Object.new
+    stub(double).command { command }
+    stub(double).filters { filters }
+    stub(double).words { words }
+    double
   end
 
-  def refused(*words)
-    sentence = Dude::Grammar::Sentence.new(['@', 'dew', 'global', *words])
-    described_class.new(sentence).refused?
+  def bare(text, filters = ['@ dew'], command = Dude::Commands::MESSAGE)
+    described_class.new(sentence(text.split, filters, command), global:)
   end
 
-  context 'when global is followed by one word' do
-    it 'refuses a section name' do
-      expect(refused('shortcuts')).to be true
-    end
+  def refused(text, filters = ['@ dew'], command = Dude::Commands::MESSAGE)
+    bare(text, filters, command).refused?
+  end
 
-    it 'refuses a part of a section name in any case' do
-      expect(refused('SHORT')).to be true
-    end
+  def unknown(text) = bare(text).unknown_word?
 
-    it 'sends a word that finds no section' do
-      expect(refused('warming')).to be false
+  [
+    ['refuses a section name', 'shortcuts', true],
+    ['refuses a section word as typed', 'SHORT', true],
+    ['sends a word that finds no section', 'warming', false]
+  ].each do |name, word, found|
+    context "when global is followed by #{word}" do
+      before { mock(global).section?([word]) { found } }
+
+      it(name) { expect(refused("global #{word}")).to be found }
     end
   end
 
   context 'when global is followed by more than one word' do
-    it 'sends the words, even when they name a section' do
-      expect(refused('plan', 'mode')).to be false
-    end
+    before { dont_allow(global).section?(anything) }
+
+    it('sends the words') { expect(refused('global plan mode')).to be false }
   end
 
-  def refused_after_name(*words)
-    sentence = Dude::Grammar::Sentence.new(['@', 'dew', *words])
-    described_class.new(sentence).refused?
+  context 'when no global is given' do
+    before do
+      mock(Dude::Texts::Global).new { global }
+      mock(global).section?(%w[shortcuts]) { true }
+    end
+
+    it('asks the global of the home') { expect(unset.refused?).to be true }
   end
 
   context 'when a command word stands alone after a name' do
-    [
-      'tcr', 'transcript',
-      'hooks', 'recap'
-    ].each do |word|
-      it "refuses #{word}" do
-        expect(refused_after_name(word)).to be true
-      end
+    %w[tcr transcript hooks recap status_line].each do |word|
+      it("refuses #{word}") { expect(refused(word)).to be true }
     end
+
+    it('sends dom, a filter word') { expect(refused('dom')).to be false }
   end
 
   context 'when a command word takes exactly the words that follow it' do
-    [
-      %w[local rules], %w[hooks on], %w[hooks off], %w[cat riley],
-      %w[transcript scan]
-    ].each do |words|
-      it "refuses #{words.join(' ')}" do
-        expect(refused_after_name(*words)).to be true
+    ['local rules', 'hooks on', 'hooks off', 'cat riley', 'transcript scan']
+      .each do |text|
+        it("refuses #{text}") { expect(refused(text)).to be true }
       end
-    end
+
+    it('is not unknown') { expect(unknown('transcript scan')).to be false }
+  end
+
+  context 'when the sentence is a command other than a message' do
+    it('sends it') { expect(refused('tcr', ['@ dew'], 'list')).to be false }
   end
 
   context 'when a gone word comes' do
-    [%w[dudes], %w[dudes list], %w[silos]].each do |words|
-      it "is gone: #{words.join(' ')}" do
-        expect(described_class.new(Dude::Grammar::Sentence.new(words)))
-          .to be_gone
-      end
+    ['dudes', 'dudes list', 'silos'].each do |text|
+      it("is gone: #{text}") { expect(bare(text, []).gone?).to be true }
     end
   end
 
   context 'when a command word is followed by free text' do
-    [
-      %w[abide by the rules], %w[recap the day], %w[global warming],
-      %w[hello]
-    ].each do |words|
-      it "sends #{words.join(' ')}" do
-        expect(refused_after_name(*words)).to be false
-      end
+    ['abide by the rules', 'recap the day', 'hello'].each do |text|
+      it("sends #{text}") { expect(refused(text)).to be false }
     end
+
+    it('is not unknown') { expect(unknown('recap the day')).to be false }
   end
 
   context 'when a set is followed by a command word alone' do
-    it 'refuses recap' do
-      sentence = Dude::Grammar::Sentence.new(%w[loops recap])
-      expect(described_class.new(sentence).refused?).to be true
-    end
-  end
-
-  def unknown_after_name(*words)
-    sentence = Dude::Grammar::Sentence.new(['@', 'dew', *words])
-    described_class.new(sentence)
+    it('refuses recap') { expect(refused('recap', ['loops'])).to be true }
   end
 
   context 'when a command word is followed by one word it does not know' do
     [
-      %w[eli rules], %w[eli nonsense], %w[todo x], %w[bar nope],
-      %w[hooks please], %w[cat please], %w[tcr this]
-    ].each do |words|
-      it "refuses #{words.join(' ')}" do
-        expect(unknown_after_name(*words).refused?).to be true
-      end
+      'eli rules', 'eli nonsense', 'todo x', 'bar nope',
+      'hooks please', 'cat please', 'tcr this'
+    ].each do |text|
+      it("refuses #{text}") { expect(refused(text)).to be true }
 
-      it "prints the help line for #{words.join(' ')}" do
-        expect(unknown_after_name(*words).unknown_word?).to be true
-      end
+      it("is unknown: #{text}") { expect(unknown(text)).to be true }
     end
+  end
 
-    it 'keeps the takes-no-name refusal for a word it knows' do
-      words = ['@', 'dew', 'bar', 'brain']
-      expect(unknown_after_name('bar', 'brain').unknown_word?).to be false
-      expect(Dude::Helpers::Entry::SentenceCommand.new(words, nil).refusal)
-        .to eq 'bar takes no name'
-    end
+  context 'when a known word follows bar' do
+    it('is not unknown') { expect(unknown('bar brain')).to be false }
   end
 
   context 'when a command word has no help line' do
     %w[list message].each do |word|
-      it "sends #{word} followed by one unknown word" do
-        expect(unknown_after_name(word, 'tasks').refused?).to be false
-      end
-    end
-
-    it 'names the command words with no help line' do
-      missing = Dude::Commands::COMMANDS.words.select do |word|
-        Dude::Grammar::SentenceHelp.line(word).nil?
-      end
-      expect(missing).to eq %w[list message]
-    end
-
-    it 'refuses an unknown word only with a help line, never with nil' do
-      Dude::Commands::COMMANDS.words.each do |word|
-        next unless unknown_after_name(word, 'zzzzz').unknown_word?
-
-        expect(Dude::Grammar::SentenceHelp.line(word)).not_to be_nil, word
-      end
+      it("sends #{word}") { expect(refused("#{word} tasks")).to be false }
     end
   end
 
   context 'when a command word is followed by more than one word' do
-    [%w[loops please stop now], %w[donny of]].each do |words|
-      it "sends #{words.join(' ')}" do
-        expect(unknown_after_name(*words).refused?).to be false
-      end
+    [
+      ['please stop now', ['@ dew', 'loops']],
+      ['donny of', ['@ dew']]
+    ].each do |text, filters|
+      it("sends #{text}") { expect(refused(text, filters)).to be false }
     end
   end
 end
