@@ -21,4 +21,10 @@ describe Dude::Job::State do
 
     it('reads the json from the disk') { expect(read).to eq(data) }
   end
+
+  context 'when the file is empty' do
+    let(:text) { '' }
+
+    it('raises if empty') { expect { read }.to raise_error(JSON::ParserError) }
+  end
 end
