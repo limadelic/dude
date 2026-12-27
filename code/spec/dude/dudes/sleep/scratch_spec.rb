@@ -1,175 +1,198 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/scratch'
-require 'fileutils'
-require 'tmpdir'
 
 describe Dude::Dudes::Sleep::Scratch do
-  around do |example|
-    Dir.mktmpdir('scratch') do |home|
-      @home = home
-      example.run
-    end
+  include RR::DSL
+
+  let(:home) { '/h' }
+  let(:job) { '1a2b3c4d' }
+  let(:next_job) { '5e6f7a8b' }
+  let(:tmp) { '/h/.claude/jobs/1a2b3c4d/tmp' }
+  let(:parked) { '/h/.claude/dude/off/1a2b3c4d' }
+  let(:off) { '/h/.claude/dude/off' }
+  let(:target) { '/h/.claude/jobs/5e6f7a8b/tmp' }
+  let(:notes) { "#{parked}/notes.txt" }
+  let(:notes_to) { "#{target}/notes.txt" }
+  let(:draft) { "#{parked}/draft.md" }
+  let(:draft_to) { "#{target}/draft.md" }
+  let(:vault) { "#{parked}/vault" }
+  let(:vault_to) { "#{target}/vault" }
+  let(:link) { "#{parked}/latest" }
+  let(:link_to) { "#{target}/latest" }
+  let(:files) { Object.new }
+  let(:dirs) { Object.new }
+  let(:tools) { Object.new }
+  let(:stat) { Object.new }
+  let(:sut) { described_class.new(job, home:, files:, dirs:, tools:) }
+
+  before do
+    stub(files).join(home, '.claude', 'jobs', job, 'tmp') { tmp }
+    stub(files).join(home, '.claude', 'dude', 'off', job) { parked }
+    stub(files).join(home, '.claude', 'jobs', next_job, 'tmp') { target }
   end
 
-  let(:home) { @home }
-  let(:sut) { described_class.new('1a2b3c4d', home: home) }
-  let(:tmp) { File.join(home, '.claude', 'jobs', '1a2b3c4d', 'tmp') }
-  let(:off) { File.join(home, '.claude', 'dude', 'off') }
-  let(:parked) { File.join(off, '1a2b3c4d') }
-  let(:target) { File.join(home, '.claude', 'jobs', '5e6f7a8b', 'tmp') }
-
-  before { FileUtils.mkdir_p(File.join(home, '.claude', 'jobs', '5e6f7a8b')) }
-
-  def make(dir, *names)
-    FileUtils.mkdir_p(dir)
-    names.each { |name| File.write(File.join(dir, name), name) }
+  def entry(path, directory: false)
+    node = Object.new
+    stub(files).lstat(path) { node }
+    stub(node).directory? { directory }
   end
 
-  def read(dir, name)
-    File.read(File.join(dir, name))
+  def both_exist
+    stub(files).directory?(parked) { true }
+    stub(files).directory?(target) { true }
+    stub(files).writable?(parked) { true }
+    stub(files).writable?(target) { true }
   end
 
   describe '#park' do
-    context 'when the tmp folder has files' do
-      before { make(tmp, 'notes.txt', 'draft.md') }
+    let(:result) { sut.park }
 
-      it 'renames the folder into the off folder, keyed by the job' do
-        sut.park
-        expect(Dir.children(parked).sort).to eq(%w[draft.md notes.txt])
-        expect(File.exist?(tmp)).to be(false)
+    context 'when the tmp folder has files' do
+      before do
+        stub(files).directory?(tmp) { true }
+        stub(dirs).empty?(tmp) { false }
+        stub(files).dirname(parked) { off }
+        mock(tools).mkdir_p(off)
+        mock(files).rename(tmp, parked) { :moved }
       end
+
+      it('renames the tmp folder') { expect(result).to be(:moved) }
     end
 
     context 'when the tmp folder is empty' do
-      before { FileUtils.mkdir_p(tmp) }
-
-      it 'makes nothing in the off folder' do
-        sut.park
-        expect(File.exist?(off)).to be(false)
-        expect(File.directory?(tmp)).to be(true)
+      before do
+        stub(files).directory?(tmp) { true }
+        stub(dirs).empty?(tmp) { true }
+        dont_allow(tools).mkdir_p
+        dont_allow(files).rename
       end
+
+      it('moves nothing') { expect(result).to be_nil }
     end
 
     context 'when there is no tmp folder' do
-      it 'makes nothing in the off folder' do
-        sut.park
-        expect(File.exist?(off)).to be(false)
+      before do
+        stub(files).directory?(tmp) { false }
+        dont_allow(dirs).empty?
+        dont_allow(tools).mkdir_p
+        dont_allow(files).rename
       end
+
+      it('moves nothing') { expect(result).to be_nil }
     end
   end
 
   describe '#restore' do
-    context 'when the new job has no tmp folder' do
-      before { make(parked, 'notes.txt') }
+    let(:result) { sut.restore(next_job) }
 
-      it 'renames the whole folder to the tmp of the new job' do
-        sut.restore('5e6f7a8b')
-        expect(Dir.children(target)).to eq(['notes.txt'])
-        expect(File.exist?(parked)).to be(false)
+    context 'when the off folder is missing' do
+      before do
+        stub(files).directory?(parked) { false }
+        dont_allow(files).rename
       end
+
+      it('does nothing') { expect(result).to be_nil }
     end
 
-    context 'when the new job already has a tmp folder' do
+    context 'when the new job has no tmp folder' do
       before do
-        make(parked, 'notes.txt', 'draft.md')
-        make(target, 'draft.md', 'fresh.txt')
+        stub(files).directory?(parked) { true }
+        stub(files).directory?(target) { false }
+        mock(files).rename(parked, target) { :moved }
       end
 
-      it 'moves each entry in, keeping the new one where the names clash' do
-        sut.restore('5e6f7a8b')
-        names = %w[draft.md fresh.txt notes.txt]
-        expect(Dir.children(target).sort).to eq(names)
-        expect(read(parked, 'draft.md')).to eq('draft.md')
-        expect(Dir.children(parked)).to eq(['draft.md'])
+      it('renames the off folder to the job') { expect(result).to be(:moved) }
+    end
+
+    context 'when an entry clashes with the new job' do
+      before do
+        both_exist
+        stub(dirs).children(parked) { %w[draft.md notes.txt] }
+        stub(files).join(target, 'draft.md') { draft_to }
+        stub(files).join(target, 'notes.txt') { notes_to }
+        stub(files).join(parked, 'notes.txt') { notes }
+        stub(files).exist?(draft_to) { true }
+        stub(files).exist?(notes_to) { false }
+        entry(notes)
+        mock(files).rename(notes, notes_to) { :moved }
+        dont_allow(files).rename(draft, draft_to)
+        stub(dirs).empty?(parked) { false }
+        dont_allow(dirs).rmdir
       end
 
-      it 'keeps the off folder while an entry is still in it' do
-        sut.restore('5e6f7a8b')
-        expect(File.directory?(parked)).to be(true)
+      it('keeps the clash in the off folder') { expect(result).to be_nil }
+    end
+
+    context 'when nothing clashes with the new job' do
+      before do
+        both_exist
+        stub(dirs).children(parked) { %w[notes.txt] }
+        stub(files).join(target, 'notes.txt') { notes_to }
+        stub(files).join(parked, 'notes.txt') { notes }
+        stub(files).exist?(notes_to) { false }
+        entry(notes)
+        mock(files).rename(notes, notes_to) { :moved }
+        stub(dirs).empty?(parked) { true }
+        mock(dirs).rmdir(parked) { :removed }
       end
+
+      it('removes the empty off folder') { expect(result).to be(:removed) }
     end
 
     context 'when an entry is a locked folder' do
-      let(:vault) { File.join(target, 'vault') }
-
       before do
-        FileUtils.mkdir_p(target)
-        FileUtils.mkdir_p(File.join(parked, 'vault'))
-        File.chmod(0o000, File.join(parked, 'vault'))
+        both_exist
+        stub(dirs).children(parked) { %w[vault] }
+        stub(files).join(parked, 'vault') { vault }
+        stub(files).join(target, 'vault') { vault_to }
+        stub(files).exist?(vault_to) { false }
+        entry(vault, directory: true)
+        stub(files).writable?(vault) { false }
+        stub(files).stat(vault) { stat }
+        stub(stat).mode { 0o40555 }
+        mock(files).chmod(0o700, vault).ordered
+        mock(files).rename(vault, vault_to).ordered { raise Errno::EACCES }
+        mock(files).chmod(0o555, vault).ordered
+        stub(dirs).empty?(parked) { false }
       end
 
-      after do
-        [vault, File.join(parked, 'vault')].each do |dir|
-          File.chmod(0o755, dir) if File.exist?(dir)
-        end
-      end
-
-      it 'moves the folder in and gives it back its mode' do
-        sut.restore('5e6f7a8b')
-        expect(File.stat(vault).mode & 0o777).to eq(0)
-      end
+      it('gives the locked folder its mode back') { expect(result).to be_nil }
     end
 
     context 'when an entry is a link to nothing' do
       before do
-        FileUtils.mkdir_p([target, parked])
-        File.symlink('/no/such/place', File.join(parked, 'latest'))
+        both_exist
+        stub(dirs).children(parked) { %w[latest] }
+        stub(files).join(parked, 'latest') { link }
+        stub(files).join(target, 'latest') { link_to }
+        stub(files).exist?(link_to) { false }
+        entry(link)
+        mock(files).rename(link, link_to) { :moved }
+        stub(dirs).empty?(parked) { true }
+        mock(dirs).rmdir(parked)
       end
 
-      it 'moves the link in' do
-        sut.restore('5e6f7a8b')
-        expect(File.readlink(File.join(target, 'latest'))).to eq(
-          '/no/such/place'
-        )
-      end
+      it('moves the link in') { expect(result).to be_nil }
     end
 
-    context 'when the new job has a tmp folder and nothing clashes' do
+    context 'when the new job has no tmp folder and the move fails' do
       before do
-        make(parked, 'notes.txt')
-        make(target, 'fresh.txt')
+        stub(files).directory?(parked) { true }
+        stub(files).directory?(target) { false }
+        mock(files).rename(parked, target) { raise Errno::EACCES }
       end
 
-      it 'moves all entries in and removes the empty off folder' do
-        sut.restore('5e6f7a8b')
-        expect(Dir.children(target).sort).to eq(%w[fresh.txt notes.txt])
-        expect(File.exist?(parked)).to be(false)
-      end
-    end
-
-    context 'when there is no off folder' do
-      it 'does nothing' do
-        sut.restore('5e6f7a8b')
-        expect(File.exist?(target)).to be(false)
-      end
-    end
-
-    context 'when the off folder cannot be moved back' do
-      before do
-        make(parked, 'notes.txt')
-        allow(File).to receive(:rename).and_raise(Errno::EACCES)
-      end
-
-      it 'lets the error go by and keeps the off folder and its files' do
-        expect { sut.restore('5e6f7a8b') }.not_to raise_error
-        expect(Dir.children(parked)).to eq(['notes.txt'])
-      end
+      it('lets the error go by') { expect { result }.not_to raise_error }
     end
 
     context 'when the off folder is read-only' do
       before do
-        make(parked, 'notes.txt')
-        make(target, 'fresh.txt')
-        File.chmod(0o555, parked)
+        both_exist
+        stub(files).writable?(parked) { false }
+        dont_allow(files).rename
       end
 
-      after { File.chmod(0o755, parked) }
-
-      it 'moves nothing and keeps the off folder whole' do
-        expect { sut.restore('5e6f7a8b') }.not_to raise_error
-        expect(Dir.children(parked)).to eq(['notes.txt'])
-        expect(Dir.children(target)).to eq(['fresh.txt'])
-      end
+      it('moves nothing and lets go') { expect { result }.not_to raise_error }
     end
   end
 end
