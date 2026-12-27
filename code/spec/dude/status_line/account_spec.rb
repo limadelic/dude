@@ -7,131 +7,115 @@ describe Dude::StatusLine::Account do
 
   let(:sut) { described_class.new(session) }
   let(:session) { {} }
+  let(:reader) { Object.new }
+  let(:account) { {} }
+
+  def save_account
+    write_claude_json(JSON.generate('oauthAccount' => account))
+  end
 
   describe 'email' do
     context 'with an email in claude.json' do
-      before do
-        account = { 'emailAddress' => 'ham@example.test' }
-        write_claude_json(JSON.generate('oauthAccount' => account))
-      end
+      let(:account) { { 'emailAddress' => 'ham@example.test' } }
 
-      it 'is the email' do
-        expect(sut.email).to eq('ham@example.test')
-      end
+      before { save_account }
+
+      it('is the email') { expect(sut.email).to eq('ham@example.test') }
     end
 
     context 'without an email in claude.json' do
-      before do
-        write_claude_json(JSON.generate('oauthAccount' => {}))
-      end
+      before { save_account }
 
-      it 'is nil' do
-        expect(sut.email).to be_nil
-      end
+      it('is nil') { expect(sut.email).to be_nil }
     end
 
     context 'without a file' do
-      it 'is nil' do
-        expect(sut.email).to be_nil
-      end
+      it('is nil') { expect(sut.email).to be_nil }
     end
 
-    context 'with a file that is not a hash' do
-      before do
-        write_claude_json('[]')
-      end
+    context 'with a broken file' do
+      before { write_claude_json('{ "oauthAccount": ') }
 
-      it 'is nil' do
-        expect(sut.email).to be_nil
-      end
+      it('is nil') { expect(sut.email).to be_nil }
     end
   end
 
   describe 'subscription?' do
-    context 'with rate_limits in the session' do
+    context 'with rate_limits, which needs no file' do
       let(:session) { { 'rate_limits' => { 'five_hour' => {} } } }
+      let(:sut) { described_class.new(session, reader:) }
 
-      before do
-        dont_allow(JSON).load_file
-      end
+      before { dont_allow(reader).read_json }
 
-      it 'is a subscription without reading the file' do
-        expect(sut.subscription?).to be true
-      end
+      it('is a subscription') { expect(sut.subscription?).to be true }
     end
 
     context 'with empty rate_limits in the session' do
       let(:session) { { 'rate_limits' => {} } }
 
-      it 'is a subscription' do
-        expect(sut.subscription?).to be true
-      end
+      it('is a subscription') { expect(sut.subscription?).to be true }
     end
 
     context 'without rate_limits and a Max organization' do
-      before do
-        write_organization_type('claude_max')
-      end
+      let(:account) { { 'organizationType' => 'claude_max' } }
 
-      it 'is a subscription' do
-        expect(sut.subscription?).to be true
-      end
+      before { save_account }
+
+      it('is a subscription') { expect(sut.subscription?).to be true }
     end
 
     context 'without rate_limits and a Pro organization' do
-      before do
-        write_organization_type('claude_pro')
-      end
+      let(:account) { { 'organizationType' => 'claude_pro' } }
 
-      it 'is a subscription' do
-        expect(sut.subscription?).to be true
-      end
+      before { save_account }
+
+      it('is a subscription') { expect(sut.subscription?).to be true }
     end
 
     context 'without rate_limits and an unknown organization' do
-      before do
-        write_organization_type('claude_other')
-      end
+      let(:account) { { 'organizationType' => 'claude_other' } }
 
-      it 'is not a subscription' do
-        expect(sut.subscription?).to be false
-      end
+      before { save_account }
+
+      it('is not a subscription') { expect(sut.subscription?).to be false }
     end
 
     context 'without rate_limits and no file' do
-      it 'is not a subscription' do
-        expect(sut.subscription?).to be false
-      end
+      it('is not a subscription') { expect(sut.subscription?).to be false }
     end
 
     context 'without rate_limits and a broken file' do
-      before do
-        write_claude_json('{ "oauthAccount": ')
-      end
+      before { write_claude_json('{ "oauthAccount": ') }
 
-      it 'is not a subscription' do
-        expect(sut.subscription?).to be false
-      end
+      it('is not a subscription') { expect(sut.subscription?).to be false }
     end
 
-    context 'without rate_limits and a file that is not a hash' do
-      before do
-        write_claude_json('[]')
-      end
+    context 'without rate_limits and no oauthAccount' do
+      before { write_claude_json('{}') }
 
-      it 'is not a subscription' do
-        expect(sut.subscription?).to be false
-      end
+      it('is not a subscription') { expect(sut.subscription?).to be false }
     end
 
     context 'without rate_limits and a null oauthAccount' do
-      before do
-        write_claude_json('{ "oauthAccount": null }')
-      end
+      before { write_claude_json('{ "oauthAccount": null }') }
 
-      it 'is not a subscription' do
-        expect(sut.subscription?).to be false
-      end
+      it('is not a subscription') { expect(sut.subscription?).to be false }
     end
+  end
+
+  describe 'one read of the file' do
+    let(:sut) { described_class.new(session, reader:) }
+    let(:path) { File.expand_path('~/.claude.json') }
+    let(:email) { 'ham@example.test' }
+    let(:account) do
+      { 'emailAddress' => email, 'organizationType' => 'claude_max' }
+    end
+    let(:answers) { [sut.email, sut.subscription?] }
+
+    before do
+      mock(reader).read_json(path) { { 'oauthAccount' => account } }.once
+    end
+
+    it('answers both from one read') { expect(answers).to eq([email, true]) }
   end
 end
