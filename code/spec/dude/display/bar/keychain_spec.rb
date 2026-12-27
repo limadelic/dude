@@ -84,7 +84,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       dont_allow(token).fetch
     end
 
-    it('shows the saved spend') { expect(sut.get).not_to be_nil }
+    it('shows the saved spend') { expect(bars.last).to eq '🌛 $12.50' }
   end
 
   describe 'under DUDE_NO_KEYCHAIN' do
@@ -167,6 +167,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
   describe 'with a fetch that has no spend' do
     before do
+      stub(Date).today { Date.new(2026, 6, 15) }
       mock(token).fetch { 'abc' }
       stub(cache).fetch { { spend: nil, limit: nil } }
       stub(checkpoint).read { day }
@@ -176,8 +177,8 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
     let(:write) do
       received(checkpoint).write(
-        spent: anything, date: anything,
-        month_spend_at_day_start: anything, days_left: anything
+        spent: nil, date: '2026-06-15',
+        month_spend_at_day_start: nil, days_left: 16
       ).times(0)
     end
 
@@ -207,7 +208,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       stub(checkpoint).read { day }
     end
 
-    it('reads the saved spend from the cache') { expect(sut.get).not_to be_nil }
+    it('reads the cached spend') { expect(bars.last).to eq '🌛 $12.50' }
   end
 
   describe 'with the default daily checkpoint' do
@@ -220,7 +221,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       stub(checkpoint).read { day }
     end
 
-    it('reads the day from the checkpoint') { expect(sut.get).not_to be_nil }
+    it('reads the checkpoint day') { expect(bars.last).to eq '🌛 $12.50' }
   end
 
   describe 'with a token and no activity url' do
