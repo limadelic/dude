@@ -93,13 +93,43 @@ describe Dude::Hooks do
     context 'with an old minion line of an older gem' do
       let(:cmd) { { 'type' => 'command', 'command' => 'dude minion dude' } }
       let(:old) { { 'matcher' => 'Bash|Edit|Write', 'hooks' => [cmd] } }
-      let(:data) { { 'hooks' => { 'PreToolUse' => [old] } } }
-      let(:placed) { other }
+      let(:data) do
+        { 'theme' => 'dark', 'hooks' => { 'PreToolUse' => [old] } }
+      end
+      let(:placed) do
+        {
+          'theme' => 'dark',
+          'hooks' => {
+            'PreToolUse' => [
+              {
+                'hooks' => [
+                  { 'type' => 'command', 'command' => '/x/dude minion' }
+                ]
+              }
+            ],
+            'PreCompact' => [
+              {
+                'hooks' => [
+                  { 'type' => 'command', 'command' => '/x/dude recap' }
+                ]
+              }
+            ],
+            'SessionStart' => [
+              {
+                'matcher' => 'compact',
+                'hooks' => [
+                  { 'type' => 'command', 'command' => '/x/dude recap' }
+                ]
+              }
+            ]
+          }
+        }
+      end
       let(:said) { output("hooks are on\n").to_stdout }
 
       before do
-        mock(file).write(other).ordered
-        mock(record).add_hooks(data, other).ordered
+        mock(file).write(placed).ordered
+        mock(record).add_hooks(data, placed).ordered
       end
 
       it('writes the placed and says on') { expect { run('on') }.to said }
