@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require 'dude/uninstall/parked'
+require_relative '../../../spec_helper'
+require 'dude/uninstall/steps/parked'
 require 'tmpdir'
 require 'fileutils'
 
-describe Dude::Uninstall::Parked do
+describe Dude::Uninstall::Steps::Parked do
   around do |example|
     Dir.mktmpdir do |dir|
       @home = File.join(File.realpath(dir), '.claude')

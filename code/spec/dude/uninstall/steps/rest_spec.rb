@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require 'dude/uninstall/rest'
+require_relative '../../../spec_helper'
+require 'dude/uninstall/steps/rest'
 
-describe Dude::Uninstall::Rest do
+describe Dude::Uninstall::Steps::Rest do
   include RR::DSL
 
   let(:sut) { described_class.new('/h', files, dirs) }

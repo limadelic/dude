@@ -1,9 +1,9 @@
-require_relative 'parked'
+require_relative 'steps/parked'
 require_relative 'settings_cleanup'
-require_relative 'bars'
+require_relative 'steps/bars'
 require_relative 'state_files'
 require_relative 'dudes'
-require_relative 'rest'
+require_relative 'steps/rest'
 
 module Dude
   class Uninstall

@@ -1,9 +1,9 @@
-require_relative '../../spec_helper'
-require 'dude/uninstall/bars'
+require_relative '../../../spec_helper'
+require 'dude/uninstall/steps/bars'
 require 'tmpdir'
 require 'fileutils'
 
-describe Dude::Uninstall::Bars do
+describe Dude::Uninstall::Steps::Bars do
   around do |example|
     Dir.mktmpdir do |dir|
       @home = File.realpath(dir)

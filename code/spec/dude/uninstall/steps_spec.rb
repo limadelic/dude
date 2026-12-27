@@ -26,10 +26,10 @@ describe Dude::Uninstall::Steps do
       dudes
     end
     stub(dudes).run { ['ann'] }
-    stub(parts::Parked).new('/h', '/f', ['ann']) { part('parked') }
-    stub(parts::Bars).new('/h', '/f') { part('bars') }
+    stub(described_class::Parked).new('/h', '/f', ['ann']) { part('parked') }
+    stub(described_class::Bars).new('/h', '/f') { part('bars') }
     stub(parts::StateFiles).new('/h', '/f', keep: keep) { part('state') }
-    stub(parts::Rest).new('/h') { rest }
+    stub(described_class::Rest).new('/h') { rest }
     stub(rest).tidy { tidied << 'tidy' }
     stub(rest).run { |given| [*tidied, given.size.to_s] }
     described_class.new('/h', '/d').run('/f', notes)
