@@ -6,8 +6,9 @@ describe Dude::Dudes::Parentage do
 
   describe '.row' do
     let(:row) { described_class.row('a ⑂ b ⑂ c', 'x') }
+    let(:expected) { { 'id' => 'x', 'parent' => 'a', 'fork' => 'b ⑂ c' } }
 
-    it('cuts a name with two marks') { expect(row['fork']).to eq('b') }
+    it('keeps the whole fork name') { expect(row).to eq(expected) }
   end
 
   describe '#dom' do
