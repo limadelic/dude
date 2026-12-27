@@ -50,6 +50,15 @@ describe Dude::StatusLine::RateLimit do
 
         it('shows 9 filled blocks') { expect(bar.count('█')).to eq 9 }
       end
+
+      context 'at 150% used (more than the window)' do
+        let(:used_pct) { 150 }
+        let(:elapsed_pct) { 20 }
+
+        it('caps the bar at 9 filled blocks') do
+          expect(output).to eq("\e[31m🌞 █████████\e[0m")
+        end
+      end
     end
 
     describe 'color by burn rate' do
