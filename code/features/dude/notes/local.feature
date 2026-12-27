@@ -53,15 +53,9 @@ Feature: Local prints the local of this session, or one section of it
       | no section named nothing |
 
   @roster:plainlocal
-  Scenario: Local with no words in a plain shell prints the whole local of dude
+  Scenario: Local with no words in a plain shell fails with no session
     * > dude local
-      """
-      # dude
-
-      ## Todo
-
-      - water the beans
-      """
+      | failed: no session |
 
   @roster:plainlocal
   Scenario: Local with todo in a plain shell prints the todo of dude
@@ -73,9 +67,9 @@ Feature: Local prints the local of this session, or one section of it
       """
 
   @roster:none
-  Scenario: Local with no dude in a plain shell says so
+  Scenario: Local with no dude in a plain shell fails with no session
     * > dude local
-      | No local for dude: ask dude to add your row. |
+      | failed: no session |
 
   @roster:sprigless @dude:sprig
   Scenario: Local with no local file says so

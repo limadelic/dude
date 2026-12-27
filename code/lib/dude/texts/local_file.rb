@@ -20,7 +20,7 @@ module Dude
       private
 
       def print_local(words)
-        file = path
+        file = path(words)
         missing = "no local at #{Homes.tilde(file)}"
         unreadable = "cannot read #{Homes.tilde(file)}"
         Document.new(file, missing, unreadable).run(words)
@@ -40,12 +40,16 @@ module Dude
         false
       end
 
-      def path
+      def path(words)
         own = Helpers::CallerLocal.new(Helpers.registry)
-        name = own.name || Grammar::SectionName.default
+        name = own.name || default_name(words)
         abort 'failed: no session' unless name
         file = own.name ? own.path : Local::Resolver.path_of(name)
         file || abort(Local::Block.missing(name))
+      end
+
+      def default_name(words)
+        Grammar::SectionName.default unless words.empty?
       end
     end
   end

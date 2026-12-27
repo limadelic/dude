@@ -73,4 +73,16 @@ describe Dude::Texts::LocalFile do
         .to raise_error(SystemExit, 'failed: no session')
     end
   end
+
+  context 'in a plain shell with no words' do
+    before do
+      stub(own).name { nil }
+      stub(Dude::Grammar::SectionName).default { 'dude' }
+      stub($stdin).tty? { true }
+    end
+
+    it 'says there is no session' do
+      expect { sut.run([]) }.to raise_error(SystemExit, 'failed: no session')
+    end
+  end
 end
