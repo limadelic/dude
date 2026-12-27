@@ -49,6 +49,12 @@ describe Dude::Dudes::Lists::Twins do
     end
   end
 
+  context 'with one session in two rows' do
+    let(:rows) { [row('one'), row('one')] }
+
+    it('is empty') { expect { sut.run }.to output(json([], [])).to_stdout }
+  end
+
   context 'with a session out of each dom' do
     let(:rows) { [row('one', 'finch', '/away')] }
 

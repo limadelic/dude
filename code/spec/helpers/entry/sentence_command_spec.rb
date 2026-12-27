@@ -123,6 +123,8 @@ describe Dude::Helpers::Entry::SentenceCommand do
   end
 
   describe '#call' do
+    let(:text) { "#{Dude::Helpers::Usage::TEXT}\n" }
+
     context 'when the sentence is dude otter rm' do
       let(:words) { %w[@ otter rm] }
       let(:command) { Object.new }
@@ -221,19 +223,8 @@ describe Dude::Helpers::Entry::SentenceCommand do
         end
 
         it('exits 1') { expect(exit_error.status).to eq 1 }
+        it('prints the usage') { expect { quiet }.to output(text).to_stderr }
       end
-    end
-
-    context 'when the usage is printed' do
-      let(:words) { %w[ls on] }
-      let(:text) { "#{Dude::Helpers::Usage::TEXT}\n" }
-
-      before do
-        dont_allow(Dude::Dudes::Talk::Message).new
-        guard
-      end
-
-      it('prints the usage') { expect { quiet }.to output(text).to_stderr }
     end
   end
 
