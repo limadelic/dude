@@ -38,7 +38,7 @@ module Dude
         data = @file.read
         return true unless data
 
-        hooks = recorded_hooks & Settings::SettingsRecord.hook_lines(data)
+        hooks = own_hooks & Settings::SettingsRecord.hook_lines(data)
         status_left?(data) || hooks.any?
       end
 
@@ -57,13 +57,13 @@ module Dude
       end
 
       def clean(data)
-        data = data.except('statusLine') if recorded_status?(data)
-        Settings::RecordedHooks.new(recorded_hooks).strip(data)
+        data = data.except('statusLine') if own_status?(data)
+        Settings::RecordedHooks.new(own_hooks).strip(data)
       end
 
-      def recorded_hooks = @record.fetch('hooks', [])
+      def own_hooks = @record.fetch('hooks', [])
 
-      def recorded_status?(data)
+      def own_status?(data)
         recorded = @record['statusLine']
         !recorded.nil? && data['statusLine'] == recorded
       end
