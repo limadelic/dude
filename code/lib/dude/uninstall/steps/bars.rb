@@ -52,7 +52,7 @@ module Dude
         end
 
         def ours?(id)
-          id.is_a?(String) && StatusLine::BarSnapshot::ID.match?(id)
+          StatusLine::BarSnapshot::ID.match?(id)
         end
 
         def shape?(path)
@@ -74,7 +74,7 @@ module Dude
         end
 
         def outside?
-          Pathname.new(@dir).expand_path.ascend
+          Pathname.new(@dir).ascend
             .none? { @files.exist?(_1 + '.git') }
         end
       end
