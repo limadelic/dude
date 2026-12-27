@@ -105,9 +105,7 @@ describe Dude::Grammar::CommandShapes do
     let(:found) { rows.transform_values { |args, _| sut.tail_last?(*args) } }
     let(:wanted) { rows.transform_values(&:last) }
 
-    it('is true only when the rest is the whole tail') do
-      expect(found).to eq(wanted)
-    end
+    it('is true only for the whole tail') { expect(found).to eq(wanted) }
   end
 
   describe '#name_size' do
