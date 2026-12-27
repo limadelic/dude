@@ -1,0 +1,45 @@
+class Ship
+  class Package
+    VERSION = /(s\.version\s+= ')([^']+)'/
+
+    def initialize(commit, shell, files: File)
+      @commit = commit
+      @shell = shell
+      @files = files
+    end
+
+    def build(folder, number)
+      export(folder)
+      version = stamp("#{folder}/code/duder.gemspec", number)
+      @shell.run(
+        'gem build', 'gem', 'build', 'duder.gemspec', chdir: "#{folder}/code"
+      )
+      ["#{folder}/code/duder-#{version}.gem", version]
+    end
+
+    private
+
+    def export(folder)
+      top = @shell.run(
+        'git rev-parse', 'git', 'rev-parse', '--show-toplevel'
+      ).strip
+      tar = File.join(folder, 'dude.tar')
+      @shell.run(
+        'git archive', 'git', '-C', top, 'archive', '-o', tar, @commit, 'code'
+      )
+      @shell.run('tar', 'tar', '-x', '-C', folder, '-f', tar)
+    end
+
+    def stamp(path, number)
+      text = @files.read(path)
+      version = "#{text[VERSION, 2]}.#{number}"
+      @files.write(path, meta(text, version))
+      version
+    end
+
+    def meta(text, version)
+      stamped = text.sub(VERSION) { "#{$1}#{version}'" }
+      stamped.sub(/^end\s*\z/, "  s.metadata['commit'] = '#{@commit}'\nend\n")
+    end
+  end
+end
