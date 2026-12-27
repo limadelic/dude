@@ -115,6 +115,28 @@ describe Dude::Dudes::Roster::Renamer do
     it('keeps the fork with him') { expect(renamed).to eq(rows) }
   end
 
+  context 'when a removed walter has a live fork' do
+    let(:names) { { 'walter' => 'walter1', 'walter ⑂ dew' => 'walter1 ⑂ dew' } }
+    let(:dudes) do
+      {
+        'walter' => { 'id' => 'old', 'removed' => true, 'type' => 'solo' },
+        'walter ⑂ dew' => {
+          'id' => 'd1', 'type' => 'core', 'parent' => 'walter', 'dom' => nil
+        }
+      }
+    end
+    let(:walter_rows) do
+      {
+        'walter1' => { 'id' => 'old', 'removed' => true, 'type' => 'solo' },
+        'walter1 ⑂ dew' => {
+          'id' => 'd1', 'type' => 'core', 'parent' => 'walter1', 'dom' => nil
+        }
+      }
+    end
+
+    it('gives the fork to walter1') { expect(renamed).to eq(walter_rows) }
+  end
+
   context 'when a row is only an id' do
     let(:names) { { 'oak' => 'bark' } }
 
