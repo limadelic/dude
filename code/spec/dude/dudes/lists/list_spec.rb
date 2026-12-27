@@ -601,7 +601,8 @@ describe Dude::Dudes::Lists::List do
         'beta.dash' => { 'dom' => 'beta', 'type' => 'idol' },
         'beta.dash ⑂ spark' => {
           'dom' => 'beta', 'parent' => 'beta.dash', 'fork' => 'spark'
-        }
+        },
+        'beta.kentucky' => { 'dom' => 'beta', 'type' => 'idol' }
       )
     end
     let(:dom_of) do
@@ -612,7 +613,8 @@ describe Dude::Dudes::Lists::List do
         { 'name' => 'beta.kent', 'state' => 'idle' },
         { 'name' => 'beta.kent ⑂ kid', 'state' => 'idle' },
         { 'name' => 'beta.dash', 'state' => 'idle' },
-        { 'name' => 'beta.dash ⑂ spark', 'state' => 'idle' }
+        { 'name' => 'beta.dash ⑂ spark', 'state' => 'idle' },
+        { 'name' => 'beta.kentucky', 'state' => 'idle' }
       ]
     end
 
@@ -785,6 +787,10 @@ describe Dude::Dudes::Lists::List do
 
     it 'keeps the rows of the type that match' do
       expect(sut.call('core', globs: ['alpha*'])).to eq(alpha_rows)
+    end
+
+    it 'leaves out the rows of another type that match' do
+      expect(sut.call('idol', globs: ['alpha*'])).to eq('')
     end
   end
 
