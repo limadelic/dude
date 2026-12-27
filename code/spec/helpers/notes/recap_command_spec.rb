@@ -74,7 +74,7 @@ describe Dude::Helpers::Notes::RecapCommand do
   context 'when the pipe cannot be read' do
     before { stub(stdin).read { raise IOError } }
 
-    it('does not raise') { expect { run }.not_to raise_error }
+    it('gives nil when the pipe cannot be read') { expect(run).to eq nil }
   end
 
   context 'with broken local files' do
@@ -174,7 +174,7 @@ describe Dude::Helpers::Notes::RecapCommand do
       end
 
       it('prints nothing') { expect { run }.not_to output.to_stdout }
-      it('does not raise') { expect { run }.not_to raise_error }
+      it('gives nil when the work raises') { expect(run).to eq nil }
     end
 
     context 'when the guard allows the tool call' do
@@ -278,7 +278,7 @@ describe Dude::Helpers::Notes::RecapCommand do
         stub(line).call { raise 'boom' }
       end
 
-      it('does not raise') { expect { run }.not_to raise_error }
+      it('gives nil when the work raises') { expect(run).to eq nil }
     end
   end
 
