@@ -15,12 +15,13 @@ module Dude
         'edited or not recorded'.freeze
 
       def initialize(path, record_path, folder,
-        file: Settings::SettingsFile.new(path), backup: Backup.new)
+        file: Settings::SettingsFile.new(path), backup: Backup.new,
+        record: Settings::SettingsFile.new(record_path))
         @path = path
         @folder = folder
         @file = file
         @backup = backup
-        @record = Settings::SettingsFile.new(record_path).read || {}
+        @record = record.read || {}
       end
 
       def run
