@@ -39,7 +39,10 @@ describe Dude::StatusLine::SectionBuilder do
       let(:other) { builder.build(%w[context usage]).compact }
       let(:brain) { "\e[32m🧠 ░░░░░░░░░\e[0m" }
 
-      before { stub(provider).get { nil } }
+      before do
+        stub(provider).get { nil }
+        stub(ENV).[]('TERMINAL_EMULATOR') { nil }
+      end
 
       it('shows no bar') { expect(usage.compact).to eq [] }
 
@@ -59,6 +62,8 @@ end
 
 describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   include RR::DSL
+
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
   let(:env) { {} }
   let(:cache) { Object.new }
