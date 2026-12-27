@@ -52,10 +52,8 @@ module Dude
 
         def band_for_dude(dude_id)
           usage = dude_usage
-          return nil if usage.active_count <= 1
-
           ratio = usage.ratio(dude_id)
-          band_color(ratio, usage.active_count) if ratio
+          band_color(ratio, usage.active_count)
         end
 
         def current_dude
