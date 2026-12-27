@@ -135,7 +135,8 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       },
       'with no days left' => {
         spent: 30.0, date: '2026-06-15', month_spend_at_day_start: 30.0
-      }
+      },
+      'with no checkpoint yet' => {}
     }.each do |name, stale|
       context name do
         let(:day) { stale }
