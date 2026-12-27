@@ -340,6 +340,26 @@ describe Dude::Dudes::Sleep::Park do
     it('returns true') { expect(result).to be(true) }
   end
 
+  context 'when the live row is also listed as stopped' do
+    let(:found) { state_path }
+    let(:all) { [row.merge('state' => 'stopped')] }
+
+    before { park_all(flags: flags) }
+
+    it('parks the live row and stops it') { expect(result).to be(true) }
+  end
+
+  context 'when dead and there is no session id' do
+    let(:session) { nil }
+    let(:dead) { true }
+    let(:live) { [] }
+    let(:all) { [row.except('pid').merge('sessionId' => nil)] }
+
+    before { dont_allow(parked).save }
+
+    it('does nothing') { expect(result).to be_nil }
+  end
+
   context 'when the session is idle but not live' do
     let(:live) { [] }
     let(:all) { [row.merge('state' => 'idle')] }
@@ -425,6 +445,14 @@ describe Dude::Dudes::Sleep::Park do
     end
 
     it('raises that it has no job') { expect(error.message).to eq('no job') }
+
+    context 'with a block' do
+      let(:result) { sut.call { yielded.call } }
+
+      before { dont_allow(yielded).call }
+
+      it('raises before it yields') { expect(error.message).to eq('no job') }
+    end
   end
 
   context 'when the collaborators are the defaults' do
