@@ -11,25 +11,25 @@ describe Dude::Transcript::Tally::CacheStore do
   let(:home_file) { "#{Spec::Home.dir}/.claude/dude/usage_cache.json" }
   let(:home_folder) { "#{Spec::Home.dir}/.claude/dude" }
   let(:json) { '{"files":{},"windows":{}}' }
+  let(:fresh) { { files: {}, windows: {} } }
   let(:files) { Object.new }
   let(:tools) { Object.new }
   let(:price_table) { Object.new }
   let(:sut) { described_class.new(path, files:, tools:) }
 
   describe '#load' do
-    let(:cache) { Object.new }
-
-    subject(:loaded) { sut.load(price_table) }
-
-    before { stub(Dude::Transcript::Tally::Cache).new(price_table) { cache } }
+    let(:loaded) { sut.load(price_table).to_h }
 
     context 'when the file is read' do
+      let(:cache) { Object.new }
+
       before do
+        stub(Dude::Transcript::Tally::Cache).new(price_table) { cache }
         mock(files).read(path, encoding: Encoding::UTF_8) { '{"files":{}}' }
         mock(cache).from_h({ 'files' => {} })
       end
 
-      it('fills the cache') { expect(loaded).to be cache }
+      it('fills the cache') { expect(sut.load(price_table)).to be cache }
     end
 
     context 'when the file is missing' do
@@ -37,39 +37,36 @@ describe Dude::Transcript::Tally::CacheStore do
         mock(files).read(path, encoding: Encoding::UTF_8) do
           raise Errno::ENOENT
         end
-        dont_allow(cache).from_h
       end
 
-      it('returns a fresh cache') { expect(loaded).to be cache }
+      it('missing file gives a fresh cache') { expect(loaded).to eq fresh }
     end
 
     context 'when the JSON is invalid' do
-      before do
-        mock(files).read(path, encoding: Encoding::UTF_8) { '{ nope' }
-        dont_allow(cache).from_h
-      end
+      before { mock(files).read(path, encoding: Encoding::UTF_8) { '{ nope' } }
 
-      it('returns a fresh cache on bad JSON') { expect(loaded).to be cache }
+      it('bad JSON gives a fresh cache') { expect(loaded).to eq fresh }
     end
 
     context 'when the read raises' do
       before do
         mock(files).read(path, encoding: Encoding::UTF_8) { raise IOError }
-        dont_allow(cache).from_h
       end
 
-      it('returns a fresh cache on read error') { expect(loaded).to be cache }
+      it('read error gives a fresh cache') { expect(loaded).to eq fresh }
     end
 
     context 'with the default files' do
       let(:sut) { described_class.new }
+      let(:cache) { Object.new }
 
       before do
+        stub(Dude::Transcript::Tally::Cache).new(price_table) { cache }
         mock(File).read(home_file, encoding: Encoding::UTF_8) { '{"files":{}}' }
         mock(cache).from_h({ 'files' => {} })
       end
 
-      it('reads the default path') { expect(loaded).to be cache }
+      it('reads the default path') { expect(sut.load(price_table)).to be cache }
     end
   end
 
@@ -97,7 +94,7 @@ describe Dude::Transcript::Tally::CacheStore do
         stub(files).rename(temp_path, path)
       end
 
-      it('makes the folder') { sut.save(cache) }
+      it('makes the folder with the given tools') { sut.save(cache) }
     end
 
     context 'when the cache is written' do
@@ -129,7 +126,7 @@ describe Dude::Transcript::Tally::CacheStore do
         mock(files).rename(temp_path, path)
       end
 
-      it('makes the folder with FileUtils') { sut.save(cache) }
+      it('makes the folder with FileUtils by default') { sut.save(cache) }
     end
   end
 
