@@ -69,6 +69,9 @@ describe Dude::StatusLine::SectionBuilder do
     let(:context_out) do
       described_class.new(session, activity, 10, 60, **deps).build(['context'])
     end
+    let(:context_bar) { ["\e[32m🧠 █░░░░░░░░\e[0m"] }
+    let(:tomato) { Object.new.tap { |p| stub(p).to_s { '🍅' } } }
+    let(:pomo_out) { builder.build(['pomo']) }
 
     def models(given)
       described_class.new(session, given, 41, 41, **deps).build(['models'])
@@ -80,15 +83,16 @@ describe Dude::StatusLine::SectionBuilder do
       dont_allow(spend).new
       dont_allow(Dude::StatusLine::Models).new(session, nil, {})
       stub(Dude::StatusLine::Models).new(session, {}, {}) { models_piece }
+      stub(Dude::Pomo::Pomo).new.with_no_args { tomato }
     end
 
     it('computes only the asked piece') { expect(piece.size).to eq(1) }
 
     it('reads no activity as none') { expect(models(nil)).to eq(['🎭']) }
 
-    it('takes the context and its base apart') do
-      expect(context_out).to eq(["\e[32m🧠 █░░░░░░░░\e[0m"])
-    end
+    it('shows the pomo piece') { expect(pomo_out).to eq(['🍅']) }
+
+    it('splits context and base') { expect(context_out).to eq(context_bar) }
   end
 
   describe 'the whole bar' do
@@ -115,14 +119,15 @@ describe Dude::StatusLine::SectionBuilder do
         '🐹'
       ]
     end
+    let(:no_list) { [pinned[1], nil, pinned[3]] }
 
     before do
-      stub(Dude::Pomo::Pomo).new { pomo }
-      stub(Dude::StatusLine::Models).new { models_piece }
+      stub(Dude::Pomo::Pomo).new.with_no_args { pomo }
+      stub(Dude::StatusLine::Models).new(session, {}, {}) { models_piece }
       stub(Dude::StatusLine::AccountBand).new(account) { band }
       stub(sun).new(session) { sun_band }
       stub(week).new(session) { week_band }
-      stub(spend).new { provider }
+      stub(spend).new.with_no_args { provider }
     end
 
     context 'on a subscription' do
@@ -169,9 +174,7 @@ describe Dude::StatusLine::SectionBuilder do
         let(:limits) { { 'five_hour' => five_hour } }
         let(:week_value) { :red }
 
-        it('hides a seven-day band with no window') do
-          expect(usage).not_to include(red)
-        end
+        it('hides a band with no window') { expect(usage).not_to include(red) }
       end
 
       context 'with a seven-day window with no used percentage' do
@@ -183,9 +186,7 @@ describe Dude::StatusLine::SectionBuilder do
       context 'with no resets_at on the five-hour window' do
         let(:five_hour) { { 'used_percentage' => 41 } }
 
-        it('shows the used share when the reset is missing') do
-          expect(usage).to include(sun_bar)
-        end
+        it('shows the used share') { expect(usage).to include(sun_bar) }
       end
 
       context 'with a five-hour band value' do
@@ -223,9 +224,7 @@ describe Dude::StatusLine::SectionBuilder do
       context 'with no dude hot' do
         let(:hot) { '' }
 
-        it('gives no list piece') do
-          expect(pieces).to eq([pinned[1], nil, pinned[3]])
-        end
+        it('gives no list piece') { expect(pieces).to eq(no_list) }
       end
     end
 
@@ -235,9 +234,7 @@ describe Dude::StatusLine::SectionBuilder do
       context 'with a stale usage cache' do
         let(:list_data) { nil }
 
-        it('asks no dude list') do
-          expect(pieces).to eq([pinned[1], nil, pinned[3]])
-        end
+        it('asks no dude list') { expect(pieces).to eq(no_list) }
       end
 
       context 'with no rate limits' do
@@ -271,6 +268,27 @@ describe Dude::StatusLine::SectionBuilder do
         it('shows no spend bars') { expect(pieces).to eq([nil, nil]) }
       end
     end
+  end
+
+  describe 'the sun band' do
+    let(:pieces) { builder.build(['usage']) }
+
+    before do
+      stub(list).new(dude_usage, registry) { dude_list }
+      stub(week).new(session) { week_band }
+      mock(sun).new(session) { sun_band }.once
+    end
+
+    it('asks for the sun band once') { expect(pieces.size).to eq(3) }
+  end
+
+  describe 'the spend provider' do
+    let(:subscribed) { false }
+    let(:pieces) { builder.build(['usage']) }
+
+    before { mock(spend).new.with_no_args { provider }.once }
+
+    it('asks for the spend provider once') { expect(pieces.size).to eq(2) }
   end
 
   describe 'with no roles given' do
@@ -345,7 +363,7 @@ describe Dude::StatusLine::SectionBuilder do
         ]
       end
 
-      before { mock(spend_class).new { provider } }
+      before { mock(spend_class).new.with_no_args { provider } }
 
       it('takes the spend provider') { expect(usage).to eq(bars_pieces) }
     end
