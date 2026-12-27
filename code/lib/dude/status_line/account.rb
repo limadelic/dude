@@ -14,7 +14,7 @@ module Dude
       def subscription?
         return true if @session['rate_limits']
 
-        SUBSCRIPTIONS.include?(organization_type)
+        SUBSCRIPTIONS.include?(org_type)
       end
 
       def email
@@ -23,7 +23,7 @@ module Dude
 
       private
 
-      def organization_type
+      def org_type
         config.dig('oauthAccount', 'organizationType')
       end
 
