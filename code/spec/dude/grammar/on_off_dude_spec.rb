@@ -57,6 +57,24 @@ describe Dude::Grammar::OnOffDude do
     it('is taken') { expect(taken).to be(true) }
   end
 
+  context 'when the dude kiwi is in the roster and switched off' do
+    let(:group) { %w[kiwi] }
+    let(:roster) { { 'kiwi' => {} } }
+    let(:switches) { %w[kiwi] }
+    let(:word) { 'off' }
+
+    it('is taken') { expect(taken).to be(true) }
+  end
+
+  context 'when the dude heron with a fork name is switched on' do
+    let(:group) { %w[heron ⑂ pear] }
+    let(:roster) { { 'heron ⑂ pear' => {} } }
+    let(:switches) { ['heron ⑂ pear'] }
+    let(:word) { 'on' }
+
+    it('is taken') { expect(taken).to be(true) }
+  end
+
   context 'when the dude kiwi is in the roster and not switched' do
     let(:group) { %w[kiwi] }
     let(:roster) { { 'kiwi' => {} } }
