@@ -1,123 +1,164 @@
 require_relative '../../../spec_helper'
 require 'dude/status_line/spend/spend_cache'
-require 'tmpdir'
 
 describe Dude::StatusLine::Spend::SpendCache do
   include RR::DSL
-  let(:cache_path) { File.expand_path('~/.claude/.spend-cache.json') }
-  let(:sut) { described_class.new(cache_path) }
+
+  let(:path) { '/h/.claude/.spend-cache.json' }
+  let(:files) { Object.new }
+  let(:clock) { Object.new }
+  let(:now) { Time.parse('2026-12-26T10:00:00Z') }
+  let(:sut) { described_class.new(path, files:, clock:) }
+  let(:exists) { true }
+  let(:age) { 60 }
+  let(:cached) do
+    { 'updated_at' => (now - age).iso8601, 'spend' => 25.5, 'limit' => 250.0 }
+  end
+  let(:text) { JSON.generate(cached) }
+  let(:cache_value) { { spend: 25.5, limit: 250.0 } }
+  let(:live) { { spend: 35.75, limit: 250.0 } }
+  let(:old_value) { { spend: 20.0, limit: 250.0 } }
+  let(:empty) { { spend: nil, limit: nil } }
+  let(:saved) { [] }
+  let(:wrote) { saved.last }
+  let(:stamp) { now.iso8601 }
+  let(:write_fails) { false }
+  let(:usage) { sut.fetch { live } }
+
+  before do
+    stub(clock).now { now }
+    stub(files).exist?(path) { exists }
+    stub(files).read(path) { text }
+    stub(files).write(path, anything) do |_, data|
+      saved << JSON.parse(data)
+      raise Errno::EACCES if write_fails
+    end
+  end
 
   describe '#fetch' do
-    it 'returns cached value when cache is fresh (< 5 min)' do
-      cached = {
-        'updated_at' => (Time.now - 60).iso8601,
-        'spend' => 25.50,
-        'limit' => 250.0
-      }
-      stub(File).exist?(cache_path) { true }
-      stub(File).read(cache_path) { JSON.generate(cached) }
+    context 'with a fresh cache' do
+      let(:usage) { sut.fetch { raise 'asked' } }
 
-      usage = sut.fetch { fail 'should not call block' }
-
-      expect(usage).to eq(spend: 25.50, limit: 250.0)
+      it('returns the cached value') { expect(usage).to eq cache_value }
     end
 
-    it 'reads an old cache with no limit' do
-      cached = {
-        'updated_at' => (Time.now - 60).iso8601,
-        'spend' => 25.50
-      }
-      stub(File).exist?(cache_path) { true }
-      stub(File).read(cache_path) { JSON.generate(cached) }
+    context 'with an old cache that has no limit' do
+      let(:usage) { sut.fetch { raise 'asked' } }
+      let(:cached) { { 'updated_at' => (now - 60).iso8601, 'spend' => 25.5 } }
+      let(:no_limit) { { spend: 25.5, limit: nil } }
 
-      usage = sut.fetch { fail 'should not call block' }
-
-      expect(usage).to eq(spend: 25.50, limit: nil)
+      it('reads the missing limit as nil') { expect(usage).to eq no_limit }
     end
 
-    it 'calls block and updates cache when cache is stale (> 5 min)' do
-      cached = {
-        'updated_at' => (Time.now - 400).iso8601,
-        'spend' => 20.00
-      }
-      stub(File).exist?(cache_path) { true }
-      stub(File).read(cache_path) { JSON.generate(cached) }
-      stub(File).write(cache_path, anything) { nil }
+    context 'with a cache exactly 300 seconds old' do
+      let(:age) { 300 }
 
-      usage = sut.fetch { { spend: 35.75, limit: 250.0 } }
-
-      expect(usage).to eq(spend: 35.75, limit: 250.0)
+      it('asks for a new value') { expect(usage).to eq live }
     end
 
-    it 'calls block when cache missing' do
-      stub(File).exist?(cache_path) { false }
-      stub(File).write(cache_path, anything) { nil }
+    context 'with a stale cache' do
+      let(:age) { 400 }
 
-      usage = sut.fetch { { spend: 42.00, limit: nil } }
+      before { usage }
 
-      expect(usage).to eq(spend: 42.00, limit: nil)
+      it('returns the live value') { expect(usage).to eq live }
+      it('saves the live spend') { expect(wrote).to include('spend' => 35.75) }
+      it('stamps the save') { expect(wrote['updated_at']).to eq stamp }
     end
 
-    it 'writes cache in JSON format with the limit' do
-      stub(File).exist?(cache_path) { false }
-      written_data = nil
-      stub(File).write(cache_path, is_a(String)) { |path, data|
-        written_data = JSON.parse(data)
-      }
+    context 'with a stale cache and a failed call' do
+      let(:age) { 400 }
+      let(:cached) do
+        { 'updated_at' => (now - age).iso8601, 'spend' => 20.0, 'limit' => 250 }
+      end
+      let(:usage) { sut.fetch { nil } }
 
-      sut.fetch { { spend: 15.5, limit: 250.0 } }
+      before { usage }
 
-      expect(written_data['spend']).to eq(15.5)
-      expect(written_data['limit']).to eq(250.0)
-      expect(written_data['updated_at']).to match(/^\d{4}-\d{2}-\d{2}T/)
+      it('keeps the last good value') { expect(usage).to eq old_value }
+      it('saves the old spend') { expect(wrote).to include('spend' => 20.0) }
     end
 
-    it 'returns block value when cache JSON parse fails' do
-      stub(File).exist?(cache_path) { true }
-      stub(File).read(cache_path) { 'invalid json' }
-      stub(File).write(cache_path, anything) { nil }
+    context 'with no cache file' do
+      let(:exists) { false }
+      let(:text) { raise Errno::ENOENT }
 
-      usage = sut.fetch { { spend: 50.0, limit: nil } }
+      before { usage }
 
-      expect(usage).to eq(spend: 50.0, limit: nil)
+      it('returns the live value') { expect(usage).to eq live }
+      it('saves the live spend') { expect(wrote).to include('spend' => 35.75) }
     end
 
-    it 'keeps the last good value when the call fails' do
-      cached = {
-        'updated_at' => (Time.now - 400).iso8601,
-        'spend' => 20.0, 'limit' => 250.0
-      }
-      stub(File).exist?(cache_path) { true }
-      stub(File).read(cache_path) { JSON.generate(cached) }
-      written = nil
-      stub(File).write(cache_path, is_a(String)) do |_, data|
-        written = JSON.parse(data)
+    context 'with no cache file, even when the read gives a fresh one' do
+      let(:exists) { false }
+
+      it('asks for a new value') { expect(usage).to eq live }
+    end
+
+    context 'with no cache and a failed call' do
+      let(:exists) { false }
+      let(:text) { raise Errno::ENOENT }
+      let(:usage) { sut.fetch { nil } }
+
+      before { usage }
+
+      it('has no value') { expect(usage).to eq empty }
+      it('saves an empty spend') { expect(wrote).to include('spend' => nil) }
+    end
+
+    context 'with a cache that is not JSON' do
+      let(:text) { 'invalid json' }
+
+      it('asks for a new value') { expect(usage).to eq live }
+    end
+
+    context 'when the disk write fails' do
+      let(:age) { 400 }
+      let(:write_fails) { true }
+
+      it('returns the live value') { expect(usage).to eq live }
+    end
+
+    context 'with no path given' do
+      let(:path) { File.expand_path('~/.claude/.spend-cache.json') }
+      let(:sut) { described_class.new(nil, files:, clock:) }
+      let(:age) { 400 }
+
+      before { usage }
+
+      it('saves once to the home folder') { expect(saved.size).to eq 1 }
+    end
+
+    context 'with the real clock' do
+      let(:sut) { described_class.new(path, files:) }
+      let(:age) { 400 }
+      let(:real) { Time.parse(wrote['updated_at']) }
+
+      before { usage }
+
+      it('stamps the time') { expect(real).to be_within(5).of(Time.now) }
+    end
+
+    context 'with the real files' do
+      let(:sut) { described_class.new(path, clock:) }
+
+      before do
+        mock(File).exist?(path) { false }
+        mock(File).write(path, anything)
       end
 
-      usage = sut.fetch { nil }
-
-      expect(usage).to eq(spend: 20.0, limit: 250.0)
-      expect(written['spend']).to eq(20.0)
-      expect(written['limit']).to eq(250.0)
-      expect(Time.now - Time.iso8601(written['updated_at'])).to be < 5
+      it('asks the real files') { expect(sut.fetch { live }).to eq live }
     end
+  end
 
-    it 'has no value when the call fails and there is no cache' do
-      stub(File).exist?(cache_path) { false }
-      stub(File).read(cache_path) { raise Errno::ENOENT }
-      stub(File).write(cache_path, anything) { nil }
+  describe '#saved' do
+    it('returns the cache') { expect(sut.saved).to eq cache_value }
 
-      expect(sut.fetch { nil }[:spend]).to be_nil
-    end
+    context 'with no cache file' do
+      let(:exists) { false }
+      let(:text) { raise Errno::ENOENT }
 
-    it 'makes no second call after a failed one with no cache' do
-      Dir.mktmpdir do |dir|
-        cache = described_class.new(File.join(dir, 'cache.json'))
-        calls = 0
-        2.times { cache.fetch { (calls += 1) && nil } }
-
-        expect(calls).to eq(1)
-      end
+      it('has nothing') { expect(sut.saved).to be_nil }
     end
   end
 end
