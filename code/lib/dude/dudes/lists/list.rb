@@ -82,7 +82,7 @@ module Dude
 
         def dom_blocks(doms, rows, placed, kept)
           dom_order(doms, placed, kept, rows).flat_map do |name|
-            dom = @known.fetch(name, { 'name' => name })
+            dom = @known.fetch(name)
             dom_block(dom, rows, placed, kept)
           end
         end
