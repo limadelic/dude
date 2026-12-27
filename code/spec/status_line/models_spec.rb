@@ -6,7 +6,7 @@ describe Dude::StatusLine::Models do
 
   before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
-  let(:sut) { described_class.new(session, {}, counts, account) }
+  let(:sut) { described_class.new(session, counts, account) }
   let(:session) { { 'model' => { 'id' => model } } }
   let(:model) { 'claude-opus-4-8' }
   let(:account) { Object.new }
@@ -141,7 +141,7 @@ describe Dude::StatusLine::Models do
     end
 
     context 'with no counts and no account given' do
-      let(:sut) { described_class.new(session, {}, {}) }
+      let(:sut) { described_class.new(session, {}) }
 
       before { mock(Dude::StatusLine::Account).new(session) { account } }
 

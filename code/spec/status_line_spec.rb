@@ -9,10 +9,9 @@ describe Dude::StatusLine::Runner do
   include_context 'StatusLine helpers'
   include_context 'made-up home'
 
-  let(:sut) { Dude::StatusLine::Runner.new(session_input, activity: activity_data) }
+  let(:sut) { Dude::StatusLine::Runner.new(session_input) }
   let(:pomo_instance) { Object.new }
   let(:session_input) { session }
-  let(:activity_data) { activity }
 
   before do
     stub(pomo_instance).to_s { nil }

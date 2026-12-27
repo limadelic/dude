@@ -50,7 +50,6 @@ module Examples
 
     RSpec.shared_context 'StatusLine helpers' do
       let(:session) { mock_session('opus', 25).to_json }
-      let(:activity) { mock_activity }
 
       def mock_session(model = 'opus', context = 25)
         {
@@ -60,41 +59,6 @@ module Examples
             'five_hour' => { 'used_percentage' => 10, 'resets_at' => 1000000 },
             'seven_day' => { 'used_percentage' => 5, 'resets_at' => 2000000 }
           }
-        }
-      end
-
-      def default_models
-        {
-          'claude-haiku-4-5' => {
-            'metrics' => {
-              'successful_requests' => 50,
-              'spend' => 0.5
-            }
-          },
-          'claude-opus-4-6' => {
-            'metrics' => {
-              'successful_requests' => 30,
-              'spend' => 15.0
-            }
-          },
-          'claude-sonnet-4-6' => {
-            'metrics' => {
-              'successful_requests' => 20,
-              'spend' => 4.0
-            }
-          }
-        }
-      end
-
-      def mock_activity(spend: 10.0, models: nil)
-        m = models || default_models
-        {
-          'results' => [
-            {
-              'metrics' => { 'spend' => spend },
-              'breakdown' => { 'models' => m }
-            }
-          ]
         }
       end
     end

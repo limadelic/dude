@@ -13,7 +13,7 @@ describe Dude::StatusLine::SectionBuilder do
   let(:spend) { Object.new }
   let(:spend_class) { Object.new }
   let(:builder) do
-    described_class.new(session, nil, 0, 0, {}, account:, spend: spend_class)
+    described_class.new(session, 0, 0, {}, account:, spend: spend_class)
   end
 
   describe 'with an enterprise account' do

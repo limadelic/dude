@@ -12,11 +12,11 @@ require_relative 'dude_list'
 module Dude
   module StatusLine
     class SectionBuilder
-      def initialize(session, activity, context_pct, base_pct, counts = {},
+      def initialize(session, context_pct, base_pct, counts = {},
         account: Account.new(session), sun: Bands::SunBand,
         week: Bands::WeekBand, list: DudeList,
         spend: Spend::EnterpriseSpendProvider)
-        @session, @activity = session, activity
+        @session = session
         @context_pct, @base_pct, @counts = context_pct, base_pct, counts
         @account, @sun, @week = account, sun, week
         @list, @spend = list, spend
@@ -30,7 +30,7 @@ module Dude
         'account' => :account
       }.freeze
 
-      def build(names = PIECES.keys)
+      def build(names)
         names.flat_map { |name| Array(send(PIECES[name])) }
       end
 
@@ -53,15 +53,11 @@ module Dude
       end
 
       def models
-        Dude::StatusLine::Models.new(@session, activity, @counts).to_s
+        Dude::StatusLine::Models.new(@session, @counts).to_s
       end
 
       def account
         Dude::StatusLine::AccountBand.new(@account).call
-      end
-
-      def activity
-        @activity || {}
       end
 
       def five_hours

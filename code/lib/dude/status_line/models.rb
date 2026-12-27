@@ -7,11 +7,8 @@ module Dude
     class Models
       include Dude::StatusLine::Format
 
-      def initialize(
-        session, activity_data, counts, account = Account.new(session)
-      )
+      def initialize(session, counts, account = Account.new(session))
         @session = session
-        @activity_data = activity_data
         @counts = counts
         @account = account
       end

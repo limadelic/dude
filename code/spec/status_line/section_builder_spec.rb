@@ -21,7 +21,6 @@ describe Dude::StatusLine::SectionBuilder do
       'rate_limits' => limits
     }
   end
-  let(:activity) { {} }
   let(:subscribed) { true }
   let(:mark) { '🐹' }
   let(:sun_value) { nil }
@@ -61,34 +60,27 @@ describe Dude::StatusLine::SectionBuilder do
     { account: account, sun: sun, week: week, list: list, spend: spend }
   end
   let(:builder) do
-    described_class.new(session, activity, 41, 41, **deps)
+    described_class.new(session, 41, 41, **deps)
   end
 
   describe 'named pieces' do
     let(:piece) { builder.build(['context']) }
     let(:context_out) do
-      described_class.new(session, activity, 10, 60, **deps).build(['context'])
+      described_class.new(session, 10, 60, **deps).build(['context'])
     end
     let(:context_bar) { ["\e[32m🧠 █░░░░░░░░\e[0m"] }
     let(:tomato) { Object.new.tap { |p| stub(p).to_s { '🍅' } } }
     let(:pomo_out) { builder.build(['pomo']) }
 
-    def models(given)
-      described_class.new(session, given, 41, 41, **deps).build(['models'])
-    end
-
     before do
       dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch
       dont_allow(sun).new
       dont_allow(spend).new
-      dont_allow(Dude::StatusLine::Models).new(session, nil, {})
-      stub(Dude::StatusLine::Models).new(session, {}, {}) { models_piece }
+      dont_allow(Dude::StatusLine::Models).new(session, {})
       stub(Dude::Pomo::Pomo).new.with_no_args { tomato }
     end
 
     it('computes only the asked piece') { expect(piece.size).to eq(1) }
-
-    it('reads no activity as none') { expect(models(nil)).to eq(['🎭']) }
 
     it('shows the pomo piece') { expect(pomo_out).to eq(['🍅']) }
 
@@ -96,7 +88,7 @@ describe Dude::StatusLine::SectionBuilder do
   end
 
   describe 'the whole bar' do
-    let(:shown) { builder.build }
+    let(:shown) { builder.build(%w[context pomo usage models account]) }
     let(:pieces) { builder.build(['usage']) }
     let(:usage) { pieces.join(' ') }
     let(:yellow) { colors[:bg_yellow] }
@@ -123,7 +115,7 @@ describe Dude::StatusLine::SectionBuilder do
 
     before do
       stub(Dude::Pomo::Pomo).new.with_no_args { pomo }
-      stub(Dude::StatusLine::Models).new(session, {}, {}) { models_piece }
+      stub(Dude::StatusLine::Models).new(session, {}) { models_piece }
       stub(Dude::StatusLine::AccountBand).new(account) { band }
       stub(sun).new(session) { sun_band }
       stub(week).new(session) { week_band }
@@ -296,7 +288,7 @@ describe Dude::StatusLine::SectionBuilder do
     let(:seven_bar) { "\e[32m🌛 █░░░░░░░░\e[0m" }
     let(:usage_pieces) { [five_bar, '🧙', seven_bar] }
     let(:without) { deps }
-    let(:built) { described_class.new(session, activity, 41, 41, **without) }
+    let(:built) { described_class.new(session, 41, 41, **without) }
     let(:usage) { built.build(['usage']) }
     let(:sun_class) { Dude::StatusLine::Bands::SunBand }
     let(:week_class) { Dude::StatusLine::Bands::WeekBand }
@@ -314,7 +306,7 @@ describe Dude::StatusLine::SectionBuilder do
         stub(list).new(dude_usage, registry) { dude_list }
       end
 
-      it('takes the account') { expect(usage).to eq(usage_pieces) }
+      it('uses the default account') { expect(usage).to eq(usage_pieces) }
     end
 
     context 'with no sun band' do
@@ -371,7 +363,7 @@ describe Dude::StatusLine::SectionBuilder do
     context 'with no counts' do
       let(:models_out) { builder.build(['models']) }
 
-      before { mock(models_class).new(session, activity, {}) { models_piece } }
+      before { mock(models_class).new(session, {}) { models_piece } }
 
       it('gives no counts') { expect(models_out).to eq(['🎭']) }
     end
@@ -379,12 +371,12 @@ describe Dude::StatusLine::SectionBuilder do
     context 'with counts' do
       let(:counts) { { 'opus' => 2 } }
       let(:models_out) do
-        described_class.new(session, activity, 41, 41, counts, **deps)
+        described_class.new(session, 41, 41, counts, **deps)
           .build(['models'])
       end
 
       before do
-        mock(models_class).new(session, activity, counts) { models_piece }
+        mock(models_class).new(session, counts) { models_piece }
       end
 
       it('passes the counts on') { expect(models_out).to eq(['🎭']) }

@@ -23,7 +23,7 @@ describe Dude::StatusLine::Runner do
     stub(bars).read { saved }
     stub(bars).save { nil }
     stub(bar).enabled { %w[context usage models] }
-    stub(sections).new(input, nil, 10, 30, {}) { builder }
+    stub(sections).new(input, 10, 30, {}) { builder }
     stub(builder).build { %w[🧠 🎭] }
     stub(Dude::StatusLine::Brain::Tokens::Base).new { context }
     stub(context).tick { 30 }
@@ -42,7 +42,7 @@ describe Dude::StatusLine::Runner do
   it('ticks the context') { expect(printed).to end_with(line) }
 
   context 'when the bar is drawn without a tick' do
-    before { mock(sections).new(input, nil, 10, 10, {}) { builder } }
+    before { mock(sections).new(input, 10, 10, {}) { builder } }
 
     it('peeks the context') { expect(sut.draw(%w[context])).to eq('🧠 🎭') }
   end
@@ -53,7 +53,7 @@ describe Dude::StatusLine::Runner do
     end
 
     before do
-      stub(sections).new({}, nil, 0, 30, {}) { builder }
+      stub(sections).new({}, 0, 30, {}) { builder }
       stub(Dude::StatusLine::Account).new({}) { account }
     end
 
@@ -80,7 +80,7 @@ describe Dude::StatusLine::Runner do
     before do
       key = Dude::StatusLine::Brain::Tokens::Percentage::WINDOW
       stub(ENV).[](key) { '250000' }
-      stub(sections).new(input, nil, 59, 30, {}) { builder }
+      stub(sections).new(input, 59, 30, {}) { builder }
     end
 
     it('sizes the context by the window') { expect(printed).to end_with(line) }
@@ -89,7 +89,7 @@ describe Dude::StatusLine::Runner do
   context 'with a 9% used percentage' do
     let(:input) { { 'context_window' => { 'used_percentage' => 9 } } }
 
-    before { mock(sections).new(input, nil, 9, 30, {}) { builder } }
+    before { mock(sections).new(input, 9, 30, {}) { builder } }
 
     it('draws the 9% context') { expect(printed).to end_with(line) }
   end
@@ -126,7 +126,7 @@ describe Dude::StatusLine::Runner do
 
   context 'when the bar is drawn with models' do
     before do
-      mock(sections).new(input, nil, 10, 10, {}) { builder }
+      mock(sections).new(input, 10, 10, {}) { builder }
       dont_allow(requests).tick
     end
 

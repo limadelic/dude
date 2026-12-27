@@ -12,13 +12,13 @@ module Dude
     class Runner
       include Dude::StatusLine::Format
 
-      def initialize(json_input, activity: nil,
+      def initialize(json_input,
         window: ENV[Brain::Tokens::Percentage::WINDOW], log: nil, models: nil,
         bars: BarSnapshot, bar: Display::Bar::State.new,
         sections: SectionBuilder)
         @json = json_input
         @session = (JSON.parse(json_input) rescue no_session)
-        @activity, @window, @log, @models = activity, window, log, models
+        @window, @log, @models = window, log, models
         @bars, @bar, @sections = bars, bar, sections
       end
 
@@ -34,7 +34,7 @@ module Dude
 
       def draw(names, tick: false)
         @sections.new(
-          @session, @activity, context_pct, base(tick),
+          @session, context_pct, base(tick),
           counts(names, tick)
         ).build(names).compact.join(' ')
       end
