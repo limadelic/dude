@@ -18,7 +18,7 @@ describe Dude::Grammar::SwitchName do
 
   before do
     stub(Dude::Dudes::Lists::Known).new(registry) { known }
-    stub(known).pool { roster.keys }
+    stub(known).pool { roster.keys + removed.keys }
     stub(registry).roster { roster }
     stub(registry).removed { removed.keys }
     stub(registry).removed_rows { removed }
