@@ -1,9 +1,9 @@
 require 'json'
-require_relative 'local/resolver'
 require_relative 'local/session'
 require_relative 'minion/agent'
 require_relative 'minion/clock'
 require_relative 'minion/definitions'
+require_relative 'minion/own'
 require_relative 'minion/path'
 require_relative 'minion/refusal'
 require_relative 'transcript/dude_registry'
@@ -11,7 +11,6 @@ require_relative 'dudes/sleep/parked'
 
 module Dude
   class Minion
-    OWN = %w[Edit Write Read].freeze
     TIME_UP = 'time is up: report what is done and ' \
               'what is left, then stop'.freeze
 
@@ -56,13 +55,17 @@ module Dude
     end
 
     def refusal(data, name)
-      return if own_local?(data, name) || free_read?(data)
+      return if own?(data, name) || free_read?(data)
       return agent_reason(data) if agent?(data)
 
       Refusal.new(data['tool_name']).reason
     end
 
     def agent?(data) = data['tool_name'] == 'Agent'
+
+    def own?(data, name)
+      Own.new(name).local?(data['tool_name'], data['tool_input'])
+    end
 
     def agent_reason(data)
       definitions = Definitions.new(@home, data['cwd'])
@@ -90,20 +93,6 @@ module Dude
 
     def parked
       Dudes::Sleep::Parked.new(File.join(@home, 'dude', 'off.json')).read
-    end
-
-    def own_local?(data, name)
-      OWN.include?(data['tool_name']) &&
-        own?(data['tool_input']['file_path'], name)
-    rescue StandardError
-      false
-    end
-
-    def own?(path, name)
-      return false unless File.absolute_path?(path)
-
-      own = File.realdirpath(Dude::Local::Resolver.path_of(name))
-      [path, File.expand_path(path)].all? { File.realdirpath(_1) == own }
     end
 
     def late?(data)

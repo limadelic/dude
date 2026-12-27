@@ -1,0 +1,76 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/minion'
+
+describe Dude::Minion::Own do
+  include RR::DSL
+
+  let(:resolver) { Object.new }
+  let(:disk) { Object.new }
+  let(:own) { '/dune/CLAUDE.local.md' }
+  let(:sut) { described_class.new('dune', resolver, disk) }
+
+  before do
+    stub(resolver).path_of('dune') { own }
+    stub(disk).realdirpath { |path| path }
+  end
+
+  def local?(tool, path) = sut.local?(tool, { 'file_path' => path })
+
+  it('can edit its own') { expect(local?('Edit', own)).to be true }
+  it('can write its own') { expect(local?('Write', own)).to be true }
+  it('can read its own') { expect(local?('Read', own)).to be true }
+  it('has no Bash') { expect(local?('Bash', own)).to be false }
+  it('has no MCP') { expect(local?('mcp__x__y', own)).to be false }
+  it('has no notebook') { expect(local?('NotebookEdit', own)).to be false }
+  it('has no input') { expect(sut.local?('Edit', nil)).to be false }
+  it('has no path') { expect(local?('Edit', nil)).to be false }
+
+  it 'cannot edit another' do
+    expect(local?('Edit', '/reef/CLAUDE.local.md')).to be false
+  end
+
+  context 'when the path has dots' do
+    let(:dots) { '/reef/../dune/CLAUDE.local.md' }
+
+    before { stub(disk).realdirpath(dots) { own } }
+
+    it('is its own') { expect(local?('Edit', dots)).to be true }
+  end
+
+  context 'when each path is its own' do
+    before { stub(disk).realdirpath { own } }
+
+    it('is its own by a link') { expect(local?('Edit', '/in/x')).to be true }
+    it('refuses a relative path') { expect(local?('Edit', 'x')).to be false }
+  end
+
+  context 'when the link goes to another' do
+    before { stub(disk).realdirpath('/dune/x') { '/reef/x' } }
+
+    it('is not its own') { expect(local?('Edit', '/dune/x')).to be false }
+  end
+
+  context 'when only the dots go to its own' do
+    let(:dots) { '/dune/in/../CLAUDE.local.md' }
+
+    before { stub(disk).realdirpath(dots) { '/reef/CLAUDE.local.md' } }
+
+    it('is not its own') { expect(local?('Edit', dots)).to be false }
+  end
+
+  context 'when only the link goes to its own' do
+    let(:dots) { '/reef/out/../CLAUDE.local.md' }
+
+    before { stub(disk).realdirpath(dots) { own } }
+
+    it('is not its own') { expect(local?('Edit', dots)).to be false }
+  end
+
+  context 'when it has no local' do
+    let(:own) { nil }
+
+    before { stub(disk).realdirpath(nil) { raise TypeError } }
+
+    it('has no own') { expect(local?('Edit', '/dune/x')).to be false }
+  end
+end

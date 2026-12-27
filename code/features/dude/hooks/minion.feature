@@ -303,3 +303,41 @@ Feature: Minion denies the main session of a dude legwork
     Examples:
       | way                     |
       | from its folder .claude |
+
+  @roster:linked
+  Scenario Outline: The main session of a dude can edit its own local <case>
+    * > dude minion
+      """
+      """
+
+    @hook:own_local_link
+    Examples:
+      | case      |
+      | by a link |
+
+    @hook:own_local_missing
+    Examples:
+      | case              |
+      | that is not there |
+
+  @roster:linked
+  Scenario Outline: The main session of a dude is denied an edit by <way>
+    * > dude minion
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      """
+
+    @hook:local_link
+    Examples:
+      | way                    |
+      | a link to another file |
+
+    @hook:local_link_up
+    Examples:
+      | way                           |
+      | a link and back up to its own |
+
+    @hook:local_link_beside
+    Examples:
+      | way                             |
+      | a link that ends beside its own |
