@@ -246,18 +246,21 @@ describe Dude::Dom::Jobs::Move do
 
   describe 'two sessions of the id' do
     let(:more_path) { "#{claude}/sessions/19.json" }
+    let(:more_file) { Object.new }
     let(:sessions) { [session_path, more_path, other_path] }
 
     before do
-      stub_files
       files[more_path] = JSON.generate(session)
-      stub(Dude::Job::StateFile).new(more_path) { live_file }
+      stub(Dude::Job::StateFile).new(state_path) { job_file }
+      mock(Dude::Job::StateFile).new(session_path) { live_file }
+      mock(Dude::Job::StateFile).new(more_path) { more_file }
       dont_allow(Dude::Job::StateFile).new(other_path)
       stub(FileUtils).mkdir_p
       stub(FileUtils).mv
       stub(File).symlink
       stub(job_file).merge
-      mock(live_file).merge(live_session).twice
+      mock(live_file).merge(live_session)
+      mock(more_file).merge(live_session)
     end
 
     it('updates every session of the id') { sut.call }
