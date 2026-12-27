@@ -110,19 +110,19 @@ describe Dude::Helpers::Target::Targets do
 
     context 'when the dude has no roster row' do
       let(:names) { ['heron'] }
+      let(:live) { { 'name' => 'heron', 'sessionId' => 'h1' } }
+      let(:stopped) do
+        { 'name' => 'heron', 'sessionId' => 'h0', 'state' => 'stopped' }
+      end
 
       before do
         stub(Dude::Dom::Assignment).new([]) { assignment }
-        row = hash_including('name' => names.first)
-        stub(assignment).dom_of(row) { 'plum' }
+        stub(assignment).dom_of(live) { 'plum' }
       end
 
       context 'when a stopped row comes first' do
         let(:agent_rows) do
-          [
-            { 'name' => 'heron', 'sessionId' => 'h0', 'state' => 'stopped' },
-            { 'name' => 'heron', 'sessionId' => 'h1' }
-          ]
+          [stopped, live]
         end
         let(:wanted) { [move.new('heron', 'h1', 'plum')] }
 
@@ -130,20 +130,17 @@ describe Dude::Helpers::Target::Targets do
       end
 
       context 'when the only row is stopped' do
-        let(:agent_rows) do
-          [{ 'name' => 'heron', 'sessionId' => 'h0', 'state' => 'stopped' }]
-        end
+        let(:live) { stopped }
+        let(:agent_rows) { [live] }
         let(:wanted) { [move.new('heron', 'h0', 'plum')] }
 
         it('gives the stopped session') { expect(found).to eq(wanted) }
       end
 
       context 'when two stopped rows have the name' do
+        let(:live) { stopped }
         let(:agent_rows) do
-          [
-            { 'name' => 'heron', 'sessionId' => 'h0', 'state' => 'stopped' },
-            { 'name' => 'heron', 'sessionId' => 'h2', 'state' => 'stopped' }
-          ]
+          [live, stopped.merge('sessionId' => 'h2')]
         end
         let(:wanted) { [move.new('heron', 'h0', 'plum')] }
 
@@ -151,11 +148,9 @@ describe Dude::Helpers::Target::Targets do
       end
 
       context 'when the dude of the name went aside' do
+        let(:live) { { 'name' => 'heron', 'sessionId' => 'x9' } }
         let(:agent_rows) do
-          [
-            { 'name' => 'heron1', 'sessionId' => 'd1' },
-            { 'name' => 'heron', 'sessionId' => 'x9' }
-          ]
+          [{ 'name' => 'heron1', 'sessionId' => 'd1' }, live]
         end
 
         it('gives the live id') { expect(found.map(&:id)).to eq(['x9']) }
@@ -164,11 +159,9 @@ describe Dude::Helpers::Target::Targets do
       context 'when a fork of the name is live too' do
         let(:names) { ['otter'] }
         let(:roster) { {} }
+        let(:live) { { 'name' => 'otter', 'sessionId' => 'o9', 'pid' => 1 } }
         let(:agent_rows) do
-          [
-            { 'name' => 'otter ⑂ fig', 'sessionId' => 'f9', 'pid' => 2 },
-            { 'name' => 'otter', 'sessionId' => 'o9', 'pid' => 1 }
-          ]
+          [{ 'name' => 'otter ⑂ fig', 'sessionId' => 'f9', 'pid' => 2 }, live]
         end
         let(:wanted) { [move.new('otter', 'o9', 'plum')] }
 
