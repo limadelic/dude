@@ -87,6 +87,19 @@ describe Dude::Dudes::Hush do
         expect { hush.set('TERM') }.to raise_error(SignalException, 'SIGTERM')
       end
     end
+
+    context 'when HUP comes' do
+      before do
+        mock(Signal).trap('HUP') { |&handler| handler.call }
+        mock(Signal).trap('TERM') {}
+        mock(Signal).trap('INT') {}
+        mock(Signal).trap('HUP') {}
+      end
+
+      it('fires its own HUP, not TERM') do
+        expect { hush.set('HUP') }.to raise_error(SignalException, 'SIGHUP')
+      end
+    end
   end
 
   describe '.quiet' do
