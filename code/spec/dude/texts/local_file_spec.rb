@@ -107,6 +107,17 @@ describe Dude::Texts::LocalFile do
       it('prints the local when input is a number') { runs([]) }
     end
 
+    context 'with a JSON list on input and no words' do
+      before do
+        stub(input).read { '[1]' }
+        dont_allow(Dude::Helpers::Notes::RecapCommand).recap
+        mock(Dude::Texts::Document).new(file, no_file, cannot_file) { document }
+        mock(document).run([])
+      end
+
+      it('prints the local when input is a list') { runs([]) }
+    end
+
     context 'with no text on input' do
       before do
         stub(input).read { '' }
