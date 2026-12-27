@@ -163,6 +163,14 @@ describe Dude::Helpers::Cli do
     end
   end
 
+  describe 'hdd' do
+    before { stub(Dude::Disk::Report).new { 'free  116 GB' } }
+
+    it('prints the sizes') do
+      expect { cli(%w[hdd]) }.to output("free  116 GB\n").to_stdout
+    end
+  end
+
   describe 'help' do
     let(:shown) { expect { cli(%w[help]) } }
 

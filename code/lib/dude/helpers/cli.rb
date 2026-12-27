@@ -12,6 +12,7 @@ require_relative '../helpers'
 require_relative '../display/bar'
 require_relative '../hooks'
 require_relative '../bin'
+require_relative '../disk/report'
 require_relative '../texts/global'
 require_relative '../launch/no_worktree'
 require_relative '../texts/local_file'
@@ -60,6 +61,9 @@ module Dude
 
       desc "version", "Print the version of dude"
       def version = puts(Dude::Bin.version)
+
+      desc "hdd", "Show the size of the dude and tmp folders"
+      def hdd = puts(Dude::Disk::Report.new)
 
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
       def global(*words) = Dude::Texts::Global.new.run(words)

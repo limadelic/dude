@@ -1,15 +1,20 @@
 require 'fileutils'
+require_relative 'df_stub'
 
 module TagFiles
+  include DfStub
+
   PLACES = {
     'settings' => '.claude/settings.json',
     'bar' => '.claude/dude/bar.json',
-    'off' => '.claude/dude/off.json'
+    'off' => '.claude/dude/off.json',
+    'disk' => '.claude/dude/disk.json'
   }.freeze
   SPOTS = {
     'settings' => %w[settings],
     'bar' => %w[state],
     'off' => %w[state],
+    'disk' => %w[state],
     'hook' => %w[hook/*],
     'pomo' => %w[pomo],
     'jobs' => %w[jobs]
@@ -41,6 +46,7 @@ module TagFiles
     text = fixture_text(read_fixture(kind, name))
     place(kind, text)
     touch_off_transcripts(text) if kind == 'off'
+    write_bin('df', df_stub, 0o755) if kind == 'disk'
   end
 
   def touch_off_transcripts(text)
@@ -64,6 +70,7 @@ module TagFiles
   def fixture_text(text)
     text.gsub('$HOME', File.realpath(@home))
       .gsub('$DUDE', File.join(DudeGrammar::ROOT, 'bin', 'dude'))
+      .gsub('$NOW', Time.now.to_i.to_s)
   end
 
   def place(kind, text)

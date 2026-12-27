@@ -22,8 +22,13 @@ Feature: A command with subcommands takes no name
       | silos        |
       | walter dudes |
 
-  Scenario: An extra word after a command that takes none prints its usage
-    * > dude version now
+  Scenario Outline: An extra word after <word> prints its usage
+    * > dude <word> now
       """
-      Usage: dude version
+      Usage: dude <word>
       """
+
+    Examples:
+      | word    |
+      | version |
+      | hdd     |
