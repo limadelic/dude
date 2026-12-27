@@ -4,7 +4,7 @@
 
 <!-- badges-start -->
 
-[![cukes](https://img.shields.io/endpoint?url=https%3A%2F%2Flimadelic.github.io%2Fdude%2Fmain%2Fcukes%2Fbadge.json&cacheSeconds=60&v=52119229540)](https://limadelic.github.io/dude/main/cukes/report.html)
+[![cukes](https://limadelic.github.io/dude/main/cukes/badge.svg?v=52182797247)](https://limadelic.github.io/dude/main/cukes/report.html)
 
 <!-- badges-end -->
 
