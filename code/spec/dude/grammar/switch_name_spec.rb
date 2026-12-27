@@ -2,6 +2,8 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/grammar/switch_name'
 
 describe Dude::Grammar::SwitchName do
+  include RR::DSL
+
   let(:roster) do
     {
       'kiwi' => {}, 'heron ⑂ pear' => {}, 'date' => { 'dom' => 'plum' },
@@ -9,85 +11,82 @@ describe Dude::Grammar::SwitchName do
     }
   end
 
-  let(:registry) do
-    double(
-      roster: roster, removed: removed.keys, removed_rows: removed, known: []
-    )
-  end
+  let(:registry) { Object.new }
+  let(:known) { Object.new }
   let(:removed) { {} }
   let(:commands) { %w[abide yolo tell] }
 
   before do
-    allow(Dude::Dudes::Lists::Known).to receive(:new) do
-      double(names: roster.keys, pool: roster.keys)
+    stub(Dude::Dudes::Lists::Known).new { known }
+    stub(known).names { roster.keys }
+    stub(known).pool { roster.keys }
+    stub(registry).roster { roster }
+    stub(registry).removed { removed.keys }
+    stub(registry).removed_rows { removed }
+  end
+
+  def rewrite(args)
+    described_class.rewrite(args, registry, commands)
+  rescue SystemExit => e
+    e.message
+  end
+
+  context 'reads on and off as the name sentence' do
+    {
+      ['kiwi', 'on'] => %w[@ kiwi on],
+      ['on', 'kiwi'] => %w[@ kiwi on],
+      ['heron ⑂ pear', 'on'] => ['@', 'heron', '⑂', 'pear', 'on'],
+      ['heron', 'pear', 'on'] => ['@', 'heron', '⑂', 'pear', 'on'],
+      ['birch', 'on'] => %w[@ lime.birch on],
+      ['silo', 'date', 'on'] => ['silo', 'date', 'on'],
+      ['tell', 'ash', 'on'] => ['tell', 'ash', 'on'],
+      ['off', 'kiwi'] => %w[@ kiwi off],
+      ['birch', 'off'] => %w[@ lime.birch off],
+      ['silo', 'gecko', 'off'] => ['silo', 'gecko', 'off']
+    }.each do |args, expected|
+      it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
     end
   end
 
-  {
-    ['kiwi', 'on'] => %w[@ kiwi on],
-    ['on', 'kiwi'] => %w[@ kiwi on],
-    ['heron ⑂ pear', 'on'] => ['@', 'heron', '⑂', 'pear', 'on'],
-    ['heron', 'pear', 'on'] => ['@', 'heron', '⑂', 'pear', 'on'],
-    ['birch', 'on'] => %w[@ lime.birch on],
-    ['silo', 'date', 'on'] => ['silo', 'date', 'on'],
-    ['tell', 'ash', 'on'] => ['tell', 'ash', 'on'],
-    ['off', 'kiwi'] => %w[@ kiwi off],
-    ['birch', 'off'] => %w[@ lime.birch off],
-    ['silo', 'gecko', 'off'] => ['silo', 'gecko', 'off']
-  }.each do |args, expected|
-    context "when the args are #{args.join(' ')}" do
-      it 'reads them as the name sentence' do
-        expect(described_class.rewrite(args, registry, commands))
-          .to eq(expected)
-      end
+  context 'reads rm and mv as the name sentence' do
+    {
+      ['kiwi', 'rm'] => %w[@ kiwi rm],
+      ['rm', 'kiwi'] => %w[@ kiwi rm],
+      ['birch', 'rm'] => %w[@ lime.birch rm],
+      ['heron', 'pear', 'rm'] => ['@', 'heron', '⑂', 'pear', 'rm'],
+      ['birch', 'mv', 'sage'] => %w[@ lime.birch mv sage],
+      ['birch', 'mv', 'date', '⑂', 'fog'] =>
+        ['@', 'lime.birch', 'mv', 'date', '⑂', 'fog'],
+      ['date', 'mv', 'dom', 'fig'] => ['@', 'date', 'mv', 'dom', 'fig'],
+      ['rm', '1', '3'] => %w[rm 1 3],
+      ['rm', '1'] => %w[rm 1],
+      ['mv', 'sage'] => %w[mv sage],
+      ['kiwi', 'rm', 'the', 'file'] => %w[kiwi rm the file],
+      ['dom', 'plum', 'rm'] => %w[dom plum rm],
+      ['nags', 'rm'] => %w[nags rm],
+      ['birch', 'mv', 'new', 'name'] => %w[birch mv new name],
+      ['birch', 'mv'] => %w[birch mv],
+      ['birch', 'mv', 'dom'] => %w[birch mv dom],
+      ['birch', 'mv', 'date', 'fog'] => %w[birch mv date fog],
+      ['birch', 'mv', 'date', '⑂', 'fog', 'x'] => %w[birch mv date ⑂ fog x],
+      ['birch', 'mv', 'dom', 'fig', 'x'] => %w[birch mv dom fig x]
+    }.each do |args, expected|
+      it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
     end
   end
 
-  {
-    ['kiwi', 'rm'] => %w[@ kiwi rm],
-    ['rm', 'kiwi'] => %w[@ kiwi rm],
-    ['birch', 'rm'] => %w[@ lime.birch rm],
-    ['heron', 'pear', 'rm'] => ['@', 'heron', '⑂', 'pear', 'rm'],
-    ['birch', 'mv', 'sage'] => %w[@ lime.birch mv sage],
-    ['birch', 'mv', 'date', '⑂', 'fog'] =>
-      ['@', 'lime.birch', 'mv', 'date', '⑂', 'fog'],
-    ['date', 'mv', 'dom', 'fig'] => ['@', 'date', 'mv', 'dom', 'fig'],
-    ['rm', '1', '3'] => %w[rm 1 3],
-    ['rm', '1'] => %w[rm 1],
-    ['mv', 'sage'] => %w[mv sage],
-    ['kiwi', 'rm', 'the', 'file'] => %w[kiwi rm the file],
-    ['dom', 'plum', 'rm'] => %w[dom plum rm],
-    ['nags', 'rm'] => %w[nags rm],
-    ['birch', 'mv', 'new', 'name'] => %w[birch mv new name],
-    ['birch', 'mv'] => %w[birch mv],
-    ['birch', 'mv', 'dom'] => %w[birch mv dom],
-    ['birch', 'mv', 'date', 'fog'] => %w[birch mv date fog],
-    ['birch', 'mv', 'date', '⑂', 'fog', 'x'] => %w[birch mv date ⑂ fog x],
-    ['birch', 'mv', 'dom', 'fig', 'x'] => %w[birch mv dom fig x]
-  }.each do |args, expected|
-    context "when the args are #{args.join(' ')}" do
-      it 'reads them as the name sentence' do
-        expect(described_class.rewrite(args, registry, commands))
-          .to eq(expected)
-      end
-    end
-  end
-
-  {
-    ['kiwi', 'color', 'green'] => %w[@ kiwi color green],
-    ['color', 'kiwi', 'green'] => %w[@ kiwi color green],
-    ['color', 'kiwi'] => %w[@ kiwi color],
-    ['color', 'green'] => %w[color green],
-    ['color', 'kiwi', 'x'] => %w[color kiwi x],
-    ['kiwi', 'color', 'x'] => %w[kiwi color x],
-    ['kiwi', 'color', 'green', 'red'] => %w[kiwi color green red],
-    ['color', 'kiwi', 'green', 'red'] => %w[color kiwi green red]
-  }.each do |args, expected|
-    context "when the color args are #{args.join(' ')}" do
-      it 'reads them as the name sentence' do
-        expect(described_class.rewrite(args, registry, commands))
-          .to eq(expected)
-      end
+  context 'reads color as the name sentence' do
+    {
+      ['kiwi', 'color', 'green'] => %w[@ kiwi color green],
+      ['color', 'kiwi', 'green'] => %w[@ kiwi color green],
+      ['color', 'kiwi'] => %w[@ kiwi color],
+      ['color', 'green'] => %w[color green],
+      ['color', 'kiwi', 'x'] => %w[color kiwi x],
+      ['kiwi', 'color', 'x'] => %w[kiwi color x],
+      ['kiwi', 'color', 'green', 'red'] => %w[kiwi color green red],
+      ['color', 'kiwi', 'green', 'red'] => %w[color kiwi green red]
+    }.each do |args, expected|
+      it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
     end
   end
 
@@ -187,8 +186,6 @@ describe Dude::Grammar::SwitchName do
         .to eq(%w[@ loops on])
     end
   end
-
-  def rewrite(args) = described_class.rewrite(args, registry, commands)
 
   {
     'a bare color is the head' => [%w[color], %w[color]],
