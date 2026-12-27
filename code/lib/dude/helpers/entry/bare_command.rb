@@ -16,9 +16,6 @@ module Dude
           'bar' => ->(tail) { tail.all? { Display::Bar::WORDS.include?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
-          'global' => lambda do |tail|
-            tail.size == 1 && Dude::Texts::Global.new.section?(tail)
-          end,
           'hooks' => lambda do |tail|
             tail.size == 1 && Dude::Hooks::WORDS.include?(tail[0])
           end,
@@ -28,8 +25,9 @@ module Dude
 
         def self.subs?(klass, tail) = klass.all_commands.key?(tail.first)
 
-        def initialize(sentence)
+        def initialize(sentence, global: Dude::Texts::Global.new)
           @sentence = sentence
+          @global = global
         end
 
         def refused?
@@ -49,10 +47,13 @@ module Dude
         def known?
           tail = @sentence.words.drop(1)
           return true if tail.empty?
+          return in_global?(tail) if command == 'global'
           return WORDS[command].call(tail) if WORDS.key?(command)
 
           fits?(tail)
         end
+
+        def in_global?(tail) = tail.size == 1 && @global.section?(tail)
 
         def lone?
           @sentence.words.size == 2 && command != 'global'
