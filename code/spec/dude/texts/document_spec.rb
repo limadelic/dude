@@ -23,13 +23,17 @@ describe Dude::Texts::Document do
 
   def exits(words, msg) = run_with(words).to raise_error(SystemExit, msg)
 
-  def printed(words)
-    expect do
-      sut.run(words)
-    rescue SystemExit
-      nil
-    end
+  def outcome
+    yield
+  rescue SystemExit => e
+    e.message
   end
+
+  def found(words) = outcome { sut.found?(words) }
+
+  def aborted(words) = outcome { sut.run(words) }
+
+  def printed(words) = expect { outcome { sut.run(words) } }
 
   it('prints the whole local') { printed([]).to output(text).to_stdout }
 
@@ -37,12 +41,13 @@ describe Dude::Texts::Document do
 
   it('prints by part') { printed(%w[ril]).to output(riley).to_stdout }
   it('prints by a middle part') { printed(%w[ley]).to output(riley).to_stdout }
+  it('prints in any case') { printed(%w[RILEY]).to output(riley).to_stdout }
 
-  it('finds a section') { expect(sut.found?(%w[riley])).to be true }
+  it('finds a section') { expect(found(%w[riley])).to be true }
 
-  it('finds a part in any case') { expect(sut.found?(%w[RIL])).to be true }
+  it('finds a part in any case') { expect(found(%w[RIL])).to be true }
 
-  it('finds no missing section') { expect(sut.found?(%w[nope])).to be false }
+  it('finds no missing section') { expect(found(%w[nope])).to be false }
 
   it('aborts') { run_with(%w[nope]).to raise_error(SystemExit, nope) }
 
@@ -58,7 +63,7 @@ describe Dude::Texts::Document do
     let(:both) { 'more than one section named rule: Rules, Rulers' }
 
     it('aborts') { run_with(%w[rule]).to raise_error(SystemExit, both) }
-    it('finds none') { expect(sut.found?(%w[rule])).to be false }
+    it('finds none') { expect(found(%w[rule])).to be false }
   end
 
   context 'with a section at the end and no newline' do
@@ -77,6 +82,57 @@ describe Dude::Texts::Document do
     let(:text) { "```\n## Todo\n```\n\n## Riley\n\nkeep it\n" }
 
     it('finds after a fence') { printed(%w[riley]).to output(riley).to_stdout }
+  end
+
+  context 'with a fence mark inside a line' do
+    let(:text) { "x ```\n## Riley\n\nkeep it\n" }
+
+    it('opens no fence') { printed(%w[riley]).to output(riley).to_stdout }
+  end
+
+  context 'with an indented fence' do
+    let(:text) { "  ```\n## Riley\n  ```\n\n## Todo\n" }
+
+    it('opens an indented fence') { exits(%w[riley], none) }
+  end
+
+  context 'with a tilde fence of three' do
+    let(:text) { "~~~\n## Riley\n~~~\n\n## Todo\n" }
+
+    it('opens a tilde fence') { exits(%w[riley], none) }
+  end
+
+  context 'with an indented fence closed by its mark' do
+    let(:text) { "  ```\n  code\n  ```\n\n## Riley\n\nkeep it\n" }
+
+    it('shows the section') { printed(%w[riley]).to output(riley).to_stdout }
+  end
+
+  context 'with a line that ends in the mark' do
+    let(:text) { "```\nend ```\n## Riley\n\nkeep it\n```\n" }
+
+    it('does not close on a mark at the end') { exits(%w[riley], none) }
+  end
+
+  context 'with a longer closing mark' do
+    let(:text) { "```\ncode\n````\n\n## Riley\n\nkeep it\n" }
+
+    it('shows the section') { printed(%w[riley]).to output(riley).to_stdout }
+  end
+
+  context 'with an emoji in a heading' do
+    let(:content) { "# 🌊 Riley\n\nkeep it\n".b }
+    let(:text) { content.dup.force_encoding('UTF-8') }
+    let(:words) { ['🌊', 'Riley'] }
+
+    it('finds an emoji heading') { printed(words).to output(text).to_stdout }
+  end
+
+  context 'with a bad byte in a title' do
+    let(:content) { "## Rule\xFF\n\n## Rules\n".b }
+    let(:bad) { "more than one section named rule: Rule\uFFFD, Rules" }
+
+    it('replaces a bad byte') { expect(aborted(%w[rule])).to eq bad }
   end
 
   context 'with sub sections' do
@@ -139,7 +195,7 @@ describe Dude::Texts::Document do
     let(:exists) { false }
 
     it('says missing') { run_with([]).to raise_error(SystemExit, 'no local') }
-    it('finds none') { expect(sut.found?(%w[riley])).to be false }
+    it('finds none') { expect(found(%w[riley])).to be false }
   end
 
   context 'with a file that cannot be read' do
