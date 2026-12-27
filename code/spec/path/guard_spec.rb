@@ -565,6 +565,20 @@ RSpec.describe Spec::Path::Guard do
       it('reads its own home') { expect(act).to eq(bin_found(other, names)) }
     end
 
+    context 'when the zshrc names the home twice' do
+      let(:act) { guard.lookup(['zsh', '-ic'], other_env) }
+
+      before do
+        stub_rc(home, zshrc: "# #{home}\n# #{home}\n")
+        stub_probe(bin_env, %w[-ic], in_dir(bin))
+        guard.lookup(['zsh', '-ic'], bin_env)
+        stub_rc(other, zshrc: "# #{other}\n# #{home}\n")
+        stub_probe(other_env, %w[-ic], in_dir(second))
+      end
+
+      it('reads its own names') { expect(act).to eq(bin_found(second, names)) }
+    end
+
     context 'when only the zshrc changes' do
       let(:act) { guard.lookup(['zsh', '-ic'], other_env) }
 

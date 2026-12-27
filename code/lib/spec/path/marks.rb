@@ -1,17 +1,18 @@
 module Spec
   module Path
     class Marks
+      WORD = '@@HOME@@'
+
       def initialize(home)
-        pairs = [[home, '@@HOME@@']]
-        @pairs = pairs.reject { |path, _| path.nil? }
+        @home = home
       end
 
       def mark(text)
-        @pairs.reduce(text) { |out, (path, word)| out.gsub(path, word) }
+        text.gsub(@home, WORD)
       end
 
       def unmark(text)
-        @pairs.reduce(text) { |out, (path, word)| out.gsub(word, path) }
+        text.gsub(WORD, @home)
       end
     end
   end
