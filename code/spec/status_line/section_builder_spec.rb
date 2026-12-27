@@ -98,6 +98,7 @@ describe Dude::StatusLine::SectionBuilder do
     let(:yellow) { colors[:bg_yellow] }
     let(:red) { colors[:bg_red] }
     let(:sun_green) { "#{colors[:green]}🌞" }
+    let(:sun_yellow) { "#{colors[:yellow]}🌞" }
     let(:week_green) { "#{colors[:green]}🌛" }
     let(:sun_bar) { "#{colors[:green]}🌞 ████░░░░░" }
     let(:empty_sun) { "#{colors[:green]}🌞 ░░░░░░░░░" }
@@ -130,6 +131,21 @@ describe Dude::StatusLine::SectionBuilder do
       it('builds the pieces in line order') { expect(shown).to eq(pinned) }
 
       it('hides an absent band') { expect(usage).not_to include(yellow) }
+
+      context 'with the exact window lengths' do
+        before do
+          stub(Dude::StatusLine::RateLimit).new(
+            used_pct: 41, resets_at: reset_hour, window_len: 18_000,
+            emoji: '🌞', band: nil
+          ) { '5h' }
+          mock(Dude::StatusLine::RateLimit).new(
+            used_pct: 4, resets_at: reset_week, window_len: 604_800,
+            emoji: '🌛', band: nil
+          ) { '7d' }
+        end
+
+        it('keeps the windows') { expect(pieces).to eq(['5h', '🧙', '7d']) }
+      end
 
       context 'with no account mark' do
         let(:mark) { nil }
@@ -184,6 +200,14 @@ describe Dude::StatusLine::SectionBuilder do
         it('colors by five-hour') { expect(usage).to include(sun_green) }
       end
 
+      context 'with a five-hour window at 85 percent with an hour left' do
+        let(:five_hour) do
+          { 'used_percentage' => 85, 'resets_at' => reset_hour }
+        end
+
+        it('colors by elapsed time') { expect(usage).to include(sun_yellow) }
+      end
+
       context 'with a seven-day window at 56 percent' do
         let(:seven_day) { week_56 }
 
@@ -206,7 +230,12 @@ describe Dude::StatusLine::SectionBuilder do
     end
 
     context 'with no dude list data' do
-      before { dont_allow(list).new }
+      let(:dudes) { Object.new }
+
+      before do
+        stub(list).new { dudes }
+        stub(dudes).call { hot }
+      end
 
       context 'with a stale usage cache' do
         let(:list_data) { nil }
