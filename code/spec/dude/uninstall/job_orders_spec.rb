@@ -16,15 +16,14 @@ describe Dude::Uninstall::JobOrders do
   let(:text) { JSON.generate('sessionId' => 'sess-a') }
   let(:present) { true }
   let(:tracked) { false }
-  let(:sut) { described_class.new(home, folder, ids, files:, dirs:) }
+  let(:sut) { described_class.new(home, folder, ids, files:, dirs:, git:) }
   let(:notes) { sut.run }
 
   before do
     stub(dirs).glob("#{home}/jobs/*/state.json") { [state_path] }
     stub(files).read(state_path) { text }
-    stub(files).file?(order) { present }
+    stub(files).exist?(order) { present }
     stub(git).tracked?(order) { tracked }
-    stub(Dude::Uninstall::GitCheck).new { git }
   end
 
   context 'with the order of a gone dude' do
@@ -88,16 +87,36 @@ describe Dude::Uninstall::JobOrders do
     it('names the order') { expect(notes).to eq [tracked_note] }
   end
 
-  context 'with the default files and dirs' do
-    let(:sut) { described_class.new(home, folder, ids) }
+  context 'with the default File' do
+    let(:sut) { described_class.new(home, folder, ids, dirs:, git:) }
+
+    before do
+      mock(File).exist?(order) { true }
+      mock(File).read(state_path) { text }
+      mock(Dude::Uninstall::Mover).move(order, target) { true }
+    end
+
+    it('reads the order from the disk') { expect(notes).to eq [] }
+  end
+
+  context 'with the default Dir' do
+    let(:sut) { described_class.new(home, folder, ids, files:, git:) }
 
     before do
       mock(Dir).glob("#{home}/jobs/*/state.json") { [state_path] }
-      mock(File).read(state_path) { text }
-      mock(File).file?(order) { true }
       mock(Dude::Uninstall::Mover).move(order, target) { true }
     end
 
     it('reads the jobs from the disk') { expect(notes).to eq [] }
+  end
+
+  context 'with the default GitCheck' do
+    let(:sut) { described_class.new(home, folder, ids, files:, dirs:) }
+    let(:tracked) { true }
+    let(:tracked_note) { 'jobs/j1/order (git tracks it or cannot check it)' }
+
+    before { mock(Dude::Uninstall::GitCheck).new { git } }
+
+    it('asks git by default') { expect(notes).to eq [tracked_note] }
   end
 end

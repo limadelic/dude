@@ -5,12 +5,12 @@ require_relative 'mover'
 module Dude
   class Uninstall
     class JobOrders
-      def initialize(home, folder, ids, files: File, dirs: Dir)
+      def initialize(home, folder, ids,
+        files: File, dirs: Dir, git: GitCheck.new)
         @home = home
         @folder = folder
         @ids = ids
-        @files = files
-        @dirs = dirs
+        @files, @dirs, @git = files, dirs, git
       end
 
       def run
@@ -31,10 +31,10 @@ module Dude
 
       def move(job)
         order = File.join(job, 'order')
-        return unless @files.file?(order)
+        return unless @files.exist?(order)
 
         rel = "jobs/#{File.basename(job)}/order"
-        return "#{rel} (#{GitCheck::REASON})" if GitCheck.new.tracked?(order)
+        return "#{rel} (#{GitCheck::REASON})" if @git.tracked?(order)
 
         "#{rel} (cannot move)" unless Mover.move(order, File.join(@folder, rel))
       end
