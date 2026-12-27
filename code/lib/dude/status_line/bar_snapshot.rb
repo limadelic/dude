@@ -10,13 +10,18 @@ module Dude
 
       def self.save(session, json, window, log = {}, dir = home,
         models: {}, files: JsonFile)
-        id = session['session_id'] if session.is_a?(Hash)
-        return unless id.is_a?(String) && ID.match?(id)
+        id = usable_id(session)
+        return unless id
 
         files.new(File.join(dir, "#{id}.json"))
           .write(snapshot(json, window, log, models))
       rescue SystemCallError
         nil
+      end
+
+      def self.usable_id(session)
+        id = session['session_id'] if session.is_a?(Hash)
+        id if id.is_a?(String) && ID.match?(id)
       end
 
       def self.snapshot(json, window, log, models)

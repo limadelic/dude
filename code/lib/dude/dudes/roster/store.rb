@@ -18,7 +18,7 @@ module Dude
 
         def save(data)
           FileUtils.mkdir_p(File.dirname(@path))
-          temp = "#{@path}.tmp"
+          temp = "#{@path}.tmp.#{$$}"
           File.write(temp, JSON.pretty_generate(data))
           File.rename(temp, @path)
         end

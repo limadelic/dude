@@ -44,14 +44,17 @@ module Dude
         end
 
         def write_cache(usage)
-          cache_data = {
+          @files.write(@cache_path, JSON.generate(cache_data(usage)))
+        rescue StandardError
+          nil
+        end
+
+        def cache_data(usage)
+          {
             'updated_at' => @clock.now.iso8601,
             'spend' => usage[:spend],
             'limit' => usage[:limit]
           }
-          @files.write(@cache_path, JSON.generate(cache_data))
-        rescue StandardError
-          nil
         end
 
         def cache_age

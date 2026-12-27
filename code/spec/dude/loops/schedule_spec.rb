@@ -18,8 +18,8 @@ describe Dude::Loops::Schedule do
     JSON.generate('attachment' => attachment)
   end
 
-  def message(item)
-    JSON.generate('message' => { 'content' => [item] })
+  def message(*items)
+    JSON.generate('message' => { 'content' => items })
   end
 
   def use(tool, name, input)
@@ -39,6 +39,10 @@ describe Dude::Loops::Schedule do
   end
 
   def delete(id) = use('toolu_del', 'CronDelete', { 'id' => id })
+
+  def cron_delete(id)
+    { 'name' => 'CronDelete', 'input' => { 'id' => id } }
+  end
 
   context 'with no lines' do
     it('has no task') { expect(sut.call).to eq({}) }
@@ -76,6 +80,12 @@ describe Dude::Loops::Schedule do
       let(:parent) { [delete('a1')] }
 
       it('has the other') { expect(sut.call).to eq('b2' => tide) }
+    end
+
+    context 'when one carried line deletes both' do
+      let(:carried) { [both, message(cron_delete('a1'), cron_delete('b2'))] }
+
+      it('has no task') { expect(sut.call).to eq({}) }
     end
   end
 

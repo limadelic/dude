@@ -1,5 +1,5 @@
 @roster:switched @jobs:otter_tmp
-Feature: Off keeps the tmp folder of a job, and on gives it back
+Feature: At dude off, the scratch goes to /tmp
 
   Scenario: Off moves the tmp files out, and on gives them back
     * > dude otter off

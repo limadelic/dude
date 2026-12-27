@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/roster_file'
+require 'dude/uninstall/dudes'
 
 describe Dude::Uninstall::RosterFile do
   include RR::DSL
@@ -11,7 +12,8 @@ describe Dude::Uninstall::RosterFile do
   let(:tools) { Object.new }
   let(:store) { Object.new }
   let(:git) { Object.new }
-  let(:sut) { described_class.new('/h', '/f', files:, tools:) }
+  let(:lock) { Object.new }
+  let(:sut) { described_class.new('/h', '/f', files:, tools:, lock:) }
   let(:exists) { true }
   let(:link) { false }
   let(:tracked) { false }
@@ -22,6 +24,7 @@ describe Dude::Uninstall::RosterFile do
     stub(files).exist?(path) { exists }
     stub(files).symlink?(path) { link }
     stub(files).read(path) { text }
+    stub(lock).hold { |&work| work.call }
     stub(git).tracked?(path) { tracked }
     stub(Dude::Uninstall::GitCheck).new.with_no_args { git }
     stub(Dude::Settings::SettingsFile).new(path) { store }
@@ -302,5 +305,64 @@ describe Dude::Uninstall::RosterFile do
     end
 
     it('copies the roster') { expect(sut.stop(['a'], [])).to be_nil }
+  end
+
+  context 'with the default lock' do
+    let(:sut) { described_class.new('/h', '/f', files:, tools:) }
+
+    before { mock(Dude::Dudes::Roster::Lock).new(path) { lock } }
+
+    it('makes the lock') { expect(sut.rows).to eq('a' => {}, 'b' => {}) }
+  end
+
+  describe 'the lock' do
+    let(:events) { [] }
+    let(:held) { %i[hold read write release] }
+    let(:order) { record { sut.run(['a'], []) } }
+
+    def record(&action)
+      action.call
+      events
+    end
+
+    before do
+      stub(lock).hold do |&work|
+        events << :hold
+        work.call
+        events << :release
+      end
+      stub(files).read(path) do
+        events << :read
+        text
+      end
+      stub(store).write { events << :write }
+    end
+
+    it('reads and cuts inside it') { expect(order).to eq(held) }
+
+    context 'when the roster empties' do
+      let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {} } }
+      let(:held) { %i[hold read move release] }
+
+      before do
+        stub(Dude::Uninstall::Mover).move(path, copy) do
+          events << :move
+          true
+        end
+      end
+
+      it('moves the roster inside it') { expect(order).to eq(held) }
+    end
+
+    context 'with no roster' do
+      let(:exists) { false }
+
+      before do
+        dont_allow(lock).hold
+        mock(Dude::Uninstall::Mover).move(path, copy) { true }
+      end
+
+      it('takes no lock') { expect(sut.run(['a'], [])).to eq [] }
+    end
   end
 end

@@ -27,11 +27,13 @@ Feature: On wakes a dude
     * > dude twins on
       | Usage: dude twins |
 
-  Scenario Outline: A dude with the name of a command takes on
+  Scenario Outline: A dude with the name of a command takes on and off
     * > dude <words>
-      | on: eli |
+      | <out> |
 
     Examples:
-      | words   |
-      | eli on  |
-      | @eli on |
+      | words   | out                |
+      | eli on  | on: eli            |
+      | @eli on | on: eli            |
+      | on eli  | on: eli            |
+      | eli off | eli is off already |

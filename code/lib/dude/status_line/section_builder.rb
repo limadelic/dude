@@ -59,16 +59,7 @@ module Dude
       end
 
       def five_hours
-        Dude::StatusLine::RateLimit.new(
-          used_pct: @session.dig(
-            'rate_limits', 'five_hour',
-            'used_percentage'
-          ) || 0,
-          resets_at: @session.dig('rate_limits', 'five_hour', 'resets_at') || 0,
-          window_len: 5 * 3600,
-          emoji: '🌞',
-          band: band_for('five_hour') { sun_band.call }
-        ).to_s
+        rate_limit('five_hour', 5 * 3600, '🌞') { sun_band.call }
       end
 
       def dude_list
@@ -79,15 +70,16 @@ module Dude
       end
 
       def seven_days
+        rate_limit('seven_day', 7 * 24 * 3600, '🌛') { week_band }
+      end
+
+      def rate_limit(key, window_len, emoji, &band)
         Dude::StatusLine::RateLimit.new(
-          used_pct: @session.dig(
-            'rate_limits', 'seven_day',
-            'used_percentage'
-          ) || 0,
-          resets_at: @session.dig('rate_limits', 'seven_day', 'resets_at') || 0,
-          window_len: 7 * 24 * 3600,
-          emoji: '🌛',
-          band: band_for('seven_day') { week_band }
+          used_pct: @session.dig('rate_limits', key, 'used_percentage') || 0,
+          resets_at: @session.dig('rate_limits', key, 'resets_at') || 0,
+          window_len: window_len,
+          emoji: emoji,
+          band: band_for(key, &band)
         ).to_s
       end
 

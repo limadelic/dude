@@ -50,6 +50,14 @@ describe Dude::StatusLine::BarSnapshot, '.save' do
     it('writes nothing') { save }
   end
 
+  context 'with a session id that is no string' do
+    let(:session) { { 'session_id' => 7 } }
+
+    before { dont_allow(files).new }
+
+    it('writes nothing') { save }
+  end
+
   context 'without a session' do
     let(:session) { nil }
 

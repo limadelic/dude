@@ -50,6 +50,19 @@ Feature: On and off start and stop dudes
     * > dude otter on
       | on: otter |
 
+  Scenario: On after off keeps the dude in its dom
+    * > dude jay off
+      | off: jay |
+    * > dude jay on
+      | on: jay |
+    * > dude dom oak
+      """
+      🌰 oak
+        jay
+        jay ⑂ mist
+        jay ⑂ wick
+      """
+
   Scenario: A dude that does not stop fails, and the others stop
     * > dude gull otter off
       """

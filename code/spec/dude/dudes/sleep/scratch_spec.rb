@@ -47,10 +47,10 @@ describe Dude::Dudes::Sleep::Scratch do
   end
 
   describe '#park' do
-    let(:result) { sut.park(at) }
-    let(:at) { 1700000000 }
+    let(:result) { sut.park }
     let(:aside) { '/s/1a2b3c4d.1700000000' }
 
+    before { stub(Time).now { Time.at(1700000000) } }
     before { stub(files).join(base, '1a2b3c4d.1700000000') { aside } }
 
     def filled_tmp
@@ -132,6 +132,18 @@ describe Dude::Dudes::Sleep::Scratch do
       end
 
       it('moves the leftover aside anyway') { expect(result).to be(:moved) }
+    end
+
+    context 'when the tmp folder is empty and there is no leftover' do
+      before do
+        stub(files).directory?(tmp) { true }
+        stub(dirs).empty?(tmp) { true }
+        stub(files).directory?(parked) { false }
+        dont_allow(tools).mkdir_p
+        dont_allow(tools).mv
+      end
+
+      it('moves nothing from an empty tmp') { expect(result).to be_nil }
     end
 
     context 'when the tmp folder is empty and a leftover is there' do

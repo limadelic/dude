@@ -54,16 +54,18 @@ module Dude
         end
 
         def paths
-          tool = @input['tool_input']
-          tool = {} unless tool.is_a?(Hash)
           case @input['tool_name']
-          when 'Bash'
-            bash_paths(tool['command'].to_s)
-              .flat_map { |path| path.scan(LOCAL_PATH) }
+          when 'Bash' then local_paths(tool['command'].to_s)
           when 'Edit', 'Write', 'MultiEdit' then [tool['file_path']]
           when 'NotebookEdit' then [tool['notebook_path']]
           else []
           end.grep(String)
+        end
+
+        def tool = @input['tool_input'].then { it.is_a?(Hash) ? it : {} }
+
+        def local_paths(command)
+          bash_paths(command).flat_map { |path| path.scan(LOCAL_PATH) }
         end
 
         def bash_paths(command)

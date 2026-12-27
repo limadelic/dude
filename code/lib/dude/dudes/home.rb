@@ -25,10 +25,7 @@ module Dude
       end
 
       def make
-        @made = {
-          claude: !@files.exist?(claude), parent: !@dirs.exist?(parent),
-          home: !@files.exist?(path)
-        }
+        @made = missing
         @new = Home.files(@name, @dom).reject { |file, _| there?(file) }
         @tools.mkdir_p(path)
         @new.each { write(_1, _2) }
@@ -45,6 +42,13 @@ module Dude
       def parent = File.dirname(path)
 
       private
+
+      def missing
+        {
+          claude: !@files.exist?(claude), parent: !@dirs.exist?(parent),
+          home: !@files.exist?(path)
+        }
+      end
 
       def made_dirs
         [(parent if @made[:parent]), (claude if @made[:claude])].compact

@@ -73,6 +73,12 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
     it('has the moon after it') { expect(usage[1]).to eq(bar(:green, '🌛', 1)) }
   end
 
+  context 'when the week is young and the moon is used' do
+    let(:days) { { 'used_percentage' => 55, 'resets_at' => now + 259_200 } }
+
+    it('is green on the moon') { expect(usage[1]).to eq(bar(:green, '🌛', 5)) }
+  end
+
   context 'before the first API answer' do
     let(:session) { {} }
 

@@ -15,7 +15,18 @@ module Dude
 
       def run(file)
         pid = @process.spawn([file, file])
-        ExitCode.of(@process.wait2(pid).last)
+        ExitCode.of(finish(pid))
+      end
+
+      private
+
+      def finish(pid)
+        @process.wait2(pid).last
+      rescue SignalException => error
+        raise if error.is_a?(Interrupt)
+
+        @process.kill(Signal.signame(error.signo), pid)
+        @process.wait2(pid).last
       end
     end
   end

@@ -1,6 +1,7 @@
 require_relative '../transcript/dude_registry'
 require_relative 'parentage'
 require_relative 'roster/cores'
+require_relative 'roster/lock'
 require_relative 'roster/renamer'
 require_relative 'roster/store'
 
@@ -9,10 +10,11 @@ module Dude
     class Roster
       def initialize(
         path = Transcript::DudeRegistry.path,
-        store: Store.new(path), cores: Cores.new
+        store: Store.new(path), cores: Cores.new, lock: Lock.new(path)
       )
         @store = store
         @cores = cores
+        @lock = lock
       end
 
       def add(group, name, row)
@@ -27,10 +29,9 @@ module Dude
       end
 
       def drop(group, name)
-        return unless @store.read.dig(group, name)
-        return @store.discard if only_row?(group, name)
+        return unless row?(group, name)
 
-        write(group, [name]) { |data| data[group].delete(name) }
+        @lock.hold { drop_locked(group, name) }
       end
 
       def restore(group, name)
@@ -72,16 +73,31 @@ module Dude
 
       private
 
+      def drop_locked(group, name)
+        return unless row?(group, name)
+        return @store.discard if only_row?(group, name)
+
+        change(group, [name]) { |data| data[group].delete(name) }
+      end
+
+      def row?(group, name)
+        @store.read.dig(group, name)
+      end
+
       def only_row?(group, name)
         @store.read.all? do |key, value|
           key == group ? value.keys == [name] : value.empty?
         end
       end
 
-      def write(group, names = [])
+      def write(group, names = [], &edit)
+        @lock.hold { change(group, names, &edit) }
+      end
+
+      def change(group, names, &edit)
         data = @store.read
         @cores.follow(data, group, names) do
-          yield data
+          edit.call(data)
           @store.save(data)
         end
       end

@@ -89,6 +89,20 @@ describe Dude::Dudes::Home do
       it('takes only the new local file') { sut.discard }
     end
 
+    context 'when the write puts the home on disk' do
+      before do
+        stub(files).write(claude_md, anything) do
+          stub(files).exist?(path) { true }
+        end
+        stub(dirs).mktmpdir { tmp }
+        stub(dirs).rmdir(anything)
+        sut.make
+        mock(tools).mv(path, tmp)
+      end
+
+      it('takes the home it made away') { sut.discard }
+    end
+
     context 'when the command made the home' do
       before do
         sut.make

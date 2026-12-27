@@ -1,4 +1,5 @@
 require_relative '../settings/settings_file'
+require_relative '../dudes/roster/lock'
 require_relative 'git_check'
 require_relative 'mover'
 
@@ -7,12 +8,15 @@ module Dude
     class RosterFile
       PATH = 'dude/roster.json'.freeze
 
-      def initialize(home, folder, files: File, tools: FileUtils)
+      def initialize(
+        home, folder, files: File, tools: FileUtils,
+        lock: Dude::Dudes::Roster::Lock.new(File.join(home, PATH))
+      )
         @path = File.join(home, PATH)
         @folder = folder
         @files = files
         @tools = tools
-        @git = GitCheck.new
+        @lock = lock
       end
 
       def rows = section('silos')
@@ -29,16 +33,22 @@ module Dude
       end
 
       def run(gone, leaving)
+        return moved unless @files.exist?(@path)
+
+        @lock.hold { clear(gone, leaving) }
+      end
+
+      private
+
+      def clear(gone, leaving)
         data = read
         return moved if emptied?(gone, leaving, data)
 
         cut(gone, leaving, data)
       end
 
-      private
-
       def movable?(gone, leaving)
-        (gone + leaving).any? && !read.nil? && !@git.tracked?(@path)
+        (gone + leaving).any? && !read.nil? && !GitCheck.new.tracked?(@path)
       end
 
       def section(key)

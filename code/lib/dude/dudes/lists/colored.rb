@@ -21,12 +21,12 @@ module Dude
 
         def rostered(registry, colors, rows)
           registry.roster.select do |name, data|
-            colors.row_colored?(
-              data, rows.find { |row|
-                      row['name'] == name
-                    }
-            )
+            colors.row_colored?(data, row_of(rows, name))
           end.keys
+        end
+
+        def row_of(rows, name)
+          rows.find { |row| row['name'] == name }
         end
 
         def live(colors, rows)

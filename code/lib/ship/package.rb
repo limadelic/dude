@@ -20,14 +20,21 @@ class Ship
     private
 
     def export(folder)
-      top = @shell.run(
-        'git rev-parse', 'git', 'rev-parse', '--show-toplevel'
-      ).strip
+      tar = archive(folder)
+      @shell.run('tar', 'tar', '-x', '-C', folder, '-f', tar)
+    end
+
+    def archive(folder)
       tar = File.join(folder, 'dude.tar')
       @shell.run(
-        'git archive', 'git', '-C', top, 'archive', '-o', tar, @commit, 'code'
+        'git archive', 'git', '-C', repo_top, 'archive', '-o', tar, @commit,
+        'code'
       )
-      @shell.run('tar', 'tar', '-x', '-C', folder, '-f', tar)
+      tar
+    end
+
+    def repo_top
+      @shell.run('git rev-parse', 'git', 'rev-parse', '--show-toplevel').strip
     end
 
     def stamp(path, number)

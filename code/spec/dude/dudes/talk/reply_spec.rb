@@ -41,6 +41,6 @@ describe Dude::Dudes::Talk::Reply do
   context 'with a result that is prose' do
     let(:out) { reply_with('wrote "success":true') }
 
-    it('is no send and no error') { expect(sut.sent?).to be(false) }
+    it('is no send') { expect(sut.sent?).to be(false) }
   end
 end

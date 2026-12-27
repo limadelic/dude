@@ -26,10 +26,10 @@ describe Dude::Loops::Jobs do
 
     before do
       stub(Dir).glob(path) { [path] }
-      stub(File).foreach(path) { ['line one'] }
+      stub(File).foreach(path) { ['line one'].each }
     end
 
-    it('has the lines of the parent') { expect(found).to eq(['line one']) }
+    it('has the lines of the parent') { expect(found.to_a).to eq(['line one']) }
   end
 
   context 'with no session id' do
@@ -45,10 +45,10 @@ describe Dude::Loops::Jobs do
 
     before do
       stub(Dir).glob("#{home}/projects/*/s1.jsonl") { [first, second] }
-      stub(File).foreach(first) { ['first line'] }
+      stub(File).foreach(first) { ['first line'].each }
     end
 
-    it('has the lines of the first') { expect(found).to eq(['first line']) }
+    it('reads the first one') { expect(found.to_a).to eq(['first line']) }
   end
 
   context 'with no transcript for a session' do

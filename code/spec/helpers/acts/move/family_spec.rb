@@ -99,4 +99,26 @@ describe Dude::Helpers::Acts::Family do
 
     it('is nil') { expect(sut.move(heron)).to be_nil }
   end
+
+  describe 'the forks of a dude in its dom' do
+    let(:dom) { 'fig' }
+    let(:names) { sut.forks(heron).map(&:name) }
+
+    before do
+      stub(registry).roster do
+        {
+          'heron' => { 'id' => 'h1', 'dom' => 'fig' },
+          'heron ⑂ a' => { 'id' => 'h2', 'parent' => 'heron', 'fork' => 'a' },
+          'heron ⑂ b' => {
+            'id' => 'h3', 'parent' => 'heron', 'fork' => 'b', 'dom' => 'plum'
+          },
+          'crow ⑂ c' => {
+            'id' => 'h4', 'parent' => 'crow', 'fork' => 'c', 'dom' => 'fig'
+          }
+        }
+      end
+    end
+
+    it('lists its forks in the dom') { expect(names).to eq(['heron ⑂ a']) }
+  end
 end

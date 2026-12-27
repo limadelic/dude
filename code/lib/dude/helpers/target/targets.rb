@@ -36,14 +36,19 @@ module Dude
 
         def target(name)
           row = @registry.roster[name]
-          return KnownTarget.new(lookup, @registry.parentage).of(
-            name,
-            row
-          ) if row
+          return known_target(name, row) if row
 
           live = live_of(name)
           return parked(name) unless live
 
+          live_target(name, live)
+        end
+
+        def known_target(name, row)
+          KnownTarget.new(lookup, @registry.parentage).of(name, row)
+        end
+
+        def live_target(name, live)
           MoveTarget.new(name, live['sessionId'], assignment.dom_of(live))
         end
 

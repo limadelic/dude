@@ -133,6 +133,18 @@ describe Dude::Dom::List do
       end
     end
 
+    context 'when a fork is listed before its parent' do
+      let(:doms) do
+        [
+          { 'name' => 'fig ⑂ dew', 'label' => '~/dom/fig🔴' },
+          { 'name' => 'fig', 'label' => '~/dom/fig🔴' }
+        ]
+      end
+      let(:counts) { { 'fig' => 4, 'fig ⑂ dew' => 4 } }
+
+      it('keeps store order') { expect(sut.call).to eq("└─ dew 4\n🔴 fig 4") }
+    end
+
     context 'when a parent has three forks in the list' do
       let(:doms) do
         [

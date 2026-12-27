@@ -111,11 +111,11 @@ describe Dude::Dom::Store do
 
     context 'when a dom path starts with a tilde' do
       let(:dude_doms) do
-        { 'alpha' => { 'label' => '~/dom/alpha🅰', 'path' => '~/dev/alpha' } }
+        { 'alpha' => { 'label' => '~/dom/alpha🅰', 'path' => '~/fig/alpha' } }
       end
 
       it 'gives the full path under the home' do
-        expect(sut.load.first['path']).to eq("#{Spec::Home.dir}/dev/alpha")
+        expect(sut.load.first['path']).to eq("#{Spec::Home.dir}/fig/alpha")
       end
     end
 

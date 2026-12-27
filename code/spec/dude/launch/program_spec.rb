@@ -42,14 +42,50 @@ describe Dude::Launch::Program do
   describe '#run' do
     let(:file) { '/a b/xvcd' }
     let(:status) { Object.new }
+    let(:run) { sut.run(file) }
 
     before do
       mock(process).spawn([file, file]) { 7 }
-      mock(process).wait2(7) { [7, status] }
       stub(status).signaled? { false }
       stub(status).exitstatus { 3 }
     end
 
-    it('gives its status') { expect(sut.run(file)).to eq 3 }
+    context 'when it ends on its own' do
+      before { mock(process).wait2(7) { [7, status] } }
+
+      it('gives its status') { expect(run).to eq 3 }
+    end
+
+    %w[TERM HUP].each do |sig|
+      context "when #{sig} comes while it waits" do
+        before do
+          mock(process).wait2(7) { raise SignalException, sig }.ordered
+          mock(process).kill(sig, 7).ordered
+          mock(process).wait2(7) { [7, status] }.ordered
+        end
+
+        it("sends #{sig} on to the child with its pid") { run }
+        it('gives the status the child ends with') { expect(run).to eq 3 }
+      end
+    end
+
+    context 'when INT comes while it waits' do
+      before do
+        mock(process).wait2(7) { raise Interrupt }
+        dont_allow(process).kill.with_any_args
+      end
+
+      it('lets Interrupt go up') { expect { run }.to raise_error(Interrupt) }
+    end
+
+    context 'when a second signal comes while it winds down' do
+      before do
+        mock(process).wait2(7) { raise SignalException, 'TERM' }.ordered
+        mock(process).kill('TERM', 7).ordered
+        mock(process).wait2(7) { raise SignalException, 'HUP' }.ordered
+      end
+
+      it('lets it go up') { expect { run }.to raise_error(SignalException) }
+    end
   end
 end
