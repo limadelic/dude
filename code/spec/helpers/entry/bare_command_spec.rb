@@ -59,8 +59,6 @@ describe Dude::Helpers::Entry::BareCommand do
   end
 
   context 'when no global is given and global comes alone' do
-    before { mock(Dude::Texts::Global).new { global } }
-
     it('refuses global alone') { expect(alone.refused?).to be true }
   end
 
