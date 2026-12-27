@@ -1,30 +1,33 @@
 RSpec.describe Spec::OpenCheck do
   let(:dirs) { ['/false', '/scenario'] }
   let(:only) { ['/false'] }
+  let(:both) { 'not /false/open or /scenario/open' }
+  let(:false_only) { 'not /false/open' }
 
   def pass(path, allowed = dirs)
     Spec::OpenCheck.check(allowed, File.basename(path), path)
   end
 
-  def refuse(name, path, allowed = dirs, msg = /zsh runs open from/)
-    expect { Spec::OpenCheck.check(allowed, name, path) }.to raise_error(msg)
+  def refuse(path, want = both, allowed = dirs)
+    msg = "path guard: zsh runs open from #{path || 'nothing'}, #{want}"
+    expect { Spec::OpenCheck.check(allowed, 'open', path) }.to raise_error(msg)
   end
 
   it('accepts the false bin') { expect(pass('/false/open')).to eq nil }
 
   it('accepts scenario bin') { expect(pass('/scenario/xdg-open')).to eq nil }
 
-  it('refuses the real open') { refuse('open', %w[/usr/bin open].join('/')) }
+  it('refuses the real open') { refuse(%w[/usr/bin open].join('/')) }
 
-  it('refuses a folder outside') { refuse('open', '/other/open') }
+  it('refuses a folder outside') { refuse('/other/open') }
 
-  it('refuses the scenario bin') { refuse('open', '/scenario/open', only) }
+  it('refuses the scenario bin') { refuse('/scenario/open', false_only, only) }
 
-  it('refuses no opener') { refuse('open', nil, dirs, /from nothing/) }
+  it('refuses no opener') { refuse(nil) }
 
-  it('names the path guard') { refuse('open', '/x', dirs, /path guard/) }
+  it('names the path guard') { refuse('/x/open') }
 
-  it('joins the folders by or') { refuse('open', '/x', dirs, %r{or /scenario}) }
+  it('joins the folders by or') { refuse('/x/open', both) }
 
   describe '.run' do
     include RR::DSL
