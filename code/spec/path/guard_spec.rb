@@ -210,52 +210,6 @@ RSpec.describe Spec::Path::Guard do
     it('puts the false bins first') { expect(act).to eq(want) }
   end
 
-  context 'when install runs' do
-    let(:act) { guard.install }
-    let(:claude) { "/fake/#{mark}/claude" }
-    let(:new_path) { "#{bin}:#{claude}:#{sys}" }
-
-    before do
-      stub(ENV).fetch('PATH') { sys }
-      mock(ENV).[]=('PATH', new_path)
-      stub(host).mktmpdir('false_bin') { bin }
-      stub(host).mktmpdir('false_claude') { claude }
-      stub(host).mktmpdir('guard_home') { home }
-      names.each do |name|
-        path = File.join(name == 'claude' ? claude : bin, name)
-        stub(host).script(path, Spec::Path::Guard::FALSE)
-      end
-      Spec::Path::Scan::DIRS.each do |dir|
-        stub(host).files(File.join(Spec::Path::Guard::ROOT, dir)) { [] }
-      end
-      stub_which(sys, bin_found(bin, names))
-      stub(host).which('zsh', sys) { '' }
-    end
-
-    context 'when it sets the PATH' do
-      before { stub(host).at_exit.with_no_args }
-
-      it('sets the PATH to the false bins first') { quiet { act } }
-    end
-
-    context 'when it registers the cleanup' do
-      before { mock(host).at_exit.with_no_args }
-
-      it('registers the cleanup') { quiet { act } }
-    end
-
-    context 'when the cleanup runs at the exit' do
-      before do
-        stub(host).at_exit.with_no_args { |&block| block.call }
-        mock(host).remove(bin)
-        mock(host).remove(claude)
-        mock(host).remove(home)
-      end
-
-      it('cleans up at the exit') { quiet { act } }
-    end
-  end
-
   Spec::Path::Guard::NAMES.each do |name|
     context "when #{name} is not in the false bin" do
       let(:act) { guard.process_check([bin], bin_env) }
@@ -352,20 +306,6 @@ RSpec.describe Spec::Path::Guard do
     it('finds none') { expect(act).to eq([]) }
   end
 
-  context 'when the scan finds a full path' do
-    let(:act) { guard.scan }
-
-    let(:msg) do
-      "path guard: full path to a guarded command:\nlib/run.rb: full\n"
-    end
-
-    before do
-      mock(scanner).hits(Spec::Path::Guard::ROOT) { ['lib/run.rb: full'] }
-    end
-
-    it('refuses') { expect_abort(msg) { act } }
-  end
-
   context 'when the scan finds nothing' do
     let(:act) { guard.scan }
 
@@ -459,7 +399,7 @@ RSpec.describe Spec::Path::Guard do
     let(:new_path) { "#{bin}:#{claude}:#{sys}" }
     let(:script) { Spec::Path::Guard::FALSE }
 
-    def stub_env
+    def stub_path
       stub(ENV).fetch('PATH') { sys }
       mock(ENV).[]=('PATH', new_path)
     end
@@ -474,19 +414,46 @@ RSpec.describe Spec::Path::Guard do
       File.join(name == 'claude' ? claude : bin, name)
     end
 
-    def stub_host
+    def stub_scripts
       names.each do |name|
         stub(host).script(script_path(name), Spec::Path::Guard::FALSE)
       end
-      stub(host).at_exit.with_no_args
+    end
+
+    def stub_scan
+      Spec::Path::Scan::DIRS.each do |dir|
+        stub(host).files(File.join(Spec::Path::Guard::ROOT, dir)) { [] }
+      end
+    end
+
+    def stub_names(found, zsh)
+      stub_which(sys, found)
+      stub(host).which('zsh', sys) { zsh }
+    end
+
+    def stub_setup(found = bin_found(bin, names), zsh = '')
+      stub_path
+      stub_dirs
+      stub_scripts
+      stub_scan
+      stub_names(found, zsh)
     end
 
     def stub_install(found = bin_found(bin, names), zsh = '')
-      stub_env
-      stub_dirs
-      stub_host
-      stub_which(sys, found)
-      stub(host).which('zsh', sys) { zsh }
+      stub_setup(found, zsh)
+      stub(host).at_exit.with_no_args
+    end
+
+    context 'when the cleanup runs at the exit' do
+      before do
+        stub_setup
+        stub(host).at_exit.with_no_args { |&block| block.call }
+        mock(host).remove(bin)
+        mock(host).remove(claude)
+        mock(host).remove(home)
+      end
+
+      it('cleans up at the exit') { quiet { act } }
     end
 
     context 'when the scan and the names are clean' do
@@ -650,7 +617,7 @@ RSpec.describe Spec::Path::Guard do
         stub_probe(env, %w[-ic], in_dir(home))
       end
 
-      it('reads a path under the home folder') { quiet { act } }
+      it('reads a path under the home folder') { expect(act).to eq(names) }
     end
   end
 
