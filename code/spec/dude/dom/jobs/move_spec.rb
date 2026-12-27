@@ -256,6 +256,14 @@ describe Dude::Dom::Jobs::Move do
       let(:text) { 'dom error: no transcript for a1b2' }
 
       it('raises unknown, writes nothing') { expect { sut.check }.to unknown }
+
+      context 'when it is the fork d1' do
+        let(:name) { 'rec ⑂ dew' }
+        let(:id) { 'd1' }
+        let(:text) { 'dom error: no transcript for d1' }
+
+        it('names the fork, writes nothing') { expect { sut.check }.to unknown }
+      end
     end
   end
 
