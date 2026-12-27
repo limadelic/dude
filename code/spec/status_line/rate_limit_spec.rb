@@ -100,6 +100,20 @@ describe Dude::StatusLine::RateLimit do
 
         it('is green') { expect(output).to include("\e[32m") }
       end
+
+      context 'past the reset with a share over 100 (clamped to 100: YELLOW)' do
+        let(:used_pct) { 120 }
+        let(:elapsed_pct) { 150 }
+
+        it('is yellow') { expect(output).to start_with("\e[38;5;226m") }
+      end
+
+      context 'in the first 1% of the window (share clamped to 0: GREEN)' do
+        let(:used_pct) { 5 }
+        let(:elapsed_pct) { 0.5 }
+
+        it('is green') { expect(output).to start_with("\e[32m") }
+      end
     end
 
     describe 'emoji rendering' do
