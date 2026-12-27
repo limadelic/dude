@@ -7,6 +7,27 @@ backgrounds = {
   'orange' => '48;5;208', 'pink' => '48;5;205'
 }
 
+xterm = { '48;5;208' => [255, 135, 0], '48;5;205' => [255, 95, 175] }
+rgb_of = lambda do |code|
+  next xterm[code] if xterm.key?(code)
+
+  code.match(/\A48;2;(\d+);(\d+);(\d+)\z/)&.captures&.map(&:to_i)
+end
+linear = ->(c) { c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055)**2.4 }
+contrast = lambda do |rgb|
+  lum = rgb.map { |channel| linear.call(channel / 255.0) }
+  (0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2] + 0.05) / 0.05
+end
+
+RSpec::Matchers.define :be_readable do
+  match do |code|
+    rgb = rgb_of.call(code)
+    !rgb.nil? && contrast.call(rgb) >= 7.5
+  end
+
+  failure_message { |code| "#{code} is not readable on black" }
+end
+
 describe Dude::Dudes::Lists::SessionColors do
   let(:sut) { described_class.new(jobs) }
   let(:jobs) { [job] }
@@ -16,6 +37,11 @@ describe Dude::Dudes::Lists::SessionColors do
   let(:color) { 'red' }
   let(:name) { 'nag' }
   let(:plain) { "  #{name}" }
+  let(:codes) { Dude::Dudes::Lists::SessionColors::BACKGROUNDS.values }
+  let(:themed) { %w[42 45 46] }
+  let(:fixed) { codes - themed }
+
+  it('keeps fixed colors readable') { expect(fixed).to all(be_readable) }
 
   def painted(code)
     "  \e[#{code}m#{name}\e[0m"
