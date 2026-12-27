@@ -31,7 +31,7 @@ module Dude
       }.freeze
 
       def build(names = PIECES.keys)
-        names.flat_map { |name| Array(send(PIECES.fetch(name))) }
+        names.flat_map { |name| Array(send(PIECES[name])) }
       end
 
       private
@@ -61,7 +61,7 @@ module Dude
       end
 
       def activity
-        @activity_data ||= @activity || {}
+        @activity || {}
       end
 
       def five_hours
@@ -79,7 +79,7 @@ module Dude
 
       def dude_list
         return unless @session['rate_limits']&.dig('five_hour') &&
-          (data = sun_band&.list_data)
+          (data = sun_band.list_data)
 
         @list.new(*data).call.then { |r| r.empty? ? nil : r }
       end
@@ -116,7 +116,7 @@ module Dude
       end
 
       def week_band
-        @seven_day_band ||= @week.new(@session).call
+        @week.new(@session).call
       end
 
       def band_for(window)
