@@ -51,7 +51,10 @@ describe Dude::StatusLine::Runner do
 
     before { dont_allow(spend::EnterpriseSpendProvider).new.with_no_args }
 
-    let(:shown) { "\e[32m🌞 ██░░░░░░░\e[0m \e[32m🌛 █░░░░░░░░\e[0m\n" }
+    let(:paint) { Dude::StatusLine::Format::COLORS }
+    let(:sun) { "#{paint[:green]}🌞 ██░░░░░░░#{paint[:reset]}" }
+    let(:moon) { "#{paint[:green]}🌛 █░░░░░░░░#{paint[:reset]}" }
+    let(:shown) { "#{sun} #{moon}\n" }
 
     it('shows the sun and moon bars') { expect(output).to eq(shown) }
   end
