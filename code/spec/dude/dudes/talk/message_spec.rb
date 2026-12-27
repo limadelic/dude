@@ -29,7 +29,10 @@ describe Dude::Dudes::Talk::Message do
   let(:risky) { /permission|dangerously/ }
   let(:runner) { %w[-p --model haiku --output-format stream-json --verbose] }
   let(:unnamed) { ['--name', 'shell', '--no-session-persistence'] }
-  let(:prompt) { format(described_class::INSTRUCTION, name) }
+  let(:instruction) do
+    ['--system-prompt', format(described_class::INSTRUCTION, name)]
+  end
+  let(:not_arrived) { 'the words did not arrive' }
 
   before { stub(claude).run { outcome } }
 
@@ -78,6 +81,8 @@ describe Dude::Dudes::Talk::Message do
     end
 
     context 'when no live row exists' do
+      before { dont_allow(jobs).read }
+
       it('sends') { expect(sut.call).to eq(:sent) }
     end
 
@@ -88,6 +93,15 @@ describe Dude::Dudes::Talk::Message do
       before { mock(jobs).read('abcd1234') { skip } }
 
       it('holds the text') { expect(sut.call).to eq(:held) }
+    end
+
+    context 'when the live job has no state file' do
+      let(:outcome) { sender('default') }
+      let(:rows) { [row] }
+
+      before { mock(jobs).read('abcd1234') { nil } }
+
+      it('sends the text') { expect(sut.call).to eq(:sent) }
     end
 
     {
@@ -109,9 +123,9 @@ describe Dude::Dudes::Talk::Message do
       let(:sut) { described_class.new(name, text) }
 
       before do
-        stub(Dude::Dudes::Claude).run { outcome }
-        stub.instance_of(Dude::Loops::Agents).rows { [row] }
-        stub.instance_of(Dude::Dudes::Talk::Jobs).read { skip }
+        mock(Dude::Dudes::Claude).run(*sut.arguments) { outcome }
+        mock.instance_of(Dude::Loops::Agents).rows { [row] }
+        mock.instance_of(Dude::Dudes::Talk::Jobs).read('abcd1234') { skip }
       end
 
       it('holds the text') { expect(sut.call).to eq(:held) }
@@ -149,9 +163,7 @@ describe Dude::Dudes::Talk::Message do
 
     it('runs unnamed and unsaved') { expect(args).to include(*unnamed) }
 
-    it('gives the instruction for the name') do
-      expect(args).to include('--system-prompt', prompt)
-    end
+    it('gives the instruction') { expect(args).to include(*instruction) }
 
     context 'when haiku changed the text' do
       let(:outcome) { sent(msg: 'other') }
@@ -228,17 +240,13 @@ describe Dude::Dudes::Talk::Message do
         raise failed, JSON.generate(type: 'result', subtype: 'error')
       end
 
-      it('says the words did not arrive') do
-        call_raises(failed, 'the words did not arrive')
-      end
+      it('says the words did not arrive') { call_raises(failed, not_arrived) }
     end
 
     context 'when the JSON is a broken half' do
       let(:outcome) { raise failed, '{"type":"result","resu' }
 
-      it('says the words did not arrive') do
-        call_raises(failed, 'the words did not arrive')
-      end
+      it('says the words did not arrive') { call_raises(failed, not_arrived) }
     end
 
     context 'when claude is not on the PATH' do
