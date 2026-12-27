@@ -50,10 +50,7 @@ module Dude
             sentence.words == ['local'] && sentence.filters.any?
           end
 
-          def tail_local?
-            sentence.filters.empty? && sentence.words.size == 2 &&
-              sentence.words.first == 'local'
-          end
+          def tail_local? = sentence.filters.empty? && sentence.words.size == 2
 
           def lint(words)
             blocks = Selection.new(words, @registry).blocks
