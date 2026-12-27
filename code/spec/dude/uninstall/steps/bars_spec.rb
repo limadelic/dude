@@ -56,11 +56,18 @@ describe Dude::Uninstall::Steps::Bars do
     expect(run).to eq ['dude/bars (cannot read)']
   end
 
-  it 'stays for a file with the reader keys' do
-    put('mine.json', '{"mine":1}')
-    run
+  context 'with a file of the user beside the bar files' do
+    let(:names) { %w[bar-one.json bar-two.json mine.json] }
 
-    expect(home_has?('mine.json')).to be true
+    def left = names.select { home_has?(_1) }
+
+    before { names.zip([now, now, '{"mine":1}']) { put(*_1) } }
+
+    it('names nothing') { expect(run).to eq [] }
+
+    it 'takes out only the bar files' do
+      expect { run }.to change { left }.to(['mine.json'])
+    end
   end
 
   it 'moves a dude bar file and names nothing' do

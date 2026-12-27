@@ -12,7 +12,14 @@ describe Dude::Uninstall::Steps::Rest do
   before { stub(dirs).exist?('/h/dude') { exist } }
 
   describe '#run' do
-    let(:found) { %w[restart notes.txt bars off off/x] }
+    let(:found) { %w[restart roster.json settings.json notes.txt] + parked }
+    let(:parked) { %w[off.json off off/x bars bars/mine.json] }
+    let(:stay) do
+      %w[
+        dude/bars/mine.json dude/notes.txt dude/off.json
+        dude/restart dude/roster.json dude/settings.json
+      ]
+    end
     let(:notes) { [] }
     let(:rest) { sut.run(notes) }
 
@@ -23,10 +30,11 @@ describe Dude::Uninstall::Steps::Rest do
     end
 
     it 'names each file but the parked ones, in order' do
-      expect(rest).to eq(%w[dude/notes.txt dude/restart])
+      expect(rest).to eq(stay)
     end
 
     context 'with a file that has a note' do
+      let(:found) { %w[restart notes.txt] }
       let(:notes) { ['dude/notes.txt', 'dude/restart (cannot move)'] }
 
       it('names it no more') { expect(rest).to eq([]) }
@@ -36,6 +44,12 @@ describe Dude::Uninstall::Steps::Rest do
       let(:notes) { ['dude/restart.old (cannot move)'] }
 
       it('names both') { expect(rest).to include('dude/restart') }
+    end
+
+    context 'with an empty folder' do
+      let(:found) { [] }
+
+      it('names nothing') { expect(rest).to eq([]) }
     end
 
     context 'with no folder' do
@@ -48,33 +62,38 @@ describe Dude::Uninstall::Steps::Rest do
   describe '#tidy' do
     let(:link) { false }
     let(:empty) { true }
-    let(:removed) { [] }
 
     before do
       stub(files).symlink?('/h/dude') { link }
       stub(dirs).empty?('/h/dude') { empty }
-      stub(dirs).rmdir { removed << _1 }
-      sut.tidy
     end
 
-    it('removes an empty folder') { expect(removed).to eq(['/h/dude']) }
+    context 'with an empty folder' do
+      before { mock(dirs).rmdir('/h/dude') }
 
-    context 'with a file in it' do
-      let(:empty) { false }
-
-      it('keeps it') { expect(removed).to eq([]) }
+      it('removes it') { sut.tidy }
     end
 
-    context 'with a link' do
-      let(:link) { true }
+    context 'with what stays' do
+      before { dont_allow(dirs).rmdir }
 
-      it('keeps it') { expect(removed).to eq([]) }
-    end
+      context 'with a file in it' do
+        let(:empty) { false }
 
-    context 'with no folder' do
-      let(:exist) { false }
+        it('keeps it') { sut.tidy }
+      end
 
-      it('removes nothing') { expect(removed).to eq([]) }
+      context 'with a link to an empty folder' do
+        let(:link) { true }
+
+        it('keeps the link') { sut.tidy }
+      end
+
+      context 'with no folder' do
+        let(:exist) { false }
+
+        it('removes nothing') { sut.tidy }
+      end
     end
   end
 end

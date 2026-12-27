@@ -4,6 +4,8 @@ require 'tmpdir'
 require 'fileutils'
 
 describe Dude::Uninstall::Steps::Parked do
+  include RR::DSL
+
   around do |example|
     Dir.mktmpdir do |dir|
       @home = File.join(File.realpath(dir), '.claude')
@@ -74,6 +76,15 @@ describe Dude::Uninstall::Steps::Parked do
     write_off('ann' => {}, 'bob' => {})
     run_parked
     expect(File.exist?(File.join(@home, 'dude/off.json'))).to be true
+  end
+
+  context 'with an off.json of the user' do
+    before do
+      write_off('mine' => 1)
+      dont_allow(Dude::Uninstall::Mover).move
+    end
+
+    it('leaves it, with no note') { expect(run_parked([])).to eq [] }
   end
 
   it 'keeps an empty off.json' do

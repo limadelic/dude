@@ -9,40 +9,57 @@ describe Dude::Uninstall::Steps do
   let(:dudes) { Object.new }
   let(:rest) { Object.new }
   let(:record) { false }
-  let(:keep) { [] }
-  let(:tidied) { [] }
   let(:notes) { ['old'] }
-  let(:all) { %w[old settings dudes parked bars state tidy 6] }
+  let(:so_far) { %w[old settings parked bars state] }
+  let(:live) { satisfy { _1.equal?(notes) && _1 == %w[old settings] } }
+  let(:run) { described_class.new('/h', '/d').run('/f', notes) }
 
-  def part(note) = Object.new.tap { |it| stub(it).run { [note] } }
+  def part(role, note, *given, **more)
+    Object.new.tap do |made|
+      mock(role).new('/h', '/f', *given, **more) { made }
+      mock(made).run { [note] }.ordered
+    end
+  end
 
   before do
-    stub(parts::SettingsCleanup)
+    mock(parts::SettingsCleanup)
       .new('/h/settings.json', '/h/dude/settings.json', '/f') { cleanup }
-    stub(cleanup).run { ['settings'] }
-    stub(cleanup).record_left? { record }
-    stub(parts::Dudes).at('/h', '/f', '/d', %w[old settings]) do |*, given|
-      given << 'dudes'
-      dudes
+    mock(cleanup).run { ['settings'] }.ordered
+    mock(parts::Dudes).at('/h', '/f', '/d', live) { dudes }.ordered
+    mock(dudes).run { ['ann'] }.ordered
+    part(described_class::Parked, 'parked', ['ann'])
+    part(described_class::Bars, 'bars')
+    mock(cleanup).record_left? { record }.ordered
+  end
+
+  context 'when each part is good' do
+    let(:keep) { [] }
+
+    before do
+      part(parts::StateFiles, 'state', keep: keep)
+      mock(described_class::Rest).new('/h') { rest }
+      mock(rest).tidy.ordered
+      mock(rest).run(so_far) { ['rest'] }.ordered
     end
-    stub(dudes).run { ['ann'] }
-    stub(described_class::Parked).new('/h', '/f', ['ann']) { part('parked') }
-    stub(described_class::Bars).new('/h', '/f') { part('bars') }
-    stub(parts::StateFiles).new('/h', '/f', keep: keep) { part('state') }
-    stub(described_class::Rest).new('/h') { rest }
-    stub(rest).tidy { tidied << 'tidy' }
-    stub(rest).run { |given| [*tidied, given.size.to_s] }
-    described_class.new('/h', '/d').run('/f', notes)
+
+    it 'runs each part and keeps the notes in order' do
+      expect { run }.to change { notes.dup }.to([*so_far, 'rest'])
+    end
+
+    context 'when a line of the record is still in the settings' do
+      let(:record) { true }
+      let(:keep) { ['dude/settings.json'] }
+
+      it('keeps dude/settings.json') { expect(run).to include('state') }
+    end
   end
 
-  it 'runs each part and keeps the notes in order' do
-    expect(notes).to eq(all)
-  end
+  context 'when the state part fails' do
+    before do
+      mock(parts::StateFiles).new('/h', '/f', keep: []) { raise 'boom' }
+      dont_allow(parts::Mover).move
+    end
 
-  context 'when a line of the record is still in the settings' do
-    let(:record) { true }
-    let(:keep) { ['dude/settings.json'] }
-
-    it('keeps the record') { expect(notes).to include('state') }
+    it('takes no file out') { expect { run }.to raise_error('boom') }
   end
 end

@@ -11,11 +11,12 @@ describe Dude::Uninstall do
   let(:dirs) { Object.new }
   let(:left) { [] }
   let(:fault) { nil }
-  let(:went) { "dude state went to /f\n" }
+  let(:folder) { '/f' }
+  let(:went) { "dude state went to #{folder}\n" }
   let(:nothing) { "#{went}Nothing of dude stayed.\n" }
 
   before do
-    stub(dirs).mktmpdir('dude_uninstall') { '/f' }
+    stub(dirs).mktmpdir('dude_uninstall') { folder }
     stub(steps).run('/f', []) do |_, notes|
       notes.concat(left)
       raise fault if fault
@@ -42,7 +43,9 @@ describe Dude::Uninstall do
     let(:why) { "dude uninstall stopped: boom\n" }
     let(:stayed) { "#{went}Stayed: a; #{rest}; your files and Claude Code\n" }
 
-    it 'keeps the notes so far and names the rest' do
+    before { dont_allow(Dude::Uninstall::Mover).move }
+
+    it 'keeps the notes so far, names the rest and takes no file out' do
       expect { sut.run }.to output(stayed).to_stdout.and output.to_stderr
     end
 
@@ -65,8 +68,9 @@ describe Dude::Uninstall do
   end
 
   context 'with the real disk' do
-    let(:sut) { described_class.new(Dude::Uninstall::Steps.new(@home, @home)) }
-    let(:nothing) { /went to \S+\nNothing of dude stayed\.\n/ }
+    let(:sut) { described_class.new(real, dirs) }
+    let(:real) { Dude::Uninstall::Steps.new(@home, @home) }
+    let(:folder) { File.join(@home, 'went') }
     let(:state) { { 'dude/bar.json' => '{}', 'status.json' => '{"spent":1}' } }
     let(:own) do
       {
