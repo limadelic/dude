@@ -1,15 +1,18 @@
-require 'fileutils'
-require 'json'
-require 'tmpdir'
 require_relative '../transcript/dude_registry'
-require_relative '../local/locals'
 require_relative 'parentage'
+require_relative 'roster/cores'
+require_relative 'roster/renamer'
+require_relative 'roster/store'
 
 module Dude
   module Dudes
     class Roster
-      def initialize(path = Transcript::DudeRegistry.path)
-        @path = path
+      def initialize(
+        path = Transcript::DudeRegistry.path,
+        store: Store.new(path), cores: Cores.new
+      )
+        @store = store
+        @cores = cores
       end
 
       def add(group, name, row)
@@ -24,8 +27,8 @@ module Dude
       end
 
       def drop(group, name)
-        return unless read.dig(group, name)
-        return FileUtils.mv(@path, Dir.mktmpdir) if only_row?(group, name)
+        return unless @store.read.dig(group, name)
+        return @store.discard if only_row?(group, name)
 
         write(group, [name]) { |data| data[group].delete(name) }
       end
@@ -63,71 +66,24 @@ module Dude
 
       def rename(names, homes)
         write('silos', [*names.keys, *names.values]) do |data|
-          data['silos'] = renamed_dudes(data['silos'], names, homes)
-          data['doms'].each_value { |row| renamed_don(row, names) }
+          Renamer.new(names, homes).call(data)
         end
       end
 
       private
 
       def only_row?(group, name)
-        read.all? do |key, value|
+        @store.read.all? do |key, value|
           key == group ? value.keys == [name] : value.empty?
         end
       end
 
-      def renamed_dudes(dudes, names, homes)
-        dudes.to_h do |name, row|
-          [names.fetch(name, name), renamed_row(name, row, names, homes)]
-        end
-      end
-
-      def renamed_row(name, row, names, homes)
-        row['parent'] = names[row['parent']] if names.key?(row['parent'])
-        row['home'] = homes[row['home']] if homes.key?(row['home'])
-        renamed_fork(name, row, names) if row.key?('fork')
-        row
-      end
-
-      def renamed_fork(name, row, names)
-        row['fork'] = fork_of(names[name]) if names.key?(name)
-      end
-
-      def fork_of(name)
-        name.split(Parentage::MARK, 2).last
-      end
-
-      def renamed_don(row, names)
-        row['don'] = names[row['don']] if names.key?(row['don'])
-      end
-
       def write(group, names = [])
-        data = read
-        before = parents(data[group], names)
-        yield data
-        save(data)
-        regenerate(before | parents(data[group], names), data['silos'])
-      end
-
-      def regenerate(cores, dudes)
-        cores.each { |core| Local::Locals.new(core, dudes).call }
-      end
-
-      def read
-        JSON.load_file(@path)
-      rescue Errno::ENOENT
-        { 'doms' => {}, 'silos' => {} }
-      end
-
-      def save(data)
-        FileUtils.mkdir_p(File.dirname(@path))
-        temp = "#{@path}.tmp"
-        File.write(temp, JSON.pretty_generate(data))
-        File.rename(temp, @path)
-      end
-
-      def parents(rows, names)
-        names.filter_map { |name| rows.dig(name, 'parent') }.uniq
+        data = @store.read
+        @cores.follow(data, group, names) do
+          yield data
+          @store.save(data)
+        end
       end
     end
   end
