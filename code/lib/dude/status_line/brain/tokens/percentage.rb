@@ -23,35 +23,35 @@ module Dude
 
           def of(tokens)
             clamp(
-              compact_window? ? percentage_from_tokens(tokens) : share(tokens)
+              compact? ? window_share(tokens) : share(tokens)
             )
           end
 
           def calculate_percentage(tokens)
-            return fallback_percentage unless compact_window?
+            return fallback unless compact?
 
-            tokens > 0 ? percentage_from_tokens(tokens) : fallback_percentage
+            tokens > 0 ? window_share(tokens) : fallback
           end
 
-          def percentage_from_tokens(tokens)
-            threshold = autocompact_window - 33_000
+          def window_share(tokens)
+            threshold = compact_size - 33_000
             tokens * 100 / threshold.to_f
           end
 
           private
 
-          def compact_window? = @window > 0
+          def compact? = @window > 0
 
           def share(tokens)
-            (tokens * 100 / session_window_size.to_f).round
+            (tokens * 100 / session_size.to_f).round
           end
 
-          def session_window_size
+          def session_size
             size = @session.dig('context_window', 'context_window_size').to_i
             size > 0 ? size : DEFAULT_WINDOW
           end
 
-          def autocompact_window
+          def compact_size
             cw = @session['context_window'] || {}
             session_window = cw['context_window_size'].to_i
 
@@ -65,7 +65,7 @@ module Dude
             cw['total_input_tokens'].to_i
           end
 
-          def fallback_percentage
+          def fallback
             (@session.dig('context_window', 'used_percentage') || 0)
           end
         end
