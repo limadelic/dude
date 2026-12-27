@@ -44,7 +44,7 @@ describe Dude::Helpers::Entry::BareCommand do
   end
 
   context 'when global is followed by more than one word' do
-    before { dont_allow(global).section?(anything) }
+    before { dont_allow(global).section? }
 
     it('sends the words') { expect(refused('global plan mode')).to be false }
   end
@@ -55,13 +55,13 @@ describe Dude::Helpers::Entry::BareCommand do
       mock(global).section?(%w[shortcuts]) { true }
     end
 
-    it('asks the global of the home') { expect(unset.refused?).to be true }
+    it('refuses global shortcuts') { expect(unset.refused?).to be true }
   end
 
   context 'when no global is given and global comes alone' do
     before { mock(Dude::Texts::Global).new { global } }
 
-    it('builds the global of the home') { expect(alone.refused?).to be true }
+    it('refuses global alone') { expect(alone.refused?).to be true }
   end
 
   context 'when a command word stands alone after a name' do
@@ -80,14 +80,14 @@ describe Dude::Helpers::Entry::BareCommand do
       it("refuses #{text}") { expect(refused(text)).to be true }
     end
 
-    it('is not unknown') { expect(unknown('transcript scan')).to be false }
+    it('scan is not unknown') { expect(unknown('transcript scan')).to be false }
     it('is not unknown: pomo on') { expect(unknown('pomo on')).to be false }
   end
 
   context 'when local, cat or hooks takes its word' do
     let(:texts) { ['local rules', 'cat riley', 'hooks on'] }
 
-    it('is not unknown') { expect(texts.map { unknown(_1) }).to all(be false) }
+    it('takes its word') { expect(texts.map { unknown(_1) }).to all(be false) }
   end
 
   context 'when the sentence is a command other than a message' do
@@ -111,7 +111,7 @@ describe Dude::Helpers::Entry::BareCommand do
       it("sends #{text}") { expect(refused(text)).to be false }
     end
 
-    it('is not unknown') { expect(unknown('recap the day')).to be false }
+    it('recap is not unknown') { expect(unknown('recap the day')).to be false }
   end
 
   context 'when a set is followed by a command word alone' do
@@ -130,7 +130,7 @@ describe Dude::Helpers::Entry::BareCommand do
   end
 
   context 'when a known word follows bar' do
-    it('is not unknown') { expect(unknown('bar brain')).to be false }
+    it('bar brain is not unknown') { expect(unknown('bar brain')).to be false }
   end
 
   context 'when a command word has no help line' do
