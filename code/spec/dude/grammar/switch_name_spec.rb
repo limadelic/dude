@@ -34,7 +34,7 @@ describe Dude::Grammar::SwitchName do
   end
 
   def rewrite_bare(args)
-    described_class.rewrite(args, registry, commands, typed)
+    described_class.rewrite(args, registry, commands, typed, [])
   end
 
   context 'reads on and off as the name sentence' do

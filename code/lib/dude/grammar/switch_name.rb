@@ -15,8 +15,7 @@ module Dude
       WORDS = LeadingName::VERBS
       REMOVED = '-rm'
 
-      def self.rewrite(args, registry, commands, typed,
-        switches = [])
+      def self.rewrite(args, registry, commands, typed, switches)
         pool = -> { Dudes::Lists::Known.pool(registry) + registry.removed }
         leads = LeadingName.new(args, typed, pool).call
         new(leads, registry, commands, switches).call

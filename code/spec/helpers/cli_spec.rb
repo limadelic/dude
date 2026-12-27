@@ -55,7 +55,7 @@ describe Dude::Helpers::Cli do
 
   def rewrite(word)
     rule = Dude::Grammar::SwitchName
-    rule.rewrite([word], Object.new, keys, described_class.typed)
+    rule.rewrite([word], Object.new, keys, described_class.typed, [])
   end
 
   describe '#tcr' do
