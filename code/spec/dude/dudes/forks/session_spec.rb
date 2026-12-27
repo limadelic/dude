@@ -6,13 +6,13 @@ describe Dude::Dudes::Forks::Session do
 
   let(:dude) { Object.new }
   let(:registry) { Object.new }
-  let(:fresh_registry) { Object.new }
+  let(:fresh) { Object.new }
   let(:jobs) { Object.new }
   let(:start) { Object.new }
   let(:waiter) { Object.new }
   let(:failed) { Dude::Dudes::Claude::Failed }
   let(:no_own) { 'otter ⑂ kit got no own session' }
-  let(:no_transcript) { 'no transcript for otter ⑂ kit' }
+  let(:no_log) { 'no transcript for otter ⑂ kit' }
   let(:sut) { described_class.new('otter ⑂ kit', dude, registry) }
 
   before do
@@ -28,11 +28,11 @@ describe Dude::Dudes::Forks::Session do
     let(:id) { 'k9' }
 
     before do
-      stub(Dude::Dudes::ResumeFlags).loaded { fresh_registry }
+      stub(Dude::Dudes::ResumeFlags).loaded { fresh }
       stub(start).call { id }
       stub(Dude::Dudes::Birth::StartFolder).of('otter', 'fig', registry) { folder }
       stub(Dude::Dudes::Forks::Start)
-        .new('otter ⑂ kit', folder, dude, fresh_registry) { start }
+        .new('otter ⑂ kit', folder, dude, fresh) { start }
     end
 
     it 'starts in the folder of the parent and gives the id' do
@@ -72,7 +72,7 @@ describe Dude::Dudes::Forks::Session do
     context 'when the transcript is not there' do
       before { stub(waiter).call { false } }
 
-      it { expect { sut.wait('k9') }.to raise_error(failed, no_transcript) }
+      it { expect { sut.wait('k9') }.to raise_error(failed, no_log) }
     end
 
     context 'when the transcript is there' do

@@ -14,7 +14,7 @@ describe Dude::Dudes::Forks::Refusal do
   let(:transcript) { true }
   let(:taken) { false }
   let(:parentage) { Object.new }
-  let(:transcript_file) { Object.new }
+  let(:log_file) { Object.new }
   let(:name_taken) { Object.new }
 
   before do
@@ -23,8 +23,8 @@ describe Dude::Dudes::Forks::Refusal do
     stub(registry).roster { roster }
     stub(Dude::Dudes::Parentage).new(roster) { parentage }
     stub(parentage).fork?('otter') { forked }
-    stub(Dude::Dudes::Birth::TranscriptFile).new(id) { transcript_file }
-    stub(transcript_file).exist? { transcript }
+    stub(Dude::Dudes::Birth::TranscriptFile).new(id) { log_file }
+    stub(log_file).exist? { transcript }
     stub(Dude::Dudes::Birth::NameTaken)
       .new('otter ⑂ kit', registry, live) { name_taken }
     stub(name_taken).call { taken }
