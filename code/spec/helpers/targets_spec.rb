@@ -257,7 +257,7 @@ describe Dude::Helpers::Target::Targets do
   describe 'refusal' do
     before do
       stub(agents).rows('--all') { agent_rows }
-      dont_allow(aside).takeover
+      dont_allow(aside).takeover(registry, words)
     end
 
     context 'when two running sessions have the name of a roster row' do
