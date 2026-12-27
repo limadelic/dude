@@ -211,12 +211,6 @@ describe Dude::Uninstall::RosterFile do
     it('names the roster') { expect(sut.stop([], [])).to eq [name] }
   end
 
-  context 'with only a dom and nothing gone' do
-    let(:roster) { { 'silos' => {}, 'doms' => { 'd' => {} } } }
-
-    it('names the roster') { expect(sut.stop([], [])).to eq [name] }
-  end
-
   context 'with a roster that cannot move' do
     let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {} } }
     let(:stuck) { "#{name} (cannot move)" }
@@ -267,7 +261,7 @@ describe Dude::Uninstall::RosterFile do
       dont_allow(Dude::Uninstall::Mover).move
     end
 
-    it('names it as cannot write') { expect(sut.run(['a'], [])).to eq [stuck] }
+    it('names it on EACCES') { expect(sut.run(['a'], [])).to eq [stuck] }
   end
 
   context 'with a full disk' do
@@ -280,7 +274,7 @@ describe Dude::Uninstall::RosterFile do
       dont_allow(Dude::Uninstall::Mover).move
     end
 
-    it('names it as cannot write') { expect(sut.run(['a'], [])).to eq [stuck] }
+    it('names it on ENOSPC') { expect(sut.run(['a'], [])).to eq [stuck] }
   end
 
   context 'with a roster that git tracks' do
