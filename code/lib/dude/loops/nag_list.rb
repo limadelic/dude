@@ -9,7 +9,7 @@ module Dude
       DAY = 86_400
       HOUR = 3600
 
-      def call(picked = rows)
+      def call(picked)
         table(picked)
       end
 

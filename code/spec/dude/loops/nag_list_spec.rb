@@ -16,16 +16,18 @@ describe Dude::Loops::NagList do
   let(:path) { '/fixture/b/state.json' }
   let(:sonos) { ['1  sonos  1h  stuck'] }
   let(:nag) { ['1  nag  1h  stuck'] }
-  let(:got) { sut.call }
+  let(:got) { sut.call(sut.rows) }
 
   before do
     stub(Dir).home { home }
-    stub(Dir).glob { |pattern|
+    stub(Dir).glob("#{jobs}/*/state.json") { |pattern|
       files.keys.select { |file|
         File.fnmatch(pattern, file)
       }
     }
-    stub(File).read { |file| files.fetch(file) { raise Errno::ENOENT } }
+    stub(File).read(is_a(String)) { |file|
+      files.fetch(file) { raise Errno::ENOENT }
+    }
     stub(Time).now { now }
     stub(Dude::Loops::Agents).new { agents }
     mock(agents).rows('--all') { all_rows }.at_most(1)
