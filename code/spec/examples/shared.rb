@@ -1,16 +1,6 @@
-class SimplePriceTable
-  def cost(model, usage)
-    1.5
-  end
-end
-
 module Examples
   module Shared
     require_relative '../../lib/dude/status_line/runner'
-
-    RSpec.shared_context 'band spec setup' do
-      let(:session_data) { {} }
-    end
 
     RSpec.shared_context 'made-up home' do
       around do |example|
@@ -31,20 +21,6 @@ module Examples
       def write_organization_type(type)
         organization = { 'organizationType' => type }
         write_claude_json(JSON.generate('oauthAccount' => organization))
-      end
-    end
-
-    RSpec.shared_examples 'color threshold' do |low, mid, high|
-      it 'is green at low threshold' do
-        expect(output_at(low)).to include("\e[32m")
-      end
-
-      it 'is yellow at mid threshold' do
-        expect(output_at(mid)).to include("\e[38;5;226m")
-      end
-
-      it 'is red at high threshold' do
-        expect(output_at(high)).to include("\e[31m")
       end
     end
 
