@@ -27,5 +27,23 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     it('reads the saved spend with no token') { expect(sut.get).not_to be_nil }
+
+    context 'with no cache given' do
+      let(:sut) { described_class.new(env:, checkpoint:) }
+
+      before { mock(Dude::StatusLine::Spend::SpendCache).new { cache } }
+
+      it('gets the spend from its cache') { expect(sut.get).not_to be_nil }
+    end
+
+    context 'with no checkpoint given' do
+      let(:sut) { described_class.new(env:, cache:) }
+
+      before do
+        mock(Dude::StatusLine::Spend::DailyCheckpoint).new { checkpoint }
+      end
+
+      it('gets the spend from its checkpoint') { expect(sut.get).not_to be_nil }
+    end
   end
 end
