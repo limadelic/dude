@@ -16,7 +16,8 @@ describe Dude::Uninstall::JobOrders do
   let(:text) { JSON.generate('sessionId' => 'sess-a') }
   let(:present) { true }
   let(:tracked) { false }
-  let(:notes) { described_class.new(home, folder, ids, files:, dirs:).run }
+  let(:sut) { described_class.new(home, folder, ids, files:, dirs:) }
+  let(:notes) { sut.run }
 
   before do
     stub(dirs).glob("#{home}/jobs/*/state.json") { [state_path] }
@@ -85,5 +86,18 @@ describe Dude::Uninstall::JobOrders do
     let(:tracked_note) { 'jobs/j1/order (git tracks it or cannot check it)' }
 
     it('names the order') { expect(notes).to eq [tracked_note] }
+  end
+
+  context 'with the default files and dirs' do
+    let(:sut) { described_class.new(home, folder, ids) }
+
+    before do
+      mock(Dir).glob("#{home}/jobs/*/state.json") { [state_path] }
+      mock(File).read(state_path) { text }
+      mock(File).file?(order) { true }
+      mock(Dude::Uninstall::Mover).move(order, target) { true }
+    end
+
+    it('reads the jobs from the disk') { expect(notes).to eq [] }
   end
 end
