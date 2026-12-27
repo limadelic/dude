@@ -163,6 +163,12 @@ describe Dude::Helpers::Entry::SentenceCommand do
       it('takes no name') { expect_abort("bar takes no name\n") { sut.call } }
     end
 
+    context 'when bar comes with a known word after a set' do
+      let(:words) { %w[loops bar brain] }
+
+      it('takes no name') { expect_abort("bar takes no name\n") { sut.call } }
+    end
+
     context 'when a subcommand of dudes comes after a name' do
       let(:words) { %w[@ dew dudes list] }
 
