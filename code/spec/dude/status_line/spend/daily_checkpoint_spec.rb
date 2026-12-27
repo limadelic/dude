@@ -60,6 +60,13 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
 
       it('reads all four values') { expect(read).to eq(wanted) }
     end
+
+    context 'with a broken file' do
+      let(:file) { {} }
+      let(:text) { '{"spent":1}999' }
+
+      it('reads a broken file as empty') { expect(read).to eq({}) }
+    end
   end
 
   describe '#write' do

@@ -29,6 +29,8 @@ module Dude
           return {} unless File.exist?(@path)
 
           JSON.parse(File.read(@path))
+        rescue JSON::ParserError
+          {}
         end
 
         def update_data(data, spent, date, month_spend_at_day_start,
