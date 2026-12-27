@@ -105,7 +105,7 @@ end
 
 Before do |scenario|
   name = scenario.tags.map { |tag| roster_of(tag.name) }.compact.last
-  mode = claude_mode_of(scenario)
+  mode = tag_mode(scenario)
   caller_name = caller_of(scenario)
   needs_home = mode || caller_name || tag_kinds(scenario).any?
   roster = name || (DudeGrammar::NO_ROSTER if needs_home)
@@ -123,7 +123,7 @@ def roster_of(tag)
   tag[DudeGrammar::ROSTER, 1]
 end
 
-def claude_mode_of(scenario)
+def tag_mode(scenario)
   scenario.tags.map { |tag| tag.name[DudeGrammar::CLAUDE, 1] }.compact.last
 end
 
