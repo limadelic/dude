@@ -21,6 +21,13 @@ describe Dude::StatusLine::SectionBuilder, 'bands' do
   let(:hours) { Object.new }
   let(:days) { Object.new }
   let(:colors) { [nil, nil] }
+  let(:paint) { Dude::StatusLine::Format::COLORS }
+
+  def plain(emoji) = "#{paint[:green]}#{emoji} ████░░░░░#{paint[:reset]}"
+
+  def bars = "#{paint[:green]}████░░░░░#{paint[:reset]}"
+
+  def banded(bg, emoji) = "#{paint[bg]}#{emoji} #{paint[:reset]}#{bars}"
 
   before do
     stub(account).subscription? { true }
@@ -31,41 +38,44 @@ describe Dude::StatusLine::SectionBuilder, 'bands' do
     stub(hours).list_data { nil }
   end
 
-  it('has a plain sun') { expect(usage[0]).to eq("\e[32m🌞 ████░░░░░\e[0m") }
-  it('has a plain moon') { expect(usage[1]).to eq("\e[32m🌛 ████░░░░░\e[0m") }
+  it('has a plain sun') { expect(usage[0]).to eq(plain('🌞')) }
+  it('has a plain moon') { expect(usage[1]).to eq(plain('🌛')) }
 
   context 'when the hours are yellow' do
     let(:colors) { [:yellow, nil] }
 
-    it('paints the sun') { expect(usage[0]).to include("\e[48;5;226m🌞") }
-    it('leaves the moon') { expect(usage[1]).to start_with("\e[32m🌛") }
+    it('paints the sun') { expect(usage[0]).to eq(banded(:bg_yellow, '🌞')) }
+    it('leaves the moon') { expect(usage[1]).to eq(plain('🌛')) }
   end
 
   context 'when the days are yellow' do
     let(:colors) { [nil, :yellow] }
 
-    it('leaves the sun') { expect(usage[0]).to start_with("\e[32m🌞") }
-    it('paints the moon') { expect(usage[1]).to include("\e[48;5;226m🌛") }
+    it('leaves the sun') { expect(usage[0]).to eq(plain('🌞')) }
+    it('paints the moon') { expect(usage[1]).to eq(banded(:bg_yellow, '🌛')) }
   end
 
   context 'when both are red' do
     let(:colors) { %i[red red] }
 
-    it('paints the sun') { expect(usage[0]).to include("\e[41m🌞") }
-    it('paints the moon') { expect(usage[1]).to include("\e[41m🌛") }
+    it('paints the sun') { expect(usage[0]).to eq(banded(:bg_red, '🌞')) }
+    it('paints the moon') { expect(usage[1]).to eq(banded(:bg_red, '🌛')) }
   end
 
   context 'without a five hour window' do
     let(:limits) { { 'seven_day' => use } }
 
+    let(:empty_sun) { "#{paint[:green]}🌞 #{'░' * 9}#{paint[:reset]}" }
+
     before { dont_allow(sun).new(session) }
 
-    it('makes no sun band') { expect(usage[0]).to start_with("\e[32m🌞") }
+    it('makes no sun band') { expect(usage[0]).to eq(empty_sun) }
   end
 
   context 'without parts' do
     let(:sut) { described_class.new(session, nil, 0, {}) }
     let(:colors) { %i[red yellow] }
+    let(:want) { banded(:bg_red, '🌞') + banded(:bg_yellow, '🌛') }
 
     before do
       mock(Dude::StatusLine::Account).new(session) { account }
@@ -73,6 +83,6 @@ describe Dude::StatusLine::SectionBuilder, 'bands' do
       mock(Dude::StatusLine::Bands::WeekBand).new(session) { days }
     end
 
-    it('asks the real bands') { expect(usage.join).to match(/\[41m🌞.*226m🌛/) }
+    it('asks the real bands') { expect(usage.join).to eq(want) }
   end
 end
