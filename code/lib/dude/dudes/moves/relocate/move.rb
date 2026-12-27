@@ -9,18 +9,22 @@ module Dude
     module Moves
       module Relocate
         class Move
-          def initialize(name, dom, registry)
+          def initialize(
+            name, dom, registry, merge: Merge,
+            parked: Sleep::Parked.new, roster: Roster.new, rename: SessionRename
+          )
             @name = name
             @dom_path = registry.doms.dig(dom, 'path')
             @registry = registry
+            @merge, @parked, @roster, @rename = merge, parked, roster, rename
           end
 
           def call
             return unless moves?
 
-            Merge.new(old, new).call
+            @merge.new(old, new).call
             repoint
-            Roster.new.rehome('silos', group, new)
+            @roster.rehome('silos', group, new)
           end
 
           private
@@ -32,9 +36,9 @@ module Dude
           def new = Homes.make(@dom_path, @name)
 
           def repoint
-            Sleep::Parked.new.rename(group.to_h { [_1, _1] }, homes, {})
+            @parked.rename(group.to_h { [_1, _1] }, homes, {})
             group.each do |name|
-              SessionRename.new(id_of(name), name, homes, {}, lines: false).call
+              @rename.new(id_of(name), name, homes, {}, lines: false).call
             end
           end
 
