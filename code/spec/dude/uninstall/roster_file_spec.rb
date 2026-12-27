@@ -82,6 +82,20 @@ describe Dude::Uninstall::RosterFile do
     it('has the rows') { expect(sut.rows).to eq('a' => {}) }
   end
 
+  context 'with no doms key' do
+    let(:roster) { { 'silos' => { 'a' => {} } } }
+
+    it('has the rows') { expect(sut.rows).to eq('a' => {}) }
+  end
+
+  context 'with another key that is an empty list' do
+    let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {}, 'x' => [] } }
+
+    before { mock(Dude::Uninstall::Mover).move(path, copy) { true } }
+
+    it('moves the roster') { expect(sut.run(['a'], [])).to eq [] }
+  end
+
   context 'with every dude row and dom row gone' do
     let(:roster) do
       { 'silos' => { 'a' => { 'home' => '/x' } }, 'doms' => { 'd' => {} } }
