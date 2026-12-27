@@ -83,11 +83,20 @@ describe Dude::Grammar::AtName do
     let(:new_rest) { run(%w[new @dune.sage solo]) }
     let(:mv_bad) { run(%w[mv @dune-sage]) }
     let(:rest_want) { %w[new dune.sage solo] }
+    let(:nags) { run(%w[new nags]) }
+    let(:dashed) { run(%w[mv -rm]) }
+
+    def named_new(word) = run(['new', word]).special
 
     it('keeps a lone new') { expect(lone_new.special).to eq(%w[new]) }
     it('takes the name') { expect(new_name.special).to eq(%w[new dune.sage]) }
     it('usage for a bad name') { expect(new_bad.special).to eq(%w[usage]) }
     it('keeps words after name') { expect(new_rest.special).to eq(rest_want) }
     it('usage for a bad mv name') { expect(mv_bad.special).to eq(%w[usage]) }
+    %w[solo fork dom color].each do |word|
+      it("keeps #{word}") { expect { named_new(word) }.not_to raise_error }
+    end
+    it('refuses nags') { expect { nags.special }.to raise_error(Dude::Refusal) }
+    it('does not refuse -rm') { expect { dashed.special }.not_to raise_error }
   end
 end
