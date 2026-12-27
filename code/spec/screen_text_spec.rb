@@ -3,8 +3,8 @@ require_relative '../features/support/run/screen_text'
 RSpec.describe ScreenText do
   include RR::DSL
 
-  let(:sut) { Object.new.extend(ScreenText).tap { stub(_1).pomo_env { {} } } }
-  let(:env) { sut.command_env }
+  let(:sut) { Object.new.extend(ScreenText) }
+  let(:pomo) { {} }
   let(:names) { Spec::OpenCheck::NAMES }
   let(:want) { "#{Spec::Path::Guard.dir}/open" }
   let(:wrong_msg) { "path guard: zsh runs open from /wrong/open, not #{want}" }
@@ -51,14 +51,14 @@ RSpec.describe ScreenText do
     before { mock(GemSandbox).answers({}) { [['GEM_PATH', '/g']] } }
 
     it 'passes the GEM_PATH found' do
-      expect(sut.command_env['GEM_PATH']).to eq('/g')
+      expect(sut.command_env(pomo:)['GEM_PATH']).to eq('/g')
     end
 
     context 'with a pomo env' do
-      before { stub(sut).pomo_env { { 'POMO' => '1' } } }
+      let(:pomo) { { 'POMO' => '1' } }
 
       it 'passes the pomo env' do
-        expect(sut.command_env['POMO']).to eq('1')
+        expect(sut.command_env(pomo:)['POMO']).to eq('1')
       end
     end
   end
@@ -73,7 +73,7 @@ RSpec.describe ScreenText do
 
   describe '#capture' do
     let(:home) { '/made/home' }
-    let(:env) { sut.command_env(home:) }
+    let(:env) { sut.command_env(home:, pomo:) }
 
     before do
       stub(FileUtils).mkdir_p
@@ -83,7 +83,7 @@ RSpec.describe ScreenText do
     end
 
     it 'raises before the command starts' do
-      expect { sut.capture('touch', 'x', home:) }.to raise_error(wrong_msg)
+      expect { sut.capture('touch', home:, pomo:) }.to raise_error(wrong_msg)
     end
   end
 

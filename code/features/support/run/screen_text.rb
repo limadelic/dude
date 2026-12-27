@@ -7,16 +7,16 @@ module ScreenText
     @gem_path ||= GemSandbox.answers({}).to_h['GEM_PATH'].to_s
   end
 
-  def capture(*command, input: '', home: @home)
-    env = guarded_env(home)
+  def capture(*command, input: '', home: @home, pomo: pomo_env)
+    env = guarded_env(home, pomo)
     options = { chdir: @folder || lane(home:), stdin_data: input }
     @screen, errors, status = Open3.capture3(env, *command, **options)
     @output = @screen + errors
     @status = status.exitstatus
   end
 
-  def guarded_env(home)
-    env = command_env(home:)
+  def guarded_env(home, pomo)
+    env = command_env(home:, pomo:)
     Spec::OpenCheck.run(openers, env, %w[-lic], guarded)
     env
   end
@@ -29,14 +29,14 @@ module ScreenText
     Spec::OpenCheck::NAMES
   end
 
-  def command_env(home: @home)
+  def command_env(home: @home, pomo: pomo_env)
     vars = {
       'HOME' => home,
       'CLAUDE_CODE_SESSION_ID' => @session_id,
       'GEM_PATH' => ScreenText.gem_path,
       'skip_global_compinit' => '1'
     }
-    unbundled.merge(vars).merge(pomo_env)
+    unbundled.merge(vars).merge(pomo)
   end
 
   def unbundled = ENV.keys.grep(/\A(BUNDLE|RUBY)/).to_h { [_1, nil] }
