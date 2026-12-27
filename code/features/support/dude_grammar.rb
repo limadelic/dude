@@ -80,7 +80,7 @@ module DudeGrammar
     File.write(File.join(@home, '.zshrc'), rc)
   end
 
-  def without_claude
+  def no_claude
     dirs = ENV.fetch('PATH').split(':')
     dirs = dirs.reject { |dir| File.exist?(File.join(dir, 'claude')) }
     write_zshrc([File.join(ROOT, 'bin'), *dirs])
@@ -106,13 +106,13 @@ end
 Before do |scenario|
   name = scenario.tags.map { |tag| roster_of(tag.name) }.compact.last
   mode = claude_mode_of(scenario)
-  caller_name = dude_name_of(scenario)
+  caller_name = caller_of(scenario)
   needs_home = mode || caller_name || tag_kinds(scenario).any?
   roster = name || (DudeGrammar::NO_ROSTER if needs_home)
   roster_setup(roster) if roster
   tag_files(scenario)
   claude_as(mode) if mode
-  @session_id = caller_session(caller_name) if caller_name
+  @session_id = caller_id(caller_name) if caller_name
 end
 
 Before('@xvcd:none') { without_xvcd }
@@ -127,6 +127,6 @@ def claude_mode_of(scenario)
   scenario.tags.map { |tag| tag.name[DudeGrammar::CLAUDE, 1] }.compact.last
 end
 
-def dude_name_of(scenario)
+def caller_of(scenario)
   scenario.tags.map { |tag| tag.name[DudeGrammar::DUDE, 1] }.compact.last
 end

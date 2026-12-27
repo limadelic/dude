@@ -1,5 +1,5 @@
 module SecurityStub
-  def security_stub
+  def key_stub
     log = File.join(@bin, 'claude.log')
     <<~SH
       #!/bin/sh

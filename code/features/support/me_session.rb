@@ -1,7 +1,7 @@
 require 'json'
 
 module MeSession
-  def caller_session(name)
+  def caller_id(name)
     rows = session_rows
     found = rows.select { |row| row['name'] == name }
     found = forks_named(rows, name) if found.empty?

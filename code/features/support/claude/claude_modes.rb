@@ -2,7 +2,7 @@ require 'fileutils'
 
 module ClaudeModes
   MODES = {
-    'none' => :without_claude,
+    'none' => :no_claude,
     'untrusted' => :no_trust,
     'trusts_fig' => :trust_fig,
     'broken_then_good' => :bad_claude,

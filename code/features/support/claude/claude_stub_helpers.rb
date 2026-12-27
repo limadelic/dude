@@ -39,7 +39,7 @@ module ClaudeStubHelpers
     write_bin('rm.rb', rm_stub, 0o755)
     write_bin('trust.rb', trust_stub, 0o755)
     write_bin('claude', claude_stub, 0o755)
-    write_bin('security', security_stub, 0o755)
+    write_bin('security', key_stub, 0o755)
     write_shims
   end
 
