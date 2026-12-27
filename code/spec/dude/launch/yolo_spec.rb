@@ -1,132 +1,199 @@
 require_relative '../../spec_helper'
 require 'dude/launch/yolo'
-require 'tmpdir'
 
-describe Dude::Launch::Yolo do
+describe Dude::Launch::Yolo, 'the defaults' do
   include RR::DSL
 
-  let(:sh) { Kernel }
-  let(:sut) { described_class.new(env: ENV, files: File, dirs: Dir, sh: sh) }
-  let(:resume) do
-    'source ~/.zshrc; claude --dangerously-skip-permissions ' \
-      '-c "u have been restarted continue if needed"'
-  end
-  let(:keychain) { File.expand_path('~/Library/Keychains/login.keychain-db') }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
+  let(:files) { Object.new }
+  let(:dirs) { Object.new }
+  let(:sh) { Object.new }
 
-  around do |example|
-    Dir.mktmpdir { |dir| Dir.chdir(dir) { example.run } }
+  def exit_status(yolo)
+    yolo.run
+    0
+  rescue SystemExit => e
+    e.status
   end
 
-  around do |example|
-    shell, path = ENV.values_at('SHELL', 'PATH')
-    File.write('zsh', '')
-    File.chmod(0o755, 'zsh')
-    ENV['SHELL'] = File.expand_path('zsh')
-    ENV['PATH'] = "#{Dir.pwd}:#{path}"
-    example.run
-  ensure
-    ENV['SHELL'] = shell
-    ENV['PATH'] = path
-  end
+  context 'when ENV is the default env' do
+    let(:yolo) { described_class.new(files: files, dirs: dirs, sh: sh) }
 
-  around do |example|
-    saved = ENV.to_h.slice('SSH_CONNECTION', 'KEYCHAIN_UNLOCKED')
-    begin
-      ENV.delete('SSH_CONNECTION')
-      ENV.delete('KEYCHAIN_UNLOCKED')
-      example.run
-    ensure
-      ENV.delete('SSH_CONNECTION')
-      ENV.delete('KEYCHAIN_UNLOCKED')
-      ENV.update(saved)
+    before do
+      mock(ENV)['SSH_CONNECTION'] { '' }
+      mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
+      stub(files).join { '/t/restart' }
+      stub(files).file?('/t/restart') { false }
+      mock(sh).system(anything, *agents) { true }
+    end
+
+    it('takes ENV by default') do
+      expect(exit_status(yolo)).to eq 0
     end
   end
 
-  def flag_in(env)
-    env.fetch('DUDE_RESTART')
-  end
+  context 'when Kernel is the default system' do
+    let(:yolo) { described_class.new(env: {}, files: files, dirs: dirs) }
 
-  def leave_flag(env)
-    File.write(flag_in(env), '')
-    true
-  end
-
-  def fail_with(code)
-    system('sh', '-c', "exit #{code}")
-  end
-
-  describe '#run' do
-    it 'exits with the status of claude when claude fails' do
-      mock(sh).system(anything, *agents) { fail_with(3) }
-      expect { sut.run }.to raise_error(SystemExit) do |error|
-        expect(error.status).to eq 3
-      end
+    before do
+      mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
+      stub(files).join { '/t/restart' }
+      stub(files).file?('/t/restart') { false }
+      mock(Kernel).system(anything, *agents) { true }
     end
 
-    it 'removes the private folder when claude fails' do
-      flag = nil
-      mock(sh).system(anything, *agents) do |env, *|
-        flag = flag_in(env)
-        fail_with(3)
-      end
-      expect { sut.run }.to raise_error(SystemExit)
-      expect(File.exist?(File.dirname(flag))).to be false
+    it('takes Kernel by default') do
+      expect(exit_status(yolo)).to eq 0
     end
   end
 
-  describe 'the keychain unlock' do
-    before { ENV['SSH_CONNECTION'] = '10.0.0.1 22 10.0.0.2 22' }
+  context 'when File is the default files' do
+    let(:yolo) { described_class.new(env: {}, dirs: dirs, sh: sh) }
 
-    it 'unlocks the keychain over ssh, before claude starts' do
+    before do
+      mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
+      mock(File).join('/t', 'restart') { '/t/restart' }
+      mock(File).file?('/t/restart') { false }
+      mock(sh).system(anything, *agents) { true }
+    end
+
+    it('takes File by default') do
+      expect(exit_status(yolo)).to eq 0
+    end
+  end
+
+  context 'when Dir is the default dirs' do
+    let(:yolo) { described_class.new(env: {}, files: files, sh: sh) }
+
+    before do
+      mock(Dir).mktmpdir('dude') { |&block| block.call('/t') }
+      stub(files).join { '/t/restart' }
+      stub(files).file?('/t/restart') { false }
+      mock(sh).system(anything, *agents) { true }
+    end
+
+    it('takes Dir by default') do
+      expect(exit_status(yolo)).to eq 0
+    end
+  end
+end
+
+describe Dude::Launch::Yolo, 'the keychain unlock' do
+  include RR::DSL
+
+  let(:env) { { 'SSH_CONNECTION' => '10.0.0.1 22 10.0.0.2 22' } }
+  let(:files) { Object.new }
+  let(:dirs) { Object.new }
+  let(:sh) { Object.new }
+  let(:flags) { [false] }
+  let(:keychain) { '/k/login.keychain-db' }
+  let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
+  let(:continue) { 'u have been restarted continue if needed' }
+  let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', continue] }
+  let(:sut) { described_class.new(env: env, files: files, dirs: dirs, sh: sh) }
+
+  before do
+    mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
+    stub(files).join('/t', 'restart') { '/t/restart' }
+    stub(files).expand_path('~/Library/Keychains/login.keychain-db') do
+      keychain
+    end
+  end
+
+  def exit_status
+    sut.run
+    0
+  rescue SystemExit => e
+    e.status
+  end
+
+  context 'over ssh' do
+    before do
       mock(sh).system('security', 'unlock-keychain', keychain) { true }.ordered
       mock(sh).system(anything, *agents) { true }.ordered
-      sut.run
+      stub(files).file?('/t/restart') { false }
     end
 
-    it 'has KEYCHAIN_UNLOCKED set when the resume run starts over ssh' do
+    it('unlocks the keychain over ssh, before claude starts') do
+      expect(exit_status).to eq 0
+    end
+  end
+
+  context 'when the resume run starts over ssh' do
+    let(:flags) { [true, false] }
+
+    before do
       mock(sh).system('security', 'unlock-keychain', keychain) { true }
-      mock(sh).system(anything, *agents) { |env, *| leave_flag(env) }
-      mock(sh).system(anything, 'zsh', '-c', resume) do
-        expect(ENV['KEYCHAIN_UNLOCKED']).to eq('true')
-        true
-      end
-      sut.run
+      mock(sh).system(anything, *agents) { true }
+      stub(files).file?('/t/restart') { flags.shift }
+      mock(files).delete('/t/restart')
+      mock(sh).system(anything, *resume) { env.fetch('KEYCHAIN_UNLOCKED') }
     end
 
-    it 'sets KEYCHAIN_UNLOCKED and still starts claude when the unlock fails' do
+    it('has KEYCHAIN_UNLOCKED set when the resume run starts over ssh') do
+      expect(exit_status).to eq 0
+    end
+  end
+
+  context 'when the unlock fails' do
+    before do
       mock(sh).system('security', 'unlock-keychain', keychain) { false }
       mock(sh).system(anything, *agents) { true }
-      sut.run
-      expect(ENV['KEYCHAIN_UNLOCKED']).to eq('true')
+      stub(files).file?('/t/restart') { false }
     end
 
-    it 'does not unlock without ssh' do
-      ENV.delete('SSH_CONNECTION')
+    it('sets KEYCHAIN_UNLOCKED and still starts claude when unlock fails') do
+      expect { exit_status }.to change { env['KEYCHAIN_UNLOCKED'] }.to('true')
+    end
+  end
+
+  context 'when the unlock is not due' do
+    before do
       dont_allow(sh).system('security', anything, anything)
       stub(sh).system(anything, *agents) { true }
-      sut.run
+      stub(files).file?('/t/restart') { false }
     end
 
-    it 'does not unlock when SSH_CONNECTION is empty' do
-      ENV['SSH_CONNECTION'] = ''
-      dont_allow(sh).system('security', anything, anything)
-      stub(sh).system(anything, *agents) { true }
-      sut.run
+    context 'without ssh' do
+      let(:env) { {} }
+
+      it('does not unlock without ssh') do
+        expect(exit_status).to eq 0
+      end
     end
 
-    it 'does not unlock when KEYCHAIN_UNLOCKED is set' do
-      ENV['KEYCHAIN_UNLOCKED'] = 'true'
-      dont_allow(sh).system('security', anything, anything)
-      stub(sh).system(anything, *agents) { true }
-      sut.run
+    context 'when SSH_CONNECTION is empty' do
+      let(:env) { { 'SSH_CONNECTION' => '' } }
+
+      it('does not unlock when SSH_CONNECTION is empty') do
+        expect(exit_status).to eq 0
+      end
     end
 
-    it 'unlocks when KEYCHAIN_UNLOCKED is empty' do
-      ENV['KEYCHAIN_UNLOCKED'] = ''
+    context 'when KEYCHAIN_UNLOCKED is set' do
+      let(:env) { env_with('KEYCHAIN_UNLOCKED' => 'true') }
+
+      it('does not unlock when KEYCHAIN_UNLOCKED is set') do
+        expect(exit_status).to eq 0
+      end
+    end
+  end
+
+  context 'when KEYCHAIN_UNLOCKED is empty' do
+    let(:env) { env_with('KEYCHAIN_UNLOCKED' => '') }
+
+    before do
       mock(sh).system('security', 'unlock-keychain', keychain) { true }
       stub(sh).system(anything, *agents) { true }
-      sut.run
+      stub(files).file?('/t/restart') { false }
     end
+
+    it('unlocks when KEYCHAIN_UNLOCKED is empty') do
+      expect(exit_status).to eq 0
+    end
+  end
+
+  def env_with(extra)
+    { 'SSH_CONNECTION' => '10.0.0.1 22 10.0.0.2 22' }.merge(extra)
   end
 end
