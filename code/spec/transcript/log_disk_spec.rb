@@ -39,4 +39,16 @@ describe Dude::Transcript::LogDisk do
 
     it('reads whole lines') { expect(lines).to eq(want) }
   end
+
+  context 'with a read from the middle of a log' do
+    let(:lines) { sut.read_lines(log, 4, 100) }
+
+    before do
+      mock(File).open(log, 'rb') do |&block|
+        block.call(StringIO.new("one\ntwo\nthr"))
+      end
+    end
+
+    it('reads from the offset') { expect(lines).to eq(["two\n"]) }
+  end
 end
