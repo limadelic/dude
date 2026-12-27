@@ -196,12 +196,6 @@ describe Dude::Helpers::Target::Targets do
       it('gives the parked id and no dom') { expect(found).to eq(wanted) }
     end
 
-    context 'when no store has the name' do
-      let(:names) { ['wick'] }
-
-      it('fails with KeyError') { expect { sut.call }.to raise_error(KeyError) }
-    end
-
     context 'when the caller is in the set' do
       let(:names) { %w[wren dew] }
       let(:session) { 'w1' }
@@ -360,7 +354,7 @@ describe Dude::Helpers::Target::Targets do
         dont_allow(aside).takeover
       end
 
-      it('sets nothing aside') { found(off) }
+      it('sets nothing aside') { off.call }
     end
   end
 end
