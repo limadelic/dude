@@ -459,4 +459,37 @@ RSpec.describe Spec::Path::Guard do
 
     it('looks up again') { expect_abort(/zsh runs open from/) { act } }
   end
+
+  %w[bin spec].each do |dir|
+    context "when a #{dir} file has a full path to open" do
+      let(:act) { scanner.hits(root) }
+      let(:hit) { "#{root}/#{dir}/run.rb: #{open_line}" }
+
+      before { stub_tree("#{open_line}\n", dir) }
+
+      it('lists it') { expect(act).to eq([hit]) }
+    end
+  end
+
+  %w[/usr/sbin /usr/local/bin /opt/homebrew/bin /x/.local/bin].each do |dir|
+    context "when a file has a full path in #{dir}" do
+      let(:act) { scanner.hits(root) }
+      let(:hit) { "#{root}/lib/run.rb: #{dir}/open" }
+
+      before { stub_tree("#{dir}/open\n") }
+
+      it('lists it') { expect(act).to eq([hit]) }
+    end
+  end
+
+  %w[claude security].each do |name|
+    context "when a file has a full path to #{name}" do
+      let(:act) { scanner.hits(root) }
+      let(:hit) { "#{root}/lib/run.rb: #{sys}/#{name}" }
+
+      before { stub_tree("#{sys}/#{name}\n") }
+
+      it('lists it') { expect(act).to eq([hit]) }
+    end
+  end
 end
