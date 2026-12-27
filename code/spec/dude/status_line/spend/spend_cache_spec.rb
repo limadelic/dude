@@ -7,7 +7,7 @@ describe Dude::StatusLine::Spend::SpendCache do
   let(:path) { '/h/.claude/.spend-cache.json' }
   let(:files) { Object.new }
   let(:clock) { Object.new }
-  let(:now) { Time.parse('2026-12-26T10:00:00Z') }
+  let(:now) { Time.utc(2026, 12, 26, 10) }
   let(:sut) { described_class.new(path, files:, clock:) }
   let(:age) { 60 }
   let(:cached) do
@@ -18,32 +18,33 @@ describe Dude::StatusLine::Spend::SpendCache do
   let(:live) { { spend: 35.75, limit: 250.0 } }
   let(:old_value) { { spend: 20.0, limit: 250.0 } }
   let(:empty) { { spend: nil, limit: nil } }
-  let(:saved) { [] }
-  let(:wrote) { saved.last }
   let(:stamp) { now.iso8601 }
-  let(:write_fails) { false }
   let(:usage) { sut.fetch { live } }
+
+  def written(spend, limit)
+    JSON.generate('updated_at' => stamp, 'spend' => spend, 'limit' => limit)
+  end
 
   before do
     stub(clock).now { now }
     stub(files).read(path) { text }
-    stub(files).write(path, anything) do |_, data|
-      saved << JSON.parse(data)
-      raise Errno::EACCES if write_fails
-    end
   end
 
   describe '#fetch' do
     context 'with a fresh cache' do
       let(:usage) { sut.fetch { raise 'asked' } }
 
+      after { received(files).write.with_any_args.times(0) }
+
       it('returns the cached value') { expect(usage).to eq cache_value }
     end
 
-    context 'with an old cache that has no limit' do
+    context 'with a fresh cache that has no limit' do
       let(:usage) { sut.fetch { raise 'asked' } }
       let(:cached) { { 'updated_at' => (now - 60).iso8601, 'spend' => 25.5 } }
       let(:no_limit) { { spend: 25.5, limit: nil } }
+
+      after { received(files).write.with_any_args.times(0) }
 
       it('reads the missing limit as nil') { expect(usage).to eq no_limit }
     end
@@ -51,18 +52,18 @@ describe Dude::StatusLine::Spend::SpendCache do
     context 'with a cache exactly 300 seconds old' do
       let(:age) { 300 }
 
+      before { mock(files).write(path, written(35.75, 250.0)) }
+
       it('a cache 300 seconds old is stale') { expect(usage).to eq live }
     end
 
     context 'with a stale cache' do
       let(:age) { 400 }
 
-      before { usage }
+      before { mock(files).write(path, written(35.75, 250.0)) }
 
       it('a stale cache gives the live value') { expect(usage).to eq live }
-      it('stale: saves spend') { expect(wrote).to include('spend' => 35.75) }
-      it('saves the live limit') { expect(wrote).to include('limit' => 250.0) }
-      it('stamps the save') { expect(wrote['updated_at']).to eq stamp }
+      it('stale: saves the live spend, limit and stamp') { usage }
     end
 
     context 'with a stale cache and a failed call' do
@@ -72,40 +73,45 @@ describe Dude::StatusLine::Spend::SpendCache do
       end
       let(:usage) { sut.fetch { nil } }
 
-      before { usage }
+      before { mock(files).write(path, written(20.0, 250)) }
 
       it('keeps the last good value') { expect(usage).to eq old_value }
-      it('saves the old spend') { expect(wrote).to include('spend' => 20.0) }
+      it('saves the old spend') { usage }
     end
 
-    context 'with no cache file' do
+    context 'when the cache file is missing' do
       let(:text) { raise Errno::ENOENT }
 
-      before { usage }
+      before { mock(files).write(path, written(35.75, 250.0)) }
 
       it('no cache file reads live') { expect(usage).to eq live }
-      it('no cache: saves') { expect(wrote).to include('spend' => 35.75) }
+      it('no cache: saves') { usage }
     end
 
     context 'with no cache and a failed call' do
       let(:text) { raise Errno::ENOENT }
       let(:usage) { sut.fetch { nil } }
 
-      before { usage }
+      before { mock(files).write(path, written(nil, nil)) }
 
       it('has no value') { expect(usage).to eq empty }
-      it('saves an empty spend') { expect(wrote).to include('spend' => nil) }
+      it('saves an empty spend') { usage }
     end
 
     context 'with a cache that is not JSON' do
       let(:text) { 'invalid json' }
 
-      it('a cache that is not JSON') { expect(usage).to eq live }
+      before { mock(files).write(path, written(35.75, 250.0)) }
+
+      it('a cache that is not JSON reads live') { expect(usage).to eq live }
     end
 
     context 'when the disk write fails' do
       let(:age) { 400 }
-      let(:write_fails) { true }
+
+      before do
+        mock(files).write(path, written(35.75, 250.0)) { raise Errno::EACCES }
+      end
 
       it('failed disk write reads live') { expect(usage).to eq live }
     end
@@ -115,9 +121,9 @@ describe Dude::StatusLine::Spend::SpendCache do
       let(:sut) { described_class.new(nil, files:, clock:) }
       let(:age) { 400 }
 
-      before { usage }
+      before { mock(files).write(path, written(35.75, 250.0)) }
 
-      it('saves once to the home folder') { expect(saved.size).to eq 1 }
+      it('saves once to the home folder') { usage }
     end
 
     context 'with the default path' do
@@ -125,7 +131,10 @@ describe Dude::StatusLine::Spend::SpendCache do
       let(:age) { 400 }
       let(:home) { File.expand_path('~/.claude/.spend-cache.json') }
 
-      before { mock(files).write(home, anything) }
+      before do
+        stub(files).read(home) { raise Errno::ENOENT }
+        mock(files).write(home, written(35.75, 250.0))
+      end
 
       it('writes to the home folder') { expect(usage).to eq live }
     end
@@ -133,11 +142,13 @@ describe Dude::StatusLine::Spend::SpendCache do
     context 'with the real clock' do
       let(:sut) { described_class.new(path, files:) }
       let(:age) { 400 }
-      let(:real) { Time.parse(wrote['updated_at']) }
 
-      before { usage }
+      before do
+        stub(Time).now { now }
+        mock(files).write(path, written(35.75, 250.0))
+      end
 
-      it('stamps the time') { expect(real).to be_within(5).of(Time.now) }
+      it('stamps the save with Time.now') { expect(usage).to eq live }
     end
 
     context 'with the real files' do
@@ -145,7 +156,7 @@ describe Dude::StatusLine::Spend::SpendCache do
 
       before do
         mock(File).read(path) { raise Errno::ENOENT }
-        mock(File).write(path, anything)
+        mock(File).write(path, written(35.75, 250.0))
       end
 
       it('asks the real files') { expect(sut.fetch { live }).to eq live }
@@ -161,7 +172,7 @@ describe Dude::StatusLine::Spend::SpendCache do
       it('returns a 3 day cache') { expect(sut.saved).to eq cache_value }
     end
 
-    context 'with no cache file' do
+    context 'when the cache file is missing for saved' do
       let(:text) { raise Errno::ENOENT }
 
       it('has nothing') { expect(sut.saved).to be_nil }
