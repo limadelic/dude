@@ -4,71 +4,62 @@ require_relative '../../../lib/dude/helpers/notes/caller_section'
 describe Dude::Helpers::Notes::CallerSection do
   include RR::DSL
 
-  let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[todo] }
+  let(:sut) { described_class.new(%w[todo], registry) }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
-  let(:roster) do
-    {
-      'wren' => { 'type' => 'solo' },
-      'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' }
-    }
-  end
+  let(:reader) { Object.new }
+  let(:body) { Object.new }
+  let(:session) { Object.new }
+  let(:caller_name) { 'wren ⑂ sprig' }
+  let(:named) { %w[@ wren ⑂ sprig todo] }
   let(:jobs) { [] }
-  let(:names) { ['wren ⑂ sprig'] }
-  let(:sections) { { ['wren ⑂ sprig', 'todo'] => ["- call\n"] } }
+  let(:painted) { "\e[30;42mwren ⑂ sprig\e[0m\n- call\n" }
+  let(:ask) { "No local for moth: ask dude to add your row.\n" }
+  let(:roster) do
+    { 'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' } }
+  end
 
   before do
-    stub(Dude::Job::Reader).new { Struct.new(:call).new(jobs) }
+    stub(Dude::Local::Session).current { session }
+    stub(session).name { caller_name }
     stub(registry).roster { roster }
-    stub(Dude::Helpers::Selection).new(words, registry) { selection }
-    stub(selection).dude_names { names }
-    stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
-    stub(Dude::Local::Body).new { |path, verb| Struct.new(:lines).new(sections.fetch([path, verb], [])) }
+    stub(Dude::Job::Reader).new { reader }
+    stub(reader).call { jobs }
+    stub(Dude::Helpers::Selection).new(named, registry) { selection }
+    stub(selection).dude_names { ['wren ⑂ sprig'] }
+    stub(Dude::Local::Resolver).path_of('wren ⑂ sprig') { 'wren ⑂ sprig.md' }
+    stub(Dude::Local::Body).new('wren ⑂ sprig.md', 'todo') { body }
+    stub(body).lines { ["- call\n"] }
   end
 
   describe '#call' do
-    context 'when no filter is given' do
-      let(:session) { Object.new }
-      let(:caller_name) { 'wren ⑂ sprig' }
+    it 'prints the caller and its section lines' do
+      expect { sut.call }.to output("wren ⑂ sprig\n- call\n").to_stdout
+    end
 
-      before do
-        stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
-        stub(Dude::Local::Session).new { session }
-        stub(session).name { caller_name }
-        stub(Dude::Helpers::Selection).new(%w[@ wren ⑂ sprig todo], registry) { selection }
+    context 'when the caller has a color' do
+      let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
+
+      before { stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' } }
+
+      it 'paints the name line in the caller color' do
+        expect { sut.call }.to output(painted).to_stdout
       end
+    end
 
-      it 'prints the caller and its section lines' do
-        expect { sut.call }.to output("wren ⑂ sprig\n- call\n").to_stdout
+    context 'when there is no session' do
+      let(:caller_name) { nil }
+
+      it 'aborts with failed no session' do
+        expect_abort("failed: no session\n") { sut.call }
       end
+    end
 
-      context 'when the caller has a color' do
-        let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
+    context 'when the caller has no row' do
+      let(:caller_name) { 'moth' }
 
-        it 'paints the name line in the caller color' do
-          expect { sut.call }.to output(
-            "\e[30;42mwren ⑂ sprig\e[0m\n- call\n"
-          ).to_stdout
-        end
-      end
-
-      context 'when there is no session' do
-        let(:caller_name) { nil }
-
-        it 'aborts with failed no session' do
-          expect_abort("failed: no session\n") { sut.call }
-        end
-      end
-
-      context 'when the caller has no row' do
-        let(:caller_name) { 'moth' }
-
-        it 'aborts with the ask for a row' do
-          expect_abort(
-            "No local for moth: ask dude to add your row.\n"
-          ) { sut.call }
-        end
+      it 'aborts with the ask for a row' do
+        expect_abort(ask) { sut.call }
       end
     end
   end

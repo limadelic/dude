@@ -22,6 +22,17 @@ describe Dude::Local::Session do
     end
   end
 
+  describe '.current' do
+    before do
+      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { id }
+      stub(Dir).home { '/fixture' }
+    end
+
+    it 'takes the name of the session of the env id' do
+      expect(described_class.current.name).to eq('silo')
+    end
+  end
+
   describe '#name' do
     it 'takes the name of the session file with this session id' do
       expect(sut.name).to eq('silo')
