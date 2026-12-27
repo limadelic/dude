@@ -4,99 +4,82 @@ require_relative '../../../lib/dude/pomo/pomo'
 describe Dude::Pomo::Pomo do
   include RR::DSL
 
-  let(:sut) { described_class.new }
-  let(:future) { Time.now.to_i + 100 }
-  let(:content) { "default|#{future}" }
+  let(:now) { 1_000_000 }
+  let(:state) { Object.new }
+  let(:reading) { ['default', now + 1500, 1] }
+  let(:sut) { described_class.new(state: state, now: now) }
 
-  before do
-    stub(File).exist? { true }
-    stub(File).read { content }
-  end
+  before { stub(state).read { reading } }
 
   def strip(s)
     s.gsub(/\e\[[0-9;]*m/, '')
   end
 
   describe '#to_s' do
-    it 'returns nil when no file' do
-      stub(File).exist? { false }
+    context 'with no file' do
+      let(:reading) { nil }
 
-      expect(sut.to_s).to be_nil
+      it 'returns nil when no file' do
+        expect(sut.to_s).to be_nil
+      end
     end
 
-    it 'returns nil when expired' do
-      stub(File).read { "default|#{Time.now.to_i - 100}" }
+    context 'when expired' do
+      let(:reading) { ['default', now - 100, 1] }
 
-      expect(sut.to_s).to be_nil
+      it 'returns nil when expired' do
+        expect(sut.to_s).to be_nil
+      end
     end
 
-    it 'returns nil when transitioning' do
-      stub(File).read { "transitioning|#{future}" }
+    context 'with an active default timer' do
+      it 'renders the default timer as a red tomato' do
+        expect(sut.to_s).to eq("\e[31m🍅 ░░░░░░░░░\e[0m")
+      end
 
-      expect(sut.to_s).to be_nil
+      it 'renders the default timer bar empty at the start' do
+        expect(strip(sut.to_s)).to eq('🍅 ░░░░░░░░░')
+      end
     end
 
-    it 'renders active default timer with tomato' do
-      stub(File).read { "default|#{Time.now.to_i + 1500}" }
+    context 'when progress is near completion' do
+      let(:reading) { ['default', now + 10, 1] }
 
-      expect(sut.to_s).to include('🍅')
+      it 'shows progress near completion' do
+        expect(strip(sut.to_s)).to eq('🍅 █████████')
+      end
     end
 
-    it 'renders active default timer with red color' do
-      stub(File).read { "default|#{Time.now.to_i + 1500}" }
+    context 'when paused' do
+      let(:reading) { ['paused', now + 100, 2] }
 
-      expect(sut.to_s).to include("\e[31m")
+      it 'renders a pause as red paused text' do
+        expect(sut.to_s).to eq("\e[31m🍅 paused\e[0m")
+      end
     end
 
-    it 'renders active default timer with progress bar' do
-      stub(File).read { "default|#{Time.now.to_i + 1500}" }
+    context 'with an active break timer' do
+      let(:reading) { ['break', now + 100, 1] }
 
-      expect(strip(sut.to_s)).to match(/░{9}/)
+      it 'renders the break timer as a green apple' do
+        expect(sut.to_s).to eq("\e[32m🍏 ██████░░░\e[0m")
+      end
     end
 
-    it 'renders a pause as paused in red, with no bar' do
-      stub(File).read { "paused|#{future}|2" }
+    context 'with a long break timer' do
+      let(:reading) { ['long break', now + 100, 1] }
 
-      expect([strip(sut.to_s), sut.to_s.include?("\e[31m")])
-        .to eq(
-          ['🍅 paused', true]
-        )
+      it 'renders the long break as a green apple' do
+        expect(sut.to_s).to eq("\e[32m🍏 ████████░\e[0m")
+      end
     end
 
-    it 'renders active break timer with apple' do
-      stub(File).read { "break|#{future}" }
+    context 'with an unknown timer type' do
+      let(:reading) { ['unknown', now + 100, 1] }
 
-      expect(sut.to_s).to include('🍏')
-    end
-
-    it 'renders active break timer with green color' do
-      stub(File).read { "break|#{future}" }
-
-      expect(sut.to_s).to include("\e[32m")
-    end
-
-    it 'renders long break with apple' do
-      stub(File).read { "long break|#{future}" }
-
-      expect(sut.to_s).to include('🍏')
-    end
-
-    it 'renders long break with green color' do
-      stub(File).read { "long break|#{future}" }
-
-      expect(sut.to_s).to include("\e[32m")
-    end
-
-    it 'shows progress near completion' do
-      stub(File).read { "default|#{Time.now.to_i + 10}" }
-
-      expect(strip(sut.to_s)).to match(/█+/)
-    end
-
-    it 'renders unknown timer type' do
-      stub(File).read { "unknown|#{future}" }
-
-      expect(sut.to_s).not_to be_nil
+      it 'renders an unknown timer type as a red tomato' do
+        expect(sut.to_s).to eq("\e[31m🍅 ████████░\e[0m")
+      end
     end
   end
 
@@ -107,10 +90,12 @@ describe Dude::Pomo::Pomo do
       [8, '█████░░░░'],
       [12, '███████░░']
     ].each do |min, cells|
-      it "fills #{cells} after #{min} minutes" do
-        stub(File).read { "long break|#{Time.now.to_i + 900 - (min * 60)}|1" }
+      context "after #{min} minutes" do
+        let(:reading) { ['long break', now + 900 - (min * 60), 1] }
 
-        expect(strip(sut.to_s)).to eq("🍏 #{cells}")
+        it "fills #{cells}" do
+          expect(strip(sut.to_s)).to eq("🍏 #{cells}")
+        end
       end
     end
   end
@@ -122,10 +107,12 @@ describe Dude::Pomo::Pomo do
       [16, '██████░░░'],
       [24, '█████████']
     ].each do |min, cells|
-      it "fills #{cells} after #{min} minutes" do
-        stub(File).read { "default|#{Time.now.to_i + 1500 - (min * 60)}" }
+      context "after #{min} minutes" do
+        let(:reading) { ['default', now + 1500 - (min * 60), 1] }
 
-        expect(strip(sut.to_s)).to eq("🍅 #{cells}")
+        it "fills #{cells}" do
+          expect(strip(sut.to_s)).to eq("🍅 #{cells}")
+        end
       end
     end
   end
@@ -137,10 +124,32 @@ describe Dude::Pomo::Pomo do
       [2, '████░░░░░'],
       [4, '███████░░']
     ].each do |min, cells|
-      it "fills #{cells} after #{min} minutes" do
-        stub(File).read { "break|#{Time.now.to_i + 300 - (min * 60)}" }
+      context "after #{min} minutes" do
+        let(:reading) { ['break', now + 300 - (min * 60), 1] }
 
-        expect(strip(sut.to_s)).to eq("🍏 #{cells}")
+        it "fills #{cells}" do
+          expect(strip(sut.to_s)).to eq("🍏 #{cells}")
+        end
+      end
+    end
+  end
+
+  describe 'defaults' do
+    context 'without a state' do
+      before { stub(Dude::Pomo::State).new { state } }
+
+      it 'reads the state it builds by default' do
+        expect(strip(described_class.new(now: now).to_s)).to eq('🍅 ░░░░░░░░░')
+      end
+    end
+
+    context 'without a clock' do
+      let(:reading) { ['default', now - 100, 1] }
+
+      before { stub(Time).now { Time.at(now) } }
+
+      it 'takes the time from the clock by default' do
+        expect(described_class.new(state: state).to_s).to be_nil
       end
     end
   end
