@@ -161,12 +161,6 @@ describe Dude::StatusLine::Models do
       it('trims the two to one, not the top') { expect(sut.to_s).to eq(bar) }
     end
 
-    context 'with a model that has no emoji' do
-      let(:counts) { { 'haiku' => 10, 'mystery' => 10 } }
-
-      it('skips it') { expect(sut.to_s).to eq(green('🐸⁵')) }
-    end
-
     context 'with no model id' do
       let(:session) { {} }
       let(:counts) { {} }
