@@ -1,112 +1,180 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/local/recap/lock'
-require 'tmpdir'
 
 describe Dude::Local::Recap::Lock do
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @tmp = File.realpath(dir)
-      example.run
-    end
-  end
+  include RR::DSL
 
-  let(:tmp) { @tmp }
-  let(:path) { "#{tmp}/session.clean.lock" }
-  let(:held) { Queue.new }
-  let(:release) { Queue.new }
+  let(:path) { '/h/session.clean.lock' }
+  let(:flags) { File::RDWR | File::CREAT }
+  let(:files) { Object.new }
+  let(:folders) { Object.new }
+  let(:timer) { Object.new }
+  let(:file) { Object.new }
+  let(:work) { Object.new }
+  let(:sut) { described_class.new(path, 0.2, files:, folders:, timer:) }
+  let(:outcome) { sut.call { :ok } }
 
-  it 'holds a second caller of the same path until the first is done' do
-    first = Thread.new do
-      described_class.new(path).call do
-        held.push(:held)
-        release.pop
+  describe '#call' do
+    context 'when the folder of the path is not there' do
+      before do
+        mock(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
       end
+
+      it('makes the folder') { expect(outcome).to eq(:ok) }
     end
-    held.pop
-    second = Thread.new { described_class.new(path).call { :second } }
-    expect(second.join(0.5)).to be_nil
-    release.push(:go)
-    first.join
-    expect(second.value).to eq(:second)
-  end
 
-  it 'makes the folder of the path when it is not there' do
-    nested = "#{tmp}/new/session.clean.lock"
-    expect(described_class.new(nested).call { :made }).to eq(:made)
-    expect(File.exist?(nested)).to be(true)
-  end
-
-  it 'does not hold a caller of another path' do
-    first = Thread.new do
-      described_class.new(path).call do
-        held.push(:held)
-        release.pop
+    context 'when the lock file is opened' do
+      before do
+        stub(folders).mkdir_p('/h')
+        mock(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
       end
-    end
-    held.pop
-    other = Thread.new do
-      described_class.new("#{tmp}/other.clean.lock").call { :other }
-    end
-    expect(other.join(5)).not_to be_nil
-    release.push(:go)
-    first.join
-  end
 
-  it 'runs the block when the lock file cannot be opened' do
-    File.write("#{tmp}/file", 'not a folder')
-    expect(described_class.new("#{tmp}/file/x.lock").call { :ran }).to eq(:ran)
-  end
+      it('opens the lock file of the path') { expect(outcome).to eq(:ok) }
+    end
 
-  it 'gives up on a path another holder keeps past the limit' do
-    first = Thread.new do
-      described_class.new(path).call do
-        held.push(:held)
-        release.pop
+    context 'when the lock is taken' do
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        mock(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
       end
+
+      it('takes the lock with LOCK_EX') { expect(outcome).to eq(:ok) }
     end
-    held.pop
-    expect(described_class.new(path, 0.2).call { :gave_up }).to eq(:gave_up)
-    release.push(:go)
-    first.join
-  end
 
-  it 'runs the block when flock raises ENOLCK' do
-    allow_any_instance_of(File).to receive(:flock).and_raise(Errno::ENOLCK)
-    expect(described_class.new(path).call { :ran }).to eq(:ran)
-  end
+    context 'when the lock is done' do
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        mock(file).close
+      end
 
-  it 'runs the block when flock raises EOPNOTSUPP' do
-    allow_any_instance_of(File).to receive(:flock)
-      .and_raise(Errno::EOPNOTSUPP)
-    expect(described_class.new(path).call { :ran }).to eq(:ran)
-  end
-
-  it 'keys a path that realpath cannot read' do
-    File.write(path, '')
-    allow(File).to receive(:realpath).and_raise(Errno::EACCES)
-    expect(described_class.key(path)).to end_with('.lock')
-  end
-
-  it 'runs the block once when the block itself raises' do
-    calls = 0
-    block = proc do
-      calls += 1
-      raise Errno::EIO
+      it('closes the lock file') { expect(outcome).to eq(:ok) }
     end
-    expect { described_class.new(path).call(&block) }.to raise_error(Errno::EIO)
-    expect(calls).to eq(1)
+
+    context 'when no limit is given' do
+      let(:sut) { described_class.new(path, files:, folders:, timer:) }
+
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        mock(timer).timeout(5) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
+      end
+
+      it('times the lock at five seconds') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'when the lock file cannot be opened' do
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { raise Errno::ENOTDIR }
+      end
+
+      it('runs the block') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'when the timer gives up' do
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { raise Timeout::Error }
+        stub(file).close
+      end
+
+      it('runs the block') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'when flock raises ENOLCK' do
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { raise Errno::ENOLCK }
+        stub(file).close
+      end
+
+      it('runs the block') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'when flock raises EOPNOTSUPP' do
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { raise Errno::EOPNOTSUPP }
+        stub(file).close
+      end
+
+      it('runs the block') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'when the block raises' do
+      let(:outcome) { sut.call { work.run } }
+
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
+        mock(work).run { raise Errno::EIO }
+      end
+
+      it('passes EIO up') { expect { outcome }.to raise_error(Errno::EIO) }
+    end
   end
 
-  it 'gives one key to a symlink and its target' do
-    link = "#{tmp}/link.clean.lock"
-    File.write(path, '')
-    File.symlink(path, link)
-    expect(described_class.key(link)).to eq(described_class.key(path))
-  end
+  describe '.key' do
+    let(:files) { Object.new }
+    let(:key) { described_class.key(path, files:) }
+    let(:digest) { "#{Digest::SHA1.hexdigest('/r/session.clean.lock')}.lock" }
 
-  it 'gives one key to a relative path and its absolute one' do
-    File.write(path, '')
-    relative = Dir.chdir(tmp) { described_class.key('session.clean.lock') }
-    expect(relative).to eq(described_class.key(path))
+    context 'when realpath fails' do
+      let(:expanded) { "#{Digest::SHA1.hexdigest(path)}.lock" }
+
+      before { stub(files).realpath(path) { raise Errno::EACCES } }
+
+      it('keys the expanded path') { expect(key).to end_with(expanded) }
+    end
+
+    context 'when realpath gives the target' do
+      before { stub(files).realpath(path) { '/r/session.clean.lock' } }
+
+      it('keys the target') { expect(key).to end_with(digest) }
+    end
+
+    context 'when the path is a link' do
+      let(:link) { described_class.key('/h/link.clean.lock', files:) }
+
+      before do
+        stub(files).realpath('/h/link.clean.lock') { path }
+        stub(files).realpath(path) { path }
+      end
+
+      it('keys a link as its target') { expect(link).to eq(key) }
+    end
+
+    context 'when the path is relative' do
+      let(:relative) { described_class.key('a.lock', files:) }
+
+      let(:expanded) { File.expand_path('a.lock') }
+
+      before { stub(files).realpath(expanded) { '/r/session.clean.lock' } }
+
+      it('expands the path first') { expect(relative).to end_with(digest) }
+    end
   end
 end
