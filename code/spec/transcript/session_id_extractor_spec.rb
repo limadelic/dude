@@ -56,6 +56,12 @@ describe Dude::Transcript::SessionIdExtractor do
       it('parent from root level') { expect(result).to eq('session-abc') }
     end
 
+    context 'with two subagents parts' do
+      let(:path) { '/home/subagents/abc/abc123/subagents/agent-1.jsonl' }
+
+      it('nearest parent id') { expect(result).to eq('abc123') }
+    end
+
     context 'with subagents in a folder name' do
       let(:path) { '/home/subagents-notes/abc123.jsonl' }
 
