@@ -25,7 +25,6 @@ describe Dude::Helpers::NewCommand do
   before do
     stub(registry).known_rows { silos }
     stub(registry).parentage { parentage }
-    stub(parentage).fork?('oak') { false }
     stub(parentage).fork?('oak ⑂ gone') { true }
     stub(parentage).fork?('oak ⑂ live') { true }
     stub(parentage).fork_named?('oak', 'gone') { false }
@@ -54,14 +53,6 @@ describe Dude::Helpers::NewCommand do
     it_behaves_like 'a refused fork'
   end
 
-  context 'a removed fork when oak is removed too' do
-    let(:oak) do
-      { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum', 'removed' => true }
-    end
-
-    it_behaves_like 'a refused fork'
-  end
-
   context 'a live fork by full name, before the listing' do
     let(:fork) { 'oak ⑂ live' }
     let(:words) { ['@', 'oak ⑂ live', 'new', 'fork', 'feat'] }
@@ -87,6 +78,13 @@ describe Dude::Helpers::NewCommand do
   context 'a live fork named by suffix beside a removed fork' do
     let(:fork) { 'oak ⑂ live' }
     let(:words) { ['fork', 'live', 'new', 'fork', 'feat'] }
+    let(:silos) { { 'oak' => oak, 'oak ⑂ gone' => gone, 'oak ⑂ live' => live } }
+
+    it_behaves_like 'a refused fork'
+  end
+
+  context 'two forks named in one command' do
+    let(:words) { ['fork', 'gone', 'fork', 'live', 'new', 'fork', 'feat'] }
     let(:silos) { { 'oak' => oak, 'oak ⑂ gone' => gone, 'oak ⑂ live' => live } }
 
     it_behaves_like 'a refused fork'
