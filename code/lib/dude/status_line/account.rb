@@ -7,9 +7,8 @@ module Dude
 
       SUBSCRIPTIONS = %w[claude_max claude_pro]
 
-      def initialize(session, reader: self)
+      def initialize(session)
         @session = session
-        @reader = reader
       end
 
       def subscription?
@@ -30,7 +29,7 @@ module Dude
 
       def config
         @config ||= begin
-          json = @reader.read_json(File.expand_path('~/.claude.json'))
+          json = read_json(File.expand_path('~/.claude.json'))
           json.is_a?(Hash) ? json : {}
         end
       end

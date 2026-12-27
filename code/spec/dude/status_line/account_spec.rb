@@ -2,12 +2,10 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/account'
 
 describe Dude::StatusLine::Account do
-  include RR::DSL
   include_context 'made-up home'
 
   let(:sut) { described_class.new(session) }
   let(:session) { {} }
-  let(:reader) { Object.new }
   let(:account) { {} }
 
   def save_account
@@ -41,11 +39,8 @@ describe Dude::StatusLine::Account do
   end
 
   describe 'subscription?' do
-    context 'with rate_limits, which needs no file' do
+    context 'with rate_limits in the session' do
       let(:session) { { 'rate_limits' => { 'five_hour' => {} } } }
-      let(:sut) { described_class.new(session, reader:) }
-
-      before { dont_allow(reader).read_json }
 
       it('is a subscription') { expect(sut.subscription?).to be true }
     end
@@ -101,21 +96,5 @@ describe Dude::StatusLine::Account do
 
       it('is not a subscription') { expect(sut.subscription?).to be false }
     end
-  end
-
-  describe 'one read of the file' do
-    let(:sut) { described_class.new(session, reader:) }
-    let(:path) { File.expand_path('~/.claude.json') }
-    let(:email) { 'ham@example.test' }
-    let(:account) do
-      { 'emailAddress' => email, 'organizationType' => 'claude_max' }
-    end
-    let(:answers) { [sut.email, sut.subscription?] }
-
-    before do
-      mock(reader).read_json(path) { { 'oauthAccount' => account } }.once
-    end
-
-    it('answers both from one read') { expect(answers).to eq([email, true]) }
   end
 end
