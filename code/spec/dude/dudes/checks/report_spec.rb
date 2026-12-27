@@ -5,10 +5,18 @@ describe Dude::Dudes::Checks::Report do
   include RR::DSL
 
   let(:sut) { described_class.new(name, roster) }
+  let(:lines) { sut.call }
+  let(:state) { lines.first }
+  let(:local) { lines[1] }
+  let(:eli_out) { lines[2] }
+  let(:index) { lines.last }
   let(:name) { 'nag' }
   let(:roster) { {} }
   let(:agents) { Object.new }
   let(:resolver) { Object.new }
+  let(:parked) { Object.new }
+  let(:eli) { Object.new }
+  let(:eli_argv) { Object.new }
   let(:rows) { [row] }
   let(:row) do
     {
@@ -16,311 +24,301 @@ describe Dude::Dudes::Checks::Report do
       'state' => 'working', 'pid' => 4242
     }
   end
-  let(:other) do
-    { 'name' => 'other', 'sessionId' => 'x', 'state' => 'idle', 'pid' => 1 }
-  end
+  let(:other) { { 'name' => 'other', 'state' => 'idle', 'pid' => 1 } }
+  let(:home) { '/fixture/home' }
+  let(:home_claude) { '/fixture/home/.claude' }
   let(:path) { '/fixture/nag/CLAUDE.local.md' }
+  let(:parent_local) { '/fixture/benito/CLAUDE.local.md' }
   let(:exists) { true }
   let(:parent) { nil }
-  let(:index) { {} }
-  let(:text) { '' }
-  let(:eli) { Object.new }
-  let(:eli_argv) { Object.new }
+  let(:key) { nil }
+  let(:parked_rows) { {} }
   let(:argv) { %W[local #{path}] }
+  let(:eli_text) { 'ok eli' }
+  let(:ok_state) { 'ok state: working pid 4242' }
+  let(:ok_local) { 'ok local: /fixture/nag/CLAUDE.local.md' }
+  let(:missing) { 'bad local: /fixture/nag/CLAUDE.local.md (missing)' }
   let(:no_local) { 'no local: a session at ~ has no local by rule' }
 
   before do
+    stub(Dir).home { home }
     stub(Dude::Loops::Agents).new { agents }
-    stub(agents).rows { rows }
+    mock(agents).rows('--all') { rows }
     stub(Dude::Local::Resolver).new { resolver }
     stub(resolver).path { path }
     stub(resolver).parent { parent }
-    stub(resolver).indexed_key(anything) { index.keys.first }
-    stub(resolver).line(anything, anything) do |key|
-      Dude::Local::Index.new(text).line(key)
-    end
+    stub(resolver).indexed_key(parent) { key }
     stub(File).exist?(anything) { false }
     stub(File).exist?(path) { exists }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
+    stub(parked).read { parked_rows }
     stub(Dude::Dudes::Checks::EliArgv).new(roster) { eli_argv }
     stub(eli_argv).call(name, path) { argv }
     stub(Dude::Dudes::Checks::Eli).new(argv) { eli }
-    stub(eli).call { 'ok eli' }
+    stub(eli).call { eli_text }
   end
 
   describe 'state' do
-    it 'shows the state and pid of the session' do
-      expect(sut.call.first).to eq('ok state: working pid 4242')
-    end
+    it('shows state') { expect(state).to eq ok_state }
 
     context 'when the rows hold other names' do
       let(:rows) { [other, row] }
 
-      it 'shows the state of the named session' do
-        expect(sut.call.first).to eq('ok state: working pid 4242')
-      end
+      it('shows the named row') { expect(state).to eq ok_state }
+    end
+
+    context 'when another row name only contains the name' do
+      let(:rows) { [row.merge('name' => 'nag-old', 'pid' => 5), row] }
+
+      it('counts only the exact name') { expect(state).to eq ok_state }
     end
 
     context 'when the row has a status and no state' do
-      let(:row) do
-        {
-          'name' => name, 'sessionId' => 'sid', 'status' => 'blocked',
-          'pid' => 4242
-        }
-      end
+      let(:row) { { 'name' => name, 'status' => 'blocked', 'pid' => 4242 } }
 
-      it 'shows the status' do
-        expect(sut.call.first).to eq('ok state: blocked pid 4242')
-      end
+      it('shows status') { expect(state).to eq 'ok state: blocked pid 4242' }
     end
 
     context 'when two sessions have the name' do
       let(:rows) { [row, row.merge('pid' => 5)] }
+      let(:bad_pids) { 'bad state: 2 sessions named nag (pids 4242, 5)' }
 
-      it 'is bad with both pids' do
-        expect(sut.call.first).to eq(
-          'bad state: 2 sessions named nag (pids 4242, 5)'
-        )
-      end
+      it('is bad with both pids') { expect(state).to eq bad_pids }
 
-      it 'is not ok' do
-        expect(sut.ok?).to be false
-      end
+      it('is not ok with two sessions') { expect(sut.ok?).to be false }
     end
 
     context 'when no session has the name' do
       let(:rows) { [] }
-      let(:parked) { Object.new }
-
-      before do
-        stub(Dude::Dudes::Sleep::Parked).new { parked }
-        stub(parked).read { parked_rows }
-      end
 
       context 'when the parked store has no row for it' do
-        let(:parked_rows) { {} }
+        let(:bad_session) { 'bad state: no session named nag' }
 
-        it 'is bad' do
-          expect(sut.call.first).to eq('bad state: no session named nag')
-        end
+        it('is bad with no session') { expect(state).to eq bad_session }
       end
 
       context 'when the parked store has a row for it' do
         let(:parked_rows) { { 'nag' => { 'id' => 'n1', 'cwd' => '/x' } } }
 
-        it 'is off' do
-          expect(sut.call.first).to eq('ok state: off')
-        end
+        it('shows off') { expect(state).to eq 'ok state: off' }
       end
+    end
+
+    context 'when the row names the resolver input' do
+      before do
+        mock(Dude::Local::Resolver).new(
+          { 'session_id' => 'sid', 'cwd' => '/fixture/nag' }, home_claude
+        ) { resolver }
+      end
+
+      it('gives the resolver the row and home') { expect(state).to eq ok_state }
+    end
+
+    context 'when the row has no cwd' do
+      let(:row) do
+        {
+          'name' => name, 'sessionId' => 'sid', 'state' => 'working',
+          'pid' => 4242
+        }
+      end
+
+      before do
+        mock(Dude::Local::Resolver).new(
+          { 'session_id' => 'sid', 'cwd' => nil }, home_claude
+        ) { resolver }
+      end
+
+      it('gives the resolver no cwd') { expect(state).to eq ok_state }
+    end
+
+    context 'when the row has no session id' do
+      let(:row) do
+        {
+          'name' => name, 'cwd' => '/fixture/nag', 'state' => 'working',
+          'pid' => 4242
+        }
+      end
+
+      before do
+        mock(Dude::Local::Resolver).new(
+          { 'session_id' => nil, 'cwd' => '/fixture/nag' }, home_claude
+        ) { resolver }
+      end
+
+      it('gives the resolver no session id') { expect(state).to eq ok_state }
+    end
+
+    context 'when another name has no session' do
+      let(:name) { 'otter' }
+      let(:rows) { [] }
+      let(:bad_otter) { 'bad state: no session named otter' }
+
+      it('names the session') { expect(state).to eq bad_otter }
     end
   end
 
   describe 'local' do
-    it 'shows the path of a local that exists' do
-      expect(sut.call[1]).to eq("ok local: #{path}")
-    end
+    it('shows the local path') { expect(local).to eq ok_local }
 
     context 'when the local is missing' do
       let(:exists) { false }
 
-      it 'shows the path as missing' do
-        expect(sut.call[1]).to eq("bad local: #{path} (missing)")
-      end
+      it('shows the path as missing') { expect(local).to eq missing }
     end
 
     context 'when the resolver has no path' do
       let(:path) { nil }
 
-      it 'shows none' do
-        expect(sut.call[1]).to eq('bad local: none')
-      end
+      it('shows none') { expect(local).to eq 'bad local: none' }
     end
 
     context 'when the local is the home CLAUDE.local.md' do
-      let(:path) { "#{Dir.home}/CLAUDE.local.md" }
+      let(:path) { '/fixture/home/CLAUDE.local.md' }
 
-      it 'shows that a session at home has no local' do
-        expect(sut.call[1]).to eq(no_local)
-      end
+      it('shows no local at home') { expect(local).to eq no_local }
     end
 
-    context 'when the local is a home CLAUDE.local.x.md' do
-      let(:path) { "#{Dir.home}/CLAUDE.local.x.md" }
+    context 'when the home file has an x suffix' do
+      let(:path) { '/fixture/home/CLAUDE.local.x.md' }
 
-      it 'shows that a session at home has no local' do
-        expect(sut.call[1]).to eq(no_local)
-      end
-
-      it 'does not stat the file' do
-        dont_allow(File).exist?(path)
-        sut.call
-      end
+      it('shows no local for an x suffix') { expect(local).to eq no_local }
     end
 
-    context 'when the local is a home CLAUDE.local.md.bak' do
-      let(:path) { "#{Dir.home}/CLAUDE.local.md.bak" }
+    context 'when the home file has an x suffix and is not stat' do
+      let(:path) { '/fixture/home/CLAUDE.local.x.md' }
+
+      before { dont_allow(File).exist?(path) }
+
+      it('does not stat the x suffix file') { sut.call }
+    end
+
+    context 'when the home file has a bak suffix' do
+      let(:path) { '/fixture/home/CLAUDE.local.md.bak' }
       let(:exists) { false }
+      let(:bak_missing) { "bad local: #{path} (missing)" }
 
-      it 'shows the path as missing' do
-        expect(sut.call[1]).to eq("bad local: #{path} (missing)")
-      end
+      it('shows the bak file as missing') { expect(local).to eq bak_missing }
     end
 
-    context 'when a subdir local is missing' do
-      let(:path) { "#{Dir.home}/nag/CLAUDE.local.md" }
+    context 'when the local is in a subdir' do
+      let(:path) { '/fixture/home/nag/CLAUDE.local.md' }
       let(:exists) { false }
+      let(:sub_missing) { "bad local: #{path} (missing)" }
 
-      it 'shows the path as missing' do
-        expect(sut.call[1]).to eq("bad local: #{path} (missing)")
-      end
+      it('shows the subdir as missing') { expect(local).to eq sub_missing }
     end
   end
 
   describe 'eli' do
-    it 'shows ok when eli is clean' do
-      expect(sut.call[2]).to eq('ok eli')
-    end
+    it('shows ok when eli is clean') { expect(eli_out).to eq 'ok eli' }
 
     context 'when the dude is a solo' do
       let(:roster) { { 'nag' => { 'dom' => 'nag', 'type' => 'solo' } } }
-      let(:argv) { %W[local gig #{path}] }
+      let(:argv) { %W[local gig /fixture/nag/CLAUDE.local.md] }
 
-      it 'checks the local with the argv of EliArgv' do
-        mock(Dude::Dudes::Checks::Eli).new(%W[local gig #{path}]) { eli }
-        expect(sut.call[2]).to eq('ok eli')
-      end
+      before { mock(Dude::Dudes::Checks::Eli).new(argv) { eli } }
+
+      it('shows the eli of the solo argv') { expect(eli_out).to eq 'ok eli' }
     end
 
     context 'when eli finds a hit' do
-      let(:hit) { "#{path}:3 rule-x bad line\n" }
+      let(:eli_text) { "/fixture/nag/CLAUDE.local.md:3 rule-x bad line\n" }
 
-      before { stub(eli).call { hit } }
+      it('shows the eli hit lines') { expect(eli_out).to eq eli_text }
 
-      it 'shows the lines of eli as they are' do
-        expect(sut.call[2]).to eq(hit)
-      end
-
-      it 'is not ok' do
-        expect(sut.ok?).to be false
-      end
+      it('is not ok on an eli hit') { expect(sut.ok?).to be false }
     end
 
     context 'when eli is bad' do
-      before { stub(eli).call { 'bad eli: not found' } }
+      let(:eli_text) { 'bad eli: not found' }
 
-      it 'is not ok' do
-        expect(sut.ok?).to be false
-      end
+      it('is not ok when eli is bad') { expect(sut.ok?).to be false }
+    end
+
+    context 'when eli says okay without a space' do
+      let(:eli_text) { 'okay eli' }
+
+      it('is not ok on an okay line') { expect(sut.ok?).to be false }
     end
 
     context 'when the local is missing' do
       let(:exists) { false }
 
-      it 'has no eli line' do
-        expect(sut.call.size).to eq(2)
-      end
+      it('has no eli line when missing') { expect(lines.size).to eq 2 }
 
-      it 'does not run eli' do
-        dont_allow(Dude::Dudes::Checks::Eli).new(anything)
-        sut.call
+      context 'when eli is not run' do
+        before { dont_allow(Dude::Dudes::Checks::Eli).new(anything) }
+
+        it('does not run eli when missing') { sut.call }
       end
     end
 
     context 'when the session is at home' do
-      let(:path) { "#{Dir.home}/CLAUDE.local.md" }
+      let(:path) { '/fixture/home/CLAUDE.local.md' }
 
-      it 'does not run eli' do
-        dont_allow(Dude::Dudes::Checks::Eli).new(anything)
-        sut.call
-      end
+      before { dont_allow(Dude::Dudes::Checks::Eli).new(anything) }
+
+      it('has no eli line at home') { expect(lines.size).to eq 2 }
     end
   end
 
   describe 'index' do
     context 'when the name is not a fork' do
-      it 'has no index line' do
-        expect(sut.call.grep(/index/)).to be_empty
-      end
+      it('has no index line') { expect(lines.size).to eq 3 }
     end
 
     context 'when the name is a fork' do
       let(:name) { 'rec.benito ⑂ fandango' }
       let(:parent) { '/fixture/benito' }
-      let(:parent_local) { '/fixture/benito/CLAUDE.local.md' }
-      let(:index) { { name => 'CLAUDE.local.fandango.md' } }
-      let(:text) { "# Locals\n\n- #{name}: CLAUDE.local.fandango.md\n" }
+      let(:key) { 'rec.benito ⑂ fandango' }
+      let(:ok_index) { "ok index: #{parent_local}:3" }
 
-      before { stub(File).exist?(parent_local) { true } }
+      before { stub(resolver).line(key, parent) { 3 } }
 
-      it 'shows the line of the fork row in the parent local' do
-        expect(sut.call.last).to eq("ok index: #{parent_local}:3")
-      end
+      it('shows the fork row line') { expect(index).to eq ok_index }
 
       context 'when the parent local has no row for the fork' do
-        let(:index) { {} }
+        let(:key) { nil }
+        let(:no_row) { "bad index: no row in #{parent_local}" }
 
-        it 'is bad' do
-          expect(sut.call.last).to eq("bad index: no row in #{parent_local}")
-        end
+        it('is bad with no row') { expect(index).to eq no_row }
       end
 
       context 'when the fork has no parent' do
         let(:parent) { nil }
+        let(:no_parent) { 'bad index: no row in none' }
 
-        it 'is bad with no parent local' do
-          expect(sut.call.last).to eq('bad index: no row in none')
-        end
-      end
-
-      context 'when the index holds only the bare fork row' do
-        let(:index) { { 'fandango' => 'CLAUDE.local.fandango.md' } }
-        let(:text) { "# Locals\n\n- fandango: CLAUDE.local.fandango.md\n" }
-
-        it 'shows the line of the bare row' do
-          expect(sut.call.last).to eq("ok index: #{parent_local}:3")
-        end
-      end
-
-      context 'when a row with the same key is above the Locals heading' do
-        let(:index) { { 'fandango' => 'CLAUDE.local.fandango.md' } }
-        let(:text) do
-          "- fandango: wrong\n# Locals\n\n" \
-            "- fandango: CLAUDE.local.fandango.md\n"
-        end
-
-        it 'shows the line inside the Locals section' do
-          expect(sut.call.last).to eq("ok index: #{parent_local}:4")
-        end
+        it('is bad with no parent') { expect(index).to eq no_parent }
       end
     end
   end
 
   describe '#ok?' do
-    it 'is true when every check is ok' do
-      expect(sut.ok?).to be true
-    end
+    it('is true when all ok') { expect(sut.ok?).to be true }
 
     context 'when the session is missing' do
       let(:rows) { [] }
 
-      it 'is false' do
-        expect(sut.ok?).to be false
-      end
+      it('is false with no session') { expect(sut.ok?).to be false }
+    end
+
+    context 'when two lines are bad' do
+      let(:rows) { [] }
+      let(:path) { nil }
+
+      it('is false with two bad lines') { expect(sut.ok?).to be false }
     end
 
     context 'when the session is at home' do
-      let(:path) { "#{Dir.home}/CLAUDE.local.md" }
+      let(:path) { '/fixture/home/CLAUDE.local.md' }
 
-      it 'is true' do
-        expect(sut.ok?).to be true
-      end
+      it('is true at home') { expect(sut.ok?).to be true }
     end
 
     context 'when the local is missing' do
       let(:exists) { false }
 
-      it 'is false' do
-        expect(sut.ok?).to be false
-      end
+      it('is false when local is missing') { expect(sut.ok?).to be false }
     end
   end
 end
