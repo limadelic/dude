@@ -8,20 +8,18 @@ describe Dude::Dudes::Checks::Paths do
   let(:resolver) { Object.new }
   let(:files) { Object.new }
   let(:resolved) { Object.new }
-  let(:claude) { '/fixture/home/.claude' }
   let(:path) { '/fixture/gnat/CLAUDE.local.md' }
   let(:there) { true }
   let(:row) { { 'name' => 'moth.gnat', 'cwd' => '/fixture/gnat' } }
   let(:rows) { [row] }
   let(:input) { row }
   let(:sut) do
-    described_class
-      .new(agents: agents, resolver: resolver, files: files, claude: claude)
+    described_class.new(agents: agents, resolver: resolver, files: files)
   end
 
   before do
     stub(agents).rows('--all') { rows }
-    stub(resolver).new(input, claude) { resolved }
+    stub(resolver).new(input, nil) { resolved }
     stub(resolved).path { path }
     stub(files).exist?('/fixture/gnat/CLAUDE.local.md') { there }
   end

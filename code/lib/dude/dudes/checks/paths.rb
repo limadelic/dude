@@ -6,18 +6,16 @@ module Dude
     module Checks
       class Paths
         def initialize(
-          agents: Loops::Agents.new, resolver: Local::Resolver,
-          files: File, claude: "#{Dir.home}/.claude"
+          agents: Loops::Agents.new, resolver: Local::Resolver, files: File
         )
           @cwds = agents.rows('--all').to_h { |row| [row['name'], row['cwd']] }
           @resolver = resolver
           @files = files
-          @claude = claude
         end
 
         def of(name)
           input = { 'name' => name, 'cwd' => @cwds[name] }
-          path = @resolver.new(input, @claude).path
+          path = @resolver.new(input, nil).path
           path if path && @files.exist?(path)
         end
       end
