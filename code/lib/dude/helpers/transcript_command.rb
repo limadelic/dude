@@ -9,25 +9,25 @@ module Dude
 
       desc "scan", "Scan transcripts and update usage cache"
       def scan
-        run_scan_with_cleanup
+        scan_once
       end
 
       private
 
-      def run_scan_with_cleanup
-        safe_perform_scan
+      def scan_once
+        safe_scan
       ensure
-        remove_lock_file
+        drop_lock
       end
 
-      def safe_perform_scan
-        load_transcript_dependencies
+      def safe_scan
+        load_files
         perform_scan
       rescue StandardError => e
-        handle_scan_error(e)
+        scan_error(e)
       end
 
-      def load_transcript_dependencies
+      def load_files
         require_relative '../transcript/tally/cache_store'
         require_relative '../transcript/tally/scanner'
         require_relative '../status_line/price_table'
@@ -35,7 +35,7 @@ module Dude
 
       def perform_scan
         cache = load_cache
-        scan_and_save(cache)
+        save_scan(cache)
       end
 
       def load_cache
@@ -43,7 +43,7 @@ module Dude
         cache_store.load(Dude::StatusLine::PriceTable.new)
       end
 
-      def scan_and_save(cache)
+      def save_scan(cache)
         scanner = Dude::Transcript::Tally::Scanner.new
         paths = Dir.glob(File.expand_path('~/.claude/**/*.jsonl'))
         scanner.scan(cache, paths, ['5h', '7d'])
@@ -51,11 +51,11 @@ module Dude
         puts "scan complete"
       end
 
-      def handle_scan_error(error)
+      def scan_error(error)
         puts "scan error: #{error.message}"
       end
 
-      def remove_lock_file
+      def drop_lock
         lock_path = File.expand_path('~/.claude/dude/usage_cache.json.lock')
         File.delete(lock_path) if File.exist?(lock_path)
       end
