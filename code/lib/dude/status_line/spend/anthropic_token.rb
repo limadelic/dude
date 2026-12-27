@@ -6,30 +6,30 @@ module Dude
     module Spend
       class AnthropicToken
         def self.fetch
-          token_from_file || token_from_keychain
+          file_token || key_token
         end
 
         private
 
-        def self.token_from_file
+        def self.file_token
           creds_path = File.expand_path('~/.claude/.credentials.json')
           return nil unless File.exist?(creds_path)
 
-          extract_token(JSON.parse(File.read(creds_path)))
+          token_in(JSON.parse(File.read(creds_path)))
         rescue StandardError
           nil
         end
 
-        def self.token_from_keychain
-          out, _, status = capture_keychain
+        def self.key_token
+          out, _, status = keychain
           return '' unless status.success?
 
-          extract_token(JSON.parse(out)) || ''
+          token_in(JSON.parse(out)) || ''
         rescue StandardError
           ''
         end
 
-        def self.capture_keychain
+        def self.keychain
           Dude::Launch::Child.capture3(
             'security', 'find-generic-password',
             '-s', 'Claude Code-credentials',
@@ -37,7 +37,7 @@ module Dude
           )
         end
 
-        def self.extract_token(creds)
+        def self.token_in(creds)
           creds.dig('claudeAiOauth', 'accessToken')
         end
       end
