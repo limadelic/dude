@@ -116,6 +116,8 @@ module Dude
           end
 
           def parse(line)
+            return unless line.include?(USAGE)
+
             JSON.parse(line)
           rescue JSON::ParserError
             nil
