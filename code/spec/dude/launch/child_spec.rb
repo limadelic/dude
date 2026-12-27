@@ -64,4 +64,18 @@ describe Dude::Launch::Child do
       it('gets an empty stdin that ends') { expect(result).to eq ['', '', 0] }
     end
   end
+
+  describe '.drain' do
+    include RR::DSL
+
+    let(:io) { Object.new }
+    let(:drain) { sut.drain(io) }
+
+    before do
+      mock(io).read { raise Interrupt }
+      mock(io).close
+    end
+
+    it('closes io on Interrupt') { expect { drain }.to raise_error(Interrupt) }
+  end
 end
