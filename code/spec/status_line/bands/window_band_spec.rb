@@ -110,7 +110,7 @@ describe Dude::StatusLine::Bands::WindowBand do
           session_data, window: '5h', cache: cache, registry: registry
         )
       end
-      let(:path) { File.expand_path(described_class::DEFAULT_CACHE_PATH) }
+      let(:path) { File.expand_path('~/.claude/dude/usage_cache.json') }
 
       before do
         mock(Dude::Transcript::CacheStalenessChecker).new(path) { staleness }
