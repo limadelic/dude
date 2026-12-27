@@ -1,3 +1,4 @@
+require 'date'
 require_relative '../format'
 require_relative 'daily_checkpoint'
 require_relative '../rate_limit'

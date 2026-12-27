@@ -1,3 +1,4 @@
+require 'date'
 require_relative 'anthropic_token'
 require_relative 'anthropic_spend_client'
 require_relative 'spend_cache'
