@@ -15,7 +15,7 @@ describe Dude::Dudes::Lists::Known do
   let(:removed_rows) { {} }
 
   before do
-    stub(Dude::Dudes::Sleep::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new.with_no_args { parked }
     stub(parked).read { parked_names }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { rows }
