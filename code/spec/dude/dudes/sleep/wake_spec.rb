@@ -92,7 +92,9 @@ describe Dude::Dudes::Sleep::Wake do
 
   context 'when the session is live and its parked row has keys' do
     let(:live) { [row] }
-    let(:parked_row) { { 'id' => '5e6f7a8b', 'color' => 'green' } }
+    let(:parked_row) do
+      { 'id' => '5e6f7a8b', 'color' => 'green', 'job' => '5e6f7a8b' }
+    end
     let(:rows) { { 'robin' => parked_row } }
     let(:keep) { Object.new }
 
