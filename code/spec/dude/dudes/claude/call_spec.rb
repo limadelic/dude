@@ -100,6 +100,10 @@ describe Dude::Dudes::Claude::Call do
       it 'raises the last line of stderr' do
         expect { result }.to raise_error(failed, 'no room')
       end
+
+      it 'keeps stdout and stderr' do
+        expect { result }.to raise_error { expect(_1.all).to eq out + err }
+      end
     end
 
     context 'when stderr has a non-ASCII character' do
