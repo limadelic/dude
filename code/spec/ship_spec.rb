@@ -60,6 +60,12 @@ describe Ship do
     it('records the sha') { expect { sut.call }.to output(said).to_stdout }
   end
 
+  context 'when the folder is made in a block' do
+    before { mock(Dir).mktmpdir { |&f| f ? f.call('/x') : raise('no block') } }
+
+    it('yields the folder') { expect { sut.call }.to output(said).to_stdout }
+  end
+
   context 'when the gem is sent' do
     before do
       mock(shell).copy(gem) { nil }
@@ -149,5 +155,23 @@ describe Ship do
     before { dont_allow(builds).record(sha, 5) }
 
     it('stops before the record') { expect_abort(not_shown) { sut.call } }
+  end
+
+  context 'when new gets a bad ref' do
+    let(:rev) { ['git rev-parse', 'git', 'rev-parse', 'bad'] }
+
+    before { dont_allow(shell).run(*rev) }
+
+    it('asks the shell nothing') { Ship.new('bad', host, path) }
+  end
+
+  context 'when the bad ref is used' do
+    let(:sut) { Ship.new('bad', host, path) }
+    let(:rev) { ['git rev-parse', 'git', 'rev-parse', 'bad'] }
+    let(:bad_ref) { "bad ref failed\n" }
+
+    before { stub(shell).run(*rev) { abort bad_ref.chomp } }
+
+    it('fails on the bad ref') { expect_abort(bad_ref) { sut.call } }
   end
 end

@@ -159,7 +159,7 @@ describe Dude::Transcript::Tally::CacheStore do
         mock(files).rename(home_temp, home_file)
       end
 
-      it('expands the default path') { store.save(cache) }
+      it('saves to the made-up file') { store.save(cache) }
     end
   end
 end

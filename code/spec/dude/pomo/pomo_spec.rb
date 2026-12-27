@@ -8,6 +8,7 @@ describe Dude::Pomo::Pomo do
   let(:state) { Object.new }
   let(:reading) { ['default', now + 1500, 1] }
   let(:sut) { described_class.new(state: state, now: now) }
+  let(:shown) { strip(sut.to_s) }
 
   before { stub(state).read { reading } }
 
@@ -19,67 +20,54 @@ describe Dude::Pomo::Pomo do
     context 'with no file' do
       let(:reading) { nil }
 
-      it 'returns nil when no file' do
-        expect(sut.to_s).to be_nil
-      end
+      it('returns nil when no file') { expect(sut.to_s).to be_nil }
     end
 
     context 'when expired' do
       let(:reading) { ['default', now - 100, 1] }
 
-      it 'returns nil when expired' do
-        expect(sut.to_s).to be_nil
-      end
+      it('returns nil when expired') { expect(sut.to_s).to be_nil }
     end
 
     context 'with an active default timer' do
-      it 'renders the default timer as a red tomato' do
-        expect(sut.to_s).to eq("\e[31m🍅 ░░░░░░░░░\e[0m")
-      end
+      let(:red) { "\e[31m🍅 ░░░░░░░░░\e[0m" }
 
-      it 'renders the default timer bar empty at the start' do
-        expect(strip(sut.to_s)).to eq('🍅 ░░░░░░░░░')
-      end
+      it('renders a red tomato') { expect(sut.to_s).to eq(red) }
+      it('renders an empty bar') { expect(shown).to eq('🍅 ░░░░░░░░░') }
     end
 
     context 'when progress is near completion' do
       let(:reading) { ['default', now + 10, 1] }
 
-      it 'shows progress near completion' do
-        expect(strip(sut.to_s)).to eq('🍅 █████████')
-      end
+      it('shows near completion') { expect(shown).to eq('🍅 █████████') }
     end
 
     context 'when paused' do
       let(:reading) { ['paused', now + 100, 2] }
+      let(:paused) { "\e[31m🍅 paused\e[0m" }
 
-      it 'renders a pause as red paused text' do
-        expect(sut.to_s).to eq("\e[31m🍅 paused\e[0m")
-      end
+      it('renders a red pause') { expect(sut.to_s).to eq(paused) }
     end
 
     context 'with an active break timer' do
       let(:reading) { ['break', now + 100, 1] }
+      let(:green) { "\e[32m🍏 ██████░░░\e[0m" }
 
-      it 'renders the break timer as a green apple' do
-        expect(sut.to_s).to eq("\e[32m🍏 ██████░░░\e[0m")
-      end
+      it('renders a green apple') { expect(sut.to_s).to eq(green) }
     end
 
     context 'with a long break timer' do
       let(:reading) { ['long break', now + 100, 1] }
+      let(:green) { "\e[32m🍏 ████████░\e[0m" }
 
-      it 'renders the long break as a green apple' do
-        expect(sut.to_s).to eq("\e[32m🍏 ████████░\e[0m")
-      end
+      it('renders a long green apple') { expect(sut.to_s).to eq(green) }
     end
 
     context 'with an unknown timer type' do
       let(:reading) { ['unknown', now + 100, 1] }
+      let(:red) { "\e[31m🍅 ████████░\e[0m" }
 
-      it 'renders an unknown timer type as a red tomato' do
-        expect(sut.to_s).to eq("\e[31m🍅 ████████░\e[0m")
-      end
+      it('renders unknown types as tomato') { expect(sut.to_s).to eq(red) }
     end
   end
 
@@ -93,9 +81,7 @@ describe Dude::Pomo::Pomo do
       context "after #{min} minutes" do
         let(:reading) { ['long break', now + 900 - (min * 60), 1] }
 
-        it "fills #{cells}" do
-          expect(strip(sut.to_s)).to eq("🍏 #{cells}")
-        end
+        it("fills #{cells}") { expect(shown).to eq("🍏 #{cells}") }
       end
     end
   end
@@ -110,9 +96,7 @@ describe Dude::Pomo::Pomo do
       context "after #{min} minutes" do
         let(:reading) { ['default', now + 1500 - (min * 60), 1] }
 
-        it "fills #{cells}" do
-          expect(strip(sut.to_s)).to eq("🍅 #{cells}")
-        end
+        it("fills #{cells}") { expect(shown).to eq("🍅 #{cells}") }
       end
     end
   end
@@ -127,30 +111,27 @@ describe Dude::Pomo::Pomo do
       context "after #{min} minutes" do
         let(:reading) { ['break', now + 300 - (min * 60), 1] }
 
-        it "fills #{cells}" do
-          expect(strip(sut.to_s)).to eq("🍏 #{cells}")
-        end
+        it("fills #{cells}") { expect(shown).to eq("🍏 #{cells}") }
       end
     end
   end
 
   describe 'defaults' do
     context 'without a state' do
+      let(:built) { strip(described_class.new(now: now).to_s) }
+
       before { stub(Dude::Pomo::State).new { state } }
 
-      it 'reads the state it builds by default' do
-        expect(strip(described_class.new(now: now).to_s)).to eq('🍅 ░░░░░░░░░')
-      end
+      it('reads the state it builds') { expect(built).to eq('🍅 ░░░░░░░░░') }
     end
 
     context 'without a clock' do
       let(:reading) { ['default', now - 100, 1] }
+      let(:unclocked) { described_class.new(state: state) }
 
       before { stub(Time).now { Time.at(now) } }
 
-      it 'takes the time from the clock by default' do
-        expect(described_class.new(state: state).to_s).to be_nil
-      end
+      it('takes the time from the clock') { expect(unclocked.to_s).to be_nil }
     end
   end
 end
