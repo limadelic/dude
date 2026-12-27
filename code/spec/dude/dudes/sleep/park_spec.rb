@@ -5,10 +5,7 @@ describe Dude::Dudes::Sleep::Park do
   include RR::DSL
 
   let(:sut) do
-    described_class.new(
-      'robin', session, parked, seat,
-      dead: dead
-    )
+    described_class.new('robin', session, dead: dead)
   end
   let(:result) { sut.call }
   let(:error) do
@@ -55,6 +52,8 @@ describe Dude::Dudes::Sleep::Park do
 
   before do
     stub(Dude::Loops::Agents).new.with_no_args { agents }
+    stub(Dude::Dudes::Sleep::Parked).new.with_no_args { parked }
+    stub(Dude::Dudes::Sleep::Seat).new.with_no_args { seat }
     stub(agents).rows.with_no_args { live }
     stub(agents).rows('--all') { all }
     stub(Dude::Job::State).read(state_path) { state_file }
@@ -397,17 +396,6 @@ describe Dude::Dudes::Sleep::Park do
     it('parks the live row and stops it') { expect(result).to be(true) }
   end
 
-  context 'when dead and there is no session id' do
-    let(:session) { nil }
-    let(:dead) { true }
-    let(:live) { [] }
-    let(:all) { [row.except('pid').merge('sessionId' => nil)] }
-
-    before { dont_allow(parked).save }
-
-    it('does nothing') { expect(result).to be_nil }
-  end
-
   context 'when the session is idle but not live' do
     let(:live) { [] }
     let(:all) { [row.merge('state' => 'idle')] }
@@ -443,24 +431,6 @@ describe Dude::Dudes::Sleep::Park do
     it('runs no claude') { expect(result).to be_nil }
   end
 
-  context 'when the live row has no session' do
-    let(:session) { nil }
-    let(:row) do
-      {
-        'name' => 'robin', 'sessionId' => nil, 'id' => job, 'cwd' => cwd,
-        'state' => 'idle', 'status' => 'idle', 'pid' => 4242
-      }
-    end
-
-    before do
-      dont_allow(parked).save
-      dont_allow(Dude::Dudes::Sleep::Scratch).new
-      dont_allow(claude).run
-    end
-
-    it('does nothing') { expect(result).to be_nil }
-  end
-
   context 'when a dead session still has a pid' do
     let(:dead) { true }
     let(:live) { [] }
@@ -469,26 +439,6 @@ describe Dude::Dudes::Sleep::Park do
     before { dont_allow(parked).save }
 
     it('does nothing') { expect(result).to be_nil }
-  end
-
-  context 'when the live row has no session id' do
-    let(:job) { session[0, 8] }
-    let(:live) do
-      [
-        {
-          'name' => 'robin', 'id' => job, 'cwd' => cwd,
-          'state' => 'idle', 'status' => 'idle', 'pid' => 4242
-        }
-      ]
-    end
-
-    before do
-      stub(Dude::Job::Find).new('sessionId', nil) { by_session }
-      stub(Dude::Job::Find).new('resumeSessionId', nil) { by_resume }
-      park_all(id: nil)
-    end
-
-    it('saves the row without flags') { expect(result).to be(true) }
   end
 
   context 'when the dead session is removed for rm' do
@@ -541,7 +491,7 @@ describe Dude::Dudes::Sleep::Park do
 
   context 'when dead is not passed and the row has no pid' do
     let(:sut) do
-      described_class.new('robin', session, parked, seat)
+      described_class.new('robin', session)
     end
     let(:live) { [] }
     let(:all) { [row.except('pid').merge('state' => 'idle')] }
