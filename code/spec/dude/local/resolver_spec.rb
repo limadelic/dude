@@ -535,16 +535,16 @@ describe Dude::Local::Resolver do
     end
 
     context 'when the session is an idol with a dude dir and another don' do
-      let(:name) { 'cupid0' }
+      let(:name) { 'brimlo' }
       let(:don_text) { "| @el | don |\n" }
-      let(:want) { "#{home}/.claude/silos/cupid0/CLAUDE.local.md" }
+      let(:want) { "#{home}/.claude/silos/brimlo/CLAUDE.local.md" }
 
       before do
-        stub(files).directory?("#{home}/.claude/silos/cupid0") { true }
-        stub(File).directory?("#{home}/.claude/silos/cupid0") { true }
+        stub(files).directory?("#{home}/.claude/silos/brimlo") { true }
+        stub(File).directory?("#{home}/.claude/silos/brimlo") { true }
       end
 
-      it('takes the missing dude dir local') { expect(path).to eq(want) }
+      it('takes the idol local under its dude dir') { expect(path).to eq(want) }
     end
 
     context 'when a listed dude is the don and its folder is elsewhere' do

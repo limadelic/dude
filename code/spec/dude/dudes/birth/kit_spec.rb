@@ -51,8 +51,8 @@ describe Dude::Dudes::Birth::Kit do
 
   describe '#written?' do
     before do
-      stub(Dude::Dudes::Birth::TranscriptWait).new('r1') { role }
-      stub(role).call { false }
+      mock(Dude::Dudes::Birth::TranscriptWait).new('r1') { role }
+      mock(role).call { false }
     end
 
     it('gives the wait answer') { expect(sut.written?('r1')).to be(false) }

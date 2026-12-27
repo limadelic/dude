@@ -256,6 +256,15 @@ describe Dude::Dudes::Birth::Creation do
       it('drops the jobs') { expect { sut.call }.to raise_error(home_trouble) }
     end
 
+    context 'when the row and the home both fail in the undo' do
+      let(:trouble) { 'no roster' }
+      let(:home_trouble) { 'no home' }
+
+      before { breaks([Interrupt]) }
+
+      it('raises the row error') { expect { sut.call }.to raise_error(trouble) }
+    end
+
     context 'when there is a color' do
       let(:color) { 'orange' }
 
@@ -288,7 +297,6 @@ describe Dude::Dudes::Birth::Creation do
       let(:text) { 'robin is there already' }
 
       before do
-        stub(kit).home(folder, dom_name, 'robin') { home }
         stub(Dude::Dudes::Hush).quiet
         dont_allow(kit).jobs
         dont_allow(home).make

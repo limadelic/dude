@@ -133,10 +133,7 @@ describe Dude::StatusLine::Spend::SpendCache do
       let(:age) { 400 }
       let(:home) { File.expand_path('~/.claude/.spend-cache.json') }
 
-      before do
-        stub(files).read(home) { raise Errno::ENOENT }
-        mock(files).write(home, written(35.75, 250.0))
-      end
+      before { mock(files).write(home, written(35.75, 250.0)) }
 
       it('writes to the home folder') { expect(usage).to eq live }
     end
