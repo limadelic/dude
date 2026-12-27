@@ -71,22 +71,14 @@ module Spec
                 "#{hits.join("\n")}"
         end
 
-        def process_check(dirs, env = {})
+        def process_check(dirs, env)
           path = search(env)
           found = NAMES.to_h { |name| [name, Host.which(name, path)] }
           verify('process', found, dirs)
         end
 
-        def check(dirs, env = {}, flags = %w[-ic], bin = nil)
-          verify('zsh', lookup(['zsh', *flags], env, bin), dirs)
-        end
-
-        def shell_check(dirs, bin, home)
-          check(dirs, zsh_env(home), %w[-lic], bin)
-        end
-
-        def zsh_env(home)
-          { 'HOME' => home, 'ZDOTDIR' => nil }
+        def check(dirs, env, flags = %w[-ic])
+          verify('zsh', lookup(['zsh', *flags], env, nil), dirs)
         end
 
         def lookup(shell, env, bin)

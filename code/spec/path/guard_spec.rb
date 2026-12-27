@@ -17,7 +17,7 @@ RSpec.describe Spec::Path::Guard do
   let(:sys) { '/usr/bin' }
   let(:env) { { 'HOME' => home, 'ZDOTDIR' => home } }
   let(:shell_env) { { 'HOME' => home, 'ZDOTDIR' => nil } }
-  let(:other_env) { { 'HOME' => other, 'ZDOTDIR' => nil } }
+  let(:other_env) { bin_env.merge('HOME' => other) }
   let(:bin_env) { env.merge('PATH' => "#{bin}:#{sys}:/bin") }
   let(:stub_env) { env.merge('PATH' => "#{stubs}:#{bin}:#{sys}:/bin") }
   let(:claude_stub) { in_dir(bin).tap { |p| p[1] = "#{stubs}/claude" } }
@@ -361,90 +361,29 @@ RSpec.describe Spec::Path::Guard do
     it('passes') { quiet { act } }
   end
 
-  context 'when a login shell puts the false bin first' do
-    let(:act) { guard.shell_check([bin], bin, home) }
+  context 'when a zshrc of another home puts a real folder first' do
+    let(:act) { guard.check([bin], other_env) }
 
     before do
-      stub_rc(home, zshrc: shape(bin))
-      stub_probe(shell_env, %w[-lic], in_dir(bin))
-    end
-
-    it('accepts') { quiet { act } }
-  end
-
-  context 'when a login shell resets PATH to the real folders' do
-    let(:act) { guard.shell_check([bin], bin, home) }
-
-    before do
-      stub_rc(home, zshrc: "# #{mark}\nexport PATH=\"#{sys}:/bin\"\n")
-      stub_probe(shell_env, %w[-lic], real_open)
-    end
-
-    it('refuses') { expect_abort(real_msg) { act } }
-  end
-
-  context 'when the names are looked up' do
-    let(:act) { guard.shell_check([bin], bin, home) }
-
-    before do
-      stub_rc(home, zshrc: shape(bin))
-      stub_probe(shell_env, %w[-lic], in_dir(bin))
-    end
-
-    it('looks up all four in one call') { quiet { act } }
-  end
-
-  context 'when the zshrc text is the same again' do
-    let(:act) { guard.shell_check([bin], bin, home) }
-
-    before do
-      stub_rc(home, zshrc: shape(bin))
-      stub_probe(shell_env, %w[-lic], in_dir(bin))
-      quiet { guard.shell_check([bin], bin, home) }
-    end
-
-    it('does not look up again') { quiet { act } }
-  end
-
-  context 'when two scenarios share a zshrc shape' do
-    let(:act) { guard.shell_check([second], second, other) }
-
-    before do
-      stub_rc(home, zshrc: shape(bin))
-      stub_rc(other, zshrc: shape(second))
-      stub_probe(shell_env, %w[-lic], in_dir(bin))
-      quiet { guard.shell_check([bin], bin, home) }
-    end
-
-    it('looks up once') { quiet { act } }
-  end
-
-  context 'when the zshrc shape changes' do
-    let(:act) { guard.shell_check([second], second, other) }
-
-    before do
-      stub_rc(home, zshrc: shape(bin))
-      stub_probe(shell_env, %w[-lic], in_dir(bin))
-      quiet { guard.shell_check([bin], bin, home) }
-      stub_rc(other, zshrc: shape(second, rand.to_s))
-      stub_probe(other_env, %w[-lic], in_dir(second))
-    end
-
-    it('looks up again') { quiet { act } }
-  end
-
-  context 'when a zshrc puts a real folder first' do
-    let(:act) { guard.shell_check([bin], bin, other) }
-
-    before do
-      stub_rc(home, zshrc: shape(bin))
-      stub_probe(shell_env, %w[-lic], in_dir(bin))
-      quiet { guard.shell_check([bin], bin, home) }
       stub_rc(other, zshrc: shape("#{real}:#{bin}"))
-      stub_probe(other_env, %w[-lic], in_dir(real))
+      stub_probe(other_env, %w[-ic], in_dir(real))
     end
 
     it('refuses') { expect_abort(/zsh runs open from/) { act } }
+  end
+
+  context 'when the first folder changes and the zshrc does not' do
+    let(:act) { guard.check([second], second_env) }
+    let(:second_env) { env.merge('PATH' => "#{second}:#{sys}:/bin") }
+
+    before do
+      stub_rc(home)
+      stub_probe(bin_env, %w[-ic], in_dir(bin))
+      guard.check([bin], bin_env)
+      stub_probe(second_env, %w[-ic], in_dir(second))
+    end
+
+    it('looks up again') { quiet { act } }
   end
 
   context 'when the PATH given to zsh changes' do
@@ -608,6 +547,33 @@ RSpec.describe Spec::Path::Guard do
         guard.lookup(['zsh', '-ic'], bin_env, bin)
         stub_rc(other, zshenv: "# #{rand}\n")
         stub_probe(moved_env, %w[-ic], in_dir(bin))
+      end
+
+      it('looks up again') { expect(act).to eq(bin_found(bin, names)) }
+    end
+
+    context 'when another home has the same zshrc' do
+      let(:act) { guard.lookup(['zsh', '-ic'], other_env, bin) }
+
+      before do
+        stub_rc(home, zshrc: shape(bin))
+        stub_probe(bin_env, %w[-ic], in_dir(bin))
+        guard.lookup(['zsh', '-ic'], bin_env, bin)
+        stub_rc(other, zshrc: shape(bin))
+      end
+
+      it('reuses the lookup') { expect(act).to eq(bin_found(bin, names)) }
+    end
+
+    context 'when only the zshrc changes' do
+      let(:act) { guard.lookup(['zsh', '-ic'], other_env, bin) }
+
+      before do
+        stub_rc(home)
+        stub_probe(bin_env, %w[-ic], in_dir(bin))
+        guard.lookup(['zsh', '-ic'], bin_env, bin)
+        stub_rc(other, zshrc: "# #{rand}\n")
+        stub_probe(other_env, %w[-ic], in_dir(bin))
       end
 
       it('looks up again') { expect(act).to eq(bin_found(bin, names)) }
