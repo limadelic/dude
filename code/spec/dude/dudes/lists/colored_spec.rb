@@ -11,11 +11,13 @@ describe Dude::Dudes::Lists::Colored do
   let(:colors) { Object.new }
   let(:roster) { { 'fig.finch' => { 'id' => 'sid-1' } } }
   let(:rows) { [{ 'name' => 'plum.finch', 'sessionId' => 'sid-2' }] }
+  let(:jobs_list) { [] }
+  let(:names) { sut.names(registry) }
 
   before do
     stub(registry).roster { roster }
     stub(agents).rows('--all') { rows }
-    stub(jobs).call { [] }
+    stub(jobs).call { jobs_list }
     stub(Dude::Dudes::Lists::SessionColors).new([]) { colors }
     stub(colors).row_colored? { false }
     stub(colors).colored? { false }
@@ -46,6 +48,29 @@ describe Dude::Dudes::Lists::Colored do
       it 'lists the live dude' do
         expect(sut.names(registry)).to eq(['plum.finch'])
       end
+    end
+
+    context 'when a live row is asked by its session id' do
+      before { mock(colors).colored?('sid-2') { true } }
+
+      it('asks by session id') { expect(names).to eq(['plum.finch']) }
+    end
+
+    context 'when another row stands first' do
+      let(:fig) { { 'name' => 'fig.finch', 'sessionId' => 'sid-3' } }
+      let(:rows) { [{ 'name' => 'plum.finch', 'sessionId' => 'sid-2' }, fig] }
+      before { mock(colors).row_colored?(roster['fig.finch'], fig) { true } }
+
+      it('uses the row of the dude') { expect(names).to eq(['fig.finch']) }
+    end
+
+    context 'when a job runs' do
+      let(:jobs_list) { [{ sessionId: 'sid-9', color: 'red' }] }
+      before do
+        mock(Dude::Dudes::Lists::SessionColors).new(jobs_list) { colors }
+      end
+
+      it('gives the jobs to SessionColors') { expect(names).to eq([]) }
     end
 
     context 'when no dude is colored' do
