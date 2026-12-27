@@ -67,13 +67,11 @@ describe Dude::StatusLine::Brain::Context do
         described_class.new(pct).to_s
       end
 
-      let(:yellow) { Dude::StatusLine::Format::COLORS[:yellow] }
-
       {
-        'is yellow at the lower bound' => 33,
-        'is yellow at the upper bound' => 66
-      }.each do |name, pct|
-        it(name) { expect(output_at_percentage(pct)).to start_with(yellow) }
+        'yellow at lower bound' => [33, "\e[38;5;226m🧠 ▓▓▓░░░░░░\e[0m"],
+        'yellow at upper bound' => [66, "\e[38;5;226m🧠 ▓▓▓▓▓▓░░░\e[0m"]
+      }.each do |name, (pct, want)|
+        it(name) { expect(output_at_percentage(pct)).to eq(want) }
       end
 
       include_examples 'color threshold', 25, 50, 80
@@ -98,15 +96,20 @@ describe Dude::StatusLine::Brain::Context do
     context 'with a base bigger than the context' do
       let(:percentage) { 50 }
       let(:base) { 80 }
+      let(:yellow_bar) { "\e[38;5;226m🧠 █████░░░░\e[0m" }
 
       it 'never draws more cells than the context' do
         expect(bar).to eq('█████░░░░')
       end
 
-      it 'paints the whole bar in the context color' do
-        colors = Dude::StatusLine::Format::COLORS
-        expect(sut.to_s).to eq("#{colors[:yellow]}🧠 █████░░░░#{colors[:reset]}")
-      end
+      it('paints the bar yellow') { expect(sut.to_s).to eq(yellow_bar) }
+    end
+
+    context 'when the base fills the same cells' do
+      let(:percentage) { 52 }
+      let(:base) { 50 }
+
+      it('adds one shaded cell') { expect(bar).to eq('█████▓░░░') }
     end
 
     context 'with base plus total' do
