@@ -43,4 +43,20 @@ describe Dude::Grammar::AtName do
   }.each do |name, (meth, args, wanted)|
     it(name) { expect(run(args).public_send(*meth)).to eq(wanted) }
   end
+
+  context 'with the breaks the sweep found' do
+    let(:off) { run(%w[off @dune.sage]) }
+    let(:lone) { run(%w[@dune.sage]) }
+    let(:bad) { run(%w[@dune-sage off]) }
+    let(:yolo) { run(%w[yolo]) }
+    let(:letter) { run(%w[yolo @a]) }
+    let(:inside) { run(%w[yolo dune@sage]) }
+
+    it('leaves off with @ out of mv') { expect(off.special).to be_nil }
+    it('splits a lone @name') { expect(lone.head).to eq(%w[@ dune.sage]) }
+    it('gives usage for a bad name first') { expect(bad.head).to eq(%w[usage]) }
+    it('keeps a lone command word') { expect(yolo.head).to eq(%w[yolo]) }
+    it('takes a one letter name') { expect(letter.head).to eq(%w[yolo a]) }
+    it('keeps dune@sage') { expect(inside.head).to eq(%w[yolo dune@sage]) }
+  end
 end
