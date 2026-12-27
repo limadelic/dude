@@ -15,7 +15,7 @@ describe Dude::Helpers::Acts::MoveCommand do
   let(:fork_off) { [Dude::Dom::Unknown, 'failed: crow is off'] }
   let(:taken) { [Dude::Refusal, 'pine is there already'] }
   let(:stop) { raise_error(SystemExit) }
-  let(:warning) { output("Usage: dude FILTERS [COMMAND]\n").to_stderr }
+  let(:warning) { output("#{Dude::Helpers::Usage::TEXT}\n").to_stderr }
 
   before { stub(crew).dudes { dudes } }
 
