@@ -338,7 +338,12 @@ describe Dude::StatusLine::SectionBuilder do
     context 'with no spend provider on enterprise' do
       let(:subscribed) { false }
       let(:without) { deps.except(:spend) }
-      let(:bars_pieces) { ['🌞 ██░░░░░░░', '🌛 ███░░░░░░'] }
+      let(:bars_pieces) do
+        [
+          '🌞 ██░░░░░░░',
+          '🌛 ███░░░░░░'
+        ]
+      end
 
       before { mock(spend_class).new { provider } }
 

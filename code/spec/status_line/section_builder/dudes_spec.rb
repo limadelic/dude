@@ -32,12 +32,14 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
     end
 
     context 'when a dude is hot' do
+      let(:order) { [/🌞/, '🧙', /🌛/] }
+
       before do
         mock(list).new('usage', 'registry') { dudes }
         mock(dudes).call { '🧙' }
       end
 
-      it('is after the sun') { expect(usage).to match([/🌞/, '🧙', /🌛/]) }
+      it('is after the sun') { expect(usage).to match(order) }
     end
 
     context 'when no dude is hot' do
