@@ -5,7 +5,7 @@ module Dude
       LOCAL_WORDS = { 'idol' => 'role', 'core' => 'role', 'solo' => 'gig' }
 
       def self.row(name, id)
-        parent, fork = name.split(MARK, 2)
+        parent, fork = name.split(MARK)
         return { 'id' => id, 'type' => 'solo' } unless fork
 
         { 'id' => id, 'parent' => parent, 'fork' => fork }
