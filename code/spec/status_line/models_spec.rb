@@ -146,6 +146,18 @@ describe Dude::StatusLine::Models do
       it('shows nothing') { expect(sut.personal).to eq('') }
     end
 
+    context 'with a count that is text' do
+      let(:counts) { { 'opus' => 'x' } }
+
+      it('shows the current model') { expect(sut.to_s).to eq('🎭') }
+    end
+
+    context 'with only negative counts' do
+      let(:counts) { { 'haiku' => -3 } }
+
+      it('shows the current model') { expect(sut.to_s).to eq('🎭') }
+    end
+
     context 'with no counts and no account given' do
       let(:sut) { described_class.new(session, {}) }
 
