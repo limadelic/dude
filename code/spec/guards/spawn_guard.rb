@@ -7,7 +7,7 @@ module SpawnGuard
   NAMES = %w[claude security]
   PATTERN = /transcript scan/
   SHELL = /&&|\|\||[;|&()`\n]/
-  FORK_USER = 'pomo/timer.rb'
+  FORK_USERS = %w[pomo/timer.rb pomo/launcher.rb].freeze
   OPEN3 = %i[popen3 popen2 popen2e capture3 capture2 capture2e]
 
   def self.check!(name, args, all: false)
@@ -25,8 +25,8 @@ module SpawnGuard
     cmd.match?(PATTERN) || programs(args, all).intersect?(NAMES)
   end
 
-  def self.forking_user?
-    caller_locations(3, 1).first.path.end_with?(FORK_USER)
+  def self.forking_user?(path = caller_locations(3, 1).first.path)
+    path.end_with?(*FORK_USERS)
   end
 
   def self.programs(args, all)

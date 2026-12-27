@@ -35,6 +35,14 @@ describe SpawnGuard do
     end
   end
 
+  describe 'a fork by caller path' do
+    def forking?(path) = SpawnGuard.forking_user?(path)
+
+    it('lets the timer fork') { expect(forking?('pomo/timer.rb')).to be true }
+    it('lets launcher fork') { expect(forking?('pomo/launcher.rb')).to be true }
+    it('refuses another file') { expect(forking?('pomo/state.rb')).to be false }
+  end
+
   describe 'a harmless spawn' do
     let(:pid) { Process.spawn('true', out: File::NULL, err: File::NULL) }
 
