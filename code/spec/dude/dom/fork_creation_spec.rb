@@ -10,7 +10,7 @@ describe Dude::Dom::ForkCreation do
   let(:folder) { Object.new }
   let(:roster) { Object.new }
   let(:parents) do
-    { 'fig' => { 'label' => '~/dom/fig🍐', 'path' => '~/dev/fig' } }
+    { 'fig' => { 'label' => '~/dom/fig🍐', 'path' => '~/dom/fig' } }
   end
 
   before do
@@ -24,7 +24,7 @@ describe Dude::Dom::ForkCreation do
       let(:doms) { {} }
       let(:label) { '~/dom/fig ⑂ feat' }
       let(:row) do
-        { 'label' => label, 'path' => '~/dev/fig', 'parent' => 'fig' }
+        { 'label' => label, 'path' => '~/dom/fig', 'parent' => 'fig' }
       end
 
       before do
@@ -57,6 +57,20 @@ describe Dude::Dom::ForkCreation do
       end
 
       it('says that it is there') { expect { sut.call }.to ended.and(said) }
+    end
+
+    context 'with no roster given' do
+      let(:doms) { {} }
+      let(:sut) { described_class.new('fig ⑂ feat', registry, folder) }
+      let(:default) { Object.new }
+
+      before do
+        stub(folder).link
+        stub(default).add
+        mock(Dude::Dudes::Roster).new { default }
+      end
+
+      it('takes the default roster') { sut.call }
     end
   end
 end
