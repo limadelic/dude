@@ -49,21 +49,19 @@ module Dude
 
         def day_limit(budget)
           used_pct = (@today_spend / budget) * 100
-          @rates.new(
-            used_pct: used_pct,
-            resets_at: day_reset,
-            window_len: 86400,
-            emoji: '🌞',
-            clock: @time_provider
-          )
+          rate(used_pct, day_reset, 86400, '🌞')
         end
 
         def month_limit(used_pct)
+          rate(used_pct, month_reset, month_length, '🌛')
+        end
+
+        def rate(used_pct, resets_at, window_len, emoji)
           @rates.new(
             used_pct: used_pct,
-            resets_at: month_reset,
-            window_len: month_length,
-            emoji: '🌛',
+            resets_at: resets_at,
+            window_len: window_len,
+            emoji: emoji,
             clock: @time_provider
           )
         end
