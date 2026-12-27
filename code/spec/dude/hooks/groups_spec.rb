@@ -9,11 +9,12 @@ describe Dude::Hooks::Groups do
   let(:user) { { 'type' => 'command', 'command' => 'mine save' } }
   let(:old_bin) { { 'type' => 'command', 'command' => '/old/dude minion' } }
   let(:old_minion) { { 'type' => 'command', 'command' => 'dude minion dude' } }
+  let(:old_line) { old_minion.merge('command' => '/old/bin/dude minion dude') }
   let(:minion_group) { { 'hooks' => [minion] } }
   let(:user_group) { { 'matcher' => 'Read', 'hooks' => [user] } }
   let(:null_group) { { 'matcher' => 'Read', 'hooks' => nil } }
   let(:old_group) do
-    { 'matcher' => 'Bash|Edit|Write', 'hooks' => [old_minion] }
+    { 'matcher' => 'Bash|Edit|Write', 'timeout' => 5, 'hooks' => [old_line] }
   end
   let(:events) { %w[PreToolUse PreCompact SessionStart] }
   let(:placed) do

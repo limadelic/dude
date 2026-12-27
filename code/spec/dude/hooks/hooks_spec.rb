@@ -52,7 +52,7 @@ describe Dude::Hooks do
           stub(Dude::Local::Session).home { '/h' }
           stub(described_class::Groups).new('/x/dude') { groups }
           stub(Dude::Settings::SettingsFile).new('/h/settings.json') { file }
-          stub(Dude::Settings::SettingsRecord).new { record }
+          stub(Dude::Settings::SettingsRecord).new.with_no_args { record }
         end
 
         it 'writes the settings of the home' do

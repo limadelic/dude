@@ -6,6 +6,7 @@ describe Dude::Hooks::Line do
   let(:sut) { described_class.new(bin, Dude::Hooks::RECAP) }
   let(:bare) { { 'type' => 'command', 'command' => 'dude recap' } }
   let(:mine) { { 'type' => 'command', 'command' => 'mine save' } }
+  let(:prompt) { { 'type' => 'prompt', 'prompt' => 'mine' } }
   let(:words) { { 'type' => 'command', 'command' => 'dude recap extra' } }
   let(:ours) { { 'type' => 'command', 'command' => "#{bin} recap" } }
 
@@ -33,6 +34,10 @@ describe Dude::Hooks::Line do
 
   it 'keeps a recap with words' do
     expect(place(manual(words))).to eq([manual(words), group(ours)])
+  end
+
+  it 'keeps a user hook with no command' do
+    expect(place(group(prompt))).to eq([group(prompt), group(ours)])
   end
 
   it 'keeps one bare group when two bare groups have no matcher' do
