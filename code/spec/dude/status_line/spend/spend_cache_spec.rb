@@ -120,6 +120,16 @@ describe Dude::StatusLine::Spend::SpendCache do
       it('saves once to the home folder') { expect(saved.size).to eq 1 }
     end
 
+    context 'with the default path' do
+      let(:sut) { described_class.new(files:, clock:) }
+      let(:age) { 400 }
+      let(:home) { File.expand_path('~/.claude/.spend-cache.json') }
+
+      before { mock(files).write(home, anything) }
+
+      it('writes to the home folder') { expect(usage).to eq live }
+    end
+
     context 'with the real clock' do
       let(:sut) { described_class.new(path, files:) }
       let(:age) { 400 }
