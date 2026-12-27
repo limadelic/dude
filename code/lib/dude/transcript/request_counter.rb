@@ -109,7 +109,7 @@ module Dude
       def family_of(model)
         return unless model.is_a?(String)
 
-        Dude::ModelFamilies::ALL.map(&:first).find { |family| model.include?(family) }
+        Dude::ModelFamilies::ALL.map(&:first).find { model.include?(_1) }
       end
 
       def totals(files)
