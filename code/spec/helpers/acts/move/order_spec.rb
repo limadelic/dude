@@ -10,7 +10,6 @@ describe Dude::Helpers::Acts::MoveCommand do
   before do
     stub(crew).dudes { ['reed'] }
     stub(crew).open!
-    stub(crew).free!
   end
 
   shared_examples 'a refusal' do |text|
@@ -121,11 +120,18 @@ describe Dude::Helpers::Acts::MoveCommand do
     let(:words) { %w[@ reed mv pine dom plum] }
 
     it_behaves_like 'an unknown dom', 'plum'
-    it_behaves_like 'a move with a fork that is off'
+
+    context 'when the fork is off' do
+      before { stub(crew).free! }
+
+      it_behaves_like 'a move with a fork that is off'
+    end
+
     it_behaves_like 'a rename to a taken name'
 
     context 'when the name is free' do
       before do
+        stub(crew).free!
         mock(crew).check(['reed'], 'plum')
         mock(crew).takeover.ordered
         mock(crew).rename(['reed'], 'pine').ordered
@@ -174,6 +180,7 @@ describe Dude::Helpers::Acts::MoveCommand do
 
     context 'when the name is free' do
       before do
+        stub(crew).free!
         dont_allow(crew).check
         dont_allow(crew).move
         mock(crew).takeover.ordered
