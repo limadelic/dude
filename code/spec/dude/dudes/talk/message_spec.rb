@@ -6,24 +6,24 @@ describe Dude::Dudes::Talk::Message do
 
   let(:text) { 'run CronDelete with id c0ffee42' }
   let(:name) { 'wren' }
-  let(:agents) { Object.new.tap { stub(_1).rows { rows } } }
-  let(:jobs) { Object.new.tap { stub(_1).read(nil) { nil } } }
+  let(:agents) { Object.new.tap { stub(_1).rows.with_no_args { rows } } }
+  let(:jobs) { Object.new }
   let(:sut) { described_class.new(name, text) }
-  let(:outcome) { sent }
+  let(:outcome) { reply_lines }
   let(:rows) { [] }
-  let(:row) { { 'name' => 'wren', 'id' => 'abcd1234', 'state' => 'running' } }
-  let(:skip) do
+  let(:live_row) do
+    {
+      'name' => 'wren', 'id' => 'abcd1234', 'pid' => 4242, 'state' => 'running'
+    }
+  end
+  let(:skip_state) do
     JSON.generate(respawnFlags: [Dude::Dudes::Talk::Hold::SKIP])
   end
-  let(:plain) { JSON.generate(respawnFlags: []) }
+  let(:plain_state) { JSON.generate(respawnFlags: []) }
   let(:hard) { "-x \"q\" 'q' $HOME `id`\nnew 🎳" }
-  let(:hard_tail) { described_class.new(name, hard).arguments.last(2) }
+  let(:hard_pair) { described_class.new(name, hard).arguments.last(2) }
   let(:args) { sut.arguments }
-  let(:tail) { args.last(2) }
-  let(:tools) { %w[--tools SendMessage --strict-mcp-config] }
-  let(:banned) { %w[--allowedTools --bare] }
-  let(:runner) { %w[-p --model haiku --output-format stream-json --verbose] }
-  let(:unnamed) { ['--name', 'shell', '--no-session-persistence'] }
+  let(:pair) { args.last(2) }
   let(:not_arrived) { 'the words did not arrive' }
   let(:run_args) do
     [
@@ -39,7 +39,7 @@ describe Dude::Dudes::Talk::Message do
     ]
   end
 
-  def sent(name: 'wren', msg: text, ok: true, calls: 1, content: nil,
+  def reply_lines(name: 'wren', msg: text, ok: true, calls: 1, content: nil,
     error: false, result: true, tool: 'SendMessage', result_id: 'c1')
     lines = [call_line(name, msg, calls, tool)]
     lines << result_line(ok, error, content, result_id) if result
@@ -63,12 +63,12 @@ describe Dude::Dudes::Talk::Message do
   end
 
   def sender(mode)
-    "#{JSON.generate(type: 'system', permissionMode: mode)}\n#{sent}"
+    "#{JSON.generate(type: 'system', permissionMode: mode)}\n#{reply_lines}"
   end
 
   def failed = Dude::Dudes::Claude::Failed
 
-  def call_raises(*args)
+  def expect_raise(*args)
     expect { sut.call }.to raise_error(*args)
   end
 
@@ -92,21 +92,23 @@ describe Dude::Dudes::Talk::Message do
     context 'when no live row exists' do
       let(:outcome) { sender('default') }
 
+      before { dont_allow(jobs).read }
+
       it('sends') { expect(sut.call).to eq(:sent) }
     end
 
     context 'when the live job of the name is held' do
       let(:outcome) { sender('default') }
-      let(:rows) { [row] }
+      let(:rows) { [live_row] }
 
-      before { mock(jobs).read('abcd1234') { skip } }
+      before { mock(jobs).read('abcd1234') { skip_state } }
 
       it('holds the text') { expect(sut.call).to eq(:held) }
     end
 
     context 'when the live job has no state file' do
       let(:outcome) { sender('default') }
-      let(:rows) { [row] }
+      let(:rows) { [live_row] }
 
       before { mock(jobs).read('abcd1234') { nil } }
 
@@ -119,7 +121,9 @@ describe Dude::Dudes::Talk::Message do
     }.each do |order, ids|
       context "when two live rows have the name, #{order}" do
         let(:outcome) { sender('default') }
-        let(:rows) { ids.map { |id| row.merge('id' => id) } }
+        let(:rows) { ids.map { |id| live_row.merge('id' => id) } }
+
+        before { dont_allow(jobs).read }
 
         it('sends the text') { expect(sut.call).to eq(:sent) }
       end
@@ -136,79 +140,71 @@ describe Dude::Dudes::Talk::Message do
 
     context 'when the job has no bypass flag' do
       let(:outcome) { sender('default') }
-      let(:rows) { [row] }
+      let(:rows) { [live_row] }
 
-      before { stub(jobs).read('abcd1234') { plain } }
+      before { stub(jobs).read('abcd1234') { plain_state } }
 
       it('sends the text') { expect(sut.call).to eq(:sent) }
     end
 
-    it('keeps the text whole') { expect(tail).to eq(['--', text]) }
+    it('keeps the text whole') { expect(pair).to eq(['--', text]) }
 
-    it('keeps a hard text whole') { expect(hard_tail).to eq(['--', hard]) }
-
-    it('gives SendMessage only') { expect(args).to include(*tools) }
-
-    it('gives no allowed tools') { expect(args).not_to include(*banned) }
+    it('keeps a hard text whole') { expect(hard_pair).to eq(['--', hard]) }
 
     it('gives exactly the run arguments') { expect(args).to eq(run_args) }
 
-    it('runs haiku as a stream') { expect(args).to include(*runner) }
-
-    it('runs unnamed and unsaved') { expect(args).to include(*unnamed) }
-
     context 'when haiku changed the text' do
-      let(:outcome) { sent(msg: 'other') }
+      let(:outcome) { reply_lines(msg: 'other') }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when there is no call' do
-      let(:outcome) { sent(calls: 0) }
+      let(:outcome) { reply_lines(calls: 0) }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when there are two calls' do
-      let(:outcome) { sent(calls: 2) }
+      let(:outcome) { reply_lines(calls: 2) }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when the tool is not SendMessage' do
-      let(:outcome) { sent(tool: 'Bash') }
+      let(:outcome) { reply_lines(tool: 'Bash') }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when the result is for another call' do
-      let(:outcome) { sent(result_id: 'c2') }
+      let(:outcome) { reply_lines(result_id: 'c2') }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when the target is wrong' do
-      let(:outcome) { sent(name: 'other') }
+      let(:outcome) { reply_lines(name: 'other') }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when the result is not a success' do
-      let(:outcome) { sent(ok: false) }
+      let(:outcome) { reply_lines(ok: false) }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when a line is broken JSON' do
       let(:outcome) { '{not json' }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when claude fails with a plain line' do
       let(:outcome) { raise failed, 'no login' }
 
-      it('raises the last line') { call_raises(failed, 'no login') }
+      it('raises the last line') { expect_raise(failed, 'no login') }
     end
 
     context 'when claude fails with a result line' do
@@ -216,7 +212,7 @@ describe Dude::Dudes::Talk::Message do
         raise failed, JSON.generate(type: 'result', result: "Not logged in\nx")
       end
 
-      it('raises the result') { call_raises(failed, 'Not logged in') }
+      it('raises the result') { expect_raise(failed, 'Not logged in') }
     end
 
     context 'when the result starts with a blank line' do
@@ -224,7 +220,7 @@ describe Dude::Dudes::Talk::Message do
         raise failed, JSON.generate(type: 'result', result: "\nNot logged in")
       end
 
-      it('raises the first line') { call_raises(failed, 'Not logged in') }
+      it('raises the first line') { expect_raise(failed, 'Not logged in') }
     end
 
     context 'when the JSON has no result' do
@@ -232,37 +228,37 @@ describe Dude::Dudes::Talk::Message do
         raise failed, JSON.generate(type: 'result', subtype: 'error')
       end
 
-      it('says the words did not arrive') { call_raises(failed, not_arrived) }
+      it('says the words did not arrive') { expect_raise(failed, not_arrived) }
     end
 
     context 'when the JSON is a broken half' do
       let(:outcome) { raise failed, '{"type":"result","resu' }
 
-      it('says the words did not arrive') { call_raises(failed, not_arrived) }
+      it('says the words did not arrive') { expect_raise(failed, not_arrived) }
     end
 
     context 'when claude is not on the PATH' do
       let(:outcome) { raise Dude::Dudes::Claude::Missing }
 
-      it('raises missing') { call_raises(Dude::Dudes::Claude::Missing) }
+      it('raises missing') { expect_raise(Dude::Dudes::Claude::Missing) }
     end
 
     context 'when another name gets no success' do
       let(:name) { 'nobody' }
-      let(:outcome) { sent(name: 'nobody', ok: false) }
+      let(:outcome) { reply_lines(name: 'nobody', ok: false) }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when the call goes to another name' do
       let(:name) { 'nobody' }
-      let(:outcome) { sent(name: 'wren') }
+      let(:outcome) { reply_lines(name: 'wren') }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when the tool result content is a plain string' do
-      let(:outcome) { sent(content: JSON.generate(success: true)) }
+      let(:outcome) { reply_lines(content: JSON.generate(success: true)) }
 
       it('sends') { expect(sut.call).to eq(:sent) }
     end
@@ -273,51 +269,53 @@ describe Dude::Dudes::Talk::Message do
           { type: 'text', text: 'done' },
           { type: 'text', text: JSON.generate(success: true) }
         ]
-        sent(content: parts)
+        reply_lines(content: parts)
       end
 
       it('sends') { expect(sut.call).to eq(:sent) }
     end
 
     context 'when the result has no success key' do
-      let(:outcome) { sent(content: JSON.generate(done: true)) }
+      let(:outcome) { reply_lines(content: JSON.generate(done: true)) }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when a refusal quotes success true' do
       let(:outcome) do
-        sent(content: JSON.generate(success: false, detail: { success: true }))
+        reply_lines(
+          content: JSON.generate(success: false, detail: { success: true })
+        )
       end
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when a text part is a refusal quoting success true' do
       let(:outcome) do
         refusal = JSON.generate(success: false, detail: { success: true })
-        sent(content: [{ type: 'text', text: refusal }])
+        reply_lines(content: [{ type: 'text', text: refusal }])
       end
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when a text part is prose with success true in it' do
       let(:outcome) do
-        sent(content: [{ type: 'text', text: 'wrote "success":true' }])
+        reply_lines(content: [{ type: 'text', text: 'wrote "success":true' }])
       end
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when the result is marked is_error' do
-      let(:outcome) { sent(error: true) }
+      let(:outcome) { reply_lines(error: true) }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when the output has blank lines around the reply' do
-      let(:outcome) { "\n#{sent}\n" }
+      let(:outcome) { "\n#{reply_lines}\n" }
 
       it('sends') { expect(sut.call).to eq(:sent) }
     end
@@ -325,25 +323,19 @@ describe Dude::Dudes::Talk::Message do
     context 'when no line is JSON' do
       let(:outcome) { 'warning only' }
 
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
 
     context 'when the output is empty' do
       let(:outcome) { '' }
 
-      it('says the words did not arrive') { call_raises(failed, not_arrived) }
+      it('says the words did not arrive') { expect_raise(failed, not_arrived) }
     end
 
     context 'when the right call has no result' do
-      let(:outcome) { sent(result: false) }
+      let(:outcome) { reply_lines(result: false) }
 
-      it('fails') { call_raises(failed) }
-    end
-
-    context 'when claude exits 1 after a success' do
-      let(:outcome) { raise failed, 'exit 1' }
-
-      it('fails') { call_raises(failed) }
+      it('fails') { expect_raise(failed) }
     end
   end
 end
