@@ -92,6 +92,12 @@ describe Dude::Uninstall::GitCheck do
     it('says the file is tracked') { expect(tracked).to be true }
   end
 
+  context 'when git cannot be run for lack of permission' do
+    before { stub(Open3).capture3(*args) { raise Errno::EACCES } }
+
+    it('lets it through') { expect { tracked }.to raise_error(Errno::EACCES) }
+  end
+
   context 'with the default File' do
     before do
       mock(File).exist?('/h/w/a.json/.git') { false }
