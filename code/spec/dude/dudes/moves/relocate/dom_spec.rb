@@ -121,7 +121,7 @@ describe Dude::Dudes::Moves::Relocate::Dom do
 
     before { dont_allow(files).binwrite }
 
-    it('raises no error') { expect { move }.not_to raise_error }
+    it('does nothing with no home') { expect(move).to eq nil }
   end
 
   context 'with a CLAUDE.md that cannot be read' do
