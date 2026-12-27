@@ -39,9 +39,7 @@ describe Dude::StatusLine::Models do
     context 'with no counts' do
       let(:counts) { {} }
 
-      it 'shows only the current model' do
-        expect(sut.personal).to eq('🎭')
-      end
+      it('shows only the current model') { expect(sut.personal).to eq('🎭') }
     end
 
     context 'with only another model' do

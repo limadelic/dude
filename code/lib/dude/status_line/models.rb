@@ -43,7 +43,7 @@ module Dude
       end
 
       def ranked(counts, total)
-        counts.sort_by { |_, count| -count }
+        counts.sort_by.with_index { |(_, count), index| [-count, index] }
           .each_with_object([]) do |(model_name, count), result|
             result << [model_name, tenths(count, total)]
           end
