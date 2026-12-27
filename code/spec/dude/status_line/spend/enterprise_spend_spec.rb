@@ -136,12 +136,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       it('shows the budget of the day') { expect(sut.daily_bar).to eq('🌞 bar') }
     end
 
-    context 'when the days are past and the limit is spent' do
-      before { locked.merge!(month_spend_at_day_start: 210.0, days_left: -1) }
-
-      it('shows nothing') { expect(sut.daily_bar).to be_nil }
-    end
-
     [nil, 0].each do |none|
       context "with a limit of #{none.inspect}" do
         let(:limit) { none }

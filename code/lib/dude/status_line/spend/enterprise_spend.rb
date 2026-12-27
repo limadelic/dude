@@ -75,8 +75,7 @@ module Dude
         def fresh?(data)
           current_date = @date_provider.call.to_s
           data[:date] == current_date &&
-            data[:month_spend_at_day_start] &&
-            data[:days_left] > 0
+            data[:month_spend_at_day_start]
         end
 
         def default_time
