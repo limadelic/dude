@@ -10,32 +10,21 @@ describe Dude::Pomo::Step do
 
   before { stub(phase).next { next_phase } }
 
-  def at(hour, min = 0)
-    Time.local(2026, 1, 5, hour, min).to_i
+  def at(hour, min = 0) = Time.local(2026, 1, 5, hour, min).to_i
+
+  def step(hour, min = 0) = described_class.new(phase, at(hour, min))
+
+  { '10:00' => [10, 0], '16:19' => [16, 19] }.each do |label, time|
+    it("next phase at #{label}") { expect(step(*time).phase).to eq(next_phase) }
   end
 
-  def step(hour, min = 0)
-    described_class.new(phase, at(hour, min))
+  it('no phase at 16:20') { expect(step(16, 20).phase).to be_nil }
+
+  { '12:00' => [12, 0], '12:59' => [12, 59] }.each do |label, time|
+    it("pauses at #{label}") { expect(step(*time).pause).to eq(lunch_end) }
   end
 
-  {
-    '10:00' => [[10, 0], true],
-    '16:19' => [[16, 19], true],
-    '16:20' => [[16, 20], false]
-  }.each do |label, (time, next_due)|
-    it "#{next_due ? 'gives the next phase' : 'gives no phase'} at #{label}" do
-      expect(step(*time).phase).to eq(next_due ? next_phase : nil)
-    end
-  end
-
-  {
-    '11:59' => [[11, 59], false],
-    '12:00' => [[12, 0], true],
-    '12:59' => [[12, 59], true],
-    '13:00' => [[13, 0], false]
-  }.each do |label, (time, paused)|
-    it "#{paused ? 'pauses' : 'has no pause'} at #{label}" do
-      expect(step(*time).pause).to eq(paused ? lunch_end : nil)
-    end
+  { '11:59' => [11, 59], '13:00' => [13, 0] }.each do |label, time|
+    it("no pause at #{label}") { expect(step(*time).pause).to be_nil }
   end
 end
