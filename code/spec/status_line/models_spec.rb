@@ -147,7 +147,7 @@ describe Dude::StatusLine::Models do
     end
 
     context 'with no counts and no account given' do
-      let(:sut) { described_class.new(session, {}) }
+      let(:sut) { described_class.new(session, {}, {}) }
 
       before { mock(Dude::StatusLine::Account).new(session) { account } }
 

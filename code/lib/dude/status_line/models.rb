@@ -8,7 +8,7 @@ module Dude
       include Dude::StatusLine::Format
 
       def initialize(
-        session, activity_data, counts = {}, account = Account.new(session)
+        session, activity_data, counts, account = Account.new(session)
       )
         @session = session
         @activity_data = activity_data
