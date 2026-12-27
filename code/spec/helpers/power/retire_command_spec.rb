@@ -95,6 +95,14 @@ describe Dude::Helpers::Power::RetireCommand do
       end
     end
 
+    context 'when the dom of the dude is gone' do
+      before { stub(registry).doms { {} } }
+
+      it 'removes the dude' do
+        expect { remove }.to output("removed: otter\n").to_stdout
+      end
+    end
+
     context 'when the set is empty' do
       let(:dudes) { [] }
 
