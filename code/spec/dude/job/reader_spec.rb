@@ -1,5 +1,3 @@
-require 'tmpdir'
-require 'fileutils'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/job/reader'
 
@@ -8,7 +6,8 @@ describe Dude::Job::Reader do
 
   let(:sut) { described_class.new }
   let(:jobs) { sut.call }
-  let(:files) { { 'nag' => JSON.generate(state) } }
+  let(:home) { '/fixture/home' }
+  let(:files) { { path('nag') => JSON.generate(state) } }
   let(:state) do
     {
       'name' => 'nag', 'cwd' => '/fixture/nag', 'color' => 'red',
@@ -16,56 +15,66 @@ describe Dude::Job::Reader do
       'resumeSessionId' => 'sid-0'
     }
   end
-
-  around { |ex| Dir.mktmpdir { |dir| @home = dir; ex.run } }
-  let(:home) { @home }
+  let(:row) do
+    {
+      dir: "#{home}/.claude/jobs/nag", cwd: '/fixture/nag', name: 'nag',
+      createdAt: '2026-12-01', color: 'red', sessionId: 'sid-1',
+      resumeSessionId: 'sid-0'
+    }
+  end
 
   before do
     stub(Dir).home { home }
-    files.each { |name, text| write(name, text) }
+    stub(Dir).glob("#{home}/.claude/jobs/*/state.json") { files.keys }
+    files.each { |file, text| stub(File).read(file) { text } }
   end
 
-  def write(name, text)
-    FileUtils.mkdir_p("#{home}/.claude/jobs/#{name}")
-    File.write("#{home}/.claude/jobs/#{name}/state.json", text)
+  def path(name)
+    "#{home}/.claude/jobs/#{name}/state.json"
   end
 
-  it 'maps a state.json to a job row' do
-    expect(jobs.first).to include(
-      name: 'nag', cwd: '/fixture/nag', color: 'red',
-      createdAt: '2026-12-01', sessionId: 'sid-1', resumeSessionId: 'sid-0'
-    )
+  def job(name, status, created)
+    JSON.generate('name' => name, 'state' => status, 'createdAt' => created)
   end
 
-  it 'loads one job per state.json' do
-    expect(jobs.map { |job| job[:name] }).to eq(['nag'])
+  def names
+    jobs.map { |item| item[:name] }
   end
+
+  it('maps a state.json to a job row') { expect(jobs.first).to eq(row) }
+
+  it('loads one job per state.json') { expect(names).to eq(['nag']) }
 
   context 'with more than one job' do
+    let(:order) { %w[new old gone] }
     let(:files) do
       {
-        'a' => job('gone', 'stopped', '2026-12-09'),
-        'b' => job('old', 'done', '2026-12-01'),
-        'c' => job('new', 'working', '2026-12-02')
+        path('a') => job('gone', 'stopped', '2026-12-09'),
+        path('b') => job('old', 'done', '2026-12-01'),
+        path('c') => job('new', 'working', '2026-12-02')
       }
     end
 
-    def job(name, state, created)
-      JSON.generate('name' => name, 'state' => state, 'createdAt' => created)
+    it('gives the newest first, stopped last') { expect(names).to eq(order) }
+  end
+
+  context 'with a job that has no createdAt' do
+    let(:order) { %w[dated nameless] }
+    let(:files) do
+      {
+        path('a') => job('nameless', 'working', nil),
+        path('b') => job('dated', 'working', '2026-12-02')
+      }
     end
 
-    it 'gives the newest first and the stopped last' do
-      expect(jobs.map { |job| job[:name] }).to eq(%w[new old gone])
-    end
+    it('puts a job with no createdAt last') { expect(names).to eq(order) }
   end
 
   context 'with a state.json that does not parse' do
     let(:files) do
-      { 'nag' => JSON.generate(state), 'broken' => '{ not json' }
+      { path('nag') => JSON.generate(state), path('broken') => '{ not json' }
     end
 
-    it 'skips the bad file and keeps the other jobs' do
-      expect(jobs.map { |job| job[:name] }).to eq(['nag'])
-    end
+    it('skips the bad file and keeps the rest') { expect(names).to eq(['nag']) }
   end
 end

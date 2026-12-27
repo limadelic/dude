@@ -4,54 +4,64 @@ require_relative '../../../../lib/dude/dom/jobs/rank'
 describe Dude::Dom::Jobs::Rank do
   let(:sut) { described_class }
   let(:don) { 'el' }
-  let(:earlier) { '2026-10-01T00:00:00.000Z' }
   let(:created) { '2026-11-01T00:00:00.000Z' }
+  let(:earlier) { '2026-10-01T00:00:00.000Z' }
   let(:later) { '2026-11-02T00:00:00.000Z' }
-
-  def order(rows)
+  let(:ranked) do
     rows.sort_by { |name, at| sut.of(name, don, created_at: at) }
   end
 
-  describe 'don' do
-    it 'puts a row with the don prefix before the others' do
-      expect(order([['zoo.a'], ['el.k']])).to eq([['el.k'], ['zoo.a']])
-    end
+  context 'with a don' do
+    let(:rows) { [['el.k'], ['aa']] }
+
+    it('puts the don prefix first') { expect(ranked).to eq([['el.k'], ['aa']]) }
   end
 
-  describe 'don that starts a longer name' do
-    let(:don) { 'fig' }
+  context 'with a name that starts with the don' do
+    let(:rows) { [['elk'], ['dd']] }
 
-    it 'does not rank a name that only starts with the don' do
-      expect(order([['figaro'], ['dog.x']])).to eq([['dog.x'], ['figaro']])
-    end
+    it('is not a prefix') { expect(ranked).to eq([['dd'], ['elk']]) }
   end
 
-  describe 'dom with no don' do
+  context 'with a name that has the don after a dot' do
+    let(:rows) { [['zz.el'], ['zz']] }
+
+    it('ranks only the start') { expect(ranked).to eq([['zz'], ['zz.el']]) }
+  end
+
+  context 'with a dot in the don' do
+    let(:don) { 'a.b' }
+    let(:rows) { [['a!b'], ['a.b.']] }
+
+    it('reads the don as text') { expect(ranked).to eq([['a.b.'], ['a!b']]) }
+  end
+
+  context 'with no don' do
     let(:don) { nil }
+    let(:rows) { [['zz.b'], ['zz.a']] }
 
-    it 'sorts the rows by name' do
-      expect(order([['zoo.b'], ['zoo.a']])).to eq([['zoo.a'], ['zoo.b']])
-    end
+    it('sorts the rows by name') { expect(ranked).to eq([['zz.a'], ['zz.b']]) }
   end
 
-  describe 'case' do
-    it 'puts capitals before small letters' do
-      expect(order([['zoo.a'], ['zoo.B']])).to eq([['zoo.B'], ['zoo.a']])
-    end
+  context 'with capitals' do
+    let(:rows) { [['zz'], ['zZ']] }
+
+    it('puts capitals first') { expect(ranked).to eq([['zZ'], ['zz']]) }
   end
 
-  describe 'fork' do
-    it 'puts a fork right after its parent and before its children' do
-      rows = [['x.z'], ['x ⑂ y'], ['x']]
-      expect(order(rows)).to eq([['x'], ['x ⑂ y'], ['x.z']])
-    end
+  context 'with a fork' do
+    let(:rows) { [['x.z'], ['x ⑂ y'], ['x']] }
+    let(:want) { [['x'], ['x ⑂ y'], ['x.z']] }
+
+    it('sorts a fork after its parent') { expect(ranked).to eq(want) }
   end
 
-  describe 'nameless' do
-    it 'puts a nameless row after the named rows, by created_at' do
-      rows = [[nil, later], ['zoo.a', created], [nil, earlier]]
-      expect(order(rows))
-        .to eq([['zoo.a', created], [nil, earlier], [nil, later]])
-    end
+  context 'with nameless rows' do
+    let(:rows) { [[nil, later], ['zz', created], [nil, earlier]] }
+    let(:want) { [['zz', created], [nil, earlier], [nil, later]] }
+
+    it('puts them last by created_at') { expect(ranked).to eq(want) }
   end
+
+  it('nameless has no created_at') { expect(sut.of(nil, don)).to eq([2, nil]) }
 end

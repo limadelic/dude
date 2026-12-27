@@ -1,75 +1,98 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/status_line/brain/tokens/base'
-require_relative '../../../../lib/dude/status_line/brain/tokens/percentage'
-require 'tmpdir'
 
 describe Dude::StatusLine::Brain::Tokens::Base do
-  let(:path) { File.join(Dir.mktmpdir('log'), 'session.jsonl') }
-  let(:session) { { 'transcript_path' => path } }
-  let(:percentage) { Dude::StatusLine::Brain::Tokens::Percentage.new(context, '200000') }
-  let(:context) do
-    { 'context_window' => { 'total_input_tokens' => 124_000 } }
-  end
-  let(:state) { {} }
-  let(:sut) { described_class.new(session.merge(context), percentage, state) }
+  include RR::DSL
 
-  before do
-    line = { message: { usage: { input_tokens: 50_100 } } }
-    File.write(path, "#{JSON.generate(line)}\n")
-  end
+  let(:path) { '/fixture/session.jsonl' }
+  let(:session) { { 'transcript_path' => path } }
+  let(:log) { Object.new }
+  let(:percentage) { Object.new }
+  let(:state) { {} }
+  let(:sut) { described_class.new(session, percentage, state) }
+
+  before { mock(Dude::StatusLine::Brain::Tokens::Log).new(path) { log } }
+
+  def ticked = sut.tap(&:tick).state
 
   describe '#tick' do
-    it 'takes the base from the first request of the log' do
-      expect(sut.tick).to eq(30)
+    context 'with the base tokens in the log' do
+      before do
+        mock(log).advance({}) { { 'tokens' => 50_100, 'mark' => nil } }
+        mock(percentage).of(50_100) { 30 }
+      end
+
+      it('shows the share of the base') { expect(sut.tick).to eq(30) }
+
+      it('keeps the base tokens') { expect(ticked['tokens']).to eq(50_100) }
+
+      it('sets no floor with a base') { expect(ticked['floor']).to be_nil }
     end
 
-    it 'keeps the tokens of the base in the state' do
-      sut.tick
-      expect(sut.state['tokens']).to eq(50_100)
+    context 'with no tokens in the log' do
+      before do
+        mock(log).advance({}) { { 'mark' => nil } }
+        mock(percentage).value { 30 }
+      end
+
+      it('shows the value with no tokens') { expect(sut.tick).to eq(30) }
+    end
+
+    context 'with a lower floor in the state' do
+      let(:state) { { 'mark' => 1, 'floor' => 20 } }
+
+      before do
+        mock(log).advance(state) { { 'mark' => 1 } }
+        mock(percentage).value { 30 }
+      end
+
+      it('keeps the lower floor') { expect(sut.tick).to eq(20) }
+    end
+
+    context 'when the mark changes' do
+      let(:state) { { 'mark' => 1, 'floor' => 20 } }
+
+      before do
+        mock(log).advance(state) { { 'mark' => 2 } }
+        mock(percentage).value { 30 }
+      end
+
+      it('starts the floor again at a new mark') { expect(sut.tick).to eq(30) }
+    end
+
+    context 'with a state that is not a hash' do
+      let(:state) { 'junk' }
+
+      before do
+        mock(log).advance({}) { { 'tokens' => 50_100, 'mark' => nil } }
+        mock(percentage).of(50_100) { 30 }
+      end
+
+      it('starts from an empty state') { expect(sut.tick).to eq(30) }
     end
   end
 
   describe '#peek' do
-    context 'with the base in the state' do
-      let(:state) { { 'tokens' => 16_700 } }
+    context 'with tokens in the state' do
+      let(:state) { { 'tokens' => 50_100 } }
 
-      it 'returns the base from the tokens' do
-        expect(sut.peek).to eq(10)
-      end
+      before { mock(percentage).of(50_100) { 30 } }
+
+      it('shows the share of the tokens') { expect(sut.peek).to eq(30) }
     end
 
-    context 'with no base in the state' do
-      it 'returns the current usage' do
-        expect(sut.peek).to eq(74)
-      end
-    end
-  end
+    context 'with a floor and no tokens' do
+      let(:state) { { 'floor' => 20 } }
 
-  describe 'the base before the first request after a compact' do
-    let(:context) { { 'context_window' => { 'total_input_tokens' => 41_750 } } }
-    let(:compact) {
-      "#{JSON.generate(type: 'system', subtype: 'compact_boundary')}\n"
-    }
+      before { dont_allow(percentage).value }
 
-    before { File.write(path, compact) }
-
-    it 'keeps the lowest percentage seen' do
-      first = sut.tick
-      expect([first, later_tick(71_810, sut.state)]).to eq([25, 25])
+      it('shows the floor') { expect(sut.peek).to eq(20) }
     end
 
-    it 'starts again at a new compact' do
-      sut.tick
-      File.write(path, compact, mode: 'a')
-      expect(later_tick(66_800, sut.state)).to eq(40)
-    end
+    context 'with no state' do
+      before { mock(percentage).value { 30 } }
 
-    def later_tick(tokens, state)
-      s = session.merge('context_window' => { 'total_input_tokens' => tokens })
-      described_class.new(
-        s,
-        Dude::StatusLine::Brain::Tokens::Percentage.new(s, '200000'), state
-      ).tick
+      it('shows the value') { expect(sut.peek).to eq(30) }
     end
   end
 end

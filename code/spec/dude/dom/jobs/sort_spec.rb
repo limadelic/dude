@@ -1,50 +1,46 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dom/jobs/sort'
-require_relative '../../../../lib/dude/helpers/cli'
 
 describe Dude::Dom::Jobs::Sort do
   include RR::DSL
 
   let(:sut) { described_class.new(dom) }
   let(:dom) { 'zoo' }
-  let(:home) { '/fixture/home' }
-  let(:label) { "#{home}/dom/zoo🦁" }
-  let(:other_label) { "#{home}/dom/other🐘" }
-  let(:jobs) { "#{home}/.claude/jobs" }
-  let(:doms) { { dom => { 'label' => label } } }
+  let(:label) { '/home/zoo🦁' }
+  let(:parent) { '/home/zoo🦁' }
   let(:registry) { Object.new }
+  let(:labeler) { Object.new }
+  let(:repair) { Object.new }
+  let(:donname) { Object.new }
+  let(:reader) { Object.new }
   let(:files) { {} }
-  let(:earlier) { '2026-10-01T00:00:00.000Z' }
-  let(:created) { '2026-11-01T00:00:00.000Z' }
-  let(:later) { '2026-11-02T00:00:00.000Z' }
+  let(:jobs) { [] }
+  let(:place) { Dude::Dom::Jobs::Place }
+  let(:rank) { Dude::Dom::Jobs::Rank }
+  let(:unknown) { Dude::Dom::Unknown }
 
   before do
-    stub(Dir).home { home }
-    stub(Dir).glob { |pattern| glob(pattern) }
-    mock(Dude::Transcript::DudeRegistry).new { registry }.times(1)
-    stub(registry).load
-    stub(registry).doms { doms }
-    stub(registry).all_doms { doms }
-    stub(registry).roster { {} }
-    stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
-    stub(File).exist? { |path| files.key?(path) }
-    stub(File).read { |path| files.fetch(path) }
-    stub(File).write { |path, content| files[path] = content }
+    stub(File).write { |path, text| files[path] = text }
+    mock(Dude::Transcript::DudeRegistry).new { registry }
+    mock(registry).load
+    mock(Dude::Dom::Jobs::Label).new(dom, registry) { labeler }
+    mock(labeler).call { label }
   end
 
-  def glob(pattern)
-    pattern == "#{jobs}/*/state.json" ? state_files : []
+  def mock_pieces
+    mock(Dude::Dom::Jobs::Repair).new(dom, registry, label) { repair }
+    mock(repair).call
+    mock(Dude::Dom::DonName).new(dom, registry) { donname }
+    mock(donname).call { 'el' }
   end
 
-  def state_files
-    files.keys.select { |path| path.end_with?('/state.json') }
+  def mock_reader
+    mock(Dude::Job::Reader).new { reader }
+    mock(reader).call { jobs }
   end
 
-  def job(id, name:, cwd: label, order: nil, created_at: created)
-    dir = "#{jobs}/#{id}"
-    state = { 'name' => name, 'cwd' => cwd, 'createdAt' => created_at }
-    files["#{dir}/state.json"] = JSON.generate(state)
-    files["#{dir}/order"] = order.to_s if order
+  def order(dir)
+    files["/jobs/#{dir}/order"]
   end
 
   def written
@@ -54,171 +50,83 @@ describe Dude::Dom::Jobs::Sort do
       .map { |path, _| File.basename(File.dirname(path)) }
   end
 
-  describe 'sort' do
-    before do
-      job('zed', name: 'zed', order: 1)
-      job('b', name: 'zoo.b', order: 2)
-      job('a', name: 'zoo.a', order: 3)
-      job('ant', name: 'ant', order: 4)
-      job('nameless', name: nil, created_at: earlier)
+  describe 'sorting' do
+    let(:jobs) do
+      [
+        { dir: '/jobs/a', cwd: label, name: 'zoo.a', createdAt: 'c1' },
+        { dir: '/jobs/b', cwd: label, name: 'zoo.b', createdAt: 'c2' },
+        { dir: '/jobs/x', cwd: '/elsewhere', name: 'x', createdAt: 'c3' }
+      ]
     end
-
-    it 'puts dom-name rows first, each part by name, nameless rows last' do
-      sut.call
-      expect(written).to eq(%w[a b ant zed nameless])
-    end
-
-    it 'skips a job dir with no state.json and sorts the others' do
-      files["#{jobs}/broken/tmp"] = ''
-      sut.call
-      expect(written).to eq(%w[a b ant zed nameless])
-    end
-
-    it 'never touches a job in another dom' do
-      job('other', name: 'other', cwd: other_label, order: 9)
-      sut.call
-      expect(files["#{jobs}/other/order"]).to eq('9')
-    end
-  end
-
-  describe 'case' do
-    before do
-      job('upper', name: 'zoo.B')
-      job('lower', name: 'zoo.a')
-    end
-
-    it 'puts capitals before small letters' do
-      sut.call
-      expect(written).to eq(%w[upper lower])
-    end
-  end
-
-  describe 'label with a space' do
-    let(:label) { "#{home}/dom/zoo  🦁" }
 
     before do
-      job('zed', name: 'zoo.z', order: 1)
-      job('a', name: 'zoo.a', order: 2)
+      mock_pieces
+      mock_reader
+      mock(place).inside?(label, label) { true }.twice
+      mock(place).inside?('/elsewhere', label) { false }
+      mock(rank).of('zoo.a', 'el', created_at: 'c1') { 2 }
+      mock(rank).of('zoo.b', 'el', created_at: 'c2') { 1 }
+      dont_allow(rank).of('x', 'el', created_at: 'c3')
+      sut.call
     end
 
-    it 'numbers the sessions under the label' do
-      sut.call
-      expect(written).to eq(%w[a zed])
+    it('numbers the jobs by rank') { expect(written).to eq(%w[b a]) }
+
+    it('skips a job outside the label') { expect(written).not_to include('x') }
+
+    context 'with spaces in the label' do
+      let(:label) { '/home/zoo  🦁' }
+
+      it('numbers under a label with spaces') { expect(written).to eq(%w[b a]) }
     end
   end
 
   describe 'forked dom' do
     let(:dom) { 'zoo ⑂ feat' }
-    let(:label) { "#{home}/dom/zoo  🔴" }
-    let(:fork_label) { "#{home}/dom/zoo ⑂ feat" }
-    let(:doms) do
-      { dom => { 'label' => fork_label }, 'zoo' => { 'label' => label } }
+    let(:label) { '/home/zoo ⑂ feat' }
+    let(:files) { { '/jobs/parent/order' => '5' } }
+    let(:jobs) do
+      [
+        { dir: '/jobs/fork', cwd: label, name: 'zoo.x', createdAt: 'c1' },
+        { dir: '/jobs/parent', cwd: parent, name: 'zoo.a', createdAt: 'c2' }
+      ]
     end
 
     before do
-      job('fork', name: 'zoo.x', cwd: fork_label)
-      job('parent', name: 'zoo.a', cwd: label, order: 5)
-    end
-
-    it 'numbers the fork sessions' do
+      mock_pieces
+      mock_reader
+      mock(place).inside?(label, label) { true }
+      mock(place).inside?(parent, label) { false }
+      mock(rank).of('zoo.x', 'el', created_at: 'c1') { 1 }
       sut.call
-      expect(files["#{jobs}/fork/order"]).to eq('1')
     end
 
-    it 'leaves the parent as it is' do
-      sut.call
-      expect(files["#{jobs}/parent/order"]).to eq('5')
-    end
+    it('numbers the fork sessions') { expect(order('fork')).to eq('1') }
 
-    describe 'parent dom' do
-      let(:dom) { 'zoo' }
-
-      it 'does not number the sessions of the fork' do
-        sut.call
-        expect(files["#{jobs}/fork/order"]).to be_nil
-      end
-    end
+    it('leaves the parent as it is') { expect(order('parent')).to eq('5') }
   end
 
-  describe 'row in a subfolder' do
-    let(:doms) { { dom => { 'label' => label, 'path' => label } } }
-    let(:owner) { Object.new }
-    let(:file) { Object.new }
-    let(:mover) { Object.new }
-    let(:placed) { [] }
+  describe 'parent dom' do
+    let(:fork_label) { '/home/zoo ⑂ feat' }
+    let(:jobs) do
+      [{ dir: '/jobs/fork', cwd: fork_label, name: 'zoo.x', createdAt: 'c1' }]
+    end
 
     before do
-      stub(registry).parentage { owner }
-      stub(owner).dom { dom }
-      stub(Dude::Dudes::Birth::TranscriptFile).new { file }
-      stub(file).exist? { true }
-      stub(Dude::Dom::Jobs::Move).new do |_, _, **opts|
-        placed << opts[:place] && mover
-      end
-      stub(mover).call
-      job('sub', name: 'zoo.s', cwd: "#{label}/sub")
+      mock_pieces
+      mock_reader
+      mock(place).inside?(fork_label, label) { false }
+      sut.call
     end
 
-    it 'keeps the row in its subfolder' do
-      sut.call
-      expect(placed).to eq(["#{label}/sub"])
-    end
+    it('skips the fork') { expect(order('fork')).to be_nil }
   end
 
-  describe 'don' do
-    let(:store) { Object.new }
+  describe 'dom with no label' do
+    let(:label) { raise unknown, 'dom error: no label for zoo' }
 
-    before do
-      stub(Dude::Dom::Store).new { store }
-      stub(store).load { [{ 'name' => dom, 'path' => label }] }
-      stub(store).path_of { |entry| entry['path'] }
-      files["#{label}/CLAUDE.md"] = "# zoo\n\n| @el | don |\n"
-      job('zed', name: 'zoo.z')
-      job('elk', name: 'el.k')
-    end
+    before { dont_allow(File).write }
 
-    it 'puts the rows of the don name first' do
-      sut.call
-      expect(written).to eq(%w[elk zed])
-    end
-  end
-
-  describe 'don marked in the roster' do
-    let(:doms) { { 'zoo' => { 'don' => 'el', 'label' => label } } }
-
-    before do
-      job('zed', name: 'zoo.z')
-      job('elk', name: 'el.k')
-    end
-
-    it 'ranks the rows of the marked don first' do
-      sut.call
-      expect(written).to eq(%w[elk zed])
-    end
-  end
-
-  describe 'no CLAUDE.md' do
-    before do
-      job('zed', name: 'zoo.z')
-      job('elk', name: 'el.k')
-    end
-
-    it 'ranks by the dom name' do
-      sut.call
-      expect(written).to eq(%w[zed elk])
-    end
-  end
-
-  describe 'dom without a row' do
-    let(:doms) { {} }
-
-    it 'raises a dom error and writes nothing' do
-      job('zoo', name: 'zoo')
-      expect { sut.call }.to raise_error(
-        Dude::Dom::Unknown,
-        'dom error: no label for zoo'
-      )
-      expect(written).to be_empty
-    end
+    it('raises a dom error') { expect { sut.call }.to raise_error(unknown) }
   end
 end
