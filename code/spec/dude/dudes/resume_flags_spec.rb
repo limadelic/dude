@@ -58,8 +58,8 @@ describe Dude::Dudes::ResumeFlags do
     it('gives no settings') { expect(settings_run).to eq([]) }
   end
 
-  context 'when the dude has no home' do
-    let(:known) { {} }
+  context 'when the dude is a fork with no home' do
+    let(:known) { { 'robin' => { 'parent' => 'code', 'fork' => 'pomo' } } }
 
     before { dont_allow(Dude::Dudes::Birth::Start).settings }
 
