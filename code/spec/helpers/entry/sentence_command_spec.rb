@@ -75,6 +75,13 @@ describe Dude::Helpers::Entry::SentenceCommand do
     nil
   end
 
+  def exit_error
+    sut.call
+    nil
+  rescue SystemExit => e
+    e
+  end
+
   describe 'list only' do
     let(:words) { %w[doms] }
     let(:list) { Object.new }
@@ -164,7 +171,21 @@ describe Dude::Helpers::Entry::SentenceCommand do
         end
 
         it('aborts') { expect { sut.call }.to raise_error(SystemExit, text) }
+        it('exits 1') { expect(exit_error.status).to eq 1 }
       end
+    end
+
+    context 'when a command with a stray word comes after a set' do
+      let(:words) { %w[loops on foo] }
+      let(:text) { 'dude [NAME] on  # Bring a dude back with his session' }
+
+      before do
+        dont_allow(Dude::Dudes::Talk::Message).new
+        guard
+      end
+
+      it('aborts') { expect { sut.call }.to raise_error(SystemExit, text) }
+      it('exits 1') { expect(exit_error.status).to eq 1 }
     end
 
     context 'when the sort of a dom is unknown' do
@@ -179,6 +200,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
       end
 
       it('aborts') { expect { sut.call }.to raise_error(SystemExit, error) }
+      it('exits 1') { expect(exit_error.status).to eq 1 }
     end
 
     [
@@ -198,7 +220,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
           guard
         end
 
-        it { expect { sut.call }.to raise_error(having_attributes(status: 1)) }
+        it('exits 1') { expect(exit_error.status).to eq 1 }
       end
     end
 
@@ -247,6 +269,21 @@ describe Dude::Helpers::Entry::SentenceCommand do
       end
 
       it('runs the command') { sut.call }
+    end
+
+    context 'when local comes alone' do
+      let(:words) { %w[local] }
+      let(:command) { Object.new }
+      let(:message) { Dude::Helpers::Acts::MessageCommand }
+
+      before do
+        guard(message)
+        mock(message).new(words, registry) { command }
+        mock(command).call
+        dont_allow(Dude::Helpers::Notes::LocalNamed).new
+      end
+
+      it('runs the message command') { sut.call }
     end
   end
 end
