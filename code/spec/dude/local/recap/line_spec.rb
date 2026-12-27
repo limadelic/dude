@@ -7,56 +7,87 @@ describe Dude::Local::Recap::Line do
   let(:block) { Object.new }
   let(:base) { Object.new }
   let(:compact) { Object.new }
-  let(:forgotten) { [] }
   let(:header) { 'Your local: /dew/CLAUDE.local.md.' }
   let(:summary) { 'The local at /dew/CLAUDE.local.md holds all state.' }
-  let(:line) do
-    described_class.new(input, block, base: base, compact: compact).call
-  end
+  let(:roles) { { base: base, compact: compact } }
+  let(:line) { described_class.new(input, block, **roles).call }
 
-  before do
-    stub(block).header { header }
-    stub(base).forget { forgotten << :base }
-  end
+  context 'when the event is not PreCompact' do
+    before do
+      stub(block).header { header }
+      dont_allow(compact).call
+    end
 
-  %w[startup clear compact].each do |source|
-    context "when the source is #{source}" do
-      let(:input) { { 'source' => source } }
+    %w[startup clear compact].each do |source|
+      context "when the source is #{source}" do
+        let(:input) { { 'source' => source } }
 
-      it('prints only the header') { expect(line).to eq(header) }
+        before { mock(base).forget }
 
-      it 'forgets the base of the session' do
-        expect { line }.to change { forgotten }.to([:base])
+        it('only forgets the base') { expect(line).to eq(header) }
       end
     end
-  end
 
-  context 'when the source is resume' do
-    let(:input) { { 'source' => 'resume' } }
+    context 'when the source is resume' do
+      let(:input) { { 'source' => 'resume' } }
 
-    it('prints only the header') { expect(line).to eq(header) }
-    it('keeps the base') { expect { line }.not_to(change { forgotten }) }
-  end
+      before { dont_allow(base).forget }
 
-  context 'when the event is a prompt' do
-    let(:input) { { 'hook_event_name' => 'UserPromptSubmit' } }
+      it('only prints the header') { expect(line).to eq(header) }
+    end
 
-    it('prints only the header') { expect(line).to eq(header) }
-    it('keeps the base') { expect { line }.not_to(change { forgotten }) }
-  end
+    context 'when the event is a prompt' do
+      let(:input) { { 'hook_event_name' => 'UserPromptSubmit' } }
 
-  context 'when there is no header' do
-    let(:input) { {} }
-    let(:header) { nil }
+      before { dont_allow(base).forget }
 
-    it('prints nothing') { expect(line).to be_nil }
+      it('leaves the local unchanged') { expect(line).to eq(header) }
+    end
+
+    context 'when there is no header' do
+      let(:input) { {} }
+      let(:header) { nil }
+
+      it('prints nothing') { expect(line).to be_nil }
+    end
   end
 
   context 'when the event is PreCompact' do
     let(:input) { { 'hook_event_name' => 'PreCompact' } }
 
-    before { stub(compact).call { summary } }
+    before { mock(compact).call { summary } }
 
     it('prints only the summary') { expect(line).to eq(summary) }
+  end
+
+  context 'when no role is given' do
+    let(:roles) { {} }
+    let(:ids) { { 'session_id' => 'sid', 'transcript_path' => 'x.jsonl' } }
+
+    before do
+      stub(Dude::Local::Recap::Base).new('sid') { base }
+      stub(Dude::Local::Recap::Compact).new('x.jsonl', block) { compact }
+    end
+
+    %w[startup clear].each do |source|
+      context "when the source is #{source}" do
+        let(:input) { ids.merge('source' => source) }
+
+        before do
+          stub(block).header { header }
+          mock(base).forget
+        end
+
+        it('forgets its own session') { expect(line).to eq(header) }
+      end
+    end
+
+    context 'when the event is PreCompact' do
+      let(:input) { ids.merge('hook_event_name' => 'PreCompact') }
+
+      before { mock(compact).call { summary } }
+
+      it('compacts its own transcript') { expect(line).to eq(summary) }
+    end
   end
 end

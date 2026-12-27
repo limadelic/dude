@@ -6,7 +6,7 @@ describe Dude::Local::Recap::Base do
 
   let(:file) { Object.new }
   let(:session) { 'sid' }
-  let(:saved) { [] }
+  let(:base) { described_class.new(session, file) }
   let(:status) do
     { 'base' => { 'sid' => 10, 'other' => 20 }, 'color' => 'green' }
   end
@@ -15,29 +15,40 @@ describe Dude::Local::Recap::Base do
   before do
     stub(file).home { '/fig' }
     stub(file).load('/fig') { status }
-    stub(file).save { |*call| saved << call }
-    described_class.new(session, file).forget
   end
 
-  it 'removes only the base of the session' do
-    expect(saved).to eq([['/fig', kept]])
+  context 'when the session has a base' do
+    before { mock(file).save('/fig', kept) }
+
+    it('removes only that base') { base.forget }
+
+    context 'when no file is given' do
+      let(:file) { Dude::StatusLine::StatusFile }
+      let(:base) { described_class.new(session) }
+
+      it('removes it in the status file') { base.forget }
+    end
   end
 
-  context 'when the session has no base' do
-    let(:session) { 'new' }
+  context 'when there is nothing to forget' do
+    before { dont_allow(file).save }
 
-    it('writes no status') { expect(saved).to be_empty }
-  end
+    context 'when the session has no base' do
+      let(:session) { 'new' }
 
-  context 'when the base is the old number form' do
-    let(:status) { { 'base' => 10 } }
+      it('writes no status') { base.forget }
+    end
 
-    it('writes no status') { expect(saved).to be_empty }
-  end
+    context 'when the base is the old number form' do
+      let(:status) { { 'base' => 10 } }
 
-  context 'when the status file is missing' do
-    let(:status) { {} }
+      it('writes no status') { base.forget }
+    end
 
-    it('writes no status') { expect(saved).to be_empty }
+    context 'when the status file is missing' do
+      let(:status) { {} }
+
+      it('writes no status') { base.forget }
+    end
   end
 end

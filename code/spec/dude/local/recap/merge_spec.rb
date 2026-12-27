@@ -16,17 +16,18 @@ describe Dude::Local::Recap::Merge do
   let(:list) { [same, first, second] }
   let(:first_row) { "- sale at nune\n" }
   let(:second_row) { "- tide at noon\n" }
-  let(:written) { [] }
 
   before do
     stub(Dude::Local::Recap::Marker).new(cache) { marker }
-    stub(marker).time { Time.parse(merged) }
-    stub(marker).write { |time| written << time }
     stub(Dude::Local::Recap::Words).new(transcript) { words }
-    stub(words).call { list }
   end
 
   describe '#rows' do
+    before do
+      stub(marker).time { Time.parse(merged) }
+      stub(words).call { list }
+    end
+
     it 'gives every word after the merged time, oldest first, as a list item' do
       expect(sut.rows).to eq([first_row, second_row])
     end
@@ -72,19 +73,24 @@ describe Dude::Local::Recap::Merge do
   end
 
   describe '#mark' do
+    before do
+      stub(marker).time { Time.parse(merged) }
+      stub(words).call { list }
+    end
+
     it 'writes the time of the newest word' do
+      mock(marker).write(Time.parse(second[:time]))
       sut.rows
       sut.mark
-      expect(written).to eq([Time.parse(second[:time])])
     end
 
     context 'when no word is new' do
       let(:list) { [same] }
 
       it 'writes nothing' do
+        dont_allow(marker).write
         sut.rows
         sut.mark
-        expect(written).to be_empty
       end
     end
   end
@@ -94,31 +100,47 @@ describe Dude::Local::Recap::Merge do
     let(:locks) { Object.new }
     let(:lock) { Object.new }
     let(:local) { '/zorb/CLAUDE.local.md' }
-    let(:ran) { sut.locked(local) { :ran } }
+    let(:saved) { sut.locked(local) { sut.rows } }
 
-    before do
-      stub(locks).key(local) { '/locks/zorb.lock' }
-      stub(locks).new('/locks/zorb.lock') { lock }
-      stub(lock).call { |&block| [:held, block.call] }
-      dont_allow(marker).time
-      dont_allow(words).call
-    end
+    context 'when there is a transcript' do
+      before do
+        stub(locks).key(local) { '/locks/zorb.lock' }
+        stub(locks).new('/locks/zorb.lock') { lock }
+        mock(lock).call { |&block| block.call }.ordered
+        mock(marker).time { Time.parse(merged) }.ordered
+        mock(words).call { list }.ordered
+      end
 
-    it 'holds the lock of the local and reads no word before it' do
-      expect(ran).to eq(%i[held ran])
-    end
+      it 'reads the words only in the lock of the local' do
+        expect(saved).to eq([first_row, second_row])
+      end
 
-    context 'when another session has the same local' do
-      let(:transcript) { '/zorb/other.jsonl' }
+      context 'when another session has the same local' do
+        let(:transcript) { '/zorb/other.jsonl' }
+        let(:cache) { '/zorb/other.clean.json' }
 
-      it('holds the same lock') { expect(ran).to eq(%i[held ran]) }
+        it 'holds the same lock' do
+          expect(saved).to eq([first_row, second_row])
+        end
+      end
+
+      context 'when no lock is given' do
+        let(:sut) { described_class.new(transcript) }
+        let(:locks) { Dude::Local::Recap::Lock }
+
+        it 'holds the real one' do
+          expect(saved).to eq([first_row, second_row])
+        end
+      end
     end
 
     context 'when there is no transcript' do
       let(:transcript) { nil }
 
+      before { dont_allow(locks).new }
+
       it 'runs the block with no lock' do
-        expect(sut.locked('/zorb/CLAUDE.local.md') { :ran }).to eq(:ran)
+        expect(sut.locked(local) { :ran }).to eq(:ran)
       end
     end
   end

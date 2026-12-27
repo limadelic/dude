@@ -72,5 +72,12 @@ describe Dude::Local::Block do
     it 'gives only the path' do
       expect(block.header).to eq("Your local: #{path}.")
     end
+
+    context 'when the local is of an idol' do
+      let(:path) { '/dew/.claude/silos/pimp/CLAUDE.local.md' }
+      let(:header) { 'Your local: /dew/.claude/silos/pimp/CLAUDE.local.md.' }
+
+      it('gives the path of the idol') { expect(block.header).to eq(header) }
+    end
   end
 end
