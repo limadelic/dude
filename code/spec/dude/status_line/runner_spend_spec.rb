@@ -80,12 +80,9 @@ describe 'Runner spend_section integration' do
   describe 'Enterprise account with empty token' do
     let(:session_input) { '{}' }
 
-    let(:cache) { Object.new }
-
     before do
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
-      stub(Dude::StatusLine::Spend::SpendCache).new { cache }
-      stub(cache).fetch { { spend: 100.5, limit: nil } }
+      mock(Dude::StatusLine::Spend::AnthropicSpendClient).new(anything).times(0)
     end
 
     it 'shows context and models only, gracefully skips spend bars' do
