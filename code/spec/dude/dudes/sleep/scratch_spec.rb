@@ -67,7 +67,7 @@ describe Dude::Dudes::Sleep::Scratch do
         dont_allow(files).rename
       end
 
-      it('moves nothing') { expect(result).to be_nil }
+      it('moves nothing from an empty tmp') { expect(result).to be_nil }
     end
 
     context 'when there is no tmp folder' do
@@ -78,7 +78,7 @@ describe Dude::Dudes::Sleep::Scratch do
         dont_allow(files).rename
       end
 
-      it('moves nothing') { expect(result).to be_nil }
+      it('moves nothing with no tmp') { expect(result).to be_nil }
     end
   end
 
@@ -160,20 +160,19 @@ describe Dude::Dudes::Sleep::Scratch do
     end
 
     context 'when an entry is a locked folder and the move lands' do
-      let(:answers) { [false, true] }
-
       before do
         both_exist
         stub(dirs).children(parked) { %w[vault] }
         stub(files).join(parked, 'vault') { vault }
         stub(files).join(target, 'vault') { vault_to }
-        stub(files).exist?(vault_to) { answers.shift }
+        mock(files).exist?(vault_to) { false }.ordered
         entry(vault, directory: true)
         stub(files).writable?(vault) { false }
         stub(files).stat(vault) { stat }
         stub(stat).mode { 0o40555 }
         mock(files).chmod(0o700, vault).ordered
         mock(files).rename(vault, vault_to).ordered
+        mock(files).exist?(vault_to) { true }.ordered
         mock(files).chmod(0o555, vault_to).ordered
         stub(dirs).empty?(parked) { false }
       end
