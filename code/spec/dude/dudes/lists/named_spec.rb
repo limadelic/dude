@@ -30,7 +30,7 @@ describe Dude::Dudes::Lists::Named do
 
     before { stub(parentage).fork?('oak ⑂ live') { true } }
 
-    it('refuses it') { expect { refusal }.to refuses('oak ⑂ live') }
+    it('refuses a live fork') { expect { refusal }.to refuses('oak ⑂ live') }
   end
 
   context 'with a removed fork named in full' do
@@ -38,7 +38,7 @@ describe Dude::Dudes::Lists::Named do
 
     before { stub(parentage).fork?('oak ⑂ gone') { true } }
 
-    it('refuses it') { expect { refusal }.to refuses('oak ⑂ gone') }
+    it('refuses a gone fork') { expect { refusal }.to refuses('oak ⑂ gone') }
   end
 
   context 'with two forks named in full' do
@@ -62,7 +62,7 @@ describe Dude::Dudes::Lists::Named do
       stub(parentage).fork_named?('oak ⑂ gone', 'gone') { true }
     end
 
-    it('refuses it') { expect { refusal }.to refuses('oak ⑂ gone') }
+    it('refuses by suffix') { expect { refusal }.to refuses('oak ⑂ gone') }
   end
 
   context 'with a plain dude' do
@@ -70,7 +70,7 @@ describe Dude::Dudes::Lists::Named do
 
     before { stub(parentage).fork?('oak') { false } }
 
-    it('does not refuse it') { expect(refusal).to eq nil }
+    it('does not refuse a plain dude') { expect(refusal).to eq nil }
   end
 
   context 'with a dom set' do
@@ -84,7 +84,7 @@ describe Dude::Dudes::Lists::Named do
       stub(parentage).fork?('oak ⑂ gone') { true }
     end
 
-    it('does not refuse it') { expect(refusal).to eq nil }
+    it('does not refuse a dom filter') { expect(refusal).to eq nil }
   end
 
   context 'with a type set' do
@@ -98,7 +98,7 @@ describe Dude::Dudes::Lists::Named do
       stub(parentage).fork?('oak ⑂ live') { true }
     end
 
-    it('does not refuse it') { expect(refusal).to eq nil }
+    it('does not refuse a type filter') { expect(refusal).to eq nil }
   end
 
   context 'with a glob set' do
@@ -110,6 +110,6 @@ describe Dude::Dudes::Lists::Named do
       stub(parentage).fork?('oak ⑂ live') { true }
     end
 
-    it('does not refuse it') { expect(refusal).to eq nil }
+    it('does not refuse a glob filter') { expect(refusal).to eq nil }
   end
 end

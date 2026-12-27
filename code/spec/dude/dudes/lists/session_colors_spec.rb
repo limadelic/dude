@@ -65,32 +65,32 @@ describe Dude::Dudes::Lists::SessionColors do
   context 'with an unknown color' do
     let(:color) { 'mauve' }
 
-    it('paints the name plain') { expect(shown).to eq(plain) }
+    it('paints an unknown color plain') { expect(shown).to eq(plain) }
   end
 
   context 'with no color' do
     let(:color) { nil }
 
-    it('paints the name plain') { expect(shown).to eq(plain) }
+    it('paints no color plain') { expect(shown).to eq(plain) }
   end
 
   context 'with a session that matches no job' do
     let(:session) { 'sid-9' }
 
-    it('paints the name plain') { expect(shown).to eq(plain) }
+    it('paints an unmatched session plain') { expect(shown).to eq(plain) }
   end
 
   context 'with a session matched by sessionId' do
     let(:wanted) { painted("30;#{colors['red']}") }
 
-    it('paints the name black on the job color') { expect(shown).to eq(wanted) }
+    it('paints a session id on the job color') { expect(shown).to eq(wanted) }
   end
 
   context 'with a session matched by resumeSessionId' do
     let(:session) { 'sid-0' }
     let(:wanted) { painted("30;#{colors['red']}") }
 
-    it('paints the name black on the job color') { expect(shown).to eq(wanted) }
+    it('paints a resume id on the job color') { expect(shown).to eq(wanted) }
   end
 
   describe '#colored?' do
@@ -191,20 +191,20 @@ describe Dude::Dudes::Lists::SessionColors do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
       let(:live) { { 'sessionId' => 'sid-1', 'state' => 'done' } }
 
-      it('prints the name plain') { expect(line).to eq(plain) }
+      it('paints a done dude plain') { expect(line).to eq(plain) }
     end
 
     context 'when the dude is stopped with a color and no pid' do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
       let(:live) { { 'sessionId' => 'sid-1', 'state' => 'stopped' } }
 
-      it('prints the name plain') { expect(line).to eq(plain) }
+      it('paints a stopped dude plain') { expect(line).to eq(plain) }
     end
 
     context 'when the dude is off' do
       let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
 
-      it('prints the name plain') { expect(line).to eq(plain) }
+      it('paints an off dude plain') { expect(line).to eq(plain) }
     end
 
     context 'when the dude is off with a color' do

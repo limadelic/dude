@@ -49,12 +49,6 @@ describe Dude::Dudes::Lists::Colored do
       it('lists the live dude') { expect(names).to eq(['plum.finch']) }
     end
 
-    context 'when a live row is asked by its session id' do
-      let(:live_colored) { true }
-
-      it('asks by session id') { expect(names).to eq(['plum.finch']) }
-    end
-
     context 'when another row stands first' do
       let(:fig) { { 'name' => 'fig.finch', 'sessionId' => 'sid-3' } }
       let(:rows) { [{ 'name' => 'plum.finch', 'sessionId' => 'sid-2' }, fig] }
@@ -87,13 +81,18 @@ describe Dude::Dudes::Lists::Colored do
       mock(Dude::Loops::Agents).new { agents }
       mock(Dude::Job::Reader).new { jobs }
       stub(agents).rows('--all') { rows }
-      stub(jobs).call { [job] }
     end
 
-    it('takes rows from Loops::Agents') { expect(names).to eq(['plum.finch']) }
+    context 'when the job is red' do
+      before { stub(jobs).call { [job] } }
+
+      it('takes rows from Agents') { expect(names).to eq(['plum.finch']) }
+    end
 
     context 'when the job color is the default' do
       let(:color) { 'default' }
+
+      before { mock(jobs).call { [job] } }
 
       it('takes jobs from Job::Reader') { expect(names).to eq([]) }
     end
