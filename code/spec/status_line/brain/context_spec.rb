@@ -74,6 +74,14 @@ describe Dude::StatusLine::Brain::Context do
         it(name) { expect(output_at(pct)).to eq(want) }
       end
 
+      it('is green just under the lower bound') do
+        expect(output_at(32)).to eq("\e[32m🧠 ▓▓▓░░░░░░\e[0m")
+      end
+
+      it('is red just over the upper bound') do
+        expect(output_at(67)).to eq("\e[31m🧠 ▓▓▓▓▓▓░░░\e[0m")
+      end
+
       include_examples 'color threshold', 25, 50, 80
     end
   end
@@ -116,6 +124,13 @@ describe Dude::StatusLine::Brain::Context do
       it 'draws the base, then the total, then the rest' do
         expect(bar).to eq('█▓▓▓▓░░░░')
       end
+    end
+
+    context 'when the base already fills all nine cells' do
+      let(:percentage) { 96 }
+      let(:base) { 95 }
+
+      it('keeps the last cell shaded') { expect(bar).to eq('████████▓') }
     end
 
     context 'without a base' do
