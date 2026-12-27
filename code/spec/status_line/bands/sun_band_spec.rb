@@ -19,12 +19,14 @@ describe Dude::StatusLine::Bands::SunBand do
     }
   end
   let(:costs) { { 'walter-id' => 30, 'donny-id' => 10, 'maude-id' => 5 } }
+  let(:stale) { false }
+  let(:session_ids) { costs.keys }
 
   before do
-    stub(staleness).stale? { false }
+    stub(staleness).stale? { stale }
     stub(registry).roster { roster }
     stub(registry).dude_id { |name| roster.dig(name, 'id') }
-    stub(cache).session_ids { costs.keys }
+    stub(cache).session_ids { session_ids }
     stub(cache).cost('5h', anything) { |_, id| costs[id] }
   end
 
@@ -61,6 +63,24 @@ describe Dude::StatusLine::Bands::SunBand do
 
   context 'when the roster is empty' do
     let(:roster) { {} }
+
+    it('has no color') { expect(sut.call).to be_nil }
+  end
+
+  context 'when the roster is missing' do
+    let(:roster) { nil }
+
+    it('has no color') { expect(sut.call).to be_nil }
+  end
+
+  context 'when the cache is corrupt' do
+    let(:session_ids) { raise JSON::ParserError, 'bad cache' }
+
+    it('has no color') { expect(sut.call).to be_nil }
+  end
+
+  context 'when the cache is stale' do
+    let(:stale) { true }
 
     it('has no color') { expect(sut.call).to be_nil }
   end

@@ -61,6 +61,13 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       let(:locked) { {} }
 
       it('shows nothing') { expect(sut.daily_bar).to be_nil }
+
+      context 'when 20 is spent in a month of 70' do
+        let(:month) { 70.0 }
+        let(:today) { 20.0 }
+
+        it('shows nothing') { expect(sut.daily_bar).to be_nil }
+      end
     end
 
     context 'when the month rises between two reads' do
