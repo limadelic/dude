@@ -27,4 +27,8 @@ describe Dude::StatusLine::Brain::Context do
   it 'shows the base in solid cells and the rest in shaded cells' do
     expect(bar(74, 30)).to eq('███▓▓▓▓░░')
   end
+
+  it 'shows 9% as one solid cell' do
+    expect(bar(9, 9)).to eq('█░░░░░░░░')
+  end
 end
