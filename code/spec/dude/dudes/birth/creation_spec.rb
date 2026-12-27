@@ -184,16 +184,17 @@ describe Dude::Dudes::Birth::Creation do
     end
 
     context 'when the hush itself is stopped' do
+      let(:hush) { Dude::Dudes::Hush }
+      let(:stopped) { raise_error(Interrupt).and(made) }
+
       before do
-        mock(Dude::Dudes::Hush).run { |&block| block.call; raise Interrupt }
-        dont_allow(Dude::Dudes::Hush).quiet
+        mock(hush).run { |&block| block.call; hush.fire('INT') }
+        mock(hush).quiet
         fetches
         reserves
         launches
         places
       end
-
-      let(:stopped) { raise_error(Interrupt).and(made) }
 
       it('lets the stop out') { expect { sut.call }.to stopped }
     end
@@ -336,6 +337,14 @@ describe Dude::Dudes::Birth::Creation do
       end
 
       it('makes it with no dom') { expect { sut.call }.to made }
+
+      context 'when there is a color' do
+        let(:color) { 'orange' }
+
+        before { mock(kit).paint(id, 'orange') { true }.ordered }
+
+        it('paints the solo orange') { expect { sut.call }.to made }
+      end
     end
   end
 
