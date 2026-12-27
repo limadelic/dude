@@ -69,6 +69,7 @@ describe Dude::StatusLine::SectionBuilder do
       described_class.new(session, 10, 60, {}, **deps).build(['context'])
     end
     let(:context_bar) { ["\e[32m🧠 █░░░░░░░░\e[0m"] }
+    let(:full_bar) { ["\e[38;5;226m🧠 ████░░░░░\e[0m"] }
     let(:tomato) { Object.new.tap { |p| stub(p).to_s { '🍅' } } }
     let(:pomo_out) { builder.build(['pomo']) }
 
@@ -80,7 +81,7 @@ describe Dude::StatusLine::SectionBuilder do
       stub(Dude::Pomo::Pomo).new.with_no_args { tomato }
     end
 
-    it('computes only the asked piece') { expect(piece.size).to eq(1) }
+    it('computes only the asked piece') { expect(piece).to eq(full_bar) }
 
     it('shows the pomo piece') { expect(pomo_out).to eq(['🍅']) }
 
@@ -263,8 +264,11 @@ describe Dude::StatusLine::SectionBuilder do
 
       context 'with no rate limits' do
         let(:session) { { 'context_window' => { 'used_percentage' => 41 } } }
+        let(:empty_pair) do
+          ["\e[32m🌞 ░░░░░░░░░\e[0m", nil, "\e[32m🌛 ░░░░░░░░░\e[0m"]
+        end
 
-        it('asks no dude list') { expect(pieces[1]).to be_nil }
+        it('asks no dude list') { expect(pieces).to eq(empty_pair) }
       end
     end
 
