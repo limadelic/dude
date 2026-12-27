@@ -146,16 +146,7 @@ describe Dude::Transcript::Tally::Cache do
         sut.set_window_start(window, 2500)
       end
 
-      it('forgets file state') { expect(stored).to be_nil }
-    end
-
-    context 'when a new window starts with file state' do
-      before do
-        sut.set_file_state(file_path, file_mtime, file_offset)
-        sut.set_window_start(week, start)
-      end
-
-      it('forgets file state') { expect(stored).to be_nil }
+      it('keeps file offset') { expect(stored).to eq(file_state) }
     end
 
     context 'when start unchanged' do

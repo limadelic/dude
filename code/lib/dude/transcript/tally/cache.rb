@@ -73,7 +73,6 @@ module Dude
 
         def reset_window(window_name, start_epoch)
           @windows[window_name] = new_window(start_epoch)
-          @files = {}
         end
 
         def windows_dump
