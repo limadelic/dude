@@ -15,7 +15,14 @@ describe Dude::Local::Locals do
     ["## Locals\n", "\n", "- dew: #{dir}/CLAUDE.local.dew.md\n", "\n"]
   end
   let(:section) { "## Locals\n\n- dew: #{dir}/CLAUDE.local.dew.md\n\n" }
-  let(:dudes) { { 'otter' => { 'id' => 'o1', 'type' => 'core' } } }
+  let(:added) { "#{section}#{text}" }
+  let(:dew_row) { { 'id' => 'o2', 'fork' => 'dew', 'parent' => 'otter' } }
+  let(:dudes) do
+    {
+      'otter' => { 'id' => 'o1', 'type' => 'core' },
+      'otter ⑂ dew' => dew_row
+    }
+  end
   let(:written) do
     sut.call
     files[path]
@@ -31,25 +38,29 @@ describe Dude::Local::Locals do
     stub(File).write { |file, content| files[file] = content }
   end
 
-  it 'puts the section first when the file has none' do
-    expect(written).to eq("#{section}# otter\n\nSome notes.\n")
-  end
+  it('puts the section first when missing') { expect(written).to eq(added) }
 
   context 'with a section in the file' do
     let(:text) { "# otter\n\n## Locals\n\n- old: x.md\n\n## Notes\n\nKeep.\n" }
+    let(:edited) { "# otter\n\n#{section}## Notes\n\nKeep.\n" }
 
-    it 'replaces the section in place and keeps the other bytes' do
-      expect(written).to eq("# otter\n\n#{section}## Notes\n\nKeep.\n")
-    end
+    it('replaces the section, keeps the rest') { expect(written).to eq(edited) }
   end
 
   context 'with an empty block' do
     let(:lines) { [] }
     let(:text) { "# otter\n\n#{section}## Notes\n\nKeep.\n" }
+    let(:removed) { "# otter\n\n## Notes\n\nKeep.\n" }
 
-    it 'takes the section out' do
-      expect(written).to eq("# otter\n\n## Notes\n\nKeep.\n")
-    end
+    it('takes the section out') { expect(written).to eq(removed) }
+  end
+
+  context 'with an empty block and no section' do
+    let(:lines) { [] }
+
+    before { dont_allow(File).write }
+
+    it('writes nothing with an empty block and no section') { sut.call }
   end
 
   context 'with the text already in place' do
@@ -57,9 +68,7 @@ describe Dude::Local::Locals do
 
     before { dont_allow(File).write }
 
-    it 'writes nothing when the text is the same' do
-      sut.call
-    end
+    it('writes nothing when the text is the same') { sut.call }
   end
 
   context 'with no folder on disk' do
@@ -68,9 +77,7 @@ describe Dude::Local::Locals do
       dont_allow(File).write
     end
 
-    it 'writes nothing when the core has no folder' do
-      sut.call
-    end
+    it('writes nothing when the core has no folder') { sut.call }
   end
 
   context 'with a folder of nil' do
@@ -79,16 +86,12 @@ describe Dude::Local::Locals do
       dont_allow(File).write
     end
 
-    it 'writes nothing when the folder of the core is nil' do
-      sut.call
-    end
+    it('writes nothing when the folder of the core is nil') { sut.call }
   end
 
   context 'with no file on disk' do
     let(:files) { {} }
 
-    it 'writes the section as the first text of the new file' do
-      expect(written).to eq(section)
-    end
+    it('writes the section to a new file') { expect(written).to eq(section) }
   end
 end

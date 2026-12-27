@@ -95,12 +95,11 @@ describe Dude::Helpers::Notes::Eli::Local do
 
       context 'when the dude has no roster row' do
         let(:path) { nil }
+        let(:message) { 'no dude named dude' }
 
-        before { mock($stderr).write('no dude named dude', "\n") }
+        before { mock($stderr).write(message, "\n") }
 
-        it('aborts with the dude') do
-          run.to raise_error(SystemExit, 'no dude named dude')
-        end
+        it('aborts with the dude') { run.to raise_error(SystemExit, message) }
 
         it('exits 1') { run.to raise_error(having_attributes(status: 1)) }
       end

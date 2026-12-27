@@ -21,23 +21,21 @@ describe Dude::Local::LocalsBlock do
   let(:head) { ["## #{Dude::Local::Index::HEADING}\n", "\n"] }
   let(:dew) { "- dew: #{dew_path}\n" }
   let(:fog) { "- fog: #{fog_path}\n" }
+  let(:want) { [*head, dew, "\n"] }
 
   before do
     stub(Dude::Local::Resolver).fork_path(dir, 'dew') { dew_path }
   end
 
-  it 'lists the fork of the core and no fork of another dude' do
-    expect(sut.lines).to eq([*head, dew, "\n"])
-  end
+  it('lists the core fork, not other dudes') { expect(sut.lines).to eq(want) }
 
   context 'with a second live fork' do
     let(:dudes) { super().merge('otter ⑂ fog' => fog_row) }
+    let(:want) { [*head, dew, fog, "\n"] }
 
     before { stub(Dude::Local::Resolver).fork_path(dir, 'fog') { fog_path } }
 
-    it 'lists the live forks of the core in roster order' do
-      expect(sut.lines).to eq([*head, dew, fog, "\n"])
-    end
+    it('lists the live forks in roster order') { expect(sut.lines).to eq(want) }
   end
 
   context 'with the fork removed' do
@@ -45,16 +43,12 @@ describe Dude::Local::LocalsBlock do
       { 'id' => 'o2', 'fork' => 'dew', 'parent' => 'otter', 'removed' => true }
     end
 
-    it 'leaves out a removed fork' do
-      expect(sut.lines).to eq([])
-    end
+    it('leaves out a removed fork') { expect(sut.lines).to eq([]) }
   end
 
   context 'with no fork of the core' do
     let(:dudes) { super().except('otter ⑂ dew') }
 
-    it 'is empty when the core has no live fork' do
-      expect(sut.lines).to eq([])
-    end
+    it('is empty without a live fork') { expect(sut.lines).to eq([]) }
   end
 end

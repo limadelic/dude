@@ -24,6 +24,10 @@ describe Dude::Helpers::Notes::Eli::Command do
     stub(check).lines { lines }
   end
 
+  def exit_status(code)
+    having_attributes(status: code)
+  end
+
   describe '#call' do
     context 'when a dude fails' do
       before do
@@ -66,9 +70,7 @@ describe Dude::Helpers::Notes::Eli::Command do
         mock(native).call { 2 }
       end
 
-      it('exits with the code of native') do
-        run.to raise_error(having_attributes(status: 2))
-      end
+      it('exits with the code of native') { run.to raise_error(exit_status(2)) }
     end
 
     context 'when a filter comes before the word global' do
@@ -103,9 +105,7 @@ describe Dude::Helpers::Notes::Eli::Command do
         dont_allow(Dude::Helpers::Notes::Eli::Native).new
       end
 
-      it('exits with the code of local') do
-        run.to raise_error(having_attributes(status: 2))
-      end
+      it('exits with the code of local') { run.to raise_error(exit_status(2)) }
     end
   end
 end
