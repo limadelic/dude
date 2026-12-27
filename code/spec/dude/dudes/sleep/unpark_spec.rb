@@ -296,7 +296,7 @@ describe Dude::Dudes::Sleep::Unpark do
     let(:sut) { described_class.new('robin', parked, nil, nil, transcripts) }
 
     before do
-      mock(Dude::Dudes::ResumeFlags).default_registry { registry }
+      mock(Dude::Dudes::ResumeFlags).loaded { registry }
       mock(Dude::Launch::Child).capture3(
         unset, 'claude', '--bg', '--name', 'robin', '--resume', session,
         chdir: cwd
@@ -318,7 +318,7 @@ describe Dude::Dudes::Sleep::Unpark do
     let(:rows) { {} }
     let(:sut) { described_class.new('robin', parked) }
 
-    before { dont_allow(Dude::Dudes::ResumeFlags).default_registry }
+    before { dont_allow(Dude::Dudes::ResumeFlags).loaded }
 
     it('reads no roster') { expect(sut.call).to be_nil }
   end

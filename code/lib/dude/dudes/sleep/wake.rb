@@ -67,7 +67,7 @@ module Dude
           raise Claude::Failed, "no transcript #{@session}"
         end
 
-        def registry = @registry ||= ResumeFlags.default_registry
+        def registry = @registry ||= ResumeFlags.loaded
       end
     end
   end

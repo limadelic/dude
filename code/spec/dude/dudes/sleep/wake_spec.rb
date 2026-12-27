@@ -454,7 +454,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:live) { [row] }
     let(:sut) { described_class.new(name, session, folder, parked) }
 
-    before { dont_allow(Dude::Dudes::ResumeFlags).default_registry }
+    before { dont_allow(Dude::Dudes::ResumeFlags).loaded }
 
     it('reads no roster') { expect(sut.call).to be false }
   end
@@ -487,7 +487,7 @@ describe Dude::Dudes::Sleep::Wake do
 
     before do
       mock(Dude::Dudes::Sleep::Parked).new { parked }
-      mock(Dude::Dudes::ResumeFlags).default_registry { registry }
+      mock(Dude::Dudes::ResumeFlags).loaded { registry }
       mock(Dude::Launch::Child).capture3(
         *start, '--settings', settings, chdir: folder
       ) { [out, err, status] }
@@ -500,7 +500,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:sut) { described_class.new(name, session, folder, parked) }
 
     before do
-      mock(Dude::Dudes::ResumeFlags).default_registry { registry }
+      mock(Dude::Dudes::ResumeFlags).loaded { registry }
       mock(Dude::Launch::Child).capture3(
         *start, '--settings', settings, chdir: folder
       ) { [out, err, status] }
@@ -515,7 +515,7 @@ describe Dude::Dudes::Sleep::Wake do
     end
 
     before do
-      dont_allow(Dude::Dudes::ResumeFlags).default_registry
+      dont_allow(Dude::Dudes::ResumeFlags).loaded
       mock(Dude::Launch::Child).capture3(
         *start, '--model', 'opus', '--settings', settings, chdir: folder
       ) { [out, err, status] }

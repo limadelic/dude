@@ -43,7 +43,7 @@ module Dude
           )
         end
 
-        def registry = @registry ||= ResumeFlags.default_registry
+        def registry = @registry ||= ResumeFlags.loaded
 
         def name(row)
           return [] if flag?(row, '--name')

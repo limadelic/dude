@@ -9,12 +9,12 @@ module Dude
     module ResumeFlags
       MODE = '--permission-mode'
 
-      def self.flags(name, registry = default_registry, session = nil,
+      def self.flags(name, registry = loaded, session = nil,
         skip: Resume::SkipFlag.new(session))
         settings(name, registry) + skip.call
       end
 
-      def self.settings(name, registry = default_registry,
+      def self.settings(name, registry = loaded,
         disk: Resume::Disk.new)
         home = registry.known_rows.dig(name, 'home')
         files = existing(home, disk)
@@ -37,7 +37,7 @@ module Dude
         Birth::Start::FILES.select { |file| disk.file?(File.join(home, file)) }
       end
 
-      def self.default_registry
+      def self.loaded
         Transcript::DudeRegistry.new.tap(&:load)
       end
     end
