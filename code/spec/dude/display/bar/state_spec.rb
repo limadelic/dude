@@ -35,12 +35,6 @@ describe Dude::Display::Bar::State do
 
       it('has the stored order first') { expect(sut.names).to eq(want) }
     end
-
-    context 'with a stored order that is not a list' do
-      let(:data) { { 'order' => 'models' } }
-
-      it('is the default order') { expect(sut.names).to eq(defaults) }
-    end
   end
 
   describe '#states' do
@@ -55,12 +49,6 @@ describe Dude::Display::Bar::State do
 
     context 'with no valid file' do
       let(:data) { nil }
-
-      it('is the defaults') { expect(sut.states).to eq(plain) }
-    end
-
-    context 'with pieces that are not an object' do
-      let(:data) { { 'pieces' => [false] } }
 
       it('is the defaults') { expect(sut.states).to eq(plain) }
     end

@@ -65,8 +65,7 @@ module Dude
         def defaults = StatusLine::SectionBuilder::PIECES.keys
 
         def order_of(data)
-          order = data&.fetch('order', nil)
-          order.is_a?(Array) ? order : []
+          data&.fetch('order', nil) || []
         end
 
         def on?(table, name)
@@ -80,8 +79,7 @@ module Dude
         end
 
         def pieces_of(data)
-          table = data&.fetch('pieces', nil)
-          table.is_a?(Hash) ? table : {}
+          data&.fetch('pieces', nil) || {}
         end
 
         def save(data)
