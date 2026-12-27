@@ -4,6 +4,8 @@ require 'tmpdir'
 require 'fileutils'
 
 describe Dude::Uninstall::StateFiles do
+  include RR::DSL
+
   around do |example|
     Dir.mktmpdir do |dir|
       @home = File.realpath(dir)
@@ -91,5 +93,28 @@ describe Dude::Uninstall::StateFiles do
     put('.spend-cache.json', '{"updated_at":"x","mine":1}')
     expect(sut.run).to eq(['.spend-cache.json (not written by dude)'])
     expect(home_has?('.spend-cache.json')).to be true
+  end
+
+  context 'with files of the user beside the state' do
+    let(:sut) { described_class.new('/h', '/f', files: files, git: git) }
+    let(:files) { Object.new }
+    let(:git) { Object.new }
+    let(:mover) { Dude::Uninstall::Mover }
+    let(:there) do
+      %w[
+        /h/skills/mine/SKILL.md /h/agents/mine.md /h/hooks/mine.rb
+        /h/shell.zshrc /h/dude/bar.json /h/status.json
+      ]
+    end
+
+    before do
+      stub(files).file? { there.include?(_1) }
+      stub(files).read('/h/status.json') { '{"spent":1}' }
+      stub(git).tracked? { false }
+      mock(mover).move('/h/dude/bar.json', '/f/dude/bar.json') { true }
+      mock(mover).move('/h/status.json', '/f/status.json') { true }
+    end
+
+    it('moves only the state') { expect(sut.run).to eq [] }
   end
 end

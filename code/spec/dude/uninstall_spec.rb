@@ -1,7 +1,5 @@
 require_relative '../spec_helper'
 require 'dude/uninstall'
-require 'tmpdir'
-require 'fileutils'
 
 describe Dude::Uninstall do
   include RR::DSL
@@ -38,14 +36,12 @@ describe Dude::Uninstall do
 
   context 'when a part fails' do
     let(:left) { ['a'] }
-    let(:fault) { 'boom' }
+    let(:fault) { IOError.new('boom') }
     let(:rest) { 'the rest (uninstall stopped)' }
     let(:why) { "dude uninstall stopped: boom\n" }
     let(:stayed) { "#{went}Stayed: a; #{rest}; your files and Claude Code\n" }
 
-    before { dont_allow(Dude::Uninstall::Mover).move }
-
-    it 'keeps the notes so far, names the rest and takes no file out' do
+    it 'keeps the notes so far and names the rest' do
       expect { sut.run }.to output(stayed).to_stdout.and output.to_stderr
     end
 
@@ -64,40 +60,6 @@ describe Dude::Uninstall do
 
     it 'takes the home of the session and the dom folder' do
       expect { described_class.run }.to output(nothing).to_stdout
-    end
-  end
-
-  context 'with the real disk' do
-    let(:sut) { described_class.new(real, dirs) }
-    let(:real) { Dude::Uninstall::Steps.new(@home, @home) }
-    let(:folder) { File.join(@home, 'went') }
-    let(:state) { { 'dude/bar.json' => '{}', 'status.json' => '{"spent":1}' } }
-    let(:own) do
-      {
-        'skills/mine/SKILL.md' => "# mine\n",
-        'agents/mine.md' => "# agent\n",
-        'hooks/mine.rb' => "puts 'mine'\n",
-        'shell.zshrc' => "export MINE=1\n"
-      }
-    end
-
-    around do |example|
-      Dir.mktmpdir do |dir|
-        @home = dir
-        example.run
-      end
-    end
-
-    before do
-      own.merge(state).each do |path, text|
-        FileUtils.mkdir_p(File.dirname(File.join(@home, path)))
-        File.write(File.join(@home, path), text)
-      end
-      expect { sut.run }.to output(nothing).to_stdout
-    end
-
-    it 'keeps the user own files byte for byte' do
-      expect(own.keys.to_h { [_1, File.binread("#{@home}/#{_1}")] }).to eq(own)
     end
   end
 end

@@ -17,11 +17,14 @@ module Dude
         '.spend-cache.json' => %w[updated_at spend limit]
       }.freeze
 
-      def initialize(home, folder, keep: [])
+      def initialize(
+        home, folder, keep: [], files: File, git: GitCheck.new
+      )
         @home = home
         @folder = folder
         @keep = keep
-        @git = GitCheck.new
+        @files = files
+        @git = git
       end
 
       def run
@@ -31,7 +34,7 @@ module Dude
 
       private
 
-      def file?(path) = File.file?(File.join(@home, path))
+      def file?(path) = @files.file?(File.join(@home, path))
 
       def review(path)
         from = File.join(@home, path)
@@ -49,7 +52,7 @@ module Dude
       end
 
       def dude_json?(from, keys)
-        data = JSON.parse(File.read(from))
+        data = JSON.parse(@files.read(from))
         data.is_a?(Hash) && !data.empty? && (data.keys - keys).empty?
       rescue StandardError
         false
