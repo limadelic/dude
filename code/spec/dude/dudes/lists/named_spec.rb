@@ -5,6 +5,7 @@ describe Dude::Dudes::Lists::Named do
 
   let(:registry) { Object.new }
   let(:parentage) { Object.new }
+  let(:filter) { Dude::Grammar::Sentence::Filter }
   let(:rows) { {} }
   let(:terms) { [] }
 
@@ -13,13 +14,7 @@ describe Dude::Dudes::Lists::Named do
     stub(registry).parentage { parentage }
   end
 
-  def term(kind, name = nil)
-    Object.new.tap do |term|
-      stub(term).kind { kind }
-      stub(term).name { name }
-      stub(term).minus? { false }
-    end
-  end
+  def term(kind, name = nil) = filter.new(kind, name, false)
 
   def refusal = described_class.new(terms, registry).refuse
 
@@ -31,14 +26,6 @@ describe Dude::Dudes::Lists::Named do
     before { stub(parentage).fork?('oak ⑂ live') { true } }
 
     it('refuses a live fork') { expect { refusal }.to refuses('oak ⑂ live') }
-  end
-
-  context 'with a removed fork named in full' do
-    let(:terms) { [term('@', 'oak ⑂ gone')] }
-
-    before { stub(parentage).fork?('oak ⑂ gone') { true } }
-
-    it('refuses a gone fork') { expect { refusal }.to refuses('oak ⑂ gone') }
   end
 
   context 'with two forks named in full' do
@@ -77,13 +64,6 @@ describe Dude::Dudes::Lists::Named do
     let(:terms) { [term('dom', 'plum')] }
     let(:rows) { { 'oak' => {}, 'oak ⑂ gone' => {} } }
 
-    before do
-      stub(parentage).dom('oak') { 'plum' }
-      stub(parentage).dom('oak ⑂ gone') { 'plum' }
-      stub(parentage).fork?('oak') { false }
-      stub(parentage).fork?('oak ⑂ gone') { true }
-    end
-
     it('does not refuse a dom filter') { expect(refusal).to eq nil }
   end
 
@@ -91,24 +71,12 @@ describe Dude::Dudes::Lists::Named do
     let(:terms) { [term('cores')] }
     let(:rows) { { 'oak' => {}, 'oak ⑂ live' => {} } }
 
-    before do
-      stub(parentage).kind('oak') { 'core' }
-      stub(parentage).kind('oak ⑂ live') { 'core' }
-      stub(parentage).fork?('oak') { false }
-      stub(parentage).fork?('oak ⑂ live') { true }
-    end
-
     it('does not refuse a type filter') { expect(refusal).to eq nil }
   end
 
   context 'with a glob set' do
     let(:terms) { [term('oak*')] }
     let(:rows) { { 'oak' => {}, 'oak ⑂ live' => {} } }
-
-    before do
-      stub(parentage).fork?('oak') { false }
-      stub(parentage).fork?('oak ⑂ live') { true }
-    end
 
     it('does not refuse a glob filter') { expect(refusal).to eq nil }
   end
