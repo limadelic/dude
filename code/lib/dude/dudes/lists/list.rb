@@ -8,7 +8,6 @@ require_relative '../../job/reader'
 require_relative 'crew'
 require_relative 'keep'
 require_relative 'no_dom'
-require_relative 'selector'
 require_relative 'session_colors'
 
 module Dude

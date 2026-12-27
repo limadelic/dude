@@ -119,6 +119,9 @@ describe Dude::Dudes::Lists::List do
   end
 
   describe '#call' do
+    let(:otters) { sut.call.split("\n").grep(/otter/) }
+    let(:struck_otter) { "  \e[9motter\e[0m" }
+
     context 'when a roster dude is live' do
       it 'prints its name plain' do
         expect(sut.call.split("\n")).to include('  alpha.one')
@@ -180,13 +183,12 @@ describe Dude::Dudes::Lists::List do
         [{ 'name' => 'otter', 'sessionId' => 'own', 'state' => 'idle' }]
       end
       let(:dom_of) { { 'otter' => 'alpha' } }
-
-      before do
-        stub(registry).removed_rows { { 'otter' => { 'id' => 'own' } } }
+      let(:removed_rows) do
+        { 'otter' => { 'id' => 'own', 'dom' => 'alpha', 'removed' => true } }
       end
 
-      it 'does not print it' do
-        expect(sut.call).not_to include('otter')
+      it 'prints it once, struck' do
+        expect(otters).to eq([struck_otter])
       end
     end
 
@@ -196,13 +198,12 @@ describe Dude::Dudes::Lists::List do
         [{ 'name' => 'otter', 'sessionId' => 'other', 'state' => 'idle' }]
       end
       let(:dom_of) { { 'otter' => 'alpha' } }
-
-      before do
-        stub(registry).removed_rows { { 'otter' => { 'id' => 'own' } } }
+      let(:removed_rows) do
+        { 'otter' => { 'id' => 'own', 'dom' => 'alpha', 'removed' => true } }
       end
 
-      it 'prints it' do
-        expect(sut.call).to include('otter')
+      it 'prints that session beside the struck dude' do
+        expect(otters).to contain_exactly('  otter', struck_otter)
       end
     end
 
@@ -215,13 +216,12 @@ describe Dude::Dudes::Lists::List do
         ]
       end
       let(:dom_of) { { 'otter' => 'alpha' } }
-
-      before do
-        stub(registry).removed_rows { { 'otter' => { 'id' => 'own' } } }
+      let(:removed_rows) do
+        { 'otter' => { 'id' => 'own', 'dom' => 'alpha', 'removed' => true } }
       end
 
-      it 'prints only the other session' do
-        expect(sut.call.scan('otter').size).to eq(1)
+      it 'prints only the other session beside the struck dude' do
+        expect(otters).to contain_exactly('  otter', struck_otter)
       end
     end
 
@@ -351,9 +351,10 @@ describe Dude::Dudes::Lists::List do
           { 'name' => 'fig.two', 'state' => 'idle' }
         ]
       end
+      let(:rows) { "🔴 fig\n  fig.two\nfig ⑂ feat\n  fig.one" }
 
-      it 'prints the fork right after its parent' do
-        expect(sut.blocks.map(&:first)).to eq(['🔴 fig', 'fig ⑂ feat'])
+      it 'prints the fork right after its parent, each with its rows' do
+        expect(sut.call).to eq(rows)
       end
     end
 
@@ -788,8 +789,14 @@ describe Dude::Dudes::Lists::List do
   end
 
   describe 'with a dude name' do
+    let(:fork_row) { "🐶 alpha\n  alpha.one ⑂ fork" }
+
     it 'keeps only the row with that name' do
       expect(sut.call(dudes: ['gamma'])).to eq("❔ no dom\n  \e[1mgamma\e[0m")
+    end
+
+    it 'keeps only the fork with that full name' do
+      expect(sut.call(dudes: ['alpha.one ⑂ fork'])).to eq(fork_row)
     end
   end
 
