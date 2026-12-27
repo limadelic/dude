@@ -1,3 +1,4 @@
+require_relative '../../filters'
 require_relative 'line_command'
 require_relative '../../dudes/lists/session_colors'
 require_relative '../../job/reader'
@@ -14,7 +15,7 @@ module Dude
         def call
           return (puts "no #{word}" if super.empty?) unless bare?
 
-          words = [Grammar::Sentence::NAMED, *caller_name.split(' '), verb]
+          words = [Filters::NAMED, *caller_name.split(' '), verb]
           require_relative 'caller_section'
           CallerSection.new(words, @registry).call
         end
@@ -55,7 +56,7 @@ module Dude
           )
         end
 
-        def alone? = terms.any? { |term| term.kind == Grammar::Sentence::NAMED }
+        def alone? = terms.any? { |term| term.kind == Filters::NAMED }
 
         def word = verb == 'todo' ? 'todos' : verb
 

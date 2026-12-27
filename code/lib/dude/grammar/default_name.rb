@@ -1,3 +1,4 @@
+require_relative '../filters'
 require_relative 'name'
 require_relative 'sentence'
 require_relative '../dudes/paint'
@@ -6,7 +7,7 @@ module Dude
   module Grammar
     module DefaultName
       ANYWHERE = %w[on -rm]
-      TARGET = [Sentence::NAMED, Name::DEFAULT].freeze
+      TARGET = [Filters::NAMED, Name::DEFAULT].freeze
 
       def self.words(sentence, words)
         return words unless names?(sentence)

@@ -1,3 +1,4 @@
+require_relative '../../filters'
 require_relative '../parentage'
 require_relative '../../grammar/sentence'
 require_relative '../../refusal'
@@ -12,7 +13,7 @@ module Dude
           @parentage = Parentage.new(roster)
         end
 
-        LABELS = { Grammar::Sentence::NAMED => 'dude' }
+        LABELS = { Filters::NAMED => 'dude' }
 
         def self.refuse(type, name)
           raise Refusal, "no #{LABELS.fetch(type, type)} named #{name}"

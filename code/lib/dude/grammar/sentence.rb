@@ -4,13 +4,12 @@ require_relative '../filters'
 module Dude
   module Grammar
     class Sentence
-      NAMED = Filters::NAMED
       SHAPES = CommandShapes.new
       FILTERS = {
         'doms' => false, 'dons' => false,
         'ls' => false, 'cores' => false, 'solos' => false, 'idols' => false,
         'forks' => false,
-        NAMED => true, 'core' => true, 'solo' => true, 'idol' => true,
+        Filters::NAMED => true, 'core' => true, 'solo' => true, 'idol' => true,
         'fork' => true, 'dom' => true, 'don' => true
       }
 

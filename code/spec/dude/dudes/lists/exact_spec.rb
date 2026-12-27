@@ -155,7 +155,7 @@ describe Dude::Dudes::Lists::Exact do
   end
 
   describe 'a dude' do
-    let(:type) { Dude::Grammar::Sentence::NAMED }
+    let(:type) { Dude::Filters::NAMED }
 
     context 'an unknown name' do
       let(:text) { 'failed: no dude named gecko' }

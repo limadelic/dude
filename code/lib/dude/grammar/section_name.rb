@@ -1,3 +1,4 @@
+require_relative '../filters'
 require_relative '../helpers/cli'
 require_relative '../local/body'
 require_relative 'name'
@@ -17,7 +18,7 @@ module Dude
       def call
         return unless verb && name
 
-        [Sentence::NAMED, *name.split, verb, *id_words]
+        [Filters::NAMED, *name.split, verb, *id_words]
       end
 
       private

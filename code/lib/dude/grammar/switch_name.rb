@@ -1,3 +1,4 @@
+require_relative '../filters'
 require_relative 'command_shapes'
 require_relative 'sentence'
 require_relative 'at_name'
@@ -59,7 +60,7 @@ module Dude
         name = GroupName.new(
           word == REMOVED ? Dudes::Aside.names(@registry) : pool
         ).named(@at.strip(group), marked: @at.marked?(group))
-        return [Sentence::NAMED, *name.split(' '), word, *rest] if name
+        return [Filters::NAMED, *name.split(' '), word, *rest] if name
         return [*rest, word, *group] if front_dom?(word, rest)
 
         group.size > 1 && @at.marked?(group) ? usage : @args

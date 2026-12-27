@@ -71,7 +71,7 @@ module Dude
         end
 
         def scopes
-          { 'dom' => @doms, 'don' => @dons, Grammar::Sentence::NAMED => @dudes }
+          { 'dom' => @doms, 'don' => @dons, Filters::NAMED => @dudes }
         end
 
         def take_named(kind, name)

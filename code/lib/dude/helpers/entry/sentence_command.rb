@@ -1,3 +1,4 @@
+require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative '../../grammar/default_name'
 require_relative '../../grammar/sentence_help'
@@ -39,7 +40,7 @@ module Dude
         def named_local?
           @sentence.command == Commands::MESSAGE &&
             @sentence.words == ['local'] &&
-            @sentence.terms.any? { _1.kind == Grammar::Sentence::NAMED }
+            @sentence.terms.any? { _1.kind == Filters::NAMED }
         end
 
         def refused?

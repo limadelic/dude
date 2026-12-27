@@ -1,3 +1,4 @@
+require_relative '../filters'
 require_relative 'sentence'
 require_relative '../refusal'
 
@@ -56,7 +57,7 @@ module Dude
       end
 
       def named(span, used)
-        [[Sentence::NAMED, *span], used, :name]
+        [[Filters::NAMED, *span], used, :name]
       end
 
       def keyword(words)

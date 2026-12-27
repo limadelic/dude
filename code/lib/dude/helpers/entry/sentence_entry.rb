@@ -1,3 +1,4 @@
+require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative '../../refusal'
 require_relative '../../grammar/section_name'
@@ -88,7 +89,7 @@ module Dude
           set, name, *rest = args.flat_map(&:split)
           return unless rest.empty? && numbered?(set) && named?(name)
 
-          [Grammar::Sentence::NAMED, name, set]
+          [Filters::NAMED, name, set]
         end
 
         def numbered?(set)

@@ -72,7 +72,7 @@ module Dude
         pairs.each { |type, name| exact.verify!(type, name) }
         unknown = unknown_dude
         Dude::Dudes::Lists::Exact.refuse(
-          Grammar::Sentence::NAMED,
+          Filters::NAMED,
           unknown
         ) if unknown
       end
