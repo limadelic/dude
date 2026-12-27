@@ -104,14 +104,54 @@ describe Dude::StatusLine::Models do
     context 'with four equal models' do
       let(:counts) { %w[haiku opus sonnet fable].to_h { [_1, 1] } }
       let(:shown) { sut.to_s.scan(/[🐸🎭🎸🦄]/) }
+      let(:cells) { sut.to_s.scan(/[⁰¹²³⁴⁵]/) }
+      let(:emojis) { %w[🐸 🎭 🎸 🦄] }
+      let(:split) { %w[³ ³ ² ²] }
 
-      it 'shows each of them' do
-        expect(shown).to contain_exactly('🐸', '🎭', '🎸', '🦄')
-      end
+      it('shows each') { expect(shown).to contain_exactly(*emojis) }
 
-      it 'splits ten cells between them, none with a zero' do
-        expect(sut.to_s.scan(/[⁰¹²³⁴⁵]/)).to contain_exactly(*%w[³ ³ ² ²])
-      end
+      it('splits ten cells') { expect(cells).to contain_exactly(*split) }
+    end
+
+    context 'with a model of a tenth share' do
+      let(:counts) { { 'haiku' => 1, 'opus' => 99 } }
+      let(:bar) { "#{current('🎭⁹')}#{green('🐸¹')}" }
+
+      it('gives it one cell') { expect(sut.to_s).to eq(bar) }
+    end
+
+    context 'with models of 98, 2 and 1 counts' do
+      let(:counts) { { 'opus' => 98, 'sonnet' => 2, 'haiku' => 1 } }
+      let(:bar) { "#{current('🎭⁸')}#{green('🎸¹')}#{green('🐸¹')}" }
+
+      it('trims only the cells above one') { expect(sut.to_s).to eq(bar) }
+    end
+
+    context 'with a model that has no emoji' do
+      let(:counts) { { 'haiku' => 10, 'mystery' => 10 } }
+
+      it('skips it') { expect(sut.to_s).to eq(green('🐸⁵')) }
+    end
+
+    context 'with all counts at zero' do
+      let(:counts) { { 'haiku' => 0, 'opus' => 0 } }
+
+      it('shows nothing') { expect(sut.personal).to eq('') }
+    end
+
+    context 'with no model id' do
+      let(:session) { {} }
+      let(:counts) { {} }
+
+      it('shows nothing') { expect(sut.personal).to eq('') }
+    end
+
+    context 'with no counts and no account given' do
+      let(:sut) { described_class.new(session, {}) }
+
+      before { mock(Dude::StatusLine::Account).new(session) { account } }
+
+      it('shows the current model') { expect(sut.personal).to eq('🎭') }
     end
   end
 end
