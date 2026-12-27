@@ -84,9 +84,18 @@ describe Dude::Helpers::NewCommand do
   end
 
   context 'two forks named in one command' do
+    let(:fork) { 'oak ⑂ live' }
     let(:words) { ['fork', 'gone', 'fork', 'live', 'new', 'fork', 'feat'] }
-    let(:silos) { { 'oak' => oak, 'oak ⑂ gone' => gone, 'oak ⑂ live' => live } }
+    let(:silos) { { 'oak' => oak, 'oak ⑂ live' => live, 'oak ⑂ gone' => gone } }
 
-    it_behaves_like 'a refused fork'
+    it('names the live fork first') { expect(refusal.message).to eq line }
+  end
+
+  context 'a removed fork beside a live dude' do
+    let(:words) { ['fork', 'gone', '@', 'oak', 'new', 'fork', 'feat'] }
+
+    before { stub(parentage).fork?('oak') { false } }
+
+    it('names the removed fork') { expect(refusal.message).to eq line }
   end
 end
