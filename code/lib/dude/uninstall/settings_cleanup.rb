@@ -71,7 +71,7 @@ module Dude
       def status_left?(data)
         recorded = @record['statusLine']
         status = data['statusLine']
-        recorded.is_a?(Hash) && status.is_a?(Hash) &&
+        recorded && status.is_a?(Hash) &&
           status['command'] == recorded['command']
       end
 
