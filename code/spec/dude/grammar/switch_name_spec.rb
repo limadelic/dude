@@ -13,6 +13,7 @@ describe Dude::Grammar::SwitchName do
 
   let(:registry) { Object.new }
   let(:known) { Object.new }
+  let(:known_pool) { roster.keys }
   let(:removed) { {} }
   let(:commands) { %w[abide yolo tell] }
   let(:switches) { [] }
@@ -20,7 +21,7 @@ describe Dude::Grammar::SwitchName do
 
   before do
     stub(Dude::Dudes::Lists::Known).new(registry) { known }
-    stub(known).pool { roster.keys }
+    stub(known).pool { known_pool }
     stub(registry).roster { roster }
     stub(registry).removed { removed.keys }
     stub(registry).removed_rows { removed }
@@ -270,6 +271,16 @@ describe Dude::Grammar::SwitchName do
     let(:args) { %w[color green] }
 
     it('keeps color green for the color') { expect(rewrite(args)).to eq(args) }
+  end
+
+  context 'when claude is not on PATH' do
+    let(:known_pool) { raise Dude::Dudes::Claude::Missing }
+    let(:args) { %w[kiwi on] }
+    let(:missing) { Dude::Dudes::Claude::Missing }
+
+    before { stub(registry).known { roster.keys } }
+
+    it('raises Missing') { expect { rewrite(args) }.to raise_error(missing) }
   end
 
   context 'when a command word is also a dude name' do
