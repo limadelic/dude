@@ -17,10 +17,10 @@ describe Dude::Dudes::Aside do
     stub(kit).there? { false }
   end
 
-  def goes_aside(home, shared: false)
+  def goes_aside(home, shared: false, title: home)
     stub(kit).home('dude1') { home }
     mock(kit).move('dude', 'dude1') { shared }.ordered
-    mock(kit).retitle(home, 'dude', 'dude1').ordered
+    mock(kit).retitle(title, 'dude', 'dude1').ordered
     mock(kit).mark_was('dude1', 'dude').ordered
   end
 
@@ -39,7 +39,7 @@ describe Dude::Dudes::Aside do
     end
 
     context 'when another dude shares the home' do
-      before { goes_aside(nil, shared: true) }
+      before { goes_aside('/fig/dude1', shared: true, title: nil) }
 
       it('keeps the first lines') { expect(call).to eq('dude1') }
     end
