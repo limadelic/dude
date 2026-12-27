@@ -5,338 +5,304 @@ describe Dude::Transcript::Tally::Cache do
   include RR::DSL
   let(:sut) { described_class.new(price_table) }
 
-  let(:price_table) { double(cost: 1.5) }
+  let(:price_table) { Object.new }
+  let(:usage) { { 'input_tokens' => 100 } }
 
-  let(:window_name) { '5h' }
-  let(:window_start) { 1000 }
+  let(:window) { '5h' }
+  let(:week) { 'week' }
+  let(:session) { 'sess-a' }
+  let(:start) { 1000 }
+
+  let(:cost) { sut.cost(window, session) }
+  let(:seen) { sut.has_seen_id?(window, 'msg-1') }
 
   let(:usage_record) do
     {
-      id: 'msg-1',
-      model: 'claude-opus-5',
-      usage: { 'input_tokens' => 100 },
-      epoch: 2000,
-      session: 'sess-a'
+      id: 'msg-1', model: 'claude-opus-5', usage: usage,
+      epoch: 2000, session: session
     }
   end
 
   let(:file_path) { '/path/to/transcript.jsonl' }
   let(:file_mtime) { 1234567890 }
   let(:file_offset) { 5000 }
+  let(:file_state) { [file_mtime, file_offset] }
+  let(:stored) { sut.file_state(file_path) }
+
+  let(:dump) { sut.to_h }
+  let(:window_data) { dump[:windows][window] }
+  let(:window_start) { sut.window_start(window) }
+
+  let(:back) do
+    cache = described_class.new(price_table)
+    cache.from_h(JSON.parse(JSON.dump(dump), symbolize_names: true))
+    cache
+  end
+
+  before { stub(price_table).cost('claude-opus-5', usage) { 1.5 } }
 
   describe '#add' do
-    before { sut.set_window_start(window_name, window_start) }
+    before { sut.set_window_start(window, start) }
 
-    it 'adds cost when id not seen' do
-      sut.add(window_name, usage_record)
+    context 'with a new record' do
+      before { sut.add(window, usage_record) }
 
-      expect(sut.cost(window_name, 'sess-a')).to eq(1.5)
+      it('adds its cost to the session') { expect(cost).to eq(1.5) }
+      it('marks its id as seen') { expect(seen).to be true }
     end
 
     context 'when id already seen in window' do
       before do
-        sut.add(window_name, usage_record)
+        sut.add(window, usage_record)
+        sut.add(window, usage_record.merge(epoch: 3000))
       end
 
-      it 'ignores duplicate id' do
-        sut.add(window_name, usage_record.merge(epoch: 3000))
-
-        expect(sut.cost(window_name, 'sess-a')).to eq(1.5)
-      end
+      it('ignores duplicate id') { expect(cost).to eq(1.5) }
     end
 
     context 'when epoch is before window start' do
-      let(:old_record) { usage_record.merge(epoch: 500) }
+      before { sut.add(window, usage_record.merge(epoch: 500)) }
 
-      it 'ignores record with epoch before start' do
-        sut.add(window_name, old_record)
+      it('ignores records before start') { expect(cost).to eq(0) }
+    end
 
-        expect(sut.cost(window_name, 'sess-a')).to eq(0)
-      end
+    context 'when epoch is at window start' do
+      before { sut.add(window, usage_record.merge(epoch: start)) }
+
+      it('counts records at window start') { expect(cost).to eq(1.5) }
+    end
+
+    context 'with a window never started' do
+      before { sut.add(week, usage_record) }
+
+      it('is not counted') { expect(sut.cost(week, session)).to eq(0) }
     end
 
     context 'with multiple sessions' do
-      let(:usage_a) { { 'input_tokens' => 100 } }
       let(:usage_b) { { 'input_tokens' => 200 } }
-      let(:record_sess_b) do
+      let(:cost_b) { sut.cost(window, 'sess-b') }
+      let(:record_b) do
         usage_record.merge(id: 'msg-2', session: 'sess-b', usage: usage_b)
       end
 
       before do
-        stub(price_table).cost('claude-opus-5', usage_a) { 1.0 }
         stub(price_table).cost('claude-opus-5', usage_b) { 2.5 }
-        sut.add(window_name, usage_record)
-        sut.add(window_name, record_sess_b)
+        sut.add(window, usage_record)
+        sut.add(window, record_b)
       end
 
-      it 'tracks $ per session' do
-        expect(sut.cost(window_name, 'sess-a')).to eq(1.0)
-        expect(sut.cost(window_name, 'sess-b')).to eq(2.5)
-      end
+      it('tracks $ of the first session') { expect(cost).to eq(1.5) }
+      it('tracks $ of the second session') { expect(cost_b).to eq(2.5) }
     end
 
     context 'with multiple records same session' do
-      let(:usage_1) { { 'input_tokens' => 100 } }
       let(:usage_2) { { 'input_tokens' => 200 } }
       let(:record_2) do
         usage_record.merge(id: 'msg-2', epoch: 2500, usage: usage_2)
       end
 
       before do
-        stub(price_table).cost('claude-opus-5', usage_1) { 1.0 }
         stub(price_table).cost('claude-opus-5', usage_2) { 2.0 }
-        sut.add(window_name, usage_record)
-        sut.add(window_name, record_2)
+        sut.add(window, usage_record)
+        sut.add(window, record_2)
       end
 
-      it 'accumulates $ per session' do
-        expect(sut.cost(window_name, 'sess-a')).to eq(3.0)
-      end
+      it('accumulates $ per session') { expect(cost).to eq(3.5) }
     end
   end
 
   describe '#set_window_start' do
-    it 'sets new window start' do
-      sut.set_window_start(window_name, window_start)
+    context 'with a new window' do
+      before { sut.set_window_start(window, start) }
 
-      expect(sut.window_start(window_name)).to eq(window_start)
+      it('sets window start') { expect(sut.window_start(window)).to eq(start) }
     end
 
     context 'when start changes' do
-      before { sut.set_window_start(window_name, window_start) }
-
-      it 'clears cost sums when start differs' do
-        sut.add(window_name, usage_record)
-        expect(sut.cost(window_name, 'sess-a')).to eq(1.5)
-
-        sut.set_window_start(window_name, 2500)
-
-        expect(sut.cost(window_name, 'sess-a')).to eq(0)
+      before do
+        sut.set_window_start(window, start)
+        sut.add(window, usage_record)
+        sut.set_window_start(window, 2500)
       end
 
-      it 'clears seen ids when start differs' do
-        sut.add(window_name, usage_record)
-        sut.set_window_start(window_name, 2500)
-        sut.add(window_name, usage_record)
+      it('clears cost sums') { expect(cost).to eq(0) }
+    end
 
-        expect(sut.cost(window_name, 'sess-a')).to eq(0)
+    context 'when start changes and the id comes again' do
+      before do
+        sut.set_window_start(window, start)
+        sut.add(window, usage_record)
+        sut.set_window_start(window, 1500)
+        sut.add(window, usage_record.merge(epoch: 3000))
       end
 
-      it 'preserves file offset when start differs' do
+      it('clears seen ids') { expect(cost).to eq(1.5) }
+    end
+
+    context 'when start changes with file state' do
+      before do
+        sut.set_window_start(window, start)
         sut.set_file_state(file_path, file_mtime, file_offset)
-
-        sut.set_window_start(window_name, 2500)
-
-        mtime, offset = sut.file_state(file_path)
-        expect(mtime).to eq(file_mtime)
-        expect(offset).to eq(file_offset)
+        sut.set_window_start(window, 2500)
       end
+
+      it('preserves file state') { expect(stored).to eq(file_state) }
     end
 
     context 'when start unchanged' do
-      before { sut.set_window_start(window_name, window_start) }
-
-      it 'keeps cost sums when start unchanged' do
-        sut.add(window_name, usage_record)
-        sut.set_window_start(window_name, window_start)
-
-        expect(sut.cost(window_name, 'sess-a')).to eq(1.5)
+      before do
+        sut.set_window_start(window, start)
+        sut.add(window, usage_record)
+        sut.set_window_start(window, start)
       end
+
+      it('keeps cost sums') { expect(cost).to eq(1.5) }
     end
   end
 
-  describe '#set_file_state' do
-    it 'stores file mtime and offset' do
-      sut.set_file_state(file_path, file_mtime, file_offset)
+  describe '#window_start' do
+    it('is infinite') { expect(window_start).to eq(Float::INFINITY) }
+  end
 
-      mtime, offset = sut.file_state(file_path)
-      expect(mtime).to eq(file_mtime)
-      expect(offset).to eq(file_offset)
+  describe '#cost' do
+    before { sut.set_window_start(window, start) }
+
+    it('is 0 for a new session') { expect(sut.cost(window, 'sess-x')).to eq(0) }
+  end
+
+  describe '#has_seen_id?' do
+    it('is false for an unknown window') { expect(seen).to be false }
+  end
+
+  describe '#set_file_state' do
+    context 'with a file' do
+      before { sut.set_file_state(file_path, file_mtime, file_offset) }
+
+      it('stores file mtime and offset') { expect(stored).to eq(file_state) }
     end
 
-    it 'updates file state' do
-      sut.set_file_state(file_path, file_mtime, file_offset)
-      sut.set_file_state(file_path, file_mtime + 100, file_offset + 1000)
+    context 'when the file state is set again' do
+      let(:newer) { [file_mtime + 100, file_offset + 1000] }
 
-      mtime, offset = sut.file_state(file_path)
-      expect(mtime).to eq(file_mtime + 100)
-      expect(offset).to eq(file_offset + 1000)
+      before do
+        sut.set_file_state(file_path, file_mtime, file_offset)
+        sut.set_file_state(file_path, *newer)
+      end
+
+      it('updates file state') { expect(stored).to eq(newer) }
     end
   end
 
   describe '#file_state' do
-    it 'returns nil for unknown file' do
-      result = sut.file_state(file_path)
-
-      expect(result).to be_nil
-    end
+    it('returns nil for unknown file') { expect(stored).to be_nil }
   end
 
   describe '#to_h' do
     before do
-      sut.set_window_start(window_name, window_start)
-      sut.add(window_name, usage_record)
+      sut.set_window_start(window, start)
+      sut.add(window, usage_record)
       sut.set_file_state(file_path, file_mtime, file_offset)
     end
 
-    it 'dumps to plain hash' do
-      result = sut.to_h
+    it('dumps files') { expect(dump[:files]).to eq(file_path => file_state) }
+    it('dumps window start') { expect(window_data[:start]).to eq(start) }
+    it('dumps the cost') { expect(window_data[:costs]).to eq(session => 1.5) }
+    it('dumps seen ids') { expect(window_data[:seen_ids]).to eq(['msg-1']) }
 
-      expect(result).to be_a(Hash)
-      expect(result[:files]).to be_a(Hash)
-      expect(result[:windows]).to be_a(Hash)
+    context 'when the dumped files are changed' do
+      before { sut.to_h[:files].clear }
+
+      it('keeps file state') { expect(stored).to eq(file_state) }
     end
 
-    it 'includes file state in dump' do
-      result = sut.to_h
+    context 'when the dumped costs are changed' do
+      before { window_data[:costs].clear }
 
-      expect(result[:files][file_path]).to eq([file_mtime, file_offset])
+      it('keeps session cost') { expect(cost).to eq(1.5) }
     end
 
-    it 'includes window data in dump' do
-      result = sut.to_h
+    context 'after a plain hash roundtrip' do
+      let(:plain) do
+        cache = described_class.new(price_table)
+        cache.from_h(dump)
+        cache
+      end
 
-      window_data = result[:windows][window_name]
-      expect(window_data[:start]).to eq(window_start)
-      expect(window_data[:costs]).to be_a(Hash)
-      expect(window_data[:seen_ids]).to be_a(Array)
+      let(:plain_state) { plain.file_state(file_path) }
+
+      it('keeps file state') { expect(plain_state).to eq(file_state) }
     end
 
-    it 'includes session cost in window dump' do
-      result = sut.to_h
+    context 'after a JSON roundtrip' do
+      let(:seen_back) { back.has_seen_id?(window, 'msg-1') }
+      let(:start_back) { back.window_start(window) }
 
-      window_data = result[:windows][window_name]
-      expect(window_data[:costs]['sess-a']).to eq(1.5)
-    end
-
-    it 'includes seen id in window dump' do
-      result = sut.to_h
-
-      window_data = result[:windows][window_name]
-      expect(window_data[:seen_ids]).to include('msg-1')
-    end
-
-    it 'provides JSON-serializable data' do
-      result = sut.to_h
-      json_str = JSON.dump(result)
-      parsed = JSON.parse(json_str, symbolize_names: true)
-
-      new_cache = described_class.new(price_table)
-      new_cache.from_h(parsed)
-
-      expect(new_cache.window_start(window_name)).to eq(window_start)
-      expect(new_cache.cost(window_name, 'sess-a')).to eq(1.5)
-      expect(new_cache.has_seen_id?(window_name, 'msg-1')).to be true
+      it('keeps window start') { expect(start_back).to eq(start) }
+      it('keeps session cost') { expect(back.cost(window, session)).to eq(1.5) }
+      it('keeps seen id') { expect(seen_back).to be true }
     end
   end
 
   describe '#from_h' do
     let(:hash_data) do
       {
-        files: {
-          file_path => [file_mtime, file_offset]
-        },
+        files: { file_path => file_state },
         windows: {
-          window_name => {
-            start: window_start,
-            costs: { 'sess-a' => 1.5 },
+          window => {
+            start: start,
+            costs: { session => 1.5 },
             seen_ids: Set.new(['msg-1'])
           }
         }
       }
     end
 
-    it 'loads from plain hash' do
-      sut.from_h(hash_data)
+    before { sut.from_h(hash_data) }
 
-      mtime, offset = sut.file_state(file_path)
-      expect(mtime).to eq(file_mtime)
-      expect(offset).to eq(file_offset)
-    end
-
-    it 'loads window start from hash' do
-      sut.from_h(hash_data)
-
-      expect(sut.window_start(window_name)).to eq(window_start)
-    end
-
-    it 'loads window costs from hash' do
-      sut.from_h(hash_data)
-
-      expect(sut.cost(window_name, 'sess-a')).to eq(1.5)
-    end
-
-    it 'loads seen ids from hash' do
-      sut.from_h(hash_data)
-
-      expect(sut.has_seen_id?(window_name, 'msg-1')).to be true
-    end
+    it('loads file state') { expect(stored).to eq(file_state) }
+    it('loads window start') { expect(sut.window_start(window)).to eq(start) }
+    it('loads window costs') { expect(cost).to eq(1.5) }
+    it('loads seen ids') { expect(seen).to be true }
 
     context 'with empty hash' do
       let(:hash_data) { { files: {}, windows: {} } }
 
-      it 'handles empty data' do
-        sut.from_h(hash_data)
-
-        expect(sut.file_state(file_path)).to be_nil
-        expect(sut.cost(window_name, 'sess-a')).to eq(0)
-      end
-    end
-  end
-
-  describe 'roundtrip to_h and from_h' do
-    before do
-      sut.set_window_start(window_name, window_start)
-      sut.add(window_name, usage_record)
-      sut.set_file_state(file_path, file_mtime, file_offset)
-    end
-
-    it 'preserves all state in roundtrip' do
-      dumped = sut.to_h
-      new_cache = described_class.new(price_table)
-      new_cache.from_h(dumped)
-
-      expect(new_cache.window_start(window_name)).to eq(window_start)
-      expect(new_cache.cost(window_name, 'sess-a')).to eq(1.5)
-      mtime, offset = new_cache.file_state(file_path)
-      expect(mtime).to eq(file_mtime)
-      expect(offset).to eq(file_offset)
+      it('loads no file state') { expect(stored).to be_nil }
+      it('loads no cost') { expect(cost).to eq(0) }
     end
   end
 
   describe '#session_ids' do
     let(:five) { { costs: { 'walter' => 1, 'donny' => 2 } } }
     let(:seven) { { costs: { 'walter' => 3, 'maude' => 4 } } }
+    let(:ids) { sut.session_ids }
 
     before { sut.from_h(files: {}, windows: { '5h' => five, '7d' => seven }) }
 
-    it 'names each session of the windows one time' do
-      expect(sut.session_ids).to eq(%w[walter donny maude])
-    end
+    it('names each session once') { expect(ids).to eq(%w[walter donny maude]) }
   end
 
   describe 'multiple windows' do
-    let(:window_2) { 'week' }
-    let(:window_2_start) { 500 }
-    let(:record_window_2) { usage_record.merge(epoch: 700) }
+    let(:week_start) { 500 }
+    let(:week_record) { usage_record.merge(epoch: 700) }
 
     before do
-      sut.set_window_start(window_name, window_start)
-      sut.set_window_start(window_2, window_2_start)
-      sut.add(window_name, usage_record)
-      sut.add(window_2, record_window_2)
+      sut.set_window_start(window, start)
+      sut.set_window_start(week, week_start)
+      sut.add(window, usage_record)
+      sut.add(week, week_record)
     end
 
-    it 'maintains separate state per window' do
-      expect(sut.cost(window_name, 'sess-a')).to eq(1.5)
-      expect(sut.cost(window_2, 'sess-a')).to eq(1.5)
-    end
+    let(:week_cost) { sut.cost(week, session) }
 
-    it 'clears only affected window on start change' do
-      sut.set_window_start(window_name, 2500)
+    it('counts the first window alone') { expect(cost).to eq(1.5) }
+    it('counts each window alone') { expect(week_cost).to eq(1.5) }
 
-      expect(sut.cost(window_name, 'sess-a')).to eq(0)
-      expect(sut.cost(window_2, 'sess-a')).to eq(1.5)
+    context 'when one window start changes' do
+      before { sut.set_window_start(window, 2500) }
+
+      it('clears the changed window') { expect(cost).to eq(0) }
+      it('keeps the other window') { expect(week_cost).to eq(1.5) }
     end
   end
 end
