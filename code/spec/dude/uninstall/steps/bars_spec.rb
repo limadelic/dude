@@ -1,204 +1,230 @@
 require_relative '../../../spec_helper'
 require 'dude/uninstall/steps/bars'
-require 'tmpdir'
-require 'fileutils'
 
 describe Dude::Uninstall::Steps::Bars do
   include RR::DSL
 
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @home = File.realpath(dir)
-      @folder = File.join(@home, 'folder')
-      example.run
-    end
-  end
-
-  let(:bars) { File.join(@home, 'dude', 'bars') }
+  let(:sut) { described_class.new('/h', '/f', files, dirs, shell, mover) }
+  let(:result) { sut.run }
+  let(:files) { Object.new }
+  let(:dirs) { Object.new }
+  let(:shell) { Object.new }
+  let(:status) { Object.new }
+  let(:stat) { Object.new }
+  let(:mover) { Object.new }
   let(:now) { '{"input":"{}","window":null,"log":{},"models":{}}' }
+  let(:texts) { {} }
+  let(:names) { ['a-1.json'] }
+  let(:link) { false }
+  let(:plain) { true }
+  let(:exist) { true }
+  let(:empty) { false }
+  let(:ok) { true }
+  let(:answer) { ['', '', status] }
+  let(:git) { ['git', '-C', '/h/dude/bars', 'ls-files', '--', '.'] }
 
-  def put(name, text = now)
-    FileUtils.mkdir_p(bars)
-    File.write(File.join(bars, name), text)
+  before do
+    stub(dirs).exist?('/h/dude/bars') { exist }
+    stub(dirs).children('/h/dude/bars') { names }
+    stub(dirs).empty?('/h/dude/bars') { empty }
+    stub(status).success? { ok }
+    stub(shell).capture3(*git) { answer }
+    stub(files).symlink?('/h/dude/bars') { link }
+    stub(files).exist? { true }
+    stub(files).lstat { stat }
+    stub(stat).file? { plain }
+    stub(files).read { texts.fetch(_1, now) }
   end
 
-  def run = described_class.new(@home, @folder).run
-
-  def moved?(name) = File.file?(File.join(@folder, 'dude', 'bars', name))
-
-  def home_has?(name) = File.exist?(File.join(bars, name))
-
-  it 'moves the bar files of every shape a past version wrote' do
-    put('a-1.json', now)
-    put('b-2.json', '{"input":"{}","window":null,"log":{}}')
-    put('c-3.json', '{"input":"{}","window":null}')
-    run
-
-    expect(%w[a-1.json b-2.json c-3.json].map { moved?(_1) }).to all(be true)
+  def moved(name)
+    mock(mover).move("/h/dude/bars/#{name}", "/f/dude/bars/#{name}") { true }
   end
 
-  it 'moves a leftover temp file that has a dude shape' do
-    put('a-1.json.tmp.42')
-    run
+  context 'with bar files that dude wrote' do
+    before { dont_allow(dirs).rmdir }
 
-    expect(moved?('a-1.json.tmp.42')).to be true
-  end
+    context 'of every shape a past version wrote' do
+      let(:names) { %w[a-1.json b-2.json c-3.json] }
+      let(:texts) do
+        {
+          '/h/dude/bars/b-2.json' => '{"input":"{}","window":null,"log":{}}',
+          '/h/dude/bars/c-3.json' => '{"input":"{}","window":null}'
+        }
+      end
 
-  it 'stays for a temp name with other text' do
-    put('a-1.json.tmp.42', 'my notes')
-    run
+      before { %w[a-1 b-2 c-3].each { moved("#{_1}.json") } }
 
-    expect(home_has?('a-1.json.tmp.42')).to be true
-  end
-
-  it 'names a bars folder that it cannot read' do
-    put('a-1.json')
-    allow(Dir).to receive(:children).with(bars).and_raise(Errno::EACCES)
-
-    expect(run).to eq ['dude/bars (cannot read)']
-  end
-
-  it 'moves a dude bar file and names nothing' do
-    put('bar-one.json', now)
-    expect(run).to eq []
-    expect(moved?('bar-one.json')).to be true
-  end
-
-  it 'stays for a file that is not JSON or not an object' do
-    put('a-1.json', 'nope')
-    put('b-2.json', '[1]')
-    run
-
-    expect(home_has?('a-1.json') && home_has?('b-2.json')).to be true
-  end
-
-  it 'stays for a name that is not a session id' do
-    put('a.b.json', now)
-    run
-
-    expect(home_has?('a.b.json')).to be true
-  end
-
-  it 'stays for a file that git tracks' do
-    put('a-1.json', now)
-    system('git', '-C', @home, 'init', '-q')
-    system('git', '-C', @home, 'add', 'dude/bars/a-1.json')
-    run
-
-    expect(home_has?('a-1.json')).to be true
-  end
-
-  it 'stays for everything when git cannot run' do
-    put('a-1.json', now)
-    allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
-    run
-
-    expect(home_has?('a-1.json')).to be true
-  end
-
-  it 'stays for everything when git fails inside a repo' do
-    put('a-1.json', now)
-    FileUtils.mkdir_p(File.join(@home, '.git'))
-    allow(Open3).to receive(:capture3)
-      .and_return(['', '', double(success?: false)])
-    run
-
-    expect(home_has?('a-1.json')).to be true
-  end
-
-  it 'removes the bars folder when it is empty' do
-    put('a-1.json', now)
-    run
-
-    expect(Dir.exist?(bars)).to be false
-  end
-
-  it 'keeps a file of the user beside the bars' do
-    put('mine.json', '{"mine":1}')
-    run
-
-    expect(home_has?('mine.json')).to be true
-  end
-
-  it 'does not touch a symlinked bars folder' do
-    target = File.join(@home, 'target')
-    FileUtils.mkdir_p(target)
-    FileUtils.mkdir_p(File.join(@home, 'dude'))
-    File.write(File.join(target, 'a-1.json'), now)
-    File.symlink(target, bars)
-    run
-
-    expect(File.file?(File.join(target, 'a-1.json'))).to be true
-  end
-
-  context 'with the disk from outside' do
-    let(:sut) { described_class.new('/h', '/f', files, dirs, shell) }
-    let(:files) { Object.new }
-    let(:dirs) { Object.new }
-    let(:shell) { Object.new }
-    let(:status) { Object.new }
-    let(:stat) { Object.new }
-    let(:mover) { Dude::Uninstall::Mover }
-    let(:names) { ['a-1.json'] }
-    let(:plain) { true }
-    let(:exist) { true }
-    let(:answer) { ["b-2.json\n", '', status] }
-    let(:git) { ['git', '-C', '/h/dude/bars', 'ls-files', '--', '.'] }
-
-    before do
-      stub(dirs).exist?('/h/dude/bars') { exist }
-      stub(dirs).children('/h/dude/bars') { names }
-      stub(dirs).empty?('/h/dude/bars') { false }
-      stub(status).success? { true }
-      stub(shell).capture3(*git) { answer }
+      it('moves the bar files of every shape') { expect(result).to eq [] }
     end
 
-    before do
-      stub(files).symlink?('/h/dude/bars') { false }
-      stub(files).exist? { true }
-      stub(files).lstat { stat }
-      stub(stat).file? { plain }
-      stub(files).read { _1.end_with?('/mine.json') ? '{"mine":1}' : now }
+    context 'as a leftover temp file' do
+      let(:names) { ['a-1.json.tmp.42'] }
+
+      before { moved('a-1.json.tmp.42') }
+
+      it('moves a temp file that has a dude shape') { expect(result).to eq [] }
     end
 
-    context 'with a file of the user and a tracked one beside the bars' do
+    context 'with a name of a bar file alone' do
+      let(:names) { ['bar-one.json'] }
+
+      before { moved('bar-one.json') }
+
+      it('moves it and names nothing') { expect(result).to eq [] }
+    end
+
+    context 'beside a file of the user and a tracked one' do
       let(:names) { %w[bar-one.json bar-two.json mine.json b-2.json] }
+      let(:answer) { ["b-2.json\n", '', status] }
+      let(:texts) { { '/h/dude/bars/mine.json' => '{"mine":1}' } }
 
       before do
-        %w[bar-one.json bar-two.json].each do |name|
-          mock(mover).move("/h/dude/bars/#{name}", "/f/dude/bars/#{name}")
-        end
+        moved('bar-one.json')
+        moved('bar-two.json')
       end
 
-      it('takes only the bars, no note') { expect(sut.run).to eq [] }
+      it('takes only the bars, no note') { expect(result).to eq [] }
+    end
+  end
+
+  context 'with a folder that cannot be read' do
+    let(:names) { raise Errno::EACCES }
+
+    let(:note) { ['dude/bars (cannot read)'] }
+
+    it('names the bars folder') { expect(result).to eq note }
+  end
+
+  context 'with the bars folder empty after the move' do
+    let(:empty) { true }
+    let(:names) { ['a-1.json'] }
+
+    before do
+      moved('a-1.json')
+      mock(dirs).rmdir('/h/dude/bars')
     end
 
-    context 'with a file that stays' do
-      before { dont_allow(mover).move }
+    it('removes the bars folder') { expect(result).to eq [] }
+  end
 
-      context 'when it is a link to a bar file' do
-        let(:plain) { false }
+  context 'with bar files that stay' do
+    before do
+      dont_allow(mover).move
+      dont_allow(dirs).rmdir
+    end
 
-        it('leaves the link') { expect(sut.run).to eq [] }
+    context 'with a temp name that has other text' do
+      let(:names) { ['a-1.json.tmp.42'] }
+      let(:texts) { { '/h/dude/bars/a-1.json.tmp.42' => 'my notes' } }
+
+      it('stays for a temp name with other text') { expect(result).to eq [] }
+    end
+
+    context 'with a file that is not JSON or not an object' do
+      let(:names) { %w[a-1.json b-2.json] }
+      let(:texts) do
+        { '/h/dude/bars/a-1.json' => 'nope', '/h/dude/bars/b-2.json' => '[1]' }
       end
 
-      context 'when its name goes on after .json' do
-        let(:names) { ['a-1.json.bak'] }
+      it('stays for it') { expect(result).to eq [] }
+    end
 
-        it('leaves it') { expect(sut.run).to eq [] }
+    context 'with a name that is not a session id' do
+      let(:names) { ['a.b.json'] }
+
+      it('stays for it') { expect(result).to eq [] }
+    end
+
+    context 'with a file that git tracks' do
+      let(:answer) { ["a-1.json\n", '', status] }
+
+      it('stays for it') { expect(result).to eq [] }
+    end
+
+    context 'when git cannot run and the seam answers' do
+      let(:answer) { raise Errno::ENOENT }
+
+      it('stays for everything') { expect(result).to eq [] }
+    end
+
+    context 'when git fails inside a repo' do
+      let(:ok) { false }
+
+      it('stays for everything') { expect(result).to eq [] }
+    end
+
+    context 'when it is a file of the user' do
+      let(:names) { ['mine.json'] }
+      let(:texts) { { '/h/dude/bars/mine.json' => '{"mine":1}' } }
+
+      it('keeps the file beside the bars') { expect(result).to eq [] }
+    end
+
+    context 'when it is a link to a bar file' do
+      let(:plain) { false }
+
+      it('leaves the link') { expect(result).to eq [] }
+    end
+
+    context 'when its name goes on after .json' do
+      let(:names) { ['a-1.json.bak'] }
+
+      it('leaves it') { expect(result).to eq [] }
+    end
+
+    context 'when there is no bars folder' do
+      let(:exist) { false }
+
+      it('names nothing') { expect(result).to eq [] }
+    end
+
+    context 'when the bars folder is a symlink' do
+      let(:link) { true }
+
+      it('does not touch it') { expect(result).to eq [] }
+    end
+  end
+
+  context 'with the real objects of the defaults' do
+    context 'with a File that says the bars folder is a link' do
+      let(:sut) { described_class.new('/h', '/f') }
+
+      before { mock(File).symlink?('/h/dude/bars') { true } }
+
+      it('does not touch it') { expect(sut.run).to eq [] }
+    end
+
+    context 'with a Dir that says there is no bars folder' do
+      let(:sut) { described_class.new('/h', '/f') }
+
+      before do
+        stub(File).symlink?('/h/dude/bars') { false }
+        mock(Dir).exist?('/h/dude/bars') { false }
       end
 
-      context 'when there is no bars folder' do
-        let(:exist) { false }
+      it('names nothing') { expect(sut.run).to eq [] }
+    end
 
-        it('names nothing') { expect(sut.run).to eq [] }
+    context 'with an Open3 that cannot run git' do
+      let(:sut) { described_class.new('/h', '/f', files, dirs) }
+
+      before do
+        dont_allow(Dude::Uninstall::Mover).move
+        mock(Open3).capture3(*git) { raise Errno::ENOENT }
       end
 
-      context 'when git is not there' do
-        let(:answer) { raise Errno::ENOENT }
+      it('stays for everything') { expect(result).to eq [] }
+    end
 
-        it('leaves all, with no note') { expect(sut.run).to eq [] }
+    context 'with a Mover that moves to the folder' do
+      let(:sut) { described_class.new('/h', '/f', files, dirs, shell) }
+
+      before do
+        stub(FileUtils).mkdir_p
+        mock(FileUtils).mv('/h/dude/bars/a-1.json', '/f/dude/bars/a-1.json')
       end
+
+      it('moves the bar file') { expect(sut.run).to eq [] }
     end
   end
 end

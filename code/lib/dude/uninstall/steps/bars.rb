@@ -14,12 +14,11 @@ module Dude
         ].map(&:sort).freeze
         FILE = /\A(.+)\.json(\.tmp\.\d+)?\z/
 
-        def initialize(home, folder, files = File, dirs = Dir, shell = Open3)
-          @dir = File.join(home, 'dude', 'bars')
-          @folder = File.join(folder, 'dude', 'bars')
-          @files = files
-          @dirs = dirs
-          @shell = shell
+        def initialize(
+          home, folder, files = File, dirs = Dir, shell = Open3, mover = Mover
+        )
+          @dir, @folder = [home, folder].map { File.join(_1, 'dude', 'bars') }
+          @files, @dirs, @shell, @mover = files, dirs, shell, mover
         end
 
         def run
@@ -34,7 +33,7 @@ module Dude
         private
 
         def sweep
-          tracked = tracked_names
+          tracked = git_names
           @dirs.children(@dir).each { move(_1, tracked) } if tracked
           @dirs.rmdir(@dir) if @dirs.empty?(@dir)
         end
@@ -43,7 +42,7 @@ module Dude
           from = File.join(@dir, name)
           return unless own?(name, from, tracked)
 
-          Mover.move(from, File.join(@folder, name))
+          @mover.move(from, File.join(@folder, name))
         end
 
         def own?(name, from, tracked)
@@ -63,7 +62,7 @@ module Dude
           false
         end
 
-        def tracked_names
+        def git_names
           out, _err, status = @shell.capture3(
             'git', '-C', @dir, 'ls-files', '--', '.'
           )
