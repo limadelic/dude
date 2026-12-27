@@ -71,5 +71,25 @@ describe Dude::Helpers::Power::DropStruck do
         expect(sut.call).to be_nil
       end
     end
+
+    context 'when a glob comes beside the struck dude' do
+      let(:words) { %w[@ walter *zz* rm] }
+
+      before { dont_allow(roster).drop }
+
+      it 'drops nothing and returns nothing' do
+        expect(sut.call).to be_nil
+      end
+    end
+
+    context 'when no name is given' do
+      let(:words) { %w[rm] }
+
+      before { dont_allow(roster).drop }
+
+      it 'drops nothing and returns nothing' do
+        expect(sut.call).to be_nil
+      end
+    end
   end
 end
