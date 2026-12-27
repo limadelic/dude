@@ -33,10 +33,6 @@ describe Dude::Grammar::SwitchName do
     e.message
   end
 
-  def rewrite_bare(args)
-    described_class.rewrite(args, registry, commands, typed, [])
-  end
-
   context 'reads on and off as the name sentence' do
     {
       ['kiwi', 'on'] => %w[@ kiwi on],
@@ -235,13 +231,15 @@ describe Dude::Grammar::SwitchName do
 
   context 'when no switches are given' do
     let(:on_off) { Object.new }
+    let(:args) { %w[kiwi on] }
+    let(:wake) { described_class.rewrite(args, registry, commands, typed, []) }
 
     before do
       mock(Dude::Grammar::OnOffDude).new(registry, [], anything) { on_off }
-      stub(on_off).taken? { false }
+      mock(on_off).taken?(%w[kiwi], 'on', []) { false }
     end
 
-    it('wakes kiwi') { expect(rewrite_bare(%w[kiwi on])).to eq(%w[@ kiwi on]) }
+    it('wakes kiwi') { expect(wake).to eq(%w[@ kiwi on]) }
   end
 
   context 'when rm is a command word' do
