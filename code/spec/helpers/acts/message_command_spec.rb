@@ -48,6 +48,10 @@ describe Dude::Helpers::Acts::MessageCommand do
     e
   end
 
+  def says(text)
+    expect { expect(quiet).to be_nil }.to output(text).to_stdout
+  end
+
   before do
     stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
@@ -66,9 +70,9 @@ describe Dude::Helpers::Acts::MessageCommand do
         mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }.ordered
       end
 
-      it('sends in order and does not exit') { expect(quiet).to be_nil }
+      it('sends the text to each dude in order') { expect(quiet).to be_nil }
 
-      it('says who got it') { expect { quiet }.to output(both_sent).to_stdout }
+      it('says each dude that got it') { says(both_sent) }
     end
 
     context 'when a dude is not live' do
@@ -79,13 +83,13 @@ describe Dude::Helpers::Acts::MessageCommand do
         mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }
       end
 
-      it('says off, rest') { expect { quiet }.to output(off_sent).to_stdout }
+      it('says it is off, sends the rest') { says(off_sent) }
     end
 
     context 'when a dude is held' do
       before { stub(fern).call { :held } }
 
-      it('says held by') { expect { quiet }.to output(held_sent).to_stdout }
+      it('says held by and exits 0') { says(held_sent) }
     end
 
     context 'when no dude is live' do
