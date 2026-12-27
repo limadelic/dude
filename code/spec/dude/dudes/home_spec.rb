@@ -141,6 +141,17 @@ describe Dude::Dudes::Home do
     end
   end
 
+  describe 'with the real File' do
+    let(:real) { described_class.new(folder, 'fig', 'robin', tools:, dirs:) }
+
+    before do
+      mock(File).exist?(silos) { true }
+      mock(File).exist?(path) { false }
+    end
+
+    it('reads the real File for silos') { expect(real.path).to eq(silos) }
+  end
+
   describe 'make with no dom' do
     let(:sut) { described_class.new(folder, nil, 'finch', **roles) }
     let(:path) { "#{dudes}/finch" }
