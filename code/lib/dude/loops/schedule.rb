@@ -5,38 +5,22 @@ require_relative 'transcript'
 module Dude
   module Loops
     class Schedule
-      def initialize(dir, session_id, parent_id)
-        @dir = dir
-        @session_id = session_id
-        @parent_id = parent_id
+      def initialize(carried, own, parent)
+        @carried = carried
+        @own = own
+        @parent = parent
       end
 
       def call
         tasks = carry
-        transcript(@session_id)&.replay(tasks)
-        transcript(@parent_id)&.drop(tasks)
-        tasks
+        Transcript.new(@own).replay(tasks)
+        Transcript.new(@parent).drop(tasks)
       end
 
       private
 
-      def transcript(id)
-        return unless id
-
-        path = Dir.glob("#{Dir.home}/.claude/projects/*/#{id}.jsonl").first
-        Transcript.new(path) if path
-      end
-
       def carry
-        tasks = {}
-        File.foreach(parent_path) { |line| tasks = track(tasks, line) }
-        tasks
-      rescue Errno::ENOENT
-        {}
-      end
-
-      def parent_path
-        "#{@dir}/parent-transcript.jsonl"
+        @carried.inject({}) { |tasks, line| track(tasks, line) }
       end
 
       def track(tasks, line)

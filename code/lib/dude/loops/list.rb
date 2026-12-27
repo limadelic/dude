@@ -61,9 +61,21 @@ module Dude
 
       def tasks(dir, state)
         session = state['resumeSessionId'] || state['sessionId']
-        Schedule.new(dir, session, state['forkParentSessionId'])
+        parent = state['forkParentSessionId']
+        Schedule.new(carry(dir), transcript(session), transcript(parent))
           .call
           .uniq { |_id, task| task.values_at('cron', 'prompt') }
+      end
+
+      def carry(dir) = lines("#{dir}/parent-transcript.jsonl")
+
+      def transcript(id)
+        id ? lines("#{Dir.home}/.claude/projects/*/#{id}.jsonl") : []
+      end
+
+      def lines(pattern)
+        path = Dir.glob(pattern).first
+        path ? File.foreach(path) : []
       end
 
       def name(state)

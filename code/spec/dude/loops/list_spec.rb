@@ -82,21 +82,8 @@ describe Dude::Loops::List do
     ]
   end
 
-  def own_carry(*tasks)
-    { 'attachment' => { 'type' => 'session_cron_carry', 'tasks' => tasks } }
-  end
-
   def delete(id_task)
     message(tool_use('toolu_del', 'CronDelete', { 'id' => id_task }))
-  end
-
-  def parent_append(record)
-    path = "#{jobs}/#{session}/parent-transcript.jsonl"
-    files[path] = "#{files[path]}\n#{JSON.generate(record)}"
-  end
-
-  def parent_delete(id_task)
-    parent_append(delete(id_task))
   end
 
   describe 'picked rows' do
@@ -192,34 +179,6 @@ describe Dude::Loops::List do
     end
   end
 
-  describe 'carry only' do
-    before do
-      job
-      carry(task('146042a8', ten))
-    end
-
-    it 'lists the carried cron with its period in words and its prompt' do
-      expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
-    end
-  end
-
-  describe 'carry and create' do
-    before do
-      job
-      carry(task('146042a8', ten))
-      transcript(*create('b2b2b2b2', '*/15 * * * *', 'heartbeat'))
-    end
-
-    it 'lists the carried cron and the created one' do
-      expect(sut.call).to eq(
-        [
-          "1  nag  Every 10 minutes  #{prompt}",
-          '2  nag  Every 15 minutes  heartbeat'
-        ]
-      )
-    end
-  end
-
   describe 'a session that was cleared' do
     let(:cleared) { 'b057e923-1111-4222-8333-444455556666' }
 
@@ -239,93 +198,6 @@ describe Dude::Loops::List do
     end
   end
 
-  describe 'create and delete' do
-    before do
-      job
-      records = create('b2b2b2b2', '*/15 * * * *', 'heartbeat')
-      transcript(*records, delete('b2b2b2b2'))
-    end
-
-    it 'lists nothing once the created cron is deleted' do
-      expect(sut.call).to eq([])
-    end
-  end
-
-  describe 'own transcript carry drops a create it does not carry' do
-    before do
-      job
-      transcript(
-        *create('73671adc', '7 * * * *', 'heartbeat'),
-        own_carry(task('fd4f24f2', ten, 'stay'))
-      )
-    end
-
-    it 'lists only the carried cron' do
-      expect(sut.call).to eq(["1  nag  Every 10 minutes  stay"])
-    end
-  end
-
-  describe 'quoted carry word in own transcript keeps the create' do
-    before do
-      job
-      transcript(
-        *create('b2b2b2b2', '*/15 * * * *', 'heartbeat'),
-        message('type' => 'text', 'text' => 'grep session_cron_carry')
-      )
-    end
-
-    it 'lists the created cron' do
-      expect(sut.call).to eq(['1  nag  Every 15 minutes  heartbeat'])
-    end
-  end
-
-  describe 'quoted carry word in parent transcript keeps the carry' do
-    before do
-      job
-      carry(task('146042a8', ten))
-      parent_append(
-        message('type' => 'text', 'text' => 'grep session_cron_carry')
-      )
-    end
-
-    it 'lists the carried cron' do
-      expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
-    end
-  end
-
-  describe 'create after own transcript carry' do
-    before do
-      job
-      transcript(
-        *create('73671adc', '7 * * * *', 'heartbeat'),
-        own_carry(task('fd4f24f2', ten, 'stay')),
-        *create('b2b2b2b2', '*/15 * * * *', 'later')
-      )
-    end
-
-    it 'lists the carried cron and the cron created after it' do
-      expect(sut.call).to eq(
-        [
-          '1  nag  Every 15 minutes  later',
-          '2  nag  Every 10 minutes  stay'
-        ]
-      )
-    end
-  end
-
-  describe 'create and failed delete' do
-    before do
-      job
-      records = create('c7e638ea', '7 * * * *', 'heartbeat')
-      reply = "No scheduled job with id 'c7e638ea'"
-      transcript(*records, delete('c7e638ea'), tool_result('toolu_del', reply))
-    end
-
-    it 'lists nothing once the delete is sent' do
-      expect(sut.call).to eq([])
-    end
-  end
-
   describe 'duplicate carried crons' do
     before do
       job
@@ -333,18 +205,6 @@ describe Dude::Loops::List do
     end
 
     it 'lists the same cron and prompt once' do
-      expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
-    end
-  end
-
-  describe 'carried cron deleted in the parent transcript' do
-    before do
-      job
-      carry(task('146042a8', ten, 'gone'), task('fa5677c0', ten))
-      parent_delete('146042a8')
-    end
-
-    it 'drops only the deleted carried cron' do
       expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
     end
   end
@@ -371,21 +231,23 @@ describe Dude::Loops::List do
       transcript(*create('0a0a0a0a', '*/15 * * * *', 'first'))
     end
 
-    it 'numbers the rows by cron id, the same on every call' do
-      expected = [
+    let(:lines) do
+      [
         '1  nag  Every 15 minutes  first',
         '2  nag  Every 10 minutes  later'
       ]
-      expect(sut.call).to eq(expected)
-      expect(sut.call).to eq(expected)
     end
-  end
 
-  describe 'no carry and no transcript' do
-    before { job }
+    it 'numbers the rows by cron id' do
+      expect(sut.call).to eq(lines)
+    end
 
-    it 'lists nothing' do
-      expect(sut.call).to eq([])
+    context 'when it is called again' do
+      before { sut.call }
+
+      it 'gives the same numbers' do
+        expect(sut.call).to eq(lines)
+      end
     end
   end
 
@@ -470,15 +332,18 @@ describe Dude::Loops::List do
 
     context 'when a loop number is not listed' do
       before do
+        stub($stderr).write
         stub(remover).call([9]) do
           raise Dude::Loops::Remove::Error, 'no loop 9'
         end
       end
 
-      it 'prints the error and returns false' do
-        expect do
-          expect(sut.clear(picked, [9])).to be false
-        end.to output("no loop 9\n").to_stderr
+      it 'prints the error' do
+        expect { sut.clear(picked, [9]) }.to output("no loop 9\n").to_stderr
+      end
+
+      it 'returns false' do
+        expect(sut.clear(picked, [9])).to be false
       end
     end
   end

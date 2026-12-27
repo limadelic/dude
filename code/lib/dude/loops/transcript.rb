@@ -7,18 +7,18 @@ module Dude
       MARKER = /Cron|Scheduled recurring job/
       SCHEDULED = /Scheduled recurring job (\w+)/
 
-      def initialize(path)
-        @path = path
+      def initialize(lines)
+        @lines = lines
       end
 
       def replay(tasks)
         pending = {}
-        File.foreach(@path) { |line| step(line, tasks, pending) }
+        @lines.each { |line| step(line, tasks, pending) }
         tasks
       end
 
       def drop(tasks)
-        File.foreach(@path) do |line|
+        @lines.each do |line|
           deleted(line).each { |id| tasks.delete(id) }
         end
         tasks
