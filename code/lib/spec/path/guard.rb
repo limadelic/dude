@@ -16,22 +16,34 @@ module Spec
 
         def install
           prepare
-          ENV['PATH'] = "#{dir}:#{claude_dir}:#{ENV.fetch('PATH')}"
+          ENV['PATH'] = path_with(dirs, ENV.fetch('PATH'))
           scan
-          check_shells
-          at_exit { remove([dir, claude_dir, env['HOME']]) }
+          check_shells(dirs, env)
+          at_exit { remove([*dirs, env['HOME']]) }
         end
 
-        def check_shells
-          process_check([dir, claude_dir], env)
-          return unless zsh?
-
-          check([dir, claude_dir], env)
-          check([dir, claude_dir], env, %w[-c])
+        def dirs
+          [dir, claude_dir]
         end
 
-        def zsh?
-          !Host.which('zsh', ENV.fetch('PATH')).empty?
+        def path_with(dirs, path)
+          [*dirs, path].join(':')
+        end
+
+        def check_shells(dirs, env)
+          process_check(dirs, env)
+          return unless zsh?(env)
+
+          check(dirs, env)
+          check(dirs, env, %w[-c])
+        end
+
+        def zsh?(env)
+          !Host.which('zsh', search(env)).empty?
+        end
+
+        def search(env)
+          env.fetch('PATH', ENV.fetch('PATH'))
         end
 
         def prepare
@@ -60,7 +72,7 @@ module Spec
         end
 
         def process_check(dirs, env = {})
-          path = env.fetch('PATH', ENV.fetch('PATH'))
+          path = search(env)
           found = NAMES.to_h { |name| [name, Host.which(name, path)] }
           verify('process', found, dirs)
         end
@@ -69,8 +81,8 @@ module Spec
           verify('zsh', lookup(['zsh', *flags], env, bin), dirs)
         end
 
-        def shell_check(bin, home)
-          check([dir, claude_dir, bin], zsh_env(home), %w[-lic], bin)
+        def shell_check(dirs, bin, home)
+          check(dirs, zsh_env(home), %w[-lic], bin)
         end
 
         def zsh_env(home)
@@ -86,8 +98,7 @@ module Spec
         end
 
         def key(shell, env, marks)
-          path = env.fetch('PATH', ENV.fetch('PATH'))
-          [shell, marks.mark(rc_text(env['HOME'])), marks.mark(path)]
+          [shell, marks.mark(rc_text(env['HOME'])), marks.mark(search(env))]
         end
 
         def rc_text(home)
