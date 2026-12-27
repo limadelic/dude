@@ -2,7 +2,7 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/session_colors'
 
 colors = Dude::Dudes::Lists::SessionColors::BACKGROUNDS
-xterm = { '48;5;208' => [255, 135, 0], '48;5;205' => [255, 95, 175] }
+xterm = { colors['orange'] => [255, 135, 0], colors['pink'] => [255, 95, 175] }
 rgb_of = lambda do |code|
   next xterm[code] if xterm.key?(code)
 
@@ -105,7 +105,7 @@ describe Dude::Dudes::Lists::SessionColors do
     let(:color) { 'green' }
     let(:row) { { 'name' => 'nag', 'sessionId' => 'sid-1', 'pid' => 4003 } }
     let(:line) { sut.live(row) }
-    let(:bold) { "  \e[30;42m\e[1mnag\e[0m" }
+    let(:bold) { "  \e[30;#{colors['green']}m\e[1mnag\e[0m" }
 
     it('paints the name bold on top of the color') { expect(line).to eq(bold) }
 
@@ -153,7 +153,7 @@ describe Dude::Dudes::Lists::SessionColors do
     context 'when the dude is live with a color and a pid' do
       let(:jobs) { [{ sessionId: 'sid-2', color: 'green' }] }
       let(:live) { { 'sessionId' => 'sid-2', 'pid' => 4001 } }
-      let(:wanted) { painted('30;42') }
+      let(:wanted) { painted("30;#{colors['green']}") }
 
       it('paints the name on the color') { expect(line).to eq(wanted) }
 
@@ -167,7 +167,7 @@ describe Dude::Dudes::Lists::SessionColors do
 
     context 'when the dude is gone with a color' do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'green' }] }
-      let(:struck) { "  \e[30;42m\e[9mnag\e[0m" }
+      let(:struck) { "  \e[30;#{colors['green']}m\e[9mnag\e[0m" }
 
       it('strikes the name on the color') { expect(line).to eq(struck) }
 
@@ -202,7 +202,7 @@ describe Dude::Dudes::Lists::SessionColors do
     context 'when the dude is off with a color' do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'green' }] }
       let(:parked_rows) { { 'nag' => { 'id' => 'sid-1' } } }
-      let(:green) { "  \e[30;42mnag\e[0m" }
+      let(:green) { "  \e[30;#{colors['green']}mnag\e[0m" }
 
       it('paints its off name on the color') { expect(line).to eq(green) }
     end
