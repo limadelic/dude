@@ -44,6 +44,17 @@ describe Dude::Uninstall::StateFiles do
     it('moves each state file into the folder') { expect(result).to eq [] }
   end
 
+  context 'with a status file that has all five keys' do
+    let(:there) { ['/h/status.json'] }
+    let(:texts) { { '/h/status.json' => all_keys } }
+    let(:keys) { %w[base spent date month_spend_at_day_start days_left] }
+    let(:all_keys) { JSON.generate(keys.to_h { [_1, 1] }) }
+
+    before { mock(mover).move('/h/status.json', '/f/status.json') { true } }
+
+    it('moves it into the folder') { expect(result).to eq [] }
+  end
+
   context 'with the restart file' do
     let(:there) { ['/h/dude/restart'] }
 
