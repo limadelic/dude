@@ -130,6 +130,7 @@ describe Dude::Dudes::Moves::Relocate::Move do
       session_call('one', 'otter')
       session_call('two', 'otter ⑂ dew')
       mock(session).call.twice
+      dont_allow(sessions).new('three', 'fig', homes, {}, lines: false)
     end
 
     it('moves the group and leaves a dude on another home') { move.call }
