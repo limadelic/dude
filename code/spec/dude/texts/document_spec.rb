@@ -77,6 +77,62 @@ describe Dude::Texts::Document do
     it('finds after a fence') { printed(%w[riley]).to output(riley).to_stdout }
   end
 
+  context 'with sub sections' do
+    let(:text) { "# Top\n\n## Sub\n\nbody\n\n# Other\n\nx\n" }
+    let(:top) { "# Top\n\n## Sub\n\nbody\n" }
+
+    it('keeps the sub sections') { printed(%w[top]).to output(top).to_stdout }
+  end
+
+  context 'with several words' do
+    let(:text) { "# Plan Mode\n\nx\n\n# Plan Notes\n\n# Mode Notes\n" }
+    let(:mode) { "# Plan Mode\n\nx\n" }
+
+    it('joins the words') { printed(%w[plan mode]).to output(mode).to_stdout }
+  end
+
+  context 'with a bad byte' do
+    let(:content) { "# Bad\n\nBad byte: \xFF here.\n".b }
+    let(:text) { content.dup.force_encoding('UTF-8') }
+
+    it('prints it as it is') { printed(%w[bad]).to output(text).to_stdout }
+  end
+
+  context 'with a bad byte and an emoji' do
+    let(:content) { "# Bad\n\nBad byte: \xFF here. 🌊\n".b }
+    let(:text) { content.dup.force_encoding('UTF-8') }
+
+    it('prints the whole file') { printed([]).to output(text).to_stdout }
+  end
+
+  context 'with a fence inside a section' do
+    let(:text) { "# Fenced\n\n```\n# not a heading\n```\n\n# After\n" }
+    let(:fenced) { "# Fenced\n\n```\n# not a heading\n```\n" }
+
+    it('keeps the fence') { printed(%w[fenced]).to output(fenced).to_stdout }
+  end
+
+  context 'with a fence closed by another mark' do
+    let(:text) { "```\n~~~\n```\n\n# After\n\n- later\n" }
+    let(:tail) { "# After\n\n- later\n" }
+
+    it('closes with same mark') { printed(%w[after]).to output(tail).to_stdout }
+  end
+
+  context 'with a fence closed by a shorter mark' do
+    let(:text) { "# Fenced\n\n````\n```\n# not a heading\n````\n\n# After\n" }
+    let(:fenced) { "# Fenced\n\n````\n```\n# not a heading\n````\n" }
+
+    it('needs a long mark') { printed(%w[fenced]).to output(fenced).to_stdout }
+  end
+
+  context 'with text after the closing mark' do
+    let(:text) { "```\n```ruby\n# not a heading\n```\n" }
+    let(:missing) { 'no section named not a heading' }
+
+    it('does not close the fence') { exits(%w[not a heading], missing) }
+  end
+
   context 'with no file' do
     let(:exists) { false }
 
