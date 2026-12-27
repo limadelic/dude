@@ -127,7 +127,11 @@ describe Dude::StatusLine::SectionBuilder do
 
       it('builds the pieces in line order') { expect(shown).to eq(pinned) }
 
-      it('hides an absent band') { expect(usage).not_to include(yellow) }
+      let(:plain) do
+        "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[32m🌛 █░░░░░░░░\e[0m"
+      end
+
+      it('hides an absent band') { expect(usage).to eq(plain) }
 
       context 'with the exact window lengths' do
         before do
@@ -155,11 +159,11 @@ describe Dude::StatusLine::SectionBuilder do
         let(:limits) { { 'seven_day' => seven_day } }
         let(:sun_value) { :yellow }
 
-        it('shows no dude list') { expect(usage).not_to include('🧙') }
+        let(:windowless) do
+          "\e[32m🌞 ░░░░░░░░░\e[0m  \e[32m🌛 █░░░░░░░░\e[0m"
+        end
 
-        it('empties the five-hour bar') { expect(usage).to include(empty_sun) }
-
-        it('hides a windowless band') { expect(usage).not_to include(yellow) }
+        it('shows the windowless usage') { expect(usage).to eq(windowless) }
       end
 
       context 'with no seven-day window' do
@@ -182,19 +186,31 @@ describe Dude::StatusLine::SectionBuilder do
       context 'with no resets_at on the five-hour window' do
         let(:five_hour) { { 'used_percentage' => 41 } }
 
-        it('shows the used share') { expect(usage).to include(sun_bar) }
+        let(:used_share) do
+          "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[32m🌛 █░░░░░░░░\e[0m"
+        end
+
+        it('shows the used share') { expect(usage).to eq(used_share) }
       end
 
       context 'with a five-hour band value' do
         let(:sun_value) { :yellow }
 
-        it('shows the five-hour band') { expect(usage).to include(yellow) }
+        let(:band_five) do
+          "\e[48;5;226m🌞 \e[0m\e[32m████░░░░░\e[0m 🧙 \e[32m🌛 █░░░░░░░░\e[0m"
+        end
+
+        it('shows the five-hour band') { expect(usage).to eq(band_five) }
       end
 
       context 'with a five-hour window at 78 percent' do
         let(:five_hour) { sun_five }
 
-        it('colors by five-hour') { expect(usage).to include(sun_green) }
+        let(:green_five) do
+          "\e[32m🌞 ███████░░\e[0m 🧙 \e[32m🌛 █░░░░░░░░\e[0m"
+        end
+
+        it('colors by five-hour') { expect(usage).to eq(green_five) }
       end
 
       context 'with a five-hour window at 85 percent with an hour left' do
@@ -212,13 +228,21 @@ describe Dude::StatusLine::SectionBuilder do
       context 'with a seven-day window at 56 percent' do
         let(:seven_day) { week_56 }
 
-        it('colors by seven-day') { expect(usage).to include(week_green) }
+        let(:green_week) do
+          "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[32m🌛 █████░░░░\e[0m"
+        end
+
+        it('colors by seven-day') { expect(usage).to eq(green_week) }
       end
 
       context 'with a seven-day band value' do
         let(:week_value) { :red }
 
-        it('shows the seven-day band') { expect(usage).to include(red) }
+        let(:red_week) do
+          "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[41m🌛 \e[0m\e[32m█░░░░░░░░\e[0m"
+        end
+
+        it('shows the seven-day band') { expect(usage).to eq(red_week) }
       end
 
       context 'with no dude hot' do
