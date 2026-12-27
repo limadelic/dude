@@ -67,9 +67,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
         end
       end
 
-      it('builds the default checkpoint, bar from the cache') do
-        expect(bar).to eq '🌛 $40.00'
-      end
+      it('builds its own checkpoint') { expect(bar).to eq '🌛 $40.00' }
     end
   end
 
