@@ -10,13 +10,13 @@ module Cuke
     def self.start
       return if @@server
 
-      port = find_free_port
-      @@server = create_server(port)
-      setup_server_route
-      start_server_thread(port)
+      port = free_port
+      @@server = build(port)
+      add_route
+      serve(port)
     end
 
-    def self.create_server(port)
+    def self.build(port)
       WEBrick::HTTPServer.new(
         Port: port,
         AccessLog: [],
@@ -24,14 +24,14 @@ module Cuke
       )
     end
 
-    def self.setup_server_route
+    def self.add_route
       @@server.mount_proc '/' do |req, res|
         res['Content-Type'] = 'application/json'
         res.body = @@response_data.to_json
       end
     end
 
-    def self.start_server_thread(port)
+    def self.serve(port)
       Thread.new { @@server.start }
       sleep 0.1
       ENV['CLAUDE_ACTIVITY_URL'] = "http://127.0.0.1:#{port}/"
@@ -44,12 +44,12 @@ module Cuke
       end
     end
 
-    def self.find_free_port
+    def self.free_port
       server = TCPServer.new('127.0.0.1', 0)
       port = server.addr[1]
       server.close
       port
     end
-    private_class_method :find_free_port
+    private_class_method :free_port
   end
 end
