@@ -10,7 +10,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   let(:usage) { { 'used_credits' => 5000 } }
   let(:text) { JSON.generate(body) }
   let(:reply) { text }
-  let(:url) { 'https://api.example.test/usage' }
+  let(:url) { described_class::API_URL }
   let(:headers) do
     {
       'Authorization' => 'Bearer test_token',
@@ -19,18 +19,17 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
       'User-Agent' => 'claude-code/latest'
     }
   end
-  let(:sut) { described_class.new('test_token', url, http) }
+  let(:sut) { described_class.new('test_token', http) }
   let(:result) { sut.fetch }
 
   before { port.get(URI(url), headers) { reply } }
 
-  context 'when no url is given' do
-    let(:sut) { described_class.new('test_token', nil, http) }
-    let(:default) { 'https://api.anthropic.com/api/oauth/usage' }
+  context 'when no http is given' do
+    let(:sut) { described_class.new('test_token') }
 
-    before { mock(http).get(URI(default), headers) { text } }
+    before { mock(Dude::StatusLine::Spend::Http).new.with_no_args { http } }
 
-    it('asks the api of anthropic') { expect(result[:spend]).to eq 50.0 }
+    it('asks the real api') { expect(result[:spend]).to eq 50.0 }
   end
 
   describe 'the user agent' do
@@ -40,11 +39,9 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   end
 
   describe 'the spend' do
-    it 'is in dollars' do
-      expect(result[:spend]).to eq 50.0
-    end
+    it('is in dollars') { expect(result[:spend]).to eq 50.0 }
 
-    context 'when the activity server replies' do
+    context 'when the API replies' do
       let(:body) do
         {
           'results' => [{ 'metrics' => { 'spend' => 12.5 } }],
@@ -52,9 +49,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
         }
       end
 
-      it 'comes from its metrics' do
-        expect(result).to eq(spend: 12.5, limit: 250.0)
-      end
+      it('is the metric') { expect(result).to eq(spend: 12.5, limit: 250.0) }
     end
 
     context 'when used_credits is 0' do
@@ -137,44 +132,6 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
       let(:reply) { raise 'network error' }
 
       it('returns nil') { expect(result).to be_nil }
-    end
-  end
-
-  context 'when the url is broken' do
-    let(:sut) { described_class.new('test_token', 'http://[', http) }
-
-    it('returns nil') { expect(result).to be_nil }
-  end
-
-  context 'when the url is not http' do
-    let(:url) { 'ftp://localhost/' }
-
-    it('returns nil') { expect(result).to be_nil }
-  end
-
-  describe 'plain http' do
-    context 'with a host that is not loopback' do
-      let(:url) { 'http://api.example.test/' }
-
-      it('returns nil') { expect(result).to be_nil }
-    end
-
-    context 'with loopback' do
-      let(:url) { 'http://127.0.0.1:1/' }
-
-      it('returns the spend') { expect(result[:spend]).to eq 50.0 }
-    end
-
-    context 'with localhost' do
-      let(:url) { 'http://localhost:1/' }
-
-      it('returns the spend') { expect(result[:spend]).to eq 50.0 }
-    end
-
-    context 'with ipv6 loopback' do
-      let(:url) { 'http://[::1]:8080/' }
-
-      it('returns the spend') { expect(result[:spend]).to eq 50.0 }
     end
   end
 end

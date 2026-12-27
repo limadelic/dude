@@ -9,9 +9,8 @@ module Dude
         API_URL = 'https://api.anthropic.com/api/oauth/usage'
         LOOPBACK = %w[127.0.0.1 localhost ::1].freeze
 
-        def initialize(token, api_url = nil, http = Http.new)
+        def initialize(token, http = Http.new)
           @token = token
-          @api_url = api_url || API_URL
           @http = http
         end
 
@@ -23,7 +22,7 @@ module Dude
 
         private
 
-        def uri = @uri ||= URI(@api_url)
+        def uri = @uri ||= URI(API_URL)
 
         def secure?
           return true if uri.scheme == 'https'
