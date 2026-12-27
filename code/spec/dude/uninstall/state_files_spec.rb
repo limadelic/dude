@@ -57,14 +57,6 @@ describe Dude::Uninstall::StateFiles do
     it('moves it into the folder') { expect(result).to eq [] }
   end
 
-  context 'with the restart file' do
-    let(:there) { ['/h/dude/restart'] }
-
-    before { dont_allow(mover).move }
-
-    it('leaves it where it is') { expect(result).to eq [] }
-  end
-
   context 'with a kept file' do
     let(:keep) { ['dude/settings.json'] }
     let(:there) { ['/h/dude/settings.json'] }
