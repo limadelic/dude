@@ -346,13 +346,20 @@ describe Dude::Helpers::NewCommand do
   context 'when a fork is named in the set' do
     let(:words) { %w[@ dew new fork kit] }
     let(:named) { Object.new }
+    let(:refusal) { 'failed: dew is a fork' }
 
     before do
       mock(Dude::Dudes::Lists::Named).new(anything, registry) { named }
       mock(named).refuse { raise Dude::Refusal, 'dew is a fork' }
     end
 
+    before do
+      stub(targets).call { [otter] }
+      dont_allow(Dude::Helpers::NewForks).new
+    end
+
     it('refuses it') { expect { sut.call }.to raise_error(Dude::Refusal) }
+    it('says the refusal') { expect(run_sut.message).to eq(refusal) }
   end
 
   context 'when a fork of the dudes in a set is made' do
@@ -487,5 +494,26 @@ describe Dude::Helpers::NewCommand do
     it('adds the row of the free fork only') { run_sut }
     it('says the taken fork') { expect { run_sut }.to output(taken).to_stderr }
     it('says it is made') { expect { run_sut }.to output(lark_made).to_stdout }
+  end
+
+  context 'when one fork of an at set is taken' do
+    let(:words) { %w[@ otter @ lark new fork kit] }
+    let(:lark) { Dude::Helpers::Target::MoveTarget.new('lark', 'l1', nil) }
+    let(:lark_row) { { 'parent' => 'lark', 'fork' => 'kit' } }
+    let(:rows) do
+      {
+        'otter ⑂ kit' => { 'id' => 'k1', 'parent' => 'otter', 'fork' => 'kit' }
+      }
+    end
+
+    before do
+      stub(targets).call { [otter, lark] }
+      mock(selection).call
+      stub(parentage).fork?('otter') { false }
+      stub(parentage).fork?('lark') { false }
+      mock(roster).add('silos', 'lark ⑂ kit', lark_row)
+    end
+
+    it('exits 1 when a fork is taken') { expect(run_sut.status).to eq(1) }
   end
 end
