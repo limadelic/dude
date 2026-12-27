@@ -315,13 +315,11 @@ describe Dude::Uninstall::DomLinks do
     context 'when a dude of the parent stays' do
       let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' }) }
       let(:plan) { sut(doms, rows).plan }
+      let(:kept_notes) { [kept('ann'), kept('ann  🐶'), kept(fork)] }
 
       def kept(name) = "#{at(name)} (its dudes stay)"
 
-      it('keeps the links of the parent and the fork') do
-        expect(plan.notes).to eq [kept('ann'), kept('ann  🐶'), kept(fork)]
-      end
-
+      it('names the kept links') { expect(plan.notes).to eq kept_notes }
       it('moves nothing') { expect(plan.moves).to eq [] }
     end
 
