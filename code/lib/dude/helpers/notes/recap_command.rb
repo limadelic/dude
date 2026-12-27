@@ -31,7 +31,7 @@ module Dude
 
         desc "guard", "Block writes to another session's local", hide: true
         def guard
-          refusal = guarded_refusal
+          refusal = gate_refusal
           return unless refusal
 
           warn refusal
@@ -46,25 +46,18 @@ module Dude
 
         def self.hook_data(text)
           data = JSON.parse(text)
-          data if data.is_a?(Hash) && home_dir?(data['cwd'])
-        rescue JSON::ParserError
-          nil
+          data if File.directory?(data['cwd'])
         end
 
         def self.show(data, home)
           block = Dude::Local::Block.new(data, "#{home}/.claude")
           text = Dude::Local::Recap::Line.new(data, block).call
           puts text unless text.to_s.empty?
-          $stdout.flush
-        end
-
-        def self.home_dir?(cwd)
-          cwd.is_a?(String) && File.directory?(cwd)
         end
 
         private
 
-        def guarded_refusal
+        def gate_refusal
           return if @stdin.tty?
 
           data = RecapCommand.hook_data(@stdin.read)
