@@ -60,6 +60,11 @@ describe Dude::Grammar::SwitchName do
       ['rm', '1', '3'] => %w[rm 1 3],
       ['rm', '1'] => %w[rm 1],
       ['mv', 'sage'] => %w[mv sage],
+      ['mv', 'kiwi'] => %w[mv kiwi],
+      ['mv', 'kiwi', 'fig'] => %w[@ kiwi mv fig],
+      ['mv', 'zed', 'dom', 'fig'] => 'failed: no dude named zed',
+      ['birch', 'mv', 'fig', 'dom', 'fog'] =>
+        ['@', 'lime.birch', 'mv', 'fig', 'dom', 'fog'],
       ['kiwi', 'rm', 'the', 'file'] => %w[kiwi rm the file],
       ['dom', 'plum', 'rm'] => %w[dom plum rm],
       ['nags', 'rm'] => %w[nags rm],
@@ -80,6 +85,7 @@ describe Dude::Grammar::SwitchName do
       ['color', 'kiwi', 'green'] => %w[@ kiwi color green],
       ['color', 'kiwi'] => %w[@ kiwi color],
       ['color', 'green'] => %w[color green],
+      ['kiwi', 'color'] => %w[@ kiwi color],
       ['color', 'kiwi', 'x'] => %w[color kiwi x],
       ['kiwi', 'color', 'x'] => %w[kiwi color x],
       ['kiwi', 'color', 'green', 'red'] => %w[kiwi color green red],
@@ -166,6 +172,8 @@ describe Dude::Grammar::SwitchName do
     'a wildcard before mv is no dude' => [%w[* mv dom fig], %w[* mv dom fig]],
     'a bad mark after mv is usage' => [%w[birch mv @-x], %w[usage]],
     'a dom filter with a dude is kept' => [%w[dom @kiwi on], %w[dom @kiwi on]],
+    'a dom filter with a plain word is kept' =>
+      [%w[dom plum x], %w[dom plum x]],
     'a dom filter with a bad word is usage' =>
       [%w[dom @kiwi x on], %w[usage]],
     'a marked name with two words is usage' => [%w[@kiwi x on], %w[usage]],
