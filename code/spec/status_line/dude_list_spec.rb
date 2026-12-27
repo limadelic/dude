@@ -21,7 +21,7 @@ describe Dude::StatusLine::DudeList do
   let(:dude_usage) do
     Object.new.tap do |usage|
       stub(usage).instance_variable_get(:@sessions_to_dudes) do
-        dudes.keys.to_h { |id| [id, id] }
+        dudes.keys.to_h { |id| ["session-#{id}", id] }
       end
       dudes.each { |id, (_, ratio)| stub(usage).ratio(id) { ratio } }
       stub(usage).active_count do
