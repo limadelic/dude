@@ -8,11 +8,10 @@ module Dude
       end
 
       def stale?
-        return true unless File.exist?(@cache_path)
         return true if changed?
 
         false
-      rescue JSON::ParserError, StandardError
+      rescue StandardError
         true
       end
 
@@ -20,8 +19,6 @@ module Dude
 
       def changed?
         cache_data = JSON.load_file(@cache_path)
-        return false unless cache_data && cache_data['files']
-
         cache_data['files'].any? do |file_path, (mtime, offset)|
           file_changed?(file_path, mtime, offset)
         end
