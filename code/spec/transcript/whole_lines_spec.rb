@@ -16,4 +16,13 @@ describe Dude::Transcript::WholeLines do
 
     expect(got).to eq(["one\n", "two\n"])
   end
+
+  context 'with three lines' do
+    before { File.write(path, "one\ntwo\nthree\n") }
+
+    def read(stop) = [].tap { |got| reader.each_whole_line(path, 0, stop) { got << _1 } }
+
+    it('stops at the stop byte') { expect(read(8)).to eq(["one\n", "two\n"]) }
+    it('stops before a line past the stop byte') { expect(read(5)).to eq(["one\n", "two\n"]) }
+  end
 end
