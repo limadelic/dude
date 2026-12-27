@@ -35,7 +35,7 @@ describe Dude::Launch::Yolo, 'the private folder' do
     folder[:open] = false
   end
 
-  def status_and_closed
+  def outcome
     [exit_status, folder[:open]]
   end
 
@@ -76,7 +76,7 @@ describe Dude::Launch::Yolo, 'the private folder' do
     end
 
     it('removes the private folder when claude fails') do
-      expect(status_and_closed).to eq [3, false]
+      expect(outcome).to eq [3, false]
     end
   end
 end
