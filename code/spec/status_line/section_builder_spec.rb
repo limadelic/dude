@@ -166,6 +166,16 @@ describe Dude::StatusLine::SectionBuilder do
 
         it('shows the seven-day band') { expect(usage).to include(red) }
       end
+
+      context 'with a list that raises' do
+        let(:pieces) { builder.build(['usage']) }
+
+        before { stub(list).new(dude_usage, registry) { raise 'list is down' } }
+
+        let(:without_list) { [pinned[1], nil, pinned[3]] }
+
+        it('gives no list piece') { expect(pieces).to eq(without_list) }
+      end
     end
 
     context 'on enterprise' do
@@ -185,6 +195,77 @@ describe Dude::StatusLine::SectionBuilder do
       end
 
       it('builds the pieces in line order') { expect(shown).to eq(pinned) }
+    end
+  end
+
+  describe 'with no roles given' do
+    let(:five_bar) { "\e[32m🌞 ████░░░░░\e[0m" }
+    let(:seven_bar) { "\e[32m🌛 █░░░░░░░░\e[0m" }
+    let(:usage_pieces) { [five_bar, '🧙', seven_bar] }
+    let(:without) { deps }
+    let(:built) { described_class.new(session, activity, 41, 41, **without) }
+    let(:usage) { built.build(['usage']) }
+    let(:sun_class) { Dude::StatusLine::Bands::SunBand }
+    let(:week_class) { Dude::StatusLine::Bands::WeekBand }
+    let(:list_class) { Dude::StatusLine::DudeList }
+    let(:spend_class) { Dude::StatusLine::Spend::EnterpriseSpendProvider }
+    let(:models_class) { Dude::StatusLine::Models }
+
+    before do
+      stub(sun).new(session) { sun_band }
+      stub(week).new(session) { week_band }
+      stub(list).new(dude_usage, registry) { dude_list }
+      stub(spend).new(session) { provider }
+    end
+
+    context 'with no account' do
+      let(:without) { deps.except(:account) }
+
+      before { mock(Dude::StatusLine::Account).new(session) { account } }
+
+      it('takes the account') { expect(usage).to eq(usage_pieces) }
+    end
+
+    context 'with no sun band' do
+      let(:without) { deps.except(:sun) }
+
+      before { mock(sun_class).new(session) { sun_band } }
+
+      it('takes the sun band') { expect(usage).to eq(usage_pieces) }
+    end
+
+    context 'with no week band' do
+      let(:without) { deps.except(:week) }
+
+      before { mock(week_class).new(session) { week_band } }
+
+      it('takes the week band') { expect(usage).to eq(usage_pieces) }
+    end
+
+    context 'with no dude list' do
+      let(:without) { deps.except(:list) }
+
+      before { mock(list_class).new(dude_usage, registry) { dude_list } }
+
+      it('takes the dude list') { expect(usage).to eq(usage_pieces) }
+    end
+
+    context 'with no spend provider on enterprise' do
+      let(:subscribed) { false }
+      let(:without) { deps.except(:spend) }
+      let(:bars_pieces) { ['🌞 ██░░░░░░░', '🌛 ███░░░░░░'] }
+
+      before { mock(spend_class).new(session) { provider } }
+
+      it('takes the spend provider') { expect(usage).to eq(bars_pieces) }
+    end
+
+    context 'with no counts' do
+      let(:models_out) { builder.build(['models']) }
+
+      before { mock(models_class).new(session, activity, {}) { models_piece } }
+
+      it('gives no counts') { expect(models_out).to eq(['🎭']) }
     end
   end
 end
