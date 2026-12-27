@@ -367,9 +367,11 @@ describe Dude::Uninstall::DomLinks do
       entry('mine', '/elsewhere')
       absent('ann')
       absent('ann  🐶')
+      dont_allow(disk).move
     end
 
     it('names nothing') { expect(sut.plan.notes).to eq [] }
+    it('keeps the link') { sut.move(sut.plan) }
   end
 
   context 'with a link whose home is missing' do
