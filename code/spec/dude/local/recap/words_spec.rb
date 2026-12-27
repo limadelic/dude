@@ -15,10 +15,10 @@ describe Dude::Local::Recap::Words do
   let(:much_later) { '2026-12-02T10:00:00.000Z' }
   let(:entry) { { time: stamp, text: words, source: 'typed' } }
   let(:later_entry) { entry.merge(time: later) }
-  let(:much_later_entry) { entry.merge(time: much_later) }
+  let(:last_entry) { entry.merge(time: much_later) }
   let(:queued_entry) { entry.merge(source: 'queued') }
-  let(:queued_later_entry) { queued_entry.merge(time: later) }
-  let(:queued_much_later_entry) { queued_entry.merge(time: much_later) }
+  let(:queued_next) { queued_entry.merge(time: later) }
+  let(:queued_last) { queued_entry.merge(time: much_later) }
   let(:human) { { 'kind' => 'human' } }
   let(:peer) { { 'kind' => 'peer' } }
   let(:coordinator) { { 'kind' => 'coordinator' } }
@@ -33,7 +33,7 @@ describe Dude::Local::Recap::Words do
       "<command-name>/loop</command-name>\n" \
       "<command-args>30 mins check the build</command-args>"
   end
-  let(:reversed_slash) do
+  let(:turned_slash) do
     "<command-args>30 mins</command-args>\n" \
       "<command-name>/loop</command-name>"
   end
@@ -267,7 +267,7 @@ describe Dude::Local::Recap::Words do
     end
 
     context 'when the slash command tags come in another order' do
-      let(:rows) { [typed(reversed_slash)] }
+      let(:rows) { [typed(turned_slash)] }
 
       it 'returns the command as typed' do
         expect(sut.call).to eq([entry.merge(text: '/loop 30 mins')])
@@ -387,7 +387,7 @@ describe Dude::Local::Recap::Words do
       let(:rows) { [queued(words), queued(words, at: later)] }
 
       it 'counts both' do
-        expect(sut.call).to eq([queued_entry, queued_later_entry])
+        expect(sut.call).to eq([queued_entry, queued_next])
       end
     end
 
@@ -395,7 +395,7 @@ describe Dude::Local::Recap::Words do
       let(:rows) { [typed(words), queued(words, at: much_later)] }
 
       it 'counts both' do
-        expect(sut.call).to eq([entry, queued_much_later_entry])
+        expect(sut.call).to eq([entry, queued_last])
       end
     end
 
@@ -403,7 +403,7 @@ describe Dude::Local::Recap::Words do
       let(:rows) { [queued(words), typed(words, much_later)] }
 
       it 'counts both' do
-        expect(sut.call).to eq([queued_entry, much_later_entry])
+        expect(sut.call).to eq([queued_entry, last_entry])
       end
     end
 
@@ -439,7 +439,7 @@ describe Dude::Local::Recap::Words do
       end
 
       it 'the typed entry takes out one queued entry only' do
-        expect(sut.call).to eq([entry, queued_later_entry])
+        expect(sut.call).to eq([entry, queued_next])
       end
     end
 
@@ -455,7 +455,7 @@ describe Dude::Local::Recap::Words do
       let(:rows) { [typed(words), typed(words, much_later)] }
 
       it 'counts both' do
-        expect(sut.call).to eq([entry, much_later_entry])
+        expect(sut.call).to eq([entry, last_entry])
       end
     end
 
