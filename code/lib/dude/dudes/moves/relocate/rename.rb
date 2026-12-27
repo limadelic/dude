@@ -12,10 +12,13 @@ module Dude
           FRONTMATTER = /\A---\n.*?\n---\n/m
           NAME_LINE = /^name: .*$/
 
-          def initialize(home, names, shared = false)
+          def initialize(home, names, shared = false, files = File,
+            mover = FileUtils)
             @home = home
             @names = names
             @shared = shared
+            @files = files
+            @mover = mover
           end
 
           def homes
@@ -29,7 +32,7 @@ module Dude
           def call
             agents.each { |old, new| rename_agent(old, new) }
             rename_locals
-            homes.each { |from, to| FileUtils.mv(from, to) }
+            homes.each { |from, to| @mover.mv(from, to) }
           end
 
           private
@@ -70,14 +73,14 @@ module Dude
           end
 
           def agent_names
-            names = old_names.select { |name| File.exist?(agent_path(name)) }
+            names = old_names.select { |name| @files.exist?(agent_path(name)) }
             names.to_h { |name| [name, new_for(name)] }
           end
 
           def rename_agent(old, new)
             path = agent_path(new)
-            File.rename(agent_path(old), path)
-            File.write(path, rename_frontmatter(read(path), new))
+            @files.rename(agent_path(old), path)
+            @files.write(path, rename_frontmatter(read(path), new))
           end
 
           def rename_frontmatter(text, name)
@@ -88,9 +91,9 @@ module Dude
 
           def rename_locals
             path = File.join(@home, 'CLAUDE.local.md')
-            return unless File.exist?(path)
+            return unless @files.exist?(path)
 
-            File.write(path, rename_rows(read(path)))
+            @files.write(path, rename_rows(read(path)))
           end
 
           def rename_rows(text)
@@ -124,7 +127,7 @@ module Dude
           end
 
           def row_path(path)
-            return path unless moves? && File.identical?(
+            return path unless moves? && @files.identical?(
               File.dirname(path),
               @home
             )
@@ -132,9 +135,7 @@ module Dude
             File.join(folder_path, File.basename(path))
           end
 
-          def read(path)
-            File.read(path, encoding: 'UTF-8')
-          end
+          def read(path) = @files.read(path, encoding: 'UTF-8')
         end
       end
     end
