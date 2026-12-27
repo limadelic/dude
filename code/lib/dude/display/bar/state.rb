@@ -8,10 +8,13 @@ module Dude
     class Bar
       class State
         def initialize(
-          path = File.join(Local::Session.home, 'dude', 'bar.json')
+          path = File.join(Local::Session.home, 'dude', 'bar.json'),
+          files: File, tools: FileUtils, store: Settings::SettingsFile.new(path)
         )
           @path = path
-          @file = Settings::SettingsFile.new(path)
+          @files = files
+          @tools = tools
+          @file = store
         end
 
         OFF_BY_DEFAULT = %w[pomo account].freeze
@@ -48,7 +51,7 @@ module Dude
         end
 
         def forget
-          File.delete(@path) if File.exist?(@path)
+          @files.delete(@path) if @files.exist?(@path)
         end
 
         def sort(named)
@@ -85,7 +88,7 @@ module Dude
           rest = data.reject { |key, value| key == 'pieces' && value.empty? }
           return forget if rest.empty?
 
-          FileUtils.mkdir_p(File.dirname(@path))
+          @tools.mkdir_p(File.dirname(@path))
           @file.write(rest)
         end
       end
