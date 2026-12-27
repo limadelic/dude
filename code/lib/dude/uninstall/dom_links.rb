@@ -67,7 +67,10 @@ module Dude
       end
 
       def staying?(name)
-        @stayed.values.any? { of?(field(_1, 'dom'), name) }
+        parent = field(@doms[name], 'parent')
+        return true if @stayed.values.any? { of?(field(_1, 'dom'), name) }
+
+        parent != '' && staying?(parent)
       end
 
       def of?(dom, name)

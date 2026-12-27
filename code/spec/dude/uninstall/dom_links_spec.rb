@@ -254,6 +254,9 @@ describe Dude::Uninstall::DomLinks do
     let(:leaving) { ['ann', fork] }
 
     it('leaves the parent and the fork') { expect(plan.leaving).to eq leaving }
+    let(:parents) { [['ann', 'ann'], ['ann  🐶', 'ann']] }
+
+    it('moves the parent links') { expect(plan.moves.first(2)).to eq parents }
     it('moves the fork link') { expect(plan.moves.last).to eq [fork, fork] }
     it('names nothing') { expect(plan.notes).to eq [] }
 
@@ -262,6 +265,17 @@ describe Dude::Uninstall::DomLinks do
       let(:plan) { sut(doms, rows).plan }
 
       it('leaves nothing') { expect(plan.leaving).to eq [] }
+      it('moves nothing') { expect(plan.moves).to eq [] }
+    end
+
+    context 'when a dude of the parent stays' do
+      let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' }) }
+      let(:plan) { sut(doms, rows).plan }
+
+      def kept(name) = "#{at(name)} (its dudes stay)"
+
+      it('keeps the parent link') { expect(plan.notes).to include kept('ann') }
+      it('keeps the fork link') { expect(plan.notes).to include kept(fork) }
       it('moves nothing') { expect(plan.moves).to eq [] }
     end
 
