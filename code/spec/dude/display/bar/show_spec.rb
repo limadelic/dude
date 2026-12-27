@@ -84,13 +84,10 @@ describe Dude::Display::Bar::Show do
     end
   end
 
-  context 'with the real state' do
-    let(:state) { Dude::Display::Bar::State.new }
-    let(:file) { Object.new }
+  context 'with three pieces on' do
+    let(:enabled) { %w[context usage models] }
 
     before do
-      stub(Dude::Settings::SettingsFile).new { file }
-      stub(file).read { nil }
       stub(input).read { "\n" }
       mock(runner).new('{}', window: 'win', log: 'log', models: 'mod') { line }
       mock(line).draw(%w[context usage models]) { 'BAR' }
@@ -123,5 +120,69 @@ describe Dude::Display::Bar::Show do
 
       it('says dude') { expect { sut.run(%w[context]) }.to stop }
     end
+  end
+
+  context 'with the default snapshot' do
+    let(:sut) do
+      described_class.new(state, runner: runner, input: input, session: session)
+    end
+
+    before do
+      mock(Dude::StatusLine::BarSnapshot).read('sid') { saved }
+      mock(runner).new('{}', window: 'win', log: 'log', models: 'mod') { line }
+      stub(line).draw(%w[context]) { 'BAR' }
+    end
+
+    it('reads the bar of the session') { expect { show('context') }.to bar }
+  end
+
+  context 'with the default runner' do
+    let(:sut) do
+      described_class.new(
+        state, snapshot: snapshot, input: input, session: session
+      )
+    end
+
+    before do
+      mock(Dude::StatusLine::Runner)
+        .new('{}', window: 'win', log: 'log', models: 'mod') { line }
+      stub(line).draw(%w[context]) { 'BAR' }
+    end
+
+    it('draws with the runner') { expect { show('context') }.to bar }
+  end
+
+  context 'with the default input' do
+    let(:json) { '{"session_id":"sid"}' }
+    let(:sut) do
+      described_class.new(
+        state, snapshot: snapshot, runner: runner, session: session
+      )
+    end
+
+    before do
+      mock(Dude::Display::Bar::Input).new { input }
+      stub(input).read { json }
+      mock(runner).new(json) { line }
+      stub(line).run { :ran }
+    end
+
+    it('reads the input of the status line') { expect(sut.run([])).to eq :ran }
+  end
+
+  context 'with the default session' do
+    let(:sut) do
+      described_class.new(
+        state, snapshot: snapshot, runner: runner, input: input
+      )
+    end
+
+    before do
+      mock(Dude::Display::Bar::Session).new { session }
+      mock(runner).new('{}', window: 'win', log: 'log', models: 'mod') { line }
+      stub(line).draw(%w[context]) { 'BAR' }
+    end
+
+    it('is the session of the bar') { expect { show('context') }.to bar }
   end
 end
