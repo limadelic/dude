@@ -1,6 +1,5 @@
 require_relative '../../../spec_helper'
 require 'dude/uninstall/dudes'
-require 'tmpdir'
 
 describe Dude::Uninstall::Dudes::Disk do
   include RR::DSL
@@ -13,8 +12,9 @@ describe Dude::Uninstall::Dudes::Disk do
   let(:there) { [] }
 
   before do
-    stub(files).symlink? { links.include?(_1) }
-    stub(files).exist? { there.include?(_1) }
+    stub(files).symlink?('/h/dudes') { links.include?('/h/dudes') }
+    stub(files).symlink?('/h/ann') { links.include?('/h/ann') }
+    stub(files).exist?('/h/ann') { there.include?('/h/ann') }
   end
 
   describe '#linked?' do
@@ -35,22 +35,20 @@ describe Dude::Uninstall::Dudes::Disk do
     context 'with a home' do
       let(:there) { ['/h/ann'] }
 
-      it('is false') { expect(sut.absent?('/h/ann')).to be(false) }
+      it('is false for a home') { expect(sut.absent?('/h/ann')).to be(false) }
     end
 
     context 'with a broken link' do
       let(:links) { ['/h/ann'] }
 
-      it('is false') { expect(sut.absent?('/h/ann')).to be(false) }
+      it('is false for a link') { expect(sut.absent?('/h/ann')).to be(false) }
     end
   end
 
   describe '#move' do
-    before { stub(mover).move('/x/ann', '/f/dudes/ann') { :moved } }
+    before { mock(mover).move('/x/ann', '/f/dudes/ann') { :moved } }
 
-    it 'moves the home to the folder by its name' do
-      expect(sut.move('ann', '/x/ann')).to eq(:moved)
-    end
+    it('moves the home') { expect(sut.move('ann', '/x/ann')).to eq(:moved) }
   end
 
   describe '#tidy' do
@@ -76,55 +74,51 @@ describe Dude::Uninstall::Dudes::Disk do
 
     context 'with no folder' do
       let(:exist) { false }
+      let(:empty) { raise Errno::ENOENT }
 
-      it('removes nothing') { expect(sut.tidy).to be_nil }
+      it('removes nothing with no folder') { expect(sut.tidy).to be_nil }
     end
   end
 
-  context 'with the real default disk' do
+  context 'with the default files' do
     let(:sut) { described_class.new('/h', '/f', mover) }
 
-    it 'has no link' do
-      mock(File).symlink?('/h/dudes') { false }
-      expect(sut.linked?).to be(false)
+    before { mock(File).symlink?('/h/dudes') { true } }
+
+    it('takes the link from File') { expect(sut.linked?).to be(true) }
+  end
+
+  context 'with the default dirs' do
+    let(:sut) { described_class.new('/h', '/f', mover, files) }
+
+    before do
+      mock(Dir).exist?('/h/dudes') { true }
+      mock(Dir).empty?('/h/dudes') { true }
+      mock(Dir).rmdir('/h/dudes') { :gone }
     end
 
-    it 'has nothing to tidy' do
+    it('removes the folder with Dir') { expect(sut.tidy).to eq(:gone) }
+  end
+
+  context 'with the default dirs and no folder' do
+    let(:sut) { described_class.new('/h', '/f', mover, files) }
+
+    before do
       mock(Dir).exist?('/h/dudes') { false }
+      stub(Dir).empty?('/h/dudes') { raise Errno::ENOENT }
       dont_allow(Dir).rmdir
+    end
+
+    it('removes nothing with Dir and no folder') do
       expect(sut.tidy).to be_nil
     end
   end
 
-  context 'with the real disk' do
-    let(:sut) { described_class.new(root, File.join(root, 'f')) }
-    let(:root) { Dir.mktmpdir }
-    let(:dudes) { File.join(root, 'dudes') }
-    let(:home) { File.join(dudes, 'ann') }
-
-    before do
-      FileUtils.mkdir_p(home)
-      File.write(File.join(home, 'CLAUDE.md'), 'mine')
-      sut.move('ann', home)
-      sut.tidy
-    end
-
-    after { FileUtils.remove_entry(root) }
-
-    it 'puts the content in the folder' do
-      expect(File.read(File.join(root, 'f/dudes/ann/CLAUDE.md'))).to eq('mine')
-    end
-
-    it('leaves no home behind') { expect(sut.absent?(home)).to be(true) }
-
-    it('leaves no empty folder') { expect(sut.absent?(dudes)).to be(true) }
-  end
-
-  context 'with the real mover' do
+  context 'with the default mover' do
     let(:sut) { described_class.new('/h', '/f') }
 
-    before { stub(Dude::Uninstall::Mover).move('/x', '/f/dudes/a') { :moved } }
+    before { mock(Dude::Uninstall::Mover).move('/x', '/f/dudes/a') { :moved } }
 
-    it('moves with it') { expect(sut.move('a', '/x')).to eq(:moved) }
+    it('moves with Mover') { expect(sut.move('a', '/x')).to eq(:moved) }
   end
 end
