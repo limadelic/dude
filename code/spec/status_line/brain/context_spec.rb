@@ -9,8 +9,8 @@ describe Dude::StatusLine::Brain::Context do
 
   before { stub(ENV).[]('TERMINAL_EMULATOR') { terminal } }
 
-  def output_at(pct)
-    described_class.new(pct).to_s
+  def output_at(pct, base = 0)
+    described_class.new(pct, base).to_s
   end
 
   def painted(color, cells)
@@ -18,51 +18,6 @@ describe Dude::StatusLine::Brain::Context do
   end
 
   describe '#to_s' do
-    let(:sut) {
-      described_class.new(percentage)
-    }
-    let(:bar) { sut.to_s[/🧠 ([▓░]+)/, 1] }
-
-    context 'at 0%' do
-      let(:percentage) { 0 }
-
-      it('draws nine empty cells') { expect(bar).to eq('░' * 9) }
-
-      it 'shows 0 filled blocks' do
-        expect(bar.count("▓")).to eq(0)
-      end
-    end
-
-    context 'at 33%' do
-      let(:percentage) { 33 }
-
-      it('draws three shaded cells') { expect(bar).to eq('▓▓▓░░░░░░') }
-
-      it 'shows 3 filled blocks' do
-        expect(bar.count("▓")).to eq(3)
-      end
-    end
-
-    context 'at 66%' do
-      let(:percentage) { 66 }
-
-      it('draws six shaded cells') { expect(bar).to eq('▓▓▓▓▓▓░░░') }
-
-      it 'shows 6 filled blocks' do
-        expect(bar.count("▓")).to eq(6)
-      end
-    end
-
-    context 'at 100%' do
-      let(:percentage) { 100 }
-
-      it('draws nine shaded cells') { expect(bar).to eq('▓' * 9) }
-
-      it 'shows 9 filled blocks' do
-        expect(bar.count("▓")).to eq(9)
-      end
-    end
-
     context 'in JetBrains' do
       let(:terminal) { 'JetBrains-JediTerm' }
       let(:padded) { painted(:yellow, ' ▓▓▓░░░░░░') }
@@ -72,6 +27,8 @@ describe Dude::StatusLine::Brain::Context do
 
     describe 'color coding' do
       {
+        'draws nine empty cells in green' => [0, :green, '░' * 9],
+        'draws nine shaded cells in red' => [100, :red, '▓' * 9],
         'yellow at lower bound' => [33, :yellow, '▓▓▓░░░░░░'],
         'yellow at upper bound' => [66, :yellow, '▓▓▓▓▓▓░░░'],
         'is green just under the lower bound' => [32, :green, '▓▓▓░░░░░░'],
@@ -87,56 +44,14 @@ describe Dude::StatusLine::Brain::Context do
 
   describe '#to_s with a base' do
     let(:sut) { described_class.new(percentage, base) }
-    let(:bar) { sut.to_s[/🧠 ([█▓░]+)/, 1] }
-    let(:percentage) { 50 }
-    let(:base) { 10 }
-
-    context 'with a big base' do
-      let(:percentage) { 90 }
-      let(:base) { 80 }
-
-      it 'draws the base cells before the total' do
-        expect(bar).to eq('███████▓░')
-      end
-    end
-
-    context 'with a base bigger than the context' do
-      let(:percentage) { 50 }
-      let(:base) { 80 }
-
-      it 'never draws more cells than the context' do
-        expect(bar).to eq('█████░░░░')
-      end
-
-      it('is yellow') { expect(sut.to_s).to eq(painted(:yellow, '█████░░░░')) }
-    end
-
-    context 'when the base fills the same cells' do
-      let(:percentage) { 52 }
-      let(:base) { 50 }
-
-      it('adds one shaded cell') { expect(bar).to eq('█████▓░░░') }
-    end
-
-    context 'with base plus total' do
-      it 'draws the base, then the total, then the rest' do
-        expect(bar).to eq('█▓▓▓▓░░░░')
-      end
-    end
-
-    context 'when the base already fills all nine cells' do
-      let(:percentage) { 96 }
-      let(:base) { 95 }
-
-      it('keeps the last cell shaded') { expect(bar).to eq('████████▓') }
-    end
-
-    context 'without a base' do
-      let(:base) { 0 }
-
-      it 'is the plain bar' do
-        expect(sut.to_s).to eq(output_at(percentage))
-      end
+    {
+      'draws the base cells before the total' => [90, 80, :red, '███████▓░'],
+      'caps the cells at the context' => [50, 80, :yellow, '█████░░░░'],
+      'adds one shaded cell' => [52, 50, :yellow, '█████▓░░░'],
+      'draws base, total, then the rest' => [50, 10, :yellow, '█▓▓▓▓░░░░'],
+      'keeps the last cell shaded' => [96, 95, :red, '████████▓']
+    }.each do |name, (pct, base, color, cells)|
+      it(name) { expect(output_at(pct, base)).to eq(painted(color, cells)) }
     end
   end
 
@@ -146,7 +61,6 @@ describe Dude::StatusLine::Brain::Context do
     end
 
     {
-      'shows 0% as empty cells in green' => [0, :green, '░░░░░░░░░'],
       'shows 10% as one solid cell in green' => [10, :green, '█░░░░░░░░'],
       'shows 90% as eight solid cells in red' => [90, :red, '████████░']
     }.each do |name, (pct, color, cells)|
