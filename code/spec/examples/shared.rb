@@ -14,13 +14,13 @@ module Examples
         ENV['HOME'] = original
       end
 
-      def write_claude_json(content)
+      def write_json(content)
         File.write(File.join(ENV.fetch('HOME'), '.claude.json'), content)
       end
 
-      def write_organization_type(type)
+      def write_org(type)
         organization = { 'organizationType' => type }
-        write_claude_json(JSON.generate('oauthAccount' => organization))
+        write_json(JSON.generate('oauthAccount' => organization))
       end
     end
 

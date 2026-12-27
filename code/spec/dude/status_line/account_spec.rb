@@ -9,7 +9,7 @@ describe Dude::StatusLine::Account do
   let(:account) { {} }
 
   def save_account
-    write_claude_json(JSON.generate('oauthAccount' => account))
+    write_json(JSON.generate('oauthAccount' => account))
   end
 
   describe 'email' do
@@ -32,7 +32,7 @@ describe Dude::StatusLine::Account do
     end
 
     context 'with a broken file' do
-      before { write_claude_json('{ "oauthAccount": ') }
+      before { write_json('{ "oauthAccount": ') }
 
       it('is nil') { expect(sut.email).to be_nil }
     end
@@ -89,19 +89,19 @@ describe Dude::StatusLine::Account do
     end
 
     context 'without rate_limits and a broken file' do
-      before { write_claude_json('{ "oauthAccount": ') }
+      before { write_json('{ "oauthAccount": ') }
 
       it('is not a subscription') { expect(sut.subscription?).to be false }
     end
 
     context 'without rate_limits and no oauthAccount' do
-      before { write_claude_json('{}') }
+      before { write_json('{}') }
 
       it('is not a subscription') { expect(sut.subscription?).to be false }
     end
 
     context 'without rate_limits and a null oauthAccount' do
-      before { write_claude_json('{ "oauthAccount": null }') }
+      before { write_json('{ "oauthAccount": null }') }
 
       it('is not a subscription') { expect(sut.subscription?).to be false }
     end

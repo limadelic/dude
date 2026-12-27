@@ -32,7 +32,7 @@ describe Dude::StatusLine::Runner do
   end
 
   it 'makes no keychain or network call for enterprise with usage off' do
-    write_organization_type('claude_enterprise')
+    write_org('claude_enterprise')
     write_bar('usage' => false)
     dont_allow(Dude::Launch::Child).capture3
     dont_allow(Net::HTTP).new
