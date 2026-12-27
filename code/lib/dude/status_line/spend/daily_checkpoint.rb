@@ -11,7 +11,7 @@ module Dude
 
         def read
           data = read_all
-          extract_checkpoint_fields(data)
+          fields(data)
         end
 
         def write(spent:, date:, month_spend_at_day_start: nil,
@@ -48,20 +48,20 @@ module Dude
           File.rename(tmp, @path)
         end
 
-        def extract_field(data, key, data_key)
+        def field(data, key, data_key)
           data.key?(data_key) ? { key => data[data_key] } : {}
         end
 
-        def extract_checkpoint_fields(data)
-          extract_field(data, :spent, 'spent')
-            .merge(extract_field(data, :date, 'date'))
+        def fields(data)
+          field(data, :spent, 'spent')
+            .merge(field(data, :date, 'date'))
             .merge(
-              extract_field(
+              field(
                 data, :month_spend_at_day_start,
                 'month_spend_at_day_start'
               )
             )
-            .merge(extract_field(data, :days_left, 'days_left'))
+            .merge(field(data, :days_left, 'days_left'))
         end
       end
     end
