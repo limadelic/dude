@@ -94,9 +94,11 @@ describe Dude::Grammar::SwitchName do
   context 'when a removed dude is also live' do
     let(:removed) { { 'heron ⑂ pear' => {} } }
     let(:args) { %w[pear on] }
-    let(:text) { 'failed: more than' }
+    let(:text) do
+      'failed: more than one dude named pear: heron ⑂ pear, heron ⑂ pear'
+    end
 
-    it('aborts with more than') { expect(rewrite(args)).to start_with(text) }
+    it('aborts with more than') { expect(rewrite(args)).to eq(text) }
   end
 
   context 'when a switch names a dude' do
@@ -144,18 +146,18 @@ describe Dude::Grammar::SwitchName do
   end
 
   {
-    'one role is more than one dude' => [%w[maple on], 'failed: more than'],
+    'one role is more than one dude' => [
+      %w[maple on],
+      'failed: more than one dude named maple: fig.maple, pear.maple'
+    ],
     'no dude has the name' => [%w[gecko on], 'failed: no dude named gecko'],
-    'the mv word is a command' => [%w[mv mv], 'failed: mv is a command']
+    'the mv word is a command' =>
+      [%w[mv mv], 'failed: mv is a command, use @mv']
   }.each do |name, (args, text)|
-    it("aborts when #{name}") { expect(rewrite(args)).to start_with(text) }
+    it("aborts when #{name}") { expect(rewrite(args)).to eq(text) }
   end
 
-  {
-    'the first word is a command that is no dude' => %w[yolo on]
-  }.each do |name, args|
-    it("leaves the args when #{name}") { expect(rewrite(args)).to eq(args) }
-  end
+  it('leaves yolo on as is') { expect(rewrite(%w[yolo on])).to eq(%w[yolo on]) }
 
   context 'when the first word is a command and a dude full name' do
     before { roster['abide'] = {} }
@@ -191,7 +193,7 @@ describe Dude::Grammar::SwitchName do
     let(:commands) { %w[abide yolo tell eli] }
     let(:args) { %w[eli -rm] }
 
-    it('leaves eli -rm as the args') { expect(rewrite(args)).to eq(args) }
+    it('leaves the command eli') { expect(rewrite(args)).to eq(args) }
   end
 
   context 'when a dude is named like a command word' do
@@ -232,10 +234,11 @@ describe Dude::Grammar::SwitchName do
   context 'when no switches are given' do
     let(:on_off) { Object.new }
     let(:args) { %w[kiwi on] }
-    let(:wake) { described_class.rewrite(args, registry, commands, typed, []) }
+    let(:wake) { rewrite(args) }
+    let(:at) { is_a(Dude::Grammar::AtName) }
 
     before do
-      mock(Dude::Grammar::OnOffDude).new(registry, [], anything) { on_off }
+      mock(Dude::Grammar::OnOffDude).new(registry, switches, at) { on_off }
       mock(on_off).taken?(%w[kiwi], 'on', []) { false }
     end
 
@@ -259,9 +262,11 @@ describe Dude::Grammar::SwitchName do
   context 'when a removed dude has a live role' do
     let(:removed) { { 'lime.birch' => {} } }
     let(:args) { %w[birch on] }
-    let(:text) { 'failed: more than' }
+    let(:text) do
+      'failed: more than one dude named birch: lime.birch, lime.birch'
+    end
 
-    it('aborts with more than') { expect(rewrite(args)).to start_with(text) }
+    it('aborts with more than') { expect(rewrite(args)).to eq(text) }
   end
 
   context 'when a dude is named like a colour' do
