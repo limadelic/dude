@@ -33,6 +33,7 @@ describe Dude::Grammar::CommandShapes do
       ['on', %w[on], ['on', 0]],
       ['rm numbers', %w[rm 1 22], ['rm', 2]],
       ['rm number with a letter', %w[rm 1x], ['rm', 0]],
+      ['rm word ending in a digit', %w[rm a1], ['rm', 0]],
       ['color', %w[color green], ['color', 1]],
       ['mv dom fork', %w[mv dom fig fork feat], ['mv', 4]],
       ['mv dom', %w[mv dom fig], ['mv', 2]],
