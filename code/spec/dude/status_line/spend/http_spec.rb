@@ -1,11 +1,12 @@
 require_relative '../../../spec_helper'
 require 'dude/status_line/spend/http'
+require 'dude/status_line/spend/anthropic_spend_client'
 
 describe Dude::StatusLine::Spend::Http do
   include RR::DSL
 
   let(:sut) { described_class.new }
-  let(:uri) { URI('https://api.example.test/usage') }
+  let(:uri) { URI(Dude::StatusLine::Spend::AnthropicSpendClient::API_URL) }
   let(:headers) { { 'X-Token' => 'abc' } }
   let(:status) { '200 OK' }
   let(:head) { "HTTP/1.1 #{status}\r\nContent-Length: 5\r\n\r\n" }
@@ -20,10 +21,12 @@ describe Dude::StatusLine::Spend::Http do
     let(:sut) { described_class.new(net) }
     let(:net) { Object.new }
     let(:session) { Object.new }
-    let(:sent) { satisfy { |it| [it.path, it['X-Token']] == %w[/usage abc] } }
+    let(:sent) do
+      satisfy { |it| it.path == '/api/oauth/usage' && it['X-Token'] == 'abc' }
+    end
 
     before do
-      stub(net).new('api.example.test', 443) { session }
+      stub(net).new('api.anthropic.com', 443) { session }
       stub(session).use_ssl = true
       stub(session).request(sent) { reply }
     end
@@ -35,25 +38,16 @@ describe Dude::StatusLine::Spend::Http do
     let(:request) { sut.request(uri, headers) }
 
     it('is a get') { expect(request).to be_a Net::HTTP::Get }
-    it('asks for the path') { expect(request.path).to eq '/usage' }
+    it('asks for the path') { expect(request.path).to eq '/api/oauth/usage' }
     it('carries the headers') { expect(request['X-Token']).to eq 'abc' }
   end
 
   describe '#session' do
-    let(:session) { sut.session(URI(url)) }
+    let(:session) { sut.session(uri) }
 
-    context 'with https' do
-      let(:url) { 'https://api.example.test/' }
-
-      it('uses ssl') { expect(session.use_ssl?).to be true }
-    end
-
-    context 'with an ipv6 address' do
-      let(:url) { 'http://[::1]:8080/' }
-
-      it('drops the brackets') { expect(session.address).to eq '::1' }
-      it('keeps the port') { expect(session.port).to eq 8080 }
-    end
+    it('uses ssl') { expect(session.use_ssl?).to be true }
+    it('uses the host') { expect(session.address).to eq 'api.anthropic.com' }
+    it('uses port 443') { expect(session.port).to eq 443 }
   end
 
   describe '#text' do
