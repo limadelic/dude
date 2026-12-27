@@ -95,20 +95,22 @@ describe Dude::StatusLine::Format do
     it('respects custom lo threshold') { expect(lo_custom).to include(green) }
 
     {
-      'uses yellow from 33 up' => [33, :yellow],
-      'uses red above 66' => [67, :red],
-      'clamps 66.5 to 66 before the color' => [66.5, :yellow]
-    }.each do |name, (pct, color)|
-      it(name) { expect(bar(pct, '🎯')).to include(colors[color]) }
+      'uses yellow from 33 up' => [33, :yellow, '███░░░░░░'],
+      'uses red above 66' => [67, :red, '██████░░░'],
+      'clamps 66.5 to 66 before the color' => [66.5, :yellow, '██████░░░']
+    }.each do |name, (pct, color, filled)|
+      it(name) { expect(bar(pct, '🎯')).to eq(painted(color, filled)) }
+    end
+
+    def painted(color, filled)
+      "#{colors[color]}🎯 #{filled}#{reset}"
     end
 
     it('spaces emoji from bars') { expect(plain).to eq("🧠 #{bars}") }
     it('shows 0 blocks at 0%') { expect(zero.count('█')).to eq(0) }
     it('shows at least 1 block') { expect(small.count('█')).to be >= 1 }
-    it('caps the bar at 100 percent') { expect(full).to include('█' * 9) }
-    it('empties the bar below 0 percent') { expect(empty).to include('░' * 9) }
-    it('no band by default') { expect(bar(50, '🧠')).not_to include("\e[41m") }
-    it('closes the bar with reset') { expect(bar(50, '🧠')).to end_with(reset) }
+    it('caps the bar at 100 percent') { expect(full).to eq('🎯 █████████') }
+    it('empties the bar below 0 percent') { expect(empty).to eq('🎯 ░░░░░░░░░') }
 
     describe 'terminal default' do
       context 'in JetBrains' do
@@ -187,7 +189,6 @@ describe Dude::StatusLine::Format do
     it('includes emoji in output') { expect(plain).to include('🎭') }
     it('includes superscript in output') { expect(plain).to include('³') }
     it('includes color code') { expect(output).to include(green) }
-    it('ends with reset code') { expect(output).to end_with(reset) }
 
     context 'in JetBrains' do
       before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
@@ -229,10 +230,15 @@ describe Dude::StatusLine::Format do
       let(:on_yellow) { emoji_group('🎭', 5, true, yellow) }
       let(:on_red) { emoji_group('🎭', 5, true, red) }
 
+      let(:want_yellow) { "#{bg_yellow}\e[30m🎭⁵#{reset}" }
+      let(:want_red) { "#{bg_red}#{white}🎭⁵#{reset}" }
+
+      before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
       it('includes background color') { expect(output).to include(bg_green) }
       it('uses black text on yellow') { expect(on_yellow).to include("\e[30m") }
-      it('uses yellow background') { expect(on_yellow).to include(bg_yellow) }
-      it('uses red background') { expect(on_red).to include(bg_red) }
+      it('uses yellow background') { expect(on_yellow).to eq(want_yellow) }
+      it('uses red background') { expect(on_red).to eq(want_red) }
       it('white text on green') { expect(output).to include(white) }
       it('white text on red') { expect(on_red).to include(white) }
 
