@@ -15,7 +15,7 @@ module Dude
         FILE = /\A(.+)\.json(\.tmp\.\d+)?\z/
 
         def initialize(
-          home, folder, files = File, dirs = Dir, shell = Open3, mover = Mover
+          home, folder, files: File, dirs: Dir, shell: Open3, mover: Mover
         )
           @dir, @folder = [home, folder].map { File.join(_1, 'dude', 'bars') }
           @files, @dirs, @shell, @mover = files, dirs, shell, mover

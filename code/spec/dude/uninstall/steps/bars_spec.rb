@@ -4,7 +4,7 @@ require 'dude/uninstall/steps/bars'
 describe Dude::Uninstall::Steps::Bars do
   include RR::DSL
 
-  let(:sut) { described_class.new('/h', '/f', files, dirs, shell, mover) }
+  let(:sut) { described_class.new('/h', '/f', files:, dirs:, shell:, mover:) }
   let(:result) { sut.run }
   let(:files) { Object.new }
   let(:dirs) { Object.new }
@@ -219,38 +219,32 @@ describe Dude::Uninstall::Steps::Bars do
   end
 
   context 'with the real objects of the defaults' do
-    context 'with a File that says the bars folder is a link' do
-      let(:sut) { described_class.new('/h', '/f') }
+    context 'with the default files' do
+      let(:sut) { described_class.new('/h', '/f', dirs:, shell:, mover:) }
 
       before { mock(File).symlink?('/h/dude/bars') { true } }
 
       it('does not touch it') { expect(sut.run).to eq [] }
     end
 
-    context 'with a Dir that says there is no bars folder' do
-      let(:sut) { described_class.new('/h', '/f') }
+    context 'with the default dirs' do
+      let(:sut) { described_class.new('/h', '/f', files:, shell:, mover:) }
 
-      before do
-        stub(File).symlink?('/h/dude/bars') { false }
-        mock(Dir).exist?('/h/dude/bars') { false }
-      end
+      before { mock(Dir).exist?('/h/dude/bars') { false } }
 
       it('names nothing') { expect(sut.run).to eq [] }
     end
 
-    context 'with an Open3 that cannot run git' do
-      let(:sut) { described_class.new('/h', '/f', files, dirs) }
+    context 'with the default shell' do
+      let(:sut) { described_class.new('/h', '/f', files:, dirs:, mover:) }
 
-      before do
-        dont_allow(Dude::Uninstall::Mover).move
-        mock(Open3).capture3(*git) { raise Errno::ENOENT }
-      end
+      before { mock(Open3).capture3(*git) { raise Errno::ENOENT } }
 
-      it('stays for everything') { expect(result).to eq [] }
+      it('stays for everything') { expect(sut.run).to eq [] }
     end
 
     context 'with the default mover' do
-      let(:sut) { described_class.new('/h', '/f', files, dirs, shell) }
+      let(:sut) { described_class.new('/h', '/f', files:, dirs:, shell:) }
 
       before do
         mock(Dude::Uninstall::Mover).move(
