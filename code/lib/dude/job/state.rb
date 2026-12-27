@@ -1,3 +1,5 @@
+require 'json'
+
 module Dude
   module Job
     module State
