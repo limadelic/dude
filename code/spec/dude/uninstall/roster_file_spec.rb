@@ -23,7 +23,7 @@ describe Dude::Uninstall::RosterFile do
     stub(files).symlink?(path) { link }
     stub(files).read(path) { text }
     stub(git).tracked?(path) { tracked }
-    stub(Dude::Uninstall::GitCheck).new { git }
+    stub(Dude::Uninstall::GitCheck).new.with_no_args { git }
     stub(Dude::Settings::SettingsFile).new(path) { store }
   end
 
@@ -37,25 +37,25 @@ describe Dude::Uninstall::RosterFile do
   context 'with a roster that is a folder' do
     let(:text) { raise Errno::EISDIR }
 
-    it('has no rows') { expect(sut.rows).to be_nil }
+    it('has nil rows') { expect(sut.rows).to be_nil }
   end
 
   context 'with a roster that is a list' do
     let(:text) { '[1]' }
 
-    it('has no rows') { expect(sut.rows).to be_nil }
+    it('has nil rows') { expect(sut.rows).to be_nil }
   end
 
   context 'with a roster that is null' do
     let(:text) { 'null' }
 
-    it('has no rows') { expect(sut.rows).to be_nil }
+    it('has nil rows') { expect(sut.rows).to be_nil }
   end
 
   context 'with dudes that is not a hash' do
     let(:roster) { { 'silos' => [1], 'doms' => {} } }
 
-    it('has no rows') { expect(sut.rows).to be_nil }
+    it('has nil rows') { expect(sut.rows).to be_nil }
     it('keeps the roster on stop') { expect(sut.stop(['a'], [])).to eq [name] }
   end
 
@@ -105,7 +105,7 @@ describe Dude::Uninstall::RosterFile do
     context 'on stop' do
       before { dont_allow(tools).mkdir_p }
 
-      it('makes no copy') { expect(sut.stop(['a'], ['d'])).to be_nil }
+      it('has no note') { expect(sut.stop(['a'], ['d'])).to be_nil }
     end
 
     context 'when it runs' do
@@ -163,7 +163,7 @@ describe Dude::Uninstall::RosterFile do
 
         before { dont_allow(store).write }
 
-        it('has a copy of each row') { expect(note).to be_nil }
+        it('has no note') { expect(note).to be_nil }
       end
     end
 
@@ -219,21 +219,21 @@ describe Dude::Uninstall::RosterFile do
     let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {} } }
     let(:stuck) { "#{name} (cannot move)" }
 
-    before { stub(Dude::Uninstall::Mover).move { false } }
+    before { stub(Dude::Uninstall::Mover).move(path, copy) { false } }
 
-    it('names it') { expect(sut.run(['a'], [])).to eq [stuck] }
+    it('names it as cannot move') { expect(sut.run(['a'], [])).to eq [stuck] }
   end
 
   context 'with a roster that cannot be copied' do
     let(:stuck) { "#{name} (cannot copy)" }
 
     before do
-      stub(tools).mkdir_p
-      stub(tools).cp { raise Errno::EACCES }
+      stub(tools).mkdir_p('/f/dude')
+      stub(tools).cp(path, copy) { raise Errno::EACCES }
       dont_allow(store).write
     end
 
-    it('names it') { expect(sut.stop(['a'], [])).to eq [stuck] }
+    it('names it as cannot copy') { expect(sut.stop(['a'], [])).to eq [stuck] }
   end
 
   context 'with a roster that is a link' do
@@ -252,7 +252,7 @@ describe Dude::Uninstall::RosterFile do
       mock(store).write({ 'silos' => { 'b' => {} }, 'doms' => {} })
     end
 
-    it('does not copy the roster') { expect(sut.run(['a'], [])).to eq [] }
+    it('has no note when it cuts') { expect(sut.run(['a'], [])).to eq [] }
   end
 
   context 'with a roster that cannot be written' do
@@ -265,7 +265,7 @@ describe Dude::Uninstall::RosterFile do
       dont_allow(Dude::Uninstall::Mover).move
     end
 
-    it('names it and keeps it') { expect(sut.run(['a'], [])).to eq [stuck] }
+    it('names it as cannot write') { expect(sut.run(['a'], [])).to eq [stuck] }
   end
 
   context 'with a full disk' do
@@ -278,7 +278,7 @@ describe Dude::Uninstall::RosterFile do
       dont_allow(Dude::Uninstall::Mover).move
     end
 
-    it('names it and keeps it') { expect(sut.run(['a'], [])).to eq [stuck] }
+    it('names it as cannot write') { expect(sut.run(['a'], [])).to eq [stuck] }
   end
 
   context 'with a roster that git tracks' do
