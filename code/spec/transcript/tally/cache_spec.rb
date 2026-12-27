@@ -252,6 +252,7 @@ describe Dude::Transcript::Tally::Cache do
     end
 
     context 'after a JSON generate and parse roundtrip' do
+      let(:file_mtime) { 1234567890.5 }
       let(:json_back) do
         cache = described_class.new(price_table)
         cache.from_h(JSON.parse(JSON.generate(dump)))

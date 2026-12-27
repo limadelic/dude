@@ -97,6 +97,21 @@ describe Dude::Transcript::Tally::CacheStore do
     end
   end
 
+  describe 'real load' do
+    let(:file_path) { '/path/to/transcript.jsonl' }
+    let(:file_state) { [1234567890.5, 5000] }
+    let(:saved) { Dude::Transcript::Tally::Cache.new(price_table) }
+    let(:loaded) { sut.load(price_table) }
+
+    before do
+      saved.set_file_state(file_path, *file_state)
+      stub(File).exist?(cache_path) { true }
+      stub(File).read(cache_path, encoding: Encoding::UTF_8) { JSON.generate(saved.to_h) }
+    end
+
+    it('finds file state with its Float mtime') { expect(loaded.file_state(file_path)).to eq(file_state) }
+  end
+
   describe '#save' do
     let(:cache) { Dude::Transcript::Tally::Cache.new(price_table) }
 
