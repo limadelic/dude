@@ -127,6 +127,24 @@ describe Dude::StatusLine::Models do
       it('trims only the cells above one') { expect(sut.to_s).to eq(bar) }
     end
 
+    context 'with three models of 36, 35 and 29 counts' do
+      let(:counts) { { 'haiku' => 36, 'opus' => 35, 'sonnet' => 29 } }
+      let(:bar) { "#{green('🐸³')}#{current('🎭⁴')}#{green('🎸³')}" }
+
+      it('trims the first model one cell') { expect(sut.to_s).to eq(bar) }
+    end
+
+    context 'with four models of 36, 35, 28 and 1 counts' do
+      let(:counts) do
+        { 'haiku' => 36, 'opus' => 35, 'sonnet' => 28, 'fable' => 1 }
+      end
+      let(:bar) do
+        "#{green('🐸³')}#{current('🎭³')}#{green('🎸³')}#{green('🦄¹')}"
+      end
+
+      it('trims the first two models') { expect(sut.to_s).to eq(bar) }
+    end
+
     context 'with a model that has no emoji' do
       let(:counts) { { 'haiku' => 10, 'mystery' => 10 } }
 
