@@ -18,8 +18,8 @@ module Dude
           return unless @id
 
           json = job_state
-          rename_sessions
-          append_transcripts(json) if @lines
+          retitle
+          append(json) if @lines
         end
 
         private
@@ -44,13 +44,13 @@ module Dude
           name_fields.merge('respawnFlags' => @flags.call(flags))
         end
 
-        def rename_sessions
+        def retitle
           sessions.each do |path|
             Dude::Job::StateFile.new(path).merge(name_fields)
           end
         end
 
-        def append_transcripts(json)
+        def append(json)
           flags = json.fetch('respawnFlags', [])
           transcripts.each { |path|
             File.write(path, records(flags), mode: 'a')
@@ -62,7 +62,7 @@ module Dude
             { 'type' => 'custom-title', 'customTitle' => @new },
             { 'type' => 'agent-name', 'agentName' => @new }
           ]
-          agent = changed_agent(flags)
+          agent = new_agent(flags)
           list << {
             'type' => 'agent-setting',
             'agentSetting' => agent
@@ -74,7 +74,7 @@ module Dude
           "#{JSON.generate(fields.merge('sessionId' => @id))}\n"
         end
 
-        def changed_agent(flags)
+        def new_agent(flags)
           before = agent_before(flags)
           after = @flags.agent(before)
           after unless after == before
