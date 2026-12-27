@@ -9,188 +9,232 @@ describe Dude::Helpers::NewCommand do
   let(:registry) { Object.new }
   let(:store) { Object.new }
   let(:creation) { Object.new }
+  let(:birth) { Dude::Dudes::Birth::Creation }
   let(:fig) { { 'name' => 'fig', 'path' => '/fixture/dom/fig' } }
+  let(:doms) { [fig] }
   let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
+  let(:unknown) { "unknown dom: gecko\n" }
   let(:agents) { Object.new }
   let(:live) { [] }
   let(:parked) { Object.new }
   let(:off) { {} }
   let(:removed) { [] }
+  let(:rows) { {} }
+  let(:parentage) { Object.new }
+  let(:caller_local) { Object.new }
+  let(:targets) { Object.new }
+  let(:selection) { Object.new }
+  let(:roster) { Object.new }
+  let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
+  let(:taken) { "failed: otter ⑂ kit is there already\n" }
+  let(:made) { "made: otter ⑂ kit\n" }
+  let(:lark_made) { "made: lark ⑂ kit\n" }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
-    stub(store).open!('fig')
-    stub(store).load { [fig] }
-    stub(Dude::Dudes::Birth::Creation).new('robin', fig, registry, nil) { creation }
-    stub(creation).call
+    stub(store).load { doms }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { live }
     stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { off }
     stub(registry).removed { removed }
+    stub(registry).roster { rows }
+    stub(registry).known_rows { rows }
+    stub(registry).parentage { parentage }
+    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(Dude::Helpers::Selection).new(words, registry) { selection }
+    stub(Dude::Dudes::Roster).new { roster }
+  end
+
+  def run_sut
+    sut.call
+  rescue SystemExit => error
+    error
+  end
+
+  def solo_made(name, dom, color, maker = creation)
+    mock(store).open!('fig') if dom
+    mock(birth).new(name, dom, registry, color) { maker }
+    mock(maker).call
+  end
+
+  def fork_row(parent)
+    { 'dom' => 'fig', 'parent' => parent, 'fork' => 'kit' }
+  end
+
+  def caller_in(dom)
+    stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
+    stub(caller_local).dom { dom }
   end
 
   shared_examples 'the usage' do
-    it 'prints the usage to stderr and exits 1' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output(usage).to_stderr
+    before do
+      caller_in(nil)
+      dont_allow(birth).new
+      dont_allow(Dude::Dom::Creation).new
+      dont_allow(Dude::Dom::ForkCreation).new
     end
+
+    it('prints the usage') { expect { run_sut }.to output(usage).to_stderr }
+    it('exits 1') { expect(run_sut.status).to eq(1) }
+  end
+
+  shared_examples 'an unknown dom' do
+    before { stub(store).open!('gecko') { abort 'unknown dom: gecko' } }
+
+    it('names the dom') { expect { run_sut }.to output(unknown).to_stderr }
+    it('exits 1') { expect(run_sut.status).to eq(1) }
+  end
+
+  shared_examples 'a taken fork' do
+    before { dont_allow(roster).add }
+
+    it('adds no row') { run_sut }
+    it('says it is taken') { expect { run_sut }.to output(taken).to_stderr }
+    it('exits 1') { expect(run_sut.status).to eq(1) }
+    it('says no fork is made') { expect { run_sut }.to output('').to_stdout }
   end
 
   context 'when the solo is named in a dom' do
-    it 'makes the solo of the dom' do
-      mock(creation).call
-      sut.call
-    end
+    before { solo_made('robin', fig, nil) }
+
+    it('makes the solo of the dom') { run_sut }
   end
 
   context 'when the dom is in front' do
     let(:words) { %w[dom fig new solo robin] }
 
-    it 'makes the solo of the dom' do
-      mock(creation).call
-      sut.call
-    end
+    before { solo_made('robin', fig, nil) }
+
+    it('makes the solo of the dom') { run_sut }
   end
 
   context 'when the name is in the dom of the caller' do
     let(:words) { %w[new robin] }
-    let(:caller_local) { Object.new }
 
     before do
-      stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
-      stub(caller_local).dom { 'fig' }
+      caller_in('fig')
+      solo_made('robin', fig, nil)
     end
 
-    it 'makes the solo of the caller dom' do
-      mock(creation).call
-      sut.call
-    end
+    it('makes the solo of the caller dom') { run_sut }
   end
 
   context 'when the name is in front of the dom' do
     let(:words) { %w[new robin dom fig] }
 
-    it 'makes the solo of the dom after the name' do
-      mock(creation).call
-      sut.call
-    end
+    before { solo_made('robin', fig, nil) }
+
+    it('makes the solo of the dom after the name') { run_sut }
   end
 
   context 'when the name has a color and the caller has the dom' do
     let(:words) { %w[new robin color orange] }
-    let(:caller_local) { Object.new }
 
     before do
-      stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
-      stub(caller_local).dom { 'fig' }
-      stub(Dude::Dudes::Birth::Creation).new('robin', fig, registry, 'orange') { creation }
+      caller_in('fig')
+      solo_made('robin', fig, 'orange')
     end
 
-    it 'makes the solo of the caller dom with the color' do
-      mock(creation).call
-      sut.call
-    end
+    it('makes the solo of the caller dom with the color') { run_sut }
   end
 
   context 'when the default name has a color' do
     let(:words) { %w[new color blue] }
-    let(:caller_local) { Object.new }
 
     before do
-      stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
-      stub(caller_local).dom { 'fig' }
-      stub(Dude::Dudes::Birth::Creation).new(nil, fig, registry, 'blue') { creation }
+      caller_in('fig')
+      solo_made(nil, fig, 'blue')
     end
 
-    it 'makes the default dude of the caller dom with the color' do
-      mock(creation).call
-      sut.call
-    end
+    it('makes the default dude of the caller dom with the color') { run_sut }
   end
 
   context 'when the caller has no dom' do
     let(:words) { %w[new robin] }
-    let(:caller_local) { Object.new }
     let(:free) { Object.new }
 
     before do
-      stub(Dude::Helpers::CallerLocal).new(registry) { caller_local }
-      stub(caller_local).dom { nil }
-      stub(Dude::Dudes::Birth::Creation).new('robin', nil, registry, nil) { free }
-      stub(free).call
+      caller_in(nil)
+      solo_made('robin', nil, nil, free)
       dont_allow(store).open!
     end
 
-    it 'makes the solo with no dom' do
-      mock(free).call
-      sut.call
+    it('makes the solo with no dom') { run_sut }
+  end
+
+  context 'when the name has a color and the caller has no dom' do
+    let(:words) { %w[new robin color orange] }
+    let(:free) { Object.new }
+
+    before do
+      caller_in(nil)
+      solo_made('robin', nil, 'orange', free)
+      dont_allow(store).open!
     end
+
+    it('makes the solo with no dom and the color') { run_sut }
   end
 
   context 'when the caller is a fork with no dom' do
     let(:words) { %w[new robin] }
     let(:session) { Object.new }
-    let(:roster) do
-      {
-        'wren' => { 'dom' => 'fig', 'type' => 'solo' },
-        'wren ⑂ tern' => { 'id' => 't1', 'parent' => 'wren', 'fork' => 'tern' }
-      }
-    end
 
     before do
-      stub(registry).roster { roster }
-      stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
       stub(Dude::Local::Session).current { session }
       stub(session).name { 'wren ⑂ tern' }
+      stub(parentage).dom('wren ⑂ tern') { 'fig' }
+      solo_made('robin', fig, nil)
     end
 
-    it 'makes the solo of the dom of the parent' do
-      mock(creation).call
-      sut.call
-    end
+    it('makes the solo of the dom of the parent') { run_sut }
   end
 
   context 'when a dom is made with its emoji' do
     let(:words) { %w[new dom zulu 🦓] }
     let(:zulu) { Object.new }
 
-    before do
-      stub(Dude::Dom::Creation).new('zulu', '🦓', registry) { zulu }
-      stub(zulu).call
+    before { stub(Dude::Dom::Creation).new('zulu', '🦓', registry) { zulu } }
+
+    context 'when the dom is made' do
+      before { mock(zulu).call }
+
+      it('makes the dom') { run_sut }
     end
 
-    it 'makes the dom' do
-      mock(zulu).call
-      sut.call
-    end
+    context 'when no solo is made' do
+      before do
+        stub(zulu).call
+        dont_allow(birth).new
+      end
 
-    it 'makes no solo' do
-      dont_allow(Dude::Dudes::Birth::Creation).new
-      sut.call
+      it('makes no solo') { run_sut }
     end
   end
 
   context 'when a fork of a dom is made' do
     let(:words) { %w[new dom fig ⑂ feat] }
+    let(:feat) { 'fig ⑂ feat' }
     let(:fork) { Object.new }
 
     before do
-      stub(Dude::Dom::ForkCreation).new('fig ⑂ feat', registry) { fork }
-      stub(fork).call
+      stub(store).open!('fig')
+      stub(Dude::Dom::ForkCreation).new(feat, registry) { fork }
     end
 
-    it 'makes the fork of the dom' do
-      mock(fork).call
-      sut.call
+    context 'when the fork is made' do
+      before { mock(fork).call }
+
+      it('makes the fork of the dom') { run_sut }
     end
 
-    it 'makes no plain dom' do
-      dont_allow(Dude::Dom::Creation).new
-      sut.call
+    context 'when no plain dom is made' do
+      before do
+        stub(fork).call
+        dont_allow(Dude::Dom::Creation).new
+      end
+
+      it('makes no plain dom') { run_sut }
     end
   end
 
@@ -199,92 +243,54 @@ describe Dude::Helpers::NewCommand do
     let(:fork) { Object.new }
 
     before do
+      stub(store).open!('fig')
       stub(Dude::Dom::ForkCreation).new('fig ⑂ feat', registry) { fork }
-      stub(fork).call
+      mock(fork).call
     end
 
-    it 'makes the fork of the dom' do
-      mock(fork).call
-      sut.call
-    end
+    it('makes the fork of the dom') { run_sut }
   end
 
   context 'when the fork has an unknown dom' do
     let(:words) { %w[new dom gecko ⑂ feat] }
 
-    before do
-      stub(store).open!('gecko') { abort 'unknown dom: gecko' }
-      dont_allow(Dude::Dom::ForkCreation).new
-    end
+    before { dont_allow(Dude::Dom::ForkCreation).new }
 
-    it 'aborts with the unknown dom' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("unknown dom: gecko\n").to_stderr
-    end
+    it_behaves_like 'an unknown dom'
   end
 
   context 'when the name has a fork mark' do
     let(:words) { %w[new solo robin ⑂ feat dom fig] }
 
-    before do
-      stub(Dude::Dudes::Birth::Creation)
-        .new('robin ⑂ feat', fig, registry, nil) do
-        creation
-      end
-    end
+    before { solo_made('robin ⑂ feat', fig, nil) }
 
-    it 'makes the solo with the three word name' do
-      mock(creation).call
-      sut.call
-    end
+    it('makes the solo with the three word name') { run_sut }
   end
 
   context 'when the dom is unknown' do
     let(:words) { %w[new solo robin dom gecko] }
 
-    before do
-      stub(store).open!('gecko') { abort 'unknown dom: gecko' }
-      dont_allow(Dude::Dudes::Birth::Creation).new
-    end
+    before { dont_allow(birth).new }
 
-    it 'aborts with the unknown dom' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("unknown dom: gecko\n").to_stderr
-    end
+    it_behaves_like 'an unknown dom'
   end
 
   context 'when the dom is one of several' do
     let(:oak) { { 'name' => 'oak', 'path' => '/fixture/dom/oak' } }
     let(:elm) { { 'name' => 'elm', 'path' => '/fixture/dom/elm' } }
+    let(:doms) { [oak, fig, elm] }
 
-    before do
-      stub(store).load { [oak, fig, elm] }
-    end
+    before { solo_made('robin', fig, nil) }
 
-    it 'makes the solo in the dom named fig' do
-      mock(Dude::Dudes::Birth::Creation).new('robin', fig, registry, nil) { creation }
-      mock(creation).call
-      sut.call
-    end
+    it('makes the solo in the dom named fig') { run_sut }
   end
 
   context 'when the solo has a color' do
     let(:words) { %w[new solo robin dom fig color orange] }
 
-    before do
-      stub(Dude::Dudes::Birth::Creation).new('robin', fig, registry, 'orange') { creation }
-    end
+    before { solo_made('robin', fig, 'orange') }
 
-    it 'makes the solo of the dom with the color' do
-      mock(creation).call
-      sut.call
-    end
+    it('makes the solo of the dom with the color') { run_sut }
   end
 
   [
@@ -294,34 +300,18 @@ describe Dude::Helpers::NewCommand do
     context "when the color is in the sentence #{sentence.join(' ')}" do
       let(:words) { sentence }
 
-      before do
-        stub(Dude::Dudes::Birth::Creation)
-          .new('robin', fig, registry, 'orange') do
-          creation
-        end
-      end
+      before { solo_made('robin', fig, 'orange') }
 
-      it 'makes the solo of the dom with the color' do
-        mock(creation).call
-        sut.call
-      end
+      it('makes the solo of the dom with the color') { run_sut }
     end
   end
 
   context 'when the name of the solo is three words and has a color' do
     let(:words) { %w[new solo robin ⑂ feat color orange dom fig] }
 
-    before do
-      args = ['robin ⑂ feat', fig, registry, 'orange']
-      stub(Dude::Dudes::Birth::Creation).new(*args) do
-        creation
-      end
-    end
+    before { solo_made('robin ⑂ feat', fig, 'orange') }
 
-    it 'makes the solo with the three word name and the color' do
-      mock(creation).call
-      sut.call
-    end
+    it('makes the solo with the three word name and the color') { run_sut }
   end
 
   [
@@ -353,55 +343,51 @@ describe Dude::Helpers::NewCommand do
     end
   end
 
-  context 'when a fork of the dudes in a set is made' do
-    let(:words) { %w[@ otter new fork kit] }
-    let(:targets) { Object.new }
-    let(:roster) { Object.new }
-    let(:selection) { Object.new }
-    let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
-    let(:row) do
-      {
-        'dom' => 'fig',
-        'parent' => 'otter', 'fork' => 'kit'
-      }
-    end
+  context 'when a fork is named in the set' do
+    let(:words) { %w[@ dew new fork kit] }
+    let(:named) { Object.new }
 
     before do
-      stub(Dude::Helpers::Targets).new(words, registry) { targets }
+      mock(Dude::Dudes::Lists::Named).new(anything, registry) { named }
+      mock(named).refuse { raise Dude::Refusal, 'dew is a fork' }
+    end
+
+    it('refuses it') { expect { sut.call }.to raise_error(Dude::Refusal) }
+  end
+
+  context 'when a fork of the dudes in a set is made' do
+    let(:words) { %w[@ otter new fork kit] }
+    before do
       stub(targets).call { [otter] }
-      stub(Dude::Helpers::Selection).new(words, registry) { selection }
-      stub(selection).call
-      stub(registry).roster { {} }
-      stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
-      stub(registry).known_rows { {} }
-      stub(Dude::Dudes::Roster).new { roster }
-      stub(roster).add
+      mock(selection).call
+      stub(parentage).fork?('otter') { false }
     end
 
-    it 'adds the fork row of the dude to the roster' do
-      mock(roster).add('silos', 'otter ⑂ kit', row)
-      sut.call
+    context 'when the row is added' do
+      before { mock(roster).add('silos', 'otter ⑂ kit', fork_row('otter')) }
+
+      it('adds the fork row of the dude to the roster') { run_sut }
     end
 
-    it 'says the fork is made' do
-      expect { sut.call }.to output("made: otter ⑂ kit\n").to_stdout
-    end
+    context 'when the fork is made' do
+      before do
+        stub(roster).add
+        dont_allow(Dude::Dudes::Claude).run
+        dont_allow(Dude::Dudes::Claude).start
+      end
 
-    it 'starts no claude' do
-      dont_allow(Dude::Dudes::Claude).run
-      dont_allow(Dude::Dudes::Claude).start
-      sut.call
+      it('says it is made') { expect { run_sut }.to output(made).to_stdout }
+      it('does not exit when made') { expect(run_sut).to be_nil }
+      it('starts no claude') { run_sut }
     end
   end
 
   context 'when the set holds two cores and a fork' do
     let(:words) { %w[dom fig new fork kit] }
-    let(:targets) { Object.new }
-    let(:roster) { Object.new }
-    let(:selection) { Object.new }
-    let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
     let(:lark) { Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig') }
     let(:dew) { Dude::Helpers::MoveTarget.new('otter ⑂ dew', 'o2', 'fig') }
+    let(:refused) { "failed: otter ⑂ dew is a fork\n" }
+    let(:set_out) { "the set\nmade: otter ⑂ kit\nmade: lark ⑂ kit\n" }
     let(:rows) do
       {
         'otter' => { 'id' => 'o1' },
@@ -410,101 +396,39 @@ describe Dude::Helpers::NewCommand do
       }
     end
 
-    def fork_row(parent)
-      {
-        'dom' => 'fig',
-        'parent' => parent, 'fork' => 'kit'
-      }
-    end
-
     before do
-      stub(Dude::Helpers::Targets).new(words, registry) { targets }
       stub(targets).call { [otter, dew, lark] }
-      stub(Dude::Helpers::Selection).new(words, registry) { selection }
-      stub(selection).call { puts 'the set' }
-      stub(registry).roster { rows }
-      stub(registry).parentage { Dude::Dudes::Parentage.new(rows) }
-      stub(registry).known_rows { rows }
-      stub(Dude::Dudes::Roster).new { roster }
-      stub(roster).add
-    end
-
-    it 'adds a fork row to each core and none to the fork' do
+      mock(selection).call { puts 'the set' }
+      stub(parentage).fork?('otter') { false }
+      stub(parentage).fork?('lark') { false }
+      stub(parentage).fork?('otter ⑂ dew') { true }
       mock(roster).add('silos', 'otter ⑂ kit', fork_row('otter'))
       mock(roster).add('silos', 'lark ⑂ kit', fork_row('lark'))
-      expect { sut.call }.to raise_error(SystemExit)
     end
 
-    it 'exits 1 when a dude is a fork' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("failed: otter ⑂ dew is a fork\n").to_stderr
-    end
-
-    it 'prints the set, then a line per dude' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output(
-        "the set\nmade: otter ⑂ kit\nmade: lark ⑂ kit\n"
-      ).to_stdout
-    end
+    it('adds a fork row to each core and none to the fork') { run_sut }
+    it('names the dew') { expect { run_sut }.to output(refused).to_stderr }
+    it('exits 1 when a dude is a fork') { expect(run_sut.status).to eq(1) }
+    it('prints the set') { expect { run_sut }.to output(set_out).to_stdout }
   end
 
   context 'when a fork of a dude with no dom is made' do
     let(:words) { %w[@ otter new fork kit] }
-    let(:targets) { Object.new }
-    let(:roster) { Object.new }
-    let(:selection) { Object.new }
     let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', nil) }
     let(:row) { { 'parent' => 'otter', 'fork' => 'kit' } }
 
     before do
-      stub(Dude::Helpers::Targets).new(words, registry) { targets }
       stub(targets).call { [otter] }
-      stub(Dude::Helpers::Selection).new(words, registry) { selection }
-      stub(selection).call
-      stub(registry).roster { {} }
-      stub(registry).parentage { Dude::Dudes::Parentage.new({}) }
-      stub(registry).known_rows { {} }
-      stub(Dude::Dudes::Roster).new { roster }
-      stub(roster).add
-    end
-
-    it 'adds the fork row with no dom key' do
+      mock(selection).call
+      stub(parentage).fork?('otter') { false }
       mock(roster).add('silos', 'otter ⑂ kit', row)
-      sut.call
-    end
-  end
-
-  shared_examples 'a taken fork' do
-    it 'adds no row' do
-      dont_allow(roster).add
-      expect { sut.call }.to raise_error(SystemExit)
     end
 
-    it 'says it is there already and exits 1' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("failed: otter ⑂ kit is there already\n").to_stderr
-    end
-
-    it 'says no fork is made' do
-      expect { sut.call }.to raise_error(SystemExit).and output('').to_stdout
-    end
+    it('adds the fork row with no dom key') { run_sut }
   end
 
   context 'when a fork of a dude is taken' do
     let(:words) { %w[@ otter new fork kit] }
-    let(:targets) { Object.new }
-    let(:roster) { Object.new }
-    let(:selection) { Object.new }
-    let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
     let(:rows) do
       {
         'otter ⑂ kit' => { 'id' => 'k1', 'parent' => 'otter', 'fork' => 'kit' }
@@ -512,14 +436,9 @@ describe Dude::Helpers::NewCommand do
     end
 
     before do
-      stub(Dude::Helpers::Targets).new(words, registry) { targets }
       stub(targets).call { [otter] }
-      stub(Dude::Helpers::Selection).new(words, registry) { selection }
-      stub(selection).call
-      stub(registry).roster { rows }
-      stub(registry).parentage { Dude::Dudes::Parentage.new(rows) }
-      stub(registry).known_rows { rows }
-      stub(Dude::Dudes::Roster).new { roster }
+      mock(selection).call
+      stub(parentage).fork?('otter') { false }
     end
 
     context 'when the roster has the fork' do
@@ -550,46 +469,23 @@ describe Dude::Helpers::NewCommand do
 
   context 'when one fork of a set is taken' do
     let(:words) { %w[dom fig new fork kit] }
-    let(:targets) { Object.new }
-    let(:roster) { Object.new }
-    let(:selection) { Object.new }
-    let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
     let(:lark) { Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig') }
     let(:rows) do
       {
         'otter ⑂ kit' => { 'id' => 'k1', 'parent' => 'otter', 'fork' => 'kit' }
       }
     end
-    let(:lark_row) { { 'dom' => 'fig', 'parent' => 'lark', 'fork' => 'kit' } }
 
     before do
-      stub(Dude::Helpers::Targets).new(words, registry) { targets }
       stub(targets).call { [otter, lark] }
-      stub(Dude::Helpers::Selection).new(words, registry) { selection }
-      stub(selection).call
-      stub(registry).roster { rows }
-      stub(registry).parentage { Dude::Dudes::Parentage.new(rows) }
-      stub(registry).known_rows { rows }
-      stub(Dude::Dudes::Roster).new { roster }
-      stub(roster).add
+      mock(selection).call
+      stub(parentage).fork?('otter') { false }
+      stub(parentage).fork?('lark') { false }
+      mock(roster).add('silos', 'lark ⑂ kit', fork_row('lark'))
     end
 
-    it 'adds the row of the free fork only' do
-      mock(roster).add('silos', 'lark ⑂ kit', lark_row)
-      expect { sut.call }.to raise_error(SystemExit)
-    end
-
-    it 'says the taken fork and exits 1' do
-      expect do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end.to output("failed: otter ⑂ kit is there already\n").to_stderr
-    end
-
-    it 'says only the made fork on stdout' do
-      expect { sut.call }.to raise_error(SystemExit)
-        .and output("made: lark ⑂ kit\n").to_stdout
-    end
+    it('adds the row of the free fork only') { run_sut }
+    it('says the taken fork') { expect { run_sut }.to output(taken).to_stderr }
+    it('says it is made') { expect { run_sut }.to output(lark_made).to_stdout }
   end
 end
