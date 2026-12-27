@@ -22,6 +22,7 @@ describe Dude::Dom::Jobs::Move do
   let(:dirs) { [] }
   let(:links) { [] }
   let(:transcripts) { [source] }
+  let(:sessions) { [session_path, other_path] }
   let(:roster) { {} }
   let(:loads) { 1 }
   let(:job_file) { Object.new }
@@ -71,7 +72,7 @@ describe Dude::Dom::Jobs::Move do
     found = {
       "#{claude}/jobs/*/state.json" => [state_path],
       "#{claude}/projects/*/#{id}.jsonl" => transcripts,
-      "#{claude}/sessions/*.json" => [session_path, other_path]
+      "#{claude}/sessions/*.json" => sessions
     }
     found.fetch(pattern, [])
   end
@@ -218,11 +219,48 @@ describe Dude::Dom::Jobs::Move do
       files[session_path] = JSON.generate(session.merge(live_session))
       stub(job_file).merge
       stub(live_file).merge
+      stub(FileUtils).mkdir_p
       dont_allow(FileUtils).mv
       dont_allow(File).symlink
     end
 
     it('moves nothing') { sut.call }
+  end
+
+  describe 'with a place' do
+    let(:sut) { described_class.new(dom, name, place: '/elsewhere') }
+    let(:target) { "#{claude}/projects/-elsewhere" }
+    let(:loads) { 0 }
+
+    before do
+      stub_files
+      stub(FileUtils).mkdir_p
+      stub(File).symlink
+      stub(job_file).merge
+      stub(live_file).merge
+      mock(FileUtils).mv(source, linked)
+    end
+
+    it('moves the transcript to the place, not the dom label') { sut.call }
+  end
+
+  describe 'two sessions of the id' do
+    let(:more_path) { "#{claude}/sessions/19.json" }
+    let(:sessions) { [session_path, more_path, other_path] }
+
+    before do
+      stub_files
+      files[more_path] = JSON.generate(session)
+      stub(Dude::Job::StateFile).new(more_path) { live_file }
+      dont_allow(Dude::Job::StateFile).new(other_path)
+      stub(FileUtils).mkdir_p
+      stub(FileUtils).mv
+      stub(File).symlink
+      stub(job_file).merge
+      mock(live_file).merge(live_session).twice
+    end
+
+    it('updates every session of the id') { sut.call }
   end
 
   describe 'check' do
