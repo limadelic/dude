@@ -6,35 +6,37 @@ describe Dude::Dudes::Talk::Message do
 
   let(:text) { 'run CronDelete with id c0ffee42' }
   let(:name) { 'wren' }
-  let(:claude) { Object.new }
   let(:agents) { Object.new.tap { stub(_1).rows { rows } } }
   let(:jobs) { Object.new.tap { stub(_1).read(nil) { nil } } }
-  let(:sut) do
-    described_class.new(name, text, claude: claude, agents: agents, jobs: jobs)
-  end
+  let(:sut) { described_class.new(name, text) }
   let(:outcome) { sent }
   let(:rows) { [] }
   let(:row) { { 'name' => 'wren', 'id' => 'abcd1234', 'state' => 'running' } }
   let(:skip) do
-    JSON.generate(respawnFlags: ['--dangerously-skip-permissions'])
+    JSON.generate(respawnFlags: [Dude::Dudes::Talk::Hold::SKIP])
   end
   let(:plain) { JSON.generate(respawnFlags: []) }
   let(:hard) { "-x \"q\" 'q' $HOME `id`\nnew 🎳" }
   let(:hard_tail) { described_class.new(name, hard).arguments.last(2) }
   let(:args) { sut.arguments }
   let(:tail) { args.last(2) }
-  let(:words) { args.join(' ') }
   let(:tools) { %w[--tools SendMessage --strict-mcp-config] }
   let(:banned) { %w[--allowedTools --bare] }
-  let(:risky) { /permission|dangerously/ }
   let(:runner) { %w[-p --model haiku --output-format stream-json --verbose] }
   let(:unnamed) { ['--name', 'shell', '--no-session-persistence'] }
   let(:instruction) do
     ['--system-prompt', format(described_class::INSTRUCTION, name)]
   end
   let(:not_arrived) { 'the words did not arrive' }
-
-  before { stub(claude).run { outcome } }
+  let(:run_args) do
+    [
+      '-p', '--model', 'haiku', '--tools', 'SendMessage',
+      '--strict-mcp-config', '--output-format', 'stream-json',
+      '--verbose', '--name', 'shell', '--no-session-persistence',
+      '--system-prompt', format(described_class::INSTRUCTION, name),
+      '--', text
+    ]
+  end
 
   def sent(name: 'wren', msg: text, ok: true, calls: 1, content: nil,
     error: false, result: true, tool: 'SendMessage', result_id: 'c1')
@@ -69,7 +71,25 @@ describe Dude::Dudes::Talk::Message do
     expect { sut.call }.to raise_error(*args)
   end
 
+  describe 'defaults' do
+    let(:outcome) { sender('default') }
+
+    before do
+      mock(Dude::Dudes::Claude).run(*run_args) { outcome }
+      mock.instance_of(Dude::Loops::Agents).rows { [row] }
+      mock.instance_of(Dude::Dudes::Talk::Jobs).read('abcd1234') { skip }
+    end
+
+    it('holds the text') { expect(sut.call).to eq(:held) }
+  end
+
   describe 'call' do
+    before do
+      stub(Dude::Loops::Agents).new.with_no_args { agents }
+      stub(Dude::Dudes::Talk::Jobs).new.with_no_args { jobs }
+      stub(Dude::Dudes::Claude).run(*run_args) { outcome }
+    end
+
     context 'when the reply proves the send' do
       it('sends the text') { expect(sut.call).to eq(:sent) }
     end
@@ -82,8 +102,6 @@ describe Dude::Dudes::Talk::Message do
 
     context 'when no live row exists' do
       let(:outcome) { sender('default') }
-
-      before { mock(jobs).read(nil) { nil } }
 
       it('sends') { expect(sut.call).to eq(:sent) }
     end
@@ -118,19 +136,6 @@ describe Dude::Dudes::Talk::Message do
       end
     end
 
-    context 'when the default parts hold the live job' do
-      let(:outcome) { sender('default') }
-      let(:sut) { described_class.new(name, text) }
-
-      before do
-        mock(Dude::Dudes::Claude).run(*sut.arguments) { outcome }
-        mock.instance_of(Dude::Loops::Agents).rows { [row] }
-        mock.instance_of(Dude::Dudes::Talk::Jobs).read('abcd1234') { skip }
-      end
-
-      it('holds the text') { expect(sut.call).to eq(:held) }
-    end
-
     context 'when the sender runs with no prompts' do
       let(:outcome) { sender('bypassPermissions') }
       let(:agents) { Object.new }
@@ -144,7 +149,7 @@ describe Dude::Dudes::Talk::Message do
       let(:outcome) { sender('default') }
       let(:rows) { [row] }
 
-      before { stub(jobs).read { plain } }
+      before { stub(jobs).read('abcd1234') { plain } }
 
       it('sends the text') { expect(sut.call).to eq(:sent) }
     end
@@ -157,7 +162,7 @@ describe Dude::Dudes::Talk::Message do
 
     it('gives no allowed tools') { expect(args).not_to include(*banned) }
 
-    it('gives no permission flag') { expect(words).not_to match(risky) }
+    it('gives exactly the run arguments') { expect(args).to eq(run_args) }
 
     it('runs haiku as a stream') { expect(args).to include(*runner) }
 

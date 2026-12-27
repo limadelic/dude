@@ -16,17 +16,15 @@ module Dude
 
         NOT_ARRIVED = 'the words did not arrive'
 
-        def initialize(name, text, claude: Claude,
-          agents: Loops::Agents.new, jobs: Jobs.new)
+        def initialize(name, text)
           @name = name
           @text = text
-          @claude = claude
-          @agents = agents
-          @jobs = jobs
+          @agents = Loops::Agents.new
+          @jobs = Jobs.new
         end
 
         def call
-          out = @claude.run(*arguments)
+          out = Claude.run(*arguments)
           raise Claude::Failed, NOT_ARRIVED unless sent?(out)
 
           held?(out) ? :held : :sent
