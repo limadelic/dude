@@ -6,12 +6,17 @@ require_relative '../local/block'
 require_relative '../helpers/caller_local'
 require_relative '../helpers/notes/recap_command'
 require_relative '../grammar/section_name'
+require_relative '../display/bar/input'
 
 module Dude
   module Texts
     class LocalFile
+      def initialize(input = Display::Bar::Input.new)
+        @input = input
+      end
+
       def run(words)
-        text = words.empty? ? stdin : ''
+        text = words.empty? ? @input.read : ''
         return Helpers::Notes::RecapCommand.recap(text) if hook?(text)
 
         print_local(words)
@@ -24,13 +29,6 @@ module Dude
         missing = "no local at #{Homes.tilde(file)}"
         unreadable = "cannot read #{Homes.tilde(file)}"
         Document.new(file, missing, unreadable).run(words)
-      end
-
-      def stdin
-        return '' if $stdin.tty?
-        return '' unless IO.select([$stdin], nil, nil, 1)
-
-        $stdin.read
       end
 
       def hook?(text)
