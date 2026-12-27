@@ -5,6 +5,7 @@ describe Dude::Grammar::DefaultName do
   include RR::DSL
 
   let(:sut) { described_class }
+  let(:solo) { Dude::Grammar::Sentence::Filter.new('solo', 'dune', false) }
 
   def sentence(command, words: [], terms: [])
     double = Object.new
@@ -18,7 +19,7 @@ describe Dude::Grammar::DefaultName do
 
   describe '.words' do
     context 'with a term' do
-      let(:got) { sut.words(sentence('on', terms: %w[solo]), %w[a]) }
+      let(:got) { sut.words(sentence('on', terms: [solo]), %w[a]) }
 
       it('keeps the words') { expect(got).to eq(%w[a]) }
     end
@@ -31,41 +32,39 @@ describe Dude::Grammar::DefaultName do
   end
 
   describe '.names?' do
-    context 'with a term' do
-      before { session(nil) }
+    before { session(nil) }
 
-      let(:got) { sut.names?(sentence('off', terms: %w[solo])) }
+    context 'with a term' do
+      let(:got) { sut.names?(sentence('off', terms: [solo])) }
+
+      it('does not name') { expect(got).to be(false) }
+    end
+
+    context 'with two terms' do
+      let(:got) { sut.names?(sentence('on', terms: [solo, solo])) }
 
       it('does not name') { expect(got).to be(false) }
     end
 
     context 'with on and no words' do
-      before { session(nil) }
-
       let(:got) { sut.names?(sentence('on')) }
 
       it('names') { expect(got).to be(true) }
     end
 
     context 'with on and a word' do
-      before { session(nil) }
-
       let(:got) { sut.names?(sentence('on', words: %w[x])) }
 
       it('does not name') { expect(got).to be(false) }
     end
 
     context 'with -rm and no words' do
-      before { session(nil) }
-
       let(:got) { sut.names?(sentence('-rm')) }
 
       it('names') { expect(got).to be(true) }
     end
 
     context 'in a shell with off and no words' do
-      before { session(nil) }
-
       let(:got) { sut.names?(sentence('off')) }
 
       it('names') { expect(got).to be(true) }
@@ -80,8 +79,6 @@ describe Dude::Grammar::DefaultName do
     end
 
     context 'in a shell with a command no rule covers' do
-      before { session(nil) }
-
       let(:got) { sut.names?(sentence('ls')) }
 
       it('gives nil') { expect(got).to be_nil }
@@ -91,6 +88,12 @@ describe Dude::Grammar::DefaultName do
   describe '.shell_names?' do
     context 'with color and a word' do
       let(:got) { sut.shell_names?(sentence('color', words: %w[red])) }
+
+      it('names') { expect(got).to be(true) }
+    end
+
+    context 'with color and two words' do
+      let(:got) { sut.shell_names?(sentence('color', words: %w[red blue])) }
 
       it('names') { expect(got).to be(true) }
     end
@@ -140,7 +143,7 @@ describe Dude::Grammar::DefaultName do
     end
 
     context 'with new and a term' do
-      let(:got) { sut.new_default?(sentence('new', terms: %w[solo])) }
+      let(:got) { sut.new_default?(sentence('new', terms: [solo])) }
 
       it('is not a default') { expect(got).to be(false) }
     end
