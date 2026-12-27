@@ -5,7 +5,7 @@ describe Dude::Transcript::DudeRegistry do
   include RR::DSL
 
   let(:file) { stub!.read.with_no_args { data }.subject }
-  let(:sut) { described_class.new('/silos.json', source: file) }
+  let(:sut) { described_class.new(source: file) }
   let(:reg) { sut.tap(&:load) }
   let(:retired) { sut.retired }
   let(:names) { %w[alpha beta alpha.kent] }
