@@ -45,12 +45,12 @@ jobs:
 
       - id: specs
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/specs@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+        uses: limadelic/badge/specs@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
         with:
           json: code/specs.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+        uses: limadelic/badge/make@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
         with:
           label: specs
           message: ${{ steps.specs.outputs.message }}
@@ -133,12 +133,12 @@ jobs:
 
       - id: cukes
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/cukes@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+        uses: limadelic/badge/cukes@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
         with:
           json: code/reports/cucumber.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+        uses: limadelic/badge/make@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
         with:
           label: cukes
           message: ${{ steps.cukes.outputs.message }}
@@ -189,12 +189,12 @@ jobs:
 
       - id: lint
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/lint@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+        uses: limadelic/badge/lint@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
         with:
           json: code/lint.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+        uses: limadelic/badge/make@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
         with:
           label: lint
           message: ${{ steps.lint.outputs.message }}
@@ -239,7 +239,7 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+    uses: limadelic/badge/.github/workflows/badge.yml@af26ad4390fd8e98ebe0813b24c4940e5daa9f79
     with:
       labels: |
         cukes=report.html
