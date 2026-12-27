@@ -26,13 +26,15 @@ describe Dude::StatusLine::SectionBuilder do
   let(:mark) { '🐹' }
   let(:sun_value) { nil }
   let(:week_value) { nil }
+  let(:hot) { '🧙' }
+  let(:list_data) { [dude_usage, registry] }
   let(:dude_usage) { Object.new }
   let(:registry) { Object.new }
-  let(:dude_list) { Object.new.tap { |list| stub(list).call { '🧙' } } }
+  let(:dude_list) { Object.new.tap { |list| stub(list).call { hot } } }
   let(:sun_band) do
     Object.new.tap do |band|
       stub(band).call { sun_value }
-      stub(band).list_data { [dude_usage, registry] }
+      stub(band).list_data { list_data }
     end
   end
   let(:week_band) do
@@ -64,6 +66,9 @@ describe Dude::StatusLine::SectionBuilder do
 
   describe 'named pieces' do
     let(:piece) { builder.build(['context']) }
+    let(:context_out) do
+      described_class.new(session, activity, 10, 60, **deps).build(['context'])
+    end
 
     def models(given)
       described_class.new(session, given, 41, 41, **deps).build(['models'])
@@ -80,17 +85,35 @@ describe Dude::StatusLine::SectionBuilder do
     it('computes only the asked piece') { expect(piece.size).to eq(1) }
 
     it('reads no activity as none') { expect(models(nil)).to eq(['🎭']) }
+
+    it('takes the context and its base apart') do
+      expect(context_out).to eq(["\e[32m🧠 █░░░░░░░░\e[0m"])
+    end
   end
 
   describe 'the whole bar' do
     let(:shown) { builder.build }
-    let(:usage) { builder.build(['usage']).join(' ') }
+    let(:pieces) { builder.build(['usage']) }
+    let(:usage) { pieces.join(' ') }
     let(:yellow) { colors[:bg_yellow] }
     let(:red) { colors[:bg_red] }
     let(:sun_green) { "#{colors[:green]}🌞" }
     let(:week_green) { "#{colors[:green]}🌛" }
     let(:sun_bar) { "#{colors[:green]}🌞 ████░░░░░" }
     let(:empty_sun) { "#{colors[:green]}🌞 ░░░░░░░░░" }
+    let(:empty_moon) { "#{colors[:green]}🌛 ░░░░░░░░░" }
+    let(:sun_five) { { 'used_percentage' => 78, 'resets_at' => reset_hour } }
+    let(:week_56) { { 'used_percentage' => 56, 'resets_at' => reset_week } }
+    let(:pinned) do
+      [
+        "\e[38;5;226m🧠 ████░░░░░\e[0m",
+        "\e[32m🌞 ████░░░░░\e[0m",
+        '🧙',
+        "\e[32m🌛 █░░░░░░░░\e[0m",
+        '🎭',
+        '🐹'
+      ]
+    end
 
     before do
       stub(Dude::Pomo::Pomo).new { pomo }
@@ -98,23 +121,11 @@ describe Dude::StatusLine::SectionBuilder do
       stub(Dude::StatusLine::AccountBand).new(account) { band }
       stub(sun).new(session) { sun_band }
       stub(week).new(session) { week_band }
-      stub(list).new(dude_usage, registry) { dude_list }
       stub(spend).new { provider }
     end
 
     context 'on a subscription' do
-      let(:pinned) do
-        [
-          "\e[38;5;226m🧠 ████░░░░░\e[0m",
-          "\e[32m🌞 ████░░░░░\e[0m",
-          '🧙',
-          "\e[32m🌛 █░░░░░░░░\e[0m",
-          '🎭',
-          '🐹'
-        ]
-      end
-      let(:sun_five) { { 'used_percentage' => 78, 'resets_at' => reset_hour } }
-      let(:week_56) { { 'used_percentage' => 56, 'resets_at' => reset_week } }
+      before { stub(list).new(dude_usage, registry) { dude_list } }
 
       it('builds the pieces in line order') { expect(shown).to eq(pinned) }
 
@@ -122,10 +133,9 @@ describe Dude::StatusLine::SectionBuilder do
 
       context 'with no account mark' do
         let(:mark) { nil }
+        let(:account_out) { builder.build(['account']) }
 
-        it('drops the account piece') do
-          expect(builder.build(['account'])).to eq([])
-        end
+        it('drops the account piece') { expect(account_out).to eq([]) }
       end
 
       context 'with no five-hour window' do
@@ -139,10 +149,27 @@ describe Dude::StatusLine::SectionBuilder do
         it('hides a windowless band') { expect(usage).not_to include(yellow) }
       end
 
+      context 'with no seven-day window' do
+        let(:limits) { { 'five_hour' => five_hour } }
+        let(:week_value) { :red }
+
+        it('hides a seven-day band with no window') do
+          expect(usage).not_to include(red)
+        end
+      end
+
+      context 'with a seven-day window with no used percentage' do
+        let(:seven_day) { { 'resets_at' => reset_week } }
+
+        it('empties the seven-day bar') { expect(usage).to include(empty_moon) }
+      end
+
       context 'with no resets_at on the five-hour window' do
         let(:five_hour) { { 'used_percentage' => 41 } }
 
-        it('counts a missing reset full') { expect(usage).to include(sun_bar) }
+        it('shows the used share when the reset is missing') do
+          expect(usage).to include(sun_bar)
+        end
       end
 
       context 'with a five-hour band value' do
@@ -169,14 +196,30 @@ describe Dude::StatusLine::SectionBuilder do
         it('shows the seven-day band') { expect(usage).to include(red) }
       end
 
-      context 'with a list that raises' do
-        let(:pieces) { builder.build(['usage']) }
+      context 'with no dude hot' do
+        let(:hot) { '' }
 
-        before { stub(list).new(dude_usage, registry) { raise 'list is down' } }
+        it('gives no list piece') do
+          expect(pieces).to eq([pinned[1], nil, pinned[3]])
+        end
+      end
+    end
 
-        let(:without_list) { [pinned[1], nil, pinned[3]] }
+    context 'with no dude list data' do
+      before { dont_allow(list).new }
 
-        it('gives no list piece') { expect(pieces).to eq(without_list) }
+      context 'with a stale usage cache' do
+        let(:list_data) { nil }
+
+        it('asks no dude list') do
+          expect(pieces).to eq([pinned[1], nil, pinned[3]])
+        end
+      end
+
+      context 'with no rate limits' do
+        let(:session) { { 'context_window' => { 'used_percentage' => 41 } } }
+
+        it('asks no dude list') { expect(pieces[1]).to be_nil }
       end
     end
 
@@ -197,6 +240,12 @@ describe Dude::StatusLine::SectionBuilder do
       end
 
       it('builds the pieces in line order') { expect(shown).to eq(pinned) }
+
+      context 'with no spend from the provider' do
+        let(:bars) { nil }
+
+        it('shows no spend bars') { expect(pieces).to eq([nil, nil]) }
+      end
     end
   end
 
@@ -213,17 +262,15 @@ describe Dude::StatusLine::SectionBuilder do
     let(:spend_class) { Dude::StatusLine::Spend::EnterpriseSpendProvider }
     let(:models_class) { Dude::StatusLine::Models }
 
-    before do
-      stub(sun).new(session) { sun_band }
-      stub(week).new(session) { week_band }
-      stub(list).new(dude_usage, registry) { dude_list }
-      stub(spend).new { provider }
-    end
-
     context 'with no account' do
       let(:without) { deps.except(:account) }
 
-      before { mock(Dude::StatusLine::Account).new(session) { account } }
+      before do
+        mock(Dude::StatusLine::Account).new(session) { account }
+        stub(sun).new(session) { sun_band }
+        stub(week).new(session) { week_band }
+        stub(list).new(dude_usage, registry) { dude_list }
+      end
 
       it('takes the account') { expect(usage).to eq(usage_pieces) }
     end
@@ -231,7 +278,11 @@ describe Dude::StatusLine::SectionBuilder do
     context 'with no sun band' do
       let(:without) { deps.except(:sun) }
 
-      before { mock(sun_class).new(session) { sun_band } }
+      before do
+        mock(sun_class).new(session) { sun_band }
+        stub(week).new(session) { week_band }
+        stub(list).new(dude_usage, registry) { dude_list }
+      end
 
       it('takes the sun band') { expect(usage).to eq(usage_pieces) }
     end
@@ -239,7 +290,11 @@ describe Dude::StatusLine::SectionBuilder do
     context 'with no week band' do
       let(:without) { deps.except(:week) }
 
-      before { mock(week_class).new(session) { week_band } }
+      before do
+        mock(week_class).new(session) { week_band }
+        stub(sun).new(session) { sun_band }
+        stub(list).new(dude_usage, registry) { dude_list }
+      end
 
       it('takes the week band') { expect(usage).to eq(usage_pieces) }
     end
@@ -247,7 +302,11 @@ describe Dude::StatusLine::SectionBuilder do
     context 'with no dude list' do
       let(:without) { deps.except(:list) }
 
-      before { mock(list_class).new(dude_usage, registry) { dude_list } }
+      before do
+        mock(list_class).new(dude_usage, registry) { dude_list }
+        stub(sun).new(session) { sun_band }
+        stub(week).new(session) { week_band }
+      end
 
       it('takes the dude list') { expect(usage).to eq(usage_pieces) }
     end
@@ -268,6 +327,20 @@ describe Dude::StatusLine::SectionBuilder do
       before { mock(models_class).new(session, activity, {}) { models_piece } }
 
       it('gives no counts') { expect(models_out).to eq(['🎭']) }
+    end
+
+    context 'with counts' do
+      let(:counts) { { 'opus' => 2 } }
+      let(:models_out) do
+        described_class.new(session, activity, 41, 41, counts, **deps)
+          .build(['models'])
+      end
+
+      before do
+        mock(models_class).new(session, activity, counts) { models_piece }
+      end
+
+      it('passes the counts on') { expect(models_out).to eq(['🎭']) }
     end
   end
 end
