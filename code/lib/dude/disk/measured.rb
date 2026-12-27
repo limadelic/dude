@@ -4,6 +4,8 @@ module Dude
   module Disk
     class Measured
       OLD = 2 * 60 * 60
+      DAY = 20 * 60 * 60
+      FOLDERS = { 'dude' => 'claude', 'tmp' => 'tmp' }.freeze
 
       def self.path = File.join(Dir.home, '.claude', 'dude', 'disk.json')
 
@@ -14,17 +16,30 @@ module Dude
       end
 
       def initialize(text)
-        @last = JSON.parse(text)['last']
+        @last, @hours = JSON.parse(text).values_at('last', 'hours')
       end
 
-      def sizes
-        totals = @last['totals']
-        { 'dude' => totals['claude'].round, 'tmp' => totals['tmp'].round }
+      def sizes = FOLDERS.transform_values { |key| total(@last, key).round }
+
+      def changes
+        return {} unless base
+
+        FOLDERS.transform_values do |key|
+          (total(@last, key) - total(base, key)).round
+        end
       end
 
       def note(now = Time.now)
         time = Time.at(@last['at'])
         time.strftime('measured %b %-d %H:%M') if now - time > OLD
+      end
+
+      private
+
+      def total(entry, key) = entry['totals'][key]
+
+      def base
+        @hours&.find { |entry| @last['at'] - entry['at'] >= DAY }
       end
     end
   end

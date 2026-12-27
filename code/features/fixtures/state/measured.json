@@ -1,1 +1,2 @@
-{"last": {"at": $NOW, "totals": {"claude": 100.92, "tmp": 271.28}}}
+{"last": {"at": $NOW, "totals": {"claude": 100.92, "tmp": 271.28}},
+ "hours": [{"at": $NOW-87000, "totals": {"claude": 98.7, "tmp": 276.1}}]}

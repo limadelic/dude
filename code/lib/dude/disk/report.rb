@@ -12,18 +12,23 @@ module Dude
       def to_s
         return ['no sizes yet', *rows(@free)].join("\n") unless @measured
 
-        [*rows(@measured.sizes.merge(@free)), @measured.note]
-          .compact.join("\n")
+        rows = rows(@measured.sizes.merge(@free), @measured.changes)
+        [*rows, @measured.note].compact.join("\n")
       end
 
       private
 
-      def rows(sizes)
-        width = sizes.values.map { |size| size.to_s.size }.max
-        sizes.map { |name, size| row(name, size.to_s.rjust(width)) }
+      def rows(sizes, changes = {})
+        sizes = column(sizes, '%d')
+        changes = column(changes, '%+d')
+        sizes.map { |name, size| "#{name.ljust(4)}#{size}#{changes[name]}" }
       end
 
-      def row(name, size) = "#{name.ljust(4)}  #{size} GB"
+      def column(numbers, sign)
+        texts = numbers.transform_values { |number| format(sign, number) }
+        width = texts.values.map(&:size).max
+        texts.transform_values { |text| "  #{text.rjust(width)} GB" }
+      end
     end
   end
 end
