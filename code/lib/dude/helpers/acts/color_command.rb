@@ -38,14 +38,18 @@ module Dude
         def outside? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
 
         def show_dude
-          dude = Target::Targets.new(
-            Dude::Grammar::DefaultName::TARGET, @registry, takeover: false
-          ).call.first
+          dude = default_dude
           abort "no dude named #{Dude::Grammar::Name::DEFAULT}" unless dude
           job = Dude::Dudes::Paint.job_of(dude.id)
           abort Power::Attempt.line(dude.name) unless job
 
           show(job, dude.id)
+        end
+
+        def default_dude
+          Target::Targets.new(
+            Dude::Grammar::DefaultName::TARGET, @registry, takeover: false
+          ).call.first
         end
 
         def paint_dudes
