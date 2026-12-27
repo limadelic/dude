@@ -27,7 +27,7 @@ describe Dude::Uninstall::JobOrders do
   end
 
   def stand_git
-    stub(Dude::Uninstall::GitCheck).new { git }
+    stub(Dude::Uninstall::GitCheck).new.with_no_args { git }
     stub(git).tracked?(order) { tracked }
   end
 
@@ -47,7 +47,7 @@ describe Dude::Uninstall::JobOrders do
     context 'with the order of another dude' do
       let(:text) { JSON.generate('sessionId' => 'sess-b') }
 
-      before { dont_allow(Dude::Uninstall::Mover).move }
+      before { dont_allow(Dude::Uninstall::Mover).move(order, target) }
 
       it('keeps the order') { expect(notes).to eq [] }
     end
@@ -63,7 +63,7 @@ describe Dude::Uninstall::JobOrders do
     context 'with a state that cannot be read' do
       let(:text) { raise Errno::EACCES }
 
-      before { dont_allow(Dude::Uninstall::Mover).move }
+      before { dont_allow(Dude::Uninstall::Mover).move(order, target) }
 
       it('skips the job') { expect(notes).to eq [] }
     end
@@ -71,7 +71,7 @@ describe Dude::Uninstall::JobOrders do
     context 'with a state that is not JSON' do
       let(:text) { '{ nope' }
 
-      before { dont_allow(Dude::Uninstall::Mover).move }
+      before { dont_allow(Dude::Uninstall::Mover).move(order, target) }
 
       it('skips the job') { expect(notes).to eq [] }
     end
@@ -79,7 +79,7 @@ describe Dude::Uninstall::JobOrders do
     context 'with a state that is a list' do
       let(:text) { '[1]' }
 
-      before { dont_allow(Dude::Uninstall::Mover).move }
+      before { dont_allow(Dude::Uninstall::Mover).move(order, target) }
 
       it('skips the job') { expect(notes).to eq [] }
     end
@@ -87,7 +87,7 @@ describe Dude::Uninstall::JobOrders do
     context 'with no order' do
       let(:present) { false }
 
-      before { dont_allow(Dude::Uninstall::Mover).move }
+      before { dont_allow(Dude::Uninstall::Mover).move(order, target) }
 
       it('skips the job') { expect(notes).to eq [] }
     end
@@ -139,7 +139,7 @@ describe Dude::Uninstall::JobOrders do
     before do
       stand_dir
       stand_files
-      mock(Dude::Uninstall::GitCheck).new { git }
+      mock(Dude::Uninstall::GitCheck).new.with_no_args { git }
       stub(git).tracked?(order) { tracked }
     end
 

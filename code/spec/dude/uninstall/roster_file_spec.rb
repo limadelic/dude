@@ -113,7 +113,7 @@ describe Dude::Uninstall::RosterFile do
       { 'silos' => { 'a' => { 'home' => '/x' } }, 'doms' => { 'd' => {} } }
     end
 
-    before { dont_allow(tools).mkdir_p }
+    before { dont_allow(tools).mkdir_p('/f/dude') }
 
     it('has no note on stop') { expect(sut.stop(['a'], ['d'])).to be_nil }
 
@@ -144,7 +144,7 @@ describe Dude::Uninstall::RosterFile do
     let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {}, 'x' => ['y'] } }
 
     before do
-      dont_allow(Dude::Uninstall::Mover).move
+      dont_allow(Dude::Uninstall::Mover).move(path, copy)
       mock(store).write({ 'silos' => {}, 'doms' => {}, 'x' => ['y'] })
     end
 
@@ -163,7 +163,7 @@ describe Dude::Uninstall::RosterFile do
       before do
         mock(tools).mkdir_p('/f/dude')
         mock(tools).cp(path, copy)
-        dont_allow(store).write
+        dont_allow(store).write(anything)
       end
 
       it('has no note') { expect(sut.stop(['a'], ['d'])).to be_nil }
@@ -206,7 +206,7 @@ describe Dude::Uninstall::RosterFile do
       { 'silos' => { 'a' => {}, 'b' => {} }, 'doms' => { 'd' => {} } }
     end
 
-    before { dont_allow(store).write }
+    before { dont_allow(store).write(anything) }
 
     it('names the roster') { expect(sut.stop([], [])).to eq [name] }
   end
@@ -226,7 +226,7 @@ describe Dude::Uninstall::RosterFile do
     before do
       stub(tools).mkdir_p('/f/dude')
       stub(tools).cp(path, copy) { raise Errno::EACCES }
-      dont_allow(store).write
+      dont_allow(store).write(anything)
     end
 
     it('names it as cannot copy') { expect(sut.stop(['a'], [])).to eq [stuck] }
@@ -243,8 +243,8 @@ describe Dude::Uninstall::RosterFile do
 
   context 'when it runs without a copy' do
     before do
-      dont_allow(tools).cp
-      dont_allow(tools).mkdir_p
+      dont_allow(tools).cp(path, copy)
+      dont_allow(tools).mkdir_p('/f/dude')
       mock(store).write({ 'silos' => { 'b' => {} }, 'doms' => {} })
     end
 
@@ -258,7 +258,7 @@ describe Dude::Uninstall::RosterFile do
 
     before do
       mock(store).write(left) { raise Errno::EACCES }
-      dont_allow(Dude::Uninstall::Mover).move
+      dont_allow(Dude::Uninstall::Mover).move(path, copy)
     end
 
     it('names it on EACCES') { expect(sut.run(['a'], [])).to eq [stuck] }
@@ -271,7 +271,7 @@ describe Dude::Uninstall::RosterFile do
 
     before do
       mock(store).write(left) { raise Errno::ENOSPC }
-      dont_allow(Dude::Uninstall::Mover).move
+      dont_allow(Dude::Uninstall::Mover).move(path, copy)
     end
 
     it('names it on ENOSPC') { expect(sut.run(['a'], [])).to eq [stuck] }

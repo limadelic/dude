@@ -8,8 +8,8 @@ describe Dude::Uninstall::GitCheck do
   let(:path) { '/h/w/a.json' }
   let(:tracked) { sut.tracked?(path) }
   let(:args) { ['git', '-C', '/h/w', 'ls-files', '--', 'a.json'] }
-  let(:ok) { Object.new.tap { stub(_1).success? { true } } }
-  let(:failed) { Object.new.tap { stub(_1).success? { false } } }
+  let(:ok) { Object.new.tap { stub(_1).success?.with_no_args { true } } }
+  let(:failed) { Object.new.tap { stub(_1).success?.with_no_args { false } } }
 
   def ascent(dir)
     dir == File.dirname(dir) ? [dir] : [dir, *ascent(File.dirname(dir))]

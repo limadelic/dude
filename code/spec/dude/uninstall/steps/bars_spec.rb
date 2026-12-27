@@ -30,7 +30,7 @@ describe Dude::Uninstall::Steps::Bars do
     stub(dirs).exist?('/h/dude/bars') { exist }
     stub(dirs).children('/h/dude/bars') { listing }
     stub(dirs).empty?('/h/dude/bars') { empty }
-    stub(status).success? { ok }
+    stub(status).success?.with_no_args { ok }
     stub(shell).capture3(*git) { answer }
     stub(files).symlink?('/h/dude/bars') { link }
     stub(files).exist?(Pathname('/h/dude/bars/.git')) { repo }
@@ -38,7 +38,7 @@ describe Dude::Uninstall::Steps::Bars do
     stub(files).exist?(Pathname('/h/.git')) { false }
     stub(files).exist?(Pathname('/.git')) { false }
     names.each { stub(files).lstat(File.join('/h/dude/bars', _1)) { stat } }
-    stub(stat).file? { plain }
+    stub(stat).file?.with_no_args { plain }
     names.each do |name|
       path = File.join('/h/dude/bars', name)
       stub(files).read(path) { texts.fetch(path, now) }
@@ -50,7 +50,7 @@ describe Dude::Uninstall::Steps::Bars do
   end
 
   context 'with bar files that dude wrote' do
-    before { dont_allow(dirs).rmdir }
+    before { dont_allow(dirs).rmdir('/h/dude/bars') }
 
     context 'of every shape a past version wrote' do
       let(:names) { %w[a-1.json b-2.json c-3.json] }
@@ -127,8 +127,8 @@ describe Dude::Uninstall::Steps::Bars do
 
   context 'with bar files that stay' do
     before do
-      dont_allow(mover).move
-      dont_allow(dirs).rmdir
+      dont_allow(mover).move(anything, anything)
+      dont_allow(dirs).rmdir('/h/dude/bars')
     end
 
     context 'with a temp name that has other text' do
