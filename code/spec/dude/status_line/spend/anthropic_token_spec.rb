@@ -42,6 +42,15 @@ describe Dude::StatusLine::Spend::AnthropicToken do
       it('returns the file token') { expect(token).to eq 'file_token' }
     end
 
+    context 'with a file that raises Interrupt' do
+      before do
+        stub(file).exist?(path) { true }
+        stub(file).read(path) { raise Interrupt }
+      end
+
+      it('raises Interrupt') { expect { token }.to raise_error(Interrupt) }
+    end
+
     context 'with no file' do
       before do
         stub(file).exist?(path) { false }
@@ -50,6 +59,15 @@ describe Dude::StatusLine::Spend::AnthropicToken do
 
       context 'with a failed keychain' do
         before { key_fails }
+
+        it('returns an empty token') { expect(token).to eq '' }
+      end
+
+      context 'with a failed keychain that prints a token' do
+        before do
+          stub(status).success? { false }
+          stub(shell).capture3(*keychain) { [keychain_out, '', status] }
+        end
 
         it('returns an empty token') { expect(token).to eq '' }
       end
