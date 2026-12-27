@@ -1,8 +1,9 @@
 require_relative 'table'
-require_relative 'grammar/sentence'
 
 module Dude
   module Filters
+    NAMED = '@'
+
     SETS = Table.new(
       'nags' => 'loops/nag_list',
       'loops' => 'loops/list',
@@ -10,7 +11,7 @@ module Dude
     )
 
     VIEWS = Table.new(
-      Grammar::Sentence::NAMED => 'helpers/views/check_view',
+      NAMED => 'helpers/views/check_view',
       'don' => 'helpers/views/don_view',
       'doms' => 'helpers/views/doms_command',
       'dons' => 'helpers/views/dons_view'

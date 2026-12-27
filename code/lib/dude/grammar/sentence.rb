@@ -1,9 +1,10 @@
 require_relative 'command_shapes'
+require_relative '../filters'
 
 module Dude
   module Grammar
     class Sentence
-      NAMED = '@'
+      NAMED = Filters::NAMED
       SHAPES = CommandShapes.new
       FILTERS = {
         'doms' => false, 'dons' => false,
@@ -141,5 +142,3 @@ module Dude
     end
   end
 end
-
-require_relative '../filters'
