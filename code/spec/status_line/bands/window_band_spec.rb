@@ -120,7 +120,7 @@ describe Dude::StatusLine::Bands::WindowBand do
     end
   end
 
-  describe '#dude_list_data' do
+  describe '#list_data' do
     context 'when the cache is warm' do
       let(:usage) { Object.new }
       let(:sessions) do
@@ -138,9 +138,9 @@ describe Dude::StatusLine::Bands::WindowBand do
           ) { usage }
         end
 
-        it('has the usage') { expect(sut.dude_list_data.first).to be(usage) }
+        it('has the usage') { expect(sut.list_data.first).to be(usage) }
 
-        it('has the registry') { expect(sut.dude_list_data[1]).to be(registry) }
+        it('has the registry') { expect(sut.list_data[1]).to be(registry) }
       end
 
       context 'when the usage is made' do
@@ -148,7 +148,7 @@ describe Dude::StatusLine::Bands::WindowBand do
           mock(Dude::Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
         end
 
-        it('makes the usage once') { 2.times { sut.dude_list_data } }
+        it('makes the usage once') { 2.times { sut.list_data } }
       end
 
       context 'when a session has no dude in the roster' do
@@ -166,7 +166,7 @@ describe Dude::StatusLine::Bands::WindowBand do
           mock(Dude::Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
         end
 
-        it('maps the session to the current dude') { sut.dude_list_data }
+        it('maps the session to the current dude') { sut.list_data }
       end
 
       context 'when no dude is current' do
@@ -177,20 +177,20 @@ describe Dude::StatusLine::Bands::WindowBand do
           mock(Dude::Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
         end
 
-        it('leaves the session out') { sut.dude_list_data }
+        it('leaves the session out') { sut.list_data }
       end
     end
 
     context 'when the cache is stale' do
       let(:stale) { true }
 
-      it('has no list') { expect(sut.dude_list_data).to be_nil }
+      it('has no list') { expect(sut.list_data).to be_nil }
     end
 
     context 'when the staleness check raises' do
       let(:stale) { raise StandardError, 'cache check failed' }
 
-      it('has no list') { expect(sut.dude_list_data).to be_nil }
+      it('has no list') { expect(sut.list_data).to be_nil }
     end
   end
 end

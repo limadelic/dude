@@ -28,7 +28,7 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
     before do
       dont_allow(week).new(session)
       mock(sun).new(session) { band }
-      mock(band).dude_list_data { data }
+      mock(band).list_data { data }
     end
 
     context 'when a dude is hot' do
@@ -72,7 +72,7 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
 
     before do
       stub(sun).new(session) { band }
-      stub(band).dude_list_data { data }
+      stub(band).list_data { data }
       stub(list).new('usage', 'registry') { dudes }
       stub(dudes).call { '🧙' }
       mock(week).new(session) { band }

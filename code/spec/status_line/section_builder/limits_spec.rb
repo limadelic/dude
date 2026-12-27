@@ -28,7 +28,7 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
     stub(sun).new(session) { band }
     stub(week).new(session) { band }
     stub(band).call { nil }
-    stub(band).dude_list_data { nil }
+    stub(band).list_data { nil }
     dont_allow(spend).new(anything)
   end
 

@@ -28,7 +28,7 @@ describe Dude::StatusLine::SectionBuilder, 'bands' do
     stub(week).new(session) { days }
     stub(hours).call { colors[0] }
     stub(days).call { colors[1] }
-    stub(hours).dude_list_data { nil }
+    stub(hours).list_data { nil }
   end
 
   it('has a plain sun') { expect(usage[0]).to eq("\e[32m🌞 ████░░░░░\e[0m") }

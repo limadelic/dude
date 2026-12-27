@@ -84,7 +84,7 @@ module Dude
 
       def dude_list
         return unless @session['rate_limits']&.dig('five_hour') &&
-          (data = sun_band&.dude_list_data)
+          (data = sun_band&.list_data)
 
         @list.new(*data).call.then { |r| r.empty? ? nil : r }
       rescue StandardError

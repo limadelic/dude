@@ -22,18 +22,18 @@ module Dude
         end
 
         def call
-          return nil if cache_is_stale?
+          return nil if stale?
           return nil unless current_dude
 
-          band_for_dude(current_dude)
+          band_of(current_dude)
         rescue StandardError
           nil
         end
 
-        def dude_list_data
-          return nil if cache_is_stale?
+        def list_data
+          return nil if stale?
 
-          [dude_usage, dude_registry]
+          [dude_usage, registry]
         rescue StandardError
           nil
         end
@@ -46,11 +46,11 @@ module Dude
           )
         end
 
-        def cache_is_stale?
+        def stale?
           @staleness.stale?
         end
 
-        def band_for_dude(dude_id)
+        def band_of(dude_id)
           usage = dude_usage
           ratio = usage.ratio(dude_id)
           band_color(ratio, usage.active_count)
@@ -58,7 +58,7 @@ module Dude
 
         def current_dude
           @current_dude ||=
-            Dude::Transcript::CurrentDude.new(dude_registry).call(
+            Dude::Transcript::CurrentDude.new(registry).call(
               session_name: @session['session_name'],
               customTitle: @session['customTitle'],
               agentName: @session['agentName']
@@ -67,13 +67,13 @@ module Dude
 
         protected
 
-        def dude_registry
+        def registry
           @registry ||= Dude::Transcript::DudeRegistry.new.tap(&:load)
         end
 
         def dude_usage
           @dude_usage ||= Dude::Transcript::DudeUsage.new(
-            cache_store, sessions_to_dudes, @window
+            cache_store, dude_map, @window
           )
         end
 
@@ -87,16 +87,16 @@ module Dude
           @price_table ||= Dude::StatusLine::PriceTable.new
         end
 
-        def sessions_to_dudes
-          roster = dude_registry.roster
+        def dude_map
+          roster = registry.roster
 
           cache_store.session_ids.each_with_object({}) do |session_id, map|
-            dude_id = find_dude_for_session(session_id, roster)
+            dude_id = dude_for(session_id, roster)
             map[session_id] = dude_id if dude_id
           end
         end
 
-        def find_dude_for_session(session_id, roster)
+        def dude_for(session_id, roster)
           roster.each_value do |dude_data|
             return dude_data['id'] if dude_data['id'] == session_id
           end

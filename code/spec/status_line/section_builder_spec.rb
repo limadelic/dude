@@ -32,7 +32,7 @@ describe Dude::StatusLine::SectionBuilder do
   let(:sun_band) do
     Object.new.tap do |band|
       stub(band).call { sun_value }
-      stub(band).dude_list_data { [dude_usage, registry] }
+      stub(band).list_data { [dude_usage, registry] }
     end
   end
   let(:week_band) do
