@@ -15,7 +15,6 @@ describe Dude::Dudes::Resume::TranscriptMode do
   let(:disk) do
     Object.new.tap do |files|
       stub(files).glob(pattern) { transcripts }
-      stub(files).mtime { Time.at(0) }
     end
   end
   let(:reader) { Object.new.tap { |read| stub(read).call { mode } } }
@@ -27,7 +26,10 @@ describe Dude::Dudes::Resume::TranscriptMode do
   context 'when the transcript is there' do
     let(:transcripts) { [older] }
 
-    before { stub(permission).new(older) { reader } }
+    before do
+      stub(disk).mtime(older) { Time.at(0) }
+      stub(permission).new(older) { reader }
+    end
 
     it('gives the mode of the transcript') { expect(sut.mode).to eq(mode) }
   end
@@ -84,11 +86,13 @@ describe Dude::Dudes::Resume::TranscriptMode do
 
   context 'when it is made with a session and no permission reader' do
     let(:transcripts) { [older] }
+    let(:made) { described_class.new(session, disk: disk) }
 
-    before { mock(Dude::Transcript::PermissionMode).new(older) { reader } }
-
-    it('reads the mode with the permission reader') do
-      expect(described_class.new(session, disk: disk).mode).to eq(mode)
+    before do
+      stub(disk).mtime(older) { Time.at(0) }
+      mock(Dude::Transcript::PermissionMode).new(older) { reader }
     end
+
+    it('reads the mode with the reader') { expect(made.mode).to eq(mode) }
   end
 end
