@@ -22,7 +22,6 @@ describe Dude::Dudes::Birth::Creation do
   let(:removed) { [] }
   let(:kit) { Object.new }
   let(:choice) { Object.new }
-  let(:asked) { [] }
   let(:twin) { nil }
   let(:taken) { false }
   let(:written) { true }
@@ -39,7 +38,7 @@ describe Dude::Dudes::Birth::Creation do
 
   before do
     stub(registry).removed { removed }
-    stub(kit).choice(dom, folder) { asked << choice; choice }
+    stub(kit).choice(dom, folder) { choice }
     stub(choice).twin('robin') { twin }
     stub(choice).taken?('robin') { taken }
     stub(home).path { path }
@@ -336,25 +335,17 @@ describe Dude::Dudes::Birth::Creation do
   describe '#taken?' do
     let(:taken) { Object.new }
 
+    before { mock(kit).choice(dom, folder) { choice }.once }
+
     it('hands on the answer') { expect(sut.taken?).to be(taken) }
-
-    def asks = 2.times { sut.taken? }
-
-    it('asks once') { expect { asks }.to change { asked.size }.by(1) }
   end
 
   describe 'the default kit' do
-    let(:got) { [] }
     let(:bare) { described_class.new(name, dom, registry, color) }
 
-    before do
-      stub(Dude::Dudes::Birth::Kit).new do |reg|
-        got << reg
-        kit
-      end
-    end
+    before { mock(Dude::Dudes::Birth::Kit).new(registry) { kit } }
 
-    it('takes registry') { expect { bare }.to change { got }.to([registry]) }
+    it('takes registry') { bare }
   end
 
   describe '#place' do
@@ -402,4 +393,26 @@ describe Dude::Dudes::Birth::Creation do
       it('is the twin') { expect(sut.moved).to eq(%w[Robin Robin1]) }
     end
   end
+end
+
+describe Dude::Dudes::Birth::Creation, 'when it is asked for the choice' do
+  include RR::DSL
+
+  around do |example|
+    example.run
+  rescue SystemExit
+    raise 'the call exited'
+  end
+
+  let(:sut) { described_class.new('robin', dom, Object.new, nil, kit) }
+  let(:dom) { { 'name' => 'fig', 'path' => '/fixture/dom/fig' } }
+  let(:kit) { Object.new }
+  let(:choice) { Object.new }
+
+  before do
+    mock(kit).choice(dom, '/fixture/dom/fig') { choice }.once
+    stub(choice).taken?('robin') { false }
+  end
+
+  it('asks once') { 2.times { sut.taken? } }
 end
