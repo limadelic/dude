@@ -82,12 +82,12 @@ describe Dude::Local::Recap::Disk do
         stub(files).stat(path) { stat }
         stub(stat).mode { 0o104600 }
         mock(file).chmod(0o4600)
-        stub(files).rename { raise Errno::EACCES }
+        stub(files).rename('/h/.local.tmp', path) { raise Errno::EACCES }
       end
 
       subject(:write) { -> { sut.replace(path, 'new') } }
 
-      it('raises') { expect(write).to raise_error(Errno::EACCES) }
+      it('raises the error') { expect(write).to raise_error(Errno::EACCES) }
     end
   end
 
@@ -99,7 +99,7 @@ describe Dude::Local::Recap::Disk do
       mock(File).realpath(path) { '/r' }
     end
 
-    it('reads the real files') { expect(sut.target(path)).to eq('/r') }
+    it('resolves the link') { expect(sut.target(path)).to eq('/r') }
   end
 
   context 'with the default tempfile' do
@@ -107,6 +107,6 @@ describe Dude::Local::Recap::Disk do
 
     before { mock(Tempfile).create(['.local', '.tmp'], '/h') }
 
-    it('stages with the real tempfile') { sut.replace(path, 'new') }
+    it('stages a file beside the local') { sut.replace(path, 'new') }
   end
 end

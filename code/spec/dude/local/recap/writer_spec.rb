@@ -5,7 +5,7 @@ describe Dude::Local::Recap::Writer do
   include RR::DSL
 
   let(:path) { '/h/CLAUDE.local.md' }
-  let(:local) { path }
+  let(:target) { path }
   let(:writable) { true }
   let(:block) { Object.new }
   let(:merge) { Object.new }
@@ -23,12 +23,12 @@ describe Dude::Local::Recap::Writer do
     stub(block).path { path }
     stub(block).writable? { writable }
     stub(merge).rows { rows }
-    stub(disk).target(path) { local }
-    stub(disk).read(local) { old }
+    stub(disk).target(path) { target }
+    stub(disk).read(target) { old }
   end
 
   context 'with a local' do
-    before { mock(disk).replace(local, wanted) }
+    before { mock(disk).replace(target, wanted) }
 
     it('adds the New section at the end') { expect(sut.call).to be(true) }
 
@@ -99,7 +99,7 @@ describe Dude::Local::Recap::Writer do
     end
 
     context 'when the local is a link' do
-      let(:local) { '/h/target.local.md' }
+      let(:target) { '/h/target.local.md' }
 
       it('writes the target of the link') { expect(sut.call).to be(true) }
     end
@@ -108,7 +108,7 @@ describe Dude::Local::Recap::Writer do
   context 'when the write fails' do
     before { mock(disk).replace(path, wanted) { raise Errno::EACCES } }
 
-    it('gives false') { expect(sut.call).to be(false) }
+    it('gives false when the write fails') { expect(sut.call).to be(false) }
   end
 
   context 'when there are no rows' do
@@ -116,7 +116,7 @@ describe Dude::Local::Recap::Writer do
 
     before { dont_allow(disk).replace }
 
-    it('gives false') { expect(sut.call).to be(false) }
+    it('gives false with no rows') { expect(sut.call).to be(false) }
   end
 
   context 'when the local is not writable' do
@@ -124,7 +124,7 @@ describe Dude::Local::Recap::Writer do
 
     before { dont_allow(disk).replace }
 
-    it('gives false') { expect(sut.call).to be(false) }
+    it('gives false when not writable') { expect(sut.call).to be(false) }
   end
 
   context 'with the default disk' do
