@@ -9,7 +9,7 @@ describe Dude::Loops::NagList do
   let(:home) { '/fixture/home' }
   let(:jobs) { "#{home}/.claude/jobs" }
   let(:now) { Time.utc(2026, 12, 16, 20) }
-  let(:files) { {} }
+  let(:files) { job }
   let(:all_rows) { [] }
   let(:updated) { '2026-12-16T19:00:00.000Z' }
   let(:started) { 1_797_444_536_150 }
@@ -17,6 +17,7 @@ describe Dude::Loops::NagList do
   let(:sonos) { ['1  sonos  1h  stuck'] }
   let(:nag) { ['1  nag  1h  stuck'] }
   let(:got) { sut.call(sut.rows) }
+  let(:rows_stubbed) { true }
 
   before do
     stub(Dir).home { home }
@@ -25,13 +26,10 @@ describe Dude::Loops::NagList do
         File.fnmatch(pattern, file)
       }
     }
-    stub(File).read(is_a(String)) { |file|
-      files.fetch(file) { raise Errno::ENOENT }
-    }
+    files.each { |path, text| stub(File).read(path) { text } }
     stub(Time).now { now }
     stub(Dude::Loops::Agents).new { agents }
-    mock(agents).rows('--all') { all_rows }.at_most(1)
-    job(dir: 'a1b2c3d4', name: 'sonos')
+    stub(agents).rows('--all') { all_rows } if rows_stubbed
   end
 
   def job(dir: 'a1b2c3d4', name: 'sonos', state: 'blocked',
@@ -44,7 +42,7 @@ describe Dude::Loops::NagList do
       'detail' => detail,
       'needs' => needs
     }
-    files["#{jobs}/#{dir}/state.json"] = JSON.generate(data)
+    { "#{jobs}/#{dir}/state.json" => JSON.generate(data) }
   end
 
   describe 'picked rows' do
@@ -83,7 +81,7 @@ describe Dude::Loops::NagList do
   describe 'a job that is not blocked' do
     %w[done working].each do |state|
       context "when it is #{state}" do
-        before { job(dir: 'b2c3d4e5', name: 'other', state:) }
+        let(:files) { job.merge(job(dir: 'b2c3d4e5', name: 'other', state:)) }
 
         it('leaves out the job') { expect(got).to eq(sonos) }
       end
@@ -91,9 +89,11 @@ describe Dude::Loops::NagList do
   end
 
   describe 'a job file that is not state.json' do
-    before do
-      files["#{jobs}/b2c3d4e5/other.json"] = JSON.generate(
-        'state' => 'blocked', 'name' => 'other', 'updatedAt' => updated
+    let(:files) do
+      job.merge(
+        "#{jobs}/b2c3d4e5/other.json" => JSON.generate(
+          'state' => 'blocked', 'name' => 'other', 'updatedAt' => updated
+        )
       )
     end
 
@@ -102,8 +102,7 @@ describe Dude::Loops::NagList do
 
   describe 'a job with no name' do
     let(:all_rows) { [{ 'id' => 'a1b2c3d4', 'name' => 'nag' }] }
-
-    before { job(dir: 'a1b2c3d4', name: nil) }
+    let(:files) { job(name: nil) }
 
     it('takes the name from claude agents') { expect(got).to eq(nag) }
   end
@@ -125,7 +124,7 @@ describe Dude::Loops::NagList do
     }
     let(:want) { ['1  nag ⑂ plum  1h  permission prompt: approve Bash: ls'] }
 
-    before do
+    let(:files) do
       job(
         dir: 'a1b2c3d4', name: 'nag ⑂ plum', state: 'working',
         detail: 'Running plum Checks tick', needs: 'approve Bash: ls'
@@ -146,6 +145,10 @@ describe Dude::Loops::NagList do
     }
     let(:want) { '1  nag ⑂ plum  1h  permission prompt: ' }
 
+    before do
+      stub(File).read("#{jobs}/f0e1d2c3/state.json") { raise Errno::ENOENT }
+    end
+
     it('lists its prompt and no needs') { expect(got.first).to eq(want) }
   end
 
@@ -158,13 +161,13 @@ describe Dude::Loops::NagList do
   end
 
   describe 'a job with bad JSON' do
-    before { files["#{jobs}/bad/state.json"] = '{' }
+    let(:files) { job.merge("#{jobs}/bad/state.json" => '{') }
 
     it('is skipped') { expect(got).to eq(sonos) }
   end
 
   describe 'rows sorted by name' do
-    before { job(dir: 'b2c3d4e5', name: 'alpha') }
+    let(:files) { job.merge(job(dir: 'b2c3d4e5', name: 'alpha')) }
 
     let(:names) { got.map { |line| line.split.first(2) } }
     let(:want) { [%w[1 alpha], %w[2 sonos]] }
@@ -182,6 +185,10 @@ describe Dude::Loops::NagList do
       ]
     }
     let(:want) { ['1  sonos  1h  x: ', '2  sonos  1h  stuck'] }
+
+    before do
+      stub(File).read("#{jobs}/00000000/state.json") { raise Errno::ENOENT }
+    end
 
     it('orders them by path') { expect(got).to eq(want) }
   end
@@ -232,9 +239,19 @@ describe Dude::Loops::NagList do
       [{ 'id' => 'a1b2c3d4', 'name' => 'sonos', 'startedAt' => started }]
     }
 
-    before { job(updated_at: nil) }
+    let(:files) { job(updated_at: nil) }
 
     it('takes the age from the start') { expect(got).to eq(sonos) }
+  end
+
+  describe 'reads' do
+    context 'when a blocked job is listed' do
+      let(:rows_stubbed) { false }
+
+      before { mock(agents).rows('--all') { all_rows } }
+
+      it('reads the agents once') { got }
+    end
   end
 
   describe '#names' do
