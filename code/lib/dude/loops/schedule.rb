@@ -1,4 +1,3 @@
-require 'json'
 require_relative 'carry'
 require_relative 'transcript'
 
@@ -25,17 +24,8 @@ module Dude
 
       def track(tasks, line)
         return Carry.new(line).tasks if Carry.carry?(line)
-        return tasks unless line.include?('Cron')
 
-        tasks.except(deleted_id(line))
-      end
-
-      def deleted_id(line)
-        content = JSON.parse(line).dig('message', 'content')
-        calls = Array(content).grep(Hash)
-        calls.find { |item| item['name'] == 'CronDelete' }&.dig('input', 'id')
-      rescue JSON::ParserError
-        nil
+        Transcript.new([line]).drop(tasks)
       end
     end
   end
