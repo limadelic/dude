@@ -1,4 +1,3 @@
-require_relative '../../../lib/dude/bin'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/resume_flags'
 
@@ -58,7 +57,7 @@ describe Dude::Dudes::ResumeFlags do
 
     before { dont_allow(Dude::Dudes::Birth::Start).settings }
 
-    it('gives no settings') { expect(settings_run).to eq([]) }
+    it('gives no settings with no file') { expect(settings_run).to eq([]) }
   end
 
   context 'when the dude is a fork with no home' do
@@ -66,7 +65,7 @@ describe Dude::Dudes::ResumeFlags do
 
     before { dont_allow(Dude::Dudes::Birth::Start).settings }
 
-    it('gives no settings') { expect(settings_run).to eq([]) }
+    it('gives no settings with no home') { expect(settings_run).to eq([]) }
   end
 
   context 'when the settings and the skip flag are there' do
@@ -82,7 +81,7 @@ describe Dude::Dudes::ResumeFlags do
 
     before { dont_allow(Dude::Dudes::Birth::Start).settings }
 
-    it('gives the skip flag') { expect(flags_run).to eq([flag_text]) }
+    it('gives only the skip flag') { expect(flags_run).to eq([flag_text]) }
   end
 
   context 'when the skip flag is not there' do
@@ -110,7 +109,7 @@ describe Dude::Dudes::ResumeFlags do
       mock(Dude::Dudes::Birth::Start).settings(home, names) { hook_json }
     end
 
-    it('asks the skip flag') { expect(default_run).to eq(hooked_skip) }
+    it('builds a default skip flag') { expect(default_run).to eq(hooked_skip) }
   end
 
   context 'when the roster is loaded' do
