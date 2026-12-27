@@ -39,7 +39,10 @@ describe Dude::Uninstall::Steps::Bars do
     stub(files).exist?(Pathname('/.git')) { false }
     names.each { stub(files).lstat(File.join('/h/dude/bars', _1)) { stat } }
     stub(stat).file? { plain }
-    stub(files).read { texts.fetch(_1, now) }
+    names.each do |name|
+      path = File.join('/h/dude/bars', name)
+      stub(files).read(path) { texts.fetch(path, now) }
+    end
   end
 
   def moved(name)
