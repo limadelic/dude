@@ -61,10 +61,22 @@ describe Dude::Dudes::Roster do
     it('follows its core') { mock(cores).follow(data, 'silos', ['fig']) }
   end
 
+  describe '#remove of a dude with no row' do
+    let(:parent) { { 'parent' => 'fig', 'fork' => 'dew' } }
+    let(:gone) { { 'id' => 'd1', **parent, 'removed' => true } }
+    let(:removed) { rows('fig' => fig, 'oak' => oak, 'fig ⑂ dew' => gone) }
+
+    after { sut.remove('silos', 'fig ⑂ dew', 'd1') }
+
+    it('adds a removed row') { mock(store).save(removed) }
+  end
+
   describe '#drop' do
     let(:name) { 'fig' }
 
     after { sut.drop('silos', name) }
+
+    it('follows its core') { mock(cores).follow(data, 'silos', ['fig']) }
 
     context 'when a row is left' do
       before { dont_allow(store).discard }
@@ -93,7 +105,8 @@ describe Dude::Dudes::Roster do
       it('writes the dude') { mock(store).save(rows('oak' => oak)) }
     end
 
-    context 'when only a dom is left' do
+    context 'when only a dom of the same name is left' do
+      let(:doms) { { 'fig' => { 'label' => '🌳' } } }
       let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => doms } }
 
       it('writes the dom') { mock(store).save(rows({})) }
@@ -116,15 +129,70 @@ describe Dude::Dudes::Roster do
 
       it('keeps its type') { mock(store).save(restored) }
     end
+
+    context 'when the row had another name' do
+      let(:fig) { { 'id' => 'f1', 'removed' => true, 'was' => 'elm' } }
+
+      it('takes the old name off') { mock(store).save(restored) }
+    end
+  end
+
+  describe '#mark_was' do
+    let(:marked) { rows('oak' => oak, 'fig' => { **fig, 'was' => 'elm' }) }
+
+    after { sut.mark_was('fig', 'elm') }
+
+    it('puts the old name on the row') { mock(store).save(marked) }
+    it('follows its core') { mock(cores).follow(data, 'silos', ['fig']) }
+  end
+
+  describe '#unfork' do
+    let(:fig) { { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' } }
+    let(:solo) { { 'id' => 'f1', 'type' => 'solo', 'home' => '/new' } }
+    let(:dudes) { { 'fig' => solo, 'oak' => oak } }
+
+    after { sut.unfork('silos', 'fig', '/new') }
+
+    it('makes the row a solo') { mock(store).save(rows(dudes)) }
+
+    context 'with the real cores' do
+      let(:sut) { described_class.new(store: store, cores: real) }
+      let(:real) { described_class::Cores.new(locals) }
+      let(:locals) { Object.new }
+      let(:local) { Object.new }
+
+      before do
+        mock(store).save(rows(dudes)).ordered
+        mock(locals).new('oak', dudes) { local }.ordered
+      end
+
+      it('writes the old parent after the save') { mock(local).call.ordered }
+    end
+  end
+
+  describe 'the store and the cores that it makes' do
+    let(:sut) { described_class.new }
+
+    before do
+      stub(Dude::Transcript::DudeRegistry).path { '/fig' }
+      stub(described_class::Store).new('/fig') { store }
+      stub(described_class::Cores).new { cores }
+    end
+
+    after { sut.move('silos', 'fig', 'plum') }
+
+    it('writes to them') { mock(store).save(is_a(Hash)) }
   end
 
   describe '#rehome' do
-    let(:moved) { { 'id' => 'f1', 'home' => '/fig/new' } }
-    let(:rehomed) { rows('fig' => moved, 'oak' => oak) }
+    let(:near) { { 'id' => 'f1', 'home' => '/new' } }
+    let(:far) { { 'id' => 'o1', 'home' => '/new' } }
+    let(:rehomed) { rows('fig' => near, 'oak' => far) }
 
-    after { sut.rehome('silos', ['fig'], '/fig/new') }
+    after { sut.rehome('silos', %w[fig oak], '/new') }
 
-    it('sets the home of the row') { mock(store).save(rehomed) }
+    it('sets the home of each row') { mock(store).save(rehomed) }
+    it('follows them') { mock(cores).follow(data, 'silos', %w[fig oak]) }
   end
 
   describe '#move' do
