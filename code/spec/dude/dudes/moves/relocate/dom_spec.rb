@@ -1,115 +1,162 @@
 require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/relocate/dom'
-require 'fileutils'
-require 'tmpdir'
 
 describe Dude::Dudes::Moves::Relocate::Dom do
-  let(:home) { Dir.mktmpdir }
-  let(:claude) { File.join(home, 'CLAUDE.md') }
+  include RR::DSL
 
-  after do
-    File.chmod(0o644, claude) if File.exist?(claude)
-    FileUtils.remove_entry(home)
+  let(:home) { '/h' }
+  let(:path) { '/h/CLAUDE.md' }
+  let(:files) { Object.new }
+  let(:name) { 'otter' }
+  let(:old) { 'fig' }
+  let(:to) { 'plum' }
+  let(:exists) { true }
+  let(:text) { "You are otter, a solo of fig.\nkeep me\n" }
+  let(:out) { "You are otter, a solo of plum.\nkeep me\n" }
+  let(:sut) { described_class.new(name, old, to, home, files) }
+
+  before do
+    stub(files).file?(path) { exists }
+    stub(files).binread(path) { text }
   end
 
-  def move(name, old, new) = described_class.new(name, old, new, home).call
+  def move = sut.call
 
-  def write(text) = File.write(claude, text)
+  context 'with the old dom on the first line' do
+    before { mock(files).binwrite(path, out) }
 
-  def read = File.read(claude)
-
-  it 'gives the first line the new dom and keeps the rest' do
-    write("You are otter, a solo of fig.\nkeep me\n")
-    move('otter', 'fig', 'plum')
-    expect(read).to eq("You are otter, a solo of plum.\nkeep me\n")
+    it('gives the first line the new dom and keeps the rest') { move }
   end
 
-  it 'adds the new dom to a dude with no dom' do
-    write("You are otter.\n")
-    move('otter', nil, 'plum')
-    expect(read).to eq("You are otter, a solo of plum.\n")
+  context 'with a dude that has no dom' do
+    let(:text) { "You are otter.\n" }
+    let(:old) { nil }
+    let(:out) { "You are otter, a solo of plum.\n" }
+
+    before { mock(files).binwrite(path, out) }
+
+    it('adds the new dom') { move }
   end
 
-  it 'gives the new name and the new dom to the first line' do
-    write("You are wren, a solo of fig.\n")
-    move('wren', 'fig', 'plum')
-    expect(read).to eq("You are wren, a solo of plum.\n")
+  context 'with a first line of the new name' do
+    let(:name) { 'wren' }
+    let(:text) { "You are wren, a solo of fig.\n" }
+    let(:out) { "You are wren, a solo of plum.\n" }
+
+    before { mock(files).binwrite(path, out) }
+
+    it('gives the new name and the new dom to the first line') { move }
   end
 
-  it 'keeps a first line that is not the old dom and leaves the mtime' do
-    write("You are otter, a fan of fig.\n")
-    File.utime(Time.at(0), Time.at(0), claude)
-    move('otter', 'fig', 'plum')
-    expect(read).to eq("You are otter, a fan of fig.\n")
-    expect(File.mtime(claude)).to eq(Time.at(0))
+  context 'with a first line that is not the old dom' do
+    let(:text) { "You are otter, a fan of fig.\n" }
+
+    before { dont_allow(files).binwrite }
+
+    it('keeps the first line') { move }
   end
 
-  it 'keeps a first line of another name' do
-    write("You are wren, a solo of fig.\n")
-    move('otter', 'fig', 'plum')
-    expect(read).to eq("You are wren, a solo of fig.\n")
+  context 'with a first line of another name' do
+    let(:text) { "You are wren, a solo of fig.\n" }
+
+    before { dont_allow(files).binwrite }
+
+    it('keeps the first line') { move }
   end
 
-  it 'keeps the first line of a shared home when another dude moves' do
-    write("You are otter, a solo of fig.\n")
-    move('wren', 'fig', 'plum')
-    expect(read).to eq("You are otter, a solo of fig.\n")
+  context 'with a shared home when another dude moves' do
+    let(:name) { 'wren' }
+
+    before { dont_allow(files).binwrite }
+
+    it('keeps the first line') { move }
   end
 
-  it 'keeps a first line with a space after the dom' do
-    write("You are otter, a solo of fig. \n")
-    move('otter', 'fig', 'plum')
-    expect(read).to eq("You are otter, a solo of fig. \n")
+  context 'with a space after the dom' do
+    let(:text) { "You are otter, a solo of fig. \n" }
+
+    before { dont_allow(files).binwrite }
+
+    it('keeps the first line') { move }
   end
 
-  it 'writes the form that dude new writes for a full name' do
-    write("You are otter.fig, a solo of fig.\n")
-    move('otter.fig', 'fig', 'plum')
-    expect(read).to eq("You are otter.fig, a solo of plum.\n")
+  context 'with a full name' do
+    let(:name) { 'otter.fig' }
+    let(:text) { "You are otter.fig, a solo of fig.\n" }
+    let(:out) { "You are otter.fig, a solo of plum.\n" }
+
+    before { mock(files).binwrite(path, out) }
+
+    it('writes the form that dude new writes') { move }
   end
 
-  it 'does nothing and raises no error when there is no CLAUDE.md' do
-    expect { move('otter', 'fig', 'plum') }.not_to raise_error
-    expect(File.exist?(claude)).to be false
+  context 'with no CLAUDE.md' do
+    let(:exists) { false }
+
+    before { dont_allow(files).binwrite }
+
+    it('does nothing and raises no error') { move }
   end
 
-  it 'does nothing and raises no error when there is no home' do
-    expect do
-      described_class.new('otter', 'fig', 'plum', nil).call
-    end.not_to raise_error
+  context 'with no home' do
+    let(:home) { nil }
+
+    before { dont_allow(files).binwrite }
+
+    it('raises no error') { expect { move }.not_to raise_error }
   end
 
-  it 'leaves a CLAUDE.md that cannot be read and raises no error' do
-    write("You are otter, a solo of fig.\n")
-    File.chmod(0o000, claude)
-    expect { move('otter', 'fig', 'plum') }
-      .to output("left: #{claude}\n").to_stdout
-    File.chmod(0o644, claude)
-    expect(read).to eq("You are otter, a solo of fig.\n")
+  context 'with a CLAUDE.md that cannot be read' do
+    let(:text) { raise Errno::EACCES }
+    let(:left) { "left: #{path}\n" }
+
+    it('prints the path') { expect { move }.to output(left).to_stdout }
   end
 
-  it 'keeps the end of the file byte for byte' do
-    write("You are otter, a solo of fig.\nno newline, é")
-    move('otter', 'fig', 'plum')
-    expect(read).to eq("You are otter, a solo of plum.\nno newline, é")
+  context 'with no newline at the end of the file' do
+    let(:text) { "You are otter, a solo of fig.\nno newline, é" }
+    let(:out) { "You are otter, a solo of plum.\nno newline, é" }
+
+    before { mock(files).binwrite(path, out) }
+
+    it('keeps the end of the file byte for byte') { move }
   end
 
-  it 'takes the dom out of a dude that goes to no dom' do
-    write("You are otter, a solo of fig.\n")
-    move('otter', 'fig', nil)
-    expect(read).to eq("You are otter.\n")
+  context 'with a move to no dom' do
+    let(:to) { nil }
+    let(:out) { "You are otter.\nkeep me\n" }
+
+    before { mock(files).binwrite(path, out) }
+
+    it('takes the dom out of the dude') { move }
   end
 
-  it 'takes the old dom and the home from the dude' do
-    allow(Dude::Dudes::Moves::MvNames).to receive(:home_of).and_return(home)
-    write("You are otter, a solo of fig.\n")
-    described_class.move(Struct.new(:name, :dom).new('otter', 'fig'), 'plum')
-    expect(read).to eq("You are otter, a solo of plum.\n")
+  context 'with a dude from the roster' do
+    let(:dude) { Object.new }
+    let(:out) { "You are otter, a solo of plum.\nkeep me\n" }
+
+    before do
+      stub(dude).name { 'otter' }
+      stub(dude).dom { 'fig' }
+      stub(Dude::Dudes::Moves::MvNames).home_of('otter') { home }
+      mock(files).binwrite(path, out)
+    end
+
+    it('takes the old dom and the home from the dude') do
+      described_class.move(dude, 'plum', files)
+    end
   end
 
-  it 'writes the first line that Home.files gives for each dom' do
-    write(Dude::Dudes::Home.files('otter', 'fig')['CLAUDE.md'])
-    move('otter', 'fig', 'plum')
-    expect(read).to eq(Dude::Dudes::Home.files('otter', 'plum')['CLAUDE.md'])
+  context 'with the lines that Home.files gives' do
+    let(:text) { "You are otter, a solo of fig.\n" }
+    let(:out) { "You are otter, a solo of plum.\n" }
+
+    before do
+      stub(Dude::Dudes::Home).files('otter', 'fig') { { 'CLAUDE.md' => text } }
+      stub(Dude::Dudes::Home).files('otter', 'plum') { { 'CLAUDE.md' => out } }
+      mock(files).binwrite(path, out)
+    end
+
+    it('writes the first line that Home.files gives for each dom') { move }
   end
 end

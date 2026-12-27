@@ -7,7 +7,8 @@ module Dude
       module Relocate
         class Dom
           def self.move(dude, dom, files = File)
-            new(dude.name, dude.dom, dom, MvNames.home_of(dude.name), files).call
+            home = MvNames.home_of(dude.name)
+            new(dude.name, dude.dom, dom, home, files).call
           end
 
           def initialize(name, old, new, home, files = File)
