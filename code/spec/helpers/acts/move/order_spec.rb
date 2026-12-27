@@ -6,15 +6,19 @@ describe Dude::Helpers::Acts::MoveCommand do
 
   let(:sut) { described_class.new(words, nil, crew) }
   let(:crew) { Object.new }
+  let(:reed) { Dude::Helpers::MoveTarget.new('reed', 'id-reed', 'fig') }
+  let(:oak) { Dude::Helpers::MoveTarget.new('oak', 'id-oak', 'fig') }
+  let(:renamed) { Dude::Helpers::MoveTarget.new('pine', 'id-reed', 'fig') }
+  let(:dudes) { [reed] }
+  let(:fork_off) { [Dude::Dom::Unknown, 'failed: crow is off'] }
+  let(:taken) { [Dude::Refusal, 'pine is there already'] }
 
-  before do
-    stub(crew).dudes { ['reed'] }
-    stub(crew).open!
-  end
+  before { stub(crew).dudes { dudes } }
 
   shared_examples 'a refusal' do |text|
     let(:error) { { class: Dude::Refusal, message: text, status: 1 } }
     let(:refusal) { raise_error(an_object_having_attributes(error)) }
+    let(:quiet) { output('').to_stdout }
 
     before do
       dont_allow(crew).takeover
@@ -23,57 +27,72 @@ describe Dude::Helpers::Acts::MoveCommand do
       dont_allow(crew).move
     end
 
-    it 'stops with the text, writes nothing and prints nothing' do
-      expect { sut.call }.to refusal.and output('').to_stdout
-    end
+    it('stops quietly') { expect { sut.call }.to refusal.and quiet }
   end
 
   shared_examples 'a move to' do |dom|
     before do
       mock(crew).open!(dom)
-      mock(crew).check(['reed'], dom)
+      mock(crew).check(dudes, dom)
       mock(crew).takeover.ordered
-      mock(crew).move(['reed'], dom).ordered
+      mock(crew).move(dudes, dom).ordered
     end
 
-    it('moves the dude') { sut.call }
+    it('moves the dude') { expect { sut.call }.not_to raise_error }
+  end
+
+  shared_examples 'a move with a fork that is off' do |dom|
+    before do
+      mock(crew).open!(dom)
+      stub(crew).check(dudes, dom) { raise(*fork_off) }
+      dont_allow(crew).takeover
+      dont_allow(crew).move
+    end
+
+    it('stops at the fork') { expect { sut.call }.to raise_error(*fork_off) }
   end
 
   shared_examples 'an unknown dom' do |dom|
-    before { stub(crew).open!(dom) { raise Dude::Refusal, 'unknown dom' } }
-
-    it_behaves_like 'a refusal', 'failed: unknown dom'
-  end
-
-  shared_examples 'a move with a fork that is off' do
     before do
-      stub(crew).check(['reed'], 'plum') { raise Dude::Refusal, 'crow is off' }
+      mock(crew).open!(dom) { raise Dude::Refusal, "unknown dom: #{dom}" }
+      dont_allow(crew).free!
+      dont_allow(crew).check
     end
 
-    it_behaves_like 'a refusal', 'failed: crow is off'
+    it_behaves_like 'a refusal', "failed: unknown dom: #{dom}"
   end
 
   shared_examples 'a rename to a taken name' do
     before do
-      stub(crew).free!(['reed'], 'pine') { raise Dude::Refusal, 'pine is in' }
+      mock(crew).free!(dudes, 'pine') { raise(*taken) }
     end
 
-    it_behaves_like 'a refusal', 'failed: pine is in'
+    it_behaves_like 'a refusal', 'failed: pine is there already'
   end
 
   describe 'mv X' do
     let(:words) { %w[@ reed mv plum] }
 
-    before { stub(crew).known?('plum') { true } }
+    before do
+      stub(crew).known?('plum') { true }
+      dont_allow(crew).free!
+      dont_allow(crew).rename
+      dont_allow(crew).rehome
+    end
 
     it_behaves_like 'a move to', 'plum'
-    it_behaves_like 'a move with a fork that is off'
+    it_behaves_like 'a move with a fork that is off', 'plum'
   end
 
   describe 'mv X with the fork of a dom' do
     let(:words) { %w[@ reed mv fig ⑂ feat] }
 
-    before { stub(crew).known?('fig ⑂ feat') { true } }
+    before do
+      stub(crew).known?('fig ⑂ feat') { true }
+      dont_allow(crew).free!
+      dont_allow(crew).rename
+      dont_allow(crew).rehome
+    end
 
     it_behaves_like 'a move to', 'fig ⑂ feat'
   end
@@ -81,11 +100,25 @@ describe Dude::Helpers::Acts::MoveCommand do
   describe 'mv dom X' do
     let(:words) { %w[@ reed mv dom fig] }
 
+    before do
+      dont_allow(crew).known?
+      dont_allow(crew).free!
+      dont_allow(crew).rename
+      dont_allow(crew).rehome
+    end
+
     it_behaves_like 'a move to', 'fig'
   end
 
   describe 'mv dom X fork Y' do
     let(:words) { %w[@ reed mv dom fig fork feat] }
+
+    before do
+      dont_allow(crew).known?
+      dont_allow(crew).free!
+      dont_allow(crew).rename
+      dont_allow(crew).rehome
+    end
 
     it_behaves_like 'a move to', 'fig ⑂ feat'
   end
@@ -93,11 +126,15 @@ describe Dude::Helpers::Acts::MoveCommand do
   describe 'mv dom X with an unknown dom' do
     let(:words) { %w[@ reed mv dom gecko] }
 
+    before { dont_allow(crew).known? }
+
     it_behaves_like 'an unknown dom', 'gecko'
   end
 
   describe 'mv dom with no dom after it' do
     let(:words) { %w[@ reed mv dom] }
+
+    before { dont_allow(crew).known? }
 
     it_behaves_like 'an unknown dom', ''
   end
@@ -105,11 +142,25 @@ describe Dude::Helpers::Acts::MoveCommand do
   describe 'mv X without a filter' do
     let(:words) { %w[mv plum] }
 
+    before do
+      dont_allow(crew).known?
+      dont_allow(crew).open!
+      dont_allow(crew).free!
+      dont_allow(crew).check
+    end
+
     it_behaves_like 'a refusal', 'failed: mv needs a name'
   end
 
   describe 'mv X for everybody' do
     let(:words) { %w[ls mv plum] }
+
+    before do
+      dont_allow(crew).known?
+      dont_allow(crew).open!
+      dont_allow(crew).free!
+      dont_allow(crew).check
+    end
 
     it_behaves_like(
       'a refusal', 'failed: that means more than one dude: name one'
@@ -118,28 +169,43 @@ describe Dude::Helpers::Acts::MoveCommand do
 
   describe 'mv NEW dom X' do
     let(:words) { %w[@ reed mv pine dom plum] }
+    let(:dudes) { [reed, oak] }
+
+    before { dont_allow(crew).known? }
 
     it_behaves_like 'an unknown dom', 'plum'
 
     context 'when the fork is off' do
-      before { stub(crew).free! }
+      before do
+        mock(crew).free!(dudes, 'pine')
+        dont_allow(crew).rename
+        dont_allow(crew).rehome
+      end
 
-      it_behaves_like 'a move with a fork that is off'
+      it_behaves_like 'a move with a fork that is off', 'plum'
     end
 
-    it_behaves_like 'a rename to a taken name'
+    context 'when the name is taken' do
+      before do
+        mock(crew).open!('plum')
+        dont_allow(crew).check
+      end
+
+      it_behaves_like 'a rename to a taken name'
+    end
 
     context 'when the name is free' do
       before do
-        stub(crew).free!
-        mock(crew).check(['reed'], 'plum')
+        mock(crew).open!('plum').ordered
+        mock(crew).free!(dudes, 'pine').ordered
+        mock(crew).check(dudes, 'plum').ordered
         mock(crew).takeover.ordered
-        mock(crew).rename(['reed'], 'pine').ordered
-        mock(crew).rehome('reed', 'pine', 'plum') { 'pine' }.ordered
-        mock(crew).move(['pine'], 'plum').ordered
+        mock(crew).rename([reed], 'pine').ordered
+        mock(crew).rehome(reed, 'pine', 'plum') { renamed }.ordered
+        mock(crew).move([renamed], 'plum').ordered
       end
 
-      it('moves the new name after the rename') { sut.call }
+      it('moves the new name') { expect { sut.call }.not_to raise_error }
     end
   end
 
@@ -149,12 +215,15 @@ describe Dude::Helpers::Acts::MoveCommand do
     before do
       stub(crew).known?('pine dom') { false }
       dont_allow(crew).open!
+      dont_allow(crew).free!
+      dont_allow(crew).check
+      dont_allow(crew).takeover
+      dont_allow(crew).rename
+      dont_allow(crew).rehome
       dont_allow(crew).move
     end
 
-    it 'stops with the usage line' do
-      expect { sut.call }.to raise_error(SystemExit)
-    end
+    it('stops at usage') { expect { sut.call }.to raise_error(SystemExit) }
   end
 
   describe 'mv four words with dom in the second place' do
@@ -163,31 +232,38 @@ describe Dude::Helpers::Acts::MoveCommand do
     before do
       stub(crew).known?('pine dom plum extra') { false }
       dont_allow(crew).open!
+      dont_allow(crew).free!
+      dont_allow(crew).check
+      dont_allow(crew).takeover
+      dont_allow(crew).rename
+      dont_allow(crew).rehome
       dont_allow(crew).move
     end
 
-    it 'stops with the usage line' do
-      expect { sut.call }.to raise_error(SystemExit)
-    end
+    it('stops at usage') { expect { sut.call }.to raise_error(SystemExit) }
   end
 
   describe 'a plain rename' do
     let(:words) { %w[@ reed mv pine] }
 
-    before { stub(crew).known?('pine') { false } }
+    before do
+      stub(crew).known?('pine') { false }
+      dont_allow(crew).open!
+      dont_allow(crew).check
+      dont_allow(crew).move
+    end
 
     it_behaves_like 'a rename to a taken name'
 
     context 'when the name is free' do
       before do
-        stub(crew).free!
-        dont_allow(crew).check
-        dont_allow(crew).move
+        dont_allow(crew).rehome
+        mock(crew).free!(dudes, 'pine').ordered
         mock(crew).takeover.ordered
-        mock(crew).rename(['reed'], 'pine').ordered
+        mock(crew).rename(dudes, 'pine').ordered
       end
 
-      it('renames, checks no fork and moves nothing') { sut.call }
+      it('renames without a move') { expect { sut.call }.not_to raise_error }
     end
   end
 end
