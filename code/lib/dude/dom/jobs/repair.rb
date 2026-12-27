@@ -9,11 +9,9 @@ module Dude
   module Dom
     module Jobs
       class Repair
-        def initialize(
-          dom, registry, label, jobs: Owned.new(dom, registry.parentage)
-        )
+        def initialize(dom, registry, label)
           @dom = dom
-          @jobs = jobs
+          @jobs = Owned.new(dom, registry.parentage)
           @place = Place.new(label, registry.doms[dom]['path'])
         end
 
