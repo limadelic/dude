@@ -55,6 +55,18 @@ describe Dude::Transcript::Tally::CacheStore do
 
       it('returns a fresh cache') { expect(sut.load(price_table)).to be cache }
     end
+
+    context 'with the default files' do
+      let(:sut) { described_class.new }
+      let(:home) { File.expand_path(described_class::DEFAULT_PATH) }
+
+      before do
+        mock(File).read(home, encoding: Encoding::UTF_8) { '{"files":{}}' }
+        mock(cache).from_h({ 'files' => {} })
+      end
+
+      it('reads the default path') { expect(sut.load(price_table)).to be cache }
+    end
   end
 
   describe 'the real load' do
@@ -136,7 +148,7 @@ describe Dude::Transcript::Tally::CacheStore do
     end
 
     context 'with the default path' do
-      let(:default_sut) { described_class.new(nil, files:, tools:) }
+      let(:default_sut) { described_class.new(files:, tools:) }
       let(:default_path) { File.expand_path('~/.claude/dude/usage_cache.json') }
 
       before { mock(files).rename(is_a(String), default_path) }
