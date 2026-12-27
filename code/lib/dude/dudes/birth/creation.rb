@@ -17,7 +17,6 @@ module Dude
         end
 
         def call
-          @name ||= choice.free
           clear_twin
           return failed("#{@name} is there already") if choice.taken?(@name)
 

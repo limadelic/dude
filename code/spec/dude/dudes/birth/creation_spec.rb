@@ -36,6 +36,9 @@ describe Dude::Dudes::Birth::Creation do
     stub(choice).twin('robin') { twin }
     stub(choice).taken?('robin') { taken }
     stub(home).path { path }
+    stub(kit).drop(anything)
+    stub(home).discard
+    stub(jobs).drop
   end
 
   def opens
@@ -140,6 +143,7 @@ describe Dude::Dudes::Birth::Creation do
 
       before do
         starts
+        dont_allow(kit).place
         undoes
       end
 
@@ -202,6 +206,7 @@ describe Dude::Dudes::Birth::Creation do
 
         before do
           mock(kit).paint(id, 'orange') { false }.ordered
+          dont_allow(kit).place
           undoes
         end
 
@@ -214,6 +219,11 @@ describe Dude::Dudes::Birth::Creation do
       let(:text) { 'robin is there already' }
 
       before do
+        stub(kit).home(folder, dom_name, 'robin') { home }
+        stub(kit).drop('robin')
+        stub(home).discard
+        stub(Dude::Dudes::Hush).quiet
+        dont_allow(kit).jobs
         dont_allow(home).make
         dont_allow(kit).start
         dont_allow(kit).add
@@ -223,6 +233,8 @@ describe Dude::Dudes::Birth::Creation do
 
       context 'when a removed dude has the name too' do
         let(:removed) { ['robin'] }
+
+        before { dont_allow(kit).aside }
 
         it('leaves him there') { expect { sut.call }.to fails(text) }
       end
@@ -246,6 +258,22 @@ describe Dude::Dudes::Birth::Creation do
       end
 
       it('sets him aside first') { expect { sut.call }.to made }
+    end
+
+    context 'when a twin of the name is held' do
+      let(:twin) { 'Robin' }
+
+      before do
+        stub(choice).taken?('Robin') { true }
+        dont_allow(kit).aside
+        dont_allow(home).make
+        dont_allow(kit).start
+        dont_allow(kit).add
+      end
+
+      it('says the twin is there and makes nothing') do
+        expect { sut.call }.to fails('Robin is there already')
+      end
     end
   end
 
