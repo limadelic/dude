@@ -8,6 +8,15 @@ require_relative 'schedule'
 module Dude
   module Loops
     class List
+      def initialize(
+        jobs = Jobs.new, agents = Agents.new, line = Line, remove = Remove
+      )
+        @jobs = jobs
+        @agents = agents
+        @line = line
+        @remove = remove
+      end
+
       def call(picked = rows)
         table(picked)
       end
@@ -17,7 +26,7 @@ module Dude
       end
 
       def clear(found, numbers)
-        !Remove.new(found).call(numbers).include?(false)
+        !@remove.new(found).call(numbers).include?(false)
       rescue Remove::Error => e
         warn e.message
         false
@@ -31,7 +40,7 @@ module Dude
       private
 
       def live_loops
-        jobs.states.select { |_dir, state| cron?(state) && live?(id(state)) }
+        @jobs.states.select { |_dir, state| cron?(state) && live?(id(state)) }
       end
 
       def cron?(state)
@@ -55,9 +64,9 @@ module Dude
 
       def tasks(dir, state)
         session = state['resumeSessionId'] || state['sessionId']
-        own = jobs.transcript(session)
-        parent = jobs.transcript(state['forkParentSessionId'])
-        Schedule.new(jobs.carry(dir), own, parent)
+        own = @jobs.transcript(session)
+        parent = @jobs.transcript(state['forkParentSessionId'])
+        Schedule.new(@jobs.carry(dir), own, parent)
           .call
           .uniq { |_id, task| task.values_at('cron', 'prompt') }
       end
@@ -78,7 +87,7 @@ module Dude
         index, name, period = widths(rows)
         pattern = "%-#{index}d  %-#{name}s  %-#{period}s  %s"
         rows.each_with_index.map do |(label, text, prompt, _id, _session), i|
-          Line.fit(format(pattern, i + 1, label, text, Line.first(prompt)))
+          @line.fit(format(pattern, i + 1, label, text, @line.first(prompt)))
         end
       end
 
@@ -91,19 +100,11 @@ module Dude
       end
 
       def all_rows
-        @all_rows ||= agents.rows('--all')
+        @all_rows ||= @agents.rows('--all')
       end
 
       def live_rows
-        @live_rows ||= agents.rows
-      end
-
-      def jobs
-        @jobs ||= Jobs.new
-      end
-
-      def agents
-        @agents ||= Agents.new
+        @live_rows ||= @agents.rows
       end
     end
   end

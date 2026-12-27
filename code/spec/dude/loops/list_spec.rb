@@ -4,346 +4,200 @@ require_relative '../../../lib/dude/loops/list'
 describe Dude::Loops::List do
   include RR::DSL
 
-  let(:sut) { described_class.new }
+  let(:sut) { described_class.new(jobs, agents, line, remove) }
+  let(:jobs) { Object.new }
   let(:agents) { Object.new }
-  let(:home) { '/fixture/home' }
-  let(:jobs) { "#{home}/.claude/jobs" }
-  let(:projects) { "#{home}/.claude/projects" }
-  let(:session) { '1f23195b-1111-4222-8333-444455556666' }
-  let(:id) { '1f23195b' }
-  let(:files) { {} }
-  let(:all_rows) { [] }
-  let(:live_rows) { [{ 'id' => id }] }
-  let(:prompt) { 'read your local and respect the riley!!!' }
-  let(:ten) { '*/10 * * * *' }
+  let(:line) { Object.new }
+  let(:remove) { Object.new }
+  let(:state) do
+    {
+      'sessionId' => '1f23195b-1111', 'name' => 'reef.kelp',
+      'inFlight' => { 'kinds' => ['session_cron'] }
+    }
+  end
+  let(:states) { [['/jobs/kelp', state]] }
+  let(:live) { [{ 'id' => '1f23195b' }] }
+  let(:carried) { [carry('b2' => tide)] }
+  let(:transcripts) { {} }
+  let(:tide) { { 'cron' => '*/10 * * * *', 'prompt' => 'check the tide' } }
+  let(:dune) { { 'cron' => '*/15 * * * *', 'prompt' => 'sweep the dunes' } }
+  let(:tides) { ['1  reef.kelp  Every 10 minutes  check the tide'] }
+  let(:dunes) { ['1  reef.kelp  Every 15 minutes  sweep the dunes'] }
 
   before do
-    stub(Dir).home { home }
-    stub(Dir).glob { |pattern| matching(pattern) }
-    stub(File).read { |path| files.fetch(path) }
-    stub(File).foreach { |path, &block| read_lines(path, &block) }
-    stub(Dude::Loops::Agents).new { agents }
-    stub(agents).rows { |*flags| flags == ['--all'] ? all_rows : live_rows }
-    stub($stdout).tty? { false }
+    stub(jobs).states { states }
+    stub(jobs).carry('/jobs/kelp') { carried }
+    stub(jobs).transcript { |id| transcripts.fetch(id, []) }
+    stub(agents).rows { live }
+    stub(line).first { |prompt| prompt }
+    stub(line).fit { |text| text }
   end
 
-  def matching(pattern)
-    files.keys.select { |path| File.fnmatch(pattern, path) }
+  def carry(tasks)
+    list = tasks.map { |id, task| task.merge('id' => id) }
+    attachment = { 'type' => 'session_cron_carry', 'tasks' => list }
+    JSON.generate('attachment' => attachment)
   end
 
-  def read_lines(path, &block)
-    files.fetch(path) { raise Errno::ENOENT, path }.each_line(&block)
-  end
-
-  def job(name: 'nag', kinds: ['session_cron'], parent: nil)
-    state = {
-      'sessionId' => session,
-      'name' => name,
-      'forkParentSessionId' => parent,
-      'inFlight' => { 'kinds' => kinds }
+  def delete(id)
+    item = {
+      'type' => 'tool_use', 'name' => 'CronDelete', 'input' => { 'id' => id }
     }
-    files["#{jobs}/#{session}/state.json"] = JSON.generate(state)
+    JSON.generate('message' => { 'content' => [item] })
   end
 
-  def carry(*tasks)
-    attachment = { 'type' => 'session_cron_carry', 'tasks' => tasks }
-    files["#{jobs}/#{session}/parent-transcript.jsonl"] =
-      JSON.generate('attachment' => attachment)
-  end
-
-  def task(id_task, cron, text = prompt)
-    { 'id' => id_task, 'cron' => cron, 'prompt' => text, 'recurring' => true }
-  end
-
-  def transcript(*records)
-    lines = records.map { |record| JSON.generate(record) }
-    files["#{projects}/-proj/#{session}.jsonl"] = lines.join("\n")
-  end
-
-  def message(item)
-    { 'message' => { 'content' => [item] } }
-  end
-
-  def tool_use(tool, name, input)
-    { 'type' => 'tool_use', 'id' => tool, 'name' => name, 'input' => input }
-  end
-
-  def tool_result(tool, reply)
-    { 'type' => 'tool_result', 'tool_use_id' => tool, 'content' => reply }
-  end
-
-  def create(id_task, cron, text = prompt)
-    tool = "toolu_#{id_task}"
-    input = { 'cron' => cron, 'prompt' => text, 'recurring' => true }
-    reply = "Scheduled recurring job #{id_task} (#{cron}). Next run: soon."
-    [
-      message(tool_use(tool, 'CronCreate', input)),
-      message(tool_result(tool, reply))
-    ]
-  end
-
-  def delete(id_task)
-    message(tool_use('toolu_del', 'CronDelete', { 'id' => id_task }))
-  end
-
-  describe 'picked rows' do
-    let(:picked) { [['nag', 'Every 10 minutes', 'ping', '146042a8', session]] }
-
-    it 'lists only the picked rows, numbered from 1' do
-      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping'])
-    end
-  end
-
-  describe 'a prompt of many lines' do
-    let(:picked) do
-      [
-        ['nag', 'Every 10 minutes', "\n  \nping\npong", '146042a8', session]
-      ]
+  describe '#call' do
+    it 'shows the name, the period in words and the prompt of a loop' do
+      expect(sut.call).to eq(tides)
     end
 
-    it 'lists only the first line with text' do
-      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping'])
-    end
-  end
+    context 'with no jobs' do
+      let(:states) { [] }
 
-  describe 'a pipe with no terminal' do
-    let(:picked) do
-      [['nag', 'Every 10 minutes', 'ping pong', '146042a8', session]]
+      it('shows nothing') { expect(sut.call).to eq([]) }
     end
 
-    before { stub($stdout).tty? { false } }
+    context 'with a job that has no loops' do
+      let(:carried) { [] }
 
-    it 'lists the whole first line' do
-      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping pong'])
-    end
-  end
-
-  describe 'a terminal' do
-    let(:picked) do
-      [['nag', 'Every 10 minutes', 'ping pong', '146042a8', session]]
+      it('shows nothing') { expect(sut.call).to eq([]) }
     end
 
-    before do
-      stub($stdout).tty? { true }
-      stub(Thor::Shell::Terminal).terminal_width { 30 }
+    context 'with a job of another kind' do
+      before { state['inFlight']['kinds'] = ['bash'] }
+
+      it('shows nothing') { expect(sut.call).to eq([]) }
     end
 
-    it 'cuts the line to the width of the terminal' do
-      expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ping'])
-    end
-  end
+    context 'with a job that is not live' do
+      let(:live) { [] }
 
-  describe 'a terminal with wide characters' do
-    let(:picked) { [['nag', 'Every 10 minutes', prompt, '146042a8', session]] }
-
-    before do
-      stub($stdout).tty? { true }
-      stub(Thor::Shell::Terminal).terminal_width { 30 }
+      it('shows nothing') { expect(sut.call).to eq([]) }
     end
 
-    context 'with a prompt of emojis' do
-      let(:prompt) { '🐇' * 30 }
+    context 'with a job that has no name' do
+      let(:named) { [{ 'id' => '1f23195b', 'name' => 'reef.kelp' }] }
 
-      it 'cuts it to the emojis that fit, two columns each' do
-        expect(sut.call(picked)).to eq(["1  nag  Every 10 minutes  #{'🐇' * 2}"])
+      before do
+        state.delete('name')
+        stub(agents).rows('--all') { named }
+      end
+
+      it('takes the name from all agents') { expect(sut.call).to eq(tides) }
+    end
+
+    context 'with a loop in the transcript of the session' do
+      let(:carried) { [] }
+      let(:transcripts) { { '1f23195b-1111' => [carry('a1' => dune)] } }
+
+      it('shows it') { expect(sut.call).to eq(dunes) }
+
+      context 'when the session was cleared' do
+        let(:transcripts) do
+          {
+            '1f23195b-1111' => [carry('a1' => tide)],
+            'b057e923-1111' => [carry('b2' => dune)]
+          }
+        end
+
+        before { state['resumeSessionId'] = 'b057e923-1111' }
+
+        it 'shows the loop of the session that runs now' do
+          expect(sut.call).to eq(dunes)
+        end
       end
     end
 
-    context 'with a wide character that would be half out' do
-      let(:prompt) { 'abc界' }
+    context 'with a loop that the fork parent deleted' do
+      let(:carried) { [carry('a1' => dune, 'b2' => tide)] }
+      let(:transcripts) { { 'a938a3bf-1111' => [delete('a1')] } }
 
-      it 'leaves the character out' do
-        expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  abc'])
+      before { state['forkParentSessionId'] = 'a938a3bf-1111' }
+
+      it('leaves it out') { expect(sut.call).to eq(tides) }
+    end
+
+    context 'with two loops of the same time and prompt' do
+      let(:carried) { [carry('a1' => tide, 'b2' => tide)] }
+
+      it('shows one') { expect(sut.call).to eq(tides) }
+    end
+
+    context 'with loops out of order' do
+      let(:carried) { [carry('b2' => tide, 'a1' => dune)] }
+      let(:lines) do
+        [
+          '1  reef.kelp  Every 15 minutes  sweep the dunes',
+          '2  reef.kelp  Every 10 minutes  check the tide'
+        ]
+      end
+
+      it('numbers them by id') { expect(sut.call).to eq(lines) }
+
+      context 'when it is called again' do
+        before { sut.call }
+
+        it('gives the same numbers') { expect(sut.call).to eq(lines) }
       end
     end
 
-    context 'with a wide character that fits exactly' do
-      let(:prompt) { 'ab界' }
+    context 'with picked rows' do
+      let(:picked) { [['dune.sage', 'At 9:00 AM', 'sweep', 'a1', '1f23']] }
+      let(:sage) { ['1  dune.sage  At 9:00 AM  sweep'] }
 
-      it 'keeps the character' do
-        expect(sut.call(picked)).to eq(['1  nag  Every 10 minutes  ab界'])
+      it('shows only them') { expect(sut.call(picked)).to eq(sage) }
+    end
+
+    context 'with a prompt of many lines' do
+      before { stub(line).first('check the tide') { 'check' } }
+
+      it 'shows its first line' do
+        expect(sut.call).to eq(['1  reef.kelp  Every 10 minutes  check'])
       end
     end
-  end
 
-  describe 'a time of 0-30/10 * * * *' do
-    before do
-      job
-      carry(task('146042a8', '0-30/10 * * * *'))
-    end
+    context 'with a row wider than the terminal' do
+      before { stub(line).fit(tides.first) { '1  reef' } }
 
-    let(:words) { 'Every 10 minutes, minutes 00 through 30 past the hour' }
-
-    it 'lists the period in words' do
-      expect(sut.call).to eq(["1  nag  #{words}  #{prompt}"])
-    end
-  end
-
-  describe 'a session that was cleared' do
-    let(:cleared) { 'b057e923-1111-4222-8333-444455556666' }
-
-    before do
-      job
-      transcript(*create('a1a1a1a1', ten, 'before the clear'))
-      path = "#{jobs}/#{session}/state.json"
-      state = JSON.parse(files[path]).merge('resumeSessionId' => cleared)
-      files[path] = JSON.generate(state)
-      files["#{projects}/-proj/#{cleared}.jsonl"] =
-        create('b2b2b2b2', '*/15 * * * *', 'heartbeat')
-          .map { |record| JSON.generate(record) }.join("\n")
-    end
-
-    it 'lists the loop of the session that runs now' do
-      expect(sut.call).to eq(['1  nag  Every 15 minutes  heartbeat'])
-    end
-  end
-
-  describe 'duplicate carried crons' do
-    before do
-      job
-      carry(task('146042a8', ten), task('fa5677c0', ten))
-    end
-
-    it 'lists the same cron and prompt once' do
-      expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
-    end
-  end
-
-  describe 'carried cron deleted in the parent session transcript' do
-    let(:parent) { 'a938a3bf-b772-4249-a406-055e1fa1b83d' }
-
-    before do
-      job(parent: parent)
-      carry(task('146042a8', ten, 'gone'), task('fa5677c0', ten))
-      path = "#{projects}/-proj/#{parent}.jsonl"
-      files[path] = JSON.generate(delete('146042a8'))
-    end
-
-    it 'drops the deleted carried cron' do
-      expect(sut.call).to eq(["1  nag  Every 10 minutes  #{prompt}"])
-    end
-  end
-
-  describe 'rows sorted by cron id' do
-    before do
-      job
-      carry(task('fa5677c0', ten, 'later'))
-      transcript(*create('0a0a0a0a', '*/15 * * * *', 'first'))
-    end
-
-    let(:lines) do
-      [
-        '1  nag  Every 15 minutes  first',
-        '2  nag  Every 10 minutes  later'
-      ]
-    end
-
-    it 'numbers the rows by cron id' do
-      expect(sut.call).to eq(lines)
-    end
-
-    context 'when it is called again' do
-      before { sut.call }
-
-      it 'gives the same numbers' do
-        expect(sut.call).to eq(lines)
-      end
-    end
-  end
-
-  describe 'cron job with no name' do
-    before do
-      job(name: nil)
-      all_rows << { 'id' => id, 'name' => 'plum' }
-      carry(task('146042a8', ten))
-    end
-
-    it 'takes the name from claude agents --all' do
-      expect(sut.call).to eq(["1  plum  Every 10 minutes  #{prompt}"])
-    end
-  end
-
-  describe 'cron job that is not live' do
-    let(:live_rows) { [] }
-
-    before do
-      job
-      carry(task('146042a8', ten))
-    end
-
-    it 'lists nothing' do
-      expect(sut.call).to eq([])
-    end
-  end
-
-  describe 'job that is not a cron loop' do
-    before do
-      job(kinds: ['bash'])
-      carry(task('146042a8', ten))
-    end
-
-    it 'skips it' do
-      expect(sut.call).to eq([])
-    end
-  end
-
-  describe 'jobs dir with no state.json' do
-    before do
-      files["#{jobs}/broken/parent-transcript.jsonl"] = ''
-    end
-
-    it 'skips it' do
-      expect(sut.call).to eq([])
+      it('shows what fits') { expect(sut.call).to eq(['1  reef']) }
     end
   end
 
   describe '#names' do
-    before do
-      job
-      carry(task('146042a8', ten))
-    end
-
     it 'gives the name of each row' do
-      expect(sut.names(nil)).to eq(['nag'])
+      expect(sut.names(nil)).to eq(['reef.kelp'])
     end
   end
 
   describe '#clear' do
     let(:remover) { Object.new }
-    let(:picked) { [['nag', 'Every 10 minutes', 'ping', '146042a8', session]] }
+    let(:picked) { [['reef.kelp', 'At 9:00 AM', 'sweep', 'a1', '1f23']] }
 
-    before { stub(Dude::Loops::Remove).new(picked) { remover } }
+    before { stub(remove).new(picked) { remover } }
 
     context 'when every loop is removed' do
       before { stub(remover).call([1]) { [true] } }
 
-      it 'returns true' do
-        expect(sut.clear(picked, [1])).to be true
-      end
+      it('is true') { expect(sut.clear(picked, [1])).to be true }
     end
 
     context 'when a loop is not removed' do
       before { stub(remover).call([1]) { [false] } }
 
-      it 'returns false' do
-        expect(sut.clear(picked, [1])).to be false
-      end
+      it('is false') { expect(sut.clear(picked, [1])).to be false }
     end
 
     context 'when a loop number is not listed' do
       before do
-        stub($stderr).write
         stub(remover).call([9]) do
           raise Dude::Loops::Remove::Error, 'no loop 9'
         end
       end
 
+      it('is false') { expect(sut.clear(picked, [9])).to be false }
+
       it 'prints the error' do
         expect { sut.clear(picked, [9]) }.to output("no loop 9\n").to_stderr
-      end
-
-      it 'returns false' do
-        expect(sut.clear(picked, [9])).to be false
       end
     end
   end
