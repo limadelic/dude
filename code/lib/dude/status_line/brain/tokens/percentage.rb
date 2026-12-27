@@ -17,7 +17,7 @@ module Dude
 
           def value
             tokens = total_tokens
-            pct = calculate_percentage(tokens)
+            pct = measure(tokens)
             clamp(pct)
           end
 
@@ -27,7 +27,7 @@ module Dude
             )
           end
 
-          def calculate_percentage(tokens)
+          def measure(tokens)
             return fallback unless compact?
 
             tokens > 0 ? window_share(tokens) : fallback
