@@ -11,8 +11,6 @@ describe Dude::Texts::Global do
   let(:missing) { 'no global CLAUDE.md' }
   let(:unreadable) { 'cannot read the global CLAUDE.md' }
 
-  before { stub(Dir).home { '/fixture/home' } }
-
   describe '#run' do
     context 'with no words' do
       before do
@@ -36,6 +34,7 @@ describe Dude::Texts::Global do
       let(:sut) { described_class.new }
 
       before do
+        stub(Dir).home { '/fixture/home' }
         mock(Dude::Texts::Document).new(claude_path, missing, unreadable) do
           document
         end
