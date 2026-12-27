@@ -16,6 +16,7 @@ describe Dude::Grammar::SwitchName do
   let(:removed) { {} }
   let(:commands) { %w[abide yolo tell] }
   let(:switches) { [] }
+  let(:typed) { commands }
 
   before do
     stub(Dude::Dudes::Lists::Known).new(registry) { known }
@@ -26,9 +27,13 @@ describe Dude::Grammar::SwitchName do
   end
 
   def rewrite(args)
-    described_class.rewrite(args, registry, commands, commands, switches)
+    described_class.rewrite(args, registry, commands, typed, switches)
   rescue SystemExit => e
     e.message
+  end
+
+  def rewrite_bare(args)
+    described_class.rewrite(args, registry, commands, typed)
   end
 
   context 'reads on and off as the name sentence' do
@@ -46,7 +51,8 @@ describe Dude::Grammar::SwitchName do
       ['@kiwi', 'off', 'off'] => %w[@ kiwi off off],
       ['@kiwi'] => %w[@ kiwi],
       ['@kiwi', 'off'] => %w[@ kiwi off],
-      ['kiwi on'] => %w[@ kiwi on]
+      ['kiwi on'] => %w[@ kiwi on],
+      ['kiwi on hello'] => ['@', 'kiwi', 'on hello']
     }.each do |args, expected|
       it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
     end
@@ -80,7 +86,9 @@ describe Dude::Grammar::SwitchName do
       ['birch', 'mv', 'dom'] => %w[birch mv dom],
       ['birch', 'mv', 'date', 'fog'] => %w[birch mv date fog],
       ['birch', 'mv', 'date', '⑂', 'fog', 'x'] => %w[birch mv date ⑂ fog x],
-      ['birch', 'mv', 'dom', 'fig', 'x'] => %w[birch mv dom fig x]
+      ['birch', 'mv', 'dom', 'fig', 'x'] => %w[birch mv dom fig x],
+      ['mv kiwi'] => ['mv kiwi'],
+      ['mv kiwi a b'] => ['mv kiwi a b']
     }.each do |args, expected|
       it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
     end
@@ -209,9 +217,47 @@ describe Dude::Grammar::SwitchName do
       [%w[dom @kiwi x on], %w[usage]],
     'a marked name with two words is usage' => [%w[@kiwi x on], %w[usage]],
     'a bad marked name is usage' => [%w[@-x on], %w[usage]],
-    'a bad mark after a command is usage' => [%w[abide @-x off], %w[usage]]
+    'a bad mark after a command is usage' => [%w[abide @-x off], %w[usage]],
+    'a dom filter with a dom name is kept' =>
+      [%w[dom @plum on], %w[dom @plum on]],
+    'a dom filter with a dom name and a list is kept' =>
+      [%w[dom @plum ls on], %w[dom @plum ls on]],
+    'a dom filter with a full name is kept' =>
+      [%w[dom @lime.birch on], %w[dom @lime.birch on]],
+    'a dom filter with a name part is kept' =>
+      [%w[dom @lime on], %w[dom @lime on]],
+    'a command with a marked name is the name' =>
+      [%w[abide @kiwi], %w[abide kiwi]]
   }.each do |name, (args, expected)|
     it(name) { expect(rewrite(args)).to eq(expected) }
+  end
+
+  context 'when no switches are given' do
+    before { mock.proxy(Dude::Grammar::OnOffDude).new(registry, [], anything) }
+
+    it('wakes kiwi') { expect(rewrite_bare(%w[kiwi on])).to eq(%w[@ kiwi on]) }
+  end
+
+  context 'when rm is a command word' do
+    let(:commands) { %w[abide yolo tell rm] }
+
+    it('reads rm kiwi') { expect(rewrite(%w[rm kiwi])).to eq(%w[@ kiwi rm]) }
+  end
+
+  context 'when a typed alias is no command' do
+    let(:typed) { %w[abide yolo tell status_line] }
+    let(:roster) { super().merge('status_line' => {}) }
+    let(:args) { %w[status_line on hello] }
+
+    it('leaves the alias sentence') { expect(rewrite(args)).to eq(args) }
+  end
+
+  context 'when a removed dude has a live role' do
+    let(:removed) { { 'lime.birch' => {} } }
+    let(:args) { %w[birch on] }
+    let(:text) { 'failed: more than' }
+
+    it('aborts with more than') { expect(rewrite(args)).to start_with(text) }
   end
 
   context 'when a dude is named like a colour' do
