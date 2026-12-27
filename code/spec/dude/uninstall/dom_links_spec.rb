@@ -37,64 +37,88 @@ describe Dude::Uninstall::DomLinks do
 
   def swept(dom = sut) = dom.plan.tap { dom.move(_1) }.notes
 
-  it 'plans both links of a dom with no staying dude' do
-    made_links
-    plan = sut.plan
-    expect(plan.leaving).to eq ['ann']
-    expect(plan.moves).to eq [['ann', 'ann'], ['ann  🐶', 'ann']]
-    expect(plan.notes).to eq []
+  context 'with both links of a dom and no staying dude' do
+    before { made_links }
+
+    let(:plan) { sut.plan }
+
+    it('leaves the dom name') { expect(plan.leaving).to eq ['ann'] }
+    let(:moves) { [['ann', 'ann'], ['ann  🐶', 'ann']] }
+
+    it('moves both links') { expect(plan.moves).to eq moves }
+    it('names nothing') { expect(plan.notes).to eq [] }
   end
 
-  it 'moves both links and removes the empty dom folder' do
-    made_links
-    expect(sut.move(sut.plan)).to eq [[], []]
-    expect(moved?('ann')).to be true
-    expect(moved?('ann  🐶')).to be true
-    expect(Dir.exist?(@dom)).to be false
+  context 'when both links move' do
+    before do
+      made_links
+      result
+    end
+
+    let(:result) { sut.move(sut.plan) }
+
+    it('returns no failures') { expect(result).to eq [[], []] }
+    it('moves the first link') { expect(moved?('ann')).to be true }
+    it('moves the second link') { expect(moved?('ann  🐶')).to be true }
+    it('removes the empty dom folder') { expect(Dir.exist?(@dom)).to be false }
   end
 
-  it 'keeps the dom folder when a user file is in it' do
-    made_links
-    File.write(path('notes.txt'), 'mine')
-    sut.move(sut.plan)
-    expect(Dir.exist?(@dom)).to be true
+  context 'when a user file is in the dom' do
+    before do
+      made_links
+      File.write(path('notes.txt'), 'mine')
+      sut.move(sut.plan)
+    end
+
+    it('keeps the dom folder') { expect(Dir.exist?(@dom)).to be true }
   end
 
-  it 'plans no move when the dom is not in the roster' do
-    made_links
-    plan = sut({}, gone, ['ann']).plan
-    expect(plan.moves).to eq []
-    expect(here?('ann')).to be true
+  context 'when the dom is not in the roster' do
+    before { made_links }
+
+    let(:plan) { sut({}, gone, ['ann']).plan }
+
+    it('plans no move') { expect(plan.moves).to eq [] }
+    it('keeps the link') { expect(here?('ann')).to be true }
   end
 
-  it 'plans nothing when both links are missing' do
-    plan = sut.plan
-    expect(plan.leaving).to eq ['ann']
-    expect(plan.moves).to eq []
+  context 'when both links are missing' do
+    let(:plan) { sut.plan }
+
+    it('leaves the dom name') { expect(plan.leaving).to eq ['ann'] }
+    it('plans no move') { expect(plan.moves).to eq [] }
   end
 
-  it 'leaves the row when the dom has a path and no label' do
-    link('ann', '/code')
-    plan = sut({ 'ann' => { 'path' => '/code' } }).plan
-    expect(plan.leaving).to eq ['ann']
-    expect(plan.moves).to eq [['ann', 'ann']]
-    expect(plan.notes).to eq []
+  context 'when the dom has a path and no label' do
+    before { link('ann', '/code') }
+
+    let(:plan) { sut({ 'ann' => { 'path' => '/code' } }).plan }
+
+    it('leaves the row') { expect(plan.leaving).to eq ['ann'] }
+    it('moves the path link') { expect(plan.moves).to eq [['ann', 'ann']] }
+    it('names nothing') { expect(plan.notes).to eq [] }
   end
 
-  it 'leaves the row when the dom has a label and no path' do
-    link('ann  🐶', 'ann')
-    plan = sut({ 'ann' => { 'label' => '~/dom/ann  🐶' } }).plan
-    expect(plan.leaving).to eq ['ann']
-    expect(plan.moves).to eq [['ann  🐶', 'ann']]
-    expect(plan.notes).to eq []
+  context 'when the dom has a label and no path' do
+    before { link('ann  🐶', 'ann') }
+
+    let(:plan) { sut({ 'ann' => { 'label' => '~/dom/ann  🐶' } }).plan }
+
+    it('leaves the row') { expect(plan.leaving).to eq ['ann'] }
+    let(:moves) { [['ann  🐶', 'ann']] }
+
+    it('moves the label link') { expect(plan.moves).to eq moves }
+    it('names nothing') { expect(plan.notes).to eq [] }
   end
 
-  it 'skips a dom with neither label nor path and names nothing' do
-    link('ann', '/code')
-    plan = sut({ 'ann' => {} }).plan
-    expect(plan.leaving).to eq ['ann']
-    expect(plan.moves).to eq []
-    expect(plan.notes).to eq []
+  context 'when the dom has neither label nor path' do
+    before { link('ann', '/code') }
+
+    let(:plan) { sut({ 'ann' => {} }).plan }
+
+    it('leaves the row') { expect(plan.leaving).to eq ['ann'] }
+    it('moves nothing') { expect(plan.moves).to eq [] }
+    it('names nothing') { expect(plan.notes).to eq [] }
   end
 
   context 'with bob who stays in the dom of ann' do
@@ -129,22 +153,31 @@ describe Dude::Uninstall::DomLinks do
       link('ann  🐶', 'ann')
     end
 
-    it 'keeps it, names it and moves the other' do
-      expect(sut.plan.to_a).to eq([[], moves, notes])
+    let(:plan) { sut.plan }
+
+    it('keeps it and names it') { expect(plan.to_a).to eq([[], moves, notes]) }
+  end
+
+  context 'with a link whose text is not the dom name' do
+    before do
+      link('ann', '/code')
+      link('ann  🐶', 'other')
     end
+
+    let(:plan) { sut.plan }
+
+    let(:notes) { ["#{path('ann  🐶')} (not made by dude)"] }
+
+    it('names the link') { expect(plan.notes).to eq notes }
+    it('leaves the row') { expect(plan.leaving).to eq [] }
   end
 
-  it 'keeps a link whose text is not the dom name and names it' do
-    link('ann', '/code')
-    link('ann  🐶', 'other')
-    plan = sut.plan
-    expect(plan.notes).to eq ["#{path('ann  🐶')} (not made by dude)"]
-    expect(plan.leaving).to eq []
-  end
+  context 'with a dom link that is a folder' do
+    before { Dir.mkdir(path('ann')) }
 
-  it 'keeps a dom link that is a folder and names it' do
-    Dir.mkdir(path('ann'))
-    expect(sut.plan.notes).to eq ["#{path('ann')} (not made by dude)"]
+    let(:notes) { ["#{path('ann')} (not made by dude)"] }
+
+    it('names the folder') { expect(sut.plan.notes).to eq notes }
   end
 
   context 'when no link can move' do
@@ -155,9 +188,10 @@ describe Dude::Uninstall::DomLinks do
       stub(Dude::Uninstall::Mover).move { false }
     end
 
-    it 'names each and keeps its dom row' do
-      expect(sut.move(sut.plan)).to eq([notes, %w[ann ann]])
-    end
+    let(:result) { sut.move(sut.plan) }
+
+    it('names each link') { expect(result.first).to eq notes }
+    it('keeps the dom row') { expect(result.last).to eq %w[ann ann] }
   end
 
   context 'with a fork of a dom' do
@@ -172,26 +206,32 @@ describe Dude::Uninstall::DomLinks do
       link(fork, 'ann')
     end
 
-    it 'takes the link of the fork that points to its parent' do
-      plan = sut(doms).plan
-      expect(plan.leaving).to eq ['ann', fork]
-      expect(plan.moves.last).to eq [fork, fork]
-      expect(plan.notes).to eq []
+    let(:plan) { sut(doms).plan }
+
+    let(:leaving) { ['ann', fork] }
+
+    it('leaves the parent and the fork') { expect(plan.leaving).to eq leaving }
+    it('moves the fork link') { expect(plan.moves.last).to eq [fork, fork] }
+    it('names nothing') { expect(plan.notes).to eq [] }
+
+    context 'when a dude of the fork stays' do
+      let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => fork }) }
+      let(:plan) { sut(doms, rows).plan }
+
+      it('leaves nothing') { expect(plan.leaving).to eq [] }
+      it('moves nothing') { expect(plan.moves).to eq [] }
     end
 
-    it 'keeps the parent when a dude of the fork stays' do
-      rows = gone.merge('bob' => { 'home' => '/h/bob', 'dom' => fork })
-      plan = sut(doms, rows).plan
-      expect(plan.leaving).to eq []
-      expect(plan.moves).to eq []
-    end
+    context 'when the fork moves' do
+      let(:dom) { sut(doms) }
 
-    it 'moves the fork link to the folder and removes the dom folder' do
-      dom = sut(doms)
-      expect(dom.move(dom.plan)).to eq [[], []]
-      expect(moved?(fork)).to be true
-      expect(File.readlink(File.join(@folder, 'dom', fork))).to eq 'ann'
-      expect(Dir.exist?(@dom)).to be false
+      before { dom.move(dom.plan) }
+
+      it('moves the fork link') { expect(moved?(fork)).to be true }
+      let(:target) { File.join(@folder, 'dom', fork) }
+
+      it('points to the parent') { expect(File.readlink(target)).to eq 'ann' }
+      it('removes the dom folder') { expect(Dir.exist?(@dom)).to be false }
     end
   end
 
@@ -263,16 +303,19 @@ describe Dude::Uninstall::DomLinks do
     end
   end
 
-  it 'does not name a link to anything else' do
-    link('mine', '/elsewhere')
-    expect(sut.plan.notes).to eq []
-    expect(here?('mine')).to be true
+  context 'with a link to anything else' do
+    before { link('mine', '/elsewhere') }
+
+    it('names nothing') { expect(sut.plan.notes).to eq [] }
+    it('keeps the link') { expect(here?('mine')).to be true }
   end
 
-  it 'does not name a link whose home is missing' do
-    link('ghost', '/nowhere')
-    rows = { 'ann' => { 'home' => '/nowhere-else' } }
-    expect(sut(made, rows, ['ann']).plan.notes).to eq []
+  context 'with a link whose home is missing' do
+    before { link('ghost', '/nowhere') }
+
+    let(:rows) { { 'ann' => { 'home' => '/nowhere-else' } } }
+
+    it('names nothing') { expect(sut(made, rows).plan.notes).to eq [] }
   end
 
   context 'with a dom folder that it cannot read' do
@@ -283,15 +326,18 @@ describe Dude::Uninstall::DomLinks do
 
     after { File.chmod(0o755, @dom) }
 
-    it 'keeps each dom and names the folder' do
-      expect(sut.plan.to_a).to eq([[], [], ["#{@dom} (cannot read)"]])
-    end
+    let(:plan) { sut.plan.to_a }
+    let(:notes) { [[], [], ["#{@dom} (cannot read)"]] }
+
+    it('keeps each dom and names the folder') { expect(plan).to eq notes }
   end
 
-  it 'does nothing when there is no dom folder' do
-    Dir.rmdir(@dom)
-    plan = sut.plan
-    expect(plan.notes).to eq []
-    expect(plan.moves).to eq []
+  context 'when there is no dom folder' do
+    before { Dir.rmdir(@dom) }
+
+    let(:plan) { sut.plan }
+
+    it('names nothing') { expect(plan.notes).to eq [] }
+    it('moves nothing') { expect(plan.moves).to eq [] }
   end
 end
