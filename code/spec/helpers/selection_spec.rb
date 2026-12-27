@@ -399,7 +399,7 @@ describe Dude::Helpers::Selection do
       end
 
       it 'takes the solo as a known name' do
-        dont_allow(Dude::Dudes::Lists::Exact).abort_missing
+        dont_allow(Dude::Dudes::Lists::Exact).refuse
         expect { sut.call }.to output('').to_stdout
       end
     end
@@ -410,7 +410,7 @@ describe Dude::Helpers::Selection do
       before { stub(registry).known { ['otter'] } }
 
       it 'takes the dude as a known name' do
-        dont_allow(Dude::Dudes::Lists::Exact).abort_missing
+        dont_allow(Dude::Dudes::Lists::Exact).refuse
         expect { sut.call }.to output("0 dudes\n").to_stdout
       end
     end
@@ -423,7 +423,7 @@ describe Dude::Helpers::Selection do
       end
 
       it 'takes the dude as a known name' do
-        dont_allow(Dude::Dudes::Lists::Exact).abort_missing
+        dont_allow(Dude::Dudes::Lists::Exact).refuse
         expect { sut.call }.to output("0 dudes\n").to_stdout
       end
 

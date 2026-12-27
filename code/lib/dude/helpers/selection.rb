@@ -70,7 +70,7 @@ module Dude
         names.each { |name| store.verify!(name) }
         pairs.each { |type, name| exact.verify!(type, name) }
         unknown = unknown_dude
-        Dude::Dudes::Lists::Exact.abort_missing(
+        Dude::Dudes::Lists::Exact.refuse(
           Grammar::Sentence::NAMED,
           unknown
         ) if unknown

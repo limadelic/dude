@@ -14,12 +14,12 @@ module Dude
 
         LABELS = { Grammar::Sentence::NAMED => 'dude' }
 
-        def self.abort_missing(type, name)
+        def self.refuse(type, name)
           raise Refusal, "no #{LABELS.fetch(type, type)} named #{name}"
         end
 
         def verify!(type, name)
-          self.class.abort_missing(type, name) unless known?(type, name)
+          self.class.refuse(type, name) unless known?(type, name)
         end
 
         private
