@@ -36,15 +36,15 @@ module Examples
 
     RSpec.shared_examples 'color threshold' do |low, mid, high|
       it 'is green at low threshold' do
-        expect(output_at_percentage(low)).to include("\e[32m")
+        expect(output_at(low)).to include("\e[32m")
       end
 
       it 'is yellow at mid threshold' do
-        expect(output_at_percentage(mid)).to include("\e[38;5;226m")
+        expect(output_at(mid)).to include("\e[38;5;226m")
       end
 
       it 'is red at high threshold' do
-        expect(output_at_percentage(high)).to include("\e[31m")
+        expect(output_at(high)).to include("\e[31m")
       end
     end
 

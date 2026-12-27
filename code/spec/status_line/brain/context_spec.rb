@@ -12,7 +12,7 @@ describe Dude::StatusLine::Brain::Context do
     let(:sut) {
       described_class.new(percentage)
     }
-    let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 ([▓░]+)/, 1] }
+    let(:bar) { sut.to_s.gsub(/\e\[[^m]*m/, '')[/🧠 ([▓░]+)/, 1] }
 
     context 'at 0%' do
       let(:percentage) { 0 }
@@ -63,7 +63,7 @@ describe Dude::StatusLine::Brain::Context do
     end
 
     describe 'color coding' do
-      def output_at_percentage(pct)
+      def output_at(pct)
         described_class.new(pct).to_s
       end
 
@@ -71,7 +71,7 @@ describe Dude::StatusLine::Brain::Context do
         'yellow at lower bound' => [33, "\e[38;5;226m🧠 ▓▓▓░░░░░░\e[0m"],
         'yellow at upper bound' => [66, "\e[38;5;226m🧠 ▓▓▓▓▓▓░░░\e[0m"]
       }.each do |name, (pct, want)|
-        it(name) { expect(output_at_percentage(pct)).to eq(want) }
+        it(name) { expect(output_at(pct)).to eq(want) }
       end
 
       include_examples 'color threshold', 25, 50, 80
@@ -80,7 +80,7 @@ describe Dude::StatusLine::Brain::Context do
 
   describe '#to_s with a base' do
     let(:sut) { described_class.new(percentage, base) }
-    let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 (.+)/, 1] }
+    let(:bar) { sut.to_s.gsub(/\e\[[^m]*m/, '')[/🧠 (.+)/, 1] }
     let(:percentage) { 50 }
     let(:base) { 10 }
 
