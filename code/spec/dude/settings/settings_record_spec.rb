@@ -35,7 +35,8 @@ describe Dude::Settings::SettingsRecord do
     [
       ['no hooks', {}],
       ['null hooks', { 'hooks' => nil }],
-      ['a null event', { 'hooks' => { 'PreCompact' => nil } }]
+      ['a null event', { 'hooks' => { 'PreCompact' => nil } }],
+      ['a group with no hooks', { 'hooks' => { 'PreCompact' => [{}] } }]
     ].each do |name, data|
       context "with #{name}" do
         let(:settings) { data }
