@@ -7,13 +7,14 @@ module Dude
         LOOKS = 100
         STEP = 0.1
 
-        def initialize(id)
+        def initialize(id, clock = Kernel)
           @id = id
+          @clock = clock
         end
 
         def call
           LOOKS.times.any? do |look|
-            sleep STEP if look.positive?
+            @clock.sleep STEP if look.positive?
             found?
           end
         end

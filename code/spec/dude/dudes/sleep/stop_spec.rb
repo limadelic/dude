@@ -7,101 +7,116 @@ describe Dude::Dudes::Sleep::Stop do
   let(:sut) { described_class.new('robin', session) }
   let(:session) { '1f23195b-1111-4222-8333-444455556666' }
   let(:job) { '1a2b3c4d' }
-  let(:cwd) { '/fixture/dom/robin' }
-  let(:live) do
-    [
-      {
-        'name' => 'robin', 'sessionId' => session, 'id' => job,
-        'cwd' => cwd, 'pid' => 4242
-      }
-    ]
-  end
-  let(:unset) do
+  let(:row) do
     {
-      'ANTHROPIC_MODEL' => nil,
-      'CLAUDE_CODE_SUBAGENT_MODEL' => nil
+      'name' => 'robin', 'sessionId' => session, 'id' => job,
+      'cwd' => '/fixture/dom/robin', 'pid' => 4242
     }
   end
-  let(:ok) { true }
+  let(:live) { [row] }
+  let(:unset) do
+    { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
+  end
   let(:status) { Object.new }
-  let(:out) { "stopped #{job}\n" }
+  let(:ok) { true }
   let(:err) { '' }
+  let(:out) { "stopped #{job}\n" }
+  let(:seen) { [] }
+  let(:order) { %i[yield stop] }
+  let(:failed) { Dude::Dudes::Claude::Failed }
+
+  def run = sut.call { seen << :yield }
 
   before do
-    stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
-      [JSON.generate(live), '', status]
-    end
-    stub(Dude::Launch::Child).capture3(
-      unset, 'claude', 'stop', job, chdir: '.'
-    ) do
-      [out, err, status]
+    mock(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
+      [JSON.generate(live), status]
     end
     stub(status).success? { ok }
   end
 
-  it 'stops the live session by its job id with no folder' do
-    mock(Dude::Launch::Child).capture3(
-      unset, 'claude', 'stop', job, chdir: '.'
-    ) do
-      [out, err, status]
-    end
-    sut.call
-  end
-
-  context 'when the session is not live' do
-    let(:live) { [] }
-
-    it 'does nothing' do
-      dont_allow(Dude::Launch::Child).capture3
-      sut.call
-    end
-  end
-
-  context 'when a block is given' do
-    it 'yields once, just before it stops the session' do
-      calls = []
-      stub(Dude::Launch::Child).capture3(
+  context 'when the session is live' do
+    before do
+      mock(Dude::Launch::Child).folder?('.') { true }
+      mock(Dude::Launch::Child).capture3(
         unset, 'claude', 'stop', job, chdir: '.'
       ) do
-        calls << :stop
+        seen << :stop
         [out, err, status]
       end
-      sut.call { calls << :yield }
-      expect(calls).to eq(%i[yield stop])
     end
+
+    it('stops the session by its job id in this folder') { sut.call }
+    it('returns what claude printed') { expect(sut.call).to eq out }
+    it('yields once') { expect { |b| sut.call(&b) }.to yield_control.once }
+    it('yields before it stops') { expect { run }.to change { seen }.to(order) }
+
+    context 'when only its id prefix is listed' do
+      let(:job) { session[0, 8] }
+      let(:live) do
+        [
+          {
+            'name' => 'robin', 'sessionId' => 'other', 'id' => job, 'pid' => 1
+          }
+        ]
+      end
+
+      it('stops it by the id prefix of the session') { sut.call }
+    end
+
+    context 'when two rows are listed' do
+      let(:other) do
+        { 'name' => 'fig', 'sessionId' => 'other', 'id' => 'f1', 'pid' => 1 }
+      end
+      let(:live) { [other, row] }
+
+      it('stops the row of its session') { sut.call }
+    end
+
+    context 'when claude fails' do
+      let(:ok) { false }
+      let(:err) { "starting\nno room ⑂🦦\n" }
+
+      it('raises the last line claude printed') do
+        expect { sut.call }.to raise_error(failed, 'no room ⑂🦦')
+      end
+    end
+  end
+
+  context 'when nothing runs' do
+    before { dont_allow(Dude::Launch::Child).capture3 }
 
     context 'when the session is not live' do
       let(:live) { [] }
 
-      it 'does not yield' do
-        dont_allow(Dude::Launch::Child).capture3
-        expect { |block| sut.call(&block) }.not_to yield_control
-      end
+      it('stops nothing') { sut.call }
+      it('returns nothing') { expect(sut.call).to be_nil }
+      it('does not yield') { expect { |b| sut.call(&b) }.not_to yield_control }
     end
-  end
 
-  context 'when the live session has no job' do
-    let(:live) do
-      [
+    context 'when the job of another name has its id' do
+      let(:live) { [fig] }
+      let(:fig) do
         {
-          'name' => 'robin', 'sessionId' => session, 'cwd' => cwd, 'pid' => 4242
+          'name' => 'fig', 'sessionId' => 'other', 'id' => session[0, 8],
+          'pid' => 1
         }
-      ]
+      end
+
+      it('stops nothing for another name') { sut.call }
     end
 
-    it 'raises that it has no job and runs nothing' do
-      dont_allow(Dude::Launch::Child).capture3
-      expect { sut.call }.to raise_error(Dude::Dudes::Claude::Failed, 'no job')
+    context 'when there is no session' do
+      let(:session) { nil }
+
+      it('stops nothing without a session') { sut.call }
     end
-  end
 
-  context 'when claude fails' do
-    let(:ok) { false }
-    let(:err) { "starting\nno room ⑂🦦\n" }
+    context 'when the live session has no job' do
+      let(:row) { { 'name' => 'robin', 'sessionId' => session, 'pid' => 4242 } }
 
-    it 'raises the last line that claude printed' do
-      expect { sut.call }
-        .to raise_error(Dude::Dudes::Claude::Failed, 'no room ⑂🦦')
+      it('raises no job before it stops') do
+        expect { sut.call }.to raise_error(failed, 'no job')
+      end
     end
   end
 end
