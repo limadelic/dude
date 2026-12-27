@@ -86,6 +86,27 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       end
     end
 
+    context 'with a lock of an earlier day' do
+      let(:old) { { month_spend_at_day_start: 20.0, days_left: 28 } }
+      let(:locked) { { date: '2026-06-03', **old } }
+
+      it('shows nothing') { expect(sut.daily_bar).to be_nil }
+    end
+
+    context 'with a lock that has no spend at the day start' do
+      before { locked.delete(:month_spend_at_day_start) }
+
+      it('shows nothing') { expect(sut.daily_bar).to be_nil }
+    end
+
+    [200.0, 210.0].each do |spent|
+      context "when #{spent} of the limit is spent at the day start" do
+        before { locked[:month_spend_at_day_start] = spent }
+
+        it('shows nothing') { expect(sut.daily_bar).to be_nil }
+      end
+    end
+
     context 'when no days are left' do
       before { locked[:days_left] = 0 }
 
@@ -147,6 +168,23 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
         it('shows dollars') { expect(sut.monthly_bar).to eq('🌛 $60.00') }
       end
+    end
+  end
+
+  describe 'the real clock and calendar' do
+    let(:sut) do
+      described_class.new(month, today, nil, nil, checkpoint, limit, rates)
+    end
+
+    before do
+      locked[:date] = Date.today.to_s
+      stub(rates).new { |resets_at:, **| resets_at }
+    end
+
+    it('takes the lock of today') { expect(sut.daily_bar).not_to be_nil }
+
+    it 'resets the month after now' do
+      expect(sut.monthly_bar.to_i).to be > Time.now.to_i
     end
   end
 
