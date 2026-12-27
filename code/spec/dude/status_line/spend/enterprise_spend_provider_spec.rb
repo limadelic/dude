@@ -24,9 +24,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     let(:fetched) { sut.send(:fetch_usage, 'test_token') }
 
     before do
-      stub(cache).fetch { |&block| block.call }
+      stub(cache).fetch.with_no_args { |&block| block.call }
       mock(client_class).new('test_token') { client }
-      stub(client).fetch { usage }
+      stub(client).fetch.with_no_args { usage }
     end
 
     it('builds the client with the token only') { expect(fetched).to eq usage }
