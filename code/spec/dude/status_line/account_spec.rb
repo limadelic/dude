@@ -59,6 +59,12 @@ describe Dude::StatusLine::Account do
       it('is nil when the encoding is bad') { expect(email).to be_nil }
     end
 
+    context 'with a file that cannot be read' do
+      before { broken_file(SystemCallError) }
+
+      it('is nil when the file cannot be read') { expect(email).to be_nil }
+    end
+
     context 'with no files given' do
       let(:sut) { described_class.new(session) }
 

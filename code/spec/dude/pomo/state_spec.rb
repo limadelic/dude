@@ -65,6 +65,14 @@ describe Dude::Pomo::State do
           expect(sut.read).to eq(['break', 1_700_000_300, 1])
         end
       end
+
+      context 'with a long break of round 4' do
+        before { stub(files).read(status) { "long break|1700000900|4\n" } }
+
+        it 'reads the long break with its end time and round' do
+          expect(sut.read).to eq(['long break', 1_700_000_900, 4])
+        end
+      end
     end
   end
 

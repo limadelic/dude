@@ -35,7 +35,7 @@ module Dude
 
       def read_json
         @files.new(File.expand_path('~/.claude.json')).read
-      rescue StandardError
+      rescue JSON::ParserError, SystemCallError, EncodingError
         nil
       end
     end
