@@ -35,9 +35,8 @@ describe Dude::Launch::Yolo, 'the private folder' do
     folder[:open] = false
   end
 
-  def closed_after
-    exit_status
-    folder[:open]
+  def status_and_closed
+    [exit_status, folder[:open]]
   end
 
   context 'when claude runs inside the private folder' do
@@ -73,11 +72,11 @@ describe Dude::Launch::Yolo, 'the private folder' do
   context 'when claude fails' do
     before do
       mock(Dude::Launch::ExitCode).of(anything) { 3 }
-      mock(sh).system(anything, *agents) { false }
+      mock(sh).system(anything, *agents) { folder[:open] ? false : true }
     end
 
     it('removes the private folder when claude fails') do
-      expect(closed_after).to be false
+      expect(status_and_closed).to eq [3, false]
     end
   end
 end
