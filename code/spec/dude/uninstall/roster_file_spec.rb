@@ -53,6 +53,12 @@ describe Dude::Uninstall::RosterFile do
     it('has no rows') { expect(sut.rows).to be_nil }
   end
 
+  context 'with a roster that is null' do
+    let(:text) { 'null' }
+
+    it('has no rows') { expect(sut.rows).to be_nil }
+  end
+
   context 'with dudes that is not a hash' do
     let(:roster) { { 'silos' => [1], 'doms' => {} } }
 
@@ -247,5 +253,24 @@ describe Dude::Uninstall::RosterFile do
     let(:tracked) { true }
 
     it('keeps the roster') { expect(sut.stop(['a'], [])).to eq [name] }
+  end
+
+  context 'with the default files' do
+    let(:sut) { described_class.new('/h', '/f') }
+
+    before { mock(File).exist?(path) { false } }
+
+    it('has no rows') { expect(sut.rows).to eq({}) }
+  end
+
+  context 'with the default tools' do
+    let(:sut) { described_class.new('/h', '/f', files:) }
+
+    before do
+      mock(FileUtils).mkdir_p('/f/dude')
+      mock(FileUtils).cp(path, copy)
+    end
+
+    it('copies the roster') { expect(sut.stop(['a'], [])).to be_nil }
   end
 end
