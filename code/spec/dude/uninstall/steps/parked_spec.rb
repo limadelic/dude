@@ -91,7 +91,7 @@ describe Dude::Uninstall::Steps::Parked do
     before do
       stub(Dude::Uninstall::GitCheck).new { git }
       stub(git).tracked?('/h/dude/off.json') { tracked }
-      stub(files).read('/h/dude/off.json', encoding: 'UTF-8') { text }
+      stub(files).read { text }
       stub(files).directory? { folders.include?(_1) }
       stub(files).symlink? { links.include?(_1) }
     end

@@ -48,6 +48,11 @@ describe Dude::Uninstall do
     it 'says why' do
       expect { sut.run }.to output(why).to_stderr.and output.to_stdout
     end
+
+    it 'moves no file after the failure' do
+      dont_allow(Dude::Uninstall::Mover).move
+      expect { sut.run }.to output.to_stdout.and output.to_stderr
+    end
   end
 
   describe '.run' do

@@ -67,6 +67,33 @@ describe Dude::Uninstall::StateFiles do
     expect(home_has?('status.json')).to be true
   end
 
+  context 'with git that tracks the state file' do
+    let(:sut) { described_class.new('/h', '/f', files: files, git: git) }
+    let(:files) { Object.new }
+    let(:git) { Object.new }
+
+    before do
+      stub(files).file? { _1 == '/h/status.json' }
+      stub(git).tracked?('/h/status.json') { true }
+    end
+
+    it('keeps the file and names why') { expect(sut.run).to eq ["status.json (#{reason})"] }
+  end
+
+  context 'with a status file that cannot be read' do
+    let(:sut) { described_class.new('/h', '/f', files: files, git: git) }
+    let(:files) { Object.new }
+    let(:git) { Object.new }
+
+    before do
+      stub(files).file? { _1 == '/h/status.json' }
+      stub(files).read('/h/status.json') { raise Errno::EACCES }
+      stub(git).tracked? { false }
+    end
+
+    it('keeps the file, names it and goes on') { expect(sut.run).to eq ['status.json (not written by dude)'] }
+  end
+
   it 'keeps a file that git cannot run to check and names why' do
     put('status.json')
     allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
