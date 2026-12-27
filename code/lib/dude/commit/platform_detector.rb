@@ -15,7 +15,7 @@ module Dude
 
         platforms = files.map { |file| platform_for(file) }
 
-        validate_same_platform(platforms)
+        check_same(platforms)
 
         platforms.first
       end
@@ -28,7 +28,7 @@ module Dude
           abort('failed: TCR only supports .rb, .ex, .exs, .cs, .ts, .js files')
       end
 
-      def self.validate_same_platform(platforms)
+      def self.check_same(platforms)
         return if platforms.uniq.size == 1
 
         abort 'failed: TCR files must be the same platform'
