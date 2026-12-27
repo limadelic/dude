@@ -69,6 +69,12 @@ describe Ship do
     it('copies the gem') { expect { sut.call }.to output(said).to_stdout }
   end
 
+  context 'when gh is asked for the run' do
+    before { mock(shell).run('green check', *green) { runs } }
+
+    it('asks gh for the run') { expect { sut.call }.to output(said).to_stdout }
+  end
+
   context 'when the gate is closed' do
     before do
       dont_allow(package).build
