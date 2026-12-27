@@ -28,8 +28,6 @@ module Dude
 
         def folder = @dom ? @dom['path'] : Homes.start(Dir.pwd)
 
-        def taken? = choice.taken?(name)
-
         def blocked = choice.twin(name).then { _1 if _1 && choice.taken?(_1) }
 
         def moved

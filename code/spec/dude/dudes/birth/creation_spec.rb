@@ -333,17 +333,6 @@ describe Dude::Dudes::Birth::Creation do
     end
   end
 
-  describe '#taken?' do
-    let(:taken) { Object.new }
-
-    before do
-      mock(kit).choice(dom, folder) { choice }.once
-      mock(choice).taken?('robin') { taken }
-    end
-
-    it('hands on the answer') { expect(sut.taken?).to be(taken) }
-  end
-
   describe 'the default kit' do
     let(:bare) { described_class.new(name, dom, registry, color) }
 
@@ -397,26 +386,4 @@ describe Dude::Dudes::Birth::Creation do
       it('is the twin') { expect(sut.moved).to eq(%w[Robin Robin1]) }
     end
   end
-end
-
-describe Dude::Dudes::Birth::Creation, 'when it is asked for the choice' do
-  include RR::DSL
-
-  around do |example|
-    example.run
-  rescue SystemExit
-    raise 'the call exited'
-  end
-
-  let(:sut) { described_class.new('robin', dom, Object.new, nil, kit) }
-  let(:dom) { { 'name' => 'fig', 'path' => '/fixture/dom/fig' } }
-  let(:kit) { Object.new }
-  let(:choice) { Object.new }
-
-  before do
-    mock(kit).choice(dom, '/fixture/dom/fig') { choice }.once
-    stub(choice).taken?('robin') { false }
-  end
-
-  it('asks once') { 2.times { sut.taken? } }
 end
