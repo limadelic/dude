@@ -1,10 +1,10 @@
 require 'fileutils'
 require_relative 'df_stub'
 require_relative 'du_stub'
+require_relative 'tag_lock'
 
 module TagFiles
-  include DfStub
-  include DuStub
+  include DfStub, DuStub, TagLock
 
   PLACES = {
     'settings' => '.claude/settings.json',
@@ -36,6 +36,7 @@ module TagFiles
     @pomo_status = File.join(@home, 'pomo.status') if @home
     tag_kinds(scenario).each { |kind, name| tag_file(kind, name) }
     tag_du if scenario.tags.map(&:name).include?('@du')
+    tag_lock(scenario) if @home
   end
 
   def tag_file(kind, name)

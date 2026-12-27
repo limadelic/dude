@@ -9,7 +9,7 @@ Feature: dude hdd shows where the disk goes
       free  116 GB
       """
 
-  @roster:alone
+  @roster:alone @lock:due
   Scenario: dude hdd with no measurement starts the first one
     * > dude hdd
       """
@@ -20,7 +20,7 @@ Feature: dude hdd shows where the disk goes
       $HOME/.claude/dude/disk.lock
       """
 
-  @roster:alone @du
+  @roster:alone @du @lock:due
   Scenario: dude hdd prints the sizes that the first measurement found
     * > dude hdd
       """
@@ -31,4 +31,12 @@ Feature: dude hdd shows where the disk goes
       dude  101 GB
       tmp   271 GB
       free  116 GB
+      """
+
+  @roster:stops @hook:bash_of_plain_claude @lock:due
+  Scenario: A tool call starts the measurement of the hour
+    * > dude minion
+    * > ls ~/.claude/dude/disk*
+      """
+      $HOME/.claude/dude/disk.lock
       """
