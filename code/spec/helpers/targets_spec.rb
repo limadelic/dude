@@ -43,7 +43,7 @@ describe Dude::Helpers::Target::Targets do
 
   def found(object = sut)
     object.call
-  rescue SystemExit, StandardError => e
+  rescue Dude::Refusal => e
     e.message
   end
 
