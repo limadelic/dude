@@ -19,21 +19,45 @@ describe Dude::Dudes::Birth::StartFolder do
   end
 
   describe '.of' do
-    it 'gives the path of the dom when the dude has a dom' do
-      expect(described_class.of('otter', 'plum', registry))
-        .to eq('/fixture/plum')
+    subject(:folder) { described_class.of(name, dom, registry) }
+
+    context 'when the dude has a dom' do
+      let(:name) { 'otter' }
+      let(:dom) { 'plum' }
+
+      it('gives the path of the dom') { expect(folder).to eq('/fixture/plum') }
     end
 
-    it 'gives the folder above the dude folder when the dude has no dom' do
-      expect(described_class.of('finch', nil, registry)).to eq('/fixture/loon')
+    context 'when the dude has no dom and a silos home' do
+      let(:name) { 'finch' }
+      let(:dom) { nil }
+
+      it('gives the folder above the dude folder') do
+        expect(folder).to eq('/fixture/loon')
+      end
     end
 
-    it 'gives the folder above the dudes folder when the dude has no dom' do
-      expect(described_class.of('wren', nil, registry)).to eq('/fixture/loon')
+    context 'when the dude has no dom and a dudes home' do
+      let(:name) { 'wren' }
+      let(:dom) { nil }
+
+      it('gives the folder above the dudes folder') do
+        expect(folder).to eq('/fixture/loon')
+      end
     end
 
-    it 'gives nil when the dude has no dom and no home' do
-      expect(described_class.of('moth', nil, registry)).to be_nil
+    context 'when the dude has no dom and no home' do
+      let(:name) { 'moth' }
+      let(:dom) { nil }
+
+      it('gives nil') { expect(folder).to be_nil }
+    end
+
+    context 'when the dom is not in the registry' do
+      let(:name) { 'finch' }
+      let(:dom) { 'oak' }
+
+      it('gives nil') { expect(folder).to be_nil }
     end
   end
 end

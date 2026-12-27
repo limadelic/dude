@@ -4,58 +4,103 @@ require_relative '../../../../lib/dude/dudes/sleep/seat'
 describe Dude::Dudes::Sleep::Seat do
   include RR::DSL
 
-  let(:sut) { described_class.new(path) }
+  let(:sut) { described_class.new(path, store: store) }
   let(:path) { '/fixture/silos.json' }
-  let(:temp) { "#{path}.tmp" }
+  let(:store) { Object.new }
+  let(:assignment) { Object.new }
+  let(:doms) { [] }
   let(:data) do
     {
       'silos' => { 'fig' => { 'id' => 'f1' }, 'oak' => { 'id' => 'o1' } },
       'doms' => {}
     }
   end
-  let(:files) { { path => JSON.pretty_generate(data) } }
+  let(:saved) { {} }
+  let(:silos) { saved.fetch('silos') }
+  let(:oak2) { silos['oak2'] }
 
   before do
-    stub(File).read do |file, _options = {}|
-      files.fetch(file) { raise Errno::ENOENT, file }
-    end
-    stub(File).write { |file, content| files[file] = content }
-    stub(File).rename { |from, to| files[to] = files.delete(from) }
-    stub(FileUtils).mkdir_p
+    stub(store).read { data }
+    stub(Dude::Dom::Assignment).new(doms) { assignment }
+    stub(assignment).dom_of({}) { nil }
   end
 
-  describe 'call' do
-    it 'adds a solo row with the id when there is none' do
-      sut.call('oak2', 'o2')
-      expect(JSON.parse(files[path])['silos']['oak2']).to eq(
-        'id' => 'o2', 'type' => 'solo'
-      )
+  describe '#call' do
+    context 'when the name has no row' do
+      before do
+        stub(store).save { |written| saved.merge!(written) }
+        sut.call('oak2', 'o2')
+      end
+
+      it('adds a solo row with the id') do
+        expect(oak2).to eq('id' => 'o2', 'type' => 'solo')
+      end
+
+      it('keeps the other rows as they were') do
+        expect(silos.keys).to eq(%w[fig oak oak2])
+      end
     end
 
-    it 'keeps the row that is there' do
-      sut.call('oak', 'other')
-      expect(JSON.parse(files[path])['silos']['oak']).to eq('id' => 'o1')
+    context 'when the name has a row' do
+      before do
+        stub(store).save { |written| saved.merge!(written) }
+        sut.call('oak', 'other')
+      end
+
+      it('keeps the row that is there') do
+        expect(silos['oak']).to eq('id' => 'o1')
+      end
     end
 
-    it 'keeps the other rows as they were' do
-      sut.call('oak2', 'o2')
-      expect(JSON.parse(files[path])['silos'].keys).to eq(
-        %w[fig oak oak2]
-      )
+    context 'when the name is a fork' do
+      before do
+        dont_allow(store).save
+        sut.call('oak ⑂ fig', 'o3')
+      end
+
+      it('writes no row for a fork') { expect(saved).to be_empty }
     end
 
-    it 'writes no row for a fork' do
-      sut.call('oak ⑂ fig', 'o3')
-      expect(JSON.parse(files[path])['silos'].keys).to eq(%w[fig oak])
+    context 'when the row is in a dom' do
+      let(:doms) { [{ 'name' => 'xvcd', 'path' => '/fixture/xvcd' }] }
+      let(:row) { { 'name' => 'oak2', 'cwd' => '/fixture/xvcd/x' } }
+
+      before do
+        stub(store).save { |written| saved.merge!(written) }
+        stub(assignment).dom_of(row) { 'xvcd' }
+        sut.call('oak2', 'o2', row, doms)
+      end
+
+      it('writes the dom of the live row') do
+        expect(oak2).to eq('id' => 'o2', 'type' => 'solo', 'dom' => 'xvcd')
+      end
     end
 
-    it 'writes the dom of the live row' do
-      doms = [{ 'name' => 'xvcd', 'path' => '/fixture/xvcd' }]
-      row = { 'name' => 'oak2', 'cwd' => '/fixture/xvcd/x' }
-      sut.call('oak2', 'o2', row, doms)
-      expect(JSON.parse(files[path])['silos']['oak2']).to eq(
-        'id' => 'o2', 'type' => 'solo', 'dom' => 'xvcd'
-      )
+    context 'when no row and no doms are given' do
+      let(:doms) { [{ 'name' => 'xvcd', 'path' => '/fixture/xvcd' }] }
+      let(:dom_store) { Object.new }
+
+      before do
+        stub(dom_store).load { doms }
+        mock(Dude::Dom::Store).new { dom_store }
+        stub(store).save { |written| saved.merge!(written) }
+        sut.call('oak2', 'o2')
+      end
+
+      it('takes the doms of the store') do
+        expect(oak2).to eq('id' => 'o2', 'type' => 'solo')
+      end
+    end
+
+    context 'when the cores are followed' do
+      let(:cores) { Object.new }
+      let(:sut) { described_class.new(path, store: store, cores: cores) }
+
+      before do
+        mock(cores).follow(data, 'silos', ['oak2'])
+      end
+
+      it('follows the name') { sut.call('oak2', 'o2') }
     end
   end
 end
