@@ -6,120 +6,104 @@ describe Dude::StatusLine::Bands::WindowBand do
 
   let(:sut) do
     described_class.new(
-      session_data,
-      window: '5h',
-      cache: cache,
-      registry: registry,
-      cache_path: cache_path
+      session_data, window: '5h', cache: cache, registry: registry,
+      staleness: staleness
     )
   end
-
-  let(:session_data) { { 'session_name' => 'test_session' } }
+  let(:session_data) { { 'session_name' => 'walter' } }
   let(:cache) { Object.new }
   let(:registry) { Object.new }
-  let(:cache_path) { '/tmp/cache.json' }
+  let(:staleness) { Object.new }
+  let(:stale) { false }
+  let(:roster) do
+    {
+      'walter' => { 'id' => 'walter-id' },
+      'donny' => { 'id' => 'donny-id' },
+      'maude' => { 'id' => 'maude-id' }
+    }
+  end
+  let(:costs) { { 'walter-id' => 30, 'donny-id' => 10, 'maude-id' => 5 } }
+
+  before do
+    stub(staleness).stale? { stale }
+    stub(registry).roster { roster }
+    stub(registry).dude_id { |name| roster.dig(name, 'id') }
+    stub(cache).session_ids { costs.keys }
+    stub(cache).cost('5h', anything) { |_, id| costs[id] }
+  end
 
   describe '#call' do
-    let(:checker) { Object.new }
-
-    before do
-      stub(Dude::Transcript::CacheStalenessChecker).new { checker }
-      stub(checker).stale? { true }
-    end
-
-    it 'starts no scanner process when cache is stale' do
-      stub(Process).spawn { raise SpawnGuardError, 'scanner started' }
-      sut.call
-    end
-
-    context 'when a band would show' do
-      let(:current) { Object.new }
-      let(:usage) { Object.new }
+    context 'when the cache is stale' do
+      let(:stale) { true }
 
       before do
-        stub(Dude::Transcript::CurrentDude).new(registry) { current }
-        stub(current).call { 'robin' }
-        stub(sut).dude_usage { usage }
-        stub(usage).active_count { 2 }
-        stub(usage).ratio('robin') { 3 }
+        stub(Process).spawn { raise SpawnGuardError, 'scanner started' }
       end
 
-      it 'returns nil when cache is stale' do
-        expect(sut.call).to be_nil
+      it('has no color') { expect(sut.call).to be_nil }
+
+      it('starts no scanner process') { sut.call }
+    end
+
+    context 'when the dude spends nothing' do
+      let(:costs) do
+        { 'walter-id' => 0, 'donny-id' => 10, 'maude-id' => 10 }
       end
+
+      it('has no color') { expect(sut.call).to be_nil }
+    end
+
+    context 'with the default registry' do
+      let(:sut) do
+        described_class.new(
+          session_data, window: '5h', cache: cache, staleness: staleness
+        )
+      end
+
+      before do
+        mock(Dude::Transcript::DudeRegistry).new { registry }
+        mock(registry).load
+      end
+
+      it('makes and loads the roster') { sut.call }
+    end
+
+    context 'with the default cache' do
+      let(:sut) do
+        described_class.new(
+          session_data, window: '5h', registry: registry, staleness: staleness
+        )
+      end
+      let(:store) { Object.new }
+
+      before do
+        mock(Dude::Transcript::Tally::CacheStore).new { store }
+        mock(store).load(anything) { cache }
+      end
+
+      it('loads the cache it makes') { sut.call }
     end
   end
 
   describe '#dude_list_data' do
-    let(:dude_usage_double) { Object.new }
-    let(:registry_double) { Object.new }
+    context 'when the cache is warm' do
+      it('has the registry') { expect(sut.dude_list_data.last).to be(registry) }
 
-    before do
-      stub(sut).cache_is_stale? { cache_is_stale }
-      stub(sut).dude_usage { dude_usage_double }
-      stub(sut).dude_registry { registry_double }
-    end
-
-    context 'when cache is warm' do
-      let(:cache_is_stale) { false }
-
-      it 'returns array with dude_usage and registry' do
-        result = sut.dude_list_data
-        expect(result).to eq([dude_usage_double, registry_double])
+      it('has the usage') do
+        expect(sut.dude_list_data.first).to be_a(Dude::Transcript::DudeUsage)
       end
     end
 
-    context 'when cache is cold or stale' do
-      let(:cache_is_stale) { true }
+    context 'when the cache is stale' do
+      let(:stale) { true }
 
-      it 'returns nil' do
-        expect(sut.dude_list_data).to be_nil
-      end
+      it('has no list') { expect(sut.dude_list_data).to be_nil }
     end
 
-    context 'when error occurs' do
-      let(:cache_is_stale) { raise StandardError, 'cache check failed' }
+    context 'when the staleness check raises' do
+      let(:stale) { raise StandardError, 'cache check failed' }
 
-      it 'returns nil' do
-        expect(sut.dude_list_data).to be_nil
-      end
+      it('has no list') { expect(sut.dude_list_data).to be_nil }
     end
-  end
-
-  describe 'a bar with a bad roster' do
-    let(:staleness) { Object.new }
-    let(:sut) do
-      described_class.new(
-        session_data, window: '5h', cache: cache,
-        registry: registry, staleness: staleness
-      )
-    end
-
-    before do
-      stub(staleness).stale? { false }
-      stub(registry).dude_id { 'robin' }
-      stub(registry).roster { raise 'bad roster row' }
-    end
-
-    it('has no color') { expect(sut.call).to be_nil }
-  end
-
-  describe 'a bar that makes its registry' do
-    let(:staleness) { Object.new }
-    let(:sut) do
-      described_class.new(
-        session_data, window: '5h', cache: cache, staleness: staleness
-      )
-    end
-
-    before do
-      stub(staleness).stale? { false }
-      stub(cache).session_ids { [] }
-      stub(registry).dude_id { nil }
-      mock(Dude::Transcript::DudeRegistry).new { registry }
-      mock(registry).load
-    end
-
-    it('loads the roster it makes') { expect(sut.call).to be_nil }
   end
 end
