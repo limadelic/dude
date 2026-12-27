@@ -73,6 +73,22 @@ describe Dude::Hooks do
         expect { run('on') }.to output("hooks are on already\n").to_stdout
       end
     end
+
+    context 'with a manual group of ours in the hooks' do
+      let(:recap) { { 'type' => 'command', 'command' => 'dude recap' } }
+      let(:manual) { { 'matcher' => 'manual', 'hooks' => [recap] } }
+      let(:data) { { 'hooks' => { 'PreCompact' => [manual] } } }
+      let(:placed) { data }
+
+      before do
+        dont_allow(file).write
+        dont_allow(record).add_hooks
+      end
+
+      it 'changes no byte and says on already' do
+        expect { run('on') }.to output("hooks are on already\n").to_stdout
+      end
+    end
   end
 
   describe 'off' do
@@ -106,6 +122,16 @@ describe Dude::Hooks do
         before { dont_allow(file).write }
 
         it 'makes no file and says off already' do
+          expect { run('off') }.to output("hooks are off already\n").to_stdout
+        end
+      end
+
+      context 'with an empty hooks map' do
+        let(:data) { { 'hooks' => {} } }
+
+        before { dont_allow(file).write }
+
+        it 'changes no byte and says off already' do
           expect { run('off') }.to output("hooks are off already\n").to_stdout
         end
       end
