@@ -28,11 +28,11 @@ module Dude
       end
 
       PIECES = {
-        'context' => :context_section,
-        'pomo' => :pomo_section,
-        'usage' => :usage_section,
-        'models' => :models_section,
-        'account' => :account_section
+        'context' => :context,
+        'pomo' => :pomo,
+        'usage' => :usage,
+        'models' => :models,
+        'account' => :account
       }.freeze
 
       def build(names = PIECES.keys)
@@ -41,35 +41,35 @@ module Dude
 
       private
 
-      def usage_section
+      def usage
         if @account.subscription?
-          [five_hour_section, dude_list_section, seven_day_section]
+          [five_hours, dude_list, seven_days]
         else
-          [enterprise_daily_section, enterprise_monthly_section]
+          [daily_bar, monthly_bar]
         end
       end
 
-      def context_section
+      def context
         Dude::StatusLine::Brain::Context.new(@context_pct, @base_pct).to_s
       end
 
-      def pomo_section
+      def pomo
         Dude::Pomo::Pomo.new.to_s
       end
 
-      def models_section
-        Dude::StatusLine::Models.new(@session, activity_data, @counts).to_s
+      def models
+        Dude::StatusLine::Models.new(@session, activity, @counts).to_s
       end
 
-      def account_section
+      def account
         Dude::StatusLine::AccountBand.new(@account).call
       end
 
-      def activity_data
+      def activity
         @activity_data ||= @activity || {}
       end
 
-      def five_hour_section
+      def five_hours
         Dude::StatusLine::RateLimit.new(
           used_pct: @session.dig(
             'rate_limits', 'five_hour',
@@ -78,20 +78,20 @@ module Dude
           resets_at: @session.dig('rate_limits', 'five_hour', 'resets_at') || 0,
           window_len: 5 * 3600,
           emoji: '🌞',
-          band: band_if_present('five_hour') { five_hour_band.call }
+          band: band_for('five_hour') { sun_band.call }
         ).to_s
       end
 
-      def dude_list_section
+      def dude_list
         return unless @session['rate_limits']&.dig('five_hour') &&
-          (data = five_hour_band&.dude_list_data)
+          (data = sun_band&.dude_list_data)
 
         @list.new(*data).call.then { |r| r.empty? ? nil : r }
       rescue StandardError
         nil
       end
 
-      def seven_day_section
+      def seven_days
         Dude::StatusLine::RateLimit.new(
           used_pct: @session.dig(
             'rate_limits', 'seven_day',
@@ -100,33 +100,33 @@ module Dude
           resets_at: @session.dig('rate_limits', 'seven_day', 'resets_at') || 0,
           window_len: 7 * 24 * 3600,
           emoji: '🌛',
-          band: band_if_present('seven_day') { seven_day_band }
+          band: band_for('seven_day') { week_band }
         ).to_s
       end
 
-      def enterprise_daily_section
-        enterprise_spend&.daily_bar
+      def daily_bar
+        spending&.daily_bar
       end
 
-      def enterprise_monthly_section
-        enterprise_spend&.monthly_bar
+      def monthly_bar
+        spending&.monthly_bar
       end
 
-      def enterprise_spend
+      def spending
         return @enterprise_spend if defined?(@enterprise_spend)
 
         @enterprise_spend = @spend.new(@session).get
       end
 
-      def five_hour_band
+      def sun_band
         @five_hour_band ||= @sun.new(@session)
       end
 
-      def seven_day_band
+      def week_band
         @seven_day_band ||= @week.new(@session).call
       end
 
-      def band_if_present(window)
+      def band_for(window)
         yield if @session.dig('rate_limits', window)
       end
     end
