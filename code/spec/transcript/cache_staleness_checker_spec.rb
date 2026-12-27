@@ -4,134 +4,102 @@ require_relative '../../lib/dude/transcript/tally/cache'
 
 describe Dude::Transcript::CacheStalenessChecker do
   include RR::DSL
-  let(:sut) { described_class.new(cache_path) }
+  let(:sut) { described_class.new(cache_path, files:) }
 
   let(:cache_path) { '/home/user/.claude/dude/usage_cache.json' }
-  let(:price_table) { double(cost: 1.5) }
-  let(:cache_data) { { 'files' => {}, 'windows' => {} } }
+  let(:file_path) { '/path/to/file.jsonl' }
+  let(:files) { Object.new }
+  let(:stat) { Object.new }
+  let(:tracked) { {} }
+  let(:cache) { JSON.generate(files: tracked, windows: {}) }
 
   before do
-    stub(JSON).load_file(cache_path) { cache_data }
+    stub(files).read(cache_path) { cache }
   end
 
   describe '#stale?' do
-    context 'when cache file does not exist' do
-      let(:cache_data) { raise Errno::ENOENT }
+    context 'with a missing cache file' do
+      let(:cache) { raise Errno::ENOENT }
 
-      it 'returns true' do
-        expect(sut.stale?).to be true
-      end
+      it('is stale when the cache file is missing') { expect(sut).to be_stale }
     end
 
-    context 'when cache file exists but no files have been scanned' do
-      it 'returns false' do
-        expect(sut.stale?).to be false
-      end
+    context 'with a corrupt cache file' do
+      let(:cache) { 'bad json' }
+
+      it('is stale when the cache JSON is corrupt') { expect(sut).to be_stale }
     end
 
-    context 'when a tracked file has changed mtime' do
-      let(:file_path) { '/path/to/file.jsonl' }
-      let(:old_mtime) { Time.at(1000).to_i }
-      let(:new_mtime) { Time.at(2000).to_i }
-      let(:cache_data) do
-        { 'files' => { file_path => [old_mtime, 5000] }, 'windows' => {} }
-      end
+    context 'with no files tracked' do
+      it('is fresh when no files are tracked') { expect(sut).not_to be_stale }
+    end
+
+    context 'with a tracked file whose mtime changed' do
+      let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(File).stat(file_path) { double(mtime: new_mtime, size: 6000) }
+        stub(files).stat(file_path) { stat }
+        stub(stat).mtime { Time.at(2000) }
+        stub(stat).size { 5000 }
       end
 
-      it 'returns true' do
-        expect(sut.stale?).to be true
-      end
+      it('is stale when a file has a new mtime') { expect(sut).to be_stale }
     end
 
-    context 'when a tracked file has grown beyond cached offset' do
-      let(:file_path) { '/path/to/file.jsonl' }
-      let(:mtime) { Time.at(1000).to_i }
-      let(:cached_offset) { 5000 }
-      let(:new_size) { 6000 }
-      let(:cache_data) do
-        { 'files' => { file_path => [mtime, cached_offset] }, 'windows' => {} }
-      end
+    context 'with a tracked file that grew past its offset' do
+      let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(File).stat(file_path) { double(mtime: mtime, size: new_size) }
+        stub(files).stat(file_path) { stat }
+        stub(stat).mtime { Time.at(1000) }
+        stub(stat).size { 6000 }
       end
 
-      it 'returns true' do
-        expect(sut.stale?).to be true
-      end
+      it('is stale when a file has grown') { expect(sut).to be_stale }
     end
 
-    context 'when all tracked files have unchanged mtime and size' do
-      let(:file_path) { '/path/to/file.jsonl' }
-      let(:mtime) { Time.at(1000).to_i }
-      let(:offset) { 5000 }
-      let(:cache_data) do
-        { 'files' => { file_path => [mtime, offset] }, 'windows' => {} }
-      end
+    context 'with tracked files unchanged' do
+      let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(File).stat(file_path) { double(mtime: mtime, size: offset) }
+        stub(files).stat(file_path) { stat }
+        stub(stat).mtime { Time.at(1000) }
+        stub(stat).size { 5000 }
       end
 
-      it 'returns false' do
-        expect(sut.stale?).to be false
-      end
+      it('is fresh when files are unchanged') { expect(sut).not_to be_stale }
     end
 
-    context 'when a stored float mtime matches the file mtime' do
-      let(:file_path) { '/path/to/file.jsonl' }
-      let(:stat) { Object.new }
-      let(:cache_data) do
-        { 'files' => { file_path => [100.0, 5000] }, 'windows' => {} }
-      end
+    context 'with a stored float mtime that matches the file' do
+      let(:tracked) { { file_path => [100.0, 5000] } }
 
       before do
+        stub(files).stat(file_path) { stat }
         stub(stat).mtime { Time.at(100) }
         stub(stat).size { 5000 }
-        stub(File).stat(file_path) { stat }
       end
 
-      it('returns false') { expect(sut.stale?).to be false }
+      it('is fresh when a float mtime matches') { expect(sut).not_to be_stale }
     end
 
-    context 'when tracked file no longer exists' do
-      let(:file_path) { '/path/to/file.jsonl' }
-      let(:mtime) { Time.at(1000).to_i }
-      let(:cache_data) do
-        { 'files' => { file_path => [mtime, 5000] }, 'windows' => {} }
-      end
+    context 'with a tracked file that is gone' do
+      let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(File).stat(file_path) { raise Errno::ENOENT }
+        stub(files).stat(file_path) { raise Errno::ENOENT }
       end
 
-      it 'returns false (file is gone, cache is still valid for that file)' do
-        expect(sut.stale?).to be false
-      end
+      it('is fresh when a tracked file is gone') { expect(sut).not_to be_stale }
     end
 
-    context 'when tracked file cannot be read' do
-      let(:file_path) { '/path/to/file.jsonl' }
-      let(:cache_data) do
-        { 'files' => { file_path => [1000, 5000] }, 'windows' => {} }
-      end
+    context 'with a tracked file that cannot be read' do
+      let(:tracked) { { file_path => [1000, 5000] } }
 
       before do
-        stub(File).stat(file_path) { raise Errno::EACCES }
+        stub(files).stat(file_path) { raise Errno::EACCES }
       end
 
-      it('returns true') { expect(sut.stale?).to be true }
-    end
-
-    context 'when cache JSON is invalid' do
-      let(:cache_data) { raise JSON::ParserError, 'bad json' }
-
-      it 'returns true (treat corrupt cache as stale)' do
-        expect(sut.stale?).to be true
-      end
+      it('is stale when a file cannot be read') { expect(sut).to be_stale }
     end
   end
 end

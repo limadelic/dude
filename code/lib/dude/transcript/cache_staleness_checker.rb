@@ -3,8 +3,9 @@ require 'json'
 module Dude
   module Transcript
     class CacheStalenessChecker
-      def initialize(cache_path)
+      def initialize(cache_path, files: File)
         @cache_path = cache_path
+        @files = files
       end
 
       def stale?
@@ -18,14 +19,14 @@ module Dude
       private
 
       def changed?
-        cache_data = JSON.load_file(@cache_path)
+        cache_data = JSON.parse(@files.read(@cache_path))
         cache_data['files'].any? do |file_path, (mtime, offset)|
           file_changed?(file_path, mtime, offset)
         end
       end
 
       def file_changed?(file_path, cached_mtime, cached_offset)
-        stat = File.stat(file_path)
+        stat = @files.stat(file_path)
         stat.mtime.to_i != cached_mtime || stat.size > cached_offset
       rescue Errno::ENOENT
         false
