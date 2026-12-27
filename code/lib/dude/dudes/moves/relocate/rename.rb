@@ -50,7 +50,7 @@ module Dude
           end
 
           def old_names
-            [old_name, last_part(old_name)].uniq
+            [old_name, last_part(old_name)]
           end
 
           def new_for(name)
@@ -98,9 +98,8 @@ module Dude
 
           def rename_rows(text)
             lines = text.lines
-            Local::Section.new(lines, Local::Index::HEADING).body.each do |index|
-              lines[index] = rename_row(lines[index])
-            end
+            section = Local::Section.new(lines, Local::Index::HEADING)
+            section.body.each { |i| lines[i] = rename_row(lines[i]) }
             lines.join
           end
 
@@ -118,8 +117,7 @@ module Dude
           end
 
           def short_names
-            forks = @names.select { |old, _| old.include?(Parentage::MARK) }
-            forks.to_h { |old, new| [last_fork(old), last_fork(new)] }
+            @names.to_h { |old, new| [last_fork(old), last_fork(new)] }
           end
 
           def last_fork(name)
