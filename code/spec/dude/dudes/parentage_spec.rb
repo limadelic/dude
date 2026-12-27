@@ -22,6 +22,7 @@ describe Dude::Dudes::Parentage do
 
     it('takes the parent dom') { expect(sut.dom('oak ⑂ fig')).to eq('plum') }
     it('keeps its own dom') { expect(sut.dom('oak ⑂ elm')).to eq('elm') }
+    it('gives no dom for an unknown name') { expect(sut.dom('zed')).to be_nil }
   end
 
   let(:roster) do
