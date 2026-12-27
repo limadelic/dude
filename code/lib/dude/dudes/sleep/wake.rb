@@ -54,14 +54,14 @@ module Dude
           raise Claude::Failed, 'no folder' unless @folder
 
           folder = File.expand_path(@folder)
-          check_transcript
+          verify
           Run::Id.launch(
             '--bg', '--name', @name, '--resume', @session,
             *ResumeFlags.flags(@name, registry, @session), chdir: folder
           )
         end
 
-        def check_transcript
+        def verify
           return if Birth::TranscriptFile.new(@session).exist?
 
           raise Claude::Failed, "no transcript #{@session}"
