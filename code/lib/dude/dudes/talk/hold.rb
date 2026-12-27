@@ -1,6 +1,5 @@
 require 'json'
 require_relative '../sleep/run/row'
-require_relative 'jobs'
 
 module Dude
   module Dudes
@@ -10,7 +9,7 @@ module Dude
         SKIP = '--dangerously-skip-permissions'
         MODE = '--permission-mode'
 
-        def initialize(name, out, rows, jobs = Jobs.new)
+        def initialize(name, out, rows, jobs)
           @name = name
           @out = out
           @rows = rows
@@ -18,23 +17,30 @@ module Dude
         end
 
         def self.bypass?(out)
-          new(nil, out, []).sender_mode == BYPASS
+          sender_mode(out) == BYPASS
+        end
+
+        def self.sender_mode(out)
+          parsed(first_line(out))&.dig('permissionMode')
         end
 
         def self.first_line(text)
           text.lines.find { |line| !line.strip.empty? }.to_s
         end
 
+        def self.parsed(text)
+          data = JSON.parse(text)
+          data if data.is_a?(Hash)
+        rescue JSON::ParserError
+          nil
+        end
+
         def held?
-          sender = sender_mode
+          sender = self.class.sender_mode(@out)
           job = state
           return false unless sender && job
 
           sender != BYPASS && bypass?(job)
-        end
-
-        def sender_mode
-          parsed(self.class.first_line(@out))&.dig('permissionMode')
         end
 
         private
@@ -42,15 +48,8 @@ module Dude
         def state
           jobs = Sleep::Run::Row.of(@rows, @name)
           id = jobs.first.dig('id') if jobs.size == 1
-          text = @jobs.read(id)
-          text && parsed(text)
-        end
-
-        def parsed(text)
-          data = JSON.parse(text)
-          data if data.is_a?(Hash)
-        rescue JSON::ParserError
-          nil
+          text = id && @jobs.read(id)
+          text && self.class.parsed(text)
         end
 
         def bypass?(job)

@@ -6,7 +6,7 @@ describe Dude::Dudes::Talk::Hold do
 
   let(:jobs) { Object.new }
   let(:id) { 'live' }
-  let(:state) { job(['--dangerously-skip-permissions']) }
+  let(:state) { job_json(['--dangerously-skip-permissions']) }
   let(:rows) { [row('live')] }
   let(:mode) { 'default' }
   let(:init) do
@@ -15,12 +15,12 @@ describe Dude::Dudes::Talk::Hold do
   let(:out) { init }
   let(:sut) { described_class.new('donny', out, rows, jobs) }
 
-  def job(flags)
+  def job_json(flags)
     JSON.generate(name: 'donny', respawnFlags: flags)
   end
 
   def row(id, name = 'donny')
-    { 'id' => id, 'name' => name, 'state' => 'idle' }
+    { 'id' => id, 'name' => name, 'pid' => 4242, 'state' => 'idle' }
   end
 
   context 'with the jobs given' do
@@ -29,25 +29,25 @@ describe Dude::Dudes::Talk::Hold do
     it('holds when the dude has no prompts') { expect(sut.held?).to be true }
 
     context 'when the dude runs with prompts' do
-      let(:state) { job(['--name', 'donny']) }
+      let(:state) { job_json(['--name', 'donny']) }
 
       it('sends when both run with prompts') { expect(sut.held?).to be false }
     end
 
     context 'when the mode is given as two entries' do
-      let(:state) { job(%w[--permission-mode bypassPermissions]) }
+      let(:state) { job_json(%w[--permission-mode bypassPermissions]) }
 
       it('holds') { expect(sut.held?).to be true }
     end
 
     context 'when the mode is given with an equals sign' do
-      let(:state) { job(['--permission-mode=bypassPermissions']) }
+      let(:state) { job_json(['--permission-mode=bypassPermissions']) }
 
       it('holds') { expect(sut.held?).to be true }
     end
 
     context 'when the mode is another one' do
-      let(:state) { job(%w[--permission-mode plan]) }
+      let(:state) { job_json(%w[--permission-mode plan]) }
 
       it('sends') { expect(sut.held?).to be false }
     end
@@ -94,7 +94,7 @@ describe Dude::Dudes::Talk::Hold do
       it('sends when both have no prompts') { expect(sut.held?).to be false }
 
       context 'when the dude runs with prompts' do
-        let(:state) { job(['--name', 'donny']) }
+        let(:state) { job_json(['--name', 'donny']) }
 
         it('sends') { expect(sut.held?).to be false }
       end
@@ -111,11 +111,13 @@ describe Dude::Dudes::Talk::Hold do
 
       it('holds') { expect(sut.held?).to be true }
     end
+  end
+
+  context 'without one live row' do
+    before { dont_allow(jobs).read }
 
     context 'when there is no live row' do
       let(:rows) { [] }
-      let(:id) { nil }
-      let(:state) { nil }
 
       it('sends') { expect(sut.held?).to be false }
     end
@@ -126,8 +128,6 @@ describe Dude::Dudes::Talk::Hold do
     }.each do |order, ids|
       context "when two rows have the name, #{order}" do
         let(:rows) { ids.map { |row_id| row(row_id) } }
-        let(:id) { nil }
-        let(:state) { nil }
 
         it('sends') { expect(sut.held?).to be false }
       end
@@ -157,16 +157,5 @@ describe Dude::Dudes::Talk::Hold do
 
       it('is the first one') { expect(line).to eq "one\n" }
     end
-  end
-
-  context 'with the default jobs' do
-    let(:sut) { described_class.new('donny', out, rows) }
-
-    before do
-      mock(Dude::Dudes::Talk::Jobs).new { jobs }
-      mock(jobs).read(id) { state }
-    end
-
-    it('reads the state of the live job') { expect(sut.held?).to be true }
   end
 end
