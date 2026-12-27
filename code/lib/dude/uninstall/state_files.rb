@@ -50,7 +50,7 @@ module Dude
 
       def dude_json?(from, keys)
         data = JSON.parse(@files.read(from))
-        data.is_a?(Hash) && !data.empty? && (data.keys - keys).empty?
+        !data.empty? && (data.keys - keys).empty?
       rescue StandardError
         false
       end

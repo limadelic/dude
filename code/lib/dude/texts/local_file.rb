@@ -33,7 +33,7 @@ module Dude
 
       def hook?(text)
         data = JSON.parse(text)
-        data.is_a?(Hash) && (data.key?('hook_event_name') || data.key?('cwd'))
+        data.key?('hook_event_name') || data.key?('cwd')
       rescue StandardError
         false
       end
