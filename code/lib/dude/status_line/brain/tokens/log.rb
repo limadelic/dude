@@ -15,14 +15,15 @@ module Dude
             input_tokens cache_read_input_tokens cache_creation_input_tokens
           ].freeze
 
-          def initialize(path)
+          def initialize(path, files: File)
             @path = path
+            @files = files
           end
 
           def advance(state)
-            return state unless @path && File.file?(@path)
+            return state unless @path && @files.file?(@path)
 
-            size = File.size(@path)
+            size = @files.size(@path)
             return fresh(size) unless valid?(state, size)
 
             consume(state, size)
@@ -93,7 +94,7 @@ module Dude
           end
 
           def read(from, length)
-            File.open(@path, 'rb') do |f|
+            @files.open(@path, 'rb') do |f|
               f.seek(from)
               f.read(length)
             end
