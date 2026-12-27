@@ -21,9 +21,9 @@ describe Dude::Dudes::Talk::Message do
   end
   let(:plain_state) { JSON.generate(respawnFlags: []) }
   let(:hard) { "-x \"q\" 'q' $HOME `id`\nnew 🎳" }
-  let(:hard_pair) { described_class.new(name, hard).arguments.last(2) }
-  let(:args) { sut.arguments }
-  let(:pair) { args.last(2) }
+  let(:special) { described_class.new(name, hard).arguments.last(2) }
+  let(:given) { sut.arguments }
+  let(:dashed) { given.last(2) }
   let(:not_arrived) { 'the words did not arrive' }
   let(:run_args) do
     [
@@ -147,11 +147,11 @@ describe Dude::Dudes::Talk::Message do
       it('sends the text') { expect(sut.call).to eq(:sent) }
     end
 
-    it('keeps the text whole') { expect(pair).to eq(['--', text]) }
+    it('keeps the text whole') { expect(dashed).to eq(['--', text]) }
 
-    it('keeps a hard text whole') { expect(hard_pair).to eq(['--', hard]) }
+    it('keeps a hard text whole') { expect(special).to eq(['--', hard]) }
 
-    it('gives exactly the run arguments') { expect(args).to eq(run_args) }
+    it('gives exactly the run arguments') { expect(given).to eq(run_args) }
 
     context 'when haiku changed the text' do
       let(:outcome) { reply_lines(msg: 'other') }
