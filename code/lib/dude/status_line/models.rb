@@ -20,8 +20,6 @@ module Dude
         return fallback if enterprise?
 
         personal
-      rescue TypeError, ZeroDivisionError
-        fallback
       end
 
       def enterprise?
