@@ -11,7 +11,7 @@ module Dude
         parsed = parse_line(line)
         return nil unless parsed && has_usage?(parsed)
 
-        timestamp = parse_timestamp(parsed['timestamp'])
+        timestamp = time_of(parsed['timestamp'])
         return nil unless timestamp
 
         build_result(parsed, timestamp)
@@ -33,7 +33,7 @@ module Dude
         }
       end
 
-      def parse_timestamp(timestamp_str)
+      def time_of(timestamp_str)
         Time.iso8601(timestamp_str)
       rescue ArgumentError, TypeError
         nil
