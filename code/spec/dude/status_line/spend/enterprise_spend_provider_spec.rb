@@ -15,6 +15,23 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     it('is the month spend minus the day start') { expect(spent).to eq 10.0 }
   end
 
+  describe '#fetch_usage' do
+    let(:cache) { Object.new }
+    let(:client) { Object.new }
+    let(:client_class) { Dude::StatusLine::Spend::AnthropicSpendClient }
+    let(:usage) { { spend: 40.0, limit: 200.0 } }
+    let(:sut) { described_class.new(cache:, checkpoint:) }
+    let(:fetched) { sut.send(:fetch_usage, 'test_token') }
+
+    before do
+      stub(cache).fetch { |&block| block.call }
+      mock(client_class).new('test_token') { client }
+      stub(client).fetch { usage }
+    end
+
+    it('builds the client with the token only') { expect(fetched).to eq usage }
+  end
+
   describe '#get' do
     let(:cache) { Object.new }
     let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
