@@ -288,6 +288,7 @@ describe Dude::Loops::NagList do
 
     context 'when a nag number is not listed' do
       let(:run) { sut.clear(picked, [9]) }
+      let(:refused) { expect(run).to be false }
 
       before do
         stub(remover).call([9]) do
@@ -295,9 +296,7 @@ describe Dude::Loops::NagList do
         end
       end
 
-      it('prints the error') { expect { run }.to prints_error }
-
-      it('returns false') { expect { expect(run).to be false }.to prints_error }
+      it('says the error and is false') { expect { refused }.to prints_error }
     end
   end
 end
