@@ -5,15 +5,15 @@ describe Dude::Dudes::Lists::Exact do
   let(:sut) { described_class.new(roster, names) }
   let(:roster) do
     {
-      'rec.kent' => { 'dom' => 'rec', 'type' => 'idol' },
+      'rec.kent' => { 'id' => 'a1', 'dom' => 'rec', 'type' => 'idol' },
       'rec.kent ⑂ sprig' => {
-        'dom' => 'rec', 'parent' => 'rec.kent', 'fork' => 'sprig'
+        'id' => 'a2', 'dom' => 'rec', 'parent' => 'rec.kent', 'fork' => 'sprig'
       },
-      'oak' => { 'dom' => 'oak', 'type' => 'core' },
+      'oak' => { 'id' => 'b1', 'dom' => 'oak', 'type' => 'core' },
       'oak ⑂ sprout' => {
-        'dom' => 'oak', 'parent' => 'oak', 'fork' => 'sprout'
+        'id' => 'b2', 'dom' => 'oak', 'parent' => 'oak', 'fork' => 'sprout'
       },
-      'fern' => { 'dom' => 'moss', 'type' => 'solo' }
+      'fern' => { 'id' => 'c1', 'dom' => 'moss', 'type' => 'solo' }
     }
   end
   let(:names) { roster.keys + ['oak ⑂ bloom'] }
@@ -155,7 +155,7 @@ describe Dude::Dudes::Lists::Exact do
   end
 
   describe 'a dude' do
-    let(:type) { '@' }
+    let(:type) { Dude::Grammar::Sentence::NAMED }
 
     context 'an unknown name' do
       let(:text) { 'failed: no dude named gecko' }
