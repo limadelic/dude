@@ -35,7 +35,7 @@ module Dude
         private
 
         def resume(row)
-          check_transcript(row['id'])
+          verify(row['id'])
           Run::Id.launch(
             '--bg', *name(row), '--resume', row['id'],
             *flags(row),
@@ -59,7 +59,7 @@ module Dude
           end
         end
 
-        def check_transcript(id)
+        def verify(id)
           return if @transcripts.new(id).exist?
 
           raise Claude::Failed, "no transcript #{id}"
