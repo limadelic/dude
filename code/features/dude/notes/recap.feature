@@ -4,12 +4,16 @@ Feature: Local after a compaction
   @hook:compact
   Scenario: After a compaction
     * > dude local
-      | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. Tidy the whole local: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line. |
+      """
+      Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. Tidy the whole local: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line.
+      """
 
   @hook:recap
   Scenario: A recap after a compaction
     * > dude recap
-      | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. Tidy the whole local: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line. |
+      """
+      Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. Tidy the whole local: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line.
+      """
 
   @hook:precompact
   Scenario: Before a compaction
@@ -19,7 +23,9 @@ Feature: Local after a compaction
   @hook:recap
   Scenario: Recap line prints where the local is
     * > dude recap line
-      | Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. Tidy the whole local: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line. |
+      """
+      Your local: ~/dune/.claude/dudes/sage/CLAUDE.local.md. Tidy the whole local: one short line per key, cut what is done or old, move the details of a dude to its local, 40 lines and 6 KB at most. Never cut or reword the riley line.
+      """
 
   @roster:roostfat @hook:recap
   Scenario: After a compaction it orders the merge and the tidy
