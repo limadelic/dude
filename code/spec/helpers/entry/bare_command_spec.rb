@@ -73,13 +73,21 @@ describe Dude::Helpers::Entry::BareCommand do
   end
 
   context 'when a command word takes exactly the words that follow it' do
-    ['local rules', 'hooks on', 'hooks off', 'cat riley', 'transcript scan']
-      .each do |text|
-        it("refuses #{text}") { expect(refused(text)).to be true }
-      end
+    [
+      'local rules', 'hooks on', 'hooks off', 'cat riley', 'transcript scan',
+      'transcript scan now'
+    ].each do |text|
+      it("refuses #{text}") { expect(refused(text)).to be true }
+    end
 
     it('is not unknown') { expect(unknown('transcript scan')).to be false }
     it('is not unknown: pomo on') { expect(unknown('pomo on')).to be false }
+  end
+
+  context 'when local, cat or hooks takes its word' do
+    let(:texts) { ['local rules', 'cat riley', 'hooks on'] }
+
+    it('is not unknown') { expect(texts.map { unknown(_1) }).to all(be false) }
   end
 
   context 'when the sentence is a command other than a message' do
@@ -90,6 +98,12 @@ describe Dude::Helpers::Entry::BareCommand do
     ['dudes', 'dudes list', 'silos'].each do |text|
       it("is gone: #{text}") { expect(bare(text, []).gone?).to be true }
     end
+
+    it('is not gone: tcr') { expect(bare('tcr', []).gone?).to be false }
+  end
+
+  context 'when no filter comes' do
+    it('sends tcr dew') { expect(refused('tcr dew', [])).to be false }
   end
 
   context 'when a command word is followed by free text' do
@@ -107,7 +121,7 @@ describe Dude::Helpers::Entry::BareCommand do
   context 'when a command word is followed by one word it does not know' do
     [
       'eli rules', 'eli nonsense', 'todo x', 'bar nope',
-      'hooks please', 'cat please', 'tcr this'
+      'hooks please', 'cat please', 'tcr this', 'version now'
     ].each do |text|
       it("refuses #{text}") { expect(refused(text)).to be true }
 
@@ -128,7 +142,8 @@ describe Dude::Helpers::Entry::BareCommand do
   context 'when a command word is followed by more than one word' do
     [
       ['please stop now', ['@ dew', 'loops']],
-      ['donny of', ['@ dew']]
+      ['donny of', ['@ dew']],
+      ['bar brain nope', ['@ dew']]
     ].each do |text, filters|
       it("sends #{text}") { expect(refused(text, filters)).to be false }
     end
