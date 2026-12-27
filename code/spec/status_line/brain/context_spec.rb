@@ -43,7 +43,6 @@ describe Dude::StatusLine::Brain::Context do
   end
 
   describe '#to_s with a base' do
-    let(:sut) { described_class.new(percentage, base) }
     {
       'draws the base cells before the total' => [90, 80, :red, '███████▓░'],
       'caps the cells at the context' => [50, 80, :yellow, '█████░░░░'],
@@ -55,7 +54,7 @@ describe Dude::StatusLine::Brain::Context do
     end
   end
 
-  describe 'feature rows' do
+  describe 'with the base equal to the total' do
     def shown(pct)
       described_class.new(pct, pct).to_s
     end
