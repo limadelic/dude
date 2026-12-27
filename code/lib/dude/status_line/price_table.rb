@@ -1,10 +1,10 @@
-require 'json'
 require_relative '../model_families'
+require_relative 'rate_file'
 
 module Dude
   module StatusLine
     class PriceTable
-      def initialize(rates = load_rates)
+      def initialize(rates = RateFile.new.read)
         @rates = rates
       end
 
@@ -15,11 +15,6 @@ module Dude
       end
 
       private
-
-      def load_rates
-        path = File.join(__dir__, 'price_rates.json')
-        JSON.parse(File.read(path))
-      end
 
       def model_family(model)
         Dude::ModelFamilies::ALL

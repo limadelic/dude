@@ -2,6 +2,8 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/price_table'
 
 describe Dude::StatusLine::PriceTable do
+  include RR::DSL
+
   let(:rates) do
     {
       'opus' => {
@@ -69,5 +71,18 @@ describe Dude::StatusLine::PriceTable do
     it('first family') { expect(sut.cost('sonnet-opus', both)).to eq(30.0) }
     it('handles empty usage') { expect(sut.cost(opus, {})).to eq(0.0) }
     it('prices fractions') { expect(sut.cost(opus, halves)).to eq(15.0) }
+  end
+
+  describe 'the default rates' do
+    let(:rate_file) { Object.new }
+
+    before do
+      mock(Dude::StatusLine::RateFile).new { rate_file }
+      mock(rate_file).read { rates }
+    end
+
+    let(:cost) { described_class.new.cost(opus, input_only) }
+
+    it('come from the rate file') { expect(cost).to eq(5.0) }
   end
 end
