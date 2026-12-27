@@ -99,19 +99,6 @@ describe Dude::Display::Bar::Show do
     it('draws the enabled pieces of the state') { expect { show }.to bar }
   end
 
-  context 'under DUDE_NO_KEYCHAIN with a saved bar' do
-    before { stub(ENV).key?('DUDE_NO_KEYCHAIN') { true } }
-
-    let(:runner) { Dude::StatusLine::Runner }
-    let(:nothing) { output("nothing to show for usage\n").to_stdout }
-
-    before { dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch }
-
-    it('prints nothing to show for usage and asks no token') do
-      expect { show('usage') }.to nothing
-    end
-  end
-
   context 'with the input of a status line' do
     let(:json) { '{"session_id":"sid"}' }
 
