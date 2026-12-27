@@ -9,126 +9,159 @@ describe Dude::Homes do
   let(:dudes) { '/fixture/fig/.claude/dudes/robin' }
 
   describe '.make' do
-    it 'is the dudes home of the name in the folder' do
-      expect(described_class.make(folder, 'robin')).to eq(dudes)
-    end
+    subject { described_class.make(folder, 'robin') }
+
+    it('is the dudes home of the name') { is_expected.to eq(dudes) }
+  end
+
+  describe '.all' do
+    subject { described_class.all(folder, 'robin') }
+
+    it('is the silos home, then the dudes') { is_expected.to eq([old, dudes]) }
   end
 
   describe '.existing' do
-    before { stub(File).exist?(anything) { false } }
+    subject { described_class.existing(folder, 'robin', files: files) }
 
-    it 'is the dudes home when it is on disk' do
-      stub(File).exist?(dudes) { true }
-      expect(described_class.existing(folder, 'robin')).to eq(dudes)
+    let(:files) { Object.new }
+    let(:old_disk) { false }
+    let(:new_disk) { false }
+
+    before do
+      stub(files).exist?(old) { old_disk }
+      stub(files).exist?(dudes) { new_disk }
     end
 
-    it 'is the silos home when only the silos home is on disk' do
-      stub(File).exist?(old) { true }
-      expect(described_class.existing(folder, 'robin')).to eq(old)
+    describe 'with neither home on disk' do
+      it('is the dudes home') { is_expected.to eq(dudes) }
     end
 
-    it 'is the dudes home when neither home is on disk' do
-      expect(described_class.existing(folder, 'robin')).to eq(dudes)
+    describe 'with only the silos home on disk' do
+      let(:old_disk) { true }
+
+      it('is the silos home') { is_expected.to eq(old) }
     end
-  end
 
-  describe '.existing with the default files' do
-    let(:found) { described_class.existing(folder, 'robin') }
+    describe 'with both homes on disk' do
+      let(:old_disk) { true }
+      let(:new_disk) { true }
 
-    before { mock(File).exist?(old) { false } }
-
-    it('is the dudes home with no silos home') { expect(found).to eq(dudes) }
+      it('is the dudes home') { is_expected.to eq(dudes) }
+    end
   end
 
   describe '.start' do
-    it 'is the folder above a silos home' do
-      expect(described_class.start(old)).to eq('/fixture/fig')
+    subject { described_class.start(path) }
+
+    describe 'of a silos home' do
+      let(:path) { old }
+
+      it('is the folder above it') { is_expected.to eq(folder) }
     end
 
-    it 'is the folder above a dudes home' do
-      expect(described_class.start(dudes)).to eq('/fixture/fig')
+    describe 'of a dudes home' do
+      let(:path) { dudes }
+
+      it('is the folder above it') { is_expected.to eq(folder) }
     end
 
-    it 'is the folder above a cwd inside a home' do
-      expect(described_class.start("#{old}/src")).to eq('/fixture/fig')
+    describe 'of a cwd inside a home' do
+      let(:path) { "#{old}/src" }
+
+      it('is the folder above the home') { is_expected.to eq(folder) }
     end
 
-    it 'is the path itself when it is no home' do
-      expect(described_class.start('/fixture/fig')).to eq('/fixture/fig')
+    describe 'of a home with an empty name' do
+      let(:path) { '/fixture/fig/.claude/silos/' }
+
+      it('is the path itself') { is_expected.to eq(path) }
+    end
+
+    describe 'of a folder that is no home' do
+      let(:path) { folder }
+
+      it('is the path itself') { is_expected.to eq(folder) }
     end
   end
 
   describe '.home?' do
-    it 'is true for a path in the silos folder' do
-      expect(described_class.home?(old)).to be true
+    subject { described_class.home?(path) }
+
+    describe 'of a path in the silos folder' do
+      let(:path) { old }
+
+      it('is true') { is_expected.to be true }
     end
 
-    it 'is true for a path in the dudes folder' do
-      expect(described_class.home?(dudes)).to be true
+    describe 'of a path in the dudes folder' do
+      let(:path) { dudes }
+
+      it('is true') { is_expected.to be true }
     end
 
-    it 'is false for the dudes folder itself' do
-      expect(described_class.home?('/fixture/fig/.claude/dudes')).to be false
+    describe 'of the dudes folder itself' do
+      let(:path) { '/fixture/fig/.claude/dudes' }
+
+      it('is false') { is_expected.to be false }
     end
 
-    it 'is false for a folder with no home parent' do
-      expect(described_class.home?('/fixture/fig')).to be false
+    describe 'of a folder with no home parent' do
+      let(:path) { folder }
+
+      it('is false') { is_expected.to be false }
     end
   end
 
   describe '.tilde' do
-    before { stub(Dir).home { '/fixture/fig' } }
+    let(:home) { '/fixture/fig' }
 
-    it 'is a tilde for a path in the home' do
-      expect(described_class.tilde('/fixture/fig/.claude/dudes/robin'))
-        .to eq('~/.claude/dudes/robin')
+    before { stub(Dir).home { home } }
+
+    {
+      'is a tilde for a path in the home' =>
+        ['/fixture/fig/.claude/dudes/robin', '~/.claude/dudes/robin'],
+      'keeps a folder that only starts like the home' =>
+        ['/fixture/fig-other/x', '/fixture/fig-other/x'],
+      'keeps a path outside the home' => ['/elsewhere/x', '/elsewhere/x'],
+      'keeps a home in the middle of a path' =>
+        ['/elsewhere/fixture/fig/x', '/elsewhere/fixture/fig/x'],
+      'is a tilde for a home after a space' => ['at /fixture/fig/x', 'at ~/x'],
+      'is a tilde for a home after a quote' => ['"/fixture/fig/y"', '"~/y"'],
+      'is a tilde for a home after a bracket' => ['(/fixture/fig/z)', '(~/z)'],
+      'is a tilde for a home after a colon' => ['a:/fixture/fig/w', 'a:~/w'],
+      'is a tilde for a home after an equals sign' =>
+        ['file=/fixture/fig/x', 'file=~/x'],
+      'is a tilde for a home after a comma' => ['a,/fixture/fig/y', 'a,~/y'],
+      'is a tilde for a home after a semicolon' =>
+        ['a;/fixture/fig/z', 'a;~/z'],
+      'is a tilde for a home at a line start' => [
+        "one\n/fixture/fig/x\n/fixture/fig-other/y",
+        "one\n~/x\n/fixture/fig-other/y"
+      ],
+      'is a tilde for a home after a colour code' =>
+        ["\e[31m/fixture/fig/x", "\e[31m~/x"],
+      'is a tilde for a home after a colour code with a semicolon' =>
+        ["\e[31;1m/fixture/fig/x", "\e[31;1m~/x"],
+      'is a tilde for every home in a text' =>
+        ['/fixture/fig/x and /fixture/fig/y', '~/x and ~/y'],
+      'keeps a home right after a slash' =>
+        ['file:///fixture/fig/x', 'file:///fixture/fig/x'],
+      'keeps a home after a dash' => ['a-/fixture/fig/x', 'a-/fixture/fig/x'],
+      'keeps a home in a longer path of a text' => [
+        'see /elsewhere/fixture/fig/x and /fixture/fig/y',
+        'see /elsewhere/fixture/fig/x and ~/y'
+      ]
+    }.each do |name, (text, wanted)|
+      it(name) { expect(described_class.tilde(text)).to eq(wanted) }
     end
 
-    it 'keeps a folder that only starts like the home whole' do
-      expect(described_class.tilde('/fixture/fig-other/x'))
-        .to eq('/fixture/fig-other/x')
-    end
+    describe 'with a dot in the home' do
+      let(:home) { '/fix.ture' }
+      let(:text) { '/fixXture/x' }
 
-    it 'keeps a path outside the home whole' do
-      expect(described_class.tilde('/elsewhere/x')).to eq('/elsewhere/x')
-    end
+      subject { described_class.tilde(text) }
 
-    it 'keeps a home in the middle of a longer path whole' do
-      expect(described_class.tilde('/elsewhere/fixture/fig/x'))
-        .to eq('/elsewhere/fixture/fig/x')
-    end
-
-    it 'is a tilde for a home after a space, a quote, a bracket or a colon' do
-      text = 'at /fixture/fig/x "/fixture/fig/y" (/fixture/fig/z)'
-      expect(described_class.tilde(text)).to eq('at ~/x "~/y" (~/z)')
-      expect(described_class.tilde('a:/fixture/fig/w')).to eq('a:~/w')
-    end
-
-    it 'is a tilde for a home after an equals sign, a comma or a semicolon' do
-      expect(described_class.tilde('file=/fixture/fig/x')).to eq('file=~/x')
-      expect(described_class.tilde('a,/fixture/fig/y;/fixture/fig/z'))
-        .to eq('a,~/y;~/z')
-    end
-
-    it 'is a tilde for a home at a line start in a text' do
-      expect(described_class.tilde("one\n/fixture/fig/x\n/fixture/fig-other/y"))
-        .to eq("one\n~/x\n/fixture/fig-other/y")
-    end
-
-    it 'is a tilde for a home after a colour code' do
-      expect(described_class.tilde("\e[31m/fixture/fig/x"))
-        .to eq("\e[31m~/x")
-    end
-
-    it 'keeps a home right after a slash whole' do
-      expect(described_class.tilde('file:///fixture/fig/x'))
-        .to eq('file:///fixture/fig/x')
-    end
-
-    it 'keeps a home in a longer path of a text whole' do
-      text = 'see /elsewhere/fixture/fig/x and /fixture/fig/y'
-      expect(described_class.tilde(text))
-        .to eq('see /elsewhere/fixture/fig/x and ~/y')
+      it('keeps a folder that a dot would match') { is_expected.to eq(text) }
     end
   end
 end

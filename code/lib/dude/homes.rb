@@ -10,7 +10,7 @@ module Dude
 
     def self.all(folder, name) = [old(folder, name), make(folder, name)]
 
-    def self.existing(folder, name, files: File)
+    def self.existing(folder, name, files:)
       was = old(folder, name)
       new = make(folder, name)
       files.exist?(was) && !files.exist?(new) ? was : new
