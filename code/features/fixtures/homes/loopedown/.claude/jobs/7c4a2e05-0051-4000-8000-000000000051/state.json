@@ -1,0 +1,9 @@
+{
+  "name": "reef.kelp",
+  "sessionId": "7c4a2e05-0051-4000-8000-000000000051",
+  "inFlight": {
+    "kinds": [
+      "session_cron"
+    ]
+  }
+}

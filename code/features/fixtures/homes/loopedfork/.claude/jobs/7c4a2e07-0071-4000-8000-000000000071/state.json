@@ -1,0 +1,10 @@
+{
+  "name": "reef.kelp",
+  "sessionId": "7c4a2e07-0071-4000-8000-000000000071",
+  "forkParentSessionId": "7c4a2e07-0072-4000-8000-000000000072",
+  "inFlight": {
+    "kinds": [
+      "session_cron"
+    ]
+  }
+}

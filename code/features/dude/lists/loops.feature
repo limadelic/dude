@@ -98,3 +98,31 @@ Feature: Dude loops
       """
       1  reef.tide  Every 10 minutes  watch the moon
       """
+
+  @roster:loopedown
+  Scenario: A loop that a dude made in its own session is listed
+    * > dude loops
+      """
+      1  reef.kelp  Every 5 minutes  check the tide
+      """
+
+  @roster:loopedclear
+  Scenario: After a clear only the loop of the new session is listed
+    * > dude loops
+      """
+      1  reef.kelp  At 9:00 AM  count the crabs
+      """
+
+  @roster:loopedfork
+  Scenario: A loop that the parent of a fork deleted is not listed
+    * > dude loops
+      """
+      1  reef.kelp  At 9:00 AM  count the crabs
+      """
+
+  @roster:loopedlong @jobs:stateless
+  Scenario: A job folder with no state is not listed
+    * > dude loops
+      """
+      1  reef.tide  Every 10 minutes  watch the moon
+      """

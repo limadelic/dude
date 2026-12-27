@@ -1,0 +1,17 @@
+{
+  "silos": {
+    "reef.kelp": {
+      "id": "7c4a2e06-0001-4000-8000-000000000001",
+      "emoji": "🐚",
+      "dom": "reef",
+      "type": "solo"
+    }
+  },
+  "doms": {
+    "reef": {
+      "label": "🌊 reef",
+      "path": "~/reef",
+      "don": "reef"
+    }
+  }
+}
