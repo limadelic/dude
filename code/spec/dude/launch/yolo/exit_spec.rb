@@ -20,6 +20,13 @@ describe Dude::Launch::Yolo, 'resume and exit' do
     stub(files).file?('/t/restart') { flags.shift }
   end
 
+  def exit_status
+    sut.run
+    0
+  rescue SystemExit => e
+    e.status
+  end
+
   context 'when claude starts' do
     before { mock(sh).system(anything, *agents) { true } }
 
@@ -29,7 +36,9 @@ describe Dude::Launch::Yolo, 'resume and exit' do
         mock(sh).system(anything, *resume) { true }
       end
 
-      it('resumes with no shell when SHELL is fish') { sut.run }
+      it('resumes with no shell when SHELL is fish') do
+        expect(exit_status).to eq 0
+      end
     end
 
     context 'when a resumed run leaves the flag' do
@@ -40,7 +49,9 @@ describe Dude::Launch::Yolo, 'resume and exit' do
         mock(sh).system(anything, *resume) { true }.times(2)
       end
 
-      it('resumes again while a resumed run leaves the flag') { sut.run }
+      it('resumes again while a resumed run leaves the flag') do
+        expect(exit_status).to eq 0
+      end
     end
 
     context 'when the restart fails' do
@@ -51,9 +62,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
       end
 
       it('exits with the status of a restart that fails') do
-        expect { sut.run }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq 3
-        end
+        expect(exit_status).to eq 3
       end
     end
   end
@@ -62,15 +71,10 @@ describe Dude::Launch::Yolo, 'resume and exit' do
     before { mock(sh).system(anything, *agents) { nil } }
 
     it('prints a line when claude cannot start') do
-      expect { expect { sut.run }.to raise_error(SystemExit) }
-        .to output("command not found: claude\n").to_stderr
+      expect { exit_status }.to output("command not found: claude\n").to_stderr
     end
 
-    it('exits 127 when claude cannot start') do
-      expect { sut.run }.to raise_error(SystemExit) do |error|
-        expect(error.status).to eq 127
-      end
-    end
+    it('exits 127 when claude cannot start') { expect(exit_status).to eq 127 }
   end
 
   context 'when claude fails' do
@@ -83,8 +87,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
       let(:flags) { [false] }
 
       it('prints no line when claude fails') do
-        expect { expect { sut.run }.to raise_error(SystemExit) }
-          .not_to output.to_stderr
+        expect { exit_status }.not_to output.to_stderr
       end
     end
 
@@ -95,7 +98,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
       end
 
       it('restarts after an error and exits with the status of the last run') do
-        expect { sut.run }.not_to raise_error
+        expect(exit_status).to eq 0
       end
     end
   end
