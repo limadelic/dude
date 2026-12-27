@@ -123,13 +123,13 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       """
 
   Scenario: Sort takes the brain by its word
-    * > dude bar sort models brain
+    * > dude bar sort models brain usage
       """
       bar off
       models on
       brain on
-      pomo off
       usage on
+      pomo off
       account off
       """
 

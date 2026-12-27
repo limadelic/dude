@@ -4,7 +4,7 @@ require 'dude/display/bar'
 describe Dude::Display::Bar::Show do
   include RR::DSL
 
-  let(:state) { Object.new }
+  let(:state) { Object.new.tap { |s| stub(s).enabled { enabled } } }
   let(:snapshot) { Object.new }
   let(:runner) { Object.new }
   let(:input) { Object.new }
@@ -34,7 +34,6 @@ describe Dude::Display::Bar::Show do
     stub(session).id { 'sid' }
     stub(session).who { who }
     stub(snapshot).read('sid') { saved }
-    stub(state).enabled { enabled }
   end
 
   context 'with a saved bar' do
@@ -64,10 +63,52 @@ describe Dude::Display::Bar::Show do
     context 'with no input' do
       before do
         stub(input).read { "\n" }
-        stub(line).draw(%w[context models]) { 'BAR' }
+        mock(line).draw(%w[context models]) { 'BAR' }
       end
 
-      it('draws the enabled pieces') { expect { show }.to bar }
+      it('draws the enabled pieces as one draw') { expect { show }.to bar }
+    end
+  end
+
+  context 'in a plain shell with a saved bar of dude and of lark' do
+    before do
+      stub(session).id { 'dude-sid' }
+      stub(snapshot).read('dude-sid') { saved }
+      dont_allow(snapshot).read('lark-sid')
+      mock(runner).new('{}', window: 'win', log: 'log', models: 'mod') { line }
+      stub(line).draw(%w[context]) { 'BAR' }
+    end
+
+    it('draws the bar of dude') do
+      expect { show('context') }.to bar
+    end
+  end
+
+  context 'with the real state' do
+    let(:state) { Dude::Display::Bar::State.new }
+    let(:file) { Object.new }
+
+    before do
+      stub(Dude::Settings::SettingsFile).new { file }
+      stub(file).read { nil }
+      stub(input).read { "\n" }
+      mock(runner).new('{}', window: 'win', log: 'log', models: 'mod') { line }
+      mock(line).draw(%w[context usage models]) { 'BAR' }
+    end
+
+    it('draws the enabled pieces of the state') { expect { show }.to bar }
+  end
+
+  context 'under DUDE_NO_KEYCHAIN with a saved bar' do
+    before { stub(ENV).key?('DUDE_NO_KEYCHAIN') { true } }
+
+    let(:runner) { Dude::StatusLine::Runner }
+    let(:nothing) { output("nothing to show for usage\n").to_stdout }
+
+    before { dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch }
+
+    it('prints nothing to show for usage and asks no token') do
+      expect { show('usage') }.to nothing
     end
   end
 
