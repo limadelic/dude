@@ -7,10 +7,11 @@ describe Dude::Dudes::Lists::Twins do
   let(:sut) { described_class.new }
   let(:rows) { [] }
   let(:failed) { 'failed: claude is not on PATH' }
+  let(:label) { '/fig' }
 
   before do
     registry = Object.new
-    stub(registry).doms { { 'fig' => { 'label' => '/fig' } } }
+    stub(registry).doms { { 'fig' => { 'label' => label } } }
     stub(Dude::Helpers).registry { registry }
     mock(Dude::Loops::Agents).new.mock!.rows('--all') { rows }
     stub(Dude::Job::Reader).new.stub!.call { [] }
@@ -55,14 +56,33 @@ describe Dude::Dudes::Lists::Twins do
     end
   end
 
+  context 'with a dom labelled under the home' do
+    let(:label) { '~/dom/fig' }
+    let(:rows) { [row('one', 'finch', "#{Spec::Home.dir}/dom/fig")] }
+
+    it 'has no stray for a session in that dom' do
+      expect { sut.run }.to output(json([], [])).to_stdout
+    end
+  end
+
   context 'without claude' do
     let(:rows) { raise Dude::Dudes::Claude::Missing }
 
     before { $stderr = StringIO.new }
     after { $stderr = STDERR }
 
-    it 'says when claude is missing' do
-      expect { sut.run }.to raise_error(SystemExit, failed)
+    def quiet_run
+      sut.run
+    rescue SystemExit
+      nil
+    end
+
+    it 'exits 1 when claude is missing' do
+      expect { sut.run }.to raise_error(having_attributes(status: 1))
+    end
+
+    it 'says on stderr when claude is missing' do
+      expect { quiet_run }.to output("#{failed}\n").to_stderr
     end
   end
 end

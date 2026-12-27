@@ -3,7 +3,10 @@ require_relative '../../../../lib/dude/dudes/lists/twin_groups'
 
 describe Dude::Dudes::Lists::TwinGroups do
   def row(id, name = 'finch', cwd = '/fig')
-    { 'name' => name, 'sessionId' => id, 'state' => 'idle', 'cwd' => cwd }
+    {
+      'name' => name, 'sessionId' => id, 'pid' => 1, 'state' => 'idle',
+      'status' => 'idle', 'cwd' => cwd, 'startedAt' => 1_796_000_000_000
+    }
   end
 
   def groups(rows, jobs = []) = described_class.new(rows, jobs).call
@@ -54,6 +57,10 @@ describe Dude::Dudes::Lists::TwinGroups do
 
   it 'keeps the pid of a session' do
     expect(lead('pid' => 7)).to include('pid' => 7)
+  end
+
+  it 'holds the whole row of a session with its color' do
+    expect(lead({})).to eq row('one').merge('color' => nil)
   end
 
   it 'drops a key that is not listed' do
