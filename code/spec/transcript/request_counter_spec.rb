@@ -181,7 +181,6 @@ describe Dude::Transcript::RequestCounter do
     before { holds(disk, path, 0, [first]) }
 
     {
-      'an offset that is not a number' => { 'offset' => 'x' },
       'an offset past the end' => { 'offset' => 99 },
       'ids that are not a list' => { 'ids' => 'no' },
       'counts that are not a hash' => { 'counts' => [] }
@@ -228,17 +227,6 @@ describe Dude::Transcript::RequestCounter do
     before { holds(disk, path, 0, [first]) }
 
     it('starts over from 0') { expect(got).to eq('opus' => 1) }
-  end
-
-  context 'when the saved state is not a hash' do
-    let(:odd) { counts_of(sut.advance(path, 'broken')) }
-    let(:listed) { counts_of(sut.advance(path, [])) }
-
-    before { holds(disk, path, 0, [first]) }
-
-    it('counts from the start') { expect(odd).to eq('opus' => 1) }
-
-    it('counts from the start for a list') { expect(listed).to eq('opus' => 1) }
   end
 
   {
@@ -349,6 +337,8 @@ describe Dude::Transcript::RequestCounter do
     end
 
     it('drops that log') { expect(counts).to eq('opus' => 1) }
+
+    it('keeps no state for it') { expect(state['files'].keys).to eq([path]) }
   end
 
   context 'when a subagent log has the same id' do

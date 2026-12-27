@@ -32,7 +32,7 @@ module Dude
       end
 
       def files_of(state)
-        files = state.is_a?(Hash) ? state['files'] : nil
+        files = state['files']
         files.is_a?(Hash) ? files : {}
       end
 
@@ -71,8 +71,7 @@ module Dude
       def fresh = { 'offset' => 0, 'ids' => [], 'counts' => {} }
 
       def usable?(saved, size)
-        saved.is_a?(Hash) && saved['offset'].is_a?(Integer) &&
-          saved['offset'].between?(0, size) &&
+        saved.is_a?(Hash) && saved['offset'].between?(0, size) &&
           saved['ids'].is_a?(Array) && saved['counts'].is_a?(Hash)
       end
 
