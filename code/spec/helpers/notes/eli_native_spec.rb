@@ -1,17 +1,16 @@
 require_relative '../../spec_helper'
-require 'eli'
 require_relative '../../../lib/dude/helpers/notes/eli_native'
 
 describe Dude::Helpers::Notes::EliNative do
   include RR::DSL
 
-  let(:cli) { Object.new }
+  let(:linter) { Object.new }
+
+  before { stub(linter).run(['pr']) { 1 } }
 
   describe '#call' do
     it 'gives the code of the elint run of the word' do
-      stub(::Eli::CLI).new(['pr']) { cli }
-      stub(cli).run { 1 }
-      expect(described_class.new('pr').call).to eq 1
+      expect(described_class.new('pr', linter).call).to eq 1
     end
 
     it 'prints the pr fault when the repo is on a branch other than wip' do

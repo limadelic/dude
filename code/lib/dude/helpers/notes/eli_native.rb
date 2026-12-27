@@ -1,15 +1,15 @@
+require_relative '../../linter'
+
 module Dude
   module Helpers
     module Notes
       class EliNative
-        def initialize(word)
+        def initialize(word, linter = Dude::Linter)
           @word = word
+          @linter = linter
         end
 
-        def call
-          require 'eli'
-          ::Eli::CLI.new([@word]).run
-        end
+        def call = @linter.run([@word])
       end
     end
   end
