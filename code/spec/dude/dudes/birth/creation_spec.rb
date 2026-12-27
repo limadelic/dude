@@ -27,6 +27,7 @@ describe Dude::Dudes::Birth::Creation do
   let(:taken) { false }
   let(:written) { true }
   let(:trouble) { nil }
+  let(:home_trouble) { nil }
   let(:home) { Object.new }
   let(:jobs) { Object.new }
   let(:row) do
@@ -83,11 +84,15 @@ describe Dude::Dudes::Birth::Creation do
   def undoes
     mock(Dude::Dudes::Hush).quiet.ordered
     drops
-    mock(home).discard.ordered
+    discards
     mock(jobs).drop.ordered
   end
 
   def drops = mock(kit).drop('robin') { raise trouble if trouble }.ordered
+
+  def discards
+    mock(home).discard { raise home_trouble if home_trouble }.ordered
+  end
 
   def breaks(error)
     begins
@@ -241,6 +246,14 @@ describe Dude::Dudes::Birth::Creation do
       before { breaks([Interrupt]) }
 
       it('undoes the rest') { expect { sut.call }.to raise_error(trouble) }
+    end
+
+    context 'when the home does not go away in the undo' do
+      let(:home_trouble) { 'no home' }
+
+      before { breaks([Interrupt]) }
+
+      it('drops the jobs') { expect { sut.call }.to raise_error(home_trouble) }
     end
 
     context 'when there is a color' do

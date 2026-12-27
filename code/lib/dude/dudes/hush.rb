@@ -8,7 +8,7 @@ module Dude
         SIGNALS.each { old[_1] = set(_1) }
         yield
       ensure
-        old.each { trap(_1, _2) }
+        old.each { Signal.trap(_1, _2) }
       end
 
       def self.each(items)
@@ -24,12 +24,12 @@ module Dude
       end
 
       def self.set(sig)
-        old = trap(sig) { fire(sig) }
-        trap(sig, 'IGNORE') if old == 'IGNORE'
+        old = Signal.trap(sig) { fire(sig) }
+        Signal.trap(sig, 'IGNORE') if old == 'IGNORE'
         old
       end
 
-      def self.quiet = SIGNALS.each { trap(_1) {} }
+      def self.quiet = SIGNALS.each { Signal.trap(_1) {} }
 
       def self.fire(sig)
         quiet
