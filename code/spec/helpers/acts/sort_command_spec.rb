@@ -45,12 +45,11 @@ describe Dude::Helpers::Acts::SortCommand do
         mock(sorter).call
       end
 
-      it('sorts the dom of the dudes') { run }
-
-      it('prints the dom') { expect { run }.to output(sorted).to_stdout }
+      it('sorts the dom') { expect { run }.to output(sorted).to_stdout }
     end
 
     context 'when the set has dudes of two doms' do
+      let(:sorted) { "sorted: fig\nsorted: plum\n" }
       let(:dudes) do
         [
           Dude::Helpers::Target::MoveTarget.new('wren', 'w1', 'fig'),
@@ -64,10 +63,11 @@ describe Dude::Helpers::Acts::SortCommand do
         mock(sorter).call.twice
       end
 
-      it('sorts each dom of the set') { run }
+      it('sorts each dom') { expect { run }.to output(sorted).to_stdout }
     end
 
     context 'when a dude has no dom' do
+      let(:sorted) { "sorted: fig\n" }
       let(:dudes) do
         [
           Dude::Helpers::Target::MoveTarget.new('wren', 'w1', nil),
@@ -80,7 +80,7 @@ describe Dude::Helpers::Acts::SortCommand do
         mock(sorter).call
       end
 
-      it('sorts only the dom of the other dude') { run }
+      it('sorts the other dom') { expect { run }.to output(sorted).to_stdout }
     end
 
     context 'when the set is empty' do
