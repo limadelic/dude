@@ -230,12 +230,7 @@ describe Dude::StatusLine::SectionBuilder do
     end
 
     context 'with no dude list data' do
-      let(:dudes) { Object.new }
-
-      before do
-        stub(list).new { dudes }
-        stub(dudes).call { hot }
-      end
+      before { dont_allow(list).new }
 
       context 'with a stale usage cache' do
         let(:list_data) { nil }

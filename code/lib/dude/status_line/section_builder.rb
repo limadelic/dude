@@ -82,8 +82,6 @@ module Dude
           (data = sun_band&.list_data)
 
         @list.new(*data).call.then { |r| r.empty? ? nil : r }
-      rescue StandardError
-        nil
       end
 
       def seven_days

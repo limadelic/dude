@@ -49,24 +49,10 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
       it('is not there') { expect(usage).to match([/🌞/, /🌛/]) }
     end
 
-    context 'when the list fails' do
-      let(:failure) { TypeError.new("String can't be coerced into Integer") }
-
-      before do
-        mock(list).new('usage', 'registry') { dudes }
-        mock(dudes).call { raise failure }
-      end
-
-      it('is not there') { expect(usage).to match([/🌞/, /🌛/]) }
-    end
-
     context 'when the cache is stale' do
       let(:data) { nil }
 
-      before do
-        stub(list).new { dudes }
-        stub(dudes).call { '🧙' }
-      end
+      before { dont_allow(list).new }
 
       it('is not there') { expect(usage).to match([/🌞/, /🌛/]) }
     end
