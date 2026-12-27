@@ -38,7 +38,7 @@ module Dude
 
       def call
         return new_dom if new_dom?
-        return new_forks if fork_of_set?
+        return new_forks if fork_set?
         return usage unless solo? || default? || free?
 
         dude.call
@@ -66,7 +66,7 @@ module Dude
 
       def dom_words = @sentence.words.drop(1).join(' ')
 
-      def fork_of_set?
+      def fork_set?
         @sentence.words.first == 'fork' && @sentence.terms.any?
       end
 
