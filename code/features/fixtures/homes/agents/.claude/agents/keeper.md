@@ -1,0 +1,4 @@
+---
+name: keeper
+model: haiku
+---

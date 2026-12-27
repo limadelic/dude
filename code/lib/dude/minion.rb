@@ -3,6 +3,7 @@ require_relative 'local/resolver'
 require_relative 'local/session'
 require_relative 'minion/agent'
 require_relative 'minion/clock'
+require_relative 'minion/definitions'
 require_relative 'minion/path'
 require_relative 'transcript/dude_registry'
 require_relative 'dudes/sleep/parked'
@@ -70,7 +71,8 @@ module Dude
     def agent?(data) = data['tool_name'] == 'Agent'
 
     def agent_reason(data)
-      Agent.new(data['tool_input'], @home, data['cwd']).reason
+      definitions = Definitions.new(@home, data['cwd'])
+      Agent.new(data['tool_input'], definitions).reason
     end
 
     def free_read?(data)

@@ -260,3 +260,19 @@ Feature: Minion denies the main session of a dude legwork
     Examples:
       | agent                 | reason                           |
       | a minion not on haiku | send the minion with model haiku |
+
+  @roster:agents
+  Scenario Outline: The main session of a dude can send a minion on haiku by <file>
+    * > dude minion
+      """
+      """
+
+    @hook:agent_home_haiku
+    Examples:
+      | file         |
+      | its own file |
+
+    @hook:agent_project_haiku
+    Examples:
+      | file                 |
+      | the file of the work |
