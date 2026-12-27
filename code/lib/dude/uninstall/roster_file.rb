@@ -9,9 +9,11 @@ module Dude
     class RosterFile
       PATH = 'dude/roster.json'.freeze
 
-      def initialize(home, folder)
+      def initialize(home, folder, files: File, tools: FileUtils)
         @path = File.join(home, PATH)
         @folder = folder
+        @files = files
+        @tools = tools
         @git = GitCheck.new
       end
 
@@ -20,8 +22,8 @@ module Dude
       def doms = section('doms').to_h.select { _2.is_a?(Hash) }
 
       def stop(gone, leaving)
-        return [] unless File.exist?(@path)
-        return ["#{PATH} (a link, not a file)"] if File.symlink?(@path)
+        return [] unless @files.exist?(@path)
+        return ["#{PATH} (a link, not a file)"] if @files.symlink?(@path)
         return [PATH] unless movable?(gone, leaving)
         return if emptied?(gone, leaving, read)
 
@@ -80,8 +82,8 @@ module Dude
       end
 
       def copy
-        FileUtils.mkdir_p(File.dirname(copy_path))
-        FileUtils.cp(@path, copy_path)
+        @tools.mkdir_p(File.dirname(copy_path))
+        @tools.cp(@path, copy_path)
         true
       rescue SystemCallError
         false
@@ -90,9 +92,9 @@ module Dude
       def copy_path = File.join(@folder, PATH)
 
       def read
-        return {} unless File.exist?(@path)
+        return {} unless @files.exist?(@path)
 
-        data = JSON.load_file(@path)
+        data = JSON.parse(@files.read(@path))
         data if valid?(data)
       rescue JSON::ParserError, SystemCallError
         nil
