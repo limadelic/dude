@@ -19,6 +19,7 @@ describe Dude::Local::Recap::Words do
   let(:queued_entry) { entry.merge(source: 'queued') }
   let(:queued_next) { queued_entry.merge(time: later) }
   let(:queued_last) { queued_entry.merge(time: much_later) }
+  let(:queued_two) { queued_entry.merge(text: 'second', time: later) }
   let(:human) { { 'kind' => 'human' } }
   let(:peer) { { 'kind' => 'peer' } }
   let(:coordinator) { { 'kind' => 'coordinator' } }
@@ -226,6 +227,14 @@ describe Dude::Local::Recap::Words do
       end
     end
 
+    context 'when a coordinator row has no meta flag' do
+      let(:rows) { [typed(words, stamp, 'origin' => coordinator)] }
+
+      it 'stays out' do
+        expect(sut.call).to eq([])
+      end
+    end
+
     context 'when claude -p runs with the sdk prompt source' do
       let(:rows) { [typed(words, stamp, sdk.merge('promptSource' => 'sdk'))] }
 
@@ -358,9 +367,7 @@ describe Dude::Local::Recap::Words do
       let(:rows) { [typed(words), queued('second', at: later)] }
 
       it 'counts both' do
-        expect(sut.call).to eq(
-          [entry, queued_entry.merge(text: 'second', time: later)]
-        )
+        expect(sut.call).to eq([entry, queued_two])
       end
     end
 
@@ -685,6 +692,15 @@ describe Dude::Local::Recap::Words do
 
       it 'returns the oldest first with its time' do
         expect(sut.call).to eq([entry, second])
+      end
+    end
+
+    context 'when thirty rows have the same time' do
+      let(:texts) { (1..30).map { |n| "row #{n}" } }
+      let(:rows) { texts.map { |text| typed(text) } }
+
+      it 'keeps them in their order' do
+        expect(sut.call.map { |word| word[:text] }).to eq(texts)
       end
     end
   end

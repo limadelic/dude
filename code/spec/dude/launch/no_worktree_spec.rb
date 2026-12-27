@@ -4,30 +4,45 @@ require_relative '../../../lib/dude/launch/no_worktree'
 describe Dude::Launch::NoWorktree do
   include RR::DSL
 
-  def run(text)
-    stub($stdin).read { text }
-    described_class.new.run
-  rescue SystemExit => e
-    e.status
+  let(:sut) { described_class.new }
+  let(:reason) do
+    "Worktrees are not allowed. Run the agent without isolation, " \
+      "in the dom folder on its branch.\n"
   end
 
-  it 'stops an agent with a worktree' do
-    text = '{"tool_input":{"isolation":"worktree"}}'
-    status = nil
-    expect { status = run(text) }
-      .to output("#{described_class::REASON}\n").to_stderr
-    expect(status).to eq 2
+  def warned = output(reason).to_stderr
+
+  context 'when the agent asks for a worktree' do
+    before { mock($stdin).read { '{"tool_input":{"isolation":"worktree"}}' } }
+
+    it 'warns the reason and exits' do
+      expect { sut.run }.to raise_error(SystemExit).and output(reason).to_stderr
+    end
+
+    it 'exits with status 2' do
+      expect { sut.run }.to raise_error(having_attributes(status: 2)).and warned
+    end
   end
 
-  [
-    '{"tool_input":{"isolation":"remote"}}', '{"tool_input":{}}', '{}',
-    '{"tool_name":"Agent"}', '{"tool_input":"worktree"}', '[]', 'null',
-    'not json', ''
-  ].each do |text|
-    it "lets #{text.inspect} go on with no word" do
-      status = :none
-      expect { status = run(text) }.not_to output.to_stderr
-      expect(status).to be_nil
+  context 'when the agent asks for no worktree' do
+    {
+      'a remote isolation' => '{"tool_input":{"isolation":"remote"}}',
+      'no isolation' => '{"tool_input":{}}',
+      'no tool input' => '{}',
+      'only a tool name' => '{"tool_name":"Agent"}',
+      'a string tool input' => '{"tool_input":"worktree"}',
+      'an empty array' => '[]',
+      'null' => 'null',
+      'broken JSON' => 'not json',
+      'empty input' => ''
+    }.each do |kase, text|
+      context "with #{kase}" do
+        before { mock($stdin).read { text } }
+
+        it "lets the agent go on with #{kase}" do
+          expect { sut.run }.to output('').to_stderr
+        end
+      end
     end
   end
 end
