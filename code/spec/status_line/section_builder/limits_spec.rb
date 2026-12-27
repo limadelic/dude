@@ -56,6 +56,8 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
   context 'before the first API answer' do
     let(:session) { {} }
 
+    before { dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch }
+
     it('has an empty sun') { expect(usage[0]).to include('🌞 ░░░░░░░░░') }
     it('has an empty moon') { expect(usage[1]).to include('🌛 ░░░░░░░░░') }
   end
