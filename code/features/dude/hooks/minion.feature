@@ -341,3 +341,16 @@ Feature: Minion denies the main session of a dude legwork
     Examples:
       | way                             |
       | a link that ends beside its own |
+
+  @roster:linked @hook:bash_of_a_parked_dude
+  Scenario: A parked dude is denied its Bash call
+    * > dude minion
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion"}}
+      """
+
+  @roster:stops @hook:old_minion
+  Scenario: A minion with no log can do the work
+    * > dude minion
+      """
+      """

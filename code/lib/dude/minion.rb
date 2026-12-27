@@ -6,6 +6,7 @@ require_relative 'minion/definitions'
 require_relative 'minion/own'
 require_relative 'minion/path'
 require_relative 'minion/refusal'
+require_relative 'minion/target'
 require_relative 'transcript/dude_registry'
 require_relative 'dudes/sleep/parked'
 
@@ -78,21 +79,16 @@ module Dude
     end
 
     def target(id)
-      name = owner(id)
-      name if @name ? name == @name : dude?(name)
+      session = Dude::Local::Session.new(id, @home)
+      Target.new(@name, session, roster, parked).name
     end
 
-    def dude?(name)
-      name == 'dude' || known.include?(name) || parked.key?(name)
-    end
-
-    def known
-      path = File.join(@home, 'dude', 'roster.json')
-      Transcript::DudeRegistry.new(path).tap(&:load).known
+    def roster
+      Transcript::DudeRegistry.new(File.join(@home, 'dude', 'roster.json'))
     end
 
     def parked
-      Dudes::Sleep::Parked.new(File.join(@home, 'dude', 'off.json')).read
+      Dudes::Sleep::Parked.new(File.join(@home, 'dude', 'off.json'))
     end
 
     def late?(data)
@@ -105,7 +101,5 @@ module Dude
       base = data.fetch('transcript_path').delete_suffix('.jsonl')
       File.join(base, 'subagents', "agent-#{data['agent_id']}.jsonl")
     end
-
-    def owner(id) = Dude::Local::Session.new(id, @home).name
   end
 end
