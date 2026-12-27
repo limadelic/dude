@@ -15,6 +15,7 @@ describe Dude::Hooks::Groups do
   let(:old_group) do
     { 'matcher' => 'Bash|Edit|Write', 'hooks' => [old_minion] }
   end
+  let(:events) { %w[PreToolUse PreCompact SessionStart] }
   let(:placed) do
     {
       'hooks' => {
@@ -26,7 +27,6 @@ describe Dude::Hooks::Groups do
   end
 
   describe '#place' do
-    let(:pre_tool) { ->(data) { sut.place(data).dig('hooks', 'PreToolUse') } }
     let(:user_data) { { 'hooks' => { 'PreToolUse' => [user_group] } } }
     let(:bin_data) do
       { 'hooks' => { 'PreToolUse' => [{ 'hooks' => [old_bin] }] } }
@@ -37,12 +37,18 @@ describe Dude::Hooks::Groups do
     let(:old_data) { { 'hooks' => { 'PreToolUse' => [old_group] } } }
     let(:null_data) { { 'hooks' => { 'PreToolUse' => [null_group] } } }
 
+    def pre_tool(data) = sut.place(data).dig('hooks', 'PreToolUse')
+
     it 'places the hooks in empty settings' do
       expect(sut.place({})).to eq(placed)
     end
 
+    it 'places them in order' do
+      expect(sut.place({})['hooks'].keys).to eq(events)
+    end
+
     it 'keeps the user hooks and adds the minion beside them' do
-      expect(pre_tool[user_data]).to eq([user_group, minion_group])
+      expect(pre_tool(user_data)).to eq([user_group, minion_group])
     end
 
     it 'adds no second copy when the hooks are there already' do
@@ -50,19 +56,19 @@ describe Dude::Hooks::Groups do
     end
 
     it 'aims an old bin path at the new bin' do
-      expect(pre_tool[bin_data]).to eq([minion_group])
+      expect(pre_tool(bin_data)).to eq([minion_group])
     end
 
     it 'aims an old bin path under a star at the new bin' do
-      expect(pre_tool[star_data]).to eq([star_new])
+      expect(pre_tool(star_data)).to eq([star_new])
     end
 
     it 'drops the old minion group' do
-      expect(pre_tool[old_data]).to eq([minion_group])
+      expect(pre_tool(old_data)).to eq([minion_group])
     end
 
     it 'keeps a group with null hooks beside the minion' do
-      expect(pre_tool[null_data]).to eq([null_group, minion_group])
+      expect(pre_tool(null_data)).to eq([null_group, minion_group])
     end
 
     it 'does not change its input' do
@@ -116,7 +122,105 @@ describe Dude::Hooks::Groups do
     it('keeps the timeout') { expect(compact(auto)).to eq(slow_new) }
   end
 
+  describe '#place beside other groups' do
+    let(:mine) { { 'hooks' => [user] } }
+    let(:both) { [old_group, minion_group] }
+    let(:bare) { { 'hooks' => [recap] } }
+    let(:manual) { { 'matcher' => 'manual', 'hooks' => [recap] } }
+    let(:compact) { { 'matcher' => 'compact', 'hooks' => [recap] } }
+    let(:star) { { 'matcher' => '*', 'hooks' => [recap] } }
+    let(:star_old) { { 'matcher' => '*', 'hooks' => [old_minion] } }
+    let(:bash_old) { { 'matcher' => 'Bash', 'hooks' => [old_minion] } }
+
+    def place(event, *list)
+      sut.place('hooks' => { event => list })['hooks'][event]
+    end
+
+    it 'adds the minion after the line of the user' do
+      expect(place('PreToolUse', mine)).to eq([mine, minion_group])
+    end
+
+    it 'adds the recap after the line of the user' do
+      expect(place('PreCompact', mine)).to eq([mine, bare])
+    end
+
+    it 'adds the compact recap after the line of the user' do
+      expect(place('SessionStart', mine)).to eq([mine, compact])
+    end
+
+    it 'makes a manual recap bare' do
+      expect(place('PreCompact', manual)).to eq([bare])
+    end
+
+    it 'keeps the bare recap beside a manual one' do
+      expect(place('PreCompact', bare, manual)).to eq([bare])
+    end
+
+    it 'adds no recap to a star' do
+      expect(place('SessionStart', star)).to eq([star])
+    end
+
+    it 'keeps an old minion under Bash' do
+      expect(place('PreToolUse', bash_old)).to eq([bash_old, minion_group])
+    end
+
+    it 'keeps an old minion under a star' do
+      expect(place('PreToolUse', star_old)).to eq([star_old, minion_group])
+    end
+
+    it 'keeps one minion of the old and the new' do
+      expect(place('PreToolUse', *both)).to eq([minion_group])
+    end
+  end
+
+  describe '#place on a null' do
+    it 'places the hooks when there are none' do
+      expect(sut.place('hooks' => nil)).to eq(placed)
+    end
+
+    it 'places the recap when PreCompact is null' do
+      expect(sut.place('hooks' => { 'PreCompact' => nil })).to eq(placed)
+    end
+
+    it 'places the recap when SessionStart is null' do
+      expect(sut.place('hooks' => { 'SessionStart' => nil })).to eq(placed)
+    end
+  end
+
+  describe '#clear after #place' do
+    let(:plain) { { 'theme' => 'dark', 'env' => { 'CLAUDE_X' => '1' } } }
+    let(:walter) { { 'type' => 'command', 'command' => 'dude minion walter' } }
+    let(:walters) { { 'hooks' => [walter] } }
+    let(:other) { { 'matcher' => 'Bash|Edit|Write', 'hooks' => [walter] } }
+    let(:star) { { 'matcher' => '*', 'hooks' => [old_minion] } }
+
+    def trip(data) = sut.clear(sut.place(data))
+
+    def tools(group) = plain.merge('hooks' => { 'PreToolUse' => [group] })
+
+    it('gives back the settings') { expect(trip(plain)).to eq(plain) }
+
+    it 'gives back the line of the user' do
+      expect(trip(tools(user_group))).to eq(tools(user_group))
+    end
+
+    it 'gives back the minion of another name' do
+      expect(trip(tools(walters))).to eq(tools(walters))
+    end
+
+    it 'gives back another name under the old matcher' do
+      expect(trip(tools(other))).to eq(tools(other))
+    end
+
+    it 'gives back an old minion under a star' do
+      expect(trip(tools(star))).to eq(tools(star))
+    end
+  end
+
   describe '#clear' do
+    let(:pair) do
+      { 'hooks' => { 'PreToolUse' => [old_group, minion_group] } }
+    end
     let(:user_only) do
       { 'hooks' => { 'PreToolUse' => [{ 'hooks' => [user] }] } }
     end
@@ -137,6 +241,22 @@ describe Dude::Hooks::Groups do
       expect(sut.clear(data)).to eq(user_only)
     end
 
+    it 'keeps settings with no hooks' do
+      expect(sut.clear('theme' => 'dark')).to eq('theme' => 'dark')
+    end
+
+    it 'keeps empty hooks' do
+      expect(sut.clear('hooks' => {})).to eq('hooks' => {})
+    end
+
+    it 'keeps null hooks' do
+      expect(sut.clear('hooks' => nil)).to eq('hooks' => nil)
+    end
+
+    it 'takes out the old and the new minion' do
+      expect(sut.clear(pair)).to eq({})
+    end
+
     it 'keeps null groups as they are' do
       expect(sut.clear(null_data)).to eq(null_data)
     end
@@ -147,6 +267,11 @@ describe Dude::Hooks::Groups do
   end
 
   describe '#clear under any matcher' do
+    let(:shared) { rest.merge('hooks' => [user, old_minion]) }
+    let(:rest) { { 'matcher' => 'Bash|Edit|Write', 'hooks' => [user] } }
+    let(:other) { { 'type' => 'command', 'command' => '/bin/mine recap' } }
+    let(:others) { { 'hooks' => [other] } }
+
     def start(matcher, *lines)
       clear('SessionStart', 'matcher' => matcher, 'hooks' => lines)
     end
@@ -161,6 +286,14 @@ describe Dude::Hooks::Groups do
 
     def wide(*lines)
       { 'matcher' => 'startup|resume|compact', 'hooks' => lines }
+    end
+
+    it 'keeps the line of the user beside an old minion' do
+      expect(clear('PreToolUse', shared)).to eq([rest])
+    end
+
+    it 'keeps a recap that is not of dude' do
+      expect(clear('PreCompact', others)).to eq([others])
     end
 
     it 'takes out a recap under a wider matcher' do

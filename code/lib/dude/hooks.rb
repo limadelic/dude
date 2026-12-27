@@ -14,10 +14,12 @@ module Dude
     def initialize(
       bin: Bin.path,
       path: File.join(Local::Session.home, 'settings.json'),
-      record: Settings::SettingsRecord.new
+      record: Settings::SettingsRecord.new,
+      groups: Groups.new(bin),
+      file: Settings::SettingsFile.new(path)
     )
-      @groups = Groups.new(bin)
-      @file = Settings::SettingsFile.new(path)
+      @groups = groups
+      @file = file
       @record = record
     end
 
