@@ -35,7 +35,7 @@ describe Dude::Dudes::Sleep::Restore do
 
   context 'when the row has a job whose scratch folder waits' do
     before do
-      stub(Dude::Dudes::Sleep::Run::Keep).new { keep }
+      stub(Dude::Dudes::Sleep::Run::Keep).new(state_path) { keep }
       stub(keep).restore
       mock(Dude::Dudes::Sleep::Scratch).new('5e6f7a8b') { scratch }
       mock(scratch).restore(job)
