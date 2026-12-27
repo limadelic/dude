@@ -40,6 +40,12 @@ describe Dude::Transcript::TranscriptUsage do
     '"usage":{"input_tokens":100,"output_tokens":50}}}'
   end
 
+  let(:space_time) do
+    '{"timestamp":"2025-10-06 10:30:45Z","sessionId":"sess-123",' \
+    '"message":{"id":"msg-1","model":"claude-opus-5",' \
+    '"usage":{"input_tokens":100,"output_tokens":50}}}'
+  end
+
   let(:no_session) do
     '{"timestamp":"2025-10-06T10:30:45Z",' \
     '"message":{"id":"msg-1","model":"claude-opus-5",' \
@@ -89,6 +95,12 @@ describe Dude::Transcript::TranscriptUsage do
 
     context 'with numeric timestamp' do
       let(:line) { numeric_line }
+
+      it('nil') { expect(result).to be_nil }
+    end
+
+    context 'with a space in place of the T' do
+      let(:line) { space_time }
 
       it('nil') { expect(result).to be_nil }
     end
