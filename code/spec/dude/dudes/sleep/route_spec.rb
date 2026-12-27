@@ -75,23 +75,4 @@ describe Dude::Dudes::Sleep::Route do
       it('finds nothing') { expect(sut.stopped).to be_nil }
     end
   end
-
-  describe '#cwd' do
-    context 'when a job is stopped' do
-      let(:all) { [job] }
-      let(:folder) { '/fixture/walter' }
-
-      it('is the folder of the job') { expect(sut.cwd).to eq '/fixture/job' }
-    end
-
-    context 'when only a folder is given' do
-      let(:folder) { '/fixture/job/../given' }
-
-      it('is the given folder') { expect(sut.cwd).to eq '/fixture/given' }
-    end
-
-    context 'when nothing is known' do
-      it('is empty') { expect(sut.cwd).to be_nil }
-    end
-  end
 end

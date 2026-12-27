@@ -23,13 +23,6 @@ module Dude
           Run::Row.find(rows, @session, @name) || by_name(rows)
         end
 
-        def cwd
-          row = stopped
-          return row['cwd'] if row
-
-          File.expand_path(@folder) if @folder
-        end
-
         private
 
         def by_name(rows)
