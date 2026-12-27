@@ -26,17 +26,14 @@ describe Dude::Uninstall::RosterFile do
       dont_allow(store).write
     end
 
-    it('reads nothing') { sut.run(['a'], []) }
-    it('writes nothing') { sut.run(['a'], []) }
+    it('reads and writes nothing without the lock') { sut.run(['a'], []) }
   end
 
   context 'when the lock does not run the move' do
-    let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {} } }
-
     before do
       stub(files).exist?(path) { true }
       stub(lock).hold
-      stub(files).read(path) { text }
+      dont_allow(files).read(path)
       dont_allow(Dude::Uninstall::Mover).move(path, copy)
     end
 
@@ -48,13 +45,10 @@ describe Dude::Uninstall::RosterFile do
       stub(files).exist?(path) { true }
       stub(lock).hold { |&work| work.call }
       stub(files).read(path) { text }
-    end
-
-    after { sut.run(['a'], []) }
-
-    it('writes the roster without the gone dude') do
       mock(store).write({ 'silos' => { 'b' => {} }, 'doms' => {} })
     end
+
+    it('writes the roster without the gone dude') { sut.run(['a'], []) }
   end
 
   context 'when the roster empties' do

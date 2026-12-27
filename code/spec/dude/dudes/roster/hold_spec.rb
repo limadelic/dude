@@ -18,7 +18,7 @@ describe Dude::Dudes::Roster do
   context 'when the lock does not run the work' do
     before do
       stub(lock).hold
-      stub(store).read { data }
+      dont_allow(store).read
       dont_allow(store).save
     end
 
@@ -69,14 +69,14 @@ describe Dude::Dudes::Roster do
     let(:added) { { 'silos' => rows, 'doms' => {} } }
 
     before do
-      stub(lock).hold { |&work| work.call }
+      mock(lock).hold { |&work| work.call }
       stub(store).read { data }
       stub(cores).follow { |*, &work| work.call }
     end
 
     after { sut.claim('silos', 'otter', otter) }
 
-    it('saves the new row last') { mock(store).save(added) }
+    it('saves the new row') { mock(store).save(added) }
   end
 
   context 'when the row is gone when the lock comes' do
