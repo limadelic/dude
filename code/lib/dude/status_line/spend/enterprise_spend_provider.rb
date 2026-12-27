@@ -16,12 +16,12 @@ module Dude
         def get
           return @spend if defined?(@spend)
 
-          @spend = build_spend_object
+          @spend = load_spend
         end
 
         private
 
-        def build_spend_object
+        def load_spend
           return saved_spend if ENV.key?('DUDE_NO_KEYCHAIN')
 
           live_spend
@@ -33,7 +33,7 @@ module Dude
           token = token_value
           return nil if token.nil? || token.empty?
 
-          prepare_and_return_spend(token)
+          spend_for(token)
         end
 
         def saved_spend
@@ -43,17 +43,17 @@ module Dude
           build_spend(usage)
         end
 
-        def prepare_and_return_spend(token)
+        def spend_for(token)
           usage = fetch_usage(token)
           return nil if usage[:spend].nil?
 
-          ensure_daily_checkpoint_valid(usage[:spend])
+          save_day(usage[:spend])
           build_spend(usage)
         end
 
         def build_spend(usage)
           checkpoint = today_data(usage[:spend])
-          today_spend = calculate_today_spend(usage[:spend], checkpoint)
+          today_spend = spent_today(usage[:spend], checkpoint)
           Dude::StatusLine::Spend::EnterpriseSpend.new(
             usage[:spend], today_spend, nil, nil, checkpoint, usage[:limit]
           )
@@ -62,7 +62,7 @@ module Dude
         def today_data(month_spend)
           data = Dude::StatusLine::Spend::DailyCheckpoint.new.read
           today = Date.today.to_s
-          data = day_start(month_spend) if checkpoint_needs_update?(data, today)
+          data = day_start(month_spend) if stale?(data, today)
           MemoryCheckpoint.new(data)
         end
 
@@ -92,9 +92,9 @@ module Dude
           end
         end
 
-        def ensure_daily_checkpoint_valid(month_spend)
+        def save_day(month_spend)
           checkpoint = Dude::StatusLine::Spend::DailyCheckpoint.new
-          return unless checkpoint_needs_update?(
+          return unless stale?(
             checkpoint.read, Date.today.to_s
           )
 
@@ -102,12 +102,12 @@ module Dude
         rescue StandardError
         end
 
-        def checkpoint_needs_update?(data, today)
+        def stale?(data, today)
           data[:date].nil? || data[:date] != today ||
             data[:month_spend_at_day_start].nil? || data[:days_left].nil?
         end
 
-        def calculate_today_spend(month_spend,
+        def spent_today(month_spend,
           checkpoint = Dude::StatusLine::Spend::DailyCheckpoint.new)
           checkpoint_spent = checkpoint.read[:spent] || 0
           month_spend - checkpoint_spent
