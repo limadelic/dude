@@ -10,11 +10,13 @@ describe Dude::Dudes::Locator do
   let(:base) { 'silo' }
   let(:user) { '/user' }
   let(:dudes) { "#{home}/.claude/dudes" }
+  let(:folders) { [] }
 
   before do
     stub(Dir).home { user }
     stub(files).exist?(anything) { false }
     stub(files).directory?(anything) { false }
+    folders.each { |path| stub(files).directory?(path) { true } }
   end
 
   describe '#found' do
@@ -23,8 +25,7 @@ describe Dude::Dudes::Locator do
     context 'when the base is a folder' do
       let(:base) { 'brimlo' }
       let(:want) { "#{dudes}/brimlo" }
-
-      before { stub(files).directory?(want) { true } }
+      let(:folders) { [want] }
 
       it('takes the base folder') { expect(sut.found).to eq(want) }
     end
@@ -50,8 +51,7 @@ describe Dude::Dudes::Locator do
     context 'when only the base is a folder' do
       let(:base) { 'plum.kano' }
       let(:want) { "#{dudes}/plum.kano" }
-
-      before { stub(files).directory?(want) { true } }
+      let(:folders) { [want] }
 
       it('takes the base folder') { expect(sut.found).to eq(want) }
     end
@@ -59,11 +59,7 @@ describe Dude::Dudes::Locator do
     context 'when the base and the role are folders' do
       let(:base) { 'plum.kano' }
       let(:want) { "#{dudes}/plum.kano" }
-
-      before do
-        stub(files).directory?(want) { true }
-        stub(files).directory?("#{dudes}/kano") { true }
-      end
+      let(:folders) { [want, "#{dudes}/kano"] }
 
       it('takes the base first') { expect(sut.found).to eq(want) }
     end
@@ -71,11 +67,7 @@ describe Dude::Dudes::Locator do
     context 'when the role and the user home are folders' do
       let(:base) { 'plum.kano' }
       let(:want) { "#{dudes}/kano" }
-
-      before do
-        stub(files).directory?(want) { true }
-        stub(files).directory?("#{user}/.claude/dudes/kano") { true }
-      end
+      let(:folders) { [want, "#{user}/.claude/dudes/kano"] }
 
       it('takes the role first') { expect(sut.found).to eq(want) }
     end
@@ -83,12 +75,7 @@ describe Dude::Dudes::Locator do
     context 'when all three homes are folders' do
       let(:base) { 'plum.kano' }
       let(:want) { "#{dudes}/plum.kano" }
-
-      before do
-        stub(files).directory?(want) { true }
-        stub(files).directory?("#{dudes}/kano") { true }
-        stub(files).directory?("#{user}/.claude/dudes/kano") { true }
-      end
+      let(:folders) { [want, "#{dudes}/kano", "#{user}/.claude/dudes/kano"] }
 
       it('takes the base first') { expect(sut.found).to eq(want) }
     end
@@ -97,8 +84,7 @@ describe Dude::Dudes::Locator do
       let(:home) { '/fixture/dom' }
       let(:base) { 'code' }
       let(:want) { "#{user}/.claude/dudes/code" }
-
-      before { stub(files).directory?(want) { true } }
+      let(:folders) { [want] }
 
       it('takes the user home') { expect(sut.found).to eq(want) }
     end
@@ -114,8 +100,7 @@ describe Dude::Dudes::Locator do
     context 'when the role folder is there' do
       let(:base) { 'plum.kano' }
       let(:want) { "#{dudes}/kano" }
-
-      before { stub(files).directory?(want) { true } }
+      let(:folders) { [want] }
 
       it('takes the role folder') { expect(sut.idol).to eq(want) }
     end
@@ -123,8 +108,7 @@ describe Dude::Dudes::Locator do
     context 'when the base has a dot' do
       let(:base) { 'dude.kent' }
       let(:want) { "#{dudes}/kent" }
-
-      before { stub(files).directory?(want) { true } }
+      let(:folders) { [want] }
 
       it('takes the last part') { expect(sut.idol).to eq(want) }
     end
@@ -132,8 +116,7 @@ describe Dude::Dudes::Locator do
     context 'when the base has two dots' do
       let(:base) { 'a.b.c' }
       let(:want) { "#{dudes}/c" }
-
-      before { stub(files).directory?(want) { true } }
+      let(:folders) { [want] }
 
       it('takes the last part') { expect(sut.idol).to eq(want) }
     end
@@ -141,8 +124,7 @@ describe Dude::Dudes::Locator do
     context 'when the base has no dot' do
       let(:base) { 'kent' }
       let(:want) { "#{dudes}/kent" }
-
-      before { stub(files).directory?(want) { true } }
+      let(:folders) { [want] }
 
       it('takes the whole base') { expect(sut.idol).to eq(want) }
     end
