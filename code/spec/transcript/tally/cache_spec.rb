@@ -287,10 +287,22 @@ describe Dude::Transcript::Tally::Cache do
 
     before { sut.from_h(hash_data) }
 
+    let(:json_window) { { start: start, costs: {}, seen_ids: [] } }
+    let(:json_text) do
+      JSON.generate(files: {}, windows: { window => json_window })
+    end
+    let(:json_loaded) do
+      cache = described_class.new(price_table)
+      cache.from_h(JSON.parse(json_text))
+      cache
+    end
+    let(:json_start) { json_loaded.window_start(window) }
+
     it('loads file state') { expect(stored).to eq(file_state) }
     it('loads window start') { expect(sut.window_start(window)).to eq(start) }
     it('loads window costs') { expect(cost).to eq(1.5) }
     it('loads seen ids') { expect(seen).to be true }
+    it('loads start from JSON text') { expect(json_start).to eq(start) }
 
     context 'with empty hash' do
       let(:hash_data) { { files: {}, windows: {} } }
