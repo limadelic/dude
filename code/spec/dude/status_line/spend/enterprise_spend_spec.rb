@@ -55,16 +55,34 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       let(:locked) { {} }
 
       it('shows nothing') { expect(sut.daily_bar).to be_nil }
+    end
 
-      context 'when the month rises between two reads' do
-        let(:month) { 50.0 }
-        let(:later) do
-          described_class.new(60.0, 20.0, clock, calendar, checkpoint, limit)
-        end
+    context 'when the month rises between two reads' do
+      let(:path) { '/home/dude/.claude/status.json' }
+      let(:tmp) { path + '.tmp' }
+      let(:files) { {} }
+      let(:bars) { [50.0, 60.0].map { |month| spend(month).daily_bar } }
 
-        it 'shows nothing in both' do
-          expect([sut, later].map(&:daily_bar)).to eq([nil, nil])
-        end
+      before do
+        stub(Dir).home { '/home/dude' }
+        stub(File).exist?(path) { files.key?(path) }
+        stub(File).read(path) { files[path] }
+        stub(File).write(tmp, is_a(String)) { |_, text| files[tmp] = text }
+        stub(File).rename(tmp, path) { files[path] = files[tmp] }
+      end
+
+      def spend(month)
+        described_class.new(month, today, clock, calendar, nil, limit, rates)
+      end
+
+      it('shows nothing in both') { expect(bars).to eq([nil, nil]) }
+
+      it('saves no lock') { expect { bars }.not_to change(files, :size) }
+
+      context 'with a saved lock' do
+        before { files[path] = JSON.generate(locked) }
+
+        it('keeps the budget') { expect(bars).to eq(['🌞 bar'] * 2) }
       end
     end
 
