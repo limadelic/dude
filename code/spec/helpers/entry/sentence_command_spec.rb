@@ -57,6 +57,8 @@ SAMPLES = {
   'list' => []
 }
 
+USAGE = "Usage: dude FILTERS [COMMAND]\n"
+
 describe Dude::Helpers::Entry::SentenceCommand do
   include RR::DSL
 
@@ -64,25 +66,50 @@ describe Dude::Helpers::Entry::SentenceCommand do
   let(:words) { %w[ls] }
   let(:registry) { Object.new }
   let(:actions) { Dude::Commands::COMMANDS }
+  let(:result) { outcome { sut.call } }
+
+  before { stub(registry).removed { [] } }
+
+  def outcome(&call)
+    err, old = StringIO.new, $stderr
+    $stderr = err
+    [status_of(&call), err.string]
+  ensure
+    $stderr = old
+  end
+
+  def status_of
+    yield
+    0
+  rescue SystemExit => e
+    e.status
+  end
+
+  def guard(*except)
+    (ROUTES.values - except).each { dont_allow(_1).new }
+  end
 
   describe 'list only' do
     let(:words) { %w[doms] }
     let(:list) { Object.new }
 
-    before { stub(Dude::Helpers::Views::ShowCommand).new(words, registry) { list } }
-
-    it 'sends the list to the list command' do
+    before do
+      stub(Dude::Helpers::Views::ShowCommand).new(words, registry) { list }
       mock(list).call
-      sut.call
+      guard(Dude::Helpers::Views::ShowCommand)
+      dont_allow(Dude::Helpers::Notes::LocalNamed).new
     end
+
+    it('sends the list to the list command') { expect(result).to eq([0, '']) }
   end
 
   describe 'routes' do
     let(:command) { Object.new }
+    let(:keys) { ROUTES.keys }
 
-    it 'pins every command word' do
-      expect(ROUTES.keys).to match_array(Dude::Commands::COMMANDS.words)
-    end
+    before { dont_allow(Dude::Helpers::Notes::LocalNamed).new }
+
+    it('pins every command word') { expect(keys).to match_array(actions.words) }
 
     ROUTES.each do |word, klass|
       context "when the word is #{word}" do
@@ -96,14 +123,14 @@ describe Dude::Helpers::Entry::SentenceCommand do
           mock(command).call
         end
 
-        it "calls #{klass} for it" do
-          sut.call
-        end
+        it("calls #{klass} for it") { expect(result).to eq([0, '']) }
       end
     end
   end
 
   describe '#call' do
+    before { dont_allow(Dude::Helpers::Notes::LocalNamed).new }
+
     context 'when the sentence is dude otter rm' do
       let(:words) { %w[@ otter rm] }
       let(:command) { Object.new }
@@ -111,94 +138,66 @@ describe Dude::Helpers::Entry::SentenceCommand do
       before do
         stub(Dude::Helpers::Power::RmCommand).new(words, registry) { command }
         mock(command).call
+        guard(Dude::Helpers::Power::RmCommand)
       end
 
-      it 'calls the command of the word' do
-        sut.call
-      end
+      it('calls the command of the word') { expect(result).to eq([0, '']) }
     end
 
-    context 'when a command word comes after a name' do
-      let(:words) { %w[@ dew help] }
+    context 'when on comes with no name' do
+      let(:words) { %w[on] }
+      let(:command) { Object.new }
+      let(:on_command) { Dude::Helpers::Power::OnCommand }
 
-      it 'sends no message to the dude' do
-        dont_allow(Dude::Dudes::Talk::Message).new
-        expect { sut.call }.to raise_error(SystemExit)
+      before do
+        mock(on_command).new(%w[on @ dude], registry) { command }
+        mock(command).call
+        guard(on_command)
       end
 
-      it 'exits with 1' do
-        expect_abort("help takes no name\n") { sut.call }
-      end
+      it('gives on the default name') { expect(result).to eq([0, '']) }
     end
 
-    context 'when a lone command word comes after a name' do
-      let(:words) { %w[@ dew tcr] }
+    {
+      'a command word after a name' =>
+        [%w[@ dew help], "help takes no name\n"],
+      'a lone command word after a name' =>
+        [%w[@ dew tcr], "tcr takes no name\n"],
+      'a lone command word after a set' =>
+        [%w[loops recap], "recap takes no name\n"],
+      'a lone bar after a set' =>
+        [%w[loops bar], "bar takes no name\n"],
+      'bar with a known word after a set' =>
+        [%w[loops bar brain], "bar takes no name\n"],
+      'a subcommand of dudes after a name' =>
+        [%w[@ dew dudes list], USAGE]
+    }.each do |name, (sentence, text)|
+      context "when #{name}" do
+        let(:words) { sentence }
 
-      it 'sends no message to the dude' do
-        dont_allow(Dude::Dudes::Talk::Message).new
-        expect { sut.call }.to raise_error(SystemExit)
-      end
+        before do
+          dont_allow(Dude::Dudes::Talk::Message).new
+          guard
+        end
 
-      it 'exits with 1' do
-        expect_abort("tcr takes no name\n") { sut.call }
-      end
-    end
+        it('sends no message to the dude') { outcome { sut.call } }
 
-    context 'when a lone command word comes after a set' do
-      let(:words) { %w[loops recap] }
-
-      it 'sends no message to the dude' do
-        dont_allow(Dude::Dudes::Talk::Message).new
-        expect { sut.call }.to raise_error(SystemExit)
-      end
-
-      it 'exits with 1' do
-        expect_abort("recap takes no name\n") { sut.call }
-      end
-    end
-
-    context 'when a lone bar comes after a set' do
-      let(:words) { %w[loops bar] }
-
-      it('takes no name') { expect_abort("bar takes no name\n") { sut.call } }
-    end
-
-    context 'when bar comes with a known word after a set' do
-      let(:words) { %w[loops bar brain] }
-
-      it('takes no name') { expect_abort("bar takes no name\n") { sut.call } }
-    end
-
-    context 'when a subcommand of dudes comes after a name' do
-      let(:words) { %w[@ dew dudes list] }
-
-      it 'sends no message to the dude' do
-        dont_allow(Dude::Dudes::Talk::Message).new
-        expect { sut.call }.to raise_error(SystemExit)
-      end
-
-      it 'exits with 1' do
-        expect { sut.call }.to output(/Usage: dude FILTERS/).to_stderr
-          .and raise_error(SystemExit)
+        it('exits 1 with the text') { expect(result).to eq([1, text]) }
       end
     end
 
     context 'when the sort of a dom is unknown' do
       let(:words) { %w[dom zoo sort] }
       let(:sort) { Object.new }
+      let(:error) { 'dom error: no label for zoo' }
 
       before do
         stub(actions['sort']).new(words, registry) { sort }
-        stub(sort).call do
-          raise Dude::Dom::Unknown, 'dom error: no label for zoo'
-        end
+        stub(sort).call { raise Dude::Dom::Unknown, error }
+        guard(actions['sort'])
       end
 
-      it 'aborts with the message' do
-        expect { sut.call }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end
+      it('aborts with the message') { expect(result).to eq([1, "#{error}\n"]) }
     end
 
     [
@@ -212,8 +211,45 @@ describe Dude::Helpers::Entry::SentenceCommand do
       context "when the sentence is #{sentence.join(' ')}" do
         let(:words) { sentence }
 
-        it_behaves_like 'the usage'
+        before { guard }
+
+        it('prints the usage and exits 1') { expect(result).to eq([1, USAGE]) }
       end
+    end
+  end
+
+  describe 'local of a name' do
+    let(:local) { Object.new }
+
+    {
+      'after a name' => %w[@ walter local],
+      'after a name beside a filter' => %w[@ walter cores local]
+    }.each do |name, sentence|
+      context "when local comes #{name}" do
+        let(:words) { sentence }
+
+        before do
+          mock(Dude::Helpers::Notes::LocalNamed).new(words, registry) { local }
+          mock(local).call
+          guard
+        end
+
+        it('runs the local of the name') { expect(result).to eq([0, '']) }
+      end
+    end
+
+    context 'when another command comes with local after a name' do
+      let(:words) { %w[@ walter new local] }
+      let(:command) { Object.new }
+
+      before do
+        stub(Dude::Helpers::NewCommand).new(words, registry) { command }
+        mock(command).call
+        guard(Dude::Helpers::NewCommand)
+        dont_allow(Dude::Helpers::Notes::LocalNamed).new
+      end
+
+      it('runs the command, not the local') { expect(result).to eq([0, '']) }
     end
   end
 end
