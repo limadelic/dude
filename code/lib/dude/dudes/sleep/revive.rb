@@ -12,7 +12,7 @@ module Dude
 
         def initialize(
           launches, parked: Parked.new, agents: Loops::Agents.new,
-          clock: -> { Time.now.to_f }, sleeper: ->(step) { sleep step }
+          clock: -> { Time.now.to_f }, sleeper: ->(step) { Kernel.sleep step }
         )
           @launches = launches
           @parked = parked
