@@ -14,9 +14,9 @@ module Dude
         settings(name, registry) + skip.call
       end
 
-      def self.settings(name, registry, disk: Resume::Disk.new)
+      def self.settings(name, registry)
         home = registry.known_rows.dig(name, 'home')
-        files = existing(home, disk)
+        files = existing(home, Resume::Disk.new)
         return [] if files.empty?
 
         ['--settings', Birth::Start.settings(home, files)]
