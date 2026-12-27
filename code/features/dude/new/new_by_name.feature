@@ -111,3 +111,16 @@ Feature: New makes a dude in the dom of its caller
   Scenario: A removed dude comes back as a new dude
     * > dude new solo gull dom elm
       | made: gull |
+
+  Scenario: A new dude with a dom and a color has both
+    * > dude new robin dom elm color orange
+      | made: robin |
+    * > dude dom elm
+      | robin |
+    * > cat ~/.claude/jobs/*/state.json
+      | "color":"orange" |
+      | "cwd":"~/elm" |
+    * > ls ~/elm/.claude/dudes
+      | robin |
+    * > ls ~/.claude/jobs/*
+      | order |
