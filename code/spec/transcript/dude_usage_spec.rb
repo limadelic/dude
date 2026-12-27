@@ -134,5 +134,27 @@ describe Dude::Transcript::DudeUsage do
     it 'returns nil for unknown dude' do
       expect(sut.ratio('unknown')).to be_nil
     end
+
+    context 'when a dude has a second session' do
+      before do
+        stub(cache).cost(window, 'session_a2') { 3 }
+        sessions_to_dudes['session_a2'] = 'dude_a'
+      end
+
+      it 'adds up the sessions of a dude' do
+        expect(sut.ratio('dude_a')).to eq(2.25)
+      end
+    end
+
+    context 'when a session has no cost' do
+      before do
+        stub(cache).cost(window, 'session_z') { 0 }
+        sessions_to_dudes['session_z'] = 'dude_z'
+      end
+
+      it 'averages over the dudes with spend, not every session' do
+        expect(sut.ratio('dude_a')).to eq(2.0)
+      end
+    end
   end
 end
