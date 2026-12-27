@@ -17,7 +17,7 @@ describe Dude::Dudes::Moves::SessionRename do
   let(:home) { '/home/otter' }
   let(:job) { "#{home}/.claude/jobs/j1/state.json" }
   let(:session) { "#{home}/.claude/sessions/101.json" }
-  let(:other_session) { "#{home}/.claude/sessions/102.json" }
+  let(:other_file) { "#{home}/.claude/sessions/102.json" }
   let(:transcript) { "#{home}/.claude/projects/p1/#{id}.jsonl" }
   let(:flags) { ['--name', old_name, '--agent', 'claude'] }
   let(:job_state) do
@@ -27,32 +27,35 @@ describe Dude::Dudes::Moves::SessionRename do
     {
       job => JSON.generate(job_state),
       session => JSON.generate('sessionId' => id),
-      other_session => JSON.generate('sessionId' => 'e5f6')
+      other_file => JSON.generate('sessionId' => 'e5f6')
     }
   end
   let(:globs) do
     {
       "#{home}/.claude/jobs/*/state.json" => [job],
-      "#{home}/.claude/sessions/*.json" => [session, other_session],
+      "#{home}/.claude/sessions/*.json" => [session, other_file],
       "#{home}/.claude/projects/*/#{id}.jsonl" => [transcript]
     }
   end
-  let(:links) { [] }
+  let(:link) { false }
   let(:merges) { {} }
-  let(:writes) { {} }
+  let(:named) { { 'name' => new_name, 'nameSource' => 'user' } }
+  let(:job_saved) { merges[job] }
+  let(:flags_saved) { job_saved['respawnFlags'] }
   let(:title_line) do
     %({"type":"custom-title","customTitle":"#{new_name}","sessionId":"#{id}"}\n)
   end
   let(:name_line) do
     %({"type":"agent-name","agentName":"#{new_name}","sessionId":"#{id}"}\n)
   end
+  let(:written) { title_line + name_line }
 
   before do
     stub(Dir).home { home }
-    stub(Dir).glob { |pattern| globs.fetch(pattern) }
-    stub(File).read { |path| files.fetch(path) }
-    stub(File).symlink? { |path| links.include?(path) }
-    stub(File).write { |path, text, options| writes[path] = [text, options] }
+    globs.each { |pattern, paths| stub(Dir).glob(pattern) { paths } }
+    files.each { |path, text| stub(File).read(path) { text } }
+    stub(File).symlink?(transcript) { link }
+    stub(File).write(transcript, anything, mode: 'a') { 0 }
     stub(Dude::Job::StateFile).new do |path|
       Object.new.tap do |state_file|
         stub(state_file).merge { |changes| merges[path] = changes }
@@ -61,108 +64,98 @@ describe Dude::Dudes::Moves::SessionRename do
   end
 
   describe 'job' do
-    it 'gives the job the new name' do
-      sut.call
-      expect(merges[job]).to include('name' => new_name, 'nameSource' => 'user')
-    end
+    let(:moved_flags) { ['--add-dir', plum] }
 
-    it 'sets the value after --name to the new name' do
-      sut.call
-      expect(merges[job]['respawnFlags'])
-        .to eq(['--name', new_name, '--agent', 'claude'])
+    context 'with the flags of the session' do
+      let(:new_flags) { ['--name', new_name, '--agent', 'claude'] }
+      let(:renamed) { named.merge('respawnFlags' => new_flags) }
+
+      before { sut.call }
+
+      it('gives the job the new name') { expect(job_saved).to eq(renamed) }
+      it('renames the --name value') { expect(flags_saved).to eq(new_flags) }
     end
 
     context 'with an agent in agents' do
       let(:agents) { { 'wren' => 'dew' } }
       let(:flags) { ['--agent', 'wren'] }
+      let(:agent_flags) { ['--agent', 'dew'] }
 
-      it 'gives the agent its new name' do
-        sut.call
-        expect(merges[job]['respawnFlags']).to eq(['--agent', 'dew'])
-      end
+      before { sut.call }
+
+      it('gives the agent its name') { expect(flags_saved).to eq(agent_flags) }
     end
 
     context 'with an agent that is not in agents' do
       let(:agents) { { 'wren' => 'dew' } }
       let(:flags) { ['--agent', 'claude'] }
 
-      it 'keeps the agent' do
-        sut.call
-        expect(merges[job]['respawnFlags']).to eq(['--agent', 'claude'])
-      end
+      before { sut.call }
+
+      it('keeps the agent') { expect(flags_saved).to eq(flags) }
     end
 
     context 'with a fork whose agent is its parent agent' do
       let(:agents) { { 'otter' => 'wren' } }
       let(:new_name) { 'wren ⑂ dew' }
       let(:flags) { ['--name', 'otter ⑂ fig', '--agent', 'otter'] }
+      let(:fork_flags) { ['--name', new_name, '--agent', 'wren'] }
 
-      it 'gives the fork the agent of its parent and its own name' do
-        sut.call
-        expect(merges[job]['respawnFlags'])
-          .to eq(['--name', 'wren ⑂ dew', '--agent', 'wren'])
-      end
+      before { sut.call }
+
+      it('fork gets name and agent') { expect(flags_saved).to eq(fork_flags) }
     end
 
     context 'with a home that is in homes' do
       let(:homes) { { fig => plum } }
       let(:flags) { ['--add-dir', fig] }
 
-      before { stub(File).identical?(fig, fig) { true } }
+      before { sut.call }
 
-      it 'gives the flag the new path' do
-        sut.call
-        expect(merges[job]['respawnFlags']).to eq(['--add-dir', plum])
-      end
+      it('moves the home flag') { expect(flags_saved).to eq(moved_flags) }
     end
 
     context 'with a home in another spelling' do
       let(:homes) { { fig => plum } }
       let(:flags) { ['--add-dir', fig_link] }
+      let(:files) { super().merge(fig => '', fig_link => '') }
 
-      before { stub(File).identical?(fig_link, fig) { true } }
-
-      it 'gives the flag the new path' do
+      before do
+        stub(File).identical?(fig_link, fig) { true }
         sut.call
-        expect(merges[job]['respawnFlags']).to eq(['--add-dir', plum])
       end
+
+      it('moves a linked home') { expect(flags_saved).to eq(moved_flags) }
     end
 
     context 'with two --add-dir and one that is not a home' do
       let(:homes) { { fig => plum } }
       let(:flags) { ['--add-dir', fig, '--add-dir', oak] }
+      let(:two_dirs) { ['--add-dir', plum, '--add-dir', oak] }
 
       before do
-        stub(File).identical?(fig, fig) { true }
         stub(File).identical?(oak, fig) { false }
+        sut.call
       end
 
-      it 'changes only the home' do
-        sut.call
-        expect(merges[job]['respawnFlags'])
-          .to eq(['--add-dir', plum, '--add-dir', oak])
-      end
+      it('changes only the home') { expect(flags_saved).to eq(two_dirs) }
     end
 
     context 'with a value equal to a home that is not after --add-dir' do
       let(:homes) { { fig => plum } }
       let(:flags) { ['--settings', fig] }
 
-      before { stub(File).identical?(fig, fig) { true } }
+      before { sut.call }
 
-      it 'keeps the value' do
-        sut.call
-        expect(merges[job]['respawnFlags']).to eq(['--settings', fig])
-      end
+      it('keeps the value') { expect(flags_saved).to eq(flags) }
     end
 
     context 'without respawnFlags' do
       let(:job_state) { { 'sessionId' => id, 'name' => old_name } }
 
-      it 'gives the job no respawnFlags' do
-        sut.call
-        expect(merges[job]).to eq('name' => new_name, 'nameSource' => 'user')
-      end
+      before { sut.call }
+
+      it('gives the job no respawnFlags') { expect(job_saved).to eq(named) }
     end
   end
 
@@ -175,19 +168,17 @@ describe Dude::Dudes::Moves::SessionRename do
       }
     end
 
-    it 'gives the live session the new name' do
-      sut.call
-      expect(merges[session]).to eq('name' => new_name, 'nameSource' => 'user')
+    context 'the session' do
+      before { sut.call }
+
+      it('renames a jobless session') { expect(merges[session]).to eq(named) }
+      it('changes no job') { expect(merges[job]).to be_nil }
     end
 
-    it 'appends the name lines without an agent setting' do
-      sut.call
-      expect(writes[transcript]).to eq([title_line + name_line, { mode: 'a' }])
-    end
+    context 'the transcript' do
+      before { mock(File).write(transcript, written, mode: 'a') }
 
-    it 'changes no job' do
-      sut.call
-      expect(merges).not_to have_key(job)
+      it('appends the name lines without an agent setting') { sut.call }
     end
   end
 
@@ -198,74 +189,55 @@ describe Dude::Dudes::Moves::SessionRename do
       {
         job => JSON.generate(job_state),
         session => JSON.generate('name' => old_name),
-        other_session => JSON.generate('sessionId' => 'e5f6')
+        other_file => JSON.generate('sessionId' => 'e5f6')
       }
     end
     let(:globs) do
       {
         "#{home}/.claude/jobs/*/state.json" => [job],
-        "#{home}/.claude/sessions/*.json" => [session, other_session],
+        "#{home}/.claude/sessions/*.json" => [session, other_file],
         "#{home}/.claude/projects/*/#{id}.jsonl" => []
       }
     end
 
-    before { sut.call }
+    before do
+      dont_allow(File).write
+      sut.call
+    end
 
-    it('changes nothing') { expect([merges, writes]).to eq([{}, {}]) }
+    it('changes nothing') { expect(merges).to eq({}) }
   end
 
   describe 'the session of a job' do
-    let(:named) { { 'name' => new_name, 'nameSource' => 'user' } }
-
     before { sut.call }
 
     it('gets the new name too') { expect(merges[session]).to eq(named) }
   end
 
-  describe 'the session of a removed dude' do
-    let(:new_name) { 'walter1' }
-    let(:named) { { 'name' => 'walter1', 'nameSource' => 'user' } }
-
+  describe 'session' do
     before { sut.call }
 
-    it('gets the walter1 name too') { expect(merges[session]).to eq(named) }
-  end
-
-  describe 'session' do
-    it 'changes no other live session' do
-      sut.call
-      expect(merges).not_to have_key(other_session)
-    end
+    it('changes no other session') { expect(merges[other_file]).to be_nil }
   end
 
   describe 'transcript' do
-    it 'appends the custom title and the agent name' do
-      sut.call
-      expect(writes[transcript]).to eq([title_line + name_line, { mode: 'a' }])
+    context 'with the name lines' do
+      before { mock(File).write(transcript, written, mode: 'a') }
+
+      it('appends the custom title and the agent name once') { sut.call }
     end
 
     context 'with lines false' do
       let(:sut) do
         described_class.new(id, new_name, homes, agents, lines: false)
       end
-      let(:named) { { 'name' => new_name, 'nameSource' => 'user' } }
-      let(:result) { [merges[session], writes] }
-      let(:expected) { [named, {}] }
-
-      before { sut.call }
-
-      it('renames the session only') { expect(result).to eq(expected) }
-    end
-
-    context 'the name lines' do
-      let(:log) { [] }
 
       before do
-        mock(File).write(transcript, title_line + name_line, mode: 'a')
-          .any_times { log << 1 }
+        dont_allow(File).write
+        sut.call
       end
 
-      it('are written once') { expect { sut.call }.to change(log, :size).by(1) }
+      it('renames the session only') { expect(merges[session]).to eq(named) }
     end
 
     context 'with an agent that changed' do
@@ -274,12 +246,11 @@ describe Dude::Dudes::Moves::SessionRename do
       let(:setting_line) do
         %({"type":"agent-setting","agentSetting":"dew","sessionId":"#{id}"}\n)
       end
+      let(:written) { title_line + name_line + setting_line }
 
-      it 'appends the agent setting too' do
-        sut.call
-        expect(writes[transcript].first)
-          .to eq(title_line + name_line + setting_line)
-      end
+      before { mock(File).write(transcript, written, mode: 'a') }
+
+      it('appends the agent setting too') { sut.call }
     end
 
     context 'when the job already has the new name' do
@@ -287,20 +258,17 @@ describe Dude::Dudes::Moves::SessionRename do
         { 'sessionId' => id, 'name' => new_name, 'respawnFlags' => flags }
       end
 
-      it 'appends the name lines' do
-        sut.call
-        expect(writes[transcript])
-          .to eq([title_line + name_line, { mode: 'a' }])
-      end
+      before { mock(File).write(transcript, written, mode: 'a') }
+
+      it('appends the name lines') { sut.call }
     end
 
     context 'when it is a symlink' do
-      let(:links) { [transcript] }
+      let(:link) { true }
 
-      it 'appends nothing' do
-        sut.call
-        expect(writes).to be_empty
-      end
+      before { dont_allow(File).write }
+
+      it('appends nothing') { sut.call }
     end
   end
 end
