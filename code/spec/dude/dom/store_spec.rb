@@ -109,6 +109,16 @@ describe Dude::Dom::Store do
       expect(sut.load.last['path']).to be_nil
     end
 
+    context 'when a dom path starts with a tilde' do
+      let(:dude_doms) do
+        { 'alpha' => { 'label' => '~/dom/alpha🅰', 'path' => '~/dev/alpha' } }
+      end
+
+      it 'gives the full path under the home' do
+        expect(sut.load.first['path']).to eq("#{Spec::Home.dir}/dev/alpha")
+      end
+    end
+
     context 'when the roster is read again' do
       before { mock(registry).load.twice }
 
