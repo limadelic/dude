@@ -12,7 +12,7 @@ module Dude
 
       def call(numbers)
         rows = numbers.map { |number| row_for(number) }
-        rows.map { |row| send_cron_delete(row) }
+        rows.map { |row| send_delete(row) }
       end
 
       private
@@ -22,7 +22,7 @@ module Dude
         row || raise(Error, "no loop #{number}")
       end
 
-      def send_cron_delete(row)
+      def send_delete(row)
         kind = nil
         sent = Dude::Helpers::Power::Attempt.call(row[0]) { kind = message(row).call }
         return false unless sent
