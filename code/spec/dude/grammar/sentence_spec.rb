@@ -275,8 +275,10 @@ describe Dude::Grammar::Sentence do
 
   describe '#list_only?' do
     let(:only) { described_class.new(%w[doms]) }
+    let(:plain) { described_class.new(%w[ls]) }
 
     it('is true for doms') { expect(only).to be_list_only }
+    it('is false for ls') { expect(plain).not_to be_list_only }
   end
 
   describe '.verbs' do
