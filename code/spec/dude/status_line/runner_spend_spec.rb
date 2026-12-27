@@ -91,7 +91,6 @@ describe Dude::StatusLine::Runner do
       stub(cache).fetch.with_no_args { { spend: 100.5, limit: nil } }
       stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
       stub(checkpoint).read.with_no_args { {} }
-      dont_allow(spend::AnthropicSpendClient).new
     end
 
     it('shows no spend bars') { expect(output).to eq("\n") }

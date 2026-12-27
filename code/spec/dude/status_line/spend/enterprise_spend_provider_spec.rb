@@ -79,4 +79,29 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
     it('reads the saved spend from ENV') { expect(bar).to eq '🌛 $40.00' }
   end
+
+  describe 'with a usage that has no spend' do
+    let(:cache) { Object.new }
+    let(:env) { {} }
+    let(:sut) { described_class.new(env:, cache:, checkpoint:) }
+    let(:write) do
+      received(checkpoint).write(
+        spent: nil, date: '2026-06-15',
+        month_spend_at_day_start: nil, days_left: 16
+      ).times(0)
+    end
+
+    before do
+      stub(Date).today { Date.new(2026, 6, 15) }
+      stub(Dude::StatusLine::Spend::AnthropicToken).fetch { 'test_token' }
+      stub(cache).fetch { { spend: nil, limit: nil } }
+      stub(checkpoint).read { {} }
+      stub(checkpoint).write
+      sut.get
+    end
+
+    it('answers nil') { expect(sut.get).to be_nil }
+
+    it('writes no checkpoint') { write.call }
+  end
 end
