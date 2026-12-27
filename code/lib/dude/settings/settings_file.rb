@@ -1,14 +1,14 @@
-require 'fileutils'
 require 'json'
-require 'tempfile'
+require_relative 'swap'
 
 module Dude
   module Settings
     class SettingsFile
       MODE = 0o644
 
-      def initialize(path)
+      def initialize(path, swap: Swap.new)
         @path = path
+        @swap = swap
       end
 
       def read
@@ -19,7 +19,8 @@ module Dude
       end
 
       def write(data)
-        replace(target, "#{JSON.pretty_generate(data)}\n")
+        path = target
+        @swap.write(path, "#{JSON.pretty_generate(data)}\n", mode_of(path))
       end
 
       private
@@ -30,21 +31,6 @@ module Dude
 
       def target
         File.exist?(@path) ? File.realpath(@path) : @path
-      end
-
-      def replace(path, body)
-        FileUtils.mkdir_p(File.dirname(path))
-        Tempfile.create(['.settings', '.tmp'], File.dirname(path)) do |file|
-          stage(file, body, mode_of(path))
-          File.rename(file.path, path)
-        end
-      end
-
-      def stage(file, body, mode)
-        file.chmod(mode)
-        file.binmode
-        file.write(body)
-        file.close
       end
 
       def mode_of(path)

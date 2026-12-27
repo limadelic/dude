@@ -17,14 +17,14 @@ describe Dude::Hooks::Groups do
     { 'matcher' => 'Bash|Edit|Write', 'timeout' => 5, 'hooks' => [old_line] }
   end
   let(:events) { %w[PreToolUse PreCompact SessionStart] }
-  let(:placed) do
-    {
-      'hooks' => {
-        'PreToolUse' => [minion_group],
-        'PreCompact' => [{ 'hooks' => [recap] }],
-        'SessionStart' => [{ 'matcher' => 'compact', 'hooks' => [recap] }]
-      }
-    }
+  let(:bare) { { 'hooks' => [recap] } }
+  let(:compact) { { 'matcher' => 'compact', 'hooks' => [recap] } }
+  let(:placed) { all_hooks([minion_group], [bare], [compact]) }
+
+  def all_hooks(*lists) = { 'hooks' => events.zip(lists).to_h }
+
+  def place(event, *list)
+    sut.place('hooks' => { event => list })['hooks'][event]
   end
 
   describe '#place' do
@@ -94,18 +94,14 @@ describe Dude::Hooks::Groups do
     let(:shared) { { 'matcher' => 'compact', 'hooks' => [user, old] } }
     let(:rest) { { 'matcher' => 'compact', 'hooks' => [user] } }
     let(:startup) { { 'matcher' => 'startup', 'hooks' => [old] } }
-    let(:fresh) { { 'matcher' => 'compact', 'hooks' => [recap] } }
+    let(:slow_startup) { { 'matcher' => 'startup', 'hooks' => [slow] } }
     let(:auto) { { 'matcher' => 'auto|manual', 'hooks' => [slow] } }
     let(:slow_new) { [{ 'hooks' => [recap.merge('timeout' => 300)] }] }
     let(:once) { sut.place('hooks' => { 'SessionStart' => [wide_old, exact] }) }
 
-    def place(event, list)
-      sut.place('hooks' => { event => list })['hooks'][event]
-    end
+    def start(*list) = place('SessionStart', *list)
 
-    def start(*list) = place('SessionStart', list)
-
-    def compact(*list) = place('PreCompact', list)
+    def pre_compact(*list) = place('PreCompact', *list)
 
     it('aims an old line') { expect(start(wide_old)).to eq([wide_new]) }
 
@@ -118,32 +114,41 @@ describe Dude::Hooks::Groups do
     end
 
     it 'keeps a line that does not cover the event' do
-      expect(start(startup)).to eq([startup, fresh])
+      expect(start(startup)).to eq([startup, compact])
+    end
+
+    it 'does not take the timeout of a startup recap' do
+      expect(start(slow_startup)).to eq([slow_startup, compact])
     end
 
     it('changes nothing again') { expect(sut.place(once)).to eq(once) }
 
     it 'keeps the timeout of a pair' do
-      expect(compact(auto, { 'hooks' => [old] })).to eq(slow_new)
+      expect(pre_compact(auto, { 'hooks' => [old] })).to eq(slow_new)
     end
 
-    it('keeps the timeout') { expect(compact(auto)).to eq(slow_new) }
+    it('keeps the timeout') { expect(pre_compact(auto)).to eq(slow_new) }
   end
 
   describe '#place beside other groups' do
     let(:mine) { { 'hooks' => [user] } }
     let(:both) { [old_group, minion_group] }
-    let(:bare) { { 'hooks' => [recap] } }
+    let(:edits) { { 'matcher' => 'Bash|Edit|Write' } }
+    let(:null) { edits.merge('hooks' => nil) }
+    let(:empty) { edits.merge('hooks' => []) }
     let(:manual) { { 'matcher' => 'manual', 'hooks' => [recap] } }
-    let(:compact) { { 'matcher' => 'compact', 'hooks' => [recap] } }
     let(:star) { { 'matcher' => '*', 'hooks' => [recap] } }
     let(:star_old) { { 'matcher' => '*', 'hooks' => [old_minion] } }
     let(:bash_old) { { 'matcher' => 'Bash', 'hooks' => [old_minion] } }
     let(:other) { { 'type' => 'command', 'command' => 'dude minion other' } }
     let(:others) { { 'matcher' => 'Bash|Edit|Write', 'hooks' => [other] } }
 
-    def place(event, *list)
-      sut.place('hooks' => { event => list })['hooks'][event]
+    it 'keeps null hooks under the edit matcher' do
+      expect(place('PreToolUse', null)).to eq([null, minion_group])
+    end
+
+    it 'keeps an empty group under the edit matcher' do
+      expect(place('PreToolUse', empty)).to eq([empty, minion_group])
     end
 
     it 'adds the minion after the line of the user' do
@@ -241,15 +246,8 @@ describe Dude::Hooks::Groups do
     let(:null_data) do
       { 'hooks' => { 'PreToolUse' => [null_group], 'PreCompact' => nil } }
     end
-    let(:data) do
-      {
-        'hooks' => {
-          'PreToolUse' => [{ 'hooks' => [minion, user] }],
-          'PreCompact' => [{ 'hooks' => [recap] }],
-          'SessionStart' => [{ 'matcher' => 'compact', 'hooks' => [recap] }]
-        }
-      }
-    end
+    let(:mixed) { { 'hooks' => [minion, user] } }
+    let(:data) { all_hooks([mixed], [bare], [compact]) }
 
     it 'takes out only ours and keeps the user hooks' do
       expect(sut.clear(data)).to eq(user_only)

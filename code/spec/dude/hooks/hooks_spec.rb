@@ -71,15 +71,15 @@ describe Dude::Hooks do
   end
 
   describe 'off' do
-    before do
-      stub(groups).clear(data) { left }
-      mock(record).forget_hooks
-    end
+    before { stub(groups).clear(data) { left } }
 
     context 'with hooks to take out' do
       let(:left) { other }
 
-      before { mock(file).write(other) }
+      before do
+        mock(file).write(other).ordered
+        mock(record).forget_hooks.ordered
+      end
 
       it 'writes the rest, forgets the record and says off' do
         expect { run('off') }.to output("hooks are off\n").to_stdout
@@ -88,6 +88,8 @@ describe Dude::Hooks do
 
     context 'with no hooks' do
       let(:left) { data }
+
+      before { mock(record).forget_hooks }
 
       it 'writes nothing, forgets the record and says off already' do
         expect { run('off') }.to output("hooks are off already\n").to_stdout
