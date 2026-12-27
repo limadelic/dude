@@ -31,6 +31,15 @@ describe Dude::Helpers::TranscriptCommand do
 
   def scan_help = described_class.start(%w[help scan])
 
+  def stub_store
+    stub(Dude::StatusLine::PriceTable).new { price }
+    stub(Dude::Transcript::Tally::CacheStore).new { store }
+    stub(store).load(price) { cache }
+    stub(store).save(cache)
+  end
+
+  def stub_scanner = stub(scanner).scan(cache, paths, windows)
+
   let(:config) { { class_options: { 'quiet' => true } } }
   let(:made) { described_class.new([], {}, config) }
 
@@ -53,15 +62,11 @@ describe Dude::Helpers::TranscriptCommand do
 
     context 'when the scan finishes' do
       before do
-        mock(scanner).scan(cache, paths, windows)
-        mock(store).save(cache)
+        stub(scanner).scan(cache, paths, windows)
+        stub(store).save(cache)
       end
 
       it('prints scan complete') { expect { scan }.to output(done).to_stdout }
-
-      it('saves the cache that was scanned') { scan }
-
-      it('scans the paths in the 5h and 7d windows') { scan }
 
       context 'with a lock held' do
         let(:held) { true }
@@ -76,28 +81,17 @@ describe Dude::Helpers::TranscriptCommand do
 
         it('deletes nothing') { scan }
       end
+    end
 
-      context 'with the default files' do
-        let(:files) { File }
-        let(:sut) { described_class.new(dirs:, scanner: -> { scanner }) }
-
-        it('checks the lock with File') { scan }
+    context 'when the scan is saved' do
+      before do
+        mock(scanner).scan(cache, paths, windows)
+        mock(store).save(cache)
       end
 
-      context 'with the default dirs' do
-        let(:dirs) { Dir }
-        let(:sut) { described_class.new(files:, scanner: -> { scanner }) }
+      it('saves the cache that was scanned') { scan }
 
-        it('globs the transcripts with Dir') { scan }
-      end
-
-      context 'with the default scanner' do
-        let(:sut) { described_class.new(files:, dirs:) }
-
-        before { mock(Dude::Transcript::Tally::Scanner).new { scanner } }
-
-        it('scans with a Scanner') { scan }
-      end
+      it('scans the paths in the 5h and 7d windows') { scan }
     end
 
     context 'when the scan fails on a file' do
@@ -120,5 +114,51 @@ describe Dude::Helpers::TranscriptCommand do
 
       it('drops the lock') { expect { scan }.to raise_error(Interrupt) }
     end
+  end
+
+  context 'with the default files' do
+    let(:sut) { described_class.new(dirs:, scanner: -> { scanner }) }
+
+    before do
+      stub_store
+      stub_scanner
+      stub(File).expand_path('~/.claude/**/*.jsonl') { jsonl }
+      stub(File).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
+      stub(dirs).glob(jsonl) { paths }
+      mock(File).exist?(lock) { false }
+    end
+
+    it('checks the lock with File') { scan }
+  end
+
+  context 'with the default dirs' do
+    let(:sut) { described_class.new(files:, scanner: -> { scanner }) }
+
+    before do
+      stub_store
+      stub_scanner
+      stub(files).expand_path('~/.claude/**/*.jsonl') { jsonl }
+      stub(files).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
+      stub(files).exist?(lock) { false }
+      mock(Dir).glob(jsonl) { paths }
+    end
+
+    it('globs the transcripts with Dir') { scan }
+  end
+
+  context 'with the default scanner' do
+    let(:sut) { described_class.new(files:, dirs:) }
+
+    before do
+      stub_store
+      stub_scanner
+      stub(files).expand_path('~/.claude/**/*.jsonl') { jsonl }
+      stub(files).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
+      stub(files).exist?(lock) { false }
+      stub(dirs).glob(jsonl) { paths }
+      mock(Dude::Transcript::Tally::Scanner).new { scanner }
+    end
+
+    it('scans with a Scanner') { scan }
   end
 end
