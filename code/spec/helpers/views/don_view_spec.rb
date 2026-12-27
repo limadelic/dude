@@ -1,6 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/views/don_view'
-require_relative '../../../lib/dude/dom/unknown'
+require_relative '../../../lib/dude/refusal'
 
 describe Dude::Helpers::Views::DonView do
   include RR::DSL
@@ -10,6 +10,9 @@ describe Dude::Helpers::Views::DonView do
   let(:registry) { Object.new }
   let(:store) { Object.new }
   let(:dude_list) { Object.new }
+  let(:refusal) { Dude::Refusal }
+  let(:failure) { 'failed: unknown dom: zulu' }
+  let(:row) { "plum\n" }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
@@ -18,22 +21,25 @@ describe Dude::Helpers::Views::DonView do
     stub(dude_list).dons('alpha') { 'plum' }
   end
 
+  def quiet
+    sut.call
+  rescue refusal
+    nil
+  end
+
   describe '#call' do
-    it 'prints the don of the dom' do
-      expect { sut.call }.to output("plum\n").to_stdout
-    end
+    it('prints the don') { expect { sut.call }.to output(row).to_stdout }
 
     context 'when the dom is unknown' do
       let(:words) { %w[don zulu] }
 
       before do
-        stub(store).verify!('zulu') { raise Dude::Dom::Unknown, 'dom error' }
+        stub(store).verify!('zulu') { raise refusal, 'unknown dom: zulu' }
       end
 
-      it 'aborts with the unknown dom and prints no row' do
-        expect { sut.call }.to raise_error(Dude::Dom::Unknown)
-          .and output('').to_stdout
-      end
+      it('aborts') { expect { sut.call }.to raise_error(refusal, failure) }
+
+      it('prints no row') { expect { quiet }.to output('').to_stdout }
     end
   end
 end

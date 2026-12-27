@@ -18,45 +18,42 @@ describe Dude::Helpers::Power::OffCommand do
   end
 
   describe '#call' do
-    it 'turns the set off' do
-      mock(switch).off
-      sut.call
+    context 'when a set is named' do
+      before { mock(switch).off }
+
+      it('turns the set off') { sut.call }
     end
 
     context 'when off is given to a minus color' do
       let(:words) { %w[dom fig -color off] }
 
-      it 'turns the set off' do
-        mock(switch).off
-        expect { sut.call }.not_to raise_error
-      end
+      before { mock(switch).off }
+
+      it('turns the set off past a minus color') { sut.call }
     end
 
     context 'when off is given to a color with another filter' do
       let(:words) { %w[dom fig color forks off] }
 
-      it 'turns the set off' do
-        mock(switch).off
-        expect { sut.call }.not_to raise_error
-      end
+      before { mock(switch).off }
+
+      it('turns the set off past a color filter') { sut.call }
     end
 
     context 'when off is given to a minus filter' do
       let(:words) { %w[dom fig -nags off] }
 
-      it 'turns the set off' do
-        mock(switch).off
-        sut.call
-      end
+      before { mock(switch).off }
+
+      it('turns the set off past a minus filter') { sut.call }
     end
 
     context 'when off is given a dom with a minus filter' do
       let(:words) { %w[dom fig -forks off] }
 
-      it 'turns the set off' do
-        mock(switch).off
-        sut.call
-      end
+      before { mock(switch).off }
+
+      it('turns the set off past a dom with a minus filter') { sut.call }
     end
 
     context 'when off has no filter' do
@@ -88,12 +85,12 @@ describe Dude::Helpers::Power::OffCommand do
     context 'when off is given to a list' do
       let(:words) { %w[nags loops off] }
 
-      before { stub(lists).listed? { true } }
-
-      it 'clears the rows of the list command' do
+      before do
+        stub(lists).listed? { true }
         mock(lists).off
-        sut.call
       end
+
+      it('clears the rows of the list command') { sut.call }
     end
   end
 end

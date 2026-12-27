@@ -15,18 +15,14 @@ describe Dude::Helpers::Power::OnCommand do
   end
 
   describe '#call' do
-    it 'turns the set on' do
-      mock(switch).on
-      sut.call
-    end
+    before { mock(switch).on }
+
+    it('turns the set on') { sut.call }
 
     context 'when on is given to a color' do
       let(:words) { %w[dom fig color on] }
 
-      it 'turns the set on' do
-        mock(switch).on
-        sut.call
-      end
+      it('turns the set on past a color') { sut.call }
     end
   end
 end

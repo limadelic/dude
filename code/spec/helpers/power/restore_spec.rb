@@ -32,6 +32,12 @@ describe Dude::Helpers::Power::Restore do
     stub(relaunch).call { results }
   end
 
+  def quiet
+    sut.call
+  rescue SystemExit
+    nil
+  end
+
   describe '#call' do
     context 'when the words name a dom' do
       before do
@@ -40,7 +46,7 @@ describe Dude::Helpers::Power::Restore do
         mock_unmarks
       end
 
-      it 'unmarks the dude and prints its line' do
+      it('unmarks the dude and prints its line') do
         expect { sut.call }.to output("back: otter\n").to_stdout
       end
 
@@ -48,7 +54,7 @@ describe Dude::Helpers::Power::Restore do
         let(:targets) { [] }
         let(:results) { [] }
 
-        it 'restores the dom and prints nothing' do
+        it('restores the dom and prints nothing') do
           expect { sut.call }.to output('').to_stdout
         end
       end
@@ -60,12 +66,12 @@ describe Dude::Helpers::Power::Restore do
           [['otter', :failed, 'otter: boom'], ['gull', :ok, nil]]
         end
 
-        it 'prints both lines and exits 1' do
-          expect do
-            expect { sut.call }
-              .to raise_error(SystemExit) { |e| expect(e.status).to eq 1 }
-          end
-            .to output("failed: otter: boom\nback: gull\n").to_stdout
+        let(:text) { "failed: otter: boom\nback: gull\n" }
+
+        it('prints both lines') { expect { quiet }.to output(text).to_stdout }
+
+        it('exits 1') do
+          expect { sut.call }.to raise_error(having_attributes(status: 1))
         end
       end
     end
@@ -78,7 +84,7 @@ describe Dude::Helpers::Power::Restore do
         mock_unmarks
       end
 
-      it 'restores the dude only and prints its line' do
+      it('restores the dude only and prints its line') do
         expect { sut.call }.to output("back: otter\n").to_stdout
       end
     end

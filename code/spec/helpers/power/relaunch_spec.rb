@@ -24,17 +24,17 @@ describe Dude::Helpers::Power::Relaunch do
   context 'when the second on finds a live session with no state' do
     let(:targets) { [['robin', session, folder]] }
     let(:live) { [{ 'name' => 'robin', 'id' => job }] }
+    let(:expected) { [['robin', :failed, "no state for job #{job}"]] }
 
     before do
       stub(parked).read do
         { 'robin' => { 'id' => '5e6f7a8b', 'color' => 'green' } }
       end
+      dont_allow(parked).forget
     end
 
-    it 'fails with the no state line only and keeps the parked row' do
-      dont_allow(parked).forget
-      expect(sut.call).to eq([['robin', :failed, "no state for job #{job}"]])
-    end
+    it('fails with the no state line') { expect(sut.call).to eq expected }
+    it('keeps the parked row') { sut.call }
   end
 
   context 'when Revive fails one dude and brings up the other' do
@@ -44,12 +44,22 @@ describe Dude::Helpers::Power::Relaunch do
     let(:robin_wake) { Object.new }
     let(:wren_wake) { Object.new }
     let(:revive) { Object.new }
+    let(:settled) do
+      [
+        ['robin', :failed, "no state for job #{job}"],
+        ['wren', :launched, 'job2']
+      ]
+    end
 
     before do
       stub(robin_wake).call { 'job1' }
       stub(wren_wake).call { 'job2' }
-      stub(Dude::Dudes::Sleep::Wake).new('robin', session, folder) { robin_wake }
-      stub(Dude::Dudes::Sleep::Wake).new('wren', '9c8d7e6f-x', folder) { wren_wake }
+      stub(Dude::Dudes::Sleep::Wake).new('robin', session, folder) do
+        robin_wake
+      end
+      stub(Dude::Dudes::Sleep::Wake).new('wren', '9c8d7e6f-x', folder) do
+        wren_wake
+      end
       stub(Dude::Dudes::Sleep::Revive).new(
         {
           'robin' => 'job1',
@@ -62,43 +72,33 @@ describe Dude::Helpers::Power::Relaunch do
       stub(revive).failed { { 'robin' => "no state for job #{job}" } }
     end
 
-    let(:settled) do
-      [
-        ['robin', :failed, "no state for job #{job}"],
-        ['wren', :launched, 'job2']
-      ]
-    end
-
-    it 'settles the failed dude with its line and the other as launched' do
-      expect(sut.call).to eq settled
-    end
+    it('settles both dudes') { expect(sut.call).to eq settled }
   end
 
   context 'when the dude has no session id' do
     let(:targets) { [['otter', nil, folder]] }
+    let(:revive) { Object.new }
+    let(:expected) { [['otter', :failed, 'no session: otter']] }
 
     before do
       stub(Dude::Dudes::Sleep::Revive).new({}) { revive }
       stub(revive).call { {} }
       stub(revive).failed { {} }
-    end
-
-    let(:revive) { Object.new }
-
-    it 'fails the dude with the no session line' do
-      expect(sut.call).to eq [['otter', :failed, 'no session: otter']]
-    end
-
-    it 'wakes no claude for it' do
       dont_allow(Dude::Dudes::Sleep::Wake).new
-      sut.call
     end
+
+    it('fails the dude with no session') { expect(sut.call).to eq expected }
+    it('wakes no claude for it') { sut.call }
   end
 
   context 'when the launch does not come up in time' do
     let(:targets) { [['otter', session, folder]] }
     let(:wake) { Object.new }
     let(:revive) { Object.new }
+    let(:limit) { Dude::Dudes::Sleep::Revive::LIMIT }
+    let(:expected) do
+      [['otter', :failed, "otter: not live after #{limit} s, state no job"]]
+    end
 
     before do
       stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
@@ -108,9 +108,8 @@ describe Dude::Helpers::Power::Relaunch do
       stub(revive).failed { {} }
     end
 
-    it 'fails the dude with the time limit and its state' do
-      expect(sut.call)
-        .to eq [['otter', :failed, 'otter: not live after 60 s, state no job']]
+    it('fails the dude with the time limit and its state') do
+      expect(sut.call).to eq expected
     end
   end
 
@@ -118,6 +117,7 @@ describe Dude::Helpers::Power::Relaunch do
     let(:targets) { [['otter', session, folder]] }
     let(:wake) { Object.new }
     let(:revive) { Object.new }
+    let(:expected) { [['otter', :failed, 'otter: no room']] }
 
     before do
       stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
@@ -127,14 +127,14 @@ describe Dude::Helpers::Power::Relaunch do
       stub(revive).failed { {} }
     end
 
-    it 'fails the dude with its name and the error' do
-      expect(sut.call).to eq [['otter', :failed, 'otter: no room']]
-    end
+    it('fails the dude with its error') { expect(sut.call).to eq expected }
   end
 
   context 'when Wake brings up no job, the dude is reported as on' do
     let(:targets) { [['otter', session, folder]] }
     let(:wake) { Object.new }
+    let(:revive) { Object.new }
+    let(:expected) { [['otter', :on, false]] }
 
     before do
       stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
@@ -145,10 +145,6 @@ describe Dude::Helpers::Power::Relaunch do
       dont_allow(Dude::Dudes::Claude).run
     end
 
-    let(:revive) { Object.new }
-
-    it 'wakes it through Wake only and reports it as on' do
-      expect(sut.call).to eq [['otter', :on, false]]
-    end
+    it('reports the dude as on') { expect(sut.call).to eq expected }
   end
 end
