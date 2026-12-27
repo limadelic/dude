@@ -13,10 +13,7 @@ module Dude
 
       def parent_id(path)
         parts = path.split('/')
-        subagents_index = parts.index('subagents')
-        return nil unless subagents_index > 0
-
-        parts[subagents_index - 1]
+        parts[parts.index('subagents') - 1]
       end
 
       def own_id(path)

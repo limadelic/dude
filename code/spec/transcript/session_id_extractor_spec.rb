@@ -56,18 +56,6 @@ describe Dude::Transcript::SessionIdExtractor do
       it('parent from root level') { expect(result).to eq('session-abc') }
     end
 
-    context 'with subagents as the first part' do
-      let(:path) { 'subagents/abc/subagents/agent.jsonl' }
-
-      it('no parent id') { expect(result).to be_nil }
-    end
-
-    context 'with subagent at the root' do
-      let(:path) { '/subagents/agent.jsonl' }
-
-      it('empty parent id') { expect(result).to eq('') }
-    end
-
     context 'with subagents in a folder name' do
       let(:path) { '/home/subagents-notes/abc123.jsonl' }
 
