@@ -1,14 +1,13 @@
-require_relative '../helpers/json'
+require_relative '../json_file'
 
 module Dude
   module StatusLine
     class Account
-      include Dude::Helpers::Json
-
       SUBSCRIPTIONS = %w[claude_max claude_pro]
 
-      def initialize(session)
+      def initialize(session, files: JsonFile)
         @session = session
+        @files = files
       end
 
       def subscription?
@@ -29,9 +28,15 @@ module Dude
 
       def config
         @config ||= begin
-          json = read_json(File.expand_path('~/.claude.json'))
+          json = read_json
           json.is_a?(Hash) ? json : {}
         end
+      end
+
+      def read_json
+        @files.new(File.expand_path('~/.claude.json')).read
+      rescue JSON::ParserError, SystemCallError
+        nil
       end
     end
   end

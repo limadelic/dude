@@ -47,6 +47,28 @@ describe Dude::StatusLine::Runner do
     it('peeks the context') { expect(sut.draw(%w[context])).to eq('🧠 🎭') }
   end
 
+  context 'when no piece is on' do
+    before do
+      stub(bar).enabled { [] }
+      stub(builder).build([]) { [] }
+    end
+
+    it('draws an empty line') { expect(printed).to eq("\n") }
+  end
+
+  context 'when the json is empty' do
+    let(:sut) do
+      described_class.new('{}', bars: bars, bar: bar, sections: sections)
+    end
+
+    before do
+      stub(sections).new({}, 0, 30, {}) { builder }
+      stub(Dude::StatusLine::Account).new({}) { account }
+    end
+
+    it('draws an empty session') { expect(printed).to end_with(line) }
+  end
+
   context 'when the json does not parse' do
     let(:sut) do
       described_class.new('not json', bars: bars, bar: bar, sections: sections)

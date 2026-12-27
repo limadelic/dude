@@ -8,7 +8,7 @@ module Dude
     end
 
     def read
-      File.exist?(@path) ? JSON.parse(File.read(@path)) : nil
+      File.exist?(@path) ? JSON.parse(File.read(@path, encoding: 'UTF-8')) : nil
     end
 
     def write(data)

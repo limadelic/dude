@@ -24,7 +24,7 @@ describe Dude::JsonFile do
     context 'when the file has JSON' do
       before do
         stub(File).exist?(path) { true }
-        stub(File).read(path) { JSON.generate(data) }
+        stub(File).read(path, encoding: 'UTF-8') { JSON.generate(data) }
       end
 
       it('reads the parsed JSON of the file') { expect(sut.read).to eq(data) }
@@ -33,7 +33,7 @@ describe Dude::JsonFile do
     context 'when the file has null' do
       before do
         stub(File).exist?(path) { true }
-        stub(File).read(path) { 'null' }
+        stub(File).read(path, encoding: 'UTF-8') { 'null' }
       end
 
       it('reads null as nil') { expect(sut.read).to be_nil }
@@ -42,7 +42,7 @@ describe Dude::JsonFile do
     context 'when the file is broken' do
       before do
         stub(File).exist?(path) { true }
-        stub(File).read(path) { '{' }
+        stub(File).read(path, encoding: 'UTF-8') { '{' }
       end
 
       it('raises on a broken file') { expect { read }.to raise_error(error) }

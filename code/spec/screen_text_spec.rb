@@ -72,15 +72,18 @@ RSpec.describe ScreenText do
   end
 
   describe '#capture' do
+    let(:home) { '/made/home' }
+    let(:env) { sut.command_env(home:) }
+
     before do
+      stub(FileUtils).mkdir_p
       mock(GemSandbox).answers({}) { [['GEM_PATH', '/g']] }
-      stub(sut).lane { '/fake/home/lane' }
       stub(Spec::OpenCheck).paths(env, %w[-lic], names) { ['/wrong/open', nil] }
       dont_allow(Open3).capture3
     end
 
     it 'raises before the command starts' do
-      expect { sut.capture('touch', 'x') }.to raise_error(wrong_msg)
+      expect { sut.capture('touch', 'x', home:) }.to raise_error(wrong_msg)
     end
   end
 

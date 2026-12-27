@@ -28,7 +28,6 @@ ENV.delete('GIT_INDEX_FILE')
 # See https://rubydoc.info/gems/rspec-core/RSpec/Core/Configuration
 
 require_relative '../lib/spec/helpers'
-require_relative 'examples/shared'
 
 RSpec.configure do |config|
   # rspec-expectations config goes here. You can use an alternate

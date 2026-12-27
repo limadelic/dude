@@ -7,12 +7,18 @@ module ScreenText
     @gem_path ||= GemSandbox.answers({}).to_h['GEM_PATH'].to_s
   end
 
-  def capture(*command, input: '')
-    Spec::OpenCheck.run(openers, command_env, %w[-lic], guarded)
-    options = { chdir: @folder || lane, stdin_data: input }
-    @screen, errors, status = Open3.capture3(command_env, *command, **options)
+  def capture(*command, input: '', home: @home)
+    env = guarded_env(home)
+    options = { chdir: @folder || lane(home:), stdin_data: input }
+    @screen, errors, status = Open3.capture3(env, *command, **options)
     @output = @screen + errors
     @status = status.exitstatus
+  end
+
+  def guarded_env(home)
+    env = command_env(home:)
+    Spec::OpenCheck.run(openers, env, %w[-lic], guarded)
+    env
   end
 
   def openers
@@ -23,9 +29,9 @@ module ScreenText
     Spec::OpenCheck::NAMES
   end
 
-  def command_env
+  def command_env(home: @home)
     vars = {
-      'HOME' => @home,
+      'HOME' => home,
       'CLAUDE_CODE_SESSION_ID' => @session_id,
       'GEM_PATH' => ScreenText.gem_path,
       'skip_global_compinit' => '1'
@@ -35,8 +41,8 @@ module ScreenText
 
   def unbundled = ENV.keys.grep(/\A(BUNDLE|RUBY)/).to_h { [_1, nil] }
 
-  def lane
-    File.join(@home, 'lane').tap { FileUtils.mkdir_p(_1) }
+  def lane(home: @home)
+    File.join(home, 'lane').tap { FileUtils.mkdir_p(_1) }
   end
 
   def screen_text(text)

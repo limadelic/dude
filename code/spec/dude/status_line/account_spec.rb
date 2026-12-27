@@ -2,108 +2,129 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/account'
 
 describe Dude::StatusLine::Account do
-  include_context 'made-up home'
+  include RR::DSL
 
-  let(:sut) { described_class.new(session) }
+  let(:path) { File.expand_path('~/.claude.json') }
+  let(:file) { Object.new }
+  let(:files) { Dude::JsonFile }
   let(:session) { {} }
-  let(:account) { {} }
+  let(:sut) { described_class.new(session, files: files) }
 
-  def save_account
-    write_json(JSON.generate('oauthAccount' => account))
+  def reads(data)
+    json = file
+    stub(files).new(path) { json }
+    stub(json).read { data }
+  end
+
+  def file_has(account)
+    reads('oauthAccount' => account)
+  end
+
+  def broken_file
+    json = file
+    stub(files).new(path) { json }
+    stub(json).read { raise JSON::ParserError, 'broken' }
   end
 
   describe 'email' do
+    let(:email) { sut.email }
+
     context 'with an email in claude.json' do
-      let(:account) { { 'emailAddress' => 'ham@example.test' } }
+      before { file_has('emailAddress' => 'ham@example.test') }
 
-      before { save_account }
-
-      it('is the email') { expect(sut.email).to eq('ham@example.test') }
+      it('is the email') { expect(email).to eq('ham@example.test') }
     end
 
     context 'without an email in claude.json' do
-      before { save_account }
+      before { file_has({}) }
 
-      it('is nil') { expect(sut.email).to be_nil }
+      it('is nil') { expect(email).to be_nil }
     end
 
     context 'without a file' do
-      it('is nil') { expect(sut.email).to be_nil }
+      before { reads(nil) }
+
+      it('is nil when the file is missing') { expect(email).to be_nil }
     end
 
     context 'with a broken file' do
-      before { write_json('{ "oauthAccount": ') }
+      before { broken_file }
 
-      it('is nil') { expect(sut.email).to be_nil }
+      it('is nil when the file is broken') { expect(email).to be_nil }
+    end
+
+    context 'with no files given' do
+      let(:sut) { described_class.new(session) }
+
+      before { reads({}) }
+
+      it('reads the claude.json of the home') { expect(email).to be_nil }
     end
   end
 
   describe 'subscription?' do
+    let(:subscribed) { sut.subscription? }
+
     context 'with rate_limits in the session' do
       let(:session) { { 'rate_limits' => { 'five_hour' => {} } } }
 
-      it('is a subscription') { expect(sut.subscription?).to be true }
+      it('is a subscription') { expect(subscribed).to be true }
     end
 
-    context 'with rate_limits and a file that is no subscription' do
+    context 'with rate_limits it does not read the file' do
       let(:session) { { 'rate_limits' => { 'five_hour' => {} } } }
-      let(:account) { { 'organizationType' => 'claude_other' } }
 
-      before { save_account }
+      before { dont_allow(files).new }
 
-      it('is a subscription') { expect(sut.subscription?).to be true }
+      it('is a subscription') { expect(subscribed).to be true }
     end
 
     context 'with empty rate_limits in the session' do
       let(:session) { { 'rate_limits' => {} } }
 
-      it('is a subscription') { expect(sut.subscription?).to be true }
+      it('is a subscription') { expect(subscribed).to be true }
     end
 
     context 'without rate_limits and a Max organization' do
-      let(:account) { { 'organizationType' => 'claude_max' } }
+      before { file_has('organizationType' => 'claude_max') }
 
-      before { save_account }
-
-      it('is a subscription') { expect(sut.subscription?).to be true }
+      it('is a Max subscription') { expect(subscribed).to be true }
     end
 
     context 'without rate_limits and a Pro organization' do
-      let(:account) { { 'organizationType' => 'claude_pro' } }
+      before { file_has('organizationType' => 'claude_pro') }
 
-      before { save_account }
-
-      it('is a subscription') { expect(sut.subscription?).to be true }
+      it('is a Pro subscription') { expect(subscribed).to be true }
     end
 
     context 'without rate_limits and an unknown organization' do
-      let(:account) { { 'organizationType' => 'claude_other' } }
+      before { file_has('organizationType' => 'claude_other') }
 
-      before { save_account }
-
-      it('is not a subscription') { expect(sut.subscription?).to be false }
+      it('is not a subscription') { expect(subscribed).to be false }
     end
 
     context 'without rate_limits and no file' do
-      it('is not a subscription') { expect(sut.subscription?).to be false }
+      before { reads(nil) }
+
+      it('is no subscription without a file') { expect(subscribed).to be false }
     end
 
     context 'without rate_limits and a broken file' do
-      before { write_json('{ "oauthAccount": ') }
+      before { broken_file }
 
-      it('is not a subscription') { expect(sut.subscription?).to be false }
+      it('is not a subscription when broken') { expect(subscribed).to be false }
     end
 
     context 'without rate_limits and no oauthAccount' do
-      before { write_json('{}') }
+      before { reads({}) }
 
-      it('is not a subscription') { expect(sut.subscription?).to be false }
+      it('no subscription, no account') { expect(subscribed).to be false }
     end
 
     context 'without rate_limits and a null oauthAccount' do
-      before { write_json('{ "oauthAccount": null }') }
+      before { reads('oauthAccount' => nil) }
 
-      it('is not a subscription') { expect(sut.subscription?).to be false }
+      it('is not a subscription when null') { expect(subscribed).to be false }
     end
   end
 end
