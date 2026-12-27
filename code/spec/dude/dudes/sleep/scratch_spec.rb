@@ -204,7 +204,7 @@ describe Dude::Dudes::Sleep::Scratch do
         mock(files).rename(parked, target) { raise Errno::EACCES }
       end
 
-      it('lets the error go by') { expect { result }.not_to raise_error }
+      it('gives nil when the move fails') { expect(result).to eq nil }
     end
 
     context 'when the off folder is read-only' do
@@ -214,7 +214,7 @@ describe Dude::Dudes::Sleep::Scratch do
         dont_allow(files).rename
       end
 
-      it('moves nothing and lets go') { expect { result }.not_to raise_error }
+      it('gives nil when the folder is read-only') { expect(result).to eq nil }
     end
   end
 
