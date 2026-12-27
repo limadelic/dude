@@ -80,28 +80,76 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     it('reads the saved spend from ENV') { expect(bar).to eq '🌛 $40.00' }
   end
 
-  describe 'with a usage that has no spend' do
+  describe 'with a spend for the day' do
     let(:cache) { Object.new }
     let(:env) { {} }
+    let(:colors) { Dude::StatusLine::Format::COLORS }
+    let(:usage) { { spend: 40.0, limit: nil } }
     let(:sut) { described_class.new(env:, cache:, checkpoint:) }
-    let(:write) do
-      received(checkpoint).write(
-        spent: nil, date: '2026-06-15',
-        month_spend_at_day_start: nil, days_left: 16
-      ).times(0)
+    let(:day) do
+      {
+        spent: 30.0, date: '2026-06-15',
+        month_spend_at_day_start: 30.0, days_left: 16
+      }
+    end
+    let(:day_start) do
+      {
+        spent: 40.0, date: '2026-06-15',
+        month_spend_at_day_start: 40.0, days_left: 16
+      }
     end
 
     before do
       stub(Date).today { Date.new(2026, 6, 15) }
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch { 'test_token' }
-      stub(cache).fetch { { spend: nil, limit: nil } }
-      stub(checkpoint).read { {} }
-      stub(checkpoint).write
-      sut.get
+      stub(cache).fetch { usage }
+      stub(checkpoint).read { day }
     end
 
-    it('answers nil') { expect(sut.get).to be_nil }
+    context 'with a checkpoint of today' do
+      let(:write) { received(checkpoint).write(**day_start).times(0) }
 
-    it('writes no checkpoint') { write.call }
+      before do
+        stub(checkpoint).write
+        sut.get
+      end
+
+      it('writes no checkpoint') { write.call }
+    end
+
+    {
+      'of another day' => {
+        spent: 30.0, date: '2026-06-14',
+        month_spend_at_day_start: 30.0, days_left: 16
+      },
+      'with no month start' => {
+        spent: 30.0, date: '2026-06-15', days_left: 16
+      },
+      'with no days left' => {
+        spent: 30.0, date: '2026-06-15', month_spend_at_day_start: 30.0
+      }
+    }.each do |name, stale|
+      context name do
+        let(:day) { stale }
+
+        before { mock(checkpoint).write(**day_start) }
+
+        it('saves the day start') { sut.get }
+      end
+    end
+
+    context 'with a limit' do
+      let(:usage) { { spend: 40.0, limit: 200.0 } }
+      let(:expected) { "#{colors[:yellow]}🌞 ████████░#{colors[:reset]}" }
+
+      before do
+        stub(ENV).[]('TERMINAL_EMULATOR') { nil }
+        stub(Time).now { Time.new(2026, 6, 15, 12) }
+      end
+
+      let(:bar) { sut.get.daily_bar }
+
+      it('shows the day against the limit') { expect(bar).to eq expected }
+    end
   end
 end
