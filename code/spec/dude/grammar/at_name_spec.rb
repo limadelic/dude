@@ -31,6 +31,12 @@ describe Dude::Grammar::AtName do
 
   def run(args) = described_class.new(args, %w[yolo])
 
+  def value
+    yield
+  rescue Dude::Refusal => error
+    error.message
+  end
+
   {
     'bare mv after a name' => [[:special], %w[@dune.sage off mv], %w[usage]],
     'name then mv' => [[:special], %w[@dune.sage mv], nil],
@@ -41,7 +47,7 @@ describe Dude::Grammar::AtName do
     'dashed name' => [[:head], %w[yolo @dune-sage], %w[usage]],
     'plain word name' => [[:name_of, 'dune-sage'], %w[yolo], 'dune-sage']
   }.each do |name, (meth, args, wanted)|
-    it(name) { expect(run(args).public_send(*meth)).to eq(wanted) }
+    it(name) { expect(value { run(args).public_send(*meth) }).to eq(wanted) }
   end
 
   context 'with the breaks the sweep found' do
@@ -78,9 +84,9 @@ describe Dude::Grammar::AtName do
 
   context 'with the new and mv names the sweep found' do
     let(:lone_new) { run(%w[new]) }
-    let(:new_name) { run(%w[new @dune.sage]) }
-    let(:new_bad) { run(%w[new @dune-sage]) }
-    let(:new_rest) { run(%w[new @dune.sage solo]) }
+    let(:new_name) { value { run(%w[new @dune.sage]).special } }
+    let(:new_bad) { value { run(%w[new @dune-sage]).special } }
+    let(:new_rest) { value { run(%w[new @dune.sage solo]).special } }
     let(:mv_bad) { run(%w[mv @dune-sage]) }
     let(:rest_want) { %w[new dune.sage solo] }
     let(:nags) { run(%w[new nags]) }
@@ -89,9 +95,9 @@ describe Dude::Grammar::AtName do
     def named_new(word) = run(['new', word]).special
 
     it('keeps a lone new') { expect(lone_new.special).to eq(%w[new]) }
-    it('takes the name') { expect(new_name.special).to eq(%w[new dune.sage]) }
-    it('usage for a bad name') { expect(new_bad.special).to eq(%w[usage]) }
-    it('keeps words after name') { expect(new_rest.special).to eq(rest_want) }
+    it('takes the name') { expect(new_name).to eq(%w[new dune.sage]) }
+    it('usage for a bad name') { expect(new_bad).to eq(%w[usage]) }
+    it('keeps words after name') { expect(new_rest).to eq(rest_want) }
     it('usage for a bad mv name') { expect(mv_bad.special).to eq(%w[usage]) }
     %w[solo fork dom color].each do |word|
       it("keeps #{word}") { expect { named_new(word) }.not_to raise_error }
