@@ -7,6 +7,7 @@ describe Dude::Transcript::Tally::CacheStore do
 
   let(:path) { '/home/user/.claude/dude/usage_cache.json' }
   let(:temp_path) { "#{path}.tmp.#{$$}" }
+  let(:json) { '{"files":{},"windows":{}}' }
   let(:files) { Object.new }
   let(:tools) { Object.new }
   let(:price_table) { Object.new }
@@ -17,43 +18,42 @@ describe Dude::Transcript::Tally::CacheStore do
 
     before { stub(Dude::Transcript::Tally::Cache).new(price_table) { cache } }
 
-    context 'when the file exists' do
+    context 'when the file is read' do
       before do
-        stub(files).exist?(path) { true }
         stub(files).read(path, encoding: Encoding::UTF_8) { '{"files":{}}' }
         mock(cache).from_h({ 'files' => {} })
       end
 
-      it('returns the cache') { expect(sut.load(price_table)).to be cache }
+      it('fills the cache') { expect(sut.load(price_table)).to be cache }
     end
 
-    context 'when the file does not exist' do
+    context 'when the file is missing' do
       before do
-        stub(files).exist?(path) { false }
+        stub(files).read(path, encoding: Encoding::UTF_8) do
+          raise Errno::ENOENT
+        end
         dont_allow(cache).from_h
       end
 
-      it('returns the cache') { expect(sut.load(price_table)).to be cache }
+      it('returns a fresh cache') { expect(sut.load(price_table)).to be cache }
     end
 
     context 'when the JSON is invalid' do
       before do
-        stub(files).exist?(path) { true }
         stub(files).read(path, encoding: Encoding::UTF_8) { '{ nope' }
         dont_allow(cache).from_h
       end
 
-      it('returns the cache') { expect(sut.load(price_table)).to be cache }
+      it('returns a fresh cache') { expect(sut.load(price_table)).to be cache }
     end
 
     context 'when the read raises' do
       before do
-        stub(files).exist?(path) { true }
         stub(files).read(path, encoding: Encoding::UTF_8) { raise IOError }
         dont_allow(cache).from_h
       end
 
-      it('returns the cache') { expect(sut.load(price_table)).to be cache }
+      it('returns a fresh cache') { expect(sut.load(price_table)).to be cache }
     end
   end
 
@@ -64,10 +64,7 @@ describe Dude::Transcript::Tally::CacheStore do
     let(:loaded) { described_class.new(path, files:, tools:).load(price_table) }
     let(:state) { loaded.file_state('/path/to/transcript.jsonl') }
 
-    before do
-      stub(files).exist?(path) { true }
-      stub(files).read(path, encoding: Encoding::UTF_8) { text }
-    end
+    before { stub(files).read(path, encoding: Encoding::UTF_8) { text } }
 
     it('finds the Float mtime') { expect(state).to eq [1.5, 5000] }
   end
@@ -75,37 +72,36 @@ describe Dude::Transcript::Tally::CacheStore do
   describe '#save' do
     let(:cache) { Object.new }
 
-    before do
-      stub(cache).to_h { { files: {}, windows: {} } }
-      stub(files).rename { :renamed }
-    end
+    before { stub(cache).to_h { { files: {}, windows: {} } } }
 
     context 'when the folder is made' do
       before do
         mock(tools).mkdir_p('/home/user/.claude/dude')
         stub(files).write
+        stub(files).rename
       end
 
-      it('renames the temp file') { expect(sut.save(cache)).to eq :renamed }
+      it('makes the folder') { sut.save(cache) }
     end
 
     context 'when the cache is written' do
       before do
         stub(tools).mkdir_p
-        mock(files).write(temp_path, '{"files":{},"windows":{}}')
+        mock(files).write(temp_path, json)
+        stub(files).rename
       end
 
-      it('renames the temp file') { expect(sut.save(cache)).to eq :renamed }
+      it('writes the cache JSON to the temp path') { sut.save(cache) }
     end
 
     context 'when the temp file is renamed' do
       before do
         stub(tools).mkdir_p
-        stub(files).write
-        mock(files).rename(temp_path, path) { :renamed }
+        mock(files).write(temp_path, json).ordered
+        mock(files).rename(temp_path, path).ordered
       end
 
-      it('renames the temp file') { expect(sut.save(cache)).to eq :renamed }
+      it('renames the temp file after the write') { sut.save(cache) }
     end
   end
 
@@ -129,7 +125,7 @@ describe Dude::Transcript::Tally::CacheStore do
 
     context 'with the default path' do
       let(:default_sut) { described_class.new(nil, files:, tools:) }
-      let(:default_path) { File.expand_path(described_class::DEFAULT_PATH) }
+      let(:default_path) { File.expand_path('~/.claude/dude/usage_cache.json') }
 
       before { mock(files).rename(is_a(String), default_path) }
 

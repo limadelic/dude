@@ -16,7 +16,7 @@ module Dude
 
         def load(price_table)
           cache = Cache.new(price_table)
-          cache.from_h(read) if @files.exist?(@path)
+          cache.from_h(read)
           cache
         rescue StandardError
           Cache.new(price_table)
