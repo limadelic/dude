@@ -29,6 +29,10 @@ module Dude
           @windows.dig(window_name, :costs, session_id) || 0
         end
 
+        def session_ids
+          @windows.each_value.flat_map { |window| window[:costs].keys }.uniq
+        end
+
         def has_seen_id?(window_name, id)
           @windows.dig(window_name, :seen_ids)&.include?(id) || false
         end

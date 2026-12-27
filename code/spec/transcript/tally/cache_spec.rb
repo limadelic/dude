@@ -304,6 +304,17 @@ describe Dude::Transcript::Tally::Cache do
     end
   end
 
+  describe '#session_ids' do
+    let(:five) { { costs: { 'walter' => 1, 'donny' => 2 } } }
+    let(:seven) { { costs: { 'walter' => 3, 'maude' => 4 } } }
+
+    before { sut.from_h(files: {}, windows: { '5h' => five, '7d' => seven }) }
+
+    it 'names each session of the windows one time' do
+      expect(sut.session_ids).to eq(%w[walter donny maude])
+    end
+  end
+
   describe 'multiple windows' do
     let(:window_2) { 'week' }
     let(:window_2_start) { 500 }

@@ -13,12 +13,12 @@ module Dude
         DEFAULT_CACHE_PATH = '~/.claude/dude/usage_cache.json'
 
         def initialize(session_data, window:, cache: nil, registry: nil,
-          cache_path: nil)
+          cache_path: nil, staleness: checker(cache_path))
           @session = session_data
           @window = window
           @cache = cache
           @registry = registry
-          @cache_path = cache_path || File.expand_path(DEFAULT_CACHE_PATH)
+          @staleness = staleness
         end
 
         def call
@@ -40,8 +40,14 @@ module Dude
 
         private
 
+        def checker(path)
+          Dude::Transcript::CacheStalenessChecker.new(
+            path || File.expand_path(DEFAULT_CACHE_PATH)
+          )
+        end
+
         def cache_is_stale?
-          Dude::Transcript::CacheStalenessChecker.new(@cache_path).stale?
+          @staleness.stale?
         end
 
         def band_for_dude(dude_id)
@@ -86,7 +92,7 @@ module Dude
         def sessions_to_dudes
           roster = dude_registry.roster
 
-          session_ids.each_with_object({}) do |session_id, map|
+          cache_store.session_ids.each_with_object({}) do |session_id, map|
             dude_id = find_dude_for_session(session_id, roster)
             map[session_id] = dude_id if dude_id
           end
@@ -97,11 +103,6 @@ module Dude
             return dude_data['id'] if dude_data['id'] == session_id
           end
           current_dude
-        end
-
-        def session_ids
-          windows = cache_store.instance_variable_get(:@windows)
-          windows.each_value.flat_map { |window| window[:costs].keys }.uniq
         end
 
         def band_color(ratio, active_count)

@@ -334,6 +334,7 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       stub(Dude::Transcript::Tally::CacheStore).new { cache_store }
       stub(cache_store).load { cache }
+      stub(cache).session_ids { [] }
       stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load
       stub(registry).roster { {} }
@@ -467,6 +468,7 @@ describe Dude::StatusLine::Runner do
       stub(Dude::Pomo::Pomo).new { instance_double(Dude::Pomo::Pomo, to_s: nil) }
       stub(Dude::Transcript::Tally::CacheStore).new { cache_store }
       stub(cache_store).load { cache }
+      stub(cache).session_ids { [] }
       stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load
       stub(registry).roster { {} }
@@ -602,7 +604,7 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       stub(Dude::Transcript::Tally::CacheStore).new { cache_store }
       stub(cache_store).load { cache }
-      stub(cache).instance_variable_get { {} }
+      stub(cache).session_ids { [] }
       stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load
       stub(registry).roster { {} }
@@ -655,6 +657,7 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::Spend::AnthropicToken).fetch { '' }
       stub(Dude::Transcript::Tally::CacheStore).new { cache_store }
       stub(cache_store).load { cache }
+      stub(cache).session_ids { [] }
       stub(Dude::Transcript::DudeRegistry).new { registry }
       stub(registry).load
       stub(registry).roster { {} }
