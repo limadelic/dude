@@ -14,7 +14,7 @@ module Dude
           end
 
           def self.of(rows, name)
-            rows.select { |row| row['name'] == name && row['state'] != 'stopped' }
+            rows.select { _1['name'] == name && _1['state'] != 'stopped' }
           end
 
           def self.session(rows, name, id)
