@@ -78,7 +78,7 @@ describe Dude::Dudes::Sleep::Route do
     let(:sut) { described_class.new('walter', session) }
     let(:live) { [{ 'name' => 'walter', 'sessionId' => 'other' }] }
 
-    before { stub(Dude::Loops::Agents).new { agents } }
+    before { stub(Dude::Loops::Agents).new.with_no_args { agents } }
 
     it('asks the loops for the rows') { expect(sut.live).to eq live.first }
   end
