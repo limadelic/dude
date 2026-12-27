@@ -6,9 +6,14 @@ module Dude
   module Transcript
     module Tally
       class Scanner
+        def initialize(files: File, usage: TranscriptUsage.new,
+          extractor: SessionIdExtractor.new)
+          @files = files
+          @usage = usage
+          @extractor = extractor
+        end
+
         def scan(cache, paths, windows)
-          @usage = TranscriptUsage.new
-          @extractor = SessionIdExtractor.new
           @windows = windows
           @cache = cache
 
@@ -18,7 +23,7 @@ module Dude
         private
 
         def scan_file(path)
-          stat = File.stat(path)
+          stat = @files.stat(path)
           return if should_skip?(path, stat)
 
           offset = resume_offset(@cache.file_state(path), stat.size)
@@ -64,7 +69,7 @@ module Dude
         end
 
         def read_file_from(path, offset)
-          f = File.open(path, 'rb')
+          f = @files.open(path, 'rb')
           f.seek(offset) if offset > 0
           content = f.read
           f.close
