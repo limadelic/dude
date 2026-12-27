@@ -232,10 +232,13 @@ describe Dude::Transcript::RequestCounter do
 
   context 'when the saved state is not a hash' do
     let(:odd) { counts_of(sut.advance(path, 'broken')) }
+    let(:listed) { counts_of(sut.advance(path, [])) }
 
     before { holds(disk, path, 0, [first]) }
 
     it('counts from the start') { expect(odd).to eq('opus' => 1) }
+
+    it('counts from the start for a list') { expect(listed).to eq('opus' => 1) }
   end
 
   {
@@ -244,7 +247,12 @@ describe Dude::Transcript::RequestCounter do
     'a JSON string' => "\"text\"\n",
     'a message that is text' => "{\"message\":\"x\"}\n",
     'a request without a model' => "{\"message\":{\"id\":\"msg-0\"}}\n",
-    'a request without an id' => "{\"message\":{\"model\":\"claude-opus-5\"}}\n"
+    'a request without an id' =>
+      "{\"message\":{\"model\":\"claude-opus-5\"}}\n",
+    'an id outside the message' =>
+      "{\"message\":{\"model\":\"claude-opus-5\"},\"id\":\"msg-0\"}\n",
+    'a model that is not text' =>
+      "{\"message\":{\"model\":null,\"id\":\"msg-0\"}}\n"
   }.each do |name, junk|
     context "with #{name}" do
       before { holds(disk, path, 0, [junk, first]) }
@@ -348,6 +356,15 @@ describe Dude::Transcript::RequestCounter do
     before { holds(disk, path, 0, [half_line, second]) }
 
     it('counts the request') { expect(counts).to eq('opus' => 1, 'haiku' => 1) }
+  end
+
+  context 'with a multi-byte char in a request' do
+    let(:body) { { model: 'claude-opus-5', id: 'msg-9', text: 'é' } }
+    let(:accented) { "#{JSON.generate(message: body)}\n" }
+
+    before { holds(disk, path, 0, [accented]) }
+
+    it('saves the offset in bytes') { expect(offset).to eq(accented.bytesize) }
   end
 
   context 'with a budget of three lines' do
