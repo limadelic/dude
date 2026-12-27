@@ -40,7 +40,13 @@ describe Dude::Helpers::Target::Targets do
 
   def target(name) = sut.send(:target, name)
 
-  def called = sut.call.map(&:name)
+  def found(object = sut)
+    object.call
+  rescue SystemExit, StandardError => e
+    e.message
+  end
+
+  def called = found.map(&:name)
 
   def refused(name)
     raise_error(SystemExit, "failed: more than one dude named #{name}")
@@ -59,7 +65,7 @@ describe Dude::Helpers::Target::Targets do
       stub_doms
     end
 
-    it('gives the name, id and dom') { expect(sut.call).to eq(wanted) }
+    it('gives the name, id and dom') { expect(found).to eq(wanted) }
 
     context 'when a fork has no dom' do
       let(:roster) do
@@ -78,7 +84,7 @@ describe Dude::Helpers::Target::Targets do
       end
       let(:wanted) { [move.new('wren', 'w9', 'fig')] }
 
-      it('gives the live session id') { expect(sut.call).to eq(wanted) }
+      it('gives the live session id') { expect(found).to eq(wanted) }
     end
 
     context 'when the roster row of a dude is off' do
@@ -86,7 +92,7 @@ describe Dude::Helpers::Target::Targets do
         [{ 'name' => 'wren', 'sessionId' => 'w9', 'state' => 'stopped' }]
       end
 
-      it('keeps the roster session id') { expect(sut.call).to eq(wanted) }
+      it('keeps the roster session id') { expect(found).to eq(wanted) }
     end
 
     context 'when a stopped row has the name of a live one' do
@@ -98,7 +104,7 @@ describe Dude::Helpers::Target::Targets do
       end
       let(:wanted) { [move.new('wren', 'w9', 'fig')] }
 
-      it('refuses nothing') { expect(sut.call).to eq(wanted) }
+      it('refuses nothing') { expect(found).to eq(wanted) }
     end
 
     context 'when the dude has no roster row' do
@@ -118,7 +124,7 @@ describe Dude::Helpers::Target::Targets do
         end
         let(:wanted) { [move.new('heron', 'h1', 'plum')] }
 
-        it('gives the live session') { expect(sut.call).to eq(wanted) }
+        it('gives the live session') { expect(found).to eq(wanted) }
       end
 
       context 'when the only row is stopped' do
@@ -127,7 +133,7 @@ describe Dude::Helpers::Target::Targets do
         end
         let(:wanted) { [move.new('heron', 'h0', 'plum')] }
 
-        it('gives the stopped session') { expect(sut.call).to eq(wanted) }
+        it('gives the stopped session') { expect(found).to eq(wanted) }
       end
 
       context 'when the dude of the name went aside' do
@@ -138,7 +144,7 @@ describe Dude::Helpers::Target::Targets do
           ]
         end
 
-        it('gives the live id') { expect(sut.call.map(&:id)).to eq(['x9']) }
+        it('gives the live id') { expect(found.map(&:id)).to eq(['x9']) }
       end
 
       context 'when a fork of the name is live too' do
@@ -152,7 +158,7 @@ describe Dude::Helpers::Target::Targets do
         end
         let(:wanted) { [move.new('otter', 'o9', 'plum')] }
 
-        it('gives only the live session') { expect(sut.call).to eq(wanted) }
+        it('gives only the live session') { expect(found).to eq(wanted) }
       end
     end
 
@@ -167,7 +173,7 @@ describe Dude::Helpers::Target::Targets do
       let(:parked_rows) { { fork => { 'id' => 't1' } } }
       let(:wanted) { [move.new(fork, 't1', 'fig')] }
 
-      it('gives the parked id') { expect(sut.call).to eq(wanted) }
+      it('gives the parked id') { expect(found).to eq(wanted) }
     end
 
     context 'when the dude is parked and not live' do
@@ -175,7 +181,7 @@ describe Dude::Helpers::Target::Targets do
       let(:parked_rows) { { 'wick' => { 'id' => 'p1', 'cwd' => '/x' } } }
       let(:wanted) { [move.new('wick', 'p1', nil)] }
 
-      it('gives the parked id and no dom') { expect(sut.call).to eq(wanted) }
+      it('gives the parked id and no dom') { expect(found).to eq(wanted) }
     end
 
     context 'when no store has the name' do
@@ -213,7 +219,7 @@ describe Dude::Helpers::Target::Targets do
       let(:names) { [] }
       let(:wanted) { [] }
 
-      it('gives an empty list') { expect(sut.call).to eq(wanted) }
+      it('gives an empty list') { expect(found).to eq(wanted) }
     end
 
     context 'when two live rows have the name of a roster row' do
@@ -253,7 +259,7 @@ describe Dude::Helpers::Target::Targets do
     context 'when the live session of a roster row has no session id' do
       let(:agent_rows) { [{ 'name' => 'wren', 'sessionId' => nil }] }
 
-      it('gives the roster id') { expect(sut.call).to eq(wanted) }
+      it('gives the roster id') { expect(found).to eq(wanted) }
     end
   end
 
@@ -299,11 +305,12 @@ describe Dude::Helpers::Target::Targets do
     context 'when the dude has a roster row' do
       before { mock(agents).rows('--all') { agent_rows } }
 
-      it('reads the agents once') { sut.call }
+      it('reads the agents once') { found }
     end
 
     context 'when the dude is live with no roster row' do
       let(:names) { ['heron'] }
+      let(:wanted) { [move.new('heron', 'h1', 'plum')] }
 
       before do
         stub(Dude::Dom::Store).new(registry) { store }
@@ -313,7 +320,7 @@ describe Dude::Helpers::Target::Targets do
         mock(assignment).dom_of(agent_rows.first) { 'plum' }.ordered
       end
 
-      it('reads the agents, then the assignment, then the dom') { sut.call }
+      it('reads in order and gives the dom') { expect(found).to eq(wanted) }
     end
   end
 
@@ -329,7 +336,7 @@ describe Dude::Helpers::Target::Targets do
         stub_doms
       end
 
-      it('sets aside after the refusal, before the pick') { sut.call }
+      it('sets aside after the refusal, before the pick') { found }
     end
 
     context 'when takeover is off' do
@@ -341,7 +348,7 @@ describe Dude::Helpers::Target::Targets do
         dont_allow(aside).takeover
       end
 
-      it('sets nothing aside') { off.call }
+      it('sets nothing aside') { found(off) }
     end
   end
 end
