@@ -1,14 +1,13 @@
 require_relative '../claude'
 require_relative '../claude/no_state'
 require_relative 'run/keep'
-require_relative 'parked'
 require_relative 'scratch'
 
 module Dude
   module Dudes
     module Sleep
       class Restore
-        def initialize(name, job, parked = Parked.new)
+        def initialize(name, job, parked)
           @name = name
           @job = job
           @parked = parked
