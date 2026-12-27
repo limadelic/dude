@@ -1,0 +1,115 @@
+RSpec.describe Spec::Path::Host do
+  include RR::DSL
+
+  let(:host) { Spec::Path::Host }
+  let(:env) { { 'HOME' => '/h' } }
+
+  describe '.mktmpdir' do
+    subject(:act) { host.mktmpdir('guard') }
+
+    before { mock(Dir).mktmpdir('guard') { '/tmp/g1' } }
+
+    it('makes a temp dir') { expect(act).to eq '/tmp/g1' }
+  end
+
+  describe '.files' do
+    subject(:act) { host.files('/d') }
+
+    before do
+      mock(Dir).glob('/d/**/*') { ['/d/a', '/d/sub'] }
+      stub(File).file?('/d/a') { true }
+      stub(File).file?('/d/sub') { false }
+    end
+
+    it('lists only the plain files') { expect(act).to eq ['/d/a'] }
+  end
+
+  describe '.binread' do
+    subject(:act) { host.binread('/p') }
+
+    before { mock(File).binread('/p') { 'bytes' } }
+
+    it('reads the bytes') { expect(act).to eq 'bytes' }
+  end
+
+  describe '.read' do
+    subject(:act) { host.read('/p') }
+
+    context 'when the file is there' do
+      before do
+        stub(File).exist?('/p') { true }
+        mock(File).read('/p') { 'text' }
+      end
+
+      it('reads the text') { expect(act).to eq 'text' }
+    end
+
+    context 'when the file is not there' do
+      before do
+        stub(File).exist?('/p') { false }
+        stub(File).read('/p') { 'other' }
+      end
+
+      it('gives an empty text') { expect(act).to eq '' }
+    end
+  end
+
+  describe '.script' do
+    subject(:act) { host.script('/p', 'echo') }
+
+    before do
+      mock(File).write('/p', 'echo') { 4 }
+      mock(File).chmod(0o755, '/p') { 1 }
+    end
+
+    it('writes and makes it executable') { expect(act).to eq 1 }
+  end
+
+  describe '.remove' do
+    subject(:act) { host.remove('/p') }
+
+    before { mock(FileUtils).rm_rf('/p') { 0 } }
+
+    it('removes the path') { expect(act).to eq 0 }
+  end
+
+  describe '.which' do
+    subject(:act) { host.which('zsh', '/a:/b') }
+
+    context 'when an executable file is in the path' do
+      before do
+        stub(File).executable?('/a/zsh') { false }
+        stub(File).executable?('/b/zsh') { true }
+      end
+
+      it('gives the executable') { expect(act).to eq '/b/zsh' }
+    end
+
+    context 'when the file is there but not executable' do
+      subject(:act) { host.which('zsh', '/a') }
+
+      before do
+        stub(File).file?('/a/zsh') { true }
+        stub(File).executable?('/a/zsh') { false }
+      end
+
+      it('gives an empty path') { expect(act).to eq '' }
+    end
+
+    context 'when no file is there' do
+      subject(:act) { host.which('zsh', '/a') }
+
+      before { stub(File).executable?('/a/zsh') { false } }
+
+      it('gives an empty path') { expect(act).to eq '' }
+    end
+  end
+
+  describe '.shell' do
+    subject(:act) { host.shell(env, 'zsh', '-ic', 'x') }
+
+    before { mock(Open3).capture3(env, 'zsh', '-ic', 'x') { ['out', 'e', 0] } }
+
+    it('gives the stdout') { expect(act).to eq 'out' }
+  end
+end
