@@ -54,7 +54,7 @@ module Dude
 
       def current = @file.read || {}
 
-      def recorded(part) = current.fetch(part, [])
+      def recorded(part) = current[part] || []
 
       def delete
         @files.delete(@path) if @files.exist?(@path)

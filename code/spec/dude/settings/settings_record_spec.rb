@@ -188,6 +188,14 @@ describe Dude::Settings::SettingsRecord do
 
       it('keeps the status line') { sut.add_hooks({}, after) }
     end
+
+    context 'with null hooks in the record' do
+      let(:record) { { 'hooks' => nil } }
+
+      before { mock(store).write({ 'hooks' => [recap] }) }
+
+      it('records the new line over the null') { sut.add_hooks({}, after) }
+    end
   end
 
   describe '#forget_hooks' do
@@ -228,6 +236,14 @@ describe Dude::Settings::SettingsRecord do
     end
   end
 
+  describe 'the default path' do
+    let(:sut) { described_class.new(files:) }
+
+    before { mock(Dude::Local::Session).home { '/h' } }
+
+    it('keeps the record under the home') { sut.forget_bar }
+  end
+
   describe 'the default files' do
     let(:sut) { described_class.new(path) }
     let(:record) { { 'statusLine' => entry } }
@@ -237,6 +253,6 @@ describe Dude::Settings::SettingsRecord do
       mock(File).delete(path)
     end
 
-    it('removes the file on the disk') { sut.forget_bar }
+    it('deletes the file through File') { sut.forget_bar }
   end
 end
