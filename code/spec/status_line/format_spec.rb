@@ -18,7 +18,7 @@ describe Dude::StatusLine::Format do
   let(:bars) { '█████░░░░' }
 
   describe 'codes' do
-    let(:sgr) do
+    let(:pins) do
       {
         "\e[31m" => :red,
         "\e[32m" => :green,
@@ -32,10 +32,10 @@ describe Dude::StatusLine::Format do
     end
 
     described_class::COLORS.each_key do |key|
-      it("sets #{key} to its code") { expect(sgr[colors[key]]).to eq(key) }
+      it("sets #{key} to its code") { expect(pins[colors[key]]).to eq(key) }
     end
 
-    it('sets white to its code') { expect(sgr[white]).to eq(:white) }
+    it('sets white to its code') { expect(pins[white]).to eq(:white) }
   end
 
   describe '#clamp' do
@@ -230,13 +230,14 @@ describe Dude::StatusLine::Format do
       let(:on_yellow) { emoji_group('🎭', 5, true, yellow) }
       let(:on_red) { emoji_group('🎭', 5, true, red) }
 
-      let(:want_yellow) { "#{bg_yellow}\e[30m🎭⁵#{reset}" }
+      let(:black) { "\e[30m" }
+      let(:want_yellow) { "#{bg_yellow}#{black}🎭⁵#{reset}" }
       let(:want_red) { "#{bg_red}#{white}🎭⁵#{reset}" }
 
       before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
       it('includes background color') { expect(output).to include(bg_green) }
-      it('uses black text on yellow') { expect(on_yellow).to include("\e[30m") }
+      it('uses black text on yellow') { expect(on_yellow).to include(black) }
       it('uses yellow background') { expect(on_yellow).to eq(want_yellow) }
       it('uses red background') { expect(on_red).to eq(want_red) }
       it('white text on green') { expect(output).to include(white) }
@@ -274,10 +275,14 @@ describe Dude::StatusLine::Format do
   end
 
   describe '.strip' do
+    codes = described_class::COLORS
+
     {
-      'removes ANSI codes' => ["\e[32mtest\e[0m", 'test'],
+      'removes ANSI codes' => ["#{codes[:green]}test#{codes[:reset]}", 'test'],
       'preserves non-ANSI text' => ['plain text', 'plain text'],
-      'removes multiple ANSI codes' => ["\e[32m🎭\e[42m⁵\e[0m", '🎭⁵']
+      'removes multiple ANSI codes' => [
+        "#{codes[:green]}🎭#{codes[:bg_green]}⁵#{codes[:reset]}", '🎭⁵'
+      ]
     }.each do |name, (input, wanted)|
       it(name) { expect(fmt.strip(input)).to eq(wanted) }
     end
