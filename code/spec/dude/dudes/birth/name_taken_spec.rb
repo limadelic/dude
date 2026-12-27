@@ -72,6 +72,18 @@ describe Dude::Dudes::Birth::NameTaken do
       end
     end
 
+    context 'when the default parked list has the name' do
+      let(:sut) { described_class.new(name, registry, live) }
+      let(:fallback) { Object.new }
+
+      before do
+        stub(Dude::Dudes::Sleep::Parked).new.with_no_args { fallback }
+        stub(fallback).read { { 'wren' => { 'id' => 'w1' } } }
+      end
+
+      it('is true') { expect(sut.call).to be(true) }
+    end
+
     context 'when a live row has no name' do
       let(:live) { [{ 'id' => 'h1', 'name' => nil, 'sessionId' => 'h1' }] }
 
