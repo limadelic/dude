@@ -1,0 +1,75 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/power/drop_struck'
+
+describe Dude::Helpers::Power::DropStruck do
+  include RR::DSL
+
+  let(:sut) { described_class.new(words, registry) }
+  let(:words) { %w[@ walter rm] }
+  let(:registry) { Object.new }
+  let(:known) { Object.new }
+  let(:roster) { Object.new }
+  let(:forks) { {} }
+  let(:hidden) { ['walter'] }
+
+  before do
+    stub(registry).removed_rows { forks }
+    stub(Dude::Dudes::Lists::Known).new(registry) { known }
+    stub(known).hidden { hidden }
+    stub(Dude::Dudes::Roster).new { roster }
+    stub(roster).drop
+  end
+
+  describe '#call' do
+    context 'when the words name a struck dude' do
+      before { mock(roster).drop('silos', 'walter') }
+
+      it 'drops the dude for good and returns its name' do
+        expect(sut.call).to eq ['walter']
+      end
+    end
+
+    context 'when the struck dude has a removed fork' do
+      let(:forks) { { 'walter ⑂ dew' => { 'parent' => 'walter' } } }
+
+      before do
+        mock(roster).drop('silos', 'walter ⑂ dew').ordered
+        mock(roster).drop('silos', 'walter').ordered
+      end
+
+      it 'drops the fork before the dude' do
+        expect(sut.call).to eq ['walter']
+      end
+    end
+
+    context 'when a removed fork belongs to another dude' do
+      let(:forks) { { 'reed ⑂ dew' => { 'parent' => 'reed' } } }
+
+      before { dont_allow(roster).drop('silos', 'reed ⑂ dew') }
+
+      it 'leaves that fork in the roster' do
+        expect(sut.call).to eq ['walter']
+      end
+    end
+
+    context 'when the name has a live session' do
+      let(:hidden) { [] }
+
+      before { dont_allow(roster).drop }
+
+      it 'drops nothing and returns nothing' do
+        expect(sut.call).to be_nil
+      end
+    end
+
+    context 'when the words mix a struck dude with a live one' do
+      let(:words) { %w[@ walter kent rm] }
+
+      before { dont_allow(roster).drop }
+
+      it 'drops nothing and leaves the set to the refusal' do
+        expect(sut.call).to be_nil
+      end
+    end
+  end
+end

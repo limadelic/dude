@@ -11,6 +11,7 @@ describe Dude::Helpers::Power::RetireCommand do
   let(:retirement) { Object.new }
   let(:park) { Object.new }
   let(:writer) { Object.new }
+  let(:struck) { Object.new }
   let(:otter) { Dude::Helpers::Target::MoveTarget.new('otter', 'o1', 'plum') }
   let(:dudes) { [otter] }
   let(:gull) { Dude::Helpers::Target::MoveTarget.new('gull', 'g1', 'plum') }
@@ -38,9 +39,22 @@ describe Dude::Helpers::Power::RetireCommand do
     stub(park).call
     stub(Dude::Dudes::Roster).new { writer }
     stub(writer).remove
+    stub(Dude::Helpers::Power::DropStruck).new(words, registry) { struck }
+    stub(struck).call
   end
 
   describe '#remove' do
+    context 'when the struck dudes are all taken out' do
+      before do
+        stub(struck).call { ['walter'] }
+        dont_allow(Dude::Helpers::Target::Targets).new
+      end
+
+      it 'prints the struck dude and takes nothing more out' do
+        expect { remove }.to output("removed: walter\n").to_stdout
+      end
+    end
+
     context 'when the dude is parked and marked' do
       before do
         mock(park).call.ordered
