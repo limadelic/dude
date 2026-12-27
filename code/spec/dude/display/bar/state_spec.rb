@@ -269,12 +269,16 @@ describe Dude::Display::Bar::State do
     end
 
     context 'with the default store' do
-      let(:sut) { described_class.new(path, files:, tools:) }
+      let(:sut) { described_class.new(files:, tools:) }
       let(:data) { { 'pieces' => { 'models' => false } } }
 
-      before { mock(Dude::Settings::SettingsFile).new(path) { store } }
+      before do
+        stub(Dir).home { '/h' }
+        mock(Dude::Settings::SettingsFile)
+          .new('/h/.claude/dude/bar.json') { store }
+      end
 
-      it('reads the stored file') { expect(sut.states['models']).to be(false) }
+      it('reads bar.json') { expect(sut.states['models']).to be(false) }
     end
   end
 end
