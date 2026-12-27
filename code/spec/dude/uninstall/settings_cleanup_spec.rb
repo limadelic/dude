@@ -15,7 +15,7 @@ describe Dude::Uninstall::SettingsCleanup do
     )
   end
   let(:result) { sut.run }
-  let(:left) { sut.record_left? }
+  let(:record_kept) { sut.record_left? }
   let(:status) do
     { 'type' => 'command', 'command' => '/x/bin/dude status_line' }
   end
@@ -29,17 +29,13 @@ describe Dude::Uninstall::SettingsCleanup do
   let(:recorded) { { 'statusLine' => status, 'hooks' => [recap] } }
   let(:writable) { true }
   let(:mine) { { 'type' => 'command', 'command' => '/usr/bin/mine' } }
-  let(:pre) { { 'event' => 'PreCompact', 'command' => 'x' } }
-  let(:x) { { 'type' => 'command', 'command' => 'x' } }
-  let(:status_note) do
-    'a dude status line in settings.json, edited or not recorded'
-  end
-  let(:hooks_note) do
-    'dude hook lines in settings.json, edited or not recorded'
-  end
+  let(:event_line) { { 'event' => 'PreCompact', 'command' => 'x' } }
+  let(:other_status) { { 'type' => 'command', 'command' => 'x' } }
+  let(:status_note) { described_class::STATUS }
+  let(:hooks_note) { described_class::HOOKS }
   let(:both) { [status_note, hooks_note] }
-  let(:invalid) { 'settings.json, which is not valid JSON' }
-  let(:read_only) { 'settings.json is read-only, so its dude lines stay' }
+  let(:invalid) { described_class::INVALID }
+  let(:read_only) { described_class::READ_ONLY }
 
   before do
     stub(file).read { user }
@@ -51,7 +47,7 @@ describe Dude::Uninstall::SettingsCleanup do
     before do
       mock(backup).copy(path, copy).ordered
       mock(file).write({ 'theme' => 'dark' }).ordered
-      dont_allow(backup).copy(anything, satisfy { _1.end_with?('.bak') })
+      dont_allow(backup).copy(path, '/s/settings.json.bak')
     end
 
     it('takes out the recorded lines') { expect(result).to eq([]) }
@@ -60,20 +56,28 @@ describe Dude::Uninstall::SettingsCleanup do
   context 'with the settings to copy into the folder' do
     before do
       mock(backup).copy(path, copy)
-      stub(file).write
+      stub(file).write({ 'theme' => 'dark' })
     end
 
     it('copies the settings from before') { expect(result).to eq([]) }
   end
 
   context 'with a dude hook that stays after the change' do
-    let(:other) { { 'type' => 'command', 'command' => '/x/bin/dude other' } }
-    let(:groups) { [{ 'hooks' => [entry, other] }] }
+    let(:other_hook) do
+      { 'type' => 'command', 'command' => '/x/bin/dude other' }
+    end
+    let(:groups) { [{ 'hooks' => [entry, other_hook] }] }
     let(:user) { super().merge('hooks' => { 'PreCompact' => groups }) }
+    let(:kept) do
+      {
+        'theme' => 'dark',
+        'hooks' => { 'PreCompact' => [{ 'hooks' => [other_hook] }] }
+      }
+    end
 
     before do
       mock(backup).copy(path, copy)
-      stub(file).write
+      stub(file).write(kept)
     end
 
     it('says the dude hook that stays') { expect(result).to eq([hooks_note]) }
@@ -82,7 +86,9 @@ describe Dude::Uninstall::SettingsCleanup do
   context 'with the lines of the record gone' do
     let(:user) { { 'theme' => 'dark' } }
 
-    it('says the record is no longer needed') { expect(left).to be false }
+    it('says the record is no longer needed') do
+      expect(record_kept).to be false
+    end
   end
 
   context 'with a null statusLine and no record' do
@@ -99,7 +105,7 @@ describe Dude::Uninstall::SettingsCleanup do
   end
 
   context 'with a statusLine that is not the record' do
-    let(:recorded) { { 'statusLine' => x } }
+    let(:recorded) { { 'statusLine' => other_status } }
 
     before do
       dont_allow(file).write
@@ -111,7 +117,7 @@ describe Dude::Uninstall::SettingsCleanup do
   end
 
   context 'with a dude hook line that has no record' do
-    let(:user) { hook.merge('statusLine' => x) }
+    let(:user) { hook.merge('statusLine' => other_status) }
     let(:recorded) { nil }
 
     before do
@@ -127,14 +133,18 @@ describe Dude::Uninstall::SettingsCleanup do
     let(:user) { { 'hooks' => { 'PreCompact' => [{ 'hooks' => [timed] }] } } }
     let(:recorded) { { 'hooks' => [recap] } }
 
-    it('keeps the record, its line is there') { expect(left).to be true }
+    it('keeps the record, its line is there') do
+      expect(record_kept).to be true
+    end
   end
 
   context 'with a statusLine that the user edited' do
     let(:user) { { 'statusLine' => status.merge('padding' => 0) } }
     let(:recorded) { { 'statusLine' => status } }
 
-    it('keeps the record, its command is there') { expect(left).to be true }
+    it('keeps the record, its command is there') do
+      expect(record_kept).to be true
+    end
   end
 
   context 'with a settings.json that is read-only' do
@@ -147,7 +157,9 @@ describe Dude::Uninstall::SettingsCleanup do
     end
 
     it('leaves it and says read-only') { expect(result).to eq([read_only]) }
-    it('keeps the record, its line is there') { expect(left).to be true }
+    it('keeps the record of the read-only file') do
+      expect(record_kept).to be true
+    end
   end
 
   context 'with a settings.json that is not valid JSON' do
@@ -160,28 +172,28 @@ describe Dude::Uninstall::SettingsCleanup do
     end
 
     it('says so and changes nothing') { expect(result).to eq([invalid]) }
-    it('keeps the record, it cannot tell') { expect(left).to be true }
+    it('keeps the record, it cannot tell') { expect(record_kept).to be true }
   end
 
   context 'with the user own hook and statusLine beside the dude lines' do
-    let(:own) { { 'hooks' => [mine] } }
+    let(:own_group) { { 'hooks' => [mine] } }
     let(:user) do
       {
         'theme' => 'dark', 'statusLine' => mine,
-        'hooks' => { 'PreCompact' => [{ 'hooks' => [entry] }, own] }
+        'hooks' => { 'PreCompact' => [{ 'hooks' => [entry] }, own_group] }
       }
     end
     let(:recorded) { { 'hooks' => [recap] } }
-    let(:kept) do
+    let(:kept_data) do
       {
         'theme' => 'dark', 'statusLine' => mine,
-        'hooks' => { 'PreCompact' => [own] }
+        'hooks' => { 'PreCompact' => [own_group] }
       }
     end
 
     before do
       mock(backup).copy(path, copy).ordered
-      mock(file).write(kept).ordered
+      mock(file).write(kept_data).ordered
     end
 
     it('keeps the theme and the own lines') { expect(result).to eq([]) }
@@ -197,7 +209,9 @@ describe Dude::Uninstall::SettingsCleanup do
     end
 
     it('changes nothing and says both') { expect(result).to eq(both) }
-    it('says the record is no longer needed') { expect(left).to be false }
+    it('says no record is needed, there is none') do
+      expect(record_kept).to be false
+    end
   end
 
   context 'with a dude hook line edited to a timeout of 5' do
@@ -256,9 +270,14 @@ describe Dude::Uninstall::SettingsCleanup do
     let(:other_cmd) do
       { 'type' => 'command', 'command' => '/usr/bin/other minion dude' }
     end
-    let(:other) { { 'matcher' => 'Bash|Edit|Write', 'hooks' => [other_cmd] } }
+    let(:other_group) do
+      { 'matcher' => 'Bash|Edit|Write', 'hooks' => [other_cmd] }
+    end
     let(:user) do
-      { 'theme' => 'dark', 'hooks' => { 'PreToolUse' => [walter, other] } }
+      {
+        'theme' => 'dark',
+        'hooks' => { 'PreToolUse' => [walter, other_group] }
+      }
     end
     let(:recorded) { nil }
 
@@ -273,7 +292,7 @@ describe Dude::Uninstall::SettingsCleanup do
 
   context 'with a null where the hooks go' do
     let(:user) { { 'theme' => 'dark', 'hooks' => nil } }
-    let(:recorded) { { 'hooks' => [pre] } }
+    let(:recorded) { { 'hooks' => [event_line] } }
 
     before do
       dont_allow(file).write
@@ -286,7 +305,7 @@ describe Dude::Uninstall::SettingsCleanup do
 
   context 'with a null event' do
     let(:user) { { 'theme' => 'dark', 'hooks' => { 'PreCompact' => nil } } }
-    let(:recorded) { { 'hooks' => [pre] } }
+    let(:recorded) { { 'hooks' => [event_line] } }
 
     before do
       dont_allow(file).write
@@ -319,7 +338,7 @@ describe Dude::Uninstall::SettingsCleanup do
 
     before { mock(Dude::Settings::SettingsFile).new(path) { file } }
 
-    it('reads the settings of the path') { expect(left).to be true }
+    it('reads the settings of the path') { expect(record_kept).to be true }
   end
 
   context 'with the record made from the record path' do
@@ -329,7 +348,9 @@ describe Dude::Uninstall::SettingsCleanup do
 
     before { mock(Dude::Settings::SettingsFile).new('record') { record } }
 
-    it('reads the record of the record path') { expect(left).to be true }
+    it('reads the record of the record path') do
+      expect(record_kept).to be true
+    end
   end
 
   context 'with the backup made by default' do
@@ -339,6 +360,6 @@ describe Dude::Uninstall::SettingsCleanup do
 
     before { mock(Dude::Uninstall::Backup).new { backup } }
 
-    it('makes the backup of the default') { expect(left).to be true }
+    it('makes the backup of the default') { expect(record_kept).to be true }
   end
 end

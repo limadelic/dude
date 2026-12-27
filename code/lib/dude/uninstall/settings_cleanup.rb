@@ -1,4 +1,3 @@
-require 'fileutils'
 require_relative '../settings/settings_file'
 require_relative '../settings/settings_record'
 require_relative '../settings/recorded_hooks'
