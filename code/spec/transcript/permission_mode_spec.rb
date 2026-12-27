@@ -29,11 +29,6 @@ describe Dude::Transcript::PermissionMode do
     result = { 'type' => 'tool_result', 'content' => text }
     JSON.generate('message' => { 'content' => [result] })
   end
-  let(:text) { lines.map { "#{_1}\n" }.join }
-
-  before do
-    stub(File).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
-  end
 
   def mode(name) = JSON.generate('type' => 'system', 'permissionMode' => name)
 
@@ -50,94 +45,102 @@ describe Dude::Transcript::PermissionMode do
     described_class.const_set(:CHUNK, size)
   end
 
-  context 'with bypass last' do
-    let(:lines) { [plain, bypass] }
+  context 'with a file' do
+    let(:text) { lines.map { "#{_1}\n" }.join }
 
-    it('gives bypass when last') { expect(got).to eq('bypassPermissions') }
-  end
+    before do
+      stub(File).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
+    end
 
-  context 'with bypass first' do
-    let(:lines) { [bypass, plain] }
+    context 'with bypass last' do
+      let(:lines) { [plain, bypass] }
 
-    it('gives default when last') { expect(got).to eq('default') }
-  end
+      it('gives bypass when last') { expect(got).to eq('bypassPermissions') }
+    end
 
-  context 'with the key in a message text' do
-    let(:lines) { [quoted] }
+    context 'with bypass first' do
+      let(:lines) { [bypass, plain] }
 
-    it('ignores a quoted key') { expect(got).to be_nil }
-  end
+      it('gives default when last') { expect(got).to eq('default') }
+    end
 
-  context 'with three modes in one chunk' do
-    let(:lines) { [bypass, plain, bypass] }
+    context 'with the key in a message text' do
+      let(:lines) { [quoted] }
 
-    it('gives the last of three') { expect(got).to eq('bypassPermissions') }
-  end
+      it('ignores a quoted key') { expect(got).to be_nil }
+    end
 
-  context 'with a cut last line' do
-    let(:lines) { [bypass, cut] }
+    context 'with three modes in one chunk' do
+      let(:lines) { [bypass, plain, bypass] }
 
-    it('gives bypass before a cut') { expect(got).to eq('bypassPermissions') }
-  end
+      it('gives the last of three') { expect(got).to eq('bypassPermissions') }
+    end
 
-  context 'with a bypass far from the end' do
-    let(:lines) { [bypass, filler] }
+    context 'with a cut last line' do
+      let(:lines) { [bypass, cut] }
 
-    it('reads a mode far back') { expect(got).to eq('bypassPermissions') }
-  end
+      it('gives bypass before a cut') { expect(got).to eq('bypassPermissions') }
+    end
 
-  context 'with a line longer than a chunk after it' do
-    let(:lines) { [plain, bypass, filler] }
+    context 'with a bypass far from the end' do
+      let(:lines) { [bypass, filler] }
 
-    it('reads it past a long line') { expect(got).to eq('bypassPermissions') }
-  end
+      it('reads a mode far back') { expect(got).to eq('bypassPermissions') }
+    end
 
-  context 'with a mode line over the border of two chunks' do
-    let(:lines) { [plain, pad, bypass] }
+    context 'with a line longer than a chunk after it' do
+      let(:lines) { [plain, bypass, filler] }
 
-    it('reads a mode over a border') { expect(got).to eq('bypassPermissions') }
-  end
+      it('reads it past a long line') { expect(got).to eq('bypassPermissions') }
+    end
 
-  context 'with a mode that is not on the top level' do
-    let(:lines) { [nested] }
+    context 'with a mode line over the border of two chunks' do
+      let(:lines) { [plain, pad, bypass] }
 
-    it('ignores a nested mode') { expect(got).to be_nil }
-  end
+      it('reads a mode on a border') { expect(got).to eq('bypassPermissions') }
+    end
 
-  context 'with a top-level string that holds the key' do
-    let(:lines) { [bare] }
+    context 'with a mode that is not on the top level' do
+      let(:lines) { [nested] }
 
-    it('ignores a top-level string') { expect(got).to be_nil }
-  end
+      it('ignores a nested mode') { expect(got).to be_nil }
+    end
 
-  context 'with a mode inside a tool result' do
-    let(:lines) { [tool_line] }
+    context 'with a top-level string that holds the key' do
+      let(:lines) { [bare] }
 
-    it('ignores a tool result mode') { expect(got).to be_nil }
-  end
+      it('ignores a top-level string') { expect(got).to be_nil }
+    end
 
-  context 'with an empty file' do
-    let(:lines) { [] }
+    context 'with a mode inside a tool result' do
+      let(:lines) { [tool_line] }
 
-    it('gives nil for an empty file') { expect(got).to be_nil }
-  end
+      it('ignores a tool result mode') { expect(got).to be_nil }
+    end
 
-  context 'with no line that has the key' do
-    let(:lines) { [user] }
+    context 'with an empty file' do
+      let(:lines) { [] }
 
-    it('gives nil with no key') { expect(got).to be_nil }
-  end
+      it('gives nil for an empty file') { expect(got).to be_nil }
+    end
 
-  context 'with chunks of 4 bytes' do
-    around { |example| with_chunk(4) { example.run } }
+    context 'with no line that has the key' do
+      let(:lines) { [user] }
 
-    context 'with many chunks and no mode' do
+      it('gives nil with no key') { expect(got).to be_nil }
+    end
+
+    context 'with many chunks of 4 bytes and no mode' do
+      around { |example| with_chunk(4) { example.run } }
+
       let(:lines) { [big] }
 
       it('gives nil over many chunks') { expect(got).to be_nil }
     end
 
-    context 'with a multi-byte sign on a border' do
+    context 'with chunks of 4 bytes and a multi-byte sign on a border' do
+      around { |example| with_chunk(4) { example.run } }
+
       let(:lines) { [bypass, '€€€€€€'] }
 
       it('reads a mode after a sign') { expect(got).to eq('bypassPermissions') }

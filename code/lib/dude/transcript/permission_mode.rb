@@ -44,7 +44,7 @@ module Dude
       end
 
       def mode_of(line)
-        row = JSON.parse(line.force_encoding(Encoding::UTF_8))
+        row = JSON.parse(line)
         row['permissionMode'] if row.is_a?(Hash)
       rescue JSON::ParserError
         nil
