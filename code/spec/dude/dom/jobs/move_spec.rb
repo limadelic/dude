@@ -17,7 +17,7 @@ describe Dude::Dom::Jobs::Move do
   let(:linked) { "#{target}/#{id}.jsonl" }
   let(:state_path) { "#{claude}/jobs/fan/state.json" }
   let(:session_path) { "#{claude}/sessions/17.json" }
-  let(:other_session_path) { "#{claude}/sessions/18.json" }
+  let(:other_path) { "#{claude}/sessions/18.json" }
   let(:files) { {} }
   let(:dirs) { [] }
   let(:links) { [] }
@@ -43,7 +43,8 @@ describe Dude::Dom::Jobs::Move do
     }
   end
   let(:session) { { 'sessionId' => id, 'cwd' => home, 'nameSource' => 'peer' } }
-  let(:other_session) { { 'sessionId' => 'zz99', 'cwd' => home } }
+  let(:other) { { 'sessionId' => 'zz99', 'cwd' => home } }
+  let(:unknown) { raise_error(Dude::Dom::Unknown, text) }
 
   before do
     stub(Dir).home { home }
@@ -57,27 +58,32 @@ describe Dude::Dom::Jobs::Move do
     stub(File).read { |path| files.fetch(path) }
     stub(Dude::Transcript::DudeRegistry).new { registry }
     mock(registry).load.times(loads)
-    stub(Dude::Job::StateFile).new(state_path) { job_file }
-    stub(Dude::Job::StateFile).new(session_path) { live_file }
   end
 
   before do
     files[source] = ''
     files[state_path] = JSON.pretty_generate(state)
     files[session_path] = JSON.generate(session)
-    files[other_session_path] = JSON.generate(other_session)
+    files[other_path] = JSON.generate(other)
   end
 
   def glob(pattern)
     found = {
       "#{claude}/jobs/*/state.json" => [state_path],
       "#{claude}/projects/*/#{id}.jsonl" => transcripts,
-      "#{claude}/sessions/*.json" => [session_path, other_session_path]
+      "#{claude}/sessions/*.json" => [session_path, other_path]
     }
     found.fetch(pattern, [])
   end
 
+  def stub_files
+    stub(Dude::Job::StateFile).new(state_path) { job_file }
+    stub(Dude::Job::StateFile).new(session_path) { live_file }
+  end
+
   describe 'a fork not yet moved' do
+    before { stub_files }
+
     describe 'in order' do
       let(:dirs) { [source_dir] }
 
@@ -94,7 +100,7 @@ describe Dude::Dom::Jobs::Move do
         mock(job_file).merge(moved_state).ordered
       end
 
-      it('makes the folder, moves, links back, then writes the state') { sut.call }
+      it('makes the folder, moves, links back, then writes state') { sut.call }
     end
 
     describe 'saved' do
@@ -106,23 +112,32 @@ describe Dude::Dom::Jobs::Move do
         stub(File).symlink
       end
 
-      it 'sends the transcript link and label to the job state' do
-        stub(live_file).merge
-        mock(job_file).merge(moved_state)
-        sut.call
+      describe 'the job state' do
+        before do
+          stub(live_file).merge
+          mock(job_file).merge(moved_state)
+        end
+
+        it('sends the transcript link and label to the job state') { sut.call }
       end
 
-      it 'sends the label and user name source to the live session' do
-        stub(job_file).merge
-        mock(live_file).merge(live_session)
-        sut.call
+      describe 'the live session' do
+        before do
+          stub(job_file).merge
+          mock(live_file).merge(live_session)
+        end
+
+        it('sends the label and name source to the live session') { sut.call }
       end
 
-      it 'sends nothing to a session of another id' do
-        stub(job_file).merge
-        stub(live_file).merge
-        dont_allow(Dude::Job::StateFile).new(other_session_path)
-        sut.call
+      describe 'another session' do
+        before do
+          stub(job_file).merge
+          stub(live_file).merge
+          dont_allow(Dude::Job::StateFile).new(other_path)
+        end
+
+        it('sends nothing to a session of another id') { sut.call }
       end
     end
 
@@ -138,20 +153,18 @@ describe Dude::Dom::Jobs::Move do
         let(:label) { "#{home}/dom/rec  🦁" }
         let(:target) { "#{claude}/projects/-fixture-home-dom-rec  🦁" }
 
-        it 'moves the transcript to the project dir of the label' do
-          mock(FileUtils).mv(source, linked)
-          sut.call
-        end
+        before { mock(FileUtils).mv(source, linked) }
+
+        it('moves the transcript to the project dir of the label') { sut.call }
       end
 
       context 'when the label has a dot' do
         let(:label) { "#{home}/dom/rec.one" }
         let(:target) { "#{claude}/projects/-fixture-home-dom-rec-one" }
 
-        it 'moves the transcript to the project dir with no dot' do
-          mock(FileUtils).mv(source, linked)
-          sut.call
-        end
+        before { mock(FileUtils).mv(source, linked) }
+
+        it('moves the transcript to the project dir with no dot') { sut.call }
       end
 
       context 'when the dom is a fork' do
@@ -159,10 +172,9 @@ describe Dude::Dom::Jobs::Move do
         let(:label) { "#{home}/dom/fig ⑂ feat" }
         let(:target) { "#{claude}/projects/-fixture-home-dom-fig ⑂ feat" }
 
-        it 'moves the transcript to the project dir of the label' do
-          mock(FileUtils).mv(source, linked)
-          sut.call
-        end
+        before { mock(FileUtils).mv(source, linked) }
+
+        it('moves the transcript to the project dir of the label') { sut.call }
       end
 
       context 'when the dom is a fork and there is no dir' do
@@ -170,11 +182,12 @@ describe Dude::Dom::Jobs::Move do
         let(:label) { "#{home}/dom/fig ⑂ feat" }
         let(:target) { "#{claude}/projects/-fixture-home-dom-fig ⑂ feat" }
 
-        it 'moves no dir' do
+        before do
           mock(FileUtils).mv(source, linked)
           dont_allow(FileUtils).mv(source_dir, "#{target}/#{id}")
-          sut.call
         end
+
+        it('moves no dir') { sut.call }
       end
     end
   end
@@ -184,34 +197,32 @@ describe Dude::Dom::Jobs::Move do
     let(:pine) { "#{claude}/jobs/pine/state.json" }
 
     before do
+      stub_files
       files[pine] = JSON.generate(state)
       stub(FileUtils).mkdir_p
       stub(FileUtils).mv
       stub(File).symlink
       stub(job_file).merge
       stub(live_file).merge
+      mock(Dude::Job::StateFile).new(pine) { job_file }
     end
 
-    it 'reads the state of that job id' do
-      mock(Dude::Job::StateFile).new(pine) { job_file }
-      sut.call
-    end
+    it('reads the state of that job id') { sut.call }
   end
 
   describe 'a fork already moved' do
     before do
+      stub_files
       files[linked] = ''
       files[state_path] = JSON.pretty_generate(state.merge(moved_state))
       files[session_path] = JSON.generate(session.merge(live_session))
-    end
-
-    it 'moves nothing' do
       stub(job_file).merge
       stub(live_file).merge
       dont_allow(FileUtils).mv
       dont_allow(File).symlink
-      sut.call
     end
+
+    it('moves nothing') { sut.call }
   end
 
   describe 'check' do
@@ -244,9 +255,7 @@ describe Dude::Dom::Jobs::Move do
       let(:transcripts) { [] }
       let(:text) { 'dom error: no transcript for a1b2' }
 
-      it('raises unknown, writes nothing') do
-        expect { sut.check }.to raise_error(Dude::Dom::Unknown, text)
-      end
+      it('raises unknown, writes nothing') { expect { sut.check }.to unknown }
     end
   end
 
@@ -262,15 +271,11 @@ describe Dude::Dom::Jobs::Move do
     describe 'call' do
       let(:loads) { 2 }
 
-      it('raises unknown and writes nothing') do
-        expect { sut.call }.to raise_error(Dude::Dom::Unknown, text)
-      end
+      it('raises unknown and writes nothing') { expect { sut.call }.to unknown }
     end
 
     describe 'check' do
-      it('raises unknown and writes nothing') do
-        expect { sut.check }.to raise_error(Dude::Dom::Unknown, text)
-      end
+      it('raises unknown, writes nothing') { expect { sut.check }.to unknown }
     end
   end
 
@@ -286,15 +291,11 @@ describe Dude::Dom::Jobs::Move do
     describe 'call' do
       let(:loads) { 2 }
 
-      it('raises that it is off and writes nothing') do
-        expect { sut.call }.to raise_error(Dude::Dom::Unknown, text)
-      end
+      it('raises it is off') { expect { sut.call }.to unknown }
     end
 
     describe 'check' do
-      it('raises that it is off and writes nothing') do
-        expect { sut.check }.to raise_error(Dude::Dom::Unknown, text)
-      end
+      it('raises it is off') { expect { sut.check }.to unknown }
     end
   end
 end
