@@ -24,11 +24,6 @@ Feature: What the main session can read
       | tool             |
       | read a CLAUDE.md |
 
-    @hook:agent_haiku_background
-    Examples:
-      | tool                                     |
-      | send a minion on haiku in the background |
-
   @roster:stops
   Scenario Outline: The main session of a dude is told to ask for <file>
     * > dude minion

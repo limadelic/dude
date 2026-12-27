@@ -1,4 +1,4 @@
-Feature: Minion denies the main session of a dude legwork
+Feature: What the minion hook denies and allows
 
   @roster:stops
   Scenario Outline: The main session of a dude is denied its <tool> call

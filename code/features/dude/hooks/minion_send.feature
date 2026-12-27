@@ -22,6 +22,15 @@ Feature: How to send a minion
       | agent                 | reason                           |
       | a minion not on haiku | send the minion with model haiku |
 
+  @roster:stops
+  Scenario Outline: The main session of a dude can <tool>
+    * > dude minion
+
+    @hook:agent_haiku_background
+    Examples:
+      | tool                                     |
+      | send a minion on haiku in the background |
+
   @roster:agents
   Scenario Outline: The main session of a dude can send a minion on haiku by <file>
     * > dude minion
