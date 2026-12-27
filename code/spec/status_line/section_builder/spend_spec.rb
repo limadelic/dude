@@ -19,11 +19,11 @@ describe Dude::StatusLine::SectionBuilder, 'spend' do
   let(:bars) { Object.new }
 
   before do
-    stub(account).subscription? { false }
+    stub(account).subscription?.with_no_args { false }
     dont_allow(sun).new(session)
     dont_allow(week).new(session)
-    mock(spend).new { provider }
-    mock(provider).get { bars }
+    mock(spend).new.with_no_args { provider }
+    mock(provider).get.with_no_args { bars }
   end
 
   context 'with a spend' do
@@ -31,8 +31,8 @@ describe Dude::StatusLine::SectionBuilder, 'spend' do
     let(:monthly) { 'monthly-bar' }
 
     before do
-      stub(bars).daily_bar { daily }
-      stub(bars).monthly_bar { monthly }
+      stub(bars).daily_bar.with_no_args { daily }
+      stub(bars).monthly_bar.with_no_args { monthly }
     end
 
     it('has a sun') { expect(usage[0]).to eq(daily) }
