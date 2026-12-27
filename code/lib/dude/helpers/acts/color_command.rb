@@ -33,9 +33,9 @@ module Dude
 
         private
 
-        def default? = outside_session? && @sentence.terms.empty? && @color.nil?
+        def default? = outside? && @sentence.terms.empty? && @color.nil?
 
-        def outside_session? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
+        def outside? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
 
         def show_dude
           dude = Target::Targets.new(
@@ -49,14 +49,14 @@ module Dude
         end
 
         def paint_dudes
-          refuse_everybody(@sentence.terms) unless only_unpainted?
+          refuse_everybody(@sentence.terms) unless unpainted?
           dudes = Target::Targets.new(@words, @registry).call
           failed = dudes.reject { |dude| paint(dude) }
           Selection.new(@words, @registry).call
           exit 1 if failed.any?
         end
 
-        def only_unpainted?
+        def unpainted?
           terms = @sentence.terms
           return false unless terms.size == 2
 
