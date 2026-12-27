@@ -20,17 +20,17 @@ module Dude
         def daily_bar
           return dollars_bar('🌞', @today_spend) unless limit?
 
-          daily_budget = calculate_daily_budget
-          return nil if invalid_budget?(daily_budget)
+          daily_budget = day_budget
+          return nil if bad_budget?(daily_budget)
 
-          rate_limit_for_day(daily_budget).to_s
+          day_limit(daily_budget).to_s
         end
 
         def monthly_bar
           return dollars_bar('🌛', @month_spend) unless limit?
 
           used_pct = (@month_spend / @limit) * 100
-          rate_limit_for_month(used_pct).to_s
+          month_limit(used_pct).to_s
         end
 
         private
@@ -43,36 +43,36 @@ module Dude
           format('%s $%.2f', emoji, spent)
         end
 
-        def invalid_budget?(budget)
+        def bad_budget?(budget)
           budget.nil? || !budget.finite? || budget <= 0
         end
 
-        def rate_limit_for_day(budget)
+        def day_limit(budget)
           used_pct = (@today_spend / budget) * 100
           @rates.new(
             used_pct: used_pct,
-            resets_at: next_midnight,
+            resets_at: day_reset,
             window_len: 86400,
             emoji: '🌞',
             clock: @time_provider
           )
         end
 
-        def rate_limit_for_month(used_pct)
+        def month_limit(used_pct)
           @rates.new(
             used_pct: used_pct,
-            resets_at: first_of_next_month_ts,
-            window_len: seconds_in_current_month,
+            resets_at: month_reset,
+            window_len: month_length,
             emoji: '🌛',
             clock: @time_provider
           )
         end
 
-        def read_checkpoint
+        def saved
           (@checkpoint || DailyCheckpoint.new).read
         end
 
-        def checkpoint_valid?(data)
+        def fresh?(data)
           current_date = @date_provider.call.to_s
           data[:date] == current_date &&
             data[:month_spend_at_day_start] &&
@@ -87,32 +87,32 @@ module Dude
           Date.today
         end
 
-        def calculate_daily_budget
-          checkpoint_data = read_checkpoint
-          return nil unless checkpoint_valid?(checkpoint_data)
+        def day_budget
+          checkpoint_data = saved
+          return nil unless fresh?(checkpoint_data)
 
           (@limit - checkpoint_data[:month_spend_at_day_start]) /
             checkpoint_data[:days_left]
         end
 
-        def next_midnight
+        def day_reset
           now = @time_provider.call
           midnight = Time.new(now.year, now.month, now.day, 0, 0, 0)
           (midnight + 86400).to_i
         end
 
-        def first_of_next_month_ts
-          next_month_time = next_month_start
+        def month_reset
+          next_month_time = month_end
           next_month_time.to_i
         end
 
-        def seconds_in_current_month
-          end_of_month = next_month_start
+        def month_length
+          end_of_month = month_end
           start_of_month = month_start
           (end_of_month - start_of_month).to_i
         end
 
-        def next_month_start
+        def month_end
           now = @time_provider.call
           month = now.month == 12 ? 1 : now.month + 1
           year = now.month == 12 ? now.year + 1 : now.year
