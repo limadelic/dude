@@ -14,7 +14,7 @@ describe Dude::Transcript::Tally::Cache do
   let(:start) { 1000 }
 
   let(:cost) { sut.cost(window, session) }
-  let(:seen) { sut.has_seen_id?(window, 'msg-1') }
+  let(:seen) { sut.seen?(window, 'msg-1') }
 
   let(:usage_record) do
     {
@@ -42,7 +42,7 @@ describe Dude::Transcript::Tally::Cache do
   before { stub(price_table).cost('claude-opus-5', usage) { 1.5 } }
 
   describe '#add' do
-    before { sut.set_window_start(window, start) }
+    before { sut.start_at(window, start) }
 
     context 'with a new record' do
       before { sut.add(window, usage_record) }
@@ -111,18 +111,18 @@ describe Dude::Transcript::Tally::Cache do
     end
   end
 
-  describe '#set_window_start' do
+  describe '#start_at' do
     context 'with a new window' do
-      before { sut.set_window_start(window, start) }
+      before { sut.start_at(window, start) }
 
       it('sets window start') { expect(sut.window_start(window)).to eq(start) }
     end
 
     context 'when start changes' do
       before do
-        sut.set_window_start(window, start)
+        sut.start_at(window, start)
         sut.add(window, usage_record)
-        sut.set_window_start(window, 2500)
+        sut.start_at(window, 2500)
       end
 
       it('clears cost sums') { expect(cost).to eq(0) }
@@ -130,9 +130,9 @@ describe Dude::Transcript::Tally::Cache do
 
     context 'when start changes and the id comes again' do
       before do
-        sut.set_window_start(window, start)
+        sut.start_at(window, start)
         sut.add(window, usage_record)
-        sut.set_window_start(window, 1500)
+        sut.start_at(window, 1500)
         sut.add(window, usage_record.merge(epoch: 3000))
       end
 
@@ -141,9 +141,9 @@ describe Dude::Transcript::Tally::Cache do
 
     context 'when start changes with file state' do
       before do
-        sut.set_window_start(window, start)
-        sut.set_file_state(file_path, file_mtime, file_offset)
-        sut.set_window_start(window, 2500)
+        sut.start_at(window, start)
+        sut.mark_file(file_path, file_mtime, file_offset)
+        sut.start_at(window, 2500)
       end
 
       it('keeps file offset') { expect(stored).to eq(file_state) }
@@ -151,9 +151,9 @@ describe Dude::Transcript::Tally::Cache do
 
     context 'when start unchanged' do
       before do
-        sut.set_window_start(window, start)
+        sut.start_at(window, start)
         sut.add(window, usage_record)
-        sut.set_window_start(window, start)
+        sut.start_at(window, start)
       end
 
       it('keeps cost sums') { expect(cost).to eq(1.5) }
@@ -165,18 +165,18 @@ describe Dude::Transcript::Tally::Cache do
   end
 
   describe '#cost' do
-    before { sut.set_window_start(window, start) }
+    before { sut.start_at(window, start) }
 
     it('is 0 for a new session') { expect(sut.cost(window, 'sess-x')).to eq(0) }
   end
 
-  describe '#has_seen_id?' do
+  describe '#seen?' do
     it('is false for an unknown window') { expect(seen).to be false }
   end
 
-  describe '#set_file_state' do
+  describe '#mark_file' do
     context 'with a file' do
-      before { sut.set_file_state(file_path, file_mtime, file_offset) }
+      before { sut.mark_file(file_path, file_mtime, file_offset) }
 
       it('stores file mtime and offset') { expect(stored).to eq(file_state) }
     end
@@ -185,8 +185,8 @@ describe Dude::Transcript::Tally::Cache do
       let(:newer) { [file_mtime + 100, file_offset + 1000] }
 
       before do
-        sut.set_file_state(file_path, file_mtime, file_offset)
-        sut.set_file_state(file_path, *newer)
+        sut.mark_file(file_path, file_mtime, file_offset)
+        sut.mark_file(file_path, *newer)
       end
 
       it('updates file state') { expect(stored).to eq(newer) }
@@ -199,9 +199,9 @@ describe Dude::Transcript::Tally::Cache do
 
   describe '#to_h' do
     before do
-      sut.set_window_start(window, start)
+      sut.start_at(window, start)
       sut.add(window, usage_record)
-      sut.set_file_state(file_path, file_mtime, file_offset)
+      sut.mark_file(file_path, file_mtime, file_offset)
     end
 
     it('dumps files') { expect(dump[:files]).to eq(file_path => file_state) }
@@ -222,7 +222,7 @@ describe Dude::Transcript::Tally::Cache do
     end
 
     context 'after a JSON roundtrip' do
-      let(:seen_back) { back.has_seen_id?(window, 'msg-1') }
+      let(:seen_back) { back.seen?(window, 'msg-1') }
       let(:start_back) { back.window_start(window) }
 
       it('keeps window start') { expect(start_back).to eq(start) }
@@ -240,7 +240,7 @@ describe Dude::Transcript::Tally::Cache do
       let(:again) { json_back.tap { |c| c.add(window, usage_record) } }
       let(:file_back) { json_back.file_state(file_path) }
       let(:cost_back) { json_back.cost(window, session) }
-      let(:seen_back) { json_back.has_seen_id?(window, 'msg-1') }
+      let(:seen_back) { json_back.seen?(window, 'msg-1') }
       let(:cost_again) { again.cost(window, session) }
 
       it('keeps file state') { expect(file_back).to eq(file_state) }
@@ -291,8 +291,8 @@ describe Dude::Transcript::Tally::Cache do
     let(:week_record) { usage_record.merge(epoch: 700) }
 
     before do
-      sut.set_window_start(window, start)
-      sut.set_window_start(week, week_start)
+      sut.start_at(window, start)
+      sut.start_at(week, week_start)
       sut.add(window, usage_record)
       sut.add(week, week_record)
     end
@@ -303,7 +303,7 @@ describe Dude::Transcript::Tally::Cache do
     it('counts each window alone') { expect(week_cost).to eq(1.5) }
 
     context 'when one window start changes' do
-      before { sut.set_window_start(window, 2500) }
+      before { sut.start_at(window, 2500) }
 
       it('clears the changed window') { expect(cost).to eq(0) }
       it('keeps the other window') { expect(week_cost).to eq(1.5) }

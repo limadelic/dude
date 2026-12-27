@@ -47,7 +47,7 @@ module Dude
           lines = lines_of(content[0..last_newline])
           session = @extractor.call(path)
           lines.each { |line| process_line(line, session) }
-          @cache.set_file_state(path, mtime, start_offset + last_newline + 1)
+          @cache.mark_file(path, mtime, start_offset + last_newline + 1)
         end
 
         def lines_of(content)

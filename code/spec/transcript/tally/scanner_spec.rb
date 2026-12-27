@@ -69,7 +69,7 @@ describe Dude::Transcript::Tally::Scanner do
     context 'with no cached state' do
       before do
         stub(cache).add('5h', last_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
         mock(cache).add('5h', first_record)
       end
 
@@ -79,7 +79,7 @@ describe Dude::Transcript::Tally::Scanner do
     context 'with no cached state, second line' do
       before do
         stub(cache).add('5h', first_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
         mock(cache).add('5h', last_record)
       end
 
@@ -94,7 +94,7 @@ describe Dude::Transcript::Tally::Scanner do
         mock(cache).add('week', first_record)
         stub(cache).add('5h', last_record)
         stub(cache).add('week', last_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('adds each line to every window') { scan }
@@ -105,7 +105,7 @@ describe Dude::Transcript::Tally::Scanner do
 
       before do
         stub(cache).add('week', last_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
         mock(cache).add('week', first_record)
       end
 
@@ -117,7 +117,7 @@ describe Dude::Transcript::Tally::Scanner do
 
       before do
         stub(cache).add('week', first_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
         mock(cache).add('week', last_record)
       end
 
@@ -128,7 +128,7 @@ describe Dude::Transcript::Tally::Scanner do
       before do
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
-        mock(cache).set_file_state(file_path, 1000.5, file_size)
+        mock(cache).mark_file(file_path, 1000.5, file_size)
       end
 
       it('stores the Float mtime and the size after the last line') { scan }
@@ -157,7 +157,7 @@ describe Dude::Transcript::Tally::Scanner do
         mock(handle).seek(100)
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
-        stub(cache).set_file_state(file_path, mtime, 100 + file_size)
+        stub(cache).mark_file(file_path, mtime, 100 + file_size)
       end
 
       it('reads from the cached offset') { scan }
@@ -169,7 +169,7 @@ describe Dude::Transcript::Tally::Scanner do
       before do
         mock(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('starts from the beginning') { scan }
@@ -181,7 +181,7 @@ describe Dude::Transcript::Tally::Scanner do
       before do
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
-        mock(cache).set_file_state(file_path, mtime, file_size)
+        mock(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('stores the reset offset') { scan }
@@ -194,7 +194,7 @@ describe Dude::Transcript::Tally::Scanner do
         dont_allow(handle).seek
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('does not seek') { scan }
@@ -206,7 +206,7 @@ describe Dude::Transcript::Tally::Scanner do
 
       before do
         dont_allow(cache).add
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('adds nothing when no line parses') { scan }
@@ -218,7 +218,7 @@ describe Dude::Transcript::Tally::Scanner do
 
       before do
         stub(cache).add('5h', last_record)
-        mock(cache).set_file_state(file_path, mtime, file_size)
+        mock(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('stores the byte offset past the multibyte line') { scan }
@@ -231,7 +231,7 @@ describe Dude::Transcript::Tally::Scanner do
       before do
         mock(handle).seek(line_1.bytesize + 1)
         mock(cache).add('5h', last_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('adds only the new record') { scan }
@@ -253,7 +253,7 @@ describe Dude::Transcript::Tally::Scanner do
         dont_allow(usage).parse('')
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('skips the empty line') { scan }
@@ -264,7 +264,7 @@ describe Dude::Transcript::Tally::Scanner do
 
       before do
         mock(usage).parse("\uFFFD\"}") { nil }
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('parses the scrubbed line') { scan }
@@ -278,7 +278,7 @@ describe Dude::Transcript::Tally::Scanner do
         mock(File).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('reads the file with File') { scan }
@@ -291,7 +291,7 @@ describe Dude::Transcript::Tally::Scanner do
         mock(Dude::Transcript::TranscriptUsage).new { usage }
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('parses with the transcript usage') { scan }
@@ -304,7 +304,7 @@ describe Dude::Transcript::Tally::Scanner do
         mock(Dude::Transcript::SessionIdExtractor).new { extractor }
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
-        stub(cache).set_file_state(file_path, mtime, file_size)
+        stub(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('names the session with the extractor') { scan }
@@ -318,7 +318,7 @@ describe Dude::Transcript::Tally::Scanner do
         stub(files).stat(missing_path) { raise Errno::ENOENT }
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
-        mock(cache).set_file_state(file_path, mtime, file_size)
+        mock(cache).mark_file(file_path, mtime, file_size)
       end
 
       it('continues with the next file') { scan }
@@ -356,8 +356,8 @@ describe Dude::Transcript::Tally::Scanner do
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
         stub(cache).add('5h', first_record.merge(session: 'sess-456'))
-        stub(cache).set_file_state(file_path, mtime, file_size)
-        mock(cache).set_file_state(other_path, 1001.0, line_1.bytesize + 1)
+        stub(cache).mark_file(file_path, mtime, file_size)
+        mock(cache).mark_file(other_path, 1001.0, line_1.bytesize + 1)
       end
 
       it('stores the state of the second file') { scan }
@@ -371,7 +371,7 @@ describe Dude::Transcript::Tally::Scanner do
         mock(handle).seek(5)
         stub(usage).parse("\uFFFD\"}") { nil }
         mock(cache).add('5h', last_record)
-        stub(cache).set_file_state(file_path, mtime, 5 + content.bytesize)
+        stub(cache).mark_file(file_path, mtime, 5 + content.bytesize)
       end
 
       it('adds the complete line after the broken one') { scan }
@@ -385,7 +385,7 @@ describe Dude::Transcript::Tally::Scanner do
         stub(handle).seek(5)
         stub(usage).parse("\uFFFD\"}") { nil }
         stub(cache).add('5h', last_record)
-        mock(cache).set_file_state(file_path, mtime, 5 + content.bytesize)
+        mock(cache).mark_file(file_path, mtime, 5 + content.bytesize)
       end
 
       it('stores the offset after the last line') { scan }
@@ -396,7 +396,7 @@ describe Dude::Transcript::Tally::Scanner do
 
       before do
         stub(cache).add('5h', first_record)
-        stub(cache).set_file_state(file_path, mtime, line_1.bytesize + 1)
+        stub(cache).mark_file(file_path, mtime, line_1.bytesize + 1)
         dont_allow(cache).add('5h', last_record)
       end
 
@@ -408,7 +408,7 @@ describe Dude::Transcript::Tally::Scanner do
 
       before do
         mock(cache).add('5h', first_record)
-        stub(cache).set_file_state(file_path, mtime, line_1.bytesize + 1)
+        stub(cache).mark_file(file_path, mtime, line_1.bytesize + 1)
       end
 
       it('adds the complete line') { scan }
@@ -419,7 +419,7 @@ describe Dude::Transcript::Tally::Scanner do
 
       before do
         stub(cache).add('5h', first_record)
-        mock(cache).set_file_state(file_path, mtime, line_1.bytesize + 1)
+        mock(cache).mark_file(file_path, mtime, line_1.bytesize + 1)
       end
 
       it('stores the offset at the last newline') { scan }
@@ -428,7 +428,7 @@ describe Dude::Transcript::Tally::Scanner do
     context 'with no newline at all' do
       let(:file_content) { line_1 }
 
-      before { dont_allow(cache).set_file_state }
+      before { dont_allow(cache).mark_file }
 
       it('stores no state') { scan }
     end

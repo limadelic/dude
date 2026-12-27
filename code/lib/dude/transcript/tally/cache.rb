@@ -10,12 +10,12 @@ module Dude
 
         def add(window_name, record)
           return if record[:epoch] < window_start(window_name)
-          return if has_seen_id?(window_name, record[:id])
+          return if seen?(window_name, record[:id])
 
-          add_to_window(window_name, record)
+          count(window_name, record)
         end
 
-        def set_window_start(window_name, start_epoch)
+        def start_at(window_name, start_epoch)
           existing = window_start(window_name)
           reset_window(window_name, start_epoch) if existing != start_epoch
           @windows[window_name] ||= new_window(start_epoch)
@@ -33,11 +33,11 @@ module Dude
           @windows.each_value.flat_map { |window| window[:costs].keys }.uniq
         end
 
-        def has_seen_id?(window_name, id)
+        def seen?(window_name, id)
           @windows.dig(window_name, :seen_ids)&.include?(id) || false
         end
 
-        def set_file_state(file_path, mtime, offset)
+        def mark_file(file_path, mtime, offset)
           @files[file_path] = [mtime, offset]
         end
 
@@ -59,7 +59,7 @@ module Dude
 
         private
 
-        def add_to_window(window_name, record)
+        def count(window_name, record)
           window = @windows.fetch(window_name)
           cost = @price_table.cost(record[:model], record[:usage])
           session = record[:session]
