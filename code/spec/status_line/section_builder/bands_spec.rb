@@ -23,9 +23,11 @@ describe Dude::StatusLine::SectionBuilder, 'bands' do
   let(:colors) { [nil, nil] }
   let(:paint) { Dude::StatusLine::Format::COLORS }
 
-  def plain(emoji) = "#{paint[:green]}#{emoji} ████░░░░░#{paint[:reset]}"
+  let(:cells) { '████░░░░░' }
 
-  def bars = "#{paint[:green]}████░░░░░#{paint[:reset]}"
+  def plain(emoji) = "#{paint[:green]}#{emoji} #{cells}#{paint[:reset]}"
+
+  def bars = "#{paint[:green]}#{cells}#{paint[:reset]}"
 
   def banded(bg, emoji) = "#{paint[bg]}#{emoji} #{paint[:reset]}#{bars}"
 
