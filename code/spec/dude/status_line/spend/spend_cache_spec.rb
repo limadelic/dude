@@ -100,6 +100,20 @@ describe Dude::StatusLine::Spend::SpendCache do
       it('saves an empty spend') { usage }
     end
 
+    context 'with no cache and a failed call, then a second fetch' do
+      let(:disk) { [] }
+      let(:work) { Object.new }
+      let(:twice) { 2.times { sut.fetch { work.run } } }
+
+      before do
+        stub(files).read(path) { disk.last || raise(Errno::ENOENT) }
+        stub(files).write(path, anything) { |_, data| disk << data }
+        mock(work).run { nil }.once
+      end
+
+      it('makes no second call after a failed one') { twice }
+    end
+
     context 'with a cache that is not JSON' do
       let(:text) { 'invalid json' }
 

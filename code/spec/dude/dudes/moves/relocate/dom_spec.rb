@@ -82,6 +82,15 @@ describe Dude::Dudes::Moves::Relocate::Dom do
     it('keeps the first line') { move }
   end
 
+  context 'with the line of another dude when wren moves' do
+    let(:name) { 'wren' }
+    let(:text) { "You are otter, a solo of fig.\n" }
+
+    before { dont_allow(files).binwrite }
+
+    it('keeps the line of otter') { move }
+  end
+
   context 'with a space after the dom' do
     let(:text) { "You are otter, a solo of fig. \n" }
 
@@ -119,6 +128,8 @@ describe Dude::Dudes::Moves::Relocate::Dom do
   context 'with a CLAUDE.md that cannot be read' do
     let(:text) { raise Errno::EACCES }
     let(:left) { "left: #{path}\n" }
+
+    before { dont_allow(files).binwrite }
 
     it('prints the path') { expect { move }.to output(left).to_stdout }
   end

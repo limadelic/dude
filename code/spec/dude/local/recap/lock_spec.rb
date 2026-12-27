@@ -320,6 +320,17 @@ describe Dude::Local::Recap::Lock do
       it('expands the path first') { expect(relative).to eq(dir + digest) }
     end
 
+    context 'when two paths are given' do
+      let(:other) { described_class.key('/h/other.clean.lock', files:) }
+
+      before do
+        stub(files).realpath('/h/other.clean.lock') { '/h/other.clean.lock' }
+        stub(files).realpath(path) { path }
+      end
+
+      it('gives two paths two lock files') { expect(key).not_to eq(other) }
+    end
+
     context 'with the default files' do
       let(:bare) { described_class.key(path) }
 

@@ -180,6 +180,23 @@ describe Dude::Dudes::Sleep::Scratch do
       it('gives the moved folder its mode back') { expect(result).to be_nil }
     end
 
+    context 'when an entry is a writable folder' do
+      before do
+        both_exist
+        stub(dirs).children(parked) { %w[vault] }
+        stub(files).join(parked, 'vault') { vault }
+        stub(files).join(target, 'vault') { vault_to }
+        stub(files).exist?(vault_to) { false }
+        entry(vault, directory: true)
+        stub(files).writable?(vault) { true }
+        dont_allow(files).chmod
+        mock(files).rename(vault, vault_to) { :moved }
+        stub(dirs).empty?(parked) { false }
+      end
+
+      it('moves a writable folder as it is') { expect(result).to be_nil }
+    end
+
     context 'when an entry is a link to nothing' do
       before do
         both_exist
