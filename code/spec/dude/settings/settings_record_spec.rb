@@ -1,188 +1,229 @@
 require_relative '../../spec_helper'
 require 'dude/settings/settings_record'
-require 'tmpdir'
 
 describe Dude::Settings::SettingsRecord do
   include RR::DSL
 
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @dir = File.realpath(dir)
-      example.run
-    end
-  end
-
-  let(:path) { File.join(@dir, 'dude', 'settings.json') }
-  let(:sut) { described_class.new(path) }
-  let(:entry) {
+  let(:path) { '/h/dude/settings.json' }
+  let(:files) { Object.new }
+  let(:store) { Object.new }
+  let(:exists) { true }
+  let(:record) { {} }
+  let(:sut) { described_class.new(path, files:) }
+  let(:entry) do
     { 'type' => 'command', 'command' => '/opt/dude bar', 'padding' => 0 }
-  }
-  let(:recap_command) { { 'command' => '/opt/dude recap' } }
+  end
+  let(:old) { { 'command' => 'old' } }
+  let(:recap_hook) { { 'command' => '/opt/dude recap' } }
   let(:recap) { { 'event' => 'PreCompact', 'command' => '/opt/dude recap' } }
-
-  def record
-    JSON.parse(File.read(path))
+  let(:gone) do
+    { 'event' => 'PreToolUse', 'command' => '/old/dude minion dude' }
+  end
+  let(:after) do
+    { 'hooks' => { 'PreCompact' => [{ 'hooks' => [recap_hook] }] } }
   end
 
-  def write(text)
-    FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, text)
+  before do
+    stub(Dude::Settings::SettingsFile).new(path) { store }
+    stub(store).read { record }
+    stub(files).exist?(path) { exists }
   end
 
   describe '.hook_lines' do
-    it 'is empty with no hooks' do
-      expect(described_class.hook_lines({})).to eq([])
+    subject { described_class.hook_lines(settings) }
+
+    [
+      ['no hooks', {}],
+      ['null hooks', { 'hooks' => nil }],
+      ['a null event', { 'hooks' => { 'PreCompact' => nil } }]
+    ].each do |name, data|
+      context "with #{name}" do
+        let(:settings) { data }
+
+        it('is empty') { expect(subject).to eq([]) }
+      end
     end
 
-    it 'is empty when hooks is null' do
-      expect(described_class.hook_lines('hooks' => nil)).to eq([])
-    end
-
-    it 'is empty when an event is null' do
-      settings = { 'hooks' => { 'PreCompact' => nil } }
-      expect(described_class.hook_lines(settings)).to eq([])
-    end
-
-    it 'has one line per command with its event and matcher' do
-      settings = {
-        'hooks' => {
-          'PreToolUse' => [
-            {
-              'matcher' => 'Bash',
-              'hooks' => [{ 'command' => 'a' }, { 'command' => 'b' }]
-            }
-          ],
-          'PreCompact' => [{ 'hooks' => [{ 'command' => 'c' }] }]
+    context 'with commands under two events' do
+      let(:settings) do
+        {
+          'hooks' => {
+            'PreToolUse' => [
+              {
+                'matcher' => 'Bash',
+                'hooks' => [{ 'command' => 'a' }, { 'command' => 'b' }]
+              }
+            ],
+            'PreCompact' => [{ 'hooks' => [{ 'command' => 'c' }] }]
+          }
         }
-      }
-      expect(described_class.hook_lines(settings)).to eq(
+      end
+      let(:lines) do
         [
           { 'event' => 'PreToolUse', 'matcher' => 'Bash', 'command' => 'a' },
           { 'event' => 'PreToolUse', 'matcher' => 'Bash', 'command' => 'b' },
           { 'event' => 'PreCompact', 'command' => 'c' }
         ]
-      )
+      end
+
+      it('has a line per command') { expect(subject).to eq(lines) }
     end
   end
 
   describe '#statusline' do
-    it 'writes the entry under statusLine as pretty JSON' do
-      sut.statusline(entry)
-      expect(record).to eq('statusLine' => entry)
-      expect(File.read(path)).to end_with("}\n")
+    context 'with no record' do
+      before { mock(store).write({ 'statusLine' => entry }) }
+
+      it('writes the entry under statusLine') { sut.statusline(entry) }
     end
 
-    it 'replaces a status line that is there' do
-      write(JSON.generate('statusLine' => { 'command' => 'old' }))
-      sut.statusline(entry)
-      expect(record).to eq('statusLine' => entry)
+    context 'with a status line that is there' do
+      let(:record) { { 'statusLine' => old } }
+
+      before { mock(store).write({ 'statusLine' => entry }) }
+
+      it('replaces it') { sut.statusline(entry) }
     end
 
-    it 'writes a new record over one that is not valid JSON' do
-      write('{ "statusLine":')
-      sut.statusline(entry)
-      expect(record).to eq('statusLine' => entry)
+    context 'with a record that is not valid JSON' do
+      let(:record) { nil }
+
+      before { mock(store).write({ 'statusLine' => entry }) }
+
+      it('writes a new record over it') { sut.statusline(entry) }
     end
   end
 
   describe '#forget_bar' do
-    it 'removes the file when the status line was the only part' do
-      sut.statusline(entry)
-      sut.forget_bar
-      expect(File.exist?(path)).to be(false)
+    context 'when the status line is the only part' do
+      let(:record) { { 'statusLine' => entry } }
+
+      before { mock(files).delete(path) }
+
+      it('removes the file') { sut.forget_bar }
     end
 
-    it 'keeps the hooks' do
-      sut.statusline(entry)
-      sut.add_hooks(
-        {},
-        'hooks' => { 'PreCompact' => [{ 'hooks' => [recap_command] }] }
-      )
-      sut.forget_bar
-      expect(record).to eq('hooks' => [recap])
+    context 'when the hooks are there too' do
+      let(:record) { { 'statusLine' => entry, 'hooks' => [recap] } }
+
+      before { mock(store).write({ 'hooks' => [recap] }) }
+
+      it('keeps the hooks') { sut.forget_bar }
     end
 
-    it 'writes nothing when there is no record' do
-      sut.forget_bar
-      expect(File.exist?(path)).to be(false)
+    context 'when the file is already gone' do
+      let(:record) { { 'statusLine' => entry } }
+      let(:exists) { false }
+
+      before { dont_allow(files).delete }
+
+      it('deletes nothing') { sut.forget_bar }
+    end
+
+    context 'with no record' do
+      before do
+        dont_allow(store).write
+        dont_allow(files).delete
+      end
+
+      it('writes nothing') { sut.forget_bar }
     end
   end
 
   describe '#add_hooks' do
-    let(:after) do
-      { 'hooks' => { 'PreCompact' => [{ 'hooks' => [recap_command] }] } }
+    context 'with no record' do
+      before { mock(store).write({ 'hooks' => [recap] }) }
+
+      it('records the lines that are new') { sut.add_hooks({}, after) }
     end
 
-    it 'records the lines that are new in the settings after' do
-      sut.add_hooks({}, after)
-      expect(record).to eq('hooks' => [recap])
+    context 'when the line was there before' do
+      before do
+        dont_allow(store).write
+        dont_allow(files).delete
+      end
+
+      it('records no line that was there') { sut.add_hooks(after, after) }
     end
 
-    it 'records no line that was there before' do
-      sut.add_hooks(after, after)
-      expect(File.exist?(path)).to be(false)
+    context 'with a recorded line that is still there' do
+      let(:record) { { 'hooks' => [recap] } }
+
+      before { dont_allow(store).write }
+
+      it('keeps it') { sut.add_hooks(after, after) }
     end
 
-    it 'keeps a recorded line that is still in the settings' do
-      write(JSON.generate('hooks' => [recap]))
-      sut.add_hooks(after, after)
-      expect(File.exist?(path)).to be(true)
-      expect(record).to eq('hooks' => [recap])
+    context 'with a recorded line that is also new' do
+      let(:record) { { 'hooks' => [recap] } }
+
+      before { dont_allow(store).write }
+
+      it('records a line once when kept and new') { sut.add_hooks({}, after) }
     end
 
-    it 'drops a recorded line that is gone from the settings' do
-      write(
-        JSON.generate(
-          'hooks' => [
-            {
-              'event' => 'PreToolUse',
-              'command' => '/old/dude minion dude'
-            }
-          ]
-        )
-      )
-      sut.add_hooks({}, after)
-      expect(record).to eq('hooks' => [recap])
+    context 'when a recorded line is gone' do
+      let(:record) { { 'hooks' => [gone] } }
+
+      before { mock(store).write({ 'hooks' => [recap] }) }
+
+      it('drops it and records the new line') { sut.add_hooks({}, after) }
     end
 
-    it 'keeps the status line' do
-      sut.statusline(entry)
-      sut.add_hooks({}, after)
-      expect(record).to eq('statusLine' => entry, 'hooks' => [recap])
+    context 'when the only recorded line is gone' do
+      let(:record) { { 'hooks' => [gone] } }
+
+      before { mock(files).delete(path) }
+
+      it('removes the file') { sut.add_hooks({}, {}) }
+    end
+
+    context 'with a status line' do
+      let(:record) { { 'statusLine' => entry } }
+
+      before do
+        mock(store).write({ 'statusLine' => entry, 'hooks' => [recap] })
+      end
+
+      it('keeps the status line') { sut.add_hooks({}, after) }
     end
   end
 
   describe '#forget_hooks' do
     context 'with a record that cannot be read' do
-      let(:file) { Object.new }
+      let(:record) { nil }
 
       before do
-        stub(Dude::Settings::SettingsFile).new(path) { file }
-        stub(file).read { nil }
-        stub(File).exist?(path) { true }
-        dont_allow(file).write
-        dont_allow(File).delete
+        dont_allow(store).write
+        dont_allow(files).delete
       end
 
       it('writes and deletes nothing') { sut.forget_hooks }
     end
 
-    it 'removes the hooks and keeps the status line' do
-      sut.statusline(entry)
-      write(JSON.generate('statusLine' => entry, 'hooks' => [recap]))
-      sut.forget_hooks
-      expect(record).to eq('statusLine' => entry)
+    context 'with a status line and hooks' do
+      let(:record) { { 'statusLine' => entry, 'hooks' => [recap] } }
+
+      before { mock(store).write({ 'statusLine' => entry }) }
+
+      it('removes the hooks and keeps the status line') { sut.forget_hooks }
     end
 
-    it 'removes the file when the hooks were the only part' do
-      write(JSON.generate('hooks' => [recap]))
-      sut.forget_hooks
-      expect(File.exist?(path)).to be(false)
+    context 'when the hooks are the only part' do
+      let(:record) { { 'hooks' => [recap] } }
+
+      before { mock(files).delete(path) }
+
+      it('removes the file') { sut.forget_hooks }
     end
 
-    it 'writes nothing when there is no record' do
-      sut.forget_hooks
-      expect(File.exist?(path)).to be(false)
+    context 'with no record' do
+      before do
+        dont_allow(store).write
+        dont_allow(files).delete
+      end
+
+      it('writes nothing') { sut.forget_hooks }
     end
   end
 end
