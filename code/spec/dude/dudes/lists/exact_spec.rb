@@ -18,89 +18,149 @@ describe Dude::Dudes::Lists::Exact do
   end
   let(:names) { roster.keys + ['oak ⑂ bloom'] }
 
-  describe '#verify!' do
-    it 'passes an idol by its full name' do
-      expect { sut.verify!('idol', 'rec.kent') }.not_to raise_error
+  def verify(name)
+    sut.verify!(type, name)
+  end
+
+  def refusal(name)
+    verify(name)
+  rescue SystemExit => e
+    e
+  end
+
+  describe 'idol' do
+    let(:type) { 'idol' }
+
+    context 'by its full name' do
+      it('passes') { expect(verify('rec.kent')).to be_nil }
     end
 
-    it 'passes an idol by its role' do
-      expect { sut.verify!('idol', 'kent') }.not_to raise_error
+    context 'by its role' do
+      it('passes') { expect(verify('kent')).to be_nil }
     end
 
-    it 'aborts an unknown idol name' do
-      expect { sut.verify!('idol', 'gecko') }
-        .to raise_error(SystemExit, 'failed: no idol named gecko')
+    context 'an unknown name' do
+      let(:text) { 'failed: no idol named gecko' }
+
+      it('aborts') { expect(refusal('gecko').message).to eq text }
+      it('exits 1') { expect(refusal('gecko').status).to eq 1 }
     end
 
-    it 'aborts a partial role' do
-      expect { sut.verify!('idol', 'ken') }
-        .to raise_error(SystemExit, 'failed: no idol named ken')
+    context 'a partial role' do
+      let(:text) { 'failed: no idol named ken' }
+
+      it('aborts') { expect(refusal('ken').message).to eq text }
     end
 
-    it 'aborts a name that is only a fork' do
-      expect { sut.verify!('idol', 'sprig') }
-        .to raise_error(SystemExit, 'failed: no idol named sprig')
+    context 'a name that is only a fork' do
+      let(:text) { 'failed: no idol named sprig' }
+
+      it('aborts') { expect(refusal('sprig').message).to eq text }
+    end
+  end
+
+  describe 'core' do
+    let(:type) { 'core' }
+
+    context 'by its exact name' do
+      it('passes') { expect(verify('oak')).to be_nil }
     end
 
-    it 'aborts an idol name given for another type' do
-      expect { sut.verify!('core', 'rec.kent') }
-        .to raise_error(SystemExit, 'failed: no core named rec.kent')
+    context 'an idol name given for another type' do
+      let(:text) { 'failed: no core named rec.kent' }
+
+      it('aborts') { expect(refusal('rec.kent').message).to eq text }
     end
 
-    it 'passes a core by its exact name' do
-      expect { sut.verify!('core', 'oak') }.not_to raise_error
+    context 'a role' do
+      let(:text) { 'failed: no core named kent' }
+
+      it('aborts') { expect(refusal('kent').message).to eq text }
     end
 
-    it 'aborts a core given by a role' do
-      expect { sut.verify!('core', 'kent') }
-        .to raise_error(SystemExit, 'failed: no core named kent')
+    context 'a solo name' do
+      let(:text) { 'failed: no core named fern' }
+
+      it('aborts') { expect(refusal('fern').message).to eq text }
+    end
+  end
+
+  describe 'solo' do
+    let(:type) { 'solo' }
+
+    context 'by its exact name' do
+      it('passes') { expect(verify('fern')).to be_nil }
     end
 
-    it 'aborts a solo given as a core' do
-      expect { sut.verify!('core', 'fern') }
-        .to raise_error(SystemExit, 'failed: no core named fern')
+    context 'an unknown name' do
+      let(:text) { 'failed: no solo named gecko' }
+
+      it('aborts') { expect(refusal('gecko').message).to eq text }
+    end
+  end
+
+  describe 'fork' do
+    let(:type) { 'fork' }
+
+    context 'by its full name' do
+      it('passes') { expect(verify('oak ⑂ sprout')).to be_nil }
     end
 
-    it 'passes a solo by its exact name' do
-      expect { sut.verify!('solo', 'fern') }.not_to raise_error
+    context 'a live fork with no row by its full name' do
+      let(:text) { 'failed: no fork named oak ⑂ bloom' }
+
+      it('aborts') { expect(refusal('oak ⑂ bloom').message).to eq text }
     end
 
-    it 'aborts an unknown solo name' do
-      expect { sut.verify!('solo', 'gecko') }
-        .to raise_error(SystemExit, 'failed: no solo named gecko')
+    context 'by its suffix' do
+      it('passes') { expect(verify('sprig')).to be_nil }
     end
 
-    it 'passes a fork by its full name' do
-      expect { sut.verify!('fork', 'oak ⑂ sprout') }.not_to raise_error
+    context 'a live fork with no row by its suffix' do
+      let(:text) { 'failed: no fork named bloom' }
+
+      it('aborts') { expect(refusal('bloom').message).to eq text }
     end
 
-    it 'aborts a live fork with no row by its full name' do
-      expect { sut.verify!('fork', 'oak ⑂ bloom') }
-        .to raise_error(SystemExit, 'failed: no fork named oak ⑂ bloom')
+    context 'a suffix that is only a dude name' do
+      let(:text) { 'failed: no fork named moss' }
+
+      it('aborts') { expect(refusal('moss').message).to eq text }
     end
 
-    it 'passes a fork by its suffix' do
-      expect { sut.verify!('fork', 'sprig') }.not_to raise_error
+    context 'a fork given by its parent' do
+      let(:text) { 'failed: no fork named oak' }
+
+      it('aborts') { expect(refusal('oak').message).to eq text }
     end
 
-    it 'aborts a live fork with no row by its suffix' do
-      expect { sut.verify!('fork', 'bloom') }
-        .to raise_error(SystemExit, 'failed: no fork named bloom')
+    context 'an unknown name' do
+      let(:text) { 'failed: no fork named gecko' }
+
+      it('aborts') { expect(refusal('gecko').message).to eq text }
     end
 
-    it 'aborts a suffix that is only a dude name' do
-      expect { sut.verify!('fork', 'moss') }
-        .to raise_error(SystemExit, 'failed: no fork named moss')
+    context 'with no names given' do
+      let(:sut) { described_class.new(roster) }
+
+      it('passes by its suffix') { expect(verify('sprig')).to be_nil }
     end
 
-    it 'aborts a fork given by its parent' do
-      expect { sut.verify!('fork', 'oak') }
-        .to raise_error(SystemExit, 'failed: no fork named oak')
-    end
+    context 'with names that leave the fork out' do
+      let(:sut) { described_class.new(roster, []) }
+      let(:text) { 'failed: no fork named sprig' }
 
-    it 'aborts an unknown fork name' do
-      expect { sut.verify!('fork', 'gecko') }
-        .to raise_error(SystemExit, 'failed: no fork named gecko')
+      it('aborts') { expect(refusal('sprig').message).to eq text }
+    end
+  end
+
+  describe 'a dude' do
+    let(:type) { '@' }
+
+    context 'an unknown name' do
+      let(:text) { 'failed: no dude named gecko' }
+
+      it('aborts') { expect(refusal('gecko').message).to eq text }
     end
   end
 end
