@@ -986,9 +986,10 @@ describe Dude::Dudes::Lists::List do
 
     context 'when the don is a live fork' do
       let(:marks) { { 'alpha' => { 'don' => 'alpha.one ⑂ fork' } } }
+      let(:others) { "🎳 \e[9mbeta\e[0m\n🌊 \e[9mdelta\e[0m" }
 
-      it 'leaves it out when a minus group takes the forks' do
-        expect(sut.dons('alpha', minus: [{ forks: true }])).to eq('')
+      it 'leaves out only it when a minus group takes the forks' do
+        expect(sut.dons(minus: [{ forks: true }])).to eq(others)
       end
     end
 
