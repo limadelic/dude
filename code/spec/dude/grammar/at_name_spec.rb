@@ -59,4 +59,20 @@ describe Dude::Grammar::AtName do
     it('takes a one letter name') { expect(letter.head).to eq(%w[yolo a]) }
     it('keeps dune@sage') { expect(inside.head).to eq(%w[yolo dune@sage]) }
   end
+
+  context 'with the group and mv breaks the sweep found' do
+    let(:at) { described_class.new(%w[yolo], %w[yolo]) }
+    let(:mixed) { %w[@dune.sage off] }
+    let(:stripped) { %w[dune.sage off] }
+    let(:star) { %w[@dune*] }
+    let(:one) { %w[@dune.sage] }
+    let(:bare) { %w[dune.sage] }
+
+    it('is no plain pair') { expect(at.plain?(%w[off yolo])).to eq(false) }
+    it('marks a group with one @') { expect(at.marked?(mixed)).to eq(true) }
+    it('strips the @ of each word') { expect(at.strip(mixed)).to eq(stripped) }
+    it('keeps the star of @dune*') { expect(at.strip(star)).to eq(star) }
+    it('mv_rest drops the @') { expect(at.mv_rest('mv', one)).to eq(bare) }
+    it('mv_rest keeps rest') { expect(at.mv_rest('mv', mixed)).to eq(mixed) }
+  end
 end
