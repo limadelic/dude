@@ -46,7 +46,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       mock(cache).saved.with_no_args { { spend: 40.0, limit: nil } }
     end
 
-    it('reads the saved spend with no token') { expect(bar).to eq '🌛 $40.00' }
+    it('reads saved spend with no token') { expect(bar).to eq '🌛 $40.00' }
 
     context 'with no cache given' do
       let(:sut) { described_class.new(env:, checkpoint:) }
@@ -67,11 +67,11 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
         end
       end
 
-      it('gets the spend from its checkpoint') { expect(bar).to eq '🌛 $40.00' }
+      it('gets spend from its checkpoint') { expect(bar).to eq '🌛 $40.00' }
     end
   end
 
-  describe 'with the real env' do
+  describe 'with DUDE_NO_KEYCHAIN in ENV' do
     let(:cache) { Object.new }
     let(:sut) { described_class.new(cache:, checkpoint:) }
     let(:bar) { sut.get.monthly_bar }
@@ -89,7 +89,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   describe 'with a spend for the day' do
     let(:cache) { Object.new }
     let(:env) { {} }
-    let(:colors) { Dude::StatusLine::Format::COLORS }
     let(:usage) { { spend: 40.0, limit: nil } }
     let(:sut) { described_class.new(env:, cache:, checkpoint:) }
     let(:day) do
@@ -149,7 +148,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
     context 'with a limit' do
       let(:usage) { { spend: 40.0, limit: 200.0 } }
-      let(:expected) { "#{colors[:yellow]}🌞 ████████░#{colors[:reset]}" }
+      let(:expected) { "\e[38;5;226m🌞 ████████░\e[0m" }
 
       before do
         stub(ENV).[]('TERMINAL_EMULATOR') { nil }
