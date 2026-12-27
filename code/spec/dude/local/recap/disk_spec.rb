@@ -47,6 +47,7 @@ describe Dude::Local::Recap::Disk do
 
   describe '#replace' do
     before do
+      dont_allow(Tempfile).create
       mock(tempfile).create(['.local', '.tmp'], '/h').yields(file)
       mock(file).binmode
       mock(file).write('new')
