@@ -97,8 +97,6 @@ module Dude
 
         def unquote(token)
           Shellwords.split(token).first.to_s
-        rescue ArgumentError
-          token
         end
 
         def redirects(tokens)
