@@ -6,8 +6,7 @@ describe Dude::Dudes::Sleep::Route do
 
   let(:agents) { Object.new }
   let(:session) { 'roster-session' }
-  let(:folder) { nil }
-  let(:sut) { described_class.new('walter', session, folder, agents) }
+  let(:sut) { described_class.new('walter', session, agents) }
   let(:live) { [] }
   let(:all) { [] }
   let(:job) do
@@ -76,7 +75,7 @@ describe Dude::Dudes::Sleep::Route do
   end
 
   context 'when no agents are given' do
-    let(:sut) { described_class.new('walter', session, folder) }
+    let(:sut) { described_class.new('walter', session) }
     let(:live) { [{ 'name' => 'walter', 'sessionId' => 'other' }] }
 
     before { stub(Dude::Loops::Agents).new { agents } }
