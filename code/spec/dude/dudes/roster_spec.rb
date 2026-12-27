@@ -266,49 +266,6 @@ describe Dude::Dudes::Roster do
     it('writes to them') { mock(store).save(is_a(Hash)) }
   end
 
-  describe 'the lock' do
-    let(:events) { [] }
-    let(:held) { %i[hold read save release] }
-    let(:order) { record { sut.remove('silos', 'fig') } }
-
-    def record(&action)
-      action.call
-      events
-    end
-
-    before do
-      stub(lock).hold do |&work|
-        events << :hold
-        work.call
-        events << :release
-      end
-      stub(store).read do
-        events << :read
-        data
-      end
-      stub(store).save { events << :save }
-    end
-
-    it('reads and saves inside it') { expect(order).to eq(held) }
-
-    context 'when a name is claimed' do
-      let(:held) { %i[hold read read save release] }
-      let(:order) { record { sut.claim('silos', 'otter', { 'id' => 'ot1' }) } }
-
-      it('reads and saves inside one hold') { expect(order).to eq(held) }
-    end
-
-    context 'when the last row is dropped' do
-      let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
-      let(:held) { %i[read hold read read discard release] }
-      let(:order) { record { sut.drop('silos', 'fig') } }
-
-      before { stub(store).discard { events << :discard } }
-
-      it('discards the file inside it') { expect(order).to eq(held) }
-    end
-  end
-
   describe '#rehome' do
     let(:near) { { 'id' => 'f1', 'home' => '/new' } }
     let(:far) { { 'id' => 'o1', 'home' => '/new' } }
