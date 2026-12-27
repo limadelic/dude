@@ -25,10 +25,10 @@ describe Dude::StatusLine::Bands::WindowBand do
   let(:costs) { { 'walter-id' => 30, 'donny-id' => 10, 'maude-id' => 5 } }
 
   before do
-    stub(staleness).stale? { stale }
-    stub(registry).roster { roster }
-    stub(registry).dude_id { |name| roster.dig(name, 'id') }
-    stub(cache).session_ids { costs.keys }
+    stub(staleness).stale?.with_no_args { stale }
+    stub(registry).roster.with_no_args { roster }
+    stub(registry).dude_id(anything) { |name| roster.dig(name, 'id') }
+    stub(cache).session_ids.with_no_args { costs.keys }
     stub(cache).cost('5h', anything) { |_, id| costs.fetch(id, 0) }
   end
 
@@ -101,7 +101,9 @@ describe Dude::StatusLine::Bands::WindowBand do
 
       before do
         current = Object.new
-        stub(current).call { 'walter-id' }
+        stub(current).call(
+          session_name: 'walter', customTitle: nil, agentName: nil
+        ) { 'walter-id' }
         mock(Dude::Transcript::CurrentDude).new(registry) { current }.once
       end
 
