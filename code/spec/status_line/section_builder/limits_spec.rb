@@ -63,14 +63,14 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
   context 'with only the five hours' do
     before { limits.delete('seven_day') }
 
-    it('has an empty moon') { expect(usage[1]).to include('🌛 ░░░░░░░░░') }
+    it('has an empty moon') { expect(usage[1]).to eq(bar(:green, '🌛', 0)) }
   end
 
   context 'with only the seven days' do
     before { limits.delete('five_hour') }
 
-    it('has an empty sun first') { expect(usage[0]).to include('🌞 ░░░░░░░░░') }
-    it('has the moon after it') { expect(usage[1]).to include('🌛 █░░░░░░░░') }
+    it('has an empty sun first') { expect(usage[0]).to eq(bar(:green, '🌞', 0)) }
+    it('has the moon after it') { expect(usage[1]).to eq(bar(:green, '🌛', 1)) }
   end
 
   context 'before the first API answer' do
@@ -78,7 +78,7 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
 
     before { dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch }
 
-    it('has an empty sun') { expect(usage[0]).to include('🌞 ░░░░░░░░░') }
-    it('has an empty moon') { expect(usage[1]).to include('🌛 ░░░░░░░░░') }
+    it('has an empty sun') { expect(usage[0]).to eq(bar(:green, '🌞', 0)) }
+    it('has an empty moon') { expect(usage[1]).to eq(bar(:green, '🌛', 0)) }
   end
 end
