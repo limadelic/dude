@@ -1,6 +1,7 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
 require_relative '../../lib/dude/commit/tcr'
+require_relative '../../lib/dude/launch/guide'
 require_relative '../../lib/dude/launch/yolo'
 
 describe Dude::Helpers::Cli do
@@ -118,6 +119,14 @@ describe Dude::Helpers::Cli do
 
     it('takes nothing after it and does not start') do
       start(%w[yolo opus]).to raise_error(quit).and usage
+    end
+  end
+
+  describe 'guide' do
+    before { dont_allow(Dude::Launch::Guide).new }
+
+    it('takes nothing after it and does not start') do
+      start(%w[guide opus]).to raise_error(quit).and usage
     end
   end
 

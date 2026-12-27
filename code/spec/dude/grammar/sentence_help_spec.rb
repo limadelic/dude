@@ -34,6 +34,11 @@ RSpec.describe Dude::Grammar::SentenceHelp do
       .to eq 'dude yolo  # Agent view with no permission prompts'
   end
 
+  it 'gives the line of the guide' do
+    expect(described_class.text(%w[help guide]))
+      .to eq 'dude guide  # Open the guide of the book'
+  end
+
   it 'gives the usage of a command by its alias' do
     expect(described_class.text(%w[help status_line]))
       .to eq 'dude bar [PIECE] [on|off]  # ' \

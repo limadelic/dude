@@ -59,6 +59,13 @@ module Dude
         Dude::Launch::Yolo.new.run
       end
 
+      desc "guide", "Open the guide of the book"
+      def guide(*args)
+        abort Usage::TEXT if args.any?
+        require_relative '../launch/guide'
+        Dude::Launch::Guide.new.run
+      end
+
       desc "version", "Print the version of dude"
       def version = puts(Dude::Bin.version)
 

@@ -1,4 +1,5 @@
 require 'tmpdir'
+require_relative 'exit_code'
 require_relative 'yolo_shell'
 
 module Dude
@@ -50,10 +51,7 @@ module Dude
       end
 
       def exit_code(ok)
-        return 0 if ok
-
-        status = $?
-        status.signaled? ? 128 + status.termsig : status.exitstatus
+        ok ? 0 : ExitCode.of($?)
       end
 
       def restart?

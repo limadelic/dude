@@ -46,6 +46,7 @@ module ClaudeStubHelpers
   def write_shims
     write_bin('live.rb', live_stub, 0o755)
     write_bin('nice', "#!/bin/sh\n", 0o755)
+    write_bin('xvcd', "#!/bin/sh\necho 'the guide is open'\n", 0o755)
   end
 
   def write_bin(file, text, mode = 0o644)

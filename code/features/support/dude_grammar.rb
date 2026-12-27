@@ -4,6 +4,7 @@ require_relative 'run/command_run'
 require_relative 'checks/compare_rules'
 require_relative 'checks/paint_check'
 require_relative 'tag_files'
+require_relative 'xvcd_stub'
 require 'fileutils'
 require 'rbconfig'
 require 'timeout'
@@ -39,6 +40,7 @@ module DudeGrammar
   include CommandRun
   include CompareRules
   include TagFiles
+  include XvcdStub
 
   def roster_setup(name)
     @home = Dir.mktmpdir('home', DudeGrammar.run_root)
@@ -112,6 +114,8 @@ Before do |scenario|
   set_claude_mode(mode) if mode
   @session_id = caller_session(caller_name) if caller_name
 end
+
+Before('@xvcd:none') { without_xvcd }
 
 After { stop_pomo_timer if @home }
 

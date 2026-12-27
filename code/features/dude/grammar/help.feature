@@ -9,6 +9,7 @@ Feature: Help shows the commands and the words of a sentence
         dude doms                  # List doms: emoji, name, row count
         dude don                   # Show the don of a dom
         dude global [SECTION]      # Print the global CLAUDE.md or one section of it
+        dude guide                 # Open the guide of the book
         dude hdd                   # Show the size of the dude and tmp folders
         dude help [COMMAND]        # Describe available commands or one specific command
         dude hooks [on|off]        # Put the dude hooks in or out of settings.json
@@ -67,6 +68,7 @@ Feature: Help shows the commands and the words of a sentence
       | local  | dude local [SECTION]  # Print the local of this session or one section of it                           |
       | hooks  | dude hooks [on\|off]  # Put the dude hooks in or out of settings.json                                  |
       | yolo   | dude yolo  # Agent view with no permission prompts                                                     |
+      | guide  | dude guide  # Open the guide of the book                                                               |
       | doms   | dude doms  # List doms: emoji, name, row count                                                         |
 
   Scenario: Help of two words prints a line for each, in order
