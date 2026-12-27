@@ -21,7 +21,7 @@ describe Dude::Dudes::Moves::MvNames do
   before do
     stub(loaded).roster { rows }
     stub(loaded).removed_rows { removed }
-    stub(Dude::Transcript::DudeRegistry).new { loaded }
+    stub(Dude::Transcript::DudeRegistry).new.with_no_args { loaded }
   end
 
   describe '.rename' do
