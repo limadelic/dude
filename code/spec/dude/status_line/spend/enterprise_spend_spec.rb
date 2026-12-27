@@ -5,7 +5,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
   include RR::DSL
 
   let(:sut) do
-    described_class.new(month, today, clock, calendar, checkpoint, limit, rates)
+    described_class.new(
+      month, today, clock, calendar, checkpoint, limit, rates: rates
+    )
   end
   let(:month) { 60.0 }
   let(:today) { 10.0 }
@@ -87,7 +89,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       end
 
       def spend(month)
-        described_class.new(month, today, clock, calendar, nil, limit, rates)
+        described_class.new(
+          month, today, clock, calendar, nil, limit, rates: rates
+        )
       end
 
       it('shows nothing in both') { expect(bars).to eq([nil, nil]) }
@@ -196,7 +200,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
   describe 'the real clock and calendar' do
     let(:sut) do
-      described_class.new(month, today, nil, nil, checkpoint, limit, rates)
+      described_class.new(
+        month, today, nil, nil, checkpoint, limit, rates: rates
+      )
     end
 
     before do

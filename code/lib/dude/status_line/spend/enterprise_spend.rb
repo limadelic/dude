@@ -7,9 +7,8 @@ module Dude
     module Spend
       class EnterpriseSpend
         include Dude::StatusLine::Format
-        def initialize(month_spend, today_spend, time_provider = nil,
-          date_provider = nil, checkpoint = nil, limit = nil,
-          rates = RateLimit)
+        def initialize(month_spend, today_spend, time_provider,
+          date_provider, checkpoint, limit, rates: RateLimit)
           @month_spend, @today_spend, @limit = month_spend, today_spend, limit
           @time_provider = time_provider || method(:default_time)
           @date_provider = date_provider || method(:default_date)
