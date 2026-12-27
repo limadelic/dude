@@ -4,9 +4,10 @@ require_relative '../../../../lib/dude/dudes/sleep/seat'
 describe Dude::Dudes::Sleep::Seat do
   include RR::DSL
 
-  let(:sut) { described_class.new(path, store: store) }
+  let(:sut) { described_class.new(path, store: store, lock: lock) }
   let(:path) { '/fixture/silos.json' }
   let(:store) { Object.new }
+  let(:lock) { Object.new }
   let(:assignment) { Object.new }
   let(:doms) { [] }
   let(:data) do
@@ -21,6 +22,7 @@ describe Dude::Dudes::Sleep::Seat do
 
   before do
     stub(store).read { data }
+    stub(lock).hold { |&work| work.call }
     stub(Dude::Dom::Assignment).new(doms) { assignment }
     stub(assignment).dom_of({}) { nil }
   end
@@ -94,7 +96,9 @@ describe Dude::Dudes::Sleep::Seat do
 
     context 'when the cores are followed' do
       let(:cores) { Object.new }
-      let(:sut) { described_class.new(path, store: store, cores: cores) }
+      let(:sut) do
+        described_class.new(path, store: store, cores: cores, lock: lock)
+      end
 
       before do
         mock(cores).follow(data, 'silos', ['oak2'])
