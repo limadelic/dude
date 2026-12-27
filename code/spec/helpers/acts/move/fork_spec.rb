@@ -8,10 +8,10 @@ describe Dude::Helpers::Acts::Family do
   let(:registry) { Object.new }
   let(:mover) { Object.new }
   let(:out) { StringIO.new }
-  let(:moves) { [] }
   let(:reed) { Dude::Helpers::MoveTarget.new('reed', 'r1', 'fig') }
   let(:crow) { Dude::Helpers::MoveTarget.new('crow', 'c1', 'fig') }
   let(:set) { [reed] }
+  let(:moved) { [reed, crow] }
   let(:roster) do
     {
       'reed' => { 'id' => 'r1', 'dom' => 'fig' },
@@ -32,47 +32,44 @@ describe Dude::Helpers::Acts::Family do
   before do
     stub(registry).roster { roster }
     stub(registry).doms { doms }
-    stub(mover).move { |dude| moves << dude.name }
+    moved.each { |dude| mock(mover).move(dude).ordered }
     set.each { |dude| sut.move(dude) }
   end
 
   describe 'a parent with a fork in its dom' do
-    it('prints a line for each') { expect(out.string).to eq(lines) }
-
-    it 'moves the fork with the parent and leaves a fork of another dom' do
-      expect(moves).to eq(%w[reed crow])
+    it 'moves both with a line for each and leaves a fork of another dom' do
+      expect(out.string).to eq(lines)
     end
   end
 
   describe 'a parent with a removed fork' do
     let(:roster) { super().tap { |rows| rows['crow']['removed'] = true } }
 
-    it('prints a line for each') { expect(out.string).to eq(lines) }
-
-    it('moves the fork too') { expect(moves).to eq(%w[reed crow]) }
+    it('moves both with a line for each') { expect(out.string).to eq(lines) }
   end
 
   describe 'a parent with a fork that has no dom' do
     let(:tern) { { 'id' => 't1', 'parent' => 'reed', 'fork' => 'tern' } }
     let(:roster) { super().merge('tern' => tern) }
+    let(:moved) { [reed, crow, target] }
+    let(:target) { Dude::Helpers::MoveTarget.new('tern', 't1', 'fig') }
 
-    it 'prints a line for the fork' do
+    it 'moves the fork too with a line for it' do
       expect(out.string).to match(/^moved tern/)
     end
-
-    it('moves the fork too') { expect(moves.last).to eq('tern') }
   end
 
   describe 'a parent and its fork in one set' do
     let(:set) { [reed, crow] }
 
-    it('prints one line for each') { expect(out.string).to eq(lines) }
-
-    it('moves the fork once') { expect(moves).to eq(%w[reed crow]) }
+    it('moves each once with one line') { expect(out.string).to eq(lines) }
   end
 
   describe 'a parent and its fork after a rename' do
-    let(:set) { [Dude::Helpers::MoveTarget.new('pine', 'r1', 'fig')] }
+    let(:pine) { Dude::Helpers::MoveTarget.new('pine', 'r1', 'fig') }
+    let(:dew) { Dude::Helpers::MoveTarget.new(fork, 'd1', 'fig') }
+    let(:set) { [pine] }
+    let(:moved) { [pine, dew] }
     let(:fork) { 'pine ⑂ dew' }
     let(:roster) do
       {
@@ -81,18 +78,19 @@ describe Dude::Helpers::Acts::Family do
       }
     end
 
-    it('moves the fork by its new name') { expect(moves).to eq(['pine', fork]) }
+    it 'moves the fork by its new name' do
+      expect(out.string).to match(/^moved pine ⑂ dew: /)
+    end
   end
 
   describe 'a fork that is its own parent' do
     let(:roster) do
       { 'reed' => { 'id' => 'r1', 'dom' => 'fig', 'parent' => 'reed' } }
     end
+    let(:moved) { [reed] }
 
-    it 'prints a line for it' do
+    it 'moves it once with one line' do
       expect(out.string).to match(/\Amoved reed.*\n\z/)
     end
-
-    it('moves it once') { expect(moves).to eq(['reed']) }
   end
 end

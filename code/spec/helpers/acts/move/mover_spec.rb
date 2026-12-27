@@ -14,47 +14,50 @@ describe Dude::Helpers::Acts::Mover do
   let(:homes) { Object.new }
   let(:wren) { Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig') }
   let(:rows) { { 'wren' => { 'id' => 'w1' } } }
-  let(:steps) { [] }
 
   before do
     stub(registry).roster { rows }
     stub(jobs).new('plum', 'wren') { job }
-    stub(job).check { steps << :check }
-    stub(job).call { steps << :job }
-    stub(roster).move('silos', 'wren', 'plum') { steps << :row }
-    stub(homes).move(wren, 'plum') { steps << :home }
   end
 
   describe '#check' do
-    before { sut.check(wren) }
+    before { mock(job).check }
 
-    it('checks the job and moves nothing') { expect(steps).to eq([:check]) }
-  end
-
-  describe 'the roles of a real move' do
-    let(:roles) { {} }
-
-    before do
-      stub(Dude::Dom::Jobs::Move).new('plum', 'wren') { job }
-      stub(Dude::Dudes::Roster).new { roster }
-      stub(Dude::Dudes::Moves::Relocate::Dom).move { steps << :home }
-      sut.move(wren)
-    end
-
-    it('has them all') { expect(steps).to eq(%i[job row home]) }
+    it('checks the job and moves nothing') { sut.check(wren) }
   end
 
   describe '#move' do
-    before { sut.move(wren) }
+    shared_examples 'a move with a row' do
+      before do
+        mock(job).call.ordered
+        mock(roster).move('silos', 'wren', 'plum').ordered
+        mock(homes).move(wren, 'plum').ordered
+      end
 
-    it 'moves the job, sets the row, then moves the home' do
-      expect(steps).to eq(%i[job row home])
+      it('moves the job, the row, then the home') { sut.move(wren) }
+    end
+
+    it_behaves_like 'a move with a row'
+
+    context 'with the roles of a real move' do
+      let(:roles) { {} }
+      let(:jobs) { Dude::Dom::Jobs::Move }
+      let(:homes) { Dude::Dudes::Moves::Relocate::Dom }
+
+      before { stub(Dude::Dudes::Roster).new { roster } }
+
+      it_behaves_like 'a move with a row'
     end
 
     context 'when the dude is live with no row' do
       let(:rows) { {} }
 
-      it('writes no row') { expect(steps).to eq(%i[job home]) }
+      before do
+        mock(job).call.ordered
+        mock(homes).move(wren, 'plum').ordered
+      end
+
+      it('writes no row') { sut.move(wren) }
     end
   end
 end

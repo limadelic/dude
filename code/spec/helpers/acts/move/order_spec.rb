@@ -6,17 +6,11 @@ describe Dude::Helpers::Acts::MoveCommand do
 
   let(:sut) { described_class.new(words, nil, crew) }
   let(:crew) { Object.new }
-  let(:steps) { [] }
 
   before do
     stub(crew).dudes { ['reed'] }
     stub(crew).open!
     stub(crew).free!
-    stub(crew).check
-    stub(crew).takeover { steps << [:takeover] }
-    stub(crew).rename { |dudes, name| steps << [:rename, dudes, name] }
-    stub(crew).rehome { |_, name, _| steps << [:rehome] && name }
-    stub(crew).move { |*moved| steps << [:move, *moved] }
   end
 
   shared_examples 'a refusal' do |text|
@@ -38,10 +32,12 @@ describe Dude::Helpers::Acts::MoveCommand do
   shared_examples 'a move to' do |dom|
     before do
       mock(crew).open!(dom)
-      sut.call
+      mock(crew).check(['reed'], dom)
+      mock(crew).takeover.ordered
+      mock(crew).move(['reed'], dom).ordered
     end
 
-    it('moves the dude') { expect(steps.last).to eq([:move, ['reed'], dom]) }
+    it('moves the dude') { sut.call }
   end
 
   shared_examples 'an unknown dom' do |dom|
@@ -123,18 +119,22 @@ describe Dude::Helpers::Acts::MoveCommand do
 
   describe 'mv NEW dom X' do
     let(:words) { %w[@ reed mv pine dom plum] }
-    let(:move) { [:move, ['pine'], 'plum'] }
-    let(:all) do
-      [[:takeover], [:rename, ['reed'], 'pine'], [:rehome], move]
-    end
-
-    it 'moves the new name after the rename' do
-      expect { sut.call }.to change { steps }.from([]).to(all)
-    end
 
     it_behaves_like 'an unknown dom', 'plum'
     it_behaves_like 'a move with a fork that is off'
     it_behaves_like 'a rename to a taken name'
+
+    context 'when the name is free' do
+      before do
+        mock(crew).check(['reed'], 'plum')
+        mock(crew).takeover.ordered
+        mock(crew).rename(['reed'], 'pine').ordered
+        mock(crew).rehome('reed', 'pine', 'plum') { 'pine' }.ordered
+        mock(crew).move(['pine'], 'plum').ordered
+      end
+
+      it('moves the new name after the rename') { sut.call }
+    end
   end
 
   describe 'a plain rename' do
@@ -147,12 +147,12 @@ describe Dude::Helpers::Acts::MoveCommand do
     context 'when the name is free' do
       before do
         dont_allow(crew).check
-        sut.call
+        dont_allow(crew).move
+        mock(crew).takeover.ordered
+        mock(crew).rename(['reed'], 'pine').ordered
       end
 
-      it 'renames, checks no fork and moves nothing' do
-        expect(steps).to eq([[:takeover], [:rename, ['reed'], 'pine']])
-      end
+      it('renames, checks no fork and moves nothing') { sut.call }
     end
   end
 end

@@ -10,36 +10,38 @@ describe Dude::Helpers::Acts::Crew do
   let(:wren) { Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig') }
   let(:dew) { Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig') }
   let(:pine) { Dude::Helpers::MoveTarget.new('pine', 'w1', 'fig') }
-  let(:steps) { [] }
 
   before do
     stub(kit).family('plum', :old) { family }
-    stub(kit).sort { |dom| steps << [:sort, dom] }
     stub(kit).registry { :new }
   end
 
   describe '#move' do
-    let(:set) { [wren, dew] }
+    context 'when the dudes are in another dom' do
+      before do
+        mock(family).move(wren) { true }.ordered
+        mock(family).move(dew) { true }.ordered
+        mock(kit).sort('plum').ordered
+      end
 
-    before do
-      stub(family).move { |dude| steps << dude.name if dude.dom == 'fig' }
-      sut.move(set, 'plum')
-    end
-
-    it 'moves each dude in the order of the list, then sorts the dom once' do
-      expect(steps).to eq(['wren', 'dew', [:sort, 'plum']])
+      it 'moves each dude in the order of the list, then sorts the dom once' do
+        sut.move([wren, dew], 'plum')
+      end
     end
 
     context 'when the set is empty' do
-      let(:set) { [] }
+      before { dont_allow(kit).sort }
 
-      it('sorts nothing') { expect(steps).to eq([]) }
+      it('sorts nothing') { sut.move([], 'plum') }
     end
 
     context 'when the dude is in the dom already' do
-      let(:set) { [Dude::Helpers::MoveTarget.new('wren', 'w1', 'plum')] }
+      before do
+        mock(family).move(wren) { nil }
+        dont_allow(kit).sort
+      end
 
-      it('sorts nothing') { expect(steps).to eq([]) }
+      it('sorts nothing') { sut.move([wren], 'plum') }
     end
   end
 
@@ -60,11 +62,11 @@ describe Dude::Helpers::Acts::Crew do
 
   describe '#check' do
     before do
-      stub(family).check { |dude| steps << dude.name }
-      sut.check([wren, dew], 'plum')
+      mock(family).check(wren).ordered
+      mock(family).check(dew).ordered
     end
 
-    it('checks each dude') { expect(steps).to eq(%w[wren dew]) }
+    it('checks each dude') { sut.check([wren, dew], 'plum') }
   end
 
   describe '#rehome' do
