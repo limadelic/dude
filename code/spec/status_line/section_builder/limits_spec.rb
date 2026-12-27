@@ -29,7 +29,7 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
     stub(week).new(session) { band }
     stub(band).call { nil }
     stub(band).list_data { nil }
-    dont_allow(spend).new(anything)
+    dont_allow(spend).new
   end
 
   it('has a green sun') { expect(usage[0]).to eq("\e[32m🌞 ████░░░░░\e[0m") }

@@ -1,19 +1,17 @@
 require_relative '../../../spec_helper'
-require_relative '../../../examples/shared'
 require 'dude/status_line/spend/enterprise_spend_provider'
-require 'dude/status_line/spend/daily_checkpoint'
 
 describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
-  include_context 'made-up home'
+  include RR::DSL
+
+  let(:checkpoint) { Object.new }
+  let(:sut) { described_class.new(checkpoint:) }
 
   describe '#spent_today' do
-    it 'is the month spend minus the spend at the day start' do
-      Dude::StatusLine::Spend::DailyCheckpoint.new.write(
-        spent: 40.0, date: '2026-06-15'
-      )
-      sut = described_class.new({})
+    let(:spent) { sut.send(:spent_today, 50.0) }
 
-      expect(sut.send(:spent_today, 50.0)).to eq(10.0)
-    end
+    before { stub(checkpoint).read { { spent: 40.0, date: '2026-06-15' } } }
+
+    it('is the month spend minus the day start') { expect(spent).to eq 10.0 }
   end
 end

@@ -19,7 +19,7 @@ describe Dude::StatusLine::SectionBuilder do
   describe 'with an enterprise account' do
     before do
       stub(account).subscription? { false }
-      stub(spend_class).new(session) { provider }
+      stub(spend_class).new { provider }
     end
 
     context 'with a spend' do
@@ -65,7 +65,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   let(:checkpoint) { Object.new }
   let(:day) { {} }
   let(:saved) { { spend: 12.5, limit: nil } }
-  let(:sut) { described_class.new({}, env:, cache:, checkpoint:) }
+  let(:sut) { described_class.new(env:, cache:, checkpoint:) }
   let(:token) { Dude::StatusLine::Spend::AnthropicToken }
   let(:client) { Dude::StatusLine::Spend::AnthropicSpendClient }
 
@@ -76,7 +76,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   end
 
   describe 'with DUDE_NO_KEYCHAIN in the process env' do
-    let(:sut) { described_class.new({}, cache:, checkpoint:) }
+    let(:sut) { described_class.new(cache:, checkpoint:) }
 
     before do
       stub(ENV).key?('DUDE_NO_KEYCHAIN') { true }

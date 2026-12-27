@@ -99,7 +99,7 @@ describe Dude::StatusLine::SectionBuilder do
       stub(sun).new(session) { sun_band }
       stub(week).new(session) { week_band }
       stub(list).new(dude_usage, registry) { dude_list }
-      stub(spend).new(session) { provider }
+      stub(spend).new { provider }
     end
 
     context 'on a subscription' do
@@ -217,7 +217,7 @@ describe Dude::StatusLine::SectionBuilder do
       stub(sun).new(session) { sun_band }
       stub(week).new(session) { week_band }
       stub(list).new(dude_usage, registry) { dude_list }
-      stub(spend).new(session) { provider }
+      stub(spend).new { provider }
     end
 
     context 'with no account' do
@@ -257,7 +257,7 @@ describe Dude::StatusLine::SectionBuilder do
       let(:without) { deps.except(:spend) }
       let(:bars_pieces) { ['🌞 ██░░░░░░░', '🌛 ███░░░░░░'] }
 
-      before { mock(spend_class).new(session) { provider } }
+      before { mock(spend_class).new { provider } }
 
       it('takes the spend provider') { expect(usage).to eq(bars_pieces) }
     end

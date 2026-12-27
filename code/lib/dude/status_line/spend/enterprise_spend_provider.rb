@@ -9,9 +9,9 @@ module Dude
   module StatusLine
     module Spend
       class EnterpriseSpendProvider
-        def initialize(session, env: ENV, cache: SpendCache.new,
+        def initialize(env: ENV, cache: SpendCache.new,
           checkpoint: DailyCheckpoint.new)
-          @session, @env, @cache, @checkpoint = session, env, cache, checkpoint
+          @env, @cache, @checkpoint = env, cache, checkpoint
         end
 
         def get

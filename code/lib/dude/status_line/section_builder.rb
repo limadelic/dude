@@ -115,7 +115,7 @@ module Dude
       def spending
         return @enterprise_spend if defined?(@enterprise_spend)
 
-        @enterprise_spend = @spend.new(@session).get
+        @enterprise_spend = @spend.new.get
       end
 
       def sun_band

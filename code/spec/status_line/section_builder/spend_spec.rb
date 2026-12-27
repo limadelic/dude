@@ -22,7 +22,7 @@ describe Dude::StatusLine::SectionBuilder, 'spend' do
     stub(account).subscription? { false }
     dont_allow(sun).new(session)
     dont_allow(week).new(session)
-    mock(spend).new(session) { provider }
+    mock(spend).new { provider }
     mock(provider).get { bars }
   end
 
