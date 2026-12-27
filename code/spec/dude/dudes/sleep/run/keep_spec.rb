@@ -4,70 +4,76 @@ require_relative '../../../../../lib/dude/dudes/sleep/run/keep'
 describe Dude::Dudes::Sleep::Run::Keep do
   include RR::DSL
 
-  let(:sut) { described_class.new(path) }
-  let(:path) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
-  let(:order_path) { '/fixture/.claude/jobs/1a2b3c4d/order' }
-  let(:files) { {} }
-
-  before do
-    stub(File).exist?(order_path) { files.key?(order_path) }
-    stub(File).read(order_path) { files.fetch(order_path) }
-    stub(File).write { |file, content| files[file] = content }
+  let(:sut) { described_class.new("#{dir}/state.json", state, files) }
+  let(:dir) { '/fixture/.claude/jobs/1a2b3c4d' }
+  let(:state) { Object.new }
+  let(:files) { Object.new }
+  let(:job) do
+    {
+      'color' => 'green', 'cwd' => '/made/label', 'originCwd' => '/made/origin'
+    }
+  end
+  let(:row) do
+    {
+      'color' => 'green', 'label' => '/made/label',
+      'originCwd' => '/made/origin', 'order' => '6'
+    }
   end
 
-  describe 'snapshot' do
+  describe '#snapshot' do
+    let(:there) { true }
+    let(:order) { '6' }
+
+    before do
+      stub(files).exist?("#{dir}/order") { there }
+      stub(files).read("#{dir}/order") { order }
+    end
+
     it 'keeps the color, the cwd as label, the origin and the order' do
-      files[order_path] = '6'
-      job = {
-        'color' => 'green', 'cwd' => '/made/label',
-        'originCwd' => '/made/origin'
-      }
-      expect(sut.snapshot(job)).to eq(
-        'color' => 'green', 'label' => '/made/label',
-        'originCwd' => '/made/origin', 'order' => '6'
-      )
+      expect(sut.snapshot(job)).to eq(row)
     end
 
-    it 'keeps only the keys the job had' do
-      job = { 'cwd' => '/made/label' }
-      expect(sut.snapshot(job)).to eq('label' => '/made/label')
+    context 'when the order ends in a newline' do
+      let(:order) { "6\n" }
+
+      it('keeps it') { expect(sut.snapshot({})).to eq('order' => "6\n") }
     end
 
-    it 'keeps the order as it is, without a trailing newline removed' do
-      files[order_path] = "6\n"
-      expect(sut.snapshot({})).to eq('order' => "6\n")
+    context 'when the job has only a cwd and no order' do
+      let(:job) { { 'cwd' => '/made/label' } }
+      let(:there) { false }
+
+      it 'keeps only the label' do
+        expect(sut.snapshot(job)).to eq('label' => '/made/label')
+      end
     end
   end
 
-  describe 'restore' do
-    let(:file) { Object.new }
+  describe '#restore' do
+    let(:saved) { [] }
 
-    before { stub(Dude::Job::StateFile).new(path) { file } }
-
-    it 'merges the color, label and origin, and writes the order' do
-      changes = {
-        'color' => 'green', 'cwd' => '/made/label',
-        'originCwd' => '/made/origin'
-      }
-      mock(file).merge(changes)
-      sut.restore(
-        'color' => 'green', 'label' => '/made/label',
-        'originCwd' => '/made/origin', 'order' => '6'
-      )
-      expect(files[order_path]).to eq('6')
+    before do
+      stub(state).merge { |changes| saved << changes }
+      stub(files).write { |path, order| saved << [path, order] }
+      sut.restore(row)
     end
 
-    it 'merges nothing and writes no order for an old row' do
-      mock(file).merge({})
-      sut.restore('id' => '1a2b3c4d', 'cwd' => '/fixture')
-      expect(files).to be_empty
+    it 'merges the color, label and origin, then writes the order' do
+      expect(saved).to eq([job, ["#{dir}/order", '6']])
     end
 
-    it 'merges only the label and writes no order for a row with neither' do
-      changes = { 'cwd' => '/made/label' }
-      mock(file).merge(changes)
-      sut.restore('label' => '/made/label')
-      expect(files).to be_empty
+    context 'with an old row' do
+      let(:row) { { 'id' => '1a2b3c4d', 'cwd' => '/fixture' } }
+
+      it('merges nothing and writes no order') { expect(saved).to eq([{}]) }
+    end
+
+    context 'with only a label' do
+      let(:row) { { 'label' => '/made/label' } }
+
+      it 'merges only the label and writes no order' do
+        expect(saved).to eq([{ 'cwd' => '/made/label' }])
+      end
     end
   end
 end
