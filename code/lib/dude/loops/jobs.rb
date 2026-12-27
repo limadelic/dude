@@ -21,7 +21,7 @@ module Dude
 
       def lines(pattern)
         path = Dir.glob(pattern).first
-        path ? File.foreach(path).to_a : []
+        path ? File.foreach(path) : []
       end
     end
   end

@@ -29,7 +29,7 @@ describe Dude::Loops::Jobs do
       stub(File).foreach(path) { ['line one'].each }
     end
 
-    it('has the lines of the parent') { expect(found).to eq(['line one']) }
+    it('has the lines of the parent') { expect(found.to_a).to eq(['line one']) }
   end
 
   context 'with no session id' do
@@ -48,7 +48,7 @@ describe Dude::Loops::Jobs do
       stub(File).foreach(first) { ['first line'].each }
     end
 
-    it('has the lines of the first') { expect(found).to eq(['first line']) }
+    it('has the first lines') { expect(found.to_a).to eq(['first line']) }
   end
 
   context 'with no transcript for a session' do
