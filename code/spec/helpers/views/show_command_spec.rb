@@ -12,11 +12,12 @@ describe Dude::Helpers::Views::ShowCommand do
   let(:registry) { Object.new }
   let(:selection) { Object.new }
   let(:lists) { Object.new }
+  let(:rows) { ['eli'] }
 
   before do
     stub(Dude::Helpers::Selection)
       .new(words, registry, renderer: Dude::Dudes::Lists::List) { selection }
-    stub(selection).call
+    stub(selection).call { rows }
     stub(Dude::Helpers::Views::ListCommand).new(words, registry) { lists }
     stub(lists).listed? { false }
   end
@@ -132,6 +133,38 @@ describe Dude::Helpers::Views::ShowCommand do
         mock(view).call
         sut.call
       end
+    end
+
+    context 'when a don is followed by another filter' do
+      let(:words) { %w[don alpha forks] }
+      let(:view) { Object.new }
+
+      before do
+        stub(Dude::Helpers::Views::DonView).new(words, registry) { view }
+        mock(selection).call
+      end
+
+      it('lists the dudes, not the don') { sut.call }
+    end
+
+    context 'when a minus filter takes out a don' do
+      let(:words) { %w[-don alpha] }
+      let(:view) { Object.new }
+
+      before do
+        stub(Dude::Helpers::Views::DonView).new(words, registry) { view }
+        mock(selection).call
+      end
+
+      it('lists the dudes, not the don') { sut.call }
+    end
+
+    it('gives back the rows of the selection') { expect(sut.call).to eq(rows) }
+  end
+
+  describe 'the shapes' do
+    it('has no shapes, so list is no verb') do
+      expect(described_class::SHAPES).to eq([])
     end
   end
 end
