@@ -29,14 +29,14 @@ module Dude
         end
 
         def roster_line(name, data, live)
-          return paint(name, pid_id(live)) if live && !data['removed']
+          return paint(name, live['sessionId']) if live && !data['removed']
           return paint(name, data['id']) if off?(name, data)
 
           paint(name, data['id'], Dom::Store::REMOVED)
         end
 
         def live(row)
-          return paint(row['name'], nil) unless pid?(row)
+          return paint(row['name'], row['sessionId']) unless pid?(row)
 
           paint(row['name'], row['sessionId'], '1')
         end
@@ -52,10 +52,6 @@ module Dude
         private
 
         def pid?(live) = live['pid']
-
-        def pid_id(live)
-          pid?(live) ? live['sessionId'] : nil
-        end
 
         def off?(name, data)
           !data['removed'] && @parked.read.key?(name)

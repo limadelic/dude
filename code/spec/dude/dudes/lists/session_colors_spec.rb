@@ -125,7 +125,9 @@ describe Dude::Dudes::Lists::SessionColors do
     context 'when the row has no pid' do
       let(:row) { super().except('pid') }
 
-      it('paints the name plain') { expect(line).to eq(plain) }
+      let(:wanted) { painted("30;#{colors['green']}") }
+
+      it('paints the name on the color') { expect(line).to eq(wanted) }
     end
   end
 
@@ -196,14 +198,17 @@ describe Dude::Dudes::Lists::SessionColors do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
       let(:live) { { 'sessionId' => 'sid-1', 'state' => 'done' } }
 
-      it('paints a done dude plain') { expect(line).to eq(plain) }
+      let(:wanted) { painted("30;#{colors['red']}") }
+
+      it('paints a done dude on its color') { expect(line).to eq(wanted) }
     end
 
     context 'when the dude is stopped with a color and no pid' do
       let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
       let(:live) { { 'sessionId' => 'sid-1', 'state' => 'stopped' } }
+      let(:wanted) { painted("30;#{colors['red']}") }
 
-      it('paints a stopped dude plain') { expect(line).to eq(plain) }
+      it('paints a stopped dude on its color') { expect(line).to eq(wanted) }
     end
 
     context 'when the dude is off' do
