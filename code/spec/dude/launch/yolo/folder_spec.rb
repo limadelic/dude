@@ -26,8 +26,14 @@ describe Dude::Launch::Yolo, 'the private folder' do
   end
 
   def in_folder(&block)
+    return '/t' unless block
+
+    with_folder(&block)
+  end
+
+  def with_folder
     folder.open
-    block&.call('/t')
+    yield '/t'
   ensure
     folder.close
   end

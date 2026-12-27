@@ -8,7 +8,6 @@ describe Dude::Launch::Yolo, 'resume and exit' do
   let(:files) { Object.new }
   let(:dirs) { Object.new }
   let(:sh) { Object.new }
-  let(:flags) { [true, false] }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
   let(:continue) { 'u have been restarted continue if needed' }
@@ -16,9 +15,8 @@ describe Dude::Launch::Yolo, 'resume and exit' do
   let(:sut) { described_class.new(env: env, files: files, dirs: dirs, sh: sh) }
 
   before do
-    mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
+    mock(dirs).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
     mock(files).join('/t', 'restart') { '/t/restart' }
-    stub(files).file?('/t/restart') { flags.shift }
   end
 
   def exit_status
@@ -33,8 +31,10 @@ describe Dude::Launch::Yolo, 'resume and exit' do
 
     context 'when the flag is left once' do
       before do
-        mock(files).delete('/t/restart')
-        mock(sh).system(flag, *resume) { true }
+        mock(files).file?('/t/restart') { true }.ordered
+        mock(files).delete('/t/restart').ordered
+        mock(sh).system(flag, *resume) { true }.ordered
+        mock(files).file?('/t/restart') { false }.ordered
       end
 
       it('resumes with no shell when SHELL is fish') do
@@ -43,11 +43,14 @@ describe Dude::Launch::Yolo, 'resume and exit' do
     end
 
     context 'when a resumed run leaves the flag' do
-      let(:flags) { [true, true, false] }
-
       before do
-        mock(files).delete('/t/restart').times(2)
-        mock(sh).system(flag, *resume) { true }.times(2)
+        mock(files).file?('/t/restart') { true }.ordered
+        mock(files).delete('/t/restart').ordered
+        mock(sh).system(flag, *resume) { true }.ordered
+        mock(files).file?('/t/restart') { true }.ordered
+        mock(files).delete('/t/restart').ordered
+        mock(sh).system(flag, *resume) { true }.ordered
+        mock(files).file?('/t/restart') { false }.ordered
       end
 
       it('resumes again while a resumed run leaves the flag') do
@@ -58,8 +61,10 @@ describe Dude::Launch::Yolo, 'resume and exit' do
     context 'when the restart fails' do
       before do
         mock(Dude::Launch::ExitCode).of(anything) { 3 }
-        mock(files).delete('/t/restart')
-        mock(sh).system(flag, *resume) { false }
+        mock(files).file?('/t/restart') { true }.ordered
+        mock(files).delete('/t/restart').ordered
+        mock(sh).system(flag, *resume) { false }.ordered
+        mock(files).file?('/t/restart') { false }.ordered
       end
 
       it('exits with the status of a restart that fails') do
@@ -68,7 +73,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
     end
 
     context 'when claude ends with 0' do
-      let(:flags) { [false] }
+      before { mock(files).file?('/t/restart') { false } }
 
       it('exits with 0 when claude ends with 0') do
         expect(exit_status).to eq 0
@@ -95,7 +100,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
     end
 
     context 'when no restart is asked' do
-      let(:flags) { [false] }
+      before { mock(files).file?('/t/restart') { false } }
 
       it('prints no line when claude fails') do
         expect { exit_status }.not_to output.to_stderr
@@ -108,8 +113,10 @@ describe Dude::Launch::Yolo, 'resume and exit' do
 
     context 'when the restart runs' do
       before do
-        mock(files).delete('/t/restart')
-        mock(sh).system(flag, *resume) { true }
+        mock(files).file?('/t/restart') { true }.ordered
+        mock(files).delete('/t/restart').ordered
+        mock(sh).system(flag, *resume) { true }.ordered
+        mock(files).file?('/t/restart') { false }.ordered
       end
 
       it('restarts after an error and exits with the status of the last run') do
@@ -119,11 +126,10 @@ describe Dude::Launch::Yolo, 'resume and exit' do
   end
 
   context 'when claude is killed' do
-    let(:flags) { [false] }
-
     before do
       mock(Dude::Launch::ExitCode).of(anything) { 143 }
       mock(sh).system(flag, *agents) { false }
+      mock(files).file?('/t/restart') { false }
     end
 
     it('exits with the code that ExitCode gives when claude is killed') do

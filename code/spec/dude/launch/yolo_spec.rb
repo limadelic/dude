@@ -22,7 +22,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
 
     before do
       mock(ENV)['SSH_CONNECTION'] { '' }
-      mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
+      mock(dirs).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
       stub(files).join { '/t/restart' }
       stub(files).file?('/t/restart') { false }
       mock(sh).system(flag, *agents) { true }
@@ -37,7 +37,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
     let(:yolo) { described_class.new(env: {}, files: files, dirs: dirs) }
 
     before do
-      mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
+      mock(dirs).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
       stub(files).join { '/t/restart' }
       stub(files).file?('/t/restart') { false }
       mock(Kernel).system(flag, *agents) { true }
@@ -52,7 +52,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
     let(:yolo) { described_class.new(env: {}, dirs: dirs, sh: sh) }
 
     before do
-      mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
+      mock(dirs).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
       mock(File).join('/t', 'restart') { '/t/restart' }
       mock(File).file?('/t/restart') { false }
       mock(sh).system(flag, *agents) { true }
@@ -67,7 +67,7 @@ describe Dude::Launch::Yolo, 'the defaults' do
     let(:yolo) { described_class.new(env: {}, files: files, sh: sh) }
 
     before do
-      mock(Dir).mktmpdir('dude') { |&block| block.call('/t') }
+      mock(Dir).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
       stub(files).join { '/t/restart' }
       stub(files).file?('/t/restart') { false }
       mock(sh).system(flag, *agents) { true }
@@ -86,7 +86,6 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
   let(:files) { Object.new }
   let(:dirs) { Object.new }
   let(:sh) { Object.new }
-  let(:flags) { [false] }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:keychain) { '/k/login.keychain-db' }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
@@ -95,7 +94,7 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
   let(:sut) { described_class.new(env: env, files: files, dirs: dirs, sh: sh) }
 
   before do
-    mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
+    mock(dirs).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
     stub(files).join('/t', 'restart') { '/t/restart' }
     stub(files).expand_path('~/Library/Keychains/login.keychain-db') do
       keychain
@@ -122,14 +121,15 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
   end
 
   context 'when the resume run starts over ssh' do
-    let(:flags) { [true, false] }
-
     before do
       mock(sh).system('security', 'unlock-keychain', keychain) { true }
       mock(sh).system(flag, *agents) { true }
-      stub(files).file?('/t/restart') { flags.shift }
-      mock(files).delete('/t/restart')
-      mock(sh).system(flag, *resume) { env['KEYCHAIN_UNLOCKED'] == 'true' }
+      mock(files).file?('/t/restart') { true }.ordered
+      mock(files).delete('/t/restart').ordered
+      mock(sh).system(flag, *resume) {
+        env['KEYCHAIN_UNLOCKED'] == 'true'
+      }.ordered
+      mock(files).file?('/t/restart') { false }.ordered
     end
 
     it('has KEYCHAIN_UNLOCKED set when the resume run starts over ssh') do

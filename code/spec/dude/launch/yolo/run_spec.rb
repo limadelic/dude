@@ -17,7 +17,7 @@ describe Dude::Launch::Yolo, '#run' do
   end
 
   before do
-    mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
+    mock(dirs).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
     mock(files).join('/t', 'restart') { '/t/restart' }
   end
 
