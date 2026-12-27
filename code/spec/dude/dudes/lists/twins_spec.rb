@@ -10,6 +10,7 @@ describe Dude::Dudes::Lists::Twins do
   let(:label) { '/fig' }
 
   before do
+    stub(File).realpath { |path| path }
     registry = Object.new
     stub(registry).doms { { 'fig' => { 'label' => label } } }
     stub(Dude::Helpers).registry { registry }

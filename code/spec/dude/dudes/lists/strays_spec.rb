@@ -4,7 +4,7 @@ require_relative '../../../../lib/dude/dudes/lists/strays'
 describe Dude::Dudes::Lists::Strays do
   include RR::DSL
 
-  before { stub(File).realpath { |path| path } }
+  before { stub(File).realpath { |path| path.to_str } }
 
   def row(id, name = 'finch', cwd = '/fig')
     { 'name' => name, 'sessionId' => id, 'state' => 'idle', 'cwd' => cwd }
@@ -22,6 +22,10 @@ describe Dude::Dudes::Lists::Strays do
 
   it 'lists a session out of each dom as a stray' do
     expect(strays([row('one', 'finch', '/away')])).to eq [stray('one', '/away')]
+  end
+
+  it 'lists a session with no folder as a stray' do
+    expect(strays([row('one', 'finch', nil)])).to eq [stray('one', nil)]
   end
 
   it 'has no stray for a session in a dom' do
