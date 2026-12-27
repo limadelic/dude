@@ -45,5 +45,17 @@ describe Dude::Dudes::Aside::Number do
 
       it('gives the next one') { expect(free).to eq('dude2') }
     end
+
+    context 'when the name ends in a number of two digits' do
+      let(:name) { 'dude10' }
+
+      it('gives the first number of the base') { expect(free).to eq('dude1') }
+    end
+
+    context 'when the name has a digit inside' do
+      let(:name) { 'd2ude' }
+
+      it('keeps the digit') { expect(free).to eq('d2ude1') }
+    end
   end
 end

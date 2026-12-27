@@ -18,16 +18,18 @@ describe Dude::Dudes::Aside::Kit do
   end
 
   describe '#taken?' do
+    let(:live) { ['row'] }
+
     before do
-      stub(Dude::Dudes::Birth::NameTaken).new('fig', registry, []) { helper }
-      stub(helper).call { true }
+      stub(Dude::Dudes::Birth::NameTaken).new('fig', registry, live) { helper }
+      mock(helper).call { true }
     end
 
-    it('asks for the name') { expect(sut.taken?('fig', [])).to be(true) }
+    it('asks for the name') { expect(sut.taken?('fig', live)).to be(true) }
   end
 
   describe '#there?' do
-    before { stub(File).exist?('/fig') { true } }
+    before { mock(File).exist?('/fig') { true } }
 
     it('asks for the path') { expect(sut.there?('/fig')).to be(true) }
   end
@@ -45,10 +47,23 @@ describe Dude::Dudes::Aside::Kit do
     it('renames him, tells of a shared home') { expect(move).to be(true) }
   end
 
-  describe '#retitle' do
-    before { dont_allow(File).write }
+  describe '#home' do
+    before do
+      stub(Dude::Dudes::Moves::MvNames).removed_home('dude') { '/fig/dude' }
+    end
 
-    it('writes nothing with no home') { sut.retitle(nil, 'dude', 'fig') }
+    it('gives the removed home') { expect(sut.home('dude')).to eq('/fig/dude') }
+  end
+
+  describe '#retitle' do
+    let(:mv) { Dude::Dudes::Moves::MvNames }
+
+    before do
+      mock(mv).new('/fig/dude', 'dude', 'fig') { helper }
+      mock(helper).call
+    end
+
+    it('retitles the home') { sut.retitle('/fig/dude', 'dude', 'fig') }
   end
 
   describe '#mark_was' do
@@ -56,7 +71,7 @@ describe Dude::Dudes::Aside::Kit do
 
     before do
       stub(Dude::Dudes::Roster).new { helper }
-      stub(helper).mark_was('fig', 'dude') { 'fig' }
+      mock(helper).mark_was('fig', 'dude') { 'fig' }
     end
 
     it('writes the old name') { expect(marked).to eq('fig') }
