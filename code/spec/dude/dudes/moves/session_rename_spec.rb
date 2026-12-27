@@ -222,6 +222,15 @@ describe Dude::Dudes::Moves::SessionRename do
     it('gets the new name too') { expect(merges[session]).to eq(named) }
   end
 
+  describe 'the session of a removed dude' do
+    let(:new_name) { 'walter1' }
+    let(:named) { { 'name' => 'walter1', 'nameSource' => 'user' } }
+
+    before { sut.call }
+
+    it('gets the walter1 name too') { expect(merges[session]).to eq(named) }
+  end
+
   describe 'session' do
     it 'changes no other live session' do
       sut.call

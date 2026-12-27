@@ -9,12 +9,13 @@ describe Dude::Helpers::Acts::MoveCommand do
 
   before do
     stub(crew).dudes { ['reed'] }
-    stub(crew).open!('plum')
     stub(crew).free!(['reed'], 'pine') { raise Dude::Refusal, 'pine is in' }
     stub(crew).check(['reed'], 'plum') { raise Dude::Refusal, 'reed is off' }
   end
 
   describe 'a taken name for a dude that is off' do
+    before { stub(crew).open!('plum') }
+
     it 'tells of the name' do
       expect { sut.call }.to raise_error(Dude::Refusal, 'failed: pine is in')
     end
