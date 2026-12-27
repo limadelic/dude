@@ -65,6 +65,16 @@ describe Dude::Commit::PlatformDetector do
       end
     end
 
+    context 'upper case extension' do
+      let(:message) do
+        "failed: TCR only supports .rb, .ex, .exs, .cs, .ts, .js files\n"
+      end
+
+      it('says so in one line') do
+        expect_abort(message) { described_class.detect(['APP.RB']) }
+      end
+    end
+
     context 'mixed platforms' do
       it 'says so in one line' do
         expect_abort("failed: TCR files must be the same platform\n") do

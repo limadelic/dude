@@ -31,6 +31,18 @@ describe Dude::Transcript::TranscriptUsage do
     '"usage":{"input_tokens":100,"output_tokens":50}}}'
   end
 
+  let(:numeric_line) do
+    '{"timestamp":1759746645,"sessionId":"sess-123",' \
+    '"message":{"id":"msg-1","model":"claude-opus-5",' \
+    '"usage":{"input_tokens":100,"output_tokens":50}}}'
+  end
+
+  let(:no_session_line) do
+    '{"timestamp":"2025-10-06T10:30:45Z",' \
+    '"message":{"id":"msg-1","model":"claude-opus-5",' \
+    '"usage":{"input_tokens":100,"output_tokens":50}}}'
+  end
+
   describe '#parse' do
     it 'returns hash with usage, model, id, epoch, and session' do
       result = sut.parse(fixture_line)
@@ -74,6 +86,14 @@ describe Dude::Transcript::TranscriptUsage do
       result = sut.parse(line_with_bad_timestamp)
 
       expect(result).to be_nil
+    end
+
+    it('nil for numeric timestamp') do
+      expect(sut.parse(numeric_line)).to be_nil
+    end
+
+    it('no session') do
+      expect(sut.parse(no_session_line)[:session]).to be_nil
     end
   end
 end
