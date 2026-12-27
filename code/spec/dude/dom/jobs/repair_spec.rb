@@ -12,12 +12,15 @@ describe Dude::Dom::Jobs::Repair do
   let(:file) { Object.new }
   let(:mover) { Object.new }
   let(:jobs) { [job('/jobs/j1')] }
-  let(:moves) { [] }
-  let(:move) { moves.first.to_h }
-  let(:ids) { moves.map { _1[:job] } }
 
   def job(dir, cwd: '/home')
     { name: 'oak ⑂ fig', sessionId: 's1', cwd:, dir: }
+  end
+
+  def expect_move(id)
+    mock(Dude::Dom::Jobs::Move).new('zoo', 'oak ⑂ fig', place: '/z', job: id) do
+      mover
+    end
   end
 
   before do
@@ -31,27 +34,31 @@ describe Dude::Dom::Jobs::Repair do
     stub(reader).call { jobs }
     stub(Dude::Dudes::Birth::TranscriptFile).new('s1') { file }
     stub(file).exist? { true }
-    stub(Dude::Dom::Jobs::Move).new do |dom, name, place:, job:|
-      moves << { dom:, name:, place:, job: } && mover
-    end
     stub(mover).call
-    sut.call
   end
 
-  it('moves the fork by its name') { expect(move[:name]).to eq('oak ⑂ fig') }
-  it('moves into the dom of the dude') { expect(move[:dom]).to eq('zoo') }
-  it('moves with the place of the job') { expect(move[:place]).to eq('/z') }
-  it('moves with the id of the job folder') { expect(move[:job]).to eq('j1') }
+  describe 'a fork of the dude' do
+    before { expect_move('j1') }
 
-  context 'a job outside the dom' do
+    it('moves the fork into the dom of the dude') { sut.call }
+  end
+
+  describe 'a job outside the dom' do
     let(:jobs) { [job('/jobs/j1', cwd: '/elsewhere')] }
 
-    it('skips the job') { expect(moves).to eq([]) }
+    before { dont_allow(Dude::Dom::Jobs::Move).new }
+
+    it('skips the job') { sut.call }
   end
 
-  context 'two jobs' do
+  describe 'two jobs' do
     let(:jobs) { [job('/jobs/j1'), job('/jobs/j2')] }
 
-    it('repairs every job in order') { expect(ids).to eq(%w[j1 j2]) }
+    before do
+      expect_move('j1').ordered
+      expect_move('j2').ordered
+    end
+
+    it('repairs every job in order') { sut.call }
   end
 end
