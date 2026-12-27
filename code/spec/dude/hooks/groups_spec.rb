@@ -182,5 +182,9 @@ describe Dude::Hooks::Groups do
     it 'keeps the line of the user under a wide matcher' do
       expect(clear('SessionStart', wide(recap, user))).to eq([wide(user)])
     end
+
+    it 'keeps a wide matcher with only the line of the user' do
+      expect(clear('SessionStart', wide(user))).to eq([wide(user)])
+    end
   end
 end
