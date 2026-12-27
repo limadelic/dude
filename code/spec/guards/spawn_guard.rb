@@ -1,66 +1,69 @@
 require 'open3'
 require 'pty'
 
-class SpawnGuardError < Exception; end
+class SpawnGuardError < Exception
+end
 
 module SpawnGuard
   NAMES = %w[claude security]
   PATTERN = /transcript scan/
-  SHELL = /&&|\|\||[;|&()`\n]/
-  FORK_USERS = %w[pomo/timer.rb pomo/launcher.rb].freeze
+  WORD = /[\s;|&()`'"<>]+/
+  FORK_USERS = %w[pomo/launcher.rb].freeze
   OPEN3 = %i[popen3 popen2 popen2e capture3 capture2 capture2e]
+  PIPELINE = %i[pipeline pipeline_r pipeline_w pipeline_rw pipeline_start]
 
-  def self.check!(name, args, all: false)
+  class Through
+    def call(real, receiver, *args, **opts, &block)
+      real.bind_call(receiver, *args, **opts, &block)
+    end
+  end
+
+  class << self
+    attr_accessor :through
+  end
+
+  self.through = Through.new
+
+  def self.check!(name, args)
     return if name == :fork && forking_user?
 
     cmd = args.join(' ')
-    return unless refused?(name, args, cmd, all)
+    return unless refused?(name, args, cmd)
 
     raise SpawnGuardError, "blocked #{name}: #{cmd}"
   end
 
-  def self.refused?(name, args, cmd, all)
+  def self.refused?(name, args, cmd)
     return true if name == :fork
 
-    cmd.match?(PATTERN) || programs(args, all).intersect?(NAMES)
+    cmd.match?(PATTERN) || words(args).intersect?(NAMES)
   end
 
   def self.forking_user?(path = caller_locations(3, 1).first.path)
     path.end_with?(*FORK_USERS)
   end
 
-  def self.programs(args, all)
-    commands = args.reject { |arg| arg.is_a?(Hash) }
-    commands = commands.first(1) unless all
-    commands.flat_map { |cmd| names(cmd) }
+  def self.words(args)
+    args.reject { |arg| arg.is_a?(Hash) }
+      .flat_map { |text| text.to_s.split(WORD) }
+      .map { |word| File.basename(word) }
   end
 
-  def self.names(cmd)
-    case cmd
-    when Array then [File.basename(cmd.first.to_s)]
-    when String then cmd.split(SHELL).map { |part| word(part) }
-    else []
-    end
+  def self.seam(owner, names)
+    names.each { |name| wrap(owner, name) }
   end
 
-  def self.word(part)
-    File.basename(part.split.find { |text| !text.include?('=') }.to_s)
-  end
-
-  def self.seam(owner, names, all: false)
-    names.each { |name| wrap(owner, name, all:) }
-  end
-
-  def self.wrap(owner, name, all:)
+  def self.wrap(owner, name)
     real = owner.instance_method(name)
-    owner.define_method(name, &guard(real, name, all))
-    owner.send(visibility(owner, name), name)
+    scope = visibility(owner, name)
+    owner.define_method(name, &guard(real, name))
+    owner.send(scope, name)
   end
 
-  def self.guard(real, name, all)
+  def self.guard(real, name)
     proc do |*args, **opts, &block|
-      SpawnGuard.check!(name, args, all:)
-      real.bind_call(self, *args, **opts, &block)
+      SpawnGuard.check!(name, args)
+      SpawnGuard.through.call(real, self, *args, **opts, &block)
     end
   end
 
@@ -68,11 +71,11 @@ module SpawnGuard
     owner.private_method_defined?(name) ? :private : :public
   end
 
-  seam(Process.singleton_class, %i[spawn fork])
+  seam(Process.singleton_class, %i[spawn fork exec])
   seam(Kernel, [:spawn, :system, :exec, :'`', :fork])
   seam(Kernel.singleton_class, [:spawn, :system, :exec, :'`', :fork])
   seam(IO.singleton_class, %i[popen])
   seam(Open3.singleton_class, OPEN3)
-  seam(Open3.singleton_class, %i[pipeline], all: true)
+  seam(Open3.singleton_class, PIPELINE)
   seam(PTY.singleton_class, %i[spawn])
 end
