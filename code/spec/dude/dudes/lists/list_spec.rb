@@ -1054,12 +1054,33 @@ describe Dude::Dudes::Lists::List do
         'oak ⑂ fig' => { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' }
       }
     end
-    let(:live) { [] }
+    let(:live) do
+      [
+        {
+          'name' => 'oak ⑂ fig', 'state' => 'idle', 'pid' => 4013,
+          'sessionId' => 'f1'
+        }
+      ]
+    end
     let(:struck) { true }
+    let(:listed) { sut.call(forks: true) }
+    let(:shown) { "🦚 plum\n  oak ⑂ fig" }
 
-    let(:shown) { "🦚 plum\n  \e[9moak ⑂ fig\e[0m" }
+    it('lists it live') { expect(listed).to eq(shown) }
 
-    it('lists it as a fork row') { expect(sut.call(forks: true)).to eq(shown) }
+    context 'when the fork is removed' do
+      let(:roster) do
+        {
+          'oak' => { 'dom' => 'plum', 'type' => 'core' },
+          'oak ⑂ fig' => {
+            'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig', 'removed' => true
+          }
+        }
+      end
+      let(:shown) { "🦚 plum\n  \e[9moak ⑂ fig\e[0m" }
+
+      it('strikes it') { expect(listed).to eq(shown) }
+    end
   end
 
   describe 'removed dudes' do
