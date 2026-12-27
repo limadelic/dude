@@ -24,6 +24,8 @@ module Dude
         @swap.write(path, "#{JSON.pretty_generate(data)}\n", mode_of(path))
       end
 
+      def writable? = @files.writable?(@path)
+
       private
 
       def text

@@ -2,6 +2,7 @@ require 'fileutils'
 require_relative '../settings/settings_file'
 require_relative '../settings/settings_record'
 require_relative '../settings/recorded_hooks'
+require_relative 'backup'
 
 module Dude
   class Uninstall
@@ -13,10 +14,12 @@ module Dude
       HOOKS = 'dude hook lines in settings.json, ' \
         'edited or not recorded'.freeze
 
-      def initialize(path, record_path, folder)
+      def initialize(path, record_path, folder,
+        file: Settings::SettingsFile.new(path), backup: Backup.new)
         @path = path
         @folder = folder
-        @file = Settings::SettingsFile.new(path)
+        @file = file
+        @backup = backup
         @record = Settings::SettingsFile.new(record_path).read || {}
       end
 
@@ -41,14 +44,14 @@ module Dude
       private
 
       def change(left)
-        return [READ_ONLY] unless File.writable?(@path)
+        return [READ_ONLY] unless @file.writable?
 
         write(left)
         notes(left)
       end
 
       def write(left)
-        FileUtils.cp(@path, File.join(@folder, 'settings.json'))
+        @backup.copy(@path, File.join(@folder, 'settings.json'))
         @file.write(left)
       end
 

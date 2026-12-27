@@ -107,6 +107,12 @@ describe Dude::Settings::SettingsFile do
     end
   end
 
+  describe '#writable?' do
+    before { mock(files).writable?(path) { true } }
+
+    it('asks the files') { expect(sut.writable?).to be(true) }
+  end
+
   context 'with the default files' do
     let(:sut) { described_class.new(path, swap: swap) }
 
