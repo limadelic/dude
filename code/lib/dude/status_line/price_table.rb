@@ -9,8 +9,8 @@ module Dude
       end
 
       def cost(model, usage)
-        family = extract_model_family(model)
-        rates = @rates[family] || handle_unknown_model(model)
+        family = model_family(model)
+        rates = @rates[family] || fallback(model)
         total_cost(rates, usage)
       end
 
@@ -21,13 +21,13 @@ module Dude
         JSON.parse(File.read(path))
       end
 
-      def extract_model_family(model)
+      def model_family(model)
         Dude::ModelFamilies::ALL
           .find { |family_name, _emoji| model.include?(family_name) }
           &.[](0)
       end
 
-      def handle_unknown_model(model)
+      def fallback(model)
         warn "Unknown model: #{model}"
         @rates['opus']
       end
