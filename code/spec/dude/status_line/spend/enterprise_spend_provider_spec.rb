@@ -8,7 +8,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   let(:sut) { described_class.new(checkpoint:) }
 
   describe '#spent_today' do
-    let(:spent) { sut.send(:spent_today, 50.0) }
+    let(:spent) { sut.send(:spent_today, 50.0, checkpoint) }
 
     before { stub(checkpoint).read { { spent: 40.0, date: '2026-06-15' } } }
 
@@ -36,21 +36,22 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     let(:cache) { Object.new }
     let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
     let(:sut) { described_class.new(env:, cache:, checkpoint:) }
+    let(:bar) { sut.get.monthly_bar }
 
     before do
       stub(checkpoint).read { {} }
       dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch
-      mock(cache).saved { { spend: 40.0, limit: 200.0 } }
+      mock(cache).saved { { spend: 40.0, limit: nil } }
     end
 
-    it('reads the saved spend with no token') { expect(sut.get).not_to be_nil }
+    it('reads the saved spend with no token') { expect(bar).to eq '🌛 $40.00' }
 
     context 'with no cache given' do
       let(:sut) { described_class.new(env:, checkpoint:) }
 
       before { mock(Dude::StatusLine::Spend::SpendCache).new { cache } }
 
-      it('gets the spend from its cache') { expect(sut.get).not_to be_nil }
+      it('gets the spend from its cache') { expect(bar).to eq '🌛 $40.00' }
     end
 
     context 'with no checkpoint given' do
@@ -60,7 +61,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
         mock(Dude::StatusLine::Spend::DailyCheckpoint).new { checkpoint }
       end
 
-      it('gets the spend from its checkpoint') { expect(sut.get).not_to be_nil }
+      it('gets the spend from its checkpoint') { expect(bar).to eq '🌛 $40.00' }
     end
   end
 end

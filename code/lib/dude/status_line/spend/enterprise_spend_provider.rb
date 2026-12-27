@@ -100,7 +100,7 @@ module Dude
             data[:month_spend_at_day_start].nil? || data[:days_left].nil?
         end
 
-        def spent_today(month_spend, checkpoint = @checkpoint)
+        def spent_today(month_spend, checkpoint)
           checkpoint_spent = checkpoint.read[:spent] || 0
           month_spend - checkpoint_spent
         end
