@@ -7,10 +7,13 @@ module Dude
     class Models
       include Dude::StatusLine::Format
 
-      def initialize(session, activity_data, counts = {})
+      def initialize(
+        session, activity_data, counts = {}, account = Account.new(session)
+      )
         @session = session
         @activity_data = activity_data
         @counts = counts
+        @account = account
       end
 
       def to_s
@@ -22,7 +25,7 @@ module Dude
       end
 
       def enterprise?
-        !Dude::StatusLine::Account.new(@session).subscription?
+        !@account.subscription?
       end
 
       def personal_usage_display
