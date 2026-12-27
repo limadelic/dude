@@ -18,12 +18,15 @@ describe Dude::StatusLine::Brain::Tokens::Percentage do
     let(:sut) { described_class.new(session, '0') }
     let(:zero_size) { { 'context_window' => { 'context_window_size' => 0 } } }
     let(:zero) { described_class.new(zero_size, '0') }
+    let(:empty) { described_class.new({}, '0') }
 
     it('shares the window') { expect(sut.of(86_000)).to eq(43) }
 
     it('rounds the share') { expect(sut.of(65_200)).to eq(33) }
 
     it('takes the default for zero') { expect(zero.of(50_000)).to eq(25) }
+
+    it('takes the default window') { expect(empty.of(1000)).to eq(1) }
   end
 
   describe '#of with no context window and env window' do
