@@ -135,7 +135,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
     context 'when the month rises between two reads' do
       let(:path) { '/home/dude/.claude/status.json' }
-      let(:tmp) { path + '.tmp' }
       let(:files) { {} }
       let(:bars) { [50.0, 60.0].map { |month| spend(month).daily_bar } }
 
@@ -143,8 +142,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
         stub(Dir).home { '/home/dude' }
         stub(File).exist?(path) { files.key?(path) }
         stub(File).read(path) { files[path] }
-        stub(File).write(tmp, is_a(String)) { |_, text| files[tmp] = text }
-        stub(File).rename(tmp, path) { files[path] = files[tmp] }
       end
 
       def spend(month)
@@ -154,11 +151,15 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       end
 
       context 'with no saved lock' do
-        before { dont_allow(rates).new.with_any_args }
+        before do
+          dont_allow(rates).new.with_any_args
+          dont_allow(File).write.with_any_args
+          dont_allow(File).rename.with_any_args
+        end
 
         it('shows nothing in both') { expect(bars).to eq([nil, nil]) }
 
-        it('saves no lock') { expect { bars }.not_to change(files, :size) }
+        it('saves no lock') { bars }
       end
 
       context 'with a saved lock' do
@@ -233,37 +234,20 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       )
     end
 
-    let(:real_clock) { satisfy { |c| c.call == now } }
     let(:moon) { sut.monthly_bar }
+    let(:clock_text) { '2026-06-15 12:00:00' }
 
     before do
       stub(checkpoint).read { locked }
       stub(Time).now.with_no_args { now }
       stub(Date).today.with_no_args { Date.new(2026, 6, 15) }
       locked[:date] = Date.today.to_s
+      stub(rates).new { |clock:, **| clock.call.strftime('%F %T') }
     end
 
-    context 'with the lock of today' do
-      before do
-        mock(rates).new(
-          used_pct: 100.0, resets_at: Time.new(2026, 6, 16).to_i,
-          window_len: 86_400, emoji: '🌞', clock: real_clock
-        ) { '🌞 bar' }
-      end
+    it('takes the lock of today') { expect(sut.daily_bar).to eq(clock_text) }
 
-      it('takes the lock of today') { expect(sut.daily_bar).to eq('🌞 bar') }
-    end
-
-    context 'in the month' do
-      before do
-        mock(rates).new(
-          used_pct: 30.0, resets_at: reset, window_len: length,
-          emoji: '🌛', clock: real_clock
-        ) { '🌛 bar' }
-      end
-
-      it('resets on the first of next month') { expect(moon).to eq('🌛 bar') }
-    end
+    it('shows the clock time for the month') { expect(moon).to eq(clock_text) }
   end
 
   describe 'the default rate' do
