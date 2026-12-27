@@ -11,9 +11,9 @@ describe Dude::Display::Bar::State do
   let(:store) { Object.new }
   let(:sut) { described_class.new(path, files:, tools:, store:) }
   let(:data) { {} }
-  let(:exists) { false }
+  let(:file_exists) { false }
   let(:defaults) { %w[context pomo usage models account] }
-  let(:plain) do
+  let(:no_stored) do
     {
       'context' => true, 'pomo' => false, 'usage' => true,
       'models' => true, 'account' => false
@@ -22,9 +22,10 @@ describe Dude::Display::Bar::State do
 
   before do
     stub(store).read { data }
-    stub(files).exist?(path) { exists }
-    stub(tools).mkdir_p(dir)
+    stub(files).exist?(path) { file_exists }
   end
+
+  def stand_folder = stub(tools).mkdir_p(dir)
 
   describe '#names' do
     it('has the five pieces in order') { expect(sut.names).to eq(defaults) }
@@ -38,11 +39,11 @@ describe Dude::Display::Bar::State do
   end
 
   describe '#states' do
-    it('has pomo and account off') { expect(sut.states).to eq(plain) }
+    it('has pomo and account off') { expect(sut.states).to eq(no_stored) }
 
     context 'with pieces stored' do
       let(:data) { { 'pieces' => { 'models' => false, 'pomo' => true } } }
-      let(:want) { plain.merge('models' => false, 'pomo' => true) }
+      let(:want) { no_stored.merge('models' => false, 'pomo' => true) }
 
       it('is off for the false pieces') { expect(sut.states).to eq(want) }
     end
@@ -50,7 +51,7 @@ describe Dude::Display::Bar::State do
     context 'with no valid file' do
       let(:data) { nil }
 
-      it('is the defaults') { expect(sut.states).to eq(plain) }
+      it('is the defaults') { expect(sut.states).to eq(no_stored) }
     end
   end
 
@@ -80,9 +81,9 @@ describe Dude::Display::Bar::State do
   end
 
   describe '#valid?' do
-    it('is true with no file') { expect(sut.valid?).to be(true) }
+    it('is true with an empty file') { expect(sut.valid?).to be(true) }
 
-    context 'with no valid file' do
+    context 'with no file' do
       let(:data) { nil }
 
       it('is false') { expect(sut.valid?).to be(false) }
@@ -93,7 +94,10 @@ describe Dude::Display::Bar::State do
     context 'with a piece that is off' do
       let(:want) { { 'pieces' => { 'models' => false } } }
 
-      before { mock(store).write(want) }
+      before do
+        stand_folder
+        mock(store).write(want)
+      end
 
       it('writes the piece') { sut.set('models', false) }
     end
@@ -101,7 +105,7 @@ describe Dude::Display::Bar::State do
     context 'with no folder' do
       before do
         mock(tools).mkdir_p(dir)
-        stub(store).write
+        stub(store).write({ 'pieces' => { 'models' => false } })
       end
 
       it('makes the folder') { sut.set('models', false) }
@@ -116,7 +120,10 @@ describe Dude::Display::Bar::State do
     context 'with a piece that is off by default' do
       let(:want) { { 'pieces' => { 'pomo' => true } } }
 
-      before { mock(store).write(want) }
+      before do
+        stand_folder
+        mock(store).write(want)
+      end
 
       it('writes it as on') { sut.set('pomo', true) }
     end
@@ -132,14 +139,17 @@ describe Dude::Display::Bar::State do
         }
       }
 
-      before { mock(store).write(want) }
+      before do
+        stand_folder
+        mock(store).write(want)
+      end
 
       it('keeps them and adds the piece') { sut.set('models', false) }
     end
 
-    context 'with a piece that is on by default' do
+    context 'with pomo on, which is off by default' do
       let(:data) { { 'pieces' => { 'pomo' => true } } }
-      let(:exists) { true }
+      let(:file_exists) { true }
 
       before { mock(files).delete(path) }
 
@@ -148,7 +158,7 @@ describe Dude::Display::Bar::State do
 
     context 'with the last piece off' do
       let(:data) { { 'pieces' => { 'models' => false } } }
-      let(:exists) { true }
+      let(:file_exists) { true }
 
       before { mock(files).delete(path) }
 
@@ -159,7 +169,10 @@ describe Dude::Display::Bar::State do
       let(:data) { { 'pieces' => { 'models' => false }, 'other' => 1 } }
       let(:want) { { 'other' => 1 } }
 
-      before { mock(store).write(want) }
+      before do
+        stand_folder
+        mock(store).write(want)
+      end
 
       it('keeps the other key') { sut.set('models', true) }
     end
@@ -169,7 +182,10 @@ describe Dude::Display::Bar::State do
     context 'with names' do
       let(:want) { { 'order' => %w[models usage context pomo account] } }
 
-      before { mock(store).write(want) }
+      before do
+        stand_folder
+        mock(store).write(want)
+      end
 
       it('puts the named pieces first') { sut.sort(%w[models usage]) }
     end
@@ -177,18 +193,21 @@ describe Dude::Display::Bar::State do
     context 'with a name given twice' do
       let(:want) { { 'order' => %w[models context pomo usage account] } }
 
-      before { mock(store).write(want) }
+      before do
+        stand_folder
+        mock(store).write(want)
+      end
 
       it('counts it once') { sut.sort(%w[models models]) }
     end
 
     context 'with no names and a stored order' do
       let(:data) { { 'order' => %w[models usage] } }
-      let(:exists) { true }
+      let(:file_exists) { true }
 
       before { mock(files).delete(path) }
 
-      it('takes the order out') { sut.sort([]) }
+      it('removes the file') { sut.sort([]) }
     end
 
     context 'with the default order' do
@@ -201,7 +220,10 @@ describe Dude::Display::Bar::State do
       let(:data) { { 'pieces' => { 'models' => false }, 'order' => %w[usage] } }
       let(:want) { { 'pieces' => { 'models' => false } } }
 
-      before { mock(store).write(want) }
+      before do
+        stand_folder
+        mock(store).write(want)
+      end
 
       it('keeps the pieces') { sut.sort([]) }
     end
@@ -209,7 +231,7 @@ describe Dude::Display::Bar::State do
 
   describe '#forget' do
     context 'with a file' do
-      let(:exists) { true }
+      let(:file_exists) { true }
 
       before { mock(files).delete(path) }
 
@@ -240,7 +262,7 @@ describe Dude::Display::Bar::State do
 
       before do
         mock(FileUtils).mkdir_p(dir)
-        stub(store).write
+        stub(store).write({ 'pieces' => { 'models' => false } })
       end
 
       it('makes the folder with FileUtils') { sut.set('models', false) }
