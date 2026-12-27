@@ -246,19 +246,19 @@ describe Dude::Uninstall::DomLinks do
     end
 
     context 'with a home that the roster has through a link' do
-      let(:gone) { { 'ann' => { 'home' => path('alias') } } }
+      let(:gone) { { 'ann' => { 'home' => "#{@root}/alias" } } }
 
       before do
-        link('alias', @root)
+        File.symlink(@root, File.join(@root, 'alias'))
         link('bob', @root)
       end
 
-      it('names it by its real path') { expect(notes).to include(*went) }
+      it('names it by its real path') { expect(notes).to eq(went) }
 
       context 'when its dude stays' do
-        let(:rows) { { 'bob' => { 'home' => path('alias') } } }
+        let(:rows) { { 'bob' => { 'home' => "#{@root}/alias" } } }
 
-        it('names it by its real path') { expect(notes).to include(*stays) }
+        it('names it by its real path') { expect(notes).to eq(stays) }
       end
     end
   end

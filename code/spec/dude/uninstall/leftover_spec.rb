@@ -39,4 +39,12 @@ describe Dude::Uninstall::Leftover do
 
     it('names nothing') { expect(left).to eq([]) }
   end
+
+  context 'with the real dir' do
+    let(:sut) { described_class.new('/no/such', notes, Dir) }
+
+    before { stub(Dir).exist? { false } }
+
+    it('names nothing') { expect(left).to eq([]) }
+  end
 end

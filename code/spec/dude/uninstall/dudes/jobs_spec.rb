@@ -105,6 +105,12 @@ describe Dude::Uninstall::Dudes::Jobs do
     end
   end
 
+  context 'with nobody to check' do
+    before { dont_allow(live).rows }
+
+    it('does not ask claude') { expect(sut).to be_a(described_class) }
+  end
+
   context 'with the real claude and paths' do
     let(:sut) { described_class.new }
     let(:job) { { 'cwd' => '/alias' } }

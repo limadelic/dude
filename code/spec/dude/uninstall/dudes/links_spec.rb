@@ -24,10 +24,10 @@ describe Dude::Uninstall::Dudes::Links do
     it('moves nothing') { expect(notes).to eq(%w[kept roster]) }
   end
 
-  context 'with no roster' do
+  context 'with an empty stop from the roster' do
     let(:stop) { [] }
 
-    it('moves nothing') { expect(notes).to eq(['kept']) }
+    it('still moves nothing') { expect(notes).to eq(['kept']) }
   end
 
   context 'when nothing stops it' do

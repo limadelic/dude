@@ -133,6 +133,12 @@ describe Dude::Uninstall::Dudes do
 
     it('has nobody gone') { expect(gone).to eq([]) }
 
+    it 'touches nothing' do
+      dont_allow(sweep).run
+      dont_allow(disk).tidy
+      expect(gone).to eq([])
+    end
+
     it 'names it and the roster' do
       expect { gone }.to change { notes }.to(['dudes', 'dude/roster.json'])
     end

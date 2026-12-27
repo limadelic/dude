@@ -81,6 +81,21 @@ describe Dude::Uninstall::Dudes::Disk do
     end
   end
 
+  context 'with the real default disk' do
+    let(:sut) { described_class.new('/h', '/f', mover) }
+
+    it 'has no link' do
+      mock(File).symlink?('/h/dudes') { false }
+      expect(sut.linked?).to be(false)
+    end
+
+    it 'has nothing to tidy' do
+      mock(Dir).exist?('/h/dudes') { false }
+      dont_allow(Dir).rmdir
+      expect(sut.tidy).to be_nil
+    end
+  end
+
   context 'with the real disk' do
     let(:sut) { described_class.new(root, File.join(root, 'f')) }
     let(:root) { Dir.mktmpdir }
