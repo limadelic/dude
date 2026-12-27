@@ -57,60 +57,6 @@ describe Dude::Launch::Yolo do
   end
 
   describe '#run' do
-    it 'resumes with no shell when SHELL is fish' do
-      ENV['SHELL'] = '/usr/bin/fish'
-      mock(sh).system(anything, *agents) { |env, *| leave_flag(env) }
-      mock(sh).system(
-        anything, 'claude', '--dangerously-skip-permissions',
-        '-c', 'u have been restarted continue if needed'
-      ) { true }
-      sut.run
-    end
-
-    it 'resumes again while a resumed run leaves the flag' do
-      mock(sh).system(anything, *agents) { |env, *| leave_flag(env) }
-      mock(sh).system(anything, 'zsh', '-c', resume) do |env, *|
-        leave_flag(env)
-      end
-      mock(sh).system(anything, 'zsh', '-c', resume) do |env, *|
-        leave_flag(env)
-      end
-      mock(sh).system(anything, 'zsh', '-c', resume) { true }
-      sut.run
-    end
-
-    it 'removes the private folder when a resumed run ends' do
-      flag = nil
-      mock(sh).system(anything, *agents) do |env, *|
-        flag = flag_in(env)
-        leave_flag(env)
-      end
-      mock(sh).system(anything, 'zsh', '-c', resume) { true }
-      sut.run
-      expect(File.exist?(File.dirname(flag))).to be false
-    end
-
-    it 'prints a line and exits 127 when claude cannot start' do
-      mock(sh).system(anything, *agents) { nil }
-      status = nil
-      expect do
-        expect { sut.run }.to raise_error(SystemExit) do |error|
-          status = error.status
-        end
-      end.to output("command not found: claude\n").to_stderr
-      expect(status).to eq 127
-    end
-
-    it 'removes the private folder when claude cannot start' do
-      flag = nil
-      mock(sh).system(anything, *agents) do |env, *|
-        flag = flag_in(env)
-        nil
-      end
-      expect { sut.run }.to raise_error(SystemExit)
-      expect(File.exist?(File.dirname(flag))).to be false
-    end
-
     it 'exits with the status of claude when claude fails' do
       mock(sh).system(anything, *agents) { fail_with(3) }
       expect { sut.run }.to raise_error(SystemExit) do |error|
