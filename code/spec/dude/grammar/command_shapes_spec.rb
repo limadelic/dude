@@ -115,6 +115,8 @@ describe Dude::Grammar::CommandShapes do
   end
 
   describe '#tail_started?' do
+    let(:nobody) { %w[nobody] }
+
     it 'is true when the tail follows the shape and does not fit' do
       expect(sut.tail_started?(%w[new solo robin color gren])).to be(true)
     end
@@ -133,7 +135,7 @@ describe Dude::Grammar::CommandShapes do
       expect(sut.tail_started?(%w[on color])).to be(false)
     end
 
-    it('is false when no command starts') { expect(sut.tail_started?(%w[nobody])).to be(false) }
+    it('is false for nobody') { expect(sut.tail_started?(nobody)).to be(false) }
 
     context 'when a top level TAIL is defined' do
       let(:tail) { { 'color' => ['color', Dude::Dudes::Paint::COLOR] } }
