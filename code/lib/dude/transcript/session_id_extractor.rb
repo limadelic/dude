@@ -14,7 +14,7 @@ module Dude
       def parent_id(path)
         parts = path.split('/')
         subagents_index = parts.index('subagents')
-        return nil unless subagents_index && subagents_index > 0
+        return nil unless subagents_index > 0
 
         parts[subagents_index - 1]
       end
