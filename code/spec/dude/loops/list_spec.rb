@@ -46,6 +46,14 @@ describe Dude::Loops::List do
     JSON.generate('message' => { 'content' => [item] })
   end
 
+  def create(id, task)
+    use = { 'type' => 'tool_use', 'id' => 'toolu', 'name' => 'CronCreate' }
+    reply = "Scheduled recurring job #{id} (soon)."
+    done = { 'tool_use_id' => 'toolu', 'content' => reply }
+    [use.merge('input' => task), done.merge('type' => 'tool_result')]
+      .map { |item| JSON.generate('message' => { 'content' => [item] }) }
+  end
+
   describe '#call' do
     it 'shows the name, the period in words and the prompt of a loop' do
       expect(sut.call).to eq(tides)
@@ -108,6 +116,18 @@ describe Dude::Loops::List do
       end
     end
 
+    context 'with a carried loop and a created one' do
+      let(:transcripts) { { '1f23195b-1111' => create('c3', dune) } }
+      let(:both) do
+        [
+          '1  reef.kelp  Every 10 minutes  check the tide',
+          '2  reef.kelp  Every 15 minutes  sweep the dunes'
+        ]
+      end
+
+      it('shows both') { expect(sut.call).to eq(both) }
+    end
+
     context 'with a loop that the fork parent deleted' do
       let(:carried) { [carry('a1' => dune, 'b2' => tide)] }
       let(:transcripts) { { 'a938a3bf-1111' => [delete('a1')] } }
@@ -149,17 +169,22 @@ describe Dude::Loops::List do
     end
 
     context 'with a prompt of many lines' do
-      before { stub(line).first('check the tide') { 'check' } }
+      let(:lines) { "\n  \ncheck the tide\nthen the moon" }
 
-      it 'shows its first line' do
-        expect(sut.call).to eq(['1  reef.kelp  Every 10 minutes  check'])
+      before do
+        tide['prompt'] = lines
+        mock(line).first(lines) { 'check the tide' }
       end
+
+      it('shows its first line') { expect(sut.call).to eq(tides) }
     end
 
     context 'with a row wider than the terminal' do
-      before { stub(line).fit(tides.first) { '1  reef' } }
+      let(:cut) { '1  reef.kelp  Every 10 minutes' }
 
-      it('shows what fits') { expect(sut.call).to eq(['1  reef']) }
+      before { mock(line).fit(tides.first) { cut } }
+
+      it('shows what fits') { expect(sut.call).to eq([cut]) }
     end
   end
 
