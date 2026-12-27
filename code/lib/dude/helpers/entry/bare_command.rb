@@ -63,13 +63,13 @@ module Dude
           lone? && !Dude::Grammar::SentenceHelp.line(word).nil?
         end
 
-        def command = Dude::Helpers::Cli.map.fetch(word, word)
+        def command = word
 
         def fits?(tail)
           params = parameters
           return false if rest?(params)
 
-          tail.size.between?(params.count { _1[0] == :req }, params.size)
+          tail.size <= params.size
         rescue NameError
           false
         end
@@ -79,7 +79,7 @@ module Dude
         end
 
         def rest?(params)
-          params.any? { |kind, name| kind == :rest || name == :name }
+          params.any? { _1[0] == :rest }
         end
 
         def command_word?(word)
