@@ -18,7 +18,9 @@ module Dude
 
       def run
         unlock
-        code = @dirs.mktmpdir('dude') { |dir| start(@files.join(dir, 'restart')) }
+        code = @dirs.mktmpdir('dude') do |dir|
+          start(@files.join(dir, 'restart'))
+        end
         exit code unless code.zero?
       end
 

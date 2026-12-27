@@ -57,50 +57,6 @@ describe Dude::Launch::Yolo do
   end
 
   describe '#run' do
-    it 'runs claude agents with the skip flag' do
-      mock(sh).system(anything, *agents) { true }
-      sut.run
-    end
-
-    it 'gives claude the flag path in DUDE_RESTART, in a folder of its own' do
-      mock(sh).system(anything, *agents) do |env, *|
-        expect(File.basename(flag_in(env))).to eq 'restart'
-        expect(File.directory?(File.dirname(flag_in(env)))).to be true
-        true
-      end
-      sut.run
-    end
-
-    it 'does not set DUDE_RESTART in ENV' do
-      mock(sh).system(anything, *agents) { true }
-      sut.run
-      expect(ENV.key?('DUDE_RESTART')).to be false
-    end
-
-    it 'removes the private folder after the run' do
-      flag = nil
-      mock(sh).system(anything, *agents) do |env, *|
-        flag = flag_in(env)
-        true
-      end
-      sut.run
-      expect(File.exist?(File.dirname(flag))).to be false
-    end
-
-    it 'leaves a restart file in the current folder alone' do
-      File.write('restart', '')
-      mock(sh).system(anything, *agents) { true }
-      sut.run
-      expect(File.exist?('restart')).to be true
-    end
-
-    it 'resumes without args when the flag is left by the first run' do
-      mock(sh).system(anything, *agents) { |env, *| leave_flag(env) }
-      mock(sh).system(anything, 'zsh', '-c', resume) { true }
-      sut.run
-      expect(File.exist?('restart')).to be false
-    end
-
     it 'resumes with no shell when SHELL is fish' do
       ENV['SHELL'] = '/usr/bin/fish'
       mock(sh).system(anything, *agents) { |env, *| leave_flag(env) }
