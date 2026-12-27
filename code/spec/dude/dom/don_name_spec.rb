@@ -12,6 +12,8 @@ describe Dude::Dom::DonName do
   let(:roster) { {} }
   let(:listed) { [zoo_entry] }
   let(:zoo_entry) { { 'name' => 'zoo', 'path' => '~/zoo' } }
+  let(:other_entry) { { 'name' => 'ant', 'path' => '~/ant' } }
+  let(:zoo_roster) { { 'zoo' => { 'dom' => 'zoo', 'type' => 'core' } } }
   let(:path) { '/home/user/zoo' }
   let(:claimed) { nil }
 
@@ -26,33 +28,39 @@ describe Dude::Dom::DonName do
   end
 
   describe '#call' do
-    it 'takes the don that the roster marks on the dom' do
-      marks['zoo'] = { 'don' => 'yak' }
-      roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
-      expect(sut.call).to eq('yak')
-    end
+    context 'when the roster has the dude of the dom' do
+      let(:roster) { zoo_roster }
 
-    it 'takes the dude with the dom name when the roster marks none' do
-      roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
-      expect(sut.call).to eq('zoo')
-    end
+      context 'and marks a don on the dom' do
+        let(:marks) { { 'zoo' => { 'don' => 'yak' } } }
 
-    context 'when a roster don exists and CLAUDE.md claims another' do
-      let(:claimed) { 'ant' }
+        it 'takes the marked don' do
+          expect(sut.call).to eq('yak')
+        end
 
-      it 'takes the don that the roster marks on the dom' do
-        marks['zoo'] = { 'don' => 'yak' }
-        roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
-        expect(sut.call).to eq('yak')
+        context 'and CLAUDE.md claims another' do
+          let(:claimed) { 'ant' }
+
+          it 'takes the marked don over the CLAUDE.md don' do
+            expect(sut.call).to eq('yak')
+          end
+        end
       end
 
-      it 'takes the dude with the dom name over the CLAUDE.md don' do
-        roster['zoo'] = { 'dom' => 'zoo', 'type' => 'core' }
+      it 'takes the dude with the dom name when nothing marks a don' do
         expect(sut.call).to eq('zoo')
       end
+
+      context 'and CLAUDE.md claims another' do
+        let(:claimed) { 'ant' }
+
+        it 'takes the dude with the dom name over the CLAUDE.md don' do
+          expect(sut.call).to eq('zoo')
+        end
+      end
     end
 
-    context 'when no dude is marked or named as the dom' do
+    context 'when the roster names no dude for the dom' do
       let(:claimed) { 'ant' }
 
       it 'takes the don that the CLAUDE.md of the dom path names' do
@@ -66,12 +74,30 @@ describe Dude::Dom::DonName do
       end
     end
 
-    context 'when the roster has no entry for the dom' do
+    context 'when the dom store has no entry for the dom' do
       let(:listed) { [] }
       let(:claimed) { 'ant' }
 
       it 'skips CLAUDE.md and takes the dom name' do
         expect(sut.call).to eq('zoo')
+      end
+    end
+
+    context 'when the dom entry has no path' do
+      let(:path) { nil }
+      let(:claimed) { 'ant' }
+
+      it 'skips CLAUDE.md and takes the dom name' do
+        expect(sut.call).to eq('zoo')
+      end
+    end
+
+    context 'when the store lists another dom before the dom' do
+      let(:listed) { [other_entry, zoo_entry] }
+      let(:claimed) { 'ant' }
+
+      it 'takes the CLAUDE.md don of the dom, not of the other' do
+        expect(sut.call).to eq('ant')
       end
     end
   end

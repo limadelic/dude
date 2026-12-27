@@ -5,12 +5,9 @@ describe Dude::Dom::Assignment do
   include RR::DSL
 
   let(:sut) { described_class.new(doms) }
-  let(:doms) do
-    [
-      { 'name' => 'alpha', 'path' => '/home/user/dom/alpha' },
-      { 'name' => 'beta', 'path' => '/home/user/dom/beta' }
-    ]
-  end
+  let(:alpha) { { 'name' => 'alpha', 'path' => '/home/user/dom/alpha' } }
+  let(:beta) { { 'name' => 'beta', 'path' => '/home/user/dom/beta' } }
+  let(:doms) { [alpha, beta] }
 
   before { stub(File).realpath { |path| path } }
 
@@ -27,29 +24,43 @@ describe Dude::Dom::Assignment do
       expect(sut.dom_of(row('beta.kent ⑂ feature'))).to eq('beta')
     end
 
-    it 'takes the dom of the longest path that holds the cwd' do
-      doms.unshift({ 'name' => 'root', 'path' => '/home/user/dom' })
-      expect(sut.dom_of(row('x', '/home/user/dom/alpha/src'))).to eq('alpha')
+    context 'when a dom path holds the path of another dom' do
+      let(:root) { { 'name' => 'root', 'path' => '/home/user/dom' } }
+      let(:doms) { [root, alpha] }
+
+      it 'takes the dom of the longest path that holds the cwd' do
+        expect(sut.dom_of(row('x', '/home/user/dom/alpha/src'))).to eq('alpha')
+      end
     end
 
-    it 'takes the first dom in order when two share a path' do
-      doms.replace(
+    context 'when two doms share a path' do
+      let(:doms) do
         [
           { 'name' => 'first', 'path' => '/home/user/dom/shared' },
           { 'name' => 'second', 'path' => '/home/user/dom/shared' }
         ]
-      )
-      expect(sut.dom_of(row('x', '/home/user/dom/shared/src'))).to eq('first')
+      end
+
+      it 'takes the first dom in order' do
+        expect(sut.dom_of(row('x', '/home/user/dom/shared/src'))).to eq('first')
+      end
     end
 
-    it 'skips a dom with no path and takes the dom that holds the cwd' do
-      doms.unshift({ 'name' => 'pine' })
-      expect(sut.dom_of(row('x', '/home/user/dom/alpha/src'))).to eq('alpha')
+    context 'when a dom has no path' do
+      let(:pine) { { 'name' => 'pine' } }
+      let(:doms) { [pine, alpha] }
+
+      it 'skips it and takes the dom that holds the cwd' do
+        expect(sut.dom_of(row('x', '/home/user/dom/alpha/src'))).to eq('alpha')
+      end
     end
 
-    it 'takes no dom for a cwd when every dom has no path' do
-      doms.replace([{ 'name' => 'pine' }])
-      expect(sut.dom_of(row('x', '/home/user/elsewhere'))).to be_nil
+    context 'when every dom has no path' do
+      let(:doms) { [{ 'name' => 'pine' }] }
+
+      it 'takes no dom for a cwd' do
+        expect(sut.dom_of(row('x', '/home/user/elsewhere'))).to be_nil
+      end
     end
 
     it 'takes no dom when neither name nor cwd matches a path boundary' do
@@ -62,6 +73,20 @@ describe Dude::Dom::Assignment do
 
     it 'takes the dom of a fork whose base is a dom after the split' do
       expect(sut.dom_of(row('alpha ⑂ beta.x'))).to eq('alpha')
+    end
+
+    it 'takes the dom whose path is the cwd itself' do
+      expect(sut.dom_of(row('x', '/home/user/dom/alpha'))).to eq('alpha')
+    end
+
+    it('no cwd takes no dom') { expect(sut.dom_of(row('x', nil))).to be_nil }
+
+    context 'when the row has no name' do
+      let(:nameless) { row(nil, alpha['path']) }
+
+      it 'takes the dom by cwd with no name' do
+        expect(sut.dom_of(nameless)).to eq('alpha')
+      end
     end
 
     context 'when the cwd is a symlink' do
