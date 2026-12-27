@@ -104,5 +104,13 @@ describe Dude::StatusLine::Brain::Tokens::Percentage do
         expect(sut.value).to eq(0)
       end
     end
+
+    context 'with a zero context_window_size and 9% used' do
+      let(:total_input_tokens) { 0 }
+      let(:context_window_size) { 0 }
+      let(:used_percentage) { 9 }
+
+      it('shows the 9% used') { expect(sut.value).to eq(9) }
+    end
   end
 end

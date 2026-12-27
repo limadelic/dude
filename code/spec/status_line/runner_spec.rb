@@ -33,7 +33,7 @@ describe Dude::StatusLine::Runner do
     stub(requests).counts { {} }
     stub(requests).tick { {} }
     stub(requests).state { {} }
-    stub(Dude::StatusLine::Account).new { account }
+    stub(Dude::StatusLine::Account).new(input) { account }
     stub(account).subscription? { true }
   end
 
@@ -52,11 +52,23 @@ describe Dude::StatusLine::Runner do
       described_class.new('not json', bars: bars, bar: bar, sections: sections)
     end
 
-    before { stub(sections).new({}, nil, 0, 30, {}) { builder } }
+    before do
+      stub(sections).new({}, nil, 0, 30, {}) { builder }
+      stub(Dude::StatusLine::Account).new({}) { account }
+    end
 
     it('draws the bar anyway') { expect(output).to end_with(line) }
 
     it('gives the pieces an empty session') { expect(output).to end_with(line) }
+
+    let(:parse_warning) do
+      "Error parsing JSON: unexpected token 'not' at line 1 column 1\n"
+    end
+    let(:warning) do
+      RSpec::Matchers::BuiltIn::Output.new(parse_warning).to_stderr
+    end
+
+    it('warns the parse error') { expect { sut.run }.to warning }
   end
 
   context 'with a window in the env' do
@@ -93,6 +105,12 @@ describe Dude::StatusLine::Runner do
     it('rescues any standard error') { expect(output).to end_with(error) }
 
     it('shows the error on the bar line') { expect(output).to end_with(error) }
+
+    let(:warning) do
+      RSpec::Matchers::BuiltIn::Output.new("Error: boom\n").to_stderr
+    end
+
+    it('warns the error text') { expect { sut.run }.to warning }
   end
 
   context 'when the account is subscribed with models' do
@@ -195,7 +213,7 @@ describe Dude::StatusLine::Runner do
     it('prefers the models given') { expect(output).to end_with(line) }
   end
 
-  context 'with the real bar snapshot' do
+  context 'when the default BarSnapshot is in use' do
     let(:sut) do
       described_class.new(input.to_json, bar: bar, sections: sections)
     end
@@ -205,27 +223,27 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::BarSnapshot).save { nil }
     end
 
-    it('keeps the bar in the bar snapshot') { expect(output).to end_with(line) }
+    it('draws the line') { expect(output).to end_with(line) }
   end
 
-  context 'with the real bar state' do
+  context 'when Display::Bar::State.new gives the stub bar' do
     let(:sut) do
       described_class.new(input.to_json, bars: bars, sections: sections)
     end
 
     before { stub(Dude::Display::Bar::State).new { bar } }
 
-    it('reads the bar state') { expect(output).to end_with(line) }
+    it('draws the line') { expect(output).to end_with(line) }
   end
 
-  context 'with the real section builder' do
+  context 'when SectionBuilder.new gives the stub builder' do
     let(:sut) do
       described_class.new(input.to_json, bars: bars, bar: bar)
     end
 
     before { stub(Dude::StatusLine::SectionBuilder).new { builder } }
 
-    it('builds with the section builder') { expect(output).to end_with(line) }
+    it('draws the line') { expect(output).to end_with(line) }
   end
 end
 

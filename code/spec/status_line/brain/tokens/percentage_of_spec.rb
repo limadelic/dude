@@ -18,6 +18,8 @@ describe Dude::StatusLine::Brain::Tokens::Percentage do
 
   describe '#of without compact window' do
     let(:sut) { described_class.new(session, '0') }
+    let(:zero_size) { { 'context_window' => { 'context_window_size' => 0 } } }
+    let(:zero) { described_class.new(zero_size, '0') }
 
     it 'takes the share of the session window' do
       expect(sut.of(86_000)).to eq(43)
@@ -26,5 +28,7 @@ describe Dude::StatusLine::Brain::Tokens::Percentage do
     it 'rounds the share like the used percentage' do
       expect(sut.of(65_200)).to eq(33)
     end
+
+    it('takes the default for zero') { expect(zero.of(50_000)).to eq(25) }
   end
 end
