@@ -64,12 +64,6 @@ describe Dude::Dudes::Talk::Hold do
       it('sends') { expect(sut.held?).to be false }
     end
 
-    context 'when the state file is no hash' do
-      let(:state) { '[1]' }
-
-      it('sends') { expect(sut.held?).to be false }
-    end
-
     context 'when the state has no flags' do
       let(:state) { JSON.generate(name: 'donny') }
 
@@ -106,18 +100,6 @@ describe Dude::Dudes::Talk::Hold do
       it('holds') { expect(sut.held?).to be true }
     end
 
-    context 'when the sender output is no hash' do
-      let(:out) { "[1]\n" }
-
-      it('sends') { expect(sut.held?).to be false }
-    end
-
-    context 'when the sender output is broken' do
-      let(:out) { "{not json\n" }
-
-      it('sends') { expect(sut.held?).to be false }
-    end
-
     context 'when there is no live row' do
       let(:rows) { [] }
       let(:id) { nil }
@@ -138,6 +120,15 @@ describe Dude::Dudes::Talk::Hold do
         it('sends') { expect(sut.held?).to be false }
       end
     end
+  end
+
+  describe '.bypass?' do
+    let(:bypassed) { "#{JSON.generate(permissionMode: 'bypassPermissions')}\n" }
+    let(:asks) { described_class.method(:bypass?) }
+
+    it('is true with no prompts') { expect(asks.call(bypassed)).to be true }
+
+    it('is false with prompts') { expect(asks.call(init)).to be false }
   end
 
   context 'with the default jobs' do

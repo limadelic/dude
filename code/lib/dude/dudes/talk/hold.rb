@@ -34,7 +34,7 @@ module Dude
         end
 
         def sender_mode
-          parsed(self.class.first_line(@out))&.dig('permissionMode')
+          parsed(self.class.first_line(@out)).dig('permissionMode')
         end
 
         private
@@ -47,8 +47,7 @@ module Dude
         end
 
         def parsed(text)
-          data = JSON.parse(text)
-          data if data.is_a?(Hash)
+          JSON.parse(text)
         rescue JSON::ParserError
           nil
         end
