@@ -50,7 +50,12 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
     end
 
     context 'when the list fails' do
-      before { mock(list).new('usage', 'registry') { raise 'gone' } }
+      let(:failure) { TypeError.new("String can't be coerced into Integer") }
+
+      before do
+        mock(list).new('usage', 'registry') { dudes }
+        mock(dudes).call { raise failure }
+      end
 
       it('is not there') { expect(usage).to match([/🌞/, /🌛/]) }
     end
