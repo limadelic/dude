@@ -57,16 +57,14 @@ describe Dude::Dudes::Sleep::Run::Row do
       end
     end
 
-    context 'with a stopped job of the name' do
-      before { wren.update('id' => 's1', 'state' => 'stopped') }
-
-      it('finds it') { expect(found).to eq(wren) }
-
-      context 'when another job of the name is live' do
-        before { fig['name'] = 'wren' }
-
-        it('does not refuse') { expect(found).to eq(wren) }
+    context 'with the session of a stopped job of a live dude' do
+      let(:session) { 's1-1' }
+      let(:rows) { [wren, stopped] }
+      let(:stopped) do
+        wren.merge('id' => 's1', 'sessionId' => session, 'state' => 'stopped')
       end
+
+      it('finds the stopped job') { expect(found).to eq(stopped) }
     end
   end
 
