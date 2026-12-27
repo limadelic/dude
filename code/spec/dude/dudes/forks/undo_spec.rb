@@ -15,9 +15,10 @@ describe Dude::Dudes::Forks::Undo do
       expect(sut.call { 'done' }).to be_nil
     end
 
-    it 'drops nothing' do
-      dont_allow(hush).each
-      sut.call { 'done' }
+    context 'when nothing fails' do
+      before { dont_allow(hush).each }
+
+      it('drops nothing') { sut.call { 'done' } }
     end
   end
 
@@ -41,13 +42,13 @@ describe Dude::Dudes::Forks::Undo do
   end
 
   context 'when the items are dropped' do
-    before { stub(hush).each(items) { |all, &drop| all.each(&drop) } }
-
-    it 'drops them in their order after the signals are quiet' do
+    before do
+      stub(hush).each(items) { |all, &drop| all.each(&drop) }
       mock(hush).quiet.ordered
       items.each { |item| mock(item).drop.ordered }
-      failed
     end
+
+    it('drops them in their order after the signals are quiet') { failed }
   end
 
   context 'when the undo fails' do

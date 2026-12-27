@@ -1,19 +1,24 @@
+require 'eli/template'
 require_relative 'section'
 require_relative 'text'
 
 module Dude
   module Local
     class Body
-      HEADINGS = {
-        'riley' => 'Riley', 'todo' => 'Todo', 'todos' => 'Todo',
-        'rules' => 'Rules', 'plans' => 'Plans', 'cards' => 'Cards'
-      }
+      ALIASES = { 'todos' => 'todo' }
       LEVEL = '##'
       DEPTH = '#{1,2}'
 
+      def self.sections = @sections ||= ::Eli::Template.sections('local')
+      def self.words(names = sections) = [*names.map(&:downcase), *ALIASES.keys]
+
+      def self.heading(word, names = sections)
+        names.find { |name| name.casecmp?(ALIASES.fetch(word, word)) }
+      end
+
       def initialize(path, verb)
         @path = path
-        @heading = HEADINGS.fetch(verb)
+        @heading = self.class.heading(verb)
       end
 
       def lines

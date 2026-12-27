@@ -3,8 +3,7 @@ require 'dude/pomo/phase'
 
 describe Dude::Pomo::Phase do
   it 'starts with work of round 1' do
-    expect(described_class.first)
-      .to have_attributes(label: 'work', minutes: 25, round: 1)
+    expect(described_class.first.parts).to eq(['work', 25, 1])
   end
 
   it 'gives the seconds of its minutes' do
@@ -22,12 +21,12 @@ describe Dude::Pomo::Phase do
   {
     ['work', 25, 1] => ['break', 5, 1],
     ['break', 5, 1] => ['work', 25, 2],
+    ['work', 25, 3] => ['break', 5, 3],
     ['work', 25, 4] => ['long break', 15, 1],
     ['long break', 15, 1] => ['work', 25, 1]
   }.each do |from, to|
     it "goes from #{from[0]} to #{to[0]} of round #{to[2]}" do
-      expect(described_class.new(*from).next)
-        .to have_attributes(label: to[0], minutes: to[1], round: to[2])
+      expect(described_class.new(*from).next.parts).to eq(to)
     end
   end
 
@@ -37,19 +36,18 @@ describe Dude::Pomo::Phase do
     ['long break', 15, 1]
   ].each do |label, minutes, round|
     it "gets the #{label} phase by its label" do
-      expect(described_class.named(label))
-        .to have_attributes(label: label, minutes: minutes, round: round)
+      expect(described_class.named(label).parts).to eq([label, minutes, round])
     end
   end
 
+  let(:brk) { described_class.new('break', 5, 1) }
+
   it 'is equal to a phase of the same label, minutes and round' do
-    expect(described_class.new('break', 5, 1))
-      .to eq(described_class.new('break', 5, 1))
+    expect(brk).to eq(described_class.named('break'))
   end
 
   it 'is not equal to a phase of another round' do
-    expect(described_class.new('work', 25, 1))
-      .not_to eq(described_class.new('work', 25, 2))
+    expect(described_class.first).not_to eq(described_class.new('work', 25, 2))
   end
 
   it 'gets nil for an unknown label' do

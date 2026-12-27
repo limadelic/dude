@@ -1,510 +1,215 @@
 require_relative '../../spec_helper'
-require 'tmpdir'
 require_relative '../../../lib/dude/dudes/aside'
-require_relative '../../../lib/dude/dudes/mv_names'
-require_relative '../../../lib/dude/helpers/switch_command'
-require_relative '../../../lib/dude/dudes/scratch'
-require_relative '../../../lib/dude/helpers/selection'
-require_relative '../../../lib/dude/dom/assignment'
 
 describe Dude::Dudes::Aside do
   include RR::DSL
 
   let(:registry) { Object.new }
-  let(:agents) { Object.new }
-  let(:writer) { Object.new }
-  let(:rename) { Object.new }
-  let(:sut) { described_class.new('dude', registry) }
+  let(:kit) { Object.new }
+  let(:live) { [{ 'name' => 'dude', 'sessionId' => 'x9' }] }
+  let(:rows) { { 'dude' => { 'id' => 'd1', 'home' => '/fig/dude' } } }
 
   before do
-    stub(Dude::Loops::Agents).new { agents }
-    stub(agents).rows('--all') { [] }
-    stub(registry).removed_rows { {} }
-    stub(rename).shared_home? { false }
-    stub(Dude::Dudes::MvNames).removed_home { nil }
+    stub(registry).removed { ['dude'] }
+    stub(registry).removed_rows { rows }
+    stub(kit).live { live }
+    stub(kit).taken? { |name, jobs| jobs.any? { _1['name'] == name } }
+    stub(kit).there? { false }
+  end
+
+  def goes_aside(home, shared: false, title: home)
+    stub(kit).home('dude1') { home }
+    mock(kit).move('dude', 'dude1') { shared }.ordered
+    mock(kit).retitle(title, 'dude', 'dude1').ordered
+    mock(kit).mark_was('dude1', 'dude').ordered
+  end
+
+  def no_writes
+    dont_allow(kit).retitle
+    dont_allow(kit).mark_was
   end
 
   describe '#call' do
-    let(:taken) { Object.new }
+    let(:call) { described_class.new('dude', registry, kit).call }
 
-    before do
-      stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken }
-      stub(taken).call { false }
-      stub(Dude::Dudes::Rename).new(anything, 'dude1', registry) { rename }
-      stub(rename).call
-      stub(Dude::Dudes::Roster).new { writer }
+    context 'when the home is his own' do
+      before { goes_aside('/fig/dude1') }
+
+      it('moves, retitles and marks him') { expect(call).to eq('dude1') }
     end
 
-    it 'renames the dude to the first free number and marks its old name' do
-      mock(rename).call
-      mock(writer).mark_was('dude1', 'dude')
-      expect(sut.call).to eq('dude1')
+    context 'when another dude shares the home' do
+      before { goes_aside('/fig/dude1', shared: true, title: nil) }
+
+      it('keeps the first lines') { expect(call).to eq('dude1') }
     end
 
-    it 'skips a number that is taken' do
-      taken1 = Object.new
-      stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken1 }
-      stub(taken1).call { true }
-      stub(Dude::Dudes::NameTaken).new('dude2', registry, []) { taken }
-      stub(Dude::Dudes::Rename).new(anything, 'dude2', registry) { rename }
-      mock(writer).mark_was('dude2', 'dude')
-      expect(sut.call).to eq('dude2')
+    context 'when the row has no home' do
+      before { goes_aside(nil) }
+
+      it('gives no home to retitle') { expect(call).to eq('dude1') }
     end
 
-    it 'counts up from the name with its number cut off' do
-      numbered = described_class.new('dude1', registry)
-      taken1 = Object.new
-      stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken1 }
-      stub(taken1).call { true }
-      stub(Dude::Dudes::NameTaken).new('dude2', registry, []) { taken }
-      stub(Dude::Dudes::Rename).new(anything, 'dude2', registry) { rename }
-      mock(writer).mark_was('dude2', 'dude1')
-      expect(numbered.call).to eq('dude2')
-    end
-
-    it 'skips a number whose folder is there' do
-      Dir.mktmpdir do |dir|
-        FileUtils.mkdir_p(File.join(dir, 'dude1'))
-        home = File.join(dir, 'dude')
-        stub(registry).removed_rows { { 'dude' => { 'home' => home } } }
-        stub(Dude::Dudes::NameTaken).new('dude2', registry, []) { taken }
-        stub(Dude::Dudes::Rename).new(anything, 'dude2', registry) { rename }
-        mock(writer).mark_was('dude2', 'dude')
-        expect(sut.call).to eq('dude2')
+    context 'when the move is refused' do
+      before do
+        mock(kit).move('dude', 'dude1') { raise SystemExit }
+        no_writes
       end
-    end
-  end
 
-  describe 'the home of a set-aside dude' do
-    let(:home) { Dir.mktmpdir }
-    let(:taken) { Object.new }
-
-    def read = File.read(File.join(home, 'CLAUDE.md'))
-
-    before do
-      stub(Dude::Dudes::NameTaken).new('dude1', registry, []) { taken }
-      stub(taken).call { false }
-      stub(Dude::Dudes::Rename).new(anything, 'dude1', registry) { rename }
-      stub(rename).call
-      stub(rename).shared_home? { false }
-      stub(Dude::Dudes::Roster).new { writer }
-      stub(writer).mark_was
-      stub(registry).removed_rows { { 'dude' => { 'home' => home } } }
-      stub(Dude::Dudes::MvNames).removed_home { home }
-      File.write(File.join(home, 'CLAUDE.md'), "You are dude.\n")
+      it('writes nothing') { expect { call }.to raise_error(SystemExit) }
     end
 
-    it 'leaves both files as they were when the rename is refused' do
-      local = File.join(home, 'CLAUDE.local.md')
-      File.write(local, "# dude\n")
-      stub(rename).call { raise SystemExit }
-      expect { sut.call }.to raise_error(SystemExit)
-      expect(read).to eq("You are dude.\n")
-      expect(File.read(local)).to eq("# dude\n")
-    end
+    context 'when given no kit' do
+      let(:call) { described_class.new('dude', registry).call }
 
-    it 'keeps the first line when another dude shares the home' do
-      stub(rename).shared_home? { true }
-      sut.call
-      expect(read).to eq("You are dude.\n")
-    end
-
-    it 'gives the first line the new name when set aside by mv' do
-      sut.call
-      expect(read).to eq("You are dude1.\n")
-    end
-
-    it 'gives the first line the new name when set aside by dude new' do
-      described_class.new('dude', registry).call
-      expect(read).to eq("You are dude1.\n")
-    end
-
-    it 'keeps a first line that a person changed' do
-      File.write(File.join(home, 'CLAUDE.md'), "You are dude, a fan.\n")
-      sut.call
-      expect(read).to eq("You are dude, a fan.\n")
-    end
-
-    it 'gives the first line the new name when the dude has a dom' do
-      stub(registry).removed_rows do
-        { 'dude' => { 'home' => home, 'dom' => 'fig' } }
+      before do
+        stub(described_class::Kit).new(registry) { kit }
+        goes_aside('/fig/dude1')
       end
-      File.write(File.join(home, 'CLAUDE.md'), "You are dude, a solo of fig.\n")
-      sut.call
-      expect(read).to eq("You are dude1, a solo of fig.\n")
-    end
 
-    it 'does nothing and keeps the number when the row has no home' do
-      stub(Dude::Dudes::MvNames).removed_home { nil }
-      expect(sut.call).to eq('dude1')
-      expect(read).to eq("You are dude.\n")
+      it('moves him with its own kit') { expect(call).to eq('dude1') }
     end
   end
 
   describe '.takeover' do
-    let(:aside) { Object.new }
-    let(:taken_no) { Object.new }
+    let(:takeover) { described_class.takeover(registry, %w[dude], kit) }
 
-    before do
-      stub(registry).removed_rows { { 'dude' => { 'id' => 'd1' } } }
-      stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
-      stub(taken_no).call { false }
+    context 'when a live session holds the name' do
+      before { goes_aside('/fig/dude1') }
+
+      it('moves him') { expect(takeover).to eq([%w[dude dude1]]) }
     end
 
-    it 'sets aside a removed dude that a live session holds' do
-      stub(agents).rows('--all') do
-        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
+    context 'when only his own session has the name' do
+      before do
+        live.first['sessionId'] = 'd1'
+        dont_allow(kit).move
+        no_writes
       end
-      stub(aside).call
-      mock(described_class).new('dude', registry) { aside }
-      described_class.takeover(registry, %w[dude])
+
+      it('moves nobody') { expect(takeover).to eq([]) }
     end
 
-    it 'keeps a removed dude whose only session is its own' do
-      stub(agents).rows('--all') do
-        [{ 'name' => 'dude', 'sessionId' => 'd1', 'state' => 'running' }]
-      end
-      dont_allow(described_class).new
-      described_class.takeover(registry, %w[dude])
-    end
-
-    it 'ignores a stopped session' do
-      stub(agents).rows('--all') do
-        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'stopped' }]
-      end
-      dont_allow(described_class).new
-      described_class.takeover(registry, %w[dude])
-    end
-
-    it 'leaves a held removed dude alone when the words do not name him' do
-      stub(agents).rows('--all') do
-        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
-      end
-      dont_allow(described_class).new
-      described_class.takeover(registry, %w[dude.code])
-    end
-  end
-
-  describe '.taken?' do
-    let(:home) { Struct.new(:path).new('/nowhere/dude') }
-
-    before do
-      stub(registry).removed_rows do
-        { 'dude' => { 'id' => 'd1', 'home' => '/nowhere/dude' } }
-      end
-    end
-
-    it 'is not taken by his own job while it works' do
-      rows = [{ 'name' => 'dude', 'sessionId' => 'd1', 'state' => 'busy' }]
-      expect(described_class.taken?('dude', registry, rows, home)).to be(false)
-    end
-
-    it 'is not taken by his own job while it is stopped' do
-      rows = [{ 'name' => 'dude', 'sessionId' => 'd1', 'state' => 'stopped' }]
-      expect(described_class.taken?('dude', registry, rows, home)).to be(false)
-    end
-
-    it 'is taken by a live job of another session' do
-      rows = [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'idle' }]
-      expect(described_class.taken?('dude', registry, rows, home)).to be(true)
-    end
-  end
-
-  describe 'the live dude named dude is kept' do
-    let(:retired) { Object.new }
-    let(:parked) { Object.new }
-    let(:roster) { Object.new }
-
-    before do
-      stub(registry).retired { retired }
-      stub(retired).known_rows { { 'dude' => { 'id' => 'd1' } } }
-      stub(registry).removed_rows { { 'dude' => { 'id' => 'd1' } } }
-      stub(agents).rows('--all') do
-        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
-      end
-      stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
-      stub(Dude::Dudes::Parked).new { parked }
-      stub(parked).rename
-      stub(parked).read { {} }
-      stub(Dude::Dudes::Roster).new { roster }
-      stub(roster).rename
-      stub(roster).mark_was
-      stub(Dude::Dudes::SessionRename).new(anything, anything, anything, anything) { session }
-      stub(session).call
-    end
-
-    let(:taken_no) { Object.new }
-    let(:session) { Object.new }
-
-    it 'gives the name dude1 to the removed session, not to the live one' do
-      stub(taken_no).call { false }
-      mock(Dude::Dudes::SessionRename).new('d1', 'dude1', {}, {}) { session }
-      described_class.takeover(registry, %w[dude])
-    end
-  end
-
-  describe 'dude off after the takeover' do
-    let(:parked) { @parked ||= Dude::Dudes::Parked.new(File.join(Dir.mktmpdir, 'off.json')) }
-    let(:live) do
-      [
-        {
-          'name' => 'dude', 'sessionId' => 'x9', 'id' => 'j9',
-          'cwd' => '/fixture/dude', 'state' => 'running'
-        }
-      ]
-    end
-    let(:stops) { [] }
-    let(:finder) { Object.new }
-    let(:scratch) { Object.new }
-    let(:rename) { Object.new }
-    let(:roster) { Object.new }
-    let(:seat) { Object.new }
-    let(:taken_no) { Object.new }
-
-    before do
-      parked
-      stub(registry).removed { ['dude'] }
-      stub(registry).removed_rows { { 'dude' => { 'id' => 'd1' } } }
-      stub(registry).roster { {} }
-      stub(registry).retired { Object.new }
-      stub(agents).rows { live }
-      stub(agents).rows('--all') { live }
-      stub(Dude::Dudes::NameTaken).new(anything, registry, anything) { taken_no }
-      stub(taken_no).call { false }
-      stub(Dude::Dudes::Rename).new(anything, 'dude1', registry) { rename }
-      stub(rename).call
-      stub(Dude::Dudes::Roster).new { roster }
-      stub(roster).mark_was
-      stub(Dude::Dudes::Seat).new { seat }
-      stub(seat).call
-      stub(Dude::Dudes::Parked).new { parked }
-      stub(Dude::Job::Find).new(anything, anything) { finder }
-      stub(finder).call { nil }
-      stub(Dude::Dudes::Scratch).new(anything) { scratch }
-      stub(scratch).park
-      stub(Dude::Dudes::Claude).run { |*args| stops << args }
-      stub(Dude::Helpers::Selection).new(anything, registry) { selection }
-      stub(selection).all_names { ['dude'] }
-      stub(Dude::Dom::Store).new(registry) { store }
-      stub(store).load { nil }
-      stub(Dude::Dom::Assignment).new(nil) { assignment }
-      stub(assignment).dom_of { nil }
-    end
-
-    let(:selection) { Object.new }
-    let(:assignment) { Object.new }
-    let(:store) { Object.new }
-
-    it 'parks the live dude with its own session and stops that one' do
-      sut = Dude::Helpers::SwitchCommand.new(%w[dude off], registry)
-      expect { sut.off }.to output("off: dude\n").to_stdout
-      expect(parked.read.dig('dude', 'id')).to eq('x9')
-      expect(stops).to eq([['stop', 'j9'], ['rm', 'j9']])
-      expect(parked.read.values.map { |row| row['id'] }).not_to include('d1')
-    end
-  end
-
-  describe '.hidden?' do
-    let(:own) { { 'name' => 'dude', 'sessionId' => 'own' } }
-    let(:other) { { 'name' => 'dude', 'sessionId' => 'x9' } }
-
-    before do
-      stub(registry).removed { ['dude'] }
-      stub(registry).removed_rows { { 'dude' => { 'id' => 'own' } } }
-    end
-
-    it 'hides the row of the removed session' do
-      expect(described_class.hidden?(registry, [own], own)).to be(true)
-    end
-
-    it 'shows the row of another session with the same name' do
-      expect(described_class.hidden?(registry, [other], other)).to be(false)
-    end
-
-    it 'hides the removed row even when another session holds the name' do
-      expect(described_class.hidden?(registry, [own, other], own)).to be(true)
-    end
-
-    context 'when the removed row has no id' do
-      let(:bare) { { 'name' => 'dude' } }
-      let(:running) do
-        { 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }
-      end
+    context 'when the words do not name him' do
+      let(:takeover) { described_class.takeover(registry, %w[fig], kit) }
 
       before do
-        stub(registry).removed_rows { { 'dude' => {} } }
+        dont_allow(kit).move
+        no_writes
       end
 
-      it 'hides a row with no session id' do
-        expect(described_class.hidden?(registry, [bare], bare)).to be(true)
-      end
-
-      it 'shows a running row with a session id while the name is held' do
-        expect(described_class.hidden?(registry, [running], running))
-          .to be(false)
-      end
-    end
-  end
-
-  describe 'the takeover on the real registry' do
-    let(:dir) { Dir.mktmpdir }
-    let(:path) { File.join(dir, 'roster.json') }
-    let(:real) { Dude::Transcript::DudeRegistry.new(path).tap(&:load) }
-    let(:parked) { Dude::Dudes::Parked.new(File.join(dir, 'off.json')) }
-    let(:session) { Object.new }
-    let(:live) { Object.new }
-
-    before do
-      @saved = Dude::Transcript::DudeRegistry.instance_variable_get(:@path)
-      Dude::Transcript::DudeRegistry.path = path
-      Dude::Dudes::Roster.new(path).remove('silos', 'dude', 'd1')
-      parked
-      stub(Dude::Dudes::Parked).new { parked }
-      stub(Dude::Loops::Agents).new { live }
-      stub(live).rows('--all') do
-        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
-      end
-      stub(Dude::Dudes::SessionRename).new(anything, anything, anything, anything) { session }
-      stub(session).call
+      it('leaves him alone') { expect(takeover).to eq([]) }
     end
 
-    after { Dude::Transcript::DudeRegistry.instance_variable_set(:@path, @saved) }
+    context 'when two held dudes are named' do
+      let(:rows) do
+        {
+          'dude' => { 'id' => 'd1', 'home' => '/fig/dude' },
+          'dude1' => { 'id' => 'd2' }
+        }
+      end
+      let(:takeover) { described_class.takeover(registry, %w[dude dude1], kit) }
 
-    it 'marks dude1 as removed with the id of the removed dude' do
-      described_class.takeover(real, %w[dude])
-      fresh = Dude::Transcript::DudeRegistry.new(path).tap(&:load)
-      expect(fresh.removed).to eq(['dude1'])
-      expect(fresh.removed_rows.dig('dude1', 'id')).to eq('d1')
-      expect(fresh.removed_rows).not_to have_key('dude')
+      before do
+        live << { 'name' => 'dude1', 'sessionId' => 'x8' }
+        mock(kit).move('dude', 'dude2') { true }.ordered
+        mock(kit).retitle(nil, 'dude', 'dude2').ordered
+        mock(kit).mark_was('dude2', 'dude').ordered
+        mock(kit).move('dude1', 'dude3') { true }.ordered
+        mock(kit).retitle(nil, 'dude1', 'dude3').ordered
+        mock(kit).mark_was('dude3', 'dude1').ordered
+      end
+
+      it('moves each to its own number') do
+        expect(takeover).to eq([%w[dude dude2], %w[dude1 dude3]])
+      end
     end
 
-    it 'lets off pick the live dude named dude after the takeover' do
-      rows = [
-        { 'name' => 'dude', 'sessionId' => 'd1', 'state' => 'running' },
-        { 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }
-      ]
-      selection = Object.new
-      store = Object.new
-      assignment = Object.new
-      stub(live).rows('--all') { rows }
-      stub(Dude::Dudes::SessionRename).new('d1', 'dude1', anything, anything) { session }
-      stub(session).call { rows.first['name'] = 'dude1' }
-      described_class.takeover(real, %w[dude])
-      stub(Dude::Helpers::Selection).new(anything, real) { selection }
-      stub(selection).all_names { ['dude'] }
-      stub(Dude::Dom::Store).new(anything) { store }
-      stub(store).load { [] }
-      stub(Dude::Dom::Assignment).new(anything) { assignment }
-      stub(assignment).dom_of { nil }
-      targets = Dude::Helpers::Targets.new(%w[dude], real, takeover: false).call
-      expect(targets.map(&:id)).to eq(['x9'])
+    context 'when given no kit' do
+      let(:takeover) { described_class.takeover(registry, %w[dude]) }
+
+      before do
+        stub(described_class::Kit).new(registry) { kit }
+        goes_aside('/fig/dude1')
+      end
+
+      it('moves him with its own kit') do
+        expect(takeover).to eq([%w[dude dude1]])
+      end
     end
   end
 
   describe '.plan' do
-    let(:parked) { Object.new }
+    let(:plan) { described_class.plan(registry, %w[dude], kit) }
 
     before do
-      stub(Dude::Dudes::Parked).new { parked }
-      stub(parked).read { {} }
-      stub(registry).roster { {} }
-      stub(registry).removed { ['dude'] }
-      stub(registry).removed_rows { { 'dude' => { 'id' => 'd1' } } }
-      stub(agents).rows('--all') do
-        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
-      end
+      dont_allow(kit).move
+      no_writes
     end
 
-    it 'plans one row with the first free number' do
-      expect(described_class.plan(registry, %w[dude]))
-        .to eq([['dude', 'dude1']])
-    end
+    it('only gives the new name') { expect(plan).to eq([%w[dude dude1]]) }
 
-    it 'plans no row when only its own session holds the name' do
-      stub(agents).rows('--all') do
-        [{ 'name' => 'dude', 'sessionId' => 'd1', 'state' => 'running' }]
-      end
-      expect(described_class.plan(registry, %w[dude])).to eq([])
-    end
+    context 'when given no kit' do
+      let(:plan) { described_class.plan(registry, %w[dude]) }
 
-    it 'skips a number that a live dude holds' do
-      stub(agents).rows('--all') do
-        [
-          { 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' },
-          { 'name' => 'dude1', 'sessionId' => 'x8', 'state' => 'running' }
-        ]
-      end
-      expect(described_class.plan(registry, %w[dude]))
-        .to eq([['dude', 'dude2']])
-    end
+      before { stub(described_class::Kit).new(registry) { kit } }
 
-    it 'gives the second row the new name of the first' do
-      stub(registry).removed { %w[dude dude1] }
-      stub(registry).removed_rows do
-        { 'dude' => { 'id' => 'd1' }, 'dude1' => { 'id' => 'd2' } }
+      it('gives the new name with its own kit') do
+        expect(plan).to eq([%w[dude dude1]])
       end
-      stub(agents).rows('--all') do
-        [
-          { 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' },
-          { 'name' => 'dude1', 'sessionId' => 'x8', 'state' => 'running' }
-        ]
-      end
-      expect(described_class.plan(registry, %w[dude dude1]))
-        .to eq([['dude', 'dude2'], ['dude1', 'dude3']])
     end
   end
 
-  describe '.plan on the real files' do
-    let(:dir) { Dir.mktmpdir }
-    let(:path) { File.join(dir, 'roster.json') }
-    let(:real) { Dude::Transcript::DudeRegistry.new(path).tap(&:load) }
-    let(:parked) { Dude::Dudes::Parked.new(File.join(dir, 'off.json')) }
-    let(:live) { Object.new }
-    let(:session) { Object.new }
+  describe '.free_name' do
+    let(:free) { described_class.free_name('dude', registry, []) }
 
-    before do
-      @saved = Dude::Transcript::DudeRegistry.instance_variable_get(:@path)
-      Dude::Transcript::DudeRegistry.path = path
-      Dude::Dudes::Roster.new(path).remove('silos', 'dude', 'd1')
-      parked
-      stub(Dude::Dudes::Parked).new { parked }
-      stub(Dude::Loops::Agents).new { live }
-      stub(live).rows('--all') do
-        [{ 'name' => 'dude', 'sessionId' => 'x9', 'state' => 'running' }]
+    before { stub(described_class::Kit).new(registry) { kit } }
+
+    it('gives the first free number') { expect(free).to eq('dude1') }
+
+    context 'when a live dude has the first number' do
+      let(:live) { [{ 'name' => 'dude1', 'sessionId' => 'x8' }] }
+
+      it('gives the next one') { expect(free).to eq('dude2') }
+    end
+  end
+
+  describe '.taken?' do
+    let(:taken) { described_class.taken?('dude', registry, live, folder) }
+    let(:folder) { Object.new }
+    let(:path) { '/fig/dude' }
+
+    before { stub(folder).path { path } }
+
+    it('is taken by another live session') { expect(taken).to be(true) }
+
+    context 'when his own job works and another folder has the name' do
+      let(:path) { '/plum/dude' }
+
+      before do
+        live.first['sessionId'] = 'd1'
+        mock(File).exist?('/plum/dude') { true }
       end
-      stub(Dude::Dudes::SessionRename).new(anything, anything, anything, anything) { session }
-      stub(session).call
+
+      it('is taken') { expect(taken).to be(true) }
     end
+  end
 
-    after { Dude::Transcript::DudeRegistry.instance_variable_set(:@path, @saved) }
+  describe '.hidden?' do
+    let(:hidden) { described_class.hidden?(registry, live, live.first) }
+    let(:own) { { 'name' => 'dude', 'sessionId' => 'd1' } }
 
-    def snapshot
-      Dir.glob(File.join(dir, '**', '*')).sort.map do |file|
-        [file, File.file?(file) && File.read(file)]
-      end
-    end
+    it('shows another live session') { expect(hidden).to be(false) }
 
-    it 'plans the name and writes nothing' do
-      before = snapshot
-      expect(described_class.plan(real, %w[dude])).to eq([['dude', 'dude1']])
-      expect(snapshot).to eq(before)
-    end
-
-    it 'takes over the planned name' do
-      planned = described_class.plan(real, %w[dude])
-      described_class.takeover(real, %w[dude])
-      fresh = Dude::Transcript::DudeRegistry.new(path).tap(&:load)
-      expect(fresh.removed).to eq(planned.map(&:last))
+    it('hides the removed session') do
+      expect(described_class.hidden?(registry, live, own)).to be(true)
     end
   end
 
   describe '.names' do
-    it 'gives the removed names and the names they were before' do
-      stub(registry).removed { ['dude1'] }
-      stub(registry).removed_rows do
-        { 'dude1' => { 'was' => 'dude' }, 'x' => {} }
-      end
-      expect(described_class.names(registry)).to eq(%w[dude1 dude])
-    end
+    let(:rows) { { 'dude' => { 'was' => 'walter' }, 'fig' => {} } }
+    let(:names) { described_class.names(registry) }
+
+    it('gives the old names too') { expect(names).to eq(%w[dude walter]) }
   end
 end

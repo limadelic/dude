@@ -1,3 +1,5 @@
 coverage/
 site/
 .bundle/
+!/lib/dude/dom/jobs/
+!/spec/dude/dom/jobs/

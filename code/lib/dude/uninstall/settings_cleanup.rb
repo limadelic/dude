@@ -1,7 +1,7 @@
-require 'fileutils'
-require_relative '../settings_file'
-require_relative '../settings_record'
-require_relative '../recorded_hooks'
+require_relative '../settings/settings_file'
+require_relative '../settings/settings_record'
+require_relative '../settings/recorded_hooks'
+require_relative 'backup'
 
 module Dude
   class Uninstall
@@ -13,11 +13,14 @@ module Dude
       HOOKS = 'dude hook lines in settings.json, ' \
         'edited or not recorded'.freeze
 
-      def initialize(path, record_path, folder)
+      def initialize(path, record_path, folder,
+        file: Settings::SettingsFile.new(path), backup: Backup.new,
+        record: Settings::SettingsFile.new(record_path))
         @path = path
         @folder = folder
-        @file = SettingsFile.new(path)
-        @record = SettingsFile.new(record_path).read || {}
+        @file = file
+        @backup = backup
+        @record = record.read || {}
       end
 
       def run
@@ -34,32 +37,32 @@ module Dude
         data = @file.read
         return true unless data
 
-        hooks = recorded_hooks & SettingsRecord.hook_lines(data)
+        hooks = own_hooks & Settings::SettingsRecord.hook_lines(data)
         status_left?(data) || hooks.any?
       end
 
       private
 
       def change(left)
-        return [READ_ONLY] unless File.writable?(@path)
+        return [READ_ONLY] unless @file.writable?
 
         write(left)
         notes(left)
       end
 
       def write(left)
-        FileUtils.cp(@path, File.join(@folder, 'settings.json'))
+        @backup.copy(@path, File.join(@folder, 'settings.json'))
         @file.write(left)
       end
 
       def clean(data)
-        data = data.except('statusLine') if recorded_status?(data)
-        RecordedHooks.new(recorded_hooks).strip(data)
+        data = data.except('statusLine') if own_status?(data)
+        Settings::RecordedHooks.new(own_hooks).strip(data)
       end
 
-      def recorded_hooks = @record.fetch('hooks', [])
+      def own_hooks = @record.fetch('hooks', [])
 
-      def recorded_status?(data)
+      def own_status?(data)
         recorded = @record['statusLine']
         !recorded.nil? && data['statusLine'] == recorded
       end
@@ -67,7 +70,7 @@ module Dude
       def status_left?(data)
         recorded = @record['statusLine']
         status = data['statusLine']
-        recorded.is_a?(Hash) && status.is_a?(Hash) &&
+        recorded && status.is_a?(Hash) &&
           status['command'] == recorded['command']
       end
 
@@ -81,7 +84,8 @@ module Dude
       end
 
       def hooks_note(data)
-        HOOKS if SettingsRecord.hook_lines(data).any? { dude?(_1['command']) }
+        lines = Settings::SettingsRecord.hook_lines(data)
+        HOOKS if lines.any? { dude?(_1['command']) }
       end
 
       def dude?(command)

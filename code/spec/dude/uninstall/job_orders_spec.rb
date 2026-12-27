@@ -1,51 +1,160 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/job_orders'
-require 'tmpdir'
-require 'fileutils'
 
 describe Dude::Uninstall::JobOrders do
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @home = File.join(File.realpath(dir), '.claude')
-      @folder = File.join(File.realpath(dir), 'folder')
-      example.run
+  include RR::DSL
+
+  let(:home) { '/h/.claude' }
+  let(:folder) { '/f' }
+  let(:state_path) { "#{home}/jobs/j1/state.json" }
+  let(:order) { "#{home}/jobs/j1/order" }
+  let(:target) { '/f/jobs/j1/order' }
+  let(:git) { Object.new }
+  let(:ids) { ['sess-a'] }
+  let(:own_state) { JSON.generate('sessionId' => 'sess-a') }
+  let(:other_state) { JSON.generate('sessionId' => 'sess-b') }
+  let(:present) { true }
+  let(:tracked) { false }
+  let(:sut) { described_class.new(home, folder, ids) }
+  let(:notes) { sut.run }
+
+  def stand_dir
+    stub(Dir).glob("#{home}/jobs/*/state.json") { [state_path] }
+  end
+
+  def stand_order
+    stub(File).file?(order) { present }
+  end
+
+  def stand_state(state)
+    stub(File).read(state_path) { state }
+  end
+
+  def stand_git
+    stub(Dude::Uninstall::GitCheck).new.with_no_args { git }
+    stub(git).tracked?(order) { tracked }
+  end
+
+  context 'with the job files' do
+    before do
+      stand_dir
+      stand_order
+      stand_git
+    end
+
+    context 'with the order of a gone dude' do
+      before do
+        stand_state(own_state)
+        mock(Dude::Uninstall::Mover).move(order, target) { true }
+      end
+
+      it('moves the order') { expect(notes).to eq [] }
+    end
+
+    context 'with the order of another dude' do
+      before do
+        stand_state(other_state)
+        dont_allow(Dude::Uninstall::Mover).move(order, target)
+      end
+
+      it('keeps the order') { expect(notes).to eq [] }
+    end
+
+    context 'with an order that cannot move' do
+      let(:stuck_note) { 'jobs/j1/order (cannot move)' }
+
+      before do
+        stand_state(own_state)
+        mock(Dude::Uninstall::Mover).move(order, target) { false }
+      end
+
+      it('names the order') { expect(notes).to eq [stuck_note] }
+    end
+
+    context 'with a state that cannot be read' do
+      before do
+        stub(File).read(state_path) { raise Errno::EACCES }
+        dont_allow(Dude::Uninstall::Mover).move(order, target)
+      end
+
+      it('skips the job whose state cannot be read') { expect(notes).to eq [] }
+    end
+
+    context 'with a state that is not JSON' do
+      before do
+        stand_state('{ nope')
+        dont_allow(Dude::Uninstall::Mover).move(order, target)
+      end
+
+      it('skips the job whose state is not JSON') { expect(notes).to eq [] }
+    end
+
+    context 'with a state that is a list' do
+      before do
+        stand_state('[1]')
+        dont_allow(Dude::Uninstall::Mover).move(order, target)
+      end
+
+      it('skips the job whose state is a list') { expect(notes).to eq [] }
+    end
+
+    context 'with no order' do
+      let(:present) { false }
+
+      before do
+        stand_state(own_state)
+        dont_allow(Dude::Uninstall::Mover).move(order, target)
+      end
+
+      it('skips the job with no order') { expect(notes).to eq [] }
+    end
+
+    context 'with an order that git tracks' do
+      let(:tracked) { true }
+      let(:tracked_note) { 'jobs/j1/order (git tracks it or cannot check it)' }
+
+      before { stand_state(own_state) }
+
+      it('names the order') { expect(notes).to eq [tracked_note] }
     end
   end
 
-  def job(id, session)
-    dir = File.join(@home, 'jobs', id)
-    FileUtils.mkdir_p(dir)
-    File.write(File.join(dir, 'state.json'), state(session))
-    File.write(File.join(dir, 'order'), '2')
-    dir
+  context 'with the default File' do
+    before do
+      stand_dir
+      stand_git
+      mock(File).file?(order) { true }
+      mock(File).read(state_path) { own_state }
+      mock(Dude::Uninstall::Mover).move(order, target) { true }
+    end
+
+    it('checks the order via File, then moves it') { expect(notes).to eq [] }
   end
 
-  def state(session) = JSON.generate('sessionId' => session)
+  context 'with the default Dir' do
+    before do
+      stand_order
+      stand_state(own_state)
+      stand_git
+      mock(Dir).glob("#{home}/jobs/*/state.json") { [state_path] }
+      mock(Dude::Uninstall::Mover).move(order, target) { true }
+    end
 
-  it 'moves the order of a job of a gone dude' do
-    job('j1', 'sess-a')
-    described_class.new(@home, @folder, ['sess-a']).run
-    expect(File.exist?(File.join(@home, 'jobs/j1/order'))).to be false
-    expect(File.read(File.join(@folder, 'jobs/j1/order'))).to eq '2'
+    it('reads the jobs from the disk') { expect(notes).to eq [] }
   end
 
-  it 'keeps the order of a job of another dude' do
-    job('j2', 'sess-b')
-    described_class.new(@home, @folder, ['sess-a']).run
-    expect(File.exist?(File.join(@home, 'jobs/j2/order'))).to be true
-  end
+  context 'with the default GitCheck' do
+    let(:tracked) { true }
+    let(:tracked_note) { 'jobs/j1/order (git tracks it or cannot check it)' }
 
-  it 'names the order of a gone job that cannot move' do
-    job('j1', 'sess-a')
-    allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
-    notes = described_class.new(@home, @folder, ['sess-a']).run
-    expect(notes).to eq ['jobs/j1/order (cannot move)']
-  end
+    before do
+      stand_dir
+      stand_order
+      stand_state(own_state)
+      mock(Dude::Uninstall::GitCheck).new.with_no_args { git }
+      stub(git).tracked?(order) { tracked }
+    end
 
-  it 'skips a job whose state is not JSON' do
-    FileUtils.mkdir_p(File.join(@home, 'jobs/j3'))
-    File.write(File.join(@home, 'jobs/j3/state.json'), '{ nope')
-    run = -> { described_class.new(@home, @folder, ['sess-a']).run }
-    expect(run).not_to raise_error
+    it('asks git by default') { expect(notes).to eq [tracked_note] }
   end
 end

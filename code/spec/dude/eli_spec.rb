@@ -1,25 +1,22 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/eli'
-require 'eli'
 
 describe Dude::Eli do
   include RR::DSL
 
   let(:file) { '/fixture/plum/CLAUDE.local.md' }
   let(:argv) { ['local', 'gig', file] }
-  let(:cli) { Object.new }
+  let(:linter) { Object.new }
   let(:code) { 0 }
   let(:out) { '' }
   let(:err) { '' }
-
-  before do
-    stub(::Eli::CLI).new(argv) { cli }
-    stub(cli).run do
-      $stdout.print out
-      $stderr.print err
-      code
-    end
+  let(:reply) do
+    $stdout.print out
+    $stderr.print err
+    code
   end
+
+  before { stub(linter).run(argv) { reply } }
 
   describe '.argv' do
     it 'is local with the word and the file' do
@@ -32,91 +29,92 @@ describe Dude::Eli do
   end
 
   describe '.local' do
-    let(:code) { 2 }
-    let(:out) { "#{file}:3 plum/pit too ripe\n" }
-    let(:err) { "bad .eli.yml\n" }
+    let(:local) { described_class.local(argv, linter) }
 
-    it 'prints the output and the error as elint does' do
-      expect { described_class.local(argv) }
-        .to output(out).to_stdout
-        .and output(err).to_stderr
+    context 'when elint prints hits' do
+      let(:out) { "#{file}:3 plum/pit too ripe\n" }
+
+      it('prints them') { expect { local }.to output(out).to_stdout }
     end
 
-    it 'returns the code of elint' do
-      expect(described_class.local(argv)).to eq(2)
+    context 'when elint prints an error' do
+      let(:err) { "bad .eli.yml\n" }
+
+      it('prints the error') { expect { local }.to output(err).to_stderr }
+    end
+
+    context 'when elint exits 2' do
+      let(:code) { 2 }
+
+      it('returns the code') { expect(local).to eq(2) }
     end
 
     context 'when the local is in the home' do
-      let(:file) { "#{Dir.home}/plum/CLAUDE.local.md" }
-      let(:code) { 1 }
-      let(:out) { "#{file}:3 plum/pit too ripe\n" }
-      let(:err) { '' }
+      let(:out) { "/fixture/home/plum:3 plum/pit too ripe\n" }
+      let(:short) { "~/plum:3 plum/pit too ripe\n" }
+
+      before { stub(Dude::Homes).tilde(out) { short } }
 
       it 'prints the home as a tilde' do
-        expect { described_class.local(argv) }
-          .to output("~/plum/CLAUDE.local.md:3 plum/pit too ripe\n").to_stdout
+        expect { local }.to output(short).to_stdout
       end
     end
   end
 
   describe '.check' do
-    it 'returns no lines when eli exits 0' do
-      expect(described_class.check(argv)).to eq([])
-    end
+    let(:check) { described_class.check(argv, linter) }
 
-    context 'when eli exits 1 with hits' do
+    it('returns no lines when elint exits 0') { expect(check).to eq([]) }
+
+    context 'when elint exits 1 with hits' do
       let(:code) { 1 }
-      let(:out) { "#{file}:3 plum/pit too ripe\n#{file}:9 fig/jam too sweet\n" }
+      let(:hits) { ['plum:3 plum/pit too ripe', 'plum:9 fig/jam too sweet'] }
+      let(:out) { "#{hits.join("\n")}\n" }
 
-      it 'returns the hits as lines' do
-        expect(described_class.check(argv))
-          .to eq(
-            ["#{file}:3 plum/pit too ripe", "#{file}:9 fig/jam too sweet"]
-          )
-      end
+      it('returns the hits as lines') { expect(check).to eq(hits) }
     end
 
     context 'when the hits are in the home' do
-      let(:file) { "#{Dir.home}/plum/CLAUDE.local.md" }
       let(:code) { 1 }
-      let(:out) { "#{file}:3 plum/pit too ripe\n" }
+      let(:out) { "/fixture/home/plum:3 plum/pit too ripe\n" }
+      let(:short) { '~/plum:3 plum/pit too ripe' }
+
+      before { stub(Dude::Homes).tilde(out) { "#{short}\n" } }
 
       it 'returns the hits with the home as a tilde' do
-        expect(described_class.check(argv))
-          .to eq(['~/plum/CLAUDE.local.md:3 plum/pit too ripe'])
+        expect(check).to eq([short])
       end
     end
 
-    context 'when eli exits 2 with a reason on stderr' do
+    context 'when elint exits 2 with a reason on stderr' do
       let(:code) { 2 }
       let(:err) { "bad flag\n" }
 
-      it 'returns one line with the reason' do
-        expect(described_class.check(argv)).to eq(['eli: bad flag'])
-      end
+      it('returns the reason') { expect(check).to eq(['eli: bad flag']) }
     end
 
-    context 'when eli exits 1 with no output and no reason' do
+    context 'when elint exits 2 with hits and a reason' do
+      let(:code) { 2 }
+      let(:out) { "plum:3 plum/pit too ripe\n" }
+      let(:err) { "bad flag\n" }
+
+      it('returns only the reason') { expect(check).to eq(['eli: bad flag']) }
+    end
+
+    context 'when elint exits 1 with no output and no reason' do
       let(:code) { 1 }
 
-      it 'returns one line with the exit code' do
-        expect(described_class.check(argv)).to eq(['eli: exit 1'])
-      end
+      it('returns the exit code') { expect(check).to eq(['eli: exit 1']) }
     end
 
-    context 'when eli raises' do
-      before { stub(cli).run { raise 'no such file' } }
+    context 'when elint crashes' do
+      let(:reply) { raise 'boom' }
 
-      it 'returns one line with the error' do
-        expect(described_class.check(argv)).to eq(['eli: no such file'])
+      it('returns the error') { expect(check).to eq(['eli: boom']) }
+
+      it 'puts back the standard output and error' do
+        expect { check }.not_to(change { [$stdout, $stderr] })
       end
-    end
-
-    it 'puts back the standard output and error' do
-      out_before = $stdout
-      err_before = $stderr
-      described_class.check(argv)
-      expect([$stdout, $stderr]).to eq([out_before, err_before])
     end
   end
 end

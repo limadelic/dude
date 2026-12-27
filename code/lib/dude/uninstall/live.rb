@@ -1,11 +1,11 @@
 require 'json'
-require_relative '../child'
+require_relative '../launch/child'
 
 module Dude
   class Uninstall
     module Live
       def self.rows
-        out, _err, status = Dude::Child.capture3(
+        out, _err, status = Dude::Launch::Child.capture3(
           'claude', 'agents', '--all', '--json'
         )
         rows = JSON.parse(out) if status.success?

@@ -1,45 +1,110 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/git_check'
-require 'tmpdir'
 
 describe Dude::Uninstall::GitCheck do
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @dir = File.realpath(dir)
-      example.run
+  include RR::DSL
+
+  let(:sut) { described_class.new }
+  let(:path) { '/h/w/a.json' }
+  let(:tracked) { sut.tracked?(path) }
+  let(:args) { ['git', '-C', '/h/w', 'ls-files', '--', 'a.json'] }
+  let(:ok) { Object.new.tap { stub(_1).success?.with_no_args { true } } }
+  let(:failed) { Object.new.tap { stub(_1).success?.with_no_args { false } } }
+
+  def ascent(dir)
+    dir == File.dirname(dir) ? [dir] : [dir, *ascent(File.dirname(dir))]
+  end
+
+  def stand_up(from, repo = nil)
+    ascent(from).each do |dir|
+      entry = File.join(dir, '.git')
+      stub(File).exist?(entry) { entry == repo }
     end
   end
 
-  let(:sut) { described_class.new }
-  let(:file) { File.join(@dir, 'a.json') }
+  context 'with git that tracks the file' do
+    before { mock(Open3).capture3(*args) { ["a.json\n", '', ok] } }
 
-  def repo = system('git', '-C', @dir, 'init', '-q')
-
-  it 'says a file with no git repo above it is not tracked' do
-    File.write(file, '{}')
-    expect(sut.tracked?(file)).to be false
+    it('says the file is tracked') { expect(tracked).to be true }
   end
 
-  it 'says a file that git tracks is tracked' do
-    File.write(file, '{}')
-    repo
-    system('git', '-C', @dir, 'add', 'a.json')
-    expect(sut.tracked?(file)).to be true
+  context 'with git that does not track the file in a repo' do
+    before { mock(Open3).capture3(*args) { ['', '', ok] } }
+
+    it('says the file is not tracked') { expect(tracked).to be false }
   end
 
-  it 'says a file that git does not track in a repo is not tracked' do
-    File.write(file, '{}')
-    repo
-    expect(sut.tracked?(file)).to be false
+  context 'with no git repo above the file' do
+    before do
+      stand_up('/h/w/a.json')
+      mock(Open3).capture3(*args) { ['', 'fatal: not a repo', failed] }
+    end
+
+    it('says the file is not tracked') { expect(tracked).to be false }
   end
 
-  it 'says tracked when a folder is missing inside a repo' do
-    repo
-    expect(sut.tracked?(File.join(@dir, 'gone', 'x.json'))).to be true
+  context 'with a .git folder above the file' do
+    before do
+      stand_up('/h/w/a.json', '/h/w/.git')
+      mock(Open3).capture3(*args) { ['', 'fatal', failed] }
+    end
+
+    it('says the file is tracked') { expect(tracked).to be true }
   end
 
-  it 'says tracked when git is not on PATH' do
-    allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
-    expect(sut.tracked?(file)).to be true
+  context 'with a .git file above the file, as a worktree has' do
+    before do
+      stand_up('/h/w/a.json', '/h/w/.git')
+      mock(Open3).capture3(*args) { ['', 'fatal', failed] }
+    end
+
+    it('says the file is tracked') { expect(tracked).to be true }
+  end
+
+  context 'with a folder missing inside a repo' do
+    let(:path) { '/h/w/gone/x.json' }
+    let(:gone_args) { ['git', '-C', '/h/w/gone', 'ls-files', '--', 'x.json'] }
+
+    before do
+      stand_up('/h/w/gone/x.json', '/h/w/.git')
+      mock(Open3).capture3(*gone_args) { ['', 'cannot cd', failed] }
+    end
+
+    it('says the file is tracked') { expect(tracked).to be true }
+  end
+
+  context 'with a relative path' do
+    let(:path) { 'a.json' }
+    let(:args) { ['git', '-C', '.', 'ls-files', '--', 'a.json'] }
+    let(:here) { File.expand_path('.') }
+
+    before do
+      stand_up(File.expand_path(path), "#{here}/.git")
+      mock(Open3).capture3(*args) { ['', 'fatal', failed] }
+    end
+
+    it('checks from the folder it is in') { expect(tracked).to be true }
+  end
+
+  context 'with no git on the PATH' do
+    before { stub(Open3).capture3(*args) { raise Errno::ENOENT } }
+
+    it('says the file is tracked') { expect(tracked).to be true }
+  end
+
+  context 'when git cannot be run for lack of permission' do
+    before { stub(Open3).capture3(*args) { raise Errno::EACCES } }
+
+    it('lets it through') { expect { tracked }.to raise_error(Errno::EACCES) }
+  end
+
+  context 'with the default File' do
+    before do
+      mock(File).exist?('/h/w/a.json/.git') { false }
+      mock(File).exist?('/h/w/.git') { true }
+      mock(Open3).capture3(*args) { ['', 'fatal', failed] }
+    end
+
+    it('reads the repo from the disk') { expect(tracked).to be true }
   end
 end

@@ -5,7 +5,7 @@ describe Dude::Transcript::DudeUsage do
   include RR::DSL
 
   let(:cache) do
-    double.tap do |d|
+    Object.new.tap do |d|
       stub(d).cost(window, 'session_a') { 6 }
       stub(d).cost(window, 'session_b') { 2 }
       stub(d).cost(window, 'session_c') { 1 }
@@ -13,7 +13,7 @@ describe Dude::Transcript::DudeUsage do
     end
   end
 
-  let(:sessions_to_dudes) do
+  let(:owners) do
     {
       'session_a' => 'dude_a',
       'session_b' => 'silo_b',
@@ -24,19 +24,11 @@ describe Dude::Transcript::DudeUsage do
 
   let(:window) { '5h' }
 
-  let(:sut) { described_class.new(cache, sessions_to_dudes, window) }
+  let(:sut) { described_class.new(cache, owners, window) }
 
   describe '#cost' do
     it 'returns cost for a dude' do
       expect(sut.cost('dude_a')).to eq(6)
-    end
-
-    it 'sums costs for multiple sessions in same dude' do
-      stub(cache).cost(window, 'session_a2') { 3 }
-      sessions_to_dudes['session_a2'] = 'dude_a'
-
-      sut_new = described_class.new(cache, sessions_to_dudes, window)
-      expect(sut_new.cost('dude_a')).to eq(9)
     end
 
     it 'returns 0 for unknown dude' do
@@ -52,38 +44,6 @@ describe Dude::Transcript::DudeUsage do
     it 'returns count of dudes with cost > 0, excluding nil' do
       expect(sut.active_count).to eq(3)
     end
-
-    context 'when only one dude is active' do
-      let(:sessions_to_dudes) do
-        { 'session_a' => 'dude_a' }
-      end
-
-      let(:cache) do
-        double.tap do |d|
-          stub(d).cost(window, 'session_a') { 6 }
-        end
-      end
-
-      it 'returns 1' do
-        expect(sut.active_count).to eq(1)
-      end
-    end
-
-    context 'when no dudes have spend' do
-      let(:sessions_to_dudes) do
-        { 'session_a' => 'dude_a' }
-      end
-
-      let(:cache) do
-        double.tap do |d|
-          stub(d).cost(window, 'session_a') { 0 }
-        end
-      end
-
-      it 'returns 0' do
-        expect(sut.active_count).to eq(0)
-      end
-    end
   end
 
   describe '#ratio' do
@@ -91,7 +51,7 @@ describe Dude::Transcript::DudeUsage do
       expect(sut.ratio('dude_a')).to eq(2.0)
     end
 
-    it 'calculates ratio as 1.0 for average-cost dude' do
+    it 'returns cost over average for a dude below average' do
       expect(sut.ratio('silo_b')).to be_within(0.001).of(0.667)
     end
 
@@ -99,40 +59,82 @@ describe Dude::Transcript::DudeUsage do
       expect(sut.ratio(nil)).to be_nil
     end
 
-    context 'when active_count is 0' do
-      let(:sessions_to_dudes) do
-        { 'session_a' => 'dude_a' }
+    it 'returns nil for unknown dude' do
+      expect(sut.ratio('unknown')).to be_nil
+    end
+
+    context 'when a session has no cost' do
+      before do
+        stub(cache).cost(window, 'session_z') { 0 }
+        owners['session_z'] = 'dude_z'
       end
 
-      let(:cache) do
-        double.tap do |d|
-          stub(d).cost(window, 'session_a') { 0 }
-        end
+      it 'averages over the dudes with spend, not every session' do
+        expect(sut.ratio('dude_a')).to eq(2.0)
       end
+    end
+  end
 
-      it 'returns nil' do
-        expect(sut.ratio('dude_a')).to be_nil
+  context 'when dude_a has a second session' do
+    before do
+      stub(cache).cost(window, 'session_a2') { 3 }
+      owners['session_a2'] = 'dude_a'
+    end
+
+    describe '#cost' do
+      it 'sums costs for multiple sessions in same dude' do
+        expect(sut.cost('dude_a')).to eq(9)
       end
     end
 
-    context 'when only one dude is active' do
-      let(:sessions_to_dudes) do
-        { 'session_a' => 'dude_a' }
+    describe '#ratio' do
+      it 'adds up the sessions of a dude' do
+        expect(sut.ratio('dude_a')).to eq(2.25)
       end
+    end
+  end
 
-      let(:cache) do
-        double.tap do |d|
-          stub(d).cost(window, 'session_a') { 6 }
-        end
+  context 'when only dude_a is active' do
+    let(:owners) { { 'session_a' => 'dude_a' } }
+
+    let(:cache) do
+      Object.new.tap do |d|
+        stub(d).cost(window, 'session_a') { 6 }
       end
+    end
 
+    describe '#active_count' do
+      it 'returns 1' do
+        expect(sut.active_count).to eq(1)
+      end
+    end
+
+    describe '#ratio' do
       it 'returns 1.0 (dude equals average)' do
         expect(sut.ratio('dude_a')).to eq(1.0)
       end
     end
+  end
 
-    it 'returns nil for unknown dude' do
-      expect(sut.ratio('unknown')).to be_nil
+  context 'when no dudes have spend' do
+    let(:owners) { { 'session_a' => 'dude_a' } }
+
+    let(:cache) do
+      Object.new.tap do |d|
+        stub(d).cost(window, 'session_a') { 0 }
+      end
+    end
+
+    describe '#active_count' do
+      it 'returns 0' do
+        expect(sut.active_count).to eq(0)
+      end
+    end
+
+    describe '#ratio' do
+      it 'returns nil' do
+        expect(sut.ratio('dude_a')).to be_nil
+      end
     end
   end
 end

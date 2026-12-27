@@ -16,7 +16,9 @@ module Dude
       end
 
       def to_s
-        emoji_with_band(EMOJI, total_color, JETBRAINS ? ' ' : '', segments, nil)
+        band_bar(
+          EMOJI, total_color, jetbrains? ? ' ' : '', segments, nil
+        )
       end
 
       private
@@ -54,7 +56,7 @@ module Dude
       def grown? = @context_percentage > @base_percentage
 
       def total_color
-        color_for_pct(clamp(@context_percentage), LO, HI)
+        pct_color(@context_percentage, LO, HI)
       end
     end
   end

@@ -1,11 +1,17 @@
 require 'rspec/core/rake_task'
 require_relative 'lib/ship'
+require_relative 'lib/new_names'
 
 RSpec::Core::RakeTask.new(:spec)
 
 desc 'Ship a green sha to another Mac: ship[sha,host,builds]'
 task :ship, [:sha, :host, :builds] do |_, args|
   Ship.new(args[:sha], args[:host], args[:builds]).call
+end
+
+desc 'Fail on method names that this branch adds or renames'
+task :names do
+  NewNames.check
 end
 
 desc 'Build and install gem'
@@ -22,10 +28,9 @@ task :features do
   sh 'bundle exec cucumber --tags "not @wip and not @live"'
 end
 
-desc 'Run rubocop with auto-correct on lib'
+desc 'Run rubocop on the whole code folder, the line of CI'
 task :cop do
-  sh 'bundle exec rubocop -a lib/'
-  sh 'bundle exec rubocop --only Dude/FilesPerFolder Rakefile'
+  sh 'bundle exec rubocop --fail-level R'
 end
 
 desc 'Verify installed binary works'

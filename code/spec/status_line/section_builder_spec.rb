@@ -1,124 +1,427 @@
 require_relative '../spec_helper'
-require_relative '../../lib/dude/status_line/runner'
-require_relative '../helpers/fresh_usage_cache'
+require_relative '../../lib/dude/status_line/section_builder'
+require_relative '../../lib/dude/status_line/spend/anthropic_token'
 
-describe Dude::StatusLine::Runner do
+describe Dude::StatusLine::SectionBuilder do
   include RR::DSL
-  include_context 'fresh usage cache'
-  include_context 'made-up home'
 
-  let(:sut) { described_class.new(input.to_json) }
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
+  let(:colors) { Dude::StatusLine::Format::COLORS }
   let(:model) { { 'id' => 'claude-opus-4-8' } }
   let(:reset_hour) { Time.now.to_i + 3600 }
   let(:reset_week) { Time.now.to_i + 86400 * 3 }
-  let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
-  let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
-  let(:dude_list) { instance_double(Dude::StatusLine::DudeList, call: '🧙') }
-  let(:five_hour_band) do
-    instance_double(
-      Dude::StatusLine::SunBand,
-      call: nil, dude_list_data: [dude_usage, registry]
-    )
+  let(:five_hour) { { 'used_percentage' => 41, 'resets_at' => reset_hour } }
+  let(:seven_day) { { 'used_percentage' => 4, 'resets_at' => reset_week } }
+  let(:limits) { { 'five_hour' => five_hour, 'seven_day' => seven_day } }
+  let(:session) do
+    {
+      'context_window' => { 'used_percentage' => 41 },
+      'model' => model,
+      'rate_limits' => limits
+    }
   end
-  let(:spend) do
-    instance_double(
-      Dude::StatusLine::EnterpriseSpend,
-      daily_bar: '🌞 ██░░░░░░░', monthly_bar: '🌛 ███░░░░░░'
-    )
+  let(:subscribed) { true }
+  let(:mark) { '🐹' }
+  let(:sun_value) { nil }
+  let(:week_value) { nil }
+  let(:hot) { '🧙' }
+  let(:brain) { Dude::StatusLine::Context::EMOJI }
+  let(:models_text) { '🎭' }
+  let(:tomato_text) { '🍅' }
+  let(:day_bar) { 'DAY' }
+  let(:month_bar) { 'MONTH' }
+  let(:five_out) { '5h' }
+  let(:seven_out) { '7d' }
+  let(:list_data) { [dude_usage, registry] }
+  let(:dude_usage) { Object.new }
+  let(:registry) { Object.new }
+  let(:dude_list) { Object.new.tap { |list| stub(list).call { hot } } }
+  let(:sun_band) do
+    Object.new.tap do |band|
+      stub(band).call { sun_value }
+      stub(band).list_data { list_data }
+    end
   end
-  let(:provider) { instance_double(Dude::StatusLine::EnterpriseSpendProvider, get: spend) }
+  let(:week_band) do
+    Object.new.tap { |band| stub(band).call { week_value } }
+  end
+  let(:bars) do
+    Object.new.tap do |bar|
+      stub(bar).daily_bar { day_bar }
+      stub(bar).monthly_bar { month_bar }
+    end
+  end
+  let(:provider) { Object.new.tap { |p| stub(p).get { bars } } }
+  let(:pomo) { Object.new.tap { |p| stub(p).to_s } }
+  let(:models_piece) { Object.new.tap { |m| stub(m).to_s { models_text } } }
+  let(:band) { Object.new.tap { |b| stub(b).call { mark } } }
+  let(:account) do
+    Object.new.tap { |a| stub(a).subscription? { subscribed } }
+  end
+  let(:sun) { Object.new }
+  let(:week) { Object.new }
+  let(:list) { Object.new }
+  let(:spend) { Object.new }
+  let(:deps) do
+    { account: account, sun: sun, week: week, list: list, spend: spend }
+  end
+  let(:builder) do
+    described_class.new(session, 41, 41, {}, **deps)
+  end
 
-  def write_account(type, email)
-    account = { 'organizationType' => type, 'emailAddress' => email }
-    write_claude_json(JSON.generate('oauthAccount' => account))
-    marks = File.join(ENV.fetch('HOME'), '.claude', 'dude')
-    FileUtils.mkdir_p(marks)
-    File.write(
-      File.join(marks, 'accounts.json'),
-      JSON.generate('ham@' => '🐹', 'bear@' => '🐰')
-    )
+  let(:sun_pieces) { [bar(:green, '🌞', 4), hot, bar(:green, '🌛', 1)] }
+
+  def cells(filled) = "#{'█' * filled}#{'░' * (9 - filled)}"
+
+  def bar(color, emoji, filled)
+    "#{colors[color]}#{emoji} #{cells(filled)}#{colors[:reset]}"
+  end
+
+  def banded(band, color, emoji, filled)
+    "#{colors[band]}#{emoji} #{colors[:reset]}" \
+      "#{colors[color]}#{cells(filled)}#{colors[:reset]}"
   end
 
   describe 'named pieces' do
-    let(:session) do
-      {
-        'context_window' => { 'used_percentage' => 41 },
-        'rate_limits' => {
-          'five_hour' => { 'used_percentage' => 41, 'resets_at' => reset_hour }
-        }
-      }
+    let(:piece) { builder.build(['context']) }
+    let(:context_out) do
+      described_class.new(session, 10, 60, {}, **deps).build(['context'])
+    end
+    let(:context_bar) { [bar(:green, brain, 1)] }
+    let(:full_bar) { [bar(:yellow, brain, 4)] }
+    let(:tomato) { Object.new.tap { |p| stub(p).to_s { tomato_text } } }
+    let(:pomo_out) { builder.build(['pomo']) }
+
+    before do
+      dont_allow(Dude::StatusLine::Spend::AnthropicToken).fetch
+      dont_allow(sun).new
+      dont_allow(spend).new
+      dont_allow(Dude::StatusLine::Models).new(session, {})
+      stub(Dude::Pomo::Pomo).new.with_no_args { tomato }
     end
 
-    it 'computes only the asked piece' do
-      dont_allow(Dude::StatusLine::AnthropicToken).fetch
-      dont_allow(Dude::StatusLine::SunBand).new
-      dont_allow(Dude::StatusLine::EnterpriseSpendProvider).new
+    it('computes only the asked piece') { expect(piece).to eq(full_bar) }
 
-      builder = Dude::StatusLine::SectionBuilder.new(session, {}, 41, 10)
+    it('shows the pomo piece') { expect(pomo_out).to eq([tomato_text]) }
 
-      expect(builder.build(['context']).size).to eq(1)
-    end
+    it('splits context and base') { expect(context_out).to eq(context_bar) }
   end
 
   describe 'the whole bar' do
+    let(:shown) { builder.build(%w[context pomo usage models account]) }
+    let(:pieces) { builder.build(['usage']) }
+    let(:usage) { pieces.join(' ') }
+    let(:sun_five) { { 'used_percentage' => 78, 'resets_at' => reset_hour } }
+    let(:week_56) { { 'used_percentage' => 56, 'resets_at' => reset_week } }
+    let(:pinned) do
+      [
+        bar(:yellow, brain, 4),
+        bar(:green, '🌞', 4),
+        hot,
+        bar(:green, '🌛', 1),
+        models_text,
+        mark
+      ]
+    end
+    let(:no_list) { [pinned[1], nil, pinned[3]] }
+
     before do
-      bar = File.join(ENV.fetch('HOME'), '.claude', 'dude', 'bar.json')
-      FileUtils.mkdir_p(File.dirname(bar))
-      pieces = { 'pomo' => true, 'account' => true }
-      File.write(bar, JSON.generate('pieces' => pieces))
-      stub(Dude::Pomo::Pomo).new { instance_double(Dude::Pomo::Pomo, to_s: nil) }
-      stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
-      stub(Dude::StatusLine::SunBand).new { five_hour_band }
-      stub(Dude::StatusLine::DudeList).new { dude_list }
-      stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything) { provider }
+      stub(Dude::Pomo::Pomo).new.with_no_args { pomo }
+      stub(Dude::StatusLine::Models).new(session, {}) { models_piece }
+      stub(Dude::StatusLine::AccountBand).new(account) { band }
+      stub(sun).new(session) { sun_band }
+      stub(week).new(session) { week_band }
+      stub(spend).new.with_no_args { provider }
     end
 
     context 'on a subscription' do
-      let(:input) do
-        {
-          'context_window' => { 'used_percentage' => 41 },
-          'model' => model,
-          'rate_limits' => {
-            'five_hour' => {
-              'used_percentage' => 41, 'resets_at' => reset_hour
-            },
-            'seven_day' => { 'used_percentage' => 4, 'resets_at' => reset_week }
-          }
-        }
+      before { stub(list).new(dude_usage, registry) { dude_list } }
+
+      it('builds the pieces in line order') { expect(shown).to eq(pinned) }
+
+      let(:plain) { sun_pieces.join(' ') }
+      let(:no_seven) do
+        [bar(:green, '🌞', 4), hot, bar(:green, '🌛', 0)].join(' ')
       end
 
-      before { write_account('claude_max', 'ham@example.test') }
+      it('hides an absent band') { expect(usage).to eq(plain) }
 
-      it 'pins the line' do
-        expect(capture_output { sut.run })
-          .to eq(
-            "\e[38;5;226m🧠 ████░░░░░\e[0m " \
-            "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[32m🌛 █░░░░░░░░\e[0m 🎭 🐹\n"
-          )
-      end
-
-      context 'with an email that matches no key' do
-        before { write_account('claude_max', 'zed@example.test') }
-
-        it 'ends the line with no mark and no stray space' do
-          expect(capture_output { sut.run }).to end_with("🎭\n")
+      context 'with the exact window lengths' do
+        let(:five_rate) do
+          Object.new.tap { |r| stub(r).to_s.with_no_args { five_out } }
         end
+        let(:seven_rate) do
+          Object.new.tap { |r| stub(r).to_s.with_no_args { seven_out } }
+        end
+        let(:windows) { [five_out, hot, seven_out] }
+
+        before do
+          mock(Dude::StatusLine::RateLimit).new(
+            used_pct: 41, resets_at: reset_hour, window_len: 18_000,
+            emoji: '🌞', band: nil
+          ) { five_rate }
+          mock(Dude::StatusLine::RateLimit).new(
+            used_pct: 4, resets_at: reset_week, window_len: 604_800,
+            emoji: '🌛', band: nil
+          ) { seven_rate }
+        end
+
+        it('keeps the windows') { expect(pieces).to eq(windows) }
+      end
+
+      context 'with no account mark' do
+        let(:mark) { nil }
+        let(:account_out) { builder.build(['account']) }
+
+        it('drops the account piece') { expect(account_out).to eq([]) }
+      end
+
+      context 'with no five-hour window' do
+        let(:limits) { { 'seven_day' => seven_day } }
+        let(:windowless) do
+          [bar(:green, '🌞', 0), nil, bar(:green, '🌛', 1)].join(' ')
+        end
+
+        it('shows the windowless usage') { expect(usage).to eq(windowless) }
+      end
+
+      context 'with no seven-day window' do
+        let(:limits) { { 'five_hour' => five_hour } }
+        let(:week_value) { :red }
+
+        it('hides a band with no window') { expect(usage).to eq(no_seven) }
+      end
+
+      context 'with a seven-day window with no used percentage' do
+        let(:seven_day) { { 'resets_at' => reset_week } }
+
+        it('empties the seven-day bar') { expect(usage).to eq(no_seven) }
+      end
+
+      context 'with no resets_at on the five-hour window' do
+        let(:five_hour) { { 'used_percentage' => 41 } }
+
+        it('shows the used share') { expect(usage).to eq(plain) }
+      end
+
+      context 'with a five-hour band value' do
+        let(:sun_value) { :yellow }
+        let(:band_five) do
+          [banded(:bg_yellow, :green, '🌞', 4), hot, bar(:green, '🌛', 1)]
+            .join(' ')
+        end
+
+        it('shows the five-hour band') { expect(usage).to eq(band_five) }
+      end
+
+      context 'with a five-hour window at 78 percent' do
+        let(:five_hour) { sun_five }
+        let(:green_five) do
+          [bar(:green, '🌞', 7), hot, bar(:green, '🌛', 1)].join(' ')
+        end
+
+        it('colors by five-hour') { expect(usage).to eq(green_five) }
+      end
+
+      context 'with a five-hour window at 85 percent with an hour left' do
+        let(:five_hour) do
+          { 'used_percentage' => 85, 'resets_at' => reset_hour }
+        end
+
+        let(:elapsed) do
+          [bar(:yellow, '🌞', 8), hot, bar(:green, '🌛', 1)].join(' ')
+        end
+
+        it('colors by elapsed time') { expect(usage).to eq(elapsed) }
+      end
+
+      context 'with a seven-day window at 56 percent' do
+        let(:seven_day) { week_56 }
+        let(:green_week) do
+          [bar(:green, '🌞', 4), hot, bar(:green, '🌛', 5)].join(' ')
+        end
+
+        it('colors by seven-day') { expect(usage).to eq(green_week) }
+      end
+
+      context 'with a seven-day band value' do
+        let(:week_value) { :red }
+        let(:red_week) do
+          [bar(:green, '🌞', 4), hot, banded(:bg_red, :green, '🌛', 1)].join(' ')
+        end
+
+        it('shows the seven-day band') { expect(usage).to eq(red_week) }
+      end
+
+      context 'with no dude hot' do
+        let(:hot) { '' }
+
+        it('gives no list piece') { expect(pieces).to eq(no_list) }
+      end
+    end
+
+    context 'with no dude list data' do
+      before { dont_allow(list).new }
+
+      context 'with a stale usage cache' do
+        let(:list_data) { nil }
+
+        it('asks no dude list') { expect(pieces).to eq(no_list) }
+      end
+
+      context 'with no rate limits' do
+        let(:session) { { 'context_window' => { 'used_percentage' => 41 } } }
+        let(:empty_pair) do
+          [bar(:green, '🌞', 0), nil, bar(:green, '🌛', 0)]
+        end
+
+        it('asks no dude list') { expect(pieces).to eq(empty_pair) }
       end
     end
 
     context 'on enterprise' do
-      let(:input) do
+      let(:subscribed) { false }
+      let(:mark) { '🐰' }
+      let(:session) do
         { 'context_window' => { 'used_percentage' => 41 }, 'model' => model }
       end
-
-      before { write_account('claude_enterprise', 'bear@example.test') }
-
-      it 'pins the line' do
-        expect(capture_output { sut.run })
-          .to eq(
-            "\e[38;5;226m🧠 ████░░░░░\e[0m 🌞 ██░░░░░░░ 🌛 ███░░░░░░ 🎭 🐰\n"
-          )
+      let(:pinned) do
+        [bar(:yellow, brain, 4), day_bar, month_bar, models_text, mark]
       end
+
+      it('builds the pieces in line order') { expect(shown).to eq(pinned) }
+
+      context 'with no spend from the provider' do
+        let(:bars) { nil }
+
+        it('shows no spend bars') { expect(pieces).to eq([nil, nil]) }
+      end
+    end
+  end
+
+  describe 'the sun band' do
+    let(:pieces) { builder.build(['usage']) }
+    let(:sun_week) do
+      sun_pieces
+    end
+
+    before do
+      stub(list).new(dude_usage, registry) { dude_list }
+      stub(week).new(session) { week_band }
+      mock(sun).new(session) { sun_band }.once
+    end
+
+    it('asks for the sun band once') { expect(pieces).to eq(sun_week) }
+  end
+
+  describe 'the spend provider' do
+    let(:subscribed) { false }
+    let(:pieces) { builder.build(['usage']) }
+    let(:bars_out) { [day_bar, month_bar] }
+
+    before { mock(spend).new.with_no_args { provider }.once }
+
+    it('asks for the spend provider once') { expect(pieces).to eq(bars_out) }
+  end
+
+  describe 'with no roles given' do
+    let(:five_bar) { bar(:green, '🌞', 4) }
+    let(:seven_bar) { bar(:green, '🌛', 1) }
+    let(:usage_pieces) { [five_bar, hot, seven_bar] }
+    let(:without) { deps }
+    let(:built) { described_class.new(session, 41, 41, {}, **without) }
+    let(:usage) { built.build(['usage']) }
+    let(:sun_class) { Dude::StatusLine::Bands::SunBand }
+    let(:week_class) { Dude::StatusLine::Bands::WeekBand }
+    let(:list_class) { Dude::StatusLine::DudeList }
+    let(:spend_class) { Dude::StatusLine::Spend::EnterpriseSpendProvider }
+    let(:models_class) { Dude::StatusLine::Models }
+
+    context 'with no account' do
+      let(:without) { deps.except(:account) }
+
+      before do
+        mock(Dude::StatusLine::Account).new(session) { account }
+        stub(sun).new(session) { sun_band }
+        stub(week).new(session) { week_band }
+        stub(list).new(dude_usage, registry) { dude_list }
+      end
+
+      it('uses the default account') { expect(usage).to eq(usage_pieces) }
+    end
+
+    context 'with no sun band' do
+      let(:without) { deps.except(:sun) }
+
+      before do
+        mock(sun_class).new(session) { sun_band }
+        stub(week).new(session) { week_band }
+        stub(list).new(dude_usage, registry) { dude_list }
+      end
+
+      it('takes the sun band') { expect(usage).to eq(usage_pieces) }
+    end
+
+    context 'with no week band' do
+      let(:without) { deps.except(:week) }
+
+      before do
+        mock(week_class).new(session) { week_band }
+        stub(sun).new(session) { sun_band }
+        stub(list).new(dude_usage, registry) { dude_list }
+      end
+
+      it('takes the week band') { expect(usage).to eq(usage_pieces) }
+    end
+
+    context 'with no dude list' do
+      let(:without) { deps.except(:list) }
+
+      before do
+        mock(list_class).new(dude_usage, registry) { dude_list }
+        stub(sun).new(session) { sun_band }
+        stub(week).new(session) { week_band }
+      end
+
+      it('takes the dude list') { expect(usage).to eq(usage_pieces) }
+    end
+
+    context 'with no spend provider on enterprise' do
+      let(:subscribed) { false }
+      let(:without) { deps.except(:spend) }
+      let(:bars_pieces) do
+        [
+          day_bar,
+          month_bar
+        ]
+      end
+
+      before { mock(spend_class).new.with_no_args { provider } }
+
+      it('takes the spend provider') { expect(usage).to eq(bars_pieces) }
+    end
+
+    context 'with no counts' do
+      let(:models_out) { builder.build(['models']) }
+
+      before { mock(models_class).new(session, {}) { models_piece } }
+
+      it('gives no counts') { expect(models_out).to eq([models_text]) }
+    end
+
+    context 'with counts' do
+      let(:counts) { { 'opus' => 2 } }
+      let(:models_out) do
+        described_class.new(session, 41, 41, counts, **deps)
+          .build(['models'])
+      end
+
+      before do
+        mock(models_class).new(session, counts) { models_piece }
+      end
+
+      it('passes the counts on') { expect(models_out).to eq([models_text]) }
     end
   end
 end

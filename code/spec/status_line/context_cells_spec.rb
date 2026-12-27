@@ -2,7 +2,9 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/context'
 
 describe Dude::StatusLine::Context do
-  before { stub_const('Dude::StatusLine::Format::JETBRAINS', false) }
+  include RR::DSL
+
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
   def bar(pct, base)
     described_class.new(pct, base).to_s[/🧠 ([█▓░]+)/, 1]
@@ -26,5 +28,9 @@ describe Dude::StatusLine::Context do
 
   it 'shows the base in solid cells and the rest in shaded cells' do
     expect(bar(74, 30)).to eq('███▓▓▓▓░░')
+  end
+
+  it 'shows 9% as one solid cell' do
+    expect(bar(9, 9)).to eq('█░░░░░░░░')
   end
 end

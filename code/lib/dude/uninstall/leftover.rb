@@ -1,9 +1,10 @@
 module Dude
   class Uninstall
     class Leftover
-      def initialize(home, notes)
+      def initialize(home, notes, dirs)
         @home = home
         @notes = notes
+        @dirs = dirs
       end
 
       def run(rows)
@@ -16,7 +17,7 @@ module Dude
 
       def children(dir)
         path = File.join(@home, dir)
-        Dir.exist?(path) ? Dir.children(path) : []
+        @dirs.exist?(path) ? @dirs.children(path) : []
       end
     end
   end

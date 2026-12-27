@@ -1,19 +1,38 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/whole_lines'
-require 'tmpdir'
+require 'stringio'
 
 describe Dude::Transcript::WholeLines do
-  let(:reader) { Class.new { include Dude::Transcript::WholeLines }.new }
-  let(:path) { File.join(Dir.mktmpdir('lines'), 'log.jsonl') }
+  include RR::DSL
 
-  it 'yields a whole line that the log gained during the read' do
-    File.write(path, "one\ntwo")
-    got = []
-    reader.each_whole_line(path, 0, 7) do |line|
-      got << line
-      File.write(path, "\n", mode: 'a') if got.size == 1
+  let(:reader) { Object.new.extend(described_class) }
+  let(:path) { '/log/log.jsonl' }
+  let(:io) { StringIO.new(text) }
+  let(:text) { "one\ntwo".b }
+  let(:gained) do
+    [].tap do |got|
+      reader.whole_lines(path, 0, 7) do |line|
+        got << line
+        io.string << "\n" if got.size == 1
+      end
     end
+  end
 
-    expect(got).to eq(["one\n", "two\n"])
+  before { stub(File).open(path, 'rb') { |&block| block.call(io) } }
+
+  def read(from, stop)
+    [].tap { |got| reader.whole_lines(path, from, stop) { got << _1 } }
+  end
+
+  it('yields a line the log gained') { expect(gained).to eq(%W[one\n two\n]) }
+  it('holds back a partial line') { expect(read(0, 7)).to eq(%W[one\n]) }
+
+  context 'with three lines' do
+    let(:text) { "one\ntwo\nthree\n".b }
+    let(:encodings) { read(0, 8).map(&:encoding) }
+
+    it('stops at the stop byte') { expect(read(0, 8)).to eq(%W[one\n two\n]) }
+    it('starts at the from byte') { expect(read(4, 8)).to eq(%W[two\n]) }
+    it('yields UTF-8 lines') { expect(encodings).to eq([Encoding::UTF_8] * 2) }
   end
 end

@@ -1,0 +1,47 @@
+require_relative '../aside'
+require_relative '../sleep/parked'
+require_relative 'dons'
+require_relative 'predicates'
+
+module Dude
+  module Dudes
+    module Lists
+      class Crew
+        def initialize(registry, struck, parentage)
+          @registry = registry
+          @struck = struck
+          @family = parentage
+        end
+
+        def doms(listed)
+          @registry.all_doms
+            .to_h { |name, row| [name, row.merge('name' => name)] }
+            .merge(listed.to_h { |dom| [dom['name'], dom] })
+        end
+
+        def stranger?(live, row)
+          !@registry.roster.key?(row['name']) &&
+            !Aside.hidden?(@registry, live, row)
+        end
+
+        def rows(kept, live, doms)
+          kept = kept.with(predicates.of_live(live)) unless @struck
+          shown.select { |name, _| kept.call(name, dom_of(name, doms)) }
+        end
+
+        def dom_of(name, doms) = (doms.keys & [parentage.dom(name)]).first
+
+        def predicates = @predicates ||=
+                           Predicates.new(shown, dons, parentage)
+
+        def dons = @dons ||= Dons.new(@registry, Sleep::Parked.new, parentage)
+
+        private
+
+        def parentage = @parentage ||= @family.call(shown)
+
+        def shown = @struck ? @registry.known_rows : @registry.plain_roster
+      end
+    end
+  end
+end

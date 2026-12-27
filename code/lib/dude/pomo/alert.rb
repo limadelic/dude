@@ -1,4 +1,4 @@
-require_relative '../child'
+require_relative '../launch/child'
 
 module Dude
   module Pomo
@@ -28,7 +28,7 @@ module Dude
       end
 
       def ring(phase)
-        calls(phase).each { |argv| Child.capture2(*argv) }
+        calls(phase).each { |argv| Launch::Child.capture2(*argv) }
       end
 
       private

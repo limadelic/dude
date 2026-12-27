@@ -1,6 +1,3 @@
-require 'fileutils'
-require 'json'
-require 'tmpdir'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dudes/paint'
 
@@ -17,52 +14,92 @@ describe Dude::Dudes::Paint do
     ]
   end
   let(:reader) { Object.new }
-  let(:file) { Object.new }
-  let(:calls) { [] }
+  let(:fan) { Object.new }
+  let(:owl) { Object.new }
 
   before do
     stub(Dude::Job::Reader).new { reader }
     stub(reader).call { jobs }
-    stub(Dude::Job::StateFile).new('/fixture/jobs/fan/state.json') { file }
-    stub(file).merge { |changes| calls << [:merge, changes] }
-    stub(file).remove { |key| calls << [:remove, key] }
+    stub(Dude::Job::StateFile).new('/fixture/jobs/fan/state.json') { fan }
+    stub(Dude::Job::StateFile).new('/fixture/jobs/owl/state.json') { owl }
   end
 
   describe '#call' do
-    it 'merges the color into the state file of the session' do
-      expect(sut.call).to be(true)
-      expect(calls).to eq([[:merge, { 'color' => 'green' }]])
+    context 'when the session has a job' do
+      before { mock(fan).merge('color' => 'green') }
+
+      it('returns true when painted') { expect(sut.call).to be(true) }
+
+      it('merges the color into the state file') { sut.call }
     end
 
     context 'when the color is default' do
       let(:color) { 'default' }
 
-      it 'removes the color from the state file' do
-        expect(sut.call).to be(true)
-        expect(calls).to eq([[:remove, 'color']])
-      end
+      before { mock(fan).remove('color') }
+
+      it('returns true for a default color') { expect(sut.call).to be(true) }
+
+      it('removes the color from the state file') { sut.call }
+    end
+
+    context 'when the color is only a part of default' do
+      let(:color) { 'fault' }
+
+      before { mock(fan).merge('color' => 'fault') }
+
+      it('merges a color that is only a part of default') { sut.call }
+    end
+
+    context 'when the color is red' do
+      let(:color) { 'red' }
+
+      before { mock(fan).merge('color' => 'red') }
+
+      it('merges red, the color given') { sut.call }
     end
 
     context 'when the session is the resume session of a job' do
       let(:session_id) { 'sid-3' }
 
-      before do
-        stub(Dude::Job::StateFile).new('/fixture/jobs/owl/state.json') { file }
+      before { mock(owl).merge('color' => 'green') }
+
+      it('returns true for a resume session') { expect(sut.call).to be(true) }
+
+      it('paints the job of the resume session') { sut.call }
+    end
+
+    context 'when two jobs have the session' do
+      let(:jobs) do
+        [
+          {
+            dir: '/fixture/jobs/fan', sessionId: 'sid-1', resumeSessionId: nil
+          },
+          {
+            dir: '/fixture/jobs/owl', sessionId: 'sid-1', resumeSessionId: nil
+          }
+        ]
       end
 
-      it 'paints the job of that session' do
-        expect(sut.call).to be(true)
-        expect(calls).to eq([[:merge, { 'color' => 'green' }]])
+      before do
+        mock(fan).merge('color' => 'green')
+        dont_allow(owl).merge
       end
+
+      it('paints only the first job of the session') { sut.call }
     end
 
     context 'when no job has the session' do
       let(:session_id) { 'sid-9' }
 
-      it 'paints nothing and returns false' do
-        expect(sut.call).to be(false)
-        expect(calls).to eq([])
+      before do
+        dont_allow(fan).merge
+        dont_allow(owl).merge
       end
+
+      it('returns false when no job matches') { expect(sut.call).to be(false) }
+
+      it('paints no state file when no job matches') { sut.call }
     end
 
     context 'when the session is nil' do
@@ -71,59 +108,11 @@ describe Dude::Dudes::Paint do
         [{ dir: '/fixture/jobs/fan', sessionId: nil, resumeSessionId: nil }]
       end
 
-      it 'paints nothing and returns false' do
-        expect(sut.call).to be(false)
-        expect(calls).to eq([])
-      end
-    end
-  end
-end
+      before { dont_allow(fan).merge }
 
-describe Dude::Dudes::Paint, 'with the real Reader' do
-  include RR::DSL
+      it('returns false for a nil session') { expect(sut.call).to be(false) }
 
-  around { |ex| Dir.mktmpdir { |dir| @home = dir; ex.run } }
-  let(:home) { @home }
-  let(:sut) { described_class.new('sid-1', 'green') }
-
-  before { stub(Dir).home { home } }
-
-  def write(name, state, created)
-    dir = "#{home}/.claude/jobs/#{name}"
-    FileUtils.mkdir_p(dir)
-    File.write(
-      "#{dir}/state.json",
-      JSON.generate(
-        'name' => name, 'state' => state, 'createdAt' => created,
-        'sessionId' => 'sid-1'
-      )
-    )
-    dir
-  end
-
-  def color(dir)
-    JSON.parse(File.read("#{dir}/state.json"))['color']
-  end
-
-  context 'when the old job is the newest' do
-    let!(:live) { write('fan', 'working', '2026-12-01') }
-    let!(:old) { write('owl', 'stopped', '2026-12-09') }
-
-    it 'paints only the live job of that session' do
-      expect(sut.call).to be(true)
-      expect(color(live)).to eq('green')
-      expect(color(old)).to be_nil
-    end
-  end
-
-  context 'when the old job is the oldest' do
-    let!(:live) { write('fan', 'working', '2026-12-09') }
-    let!(:old) { write('owl', 'stopped', '2026-12-01') }
-
-    it 'paints only the live job of that session' do
-      expect(sut.call).to be(true)
-      expect(color(live)).to eq('green')
-      expect(color(old)).to be_nil
+      it('paints no state file for a nil session') { sut.call }
     end
   end
 end

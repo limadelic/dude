@@ -24,7 +24,9 @@ module Dude
       end
 
       def outside_repo?(path)
-        Pathname.new(path).expand_path.ascend.none? { (_1 + '.git').exist? }
+        Pathname.new(path).expand_path.ascend.none? do |dir|
+          File.exist?((dir + '.git').to_s)
+        end
       end
     end
   end

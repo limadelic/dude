@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../dudes/parentage'
+require_relative 'roster_file'
 
 module Dude
   module Transcript
@@ -23,19 +24,16 @@ module Dude
         end
       end
 
-      def initialize(path = self.class.path)
-        @path = path
+      def initialize(path = nil,
+        source: RosterFile.new(path || self.class.path))
+        @source = source
         @roster, @all = {}, {}
         @all_doms, @doms = {}, {}
         @removed_rows = {}
       end
 
       def load
-        return unless File.exist?(@path)
-
-        assign(JSON.load_file(@path))
-      rescue JSON::ParserError, StandardError
-        assign({})
+        assign(@source.read)
       end
 
       def roster
@@ -55,7 +53,7 @@ module Dude
       end
 
       def retired
-        Retired.new(@path).tap(&:load)
+        Retired.new(source: @source).tap(&:load)
       end
 
       def all_doms
@@ -114,4 +112,4 @@ module Dude
   end
 end
 
-require_relative 'dude_registry/retired'
+require_relative 'retired'

@@ -9,32 +9,27 @@ module Dude
 
       def parse(line)
         parsed = parse_line(line)
-        return nil unless parsed && has_usage?(parsed)
+        return nil unless parsed&.dig('message', 'usage')
 
-        timestamp = parse_timestamp(parsed['timestamp'])
-        return nil unless timestamp
+        epoch = parse_epoch(parsed['timestamp'])
+        return nil unless epoch
 
-        build_result(parsed, timestamp)
+        build_result(parsed, epoch)
       end
 
       private
 
-      def has_usage?(parsed)
-        !!parsed.dig('message', 'usage')
-      end
-
-      def build_result(parsed, timestamp)
+      def build_result(parsed, epoch)
         {
           id: parsed.dig('message', 'id'),
           model: parsed.dig('message', 'model'),
           usage: parsed.dig('message', 'usage'),
-          epoch: timestamp.to_i,
-          session: parsed['sessionId']
+          epoch: epoch
         }
       end
 
-      def parse_timestamp(timestamp_str)
-        Time.iso8601(timestamp_str)
+      def parse_epoch(timestamp_str)
+        Time.iso8601(timestamp_str).to_i
       rescue ArgumentError, TypeError
         nil
       end

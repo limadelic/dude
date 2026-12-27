@@ -1,352 +1,407 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/settings_cleanup'
-require 'dude/hooks'
-require 'tmpdir'
-require 'fileutils'
 
 describe Dude::Uninstall::SettingsCleanup do
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @dir = File.realpath(dir)
-      FileUtils.mkdir_p(folder)
-      example.run
-    end
-  end
+  include RR::DSL
 
-  let(:path) { File.join(@dir, 'settings.json') }
-  let(:record) { File.join(@dir, 'dude', 'settings.json') }
-  let(:folder) { File.join(@dir, 'folder') }
-  let(:status) {
+  let(:file) { Object.new }
+  let(:record) { Object.new }
+  let(:backup) { Object.new }
+  let(:path) { '/s/settings.json' }
+  let(:copy) { '/f/settings.json' }
+  let(:sut) do
+    described_class.new(
+      path, 'record', '/f', file: file, backup: backup, record: record
+    )
+  end
+  let(:result) { sut.run }
+  let(:kept) { sut.record_left? }
+  let(:status) do
     { 'type' => 'command', 'command' => '/x/bin/dude status_line' }
-  }
+  end
   let(:entry) { { 'type' => 'command', 'command' => '/x/bin/dude recap' } }
+  let(:recap) do
+    { 'event' => 'PreCompact', 'command' => '/x/bin/dude recap' }
+  end
+  let(:timed) { entry.merge('timeout' => 5) }
   let(:hook) { { 'hooks' => { 'PreCompact' => [{ 'hooks' => [entry] }] } } }
   let(:user) { { 'theme' => 'dark', 'statusLine' => status }.merge(hook) }
-
-  def write(file, data)
-    FileUtils.mkdir_p(File.dirname(file))
-    File.write(file, JSON.pretty_generate(data) + "\n")
+  let(:recorded) { { 'statusLine' => status, 'hooks' => [recap] } }
+  let(:writable) { true }
+  let(:mine) { { 'type' => 'command', 'command' => '/usr/bin/mine' } }
+  let(:event_line) { { 'event' => 'PreCompact', 'command' => 'x' } }
+  let(:other_status) { { 'type' => 'command', 'command' => 'x' } }
+  let(:status_note) do
+    'a dude status line in settings.json, edited or not recorded'
+  end
+  let(:hooks_note) do
+    'dude hook lines in settings.json, edited or not recorded'
+  end
+  let(:both) { [status_note, hooks_note] }
+  let(:on_written) do
+    {
+      'theme' => 'dark',
+      'hooks' => {
+        'PreToolUse' => [
+          {
+            'hooks' => [
+              { 'type' => 'command', 'command' => '/opt/tools/dude minion' }
+            ]
+          }
+        ],
+        'PreCompact' => [
+          {
+            'hooks' => [
+              { 'type' => 'command', 'command' => '/opt/tools/dude recap' }
+            ]
+          }
+        ],
+        'SessionStart' => [
+          {
+            'matcher' => 'compact',
+            'hooks' => [
+              { 'type' => 'command', 'command' => '/opt/tools/dude recap' }
+            ]
+          }
+        ]
+      }
+    }
+  end
+  let(:on_record) do
+    {
+      'hooks' => [
+        { 'event' => 'PreToolUse', 'command' => '/opt/tools/dude minion' },
+        { 'event' => 'PreCompact', 'command' => '/opt/tools/dude recap' },
+        {
+          'event' => 'SessionStart', 'matcher' => 'compact',
+          'command' => '/opt/tools/dude recap'
+        }
+      ]
+    }
   end
 
-  def read(file) = JSON.parse(File.read(file))
+  before do
+    stub(file).read { user }
+    stub(file).writable? { writable }
+    stub(record).read { recorded }
+  end
 
-  def cleanup = described_class.new(path, record, folder)
-
-  def run_cleanup = cleanup.run
-
-  context 'with a record of the statusLine and the hook line' do
+  context 'with the record of the statusLine and the hook line' do
     before do
-      write(path, user)
-      write(
-        record, 'statusLine' => status, 'hooks' => [
-          { 'event' => 'PreCompact', 'command' => '/x/bin/dude recap' }
-        ]
-      )
+      mock(backup).copy(path, copy).ordered
+      mock(file).write({ 'theme' => 'dark' }).ordered
     end
 
-    it 'takes out what the record holds and keeps the rest' do
-      expect(run_cleanup).to eq([])
-      expect(read(path)).to eq('theme' => 'dark')
+    it('takes out the recorded lines') { expect(result).to eq([]) }
+  end
+
+  context 'with a dude hook that stays after the change' do
+    let(:other_hook) do
+      { 'type' => 'command', 'command' => '/x/bin/dude other' }
+    end
+    let(:groups) { [{ 'hooks' => [entry, other_hook] }] }
+    let(:user) { super().merge('hooks' => { 'PreCompact' => groups }) }
+    let(:left_hooks) do
+      {
+        'theme' => 'dark',
+        'hooks' => { 'PreCompact' => [{ 'hooks' => [other_hook] }] }
+      }
     end
 
-    it 'copies the settings from before into the folder' do
-      run_cleanup
-      expect(read(File.join(folder, 'settings.json'))).to eq(user)
+    before do
+      mock(backup).copy(path, copy)
+      mock(file).write(left_hooks)
     end
 
-    it 'leaves a settings.json.bak of the user alone' do
-      File.write(File.join(@dir, 'settings.json.bak'), 'mine')
-      run_cleanup
-      expect(File.read(File.join(@dir, 'settings.json.bak'))).to eq('mine')
+    it('says the dude hook that stays') { expect(result).to eq([hooks_note]) }
+  end
+
+  context 'with the lines of the record gone' do
+    let(:user) { { 'theme' => 'dark' } }
+
+    it('says the record is no longer needed') { expect(kept).to be false }
+  end
+
+  context 'with a null statusLine and no record' do
+    let(:user) { { 'theme' => 'dark', 'statusLine' => nil } }
+    let(:recorded) { nil }
+
+    before do
+      dont_allow(file).write
+
+      dont_allow(backup).copy
     end
 
-    it 'says the record is no longer needed once its lines are gone' do
-      sut = cleanup
-      sut.run
-      expect(sut.record_left?).to be false
-    end
+    it('keeps the null and changes nothing') { expect(result).to eq([]) }
   end
 
   context 'with a statusLine that is not the record' do
+    let(:recorded) { { 'statusLine' => other_status } }
+
     before do
-      write(path, user)
-      write(record, 'statusLine' => { 'type' => 'command', 'command' => 'x' })
+      dont_allow(file).write
+
+      dont_allow(backup).copy
     end
 
-    it 'keeps it and says it is edited or not recorded' do
-      expect(run_cleanup).to eq(
-        [
-          'a dude status line in settings.json, edited or not recorded',
-          'dude hook lines in settings.json, edited or not recorded'
-        ]
-      )
-      expect(read(path)).to eq(user)
-    end
+    it('keeps it and says so') { expect(result).to eq(both) }
   end
 
   context 'with a dude hook line that has no record' do
-    let(:user) do
-      hook.merge('statusLine' => { 'type' => 'command', 'command' => 'x' })
+    let(:user) { hook.merge('statusLine' => other_status) }
+    let(:recorded) { nil }
+
+    before do
+      dont_allow(file).write
+
+      dont_allow(backup).copy
     end
 
-    before { write(path, user) }
-
-    it 'keeps it and says so' do
-      expect(run_cleanup).to eq(
-        [
-          'dude hook lines in settings.json, edited or not recorded'
-        ]
-      )
-      expect(read(path)).to eq(user)
-    end
+    it('keeps it and says so') { expect(result).to eq([hooks_note]) }
   end
 
   context 'with a recorded hook line that the user edited' do
-    let(:user) do
-      hook.merge('statusLine' => status.merge('padding' => 0))
-    end
+    let(:user) { { 'hooks' => { 'PreCompact' => [{ 'hooks' => [timed] }] } } }
+    let(:recorded) { { 'hooks' => [recap] } }
 
-    before do
-      write(
-        path, user.merge(
-          'hooks' => {
-            'PreCompact' => [{ 'hooks' => [entry.merge('timeout' => 5)] }]
-          }
-        )
-      )
-      write(
-        record, 'hooks' => [
-          { 'event' => 'PreCompact', 'command' => '/x/bin/dude recap' }
-        ]
-      )
-    end
+    it('keeps the record, its line is there') { expect(kept).to be true }
+  end
 
-    it 'keeps the record, since its line is still there' do
-      sut = cleanup
-      sut.run
-      expect(sut.record_left?).to be true
-    end
+  context 'with a statusLine that the user edited' do
+    let(:user) { { 'statusLine' => status.merge('padding' => 0) } }
+    let(:recorded) { { 'statusLine' => status } }
+
+    it('keeps the record, its command is there') { expect(kept).to be true }
   end
 
   context 'with a settings.json that is read-only' do
+    let(:writable) { false }
+    let(:read_only) { 'settings.json is read-only, so its dude lines stay' }
+
     before do
-      write(path, user)
-      write(record, 'statusLine' => status)
-      File.chmod(0o444, path)
+      dont_allow(file).write
+
+      dont_allow(backup).copy
     end
 
-    after { File.chmod(0o644, path) }
-
-    it 'leaves the file as it is and says it is read-only' do
-      expect(run_cleanup).to eq(
-        ['settings.json is read-only, so its dude lines stay']
-      )
-      expect(read(path)).to eq(user)
-    end
-
-    it 'keeps the record, since its line is still there' do
-      sut = cleanup
-      sut.run
-      expect(sut.record_left?).to be true
-    end
+    it('leaves it and says read-only') { expect(result).to eq([read_only]) }
+    it('keeps the record of the read-only file') { expect(kept).to be true }
   end
 
   context 'with a settings.json that is not valid JSON' do
-    before { File.write(path, '{ nope') }
+    let(:user) { nil }
+    let(:invalid) { 'settings.json, which is not valid JSON' }
 
-    it 'says so and changes nothing' do
-      expect(run_cleanup).to eq(['settings.json, which is not valid JSON'])
-      expect(File.read(path)).to eq('{ nope')
+    before do
+      dont_allow(file).write
+
+      dont_allow(backup).copy
     end
 
-    it 'keeps the record, since it cannot tell' do
-      sut = cleanup
-      sut.run
-      expect(sut.record_left?).to be true
-    end
+    it('says so and changes nothing') { expect(result).to eq([invalid]) }
+    it('keeps the record, it cannot tell') { expect(kept).to be true }
   end
 
   context 'with the user own hook and statusLine beside the dude lines' do
-    let(:mine) { { 'type' => 'command', 'command' => '/usr/bin/mine' } }
+    let(:own_group) { { 'hooks' => [mine] } }
     let(:user) do
       {
-        'theme' => 'dark',
-        'statusLine' => mine,
-        'hooks' => {
-          'PreCompact' => [{ 'hooks' => [entry] }, { 'hooks' => [mine] }]
-        }
+        'theme' => 'dark', 'statusLine' => mine,
+        'hooks' => { 'PreCompact' => [{ 'hooks' => [entry] }, own_group] }
+      }
+    end
+    let(:recorded) { { 'hooks' => [recap] } }
+    let(:own_settings) do
+      {
+        'theme' => 'dark', 'statusLine' => mine,
+        'hooks' => { 'PreCompact' => [own_group] }
       }
     end
 
     before do
-      write(path, user)
-      write(
-        record, 'hooks' => [
-          { 'event' => 'PreCompact', 'command' => '/x/bin/dude recap' }
-        ]
-      )
+      mock(backup).copy(path, copy).ordered
+      mock(file).write(own_settings).ordered
     end
 
-    it 'keeps the theme, the own hook and the own statusLine' do
-      expect(run_cleanup).to eq([])
-      expect(read(path)).to eq(
-        'theme' => 'dark',
-        'statusLine' => mine,
-        'hooks' => { 'PreCompact' => [{ 'hooks' => [mine] }] }
-      )
-    end
+    it('keeps the theme and the own lines') { expect(result).to eq([]) }
   end
 
   context 'with a dude status line and no record' do
-    before { write(path, user) }
+    let(:recorded) { nil }
 
-    it 'keeps the settings as they were, byte for byte' do
-      was = File.binread(path)
-      expect(run_cleanup).to eq(
-        [
-          'a dude status line in settings.json, edited or not recorded',
-          'dude hook lines in settings.json, edited or not recorded'
-        ]
-      )
-      expect(File.binread(path)).to eq(was)
+    before do
+      dont_allow(file).write
+
+      dont_allow(backup).copy
     end
+
+    it('says both') { expect(result).to eq(both) }
+    it('says no record is needed, there is none') { expect(kept).to be false }
   end
 
   context 'with a dude hook line edited to a timeout of 5' do
-    let(:user) do
-      {
-        'theme' => 'dark',
-        'hooks' => {
-          'PreCompact' => [{ 'hooks' => [entry.merge('timeout' => 5)] }]
-        }
-      }
-    end
+    let(:user) { { 'hooks' => { 'PreCompact' => [{ 'hooks' => [timed] }] } } }
+    let(:recorded) { { 'hooks' => [recap] } }
 
     before do
-      write(path, user)
-      write(
-        record, 'hooks' => [
-          { 'event' => 'PreCompact', 'command' => '/x/bin/dude recap' }
-        ]
-      )
+      dont_allow(file).write
+
+      dont_allow(backup).copy
     end
 
-    it 'keeps the settings as they were, byte for byte, and says so' do
-      was = File.binread(path)
-      expect(run_cleanup).to eq(
-        ['dude hook lines in settings.json, edited or not recorded']
-      )
-      expect(File.binread(path)).to eq(was)
-    end
+    it('says hook') { expect(result).to eq([hooks_note]) }
   end
 
   context 'with the old minion line' do
-    let(:old_command) { '/x/bin/dude minion dude' }
+    let(:old_command) do
+      { 'type' => 'command', 'command' => '/x/bin/dude minion dude' }
+    end
     let(:old_minion) do
+      { 'matcher' => 'Bash|Edit|Write', 'hooks' => [old_command] }
+    end
+    let(:old_line) do
       {
-        'matcher' => 'Bash|Edit|Write',
-        'hooks' => [{ 'type' => 'command', 'command' => old_command }]
+        'event' => 'PreToolUse', 'matcher' => 'Bash|Edit|Write',
+        'command' => '/x/bin/dude minion dude'
       }
     end
     let(:user) do
       { 'theme' => 'dark', 'hooks' => { 'PreToolUse' => [old_minion] } }
     end
-    let(:old_line) do
-      {
-        'event' => 'PreToolUse', 'matcher' => 'Bash|Edit|Write',
-        'command' => old_command
-      }
+
+    before do
+      mock(backup).copy(path, copy).ordered
+      mock(file).write({ 'theme' => 'dark' }).ordered
     end
 
     context 'with its record' do
-      before do
-        write(path, user)
-        write(record, 'hooks' => [old_line])
-      end
+      let(:recorded) { { 'hooks' => [old_line] } }
 
-      it 'takes the old line out' do
-        expect(run_cleanup).to eq([])
-        expect(read(path)).to eq('theme' => 'dark')
-      end
-    end
-
-    context 'then on of the new gem' do
-      before do
-        write(path, user)
-        write(record, 'hooks' => [old_line])
-        Dude::Hooks.new(
-          bin: '/x/bin/dude', path: path, record: Dude::SettingsRecord.new(record)
-        ).run(%w[on])
-      end
-
-      it 'takes the new line out and nothing of ours stays' do
-        sut = cleanup
-        expect(sut.run).to eq([])
-        expect(read(path)).to eq('theme' => 'dark')
-        expect(sut.record_left?).to be false
-      end
+      it('takes the old line out') { expect(result).to eq([]) }
     end
 
     context 'with no record' do
-      before { write(path, user) }
+      let(:recorded) { nil }
 
-      it 'takes the old line out too' do
-        expect(run_cleanup).to eq([])
-        expect(read(path)).to eq('theme' => 'dark')
-      end
-    end
-
-    context 'beside minion lines that are not ours' do
-      let(:walter) do
-        {
-          'hooks' => [
-            { 'type' => 'command', 'command' => '/x/bin/dude minion walter' }
-          ]
-        }
-      end
-      let(:other) do
-        {
-          'matcher' => 'Bash|Edit|Write',
-          'hooks' => [
-            { 'type' => 'command', 'command' => '/usr/bin/other minion dude' }
-          ]
-        }
-      end
-      let(:user) do
-        { 'theme' => 'dark', 'hooks' => { 'PreToolUse' => [walter, other] } }
-      end
-
-      before { write(path, user) }
-
-      it 'keeps them and says the dude line is not recorded' do
-        expect(run_cleanup).to eq(
-          ['dude hook lines in settings.json, edited or not recorded']
-        )
-        expect(read(path)).to eq(user)
-      end
+      it('takes the old line out too') { expect(result).to eq([]) }
     end
   end
 
-  context 'with a null where the hooks go' do
-    let(:nothing) { { 'theme' => 'dark', 'hooks' => nil } }
-    let(:null_event) do
-      { 'theme' => 'dark', 'hooks' => { 'PreCompact' => nil } }
-    end
+  context 'with the lines that hooks on wrote' do
+    let(:user) { on_written }
+    let(:recorded) { on_record }
 
     before do
-      write(record, 'hooks' => [{ 'event' => 'PreCompact', 'command' => 'x' }])
+      mock(backup).copy(path, copy).ordered
+      mock(file).write({ 'theme' => 'dark' }).ordered
     end
 
-    it 'takes the hooks null as no groups and keeps them' do
-      write(path, nothing)
-      expect(run_cleanup).to eq([])
-      expect(read(path)).to eq(nothing)
+    it('takes out what hooks on wrote') { expect(result).to eq([]) }
+  end
+
+  context 'with the settings that hooks on left' do
+    let(:user) { { 'theme' => 'dark' } }
+    let(:recorded) { on_record }
+
+    it('says the record of hooks on is not needed') { expect(kept).to be false }
+  end
+
+  context 'beside minion lines that are not ours' do
+    let(:walter_cmd) do
+      { 'type' => 'command', 'command' => '/x/bin/dude minion walter' }
+    end
+    let(:walter) { { 'hooks' => [walter_cmd] } }
+    let(:other_cmd) do
+      { 'type' => 'command', 'command' => '/usr/bin/other minion dude' }
+    end
+    let(:other_group) do
+      { 'matcher' => 'Bash|Edit|Write', 'hooks' => [other_cmd] }
+    end
+    let(:user) do
+      {
+        'theme' => 'dark',
+        'hooks' => { 'PreToolUse' => [walter, other_group] }
+      }
+    end
+    let(:recorded) { nil }
+
+    before do
+      dont_allow(file).write
+
+      dont_allow(backup).copy
     end
 
-    it 'takes a null event as no groups and keeps it' do
-      write(path, null_event)
-      expect(run_cleanup).to eq([])
-      expect(read(path)).to eq(null_event)
+    it('keeps them, says the hook') { expect(result).to eq([hooks_note]) }
+  end
+
+  context 'with a null where the hooks go' do
+    let(:user) { { 'theme' => 'dark', 'hooks' => nil } }
+    let(:recorded) { { 'hooks' => [event_line] } }
+
+    before do
+      dont_allow(file).write
+
+      dont_allow(backup).copy
     end
+
+    it('takes the null hooks as no groups') { expect(result).to eq([]) }
+  end
+
+  context 'with a null event' do
+    let(:user) { { 'theme' => 'dark', 'hooks' => { 'PreCompact' => nil } } }
+    let(:recorded) { { 'hooks' => [event_line] } }
+
+    before do
+      dont_allow(file).write
+
+      dont_allow(backup).copy
+    end
+
+    it('takes a null event as no groups') { expect(result).to eq([]) }
+  end
+
+  context 'with a hook that has no command' do
+    let(:prompt) { { 'type' => 'prompt', 'prompt' => 'x' } }
+    let(:group) { { 'hooks' => [prompt] } }
+    let(:user) { { 'theme' => 'dark', 'hooks' => { 'PreCompact' => [group] } } }
+    let(:recorded) { nil }
+
+    before do
+      dont_allow(file).write
+
+      dont_allow(backup).copy
+    end
+
+    it('changes nothing and says nothing') { expect(result).to eq([]) }
+  end
+
+  context 'with the file made from the path' do
+    let(:sut) do
+      described_class.new(path, 'record', '/f', backup: backup, record: record)
+    end
+
+    before { mock(Dude::Settings::SettingsFile).new(path) { file } }
+
+    it('reads the settings of the path') { expect(kept).to be true }
+  end
+
+  context 'with the record made from the record path' do
+    let(:sut) do
+      described_class.new(path, 'record', '/f', file: file, backup: backup)
+    end
+
+    before { mock(Dude::Settings::SettingsFile).new('record') { record } }
+
+    it('reads the record of the record path') { expect(kept).to be true }
+  end
+
+  context 'with the backup made by default' do
+    let(:sut) do
+      described_class.new(path, 'record', '/f', file: file, record: record)
+    end
+
+    before { mock(Dude::Uninstall::Backup).new { backup } }
+
+    it('makes the backup of the default') { expect(kept).to be true }
   end
 end

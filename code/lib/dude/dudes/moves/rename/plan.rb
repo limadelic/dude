@@ -1,0 +1,32 @@
+module Dude
+  module Dudes
+    module Moves
+      class Rename
+        class Plan
+          def initialize(names, ids, homes, agents)
+            @names = names
+            @ids = ids
+            @homes = homes
+            @agents = agents
+          end
+
+          def moves
+            [park, *sessions, roster, [:folder]]
+          end
+
+          private
+
+          def park = [:park, @names, @homes, @agents]
+
+          def sessions
+            @names.map do |old, new|
+              [:session, @ids[old], new, @homes, @agents]
+            end
+          end
+
+          def roster = [:roster, @names, @homes]
+        end
+      end
+    end
+  end
+end

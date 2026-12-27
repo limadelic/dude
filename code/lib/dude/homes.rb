@@ -10,10 +10,10 @@ module Dude
 
     def self.all(folder, name) = [old(folder, name), make(folder, name)]
 
-    def self.existing(folder, name)
+    def self.existing(folder, name, files:)
       was = old(folder, name)
       new = make(folder, name)
-      File.exist?(was) && !File.exist?(new) ? was : new
+      files.exist?(was) && !files.exist?(new) ? was : new
     end
 
     def self.start(path) = path.sub(INSIDE, '')

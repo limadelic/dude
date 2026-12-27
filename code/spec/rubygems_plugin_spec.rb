@@ -3,7 +3,10 @@ require_relative '../lib/dude/uninstall'
 RSpec.describe 'rubygems plugin' do
   include RR::DSL
 
-  let(:uninstaller) { Struct.new(:spec).new(Struct.new(:name).new('duder')) }
+  let(:uninstaller) { Object.new }
+  let(:spec) { Object.new }
+  let(:gem_name) { 'duder' }
+  let(:run) { hook.call(uninstaller) }
 
   let(:hook) do
     block = nil
@@ -12,15 +15,54 @@ RSpec.describe 'rubygems plugin' do
     block
   end
 
-  it 'runs the uninstall when one duder is installed' do
-    stub(Gem::Specification).find_all_by_name('duder') { [:one] }
-    mock(Dude::Uninstall).run
-    hook.call(uninstaller)
+  before do
+    stub(uninstaller).spec { spec }
+    stub(spec).name { gem_name }
   end
 
-  it 'skips the uninstall when two duders are installed' do
-    stub(Gem::Specification).find_all_by_name('duder') { [:one, :two] }
-    dont_allow(Dude::Uninstall).run
-    expect { hook.call(uninstaller) }.not_to output.to_stderr
+  context 'when one duder is installed' do
+    before do
+      stub(Gem::Specification).find_all_by_name('duder') { [:one] }
+      mock(Dude::Uninstall).run
+    end
+
+    it('runs the uninstall') { run }
+  end
+
+  context 'when two duders are installed' do
+    before do
+      stub(Gem::Specification).find_all_by_name('duder') { [:one, :two] }
+      stub(Dude::Uninstall).run
+    end
+
+    after { received(Dude::Uninstall).run.with_any_args.times(0).call }
+
+    it('skips the uninstall') { run }
+
+    it('is quiet') { expect { run }.not_to output.to_stderr }
+  end
+
+  context 'when another gem is removed' do
+    let(:gem_name) { 'other' }
+
+    before do
+      dont_allow(Gem::Specification).find_all_by_name
+      stub(Dude::Uninstall).run
+    end
+
+    after { received(Dude::Uninstall).run.with_any_args.times(0).call }
+
+    it('skips the uninstall') { run }
+  end
+
+  context 'when the uninstall fails' do
+    before do
+      stub(Gem::Specification).find_all_by_name('duder') { [:one] }
+      mock(Dude::Uninstall).run { raise "boom\nmore" }
+    end
+
+    it('warns the first line of the error') do
+      expect { run }.to output("dude uninstall: boom\n").to_stderr
+    end
   end
 end

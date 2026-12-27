@@ -4,74 +4,73 @@ require_relative '../../../lib/dude/dom/fork_creation'
 describe Dude::Dom::ForkCreation do
   include RR::DSL
 
-  let(:sut) { described_class.new(name, registry) }
-  let(:name) { 'fig ⑂ feat' }
+  let(:sut) { described_class.new('fig ⑂ feat', registry, folder, roster) }
   let(:registry) { Object.new }
   let(:retired) { Object.new }
-  let(:writer) { Object.new }
-  let(:doms) { {} }
+  let(:folder) { Object.new }
+  let(:roster) { Object.new }
   let(:parents) do
-    { 'fig' => { 'label' => '~/dom/fig🍐', 'path' => '~/dev/fig' } }
+    { 'fig' => { 'label' => '~/dom/fig🍐', 'path' => '~/dom/fig' } }
   end
-  let(:home) { '/fixture/home' }
-  let(:dir) { '/fixture/home/dom' }
-  let(:folder) { '/fixture/zulu' }
-  let(:label) { '~/dom/fig ⑂ feat' }
-  let(:row) { { 'label' => label, 'path' => '~/dev/fig', 'parent' => 'fig' } }
 
   before do
-    stub(Dir).home { home }
-    stub(Dir).pwd { folder }
-    stub(registry).retired { retired }
     stub(registry).doms { parents }
+    stub(registry).retired { retired }
     stub(retired).doms { doms }
-    stub(FileUtils).mkdir_p(dir)
-    stub(File).symlink
-    stub(Dude::Dudes::Roster).new { writer }
-    stub(writer).add
   end
 
   describe '#call' do
-    it 'makes the dom folder when there is none' do
-      mock(FileUtils).mkdir_p(dir)
-      sut.call
-    end
+    context 'when the name is free' do
+      let(:doms) { {} }
+      let(:label) { '~/dom/fig ⑂ feat' }
+      let(:row) do
+        { 'label' => label, 'path' => '~/dom/fig', 'parent' => 'fig' }
+      end
 
-    it 'links the fork name to the parent, and no other link' do
-      dont_allow(File).symlink(folder, anything)
-      mock(File).symlink('fig', "#{dir}/fig ⑂ feat")
-      sut.call
-    end
+      before do
+        stub(folder).link
+        stub(roster).add
+      end
 
-    it 'adds the fork with its label, parent path and parent to the doms' do
-      mock(writer).add('doms', 'fig ⑂ feat', row)
-      sut.call
-    end
+      describe 'the link and the row' do
+        before do
+          mock(folder).link([['fig', 'fig ⑂ feat']]).ordered
+          mock(roster).add('doms', 'fig ⑂ feat', row).ordered
+        end
 
-    it 'prints the made fork with no icon' do
-      expect { sut.call }.to output("made: fig ⑂ feat\n").to_stdout
+        it('links to the parent, then adds the row') { sut.call }
+      end
+
+      it 'prints the made fork with no icon' do
+        expect { sut.call }.to output("made: fig ⑂ feat\n").to_stdout
+      end
     end
 
     context 'when the name is there already' do
       let(:doms) { { 'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat' } } }
+      let(:ended) { raise_error(SystemExit) { expect(_1.status).to eq(1) } }
+      let(:said) { output("failed: fig ⑂ feat is there already\n").to_stdout }
 
-      it 'prints that the fork is there and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("failed: fig ⑂ feat is there already\n").to_stdout
+      before do
+        dont_allow(folder).link
+        dont_allow(roster).add
       end
 
-      it 'makes no link' do
-        dont_allow(File).symlink
-        expect { sut.call }.to raise_error(SystemExit)
+      it('says that it is there') { expect { sut.call }.to ended.and(said) }
+    end
+
+    context 'with no roster given' do
+      let(:doms) { {} }
+      let(:sut) { described_class.new('fig ⑂ feat', registry, folder) }
+      let(:default) { Object.new }
+
+      before do
+        stub(folder).link
+        stub(default).add
+        mock(Dude::Dudes::Roster).new { default }
       end
 
-      it 'writes no row' do
-        dont_allow(writer).add
-        expect { sut.call }.to raise_error(SystemExit)
-      end
+      it('takes the default roster') { sut.call }
     end
   end
 end

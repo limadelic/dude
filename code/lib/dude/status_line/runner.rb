@@ -1,27 +1,30 @@
 require 'json'
 require_relative 'format'
-require_relative 'context_base'
-require_relative 'context_percentage'
+require_relative 'tokens/base'
+require_relative 'tokens/percentage'
 require_relative 'section_builder'
 require_relative 'bar_snapshot'
 require_relative 'requests'
-require_relative '../bar_state'
+require_relative '../bar/state'
 
 module Dude
   module StatusLine
     class Runner
       include Dude::StatusLine::Format
 
-      def initialize(json_input, activity: nil,
-        window: ENV[ContextPercentage::WINDOW], log: nil, models: nil)
+      def initialize(json_input,
+        window: ENV[Tokens::Percentage::WINDOW], log: nil, models: nil,
+        bars: BarSnapshot, bar: Dude::Bar::State.new,
+        sections: SectionBuilder)
         @json = json_input
-        @session = (JSON.parse(json_input) rescue default_session)
-        @activity, @window, @log, @models = activity, window, log, models
+        @session = (JSON.parse(json_input) rescue no_session)
+        @window, @log, @models = window, log, models
+        @bars, @bar, @sections = bars, bar, sections
       end
 
       def run
-        line = draw(BarState.new.enabled, tick: true)
-        BarSnapshot.save(
+        line = draw(@bar.enabled, tick: true)
+        @bars.save(
           @session, @json, @window, context.state, models: requests.state
         )
         puts line
@@ -30,8 +33,8 @@ module Dude
       end
 
       def draw(names, tick: false)
-        SectionBuilder.new(
-          @session, @activity, context_percentage, base(tick),
+        @sections.new(
+          @session, context_pct, base(tick),
           counts(names, tick)
         ).build(names).compact.join(' ')
       end
@@ -54,7 +57,9 @@ module Dude
       end
 
       def context
-        @context ||= ContextBase.new(@session, percentage, @log || saved('log'))
+        @context ||= Tokens::Base.new(
+          @session, percentage, @log || saved('log')
+        )
       end
 
       def requests
@@ -62,11 +67,11 @@ module Dude
       end
 
       def saved(key)
-        saved = BarSnapshot.read(@session['session_id'])
+        saved = @bars.read(@session['session_id'])
         saved.is_a?(Hash) ? saved[key] : nil
       end
 
-      def default_session
+      def no_session
         warn "Error parsing JSON: #{$!.message}"
         {}
       end
@@ -77,11 +82,11 @@ module Dude
       end
 
       def percentage
-        @percentage ||= ContextPercentage.new(@session, @window)
+        Tokens::Percentage.new(@session, @window)
       end
 
-      def context_percentage
-        @context_percentage ||= percentage.value
+      def context_pct
+        percentage.value
       end
     end
   end

@@ -52,6 +52,22 @@ describe Dude::Local::Index do
       end
     end
 
+    context 'when the row has no placeholder' do
+      let(:text) { "# Locals\n\n- zoo.bob: pr/CLAUDE.local.md\n" }
+
+      it('takes the bare row') { expect(sut.key(['zoo.bob'])).to eq('zoo.bob') }
+    end
+
+    context 'when a bare row and a placeholder row both match' do
+      let(:text) do
+        "# Locals\n\n- zoo.bob ⑂ <pr>: pr/CLAUDE.local.md\n" \
+          "- zoo.bob: pr/CLAUDE.local.md\n"
+      end
+      let(:candidates) { ['zoo.bob ⑂ 1', 'zoo.bob'] }
+
+      it('prefers the bare row') { expect(sut.key(candidates)).to eq 'zoo.bob' }
+    end
+
     it 'holds no key when the placeholder part is empty' do
       expect(sut.key(['zoo.bob ⑂ '])).to be_nil
     end
@@ -68,6 +84,20 @@ describe Dude::Local::Index do
 
     it 'takes the line of the row whose note is stripped' do
       expect(sut.line('zoo.bob ⑂ pr')).to eq(3)
+    end
+
+    context 'when the row has no placeholder' do
+      let(:text) { "# Locals\n\n- zoo.bob: pr/CLAUDE.local.md\n" }
+
+      it('takes the bare row line') { expect(sut.line('zoo.bob')).to eq 3 }
+    end
+
+    context 'when a row with the same key is above the Locals heading' do
+      let(:text) do
+        "- zoo.bob: wrong.md\n# Locals\n\n- zoo.bob: pr/CLAUDE.local.md\n"
+      end
+
+      it('takes the section line') { expect(sut.line('zoo.bob')).to eq 4 }
     end
   end
 

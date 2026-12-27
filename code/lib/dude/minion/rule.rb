@@ -1,0 +1,53 @@
+require_relative 'agent'
+require_relative 'clock'
+require_relative 'refusal'
+
+module Dude
+  class Minion
+    class Rule
+      TIME_UP = 'time is up: report what is done and ' \
+                'what is left, then stop'.freeze
+
+      def initialize(desk)
+        @desk = desk
+      end
+
+      def reason(data)
+        name = @desk.name(data['session_id'])
+        return unless name
+        return refusal(data, name) unless data.key?('agent_id')
+
+        TIME_UP if late?(data)
+      end
+
+      private
+
+      def refusal(data, name)
+        return if own?(data, name) || free_read?(data)
+        return agent_reason(data) if data['tool_name'] == 'Agent'
+
+        Refusal.new(data['tool_name']).reason
+      end
+
+      def own?(data, name)
+        @desk.own(name).local?(data['tool_name'], data['tool_input'])
+      end
+
+      def free_read?(data)
+        data['tool_name'] == 'Read' &&
+          @desk.path(data.dig('tool_input', 'file_path'), data['cwd']).free?
+      end
+
+      def agent_reason(data)
+        Agent.new(data['tool_input'], @desk.definitions(data['cwd'])).reason
+      end
+
+      def late?(data)
+        return false if Refusal.new(data['tool_name']).free?
+
+        log = @desk.log(data.fetch('transcript_path'), data['agent_id'])
+        Clock.new(log).late?
+      end
+    end
+  end
+end

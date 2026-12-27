@@ -1,5 +1,3 @@
-require 'tmpdir'
-require 'fileutils'
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/job/find'
 
@@ -7,24 +5,20 @@ describe Dude::Job::Find do
   include RR::DSL
 
   let(:sut) { described_class.new(key, value) }
-  let(:files) do
+  let(:home) { '/h' }
+  let(:glob) { "#{home}/.claude/jobs/*/state.json" }
+  let(:names) { jobs.keys }
+  let(:jobs) do
     {
-      'nag' => { 'name' => 'nag', 'sessionId' => 'sid-1' },
-      'kent' => { 'name' => 'kent', 'sessionId' => 'sid-2' }
+      'nag' => '{"name":"nag","sessionId":"sid-1"}',
+      'kent' => '{"name":"kent","sessionId":"sid-2"}'
     }
   end
 
-  around { |ex| Dir.mktmpdir { |dir| @home = dir; ex.run } }
-  let(:home) { @home }
-
   before do
     stub(Dir).home { home }
-    files.each { |name, state| write(name, JSON.generate(state)) }
-  end
-
-  def write(name, text)
-    FileUtils.mkdir_p("#{home}/.claude/jobs/#{name}")
-    File.write("#{home}/.claude/jobs/#{name}/state.json", text)
+    stub(Dir).glob(glob) { names.map { |name| path(name) } }
+    jobs.each { |name, text| stub(File).read(path(name)) { text } }
   end
 
   def path(name)
@@ -35,48 +29,61 @@ describe Dude::Job::Find do
     let(:key) { 'sessionId' }
     let(:value) { 'sid-2' }
 
-    it 'finds the state.json holding that session id' do
-      expect(sut.call).to eq(path('kent'))
-    end
+    it('finds the job by session id') { expect(sut.call).to eq(path('kent')) }
   end
 
   context 'by name' do
     let(:key) { 'name' }
     let(:value) { 'nag' }
 
-    it 'finds the state.json holding that name' do
-      expect(sut.call).to eq(path('nag'))
-    end
+    it('finds the job by name') { expect(sut.call).to eq(path('nag')) }
   end
 
   context 'when a broken job sorts first' do
     let(:key) { 'sessionId' }
     let(:value) { 'sid-2' }
+    let(:jobs) { { 'a-broken' => '{ broken' }.merge(super()) }
 
-    before { write('a-broken', '{ broken') }
+    it('passes over the broken job') { expect(sut.call).to eq(path('kent')) }
+  end
 
-    it 'passes it over and finds the job of the session' do
-      expect(sut.call).to eq(path('kent'))
+  context 'when two jobs hold the session' do
+    let(:key) { 'sessionId' }
+    let(:value) { 'sid-2' }
+    let(:jobs) do
+      {
+        'kent' => '{"sessionId":"sid-2"}',
+        'nag' => '{"sessionId":"sid-2"}'
+      }
     end
+
+    it('takes the first') { expect(sut.call).to eq(path('kent')) }
   end
 
   context 'when no job has the value' do
     let(:key) { 'name' }
     let(:value) { 'nobody' }
 
-    it 'is nil' do
-      expect(sut.call).to be_nil
-    end
+    it('finds no job for a name nobody has') { expect(sut.call).to be_nil }
   end
 
   context 'when the value is nil and a job has no such key' do
     let(:key) { 'sessionId' }
     let(:value) { nil }
+    let(:jobs) { super().merge('a-no-session' => '{"name":"nag"}') }
 
-    before { write('a-no-session', JSON.generate('name' => 'nag')) }
+    it('finds no job for a nil value') { expect(sut.call).to be_nil }
+  end
 
-    it 'is nil' do
-      expect(sut.call).to be_nil
+  context 'when a job file goes away after the glob' do
+    let(:key) { 'sessionId' }
+    let(:value) { 'sid-2' }
+    let(:names) { ['a-gone', *jobs.keys] }
+
+    before do
+      stub(File).read(path('a-gone')) { raise Errno::ENOENT, path('a-gone') }
     end
+
+    it('finds the next job') { expect(sut.call).to eq(path('kent')) }
   end
 end

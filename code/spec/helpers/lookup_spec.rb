@@ -10,7 +10,7 @@ describe Dude::Helpers::Lookup do
   let(:other_id) { '66666666-7777-8888-9999-000000000000' }
 
   before do
-    stub(Dude::Dudes::Parked).new { parked }
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
   end
 
@@ -22,6 +22,10 @@ describe Dude::Helpers::Lookup do
 
       it 'gives the live session id' do
         expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w9'
+      end
+
+      it 'gives the live session id when the roster row has no id' do
+        expect(sut.id('wren', {})).to eq 'w9'
       end
     end
 

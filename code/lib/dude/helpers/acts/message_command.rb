@@ -1,0 +1,71 @@
+require_relative '../../loops/agents'
+require_relative '../../grammar/sentence'
+require_relative '../../dudes/talk/message'
+require_relative '../power/attempt'
+require_relative '../target/targets'
+require_relative '../usage'
+
+module Dude
+  module Helpers
+    module Acts
+      class MessageCommand
+        include Usage
+
+        SHAPES = []
+
+        def self.sent(name, text, kind)
+          "“#{text}” → #{kind == :held ? 'held by' : 'sent to'} #{name}"
+        end
+
+        def initialize(words, registry)
+          @words = words
+          @registry = registry
+          @sentence = Dude::Grammar::Sentence.new(words)
+          @text = @sentence.words.join(' ')
+        end
+
+        def call
+          return usage if @sentence.terms.empty?
+          return needs_one(@sentence.terms) if too_wide?
+
+          deliver_to Target::Targets.new(@words, @registry).call
+        end
+
+        def deliver_to(dudes)
+          return fail_run('0 dudes') if dudes.empty?
+
+          results = dudes.map { |dude| deliver(dude) }
+          exit 1 if results.include?(false) || !results.include?(true)
+        end
+
+        def fail_run(line)
+          puts line
+          exit 1
+        end
+
+        private
+
+        def too_wide?
+          @sentence.terms.all? { |term| term.kind == 'ls' && !term.minus? }
+        end
+
+        def deliver(dude)
+          return puts("#{dude.name} is off") unless live.include?(dude.name)
+
+          kind = nil
+          sent = Power::Attempt.call(dude.name) { kind = send_text(dude.name) }
+          puts self.class.sent(dude.name, @text, kind) if sent
+          sent
+        end
+
+        def send_text(name)
+          Dude::Dudes::Talk::Message.new(name, @text).call
+        end
+
+        def live
+          @live ||= Dude::Loops::Agents.new.rows.map { |row| row['name'] }
+        end
+      end
+    end
+  end
+end

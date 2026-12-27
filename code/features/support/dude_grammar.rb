@@ -1,9 +1,10 @@
-require_relative 'claude_modes'
-require_relative 'claude_stub_helpers'
-require_relative 'command_run'
-require_relative 'compare_rules'
-require_relative 'paint_check'
+require_relative 'claude/claude_modes'
+require_relative 'claude/claude_stub_helpers'
+require_relative 'run/command_run'
+require_relative 'run/compare_rules'
+require_relative 'run/paint_check'
 require_relative 'tag_files'
+require_relative 'xvcd_stub'
 require 'fileutils'
 require 'rbconfig'
 require 'timeout'
@@ -12,6 +13,22 @@ require 'tmpdir'
 module DudeGrammar
   FIXTURES = File.expand_path('../fixtures', __dir__)
   ROOT = File.expand_path('../..', __dir__)
+
+  def self.fixture(*places)
+    hits = places.flat_map { |place| Dir.glob("#{FIXTURES}/#{place}") }
+    raise "two fixtures: #{hits.join(', ')}" if hits.size > 1
+
+    hits.first
+  end
+
+  def self.roster_json(name, kind)
+    fixture("roster/*/#{name}.#{kind}.json")
+  end
+
+  def self.home(name)
+    fixture("homes/#{name}")
+  end
+
   ANSI = /\e\[[\d;]*m/
   ROSTER = /\A@roster:(.+)\z/
   CLAUDE = /\A@claude:(.+)\z/
@@ -23,20 +40,33 @@ module DudeGrammar
   include CommandRun
   include CompareRules
   include TagFiles
+  include XvcdStub
 
   def roster_setup(name)
     @home = Dir.mktmpdir('home', DudeGrammar.run_root)
     copy_fixture(name)
     @bin = Dir.mktmpdir('bin', DudeGrammar.run_root)
-    write_claude_stub(name)
+    write_claude(name)
     write_zshrc
   end
 
   def copy_fixture(name)
-    dir = File.join(FIXTURES, name)
-    FileUtils.cp_r(File.join(dir, '.'), @home) if File.directory?(dir)
+    dir = DudeGrammar.home(name)
+    check_roster(name, dir)
+    FileUtils.cp_r(File.join(dir, '.'), @home) if dir && File.directory?(dir)
     home_roster
-    write_transcripts(name)
+    write_logs(name)
+  end
+
+  def check_roster(name, dir)
+    return if dir || name == NO_ROSTER || json_roster?(name)
+
+    raise "no fixture for roster #{name}"
+  end
+
+  def json_roster?(name)
+    DudeGrammar.roster_json(name, 'agents') ||
+      DudeGrammar.roster_json(name, 'live')
   end
 
   def home_roster
@@ -50,7 +80,7 @@ module DudeGrammar
     File.write(File.join(@home, '.zshrc'), rc)
   end
 
-  def without_claude
+  def no_claude
     dirs = ENV.fetch('PATH').split(':')
     dirs = dirs.reject { |dir| File.exist?(File.join(dir, 'claude')) }
     write_zshrc([File.join(ROOT, 'bin'), *dirs])
@@ -75,26 +105,28 @@ end
 
 Before do |scenario|
   name = scenario.tags.map { |tag| roster_of(tag.name) }.compact.last
-  mode = claude_mode_of(scenario)
-  caller_name = dude_name_of(scenario)
+  mode = tag_mode(scenario)
+  caller_name = caller_of(scenario)
   needs_home = mode || caller_name || tag_kinds(scenario).any?
   roster = name || (DudeGrammar::NO_ROSTER if needs_home)
   roster_setup(roster) if roster
   tag_files(scenario)
-  set_claude_mode(mode) if mode
-  @session_id = caller_session(caller_name) if caller_name
+  claude_as(mode) if mode
+  @session_id = caller_id(caller_name) if caller_name
 end
 
-After { stop_pomo_timer if @home }
+Before('@xvcd:none') { without_xvcd }
+
+After { stop_timer if @home }
 
 def roster_of(tag)
   tag[DudeGrammar::ROSTER, 1]
 end
 
-def claude_mode_of(scenario)
+def tag_mode(scenario)
   scenario.tags.map { |tag| tag.name[DudeGrammar::CLAUDE, 1] }.compact.last
 end
 
-def dude_name_of(scenario)
+def caller_of(scenario)
   scenario.tags.map { |tag| tag.name[DudeGrammar::DUDE, 1] }.compact.last
 end

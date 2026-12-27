@@ -2,78 +2,73 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/transcript_usage'
 
 describe Dude::Transcript::TranscriptUsage do
-  include RR::DSL
-
   let(:sut) { described_class.new }
+  let(:result) { sut.parse(line) }
+  let(:usage) { { 'input_tokens' => 100, 'output_tokens' => 50 } }
+  let(:epoch) { 1_759_746_645 }
 
   let(:fixture_line) do
-    '{"timestamp":"2025-10-06T10:30:45Z","sessionId":"sess-123",' \
+    '{"timestamp":"2025-10-06T10:30:45Z",' \
     '"message":{"id":"msg-1","model":"claude-opus-5",' \
     '"usage":{"input_tokens":100,"output_tokens":50}}}'
   end
 
-  let(:line_without_usage) do
-    '{"timestamp":"2025-10-06T10:30:45Z","sessionId":"sess-123",' \
+  let(:no_usage) do
+    '{"timestamp":"2025-10-06T10:30:45Z",' \
     '"message":{"id":"msg-1","model":"claude-opus-5"}}'
+  end
+
+  let(:no_timestamp) do
+    '{"message":{"id":"msg-1","model":"claude-opus-5",' \
+    '"usage":{"input_tokens":100,"output_tokens":50}}}'
+  end
+
+  let(:wrong_time) do
+    '{"timestamp":"not-a-timestamp",' \
+    '"message":{"id":"msg-1","model":"claude-opus-5",' \
+    '"usage":{"input_tokens":100,"output_tokens":50}}}'
   end
 
   let(:invalid_json) { 'not json' }
 
-  let(:line_without_timestamp) do
-    '{"sessionId":"sess-123",' \
-    '"message":{"id":"msg-1","model":"claude-opus-5",' \
-    '"usage":{"input_tokens":100,"output_tokens":50}}}'
-  end
-
-  let(:line_with_bad_timestamp) do
-    '{"timestamp":"not-a-timestamp","sessionId":"sess-123",' \
-    '"message":{"id":"msg-1","model":"claude-opus-5",' \
-    '"usage":{"input_tokens":100,"output_tokens":50}}}'
-  end
-
   describe '#parse' do
-    it 'returns hash with usage, model, id, epoch, and session' do
-      result = sut.parse(fixture_line)
+    context 'with usage' do
+      let(:line) { fixture_line }
 
-      expect(result[:id]).to eq('msg-1')
-      expect(result[:model]).to eq('claude-opus-5')
-      expect(result[:usage])
-        .to eq(
-          { 'input_tokens' => 100, 'output_tokens' => 50 }
-        )
-      expect(result[:epoch]).to be_a(Integer)
-      expect(result[:session]).to eq('sess-123')
+      it('gives id') { expect(result[:id]).to eq('msg-1') }
+      it('gives model') { expect(result[:model]).to eq('claude-opus-5') }
+      it('gives usage') { expect(result[:usage]).to eq(usage) }
+      it('gives epoch from timestamp') { expect(result[:epoch]).to eql(epoch) }
     end
 
-    it 'calculates correct epoch from timestamp' do
-      result = sut.parse(fixture_line)
+    context 'with a line cut short' do
+      let(:line) { fixture_line[0, 60] }
 
-      epoch = Time.iso8601('2025-10-06T10:30:45Z').to_i
-      expect(result[:epoch]).to eq(epoch)
+      it('gives nil for a line cut short') { expect(result).to be_nil }
     end
 
-    it 'returns nil for line without message.usage' do
-      result = sut.parse(line_without_usage)
+    context 'without message.usage' do
+      let(:line) { no_usage }
 
-      expect(result).to be_nil
+      it('gives nil without message.usage') { expect(result).to be_nil }
     end
 
-    it 'returns nil for invalid JSON' do
-      result = sut.parse(invalid_json)
+    context 'with invalid JSON' do
+      let(:line) { invalid_json }
 
-      expect(result).to be_nil
+      it('gives nil for invalid JSON') { expect(result).to be_nil }
     end
 
-    it 'returns nil for missing timestamp' do
-      result = sut.parse(line_without_timestamp)
+    context 'without a timestamp' do
+      let(:line) { no_timestamp }
 
-      expect(result).to be_nil
+      it('gives nil without a timestamp') { expect(result).to be_nil }
     end
 
-    it 'returns nil for bad timestamp' do
-      result = sut.parse(line_with_bad_timestamp)
+    context 'with a bad timestamp' do
+      let(:line) { wrong_time }
 
-      expect(result).to be_nil
+      it('gives nil for a bad timestamp') { expect(result).to be_nil }
     end
   end
 end

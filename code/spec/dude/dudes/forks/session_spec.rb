@@ -6,13 +6,13 @@ describe Dude::Dudes::Forks::Session do
 
   let(:dude) { Object.new }
   let(:registry) { Object.new }
-  let(:fresh_registry) { Object.new }
+  let(:fresh) { Object.new }
   let(:jobs) { Object.new }
   let(:start) { Object.new }
   let(:waiter) { Object.new }
   let(:failed) { Dude::Dudes::Claude::Failed }
   let(:no_own) { 'otter ⑂ kit got no own session' }
-  let(:no_transcript) { 'no transcript for otter ⑂ kit' }
+  let(:no_log) { 'no transcript for otter ⑂ kit' }
   let(:sut) { described_class.new('otter ⑂ kit', dude, registry) }
 
   before do
@@ -21,7 +21,6 @@ describe Dude::Dudes::Forks::Session do
     stub(dude).dom { 'fig' }
     stub(Dude::Dudes::FreshJobs).ids { ['job0'] }
     stub(Dude::Dudes::FreshJobs).new('otter ⑂ kit', ['job0']) { jobs }
-    stub(Dude::Dudes::ResumeFlags).default_registry { fresh_registry }
   end
 
   describe '#start' do
@@ -29,10 +28,12 @@ describe Dude::Dudes::Forks::Session do
     let(:id) { 'k9' }
 
     before do
+      stub(Dude::Dudes::ResumeFlags).loaded { fresh }
       stub(start).call { id }
-      stub(Dude::Dudes::StartFolder).of('otter', 'fig', registry) { folder }
+      stub(Dude::Dudes::Birth::StartFolder)
+        .of('otter', 'fig', registry) { folder }
       stub(Dude::Dudes::Forks::Start)
-        .new('otter ⑂ kit', folder, dude, fresh_registry) { start }
+        .new('otter ⑂ kit', folder, dude, fresh) { start }
     end
 
     it 'starts in the folder of the parent and gives the id' do
@@ -52,13 +53,29 @@ describe Dude::Dudes::Forks::Session do
     end
   end
 
+  describe '#start with the registry it loads' do
+    let(:roster) { Object.new }
+
+    before do
+      stub(Dude::Transcript::DudeRegistry).new { roster }
+      mock(roster).load
+      stub(Dude::Dudes::Birth::StartFolder)
+        .of('otter', 'fig', registry) { '/fixture/fig' }
+      mock(Dude::Dudes::Forks::Start)
+        .new('otter ⑂ kit', '/fixture/fig', dude, roster) { start }
+      stub(start).call { 'k9' }
+    end
+
+    it('starts with the registry it loads') { expect(sut.start).to eq('k9') }
+  end
+
   describe '#wait' do
-    before { stub(Dude::Dudes::TranscriptWait).new('k9') { waiter } }
+    before { stub(Dude::Dudes::Birth::TranscriptWait).new('k9') { waiter } }
 
     context 'when the transcript is not there' do
       before { stub(waiter).call { false } }
 
-      it { expect { sut.wait('k9') }.to raise_error(failed, no_transcript) }
+      it { expect { sut.wait('k9') }.to raise_error(failed, no_log) }
     end
 
     context 'when the transcript is there' do
@@ -69,9 +86,8 @@ describe Dude::Dudes::Forks::Session do
   end
 
   describe '#drop' do
-    it 'drops the jobs' do
-      mock(jobs).drop
-      sut.drop
-    end
+    before { mock(jobs).drop }
+
+    it('drops the jobs') { sut.drop }
   end
 end

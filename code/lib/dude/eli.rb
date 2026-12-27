@@ -1,5 +1,6 @@
 require 'stringio'
 require_relative 'homes'
+require_relative 'linter'
 
 module Dude
   class Eli
@@ -7,26 +8,24 @@ module Dude
       ['local', *word, file]
     end
 
-    def self.local(argv)
-      require 'eli'
+    def self.local(argv, linter = Linter)
       out = StringIO.new
-      code = swap(out, $stderr) { ::Eli::CLI.new(argv).run }
+      code = swap(out, $stderr) { linter.run(argv) }
       $stdout.print Homes.tilde(out.string)
       code
     end
 
-    def self.check(argv)
-      code, out, err = run(argv)
+    def self.check(argv, linter = Linter)
+      code, out, err = run(argv, linter)
       return [] if code.zero?
 
       hits = Homes.tilde(out).lines(chomp: true)
       code == 1 && hits.any? ? hits : [reason(err, code)]
     end
 
-    def self.run(argv)
-      require 'eli'
+    def self.run(argv, linter)
       out, err = StringIO.new, StringIO.new
-      [swap(out, err) { ::Eli::CLI.new(argv).run }, out.string, err.string]
+      [swap(out, err) { linter.run(argv) }, out.string, err.string]
     rescue StandardError => e
       [2, '', e.message]
     end

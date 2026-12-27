@@ -1,54 +1,78 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/requests'
-require 'tmpdir'
 
 describe Dude::StatusLine::Requests do
   include RR::DSL
 
-  let(:path) { File.join(Dir.mktmpdir('requests'), 'session.jsonl') }
+  let(:path) { '/log/session.jsonl' }
   let(:session) { { 'transcript_path' => path } }
+  let(:counter) { Object.new }
+  let(:drawn) { { 'files' => {}, 'counts' => { 'opus' => 2 } } }
+  let(:later) { { 'files' => {}, 'counts' => { 'opus' => 3 } } }
+  let(:requests) { described_class.new(session) }
 
-  def request(id)
-    "#{JSON.generate(message: { model: 'claude-opus-5', id: id })}\n"
+  context 'on the first tick' do
+    let(:want) { { 'opus' => 2 } }
+
+    before do
+      stub(Dude::Transcript::RequestCounter).new.with_no_args { counter }
+      mock(counter).advance(path, {}) { drawn }
+    end
+
+    it('counts the whole log') { expect(requests.tick).to eq(want) }
   end
 
-  it 'counts the whole log on the first tick' do
-    File.write(path, request('msg-1') + request('msg-2'))
+  context 'on the next tick' do
+    let(:want) { { 'opus' => 3 } }
 
-    expect(described_class.new(session).tick).to eq('opus' => 2)
+    before do
+      stub(Dude::Transcript::RequestCounter).new.with_no_args { counter }
+      mock(counter).advance(path, {}) { drawn }
+      mock(counter).advance(path, drawn) { later }
+      requests.tick
+    end
+
+    it('counts only the new requests') { expect(requests.tick).to eq(want) }
   end
 
-  it 'counts only the new requests on the next tick' do
-    File.write(path, request('msg-1'))
-    requests = described_class.new(session)
-    requests.tick
-    File.write(path, request('msg-2'), mode: 'a')
+  context 'with the state of a tick' do
+    let(:want) { { 'opus' => 2 } }
+    let(:kept) { described_class.new(session, requests.state) }
 
-    expect(requests.tick).to eq('opus' => 2)
+    before do
+      stub(Dude::Transcript::RequestCounter).new.with_no_args { counter }
+      mock(counter).advance(path, {}) { drawn }
+      requests.tick
+    end
+
+    it('keeps the state for the next draw') { expect(kept.counts).to eq(want) }
   end
 
-  it 'keeps the state of the last tick for the next draw' do
-    File.write(path, request('msg-1'))
-    first = described_class.new(session)
-    first.tick
-    later = described_class.new(session, first.state)
+  context 'with a saved state' do
+    let(:want) { { 'haiku' => 3 } }
+    let(:kept) { described_class.new(session, saved) }
+    let(:saved) { { 'counts' => want } }
 
-    expect(later.counts).to eq('opus' => 1)
+    before { dont_allow(Dude::Transcript::RequestCounter).new }
+
+    it('shows saved counts, reads no log') { expect(kept.counts).to eq(want) }
   end
 
-  it 'shows the saved counts without reading the log' do
-    dont_allow(Dude::Transcript::RequestCounter).new
+  context 'without a saved state' do
+    let(:none) { described_class.new(session, nil) }
 
-    state = { 'counts' => { 'haiku' => 3 } }
-
-    expect(described_class.new(session, state).counts).to eq('haiku' => 3)
+    it('shows no counts without state') { expect(none.counts).to eq({}) }
   end
 
-  it 'shows no counts without a saved state' do
-    expect(described_class.new(session, 'broken').counts).to eq({})
-  end
+  context 'without a transcript path' do
+    let(:bare) { described_class.new({}) }
+    let(:nothing) { { 'files' => {}, 'counts' => {} } }
 
-  it 'counts nothing without a transcript path' do
-    expect(described_class.new({}).tick).to eq({})
+    before do
+      stub(Dude::Transcript::RequestCounter).new.with_no_args { counter }
+      mock(counter).advance(nil, {}) { nothing }
+    end
+
+    it('counts nothing without a path') { expect(bare.tick).to eq({}) }
   end
 end

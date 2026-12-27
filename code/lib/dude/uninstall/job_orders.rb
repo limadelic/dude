@@ -23,7 +23,7 @@ module Dude
       def states = Dir.glob(File.join(@home, 'jobs', '*', 'state.json'))
 
       def session(state)
-        JSON.load_file(state)['sessionId']
+        JSON.parse(File.read(state))['sessionId']
       rescue JSON::ParserError, TypeError, SystemCallError
         nil
       end

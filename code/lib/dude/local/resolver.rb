@@ -4,15 +4,13 @@ require_relative 'location'
 require_relative 'index'
 require_relative '../dom/don'
 require_relative 'folder'
-require_relative '../homes'
+require_relative '../dudes/locator'
 
 module Dude
   module Local
     class Resolver
       FORK = / ⑂ (.+)\z/
       ROOT = 'CLAUDE.local.md'
-
-      def self.dude(name) = name.sub(FORK, '').split('.').last.to_s
 
       def self.fork_path(folder, fork)
         File.join(folder, "CLAUDE.local.#{fork}.md")
@@ -24,15 +22,16 @@ module Dude
 
       def self.parent_path(name) = path_of(name, known: true)
 
-      def initialize(input, claude)
+      def initialize(input, claude, files: File)
         @input = input
         @claude = claude
+        @files = files
       end
 
       def path
         return unless root
 
-        found = locate || (File.join(root, ROOT) unless fork)
+        found = locate || root_local
         location.real(found) if found
       end
 
@@ -49,7 +48,7 @@ module Dude
       def base = name.sub(FORK, '')
 
       def home
-        File.realpath(@input['cwd'].to_s)
+        @files.realpath(@input['cwd'].to_s)
       rescue SystemCallError
         nil
       end
@@ -69,13 +68,13 @@ module Dude
         return if listed? || !home
         return owner unless base.include?('.')
 
-        idol_home if File.directory?(idol_home)
+        search.idol
       end
 
       def dude_dir
         return if fork || base.empty?
 
-        dir = folder || (dude_homes.find { |path| dude?(path) } unless listed?)
+        dir = folder || found_home
         location.real(dir) if dir
       end
 
@@ -88,33 +87,31 @@ module Dude
       def owner
         return home if base == File.basename(home)
 
-        dir = owner_dir || (home if indexed_key)
-        File.realpath(dir) if dir
+        dir = search.owner || indexed_home
+        @files.realpath(dir) if dir
       end
 
       private
 
-      def folder = Folder.new(name, known: @input['known']).path
+      def made_folder = Folder.new(name, known: @input['known'])
 
-      def listed? = Folder.new(name, known: @input['known']).listed?
+      def folder = made_folder.path
 
-      def owner_dir
-        [
-          File.join(File.dirname(home), base),
-          Homes.existing(home, base)
-        ].find { |path| File.exist?(File.join(path, ROOT)) }
+      def listed? = made_folder.listed?
+
+      def root_local
+        File.join(root, ROOT) unless fork
       end
 
-      def idol_home
-        Homes.existing(home, self.class.dude(name))
+      def found_home
+        search.found unless listed?
       end
 
-      def dude_homes
-        [
-          Homes.existing(home, base), idol_home,
-          Homes.existing(Dir.home, self.class.dude(name))
-        ]
+      def indexed_home
+        home if indexed_key
       end
+
+      def search = Dudes::Locator.new(home, base, files: @files)
 
       def locate
         owner_index || indexed([name], root) || fork_local ||
@@ -133,13 +130,9 @@ module Dude
         File.join(dude_dir, ROOT) if dude_dir
       end
 
-      def dude?(dir)
-        File.directory?(dir) || File.exist?(File.join(dir, ROOT))
-      end
-
       def table(root)
         file = File.join(root, ROOT)
-        Index.new(File.exist?(file) ? Text.read(file) : '')
+        Index.new(@files.exist?(file) ? Text.read(file) : '')
       end
 
       def location

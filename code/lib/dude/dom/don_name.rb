@@ -16,10 +16,10 @@ module Dude
       private
 
       def dude_don
-        @registry.doms.dig(@name, 'don') || same_name_dude
+        @registry.doms.dig(@name, 'don') || namesake
       end
 
-      def same_name_dude
+      def namesake
         @name if @registry.roster.key?(@name)
       end
 

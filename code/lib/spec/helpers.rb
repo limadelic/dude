@@ -12,11 +12,11 @@ module Spec
       end.to output(message).to_stderr
     end
 
-    def expect_refusal(message, &action)
+    def must_refuse(message, &action)
       expect { action.call }.to raise_error(Dude::Refusal, message.chomp)
     end
 
-    def capture_output
+    def screen_of
       old = [$stdout, $stderr];
       $stdout = $stderr = StringIO.new; yield; $stdout.string
     ensure

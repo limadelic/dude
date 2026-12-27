@@ -1,6 +1,6 @@
-require_relative '../name_taken'
+require_relative '../birth/name_taken'
 require_relative '../parentage'
-require_relative '../transcript_file'
+require_relative '../birth/transcript_file'
 
 module Dude
   module Dudes
@@ -24,9 +24,9 @@ module Dude
 
         def fork? = Parentage.new(@registry.roster).fork?(@dude.name)
 
-        def session? = @dude.id && TranscriptFile.new(@dude.id).exist?
+        def session? = @dude.id && Birth::TranscriptFile.new(@dude.id).exist?
 
-        def taken? = NameTaken.new(@name, @registry, @live).call
+        def taken? = Birth::NameTaken.new(@name, @registry, @live).call
       end
     end
   end

@@ -1,5 +1,5 @@
 require 'json'
-require 'fileutils'
+require_relative '../json_file'
 
 module Dude
   module StatusLine
@@ -8,11 +8,13 @@ module Dude
 
       def self.home = File.join(Dir.home, '.claude', 'dude', 'bars')
 
-      def self.save(session, json, window, log = {}, dir = home, models: {})
+      def self.save(session, json, window, log = {}, dir = home,
+        models: {}, files: JsonFile)
         id = session['session_id'] if session.is_a?(Hash)
         return unless id.is_a?(String) && ID.match?(id)
 
-        store(File.join(dir, "#{id}.json"), snapshot(json, window, log, models))
+        files.new(File.join(dir, "#{id}.json"))
+          .write(snapshot(json, window, log, models))
       rescue SystemCallError
         nil
       end
@@ -24,18 +26,10 @@ module Dude
         }
       end
 
-      def self.store(path, data)
-        FileUtils.mkdir_p(File.dirname(path))
-        temp = "#{path}.tmp.#{$$}"
-        File.write(temp, JSON.generate(data))
-        File.rename(temp, path)
-      end
-
-      def self.read(id, dir = home)
+      def self.read(id, dir = home, files: JsonFile)
         return unless id.is_a?(String) && ID.match?(id)
 
-        path = File.join(dir, "#{id}.json")
-        JSON.load_file(path) if File.exist?(path)
+        files.new(File.join(dir, "#{id}.json")).read
       rescue JSON::ParserError, SystemCallError
         nil
       end

@@ -1,38 +1,55 @@
 RSpec.describe Spec::OpenCheck do
-  let(:false_dir) { Dir.mktmpdir }
-  let(:scenario_bin) { Dir.mktmpdir }
-  let(:dirs) { [false_dir, scenario_bin] }
+  let(:dirs) { ['/false', '/scenario'] }
+  let(:only) { ['/false'] }
+  let(:both) { 'not /false/open or /scenario/open' }
+  let(:false_only) { 'not /false/open' }
 
-  it 'accepts an opener from the false bin' do
-    path = File.join(false_dir, 'open')
-    expect { Spec::OpenCheck.check(dirs, 'open', path) }.not_to raise_error
+  def pass(path, allowed = dirs)
+    Spec::OpenCheck.check(allowed, File.basename(path), path)
   end
 
-  it 'accepts an opener from the scenario bin' do
-    path = File.join(scenario_bin, 'xdg-open')
-    expect { Spec::OpenCheck.check(dirs, 'xdg-open', path) }.not_to raise_error
+  def refuse(path, want = both, allowed = dirs)
+    msg = "path guard: zsh runs open from #{path || 'nothing'}, #{want}"
+    expect { Spec::OpenCheck.check(allowed, 'open', path) }.to raise_error(msg)
   end
 
-  it 'refuses the real open' do
-    real = %w[/usr/bin open].join('/')
-    expect { Spec::OpenCheck.check(dirs, 'open', real) }
-      .to raise_error(/zsh runs open from/)
-  end
+  it('accepts the false bin') { expect(pass('/false/open')).to eq nil }
 
-  it 'refuses an opener from any other folder' do
-    path = File.join(Dir.mktmpdir, 'open')
-    expect { Spec::OpenCheck.check(dirs, 'open', path) }
-      .to raise_error(/zsh runs open from/)
-  end
+  it('accepts scenario bin') { expect(pass('/scenario/xdg-open')).to eq nil }
 
-  it 'refuses the scenario bin when only the false bin is allowed' do
-    path = File.join(scenario_bin, 'open')
-    expect { Spec::OpenCheck.check([false_dir], 'open', path) }
-      .to raise_error(/zsh runs open from/)
-  end
+  it('refuses the real open') { refuse(%w[/usr/bin open].join('/')) }
 
-  it 'refuses when the shell finds no opener' do
-    expect { Spec::OpenCheck.check(dirs, 'open', nil) }
-      .to raise_error(/zsh runs open from nothing/)
+  it('refuses a folder outside') { refuse('/other/open') }
+
+  it('refuses the scenario bin') { refuse('/scenario/open', false_only, only) }
+
+  it('refuses no opener') { refuse(nil) }
+
+  describe '.run' do
+    include RR::DSL
+
+    let(:env) { { 'PATH' => '/false' } }
+    let(:flags) { ['-l'] }
+    let(:probe) { 'command -v open xdg-open' }
+    let(:found) { "/false/open\n/scenario/xdg-open\n" }
+    let(:pairs) do
+      [['open', '/false/open'], ['xdg-open', '/scenario/xdg-open']]
+    end
+
+    def go = Spec::OpenCheck.run(dirs, env, flags)
+
+    before { mock(Spec::Path::Host).shell(env, 'zsh', *flags, probe) { found } }
+
+    it('pairs each default name with its path') { expect(go).to eq pairs }
+
+    context 'when zsh finds a path outside' do
+      let(:found) { "/other/open\n" }
+      let(:msg) do
+        'path guard: zsh runs open from /other/open, ' \
+          'not /false/open or /scenario/open'
+      end
+
+      it('refuses it') { expect { go }.to raise_error(msg) }
+    end
   end
 end

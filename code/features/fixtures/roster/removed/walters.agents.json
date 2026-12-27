@@ -1,0 +1,12 @@
+[
+  {
+    "id": "7f1a2b71",
+    "name": "walter",
+    "state": "idle",
+    "status": "idle",
+    "pid": 5071,
+    "sessionId": "7f1a2b71-3000-4000-8000-000000003011",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/loon"
+  }
+]

@@ -4,91 +4,95 @@ require_relative '../../../lib/dude/dom/creation'
 describe Dude::Dom::Creation do
   include RR::DSL
 
-  let(:sut) { described_class.new(name, emoji, registry) }
+  let(:sut) { described_class.new(name, emoji, registry, folder, roster) }
   let(:name) { 'zulu' }
   let(:emoji) { '🦓' }
   let(:registry) { Object.new }
   let(:retired) { Object.new }
-  let(:writer) { Object.new }
   let(:doms) { {} }
-  let(:home) { '/fixture/home' }
-  let(:dir) { '/fixture/home/dom' }
-  let(:folder) { '/fixture/zulu' }
-  let(:label) { '~/dom/zulu  🦓' }
-  let(:row) { { 'label' => label, 'path' => folder } }
+  let(:folder) { Object.new }
+  let(:roster) { Object.new }
+  let(:said) { output("made: 🦓 zulu\n").to_stdout }
 
   before do
-    stub(Dir).home { home }
-    stub(Dir).pwd { folder }
     stub(registry).retired { retired }
     stub(retired).doms { doms }
-    stub(FileUtils).mkdir_p(dir)
-    stub(File).symlink
-    stub(Dude::Dudes::Roster).new { writer }
-    stub(writer).add
+  end
+
+  shared_examples 'a made dom' do |bare, full|
+    let(:links) { [['/fixture/here', bare], [bare, full]] }
+    let(:row) { { 'label' => "~/dom/#{full}", 'path' => '/fixture/here' } }
+
+    before { stub(folder).path { '/fixture/here' } }
+
+    describe 'the links' do
+      before do
+        mock(folder).link(links)
+        stub(roster).add('doms', bare, row)
+      end
+
+      it('are the name and the name with its emoji') { sut.call }
+    end
+
+    describe 'the row' do
+      before do
+        stub(folder).link(links)
+        mock(roster).add('doms', bare, row)
+      end
+
+      it('has the label and the path') { sut.call }
+    end
   end
 
   describe '#call' do
-    it 'makes the dom folder when there is none' do
-      mock(FileUtils).mkdir_p(dir)
-      sut.call
-    end
-
-    it 'links the name to the folder' do
-      mock(File).symlink(folder, "#{dir}/zulu")
-      sut.call
-    end
-
-    it 'links the name with its emoji to the name' do
-      mock(File).symlink('zulu', "#{dir}/zulu  🦓")
-      sut.call
-    end
-
-    it 'adds the dom with its label and path to the doms' do
-      mock(writer).add('doms', 'zulu', row)
-      sut.call
-    end
-
-    it 'prints the made dom with its emoji' do
-      expect { sut.call }.to output("made: 🦓 zulu\n").to_stdout
-    end
+    it_behaves_like 'a made dom', 'zulu', 'zulu  🦓'
 
     context 'when the emoji has two code points' do
       let(:name) { 'wren' }
       let(:emoji) { "🏝\uFE0F" }
-      let(:label) { "~/dom/wren  🏝\uFE0F" }
 
-      it 'keeps the emoji in the link' do
-        mock(File).symlink('wren', "#{dir}/wren  🏝\uFE0F")
-        sut.call
+      it_behaves_like 'a made dom', 'wren', "wren  🏝\uFE0F"
+    end
+
+    context 'when the dom is made' do
+      let(:links) { [['/fixture/here', 'zulu'], ['zulu', 'zulu  🦓']] }
+      let(:row) { { 'label' => '~/dom/zulu  🦓', 'path' => '/fixture/here' } }
+
+      before do
+        stub(folder).path { '/fixture/here' }
+        stub(folder).link(links)
+        stub(roster).add('doms', 'zulu', row)
       end
 
-      it 'keeps the emoji in the label' do
-        mock(writer).add('doms', 'wren', row)
-        sut.call
+      it('prints the made dom') { expect { sut.call }.to said }
+    end
+
+    context 'when the roster is the default one' do
+      let(:sut) { described_class.new(name, emoji, registry, folder) }
+      let(:links) { [['/fixture/here', 'zulu'], ['zulu', 'zulu  🦓']] }
+      let(:row) { { 'label' => '~/dom/zulu  🦓', 'path' => '/fixture/here' } }
+
+      before do
+        stub(Dude::Dudes::Roster).new.with_no_args { roster }
+        stub(folder).path { '/fixture/here' }
+        stub(folder).link(links)
+        mock(roster).add('doms', 'zulu', row)
       end
+
+      it('adds the dom to the default roster') { sut.call }
     end
 
     context 'when the roster has the dom' do
       let(:doms) { { 'zulu' => { 'label' => '~/dom/zulu' } } }
+      let(:ended) { raise_error(SystemExit) { expect(_1.status).to eq(1) } }
+      let(:said) { output("failed: zulu is there already\n").to_stdout }
 
-      it 'prints that the dom is there and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("failed: zulu is there already\n").to_stdout
+      before do
+        dont_allow(folder).link
+        dont_allow(roster).add
       end
 
-      it 'makes no link' do
-        dont_allow(File).symlink
-        expect { sut.call }.to raise_error(SystemExit)
-      end
-
-      it 'writes no row' do
-        dont_allow(writer).add
-        expect { sut.call }.to raise_error(SystemExit)
-      end
+      it('says that it is there') { expect { sut.call }.to ended.and(said) }
     end
   end
 end

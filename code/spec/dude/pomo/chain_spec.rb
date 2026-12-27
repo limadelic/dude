@@ -1,22 +1,32 @@
 require_relative '../../spec_helper'
 require 'dude/pomo/chain'
-require 'dude/pomo/phase'
 require 'dude/pomo/step'
 
 describe Dude::Pomo::Chain do
   include RR::DSL
 
-  let(:work) { Dude::Pomo::Phase.first }
-  let(:brk) { Dude::Pomo::Phase.new('break', 5, 1) }
+  let(:work) { Object.new }
+  let(:brk) { Object.new }
   let(:state) { Object.new }
   let(:alert) { Object.new }
-  let(:sleeper) { ->(_secs) {} }
+  let(:sleeper) { Object.new }
+  let(:clock) { Object.new }
   let(:step) { Object.new }
   let(:next_step) { Object.new }
   let(:chain) do
     described_class.new(
-      alert: alert, state: state, clock: -> { 1000 }, sleeper: sleeper
+      alert: alert, state: state, clock: clock, sleeper: sleeper
     )
+  end
+
+  before do
+    stub(work).label { 'work' }
+    stub(work).seconds { 1500 }
+    stub(work).round { 1 }
+    stub(brk).label { 'break' }
+    stub(brk).seconds { 300 }
+    stub(brk).round { 1 }
+    stub(clock).call { 1000 }
   end
 
   describe '#run' do

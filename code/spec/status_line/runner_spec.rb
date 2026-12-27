@@ -1,733 +1,301 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/runner'
-require_relative '../helpers/fresh_usage_cache'
 
 describe Dude::StatusLine::Runner do
   include RR::DSL
-  include_context 'fresh usage cache'
-  include_context 'made-up home'
 
-  describe 'account type' do
-    let(:sut) { described_class.new(input.to_json) }
-    let(:input) do
-      {
-        'context_window' => { 'used_percentage' => 30 },
-        'model' => { 'id' => 'claude-opus-4-8' }
-      }
-    end
+  let(:line) { "🧠 🎭\n" }
+  let(:bars) { Object.new }
+  let(:bar) { Object.new }
+  let(:sections) { Object.new }
+  let(:builder) { Object.new }
+  let(:context) { Object.new }
+  let(:requests) { Object.new }
+  let(:account) { Object.new }
+  let(:saved) { nil }
+  let(:input) { { 'context_window' => { 'used_percentage' => 10 } } }
+  let(:sut) do
+    described_class.new(input.to_json, bars: bars, bar: bar, sections: sections)
+  end
+  let(:printed) { screen_of { sut.run } }
 
-    context 'on Max before the first API answer' do
-      before do
-        write_organization_type('claude_max')
-        dont_allow(Dude::StatusLine::AnthropicToken).fetch
-        dont_allow(Dude::StatusLine::AnthropicSpendClient).new
-        dont_allow(Dude::StatusLine::EnterpriseSpendProvider).new
-      end
-
-      it 'shows empty sun and moon bars' do
-        output = strip(capture_output { sut.run })
-
-        expect(output).to include('🌞 ░░░░░░░░░')
-        expect(output).to include('🌛 ░░░░░░░░░')
-      end
-    end
-
-    context 'on Max after the first API answer' do
-      let(:input) do
-        {
-          'context_window' => { 'used_percentage' => 30 },
-          'model' => { 'id' => 'claude-opus-4-8' },
-          'rate_limits' => {
-            'five_hour' => {
-              'used_percentage' => 41,
-              'resets_at' => (Time.now.to_i + 3600)
-            },
-            'seven_day' => {
-              'used_percentage' => 4,
-              'resets_at' => (Time.now.to_i + 86400 * 3)
-            }
-          }
-        }
-      end
-
-      before do
-        write_organization_type('claude_max')
-        dont_allow(Dude::StatusLine::AnthropicToken).fetch
-      end
-
-      it 'shows the rate limit bars' do
-        output = strip(capture_output { sut.run })
-
-        expect(output).to include('🌞')
-        expect(output).to include('🌛')
-      end
-    end
-
-    context 'on an organization type that is not a subscription' do
-      let(:spend) { Object.new }
-      let(:provider) { Object.new }
-
-      before do
-        write_organization_type('claude_other')
-        stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
-        stub(Dude::StatusLine::EnterpriseSpendProvider).new(anything) { provider }
-        stub(provider).get { spend }
-        stub(spend).daily_bar { '🌞 enterprise_daily' }
-        stub(spend).monthly_bar { '🌛 enterprise_monthly' }
-      end
-
-      it 'shows the enterprise spend bars' do
-        output = strip(capture_output { sut.run })
-
-        expect(output).to include('🌞 enterprise_daily')
-        expect(output).to include('🌛 enterprise_monthly')
-      end
-    end
-
-    context 'when the claude file is missing' do
-      before do
-        stub(Dude::StatusLine::AnthropicToken).fetch { '' }
-      end
-
-      it 'shows no sun or moon bars' do
-        output = strip(capture_output { sut.run })
-
-        expect(output).not_to include('🌞')
-        expect(output).not_to include('🌛')
-      end
-    end
-
-    context 'when the claude file is broken' do
-      before do
-        write_claude_json('{ "oauthAccount": ')
-        stub(Dude::StatusLine::AnthropicToken).fetch { '' }
-      end
-
-      it 'shows no sun or moon bars' do
-        output = strip(capture_output { sut.run })
-
-        expect(output).not_to include('🌞')
-        expect(output).not_to include('🌛')
-      end
-    end
+  before do
+    stub(bars).read { saved }
+    stub(bars).save { nil }
+    stub(bar).enabled { %w[context usage models] }
+    stub(sections).new(input, 10, 30, {}) { builder }
+    stub(builder).build { %w[🧠 🎭] }
+    stub(Dude::StatusLine::Tokens::Base).new { context }
+    stub(context).tick { 30 }
+    stub(context).peek { 10 }
+    stub(context).state { {} }
+    stub(Dude::StatusLine::Requests).new { requests }
+    stub(requests).counts { {} }
+    stub(requests).tick { {} }
+    stub(requests).state { {} }
+    stub(Dude::StatusLine::Account).new(input) { account }
+    stub(account).subscription? { true }
   end
 
-  describe 'context bar rendering' do
-    log_dir = Dir.mktmpdir('log')
-    let(:sut) { described_class.new(input.to_json) }
-    let(:env_window) { nil }
+  it('joins the pieces with a space') { expect(printed).to eq(line) }
 
+  it('ticks the context') { expect(printed).to end_with(line) }
+
+  context 'when the bar is drawn without a tick' do
+    before { mock(sections).new(input, 10, 10, {}) { builder } }
+
+    it('peeks the context') { expect(sut.draw(%w[context])).to eq('🧠 🎭') }
+  end
+
+  context 'when no piece is on' do
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
-      stub(ENV).[] do |key|
-        key == 'CLAUDE_CODE_AUTO_COMPACT_WINDOW' ? env_window : ENV[key]
-      end
+      stub(bar).enabled { [] }
+      stub(builder).build([]) { [] }
     end
 
-    context 'with token counts' do
-      let(:env_window) { '200000' }
-
-      let(:input) do
-        {
-          'session_id' => 'sid',
-          'context_window' => {
-            'total_input_tokens' => 124000,
-            'total_output_tokens' => 0,
-            'context_window_size' => 1000000,
-            'used_percentage' => 12
-          }
-        }
-      end
-
-      let(:sut) { described_class.new(input.to_json) }
-
-      let(:log) { File.join(log_dir, 'session.jsonl') }
-
-      before do
-        input['transcript_path'] = log
-        line = { message: { usage: { input_tokens: 50_100 } } }
-        File.write(log, "#{JSON.generate(line)}\n")
-      end
-
-      it 'renders 3 base blocks and 4 total blocks from tokens (74%)' do
-        output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█▓░]+)/, 1]
-
-        expect(bar_match.count('█')).to eq(3)
-        expect(bar_match.count('▓')).to eq(4)
-      end
-    end
-
-    context 'with fallback used_percentage' do
-      let(:input) do
-        {
-          'context_window' => {
-            'used_percentage' => 9
-          }
-        }
-      end
-
-      it 'renders 1 base block and no total block (9%, min-fill)' do
-        output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█▓░]+)/, 1]
-
-        expect(bar_match.count('█')).to eq(1)
-        expect(bar_match.count('▓')).to eq(0)
-      end
-    end
-
-    context 'with no context_window' do
-      let(:input) { {} }
-
-      it 'renders 0 filled blocks (0%)' do
-        output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([▓░]+)/, 1]
-
-        expect(bar_match.count('▓')).to eq(0)
-      end
-    end
-
-    context 'with zero context_window_size' do
-      let(:input) do
-        {
-          'context_window' => {
-            'total_input_tokens' => 0,
-            'total_output_tokens' => 0,
-            'context_window_size' => 0,
-            'used_percentage' => 9
-          }
-        }
-      end
-
-      it 'renders 1 base block, no total from fallback (9%, min-fill)' do
-        output = capture_output { sut.run }
-        bar_match = strip(output)[/🧠 ([█▓░]+)/, 1]
-
-        expect(bar_match.count('█')).to eq(1)
-        expect(bar_match.count('▓')).to eq(0)
-      end
-    end
+    it('draws an empty line') { expect(printed).to eq("\n") }
   end
 
-  describe 'rate limit rendering' do
-    let(:sut) { described_class.new(input.to_json) }
-
-    context 'with rate_limits key (Pro/Max)' do
-      let(:input) do
-        {
-          'context_window' => { 'used_percentage' => 10 },
-          'model' => { 'id' => 'claude-opus-4-8' },
-          'rate_limits' => {
-            'five_hour' => {
-              'used_percentage' => 41,
-              'resets_at' => (Time.now.to_i + 3600)
-            },
-            'seven_day' => {
-              'used_percentage' => 4,
-              'resets_at' => (Time.now.to_i + 86400 * 3)
-            }
-          }
-        }
-      end
-
-      it 'renders both sun and moon emojis' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌞')
-        expect(output).to include('🌛')
-      end
-    end
-
-    context 'without rate_limits key (Enterprise)' do
-      let(:input) do
-        {
-          'context_window' => { 'used_percentage' => 10 },
-          'model' => { 'id' => 'claude-opus-4-8' }
-        }
-      end
-
-      before do
-        stub(Dude::StatusLine::AnthropicToken).fetch { '' }
-      end
-
-      it 'renders neither sun nor moon emojis' do
-        output = capture_output { sut.run }
-
-        expect(output).not_to include('🌞')
-        expect(output).not_to include('🌛')
-      end
-
-      it 'still renders context bar' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('█')
-        expect(output).to include('🧠')
-        expect(output).to include('🎭')
-      end
-    end
-
-    context 'with only five_hour rate limit' do
-      let(:input) do
-        {
-          'context_window' => { 'used_percentage' => 10 },
-          'model' => { 'id' => 'claude-opus-4-8' },
-          'rate_limits' => {
-            'five_hour' => {
-              'used_percentage' => 41,
-              'resets_at' => (Time.now.to_i + 3600)
-            }
-          }
-        }
-      end
-
-      it 'renders empty moon bar' do
-        output = strip(capture_output { sut.run })
-
-        expect(output).to include('🌛 ░░░░░░░░░')
-      end
-    end
-
-    context 'with only seven_day rate limit' do
-      let(:input) do
-        {
-          'context_window' => { 'used_percentage' => 10 },
-          'model' => { 'id' => 'claude-opus-4-8' },
-          'rate_limits' => {
-            'seven_day' => {
-              'used_percentage' => 4,
-              'resets_at' => (Time.now.to_i + 86400 * 3)
-            }
-          }
-        }
-      end
-
-      it 'renders empty sun bar before moon' do
-        output = strip(capture_output { sut.run })
-
-        expect(output.index('🌞 ░░░░░░░░░')).to be < output.index('🌛')
-      end
-    end
-  end
-
-  describe 'band rendering' do
-    let(:sut) { described_class.new(input.to_json) }
-    let(:cache) { instance_double(Dude::Transcript::UsageCache) }
-    let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
-    let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
-    let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
-    let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
-    let(:band) { instance_double(Dude::Transcript::Band) }
-    let(:input) do
-      {
-        'context_window' => { 'used_percentage' => 10 },
-        'model' => { 'id' => 'claude-opus-4-8' },
-        'rate_limits' => {
-          'five_hour' => {
-            'used_percentage' => 41,
-            'resets_at' => (Time.now.to_i + 3600)
-          }
-        }
-      }
-    end
-
-    before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
-      stub(Dude::Transcript::UsageCacheStore).new { cache_store }
-      stub(cache_store).load { cache }
-      stub(Dude::Transcript::DudeRegistry).new { registry }
-      stub(registry).load
-      stub(registry).roster { {} }
-      stub(Dude::Transcript::CurrentDude).new { current_dude }
-      stub(Dude::Transcript::DudeUsage).new { dude_usage }
-      stub(Dude::Transcript::Band).new { band }
-    end
-
-    context 'when cache loads successfully and band is computed' do
-      before do
-        stub(current_dude).call { 'uuid-code' }
-        stub(dude_usage).ratio { 2.5 }
-        stub(dude_usage).active_count { 2 }
-        stub(band).color { :yellow }
-        stub(Dude::StatusLine::RateLimit).new do
-          double(to_s: '🌞 bar')
-        end
-      end
-
-      it 'passes band to rate_limit' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌞 bar')
-      end
-    end
-
-    context 'when dude is nil' do
-      before do
-        stub(current_dude).call { nil }
-        stub(Dude::StatusLine::RateLimit).new do
-          double(to_s: '🌞 bar')
-        end
-      end
-
-      it 'passes no band to rate_limit' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌞')
-      end
-    end
-
-    context 'when cache is empty' do
-      before do
-        stub(current_dude).call { 'uuid-code' }
-        stub(dude_usage).active_count { 0 }
-        stub(Dude::StatusLine::RateLimit).new do
-          double(to_s: '🌞 bar')
-        end
-      end
-
-      it 'passes no band to rate_limit' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌞')
-      end
-    end
-
-    context 'when active_count is 1 (solo)' do
-      before do
-        stub(current_dude).call { 'uuid-code' }
-        stub(dude_usage).active_count { 1 }
-        stub(Dude::StatusLine::RateLimit).new do
-          double(to_s: '🌞 bar')
-        end
-      end
-
-      it 'passes no band to rate_limit' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌞')
-      end
-    end
-
-    context 'when band color is nil (green)' do
-      before do
-        stub(current_dude).call { 'uuid-code' }
-        stub(dude_usage).ratio { 1.5 }
-        stub(dude_usage).active_count { 2 }
-        stub(band).color { nil }
-        stub(Dude::StatusLine::RateLimit).new do
-          double(to_s: '🌞 bar')
-        end
-      end
-
-      it 'passes no band to rate_limit' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌞')
-      end
-    end
-
-    context 'when input lacks rate_limits' do
-      let(:input) do
-        {
-          'context_window' => { 'used_percentage' => 10 },
-          'model' => { 'id' => 'claude-opus-4-8' }
-        }
-      end
-
-      it 'does not compute band' do
-        output = capture_output { sut.run }
-
-        expect(output).not_to include('🌞')
-      end
-    end
-  end
-
-  describe 'no band rendering' do
+  context 'when the json is empty' do
     let(:sut) do
-      described_class.new(input.to_json)
+      described_class.new('{}', bars: bars, bar: bar, sections: sections)
     end
+
+    before do
+      stub(sections).new({}, 0, 30, {}) { builder }
+      stub(Dude::StatusLine::Account).new({}) { account }
+    end
+
+    it('draws an empty session') { expect(printed).to end_with(line) }
+  end
+
+  context 'when the json does not parse' do
+    let(:sut) do
+      described_class.new('not json', bars: bars, bar: bar, sections: sections)
+    end
+
+    before do
+      stub(sections).new({}, 0, 30, {}) { builder }
+      stub(Dude::StatusLine::Account).new({}) { account }
+    end
+
+    it('draws the bar with no session') do
+      expect { sut.run }.to output(line).to_stdout
+    end
+
+    let(:warning) do
+      "Error parsing JSON: unexpected token 'not' at line 1 column 1\n"
+    end
+
+    it('warns the error') { expect { sut.run }.to output(warning).to_stderr }
+  end
+
+  context 'with a window in the env' do
     let(:input) do
       {
-        'context_window' => { 'used_percentage' => 41 },
-        'model' => { 'id' => 'claude-opus-4-8' },
-        'rate_limits' => {
-          'five_hour' => {
-            'used_percentage' => 41,
-            'resets_at' => (Time.now.to_i + 3600)
-          },
-          'seven_day' => {
-            'used_percentage' => 4,
-            'resets_at' => (Time.now.to_i + 86400 * 3)
-          }
+        'context_window' => {
+          'used_percentage' => 20, 'total_input_tokens' => 100_000
         }
       }
     end
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
-      stub(Dude::Pomo::Pomo).new { instance_double(Dude::Pomo::Pomo, to_s: nil) }
-      stub(Dude::Transcript::UsageCacheStore).new { cache_store }
-      stub(cache_store).load { cache }
-      stub(Dude::Transcript::DudeRegistry).new { registry }
-      stub(registry).load
-      stub(registry).roster { {} }
-      stub(Dude::Transcript::CurrentDude).new { current_dude }
-      stub(Dude::Transcript::DudeUsage).new { dude_usage }
-      stub(current_dude).call { nil }
+      key = Dude::StatusLine::Tokens::Percentage::WINDOW
+      stub(ENV).[](key) { '250000' }
+      stub(sections).new(input, 59, 30, {}) { builder }
     end
 
-    let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
-    let(:cache) { instance_double(Dude::Transcript::UsageCache) }
-    let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
-    let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
-    let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
+    it('sizes the context by the window') { expect(printed).to end_with(line) }
+  end
 
-    it 'renders rate limits without background band on sun emoji' do
-      output = capture_output { sut.run }
-      colors = Dude::StatusLine::Format::COLORS
-      expected_output = (
-        "#{colors[:yellow]}🧠 ████░░░░░#{colors[:reset]} " \
-        "#{colors[:green]}🌞 ████░░░░░#{colors[:reset]} " \
-        "#{colors[:green]}🌛 █░░░░░░░░#{colors[:reset]} 🎭\n"
+  context 'with a 9% used percentage' do
+    let(:input) { { 'context_window' => { 'used_percentage' => 9 } } }
+
+    before { mock(sections).new(input, 9, 30, {}) { builder } }
+
+    it('draws the 9% context') { expect(printed).to end_with(line) }
+  end
+
+  context 'when a piece fails' do
+    before { stub(builder).build { raise 'boom' } }
+
+    let(:error) { "🧠 [ERROR: RuntimeError]\n" }
+    let(:warning) { "Error: boom\n" }
+
+    it('rescues any standard error') { expect { sut.run }.not_to raise_error }
+
+    it('shows the error on the bar line') do
+      expect { sut.run }.to output(error).to_stdout
+    end
+
+    it('warns the error') { expect { sut.run }.to output(warning).to_stderr }
+  end
+
+  context 'when the account is subscribed with models' do
+    before { mock(requests).tick { {} } }
+
+    it('ticks the requests') { expect(printed).to end_with(line) }
+  end
+
+  context 'when the bar has no models' do
+    before do
+      stub(bar).enabled { %w[context usage] }
+      dont_allow(requests).tick
+    end
+
+    it('counts without a tick') { expect(printed).to end_with(line) }
+  end
+
+  context 'when the bar is drawn with models' do
+    before do
+      mock(sections).new(input, 10, 10, {}) { builder }
+      dont_allow(requests).tick
+    end
+
+    it('counts the requests without a tick') do
+      expect(sut.draw(%w[context usage models])).to eq('🧠 🎭')
+    end
+  end
+
+  context 'when the account is not subscribed' do
+    before do
+      stub(account).subscription? { false }
+      dont_allow(requests).tick
+    end
+
+    it('counts without a tick') { expect(printed).to end_with(line) }
+  end
+
+  context 'with a saved log for the session' do
+    let(:input) do
+      { 'session_id' => 'sid', 'context_window' => { 'used_percentage' => 10 } }
+    end
+
+    before do
+      stub(bars).read('sid') { { 'log' => { 'tokens' => 5 } } }
+      mock(Dude::StatusLine::Tokens::Base).new(
+        input, anything, { 'tokens' => 5 }
+      ) { context }
+    end
+
+    it('draws the saved context') { expect(printed).to end_with(line) }
+  end
+
+  context 'when the saved state is not a hash' do
+    let(:saved) { ['log'] }
+
+    it('ignores the saved state') { expect(printed).to end_with(line) }
+  end
+
+  context 'with a log given to the runner' do
+    let(:sut) do
+      described_class.new(
+        input.to_json, bars: bars, bar: bar, sections: sections,
+        log: { 'tokens' => 1 }
       )
-
-      expect(output).to eq(expected_output)
     end
+    let(:saved) { { 'log' => { 'tokens' => 5 } } }
+
+    before do
+      mock(Dude::StatusLine::Tokens::Base).new(
+        input, anything, { 'tokens' => 1 }
+      ) { context }
+    end
+
+    it('prefers the log given') { expect(printed).to end_with(line) }
   end
 
-  describe 'dude_list rendering' do
+  context 'with the models saved for the session' do
+    let(:saved) { { 'models' => { 'x' => 1 } } }
+
+    before do
+      mock(Dude::StatusLine::Requests).new(input, { 'x' => 1 }) { requests }
+    end
+
+    it('starts with the saved models') { expect(printed).to end_with(line) }
+  end
+
+  context 'with models given to the runner' do
     let(:sut) do
-      described_class.new(input.to_json)
+      described_class.new(
+        input.to_json, bars: bars, bar: bar, sections: sections,
+        models: { 'y' => 2 }
+      )
     end
-    let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
-    let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
-    let(:dude_list) { instance_double(Dude::StatusLine::DudeList) }
-    let(:five_hour_band) { instance_double(Dude::StatusLine::SunBand) }
-    let(:input) do
-      {
-        'context_window' => { 'used_percentage' => 10 },
-        'model' => { 'id' => 'claude-opus-4-8' },
-        'rate_limits' => {
-          'five_hour' => {
-            'used_percentage' => 41,
-            'resets_at' => (Time.now.to_i + 3600)
-          }
-        }
-      }
-    end
+    let(:saved) { { 'models' => { 'x' => 1 } } }
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
-      stub(Dude::StatusLine::SunBand).new { five_hour_band }
-      stub(five_hour_band).call { nil }
-      stub(five_hour_band).dude_list_data { [dude_usage, registry] }
-      stub(Dude::StatusLine::DudeList).new { dude_list }
+      mock(Dude::StatusLine::Requests).new(input, { 'y' => 2 }) { requests }
     end
 
-    context 'when a dude is hot' do
-      before do
-        stub(dude_list).call { '🧙' }
-      end
-
-      it 'shows dude_list after five_hour section' do
-        output = capture_output { sut.run }
-
-        expect(output).to match(/🌞.*🧙/)
-      end
-    end
-
-    context 'when dude_list is empty' do
-      before do
-        stub(dude_list).call { '' }
-      end
-
-      it 'adds no section' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌞')
-        expect(output).not_to include('🧙')
-      end
-    end
-
-    context 'when five_hour rate_limit is absent' do
-      let(:input) do
-        {
-          'context_window' => { 'used_percentage' => 10 },
-          'model' => { 'id' => 'claude-opus-4-8' },
-          'rate_limits' => {
-            'seven_day' => {
-              'used_percentage' => 4,
-              'resets_at' => (Time.now.to_i + 86400 * 3)
-            }
-          }
-        }
-      end
-
-      it 'adds no section' do
-        output = capture_output { sut.run }
-
-        expect(output).not_to include('🧙')
-      end
-    end
+    it('prefers the models given') { expect(printed).to end_with(line) }
   end
 
-  describe 'red band rendering' do
+  context 'when the default BarSnapshot is stubbed to read and save nil' do
     let(:sut) do
-      described_class.new(input.to_json)
-    end
-    let(:band) { instance_double(Dude::Transcript::Band) }
-    let(:cache) { instance_double(Dude::Transcript::UsageCache) }
-    let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
-    let(:cache_checker) { instance_double(Dude::Transcript::CacheStalenessChecker) }
-    let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
-    let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
-    let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
-    let(:input) do
-      {
-        'context_window' => { 'used_percentage' => 41 },
-        'model' => { 'id' => 'claude-opus-4-8' },
-        'rate_limits' => {
-          'five_hour' => {
-            'used_percentage' => 99,
-            'resets_at' => (Time.now.to_i + 3600)
-          },
-          'seven_day' => {
-            'used_percentage' => 4,
-            'resets_at' => (Time.now.to_i + 86400 * 3)
-          }
-        }
-      }
+      described_class.new(input.to_json, bar: bar, sections: sections)
     end
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
-      stub(Dude::Transcript::UsageCacheStore).new { cache_store }
-      stub(cache_store).load { cache }
-      stub(cache).instance_variable_get { {} }
-      stub(Dude::Transcript::DudeRegistry).new { registry }
-      stub(registry).load
-      stub(registry).roster { {} }
-      stub(Dude::Transcript::CurrentDude).new { current_dude }
-      stub(Dude::Transcript::DudeUsage).new { dude_usage }
-      stub(Dude::Transcript::Band).new { band }
-      stub(Dude::Transcript::CacheStalenessChecker).new { cache_checker }
-      stub(cache_checker).stale? { false }
-      stub(current_dude).call { 'uuid-code' }
-      stub(dude_usage).active_count { 2 }
-      stub(dude_usage).ratio('uuid-code') { 3.5 }
-      stub(band).color { :red }
+      stub(Dude::StatusLine::BarSnapshot).read { nil }
+      stub(Dude::StatusLine::BarSnapshot).save { nil }
     end
 
-    it 'renders red background code before sun emoji' do
-      output = capture_output { sut.run }
-
-      expect(output).to include("\e[41m🌞")
-    end
-
-    it 'renders red background code before moon emoji' do
-      output = capture_output { sut.run }
-
-      expect(output).to include("\e[41m🌛")
-    end
+    it('draws the line with no snapshot') { expect(printed).to end_with(line) }
   end
 
-  describe 'moon band rendering' do
-    let(:sut) { described_class.new(input.to_json) }
-    let(:cache) { instance_double(Dude::Transcript::UsageCache) }
-    let(:cache_store) { instance_double(Dude::Transcript::UsageCacheStore) }
-    let(:registry) { instance_double(Dude::Transcript::DudeRegistry) }
-    let(:current_dude) { instance_double(Dude::Transcript::CurrentDude) }
-    let(:dude_usage) { instance_double(Dude::Transcript::DudeUsage) }
-    let(:band) { instance_double(Dude::Transcript::Band) }
-    let(:input) do
-      {
-        'context_window' => { 'used_percentage' => 10 },
-        'model' => { 'id' => 'claude-opus-4-8' },
-        'rate_limits' => {
-          'seven_day' => {
-            'used_percentage' => 41,
-            'resets_at' => (Time.now.to_i + 86400 * 3)
-          }
-        }
-      }
+  context 'when the default Dude::Bar::State is stubbed to enable usage' do
+    let(:sut) do
+      described_class.new(input.to_json, bars: bars, sections: sections)
     end
 
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
-      stub(Dude::Transcript::UsageCacheStore).new { cache_store }
-      stub(cache_store).load { cache }
-      stub(Dude::Transcript::DudeRegistry).new { registry }
-      stub(registry).load
-      stub(registry).roster { {} }
-      stub(Dude::Transcript::CurrentDude).new { current_dude }
-      stub(Dude::Transcript::DudeUsage).new { dude_usage }
-      stub(Dude::Transcript::Band).new { band }
+      stub(Dude::Bar::State).new { bar }
+      stub(bar).enabled { %w[usage] }
+      mock(builder).build(%w[usage]) { %w[🧠 🎭] }
     end
 
-    context 'when cache loads successfully and band is computed' do
-      before do
-        stub(current_dude).call { 'uuid-code' }
-        stub(dude_usage).ratio { 2.5 }
-        stub(dude_usage).active_count { 2 }
-        stub(band).color { :yellow }
-        stub(Dude::StatusLine::RateLimit).new do
-          double(to_s: '🌛 bar')
-        end
-      end
-
-      it 'passes band to rate_limit' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌛 bar')
-      end
-    end
-
-    context 'when dude is nil' do
-      before do
-        stub(current_dude).call { nil }
-        stub(Dude::StatusLine::RateLimit).new do
-          double(to_s: '🌛 bar')
-        end
-      end
-
-      it 'passes no band to rate_limit' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌛')
-      end
-    end
-
-    context 'when cache is empty' do
-      before do
-        stub(current_dude).call { 'uuid-code' }
-        stub(dude_usage).active_count { 0 }
-        stub(Dude::StatusLine::RateLimit).new do
-          double(to_s: '🌛 bar')
-        end
-      end
-
-      it 'passes no band to rate_limit' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌛')
-      end
-    end
-
-    context 'when band color is nil (green)' do
-      before do
-        stub(current_dude).call { 'uuid-code' }
-        stub(dude_usage).ratio { 1.5 }
-        stub(dude_usage).active_count { 2 }
-        stub(band).color { nil }
-        stub(Dude::StatusLine::RateLimit).new do
-          double(to_s: '🌛 bar')
-        end
-      end
-
-      it 'passes no band to rate_limit' do
-        output = capture_output { sut.run }
-
-        expect(output).to include('🌛')
-      end
-    end
+    it('builds the pieces it enables') { expect(printed).to end_with(line) }
   end
+
+  context 'when the default SectionBuilder is stubbed to builder' do
+    let(:sut) do
+      described_class.new(input.to_json, bars: bars, bar: bar)
+    end
+
+    before { stub(Dude::StatusLine::SectionBuilder).new { builder } }
+
+    it('draws the line with that builder') { expect(printed).to end_with(line) }
+  end
+end
+
+describe Dude::StatusLine::Runner, 'context build' do
+  include RR::DSL
+
+  let(:line) { "🧠 🎭\n" }
+  let(:input) { { 'context_window' => { 'used_percentage' => 10 } } }
+  let(:bars) { Object.new }
+  let(:bar) { Object.new }
+  let(:sections) { Object.new }
+  let(:builder) { Object.new }
+  let(:context) { Object.new }
+  let(:sut) do
+    described_class.new(input.to_json, bars: bars, bar: bar, sections: sections)
+  end
+  let(:printed) { screen_of { sut.run } }
+
+  before do
+    stub(bars).read { nil }
+    stub(bars).save { nil }
+    stub(bar).enabled { %w[context] }
+    stub(sections).new { builder }
+    stub(builder).build { %w[🧠 🎭] }
+    stub(context).tick { 30 }
+    stub(context).state { {} }
+    mock(Dude::StatusLine::Tokens::Base).new(
+      input, anything, nil
+    ) { context }
+  end
+
+  it('builds the context once') { expect(printed).to end_with(line) }
 end

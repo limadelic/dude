@@ -7,63 +7,59 @@ module Dude
     class Models
       include Dude::StatusLine::Format
 
-      def initialize(session, activity_data, counts = {})
+      def initialize(session, counts, account = Account.new(session))
         @session = session
-        @activity_data = activity_data
         @counts = counts
+        @account = account
       end
 
       def to_s
-        return fallback_emoji if enterprise?
+        return fallback if enterprise?
 
-        personal_usage_display
-      rescue StandardError
-        fallback_emoji
+        personal
       end
 
       def enterprise?
-        !Dude::StatusLine::Account.new(@session).subscription?
+        !@account.subscription?
       end
 
-      def personal_usage_display
-        return fallback_emoji if @counts.empty?
+      def personal
+        return fallback if @counts.empty?
 
         usage_share(@counts)
       end
 
       private
 
-      def fallback_emoji
-        model_emoji(current_model) || ''
+      def fallback
+        model_emoji(current) || ''
       end
 
       def usage_share(counts)
         total = counts.values.sum
-        return '' if total.zero?
-
-        emoji_counts = sort_by_count_descending(counts, total)
-        adjust_for_minimum_visibility(emoji_counts, counts)
+        emoji_counts = ranked(counts, total)
+        fit(emoji_counts, counts)
           .map { |model_name, count| render_model(model_name, count) }.join
       end
 
-      def sort_by_count_descending(counts, total)
-        counts.sort_by { |_, count| -count }
+      def ranked(counts, total)
+        counts.sort_by.with_index { |(_, count), index| [-count, index] }
           .each_with_object([]) do |(model_name, count), result|
-            result << [model_name, percentage_rounded(count, total)]
+            result << [model_name, tenths(count, total)]
           end
       end
 
-      def percentage_rounded(count, total)
+      def tenths(count, total)
         ((count * 100 / total) / 10.0).round
       end
 
-      def adjust_for_minimum_visibility(emoji_counts, counts)
-        filtered = filter_with_usage(emoji_counts, counts)
+      def fit(emoji_counts, counts)
+        filtered = used(emoji_counts, counts)
         adjusted = add_minimums(filtered)
-        rebalance_capacity(adjusted, adjusted.map(&:last).sum)
+        balance(adjusted, adjusted.map(&:last).sum)
       end
 
-      def filter_with_usage(emoji_counts, counts)
+      def used(emoji_counts, counts)
         emoji_counts.select { |model_name, _| has_usage(counts, model_name) }
       end
 
@@ -79,18 +75,18 @@ module Dude
         [model_name, [count, 1].max]
       end
 
-      def rebalance_capacity(adjusted, current_sum)
-        distribute_remaining_capacity(adjusted, current_sum) if current_sum < 10
-        reduce_overflow_capacity(adjusted, current_sum) if current_sum > 10
+      def balance(adjusted, current_sum)
+        fill(adjusted, current_sum) if current_sum < 10
+        trim(adjusted, current_sum) if current_sum > 10
         adjusted
       end
 
-      def distribute_remaining_capacity(adjusted, current_sum)
+      def fill(adjusted, current_sum)
         capacity = 10 - current_sum
         capacity.times { |i| adjusted[i % adjusted.size][1] += 1 }
       end
 
-      def reduce_overflow_capacity(adjusted, current_sum)
+      def trim(adjusted, current_sum)
         idx = 0
         (current_sum - 10).times do
           idx += 1 until adjusted[idx % adjusted.size][1] > 1
@@ -100,10 +96,7 @@ module Dude
 
       def render_model(model_name, emoji_count)
         emoji = model_emoji(model_name)
-        return '' unless emoji
-        return '' if emoji_count.zero?
-
-        is_current = current_model == model_name
+        is_current = current == model_name
         emoji_group(emoji, emoji_count, is_current, COLORS[:green])
       end
 
@@ -113,7 +106,7 @@ module Dude
           &.[](1)
       end
 
-      def current_model
+      def current
         model_id = @session.dig('model', 'id') || ''
         Dude::ModelFamilies::ALL
           .find { |family_name, _emoji| model_id.include?(family_name) }

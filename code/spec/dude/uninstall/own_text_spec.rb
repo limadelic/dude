@@ -1,57 +1,80 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/own_text'
-require 'tmpdir'
-require 'fileutils'
 
 describe Dude::Uninstall::OwnText do
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @home = File.join(File.realpath(dir), 'ann')
-      FileUtils.mkdir_p(@home)
-      example.run
+  include RR::DSL
+
+  let(:home) { '/fixture/ann' }
+  let(:dom) { nil }
+  let(:sut) { described_class.new(home, 'ann', dom) }
+  let(:claude) { "You are ann.\n" }
+  let(:local) { "# ann\n" }
+  let(:files) { { 'CLAUDE.md' => claude, 'CLAUDE.local.md' => local } }
+  let(:disk) { files }
+  let(:children) { %w[CLAUDE.md CLAUDE.local.md] }
+  let(:regular) { %w[CLAUDE.md CLAUDE.local.md] }
+  let(:links) { [] }
+
+  before do
+    stub(Dude::Dudes::Home).files('ann', dom) { files }
+    stub(Dir).children(home) { children }
+    disk.each do |file, text|
+      stub(File).file?(path(file)) { regular.include?(file) }
+      stub(File).symlink?(path(file)) { links.include?(file) }
+      stub(File).binread(path(file)) { text.b }
     end
   end
 
-  def write(file, text) = File.binwrite(File.join(@home, file), text)
+  def path(file) = File.join(home, file)
 
-  def dude?(dom = nil) = described_class.new(@home, 'ann', dom).dude?
+  it('is true for the two files dude writes') { expect(sut.dude?).to be true }
 
-  def dude_files(local: "# ann\n", claude: "You are ann.\n")
-    write('CLAUDE.md', claude)
-    write('CLAUDE.local.md', local)
+  context 'with a dom' do
+    let(:dom) { 'fig' }
+    let(:claude) { "You are ann, a solo of fig.\n" }
+
+    it('is true with the solo line of a dom') { expect(sut.dude?).to be true }
   end
 
-  it 'is true for the two files dude writes' do
-    dude_files
-    expect(dude?).to be true
+  context 'with a local that is edited' do
+    let(:disk) { files.merge('CLAUDE.local.md' => "# ann\nmine\n") }
+
+    it('is false when the local is edited') { expect(sut.dude?).to be false }
   end
 
-  it 'is true with the solo line when the row has a dom' do
-    dude_files(claude: "You are ann, a solo of fig.\n")
-    expect(dude?('fig')).to be true
+  context 'with one file missing' do
+    let(:children) { %w[CLAUDE.md] }
+
+    it('is false when one file is missing') { expect(sut.dude?).to be false }
   end
 
-  it 'is false when the local is edited' do
-    dude_files(local: "# ann\nmine\n")
-    expect(dude?).to be false
+  context 'with one more hidden entry' do
+    let(:children) { %w[CLAUDE.md CLAUDE.local.md .notes] }
+
+    it('is false with one more hidden entry') { expect(sut.dude?).to be false }
   end
 
-  it 'is false when one file is missing' do
-    write('CLAUDE.md', "You are ann.\n")
-    expect(dude?).to be false
+  context 'with one more visible entry' do
+    let(:children) { %w[CLAUDE.md CLAUDE.local.md notes.md] }
+
+    it('is false with one more visible entry') { expect(sut.dude?).to be false }
   end
 
-  it 'is false with one more entry, hidden or not' do
-    dude_files
-    write('.notes', 'mine')
-    expect(dude?).to be false
+  context 'with a file that is a link' do
+    let(:links) { %w[CLAUDE.local.md] }
+
+    it('is false for a link to the same text') { expect(sut.dude?).to be false }
   end
 
-  it 'is false when a file is a link, even to the same text' do
-    write('other.md', "# ann\n")
-    write('CLAUDE.md', "You are ann.\n")
-    link = File.join(@home, 'CLAUDE.local.md')
-    File.symlink(File.join(@home, 'other.md'), link)
-    expect(dude?).to be false
+  context 'with a file that is not a file' do
+    let(:regular) { %w[CLAUDE.md] }
+
+    it('is false when a file is not a file') { expect(sut.dude?).to be false }
+  end
+
+  context 'with a text that is not ASCII' do
+    let(:local) { "# ann 🌞\n" }
+
+    it('is true when the text is not ASCII') { expect(sut.dude?).to be true }
   end
 end

@@ -3,7 +3,7 @@ require_relative '../../lib/dude/table'
 
 describe Dude::Table do
   let(:sut) { described_class.new(paths) }
-  let(:paths) { { 'nags' => 'nags/list', 'ghost' => 'no/such_file' } }
+  let(:paths) { { 'nags' => 'loops/nag_list', 'ghost' => 'no/such_file' } }
 
   describe '#words' do
     it 'lists the words in order' do
@@ -23,7 +23,7 @@ describe Dude::Table do
 
   describe '#[]' do
     it 'gives the class of the path' do
-      expect(sut['nags']).to eq(Dude::Nags::List)
+      expect(sut['nags']).to eq(Dude::Loops::NagList)
     end
 
     it 'fails for an unlisted word' do

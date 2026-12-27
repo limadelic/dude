@@ -1,0 +1,22 @@
+[
+  {
+    "id": "7a1b2c31",
+    "name": "lark",
+    "state": "idle",
+    "status": "idle",
+    "pid": 6101,
+    "sessionId": "7a1b2c3d-0401-4000-8000-000000000401",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig/.claude/silos/lark"
+  },
+  {
+    "id": "7a1b2c33",
+    "name": "lark ⑂ trill",
+    "state": "idle",
+    "status": "idle",
+    "pid": 6103,
+    "sessionId": "7a1b2c3d-0403-4000-8000-000000000403",
+    "startedAt": 1796000000000,
+    "cwd": "$HOME/fig/.claude/silos/lark"
+  }
+]

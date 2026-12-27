@@ -17,68 +17,88 @@ describe Dude::Dom::Store do
       'beta' => { 'label' => "~/dom/beta🏝\uFE0F" }
     }
   end
+  let(:beta_dom) { dude_doms['beta'] }
+  let(:fork_dom) { { 'label' => '🌱 fig ⑂ feat' } }
+  let(:key_dom) { { 'emoji' => '🍐', 'label' => '~/dom/fig🔴' } }
+  let(:spaced_dom) { { 'label' => '~/dom/fig  🔴' } }
+  let(:legacy_dom) { { 'label' => '~/dom/fig🔴⑂feat' } }
+  let(:plain_dom) { { 'label' => 'plain' } }
+  let(:removed_dom) { { 'label' => '🌳 elm', 'removed' => true } }
+  let(:struck_elm) { "\e[9m🌳 elm\e[0m" }
+  let(:forks) { ['fig', 'oak', 'fig ⑂ feat', 'fig ⑂ dew'] }
+  let(:ordered) { ['fig', 'fig ⑂ dew', 'fig ⑂ feat', 'oak'] }
+  let(:orphans) { ['oak', 'fig ⑂ feat', 'dew'] }
+  let(:gone) { 'failed: dom elm is removed' }
+  let(:unknown) { 'failed: unknown dom: x' }
 
   before do
     stub(registry).load
     stub(registry).all_doms { dude_doms }
     dont_allow(File).exist?
     dont_allow(File).write
-    dont_allow(JSON).load_file
   end
 
   describe '.emoji' do
     it 'leaves out the fork mark' do
-      expect(described_class.emoji({ 'label' => '🌱 fig ⑂ feat' }))
-        .to eq('🌱')
+      expect(described_class.emoji(fork_dom)).to eq('🌱')
     end
 
     it 'gives the emoji key when there is one' do
-      expect(described_class.emoji({ 'emoji' => '🍐', 'label' => '~/dom/fig🔴' }))
-        .to eq('🍐')
+      expect(described_class.emoji(key_dom)).to eq('🍐')
     end
 
     it 'reads the icon of a label with a space' do
-      expect(described_class.emoji({ 'label' => '~/dom/fig  🔴' })).to eq('🔴')
+      expect(described_class.emoji(spaced_dom)).to eq('🔴')
     end
 
     it 'reads the icon of an old fork label' do
-      expect(described_class.emoji({ 'label' => '~/dom/fig🔴⑂feat' }))
-        .to eq('🔴')
+      expect(described_class.emoji(legacy_dom)).to eq('🔴')
+    end
+  end
+
+  describe '.icon' do
+    it 'gives no icon for a dom that is not listed' do
+      expect(described_class.icon('nobody', {})).to eq('')
     end
   end
 
   describe '.order' do
     it 'puts each fork right after its parent, forks by name' do
-      expect(described_class.order(['fig', 'oak', 'fig ⑂ feat', 'fig ⑂ dew']))
-        .to eq(['fig', 'fig ⑂ dew', 'fig ⑂ feat', 'oak'])
+      expect(described_class.order(forks)).to eq(ordered)
     end
 
     it 'keeps a fork whose parent is not listed in its place' do
-      expect(described_class.order(['oak', 'fig ⑂ feat', 'dew']))
-        .to eq(['oak', 'fig ⑂ feat', 'dew'])
+      expect(described_class.order(orphans)).to eq(orphans)
     end
   end
 
   describe '.header' do
     it 'puts the dom emoji before the text' do
-      expect(described_class.header(dude_doms['beta'], 'beta'))
-        .to eq("🏝\uFE0F beta")
+      expect(described_class.header(beta_dom, 'beta')).to eq("🏝\uFE0F beta")
     end
 
     it 'drops the space when the dom has no emoji' do
-      expect(described_class.header({ 'label' => 'plain' }, 'plain'))
-        .to eq('plain')
+      expect(described_class.header(plain_dom, 'plain')).to eq('plain')
     end
 
     it 'strikes the header of a removed dom' do
-      dom = { 'label' => '🌳 elm', 'removed' => true }
-      expect(described_class.header(dom, 'elm')).to eq("\e[9m🌳 elm\e[0m")
+      expect(described_class.header(removed_dom, 'elm')).to eq(struck_elm)
     end
   end
 
   describe '#load' do
+    let(:fork_row) { sut.load.find { |dom| dom['name'] == 'fig ⑂ feat' } }
+
     it 'lists the doms of the roster' do
       expect(sut.load.map { |dom| dom['name'] }).to eq(%w[alpha beta])
+    end
+
+    it 'keeps the label that the roster gives' do
+      expect(sut.load.first['label']).to eq('~/dom/alpha🅰')
+    end
+
+    it 'keeps the don that the roster gives' do
+      expect(sut.load.first['don']).to eq('alpha')
     end
 
     it 'keeps the path that the roster gives' do
@@ -89,16 +109,30 @@ describe Dude::Dom::Store do
       expect(sut.load.last['path']).to be_nil
     end
 
-    context 'when a dom has a label and no path' do
-      let(:dude_doms) { { 'delta' => { 'label' => '~/dom/delta🎳' } } }
-
-      it 'keeps the emoji header' do
-        expect(Dude::Dom::Store.header(sut.load.first, 'delta'))
-          .to eq('🎳 delta')
+    context 'when a dom path starts with a tilde' do
+      let(:dude_doms) do
+        { 'alpha' => { 'label' => '~/dom/alpha🅰', 'path' => '~/dev/alpha' } }
       end
 
-      it 'has no path' do
-        expect(sut.load.first['path']).to be_nil
+      it 'gives the full path under the home' do
+        expect(sut.load.first['path']).to eq("#{Spec::Home.dir}/dev/alpha")
+      end
+    end
+
+    context 'when the roster is read again' do
+      before { mock(registry).load.twice }
+
+      it 'reads the roster on each load' do
+        2.times { sut.load }
+      end
+    end
+
+    context 'when a dom has a label and no path' do
+      let(:dude_doms) { { 'delta' => { 'label' => '~/dom/delta🎳' } } }
+      let(:delta_row) { sut.load.first }
+
+      it 'keeps the emoji header' do
+        expect(described_class.header(delta_row, 'delta')).to eq('🎳 delta')
       end
     end
 
@@ -124,7 +158,7 @@ describe Dude::Dom::Store do
       end
 
       it 'lists the fork right after its parent' do
-        expect(sut.names).to eq(%w[oak fig] + ['fig ⑂ feat'])
+        expect(sut.names).to eq(['oak', 'fig', 'fig ⑂ feat'])
       end
     end
 
@@ -137,8 +171,7 @@ describe Dude::Dom::Store do
       end
 
       it 'gives the fork no icon' do
-        expect(sut.load.find { |dom| dom['name'] == 'fig ⑂ feat' }['emoji'])
-          .to eq('')
+        expect(fork_row['emoji']).to eq('')
       end
     end
 
@@ -151,8 +184,7 @@ describe Dude::Dom::Store do
       end
 
       it 'gives the fork no icon even with its own' do
-        expect(sut.load.find { |dom| dom['name'] == 'fig ⑂ feat' }['emoji'])
-          .to eq('')
+        expect(fork_row['emoji']).to eq('')
       end
     end
 
@@ -165,15 +197,8 @@ describe Dude::Dom::Store do
       end
 
       it 'lists the fork marked removed' do
-        expect(sut.load.last['removed']).to be(true)
+        expect(fork_row['removed']).to be(true)
       end
-    end
-
-    it 'reads the roster on each load' do
-      mock(registry).load.twice
-      sut.load
-      sut.load
-      RR.verify
     end
   end
 
@@ -187,7 +212,7 @@ describe Dude::Dom::Store do
     end
 
     context 'when the dom is removed' do
-      let(:dude_doms) { { 'elm' => { 'label' => '🌳 elm', 'removed' => true } } }
+      let(:dude_doms) { { 'elm' => removed_dom } }
 
       it 'is true' do
         expect(sut.known?('elm')).to be(true)
@@ -195,17 +220,31 @@ describe Dude::Dom::Store do
     end
   end
 
+  describe '.new' do
+    before { mock(Dude::Transcript::DudeRegistry).new { registry } }
+
+    it 'lists the doms of the default registry' do
+      expect(described_class.new.names).to eq(%w[alpha beta])
+    end
+  end
+
   describe '#names' do
-    it 'lists the doms of the roster' do
+    it 'lists the dom names' do
       expect(sut.names).to eq(%w[alpha beta])
     end
   end
 
   describe '#open!' do
-    it 'aborts with exit 1 for a removed dom' do
-      dude_doms['beta']['removed'] = true
-      expect { sut.open!('beta') }
-        .to raise_error(Dude::Refusal, "failed: dom beta is removed")
+    context 'when the dom is removed' do
+      let(:dude_doms) { { 'elm' => removed_dom } }
+
+      it 'aborts with exit 1' do
+        expect { sut.open!('elm') }.to raise_error(having_attributes(status: 1))
+      end
+
+      it 'names the removed dom' do
+        expect { sut.open!('elm') }.to raise_error(Dude::Refusal, gone)
+      end
     end
 
     it 'returns quietly for an open dom' do
@@ -215,8 +254,11 @@ describe Dude::Dom::Store do
 
   describe '#verify!' do
     it 'aborts with exit 1 for an unknown dom' do
-      expect { sut.verify!('nobody') }
-        .to raise_error(Dude::Refusal, 'failed: unknown dom: nobody')
+      expect { sut.verify!('x') }.to raise_error(having_attributes(status: 1))
+    end
+
+    it 'names the unknown dom' do
+      expect { sut.verify!('x') }.to raise_error(Dude::Refusal, unknown)
     end
 
     it 'returns quietly for a known dom' do

@@ -1,5 +1,4 @@
-require_relative 'mover'
-require_relative 'real_path'
+require_relative 'dom_disk'
 
 module Dude
   class Uninstall
@@ -11,21 +10,10 @@ module Dude
       DUDES = 'its dudes stay'.freeze
       UNREAD = 'cannot read'.freeze
 
-      def initialize(dom, folder, doms, rows, gone)
-        @dom = dom
-        @folder = folder
-        @doms = doms
+      def initialize(dom, folder, doms, rows, gone, disk: DomDisk.new)
+        @dom, @folder, @doms, @disk = dom, folder, doms, disk
         @gone = rows.slice(*gone)
         @stayed = rows.except(*gone)
-      end
-
-      def sweep(roster, gone)
-        plan = self.plan
-        stop = roster.stop(gone, plan.leaving)
-        return plan.notes + stop if stop
-
-        notes, failed = move(plan)
-        plan.notes + notes + roster.run(gone, plan.leaving - failed)
       end
 
       def plan
@@ -39,14 +27,14 @@ module Dude
 
       def move(plan)
         failed = plan.moves.reject { |link, _| shift(link) }
-        Dir.rmdir(@dom) if failed.size < plan.moves.size && Dir.empty?(@dom)
+        @disk.rmdir(@dom) if failed.size < plan.moves.size && @disk.empty?(@dom)
         [failed.map { |link, _| cannot(link) }, failed.map(&:last)]
       end
 
       private
 
       def unread?
-        Dir.exist?(@dom) && !(File.readable?(@dom) && File.executable?(@dom))
+        @disk.dir?(@dom) && !@disk.readable?(@dom)
       end
 
       def check(plan, name, row)
@@ -57,7 +45,7 @@ module Dude
 
       def link_plan(plan, name, link, text)
         path = source(link)
-        return unless File.exist?(path) || File.symlink?(path)
+        return unless @disk.exist?(path) || @disk.link?(path)
         return plan.notes << note(path, NOT_MADE) unless made?(path, text)
         return plan.notes << note(path, DUDES) if staying?(name)
 
@@ -75,11 +63,14 @@ module Dude
       def label(row) = File.basename(row['label'].to_s)
 
       def made?(path, text)
-        File.symlink?(path) && File.readlink(path) == text
+        @disk.link?(path) && @disk.readlink(path) == text
       end
 
       def staying?(name)
-        @stayed.values.any? { of?(field(_1, 'dom'), name) }
+        parent = field(@doms[name], 'parent')
+        return true if @stayed.values.any? { of?(field(_1, 'dom'), name) }
+
+        parent != '' && staying?(parent)
       end
 
       def of?(dom, name)
@@ -92,14 +83,14 @@ module Dude
       end
 
       def links
-        return [] unless Dir.exist?(@dom)
+        return [] unless @disk.dir?(@dom)
 
-        Dir.children(@dom).select { File.symlink?(source(_1)) }
+        @disk.children(@dom).select { @disk.link?(source(_1)) }
       end
 
       def other(link)
         path = source(link)
-        target = where(File.readlink(path), @dom)
+        target = where(@disk.readlink(path), @dom)
         return note(path, STAYS) if home?(@stayed, target)
         return note(path, GONE) if home?(@gone, target)
       end
@@ -112,15 +103,15 @@ module Dude
         return if text.empty?
 
         full = File.expand_path(text, base)
-        RealPath.of(full) ||
+        @disk.real(full) ||
           File.join(real(File.dirname(full)), File.basename(full))
       end
 
-      def real(path) = RealPath.of(path) || path
+      def real(path) = @disk.real(path) || path
 
       def field(row, key) = row.is_a?(Hash) ? row[key].to_s : ''
 
-      def shift(link) = Mover.move(source(link), target(link))
+      def shift(link) = @disk.move(source(link), target(link))
 
       def source(link) = File.join(@dom, link)
 

@@ -1,0 +1,309 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/loops/nag_list'
+
+describe Dude::Loops::NagList do
+  include RR::DSL
+
+  let(:sut) { described_class.new }
+  let(:agents) { Object.new }
+  let(:home) { '/fixture/home' }
+  let(:jobs) { "#{home}/.claude/jobs" }
+  let(:now) { Time.utc(2026, 12, 16, 20) }
+  let(:files) { job }
+  let(:all_rows) { [] }
+  let(:updated) { '2026-12-16T19:00:00.000Z' }
+  let(:started) { 1_797_444_536_150 }
+  let(:path) { '/fixture/b/state.json' }
+  let(:sonos) { ['1  sonos  1h  stuck'] }
+  let(:nag) { ['1  nag  1h  stuck'] }
+  let(:got) { sut.call(sut.rows) }
+  let(:rows_stubbed) { true }
+
+  before do
+    stub(Dir).home { home }
+    stub(Dir).glob("#{jobs}/*/state.json") { |pattern|
+      files.keys.select { |file|
+        File.fnmatch(pattern, file)
+      }
+    }
+    files.each { |path, text| stub(File).read(path) { text } }
+    stub(Time).now { now }
+    stub(Dude::Loops::Agents).new { agents }
+    stub(agents).rows('--all') { all_rows } if rows_stubbed
+  end
+
+  def job(dir: 'a1b2c3d4', name: 'sonos', state: 'blocked',
+    updated_at: updated, detail: 'stuck', needs: nil)
+    data = {
+      'sessionId' => "#{dir}-4222-8333-444455556666",
+      'state' => state,
+      'name' => name,
+      'updatedAt' => updated_at,
+      'detail' => detail,
+      'needs' => needs
+    }
+    { "#{jobs}/#{dir}/state.json" => JSON.generate(data) }
+  end
+
+  describe 'picked rows' do
+    let(:picked) { [['moss.pike', '2d', 'login', path, false]] }
+    let(:want) { ['1  moss.pike  2d  login'] }
+    let(:got) { sut.call(picked) }
+
+    it('lists only the picked rows') { expect(got).to eq(want) }
+  end
+
+  describe 'padding' do
+    let(:picked) {
+      [
+        ['sonos', '1h', 'stuck', path, false],
+        ['nag', '10d', 'login', path, false]
+      ]
+    }
+    let(:want) { ['1  sonos  1h   stuck', '2  nag    10d  login'] }
+    let(:got) { sut.call(picked) }
+
+    it('pads name and age to the widest row') { expect(got).to eq(want) }
+  end
+
+  describe 'numbering' do
+    let(:picked) { Array.new(10) { ['n', '1h', 'x', path, false] } }
+    let(:want) { '1   n  1h  x' }
+    let(:got) { sut.call(picked).first }
+
+    it('pads numbers to the count of rows') { expect(got).to eq(want) }
+  end
+
+  describe 'blocked jobs' do
+    it('lists one numbered row') { expect(got).to eq(sonos) }
+  end
+
+  describe 'a job that is not blocked' do
+    %w[done working].each do |state|
+      context "when it is #{state}" do
+        let(:files) { job.merge(job(dir: 'b2c3d4e5', name: 'other', state:)) }
+
+        it('leaves out the job') { expect(got).to eq(sonos) }
+      end
+    end
+  end
+
+  describe 'a job file that is not state.json' do
+    let(:files) do
+      job.merge(
+        "#{jobs}/b2c3d4e5/other.json" => JSON.generate(
+          'state' => 'blocked', 'name' => 'other', 'updatedAt' => updated
+        )
+      )
+    end
+
+    it('leaves out the other file') { expect(got).to eq(sonos) }
+  end
+
+  describe 'a job with no name' do
+    let(:all_rows) { [{ 'id' => 'a1b2c3d4', 'name' => 'nag' }] }
+    let(:files) { job(name: nil) }
+
+    it('takes the name from claude agents') { expect(got).to eq(nag) }
+  end
+
+  describe 'a job with a name of its own' do
+    let(:all_rows) { [{ 'id' => 'a1b2c3d4', 'name' => 'nag' }] }
+
+    it('keeps the name from the job') { expect(got).to eq(sonos) }
+  end
+
+  describe 'a session waiting on a prompt' do
+    let(:all_rows) {
+      [
+        {
+          'id' => 'a1b2c3d4', 'name' => 'nag ⑂ plum', 'status' => 'waiting',
+          'waitingFor' => 'permission prompt', 'startedAt' => 1_797_444_536_150
+        }
+      ]
+    }
+    let(:want) { ['1  nag ⑂ plum  1h  permission prompt: approve Bash: ls'] }
+
+    let(:files) do
+      job(
+        dir: 'a1b2c3d4', name: 'nag ⑂ plum', state: 'working',
+        detail: 'Running plum Checks tick', needs: 'approve Bash: ls'
+      )
+    end
+
+    it('lists the prompt and the needs text') { expect(got).to eq(want) }
+  end
+
+  describe 'a waiting session with no job file' do
+    let(:all_rows) {
+      [
+        {
+          'id' => 'f0e1d2c3', 'name' => 'nag ⑂ plum', 'status' => 'waiting',
+          'waitingFor' => 'permission prompt', 'startedAt' => started
+        }
+      ]
+    }
+    let(:want) { '1  nag ⑂ plum  1h  permission prompt: ' }
+
+    before do
+      stub(File).read("#{jobs}/f0e1d2c3/state.json") { raise Errno::ENOENT }
+    end
+
+    it('lists its prompt and no needs') { expect(got.first).to eq(want) }
+  end
+
+  describe 'a job both blocked and waiting' do
+    let(:all_rows) {
+      [{ 'id' => 'a1b2c3d4', 'name' => 'sonos', 'status' => 'waiting' }]
+    }
+
+    it('is listed once') { expect(got).to eq(['1  sonos  1h  : ']) }
+  end
+
+  describe 'a job with bad JSON' do
+    let(:files) { job.merge("#{jobs}/bad/state.json" => '{') }
+
+    it('is skipped') { expect(got).to eq(sonos) }
+  end
+
+  describe 'rows sorted by name' do
+    let(:files) { job.merge(job(dir: 'b2c3d4e5', name: 'alpha')) }
+
+    let(:names) { got.map { |line| line.split.first(2) } }
+    let(:want) { [%w[1 alpha], %w[2 sonos]] }
+
+    it('puts the name first') { expect(names).to eq(want) }
+  end
+
+  describe 'two jobs with one name' do
+    let(:all_rows) {
+      [
+        {
+          'id' => '00000000', 'name' => 'sonos', 'status' => 'waiting',
+          'waitingFor' => 'x', 'startedAt' => started
+        }
+      ]
+    }
+    let(:want) { ['1  sonos  1h  x: ', '2  sonos  1h  stuck'] }
+
+    before do
+      stub(File).read("#{jobs}/00000000/state.json") { raise Errno::ENOENT }
+    end
+
+    it('orders them by path') { expect(got).to eq(want) }
+  end
+
+  describe 'no rows' do
+    let(:got) { sut.call([]) }
+
+    it('lists nothing') { expect(got).to eq([]) }
+  end
+
+  describe 'age in minutes' do
+    let(:updated) { '2026-12-16T19:55:00.000Z' }
+    let(:want) { ['1  sonos  5m  stuck'] }
+
+    it('shows minutes under an hour') { expect(got).to eq(want) }
+  end
+
+  describe 'age just under an hour' do
+    let(:updated) { '2026-12-16T19:00:01.000Z' }
+    let(:want) { ['1  sonos  59m  stuck'] }
+
+    it('shows 59 minutes') { expect(got).to eq(want) }
+  end
+
+  describe 'age in days' do
+    let(:updated) { '2026-12-14T20:00:00.000Z' }
+    let(:want) { ['1  sonos  2d  stuck'] }
+
+    it('shows days from two days ago') { expect(got).to eq(want) }
+  end
+
+  describe 'age of exactly one day' do
+    let(:updated) { '2026-12-15T20:00:00.000Z' }
+    let(:want) { ['1  sonos  1d  stuck'] }
+
+    it('shows one day') { expect(got).to eq(want) }
+  end
+
+  describe 'age just under one day' do
+    let(:updated) { '2026-12-15T20:00:01.000Z' }
+    let(:want) { ['1  sonos  23h  stuck'] }
+
+    it('shows 23 hours') { expect(got).to eq(want) }
+  end
+
+  describe 'a job with no update time' do
+    let(:all_rows) {
+      [{ 'id' => 'a1b2c3d4', 'name' => 'sonos', 'startedAt' => started }]
+    }
+
+    let(:files) { job(updated_at: nil) }
+
+    it('takes the age from the start') { expect(got).to eq(sonos) }
+  end
+
+  describe 'reads' do
+    context 'when a blocked job is listed' do
+      let(:rows_stubbed) { false }
+
+      before { mock(agents).rows('--all') { all_rows } }
+
+      it('reads the agents once') { got }
+    end
+  end
+
+  describe '#names' do
+    let(:names) { sut.names(nil) }
+
+    it('gives the name of each blocked job') { expect(names).to eq(['sonos']) }
+  end
+
+  describe '#clear' do
+    let(:remover) { Object.new }
+    let(:picked) {
+      [['sonos', '1h', 'stuck', "#{jobs}/a1b2c3d4/state.json", false]]
+    }
+    let(:attach) { "nags: 1 waits on a prompt, attach to answer\n" }
+    let(:error) { 'nags error: no nag 9' }
+    let(:prints_error) { output("#{error}\n").to_stderr }
+
+    before { stub(Dude::Loops::NagRemove).new(picked) { remover } }
+
+    context 'when a blocked nag is cleared' do
+      let(:run) { sut.clear(picked, [1]) }
+
+      before { stub(remover).call([1]) { [] } }
+
+      it('returns true') { expect(run).to be true }
+    end
+
+    context 'when a waiting nag is cleared' do
+      let(:run) { sut.clear(picked, [1]) }
+
+      before { stub(remover).call([1]) { [attach.chomp] } }
+
+      it('prints attach line') { expect { run }.to output(attach).to_stdout }
+    end
+
+    context 'when a nag number is not listed' do
+      let(:run) { sut.clear(picked, [9]) }
+
+      before do
+        stub(remover).call([9]) do
+          raise Dude::Loops::NagRemove::Error, error
+        end
+      end
+
+      it('prints the error') { expect { run }.to prints_error }
+
+      context 'when stderr is silent' do
+        before { $stderr = StringIO.new }
+        after { $stderr = STDERR }
+
+        it('returns false') { expect(run).to be false }
+      end
+    end
+  end
+end

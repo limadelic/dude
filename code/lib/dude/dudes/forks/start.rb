@@ -1,10 +1,10 @@
-require_relative '../start'
+require_relative '../birth/start'
 require_relative '../resume_flags'
 
 module Dude
   module Dudes
     module Forks
-      class Start < Dudes::Start
+      class Start < Birth::Start
         def initialize(name, folder, parent, registry)
           super(name, folder, nil)
           @parent = parent

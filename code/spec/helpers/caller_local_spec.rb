@@ -6,46 +6,48 @@ describe Dude::Helpers::CallerLocal do
 
   let(:sut) { described_class.new(registry) }
   let(:registry) { Object.new }
+  let(:parentage) { Object.new }
   let(:session) { Object.new }
   let(:roster) { { 'wren' => { 'type' => 'solo' } } }
   let(:local) { '/home/fig/.claude/silos/wren/CLAUDE.local.md' }
 
   before do
     stub(registry).roster { roster }
-    stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
+    stub(registry).parentage { parentage }
     stub(Dude::Local::Session).current { session }
     stub(session).name { 'wren' }
   end
 
   describe '#name' do
-    it 'is the name of the session' do
-      expect(sut.name).to eq 'wren'
+    it('is the name of the session') { expect(sut.name).to eq 'wren' }
+
+    context 'when asked twice' do
+      let(:names) { %w[wren tern] }
+
+      before { stub(session).name { names.shift } }
+
+      it('gives the same name each time') { expect(sut.name).to eq sut.name }
     end
   end
 
   describe '#dom' do
-    it 'is the dom of the caller row' do
-      roster['wren']['dom'] = 'fig'
+    before { stub(parentage).dom('wren') { 'fig' } }
 
-      expect(sut.dom).to eq 'fig'
-    end
+    it('is the dom of the caller') { expect(sut.dom).to eq 'fig' }
 
-    it 'is the dom of the parent when the caller is a fork with no dom' do
-      roster['wren']['dom'] = 'fig'
-      roster['wren ⑂ tern'] = {
-        'id' => 't1', 'parent' => 'wren', 'fork' => 'tern'
-      }
-      stub(session).name { 'wren ⑂ tern' }
-
-      expect(sut.dom).to eq 'fig'
-    end
-
-    context 'when the caller has no row' do
-      let(:roster) { {} }
-
-      it 'is nil' do
-        expect(sut.dom).to be_nil
+    context 'when the caller is a fork' do
+      before do
+        stub(session).name { 'wren ⑂ tern' }
+        stub(parentage).dom('wren ⑂ tern') { 'plum' }
       end
+
+      it('is the dom of the fork') { expect(sut.dom).to eq 'plum' }
+    end
+
+    context 'when the parentage has no dom for the caller' do
+      before { stub(parentage).dom('wren') { nil } }
+
+      it('is nil') { expect(sut.dom).to be_nil }
     end
   end
 
@@ -53,17 +55,15 @@ describe Dude::Helpers::CallerLocal do
     context 'when the caller has a row' do
       before { stub(Dude::Local::Resolver).path_of('wren') { local } }
 
-      it 'is the local path of the resolver' do
-        expect(sut.path).to eq local
-      end
+      it('is the local path of the resolver') { expect(sut.path).to eq local }
     end
 
     context 'when the caller has no row' do
       let(:roster) { {} }
 
-      it 'is nil' do
-        expect(sut.path).to be_nil
-      end
+      before { dont_allow(Dude::Local::Resolver).path_of }
+
+      it('is nil') { expect(sut.path).to be_nil }
     end
   end
 end

@@ -1,20 +1,19 @@
-require_relative '../helpers/json'
+require_relative '../json_file'
 
 module Dude
   module StatusLine
     class Account
-      include Dude::Helpers::Json
-
       SUBSCRIPTIONS = %w[claude_max claude_pro]
 
-      def initialize(session)
+      def initialize(session, files: JsonFile)
         @session = session
+        @files = files
       end
 
       def subscription?
         return true if @session['rate_limits']
 
-        SUBSCRIPTIONS.include?(organization_type)
+        SUBSCRIPTIONS.include?(org_type)
       end
 
       def email
@@ -23,15 +22,21 @@ module Dude
 
       private
 
-      def organization_type
+      def org_type
         config.dig('oauthAccount', 'organizationType')
       end
 
       def config
         @config ||= begin
-          json = read_json(File.expand_path('~/.claude.json'))
+          json = read_json
           json.is_a?(Hash) ? json : {}
         end
+      end
+
+      def read_json
+        @files.new(File.expand_path('~/.claude.json')).read
+      rescue JSON::ParserError, SystemCallError, EncodingError
+        nil
       end
     end
   end

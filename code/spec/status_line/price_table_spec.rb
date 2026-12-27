@@ -27,168 +27,54 @@ describe Dude::StatusLine::PriceTable do
     }
   end
 
-  let(:usage) do
+  let(:rate_file) { Object.new }
+  let(:sut) { Dude::StatusLine::PriceTable.new }
+  let(:opus) { 'claude-opus-4-6' }
+  let(:unknown) { 'claude-unknown-model' }
+  let(:warning) { output(/Unknown model: #{unknown}/).to_stderr }
+  let(:input_only) { { 'input_tokens' => 1_000_000 } }
+  let(:both) { { 'input_tokens' => 1_000_000, 'output_tokens' => 1_000_000 } }
+  let(:halves) { { 'input_tokens' => 500_000, 'output_tokens' => 500_000 } }
+
+  let(:every) do
     {
-      'input_tokens' => 0,
-      'output_tokens' => 0,
-      'cache_creation_input_tokens' => 0,
-      'cache_read_input_tokens' => 0
+      'input_tokens' => 1_000_000,
+      'output_tokens' => 1_000_000,
+      'cache_creation_input_tokens' => 1_000_000,
+      'cache_read_input_tokens' => 1_000_000
     }
   end
 
-  let(:sut) { Dude::StatusLine::PriceTable.new }
-
   before do
-    stub(File).read { JSON.generate(rates) }
-    stub(JSON).parse { rates }
+    mock(Dude::StatusLine::RateFile).new.with_no_args { rate_file }
+    mock(rate_file).read.with_no_args { rates }
   end
 
   describe '#cost' do
-    context 'with opus model' do
-      it 'calculates cost with input and output tokens' do
-        usage['input_tokens'] = 1_000_000
-        usage['output_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-opus-4-6', usage)
-
-        expect(cost).to eq(30.0)
-      end
-
-      it 'applies cache creation rate' do
-        usage['cache_creation_input_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-opus-4-6', usage)
-
-        expect(cost).to eq(6.25)
-      end
-
-      it 'applies cache read rate' do
-        usage['cache_read_input_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-opus-4-6', usage)
-
-        expect(cost).to eq(0.5)
-      end
-
-      it 'combines all token types' do
-        usage['input_tokens'] = 1_000_000
-        usage['output_tokens'] = 1_000_000
-        usage['cache_creation_input_tokens'] = 1_000_000
-        usage['cache_read_input_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-opus-4-6', usage)
-
-        expect(cost).to eq(36.75)
-      end
+    [
+      ['opus input', 'opus', 'input_tokens', 5],
+      ['opus output', 'opus', 'output_tokens', 25],
+      ['opus cache write', 'opus', 'cache_creation_input_tokens', 6.25],
+      ['opus cache read', 'opus', 'cache_read_input_tokens', 0.5],
+      ['sonnet input', 'sonnet', 'input_tokens', 3],
+      ['sonnet output', 'sonnet', 'output_tokens', 15],
+      ['sonnet cache write', 'sonnet', 'cache_creation_input_tokens', 3.75],
+      ['sonnet cache read', 'sonnet', 'cache_read_input_tokens', 0.3],
+      ['haiku input', 'haiku', 'input_tokens', 1],
+      ['haiku output', 'haiku', 'output_tokens', 5],
+      ['haiku cache write', 'haiku', 'cache_creation_input_tokens', 1.25],
+      ['haiku cache read', 'haiku', 'cache_read_input_tokens', 0.1]
+    ].each do |name, family, token, wanted|
+      model = "claude-#{family}-4-6"
+      it(name) { expect(sut.cost(model, token => 1_000_000)).to eq(wanted) }
     end
 
-    context 'with sonnet model' do
-      it 'applies sonnet input rate' do
-        usage['input_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-sonnet-4-6', usage)
-
-        expect(cost).to eq(3.0)
-      end
-
-      it 'applies sonnet output rate' do
-        usage['output_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-sonnet-4-6', usage)
-
-        expect(cost).to eq(15.0)
-      end
-
-      it 'applies sonnet cache creation rate' do
-        usage['cache_creation_input_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-sonnet-4-6', usage)
-
-        expect(cost).to eq(3.75)
-      end
-
-      it 'applies sonnet cache read rate' do
-        usage['cache_read_input_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-sonnet-4-6', usage)
-
-        expect(cost).to eq(0.3)
-      end
-    end
-
-    context 'with haiku model' do
-      it 'applies haiku input rate' do
-        usage['input_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-haiku-4-5', usage)
-
-        expect(cost).to eq(1.0)
-      end
-
-      it 'applies haiku output rate' do
-        usage['output_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-haiku-4-5', usage)
-
-        expect(cost).to eq(5.0)
-      end
-
-      it 'applies haiku cache creation rate' do
-        usage['cache_creation_input_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-haiku-4-5', usage)
-
-        expect(cost).to eq(1.25)
-      end
-
-      it 'applies haiku cache read rate' do
-        usage['cache_read_input_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-haiku-4-5', usage)
-
-        expect(cost).to eq(0.1)
-      end
-    end
-
-    context 'with unknown model' do
-      it 'uses opus rates' do
-        usage['input_tokens'] = 1_000_000
-        usage['output_tokens'] = 1_000_000
-
-        cost = sut.cost('claude-unknown-model', usage)
-
-        expect(cost).to eq(30.0)
-      end
-
-      it 'logs the model id' do
-        expect { sut.cost('claude-unknown-model', usage) }
-          .to output(/Unknown model: claude-unknown-model/).to_stderr
-      end
-    end
-
-    context 'with missing usage keys' do
-      it 'treats missing keys as zero' do
-        cost = sut.cost('claude-opus-4-6', { 'input_tokens' => 1_000_000 })
-
-        expect(cost).to eq(5.0)
-      end
-
-      it 'handles completely empty usage' do
-        cost = sut.cost('claude-opus-4-6', {})
-
-        expect(cost).to eq(0.0)
-      end
-    end
-
-    context 'with fractional tokens' do
-      it 'calculates fractional costs' do
-        usage['input_tokens'] = 500_000
-        usage['output_tokens'] = 500_000
-
-        cost = sut.cost('claude-opus-4-6', usage)
-
-        expect(cost).to eq(15.0)
-      end
-    end
+    it('sums input and output') { expect(sut.cost(opus, both)).to eq(30.0) }
+    it('sums all token types') { expect(sut.cost(opus, every)).to eq(36.75) }
+    it('uses opus for unknown') { expect(sut.cost(unknown, both)).to eq(30.0) }
+    it('logs the model id') { expect { sut.cost(unknown, {}) }.to warning }
+    it('missing is zero') { expect(sut.cost(opus, input_only)).to eq(5.0) }
+    it('handles empty usage') { expect(sut.cost(opus, {})).to eq(0.0) }
+    it('prices fractions') { expect(sut.cost(opus, halves)).to eq(15.0) }
   end
 end

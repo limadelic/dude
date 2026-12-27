@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/limadelic/eli.git
-  revision: 9e08ffe5bae2f48070187bb8c1d7d18acd23b57e
-  branch: port5
+  revision: 792352a58a6c830d14971338a3a21ba84230551e
+  ref: 792352a58a6c830d14971338a3a21ba84230551e
   specs:
     elint (0.0.2)
 
@@ -10,7 +10,7 @@ PATH
   specs:
     duder (0.2.7)
       cronex
-      elint (~> 0.0.1)
+      elint (~> 0.0.2)
       thor
 
 GEM
@@ -61,7 +61,7 @@ GEM
     mini_mime (1.1.5)
     multi_test (1.1.0)
     parallel (1.27.0)
-    parser (3.3.11.1)
+    parser (3.3.13.0)
       ast (~> 2.4.1)
       racc
     prism (1.9.0)
@@ -83,18 +83,18 @@ GEM
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
     rspec-support (3.13.7)
-    rubocop (1.86.0)
-      json (~> 2.3)
+    rubocop (1.92.2)
+      json (>= 2.3)
       language_server-protocol (~> 3.17.0.2)
       lint_roller (~> 1.1.0)
-      parallel (~> 1.10)
+      parallel (>= 1.10)
       parser (>= 3.3.0.2)
       rainbow (>= 2.2.2, < 4.0)
-      regexp_parser (>= 2.9.3, < 3.0)
+      regexp_parser (>= 2.11.3, < 3.0)
       rubocop-ast (>= 1.49.0, < 2.0)
       ruby-progressbar (~> 1.7)
       unicode-display_width (>= 2.4.0, < 4.0)
-    rubocop-ast (1.49.1)
+    rubocop-ast (1.50.0)
       parser (>= 3.3.7.2)
       prism (~> 1.7)
     ruby-progressbar (1.13.0)
@@ -114,7 +114,6 @@ GEM
     unicode-display_width (3.2.0)
       unicode-emoji (~> 4.1)
     unicode-emoji (4.2.0)
-    webrick (1.9.2)
 
 PLATFORMS
   arm64-darwin-24
@@ -128,9 +127,8 @@ DEPENDENCIES
   rake
   rr
   rspec
-  rubocop
+  rubocop (= 1.92.2)
   simplecov
-  webrick
 
 BUNDLED WITH
    2.6.9

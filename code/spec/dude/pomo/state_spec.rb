@@ -1,22 +1,14 @@
 require_relative '../../spec_helper'
 require 'dude/pomo/state'
-require 'tmpdir'
 
 describe Dude::Pomo::State do
-  around do |example|
-    old = ENV.fetch('POMO_STATUS_FILE', nil)
-    Dir.mktmpdir do |dir|
-      @dir = File.realpath(dir)
-      ENV['POMO_STATUS_FILE'] = File.join(@dir, 'pomo.status')
-      example.run
-    end
-  ensure
-    ENV['POMO_STATUS_FILE'] = old
-  end
+  include RR::DSL
 
-  let(:sut) { described_class.new }
-  let(:status) { File.join(@dir, 'pomo.status') }
-  let(:lock) { File.join(@dir, 'pomo.lock') }
+  let(:files) { Object.new }
+  let(:env) { { 'POMO_STATUS_FILE' => '/x/pomo.status' } }
+  let(:sut) { described_class.new(files: files, env: env) }
+  let(:status) { '/x/pomo.status' }
+  let(:lock) { '/x/pomo.lock' }
 
   it 'reads the status file from POMO_STATUS_FILE' do
     expect(sut.status_path).to eq(status)
@@ -27,76 +19,106 @@ describe Dude::Pomo::State do
   end
 
   context 'with no POMO_STATUS_FILE' do
-    before { ENV.delete('POMO_STATUS_FILE') }
+    let(:env) { {} }
 
-    it 'defaults to /tmp/pomo.status and /tmp/pomo.lock' do
-      expect([sut.status_path, sut.lock_path])
-        .to eq(%w[/tmp/pomo.status /tmp/pomo.lock])
+    it 'defaults the status file to /tmp/pomo.status' do
+      expect(sut.status_path).to eq('/tmp/pomo.status')
+    end
+
+    it 'defaults the lock to /tmp/pomo.lock' do
+      expect(sut.lock_path).to eq('/tmp/pomo.lock')
     end
   end
 
   describe '#read' do
-    it 'is nil with no status file' do
-      expect(sut.read).to be_nil
-    end
-
-    context 'with a transitioning status' do
-      before { File.write(status, "transitioning|1700000000|2\n") }
+    context 'with no status file' do
+      before { stub(files).exist?(status) { false } }
 
       it 'is nil' do
         expect(sut.read).to be_nil
       end
     end
 
-    context 'with a work status of round 3' do
-      before { File.write(status, "work|1700000000|3\n") }
+    context 'with a status file' do
+      before { stub(files).exist?(status) { true } }
 
-      it 'reads the label, the end time and the round' do
-        expect(sut.read).to eq(['work', 1_700_000_000, 3])
+      context 'with a transitioning status' do
+        before { stub(files).read(status) { "transitioning|1700000000|2\n" } }
+
+        it 'is nil' do
+          expect(sut.read).to be_nil
+        end
       end
-    end
 
-    context 'with a break status with no round' do
-      before { File.write(status, 'break|1700000300') }
+      context 'with a work status of round 3' do
+        before { stub(files).read(status) { "work|1700000000|3\n" } }
 
-      it 'takes the round as 1' do
-        expect(sut.read).to eq(['break', 1_700_000_300, 1])
+        it 'reads the label, the end time and the round' do
+          expect(sut.read).to eq(['work', 1_700_000_000, 3])
+        end
+      end
+
+      context 'with a break status with no round' do
+        before { stub(files).read(status) { 'break|1700000300' } }
+
+        it 'takes the round as 1' do
+          expect(sut.read).to eq(['break', 1_700_000_300, 1])
+        end
+      end
+
+      context 'with a long break of round 4' do
+        before { stub(files).read(status) { "long break|1700000900|4\n" } }
+
+        it 'reads the long break with its end time and round' do
+          expect(sut.read).to eq(['long break', 1_700_000_900, 4])
+        end
       end
     end
   end
 
   describe '#write' do
     context 'with a work phase of round 2' do
-      before { sut.write('work', 1_700_000_000, 2) }
+      before { mock(files).write(status, "work|1700000000|2\n") }
 
       it 'writes one line of label, end time and round' do
-        expect(File.read(status)).to eq("work|1700000000|2\n")
+        sut.write('work', 1_700_000_000, 2)
       end
     end
 
     context 'with a long break of round 4' do
-      before { sut.write('long break', 1_700_000_900, 4) }
+      before { mock(files).write(status, "long break|1700000900|4\n") }
 
-      it 'reads back what it wrote' do
-        expect(sut.read).to eq(['long break', 1_700_000_900, 4])
+      it 'writes the long break with its end time and round' do
+        sut.write('long break', 1_700_000_900, 4)
       end
     end
   end
 
   describe 'lock' do
-    it 'has no pid with no lock file' do
-      expect(sut.locked_pid).to be_nil
+    context 'with no lock file' do
+      before { stub(files).exist?(lock) { false } }
+
+      it 'has no pid' do
+        expect(sut.locked_pid).to be_nil
+      end
     end
 
     context 'with pid 4242 locked' do
-      before { sut.lock(4242) }
+      before do
+        stub(files).exist?(lock) { true }
+        stub(files).read(lock) { "4242\n" }
+      end
 
       it 'reads back the pid it wrote' do
         expect(sut.locked_pid).to eq(4242)
       end
+    end
+
+    context 'with pid 4242 to lock' do
+      before { mock(files).write(lock, "4242\n") }
 
       it 'writes the lock beside the status file' do
-        expect(File.read(lock)).to eq("4242\n")
+        sut.lock(4242)
       end
     end
   end
@@ -104,19 +126,24 @@ describe Dude::Pomo::State do
   describe '#clear' do
     context 'with a status and a lock' do
       before do
-        sut.write('work', 1_700_000_000, 1)
-        sut.lock(4242)
-        sut.clear
+        stub(files).exist? { true }
+        mock(files).delete(status)
+        mock(files).delete(lock)
       end
 
       it 'takes the status and the lock away' do
-        expect([File.exist?(status), File.exist?(lock)]).to eq([false, false])
+        sut.clear
       end
     end
 
     context 'with no file' do
+      before do
+        stub(files).exist? { false }
+        dont_allow(files).delete
+      end
+
       it 'does nothing' do
-        expect { sut.clear }.not_to raise_error
+        sut.clear
       end
     end
   end

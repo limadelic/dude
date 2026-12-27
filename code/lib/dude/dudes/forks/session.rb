@@ -2,8 +2,8 @@ require_relative '../claude'
 require_relative 'start'
 require_relative '../fresh_jobs'
 require_relative '../resume_flags'
-require_relative '../start_folder'
-require_relative '../transcript_wait'
+require_relative '../birth/start_folder'
+require_relative '../birth/transcript_wait'
 
 module Dude
   module Dudes
@@ -17,14 +17,14 @@ module Dude
         end
 
         def start
-          registry = ResumeFlags.default_registry
+          registry = ResumeFlags.loaded
           id = Start.new(@name, folder, @dude, registry).call
           fail_same if id == @dude.id
           id
         end
 
         def wait(id)
-          return if TranscriptWait.new(id).call
+          return if Birth::TranscriptWait.new(id).call
 
           raise Claude::Failed, "no transcript for #{@name}"
         end
@@ -34,7 +34,7 @@ module Dude
         private
 
         def folder
-          home = StartFolder.of(@dude.name, @dude.dom, @registry)
+          home = Birth::StartFolder.of(@dude.name, @dude.dom, @registry)
           raise Claude::Failed, 'no folder' unless home
 
           File.expand_path(home)

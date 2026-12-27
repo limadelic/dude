@@ -16,8 +16,9 @@ describe Dude::Dom::Retirement do
   end
 
   describe '#remove' do
+    before { mock(roster).remove('doms', 'zulu') }
+
     it 'marks the dom, then prints it' do
-      mock(roster).remove('doms', 'zulu')
       expect { sut.remove }.to output("removed: 🦓 zulu\n").to_stdout
     end
   end
@@ -28,15 +29,17 @@ describe Dude::Dom::Retirement do
         { 'zulu' => { 'label' => '~/dom/zulu🦓', 'removed' => true } }
       end
 
+      before { mock(roster).restore('doms', 'zulu') }
+
       it 'unmarks the dom, then prints it' do
-        mock(roster).restore('doms', 'zulu')
         expect { sut.restore }.to output("back: 🦓 zulu\n").to_stdout
       end
     end
 
     context 'when the dom is not marked' do
+      before { dont_allow(roster).restore }
+
       it 'prints nothing' do
-        dont_allow(roster).restore
         expect { sut.restore }.not_to output.to_stdout
       end
     end
@@ -51,14 +54,20 @@ describe Dude::Dom::Retirement do
       }
     end
 
-    it 'prints the removed fork with no icon' do
-      mock(roster).remove('doms', 'fig ⑂ feat')
-      expect { sut.remove }.to output("removed: fig ⑂ feat\n").to_stdout
+    describe '#remove' do
+      before { mock(roster).remove('doms', 'fig ⑂ feat') }
+
+      it 'prints the removed fork with no icon' do
+        expect { sut.remove }.to output("removed: fig ⑂ feat\n").to_stdout
+      end
     end
 
-    it 'prints the restored fork with no icon' do
-      mock(roster).restore('doms', 'fig ⑂ feat')
-      expect { sut.restore }.to output("back: fig ⑂ feat\n").to_stdout
+    describe '#restore' do
+      before { mock(roster).restore('doms', 'fig ⑂ feat') }
+
+      it 'prints the restored fork with no icon' do
+        expect { sut.restore }.to output("back: fig ⑂ feat\n").to_stdout
+      end
     end
   end
 end

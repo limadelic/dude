@@ -1,273 +1,533 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/dom_links'
-require 'tmpdir'
 
 describe Dude::Uninstall::DomLinks do
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @root = File.realpath(dir)
-      @dom = File.join(@root, 'dom')
-      @folder = File.join(@root, 'folder')
-      Dir.mkdir(@dom)
-      example.run
-    end
-  end
+  include RR::DSL
 
+  let(:disk) { Object.new }
+  let(:dom) { '/roster/dom' }
+  let(:folder) { '/roster/folder' }
   let(:made) { { 'ann' => { 'label' => '~/dom/ann  🐶', 'path' => '/code' } } }
   let(:gone) { { 'ann' => { 'home' => '/h/ann', 'dom' => 'ann' } } }
-
-  def link(name, target) = File.symlink(target, File.join(@dom, name))
-
-  def made_links
-    link('ann', '/code')
-    link('ann  🐶', 'ann')
+  let(:fork) { 'ann⑂fast' }
+  let(:fork_row) do
+    { 'label' => "~/dom/#{fork}", 'path' => '/code', 'parent' => 'ann' }
   end
+
+  before do
+    %w[
+      / /h /h/ann /h/bob /elsewhere /code /nowhere /nowhere-else /roster
+      /roster/ann /roster/dom /roster/dom/ann /roster/dom/alias/ann
+      /roster/folder /roster/folder/ann
+    ].each { stub(disk).real(_1) { nil } }
+  end
+
+  def at(name) = File.join(dom, name)
 
   def sut(doms = made, rows = gone, names = ['ann'])
-    described_class.new(@dom, @folder, doms, rows, names)
+    described_class.new(dom, folder, doms, rows, names, disk: disk)
   end
 
-  def path(name) = File.join(@dom, name)
-
-  def moved?(name) = File.symlink?(File.join(@folder, 'dom', name))
-
-  def here?(name) = File.symlink?(path(name))
-
-  it 'plans both links of a dom with no staying dude' do
-    made_links
-    plan = sut.plan
-    expect(plan.leaving).to eq ['ann']
-    expect(plan.moves).to eq [['ann', 'ann'], ['ann  🐶', 'ann']]
-    expect(plan.notes).to eq []
+  def folder_has(*names)
+    stub(disk).dir?(dom) { true }
+    stub(disk).readable?(dom) { true }
+    stub(disk).children(dom) { names }
   end
 
-  it 'moves both links and removes the empty dom folder' do
-    made_links
-    expect(sut.move(sut.plan)).to eq [[], []]
-    expect(moved?('ann')).to be true
-    expect(moved?('ann  🐶')).to be true
-    expect(Dir.exist?(@dom)).to be false
+  def stub_moves(*names, ok: true)
+    names.each { stub(disk).move(at(_1), File.join(folder, 'dom', _1)) { ok } }
   end
 
-  it 'keeps the dom folder when a user file is in it' do
-    made_links
-    File.write(path('notes.txt'), 'mine')
-    sut.move(sut.plan)
-    expect(Dir.exist?(@dom)).to be true
+  def entry(name, target)
+    stub(disk).exist?(at(name)) { true }
+    stub(disk).link?(at(name)) { true }
+    stub(disk).readlink(at(name)) { target }
   end
 
-  it 'plans no move when the dom is not in the roster' do
-    made_links
-    plan = sut({}, gone, ['ann']).plan
-    expect(plan.moves).to eq []
-    expect(here?('ann')).to be true
+  def plain(name)
+    stub(disk).exist?(at(name)) { true }
+    stub(disk).link?(at(name)) { false }
   end
 
-  it 'plans nothing when both links are missing' do
-    plan = sut.plan
-    expect(plan.leaving).to eq ['ann']
-    expect(plan.moves).to eq []
+  def absent(name)
+    stub(disk).exist?(at(name)) { false }
+    stub(disk).link?(at(name)) { false }
   end
 
-  it 'leaves the row when the dom has a path and no label' do
-    link('ann', '/code')
-    plan = sut({ 'ann' => { 'path' => '/code' } }).plan
-    expect(plan.leaving).to eq ['ann']
-    expect(plan.moves).to eq [['ann', 'ann']]
-    expect(plan.notes).to eq []
+  def made_links
+    folder_has('ann', 'ann  🐶')
+    entry('ann', '/code')
+    entry('ann  🐶', 'ann')
   end
 
-  it 'leaves the row when the dom has a label and no path' do
-    link('ann  🐶', 'ann')
-    plan = sut({ 'ann' => { 'label' => '~/dom/ann  🐶' } }).plan
-    expect(plan.leaving).to eq ['ann']
-    expect(plan.moves).to eq [['ann  🐶', 'ann']]
-    expect(plan.notes).to eq []
+  context 'with both links of a dom and no staying dude' do
+    before { made_links }
+
+    let(:plan) { sut.plan }
+    let(:moves) { [['ann', 'ann'], ['ann  🐶', 'ann']] }
+
+    it('leaves the dom name') { expect(plan.leaving).to eq ['ann'] }
+    it('moves both links') { expect(plan.moves).to eq moves }
+    it('names nothing') { expect(plan.notes).to eq [] }
   end
 
-  it 'skips a dom with neither label nor path and names nothing' do
-    link('ann', '/code')
-    plan = sut({ 'ann' => {} }).plan
-    expect(plan.leaving).to eq ['ann']
-    expect(plan.moves).to eq []
-    expect(plan.notes).to eq []
-  end
-
-  it 'keeps a dom whose dude stays and names its links' do
-    made_links
-    rows = gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' })
-    plan = sut(made, rows, []).plan
-    expect(plan.leaving).to eq []
-    expect(plan.notes)
-      .to eq [
-        "#{path('ann')} (its dudes stay)",
-        "#{path('ann  🐶')} (its dudes stay)"
-      ]
-    expect(here?('ann')).to be true
-  end
-
-  it 'keeps every link of a dom when ann goes and bob stays' do
-    made_links
-    link('bob', '/h/bob')
-    link('team', '/elsewhere')
-    rows = gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' })
-    dom = sut(made, rows, ['ann'])
-    dom.move(dom.plan)
-    expect(['ann', 'ann  🐶', 'bob', 'team'].map { here?(_1) }).to all(be true)
-  end
-
-  it 'keeps a link whose text is not the row path and names it' do
-    link('ann', '/elsewhere')
-    link('ann  🐶', 'ann')
-    plan = sut.plan
-    expect(plan.leaving).to eq []
-    expect(plan.notes).to eq ["#{path('ann')} (not made by dude)"]
-    expect(plan.moves).to eq [['ann  🐶', 'ann']]
-  end
-
-  it 'keeps a link whose text is not the dom name and names it' do
-    link('ann', '/code')
-    link('ann  🐶', 'other')
-    plan = sut.plan
-    expect(plan.notes).to eq ["#{path('ann  🐶')} (not made by dude)"]
-    expect(plan.leaving).to eq []
-  end
-
-  it 'keeps a dom link that is a folder and names it' do
-    Dir.mkdir(path('ann'))
-    expect(sut.plan.notes).to eq ["#{path('ann')} (not made by dude)"]
-  end
-
-  it 'names a link that cannot move and keeps its dom row' do
-    made_links
-    allow(Dude::Uninstall::Mover).to receive(:move).and_return(false)
-    notes, failed = sut.move(sut.plan)
-    expect(notes)
-      .to eq [
-        "#{path('ann')} (cannot move)",
-        "#{path('ann  🐶')} (cannot move)"
-      ]
-    expect(failed).to eq ['ann', 'ann']
-  end
-
-  context 'with a fork of a dom' do
-    let(:fork) { 'ann⑂fast' }
-    let(:doms) do
-      row = { 'label' => "~/dom/#{fork}", 'path' => '/code', 'parent' => 'ann' }
-      made.merge(fork => row)
+  context 'when both links move' do
+    before do
+      made_links
+      mock(disk).move(at('ann'), File.join(folder, 'dom', 'ann')) { true }
+      mock(disk).move(at('ann  🐶'), File.join(folder, 'dom', 'ann  🐶')) { true }
+      stub(disk).empty?(dom) { true }
+      mock(disk).rmdir(dom)
     end
+
+    let(:result) { sut.move(sut.plan) }
+
+    it('returns no failures') { expect(result).to eq [[], []] }
+  end
+
+  context 'when a user file is in the dom' do
+    before do
+      made_links
+      stub_moves('ann', 'ann  🐶')
+      stub(disk).empty?(dom) { false }
+      dont_allow(disk).rmdir
+    end
+
+    it('keeps the dom folder') { sut.move(sut.plan) }
+  end
+
+  context 'when the dom is not in the roster' do
+    before do
+      made_links
+      dont_allow(disk).move
+    end
+
+    let(:plan) { sut({}, gone, ['ann']).plan }
+
+    it('plans no move') { expect(plan.moves).to eq [] }
+    it('keeps the link') { expect(plan.notes).to eq [] }
+  end
+
+  context 'with a second dom after a note' do
+    let(:doms) { made.merge('bob' => { 'path' => '/b' }) }
+
+    before do
+      folder_has('ann', 'ann  🐶', 'bob')
+      entry('ann', '/elsewhere')
+      entry('ann  🐶', 'ann')
+      absent('bob')
+    end
+
+    it('leaves the second dom') { expect(sut(doms).plan.leaving).to eq ['bob'] }
+  end
+
+  context 'when both links are missing' do
+    before do
+      folder_has
+      absent('ann')
+      absent('ann  🐶')
+    end
+
+    let(:plan) { sut.plan }
+
+    it('leaves the dom name') { expect(plan.leaving).to eq ['ann'] }
+    it('plans no move') { expect(plan.moves).to eq [] }
+  end
+
+  context 'when the dom has a path and no label' do
+    before do
+      folder_has('ann')
+      entry('ann', '/code')
+    end
+
+    let(:plan) { sut({ 'ann' => { 'path' => '/code' } }).plan }
+
+    it('leaves the row') { expect(plan.leaving).to eq ['ann'] }
+    it('moves the path link') { expect(plan.moves).to eq [['ann', 'ann']] }
+    it('names nothing') { expect(plan.notes).to eq [] }
+  end
+
+  context 'when the dom has a label and no path' do
+    before do
+      folder_has('ann  🐶')
+      entry('ann  🐶', 'ann')
+    end
+
+    let(:plan) { sut({ 'ann' => { 'label' => '~/dom/ann  🐶' } }).plan }
+    let(:moves) { [['ann  🐶', 'ann']] }
+
+    it('leaves the row') { expect(plan.leaving).to eq ['ann'] }
+    it('moves the label link') { expect(plan.moves).to eq moves }
+    it('names nothing') { expect(plan.notes).to eq [] }
+  end
+
+  context 'when the dom has neither label nor path' do
+    before do
+      folder_has('ann')
+      entry('ann', '/code')
+    end
+
+    let(:plan) { sut({ 'ann' => {} }).plan }
+
+    it('leaves the row') { expect(plan.leaving).to eq ['ann'] }
+    it('moves nothing') { expect(plan.moves).to eq [] }
+    it('names nothing') { expect(plan.notes).to eq [] }
+  end
+
+  context 'with bob who stays in the dom of ann' do
+    let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' }) }
+    let(:notes) { ['ann', 'ann  🐶'].map { "#{at(_1)} (its dudes stay)" } }
+
+    before { made_links }
+
+    let(:plan) { sut(made, rows, []).plan.to_a }
+
+    it('keeps dom and names links') { expect(plan).to eq([[], [], notes]) }
+  end
+
+  context 'when the dom stays and its links are gone' do
+    let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' }) }
+
+    before do
+      folder_has
+      absent('ann')
+      absent('ann  🐶')
+    end
+
+    it('keeps the row') { expect(sut(made, rows, []).plan.leaving).to eq [] }
+  end
+
+  context 'with other links in the folder' do
+    let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' }) }
+
+    before do
+      folder_has('ann', 'ann  🐶', 'bob', 'team')
+      entry('ann', '/code')
+      entry('ann  🐶', 'ann')
+      entry('bob', '/h/bob')
+      entry('team', '/elsewhere')
+      dont_allow(disk).move
+    end
+
+    it('keeps each link') { sut(made, rows).move(sut(made, rows).plan) }
+  end
+
+  context 'with a link whose text is not the row path' do
+    let(:notes) { ["#{at('ann')} (not made by dude)"] }
+    let(:moves) { [['ann  🐶', 'ann']] }
+
+    before do
+      folder_has('ann', 'ann  🐶')
+      entry('ann', '/elsewhere')
+      entry('ann  🐶', 'ann')
+    end
+
+    let(:plan) { sut.plan }
+
+    it('keeps it and names it') { expect(plan.to_a).to eq([[], moves, notes]) }
+  end
+
+  context 'with a link whose text is not the dom name' do
+    before do
+      folder_has('ann', 'ann  🐶')
+      entry('ann', '/code')
+      entry('ann  🐶', 'other')
+    end
+
+    let(:plan) { sut.plan }
+
+    let(:notes) { ["#{at('ann  🐶')} (not made by dude)"] }
+
+    it('names the link') { expect(plan.notes).to eq notes }
+    it('leaves the row') { expect(plan.leaving).to eq [] }
+  end
+
+  context 'with a dom link that is a folder' do
+    before do
+      folder_has('ann')
+      plain('ann')
+      absent('ann  🐶')
+    end
+
+    let(:notes) { ["#{at('ann')} (not made by dude)"] }
+
+    it('names the folder') { expect(sut.plan.notes).to eq notes }
+  end
+
+  context 'when a link is dangling' do
+    let(:moves) { [['ann', 'ann']] }
+
+    before do
+      folder_has('ann')
+      stub(disk).exist?(at('ann')) { false }
+      stub(disk).link?(at('ann')) { true }
+      stub(disk).readlink(at('ann')) { '/code' }
+      absent('ann  🐶')
+    end
+
+    it('moves the dangling link') { expect(sut.plan.moves).to eq moves }
+  end
+
+  context 'when no link can move' do
+    let(:notes) { ['ann', 'ann  🐶'].map { "#{at(_1)} (cannot move)" } }
 
     before do
       made_links
-      link(fork, 'ann')
+      stub_moves('ann', 'ann  🐶', ok: false)
+      stub(disk).empty?(dom) { true }
+      dont_allow(disk).rmdir
     end
 
-    it 'takes the link of the fork that points to its parent' do
-      plan = sut(doms).plan
-      expect(plan.leaving).to eq ['ann', fork]
-      expect(plan.moves.last).to eq [fork, fork]
-      expect(plan.notes).to eq []
+    let(:result) { sut.move(sut.plan) }
+
+    it('names each link') { expect(result.first).to eq notes }
+    it('keeps the dom row') { expect(result.last).to eq %w[ann ann] }
+    it('keeps the empty dom folder') { sut.move(sut.plan) }
+  end
+
+  context 'with a fork of a dom' do
+    let(:doms) { made.merge(fork => fork_row) }
+
+    before do
+      folder_has('ann', 'ann  🐶', fork)
+      entry('ann', '/code')
+      entry('ann  🐶', 'ann')
+      entry(fork, 'ann')
     end
 
-    it 'keeps the parent when a dude of the fork stays' do
-      rows = gone.merge('bob' => { 'home' => '/h/bob', 'dom' => fork })
-      plan = sut(doms, rows).plan
-      expect(plan.leaving).to eq []
-      expect(plan.moves).to eq []
+    let(:plan) { sut(doms).plan }
+    let(:leaving) { ['ann', fork] }
+    let(:parent_moves) { [['ann', 'ann'], ['ann  🐶', 'ann']] }
+
+    it('leaves the parent and the fork') { expect(plan.leaving).to eq leaving }
+    it('moves the parents') { expect(plan.moves.first(2)).to eq parent_moves }
+    it('moves the fork link') { expect(plan.moves.last).to eq [fork, fork] }
+    it('names nothing') { expect(plan.notes).to eq [] }
+
+    context 'when a dude of the fork stays' do
+      let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => fork }) }
+      let(:plan) { sut(doms, rows).plan }
+
+      it('leaves nothing') { expect(plan.leaving).to eq [] }
+      it('moves nothing') { expect(plan.moves).to eq [] }
     end
 
-    it 'moves the fork link to the folder and removes the dom folder' do
-      dom = sut(doms)
-      expect(dom.move(dom.plan)).to eq [[], []]
-      expect(moved?(fork)).to be true
-      expect(File.readlink(File.join(@folder, 'dom', fork))).to eq 'ann'
-      expect(Dir.exist?(@dom)).to be false
+    context 'when a dude of the parent stays' do
+      let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' }) }
+      let(:plan) { sut(doms, rows).plan }
+      let(:kept_notes) { [kept('ann'), kept('ann  🐶'), kept(fork)] }
+
+      def kept(name) = "#{at(name)} (its dudes stay)"
+
+      it('names the kept links') { expect(plan.notes).to eq kept_notes }
+      it('moves nothing') { expect(plan.moves).to eq [] }
+    end
+
+    context 'when the fork moves' do
+      before do
+        stub_moves('ann', 'ann  🐶')
+        stub(disk).empty?(dom) { true }
+        mock(disk).move(at(fork), File.join(folder, 'dom', fork)) { true }
+        mock(disk).rmdir(dom)
+      end
+
+      it('moves the fork, then the dom') { sut(doms).move(sut(doms).plan) }
     end
   end
 
-  it 'names a link to a gone dude home and keeps it' do
-    link('bob', '/h/ann')
-    expect(sut.plan.notes).to eq ["#{path('bob')} (points to a gone dude home)"]
-    expect(here?('bob')).to be true
+  context 'with a fork whose parent row is gone' do
+    let(:doms) { { fork => fork_row } }
+    let(:plan) { sut(doms).plan }
+    let(:notes) { ["#{at('ann')} (points to a gone dude home)"] }
+
+    before do
+      folder_has('ann', fork)
+      entry('ann', '/h/ann')
+      entry(fork, 'ann')
+    end
+
+    it('names the parent link as gone') { expect(plan.notes).to eq notes }
+    it('leaves a fork with no parent row') { expect(plan.leaving).to eq [fork] }
   end
 
-  it 'names a link to a gone dude home by its real path' do
-    real = File.join(@root, 'ann-real')
-    Dir.mkdir(real)
-    alias_path = File.join(@root, 'alias')
-    File.symlink(real, alias_path)
-    link('bob', real)
-    rows = { 'ann' => { 'home' => alias_path } }
-    expect(sut(made, rows, ['ann']).plan.notes)
-      .to eq [
-        "#{path('bob')} (points to a gone dude home)"
-      ]
+  context 'with a dom link to a gone home' do
+    let(:notes) { ["#{at('ann')} (not made by dude)"] }
+
+    before do
+      folder_has('ann', 'ann  🐶')
+      entry('ann', '/h/ann')
+      entry('ann  🐶', 'ann')
+    end
+
+    it('names the link once') { expect(sut.plan.notes).to eq notes }
   end
 
-  it 'names a link to a stayed dude home' do
-    link('bob', '/h/bob')
-    rows = gone.merge('bob' => { 'home' => '/h/bob' })
-    expect(
-      sut(
-        made, rows,
-        []
-      ).plan.notes
-    ).to eq ["#{path('bob')} (its dude stays)"]
+  context 'with a link to a dude home' do
+    let(:rows) { gone }
+    let(:notes) { swept(sut(made, rows)) }
+    let(:went) { ["#{at('bob')} (points to a gone dude home)"] }
+    let(:stays) { ["#{at('bob')} (its dude stays)"] }
+
+    def swept(run) = run.plan.tap { run.move(_1) }.notes
+
+    before do
+      folder_has('bob')
+      absent('ann')
+      absent('ann  🐶')
+      dont_allow(disk).move
+      dont_allow(disk).rmdir
+    end
+
+    context 'when its dude went' do
+      before { entry('bob', '/h/ann') }
+
+      it('names it as gone') { expect(notes).to eq(went) }
+    end
+
+    context 'when a gone row has no home' do
+      let(:gone) { { 'ann' => {} } }
+
+      before { entry('bob', '.') }
+
+      it('names nothing') { expect(notes).to eq [] }
+    end
+
+    context 'when its dude stays' do
+      let(:rows) { gone.merge('bob' => { 'home' => '/h/bob' }) }
+
+      before { entry('bob', '/h/bob') }
+
+      it('names it as staying') { expect(notes).to eq(stays) }
+
+      context 'when a gone row has the same home' do
+        let(:gone) { { 'ann' => { 'home' => '/h/bob' } } }
+
+        it('names it as stayed') { expect(notes).to eq(stays) }
+      end
+    end
+
+    context 'with a home that has moved' do
+      let(:gone) { { 'ann' => { 'home' => '/roster/ann' } } }
+
+      context 'with a relative link' do
+        before { entry('bob', '../ann') }
+
+        it('names a relative link as gone') { expect(notes).to eq(went) }
+      end
+
+      context 'with a link through another link' do
+        before do
+          entry('alias', '..')
+          entry('bob', "#{at('alias')}/ann")
+          stub(disk).real(at('alias')) { '/roster' }
+        end
+
+        it('names a link through a link as gone') { expect(notes).to eq(went) }
+      end
+    end
+
+    context 'with a home that the roster has through a link' do
+      let(:gone) { { 'ann' => { 'home' => '/roster/alias' } } }
+
+      before do
+        stub(disk).real('/roster/alias') { '/roster' }
+        entry('bob', '/roster')
+      end
+
+      it('names the real path as gone') { expect(notes).to eq(went) }
+
+      context 'when its dude stays' do
+        let(:rows) { { 'bob' => { 'home' => '/roster/alias' } } }
+
+        it('names the real path as staying') { expect(notes).to eq(stays) }
+      end
+    end
   end
 
-  it 'names a link to a stayed home by its real path' do
-    real = File.join(@root, 'bob-real')
-    Dir.mkdir(real)
-    alias_path = File.join(@root, 'alias')
-    File.symlink(real, alias_path)
-    link('bob', real)
-    rows = gone.merge('bob' => { 'home' => alias_path })
-    expect(
-      sut(
-        made, rows,
-        ['ann']
-      ).plan.notes
-    ).to eq ["#{path('bob')} (its dude stays)"]
+  context 'with a link to anything else' do
+    before do
+      folder_has('mine')
+      entry('mine', '/elsewhere')
+      absent('ann')
+      absent('ann  🐶')
+      dont_allow(disk).move
+    end
+
+    it('names nothing') { expect(sut.plan.notes).to eq [] }
+    it('keeps the link') { sut.move(sut.plan) }
   end
 
-  it 'names a link to a home that both a gone and a stayed row point to' do
-    link('bob', '/h/bob')
-    rows = { 'ann' => { 'home' => '/h/bob' }, 'bob' => { 'home' => '/h/bob' } }
-    expect(
-      sut(
-        made, rows,
-        ['ann']
-      ).plan.notes
-    ).to eq ["#{path('bob')} (its dude stays)"]
-    expect(here?('bob')).to be true
+  context 'with a plain file in the dom' do
+    before do
+      folder_has('mine')
+      plain('mine')
+      absent('ann')
+      absent('ann  🐶')
+      dont_allow(disk).readlink
+    end
+
+    it('names nothing') { expect(sut.plan.notes).to eq [] }
   end
 
-  it 'does not name a link to anything else' do
-    link('mine', '/elsewhere')
-    expect(sut.plan.notes).to eq []
-    expect(here?('mine')).to be true
+  context 'with a relative link in the dom' do
+    let(:gone) { { 'ann' => { 'home' => '/roster/folder/ann' } } }
+
+    before do
+      folder_has('bob')
+      entry('bob', 'ann')
+      absent('ann')
+      absent('ann  🐶')
+    end
+
+    let(:plan) { sut.plan }
+
+    it('reads it from the dom, not the folder') { expect(plan.notes).to eq [] }
   end
 
-  it 'does not name a link whose home is missing' do
-    link('ghost', '/nowhere')
-    rows = { 'ann' => { 'home' => '/nowhere-else' } }
-    expect(sut(made, rows, ['ann']).plan.notes).to eq []
+  context 'with a link whose home is missing' do
+    let(:rows) { { 'ann' => { 'home' => '/nowhere-else' } } }
+
+    before do
+      folder_has('ghost')
+      entry('ghost', '/nowhere')
+      absent('ann')
+      absent('ann  🐶')
+    end
+
+    it('names nothing') { expect(sut(made, rows).plan.notes).to eq [] }
   end
 
-  it 'keeps each dom and names the dom folder that it cannot read' do
-    made_links
-    File.chmod(0o000, @dom)
-    plan = sut.plan
-    expect(plan.notes).to eq ["#{@dom} (cannot read)"]
-    expect(plan.leaving).to eq []
-  ensure
-    File.chmod(0o755, @dom)
+  context 'with a dom folder that it cannot read' do
+    before do
+      stub(disk).dir?(dom) { true }
+      stub(disk).readable?(dom) { false }
+    end
+
+    let(:plan) { sut.plan.to_a }
+    let(:notes) { [[], [], ["#{dom} (cannot read)"]] }
+
+    it('keeps each dom and names the folder') { expect(plan).to eq notes }
   end
 
-  it 'does nothing when there is no dom folder' do
-    Dir.rmdir(@dom)
-    plan = sut.plan
-    expect(plan.notes).to eq []
-    expect(plan.moves).to eq []
+  context 'when there is no dom folder' do
+    before do
+      stub(disk).dir?(dom) { false }
+      absent('ann')
+      absent('ann  🐶')
+      dont_allow(disk).children
+    end
+
+    let(:plan) { sut.plan }
+
+    it('names nothing') { expect(plan.notes).to eq [] }
+    it('moves nothing') { expect(plan.moves).to eq [] }
+  end
+
+  context 'with no disk given' do
+    let(:without_disk) { described_class.new(dom, folder, {}, {}, []) }
+
+    before { mock(Dude::Uninstall::DomDisk).new { disk } }
+
+    it('builds the disk from DomDisk') { without_disk }
   end
 end

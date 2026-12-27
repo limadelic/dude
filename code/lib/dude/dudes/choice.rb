@@ -1,33 +1,34 @@
-require_relative '../name'
+require_relative '../grammar/name'
 require_relative 'home'
-require_relative 'name_taken'
+require_relative 'birth/name_taken'
 require_relative 'aside'
 
 module Dude
   module Dudes
     class Choice
-      def initialize(registry, rows, dom, folder)
+      def initialize(registry, rows, dom, folder, homes = Home)
         @registry = registry
         @rows = rows
         @dom = dom
         @folder = folder
+        @homes = homes
       end
 
       def free
-        return Name::DEFAULT if free?(Name::DEFAULT)
+        return Grammar::Name::DEFAULT if free?(Grammar::Name::DEFAULT)
 
         (1..).lazy
-          .map { |n| "#{Name::DEFAULT}#{n}" }
+          .map { |n| "#{Grammar::Name::DEFAULT}#{n}" }
           .find { |name| free?(name) }
       end
 
-      def twin(name) = NameTaken.new(name, @registry, @rows).stored
+      def twin(name) = Birth::NameTaken.new(name, @registry, @rows).stored
 
       def taken?(n)
         return Aside.taken?(n, @registry, @rows, home_of(n)) if removed?(n)
 
-        NameTaken.new(n, @registry, @rows).call ||
-          File.exist?(home_of(n).path)
+        Birth::NameTaken.new(n, @registry, @rows).call ||
+          @homes.there?(home_of(n).path)
       end
 
       private
@@ -41,7 +42,7 @@ module Dude
 
       def removed?(name) = @registry.removed.include?(name)
 
-      def home_of(name) = Home.new(@folder, @dom&.dig('name'), name)
+      def home_of(name) = @homes.new(@folder, @dom&.dig('name'), name)
     end
   end
 end

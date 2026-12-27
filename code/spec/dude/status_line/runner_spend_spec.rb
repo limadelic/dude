@@ -1,152 +1,143 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/runner'
-require_relative '../../helpers/fresh_usage_cache'
 
-describe 'Runner spend_section integration' do
+describe Dude::StatusLine::Runner do
   include RR::DSL
-  include_context 'fresh usage cache'
-  include_context 'made-up home'
-  let(:models_instance) { Object.new }
+
+  let(:bars) { Object.new }
+  let(:bar) { Object.new }
+  let(:sun_band) { Object.new }
+  let(:week) { Object.new }
+  let(:cache) { Object.new }
+  let(:checkpoint) { Object.new }
+  let(:enterprise) { Object.new }
+  let(:input) { '{}' }
+  let(:today) { Date.new(2026, 6, 15) }
+  let(:memory) { Object.new }
+  let(:client) { Object.new }
+  let(:both) { "#{daily} #{monthly}\n" }
+  let(:spend) { Dude::StatusLine::Spend }
+  let(:daily) { '🌞 enterprise_daily' }
+  let(:monthly) { '🌛 enterprise_monthly' }
+  let(:output) { screen_of { sut.run } }
+  let(:sut) { described_class.new(input, bars:, bar:) }
 
   before do
-    stub(Dude::Pomo::Pomo).new { Object.new }
-    stub(Dude::StatusLine::Models).new(anything, anything, anything) { models_instance }
-    stub(models_instance).to_s { '' }
+    stub(ENV).[]('CLAUDE_CODE_AUTO_COMPACT_WINDOW') { nil }
+    stub(ENV).[]('TERMINAL_EMULATOR') { nil }
+    stub(ENV).key?('DUDE_NO_KEYCHAIN') { false }
+    stub(Date).today.with_no_args { today }
+    stub(bar).enabled.with_no_args { %w[usage] }
+    stub(bars).read(nil) { nil }
+    stub(bars).save(
+      JSON.parse(input), input, nil, { 'floor' => 0 }, models: {}
+    ) { nil }
+    stub(Dude::StatusLine::Bands::SunBand).new(JSON.parse(input)) { sun_band }
+    stub(Dude::StatusLine::Bands::WeekBand).new(JSON.parse(input)) { week }
+    stub(sun_band).call.with_no_args { nil }
+    stub(sun_band).list_data.with_no_args { nil }
+    stub(week).call.with_no_args { nil }
   end
 
-  describe 'Pro account (with rate_limits)' do
-    let(:session_input) do
+  context 'with rate limits' do
+    let(:input) do
       JSON.generate(
-        {
-          'rate_limits' => {
-            'five_hour' => { 'used_percentage' => 25, 'resets_at' => 1000000 },
-            'seven_day' => { 'used_percentage' => 15, 'resets_at' => 2000000 }
-          }
+        'rate_limits' => {
+          'five_hour' => { 'used_percentage' => 25, 'resets_at' => 1000000 },
+          'seven_day' => { 'used_percentage' => 15, 'resets_at' => 2000000 }
         }
       )
     end
 
-    it 'shows rate limit bars, not enterprise spend' do
-      dont_allow(Dude::StatusLine::EnterpriseSpendProvider).new
-      sut = Dude::StatusLine::Runner.new(session_input)
-      output = capture_output { sut.run }
+    before { dont_allow(spend::EnterpriseSpendProvider).new.with_no_args }
 
-      expect(output).to include('🌞')
-      expect(output).to include('🌛')
-    end
+    let(:paint) { Dude::StatusLine::Format::COLORS }
+    let(:sun) { "#{paint[:green]}🌞 ██░░░░░░░#{paint[:reset]}" }
+    let(:moon) { "#{paint[:green]}🌛 █░░░░░░░░#{paint[:reset]}" }
+    let(:shown) { "#{sun} #{moon}\n" }
+
+    it('shows the sun and moon bars') { expect(output).to eq(shown) }
   end
 
-  describe 'Enterprise account (no rate_limits) with valid token' do
-    let(:session_input) { '{}' }
-    let(:enterprise_spend_instance) { Object.new }
-    let(:spend_cache_instance) { Object.new }
-    let(:checkpoint_instance) { Object.new }
-
+  context 'without rate limits and with a token' do
     before do
-      mock(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }.times(1)
-      stub(Dude::StatusLine::SpendCache).new { spend_cache_instance }
-      stub(spend_cache_instance).fetch { { spend: 100.5, limit: nil } }
-      stub(Dude::StatusLine::AnthropicSpendClient).new(anything) { Object.new }
-      stub(Dude::StatusLine::DailyCheckpoint).new { checkpoint_instance }
-      stub(checkpoint_instance).read {
-        {
-          spent: 50.0, date: Date.today.to_s, month_spend_at_day_start: 100.5,
-          days_left: 15
-        }
+      mock(spend::AnthropicToken).fetch.with_no_args { 'test_token' }.times(1)
+      stub(spend::SpendCache).new.with_no_args { cache }
+      stub(cache).fetch.with_no_args { |&stale| stale.call }
+      stub(spend::AnthropicSpendClient).new('test_token') { client }
+      stub(client).fetch.with_no_args { { spend: 100.5, limit: nil } }
+      stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
+      stub(checkpoint).read.with_no_args { locked }
+      stub(spend::MemoryCheckpoint).new(locked) { memory }
+      stub(memory).read.with_no_args { locked }
+      stub(spend::EnterpriseSpend).new(100.5, 50.5, nil, nil, memory, nil) do
+        enterprise
+      end
+      stub(enterprise).daily_bar.with_no_args { daily }
+      stub(enterprise).monthly_bar.with_no_args { monthly }
+    end
+
+    let(:locked) do
+      {
+        spent: 50.0, date: today.to_s, month_spend_at_day_start: 100.5,
+        days_left: 16
       }
-      stub(checkpoint_instance).write(anything) { nil }
-      stub(Dude::StatusLine::EnterpriseSpend)
-        .new(*([anything] * 6)) { enterprise_spend_instance }
-      stub(enterprise_spend_instance).daily_bar { '🌞 enterprise_daily' }
-      stub(enterprise_spend_instance).monthly_bar { '🌛 enterprise_monthly' }
     end
 
-    it 'builds status line with enterprise spend bars' do
-      sut = Dude::StatusLine::Runner.new(session_input)
-      output = capture_output { sut.run }
-
-      expect(output).to include('🌞 enterprise_daily')
-      expect(output).to include('🌛 enterprise_monthly')
-    end
-
-    it 'memoizes token fetch so it runs exactly once for both ' \
-       'daily and monthly sections' do
-      sut = Dude::StatusLine::Runner.new(session_input)
-      capture_output { sut.run }
-    end
+    it('shows the daily and monthly spend bars') { expect(output).to eq(both) }
   end
 
-  describe 'Enterprise account with empty token' do
-    let(:session_input) { '{}' }
-
+  context 'without rate limits and with an empty token' do
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { '' }
+      stub(spend::AnthropicToken).fetch.with_no_args { '' }
+      stub(spend::SpendCache).new.with_no_args { cache }
+      stub(cache).fetch.with_no_args { { spend: 100.5, limit: nil } }
+      stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
+      stub(checkpoint).read.with_no_args { {} }
     end
 
-    it 'shows context and models only, gracefully skips spend bars' do
-      sut = Dude::StatusLine::Runner.new(session_input)
-      output = capture_output { sut.run }
-
-      expect(output).not_to include('🌞 enterprise_daily')
-      expect(output).not_to include('🌛 enterprise_monthly')
-    end
+    it('shows no spend bars') { expect(output).to eq("\n") }
   end
 
-  describe 'Enterprise account whose usage call has no value' do
-    let(:session_input) { '{}' }
-    let(:spend_cache_instance) { Object.new }
-    let(:checkpoint_instance) { Object.new }
-
+  context 'with a usage call that has no value' do
     before do
-      stub(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }
-      stub(Dude::StatusLine::SpendCache).new { spend_cache_instance }
-      stub(spend_cache_instance).fetch { { spend: nil, limit: nil } }
-      stub(Dude::StatusLine::DailyCheckpoint).new { checkpoint_instance }
-      stub(checkpoint_instance).read { {} }
-      dont_allow(checkpoint_instance).write
+      stub(spend::AnthropicToken).fetch.with_no_args { 'test_token' }
+      stub(spend::SpendCache).new.with_no_args { cache }
+      stub(cache).fetch.with_no_args { { spend: nil, limit: nil } }
+      stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
+      stub(checkpoint).read.with_no_args { {} }
     end
 
-    it 'shows no sun and no moon and writes no checkpoint' do
-      runner = Dude::StatusLine::Runner.new(session_input)
-      output = capture_output { runner.run }
-
-      expect(output).not_to include('🌞')
-      expect(output).not_to include('🌛')
-    end
+    it('shows no spend bars and no error') { expect(output).to eq("\n") }
   end
 
-  describe 'Legacy checkpoint missing lock fields on same day' do
-    let(:session_input) { '{}' }
-    let(:enterprise_spend_instance) { Object.new }
-    let(:spend_cache_instance) { Object.new }
-    let(:checkpoint_instance) { Object.new }
-    let(:today) { Date.today.to_s }
+  context 'with a legacy checkpoint without lock fields on the same day' do
+    let(:stale) { { spent: 0, date: today.to_s } }
+    let(:locked) do
+      {
+        spent: 100.5, date: today.to_s, month_spend_at_day_start: 100.5,
+        days_left: 16
+      }
+    end
 
     before do
-      mock(Dude::StatusLine::AnthropicToken).fetch { 'test_token' }.times(1)
-      stub(Dude::StatusLine::SpendCache).new { spend_cache_instance }
-      stub(spend_cache_instance).fetch { { spend: 100.5, limit: nil } }
-      stub(Dude::StatusLine::AnthropicSpendClient).new(anything) { Object.new }
-      stub(Dude::StatusLine::DailyCheckpoint).new { checkpoint_instance }
-      stub(checkpoint_instance).read { { spent: 0, date: today } }
-      mock(checkpoint_instance).write(
-        spent: 100.5,
-        date: today,
-        month_spend_at_day_start: 100.5,
-        days_left: anything
-      ) { nil }
-      stub(Dude::StatusLine::EnterpriseSpend)
-        .new(*([anything] * 6)) { enterprise_spend_instance }
-      stub(enterprise_spend_instance).daily_bar { '🌞 enterprise_daily' }
-      stub(enterprise_spend_instance).monthly_bar { '🌛 enterprise_monthly' }
+      mock(spend::AnthropicToken).fetch.with_no_args { 'test_token' }.times(1)
+      stub(spend::SpendCache).new.with_no_args { cache }
+      stub(cache).fetch.with_no_args { |&stale| stale.call }
+      stub(spend::AnthropicSpendClient).new('test_token') { client }
+      stub(client).fetch.with_no_args { { spend: 100.5, limit: nil } }
+      stub(spend::DailyCheckpoint).new.with_no_args { checkpoint }
+      stub(checkpoint).read.with_no_args { stale }
+      mock(checkpoint).write(**locked) { nil }
+      stub(spend::MemoryCheckpoint).new(locked) { memory }
+      stub(memory).read.with_no_args { locked }
+      stub(spend::EnterpriseSpend).new(100.5, 0, nil, nil, memory, nil) do
+        enterprise
+      end
+      stub(enterprise).daily_bar.with_no_args { daily }
+      stub(enterprise).monthly_bar.with_no_args { monthly }
     end
 
-    it 'writes lock even though date matches today, ' \
-       'when lock fields are missing' do
-      sut = Dude::StatusLine::Runner.new(session_input)
-      output = capture_output { sut.run }
-
-      expect(output).to include('🌞 enterprise_daily')
-    end
+    it('shows the daily and monthly spend bars') { expect(output).to eq(both) }
   end
 end

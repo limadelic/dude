@@ -1,50 +1,177 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/cli'
 
-describe 'help at a width of 80' do
-  before { ENV['THOR_COLUMNS'] = '80' }
-  after { ENV.delete('THOR_COLUMNS') }
+describe Dude::Helpers::Cli, '.help' do
+  include RR::DSL
 
-  def capture(*argv)
-    original, $stdout = $stdout, StringIO.new
-    Dude::Helpers::Cli.start(argv)
-    $stdout.string
-  ensure
-    $stdout = original
+  let(:shell) { Object.new }
+  let(:cli) { Dude::Helpers::Cli }
+
+  before { stub(shell).say }
+
+  def missing(list, klass)
+    lacks(list, klass.all_commands.reject { |_, c| c.hidden? }.keys)
   end
 
-  def help_of(*words) = capture('help', *words)
-
-  it 'prints no command name with _command in the help of dude' do
-    expect(help_of).not_to include('_command')
+  def lacks(list, names)
+    names.reject { |name| list.any? { |row| row.first.split.include?(name) } }
   end
 
-  it 'prints no cut line in the help of dude' do
-    expect(help_of).not_to include('...')
+  describe 'the wrapped shell' do
+    before do
+      mock(Dude::Helpers::WholeShell).new(shell) { shell }
+      stub(shell).print_table
+    end
+
+    it 'wraps the shell in a WholeShell' do described_class.help(shell) end
   end
 
-  Dude::Helpers::Cli.subcommand_classes.each do |sub, klass|
-    it "prints the real commands in the help of #{sub}" do
-      [help_of(sub), capture(sub, 'help')].each do |text|
-        expect(text).not_to include('_command')
-        expect(text).not_to include('...')
+  describe 'the help without a subcommand' do
+    before do
+      mock(Dude::Helpers::WholeShell).new(shell) { shell }
+      mock(shell).print_table(
+        satisfy { |list| list.none? { |row| row.first.split.include?('cli') } },
+        indent: 2, truncate: true
+      )
+    end
+
+    it 'prints no cli prefix' do described_class.help(shell) end
+  end
+
+  describe 'the help with a subcommand' do
+    before do
+      mock(Dude::Helpers::WholeShell).new(shell) { shell }
+      mock(shell).print_table(
+        satisfy { |list| list.any? { |row| row.first.split.include?('cli') } },
+        indent: 2, truncate: true
+      )
+    end
+
+    it 'prints the cli prefix' do described_class.help(shell, true) end
+  end
+
+  describe 'the help of dude' do
+    before do
+      mock(Dude::Helpers::WholeShell).new(shell) { shell }
+      mock(shell).print_table(
+        satisfy { |list| missing(list, described_class) == [] },
+        indent: 2, truncate: true
+      )
+    end
+
+    it 'lists every command of dude' do described_class.help(shell) end
+  end
+
+  describe Dude::Helpers::TranscriptCommand, '.namespace' do
+    let(:spaced) { described_class.namespace }
+
+    it 'drops _command' do expect(spaced).to eq('dude:helpers:transcript') end
+  end
+
+  describe 'the namespace of cli' do
+    let(:spaced) { described_class.namespace }
+
+    it 'keeps the name of cli' do expect(spaced).to eq('dude:helpers:cli') end
+  end
+
+  describe 'the route of transcript help' do
+    let(:transcript) { Dude::Helpers::TranscriptCommand }
+
+    before { mock(transcript).help(is_a(Thor::Shell::Basic), true) }
+
+    it 'routes transcript help to help' do cli.start(%w[transcript help]) end
+  end
+
+  describe Dude::Helpers::TranscriptCommand, '.help' do
+    describe 'the rows of transcript' do
+      before do
+        mock(shell).print_table(
+          satisfy { |list| list.none? { |r| r.first.include?('_command') } },
+          indent: 2, truncate: false
+        )
+      end
+
+      it 'prints no _command of transcript' do
+        described_class.help(shell, true)
       end
     end
 
-    klass.all_commands.each_key do |name|
-      it "prints the whole help of #{sub} #{name}" do
-        text = capture(sub, 'help', name)
-        expect(text).not_to include('_command'), name
-        expect(text).not_to include('...'), name
+    describe 'the cut of transcript' do
+      let(:descriptions) do
+        [
+          '# Describe subcommands or one specific subcommand',
+          '# Scan transcripts and update usage cache',
+          '# Print a tree of all available commands'
+        ]
       end
+
+      before do
+        mock(shell).print_table(
+          satisfy { |list| list.map(&:last) == descriptions },
+          indent: 2, truncate: false
+        )
+      end
+
+      it 'asks for whole transcript lines' do
+        described_class.help(shell, true)
+      end
+    end
+
+    describe 'the commands of transcript' do
+      before do
+        mock(shell).print_table(
+          satisfy { |list| lacks(list, %w[help tree scan]).empty? },
+          indent: 2, truncate: false
+        )
+      end
+
+      it 'names transcript commands' do described_class.help(shell, true) end
     end
   end
 
-  it 'prints the whole help of every command' do
-    Dude::Helpers::Cli.all_commands.each_key do |name|
-      text = help_of(name)
-      expect(text).not_to include('_command'), name
-      expect(text).not_to include('...'), name
+  describe Dude::Helpers::Notes::RecapCommand, '.help' do
+    describe 'the rows of recap' do
+      before do
+        mock(shell).print_table(
+          satisfy { |list| list.none? { |r| r.first.include?('_command') } },
+          indent: 2, truncate: false
+        )
+      end
+
+      it 'prints no _command of recap' do
+        described_class.help(shell, true)
+      end
+    end
+
+    describe 'the cut of recap' do
+      let(:descriptions) do
+        [
+          '# Describe subcommands or one specific subcommand',
+          '# Print a tree of all available commands'
+        ]
+      end
+
+      before do
+        mock(shell).print_table(
+          satisfy { |list| list.map(&:last) == descriptions },
+          indent: 2, truncate: false
+        )
+      end
+
+      it 'asks for whole recap lines' do
+        described_class.help(shell, true)
+      end
+    end
+
+    describe 'the commands of recap' do
+      before do
+        mock(shell).print_table(
+          satisfy { |list| lacks(list, %w[help tree]).empty? },
+          indent: 2, truncate: false
+        )
+      end
+
+      it 'names recap commands' do described_class.help(shell, true) end
     end
   end
 end

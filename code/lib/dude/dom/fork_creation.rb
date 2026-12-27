@@ -3,8 +3,8 @@ require_relative 'creation'
 module Dude
   module Dom
     class ForkCreation < Creation
-      def initialize(name, registry)
-        super(name, Store.icon(name, registry.doms), registry)
+      def initialize(name, registry, *)
+        super(name, Store.icon(name, registry.doms), registry, *)
       end
 
       private

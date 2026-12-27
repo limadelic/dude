@@ -1,12 +1,14 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/dom/list'
+require 'dude/dom/list'
 
 describe Dude::Dom::List do
   include RR::DSL
 
-  let(:sut) { described_class.new(store, dudes) }
+  let(:sut) { described_class.new(store, dudes, selection) }
   let(:store) { Object.new }
   let(:dudes) { Object.new }
+  let(:selection) { Object.new }
+  let(:hidden) { [] }
   let(:doms) do
     [
       { 'name' => 'dude', 'label' => '~/dom/dude🎳' },
@@ -18,6 +20,17 @@ describe Dude::Dom::List do
   before do
     stub(store).load { doms }
     stub(dudes).counts { counts }
+    stub(selection).keep?('dude') { !hidden.include?('dude') }
+    stub(selection).keep?('rec') { !hidden.include?('rec') }
+    stub(selection).keep?('fig') { !hidden.include?('fig') }
+    stub(selection).keep?('fig ⑂ dew') { !hidden.include?('fig ⑂ dew') }
+    stub(selection).keep?('fig ⑂ feat') { !hidden.include?('fig ⑂ feat') }
+    stub(selection).keep?('fig ⑂ reed') { !hidden.include?('fig ⑂ reed') }
+    stub(selection).keep?('elm') { !hidden.include?('elm') }
+    stub(selection).keep?('elm ⑂ cut') { !hidden.include?('elm ⑂ cut') }
+    stub(selection).keep?('oak') { !hidden.include?('oak') }
+    stub(selection).keep?('oak ⑂ ash') { !hidden.include?('oak ⑂ ash') }
+    stub(selection).keep?('ghost ⑂ x') { !hidden.include?('ghost ⑂ x') }
   end
 
   describe '#call' do
@@ -39,6 +52,15 @@ describe Dude::Dom::List do
 
       it 'prints the name without a leading space' do
         expect(sut.call).to eq('dude 3')
+      end
+    end
+
+    context 'when a dom has no count' do
+      let(:doms) { [{ 'name' => 'dude' }] }
+      let(:counts) { {} }
+
+      it 'prints a blank count for it' do
+        expect(sut.call).to eq('dude ')
       end
     end
 
@@ -68,8 +90,7 @@ describe Dude::Dom::List do
     end
 
     context 'when the parent of a shown fork is removed and not shown' do
-      let(:sut) { described_class.new(store, dudes, selection) }
-      let(:selection) { Object.new }
+      let(:hidden) { ['fig'] }
       let(:doms) do
         [
           { 'name' => 'fig', 'label' => '~/dom/fig🔴', 'removed' => true },
@@ -78,19 +99,13 @@ describe Dude::Dom::List do
       end
       let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
 
-      before do
-        stub(selection).keep?('fig') { false }
-        stub(selection).keep?('fig ⑂ feat') { true }
-      end
-
       it 'prints the parent header struck' do
         expect(sut.call).to eq("\e[9m🔴 fig  4\e[0m\n\e[9m└─ feat 3\e[0m")
       end
     end
 
     context 'when a removed fork has a live parent that is not shown' do
-      let(:sut) { described_class.new(store, dudes, selection) }
-      let(:selection) { Object.new }
+      let(:hidden) { ['fig'] }
       let(:doms) do
         [
           { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
@@ -98,11 +113,6 @@ describe Dude::Dom::List do
         ]
       end
       let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
-
-      before do
-        stub(selection).keep?('fig') { false }
-        stub(selection).keep?('fig ⑂ feat') { true }
-      end
 
       it 'prints the parent header plain and the fork struck' do
         expect(sut.call).to eq("🔴 fig  4\n\e[9m└─ feat 3\e[0m")
@@ -161,16 +171,15 @@ describe Dude::Dom::List do
         }
       end
 
-      it 'prints a last branch mark for the last fork of each parent' do
-        expect(sut.call).to eq(
-          "🔴 fig   4\n├─ dew   4\n└─ feat  5\n🌳 oak  13\n└─ ash   1"
-        )
+      let(:lines) do
+        "🔴 fig   4\n├─ dew   4\n└─ feat  5\n🌳 oak  13\n└─ ash   1"
       end
+
+      it('marks the last fork of each parent') { expect(sut.call).to eq(lines) }
     end
 
     context 'when the last fork of a parent is hidden' do
-      let(:sut) { described_class.new(store, dudes, selection) }
-      let(:selection) { Object.new }
+      let(:hidden) { ['fig ⑂ reed'] }
       let(:doms) do
         [
           { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
@@ -181,21 +190,13 @@ describe Dude::Dom::List do
       end
       let(:counts) { { 'fig' => 4, 'fig ⑂ dew' => 4, 'fig ⑂ feat' => 5 } }
 
-      before do
-        stub(selection).keep?('fig') { true }
-        stub(selection).keep?('fig ⑂ dew') { true }
-        stub(selection).keep?('fig ⑂ feat') { true }
-        stub(selection).keep?('fig ⑂ reed') { false }
-      end
-
       it 'prints the last shown fork with the last branch mark' do
         expect(sut.call).to eq("🔴 fig  4\n├─ dew  4\n└─ feat 5")
       end
     end
 
     context 'when the parent of a fork is not shown' do
-      let(:sut) { described_class.new(store, dudes, selection) }
-      let(:selection) { Object.new }
+      let(:hidden) { ['fig'] }
       let(:doms) do
         [
           { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
@@ -204,25 +205,14 @@ describe Dude::Dom::List do
       end
       let(:counts) { { 'fig' => 4, 'fig ⑂ feat' => 3 } }
 
-      before do
-        stub(selection).keep?('fig') { false }
-        stub(selection).keep?('fig ⑂ feat') { true }
-      end
-
       it 'prints the parent as a header over the fork' do
         expect(sut.call).to eq("🔴 fig  4\n└─ feat 3")
       end
     end
 
     context 'when the parent of a fork is not in the list' do
-      let(:sut) { described_class.new(store, dudes, selection) }
-      let(:selection) { Object.new }
       let(:doms) { [{ 'name' => 'ghost ⑂ x', 'label' => '~/dom/ghost' }] }
       let(:counts) { { 'ghost ⑂ x' => 0 } }
-
-      before do
-        stub(selection).keep?('ghost ⑂ x') { true }
-      end
 
       it 'prints the fork under its parent name header' do
         expect(sut.call).to eq("ghost  \n└─ x     0")
@@ -230,8 +220,7 @@ describe Dude::Dom::List do
     end
 
     context 'when two forks have a parent that is not shown' do
-      let(:sut) { described_class.new(store, dudes, selection) }
-      let(:selection) { Object.new }
+      let(:hidden) { ['fig'] }
       let(:doms) do
         [
           { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
@@ -241,20 +230,13 @@ describe Dude::Dom::List do
       end
       let(:counts) { { 'fig' => 4, 'fig ⑂ dew' => 4, 'fig ⑂ feat' => 5 } }
 
-      before do
-        stub(selection).keep?('fig') { false }
-        stub(selection).keep?('fig ⑂ dew') { true }
-        stub(selection).keep?('fig ⑂ feat') { true }
-      end
-
       it 'prints the parent header once' do
         expect(sut.call).to eq("🔴 fig  4\n├─ dew  4\n└─ feat 5")
       end
     end
 
     context 'when one fork has its parent shown and one does not' do
-      let(:sut) { described_class.new(store, dudes, selection) }
-      let(:selection) { Object.new }
+      let(:hidden) { ['elm'] }
       let(:doms) do
         [
           { 'name' => 'fig', 'label' => '~/dom/fig🔴' },
@@ -267,26 +249,13 @@ describe Dude::Dom::List do
         { 'fig' => 4, 'fig ⑂ dew' => 4, 'elm' => 3, 'elm ⑂ cut' => 3 }
       end
 
-      before do
-        stub(selection).keep?('fig') { true }
-        stub(selection).keep?('fig ⑂ dew') { true }
-        stub(selection).keep?('elm') { false }
-        stub(selection).keep?('elm ⑂ cut') { true }
-      end
-
       it 'prints the orphan fork under a header of its parent' do
         expect(sut.call).to eq("🔴 fig 4\n└─ dew 4\n🌳 elm 3\n└─ cut 3")
       end
     end
 
     context 'when the selection keeps one dom' do
-      let(:sut) { described_class.new(store, dudes, selection) }
-      let(:selection) { Object.new }
-
-      before do
-        stub(selection).keep?('dude') { false }
-        stub(selection).keep?('rec') { true }
-      end
+      let(:hidden) { ['dude'] }
 
       it 'prints only the kept dom, with widths of its row' do
         expect(sut.call).to eq('🔴 rec 27')
@@ -294,16 +263,49 @@ describe Dude::Dom::List do
     end
 
     context 'when the selection keeps no dom' do
-      let(:sut) { described_class.new(store, dudes, selection) }
-      let(:selection) { Object.new }
-
-      before do
-        stub(selection).keep?('dude') { false }
-        stub(selection).keep?('rec') { false }
-      end
+      let(:hidden) { %w[dude rec] }
 
       it 'prints nothing' do
         expect(sut.call).to eq('')
+      end
+    end
+  end
+
+  describe 'the defaults' do
+    context 'when the store is left out' do
+      let(:sut) { described_class.new }
+
+      before do
+        mock(Dude::Dom::Store).new { store }
+        stub(Dude::Dudes::Lists::List).new { dudes }
+        stub(Dude::Dom::Selection).new([]) { selection }
+      end
+
+      it 'takes the store class' do
+        expect(sut.call).to eq("🎳 dude  6\n🔴 rec  27")
+      end
+    end
+
+    context 'when the dudes are left out' do
+      let(:sut) { described_class.new(store) }
+
+      before do
+        mock(Dude::Dudes::Lists::List).new { dudes }
+        stub(Dude::Dom::Selection).new([]) { selection }
+      end
+
+      it 'takes the dudes class' do
+        expect(sut.call).to eq("🎳 dude  6\n🔴 rec  27")
+      end
+    end
+
+    context 'when the selection is left out' do
+      let(:sut) { described_class.new(store, dudes) }
+
+      before { mock(Dude::Dom::Selection).new([]) { selection } }
+
+      it 'takes the selection of no terms' do
+        expect(sut.call).to eq("🎳 dude  6\n🔴 rec  27")
       end
     end
   end

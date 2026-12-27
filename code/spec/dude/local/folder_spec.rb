@@ -15,7 +15,7 @@ describe Dude::Local::Folder do
 
   before do
     stub(Dude::Transcript::DudeRegistry).new { registry }
-    stub(registry).load
+    mock(registry).load.at_least(1)
     stub(registry).roster { roster }
     stub(registry).doms { doms }
     stub(registry).all_doms { doms }
@@ -54,6 +54,14 @@ describe Dude::Local::Folder do
       it 'takes the dude dir' do
         expect(sut.path).to eq("#{dudes}/bay")
       end
+    end
+
+    context 'when the local is in the dude dir and the dom path' do
+      let(:existing) do
+        ["#{dudes}/bay/CLAUDE.local.md", "#{dom_path}/CLAUDE.local.md"]
+      end
+
+      it('takes the dude dir') { expect(sut.path).to eq("#{dudes}/bay") }
     end
 
     context 'when the local is only in the dudes dir' do
@@ -95,6 +103,21 @@ describe Dude::Local::Folder do
     it 'takes the home' do
       expect(sut.path).to eq('/fixture/pine.oak')
     end
+  end
+
+  describe '#path of a dude named like its dom, not the don' do
+    let(:name) { 'bay.oak' }
+    let(:roster) do
+      {
+        'bay.oak' => {
+          'type' => 'core', 'dom' => 'bay', 'home' => '/fixture/bay.oak'
+        }
+      }
+    end
+    let(:doms) { { 'bay' => { 'path' => dom_path, 'don' => 'bay' } } }
+    let(:existing) { ["#{dom_path}/CLAUDE.local.md"] }
+
+    it('takes the home') { expect(sut.path).to eq('/fixture/bay.oak') }
   end
 
   describe '#path of an idol of a dom with no path' do
@@ -275,11 +298,65 @@ describe Dude::Local::Folder do
       ]
     end
 
-    it 'gives each one the local of its own dom' do
-      expect(described_class.new('reef.sage').path)
-        .to eq('/fixture/reef/.claude/silos/sage')
-      expect(described_class.new('dune.sage').path)
-        .to eq('/fixture/dune/.claude/silos/sage')
+    context 'with the reef idol' do
+      let(:name) { 'reef.sage' }
+
+      it 'takes the reef dom dir' do
+        expect(sut.path).to eq('/fixture/reef/.claude/silos/sage')
+      end
+    end
+
+    context 'with the dune idol' do
+      let(:name) { 'dune.sage' }
+
+      it 'takes the dune dom dir' do
+        expect(sut.path).to eq('/fixture/dune/.claude/silos/sage')
+      end
+    end
+  end
+
+  describe '#path from the known rows' do
+    let(:name) { 'moss' }
+    let(:roster) { {} }
+    let(:doms) { { 'bay' => { 'path' => dom_path } } }
+    let(:known) do
+      {
+        'moss' => {
+          'type' => 'solo', 'dom' => 'bay', 'home' => '/fixture/moss'
+        }
+      }
+    end
+    let(:folder) { described_class.new(name, registry, known: true) }
+
+    before { stub(registry).known_rows { known } }
+
+    it 'takes the home of a known row' do
+      expect(folder.path).to eq('/fixture/moss')
+    end
+  end
+
+  describe '#path of a don of a dom with no path' do
+    let(:name) { 'bay' }
+    let(:roster) do
+      {
+        'bay' => { 'type' => 'core', 'dom' => 'bay', 'home' => '/fixture/bay' }
+      }
+    end
+    let(:doms) { { 'bay' => {} } }
+
+    it 'takes the home' do
+      expect(sut.path).to eq('/fixture/bay')
+    end
+  end
+
+  describe '#path of a core with no dom' do
+    let(:name) { 'moss' }
+    let(:roster) do
+      { 'moss' => { 'type' => 'core', 'home' => '/fixture/moss' } }
+    end
+
+    it 'takes the home' do
+      expect(sut.path).to eq('/fixture/moss')
     end
   end
 

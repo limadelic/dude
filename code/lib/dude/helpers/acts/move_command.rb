@@ -1,0 +1,84 @@
+require_relative '../../grammar/name'
+require_relative '../../grammar/sentence'
+require_relative '../usage'
+require_relative 'crew'
+require_relative 'kit'
+
+module Dude
+  module Helpers
+    module Acts
+      class MoveCommand
+        include Usage
+
+        SHAPES = [
+          ['dom', :name, 'fork', :name], ['dom', :name],
+          [:name, 'dom', :name], [:name], []
+        ]
+
+        def initialize(
+          words, registry, crew = Crew.new(registry, Kit.new(words))
+        )
+          @sentence = Dude::Grammar::Sentence.new(words)
+          @typed = @sentence.words
+          @dom = into? ? @typed.last : target(@typed)
+          @crew = crew
+        end
+
+        def call
+          needs_one(@sentence.terms)
+          return needs_name('mv') if @sentence.terms.empty?
+          return rename_into(@typed.first) if into?
+          return rename(@dom) unless dom?
+
+          move
+        end
+
+        private
+
+        def into? = @typed.size == 3 && @typed[1] == 'dom'
+
+        def dom? = @typed.first == 'dom' || @crew.known?(@dom)
+
+        def rename_into(name)
+          return usage unless Dude::Grammar::Name.good?(name)
+
+          dudes = @crew.dudes
+          @crew.open!(@dom)
+          @crew.free!(dudes, name)
+          enter(ready(dudes).first, name)
+        end
+
+        def enter(dude, name)
+          @crew.rename([dude], name)
+          @crew.move([@crew.rehome(dude, name, @dom)], @dom)
+        end
+
+        def rename(name)
+          return usage unless Dude::Grammar::Name.good?(name)
+
+          dudes = @crew.dudes
+          @crew.free!(dudes, name)
+          @crew.takeover
+          @crew.rename(dudes, name)
+        end
+
+        def move
+          @crew.open!(@dom)
+          @crew.move(ready(@crew.dudes), @dom)
+        end
+
+        def ready(dudes)
+          @crew.check(dudes, @dom)
+          @crew.takeover
+          dudes
+        end
+
+        def target(words)
+          return words.join(' ') unless words.first == 'dom'
+
+          words.drop(1).map { |word| word == 'fork' ? '⑂' : word }.join(' ')
+        end
+      end
+    end
+  end
+end

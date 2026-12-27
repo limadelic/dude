@@ -1,5 +1,5 @@
 require_relative '../paint'
-require_relative '../../dom/sort'
+require_relative '../../dom/jobs/sort'
 
 module Dude
   module Dudes
@@ -12,7 +12,7 @@ module Dude
         def call(id)
           color = Paint.job_of(@dude.id)&.dig(:color)
           Paint.new(id, color).call if color
-          Dom::Sort.new(@dude.dom).call if @dude.dom
+          Dom::Jobs::Sort.new(@dude.dom).call if @dude.dom
         end
       end
     end

@@ -1,0 +1,2 @@
+{"message":{"content":[{"type":"tool_use","id":"toolu_t0002","name":"CronCreate","input":{"cron":"0 9 * * *","prompt":"count the crabs","recurring":true}}]}}
+{"message":{"content":[{"type":"tool_result","tool_use_id":"toolu_t0002","content":"Scheduled recurring job t0002 (0 9 * * *)."}]}}

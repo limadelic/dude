@@ -1,5 +1,5 @@
 require_relative 'state'
-require_relative '../child'
+require_relative '../launch/child'
 
 module Dude
   module Pomo
@@ -35,7 +35,7 @@ module Dude
       end
 
       def ps(pid)
-        Child.capture2('ps', '-p', pid.to_s, '-o', FIELDS).first
+        Launch::Child.capture2('ps', '-p', pid.to_s, '-o', FIELDS).first
       end
     end
   end

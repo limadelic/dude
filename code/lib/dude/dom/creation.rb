@@ -1,14 +1,18 @@
-require 'fileutils'
+require_relative 'folder'
 require_relative 'store'
 require_relative '../dudes/roster'
 
 module Dude
   module Dom
     class Creation
-      def initialize(name, emoji, registry)
+      def initialize(
+        name, emoji, registry, folder = Folder.new, roster = Dudes::Roster.new
+      )
         @name = name
         @emoji = emoji
         @registry = registry
+        @folder = folder
+        @roster = roster
       end
 
       def call
@@ -24,23 +28,20 @@ module Dude
       end
 
       def make
-        FileUtils.mkdir_p(dir)
-        links.each { |target, link| File.symlink(target, File.join(dir, link)) }
-        Dudes::Roster.new.add('doms', @name, row)
+        @folder.link(links)
+        @roster.add('doms', @name, row)
         puts "made: #{Store.header({ 'emoji' => @emoji }, @name)}"
       end
 
       def links
-        [[Dir.pwd, @name], [@name, "#{@name}  #{@emoji}"]]
+        [[@folder.path, @name], [@name, "#{@name}  #{@emoji}"]]
       end
 
       def row
-        { 'label' => label, 'path' => Dir.pwd }
+        { 'label' => label, 'path' => @folder.path }
       end
 
       def label = "~/dom/#{@name}  #{@emoji}"
-
-      def dir = File.join(Dir.home, 'dom')
 
       def failed(text)
         puts "failed: #{text}"

@@ -1,6 +1,6 @@
 require 'json'
 require_relative '../dudes/claude/missing'
-require_relative '../child'
+require_relative '../launch/child'
 
 module Dude
   module Loops
@@ -20,7 +20,7 @@ module Dude
       end
 
       def capture(*flags)
-        Child.capture2(
+        Launch::Child.capture2(
           'claude', 'agents', *flags,
           '--json'
         ).first

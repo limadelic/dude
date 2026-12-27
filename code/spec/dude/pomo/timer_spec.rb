@@ -7,12 +7,14 @@ describe Dude::Pomo::Timer do
 
   let(:calls) { [] }
   let(:out) { StringIO.new }
-  let(:phase) { Dude::Pomo::Phase.first }
-  let(:ready) { -> { calls << :ready } }
+  let(:phase) { Object.new }
+  let(:ready) { Object.new }
   let(:state) { Object.new }
   let(:chain) { Object.new }
   let(:launcher) { Object.new }
   let(:running) { Object.new }
+  let(:shown) { "pomo started: 25 min (work)\n" }
+  let(:flagged) { "pomo started: 25 min (work) -sound -msg\n" }
   let(:sut) do
     described_class.new(
       state: state, launcher: launcher, chain: chain, out: out
@@ -20,6 +22,9 @@ describe Dude::Pomo::Timer do
   end
 
   before do
+    stub(phase).minutes { 25 }
+    stub(phase).label { 'work' }
+    stub(ready).call { calls << :ready }
     stub(Dude::Pomo::Running).new(state: state) { running }
     stub(running).stop { calls << :running }
     stub(launcher).start do |&block|
@@ -33,32 +38,27 @@ describe Dude::Pomo::Timer do
 
   describe '#on' do
     let(:flags) { [] }
+    let(:steps) do
+      [
+        :running,
+        :start,
+        [:lock, Process.pid],
+        [:write, phase],
+        :ready,
+        [:run, phase]
+      ]
+    end
 
     before { sut.on(phase, flags) }
 
-    it 'stops the running timer, starts, locks, writes, says ready, runs' do
-      expect(calls).to eq(
-        [
-          :running,
-          :start,
-          [:lock, Process.pid],
-          [:write, phase],
-          :ready,
-          [:run, phase]
-        ]
-      )
-    end
+    it('runs the steps in order') { expect(calls).to eq(steps) }
 
-    it 'says the phase it starts' do
-      expect(out.string).to eq("pomo started: 25 min (work)\n")
-    end
+    it('says the phase it starts') { expect(out.string).to eq(shown) }
 
     context 'with flags' do
       let(:flags) { ['-sound', '-msg'] }
 
-      it 'says the flags after the phase it starts' do
-        expect(out.string).to eq("pomo started: 25 min (work) -sound -msg\n")
-      end
+      it('says the flags after the phase') { expect(out.string).to eq(flagged) }
     end
   end
 end

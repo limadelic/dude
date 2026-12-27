@@ -3,135 +3,140 @@ require_relative '../../../lib/dude/status_line/account'
 
 describe Dude::StatusLine::Account do
   include RR::DSL
-  include_context 'made-up home'
 
-  let(:sut) { described_class.new(session) }
+  let(:path) { File.expand_path('~/.claude.json') }
+  let(:file) { Object.new }
+  let(:files) { Dude::JsonFile }
   let(:session) { {} }
+  let(:sut) { described_class.new(session, files: files) }
+
+  def reads(data)
+    json = file
+    stub(files).new(path) { json }
+    stub(json).read { data }
+  end
+
+  def file_has(account)
+    reads('oauthAccount' => account)
+  end
+
+  def broken_file(error = JSON::ParserError)
+    json = file
+    stub(files).new(path) { json }
+    stub(json).read { raise error, 'broken' }
+  end
 
   describe 'email' do
-    context 'with an email in claude.json' do
-      before do
-        account = { 'emailAddress' => 'ham@example.test' }
-        write_claude_json(JSON.generate('oauthAccount' => account))
-      end
+    let(:email) { sut.email }
 
-      it 'is the email' do
-        expect(sut.email).to eq('ham@example.test')
-      end
+    context 'with an email in claude.json' do
+      before { file_has('emailAddress' => 'ham@example.test') }
+
+      it('is the email') { expect(email).to eq('ham@example.test') }
     end
 
     context 'without an email in claude.json' do
-      before do
-        write_claude_json(JSON.generate('oauthAccount' => {}))
-      end
+      before { file_has({}) }
 
-      it 'is nil' do
-        expect(sut.email).to be_nil
-      end
+      it('is nil') { expect(email).to be_nil }
     end
 
     context 'without a file' do
-      it 'is nil' do
-        expect(sut.email).to be_nil
-      end
+      before { reads(nil) }
+
+      it('is nil when the file is missing') { expect(email).to be_nil }
     end
 
-    context 'with a file that is not a hash' do
-      before do
-        write_claude_json('[]')
-      end
+    context 'with a broken file' do
+      before { broken_file }
 
-      it 'is nil' do
-        expect(sut.email).to be_nil
-      end
+      it('is nil when the file is broken') { expect(email).to be_nil }
+    end
+
+    context 'with a file that has bad encoding' do
+      before { broken_file(EncodingError) }
+
+      it('is nil when the encoding is bad') { expect(email).to be_nil }
+    end
+
+    context 'with a file that cannot be read' do
+      before { broken_file(SystemCallError) }
+
+      it('is nil when the file cannot be read') { expect(email).to be_nil }
+    end
+
+    context 'with no files given' do
+      let(:sut) { described_class.new(session) }
+
+      before { reads({}) }
+
+      it('reads the claude.json of the home') { expect(email).to be_nil }
     end
   end
 
   describe 'subscription?' do
+    let(:subscribed) { sut.subscription? }
+
     context 'with rate_limits in the session' do
       let(:session) { { 'rate_limits' => { 'five_hour' => {} } } }
 
-      before do
-        dont_allow(JSON).load_file
-      end
+      it('is a subscription') { expect(subscribed).to be true }
+    end
 
-      it 'is a subscription without reading the file' do
-        expect(sut.subscription?).to be true
-      end
+    context 'with rate_limits it does not read the file' do
+      let(:session) { { 'rate_limits' => { 'five_hour' => {} } } }
+
+      before { dont_allow(files).new }
+
+      it('is a subscription') { expect(subscribed).to be true }
     end
 
     context 'with empty rate_limits in the session' do
       let(:session) { { 'rate_limits' => {} } }
 
-      it 'is a subscription' do
-        expect(sut.subscription?).to be true
-      end
+      it('is a subscription') { expect(subscribed).to be true }
     end
 
     context 'without rate_limits and a Max organization' do
-      before do
-        write_organization_type('claude_max')
-      end
+      before { file_has('organizationType' => 'claude_max') }
 
-      it 'is a subscription' do
-        expect(sut.subscription?).to be true
-      end
+      it('is a Max subscription') { expect(subscribed).to be true }
     end
 
     context 'without rate_limits and a Pro organization' do
-      before do
-        write_organization_type('claude_pro')
-      end
+      before { file_has('organizationType' => 'claude_pro') }
 
-      it 'is a subscription' do
-        expect(sut.subscription?).to be true
-      end
+      it('is a Pro subscription') { expect(subscribed).to be true }
     end
 
     context 'without rate_limits and an unknown organization' do
-      before do
-        write_organization_type('claude_other')
-      end
+      before { file_has('organizationType' => 'claude_other') }
 
-      it 'is not a subscription' do
-        expect(sut.subscription?).to be false
-      end
+      it('is not a subscription') { expect(subscribed).to be false }
     end
 
     context 'without rate_limits and no file' do
-      it 'is not a subscription' do
-        expect(sut.subscription?).to be false
-      end
+      before { reads(nil) }
+
+      it('is no subscription without a file') { expect(subscribed).to be false }
     end
 
     context 'without rate_limits and a broken file' do
-      before do
-        write_claude_json('{ "oauthAccount": ')
-      end
+      before { broken_file }
 
-      it 'is not a subscription' do
-        expect(sut.subscription?).to be false
-      end
+      it('is not a subscription when broken') { expect(subscribed).to be false }
     end
 
-    context 'without rate_limits and a file that is not a hash' do
-      before do
-        write_claude_json('[]')
-      end
+    context 'without rate_limits and no oauthAccount' do
+      before { reads({}) }
 
-      it 'is not a subscription' do
-        expect(sut.subscription?).to be false
-      end
+      it('no subscription, no account') { expect(subscribed).to be false }
     end
 
     context 'without rate_limits and a null oauthAccount' do
-      before do
-        write_claude_json('{ "oauthAccount": null }')
-      end
+      before { reads('oauthAccount' => nil) }
 
-      it 'is not a subscription' do
-        expect(sut.subscription?).to be false
-      end
+      it('is not a subscription when null') { expect(subscribed).to be false }
     end
   end
 end

@@ -3,162 +3,110 @@ require_relative '../../lib/dude/transcript/current_dude'
 
 describe Dude::Transcript::CurrentDude do
   include RR::DSL
-  let(:sut) { described_class.new(registry) }
 
-  let(:registry) { double }
+  let(:registry) { Object.new }
+  let(:ids) do
+    {
+      'dude' => 'uuid-dude',
+      'code' => 'uuid-code',
+      'dude.kent' => 'uuid-kent',
+      'code ⑂ feature' => 'uuid-fork',
+      '' => 'uuid-empty'
+    }
+  end
+  let(:id) { described_class.new(registry).call(**fields) }
 
-  before do
-    stub(registry).dude_id('dude') { 'uuid-dude' }
-    stub(registry).dude_id('code') { 'uuid-code' }
-    stub(registry).dude_id('dude.kent') { 'uuid-kent' }
-    stub(registry).dude_id(anything) { nil }
-    stub(registry).roster do
-      {
-        'dude' => { 'id' => 'uuid-dude' },
-        'code' => { 'id' => 'uuid-code' },
-        'dude.kent' => { 'id' => 'uuid-kent' }
-      }
-    end
+  before { stub(registry).dude_id { |name| ids[name] } }
+
+  context 'when the session name is a dude' do
+    let(:fields) { { session_name: 'dude' } }
+
+    it('gives its id') { expect(id).to eq 'uuid-dude' }
   end
 
-  describe '#call' do
-    context 'when session_name matches roster name' do
-      it 'returns dude id for exact match' do
-        result = sut.call(session_name: 'dude')
+  context 'when the session name has a dot' do
+    let(:fields) { { session_name: 'dude.kent' } }
 
-        expect(result).to eq('uuid-dude')
-      end
+    it('gives the id of that dude') { expect(id).to eq 'uuid-kent' }
+  end
 
-      it 'returns dude id for dotted name' do
-        result = sut.call(session_name: 'dude.kent')
+  context 'when the session name is a fork' do
+    let(:fields) { { session_name: 'code ⑂ feature' } }
 
-        expect(result).to eq('uuid-kent')
-      end
+    it('gives the id of the fork') { expect(id).to eq 'uuid-fork' }
+  end
+
+  context 'when the title is a dude' do
+    let(:fields) { { customTitle: 'code' } }
+
+    it('gives its id') { expect(id).to eq 'uuid-code' }
+  end
+
+  context 'when the agent name is a dude' do
+    let(:fields) { { agentName: 'dude' } }
+
+    it('gives its id') { expect(id).to eq 'uuid-dude' }
+  end
+
+  context 'when the session name, the title and the agent name are dudes' do
+    let(:fields) do
+      { session_name: 'dude', customTitle: 'code', agentName: 'dude.kent' }
     end
 
-    context 'when customTitle matches roster name' do
-      it 'returns dude id from customTitle' do
-        result = sut.call(customTitle: 'code')
+    it('takes the session name') { expect(id).to eq 'uuid-dude' }
+  end
 
-        expect(result).to eq('uuid-code')
-      end
+  context 'when only the title and the agent name are dudes' do
+    let(:fields) do
+      { session_name: 'moth', customTitle: 'code', agentName: 'dude.kent' }
     end
 
-    context 'when agentName matches roster name' do
-      it 'returns dude id from agentName' do
-        result = sut.call(agentName: 'dude')
+    it('takes the title') { expect(id).to eq 'uuid-code' }
+  end
 
-        expect(result).to eq('uuid-dude')
-      end
+  context 'when only the title is a dude and there is no agent name' do
+    let(:fields) { { session_name: 'moth', customTitle: 'code' } }
+
+    it('takes the title') { expect(id).to eq 'uuid-code' }
+  end
+
+  context 'when only the agent name is a dude' do
+    let(:fields) do
+      { session_name: 'moth', customTitle: 'gnat', agentName: 'dude.kent' }
     end
 
-    context 'when no field matches roster' do
-      it 'returns nil for no match' do
-        result = sut.call(session_name: 'unknown')
+    it('takes the agent name') { expect(id).to eq 'uuid-kent' }
+  end
 
-        expect(result).to be_nil
-      end
+  context 'when the session name is no dude' do
+    let(:fields) { { session_name: 'moth' } }
 
-      it 'returns nil when all fields provided but no match' do
-        result = sut.call(
-          session_name: 'unknown',
-          customTitle: 'not-found',
-          agentName: 'missing'
-        )
+    it('gives nothing') { expect(id).to be_nil }
+  end
 
-        expect(result).to be_nil
-      end
+  context 'when no name is a dude' do
+    let(:fields) do
+      { session_name: 'moth', customTitle: 'gnat', agentName: 'wasp' }
     end
 
-    context 'with multiple fields provided' do
-      before do
-        stub(registry).dude_id('session-name') { 'uuid-session' }
-        stub(registry).dude_id('agent') { 'uuid-agent' }
-      end
+    it('gives nothing') { expect(id).to be_nil }
+  end
 
-      it 'uses session_name if it matches' do
-        result = sut.call(
-          session_name: 'session-name',
-          customTitle: 'title',
-          agentName: 'agent'
-        )
+  context 'with no names' do
+    let(:fields) { {} }
 
-        expect(result).to eq('uuid-session')
-      end
-    end
+    it('gives nothing') { expect(id).to be_nil }
+  end
 
-    context 'when session_name does not match but customTitle does' do
-      before do
-        stub(registry).dude_id('session-name') { nil }
-        stub(registry).dude_id('title') { 'uuid-title' }
-      end
+  context 'when every name is nil' do
+    let(:fields) { { session_name: nil, customTitle: nil, agentName: nil } }
 
-      it 'uses customTitle as fallback' do
-        result = sut.call(
-          session_name: 'session-name',
-          customTitle: 'title'
-        )
+    it('gives nothing') { expect(id).to be_nil }
+  end
 
-        expect(result).to eq('uuid-title')
-      end
-    end
+  context 'when the session name is empty' do
+    let(:fields) { { session_name: '' } }
 
-    context 'when agentName matches after others do not' do
-      before do
-        stub(registry).dude_id('session-name') { nil }
-        stub(registry).dude_id('title') { nil }
-        stub(registry).dude_id('agent') { 'uuid-agent' }
-      end
-
-      it 'uses agentName as final fallback' do
-        result = sut.call(
-          session_name: 'session-name',
-          customTitle: 'title',
-          agentName: 'agent'
-        )
-
-        expect(result).to eq('uuid-agent')
-      end
-    end
-
-    context 'with no fields provided' do
-      it 'returns nil' do
-        result = sut.call
-
-        expect(result).to be_nil
-      end
-    end
-
-    context 'when only nil fields are provided' do
-      it 'returns nil' do
-        result = sut.call(session_name: nil, customTitle: nil, agentName: nil)
-
-        expect(result).to be_nil
-      end
-    end
-
-    context 'with fork notation in session_name' do
-      before do
-        stub(registry).dude_id('code ⑂ feature') { 'uuid-fork' }
-      end
-
-      it 'matches fork notation' do
-        result = sut.call(session_name: 'code ⑂ feature')
-
-        expect(result).to eq('uuid-fork')
-      end
-    end
-
-    context 'when dude_id method returns nil' do
-      before do
-        stub(registry).dude_id('unknown') { nil }
-      end
-
-      it 'returns nil for not found' do
-        result = sut.call(session_name: 'unknown')
-
-        expect(result).to be_nil
-      end
-    end
+    it('gives nothing') { expect(id).to be_nil }
   end
 end

@@ -1,71 +1,64 @@
-require_relative '../helpers/json'
 require_relative '../pomo/pomo'
 require_relative 'context'
 require_relative 'models'
-require_relative 'account'
-require_relative 'rate_limit'
-require_relative 'enterprise_spend_provider'
-require_relative 'price_table'
-require_relative 'sun_band'
-require_relative 'week_band'
+require_relative 'spend/enterprise_spend_provider'
+require_relative 'bands/sun_band'
+require_relative 'bands/week_band'
 require_relative 'account_band'
 require_relative 'dude_list'
-require_relative '../transcript/dude_usage'
-require_relative '../transcript/dude_registry'
-require_relative '../transcript/usage_cache_store'
 
 module Dude
   module StatusLine
     class SectionBuilder
-      def initialize(session, activity, context_pct, base_pct, counts = {})
-        @session, @activity = session, activity
+      def initialize(session, context_pct, base_pct, counts,
+        account: Account.new(session), sun: Bands::SunBand,
+        week: Bands::WeekBand, list: DudeList,
+        spend: Spend::EnterpriseSpendProvider)
+        @session = session
         @context_pct, @base_pct, @counts = context_pct, base_pct, counts
-        @account = Dude::StatusLine::Account.new(session)
+        @account, @sun, @week = account, sun, week
+        @list, @spend = list, spend
       end
 
       PIECES = {
-        'context' => :context_section,
-        'pomo' => :pomo_section,
-        'usage' => :usage_section,
-        'models' => :models_section,
-        'account' => :account_section
+        'context' => :context,
+        'pomo' => :pomo,
+        'usage' => :usage,
+        'models' => :models,
+        'account' => :account
       }.freeze
 
-      def build(names = PIECES.keys)
-        names.flat_map { |name| Array(send(PIECES.fetch(name))) }
+      def build(names)
+        names.flat_map { |name| Array(send(PIECES[name])) }
       end
 
       private
 
-      def usage_section
+      def usage
         if @account.subscription?
-          [five_hour_section, dude_list_section, seven_day_section]
+          [five_hours, dude_list, seven_days]
         else
-          [enterprise_daily_section, enterprise_monthly_section]
+          [daily_bar, monthly_bar]
         end
       end
 
-      def context_section
+      def context
         Dude::StatusLine::Context.new(@context_pct, @base_pct).to_s
       end
 
-      def pomo_section
+      def pomo
         Dude::Pomo::Pomo.new.to_s
       end
 
-      def models_section
-        Dude::StatusLine::Models.new(@session, activity_data, @counts).to_s
+      def models
+        Dude::StatusLine::Models.new(@session, @counts).to_s
       end
 
-      def account_section
+      def account
         Dude::StatusLine::AccountBand.new(@account).call
       end
 
-      def activity_data
-        @activity_data ||= @activity || {}
-      end
-
-      def five_hour_section
+      def five_hours
         Dude::StatusLine::RateLimit.new(
           used_pct: @session.dig(
             'rate_limits', 'five_hour',
@@ -74,20 +67,18 @@ module Dude
           resets_at: @session.dig('rate_limits', 'five_hour', 'resets_at') || 0,
           window_len: 5 * 3600,
           emoji: '🌞',
-          band: band_if_present('five_hour') { five_hour_band.call }
+          band: band_for('five_hour') { sun_band.call }
         ).to_s
       end
 
-      def dude_list_section
+      def dude_list
         return unless @session['rate_limits']&.dig('five_hour') &&
-          (data = five_hour_band&.dude_list_data)
+          (data = sun_band.list_data)
 
-        Dude::StatusLine::DudeList.new(*data).call.then { |r| r.empty? ? nil : r }
-      rescue StandardError
-        nil
+        @list.new(*data).call.then { |r| r.empty? ? nil : r }
       end
 
-      def seven_day_section
+      def seven_days
         Dude::StatusLine::RateLimit.new(
           used_pct: @session.dig(
             'rate_limits', 'seven_day',
@@ -96,35 +87,33 @@ module Dude
           resets_at: @session.dig('rate_limits', 'seven_day', 'resets_at') || 0,
           window_len: 7 * 24 * 3600,
           emoji: '🌛',
-          band: band_if_present('seven_day') { seven_day_band }
+          band: band_for('seven_day') { week_band }
         ).to_s
       end
 
-      def enterprise_daily_section
-        enterprise_spend&.daily_bar
+      def daily_bar
+        spending&.daily_bar
       end
 
-      def enterprise_monthly_section
-        enterprise_spend&.monthly_bar
+      def monthly_bar
+        spending&.monthly_bar
       end
 
-      def enterprise_spend
-        return @enterprise_spend if defined?(@enterprise_spend)
+      def spending
+        return @spending if defined?(@spending)
 
-        @enterprise_spend = Dude::StatusLine::EnterpriseSpendProvider.new(
-          @session
-        ).get
+        @spending = @spend.new.get
       end
 
-      def five_hour_band
-        @five_hour_band ||= Dude::StatusLine::SunBand.new(@session)
+      def sun_band
+        @sun_band ||= @sun.new(@session)
       end
 
-      def seven_day_band
-        @seven_day_band ||= Dude::StatusLine::WeekBand.new(@session).call
+      def week_band
+        @week.new(@session).call
       end
 
-      def band_if_present(window)
+      def band_for(window)
         yield if @session.dig('rate_limits', window)
       end
     end

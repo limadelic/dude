@@ -1,4 +1,4 @@
-require_relative '../dudes/parked'
+require_relative '../dudes/sleep/parked'
 
 module Dude
   module Helpers
@@ -21,7 +21,7 @@ module Dude
       end
 
       def parked(name)
-        Dude::Dudes::Parked.new.read.dig(name, 'id')
+        Dude::Dudes::Sleep::Parked.new.read.dig(name, 'id')
       end
 
       def stopped(name)

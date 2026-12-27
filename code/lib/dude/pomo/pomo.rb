@@ -13,15 +13,20 @@ module Dude
         'default' => [1500, '🍅', :red]
       }
 
+      def initialize(state: State.new, now: Time.now.to_i)
+        @state = state
+        @now = now
+      end
+
       def to_s
-        label, end_time = State.new.read
-        return nil unless end_time&.> Time.now.to_i
-        return render_paused if label == 'paused'
+        label, end_time = @state.read
+        return nil unless end_time&.> @now
+        return paused_line if label == 'paused'
 
         render_bar(label, end_time)
       end
 
-      def render_paused = "#{COLORS[:red]}🍅 paused#{COLORS[:reset]}"
+      def paused_line = "#{COLORS[:red]}🍅 paused#{COLORS[:reset]}"
 
       def render_bar(label, end_time)
         total, icon, color_key = pomo_config(label)
@@ -39,7 +44,7 @@ module Dude
       end
 
       def pomo_pct(total, end_time)
-        ((total - (end_time - Time.now.to_i)) * 100 / total).round
+        ((total - (end_time - @now)) * 100 / total).round
       end
     end
   end

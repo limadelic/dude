@@ -22,7 +22,7 @@ describe Dude::Dudes::Forks::Look do
       before do
         mock(Dude::Dudes::Paint).new('k9', 'blue') { paint }
         mock(paint).call.ordered
-        mock(Dude::Dom::Sort).new('fig') { sorter }
+        mock(Dude::Dom::Jobs::Sort).new('fig') { sorter }
         mock(sorter).call.ordered
       end
 
@@ -34,7 +34,7 @@ describe Dude::Dudes::Forks::Look do
 
       before do
         dont_allow(Dude::Dudes::Paint).new
-        mock(Dude::Dom::Sort).new('fig') { sorter }
+        mock(Dude::Dom::Jobs::Sort).new('fig') { sorter }
         mock(sorter).call
       end
 
@@ -46,7 +46,7 @@ describe Dude::Dudes::Forks::Look do
 
       before do
         dont_allow(Dude::Dudes::Paint).new
-        mock(Dude::Dom::Sort).new('fig') { sorter }
+        mock(Dude::Dom::Jobs::Sort).new('fig') { sorter }
         mock(sorter).call
       end
 
@@ -59,7 +59,7 @@ describe Dude::Dudes::Forks::Look do
       before do
         mock(Dude::Dudes::Paint).new('k9', 'blue') { paint }
         mock(paint).call
-        dont_allow(Dude::Dom::Sort).new
+        dont_allow(Dude::Dom::Jobs::Sort).new
       end
 
       it { sut.call('k9') }

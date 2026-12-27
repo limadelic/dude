@@ -8,17 +8,20 @@ module Dude
           'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil
         }.freeze
 
-        def self.terminal? = $stdin.tty? && $stdout.tty?
+        def self.terminal?(input = $stdin, output = $stdout)
+          input.tty? && output.tty?
+        end
 
-        def initialize(arguments, chdir, refusal)
+        def initialize(arguments, chdir, refusal, shell = Kernel)
           @arguments = arguments
           @chdir = chdir
           @refusal = refusal
+          @shell = shell
         end
 
         def call
           before = ids
-          asked = system(UNSET, 'claude', *@arguments, chdir: @chdir)
+          asked = @shell.system(UNSET, 'claude', *@arguments, chdir: @chdir)
           raise Failed, @refusal unless asked
 
           "backgrounded · #{job(before)}"

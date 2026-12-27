@@ -4,7 +4,8 @@ require_relative '../../../../lib/dude/dudes/claude'
 describe Dude::Dudes::Claude::Ask do
   include RR::DSL
 
-  let(:sut) { described_class.new(arguments, folder, refusal) }
+  let(:sut) { described_class.new(arguments, folder, refusal, shell) }
+  let(:shell) { Object.new }
   let(:arguments) { ['--bg', '--name', 'robin'] }
   let(:folder) { '/fixture/dom/fig' }
   let(:refusal) { 'Workspace not trusted. Run `claude` once.' }
@@ -20,12 +21,19 @@ describe Dude::Dudes::Claude::Ask do
   before do
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows('--all') { listings.shift }
-    stub(sut).system(unset, 'claude', *arguments, chdir: folder) { answer }
+    stub(shell).system(unset, 'claude', *arguments, chdir: folder) { answer }
   end
 
   describe '#call' do
     it 'gives the job that is new after the human says yes' do
       expect(sut.call).to eq 'backgrounded · new1'
+    end
+
+    context 'with no shell given' do
+      let(:sut) { described_class.new(arguments, folder, refusal) }
+      let(:shell) { Kernel }
+
+      it('asks on the kernel') { expect(sut.call).to end_with('new1') }
     end
 
     context 'when the human says no' do
@@ -70,16 +78,49 @@ describe Dude::Dudes::Claude::Ask do
   end
 
   describe '.terminal?' do
-    it 'is true when stdin and stdout are terminals' do
-      stub($stdin).tty? { true }
-      stub($stdout).tty? { true }
-      expect(described_class.terminal?).to be true
+    let(:input) { Object.new }
+    let(:output) { Object.new }
+    let(:typed) { true }
+    let(:shown) { true }
+    let(:terminal) { described_class.terminal?(input, output) }
+
+    before do
+      stub(input).tty? { typed }
+      stub(output).tty? { shown }
     end
 
-    it 'is false when stdout is a pipe' do
-      stub($stdin).tty? { true }
-      stub($stdout).tty? { false }
-      expect(described_class.terminal?).to be false
+    it('is true with two terminals') { expect(terminal).to be(true) }
+
+    context 'when stdout is a pipe' do
+      let(:shown) { false }
+
+      it('is false') { expect(terminal).to be(false) }
+    end
+
+    context 'when stdin is a pipe' do
+      let(:typed) { false }
+
+      it('is false') { expect(terminal).to be(false) }
+    end
+
+    context 'with no streams given' do
+      let(:input) { $stdin }
+      let(:output) { $stdout }
+      let(:terminal) { described_class.terminal? }
+
+      it('looks at stdin and stdout') { expect(terminal).to be(true) }
+
+      context 'when only stdout is a terminal' do
+        let(:typed) { false }
+
+        it('is false') { expect(terminal).to be(false) }
+      end
+
+      context 'when only stdin is a terminal' do
+        let(:shown) { false }
+
+        it('is false') { expect(terminal).to be(false) }
+      end
     end
   end
 end

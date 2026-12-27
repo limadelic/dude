@@ -1,303 +1,179 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/models'
-require_relative '../examples/shared'
 
 describe Dude::StatusLine::Models do
   include RR::DSL
-  include_context 'made-up home'
 
-  describe 'to_s' do
-    let :counts do
-      {}
-    end
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
-    let :transcript_path do
-      '/path/to/transcript.jsonl'
-    end
+  let(:sut) { described_class.new(session, counts, account) }
+  let(:session) { { 'model' => { 'id' => model } } }
+  let(:model) { 'claude-opus-4-8' }
+  let(:account) { Object.new }
+  let(:subscribed) { true }
 
-    let :session do
-      {
-        'model' => { 'id' => 'claude-opus-4-8' },
-        'transcript_path' => transcript_path,
-        'rate_limits' => {}
-      }
-    end
+  before { stub(account).subscription? { subscribed } }
 
-    let :sut do
-      Dude::StatusLine::Models.new(session, {}, counts)
-    end
+  def green(text) = "\e[32m#{text}\e[0m"
 
-    context 'with usage across multiple models sorted descending' do
-      let :counts do
-        { 'haiku' => 47, 'opus' => 12, 'sonnet' => 41 }
+  def current(text) = "\e[42m\e[97m#{text}\e[0m"
+
+  describe '#to_s' do
+    context 'with many models' do
+      let(:counts) { { 'haiku' => 47, 'opus' => 12, 'sonnet' => 41 } }
+      let(:bar) { "#{green('🐸⁵')}#{green('🎸⁴')}#{current('🎭¹')}" }
+
+      it 'shows the share of each, most used first, the current one marked' do
+        expect(sut.to_s).to eq(bar)
       end
 
-      it 'renders each model emoji repeated by percentage divided by 10' do
-        result = strip(sut.to_s)
-        expect(result).to include('🐸⁵')
-        expect(result).to include('🎸⁴')
-        expect(result).to include('🎭¹')
-      end
+      context 'without a subscription' do
+        let(:subscribed) { false }
 
-      it 'sorts by request count descending' do
-        result = strip(sut.to_s)
-        haiku_pos = result.index('🐸')
-        sonnet_pos = result.index('🎸')
-        opus_pos = result.index('🎭')
-        expect(haiku_pos).to be < sonnet_pos
-        expect(sonnet_pos).to be < opus_pos
-      end
+        it('shows only the current model') { expect(sut.to_s).to eq('🎭') }
 
-      it 'highlights current model with emoji_group' do
-        result = sut.to_s
-        expect(result).to include("\033[42m")
-      end
-
-      it 'uses neutral green color' do
-        result = sut.to_s
-        expect(result).to include("\033[32m")
+        it('is enterprise') { expect(sut).to be_enterprise }
       end
     end
 
-    context 'with only one model in use' do
-      let :counts do
-        { 'haiku' => 100 }
-      end
+    context 'with no counts' do
+      let(:counts) { {} }
 
-      it 'renders single model bar' do
-        result = strip(sut.to_s)
-        expect(result).to eq('🐸¹⁰')
-      end
+      it('shows only the current model') { expect(sut.personal).to eq('🎭') }
     end
 
-    context 'with only opus in use' do
-      let :counts do
-        { 'opus' => 42 }
-      end
+    context 'with only another model' do
+      let(:counts) { { 'haiku' => 100 } }
 
-      it 'renders only the opus bar in green' do
-        result = sut.to_s
-        expect(strip(result)).to eq('🎭¹⁰')
-        expect(result).to include("\033[42m\033[97m🎭¹⁰")
-      end
+      it('shows it in full') { expect(sut.to_s).to eq(green('🐸¹⁰')) }
     end
 
-    context 'with models having zero requests' do
-      let :counts do
-        { 'haiku' => 50, 'opus' => 50 }
-      end
+    context 'with an unknown model id' do
+      let(:model) { 'claude-mystery-1' }
+      let(:counts) { { 'haiku' => 100 } }
 
-      it 'excludes models with zero requests' do
-        result = strip(sut.to_s)
-        expect(result).not_to include('🎸')
-        expect(result).not_to include('🦄')
-      end
+      it('shows it unmarked') { expect(sut.to_s).to eq(green('🐸¹⁰')) }
     end
 
-    context 'with no transcript path in session' do
-      let :session do
-        {
-          'model' => { 'id' => 'claude-opus-4-8' },
-          'rate_limits' => {}
-        }
-      end
+    context 'with only the current model' do
+      let(:counts) { { 'opus' => 42 } }
 
-      it 'returns current model emoji' do
-        expect(sut.to_s).to eq('🎭')
-      end
+      it('shows it in full, marked') { expect(sut.to_s).to eq(current('🎭¹⁰')) }
     end
 
-    context 'with empty counts' do
-      let :counts do
-        {}
-      end
+    context 'when the current model has no requests' do
+      let(:model) { 'claude-opus-5' }
+      let(:counts) { { 'haiku' => 100, 'opus' => 0 } }
 
-      it 'returns current model emoji' do
-        expect(sut.to_s).to eq('🎭')
-      end
+      it('leaves it out') { expect(sut.to_s).to eq(green('🐸¹⁰')) }
     end
 
-    context 'with rounding at percentage boundary' do
-      let :counts do
-        { 'haiku' => 49, 'opus' => 51 }
+    context 'with two models at zero' do
+      let(:counts) do
+        { 'sonnet' => 0, 'haiku' => 50, 'fable' => 0, 'opus' => 50 }
       end
+      let(:bar) { "#{green('🐸⁵')}#{current('🎭⁵')}" }
 
-      it 'rounds percentage division by 10 correctly' do
-        result = strip(sut.to_s)
-        expect(result).to include('🐸⁵')
-        expect(result).to include('🎭⁵')
-      end
+      it('leaves both out') { expect(sut.to_s).to eq(bar) }
     end
 
-    context 'when all four models have equal requests' do
-      let :counts do
-        { 'haiku' => 1, 'opus' => 1, 'sonnet' => 1, 'fable' => 1 }
-      end
+    context 'with two equal models' do
+      let(:counts) { { 'haiku' => 100, 'opus' => 100 } }
+      let(:bar) { "#{green('🐸⁵')}#{current('🎭⁵')}" }
 
-      it 'renders all four models with positive superscripts' do
-        result = strip(sut.to_s)
-        expect(result).to include('🐸')
-        expect(result).to include('🎭')
-        expect(result).to include('🎸')
-        expect(result).to include('🦄')
-        expect(result).not_to include('⁰')
-      end
+      it('shows a half of each') { expect(sut.to_s).to eq(bar) }
     end
 
-    context 'when zero-request model is current' do
-      let :session do
-        {
-          'model' => { 'id' => 'claude-opus-5' },
-          'transcript_path' => transcript_path,
-          'rate_limits' => {}
-        }
-      end
+    context 'with 49% and 51%' do
+      let(:counts) { { 'haiku' => 49, 'opus' => 51 } }
+      let(:bar) { "#{current('🎭⁵')}#{green('🐸⁵')}" }
 
-      let :counts do
-        { 'haiku' => 100, 'opus' => 0 }
-      end
-
-      it 'renders only models with actual requests' do
-        result = strip(sut.to_s)
-        expect(result).to eq('🐸¹⁰')
-        expect(result).not_to include('🎭')
-      end
+      it('rounds both to 5') { expect(sut.to_s).to eq(bar) }
     end
 
-    context 'with equal usage across all models' do
-      let :counts do
-        { 'haiku' => 1, 'opus' => 1, 'sonnet' => 1, 'fable' => 1 }
-      end
+    context 'with 50 of haiku and 10 of opus' do
+      let(:counts) { { 'haiku' => 50, 'sonnet' => 0, 'opus' => 10 } }
+      let(:bar) { "#{green('🐸⁸')}#{current('🎭²')}" }
 
-      it 'distributes superscripts across all four models' do
-        result = strip(sut.to_s)
-        expect(result).to include('🐸')
-        expect(result).to include('🎭')
-        expect(result).to include('🎸')
-        expect(result).to include('🦄')
-        expect(result).not_to include('⁰')
-      end
+      it('shows 8 and 2') { expect(sut.to_s).to eq(bar) }
     end
 
-    context 'with multi-digit request count' do
-      let :counts do
-        { 'haiku' => 100, 'opus' => 100 }
-      end
+    context 'with three equal models' do
+      let(:model) { 'claude-sonnet-4-5' }
+      let(:counts) { { 'haiku' => 10, 'sonnet' => 10, 'opus' => 10 } }
+      let(:bar) { "#{green('🐸⁴')}#{current('🎸³')}#{green('🎭³')}" }
 
-      it 'renders multi-digit superscript from composition' do
-        result = strip(sut.to_s)
-        expect(result).to include('⁵')
-      end
+      it('shows 4, 3 and 3') { expect(sut.to_s).to eq(bar) }
     end
 
-    context 'on Enterprise (no rate_limits key in session)' do
-      let :session do
-        {
-          'model' => { 'id' => 'claude-opus-4-8' },
-          'transcript_path' => transcript_path
-        }
-      end
+    context 'with four equal models' do
+      let(:counts) { %w[haiku opus sonnet fable].to_h { [_1, 1] } }
+      let(:shown) { sut.to_s.scan(/[🐸🎭🎸🦄]/) }
+      let(:cells) { sut.to_s.scan(/[⁰¹²³⁴⁵]/) }
+      let(:emojis) { %w[🐸 🎭 🎸 🦄] }
+      let(:split) { %w[³ ³ ² ²] }
 
-      let :counts do
-        { 'haiku' => 47, 'opus' => 12, 'sonnet' => 41 }
-      end
+      it('shows each') { expect(shown).to contain_exactly(*emojis) }
 
-      it 'returns current model emoji only, ignoring usage counts' do
-        expect(sut.to_s).to eq('🎭')
-      end
+      it('splits ten cells') { expect(cells).to contain_exactly(*split) }
     end
 
-    context 'on Max before the first API answer' do
-      let :session do
-        {
-          'model' => { 'id' => 'claude-opus-4-8' },
-          'transcript_path' => transcript_path
-        }
-      end
+    context 'with a model of a tenth share' do
+      let(:counts) { { 'haiku' => 1, 'opus' => 99 } }
+      let(:bar) { "#{current('🎭⁹')}#{green('🐸¹')}" }
 
-      let :counts do
-        { 'haiku' => 47, 'opus' => 12, 'sonnet' => 41 }
-      end
-
-      before do
-        write_organization_type('claude_max')
-      end
-
-      it 'renders per-model usage counters' do
-        result = strip(sut.to_s)
-        expect(result).to include('🐸⁵')
-        expect(result).to include('🎸⁴')
-        expect(result).to include('🎭¹')
-      end
+      it('gives it one cell') { expect(sut.to_s).to eq(bar) }
     end
 
-    context 'on Max before the first API answer without transcript' do
-      let :session do
-        {
-          'model' => { 'id' => 'claude-opus-4-8' }
-        }
-      end
+    context 'with models of 98, 2 and 1 counts' do
+      let(:counts) { { 'opus' => 98, 'sonnet' => 2, 'haiku' => 1 } }
+      let(:bar) { "#{current('🎭⁸')}#{green('🎸¹')}#{green('🐸¹')}" }
 
-      before do
-        write_organization_type('claude_max')
-      end
-
-      it 'returns current model emoji' do
-        expect(sut.to_s).to eq('🎭')
-      end
+      it('trims only the cells above one') { expect(sut.to_s).to eq(bar) }
     end
 
-    context 'on Personal with rate_limits key' do
-      let :session do
-        {
-          'model' => { 'id' => 'claude-opus-4-8' },
-          'transcript_path' => transcript_path,
-          'rate_limits' => {}
-        }
-      end
+    context 'with three models of 36, 35 and 29 counts' do
+      let(:counts) { { 'haiku' => 36, 'opus' => 35, 'sonnet' => 29 } }
+      let(:bar) { "#{green('🐸³')}#{current('🎭⁴')}#{green('🎸³')}" }
 
-      let :counts do
-        { 'haiku' => 47, 'opus' => 12, 'sonnet' => 41 }
-      end
-
-      it 'renders per-model usage counters' do
-        result = strip(sut.to_s)
-        expect(result).to include('🐸⁵')
-        expect(result).to include('🎸⁴')
-        expect(result).to include('🎭¹')
-      end
+      it('trims the first model one cell') { expect(sut.to_s).to eq(bar) }
     end
 
-    context 'with haiku 50, opus 10 and opus current' do
-      let :counts do
-        { 'haiku' => 50, 'sonnet' => 0, 'opus' => 10 }
+    context 'with four models of 36, 35, 28 and 1 counts' do
+      let(:counts) do
+        { 'haiku' => 36, 'opus' => 35, 'sonnet' => 28, 'fable' => 1 }
+      end
+      let(:bar) do
+        "#{green('🐸³')}#{current('🎭³')}#{green('🎸³')}#{green('🦄¹')}"
       end
 
-      it 'shows 8 haiku cells and 2 opus cells, opus highlighted' do
-        result = sut.to_s
-        expect(strip(result)).to eq('🐸⁸🎭²')
-        expect(result).to include("\033[42m\033[97m🎭²")
-      end
+      it('trims the first two models') { expect(sut.to_s).to eq(bar) }
     end
 
-    context 'with equal usage and sonnet current' do
-      let :session do
-        {
-          'model' => { 'id' => 'claude-sonnet-4-5' },
-          'transcript_path' => transcript_path,
-          'rate_limits' => {}
-        }
+    context 'with four models of 80, 15, 3 and 2 counts' do
+      let(:counts) do
+        { 'haiku' => 80, 'opus' => 15, 'sonnet' => 3, 'fable' => 2 }
+      end
+      let(:bar) do
+        "#{green('🐸⁷')}#{current('🎭¹')}#{green('🎸¹')}#{green('🦄¹')}"
       end
 
-      let :counts do
-        { 'haiku' => 10, 'sonnet' => 10, 'opus' => 10 }
-      end
+      it('trims the two to one, not the top') { expect(sut.to_s).to eq(bar) }
+    end
 
-      it 'shows 4, 3 and 3 cells, sonnet highlighted' do
-        result = sut.to_s
-        expect(strip(result)).to eq('🐸⁴🎸³🎭³')
-        expect(result).to include("\033[42m\033[97m🎸³")
-      end
+    context 'with no model id' do
+      let(:session) { {} }
+      let(:counts) { {} }
+
+      it('shows nothing') { expect(sut.personal).to eq('') }
+    end
+
+    context 'with no counts and no account given' do
+      let(:sut) { described_class.new(session, {}) }
+
+      before { mock(Dude::StatusLine::Account).new(session) { account } }
+
+      it('shows the current model') { expect(sut.personal).to eq('🎭') }
     end
   end
 end

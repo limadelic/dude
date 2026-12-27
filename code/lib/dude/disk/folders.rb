@@ -1,0 +1,32 @@
+module Dude
+  module Disk
+    class Folders
+      TMP = '/private/tmp'.freeze
+
+      attr_reader :home, :tmp
+
+      def initialize(home = File.join(Dir.home, '.claude'), tmp = TMP)
+        @home = home
+        @tmp = tmp
+      end
+
+      def list
+        [
+          *inside(File.join(home, 'jobs')),
+          *inside(File.join(home, 'dude', 'off')),
+          *inside(tmp),
+          File.join(home, 'projects')
+        ]
+      end
+
+      private
+
+      def inside(dir)
+        paths = Dir.children(dir).map { |name| File.join(dir, name) }
+        paths.select { |path| File.directory?(path) && !File.symlink?(path) }
+      rescue Errno::ENOENT
+        []
+      end
+    end
+  end
+end

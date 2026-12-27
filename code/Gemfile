@@ -2,11 +2,13 @@ source 'https://rubygems.org'
 gemspec
 
 gem 'rake'
-gem 'elint', git: 'https://github.com/limadelic/eli.git', branch: 'port5'
+gem 'elint',
+  git: 'https://github.com/limadelic/eli.git',
+  ref: '792352a58a6c830d14971338a3a21ba84230551e'
+gem 'rubocop', '1.92.2'
 
 group :test do
   gem 'rspec'
-  gem 'webrick'
   gem 'cucumber'
   gem 'cucumber-cucumber-expressions', '~> 18.1'
   gem 'simplecov', require: false

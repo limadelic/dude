@@ -17,29 +17,27 @@ module Dude
         '.spend-cache.json' => %w[updated_at spend limit]
       }.freeze
 
-      def initialize(home, folder, keep: [])
-        @home = home
-        @folder = folder
-        @keep = keep
-        @git = GitCheck.new
+      def initialize(
+        home, folder, keep: [], files: File, git: GitCheck.new, mover: Mover
+      )
+        @home, @folder, @keep = home, folder, keep
+        @files, @git, @mover = files, git, mover
       end
 
       def run
         present = PATHS.select { file?(_1) && !@keep.include?(_1) }
-        notes = present.filter_map { review(_1) }
-        remove_dude_folder
-        notes
+        present.filter_map { review(_1) }
       end
 
       private
 
-      def file?(path) = File.file?(File.join(@home, path))
+      def file?(path) = @files.file?(File.join(@home, path))
 
       def review(path)
         from = File.join(@home, path)
         reason = keep_reason(path, from)
         return "#{path} (#{reason})" if reason
-        return if Mover.move(from, File.join(@folder, path))
+        return if @mover.move(from, File.join(@folder, path))
 
         "#{path} (cannot move)"
       end
@@ -51,17 +49,10 @@ module Dude
       end
 
       def dude_json?(from, keys)
-        data = JSON.parse(File.read(from))
+        data = JSON.parse(@files.read(from))
         data.is_a?(Hash) && !data.empty? && (data.keys - keys).empty?
       rescue StandardError
         false
-      end
-
-      def remove_dude_folder
-        dir = File.join(@home, 'dude')
-        return if File.symlink?(dir) || !Dir.exist?(dir)
-
-        Dir.rmdir(dir) if Dir.empty?(dir)
       end
     end
   end

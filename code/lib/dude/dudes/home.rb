@@ -5,16 +5,18 @@ require_relative '../homes'
 module Dude
   module Dudes
     class Home
-      def initialize(folder, dom, name)
-        @folder = folder
-        @dom = dom
-        @name = name
+      def initialize(folder, dom, name,
+        files: File, tools: FileUtils, dirs: Dir)
+        @folder, @dom, @name = folder, dom, name
+        @files, @tools, @dirs = files, tools, dirs
         @made = {}
         @new = {}
       end
 
+      def self.there?(path) = File.exist?(path)
+
       def path
-        Homes.existing(@folder, @name)
+        Homes.existing(@folder, @name, files: @files)
       end
 
       def self.files(name, dom)
@@ -24,20 +26,20 @@ module Dude
 
       def make
         @made = {
-          claude: !File.exist?(claude), parent: !Dir.exist?(parent),
-          home: !File.exist?(path)
+          claude: !@files.exist?(claude), parent: !@dirs.exist?(parent),
+          home: !@files.exist?(path)
         }
         @new = Home.files(@name, @dom).reject { |file, _| there?(file) }
-        FileUtils.mkdir_p(path)
+        @tools.mkdir_p(path)
         @new.each { write(_1, _2) }
       end
 
       def discard
-        return unless File.exist?(path)
+        return unless @files.exist?(path)
         return drop_new unless @made[:home]
 
-        FileUtils.mv(path, Dir.mktmpdir)
-        made_dirs.each { Dir.rmdir(_1) if Dir.empty?(_1) }
+        @tools.mv(path, @dirs.mktmpdir)
+        made_dirs.each { @dirs.rmdir(_1) if @dirs.empty?(_1) }
       end
 
       def parent = File.dirname(path)
@@ -48,14 +50,14 @@ module Dude
         [(parent if @made[:parent]), (claude if @made[:claude])].compact
       end
 
-      def there?(file) = File.exist?(File.join(path, file))
+      def there?(file) = @files.exist?(File.join(path, file))
 
-      def drop_new = @new.each_key { File.delete(File.join(path, _1)) }
+      def drop_new = @new.each_key { @files.delete(File.join(path, _1)) }
 
       def claude = File.join(@folder, '.claude')
 
       def write(file, text)
-        File.write(File.join(path, file), text)
+        @files.write(File.join(path, file), text)
       end
     end
   end

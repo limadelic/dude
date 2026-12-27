@@ -1,14 +1,7 @@
 require 'json'
 
 module MeSession
-  def session_id_of(name)
-    row = session_rows.find { |found| found['name'] == name }
-    raise "No session named #{name}" unless row
-
-    row['sessionId']
-  end
-
-  def caller_session(name)
+  def caller_id(name)
     rows = session_rows
     found = rows.select { |row| row['name'] == name }
     found = forks_named(rows, name) if found.empty?

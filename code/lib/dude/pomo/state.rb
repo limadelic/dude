@@ -1,8 +1,13 @@
 module Dude
   module Pomo
     class State
+      def initialize(files: File, env: ENV)
+        @files = files
+        @env = env
+      end
+
       def status_path
-        ENV.fetch('POMO_STATUS_FILE', '/tmp/pomo.status')
+        @env.fetch('POMO_STATUS_FILE', '/tmp/pomo.status')
       end
 
       def lock_path
@@ -11,35 +16,35 @@ module Dude
       end
 
       def active?
-        File.exist?(status_path)
+        @files.exist?(status_path)
       end
 
       def read
-        return nil unless File.exist?(status_path)
+        return nil unless @files.exist?(status_path)
 
-        label, end_time, round = File.read(status_path).split('|')
+        label, end_time, round = @files.read(status_path).split('|')
         return nil if label == 'transitioning'
 
         [label, end_time.to_i, round ? round.to_i : 1]
       end
 
       def write(label, end_time, round)
-        File.write(status_path, "#{label}|#{end_time}|#{round}\n")
+        @files.write(status_path, "#{label}|#{end_time}|#{round}\n")
       end
 
       def lock(pid)
-        File.write(lock_path, "#{pid}\n")
+        @files.write(lock_path, "#{pid}\n")
       end
 
       def locked_pid
-        return nil unless File.exist?(lock_path)
+        return nil unless @files.exist?(lock_path)
 
-        File.read(lock_path).to_i
+        @files.read(lock_path).to_i
       end
 
       def clear
         [status_path, lock_path].each do |file|
-          File.delete(file) if File.exist?(file)
+          @files.delete(file) if @files.exist?(file)
         end
       end
     end

@@ -1,26 +1,34 @@
 require 'etc'
-require 'open3'
 
-RSpec.describe 'the run home' do
-  it 'is a made-up home, not the real one' do
-    expect(Dir.home).not_to eq(Etc.getpwuid.dir)
-  end
+RSpec.describe Spec::Home do
+  include RR::DSL
 
-  it 'is the folder the helper made' do
-    expect(Dir.home).to eq(Spec::Home.dir)
-  end
+  let(:made) { '/spec/made/up' }
+  let(:env) { { 'ZDOTDIR' => 'made-up' } }
+  let(:real) { Etc.getpwuid.dir }
+  let(:dir) { Spec::Home.dir }
+  let(:pomo) { "#{made}/pomo.status" }
+  let(:status) { env['POMO_STATUS_FILE'] }
+  let(:gem_path) { Gem.path.join(File::PATH_SEPARATOR) }
 
-  it 'is the same home for a child process' do
-    out, = Open3.capture2('sh', '-c', 'printf %s "$HOME"')
-    expect(out).to eq(Dir.home)
-  end
+  before { Spec::Home.set(env, made) }
 
-  it 'takes ZDOTDIR out of the environment' do
-    helper = File.expand_path('../lib/spec/home', __dir__)
-    code = 'require ARGV[0]; Spec::Home.install; '
-    code += 'print ENV["ZDOTDIR"].inspect'
-    env = { 'ZDOTDIR' => 'made-up' }
-    out, = Open3.capture2(env, RbConfig.ruby, '-e', code, helper)
-    expect(out).to eq('nil')
+  it('HOME is not the real home') { expect(env.fetch('HOME')).not_to eq(real) }
+  it('makes HOME the folder it is given') { expect(env['HOME']).to eq(made) }
+  it('makes TMPDIR the folder given') { expect(env['TMPDIR']).to eq(made) }
+  it('puts the pomo status in that folder') { expect(status).to eq(pomo) }
+  it('sets GEM_HOME to the gem dir') { expect(env['GEM_HOME']).to eq(Gem.dir) }
+  it('sets GEM_PATH') { expect(env['GEM_PATH']).to eq(gem_path) }
+  it('process HOME is the made home') { expect(ENV['HOME']).to eq(dir) }
+  it('takes ZDOTDIR out') { expect(env).not_to have_key('ZDOTDIR') }
+
+  describe 'the shell' do
+    let(:zdotdir) { '/made/shell' }
+    let(:env) { { 'GIT_INDEX_FILE' => 'index' } }
+
+    before { Spec::Home.shell(zdotdir, env) }
+
+    it('sets ZDOTDIR to the shell') { expect(env['ZDOTDIR']).to eq(zdotdir) }
+    it('drops GIT_INDEX_FILE') { expect(env).not_to have_key('GIT_INDEX_FILE') }
   end
 end

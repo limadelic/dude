@@ -1,0 +1,19 @@
+require_relative 'launcher'
+require_relative 'measured'
+require_relative 'report'
+
+module Dude
+  module Disk
+    class Hdd
+      def initialize(measured = Measured.load, launcher = Launcher.new)
+        @measured = measured
+        @launcher = launcher
+      end
+
+      def run
+        puts(@measured ? Report.new(@measured) : 'no measurement yet')
+        @launcher.start
+      end
+    end
+  end
+end

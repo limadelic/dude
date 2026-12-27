@@ -1,108 +1,180 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/block'
-require 'fileutils'
-require 'json'
-require 'tmpdir'
+require 'dude/local/block'
 
 describe Dude::Local::Block do
   include RR::DSL
 
-  around do |example|
-    Dir.mktmpdir do |dir|
-      @tmp = File.realpath(dir)
-      example.run
-    end
+  let(:input) { { 'name' => 'pimp', 'cwd' => '/dew' } }
+  let(:claude) { '/fig/.claude' }
+  let(:resolver) { Object.new }
+  let(:text) { Object.new }
+  let(:tidy) { Object.new }
+  let(:path) { '/dew/CLAUDE.local.md' }
+  let(:root) { '/dew' }
+  let(:local_name) { 'pimp' }
+  let(:base) { 'silo' }
+  let(:fork_name) { nil }
+  let(:dude_dir) { nil }
+  let(:exist) { true }
+  let(:tidy_line) { nil }
+  let(:line) { 'Your local: /dew/CLAUDE.local.md.' }
+  let(:tidied) { 'Your local: /dew/CLAUDE.local.md. Tidy it.' }
+  let(:created) do
+    'Your local: /dew/.claude/silos/pimp/CLAUDE.local.md ' \
+      '(missing, create it).'
   end
-
-  let(:tmp) { @tmp }
-  let(:claude) { "#{tmp}/.claude" }
-  let(:cwd) { "#{tmp}/dev" }
-  let(:own) { "#{cwd}/CLAUDE.local.md" }
-  let(:input) { { 'session_id' => 'sid', 'cwd' => cwd } }
-  let(:sut) { described_class.new(input, claude) }
-
-  before { allow(Dir).to receive(:home).and_return(tmp) }
-
-  def write(path, text)
-    FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, text)
+  let(:missing) { 'No local for pimp: ask dude to add your row.' }
+  let(:missing_moss) { 'No local for moss: ask dude to add your row.' }
+  let(:forked) do
+    'Your local: /dew/CLAUDE.local.md (fork of silo). ' \
+      "Your parent's local is not yours."
   end
-
-  def session(name)
-    FileUtils.mkdir_p(cwd)
-    write(
-      "#{claude}/sessions/1.json",
-      JSON.generate('sessionId' => 'sid', 'name' => name)
+  let(:forked_moss) do
+    'Your local: /dew/CLAUDE.local.md (fork of moss). ' \
+      "Your parent's local is not yours."
+  end
+  let(:sut) do
+    described_class.new(
+      input, claude, resolver: resolver, text: text, tidy: tidy
     )
   end
 
+  before do
+    stub(resolver).path { path }
+    stub(resolver).root { root }
+    stub(resolver).name { local_name }
+    stub(resolver).base { base }
+    stub(resolver).fork { fork_name }
+    stub(resolver).dude_dir { dude_dir }
+    stub(text).exist?(path) { exist }
+    stub(tidy).line(path) { tidy_line }
+  end
+
   describe '#path' do
-    before do
-      session('silo')
-      write(own, "rules\n")
+    it('takes the path of the resolver') { expect(sut.path).to eq(path) }
+  end
+
+  describe '#writable?' do
+    it('is true when the local exists') { expect(sut.writable?).to be(true) }
+
+    context 'when there is no path' do
+      let(:path) { nil }
+
+      it('is nil') { expect(sut.writable?).to be_nil }
     end
 
-    it 'is the own local' do
-      expect(sut.path).to eq(own)
+    context 'when the local is missing and there is no dude dir' do
+      let(:exist) { false }
+
+      it('is nil') { expect(sut.writable?).to be_nil }
+    end
+
+    context 'when the local is missing and is the dude file' do
+      let(:exist) { false }
+      let(:dude_dir) { '/dew/.claude/silos/pimp' }
+      let(:path) { '/dew/.claude/silos/pimp/CLAUDE.local.md' }
+
+      it('is true') { expect(sut.writable?).to be(true) }
+    end
+
+    context 'when the local is missing and the path is a folder' do
+      let(:exist) { false }
+      let(:dude_dir) { '/dew/.claude/silos/pimp' }
+      let(:path) { '/dew/.claude/silos/pimp' }
+
+      it('is false') { expect(sut.writable?).to be(false) }
     end
   end
 
   describe '#header' do
-    before { session('silo') }
+    context 'when the resolver has no root' do
+      let(:root) { nil }
 
-    context 'when the own local exists' do
-      before { write(own, "rules\n") }
+      it('is nil') { expect(sut.header).to be_nil }
+    end
 
-      it 'gives the path line' do
-        expect(sut.header).to eq("Your local: #{own}.")
+    context 'when the local is missing' do
+      let(:exist) { false }
+
+      it('asks the dude to add the row') { expect(sut.header).to eq(missing) }
+
+      context 'when the local name is another dude' do
+        let(:local_name) { 'moss' }
+
+        it('asks for the row of moss') do
+          expect(sut.header).to eq(missing_moss)
+        end
+      end
+
+      context 'when the local name is empty' do
+        let(:local_name) { '' }
+
+        it('is nil') { expect(sut.header).to be_nil }
       end
     end
 
-    context 'when the New section has text' do
-      before do
-        write(own, "rules\n## New\n\n- sale at nune\n")
-      end
+    context 'when the local exists and there is nothing to tidy' do
+      it('gives the path line alone') { expect(sut.header).to eq(line) }
+    end
 
-      it 'adds the merge sentence to the line' do
-        expect(sut.header).to eq(
-          "Your local: #{own}. Merge its New section into Todo and Rules, " \
-          "then remove the New section and its heading."
-        )
+    context 'when the local exists and there is a tidy line' do
+      let(:tidy_line) { 'Tidy it.' }
+
+      it('adds the tidy line') { expect(sut.header).to eq(tidied) }
+    end
+
+    context 'when the local is of a fork' do
+      let(:fork_name) { 'zim' }
+
+      it('names the parent') { expect(sut.header).to eq(forked) }
+
+      context 'when the fork is of another dude' do
+        let(:base) { 'moss' }
+
+        it('names that dude') { expect(sut.header).to eq(forked_moss) }
       end
     end
 
-    context 'when the New section is empty' do
-      before { write(own, "rules\n## New\n\n") }
+    context 'when the local is missing and is the dude file' do
+      let(:exist) { false }
+      let(:dude_dir) { '/dew/.claude/silos/pimp' }
+      let(:path) { '/dew/.claude/silos/pimp/CLAUDE.local.md' }
 
-      it 'gives the path line only' do
-        expect(sut.header).to eq("Your local: #{own}.")
-      end
-    end
-
-    context 'when the own local is missing' do
-      before { session('pimp') }
-
-      it 'asks the dude to add its row' do
-        expect(sut.header).to eq(
-          'No local for pimp: ask dude to add your row.'
-        )
-      end
+      it('says the local is missing') { expect(sut.header).to eq(created) }
     end
   end
 
-  describe '#writable?' do
-    before { session('silo') }
+  describe 'defaults' do
+    context 'when the resolver is left out' do
+      let(:sut) do
+        described_class.new(input, claude, text: text, tidy: tidy)
+      end
 
-    it 'is not true when the own local is missing' do
-      expect(sut.writable?).to be_falsey
+      before { mock(Dude::Local::Resolver).new(input, claude) { resolver } }
+
+      it('reads the default resolver') { expect(sut.path).to eq(path) }
     end
 
-    context 'when the own local exists' do
-      before { write(own, "rules\n") }
-
-      it 'is true' do
-        expect(sut.writable?).to be(true)
+    context 'when the text is left out' do
+      let(:exist) { false }
+      let(:sut) do
+        described_class.new(input, claude, resolver: resolver, tidy: tidy)
       end
+
+      before { stub(File).exist?(path) { true } }
+
+      it('reads the default text') { expect(sut.writable?).to be(true) }
+    end
+
+    context 'when the tidy is left out' do
+      let(:tidy_line) { 'Tidy it.' }
+      let(:sut) do
+        described_class.new(input, claude, resolver: resolver, text: text)
+      end
+
+      before { mock(Dude::Local::Tidy).new(input) { tidy } }
+
+      it('reads the default tidy') { expect(sut.header).to eq(tidied) }
     end
   end
 end

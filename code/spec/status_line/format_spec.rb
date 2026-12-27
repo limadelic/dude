@@ -3,201 +3,179 @@ require_relative '../../lib/dude/status_line/format'
 
 describe Dude::StatusLine::Format do
   include RR::DSL
+  include Dude::StatusLine::Format
 
-  let(:sut) { Class.new { include Dude::StatusLine::Format }.new }
-  let(:green) { Dude::StatusLine::Format::COLORS[:green] }
-  let(:yellow) { Dude::StatusLine::Format::COLORS[:yellow] }
-  let(:red) { Dude::StatusLine::Format::COLORS[:red] }
-  let(:reset) { Dude::StatusLine::Format::COLORS[:reset] }
-  let(:white) { Dude::StatusLine::Format::WHITE }
-  let(:bg_green) { Dude::StatusLine::Format::COLORS[:bg_green] }
-  let(:bg_yellow) { Dude::StatusLine::Format::COLORS[:bg_yellow] }
+  let(:fmt) { described_class }
+  let(:colors) { described_class::COLORS }
+  let(:green) { colors[:green] }
+  let(:yellow) { colors[:yellow] }
+  let(:red) { colors[:red] }
+  let(:reset) { colors[:reset] }
+  let(:white) { described_class::WHITE }
+  let(:bg_green) { colors[:bg_green] }
+  let(:bg_yellow) { colors[:bg_yellow] }
+  let(:bg_red) { colors[:bg_red] }
   let(:bars) { '█████░░░░' }
 
+  describe 'codes' do
+    let(:pins) do
+      {
+        "\e[31m" => :red,
+        "\e[32m" => :green,
+        "\e[38;5;226m" => :yellow,
+        "\e[0m" => :reset,
+        "\e[42m" => :bg_green,
+        "\e[41m" => :bg_red,
+        "\e[48;5;226m" => :bg_yellow,
+        "\e[97m" => :white
+      }
+    end
+
+    described_class::COLORS.each_key do |key|
+      it("sets #{key} to its code") { expect(pins[colors[key]]).to eq(key) }
+    end
+
+    it('sets white to its code') { expect(pins[white]).to eq(:white) }
+  end
+
   describe '#clamp' do
-    it 'returns 0 for negative values' do
-      expect(sut.clamp(-10)).to eq(0)
-    end
-
-    it 'returns 100 for values above 100' do
-      expect(sut.clamp(150)).to eq(100)
-    end
-
-    it 'returns value when between 0 and 100' do
-      expect(sut.clamp(50)).to eq(50)
-    end
-
-    it 'returns 0 for exactly 0' do
-      expect(sut.clamp(0)).to eq(0)
-    end
-
-    it 'returns 100 for exactly 100' do
-      expect(sut.clamp(100)).to eq(100)
+    {
+      'returns 0 for negative values' => [-10, 0],
+      'returns 100 for values above 100' => [150, 100],
+      'returns value when between 0 and 100' => [50, 50],
+      'returns 0 for exactly 0' => [0, 0],
+      'returns 100 for exactly 100' => [100, 100]
+    }.each do |name, (value, wanted)|
+      it(name) { expect(clamp(value)).to eq(wanted) }
     end
   end
 
-  describe '#color_for_pct' do
-    it 'returns green below threshold' do
-      expect(sut.color_for_pct(25)).to eq(green)
-    end
-
-    it 'returns green at lower threshold minus 1' do
-      expect(sut.color_for_pct(32)).to eq(green)
-    end
-
-    it 'returns yellow above lower threshold' do
-      expect(sut.color_for_pct(50)).to eq(yellow)
-    end
-
-    it 'returns yellow at upper threshold' do
-      expect(sut.color_for_pct(66)).to eq(yellow)
-    end
-
-    it 'returns red above upper threshold' do
-      expect(sut.color_for_pct(75)).to eq(red)
-    end
-
-    it 'returns red at high value' do
-      expect(sut.color_for_pct(100)).to eq(red)
-    end
-
-    it 'returns green for 0' do
-      expect(sut.color_for_pct(0)).to eq(green)
-    end
-  end
-
-  describe '#percentage' do
-    it 'calculates simple percentage' do
-      expect(sut.percentage(25, 100)).to eq(25)
-    end
-
-    it 'returns 0 when total is zero' do
-      expect(sut.percentage(10, 0)).to eq(0)
-    end
-
-    it 'rounds percentage correctly' do
-      expect(sut.percentage(1, 3)).to eq(33)
-    end
-
-    it 'calculates percentage for half' do
-      expect(sut.percentage(50, 100)).to eq(50)
+  describe '#pct_color' do
+    {
+      'returns green below threshold' => [25, :green],
+      'returns green at lower threshold minus 1' => [32, :green],
+      'returns yellow at lower threshold' => [33, :yellow],
+      'returns yellow above lower threshold' => [50, :yellow],
+      'returns yellow at upper threshold' => [66, :yellow],
+      'returns red just above upper threshold' => [67, :red],
+      'returns red above upper threshold' => [75, :red],
+      'returns red at high value' => [100, :red],
+      'returns green for 0' => [0, :green]
+    }.each do |name, (pct, color)|
+      it(name) { expect(pct_color(pct)).to eq(colors[color]) }
     end
   end
 
   describe '#bar' do
-    it 'includes emoji in output' do
-      result = sut.bar(50, '🧠')
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to include('🧠')
+    let(:terminal) { nil }
+    before { stub(ENV).[]('TERMINAL_EMULATOR') { terminal } }
+
+    let(:plain) { fmt.strip(bar(50, '🧠')) }
+    let(:low) { bar(10, '🎯') }
+    let(:custom) { bar(25, '💰', color: red) }
+    let(:explicit) { bar(40, '🎯', lo: 50, hi: 75, color: red) }
+    let(:lo_custom) { bar(40, '🎯', lo: 50, hi: 75) }
+    let(:zero) { fmt.strip(bar(0, '🧠')) }
+    let(:small) { fmt.strip(bar(1, '🧠')) }
+    let(:full) { fmt.strip(bar(150, '🎯')) }
+    let(:empty) { fmt.strip(bar(-10, '🎯')) }
+    let(:sun) { fmt.strip(bar(50, '🌞')) }
+
+    {
+      'includes emoji in output' => '🧠',
+      'includes filled blocks' => '█',
+      'includes empty blocks' => '░'
+    }.each do |name, char|
+      it(name) { expect(plain).to include(char) }
     end
 
-    it 'includes filled blocks' do
-      result = sut.bar(50, '🧠')
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to include('█')
+    it('applies green color for low values') { expect(low).to include(green) }
+    it('applies custom color when provided') { expect(custom).to include(red) }
+    it('explicit color overrides') { expect(explicit).to include(red) }
+    it('respects custom lo threshold') { expect(lo_custom).to include(green) }
+
+    {
+      'uses yellow from 33 up' => [33, :yellow, '███░░░░░░'],
+      'uses red above 66' => [67, :red, '██████░░░'],
+      'clamps 66.5 to 66 before the color' => [66.5, :yellow, '██████░░░']
+    }.each do |name, (pct, color, filled)|
+      it(name) { expect(bar(pct, '🎯')).to eq(painted(color, filled)) }
     end
 
-    it 'includes empty blocks' do
-      result = sut.bar(50, '🧠')
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to include('░')
+    def painted(color, filled)
+      "#{colors[color]}🎯 #{filled}#{reset}"
     end
 
-    it 'applies green color for low values' do
-      result = sut.bar(10, '🎯')
-      expect(result).to include(green)
-    end
+    it('spaces emoji from bars') { expect(plain).to eq("🧠 #{bars}") }
+    it('shows 0 blocks at 0%') { expect(zero.count('█')).to eq(0) }
+    it('shows at least 1 block') { expect(small.count('█')).to be >= 1 }
+    it('caps the bar at 100 percent') { expect(full).to eq('🎯 █████████') }
+    it('empties the bar below 0 percent') { expect(empty).to eq('🎯 ░░░░░░░░░') }
 
-    it 'applies custom color when provided' do
-      result = sut.bar(25, '💰', color: red)
-      expect(result).to include(red)
-    end
+    describe 'terminal default' do
+      context 'in JetBrains' do
+        let(:terminal) { 'JetBrains-JediTerm' }
 
-    it 'overrides color calculation with explicit color' do
-      result = sut.bar(40, '🎯', lo: 50, hi: 75, color: red)
-      expect(result).to include(red)
-    end
+        it('adds a second space') { expect(sun).to eq('🌞  █████░░░░') }
+      end
 
-    it 'respects custom lo threshold' do
-      result = sut.bar(40, '🎯', lo: 50, hi: 75)
-      expect(result).to include(green)
-    end
+      context 'outside JetBrains' do
+        let(:terminal) { nil }
 
-    it 'checks spacing between emoji and bars' do
-      result = sut.bar(50, '🧠')
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to match(/🧠 +[█░]+/)
-    end
-
-    it 'shows 0 blocks at 0%' do
-      result = sut.bar(0, '🧠')
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped.count('█')).to eq(0)
-    end
-
-    it 'shows at least 1 block for small nonzero pct' do
-      result = sut.bar(3, '🧠')
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped.count('█')).to be >= 1
+        it('keeps one space before bars') { expect(sun).to eq('🌞 █████░░░░') }
+      end
     end
 
     describe 'emoji spacing' do
-      let(:options) { {} }
+      let(:band) { nil }
 
-      before { stub_const('Dude::StatusLine::Format::JETBRAINS', false) }
-
-      subject { sut.bar(50, emoji, **options) }
+      subject { bar(50, emoji, band: band) }
 
       context 'with brain emoji' do
         let(:emoji) { '🧠' }
+        let(:want) { "#{yellow}🧠 #{bars}#{reset}" }
 
-        it 'keeps one space before bars' do
-          expect(subject).to eq("#{yellow}🧠 #{bars}#{reset}")
+        it('keeps one space before bars') { expect(subject).to eq(want) }
+
+        context 'with red band' do
+          let(:band) { :red }
+          let(:want) { "#{bg_red}🧠 #{reset}#{yellow}#{bars}#{reset}" }
+
+          it('keeps one space with a red band') { expect(subject).to eq(want) }
         end
       end
 
       context 'with moon emoji' do
         let(:emoji) { '🌛' }
+        let(:want) { "#{yellow}🌛 #{bars}#{reset}" }
 
-        it 'keeps one space before bars' do
-          expect(subject).to eq("#{yellow}🌛 #{bars}#{reset}")
-        end
+        it('keeps one space before bars') { expect(subject).to eq(want) }
       end
 
       context 'with sun emoji' do
         let(:emoji) { '🌞' }
+        let(:want) { "#{yellow}🌞 #{bars}#{reset}" }
 
-        it 'keeps one space before bars' do
-          expect(subject).to eq("#{yellow}🌞 #{bars}#{reset}")
-        end
+        it('keeps one space before bars') { expect(subject).to eq(want) }
 
         context 'with band' do
-          let(:options) { { band: :yellow } }
+          let(:band) { :yellow }
+          let(:want) { "#{bg_yellow}🌞 #{reset}#{yellow}#{bars}#{reset}" }
 
-          it 'keeps one space before bars' do
-            expect(subject)
-              .to eq(
-                "#{bg_yellow}🌞 #{reset}#{yellow}#{bars}#{reset}"
-              )
-          end
+          it('keeps one space with a band') { expect(subject).to eq(want) }
         end
 
         context 'with JetBrains' do
-          before { stub_const('Dude::StatusLine::Format::JETBRAINS', true) }
+          let(:terminal) { 'JetBrains-JediTerm' }
+          let(:want) { "#{yellow}🌞  #{bars}#{reset}" }
 
-          it 'adds a second space before bars' do
-            expect(subject).to eq("#{yellow}🌞  #{bars}#{reset}")
-          end
+          it('adds a second space before bars') { expect(subject).to eq(want) }
 
           context 'with band' do
-            let(:options) { { band: :yellow } }
+            let(:band) { :yellow }
+            let(:want) { "#{bg_yellow}🌞 #{reset}#{yellow} #{bars}#{reset}" }
 
-            it 'adds a space before bars' do
-              expect(subject)
-                .to eq(
-                  "#{bg_yellow}🌞 #{reset}#{yellow} #{bars}#{reset}"
-                )
-            end
+            it('adds a space with a band') { expect(subject).to eq(want) }
           end
         end
       end
@@ -205,119 +183,107 @@ describe Dude::StatusLine::Format do
   end
 
   describe '#emoji_str' do
-    it 'includes emoji in output' do
-      result = sut.emoji_str('🎭', green, '³')
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to include('🎭')
+    let(:output) { emoji_str('🎭', green, '³') }
+    let(:plain) { fmt.strip(output) }
+
+    it('includes emoji in output') { expect(plain).to include('🎭') }
+    it('includes superscript in output') { expect(plain).to include('³') }
+    it('includes color code') { expect(output).to include(green) }
+
+    context 'in JetBrains' do
+      before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+
+      it('adds a space') { expect(fmt.strip(output)).to eq('🎭 ³') }
     end
 
-    it 'includes superscript in output' do
-      result = sut.emoji_str('🎭', green, '³')
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to include('³')
-    end
+    context 'outside JetBrains' do
+      before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
-    it 'includes color code' do
-      result = sut.emoji_str('🎭', green, '³')
-      expect(result).to include(green)
-    end
-
-    it 'includes reset code' do
-      result = sut.emoji_str('🎭', green, '³')
-      expect(result).to include(reset)
-    end
-
-    it 'handles spacing between emoji and superscript' do
-      result = sut.emoji_str('🎭', green, '³')
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to match(/🎭 *³/)
+      it('no space') { expect(fmt.strip(output)).to eq('🎭³') }
+      it('colors the emoji') { expect(output).to eq("#{green}🎭³#{reset}") }
     end
   end
 
   describe '#emoji_group' do
     describe 'inactive emoji' do
-      it 'formats with emoji and superscript' do
-        result = sut.emoji_group('🎭', 5, false, green)
-        stripped = Dude::StatusLine::Format.strip(result)
-        expect(stripped).to match(/🎭 *⁵/)
+      let(:output) { emoji_group('🎭', 5, false, green) }
+
+      it('includes color code') { expect(output).to include(green) }
+
+      context 'in JetBrains' do
+        before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+
+        it('adds a space') { expect(fmt.strip(output)).to eq('🎭 ⁵') }
       end
 
-      it 'includes color code' do
-        result = sut.emoji_group('🎭', 5, false, green)
-        expect(result).to include(green)
+      context 'outside JetBrains' do
+        before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
+        it('no space') { expect(fmt.strip(output)).to eq('🎭⁵') }
       end
     end
 
     describe 'active emoji' do
-      it 'formats with emoji and superscript' do
-        result = sut.emoji_group('🎭', 5, true, green)
-        stripped = Dude::StatusLine::Format.strip(result)
-        expect(stripped).to match(/🎭 *⁵/)
+      let(:output) { emoji_group('🎭', 5, true, green) }
+      let(:on_yellow) { emoji_group('🎭', 5, true, yellow) }
+      let(:on_red) { emoji_group('🎭', 5, true, red) }
+
+      let(:black) { "\e[30m" }
+      let(:want_yellow) { "#{bg_yellow}#{black}🎭⁵#{reset}" }
+      let(:want_red) { "#{bg_red}#{white}🎭⁵#{reset}" }
+
+      before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
+      it('includes background color') { expect(output).to include(bg_green) }
+      it('uses black text on yellow') { expect(on_yellow).to include(black) }
+      it('uses yellow background') { expect(on_yellow).to eq(want_yellow) }
+      it('uses red background') { expect(on_red).to eq(want_red) }
+      it('white text on green') { expect(output).to include(white) }
+      it('white text on red') { expect(on_red).to include(white) }
+
+      context 'in JetBrains' do
+        before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+
+        it('adds a space') { expect(fmt.strip(output)).to eq('🎭 ⁵') }
       end
 
-      it 'includes background color' do
-        result = sut.emoji_group('🎭', 5, true, green)
-        expect(result).to include(bg_green)
-      end
+      context 'outside JetBrains' do
+        before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
 
-      it 'uses black text on yellow background' do
-        result = sut.emoji_group('🎭', 5, true, yellow)
-        expect(result).to include("\e[30m")
-      end
-
-      it 'uses white text on green background' do
-        result = sut.emoji_group('🎭', 5, true, green)
-        expect(result).to include(white)
-      end
-
-      it 'uses white text on red background' do
-        result = sut.emoji_group('🎭', 5, true, red)
-        expect(result).to include(white)
+        it('no space') { expect(fmt.strip(output)).to eq('🎭⁵') }
       end
     end
 
-    it 'handles string count' do
-      result = sut.emoji_group('🎭', '⁹⁺', false, green)
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to include('⁹⁺')
-    end
+    describe 'superscript of the count' do
+      def count_text(count)
+        fmt.strip(emoji_group('🎭', count, false, green))
+      end
 
-    it 'renders multi-digit count 10' do
-      result = sut.emoji_group('🎭', 10, false, green)
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to include('¹⁰')
-    end
-
-    it 'renders multi-digit count 42' do
-      result = sut.emoji_group('🎭', 42, false, green)
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to include('⁴²')
-    end
-
-    it 'renders multi-digit count 137' do
-      result = sut.emoji_group('🎭', 137, false, green)
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to include('¹³⁷')
-    end
-
-    it 'uses exact superscript for count 0' do
-      result = sut.emoji_group('🎭', 0, false, green)
-      stripped = Dude::StatusLine::Format.strip(result)
-      expect(stripped).to include('⁰')
+      {
+        'renders multi-digit count 10' => [10, '¹⁰'],
+        'renders multi-digit count 42' => [42, '⁴²'],
+        'renders multi-digit count 137' => [137, '¹³⁷'],
+        'renders multi-digit count 689' => [689, '⁶⁸⁹'],
+        'uses exact superscript for count 0' => [0, '⁰']
+      }.each do |name, (count, wanted)|
+        it(name) { expect(count_text(count)).to include(wanted) }
+      end
     end
   end
 
   describe '.strip' do
-    it 'removes ANSI codes' do
-      expect(Dude::StatusLine::Format.strip("\e[32mtest\e[0m")).to eq('test')
+    codes = described_class::COLORS
+
+    {
+      'removes ANSI codes' => ["#{codes[:green]}test#{codes[:reset]}", 'test'],
+      'preserves non-ANSI text' => ['plain text', 'plain text'],
+      'removes multiple ANSI codes' => [
+        "#{codes[:green]}🎭#{codes[:bg_green]}⁵#{codes[:reset]}", '🎭⁵'
+      ]
+    }.each do |name, (input, wanted)|
+      it(name) { expect(fmt.strip(input)).to eq(wanted) }
     end
 
-    it 'preserves non-ANSI text' do
-      expect(Dude::StatusLine::Format.strip('plain text')).to eq('plain text')
-    end
-
-    it 'removes multiple ANSI codes' do
-      expect(Dude::StatusLine::Format.strip("\e[32m🎭\e[42m⁵\e[0m")).to eq('🎭⁵')
-    end
+    it('removes a bare reset') { expect(fmt.strip("\e[m")).to eq('') }
   end
 end

@@ -1,0 +1,150 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/power/relaunch'
+
+describe Dude::Helpers::Power::Relaunch do
+  include RR::DSL
+
+  let(:sut) { described_class.new(targets) }
+  let(:session) { '1f23195b-1111-4222-8333-444455556666' }
+  let(:folder) { '/fixture/dom/fig' }
+  let(:job) { '1a2b3c4d' }
+  let(:parked) { Object.new }
+  let(:status) { Object.new }
+  let(:live) { [] }
+
+  before do
+    stub(Dude::Dudes::Sleep::Parked).new { parked }
+    stub(Dir).home { '/fixture' }
+    stub(status).success? { true }
+    stub(Dude::Launch::Child).capture2('claude', 'agents', '--json') do
+      [JSON.generate(live.map { |row| row.merge('pid' => 4242) }), status]
+    end
+  end
+
+  context 'when the second on finds a live session with no state' do
+    let(:targets) { [['robin', session, folder]] }
+    let(:live) { [{ 'name' => 'robin', 'id' => job }] }
+    let(:expected) { [['robin', :failed, "no state for job #{job}"]] }
+
+    before do
+      stub(parked).read do
+        { 'robin' => { 'id' => '5e6f7a8b', 'color' => 'green' } }
+      end
+      dont_allow(parked).forget
+    end
+
+    it('fails with the no state line') { expect(sut.call).to eq expected }
+    it('keeps the parked row') { sut.call }
+  end
+
+  context 'when Revive fails one dude and brings up the other' do
+    let(:targets) do
+      [['robin', session, folder], ['wren', '9c8d7e6f-x', folder]]
+    end
+    let(:robin_wake) { Object.new }
+    let(:wren_wake) { Object.new }
+    let(:revive) { Object.new }
+    let(:settled) do
+      [
+        ['robin', :failed, "no state for job #{job}"],
+        ['wren', :launched, 'job2']
+      ]
+    end
+
+    before do
+      stub(robin_wake).call { 'job1' }
+      stub(wren_wake).call { 'job2' }
+      stub(Dude::Dudes::Sleep::Wake).new('robin', session, folder) do
+        robin_wake
+      end
+      stub(Dude::Dudes::Sleep::Wake).new('wren', '9c8d7e6f-x', folder) do
+        wren_wake
+      end
+      stub(Dude::Dudes::Sleep::Revive).new(
+        {
+          'robin' => 'job1',
+          'wren' => 'job2'
+        }
+      ) do
+        revive
+      end
+      stub(revive).call { {} }
+      stub(revive).failed { { 'robin' => "no state for job #{job}" } }
+    end
+
+    it('settles both dudes') { expect(sut.call).to eq settled }
+  end
+
+  context 'when the dude has no session id' do
+    let(:targets) { [['otter', nil, folder]] }
+    let(:revive) { Object.new }
+    let(:expected) { [['otter', :failed, 'no session: otter']] }
+
+    before do
+      stub(Dude::Dudes::Sleep::Revive).new({}) { revive }
+      stub(revive).call { {} }
+      stub(revive).failed { {} }
+      dont_allow(Dude::Dudes::Sleep::Wake).new
+    end
+
+    it('fails the dude with no session') { expect(sut.call).to eq expected }
+    it('wakes no claude for it') { sut.call }
+  end
+
+  context 'when the launch does not come up in time' do
+    let(:targets) { [['otter', session, folder]] }
+    let(:wake) { Object.new }
+    let(:revive) { Object.new }
+    let(:limit) { Dude::Dudes::Sleep::Revive::LIMIT }
+    let(:expected) do
+      [['otter', :failed, "otter: not live after #{limit} s, state no job"]]
+    end
+
+    before do
+      stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+      stub(wake).call { job }
+      stub(Dude::Dudes::Sleep::Revive).new({ 'otter' => job }) { revive }
+      stub(revive).call { { 'otter' => 'no job' } }
+      stub(revive).failed { {} }
+    end
+
+    it('fails the dude with the time limit and its state') do
+      expect(sut.call).to eq expected
+    end
+  end
+
+  context 'when the wake of the dude fails' do
+    let(:targets) { [['otter', session, folder]] }
+    let(:wake) { Object.new }
+    let(:revive) { Object.new }
+    let(:expected) { [['otter', :failed, 'otter: no room']] }
+
+    before do
+      stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+      stub(wake).call { raise Dude::Dudes::Claude::Failed, 'no room' }
+      stub(Dude::Dudes::Sleep::Revive).new({}) { revive }
+      stub(revive).call { {} }
+      stub(revive).failed { {} }
+    end
+
+    it('fails the dude with its error') { expect(sut.call).to eq expected }
+  end
+
+  context 'when Wake brings up no job, the dude is reported as on' do
+    let(:targets) { [['otter', session, folder]] }
+    let(:wake) { Object.new }
+    let(:revive) { Object.new }
+    let(:expected) { [['otter', :on, false]] }
+
+    before do
+      stub(Dude::Dudes::Sleep::Wake).new('otter', session, folder) { wake }
+      mock(wake).call { false }
+      stub(Dude::Dudes::Sleep::Revive).new({}) { revive }
+      stub(revive).call { {} }
+      stub(revive).failed { {} }
+      dont_allow(Dude::Dudes::Claude).run
+    end
+
+    it('reports the dude as on') { expect(sut.call).to eq expected }
+  end
+end

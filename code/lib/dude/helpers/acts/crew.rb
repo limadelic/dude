@@ -1,0 +1,61 @@
+require_relative '../../refusal'
+require_relative '../target/move_target'
+
+module Dude
+  module Helpers
+    module Acts
+      class Crew
+        def initialize(registry, kit)
+          @registry = registry
+          @kit = kit
+        end
+
+        def known?(dom) = @kit.store(@registry).known?(dom)
+
+        def open!(dom) = @kit.store(@registry).open!(dom)
+
+        def dudes = @kit.dudes(@registry)
+
+        def free!(dudes, name)
+          @kit.free!(dudes, name, @registry)
+          return unless aside.map(&:last).include?(name)
+
+          raise Refusal, "#{name} is there already"
+        end
+
+        def check(dudes, dom)
+          family = @kit.family(dom, @registry)
+          dudes.each { |dude| family.check(dude) }
+        end
+
+        def takeover
+          return if aside.empty?
+
+          @kit.takeover(@registry)
+          reload
+        end
+
+        def rename(dudes, name) = @kit.rename(dudes, name, @registry)
+
+        def rehome(dude, name, dom)
+          @kit.unfork(dude.name, name, dom, @registry)
+          reload
+          @kit.rehome(name, dom, @registry)
+          Target::MoveTarget.new(name, dude.id, dude.dom)
+        end
+
+        def move(dudes, dom)
+          family = @kit.family(dom, @registry)
+          moved = dudes.select { |dude| family.move(dude) }
+          @kit.sort(dom) if moved.any?
+        end
+
+        private
+
+        def aside = @kit.aside(@registry)
+
+        def reload = @registry = @kit.registry
+      end
+    end
+  end
+end

@@ -1,0 +1,47 @@
+require_relative '../dudes/sleep/parked'
+require_relative '../local/session'
+require_relative '../transcript/dude_registry'
+require_relative 'definitions'
+require_relative 'own'
+require_relative 'path'
+require_relative 'target'
+
+module Dude
+  class Minion
+    class Desk
+      def initialize(asked, home = Dude::Local::Session.home, files = File)
+        @asked = asked
+        @home = home
+        @files = files
+      end
+
+      def name(id)
+        session = Dude::Local::Session.new(id, @home)
+        Target.new(@asked, session, roster, parked).name
+      end
+
+      def own(name) = Own.new(name)
+
+      def path(path, cwd) = Path.new(path, cwd)
+
+      def definitions(cwd) = Definitions.new(@home, cwd)
+
+      def log(transcript, agent)
+        base = File.join(transcript.delete_suffix('.jsonl'), 'subagents')
+        @files.foreach(File.join(base, "agent-#{agent}.jsonl")).to_a
+      rescue Errno::ENOENT
+        []
+      end
+
+      private
+
+      def roster
+        Transcript::DudeRegistry.new(File.join(@home, 'dude', 'roster.json'))
+      end
+
+      def parked
+        Dudes::Sleep::Parked.new(File.join(@home, 'dude', 'off.json'))
+      end
+    end
+  end
+end

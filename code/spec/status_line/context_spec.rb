@@ -1,135 +1,69 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/context'
-require_relative '../examples/shared'
 
 describe Dude::StatusLine::Context do
   include RR::DSL
-  include_context 'StatusLine helpers'
 
-  before { stub_const('Dude::StatusLine::Format::JETBRAINS', false) }
+  let(:colors) { Dude::StatusLine::Format::COLORS }
+  let(:terminal) { nil }
+
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { terminal } }
+
+  def output_at(pct, base = 0)
+    described_class.new(pct, base).to_s
+  end
+
+  def painted(color, cells)
+    "#{colors[color]}🧠 #{cells}#{colors[:reset]}"
+  end
 
   describe '#to_s' do
-    let(:sut) {
-      described_class.new(percentage)
-    }
-    let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 ([▓░]+)/, 1] }
+    context 'in JetBrains' do
+      let(:terminal) { 'JetBrains-JediTerm' }
+      let(:padded) { painted(:yellow, ' ▓▓▓░░░░░░') }
 
-    context 'at 0%' do
-      let(:percentage) { 0 }
-
-      it 'returns 9-block bar' do
-        expect(bar.length).to eq(9)
-      end
-
-      it 'shows 0 filled blocks' do
-        expect(bar.count("▓")).to eq(0)
-      end
-    end
-
-    context 'at 33%' do
-      let(:percentage) { 33 }
-
-      it 'returns 9-block bar' do
-        expect(bar.length).to eq(9)
-      end
-
-      it 'shows 3 filled blocks' do
-        expect(bar.count("▓")).to eq(3)
-      end
-    end
-
-    context 'at 66%' do
-      let(:percentage) { 66 }
-
-      it 'returns 9-block bar' do
-        expect(bar.length).to eq(9)
-      end
-
-      it 'shows 6 filled blocks' do
-        expect(bar.count("▓")).to eq(6)
-      end
-    end
-
-    context 'at 100%' do
-      let(:percentage) { 100 }
-
-      it 'returns 9-block bar' do
-        expect(bar.length).to eq(9)
-      end
-
-      it 'shows 9 filled blocks' do
-        expect(bar.count("▓")).to eq(9)
-      end
+      it('pads the emoji') { expect(output_at(33)).to eq(padded) }
     end
 
     describe 'color coding' do
-      def output_at_percentage(pct)
-        described_class.new(pct).to_s
+      {
+        'draws nine empty cells in green' => [0, :green, '░' * 9],
+        'draws nine shaded cells in red' => [100, :red, '▓' * 9],
+        'yellow at lower bound' => [33, :yellow, '▓▓▓░░░░░░'],
+        'yellow at upper bound' => [66, :yellow, '▓▓▓▓▓▓░░░'],
+        'is green just under the lower bound' => [32, :green, '▓▓▓░░░░░░'],
+        'is red just over the upper bound' => [67, :red, '▓▓▓▓▓▓░░░'],
+        'is green at 25%' => [25, :green, '▓▓░░░░░░░'],
+        'is yellow at 50%' => [50, :yellow, '▓▓▓▓▓░░░░'],
+        'is red at 80%' => [80, :red, '▓▓▓▓▓▓▓░░']
+      }.each do |name, (pct, color, cells)|
+        it(name) { expect(output_at(pct)).to eq(painted(color, cells)) }
       end
-
-      include_examples 'color threshold', 25, 50, 80
     end
   end
 
   describe '#to_s with a base' do
-    let(:sut) { described_class.new(percentage, base) }
-    let(:bar) { Dude::StatusLine::Format.strip(sut.to_s)[/🧠 (.+)/, 1] }
-    let(:percentage) { 50 }
-    let(:base) { 10 }
-
-    context 'with a big base' do
-      let(:percentage) { 90 }
-      let(:base) { 80 }
-
-      it 'draws the base cells before the total' do
-        expect(bar).to eq('███████▓░')
-      end
-    end
-
-    context 'with a base bigger than the context' do
-      let(:percentage) { 50 }
-      let(:base) { 80 }
-
-      it 'never draws more cells than the context' do
-        expect(bar).to eq('█████░░░░')
-      end
-
-      it 'paints the whole bar in the context color' do
-        colors = Dude::StatusLine::Format::COLORS
-        expect(sut.to_s).to eq("#{colors[:yellow]}🧠 █████░░░░#{colors[:reset]}")
-      end
-    end
-
-    context 'with base plus total' do
-      it 'draws the base, then the total, then the rest' do
-        expect(bar).to eq('█▓▓▓▓░░░░')
-      end
-    end
-
-    context 'without a base' do
-      let(:base) { 0 }
-
-      it 'is the plain bar' do
-        expect(sut.to_s).to eq(described_class.new(percentage).to_s)
-      end
+    {
+      'draws the base cells before the total' => [90, 80, :red, '███████▓░'],
+      'caps the cells at the context' => [50, 80, :yellow, '█████░░░░'],
+      'adds one shaded cell' => [52, 50, :yellow, '█████▓░░░'],
+      'draws base, total, then the rest' => [50, 10, :yellow, '█▓▓▓▓░░░░'],
+      'keeps the last cell shaded' => [96, 95, :red, '████████▓']
+    }.each do |name, (pct, base, color, cells)|
+      it(name) { expect(output_at(pct, base)).to eq(painted(color, cells)) }
     end
   end
 
-  describe 'feature rows' do
+  describe 'with the base equal to the total' do
     def shown(pct)
       described_class.new(pct, pct).to_s
     end
 
-    it 'shows 0% as empty cells in green' do
-      expect(shown(0)).to eq("\e[32m🧠 ░░░░░░░░░\e[0m")
-    end
-
-    it 'shows 10% as one solid cell in green' do
-      expect(shown(10)).to eq("\e[32m🧠 █░░░░░░░░\e[0m")
-    end
-
-    it 'shows 90% as eight solid cells in red' do
-      expect(shown(90)).to eq("\e[31m🧠 ████████░\e[0m")
+    {
+      'shows 10% as one solid cell in green' => [10, :green, '█░░░░░░░░'],
+      'shows 90% as eight solid cells in red' => [90, :red, '████████░']
+    }.each do |name, (pct, color, cells)|
+      it(name) { expect(shown(pct)).to eq(painted(color, cells)) }
     end
   end
 end

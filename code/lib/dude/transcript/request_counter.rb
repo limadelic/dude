@@ -1,22 +1,22 @@
 require 'json'
 require_relative '../model_families'
 require_relative 'line_parser'
-require_relative 'whole_lines'
+require_relative 'log_disk'
 
 module Dude
   module Transcript
     class RequestCounter
       include LineParser
-      include WholeLines
 
       KEEP = 16
       BUDGET = 32 << 20
 
-      def initialize(budget = BUDGET)
+      def initialize(budget = BUDGET, disk: LogDisk.new)
         @budget = budget
+        @disk = disk
       end
 
-      def advance(path, state = {})
+      def advance(path, state)
         files = read_all(path, files_of(state))
         { 'files' => files, 'counts' => totals(files) }
       end
@@ -32,20 +32,20 @@ module Dude
       end
 
       def files_of(state)
-        files = state.is_a?(Hash) ? state['files'] : nil
+        files = state['files']
         files.is_a?(Hash) ? files : {}
       end
 
       def paths_of(path)
-        return [] unless path.is_a?(String) && File.file?(path)
+        return [] unless path.is_a?(String) && @disk.file?(path)
 
-        [path, *subagent_files(path)]
+        [path, *sub_files(path)]
       end
 
-      def subagent_files(path)
+      def sub_files(path)
         session_id = File.basename(path, '.jsonl')
         dir = File.join(File.dirname(path), session_id, 'subagents')
-        Dir.glob("#{dir}/agent-*.jsonl")
+        @disk.glob("#{dir}/agent-*.jsonl")
       end
 
       def safe_read(file, saved, left)
@@ -55,14 +55,14 @@ module Dude
       end
 
       def read_file(file, saved, left)
-        size = File.size(file)
+        size = @disk.size(file)
         cur = usable?(saved, size) ? saved : fresh
         read_from(file, cur, size, left)
       end
 
       def read_from(file, cur, size, left)
         from = cur['offset']
-        each_whole_line(file, from, [size, from + left].min) do |line|
+        @disk.read_lines(file, from, [size, from + left].min).each do |line|
           cur = step(cur, line)
         end
         [cur, left - (cur['offset'] - from)]
@@ -71,8 +71,7 @@ module Dude
       def fresh = { 'offset' => 0, 'ids' => [], 'counts' => {} }
 
       def usable?(saved, size)
-        saved.is_a?(Hash) && saved['offset'].is_a?(Integer) &&
-          saved['offset'].between?(0, size) &&
+        saved.is_a?(Hash) && saved['offset'].between?(0, size) &&
           saved['ids'].is_a?(Array) && saved['counts'].is_a?(Hash)
       end
 
@@ -94,7 +93,7 @@ module Dude
 
       def identity(parsed)
         message = parsed.is_a?(Hash) ? parsed['message'] : nil
-        return [] unless message.is_a?(Hash) && message['id'].is_a?(String)
+        return [] unless message.is_a?(Hash) && message['id']
 
         [family_of(message['model']), message['id']]
       end
@@ -110,7 +109,7 @@ module Dude
       def family_of(model)
         return unless model.is_a?(String)
 
-        Dude::ModelFamilies::ALL.map(&:first).find { |family| model.include?(family) }
+        Dude::ModelFamilies::ALL.map(&:first).find { model.include?(_1) }
       end
 
       def totals(files)
