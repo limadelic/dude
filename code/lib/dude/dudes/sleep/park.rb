@@ -13,10 +13,12 @@ module Dude
   module Dudes
     module Sleep
       class Park < Stop
-        def initialize(name, session, dead: false)
+        def initialize(
+          name, session, parked = Parked.new, seat = Seat.new, dead: false
+        )
           super(name, session)
-          @parked = Parked.new
-          @seat = Seat.new
+          @parked = parked
+          @seat = seat
           @dead = dead
           @agents = Loops::Agents.new
         end

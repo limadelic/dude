@@ -5,7 +5,7 @@ describe Dude::Dudes::Sleep::Park do
   include RR::DSL
 
   let(:sut) do
-    described_class.new('robin', session, dead: dead)
+    described_class.new('robin', session, parked, seat, dead: dead)
   end
   let(:result) { sut.call }
   let(:error) do
@@ -52,8 +52,6 @@ describe Dude::Dudes::Sleep::Park do
 
   before do
     stub(Dude::Loops::Agents).new.with_no_args { agents }
-    stub(Dude::Dudes::Sleep::Parked).new.with_no_args { parked }
-    stub(Dude::Dudes::Sleep::Seat).new.with_no_args { seat }
     stub(agents).rows.with_no_args { live }
     stub(agents).rows('--all') { all }
     stub(Dude::Job::State).read(state_path) { state_file }
@@ -431,6 +429,17 @@ describe Dude::Dudes::Sleep::Park do
     it('runs no claude') { expect(result).to be_nil }
   end
 
+  context 'when dead and the dude was reserved with no session' do
+    let(:session) { nil }
+    let(:dead) { true }
+    let(:live) { [] }
+    let(:all) { [] }
+
+    before { dont_allow(parked).save }
+
+    it('does nothing') { expect(result).to be_nil }
+  end
+
   context 'when a dead session still has a pid' do
     let(:dead) { true }
     let(:live) { [] }
@@ -491,7 +500,7 @@ describe Dude::Dudes::Sleep::Park do
 
   context 'when dead is not passed and the row has no pid' do
     let(:sut) do
-      described_class.new('robin', session)
+      described_class.new('robin', session, parked, seat)
     end
     let(:live) { [] }
     let(:all) { [row.except('pid').merge('state' => 'idle')] }

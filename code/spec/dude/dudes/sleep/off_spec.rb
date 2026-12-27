@@ -4,7 +4,7 @@ require_relative '../../../../lib/dude/dudes/sleep/park'
 describe Dude::Dudes::Sleep::Park, 'of a live dude beside a removed one' do
   include RR::DSL
 
-  let(:sut) { described_class.new('dude', 'x9') }
+  let(:sut) { described_class.new('dude', 'x9', parked, seat) }
   let(:parked) { Object.new }
   let(:seat) { Object.new }
   let(:helper) { Object.new }
@@ -13,8 +13,6 @@ describe Dude::Dudes::Sleep::Park, 'of a live dude beside a removed one' do
 
   before do
     stub(Dude::Loops::Agents).new { helper }
-    stub(Dude::Dudes::Sleep::Parked).new.with_no_args { parked }
-    stub(Dude::Dudes::Sleep::Seat).new.with_no_args { seat }
     stub(helper).rows { [gone, live] }
     stub(Dude::Job::Find).new(anything, 'x9') { helper }
     stub(helper).call
