@@ -11,17 +11,18 @@ describe Dude::Helpers::TranscriptCommand do
   let(:cache) { Object.new }
   let(:store) { Object.new }
   let(:scanner) { Object.new }
-  let(:files) { File }
-  let(:dirs) { Dir }
+  let(:files) { Object.new }
+  let(:dirs) { Object.new }
   let(:held) { false }
-  let(:lock) { File.expand_path('~/.claude/dude/usage_cache.json.lock') }
-  let(:jsonl) { File.expand_path('~/.claude/**/*.jsonl') }
+  let(:lock) { '/fixture/usage_cache.json.lock' }
+  let(:jsonl) { '/fixture/**/*.jsonl' }
   let(:paths) { ['/fixture/a.jsonl'] }
   let(:windows) { ['5h', '7d'] }
   let(:sut) { described_class.new(files:, dirs:, scanner: -> { scanner }) }
   let(:done) { "scan complete\n" }
   let(:failed) { "scan error: Permission denied\n" }
   let(:name_error) { "transcript takes no name\n" }
+  let(:desc) { /^Scan transcripts and update usage cache$/ }
   let(:dew) { described_class.start(%w[dew]) }
 
   def scan
@@ -37,13 +38,15 @@ describe Dude::Helpers::TranscriptCommand do
 
   it('keeps the class options') { expect(made.options['quiet']).to be(true) }
 
-  it('names the cache') { expect { scan_help }.to output(/cache/).to_stdout }
+  it('names the usage cache') { expect { scan_help }.to output(desc).to_stdout }
 
   context 'when scanning' do
     before do
       stub(Dude::StatusLine::PriceTable).new { price }
       stub(Dude::Transcript::Tally::CacheStore).new { store }
       mock(store).load(price) { cache }
+      mock(files).expand_path('~/.claude/**/*.jsonl') { jsonl }
+      mock(files).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
       mock(dirs).glob(jsonl) { paths }
       mock(files).exist?(lock) { held }
     end
@@ -75,12 +78,14 @@ describe Dude::Helpers::TranscriptCommand do
       end
 
       context 'with the default files' do
+        let(:files) { File }
         let(:sut) { described_class.new(dirs:, scanner: -> { scanner }) }
 
         it('checks the lock with File') { scan }
       end
 
       context 'with the default dirs' do
+        let(:dirs) { Dir }
         let(:sut) { described_class.new(files:, scanner: -> { scanner }) }
 
         it('globs the transcripts with Dir') { scan }
