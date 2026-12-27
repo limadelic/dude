@@ -215,7 +215,7 @@ RSpec.describe Spec::Path::Guard do
     it('puts the false bins first') { expect(act).to eq(want) }
   end
 
-  %w[open claude security xdg-open].each do |name|
+  Spec::Path::Guard::NAMES.each do |name|
     context "when #{name} is not in the false bin" do
       let(:act) { guard.process_check([bin], bin_env) }
       let(:msg) do
