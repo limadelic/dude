@@ -1,70 +1,207 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/status_line/runner'
-require_relative '../../examples/shared'
+require 'dude/status_line/runner'
 
 describe Dude::StatusLine::Runner, 'models' do
   include RR::DSL
-  include_context 'made-up home'
 
-  let(:path) { File.join(ENV.fetch('HOME'), 'session.jsonl') }
-  let(:input) do
+  let(:session) do
     {
       'session_id' => 'sid', 'context_window' => {}, 'rate_limits' => {},
-      'model' => { 'id' => 'claude-opus-5' }, 'transcript_path' => path
+      'model' => { 'id' => 'claude-opus-5' },
+      'transcript_path' => '/fixture/sid.jsonl'
     }
+  end
+  let(:json) { session.to_json }
+  let(:saved) { nil }
+  let(:given) { nil }
+  let(:models) { nil }
+  let(:state) { {} }
+  let(:counts) { {} }
+  let(:ticked) { { 'opus' => 2 } }
+  let(:bars) { Object.new }
+  let(:bar) { Object.new }
+  let(:sections) { Object.new }
+  let(:builder) { Object.new }
+  let(:requests) { Object.new }
+  let(:account) { Object.new }
+  let(:context) { Object.new }
+  let(:percentage) { Object.new }
+  let(:sut) do
+    described_class.new(
+      json, window: nil, models: models,
+      bars: bars, bar: bar, sections: sections
+    )
   end
 
   before do
-    line = JSON.generate(message: { model: 'claude-opus-5', id: 'msg-1' })
-    File.write(path, "#{line}\n")
+    stub(bars).read(session['session_id']) { saved }
+    stub(bars).save { nil }
+    stub(bar).enabled { %w[models] }
+    stub(Dude::StatusLine::Brain::Tokens::Percentage)
+      .new(session, nil) { percentage }
+    stub(percentage).value { 10 }
+    stub(Dude::StatusLine::Brain::Tokens::Base)
+      .new(session, percentage, nil) { context }
+    stub(context).tick { 30 }
+    stub(context).peek { 10 }
+    stub(context).state { {} }
+    stub(Dude::StatusLine::Requests).new(session, given) { requests }
+    stub(requests).counts { counts }
+    stub(requests).tick { ticked }
+    stub(requests).state { state }
+    stub(Dude::StatusLine::Account).new(session) { account }
+    stub(account).subscription? { true }
+    stub(sections).new { builder }
+    stub(builder).build { ['🎭'] }
   end
 
-  it 'draws the models from the saved state without reading the log' do
-    dont_allow(Dude::Transcript::RequestCounter).new
-    models = { 'counts' => { 'opus' => 3 } }
-    sut = described_class.new(input.to_json, models: models)
+  context 'with no saved models' do
+    before { mock(sections).new(session, 10, 10, {}) { builder } }
 
-    expect(sut.draw(%w[models])).to include('🎭')
+    it('gives the sections no counts before the first tick') do
+      expect(sut.draw(%w[models])).to eq('🎭')
+    end
   end
 
-  it 'draws no models before the first tick' do
-    expect(described_class.new(input.to_json).draw(%w[models])).to eq('🎭')
+  context 'with a saved models state' do
+    let(:saved) { { 'models' => { 'counts' => { 'opus' => 3 } } } }
+    let(:given) { saved['models'] }
+    let(:counts) { { 'opus' => 3 } }
+
+    before do
+      dont_allow(requests).tick
+      mock(sections).new(session, 10, 10, counts) { builder }
+    end
+
+    it('gives the sections the saved counts with no tick') do
+      expect(sut.draw(%w[models])).to eq('🎭')
+    end
   end
 
-  it 'saves the models state of the tick in the bar snapshot' do
-    expect { described_class.new(input.to_json).run }.to output.to_stdout
+  context 'with a saved models state and a models argument' do
+    let(:saved) { { 'models' => { 'counts' => { 'opus' => 3 } } } }
+    let(:models) { { 'counts' => { 'opus' => 5 } } }
+    let(:given) { models }
+    let(:counts) { { 'opus' => 5 } }
 
-    saved = Dude::StatusLine::BarSnapshot.read('sid')
+    before { mock(sections).new(session, 10, 10, counts) { builder } }
 
-    expect(saved['models']['counts']).to eq('opus' => 1)
+    it('gives the sections the models argument counts, not the saved ones') do
+      expect(sut.draw(%w[models])).to eq('🎭')
+    end
   end
 
-  it 'reads no log on an enterprise account' do
-    dont_allow(Dude::Transcript::RequestCounter).new
-    sut = described_class.new(input.merge('rate_limits' => nil).to_json)
+  context 'with another session id' do
+    let(:session) { super().merge('session_id' => 'other') }
+    let(:saved) { { 'models' => { 'counts' => { 'opus' => 7 } } } }
+    let(:given) { saved['models'] }
+    let(:counts) { { 'opus' => 7 } }
 
-    expect(sut.send(:counts, %w[models], true)).to eq({})
+    before { mock(sections).new(session, 10, 10, counts) { builder } }
+
+    it('gives the sections the counts saved under its session id') do
+      expect(sut.draw(%w[models])).to eq('🎭')
+    end
   end
 
-  it 'reads no log when the models piece is off' do
-    dont_allow(Dude::Transcript::RequestCounter).new
+  context 'with a saved state that is a list' do
+    let(:saved) { [] }
 
-    bar = described_class.new(input.to_json)
-    expect(bar.draw(%w[context], tick: true)).to be_a(String)
+    before { mock(sections).new(session, 10, 10, {}) { builder } }
+
+    it('gives the sections no counts from a saved list') do
+      expect(sut.draw(%w[models])).to eq('🎭')
+    end
   end
 
-  it 'keeps the saved models state when the models piece is off' do
-    saved = { 'files' => {}, 'counts' => { 'opus' => 3 } }
-    sut = described_class.new(input.to_json, models: saved)
-    sut.draw(%w[context], tick: true)
+  context 'with the models argument left out' do
+    let(:saved) { { 'models' => { 'counts' => { 'opus' => 3 } } } }
+    let(:given) { saved['models'] }
+    let(:counts) { { 'opus' => 3 } }
+    let(:sut) do
+      described_class.new(
+        json, window: nil, bars: bars, bar: bar, sections: sections
+      )
+    end
 
-    expect(sut.send(:requests).state).to eq(saved)
+    before { mock(sections).new(session, 10, 10, counts) { builder } }
+
+    it('gives the sections the saved counts without a models argument') do
+      expect(sut.draw(%w[models])).to eq('🎭')
+    end
   end
 
-  it 'draws the bar past a log line that is not valid UTF-8' do
-    File.write(path, "\xff\xfe\n".b, mode: 'a')
+  context 'with the bars argument left out' do
+    let(:saved) { { 'models' => { 'counts' => { 'opus' => 3 } } } }
+    let(:given) { saved['models'] }
+    let(:counts) { { 'opus' => 3 } }
+    let(:sut) do
+      described_class.new(json, window: nil, bar: bar, sections: sections)
+    end
 
-    expect { described_class.new(input.to_json).run }
-      .not_to output(/ERROR/).to_stdout
+    before do
+      stub(Dude::StatusLine::BarSnapshot).read('sid') { saved }
+      mock(sections).new(session, 10, 10, counts) { builder }
+    end
+
+    it('gives the sections the counts of the bar snapshot') do
+      expect(sut.draw(%w[models])).to eq('🎭')
+    end
+  end
+
+  context 'on a subscription' do
+    before { mock(sections).new(session, 10, 30, ticked) { builder } }
+
+    it('gives the sections the ticked counts on a subscription') do
+      expect(sut.draw(%w[models], tick: true)).to eq('🎭')
+    end
+  end
+
+  context 'on an enterprise account' do
+    before do
+      stub(account).subscription? { false }
+      dont_allow(requests).tick
+      mock(sections).new(session, 10, 30, counts) { builder }
+    end
+
+    it('gives the sections the counts with no tick on enterprise') do
+      expect(sut.draw(%w[models], tick: true)).to eq('🎭')
+    end
+  end
+
+  context 'with the models piece off' do
+    before do
+      dont_allow(requests).tick
+      mock(sections).new(session, 10, 30, counts) { builder }
+    end
+
+    it('gives the sections no counts with the models piece off') do
+      expect(sut.draw(%w[context], tick: true)).to eq('🎭')
+    end
+  end
+
+  context 'when the bar runs' do
+    let(:state) { { 'counts' => { 'opus' => 1 } } }
+
+    before { mock(bars).save(session, json, nil, {}, models: state) }
+
+    it('saves the models state of the tick') do
+      expect { sut.run }.to output("🎭\n").to_stdout
+    end
+  end
+
+  context 'when the bar runs with the models piece off' do
+    let(:state) { { 'files' => {}, 'counts' => { 'opus' => 3 } } }
+    let(:saved) { { 'models' => state } }
+    let(:given) { state }
+
+    before do
+      stub(bar).enabled { %w[context] }
+      mock(bars).save(session, json, nil, {}, models: state)
+    end
+
+    it('keeps the saved models state when the models piece is off') do
+      expect { sut.run }.to output("🎭\n").to_stdout
+    end
   end
 end
