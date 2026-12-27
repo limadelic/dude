@@ -76,7 +76,7 @@ RSpec.describe Spec::Path::Guard do
 
   def quiet(&action)
     result = nil
-    capture_output { expect { result = action.call }.not_to raise_error }
+    screen_of { expect { result = action.call }.not_to raise_error }
     result
   end
 

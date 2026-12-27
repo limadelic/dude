@@ -162,7 +162,7 @@ describe Dude::Helpers::Cli do
     end
 
     it('names the word that is no dude') do
-      expect_refusal(no_bogus) { cli(%w[ls bogus]) }
+      must_refuse(no_bogus) { cli(%w[ls bogus]) }
     end
   end
 

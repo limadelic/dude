@@ -20,7 +20,7 @@ describe Dude::StatusLine::Runner do
   end
 
   def line
-    strip(capture_output { described_class.new(input).run }).strip
+    strip(screen_of { described_class.new(input).run }).strip
   end
 
   it 'does not compute a piece that is off' do

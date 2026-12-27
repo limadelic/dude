@@ -19,7 +19,7 @@ describe Dude::StatusLine::Runner do
   let(:spend) { Dude::StatusLine::Spend }
   let(:daily) { '🌞 enterprise_daily' }
   let(:monthly) { '🌛 enterprise_monthly' }
-  let(:output) { capture_output { sut.run } }
+  let(:output) { screen_of { sut.run } }
   let(:sut) { described_class.new(input, bars:, bar:) }
 
   before do

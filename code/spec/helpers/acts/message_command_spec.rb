@@ -156,7 +156,7 @@ describe Dude::Helpers::Acts::MessageCommand do
       it('prints nothing and sends nothing') { run.to silent_exit }
 
       it('names the unknown dude on stderr and exits 1') do
-        expect_refusal("failed: no dude named gecko\n") { sut.call }
+        must_refuse("failed: no dude named gecko\n") { sut.call }
       end
     end
 

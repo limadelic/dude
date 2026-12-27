@@ -20,13 +20,13 @@ describe Dude::StatusLine::Runner do
 
   describe 'Structure and order' do
     it 'includes brain context section' do
-      output = capture_output { sut.run }
+      output = screen_of { sut.run }
 
       expect(strip(output)).to include('🧠')
     end
 
     it 'includes rate limit sun emoji' do
-      output = capture_output { sut.run }
+      output = screen_of { sut.run }
 
       expect(strip(output)).to include('🌞')
     end
@@ -39,13 +39,13 @@ describe Dude::StatusLine::Runner do
       stub(dude).is_current? { false }
       stub(dude).is_abiding? { true }
 
-      output = capture_output { sut.run }
+      output = screen_of { sut.run }
 
       expect(strip(output)).not_to include('🎳')
     end
 
     it 'has context before rate limits' do
-      output = capture_output { sut.run }
+      output = screen_of { sut.run }
       stripped = strip(output)
 
       expect(stripped.index('🧠')).to be < stripped.index('🌞')
@@ -57,7 +57,7 @@ describe Dude::StatusLine::Runner do
       let(:session_input) { 'bad' }
 
       it 'handles gracefully' do
-        output = capture_output { sut.run }
+        output = screen_of { sut.run }
 
         expect(output).not_to be_empty
       end
@@ -67,7 +67,7 @@ describe Dude::StatusLine::Runner do
       let(:session_input) { '{}' }
 
       it 'handles gracefully' do
-        output = capture_output { sut.run }
+        output = screen_of { sut.run }
 
         expect(output).not_to be_empty
       end

@@ -17,7 +17,7 @@ describe Dude::StatusLine::Runner do
   let(:sut) do
     described_class.new(input.to_json, bars: bars, bar: bar, sections: sections)
   end
-  let(:printed) { capture_output { sut.run } }
+  let(:printed) { screen_of { sut.run } }
 
   before do
     stub(bars).read { saved }
@@ -260,7 +260,7 @@ describe Dude::StatusLine::Runner, 'context build' do
   let(:sut) do
     described_class.new(input.to_json, bars: bars, bar: bar, sections: sections)
   end
-  let(:printed) { capture_output { sut.run } }
+  let(:printed) { screen_of { sut.run } }
 
   before do
     stub(bars).read { nil }

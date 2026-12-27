@@ -173,7 +173,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[fork oak] }
 
       it 'exits 1 naming the fork' do
-        expect_refusal("failed: no fork named oak\n") { sut.call }
+        must_refuse("failed: no fork named oak\n") { sut.call }
       end
     end
 
@@ -440,7 +440,7 @@ describe Dude::Helpers::Selection do
 
         it 'names it as no dude, as for a name not known' do
           stub(dude_list).blocks { [] }
-          expect_refusal("failed: no dude named otter\n") { sut.all_names }
+          must_refuse("failed: no dude named otter\n") { sut.all_names }
         end
 
         it 'leaves the removed dude out of all names' do
@@ -454,7 +454,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[@ nope] }
 
       it 'exits 1 naming the dude' do
-        expect_refusal("failed: no dude named nope\n") { sut.call }
+        must_refuse("failed: no dude named nope\n") { sut.call }
       end
     end
 
