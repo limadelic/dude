@@ -24,8 +24,8 @@ module Dude
         end
       end
 
-      def initialize(path = self.class.path, source: RosterFile.new(path))
-        @path = path
+      def initialize(path = nil,
+        source: RosterFile.new(path || self.class.path))
         @source = source
         @roster, @all = {}, {}
         @all_doms, @doms = {}, {}
@@ -53,7 +53,7 @@ module Dude
       end
 
       def retired
-        Retired.new(@path, source: @source).tap(&:load)
+        Retired.new(source: @source).tap(&:load)
       end
 
       def all_doms
