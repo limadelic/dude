@@ -53,8 +53,9 @@ module Dude
         end
 
         def from_h(hash_data)
-          @files = hash_data[:files].dup
-          @windows = windows_load(hash_data[:windows])
+          data = hash_data.transform_keys(&:to_s)
+          @files = data['files'].dup
+          @windows = windows_load(data['windows'])
         end
 
         private
@@ -77,6 +78,7 @@ module Dude
 
         def reset_window(window_name, start_epoch)
           @windows[window_name] = new_window(start_epoch)
+          @files = {}
         end
 
         def windows_dump
@@ -91,11 +93,11 @@ module Dude
 
         def windows_load(windows_hash)
           windows_hash.each_with_object({}) do |(name, data), acc|
-            key = name.to_s
-            acc[key] = {
-              start: data[:start],
-              costs: normalize_hash_keys(data[:costs]),
-              seen_ids: Set.new(data[:seen_ids])
+            window = data.transform_keys(&:to_s)
+            acc[name.to_s] = {
+              start: window['start'],
+              costs: normalize_hash_keys(window['costs']),
+              seen_ids: Set.new(window['seen_ids'])
             }
           end
         end

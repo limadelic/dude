@@ -22,13 +22,13 @@ module Dude
           return if should_skip?(path, stat)
 
           offset = resume_offset(@cache.file_state(path), stat.size)
-          process(path, read_file_from(path, offset), offset, stat.mtime)
+          process(path, read_file_from(path, offset), offset, stat.mtime.to_f)
         rescue Errno::ENOENT
         end
 
         def should_skip?(path, stat)
           cached = @cache.file_state(path)
-          cached && cached[0] == stat.mtime
+          cached && cached[0] == stat.mtime.to_f
         end
 
         def process(path, content, start_offset, mtime)

@@ -50,6 +50,7 @@ describe Dude::Transcript::Tally::Scanner do
   end
 
   let(:current_mtime) { 1000 }
+  let(:stat_mtime) { current_mtime }
   let(:file_content) { line_1 + "\n" + line_2 + "\n" }
   let(:file_size) { file_content.bytesize }
 
@@ -68,7 +69,7 @@ describe Dude::Transcript::Tally::Scanner do
     stub(file_obj).close { nil }
     stub(File).open(file_path, 'rb') { file_obj }
     stub(File).stat(file_path) do
-      double(mtime: current_mtime, size: file_size)
+      double(mtime: stat_mtime, size: file_size)
     end
 
     stub(cache).file_state { nil }
@@ -108,6 +109,29 @@ describe Dude::Transcript::Tally::Scanner do
         dont_allow(cache).add
         sut.scan(cache, [file_path], windows)
       end
+    end
+
+    context 'when file mtime is a float loaded from the cache' do
+      let(:stat_mtime) { Time.at(current_mtime) }
+      let(:cached_mtime) { current_mtime.to_f }
+      let(:cached_offset) { 100 }
+
+      before do
+        stub(cache).file_state { [cached_mtime, cached_offset] }
+        dont_allow(File).open(file_path, 'rb')
+      end
+
+      it('skips file') { sut.scan(cache, [file_path], windows) }
+    end
+
+    context 'when file mtime is a Time' do
+      let(:stat_mtime) { Time.at(current_mtime) }
+
+      before do
+        mock(cache).set_file_state(file_path, current_mtime.to_f, file_size)
+      end
+
+      it('stores float mtime') { sut.scan(cache, [file_path], windows) }
     end
 
     context 'when file mtime has changed' do

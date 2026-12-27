@@ -146,7 +146,16 @@ describe Dude::Transcript::Tally::Cache do
         sut.set_window_start(window, 2500)
       end
 
-      it('preserves file state') { expect(stored).to eq(file_state) }
+      it('forgets file state') { expect(stored).to be_nil }
+    end
+
+    context 'when a new window starts with file state' do
+      before do
+        sut.set_file_state(file_path, file_mtime, file_offset)
+        sut.set_window_start(week, start)
+      end
+
+      it('forgets file state') { expect(stored).to be_nil }
     end
 
     context 'when start unchanged' do
@@ -240,6 +249,24 @@ describe Dude::Transcript::Tally::Cache do
       it('keeps window start') { expect(start_back).to eq(start) }
       it('keeps session cost') { expect(back.cost(window, session)).to eq(1.5) }
       it('keeps seen id') { expect(seen_back).to be true }
+    end
+
+    context 'after a JSON generate and parse roundtrip' do
+      let(:json_back) do
+        cache = described_class.new(price_table)
+        cache.from_h(JSON.parse(JSON.generate(dump)))
+        cache
+      end
+      let(:again) { json_back.tap { |c| c.add(window, usage_record) } }
+      let(:file_back) { json_back.file_state(file_path) }
+      let(:cost_back) { json_back.cost(window, session) }
+      let(:seen_back) { json_back.has_seen_id?(window, 'msg-1') }
+      let(:cost_again) { again.cost(window, session) }
+
+      it('keeps file state') { expect(file_back).to eq(file_state) }
+      it('keeps window cost') { expect(cost_back).to eq(1.5) }
+      it('keeps seen id') { expect(seen_back).to be true }
+      it('does not count a seen id again') { expect(cost_again).to eq(1.5) }
     end
   end
 
