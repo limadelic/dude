@@ -324,6 +324,12 @@ describe Dude::Dudes::Sleep::Park do
     it('returns true') { expect(result).to be(true) }
   end
 
+  context 'when asked if the session is live' do
+    let(:live) { [row] }
+
+    it('is live') { expect(sut.live?).to be(true) }
+  end
+
   context 'when a dead job is done and has no pid' do
     let(:dead) { true }
     let(:live) { [] }
@@ -349,6 +355,8 @@ describe Dude::Dudes::Sleep::Park do
     before { dont_allow(parked).save }
 
     it('does nothing') { expect(result).to be_nil }
+
+    it('is not live') { expect(sut.live?).to be(false) }
   end
 
   context 'when there is no row to park' do
