@@ -65,7 +65,8 @@ describe Dude::Dudes::Sleep::Park do
     stub(deps).scratch { scratch }
     stub(deps).keep { keep }
     stub(deps).claude { claude }
-    stub(agents).rows { |*flags| flags.empty? ? live : all }
+    stub(agents).rows.with_no_args { live }
+    stub(agents).rows('--all') { all }
     stub(state).read(state_path) { state_file }
     stub(finder).new('sessionId', session) { by_session }
     stub(by_session).call { found }
@@ -137,6 +138,24 @@ describe Dude::Dudes::Sleep::Park do
     it('saves the flags of that job') { expect(result).to be(true) }
   end
 
+  context 'when the respawn flags have no name' do
+    let(:found) { state_path }
+    let(:state_file) { { 'respawnFlags' => ['--model', 'opus'] } }
+
+    before { park_all(flags: ['--model', 'opus']) }
+
+    it('saves the flags as they are') { expect(result).to be(true) }
+  end
+
+  context 'when the job is found by both session ids' do
+    let(:found) { state_path }
+    let(:resumed) { '/fixture/.claude/jobs/9e8d7c6b/state.json' }
+
+    before { park_all(flags: flags) }
+
+    it('takes the job found by its session id') { expect(result).to be(true) }
+  end
+
   context 'when the job has a color, a label, an origin and an order' do
     let(:found) { state_path }
     let(:state_file) do
@@ -200,8 +219,6 @@ describe Dude::Dudes::Sleep::Park do
     it('raises a failure') { expect(error).to be_a(failed) }
 
     it('says the move failed') { expect(error.message).to match(/denied/) }
-
-    it('removes nothing') { expect(error).to be_a(failed) }
   end
 
   context 'when claude rm fails' do
@@ -215,7 +232,7 @@ describe Dude::Dudes::Sleep::Park do
 
     it('raises with the message of rm') { expect(error.message).to eq('gone') }
 
-    it('moves the tmp folder once') { expect(error).to be_a(failed) }
+    it('raises a failure') { expect(error).to be_a(failed) }
   end
 
   context 'when the stop fails' do
@@ -257,8 +274,6 @@ describe Dude::Dudes::Sleep::Park do
     it('raises that it is busy') { expect(error).to be_a(busy) }
 
     it('says it is busy') { expect(error.message).to eq('busy') }
-
-    it('does nothing else') { expect(error).to be_a(busy) }
   end
 
   context 'when the dude is busy and has a block' do
@@ -290,7 +305,7 @@ describe Dude::Dudes::Sleep::Park do
       dont_allow(claude).run
     end
 
-    it('raises that it is busy') { expect(error.message).to eq('busy') }
+    it('says busy for a live sub') { expect(error.message).to eq('busy') }
   end
 
   context 'when the job has only other kinds in flight' do
@@ -302,6 +317,47 @@ describe Dude::Dudes::Sleep::Park do
     before { park_all }
 
     it('parks a job with other kinds in flight') { expect(result).to be(true) }
+  end
+
+  context 'when another stopped session is listed first' do
+    let(:live) { [] }
+    let(:other) do
+      {
+        'name' => 'robin', 'sessionId' => later, 'id' => '9e8d7c6b',
+        'cwd' => cwd, 'state' => 'stopped'
+      }
+    end
+    let(:all) { [other, row.merge('state' => 'stopped')] }
+
+    before { remove_only(all.last) }
+
+    it('parks the stopped session of this dude') { expect(result).to be(true) }
+  end
+
+  context 'when a dead session is also listed as stopped' do
+    let(:dead) { true }
+    let(:live) { [] }
+    let(:stopped_row) do
+      {
+        'name' => 'robin', 'sessionId' => later, 'id' => session[0, 8],
+        'cwd' => cwd, 'state' => 'stopped'
+      }
+    end
+    let(:all) { [row.except('pid'), stopped_row] }
+
+    before do
+      stub(finder).new('sessionId', later) { by_session }
+      stub(finder).new('resumeSessionId', later) { by_resume }
+      stub(scratch).new(session[0, 8]) { scratch_job }
+      mock(parked).save(
+        'robin', later, cwd, nil, { 'job' => session[0, 8] }
+      ).ordered
+      mock(scratch_job).park.ordered
+      mock(claude).run('rm', session[0, 8]).ordered
+      mock(seat).call('robin', session, stopped_row).ordered
+    end
+
+    it('parks the stopped row first') { expect(result).to be(true) }
   end
 
   context 'when the session is stopped' do
@@ -377,6 +433,22 @@ describe Dude::Dudes::Sleep::Park do
     it('does nothing') { expect(result).to be_nil }
 
     it('is not live') { expect(sut.live?).to be(false) }
+  end
+
+  context 'when there is no row to park' do
+    let(:live) { [] }
+
+    before { dont_allow(scratch).new }
+
+    it('moves no job') { expect(result).to be_nil }
+  end
+
+  context 'when there is no row to stop or remove' do
+    let(:live) { [] }
+
+    before { dont_allow(claude).run }
+
+    it('runs no claude') { expect(result).to be_nil }
   end
 
   context 'when the live row has no session' do
