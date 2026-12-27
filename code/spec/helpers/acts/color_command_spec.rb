@@ -73,7 +73,7 @@ describe Dude::Helpers::Acts::ColorCommand do
       expect { run }.to output(green).to_stdout
     end
 
-    it 'paints nothing and lists nothing when the dont_allow holds' do
+    it 'paints nothing and lists nothing' do
       run
     end
 
@@ -214,6 +214,7 @@ describe Dude::Helpers::Acts::ColorCommand do
     before do
       stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
       stub(Dude::Dudes::Paint).job_of('sid') { job }
+      dont_allow(Dude::Dudes::Paint).job_of(nil)
       stub(targets).call { here }
       mock(Dude::Helpers::Target::Targets)
         .new(holder, registry, takeover: false) { targets }
