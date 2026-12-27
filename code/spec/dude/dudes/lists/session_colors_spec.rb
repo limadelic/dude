@@ -73,14 +73,14 @@ describe Dude::Dudes::Lists::SessionColors do
   end
 
   context 'with a session matched by sessionId' do
-    let(:wanted) { painted('30;48;2;255;110;110') }
+    let(:wanted) { painted("30;#{colors['red']}") }
 
     it('paints the name black on the job color') { expect(shown).to eq(wanted) }
   end
 
   context 'with a session matched by resumeSessionId' do
     let(:session) { 'sid-0' }
-    let(:wanted) { painted('30;48;2;255;110;110') }
+    let(:wanted) { painted("30;#{colors['red']}") }
 
     it('paints the name black on the job color') { expect(shown).to eq(wanted) }
   end
@@ -159,7 +159,7 @@ describe Dude::Dudes::Lists::SessionColors do
 
       context 'when the color is red' do
         let(:jobs) { [{ sessionId: 'sid-2', color: 'red' }] }
-        let(:wanted) { painted('30;48;2;255;110;110') }
+        let(:wanted) { painted("30;#{colors['red']}") }
 
         it('paints the name on red') { expect(line).to eq(wanted) }
       end
@@ -173,7 +173,7 @@ describe Dude::Dudes::Lists::SessionColors do
 
       context 'when the color is red' do
         let(:jobs) { [{ sessionId: 'sid-1', color: 'red' }] }
-        let(:struck) { "  \e[30;48;2;255;110;110m\e[9mnag\e[0m" }
+        let(:struck) { "  \e[30;#{colors['red']}m\e[9mnag\e[0m" }
 
         it('strikes the name on red') { expect(line).to eq(struck) }
       end
@@ -220,7 +220,7 @@ describe Dude::Dudes::Lists::SessionColors do
     let(:parked) { Object.new }
     let(:data) { { 'id' => 'sid-1' } }
     let(:line) { sut.roster_line(name, data, nil) }
-    let(:red) { painted('30;48;2;255;110;110') }
+    let(:red) { painted("30;#{colors['red']}") }
 
     before do
       mock(Dude::Dudes::Sleep::Parked).new { parked }
