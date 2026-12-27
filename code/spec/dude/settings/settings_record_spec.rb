@@ -227,4 +227,16 @@ describe Dude::Settings::SettingsRecord do
       it('writes nothing') { sut.forget_hooks }
     end
   end
+
+  describe 'the default files' do
+    let(:sut) { described_class.new(path) }
+    let(:record) { { 'statusLine' => entry } }
+
+    before do
+      mock(File).exist?(path) { true }
+      mock(File).delete(path)
+    end
+
+    it('removes the file on the disk') { sut.forget_bar }
+  end
 end
