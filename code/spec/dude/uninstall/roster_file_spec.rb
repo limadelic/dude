@@ -4,6 +4,8 @@ require 'tmpdir'
 require 'fileutils'
 
 describe Dude::Uninstall::RosterFile do
+  include RR::DSL
+
   around do |example|
     Dir.mktmpdir do |dir|
       @home = File.realpath(dir)
@@ -125,9 +127,16 @@ describe Dude::Uninstall::RosterFile do
     expect(sut.stop(['a'], [])).to eq ['dude/roster.json (a link, not a file)']
   end
 
-  it 'keeps a roster that is not valid JSON' do
-    write('{ nope')
-    expect(sut.stop(['a'], [])).to eq ['dude/roster.json']
+  context 'with a roster that cannot be read' do
+    before do
+      write('{ nope')
+      dont_allow(Dude::Uninstall::Mover).move
+      dont_allow(Dude::Settings::SettingsFile).new
+    end
+
+    it 'only names it' do
+      expect(sut.stop(['a'], [])).to eq(['dude/roster.json'])
+    end
   end
 
   it 'keeps a roster whose silos is not a hash' do

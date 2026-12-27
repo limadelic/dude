@@ -6,7 +6,9 @@ module Dude
   class Uninstall
     class Dudes
       class Stay
-        def initialize(shape = Shape.new, jobs = Jobs.new, git = GitCheck.new)
+        def initialize(
+          shape = Shape.new(File), jobs = Jobs.new, git = GitCheck.new
+        )
           @shape = shape
           @jobs = jobs
           @git = git

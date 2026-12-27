@@ -21,7 +21,7 @@ describe Dude::Uninstall::Dudes::Sweep do
     stub(links).sweep(roster, gone.keys) { ['link'] }
     stub(Dude::Uninstall::JobOrders).new('/h', '/f', ['s1']) { orders }
     stub(orders).run { ['order'] }
-    stub(Dude::Uninstall::Leftover).new('/h', notes) { leftover }
+    stub(Dude::Uninstall::Leftover).new('/h', notes, Dir) { leftover }
     stub(leftover).run(rows) { ["left after #{notes.size}"] }
     sut.run(rows, gone)
   end

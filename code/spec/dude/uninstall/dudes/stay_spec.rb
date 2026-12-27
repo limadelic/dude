@@ -47,7 +47,7 @@ describe Dude::Uninstall::Dudes::Stay do
     let(:tracked) { true }
 
     before do
-      stub(Dude::Uninstall::Dudes::Shape).new { shape }
+      stub(Dude::Uninstall::Dudes::Shape).new(File) { shape }
       stub(Dude::Uninstall::Dudes::Jobs).new { jobs }
       stub(Dude::Uninstall::GitCheck).new { git }
     end

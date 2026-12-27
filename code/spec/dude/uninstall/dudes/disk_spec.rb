@@ -1,5 +1,6 @@
 require_relative '../../../spec_helper'
 require 'dude/uninstall/dudes'
+require 'tmpdir'
 
 describe Dude::Uninstall::Dudes::Disk do
   include RR::DSL
@@ -55,36 +56,51 @@ describe Dude::Uninstall::Dudes::Disk do
   describe '#tidy' do
     let(:empty) { true }
     let(:exist) { true }
-    let(:removed) { [] }
 
     before do
       stub(dirs).exist?('/h/dudes') { exist }
       stub(dirs).empty?('/h/dudes') { empty }
-      stub(dirs).rmdir { removed << _1 }
-      sut.tidy
     end
 
-    it('removes an empty folder') { expect(removed).to eq(['/h/dudes']) }
+    context 'with an empty folder' do
+      before { mock(dirs).rmdir('/h/dudes') { :gone } }
+
+      it('removes it') { expect(sut.tidy).to eq(:gone) }
+    end
 
     context 'with something in it' do
       let(:empty) { false }
 
-      it('keeps it') { expect(removed).to eq([]) }
+      it('keeps it') { expect(sut.tidy).to be_nil }
     end
 
     context 'with no folder' do
       let(:exist) { false }
 
-      it('removes nothing') { expect(removed).to eq([]) }
+      it('removes nothing') { expect(sut.tidy).to be_nil }
     end
   end
 
   context 'with the real disk' do
-    let(:sut) { described_class.new('/no/such', '/f', mover) }
+    let(:sut) { described_class.new(root, File.join(root, 'f')) }
+    let(:root) { Dir.mktmpdir }
+    let(:dudes) { File.join(root, 'dudes') }
+    let(:home) { File.join(dudes, 'ann') }
 
-    it('has no link') { expect(sut.linked?).to be(false) }
+    before do
+      FileUtils.mkdir_p(home)
+      File.write(File.join(home, 'CLAUDE.md'), 'mine')
+      sut.move('ann', home)
+      sut.tidy
+    end
 
-    it('has nothing to tidy') { expect(sut.tidy).to be_nil }
+    after { FileUtils.remove_entry(root) }
+
+    it 'puts the content in the folder' do
+      expect(File.read(File.join(root, 'f/dudes/ann/CLAUDE.md'))).to eq('mine')
+    end
+
+    it('leaves no home behind') { expect(sut.absent?(dudes)).to be(true) }
   end
 
   context 'with the real mover' do

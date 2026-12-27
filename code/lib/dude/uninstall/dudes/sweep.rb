@@ -16,7 +16,7 @@ module Dude
 
         def run(rows, gone)
           @notes.concat(links(rows, gone.keys) + orders(gone))
-          @notes.concat(Leftover.new(@home, @notes).run(rows))
+          @notes.concat(Leftover.new(@home, @notes, Dir).run(rows))
         end
 
         private

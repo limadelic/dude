@@ -1,7 +1,7 @@
 module Dude
   class Uninstall
     class Leftover
-      def initialize(home, notes, dirs = Dir)
+      def initialize(home, notes, dirs)
         @home = home
         @notes = notes
         @dirs = dirs

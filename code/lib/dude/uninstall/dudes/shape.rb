@@ -6,7 +6,7 @@ module Dude
   class Uninstall
     class Dudes
       class Shape
-        def initialize(files = File, texts = OwnText)
+        def initialize(files, texts = OwnText)
           @files = files
           @texts = texts
         end

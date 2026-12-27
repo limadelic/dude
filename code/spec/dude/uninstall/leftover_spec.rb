@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/leftover'
+require 'dude/uninstall/mover'
 
 describe Dude::Uninstall::Leftover do
   include RR::DSL
@@ -34,9 +35,13 @@ describe Dude::Uninstall::Leftover do
     it('names nothing') { expect(left).to eq([]) }
   end
 
-  context 'with the real disk' do
-    let(:sut) { described_class.new('/no/such', notes) }
+  context 'with a folder of the user' do
+    before do
+      %i[rmdir unlink delete].each { dont_allow(dirs).__send__(_1) }
+      dont_allow(FileUtils).rm_rf
+      dont_allow(Dude::Uninstall::Mover).move
+    end
 
-    it('names nothing') { expect(left).to eq([]) }
+    it('only names it') { expect(left).to include('dudes/mine') }
   end
 end

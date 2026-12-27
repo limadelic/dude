@@ -3,6 +3,8 @@ require 'dude/uninstall/dom_links'
 require 'tmpdir'
 
 describe Dude::Uninstall::DomLinks do
+  include RR::DSL
+
   around do |example|
     Dir.mktmpdir do |dir|
       @root = File.realpath(dir)
@@ -224,15 +226,22 @@ describe Dude::Uninstall::DomLinks do
     end
   end
 
-  it 'names a link to a stayed dude home' do
-    link('bob', '/h/bob')
-    rows = gone.merge('bob' => { 'home' => '/h/bob' })
-    expect(
-      sut(
-        made, rows,
-        []
-      ).plan.notes
-    ).to eq ["#{path('bob')} (its dude stays)"]
+  context 'with a link to a stayed dude home' do
+    let(:rows) { gone.merge('bob' => { 'home' => '/h/bob' }) }
+    let(:roster) { Object.new }
+    let(:notes) { ["#{path('bob')} (its dude stays)"] }
+
+    before do
+      link('bob', '/h/bob')
+      stub(roster).stop([], []) { nil }
+      stub(roster).run([], []) { [] }
+      dont_allow(Dude::Uninstall::Mover).move
+      dont_allow(File).delete
+    end
+
+    it 'only names it' do
+      expect(sut(made, rows, []).sweep(roster, [])).to eq(notes)
+    end
   end
 
   it 'names a link to a stayed home by its real path' do
