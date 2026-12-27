@@ -3,6 +3,8 @@ require 'tempfile'
 module Dude
   module Launch
     class Child
+      def self.folder?(path) = Dir.exist?(path)
+
       def self.capture2(*argv, chdir: '.')
         pipe(argv, chdir, nil)
       end

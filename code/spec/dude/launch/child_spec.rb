@@ -18,6 +18,11 @@ describe Dude::Launch::Child do
     [out, err, status.exitstatus]
   end
 
+  describe '.folder?' do
+    it('knows a folder') { expect(sut.folder?(__dir__)).to be true }
+    it('knows a file') { expect(sut.folder?(__FILE__)).to be false }
+  end
+
   describe '.capture3' do
     it 'returns stdout, stderr and status as Open3 on exit 0' do
       argv = ['sh', '-c', 'echo out; echo err >&2']
