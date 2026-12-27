@@ -34,6 +34,9 @@ describe Dude::Hooks::Groups do
     let(:star_old) { { 'matcher' => '*', 'hooks' => [old_bin] } }
     let(:star_new) { { 'matcher' => '*', 'hooks' => [minion] } }
     let(:star_data) { { 'hooks' => { 'PreToolUse' => [star_old] } } }
+    let(:starred) do
+      { 'hooks' => placed['hooks'].merge('PreToolUse' => [star_new]) }
+    end
     let(:old_data) { { 'hooks' => { 'PreToolUse' => [old_group] } } }
     let(:null_data) { { 'hooks' => { 'PreToolUse' => [null_group] } } }
 
@@ -53,6 +56,10 @@ describe Dude::Hooks::Groups do
 
     it 'adds no second copy when the hooks are there already' do
       expect(sut.place(placed)).to eq(placed)
+    end
+
+    it 'changes nothing with a star on the current path' do
+      expect(sut.place(starred)).to eq(starred)
     end
 
     it 'aims an old bin path at the new bin' do
@@ -131,6 +138,8 @@ describe Dude::Hooks::Groups do
     let(:star) { { 'matcher' => '*', 'hooks' => [recap] } }
     let(:star_old) { { 'matcher' => '*', 'hooks' => [old_minion] } }
     let(:bash_old) { { 'matcher' => 'Bash', 'hooks' => [old_minion] } }
+    let(:other) { { 'type' => 'command', 'command' => 'dude minion other' } }
+    let(:others) { { 'matcher' => 'Bash|Edit|Write', 'hooks' => [other] } }
 
     def place(event, *list)
       sut.place('hooks' => { event => list })['hooks'][event]
@@ -166,6 +175,10 @@ describe Dude::Hooks::Groups do
 
     it 'keeps an old minion under a star' do
       expect(place('PreToolUse', star_old)).to eq([star_old, minion_group])
+    end
+
+    it 'keeps the minion of another name first' do
+      expect(place('PreToolUse', others)).to eq([others, minion_group])
     end
 
     it 'keeps one minion of the old and the new' do

@@ -15,6 +15,10 @@ describe Dude::Hooks::Line do
 
   def manual(*hooks) = { 'matcher' => 'manual', 'hooks' => hooks }
 
+  def under(matcher, command)
+    group('type' => 'command', 'command' => command).merge('matcher' => matcher)
+  end
+
   it 'adds one bare group when there is no recap' do
     expect(place).to eq([group(ours)])
   end
@@ -37,6 +41,18 @@ describe Dude::Hooks::Line do
 
   it 'keeps the user hook in its group and ours once' do
     expect(place(group(mine, bare), group(bare))).to eq([group(mine, ours)])
+  end
+
+  [
+    ['/opt/tools/dude recap', 'auto|manual'],
+    ['dude recap', 'auto|manual'],
+    ['/opt/homebrew/bin/dude recap', 'auto|manual'],
+    ['/opt/tools/dude recap', 'auto'],
+    ['/opt/homebrew/bin/dude recap', 'manual']
+  ].each do |command, matcher|
+    it "moves #{command} out of #{matcher} to one bare line" do
+      expect(place(under(matcher, command))).to eq([group(ours)])
+    end
   end
 
   it 'takes every bare line out on clear and drops empty groups' do

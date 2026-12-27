@@ -92,6 +92,14 @@ describe Dude::Hooks do
       it 'writes nothing, forgets the record and says off already' do
         expect { run('off') }.to output("hooks are off already\n").to_stdout
       end
+
+      context 'with empty settings' do
+        let(:data) { {} }
+
+        it 'makes no file and says off already' do
+          expect { run('off') }.to output("hooks are off already\n").to_stdout
+        end
+      end
     end
   end
 
@@ -108,6 +116,12 @@ describe Dude::Hooks do
       let(:placed) { other }
 
       it('is false') { expect(sut.on?).to be(false) }
+
+      context 'with empty settings' do
+        let(:data) { {} }
+
+        it('is false and makes no file') { expect(sut.on?).to be(false) }
+      end
     end
   end
 
