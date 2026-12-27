@@ -19,13 +19,17 @@ describe Dude::Loops::Remove do
   let(:line) { Dude::Loops::Line }
   let(:pair) { [1, 3] }
   let(:one) { [1] }
+  let(:sent) { [] }
+  let(:order) { %w[wren plum] }
   let(:out) do
     "“remove Every 10 minutes ping” → sent to wren\n" \
     "“remove Every hour check” → sent to plum\n"
   end
 
-  def sender(kind)
-    Object.new.tap { |object| stub(object).call { kind } }
+  def sender(name, kind)
+    Object.new.tap do |object|
+      stub(object).call { sent << name && kind }
+    end
   end
 
   def yields(name)
@@ -36,7 +40,8 @@ describe Dude::Loops::Remove do
   end
 
   def sends(name, id, kind)
-    mock(message).new(name, "run CronDelete with id #{id}") { sender(kind) }
+    text = "run CronDelete with id #{id}"
+    mock(message).new(name, text) { sender(name, kind) }
   end
 
   def shown(name, text, kind)
@@ -50,6 +55,8 @@ describe Dude::Loops::Remove do
   before { stub($stdout).puts }
 
   describe 'rm 1 3' do
+    let(:sending) { sut.call(pair) }
+
     before do
       yields('wren')
       yields('plum')
@@ -59,7 +66,7 @@ describe Dude::Loops::Remove do
       says('plum', 'remove Every hour check', :sent)
     end
 
-    it('sends one message per row') { sut.call(pair) }
+    it('sends in order') { expect { sending }.to change { sent }.to(order) }
     it('prints in order') { expect { sut.call(pair) }.to output(out).to_stdout }
     it('returns true per row') { expect(sut.call(pair)).to eq([true, true]) }
   end

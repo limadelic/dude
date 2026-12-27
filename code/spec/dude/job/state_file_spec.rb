@@ -96,4 +96,13 @@ describe Dude::Job::StateFile do
       end
     end
   end
+
+  describe 'a move of a job with a color' do
+    let(:state) { { 'name' => 'otter', 'color' => 'orange', 'cwd' => '/old' } }
+    let(:saved) { JSON.parse(files[path]) }
+
+    before { sut.merge(changes) }
+
+    it('keeps the color') { expect(saved).to include('color' => 'orange') }
+  end
 end
