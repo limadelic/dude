@@ -40,6 +40,51 @@ describe Dude::Hooks::Groups do
     end
     let(:old_data) { { 'hooks' => { 'PreToolUse' => [old_group] } } }
     let(:null_data) { { 'hooks' => { 'PreToolUse' => [null_group] } } }
+    let(:old_settings) do
+      {
+        'theme' => 'dark',
+        'hooks' => {
+          'PreToolUse' => [
+            {
+              'matcher' => 'Bash|Edit|Write',
+              'hooks' => [
+                { 'type' => 'command', 'command' => 'dude minion dude' }
+              ]
+            }
+          ]
+        }
+      }
+    end
+    let(:old_placed) do
+      {
+        'theme' => 'dark',
+        'hooks' => {
+          'PreToolUse' => [
+            {
+              'hooks' => [
+                { 'type' => 'command', 'command' => '/opt/tools/dude minion' }
+              ]
+            }
+          ],
+          'PreCompact' => [
+            {
+              'hooks' => [
+                { 'type' => 'command', 'command' => '/opt/tools/dude recap' }
+              ]
+            }
+          ],
+          'SessionStart' => [
+            {
+              'matcher' => 'compact',
+              'hooks' => [
+                { 'type' => 'command', 'command' => '/opt/tools/dude recap' }
+              ]
+            }
+          ]
+        }
+      }
+    end
+    let(:result) { sut.place(old_settings) }
 
     def pre_tool(data) = sut.place(data).dig('hooks', 'PreToolUse')
 
@@ -74,6 +119,8 @@ describe Dude::Hooks::Groups do
     it 'drops the old minion group' do
       expect(pre_tool(old_data)).to eq([minion_group])
     end
+
+    it('takes the old line out') { expect(result).to eq(old_placed) }
 
     it 'keeps a group with null hooks beside the minion' do
       expect(pre_tool(null_data)).to eq([null_group, minion_group])
