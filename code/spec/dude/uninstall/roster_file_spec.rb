@@ -117,6 +117,12 @@ describe Dude::Uninstall::RosterFile do
 
     it('has no note on stop') { expect(sut.stop(['a'], ['d'])).to be_nil }
 
+    context 'on stop' do
+      before { dont_allow(tools).mkdir_p }
+
+      it('makes no copy') { expect(sut.stop(['a'], ['d'])).to be_nil }
+    end
+
     context 'when it runs' do
       before { mock(Dude::Uninstall::Mover).move(path, copy) { true } }
 
@@ -138,6 +144,17 @@ describe Dude::Uninstall::RosterFile do
     before { mock(Dude::Uninstall::Mover).move(path, copy) { true } }
 
     it('moves the roster') { expect(sut.run(['a'], [])).to eq [] }
+  end
+
+  context 'with another key that has a row' do
+    let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {}, 'x' => ['y'] } }
+
+    before do
+      dont_allow(Dude::Uninstall::Mover).move
+      mock(store).write({ 'silos' => {}, 'doms' => {}, 'x' => ['y'] })
+    end
+
+    it('cuts the row and keeps the key') { expect(sut.run(['a'], [])).to eq [] }
   end
 
   context 'with rows that went and rows that stay' do
