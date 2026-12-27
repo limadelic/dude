@@ -1,10 +1,42 @@
 require 'json'
-require 'tmpdir'
+require 'stringio'
 require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/permission_mode'
 
 describe Dude::Transcript::PermissionMode do
-  def mode(mode) = JSON.generate('type' => 'system', 'permissionMode' => mode)
+  include RR::DSL
+
+  subject(:got) { read(*lines) }
+
+  let(:path) { '/log/session.jsonl' }
+  let(:plain) { mode('default') }
+  let(:bypass) { mode('bypassPermissions') }
+  let(:cut) { '{"type":"system","permissionMode":"default","ti' }
+  let(:filler) { JSON.generate('text' => 'x' * 200_000) }
+  let(:tail) { 'y' * 65_505 }
+  let(:big) { 'x' * 100_000 }
+  let(:user) { JSON.generate('type' => 'user') }
+  let(:bare) { JSON.generate('permissionMode') }
+  let(:nested) do
+    JSON.generate('message' => { 'permissionMode' => 'bypassPermissions' })
+  end
+  let(:quoted) do
+    text = '"permissionMode":"bypassPermissions"'
+    JSON.generate('type' => 'user', 'text' => text)
+  end
+  let(:tool_line) do
+    text = '{"permissionMode":"bypassPermissions"}'
+    result = { 'type' => 'tool_result', 'content' => text }
+    JSON.generate('message' => { 'content' => [result] })
+  end
+
+  def mode(name) = JSON.generate('type' => 'system', 'permissionMode' => name)
+
+  def read(*lines)
+    text = lines.map { "#{_1}\n" }.join
+    stub(File).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
+    described_class.new(path).call
+  end
 
   def with_chunk(size)
     old = described_class::CHUNK
@@ -19,88 +51,105 @@ describe Dude::Transcript::PermissionMode do
     described_class.const_set(:CHUNK, size)
   end
 
-  def read(*lines)
-    Dir.mktmpdir do |dir|
-      path = File.join(dir, 'session.jsonl')
-      File.write(path, lines.map { |line| "#{line}\n" }.join)
-      described_class.new(path).call
+  context 'with bypass last' do
+    let(:lines) { [plain, bypass] }
+
+    it('gives bypass when last') { expect(got).to eq('bypassPermissions') }
+  end
+
+  context 'with bypass first' do
+    let(:lines) { [bypass, plain] }
+
+    it('gives default when last') { expect(got).to eq('default') }
+  end
+
+  context 'with the key in a message text' do
+    let(:lines) { [quoted] }
+
+    it('ignores a quoted key') { expect(got).to be_nil }
+  end
+
+  context 'with three modes in one chunk' do
+    let(:lines) { [bypass, plain, bypass] }
+
+    it('gives the last of three') { expect(got).to eq('bypassPermissions') }
+  end
+
+  context 'with a cut last line' do
+    let(:lines) { [bypass, cut] }
+
+    it('gives bypass before a cut') { expect(got).to eq('bypassPermissions') }
+  end
+
+  context 'with a bypass far from the end' do
+    let(:lines) { [bypass, filler] }
+
+    it('reads a mode far back') { expect(got).to eq('bypassPermissions') }
+  end
+
+  context 'with a line longer than a chunk after it' do
+    let(:lines) { [plain, bypass, filler] }
+
+    it('reads it past a long line') { expect(got).to eq('bypassPermissions') }
+  end
+
+  context 'with a mode line over the border of two chunks' do
+    let(:lines) { [plain, bypass, tail] }
+
+    it('reads a mode over a border') { expect(got).to eq('bypassPermissions') }
+  end
+
+  context 'with a mode that is not on the top level' do
+    let(:lines) { [nested] }
+
+    it('ignores a nested mode') { expect(got).to be_nil }
+  end
+
+  context 'with a top-level string that holds the key' do
+    let(:lines) { [bare] }
+
+    it('ignores a top-level string') { expect(got).to be_nil }
+  end
+
+  context 'with a mode inside a tool result' do
+    let(:lines) { [tool_line] }
+
+    it('ignores a tool result mode') { expect(got).to be_nil }
+  end
+
+  context 'with an empty file' do
+    let(:lines) { [] }
+
+    it('gives nil for an empty file') { expect(got).to be_nil }
+  end
+
+  context 'with no line that has the key' do
+    let(:lines) { [user] }
+
+    it('gives nil with no key') { expect(got).to be_nil }
+  end
+
+  context 'with chunks of 4 bytes' do
+    around { |example| with_chunk(4) { example.run } }
+
+    context 'with many chunks and no mode' do
+      let(:lines) { [big] }
+
+      it('gives nil over many chunks') { expect(got).to be_nil }
+    end
+
+    context 'with a multi-byte sign on a border' do
+      let(:lines) { [bypass, '€€€€€€'] }
+
+      it('reads a mode after a sign') { expect(got).to eq('bypassPermissions') }
     end
   end
 
-  it 'gives the last mode when it is bypass' do
-    expect(read(mode('default'), mode('bypassPermissions')))
-      .to eq('bypassPermissions')
-  end
+  context 'when the file cannot be read' do
+    subject(:got) { described_class.new(path).call }
 
-  it 'gives the last mode when a bypass came before it' do
-    expect(read(mode('bypassPermissions'), mode('default'))).to eq('default')
-  end
+    before { stub(File).open(path, 'rb') { raise Errno::ENOENT } }
 
-  it 'ignores a message text that holds the word' do
-    text = '"permissionMode":"bypassPermissions"'
-    line = JSON.generate('type' => 'user', 'text' => text)
-    expect(read(line)).to be_nil
-  end
-
-  it 'gives the last of three modes in one chunk' do
-    last = mode('bypassPermissions')
-    expect(read(last, mode('default'), last)).to eq('bypassPermissions')
-  end
-
-  it 'skips a last line cut in half and reads the line before' do
-    cut = '{"type":"system","permissionMode":"default","ti'
-    expect(read(mode('bypassPermissions'), cut)).to eq('bypassPermissions')
-  end
-
-  it 'reads a mode that is far from the end of a big file' do
-    filler = JSON.generate('text' => 'x' * 200_000)
-    expect(read(mode('bypassPermissions'), filler)).to eq('bypassPermissions')
-  end
-
-  it 'reads the last mode past a line longer than a chunk' do
-    filler = JSON.generate('text' => 'x' * 200_000)
-    lines = [mode('default'), mode('bypassPermissions'), filler]
-    expect(read(*lines)).to eq('bypassPermissions')
-  end
-
-  it 'reads a mode line that lies over the border of two chunks' do
-    tail = 'y' * 65_505
-    expect(read(mode('default'), mode('bypassPermissions'), tail))
-      .to eq('bypassPermissions')
-  end
-
-  it 'ignores a mode that is not on the top level' do
-    nested = { 'permissionMode' => 'bypassPermissions' }
-    expect(read(JSON.generate('message' => nested))).to be_nil
-  end
-
-  it 'reads a file of many chunks with no mode line' do
-    with_chunk(4) { expect(read('x' * 100_000)).to be_nil }
-  end
-
-  it 'ignores a mode inside a tool result' do
-    text = '{"permissionMode":"bypassPermissions"}'
-    result = { 'type' => 'tool_result', 'content' => text }
-    line = JSON.generate('message' => { 'content' => [result] })
-    expect(read(line)).to be_nil
-  end
-
-  it 'reads a mode after a multi-byte sign on a chunk border' do
-    with_chunk(4) do
-      expect(read(mode('bypassPermissions'), '€€€€€€'))
-        .to eq('bypassPermissions')
-    end
-  end
-
-  it 'gives nil for an empty file' do
-    expect(read('')).to be_nil
-  end
-
-  it 'gives nil when no line has the key' do
-    expect(read(JSON.generate('type' => 'user'))).to be_nil
-  end
-
-  it 'gives nil when the file cannot be read' do
-    expect(described_class.new('/fixture/none/session.jsonl').call).to be_nil
+    it('gives nil') { expect(got).to be_nil }
   end
 end
