@@ -15,7 +15,6 @@ module Dude
 
           SHAPES = [['global'], ['pr'], ['local'], []]
           TAIL = { 'local' => [:name] }
-          NAMED_KINDS = [Filters::NAMED, 'dom']
 
           def initialize(words, registry)
             @words = words
@@ -38,17 +37,17 @@ module Dude
             sentence.filters.empty?
           end
 
-          def lint? = sentence.words.empty? || named_local? || tail_local?
+          def lint? = sentence.words.empty? || set_local? || tail_local?
 
           def lint_words
             return [Filters::NAMED, sentence.words.last] if tail_local?
+            return @words[0...-1] if set_local?
 
             @words
           end
 
-          def named_local?
-            sentence.words == ['local'] && sentence.filters.any? &&
-              sentence.terms.all? { |term| NAMED_KINDS.include?(term.kind) }
+          def set_local?
+            sentence.words == ['local'] && sentence.filters.any?
           end
 
           def tail_local?

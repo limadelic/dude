@@ -86,13 +86,32 @@ describe Dude::Helpers::Notes::Eli::Command do
 
     context 'when a filter comes before the word local' do
       let(:words) { %w[ls eli local] }
+      let(:lines) { ['0 of 1 fail'] }
 
       before do
-        mock(Warning).warn("#{Dude::Helpers::Usage::TEXT}\n", category: nil)
-        dont_allow(Dude::Helpers::Notes::Eli::Local).new
+        dont_allow(Dude::Helpers::Selection).new(words, registry)
+        stub(Dude::Helpers::Selection).new(%w[ls eli], registry) { selection }
+        stub(check).failed? { false }
+        mock($stdout).puts(lines)
       end
 
-      it('exits 1') { run.to raise_error(having_attributes(status: 1)) }
+      it('checks the set like eli does') { expect(sut.call).to be_nil }
+    end
+
+    context 'when a dom comes before the word local' do
+      let(:words) { %w[dom fig eli local] }
+      let(:lines) { ['0 of 1 fail'] }
+
+      before do
+        dont_allow(Dude::Helpers::Selection).new(words, registry)
+        stub(Dude::Helpers::Selection).new(%w[dom fig eli], registry) do
+          selection
+        end
+        stub(check).failed? { false }
+        mock($stdout).puts(lines)
+      end
+
+      it('checks the dom like eli does') { expect(sut.call).to be_nil }
     end
 
     context 'when the word is local' do
@@ -113,6 +132,9 @@ describe Dude::Helpers::Notes::Eli::Command do
       let(:lines) { ['0 of 1 fail'] }
 
       before do
+        stub(Dude::Helpers::Selection).new(%w[@ lark eli], registry) do
+          selection
+        end
         stub(check).failed? { false }
         mock($stdout).puts(lines)
       end
