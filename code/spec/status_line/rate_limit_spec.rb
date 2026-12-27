@@ -122,12 +122,20 @@ describe Dude::StatusLine::RateLimit do
         it('is green') { expect(output).to eq(shown) }
       end
 
-      context 'past the reset (elapsed clamped to 100: YELLOW)' do
-        let(:used_pct) { 150 }
+      context 'past the reset with share at 100 (GREEN)' do
+        let(:used_pct) { 100 }
+        let(:elapsed_pct) { 200 }
+        let(:shown) { "#{colors[:green]}🌞 █████████#{colors[:reset]}" }
+
+        it('is green at the clamp edge') { expect(output).to eq(shown) }
+      end
+
+      context 'past the reset with share at 101 (YELLOW)' do
+        let(:used_pct) { 101 }
         let(:elapsed_pct) { 200 }
         let(:shown) { "#{colors[:yellow]}🌞 █████████#{colors[:reset]}" }
 
-        it('is yellow') { expect(output).to eq(shown) }
+        it('is yellow just past the clamp edge') { expect(output).to eq(shown) }
       end
 
       context 'in the first 1% of the window (share clamped to 0: GREEN)' do
