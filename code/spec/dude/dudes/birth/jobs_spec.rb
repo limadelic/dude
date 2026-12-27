@@ -12,50 +12,48 @@ describe Dude::Dudes::Birth::Jobs do
   let(:old) { [{ 'id' => 'job1', 'name' => 'robin' }] }
   let(:fresh) { [{ 'id' => 'job9', 'name' => 'robin' }] }
   let(:listed) { [old, old + fresh] }
-  let(:error) { nil }
-  let(:runs) { [] }
 
-  before do
-    stub(agents).rows('--all') { listed.shift || raise(missing) }
-    stub(claude).run do |*words|
-      runs << words
-      raise error if error
-    end
+  before { stub(agents).rows('--all') { listed.shift || raise(missing) } }
+
+  def stops(runner, error = nil)
+    mock(runner).run('stop', 'job9') { raise(error, 'no job') if error }.ordered
+    mock(runner).run('rm', 'job9').ordered
   end
 
   describe '#drop' do
-    context 'with the jobs noted' do
-      before do
-        sut.note
-        sut.drop
-      end
+    it('stops nothing with no jobs noted') { expect(sut.drop).to eq([]) }
 
-      it 'stops and removes only the new job' do
-        expect(runs).to eq([%w[stop job9], %w[rm job9]])
+    context 'with the jobs noted' do
+      before { sut.note }
+
+      context 'when claude stops the job' do
+        before { stops(claude) }
+
+        it('stops and removes only the new job') { sut.drop }
       end
 
       context 'when another session is new' do
         let(:fresh) { [{ 'id' => 'other', 'name' => 'walter' }] }
 
-        it('leaves it alone') { expect(runs).to be_empty }
+        it('leaves it alone') { expect(sut.drop).to eq([]) }
       end
 
       context 'when claude fails on the stop' do
-        let(:error) { failed.new('no job') }
+        before { stops(claude, failed) }
 
-        it('still removes the job') { expect(runs.last).to eq(%w[rm job9]) }
+        it('still removes the job') { sut.drop }
       end
 
       context 'when claude is gone on the stop' do
-        let(:error) { missing.new }
+        before { stops(claude, missing) }
 
-        it('still removes the job') { expect(runs.last).to eq(%w[rm job9]) }
+        it('still removes the job') { sut.drop }
       end
 
       context 'when claude is gone before the list' do
         let(:listed) { [old] }
 
-        it('stops nothing') { expect(runs).to be_empty }
+        it('stops nothing') { expect(sut.drop).to eq([]) }
       end
     end
 
@@ -63,18 +61,11 @@ describe Dude::Dudes::Birth::Jobs do
       let(:sut) { described_class.new('robin', agents) }
 
       before do
-        stub(Dude::Dudes::Claude).run { |*words| runs << words }
+        stops(Dude::Dudes::Claude)
         sut.note
-        sut.drop
       end
 
-      it('runs the claude') { expect(runs.last).to eq(%w[rm job9]) }
-    end
-
-    context 'with no jobs noted' do
-      before { sut.drop }
-
-      it('stops nothing') { expect(runs).to be_empty }
+      it('runs the claude') { sut.drop }
     end
   end
 end

@@ -36,6 +36,12 @@ describe Dude::Dudes::Home do
     end
   end
 
+  describe '.there?' do
+    before { mock(File).exist?(path) { true } }
+
+    it('sees the home') { expect(described_class.there?(path)).to be(true) }
+  end
+
   describe 'make' do
     it 'makes the dudes folder with its parents' do
       mock(FileUtils).mkdir_p(path)

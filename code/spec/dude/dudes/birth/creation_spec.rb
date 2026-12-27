@@ -4,7 +4,8 @@ require_relative '../../../../lib/dude/dudes/birth/creation'
 describe Dude::Dudes::Birth::Creation do
   include RR::DSL
 
-  let(:sut) { described_class.new('robin', dom, registry, color, kit) }
+  let(:sut) { described_class.new(name, dom, registry, color, kit) }
+  let(:name) { 'robin' }
   let(:color) { nil }
   let(:dom) { { 'name' => dom_name, 'path' => folder } }
   let(:dom_name) { 'fig' }
@@ -15,193 +16,265 @@ describe Dude::Dudes::Birth::Creation do
   let(:removed) { [] }
   let(:kit) { Object.new }
   let(:choice) { Object.new }
+  let(:twin) { nil }
   let(:taken) { false }
+  let(:written) { true }
+  let(:trouble) { nil }
   let(:home) { Object.new }
   let(:jobs) { Object.new }
-  let(:error) { nil }
-  let(:written) { true }
-  let(:painted) { true }
-  let(:steps) { [] }
   let(:row) do
     { 'id' => id, 'dom' => dom_name, 'type' => 'solo', 'home' => path }
   end
-  let(:begun) do
-    [
-      :note, :make, ['robin', row.merge('id' => nil)],
-      [:start, 'robin', folder, path]
-    ]
-  end
-  let(:started) { [*begun, ['robin', row], [:wait, id]] }
-  let(:placed) { [:place, dom_name, 'robin'] }
-  let(:undone) { [[:drop, 'robin'], :discard, :stop] }
   let(:ended) { raise_error(SystemExit) { expect(_1.status).to eq(1) } }
+  let(:made) { output("made: robin\n").to_stdout }
 
-  def try
-    sut.call
-  rescue SystemExit, Dude::Dudes::Claude::Missing
-    steps
-  end
-
-  def says(text) = raise_error(SystemExit).and(output("#{text}\n").to_stdout)
+  def fails(text) = ended.and(output("failed: #{text}\n").to_stdout)
 
   before do
     stub(registry).removed { removed }
-    stub(choice).twin('robin')
+    stub(kit).choice(dom, folder) { choice }
+    stub(choice).twin('robin') { twin }
     stub(choice).taken?('robin') { taken }
     stub(home).path { path }
-    stub(home).make { steps << :make }
-    stub(home).discard { steps << :discard }
-    stub(jobs).note { steps << :note }
-    stub(jobs).drop { steps << :stop }
-    stub(kit).choice(dom, folder) { choice }
-    stub(kit).home(folder, dom_name, 'robin') { home }
-    stub(kit).jobs('robin') { jobs }
-    stub(kit).aside { |name| steps << [:aside, name] }
-    stub(kit).add { |*added| steps << added }
-    stub(kit).drop { |name| steps << [:drop, name] }
-    stub(kit).place { |*words| steps << [:place, *words] }
-    stub(kit).start do |*words|
-      steps << [:start, *words]
-      error ? raise(*error) : id
-    end
-    stub(kit).written? do |session|
-      steps << [:wait, session]
-      written
-    end
-    stub(kit).paint do |*words|
-      steps << [:paint, *words]
-      painted
-    end
   end
 
-  shared_examples 'a failed start' do |text|
-    it('says why') { expect { sut.call }.to says("failed: #{text}") }
+  def opens
+    mock.proxy(Dude::Dudes::Hush).run
+    mock(kit).jobs('robin') { jobs }
+    mock(kit).home(folder, dom_name, 'robin') { home }
+  end
 
-    it('exits 1') { expect { sut.call }.to ended }
+  def begins
+    opens
+    mock(jobs).note.ordered
+    mock(home).make.ordered
+    mock(kit).add('robin', row.merge('id' => nil)).ordered
+  end
 
-    it 'undoes the row, the home and the job, and goes no further' do
-      expect { try }.to change { steps }.to(begun + undone)
-    end
+  def starts
+    begins
+    mock(kit).start('robin', folder, path) { id }.ordered
+    mock(kit).add('robin', row).ordered
+    waits
+  end
+
+  def waits = mock(kit).written?(id) { written }.ordered
+
+  def places = mock(kit).place(dom_name, 'robin').ordered
+
+  def undoes
+    mock(Dude::Dudes::Hush).quiet.ordered
+    drops
+    mock(home).discard.ordered
+    mock(jobs).drop.ordered
+  end
+
+  def drops = mock(kit).drop('robin') { raise trouble if trouble }.ordered
+
+  def breaks(error)
+    begins
+    mock(kit).start('robin', folder, path) { raise(*error) }.ordered
+    undoes
+  end
+
+  shared_examples 'a failed start' do |text, *error|
+    before { breaks(error) }
+
+    it('says why, exits 1 and undoes it') { expect { sut.call }.to fails(text) }
   end
 
   describe '#call' do
-    it 'makes the home, starts, adds the row, waits and places' do
-      expect { try }.to change { steps }.to([*started, placed])
-    end
-
-    it 'prints only the made name' do
-      expect { sut.call }.to output("made: robin\n").to_stdout
-    end
-
-    context 'when the dom is a fork' do
-      let(:dom_name) { 'fig ⑂ feat' }
-
-      it 'places the solo in the fork' do
-        expect { try }.to change { steps }.to([*started, placed])
+    context 'when all goes well' do
+      before do
+        starts
+        places
       end
+
+      it('makes the dude and places it') { expect { sut.call }.to made }
+
+      context 'when the dom is a fork' do
+        let(:dom_name) { 'fig ⑂ feat' }
+
+        it('places it in the fork') { expect { sut.call }.to made }
+      end
+    end
+
+    context 'when the dude is not placed' do
+      before do
+        starts
+        mock(kit).place('fig', 'robin') { raise 'no room' }.ordered
+        undoes
+      end
+
+      it('says only why') { expect { sut.call }.to fails('no room') }
     end
 
     context 'when the transcript does not come in time' do
       let(:written) { false }
+      let(:text) { 'no transcript for robin' }
 
-      it 'says that there is no transcript' do
-        expect { sut.call }.to says('failed: no transcript for robin')
+      before do
+        starts
+        undoes
       end
 
-      it('exits 1') { expect { sut.call }.to ended }
-
-      it 'undoes it and places nothing' do
-        expect { try }.to change { steps }.to(started + undone)
-      end
+      it('undoes it') { expect { sut.call }.to fails(text) }
     end
 
     context 'when the start fails' do
-      let(:error) { [Dude::Dudes::Birth::Start::Failed, 'no room'] }
+      it_behaves_like 'a failed start', 'no room',
+        Dude::Dudes::Birth::Start::Failed, 'no room'
+    end
 
-      it_behaves_like 'a failed start', 'no room'
+    context 'when claude gives no trust' do
+      it_behaves_like 'a failed start',
+        'Workspace not trusted. Run `claude` once.',
+        Dude::Dudes::Claude::Failed,
+        'Workspace not trusted. Run `claude` once.'
     end
 
     context 'when the human stops the start' do
-      let(:error) { Interrupt }
-
-      it_behaves_like 'a failed start', 'interrupted'
+      it_behaves_like 'a failed start', 'interrupted', Interrupt
     end
 
     context 'when the step raises an error that is not of claude' do
-      let(:error) { [JSON::ParserError, 'unexpected token'] }
-
-      it_behaves_like 'a failed start', 'unexpected token'
+      it_behaves_like 'a failed start', 'unexpected token',
+        JSON::ParserError, 'unexpected token'
     end
 
     context 'when claude is not on the path' do
-      let(:error) { Dude::Dudes::Claude::Missing }
+      let(:missing) { Dude::Dudes::Claude::Missing }
 
-      it 'undoes it' do
-        expect { try }.to change { steps }.to(begun + undone)
-      end
+      before { breaks([missing]) }
 
-      it('raises it again') { expect { sut.call }.to raise_error(error) }
+      it('undoes it') { expect { sut.call }.to raise_error(missing) }
+    end
+
+    context 'when the row does not go away in the undo' do
+      let(:trouble) { 'no roster' }
+
+      before { breaks([Interrupt]) }
+
+      it('undoes the rest') { expect { sut.call }.to raise_error(trouble) }
     end
 
     context 'when there is a color' do
       let(:color) { 'orange' }
-      let(:paint) { [:paint, id, 'orange'] }
 
-      it 'paints the session before it is placed' do
-        expect { try }.to change { steps }.to([*started, paint, placed])
-      end
+      before { starts }
 
-      it 'prints only the made name' do
-        expect { sut.call }.to output("made: robin\n").to_stdout
+      context 'when the paint works' do
+        before do
+          mock(kit).paint(id, 'orange') { true }.ordered
+          places
+        end
+
+        it('paints it, then places it') { expect { sut.call }.to made }
       end
 
       context 'when the paint fails' do
-        let(:painted) { false }
+        let(:text) { 'robin: no session' }
 
-        it 'says that there is no session' do
-          expect { sut.call }.to says('failed: robin: no session')
+        before do
+          mock(kit).paint(id, 'orange') { false }.ordered
+          undoes
         end
 
-        it('exits 1') { expect { sut.call }.to ended }
-
-        it 'undoes it and places nothing' do
-          expect { try }.to change { steps }.to([*started, paint, *undone])
-        end
+        it('undoes it') { expect { sut.call }.to fails(text) }
       end
     end
 
     context 'when the name is taken' do
       let(:taken) { true }
+      let(:text) { 'robin is there already' }
 
-      it 'says that the name is there' do
-        expect { sut.call }.to says('failed: robin is there already')
+      it('makes nothing') { expect { sut.call }.to fails(text) }
+
+      context 'when a removed dude has the name too' do
+        let(:removed) { ['robin'] }
+
+        it('leaves him there') { expect { sut.call }.to fails(text) }
       end
-
-      it('exits 1') { expect { sut.call }.to ended }
-
-      it('makes nothing') { expect { try }.not_to(change { steps }) }
     end
 
     context 'when a removed dude has the name' do
       let(:removed) { ['robin'] }
 
-      it 'sets the removed dude aside first' do
-        expect { try }.to change { steps.first }.to([:aside, 'robin'])
+      before do
+        mock(kit).aside('robin').ordered
+        starts
+        places
       end
+
+      it('sets him aside first') { expect { sut.call }.to made }
     end
   end
 
   describe '#name' do
     it('is the name given') { expect(sut.name).to eq('robin') }
+
+    context 'when no name is given' do
+      let(:name) { nil }
+
+      before { mock(choice).free { 'dude1' } }
+
+      it('is a free name') { expect(sut.name).to eq('dude1') }
+    end
   end
 
   describe '#folder' do
     it('is the folder of the dom') { expect(sut.folder).to eq(folder) }
+
+    context 'when there is no dom' do
+      let(:dom) { nil }
+
+      before { stub(Dir).pwd { '/plum/.claude/dudes/walter' } }
+
+      it('is the folder of the terminal') { expect(sut.folder).to eq('/plum') }
+    end
   end
 
   describe '#taken?' do
-    let(:taken) { true }
+    let(:taken) { Object.new }
 
-    it('is what the choice says') { expect(sut.taken?).to be(true) }
+    it('hands on the answer') { expect(sut.taken?).to be(taken) }
+  end
+
+  describe '#blocked' do
+    let(:held) { true }
+
+    before { stub(choice).taken?('Robin') { held } }
+
+    it('is nobody with no twin') { expect(sut.blocked).to be_nil }
+
+    context 'when a twin has the name in other letters' do
+      let(:twin) { 'Robin' }
+
+      it('is the twin') { expect(sut.blocked).to eq('Robin') }
+
+      context 'when the twin is free' do
+        let(:held) { false }
+
+        it('is nobody') { expect(sut.blocked).to be_nil }
+      end
+    end
+  end
+
+  describe '#moved' do
+    before { stub(kit).spare { |name| "#{name}1" } }
+
+    it('is nobody') { expect(sut.moved).to be_nil }
+
+    context 'when a removed dude has the name' do
+      let(:removed) { ['robin'] }
+
+      it('is him') { expect(sut.moved).to eq(%w[robin robin1]) }
+    end
+
+    context 'when a twin has the name in other letters' do
+      let(:twin) { 'Robin' }
+
+      it('is the twin') { expect(sut.moved).to eq(%w[Robin Robin1]) }
+    end
   end
 end

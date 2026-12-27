@@ -46,6 +46,17 @@ describe Dude::Dudes::Birth::Kit do
     it('are the jobs of the name') { expect(sut.jobs('robin')).to be(role) }
   end
 
+  describe '#start' do
+    before do
+      stub(Dude::Dudes::Birth::Start).new('robin', '/fig', '/home') { role }
+      stub(role).call { 'r1' }
+    end
+
+    it 'starts the name in the folder with its home' do
+      expect(sut.start('robin', '/fig', '/home')).to eq('r1')
+    end
+  end
+
   describe '#written?' do
     before do
       stub(Dude::Dudes::Birth::TranscriptWait).new('r1') { role }
@@ -57,16 +68,14 @@ describe Dude::Dudes::Birth::Kit do
 
   describe '#place' do
     let(:sorter) { Object.new }
-    let(:steps) { [] }
 
     before do
       stub(Dude::Dom::Jobs::Move).new('fig', 'robin') { role }
       stub(Dude::Dom::Jobs::Sort).new('fig') { sorter }
-      stub(role).call { steps << :move }
-      stub(sorter).call { steps << :sort }
-      sut.place('fig', 'robin')
+      mock(role).call.ordered
+      mock(sorter).call.ordered
     end
 
-    it('moves, then sorts the dom') { expect(steps).to eq(%i[move sort]) }
+    it('moves, then sorts the dom') { sut.place('fig', 'robin') }
   end
 end

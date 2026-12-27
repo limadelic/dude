@@ -25,6 +25,14 @@ describe Dude::Dudes::Choice do
     stub(homes).there?("#{folder}/robin") { there }
   end
 
+  describe '#free' do
+    let(:roster) { { 'dude' => {}, 'dude1' => {} } }
+
+    before { stub(homes).new(folder, 'fig', 'dude2') { home } }
+
+    it('is the first free number') { expect(sut.free).to eq('dude2') }
+  end
+
   describe '#taken?' do
     it('is free when nothing has the name') { expect(taken).to be(false) }
 
@@ -44,6 +52,16 @@ describe Dude::Dudes::Choice do
 
         it('is taken') { expect(taken).to be(true) }
       end
+    end
+
+    context 'when only a removed dude has the name' do
+      let(:removed) { ['robin'] }
+      let(:aside) { Dude::Dudes::Aside }
+      let(:held) { Object.new }
+
+      before { mock(aside).taken?('robin', registry, rows, home) { held } }
+
+      it('is what the aside says of his folder') { expect(taken).to be(held) }
     end
 
     context 'when the home folder exists' do
