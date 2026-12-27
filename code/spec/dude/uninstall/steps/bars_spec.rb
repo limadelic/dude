@@ -127,7 +127,7 @@ describe Dude::Uninstall::Steps::Bars do
 
   context 'with bar files that stay' do
     before do
-      dont_allow(mover).move(anything, anything)
+      dont_allow(mover).move
       dont_allow(dirs).rmdir('/h/dude/bars')
     end
 

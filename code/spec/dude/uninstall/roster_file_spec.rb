@@ -163,7 +163,7 @@ describe Dude::Uninstall::RosterFile do
       before do
         mock(tools).mkdir_p('/f/dude')
         mock(tools).cp(path, copy)
-        dont_allow(store).write(anything)
+        dont_allow(store).write
       end
 
       it('has no note') { expect(sut.stop(['a'], ['d'])).to be_nil }
@@ -206,7 +206,7 @@ describe Dude::Uninstall::RosterFile do
       { 'silos' => { 'a' => {}, 'b' => {} }, 'doms' => { 'd' => {} } }
     end
 
-    before { dont_allow(store).write(anything) }
+    before { dont_allow(store).write }
 
     it('names the roster') { expect(sut.stop([], [])).to eq [name] }
   end
@@ -226,7 +226,7 @@ describe Dude::Uninstall::RosterFile do
     before do
       stub(tools).mkdir_p('/f/dude')
       stub(tools).cp(path, copy) { raise Errno::EACCES }
-      dont_allow(store).write(anything)
+      dont_allow(store).write
     end
 
     it('names it as cannot copy') { expect(sut.stop(['a'], [])).to eq [stuck] }
