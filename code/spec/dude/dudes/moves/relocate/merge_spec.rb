@@ -69,6 +69,7 @@ describe Dude::Dudes::Moves::Relocate::Merge, '#call' do
       stub(files).exist?('fig') { true }
       stub(files).exist?('dude/plum') { true }
       stub(files).exist?('dude/plum/skills') { true }
+      stub(files).directory?('dude/plum/skills') { true }
       stub(files).directory?('fig/skills') { true }
       stub(files).symlink?('fig/skills') { true }
       stub(folders).children('fig') { ['skills'] }
@@ -76,6 +77,8 @@ describe Dude::Dudes::Moves::Relocate::Merge, '#call' do
       mock(Dude::Dudes::Moves::Bak).free(
         'dude/plum/skills'
       ) { 'dude/plum/skills.bak' }
+      dont_allow(folders).children('fig/skills')
+      dont_allow(folders).rmdir('fig/skills')
       mock(moves).mv('fig/skills', 'dude/plum/skills.bak')
       mock(folders).rmdir('fig')
     end

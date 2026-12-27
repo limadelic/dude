@@ -162,4 +162,13 @@ describe Dude::Dudes::Moves::Rename::Family do
       expect(family.lines).to eq(['otter is otter now'])
     end
   end
+
+  context 'with a stopped dude that has no id' do
+    let(:name) { 'finch' }
+    let(:new_name) { 'heron' }
+    let(:rows) { { 'finch' => { 'home' => '/h/finch' } } }
+    let(:live) { [] }
+
+    it('moves it alone') { expect(family.lines).to eq(['finch is heron now']) }
+  end
 end

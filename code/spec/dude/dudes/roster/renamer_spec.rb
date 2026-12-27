@@ -1,5 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/roster/renamer'
+require 'json'
 
 describe Dude::Dudes::Roster::Renamer do
   let(:names) { { 'otter' => 'wren', 'otter ⑂ dew' => 'wren ⑂ dew' } }

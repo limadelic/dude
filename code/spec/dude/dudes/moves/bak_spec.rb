@@ -46,6 +46,18 @@ describe Dude::Dudes::Moves::Bak do
       it('moves the file to .bak') { expect(moved).to eq('plum.bak') }
     end
 
+    context 'when the file is there and .bak is there' do
+      before do
+        stub(File).exist?('plum') { true }
+        stub(File).exist?('plum.bak') { true }
+        stub(File).exist?('plum.bak2') { false }
+        dont_allow(FileUtils).mv('plum', 'plum.bak')
+        mock(FileUtils).mv('plum', 'plum.bak2')
+      end
+
+      it('moves the file to .bak2') { expect(moved).to eq('plum.bak2') }
+    end
+
     context 'when the file is not there' do
       before do
         stub(File).exist?('plum') { false }
