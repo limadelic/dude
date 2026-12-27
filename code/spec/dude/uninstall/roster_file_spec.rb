@@ -100,13 +100,9 @@ describe Dude::Uninstall::RosterFile do
       { 'silos' => { 'a' => { 'home' => '/x' } }, 'doms' => { 'd' => {} } }
     end
 
+    before { dont_allow(tools).mkdir_p }
+
     it('has no note on stop') { expect(sut.stop(['a'], ['d'])).to be_nil }
-
-    context 'on stop' do
-      before { dont_allow(tools).mkdir_p }
-
-      it('has no note') { expect(sut.stop(['a'], ['d'])).to be_nil }
-    end
 
     context 'when it runs' do
       before { mock(Dude::Uninstall::Mover).move(path, copy) { true } }
@@ -154,17 +150,10 @@ describe Dude::Uninstall::RosterFile do
       before do
         mock(tools).mkdir_p('/f/dude')
         mock(tools).cp(path, copy)
+        dont_allow(store).write
       end
 
       it('has no note') { expect(sut.stop(['a'], ['d'])).to be_nil }
-
-      context 'before any cut' do
-        let(:note) { sut.stop(['a'], ['d']) }
-
-        before { dont_allow(store).write }
-
-        it('has no note') { expect(note).to be_nil }
-      end
     end
 
     context 'when it runs' do
