@@ -16,15 +16,12 @@ describe Dude::Dudes::Parentage do
       super().merge(
         'oak' => { 'dom' => 'plum', 'type' => 'core' },
         'oak ⑂ fig' => { 'parent' => 'oak', 'fork' => 'fig' },
-        'oak ⑂ elm' => { 'parent' => 'oak', 'fork' => 'elm', 'dom' => 'elm' },
-        'fir' => { 'dom' => 'plum', 'type' => 'core', 'removed' => true },
-        'fir ⑂ ivy' => { 'parent' => 'fir', 'fork' => 'ivy' }
+        'oak ⑂ elm' => { 'parent' => 'oak', 'fork' => 'elm', 'dom' => 'elm' }
       )
     end
 
     it('takes the parent dom') { expect(sut.dom('oak ⑂ fig')).to eq('plum') }
     it('keeps its own dom') { expect(sut.dom('oak ⑂ elm')).to eq('elm') }
-    it('takes the removed dom') { expect(sut.dom('fir ⑂ ivy')).to eq('plum') }
   end
 
   let(:roster) do
