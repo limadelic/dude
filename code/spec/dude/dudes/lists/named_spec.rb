@@ -53,6 +53,17 @@ describe Dude::Dudes::Lists::Named do
     it('refuses by suffix') { expect { refusal }.to refuses('oak ⑂ gone') }
   end
 
+  context 'with oak removed beside its removed fork' do
+    let(:terms) { [term('@', 'oak ⑂ gone')] }
+    let(:rows) do
+      { 'oak' => { 'removed' => true }, 'oak ⑂ gone' => { 'removed' => true } }
+    end
+
+    before { stub(parentage).fork?('oak ⑂ gone') { true } }
+
+    it('refuses the fork') { expect { refusal }.to refuses('oak ⑂ gone') }
+  end
+
   context 'with a plain dude' do
     let(:terms) { [term('@', 'oak')] }
 
