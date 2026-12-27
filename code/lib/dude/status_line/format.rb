@@ -21,7 +21,9 @@ module Dude
         "\033[31m" => "\033[41m"
       }
       WHITE = "\033[97m"
-      JETBRAINS = ENV['TERMINAL_EMULATOR'] == 'JetBrains-JediTerm'
+      def jetbrains?
+        ENV['TERMINAL_EMULATOR'] == 'JetBrains-JediTerm'
+      end
 
       def clamp(value)
         [[value.to_i, 0].max, 100].min
@@ -32,7 +34,7 @@ module Dude
       end
 
       def bar(pct, emoji, lo: 33, hi: 66, color: nil, band: nil,
-        jetbrains: JETBRAINS)
+        jetbrains: jetbrains?)
         filled = bar_filled(pct)
         col = color || color_for_pct(clamp(pct), lo, hi)
         pad = jetbrains ? ' ' : ''
@@ -57,12 +59,12 @@ module Dude
         "#{'█' * filled}#{'░' * (9 - filled)}"
       end
 
-      def emoji_str(emoji, color, sup, jetbrains: JETBRAINS)
+      def emoji_str(emoji, color, sup, jetbrains: jetbrains?)
         pad = jetbrains ? ' ' : ''
         "#{color}#{emoji}#{pad}#{sup}#{COLORS[:reset]}"
       end
 
-      def emoji_group(emoji, count, active, color, jetbrains: JETBRAINS)
+      def emoji_group(emoji, count, active, color, jetbrains: jetbrains?)
         sup = format_superscript(count)
         pad = jetbrains ? ' ' : ''
         fg = color == COLORS[:yellow] ? "\033[30m" : WHITE
@@ -77,7 +79,7 @@ module Dude
       end
 
       def percentage(part, total)
-        total.zero? ? 0 : (part * 100 / total).round
+        total.zero? ? 0 : part * 100 / total
       end
 
       def self.strip(str)

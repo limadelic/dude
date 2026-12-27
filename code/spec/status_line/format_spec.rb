@@ -66,6 +66,7 @@ describe Dude::StatusLine::Format do
       'calculates simple percentage' => [25, 100, 25],
       'returns 0 when total is zero' => [10, 0, 0],
       'rounds percentage correctly' => [1, 3, 33],
+      'truncates 2 of 3 to 66' => [2, 3, 66],
       'calculates percentage for half' => [50, 100, 50]
     }.each do |name, (part, total, wanted)|
       it(name) { expect(percentage(part, total)).to eq(wanted) }
@@ -82,6 +83,7 @@ describe Dude::StatusLine::Format do
     let(:small) { fmt.strip(bar(1, '🧠')) }
     let(:full) { fmt.strip(bar(150, '🎯', jetbrains: false)) }
     let(:empty) { fmt.strip(bar(-10, '🎯', jetbrains: false)) }
+    let(:sun) { fmt.strip(bar(50, '🌞')) }
 
     {
       'includes emoji in output' => '🧠',
@@ -98,7 +100,8 @@ describe Dude::StatusLine::Format do
 
     {
       'uses yellow from 33 up' => [33, :yellow],
-      'uses red above 66' => [67, :red]
+      'uses red above 66' => [67, :red],
+      'clamps 66.5 to 66 before the color' => [66.5, :yellow]
     }.each do |name, (pct, color)|
       it(name) { expect(bar(pct, '🎯')).to include(colors[color]) }
     end
@@ -108,6 +111,20 @@ describe Dude::StatusLine::Format do
     it('shows at least 1 block') { expect(small.count('█')).to be >= 1 }
     it('caps the bar at 100 percent') { expect(full).to include('█' * 9) }
     it('empties the bar below 0 percent') { expect(empty).to include('░' * 9) }
+
+    describe 'terminal default' do
+      context 'in JetBrains' do
+        before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+
+        it('adds a second space') { expect(sun).to eq('🌞  █████░░░░') }
+      end
+
+      context 'outside JetBrains' do
+        before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
+        it('keeps one space before bars') { expect(sun).to eq('🌞 █████░░░░') }
+      end
+    end
 
     describe 'emoji spacing' do
       let(:options) { { jetbrains: false } }
@@ -168,27 +185,45 @@ describe Dude::StatusLine::Format do
   describe '#emoji_str' do
     let(:output) { emoji_str('🎭', green, '³') }
     let(:plain) { fmt.strip(output) }
-    let(:wide) { emoji_str('🎭', green, '³', jetbrains: true) }
-    let(:narrow) { emoji_str('🎭', green, '³', jetbrains: false) }
 
     it('includes emoji in output') { expect(plain).to include('🎭') }
     it('includes superscript in output') { expect(plain).to include('³') }
     it('includes color code') { expect(output).to include(green) }
     it('includes reset code') { expect(output).to include(reset) }
     it('spaces emoji and superscript') { expect(plain).to match(/🎭 *³/) }
-    it('adds a space with JetBrains') { expect(fmt.strip(wide)).to eq('🎭 ³') }
-    it('no space without JetBrains') { expect(fmt.strip(narrow)).to eq('🎭³') }
+
+    context 'in JetBrains' do
+      before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+
+      it('adds a space') { expect(fmt.strip(output)).to eq('🎭 ³') }
+    end
+
+    context 'outside JetBrains' do
+      before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
+      it('no space') { expect(fmt.strip(output)).to eq('🎭³') }
+    end
   end
 
   describe '#emoji_group' do
     describe 'inactive emoji' do
       let(:output) { emoji_group('🎭', 5, false, green) }
       let(:plain) { fmt.strip(output) }
-      let(:wide) { emoji_group('🎭', 5, false, green, jetbrains: true) }
 
       it('formats the count') { expect(plain).to match(/🎭 *⁵/) }
       it('includes color code') { expect(output).to include(green) }
-      it('adds a space with JetBrains') { expect(fmt.strip(wide)).to eq('🎭 ⁵') }
+
+      context 'in JetBrains' do
+        before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+
+        it('adds a space') { expect(fmt.strip(output)).to eq('🎭 ⁵') }
+      end
+
+      context 'outside JetBrains' do
+        before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
+        it('no space') { expect(fmt.strip(output)).to eq('🎭⁵') }
+      end
     end
 
     describe 'active emoji' do
@@ -196,7 +231,6 @@ describe Dude::StatusLine::Format do
       let(:plain) { fmt.strip(output) }
       let(:on_yellow) { emoji_group('🎭', 5, true, yellow) }
       let(:on_red) { emoji_group('🎭', 5, true, red) }
-      let(:wide) { emoji_group('🎭', 5, true, green, jetbrains: true) }
 
       it('formats the count') { expect(plain).to match(/🎭 *⁵/) }
       it('includes background color') { expect(output).to include(bg_green) }
@@ -205,7 +239,18 @@ describe Dude::StatusLine::Format do
       it('uses red background') { expect(on_red).to include(bg_red) }
       it('white text on green') { expect(output).to include(white) }
       it('white text on red') { expect(on_red).to include(white) }
-      it('adds a space with JetBrains') { expect(fmt.strip(wide)).to eq('🎭 ⁵') }
+
+      context 'in JetBrains' do
+        before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
+
+        it('adds a space') { expect(fmt.strip(output)).to eq('🎭 ⁵') }
+      end
+
+      context 'outside JetBrains' do
+        before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
+        it('no space') { expect(fmt.strip(output)).to eq('🎭⁵') }
+      end
     end
 
     describe 'superscript of the count' do

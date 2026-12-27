@@ -18,7 +18,7 @@ module Dude
 
         def to_s
           emoji_with_band(
-            EMOJI, total_color, JETBRAINS ? ' ' : '', segments, nil
+            EMOJI, total_color, jetbrains? ? ' ' : '', segments, nil
           )
         end
 
