@@ -1,0 +1,20 @@
+require_relative '../../../../lib/dude/bin'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/resume/disk'
+
+describe Dude::Dudes::Resume::Disk do
+  let(:sut) { described_class.new }
+  let(:file) { File.expand_path(__FILE__) }
+  let(:folder) { File.dirname(file) }
+  let(:pattern) { "#{folder}/*_spec.rb" }
+
+  it('says a file is a file') { expect(sut.file?(file)).to be(true) }
+
+  it('says a folder is not a file') { expect(sut.file?(folder)).to be(false) }
+
+  it('reads the text of a file') { expect(sut.read(file)).to include('Disk') }
+
+  it('lists the matching files') { expect(sut.glob(pattern)).to include(file) }
+
+  it('gives the mtime of a file') { expect(sut.mtime(file)).to be_a(Time) }
+end
