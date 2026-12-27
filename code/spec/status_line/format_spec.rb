@@ -18,19 +18,24 @@ describe Dude::StatusLine::Format do
   let(:bars) { '█████░░░░' }
 
   describe 'codes' do
-    {
-      green: "\e[32m",
-      yellow: "\e[38;5;226m",
-      red: "\e[31m",
-      reset: "\e[0m",
-      bg_green: "\e[42m",
-      bg_red: "\e[41m",
-      bg_yellow: "\e[48;5;226m"
-    }.each do |key, code|
-      it("sets #{key} to its code") { expect(colors[key]).to eq(code) }
+    let(:sgr) do
+      {
+        "\e[31m" => :red,
+        "\e[32m" => :green,
+        "\e[38;5;226m" => :yellow,
+        "\e[0m" => :reset,
+        "\e[42m" => :bg_green,
+        "\e[41m" => :bg_red,
+        "\e[48;5;226m" => :bg_yellow,
+        "\e[97m" => :white
+      }
     end
 
-    it('sets white to its code') { expect(white).to eq("\e[97m") }
+    described_class::COLORS.each_key do |key|
+      it("sets #{key} to its code") { expect(sgr[colors[key]]).to eq(key) }
+    end
+
+    it('sets white to its code') { expect(sgr[white]).to eq(:white) }
   end
 
   describe '#clamp' do
@@ -103,6 +108,7 @@ describe Dude::StatusLine::Format do
     it('caps the bar at 100 percent') { expect(full).to include('█' * 9) }
     it('empties the bar below 0 percent') { expect(empty).to include('░' * 9) }
     it('no band by default') { expect(bar(50, '🧠')).not_to include("\e[41m") }
+    it('closes the bar with reset') { expect(bar(50, '🧠')).to end_with(reset) }
 
     describe 'terminal default' do
       context 'in JetBrains' do
@@ -181,7 +187,7 @@ describe Dude::StatusLine::Format do
     it('includes emoji in output') { expect(plain).to include('🎭') }
     it('includes superscript in output') { expect(plain).to include('³') }
     it('includes color code') { expect(output).to include(green) }
-    it('includes reset code') { expect(output).to include(reset) }
+    it('ends with reset code') { expect(output).to end_with(reset) }
 
     context 'in JetBrains' do
       before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }

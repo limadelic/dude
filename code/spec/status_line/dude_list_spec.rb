@@ -4,9 +4,9 @@ require_relative '../../lib/dude/status_line/dude_list'
 describe Dude::StatusLine::DudeList do
   include RR::DSL
 
-  let(:yellow) { "\e[48;5;226m" }
-  let(:red) { "\e[41m" }
-  let(:reset) { "\e[0m" }
+  let(:yellow) { Dude::StatusLine::Format::COLORS[:bg_yellow] }
+  let(:red) { Dude::StatusLine::Format::COLORS[:bg_red] }
+  let(:reset) { Dude::StatusLine::Format::COLORS[:reset] }
   let(:dudes) do
     { 'dude-1' => [10, 1.0], 'dude-2' => [10, 1.0], 'dude-3' => [10, 1.0] }
   end
