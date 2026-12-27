@@ -103,7 +103,7 @@ Feature: Dude color paints dudes
         plum.wren
       """
 
-  Scenario: Color paints the dudes with no color
+  Scenario: Color names the dude with no session
     * > dude ls -color color green
       """
       failed: no session: fig.lark
