@@ -163,9 +163,23 @@ describe Dude::Dom::Jobs::Move do
     let(:unknown) { raise_error(Dude::Dom::Unknown, text) }
     let(:text) { 'dom error: no transcript for a1b2' }
 
-    before { stub(Dir).glob("#{claude}/projects/*/#{id}.jsonl") { [] } }
+    before do
+      stub(Dir).glob("#{claude}/projects/*/#{id}.jsonl") { [] }
+      dont_allow(FileUtils).mkdir_p(target)
+      dont_allow(FileUtils).mv
+      dont_allow(File).symlink
+      dont_allow(Dude::Job::StateFile).new(state_path)
+    end
 
-    it('raises unknown') { expect { sut.check }.to unknown }
+    it('raises unknown, writes nothing') { expect { sut.check }.to unknown }
+
+    context 'when it is the fork d1' do
+      let(:name) { 'rec ⑂ dew' }
+      let(:id) { 'd1' }
+      let(:text) { 'dom error: no transcript for d1' }
+
+      it('names the fork, writes nothing') { expect { sut.check }.to unknown }
+    end
   end
 
   describe 'unknown job name' do

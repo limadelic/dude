@@ -48,14 +48,21 @@ describe Dude::Helpers::Acts::Crew do
   describe '#free!' do
     let(:clash) { { class: Dude::Refusal, message: text, status: 1 } }
     let(:text) { 'failed: wren1 is there already' }
-    let(:refusal) { raise_error(an_object_having_attributes(clash)) }
+    let(:error) { raise_error(an_object_having_attributes(clash)) }
+    let(:refusal) { error.and output('').to_stdout }
 
     before do
       stub(kit).aside(:old) { [%w[wren wren1]] }
       mock(kit).free!([wren], 'wren1', :old)
+      dont_allow(kit).takeover
+      dont_allow(kit).rename
+      dont_allow(kit).unfork
+      dont_allow(kit).rehome
+      dont_allow(kit).sort
+      dont_allow(family).move
     end
 
-    it 'refuses the name that the takeover gives' do
+    it 'refuses the name that the takeover gives, with no print or write' do
       expect { sut.free!([wren], 'wren1') }.to refusal
     end
   end
