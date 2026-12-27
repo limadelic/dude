@@ -4,7 +4,7 @@ require_relative '../../lib/dude/helpers/target/targets'
 describe Dude::Helpers::Target::Targets do
   include RR::DSL
 
-  let(:sut) { described_class.new(words, registry, session: session) }
+  let(:sut) { described_class.new(words, registry) }
   let(:words) { %w[@ wren mv plum] }
   let(:session) { nil }
   let(:registry) { Object.new }
@@ -31,11 +31,12 @@ describe Dude::Helpers::Target::Targets do
   let(:wanted) { [move.new('wren', 'w1', 'fig')] }
 
   before do
+    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { session }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
-    stub(selection).all_names { names }
+    stub(selection).all_names.with_no_args { names }
     stub(Dude::Loops::Agents).new.with_no_args { agents }
     stub(Dude::Dudes::Sleep::Parked).new.with_no_args { parked }
-    stub(parked).read { parked_rows }
+    stub(parked).read.with_no_args { parked_rows }
   end
 
   def target(name) = sut.send(:target, name)
@@ -56,12 +57,12 @@ describe Dude::Helpers::Target::Targets do
 
   describe '#call' do
     before do
-      stub(registry).roster { roster }
-      stub(registry).parentage { parentage }
+      stub(registry).roster.with_no_args { roster }
+      stub(registry).parentage.with_no_args { parentage }
       stub(aside).takeover(registry, words)
       stub(agents).rows('--all') { agent_rows }
       stub(Dude::Dom::Store).new(registry) { store }
-      stub(store).load { [] }
+      stub(store).load.with_no_args { [] }
       stub_doms
     end
 
@@ -112,7 +113,8 @@ describe Dude::Helpers::Target::Targets do
 
       before do
         stub(Dude::Dom::Assignment).new([]) { assignment }
-        stub(assignment).dom_of { 'plum' }
+        row = hash_including('name' => names.first)
+        stub(assignment).dom_of(row) { 'plum' }
       end
 
       context 'when a stopped row comes first' do
@@ -204,16 +206,6 @@ describe Dude::Helpers::Target::Targets do
       it('puts the caller last') { expect(called).to eq(%w[dew wren]) }
     end
 
-    context 'when the caller comes from the environment' do
-      let(:sut) { described_class.new(words, registry) }
-      let(:names) { %w[wren dew] }
-      let(:roster) { pair }
-
-      before { mock(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'w1' } }
-
-      it('puts the ENV caller last') { expect(called).to eq(%w[dew wren]) }
-    end
-
     context 'when the set has two dudes and no caller' do
       let(:names) { %w[wren dew] }
       let(:roster) { pair }
@@ -302,8 +294,8 @@ describe Dude::Helpers::Target::Targets do
 
   describe 'reads' do
     before do
-      stub(registry).roster { roster }
-      stub(registry).parentage { parentage }
+      stub(registry).roster.with_no_args { roster }
+      stub(registry).parentage.with_no_args { parentage }
       stub_doms
       stub(aside).takeover(registry, words)
     end
@@ -320,7 +312,7 @@ describe Dude::Helpers::Target::Targets do
 
       before do
         stub(Dude::Dom::Store).new(registry) { store }
-        stub(store).load { [] }
+        stub(store).load.with_no_args { [] }
         mock(agents).rows('--all') { agent_rows }.ordered
         mock(Dude::Dom::Assignment).new([]) { assignment }.ordered
         mock(assignment).dom_of(agent_rows.first) { 'plum' }.ordered
@@ -337,8 +329,8 @@ describe Dude::Helpers::Target::Targets do
       before do
         mock(agents).rows('--all') { agent_rows }.ordered
         mock(aside).takeover(registry, words).ordered
-        mock(registry).roster { roster }.ordered
-        stub(registry).parentage { parentage }
+        mock(registry).roster.with_no_args { roster }.ordered
+        stub(registry).parentage.with_no_args { parentage }
         stub_doms
       end
 
@@ -348,8 +340,8 @@ describe Dude::Helpers::Target::Targets do
     context 'when takeover is off' do
       before do
         stub(agents).rows('--all') { agent_rows }
-        stub(registry).roster { roster }
-        stub(registry).parentage { parentage }
+        stub(registry).roster.with_no_args { roster }
+        stub(registry).parentage.with_no_args { parentage }
         stub_doms
         dont_allow(aside).takeover
       end
