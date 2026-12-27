@@ -1,5 +1,5 @@
-require_relative '../spec_helper'
-require_relative 'pomo/launcher'
+require_relative 'spec_helper'
+require_relative 'guards/pomo/launcher'
 
 SPAWN_WAYS = [
   ['spawn claude', 'Process', :spawn, ['claude'], 'blocked spawn: claude'],
@@ -75,7 +75,7 @@ SPAWN_WAYS = [
     'transcript scan', 'Process', :spawn, ['/no/dude', 'transcript', 'scan'],
     'blocked spawn: /no/dude transcript scan'
   ]
-].freeze
+]
 
 SPAWN_LETS = [
   ['ruby with a file', 'Process', :spawn, ['ruby', '-v']],
@@ -85,15 +85,15 @@ SPAWN_LETS = [
   ['a bin/dude line', nil, :system, ['/x/bin/dude agents']],
   ['an env hash named claude', 'Process', :spawn, [{ 'claude' => '1' }, 'ls']],
   ['true with options', 'Process', :spawn, ['true', { out: File::NULL }]]
-].freeze
+]
 
-describe SpawnGuard do
+describe Spec::SpawnGuard do
   include RR::DSL
 
-  let(:through) { SpawnGuard::Through.new }
+  let(:through) { Spec::SpawnGuard::Through.new }
 
-  before { SpawnGuard.through = through }
-  after { SpawnGuard.through = SpawnGuard::Through.new }
+  before { Spec::SpawnGuard.through = through }
+  after { Spec::SpawnGuard.through = Spec::SpawnGuard::Through.new }
 
   def way(owner, name, args, &block)
     (owner ? Object.const_get(owner) : self).send(name, *args, &block)
@@ -104,10 +104,12 @@ describe SpawnGuard do
   def private?(name) = Kernel.private_method_defined?(name)
 
   describe 'refuses' do
+    let(:error) { Spec::SpawnGuard::SpawnGuardError }
+
     before { dont_allow(through).call }
 
     SPAWN_WAYS.each do |label, *call, msg|
-      it(label) { expect { way(*call) }.to raise_error(SpawnGuardError, msg) }
+      it(label) { expect { way(*call) }.to raise_error(error, msg) }
     end
   end
 
@@ -132,7 +134,7 @@ describe SpawnGuard do
   end
 
   describe 'a fork by caller path' do
-    def forking?(path) = SpawnGuard.forking_user?(path)
+    def forking?(path) = Spec::SpawnGuard.forking_user?(path)
 
     it('lets launcher fork') { expect(forking?('pomo/launcher.rb')).to be true }
     it('refuses another file') { expect(forking?('pomo/state.rb')).to be false }
