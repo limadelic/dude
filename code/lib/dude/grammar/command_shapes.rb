@@ -70,7 +70,7 @@ module Dude
 
       def tail_of(name, head)
         klass = @commands[name]
-        return unless klass.const_defined?(:TAIL, false)
+        return unless klass.const_defined?(:TAIL)
 
         klass::TAIL[head]
       end
