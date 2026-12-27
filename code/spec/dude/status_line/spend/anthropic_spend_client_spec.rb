@@ -30,7 +30,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
 
     before { mock(Dude::StatusLine::Spend::Http).new.with_no_args { http } }
 
-    it('asks the real api') { expect(result[:spend]).to eq 50.0 }
+    it('uses a new Http') { expect(result[:spend]).to eq 50.0 }
   end
 
   it('sends the token only over https') { expect(scheme).to eq 'https' }

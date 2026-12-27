@@ -48,18 +48,11 @@ describe Dude::StatusLine::Spend::Http do
       it('uses ssl') { expect(session.use_ssl?).to be true }
     end
 
-    context 'with http' do
-      let(:url) { 'http://127.0.0.1:1/' }
-
-      it('uses no ssl') { expect(session.use_ssl?).to be false }
-    end
-
     context 'with an ipv6 address' do
       let(:url) { 'http://[::1]:8080/' }
 
       it('drops the brackets') { expect(session.address).to eq '::1' }
       it('keeps the port') { expect(session.port).to eq 8080 }
-      it('uses no ssl') { expect(session.use_ssl?).to be false }
     end
   end
 

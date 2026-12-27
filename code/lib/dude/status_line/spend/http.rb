@@ -16,7 +16,7 @@ module Dude
 
         def session(uri)
           http = @net.new(uri.hostname, uri.port)
-          http.use_ssl = uri.scheme == 'https'
+          http.use_ssl = true
           http
         end
 
