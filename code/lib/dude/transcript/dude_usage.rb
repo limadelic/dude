@@ -29,10 +29,10 @@ module Dude
       private
 
       def costs
-        @sessions_to_dudes.reduce({}) do |costs, (session_id, dude_id)|
-          costs[dude_id] =
-            (costs[dude_id] || 0) + @cache.cost(@window, session_id) if dude_id
-          costs
+        @sessions_to_dudes.reduce({}) do |sums, (session_id, dude_id)|
+          sums[dude_id] =
+            (sums[dude_id] || 0) + @cache.cost(@window, session_id) if dude_id
+          sums
         end
       end
     end
