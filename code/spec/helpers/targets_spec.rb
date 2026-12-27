@@ -41,8 +41,8 @@ describe Dude::Helpers::Target::Targets do
 
   def target(name) = sut.send(:target, name)
 
-  def found(object = sut)
-    object.call
+  def found
+    sut.call
   rescue Dude::Refusal => e
     e.message
   end
@@ -85,7 +85,7 @@ describe Dude::Helpers::Target::Targets do
       end
       let(:wanted) { [move.new('wren', 'w9', 'fig')] }
 
-      it('gives the live session id') { expect(found).to eq(wanted) }
+      it('gives the id of the new session') { expect(found).to eq(wanted) }
     end
 
     context 'when the roster row of a dude is off' do
@@ -126,7 +126,7 @@ describe Dude::Helpers::Target::Targets do
         end
         let(:wanted) { [move.new('heron', 'h1', 'plum')] }
 
-        it('gives the live session') { expect(found).to eq(wanted) }
+        it('skips the stopped row') { expect(found).to eq(wanted) }
       end
 
       context 'when the only row is stopped' do
@@ -153,7 +153,7 @@ describe Dude::Helpers::Target::Targets do
           [{ 'name' => 'heron1', 'sessionId' => 'd1' }, live]
         end
 
-        it('gives the live id') { expect(found.map(&:id)).to eq(['x9']) }
+        it('ignores the aside row') { expect(found.map(&:id)).to eq(['x9']) }
       end
 
       context 'when a fork of the name is live too' do
@@ -222,13 +222,13 @@ describe Dude::Helpers::Target::Targets do
         ]
       end
 
-      it('gives the live roster id') { expect(target('wren').id).to eq 'w9' }
+      it('gives the roster id') { expect(target('wren').id).to eq 'w9' }
     end
 
     context 'when a dead row has the name of a roster row' do
       let(:agent_rows) { [{ 'name' => 'wren', 'sessionId' => 'w9' }] }
 
-      it('gives the roster id') { expect(target('wren').id).to eq 'w1' }
+      it('ignores the dead row') { expect(target('wren').id).to eq 'w1' }
     end
 
     context 'when the dude went on after /clear' do
@@ -244,13 +244,13 @@ describe Dude::Helpers::Target::Targets do
       let(:doms) { { fork => nil } }
       let(:agent_rows) { [{ 'name' => fork, 'sessionId' => 'k9', 'pid' => 3 }] }
 
-      it('gives the live session') { expect(target(fork).id).to eq 'k9' }
+      it('gives the live id of the fork') { expect(target(fork).id).to eq 'k9' }
     end
 
     context 'when the live session of a roster row has no session id' do
       let(:agent_rows) { [{ 'name' => 'wren', 'sessionId' => nil }] }
 
-      it('gives the roster id') { expect(found).to eq(wanted) }
+      it('gives the roster id, nil session') { expect(found).to eq(wanted) }
     end
   end
 
