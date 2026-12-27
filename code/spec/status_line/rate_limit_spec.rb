@@ -22,42 +22,39 @@ describe Dude::StatusLine::RateLimit do
   end
   let(:output) { described_class.new(**args, band: band).to_s }
   let(:bar) { output.gsub(/\e\[[\d;]*m/, '')[/🌞 ([█░]+)/, 1] }
+  let(:filled) { bar.count('█') }
+  let(:colors) { Dude::StatusLine::Format::COLORS }
 
   describe '#to_s' do
     describe 'fill percentage' do
       context 'at 0% used' do
-        it('shows 0 filled blocks') { expect(bar.count('█')).to eq 0 }
+        it('shows 0 filled blocks') { expect(filled).to eq 0 }
       end
 
       context 'at 3% used (small nonzero)' do
         let(:used_pct) { 3 }
 
-        it 'shows at least 1 filled block' do
-          expect(bar.count('█')).to be >= 1
-        end
+        it('shows at least 1 filled block') { expect(filled).to be >= 1 }
       end
 
       context 'at 50% used' do
         let(:used_pct) { 50 }
 
-        it 'shows 4-5 filled blocks' do
-          expect(bar.count('█')).to be_between(4, 5)
-        end
+        it('shows 4-5 filled blocks') { expect(filled).to be_between(4, 5) }
       end
 
       context 'at 100% used' do
         let(:used_pct) { 100 }
 
-        it('shows 9 filled blocks') { expect(bar.count('█')).to eq 9 }
+        it('shows 9 filled blocks') { expect(filled).to eq 9 }
       end
 
       context 'at 150% used (more than the window)' do
         let(:used_pct) { 150 }
         let(:elapsed_pct) { 20 }
+        let(:shown) { "#{colors[:red]}🌞 █████████#{colors[:reset]}" }
 
-        it('caps the bar at 9 filled blocks') do
-          expect(output).to eq("\e[31m🌞 █████████\e[0m")
-        end
+        it('caps the bar at 9 filled blocks') { expect(output).to eq(shown) }
       end
     end
 
@@ -65,21 +62,23 @@ describe Dude::StatusLine::RateLimit do
       context 'at ratio 0.5 (GREEN: used_pct / elapsed_pct <= 1.0)' do
         let(:used_pct) { 10 }
         let(:elapsed_pct) { 50 }
+        let(:shown) { "#{colors[:green]}🌞 █░░░░░░░░#{colors[:reset]}" }
 
-        it('is green') { expect(output).to include("\e[32m") }
+        it('is green') { expect(output).to eq(shown) }
       end
 
       context 'at ratio 1.0 (GREEN: boundary)' do
         let(:used_pct) { 50 }
         let(:elapsed_pct) { 50 }
+        let(:shown) { "#{colors[:green]}🌞 █████░░░░#{colors[:reset]}" }
 
-        it('is green') { expect(output).to include("\e[32m") }
+        it('is green') { expect(output).to eq(shown) }
       end
 
       context 'at ratio 1.2 (YELLOW: 1.0 < ratio, below 1.5)' do
         let(:used_pct) { 12 }
         let(:elapsed_pct) { 10 }
-        let(:shown) { "\e[38;5;226m🌞 █░░░░░░░░\e[0m" }
+        let(:shown) { "#{colors[:yellow]}🌞 █░░░░░░░░#{colors[:reset]}" }
 
         it('is yellow') { expect(output).to eq(shown) }
       end
@@ -87,91 +86,97 @@ describe Dude::StatusLine::RateLimit do
       context 'at ratio 1.5 (YELLOW: 1.0 < ratio <= 2.0)' do
         let(:used_pct) { 30 }
         let(:elapsed_pct) { 20 }
+        let(:shown) { "#{colors[:yellow]}🌞 ███░░░░░░#{colors[:reset]}" }
 
-        it('is yellow') { expect(output).to include("\e[38;5;226m") }
+        it('is yellow') { expect(output).to eq(shown) }
       end
 
       context 'at ratio 2.0 (YELLOW: boundary)' do
         let(:used_pct) { 40 }
         let(:elapsed_pct) { 20 }
+        let(:shown) { "#{colors[:yellow]}🌞 ████░░░░░#{colors[:reset]}" }
 
-        it('is yellow') { expect(output).to include("\e[38;5;226m") }
+        it('is yellow') { expect(output).to eq(shown) }
       end
 
       context 'at ratio 3.0 (RED: ratio > 2.0)' do
         let(:used_pct) { 60 }
         let(:elapsed_pct) { 20 }
+        let(:shown) { "#{colors[:red]}🌞 █████░░░░#{colors[:reset]}" }
 
-        it('is red') { expect(output).to include("\e[31m") }
+        it('is red') { expect(output).to eq(shown) }
       end
 
       context 'at ratio 2.2 (RED: just over 2.0)' do
         let(:used_pct) { 44 }
         let(:elapsed_pct) { 20 }
+        let(:shown) { "#{colors[:red]}🌞 ████░░░░░#{colors[:reset]}" }
 
-        it('is red') { expect(output).to eq("\e[31m🌞 ████░░░░░\e[0m") }
+        it('is red') { expect(output).to eq(shown) }
       end
 
       context 'when no time has elapsed (ratio 0, GREEN)' do
         let(:used_pct) { 50 }
+        let(:shown) { "#{colors[:green]}🌞 █████░░░░#{colors[:reset]}" }
 
-        it('is green') { expect(output).to include("\e[32m") }
+        it('is green') { expect(output).to eq(shown) }
       end
 
       context 'past the reset (elapsed clamped to 100: YELLOW)' do
         let(:used_pct) { 150 }
         let(:elapsed_pct) { 200 }
+        let(:shown) { "#{colors[:yellow]}🌞 █████████#{colors[:reset]}" }
 
-        it('is yellow') { expect(output).to eq("\e[38;5;226m🌞 █████████\e[0m") }
+        it('is yellow') { expect(output).to eq(shown) }
       end
 
       context 'in the first 1% of the window (share clamped to 0: GREEN)' do
         let(:used_pct) { 5 }
         let(:elapsed_pct) { 0.5 }
+        let(:shown) { "#{colors[:green]}🌞 █░░░░░░░░#{colors[:reset]}" }
 
-        it('is green') { expect(output).to eq("\e[32m🌞 █░░░░░░░░\e[0m") }
+        it('is green') { expect(output).to eq(shown) }
       end
     end
 
     describe 'emoji rendering' do
-      context 'with the sun' do
-        let(:used_pct) { 25 }
+      let(:used_pct) { 25 }
+      let(:shown) { "#{colors[:green]}#{emoji} ██░░░░░░░#{colors[:reset]}" }
 
-        it('includes the sun') { expect(output).to include('🌞') }
+      context 'with the sun' do
+        it('renders the sun') { expect(output).to eq(shown) }
       end
 
       context 'with the moon for 7-day' do
-        let(:used_pct) { 25 }
         let(:window_len) { 604_800 }
         let(:emoji) { '🌛' }
 
-        it('includes the moon') { expect(output).to include('🌛') }
+        it('renders the moon') { expect(output).to eq(shown) }
       end
     end
 
     describe 'band background' do
       let(:used_pct) { 25 }
+      let(:fill) { "#{colors[:green]}██░░░░░░░#{colors[:reset]}" }
 
       context 'with nil band' do
-        it 'is identical to no band argument' do
-          expect(output).to eq described_class.new(**args).to_s
-        end
+        let(:plain) { described_class.new(**args).to_s }
+
+        it('is identical with nil band') { expect(output).to eq(plain) }
       end
 
       context 'with :yellow band' do
         let(:band) { :yellow }
+        let(:shown) { "#{colors[:bg_yellow]}🌞 #{colors[:reset]}#{fill}" }
 
-        it 'wraps the emoji with yellow background' do
-          expect(output).to include("\033[48;5;226m🌞 \033[0m")
-        end
+        it('wraps the emoji in yellow') { expect(output).to eq(shown) }
       end
 
       context 'with :red band' do
         let(:band) { :red }
+        let(:shown) { "#{colors[:bg_red]}🌞 #{colors[:reset]}#{fill}" }
 
-        it 'wraps the emoji with red background' do
-          expect(output).to include("\033[41m🌞 \033[0m")
-        end
+        it('wraps the emoji in red') { expect(output).to eq(shown) }
       end
     end
   end
