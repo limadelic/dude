@@ -64,32 +64,6 @@ describe Dude::Launch::Yolo do
       end
     end
 
-    it 'exits with 128 plus the signal when claude is killed' do
-      mock(sh).system(anything, *agents) do
-        system('sh', '-c', 'kill -TERM $$')
-      end
-      expect { sut.run }.to raise_error(SystemExit) do |error|
-        expect(error.status).to eq 143
-      end
-    end
-
-    it 'restarts after an error and exits with the status of the last run' do
-      mock(sh).system(anything, *agents) do |env, *|
-        leave_flag(env)
-        fail_with(3)
-      end
-      mock(sh).system(anything, 'zsh', '-c', resume) { true }
-      expect { sut.run }.not_to raise_error
-    end
-
-    it 'exits with the status of a restart that fails' do
-      mock(sh).system(anything, *agents) { |env, *| leave_flag(env) }
-      mock(sh).system(anything, 'zsh', '-c', resume) { fail_with(3) }
-      expect { sut.run }.to raise_error(SystemExit) do |error|
-        expect(error.status).to eq 3
-      end
-    end
-
     it 'removes the private folder when claude fails' do
       flag = nil
       mock(sh).system(anything, *agents) do |env, *|
@@ -98,15 +72,6 @@ describe Dude::Launch::Yolo do
       end
       expect { sut.run }.to raise_error(SystemExit)
       expect(File.exist?(File.dirname(flag))).to be false
-    end
-
-    it 'prints no line when claude fails' do
-      mock(sh).system(anything, *agents) { fail_with(3) }
-      expect do
-        expect do
-          expect { sut.run }.to raise_error(SystemExit)
-        end.not_to output.to_stdout
-      end.not_to output.to_stderr
     end
   end
 

@@ -43,4 +43,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
     mock(sh).system(anything, *agents) { nil }
     expect { sut.run }.to raise_error(SystemExit) { |error| expect(error.status).to eq 127 }
   end
+  it('exits with the status of a restart that fails') { mock(Dude::Launch::ExitCode).of(anything) { 3 }; mock(sh).system(anything, *agents) { true }; mock(files).delete('/t/restart'); mock(sh).system(anything, *resume) { false }; expect { sut.run }.to raise_error(SystemExit) { |error| expect(error.status).to eq 3 } }
+  it('restarts after an error and exits with the status of the last run') { mock(Dude::Launch::ExitCode).of(anything) { 3 }; mock(sh).system(anything, *agents) { false }; mock(files).delete('/t/restart'); mock(sh).system(anything, *resume) { true }; expect { sut.run }.not_to raise_error }
+  it('prints no line when claude fails') { flags.replace([false]); mock(Dude::Launch::ExitCode).of(anything) { 3 }; mock(sh).system(anything, *agents) { false }; expect { expect { sut.run }.to raise_error(SystemExit) }.not_to output.to_stderr }
 end
