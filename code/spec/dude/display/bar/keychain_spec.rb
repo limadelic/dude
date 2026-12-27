@@ -170,6 +170,46 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     it('saves nothing') { sut.get }
   end
 
+  describe 'with the default spend cache' do
+    let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
+    let(:sut) { described_class.new(env:, checkpoint:) }
+
+    before do
+      mock(Dude::StatusLine::Spend::SpendCache).new { cache }
+      stub(cache).saved { saved }
+      stub(checkpoint).read { day }
+    end
+
+    it('reads the saved spend from the cache') { expect(sut.get).not_to be_nil }
+  end
+
+  describe 'with the default daily checkpoint' do
+    let(:env) { { 'DUDE_NO_KEYCHAIN' => '1' } }
+    let(:sut) { described_class.new(env:, cache:) }
+
+    before do
+      mock(Dude::StatusLine::Spend::DailyCheckpoint).new { checkpoint }
+      stub(cache).saved { saved }
+      stub(checkpoint).read { day }
+    end
+
+    it('reads the day from the checkpoint') { expect(sut.get).not_to be_nil }
+  end
+
+  describe 'with a token and no activity url' do
+    let(:usage_client) { Object.new }
+
+    before do
+      mock(token).fetch { 'abc' }
+      stub(cache).fetch { |&block| block.call }
+      stub(checkpoint).read { day }
+      mock(client).new('abc') { usage_client }
+      stub(usage_client).fetch { { spend: nil, limit: nil } }
+    end
+
+    it('asks the client with the token') { sut.get }
+  end
+
   describe 'without DUDE_NO_KEYCHAIN' do
     before do
       mock(token).fetch { '' }
