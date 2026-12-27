@@ -5,11 +5,12 @@ describe Dude::Dudes::Sleep::Scratch do
   include RR::DSL
 
   let(:home) { '/h' }
+  let(:base) { '/s' }
   let(:job) { '1a2b3c4d' }
   let(:next_job) { '5e6f7a8b' }
   let(:tmp) { '/h/.claude/jobs/1a2b3c4d/tmp' }
-  let(:parked) { '/h/.claude/dude/off/1a2b3c4d' }
-  let(:off) { '/h/.claude/dude/off' }
+  let(:parked) { '/s/1a2b3c4d' }
+  let(:old) { '/h/.claude/dude/off/1a2b3c4d' }
   let(:target) { '/h/.claude/jobs/5e6f7a8b/tmp' }
   let(:notes) { "#{parked}/notes.txt" }
   let(:notes_to) { "#{target}/notes.txt" }
@@ -23,11 +24,12 @@ describe Dude::Dudes::Sleep::Scratch do
   let(:dirs) { Object.new }
   let(:tools) { Object.new }
   let(:stat) { Object.new }
-  let(:sut) { described_class.new(job, home:, files:, dirs:, tools:) }
+  let(:sut) { described_class.new(job, home:, base:, files:, dirs:, tools:) }
 
   before do
     stub(files).join(home, '.claude', 'jobs', job, 'tmp') { tmp }
-    stub(files).join(home, '.claude', 'dude', 'off', job) { parked }
+    stub(files).join(base, job) { parked }
+    stub(files).join(home, '.claude', 'dude', 'off', job) { old }
     stub(files).join(home, '.claude', 'jobs', next_job, 'tmp') { target }
   end
 
@@ -51,12 +53,12 @@ describe Dude::Dudes::Sleep::Scratch do
       before do
         stub(files).directory?(tmp) { true }
         stub(dirs).empty?(tmp) { false }
-        stub(files).dirname(parked) { off }
-        mock(tools).mkdir_p(off)
-        mock(files).rename(tmp, parked) { :moved }
+        mock(tools).mkdir_p(base, mode: 0o700)
+        mock(tools).mv(tmp, parked) { :moved }
       end
 
-      it('renames the tmp folder') { expect(result).to be(:moved) }
+      it('moves the tmp folder to the base') { expect(result).to be(:moved) }
+      it('makes the base 0700') { expect(result).to be(:moved) }
     end
 
     context 'when the tmp folder is empty' do
@@ -64,7 +66,7 @@ describe Dude::Dudes::Sleep::Scratch do
         stub(files).directory?(tmp) { true }
         stub(dirs).empty?(tmp) { true }
         dont_allow(tools).mkdir_p
-        dont_allow(files).rename
+        dont_allow(tools).mv
       end
 
       it('moves nothing from an empty tmp') { expect(result).to be_nil }
@@ -75,7 +77,7 @@ describe Dude::Dudes::Sleep::Scratch do
         stub(files).directory?(tmp) { false }
         dont_allow(dirs).empty?
         dont_allow(tools).mkdir_p
-        dont_allow(files).rename
+        dont_allow(tools).mv
       end
 
       it('moves nothing with no tmp') { expect(result).to be_nil }
@@ -85,23 +87,36 @@ describe Dude::Dudes::Sleep::Scratch do
   describe '#restore' do
     let(:result) { sut.restore(next_job) }
 
-    context 'when the off folder is missing' do
+    context 'when neither the base nor the old place is there' do
       before do
         stub(files).directory?(parked) { false }
-        dont_allow(files).rename
+        stub(files).directory?(old) { false }
+        dont_allow(tools).mv
       end
 
-      it('does nothing') { expect(result).to be_nil }
+      it('does nothing with no folder') { expect(result).to be_nil }
     end
 
-    context 'when the new job has no tmp folder' do
+    context 'when only the old place is there' do
+      before do
+        stub(files).directory?(parked) { false }
+        stub(files).directory?(old) { true }
+        stub(files).directory?(target) { false }
+        mock(tools).mv(old, target) { :moved }
+      end
+
+      it('moves the old place to the job') { expect(result).to be(:moved) }
+    end
+
+    context 'when the base and the old place are both there' do
       before do
         stub(files).directory?(parked) { true }
         stub(files).directory?(target) { false }
-        mock(files).rename(parked, target) { :moved }
+        dont_allow(files).directory?(old)
+        mock(tools).mv(parked, target) { :moved }
       end
 
-      it('renames the off folder to the job') { expect(result).to be(:moved) }
+      it('moves the base folder first') { expect(result).to be(:moved) }
     end
 
     context 'when an entry clashes with the new job' do
@@ -114,8 +129,8 @@ describe Dude::Dudes::Sleep::Scratch do
         stub(files).exist?(draft_to) { true }
         stub(files).exist?(notes_to) { false }
         entry(notes)
-        mock(files).rename(notes, notes_to) { :moved }
-        dont_allow(files).rename(draft, draft_to)
+        mock(tools).mv(notes, notes_to) { :moved }
+        dont_allow(tools).mv(draft, draft_to)
         stub(dirs).empty?(parked) { false }
         dont_allow(dirs).rmdir
       end
@@ -131,7 +146,7 @@ describe Dude::Dudes::Sleep::Scratch do
         stub(files).join(parked, 'notes.txt') { notes }
         stub(files).exist?(notes_to) { false }
         entry(notes)
-        mock(files).rename(notes, notes_to) { :moved }
+        mock(tools).mv(notes, notes_to) { :moved }
         stub(dirs).empty?(parked) { true }
         mock(dirs).rmdir(parked) { :removed }
       end
@@ -151,7 +166,7 @@ describe Dude::Dudes::Sleep::Scratch do
         stub(files).stat(vault) { stat }
         stub(stat).mode { 0o40555 }
         mock(files).chmod(0o700, vault).ordered
-        mock(files).rename(vault, vault_to).ordered { raise Errno::EACCES }
+        mock(tools).mv(vault, vault_to).ordered { raise Errno::EACCES }
         mock(files).chmod(0o555, vault).ordered
         stub(dirs).empty?(parked) { false }
       end
@@ -171,7 +186,7 @@ describe Dude::Dudes::Sleep::Scratch do
         stub(files).stat(vault) { stat }
         stub(stat).mode { 0o40555 }
         mock(files).chmod(0o700, vault).ordered
-        mock(files).rename(vault, vault_to).ordered
+        mock(tools).mv(vault, vault_to).ordered
         mock(files).exist?(vault_to) { true }.ordered
         mock(files).chmod(0o555, vault_to).ordered
         stub(dirs).empty?(parked) { false }
@@ -190,7 +205,7 @@ describe Dude::Dudes::Sleep::Scratch do
         entry(vault, directory: true)
         stub(files).writable?(vault) { true }
         dont_allow(files).chmod
-        mock(files).rename(vault, vault_to) { :moved }
+        mock(tools).mv(vault, vault_to) { :moved }
         stub(dirs).empty?(parked) { false }
       end
 
@@ -205,7 +220,7 @@ describe Dude::Dudes::Sleep::Scratch do
         stub(files).join(target, 'latest') { link_to }
         stub(files).exist?(link_to) { false }
         entry(link)
-        mock(files).rename(link, link_to) { :moved }
+        mock(tools).mv(link, link_to) { :moved }
         stub(dirs).empty?(parked) { true }
         mock(dirs).rmdir(parked)
       end
@@ -217,7 +232,7 @@ describe Dude::Dudes::Sleep::Scratch do
       before do
         stub(files).directory?(parked) { true }
         stub(files).directory?(target) { false }
-        mock(files).rename(parked, target) { raise Errno::EACCES }
+        mock(tools).mv(parked, target) { raise Errno::EACCES }
       end
 
       it('gives nil when the move fails') { expect(result).to eq nil }
@@ -227,58 +242,76 @@ describe Dude::Dudes::Sleep::Scratch do
       before do
         both_exist
         stub(files).writable?(parked) { false }
-        dont_allow(files).rename
+        dont_allow(tools).mv
       end
 
       it('gives nil when the folder is read-only') { expect(result).to eq nil }
     end
   end
 
+  describe 'the base' do
+    let(:sut) { described_class.new(job, home:, files:, dirs:, tools:) }
+
+    before do
+      mock(ENV).fetch('DUDE_SCRATCH', '/tmp/dude/off') { '/tmp/dude/off' }
+      stub(files).directory?(tmp) { true }
+      stub(dirs).empty?(tmp) { false }
+      stub(files).join('/tmp/dude/off', job) { '/tmp/dude/off/1a2b3c4d' }
+      mock(tools).mkdir_p('/tmp/dude/off', mode: 0o700)
+      mock(tools).mv(tmp, '/tmp/dude/off/1a2b3c4d') { :moved }
+    end
+
+    it('parks in the DUDE_SCRATCH default') { expect(sut.park).to be(:moved) }
+  end
+
   describe 'the defaults' do
     context 'with the default home' do
-      let(:sut) { described_class.new(job, files:, dirs:, tools:) }
+      let(:sut) { described_class.new(job, base:, files:, dirs:, tools:) }
 
       before do
         mock(Dir).home { home }
         stub(files).directory?(parked) { false }
+        stub(files).directory?(old) { false }
       end
 
       it('reads the home folder') { expect(sut.restore(next_job)).to be_nil }
     end
 
     context 'with the default files' do
-      let(:sut) { described_class.new(job, home:, dirs:, tools:) }
+      let(:sut) { described_class.new(job, home:, base:, dirs:, tools:) }
 
-      before { mock(File).directory?(parked) { false } }
+      before do
+        stub(File).directory?(parked) { false }
+        stub(File).directory?(old) { false }
+      end
 
-      it('checks the off folder') { expect(sut.restore(next_job)).to be_nil }
+      it('checks both folders') { expect(sut.restore(next_job)).to be_nil }
     end
 
     context 'with the default dirs' do
-      let(:sut) { described_class.new(job, home:, files:, tools:) }
+      let(:sut) { described_class.new(job, home:, base:, files:, tools:) }
 
       before do
         stub(files).directory?(tmp) { true }
         mock(Dir).empty?(tmp) { true }
         dont_allow(tools).mkdir_p
-        dont_allow(files).rename
+        dont_allow(tools).mv
       end
 
       it('asks the tmp folder if it is empty') { expect(sut.park).to be_nil }
     end
 
     context 'with the default tools' do
-      let(:sut) { described_class.new(job, home:, files:, dirs:) }
+      let(:sut) { described_class.new(job, home:, base:, files:, dirs:) }
 
       before do
         stub(files).directory?(tmp) { true }
         stub(dirs).empty?(tmp) { false }
-        stub(files).dirname(parked) { off }
-        mock(FileUtils).mkdir_p(off)
-        mock(files).rename(tmp, parked) { :moved }
+        mock(FileUtils).mkdir_p(base, mode: 0o700)
+        mock(FileUtils).mv(tmp, parked) { :moved }
       end
 
-      it('makes the off folder') { expect(sut.park).to be(:moved) }
+      it('moves with the file tools') { expect(sut.park).to be(:moved) }
     end
   end
 
@@ -291,18 +324,17 @@ describe Dude::Dudes::Sleep::Scratch do
       it('reads the whole tmp path') { expect(sut.park).to be_nil }
     end
 
-    context 'with the off path' do
-      let(:sut) { described_class.new(job, home:, dirs:, tools:) }
+    context 'with the scratch path' do
+      let(:sut) { described_class.new(job, home:, base:, dirs:, tools:) }
 
       before do
         stub(dirs).empty?(tmp) { false }
         mock(File).directory?(tmp) { true }
-        mock(File).dirname(parked) { off }
-        mock(tools).mkdir_p(off)
-        mock(File).rename(tmp, parked) { :moved }
+        mock(tools).mkdir_p(base, mode: 0o700)
+        mock(tools).mv(tmp, parked) { :moved }
       end
 
-      it('moves to the whole off path') { expect(sut.park).to be(:moved) }
+      it('moves to the whole scratch path') { expect(sut.park).to be(:moved) }
     end
   end
 end

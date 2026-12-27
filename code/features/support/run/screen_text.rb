@@ -34,6 +34,7 @@ module ScreenText
       'HOME' => home,
       'CLAUDE_CODE_SESSION_ID' => @session_id,
       'GEM_PATH' => ScreenText.gem_path,
+      'DUDE_SCRATCH' => File.join(home, 'scratch'),
       'skip_global_compinit' => '1'
     }
     unbundled.merge(vars).merge(pomo)

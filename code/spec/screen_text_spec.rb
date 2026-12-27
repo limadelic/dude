@@ -51,14 +51,20 @@ RSpec.describe ScreenText do
     before { mock(GemSandbox).answers({}) { [['GEM_PATH', '/g']] } }
 
     it 'passes the GEM_PATH found' do
-      expect(sut.command_env(pomo:)['GEM_PATH']).to eq('/g')
+      expect(sut.command_env(home: '/h', pomo:)['GEM_PATH']).to eq('/g')
+    end
+
+    context 'with a home' do
+      let(:env) { sut.command_env(home: '/h', pomo:) }
+
+      it('sets the scratch') { expect(env['DUDE_SCRATCH']).to eq('/h/scratch') }
     end
 
     context 'with a pomo env' do
       let(:pomo) { { 'POMO' => '1' } }
 
       it 'passes the pomo env' do
-        expect(sut.command_env(pomo:)['POMO']).to eq('1')
+        expect(sut.command_env(home: '/h', pomo:)['POMO']).to eq('1')
       end
     end
   end
