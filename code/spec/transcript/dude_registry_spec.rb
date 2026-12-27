@@ -190,6 +190,22 @@ describe Dude::Transcript::DudeRegistry do
       it('keeps the fork in rows') { expect(reg.known).to eq(pair) }
     end
 
+    context 'when a live fork has a removed parent' do
+      let(:data) do
+        {
+          'silos' => {
+            'otter' => { 'id' => 'uuid-o', 'dom' => 'plum', 'removed' => true },
+            'otter ⑂ kit' => { 'parent' => 'otter', 'fork' => 'kit' }
+          },
+          'doms' => { 'plum' => { 'label' => 'P' } }
+        }
+      end
+
+      let(:dom) { reg.parentage.dom('otter ⑂ kit') }
+
+      it('takes the parent dom') { expect(dom).to eq('plum') }
+    end
+
     context 'when a fork has no dom of its own' do
       let(:data) do
         {
