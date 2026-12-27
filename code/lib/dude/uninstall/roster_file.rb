@@ -1,5 +1,3 @@
-require 'fileutils'
-require 'json'
 require_relative '../settings/settings_file'
 require_relative 'git_check'
 require_relative 'mover'
