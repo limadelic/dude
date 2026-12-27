@@ -98,6 +98,19 @@ describe Dude::Uninstall::DomLinks do
     it('keeps the link') { expect(plan.notes).to eq [] }
   end
 
+  context 'with a second dom after a note' do
+    let(:doms) { made.merge('bob' => { 'path' => '/b' }) }
+
+    before do
+      folder_has('ann', 'ann  🐶', 'bob')
+      entry('ann', '/elsewhere')
+      entry('ann  🐶', 'ann')
+      absent('bob')
+    end
+
+    it('leaves the second dom') { expect(sut(doms).plan.leaving).to eq ['bob'] }
+  end
+
   context 'when both links are missing' do
     before do
       folder_has
@@ -163,6 +176,18 @@ describe Dude::Uninstall::DomLinks do
     it('keeps dom and names links') { expect(plan).to eq([[], [], notes]) }
   end
 
+  context 'when the dom stays and its links are gone' do
+    let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' }) }
+
+    before do
+      folder_has
+      absent('ann')
+      absent('ann  🐶')
+    end
+
+    it('keeps the row') { expect(sut(made, rows, []).plan.leaving).to eq [] }
+  end
+
   context 'with other links in the folder' do
     let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' }) }
 
@@ -218,6 +243,20 @@ describe Dude::Uninstall::DomLinks do
     let(:notes) { ["#{at('ann')} (not made by dude)"] }
 
     it('names the folder') { expect(sut.plan.notes).to eq notes }
+  end
+
+  context 'when a link is dangling' do
+    let(:moves) { [['ann', 'ann']] }
+
+    before do
+      folder_has('ann')
+      stub(disk).exist?(at('ann')) { false }
+      stub(disk).link?(at('ann')) { true }
+      stub(disk).readlink(at('ann')) { '/code' }
+      absent('ann  🐶')
+    end
+
+    it('moves the dangling link') { expect(sut.plan.moves).to eq moves }
   end
 
   context 'when no link can move' do
@@ -309,6 +348,18 @@ describe Dude::Uninstall::DomLinks do
 
     it('names the parent link as gone') { expect(plan.notes).to eq notes }
     it('leaves a fork with no parent row') { expect(plan.leaving).to eq [fork] }
+  end
+
+  context 'with a dom link to a gone home' do
+    let(:notes) { ["#{at('ann')} (not made by dude)"] }
+
+    before do
+      folder_has('ann', 'ann  🐶')
+      entry('ann', '/h/ann')
+      entry('ann  🐶', 'ann')
+    end
+
+    it('names the link once') { expect(sut.plan.notes).to eq notes }
   end
 
   context 'with a link to a dude home' do
@@ -464,8 +515,8 @@ describe Dude::Uninstall::DomLinks do
   context 'with no disk given' do
     let(:bare) { described_class.new(dom, folder, {}, {}, []) }
 
-    before { stub.instance_of(Dude::Uninstall::DomDisk).dir?(dom) { false } }
+    before { mock(Dude::Uninstall::DomDisk).new { disk } }
 
-    it('reads the dom folder from DomDisk') { expect(bare.plan.notes).to eq [] }
+    it('builds the disk from DomDisk') { bare }
   end
 end
