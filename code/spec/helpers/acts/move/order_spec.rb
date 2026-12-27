@@ -40,7 +40,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       mock(crew).move(dudes, dom).ordered
     end
 
-    it('moves the dude') { expect { sut.call }.not_to raise_error }
+    it('moves the dude') { sut.call }
   end
 
   shared_examples 'a move with a fork that is off' do |dom|
@@ -207,7 +207,7 @@ describe Dude::Helpers::Acts::MoveCommand do
         mock(crew).move([renamed], 'plum').ordered
       end
 
-      it('moves the new name') { expect { sut.call }.not_to raise_error }
+      it('moves the new name') { sut.call }
     end
   end
 
@@ -265,7 +265,7 @@ describe Dude::Helpers::Acts::MoveCommand do
         mock(crew).rename(dudes, 'pine').ordered
       end
 
-      it('renames without a move') { expect { sut.call }.not_to raise_error }
+      it('renames without a move') { sut.call }
     end
   end
 end
