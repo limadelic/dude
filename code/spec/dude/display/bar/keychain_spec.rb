@@ -19,17 +19,17 @@ describe Dude::StatusLine::SectionBuilder do
 
   describe 'with an enterprise account' do
     before do
-      stub(account).subscription? { false }
-      stub(spend_class).new { provider }
+      stub(account).subscription?.with_no_args { false }
+      stub(spend_class).new.with_no_args { provider }
     end
 
     context 'with a spend' do
       let(:bars) { ['🌞 $0.00', '🌛 $12.50'] }
 
       before do
-        stub(provider).get { spend }
-        stub(spend).daily_bar { '🌞 $0.00' }
-        stub(spend).monthly_bar { '🌛 $12.50' }
+        stub(provider).get.with_no_args { spend }
+        stub(spend).daily_bar.with_no_args { '🌞 $0.00' }
+        stub(spend).monthly_bar.with_no_args { '🌛 $12.50' }
       end
 
       it('shows the day and the month') { expect(usage).to eq bars }
@@ -41,7 +41,7 @@ describe Dude::StatusLine::SectionBuilder do
       let(:brain) { "#{colors[:green]}🧠 ░░░░░░░░░#{colors[:reset]}" }
 
       before do
-        stub(provider).get { nil }
+        stub(provider).get.with_no_args { nil }
         stub(ENV).[]('TERMINAL_EMULATOR') { nil }
       end
 
@@ -53,8 +53,8 @@ describe Dude::StatusLine::SectionBuilder do
 
   describe 'with a subscription' do
     before do
-      stub(account).subscription? { true }
-      dont_allow(spend_class).new
+      stub(account).subscription?.with_no_args { true }
+      dont_allow(spend_class).new.with_no_args
     end
 
     it('never asks for the spend') { usage }
@@ -64,13 +64,22 @@ end
 describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   include RR::DSL
 
-  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+  before do
+    stub(ENV).[]('TERMINAL_EMULATOR') { nil }
+    stub(Date).today.with_no_args { Date.new(2026, 6, 15) }
+  end
 
   let(:env) { {} }
   let(:cache) { Object.new }
   let(:checkpoint) { Object.new }
   let(:day) { {} }
   let(:saved) { { spend: 12.5, limit: nil } }
+  let(:saved_day) do
+    {
+      spent: 12.5, date: '2026-06-15', month_spend_at_day_start: 12.5,
+      days_left: 16
+    }
+  end
   let(:sut) { described_class.new(env:, cache:, checkpoint:) }
   let(:token) { Dude::StatusLine::Spend::AnthropicToken }
   let(:client) { Dude::StatusLine::Spend::AnthropicSpendClient }
@@ -86,9 +95,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
     before do
       stub(ENV).key?('DUDE_NO_KEYCHAIN') { true }
-      stub(cache).saved { saved }
-      stub(checkpoint).read { day }
-      dont_allow(token).fetch
+      stub(cache).saved.with_no_args { saved }
+      stub(checkpoint).read.with_no_args { day }
+      dont_allow(token).fetch.with_no_args
     end
 
     it('shows the saved spend') { expect(bars.last).to eq '🌛 $12.50' }
@@ -99,11 +108,11 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     let(:expected) { ['🌞 $0.00', '🌛 $12.50'] }
 
     before do
-      stub(cache).saved { saved }
-      stub(checkpoint).read { day }
-      dont_allow(checkpoint).write
-      dont_allow(token).fetch
-      dont_allow(client).new
+      stub(cache).saved.with_no_args { saved }
+      stub(checkpoint).read.with_no_args { day }
+      dont_allow(checkpoint).write(**saved_day)
+      dont_allow(token).fetch.with_no_args
+      dont_allow(client).new('abc')
     end
 
     it('shows the saved day and month') { expect(bars).to eq expected }
@@ -128,7 +137,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     end
 
     context 'with a checkpoint that raises' do
-      let(:day) { raise NoMethodError }
+      let(:day) { raise JSON::ParserError }
 
       it('has no spend') { expect(sut.get).to be_nil }
     end
@@ -154,18 +163,10 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   end
 
   describe 'on a new day' do
-    let(:saved_day) do
-      {
-        spent: 12.5, date: '2026-06-15', month_spend_at_day_start: 12.5,
-        days_left: 16
-      }
-    end
-
     before do
-      stub(Date).today { Date.new(2026, 6, 15) }
-      mock(token).fetch { 'abc' }
-      stub(cache).fetch { { spend: 12.5, limit: nil } }
-      stub(checkpoint).read { day }
+      mock(token).fetch.with_no_args { 'abc' }
+      stub(cache).fetch.with_no_args { { spend: 12.5, limit: nil } }
+      stub(checkpoint).read.with_no_args { day }
       mock(checkpoint).write(**saved_day)
     end
 
@@ -173,21 +174,22 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   end
 
   describe 'with a fetch that has no spend' do
+    let(:nil_day) do
+      {
+        spent: nil, date: '2026-06-15',
+        month_spend_at_day_start: nil, days_left: 16
+      }
+    end
+
     before do
-      stub(Date).today { Date.new(2026, 6, 15) }
-      mock(token).fetch { 'abc' }
-      stub(cache).fetch { { spend: nil, limit: nil } }
-      stub(checkpoint).read { day }
-      stub(checkpoint).write
+      mock(token).fetch.with_no_args { 'abc' }
+      stub(cache).fetch.with_no_args { { spend: nil, limit: nil } }
+      stub(checkpoint).read.with_no_args { day }
+      stub(checkpoint).write(**nil_day)
       sut.get
     end
 
-    let(:write) do
-      received(checkpoint).write(
-        spent: nil, date: '2026-06-15',
-        month_spend_at_day_start: nil, days_left: 16
-      ).times(0)
-    end
+    let(:write) { received(checkpoint).write(**nil_day).times(0) }
 
     it('has no spend') { expect(sut.get).to be_nil }
 
@@ -196,10 +198,10 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
 
   describe 'with a checkpoint that cannot write' do
     before do
-      mock(token).fetch { 'abc' }
-      stub(cache).fetch { { spend: 12.5, limit: nil } }
-      stub(checkpoint).read { day }
-      stub(checkpoint).write { raise Errno::ENOSPC }
+      mock(token).fetch.with_no_args { 'abc' }
+      stub(cache).fetch.with_no_args { { spend: 12.5, limit: nil } }
+      stub(checkpoint).read.with_no_args { day }
+      stub(checkpoint).write(**saved_day) { raise Errno::ENOSPC }
     end
 
     it('still shows the month spend') { expect(bars.last).to eq '🌛 $12.50' }
@@ -210,9 +212,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     let(:sut) { described_class.new(env:, checkpoint:) }
 
     before do
-      mock(Dude::StatusLine::Spend::SpendCache).new { cache }
-      stub(cache).saved { saved }
-      stub(checkpoint).read { day }
+      mock(Dude::StatusLine::Spend::SpendCache).new.with_no_args { cache }
+      stub(cache).saved.with_no_args { saved }
+      stub(checkpoint).read.with_no_args { day }
     end
 
     it('reads the cached spend') { expect(bars.last).to eq '🌛 $12.50' }
@@ -223,34 +225,36 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
     let(:sut) { described_class.new(env:, cache:) }
 
     before do
-      mock(Dude::StatusLine::Spend::DailyCheckpoint).new { checkpoint }
-      stub(cache).saved { saved }
-      stub(checkpoint).read { day }
+      mock(Dude::StatusLine::Spend::DailyCheckpoint).new.with_no_args do
+        checkpoint
+      end
+      stub(cache).saved.with_no_args { saved }
+      stub(checkpoint).read.with_no_args { day }
     end
 
     it('reads the checkpoint day') { expect(bars.last).to eq '🌛 $12.50' }
   end
 
-  describe 'with a token and no activity url' do
+  describe 'with a token and a client with no spend' do
     let(:usage_client) { Object.new }
 
     before do
-      mock(token).fetch { 'abc' }
-      stub(cache).fetch { |&block| block.call }
-      stub(checkpoint).read { day }
+      mock(token).fetch.with_no_args { 'abc' }
+      stub(cache).fetch.with_no_args { |&block| block.call }
+      stub(checkpoint).read.with_no_args { day }
       mock(client).new('abc') { usage_client }
-      stub(usage_client).fetch { { spend: nil, limit: nil } }
+      stub(usage_client).fetch.with_no_args { nil }
     end
 
-    it('asks the client with the token') { sut.get }
+    it('answers no spend from the client') { expect(sut.get).to be_nil }
   end
 
   describe 'without DUDE_NO_KEYCHAIN' do
     before do
-      mock(token).fetch { '' }
-      stub(cache).fetch { { spend: 12.5, limit: nil } }
-      stub(checkpoint).read { day }
-      dont_allow(client).new
+      mock(token).fetch.with_no_args { '' }
+      stub(cache).fetch.with_no_args { { spend: 12.5, limit: nil } }
+      stub(checkpoint).read.with_no_args { day }
+      dont_allow(client).new('')
     end
 
     it('stops at an empty token') { expect(sut.get).to be_nil }
