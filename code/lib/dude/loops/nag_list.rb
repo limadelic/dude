@@ -112,8 +112,8 @@ module Dude
       def widths(rows)
         [
           rows.size.to_s.size,
-          rows.map { |row| row[0].to_s.size }.max.to_i,
-          rows.map { |row| row[1].size }.max.to_i
+          rows.map { |row| row[0].to_s.size }.max,
+          rows.map { |row| row[1].size }.max
         ]
       end
 
