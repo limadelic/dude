@@ -1,11 +1,24 @@
 shared_examples 'the usage' do
-  it 'prints the usage to stderr and exits 1' do
-    expect do
-      expect { sut.call }.to raise_error(SystemExit) do |error|
-        expect(error.status).to eq(1)
-      end
-    end.to output("Usage: dude FILTERS [COMMAND]\n").to_stderr
+  let(:text) { "Usage: dude FILTERS [COMMAND]\n" }
+
+  def exit_status
+    sut.call
+    nil
+  rescue SystemExit => error
+    error.status
   end
+
+  def quiet
+    stderr = $stderr
+    $stderr = StringIO.new
+    yield
+  ensure
+    $stderr = stderr
+  end
+
+  it('prints the usage') { expect { exit_status }.to output(text).to_stderr }
+
+  it('exits 1') { expect(quiet { exit_status }).to eq(1) }
 end
 
 shared_examples 'the name needed' do |verb|
