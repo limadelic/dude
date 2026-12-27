@@ -31,7 +31,7 @@ module Dude
 
           def row = @registry.roster[@name]
 
-          def old = row['home']
+          def old = row&.dig('home')
 
           def new = Homes.make(@dom_path, @name)
 
@@ -47,7 +47,7 @@ module Dude
           def id_of(name) = @registry.roster[name]['id']
 
           def moves?
-            !row.key?('fork') && !in_dom? && own?
+            old && !row.key?('fork') && !in_dom? && own?
           end
 
           def in_dom? = old.start_with?("#{@dom_path}/")
