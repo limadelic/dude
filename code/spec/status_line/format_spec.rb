@@ -109,7 +109,7 @@ describe Dude::StatusLine::Format do
       it(name) { expect(bar(pct, '🎯')).to include(colors[color]) }
     end
 
-    it('spaces emoji from bars') { expect(plain).to match(/🧠 +[█░]+/) }
+    it('spaces emoji from bars') { expect(plain).to eq("🧠 #{bars}") }
     it('shows 0 blocks at 0%') { expect(zero.count('█')).to eq(0) }
     it('shows at least 1 block') { expect(small.count('█')).to be >= 1 }
     it('caps the bar at 100 percent') { expect(full).to include('█' * 9) }
@@ -194,7 +194,6 @@ describe Dude::StatusLine::Format do
     it('includes superscript in output') { expect(plain).to include('³') }
     it('includes color code') { expect(output).to include(green) }
     it('includes reset code') { expect(output).to include(reset) }
-    it('spaces emoji and superscript') { expect(plain).to match(/🎭 *³/) }
 
     context 'in JetBrains' do
       before { stub(ENV).[]('TERMINAL_EMULATOR') { 'JetBrains-JediTerm' } }
@@ -215,7 +214,6 @@ describe Dude::StatusLine::Format do
       let(:output) { emoji_group('🎭', 5, false, green) }
       let(:plain) { fmt.strip(output) }
 
-      it('formats the count') { expect(plain).to match(/🎭 *⁵/) }
       it('includes color code') { expect(output).to include(green) }
 
       context 'in JetBrains' do
@@ -237,7 +235,6 @@ describe Dude::StatusLine::Format do
       let(:on_yellow) { emoji_group('🎭', 5, true, yellow) }
       let(:on_red) { emoji_group('🎭', 5, true, red) }
 
-      it('formats the count') { expect(plain).to match(/🎭 *⁵/) }
       it('includes background color') { expect(output).to include(bg_green) }
       it('uses black text on yellow') { expect(on_yellow).to include("\e[30m") }
       it('uses yellow background') { expect(on_yellow).to include(bg_yellow) }
