@@ -67,6 +67,15 @@ describe Dude::StatusLine::Brain::Context do
         described_class.new(pct).to_s
       end
 
+      let(:yellow) { Dude::StatusLine::Format::COLORS[:yellow] }
+
+      {
+        'is yellow at the lower bound' => 33,
+        'is yellow at the upper bound' => 66
+      }.each do |name, pct|
+        it(name) { expect(output_at_percentage(pct)).to start_with(yellow) }
+      end
+
       include_examples 'color threshold', 25, 50, 80
     end
   end
