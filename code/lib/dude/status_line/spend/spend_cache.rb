@@ -31,8 +31,6 @@ module Dude
         end
 
         def cache_fresh?
-          return false unless @files.exist?(@cache_path)
-
           cache_age < TTL_SECONDS
         rescue StandardError
           false

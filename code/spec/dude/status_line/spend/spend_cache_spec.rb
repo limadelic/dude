@@ -9,7 +9,6 @@ describe Dude::StatusLine::Spend::SpendCache do
   let(:clock) { Object.new }
   let(:now) { Time.parse('2026-12-26T10:00:00Z') }
   let(:sut) { described_class.new(path, files:, clock:) }
-  let(:exists) { true }
   let(:age) { 60 }
   let(:cached) do
     { 'updated_at' => (now - age).iso8601, 'spend' => 25.5, 'limit' => 250.0 }
@@ -27,7 +26,6 @@ describe Dude::StatusLine::Spend::SpendCache do
 
   before do
     stub(clock).now { now }
-    stub(files).exist?(path) { exists }
     stub(files).read(path) { text }
     stub(files).write(path, anything) do |_, data|
       saved << JSON.parse(data)
@@ -81,7 +79,6 @@ describe Dude::StatusLine::Spend::SpendCache do
     end
 
     context 'with no cache file' do
-      let(:exists) { false }
       let(:text) { raise Errno::ENOENT }
 
       before { usage }
@@ -90,14 +87,7 @@ describe Dude::StatusLine::Spend::SpendCache do
       it('saves the live spend') { expect(wrote).to include('spend' => 35.75) }
     end
 
-    context 'with no cache file, even when the read gives a fresh one' do
-      let(:exists) { false }
-
-      it('asks for a new value') { expect(usage).to eq live }
-    end
-
     context 'with no cache and a failed call' do
-      let(:exists) { false }
       let(:text) { raise Errno::ENOENT }
       let(:usage) { sut.fetch { nil } }
 
@@ -144,7 +134,7 @@ describe Dude::StatusLine::Spend::SpendCache do
       let(:sut) { described_class.new(path, clock:) }
 
       before do
-        mock(File).exist?(path) { false }
+        mock(File).read(path) { raise Errno::ENOENT }
         mock(File).write(path, anything)
       end
 
@@ -155,8 +145,13 @@ describe Dude::StatusLine::Spend::SpendCache do
   describe '#saved' do
     it('returns the cache') { expect(sut.saved).to eq cache_value }
 
+    context 'with a cache 3 days old' do
+      let(:age) { 3 * 24 * 3600 }
+
+      it('returns a 3 day cache') { expect(sut.saved).to eq cache_value }
+    end
+
     context 'with no cache file' do
-      let(:exists) { false }
       let(:text) { raise Errno::ENOENT }
 
       it('has nothing') { expect(sut.saved).to be_nil }
