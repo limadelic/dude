@@ -16,7 +16,7 @@ describe Dude::Launch::Yolo, 'the private folder' do
   let(:folder) { {} }
 
   before do
-    mock(dirs).mktmpdir('dude') { |&block| in_folder { block.call('/t') } }
+    mock(dirs).mktmpdir('dude') { |&block| make_folder(&block) }
     mock(files).join('/t', 'restart') { '/t/restart' }
     stub(files).file?('/t/restart') { flags.shift }
   end
@@ -28,11 +28,11 @@ describe Dude::Launch::Yolo, 'the private folder' do
     e.status
   end
 
-  def in_folder
+  def make_folder(&block)
     folder[:open] = true
-    yield
-  ensure
-    folder[:open] = false
+    return '/t' unless block
+
+    block.call('/t').tap { folder[:open] = false }
   end
 
   def outcome
