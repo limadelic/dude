@@ -5,6 +5,8 @@ require_relative '../../lib/dude/status_line/spend/anthropic_token'
 describe Dude::StatusLine::SectionBuilder do
   include RR::DSL
 
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
   let(:colors) { Dude::StatusLine::Format::COLORS }
   let(:model) { { 'id' => 'claude-opus-4-8' } }
   let(:reset_hour) { Time.now.to_i + 3600 }

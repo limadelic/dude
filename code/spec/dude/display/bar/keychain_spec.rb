@@ -6,6 +6,8 @@ describe Dude::StatusLine::SectionBuilder do
   include RR::DSL
   include_context 'made-up home'
 
+  before { stub(ENV).[]('TERMINAL_EMULATOR') { nil } }
+
   let(:builder) { described_class.new({}, nil, 0, 0, {}) }
   let(:subscription) do
     described_class.new({ 'rate_limits' => {} }, nil, 0, 0, {})
