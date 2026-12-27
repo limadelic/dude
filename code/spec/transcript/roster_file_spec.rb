@@ -11,47 +11,32 @@ describe Dude::Transcript::RosterFile do
 
   describe '#read' do
     context 'when the file is missing' do
-      before do
-        stub(File).exist?(path) { false }
-        dont_allow(File).read(path)
-      end
+      before { stub(File).read(path) { raise Errno::ENOENT, path } }
 
       it('gives an empty roster') { expect(sut.read).to eq({}) }
     end
 
     context 'when the file is there' do
-      before do
-        stub(File).exist?(path) { true }
-        stub(File).read(path) { text }
-      end
+      before { stub(File).read(path) { text } }
 
       it('gives the data of the file') { expect(sut.read).to eq(data) }
     end
 
     context 'when the JSON is bad' do
-      before do
-        stub(File).exist?(path) { true }
-        stub(File).read(path) { '{' }
-      end
+      before { stub(File).read(path) { '{' } }
 
       it('gives an empty roster') { expect(sut.read).to eq({}) }
     end
 
     context 'when the read fails' do
-      before do
-        stub(File).exist?(path) { true }
-        stub(File).read(path) { raise Errno::EACCES, path }
-      end
+      before { stub(File).read(path) { raise Errno::EACCES, path } }
 
       it('gives an empty roster') { expect(sut.read).to eq({}) }
     end
 
     { 'an array' => '[]', 'null' => 'null' }.each do |kind, json|
       context "when the JSON is #{kind}" do
-        before do
-          stub(File).exist?(path) { true }
-          stub(File).read(path) { json }
-        end
+        before { stub(File).read(path) { json } }
 
         it('gives an empty roster') { expect(sut.read).to eq({}) }
       end
