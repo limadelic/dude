@@ -36,7 +36,9 @@ describe Dude::Dudes::Sleep::Run::Keep do
     context 'when the order ends in a newline' do
       let(:order) { "6\n" }
 
-      it('keeps it') { expect(sut.snapshot({})).to eq('order' => "6\n") }
+      it 'keeps the newline of the order' do
+        expect(sut.snapshot({})).to eq('order' => "6\n")
+      end
     end
 
     context 'when the job has only a cwd and no order' do
@@ -50,30 +52,29 @@ describe Dude::Dudes::Sleep::Run::Keep do
   end
 
   describe '#restore' do
-    let(:saved) { [] }
+    context 'with all it kept' do
+      before do
+        mock(state).merge(job).ordered
+        mock(files).write("#{dir}/order", '6').ordered
+      end
 
-    before do
-      stub(state).merge { |changes| saved << changes }
-      stub(files).write { |path, order| saved << [path, order] }
-      sut.restore(row)
-    end
-
-    it 'merges the color, label and origin, then writes the order' do
-      expect(saved).to eq([job, ["#{dir}/order", '6']])
+      it('merges the job, then writes the order') { sut.restore(row) }
     end
 
     context 'with an old row' do
       let(:row) { { 'id' => '1a2b3c4d', 'cwd' => '/fixture' } }
 
-      it('merges nothing and writes no order') { expect(saved).to eq([{}]) }
+      before { mock(state).merge({}) }
+
+      it('merges nothing and writes no order') { sut.restore(row) }
     end
 
     context 'with only a label' do
       let(:row) { { 'label' => '/made/label' } }
 
-      it 'merges only the label and writes no order' do
-        expect(saved).to eq([{ 'cwd' => '/made/label' }])
-      end
+      before { mock(state).merge({ 'cwd' => '/made/label' }) }
+
+      it('merges only the label and writes no order') { sut.restore(row) }
     end
   end
 end
