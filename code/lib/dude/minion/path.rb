@@ -4,7 +4,7 @@ module Dude
       PICTURES = %w[.png .jpg .jpeg .gif .webp].freeze
       FOLDERS = %w[plans skills commands].freeze
 
-      def initialize(path, cwd = nil, disk = File)
+      def initialize(path, cwd, disk = File)
         @path = path
         @cwd = cwd
         @disk = disk

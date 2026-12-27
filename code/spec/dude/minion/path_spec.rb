@@ -6,7 +6,7 @@ describe Dude::Minion::Path do
 
   let(:disk) { Object.new }
 
-  def free?(path, cwd = nil) = described_class.new(path, cwd, disk).free?
+  def free?(path, cwd) = described_class.new(path, cwd, disk).free?
 
   context 'when the disk gives each path as it is' do
     before { stub(disk).realdirpath(anything) { |path| path } }
@@ -27,6 +27,7 @@ describe Dude::Minion::Path do
       'allows a local' => ['/x/CLAUDE.local.md', true],
       'refuses MYCLAUDE.md' => ['/x/MYCLAUDE.md', false],
       'allows the local of a dude' => ['/x/CLAUDE.local.reed.md', true],
+      'allows the local of dude.kent' => ['/x/CLAUDE.local.dude.kent.md', true],
       'refuses CLAUDE.notes' => ['/x/CLAUDE.notes.md', false],
       'refuses CLAUDE.md.md' => ['/x/CLAUDE.md.md', false],
       'allows a plan' => ['/x/.claude/plans/a.md', true],
@@ -34,42 +35,53 @@ describe Dude::Minion::Path do
       'allows a command' => ['/x/.claude/commands/c.md', true],
       'allows a dude skill' => ['/w/silos/d/.claude/skills/s/SKILL.md', true],
       'refuses skills above .claude' => ['/w/skills/.claude/p.md', false],
-      'refuses dots out of plans' => ['/x/.claude/plans/../../s.txt', false],
+      'refuses dots out of plans' => ['/x/.claude/plans/../../s.txt', false]
+    }.each do |name, (path, wanted)|
+      it(name) { expect(free?(path, '/')).to be wanted }
+    end
+
+    {
       'refuses dots from cwd' => ['../../s.txt', '/x/.claude/plans', false],
       'allows a skill from .claude' => ['skills/SKILL.md', '/x/.claude', true],
       'refuses a skill from work' => ['skills/s/SKILL.md', '/x/work', false]
-    }.each do |name, (path, *cwd, wanted)|
-      it(name) { expect(free?(path, *cwd)).to be wanted }
+    }.each do |name, (path, cwd, wanted)|
+      it(name) { expect(free?(path, cwd)).to be wanted }
     end
   end
 
   context 'when it is a link to a skill' do
     before { stub(disk).realdirpath('/x/s') { '/x/.claude/skills/s' } }
 
-    it('is allowed') { expect(free?('/x/s')).to be true }
+    it('is allowed') { expect(free?('/x/s', '/')).to be true }
   end
 
   context 'when it is a CLAUDE.md that links to notes' do
     before { stub(disk).realdirpath('/x/CLAUDE.md') { '/x/notes.txt' } }
 
-    it('is allowed') { expect(free?('/x/CLAUDE.md')).to be true }
+    it('is allowed') { expect(free?('/x/CLAUDE.md', '/')).to be true }
   end
 
   context 'when its folder is missing' do
+    let(:claude) { '/x/CLAUDE.md' }
+    let(:notes) { '/x/notes.txt' }
+    let(:dots) { '/x/.claude/plans/../../s.txt' }
+
     before do
       stub(disk).realdirpath('/x/CLAUDE.md') { raise Errno::ENOENT }
       stub(disk).realdirpath('/x/notes.txt') { raise Errno::ENOENT }
+      stub(disk).realdirpath('/x/s.txt') { raise Errno::ENOENT }
     end
 
-    it('allows CLAUDE.md') { expect(free?('/x/CLAUDE.md')).to be true }
-    it('refuses notes') { expect(free?('/x/notes.txt')).to be false }
+    it('allows CLAUDE.md, no folder') { expect(free?(claude, '/')).to be true }
+    it('refuses notes, no folder') { expect(free?(notes, '/')).to be false }
+    it('refuses dots, no folder') { expect(free?(dots, '/')).to be false }
   end
 end
 
 describe Dude::Minion::Path, 'with the default disk' do
   include RR::DSL
 
-  let(:sut) { described_class.new('/x/link') }
+  let(:sut) { described_class.new('/x/link', '/') }
 
   before { mock(File).realdirpath('/x/link') { '/x/.claude/plans/a.md' } }
 
