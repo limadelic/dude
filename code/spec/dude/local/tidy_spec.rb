@@ -48,6 +48,12 @@ describe Dude::Local::Tidy do
     let(:body) { "- a\n## New\n\n- b\n" }
 
     it('says nothing') { expect(line).to be_nil }
+
+    context 'with a blank New section' do
+      let(:body) { "- a\n## New\n\n" }
+
+      it('says nothing') { expect(line).to be_nil }
+    end
   end
 
   context 'on a prompt exactly at the cap' do
