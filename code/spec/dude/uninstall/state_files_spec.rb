@@ -91,6 +91,17 @@ describe Dude::Uninstall::StateFiles do
     end
   end
 
+  context 'with two state files dude did not write' do
+    let(:there) { ['/h/status.json', '/h/.spend-cache.json'] }
+    let(:texts) { %w[/h/status.json /h/.spend-cache.json].to_h { [_1, '[1]'] } }
+    let(:why) { 'not written by dude' }
+    let(:both) { [".spend-cache.json (#{why})", "status.json (#{why})"] }
+
+    before { dont_allow(mover).move }
+
+    it('names them in the order of PATHS') { expect(result).to eq both }
+  end
+
   context 'with a cache file that has a key dude does not write' do
     let(:there) { ['/h/.spend-cache.json'] }
     let(:texts) { { '/h/.spend-cache.json' => '{"updated_at":"x","mine":1}' } }

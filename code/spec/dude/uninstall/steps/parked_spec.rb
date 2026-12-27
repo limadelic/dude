@@ -52,6 +52,34 @@ describe Dude::Uninstall::Steps::Parked do
     it('names the job folder and keeps it') { expect(result).to eq note }
   end
 
+  context 'when off.json cannot move and a job folder stays' do
+    let(:kids) { ['j9'] }
+    let(:folders) { [off, '/h/dude/off/j9'] }
+    let(:job9) { 'dude/off/j9 (session files)' }
+    let(:both) { ['dude/off.json (cannot move)', job9] }
+
+    before do
+      moved(false)
+      dont_allow(dirs).rmdir
+    end
+
+    it('names off.json before the job folder') { expect(result).to eq both }
+  end
+
+  context 'with job folders that stay, in no order' do
+    let(:kids) { %w[j3 j2 j1] }
+    let(:folders) { [off, job, '/h/dude/off/j2', '/h/dude/off/j3'] }
+    let(:empty) { [job] }
+    let(:stay) { %w[j2 j3].map { "dude/off/#{_1} (session files)" } }
+
+    before do
+      moved
+      mock(dirs).rmdir(job) { kids.delete('j1') }
+    end
+
+    it('names the job folders that stay, sorted') { expect(result).to eq stay }
+  end
+
   context 'with an empty job folder and an empty off folder' do
     let(:kids) { ['j1'] }
     let(:folders) { [off, job] }
