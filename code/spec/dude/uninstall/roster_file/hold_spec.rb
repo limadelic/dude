@@ -30,6 +30,19 @@ describe Dude::Uninstall::RosterFile do
     it('writes nothing') { sut.run(['a'], []) }
   end
 
+  context 'when the lock does not run the move' do
+    let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {} } }
+
+    before do
+      stub(files).exist?(path) { true }
+      stub(lock).hold
+      stub(files).read(path) { text }
+      dont_allow(Dude::Uninstall::Mover).move(path, copy)
+    end
+
+    it('moves nothing without the lock') { sut.run(['a'], []) }
+  end
+
   context 'when the lock runs the work' do
     before do
       stub(files).exist?(path) { true }

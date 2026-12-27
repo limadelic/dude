@@ -18,10 +18,23 @@ describe Dude::Dudes::Roster do
   context 'when the lock does not run the work' do
     before do
       stub(lock).hold
+      stub(store).read { data }
       dont_allow(store).save
     end
 
     it('saves nothing when a row is removed') { sut.remove('silos', 'fig') }
+  end
+
+  context 'when the lock does not run the drop' do
+    let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
+
+    before do
+      stub(lock).hold
+      stub(store).read { data }
+      dont_allow(store).discard
+    end
+
+    it('discards nothing without the lock') { sut.drop('silos', 'fig') }
   end
 
   context 'when the lock does not run the claim' do
