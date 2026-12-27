@@ -78,7 +78,10 @@ describe Dude::Dudes::Birth::Creation do
   end
 
   shared_examples 'a failed start' do |text, *error|
-    before { breaks(error) }
+    before do
+      breaks(error)
+      dont_allow(kit).written?
+    end
 
     it('says why, exits 1 and undoes it') { expect { sut.call }.to fails(text) }
   end
@@ -97,6 +100,28 @@ describe Dude::Dudes::Birth::Creation do
 
         it('places it in the fork') { expect { sut.call }.to made }
       end
+    end
+
+    context 'when the call gets no name' do
+      let(:name) { nil }
+
+      before do
+        stub(choice).free { 'robin' }
+        starts
+        places
+      end
+
+      it('makes the free name') { expect { sut.call }.to made }
+    end
+
+    context 'when there is no color' do
+      before do
+        starts
+        places
+        dont_allow(kit).paint
+      end
+
+      it('paints nothing') { expect { sut.call }.to made }
     end
 
     context 'when the dude is not placed' do
@@ -187,6 +212,12 @@ describe Dude::Dudes::Birth::Creation do
     context 'when the name is taken' do
       let(:taken) { true }
       let(:text) { 'robin is there already' }
+
+      before do
+        dont_allow(home).make
+        dont_allow(kit).start
+        dont_allow(kit).add
+      end
 
       it('makes nothing') { expect { sut.call }.to fails(text) }
 

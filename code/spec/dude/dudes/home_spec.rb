@@ -132,6 +132,22 @@ describe Dude::Dudes::Home do
       expect { sut.discard }.not_to raise_error
     end
 
+    it 'moves nothing when the dude folder is gone' do
+      stub(File).exist?("#{folder}/.claude") { true }
+      stub(File).exist?(path) { false }
+      sut.make
+      dont_allow(FileUtils).mv
+      expect { sut.discard }.not_to raise_error
+    end
+
+    it 'deletes the two files it wrote when the folder was there before' do
+      stub(File).exist?("#{folder}/.claude") { true }
+      mock(File).delete("#{path}/CLAUDE.md")
+      mock(File).delete("#{path}/CLAUDE.local.md")
+      sut.make
+      sut.discard
+    end
+
     context 'with the claude folder' do
       let(:dot) { "#{folder}/.claude" }
       let(:dudes) { "#{folder}/.claude/dudes" }
