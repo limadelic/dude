@@ -206,18 +206,28 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
     before do
       stub(checkpoint).read { locked }
       locked[:date] = Date.today.to_s
-      stub(rates).new { |resets_at:, **| resets_at }
+      stub(rates).new(
+        used_pct: 100.0, resets_at: is_a(Integer), window_len: 86_400,
+        emoji: '🌞', clock: is_a(Method)
+      ) { '🌞 bar' }
     end
 
-    let(:reset) { sut.monthly_bar.to_i }
     let(:july) { Time.new(2026, 7, 1).to_i }
 
     it('takes the lock of today') { expect(sut.daily_bar).not_to be_nil }
 
     context 'at noon in June' do
-      before { stub(Time).now.with_no_args { now } }
+      before do
+        stub(Time).now.with_no_args { now }
+        stub(rates).new(
+          used_pct: 30.0, resets_at: july, window_len: 2_592_000,
+          emoji: '🌛', clock: is_a(Method)
+        ) { '🌛 bar' }
+      end
 
-      it('resets on the first of next month') { expect(reset).to eq(july) }
+      let(:moon) { sut.monthly_bar }
+
+      it('resets on the first of next month') { expect(moon).to eq('🌛 bar') }
     end
   end
 

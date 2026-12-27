@@ -6,7 +6,7 @@ describe Dude::StatusLine::Runner do
 
   let(:bars) { Object.new }
   let(:bar) { Object.new }
-  let(:sun) { Object.new }
+  let(:sun_band) { Object.new }
   let(:week) { Object.new }
   let(:cache) { Object.new }
   let(:checkpoint) { Object.new }
@@ -32,10 +32,10 @@ describe Dude::StatusLine::Runner do
     stub(bars).save(
       JSON.parse(input), input, nil, { 'floor' => 0 }, models: {}
     ) { nil }
-    stub(Dude::StatusLine::Bands::SunBand).new(JSON.parse(input)) { sun }
+    stub(Dude::StatusLine::Bands::SunBand).new(JSON.parse(input)) { sun_band }
     stub(Dude::StatusLine::Bands::WeekBand).new(JSON.parse(input)) { week }
-    stub(sun).call.with_no_args { nil }
-    stub(sun).list_data.with_no_args { nil }
+    stub(sun_band).call.with_no_args { nil }
+    stub(sun_band).list_data.with_no_args { nil }
     stub(week).call.with_no_args { nil }
   end
 
