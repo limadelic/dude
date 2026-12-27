@@ -104,7 +104,6 @@ module Dude
       def render_model(model_name, emoji_count)
         emoji = model_emoji(model_name)
         return '' unless emoji
-        return '' if emoji_count.zero?
 
         is_current = current == model_name
         emoji_group(emoji, emoji_count, is_current, COLORS[:green])
