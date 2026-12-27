@@ -75,4 +75,19 @@ describe Dude::Grammar::AtName do
     it('mv_rest drops the @') { expect(at.mv_rest('mv', one)).to eq(bare) }
     it('mv_rest keeps rest') { expect(at.mv_rest('mv', mixed)).to eq(mixed) }
   end
+
+  context 'with the new and mv names the sweep found' do
+    let(:lone_new) { run(%w[new]) }
+    let(:new_name) { run(%w[new @dune.sage]) }
+    let(:new_bad) { run(%w[new @dune-sage]) }
+    let(:new_rest) { run(%w[new @dune.sage solo]) }
+    let(:mv_bad) { run(%w[mv @dune-sage]) }
+    let(:rest_want) { %w[new dune.sage solo] }
+
+    it('keeps a lone new') { expect(lone_new.special).to eq(%w[new]) }
+    it('takes the name') { expect(new_name.special).to eq(%w[new dune.sage]) }
+    it('usage for a bad name') { expect(new_bad.special).to eq(%w[usage]) }
+    it('keeps words after name') { expect(new_rest.special).to eq(rest_want) }
+    it('usage for a bad mv name') { expect(mv_bad.special).to eq(%w[usage]) }
+  end
 end
