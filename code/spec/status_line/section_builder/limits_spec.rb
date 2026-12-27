@@ -48,6 +48,18 @@ describe Dude::StatusLine::SectionBuilder, 'limits' do
     it('has a yellow moon') { expect(usage[1]).to eq(bar(:yellow, '🌛', 9)) }
   end
 
+  context 'when the use is level with the clock' do
+    let(:hours) { { 'used_percentage' => 80, 'resets_at' => now + 3510 } }
+
+    it('is green at the edge') { expect(usage[0]).to eq(bar(:green, '🌞', 7)) }
+  end
+
+  context 'when the use is just past the clock' do
+    let(:hours) { { 'used_percentage' => 81, 'resets_at' => now + 3510 } }
+
+    it('is yellow past it') { expect(usage[0]).to eq(bar(:yellow, '🌞', 7)) }
+  end
+
   context 'with only the five hours' do
     before { limits.delete('seven_day') }
 
