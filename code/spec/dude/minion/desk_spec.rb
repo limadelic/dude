@@ -62,6 +62,30 @@ describe Dude::Minion::Desk do
     end
   end
 
+  describe '#pictures' do
+    let(:file) { Object.new }
+    let(:read) { { 'pictures' => ['walter'] } }
+
+    before do
+      stub(Dude::Settings::SettingsFile).new('/h/dude/settings.json') { file }
+      stub(file).read { read }
+    end
+
+    it('has the dudes of the list') { expect(sut.pictures).to eq ['walter'] }
+
+    context 'with no settings' do
+      let(:read) { nil }
+
+      it('has no dude') { expect(sut.pictures).to eq [] }
+    end
+
+    context 'with no pictures key' do
+      let(:read) { {} }
+
+      it('has no dude') { expect(sut.pictures).to eq [] }
+    end
+  end
+
   describe 'the objects of a call' do
     before do
       stub(Dude::Minion::Own).new('reed') { :own }

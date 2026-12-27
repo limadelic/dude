@@ -25,6 +25,7 @@ module Dude
 
       def refusal(data, name)
         return if own?(data, name) || free_read?(data)
+        return if picture_read?(data, name)
         return agent_reason(data) if data['tool_name'] == 'Agent'
 
         Refusal.new(data['tool_name']).reason
@@ -37,6 +38,11 @@ module Dude
       def free_read?(data)
         data['tool_name'] == 'Read' &&
           @desk.path(data.dig('tool_input', 'file_path'), data['cwd']).free?
+      end
+
+      def picture_read?(data, name)
+        data['tool_name'] == 'Read' && @desk.pictures.include?(name) &&
+          @desk.path(data.dig('tool_input', 'file_path'), data['cwd']).picture?
       end
 
       def agent_reason(data)

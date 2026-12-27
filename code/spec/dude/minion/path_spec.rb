@@ -84,6 +84,16 @@ describe Dude::Minion::Path do
   end
 end
 
+describe Dude::Minion::Path, 'with a picture' do
+  {
+    'is a png' => ['/x/pic.png', true],
+    'is a PNG' => ['/x/pic.PNG', true],
+    'is no note' => ['/x/notes.txt', false]
+  }.each do |name, (path, wanted)|
+    it(name) { expect(described_class.new(path, '/').picture?).to be wanted }
+  end
+end
+
 describe Dude::Minion::Path, 'with the default disk' do
   include RR::DSL
 

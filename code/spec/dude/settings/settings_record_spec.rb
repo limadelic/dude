@@ -95,6 +95,42 @@ describe Dude::Settings::SettingsRecord do
     end
   end
 
+  describe 'the pictures of a dude' do
+    let(:pictures) { { 'pictures' => ['walter'] } }
+
+    context 'with a status line' do
+      let(:record) { pictures }
+
+      before { mock(store).write(pictures.merge('statusLine' => entry)) }
+
+      it('keeps them') { sut.statusline(entry) }
+    end
+
+    context 'with the status line gone' do
+      let(:record) { pictures.merge('statusLine' => entry) }
+
+      before { mock(store).write(pictures) }
+
+      it('keeps them') { sut.forget_bar }
+    end
+
+    context 'with hooks added' do
+      let(:record) { pictures }
+
+      before { mock(store).write(pictures.merge('hooks' => [recap])) }
+
+      it('keeps them') { sut.add_hooks({}, after) }
+    end
+
+    context 'with hooks gone' do
+      let(:record) { pictures.merge('hooks' => [recap]) }
+
+      before { mock(store).write(pictures) }
+
+      it('keeps them') { sut.forget_hooks }
+    end
+  end
+
   describe '#forget_bar' do
     context 'when the status line is the only part' do
       let(:record) { { 'statusLine' => entry } }

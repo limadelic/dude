@@ -46,6 +46,19 @@ Feature: What the main session can read
       | file     |
       | an agent |
 
+  @roster:pictures
+  @hook:read_picture_walter
+  Scenario: A dude listed in the pictures of its settings reads a picture
+    * > dude minion
+
+  @roster:pictures
+  @hook:read_picture_donny
+  Scenario: A dude not listed in the pictures is told to ask for a picture
+    * > dude minion
+      """
+      {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send the minion, and ask for only what you need"}}
+      """
+
   @roster:linked
   Scenario Outline: The main session of a dude can read a skill <way>
     * > dude minion

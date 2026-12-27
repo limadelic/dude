@@ -16,6 +16,8 @@ module Dude
         [expanded, real].any? { free_path?(_1) }
       end
 
+      def picture? = picture_path?(@path.to_s)
+
       private
 
       def expanded
@@ -29,11 +31,11 @@ module Dude
       end
 
       def free_path?(path)
-        !picture?(path) && !agent?(path) &&
+        !picture_path?(path) && !agent?(path) &&
           (claude_file?(path) || in_claude?(path))
       end
 
-      def picture?(path)
+      def picture_path?(path)
         PICTURES.include?(File.extname(path).downcase)
       end
 

@@ -18,6 +18,7 @@ describe Dude::Minion::Rule do
     stub(desk).name('sid') { name }
     stub(desk).own('reed') { own }
     stub(own).local? { false }
+    stub(desk).pictures { [] }
   end
 
   it('sends the minion') { expect(reason).to eq 'send the minion' }
@@ -61,6 +62,45 @@ describe Dude::Minion::Rule do
 
       it('asks for less') { expect(reason).to match(/only what you need/) }
     end
+  end
+
+  context 'with a Read of a picture' do
+    let(:tool) { 'Read' }
+    let(:pic) { Object.new }
+    let(:input) { { 'file_path' => 'x.png' } }
+    let(:pictures) { ['reed'] }
+    let(:picture) { true }
+
+    before do
+      data['cwd'] = '/work'
+      stub(desk).pictures { pictures }
+      stub(desk).path('x.png', '/work') { pic }
+      stub(pic).free? { false }
+      stub(pic).picture? { picture }
+    end
+
+    it('is silent for a dude of the pictures') { expect(reason).to be_nil }
+
+    context 'with a dude that is not of the pictures' do
+      let(:pictures) { ['hare'] }
+
+      it('asks for less') { expect(reason).to match(/only what you need/) }
+    end
+
+    context 'with a file that is no picture' do
+      let(:picture) { false }
+
+      it('asks for less') { expect(reason).to match(/only what you need/) }
+    end
+  end
+
+  context 'with a Bash of a picture' do
+    let(:tool) { 'Bash' }
+    let(:input) { { 'command' => 'cat x.png' } }
+
+    before { stub(desk).pictures { ['reed'] } }
+
+    it('sends the minion') { expect(reason).to eq 'send the minion' }
   end
 
   context 'with an Agent' do
