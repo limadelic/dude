@@ -165,14 +165,18 @@ describe Dude::StatusLine::SectionBuilder do
       context 'with no seven-day window' do
         let(:limits) { { 'five_hour' => five_hour } }
         let(:week_value) { :red }
+        let(:no_week) do
+          "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[32m🌛 ░░░░░░░░░\e[0m"
+        end
 
-        it('hides a band with no window') { expect(usage).not_to include(red) }
+        it('hides a band with no window') { expect(usage).to eq(no_week) }
       end
 
       context 'with a seven-day window with no used percentage' do
         let(:seven_day) { { 'resets_at' => reset_week } }
+        let(:empty_usage) { "\e[32m🌞 ████░░░░░\e[0m 🧙 \e[32m🌛 ░░░░░░░░░\e[0m" }
 
-        it('empties the seven-day bar') { expect(usage).to include(empty_moon) }
+        it('empties the seven-day bar') { expect(usage).to eq(empty_usage) }
       end
 
       context 'with no resets_at on the five-hour window' do
@@ -198,7 +202,11 @@ describe Dude::StatusLine::SectionBuilder do
           { 'used_percentage' => 85, 'resets_at' => reset_hour }
         end
 
-        it('colors by elapsed time') { expect(usage).to include(sun_yellow) }
+        let(:elapsed) do
+          "\e[38;5;226m🌞 ████████░\e[0m 🧙 \e[32m🌛 █░░░░░░░░\e[0m"
+        end
+
+        it('colors by elapsed time') { expect(usage).to eq(elapsed) }
       end
 
       context 'with a seven-day window at 56 percent' do
@@ -264,6 +272,9 @@ describe Dude::StatusLine::SectionBuilder do
 
   describe 'the sun band' do
     let(:pieces) { builder.build(['usage']) }
+    let(:sun_week) do
+      ["\e[32m🌞 ████░░░░░\e[0m", '🧙', "\e[32m🌛 █░░░░░░░░\e[0m"]
+    end
 
     before do
       stub(list).new(dude_usage, registry) { dude_list }
@@ -271,16 +282,17 @@ describe Dude::StatusLine::SectionBuilder do
       mock(sun).new(session) { sun_band }.once
     end
 
-    it('asks for the sun band once') { expect(pieces.size).to eq(3) }
+    it('asks for the sun band once') { expect(pieces).to eq(sun_week) }
   end
 
   describe 'the spend provider' do
     let(:subscribed) { false }
     let(:pieces) { builder.build(['usage']) }
+    let(:bars_out) { ['🌞 ██░░░░░░░', '🌛 ███░░░░░░'] }
 
     before { mock(spend).new.with_no_args { provider }.once }
 
-    it('asks for the spend provider once') { expect(pieces.size).to eq(2) }
+    it('asks for the spend provider once') { expect(pieces).to eq(bars_out) }
   end
 
   describe 'with no roles given' do

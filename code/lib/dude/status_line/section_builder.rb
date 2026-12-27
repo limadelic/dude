@@ -100,13 +100,13 @@ module Dude
       end
 
       def spending
-        return @enterprise_spend if defined?(@enterprise_spend)
+        return @spending if defined?(@spending)
 
-        @enterprise_spend = @spend.new.get
+        @spending = @spend.new.get
       end
 
       def sun_band
-        @five_hour_band ||= @sun.new(@session)
+        @sun_band ||= @sun.new(@session)
       end
 
       def week_band
