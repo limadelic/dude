@@ -62,10 +62,10 @@ describe Dude::Local::Resolver do
     stub(File).exist?(idol_file) { idol_local }
     stub(File).exist?(full_file) { plum_local }
     stub(File).exist?(kent_root) { !kent_text.nil? || idol_local }
-    stub(File).read(root) { root_text }
-    stub(File).read(kent_root) { kent_text }
+    stub(Dude::Local::Text).read(root) { root_text }
+    stub(Dude::Local::Text).read(kent_root) { kent_text }
     stub(File).exist?("#{home}/CLAUDE.md") { !don_text.nil? }
-    stub(File).read("#{home}/CLAUDE.md") { don_text }
+    stub(Dude::Local::Text).read("#{home}/CLAUDE.md") { don_text }
   end
 
   describe '#name' do
@@ -80,6 +80,22 @@ describe Dude::Local::Resolver do
     context 'when the input has only a session id' do
       it('takes the session name') { expect(sut.name).to eq('session') }
     end
+  end
+
+  describe '#candidates' do
+    it('takes no nil fork') { expect(sut.candidates).to eq(['silo']) }
+  end
+
+  describe '.path_of' do
+    let(:claude_path) { '/user/.claude' }
+    let(:found) { described_class.path_of(nil) }
+
+    before do
+      stub(Dir).home { '/user' }
+      mock(Dude::Local::Session).new(nil, claude_path) { session }.at_least(1)
+    end
+
+    it('reads the session at the claude path') { expect(found).to be_a(String) }
   end
 
   describe '.dude' do
@@ -164,7 +180,9 @@ describe Dude::Local::Resolver do
     before do
       stub(files).exist?(sibling_file) { true }
       stub(File).exist?(sibling_file) { true }
-      stub(File).read(sibling_file) { "# Locals\n\n- wren ⑂ moss: x.md\n" }
+      stub(Dude::Local::Text).read(sibling_file) do
+        "# Locals\n\n- wren ⑂ moss: x.md\n"
+      end
     end
 
     it('has no parent') { expect(sut.parent).to be_nil }
@@ -199,7 +217,7 @@ describe Dude::Local::Resolver do
       before do
         stub(files).exist?(want) { true }
         stub(File).exist?(want) { true }
-        stub(File).read(want) { '' }
+        stub(Dude::Local::Text).read(want) { '' }
       end
 
       it('takes the dom dude dir local') { expect(path).to eq(want) }
@@ -220,7 +238,7 @@ describe Dude::Local::Resolver do
       before do
         stub(files).exist?(want) { true }
         stub(File).exist?(want) { true }
-        stub(File).read(want) { '' }
+        stub(Dude::Local::Text).read(want) { '' }
       end
 
       it('takes the dom dudes dir local') { expect(path).to eq(want) }
@@ -321,7 +339,7 @@ describe Dude::Local::Resolver do
       before do
         stub(files).exist?('/fixture/moss/CLAUDE.local.md') { true }
         stub(File).exist?('/fixture/moss/CLAUDE.local.md') { true }
-        stub(File).read('/fixture/moss/CLAUDE.local.md') do
+        stub(Dude::Local::Text).read('/fixture/moss/CLAUDE.local.md') do
           "# Locals\n\n- moss: notes/CLAUDE.local.md\n"
         end
       end
@@ -352,6 +370,15 @@ describe Dude::Local::Resolver do
     end
 
     it('takes no path') { expect(path).to be_nil }
+    it('takes no dude dir') { expect(sut.dude_dir).to be_nil }
+  end
+
+  describe 'the default files' do
+    let(:bare) { described_class.new({ 'cwd' => home }, claude) }
+
+    before { mock(File).realpath(home) { home } }
+
+    it('reads the cwd with File') { expect(bare.home).to eq(home) }
   end
 
   describe '#path' do
@@ -367,7 +394,9 @@ describe Dude::Local::Resolver do
 
     context 'when the root and the dude home both index a fork' do
       let(:name) { 'zoo.kent ⑂ agg' }
-      let(:root_text) { "# Locals\n\n- zoo.kent ⑂ agg: CLAUDE.local.agg.md\n" }
+      let(:root_text) do
+        "# Locals\n\n- zoo.kent ⑂ agg: CLAUDE.local.agg.md\n"
+      end
       let(:kent_text) { "# Locals\n\n- agg: agg/CLAUDE.local.md\n" }
       let(:want) { "#{home}/.claude/silos/kent/agg/CLAUDE.local.md" }
 
@@ -428,6 +457,16 @@ describe Dude::Local::Resolver do
       it('takes the indexed local') { expect(path).to eq(want) }
     end
 
+    context 'when the root local is not there' do
+      before { dont_allow(Dude::Local::Text).read(root) }
+
+      it('does not read a missing index') { expect(path).to eq(root) }
+    end
+
+    describe '#indexed' do
+      it('gives no entry') { expect(sut.indexed(['silo'])).to be_nil }
+    end
+
     context 'when the cwd is missing' do
       before { stub(files).realpath(home) { raise Errno::ENOENT } }
 
@@ -437,7 +476,7 @@ describe Dude::Local::Resolver do
     context 'when the root local cannot be read' do
       let(:root_text) { 'x' }
 
-      before { stub(File).read(root) { raise Errno::EACCES } }
+      before { stub(Dude::Local::Text).read(root) { '' } }
 
       it('takes the root local of the home') { expect(path).to eq(root) }
     end
@@ -723,7 +762,7 @@ describe Dude::Local::Resolver do
       before do
         stub(files).exist?(pdd_root) { true }
         stub(File).exist?(pdd_root) { true }
-        stub(File).read(pdd_root) { pdd_text }
+        stub(Dude::Local::Text).read(pdd_root) { pdd_text }
       end
 
       it('takes the full name row of the owner') { expect(path).to eq(want) }
@@ -738,7 +777,9 @@ describe Dude::Local::Resolver do
       before do
         stub(files).exist?(pdd_root) { true }
         stub(File).exist?(pdd_root) { true }
-        stub(File).read(pdd_root) { "# Locals\n\n- fandango: x.md\n" }
+        stub(Dude::Local::Text).read(pdd_root) do
+          "# Locals\n\n- fandango: x.md\n"
+        end
       end
 
       it('takes the bare row of the owner') { expect(path).to eq(want) }
@@ -757,7 +798,7 @@ describe Dude::Local::Resolver do
       before do
         stub(files).exist?(pdd_root) { true }
         stub(File).exist?(pdd_root) { true }
-        stub(File).read(pdd_root) { pdd_text }
+        stub(Dude::Local::Text).read(pdd_root) { pdd_text }
       end
 
       it('takes the full name row first') { expect(path).to eq(want) }
