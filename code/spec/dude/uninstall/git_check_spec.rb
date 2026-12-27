@@ -16,8 +16,8 @@ describe Dude::Uninstall::GitCheck do
   let(:sut) { described_class.new }
   let(:file) { File.join(@dir, 'a.json') }
   let(:args) { ['git', '-C', @dir, 'ls-files', '--', 'a.json'] }
-  let(:ok) { double(success?: true) }
-  let(:failed) { double(success?: false) }
+  let(:ok) { Object.new.tap { stub(_1).success? { true } } }
+  let(:failed) { Object.new.tap { stub(_1).success? { false } } }
   let(:gone) { File.join(@dir, 'gone') }
 
   it 'says a file with no git repo above it is not tracked' do
@@ -42,7 +42,7 @@ describe Dude::Uninstall::GitCheck do
   end
 
   it 'says tracked when git is not on PATH' do
-    allow(Open3).to receive(:capture3).and_raise(Errno::ENOENT)
+    stub(Open3).capture3(*args) { raise Errno::ENOENT }
     expect(sut.tracked?(file)).to be true
   end
 end
