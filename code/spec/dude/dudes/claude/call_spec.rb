@@ -50,7 +50,7 @@ describe Dude::Dudes::Claude::Call do
       end
     end
 
-    it('runs claude through the real child') { expect(result).to eq out }
+    it('runs claude on the default child mock') { expect(result).to eq out }
   end
 
   context 'when the folder is empty' do
@@ -120,7 +120,7 @@ describe Dude::Dudes::Claude::Call do
 
       it('raises the last line of stderr') { expect { result }.to slow }
 
-      it('raises Failed with all streams') { expect(error.all).to eq out + err }
+      it('keeps both streams') { expect(error.all).to eq out + err }
     end
 
     context 'when stderr has a non-ASCII character' do
