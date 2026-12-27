@@ -32,11 +32,11 @@ module Dude
           dom_names.each { |name| store.verify!(name) }
           Dude::Dom::List.new(
             store, Dude::Dudes::Lists::List.new,
-            dom_selection
+            selection
           )
         end
 
-        def dom_selection = Dude::Dom::Selection.new(@sentence.terms)
+        def selection = Dude::Dom::Selection.new(@sentence.terms)
 
         def dom_names
           @sentence.terms.select { |term| term.kind == 'dom' }.map(&:name)
