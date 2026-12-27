@@ -55,10 +55,10 @@ describe Dude::Dudes::Sleep::Route do
 
     context 'when two rows have the name and none the session' do
       let(:all_rows) { [job, job.merge('id' => 's2')] }
-      let(:failed) { Dude::Dudes::Claude::Failed }
+      let(:err) { Dude::Dudes::Claude::Failed }
       let(:ids) { '2 sessions: s1, s2' }
 
-      it('raises both') { expect { sut.stopped }.to raise_error(failed, ids) }
+      it('raises both ids') { expect { sut.stopped }.to raise_error(err, ids) }
     end
 
     context 'when the row has no id' do
