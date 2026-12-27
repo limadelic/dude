@@ -27,13 +27,16 @@ describe Dude::StatusLine::SectionBuilder, 'spend' do
   end
 
   context 'with a spend' do
+    let(:daily) { 'daily-bar' }
+    let(:monthly) { 'monthly-bar' }
+
     before do
-      stub(bars).daily_bar { '🌞 enterprise_daily' }
-      stub(bars).monthly_bar { '🌛 enterprise_monthly' }
+      stub(bars).daily_bar { daily }
+      stub(bars).monthly_bar { monthly }
     end
 
-    it('has a sun') { expect(usage[0]).to eq('🌞 enterprise_daily') }
-    it('has a moon') { expect(usage[1]).to eq('🌛 enterprise_monthly') }
+    it('has a sun') { expect(usage[0]).to eq(daily) }
+    it('has a moon') { expect(usage[1]).to eq(monthly) }
   end
 
   context 'without a spend' do
