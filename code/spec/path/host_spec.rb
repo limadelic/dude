@@ -47,7 +47,7 @@ RSpec.describe Spec::Path::Host do
     context 'when the file is not there' do
       before do
         stub(File).exist?('/p') { false }
-        stub(File).read('/p') { 'other' }
+        dont_allow(File).read
       end
 
       it('gives an empty text') { expect(act).to eq '' }
@@ -68,9 +68,9 @@ RSpec.describe Spec::Path::Host do
   describe '.remove' do
     subject(:act) { host.remove('/p') }
 
-    before { mock(FileUtils).rm_rf('/p') { 0 } }
+    before { mock(FileUtils).rm_rf('/p') { ['/p'] } }
 
-    it('removes the path') { expect(act).to eq 0 }
+    it('removes the path') { expect(act).to eq ['/p'] }
   end
 
   describe '.which' do
@@ -88,7 +88,7 @@ RSpec.describe Spec::Path::Host do
     context 'when two executables are in the path' do
       before do
         stub(File).executable?('/a/zsh') { true }
-        stub(File).executable?('/b/zsh') { true }
+        dont_allow(File).executable?('/b/zsh')
       end
 
       it('gives the first one') { expect(act).to eq '/a/zsh' }
@@ -97,10 +97,7 @@ RSpec.describe Spec::Path::Host do
     context 'when the file is there but not executable' do
       subject(:act) { host.which('zsh', '/a') }
 
-      before do
-        stub(File).file?('/a/zsh') { true }
-        stub(File).executable?('/a/zsh') { false }
-      end
+      before { stub(File).executable?('/a/zsh') { false } }
 
       it('gives an empty path') { expect(act).to eq '' }
     end
@@ -115,36 +112,33 @@ RSpec.describe Spec::Path::Host do
   end
 
   describe '.shell' do
-    subject(:act) { host.shell(env, 'zsh', '-ic', 'x') }
+    subject(:act) { host.shell(env, *argv) }
 
-    before { mock(Open3).capture3(env, 'zsh', '-ic', 'x') { ['out', 'e', 0] } }
+    let(:argv) { ['zsh', '-ic', 'x'] }
+
+    before { mock(Open3).capture3(env, *argv) { ['out', 'e', nil] } }
 
     it('gives the stdout') { expect(act).to eq 'out' }
   end
 
   describe '.at_exit' do
-    context 'when the kernel is given' do
-      subject(:act) { host.at_exit(kernel: Kernel) { 'done' } }
+    subject(:act) { host.at_exit { 'done' } }
 
-      before { mock(Kernel).at_exit { 'done' } }
+    let(:exits) { [] }
 
-      it('registers the block with the kernel') { expect(act).to eq 'done' }
+    context 'when the block is registered' do
+      before do
+        mock(Kernel).at_exit { |&block| exits << block }
+        act
+      end
+
+      it('keeps the block') { expect(exits.map(&:call)).to eq ['done'] }
     end
 
     context 'when the kernel calls the block' do
-      subject(:act) { host.at_exit { 'done' } }
-
       before { mock(Kernel).at_exit { |&block| block.call } }
 
       it('gives the value of the block') { expect(act).to eq 'done' }
-    end
-
-    context 'when no kernel is given' do
-      subject(:act) { host.at_exit { 'done' } }
-
-      before { mock(Kernel).at_exit { 'done' } }
-
-      it('registers the block with Kernel') { expect(act).to eq 'done' }
     end
   end
 end

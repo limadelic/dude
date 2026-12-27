@@ -39,8 +39,8 @@ module Spec
         Open3.capture3(env, *argv).first
       end
 
-      def self.at_exit(kernel: Kernel, &block)
-        kernel.at_exit(&block)
+      def self.at_exit(&block)
+        Kernel.at_exit(&block)
       end
     end
   end
