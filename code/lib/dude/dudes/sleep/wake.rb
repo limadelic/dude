@@ -33,7 +33,7 @@ module Dude
 
         private
 
-        def route = @route ||= Route.new(@name, @session, @folder, @parked)
+        def route = @route ||= Route.new(@name, @session, @folder)
 
         def revive = Unpark.new(
           @name, @parked, @folder,

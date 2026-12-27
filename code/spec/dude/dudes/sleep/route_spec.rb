@@ -5,13 +5,11 @@ describe Dude::Dudes::Sleep::Route do
   include RR::DSL
 
   let(:agents) { Object.new }
-  let(:parked) { Object.new }
   let(:session) { 'roster-session' }
   let(:folder) { nil }
-  let(:sut) { described_class.new('walter', session, folder, parked, agents) }
+  let(:sut) { described_class.new('walter', session, folder, agents) }
   let(:live) { [] }
   let(:all) { [] }
-  let(:off) { {} }
   let(:job) do
     {
       'name' => 'walter', 'sessionId' => 'other', 'id' => 's1',
@@ -22,7 +20,6 @@ describe Dude::Dudes::Sleep::Route do
   before do
     stub(agents).rows { live }
     stub(agents).rows('--all') { all }
-    stub(parked).read { off }
   end
 
   describe '#live' do
@@ -79,39 +76,12 @@ describe Dude::Dudes::Sleep::Route do
     end
   end
 
-  describe '#parked' do
-    let(:row) { { 'id' => 'p1', 'cwd' => '/fixture/walter' } }
-    let(:off) { { 'walter' => row } }
-
-    context 'when no job is stopped' do
-      it('finds the parked row') { expect(sut.parked).to eq row }
-    end
-
-    context 'when a job is stopped' do
-      let(:all) { [job] }
-
-      it('finds nothing') { expect(sut.parked).to be_nil }
-    end
-  end
-
   describe '#cwd' do
     context 'when a job is stopped' do
       let(:all) { [job] }
       let(:folder) { '/fixture/walter' }
 
       it('is the folder of the job') { expect(sut.cwd).to eq '/fixture/job' }
-    end
-
-    context 'when the dude is parked' do
-      let(:off) { { 'walter' => { 'cwd' => '/fixture/job/../walter' } } }
-
-      it('is the parked folder') { expect(sut.cwd).to eq '/fixture/walter' }
-
-      context 'with a folder given' do
-        let(:folder) { '/fixture/job/../given' }
-
-        it('is the given folder') { expect(sut.cwd).to eq '/fixture/given' }
-      end
     end
 
     context 'when only a folder is given' do

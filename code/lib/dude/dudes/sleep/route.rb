@@ -1,18 +1,15 @@
 require_relative '../claude'
 require_relative 'run/row'
-require_relative 'parked'
 require_relative '../../loops/agents'
 
 module Dude
   module Dudes
     module Sleep
       class Route
-        def initialize(name, session, folder, parked = Parked.new,
-          agents = Loops::Agents.new)
+        def initialize(name, session, folder, agents = Loops::Agents.new)
           @name = name
           @session = session
           @folder = folder
-          @parked = parked
           @agents = agents
         end
 
@@ -26,18 +23,9 @@ module Dude
           Run::Row.find(rows, @session, @name) || by_name(rows)
         end
 
-        def parked
-          return if stopped
-
-          @parked.read[@name]
-        end
-
         def cwd
           row = stopped
           return row['cwd'] if row
-
-          found = parked
-          return File.expand_path(@folder || found['cwd']) if found
 
           File.expand_path(@folder) if @folder
         end
