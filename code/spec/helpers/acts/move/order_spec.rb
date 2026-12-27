@@ -12,6 +12,8 @@ describe Dude::Helpers::Acts::MoveCommand do
   let(:dudes) { [reed] }
   let(:fork_off) { [Dude::Dom::Unknown, 'failed: crow is off'] }
   let(:taken) { [Dude::Refusal, 'pine is there already'] }
+  let(:stop) { raise_error(SystemExit) }
+  let(:warning) { output("Usage: dude FILTERS [COMMAND]\n").to_stderr }
 
   before { stub(crew).dudes { dudes } }
 
@@ -223,7 +225,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       dont_allow(crew).move
     end
 
-    it('stops at usage') { expect { sut.call }.to raise_error(SystemExit) }
+    it('stops at usage') { expect { expect { sut.call }.to stop }.to warning }
   end
 
   describe 'mv four words with dom in the second place' do
@@ -240,7 +242,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       dont_allow(crew).move
     end
 
-    it('stops at usage') { expect { sut.call }.to raise_error(SystemExit) }
+    it('stops at usage') { expect { expect { sut.call }.to stop }.to warning }
   end
 
   describe 'a plain rename' do
