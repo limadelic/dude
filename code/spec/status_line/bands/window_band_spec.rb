@@ -131,15 +131,25 @@ describe Dude::StatusLine::Bands::WindowBand do
         }
       end
 
-      before do
-        mock(Dude::Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
+      context 'with the usage' do
+        before do
+          stub(Dude::Transcript::DudeUsage).new(
+            anything, anything, anything
+          ) { usage }
+        end
+
+        it('has the usage') { expect(sut.dude_list_data.first).to be(usage) }
+
+        it('has the registry') { expect(sut.dude_list_data[1]).to be(registry) }
       end
 
-      it('has the usage') { expect(sut.dude_list_data.first).to be(usage) }
+      context 'when the usage is made' do
+        before do
+          mock(Dude::Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
+        end
 
-      it('has the registry') { expect(sut.dude_list_data.last).to be(registry) }
-
-      it('makes the usage once') { 2.times { sut.dude_list_data } }
+        it('makes the usage once') { 2.times { sut.dude_list_data } }
+      end
 
       context 'when a session has no dude in the roster' do
         let(:costs) { super().merge('session-x' => 30) }
@@ -152,12 +162,20 @@ describe Dude::StatusLine::Bands::WindowBand do
           }
         end
 
+        before do
+          mock(Dude::Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
+        end
+
         it('maps the session to the current dude') { sut.dude_list_data }
       end
 
       context 'when no dude is current' do
         let(:session_data) { { 'session_name' => 'nobody' } }
         let(:costs) { super().merge('session-x' => 30) }
+
+        before do
+          mock(Dude::Transcript::DudeUsage).new(cache, sessions, '5h') { usage }
+        end
 
         it('leaves the session out') { sut.dude_list_data }
       end
