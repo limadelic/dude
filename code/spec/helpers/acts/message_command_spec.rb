@@ -15,8 +15,8 @@ describe Dude::Helpers::Acts::MessageCommand do
   let(:live) { [{ 'name' => 'elm.fern' }, { 'name' => 'elm.reed' }] }
   let(:dudes) do
     [
-      Dude::Helpers::MoveTarget.new('elm.fern', 'f1', 'elm'),
-      Dude::Helpers::MoveTarget.new('elm.reed', 'r1', 'elm')
+      Dude::Helpers::Target::MoveTarget.new('elm.fern', 'f1', 'elm'),
+      Dude::Helpers::Target::MoveTarget.new('elm.reed', 'r1', 'elm')
     ]
   end
   let(:fern_sent) { "“please push your work” → sent to elm.fern\n" }
@@ -43,7 +43,7 @@ describe Dude::Helpers::Acts::MessageCommand do
   def run = expect { sut.call }
 
   before do
-    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
     stub(Dude::Loops::Agents).new { agents }
     stub(agents).rows.with_no_args { live }

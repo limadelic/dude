@@ -5,7 +5,7 @@ require_relative '../../dudes/paint'
 require_relative '../../dudes/lists/session_colors'
 require_relative '../power/attempt'
 require_relative '../selection'
-require_relative '../targets'
+require_relative '../target/targets'
 require_relative '../usage'
 
 module Dude
@@ -38,7 +38,7 @@ module Dude
         def outside_session? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
 
         def show_dude
-          dude = Targets.new(
+          dude = Target::Targets.new(
             Dude::Grammar::DefaultName::TARGET, @registry, takeover: false
           ).call.first
           abort "no dude named #{Dude::Grammar::Name::DEFAULT}" unless dude
@@ -50,7 +50,7 @@ module Dude
 
         def paint_dudes
           refuse_everybody(@sentence.terms) unless only_unpainted?
-          dudes = Targets.new(@words, @registry).call
+          dudes = Target::Targets.new(@words, @registry).call
           failed = dudes.reject { |dude| paint(dude) }
           Selection.new(@words, @registry).call
           exit 1 if failed.any?

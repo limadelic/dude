@@ -2,7 +2,7 @@ require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/roster'
 require_relative 'attempt'
 require_relative 'only_dom'
-require_relative '../targets'
+require_relative '../target/targets'
 
 module Dude
   module Helpers
@@ -14,7 +14,7 @@ module Dude
         end
 
         def remove
-          targets = Targets.new(@words, @registry).call
+          targets = Target::Targets.new(@words, @registry).call
           OnlyDom.new(@words).row(@registry)&.remove
           run(targets) { |dude| remove_dude(dude.name, dude.id) }
         end

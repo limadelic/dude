@@ -22,7 +22,7 @@ describe Dude::Display::Bar::Session do
     let(:dudes) { %w[dude lark].map { target(_1) } }
 
     def target(name)
-      Dude::Helpers::MoveTarget.new(name, "#{name}-sid", nil)
+      Dude::Helpers::Target::MoveTarget.new(name, "#{name}-sid", nil)
     end
 
     it('is dude') { expect(sut.who).to eq 'dude' }

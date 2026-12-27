@@ -8,8 +8,8 @@ describe Dude::Helpers::Acts::Family do
   let(:registry) { Object.new }
   let(:mover) { Object.new }
   let(:out) { StringIO.new }
-  let(:reed) { Dude::Helpers::MoveTarget.new('reed', 'r1', 'fig') }
-  let(:crow) { Dude::Helpers::MoveTarget.new('crow', 'c1', 'fig') }
+  let(:reed) { Dude::Helpers::Target::MoveTarget.new('reed', 'r1', 'fig') }
+  let(:crow) { Dude::Helpers::Target::MoveTarget.new('crow', 'c1', 'fig') }
   let(:set) { [reed] }
   let(:moved) { [reed, crow] }
   let(:roster) do
@@ -52,7 +52,7 @@ describe Dude::Helpers::Acts::Family do
     let(:tern) { { 'id' => 't1', 'parent' => 'reed', 'fork' => 'tern' } }
     let(:roster) { super().merge('tern' => tern) }
     let(:moved) { [reed, crow, target] }
-    let(:target) { Dude::Helpers::MoveTarget.new('tern', 't1', 'fig') }
+    let(:target) { Dude::Helpers::Target::MoveTarget.new('tern', 't1', 'fig') }
 
     it 'moves the fork too with a line for it' do
       expect(out.string).to match(/^moved tern/)
@@ -66,8 +66,8 @@ describe Dude::Helpers::Acts::Family do
   end
 
   describe 'a parent and its fork after a rename' do
-    let(:pine) { Dude::Helpers::MoveTarget.new('pine', 'r1', 'fig') }
-    let(:dew) { Dude::Helpers::MoveTarget.new(fork, 'd1', 'fig') }
+    let(:pine) { Dude::Helpers::Target::MoveTarget.new('pine', 'r1', 'fig') }
+    let(:dew) { Dude::Helpers::Target::MoveTarget.new(fork, 'd1', 'fig') }
     let(:set) { [pine] }
     let(:moved) { [pine, dew] }
     let(:fork) { 'pine ⑂ dew' }

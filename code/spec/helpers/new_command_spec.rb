@@ -25,7 +25,7 @@ describe Dude::Helpers::NewCommand do
   let(:targets) { Object.new }
   let(:selection) { Object.new }
   let(:roster) { Object.new }
-  let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig') }
+  let(:otter) { Dude::Helpers::Target::MoveTarget.new('otter', 'o1', 'fig') }
   let(:taken) { "failed: otter ⑂ kit is there already\n" }
   let(:made) { "made: otter ⑂ kit\n" }
   let(:lark_made) { "made: lark ⑂ kit\n" }
@@ -41,7 +41,7 @@ describe Dude::Helpers::NewCommand do
     stub(registry).roster { rows }
     stub(registry).known_rows { rows }
     stub(registry).parentage { parentage }
-    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(Dude::Dudes::Roster).new { roster }
   end
@@ -384,8 +384,8 @@ describe Dude::Helpers::NewCommand do
 
   context 'when the set holds two cores and a fork' do
     let(:words) { %w[dom fig new fork kit] }
-    let(:lark) { Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig') }
-    let(:dew) { Dude::Helpers::MoveTarget.new('otter ⑂ dew', 'o2', 'fig') }
+    let(:lark) { Dude::Helpers::Target::MoveTarget.new('lark', 'l1', 'fig') }
+    let(:dew) { Dude::Helpers::Target::MoveTarget.new('otter ⑂ dew', 'o2', 'fig') }
     let(:refused) { "failed: otter ⑂ dew is a fork\n" }
     let(:set_out) { "the set\nmade: otter ⑂ kit\nmade: lark ⑂ kit\n" }
     let(:rows) do
@@ -414,7 +414,7 @@ describe Dude::Helpers::NewCommand do
 
   context 'when a fork of a dude with no dom is made' do
     let(:words) { %w[@ otter new fork kit] }
-    let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', nil) }
+    let(:otter) { Dude::Helpers::Target::MoveTarget.new('otter', 'o1', nil) }
     let(:row) { { 'parent' => 'otter', 'fork' => 'kit' } }
 
     before do
@@ -469,7 +469,7 @@ describe Dude::Helpers::NewCommand do
 
   context 'when one fork of a set is taken' do
     let(:words) { %w[dom fig new fork kit] }
-    let(:lark) { Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig') }
+    let(:lark) { Dude::Helpers::Target::MoveTarget.new('lark', 'l1', 'fig') }
     let(:rows) do
       {
         'otter ⑂ kit' => { 'id' => 'k1', 'parent' => 'otter', 'fork' => 'kit' }

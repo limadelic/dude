@@ -2,7 +2,7 @@ require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/mv_names'
 require_relative '../../../../lib/dude/dudes/sleep/parked'
 require_relative '../../../../lib/dude/dudes/aside'
-require_relative '../../../../lib/dude/helpers/move_target'
+require_relative '../../../../lib/dude/helpers/target/move_target'
 require 'fileutils'
 require 'json'
 require 'tmpdir'
@@ -26,7 +26,7 @@ describe Dude::Dudes::Moves::MvNames do
   def fresh = Dude::Transcript::DudeRegistry.new.tap(&:load)
 
   def rename(name, dom, id = 'o1')
-    move = Dude::Helpers::MoveTarget.new(name, id, dom)
+    move = Dude::Helpers::Target::MoveTarget.new(name, id, dom)
     described_class.rename([move], 'wren', fresh)
   end
 
@@ -141,7 +141,7 @@ describe Dude::Dudes::Moves::MvNames do
         .to eq("# wren\n\n## Locals\n\n- otter: x\n")
 
       described_class.rename(
-        [Dude::Helpers::MoveTarget.new('wren', 'o1', 'plum')], 'walt', fresh
+        [Dude::Helpers::Target::MoveTarget.new('wren', 'o1', 'plum')], 'walt', fresh
       )
       walt = fresh.roster.dig('walt', 'home')
       expect(read_home(walt, 'CLAUDE.md'))

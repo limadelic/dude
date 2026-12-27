@@ -1,5 +1,5 @@
 require_relative '../../dudes/parentage'
-require_relative '../move_target'
+require_relative '../target/move_target'
 require_relative 'mover'
 
 module Dude
@@ -39,7 +39,9 @@ module Dude
           rows.keys
             .select { |name| owner.parent(name) == dude.name }
             .select { |name| owner.dom(name) == dude.dom }
-            .map { |name| MoveTarget.new(name, rows[name]['id'], dude.dom) }
+            .map do |name|
+              Target::MoveTarget.new(name, rows[name]['id'], dude.dom)
+            end
         end
 
         private

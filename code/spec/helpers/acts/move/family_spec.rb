@@ -8,7 +8,7 @@ describe Dude::Helpers::Acts::Family do
   let(:registry) { Object.new }
   let(:mover) { Object.new }
   let(:out) { StringIO.new }
-  let(:heron) { Dude::Helpers::MoveTarget.new('heron', 'h1', dom) }
+  let(:heron) { Dude::Helpers::Target::MoveTarget.new('heron', 'h1', dom) }
   let(:line) { "moved heron: dom/fig🔴 → dom/fig🔴⑂feat\n" }
   let(:doms) do
     {

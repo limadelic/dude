@@ -3,7 +3,7 @@ require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/birth/start_folder'
 require_relative 'attempt'
 require_relative 'relaunch'
-require_relative '../targets'
+require_relative '../target/targets'
 require_relative '../usage'
 
 module Dude
@@ -30,9 +30,9 @@ module Dude
 
         def targets(takeover: true)
           check
-          return Targets.new(@words, @registry).call if takeover
+          return Target::Targets.new(@words, @registry).call if takeover
 
-          Targets.new(@words, @registry, takeover: false).call
+          Target::Targets.new(@words, @registry, takeover: false).call
         end
 
         private

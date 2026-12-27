@@ -14,8 +14,8 @@ describe Dude::Helpers::Power::SwitchCommand do
   let(:revive) { Object.new }
   let(:failing) { Object.new }
   let(:caller_id) { nil }
-  let(:otter) { Dude::Helpers::MoveTarget.new('otter', 's1', 'plum') }
-  let(:gull) { Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum') }
+  let(:otter) { Dude::Helpers::Target::MoveTarget.new('otter', 's1', 'plum') }
+  let(:gull) { Dude::Helpers::Target::MoveTarget.new('gull', 'g1', 'plum') }
   let(:dudes) { [otter] }
   let(:folder) { '/fixture/plum' }
   let(:stopped) { "stopped\n" }
@@ -43,7 +43,7 @@ describe Dude::Helpers::Power::SwitchCommand do
 
   before do
     stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { caller_id }
-    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
   end
 
@@ -188,7 +188,7 @@ describe Dude::Helpers::Power::SwitchCommand do
     end
 
     context 'when the dude has no session id' do
-      let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', nil, 'plum')] }
+      let(:dudes) { [Dude::Helpers::Target::MoveTarget.new('otter', nil, 'plum')] }
       let(:text) { "failed: no session: otter\n" }
 
       before do
@@ -200,7 +200,7 @@ describe Dude::Helpers::Power::SwitchCommand do
     end
 
     context 'when the dude has no dom' do
-      let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', 's1', nil)] }
+      let(:dudes) { [Dude::Helpers::Target::MoveTarget.new('otter', 's1', nil)] }
       let(:text) { "failed: otter: no folder\n" }
 
       before do

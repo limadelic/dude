@@ -1,5 +1,5 @@
 require_relative '../../refusal'
-require_relative '../move_target'
+require_relative '../target/move_target'
 
 module Dude
   module Helpers
@@ -41,7 +41,7 @@ module Dude
           @kit.unfork(dude.name, name, dom, @registry)
           reload
           @kit.rehome(name, dom, @registry)
-          MoveTarget.new(name, dude.id, dude.dom)
+          Target::MoveTarget.new(name, dude.id, dude.dom)
         end
 
         def move(dudes, dom)

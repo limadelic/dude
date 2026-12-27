@@ -1,6 +1,6 @@
 require_relative '../../grammar/default_name'
 require_relative '../../helpers'
-require_relative '../../helpers/targets'
+require_relative '../../helpers/target/targets'
 
 module Dude
   module Display
@@ -8,7 +8,7 @@ module Dude
       class Session
         KEY = 'CLAUDE_CODE_SESSION_ID'
 
-        def initialize(env: ENV, targets: Helpers::Targets)
+        def initialize(env: ENV, targets: Helpers::Target::Targets)
           @env = env
           @targets = targets
         end

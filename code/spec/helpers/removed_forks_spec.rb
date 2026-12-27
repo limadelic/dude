@@ -1,10 +1,10 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/dude_registry'
-require_relative '../../lib/dude/helpers/move_target'
+require_relative '../../lib/dude/helpers/target/move_target'
 require_relative '../../lib/dude/dudes/lists/list'
 require_relative '../../lib/dude/dudes/roster'
 require_relative '../../lib/dude/helpers/caller_local'
-require_relative '../../lib/dude/helpers/known_target'
+require_relative '../../lib/dude/helpers/target/known_target'
 require_relative '../../lib/dude/dom/jobs/owned'
 
 OAK_SILOS = {
@@ -153,7 +153,7 @@ describe Dude::Helpers::CallerLocal do
   it('gives a kept fork its removed parent dom') { expect(dom).to eq('plum') }
 end
 
-describe Dude::Helpers::KnownTarget do
+describe Dude::Helpers::Target::KnownTarget do
   include RR::DSL
 
   let(:silos) { OAK_SILOS }

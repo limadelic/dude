@@ -1,7 +1,7 @@
 require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/targets'
+require_relative '../../lib/dude/helpers/target/targets'
 
-describe Dude::Helpers::Targets do
+describe Dude::Helpers::Target::Targets do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
@@ -49,7 +49,7 @@ describe Dude::Helpers::Targets do
 
     it 'gives the name, id and dom of a dude with a roster row' do
       expect(sut.call).to eq(
-        [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')]
+        [Dude::Helpers::Target::MoveTarget.new('wren', 'w1', 'fig')]
       )
       expect(calls).to eq([[:rows]])
     end
@@ -71,7 +71,7 @@ describe Dude::Helpers::Targets do
 
       it 'gives the live session id' do
         expect(sut.call).to eq(
-          [Dude::Helpers::MoveTarget.new('wren', 'w9', 'fig')]
+          [Dude::Helpers::Target::MoveTarget.new('wren', 'w9', 'fig')]
         )
       end
     end
@@ -88,7 +88,7 @@ describe Dude::Helpers::Targets do
 
       it 'keeps the roster session id' do
         expect(sut.call).to eq(
-          [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')]
+          [Dude::Helpers::Target::MoveTarget.new('wren', 'w1', 'fig')]
         )
       end
     end
@@ -98,7 +98,7 @@ describe Dude::Helpers::Targets do
 
       it 'gives the id from the agents and the dom from the assignment' do
         expect(sut.call).to eq(
-          [Dude::Helpers::MoveTarget.new('heron', 'h1', 'plum')]
+          [Dude::Helpers::Target::MoveTarget.new('heron', 'h1', 'plum')]
         )
         expect(calls).to eq([[:rows], [:assignment, []], [:dom_of, 'heron']])
       end
@@ -129,7 +129,7 @@ describe Dude::Helpers::Targets do
 
       it 'gives the id from the parked store' do
         expect(sut.call).to eq(
-          [Dude::Helpers::MoveTarget.new('wren ⑂ tern', 't1', 'fig')]
+          [Dude::Helpers::Target::MoveTarget.new('wren ⑂ tern', 't1', 'fig')]
         )
       end
     end
@@ -145,7 +145,7 @@ describe Dude::Helpers::Targets do
 
       it 'gives the id from the parked store and no dom' do
         expect(sut.call).to eq(
-          [Dude::Helpers::MoveTarget.new('wick', 'p1', nil)]
+          [Dude::Helpers::Target::MoveTarget.new('wick', 'p1', nil)]
         )
       end
     end
@@ -184,7 +184,7 @@ describe Dude::Helpers::Targets do
 
       it 'gives only the live session of the name' do
         expect(sut.call).to eq(
-          [Dude::Helpers::MoveTarget.new('otter', 'o9', 'plum')]
+          [Dude::Helpers::Target::MoveTarget.new('otter', 'o9', 'plum')]
         )
       end
     end
@@ -267,7 +267,7 @@ describe Dude::Helpers::Targets do
 
       it 'gives the roster id' do
         expect(sut.call).to eq(
-          [Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig')]
+          [Dude::Helpers::Target::MoveTarget.new('wren', 'w1', 'fig')]
         )
       end
     end

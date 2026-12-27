@@ -12,14 +12,14 @@ describe Dude::Helpers::Acts::ColorCommand do
   let(:calls) { [] }
   let(:dudes) do
     [
-      Dude::Helpers::MoveTarget.new('lark', 'l1', 'fig'),
-      Dude::Helpers::MoveTarget.new('finch', 'f1', 'fig')
+      Dude::Helpers::Target::MoveTarget.new('lark', 'l1', 'fig'),
+      Dude::Helpers::Target::MoveTarget.new('finch', 'f1', 'fig')
     ]
   end
   let(:paints) { { 'l1' => true, 'f1' => true } }
 
   before do
-    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
     stub(Dude::Dudes::Paint).new do |id, color|
       calls << [:paint, id, color]
@@ -134,7 +134,7 @@ describe Dude::Helpers::Acts::ColorCommand, 'when the set takes -color' do
   let(:registry) { Object.new }
 
   before do
-    stub(Dude::Helpers::Targets).new(words, registry) { Struct.new(:call).new([]) }
+    stub(Dude::Helpers::Target::Targets).new(words, registry) { Struct.new(:call).new([]) }
     stub(Dude::Helpers::Selection).new(words, registry) { Struct.new(:call).new(nil) }
   end
 
@@ -153,12 +153,12 @@ describe Dude::Helpers::Acts::ColorCommand, 'bare color outside a session' do
 
   before do
     stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
-    stub(targets).call { [Dude::Helpers::MoveTarget.new('ann', 'sid', nil)] }
+    stub(targets).call { [Dude::Helpers::Target::MoveTarget.new('ann', 'sid', nil)] }
     stub(Dude::Dudes::Paint).job_of('sid') { job }
   end
 
   it 'reads the live holder and takes no removed dude over' do
-    mock(Dude::Helpers::Targets).new(Dude::Grammar::DefaultName::TARGET, registry, takeover: false) { targets }
+    mock(Dude::Helpers::Target::Targets).new(Dude::Grammar::DefaultName::TARGET, registry, takeover: false) { targets }
     dont_allow(Dude::Dudes::Aside).takeover
 
     expect { sut.call }.to output("  \e[30;42mgreen\e[0m\n").to_stdout
@@ -174,8 +174,8 @@ describe Dude::Helpers::Acts::ColorCommand, 'a dude with no dom' do
   let(:sut) { described_class.new(words, registry) }
 
   before do
-    stub(Dude::Helpers::Targets).new(words, registry) { targets }
-    stub(targets).call { [Dude::Helpers::MoveTarget.new('finch', 'f1', nil)] }
+    stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
+    stub(targets).call { [Dude::Helpers::Target::MoveTarget.new('finch', 'f1', nil)] }
     stub(Dude::Helpers::Selection).new(words, registry) { Struct.new(:call).new(nil) }
   end
 

@@ -10,7 +10,7 @@ require_relative '../dudes/paint'
 require_relative 'caller_local'
 require_relative 'new_forks'
 require_relative 'selection'
-require_relative 'targets'
+require_relative 'target/targets'
 require_relative 'usage'
 
 module Dude
@@ -77,7 +77,7 @@ module Dude
         exit 1 if failed.any?
       end
 
-      def targets = Targets.new(@words, @registry).call
+      def targets = Target::Targets.new(@words, @registry).call
 
       def suffix = @sentence.words.drop(1).join(' ')
 

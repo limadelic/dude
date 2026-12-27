@@ -7,7 +7,7 @@ describe Dude::Helpers::Acts::Crew do
   let(:sut) { described_class.new(:old, kit) }
   let(:kit) { Object.new }
   let(:family) { Object.new }
-  let(:walter) { Dude::Helpers::MoveTarget.new('walter', 'w2', nil) }
+  let(:walter) { Dude::Helpers::Target::MoveTarget.new('walter', 'w2', nil) }
 
   before { stub(kit).aside(:old) { aside } }
 

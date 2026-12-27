@@ -1,6 +1,6 @@
 require_relative '../../dom/jobs/sort'
 require_relative '../../grammar/sentence'
-require_relative '../targets'
+require_relative '../target/targets'
 require_relative '../usage'
 
 module Dude
@@ -31,7 +31,7 @@ module Dude
         end
 
         def doms
-          Targets.new(@words, @registry).call.map(&:dom).compact.uniq
+          Target::Targets.new(@words, @registry).call.map(&:dom).compact.uniq
         end
       end
     end

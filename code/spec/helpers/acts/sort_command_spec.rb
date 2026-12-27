@@ -13,13 +13,13 @@ describe Dude::Helpers::Acts::SortCommand do
   let(:calls) { [] }
   let(:dudes) do
     [
-      Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig'),
-      Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
+      Dude::Helpers::Target::MoveTarget.new('wren', 'w1', 'fig'),
+      Dude::Helpers::Target::MoveTarget.new('dew', 'd1', 'fig')
     ]
   end
 
   before do
-    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
     stub(Dude::Dom::Jobs::Sort).new { |dom| calls << [:sort, dom] && sorter }
     stub(sorter).call
@@ -40,8 +40,8 @@ describe Dude::Helpers::Acts::SortCommand do
     context 'when the set has dudes of two doms' do
       let(:dudes) do
         [
-          Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig'),
-          Dude::Helpers::MoveTarget.new('heron', 'h1', 'plum')
+          Dude::Helpers::Target::MoveTarget.new('wren', 'w1', 'fig'),
+          Dude::Helpers::Target::MoveTarget.new('heron', 'h1', 'plum')
         ]
       end
 
@@ -54,8 +54,8 @@ describe Dude::Helpers::Acts::SortCommand do
     context 'when a dude has no dom' do
       let(:dudes) do
         [
-          Dude::Helpers::MoveTarget.new('wren', 'w1', nil),
-          Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
+          Dude::Helpers::Target::MoveTarget.new('wren', 'w1', nil),
+          Dude::Helpers::Target::MoveTarget.new('dew', 'd1', 'fig')
         ]
       end
 

@@ -11,9 +11,9 @@ describe Dude::Helpers::Power::RetireCommand do
   let(:retirement) { Object.new }
   let(:park) { Object.new }
   let(:writer) { Object.new }
-  let(:otter) { Dude::Helpers::MoveTarget.new('otter', 'o1', 'plum') }
+  let(:otter) { Dude::Helpers::Target::MoveTarget.new('otter', 'o1', 'plum') }
   let(:dudes) { [otter] }
-  let(:gull) { Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum') }
+  let(:gull) { Dude::Helpers::Target::MoveTarget.new('gull', 'g1', 'plum') }
   let(:gull_park) { Object.new }
   let(:fork) { 'otter ⑂ fig' }
   let(:both) { "failed: otter: no room\nremoved: gull\n" }
@@ -32,7 +32,7 @@ describe Dude::Helpers::Power::RetireCommand do
   end
 
   before do
-    stub(Dude::Helpers::Targets).new(words, registry) { targets }
+    stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
     stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
     stub(park).call
@@ -83,7 +83,7 @@ describe Dude::Helpers::Power::RetireCommand do
 
     context 'when the fork has no id' do
       let(:kit) { 'otter ⑂ kit' }
-      let(:dudes) { [Dude::Helpers::MoveTarget.new(kit, nil, 'plum')] }
+      let(:dudes) { [Dude::Helpers::Target::MoveTarget.new(kit, nil, 'plum')] }
 
       before do
         mock(Dude::Dudes::Sleep::Park).new(kit, nil, dead: true) { park }

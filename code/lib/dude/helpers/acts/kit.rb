@@ -6,7 +6,7 @@ require_relative '../../dudes/moves/relocate/move'
 require_relative '../../dudes/moves/rename'
 require_relative '../../dudes/moves/unfork'
 require_relative '../../transcript/dude_registry'
-require_relative '../targets'
+require_relative '../target/targets'
 require_relative 'family'
 
 module Dude
@@ -20,7 +20,7 @@ module Dude
         def store(registry) = Dude::Dom::Store.new(registry)
 
         def dudes(registry)
-          Targets.new(@words, registry, takeover: false).call
+          Target::Targets.new(@words, registry, takeover: false).call
         end
 
         def free!(dudes, name, registry)

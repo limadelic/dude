@@ -7,7 +7,7 @@ describe Dude::Helpers::Acts::Family do
   let(:sut) { described_class.new('plum', registry, mover) }
   let(:registry) { Object.new }
   let(:mover) { Object.new }
-  let(:reed) { Dude::Helpers::MoveTarget.new('reed', 'r1', 'fig') }
+  let(:reed) { Dude::Helpers::Target::MoveTarget.new('reed', 'r1', 'fig') }
   let(:roster) do
     {
       'reed' => { 'id' => 'r1', 'dom' => 'fig' },
@@ -27,7 +27,7 @@ describe Dude::Helpers::Acts::Family do
   end
 
   describe 'a dude in the dom already' do
-    let(:dude) { Dude::Helpers::MoveTarget.new('pine', 'p1', 'plum') }
+    let(:dude) { Dude::Helpers::Target::MoveTarget.new('pine', 'p1', 'plum') }
 
     before { dont_allow(mover).check }
 

@@ -2,7 +2,7 @@ require_relative '../../loops/agents'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/talk/message'
 require_relative '../power/attempt'
-require_relative '../targets'
+require_relative '../target/targets'
 require_relative '../usage'
 
 module Dude
@@ -28,7 +28,7 @@ module Dude
           return usage if @sentence.terms.empty?
           return too_wide if too_wide?
 
-          deliver_to Targets.new(@words, @registry).call
+          deliver_to Target::Targets.new(@words, @registry).call
         end
 
         def deliver_to(dudes)

@@ -1,12 +1,12 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/moves/rename'
-require_relative '../../../../lib/dude/helpers/move_target'
+require_relative '../../../../lib/dude/helpers/target/move_target'
 
 describe Dude::Dudes::Moves::Rename do
   include RR::DSL
 
   let(:sut) { described_class.new(dudes, new_name, registry) }
-  let(:dudes) { [Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig')] }
+  let(:dudes) { [Dude::Helpers::Target::MoveTarget.new('otter', 'o1', 'fig')] }
   let(:new_name) { 'wren' }
   let(:registry) { Object.new }
   let(:home) { '/fig/otter' }
@@ -70,8 +70,8 @@ describe Dude::Dudes::Moves::Rename do
     context 'with two dudes' do
       let(:dudes) do
         [
-          Dude::Helpers::MoveTarget.new('otter', 'o1', 'fig'),
-          Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig')
+          Dude::Helpers::Target::MoveTarget.new('otter', 'o1', 'fig'),
+          Dude::Helpers::Target::MoveTarget.new('dew', 'd1', 'fig')
         ]
       end
       let(:failure) { "failed: one name for 2 dudes\n" }

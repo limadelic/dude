@@ -71,7 +71,7 @@ describe Dude::Helpers::Acts::Kit do
 
   describe '#dudes' do
     before do
-      mock(Dude::Helpers::Targets)
+      mock(Dude::Helpers::Target::Targets)
         .new(['wren'], :rows, takeover: false) { job }
       mock(job).call { [:wren] }
     end

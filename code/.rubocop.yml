@@ -7,7 +7,7 @@ Eli/StepList:
 Eli/RealObject:
   Ours: Dude
   Values:
-    - Dude::Helpers::MoveTarget
+    - Dude::Helpers::Target::MoveTarget
   Severity: info
 
 Eli/FilesPerFolder:

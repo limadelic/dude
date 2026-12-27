@@ -1,11 +1,11 @@
 require_relative '../spec_helper'
-require_relative '../../lib/dude/helpers/targets'
+require_relative '../../lib/dude/helpers/target/targets'
 require_relative '../../lib/dude/transcript/dude_registry'
 require 'json'
 require 'tmpdir'
 require 'fileutils'
 
-describe Dude::Helpers::Targets do
+describe Dude::Helpers::Target::Targets do
   include RR::DSL
 
   let(:home) { Dir.mktmpdir }

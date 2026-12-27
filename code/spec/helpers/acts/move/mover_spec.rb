@@ -1,6 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/helpers/acts/mover'
-require_relative '../../../../lib/dude/helpers/move_target'
+require_relative '../../../../lib/dude/helpers/target/move_target'
 
 describe Dude::Helpers::Acts::Mover do
   include RR::DSL
@@ -12,7 +12,7 @@ describe Dude::Helpers::Acts::Mover do
   let(:job) { Object.new }
   let(:roster) { Object.new }
   let(:homes) { Object.new }
-  let(:wren) { Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig') }
+  let(:wren) { Dude::Helpers::Target::MoveTarget.new('wren', 'w1', 'fig') }
   let(:rows) { { 'wren' => { 'id' => 'w1' } } }
 
   before do

@@ -8,9 +8,9 @@ describe Dude::Helpers::Acts::Crew do
   let(:kit) { Object.new }
   let(:family) { Object.new }
   let(:store) { Object.new }
-  let(:wren) { Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig') }
-  let(:dew) { Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig') }
-  let(:pine) { Dude::Helpers::MoveTarget.new('pine', 'w1', 'fig') }
+  let(:wren) { Dude::Helpers::Target::MoveTarget.new('wren', 'w1', 'fig') }
+  let(:dew) { Dude::Helpers::Target::MoveTarget.new('dew', 'd1', 'fig') }
+  let(:pine) { Dude::Helpers::Target::MoveTarget.new('pine', 'w1', 'fig') }
 
   before do
     stub(kit).family('plum', :old) { family }

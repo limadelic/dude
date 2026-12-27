@@ -6,9 +6,9 @@ describe Dude::Helpers::Acts::MoveCommand do
 
   let(:sut) { described_class.new(words, nil, crew) }
   let(:crew) { Object.new }
-  let(:reed) { Dude::Helpers::MoveTarget.new('reed', 'id-reed', 'fig') }
-  let(:oak) { Dude::Helpers::MoveTarget.new('oak', 'id-oak', 'fig') }
-  let(:renamed) { Dude::Helpers::MoveTarget.new('pine', 'id-reed', 'fig') }
+  let(:reed) { Dude::Helpers::Target::MoveTarget.new('reed', 'id-reed', 'fig') }
+  let(:oak) { Dude::Helpers::Target::MoveTarget.new('oak', 'id-oak', 'fig') }
+  let(:renamed) { Dude::Helpers::Target::MoveTarget.new('pine', 'id-reed', 'fig') }
   let(:dudes) { [reed] }
   let(:fork_off) { [Dude::Dom::Unknown, 'failed: crow is off'] }
   let(:taken) { [Dude::Refusal, 'pine is there already'] }
