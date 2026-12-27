@@ -31,9 +31,7 @@ describe Dude::Dudes::Sleep::Revive do
       mock(restore).call
     end
 
-    it('restores the dude that came up and returns nothing') do
-      expect(result).to eq({})
-    end
+    it('restores the dude that came up') { expect(result).to eq({}) }
   end
 
   context 'when the state of the dude that came up is not there' do
@@ -51,9 +49,7 @@ describe Dude::Dudes::Sleep::Revive do
 
     let(:no_state) { "no state for job #{job}" }
 
-    it('fails the dude with the no state line') do
-      expect(failed).to eq({ 'robin' => no_state })
-    end
+    it('fails the dude') { expect(failed).to eq('robin' => no_state) }
 
     context 'when the next run starts' do
       subject(:next_failed) do
@@ -87,13 +83,14 @@ describe Dude::Dudes::Sleep::Revive do
     end
 
     let(:no_state) { "no state for job #{job}" }
+    let(:expected) { { 'robin' => no_state } }
 
-    it('fails only the dude with no state') do
-      expect(failed).to eq({ 'robin' => no_state })
-    end
+    it('fails only the one with no state') { expect(failed).to eq(expected) }
   end
 
   context 'when no session comes up in 60 s' do
+    let(:states) { { 'robin' => 'idle' } }
+
     before do
       mock(clock).call { 0.0 }
       mock(clock).call { 59.5 }
@@ -104,16 +101,13 @@ describe Dude::Dudes::Sleep::Revive do
       dont_allow(Dude::Dudes::Sleep::Restore).new
     end
 
-    it('returns the state of the dude after 60 s') do
-      expect(result).to eq({ 'robin' => 'idle' })
-    end
+    it('returns the state of the dude') { expect(result).to eq(states) }
 
     context 'when two dudes are launched' do
       let(:launches) { { 'robin' => job, 'wren' => '5e6f7a8b' } }
+      let(:states) { { 'robin' => 'idle', 'wren' => 'no job' } }
 
-      it('returns the state of each, no job for the one with no row') do
-        expect(result).to eq({ 'robin' => 'idle', 'wren' => 'no job' })
-      end
+      it('returns the state of each') { expect(result).to eq(states) }
     end
   end
 
@@ -128,9 +122,7 @@ describe Dude::Dudes::Sleep::Revive do
       mock(restore).call
     end
 
-    it('reads the parked file and the agents by default') do
-      expect(result).to eq({})
-    end
+    it('reads the parked file and agents') { expect(result).to eq({}) }
   end
 
   context 'when no clock is given' do
