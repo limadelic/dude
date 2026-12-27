@@ -28,10 +28,11 @@ module Dude
           registry.removed_rows.dig(name, 'home')
         end
 
-        def initialize(home, old, new)
+        def initialize(home, old, new, files: File)
           @home = home
           @old = old
           @new = new
+          @files = files
         end
 
         def call
@@ -42,7 +43,7 @@ module Dude
 
         def retitle(file)
           path = File.join(@home, file)
-          return unless File.exist?(path)
+          return unless @files.exist?(path)
 
           change(path, file)
         rescue SystemCallError
@@ -50,11 +51,11 @@ module Dude
         end
 
         def change(path, file)
-          text = File.read(path, encoding: 'UTF-8')
+          text = @files.read(path, encoding: 'UTF-8')
           return puts("left: #{path}") unless text.valid_encoding?
 
           changed = text.sub(FIRST[file]) { first_line(file, $~) }
-          File.write(path, changed) unless changed == text
+          @files.write(path, changed) unless changed == text
         end
 
         def first_line(file, match)
