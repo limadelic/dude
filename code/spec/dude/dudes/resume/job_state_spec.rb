@@ -87,6 +87,19 @@ describe Dude::Dudes::Resume::JobState do
     it('gives the flags of the resume job') { expect(sut.flags).to eq(flags) }
   end
 
+  context 'when the own job and the resume job have flags' do
+    let(:id_found) { job_path }
+    let(:resume_found) { resume_path }
+    let(:other) { JSON.generate('respawnFlags' => ['--model', 'opus']) }
+
+    before do
+      stub(disk).read(job_path) { json }
+      stub(disk).read(resume_path) { other }
+    end
+
+    it('takes the own job flags first') { expect(sut.flags).to eq(flags) }
+  end
+
   context 'when no job is found' do
     it('gives no flags') { expect(sut.flags).to be_nil }
   end
