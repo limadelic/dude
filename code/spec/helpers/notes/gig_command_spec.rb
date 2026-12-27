@@ -8,22 +8,26 @@ describe Dude::Helpers::Notes::GigCommand do
   let(:words) { %w[solos gig] }
   let(:registry) { Object.new }
   let(:selection) { Object.new }
-  let(:roster) do
-    { 'wren' => { 'type' => 'solo' }, 'oak' => { 'type' => 'core' } }
-  end
-  let(:names) { roster.keys }
+  let(:parentage) { Object.new }
+  let(:names) { %w[wren oak] }
   let(:texts) do
-    { 'wren' => 'tends the wren yard', 'oak' => 'runs the oak core' }
+    { 'wren.md' => 'tends the wren yard', 'oak.md' => 'runs the oak core' }
   end
 
   before do
-    stub(registry).roster { roster }
-    stub(registry).parentage { Dude::Dudes::Parentage.new(roster) }
+    stub(registry).parentage { parentage }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).dude_names { names }
-    stub(Dude::Local::Resolver).new { |input, _| Struct.new(:path).new(input['name']) }
-    stub(Dude::Local::Field).new do |path, key|
-      Struct.new(:text).new(key == 'gig' ? texts[path] : nil)
+    stub(parentage).origin('wren') { 'wren' }
+    stub(parentage).origin('oak') { 'oak' }
+    stub(parentage).kind('wren') { 'solo' }
+    stub(parentage).kind('oak') { 'core' }
+    stub(Dude::Local::Resolver).path_of('wren') { 'wren.md' }
+    stub(Dude::Local::Resolver).path_of('oak') { 'oak.md' }
+    texts.each do |path, text|
+      field = Object.new
+      stub(Dude::Local::Field).new(path, 'gig') { field }
+      stub(field).text { text }
     end
   end
 
@@ -35,7 +39,7 @@ describe Dude::Helpers::Notes::GigCommand do
     context 'when only a core is in the set' do
       let(:names) { ['oak'] }
 
-      it 'prints nothing' do
+      it 'prints nothing for a core alone' do
         expect { sut.call }.to output('').to_stdout
       end
     end
