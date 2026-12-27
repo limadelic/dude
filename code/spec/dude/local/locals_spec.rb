@@ -83,4 +83,12 @@ describe Dude::Local::Locals do
       sut.call
     end
   end
+
+  context 'with no file on disk' do
+    let(:files) { {} }
+
+    it 'writes the section as the first text of the new file' do
+      expect(written).to eq(section)
+    end
+  end
 end
