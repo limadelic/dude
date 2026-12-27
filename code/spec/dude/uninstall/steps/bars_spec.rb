@@ -15,25 +15,29 @@ describe Dude::Uninstall::Steps::Bars do
   let(:now) { '{"input":"{}","window":null,"log":{},"models":{}}' }
   let(:texts) { {} }
   let(:names) { ['a-1.json'] }
+  let(:listing) { names }
   let(:link) { false }
   let(:plain) { true }
   let(:exist) { true }
   let(:empty) { false }
   let(:ok) { true }
   let(:repo) { true }
-  let(:marked) { repo }
+  let(:marked) { false }
   let(:answer) { ['', '', status] }
   let(:git) { ['git', '-C', '/h/dude/bars', 'ls-files', '--', '.'] }
 
   before do
     stub(dirs).exist?('/h/dude/bars') { exist }
-    stub(dirs).children('/h/dude/bars') { names }
+    stub(dirs).children('/h/dude/bars') { listing }
     stub(dirs).empty?('/h/dude/bars') { empty }
     stub(status).success? { ok }
     stub(shell).capture3(*git) { answer }
     stub(files).symlink?('/h/dude/bars') { link }
-    stub(files).exist? { _1.to_s.end_with?('/.git') ? marked : repo }
-    stub(files).lstat { stat }
+    stub(files).exist?(Pathname('/h/dude/bars/.git')) { repo }
+    stub(files).exist?(Pathname('/h/dude/.git')) { marked }
+    stub(files).exist?(Pathname('/h/.git')) { false }
+    stub(files).exist?(Pathname('/.git')) { false }
+    names.each { stub(files).lstat(File.join('/h/dude/bars', _1)) { stat } }
     stub(stat).file? { plain }
     stub(files).read { texts.fetch(_1, now) }
   end
@@ -99,7 +103,7 @@ describe Dude::Uninstall::Steps::Bars do
   end
 
   context 'with a folder that cannot be read' do
-    let(:names) { raise Errno::EACCES }
+    let(:listing) { raise Errno::EACCES }
 
     let(:note) { ['dude/bars (cannot read)'] }
 
