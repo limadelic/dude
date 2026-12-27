@@ -57,9 +57,9 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::Account).new({}) { account }
     end
 
-    it('draws the bar anyway') { expect(printed).to end_with(line) }
-
-    it('gives the pieces no session') { expect(printed).to end_with(line) }
+    it('draws the bar with no session') do
+      expect { sut.run }.to output(line).to_stdout
+    end
 
     let(:warning) do
       "Error parsing JSON: unexpected token 'not' at line 1 column 1\n"
@@ -100,9 +100,11 @@ describe Dude::StatusLine::Runner do
     let(:error) { "🧠 [ERROR: RuntimeError]\n" }
     let(:warning) { "Error: boom\n" }
 
-    it('rescues any standard error') { expect(printed).to end_with(error) }
+    it('rescues any standard error') { expect { sut.run }.not_to raise_error }
 
-    it('shows the error on the bar line') { expect(printed).to end_with(error) }
+    it('shows the error on the bar line') do
+      expect { sut.run }.to output(error).to_stdout
+    end
 
     it('warns the error') { expect { sut.run }.to output(warning).to_stderr }
   end
@@ -220,14 +222,18 @@ describe Dude::StatusLine::Runner do
     it('draws the line with no snapshot') { expect(printed).to end_with(line) }
   end
 
-  context 'when the default Display::Bar::State is stubbed to bar' do
+  context 'when the default Display::Bar::State is stubbed to enable usage' do
     let(:sut) do
       described_class.new(input.to_json, bars: bars, sections: sections)
     end
 
-    before { stub(Dude::Display::Bar::State).new { bar } }
+    before do
+      stub(Dude::Display::Bar::State).new { bar }
+      stub(bar).enabled { %w[usage] }
+      mock(builder).build(%w[usage]) { %w[🧠 🎭] }
+    end
 
-    it('draws the line with that bar') { expect(printed).to end_with(line) }
+    it('builds the pieces it enables') { expect(printed).to end_with(line) }
   end
 
   context 'when the default SectionBuilder is stubbed to builder' do
