@@ -4,9 +4,12 @@ require_relative '../../../lib/dude/dudes/roster'
 describe Dude::Dudes::Roster do
   include RR::DSL
 
-  let(:sut) { described_class.new('/fig', store: store, cores: cores) }
+  let(:sut) do
+    described_class.new('/fig', store: store, cores: cores, lock: lock)
+  end
   let(:store) { Object.new }
   let(:cores) { Object.new }
+  let(:lock) { Object.new }
   let(:fig) { { 'id' => 'f1' } }
   let(:oak) { { 'id' => 'o1' } }
   let(:doms) { { 'robin' => { 'label' => '🐦⑂' } } }
@@ -16,6 +19,7 @@ describe Dude::Dudes::Roster do
     text = JSON.generate(data)
     stub(store).read { JSON.parse(text) }
     stub(cores).follow { |*, &work| work.call }
+    stub(lock).hold { |&work| work.call }
   end
 
   def rows(dudes, doms = self.doms)
@@ -186,7 +190,7 @@ describe Dude::Dudes::Roster do
     it('makes the row a solo') { mock(store).save(rows(dudes)) }
 
     context 'with the real cores' do
-      let(:sut) { described_class.new(store: store, cores: real) }
+      let(:sut) { described_class.new(store: store, cores: real, lock: lock) }
       let(:real) { described_class::Cores.new(locals) }
       let(:locals) { Object.new }
       let(:local) { Object.new }
@@ -207,11 +211,48 @@ describe Dude::Dudes::Roster do
       stub(Dude::Transcript::DudeRegistry).path { '/fig' }
       stub(described_class::Store).new('/fig') { store }
       stub(described_class::Cores).new { cores }
+      stub(described_class::Lock).new('/fig') { lock }
     end
 
     after { sut.move('silos', 'fig', 'plum') }
 
     it('writes to them') { mock(store).save(is_a(Hash)) }
+  end
+
+  describe 'the lock' do
+    let(:events) { [] }
+    let(:held) { %i[hold read save release] }
+    let(:order) { record { sut.remove('silos', 'fig') } }
+
+    def record(&action)
+      action.call
+      events
+    end
+
+    before do
+      stub(lock).hold do |&work|
+        events << :hold
+        work.call
+        events << :release
+      end
+      stub(store).read do
+        events << :read
+        data
+      end
+      stub(store).save { events << :save }
+    end
+
+    it('reads and saves inside it') { expect(order).to eq(held) }
+
+    context 'when the last row is dropped' do
+      let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
+      let(:held) { %i[hold read read discard] }
+      let(:order) { record { sut.drop('silos', 'fig') } }
+
+      before { stub(store).discard { events << :discard } }
+
+      it('discards the file inside it') { expect(order).to eq(held) }
+    end
   end
 
   describe '#rehome' do
