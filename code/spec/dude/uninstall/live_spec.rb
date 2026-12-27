@@ -2,15 +2,44 @@ require_relative '../../spec_helper'
 require 'dude/uninstall/live'
 
 describe Dude::Uninstall::Live do
-  it 'has no rows when claude is missing' do
-    allow(Dude::Launch::Child).to receive(:capture3).and_raise(Errno::ENOENT)
-    expect(described_class.rows).to be_nil
+  include RR::DSL
+
+  let(:child) { Dude::Launch::Child }
+  let(:command) { %w[claude agents --all --json] }
+  let(:status) { Object.new }
+  let(:good) { true }
+  let(:out) { '[{"name":"ann"}]' }
+
+  before do
+    stub(status).success? { good }
+    stub(child).capture3(*command) { [out, '', status] }
   end
 
-  it 'has no rows when claude prints what is not JSON' do
-    status = instance_double(Process::Status, success?: true)
-    allow(Dude::Launch::Child).to receive(:capture3)
-      .and_return(['{ nope', '', status])
-    expect(described_class.rows).to be_nil
+  it 'has the rows of claude' do
+    expect(described_class.rows).to eq([{ 'name' => 'ann' }])
+  end
+
+  context 'when claude exits non-zero' do
+    let(:good) { false }
+
+    it('has no rows') { expect(described_class.rows).to be_nil }
+  end
+
+  context 'when claude prints what is not JSON' do
+    let(:out) { '{ nope' }
+
+    it('has no rows') { expect(described_class.rows).to be_nil }
+  end
+
+  context 'when claude prints what is not a list' do
+    let(:out) { '{}' }
+
+    it('has no rows') { expect(described_class.rows).to be_nil }
+  end
+
+  context 'when claude is missing' do
+    before { stub(child).capture3(*command) { raise Errno::ENOENT } }
+
+    it('has no rows') { expect(described_class.rows).to be_nil }
   end
 end

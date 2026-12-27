@@ -1,0 +1,38 @@
+require_relative '../dom_links'
+require_relative '../job_orders'
+require_relative '../leftover'
+
+module Dude
+  class Uninstall
+    class Dudes
+      class Sweep
+        def initialize(home, folder, dom, notes, roster)
+          @home = home
+          @folder = folder
+          @dom = dom
+          @notes = notes
+          @roster = roster
+        end
+
+        def run(rows, gone)
+          @notes.concat(links(rows, gone.keys) + orders(gone))
+          @notes.concat(Leftover.new(@home, @notes).run(rows))
+        end
+
+        private
+
+        def links(rows, names)
+          dom = DomLinks.new(@dom, @folder, @roster.doms, rows, names)
+          dom.sweep(@roster, names)
+        end
+
+        def orders(gone)
+          return [] if gone.empty?
+
+          ids = gone.values.filter_map { _1['id'] }
+          JobOrders.new(@home, @folder, ids).run
+        end
+      end
+    end
+  end
+end

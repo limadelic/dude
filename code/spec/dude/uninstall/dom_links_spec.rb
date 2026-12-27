@@ -204,6 +204,26 @@ describe Dude::Uninstall::DomLinks do
       ]
   end
 
+  context 'with a home that has moved' do
+    let(:gone) { { 'ann' => { 'home' => "#{@root}/ann" } } }
+    let(:notes) { ["#{path('bob')} (points to a gone dude home)"] }
+
+    context 'with a relative link' do
+      before { link('bob', '../ann') }
+
+      it('names it') { expect(sut.plan.notes).to eq(notes) }
+    end
+
+    context 'with a link through another link' do
+      before do
+        link('alias', '..')
+        link('bob', "#{path('alias')}/ann")
+      end
+
+      it('names it') { expect(sut.plan.notes).to eq(notes) }
+    end
+  end
+
   it 'names a link to a stayed dude home' do
     link('bob', '/h/bob')
     rows = gone.merge('bob' => { 'home' => '/h/bob' })

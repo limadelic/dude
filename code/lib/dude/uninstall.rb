@@ -40,7 +40,7 @@ module Dude
     def stays_of(folder)
       cleanup = SettingsCleanup.new(settings, record, folder)
       @notes.concat(cleanup.run)
-      gone = Dudes.new(@home, folder, @dom, @notes).run
+      gone = Dudes.at(@home, folder, @dom, @notes).run
       @notes.concat(Parked.new(@home, folder, gone).run)
       rest(folder, cleanup)
     end
