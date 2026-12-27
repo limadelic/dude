@@ -7,13 +7,11 @@ describe Dude::StatusLine::Brain::Tokens::Percentage do
   describe '#of with compact window' do
     let(:sut) { described_class.new(session, '200000') }
 
-    it 'takes the share of the autocompact threshold' do
-      expect(sut.of(83_500)).to eq(50)
-    end
+    it('takes the share of the threshold') { expect(sut.of(83_500)).to eq(50) }
 
-    it 'takes zero tokens as zero' do
-      expect(sut.of(0)).to eq(0)
-    end
+    it('takes zero tokens as zero') { expect(sut.of(0)).to eq(0) }
+
+    it('caps the share at 100') { expect(sut.of(200_000)).to eq(100) }
   end
 
   describe '#of without compact window' do
@@ -21,14 +19,16 @@ describe Dude::StatusLine::Brain::Tokens::Percentage do
     let(:zero_size) { { 'context_window' => { 'context_window_size' => 0 } } }
     let(:zero) { described_class.new(zero_size, '0') }
 
-    it 'takes the share of the session window' do
-      expect(sut.of(86_000)).to eq(43)
-    end
+    it('shares the window') { expect(sut.of(86_000)).to eq(43) }
 
-    it 'rounds the share like the used percentage' do
-      expect(sut.of(65_200)).to eq(33)
-    end
+    it('rounds the share') { expect(sut.of(65_200)).to eq(33) }
 
     it('takes the default for zero') { expect(zero.of(50_000)).to eq(25) }
+  end
+
+  describe '#of with no context window and env window' do
+    let(:none) { described_class.new({}, '100000') }
+
+    it('takes the env window') { expect(none.of(50_000)).to eq(74) }
   end
 end

@@ -5,17 +5,16 @@ describe Dude::StatusLine::Brain::Tokens::Percentage do
   include RR::DSL
 
   let(:sut) { described_class.new(session) }
-
   let(:env_window) { nil }
-  let(:total_input_tokens) { nil }
-  let(:context_window_size) { nil }
-  let(:used_percentage) { nil }
+  let(:window_size) { nil }
+  let(:input) { nil }
+  let(:used) { nil }
 
   let(:session) do
     ctx = {}
-    ctx['total_input_tokens'] = total_input_tokens if total_input_tokens
-    ctx['context_window_size'] = context_window_size if context_window_size
-    ctx['used_percentage'] = used_percentage if used_percentage
+    ctx['total_input_tokens'] = input if input
+    ctx['context_window_size'] = window_size if window_size
+    ctx['used_percentage'] = used if used
     { 'context_window' => ctx }
   end
 
@@ -25,84 +24,101 @@ describe Dude::StatusLine::Brain::Tokens::Percentage do
     end
   end
 
-  describe '#value with compact window env' do
-    context 'window 100_000, input_tokens 63_650 equals 95%' do
-      let(:env_window) { '100000' }
-      let(:total_input_tokens) { 63650 }
-      let(:context_window_size) { 200000 }
+  describe '#value with the env window of 100_000' do
+    let(:env_window) { '100000' }
 
-      it 'calculates as (100000 - 33000) threshold' do
-        expect(sut.value).to eq(95)
-      end
+    context 'with a session of 200_000 and 63_650 tokens' do
+      let(:window_size) { 200_000 }
+      let(:input) { 63_650 }
+
+      it('shows 95 of the threshold') { expect(sut.value).to eq(95) }
     end
 
-    context 'window 200_000, input_tokens 83_500 equals 50%' do
-      let(:env_window) { '200000' }
-      let(:total_input_tokens) { 83500 }
-      let(:context_window_size) { 1000000 }
+    context 'with 66_999 tokens, just under the threshold' do
+      let(:input) { 66_999 }
 
-      it 'calculates as (200000 - 33000) threshold' do
-        expect(sut.value).to eq(50)
-      end
+      it('shows 99, not 100') { expect(sut.value).to eq(99) }
     end
 
-    context 'when env is 0 or invalid' do
-      let(:env_window) { '0' }
-      let(:total_input_tokens) { 20000 }
-      let(:context_window_size) { 100000 }
-      let(:used_percentage) { 42 }
+    context 'with 90_000 tokens, over the threshold' do
+      let(:input) { 90_000 }
 
-      it 'skips env and uses used_percentage' do
-        expect(sut.value).to eq(42)
-      end
+      it('caps the share at 100') { expect(sut.value).to eq(100) }
     end
 
-    context 'when context_window_size is 0 or missing' do
-      let(:env_window) { '100000' }
-      let(:total_input_tokens) { 25000 }
+    context 'with no session window size and 25_000 tokens' do
+      let(:input) { 25_000 }
 
-      it 'uses env value' do
-        expect(sut.value).to eq(37)
-      end
+      it('takes the env window') { expect(sut.value).to eq(37) }
     end
 
-    context 'when all three sources are present, uses the smallest' do
+    context 'with a session window of 80_000 and 40_000 tokens' do
       let(:env_window) { '80000' }
-      let(:total_input_tokens) { 40000 }
-      let(:context_window_size) { 100000 }
+      let(:window_size) { 100_000 }
+      let(:input) { 40_000 }
 
-      it 'env < context_window_size < default' do
-        expect(sut.value).to eq(85)
-      end
+      it('takes the smallest of the three') { expect(sut.value).to eq(85) }
     end
 
-    context 'when no tokens are present' do
+    context 'with a session window of 100_000 and 63_650 tokens' do
       let(:env_window) { '200000' }
-      let(:used_percentage) { 42 }
+      let(:window_size) { 100_000 }
+      let(:input) { 63_650 }
 
-      it 'falls back to used_percentage from session' do
-        expect(sut.value).to eq(42)
-      end
+      it('takes a smaller session window') { expect(sut.value).to eq(95) }
+    end
+
+    context 'with a 300_000 env and 63_650 tokens, no session size' do
+      let(:env_window) { '300000' }
+      let(:input) { 63_650 }
+
+      it('caps the window at 200_000') { expect(sut.value).to eq(38) }
     end
   end
 
-  describe '#value without compact window env' do
-    context 'with a 1M session' do
-      let(:total_input_tokens) { 63650 }
-      let(:context_window_size) { 1000000 }
-      let(:used_percentage) { 42 }
+  describe '#value with the env window of 200_000' do
+    let(:env_window) { '200000' }
 
-      it 'uses used_percentage' do
-        expect(sut.value).to eq(42)
-      end
+    context 'with a session of 1_000_000 and 83_500 tokens' do
+      let(:window_size) { 1_000_000 }
+      let(:input) { 83_500 }
+
+      it('shows 50 of the threshold') { expect(sut.value).to eq(50) }
+    end
+
+    context 'with no tokens and used 42' do
+      let(:used) { 42 }
+
+      it('falls back to used_percentage') { expect(sut.value).to eq(42) }
+    end
+  end
+
+  describe '#value with the env window at 0' do
+    let(:env_window) { '0' }
+    let(:window_size) { 100_000 }
+    let(:input) { 20_000 }
+    let(:used) { 42 }
+
+    it('skips env and uses used_percentage') { expect(sut.value).to eq(42) }
+  end
+
+  describe '#value without the env window' do
+    context 'with a 1_000_000 session and used 42' do
+      let(:window_size) { 1_000_000 }
+      let(:input) { 63_650 }
+      let(:used) { 42 }
+
+      it('uses used_percentage') { expect(sut.value).to eq(42) }
     end
 
     context 'with no used_percentage' do
-      let(:total_input_tokens) { 63650 }
+      let(:input) { 63_650 }
 
-      it 'shows 0' do
-        expect(sut.value).to eq(0)
-      end
+      it('shows 0') { expect(sut.value).to eq(0) }
     end
+  end
+
+  describe '#value with no context window' do
+    it('shows 0') { expect(described_class.new({}).value).to eq(0) }
   end
 end
