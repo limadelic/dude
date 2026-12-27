@@ -1,17 +1,19 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/status_file'
-require 'json'
 
 describe Dude::StatusLine::StatusFile do
   include RR::DSL
 
   let(:dir) { '/fixture/dude' }
   let(:path) { '/fixture/dude/status.json' }
+  let(:temp) { "#{path}.tmp.#{Process.pid}" }
+  let(:status) { { 'base' => 10 } }
+  let(:text) { '{"base":10}' }
 
   describe '.load' do
     before do
       stub(File).exist?(path) { true }
-      stub(JSON).load_file(path) { { 'base' => 10 } }
+      stub(File).read(path, encoding: Encoding::UTF_8) { text }
     end
 
     it 'returns the stored status' do
@@ -27,7 +29,7 @@ describe Dude::StatusLine::StatusFile do
     end
 
     context 'with a corrupt file' do
-      before { stub(JSON).load_file(path) { raise JSON::ParserError, 'bad' } }
+      let(:text) { '{"base":' }
 
       it 'returns an empty status' do
         expect(described_class.load(dir)).to eq({})
@@ -43,20 +45,25 @@ describe Dude::StatusLine::StatusFile do
     end
   end
 
-  describe '.save' do
+  describe '.save writes the temp file' do
     before do
-      stub(File).write(anything, anything)
+      mock(File).write(temp, '{"base":10}')
       stub(File).rename(anything, anything)
     end
 
     it 'writes the status as JSON to a temp file' do
-      mock(File).write(/status\.json\.tmp\./, '{"base":10}')
-      described_class.save(dir, 'base' => 10)
+      described_class.save(dir, status)
+    end
+  end
+
+  describe '.save renames the temp file' do
+    before do
+      mock(File).rename(temp, path)
+      stub(File).write(anything, anything)
     end
 
     it 'renames the temp file onto the status file' do
-      mock(File).rename(anything, path)
-      described_class.save(dir, 'base' => 10)
+      described_class.save(dir, status)
     end
   end
 end

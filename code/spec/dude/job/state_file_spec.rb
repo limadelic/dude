@@ -11,61 +11,78 @@ describe Dude::Job::StateFile do
   let(:merged) { state.merge(changes) }
   let(:pretty) { JSON.pretty_generate(state) }
   let(:files) { { path => pretty } }
+  let(:saved) { files[path] }
+  let(:bak) { files["#{path}.bak"] }
+  let(:parsed) { JSON.parse(saved) }
 
   before do
-    stub(File).read { |file| files.fetch(file) }
-    stub(File).write { |file, content| files[file] = content }
+    stub(File).read(path) { files[path] }
+    stub(File).write(anything, anything) { |file, text| files[file] = text }
   end
 
   describe 'a pretty file' do
-    it 'writes the merged fields, still pretty' do
-      sut.merge(changes)
-      expect(files[path]).to eq(JSON.pretty_generate(merged))
+    let(:want) { JSON.pretty_generate(merged) }
+
+    before { sut.merge(changes) }
+
+    it 'writes the merged fields, pretty' do
+      expect(saved).to eq(want)
     end
 
-    it 'keeps the other fields in their order' do
-      sut.merge(changes)
-      expect(JSON.parse(files[path]).keys).to eq(state.keys)
+    it 'keeps the field order' do
+      expect(parsed.keys).to eq(state.keys)
     end
 
     it 'keeps the old text in a .bak' do
-      sut.merge(changes)
-      expect(files["#{path}.bak"]).to eq(pretty)
+      expect(bak).to eq(pretty)
     end
   end
 
   describe 'a one-line file' do
-    before { files[path] = JSON.generate(state) }
+    let(:want) { JSON.generate(merged) }
 
-    it 'writes the merged fields, still one line' do
+    before do
+      files[path] = JSON.generate(state)
       sut.merge(changes)
-      expect(files[path]).to eq(JSON.generate(merged))
+    end
+
+    it 'writes the merged fields, one line' do
+      expect(saved).to eq(want)
     end
   end
 
   describe 'a file with a newline at the end' do
-    before { files[path] = "#{pretty}\n" }
+    let(:want) { "#{JSON.pretty_generate(merged)}\n" }
 
-    it 'writes the merged fields with the newline' do
+    before do
+      files[path] = "#{pretty}\n"
       sut.merge(changes)
-      expect(files[path]).to eq("#{JSON.pretty_generate(merged)}\n")
+    end
+
+    it 'keeps the newline at the end' do
+      expect(saved).to eq(want)
     end
   end
 
   describe 'a one-line file with a newline at the end' do
-    before { files[path] = "#{JSON.generate(state)}\n" }
+    let(:want) { "#{JSON.generate(merged)}\n" }
 
-    it 'writes the merged fields in one line with the newline' do
+    before do
+      files[path] = "#{JSON.generate(state)}\n"
       sut.merge(changes)
-      expect(files[path]).to eq("#{JSON.generate(merged)}\n")
+    end
+
+    it 'writes one line with the newline' do
+      expect(saved).to eq(want)
     end
   end
 
   describe 'nothing changes' do
     let(:changes) { { 'cwd' => '/old' } }
 
-    it 'writes no file' do
-      dont_allow(File).write
+    before { dont_allow(File).write }
+
+    it 'writes no file when nothing changes' do
       sut.merge(changes)
     end
   end
@@ -74,35 +91,46 @@ describe Dude::Job::StateFile do
     let(:state) do
       { 'name' => 'fan', 'color' => 'red', 'resumeSessionId' => nil }
     end
-
-    it 'takes the key out, keeps the other fields' do
-      sut.remove('color')
-      expect(files[path]).to eq(
-        JSON.pretty_generate({ 'name' => 'fan', 'resumeSessionId' => nil })
-      )
+    let(:want) do
+      JSON.pretty_generate({ 'name' => 'fan', 'resumeSessionId' => nil })
     end
 
-    it 'keeps the other null fields' do
-      sut.remove('color')
-      expect(JSON.parse(files[path])).to include('resumeSessionId' => nil)
+    before { sut.remove('color') }
+
+    it 'takes the key out, keeps the rest' do
+      expect(saved).to eq(want)
     end
 
-    context 'when the key is not in the file' do
-      let(:state) { { 'name' => 'fan', 'resumeSessionId' => nil } }
+    it 'keeps a null field' do
+      expect(parsed.fetch('resumeSessionId')).to be_nil
+    end
+  end
 
-      it 'writes no file' do
-        dont_allow(File).write
-        sut.remove('color')
-      end
+  describe 'remove of a key leaves a longer key with its name' do
+    let(:state) { { 'name' => 'fan', 'color' => 'red', 'colors' => 'blue' } }
+
+    before { sut.remove('color') }
+
+    it('keeps the longer key') { expect(parsed['colors']).to eq('blue') }
+  end
+
+  describe 'remove of a key that is not in the file' do
+    let(:state) { { 'name' => 'fan', 'resumeSessionId' => nil } }
+
+    before { dont_allow(File).write }
+
+    it 'writes no file when the key is missing' do
+      sut.remove('color')
     end
   end
 
   describe 'a move of a job with a color' do
     let(:state) { { 'name' => 'otter', 'color' => 'orange', 'cwd' => '/old' } }
-    let(:saved) { JSON.parse(files[path]) }
 
     before { sut.merge(changes) }
 
-    it('keeps the color') { expect(saved).to include('color' => 'orange') }
+    it 'keeps the color' do
+      expect(parsed['color']).to eq('orange')
+    end
   end
 end

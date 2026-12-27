@@ -8,9 +8,19 @@ describe Dude::Local::Text do
   let(:file) { '/fixture/silo/CLAUDE.local.md' }
 
   describe '.exist?' do
-    before { mock(File).exist?(file) { true } }
+    before { stub(File).exist?(file) { true } }
 
-    it('asks the disk') { expect(sut.exist?(file)).to be(true) }
+    it 'exists when the file is there' do
+      expect(sut.exist?(file)).to be(true)
+    end
+
+    context 'with no file' do
+      before { stub(File).exist?(file) { false } }
+
+      it 'takes false from the disk' do
+        expect(sut.exist?(file)).to be(false)
+      end
+    end
   end
 
   describe '.read' do
@@ -20,10 +30,15 @@ describe Dude::Local::Text do
       expect(sut.read(file)).to eq('rules')
     end
 
-    it 'takes a bad byte and a plain locale' do
-      raw = "luz 🌞 \xFF".dup.force_encoding('US-ASCII')
-      stub(File).read(file) { raw }
-      expect(sut.read(file)).to eq('luz 🌞 �')
+    context 'with a bad byte in a US-ASCII file' do
+      let(:raw) { "luz 🌞 \xFF".dup.force_encoding('US-ASCII') }
+      let(:want) { 'luz 🌞 �' }
+
+      before { stub(File).read(file) { raw } }
+
+      it 'scrubs the bad byte' do
+        expect(sut.read(file)).to eq(want)
+      end
     end
 
     [Errno::EACCES, Errno::ENOENT].each do |error|
