@@ -8,8 +8,6 @@ describe Dude::Homes do
   let(:old) { '/fixture/fig/.claude/silos/robin' }
   let(:dudes) { '/fixture/fig/.claude/dudes/robin' }
 
-  before { stub(File).exist?(anything) { false } }
-
   describe '.make' do
     it 'is the dudes home of the name in the folder' do
       expect(described_class.make(folder, 'robin')).to eq(dudes)
@@ -17,6 +15,8 @@ describe Dude::Homes do
   end
 
   describe '.existing' do
+    before { stub(File).exist?(anything) { false } }
+
     it 'is the dudes home when it is on disk' do
       stub(File).exist?(dudes) { true }
       expect(described_class.existing(folder, 'robin')).to eq(dudes)
@@ -37,7 +37,7 @@ describe Dude::Homes do
 
     before { mock(File).exist?(old) { false } }
 
-    it('reads the silos home with File') { expect(found).to eq(dudes) }
+    it('is the dudes home with no silos home') { expect(found).to eq(dudes) }
   end
 
   describe '.start' do
