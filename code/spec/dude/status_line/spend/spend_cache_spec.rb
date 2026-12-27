@@ -51,7 +51,7 @@ describe Dude::StatusLine::Spend::SpendCache do
     context 'with a cache exactly 300 seconds old' do
       let(:age) { 300 }
 
-      it('asks for a new value') { expect(usage).to eq live }
+      it('a cache 300 seconds old is stale') { expect(usage).to eq live }
     end
 
     context 'with a stale cache' do
@@ -59,8 +59,8 @@ describe Dude::StatusLine::Spend::SpendCache do
 
       before { usage }
 
-      it('returns the live value') { expect(usage).to eq live }
-      it('saves the live spend') { expect(wrote).to include('spend' => 35.75) }
+      it('a stale cache gives the live value') { expect(usage).to eq live }
+      it('stale: saves spend') { expect(wrote).to include('spend' => 35.75) }
       it('saves the live limit') { expect(wrote).to include('limit' => 250.0) }
       it('stamps the save') { expect(wrote['updated_at']).to eq stamp }
     end
@@ -83,8 +83,8 @@ describe Dude::StatusLine::Spend::SpendCache do
 
       before { usage }
 
-      it('returns the live value') { expect(usage).to eq live }
-      it('saves the live spend') { expect(wrote).to include('spend' => 35.75) }
+      it('no cache file reads live') { expect(usage).to eq live }
+      it('no cache: saves') { expect(wrote).to include('spend' => 35.75) }
     end
 
     context 'with no cache and a failed call' do
@@ -100,14 +100,14 @@ describe Dude::StatusLine::Spend::SpendCache do
     context 'with a cache that is not JSON' do
       let(:text) { 'invalid json' }
 
-      it('asks for a new value') { expect(usage).to eq live }
+      it('a cache that is not JSON') { expect(usage).to eq live }
     end
 
     context 'when the disk write fails' do
       let(:age) { 400 }
       let(:write_fails) { true }
 
-      it('returns the live value') { expect(usage).to eq live }
+      it('failed disk write reads live') { expect(usage).to eq live }
     end
 
     context 'with no path given' do

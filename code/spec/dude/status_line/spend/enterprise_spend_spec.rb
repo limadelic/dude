@@ -77,19 +77,19 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       context 'with an infinite limit' do
         let(:limit) { JSON.parse('[1e400]').first }
 
-        it('shows nothing') { expect(sut.daily_bar).to be_nil }
+        it('no bar for an infinite limit') { expect(sut.daily_bar).to be_nil }
       end
 
       context 'when the day budget is not locked' do
         let(:locked) { {} }
 
-        it('shows nothing') { expect(sut.daily_bar).to be_nil }
+        it('the day budget is not locked') { expect(sut.daily_bar).to be_nil }
 
         context 'when 20 is spent in a month of 70' do
           let(:month) { 70.0 }
           let(:today) { 20.0 }
 
-          it('shows nothing') { expect(sut.daily_bar).to be_nil }
+          it('20 spent in a month of 70') { expect(sut.daily_bar).to be_nil }
         end
       end
 
@@ -97,13 +97,13 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
         let(:old) { { month_spend_at_day_start: 20.0, days_left: 28 } }
         let(:locked) { { date: '2026-06-03', **old } }
 
-        it('shows nothing') { expect(sut.daily_bar).to be_nil }
+        it('a lock of an earlier day') { expect(sut.daily_bar).to be_nil }
       end
 
       context 'with a lock that has no spend at the day start' do
         before { locked.delete(:month_spend_at_day_start) }
 
-        it('shows nothing') { expect(sut.daily_bar).to be_nil }
+        it('a lock with no day-start spend') { expect(sut.daily_bar).to be_nil }
       end
 
       [200.0, 210.0].each do |spent|
@@ -117,7 +117,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       context 'when no days are left' do
         before { locked[:days_left] = 0 }
 
-        it('shows nothing') { expect(sut.daily_bar).to be_nil }
+        it('no days left in the month') { expect(sut.daily_bar).to be_nil }
       end
     end
 
@@ -128,7 +128,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
         context "with a limit of #{none.inspect}" do
           let(:limit) { none }
 
-          it('shows dollars') { expect(sut.daily_bar).to eq('🌞 $10.00') }
+          it('day, no limit') { expect(sut.daily_bar).to eq('🌞 $10.00') }
         end
       end
     end
@@ -215,14 +215,14 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
         context "with a limit of #{none.inspect}" do
           let(:limit) { none }
 
-          it('shows dollars') { expect(sut.monthly_bar).to eq('🌛 $60.00') }
+          it('month, no limit') { expect(sut.monthly_bar).to eq('🌛 $60.00') }
         end
       end
 
       context 'with a negative limit' do
         let(:limit) { -240.0 }
 
-        it('shows dollars') { expect(sut.monthly_bar).to eq('🌛 $60.00') }
+        it('a negative limit') { expect(sut.monthly_bar).to eq('🌛 $60.00') }
       end
     end
   end

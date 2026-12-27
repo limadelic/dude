@@ -36,13 +36,13 @@ describe Dude::StatusLine::Spend::AnthropicToken do
     context 'with a credentials file' do
       before { stub(file).read(path) { json } }
 
-      it('returns the file token') { expect(token).to eq 'file_token' }
+      it('the credentials file token') { expect(token).to eq 'file_token' }
     end
 
     context 'with a file that raises Interrupt' do
       before { stub(file).read(path) { raise Interrupt } }
 
-      it('raises Interrupt') { expect { token }.to raise_error(Interrupt) }
+      it('file raises Interrupt') { expect { token }.to raise_error(Interrupt) }
     end
 
     context 'with no file' do
@@ -51,7 +51,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
       context 'with a failed keychain' do
         before { key_fails }
 
-        it('returns an empty token') { expect(token).to eq '' }
+        it('a failed keychain gives no token') { expect(token).to eq '' }
       end
 
       context 'with a failed keychain that prints a token' do
@@ -60,31 +60,31 @@ describe Dude::StatusLine::Spend::AnthropicToken do
           stub(shell).capture3(*keychain) { [keychain_out, '', status] }
         end
 
-        it('returns an empty token') { expect(token).to eq '' }
+        it('a keychain that prints, then fails') { expect(token).to eq '' }
       end
 
       context 'with a keychain token' do
         before { key_gives(keychain_out) }
 
-        it('returns the keychain token') { expect(token).to eq 'key_token' }
+        it('keychain token is returned') { expect(token).to eq 'key_token' }
       end
 
       context 'with a keychain of no token' do
         before { key_gives(JSON.generate({})) }
 
-        it('returns an empty token') { expect(token).to eq '' }
+        it('a keychain of no token') { expect(token).to eq '' }
       end
 
       context 'with a keychain that is not JSON' do
         before { key_gives('invalid json {{{') }
 
-        it('returns an empty token') { expect(token).to eq '' }
+        it('a keychain that is not JSON') { expect(token).to eq '' }
       end
 
       context 'with an Interrupt from the keychain' do
         before { stub(shell).capture3(*keychain) { raise Interrupt } }
 
-        it('raises Interrupt') { expect { token }.to raise_error(Interrupt) }
+        it('keychain Interrupt') { expect { token }.to raise_error(Interrupt) }
       end
     end
 
@@ -98,13 +98,13 @@ describe Dude::StatusLine::Spend::AnthropicToken do
         context 'with a failed keychain' do
           before { key_fails }
 
-          it('returns an empty token') { expect(token).to eq '' }
+          it('bad file, failed keychain') { expect(token).to eq '' }
         end
 
         context 'with a keychain token' do
           before { key_gives(keychain_out) }
 
-          it('returns the keychain token') { expect(token).to eq 'key_token' }
+          it('bad file, keychain token') { expect(token).to eq 'key_token' }
         end
       end
     end
@@ -119,7 +119,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
         stub(Dude::Launch::Child).capture3 { ['', '', status] }
       end
 
-      it('returns the file token') { expect(token).to eq 'file_token' }
+      it('home folder file token') { expect(token).to eq 'file_token' }
     end
 
     context 'with no file and a keychain token' do
@@ -131,7 +131,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
         end
       end
 
-      it('returns the keychain token') { expect(token).to eq 'key_token' }
+      it('no file, keychain token') { expect(token).to eq 'key_token' }
     end
   end
 end

@@ -36,7 +36,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
   it('asks the usage of Anthropic') { expect(url).to eq cost_url }
 
   describe 'the spend' do
-    it('is in dollars') { expect(result[:spend]).to eq 50.0 }
+    it('spend is in dollars') { expect(result[:spend]).to eq 50.0 }
 
     context 'when the API replies' do
       let(:body) do
@@ -60,7 +60,7 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
     context 'when monthly_limit is set' do
       let(:usage) { { 'used_credits' => 5000, 'monthly_limit' => 25_000 } }
 
-      it('is in dollars') { expect(result[:limit]).to eq 250.0 }
+      it('limit is in dollars') { expect(result[:limit]).to eq 250.0 }
     end
 
     context 'when monthly_limit is 0' do
@@ -72,17 +72,17 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
     context 'when monthly_limit is null' do
       let(:usage) { { 'used_credits' => 5000, 'monthly_limit' => nil } }
 
-      it('is empty') { expect(result).to eq(spend: 50.0, limit: nil) }
+      it('null monthly_limit') { expect(result).to eq(spend: 50.0, limit: nil) }
     end
 
     context 'when monthly_limit is missing' do
-      it('is empty') { expect(result).to eq(spend: 50.0, limit: nil) }
+      it('no monthly_limit') { expect(result).to eq(spend: 50.0, limit: nil) }
     end
 
     context 'when extra_usage is missing' do
       let(:body) { { 'results' => [{ 'metrics' => { 'spend' => 12.5 } }] } }
 
-      it('is empty') { expect(result).to eq(spend: 12.5, limit: nil) }
+      it('spend, no limit') { expect(result).to eq(spend: 12.5, limit: nil) }
     end
   end
 
@@ -92,43 +92,43 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
     context 'when extra_usage is missing' do
       let(:body) { { 'data' => 'something' } }
 
-      it('returns nil') { expect(result).to be_nil }
+      it('a reply of data only') { expect(result).to be_nil }
     end
 
     context 'when the reply is empty' do
       let(:body) { {} }
 
-      it('returns nil') { expect(result).to be_nil }
+      it('an empty body') { expect(result).to be_nil }
     end
 
     context 'when used_credits is missing' do
       let(:usage) { { 'other_field' => 100 } }
 
-      it('returns nil') { expect(result).to be_nil }
+      it('no used_credits') { expect(result).to be_nil }
     end
 
     context 'when the reply is null' do
       let(:body) { nil }
 
-      it('returns nil') { expect(result).to be_nil }
+      it('a null body') { expect(result).to be_nil }
     end
 
     context 'when the reply is not JSON' do
       let(:text) { 'not json' }
 
-      it('returns nil') { expect(result).to be_nil }
+      it('a reply that is not JSON') { expect(result).to be_nil }
     end
 
     context 'when the reply is not a success' do
       let(:text) { nil }
 
-      it('returns nil') { expect(result).to be_nil }
+      it('a failed request') { expect(result).to be_nil }
     end
 
     context 'when the network fails' do
       let(:reply) { raise 'network error' }
 
-      it('returns nil') { expect(result).to be_nil }
+      it('a network error') { expect(result).to be_nil }
     end
   end
 end
