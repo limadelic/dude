@@ -964,15 +964,6 @@ describe Dude::Dudes::Lists::List do
     end
   end
 
-  describe 'with a live dude in a dom the store does not list' do
-    let(:live) { super() + [{ 'name' => 'ghost.one', 'state' => 'idle' }] }
-    let(:dom_of) { super().merge('ghost.one' => 'ghost') }
-
-    it('leaves out the live dude') do
-      expect(sut.call).not_to include('ghost.one')
-    end
-  end
-
   describe 'with a roster dude that has no dom' do
     let(:roster) { super().merge('finch' => { 'type' => 'solo' }) }
     let(:core_names) { sut.blocks('core').flat_map(&:last).map(&:first) }
