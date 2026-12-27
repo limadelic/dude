@@ -5,7 +5,7 @@ describe Dude::Transcript::TranscriptUsage do
   let(:sut) { described_class.new }
   let(:result) { sut.parse(line) }
   let(:usage) { { 'input_tokens' => 100, 'output_tokens' => 50 } }
-  let(:epoch) { Time.iso8601('2025-10-06T10:30:45Z').to_i }
+  let(:epoch) { 1_759_746_645 }
 
   let(:fixture_line) do
     '{"timestamp":"2025-10-06T10:30:45Z",' \
@@ -16,6 +16,23 @@ describe Dude::Transcript::TranscriptUsage do
   let(:no_usage) do
     '{"timestamp":"2025-10-06T10:30:45Z",' \
     '"message":{"id":"msg-1","model":"claude-opus-5"}}'
+  end
+
+  let(:no_timestamp) do
+    '{"message":{"id":"msg-1","model":"claude-opus-5",' \
+    '"usage":{"input_tokens":100,"output_tokens":50}}}'
+  end
+
+  let(:wrong_time) do
+    '{"timestamp":"not-a-timestamp",' \
+    '"message":{"id":"msg-1","model":"claude-opus-5",' \
+    '"usage":{"input_tokens":100,"output_tokens":50}}}'
+  end
+
+  let(:numeric_time) do
+    '{"timestamp":5,' \
+    '"message":{"id":"msg-1","model":"claude-opus-5",' \
+    '"usage":{"input_tokens":100,"output_tokens":50}}}'
   end
 
   let(:invalid_json) { 'not json' }
@@ -33,19 +50,37 @@ describe Dude::Transcript::TranscriptUsage do
     context 'with a line cut short' do
       let(:line) { fixture_line[0, 60] }
 
-      it('nil') { expect(result).to be_nil }
+      it('gives nil for a line cut short') { expect(result).to be_nil }
     end
 
     context 'without message.usage' do
       let(:line) { no_usage }
 
-      it('nil') { expect(result).to be_nil }
+      it('gives nil without message.usage') { expect(result).to be_nil }
     end
 
     context 'with invalid JSON' do
       let(:line) { invalid_json }
 
-      it('nil') { expect(result).to be_nil }
+      it('gives nil for invalid JSON') { expect(result).to be_nil }
+    end
+
+    context 'without a timestamp' do
+      let(:line) { no_timestamp }
+
+      it('gives nil without a timestamp') { expect(result).to be_nil }
+    end
+
+    context 'with a bad timestamp' do
+      let(:line) { wrong_time }
+
+      it('gives nil for a bad timestamp') { expect(result).to be_nil }
+    end
+
+    context 'with a numeric timestamp' do
+      let(:line) { numeric_time }
+
+      it('gives nil for a numeric timestamp') { expect(result).to be_nil }
     end
   end
 end

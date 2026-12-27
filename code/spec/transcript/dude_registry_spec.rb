@@ -4,7 +4,7 @@ require_relative '../../lib/dude/transcript/dude_registry'
 describe Dude::Transcript::DudeRegistry do
   include RR::DSL
 
-  let(:file) { stub!.read { data }.subject }
+  let(:file) { stub!.read.with_no_args { data }.subject }
   let(:sut) { described_class.new('/silos.json', source: file) }
   let(:reg) { sut.tap(&:load) }
   let(:retired) { sut.retired }
@@ -100,15 +100,13 @@ describe Dude::Transcript::DudeRegistry do
 
     before { described_class.path = nil }
 
-    after { described_class.path = nil }
-
     context 'when there is no roster file' do
       before do
         stub(File).exist?(old_roster) { false }
         stub(File).exist?(new_roster) { false }
       end
 
-      it('is the state folder') { expect(chosen).to eq(new_roster) }
+      it('is the state folder, no file') { expect(chosen).to eq(new_roster) }
     end
 
     context 'when only the old file is there' do
@@ -126,7 +124,7 @@ describe Dude::Transcript::DudeRegistry do
         stub(File).exist?(new_roster) { true }
       end
 
-      it('is the state folder') { expect(chosen).to eq(new_roster) }
+      it('is the state folder, both files') { expect(chosen).to eq(new_roster) }
     end
   end
 
@@ -293,7 +291,7 @@ describe Dude::Transcript::DudeRegistry do
     end
 
     it('has the removed dudes') { expect(retired.roster.keys).to eq(%w[otter]) }
-    it('has the other names') { expect(retired.removed).to eq(%w[heron]) }
+    it('lists the live names') { expect(retired.removed).to eq(%w[heron]) }
     it('keeps the doms') { expect(retired.doms.keys).to eq(%w[plum]) }
 
     context 'when a dom is marked' do

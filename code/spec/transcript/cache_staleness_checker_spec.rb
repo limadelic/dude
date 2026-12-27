@@ -110,6 +110,6 @@ describe Dude::Transcript::CacheStalenessChecker do
       mock(File).read(cache_path, encoding: Encoding::UTF_8) { cache }
     end
 
-    it('reads the real files by itself') { expect(sut).not_to be_stale }
+    it('reads the cache from File by default') { expect(sut).not_to be_stale }
   end
 end

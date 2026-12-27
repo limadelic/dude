@@ -11,18 +11,27 @@ module Dude
         parsed = parse_line(line)
         return nil unless parsed&.dig('message', 'usage')
 
-        build_result(parsed)
+        epoch = parse_epoch(parsed['timestamp'])
+        return nil unless epoch
+
+        build_result(parsed, epoch)
       end
 
       private
 
-      def build_result(parsed)
+      def build_result(parsed, epoch)
         {
           id: parsed.dig('message', 'id'),
           model: parsed.dig('message', 'model'),
           usage: parsed.dig('message', 'usage'),
-          epoch: Time.iso8601(parsed['timestamp']).to_i
+          epoch: epoch
         }
+      end
+
+      def parse_epoch(timestamp_str)
+        Time.iso8601(timestamp_str).to_i
+      rescue ArgumentError, TypeError
+        nil
       end
     end
   end
