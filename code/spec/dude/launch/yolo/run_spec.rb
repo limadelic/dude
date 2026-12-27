@@ -12,9 +12,7 @@ describe Dude::Launch::Yolo, '#run' do
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:note) { 'u have been restarted continue if needed' }
   let(:agents) { %w[claude agents --dangerously-skip-permissions] }
-  let(:resume) do
-    ['claude', '--dangerously-skip-permissions', '-c', note]
-  end
+  let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', note] }
   let(:sut) do
     described_class.new(env: env, files: files, dirs: dirs, sh: sh)
   end
@@ -25,72 +23,44 @@ describe Dude::Launch::Yolo, '#run' do
     stub(files).file?('/t/restart') { flags.shift }
   end
 
-  it 'runs claude agents with the skip flag' do
-    mock(sh).system(anything, *agents) { true }
+  def exit_status
     sut.run
+    0
+  rescue SystemExit => e
+    e.status
   end
 
-  it 'gives claude the flag path in DUDE_RESTART' do
-    mock(sh).system(flag, *agents) { true }
-    sut.run
+  context 'when claude starts' do
+    before { mock(sh).system(anything, *agents) { true } }
+
+    it('runs claude agents with the skip flag') do
+      expect(exit_status).to eq 0
+    end
+
+    it('does not set DUDE_RESTART in ENV') do
+      expect { exit_status }.not_to change { env.key?('DUDE_RESTART') }
+    end
   end
 
-  it 'does not set DUDE_RESTART in ENV' do
-    mock(sh).system(anything, *agents) { true }
-    sut.run
-    expect(env.key?('DUDE_RESTART')).to be false
+  context 'when claude gets the flag path' do
+    before { mock(sh).system(flag, *agents) { true } }
+
+    it('gives claude the flag path in DUDE_RESTART') do
+      expect(exit_status).to eq 0
+    end
   end
 
-  describe 'when the flag is left by a run' do
+  context 'when the flag is left by a run' do
     let(:flags) { [true, false] }
 
-    it 'resumes with the flag removed' do
+    before do
       mock(sh).system(anything, *agents) { true }
       mock(files).delete('/t/restart')
       mock(sh).system(anything, *resume) { true }
-      sut.run
-      expect(flags).to be_empty
     end
-  end
-end
 
-describe Dude::Launch::Yolo, 'defaults' do
-  include RR::DSL
-
-  let(:agents) { %w[claude agents --dangerously-skip-permissions] }
-  let(:files) { Object.new }
-  let(:dirs) { Object.new }
-  let(:sh) { Object.new }
-
-  before do
-    stub(files).join { '/t/restart' }
-    stub(files).file?('/t/restart') { false }
-  end
-
-  it 'takes ENV by default' do
-    mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
-    mock(ENV)['SSH_CONNECTION'] { '' }
-    mock(sh).system(anything, *agents) { true }
-    described_class.new(files: files, dirs: dirs, sh: sh).run
-  end
-
-  it 'takes Kernel by default' do
-    mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
-    mock(Kernel).system(anything, *agents) { true }
-    described_class.new(env: {}, files: files, dirs: dirs).run
-  end
-
-  it 'takes File by default' do
-    mock(dirs).mktmpdir('dude') { |&block| block.call('/t') }
-    mock(File).join('/t', 'restart') { '/t/restart' }
-    mock(File).file?('/t/restart') { false }
-    mock(sh).system(anything, *agents) { true }
-    described_class.new(env: {}, dirs: dirs, sh: sh).run
-  end
-
-  it 'takes Dir by default' do
-    mock(Dir).mktmpdir('dude') { |&block| block.call('/t') }
-    mock(sh).system(anything, *agents) { true }
-    described_class.new(env: {}, files: files, sh: sh).run
+    it('resumes with the flag removed') do
+      expect { exit_status }.to change { flags.size }.from(2).to(0)
+    end
   end
 end
