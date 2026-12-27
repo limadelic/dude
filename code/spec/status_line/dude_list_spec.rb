@@ -23,10 +23,7 @@ describe Dude::StatusLine::DudeList do
       stub(usage).instance_variable_get(:@sessions_to_dudes) do
         dudes.keys.to_h { |id| [id, id] }
       end
-      dudes.each do |id, (cost, ratio)|
-        stub(usage).cost(id) { cost }
-        stub(usage).ratio(id) { ratio }
-      end
+      dudes.each { |id, (_, ratio)| stub(usage).ratio(id) { ratio } }
       stub(usage).active_count do
         dudes.values.count { |cost, _| cost.positive? }
       end
@@ -83,7 +80,7 @@ describe Dude::StatusLine::DudeList do
         }
       end
 
-      it('skips it') { expect(sut.call).to eq(shown) }
+      it('skips the dude with no spend') { expect(sut.call).to eq(shown) }
     end
 
     context 'when two dudes are hot' do
@@ -142,7 +139,7 @@ describe Dude::StatusLine::DudeList do
 
       let(:shown) { "#{yellow}🧙#{reset}#{yellow}🔥#{reset}" }
 
-      it('skips it') { expect(sut.call).to eq(shown) }
+      it('skips the dude with no emoji') { expect(sut.call).to eq(shown) }
     end
 
     context 'when other is hot' do

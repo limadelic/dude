@@ -13,22 +13,17 @@ module Dude
       end
 
       def call
-        hot_dudes = hottest
-        return '' if hot_dudes.empty?
-
-        emojis = emoji_list(hot_dudes)
+        emojis = emoji_list(hottest)
         emojis.join
       end
 
       private
 
       def hottest
-        all_dudes = @dude_usage
+        @dude_usage
           .instance_variable_get(:@sessions_to_dudes)
-          .values.uniq
-
-        hot_dudes = all_dudes.select { |id| hot?(id) }
-        hot_dudes.sort_by { |dude_id| @dude_usage.cost(dude_id) }.reverse
+          .values
+          .select { |id| hot?(id) }
       end
 
       def hot?(dude_id)
