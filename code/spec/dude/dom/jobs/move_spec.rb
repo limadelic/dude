@@ -20,10 +20,17 @@ describe Dude::Dom::Jobs::Move do
   let(:other_session_path) { "#{claude}/sessions/18.json" }
   let(:files) { {} }
   let(:dirs) { [] }
-  let(:merges) { {} }
+  let(:links) { [] }
+  let(:transcripts) { [source] }
   let(:roster) { {} }
+  let(:loads) { 1 }
+  let(:job_file) { Object.new }
+  let(:live_file) { Object.new }
   let(:registry) do
-    Object.new.tap { |r| stub(r).load; stub(r).roster { roster } }
+    Object.new.tap do |r|
+      stub(r).roster { roster }
+      stub(r).doms { { dom => { 'label' => label } } }
+    end
   end
   let(:moved_state) {
     { 'cwd' => label, 'originCwd' => label, 'linkScanPath' => linked }
@@ -43,20 +50,14 @@ describe Dude::Dom::Jobs::Move do
     stub(Dir).glob { |pattern| glob(pattern) }
     stub(File).exist? { |path| files.key?(path) }
     stub(File).directory? { |path| dirs.include?(path) }
-    stub(File).symlink? { false }
-  end
-
-  before do
-    stub(Dude::Transcript::DudeRegistry).new { registry }
-    stub(registry).load
-    stub(registry).doms { { dom => { 'label' => label } } }
+    stub(File).symlink? { |path| links.include?(path) }
     stub(File).read { |path| files.fetch(path) }
-    stub(FileUtils).mkdir_p
-    stub(Dude::Job::StateFile).new do |path|
-      file = Object.new
-      stub(file).merge { |changes| merges[path] = changes }
-      file
-    end
+    stub(Dude::Transcript::DudeRegistry).new { registry }
+    mock(registry).load.times(loads)
+    stub(Dude::Job::StateFile).new(state_path) { job_file }
+    stub(Dude::Job::StateFile).new(session_path) { live_file }
+    stub(job_file).merge
+    stub(live_file).merge
     files[source] = ''
     files[state_path] = JSON.pretty_generate(state)
     files[session_path] = JSON.generate(session)
@@ -66,7 +67,7 @@ describe Dude::Dom::Jobs::Move do
   def glob(pattern)
     found = {
       "#{claude}/jobs/*/state.json" => [state_path],
-      "#{claude}/projects/*/#{id}.jsonl" => [source],
+      "#{claude}/projects/*/#{id}.jsonl" => transcripts,
       "#{claude}/sessions/*.json" => [session_path, other_session_path]
     }
     found.fetch(pattern, [])
@@ -75,31 +76,36 @@ describe Dude::Dom::Jobs::Move do
   describe 'a fork not yet moved' do
     before do
       dirs << source_dir
+      stub(FileUtils).mkdir_p
       stub(FileUtils).mv
       stub(File).symlink
     end
 
-    it 'moves the transcript and its dir, then links them back' do
-      mock(FileUtils).mv(source, linked)
-      mock(FileUtils).mv(source_dir, "#{target}/#{id}")
-      mock(File).symlink(linked, source)
-      mock(File).symlink("#{target}/#{id}", source_dir)
-      sut.call
+    describe 'in order' do
+      before do
+        mock(FileUtils).mkdir_p(target).ordered
+        mock(FileUtils).mv(source, linked).ordered
+        mock(File).symlink(linked, source).ordered
+        mock(FileUtils).mv(source_dir, "#{target}/#{id}").ordered
+        mock(File).symlink("#{target}/#{id}", source_dir).ordered
+      end
+
+      it('makes the folder, moves, then links back') { sut.call }
     end
 
     it 'sends the transcript link and label to the job state' do
+      mock(job_file).merge(moved_state)
       sut.call
-      expect(merges[state_path]).to eq(moved_state)
     end
 
     it 'sends the label and user name source to the live session' do
+      mock(live_file).merge(live_session)
       sut.call
-      expect(merges[session_path]).to eq(live_session)
     end
 
     it 'sends nothing to a session of another id' do
+      dont_allow(Dude::Job::StateFile).new(other_session_path)
       sut.call
-      expect(merges).not_to have_key(other_session_path)
     end
 
     context 'when the label has a space' do
@@ -107,6 +113,16 @@ describe Dude::Dom::Jobs::Move do
       let(:target) { "#{claude}/projects/-fixture-home-dom-rec  🦁" }
 
       it 'moves the transcript to the project dir of the label' do
+        mock(FileUtils).mv(source, linked)
+        sut.call
+      end
+    end
+
+    context 'when the label has a dot' do
+      let(:label) { "#{home}/dom/rec.one" }
+      let(:target) { "#{claude}/projects/-fixture-home-dom-rec-one" }
+
+      it 'moves the transcript to the project dir with no dot' do
         mock(FileUtils).mv(source, linked)
         sut.call
       end
@@ -151,72 +167,87 @@ describe Dude::Dom::Jobs::Move do
     end
   end
 
-  describe 'check with the transcript in the target' do
-    before { files[linked] = '' }
-
-    it 'passes' do
-      expect { sut.check }.not_to raise_error
-    end
-  end
-
-  describe 'check with no transcript' do
-    let(:unknown) { raise_error(Dude::Dom::Unknown, text) }
-    let(:text) { 'dom error: no transcript for a1b2' }
-
+  describe 'check' do
     before do
-      stub(Dir).glob("#{claude}/projects/*/#{id}.jsonl") { [] }
-      dont_allow(FileUtils).mkdir_p(target)
+      dont_allow(FileUtils).mkdir_p
       dont_allow(FileUtils).mv
       dont_allow(File).symlink
-      dont_allow(Dude::Job::StateFile).new(state_path)
+      dont_allow(Dude::Job::StateFile).new
     end
 
-    it('raises unknown, writes nothing') { expect { sut.check }.to unknown }
+    context 'with the transcript in the target' do
+      before { files[linked] = '' }
 
-    context 'when it is the fork d1' do
-      let(:name) { 'rec ⑂ dew' }
-      let(:id) { 'd1' }
-      let(:text) { 'dom error: no transcript for d1' }
+      it('passes') { expect { sut.check }.not_to raise_error }
+    end
 
-      it('names the fork, writes nothing') { expect { sut.check }.to unknown }
+    context 'with the transcript in another folder' do
+      it('passes and moves nothing') { expect { sut.check }.not_to raise_error }
+    end
+
+    context 'with a link to the transcript first' do
+      let(:transcripts) { ["#{claude}/projects/-link/#{id}.jsonl", source] }
+
+      before { links << transcripts.first }
+
+      it('checks the file, not the link') { expect(sut.check).to eq(source) }
+    end
+
+    context 'with no transcript' do
+      let(:transcripts) { [] }
+      let(:text) { 'dom error: no transcript for a1b2' }
+
+      it('raises unknown, writes nothing') do
+        expect { sut.check }.to raise_error(Dude::Dom::Unknown, text)
+      end
     end
   end
 
   describe 'unknown job name' do
     let(:name) { 'nobody' }
+    let(:text) { 'dom error: no job named nobody' }
 
-    before { files[state_path] = JSON.generate(state.merge('name' => 'other')) }
-
-    it 'raises unknown and writes nothing' do
-      dont_allow(File).write
-      expect {
-        sut.call
-      }.to raise_error(Dude::Dom::Unknown, 'dom error: no job named nobody')
+    before do
+      files[state_path] = JSON.generate(state.merge('name' => 'other'))
+      dont_allow(Dude::Job::StateFile).new
     end
 
-    it 'checks the job without a write' do
-      dont_allow(File).write
-      expect { sut.check }
-        .to raise_error(Dude::Dom::Unknown, 'dom error: no job named nobody')
+    describe 'call' do
+      let(:loads) { 2 }
+
+      it('raises unknown and writes nothing') do
+        expect { sut.call }.to raise_error(Dude::Dom::Unknown, text)
+      end
+    end
+
+    describe 'check' do
+      it('raises unknown and writes nothing') do
+        expect { sut.check }.to raise_error(Dude::Dom::Unknown, text)
+      end
     end
   end
 
   describe 'a job that is off' do
     let(:roster) { { name => {} } }
+    let(:text) { 'failed: rec ⑂ fandango is off' }
 
-    before { files[state_path] = JSON.generate(state.merge('name' => 'other')) }
-
-    it 'raises that it is off and writes nothing' do
-      dont_allow(File).write
-      expect {
-        sut.call
-      }.to raise_error(Dude::Dom::Unknown, 'failed: rec ⑂ fandango is off')
+    before do
+      files[state_path] = JSON.generate(state.merge('name' => 'other'))
+      dont_allow(Dude::Job::StateFile).new
     end
 
-    it 'checks the job without a write' do
-      dont_allow(File).write
-      expect { sut.check }
-        .to raise_error(Dude::Dom::Unknown, 'failed: rec ⑂ fandango is off')
+    describe 'call' do
+      let(:loads) { 2 }
+
+      it('raises that it is off and writes nothing') do
+        expect { sut.call }.to raise_error(Dude::Dom::Unknown, text)
+      end
+    end
+
+    describe 'check' do
+      it('raises that it is off and writes nothing') do
+        expect { sut.check }.to raise_error(Dude::Dom::Unknown, text)
+      end
     end
   end
 end

@@ -65,6 +65,24 @@ describe Dude::StatusLine::Bands::SunBand do
     it('has no color') { expect(sut.call).to be_nil }
   end
 
+  context 'when the session has only a custom title' do
+    let(:session) { { 'customTitle' => 'walter' } }
+
+    it('is yellow') { expect(sut.call).to eq(:yellow) }
+  end
+
+  context 'when the session has only an agent name' do
+    let(:session) { { 'agentName' => 'walter' } }
+
+    it('is yellow') { expect(sut.call).to eq(:yellow) }
+  end
+
+  context 'when a session has no dude in the roster' do
+    let(:costs) { { 'session-x' => 30, 'donny-id' => 10, 'maude-id' => 5 } }
+
+    it('is yellow for the current dude') { expect(sut.call).to eq(:yellow) }
+  end
+
   context 'without parts' do
     let(:path) { File.expand_path('~/.claude/dude/usage_cache.json') }
 

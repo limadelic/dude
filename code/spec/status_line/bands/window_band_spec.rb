@@ -85,4 +85,41 @@ describe Dude::StatusLine::Bands::WindowBand do
       end
     end
   end
+
+  describe 'a bar with a bad roster' do
+    let(:staleness) { Object.new }
+    let(:sut) do
+      described_class.new(
+        session_data, window: '5h', cache: cache,
+        registry: registry, staleness: staleness
+      )
+    end
+
+    before do
+      stub(staleness).stale? { false }
+      stub(registry).dude_id { 'robin' }
+      stub(registry).roster { raise 'bad roster row' }
+    end
+
+    it('has no color') { expect(sut.call).to be_nil }
+  end
+
+  describe 'a bar that makes its registry' do
+    let(:staleness) { Object.new }
+    let(:sut) do
+      described_class.new(
+        session_data, window: '5h', cache: cache, staleness: staleness
+      )
+    end
+
+    before do
+      stub(staleness).stale? { false }
+      stub(cache).session_ids { [] }
+      stub(registry).dude_id { nil }
+      mock(Dude::Transcript::DudeRegistry).new { registry }
+      mock(registry).load
+    end
+
+    it('loads the roster it makes') { expect(sut.call).to be_nil }
+  end
 end
