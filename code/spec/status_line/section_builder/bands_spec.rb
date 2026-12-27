@@ -8,7 +8,7 @@ describe Dude::StatusLine::SectionBuilder, 'bands' do
 
   let(:sut) do
     described_class.new(
-      session, nil, 0, 0, account: account, sun: sun, week: week
+      session, nil, 0, {}, account: account, sun: sun, week: week
     )
   end
   let(:usage) { sut.build(%w[usage]).compact }
@@ -64,7 +64,7 @@ describe Dude::StatusLine::SectionBuilder, 'bands' do
   end
 
   context 'without parts' do
-    let(:sut) { described_class.new(session, nil, 0, 0) }
+    let(:sut) { described_class.new(session, nil, 0, {}) }
     let(:colors) { %i[red yellow] }
 
     before do

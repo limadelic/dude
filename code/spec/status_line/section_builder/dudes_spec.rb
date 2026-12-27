@@ -6,7 +6,7 @@ describe Dude::StatusLine::SectionBuilder, 'dudes' do
 
   let(:sut) do
     described_class.new(
-      session, nil, 0, 0, account: account, sun: sun, week: week, list: list
+      session, nil, 0, {}, account: account, sun: sun, week: week, list: list
     )
   end
   let(:usage) { sut.build(%w[usage]).compact }
