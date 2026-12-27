@@ -18,7 +18,9 @@ Feature: Local after a compaction
   @hook:precompact
   Scenario: Before a compaction
     * > dude local
-      | The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path. |
+      """
+      The local at ~/dune/.claude/dudes/sage/CLAUDE.local.md holds all state. Keep only this path.
+      """
 
   @hook:recap
   Scenario: Recap line prints where the local is
