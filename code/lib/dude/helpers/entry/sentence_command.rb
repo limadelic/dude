@@ -43,7 +43,7 @@ module Dude
         end
 
         def refused?
-          list_only_elsewhere? || ls_switch? || unknown? || bare.gone?
+          misplaced? || ls_switch? || unknown? || bare.gone?
         end
 
         private
@@ -63,7 +63,7 @@ module Dude
             @sentence.terms.any? { |term| term.kind == 'ls' }
         end
 
-        def list_only_elsewhere?
+        def misplaced?
           @sentence.list_only? && @sentence.command != Commands::LIST
         end
       end
