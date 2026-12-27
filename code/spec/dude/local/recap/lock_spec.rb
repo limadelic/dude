@@ -39,6 +39,21 @@ describe Dude::Local::Recap::Lock do
       it('opens the lock file of the path') { expect(outcome).to eq(:ok) }
     end
 
+    context 'when the path is another one' do
+      let(:other) { '/h/other.clean.lock' }
+      let(:sut) { described_class.new(other, 0.2, files:, folders:, timer:) }
+
+      before do
+        stub(folders).mkdir_p('/h')
+        mock(files).open(other, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
+      end
+
+      it('opens the lock file of that path') { expect(outcome).to eq(:ok) }
+    end
+
     context 'when the lock is taken' do
       before do
         stub(folders).mkdir_p('/h')
@@ -77,6 +92,18 @@ describe Dude::Local::Recap::Lock do
       it('times the lock at five seconds') { expect(outcome).to eq(:ok) }
     end
 
+    context 'when a limit is given' do
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        mock(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
+      end
+
+      it('times the lock at the given limit') { expect(outcome).to eq(:ok) }
+    end
+
     context 'when the lock file cannot be opened' do
       before do
         stub(folders).mkdir_p('/h')
@@ -95,6 +122,20 @@ describe Dude::Local::Recap::Lock do
       end
 
       it('runs the block') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'when the timer gives up and the block runs' do
+      let(:outcome) { sut.call { work.run } }
+
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { raise Timeout::Error }
+        stub(file).close
+        mock(work).run { :ok }
+      end
+
+      it('runs the block once after a timeout') { expect(outcome).to eq(:ok) }
     end
 
     context 'when flock raises ENOLCK' do
@@ -149,6 +190,38 @@ describe Dude::Local::Recap::Lock do
       end
 
       it('runs the block once') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'when the block runs after the lock is taken' do
+      let(:outcome) { sut.call { work.run } }
+
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        mock(file).flock(File::LOCK_EX) { 0 }.ordered
+        mock(work).run { :ok }.ordered
+        stub(file).close
+      end
+
+      it('runs the block after the lock') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'when the lock stays until the block ends' do
+      let(:outcome) { sut.call { work.run } }
+
+      before do
+        stub(folders).mkdir_p('/h')
+        mock(files).open(path, flags) do |&block|
+          block ? block.call(file) : file
+        end
+        stub(timer).timeout(0.2) { |&block| block.call }
+        mock(file).flock(File::LOCK_EX) { 0 }.ordered
+        mock(work).run { :ok }.ordered
+        mock(file).close.ordered
+      end
+
+      it('closes the lock file after the block') { expect(outcome).to eq(:ok) }
     end
 
     context 'with the default files' do
