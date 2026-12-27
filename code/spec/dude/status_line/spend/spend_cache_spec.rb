@@ -63,6 +63,7 @@ describe Dude::StatusLine::Spend::SpendCache do
 
       it('returns the live value') { expect(usage).to eq live }
       it('saves the live spend') { expect(wrote).to include('spend' => 35.75) }
+      it('saves the live limit') { expect(wrote).to include('limit' => 250.0) }
       it('stamps the save') { expect(wrote['updated_at']).to eq stamp }
     end
 
