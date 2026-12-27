@@ -74,6 +74,21 @@ describe Dude::StatusLine::Brain::Tokens::Percentage do
 
       it('caps the window at 200_000') { expect(sut.value).to eq(38) }
     end
+
+    context 'with one token and used 42' do
+      let(:input) { 1 }
+      let(:used) { 42 }
+
+      it('shows the share, not used_percentage') { expect(sut.value).to eq(0) }
+    end
+  end
+
+  describe '#value with the env window of 1' do
+    let(:env_window) { '1' }
+    let(:input) { 63_650 }
+    let(:used) { 42 }
+
+    it('clamps the negative threshold to 0') { expect(sut.value).to eq(0) }
   end
 
   describe '#value with the env window of 200_000' do
