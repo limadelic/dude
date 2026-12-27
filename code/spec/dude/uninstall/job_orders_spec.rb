@@ -4,6 +4,8 @@ require 'tmpdir'
 require 'fileutils'
 
 describe Dude::Uninstall::JobOrders do
+  include RR::DSL
+
   around do |example|
     Dir.mktmpdir do |dir|
       @home = File.join(File.realpath(dir), '.claude')
@@ -11,6 +13,11 @@ describe Dude::Uninstall::JobOrders do
       example.run
     end
   end
+
+  let(:git) { double(tracked?: false) }
+  let(:notes) { described_class.new(@home, @folder, ['sess-a']).run }
+
+  before { stub(Dude::Uninstall::GitCheck).new { git } }
 
   def job(id, session)
     dir = File.join(@home, 'jobs', id)
@@ -38,7 +45,6 @@ describe Dude::Uninstall::JobOrders do
   it 'names the order of a gone job that cannot move' do
     job('j1', 'sess-a')
     allow(FileUtils).to receive(:mv).and_raise(Errno::EACCES)
-    notes = described_class.new(@home, @folder, ['sess-a']).run
     expect(notes).to eq ['jobs/j1/order (cannot move)']
   end
 
@@ -47,5 +53,28 @@ describe Dude::Uninstall::JobOrders do
     File.write(File.join(@home, 'jobs/j3/state.json'), '{ nope')
     run = -> { described_class.new(@home, @folder, ['sess-a']).run }
     expect(run).not_to raise_error
+  end
+
+  it 'skips a job whose state is a list' do
+    dir = File.join(@home, 'jobs/j6')
+    FileUtils.mkdir_p(dir)
+    File.write(File.join(dir, 'state.json'), '[1]')
+    File.write(File.join(dir, 'order'), '2')
+    expect(notes).to eq []
+  end
+
+  it 'skips a job with no order' do
+    dir = File.join(@home, 'jobs/j5')
+    FileUtils.mkdir_p(dir)
+    File.write(File.join(dir, 'state.json'), state('sess-a'))
+    expect(notes).to eq []
+  end
+
+  context 'with an order that git tracks' do
+    let(:git) { double(tracked?: true) }
+
+    before { job('j1', 'sess-a') }
+
+    it('names the order that git tracks') { expect(notes).to eq ['jobs/j1/order (git tracks it or cannot check it)'] }
   end
 end
