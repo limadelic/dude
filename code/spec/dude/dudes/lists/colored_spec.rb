@@ -35,11 +35,9 @@ describe Dude::Dudes::Lists::Colored do
     context 'when a rostered dude is live' do
       let(:row) { { 'name' => 'fig.finch', 'sessionId' => 'sid-3' } }
       let(:rows) { [row] }
+      before { mock(colors).row_colored?(roster['fig.finch'], row) { true } }
 
-      it 'reads the color of its live session' do
-        mock(colors).row_colored?(roster['fig.finch'], row) { true }
-        expect(sut.names(registry)).to eq(['fig.finch'])
-      end
+      it('reads the live color') { expect(names).to eq(['fig.finch']) }
     end
 
     context 'when a live dude has a colored session' do
