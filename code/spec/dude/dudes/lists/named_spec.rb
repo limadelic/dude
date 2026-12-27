@@ -39,13 +39,26 @@ describe Dude::Dudes::Lists::Named do
     it('refuses it') { expect { refusal }.to refuses('oak ⑂ gone') }
   end
 
-  context 'with a fork named by suffix' do
-    let(:groups) { ['gone'] }
-    let(:rows) { { 'oak ⑂ gone' => {} } }
+  context 'with two live forks named in full' do
+    let(:dudes) { ['oak ⑂ live', 'oak ⑂ gone'] }
 
     before do
-      stub(parentage).fork_named?('oak ⑂ gone', 'gone') { true }
+      stub(parentage).fork?('oak ⑂ live') { true }
       stub(parentage).fork?('oak ⑂ gone') { true }
+    end
+
+    it('refuses the first') { expect { refusal }.to refuses('oak ⑂ live') }
+  end
+
+  context 'with a fork named by suffix' do
+    let(:groups) { ['gone'] }
+    let(:rows) { { 'oak ⑂ live' => {}, 'oak ⑂ gone' => {} } }
+
+    before do
+      stub(parentage).fork?('oak ⑂ live') { true }
+      stub(parentage).fork?('oak ⑂ gone') { true }
+      stub(parentage).fork_named?('oak ⑂ live', 'gone') { false }
+      stub(parentage).fork_named?('oak ⑂ gone', 'gone') { true }
     end
 
     it('refuses it') { expect { refusal }.to refuses('oak ⑂ gone') }
@@ -60,6 +73,10 @@ describe Dude::Dudes::Lists::Named do
   end
 
   context 'with a dom set' do
+    let(:rows) { { 'oak ⑂ live' => {} } }
+
+    before { stub(parentage).fork?('oak ⑂ live') { true } }
+
     it('does not refuse it') { expect { refusal }.not_to raise_error }
   end
 
