@@ -218,6 +218,24 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
     end
   end
 
+  describe 'the default rate' do
+    let(:sut) do
+      described_class.new(month, today, clock, calendar, checkpoint, limit)
+    end
+    let(:bar) { sut.monthly_bar }
+    let(:reset) { Time.new(2026, 7, 1).to_i }
+    let(:length) { 2_592_000 }
+
+    before do
+      mock(Dude::StatusLine::RateLimit).new(
+        used_pct: 30.0, resets_at: reset, window_len: length,
+        emoji: '🌛', clock: clock
+      ) { '🌛 bar' }
+    end
+
+    it('shows the moon of the default rate') { expect(bar).to eq('🌛 bar') }
+  end
+
   describe 'the whole bar at noon' do
     let(:sut) do
       described_class.new(month, today, clock, calendar, checkpoint, limit)
