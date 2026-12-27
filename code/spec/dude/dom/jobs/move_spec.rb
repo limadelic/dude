@@ -219,7 +219,7 @@ describe Dude::Dom::Jobs::Move do
       files[session_path] = JSON.generate(session.merge(live_session))
       stub(job_file).merge
       stub(live_file).merge
-      stub(FileUtils).mkdir_p
+      dont_allow(FileUtils).mkdir_p
       dont_allow(FileUtils).mv
       dont_allow(File).symlink
     end
@@ -228,16 +228,21 @@ describe Dude::Dom::Jobs::Move do
   end
 
   describe 'with a place' do
-    let(:sut) { described_class.new(dom, name, place: '/elsewhere') }
-    let(:target) { "#{claude}/projects/-elsewhere" }
+    let(:place) { "#{label}/den" }
+    let(:placed_state) do
+      { 'cwd' => place, 'originCwd' => place, 'linkScanPath' => linked }
+    end
+    let(:placed_live) { { 'cwd' => place, 'nameSource' => 'user' } }
+    let(:sut) { described_class.new(dom, name, place:) }
+    let(:target) { "#{claude}/projects/-fixture-home-dom-rec🦁-den" }
     let(:loads) { 0 }
 
     before do
       stub_files
-      stub(FileUtils).mkdir_p
-      stub(File).symlink
-      stub(job_file).merge
-      stub(live_file).merge
+      stub(FileUtils).mkdir_p(target)
+      stub(File).symlink(linked, source)
+      stub(job_file).merge(placed_state)
+      stub(live_file).merge(placed_live)
       mock(FileUtils).mv(source, linked)
     end
 
@@ -255,10 +260,10 @@ describe Dude::Dom::Jobs::Move do
       mock(Dude::Job::StateFile).new(session_path) { live_file }
       mock(Dude::Job::StateFile).new(more_path) { more_file }
       dont_allow(Dude::Job::StateFile).new(other_path)
-      stub(FileUtils).mkdir_p
-      stub(FileUtils).mv
-      stub(File).symlink
-      stub(job_file).merge
+      stub(FileUtils).mkdir_p(target)
+      stub(FileUtils).mv(source, linked)
+      stub(File).symlink(linked, source)
+      stub(job_file).merge(moved_state)
       mock(live_file).merge(live_session)
       mock(more_file).merge(live_session)
     end

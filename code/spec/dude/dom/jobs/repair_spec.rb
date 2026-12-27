@@ -14,12 +14,14 @@ describe Dude::Dom::Jobs::Repair do
   let(:mover) { Object.new }
   let(:jobs) { [job('/jobs/j1')] }
 
-  def job(dir, cwd: '/home')
+  def job(dir, cwd: '/z/den')
     { name: 'oak ⑂ fig', sessionId: 's1', cwd:, dir: }
   end
 
   def expect_move(id)
-    mock(Dude::Dom::Jobs::Move).new('zoo', 'oak ⑂ fig', place: '/z', job: id) do
+    mock(Dude::Dom::Jobs::Move).new(
+      'zoo', 'oak ⑂ fig', place: 'zoo🦁/den', job: id
+    ) do
       mover
     end
   end
@@ -29,7 +31,7 @@ describe Dude::Dom::Jobs::Repair do
     stub(registry).parentage { owner }
     stub(owner).dom('oak ⑂ fig') { owner_dom }
     stub(Dude::Dom::Jobs::Place).new('zoo🦁', '/z') { place }
-    stub(place).of('/home') { '/z' }
+    stub(place).of('/z/den') { 'zoo🦁/den' }
     stub(Dude::Job::Reader).new { reader }
     stub(reader).call { jobs }
     stub(Dude::Dudes::Birth::TranscriptFile).new('s1') { file }

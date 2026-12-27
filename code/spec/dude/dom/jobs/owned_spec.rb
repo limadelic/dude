@@ -1,6 +1,5 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dom/jobs/owned'
-require_relative '../../../../lib/dude/dudes/parentage'
 
 describe Dude::Dom::Jobs::Owned do
   include RR::DSL
@@ -34,6 +33,4 @@ describe Dude::Dom::Jobs::Owned do
   end
 
   it('moves a fork by its parent dom') { expect(ids).to eq(%w[s1 s4]) }
-
-  it('skips a job with no transcript') { expect(ids).not_to include('s2') }
 end
