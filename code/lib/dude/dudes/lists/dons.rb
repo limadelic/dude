@@ -11,7 +11,7 @@ module Dude
 
         def initialize(
           registry, parked, parentage,
-          names = ->(dom) { Dom::DonName.new(dom, registry).call }
+          names = ->(name) { Dom::DonName.new(name, registry).call }
         )
           @registry = registry
           @parked = parked
