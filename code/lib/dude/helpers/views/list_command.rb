@@ -1,7 +1,6 @@
-require_relative '../../dudes/lists/known'
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
-require_relative '../selection'
+require_relative 'list_rows'
 
 module Dude
   module Helpers
@@ -48,19 +47,7 @@ module Dude
         def source = @sources[@kind]
 
         def narrowed
-          rows = @terms.one? ? source.rows : picked
-          gone = Dudes::Lists::Known.new(@registry).hidden
-          rows.reject { |row| gone.include?(row.first) }
-        end
-
-        def picked
-          names = set_names
-          source.rows.select { |row| names.include?(row.first) }
-        end
-
-        def set_names
-          Selection.new(@words, @registry, @sources).blocks
-            .flat_map { |_header, pairs| pairs.map(&:first) }
+          ListRows.new(@words, @registry, @sources, @kind).call
         end
 
         def clear(found, numbers)
