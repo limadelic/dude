@@ -1,9 +1,6 @@
-require_relative '../local/session'
-require_relative '../settings/settings_file'
 require_relative 'bar_state'
 require_relative 'bar_show'
-require_relative '../bin'
-require_relative '../settings/settings_record'
+require_relative 'bar/switch'
 
 module Dude
   module Display
@@ -16,27 +13,14 @@ module Dude
       SWITCHES = %w[on off].freeze
       SORT = 'sort'
       WORDS = [*SHOWN, *SWITCHES, SORT].freeze
-      OURS = %w[bar status_line].freeze
 
-      def initialize(
-        bin: Bin.path,
-        path: File.join(Local::Session.home, 'settings.json'),
-        pieces: BarState.new,
-        record: Settings::SettingsRecord.new
-      )
-        @bin = bin
-        @file = Settings::SettingsFile.new(path)
+      def initialize(pieces: BarState.new, switch: Switch.new(pieces))
         @pieces = pieces
-        @record = record
+        @switch = switch
       end
 
       def run(words)
         dispatch(words.map { BarState.name_of(_1) })
-      end
-
-      def on?(settings = read)
-        entry = settings['statusLine']
-        entry.is_a?(Hash) && entry['command'] == command
       end
 
       private
@@ -45,7 +29,7 @@ module Dude
         return BarShow.new.run(words) if show?(words)
         return sort(words.drop(1)) if words.first == SORT
         return piece(*words) if words.size == 2 && SWITCHES.include?(words[1])
-        return send(words.first) if switch?(words)
+        return @switch.public_send(words.first) if switch?(words)
 
         refuse(words)
       end
@@ -56,7 +40,7 @@ module Dude
       end
 
       def list
-        puts "bar #{ours?(read['statusLine']) ? 'on' : 'off'}"
+        puts "bar #{@switch.word}"
         @pieces.states.each do |name, on|
           puts "#{BarState.shown(name)} #{on ? 'on' : 'off'}"
         end
@@ -84,56 +68,6 @@ module Dude
       end
 
       def switch?(words) = words.size == 1 && SWITCHES.include?(words.first)
-
-      def on = add(read)
-
-      def off = remove(read)
-
-      def read = @file.read || abort('settings.json is not valid JSON')
-
-      def add(settings)
-        entry = settings['statusLine']
-        return abort('another status line is there') if entry && !ours?(entry)
-        return puts('bar is on already') if on?(settings)
-
-        save(settings, entry_for(entry))
-        puts 'bar is on'
-      end
-
-      def save(settings, line)
-        @file.write(settings.merge('statusLine' => line))
-        @record.statusline(line)
-      end
-
-      def remove(settings)
-        entry = settings['statusLine']
-        return forget('bar is off already') unless entry
-        return abort('another status line is there') unless ours?(entry)
-
-        @file.write(settings.except('statusLine'))
-        forget('bar is off')
-      end
-
-      def forget(words)
-        @pieces.forget
-        @record.forget_statusline
-        puts words
-      end
-
-      def ours?(entry)
-        return false unless entry.is_a?(Hash) && entry['command'].is_a?(String)
-
-        bin, word = entry['command'].split.last(2)
-        OURS.include?(word) && File.basename(bin.to_s) == 'dude'
-      end
-
-      def entry_for(entry)
-        return entry.merge('command' => command) if entry
-
-        { 'type' => 'command', 'command' => command, 'padding' => 0 }
-      end
-
-      def command = "#{@bin} bar"
     end
   end
 end
