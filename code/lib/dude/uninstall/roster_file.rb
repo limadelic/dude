@@ -44,8 +44,7 @@ module Dude
       end
 
       def section(key)
-        value = read&.fetch(key, {})
-        value if value.is_a?(Hash)
+        read&.fetch(key, {})
       end
 
       def emptied?(gone, leaving, data)
