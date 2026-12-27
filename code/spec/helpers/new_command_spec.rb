@@ -43,7 +43,7 @@ describe Dude::Helpers::NewCommand do
     stub(registry).parentage { parentage }
     stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
-    stub(Dude::Dudes::Roster).new { roster }
+    stub(Dude::Dudes::Roster).new.with_no_args { roster }
   end
 
   def run_sut
