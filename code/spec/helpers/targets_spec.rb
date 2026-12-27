@@ -8,59 +8,73 @@ describe Dude::Helpers::Target::Targets do
   let(:words) { %w[@ wren mv plum] }
   let(:session) { nil }
   let(:registry) { Object.new }
-  let(:parentage) { Object.new }
   let(:selection) { Object.new }
-  let(:store) { Object.new }
   let(:agents) { Object.new }
-  let(:assignment) { Object.new }
   let(:parked) { Object.new }
+  let(:store) { Object.new }
+  let(:assignment) { Object.new }
   let(:aside) { Dude::Dudes::Aside }
   let(:move) { Dude::Helpers::Target::MoveTarget }
+  let(:parentage) { Object.new }
+  let(:doms) { { 'wren' => 'fig', 'dew' => 'fig', fork => 'fig' } }
   let(:names) { ['wren'] }
   let(:agent_rows) { [{ 'name' => 'heron', 'sessionId' => 'h1' }] }
   let(:roster) { { 'wren' => { 'id' => 'w1', 'dom' => 'fig' } } }
+  let(:pair) do
+    {
+      'wren' => { 'id' => 'w1', 'dom' => 'fig' },
+      'dew' => { 'id' => 'd1', 'dom' => 'fig' }
+    }
+  end
   let(:parked_rows) { {} }
+  let(:fork) { 'wren ⑂ tern' }
   let(:wanted) { [move.new('wren', 'w1', 'fig')] }
 
   before do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).all_names { names }
-    stub(registry).roster { roster }
-    stub(registry).parentage { parentage }
-    stub(parentage).dom { 'fig' }
-    stub(Dude::Dom::Store).new(registry) { store }
-    stub(store).load { [] }
     stub(Dude::Loops::Agents).new { agents }
-    mock(agents).rows('--all') { agent_rows } if names.any?
     stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { parked_rows }
   end
 
-  describe '#call' do
-    before { stub(aside).takeover(registry, words) }
+  def target(name) = sut.send(:target, name)
 
-    it('gives the name, id and dom of a dude with a roster row') do
-      expect(sut.call).to eq(wanted)
+  def called = sut.call.map(&:name)
+
+  def refused(name)
+    raise_error(SystemExit, "failed: more than one dude named #{name}")
+  end
+
+  def stub_doms = doms.each { |name, dom| stub(parentage).dom(name) { dom } }
+
+  describe '#call' do
+    before do
+      stub(registry).roster { roster }
+      stub(registry).parentage { parentage }
+      stub(aside).takeover(registry, words)
+      stub(agents).rows('--all') { agent_rows }
+      stub(Dude::Dom::Store).new(registry) { store }
+      stub(store).load { [] }
+      stub_doms
     end
 
-    context 'when a fork has no dom of its own' do
+    it('gives the name, id and dom') { expect(sut.call).to eq(wanted) }
+
+    context 'when a fork has no dom' do
       let(:roster) do
         {
           'wren' => { 'id' => 'w1', 'dom' => 'fig' },
-          'wren ⑂ tern' => {
-            'id' => 't1', 'parent' => 'wren', 'fork' => 'tern'
-          }
+          fork => { 'id' => 't1', 'parent' => 'wren' }
         }
       end
 
-      it('gives the dom of its parent') do
-        expect(sut.send(:target, 'wren ⑂ tern').dom).to eq 'fig'
-      end
+      it('gives the dom') { expect(target(fork).dom).to eq 'fig' }
     end
 
-    context 'when the dude of a roster row went on in a new session' do
+    context 'when the dude went on in a new session' do
       let(:agent_rows) do
-        [{ 'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9', 'pid' => 1 }]
+        [{ 'name' => 'wren', 'sessionId' => 'w9', 'pid' => 1 }]
       end
       let(:wanted) { [move.new('wren', 'w9', 'fig')] }
 
@@ -69,206 +83,237 @@ describe Dude::Helpers::Target::Targets do
 
     context 'when the roster row of a dude is off' do
       let(:agent_rows) do
-        [
-          {
-            'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9',
-            'state' => 'stopped'
-          }
-        ]
+        [{ 'name' => 'wren', 'sessionId' => 'w9', 'state' => 'stopped' }]
       end
 
       it('keeps the roster session id') { expect(sut.call).to eq(wanted) }
     end
 
-    context 'when the dude is live with no roster row' do
-      let(:names) { ['heron'] }
-      let(:wanted) { [move.new('heron', 'h1', 'plum')] }
-
-      before do
-        stub(Dude::Dom::Assignment).new { assignment }
-        stub(assignment).dom_of { 'plum' }
-      end
-
-      it('gives the id from the agents and the dom from the assignment') do
-        expect(sut.call).to eq(wanted)
-      end
-    end
-
-    context 'when the dude of the name went aside' do
-      let(:names) { ['heron'] }
+    context 'when a stopped row has the name of a live one' do
       let(:agent_rows) do
         [
-          { 'name' => 'heron1', 'sessionId' => 'd1' },
-          { 'name' => 'heron', 'sessionId' => 'x9' }
+          { 'name' => 'wren', 'sessionId' => 'w0', 'state' => 'stopped' },
+          { 'name' => 'wren', 'sessionId' => 'w9', 'pid' => 1 }
         ]
       end
+      let(:wanted) { [move.new('wren', 'w9', 'fig')] }
+
+      it('refuses nothing') { expect(sut.call).to eq(wanted) }
+    end
+
+    context 'when the dude has no roster row' do
+      let(:names) { ['heron'] }
 
       before do
-        stub(Dude::Dom::Assignment).new { assignment }
+        stub(Dude::Dom::Assignment).new([]) { assignment }
         stub(assignment).dom_of { 'plum' }
       end
 
-      it('gives the live id') { expect(sut.call.map(&:id)).to eq(['x9']) }
+      context 'when a stopped row comes first' do
+        let(:agent_rows) do
+          [
+            { 'name' => 'heron', 'sessionId' => 'h0', 'state' => 'stopped' },
+            { 'name' => 'heron', 'sessionId' => 'h1' }
+          ]
+        end
+        let(:wanted) { [move.new('heron', 'h1', 'plum')] }
+
+        it('gives the live session') { expect(sut.call).to eq(wanted) }
+      end
+
+      context 'when the only row is stopped' do
+        let(:agent_rows) do
+          [{ 'name' => 'heron', 'sessionId' => 'h0', 'state' => 'stopped' }]
+        end
+        let(:wanted) { [move.new('heron', 'h0', 'plum')] }
+
+        it('gives the stopped session') { expect(sut.call).to eq(wanted) }
+      end
+
+      context 'when the dude of the name went aside' do
+        let(:agent_rows) do
+          [
+            { 'name' => 'heron1', 'sessionId' => 'd1' },
+            { 'name' => 'heron', 'sessionId' => 'x9' }
+          ]
+        end
+
+        it('gives the live id') { expect(sut.call.map(&:id)).to eq(['x9']) }
+      end
+
+      context 'when a fork of the name is live too' do
+        let(:names) { ['otter'] }
+        let(:roster) { {} }
+        let(:agent_rows) do
+          [
+            { 'name' => 'otter ⑂ fig', 'sessionId' => 'f9', 'pid' => 2 },
+            { 'name' => 'otter', 'sessionId' => 'o9', 'pid' => 1 }
+          ]
+        end
+        let(:wanted) { [move.new('otter', 'o9', 'plum')] }
+
+        it('gives only the live session') { expect(sut.call).to eq(wanted) }
+      end
     end
 
     context 'when the roster row of a fork has no id' do
       let(:roster) do
         {
           'wren' => { 'id' => 'w1', 'dom' => 'fig' },
-          'wren ⑂ tern' => { 'parent' => 'wren', 'fork' => 'tern' }
+          fork => { 'parent' => 'wren', 'fork' => 'tern' }
         }
       end
-      let(:names) { ['wren ⑂ tern'] }
-      let(:parked_rows) { { 'wren ⑂ tern' => { 'id' => 't1' } } }
-      let(:wanted) { [move.new('wren ⑂ tern', 't1', 'fig')] }
+      let(:names) { [fork] }
+      let(:parked_rows) { { fork => { 'id' => 't1' } } }
+      let(:wanted) { [move.new(fork, 't1', 'fig')] }
 
-      it('gives the id from the parked store') do
-        expect(sut.call).to eq(wanted)
-      end
+      it('gives the parked id') { expect(sut.call).to eq(wanted) }
     end
 
-    context 'when the dude is parked with no roster row and no live session' do
+    context 'when the dude is parked and not live' do
       let(:names) { ['wick'] }
       let(:parked_rows) { { 'wick' => { 'id' => 'p1', 'cwd' => '/x' } } }
       let(:wanted) { [move.new('wick', 'p1', nil)] }
 
-      it('gives the id from the parked store and no dom') do
-        expect(sut.call).to eq(wanted)
-      end
+      it('gives the parked id and no dom') { expect(sut.call).to eq(wanted) }
+    end
+
+    context 'when no store has the name' do
+      let(:names) { ['wick'] }
+
+      it('fails with KeyError') { expect { sut.call }.to raise_error(KeyError) }
     end
 
     context 'when the caller is in the set' do
       let(:names) { %w[wren dew] }
       let(:session) { 'w1' }
-      let(:roster) do
-        {
-          'wren' => { 'id' => 'w1', 'dom' => 'fig' },
-          'dew' => { 'id' => 'd1', 'dom' => 'fig' }
-        }
-      end
+      let(:roster) { pair }
 
-      it('puts the caller last') do
-        expect(sut.call.map(&:name)).to eq(%w[dew wren])
-      end
+      it('puts the caller last') { expect(called).to eq(%w[dew wren]) }
     end
 
     context 'when the caller comes from the environment' do
       let(:sut) { described_class.new(words, registry) }
       let(:names) { %w[wren dew] }
-      let(:roster) do
-        {
-          'wren' => { 'id' => 'w1', 'dom' => 'fig' },
-          'dew' => { 'id' => 'd1', 'dom' => 'fig' }
-        }
-      end
+      let(:roster) { pair }
 
       before { mock(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'w1' } }
 
-      it('puts the caller from ENV last') do
-        expect(sut.call.map(&:name)).to eq(%w[dew wren])
-      end
+      it('puts the ENV caller last') { expect(called).to eq(%w[dew wren]) }
+    end
+
+    context 'when the set has two dudes and no caller' do
+      let(:names) { %w[wren dew] }
+      let(:roster) { pair }
+
+      it('keeps the order of words') { expect(called).to eq(%w[wren dew]) }
     end
 
     context 'when the set is empty' do
       let(:names) { [] }
+      let(:wanted) { [] }
 
-      it('gives an empty list') { expect(sut.call).to eq([]) }
-    end
-
-    context 'when a fork of the name is live too' do
-      let(:names) { ['otter'] }
-      let(:roster) { {} }
-      let(:agent_rows) do
-        [
-          { 'name' => 'otter ⑂ fig', 'sessionId' => 'f9', 'pid' => 2 },
-          { 'name' => 'otter', 'sessionId' => 'o9', 'pid' => 1 }
-        ]
-      end
-
-      before do
-        stub(Dude::Dom::Assignment).new { assignment }
-        stub(assignment).dom_of { 'plum' }
-      end
-
-      it('gives only the live session of the name') do
-        expect(sut.call).to eq([move.new('otter', 'o9', 'plum')])
-      end
-    end
-
-    context 'when two running sessions have the name of a roster row' do
-      let(:agent_rows) do
-        [
-          {
-            'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9',
-            'state' => 'idle'
-          },
-          {
-            'name' => 'wren', 'id' => 'w2', 'sessionId' => 'w8',
-            'state' => 'idle'
-          }
-        ]
-      end
-      let(:refused) { [SystemExit, 'failed: more than one dude named wren'] }
-
-      it('refuses the name') { expect { sut.call }.to raise_error(*refused) }
+      it('gives an empty list') { expect(sut.call).to eq(wanted) }
     end
 
     context 'when two live rows have the name of a roster row' do
       let(:roster) { { 'wren' => { 'id' => 'w9', 'dom' => 'fig' } } }
       let(:agent_rows) do
         [
-          { 'name' => 'wren', 'id' => 'w2', 'sessionId' => 'w8', 'pid' => 1 },
-          { 'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9', 'pid' => 2 }
+          { 'name' => 'wren', 'sessionId' => 'w8', 'pid' => 1 },
+          { 'name' => 'wren', 'sessionId' => 'w9', 'pid' => 2 }
         ]
       end
 
-      it('gives the live session of the roster id') do
-        expect(sut.send(:target, 'wren').id).to eq 'w9'
-      end
+      it('gives the live roster id') { expect(target('wren').id).to eq 'w9' }
     end
 
     context 'when a dead row has the name of a roster row' do
-      let(:agent_rows) do
-        [{ 'name' => 'wren', 'id' => 'w1', 'sessionId' => 'w9' }]
-      end
+      let(:agent_rows) { [{ 'name' => 'wren', 'sessionId' => 'w9' }] }
 
-      it('gives the roster id') do
-        expect(sut.send(:target, 'wren').id).to eq 'w1'
-      end
+      it('gives the roster id') { expect(target('wren').id).to eq 'w1' }
     end
 
     context 'when the dude went on after /clear' do
       let(:agent_rows) do
-        [{ 'name' => 'wren', 'id' => 'w5', 'sessionId' => 'w5', 'pid' => 7 }]
+        [{ 'name' => 'wren', 'sessionId' => 'w5', 'pid' => 7 }]
       end
 
-      it('takes the new id of the live row') do
-        expect(sut.send(:target, 'wren').id).to eq 'w5'
-      end
+      it('takes the new live id') { expect(target('wren').id).to eq 'w5' }
     end
 
     context 'when a fork with no id in its roster row is live' do
-      let(:roster) { { 'wren ⑂ tern' => { 'fork' => 'tern' } } }
-      let(:agent_rows) do
-        [{ 'name' => 'wren ⑂ tern', 'sessionId' => 'k9', 'pid' => 3 }]
-      end
+      let(:roster) { { fork => { 'fork' => 'tern' } } }
+      let(:doms) { { fork => nil } }
+      let(:agent_rows) { [{ 'name' => fork, 'sessionId' => 'k9', 'pid' => 3 }] }
 
-      it('gives the live session id') do
-        expect(sut.send(:target, 'wren ⑂ tern').id).to eq 'k9'
-      end
+      it('gives the live session') { expect(target(fork).id).to eq 'k9' }
     end
 
     context 'when the live session of a roster row has no session id' do
+      let(:agent_rows) { [{ 'name' => 'wren', 'sessionId' => nil }] }
+
+      it('gives the roster id') { expect(sut.call).to eq(wanted) }
+    end
+  end
+
+  describe 'refusal' do
+    before do
+      stub(agents).rows('--all') { agent_rows }
+      dont_allow(aside).takeover
+    end
+
+    context 'when two running sessions have the name of a roster row' do
       let(:agent_rows) do
         [
-          {
-            'name' => 'wren', 'id' => 'w1',
-            'sessionId' => nil, 'state' => 'idle'
-          }
+          { 'name' => 'wren', 'sessionId' => 'w9', 'state' => 'idle' },
+          { 'name' => 'wren', 'sessionId' => 'w8', 'state' => 'idle' }
         ]
       end
 
-      it('gives the roster id') { expect(sut.call).to eq(wanted) }
+      it('refuses the name') { expect { sut.call }.to refused('wren') }
+    end
+
+    context 'when the second name has two running sessions' do
+      let(:names) { %w[wren dew] }
+      let(:roster) { pair }
+      let(:agent_rows) do
+        [
+          { 'name' => 'dew', 'sessionId' => 'd8', 'state' => 'idle' },
+          { 'name' => 'dew', 'sessionId' => 'd9', 'state' => 'idle' }
+        ]
+      end
+
+      it('refuses the second name') { expect { sut.call }.to refused('dew') }
+    end
+  end
+
+  describe 'reads' do
+    before do
+      stub(registry).roster { roster }
+      stub(registry).parentage { parentage }
+      stub_doms
+      stub(aside).takeover(registry, words)
+    end
+
+    context 'when the dude has a roster row' do
+      before { mock(agents).rows('--all') { agent_rows } }
+
+      it('reads the agents once') { sut.call }
+    end
+
+    context 'when the dude is live with no roster row' do
+      let(:names) { ['heron'] }
+
+      before do
+        stub(Dude::Dom::Store).new(registry) { store }
+        stub(store).load { [] }
+        mock(agents).rows('--all') { agent_rows }.ordered
+        mock(Dude::Dom::Assignment).new([]) { assignment }.ordered
+        mock(assignment).dom_of(agent_rows.first) { 'plum' }.ordered
+      end
+
+      it('reads the agents, then the assignment, then the dom') { sut.call }
     end
   end
 
@@ -276,13 +321,25 @@ describe Dude::Helpers::Target::Targets do
     let(:off) { described_class.new(words, registry, takeover: false) }
 
     context 'when takeover is on' do
-      before { mock(aside).takeover(registry, words) }
+      before do
+        mock(agents).rows('--all') { agent_rows }.ordered
+        mock(aside).takeover(registry, words).ordered
+        mock(registry).roster { roster }.ordered
+        stub(registry).parentage { parentage }
+        stub_doms
+      end
 
-      it('sets aside the removed dudes that the words name') { sut.call }
+      it('sets aside after the refusal, before the pick') { sut.call }
     end
 
     context 'when takeover is off' do
-      before { dont_allow(aside).takeover }
+      before do
+        stub(agents).rows('--all') { agent_rows }
+        stub(registry).roster { roster }
+        stub(registry).parentage { parentage }
+        stub_doms
+        dont_allow(aside).takeover
+      end
 
       it('sets nothing aside') { off.call }
     end
