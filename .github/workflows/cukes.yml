@@ -16,6 +16,9 @@ jobs:
   test:
     if: github.event_name != 'delete'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     defaults:
       run:
         working-directory: code
@@ -38,7 +41,22 @@ jobs:
           (cd "$(bundle show elint)" && gem build elint.gemspec -o "$RUNNER_TEMP/elint.gem")
           bundle exec gem install --local "$RUNNER_TEMP/elint.gem"
 
-      - run: bundle exec rspec
+      - run: bundle exec rspec --format progress --format json --out specs.json --format html --out specs.html
+
+      - id: specs
+        if: ${{ !cancelled() }}
+        uses: limadelic/badge/specs@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+        with:
+          json: code/specs.json
+
+      - if: ${{ !cancelled() }}
+        uses: limadelic/badge/make@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+        with:
+          label: specs
+          message: ${{ steps.specs.outputs.message }}
+          color: ${{ steps.specs.outputs.color }}
+          files: code/specs.json code/specs.html
+          link: specs.html
 
   cukes:
     if: github.event_name != 'delete'
@@ -115,12 +133,12 @@ jobs:
 
       - id: cukes
         if: ${{ !cancelled() }}
-        uses: limadelic/badge/cukes@4e27d0b0f2d36def4059aa9809ddf66918468c4f
+        uses: limadelic/badge/cukes@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
         with:
           json: code/reports/cucumber.json
 
       - if: ${{ !cancelled() }}
-        uses: limadelic/badge/make@4e27d0b0f2d36def4059aa9809ddf66918468c4f
+        uses: limadelic/badge/make@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
         with:
           label: cukes
           message: ${{ steps.cukes.outputs.message }}
@@ -144,8 +162,48 @@ jobs:
           path: code/redirect/index.html
           if-no-files-found: error
 
+  lint:
+    if: github.event_name != 'delete'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    defaults:
+      run:
+        working-directory: code
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+          working-directory: code
+
+      - run: bundle exec rubocop --fail-level R --format progress --format json --out lint.json --format html --out lint.html
+
+      - run: bundle exec rake names
+
+      - id: lint
+        if: ${{ !cancelled() }}
+        uses: limadelic/badge/lint@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+        with:
+          json: code/lint.json
+
+      - if: ${{ !cancelled() }}
+        uses: limadelic/badge/make@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
+        with:
+          label: lint
+          message: ${{ steps.lint.outputs.message }}
+          color: ${{ steps.lint.outputs.color }}
+          files: code/lint.json code/lint.html
+          link: lint.html
+
   badge:
-    needs: cukes
+    needs: [cukes, test, lint]
     if: ${{ !cancelled() && github.event_name == 'push' && !contains(fromJSON('["main","wip"]'), github.ref_name) }}
     runs-on: ubuntu-latest
     permissions:
@@ -159,7 +217,8 @@ jobs:
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          name: badge-cukes
+          pattern: badge-*
+          merge-multiple: true
           path: ${{ runner.temp }}/badge-cukes
 
       - name: Put the cukes badge in the PR body
@@ -172,7 +231,7 @@ jobs:
         run: ruby .github/badge.rb
 
   badges:
-    needs: cukes
+    needs: [cukes, test, lint]
     if: ${{ !cancelled() && (github.event_name != 'push' || contains(fromJSON('["main","wip"]'), github.ref_name)) }}
     permissions:
       contents: write
@@ -180,6 +239,9 @@ jobs:
       pages: write
       id-token: write
       pull-requests: write
-    uses: limadelic/badge/.github/workflows/badge.yml@4e27d0b0f2d36def4059aa9809ddf66918468c4f
+    uses: limadelic/badge/.github/workflows/badge.yml@8ff355b72ab4e5225e0cf872c62bf3225cdab91d
     with:
-      labels: cukes=report.html
+      labels: |
+        cukes=report.html
+        specs=specs.html
+        lint=lint.html
