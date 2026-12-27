@@ -12,14 +12,15 @@ describe Dude::Minion::Own do
   before { stub(resolver).path_of('dune') { own } }
 
   def local?(tool, path) = sut.local?(tool, { 'file_path' => path })
+  def edit?(path) = local?('Edit', path)
 
   it('has no input') { expect(sut.local?('Edit', nil)).to be false }
-  it('has no path') { expect(local?('Edit', nil)).to be false }
+  it('has no path') { expect(edit?(nil)).to be false }
 
   context 'when its own is on the disk' do
     before { stub(disk).realdirpath(own) { own } }
 
-    it('can edit its own') { expect(local?('Edit', own)).to be true }
+    it('can edit its own') { expect(edit?(own)).to be true }
     it('can write its own') { expect(local?('Write', own)).to be true }
     it('can read its own') { expect(local?('Read', own)).to be true }
     it('has no Bash') { expect(local?('Bash', own)).to be false }
@@ -31,7 +32,7 @@ describe Dude::Minion::Own do
 
       before { stub(disk).realdirpath(reef) { reef } }
 
-      it('cannot edit another') { expect(local?('Edit', reef)).to be false }
+      it('cannot edit another') { expect(edit?(reef)).to be false }
     end
 
     context 'when the path has dots' do
@@ -39,22 +40,21 @@ describe Dude::Minion::Own do
 
       before { mock(disk).realdirpath(dots) { own } }
 
-      it('is its own') { expect(local?('Edit', dots)).to be true }
+      it('is its own with dots') { expect(edit?(dots)).to be true }
     end
 
     context 'when it is a link to its own' do
       before { mock(disk).realdirpath('/in/x').twice { own } }
 
-      it('is its own') { expect(local?('Edit', '/in/x')).to be true }
+      it('is its own through a link') { expect(edit?('/in/x')).to be true }
     end
 
     context 'when the path is relative' do
-      let(:rel) { 'CLAUDE.local.md' }
-      let(:any_local) { satisfy { _1.end_with?('CLAUDE.local.md') } }
+      let(:own) { File.expand_path('local.md') }
 
-      before { stub(disk).realdirpath(any_local) { own } }
+      before { stub(disk).realdirpath('local.md') { own } }
 
-      it('refuses a relative path') { expect(local?('Edit', rel)).to be false }
+      it('refuses a relative path') { expect(edit?('local.md')).to be false }
     end
 
     context 'when only the expanded path is its own' do
@@ -62,7 +62,7 @@ describe Dude::Minion::Own do
 
       before { stub(disk).realdirpath(dots) { '/reef/CLAUDE.local.md' } }
 
-      it('is not its own') { expect(local?('Edit', dots)).to be false }
+      it('refuses a real path that differs') { expect(edit?(dots)).to be false }
     end
 
     context 'when only the link goes to its own' do
@@ -74,13 +74,13 @@ describe Dude::Minion::Own do
         stub(disk).realdirpath(expanded) { expanded }
       end
 
-      it('is not its own') { expect(local?('Edit', dots)).to be false }
+      it('refuses a dotted link') { expect(edit?(dots)).to be false }
     end
 
     context 'when the typed path resolves to a file with another name' do
       before { stub(disk).realdirpath('/dune/x') { '/reef/x' } }
 
-      it('is not its own') { expect(local?('Edit', '/dune/x')).to be false }
+      it('refuses another file name') { expect(edit?('/dune/x')).to be false }
     end
   end
 
@@ -92,7 +92,7 @@ describe Dude::Minion::Own do
       stub(disk).realdirpath('/dune/x') { '/dune/x' }
     end
 
-    it('is its own') { expect(local?('Edit', '/dune/x')).to be true }
+    it('is its own through its link') { expect(edit?('/dune/x')).to be true }
   end
 
   context 'when it has no local' do
@@ -100,17 +100,22 @@ describe Dude::Minion::Own do
 
     before { stub(disk).realdirpath(nil) { raise TypeError } }
 
-    it('has no own') { expect(local?('Edit', '/dune/x')).to be false }
+    it('has no own') { expect(edit?('/dune/x')).to be false }
+  end
+end
+
+describe Dude::Minion::Own, 'with the default disk and resolver' do
+  include RR::DSL
+
+  let(:own) { '/dune/CLAUDE.local.md' }
+  let(:sut) { described_class.new('dune') }
+
+  before do
+    mock(Dude::Local::Resolver).path_of('dune') { own }
+    mock(File).realdirpath(own) { own }.times(3)
   end
 
-  context 'with the default disk and resolver' do
-    let(:sut) { described_class.new('dune') }
+  def edit?(path) = sut.local?('Edit', { 'file_path' => path })
 
-    before do
-      mock(Dude::Local::Resolver).path_of('dune') { own }
-      mock(File).realdirpath(own) { own }.times(3)
-    end
-
-    it('is its own on the disk') { expect(local?('Edit', own)).to be true }
-  end
+  it('is its own on the real disk') { expect(edit?(own)).to be true }
 end
