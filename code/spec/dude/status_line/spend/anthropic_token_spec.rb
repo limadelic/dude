@@ -1,69 +1,130 @@
 require_relative '../../../spec_helper'
 require 'dude/launch/child'
 require 'dude/status_line/spend/anthropic_token'
-require 'open3'
 
 describe Dude::StatusLine::Spend::AnthropicToken do
   include RR::DSL
-  let(:sut) { described_class }
-  let(:creds_path) { File.expand_path('~/.claude/.credentials.json') }
+
+  let(:path) { '/creds.json' }
+  let(:file) { Object.new }
+  let(:shell) { Object.new }
+  let(:status) { Object.new }
+  let(:sut) { described_class.new(path:, file:, shell:) }
+  let(:home) { File.expand_path('~/.claude/.credentials.json') }
   let(:keychain) do
     ['security', 'find-generic-password', '-s', 'Claude Code-credentials', '-w']
   end
+  let(:token) { sut.fetch }
+  let(:json) do
+    JSON.generate('claudeAiOauth' => { 'accessToken' => 'file_token' })
+  end
+  let(:keychain_out) do
+    JSON.generate('claudeAiOauth' => { 'accessToken' => 'key_token' })
+  end
+
+  def key_fails
+    stub(status).success? { false }
+    stub(shell).capture3(*keychain) { ['', '', status] }
+  end
+
+  def key_gives(out)
+    stub(status).success? { true }
+    mock(shell).capture3(*keychain) { [out, '', status] }
+  end
+
+  describe '#fetch' do
+    context 'with a credentials file' do
+      before do
+        stub(file).exist?(path) { true }
+        stub(file).read(path) { json }
+      end
+
+      it('returns the file token') { expect(token).to eq 'file_token' }
+    end
+
+    context 'with no file' do
+      before do
+        stub(file).exist?(path) { false }
+        dont_allow(file).read
+      end
+
+      context 'with a failed keychain' do
+        before { key_fails }
+
+        it('returns an empty token') { expect(token).to eq '' }
+      end
+
+      context 'with a keychain token' do
+        before { key_gives(keychain_out) }
+
+        it('returns the keychain token') { expect(token).to eq 'key_token' }
+      end
+
+      context 'with a keychain of no token' do
+        before { key_gives(JSON.generate({})) }
+
+        it('returns an empty token') { expect(token).to eq '' }
+      end
+
+      context 'with a keychain that is not JSON' do
+        before { key_gives('invalid json {{{') }
+
+        it('returns an empty token') { expect(token).to eq '' }
+      end
+
+      context 'with an Interrupt from the keychain' do
+        before { stub(shell).capture3(*keychain) { raise Interrupt } }
+
+        it('raises Interrupt') { expect { token }.to raise_error(Interrupt) }
+      end
+    end
+
+    {
+      'a file that is not JSON' => 'invalid json {{{',
+      'a file of no token' => '{}'
+    }.each do |name, text|
+      context "with #{name}" do
+        before do
+          stub(file).exist?(path) { true }
+          stub(file).read(path) { text }
+        end
+
+        context 'with a failed keychain' do
+          before { key_fails }
+
+          it('returns an empty token') { expect(token).to eq '' }
+        end
+
+        context 'with a keychain token' do
+          before { key_gives(keychain_out) }
+
+          it('returns the keychain token') { expect(token).to eq 'key_token' }
+        end
+      end
+    end
+  end
 
   describe '.fetch' do
-    it 'returns token from credentials.json when present' do
-      creds = { 'claudeAiOauth' => { 'accessToken' => 'test_token_123' } }
-      stub(File).exist?(creds_path) { true }
-      stub(File).read(creds_path) { JSON.generate(creds) }
+    let(:token) { described_class.fetch }
 
-      token = sut.fetch
+    context 'with the credentials file of the home' do
+      before do
+        stub(File).exist?(home) { true }
+        stub(File).read(home) { json }
+        stub(Dude::Launch::Child).capture3 { ['', '', status] }
+      end
 
-      expect(token).to eq('test_token_123')
+      it('returns the file token') { expect(token).to eq 'file_token' }
     end
 
-    it 'returns empty string when credentials.json missing' do
-      stub(File).exist?(creds_path) { false }
-      failed = Object.new
-      def failed.success?; false; end
-      stub(Dude::Launch::Child).capture3(*keychain) { ['', '', failed] }
+    context 'with no file and a keychain token' do
+      before do
+        stub(File).exist? { false }
+        stub(status).success? { true }
+        stub(Dude::Launch::Child).capture3 { [keychain_out, '', status] }
+      end
 
-      token = sut.fetch
-
-      expect(token).to eq('')
-    end
-
-    it 'returns empty string when JSON parse fails' do
-      stub(File).exist?(creds_path) { true }
-      stub(File).read(creds_path) { 'invalid json {{{' }
-      failed = Object.new
-      def failed.success?; false; end
-      stub(Dude::Launch::Child).capture3(*keychain) { ['', '', failed] }
-
-      token = sut.fetch
-
-      expect(token).to eq('')
-    end
-
-    it 'returns empty string when accessToken missing' do
-      creds = { 'claudeAiOauth' => { 'someOtherField' => 'value' } }
-      stub(File).exist?(creds_path) { true }
-      stub(File).read(creds_path) { JSON.generate(creds) }
-      failed = Object.new
-      def failed.success?; false; end
-      stub(Dude::Launch::Child).capture3(*keychain) { ['', '', failed] }
-
-      token = sut.fetch
-
-      expect(token).to eq('')
-    end
-
-    it 'lets an Interrupt of the keychain read through' do
-      stub(File).exist?(creds_path) { false }
-      dont_allow(Open3).capture3
-      stub(Dude::Launch::Child).capture3(*keychain) { raise Interrupt }
-
-      expect { sut.fetch }.to raise_error(Interrupt)
+      it('returns the keychain token') { expect(token).to eq 'key_token' }
     end
   end
 end
