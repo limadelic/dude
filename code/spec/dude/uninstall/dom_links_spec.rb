@@ -158,9 +158,24 @@ describe Dude::Uninstall::DomLinks do
 
     before { made_links }
 
-    it 'keeps the dom and names its links' do
-      expect(sut(made, rows, []).plan.to_a).to eq([[], [], notes])
+    let(:plan) { sut(made, rows, []).plan.to_a }
+
+    it('keeps dom and names links') { expect(plan).to eq([[], [], notes]) }
+  end
+
+  context 'with other links in the folder' do
+    let(:rows) { gone.merge('bob' => { 'home' => '/h/bob', 'dom' => 'ann' }) }
+
+    before do
+      folder_has('ann', 'ann  🐶', 'bob', 'team')
+      entry('ann', '/code')
+      entry('ann  🐶', 'ann')
+      entry('bob', '/h/bob')
+      entry('team', '/elsewhere')
+      dont_allow(disk).move
     end
+
+    it('keeps each link') { sut(made, rows).move(sut(made, rows).plan) }
   end
 
   context 'with a link whose text is not the row path' do
@@ -259,6 +274,7 @@ describe Dude::Uninstall::DomLinks do
       end
 
       it('moves the fork link') { sut(doms).move(sut(doms).plan) }
+      it('removes the dom folder') { sut(doms).move(sut(doms).plan) }
     end
   end
 
