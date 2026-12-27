@@ -1,5 +1,4 @@
-require 'json'
-require 'fileutils'
+require_relative '../../json_file'
 require_relative '../moves/renamed_flags'
 
 module Dude
@@ -10,11 +9,11 @@ module Dude
         PATH_KEYS = %w[cwd label originCwd].freeze
 
         def initialize(path = nil)
-          @path = path || File.expand_path(DEFAULT_PATH)
+          @file = JsonFile.new(path || File.expand_path(DEFAULT_PATH))
         end
 
         def read
-          File.exist?(@path) ? JSON.load_file(@path) : {}
+          @file.read || {}
         end
 
         def save(name, id, cwd, flags = nil, keep = {})
@@ -34,15 +33,15 @@ module Dude
         end
 
         def rename(names, homes, agents)
-          return unless File.exist?(@path)
-
-          rows = read.to_h do |name, row|
-            renamed(name, row, names, homes, agents)
-          end
-          write(rows)
+          data = @file.read
+          write(renamed_rows(data, names, homes, agents)) if data
         end
 
         private
+
+        def renamed_rows(data, names, homes, agents)
+          data.to_h { |name, row| renamed(name, row, names, homes, agents) }
+        end
 
         def renamed(name, row, names, homes, agents)
           return [name, row] unless names.key?(name)
@@ -73,11 +72,7 @@ module Dude
         end
 
         def write(data)
-          temp_path = "#{@path}.tmp.#{$$}"
-
-          FileUtils.mkdir_p(File.dirname(@path))
-          File.write(temp_path, JSON.generate(data))
-          File.rename(temp_path, @path)
+          @file.write(data)
         end
       end
     end

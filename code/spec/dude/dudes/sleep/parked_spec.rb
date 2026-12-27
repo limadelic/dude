@@ -1,90 +1,99 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/sleep/parked'
-require 'fileutils'
 
 describe Dude::Dudes::Sleep::Parked do
   include RR::DSL
 
   let(:sut) { described_class.new(path) }
+  let(:json) { Object.new }
   let(:path) { '/fixture/.claude/dude/off.json' }
+  let(:home_off) { File.expand_path(described_class::DEFAULT_PATH) }
+  let(:disk) { {} }
+  let(:flags) { ['--model', 'opus'] }
   let(:fig) { { 'id' => 'f1', 'cwd' => '/fig' } }
   let(:oak) { { 'id' => 'o1', 'cwd' => '/oak' } }
-  let(:files) { {} }
 
   before do
-    stub(File).exist?(path) { files.key?(path) }
-    stub(JSON).load_file(path) { JSON.parse(files.fetch(path)) }
-    stub(FileUtils).mkdir_p
-    stub(File).write { |file, content| files[file] = content }
-    stub(File).rename { |from, to| files[to] = files.delete(from) }
+    stub(Dude::JsonFile).new(path) { json }
+    stub(json).read { disk }
+    stub(json).write { |data| disk.replace(data) }
+  end
+
+  describe '.new' do
+    before { mock(Dude::JsonFile).new(home_off) }
+
+    it('opens the off file in the home folder') { described_class.new }
   end
 
   describe '#read' do
-    it 'reads a missing file as empty' do
-      expect(sut.read).to eq({})
+    context 'when there is no file' do
+      before { stub(json).read { nil } }
+
+      it('reads a missing file as empty') { expect(sut.read).to eq({}) }
     end
 
-    it 'reads the rows in the file' do
-      files[path] = JSON.generate('fig' => fig)
+    context 'when the file has a row' do
+      before { disk.merge!('fig' => fig) }
 
-      expect(sut.read).to eq('fig' => fig)
+      it('reads the rows in the file') { expect(sut.read).to eq('fig' => fig) }
     end
   end
 
   describe '#save' do
-    before { files[path] = JSON.generate('oak' => oak) }
+    before { disk.merge!('oak' => oak) }
 
-    it 'adds the row and keeps the other rows' do
-      sut.save('fig', 'f1', '/fig')
+    context 'with no flags' do
+      before { mock(json).write({ 'oak' => oak, 'fig' => fig }) }
 
-      expect(sut.read).to eq('oak' => oak, 'fig' => fig)
+      it('keeps the other rows') { sut.save('fig', 'f1', '/fig') }
     end
 
-    it 'keeps the flags of the row' do
-      sut.save('fig', 'f1', '/fig', ['--model', 'opus'])
+    context 'with flags' do
+      before do
+        mock(json).write({ 'oak' => oak, 'fig' => fig.merge('flags' => flags) })
+      end
 
-      expect(sut.read).to eq(
-        'oak' => oak, 'fig' => fig.merge('flags' => ['--model', 'opus'])
-      )
+      it('keeps the flags') { sut.save('fig', 'f1', '/fig', flags) }
     end
 
-    it 'keeps no flags key when there are no flags' do
-      sut.save('fig', 'f1', '/fig', nil)
+    context 'with keep' do
+      let(:keep) { { 'job' => 'j1' } }
 
-      expect(sut.read['fig']).not_to have_key('flags')
-    end
+      before do
+        mock(json).write({ 'oak' => oak, 'fig' => fig.merge('job' => 'j1') })
+      end
 
-    it 'creates the parent folder' do
-      mock(FileUtils).mkdir_p(File.dirname(path))
-
-      sut.save('fig', 'f1', '/fig')
+      it('keeps the extra keys') { sut.save('fig', 'f1', '/fig', nil, keep) }
     end
   end
 
   describe '#forget' do
-    it 'deletes the row when the file has it' do
-      files[path] = JSON.generate('fig' => fig, 'oak' => oak)
+    context 'when the file has the row' do
+      before do
+        disk.merge!('fig' => fig, 'oak' => oak)
+        mock(json).write({ 'oak' => oak })
+      end
 
-      sut.forget('fig')
-      expect(sut.read).to eq('oak' => oak)
+      it('deletes the row') { sut.forget('fig') }
     end
 
-    it 'writes nothing when the row is not there' do
-      files[path] = JSON.generate('oak' => oak)
-      dont_allow(File).write
+    context 'when the row is not there' do
+      before do
+        disk.merge!('oak' => oak)
+        dont_allow(json).write
+      end
 
-      sut.forget('fig')
+      it('writes nothing') { sut.forget('fig') }
     end
   end
 
   describe '#delete' do
-    before { files[path] = JSON.generate('fig' => fig, 'oak' => oak) }
-
-    it 'deletes only the named row' do
-      sut.delete('fig')
-
-      expect(sut.read).to eq('oak' => oak)
+    before do
+      disk.merge!('fig' => fig, 'oak' => oak)
+      mock(json).write({ 'oak' => oak })
     end
+
+    it('deletes only the named row') { sut.delete('fig') }
   end
 
   describe '#rename' do
@@ -92,23 +101,27 @@ describe Dude::Dudes::Sleep::Parked do
     let(:target) { '/fixture/fig/.claude/silos/wren' }
     let(:homes) { { home => target } }
     let(:agents) { { 'fig' => 'wren' } }
+    let(:names) { { 'fig' => 'wren' } }
 
-    before { files[path] = JSON.generate('fig' => fig, 'oak' => oak) }
+    before { disk.merge!('fig' => fig, 'oak' => oak) }
 
-    it 'changes the key of the renamed row and keeps a cwd out of the home' do
-      sut.rename({ 'fig' => 'wren' }, homes, {})
+    def rename
+      sut.rename(names, homes, agents)
+    end
 
-      expect(sut.read).to eq('wren' => fig, 'oak' => oak)
+    context 'with a cwd outside the home' do
+      before { mock(json).write({ 'wren' => fig, 'oak' => oak }) }
+
+      it('changes the key and keeps the cwd') { rename }
     end
 
     context 'with a cwd in the moved home' do
       let(:fig) { { 'id' => 'f1', 'cwd' => home } }
+      let(:moved) { { 'id' => 'f1', 'cwd' => target } }
 
-      it 'gives the row the new home as its cwd' do
-        sut.rename({ 'fig' => 'wren' }, homes, {})
+      before { mock(json).write({ 'wren' => moved, 'oak' => oak }) }
 
-        expect(sut.read['wren']).to eq('id' => 'f1', 'cwd' => target)
-      end
+      it('moves the cwd to the new home') { rename }
     end
 
     context 'with a label and an origin' do
@@ -118,25 +131,26 @@ describe Dude::Dudes::Sleep::Parked do
           'originCwd' => '/made/origin  🎳'
         }
       end
-
-      it 'moves the label in the home and keeps the origin out of it' do
-        sut.rename({ 'fig' => 'wren' }, homes, {})
-
-        expect(sut.read['wren']).to eq(
+      let(:moved) do
+        {
           'id' => 'f1', 'cwd' => target, 'label' => "#{target}/work",
           'originCwd' => '/made/origin  🎳'
-        )
+        }
       end
+
+      before { mock(json).write({ 'wren' => moved, 'oak' => oak }) }
+
+      it('moves the label and keeps the origin') { rename }
     end
 
     context 'with a display label that is not a path' do
-      let(:fig) { { 'id' => 'f1', 'cwd' => home, 'label' => '/made/label  🎳' } }
+      let(:label) { '/made/label  🎳' }
+      let(:fig) { { 'id' => 'f1', 'cwd' => home, 'label' => label } }
+      let(:moved) { { 'id' => 'f1', 'cwd' => target, 'label' => label } }
 
-      it 'keeps the display label' do
-        sut.rename({ 'fig' => 'wren' }, homes, {})
+      before { mock(json).write({ 'wren' => moved, 'oak' => oak }) }
 
-        expect(sut.read['wren']['label']).to eq('/made/label  🎳')
-      end
+      it('keeps the display label') { rename }
     end
 
     context 'with a row that has flags' do
@@ -146,26 +160,33 @@ describe Dude::Dudes::Sleep::Parked do
           'flags' => ['--name', 'fig', '--add-dir', home, '--agent', 'fig']
         }
       end
-
-      before { stub(File).identical?(home, home) { true } }
-
-      it 'gives the row the renamed flags' do
-        sut.rename({ 'fig' => 'wren' }, homes, agents)
-
-        expect(sut.read['wren']).to eq(
+      let(:moved) do
+        {
           'id' => 'f1', 'cwd' => '/fig',
           'flags' => ['--name', 'wren', '--add-dir', target, '--agent', 'wren']
-        )
+        }
       end
+
+      before do
+        stub(File).identical?(home, home) { true }
+        mock(json).write({ 'wren' => moved, 'oak' => oak })
+      end
+
+      it('gives the row the renamed flags') { rename }
     end
 
     context 'with a row that has no flags' do
-      it 'keeps the row without a flags key' do
-        sut.rename({ 'fig' => 'wren' }, homes, agents)
+      before { mock(json).write({ 'wren' => fig, 'oak' => oak }) }
 
-        expect(sut.read['wren']).to eq(fig)
-        expect(sut.read['wren']).not_to have_key('flags')
-      end
+      it('keeps the row without a flags key') { rename }
+    end
+
+    context 'with a row that has no cwd' do
+      let(:fig) { { 'id' => 'f1', 'cwd' => nil } }
+
+      before { mock(json).write({ 'wren' => fig, 'oak' => oak }) }
+
+      it('keeps the null cwd') { rename }
     end
 
     context 'with the row of another dude that has flags' do
@@ -176,20 +197,18 @@ describe Dude::Dudes::Sleep::Parked do
         }
       end
 
-      it 'keeps the row of the other dude' do
-        sut.rename({ 'fig' => 'wren' }, homes, agents)
+      before { mock(json).write({ 'wren' => fig, 'oak' => oak }) }
 
-        expect(sut.read['oak']).to eq(oak)
-      end
+      it('keeps the row of the other dude') { rename }
     end
 
     context 'when there is no file' do
-      before { files.clear }
-
-      it 'writes nothing' do
-        dont_allow(File).write
-        sut.rename({ 'fig' => 'wren' }, homes, agents)
+      before do
+        stub(json).read { nil }
+        dont_allow(json).write
       end
+
+      it('writes nothing') { rename }
     end
   end
 end
