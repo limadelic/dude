@@ -10,6 +10,10 @@ module Dude
         File.join(File.dirname(status_path), "#{name}.lock")
       end
 
+      def active?
+        File.exist?(status_path)
+      end
+
       def read
         return nil unless File.exist?(status_path)
 

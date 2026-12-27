@@ -46,6 +46,13 @@ describe Dude::Dudes::Birth::NameTaken do
       it('is true') { expect(sut.call).to be(true) }
     end
 
+    context 'when a removed fork of another suffix is there' do
+      let(:name) { 'wren ⑂ dew' }
+      let(:removed) { ['wren ⑂ gone'] }
+
+      it('is false') { expect(sut.call).to be(false) }
+    end
+
     context 'when a live session has the name' do
       let(:live) { [{ 'name' => 'wren', 'sessionId' => 'w1' }] }
 

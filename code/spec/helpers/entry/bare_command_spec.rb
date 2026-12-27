@@ -79,7 +79,6 @@ describe Dude::Helpers::Entry::BareCommand do
     end
 
     it('scan is not unknown') { expect(unknown('transcript scan')).to be false }
-    it('is not unknown: pomo on') { expect(unknown('pomo on')).to be false }
   end
 
   context 'when local, cat or hooks takes its word' do

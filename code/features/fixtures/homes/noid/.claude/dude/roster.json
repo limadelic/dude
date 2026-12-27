@@ -1,0 +1,11 @@
+{
+  "silos": {
+    "otter": {
+      "dom": "fig",
+      "type": "solo"
+    }
+  },
+  "doms": {
+    "fig": { "label": "fig", "path": "$HOME/fig" }
+  }
+}

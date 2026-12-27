@@ -1,5 +1,6 @@
 require_relative '../status_line/format'
 require_relative 'state'
+require_relative 'phase'
 
 module Dude
   module Pomo
@@ -33,7 +34,7 @@ module Dude
       def pomo_config(label)
         return POMO_TYPES[label] if POMO_TYPES[label]
 
-        key = label&.match?(/break/) ? 'break' : 'default'
+        key = Phase.named(label)&.break? ? 'break' : 'default'
         POMO_TYPES[key]
       end
 

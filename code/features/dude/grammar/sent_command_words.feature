@@ -16,7 +16,8 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | dew bar on           | bar takes no name       |
       | dew global shortcuts | global takes no name    |
       | dew local riley      | local takes no name     |
-      | dew pomo on          | pomo takes no name      |
+      | dew pomo break       | pomo takes no name      |
+      | dew pomo long break  | pomo takes no name      |
       | dew help ls          | help takes no name      |
       | dew home_file x      | home_file takes no name |
       | dew hooks            | hooks takes no name     |

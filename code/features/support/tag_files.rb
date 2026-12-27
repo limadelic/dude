@@ -33,6 +33,7 @@ module TagFiles
 
   def tag_files(scenario)
     @hook_input = ''
+    @pomo_status = File.join(@home, 'pomo.status') if @home
     tag_kinds(scenario).each { |kind, name| tag_file(kind, name) }
     tag_du if scenario.tags.map(&:name).include?('@du')
   end
@@ -92,7 +93,6 @@ module TagFiles
   end
 
   def tag_pomo(name)
-    @pomo_status = File.join(@home, 'pomo.status')
     return if name == 'none'
 
     write_pomo(read_fixture('pomo', name, ''))

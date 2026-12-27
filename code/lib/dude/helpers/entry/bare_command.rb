@@ -3,6 +3,7 @@ require_relative '../../commands'
 require_relative '../../display/bar'
 require_relative '../../texts/global'
 require_relative '../../hooks'
+require_relative '../../pomo/phase'
 require_relative '../../grammar/command_shapes'
 require_relative '../../grammar/sentence_help'
 require_relative '../transcript_command'
@@ -16,6 +17,7 @@ module Dude
           'bar' => ->(tail) { tail.all? { Display::Bar::WORDS.include?(_1) } },
           'local' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
           'cat' => ->(tail) { tail.size == 1 && SECTIONS.include?(tail[0]) },
+          'pomo' => ->(tail) { Dude::Pomo::Phase::MINUTES.key?(tail.join(' ')) },
           'hooks' => lambda do |tail|
             tail.size == 1 && Dude::Hooks::WORDS.include?(tail[0])
           end,

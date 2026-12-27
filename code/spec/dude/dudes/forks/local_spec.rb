@@ -1,0 +1,85 @@
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/dudes/forks/local'
+
+describe Dude::Dudes::Forks::Local do
+  include RR::DSL
+
+  let(:sut) { described_class.new('otter ⑂ kit') }
+  let(:path) { '/fixture/home/CLAUDE.local.kit.md' }
+  let(:resolved) { path }
+  let(:folder) { true }
+  let(:there) { false }
+  let(:text) { "# otter ⑂ kit\n" }
+
+  before do
+    stub(Dude::Local::Resolver).path_of('otter ⑂ kit', known: true) { resolved }
+    stub(File).directory?('/fixture/home') { folder }
+    stub(File).exist?(path) { there }
+  end
+
+  describe '#make' do
+    it 'writes the first line of the local' do
+      mock(File).write(path, text)
+      sut.make
+    end
+
+    context 'when nothing is written' do
+      before { dont_allow(File).write(path, text) }
+
+      context 'when the local is there' do
+        let(:there) { true }
+
+        it 'keeps it' do
+          sut.make
+        end
+      end
+
+      context 'when there is no path' do
+        let(:resolved) { nil }
+
+        it 'makes nothing' do
+          sut.make
+        end
+      end
+
+      context 'when there is no folder' do
+        let(:folder) { false }
+
+        it 'makes nothing' do
+          sut.make
+        end
+      end
+    end
+  end
+
+  describe '#drop' do
+    before do
+      stub(File).write(path, text)
+      stub(Dir).mktmpdir { '/fixture/tmp' }
+    end
+
+    it 'moves the file that make wrote' do
+      mock(FileUtils).mv(path, '/fixture/tmp')
+      sut.make
+      sut.drop
+    end
+
+    context 'when nothing is moved' do
+      before { dont_allow(FileUtils).mv(path, '/fixture/tmp') }
+
+      it 'moves nothing if make wrote nothing' do
+        sut.drop
+      end
+
+      context 'when the local was there' do
+        let(:there) { true }
+
+        before { sut.make }
+
+        it 'moves nothing' do
+          sut.drop
+        end
+      end
+    end
+  end
+end

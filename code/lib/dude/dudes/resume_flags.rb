@@ -13,17 +13,24 @@ module Dude
       end
 
       def self.settings(name, registry)
-        home = registry.known_rows.dig(name, 'home')
-        files = existing(home, Resume::Disk.new)
+        home, files = home_of(name, registry)
+        files = existing(home, files, Resume::Disk.new)
         return [] if files.empty?
 
         ['--settings', Birth::Start.settings(home, files)]
       end
 
-      def self.existing(home, disk)
+      def self.home_of(name, registry)
+        row = registry.known_rows.fetch(name, {})
+        return [row['home'], Birth::Start::FILES] unless row['parent']
+
+        [registry.known_rows.dig(row['parent'], 'home'), ['CLAUDE.md']]
+      end
+
+      def self.existing(home, files, disk)
         return [] unless home
 
-        Birth::Start::FILES.select { |file| disk.file?(File.join(home, file)) }
+        files.select { |file| disk.file?(File.join(home, file)) }
       end
 
       def self.loaded

@@ -122,4 +122,44 @@ describe Dude::Dudes::ResumeFlags do
 
     it('loads the roster') { expect(described_class.loaded).to eq(roster) }
   end
+
+  context 'when the name is a fork of the dude' do
+    let(:known) do
+      {
+        'robin' => { 'home' => home },
+        'robin ⑂ kit' => { 'parent' => 'robin', 'fork' => 'kit', 'id' => 'k9' }
+      }
+    end
+    let(:hook) { 'settings with the hook of CLAUDE.md' }
+    let(:settings) { described_class.settings('robin ⑂ kit', registry) }
+
+    before do
+      stub(Dude::Dudes::Birth::Start).settings(home, ['CLAUDE.md']) { hook }
+    end
+
+    it 'gives the settings with the hook of the parent CLAUDE.md only' do
+      expect(settings).to eq(['--settings', hook])
+    end
+
+    context 'when the parent has no home' do
+      let(:known) do
+        {
+          'robin' => {},
+          'robin ⑂ kit' => { 'parent' => 'robin', 'fork' => 'kit' }
+        }
+      end
+
+      it 'gives no settings with no parent home' do
+        expect(settings).to eq([])
+      end
+    end
+
+    context 'when the parent has no CLAUDE.md' do
+      let(:present) { local_only }
+
+      it 'gives no settings with no parent CLAUDE.md' do
+        expect(settings).to eq([])
+      end
+    end
+  end
 end
