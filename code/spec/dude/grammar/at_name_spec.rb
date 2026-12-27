@@ -13,7 +13,7 @@ describe Dude::Grammar::AtName do
   end
 
   %w[rm off ls yolo].each do |word|
-    it("refuses the bare command word #{word} before any claude call") { refuse(word) }
+    it("refuses the bare word #{word} before any claude call") { refuse(word) }
   end
 
   def run(args) = described_class.new(args, %w[yolo])
