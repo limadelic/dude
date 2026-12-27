@@ -244,6 +244,17 @@ describe Dude::Dudes::Moves::SessionRename do
       expect(writes[transcript]).to eq([title_line + name_line, { mode: 'a' }])
     end
 
+    context 'the name lines' do
+      let(:log) { [] }
+
+      before do
+        mock(File).write(transcript, title_line + name_line, mode: 'a')
+          .any_times { log << 1 }
+      end
+
+      it('are written once') { expect { sut.call }.to change(log, :size).by(1) }
+    end
+
     context 'with an agent that changed' do
       let(:agents) { { 'wren' => 'dew' } }
       let(:flags) { ['--agent', 'wren'] }

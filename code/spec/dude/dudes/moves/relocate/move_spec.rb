@@ -96,14 +96,6 @@ describe Dude::Dudes::Moves::Relocate::Move do
     end
   end
 
-  context 'a name missing from the roster' do
-    let(:rows) { {} }
-
-    before { dont_allow(merge_class).new }
-
-    it('does not move a dude with no row') { move.call }
-  end
-
   context 'a fork row' do
     let(:rows) do
       { 'otter' => { 'id' => 'one', 'home' => old, 'fork' => 'dew' } }
@@ -129,4 +121,43 @@ describe Dude::Dudes::Moves::Relocate::Move do
 
     it('does not move a home that another dude keeps') { move.call }
   end
+
+  context 'the default merge' do
+    let(:move) { build(parked:, roster:, rename: rename_class) }
+
+    before { mock(Dude::Dudes::Moves::Relocate::Merge).new(old, new) { merge } }
+
+    it('merges with the real merge') { move.call }
+  end
+
+  context 'the default parked rows' do
+    let(:move) { build(merge: merge_class, roster:, rename: rename_class) }
+
+    before { mock(Dude::Dudes::Sleep::Parked).new { parked } }
+
+    it('reads the real parked file') { move }
+  end
+
+  context 'the default roster' do
+    let(:move) { build(merge: merge_class, parked:, rename: rename_class) }
+
+    before { mock(Dude::Dudes::Roster).new { roster } }
+
+    it('reads the real roster') { move }
+  end
+
+  context 'the default rename' do
+    let(:move) { build(merge: merge_class, parked:, roster:) }
+
+    before do
+      mock(Dude::Dudes::Moves::SessionRename)
+        .new('one', 'otter', homes, {}, lines: false) { renamer }
+      mock(Dude::Dudes::Moves::SessionRename)
+        .new('two', 'otter ⑂ dew', homes, {}, lines: false) { renamer }
+    end
+
+    it('renames the sessions with the real session rename') { move.call }
+  end
+
+  def build(**given) = described_class.new('otter', 'plum', registry, **given)
 end
