@@ -135,6 +135,63 @@ describe Dude::Local::Recap::Lock do
 
       it('passes EIO up') { expect { outcome }.to raise_error(Errno::EIO) }
     end
+
+    context 'when the block runs' do
+      let(:outcome) { sut.call { work.run } }
+
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
+        mock(work).run { :ok }
+      end
+
+      it('runs the block once') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'with the default files' do
+      let(:sut) { described_class.new(path, 0.2, folders:, timer:) }
+
+      before do
+        stub(folders).mkdir_p('/h')
+        mock(File).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
+      end
+
+      it('opens the lock file with File') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'with the default folders' do
+      let(:sut) { described_class.new(path, 0.2, files:, timer:) }
+
+      before do
+        mock(FileUtils).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        stub(timer).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
+      end
+
+      it('makes the folder with FileUtils') { expect(outcome).to eq(:ok) }
+    end
+
+    context 'with the default timer' do
+      let(:sut) { described_class.new(path, 0.2, files:, folders:) }
+
+      before do
+        stub(folders).mkdir_p('/h')
+        stub(files).open(path, flags) { file }
+        mock(Timeout).timeout(0.2) { |&block| block.call }
+        stub(file).flock(File::LOCK_EX) { 0 }
+        stub(file).close
+      end
+
+      it('times the lock with Timeout') { expect(outcome).to eq(:ok) }
+    end
   end
 
   describe '.key' do

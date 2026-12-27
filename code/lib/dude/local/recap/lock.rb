@@ -33,8 +33,7 @@ module Dude
 
         def call
           file = open
-          return yield unless file && held?(file)
-
+          lock(file) if file
           yield
         ensure
           file&.close
@@ -49,10 +48,10 @@ module Dude
           nil
         end
 
-        def held?(file)
+        def lock(file)
           @timer.timeout(@limit) { file.flock(File::LOCK_EX) }
         rescue Timeout::Error, SystemCallError
-          false
+          nil
         end
       end
     end
