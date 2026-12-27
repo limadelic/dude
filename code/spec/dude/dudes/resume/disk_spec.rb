@@ -8,15 +8,19 @@ describe Dude::Dudes::Resume::Disk do
   let(:sut) { described_class.new }
   let(:file) { File.expand_path(__FILE__) }
   let(:folder) { File.dirname(file) }
-  let(:pattern) { "#{folder}/*_spec.rb" }
+  let(:pattern) { "#{folder}/disk_*" }
 
   it('says a file is a file') { expect(sut.file?(file)).to be(true) }
 
   it('says a folder is not a file') { expect(sut.file?(folder)).to be(false) }
 
-  it('reads the text of a file') { expect(sut.read(file)).to include('Disk') }
+  it('lists the matching files') { expect(sut.glob(pattern)).to eq([file]) }
 
-  it('lists the matching files') { expect(sut.glob(pattern)).to include(file) }
+  context 'when the file has a text' do
+    before { stub(File).read(file) { 'text' } }
+
+    it('reads the text of a file') { expect(sut.read(file)).to eq('text') }
+  end
 
   context 'when the file has a time' do
     before { stub(File).mtime(file) { Time.at(7) } }
