@@ -16,7 +16,7 @@ module Dude
           [
             *words(type, forks, dom, dudes, named, groups),
             *globs.map { |glob| of_glob(glob) },
-            *fork_globs.map { |glob| of_fork_glob(glob) },
+            *fork_globs.map { |glob| of_groups([glob]) },
             *sets.map { |set| of_set(set) }
           ]
         end
@@ -38,11 +38,11 @@ module Dude
             (of_dudes(dudes) unless dudes.empty?),
             (of_groups(groups) unless groups.empty?),
             (of_name(named, forks) if named),
-            (of_dom_or_fork(dom, groups) if dom)
+            (of_family(dom, groups) if dom)
           ].compact
         end
 
-        def of_dom_or_fork(dom, groups)
+        def of_family(dom, groups)
           lambda do |_name, owner|
             owner == dom || of_branch(owner.to_s, dom, groups)
           end
@@ -77,10 +77,6 @@ module Dude
 
         def of_glob(glob)
           ->(name, _owner) { File.fnmatch(glob, name) }
-        end
-
-        def of_fork_glob(glob)
-          ->(name, _owner) { @parentage.fork_named?(name, glob) }
         end
 
         def of_set(set)
