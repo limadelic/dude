@@ -103,6 +103,18 @@ describe Dude::Transcript::Tally::CacheStore do
 
       it('renames the temp file after the write') { sut.save(cache) }
     end
+
+    context 'when no tools are given' do
+      let(:sut) { described_class.new(path, files:) }
+
+      before do
+        mock(FileUtils).mkdir_p('/home/user/.claude/dude')
+        mock(files).write(temp_path, json)
+        mock(files).rename(temp_path, path)
+      end
+
+      it('makes the folder with FileUtils') { sut.save(cache) }
+    end
   end
 
   describe 'path' do
