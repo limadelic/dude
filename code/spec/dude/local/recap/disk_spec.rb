@@ -11,6 +11,7 @@ describe Dude::Local::Recap::Disk do
   let(:stat) { Object.new }
   let(:sut) { described_class.new(files:, tempfile:) }
   let(:exists) { true }
+  let(:write) { sut.replace(path, 'new') }
 
   before do
     stub(files).exist?(path) { exists }
@@ -50,8 +51,6 @@ describe Dude::Local::Recap::Disk do
       dont_allow(Tempfile).create
       mock(tempfile).create(['.local', '.tmp'], '/h').yields(file)
       mock(file).binmode
-      mock(file).write('new')
-      mock(file).close
     end
 
     context 'when the local exists' do
@@ -59,6 +58,8 @@ describe Dude::Local::Recap::Disk do
         stub(files).stat(path) { stat }
         stub(stat).mode { 0o104600 }
         mock(file).chmod(0o4600)
+        mock(file).write('new')
+        mock(file).close
         mock(files).rename('/h/.local.tmp', path)
       end
 
@@ -71,6 +72,8 @@ describe Dude::Local::Recap::Disk do
       before do
         dont_allow(files).stat
         mock(file).chmod(0o644)
+        mock(file).write('new')
+        mock(file).close
         mock(files).rename('/h/.local.tmp', path)
       end
 
@@ -82,12 +85,25 @@ describe Dude::Local::Recap::Disk do
         stub(files).stat(path) { stat }
         stub(stat).mode { 0o104600 }
         mock(file).chmod(0o4600)
+        mock(file).write('new')
+        mock(file).close
         stub(files).rename('/h/.local.tmp', path) { raise Errno::EACCES }
       end
 
-      subject(:write) { -> { sut.replace(path, 'new') } }
+      it('raises the error') { expect { write }.to raise_error(Errno::EACCES) }
+    end
 
-      it('raises the error') { expect(write).to raise_error(Errno::EACCES) }
+    context 'when the write fails' do
+      before do
+        stub(files).stat(path) { stat }
+        stub(stat).mode { 0o104600 }
+        mock(file).chmod(0o4600)
+        mock(file).write('new') { raise Errno::EACCES }
+        dont_allow(file).close
+        dont_allow(files).rename
+      end
+
+      it('does not rename') { expect { write }.to raise_error(Errno::EACCES) }
     end
   end
 
@@ -107,6 +123,6 @@ describe Dude::Local::Recap::Disk do
 
     before { mock(Tempfile).create(['.local', '.tmp'], '/h') }
 
-    it('stages a file beside the local') { sut.replace(path, 'new') }
+    it('asks the default Tempfile, no yield') { write }
   end
 end
