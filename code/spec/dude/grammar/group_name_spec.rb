@@ -36,7 +36,7 @@ describe Dude::Grammar::GroupName do
     let(:names) { super() + ['a ⑂ b ⑂ c'] }
     let(:got) { sut.named(%w[a b c]) }
 
-    it('is no name even then') { expect(got).to be_nil }
+    it('joins only two words') { expect(got).to be_nil }
   end
 
   context 'with one plain word' do
