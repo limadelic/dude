@@ -15,6 +15,7 @@ describe Dude::Grammar::SwitchName do
   let(:known) { Object.new }
   let(:removed) { {} }
   let(:commands) { %w[abide yolo tell] }
+  let(:switches) { [] }
 
   before do
     stub(Dude::Dudes::Lists::Known).new(registry) { known }
@@ -25,7 +26,7 @@ describe Dude::Grammar::SwitchName do
   end
 
   def rewrite(args)
-    described_class.rewrite(args, registry, commands)
+    described_class.rewrite(args, registry, commands, commands, switches)
   rescue SystemExit => e
     e.message
   end
@@ -42,6 +43,7 @@ describe Dude::Grammar::SwitchName do
       ['off', 'kiwi'] => %w[@ kiwi off],
       ['birch', 'off'] => %w[@ lime.birch off],
       ['silo', 'gecko', 'off'] => ['silo', 'gecko', 'off'],
+      ['@kiwi', 'off', 'off'] => %w[@ kiwi off off],
       ['@kiwi'] => %w[@ kiwi],
       ['@kiwi', 'off'] => %w[@ kiwi off],
       ['kiwi on'] => %w[@ kiwi on]
@@ -60,6 +62,8 @@ describe Dude::Grammar::SwitchName do
       ['birch', 'mv', 'date', '⑂', 'fog'] =>
         ['@', 'lime.birch', 'mv', 'date', '⑂', 'fog'],
       ['date', 'mv', 'dom', 'fig'] => ['@', 'date', 'mv', 'dom', 'fig'],
+      ['mv', '3', 'dom', 'fig'] => %w[dom fig mv 3],
+      ['mv', 'color', 'dom', 'x'] => %w[mv color dom x],
       ['rm', '1', '3'] => %w[rm 1 3],
       ['rm', '1'] => %w[rm 1],
       ['mv', 'sage'] => %w[mv sage],
@@ -80,6 +84,28 @@ describe Dude::Grammar::SwitchName do
     }.each do |args, expected|
       it(args.join(' ')) { expect(rewrite(args)).to eq(expected) }
     end
+  end
+
+  context 'when a removed dude is also live' do
+    let(:removed) { { 'heron ⑂ pear' => {} } }
+    let(:args) { %w[pear on] }
+    let(:text) { 'failed: more than' }
+
+    it('aborts with more than') { expect(rewrite(args)).to start_with(text) }
+  end
+
+  context 'when a switch names a dude' do
+    let(:switches) { %w[kiwi] }
+
+    it('leaves kiwi on') { expect(rewrite(%w[kiwi on])).to eq(%w[kiwi on]) }
+  end
+
+  context 'when a dude is named new in a dom' do
+    let(:roster) { super().merge('lime.new' => {}) }
+    let(:args) { %w[@new on] }
+    let(:expected) { ['@', 'lime.new', 'on'] }
+
+    it('wakes lime.new') { expect(rewrite(args)).to eq(expected) }
   end
 
   context 'reads color as the name sentence' do
