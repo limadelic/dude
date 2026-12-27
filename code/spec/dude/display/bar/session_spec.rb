@@ -5,6 +5,7 @@ describe Dude::Display::Bar::Session do
   include RR::DSL
 
   let(:targets) { Object.new }
+  let(:registry) { Object.new }
   let(:sut) { described_class.new(env: env, targets: targets) }
 
   context 'in a session' do
@@ -30,8 +31,9 @@ describe Dude::Display::Bar::Session do
     context 'with a look for dude that takes no removed one over' do
       before do
         dont_allow(Dude::Dudes::Aside).takeover
+        mock(Dude::Helpers).registry { registry }
         mock(targets)
-          .new(%w[@ dude], anything, takeover: false) { found }
+          .new(%w[@ dude], registry, takeover: false) { found }
         stub(found).call { dudes }
       end
 
@@ -42,6 +44,30 @@ describe Dude::Display::Bar::Session do
 
         it('has no id') { expect(sut.id).to be_nil }
       end
+    end
+
+    context 'with the default targets' do
+      let(:sut) { described_class.new(env: {}) }
+
+      before do
+        mock(Dude::Helpers).registry { registry }
+        mock(Dude::Helpers::Target::Targets)
+          .new(%w[@ dude], registry, takeover: false) { found }
+        stub(found).call { dudes }
+      end
+
+      it('has the id of dude') { expect(sut.id).to eq 'dude-sid' }
+    end
+
+    context 'with the default env' do
+      let(:sut) { described_class.new(targets: targets) }
+
+      before do
+        mock(ENV)['CLAUDE_CODE_SESSION_ID'] { 'sid' }
+        dont_allow(targets).new
+      end
+
+      it('is this session') { expect(sut.who).to eq 'this session' }
     end
   end
 end
