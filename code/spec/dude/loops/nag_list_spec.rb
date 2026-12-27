@@ -157,7 +157,7 @@ describe Dude::Loops::NagList do
       [{ 'id' => 'a1b2c3d4', 'name' => 'sonos', 'status' => 'waiting' }]
     }
 
-    it('is listed once') { expect(got.size).to eq(1) }
+    it('is listed once') { expect(got).to eq(['1  sonos  1h  : ']) }
   end
 
   describe 'a job with bad JSON' do
@@ -266,7 +266,7 @@ describe Dude::Loops::NagList do
       [['sonos', '1h', 'stuck', "#{jobs}/a1b2c3d4/state.json", false]]
     }
     let(:attach) { "nags: 1 waits on a prompt, attach to answer\n" }
-    let(:missing) { "nags error: no nag 9\n" }
+    let(:prints_error) { output("nags error: no nag 9\n").to_stderr }
 
     before { stub(Dude::Loops::NagRemove).new(picked) { remover } }
 
@@ -291,13 +291,13 @@ describe Dude::Loops::NagList do
 
       before do
         stub(remover).call([9]) do
-          raise Dude::Loops::NagRemove::Error, missing.chomp
+          raise Dude::Loops::NagRemove::Error, 'nags error: no nag 9'
         end
       end
 
-      it('prints the error') { expect { run }.to output(missing).to_stderr }
+      it('prints the error') { expect { run }.to prints_error }
 
-      it('returns false') { expect(run).to be false }
+      it('returns false') { expect { expect(run).to be false }.to prints_error }
     end
   end
 end
