@@ -12,10 +12,11 @@ require_relative 'selection'
 module Dude
   module Helpers
     class Targets
-      def initialize(words, registry, takeover: true)
+      def initialize(words, registry, takeover: true, lookup: nil)
         @words = words
         @registry = registry
         @takeover = takeover
+        @lookup = lookup
       end
 
       def call
