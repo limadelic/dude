@@ -15,7 +15,7 @@ describe Dude::Helpers::Power::RetireCommand do
   let(:dudes) { [otter] }
   let(:gull) { Dude::Helpers::MoveTarget.new('gull', 'g1', 'plum') }
   let(:gull_park) { Object.new }
-  let(:fork) { 'heron ⑂ dew' }
+  let(:fork) { 'otter ⑂ fig' }
   let(:both) { "failed: otter: no room\nremoved: gull\n" }
 
   def remove
