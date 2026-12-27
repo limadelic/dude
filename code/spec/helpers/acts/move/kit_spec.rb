@@ -46,6 +46,17 @@ describe Dude::Helpers::Acts::Kit do
     it('renames the dude') { expect(rename).to eq(:done) }
   end
 
+  describe '#free!' do
+    let(:free) { sut.free!([:wren], 'pine', :rows) }
+
+    before do
+      mock(Dude::Dudes::Moves::Rename).new([:wren], 'pine', :rows) { job }
+      mock(job).check { :done }
+    end
+
+    it('checks the rename') { expect(free).to eq(:done) }
+  end
+
   describe '#family' do
     before { mock(Dude::Helpers::Acts::Family).new('plum', :rows) { :family } }
 

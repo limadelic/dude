@@ -159,6 +159,15 @@ describe Dude::Dom::Jobs::Move do
     end
   end
 
+  describe 'check with no transcript' do
+    let(:unknown) { raise_error(Dude::Dom::Unknown, text) }
+    let(:text) { 'dom error: no transcript for a1b2' }
+
+    before { stub(Dir).glob("#{claude}/projects/*/#{id}.jsonl") { [] } }
+
+    it('raises unknown') { expect { sut.check }.to unknown }
+  end
+
   describe 'unknown job name' do
     let(:name) { 'nobody' }
 
