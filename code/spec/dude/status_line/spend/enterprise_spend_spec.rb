@@ -210,10 +210,15 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
     end
 
     let(:reset) { sut.monthly_bar.to_i }
+    let(:july) { Time.new(2026, 7, 1).to_i }
 
     it('takes the lock of today') { expect(sut.daily_bar).not_to be_nil }
 
-    it('resets after now') { expect(reset).to be > Time.now.to_i }
+    context 'at noon in June' do
+      before { stub(Time).now.with_no_args { now } }
+
+      it('resets on the first of next month') { expect(reset).to eq(july) }
+    end
   end
 
   describe 'the default rate' do
