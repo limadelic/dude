@@ -61,14 +61,11 @@ describe Dude::StatusLine::Runner do
 
     it('gives the pieces no session') { expect(printed).to end_with(line) }
 
-    let(:parse_warning) do
+    let(:warning) do
       "Error parsing JSON: unexpected token 'not' at line 1 column 1\n"
     end
 
-    it('warns the parse error') do
-      expect { sut.run }.to output(line).to_stdout
-        .and output(parse_warning).to_stderr
-    end
+    it('warns the error') { expect { sut.run }.to output(warning).to_stderr }
   end
 
   context 'with a window in the env' do
@@ -101,15 +98,13 @@ describe Dude::StatusLine::Runner do
     before { stub(builder).build { raise 'boom' } }
 
     let(:error) { "🧠 [ERROR: RuntimeError]\n" }
+    let(:warning) { "Error: boom\n" }
 
     it('rescues any standard error') { expect(printed).to end_with(error) }
 
     it('shows the error on the bar line') { expect(printed).to end_with(error) }
 
-    it('warns the error text') do
-      expect { sut.run }.to output(error).to_stdout
-        .and output("Error: boom\n").to_stderr
-    end
+    it('warns the error') { expect { sut.run }.to output(warning).to_stderr }
   end
 
   context 'when the account is subscribed with models' do
@@ -212,7 +207,7 @@ describe Dude::StatusLine::Runner do
     it('prefers the models given') { expect(printed).to end_with(line) }
   end
 
-  context 'when the default BarSnapshot is in use' do
+  context 'when the default BarSnapshot is stubbed to read and save nil' do
     let(:sut) do
       described_class.new(input.to_json, bar: bar, sections: sections)
     end
@@ -222,27 +217,27 @@ describe Dude::StatusLine::Runner do
       stub(Dude::StatusLine::BarSnapshot).save { nil }
     end
 
-    it('draws the line') { expect(printed).to end_with(line) }
+    it('draws the line with no snapshot') { expect(printed).to end_with(line) }
   end
 
-  context 'when Display::Bar::State.new gives the stub bar' do
+  context 'when the default Display::Bar::State is stubbed to bar' do
     let(:sut) do
       described_class.new(input.to_json, bars: bars, sections: sections)
     end
 
     before { stub(Dude::Display::Bar::State).new { bar } }
 
-    it('draws the line') { expect(printed).to end_with(line) }
+    it('draws the line with that bar') { expect(printed).to end_with(line) }
   end
 
-  context 'when SectionBuilder.new gives the stub builder' do
+  context 'when the default SectionBuilder is stubbed to builder' do
     let(:sut) do
       described_class.new(input.to_json, bars: bars, bar: bar)
     end
 
     before { stub(Dude::StatusLine::SectionBuilder).new { builder } }
 
-    it('draws the line') { expect(printed).to end_with(line) }
+    it('draws the line with that builder') { expect(printed).to end_with(line) }
   end
 end
 
