@@ -24,8 +24,7 @@ module Dude
         private
 
         def unmark_all(targets, retired)
-          dom = OnlyDom.new(@words)
-          dom.row(retired).restore if dom.name
+          OnlyDom.new(@words).row(retired)&.restore
           targets.each { |name, _id, _folder| unmark(name) }
         end
 

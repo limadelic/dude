@@ -15,7 +15,7 @@ module Dude
         end
 
         def row(registry)
-          Dude::Dom::Retirement.new(name, registry)
+          Dude::Dom::Retirement.new(name, registry) if name
         end
 
         private

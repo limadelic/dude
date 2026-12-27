@@ -34,4 +34,8 @@ describe Dude::Helpers::Power::OnlyDom do
     mock(Dude::Dom::Retirement).new('plum', 'reg') { row }
     expect(described_class.new(%w[dom plum]).row('reg')).to be row
   end
+
+  it 'gives no row for a dude' do
+    expect(described_class.new(%w[@ otter]).row('reg')).to be_nil
+  end
 end

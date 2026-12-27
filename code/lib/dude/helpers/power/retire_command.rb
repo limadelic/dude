@@ -15,8 +15,7 @@ module Dude
 
         def remove
           targets = Targets.new(@words, @registry).call
-          dom = OnlyDom.new(@words)
-          dom.row(@registry).remove if dom.name
+          OnlyDom.new(@words).row(@registry)&.remove
           run(targets) { |dude| remove_dude(dude.name, dude.id) }
         end
 
