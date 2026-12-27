@@ -5,9 +5,11 @@ module Dude
   module Settings
     class SettingsRecord
       def initialize(
-        path = File.join(Local::Session.home, 'dude', 'settings.json')
+        path = File.join(Local::Session.home, 'dude', 'settings.json'),
+        files: File
       )
         @path = path
+        @files = files
         @file = SettingsFile.new(path)
       end
 
@@ -55,7 +57,7 @@ module Dude
       def recorded(part) = current.fetch(part, [])
 
       def delete
-        File.delete(@path) if File.exist?(@path)
+        @files.delete(@path) if @files.exist?(@path)
       end
     end
   end
