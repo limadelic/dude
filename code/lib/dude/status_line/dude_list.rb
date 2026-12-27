@@ -32,10 +32,7 @@ module Dude
       end
 
       def hot?(dude_id)
-        return false if dude_id.nil? || dude_id == 'other'
-
-        cost = @dude_usage.cost(dude_id)
-        return false if cost == 0
+        return false if dude_id == 'other'
 
         ratio = @dude_usage.ratio(dude_id)
         ratio && ratio >= 2.0
@@ -53,8 +50,7 @@ module Dude
 
       def add_emoji(name, list)
         emoji = @registry.emoji(name) || return
-        band_color = band_for(@registry.dude_id(name))
-        list << format_emoji(emoji, band_color) if band_color
+        list << format_emoji(emoji, band_for(@registry.dude_id(name)))
       end
 
       def cap_emojis(emojis)
@@ -70,7 +66,7 @@ module Dude
       def names_of(hot_dude_ids)
         all_dudes = @registry.instance_variable_get(:@roster)
         all_dudes.select do |_, data|
-          hot_dude_ids.include?(data&.dig('id'))
+          hot_dude_ids.include?(data.dig('id'))
         end.keys
       end
 
