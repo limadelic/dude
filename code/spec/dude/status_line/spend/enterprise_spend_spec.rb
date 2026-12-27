@@ -22,7 +22,6 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
   before do
     stub(clock).call { now }
     stub(calendar).call { Date.new(2026, 6, 15) }
-    stub(checkpoint).read { locked }
   end
 
   describe '#daily_bar' do
@@ -30,7 +29,10 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
     let(:midnight) { Time.new(2026, 6, 16).to_i }
     let(:day) { { resets_at: midnight, window_len: 86_400, clock: clock } }
 
-    before { stub(rates).new(used_pct: used, emoji: '🌞', **day) { '🌞 bar' } }
+    before do
+      stub(checkpoint).read { locked }
+      stub(rates).new(used_pct: used, emoji: '🌞', **day) { '🌞 bar' }
+    end
 
     it 'shows the day spend as a part of the day budget' do
       expect(sut.daily_bar).to eq('🌞 bar')
@@ -204,6 +206,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
     end
 
     before do
+      stub(checkpoint).read { locked }
       locked[:date] = Date.today.to_s
       stub(rates).new { |resets_at:, **| resets_at }
     end
@@ -222,7 +225,10 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
     let(:month) { 50.0 }
     let(:limit) { 175.0 }
 
-    before { locked[:month_spend_at_day_start] = 40.0 }
+    before do
+      stub(checkpoint).read { locked }
+      locked[:month_spend_at_day_start] = 40.0
+    end
 
     it 'is a green moon for a slow month' do
       expect(sut.monthly_bar).to eq("\e[32m🌛 ███░░░░░░\e[0m")
