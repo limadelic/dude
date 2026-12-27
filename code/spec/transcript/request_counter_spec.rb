@@ -341,6 +341,28 @@ describe Dude::Transcript::RequestCounter do
     it('keeps no state for it') { expect(state['files'].keys).to eq([path]) }
   end
 
+  context 'when the main log cannot be read' do
+    let(:agents) { [agent] }
+    let(:file_state) do
+      {
+        'offset' => bytes(first),
+        'ids' => ['msg-1'],
+        'counts' => { 'opus' => 1 }
+      }
+    end
+    let(:want) do
+      { 'files' => { agent => file_state }, 'counts' => { 'opus' => 1 } }
+    end
+    let(:got) { sut.advance(path, {}) }
+
+    before do
+      stub(disk).size(path) { raise Errno::ENOENT }
+      holds(disk, agent, 0, [first])
+    end
+
+    it('keeps only the second log') { expect(got).to eq(want) }
+  end
+
   context 'when a subagent log has the same id' do
     let(:agents) { [agent] }
 
@@ -402,6 +424,25 @@ describe Dude::Transcript::RequestCounter do
     end
 
     it('reads 32 MB at most') { expect(counts).to eq({}) }
+  end
+
+  context 'with the default disk' do
+    let(:sut) { described_class.new }
+
+    before do
+      mock(Dude::Transcript::LogDisk).new { disk }
+      holds(disk, path, 0, [first])
+    end
+
+    it('counts with the disk it makes') { expect(counts).to eq('opus' => 1) }
+  end
+
+  context 'without a saved state' do
+    let(:drawn) { counts_of(sut.advance(path)) }
+
+    before { holds(disk, path, 0, [first]) }
+
+    it('counts from 0') { expect(drawn).to eq('opus' => 1) }
   end
 
   context 'with a budget of five bytes' do
