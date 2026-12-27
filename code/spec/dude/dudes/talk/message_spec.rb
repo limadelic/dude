@@ -339,7 +339,7 @@ describe Dude::Dudes::Talk::Message do
     context 'when the output is empty' do
       let(:outcome) { '' }
 
-      it('fails') { call_raises(failed) }
+      it('says the words did not arrive') { call_raises(failed, not_arrived) }
     end
 
     context 'when the right call has no result' do
