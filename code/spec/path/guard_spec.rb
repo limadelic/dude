@@ -109,7 +109,7 @@ RSpec.describe Spec::Path::Guard do
   end
 
   context 'when the names are read from zsh' do
-    let(:act) { guard.lookup(['zsh', '-ic'], bin_env, bin) }
+    let(:act) { guard.lookup(['zsh', '-ic'], bin_env) }
     let(:want) { bin_found(bin, names) }
 
     before do
@@ -118,19 +118,6 @@ RSpec.describe Spec::Path::Guard do
     end
 
     it('reads each path without newline') { expect(act).to eq(want) }
-  end
-
-  context 'when the same zshrc meets another folder in the PATH' do
-    let(:act) { guard.lookup(['zsh', '-ic'], second_env, second) }
-    let(:second_env) { env.merge('PATH' => "#{second}:#{sys}:/bin") }
-
-    before do
-      stub_rc(home)
-      stub_probe(bin_env, %w[-ic], in_dir(bin))
-      guard.lookup(['zsh', '-ic'], bin_env, bin)
-    end
-
-    it('reuses the lookup') { expect(act).to eq(bin_found(second, names)) }
   end
 
   context 'when there is no zsh' do
@@ -535,16 +522,16 @@ RSpec.describe Spec::Path::Guard do
   end
 
   describe 'the lookup of the names' do
-    let(:act) { guard.lookup(['zsh', '-ic'], bin_env, bin) }
+    let(:act) { guard.lookup(['zsh', '-ic'], bin_env) }
 
     context 'when only the zshenv changes' do
       let(:moved_env) { bin_env.merge('HOME' => other) }
-      let(:act) { guard.lookup(['zsh', '-ic'], moved_env, bin) }
+      let(:act) { guard.lookup(['zsh', '-ic'], moved_env) }
 
       before do
         stub_rc(home)
         stub_probe(bin_env, %w[-ic], in_dir(bin))
-        guard.lookup(['zsh', '-ic'], bin_env, bin)
+        guard.lookup(['zsh', '-ic'], bin_env)
         stub_rc(other, zshenv: "# #{rand}\n")
         stub_probe(moved_env, %w[-ic], in_dir(bin))
       end
@@ -553,25 +540,38 @@ RSpec.describe Spec::Path::Guard do
     end
 
     context 'when another home has the same zshrc' do
-      let(:act) { guard.lookup(['zsh', '-ic'], other_env, bin) }
+      let(:act) { guard.lookup(['zsh', '-ic'], other_env) }
 
       before do
         stub_rc(home, zshrc: shape(bin))
         stub_probe(bin_env, %w[-ic], in_dir(bin))
-        guard.lookup(['zsh', '-ic'], bin_env, bin)
+        guard.lookup(['zsh', '-ic'], bin_env)
         stub_rc(other, zshrc: shape(bin))
       end
 
       it('reuses the lookup') { expect(act).to eq(bin_found(bin, names)) }
     end
 
+    context 'when another home has the same zshrc and its names' do
+      let(:act) { guard.lookup(['zsh', '-ic'], other_env) }
+
+      before do
+        stub_rc(home)
+        stub_probe(bin_env, %w[-ic], in_dir(home))
+        guard.lookup(['zsh', '-ic'], bin_env)
+        stub_rc(other)
+      end
+
+      it('reads its own home') { expect(act).to eq(bin_found(other, names)) }
+    end
+
     context 'when only the zshrc changes' do
-      let(:act) { guard.lookup(['zsh', '-ic'], other_env, bin) }
+      let(:act) { guard.lookup(['zsh', '-ic'], other_env) }
 
       before do
         stub_rc(home)
         stub_probe(bin_env, %w[-ic], in_dir(bin))
-        guard.lookup(['zsh', '-ic'], bin_env, bin)
+        guard.lookup(['zsh', '-ic'], bin_env)
         stub_rc(other, zshrc: "# #{rand}\n")
         stub_probe(other_env, %w[-ic], in_dir(bin))
       end

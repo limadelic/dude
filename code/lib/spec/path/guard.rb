@@ -78,11 +78,11 @@ module Spec
         end
 
         def check(dirs, env, flags = %w[-ic])
-          verify('zsh', lookup(['zsh', *flags], env, nil), dirs)
+          verify('zsh', lookup(['zsh', *flags], env), dirs)
         end
 
-        def lookup(shell, env, bin)
-          marks = Marks.new(env['HOME'], bin)
+        def lookup(shell, env)
+          marks = Marks.new(env['HOME'], nil)
           @found ||= {}
           found = key(shell, env, marks)
           stored = @found[found] ||= names_found(shell, env, marks)
