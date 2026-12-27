@@ -9,7 +9,7 @@ module Dude
 
       def parse(line)
         parsed = parse_line(line)
-        return nil unless parsed && has_usage?(parsed)
+        return nil unless parsed&.dig('message', 'usage')
 
         timestamp = time_of(parsed['timestamp'])
         return nil unless timestamp
@@ -18,10 +18,6 @@ module Dude
       end
 
       private
-
-      def has_usage?(parsed)
-        !!parsed.dig('message', 'usage')
-      end
 
       def build_result(parsed, timestamp)
         {

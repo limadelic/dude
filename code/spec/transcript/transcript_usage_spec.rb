@@ -57,6 +57,12 @@ describe Dude::Transcript::TranscriptUsage do
       it('gives session') { expect(result[:session]).to eq('sess-123') }
     end
 
+    context 'with a line cut short' do
+      let(:line) { fixture_line[0, 60] }
+
+      it('nil') { expect(result).to be_nil }
+    end
+
     context 'without message.usage' do
       let(:line) { no_usage }
 
