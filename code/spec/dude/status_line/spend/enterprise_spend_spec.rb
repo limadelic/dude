@@ -38,9 +38,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       stub(rates).new(used_pct: used, emoji: '🌞', **day) { '🌞 bar' }
     end
 
-    it 'shows the day spend as a part of the day budget' do
-      expect(sut.daily_bar).to eq('🌞 bar')
-    end
+    it('shows the day spend') { expect(sut.daily_bar).to eq('🌞 bar') }
 
     context 'when more is spent in the day' do
       let(:month) { 65.0 }
@@ -159,9 +157,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
     before { stub(rates).new(used_pct: used, emoji: '🌛', **span) { '🌛 bar' } }
 
-    it 'shows the month spend as a part of the limit' do
-      expect(sut.monthly_bar).to eq('🌛 bar')
-    end
+    it('shows the month spend') { expect(sut.monthly_bar).to eq('🌛 bar') }
 
     context 'when it is December' do
       let(:now) { Time.new(2026, 12, 15) }
@@ -213,11 +209,11 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       stub(rates).new { |resets_at:, **| resets_at }
     end
 
+    let(:reset) { sut.monthly_bar.to_i }
+
     it('takes the lock of today') { expect(sut.daily_bar).not_to be_nil }
 
-    it 'resets the month after now' do
-      expect(sut.monthly_bar.to_i).to be > Time.now.to_i
-    end
+    it('resets after now') { expect(reset).to be > Time.now.to_i }
   end
 
   describe 'the default rate' do
@@ -244,48 +240,43 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
     end
     let(:month) { 50.0 }
     let(:limit) { 175.0 }
+    let(:paint) { Dude::StatusLine::Format::COLORS }
+    let(:green_moon) { "#{paint[:green]}🌛 ███░░░░░░#{paint[:reset]}" }
+    let(:red_sun) { "#{paint[:red]}🌞 █████████#{paint[:reset]}" }
 
     before do
       stub(checkpoint).read { locked }
       locked[:month_spend_at_day_start] = 40.0
     end
 
-    it 'is a green moon for a slow month' do
-      expect(sut.monthly_bar).to eq("\e[32m🌛 ███░░░░░░\e[0m")
-    end
+    it('is a slow green moon') { expect(sut.monthly_bar).to eq(green_moon) }
 
-    it 'is a full red sun over the day budget' do
-      expect(sut.daily_bar).to eq("\e[31m🌞 █████████\e[0m")
-    end
+    it('is a full red sun') { expect(sut.daily_bar).to eq(red_sun) }
 
     context 'when the pace of the day is medium' do
       let(:today) { 7.5 }
+      let(:yellow_sun) { "#{paint[:yellow]}🌞 ███████░░#{paint[:reset]}" }
 
-      it 'is a yellow sun' do
-        expect(sut.daily_bar).to eq("\e[38;5;226m🌞 ███████░░\e[0m")
-      end
+      it('is a yellow sun') { expect(sut.daily_bar).to eq(yellow_sun) }
     end
 
     context 'when the pace of the month is medium' do
       let(:month) { 140.0 }
+      let(:yellow_moon) { "#{paint[:yellow]}🌛 ███████░░#{paint[:reset]}" }
 
-      it 'is a yellow moon' do
-        expect(sut.monthly_bar).to eq("\e[38;5;226m🌛 ███████░░\e[0m")
-      end
+      it('is a yellow moon') { expect(sut.monthly_bar).to eq(yellow_moon) }
     end
 
     context 'with a limit of 250' do
       let(:limit) { 250.0 }
+      let(:moon) { "#{paint[:green]}🌛 ██░░░░░░░#{paint[:reset]}" }
+      let(:sun) { "#{paint[:green]}🌞 ████░░░░░#{paint[:reset]}" }
 
       before { locked[:days_left] = 10 }
 
-      it 'fills the moon from it' do
-        expect(sut.monthly_bar).to eq("\e[32m🌛 ██░░░░░░░\e[0m")
-      end
+      it('fills the moon') { expect(sut.monthly_bar).to eq(moon) }
 
-      it 'fills the sun from it' do
-        expect(sut.daily_bar).to eq("\e[32m🌞 ████░░░░░\e[0m")
-      end
+      it('fills the sun') { expect(sut.daily_bar).to eq(sun) }
     end
   end
 end
