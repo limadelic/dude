@@ -112,7 +112,7 @@ module Dude
           super
           shell.say "Sentence: dude FILTERS [COMMAND]"
           shell.say "Sentence filters: #{Dude::Grammar::Sentence.filter_words}"
-          shell.say "Sentence commands: #{Dude::Grammar::Sentence.command_words}"
+          shell.say "Sentence commands: #{Dude::Grammar::Sentence.verbs}"
         end
       end
     end

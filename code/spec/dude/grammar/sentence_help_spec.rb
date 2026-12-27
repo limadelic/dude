@@ -5,7 +5,7 @@ RSpec.describe Dude::Grammar::SentenceHelp do
   let(:words) do
     text = [
       Dude::Grammar::Sentence.filter_words,
-      Dude::Grammar::Sentence.command_words
+      Dude::Grammar::Sentence.verbs
     ].join(' ')
     text.split - ['NAME']
   end

@@ -273,11 +273,11 @@ describe Dude::Grammar::Sentence do
     end
   end
 
-  describe '.command_words' do
+  describe '.verbs' do
     let(:sut) { described_class }
 
     it 'lists each command' do
-      expect(sut.command_words)
+      expect(sut.verbs)
         .to eq(
           'on off sort eli -rm rm color mv new role gig plan cat ' \
           'locals riley todo plans cards rules todos'

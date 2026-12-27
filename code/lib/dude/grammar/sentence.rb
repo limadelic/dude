@@ -45,18 +45,18 @@ module Dude
         FILTERS.select { _2 }.keys.map { "#{_1} NAME".delete_prefix('@ ') }
       end
 
-      def self.command_words = SHAPES.verbs.join(' ')
+      def self.verbs = SHAPES.verbs.join(' ')
 
       def initialize(words)
         @filters, @command, @words = read(words)
         @terms = @filters.map { |text| term(text) }
       end
 
-      def list_only_term
+      def list_term
         terms.find { |term| Filters::LIST_ONLY.include?(term.kind) }
       end
 
-      def list_only? = !list_only_term.nil?
+      def list_only? = !list_term.nil?
 
       private
 
@@ -66,20 +66,20 @@ module Dude
       end
 
       def read(words)
-        return command_first(words) if command_start?(words)
+        return verb_first(words) if verb_start?(words)
 
         filters, rest = take_filters(words)
         return [filters, Commands::LIST, []] if rest.empty?
         return [filters, rest.first, rest[1..]] if command_form?(filters, rest)
 
-        message_or_usage(filters, rest)
+        fallback(filters, rest)
       end
 
       def command_form?(filters, rest) =
         (SHAPES.whole?(rest) || Filters.rm?(filters, rest)) &&
           !(filters.any? && rest.first == 'cat')
 
-      def message_or_usage(filters, rest)
+      def fallback(filters, rest)
         return [[], 'usage', []] if usage?(filters, rest)
 
         [filters, Commands::MESSAGE, rest]
@@ -90,7 +90,7 @@ module Dude
           SHAPES.tail_started?(rest)
       end
 
-      def command_first(words)
+      def verb_first(words)
         name, count = SHAPES.command_at(words)
         filters, rest = take_filters(words.drop(count + 1))
         own = words.slice(1, count)
@@ -108,11 +108,11 @@ module Dude
         take_filters(words.drop(used), filters + [text])
       end
 
-      def command_start?(words)
-        SHAPES.command_at(words) && !set_then_word?(words)
+      def verb_start?(words)
+        SHAPES.command_at(words) && !set_first?(words)
       end
 
-      def set_then_word?(words)
+      def set_first?(words)
         words.size > 1 && plain?(words.first) &&
           (!filter_at(words.drop(1)).nil? || SHAPES.command?(words[1]))
       end

@@ -32,7 +32,7 @@ module Dude
 
         def view = Filters::VIEWS[view_term.kind]
 
-        def view_term = @sentence.list_only_term || single
+        def view_term = @sentence.list_term || single
 
         def single
           terms = @sentence.terms
