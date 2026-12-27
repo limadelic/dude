@@ -35,7 +35,7 @@ describe Dude::Transcript::Tally::Cache do
 
   let(:back) do
     cache = described_class.new(price_table)
-    cache.from_h(JSON.parse(JSON.dump(dump), symbolize_names: true))
+    cache.from_h(JSON.parse(JSON.dump(dump)))
     cache
   end
 
@@ -230,18 +230,6 @@ describe Dude::Transcript::Tally::Cache do
       it('keeps session cost') { expect(cost).to eq(1.5) }
     end
 
-    context 'after a plain hash roundtrip' do
-      let(:plain) do
-        cache = described_class.new(price_table)
-        cache.from_h(dump)
-        cache
-      end
-
-      let(:plain_state) { plain.file_state(file_path) }
-
-      it('keeps file state') { expect(plain_state).to eq(file_state) }
-    end
-
     context 'after a JSON roundtrip' do
       let(:seen_back) { back.has_seen_id?(window, 'msg-1') }
       let(:start_back) { back.window_start(window) }
@@ -272,40 +260,23 @@ describe Dude::Transcript::Tally::Cache do
   end
 
   describe '#from_h' do
+    let(:json_window) do
+      { start: start, costs: { session => 1.5 }, seen_ids: ['msg-1'] }
+    end
     let(:hash_data) do
-      {
-        files: { file_path => file_state },
-        windows: {
-          window => {
-            start: start,
-            costs: { session => 1.5 },
-            seen_ids: Set.new(['msg-1'])
-          }
-        }
-      }
+      files = { file_path => file_state }
+      JSON.parse(JSON.generate(files:, windows: { window => json_window }))
     end
 
     before { sut.from_h(hash_data) }
-
-    let(:json_window) { { start: start, costs: {}, seen_ids: [] } }
-    let(:json_text) do
-      JSON.generate(files: {}, windows: { window => json_window })
-    end
-    let(:json_loaded) do
-      cache = described_class.new(price_table)
-      cache.from_h(JSON.parse(json_text))
-      cache
-    end
-    let(:json_start) { json_loaded.window_start(window) }
 
     it('loads file state') { expect(stored).to eq(file_state) }
     it('loads window start') { expect(sut.window_start(window)).to eq(start) }
     it('loads window costs') { expect(cost).to eq(1.5) }
     it('loads seen ids') { expect(seen).to be true }
-    it('loads start from JSON text') { expect(json_start).to eq(start) }
 
     context 'with empty hash' do
-      let(:hash_data) { { files: {}, windows: {} } }
+      let(:hash_data) { JSON.parse(JSON.generate(files: {}, windows: {})) }
 
       it('loads no file state') { expect(stored).to be_nil }
       it('loads no cost') { expect(cost).to eq(0) }
@@ -316,8 +287,10 @@ describe Dude::Transcript::Tally::Cache do
     let(:five) { { costs: { 'walter' => 1, 'donny' => 2 } } }
     let(:seven) { { costs: { 'walter' => 3, 'maude' => 4 } } }
     let(:ids) { sut.session_ids }
+    let(:windows) { { '5h' => five, '7d' => seven } }
+    let(:text) { JSON.generate(files: {}, windows: windows) }
 
-    before { sut.from_h(files: {}, windows: { '5h' => five, '7d' => seven }) }
+    before { sut.from_h(JSON.parse(text)) }
 
     it('names each session once') { expect(ids).to eq(%w[walter donny maude]) }
   end
