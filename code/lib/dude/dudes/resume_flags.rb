@@ -9,13 +9,12 @@ module Dude
     module ResumeFlags
       MODE = '--permission-mode'
 
-      def self.flags(name, registry = loaded, session = nil,
+      def self.flags(name, registry, session,
         skip: Resume::SkipFlag.new(session))
         settings(name, registry) + skip.call
       end
 
-      def self.settings(name, registry = loaded,
-        disk: Resume::Disk.new)
+      def self.settings(name, registry, disk: Resume::Disk.new)
         home = registry.known_rows.dig(name, 'home')
         files = existing(home, disk)
         return [] if files.empty?

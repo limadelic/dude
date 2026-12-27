@@ -125,4 +125,15 @@ describe Dude::Dudes::ResumeFlags do
   }.each do |words, wanted|
     it("reads #{wanted.inspect}") { expect(mode.call(words)).to eq(wanted) }
   end
+
+  context 'when the roster is loaded' do
+    let(:roster) { Object.new }
+
+    before do
+      mock(Dude::Transcript::DudeRegistry).new { roster }
+      mock(roster).load
+    end
+
+    it('loads the roster') { expect(described_class.loaded).to eq(roster) }
+  end
 end
