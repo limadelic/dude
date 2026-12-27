@@ -6,6 +6,10 @@ module Dude
     class GitCheck
       REASON = 'git tracks it or cannot check it'.freeze
 
+      def initialize(files: File)
+        @files = files
+      end
+
       def tracked?(path)
         out, _err, status = run(path)
         return !out.empty? if status.success?
@@ -24,7 +28,9 @@ module Dude
       end
 
       def outside_repo?(path)
-        Pathname.new(path).expand_path.ascend.none? { (_1 + '.git').exist? }
+        Pathname.new(path).expand_path.ascend.none? do |dir|
+          @files.exist?((dir + '.git').to_s)
+        end
       end
     end
   end
