@@ -1,8 +1,6 @@
 require_relative '../../transcript/tally/cache_store'
-require_relative '../../transcript/dude_registry'
 require_relative '../../transcript/current_dude'
 require_relative '../../transcript/dude_usage'
-require_relative '../../transcript/band'
 require_relative '../../transcript/cache_staleness_checker'
 require_relative '../price_table'
 
