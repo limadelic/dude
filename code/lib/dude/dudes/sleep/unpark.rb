@@ -25,7 +25,7 @@ module Dude
         end
 
         def flags(row)
-          saved = row.fetch('flags', [])
+          saved = row['flags']
           return saved if flag?(row, '--settings')
           return saved + ResumeFlags.settings(@name, registry) if kept?(row)
 
