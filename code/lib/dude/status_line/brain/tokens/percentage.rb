@@ -66,7 +66,7 @@ module Dude
           end
 
           def fallback
-            (@session.dig('context_window', 'used_percentage') || 0)
+            @session.dig('context_window', 'used_percentage')
           end
         end
       end
