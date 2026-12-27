@@ -266,7 +266,8 @@ describe Dude::Loops::NagList do
       [['sonos', '1h', 'stuck', "#{jobs}/a1b2c3d4/state.json", false]]
     }
     let(:attach) { "nags: 1 waits on a prompt, attach to answer\n" }
-    let(:prints_error) { output("nags error: no nag 9\n").to_stderr }
+    let(:error) { 'nags error: no nag 9' }
+    let(:prints_error) { output("#{error}\n").to_stderr }
 
     before { stub(Dude::Loops::NagRemove).new(picked) { remover } }
 
@@ -288,15 +289,21 @@ describe Dude::Loops::NagList do
 
     context 'when a nag number is not listed' do
       let(:run) { sut.clear(picked, [9]) }
-      let(:refused) { expect(run).to be false }
 
       before do
         stub(remover).call([9]) do
-          raise Dude::Loops::NagRemove::Error, 'nags error: no nag 9'
+          raise Dude::Loops::NagRemove::Error, error
         end
       end
 
-      it('says the error and is false') { expect { refused }.to prints_error }
+      it('prints the error') { expect { run }.to prints_error }
+
+      context 'when stderr is silent' do
+        before { $stderr = StringIO.new }
+        after { $stderr = STDERR }
+
+        it('returns false') { expect(run).to be false }
+      end
     end
   end
 end
