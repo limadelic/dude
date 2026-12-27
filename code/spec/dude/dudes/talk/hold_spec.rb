@@ -112,6 +112,12 @@ describe Dude::Dudes::Talk::Hold do
       it('sends') { expect(sut.held?).to be false }
     end
 
+    context 'when the sender output is broken' do
+      let(:out) { "{not json\n" }
+
+      it('sends') { expect(sut.held?).to be false }
+    end
+
     context 'when there is no live row' do
       let(:rows) { [] }
       let(:id) { nil }
