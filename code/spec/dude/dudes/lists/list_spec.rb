@@ -167,6 +167,23 @@ describe Dude::Dudes::Lists::List do
       end
     end
 
+    context 'when the dom of a roster dude is not there' do
+      let(:roster) do
+        {
+          'finch' => {
+            'type' => 'solo', 'dom' => 'ghost',
+            'home' => '/fixture/loon/.claude/silos/finch'
+          },
+          'alpha.one' => { 'dom' => 'alpha', 'type' => 'core' }
+        }
+      end
+      let(:live) { [] }
+
+      it 'prints it last, under the no dom heading' do
+        expect(sut.call).to end_with("❔ no dom\n  \e[9mfinch\e[0m")
+      end
+    end
+
     context 'when a removed dude is live and has no roster row' do
       let(:removed) { ['otter'] }
       let(:live) { [{ 'name' => 'otter', 'state' => 'idle' }] }

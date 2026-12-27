@@ -71,6 +71,18 @@ describe Dude::Dudes::Roster do
     it('adds a removed row') { mock(store).save(removed) }
   end
 
+  describe '#remove of a fork whose parent has a dom' do
+    let(:fig) { { 'id' => 'f1', 'dom' => 'plum' } }
+    let(:gone) do
+      { 'id' => 'd1', 'parent' => 'fig', 'fork' => 'dew', 'removed' => true }
+    end
+    let(:removed) { rows('fig' => fig, 'oak' => oak, 'fig ⑂ dew' => gone) }
+
+    after { sut.remove('silos', 'fig ⑂ dew', 'd1') }
+
+    it('gives the row no dom of its own') { mock(store).save(removed) }
+  end
+
   describe '#remove of a solo with no row' do
     let(:elm) { { 'id' => 'e1', 'type' => 'solo', 'removed' => true } }
     let(:solo) { rows('fig' => fig, 'oak' => oak, 'elm' => elm) }
