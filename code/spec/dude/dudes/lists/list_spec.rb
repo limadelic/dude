@@ -1040,6 +1040,41 @@ describe Dude::Dudes::Lists::List do
       it 'prints the removed fork with no id struck' do
         expect(sut.call(forks: true)).to include("  \e[9mheron ⑂ kit\e[0m")
       end
+
+      it 'prints the removed fork struck one time in forks' do
+        expect(sut.call(forks: true).scan('heron ⑂ kit').size).to eq(1)
+      end
+
+      context 'when the removed fork has no dom of its own' do
+        let(:removed_rows) do
+          {
+            'heron' => { 'id' => 'h1', 'dom' => 'alpha', 'removed' => true },
+            'heron ⑂ kit' => {
+              'parent' => 'heron', 'fork' => 'kit', 'removed' => true
+            }
+          }
+        end
+
+        it 'shows it under the dom of its parent in dom forks' do
+          expect(sut.call(forks: true, dom: 'alpha')).to include('heron ⑂ kit')
+        end
+      end
+
+      context 'when the dom of the removed fork is unknown' do
+        let(:removed_rows) do
+          {
+            'heron ⑂ kit' => {
+              'dom' => 'ghost', 'parent' => 'heron', 'fork' => 'kit',
+              'removed' => true
+            }
+          }
+        end
+
+        let(:listed) { sut.call(forks: true) }
+        let(:nodom) { "❔ no dom\n  \e[9mheron ⑂ kit\e[0m" }
+
+        it('shows it under no dom') { expect(listed).to include(nodom) }
+      end
     end
 
     it 'prints the removed dude struck in the plain view' do

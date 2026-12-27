@@ -71,6 +71,15 @@ describe Dude::Dudes::Roster do
     it('adds a removed row') { mock(store).save(removed) }
   end
 
+  describe '#remove of a solo with no row' do
+    let(:elm) { { 'id' => 'e1', 'type' => 'solo', 'removed' => true } }
+    let(:solo) { rows('fig' => fig, 'oak' => oak, 'elm' => elm) }
+
+    after { sut.remove('silos', 'elm', 'e1') }
+
+    it('adds a removed solo row') { mock(store).save(solo) }
+  end
+
   describe '#drop' do
     let(:name) { 'fig' }
 
@@ -119,6 +128,15 @@ describe Dude::Dudes::Roster do
     let(:restored) { rows('fig' => back, 'oak' => oak) }
 
     after { sut.restore('silos', 'fig') }
+
+    context 'when the row is a fork' do
+      let(:fig) do
+        { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig', 'removed' => true }
+      end
+      let(:back) { { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' } }
+
+      it('keeps its parent and fork') { mock(store).save(restored) }
+    end
 
     it('takes removed off') { mock(store).save(restored) }
     it('follows its core') { mock(cores).follow(data, 'silos', ['fig']) }
