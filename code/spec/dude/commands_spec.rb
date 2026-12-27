@@ -5,14 +5,14 @@ describe Dude::Commands do
   let(:table) { Dude::Commands::COMMANDS }
 
   describe '.paths' do
+    let(:paths) { described_class.paths(%w[cat ideas]) }
+
     it 'keeps the built-in command over a section with its word' do
-      expect(described_class.paths(['cat'])['cat'])
-        .to eq('helpers/notes/cat_command')
+      expect(paths['cat']).to eq('helpers/notes/cat_command')
     end
 
     it 'maps a section word to SectionCommand' do
-      expect(described_class.paths(['ideas'])['ideas'])
-        .to eq(Dude::Commands::SECTION)
+      expect(paths['ideas']).to eq(Dude::Commands::SECTION)
     end
   end
 

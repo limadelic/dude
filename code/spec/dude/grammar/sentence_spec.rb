@@ -249,15 +249,16 @@ describe Dude::Grammar::Sentence do
 
   describe '#terms' do
     let(:sut) { described_class.new(%w[dom fig -nags fork oak ⑂ sprout]) }
+    let(:terms) { sut.terms.map { [_1.kind, _1.name, _1.minus?] } }
+    let(:kinds) do
+      [
+        ['dom', 'fig', false], ['nags', nil, true],
+        ['fork', 'oak ⑂ sprout', false]
+      ]
+    end
 
     it 'gives each filter as its kind, name and minus' do
-      expect(sut.terms.map { |term| [term.kind, term.name, term.minus?] })
-        .to eq(
-          [
-            ['dom', 'fig', false], ['nags', nil, true],
-            ['fork', 'oak ⑂ sprout', false]
-          ]
-        )
+      expect(terms).to eq(kinds)
     end
 
     def term_pair(text)
@@ -274,13 +275,13 @@ describe Dude::Grammar::Sentence do
 
   describe '.filter_words' do
     let(:sut) { described_class }
+    let(:listed) do
+      'doms dons ls cores solos idols forks nags loops color ' \
+        'NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME'
+    end
 
     it 'lists each filter, with NAME where it takes one' do
-      expect(sut.filter_words)
-        .to eq(
-          'doms dons ls cores solos idols forks nags loops color ' \
-          'NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME'
-        )
+      expect(sut.filter_words).to eq(listed)
     end
   end
 
@@ -294,13 +295,13 @@ describe Dude::Grammar::Sentence do
 
   describe '.verbs' do
     let(:sut) { described_class }
+    let(:listed) do
+      'on off sort eli -rm rm color mv new role gig plan cat ' \
+        'locals riley todo plans cards rules todos'
+    end
 
     it 'lists each command' do
-      expect(sut.verbs)
-        .to eq(
-          'on off sort eli -rm rm color mv new role gig plan cat ' \
-          'locals riley todo plans cards rules todos'
-        )
+      expect(sut.verbs).to eq(listed)
     end
   end
 end

@@ -2,34 +2,37 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/entry/minion_sentence'
 
 describe Dude::Helpers::Entry::MinionSentence do
-  def send_minion(words)
-    minion = double('minion', run: nil)
-    expect(Dude::Minion).to receive(:new).with(*expected).and_return(minion)
-    expect(minion).to receive(:run)
-    described_class.new(words, nil).call
-  end
+  include RR::DSL
 
-  context 'when the name comes after minion' do
-    let(:expected) { ['dune.sage'] }
+  let(:sut) { described_class.new(words, nil) }
 
-    it 'runs the minion of that dude' do
-      send_minion(%w[minion dune.sage])
+  context 'when the name is dune.sage' do
+    before { mock(Dude::Minion).new('dune.sage').mock!.run }
+
+    context 'when the name comes after minion' do
+      let(:words) { %w[minion dune.sage] }
+
+      it 'runs the minion of that dude' do
+        sut.call
+      end
     end
-  end
 
-  context 'when the name comes before minion' do
-    let(:expected) { ['dune.sage'] }
+    context 'when the name comes before minion' do
+      let(:words) { %w[@ dune.sage minion] }
 
-    it 'runs the minion of that dude' do
-      send_minion(%w[@ dune.sage minion])
+      it 'runs the minion of that dude' do
+        sut.call
+      end
     end
   end
 
   context 'when there is no name' do
-    let(:expected) { [nil] }
+    let(:words) { %w[minion] }
+
+    before { mock(Dude::Minion).new(nil).mock!.run }
 
     it 'runs the minion of no dude' do
-      send_minion(%w[minion])
+      sut.call
     end
   end
 end

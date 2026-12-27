@@ -23,9 +23,10 @@ describe Dude::Dudes::Lists::NoDom do
   end
 
   describe '#tail' do
+    let(:listed) { [[described_class::HEADING, sorted]] }
+
     it 'gives the pairs sorted by name under the no dom heading' do
-      expect(described_class.new(doms).tail(pairs))
-        .to eq([['❔ no dom', sorted]])
+      expect(described_class.new(doms).tail(pairs)).to eq(listed)
     end
 
     it 'gives nothing when there are no doms' do
