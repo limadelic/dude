@@ -12,7 +12,7 @@ describe Dude::Helpers::Acts::ColorCommand do
   let(:selection) { Object.new }
   let(:calls) { [] }
   let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
-  let(:green) { "  \e[30;42mgreen\e[0m\n" }
+  let(:green) { "  \e[38;2;0;0;0;48;2;22;163;74mgreen\e[0m\n" }
   let(:lost) { "failed: no session: lark\n" }
   let(:order) { [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]] }
   let(:paints) { { 'l1' => true, 'f1' => true } }

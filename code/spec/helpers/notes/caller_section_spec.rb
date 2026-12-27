@@ -13,7 +13,7 @@ describe Dude::Helpers::Notes::CallerSection do
   let(:caller_name) { 'wren ⑂ sprig' }
   let(:named) { %w[@ wren ⑂ sprig todo] }
   let(:jobs) { [] }
-  let(:painted) { "\e[30;42mwren ⑂ sprig\e[0m\n- call\n" }
+  let(:painted) { "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n- call\n" }
   let(:ask) { "No local for moth: ask dude to add your row.\n" }
   let(:roster) do
     { 'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' } }
