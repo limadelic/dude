@@ -19,13 +19,13 @@ module Dude
         elapsed = @window_len - (@resets_at - @clock.call.to_i)
         elapsed_pct = clamp(elapsed * 100 / @window_len.to_f)
         ratio = elapsed_pct <= 0 ? 0 : @used_pct / elapsed_pct.to_f
-        color = color_for_ratio(ratio)
+        color = ratio_color(ratio)
         bar(clamp(@used_pct), @emoji, color: color, band: @band)
       end
 
       private
 
-      def color_for_ratio(ratio)
+      def ratio_color(ratio)
         case ratio
         when 0..1.0 then COLORS[:green]
         when 1.0..2.0 then COLORS[:yellow]
