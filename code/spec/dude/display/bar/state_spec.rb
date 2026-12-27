@@ -48,7 +48,7 @@ describe Dude::Display::Bar::State do
       it('is off for the false pieces') { expect(sut.states).to eq(want) }
     end
 
-    context 'with no valid file' do
+    context 'with a file that is not JSON' do
       let(:data) { nil }
 
       it('is the defaults') { expect(sut.states).to eq(no_stored) }
@@ -72,7 +72,7 @@ describe Dude::Display::Bar::State do
       it('lists the stored order') { expect(sut.enabled).to eq(want) }
     end
 
-    context 'with no saved file' do
+    context 'with a file that is not JSON' do
       let(:data) { nil }
       let(:want) { %w[context usage models] }
 
@@ -81,9 +81,9 @@ describe Dude::Display::Bar::State do
   end
 
   describe '#valid?' do
-    it('is true with an empty file') { expect(sut.valid?).to be(true) }
+    it('is true with a file that holds {}') { expect(sut.valid?).to be(true) }
 
-    context 'with no file' do
+    context 'with a file that is not JSON' do
       let(:data) { nil }
 
       it('is false') { expect(sut.valid?).to be(false) }
@@ -270,13 +270,11 @@ describe Dude::Display::Bar::State do
 
     context 'with the default store' do
       let(:sut) { described_class.new(path, files:, tools:) }
+      let(:data) { { 'pieces' => { 'models' => false } } }
 
-      before do
-        stub(File).exist?(path) { true }
-        stub(File).read(path) { '{"pieces": {"models": false}}' }
-      end
+      before { mock(Dude::Settings::SettingsFile).new(path) { store } }
 
-      it('reads the file') { expect(sut.states['models']).to be(false) }
+      it('reads the stored file') { expect(sut.states['models']).to be(false) }
     end
   end
 end
