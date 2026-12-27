@@ -31,6 +31,19 @@ describe Dude::Helpers::Acts::Mover do
     it('checks the job and moves nothing') { expect(steps).to eq([:check]) }
   end
 
+  describe 'the roles of a real move' do
+    let(:roles) { {} }
+
+    before do
+      stub(Dude::Dom::Jobs::Move).new('plum', 'wren') { job }
+      stub(Dude::Dudes::Roster).new { roster }
+      stub(Dude::Dudes::Moves::Relocate::Dom).move { steps << :home }
+      sut.move(wren)
+    end
+
+    it('has them all') { expect(steps).to eq(%i[job row home]) }
+  end
+
   describe '#move' do
     before { sut.move(wren) }
 

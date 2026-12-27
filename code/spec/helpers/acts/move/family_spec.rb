@@ -21,6 +21,18 @@ describe Dude::Helpers::Acts::Family do
     stub(registry).doms { doms }
   end
 
+  describe 'the mover of a dom' do
+    let(:sut) { described_class.new('plum', registry) }
+    let(:dom) { 'fig' }
+
+    before do
+      mock(Dude::Helpers::Acts::Mover).new('plum', registry) { mover }
+      mock(mover).check(heron)
+    end
+
+    it('checks the dude') { sut.check(heron) }
+  end
+
   describe 'a dude of a dom' do
     let(:dom) { 'fig' }
     let(:line) { "moved heron: dom/fig🔴 → dom/fig🔴⑂feat\n" }
