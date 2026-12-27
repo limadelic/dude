@@ -1,26 +1,19 @@
-require_relative '../home'
-require_relative '../choice'
-require_relative '../aside'
-require_relative '../paint'
-require_relative '../roster'
-require_relative 'start'
 require_relative '../claude/missing'
-require_relative 'transcript_wait'
 require_relative '../hush'
-require_relative '../../loops/agents'
-require_relative '../../dom/jobs/move'
-require_relative '../../dom/jobs/sort'
 require_relative '../../homes'
+require_relative 'kit'
+require_relative 'start'
 
 module Dude
   module Dudes
     module Birth
       class Creation
-        def initialize(name, dom, registry, color)
+        def initialize(name, dom, registry, color, kit = Kit.new(registry))
           @name = name
           @dom = dom
           @registry = registry
           @color = color
+          @kit = kit
         end
 
         def call
@@ -28,7 +21,7 @@ module Dude
           clear_twin
           return failed("#{@name} is there already") if choice.taken?(@name)
 
-          Aside.new(@name, @registry).call if removed?(@name)
+          @kit.aside(@name) if removed?(@name)
           Hush.run { attempt { make } }
         end
 
@@ -42,7 +35,7 @@ module Dude
 
         def moved
           old = choice.twin(name) || (name if removed?(name))
-          old && [old, Aside.free_name(old, @registry, [])]
+          old && [old, @kit.spare(old)]
         end
 
         private
@@ -50,10 +43,10 @@ module Dude
         def clear_twin
           return failed("#{blocked} is there already") if blocked
 
-          Aside.new(choice.twin(@name), @registry).call if choice.twin(@name)
+          @kit.aside(choice.twin(@name)) if choice.twin(@name)
         end
 
-        def choice = @choice ||= Choice.new(@registry, live, @dom, folder)
+        def choice = @choice ||= @kit.choice(@dom, folder)
 
         def removed?(name) = @registry.removed.include?(name)
 
@@ -63,41 +56,34 @@ module Dude
           quit(e)
         end
 
-        def live = Loops::Agents.new.rows('--all')
-
         def make
-          @before = agent_ids
+          jobs.note
           home.make
           reserve
           start
           finish
         end
 
-        def reserve = Roster.new.add('silos', @name, row(nil))
+        def reserve = @kit.add(@name, row(nil))
 
         def start
-          @id = Start.new(@name, folder, home.path).call
-          Roster.new.add('silos', @name, row(@id))
+          @id = @kit.start(@name, folder, home.path)
+          @kit.add(@name, row(@id))
         end
 
         def finish
-          waited = TranscriptWait.new(@id).call
-          raise Start::Failed, "no transcript for #{@name}" unless waited
+          written = @kit.written?(@id)
+          raise Start::Failed, "no transcript for #{@name}" unless written
 
           paint if @color
           place
           puts "made: #{@name}"
         end
 
-        def place
-          return unless @dom
-
-          Dom::Jobs::Move.new(@dom['name'], @name).call
-          Dom::Jobs::Sort.new(@dom['name']).call
-        end
+        def place = @dom && @kit.place(@dom['name'], @name)
 
         def paint
-          return if Dude::Dudes::Paint.new(@id, @color).call
+          return if @kit.paint(@id, @color)
 
           raise Start::Failed, "#{@name}: no session"
         end
@@ -114,33 +100,13 @@ module Dude
           Hush.each(%i[drop_row drop_home drop_jobs]) { send(_1) }
         end
 
-        def drop_row = Roster.new.drop('silos', @name)
+        def drop_row = @kit.drop(@name)
 
         def drop_home = home.discard
 
-        def drop_jobs
-          fresh_jobs.each do |job|
-            %w[stop rm].each { |verb| quietly(verb, job) }
-          end
-        end
+        def drop_jobs = jobs.drop
 
-        def fresh_jobs
-          return [] unless @before
-
-          live.select { |row| mine?(row) }.map { |row| row['id'] }
-        rescue Claude::Missing
-          []
-        end
-
-        def mine?(row) = row['name'] == @name && !@before.include?(row['id'])
-
-        def agent_ids = live.map { |row| row['id'] }
-
-        def quietly(*arguments)
-          Claude.run(*arguments)
-        rescue Claude::Failed, Claude::Missing
-          nil
-        end
+        def jobs = @jobs ||= @kit.jobs(@name)
 
         def row(id)
           { 'id' => id, **dom_of_row, 'type' => 'solo', 'home' => home.path }
@@ -148,7 +114,7 @@ module Dude
 
         def dom_of_row = @dom ? { 'dom' => @dom['name'] } : {}
 
-        def home = @home ||= Home.new(folder, @dom&.dig('name'), @name)
+        def home = @home ||= @kit.home(folder, @dom&.dig('name'), @name)
 
         def failed(text)
           puts "failed: #{text}"

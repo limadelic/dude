@@ -6,11 +6,12 @@ require_relative 'aside'
 module Dude
   module Dudes
     class Choice
-      def initialize(registry, rows, dom, folder)
+      def initialize(registry, rows, dom, folder, homes = Home)
         @registry = registry
         @rows = rows
         @dom = dom
         @folder = folder
+        @homes = homes
       end
 
       def free
@@ -27,7 +28,7 @@ module Dude
         return Aside.taken?(n, @registry, @rows, home_of(n)) if removed?(n)
 
         Birth::NameTaken.new(n, @registry, @rows).call ||
-          File.exist?(home_of(n).path)
+          @homes.there?(home_of(n).path)
       end
 
       private
@@ -41,7 +42,7 @@ module Dude
 
       def removed?(name) = @registry.removed.include?(name)
 
-      def home_of(name) = Home.new(@folder, @dom&.dig('name'), name)
+      def home_of(name) = @homes.new(@folder, @dom&.dig('name'), name)
     end
   end
 end

@@ -17,6 +17,8 @@ module Dude
         Homes.existing(@folder, @name)
       end
 
+      def self.there?(path) = File.exist?(path)
+
       def self.files(name, dom)
         who = dom ? "You are #{name}, a solo of #{dom}." : "You are #{name}."
         { 'CLAUDE.md' => "#{who}\n", 'CLAUDE.local.md' => "# #{name}\n" }
