@@ -26,7 +26,7 @@ module Dude
 
         def call
           return usage if @sentence.terms.empty?
-          return too_wide if too_wide?
+          return needs_one(@sentence.terms) if too_wide?
 
           deliver_to Target::Targets.new(@words, @registry).call
         end
@@ -47,11 +47,6 @@ module Dude
 
         def too_wide?
           @sentence.terms.all? { |term| term.kind == 'ls' && !term.minus? }
-        end
-
-        def too_wide
-          puts Refusal.new('that means more than one dude: name one').message
-          exit 1
         end
 
         def deliver(dude)

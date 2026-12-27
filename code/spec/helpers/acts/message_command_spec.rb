@@ -35,8 +35,7 @@ describe Dude::Helpers::Acts::MessageCommand do
   let(:none_exit) { raise_error(quit).and output(none_off).to_stdout }
   let(:failed_exit) { raise_error(quit).and output(failed_sent).to_stdout }
   let(:silent_exit) { raise_error(SystemExit).and output('').to_stdout }
-  let(:too_wide) { "failed: that means more than one dude: name one\n" }
-  let(:wide_exit) { raise_error(quit).and output(too_wide).to_stdout }
+  let(:wide) { "failed: that means more than one dude: name one\n" }
   let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
   let(:usage_exit) { raise_error(quit).and output(usage).to_stderr }
 
@@ -165,7 +164,7 @@ describe Dude::Helpers::Acts::MessageCommand do
 
       before { dont_allow(Dude::Dudes::Talk::Message).new }
 
-      it('fails as too wide and exits 1') { run.to wide_exit }
+      it('refuses too wide, sends nothing') { must_refuse(wide) { sut.call } }
     end
 
     context 'when there is no filter' do
