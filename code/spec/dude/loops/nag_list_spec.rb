@@ -161,10 +161,9 @@ describe Dude::Loops::NagList do
     before { job(dir: 'b2c3d4e5', name: 'alpha') }
 
     let(:names) { got.map { |line| line.split.first(2) } }
+    let(:want) { [%w[1 alpha], %w[2 sonos]] }
 
-    it('puts the name first') {
-      expect(names).to eq([%w[1 alpha], %w[2 sonos]])
-    }
+    it('puts the name first') { expect(names).to eq(want) }
   end
 
   describe 'two jobs with one name' do
@@ -261,9 +260,7 @@ describe Dude::Loops::NagList do
 
       before { stub(remover).call([1]) { [attach.chomp] } }
 
-      it('prints the attach line') {
-        expect { run }.to output(attach).to_stdout
-      }
+      it('prints attach line') { expect { run }.to output(attach).to_stdout }
     end
 
     context 'when a nag number is not listed' do
