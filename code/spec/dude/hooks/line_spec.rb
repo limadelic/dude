@@ -16,6 +16,8 @@ describe Dude::Hooks::Line do
   let(:slow_ours) { ours.merge(slow) }
   let(:rich) { bare.merge('async' => true) }
   let(:slow_rich) { rich.merge(slow) }
+  let(:slow_other) { bare.merge('timeout' => 9) }
+  let(:both) { group(slow_bare, slow_other) }
 
   def place(*groups) = sut.place(groups)
 
@@ -86,6 +88,8 @@ describe Dude::Hooks::Line do
   it 'takes only the timeout from another recap' do
     expect(place(manual(slow_rich), group(bare))).to eq([group(slow_ours)])
   end
+
+  it('drops the second recap') { expect(place(both)).to eq([group(slow_ours)]) }
 
   it 'makes one of two recaps in one group' do
     expect(place(group(bare, bare))).to eq([group(ours)])

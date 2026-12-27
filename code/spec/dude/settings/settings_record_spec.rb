@@ -3,6 +3,8 @@ require 'dude/settings/settings_record'
 require 'tmpdir'
 
 describe Dude::Settings::SettingsRecord do
+  include RR::DSL
+
   around do |example|
     Dir.mktmpdir do |dir|
       @dir = File.realpath(dir)
@@ -151,6 +153,20 @@ describe Dude::Settings::SettingsRecord do
   end
 
   describe '#forget_hooks' do
+    context 'with a record that cannot be read' do
+      let(:file) { Object.new }
+
+      before do
+        stub(Dude::Settings::SettingsFile).new(path) { file }
+        stub(file).read { nil }
+        stub(File).exist?(path) { true }
+        dont_allow(file).write
+        dont_allow(File).delete
+      end
+
+      it('writes and deletes nothing') { sut.forget_hooks }
+    end
+
     it 'removes the hooks and keeps the status line' do
       sut.statusline(entry)
       write(JSON.generate('statusLine' => entry, 'hooks' => [recap]))

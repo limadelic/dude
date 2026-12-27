@@ -45,6 +45,14 @@ describe Dude::Dudes::Aside::Held do
 
       it('gives none') { expect(held).to eq([]) }
     end
+
+    context 'when the word is not a removed name' do
+      let(:words) { %w[fig] }
+
+      before { job['name'] = 'fig' }
+
+      it('gives none') { expect(held).to eq([]) }
+    end
   end
 
   describe '#taken?' do
@@ -81,6 +89,16 @@ describe Dude::Dudes::Aside::Held do
       let(:state) { 'stopped' }
 
       it('is free') { expect(taken).to be(false) }
+    end
+
+    context 'when no files are given' do
+      let(:id) { 'd1' }
+
+      before { mock(File).exist?('/plum/dude') { true } }
+
+      it('asks the disk') do
+        expect(sut.taken?('dude', '/plum/dude')).to be(true)
+      end
     end
   end
 

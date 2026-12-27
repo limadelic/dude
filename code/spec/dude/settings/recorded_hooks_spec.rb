@@ -194,6 +194,13 @@ describe Dude::Settings::RecordedHooks do
       it_behaves_like 'no change'
     end
 
+    context 'with the old minion line under a matcher of two tools' do
+      let(:pair) { { 'matcher' => 'Bash|Edit', 'hooks' => [old_entry] } }
+      let(:data) { { 'hooks' => { 'PreToolUse' => [pair] } } }
+
+      it_behaves_like 'no change'
+    end
+
     context 'with the old minion line of another event' do
       let(:data) { { 'hooks' => { 'Stop' => [old_group] } } }
 
