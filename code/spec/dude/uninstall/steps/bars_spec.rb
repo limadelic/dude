@@ -87,7 +87,7 @@ describe Dude::Uninstall::Steps::Bars do
       it('takes only the bars, no note') { expect(result).to eq [] }
     end
 
-    context 'outside a repo, when git cannot run' do
+    context 'outside a repo, when git fails' do
       let(:repo) { false }
       let(:ok) { false }
 
