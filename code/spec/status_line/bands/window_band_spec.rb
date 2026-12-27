@@ -61,6 +61,41 @@ describe Dude::StatusLine::Bands::WindowBand do
       it('has no color') { expect(sut.call).to be_nil }
     end
 
+    context 'when the session has a custom title' do
+      let(:session_data) do
+        { 'type' => 'custom-title', 'customTitle' => 'walter' }
+      end
+
+      it('is yellow') { expect(sut.call).to eq(:yellow) }
+    end
+
+    context 'when the session has an agent name' do
+      let(:session_data) do
+        { 'type' => 'agent-name', 'agentName' => 'walter' }
+      end
+
+      it('is yellow') { expect(sut.call).to eq(:yellow) }
+    end
+
+    context 'when the custom title and the agent name differ' do
+      let(:session_data) do
+        { 'customTitle' => 'walter', 'agentName' => 'donny' }
+      end
+
+      it('takes the custom title') { expect(sut.call).to eq(:yellow) }
+    end
+
+    context 'when the band gives a color' do
+      let(:band) { Object.new }
+
+      before do
+        stub(band).color { :yellow }
+        mock(Dude::Transcript::Band).new(2.0, 3) { band }
+      end
+
+      it('has the color of the band') { expect(sut.call).to eq(:yellow) }
+    end
+
     context 'when a session has no dude in the roster' do
       let(:costs) { super().merge('session-x' => 30) }
 
