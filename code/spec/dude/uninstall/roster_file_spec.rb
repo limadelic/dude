@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/roster_file'
+require 'dude/uninstall/dudes'
 
 describe Dude::Uninstall::RosterFile do
   include RR::DSL
@@ -304,6 +305,14 @@ describe Dude::Uninstall::RosterFile do
     end
 
     it('copies the roster') { expect(sut.stop(['a'], [])).to be_nil }
+  end
+
+  context 'with the default lock' do
+    let(:sut) { described_class.new('/h', '/f', files:, tools:) }
+
+    before { mock(Dude::Dudes::Roster::Lock).new(path) { lock } }
+
+    it('makes the lock') { expect(sut.rows).to eq('a' => {}, 'b' => {}) }
   end
 
   describe 'the lock' do

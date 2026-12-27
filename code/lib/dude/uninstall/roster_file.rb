@@ -10,7 +10,7 @@ module Dude
 
       def initialize(
         home, folder, files: File, tools: FileUtils,
-        lock: Dudes::Roster::Lock.new(File.join(home, PATH))
+        lock: Dude::Dudes::Roster::Lock.new(File.join(home, PATH))
       )
         @path = File.join(home, PATH)
         @folder = folder
