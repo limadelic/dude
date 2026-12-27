@@ -6,8 +6,15 @@ describe Dude::Disk::Launcher do
 
   let(:lock) { Object.new }
   let(:launcher) { described_class.new(lock) }
-  let(:command) { described_class::COMMAND }
-  let(:options) { described_class::QUIET }
+  let(:file) { File.expand_path('../../../lib/dude/disk/measure.rb', __dir__) }
+  let(:command) do
+    [
+      'nice', '-n', '10', RbConfig.ruby, '-EUTF-8',
+      '-r', file, '-e', 'Dude::Disk::Measure.new.call'
+    ]
+  end
+  let(:null) { '/dev/null' }
+  let(:options) { { in: null, out: null, err: null, pgroup: true } }
 
   context 'when the lock lets it' do
     before do
