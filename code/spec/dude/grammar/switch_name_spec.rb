@@ -233,7 +233,12 @@ describe Dude::Grammar::SwitchName do
   end
 
   context 'when no switches are given' do
-    before { mock.proxy(Dude::Grammar::OnOffDude).new(registry, [], anything) }
+    let(:on_off) { Object.new }
+
+    before do
+      mock(Dude::Grammar::OnOffDude).new(registry, [], anything) { on_off }
+      stub(on_off).taken? { false }
+    end
 
     it('wakes kiwi') { expect(rewrite_bare(%w[kiwi on])).to eq(%w[@ kiwi on]) }
   end
