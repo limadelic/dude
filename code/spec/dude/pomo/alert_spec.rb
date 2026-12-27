@@ -1,13 +1,18 @@
 require_relative '../../spec_helper'
 require 'dude/pomo/alert'
-require 'dude/pomo/phase'
 
 describe Dude::Pomo::Alert do
   include RR::DSL
 
-  let(:pick) { ->(texts) { texts.first } }
+  let(:pick) { Object.new }
   let(:alert) { described_class.new(%w[-sound], pick: pick) }
-  let(:work) { Dude::Pomo::Phase.first }
+  let(:work) { phase('work') }
+
+  before { stub(pick).call { |texts| texts.first } }
+
+  def phase(label)
+    Object.new.tap { |obj| stub(obj).break? { label != 'work' } }
+  end
 
   {
     [] => %w[afplay osascript],
@@ -21,12 +26,12 @@ describe Dude::Pomo::Alert do
   end
 
   {
-    Dude::Pomo::Phase.first => 'REFRESH 🔋',
-    Dude::Pomo::Phase.named('break') => 'FOCUS 🎯',
-    Dude::Pomo::Phase.named('long break') => 'FOCUS 🎯'
-  }.each do |phase, text|
-    it "shows the first text of #{phase.label} alert as #{text}" do
-      expect(alert.calls(phase).last.last).to include("TIME TO #{text}")
+    'work' => 'REFRESH 🔋',
+    'break' => 'FOCUS 🎯',
+    'long break' => 'FOCUS 🎯'
+  }.each do |label, text|
+    it "shows the first text of #{label} alert as #{text}" do
+      expect(alert.calls(phase(label)).last.last).to include("TIME TO #{text}")
     end
   end
 
@@ -38,8 +43,14 @@ describe Dude::Pomo::Alert do
     expect(alert.calls(work).last.last).to include('giving up after 300')
   end
 
-  it 'hands the sound to the child' do
-    mock(Dude::Launch::Child).capture2('afplay', described_class::SOUND)
-    described_class.new(%w[-msg]).ring(Dude::Pomo::Phase.first)
+  context 'with the sound to the child' do
+    before do
+      mock(Dude::Launch::Child)
+        .capture2('afplay', '/System/Library/Sounds/Glass.aiff')
+    end
+
+    it 'hands the sound to the child' do
+      described_class.new(%w[-msg]).ring(work)
+    end
   end
 end

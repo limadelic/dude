@@ -29,24 +29,33 @@ describe Dude::Pomo::Running do
     end
   end
 
-  it 'sends TERM to the target of the lock' do
-    mock(Process).kill('TERM', -123)
-    sut.stop
+  context 'with the target of the lock alive' do
+    before { mock(Process).kill('TERM', -123) }
+
+    it('sends TERM to the target of the lock') { sut.stop }
   end
 
-  it 'takes no error when the pid ends before the signal' do
-    mock(Process).kill('TERM', -123) { raise Errno::ESRCH }
-    expect { sut.stop }.not_to raise_error
+  context 'with the pid ended before the signal' do
+    before { mock(Process).kill('TERM', -123) { raise Errno::ESRCH } }
+
+    it('takes no error') { expect { sut.stop }.not_to raise_error }
+  end
+
+  context 'with no process in the read of ps' do
+    let(:ps_out) { '' }
+
+    before { dont_allow(Process).kill }
+
+    it('gives nil when ps finds no process') { expect(sut.stop).to be_nil }
   end
 
   [nil, 1, -5].each do |no_pid|
     context "with #{no_pid.inspect} in the lock" do
       let(:pid) { no_pid }
 
-      it 'asks nothing' do
-        dont_allow(Dude::Launch::Child).capture2
-        sut.stop
-      end
+      before { dont_allow(Dude::Launch::Child).capture2 }
+
+      it('asks nothing') { sut.stop }
     end
   end
 end

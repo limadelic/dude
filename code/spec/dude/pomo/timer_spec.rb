@@ -7,8 +7,8 @@ describe Dude::Pomo::Timer do
 
   let(:calls) { [] }
   let(:out) { StringIO.new }
-  let(:phase) { Dude::Pomo::Phase.first }
-  let(:ready) { -> { calls << :ready } }
+  let(:phase) { Object.new }
+  let(:ready) { Object.new }
   let(:state) { Object.new }
   let(:chain) { Object.new }
   let(:launcher) { Object.new }
@@ -20,6 +20,9 @@ describe Dude::Pomo::Timer do
   end
 
   before do
+    stub(phase).minutes { 25 }
+    stub(phase).label { 'work' }
+    stub(ready).call { calls << :ready }
     stub(Dude::Pomo::Running).new(state: state) { running }
     stub(running).stop { calls << :running }
     stub(launcher).start do |&block|

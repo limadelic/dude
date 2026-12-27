@@ -35,17 +35,20 @@ describe Dude::Pomo::Command do
   end
 
   context 'with an unknown word' do
+    let(:error) { /ERROR: pomo does not know gecko/ }
+
     before { dont_allow(timer).on(anything, anything) }
 
+    def run
+      sut.run(%w[gecko])
+    end
+
     it('aborts with the error of the order') do
-      expect { sut.run(%w[gecko]) }
-        .to output(/ERROR: pomo does not know gecko/).to_stderr
-        .and raise_error(SystemExit)
+      expect { run }.to output(error).to_stderr.and raise_error(SystemExit)
     end
 
     it('starts nothing') do
-      expect { sut.run(%w[gecko]) }
-        .to output.to_stderr.and raise_error(SystemExit)
+      expect { run }.to output.to_stderr.and raise_error(SystemExit)
     end
   end
 end
