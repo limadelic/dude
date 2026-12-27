@@ -93,7 +93,7 @@ module Dude
 
       def identity(parsed)
         message = parsed.is_a?(Hash) ? parsed['message'] : nil
-        return [] unless message.is_a?(Hash) && message['id'].is_a?(String)
+        return [] unless message.is_a?(Hash) && message['id']
 
         [family_of(message['model']), message['id']]
       end

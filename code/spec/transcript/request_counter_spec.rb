@@ -240,9 +240,7 @@ describe Dude::Transcript::RequestCounter do
     'an id outside the message' =>
       "{\"message\":{\"model\":\"claude-opus-5\"},\"id\":\"msg-0\"}\n",
     'a model that is not text' =>
-      "{\"message\":{\"model\":null,\"id\":\"msg-0\"}}\n",
-    'an id that is not text' =>
-      "{\"message\":{\"model\":\"claude-opus-5\",\"id\":5}}\n"
+      "{\"message\":{\"model\":null,\"id\":\"msg-0\"}}\n"
   }.each do |name, junk|
     context "with #{name}" do
       before { holds(disk, path, 0, [junk, first]) }
