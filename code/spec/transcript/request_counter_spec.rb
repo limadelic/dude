@@ -261,6 +261,28 @@ describe Dude::Transcript::RequestCounter do
     end
   end
 
+  context 'with a line without the model word' do
+    let(:text) { '{"note":"x","id":"msg-0"}' }
+
+    before do
+      holds(disk, path, 0, ["#{text}\n"])
+      dont_allow(JSON).parse(text)
+    end
+
+    it('does not parse it') { expect(counts).to eq({}) }
+  end
+
+  context 'with a line without the id word' do
+    let(:text) { '{"message":{"model":"claude-opus-5"}}' }
+
+    before do
+      holds(disk, path, 0, ["#{text}\n"])
+      dont_allow(JSON).parse(text)
+    end
+
+    it('does not parse it') { expect(counts).to eq({}) }
+  end
+
   context 'when the log is missing' do
     let(:exists) { false }
     let(:none) { sut.advance(path, {}) }
