@@ -15,16 +15,24 @@ describe Dude::Helpers::Power::RestoreCommand do
   end
 
   describe '#call' do
-    it 'brings the dudes back' do
-      mock(restore).call
-      sut.call
+    context 'when the dudes are named' do
+      before { mock(restore).call }
+
+      it 'brings the dudes back' do
+        sut.call
+      end
     end
   end
 end
 
 describe Dude::Helpers::Power::RestoreCommand, 'when the set is everybody' do
+  include RR::DSL
+
+  let(:sut) { described_class.new(%w[-rm ls], Object.new) }
+
+  before { dont_allow(Dude::Helpers::Power::Restore).new }
+
   it 'refuses it before it brings anything back' do
-    expect { described_class.new(%w[-rm ls], Object.new).call }
-      .to raise_error(SystemExit)
+    expect { sut.call }.to raise_error(SystemExit)
   end
 end

@@ -18,17 +18,23 @@ describe Dude::Helpers::Power::RmCommand do
   end
 
   describe '#call' do
-    it 'takes the dudes out' do
-      mock(retire).remove
-      sut.call
+    context 'when the dudes are named' do
+      before { mock(retire).remove }
+
+      it 'takes the dudes out' do
+        sut.call
+      end
     end
 
     context 'when the set is everybody' do
       let(:words) { %w[ls rm] }
 
-      it 'refuses it and takes nothing out' do
+      before do
         dont_allow(retire).remove
         dont_allow(Dude::Dudes::Claude).run
+      end
+
+      it 'refuses it and takes nothing out' do
         expect { sut.call }.to raise_error(SystemExit)
       end
     end
@@ -36,10 +42,12 @@ describe Dude::Helpers::Power::RmCommand do
     context 'when rm takes numbers of a list' do
       let(:words) { %w[dom fig nags rm 2] }
 
-      before { stub(lists).listed? { true } }
+      before do
+        stub(lists).listed? { true }
+        mock(lists).rm([2])
+      end
 
       it 'clears the numbered rows of the list command' do
-        mock(lists).rm([2])
         sut.call
       end
     end
@@ -47,10 +55,12 @@ describe Dude::Helpers::Power::RmCommand do
     context 'when rm of a list has no number' do
       let(:words) { %w[dom fig nags rm] }
 
-      before { stub(lists).listed? { true } }
+      before do
+        stub(lists).listed? { true }
+        mock(lists).off
+      end
 
       it 'clears every row of the list command' do
-        mock(lists).off
         sut.call
       end
     end

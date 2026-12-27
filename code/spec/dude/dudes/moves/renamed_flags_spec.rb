@@ -13,82 +13,144 @@ describe Dude::Dudes::Moves::RenamedFlags do
   let(:fig) { '/home/otter/dev/fig' }
   let(:plum) { '/home/otter/dev/plum' }
 
+  def gives = sut.call(flags)
+
   describe '#call' do
-    it 'gives the value after --name the new name' do
-      expect(sut.call(['--name', 'fig.wren', '--model', 'opus']))
-        .to eq(['--name', 'plum.dew', '--model', 'opus'])
+    context 'with --name' do
+      let(:flags) { %w[--name fig.wren --model opus] }
+      let(:want) { %w[--name plum.dew --model opus] }
+
+      it 'gives the value after --name the new name' do
+        expect(gives).to eq(want)
+      end
     end
 
-    it 'keeps the agent when it is not in agents' do
-      expect(sut.call(['--agent', 'claude'])).to eq(['--agent', 'claude'])
+    context 'with an agent that is not in agents' do
+      let(:flags) { %w[--agent claude] }
+      let(:want) { flags }
+
+      it 'keeps the agent when it is not in agents' do
+        expect(gives).to eq(want)
+      end
     end
 
     context 'with an agent in agents' do
       let(:agents) { { 'wren' => 'dew' } }
+      let(:flags) { %w[--agent wren] }
+      let(:want) { %w[--agent dew] }
 
       it 'gives the agent its new name' do
-        expect(sut.call(['--agent', 'wren'])).to eq(['--agent', 'dew'])
+        expect(gives).to eq(want)
       end
     end
 
     context 'with a home in homes' do
       let(:homes) { { fig => plum } }
-
-      before { stub(File).identical?(fig, fig) { true } }
+      let(:flags) { ['--add-dir', fig] }
+      let(:want) { ['--add-dir', plum] }
 
       it 'gives the value after --add-dir the new path' do
-        expect(sut.call(['--add-dir', fig])).to eq(['--add-dir', plum])
+        expect(gives).to eq(want)
       end
     end
 
     context 'with a home that is gone' do
-      let(:homes) { { fig => plum } }
+      let(:flags) { ['--add-dir', fig] }
+      let(:want) { flags }
 
-      it 'gives the value after --add-dir the new path' do
-        expect(sut.call(['--add-dir', fig])).to eq(['--add-dir', plum])
+      it 'keeps the value after --add-dir' do
+        expect(gives).to eq(want)
+      end
+    end
+
+    context 'with a path that is the same folder as a home' do
+      let(:homes) { { fig => plum } }
+      let(:same) { "#{fig}/." }
+      let(:flags) { ['--add-dir', same] }
+      let(:want) { ['--add-dir', plum] }
+
+      before { stub(File).identical?(same, fig) { true } }
+
+      it 'gives the same folder the new path' do
+        expect(gives).to eq(want)
       end
     end
 
     context 'with a home in the hooks of --settings' do
       let(:homes) { { fig => plum } }
       let(:text) { %({"hooks":"dude home_file #{fig}/CLAUDE.md"}) }
+      let(:flags) { ['--settings', text] }
+      let(:want) { ['--settings', text.gsub(fig, plum)] }
 
       it 'gives the hook paths the new home' do
-        moved = text.gsub(fig, plum)
-        expect(sut.call(['--settings', text])).to eq(['--settings', moved])
+        expect(gives).to eq(want)
+      end
+    end
+
+    context 'with a list of hook paths in --settings' do
+      let(:homes) { { fig => plum } }
+      let(:text) { JSON.generate(["#{fig}/CLAUDE.md"]) }
+      let(:moved) { JSON.generate(["#{plum}/CLAUDE.md"]) }
+      let(:flags) { ['--settings', text] }
+      let(:want) { ['--settings', moved] }
+
+      it 'gives each hook path the new home' do
+        expect(gives).to eq(want)
+      end
+    end
+
+    context 'with a path that only starts like a home' do
+      let(:homes) { { fig => plum } }
+      let(:text) { %({"hooks":"dude home_file #{fig}2/CLAUDE.md"}) }
+      let(:flags) { ['--settings', text] }
+      let(:want) { flags }
+
+      it 'keeps the path' do
+        expect(gives).to eq(want)
       end
     end
 
     context 'with a fork home with a space and a fork mark in a hook' do
       let(:fork) { '/home/otter/dude ⑂ fig' }
       let(:homes) { { fork => '/home/otter/dude ⑂ plum' } }
+      let(:text) { JSON.generate('hooks' => hook("#{fork}/CLAUDE.md")) }
+      let(:moved) { JSON.generate('hooks' => hook("#{homes[fork]}/CLAUDE.md")) }
+      let(:flags) { ['--settings', text] }
+      let(:want) { ['--settings', moved] }
 
       def hook(path) = Shellwords.join(['/bin/dude', 'home_file', path])
 
       it 'gives the escaped hook path the new home' do
-        text = JSON.generate('hooks' => hook("#{fork}/CLAUDE.md"))
-        moved = JSON.generate('hooks' => hook("#{homes[fork]}/CLAUDE.md"))
-        expect(sut.call(['--settings', text])).to eq(['--settings', moved])
+        expect(gives).to eq(want)
       end
     end
 
     context 'with a value that is not JSON' do
-      it 'keeps the value' do
-        value = ['--settings', 'not json']
-        expect(sut.call(value)).to eq(value)
+      let(:flags) { ['--settings', 'not json'] }
+      let(:want) { flags }
+
+      it 'keeps the value that is not JSON' do
+        expect(gives).to eq(want)
       end
     end
 
-    context 'with a value equal to a home that is not after --add-dir' do
+    context 'with a home that is not after --add-dir' do
       let(:homes) { { fig => plum } }
+      let(:flags) { ['--settings', fig] }
+      let(:want) { flags }
 
-      it 'keeps the value' do
-        expect(sut.call(['--settings', fig])).to eq(['--settings', fig])
+      it 'keeps a home that is not after --add-dir' do
+        expect(gives).to eq(want)
       end
     end
 
-    it 'gives no flags for no flags' do
-      expect(sut.call([])).to eq([])
+    context 'with no flags' do
+      let(:flags) { [] }
+      let(:want) { [] }
+
+      it 'gives no flags for no flags' do
+        expect(gives).to eq(want)
+      end
     end
   end
 

@@ -5,26 +5,37 @@ describe Dude::Helpers::Acts::ColorCommand do
   include RR::DSL
 
   let(:sut) { described_class.new(words, registry) }
+  let(:run) { sut.call }
   let(:words) { %w[idol fig.finch color green] }
   let(:registry) { Object.new }
   let(:targets) { Object.new }
   let(:selection) { Object.new }
   let(:calls) { [] }
+  let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
+  let(:green) { "  \e[30;42mgreen\e[0m\n" }
+  let(:lost) { "failed: no session: lark\n" }
+  let(:order) { [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]] }
+  let(:paints) { { 'l1' => true, 'f1' => true } }
   let(:dudes) do
     [
       Dude::Helpers::Target::MoveTarget.new('lark', 'l1', 'fig'),
       Dude::Helpers::Target::MoveTarget.new('finch', 'f1', 'fig')
     ]
   end
-  let(:paints) { { 'l1' => true, 'f1' => true } }
 
-  before do
+  def aim(set)
     stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
-    stub(targets).call { dudes }
+    stub(targets).call { set }
+  end
+
+  def paint_all
     stub(Dude::Dudes::Paint).new do |id, color|
       calls << [:paint, id, color]
       painter(paints.fetch(id))
     end
+  end
+
+  def list_all
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).call { calls << [:list] }
   end
@@ -33,29 +44,44 @@ describe Dude::Helpers::Acts::ColorCommand do
     Object.new.tap { |object| stub(object).call { ok } }
   end
 
+  def shown
+    run
+    0
+  rescue SystemExit => error
+    error.status
+  end
+
+  def status
+    out = $stdout
+    $stdout = StringIO.new
+    shown
+  ensure
+    $stdout = out
+  end
+
   describe 'without a filter' do
     let(:words) { %w[color] }
-    let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
 
     before do
       stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
       stub(Dude::Dudes::Paint).job_of('sid') { job }
+      dont_allow(Dude::Dudes::Paint).new
+      dont_allow(Dude::Helpers::Selection).new
     end
 
-    it 'prints the color of the caller in that color' do
-      expect { sut.call }.to output("  \e[30;42mgreen\e[0m\n").to_stdout
+    it 'prints the color of the caller' do
+      expect { run }.to output(green).to_stdout
     end
 
-    it 'paints nothing and lists nothing' do
-      sut.call
-      expect(calls).to eq([])
+    it 'paints nothing and lists nothing when the dont_allow holds' do
+      run
     end
 
     context 'when the caller has no color key' do
       let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: nil } }
 
       it 'prints default' do
-        expect { sut.call }.to output("  default\n").to_stdout
+        expect { run }.to output("  default\n").to_stdout
       end
     end
 
@@ -63,136 +89,198 @@ describe Dude::Helpers::Acts::ColorCommand do
       let(:job) { nil }
 
       it 'aborts with no session' do
-        expect_abort("failed: no session\n") { sut.call }
-      end
-    end
-
-    context 'with a color' do
-      let(:words) { %w[color red] }
-      let(:paints) { { 'sid' => true } }
-
-      it 'paints the caller only' do
-        sut.call
-        expect(calls).to eq([[:paint, 'sid', 'red']])
+        expect_abort("failed: no session\n") { run }
       end
     end
   end
 
+  describe 'with a color' do
+    let(:words) { %w[color red] }
+
+    before do
+      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+      stub(Dude::Dudes::Paint).job_of('sid') { job }
+      mock(Dude::Dudes::Paint).new('sid', 'red') { painter(true) }
+    end
+
+    it 'paints the caller only' do
+      run
+    end
+  end
+
   describe '#call' do
-    it 'paints each dude of the set, then lists the set' do
-      sut.call
-      expect(calls)
-        .to eq([[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]])
+    before do
+      aim(dudes)
+      paint_all
+      list_all
+    end
+
+    context 'with the whole set' do
+      before { run }
+
+      it 'paints each dude of the set, then lists the set' do
+        expect(calls).to eq(order)
+      end
+    end
+
+    context 'with another color in the words' do
+      let(:words) { %w[idol fig.finch color red] }
+      let(:red) { [[:paint, 'l1', 'red'], [:paint, 'f1', 'red'], [:list]] }
+
+      it 'paints each dude of the set the color of the words' do
+        expect { run }.to change { calls }.to(red)
+      end
     end
 
     context 'when a dude has no session before a good one' do
       let(:paints) { { 'l1' => false, 'f1' => true } }
 
-      it 'names the dude and exits 1' do
-        expect do
-          expect { sut.call }.to raise_error(SystemExit) do |error|
-            expect(error.status).to eq(1)
-          end
-        end.to output("failed: no session: lark\n").to_stdout
+      it 'names the dude' do
+        expect { shown }.to output(lost).to_stdout
       end
 
-      it 'still paints the good dude with the color, then lists the set' do
-        expect { sut.call }.to raise_error(SystemExit)
-        expect(calls)
-          .to eq([[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]])
+      it 'exits 1' do
+        expect(status).to eq 1
+      end
+
+      it 'still paints the good dude, then lists the set' do
+        expect { status }.to change { calls }.to(order)
+      end
+    end
+
+    context 'when a dude has no id' do
+      let(:dudes) do
+        [Dude::Helpers::Target::MoveTarget.new('lark', nil, 'fig')]
+      end
+
+      it 'paints nothing, then lists the set' do
+        expect { status }.to change { calls }.to([[:list]])
+      end
+
+      it 'exits 1' do
+        expect(status).to eq 1
       end
     end
 
     context 'when the set is empty' do
       let(:dudes) { [] }
 
+      before { run }
+
       it 'paints nothing, then lists the set' do
-        sut.call
         expect(calls).to eq([[:list]])
       end
 
       it 'does not exit' do
-        expect { sut.call }.not_to raise_error
+        run
       end
     end
   end
-end
 
-describe Dude::Helpers::Acts::ColorCommand, 'when the set is everybody' do
-  it 'refuses it before it paints anything' do
-    expect { described_class.new(%w[ls color green], Object.new).call }
-      .to raise_error(SystemExit)
-  end
-end
+  describe 'when the set is everybody' do
+    let(:everyone) { described_class.new(%w[ls color green], registry) }
+    let(:refusal) { 'failed: that means more than one dude: name one' }
 
-describe Dude::Helpers::Acts::ColorCommand, 'when the set takes -color' do
-  include RR::DSL
-
-  let(:words) { %w[ls -color color green] }
-  let(:registry) { Object.new }
-
-  before do
-    stub(Dude::Helpers::Target::Targets).new(words, registry) do
-      Struct.new(:call).new([])
+    before do
+      dont_allow(Dude::Helpers::Target::Targets).new
+      dont_allow(Dude::Helpers::Selection).new
     end
-    stub(Dude::Helpers::Selection).new(words, registry) do
-      Struct.new(:call).new(nil)
+
+    it 'refuses it before it paints anything' do
+      must_refuse(refusal) { everyone.call }
     end
   end
 
-  it 'does not refuse the set' do
-    expect { described_class.new(words, registry).call }.not_to raise_error
-  end
-end
+  describe 'when the set takes -color' do
+    let(:words) { %w[ls -color color green] }
 
-describe Dude::Helpers::Acts::ColorCommand, 'bare color outside a session' do
-  include RR::DSL
-
-  let(:registry) { Object.new }
-  let(:targets) { Object.new }
-  let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
-  let(:sut) { described_class.new(%w[color], registry) }
-
-  before do
-    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
-    stub(targets).call do
-      [Dude::Helpers::Target::MoveTarget.new('ann', 'sid', nil)]
+    before do
+      aim([])
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).call { nil }
     end
-    stub(Dude::Dudes::Paint).job_of('sid') { job }
-  end
 
-  it 'reads the live holder and takes no removed dude over' do
-    mock(Dude::Helpers::Target::Targets).new(
-      Dude::Grammar::DefaultName::TARGET, registry, takeover: false
-    ) { targets }
-    dont_allow(Dude::Dudes::Aside).takeover
-
-    expect { sut.call }.to output("  \e[30;42mgreen\e[0m\n").to_stdout
-  end
-end
-
-describe Dude::Helpers::Acts::ColorCommand, 'a dude with no dom' do
-  include RR::DSL
-
-  let(:registry) { Object.new }
-  let(:targets) { Object.new }
-  let(:words) { %w[idol finch color green] }
-  let(:sut) { described_class.new(words, registry) }
-
-  before do
-    stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
-    stub(targets).call do
-      [Dude::Helpers::Target::MoveTarget.new('finch', 'f1', nil)]
-    end
-    stub(Dude::Helpers::Selection).new(words, registry) do
-      Struct.new(:call).new(nil)
+    it 'does not refuse the set' do
+      run
     end
   end
 
-  it 'paints the dude green' do
-    painter = Object.new
-    stub(painter).call { true }
-    mock(Dude::Dudes::Paint).new('f1', 'green') { painter }
-    sut.call
+  describe 'bare color outside a session' do
+    let(:words) { %w[color] }
+    let(:ann) { Dude::Helpers::Target::MoveTarget.new('ann', 'sid', nil) }
+    let(:holder) { Dude::Grammar::DefaultName::TARGET }
+    let(:here) { [ann] }
+
+    before do
+      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
+      stub(Dude::Dudes::Paint).job_of('sid') { job }
+      stub(targets).call { here }
+      mock(Dude::Helpers::Target::Targets)
+        .new(holder, registry, takeover: false) { targets }
+      dont_allow(Dude::Dudes::Aside).takeover
+    end
+
+    it 'reads the live holder and takes no removed dude over' do
+      expect { run }.to output(green).to_stdout
+    end
+
+    context 'when the holder has no session' do
+      let(:job) { nil }
+
+      it 'aborts with the line of the holder' do
+        expect_abort("failed: no session: ann\n") { run }
+      end
+    end
+
+    context 'with no dude in the set' do
+      let(:here) { [] }
+
+      it 'aborts with no dude named the default' do
+        expect_abort("no dude named #{Dude::Grammar::Name::DEFAULT}\n") { run }
+      end
+    end
+  end
+
+  describe 'outside a session' do
+    before do
+      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
+      dont_allow(Dude::Helpers::Target::Targets).new
+      dont_allow(Dude::Helpers::Selection).new
+    end
+
+    context 'with a set and no color' do
+      let(:words) { %w[idol color] }
+
+      before { stub(ENV).[]('COLUMNS') { nil } }
+
+      it 'shows the usage' do
+        expect { status }.to output(/Usage/).to_stderr
+      end
+    end
+
+    context 'with a color' do
+      let(:words) { %w[color red] }
+
+      before { stub(Dude::Dudes::Paint).job_of(nil) { nil } }
+
+      it 'aborts with no session' do
+        expect_abort("failed: no session\n") { run }
+      end
+    end
+  end
+
+  describe 'a dude with no dom' do
+    let(:words) { %w[idol finch color green] }
+
+    before do
+      aim([Dude::Helpers::Target::MoveTarget.new('finch', 'f1', nil)])
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).call { nil }
+      mock(Dude::Dudes::Paint).new('f1', 'green') { painter(true) }
+    end
+
+    it 'paints the dude green' do
+      run
+    end
   end
 end
