@@ -61,18 +61,6 @@ describe Dude::StatusLine::Format do
     end
   end
 
-  describe '#percentage' do
-    {
-      'calculates simple percentage' => [25, 100, 25],
-      'returns 0 when total is zero' => [10, 0, 0],
-      'rounds percentage correctly' => [1, 3, 33],
-      'truncates 2 of 3 to 66' => [2, 3, 66],
-      'calculates percentage for half' => [50, 100, 50]
-    }.each do |name, (part, total, wanted)|
-      it(name) { expect(percentage(part, total)).to eq(wanted) }
-    end
-  end
-
   describe '#bar' do
     let(:terminal) { nil }
     before { stub(ENV).[]('TERMINAL_EMULATOR') { terminal } }

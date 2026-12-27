@@ -77,10 +77,6 @@ module Dude
         count.to_s.each_char.map { |d| DIGIT_SUPERSCRIPTS[d] }.join
       end
 
-      def percentage(part, total)
-        total.zero? ? 0 : part * 100 / total
-      end
-
       def self.strip(str)
         str.gsub(/\033\[[^m]*m/, '')
       end
