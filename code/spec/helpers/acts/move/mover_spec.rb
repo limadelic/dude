@@ -50,11 +50,12 @@ describe Dude::Helpers::Acts::Mover do
     end
 
     context 'when the dude is live with no row' do
-      let(:rows) { {} }
+      let(:rows) { { 'pine' => { 'id' => 'p1' } } }
 
       before do
         mock(job).call.ordered
         mock(homes).move(wren, 'plum').ordered
+        dont_allow(roster).move
       end
 
       it('writes no row') { sut.move(wren) }

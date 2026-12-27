@@ -9,6 +9,7 @@ describe Dude::Helpers::Acts::Family do
   let(:mover) { Object.new }
   let(:out) { StringIO.new }
   let(:heron) { Dude::Helpers::MoveTarget.new('heron', 'h1', dom) }
+  let(:line) { "moved heron: dom/fig🔴 → dom/fig🔴⑂feat\n" }
   let(:doms) do
     {
       'fig' => { 'label' => '~/dom/fig🔴' },
@@ -35,14 +36,32 @@ describe Dude::Helpers::Acts::Family do
 
   describe 'a dude of a dom' do
     let(:dom) { 'fig' }
-    let(:line) { "moved heron: dom/fig🔴 → dom/fig🔴⑂feat\n" }
 
     before do
-      mock(mover).move(heron)
+      mock(mover).move(heron) { expect(out.string).to eq('') }
       sut.move(heron)
     end
 
-    it('prints both labels') { expect(out.string).to eq(line) }
+    it('prints both labels after the move') { expect(out.string).to eq(line) }
+  end
+
+  describe 'the answer for a dude that moves' do
+    let(:dom) { 'fig' }
+
+    before { stub(mover).move }
+
+    it('is true') { expect(sut.move(heron)).to be(true) }
+  end
+
+  describe 'the print of a move' do
+    let(:dom) { 'fig' }
+    let(:sut) { described_class.new('fig ⑂ feat', registry, mover) }
+
+    before { stub(mover).move }
+
+    it('goes to stdout') do
+      expect { sut.move(heron) }.to output(line).to_stdout
+    end
   end
 
   describe 'a dude with no dom' do

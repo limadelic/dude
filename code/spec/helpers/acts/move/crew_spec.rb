@@ -7,13 +7,40 @@ describe Dude::Helpers::Acts::Crew do
   let(:sut) { described_class.new(:old, kit) }
   let(:kit) { Object.new }
   let(:family) { Object.new }
+  let(:store) { Object.new }
   let(:wren) { Dude::Helpers::MoveTarget.new('wren', 'w1', 'fig') }
   let(:dew) { Dude::Helpers::MoveTarget.new('dew', 'd1', 'fig') }
   let(:pine) { Dude::Helpers::MoveTarget.new('pine', 'w1', 'fig') }
 
   before do
     stub(kit).family('plum', :old) { family }
-    stub(kit).registry { :new }
+    stub(kit).store(:old) { store }
+  end
+
+  describe '#known?' do
+    context 'when the dom is known' do
+      before { mock(store).known?('plum') { true } }
+
+      it('is true') { expect(sut.known?('plum')).to be(true) }
+    end
+
+    context 'when the dom is not known' do
+      before { mock(store).known?('plum') { false } }
+
+      it('is false') { expect(sut.known?('plum')).to be(false) }
+    end
+  end
+
+  describe '#open!' do
+    before { mock(store).open!('plum') }
+
+    it('opens the dom') { sut.open!('plum') }
+  end
+
+  describe '#dudes' do
+    before { mock(kit).dudes(:old) { [wren] } }
+
+    it('gives the dudes of the words') { expect(sut.dudes).to eq([wren]) }
   end
 
   describe '#move' do
@@ -27,6 +54,15 @@ describe Dude::Helpers::Acts::Crew do
       it 'moves each dude in the order of the list, then sorts the dom once' do
         sut.move([wren, dew], 'plum')
       end
+    end
+
+    context 'when one dude moves' do
+      before do
+        mock(family).move(wren) { true }
+        mock(kit).sort('plum')
+      end
+
+      it('sorts the dom after one dude') { sut.move([wren], 'plum') }
     end
 
     context 'when the set is empty' do
@@ -50,9 +86,10 @@ describe Dude::Helpers::Acts::Crew do
     let(:text) { 'failed: wren1 is there already' }
     let(:error) { raise_error(an_object_having_attributes(clash)) }
     let(:refusal) { error.and output('').to_stdout }
+    let(:aside) { [%w[wren wren1]] }
 
     before do
-      stub(kit).aside(:old) { [%w[wren wren1]] }
+      stub(kit).aside(:old) { aside }
       mock(kit).free!([wren], 'wren1', :old)
       dont_allow(kit).takeover
       dont_allow(kit).rename
@@ -64,6 +101,20 @@ describe Dude::Helpers::Acts::Crew do
 
     it 'refuses the name that the takeover gives, with no print or write' do
       expect { sut.free!([wren], 'wren1') }.to refusal
+    end
+
+    context 'when the name is free' do
+      let(:aside) { [] }
+
+      it('passes') { expect { sut.free!([wren], 'wren1') }.not_to raise_error }
+    end
+  end
+
+  describe '#rename' do
+    before { mock(kit).rename([wren], 'pine', :old) { :done } }
+
+    it('prints nothing') do
+      expect { sut.rename([wren], 'pine') }.not_to output.to_stdout
     end
   end
 
@@ -78,8 +129,9 @@ describe Dude::Helpers::Acts::Crew do
 
   describe '#rehome' do
     before do
-      mock(kit).unfork('wren', 'pine', 'plum', :old)
-      mock(kit).rehome('pine', 'plum', :new)
+      mock(kit).unfork('wren', 'pine', 'plum', :old).ordered
+      mock(kit).registry { :new }.ordered
+      mock(kit).rehome('pine', 'plum', :new).ordered
     end
 
     it 'gives the dude its new name and reads the roster after the rename' do

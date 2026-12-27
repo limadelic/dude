@@ -24,6 +24,12 @@ describe Dude::Helpers::Acts::Kit do
   )
   it_behaves_like 'a job', :sort, Dude::Dom::Jobs::Sort, 'plum'
 
+  describe '#store' do
+    before { mock(Dude::Dom::Store).new(:rows) { :store } }
+
+    it('is the store of the roster') { expect(sut.store(:rows)).to eq(:store) }
+  end
+
   describe '#takeover' do
     before { mock(Dude::Dudes::Aside).takeover(:rows, ['wren']) { :done } }
 
