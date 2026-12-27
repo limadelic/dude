@@ -42,7 +42,7 @@ describe Dude::Dom::Jobs::Repair do
   describe 'a fork of the dude' do
     before { expect_move('j1') }
 
-    it('moves the fork into the dom of the dude') { sut.call }
+    it('moves the fork into its subfolder of the dom') { sut.call }
   end
 
   describe 'a job in a folder of no dom' do

@@ -18,7 +18,7 @@ describe Dude::Helpers::Power::Attempt do
       let(:failed) { Dude::Dudes::Claude::Failed }
       let(:result) { sut.call('otter') { raise failed, 'no room' } }
 
-      before { mock(sut).puts('failed: otter: no room') }
+      before { mock($stdout).puts('failed: otter: no room') }
 
       it('prints the failure and returns false') { expect(result).to eq false }
     end
@@ -34,7 +34,7 @@ describe Dude::Helpers::Power::Attempt do
     context 'when the dude is not found' do
       let(:result) { sut.found('otter', nil) }
 
-      before { mock(sut).puts(line) }
+      before { mock($stdout).puts(line) }
 
       it('prints no session and returns false') { expect(result).to eq false }
     end
@@ -43,7 +43,7 @@ describe Dude::Helpers::Power::Attempt do
   describe '.no_session' do
     let(:result) { sut.no_session('otter') }
 
-    before { mock(sut).puts(line) }
+    before { mock($stdout).puts(line) }
 
     it('prints no session and returns false') { expect(result).to eq false }
   end

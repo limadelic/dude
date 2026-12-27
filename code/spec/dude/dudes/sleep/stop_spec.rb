@@ -82,6 +82,17 @@ describe Dude::Dudes::Sleep::Stop do
     end
   end
 
+  context 'when this folder is gone' do
+    let(:text) { 'no folder .' }
+
+    before do
+      mock(Dude::Launch::Child).folder?('.') { false }
+      dont_allow(Dude::Launch::Child).capture3
+    end
+
+    it('raises no folder') { expect { sut.call }.to raise_error(failed, text) }
+  end
+
   context 'when nothing runs' do
     before { dont_allow(Dude::Launch::Child).capture3 }
 

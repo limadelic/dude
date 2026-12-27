@@ -54,6 +54,12 @@ describe Dude::Uninstall::OwnText do
     it('is false with one more hidden entry') { expect(sut.dude?).to be false }
   end
 
+  context 'with one more visible entry' do
+    let(:children) { %w[CLAUDE.md CLAUDE.local.md notes.md] }
+
+    it('is false with one more visible entry') { expect(sut.dude?).to be false }
+  end
+
   context 'with a file that is a link' do
     let(:links) { %w[CLAUDE.local.md] }
 

@@ -30,6 +30,15 @@ describe Dude::JsonFile do
       it('reads the parsed JSON of the file') { expect(sut.read).to eq(data) }
     end
 
+    context 'when the file has null' do
+      before do
+        stub(File).exist?(path) { true }
+        stub(File).read(path) { 'null' }
+      end
+
+      it('reads null as nil') { expect(sut.read).to be_nil }
+    end
+
     context 'when the file is broken' do
       before do
         stub(File).exist?(path) { true }
