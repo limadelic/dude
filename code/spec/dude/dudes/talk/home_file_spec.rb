@@ -35,6 +35,20 @@ describe Dude::Dudes::Talk::HomeFile do
   context 'when the folder is the home of a roster row' do
     it('prints the path line, then the file') { prints(shown) }
 
+    context 'when the home of the row ends in a slash' do
+      let(:rows) { { 'fig' => { 'home' => "#{home}/" } } }
+
+      it('prints the path line, then the file') { prints(shown) }
+    end
+
+    context 'when the path has a dot folder' do
+      let(:sut) do
+        described_class.new("#{home}/./CLAUDE.md", registry, files:)
+      end
+
+      it('prints the path line, then the file') { prints(shown) }
+    end
+
     context 'when the file is over 10000 bytes' do
       let(:text) { 'x' * 10_001 }
       let(:shown) { "#{label}\n#{pointer}\n" }
