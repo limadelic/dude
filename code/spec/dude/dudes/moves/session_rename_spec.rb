@@ -204,14 +204,14 @@ describe Dude::Dudes::Moves::SessionRename do
     let(:globs) do
       {
         "#{home}/.claude/jobs/*/state.json" => [job],
-        "#{home}/.claude/sessions/*.json" => [session, other_session]
+        "#{home}/.claude/sessions/*.json" => [session, other_session],
+        "#{home}/.claude/projects/*/#{id}.jsonl" => []
       }
     end
 
-    it 'changes no other job and no other session file' do
-      sut.call
-      expect(merges).to be_empty
-    end
+    before { sut.call }
+
+    it('changes nothing') { expect([merges, writes]).to eq([{}, {}]) }
   end
 
   describe 'the session of a job' do
@@ -242,6 +242,19 @@ describe Dude::Dudes::Moves::SessionRename do
     it 'appends the custom title and the agent name' do
       sut.call
       expect(writes[transcript]).to eq([title_line + name_line, { mode: 'a' }])
+    end
+
+    context 'with lines false' do
+      let(:sut) do
+        described_class.new(id, new_name, homes, agents, lines: false)
+      end
+      let(:named) { { 'name' => new_name, 'nameSource' => 'user' } }
+      let(:result) { [merges[session], writes] }
+      let(:expected) { [named, {}] }
+
+      before { sut.call }
+
+      it('renames the session only') { expect(result).to eq(expected) }
     end
 
     context 'the name lines' do
