@@ -64,6 +64,12 @@ describe Dude::Transcript::CurrentDude do
     it('takes the title') { expect(id).to eq 'uuid-code' }
   end
 
+  context 'when only the title is a dude and there is no agent name' do
+    let(:fields) { { session_name: 'moth', customTitle: 'code' } }
+
+    it('takes the title') { expect(id).to eq 'uuid-code' }
+  end
+
   context 'when only the agent name is a dude' do
     let(:fields) do
       { session_name: 'moth', customTitle: 'gnat', agentName: 'dude.kent' }
