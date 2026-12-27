@@ -18,12 +18,21 @@ describe Dude::Texts::LocalFile do
   let(:cannot_read) { 'cannot read ~/lanes/walter/CLAUDE.local.md' }
   let(:no_elsewhere) { 'no local at /elsewhere/walter/CLAUDE.local.md' }
   let(:none) { 'failed: no session' }
+  let(:unnamed) { 'No local for dude: ask dude to add your row.' }
 
   before do
     stub(Dude::Helpers).registry { :registry }
     stub(Dude::Helpers::CallerLocal).new(:registry) { own }
     stub(Dir).home { '/fixture/home' }
   end
+
+  def run_with(words) = expect { sut.run(words) }
+
+  def runs(words, from = sut) = expect { from.run(words) }.not_to raise_error
+
+  def exits(words, msg) = run_with(words).to raise_error(SystemExit, msg)
+
+  let(:bar) { described_class.new }
 
   context 'with a session local' do
     before do
@@ -40,7 +49,7 @@ describe Dude::Texts::LocalFile do
         mock(Dude::Helpers::Notes::RecapCommand).recap(hook)
       end
 
-      it('does the recap for hook JSON') { sut.run([]) }
+      it('does the recap for hook JSON') { runs([]) }
     end
 
     context 'with large hook JSON on input and no words' do
@@ -50,7 +59,7 @@ describe Dude::Texts::LocalFile do
         mock(Dude::Helpers::Notes::RecapCommand).recap(big_hook)
       end
 
-      it('does the recap for large hook JSON') { sut.run([]) }
+      it('does the recap for large hook JSON') { runs([]) }
     end
 
     context 'with hook JSON that has only cwd' do
@@ -60,7 +69,7 @@ describe Dude::Texts::LocalFile do
         mock(Dude::Helpers::Notes::RecapCommand).recap(cwd_hook)
       end
 
-      it('does the recap for hook JSON with only cwd') { sut.run([]) }
+      it('does the recap for hook JSON with only cwd') { runs([]) }
     end
 
     context 'with hook JSON that has only hook_event_name' do
@@ -70,7 +79,7 @@ describe Dude::Texts::LocalFile do
         mock(Dude::Helpers::Notes::RecapCommand).recap(event_hook)
       end
 
-      it('does the recap for hook JSON with only the event') { sut.run([]) }
+      it('does the recap for hook JSON with only the event') { runs([]) }
     end
 
     context 'with text on input that is not hook JSON' do
@@ -81,7 +90,7 @@ describe Dude::Texts::LocalFile do
         mock(document).run([])
       end
 
-      it('prints the local when input is not hook JSON') { sut.run([]) }
+      it('prints the local when input is not hook JSON') { runs([]) }
     end
 
     context 'with no text on input' do
@@ -92,7 +101,7 @@ describe Dude::Texts::LocalFile do
         mock(document).run([])
       end
 
-      it('prints the local when input gives nothing') { sut.run([]) }
+      it('prints the local when input gives nothing') { runs([]) }
     end
 
     context 'with words' do
@@ -102,7 +111,17 @@ describe Dude::Texts::LocalFile do
         mock(document).run(['riley'])
       end
 
-      it('prints the session local with no input read') { sut.run(['riley']) }
+      it('prints the session local with no input read') { runs(%w[riley]) }
+    end
+
+    context 'with no input given' do
+      before do
+        mock(Dude::Display::Bar::Input).new { input }
+        mock(Dude::Texts::Document).new(file, anything, anything) { document }
+        mock(document).run(['riley'])
+      end
+
+      it('reads the bar input by default') { runs(%w[riley], bar) }
     end
   end
 
@@ -114,7 +133,18 @@ describe Dude::Texts::LocalFile do
       dont_allow(Dude::Local::Resolver).path_of
     end
 
-    it('exits') { expect { sut.run([]) }.to raise_error(SystemExit, none) }
+    it('exits') { exits([], none) }
+  end
+
+  context 'with a name that has no local' do
+    before do
+      stub(own).name { nil }
+      stub(Dude::Grammar::SectionName).default { 'dude' }
+      stub(Dude::Local::Resolver).path_of('dude') { nil }
+      dont_allow(input).read
+    end
+
+    it('exits with the row message') { exits(%w[riley], unnamed) }
   end
 
   context 'with a local under the home that does not exist' do
@@ -129,7 +159,7 @@ describe Dude::Texts::LocalFile do
       mock(document).run(['riley'])
     end
 
-    it('names the missing local with the home as ~') { sut.run(['riley']) }
+    it('names the missing local with the home as ~') { runs(%w[riley]) }
   end
 
   context 'with a local under the home that cannot be read' do
@@ -144,7 +174,7 @@ describe Dude::Texts::LocalFile do
       mock(document).run(['riley'])
     end
 
-    it('names the unreadable local with the home as ~') { sut.run(['riley']) }
+    it('names the unreadable local with the home as ~') { runs(%w[riley]) }
   end
 
   context 'with a local outside the home that does not exist' do
@@ -159,6 +189,6 @@ describe Dude::Texts::LocalFile do
       mock(document).run(['riley'])
     end
 
-    it('names the missing local with its whole path') { sut.run(['riley']) }
+    it('names the missing local with its whole path') { runs(%w[riley]) }
   end
 end

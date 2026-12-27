@@ -11,6 +11,7 @@ describe Dude::Texts::Document do
   let(:riley) { "## Riley\n\nkeep it\n" }
   let(:nope) { 'no section named nope' }
   let(:cannot) { 'cannot read' }
+  let(:none) { 'no section named riley' }
   let(:sut) { described_class.new(file, 'no local', 'cannot read') }
 
   before do
@@ -20,12 +21,22 @@ describe Dude::Texts::Document do
 
   def run_with(words) = expect { sut.run(words) }
 
-  it('prints the whole local') { run_with([]).to output(text).to_stdout }
+  def exits(words, msg) = run_with(words).to raise_error(SystemExit, msg)
 
-  it('prints one section') { run_with(%w[riley]).to output(riley).to_stdout }
+  def printed(words)
+    expect do
+      sut.run(words)
+    rescue SystemExit
+      nil
+    end
+  end
 
-  it('prints by part') { run_with(%w[ril]).to output(riley).to_stdout }
-  it('prints by a middle part') { run_with(%w[ley]).to output(riley).to_stdout }
+  it('prints the whole local') { printed([]).to output(text).to_stdout }
+
+  it('prints one section') { printed(%w[riley]).to output(riley).to_stdout }
+
+  it('prints by part') { printed(%w[ril]).to output(riley).to_stdout }
+  it('prints by a middle part') { printed(%w[ley]).to output(riley).to_stdout }
 
   it('finds a section') { expect(sut.found?(%w[riley])).to be true }
 
@@ -37,7 +48,7 @@ describe Dude::Texts::Document do
     let(:text) { "## Rule\n\nshort\n\n## Rules\n\nlong\n" }
     let(:short) { "## Rule\n\nshort\n" }
 
-    it('prints the exact') { run_with(%w[rule]).to output(short).to_stdout }
+    it('prints the exact') { printed(%w[rule]).to output(short).to_stdout }
   end
 
   context 'with two sections that match' do
@@ -51,13 +62,19 @@ describe Dude::Texts::Document do
   context 'with a section at the end and no newline' do
     let(:text) { "# Local\n\n## Riley\n\nkeep it" }
 
-    it('ends with newline') { run_with(%w[riley]).to output(riley).to_stdout }
+    it('ends with newline') { printed(%w[riley]).to output(riley).to_stdout }
   end
 
   context 'with a heading inside a fence' do
-    let(:text) { "```\n## Riley\n```\n" }
+    let(:text) { "```\ncode\n## Riley\n```\n" }
 
-    it('is not a section') { run_with(%w[riley]).to raise_error(SystemExit) }
+    it('is not a section') { exits(%w[riley], none) }
+  end
+
+  context 'with a section after a fence' do
+    let(:text) { "```\n## Todo\n```\n\n## Riley\n\nkeep it\n" }
+
+    it('finds after a fence') { printed(%w[riley]).to output(riley).to_stdout }
   end
 
   context 'with no file' do
