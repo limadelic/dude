@@ -112,6 +112,16 @@ describe Dude::Uninstall::StateFiles do
     it('keeps it and names it') { expect(result).to eq [note] }
   end
 
+  context 'with an empty cache file' do
+    let(:there) { ['/h/.spend-cache.json'] }
+    let(:texts) { { '/h/.spend-cache.json' => '{}' } }
+    let(:note) { '.spend-cache.json (not written by dude)' }
+
+    before { dont_allow(mover).move }
+
+    it('keeps it and names it') { expect(result).to eq [note] }
+  end
+
   context 'with files of the user beside the state' do
     let(:there) do
       %w[
