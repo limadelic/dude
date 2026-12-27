@@ -45,6 +45,19 @@ describe Dude::Dudes::Sleep::Restore do
     it('moves the scratch into the job') { expect(result).to be(:forgot) }
   end
 
+  context 'when the row has no job' do
+    let(:row) { { 'id' => '5e6f7a8b', 'color' => 'green' } }
+
+    before do
+      stub(Dude::Dudes::Sleep::Run::Keep).new(state_path) { keep }
+      stub(keep).restore
+      dont_allow(Dude::Dudes::Sleep::Scratch).new(nil)
+      mock(parked).forget('robin') { :forgot }
+    end
+
+    it('forgets the row and moves no scratch') { expect(result).to be(:forgot) }
+  end
+
   context 'when the job has no state file, and the row stays' do
     let(:error) { Dude::Dudes::Claude::NoState }
     let(:message) { "no state for job #{job}" }
