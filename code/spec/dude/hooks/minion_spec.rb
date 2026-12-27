@@ -78,13 +78,11 @@ describe Dude::Minion, 'with the default input' do
     mock(Dude::Minion::Rule).new(desk) { rule }
     stub($stdin).tty? { false }
     stub($stdin).wait_readable(1) { true }
-    stub($stdin).read { '{}' }
-    stub(rule).reason { 'why' }
+    stub($stdin).read { '{"session_id":"sid"}' }
+    mock(rule).reason({ 'session_id' => 'sid' }) { 'why' }
   end
 
-  it('reads stdin and denies with the reason') do
-    expect { minion.run }.to output(/why/).to_stdout
-  end
+  it('denies from stdin') { expect { minion.run }.to output(/why/).to_stdout }
 end
 
 describe Dude::Minion, 'with the default rule' do

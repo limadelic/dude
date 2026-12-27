@@ -48,33 +48,30 @@ describe Dude::Minion::Own do
       it('is its own') { expect(local?('Edit', '/in/x')).to be true }
     end
 
-    context 'when the path is relative and the cwd is its folder' do
+    context 'when the path is relative' do
       let(:rel) { 'CLAUDE.local.md' }
 
-      before do
-        stub(disk).realdirpath(rel) { own }
-        stub(disk).realdirpath(File.expand_path(rel)) { own }
-      end
+      before { stub(disk).realdirpath(anything) { own } }
 
-      it('refuses a relative path to its own') do
-        expect(local?('Edit', rel)).to be false
-      end
+      it('refuses a relative path') { expect(local?('Edit', rel)).to be false }
     end
 
     context 'when only the expanded path is its own' do
       let(:dots) { '/dune/in/../CLAUDE.local.md' }
 
-      before do
-        stub(disk).realdirpath(dots) { '/reef/CLAUDE.local.md' }
-      end
+      before { stub(disk).realdirpath(dots) { '/reef/CLAUDE.local.md' } }
 
       it('is not its own') { expect(local?('Edit', dots)).to be false }
     end
 
     context 'when only the link goes to its own' do
       let(:dots) { '/reef/out/../CLAUDE.local.md' }
+      let(:expanded) { '/reef/CLAUDE.local.md' }
 
-      before { stub(disk).realdirpath(dots) { own } }
+      before do
+        stub(disk).realdirpath(dots) { own }
+        stub(disk).realdirpath(expanded) { expanded }
+      end
 
       it('is not its own') { expect(local?('Edit', dots)).to be false }
     end

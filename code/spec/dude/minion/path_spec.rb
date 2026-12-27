@@ -9,79 +9,37 @@ describe Dude::Minion::Path do
   def free?(path, cwd = nil) = described_class.new(path, cwd, disk).free?
 
   context 'when the disk gives each path as it is' do
-    before { stub(disk).realdirpath { |path| path } }
+    before { stub(disk).realdirpath(anything) { |path| path } }
 
-    it('refuses notes') { expect(free?('/x/notes.txt')).to be false }
-    it('refuses a picture') { expect(free?('/x/pic.png')).to be false }
-    it('refuses no path') { expect(free?(nil)).to be false }
-
-    it 'refuses a picture of a skill' do
-      expect(free?('/x/.claude/skills/s/pic.PNG')).to be false
-    end
-
-    %w[jpg jpeg gif webp].each do |type|
-      it "refuses a #{type} of a skill" do
-        expect(free?("/x/.claude/skills/pic.#{type}")).to be false
-      end
-    end
-
-    it 'refuses an agent' do
-      expect(free?('/x/.claude/agents/k.md')).to be false
-    end
-
-    it 'refuses the agent of a skill' do
-      expect(free?('/x/.claude/skills/agents/k.md')).to be false
-    end
-
-    it 'allows a folder that ends in agents' do
-      expect(free?('/x/.claude/plans/magents/a.md')).to be true
-    end
-
-    it('allows CLAUDE.md') { expect(free?('/x/CLAUDE.md')).to be true }
-    it('allows a local') { expect(free?('/x/CLAUDE.local.md')).to be true }
-    it('refuses MYCLAUDE.md') { expect(free?('/x/MYCLAUDE.md')).to be false }
-
-    it 'allows the local of a dude' do
-      expect(free?('/x/CLAUDE.local.reed.md')).to be true
-    end
-
-    it 'refuses CLAUDE.notes' do
-      expect(free?('/x/CLAUDE.notes.md')).to be false
-    end
-
-    it('refuses CLAUDE.md.md') { expect(free?('/x/CLAUDE.md.md')).to be false }
-    it('allows a plan') { expect(free?('/x/.claude/plans/a.md')).to be true }
-
-    it 'allows a skill' do
-      expect(free?('/x/.claude/skills/s/SKILL.md')).to be true
-    end
-
-    it 'allows a command' do
-      expect(free?('/x/.claude/commands/c.md')).to be true
-    end
-
-    it 'allows a skill of a dude' do
-      expect(free?('/w/silos/reed/.claude/skills/s/SKILL.md')).to be true
-    end
-
-    it 'refuses skills above .claude' do
-      expect(free?('/w/skills/.claude/private.md')).to be false
-    end
-
-    it 'refuses dots out of the plans' do
-      expect(free?('/x/.claude/plans/../../secret.txt')).to be false
-    end
-
-    it 'refuses dots out of the cwd' do
-      expect(free?('../../secret.txt', '/x/.claude/plans')).to be false
-    end
-
-    it 'allows a skill from .claude' do
-      expect(free?('skills/s/SKILL.md', '/x/.claude')).to be true
-    end
-
-    it 'refuses a skill from the work' do
-      expect(free?('skills/s/SKILL.md', '/x/work')).to be false
+    {
+      'refuses notes' => ['/x/notes.txt', false],
+      'refuses a picture' => ['/x/pic.png', false],
+      'refuses no path' => [nil, false],
+      'refuses a picture of a skill' => ['/x/.claude/skills/pic.PNG', false],
+      'refuses a jpg of a skill' => ['/x/.claude/skills/pic.jpg', false],
+      'refuses a jpeg of a skill' => ['/x/.claude/skills/pic.jpeg', false],
+      'refuses a gif of a skill' => ['/x/.claude/skills/pic.gif', false],
+      'refuses a webp of a skill' => ['/x/.claude/skills/pic.webp', false],
+      'refuses an agent' => ['/x/.claude/agents/k.md', false],
+      'refuses the agent of a skill' => ['/.claude/skills/agents/k.md', false],
+      'allows a magents folder' => ['/x/.claude/plans/magents/a.md', true],
+      'allows CLAUDE.md' => ['/x/CLAUDE.md', true],
+      'allows a local' => ['/x/CLAUDE.local.md', true],
+      'refuses MYCLAUDE.md' => ['/x/MYCLAUDE.md', false],
+      'allows the local of a dude' => ['/x/CLAUDE.local.reed.md', true],
+      'refuses CLAUDE.notes' => ['/x/CLAUDE.notes.md', false],
+      'refuses CLAUDE.md.md' => ['/x/CLAUDE.md.md', false],
+      'allows a plan' => ['/x/.claude/plans/a.md', true],
+      'allows a skill' => ['/x/.claude/skills/s/SKILL.md', true],
+      'allows a command' => ['/x/.claude/commands/c.md', true],
+      'allows a dude skill' => ['/w/silos/d/.claude/skills/s/SKILL.md', true],
+      'refuses skills above .claude' => ['/w/skills/.claude/p.md', false],
+      'refuses dots out of plans' => ['/x/.claude/plans/../../s.txt', false],
+      'refuses dots from cwd' => ['../../s.txt', '/x/.claude/plans', false],
+      'allows a skill from .claude' => ['skills/SKILL.md', '/x/.claude', true],
+      'refuses a skill from work' => ['skills/s/SKILL.md', '/x/work', false]
+    }.each do |name, (path, *cwd, wanted)|
+      it(name) { expect(free?(path, *cwd)).to be wanted }
     end
   end
 
