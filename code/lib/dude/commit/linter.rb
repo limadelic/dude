@@ -8,14 +8,15 @@ module Dude
         node: ->(_files) { "npm run lint" }
       }
 
-      def initialize(files, platform = :ruby)
+      def initialize(files, platform = :ruby, shell: Kernel)
         @files = files
         @platform = platform
+        @shell = shell
       end
 
       def pass?
         command = COMMANDS[@platform].call(@files)
-        system("#{command} > /dev/null 2>&1")
+        @shell.system("#{command} > /dev/null 2>&1")
       end
     end
   end
