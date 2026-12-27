@@ -3,25 +3,25 @@ require 'fileutils'
 module ClaudeModes
   MODES = {
     'none' => :without_claude,
-    'untrusted' => :untrusted_claude,
+    'untrusted' => :no_trust,
     'trusts_fig' => :trust_fig,
-    'broken_then_good' => :broken_claude,
+    'broken_then_good' => :bad_claude,
     'echo' => :echo_claude,
     'stuck' => :stuck_claude,
-    'unsent' => :unsent_claude,
+    'unsent' => :no_send,
     'held' => :held_claude
   }.freeze
 
-  def set_claude_mode(mode)
+  def claude_as(mode)
     send(MODES.fetch(mode) { raise "unknown claude mode #{mode}" })
   end
 
-  def untrusted_claude
+  def no_trust
     fig_folder
     write_trust('')
   end
 
-  def broken_claude
+  def bad_claude
     write_trust('*')
     write_bin('claude', broken_claude_stub, 0o755)
   end
@@ -30,7 +30,7 @@ module ClaudeModes
     write_bin('claude', "#!/bin/sh\necho \"$*\"\n", 0o755)
   end
 
-  def unsent_claude
+  def no_send
     File.write(File.join(@bin, 'unsent'), '')
   end
 

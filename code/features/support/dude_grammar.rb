@@ -111,7 +111,7 @@ Before do |scenario|
   roster = name || (DudeGrammar::NO_ROSTER if needs_home)
   roster_setup(roster) if roster
   tag_files(scenario)
-  set_claude_mode(mode) if mode
+  claude_as(mode) if mode
   @session_id = caller_session(caller_name) if caller_name
 end
 
