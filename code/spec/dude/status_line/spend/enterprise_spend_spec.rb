@@ -203,32 +203,27 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       )
     end
 
+    let(:july) { Time.new(2026, 7, 1).to_i }
+    let(:moon) { sut.monthly_bar }
+
     before do
       stub(checkpoint).read { locked }
+      stub(Time).now.with_no_args { now }
+      stub(Date).today.with_no_args { Date.new(2026, 6, 15) }
       locked[:date] = Date.today.to_s
       stub(rates).new(
-        used_pct: 100.0, resets_at: is_a(Integer), window_len: 86_400,
-        emoji: '🌞', clock: is_a(Method)
+        used_pct: 100.0, resets_at: Time.new(2026, 6, 16).to_i,
+        window_len: 86_400, emoji: '🌞', clock: sut.method(:default_time)
       ) { '🌞 bar' }
+      stub(rates).new(
+        used_pct: 30.0, resets_at: july, window_len: 2_592_000,
+        emoji: '🌛', clock: sut.method(:default_time)
+      ) { '🌛 bar' }
     end
-
-    let(:july) { Time.new(2026, 7, 1).to_i }
 
     it('takes the lock of today') { expect(sut.daily_bar).not_to be_nil }
 
-    context 'at noon in June' do
-      before do
-        stub(Time).now.with_no_args { now }
-        stub(rates).new(
-          used_pct: 30.0, resets_at: july, window_len: 2_592_000,
-          emoji: '🌛', clock: is_a(Method)
-        ) { '🌛 bar' }
-      end
-
-      let(:moon) { sut.monthly_bar }
-
-      it('resets on the first of next month') { expect(moon).to eq('🌛 bar') }
-    end
+    it('resets on the first of next month') { expect(moon).to eq('🌛 bar') }
   end
 
   describe 'the default rate' do
