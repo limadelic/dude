@@ -31,7 +31,7 @@ module Dude
 
           def call
             agents.each { |old, new| rename_agent(old, new) }
-            rename_locals
+            edit_local
             homes.each { |from, to| @mover.mv(from, to) }
           end
 
@@ -80,16 +80,16 @@ module Dude
           def rename_agent(old, new)
             path = agent_path(new)
             @files.rename(agent_path(old), path)
-            @files.write(path, rename_frontmatter(read(path), new))
+            @files.write(path, rename_front(read(path), new))
           end
 
-          def rename_frontmatter(text, name)
+          def rename_front(text, name)
             text.sub(FRONTMATTER) do |front|
               front.sub(NAME_LINE, "name: #{name}")
             end
           end
 
-          def rename_locals
+          def edit_local
             path = File.join(@home, 'CLAUDE.local.md')
             return unless @files.exist?(path)
 
