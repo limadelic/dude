@@ -84,6 +84,12 @@ describe Dude::Dudes::Moves::Relocate::Rename do
       it('does not move') { expect(sut.homes).to eq({}) }
     end
 
+    context 'when the name stays the same' do
+      let(:names) { { 'otter' => 'otter' } }
+
+      it('does not move') { expect(sut.homes).to eq({}) }
+    end
+
     context 'under dudes with a new name' do
       let(:home) { '/fixture/x/.claude/dudes/otter' }
       let(:target) { '/fixture/x/.claude/dudes/fox' }
@@ -154,6 +160,15 @@ describe Dude::Dudes::Moves::Relocate::Rename do
       let(:agent) { "---\ndescription: x\n---\nname: otter\n" }
 
       it('keeps the body') { expect(agent_out).to eq(agent) }
+    end
+
+    context 'with a name in another frontmatter line' do
+      let(:agent) { "---\ndescription: a name: x\nname: otter\n---\nbody\n" }
+      let(:agent_want) do
+        "---\ndescription: a name: x\nname: wren\n---\nbody\n"
+      end
+
+      it('renames only the name line') { expect(agent_out).to eq(agent_want) }
     end
 
     it('renames the Locals rows') { expect(locals_out).to eq(locals_want) }
