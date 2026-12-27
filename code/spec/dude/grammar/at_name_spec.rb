@@ -5,28 +5,15 @@ require_relative '../../../lib/dude/dudes/claude'
 describe Dude::Grammar::AtName do
   include RR::DSL
 
-  %w[rm off ls yolo].each do |word|
-    it "refuses the bare command word #{word} before any claude call" do
-      dont_allow(Dude::Dudes::Claude).run(anything, anything)
-      expect_refusal("failed: #{word} is a command, use @#{word}\n") do
-        described_class.new(['new', word], %w[yolo]).special
-      end
+  def refuse(word)
+    dont_allow(Dude::Dudes::Claude).run(anything, anything)
+    expect_refusal("failed: #{word} is a command, use @#{word}\n") do
+      described_class.new(['new', word], %w[yolo]).special
     end
   end
 
-  it 'takes minion with @ as minion of the dude' do
-    expect(described_class.new(%w[minion @dune.sage], %w[yolo]).head)
-      .to eq(%w[minion dune.sage])
-  end
-
-  it 'keeps off with @ as it was' do
-    expect(described_class.new(%w[off @dune.sage], %w[yolo]).head)
-      .to eq(%w[off @dune.sage])
-  end
-
-  it 'strips the @ from the name of mv' do
-    expect(described_class.new(%w[mv @dune.sage], %w[yolo]).special)
-      .to eq(%w[mv dune.sage])
+  %w[rm off ls yolo].each do |word|
+    it("refuses the bare command word #{word} before any claude call") { refuse(word) }
   end
 
   def run(args) = described_class.new(args, %w[yolo])
@@ -38,6 +25,14 @@ describe Dude::Grammar::AtName do
   end
 
   {
+    'takes minion with @ as minion of the dude' =>
+      [[:head], %w[minion @dune.sage], %w[minion dune.sage]],
+    'keeps off with @ as it was' =>
+      [[:head], %w[off @dune.sage], %w[off @dune.sage]],
+    'takes a @name after a filter word' =>
+      [[:head], %w[solo @dune.sage], %w[solo dune.sage]],
+    'strips the @ from the name of mv' =>
+      [[:special], %w[mv @dune.sage], %w[mv dune.sage]],
     'bare mv after a name' => [[:special], %w[@dune.sage off mv], %w[usage]],
     'name then mv' => [[:special], %w[@dune.sage mv], nil],
     'mv with no name first' => [[:special], %w[off dune.sage mv], nil],
@@ -90,7 +85,7 @@ describe Dude::Grammar::AtName do
     let(:mv_bad) { run(%w[mv @dune-sage]) }
     let(:rest_want) { %w[new dune.sage solo] }
     let(:nags) { run(%w[new nags]) }
-    let(:dashed) { run(%w[mv -rm]) }
+    let(:dashed) { value { run(%w[mv -rm]).special } }
 
     def named_new(word) = run(['new', word]).special
 
@@ -103,7 +98,7 @@ describe Dude::Grammar::AtName do
       it("keeps #{word}") { expect { named_new(word) }.not_to raise_error }
     end
     it('refuses nags') { expect { nags.special }.to raise_error(Dude::Refusal) }
-    it('does not refuse -rm') { expect { dashed.special }.not_to raise_error }
+    it('does not refuse -rm') { expect(dashed).to eq(%w[mv -rm]) }
   end
 
   context 'with the head and command breaks the sweep found' do
