@@ -1,0 +1,46 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/local/key_write'
+
+describe Dude::Local::KeyWrite do
+  include RR::DSL
+
+  let(:sut) { described_class.new(file, 'role', 'nest', lock: locks) }
+  let(:run) { sut.call }
+  let(:file) { '/fixture/silo/CLAUDE.local.md' }
+  let(:locks) { Object.new }
+  let(:lock) { Object.new }
+  let(:cannot) { "failed: cannot read #{file}" }
+
+  before do
+    stub(locks).key(file) { '/locks/silo.lock' }
+    stub(locks).new('/locks/silo.lock') { lock }
+    mock(lock).call { |&block| block.call }
+  end
+
+  context 'when the file has an old line of the key' do
+    before do
+      stub(File).read(file) { "- role: old\n" }
+      mock(File).write(file, "- role: nest\n")
+    end
+
+    it('writes the new line') { run }
+  end
+
+  context 'when the file already has the line' do
+    before do
+      stub(File).read(file) { "- role: nest\n" }
+      dont_allow(File).write
+    end
+
+    it('writes nothing') { run }
+  end
+
+  context 'when the file cannot be read' do
+    before do
+      stub(File).read(file) { raise Errno::EACCES }
+      dont_allow(File).write
+    end
+
+    it('refuses') { expect { run }.to raise_error(Dude::Refusal, cannot) }
+  end
+end

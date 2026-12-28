@@ -235,6 +235,8 @@ describe Dude::Grammar::Sentence do
       ['doms', true],
       ['dons', true],
       ['local', false],
+      ['local role nest', true],
+      ['local Todo more words', true],
       ['help', false],
       ['-h', false],
       ['--help', false],

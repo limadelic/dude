@@ -39,7 +39,6 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | dew bar is closed          | bar is closed          |
       | dew global warming         | global warming         |
       | dew global warming report   | global warming report   |
-      | dew local is down          | local is down          |
       | dew pomo is closed         | pomo is closed         |
       | dew home_file is closed    | home_file is closed    |
       | dew tree is slow           | tree is slow           |

@@ -1,0 +1,74 @@
+require_relative '../../grammar/sentence'
+require_relative '../../local/key_write'
+require_relative '../../local/gate/refusal'
+require_relative '../../local/block'
+require_relative '../../homes'
+require_relative '../../local/resolver'
+require_relative '../../local/text'
+require_relative '../../refusal'
+require_relative '../caller_local'
+require_relative '../selection'
+
+module Dude
+  module Helpers
+    module Notes
+      class LocalWrite
+        RILEY = 'only the human writes the riley'
+
+        def initialize(words, registry, own: CallerLocal.new(registry))
+          @words = words
+          @registry = registry
+          @own = own
+          @sentence = Dude::Grammar::Sentence.new(words)
+        end
+
+        def call
+          raise Dude::Refusal, RILEY if key.downcase == 'riley'
+
+          check_name
+          abort Local::Block::NO_SESSION unless name
+          raise Dude::Refusal, refusal if refused?
+
+          write
+        end
+
+        private
+
+        def write
+          Local::KeyWrite.new(path, key, text).call
+          puts "- #{key}: #{text}"
+        end
+
+        def check_name
+          raise Dude::Refusal, "no dude named #{named_word}" if named? && !name
+        end
+
+        def key = @sentence.words[1].delete_suffix(':')
+
+        def text = @sentence.words.drop(2).join(' ')
+
+        def name = @name ||= named? ? named : @own.name
+
+        def named? = @sentence.terms.any? { _1.kind == Filters::NAMED }
+
+        def named_word = @sentence.terms.find { _1.kind == Filters::NAMED }.name
+
+        def named = Selection.new(@words, @registry).dude_names.first
+
+        def refused? = @own.name && @own.name != name
+
+        def refusal
+          own = @own.path && Homes.tilde(@own.path)
+          Local::Gate::Refusal.new(own, nil).reason
+        end
+
+        def path
+          found = Local::Resolver.path_of(name)
+          return found if found && Local::Text.exist?(found)
+
+          raise Dude::Refusal, Local::Block.missing(name)
+        end
+      end
+    end
+  end
+end

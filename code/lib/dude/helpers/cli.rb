@@ -77,8 +77,8 @@ module Dude
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
       def global(*words) = Dude::Texts::Global.new.run(words)
 
-      desc "local [SECTION]",
-        "Print the local of this session or one section of it"
+      desc "local [SECTION|KEY WORDS]",
+        "Print the local or one section; KEY WORDS writes a line"
       def local(*words) = Dude::Texts::LocalFile.new.run(words)
 
       desc "bar [PIECE...] [on|off]",

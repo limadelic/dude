@@ -11,8 +11,6 @@ module Dude
           "Blocked: #{reason}. Send the line to the dude that owns #{@target}."
         end
 
-        private
-
         def reason
           return 'no local resolved for this session' unless @own
 

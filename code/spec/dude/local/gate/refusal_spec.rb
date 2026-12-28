@@ -5,6 +5,9 @@ describe Dude::Local::Gate::Refusal do
   let(:sut) { described_class.new(own, target) }
   let(:own) { '/fixture/silo/CLAUDE.local.local.md' }
   let(:target) { '/fixture/kent/CLAUDE.local.md' }
+  let(:reason) do
+    'you can only write your own local: /fixture/silo/CLAUDE.local.local.md'
+  end
   let(:named) do
     'Blocked: you can only write your own local: ' \
       '/fixture/silo/CLAUDE.local.local.md. ' \
@@ -15,17 +18,17 @@ describe Dude::Local::Gate::Refusal do
       'Send the line to the dude that owns /fixture/kent/CLAUDE.local.md.'
   end
 
+  describe '#reason' do
+    it('gives the own local alone') { expect(sut.reason).to eq(reason) }
+  end
+
   describe '#text' do
-    it 'names the own local and the dude that owns the target' do
-      expect(sut.text).to eq(named)
-    end
+    it('names own local and target owner') { expect(sut.text).to eq(named) }
 
     context 'when no own local resolves' do
       let(:own) { nil }
 
-      it 'says no local resolved and names the dude that owns the target' do
-        expect(sut.text).to eq(unresolved)
-      end
+      it('says no local resolved') { expect(sut.text).to eq(unresolved) }
     end
   end
 end

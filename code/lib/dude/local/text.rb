@@ -4,10 +4,12 @@ module Dude
       def self.exist?(file) = File.exist?(file)
 
       def self.read(file)
-        File.read(file).dup.force_encoding('UTF-8').scrub
+        read!(file)
       rescue SystemCallError
         ''
       end
+
+      def self.read!(file) = File.read(file).dup.force_encoding('UTF-8').scrub
     end
   end
 end

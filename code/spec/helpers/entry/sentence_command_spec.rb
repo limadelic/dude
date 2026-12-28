@@ -368,4 +368,38 @@ describe Dude::Helpers::Entry::SentenceCommand do
       it('runs the message command') { sut.call }
     end
   end
+
+  describe 'local with a key' do
+    let(:write) { Object.new }
+
+    context 'when a name comes first' do
+      let(:words) { %w[@ walter local role nest] }
+
+      before do
+        mock(Dude::Helpers::Notes::LocalWrite).new(words, registry) { write }
+        mock(write).call
+        guard
+      end
+
+      it('writes the key of that name') { sut.call }
+    end
+
+    context 'when no name comes' do
+      let(:words) { %w[local role nest] }
+
+      before do
+        mock(Dude::Helpers::Notes::LocalWrite).new(words, registry) { write }
+        mock(write).call
+        guard
+      end
+
+      it('writes the key of the caller') { sut.call }
+    end
+
+    context 'when a dom comes before the key' do
+      let(:words) { %w[dom xvcd local role nest] }
+
+      it('is not a local write') { expect(sut).not_to be_local_write }
+    end
+  end
 end

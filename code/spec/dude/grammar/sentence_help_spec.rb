@@ -22,6 +22,10 @@ RSpec.describe Dude::Grammar::SentenceHelp do
       'on and off switch it'
   end
   let(:trans_line) { 'dude transcript  # Manage transcripts' }
+  let(:local_line) do
+    'dude local [SECTION|KEY WORDS]  # ' \
+      'Print the local or one section; KEY WORDS writes a line'
+  end
   let(:recap_line) do
     'dude recap  # Before a compact, save what you typed in ' \
       'the local (dude hooks on runs it)'
@@ -110,4 +114,7 @@ RSpec.describe Dude::Grammar::SentenceHelp do
   it('ends with recap') { expect(rows.last.first).to eq 'dude recap' }
   it('takes yolo as a book row') { expect(sut.book?(yolo_row)).to be(true) }
   it('leaves out doms') { expect(sut.book?(doms_row)).to be(false) }
+  let(:form) { described_class.line('local') }
+
+  it('gives the form of local with a key') { expect(form).to eq local_line }
 end

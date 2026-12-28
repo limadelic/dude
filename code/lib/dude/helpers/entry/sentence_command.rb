@@ -7,6 +7,7 @@ require_relative '../../commands'
 require_relative 'bare_command'
 require_relative '../notes/local_named'
 require_relative '../notes/dom_cards'
+require_relative '../notes/local_write'
 require_relative '../selection'
 require_relative '../../bar'
 require_relative '../usage'
@@ -45,6 +46,12 @@ module Dude
           @sentence.command == Commands::MESSAGE &&
             @sentence.words == ['local'] &&
             @sentence.terms.any? { _1.kind == Filters::NAMED }
+        end
+
+        def local_write?
+          @sentence.command == Commands::MESSAGE &&
+            @sentence.words.first == 'local' && @sentence.words.size > 2 &&
+            (@sentence.terms.empty? || single_name?)
         end
 
         def named_bar?
@@ -88,6 +95,7 @@ module Dude
         def run
           return Notes::LocalNamed.new(@words, @registry).call if named_local?
           return Notes::DomCards.new(dom_name, @registry).call if dom_cards?
+          return Notes::LocalWrite.new(@words, @registry).call if local_write?
 
           Commands::COMMANDS[@sentence.command].new(words, @registry).call
         end
