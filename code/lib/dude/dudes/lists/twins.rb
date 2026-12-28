@@ -16,27 +16,27 @@ module Dude
 
       class Twins
         def run
-          rows = Loops::Agents.new.rows('--all')
-          jobs = Job::Reader.new.call
+          rows = Loops.agents.rows('--all')
+          jobs = Job.reader.call
           Terminal.puts JSON.pretty_generate(
             twins: TwinGroups.new(rows, jobs).call,
             strays: Strays.new(rows, jobs, doms).call
           )
-        rescue Claude::Missing => e
+        rescue Claude.missing => e
           Terminal.abort e.message
         end
 
         private
 
         def doms
-          Helpers::Registry.loaded.doms.values.map do |dom|
+          Helpers.registry.loaded.doms.values.map do |dom|
             folder(dom['label'])
           end
         end
 
         def folder(label)
           path = File.expand_path(label)
-          Uninstall::RealPath.folder(path)
+          Uninstall.real_path.folder(path)
         end
       end
     end

@@ -20,14 +20,14 @@ module Dude
                 '\*{0,2}%s(?:\*{0,2}:|:\*{0,2})'
 
         def self.check(receiver, text, registry)
-          sender = Minion::Desk.new(nil).name(Env.session)
+          sender = Minion.desk(nil).name(Env.session)
           new(sender, receiver, text, registry).reason
         rescue JSON::ParserError
           nil
         end
 
         def initialize(sender, receiver, text,
-          registry = Transcript::DudeRegistry.new)
+          registry = Transcript.registry)
           @sender = sender
           @receiver = receiver
           @text = text
@@ -86,7 +86,7 @@ module Dude
 
         def role(name) = base(name).split('.').last
 
-        def base(name) = name.split(Parentage::MARK, 2).first
+        def base(name) = name.split(Parentage.mark, 2).first
 
         def home_of(name) = roster.dig(base(name), 'home')
 
@@ -97,7 +97,7 @@ module Dude
         def to_field(key) = field(home_of(@receiver), key)
 
         def field(home, key)
-          Local::Field.new(home && File.join(home, FILE), key).text
+          Local.field(home && File.join(home, FILE), key).text
         end
       end
     end

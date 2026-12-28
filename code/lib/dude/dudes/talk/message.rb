@@ -23,17 +23,17 @@ module Dude
         def initialize(name, text)
           @name = name
           @text = text
-          @agents = Loops::Agents.new
+          @agents = Loops.agents
           @jobs = Jobs.new
         end
 
         def call
           out = Claude.run(*arguments)
-          raise Claude::Failed, NOT_ARRIVED unless sent?(out)
+          raise Claude.failed, NOT_ARRIVED unless sent?(out)
 
           held?(out) ? :held : :sent
-        rescue Claude::Failed => e
-          raise Claude::Failed, reason(e.message)
+        rescue Claude.failed => e
+          raise Claude.failed, reason(e.message)
         end
 
         def reason(text)
@@ -53,7 +53,7 @@ module Dude
           return false if Hold.bypass?(out)
 
           Hold.new(@name, out, @agents.rows, @jobs).held?
-        rescue Claude::Missing
+        rescue Claude.missing
           false
         end
 

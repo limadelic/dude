@@ -34,7 +34,7 @@ module Dude
         def predicates = @predicates ||=
                            Predicates.new(shown, dons, parentage)
 
-        def dons = @dons ||= Dons.new(@registry, Sleep::Parked.new, parentage)
+        def dons = @dons ||= Dons.new(@registry, Sleep.parked, parentage)
 
         private
 

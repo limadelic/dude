@@ -11,7 +11,7 @@ module Dude
 
         def initialize(
           registry, parked, parentage,
-          names = ->(name) { Dom::DonName.new(name, registry).call }
+          names = ->(name) { Dom.don_name(name, registry).call }
         )
           @registry = registry
           @parked = parked
@@ -40,7 +40,7 @@ module Dude
           return if @registry.removed.include?(name)
           return if gone?(@registry.roster, name, rows)
 
-          Dom::Store.header(dom, row(name, rows, colors))
+          Dom.store_class.header(dom, row(name, rows, colors))
         end
 
         def row(name, rows, colors)

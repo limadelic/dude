@@ -26,7 +26,7 @@ module Dude
         end
 
         def job(row)
-          Dude::Job::Find.among(@jobs, row['sessionId'])
+          Job.find_class.among(@jobs, row['sessionId'])
         end
       end
     end

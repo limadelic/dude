@@ -28,7 +28,7 @@ module Dude
         end
 
         def fork_of(name)
-          @names[name].split(Parentage::MARK, 2).last
+          @names[name].split(Parentage.mark, 2).last
         end
 
         def swap(row, key, values)

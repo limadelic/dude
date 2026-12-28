@@ -19,7 +19,7 @@ module Dude
                                'go in it, and in no other CLAUDE.local.md.'
         }.freeze
 
-        def initialize(path, registry = Transcript::DudeRegistry.path)
+        def initialize(path, registry = Transcript.the_registry.path)
           @path = File.expand_path(path)
           @registry = registry
         end
@@ -56,7 +56,7 @@ module Dude
           text = Files.found(@registry, encoding: Encoding::UTF_8)
           return {} unless text
 
-          Roster::Shape.new(JSON.parse(text)).call.fetch('dudes', {})
+          Roster.shape(JSON.parse(text)).call.fetch('dudes', {})
         end
       end
     end

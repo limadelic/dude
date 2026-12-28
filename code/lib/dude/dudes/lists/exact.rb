@@ -19,7 +19,7 @@ module Dude
           @parentage = Parentage.new(roster)
         end
 
-        LABELS = { Filters::NAMED => 'dude' }
+        LABELS = { Filters.named => 'dude' }
 
         def self.refuse(type, name)
           raise Refusal, "no #{LABELS.fetch(type, type)} named #{name}"

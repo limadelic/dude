@@ -17,7 +17,7 @@ module Dude
           'orange' => '48;2;217;119;87', 'pink' => '48;5;205'
         }
 
-        def initialize(jobs, parked = Sleep::Parked.new)
+        def initialize(jobs, parked = Sleep.parked)
           @jobs = jobs
           @parked = parked
         end
@@ -37,7 +37,7 @@ module Dude
           return paint(name, live['sessionId']) if live && !data['removed']
           return paint(name, data['id']) if off?(name, data)
 
-          paint(name, data['id'], Dom::Store::REMOVED)
+          paint(name, data['id'], Dom.removed)
         end
 
         def live(row)
@@ -70,7 +70,7 @@ module Dude
         def color(session_id)
           return unless session_id
 
-          name = Dude::Job::Find.among(@jobs, session_id)&.dig(:color)
+          name = Job.find_class.among(@jobs, session_id)&.dig(:color)
           name if BACKGROUNDS.key?(name)
         end
       end

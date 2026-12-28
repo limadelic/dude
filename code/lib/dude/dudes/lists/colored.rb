@@ -6,7 +6,7 @@ module Dude
   module Dudes
     module Lists
       class Colored
-        def initialize(agents = Loops::Agents.new, jobs = Job::Reader.new)
+        def initialize(agents = Loops.agents, jobs = Job.reader)
           @agents = agents
           @jobs = jobs
         end

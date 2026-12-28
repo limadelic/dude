@@ -46,7 +46,7 @@ module Dude
         private
 
         def state
-          jobs = Sleep::Run::Row.of(@rows, @name)
+          jobs = Sleep.row.of(@rows, @name)
           id = jobs.first.dig('id') if jobs.size == 1
           text = id && @jobs.read(id)
           text && self.class.parsed(text)

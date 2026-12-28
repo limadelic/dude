@@ -49,8 +49,8 @@ module Dude
         end
 
         def of_branch(owner, dom, groups)
-          Dom::Branch.parent(owner) == dom &&
-            groups.any? { |group| Dom::Branch.fork_named?(owner, group) }
+          Dom.parent_of.parent(owner) == dom &&
+            groups.any? { |group| Dom.branch.fork_named?(owner, group) }
         end
 
         def of_groups(groups)

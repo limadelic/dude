@@ -14,7 +14,7 @@ module Dude
         def call
           @rows.filter_map do |row|
             cwd = job(row)&.dig(:cwd) || row['cwd']
-            next if cwd && @doms.include?(Uninstall::RealPath.folder(cwd))
+            next if cwd && @doms.include?(Uninstall.real_path.folder(cwd))
 
             row.slice('name', 'sessionId', 'state').merge('cwd' => cwd)
           end
@@ -23,7 +23,7 @@ module Dude
         private
 
         def job(row)
-          Dude::Job::Find.among(@jobs, row['sessionId'])
+          Job.find_class.among(@jobs, row['sessionId'])
         end
       end
     end

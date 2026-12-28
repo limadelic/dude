@@ -75,7 +75,7 @@ module Dude
         end
 
         def scopes
-          { 'dom' => @doms, 'don' => @dons, Filters::NAMED => @dudes }
+          { 'dom' => @doms, 'don' => @dons, Filters.named => @dudes }
         end
 
         def take_named(kind, name)
@@ -91,7 +91,7 @@ module Dude
         end
 
         def take_plain(kind)
-          return @filters << kind if Filters::SETS.key?(kind)
+          return @filters << kind if Filters.sets.key?(kind)
           return @forks = true if kind == 'forks'
 
           @kinds << PLURALS[kind] if PLURALS.key?(kind)
