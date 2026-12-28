@@ -22,8 +22,9 @@ describe Dude::Disk::Snapshot do
     stub(folders).list { ['/dew/a'] }
     stub(Time).now { times.shift }
     blocks.each do |path, size|
-      du = ['du', '-sk', path]
-      stub(IO).popen(du, err: File::NULL) { "#{size}\t#{path}" }
+      stub(Dude::Shell).capture3('du', '-sk', path) do
+        ["#{size}\t#{path}", '', nil]
+      end
     end
   end
 

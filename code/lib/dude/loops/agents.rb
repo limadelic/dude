@@ -5,6 +5,8 @@ require_relative '../shell'
 module Dude
   module Loops
     class Agents
+      include Shell
+
       def rows(*flags)
         all = parsed(*flags)
         flags.include?('--all') ? all : all.select { |row| row['pid'] }
@@ -20,7 +22,7 @@ module Dude
       end
 
       def capture(*flags)
-        Shell.capture2(
+        capture2(
           'claude', 'agents', *flags,
           '--json'
         ).first

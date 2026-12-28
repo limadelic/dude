@@ -13,7 +13,7 @@ describe Dude::Disk::Free do
     DF
   end
 
-  before { mock(Open3).capture2('df', '-Pk', '/dew') { [table, nil] } }
+  before { mock(Dude::Shell).capture2('df', '-Pk', '/dew') { [table, nil] } }
 
   it('is the free space in whole GB') { expect(free.size).to eq(116) }
 

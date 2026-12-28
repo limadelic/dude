@@ -1,10 +1,12 @@
 require 'json'
-require 'open3'
 require_relative '../homes'
+require_relative '../shell'
 
 module Dude
   module Dom
     class OpenCards
+      include Shell
+
       COMMAND = %w[
         gh issue list --state open --limit 1000 --json number,title,body
       ].freeze
@@ -27,7 +29,7 @@ module Dude
       private
 
       def read
-        out, err, status = Open3.capture3(*COMMAND, chdir: @folder)
+        out, err, status = capture3(*COMMAND, chdir: @folder)
         return JSON.parse(out) if status.success?
 
         abort "cannot read the cards of #{@dom}: #{err.lines.first.to_s.strip}"
