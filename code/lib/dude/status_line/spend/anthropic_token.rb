@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../../env'
 require_relative '../../files'
 require_relative '../../shell'
 
@@ -9,7 +10,7 @@ module Dude
         def self.fetch = new.fetch
 
         def initialize(
-          path: File.expand_path('~/.claude/.credentials.json'),
+          path: File.join(Env.claude, '.credentials.json'),
           file: Files,
           shell: Dude::Shell
         )

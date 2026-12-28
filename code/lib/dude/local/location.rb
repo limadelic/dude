@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -24,7 +25,7 @@ module Dude
       private
 
       def expanded(path)
-        home = Dir.home
+        home = Env.home
         path.sub(/\A~(?=\/|\z)/, home).gsub(/\$(?:\{HOME\}|HOME)/, home)
       end
     end

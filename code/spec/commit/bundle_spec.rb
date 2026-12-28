@@ -7,7 +7,10 @@ describe Dude::Commit::Bundle, '#prefix' do
   let(:folder) { Object.new }
   let(:sut) { described_class.new }
 
-  before { mock(Pathname).pwd { folder } }
+  before do
+    stub(Dude::Env).here { '/work' }
+    mock(Pathname).new('/work') { folder }
+  end
 
   def dir(found)
     gemfile = Object.new

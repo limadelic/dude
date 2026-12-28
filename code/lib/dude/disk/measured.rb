@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../clock'
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -9,7 +10,7 @@ module Dude
       DAY = 20 * 60 * 60
       FOLDERS = { 'dude' => 'claude', 'tmp' => 'tmp' }.freeze
 
-      def self.path = File.join(Dir.home, '.claude', 'dude', 'disk.json')
+      def self.path = File.join(Env.claude, 'dude', 'disk.json')
 
       def self.load
         text = Files.found(path)

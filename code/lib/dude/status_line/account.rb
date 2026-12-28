@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -39,7 +40,7 @@ module Dude
       end
 
       def read_json
-        @files.json(File.expand_path('~/.claude.json'))
+        @files.json(File.join(Env.home, '.claude.json'))
       rescue JSON::ParserError, SystemCallError, EncodingError
         nil
       end

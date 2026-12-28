@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -7,7 +8,7 @@ module Dude
 
       attr_reader :home, :tmp
 
-      def initialize(home = File.join(Dir.home, '.claude'), tmp = TMP)
+      def initialize(home = Env.claude, tmp = TMP)
         @home = home
         @tmp = tmp
       end

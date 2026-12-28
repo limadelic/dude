@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../terminal'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/sleep/park'
@@ -105,7 +106,7 @@ module Dude
           value
         end
 
-        def caller?(dude) = dude.id == ENV['CLAUDE_CODE_SESSION_ID']
+        def caller?(dude) = dude.id == Env.session
 
         def folder(dude)
           Dude::Dudes::Birth::StartFolder.of(dude.name, dude.dom, @registry)

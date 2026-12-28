@@ -13,8 +13,8 @@ describe Dude::Helpers::TranscriptCommand do
   let(:scanner) { Object.new }
   let(:files) { Object.new }
   let(:held) { false }
-  let(:lock) { '/fixture/usage_cache.json.lock' }
-  let(:jsonl) { '/fixture/**/*.jsonl' }
+  let(:lock) { '/fixture/.claude/dude/usage_cache.json.lock' }
+  let(:jsonl) { '/fixture/.claude/projects/**/*.jsonl' }
   let(:paths) { ['/fixture/a.jsonl'] }
   let(:windows) { ['5h', '7d'] }
   let(:sut) { described_class.new(files:, scanner: -> { scanner }) }
@@ -53,8 +53,7 @@ describe Dude::Helpers::TranscriptCommand do
       stub(Dude::StatusLine::PriceTable).new.with_no_args { price }
       stub(Dude::Transcript::Tally::CacheStore).new.with_no_args { store }
       mock(store).load(price) { cache }
-      mock(File).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
-      mock(File).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
+      stub(Dude::Env).home { '/fixture' }
       mock(files).glob(jsonl) { paths }
       mock(files).exist?(lock) { held }
     end
@@ -124,8 +123,7 @@ describe Dude::Helpers::TranscriptCommand do
     before do
       stub_store
       stub_scanner
-      stub(File).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
-      stub(File).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
+      stub(Dude::Env).home { '/fixture' }
       mock(Dir).glob(jsonl) { paths }
       mock(File).exist?(lock) { false }
       mock(terminal).puts(done)
@@ -142,8 +140,7 @@ describe Dude::Helpers::TranscriptCommand do
     before do
       stub_store
       stub_scanner
-      stub(File).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
-      stub(File).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
+      stub(Dude::Env).home { '/fixture' }
       stub(files).exist?(lock) { false }
       stub(files).glob(jsonl) { paths }
       mock(Dude::Transcript::Tally::Scanner).new { scanner }

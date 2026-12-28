@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../format'
 
 module Dude
@@ -9,7 +10,7 @@ module Dude
         WINDOW = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW'
         DEFAULT_WINDOW = 200_000
 
-        def initialize(session, window = ENV[WINDOW])
+        def initialize(session, window = Env[WINDOW])
           @session = session
           @window = window.to_i
         end

@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../filters'
 require_relative 'name'
 require_relative 'sentence'
@@ -43,7 +44,7 @@ module Dude
           Dudes::Paint::COLOR.match?(args[1])
       end
 
-      def self.shell? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
+      def self.shell? = Env.session.nil?
     end
   end
 end

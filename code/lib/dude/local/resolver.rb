@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../files'
 require_relative 'session'
 require_relative 'text'
@@ -18,7 +19,7 @@ module Dude
       end
 
       def self.path_of(name, known: nil)
-        new({ 'name' => name, 'known' => known }, "#{Dir.home}/.claude").path
+        new({ 'name' => name, 'known' => known }, Env.claude).path
       end
 
       def self.parent_path(name) = path_of(name, known: true)

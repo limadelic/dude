@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../env'
 require_relative '../terminal'
 require_relative 'format'
 require_relative 'tokens/base'
@@ -14,7 +15,7 @@ module Dude
       include Dude::StatusLine::Format
 
       def initialize(json_input,
-        window: ENV[Tokens::Percentage::WINDOW], log: nil, models: nil,
+        window: Env[Tokens::Percentage::WINDOW], log: nil, models: nil,
         bars: BarSnapshot, bar: Dude::Bar::State.new,
         sections: SectionBuilder)
         @json = json_input

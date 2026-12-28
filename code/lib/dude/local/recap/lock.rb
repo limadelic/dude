@@ -1,5 +1,6 @@
 require 'digest'
 require 'timeout'
+require_relative '../../env'
 require_relative '../../files'
 
 module Dude
@@ -9,7 +10,7 @@ module Dude
         LIMIT = 5
 
         def self.key(local, files: Files)
-          folder = File.join(Dir.home, '.claude', 'dude', 'locks')
+          folder = File.join(Env.claude, 'dude', 'locks')
           digest = Digest::SHA1.hexdigest(real(local, files))
           File.join(folder, "#{digest}.lock")
         end

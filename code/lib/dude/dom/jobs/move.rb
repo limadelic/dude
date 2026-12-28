@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../../env'
 require_relative '../../files'
 require_relative '../unknown'
 require_relative '../../transcript/dude_registry'
@@ -67,7 +68,7 @@ module Dude
         end
 
         def claude
-          "#{Dir.home}/.claude"
+          Env.claude
         end
 
         def job_path

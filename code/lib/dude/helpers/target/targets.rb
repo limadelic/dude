@@ -1,5 +1,6 @@
 require_relative '../../dom/assignment'
 require_relative '../../dom/store'
+require_relative '../../env'
 require_relative '../../loops/agents'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/parentage'
@@ -24,7 +25,7 @@ module Dude
           refuse_all
           Dude::Dudes::Aside.takeover(@registry, @words) if @takeover
           mine, others = names.map { |name| target(name) }
-            .partition { |dude| dude.id == ENV['CLAUDE_CODE_SESSION_ID'] }
+            .partition { |dude| dude.id == Env.session }
           others + mine
         end
 

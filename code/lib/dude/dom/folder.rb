@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -7,7 +8,7 @@ module Dude
         @files = files
       end
 
-      def path = Dir.pwd
+      def path = Env.here
 
       def link(links)
         @files.mkdir_p(dir)
@@ -16,7 +17,7 @@ module Dude
 
       private
 
-      def dir = File.join(Dir.home, 'dom')
+      def dir = File.join(Env.home, 'dom')
     end
   end
 end

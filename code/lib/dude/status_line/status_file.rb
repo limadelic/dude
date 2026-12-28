@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -15,7 +16,7 @@ module Dude
       end
 
       def self.home
-        File.join(Dir.home, '.claude')
+        Env.claude
       end
 
       def self.path(dir)

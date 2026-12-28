@@ -69,7 +69,7 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
   let(:dirs) { Object.new }
   let(:sh) { Object.new }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
-  let(:keychain) { '/k/login.keychain-db' }
+  let(:keychain) { '/k/Library/Keychains/login.keychain-db' }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
   let(:continue) { 'u have been restarted continue if needed' }
   let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', continue] }
@@ -77,9 +77,7 @@ describe Dude::Launch::Yolo, 'the keychain unlock' do
 
   before do
     mock(files).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
-    stub(File).expand_path('~/Library/Keychains/login.keychain-db') do
-      keychain
-    end
+    stub(Dude::Env).home { '/k' }
   end
 
   def exit_status

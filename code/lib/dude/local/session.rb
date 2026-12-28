@@ -1,12 +1,13 @@
 require 'json'
+require_relative '../env'
 require_relative '../files'
 
 module Dude
   module Local
     class Session
-      def self.home = "#{Dir.home}/.claude"
+      def self.home = Env.claude
 
-      def self.current = new(ENV['CLAUDE_CODE_SESSION_ID'], home)
+      def self.current = new(Env.session, home)
 
       def initialize(id, claude)
         @id = id.to_s

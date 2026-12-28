@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../filters'
 require_relative '../helpers/cli'
 require_relative '../local/body'
@@ -29,7 +30,7 @@ module Dude
 
       def default = self.class.default
 
-      def self.default = (Name::DEFAULT if ENV['CLAUDE_CODE_SESSION_ID'].nil?)
+      def self.default = (Name::DEFAULT if Env.session.nil?)
 
       def group
         left = @words.dup

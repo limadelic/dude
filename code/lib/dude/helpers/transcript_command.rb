@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../terminal'
 require_relative '../files'
 require_relative 'command'
@@ -54,7 +55,7 @@ module Dude
 
       def save_scan(cache)
         scanner = @scanner.call
-        paths = @files.glob(File.expand_path('~/.claude/projects/**/*.jsonl'))
+        paths = @files.glob(File.join(Env.claude, 'projects/**/*.jsonl'))
         scanner.scan(cache, paths, ['5h', '7d'])
         Dude::Transcript::Tally::CacheStore.new.save(cache)
         Terminal.puts "scan complete"
@@ -65,7 +66,7 @@ module Dude
       end
 
       def drop_lock
-        lock_path = File.expand_path('~/.claude/dude/usage_cache.json.lock')
+        lock_path = File.join(Env.claude, 'dude/usage_cache.json.lock')
         @files.delete(lock_path) if @files.exist?(lock_path)
       end
     end

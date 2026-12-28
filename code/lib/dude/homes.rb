@@ -1,3 +1,5 @@
+require_relative 'env'
+
 module Dude
   module Homes
     OLD = 'silos'
@@ -23,7 +25,7 @@ module Dude
     end
 
     def self.tilde(text)
-      home = Regexp.escape(Dir.home)
+      home = Regexp.escape(Env.home)
       text.gsub(%r{(?:\e\[[\d;]*m|(?<![\w.~/-]))\K#{home}(?=/)}, '~')
     end
   end

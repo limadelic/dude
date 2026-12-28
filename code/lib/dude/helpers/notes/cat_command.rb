@@ -1,5 +1,6 @@
 require 'pathname'
 require 'set'
+require_relative '../../env'
 require_relative '../../local/block'
 require_relative '../../local/body'
 require_relative '../../local/session'
@@ -69,7 +70,7 @@ module Dude
           end
         end
 
-        def folders = Pathname.new(Dir.pwd).ascend.map(&:to_s).reverse
+        def folders = Pathname.new(Env.here).ascend.map(&:to_s).reverse
       end
     end
   end

@@ -1,6 +1,7 @@
 require 'json'
 require 'time'
 require_relative '../clock'
+require_relative '../env'
 require_relative '../terminal'
 require_relative '../files'
 require_relative 'agents'
@@ -88,11 +89,11 @@ module Dude
       end
 
       def job_path(id)
-        "#{Dir.home}/.claude/jobs/#{id}/state.json"
+        "#{Env.claude}/jobs/#{id}/state.json"
       end
 
       def job_states
-        Files.glob("#{Dir.home}/.claude/jobs/*/state.json").filter_map do |path|
+        Files.glob("#{Env.claude}/jobs/*/state.json").filter_map do |path|
           state = read(path)
           [path, state] if state
         end

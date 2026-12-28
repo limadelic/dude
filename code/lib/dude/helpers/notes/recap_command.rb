@@ -1,5 +1,6 @@
 require_relative '../command'
 require 'json'
+require_relative '../../env'
 require_relative '../../local/block'
 require_relative '../../local/recap/line'
 require_relative '../../local/recap/seat'
@@ -14,7 +15,7 @@ module Dude
       class RecapCommand < Command
         default_task :line
 
-        def initialize(args = [], options = {}, config = {}, home: Dir.home)
+        def initialize(args = [], options = {}, config = {}, home: Env.home)
           super(args, options, config)
           @home = home
         end
@@ -38,7 +39,7 @@ module Dude
           Terminal.exit 2
         end
 
-        def self.recap(text, home = Dir.home)
+        def self.recap(text, home = Env.home)
           data = hook_data(text)
           show(data, home) if data
         rescue StandardError then nil

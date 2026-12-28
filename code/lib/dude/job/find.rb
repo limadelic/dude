@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -21,7 +22,7 @@ module Dude
       def call
         return unless @value
 
-        Files.glob("#{Dir.home}/.claude/jobs/*/state.json").find do |path|
+        Files.glob("#{Env.claude}/jobs/*/state.json").find do |path|
           match?(path)
         end
       end

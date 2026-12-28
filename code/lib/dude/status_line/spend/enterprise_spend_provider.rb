@@ -1,5 +1,6 @@
 require 'date'
 require_relative '../../clock'
+require_relative '../../env'
 require_relative 'anthropic_token'
 require_relative 'anthropic_spend_client'
 require_relative 'spend_cache'
@@ -11,7 +12,7 @@ module Dude
   module StatusLine
     module Spend
       class EnterpriseSpendProvider
-        def initialize(env: ENV, cache: SpendCache.new,
+        def initialize(env: Env, cache: SpendCache.new,
           checkpoint: DailyCheckpoint.new)
           @env, @cache, @checkpoint = env, cache, checkpoint
         end

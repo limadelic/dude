@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../terminal'
 require_relative '../../grammar/default_name'
 require_relative '../../grammar/name'
@@ -37,7 +38,7 @@ module Dude
 
         def default? = outside? && @sentence.terms.empty? && @color.nil?
 
-        def outside? = ENV['CLAUDE_CODE_SESSION_ID'].nil?
+        def outside? = Env.session.nil?
 
         def show_dude
           dude = default_dude
@@ -73,7 +74,7 @@ module Dude
         end
 
         def own
-          id = ENV['CLAUDE_CODE_SESSION_ID']
+          id = Env.session
           job = Dude::Dudes::Paint.job_of(id)
           Terminal.abort Dude::Local::Block::NO_SESSION unless job
 

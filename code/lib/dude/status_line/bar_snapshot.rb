@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -6,7 +7,7 @@ module Dude
     class BarSnapshot
       ID = /\A[A-Za-z0-9-]+\z/
 
-      def self.home = File.join(Dir.home, '.claude', 'dude', 'bars')
+      def self.home = File.join(Env.claude, 'dude', 'bars')
 
       def self.save(session, json, window, log = {}, dir = home,
         models: {}, files: Files)

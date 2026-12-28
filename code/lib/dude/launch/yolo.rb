@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../shell'
 require_relative '../terminal'
 require_relative 'exit_code'
@@ -11,7 +12,7 @@ module Dude
       RESUME = "claude #{SKIP} " \
                '-c "u have been restarted continue if needed"'
 
-      def initialize(env: ENV, files: Files, sh: Shell)
+      def initialize(env: Env, files: Files, sh: Shell)
         @env = env
         @files = files
         @sh = sh
@@ -44,7 +45,7 @@ module Dude
       end
 
       def keychain
-        File.expand_path('~/Library/Keychains/login.keychain-db')
+        File.join(Env.home, 'Library/Keychains/login.keychain-db')
       end
 
       def agents

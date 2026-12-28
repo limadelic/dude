@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../filters'
 require_relative 'line_command'
 require_relative '../../dudes/lists/session_colors'
@@ -63,7 +64,7 @@ module Dude
 
         def terms = Dude::Grammar::Sentence.new(@words).terms
 
-        def id = ENV['CLAUDE_CODE_SESSION_ID']
+        def id = Env.session
 
         def verb = Dude::Grammar::Sentence.new(@words).command
       end

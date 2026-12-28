@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../shell'
 
 module Dude
@@ -7,7 +8,7 @@ module Dude
 
       GB = 1024.0**2
 
-      def initialize(home = Dir.home)
+      def initialize(home = Env.home)
         @home = home
       end
 

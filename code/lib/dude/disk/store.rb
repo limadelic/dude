@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../dudes/roster/shape'
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -7,7 +8,7 @@ module Dude
     class Store
       LINES = 200
 
-      def initialize(dir = File.join(Dir.home, '.claude', 'dude'))
+      def initialize(dir = File.join(Env.claude, 'dude'))
         @dir = dir
       end
 

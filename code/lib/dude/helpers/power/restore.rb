@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../terminal'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/roster'
@@ -46,7 +47,7 @@ module Dude
         end
 
         def session_id
-          ENV['CLAUDE_CODE_SESSION_ID']
+          Env.session
         end
       end
     end

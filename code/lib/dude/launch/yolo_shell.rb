@@ -1,4 +1,5 @@
 require 'shellwords'
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -6,7 +7,7 @@ module Dude
     class YoloShell
       RC = { 'zsh' => '~/.zshrc', 'bash' => '~/.bashrc' }
 
-      def initialize(env = ENV)
+      def initialize(env = Env)
         @env = env
       end
 

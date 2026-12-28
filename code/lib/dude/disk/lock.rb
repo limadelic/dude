@@ -1,4 +1,5 @@
 require_relative '../clock'
+require_relative '../env'
 require_relative '../files'
 
 module Dude
@@ -6,7 +7,7 @@ module Dude
     class Lock
       HOUR = 60 * 60
 
-      def initialize(path = File.join(Dir.home, '.claude', 'dude', 'disk.lock'))
+      def initialize(path = File.join(Env.claude, 'dude', 'disk.lock'))
         @path = path
       end
 
