@@ -47,6 +47,7 @@ Eli/Colons:
     - spec/helpers/notes/**/*.rb
     - spec/helpers/power/**/*.rb
     - spec/helpers/views/**/*.rb
+    - spec/helpers/acts/**/*.rb
   Outside:
     - Eli
     - Cronex
