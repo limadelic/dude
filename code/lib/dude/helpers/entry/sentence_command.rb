@@ -6,6 +6,7 @@ require_relative '../../dom/unknown'
 require_relative '../../commands'
 require_relative 'bare_command'
 require_relative '../notes/local_named'
+require_relative '../notes/dom_cards'
 require_relative '../selection'
 require_relative '../../bar'
 require_relative '../usage'
@@ -86,9 +87,19 @@ module Dude
 
         def run
           return Notes::LocalNamed.new(@words, @registry).call if named_local?
+          return Notes::DomCards.new(dom_name, @registry).call if dom_cards?
 
           Commands::COMMANDS[@sentence.command].new(words, @registry).call
         end
+
+        def dom_cards?
+          @sentence.command == 'cards' && @sentence.terms.size == 1 &&
+            dom_term?(@sentence.terms.first)
+        end
+
+        def dom_term?(term) = term.kind == 'dom' && term.name && !term.minus?
+
+        def dom_name = @sentence.terms.first.name
 
         def ls_switch?
           %w[on off].include?(@sentence.command) &&

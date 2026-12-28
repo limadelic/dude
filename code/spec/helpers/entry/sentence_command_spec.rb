@@ -99,6 +99,34 @@ describe Dude::Helpers::Entry::SentenceCommand do
     it('prints nothing') { expect { sut.call }.to output('').to_stderr }
   end
 
+  describe 'dom cards' do
+    let(:words) { %w[dom walter cards] }
+    let(:cards) { Object.new }
+
+    before do
+      mock(Dude::Helpers::Notes::DomCards).new('walter', registry) { cards }
+      mock(cards).call
+      guard
+    end
+
+    it('prints the cards of the dom') { sut.call }
+  end
+
+  describe 'dom cards taken away' do
+    let(:words) { %w[-dom walter cards] }
+    let(:command) { Object.new }
+    let(:section) { Dude::Helpers::Notes::SectionCommand }
+
+    before do
+      dont_allow(Dude::Helpers::Notes::DomCards).new
+      stub(section).new(words, registry) { command }
+      mock(command).call
+      guard(section)
+    end
+
+    it('is not the cards of the dom') { sut.call }
+  end
+
   describe 'routes' do
     let(:command) { Object.new }
     let(:keys) { ROUTES.keys }
