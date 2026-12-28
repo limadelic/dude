@@ -1,0 +1,292 @@
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/helpers/cli'
+require_relative '../../examples/local_words'
+require_relative '../../../lib/dude/commit/tcr'
+require_relative '../../../lib/dude/launch/guide'
+require_relative '../../../lib/dude/launch/yolo'
+
+module Dude
+  module Helpers
+    describe Cli do
+      let(:sut) { described_class.new }
+      let(:tcr_instance) { Object.new }
+      let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
+      let(:done) { an_object_having_attributes(class: SystemExit, status: 0) }
+      let(:pomo_unknown) do
+        "pomo does not know extra\n" \
+        "Usage: dude pomo [work|break|long break] [-sound] [-msg]"
+      end
+      let(:widgets) { "zulu\n  alpha.widget\n  beta.widget" }
+      let(:no_bogus) { "no dude named bogus\n" }
+      let(:usage_text) { 'Usage: dude FILTERS [COMMAND]' }
+      let(:keys) { described_class.commands.keys }
+      let(:command_list) { keys + described_class.map.keys }
+      let(:help_text) { /Sentence: dude FILTERS \[COMMAND\]/ }
+      let(:registry) { Object.new }
+      let(:roster) { {} }
+      let(:dom_list) { Object.new }
+      let(:parked) { Object.new }
+      let(:agents) { Object.new }
+      let(:live) { [] }
+
+      before do
+        stub(Registry).loaded { registry }
+        stub(registry).doms { {} }
+        stub(registry).roster { roster }
+        stub(registry).removed_rows { {} }
+        stub(registry).known { [] }
+        stub(registry).removed { [] }
+        stub(Dom).list { dom_list }
+        stub(dom_list).call { 'alpha 2' }
+        stub(Dudes).parked { parked }
+        stub(parked).read { {} }
+        stub(Loops).agents { agents }
+        stub(agents).rows('--all') { live }
+      end
+
+      def run(*args) = expect { sut.invoke(*args) }
+
+      def start(words) = expect { described_class.start(words) }
+
+      def cli(words)
+        described_class.start(words)
+      rescue Refusal
+        raise
+      rescue SystemExit => e
+        raise "unexpected exit #{e.status} for #{words.join(' ')}"
+      end
+
+      def rewrite(word)
+        rule = Grammar.switch_name
+        rule.rewrite([word], Object.new, keys, described_class.typed, [])
+      end
+
+      def mock_usage
+        mock(terminal).warn(usage_text)
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
+      end
+
+      def mock_abort(message)
+        mock(terminal).abort(message) { raise SystemExit.new(1) }
+      end
+
+      describe '#tcr' do
+        before do
+          stub(Commit).tcr { tcr_instance }
+          stub(tcr_instance).run { true }
+        end
+
+        it('exits 0 on success') { run(:tcr, %w[file.rb]).to raise_error(done) }
+
+        context 'when the run fails' do
+          before { stub(tcr_instance).run { false } }
+
+          it('exits 1 on failure') do
+            run(:tcr, %w[file.rb]).to raise_error(quit)
+          end
+        end
+      end
+
+      describe 'tcr with files' do
+        let(:files) { %w[lib/foo.rb] }
+
+        before do
+          mock(Commit).tcr(files) { tcr_instance }
+          stub(tcr_instance).run { true }
+        end
+
+        it('passes files to Tcr') do
+          run(:tcr, files).to raise_error(SystemExit)
+        end
+      end
+
+      describe '#doms' do
+        before { mock(terminal).puts('alpha 2') }
+
+        it('prints the dom list') { cli(%w[doms]) }
+      end
+
+      describe '#edit' do
+        before { mock_abort(usage_text) }
+
+        it('gives usage') { run(:edit, %w[task]).to raise_error(quit) }
+      end
+
+      describe 'Thor usage errors' do
+        context 'when pomo gets an unknown word' do
+          before { mock_abort(pomo_unknown) }
+
+          it('exits 1 with no deprecation warning') do
+            start(%w[pomo extra]).to raise_error(quit)
+          end
+        end
+
+        [
+          %w[-gecko], %w[hi there], %w[alley-pr], %w[background_tasks]
+        ].each do |words|
+          context "when the words are #{words.join(' ')}" do
+            before { mock_usage }
+
+            it("shows the sentence usage for #{words.join(' ')}") do
+              start(words).to raise_error(quit)
+            end
+          end
+        end
+      end
+
+      describe 'a word with dashes' do
+        before do
+          dont_allow(Entry).command
+          mock_usage
+        end
+
+        %w[ls on dew].each do |word|
+          it("gives the usage for #{word} --help") do
+            start([word, '--help']).to raise_error(quit)
+          end
+        end
+      end
+
+      describe 'yolo' do
+        before do
+          dont_allow(Launch).yolo
+          mock_abort(usage_text)
+        end
+
+        it('takes nothing after it and does not start') do
+          start(%w[yolo opus]).to raise_error(quit)
+        end
+      end
+
+      describe 'guide' do
+        before do
+          dont_allow(Launch).guide
+          mock_abort(usage_text)
+        end
+
+        it('takes nothing after it and does not start') do
+          start(%w[guide opus]).to raise_error(quit)
+        end
+      end
+
+      describe 'a command word that is no name' do
+        before { dont_allow(Dudes).known }
+
+        %w[status_line help].each do |word|
+          it("leaves #{word} as it is") do
+            expect(rewrite(word)).to eq([word])
+          end
+        end
+      end
+
+      describe 'the old status_line name' do
+        let(:bar) { Object.new }
+
+        before do
+          mock(Bar).new { bar }
+          mock(bar).run([])
+        end
+
+        it('runs bar') { cli(%w[status_line]) }
+      end
+
+      describe 'ls' do
+        let(:dude_list) { Object.new }
+        let(:list_class) { Object.new }
+
+        before do
+          stub(Dudes).list_class { list_class }
+          stub(list_class).new { dude_list }
+          stub(dude_list).call { 'alpha' }
+        end
+
+        context 'when the dudes are listed' do
+          before { mock(terminal).puts('alpha') }
+
+          it('prints the dude list') { cli(%w[ls]) }
+        end
+
+        it('names the word that is no dude') do
+          must_refuse(no_bogus) { cli(%w[ls bogus]) }
+        end
+      end
+
+      describe 'version' do
+        before do
+          stub(Env).version { '0.2.7' }
+          mock(terminal).puts('0.2.7')
+        end
+
+        it('prints only the number') { cli(%w[version]) }
+      end
+
+      describe 'hdd' do
+        before { mock(Disk).hdd.mock!.run }
+
+        it('runs the report') { cli(%w[hdd]) }
+      end
+
+      describe 'help' do
+        let(:shown) { expect { cli(%w[help]) } }
+
+        it('adds the sentence lines') do
+          shown.to output(help_text).to_stdout
+        end
+      end
+
+      describe 'dom' do
+        before { mock(terminal).puts('alpha 2') }
+
+        it('lists the doms for a bare dom') { cli(%w[dom]) }
+      end
+
+      describe 'ls with a glob' do
+        let(:store) { Object.new }
+        let(:jobs) { Object.new }
+        let(:parentage) { Object.new }
+        let(:roster) do
+          {
+            'alpha.widget' => { 'type' => 'widget', 'dom' => 'zulu' },
+            'beta.widget' => { 'type' => 'widget', 'dom' => 'zulu' },
+            'gamma' => { 'type' => 'solo', 'dom' => 'zulu' }
+          }
+        end
+        let(:live) do
+          [
+            { 'name' => 'alpha.widget', 'sessionId' => 'a1' },
+            { 'name' => 'beta.widget', 'sessionId' => 'b2' },
+            { 'name' => 'gamma', 'sessionId' => 'g3' }
+          ]
+        end
+
+        before do
+          stub(registry).all_doms { {} }
+          stub(registry).plain_roster { roster }
+          stub(registry).parentage { parentage }
+          stub(Dom).store { store }
+          stub(store).load { [{ 'name' => 'zulu' }] }
+          stub(store).path_of { '/nowhere/zulu' }
+          stub(Job).reader { jobs }
+          stub(jobs).call { [] }
+          mock(terminal).puts(widgets)
+        end
+
+        it('prints only the rows that match the glob') do
+          cli(%w[ls *widget])
+        end
+      end
+
+      describe 'commands' do
+        let(:all_keys) { described_class.all_commands.keys }
+
+        it('has no compact command') do
+          expect(command_list).not_to include('compact')
+        end
+
+        it('has no command word') do
+          expect(LOCAL_WORDS & all_keys).to eq([])
+        end
+      end
+    end
+  end
+end
