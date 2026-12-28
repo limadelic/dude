@@ -1,9 +1,8 @@
 module Dude
   module Commit
     class GitStageCommit
-      def initialize(files, shell: Kernel)
+      def initialize(files)
         @files = files
-        @shell = shell
       end
 
       def execute
@@ -14,11 +13,11 @@ module Dude
       private
 
       def stage
-        @shell.system('git', 'add', '--', *@files)
+        Kernel.system('git', 'add', '--', *@files)
       end
 
       def commit
-        @shell.system('git', 'commit', '-m', "TCR: #{names}", '--', *@files)
+        Kernel.system('git', 'commit', '-m', "TCR: #{names}", '--', *@files)
       end
 
       def names

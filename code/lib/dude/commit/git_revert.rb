@@ -3,13 +3,12 @@ module Dude
     class GitRevert
       TEST_NAME = /(_spec|_test|\.spec|\.test|Test|Tests)\z/
 
-      def initialize(files, shell: Kernel)
+      def initialize(files)
         @files = files
-        @shell = shell
       end
 
       def execute
-        sources.each { |f| @shell.system('git', 'checkout', '--', f) }
+        sources.each { |f| Kernel.system('git', 'checkout', '--', f) }
       end
 
       private
