@@ -12,6 +12,9 @@ module ClaudeModes
     'held' => :held_claude,
     'disclaimer' => :no_disclaim
   }.freeze
+  BG_REFUSAL = '--bg with bypassPermissions requires accepting the ' \
+               'disclaimer first.'
+  RUN_ONCE = 'Run `claude --dangerously-skip-permissions` once interactively.'
 
   def claude_as(mode)
     send(MODES.fetch(mode) { raise "unknown claude mode #{mode}" })
@@ -45,7 +48,7 @@ module ClaudeModes
     <<~SH
       #!/bin/sh
       case "$*" in
-        *--bg*) echo '--bg with bypassPermissions requires accepting the disclaimer first. Run `claude --dangerously-skip-permissions` once interactively.'; exit 1 ;;
+        *--bg*) echo '#{BG_REFUSAL} #{RUN_ONCE}'; exit 1 ;;
         *) echo '[]' ;;
       esac
     SH

@@ -122,7 +122,7 @@ describe Dude::Dudes::Lists::List do
     context 'when a roster dude is not live' do
       let(:live) { [{ 'name' => 'gamma', 'state' => 'idle' }] }
 
-      it('strikes it') { expect(rows).to include("  \e[2;9mbeta.two\e[0m") }
+      it('strikes beta') { expect(rows).to include("  \e[2;9mbeta.two\e[0m") }
     end
 
     context 'when a roster dude is off and not live' do
@@ -967,7 +967,7 @@ describe Dude::Dudes::Lists::List do
       end
       let(:shown) { "🦚 plum\n  \e[2;9moak ⑂ fig\e[0m" }
 
-      it('strikes it') { expect(listed).to eq(shown) }
+      it('strikes the fork row') { expect(listed).to eq(shown) }
     end
   end
 
@@ -1068,10 +1068,10 @@ describe Dude::Dudes::Lists::List do
       context 'when struck' do
         let(:struck) { true }
 
-        it('strikes it') { expect(rows).to include("  \e[2;9motter\e[0m") }
+        it('live row struck') { expect(rows).to include("  \e[2;9motter\e[0m") }
       end
 
-      it('shows it struck') { expect(rows).to include("  \e[2;9motter\e[0m") }
+      it('strikes the otter') { expect(rows).to include("  \e[2;9motter\e[0m") }
     end
   end
 end

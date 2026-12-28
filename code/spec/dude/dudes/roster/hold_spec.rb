@@ -15,12 +15,26 @@ describe Dude::Dudes::Roster do
   let(:otter) { { 'id' => 'ot1' } }
   let(:data) { { 'silos' => { 'fig' => fig, 'oak' => oak }, 'doms' => {} } }
 
+  def locked_out
+    stub(lock).hold
+    dont_allow(store).read
+    dont_allow(store).save
+  end
+
+  def runs_lock
+    stub(lock).hold { |&work| work.call }
+  end
+
+  def reads_data
+    stub(store).read { data }
+  end
+
+  def cores_follow
+    stub(cores).follow { |*, &work| work.call }
+  end
+
   context 'when the lock does not run the work' do
-    before do
-      stub(lock).hold
-      dont_allow(store).read
-      dont_allow(store).save
-    end
+    before { locked_out }
 
     it('saves nothing when a row is removed') { sut.remove('silos', 'fig') }
   end
@@ -30,7 +44,7 @@ describe Dude::Dudes::Roster do
 
     before do
       stub(lock).hold
-      stub(store).read { data }
+      reads_data
       dont_allow(store).discard
     end
 
@@ -38,11 +52,7 @@ describe Dude::Dudes::Roster do
   end
 
   context 'when the lock does not run the claim' do
-    before do
-      stub(lock).hold
-      dont_allow(store).read
-      dont_allow(store).save
-    end
+    before { locked_out }
 
     it('reads nothing when a name is claimed') { sut.claim('silos', 'a', {}) }
   end
@@ -54,9 +64,9 @@ describe Dude::Dudes::Roster do
     end
 
     before do
-      stub(lock).hold { |&work| work.call }
-      stub(store).read { data }
-      stub(cores).follow { |*, &work| work.call }
+      runs_lock
+      reads_data
+      cores_follow
     end
 
     after { sut.remove('silos', 'fig') }
@@ -70,8 +80,8 @@ describe Dude::Dudes::Roster do
 
     before do
       mock(lock).hold { |&work| work.call }
-      stub(store).read { data }
-      stub(cores).follow { |*, &work| work.call }
+      reads_data
+      cores_follow
     end
 
     after { sut.claim('silos', 'otter', otter) }
@@ -83,7 +93,7 @@ describe Dude::Dudes::Roster do
     let(:reads) { [data, { 'silos' => { 'oak' => oak }, 'doms' => {} }] }
 
     before do
-      stub(lock).hold { |&work| work.call }
+      runs_lock
       stub(store).read { reads.shift }
     end
 
@@ -97,8 +107,8 @@ describe Dude::Dudes::Roster do
     let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
 
     before do
-      stub(lock).hold { |&work| work.call }
-      stub(store).read { data }
+      runs_lock
+      reads_data
     end
 
     after { sut.drop('silos', 'fig') }

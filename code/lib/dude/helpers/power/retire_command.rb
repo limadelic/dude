@@ -16,7 +16,7 @@ module Dude
 
         def remove
           struck = DropStruck.new(@words, @registry).call
-          return struck.each { |name| puts "removed: #{name}" } if struck
+          return print_struck(struck) if struck
 
           targets = Target::Targets.new(@words, @registry).call
           OnlyDom.new(@words).row(@registry)&.remove
@@ -24,6 +24,10 @@ module Dude
         end
 
         private
+
+        def print_struck(names)
+          names.each { |name| puts "removed: #{name}" }
+        end
 
         def remove_dude(name, id)
           park(name, id)
