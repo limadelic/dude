@@ -1,19 +1,20 @@
 require 'json'
 require_relative 'cache'
+require_relative '../../env'
 require_relative '../../files'
 
 module Dude
   module Transcript
     def self.cache_store(...) = Tally.cache_store(...)
+    def self.cache_path = Tally.cache_path
 
     module Tally
       def self.cache_store(...) = CacheStore.new(...)
+      def self.cache_path = File.join(Env.claude, 'dude', 'usage_cache.json')
 
       class CacheStore
-        DEFAULT_PATH = '~/.claude/dude/usage_cache.json'
-
         def initialize(path = nil)
-          @path = path || File.expand_path(DEFAULT_PATH)
+          @path = path || Tally.cache_path
         end
 
         def load(price_table)

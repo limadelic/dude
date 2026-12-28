@@ -9,7 +9,7 @@ module Dude
         let(:stdin) { Object.new }
         let(:sut) { described_class.new }
 
-        before { stub(env).home { home } }
+        before { stub(env).claude { "#{home}/.claude" } }
         let(:tty) { false }
         let(:line) { Object.new }
         let(:guard) { Object.new }
@@ -262,7 +262,6 @@ module Dude
 
           before do
             stub(stdin).read { input }
-            mock(env).home { '/fixture' }
             mock(Local).block(data, '/fixture/.claude') { block }
             mock(Local).line(data, block) { line }
             stub(line).call { local }
@@ -291,7 +290,6 @@ module Dude
 
           context 'with the user home' do
             before do
-              mock(env).home { '/fixture' }
               mock(Local).block(data, '/fixture/.claude') { block }
               mock(Local).line(data, block) { line }
               stub(line).call { local }
@@ -313,7 +311,7 @@ module Dude
         end
 
         context 'when the hook source starts a new context' do
-          subject(:run) { described_class.show(data, '/fixture') }
+          subject(:run) { described_class.show(data) }
 
           let(:stored) do
             { 'base' => { 'sid' => 80, 'other' => 20 }, 'color' => 'red' }

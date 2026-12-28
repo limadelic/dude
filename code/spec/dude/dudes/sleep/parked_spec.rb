@@ -8,7 +8,7 @@ module Dude
         describe Parked do
           let(:sut) { described_class.new(path) }
           let(:path) { '/fixture/.claude/dude/off.json' }
-          let(:home_off) { File.expand_path(DEFAULT_PATH) }
+          let(:home_off) { '/fixture/.claude/dude/off.json' }
           let(:disk) { {} }
           let(:flags) { ['--model', 'opus'] }
           let(:fig) { { 'id' => 'f1', 'cwd' => '/fig' } }
@@ -20,7 +20,10 @@ module Dude
           end
 
           describe '.new' do
-            before { mock(Files).json(home_off) }
+            before do
+              stub(env).claude { '/fixture/.claude' }
+              mock(Files).json(home_off)
+            end
 
             it('opens the off file in the home folder') do
               described_class.new.read

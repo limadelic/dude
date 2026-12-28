@@ -149,9 +149,10 @@ module Dude
                 session_data, window: '5h', cache: cache, registry: registry
               )
             end
-            let(:path) { File.expand_path('~/.claude/dude/usage_cache.json') }
+            let(:path) { '/fixture/.claude/dude/usage_cache.json' }
 
             before do
+              stub(env).claude { '/fixture/.claude' }
               mock(Transcript).staleness(path) { staleness }
             end
 

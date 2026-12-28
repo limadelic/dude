@@ -10,12 +10,8 @@ module Dude
   module StatusLine
     module Bands
       class WindowBand
-        DEFAULT_CACHE_PATH = '~/.claude/dude/usage_cache.json'
-
         def initialize(session_data, window:, cache: nil, registry: nil,
-          staleness: Transcript.staleness(
-            File.expand_path(DEFAULT_CACHE_PATH)
-          ))
+          staleness: Transcript.staleness(Transcript.cache_path))
           @session = session_data
           @window = window
           @cache = cache

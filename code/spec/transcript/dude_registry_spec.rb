@@ -107,10 +107,13 @@ module Dude
         let(:old_roster) do
           File.expand_path('~/dude/silos/silo/.claude/skills/silo/silos.json')
         end
-        let(:new_roster) { File.expand_path('~/.claude/dude/roster.json') }
+        let(:new_roster) { '/fixture/.claude/dude/roster.json' }
         let(:chosen) { described_class.path }
 
-        before { described_class.path = nil }
+        before do
+          described_class.path = nil
+          stub(env).claude { '/fixture/.claude' }
+        end
 
         context 'when there is no roster file' do
           before do

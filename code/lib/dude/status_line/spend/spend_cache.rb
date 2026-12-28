@@ -1,6 +1,7 @@
 require 'json'
 require 'time'
 require_relative '../../clock'
+require_relative '../../env'
 require_relative '../../files'
 
 module Dude
@@ -12,8 +13,7 @@ module Dude
         TTL_SECONDS = 300
 
         def initialize(cache_path = nil)
-          default_path = '~/.claude/.spend-cache.json'
-          @cache_path = cache_path || File.expand_path(default_path)
+          @cache_path = cache_path || File.join(Env.claude, '.spend-cache.json')
         end
 
         def fetch

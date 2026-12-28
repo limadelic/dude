@@ -1,6 +1,7 @@
 require 'json'
 require_relative '../dudes/parentage'
 require_relative '../dudes/roster/shape'
+require_relative '../env'
 require_relative '../files'
 require_relative 'roster_file'
 
@@ -10,7 +11,6 @@ module Dude
     def self.the_registry = DudeRegistry
 
     class DudeRegistry
-      ROSTER = '~/.claude/dude/roster.json'.freeze
       OLD_ROSTER = '~/dude/silos/silo/.claude/skills/silo/silos.json'.freeze
 
       class << self
@@ -24,7 +24,7 @@ module Dude
 
         def roster_path
           old = File.expand_path(OLD_ROSTER)
-          new = File.expand_path(ROSTER)
+          new = File.join(Env.claude, 'dude', 'roster.json')
           Files.exist?(old) && !Files.exist?(new) ? old : new
         end
       end

@@ -100,9 +100,12 @@ module Dude
         end
 
         context 'without parts' do
-          let(:path) { File.expand_path('~/.claude/dude/usage_cache.json') }
+          let(:path) { '/fixture/.claude/dude/usage_cache.json' }
 
-          before { mock(Transcript).staleness(path) }
+          before do
+            stub(env).claude { '/fixture/.claude' }
+            mock(Transcript).staleness(path)
+          end
 
           it('checks the usage cache of the home') do
             described_class.new(session)

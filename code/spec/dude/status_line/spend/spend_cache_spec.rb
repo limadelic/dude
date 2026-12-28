@@ -152,11 +152,14 @@ module Dude
           end
 
           context 'with no path given' do
-            let(:path) { File.expand_path('~/.claude/.spend-cache.json') }
+            let(:path) { '/fixture/.claude/.spend-cache.json' }
             let(:sut) { described_class.new(nil) }
             let(:age) { 400 }
 
-            before { mock(files).write(path, written(35.75, 250.0)) }
+            before do
+              stub(env).claude { '/fixture/.claude' }
+              mock(files).write(path, written(35.75, 250.0))
+            end
 
             it('saves once to the home folder') { usage }
           end
@@ -164,9 +167,12 @@ module Dude
           context 'with the default path' do
             let(:sut) { described_class.new }
             let(:age) { 400 }
-            let(:home) { File.expand_path('~/.claude/.spend-cache.json') }
+            let(:home) { '/fixture/.claude/.spend-cache.json' }
 
-            before { mock(files).write(home, written(35.75, 250.0)) }
+            before do
+              stub(env).claude { '/fixture/.claude' }
+              mock(files).write(home, written(35.75, 250.0))
+            end
 
             it('writes to the home folder') { expect(usage).to eq live }
           end

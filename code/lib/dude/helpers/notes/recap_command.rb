@@ -44,7 +44,7 @@ module Dude
 
         def self.recap(text)
           data = hook_data(text)
-          show(data, Env.home) if data
+          show(data) if data
         rescue StandardError then nil
         end
 
@@ -53,13 +53,11 @@ module Dude
           data if Files.directory?(data['cwd'])
         end
 
-        def self.show(data, home)
-          block = Local.block(data, "#{home}/.claude")
+        def self.show(data)
+          block = Local.block(data, Env.claude)
           text = Local.line(data, block).call
           Terminal.puts text unless text.to_s.empty?
-          seat = Local.seat(
-            data['session_id'], claude: "#{home}/.claude"
-          )
+          seat = Local.seat(data['session_id'], claude: Env.claude)
           seat.call
         end
 
@@ -75,7 +73,7 @@ module Dude
         end
 
         def refusal_for(data)
-          Local.guard(data, "#{Env.home}/.claude").refusal
+          Local.guard(data, Env.claude).refusal
         end
       end
     end

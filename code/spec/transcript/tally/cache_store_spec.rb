@@ -7,10 +7,12 @@ module Dude
     module Tally
       describe CacheStore do
         let(:path) { '/home/user/.claude/dude/usage_cache.json' }
-        let(:home_file) { "#{Spec.home.dir}/.claude/dude/usage_cache.json" }
+        let(:home_file) { '/home/user/.claude/dude/usage_cache.json' }
         let(:fresh) { { version: 2, files: {}, windows: {} } }
         let(:price_table) { Object.new }
         let(:sut) { described_class.new(path) }
+
+        before { stub(env).claude { '/home/user/.claude' } }
 
         describe '#load' do
           let(:loaded) { sut.load(price_table).to_h }

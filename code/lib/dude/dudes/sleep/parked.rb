@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../files'
 require_relative '../moves/renamed_flags'
 
@@ -9,11 +10,10 @@ module Dude
       def self.parked(...) = Parked.new(...)
 
       class Parked
-        DEFAULT_PATH = '~/.claude/dude/off.json'
         PATH_KEYS = %w[cwd label originCwd].freeze
 
         def initialize(path = nil)
-          @path = path || File.expand_path(DEFAULT_PATH)
+          @path = path || File.join(Env.claude, 'dude', 'off.json')
         end
 
         def read
