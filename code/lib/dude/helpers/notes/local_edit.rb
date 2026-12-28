@@ -1,5 +1,5 @@
 require_relative '../../grammar/sentence'
-require_relative '../../local/key_edit'
+require_relative '../../local/key/key_edit'
 require_relative '../../local/gate/refusal'
 require_relative '../../local/block'
 require_relative '../../homes'
@@ -29,7 +29,7 @@ module Dude
           abort Local::Block::NO_SESSION unless name
           raise Dude::Refusal, refusal if refused?
 
-          Local::KeyEdit.new(path, key, value).call
+          Local::Key::KeyEdit.new(path, key, value).call
         end
 
         private

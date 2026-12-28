@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/section'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/key/section'
 
-describe Dude::Local::Section do
+describe Dude::Local::Key::Section do
   let(:sut) { described_class.new(lines, name) }
   let(:name) { 'Locals' }
   let(:lines) { ["# Locals\n", "- a: x\n", "## Rulings\n", "- b: y\n"] }

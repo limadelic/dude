@@ -1,6 +1,6 @@
 require 'fileutils'
 require_relative '../../../local/index'
-require_relative '../../../local/section'
+require_relative '../../../local/key/section'
 require_relative '../../parentage'
 require_relative '../../../homes'
 
@@ -98,7 +98,7 @@ module Dude
 
           def rename_rows(text)
             lines = text.lines
-            section = Local::Section.new(lines, Local::Index::HEADING)
+            section = Local::Key::Section.new(lines, Local::Index::HEADING)
             section.body.each { |i| lines[i] = rename_row(lines[i]) }
             lines.join
           end

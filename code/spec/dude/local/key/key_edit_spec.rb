@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/key_edit'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/key/key_edit'
 
-describe Dude::Local::KeyEdit do
+describe Dude::Local::Key::KeyEdit do
   include RR::DSL
 
   let(:sut) { described_class.new(file, 'role', words, lock: locks) }

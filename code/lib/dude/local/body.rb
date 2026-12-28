@@ -1,5 +1,5 @@
 require 'eli/template'
-require_relative 'section'
+require_relative 'key/section'
 require_relative 'text'
 
 module Dude
@@ -25,7 +25,7 @@ module Dude
         return [] unless @path
 
         text = Text.read(@path).lines
-        body = text[Section.new(text, @heading, LEVEL, DEPTH).body]
+        body = text[Key::Section.new(text, @heading, LEVEL, DEPTH).body]
         trim(trim(body).reverse).reverse
       end
 

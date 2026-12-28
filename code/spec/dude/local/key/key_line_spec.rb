@@ -1,7 +1,7 @@
-require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/key_line'
+require_relative '../../../spec_helper'
+require_relative '../../../../lib/dude/local/key/key_line'
 
-describe Dude::Local::KeyLine do
+describe Dude::Local::Key::KeyLine do
   let(:sut) { described_class.new(text, 'role', 'nest') }
 
   context 'when the key is in a section' do

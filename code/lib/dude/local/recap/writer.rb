@@ -1,4 +1,4 @@
-require_relative '../section'
+require_relative '../key/section'
 require_relative 'disk'
 
 module Dude
@@ -33,7 +33,7 @@ module Dude
 
         def merged(text, rows)
           lines = terminated(text.lines)
-          section = Section.new(lines, HEADING, LEVEL)
+          section = Key::Section.new(lines, HEADING, LEVEL)
           return appended(lines, rows) unless section.start
 
           lines.insert(section_end(lines, section), *rows)

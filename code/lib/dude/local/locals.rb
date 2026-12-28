@@ -2,7 +2,7 @@ require_relative 'folder'
 require_relative 'index'
 require_relative 'locals_block'
 require_relative 'resolver'
-require_relative 'section'
+require_relative 'key/section'
 require_relative 'text'
 
 module Dude
@@ -32,7 +32,7 @@ module Dude
       end
 
       def replaced(lines)
-        section = Section.new(lines, Index::HEADING)
+        section = Key::Section.new(lines, Index::HEADING)
         return [*block, *lines] unless section.start
 
         lines[section.start...section.stop] = block

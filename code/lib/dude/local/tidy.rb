@@ -1,4 +1,4 @@
-require_relative 'section'
+require_relative 'key/section'
 require_relative 'text'
 
 module Dude
@@ -40,7 +40,7 @@ module Dude
       def order(body) = "#{fresh?(body.lines) ? MERGE : 'Tidy'} #{ORDER}"
 
       def fresh?(lines)
-        lines[Section.new(lines, HEADING, '##').body]
+        lines[Key::Section.new(lines, HEADING, '##').body]
           .any? { |line| !line.strip.empty? }
       end
     end

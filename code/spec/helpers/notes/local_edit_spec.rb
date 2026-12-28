@@ -22,7 +22,7 @@ describe Dude::Helpers::Notes::LocalEdit do
   context 'when the key is the riley' do
     before do
       stub(own).name { 'ox' }
-      dont_allow(Dude::Local::KeyEdit).new
+      dont_allow(Dude::Local::Key::KeyEdit).new
     end
 
     context 'as riley' do
@@ -57,7 +57,7 @@ describe Dude::Helpers::Notes::LocalEdit do
       stub(own).name { 'ox' }
       stub(Dude::Local::Resolver).path_of('ox') { path }
       stub(Dude::Local::Text).exist?(path) { true }
-      mock(Dude::Local::KeyEdit).new(path, 'task', 'write it') { write }
+      mock(Dude::Local::Key::KeyEdit).new(path, 'task', 'write it') { write }
       mock(write).call
     end
 
@@ -71,7 +71,7 @@ describe Dude::Helpers::Notes::LocalEdit do
       stub(own).name { 'ox' }
       stub(Dude::Local::Resolver).path_of('ox') { path }
       stub(Dude::Local::Text).exist?(path) { true }
-      mock(Dude::Local::KeyEdit).new(path, 'role', 'nest') { write }
+      mock(Dude::Local::Key::KeyEdit).new(path, 'role', 'nest') { write }
       mock(write).call
     end
 
@@ -85,7 +85,7 @@ describe Dude::Helpers::Notes::LocalEdit do
       stub(own).name { 'ox' }
       stub(Dude::Local::Resolver).path_of('ox') { path }
       stub(Dude::Local::Text).exist?(path) { true }
-      mock(Dude::Local::KeyEdit).new(path, 'role', nil) { write }
+      mock(Dude::Local::Key::KeyEdit).new(path, 'role', nil) { write }
       mock(write).call
     end
 
@@ -101,7 +101,7 @@ describe Dude::Helpers::Notes::LocalEdit do
       stub(own).name { 'ox' }
       stub(Dude::Local::Resolver).path_of('ox') { path }
       stub(Dude::Local::Text).exist?(path) { true }
-      mock(Dude::Local::KeyEdit).new(path, 'role', 'nest') { write }
+      mock(Dude::Local::Key::KeyEdit).new(path, 'role', 'nest') { write }
       mock(write).call
     end
 
@@ -116,7 +116,7 @@ describe Dude::Helpers::Notes::LocalEdit do
       stub(selection).dude_names { ['fig'] }
       stub(own).name { 'ox' }
       stub(own).path { path }
-      dont_allow(Dude::Local::KeyEdit).new
+      dont_allow(Dude::Local::Key::KeyEdit).new
     end
 
     it('refuses') { expect { run }.to raise_error(refusal, own_only) }
@@ -131,7 +131,7 @@ describe Dude::Helpers::Notes::LocalEdit do
       stub(own).name { nil }
       stub(Dude::Local::Resolver).path_of('fig') { fig }
       stub(Dude::Local::Text).exist?(fig) { true }
-      mock(Dude::Local::KeyEdit).new(fig, 'role', 'nest') { write }
+      mock(Dude::Local::Key::KeyEdit).new(fig, 'role', 'nest') { write }
       mock(write).call
     end
 
@@ -147,7 +147,7 @@ describe Dude::Helpers::Notes::LocalEdit do
       stub(own).name { nil }
       stub(Dude::Local::Resolver).path_of('fig') { fig }
       stub(Dude::Local::Text).exist?(fig) { false }
-      dont_allow(Dude::Local::KeyEdit).new
+      dont_allow(Dude::Local::Key::KeyEdit).new
     end
 
     it('says missing') { expect { run }.to raise_error(refusal, missing) }
@@ -159,7 +159,7 @@ describe Dude::Helpers::Notes::LocalEdit do
     before do
       stub(Dude::Helpers::Selection).new(words, registry) { selection }
       stub(selection).dude_names { [] }
-      dont_allow(Dude::Local::KeyEdit).new
+      dont_allow(Dude::Local::Key::KeyEdit).new
     end
 
     it('refuses ghost') { expect { run }.to raise_error(refusal, unknown) }
@@ -171,7 +171,7 @@ describe Dude::Helpers::Notes::LocalEdit do
     before do
       $stderr = StringIO.new
       stub(own).name { nil }
-      dont_allow(Dude::Local::KeyEdit).new
+      dont_allow(Dude::Local::Key::KeyEdit).new
     end
 
     after { $stderr = STDERR }

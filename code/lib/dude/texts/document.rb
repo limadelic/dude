@@ -1,4 +1,4 @@
-require_relative '../local/section'
+require_relative '../local/key/section'
 
 module Dude
   module Texts
@@ -75,7 +75,7 @@ module Dude
 
       def heading(raw, at)
         line = raw.dup.force_encoding('UTF-8').scrub
-        return unless Local::Section.heading?(line)
+        return unless Local::Key::Section.heading?(line)
 
         Heading.new(at, line[/\A#+/].size, line.sub(/\A#+/, '').strip)
       end

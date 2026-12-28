@@ -1,4 +1,4 @@
-require_relative 'section'
+require_relative 'key/section'
 
 module Dude
   module Local
@@ -14,7 +14,7 @@ module Dude
 
       def initialize(text)
         @lines = text.lines
-        @section = Section.new(@lines, HEADING)
+        @section = Key::Section.new(@lines, HEADING)
       end
 
       def rows

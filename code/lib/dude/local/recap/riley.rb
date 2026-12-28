@@ -1,4 +1,4 @@
-require_relative '../section'
+require_relative '../key/section'
 require_relative '../text'
 
 module Dude
@@ -22,7 +22,7 @@ module Dude
         private
 
         def riley_row(lines)
-          rows = lines[Section.new(lines, HEADING, LEVEL).body]
+          rows = lines[Key::Section.new(lines, HEADING, LEVEL).body]
           rows.find { |row| row.start_with?(ROW) }&.rstrip
         end
       end
