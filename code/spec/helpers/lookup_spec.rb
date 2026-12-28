@@ -29,6 +29,19 @@ describe Dude::Helpers::Lookup do
       end
     end
 
+    context 'when a live and a dead session have the name' do
+      let(:rows) do
+        [
+          { 'name' => 'wren', 'sessionId' => 'w8' },
+          { 'name' => 'wren', 'sessionId' => 'w9', 'pid' => 1 }
+        ]
+      end
+
+      it 'gives the live session' do
+        expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w9'
+      end
+    end
+
     context 'when the dude is not live' do
       let(:rows) { [] }
 
