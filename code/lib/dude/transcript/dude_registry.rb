@@ -1,6 +1,7 @@
 require 'json'
 require_relative '../dudes/parentage'
 require_relative '../dudes/roster/shape'
+require_relative '../files'
 require_relative 'roster_file'
 
 module Dude
@@ -21,7 +22,7 @@ module Dude
         def roster_path
           old = File.expand_path(OLD_ROSTER)
           new = File.expand_path(ROSTER)
-          File.exist?(old) && !File.exist?(new) ? old : new
+          Files.exist?(old) && !Files.exist?(new) ? old : new
         end
       end
 

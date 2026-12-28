@@ -1,5 +1,5 @@
-require 'fileutils'
 require_relative '../clock'
+require_relative '../files'
 
 module Dude
   module Disk
@@ -13,13 +13,13 @@ module Dude
       def start
         return unless due?
 
-        FileUtils.mkdir_p(File.dirname(@path))
-        File.write(@path, '')
+        Files.mkdir_p(File.dirname(@path))
+        Files.write(@path, '')
         yield
       end
 
       def hold
-        File.open(@path, File::RDWR | File::CREAT) do |file|
+        Files.open(@path, File::RDWR | File::CREAT) do |file|
           yield if file.flock(File::LOCK_EX | File::LOCK_NB)
         end
       end
@@ -27,7 +27,7 @@ module Dude
       private
 
       def due?
-        Clock.now - File.mtime(@path) >= HOUR
+        Clock.now - Files.mtime(@path) >= HOUR
       rescue Errno::ENOENT
         true
       end

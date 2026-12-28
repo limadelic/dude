@@ -1,3 +1,5 @@
+require_relative '../files'
+
 module Dude
   module Disk
     class Folders
@@ -22,8 +24,8 @@ module Dude
       private
 
       def inside(dir)
-        paths = Dir.children(dir).map { |name| File.join(dir, name) }
-        paths.select { |path| File.directory?(path) && !File.symlink?(path) }
+        paths = Files.children(dir).map { |name| File.join(dir, name) }
+        paths.select { |path| Files.directory?(path) && !Files.symlink?(path) }
       rescue Errno::ENOENT
         []
       end

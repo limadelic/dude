@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../clock'
+require_relative '../files'
 
 module Dude
   module Disk
@@ -11,9 +12,8 @@ module Dude
       def self.path = File.join(Dir.home, '.claude', 'dude', 'disk.json')
 
       def self.load
-        new(File.read(path))
-      rescue Errno::ENOENT
-        nil
+        text = Files.found(path)
+        new(text) if text
       end
 
       def initialize(text)

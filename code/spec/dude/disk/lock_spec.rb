@@ -12,9 +12,9 @@ describe Dude::Disk::Lock do
 
     before do
       stub(clock).now { now }
-      stub(File).mtime('/dew/disk.lock') { now - age }
-      stub(FileUtils).mkdir_p('/dew')
-      stub(File).write('/dew/disk.lock', '')
+      stub(Dude::Files).mtime('/dew/disk.lock') { now - age }
+      stub(Dude::Files).mkdir_p('/dew')
+      stub(Dude::Files).write('/dew/disk.lock', '')
     end
 
     it('goes after an hour') { expect(lock.start { :on }).to eq(:on) }
@@ -26,7 +26,9 @@ describe Dude::Disk::Lock do
     end
 
     context 'with no lock' do
-      before { stub(File).mtime('/dew/disk.lock') { raise Errno::ENOENT } }
+      before do
+        stub(Dude::Files).mtime('/dew/disk.lock') { raise Errno::ENOENT }
+      end
 
       it('goes') { expect(lock.start { :on }).to eq(:on) }
     end
@@ -35,9 +37,10 @@ describe Dude::Disk::Lock do
   describe 'hold' do
     let(:file) { Object.new }
     let(:free) { 0 }
+    let(:flags) { File::RDWR | File::CREAT }
 
     before do
-      stub(File).open('/dew/disk.lock', File::RDWR | File::CREAT) do |*, &block|
+      stub(Dude::Files).open('/dew/disk.lock', flags) do |*, &block|
         block.call(file)
       end
       stub(file).flock(File::LOCK_EX | File::LOCK_NB) { free }

@@ -57,13 +57,13 @@ describe Dude::Disk::Measured do
     let(:path) { described_class.path }
 
     context 'with a file' do
-      before { mock(File).read(path) { text } }
+      before { mock(Dude::Files).found(path) { text } }
 
       it('reads it') { expect(described_class.load.sizes).to eq(sizes) }
     end
 
     context 'with no file' do
-      before { mock(File).read(path) { raise Errno::ENOENT } }
+      before { mock(Dude::Files).found(path) { nil } }
 
       it('is nothing') { expect(described_class.load).to be_nil }
     end

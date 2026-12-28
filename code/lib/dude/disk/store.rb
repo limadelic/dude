@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../dudes/roster/shape'
+require_relative '../files'
 
 module Dude
   module Disk
@@ -29,21 +30,17 @@ module Dude
       def path(name) = File.join(@dir, name)
 
       def read(name)
-        JSON.parse(File.read(path(name)))
-      rescue Errno::ENOENT, JSON::ParserError
+        JSON.parse(Files.found(path(name)) || '{}')
+      rescue JSON::ParserError
         {}
       end
 
       def logged
-        File.readlines(path('disk.log'))
-      rescue Errno::ENOENT
-        []
+        Files.found(path('disk.log'))&.lines || []
       end
 
       def replace(name, text)
-        temp = "#{path(name)}.#{Process.pid}.tmp"
-        File.write(temp, text)
-        File.rename(temp, path(name))
+        Files.replace(path(name), text)
       end
     end
   end

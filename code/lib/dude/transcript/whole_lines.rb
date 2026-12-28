@@ -1,8 +1,10 @@
+require_relative '../files'
+
 module Dude
   module Transcript
     module WholeLines
       def whole_lines(path, from, stop, &)
-        File.open(path, 'rb') do |file|
+        Files.open(path, 'rb') do |file|
           file.seek(from)
           lines(file, from, stop, &)
         end

@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Transcript
@@ -10,7 +11,7 @@ module Dude
       end
 
       def call
-        File.open(@path, 'rb') { |file| last(file) }
+        Files.open(@path, 'rb') { |file| last(file) }
       rescue SystemCallError
         nil
       end

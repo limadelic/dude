@@ -6,16 +6,11 @@ describe Dude::Transcript::Tally::CacheStore do
   include RR::DSL
 
   let(:path) { '/home/user/.claude/dude/usage_cache.json' }
-  let(:folder) { '/home/user/.claude/dude' }
-  let(:temp_path) { "#{path}.tmp.#{$$}" }
   let(:home_file) { "#{Spec::Home.dir}/.claude/dude/usage_cache.json" }
-  let(:home_folder) { "#{Spec::Home.dir}/.claude/dude" }
-  let(:json) { '{"files":{},"windows":{}}' }
   let(:fresh) { { version: 2, files: {}, windows: {} } }
   let(:files) { Object.new }
-  let(:tools) { Object.new }
   let(:price_table) { Object.new }
-  let(:sut) { described_class.new(path, files:, tools:) }
+  let(:sut) { described_class.new(path, files:) }
 
   describe '#load' do
     let(:loaded) { sut.load(price_table).to_h }
@@ -92,80 +87,35 @@ describe Dude::Transcript::Tally::CacheStore do
 
   describe '#save' do
     let(:cache) { Object.new }
+    let(:data) { { files: {}, windows: {} } }
 
-    before { stub(cache).to_h { { files: {}, windows: {} } } }
-
-    context 'when the folder is made' do
-      before do
-        mock(tools).mkdir_p(folder)
-        stub(files).write(temp_path, json)
-        stub(files).rename(temp_path, path)
-      end
-
-      it('makes the folder with the given tools') { sut.save(cache) }
+    before do
+      stub(cache).to_h { data }
+      mock(files).save(path, data)
     end
 
-    context 'when the cache is written' do
-      before do
-        stub(tools).mkdir_p(folder)
-        mock(files).write(temp_path, json)
-        stub(files).rename(temp_path, path)
-      end
-
-      it('writes the cache JSON to the temp path') { sut.save(cache) }
-    end
-
-    context 'when the temp file is renamed' do
-      before do
-        stub(tools).mkdir_p(folder)
-        mock(files).write(temp_path, json).ordered
-        mock(files).rename(temp_path, path).ordered
-      end
-
-      it('renames the temp file after the write') { sut.save(cache) }
-    end
-
-    context 'when no tools are given' do
-      let(:sut) { described_class.new(path, files:) }
-
-      before do
-        mock(FileUtils).mkdir_p(folder)
-        mock(files).write(temp_path, json)
-        mock(files).rename(temp_path, path)
-      end
-
-      it('makes the folder with FileUtils by default') { sut.save(cache) }
-    end
+    it('saves the cache data to the path') { sut.save(cache) }
   end
 
   describe 'path' do
     let(:cache) { Object.new }
+    let(:data) { { files: {}, windows: {} } }
 
-    before { stub(cache).to_h { { files: {}, windows: {} } } }
+    before { stub(cache).to_h { data } }
 
     context 'with an explicit relative path' do
       let(:cache_file) { 'cache/usage_cache.json' }
-      let(:cache_temp) { "#{cache_file}.tmp.#{$$}" }
-      let(:store) { described_class.new(cache_file, files:, tools:) }
+      let(:store) { described_class.new(cache_file, files:) }
 
-      before do
-        stub(tools).mkdir_p('cache')
-        stub(files).write(cache_temp, json)
-        mock(files).rename(cache_temp, cache_file)
-      end
+      before { mock(files).save(cache_file, data) }
 
       it('keeps the relative path') { store.save(cache) }
     end
 
     context 'with the default path' do
-      let(:store) { described_class.new(files:, tools:) }
-      let(:home_temp) { "#{home_file}.tmp.#{$$}" }
+      let(:store) { described_class.new(files:) }
 
-      before do
-        stub(tools).mkdir_p(home_folder)
-        stub(files).write(home_temp, json)
-        mock(files).rename(home_temp, home_file)
-      end
+      before { mock(files).save(home_file, data) }
 
       it('saves to the made-up file') { store.save(cache) }
     end

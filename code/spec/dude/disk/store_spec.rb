@@ -49,7 +49,7 @@ describe Dude::Disk::Store do
   describe 'write' do
     let(:name) { 'disk.log' }
     let(:text) { "b\n" }
-    let(:temp) { "/dew/#{name}.#{Process.pid}.tmp" }
+    let(:temp) { "/dew/#{name}.tmp.#{Process.pid}" }
 
     before do
       mock(File).write(temp, text)
@@ -66,13 +66,13 @@ describe Dude::Disk::Store do
     context 'with a full log' do
       let(:text) { "#{"a\n" * 199}b\n" }
 
-      before { stub(File).readlines('/dew/disk.log') { ["a\n"] * 200 } }
+      before { stub(Dude::Files).found('/dew/disk.log') { "a\n" * 200 } }
 
       it('keeps two hundred lines') { store.log(["b\n"]) }
     end
 
     context 'with no log' do
-      before { stub(File).readlines('/dew/disk.log') { raise Errno::ENOENT } }
+      before { stub(Dude::Files).found('/dew/disk.log') { nil } }
 
       it('starts one') { store.log(["b\n"]) }
     end

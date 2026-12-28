@@ -1,6 +1,6 @@
 require 'json'
-require 'fileutils'
 require_relative 'cache'
+require_relative '../../files'
 
 module Dude
   module Transcript
@@ -8,10 +8,9 @@ module Dude
       class CacheStore
         DEFAULT_PATH = '~/.claude/dude/usage_cache.json'
 
-        def initialize(path = nil, files: File, tools: FileUtils)
+        def initialize(path = nil, files: Files)
           @path = path || File.expand_path(DEFAULT_PATH)
           @files = files
-          @tools = tools
         end
 
         def load(price_table)
@@ -23,12 +22,7 @@ module Dude
         end
 
         def save(cache)
-          data = cache.to_h
-          temp_path = @path + ".tmp.#{$$}"
-
-          @tools.mkdir_p(File.dirname(@path))
-          @files.write(temp_path, JSON.generate(data))
-          @files.rename(temp_path, @path)
+          @files.save(@path, cache.to_h)
         end
 
         private

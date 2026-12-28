@@ -1,3 +1,4 @@
+require_relative '../files'
 require_relative '../job/find'
 require_relative '../job/state'
 
@@ -6,7 +7,7 @@ module Dude
     class Owners
       ID = 8
 
-      def initialize(dudes, files: File)
+      def initialize(dudes, files: Files)
         @dudes = dudes
         @files = files
         @jobs = Hash.new { |memo, path| memo[path] = read(path) }

@@ -2,6 +2,7 @@ require_relative 'cache'
 require_relative '../transcript_usage'
 require_relative '../session_id_extractor'
 require_relative '../../clock'
+require_relative '../../files'
 
 module Dude
   module Transcript
@@ -9,7 +10,7 @@ module Dude
       class Scanner
         MAX_AGE = 7 * 24 * 3600
 
-        def initialize(files: File, usage: TranscriptUsage.new,
+        def initialize(files: Files, usage: TranscriptUsage.new,
           extractor: SessionIdExtractor.new)
           @files = files
           @usage = usage

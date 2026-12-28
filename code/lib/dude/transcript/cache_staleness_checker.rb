@@ -1,9 +1,10 @@
 require 'json'
+require_relative '../files'
 
 module Dude
   module Transcript
     class CacheStalenessChecker
-      def initialize(cache_path, files: File)
+      def initialize(cache_path, files: Files)
         @cache_path = cache_path
         @files = files
       end
