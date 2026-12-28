@@ -8,9 +8,9 @@ module Dude
       class AnthropicSpendClient
         API_URL = 'https://api.anthropic.com/api/oauth/usage'
 
-        def initialize(token, http = Http.new)
+        def initialize(token)
           @token = token
-          @http = http
+          @http = Http.new
         end
 
         def fetch

@@ -17,19 +17,12 @@ describe Dude::StatusLine::Spend::AnthropicSpendClient, '#fetch' do
       'User-Agent' => 'claude-code/latest'
     }
   end
-  let(:sut) { described_class.new('test_token', http) }
+  let(:sut) { described_class.new('test_token') }
   let(:result) { sut.fetch }
   let(:cost_url) { 'https://api.anthropic.com/api/oauth/usage' }
 
+  before { stub(Dude::StatusLine::Spend::Http).new.with_no_args { http } }
   before { port.get(URI(url), headers) { reply } }
-
-  context 'when no http is given' do
-    let(:sut) { described_class.new('test_token') }
-
-    before { mock(Dude::StatusLine::Spend::Http).new.with_no_args { http } }
-
-    it('uses a new Http') { expect(result[:spend]).to eq 50.0 }
-  end
 
   it('asks the usage of Anthropic') { expect(url).to eq cost_url }
 

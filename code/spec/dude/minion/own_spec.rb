@@ -2,11 +2,10 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/minion'
 
 describe Dude::Minion::Own do
-  let(:resolver) { Object.new }
   let(:own) { '/dune/CLAUDE.local.md' }
-  let(:sut) { described_class.new('dune', resolver) }
+  let(:sut) { described_class.new('dune') }
 
-  before { stub(resolver).path_of('dune') { own } }
+  before { stub(Dude::Local::Resolver).path_of('dune') { own } }
 
   def local?(tool, path) = sut.local?(tool, { 'file_path' => path })
   def edit?(path) = local?('Edit', path)
