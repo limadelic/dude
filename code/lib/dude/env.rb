@@ -1,6 +1,8 @@
 require 'forwardable'
 
 module Dude
+  def self.env = Env
+
   module Env
     extend SingleForwardable
 

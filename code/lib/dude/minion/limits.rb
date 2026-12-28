@@ -1,5 +1,7 @@
 module Dude
   class Minion
+    def self.limits(...) = Limits.new(...)
+
     class Limits
       DEFAULT = 5
 

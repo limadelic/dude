@@ -7,6 +7,8 @@ require_relative 'line'
 module Dude
   module Loops
     class Remove
+      def self.error = Error
+
       Error = Class.new(StandardError)
 
       def initialize(rows) = @rows = rows

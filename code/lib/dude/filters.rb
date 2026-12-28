@@ -2,6 +2,10 @@ require_relative 'table'
 
 module Dude
   module Filters
+    def self.named = NAMED
+    def self.sets = SETS
+    def self.views = VIEWS
+
     NAMED = '@'
 
     SETS = Table.new(

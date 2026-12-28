@@ -5,6 +5,8 @@ require_relative '../status_line/section_builder'
 
 module Dude
   class Bar
+    def self.state(...) = State.new(...)
+
     class State
       def initialize(
         path = File.join(Local::Session.home, 'dude', 'bar.json'),

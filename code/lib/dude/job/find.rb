@@ -4,6 +4,9 @@ require_relative '../files'
 
 module Dude
   module Job
+    def self.find(...) = Find.new(...)
+    def self.find_class = Find
+
     class Find
       def self.session(id)
         new('sessionId', id).call || new('resumeSessionId', id).call

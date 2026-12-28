@@ -5,6 +5,8 @@ require_relative 'order'
 
 module Dude
   module Pomo
+    def self.command(...) = Command.new(...)
+
     class Command
       def run(words)
         order = Order.new(words)

@@ -3,6 +3,8 @@ require 'json'
 require 'fileutils'
 
 module Dude
+  def self.files = Files
+
   module Files
     extend SingleForwardable
 

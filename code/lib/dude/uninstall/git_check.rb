@@ -5,6 +5,8 @@ require_relative '../files'
 module Dude
   class Uninstall
     class GitCheck
+      def self.reason = REASON
+
       include Shell
 
       REASON = 'git tracks it or cannot check it'.freeze

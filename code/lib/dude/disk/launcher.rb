@@ -3,6 +3,8 @@ require_relative '../shell'
 
 module Dude
   module Disk
+    def self.launcher(...) = Launcher.new(...)
+
     class Launcher
       FILE = File.join(__dir__, 'measure.rb')
       CODE = 'Dude::Disk::Measure.new.call'.freeze

@@ -6,6 +6,10 @@ require_relative 'bar/switch'
 
 module Dude
   class Bar
+    def self.shown = SHOWN
+    def self.sort = SORT
+    def self.switches = SWITCHES
+
     SHOWN = StatusLine::SectionBuilder::PIECES.keys.map { State.shown(_1) }
     USAGE = <<~TEXT.chomp
       Usage: dude bar [on|off|PIECE...|PIECE on|off|sort [PIECE...]]

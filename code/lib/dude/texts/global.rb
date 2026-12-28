@@ -3,6 +3,8 @@ require_relative 'document'
 
 module Dude
   module Texts
+    def self.global(...) = Global.new(...)
+
     class Global
       FILE = 'CLAUDE.md'
 

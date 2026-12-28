@@ -11,6 +11,8 @@ require_relative 'target'
 
 module Dude
   class Minion
+    def self.desk(...) = Desk.new(...)
+
     class Desk
       def initialize(asked, home = Dude::Local::Session.home)
         @asked = asked

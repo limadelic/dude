@@ -4,6 +4,8 @@ require_relative '../files'
 
 module Dude
   module Texts
+    def self.document(...) = Document.new(...)
+
     class Document
       FENCE = /\A\s*(`{3,}|~{3,})/
       Heading = Struct.new(:at, :level, :title)

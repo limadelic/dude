@@ -2,6 +2,8 @@ require_relative 'files'
 require_relative 'terminal'
 
 module Dude
+  def self.shell = Shell
+
   module Shell
     def self.folder?(path) = Files.directory?(path)
 

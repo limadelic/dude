@@ -11,6 +11,8 @@ require_relative '../bar/input'
 
 module Dude
   module Texts
+    def self.local_file(...) = LocalFile.new(...)
+
     class LocalFile
       def initialize(input = Dude::Bar::Input.new)
         @input = input

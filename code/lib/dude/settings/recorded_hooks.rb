@@ -3,6 +3,8 @@ require_relative '../hooks'
 
 module Dude
   module Settings
+    def self.hooks(...) = RecordedHooks.new(...)
+
     class RecordedHooks
       def initialize(lines)
         @lines = lines

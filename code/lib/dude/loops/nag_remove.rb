@@ -4,6 +4,8 @@ require_relative '../files'
 module Dude
   module Loops
     class NagRemove
+      def self.error = Error
+
       Error = Class.new(StandardError)
       ATTACH = 'nags: %d waits on a prompt, attach to answer'
       FINISHED = { 'state' => 'done', 'tempo' => 'idle', 'detail' => '' }

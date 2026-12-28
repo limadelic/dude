@@ -3,6 +3,8 @@ require_relative '../terminal'
 
 module Dude
   module Launch
+    def self.no_worktree(...) = NoWorktree.new(...)
+
     class NoWorktree
       REASON = 'Worktrees are not allowed. Run the agent without isolation, ' \
         'in the dom folder on its branch.'.freeze

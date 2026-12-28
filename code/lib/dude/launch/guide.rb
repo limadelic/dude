@@ -4,6 +4,8 @@ require_relative '../terminal'
 
 module Dude
   module Launch
+    def self.guide(...) = Guide.new(...)
+
     class Guide
       MISSING = 'no xvcd, run gem install xvcd'
 

@@ -3,6 +3,10 @@ require_relative 'local/body'
 
 module Dude
   module Commands
+    def self.commands = COMMANDS
+    def self.list = LIST
+    def self.message = MESSAGE
+
     SECTION = 'helpers/notes/section_command'
     BUILT_IN = {
       'on' => 'helpers/power/on_command',
