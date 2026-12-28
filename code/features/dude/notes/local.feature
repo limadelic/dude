@@ -55,7 +55,7 @@ Feature: Local prints the local of this session, or one section of it
   @roster:plainlocal
   Scenario: Local with no words in a plain shell fails with no session
     * > dude local
-      | failed: no session |
+      | failed: run this in a dude's session, with ! in front |
 
   @roster:plainlocal
   Scenario: Local with todo in a plain shell prints the todo of dude
@@ -69,7 +69,7 @@ Feature: Local prints the local of this session, or one section of it
   @roster:none
   Scenario: Local with no dude in a plain shell fails with no session
     * > dude local
-      | failed: no session |
+      | failed: run this in a dude's session, with ! in front |
 
   @roster:sprigless @dude:sprig
   Scenario: Local with no local file says so

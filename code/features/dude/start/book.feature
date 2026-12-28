@@ -91,7 +91,7 @@ Feature: Part 1 of the book, one chapter after another
     * > dude on
       | on: dude |
     * > dude local
-      | failed: no session |
+      | failed: run this in a dude's session, with ! in front |
     * > dude eli global
 
   @roster:ruler

@@ -20,7 +20,7 @@ describe Dude::Texts::LocalFile do
   let(:cannot_file) { 'cannot read /fixture/dude/CLAUDE.local.md' }
   let(:no_elsewhere) { 'no local at /elsewhere/walter/CLAUDE.local.md' }
   let(:unread) { 'cannot read /elsewhere/walter/CLAUDE.local.md' }
-  let(:none) { 'failed: no session' }
+  let(:none) { "failed: run this in a dude's session, with ! in front" }
   let(:unnamed) { 'No local for dude: ask dude to add your row.' }
 
   before do

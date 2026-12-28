@@ -49,9 +49,12 @@ describe Dude::Helpers::Notes::CallerSection do
 
     context 'when there is no session' do
       let(:caller_name) { nil }
+      let(:refusal) do
+        "failed: run this in a dude's session, with ! in front\n"
+      end
 
-      it 'aborts with failed no session' do
-        expect_abort("failed: no session\n") { sut.call }
+      it 'aborts with the session refusal' do
+        expect_abort(refusal) { sut.call }
       end
     end
 

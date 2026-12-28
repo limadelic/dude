@@ -2,6 +2,7 @@ require_relative '../../grammar/default_name'
 require_relative '../../grammar/name'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/paint'
+require_relative '../../local/block'
 require_relative '../../dudes/lists/session_colors'
 require_relative '../power/attempt'
 require_relative '../selection'
@@ -71,7 +72,7 @@ module Dude
         def own
           id = ENV['CLAUDE_CODE_SESSION_ID']
           job = Dude::Dudes::Paint.job_of(id)
-          abort 'failed: no session' unless job
+          abort Dude::Local::Block::NO_SESSION unless job
 
           @color ? Dude::Dudes::Paint.new(id, @color).call : show(job, id)
         end

@@ -41,7 +41,7 @@ module Dude
       def path(words)
         own = Helpers::CallerLocal.new(Helpers.registry)
         name = own.name || default_name(words)
-        abort 'failed: no session' unless name
+        abort Local::Block::NO_SESSION unless name
         file = own.name ? own.path : Local::Resolver.path_of(name)
         file || abort(Local::Block.missing(name))
       end

@@ -19,7 +19,7 @@ describe Dude::Texts::LocalFile do
   let(:file) { '/fixture/dude/CLAUDE.local.md' }
   let(:missing) { 'no local at ~/dude/CLAUDE.local.md' }
   let(:unreadable) { 'cannot read ~/dude/CLAUDE.local.md' }
-  let(:failed) { 'failed: no session' }
+  let(:failed) { "failed: run this in a dude's session, with ! in front" }
 
   before do
     $stderr = StringIO.new
@@ -118,7 +118,7 @@ describe Dude::Texts::LocalFile do
 
     before { dont_allow(Dude::Local::Resolver).path_of }
 
-    it 'aborts with failed: no session' do
+    it 'aborts with the session refusal' do
       expect { sut.run(%w[todo]) }.to raise_error(SystemExit, failed)
     end
   end
@@ -126,7 +126,7 @@ describe Dude::Texts::LocalFile do
   describe '#run with no words' do
     before { dont_allow(Dude::Local::Resolver).path_of }
 
-    it 'aborts with failed: no session in a plain shell' do
+    it 'aborts with the session refusal in a plain shell' do
       expect { sut.run([]) }.to raise_error(SystemExit, failed)
     end
 
@@ -169,7 +169,7 @@ describe Dude::Texts::LocalFile do
 
       before { dont_allow(recap).recap }
 
-      it 'aborts with failed: no session on a json that is no hook' do
+      it 'aborts with the session refusal on a json that is no hook' do
         expect { sut.run([]) }.to raise_error(SystemExit, failed)
       end
     end
@@ -179,7 +179,7 @@ describe Dude::Texts::LocalFile do
 
       before { dont_allow(recap).recap }
 
-      it 'aborts with failed: no session on text that is no json' do
+      it 'aborts with the session refusal on text that is no json' do
         expect { sut.run([]) }.to raise_error(SystemExit, failed)
       end
     end
