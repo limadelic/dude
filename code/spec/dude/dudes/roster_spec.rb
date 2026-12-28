@@ -70,7 +70,7 @@ describe Dude::Dudes::Roster do
       let(:claim) { sut.claim('silos', 'fig', otter) }
 
       before do
-        stub_write
+        hold_lock
         dont_allow(cores).follow
         dont_allow(store).save
       end

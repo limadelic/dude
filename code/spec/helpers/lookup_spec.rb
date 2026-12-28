@@ -13,8 +13,6 @@ describe Dude::Helpers::Lookup do
 
   before do
     stub(Dude::Dudes::Sleep::Parked).new { parked }
-    stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
-    stub(Dude::Job::Find).session(anything) { nil }
   end
 
   describe '#id' do
@@ -48,6 +46,8 @@ describe Dude::Helpers::Lookup do
     context 'when the dude is not live' do
       let(:rows) { [] }
 
+      before { stub(parked).read { { 'wren' => { 'id' => 'o1' } } } }
+
       it 'gives the id of off.json before the roster id' do
         expect(sut.id('wren', { 'id' => 'w1' })).to eq 'o1'
       end
@@ -55,6 +55,8 @@ describe Dude::Helpers::Lookup do
 
     context 'when the roster row has no id and the dude is not live' do
       let(:rows) { [] }
+
+      before { stub(parked).read { { 'wren' => { 'id' => 'o1' } } } }
 
       it 'gives the id of off.json' do
         expect(sut.id('wren', {})).to eq 'o1'
@@ -64,7 +66,10 @@ describe Dude::Helpers::Lookup do
     context 'when off.json has no id and the dude is not live' do
       let(:rows) { [] }
 
-      before { stub(parked).read { {} } }
+      before do
+        stub(parked).read { {} }
+        stub(Dude::Job::Find).session(anything) { nil }
+      end
 
       it 'gives the roster id' do
         expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w1'
@@ -104,6 +109,8 @@ describe Dude::Helpers::Lookup do
     context 'when a dead row has the name' do
       let(:rows) { [{ 'name' => 'wren', 'sessionId' => 'w9' }] }
 
+      before { stub(parked).read { { 'wren' => { 'id' => 'o1' } } } }
+
       it 'gives the off.json id' do
         expect(sut.id('wren', { 'id' => 'w1' })).to eq 'o1'
       end
@@ -111,6 +118,11 @@ describe Dude::Helpers::Lookup do
 
     context 'when one stopped session has the name and no id is known' do
       let(:rows) { [{ 'name' => 'fern', 'sessionId' => 'f9' }] }
+
+      before do
+        stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
+        stub(Dude::Job::Find).session(anything) { nil }
+      end
 
       it 'gives the stopped session id' do
         expect(sut.id('fern', {})).to eq 'f9'
@@ -123,6 +135,11 @@ describe Dude::Helpers::Lookup do
           { 'name' => 'fern', 'sessionId' => 'f8' },
           { 'name' => 'fern', 'sessionId' => 'f9' }
         ]
+      end
+
+      before do
+        stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
+        stub(Dude::Job::Find).session(anything) { nil }
       end
 
       it 'gives nothing' do

@@ -23,7 +23,6 @@ describe Dude::Helpers::Acts::TimeoutCommand do
   end
 
   before do
-    stub(registry).load
     stub(registry).known { %w[otter crow] }
     stub(registry).parentage { parentage }
     stub(parentage).dom('otter') { 'fig' }
@@ -86,7 +85,10 @@ describe Dude::Helpers::Acts::TimeoutCommand do
     let(:timeout) { { 'dudes' => { 'otter' => 3 } } }
     let(:line) { "3 otter\n" }
 
-    before { dont_allow(record).set_timeout(anything) }
+    before do
+      stub(registry).load
+      dont_allow(record).set_timeout(anything)
+    end
 
     it('prints the dude time') { expect { run }.to output(line).to_stdout }
   end
@@ -95,7 +97,10 @@ describe Dude::Helpers::Acts::TimeoutCommand do
     let(:words) { %w[@ otter timeout 3] }
     let(:line) { "3 otter\n" }
 
-    before { mock(record).set_timeout({ 'dudes' => { 'otter' => 3 } }) }
+    before do
+      stub(registry).load
+      mock(record).set_timeout({ 'dudes' => { 'otter' => 3 } })
+    end
 
     it('sets the time of the dude') { expect { run }.to output(line).to_stdout }
   end
@@ -104,6 +109,7 @@ describe Dude::Helpers::Acts::TimeoutCommand do
     let(:words) { %w[@ crow timeout] }
 
     before do
+      stub(registry).load
       stub(parentage).dom('crow') { nil }
       dont_allow(record).set_timeout(anything)
     end
@@ -116,7 +122,10 @@ describe Dude::Helpers::Acts::TimeoutCommand do
     let(:timeout) { { 'doms' => { 'fig' => 10 } } }
     let(:line) { "10 dom fig\n" }
 
-    before { dont_allow(record).set_timeout(anything) }
+    before do
+      stub(registry).load
+      dont_allow(record).set_timeout(anything)
+    end
 
     it('takes the dom time') { expect { run }.to output(line).to_stdout }
   end
@@ -127,7 +136,10 @@ describe Dude::Helpers::Acts::TimeoutCommand do
     let(:kept) { { 'dudes' => { 'crow' => 4, 'otter' => 3 } } }
     let(:line) { "3 otter\n" }
 
-    before { mock(record).set_timeout(kept) }
+    before do
+      stub(registry).load
+      mock(record).set_timeout(kept)
+    end
 
     it('keeps the other times') { expect { run }.to output(line).to_stdout }
   end
@@ -151,7 +163,10 @@ describe Dude::Helpers::Acts::TimeoutCommand do
   describe 'with a dude that is not named' do
     let(:words) { %w[@ gecko timeout 5] }
 
-    before { dont_allow(record).set_timeout(anything) }
+    before do
+      stub(registry).load
+      dont_allow(record).set_timeout(anything)
+    end
 
     it('is refused') { expect { run }.to raise_error(SystemExit, no_dude) }
   end

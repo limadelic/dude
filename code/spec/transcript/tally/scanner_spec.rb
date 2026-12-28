@@ -60,7 +60,6 @@ describe Dude::Transcript::Tally::Scanner do
   before do
     stub(clock).now { now }
     stub(files).stat(file_path) { stat }
-    stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
     stub(handle).read { content }
     stub(usage).parse(line_1) { parse_1&.dup }
     stub(usage).parse(line_2) { parse_2&.dup }
@@ -71,6 +70,7 @@ describe Dude::Transcript::Tally::Scanner do
   describe '#scan' do
     context 'with no cached state' do
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('5h', last_record)
         stub(cache).mark_file(file_path, mtime, file_size)
         mock(cache).add('5h', first_record)
@@ -81,6 +81,7 @@ describe Dude::Transcript::Tally::Scanner do
 
     context 'with no cached state, second line' do
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('5h', first_record)
         stub(cache).mark_file(file_path, mtime, file_size)
         mock(cache).add('5h', last_record)
@@ -93,6 +94,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:windows) { %w[5h week] }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         mock(cache).add('5h', first_record)
         mock(cache).add('week', first_record)
         stub(cache).add('5h', last_record)
@@ -107,6 +109,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:windows) { %w[week] }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('week', last_record)
         stub(cache).mark_file(file_path, mtime, file_size)
         mock(cache).add('week', first_record)
@@ -119,6 +122,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:windows) { %w[week] }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('week', first_record)
         stub(cache).mark_file(file_path, mtime, file_size)
         mock(cache).add('week', last_record)
@@ -129,6 +133,7 @@ describe Dude::Transcript::Tally::Scanner do
 
     context 'with no cached state, stored state' do
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
         mock(cache).mark_file(file_path, 1000, file_size)
@@ -180,6 +185,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:content) { "#{line_2}\n" }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         mock(handle).seek(100)
         stub(cache).add('5h', last_record)
         mock(cache).mark_file(file_path, 1000, 100 + content.bytesize)
@@ -192,6 +198,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:cached_state) { [900, 100] }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         mock(handle).seek(100)
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
@@ -205,6 +212,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:cached_state) { [900.0, 5000] }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         mock(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
         stub(cache).mark_file(file_path, mtime, file_size)
@@ -217,6 +225,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:cached_state) { [900.0, 5000] }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
         mock(cache).mark_file(file_path, mtime, file_size)
@@ -229,6 +238,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:cached_state) { [900.0, 5000] }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         dont_allow(handle).seek
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
@@ -243,6 +253,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:parse_2) { nil }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         dont_allow(cache).add
         stub(cache).mark_file(file_path, mtime, file_size)
       end
@@ -255,6 +266,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:parse_1) { nil }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('5h', last_record)
         mock(cache).mark_file(file_path, mtime, file_size)
       end
@@ -267,6 +279,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:content) { "#{line_2}\n" }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         mock(handle).seek(line_1.bytesize + 1)
         mock(cache).add('5h', last_record)
         stub(cache).mark_file(file_path, mtime, file_size)
@@ -279,7 +292,10 @@ describe Dude::Transcript::Tally::Scanner do
       let(:cached_state) { [900.0, file_size] }
       let(:content) { '' }
 
-      before { mock(handle).seek(file_size) }
+      before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+        mock(handle).seek(file_size)
+      end
 
       it('reads from the file size') { scan }
     end
@@ -288,6 +304,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:file_content) { "#{line_1}\n\n#{line_2}\n" }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         dont_allow(usage).parse('')
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
@@ -301,6 +318,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:file_content) { "\xA9\"}\n".b }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         mock(usage).parse("\uFFFD\"}") { nil }
         stub(cache).mark_file(file_path, mtime, file_size)
       end
@@ -326,6 +344,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:sut) { described_class.new(files:, extractor:, clock:) }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         mock(Dude::Transcript::TranscriptUsage).new { usage }
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
@@ -339,6 +358,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:sut) { described_class.new(files:, usage:, clock:) }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         mock(Dude::Transcript::SessionIdExtractor).new { extractor }
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
@@ -353,6 +373,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:paths) { [missing_path, file_path] }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(files).stat(missing_path) { raise Errno::ENOENT }
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
@@ -386,6 +407,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:handle_2) { Object.new }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(files).stat(other_path) { stat_2 }
         stub(files).open(other_path, 'rb') { |&block| block.call(handle_2) }
         stub(handle_2).read { "#{line_1}\n" }
@@ -406,6 +428,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:content) { "\xA9\"}\n".b + line_2 + "\n" }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         mock(handle).seek(5)
         stub(usage).parse("\uFFFD\"}") { nil }
         mock(cache).add('5h', last_record)
@@ -420,6 +443,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:content) { "\xA9\"}\n".b + line_2 + "\n" }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(handle).seek(5)
         stub(usage).parse("\uFFFD\"}") { nil }
         stub(cache).add('5h', last_record)
@@ -433,6 +457,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:file_content) { "#{line_1}\n#{line_2}" }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('5h', first_record)
         stub(cache).mark_file(file_path, mtime, line_1.bytesize + 1)
         dont_allow(cache).add('5h', last_record)
@@ -445,6 +470,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:file_content) { "#{line_1}\n#{line_2}" }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         mock(cache).add('5h', first_record)
         stub(cache).mark_file(file_path, mtime, line_1.bytesize + 1)
       end
@@ -456,6 +482,7 @@ describe Dude::Transcript::Tally::Scanner do
       let(:file_content) { "#{line_1}\n#{line_2}" }
 
       before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('5h', first_record)
         mock(cache).mark_file(file_path, mtime, line_1.bytesize + 1)
       end
@@ -466,7 +493,10 @@ describe Dude::Transcript::Tally::Scanner do
     context 'with no newline at all' do
       let(:file_content) { line_1 }
 
-      before { dont_allow(cache).mark_file }
+      before do
+        stub(files).open(file_path, 'rb') { |&block| block.call(handle) }
+        dont_allow(cache).mark_file
+      end
 
       it('stores no state') { scan }
     end

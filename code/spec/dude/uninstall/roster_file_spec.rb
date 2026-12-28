@@ -5,6 +5,8 @@ require 'dude/uninstall/dudes'
 describe Dude::Uninstall::RosterFile do
   include RR::DSL
 
+  def self.reads = before { stub(files).read(path) { text } }
+
   let(:path) { '/h/dude/roster.json' }
   let(:copy) { '/f/dude/roster.json' }
   let(:name) { 'dude/roster.json' }
@@ -23,7 +25,6 @@ describe Dude::Uninstall::RosterFile do
   before do
     stub(files).exist?(path) { exists }
     stub(files).symlink?(path) { link }
-    stub(files).read(path) { text }
     stub(lock).hold { |&work| work.call }
     stub(git).tracked?(path) { tracked }
     stub(Dude::Uninstall::GitCheck).new.with_no_args { git }
@@ -37,25 +38,49 @@ describe Dude::Uninstall::RosterFile do
     it('has nothing to stop') { expect(sut.stop(['a'], [])).to eq [] }
   end
 
+  context 'with a roster that is a link' do
+    let(:link) { true }
+    let(:stuck) { "#{name} (a link, not a file)" }
+
+    before { dont_allow(files).read(path) }
+
+    it('names it, no read') { expect(sut.stop(['a'], [])).to eq [stuck] }
+  end
+
+  context 'with the default files' do
+    let(:sut) { described_class.new('/h', '/f') }
+
+    before do
+      mock(File).exist?(path) { true }
+      mock(File).read(path) { text }
+    end
+
+    it('has the rows') { expect(sut.rows).to eq('a' => {}, 'b' => {}) }
+  end
+
   context 'with a roster that is a folder' do
+    reads
     let(:text) { raise Errno::EISDIR }
 
     it('has nil rows') { expect(sut.rows).to be_nil }
   end
 
   context 'with a roster that is a list' do
+    reads
     let(:text) { '[1]' }
 
     it('has nil rows') { expect(sut.rows).to be_nil }
   end
 
   context 'with a roster that is null' do
+    reads
     let(:text) { 'null' }
 
     it('has nil rows') { expect(sut.rows).to be_nil }
   end
 
   context 'with a roster that is broken JSON' do
+    reads
     let(:text) { '{' }
 
     before do
@@ -68,6 +93,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with dudes that is not a hash' do
+    reads
     let(:roster) { { 'silos' => [1], 'doms' => {} } }
 
     it('has nil rows') { expect(sut.rows).to be_nil }
@@ -75,12 +101,14 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with doms that is not a hash' do
+    reads
     let(:roster) { { 'silos' => {}, 'doms' => [1] } }
 
     it('has no doms') { expect(sut.doms).to eq({}) }
   end
 
   context 'with a dom that is not a hash' do
+    reads
     let(:roster) do
       { 'silos' => {}, 'doms' => { 'd' => { 'path' => '/p' }, 'e' => 1 } }
     end
@@ -91,18 +119,21 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with a dude row' do
+    reads
     let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {} } }
 
     it('has the rows') { expect(sut.rows).to eq('a' => {}) }
   end
 
   context 'with no doms key' do
+    reads
     let(:roster) { { 'silos' => { 'a' => {} } } }
 
     it('has the rows') { expect(sut.rows).to eq('a' => {}) }
   end
 
   context 'with another key that is an empty list' do
+    reads
     let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {}, 'x' => [] } }
 
     before { mock(Dude::Uninstall::Mover).move(path, copy) { true } }
@@ -111,6 +142,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with every dude row and dom row gone' do
+    reads
     let(:roster) do
       { 'silos' => { 'a' => { 'home' => '/x' } }, 'doms' => { 'd' => {} } }
     end
@@ -127,6 +159,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with only doms that went' do
+    reads
     let(:roster) { { 'silos' => {}, 'doms' => { 'd' => {} } } }
 
     before { mock(Dude::Uninstall::Mover).move(path, copy) { true } }
@@ -135,6 +168,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with another key that is an empty hash' do
+    reads
     let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {}, 'x' => {} } }
 
     before { mock(Dude::Uninstall::Mover).move(path, copy) { true } }
@@ -143,6 +177,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with another key that has a row' do
+    reads
     let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {}, 'x' => ['y'] } }
 
     before do
@@ -154,6 +189,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with rows that went and rows that stay' do
+    reads
     let(:roster) do
       {
         'silos' => { 'a' => {}, 'b' => { 'x' => 1 }, 'c' => {} },
@@ -186,6 +222,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with every dude row gone and another top key' do
+    reads
     let(:roster) do
       { 'silos' => { 'a' => {} }, 'doms' => { 'd' => {} }, 'x' => 'keep' }
     end
@@ -196,6 +233,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with a dom that stays' do
+    reads
     let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => { 'd' => {} } } }
 
     before { mock(store).write({ 'silos' => {}, 'doms' => { 'd' => {} } }) }
@@ -204,6 +242,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with nothing gone' do
+    reads
     let(:roster) do
       { 'silos' => { 'a' => {}, 'b' => {} }, 'doms' => { 'd' => {} } }
     end
@@ -214,6 +253,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with a roster that cannot move' do
+    reads
     let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => {} } }
     let(:stuck) { "#{name} (cannot move)" }
 
@@ -223,6 +263,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with a roster that cannot be copied' do
+    reads
     let(:stuck) { "#{name} (cannot copy)" }
 
     before do
@@ -234,15 +275,8 @@ describe Dude::Uninstall::RosterFile do
     it('names it as cannot copy') { expect(sut.stop(['a'], [])).to eq [stuck] }
   end
 
-  context 'with a roster that is a link' do
-    let(:link) { true }
-    let(:stuck) { "#{name} (a link, not a file)" }
-    let(:text) { raise 'no read' }
-
-    it('names it, no read') { expect(sut.stop(['a'], [])).to eq [stuck] }
-  end
-
   context 'when it runs without a copy' do
+    reads
     before do
       dont_allow(tools).cp(path, copy)
       dont_allow(tools).mkdir_p('/f/dude')
@@ -253,6 +287,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with a roster that cannot be written' do
+    reads
     let(:stuck) { "#{name} (cannot write)" }
 
     let(:left) { { 'silos' => { 'b' => {} }, 'doms' => {} } }
@@ -266,6 +301,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with a full disk' do
+    reads
     let(:stuck) { "#{name} (cannot write)" }
 
     let(:left) { { 'silos' => { 'b' => {} }, 'doms' => {} } }
@@ -279,23 +315,14 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with a roster that git tracks' do
+    reads
     let(:tracked) { true }
 
     it('keeps the roster') { expect(sut.stop(['a'], [])).to eq [name] }
   end
 
-  context 'with the default files' do
-    let(:sut) { described_class.new('/h', '/f') }
-
-    before do
-      mock(File).exist?(path) { true }
-      mock(File).read(path) { text }
-    end
-
-    it('has the rows') { expect(sut.rows).to eq('a' => {}, 'b' => {}) }
-  end
-
   context 'with the default tools' do
+    reads
     let(:sut) { described_class.new('/h', '/f', files:) }
 
     before do
@@ -307,6 +334,7 @@ describe Dude::Uninstall::RosterFile do
   end
 
   context 'with the default lock' do
+    reads
     let(:sut) { described_class.new('/h', '/f', files:, tools:) }
 
     before { mock(Dude::Dudes::Roster::Lock).new(path) { lock } }
