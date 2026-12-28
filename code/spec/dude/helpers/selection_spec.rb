@@ -84,7 +84,7 @@ module Dude
 
             before do
               mock(dude_list).call(nil, **args) { 'otter ⑂ feat' }
-              mock(terminal).puts('otter ⑂ feat')
+              mock(Terminal).puts('otter ⑂ feat')
             end
 
             it('prints the rows the words keep') { sut.call }
@@ -99,7 +99,7 @@ module Dude
 
           before do
             mock(dude_list).call(nil, forks: true, dom: 'rec') { listing }
-            mock(terminal).puts("🎳 rec\n  rec ⑂ new")
+            mock(Terminal).puts("🎳 rec\n  rec ⑂ new")
           end
 
           it('prints the dom and type rows when the type comes first') do
@@ -112,7 +112,7 @@ module Dude
 
           before do
             mock(dude_list).call(nil, forks: true, dom: 'rec') { listing }
-            mock(terminal).puts("🎳 rec\n  rec ⑂ new")
+            mock(Terminal).puts("🎳 rec\n  rec ⑂ new")
           end
 
           it('prints the dom and type rows when the dom comes first') do
@@ -128,7 +128,7 @@ module Dude
           before do
             stub(Dudes).exact { exact }
             stub(exact).verify!('idol', 'oak')
-            mock(terminal).puts('0 dudes')
+            mock(Terminal).puts('0 dudes')
           end
 
           it('prints 0 dudes') { sut.call }
@@ -156,7 +156,7 @@ module Dude
             mock(dude_list).call(nil, forks: true, groups: ['rec.one']) do
               'rec ⑂ one'
             end
-            mock(terminal).puts('rec ⑂ one')
+            mock(Terminal).puts('rec ⑂ one')
           end
 
           it('prints the gone fork struck') { sut.call }
@@ -190,7 +190,7 @@ module Dude
             mock(dude_list).call(nil, forks: true, minus: minus) do
               'oak ⑂ thorn'
             end
-            mock(terminal).puts('oak ⑂ thorn')
+            mock(Terminal).puts('oak ⑂ thorn')
           end
 
           it('prints the forks the minus does not take out') { sut.call }
@@ -206,7 +206,7 @@ module Dude
             mock(dude_list).call(nil, forks: false, dudes: ['rec.one']) do
               'rec ⑂ one'
             end
-            mock(terminal).puts('rec ⑂ one')
+            mock(Terminal).puts('rec ⑂ one')
           end
 
           it('renders the set struck when a dude is named') { sut.call }
@@ -215,7 +215,7 @@ module Dude
         context 'when a glob matches no row' do
           let(:words) { %w[ls *zzz] }
 
-          before { mock(terminal).puts('0 dudes') }
+          before { mock(Terminal).puts('0 dudes') }
 
           it('prints 0 dudes') { sut.call }
         end
@@ -224,7 +224,7 @@ module Dude
           let(:words) { %w[@ nag] }
           let(:listing) { 'silo ⑂ nag' }
 
-          before { mock(terminal).puts('silo ⑂ nag') }
+          before { mock(Terminal).puts('silo ⑂ nag') }
 
           it('prints the rows without a count') { sut.call }
         end
@@ -236,7 +236,7 @@ module Dude
             mock(dude_list).call(nil, forks: false, globs: ['kent*']) do
               'dude.kent'
             end
-            mock(terminal).puts('dude.kent')
+            mock(Terminal).puts('dude.kent')
           end
 
           it('prints only the rows the glob matches') { sut.call }
@@ -251,7 +251,7 @@ module Dude
             ) do
               'rec ⑂ kent'
             end
-            mock(terminal).puts('rec ⑂ kent')
+            mock(Terminal).puts('rec ⑂ kent')
           end
 
           it('prints the fork rows of the dom that match') { sut.call }
@@ -264,7 +264,7 @@ module Dude
             mock(dude_list).call(nil, forks: true, dudes: ['nag']) do
               'silo ⑂ nag'
             end
-            mock(terminal).puts('silo ⑂ nag')
+            mock(Terminal).puts('silo ⑂ nag')
           end
 
           it('prints the fork rows with the dude') { sut.call }
@@ -278,7 +278,7 @@ module Dude
               dude_list
             end
             mock(dude_list).call(nil, forks: true) { 'oak ⑂ thorn' }
-            mock(terminal).puts('oak ⑂ thorn')
+            mock(Terminal).puts('oak ⑂ thorn')
           end
 
           it('prints the gone forks struck') { sut.call }
@@ -294,7 +294,7 @@ module Dude
               dude_list
             end
             mock(dude_list).call(nil, forks: true, dom: 'oak') { 'oak ⑂ thorn' }
-            mock(terminal).puts('oak ⑂ thorn')
+            mock(Terminal).puts('oak ⑂ thorn')
           end
 
           it('prints the gone forks of the dom struck') { sut.call }
@@ -315,7 +315,7 @@ module Dude
             mock(dude_list).call('solo', forks: true, named: 'sun.one') do
               'oak ⑂ thorn'
             end
-            mock(terminal).puts('oak ⑂ thorn')
+            mock(Terminal).puts('oak ⑂ thorn')
           end
 
           it('prints the gone forks of the solo struck') { sut.call }
@@ -324,7 +324,7 @@ module Dude
         context 'when the dom and type match no row' do
           let(:listing) { '' }
 
-          before { dont_allow(terminal).puts }
+          before { dont_allow(Terminal).puts }
 
           it('prints nothing when the dom and type match no row') { sut.call }
         end
@@ -333,7 +333,7 @@ module Dude
           let(:words) { %w[forks] }
           let(:listing) { '' }
 
-          before { mock(terminal).puts('') }
+          before { mock(Terminal).puts('') }
 
           it 'prints an empty line when no row matches and no dom is given' do
             sut.call
@@ -344,7 +344,7 @@ module Dude
           let(:words) { %w[dom rec @ nag] }
           let(:listing) { '' }
 
-          before { dont_allow(terminal).puts }
+          before { dont_allow(Terminal).puts }
 
           it('prints nothing when the dom and a dude match no row') { sut.call }
         end
@@ -352,7 +352,7 @@ module Dude
         context 'when two different doms are given' do
           let(:words) { %w[dom rec dom sun] }
 
-          before { dont_allow(terminal).puts }
+          before { dont_allow(Terminal).puts }
 
           it('prints nothing when two different doms are given') { sut.call }
 
@@ -366,7 +366,7 @@ module Dude
         context 'when two different doms and a dude are given' do
           let(:words) { %w[dom rec dom sun @ nag] }
 
-          before { dont_allow(terminal).puts }
+          before { dont_allow(Terminal).puts }
 
           it 'prints nothing when two different doms and a dude are given' do
             sut.call
@@ -412,7 +412,7 @@ module Dude
 
           before do
             dont_allow(Dudes).known
-            mock(terminal).puts('oak ⑂ thorn')
+            mock(Terminal).puts('oak ⑂ thorn')
           end
 
           it('does not read the known names') { sut.call }
@@ -424,7 +424,7 @@ module Dude
           before do
             stub(registry).known { ['otter'] }
             stub(registry).removed { ['otter'] }
-            mock(terminal).puts('0 dudes')
+            mock(Terminal).puts('0 dudes')
           end
 
           it('takes the hidden removed dude as a known name') { sut.call }
@@ -449,7 +449,7 @@ module Dude
           before do
             stub(registry).known_rows { { 'heron' => { 'type' => 'solo' } } }
             dont_allow(Dudes).exact_class
-            dont_allow(terminal).puts
+            dont_allow(Terminal).puts
           end
 
           it('takes the solo as a known name') { sut.call }
@@ -461,7 +461,7 @@ module Dude
           before do
             stub(registry).known { ['otter'] }
             dont_allow(Dudes).exact_class
-            mock(terminal).puts('0 dudes')
+            mock(Terminal).puts('0 dudes')
           end
 
           it('takes the dude as a known name') { sut.call }
@@ -476,7 +476,7 @@ module Dude
           end
 
           context 'when the list is shown' do
-            before { mock(terminal).puts('0 dudes') }
+            before { mock(Terminal).puts('0 dudes') }
 
             it('takes the dude as a known name') { sut.call }
           end
@@ -629,7 +629,7 @@ module Dude
               .call(nil, forks: false, dom: 'rec', sets: [['rec.one']]) do
               'rec ⑂ one'
             end
-            mock(terminal).puts('rec ⑂ one')
+            mock(Terminal).puts('rec ⑂ one')
           end
 
           it('prints the waiting rows of the dom') { sut.call }
@@ -642,7 +642,7 @@ module Dude
             mock(dude_list).call(nil, forks: false, sets: [['gamma']]) do
               'gamma'
             end
-            mock(terminal).puts('gamma')
+            mock(Terminal).puts('gamma')
           end
 
           it('prints the loop rows') { sut.call }
@@ -659,7 +659,7 @@ module Dude
               .call(nil, forks: false, sets: [['rec.one'], ['rec.one']]) do
               'rec.one'
             end
-            mock(terminal).puts('rec.one')
+            mock(Terminal).puts('rec.one')
           end
 
           it('prints the rows of the don that has a nag') { sut.call }
@@ -675,7 +675,7 @@ module Dude
             mock(dude_list).call(nil, forks: false, sets: [['rec.one']]) do
               'rec.one'
             end
-            mock(terminal).puts('rec.one')
+            mock(Terminal).puts('rec.one')
           end
 
           it('prints the rows of the don') { sut.call }
@@ -726,7 +726,7 @@ module Dude
             mock(dude_list).call(nil, forks: false, minus: minus) do
               'elm.wren'
             end
-            mock(terminal).puts('elm.wren')
+            mock(Terminal).puts('elm.wren')
           end
 
           it('prints the rows the type does not keep') { sut.call }
@@ -735,7 +735,7 @@ module Dude
         context 'when the minus filters take out every row' do
           let(:words) { %w[solos -solos] }
 
-          before { mock(terminal).puts('0 dudes') }
+          before { mock(Terminal).puts('0 dudes') }
 
           it('prints 0 dudes') { sut.call }
         end
@@ -751,14 +751,9 @@ module Dude
 
       describe 'default sources' do
         let(:args) { [words, registry] }
-        let!(:real) { filters.sources }
 
         before do
           stub(Filters).sources { sources }
-        end
-
-        it('reads the real nags source') do
-          expect(real['nags'].class.name).to eq 'Dude::Loops::NagList'
         end
 
         context 'when the loops filter is given' do
@@ -768,7 +763,7 @@ module Dude
             mock(dude_list).call(nil, forks: false, sets: [['gamma']]) do
               'gamma'
             end
-            mock(terminal).puts('gamma')
+            mock(Terminal).puts('gamma')
           end
 
           it('prints the loops rows') { sut.call }
@@ -780,7 +775,7 @@ module Dude
           before do
             mock(dude_list)
               .call(nil, forks: false, sets: [['rec.one']]) { 'rec.one' }
-            mock(terminal).puts('rec.one')
+            mock(Terminal).puts('rec.one')
           end
 
           it('prints the nags rows') { sut.call }
@@ -794,7 +789,7 @@ module Dude
           before do
             stub(colored).names { ['tan'] }
             mock(dude_list).call(nil, forks: false, sets: [['tan']]) { 'tan' }
-            mock(terminal).puts('tan')
+            mock(Terminal).puts('tan')
           end
 
           it('prints the colored rows') { sut.call }

@@ -21,7 +21,7 @@ module Dude
         it('has the local words') { expect(words).to match_array(LOCAL_WORDS) }
 
         it 'has no word that is a filter' do
-          expect(words & grammar.filters.keys).to eq([])
+          expect(words & Grammar::Sentence::FILTERS.keys).to eq([])
         end
       end
 

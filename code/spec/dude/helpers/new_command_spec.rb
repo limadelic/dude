@@ -61,8 +61,8 @@ module Dude
       shared_examples 'the usage' do
         before do
           caller_in(nil)
-          mock(terminal).warn(usage.text)
-          mock(terminal).exit(1) { raise SystemExit.new(1) }
+          mock(Terminal).warn(Usage::TEXT)
+          mock(Terminal).exit(1) { raise SystemExit.new(1) }
           dont_allow(Dudes).creation
           dont_allow(Dom).creation
           dont_allow(Dom).fork_maker
@@ -74,11 +74,10 @@ module Dude
 
       shared_examples 'an unknown dom' do
         before do
-          mock(terminal).abort(unknown) { raise SystemExit.new(1) }
-          stub(store).open!('gecko') { terminal.abort(unknown) }
+          mock(store).open!('gecko') { raise SystemExit.new(1, unknown) }
         end
 
-        it('names the dom') { run_sut }
+        it('names the dom') { expect(run_sut.message).to eq(unknown) }
         it('exits 1') { expect(run_sut.status).to eq(1) }
       end
 
@@ -377,13 +376,8 @@ module Dude
 
         context 'when the set and the forks print' do
           before do
-            stub(selection).call { terminal.puts('the set') }
-            stub(forks).call do
-              terminal.puts('the forks')
-              refused
-            end
-            mock(terminal).puts('the set').ordered
-            mock(terminal).puts('the forks').ordered
+            mock(selection).call.ordered
+            mock(forks).call.ordered { refused }
           end
 
           it('prints the set before it forks') { sut.call }

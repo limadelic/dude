@@ -4,11 +4,11 @@ require_relative '../../../../lib/dude/helpers/cli'
 module Dude
   module Helpers
     describe Cli, '.help' do
-      let(:shell) { Cli.new.shell }
+      let(:shell) { described_class.new.shell }
       let(:help) { described_class.help(shell) }
 
       before do
-        mock(grammar.the_sentence).verbs.with_no_args { 'sing' }
+        mock(Grammar::Sentence).verbs.with_no_args { 'sing' }
         stub(shell).print_table
         stub(shell).say
         mock(shell).say('Sentence commands: sing')
@@ -25,7 +25,7 @@ module Dude
       let(:registry) { Object.new }
       let(:args) { %w[bar lark] }
       let(:roster) { { 'lark' => {} } }
-      let(:named) { [filters.named, 'lark', 'bar'] }
+      let(:named) { [Filters::NAMED, 'lark', 'bar'] }
       let(:sut) { described_class.checked(args, registry) }
 
       before { stub(registry).roster { roster } }

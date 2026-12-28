@@ -20,14 +20,14 @@ module Dude
       let(:rows_stubbed) { true }
 
       before do
-        stub(env).home { home }
-        stub(files).glob("#{jobs}/*/state.json") { |pattern|
+        stub(Env).home { home }
+        stub(Files).glob("#{jobs}/*/state.json") { |pattern|
           texts.keys.select { |file|
             File.fnmatch(pattern, file)
           }
         }
-        texts.each { |path, text| stub(files).read(path) { text } }
-        stub(clock).now { now }
+        texts.each { |path, text| stub(Files).read(path) { text } }
+        stub(Clock).now { now }
         stub(Agents).new { agents }
         stub(agents).rows('--all') { all_rows } if rows_stubbed
       end
@@ -151,7 +151,7 @@ module Dude
         let(:want) { '1  nag ⑂ plum  1h  permission prompt: ' }
 
         before do
-          stub(files).read("#{jobs}/f0e1d2c3/state.json") { raise files.gone }
+          stub(Files).read("#{jobs}/f0e1d2c3/state.json") { raise Files::Gone }
         end
 
         it('lists its prompt and no needs') { expect(got.first).to eq(want) }
@@ -192,7 +192,7 @@ module Dude
         let(:want) { ['1  sonos  1h  x: ', '2  sonos  1h  stuck'] }
 
         before do
-          stub(files).read("#{jobs}/00000000/state.json") { raise files.gone }
+          stub(Files).read("#{jobs}/00000000/state.json") { raise Files::Gone }
         end
 
         it('orders them by path') { expect(got).to eq(want) }
@@ -290,7 +290,7 @@ module Dude
 
           before do
             stub(remover).call([1]) { [attach.chomp] }
-            mock(terminal).puts(attach.chomp)
+            mock(Terminal).puts(attach.chomp)
           end
 
           it('prints attach line') { run }
@@ -298,13 +298,12 @@ module Dude
 
         context 'when a nag number is not listed' do
           let(:run) { sut.clear(picked, [9]) }
-          let(:door) { NagRemove }
 
           before do
             stub(remover).call([9]) do
-              raise door.error, error
+              raise NagRemove::Error, error
             end
-            mock(terminal).warn(error)
+            mock(Terminal).warn(error)
           end
 
           it('prints the error') { run }

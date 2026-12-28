@@ -214,13 +214,11 @@ module Dude
         end
 
         context 'when a loop number is not listed' do
-          let(:door) { Remove }
-
           before do
             stub(remover).call([9]) do
-              raise door.error, 'no loop 9'
+              raise Remove::Error, 'no loop 9'
             end
-            mock(terminal).warn('no loop 9')
+            mock(Terminal).warn('no loop 9')
           end
 
           it('is false') { expect(sut.clear(picked, [9])).to be false }

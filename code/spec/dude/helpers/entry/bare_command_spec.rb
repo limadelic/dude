@@ -24,11 +24,11 @@ module Dude
           double
         end
 
-        def bare(text, filters = ['@ dew'], command = commands.message)
+        def bare(text, filters = ['@ dew'], command = Commands::MESSAGE)
           described_class.new(sentence(text.split, filters, command), global:)
         end
 
-        def refused(text, filters = ['@ dew'], command = commands.message)
+        def refused(text, filters = ['@ dew'], command = Commands::MESSAGE)
           bare(text, filters, command).refused?
         end
 

@@ -25,7 +25,7 @@ module Dude
 
         describe '#call' do
           context 'when no word is given' do
-            before { mock(terminal).puts('plum') }
+            before { mock(Terminal).puts('plum') }
 
             it('prints the dons') { sut.call }
           end
@@ -35,7 +35,7 @@ module Dude
 
             before do
               stub(dude_list).dons(minus: [{ forks: true }]) { 'alpha' }
-              mock(terminal).puts('alpha')
+              mock(Terminal).puts('alpha')
             end
 
             it('prints the dons without the fork rows') { sut.call }
@@ -44,7 +44,7 @@ module Dude
           context 'when a word is no minus fork' do
             let(:words) { %w[dons -nags] }
 
-            before { mock(terminal).warn(usage.text) }
+            before { mock(Terminal).warn(Usage::TEXT) }
 
             it('prints the usage to stderr') { run }
 

@@ -5,9 +5,8 @@ require_relative '../../../../lib/dude/helpers/notes/gig_command'
 module Dude
   module Helpers
     module Notes
-      describe LineCommand do
-        let(:sut_class) { GigCommand }
-        let(:sut) { sut_class.new(words, registry) }
+      describe GigCommand do
+        let(:sut) { described_class.new(words, registry) }
         let(:words) { %w[ls gig] }
         let(:registry) { Object.new }
         let(:selection) { Object.new }
@@ -48,8 +47,8 @@ module Dude
         describe '#call' do
           context 'with a solo and a fork in the set' do
             before do
-              mock(terminal).puts('wren  tends the yard').ordered
-              mock(terminal).puts('lark  sings alone').ordered
+              mock(Terminal).puts('wren  tends the yard').ordered
+              mock(Terminal).puts('lark  sings alone').ordered
             end
 
             it 'prints the line of each solo of a set, ' \
@@ -62,7 +61,7 @@ module Dude
             let(:words) { %w[@ wren ⑂ sprig gig] }
             let(:names) { ['wren', 'wren ⑂ sprig'] }
 
-            before { mock(terminal).puts('wren  tends the yard') }
+            before { mock(Terminal).puts('wren  tends the yard') }
 
             it('prints the origin once') { sut.call }
           end
@@ -72,7 +71,7 @@ module Dude
             let(:names) { ['wren ⑂ sprig'] }
             let(:texts) { { 'parent.md' => 'tends the yard' } }
 
-            before { mock(terminal).puts('wren  tends the yard') }
+            before { mock(Terminal).puts('wren  tends the yard') }
 
             it('prints the line of its origin') { sut.call }
           end
@@ -80,7 +79,7 @@ module Dude
           context 'when only a fork is in the set, unnamed' do
             let(:names) { ['wren ⑂ sprig'] }
 
-            before { dont_allow(terminal).puts }
+            before { dont_allow(Terminal).puts }
 
             it('prints nothing for a fork alone, unnamed') { sut.call }
           end
@@ -88,7 +87,7 @@ module Dude
           context 'when only a core is in the set' do
             let(:names) { ['oak'] }
 
-            before { dont_allow(terminal).puts }
+            before { dont_allow(Terminal).puts }
 
             it('prints nothing for a core alone') { sut.call }
           end
@@ -97,7 +96,7 @@ module Dude
             let(:names) { ['lark'] }
             let(:texts) { { 'lark.md' => nil } }
 
-            before { dont_allow(terminal).puts }
+            before { dont_allow(Terminal).puts }
 
             it('prints nothing for an owner with no text') { sut.call }
           end

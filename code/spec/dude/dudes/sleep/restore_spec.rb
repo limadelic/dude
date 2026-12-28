@@ -19,7 +19,7 @@ module Dude
         let(:state_path) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
 
         before do
-          stub(env).home { '/fixture' }
+          stub(Env).home { '/fixture' }
           stub(parked).read { rows }
           stub(Files).exist?(state_path) { true }
         end
@@ -76,7 +76,7 @@ module Dude
           end
 
           it('raises no state') do
-            expect { result }.to raise_error(claude_class.stateless, message)
+            expect { result }.to raise_error(Claude::NoState, message)
           end
         end
 

@@ -113,8 +113,9 @@ module Dude
           let(:check) { described_class.check('dune.sage', 'hi', registry) }
 
           before do
+            stub(Env).session { '1a2b3c4d' }
             mock(Minion).desk(nil) { desk }
-            mock(desk).name(env.session) { caller_name }
+            mock(desk).name('1a2b3c4d') { caller_name }
           end
 
           context 'when the receiver has from' do
@@ -137,7 +138,7 @@ module Dude
             end
 
             context 'when the caller data cannot be read' do
-              let(:caller_name) { raise files.broken }
+              let(:caller_name) { raise Files::Broken }
 
               it('passes') { expect(check).to be_nil }
             end

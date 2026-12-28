@@ -38,7 +38,7 @@ module Dude
             context 'when a dude fails' do
               before do
                 stub(check).failed? { true }
-                mock(terminal).puts(lines)
+                mock(Terminal).puts(lines)
               end
 
               it('exits 1') { run.to raise_error(having_attributes(status: 1)) }
@@ -49,7 +49,7 @@ module Dude
 
               before do
                 stub(check).failed? { false }
-                mock(terminal).puts(lines)
+                mock(Terminal).puts(lines)
               end
 
               it('does not exit') { expect(sut.call).to be_nil }
@@ -61,7 +61,7 @@ module Dude
 
               before do
                 stub(check).failed? { false }
-                mock(terminal).puts(lines)
+                mock(Terminal).puts(lines)
               end
 
               it('checks the colored dudes') { expect(sut.call).to be_nil }
@@ -85,7 +85,7 @@ module Dude
               let(:words) { %w[ls eli global] }
 
               before do
-                mock(terminal).warn(usage.text)
+                mock(Terminal).warn(Usage::TEXT)
                 dont_allow(Native).new
               end
 
@@ -100,7 +100,7 @@ module Dude
                 dont_allow(Selection).new(words, registry)
                 stub(Selection).new(%w[ls eli], registry) { selection }
                 stub(check).failed? { false }
-                mock(terminal).puts(lines)
+                mock(Terminal).puts(lines)
               end
 
               it('checks the set like eli does') { expect(sut.call).to be_nil }
@@ -116,7 +116,7 @@ module Dude
                   selection
                 end
                 stub(check).failed? { false }
-                mock(terminal).puts(lines)
+                mock(Terminal).puts(lines)
               end
 
               it('checks the dom like eli does') { expect(sut.call).to be_nil }
@@ -146,7 +146,7 @@ module Dude
                   selection
                 end
                 stub(check).failed? { false }
-                mock(terminal).puts(lines)
+                mock(Terminal).puts(lines)
               end
 
               it('checks the named dude') { expect(sut.call).to be_nil }
@@ -159,7 +159,7 @@ module Dude
               before do
                 stub(Selection).new(%w[@ lark], registry) { selection }
                 stub(check).failed? { false }
-                mock(terminal).puts(lines)
+                mock(Terminal).puts(lines)
               end
 
               it('checks the named dude') { expect(sut.call).to be_nil }
@@ -171,7 +171,7 @@ module Dude
               let(:words) { %w[ls eli local lark] }
 
               before do
-                mock(terminal).warn(usage.text)
+                mock(Terminal).warn(Usage::TEXT)
                 dont_allow(LocalLines).new
               end
 
@@ -182,7 +182,7 @@ module Dude
               let(:words) { %w[@ lark eli global] }
 
               before do
-                mock(terminal).warn(usage.text)
+                mock(Terminal).warn(Usage::TEXT)
                 dont_allow(Native).new
               end
 

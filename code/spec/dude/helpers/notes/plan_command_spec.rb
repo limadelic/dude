@@ -25,15 +25,15 @@ module Dude
           stub(registry).roster { {} }
           stub(PlanFile).new('lana', id) { file }
           stub(file).path { path }
-          stub(files).file?(path) { there }
-          stub(files).binread(path) { text }
+          stub(Files).file?(path) { there }
+          stub(Files).binread(path) { text }
         end
 
         def run = expect { sut.call }
 
         describe '#call' do
           context 'with the id in the Plans' do
-            before { mock(terminal).print(text) }
+            before { mock(Terminal).print(text) }
 
             it('prints the file as it is') { sut.call }
           end
@@ -52,8 +52,8 @@ module Dude
             let(:words) { %w[@ lana plan] }
 
             before do
-              mock(terminal).warn(usage.text)
-              mock(terminal).exit(1) { raise SystemExit }
+              mock(Terminal).warn(Usage::TEXT)
+              mock(Terminal).exit(1) { raise SystemExit }
             end
 
             it('prints the usage line and exits') do
@@ -65,7 +65,7 @@ module Dude
             let(:id) { 'rm' }
             let(:text) { "# rm\n" }
 
-            before { mock(terminal).print(text) }
+            before { mock(Terminal).print(text) }
 
             it('reads rm as the id and not as the command') { sut.call }
           end
@@ -80,7 +80,7 @@ module Dude
               stub(CallerLocal).new(registry) { own }
               stub(own).name { 'lana' }
               stub(own).path { '/data/lana/lana.md' }
-              mock(terminal).print(text)
+              mock(Terminal).print(text)
             end
 
             it('takes the plans of that dude') { sut.call }
@@ -109,16 +109,16 @@ module Dude
               stub(colors).tint('mars', nil) { 'MARS' }
               stub(PlanFile).new('mars', id) { mars }
               stub(mars).path { mars_path }
-              stub(files).file?(mars_path) { true }
-              stub(files).binread(mars_path) { "# mars\n" }
+              stub(Files).file?(mars_path) { true }
+              stub(Files).binread(mars_path) { "# mars\n" }
             end
 
             context 'with a file for each' do
               before do
-                mock(terminal).print("LANA\n").ordered
-                mock(terminal).print("# how\n").ordered
-                mock(terminal).print("MARS\n").ordered
-                mock(terminal).print("# mars\n").ordered
+                mock(Terminal).print("LANA\n").ordered
+                mock(Terminal).print("# how\n").ordered
+                mock(Terminal).print("MARS\n").ordered
+                mock(Terminal).print("# mars\n").ordered
               end
 
               it('prints each file under its heading') { sut.call }
@@ -126,10 +126,10 @@ module Dude
 
             context 'with no file for one of them' do
               before do
-                stub(files).file?(mars_path) { false }
-                mock(terminal).print("LANA\n").ordered
-                mock(terminal).print("# how\n").ordered
-                mock(terminal).puts("no file at #{mars_path}").ordered
+                stub(Files).file?(mars_path) { false }
+                mock(Terminal).print("LANA\n").ordered
+                mock(Terminal).print("# how\n").ordered
+                mock(Terminal).puts("no file at #{mars_path}").ordered
               end
 
               it('puts the failure with no heading for that owner') { sut.call }

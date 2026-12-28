@@ -26,14 +26,14 @@ module Dude
         end
 
         shared_examples 'the usage' do
-          before { mock(terminal).warn(usage.text) }
+          before { mock(Terminal).warn(Usage::TEXT) }
 
           it('prints the usage') { run_sut }
           it('exits 1') { expect(run_sut.status).to eq(1) }
         end
 
         context 'when doms is the only word' do
-          before { mock(terminal).puts('🔴 fig 3') }
+          before { mock(Terminal).puts('🔴 fig 3') }
 
           it('prints the doms') { sut.call }
         end
@@ -43,7 +43,7 @@ module Dude
 
           before do
             stub(list).call { '' }
-            dont_allow(terminal).puts
+            dont_allow(Terminal).puts
           end
 
           it('prints nothing') { sut.call }
@@ -52,7 +52,7 @@ module Dude
         context 'when a star word is a filter' do
           let(:words) { %w[doms fig*] }
 
-          before { mock(terminal).puts('🔴 fig 3') }
+          before { mock(Terminal).puts('🔴 fig 3') }
 
           it('prints the doms') { sut.call }
         end
@@ -62,7 +62,7 @@ module Dude
 
           before do
             mock(store).verify!('fig')
-            mock(terminal).puts('🔴 fig 3')
+            mock(Terminal).puts('🔴 fig 3')
           end
 
           it('checks that the dom is known') { sut.call }
@@ -81,7 +81,7 @@ module Dude
               end
               list
             end
-            mock(terminal).puts('fig ⑂ dew')
+            mock(Terminal).puts('fig ⑂ dew')
           end
 
           it('prints only the dom the selection keeps') { sut.call }

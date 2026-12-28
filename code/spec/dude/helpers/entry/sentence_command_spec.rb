@@ -1,5 +1,23 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/helpers/entry/sentence_command'
+require_relative '../../../../lib/dude/helpers/notes/cat_command'
+require_relative '../../../../lib/dude/helpers/power/rm_command'
+require_relative '../../../../lib/dude/helpers/power/on_command'
+require_relative '../../../../lib/dude/helpers/power/off_command'
+require_relative '../../../../lib/dude/helpers/acts/sort_command'
+require_relative '../../../../lib/dude/helpers/notes/eli/command'
+require_relative '../../../../lib/dude/helpers/power/restore_command'
+require_relative '../../../../lib/dude/helpers/acts/color_command'
+require_relative '../../../../lib/dude/helpers/acts/move_command'
+require_relative '../../../../lib/dude/helpers/acts/timeout_command'
+require_relative '../../../../lib/dude/helpers/new_command'
+require_relative '../../../../lib/dude/helpers/views/show_command'
+require_relative '../../../../lib/dude/helpers/acts/message_command'
+require_relative '../../../../lib/dude/helpers/notes/role_command'
+require_relative '../../../../lib/dude/helpers/notes/gig_command'
+require_relative '../../../../lib/dude/helpers/notes/plan_command'
+require_relative '../../../../lib/dude/helpers/notes/section_command'
+require_relative '../../../../lib/dude/helpers/entry/minion_sentence'
 
 SAMPLES = {
   'color' => %w[idol fig.finch color green],
@@ -17,41 +35,41 @@ module Dude
     module Entry
       describe SentenceCommand do
         table = {
-          'on' => commands.commands['on'],
-          'off' => commands.commands['off'],
-          'sort' => commands.commands['sort'],
-          'eli' => commands.commands['eli'],
-          '-rm' => commands.commands['-rm'],
-          'rm' => commands.commands['rm'],
-          'color' => commands.commands['color'],
-          'mv' => commands.commands['mv'],
-          'timeout' => commands.commands['timeout'],
-          'new' => commands.commands['new'],
-          'list' => commands.commands['list'],
-          'message' => commands.commands['message'],
-          'role' => commands.commands['role'],
-          'gig' => commands.commands['gig'],
-          'plan' => commands.commands['plan'],
-          'cat' => commands.commands['cat'],
-          'minion' => commands.commands['minion'],
-          'riley' => commands.commands['riley'],
-          'todo' => commands.commands['todo'],
-          'todos' => commands.commands['todos'],
-          'rules' => commands.commands['rules'],
-          'plans' => commands.commands['plans'],
-          'cards' => commands.commands['cards'],
-          'locals' => commands.commands['locals']
+          'on' => Power::OnCommand,
+          'off' => Power::OffCommand,
+          'sort' => Acts::SortCommand,
+          'eli' => Notes::Eli::Command,
+          '-rm' => Power::RestoreCommand,
+          'rm' => Power::RmCommand,
+          'color' => Acts::ColorCommand,
+          'mv' => Acts::MoveCommand,
+          'timeout' => Acts::TimeoutCommand,
+          'new' => NewCommand,
+          'list' => Views::ShowCommand,
+          'message' => Acts::MessageCommand,
+          'role' => Notes::RoleCommand,
+          'gig' => Notes::GigCommand,
+          'plan' => Notes::PlanCommand,
+          'cat' => Notes::CatCommand,
+          'minion' => MinionSentence,
+          'riley' => Notes::SectionCommand,
+          'todo' => Notes::SectionCommand,
+          'todos' => Notes::SectionCommand,
+          'rules' => Notes::SectionCommand,
+          'plans' => Notes::SectionCommand,
+          'cards' => Notes::SectionCommand,
+          'locals' => Notes::SectionCommand
         }
 
         let(:routes) { table }
         let(:sut) { described_class.new(words, registry) }
         let(:registry) { Object.new }
-        let(:actions) { commands.commands }
+        let(:actions) { Commands::COMMANDS }
 
         before do
-          stub(terminal).warn
-          stub(terminal).exit { |status| raise SystemExit.new(status) }
-          stub(terminal).abort { |message| raise SystemExit.new(1, message) }
+          stub(Terminal).warn
+          stub(Terminal).exit { |status| raise SystemExit.new(status) }
+          stub(Terminal).abort { |message| raise SystemExit.new(1, message) }
         end
 
         def guard(*except)
@@ -76,13 +94,13 @@ module Dude
           let(:list) { Object.new }
 
           before do
-            stub(commands.commands['list']).new(words, registry) do
+            stub(Views::ShowCommand).new(words, registry) do
               list
             end
             mock(list).call
-            guard(commands.commands['list'])
+            guard(Views::ShowCommand)
             dont_allow(Notes).local_named
-            dont_allow(terminal).warn
+            dont_allow(Terminal).warn
           end
 
           it('calls the list command') { sut.call }
@@ -105,13 +123,12 @@ module Dude
         describe 'dom cards taken away' do
           let(:words) { %w[-dom walter cards] }
           let(:command) { Object.new }
-          let(:section) { commands.commands['cards'] }
 
           before do
             dont_allow(Dom).cards
-            stub(section).new(words, registry) { command }
+            stub(Notes::SectionCommand).new(words, registry) { command }
             mock(command).call
-            guard(section)
+            guard(Notes::SectionCommand)
           end
 
           it('is not the cards of the dom') { sut.call }
@@ -145,18 +162,16 @@ module Dude
         end
 
         describe '#call' do
-          let(:text) { usage.text }
-
           context 'when the sentence is dude otter rm' do
             let(:words) { %w[@ otter rm] }
             let(:command) { Object.new }
 
             before do
-              stub(commands.commands['rm']).new(words, registry) do
+              stub(Power::RmCommand).new(words, registry) do
                 command
               end
               mock(command).call
-              guard(commands.commands['rm'])
+              guard(Power::RmCommand)
             end
 
             it('calls the command') { sut.call }
@@ -165,7 +180,7 @@ module Dude
           context 'when on comes with no name' do
             let(:words) { %w[on] }
             let(:command) { Object.new }
-            let(:on_command) { commands.commands['on'] }
+            let(:on_command) { Power::OnCommand }
 
             before do
               mock(on_command).new(%w[on @ dude], registry) { command }
@@ -234,9 +249,9 @@ module Dude
             let(:error) { 'no label for zoo' }
 
             before do
-              stub(actions['sort']).new(words, registry) { sort }
-              stub(sort).call { raise Dom.unknown, error }
-              guard(actions['sort'])
+              stub(Acts::SortCommand).new(words, registry) { sort }
+              stub(sort).call { raise Dom::Unknown, error }
+              guard(Acts::SortCommand)
             end
 
             it('aborts') do
@@ -259,7 +274,7 @@ module Dude
 
               before do
                 dont_allow(Dudes).message
-                mock(terminal).warn(text)
+                mock(Terminal).warn(Usage::TEXT)
                 guard
               end
 
@@ -310,7 +325,7 @@ module Dude
         describe 'bar words that are a message' do
           let(:words) { %w[@ dew bar is closed] }
           let(:command) { Object.new }
-          let(:message) { commands.commands['message'] }
+          let(:message) { Acts::MessageCommand }
 
           before do
             dont_allow(Bar).new
@@ -349,9 +364,9 @@ module Dude
             let(:command) { Object.new }
 
             before do
-              stub(commands.commands['new']).new(words, registry) { command }
+              stub(NewCommand).new(words, registry) { command }
               mock(command).call
-              guard(commands.commands['new'])
+              guard(NewCommand)
               dont_allow(Notes).local_named
             end
 
@@ -361,7 +376,7 @@ module Dude
           context 'when local comes alone' do
             let(:words) { %w[local] }
             let(:command) { Object.new }
-            let(:message) { commands.commands['message'] }
+            let(:message) { Acts::MessageCommand }
 
             before do
               guard(message)
