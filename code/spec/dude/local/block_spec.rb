@@ -161,7 +161,7 @@ describe Dude::Local::Block do
         described_class.new(input, claude, resolver: resolver, tidy: tidy)
       end
 
-      before { stub(File).exist?(path) { true } }
+      before { stub(Dude::Files).exist?(path) { true } }
 
       it('reads the default text') { expect(sut.writable?).to be(true) }
     end

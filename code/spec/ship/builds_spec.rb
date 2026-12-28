@@ -49,8 +49,8 @@ describe Ship::Builds do
     let(:plain) { described_class.new('builds.txt') }
 
     before do
-      stub(File).exist?('builds.txt') { true }
-      stub(File).readlines('builds.txt', chomp: true) { ['1 aaa'] }
+      stub(Dude::Files).exist?('builds.txt') { true }
+      stub(Dude::Files).readlines('builds.txt', chomp: true) { ['1 aaa'] }
     end
 
     it('reads File') { expect(plain.number('ccc')).to eq 2 }

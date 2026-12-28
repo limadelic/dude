@@ -64,8 +64,8 @@ describe Dude::Minion::Definitions, 'with the default files' do
   let(:text) { described_class.new('/h/.claude', '/w').text('walter') }
 
   before do
-    mock(File).exist?(project) { true }
-    mock(File).read(project) { 'of the project' }
+    mock(Dude::Files).exist?(project) { true }
+    mock(Dude::Files).text(project) { 'of the project' }
   end
 
   it('is the file of the project') { expect(text).to eq 'of the project' }

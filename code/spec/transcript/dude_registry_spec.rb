@@ -108,8 +108,8 @@ describe Dude::Transcript::DudeRegistry do
 
     context 'when there is no roster file' do
       before do
-        stub(File).exist?(old_roster) { false }
-        stub(File).exist?(new_roster) { false }
+        stub(files).exist?(old_roster) { false }
+        stub(files).exist?(new_roster) { false }
       end
 
       it('is the state folder, no file') { expect(chosen).to eq(new_roster) }
@@ -117,8 +117,8 @@ describe Dude::Transcript::DudeRegistry do
 
     context 'when only the old file is there' do
       before do
-        stub(File).exist?(old_roster) { true }
-        stub(File).exist?(new_roster) { false }
+        stub(files).exist?(old_roster) { true }
+        stub(files).exist?(new_roster) { false }
       end
 
       it('is the old file') { expect(chosen).to eq(old_roster) }
@@ -126,8 +126,8 @@ describe Dude::Transcript::DudeRegistry do
 
     context 'when both files are there' do
       before do
-        stub(File).exist?(old_roster) { true }
-        stub(File).exist?(new_roster) { true }
+        stub(files).exist?(old_roster) { true }
+        stub(files).exist?(new_roster) { true }
       end
 
       it('is the state folder, both files') { expect(chosen).to eq(new_roster) }

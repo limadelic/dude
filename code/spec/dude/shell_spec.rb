@@ -19,7 +19,7 @@ describe Dude::Shell do
 
     before do
       stub(Process).last_status { status }
-      mock(Tempfile).create('claude') { |&block| block.call(StringIO.new) }
+      mock(files).tempfile('claude') { |&block| block.call(StringIO.new) }
     end
 
     context 'when the child prints' do

@@ -227,8 +227,8 @@ describe Dude::Local::Recap::Lock do
       let(:sut) { described_class.new(path, 0.2, timer:) }
 
       before do
-        stub(FileUtils).mkdir_p('/h')
-        mock(File).open(path, flags) { file }
+        stub(Dude::Files).mkdir_p('/h')
+        mock(Dude::Files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
         stub(file).close
@@ -241,8 +241,8 @@ describe Dude::Local::Recap::Lock do
       let(:sut) { described_class.new(path, 0.2, timer:) }
 
       before do
-        mock(FileUtils).mkdir_p('/h')
-        stub(File).open(path, flags) { file }
+        mock(Dude::Files).mkdir_p('/h')
+        stub(Dude::Files).open(path, flags) { file }
         stub(timer).timeout(0.2) { |&block| block.call }
         stub(file).flock(File::LOCK_EX) { 0 }
         stub(file).close
@@ -333,7 +333,7 @@ describe Dude::Local::Recap::Lock do
     context 'with the default files' do
       let(:bare) { described_class.key(path) }
 
-      before { mock(File).realpath(path) { path } }
+      before { mock(Dude::Files).realpath(path) { path } }
 
       it('keys the path with File') { expect(bare).to eq(expected) }
     end

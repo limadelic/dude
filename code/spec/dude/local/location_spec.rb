@@ -10,9 +10,9 @@ describe Dude::Local::Location do
 
   before do
     stub(Dir).home { home }
-    stub(File).exist?(anything) { false }
-    stub(Dir).exist?(anything) { false }
-    stub(File).realpath(anything) { |path| path }
+    stub(Dude::Files).exist?(anything) { false }
+    stub(Dude::Files).directory?(anything) { false }
+    stub(Dude::Files).realpath(anything) { |path| path }
   end
 
   describe '#expand' do
@@ -45,8 +45,8 @@ describe Dude::Local::Location do
 
     context 'when the file exists' do
       before do
-        stub(File).exist?(path) { true }
-        stub(File).realpath(path) { '/fixture/real/CLAUDE.local.md' }
+        stub(Dude::Files).exist?(path) { true }
+        stub(Dude::Files).realpath(path) { '/fixture/real/CLAUDE.local.md' }
       end
 
       it 'takes the real path of the file' do
@@ -62,8 +62,8 @@ describe Dude::Local::Location do
 
     context 'when the file is missing in a real directory' do
       before do
-        stub(Dir).exist?('/fixture/kent') { true }
-        stub(File).realpath('/fixture/kent') { '/fixture/real' }
+        stub(Dude::Files).directory?('/fixture/kent') { true }
+        stub(Dude::Files).realpath('/fixture/kent') { '/fixture/real' }
       end
 
       it 'takes the real directory with the file name' do
@@ -73,7 +73,7 @@ describe Dude::Local::Location do
 
     context 'when the parent of the file is not a directory' do
       before do
-        stub(File).realpath('/fixture/kent') { '/fixture/real' }
+        stub(Dude::Files).realpath('/fixture/kent') { '/fixture/real' }
       end
 
       it 'takes the path as it is' do

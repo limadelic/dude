@@ -58,16 +58,16 @@ describe Dude::Texts::Global do
     let(:text) { "# Rules\n\n- one\n" }
     let(:edited) { "# Rules\n\n- one\n\n# Added\n\n- two\n" }
 
-    before { stub(File).file?(path) { true } }
+    before { stub(files).file?(path) { true } }
 
     context 'when only read' do
       before do
-        mock(File).binread(path) { text }
+        mock(files).binread(path) { text }
         mock(terminal).print(text)
-        dont_allow(File).write
-        dont_allow(File).binwrite
-        dont_allow(File).open
-        dont_allow(Dir).mkdir
+        dont_allow(files).write
+        dont_allow(files).binwrite
+        dont_allow(files).open
+        dont_allow(files).mkdir_p
       end
 
       it('never changes the file') { sut.run([]) }
@@ -75,12 +75,12 @@ describe Dude::Texts::Global do
 
     context 'when only read as a section' do
       before do
-        mock(File).binread(path) { text }
+        mock(files).binread(path) { text }
         mock(terminal).puts(text)
-        dont_allow(File).write
-        dont_allow(File).binwrite
-        dont_allow(File).open
-        dont_allow(Dir).mkdir
+        dont_allow(files).write
+        dont_allow(files).binwrite
+        dont_allow(files).open
+        dont_allow(files).mkdir_p
       end
 
       it('puts nothing in home') { sut.run(%w[rules]) }
@@ -88,8 +88,8 @@ describe Dude::Texts::Global do
 
     context 'when read again after an edit' do
       before do
-        mock(File).binread(path) { text }
-        mock(File).binread(path) { edited }
+        mock(files).binread(path) { text }
+        mock(files).binread(path) { edited }
       end
 
       def reads_twice = [sut.section?(%w[added]), sut.section?(%w[added])]

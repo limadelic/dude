@@ -10,7 +10,7 @@ describe Dude::Local::Recap::Riley do
   let(:file) { "## Riley\n#{riley}\n## Todo\n- todo: x\n" }
 
   before do
-    stub(File).read(path) { file }
+    stub(Dude::Files).text(path) { file }
   end
 
   shared_examples 'no riley line' do
@@ -34,7 +34,7 @@ describe Dude::Local::Recap::Riley do
 
     context 'when the local file is missing' do
       before do
-        stub(File).read(path) { raise Errno::ENOENT }
+        stub(Dude::Files).text(path) { nil }
       end
 
       it_behaves_like 'no riley line'

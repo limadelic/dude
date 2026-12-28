@@ -9,7 +9,7 @@ describe Dude::Disk::Store do
   describe 'state' do
     let(:text) { '{"last": 1}' }
 
-    before { stub(File).read('/dew/disk.json') { text } }
+    before { stub(files).found('/dew/disk.json') { text } }
 
     it('is the file') { expect(store.state).to eq('last' => 1) }
 
@@ -20,7 +20,7 @@ describe Dude::Disk::Store do
     end
 
     context 'with no file' do
-      before { stub(File).read('/dew/disk.json') { raise Errno::ENOENT } }
+      before { stub(files).found('/dew/disk.json') { nil } }
 
       it('is empty') { expect(store.state).to eq({}) }
     end
@@ -29,7 +29,7 @@ describe Dude::Disk::Store do
   describe 'dudes' do
     let(:text) { '{"silos": {"walter": {}}}' }
 
-    before { stub(File).read('/dew/roster.json') { text } }
+    before { stub(files).found('/dew/roster.json') { text } }
 
     it('come from the roster') { expect(store.dudes).to eq('walter' => {}) }
 
@@ -49,12 +49,8 @@ describe Dude::Disk::Store do
   describe 'write' do
     let(:name) { 'disk.log' }
     let(:text) { "b\n" }
-    let(:temp) { "/dew/#{name}.tmp.#{Process.pid}" }
 
-    before do
-      mock(File).write(temp, text)
-      mock(File).rename(temp, "/dew/#{name}")
-    end
+    before { mock(files).replace("/dew/#{name}", text) }
 
     context 'with a state' do
       let(:name) { 'disk.json' }
@@ -66,20 +62,20 @@ describe Dude::Disk::Store do
     context 'with a full log' do
       let(:text) { "#{"a\n" * 199}b\n" }
 
-      before { stub(Dude::Files).found('/dew/disk.log') { "a\n" * 200 } }
+      before { stub(files).found('/dew/disk.log') { "a\n" * 200 } }
 
       it('keeps two hundred lines') { store.log(["b\n"]) }
     end
 
     context 'with no log' do
-      before { stub(Dude::Files).found('/dew/disk.log') { nil } }
+      before { stub(files).found('/dew/disk.log') { nil } }
 
       it('starts one') { store.log(["b\n"]) }
     end
   end
 
   context 'with no lines' do
-    before { dont_allow(File).write }
+    before { dont_allow(files).replace }
 
     it('leaves the log') { expect(store.log([])).to be_nil }
   end

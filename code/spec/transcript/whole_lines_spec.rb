@@ -18,7 +18,7 @@ describe Dude::Transcript::WholeLines do
     end
   end
 
-  before { stub(File).open(path, 'rb') { |&block| block.call(io) } }
+  before { stub(Dude::Files).open(path, 'rb') { |&block| block.call(io) } }
 
   def read(from, stop)
     [].tap { |got| reader.whole_lines(path, from, stop) { got << _1 } }

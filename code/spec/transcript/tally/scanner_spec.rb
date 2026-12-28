@@ -329,8 +329,8 @@ describe Dude::Transcript::Tally::Scanner do
       let(:sut) { described_class.new(usage:, extractor:) }
 
       before do
-        mock(File).stat(file_path) { stat }
-        mock(File).open(file_path, 'rb') { |&block| block.call(handle) }
+        mock(Dude::Files).stat(file_path) { stat }
+        mock(Dude::Files).open(file_path, 'rb') { |&block| block.call(handle) }
         stub(cache).add('5h', first_record)
         stub(cache).add('5h', last_record)
         stub(cache).mark_file(file_path, mtime, file_size)

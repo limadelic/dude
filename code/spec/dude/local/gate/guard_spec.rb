@@ -149,9 +149,9 @@ describe Dude::Local::Gate::Guard do
 
   before do
     stub(resolver).path { own }
-    stub(File).exist?(is_a(String)) { true }
-    stub(File).directory?(is_a(String)) { false }
-    stub(File).realpath(is_a(String)) { |path| path }
+    stub(Dude::Files).exist?(is_a(String)) { true }
+    stub(Dude::Files).directory?(is_a(String)) { false }
+    stub(Dude::Files).realpath(is_a(String)) { |path| path }
     stub(Dir).home { '/fixture' }
   end
 
@@ -202,28 +202,28 @@ describe Dude::Local::Gate::Guard do
     context 'when another path reaches its own local' do
       let(:alias_path) { '/fixture/alias/CLAUDE.local.local.md' }
 
-      before { stub(File).realpath(alias_path) { own } }
+      before { stub(Dude::Files).realpath(alias_path) { own } }
 
       it('allows the write') { expect(write(alias_path)).to be_nil }
     end
 
     context 'with a symlinked home' do
-      before { stub(File).realpath(link) { own } }
+      before { stub(Dude::Files).realpath(link) { own } }
 
       it('allows its own link') { expect(write(link)).to be_nil }
     end
 
     context 'when the other local does not exist yet' do
       before do
-        stub(File).exist?(other) { false }
-        stub(File).directory?('/fixture/kent') { true }
+        stub(Dude::Files).exist?(other) { false }
+        stub(Dude::Files).directory?('/fixture/kent') { true }
       end
 
       it('refuses the write') { expect(write(other)).to eq(blocked) }
     end
 
     context 'when the other local dir is missing' do
-      before { stub(File).exist?(other) { false } }
+      before { stub(Dude::Files).exist?(other) { false } }
 
       it('refuses the write') { expect(write(other)).to eq(blocked) }
     end

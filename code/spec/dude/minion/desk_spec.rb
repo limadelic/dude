@@ -138,7 +138,7 @@ describe Dude::Minion::Desk do
     let(:file) { '/t/sid/subagents/agent-a1.jsonl' }
     let(:log) { described_class.new(nil, '/h').log('/t/sid.jsonl', 'a1') }
 
-    before { mock(File).foreach(file) { %w[a b] } }
+    before { mock(Dude::Files).foreach(file) { %w[a b] } }
 
     it('has its lines off the disk') { expect(log).to eq %w[a b] }
   end

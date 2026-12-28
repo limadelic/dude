@@ -50,7 +50,7 @@ describe Dude::Settings::SettingsFile do
         let(:raw) { '{ "a": ' }
 
         before do
-          dont_allow(File).write(path, '{}')
+          dont_allow(files).write(path, '{}')
           dont_allow(swap).write
         end
 
@@ -137,8 +137,8 @@ describe Dude::Settings::SettingsFile do
     let(:sut) { described_class.new(path, swap: swap) }
 
     before do
-      stub(File).exist?(path) { true }
-      stub(File).read(path) { '[1]' }
+      stub(Dude::Files).exist?(path) { true }
+      stub(Dude::Files).read(path) { '[1]' }
     end
 
     it('reads the file with File') { expect(sut.read).to be_nil }

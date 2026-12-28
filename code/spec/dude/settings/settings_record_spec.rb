@@ -365,8 +365,8 @@ describe Dude::Settings::SettingsRecord do
     let(:record) { { 'statusLine' => entry } }
 
     before do
-      mock(File).exist?(path) { true }
-      mock(File).delete(path)
+      mock(Dude::Files).exist?(path) { true }
+      mock(Dude::Files).delete(path)
     end
 
     it('deletes the file through File') { sut.forget_bar }

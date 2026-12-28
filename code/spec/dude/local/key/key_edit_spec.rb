@@ -20,8 +20,8 @@ describe Dude::Local::Key::KeyEdit do
 
   context 'when the file has an old line of the key' do
     before do
-      stub(File).read(file) { "- role: old\n" }
-      mock(File).write(file, "- role: nest\n")
+      stub(Dude::Files).read(file) { "- role: old\n" }
+      mock(Dude::Files).write(file, "- role: nest\n")
     end
 
     it('writes the new line') { run }
@@ -29,8 +29,8 @@ describe Dude::Local::Key::KeyEdit do
 
   context 'when the file already has the line' do
     before do
-      stub(File).read(file) { "- role: nest\n" }
-      dont_allow(File).write
+      stub(Dude::Files).read(file) { "- role: nest\n" }
+      dont_allow(Dude::Files).write
     end
 
     it('writes nothing') { run }
@@ -40,8 +40,8 @@ describe Dude::Local::Key::KeyEdit do
     let(:words) { nil }
 
     before do
-      stub(File).read(file) { "- role: old\n" }
-      mock(File).write(file, '')
+      stub(Dude::Files).read(file) { "- role: old\n" }
+      mock(Dude::Files).write(file, '')
     end
 
     it('removes the line') { run }
@@ -49,8 +49,8 @@ describe Dude::Local::Key::KeyEdit do
 
   context 'when the file cannot be read' do
     before do
-      stub(File).read(file) { raise Errno::EACCES }
-      dont_allow(File).write
+      stub(Dude::Files).read(file) { raise Errno::EACCES }
+      dont_allow(Dude::Files).write
     end
 
     it('refuses') { expect { run }.to raise_error(Dude::Refusal, cannot) }

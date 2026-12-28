@@ -112,7 +112,7 @@ describe Dude::Minion::Own, 'with the default disk and resolver' do
 
   before do
     mock(Dude::Local::Resolver).path_of('dune') { own }
-    mock(File).realdirpath(own) { own }.times(3)
+    mock(Dude::Files).realdirpath(own) { own }.times(3)
   end
 
   def edit?(path) = sut.local?('Edit', { 'file_path' => path })

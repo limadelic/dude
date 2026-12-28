@@ -61,8 +61,8 @@ describe Dude::Local::Recap::Words do
   end
 
   before do
-    stub(File).file?(path) { exists }
-    stub(File).foreach(path) { lines }
+    stub(Dude::Files).file?(path) { exists }
+    stub(Dude::Files).foreach(path) { lines }
   end
 
   def typed(content, at = stamp, extra = {})

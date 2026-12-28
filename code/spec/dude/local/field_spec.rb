@@ -8,14 +8,14 @@ describe Dude::Local::Field do
   let(:file) { '/fixture/silo/CLAUDE.local.md' }
 
   describe '#text' do
-    before { stub(File).read(file) { "# silo\n\n- role: keeps the nest\n" } }
+    before { stub(files).text(file) { "# silo\n\n- role: keeps the nest\n" } }
 
     it 'takes the text after the key' do
       expect(sut.text).to eq('keeps the nest')
     end
 
     context 'when the file has no line of the key' do
-      before { stub(File).read(file) { "# silo\n\n- dew: /fixture/dew.md\n" } }
+      before { stub(files).text(file) { "# silo\n\n- dew: /fixture/dew.md\n" } }
 
       it 'takes nothing' do
         expect(sut.text).to be_nil

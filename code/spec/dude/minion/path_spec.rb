@@ -99,7 +99,7 @@ describe Dude::Minion::Path, 'with the default disk' do
 
   let(:sut) { described_class.new('/x/link', '/') }
 
-  before { mock(File).realdirpath('/x/link') { '/x/.claude/plans/a.md' } }
+  before { mock(files).realdirpath('/x/link') { '/x/.claude/plans/a.md' } }
 
   it('allows the real path') { expect(sut.free?).to be true }
 end

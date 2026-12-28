@@ -14,8 +14,8 @@ describe Dude::Local::Session do
   let(:files) { { session_file => session_row, job_file => job_row } }
 
   before do
-    stub(Dir).glob("#{claude}/sessions/*.json") { [session_file] }
-    stub(File).read(anything) do |path|
+    stub(Dude::Files).glob("#{claude}/sessions/*.json") { [session_file] }
+    stub(Dude::Files).read(anything) do |path|
       raise Errno::ENOENT unless files.key?(path)
 
       JSON.generate(files[path])
@@ -90,7 +90,7 @@ describe Dude::Local::Session do
     end
 
     context 'when the session file cannot be read' do
-      before { stub(File).read(session_file) { raise Errno::EACCES } }
+      before { stub(Dude::Files).read(session_file) { raise Errno::EACCES } }
 
       it 'takes the name of the job state' do
         expect(sut.name).to eq('job')
@@ -98,7 +98,7 @@ describe Dude::Local::Session do
     end
 
     context 'when the session file is a directory' do
-      before { stub(File).read(session_file) { raise Errno::EISDIR } }
+      before { stub(Dude::Files).read(session_file) { raise Errno::EISDIR } }
 
       it 'takes the name of the job state' do
         expect(sut.name).to eq('job')

@@ -19,8 +19,8 @@ describe Dude::Local::Folder do
     stub(registry).roster { roster }
     stub(registry).doms { doms }
     stub(registry).all_doms { doms }
-    stub(File).exist?(anything) { false }
-    existing.each { |file| stub(File).exist?(file) { true } }
+    stub(Dude::Files).exist?(anything) { false }
+    existing.each { |file| stub(Dude::Files).exist?(file) { true } }
   end
 
   describe '#path of a don of its dom' do

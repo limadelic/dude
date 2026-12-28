@@ -15,8 +15,8 @@ describe Dude::Texts::Document do
   let(:sut) { described_class.new(file, 'no local', cannot) }
 
   before do
-    stub(File).file?(file) { exists }
-    stub(File).binread(file) { content }
+    stub(Dude::Files).file?(file) { exists }
+    stub(Dude::Files).binread(file) { content }
   end
 
   def exits(words, msg) = expect_abort(msg) { sut.run(words) }

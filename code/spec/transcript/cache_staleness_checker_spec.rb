@@ -107,7 +107,9 @@ describe Dude::Transcript::CacheStalenessChecker do
     let(:sut) { described_class.new(cache_path) }
 
     before do
-      mock(File).read(cache_path, encoding: Encoding::UTF_8) { cache_text }
+      mock(Dude::Files).read(cache_path, encoding: Encoding::UTF_8) do
+        cache_text
+      end
     end
 
     it('reads the cache from File by default') { expect(sut).not_to be_stale }

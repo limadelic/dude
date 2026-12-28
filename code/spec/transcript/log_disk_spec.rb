@@ -8,13 +8,13 @@ describe Dude::Transcript::LogDisk do
   let(:log) { '/log/session.jsonl' }
 
   context 'with a file' do
-    before { mock(File).file?(log) { true } }
+    before { mock(files).file?(log) { true } }
 
     it('tells that it is a file') { expect(sut.file?(log)).to be(true) }
   end
 
   context 'with a size' do
-    before { mock(File).size(log) { 42 } }
+    before { mock(files).size(log) { 42 } }
 
     it('gives the size') { expect(sut.size(log)).to eq(42) }
   end
@@ -22,7 +22,7 @@ describe Dude::Transcript::LogDisk do
   context 'with a glob' do
     let(:both) { [log, '/log/other.jsonl'] }
 
-    before { mock(Dir).glob('/log/*.jsonl') { both } }
+    before { mock(files).glob('/log/*.jsonl') { both } }
 
     it('lists the files') { expect(sut.glob('/log/*.jsonl')).to eq(both) }
   end
@@ -32,7 +32,7 @@ describe Dude::Transcript::LogDisk do
     let(:want) { ["one\n", "two\n"] }
 
     before do
-      mock(File).open(log, 'rb') do |&block|
+      mock(files).open(log, 'rb') do |&block|
         block.call(StringIO.new("one\ntwo\nthr"))
       end
     end
@@ -44,7 +44,7 @@ describe Dude::Transcript::LogDisk do
     let(:lines) { sut.read_lines(log, 4, 100) }
 
     before do
-      mock(File).open(log, 'rb') do |&block|
+      mock(files).open(log, 'rb') do |&block|
         block.call(StringIO.new("one\ntwo\nthr"))
       end
     end

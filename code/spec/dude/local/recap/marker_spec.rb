@@ -7,18 +7,17 @@ describe Dude::Local::Recap::Marker do
 
   let(:sut) { described_class.new(cache) }
   let(:cache) { '/zorb/session.clean.json' }
-  let(:temp) { "/zorb/session.clean.json.tmp.#{Process.pid}" }
   let(:merged) { '2035-01-05T12:00:00.000Z' }
   let(:stamp) { '2035-01-07T12:00:00.000Z' }
   let(:newest) { Time.new(2035, 1, 7, 13, 0, 0, '+01:00') }
   let(:text) { JSON.generate('merged' => merged, 'id-1' => 'ship') }
   let(:written) { [] }
-  let(:renamed) { [] }
 
   before do
-    stub(File).read(cache) { text }
-    stub(File).write(temp, anything) { |_, data| written << JSON.parse(data) }
-    stub(File).rename(temp, cache) { |*paths| renamed << paths }
+    stub(files).read(cache) { text }
+    stub(files).replace(cache, anything) do |_, data|
+      written << JSON.parse(data)
+    end
   end
 
   describe '#time' do
@@ -78,8 +77,8 @@ describe Dude::Local::Recap::Marker do
       expect(written.last['merged']).to eq(stamp)
     end
 
-    it 'renames the temp file over the cache file' do
-      expect(renamed).to eq([[temp, cache]])
+    it 'replaces the cache file once' do
+      expect(written.size).to eq(1)
     end
 
     context 'when the cache file is missing' do
@@ -100,7 +99,7 @@ describe Dude::Local::Recap::Marker do
   end
 
   describe '#write when the file cannot be written' do
-    before { stub(File).write(temp, anything) { raise Errno::ENOSPC } }
+    before { stub(files).replace(cache, anything) { raise Errno::ENOSPC } }
 
     it 'returns nil' do
       expect(sut.write(newest)).to be_nil

@@ -27,9 +27,9 @@ describe Dude::Local::Locals do
     stub(Dude::Local::Folder).new('otter') { folder }
     stub(local_block).lines { lines }
     stub(Dude::Local::LocalsBlock).new('otter', dudes, dir) { local_block }
-    stub(Dir).exist?(dir) { true }
-    stub(File).read { |file| files.fetch(file) { raise Errno::ENOENT } }
-    stub(File).write { |file, content| files[file] = content }
+    stub(Dude::Files).directory?(dir) { true }
+    stub(Dude::Files).text { |file| files[file] }
+    stub(Dude::Files).write { |file, content| files[file] = content }
   end
 
   it('puts the section first when missing') { expect(written).to eq(added) }
@@ -52,7 +52,7 @@ describe Dude::Local::Locals do
   context 'with an empty block and no section' do
     let(:lines) { [] }
 
-    before { dont_allow(File).write }
+    before { dont_allow(Dude::Files).write }
 
     it('writes nothing with an empty block and no section') { sut.call }
   end
@@ -60,15 +60,15 @@ describe Dude::Local::Locals do
   context 'with the text already in place' do
     let(:text) { "#{section}# otter\n\nSome notes.\n" }
 
-    before { dont_allow(File).write }
+    before { dont_allow(Dude::Files).write }
 
     it('writes nothing when the text is the same') { sut.call }
   end
 
   context 'with no folder on disk' do
     before do
-      stub(Dir).exist?(dir) { false }
-      dont_allow(File).write
+      stub(Dude::Files).directory?(dir) { false }
+      dont_allow(Dude::Files).write
     end
 
     it('writes nothing when the core has no folder') { sut.call }
@@ -77,7 +77,7 @@ describe Dude::Local::Locals do
   context 'with a folder of nil' do
     before do
       stub(folder).path { nil }
-      dont_allow(File).write
+      dont_allow(Dude::Files).write
     end
 
     it('writes nothing when the folder of the core is nil') { sut.call }

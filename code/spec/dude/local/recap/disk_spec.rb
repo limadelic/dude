@@ -47,7 +47,7 @@ describe Dude::Local::Recap::Disk do
 
   describe '#replace' do
     before do
-      dont_allow(Tempfile).create
+      dont_allow(Dude::Files).tempfile
       mock(files).tempfile(['.local', '.tmp'], '/h').yields(file)
       mock(file).binmode
     end
@@ -110,8 +110,8 @@ describe Dude::Local::Recap::Disk do
     let(:sut) { described_class.new }
 
     before do
-      mock(File).exist?(path) { true }
-      mock(File).realpath(path) { '/r' }
+      mock(Dude::Files).exist?(path) { true }
+      mock(Dude::Files).realpath(path) { '/r' }
     end
 
     it('resolves the link') { expect(sut.target(path)).to eq('/r') }
@@ -120,7 +120,7 @@ describe Dude::Local::Recap::Disk do
   context 'with the default tempfile' do
     let(:sut) { described_class.new }
 
-    before { mock(Tempfile).create(['.local', '.tmp'], '/h') }
+    before { mock(Dude::Files).tempfile(['.local', '.tmp'], '/h') }
 
     it('asks the default Tempfile, no yield') { write }
   end

@@ -57,8 +57,8 @@ describe Ship::Package do
     let(:version) { plain.build(folder, 5).last }
 
     before do
-      stub(File).read(spec_file) { gemspec }
-      stub(File).write { true }
+      stub(Dude::Files).read(spec_file) { gemspec }
+      stub(Dude::Files).write { true }
     end
 
     it('reads through File') { expect(version).to eq '0.2.6.5' }

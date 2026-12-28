@@ -49,7 +49,7 @@ describe Dude::Transcript::PermissionMode do
     let(:text) { lines.map { "#{_1}\n" }.join }
 
     before do
-      stub(File).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
+      stub(files).open(path, 'rb') { |&block| block.call(StringIO.new(text)) }
     end
 
     context 'with bypass last' do
@@ -148,7 +148,7 @@ describe Dude::Transcript::PermissionMode do
   end
 
   context 'when the file cannot be read' do
-    before { stub(File).open(path, 'rb') { raise Errno::ENOENT } }
+    before { stub(Dude::Files).open(path, 'rb') { raise Errno::ENOENT } }
 
     it('gives nil') { expect(got).to be_nil }
   end

@@ -59,7 +59,9 @@ describe Dude::Transcript::Tally::CacheStore do
 
       before do
         stub(Dude::Transcript::Tally::Cache).new(price_table) { cache }
-        mock(File).read(home_file, encoding: Encoding::UTF_8) { '{"files":{}}' }
+        mock(Dude::Files).read(home_file, encoding: Encoding::UTF_8) do
+          '{"files":{}}'
+        end
         mock(cache).from_h({ 'files' => {} })
       end
 

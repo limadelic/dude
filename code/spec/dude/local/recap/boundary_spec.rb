@@ -16,8 +16,8 @@ describe Dude::Local::Recap::Boundary do
   let(:lines) { [older, typed, newer] }
 
   before do
-    stub(File).file?(path) { exists }
-    stub(File).foreach(path) { lines }
+    stub(Dude::Files).file?(path) { exists }
+    stub(Dude::Files).foreach(path) { lines }
   end
 
   def boundary(time)
