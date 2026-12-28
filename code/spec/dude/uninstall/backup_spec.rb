@@ -1,18 +1,22 @@
 require_relative '../../spec_helper'
 require 'dude/uninstall/backup'
 
-describe Dude::Uninstall::Backup do
-  let(:sut) { described_class.new }
+module Dude
+  class Uninstall
+    describe Backup do
+      let(:sut) { described_class.new }
 
-  describe '#copy' do
-    before { mock(files).cp('/a', '/b') }
+      describe '#copy' do
+        before { mock(files).cp('/a', '/b') }
 
-    it('copies the file') { sut.copy('/a', '/b') }
-  end
+        it('copies the file') { sut.copy('/a', '/b') }
+      end
 
-  describe 'by default' do
-    before { mock(files).cp('/a', '/b') }
+      describe 'by default' do
+        before { mock(files).cp('/a', '/b') }
 
-    it('copies with FileUtils') { sut.copy('/a', '/b') }
+        it('copies with FileUtils') { sut.copy('/a', '/b') }
+      end
+    end
   end
 end
