@@ -6,7 +6,8 @@ module TagPrograms
 
   def tag_programs(scenario)
     names = scenario.tags.map(&:name)
+    green = names.include?('@tcr:green')
     tag_du if names.include?('@du')
-    tag_tcr if names.include?('@tcr')
+    tag_tcr(green) if names.intersect?(%w[@tcr @tcr:green])
   end
 end

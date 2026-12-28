@@ -7,8 +7,14 @@ module Dude
       end
 
       def execute
-        @files.each { |f| @shell.system("git add #{f}") }
-        @shell.system("git commit -m \"TCR: auto-commit\" 2>&1")
+        @shell.system('git', 'add', '--', *@files)
+        @shell.system('git', 'commit', '-m', "TCR: #{names}", '--', *@files)
+      end
+
+      private
+
+      def names
+        @files.map { |f| File.basename(f) }.join(', ')
       end
     end
   end

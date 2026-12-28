@@ -16,3 +16,9 @@ Feature: Tcr says why it cannot run
     * > dude tcr walter_spec.rb walter.rb
       | 1 example, 1 failure      |
       | git checkout -- walter.rb |
+
+  @tcr:green
+  Scenario: Tcr commits green files under their names
+    * > dude tcr lib/walter.rb spec/walter_spec.rb
+      | git add -- lib/walter.rb spec/walter_spec.rb                                      |
+      | git commit -m TCR: walter.rb, walter_spec.rb -- lib/walter.rb spec/walter_spec.rb |
