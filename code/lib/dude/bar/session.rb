@@ -6,6 +6,8 @@ require_relative '../helpers/target/targets'
 module Dude
   class Bar
     class Session
+      Registry = Helpers::Registry
+
       KEY = 'CLAUDE_CODE_SESSION_ID'
 
       def initialize(targets: Helpers.the_targets)
@@ -23,7 +25,7 @@ module Dude
       def dude = find(Grammar.target)
 
       def find(words)
-        registry = Helpers.registry.loaded
+        registry = Registry.loaded
         @targets.new(words, registry, takeover: false).call.first
       end
     end

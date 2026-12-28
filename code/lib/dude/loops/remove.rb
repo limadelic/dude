@@ -7,6 +7,8 @@ require_relative 'line'
 module Dude
   module Loops
     class Remove
+      MessageCommand = Helpers::Acts::MessageCommand
+
       def self.error = Error
 
       Error = Class.new(StandardError)
@@ -37,7 +39,7 @@ module Dude
       def announce(row, kind)
         text = "remove #{row[1]} #{Line.first(row[2])}"
         Terminal.puts Line.fit(
-          Helpers.message.sent(
+          MessageCommand.sent(
             row[0], text,
             kind
           )

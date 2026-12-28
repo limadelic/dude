@@ -14,6 +14,8 @@ module Dude
     def self.local_file(...) = LocalFile.new(...)
 
     class LocalFile
+      include Helpers
+
       def initialize(input = Bar.input)
         @input = input
       end
@@ -42,7 +44,7 @@ module Dude
       end
 
       def path(words)
-        own = Helpers.caller_local(Helpers.registry.loaded)
+        own = CallerLocal.new(Registry.loaded)
         name = own.name || default_name(words)
         Terminal.abort Local.no_session unless name
         file = own.name ? own.path : Local.the_resolver.path_of(name)

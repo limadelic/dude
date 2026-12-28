@@ -15,6 +15,8 @@ module Dude
       def self.twins(...) = Twins.new(...)
 
       class Twins
+        include Helpers
+
         def run
           rows = Loops.agents.rows('--all')
           jobs = Job.reader.call
@@ -29,7 +31,7 @@ module Dude
         private
 
         def doms
-          Helpers.registry.loaded.doms.values.map do |dom|
+          Registry.loaded.doms.values.map do |dom|
             folder(dom['label'])
           end
         end

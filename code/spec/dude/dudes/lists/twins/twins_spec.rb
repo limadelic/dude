@@ -14,7 +14,7 @@ module Dude
           stub(files).realpath { |path| path }
           registry = Object.new
           stub(registry).doms { { 'fig' => { 'label' => label } } }
-          stub(Helpers.registry).loaded { registry }
+          stub(Helpers::Registry).loaded { registry }
           mock(Loops).agents.mock!.rows('--all') { rows }
           stub(Job).reader.stub!.call { [] }
         end

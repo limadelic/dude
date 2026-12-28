@@ -9,7 +9,6 @@ module Dude
       let(:own) { Object.new }
       let!(:document) { Object.new }
       let(:recap) { Object.new }
-      let(:registry) { Object.new }
       let(:resolver) { Object.new }
       let(:base) { Object.new }
       let(:file) { '/fixture/dude/CLAUDE.local.md' }
@@ -28,9 +27,8 @@ module Dude
       let(:unnamed) { 'No local for dude: ask dude to add your row.' }
 
       before do
-        stub(Helpers).registry { registry }
-        stub(registry).loaded { :registry }
-        stub(Helpers).caller_local(:registry) { own }
+        stub(Helpers::Registry).loaded { :registry }
+        stub(Helpers::CallerLocal).new(:registry) { own }
         stub(Env).home { '/fixture/home' }
         stub(Local).the_resolver { resolver }
         stub(Grammar).base_section { base }

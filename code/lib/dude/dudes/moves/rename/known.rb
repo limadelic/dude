@@ -7,6 +7,8 @@ module Dude
     module Moves
       class Rename
         class Known
+          Lookup = Helpers::Lookup
+
           attr_reader :rows, :live
 
           def initialize(registry)
@@ -17,7 +19,7 @@ module Dude
 
           def id(name)
             row = @rows.fetch(name, {})
-            Helpers.lookup(@live).id(name, row)
+            Lookup.new(@live).id(name, row)
           end
 
           def taken?(name, dude)

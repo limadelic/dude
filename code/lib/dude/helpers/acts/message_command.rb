@@ -9,11 +9,7 @@ require_relative '../usage'
 
 module Dude
   module Helpers
-    def self.message = Acts.message
-
     module Acts
-      def self.message = MessageCommand
-
       class MessageCommand
         include Usage
 

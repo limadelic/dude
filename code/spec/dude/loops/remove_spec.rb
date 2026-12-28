@@ -15,7 +15,6 @@ module Dude
         let(:sut) { described_class.new(rows) }
         let(:error) { Error }
         let(:attempt) { Object.new }
-        let(:command) { Object.new }
         let(:line) { Line }
         let(:pair) { [1, 3] }
         let(:one) { [1] }
@@ -24,7 +23,6 @@ module Dude
 
         before do
           stub(Helpers).attempt { attempt }
-          stub(Helpers).message { command }
         end
 
         def sender(name, kind)
@@ -50,7 +48,8 @@ module Dude
         end
 
         def says(name, text, kind)
-          mock(command).sent(name, text, kind) { shown(name, text, kind) }
+          mock(Helpers::Acts::MessageCommand)
+            .sent(name, text, kind) { shown(name, text, kind) }
         end
 
         def prints(name, text, kind)

@@ -6,7 +6,6 @@ module Dude
     describe Session do
       let(:targets) { Object.new }
       let(:registry) { Object.new }
-      let(:loader) { Object.new }
       let(:sut) { described_class.new(targets: targets) }
 
       context 'in a session' do
@@ -33,8 +32,7 @@ module Dude
 
         context 'with the id of a name' do
           before do
-            mock(Helpers).registry { loader }
-            mock(loader).loaded { registry }
+            mock(Helpers::Registry).loaded { registry }
             mock(targets)
               .new(['@', 'lark'], registry, takeover: false) do
                 found
@@ -47,8 +45,7 @@ module Dude
 
         context 'with a look for dude that takes no removed one over' do
           before do
-            mock(Helpers).registry { loader }
-            mock(loader).loaded { registry }
+            mock(Helpers::Registry).loaded { registry }
             mock(targets)
               .new(%w[@ dude], registry, takeover: false) { found }
             stub(found).call { dudes }
@@ -69,8 +66,7 @@ module Dude
           let(:sut) { described_class.new }
 
           before do
-            mock(Helpers).registry { loader }
-            mock(loader).loaded { registry }
+            mock(Helpers::Registry).loaded { registry }
             mock(Helpers).the_targets { targets }
             mock(targets)
               .new(%w[@ dude], registry, takeover: false) { found }

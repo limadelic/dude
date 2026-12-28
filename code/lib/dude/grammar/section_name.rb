@@ -12,6 +12,8 @@ module Dude
     def self.section_name(...) = SectionName.new(...)
 
     class SectionName
+      include Helpers
+
       VERBS = [*Local.body_class.words, 'plan']
 
       def initialize(args, registry)
@@ -65,7 +67,7 @@ module Dude
 
       def short_taken?
         @registry.doms.key?(group.first) ||
-          Helpers.cli.all_commands.key?(group.first)
+          Cli.all_commands.key?(group.first)
       end
 
       def ending_in(word)

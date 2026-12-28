@@ -1,11 +1,14 @@
 require_relative '../local/body'
 require_relative '../terminal'
+require_relative '../helpers/usage'
 
 module Dude
   module Grammar
     def self.help = SentenceHelp
 
     module SentenceHelp
+      include Helpers
+
       LINES = {
         'ls' => ['ls', 'List your dudes'],
         'dom' => ['dom NAME [COMMAND]', 'List the dudes of a dom'],
@@ -84,8 +87,8 @@ module Dude
         return LINES[word] if LINES.key?(word)
         return section(word) if section?(word)
 
-        name = Helpers.cli.map.fetch(word, word).to_s.tr('-', '_')
-        command = Helpers.cli.all_commands[name]
+        name = Cli.map.fetch(word, word).to_s.tr('-', '_')
+        command = Cli.all_commands[name]
         [command.usage, command.description] if command
       end
     end

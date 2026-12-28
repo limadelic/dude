@@ -4,8 +4,6 @@ require_relative '../job/state'
 
 module Dude
   module Helpers
-    def self.lookup(...) = Lookup.new(...)
-
     class Lookup
       def initialize(rows)
         @rows = rows

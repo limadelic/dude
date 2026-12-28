@@ -4,6 +4,8 @@ require_relative '../dude/clock'
 require_relative '../dude/env'
 require_relative '../dude/files'
 require_relative '../dude/terminal'
+require_relative '../dude/helpers/target/move_target'
+require_relative '../dude/helpers/usage'
 
 module Spec
   def self.helpers = Helpers
@@ -13,6 +15,8 @@ module Spec
     Env = Dude::Env
     Files = Dude::Files
     Terminal = Dude::Terminal
+    Target = Dude::Helpers::Target
+    Usage = Dude::Helpers::Usage
 
     def clock = Clock
     def commands = Dude.commands
@@ -23,9 +27,9 @@ module Spec
     def grammar = Dude.grammar
     def known_class = Dude.dudes.known_class
     def terminal = Terminal
-    def move_target(...) = Dude.target.move_target(...)
+    def move_target(...) = Target.move_target(...)
     def ink_colors = Dude.status_line.style.colors
-    def usage = Dude.usage
+    def usage = Usage
     def paint_color = Dude.dudes.color
     def palette = Dude.backgrounds
     def named_type = Dude.filters.named
