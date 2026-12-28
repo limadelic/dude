@@ -1,5 +1,6 @@
 require_relative '../claude/missing'
 require_relative '../hush'
+require_relative '../../env'
 require_relative '../../homes'
 require_relative '../../terminal'
 require_relative 'kit'
@@ -27,7 +28,7 @@ module Dude
 
         def name = @name ||= choice.free
 
-        def folder = @dom ? @dom['path'] : Homes.start(Dir.pwd)
+        def folder = @dom ? @dom['path'] : Homes.start(Env.here)
 
         def blocked = choice.twin(name).then { _1 if _1 && choice.taken?(_1) }
 

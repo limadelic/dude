@@ -3,6 +3,7 @@ require_relative '../../local/resolver'
 require_relative 'eli'
 require_relative 'eli_argv'
 require_relative '../sleep/parked'
+require_relative '../../env'
 require_relative '../../files'
 
 module Dude
@@ -46,7 +47,7 @@ module Dude
         def home_local?
           return false unless path
 
-          File.dirname(path) == Dir.home &&
+          File.dirname(path) == Env.home &&
             File.basename(path).match?(HOME_LOCAL)
         end
 
@@ -110,7 +111,7 @@ module Dude
         end
 
         def resolver
-          @resolver ||= Local::Resolver.new(input, "#{Dir.home}/.claude")
+          @resolver ||= Local::Resolver.new(input, Env.claude)
         end
 
         def input

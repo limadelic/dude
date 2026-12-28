@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../../env'
 require_relative '../../local/field'
 require_relative '../../minion/desk'
 require_relative '../../transcript/dude_registry'
@@ -13,7 +14,7 @@ module Dude
                 '\*{0,2}%s(?:\*{0,2}:|:\*{0,2})'
 
         def self.check(receiver, text, registry)
-          sender = Minion::Desk.new(nil).name(ENV['CLAUDE_CODE_SESSION_ID'])
+          sender = Minion::Desk.new(nil).name(Env.session)
           new(sender, receiver, text, registry).reason
         rescue JSON::ParserError
           nil

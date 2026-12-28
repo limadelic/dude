@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../claude'
 require_relative '../claude/no_state'
 require_relative 'run/keep'
@@ -33,7 +34,7 @@ module Dude
         end
 
         def state_path
-          File.join(Dir.home, '.claude', 'jobs', @job, 'state.json')
+          File.join(Env.claude, 'jobs', @job, 'state.json')
         end
       end
     end

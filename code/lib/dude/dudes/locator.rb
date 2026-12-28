@@ -1,3 +1,4 @@
+require_relative '../env'
 require_relative '../homes'
 require_relative '../files'
 
@@ -34,7 +35,7 @@ module Dude
 
       def role_home = Homes.existing(@home, role, files: @files)
 
-      def user_home = Homes.existing(Dir.home, role, files: @files)
+      def user_home = Homes.existing(Env.home, role, files: @files)
 
       def beside_home = File.join(File.dirname(@home), @base)
 

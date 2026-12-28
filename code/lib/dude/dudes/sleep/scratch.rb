@@ -1,12 +1,13 @@
 require_relative '../../clock'
+require_relative '../../env'
 require_relative '../../files'
 
 module Dude
   module Dudes
     module Sleep
       class Scratch
-        def initialize(job, home: Dir.home, files: Files,
-          base: ENV.fetch('DUDE_SCRATCH', '/tmp/dude/off'))
+        def initialize(job, home: Env.home, files: Files,
+          base: Env.fetch('DUDE_SCRATCH', '/tmp/dude/off'))
           @job, @home, @files = job, home, files
           @base = base
         end

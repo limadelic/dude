@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../files'
 
 module Dude
@@ -5,7 +6,7 @@ module Dude
     module Talk
       class Jobs
         def read(id)
-          Files.text("#{Dir.home}/.claude/jobs/#{id}/state.json")
+          Files.text("#{Env.claude}/jobs/#{id}/state.json")
         end
       end
     end

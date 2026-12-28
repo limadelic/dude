@@ -1,5 +1,6 @@
 require 'json'
 require_relative 'disk'
+require_relative '../../env'
 require_relative '../../job/find'
 
 module Dude
@@ -30,7 +31,7 @@ module Dude
         end
 
         def own_path
-          "#{Dir.home}/.claude/jobs/#{@session[0, 8]}/state.json"
+          "#{Env.claude}/jobs/#{@session[0, 8]}/state.json"
         end
 
         def read_job(path)

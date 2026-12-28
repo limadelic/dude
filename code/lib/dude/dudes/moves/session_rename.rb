@@ -1,6 +1,7 @@
 require 'json'
 require_relative '../../job/state_file'
 require_relative '../../job/find'
+require_relative '../../env'
 require_relative '../../files'
 require_relative 'renamed_flags'
 
@@ -109,7 +110,7 @@ module Dude
         end
 
         def claude
-          "#{Dir.home}/.claude"
+          Env.claude
         end
       end
     end

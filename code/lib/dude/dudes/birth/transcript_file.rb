@@ -1,3 +1,4 @@
+require_relative '../../env'
 require_relative '../../files'
 
 module Dude
@@ -9,7 +10,7 @@ module Dude
         end
 
         def exist?
-          Files.glob("#{Dir.home}/.claude/projects/*/#{@id}.jsonl").any?
+          Files.glob("#{Env.claude}/projects/*/#{@id}.jsonl").any?
         end
       end
     end

@@ -1,4 +1,5 @@
 require_relative 'disk'
+require_relative '../../env'
 require_relative '../../transcript/permission_mode'
 
 module Dude
@@ -20,7 +21,7 @@ module Dude
         private
 
         def newest
-          @disk.glob("#{Dir.home}/.claude/projects/*/#{@session}.jsonl")
+          @disk.glob("#{Env.claude}/projects/*/#{@session}.jsonl")
             .max_by { mtime(_1) }
         end
 

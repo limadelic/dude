@@ -53,7 +53,7 @@ module Dude
         end
 
         def state(job)
-          File.join(Dir.home, '.claude', 'jobs', job, 'state.json')
+          File.join(Env.claude, 'jobs', job, 'state.json')
         end
       end
     end
