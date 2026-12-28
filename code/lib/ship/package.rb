@@ -2,10 +2,9 @@ class Ship
   class Package
     VERSION = /(s\.version\s+= ')([^']+)'/
 
-    def initialize(commit, shell, files: Dude::Files)
+    def initialize(commit, shell)
       @commit = commit
       @shell = shell
-      @files = files
     end
 
     def build(folder, number)
@@ -38,9 +37,9 @@ class Ship
     end
 
     def stamp(path, number)
-      text = @files.read(path)
+      text = Dude::Files.read(path)
       version = "#{text[VERSION, 2]}.#{number}"
-      @files.write(path, meta(text, version))
+      Dude::Files.write(path, meta(text, version))
       version
     end
 

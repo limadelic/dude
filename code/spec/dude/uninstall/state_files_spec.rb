@@ -4,10 +4,9 @@ require 'dude/uninstall/state_files'
 describe Dude::Uninstall::StateFiles do
   include RR::DSL
 
-  let(:args) { { keep: keep, files: files, git: git, mover: mover } }
+  let(:args) { { keep: keep, git: git, mover: mover } }
   let(:sut) { described_class.new('/h', '/f', **args) }
   let(:keep) { [] }
-  let(:files) { Object.new }
   let(:git) { Object.new }
   let(:mover) { Object.new }
   let(:there) { [] }
@@ -167,7 +166,7 @@ describe Dude::Uninstall::StateFiles do
     end
 
     context 'with a GitCheck that says the file is tracked' do
-      let(:sut) { described_class.new('/h', '/f', files: files, mover: mover) }
+      let(:sut) { described_class.new('/h', '/f', mover: mover) }
       let(:there) { ['/h/status.json'] }
       let(:tracked) { ['/h/status.json'] }
       let(:note) { "status.json (#{reason})" }
@@ -178,7 +177,7 @@ describe Dude::Uninstall::StateFiles do
     end
 
     context 'with a file that cannot move' do
-      let(:sut) { described_class.new('/h', '/f', files: files, git: git) }
+      let(:sut) { described_class.new('/h', '/f', git: git) }
       let(:there) { ['/h/status.json'] }
       let(:texts) { { '/h/status.json' => status_json } }
 

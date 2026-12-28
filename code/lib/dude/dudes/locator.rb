@@ -7,10 +7,9 @@ module Dude
     class Locator
       ROOT = 'CLAUDE.local.md'
 
-      def initialize(home, base, files: Files)
+      def initialize(home, base)
         @home = home
         @base = base
-        @files = files
       end
 
       def found
@@ -18,12 +17,12 @@ module Dude
       end
 
       def idol
-        role_home if @files.directory?(role_home)
+        role_home if Files.directory?(role_home)
       end
 
       def owner
         [beside_home, base_home].find do |path|
-          @files.exist?(File.join(path, ROOT))
+          Files.exist?(File.join(path, ROOT))
         end
       end
 
@@ -31,16 +30,16 @@ module Dude
 
       def role = @base.split('.').last.to_s
 
-      def base_home = Homes.existing(@home, @base, files: @files)
+      def base_home = Homes.existing(@home, @base)
 
-      def role_home = Homes.existing(@home, role, files: @files)
+      def role_home = Homes.existing(@home, role)
 
-      def user_home = Homes.existing(Env.home, role, files: @files)
+      def user_home = Homes.existing(Env.home, role)
 
       def beside_home = File.join(File.dirname(@home), @base)
 
       def dude?(dir)
-        @files.directory?(dir) || @files.exist?(File.join(dir, ROOT))
+        Files.directory?(dir) || Files.exist?(File.join(dir, ROOT))
       end
     end
   end

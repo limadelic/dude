@@ -4,12 +4,11 @@ require_relative '../../lib/dude/status_line/bar_snapshot'
 describe Dude::StatusLine::BarSnapshot, '.save' do
   include RR::DSL
 
-  let(:files) { Object.new }
   let(:session) { { 'session_id' => 'abc-123' } }
   let(:models) { { 'counts' => { 'opus' => 2 } } }
   let(:args) { [session, '{"a":1}', 180_000, { 'turns' => 2 }, '/bars'] }
-  let(:save) { described_class.save(*args, files:) }
-  let(:save_models) { described_class.save(*args, models:, files:) }
+  let(:save) { described_class.save(*args) }
+  let(:save_models) { described_class.save(*args, models:) }
   let(:snapshot) do
     {
       'input' => '{"a":1}', 'window' => 180_000,
@@ -81,8 +80,7 @@ end
 describe Dude::StatusLine::BarSnapshot, '.read' do
   include RR::DSL
 
-  let(:files) { Object.new }
-  let(:read) { described_class.read('abc-123', '/bars', files:) }
+  let(:read) { described_class.read('abc-123', '/bars') }
 
   context 'with a saved session' do
     context 'when the file has the snapshot' do
@@ -125,7 +123,7 @@ describe Dude::StatusLine::BarSnapshot, '.read' do
   end
 
   context 'with an invalid id' do
-    let(:read) { described_class.read('../x', '/bars', files:) }
+    let(:read) { described_class.read('../x', '/bars') }
 
     before { dont_allow(files).json }
 

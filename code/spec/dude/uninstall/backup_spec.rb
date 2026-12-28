@@ -4,8 +4,7 @@ require 'dude/uninstall/backup'
 describe Dude::Uninstall::Backup do
   include RR::DSL
 
-  let(:files) { Object.new }
-  let(:sut) { described_class.new(files: files) }
+  let(:sut) { described_class.new }
 
   describe '#copy' do
     before { mock(files).cp('/a', '/b') }
@@ -14,8 +13,8 @@ describe Dude::Uninstall::Backup do
   end
 
   describe 'by default' do
-    before { mock(Dude::Files).cp('/a', '/b') }
+    before { mock(files).cp('/a', '/b') }
 
-    it('copies with FileUtils') { described_class.new.copy('/a', '/b') }
+    it('copies with FileUtils') { sut.copy('/a', '/b') }
   end
 end

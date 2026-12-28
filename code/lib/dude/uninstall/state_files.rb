@@ -18,10 +18,10 @@ module Dude
       }.freeze
 
       def initialize(
-        home, folder, keep: [], files: Files, git: GitCheck.new, mover: Mover
+        home, folder, keep: [], git: GitCheck.new, mover: Mover
       )
         @home, @folder, @keep = home, folder, keep
-        @files, @git, @mover = files, git, mover
+        @git, @mover = git, mover
       end
 
       def run
@@ -31,7 +31,7 @@ module Dude
 
       private
 
-      def file?(path) = @files.file?(File.join(@home, path))
+      def file?(path) = Files.file?(File.join(@home, path))
 
       def review(path)
         from = File.join(@home, path)
@@ -49,7 +49,7 @@ module Dude
       end
 
       def dude_json?(from, keys)
-        data = JSON.parse(@files.read(from))
+        data = JSON.parse(Files.read(from))
         data.is_a?(Hash) && !data.empty? && (data.keys - keys).empty?
       rescue StandardError
         false

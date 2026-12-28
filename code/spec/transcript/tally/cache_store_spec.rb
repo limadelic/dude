@@ -8,9 +8,8 @@ describe Dude::Transcript::Tally::CacheStore do
   let(:path) { '/home/user/.claude/dude/usage_cache.json' }
   let(:home_file) { "#{Spec::Home.dir}/.claude/dude/usage_cache.json" }
   let(:fresh) { { version: 2, files: {}, windows: {} } }
-  let(:files) { Object.new }
   let(:price_table) { Object.new }
-  let(:sut) { described_class.new(path, files:) }
+  let(:sut) { described_class.new(path) }
 
   describe '#load' do
     let(:loaded) { sut.load(price_table).to_h }
@@ -107,7 +106,7 @@ describe Dude::Transcript::Tally::CacheStore do
 
     context 'with an explicit relative path' do
       let(:cache_file) { 'cache/usage_cache.json' }
-      let(:store) { described_class.new(cache_file, files:) }
+      let(:store) { described_class.new(cache_file) }
 
       before { mock(files).save(cache_file, data) }
 
@@ -115,7 +114,7 @@ describe Dude::Transcript::Tally::CacheStore do
     end
 
     context 'with the default path' do
-      let(:store) { described_class.new(files:) }
+      let(:store) { described_class.new }
 
       before { mock(files).save(home_file, data) }
 

@@ -7,9 +7,8 @@ module Dude
       SUBSCRIPTIONS = %w[claude_max claude_pro]
       ENTERPRISE = 'claude_enterprise'
 
-      def initialize(session, files: Files)
+      def initialize(session)
         @session = session
-        @files = files
       end
 
       def subscription?
@@ -40,7 +39,7 @@ module Dude
       end
 
       def read_json
-        @files.json(File.join(Env.home, '.claude.json'))
+        Files.json(File.join(Env.home, '.claude.json'))
       rescue JSON::ParserError, SystemCallError, EncodingError
         nil
       end

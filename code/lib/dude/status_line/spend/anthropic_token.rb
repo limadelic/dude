@@ -11,11 +11,9 @@ module Dude
 
         def initialize(
           path: File.join(Env.claude, '.credentials.json'),
-          file: Files,
           shell: Dude::Shell
         )
           @path = path
-          @file = file
           @shell = shell
         end
 
@@ -26,7 +24,7 @@ module Dude
         private
 
         def file_token
-          token_in(JSON.parse(@file.read(@path)))
+          token_in(JSON.parse(Files.read(@path)))
         rescue StandardError
           nil
         end

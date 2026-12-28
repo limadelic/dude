@@ -8,9 +8,8 @@ module Dude
       class CacheStore
         DEFAULT_PATH = '~/.claude/dude/usage_cache.json'
 
-        def initialize(path = nil, files: Files)
+        def initialize(path = nil)
           @path = path || File.expand_path(DEFAULT_PATH)
-          @files = files
         end
 
         def load(price_table)
@@ -22,13 +21,13 @@ module Dude
         end
 
         def save(cache)
-          @files.save(@path, cache.to_h)
+          Files.save(@path, cache.to_h)
         end
 
         private
 
         def read
-          JSON.parse(@files.read(@path, encoding: Encoding::UTF_8))
+          JSON.parse(Files.read(@path, encoding: Encoding::UTF_8))
         end
       end
     end

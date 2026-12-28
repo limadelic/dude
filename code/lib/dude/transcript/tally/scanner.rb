@@ -10,9 +10,8 @@ module Dude
       class Scanner
         MAX_AGE = 7 * 24 * 3600
 
-        def initialize(files: Files, usage: TranscriptUsage.new,
+        def initialize(usage: TranscriptUsage.new,
           extractor: SessionIdExtractor.new)
-          @files = files
           @usage = usage
           @extractor = extractor
         end
@@ -27,7 +26,7 @@ module Dude
         private
 
         def scan_file(path)
-          stat = @files.stat(path)
+          stat = Files.stat(path)
           return if too_old?(stat) || should_skip?(path, stat)
 
           offset = offset_of(@cache.file_state(path), stat.size)
@@ -77,7 +76,7 @@ module Dude
         end
 
         def read_from(path, offset)
-          @files.open(path, 'rb') do |f|
+          Files.open(path, 'rb') do |f|
             f.seek(offset) if offset > 0
             f.read.b
           end

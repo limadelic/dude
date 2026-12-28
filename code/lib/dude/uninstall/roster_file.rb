@@ -11,12 +11,11 @@ module Dude
       PATH = 'dude/roster.json'.freeze
 
       def initialize(
-        home, folder, files: Files,
+        home, folder,
         lock: Dude::Dudes::Roster::Lock.new(File.join(home, PATH))
       )
         @path = File.join(home, PATH)
         @folder = folder
-        @files = files
         @lock = lock
       end
 
@@ -25,8 +24,8 @@ module Dude
       def doms = section('doms').to_h.select { _2.is_a?(Hash) }
 
       def stop(gone, leaving)
-        return [] unless @files.exist?(@path)
-        return ["#{PATH} (a link, not a file)"] if @files.symlink?(@path)
+        return [] unless Files.exist?(@path)
+        return ["#{PATH} (a link, not a file)"] if Files.symlink?(@path)
         return [PATH] unless movable?(gone, leaving)
         return if emptied?(gone, leaving, read)
 
@@ -34,7 +33,7 @@ module Dude
       end
 
       def run(gone, leaving)
-        return moved unless @files.exist?(@path)
+        return moved unless Files.exist?(@path)
 
         @lock.hold { clear(gone, leaving) }
       end
@@ -90,8 +89,8 @@ module Dude
       end
 
       def copy
-        @files.mkdir_p(File.dirname(copy_path))
-        @files.cp(@path, copy_path)
+        Files.mkdir_p(File.dirname(copy_path))
+        Files.cp(@path, copy_path)
         true
       rescue SystemCallError
         false
@@ -100,7 +99,7 @@ module Dude
       def copy_path = File.join(@folder, PATH)
 
       def read
-        return {} unless @files.exist?(@path)
+        return {} unless Files.exist?(@path)
 
         data = Dude::Dudes::Roster::Shape.new(parsed).call
         data if valid?(data)
@@ -108,7 +107,7 @@ module Dude
         nil
       end
 
-      def parsed = JSON.parse(@files.read(@path))
+      def parsed = JSON.parse(Files.read(@path))
 
       def valid?(data)
         data.is_a?(Hash) && %w[dudes doms].all? do |key|

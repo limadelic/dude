@@ -5,9 +5,8 @@ describe Dude::StatusLine::Spend::SpendCache do
   include RR::DSL
 
   let(:path) { '/h/.claude/.spend-cache.json' }
-  let(:files) { Object.new }
   let(:now) { Time.utc(2026, 12, 26, 10) }
-  let(:sut) { described_class.new(path, files:) }
+  let(:sut) { described_class.new(path) }
   let(:age) { 60 }
   let(:cached) do
     { 'updated_at' => (now - age).iso8601, 'spend' => 25.5, 'limit' => 250.0 }
@@ -133,7 +132,7 @@ describe Dude::StatusLine::Spend::SpendCache do
 
     context 'with no path given' do
       let(:path) { File.expand_path('~/.claude/.spend-cache.json') }
-      let(:sut) { described_class.new(nil, files:) }
+      let(:sut) { described_class.new(nil) }
       let(:age) { 400 }
 
       before { mock(files).write(path, written(35.75, 250.0)) }
@@ -142,7 +141,7 @@ describe Dude::StatusLine::Spend::SpendCache do
     end
 
     context 'with the default path' do
-      let(:sut) { described_class.new(files:) }
+      let(:sut) { described_class.new }
       let(:age) { 400 }
       let(:home) { File.expand_path('~/.claude/.spend-cache.json') }
 

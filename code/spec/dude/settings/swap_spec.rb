@@ -4,8 +4,7 @@ require 'dude/settings/swap'
 describe Dude::Settings::Swap do
   include RR::DSL
 
-  let(:sut) { described_class.new(files:) }
-  let(:files) { Object.new }
+  let(:sut) { described_class.new }
   let(:file) { Object.new }
 
   context 'with the folder and the temp file' do

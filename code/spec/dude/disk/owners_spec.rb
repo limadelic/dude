@@ -5,8 +5,7 @@ describe Dude::Disk::Owners do
   include RR::DSL
 
   let(:dudes) { { 'donny' => {}, 'walter' => { 'id' => 'abcd1234-ef' } } }
-  let(:files) { Object.new }
-  let(:owners) { described_class.new(dudes, files:) }
+  let(:owners) { described_class.new(dudes) }
 
   context 'by the name of the folder past a row with no id' do
     before { dont_allow(files).read }

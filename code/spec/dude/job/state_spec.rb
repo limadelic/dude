@@ -5,10 +5,9 @@ describe Dude::Job::State do
   include RR::DSL
 
   let(:path) { '/fixture/state.json' }
-  let(:files) { Object.new }
   let(:data) { { 'name' => 'robin' } }
   let(:text) { JSON.generate(data) }
-  let(:parsed) { described_class.read(path, files:) }
+  let(:parsed) { described_class.read(path) }
 
   before { stub(files).read(path) { text } }
 

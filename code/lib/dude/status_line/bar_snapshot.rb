@@ -9,12 +9,11 @@ module Dude
 
       def self.home = File.join(Env.claude, 'dude', 'bars')
 
-      def self.save(session, json, window, log = {}, dir = home,
-        models: {}, files: Files)
+      def self.save(session, json, window, log = {}, dir = home, models: {})
         id = usable_id(session)
         return unless id
 
-        files.save(
+        Files.save(
           File.join(dir, "#{id}.json"), snapshot(json, window, log, models)
         )
       rescue SystemCallError
@@ -33,10 +32,10 @@ module Dude
         }
       end
 
-      def self.read(id, dir = home, files: Files)
+      def self.read(id, dir = home)
         return unless id.is_a?(String) && ID.match?(id)
 
-        files.json(File.join(dir, "#{id}.json"))
+        Files.json(File.join(dir, "#{id}.json"))
       rescue JSON::ParserError, SystemCallError
         nil
       end

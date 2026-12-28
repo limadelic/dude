@@ -5,9 +5,8 @@ describe Dude::StatusLine::Account do
   include RR::DSL
 
   let(:path) { File.expand_path('~/.claude.json') }
-  let(:files) { Dude::Files }
   let(:session) { {} }
-  let(:sut) { described_class.new(session, files: files) }
+  let(:sut) { described_class.new(session) }
 
   def reads(data)
     stub(files).json(path) { data }

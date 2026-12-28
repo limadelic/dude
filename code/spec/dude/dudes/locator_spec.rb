@@ -4,8 +4,7 @@ require_relative '../../../lib/dude/dudes/locator'
 describe Dude::Dudes::Locator do
   include RR::DSL
 
-  let(:sut) { described_class.new(home, base, files: files) }
-  let(:files) { Object.new }
+  let(:sut) { described_class.new(home, base) }
   let(:home) { '/fixture/home' }
   let(:base) { 'silo' }
   let(:user) { '/user' }

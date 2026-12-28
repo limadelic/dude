@@ -1,4 +1,5 @@
 require_relative 'env'
+require_relative 'files'
 
 module Dude
   module Homes
@@ -12,10 +13,10 @@ module Dude
 
     def self.all(folder, name) = [old(folder, name), make(folder, name)]
 
-    def self.existing(folder, name, files:)
+    def self.existing(folder, name)
       was = old(folder, name)
       new = make(folder, name)
-      files.exist?(was) && !files.exist?(new) ? was : new
+      Files.exist?(was) && !Files.exist?(new) ? was : new
     end
 
     def self.start(path) = path.sub(INSIDE, '')

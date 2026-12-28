@@ -7,10 +7,9 @@ module Dude
     class SettingsFile
       MODE = 0o644
 
-      def initialize(path, swap: Swap.new, files: Files)
+      def initialize(path, swap: Swap.new)
         @path = path
         @swap = swap
-        @files = files
       end
 
       def read
@@ -25,20 +24,20 @@ module Dude
         @swap.write(path, "#{JSON.pretty_generate(data)}\n", mode_of(path))
       end
 
-      def writable? = @files.writable?(@path)
+      def writable? = Files.writable?(@path)
 
       private
 
       def text
-        @files.exist?(@path) ? @files.read(@path) : '{}'
+        Files.exist?(@path) ? Files.read(@path) : '{}'
       end
 
       def target
-        @files.exist?(@path) ? @files.realpath(@path) : @path
+        Files.exist?(@path) ? Files.realpath(@path) : @path
       end
 
       def mode_of(path)
-        @files.exist?(path) ? @files.stat(path).mode & 0o7777 : MODE
+        Files.exist?(path) ? Files.stat(path).mode & 0o7777 : MODE
       end
     end
   end

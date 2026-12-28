@@ -5,11 +5,10 @@ describe Dude::Settings::SettingsRecord do
   include RR::DSL
 
   let(:path) { '/h/dude/settings.json' }
-  let(:files) { Object.new }
   let(:store) { Object.new }
   let(:exists) { true }
   let(:record) { {} }
-  let(:sut) { described_class.new(path, files:) }
+  let(:sut) { described_class.new(path) }
   let(:entry) do
     { 'type' => 'command', 'command' => '/opt/dude bar', 'padding' => 0 }
   end
@@ -353,7 +352,7 @@ describe Dude::Settings::SettingsRecord do
   end
 
   describe 'the default path' do
-    let(:sut) { described_class.new(files:) }
+    let(:sut) { described_class.new }
 
     before { mock(Dude::Local::Session).home { '/h' } }
 

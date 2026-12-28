@@ -7,9 +7,8 @@ module Dude
     class Owners
       ID = 8
 
-      def initialize(dudes, files: Files)
+      def initialize(dudes)
         @dudes = dudes
-        @files = files
         @jobs = Hash.new { |memo, path| memo[path] = read(path) }
       end
 
@@ -31,7 +30,7 @@ module Dude
       end
 
       def read(path)
-        state = Dude::Job::State.read("#{path}/state.json", files: @files)
+        state = Dude::Job::State.read("#{path}/state.json")
         [state.slice('sessionId', 'resumeSessionId').transform_keys(&:to_sym)]
       rescue JSON::ParserError, SystemCallError
         []

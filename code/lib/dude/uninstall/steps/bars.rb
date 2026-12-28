@@ -15,14 +15,14 @@ module Dude
         FILE = /\A(.+)\.json(\.tmp\.\d+)?\z/
 
         def initialize(
-          home, folder, files: Files, shell: Shell, mover: Mover
+          home, folder, shell: Shell, mover: Mover
         )
           @dir, @folder = [home, folder].map { File.join(_1, 'dude', 'bars') }
-          @files, @shell, @mover = files, shell, mover
+          @shell, @mover = shell, mover
         end
 
         def run
-          return [] if @files.symlink?(@dir) || !@files.directory?(@dir)
+          return [] if Files.symlink?(@dir) || !Files.directory?(@dir)
 
           sweep
           []
@@ -34,8 +34,8 @@ module Dude
 
         def sweep
           tracked = git_names
-          @files.children(@dir).each { move(_1, tracked) } if tracked
-          @files.rmdir(@dir) if @files.empty?(@dir)
+          Files.children(@dir).each { move(_1, tracked) } if tracked
+          Files.rmdir(@dir) if Files.empty?(@dir)
         end
 
         def move(name, tracked)
@@ -46,7 +46,7 @@ module Dude
         end
 
         def own?(name, from, tracked)
-          return false if tracked.include?(name) || !@files.lstat(from).file?
+          return false if tracked.include?(name) || !Files.lstat(from).file?
 
           ours?(name[FILE, 1]) && shape?(from)
         end
@@ -56,7 +56,7 @@ module Dude
         end
 
         def shape?(path)
-          data = JSON.parse(@files.read(path))
+          data = JSON.parse(Files.read(path))
           data.is_a?(Hash) && SHAPES.include?(data.keys.sort)
         rescue StandardError
           false
@@ -75,7 +75,7 @@ module Dude
 
         def outside?
           Pathname.new(@dir).ascend
-            .none? { @files.exist?(_1 + '.git') }
+            .none? { Files.exist?(_1 + '.git') }
         end
       end
     end

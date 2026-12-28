@@ -5,10 +5,9 @@ describe Dude::Local::Recap::Disk do
   include RR::DSL
 
   let(:path) { '/h/CLAUDE.local.md' }
-  let(:files) { Object.new }
   let(:file) { Object.new }
   let(:stat) { Object.new }
-  let(:sut) { described_class.new(files:) }
+  let(:sut) { described_class.new }
   let(:exists) { true }
   let(:write) { sut.replace(path, 'new') }
 
@@ -47,7 +46,6 @@ describe Dude::Local::Recap::Disk do
 
   describe '#replace' do
     before do
-      dont_allow(Dude::Files).tempfile
       mock(files).tempfile(['.local', '.tmp'], '/h').yields(file)
       mock(file).binmode
     end

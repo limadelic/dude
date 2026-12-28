@@ -4,8 +4,7 @@ describe Ship::Package do
   include RR::DSL
 
   let(:shell) { Object.new }
-  let(:files) { Object.new }
-  let(:sut) { described_class.new('abc123', shell, files: files) }
+  let(:sut) { described_class.new('abc123', shell) }
   let(:folder) { '/x' }
   let(:calls) { [] }
   let(:built) { sut.build(folder, 5) }

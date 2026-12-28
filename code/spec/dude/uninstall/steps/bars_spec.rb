@@ -4,9 +4,8 @@ require 'dude/uninstall/steps/bars'
 describe Dude::Uninstall::Steps::Bars do
   include RR::DSL
 
-  let(:sut) { described_class.new('/h', '/f', files:, shell:, mover:) }
+  let(:sut) { described_class.new('/h', '/f', shell:, mover:) }
   let(:result) { sut.run }
-  let(:files) { Object.new }
   let(:shell) { Object.new }
   let(:status) { Object.new }
   let(:stat) { Object.new }
@@ -252,7 +251,7 @@ describe Dude::Uninstall::Steps::Bars do
     end
 
     context 'with the default shell' do
-      let(:sut) { described_class.new('/h', '/f', files:, mover:) }
+      let(:sut) { described_class.new('/h', '/f', mover:) }
 
       before { mock(Dude::Shell).capture3(*git) { raise Errno::ENOENT } }
 
@@ -260,7 +259,7 @@ describe Dude::Uninstall::Steps::Bars do
     end
 
     context 'with the default mover' do
-      let(:sut) { described_class.new('/h', '/f', files:, shell:) }
+      let(:sut) { described_class.new('/h', '/f', shell:) }
 
       before do
         mock(Dude::Uninstall::Mover).move(

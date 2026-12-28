@@ -6,11 +6,10 @@ describe Dude::Local::Recap::Lock do
 
   let(:path) { '/h/session.clean.lock' }
   let(:flags) { File::RDWR | File::CREAT }
-  let(:files) { Object.new }
   let(:timer) { Object.new }
   let(:file) { Object.new }
   let(:work) { Object.new }
-  let(:sut) { described_class.new(path, 0.2, files:, timer:) }
+  let(:sut) { described_class.new(path, 0.2, timer:) }
   let(:outcome) { sut.call { :ok } }
 
   describe '#call' do
@@ -40,7 +39,7 @@ describe Dude::Local::Recap::Lock do
 
     context 'when the path is another one' do
       let(:other) { '/h/other.clean.lock' }
-      let(:sut) { described_class.new(other, 0.2, files:, timer:) }
+      let(:sut) { described_class.new(other, 0.2, timer:) }
 
       before do
         stub(files).mkdir_p('/h')
@@ -78,7 +77,7 @@ describe Dude::Local::Recap::Lock do
     end
 
     context 'when no limit is given' do
-      let(:sut) { described_class.new(path, files:, timer:) }
+      let(:sut) { described_class.new(path, timer:) }
 
       before do
         stub(files).mkdir_p('/h')
@@ -252,7 +251,7 @@ describe Dude::Local::Recap::Lock do
     end
 
     context 'with the default timer' do
-      let(:sut) { described_class.new(path, 0.2, files:) }
+      let(:sut) { described_class.new(path, 0.2) }
 
       before do
         stub(files).mkdir_p('/h')
@@ -267,8 +266,8 @@ describe Dude::Local::Recap::Lock do
   end
 
   describe '.key' do
-    let(:key) { described_class.key(path, files:) }
-    let(:relative) { described_class.key('a.lock', files:) }
+    let(:key) { described_class.key(path) }
+    let(:relative) { described_class.key('a.lock') }
     let(:expanded) { File.expand_path('a.lock') }
     let(:dir) { '/u/.claude/dude/locks/' }
     let(:digest) { '08a1635eb33301c4d1a09f0b321df2a1aab7bca4.lock' }
@@ -289,7 +288,7 @@ describe Dude::Local::Recap::Lock do
     end
 
     context 'when realpath fails for a relative path' do
-      let(:target) { described_class.key(expanded, files:) }
+      let(:target) { described_class.key(expanded) }
 
       before { stub(files).realpath(expanded) { raise Errno::EACCES } }
 
@@ -303,7 +302,7 @@ describe Dude::Local::Recap::Lock do
     end
 
     context 'when the path is a link' do
-      let(:link) { described_class.key('/h/link.clean.lock', files:) }
+      let(:link) { described_class.key('/h/link.clean.lock') }
 
       before do
         stub(files).realpath('/h/link.clean.lock') { path }
@@ -320,7 +319,7 @@ describe Dude::Local::Recap::Lock do
     end
 
     context 'when two paths are given' do
-      let(:other) { described_class.key('/h/other.clean.lock', files:) }
+      let(:other) { described_class.key('/h/other.clean.lock') }
 
       before do
         stub(files).realpath('/h/other.clean.lock') { '/h/other.clean.lock' }

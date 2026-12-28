@@ -6,10 +6,9 @@ describe Dude::StatusLine::Spend::AnthropicToken do
   include RR::DSL
 
   let(:path) { '/creds.json' }
-  let(:file) { Object.new }
   let(:shell) { Object.new }
   let(:status) { Object.new }
-  let(:sut) { described_class.new(path:, file:, shell:) }
+  let(:sut) { described_class.new(path:, shell:) }
   let(:home) { File.expand_path('~/.claude/.credentials.json') }
   let(:keychain) do
     ['security', 'find-generic-password', '-s', 'Claude Code-credentials', '-w']
@@ -34,19 +33,19 @@ describe Dude::StatusLine::Spend::AnthropicToken do
 
   describe '#fetch' do
     context 'with a credentials file' do
-      before { stub(file).read(path) { json } }
+      before { stub(files).read(path) { json } }
 
       it('the credentials file token') { expect(token).to eq 'file_token' }
     end
 
     context 'with a file that raises Interrupt' do
-      before { stub(file).read(path) { raise Interrupt } }
+      before { stub(files).read(path) { raise Interrupt } }
 
       it('file raises Interrupt') { expect { token }.to raise_error(Interrupt) }
     end
 
     context 'with no file' do
-      before { mock(file).read(path) { raise Errno::ENOENT } }
+      before { mock(files).read(path) { raise Errno::ENOENT } }
 
       context 'with a failed keychain' do
         before { key_fails }
@@ -93,7 +92,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
       'a file of no token' => '{}'
     }.each do |name, text|
       context "with #{name}" do
-        before { stub(file).read(path) { text } }
+        before { stub(files).read(path) { text } }
 
         context 'with a failed keychain' do
           before { key_fails }

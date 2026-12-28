@@ -10,11 +10,10 @@ describe Dude::Uninstall::RosterFile do
   let(:path) { '/h/dude/roster.json' }
   let(:copy) { '/f/dude/roster.json' }
   let(:name) { 'dude/roster.json' }
-  let(:files) { Object.new }
   let(:store) { Object.new }
   let(:git) { Object.new }
   let(:lock) { Object.new }
-  let(:sut) { described_class.new('/h', '/f', files:, lock:) }
+  let(:sut) { described_class.new('/h', '/f', lock:) }
   let(:exists) { true }
   let(:link) { false }
   let(:tracked) { false }
@@ -343,7 +342,7 @@ describe Dude::Uninstall::RosterFile do
 
   context 'with the default lock' do
     reads
-    let(:sut) { described_class.new('/h', '/f', files:) }
+    let(:sut) { described_class.new('/h', '/f') }
 
     before { mock(Dude::Dudes::Roster::Lock).new(path) { lock } }
 

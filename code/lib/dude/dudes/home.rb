@@ -13,7 +13,7 @@ module Dude
       def self.there?(path) = Files.exist?(path)
 
       def path
-        Homes.existing(@folder, @name, files: Files)
+        Homes.existing(@folder, @name)
       end
 
       def self.files(name, dom)

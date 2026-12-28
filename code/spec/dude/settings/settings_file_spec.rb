@@ -7,8 +7,7 @@ describe Dude::Settings::SettingsFile do
   let(:path) { '/h/settings.json' }
   let(:target) { '/h/real.json' }
   let(:swap) { Object.new }
-  let(:files) { Object.new }
-  let(:sut) { described_class.new(path, swap: swap, files: files) }
+  let(:sut) { described_class.new(path, swap: swap) }
   let(:data) { { 'theme' => 'dark', 'env' => { 'A' => '1' } } }
   let(:body) do
     <<~JSON
@@ -145,7 +144,7 @@ describe Dude::Settings::SettingsFile do
   end
 
   context 'with the default swap' do
-    let(:sut) { described_class.new(path, files: files) }
+    let(:sut) { described_class.new(path) }
 
     before do
       stub(Dude::Settings::Swap).new.with_no_args { swap }

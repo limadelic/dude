@@ -4,9 +4,8 @@ require_relative '../../../lib/dude/local/resolver'
 describe Dude::Local::Resolver do
   include RR::DSL
 
-  let(:sut) { described_class.new(input, claude, files: files) }
+  let(:sut) { described_class.new(input, claude) }
   let(:path) { sut.path }
-  let(:files) { Object.new }
   let(:input) { { 'session_id' => 'sid', 'cwd' => home } }
   let(:claude) { '/fixture/.claude' }
   let(:home) { '/fixture/silo' }
@@ -38,18 +37,6 @@ describe Dude::Local::Resolver do
     stub(registry).all_doms { doms }
     stub(Dude::Local::Session).new('sid', claude) { session }
     stub(session).name { name }
-    stub(files).exist?(anything) do |file|
-      file.include?('/.claude/silos/') && !file.end_with?('.md')
-    end
-    stub(files).directory?(anything) { false }
-    stub(files).directory?(kent_dir) { kent_on }
-    stub(files).directory?(full_dir) { plum_dir }
-    stub(files).realpath(anything) { |file| file }
-    stub(files).realpath(home) { home }
-    stub(files).exist?(root) { !root_text.nil? }
-    stub(files).exist?(idol_file) { idol_local }
-    stub(files).exist?(full_file) { plum_local }
-    stub(files).exist?(kent_root) { !kent_text.nil? || idol_local }
     stub(Dude::Files).exist?(anything) do |file|
       file.include?('/.claude/silos/') && !file.end_with?('.md')
     end
@@ -141,7 +128,6 @@ describe Dude::Local::Resolver do
     let(:sibling_file) { '/fixture/wren/CLAUDE.local.md' }
 
     before do
-      stub(files).exist?(sibling_file) { true }
       stub(Dude::Files).exist?(sibling_file) { true }
       stub(Dude::Local::Text).read(sibling_file) do
         "# Locals\n\n- wren ⑂ moss: x.md\n"
@@ -178,7 +164,6 @@ describe Dude::Local::Resolver do
       let(:want) { '/fixture/dom/bay/.claude/silos/moss/CLAUDE.local.md' }
 
       before do
-        stub(files).exist?(want) { true }
         stub(Dude::Files).exist?(want) { true }
         stub(Dude::Local::Text).read(want) { '' }
       end
@@ -199,7 +184,6 @@ describe Dude::Local::Resolver do
       let(:want) { '/fixture/dom/bay/.claude/dudes/moss/CLAUDE.local.md' }
 
       before do
-        stub(files).exist?(want) { true }
         stub(Dude::Files).exist?(want) { true }
         stub(Dude::Local::Text).read(want) { '' }
       end
@@ -300,7 +284,6 @@ describe Dude::Local::Resolver do
       let(:want) { '/fixture/moss/notes/CLAUDE.local.md' }
 
       before do
-        stub(files).exist?('/fixture/moss/CLAUDE.local.md') { true }
         stub(Dude::Files).exist?('/fixture/moss/CLAUDE.local.md') { true }
         stub(Dude::Local::Text).read('/fixture/moss/CLAUDE.local.md') do
           "# Locals\n\n- moss: notes/CLAUDE.local.md\n"
@@ -327,7 +310,6 @@ describe Dude::Local::Resolver do
 
     before do
       stub(env).home { '/user' }
-      stub(files).exist?(cwd_file) { true }
       stub(Dude::Files).exist?(cwd_file) { true }
       stub(Dude::Files).exist?(user_file) { true }
     end
@@ -460,7 +442,6 @@ describe Dude::Local::Resolver do
       let(:want) { "#{home}/CLAUDE.local.md" }
 
       before do
-        stub(files).directory?("#{home}/.claude/silos/el") { true }
         stub(Dude::Files).directory?("#{home}/.claude/silos/el") { true }
       end
 
@@ -474,7 +455,6 @@ describe Dude::Local::Resolver do
       let(:want) { "#{home}/CLAUDE.local.md" }
 
       before do
-        stub(files).directory?("#{home}/.claude/silos/elita") { true }
         stub(Dude::Files).directory?("#{home}/.claude/silos/elita") { true }
       end
 
@@ -488,8 +468,6 @@ describe Dude::Local::Resolver do
       let(:want) { "#{home}/CLAUDE.local.md" }
 
       before do
-        stub(files).directory?("#{home}/.claude/silos/plum") { true }
-        stub(files).directory?("#{home}/.claude/silos/plum.kano") { true }
         stub(Dude::Files).directory?("#{home}/.claude/silos/plum") { true }
         stub(Dude::Files).directory?("#{home}/.claude/silos/plum.kano") { true }
       end
@@ -585,7 +563,6 @@ describe Dude::Local::Resolver do
       let(:want) { "#{home}/.claude/silos/benito/CLAUDE.local.fandango.md" }
 
       before do
-        stub(files).directory?("#{home}/.claude/silos/benito") { true }
         stub(Dude::Files).directory?("#{home}/.claude/silos/benito") { true }
       end
 
@@ -671,7 +648,6 @@ describe Dude::Local::Resolver do
       let(:want) { '/fixture/pdd/fandango/CLAUDE.local.md' }
 
       before do
-        stub(files).exist?(pdd_root) { true }
         stub(Dude::Files).exist?(pdd_root) { true }
         stub(Dude::Local::Text).read(pdd_root) { pdd_text }
       end
@@ -686,7 +662,6 @@ describe Dude::Local::Resolver do
       let(:want) { '/fixture/pdd/x.md' }
 
       before do
-        stub(files).exist?(pdd_root) { true }
         stub(Dude::Files).exist?(pdd_root) { true }
         stub(Dude::Local::Text).read(pdd_root) do
           "# Locals\n\n- fandango: x.md\n"
@@ -707,7 +682,6 @@ describe Dude::Local::Resolver do
       let(:want) { '/fixture/pdd/a/CLAUDE.local.md' }
 
       before do
-        stub(files).exist?(pdd_root) { true }
         stub(Dude::Files).exist?(pdd_root) { true }
         stub(Dude::Local::Text).read(pdd_root) { pdd_text }
       end

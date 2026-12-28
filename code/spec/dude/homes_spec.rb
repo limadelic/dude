@@ -21,9 +21,8 @@ describe Dude::Homes do
   end
 
   describe '.existing' do
-    subject { described_class.existing(folder, 'robin', files: files) }
+    subject { described_class.existing(folder, 'robin') }
 
-    let(:files) { Object.new }
     let(:old_disk) { false }
     let(:new_disk) { false }
 
