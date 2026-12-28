@@ -1,8 +1,12 @@
 require_relative 'path/host'
 
 module Spec
+  def self.open_check = OpenCheck
+
   module OpenCheck
     NAMES = %w[open xdg-open]
+
+    def self.names = NAMES
 
     def self.run(dirs, env, flags, names = NAMES)
       found = paths(env, flags, names)

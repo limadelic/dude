@@ -20,6 +20,8 @@ module Spec
     def paint_color = Dude.dudes.color
     def palette = Dude.backgrounds
     def named_type = Dude.filters.named
+    def open_names = Spec.open_check.names
+    def path_guard = Spec.path.guard
     def claude_class = Dude.dudes.claude
     def dudes_module = Dude.dudes
 

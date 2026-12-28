@@ -87,57 +87,64 @@ SPAWN_LETS = [
   ['true with options', 'Process', :spawn, ['true', { out: File::NULL }]]
 ]
 
-describe Spec::SpawnGuard do
-  let(:through) { Spec::Through.new }
+module Spec
+  describe SpawnGuard do
+    let(:through) { Through.new }
 
-  before { Spec::SpawnGuard.through = through }
-  after { Spec::SpawnGuard.through = Spec::Through.new }
+    before { SpawnGuard.through = through }
+    after { SpawnGuard.through = Through.new }
 
-  def way(owner, name, args, &block)
-    (owner ? Object.const_get(owner) : self).send(name, *args, &block)
-  end
-
-  def ls(&block) = way('Process', :spawn, ['ls'], &block)
-
-  def private?(name) = Kernel.private_method_defined?(name)
-
-  describe 'refuses' do
-    let(:error) { Spec::SpawnGuardError }
-
-    before { dont_allow(through).call }
-
-    SPAWN_WAYS.each do |label, *call, msg|
-      it(label) { expect { way(*call) }.to raise_error(error, msg) }
+    def way(owner, name, args, &block)
+      (owner ? Object.const_get(owner) : self).send(name, *args, &block)
     end
-  end
 
-  describe 'lets' do
-    before { mock(through).call.with_any_args }
+    def ls(&block) = way('Process', :spawn, ['ls'], &block)
 
-    SPAWN_LETS.each do |label, *call|
-      it(label) { expect { way(*call) }.not_to raise_error }
+    def private?(name) = Kernel.private_method_defined?(name)
+
+    describe 'refuses' do
+      let(:error) { SpawnGuardError }
+
+      before { dont_allow(through).call }
+
+      SPAWN_WAYS.each do |label, *call, msg|
+        it(label) { expect { way(*call) }.to raise_error(error, msg) }
+      end
     end
+
+    describe 'lets' do
+      before { mock(through).call.with_any_args }
+
+      SPAWN_LETS.each do |label, *call|
+        it(label) { expect { way(*call) }.not_to raise_error }
+      end
+    end
+
+    describe 'the way through' do
+      before { mock(through).call(anything, Process, 'ls') { |*, &b| b.call } }
+
+      it('gives back what it returns') { expect(ls { :done }).to be :done }
+    end
+
+    describe 'a fork from an allowed caller' do
+      before { mock(through).call(anything, Process) { :forked } }
+
+      it('goes to the way through') { expect(ForkCaller.start).to be :forked }
+    end
+
+    describe 'a fork by caller path' do
+      def forking?(path) = SpawnGuard.forking_user?(path)
+
+      it('lets shell fork') { expect(forking?('dude/shell.rb')).to be true }
+      it('refuses launcher') do
+        expect(forking?('pomo/launcher.rb')).to be false
+      end
+
+      it('refuses another file') do
+        expect(forking?('pomo/state.rb')).to be false
+      end
+    end
+
+    it('keeps system private') { expect(private?(:system)).to be true }
   end
-
-  describe 'the way through' do
-    before { mock(through).call(anything, Process, 'ls') { |*, &b| b.call } }
-
-    it('gives back what it returns') { expect(ls { :done }).to be :done }
-  end
-
-  describe 'a fork from an allowed caller' do
-    before { mock(through).call(anything, Process) { :forked } }
-
-    it('goes to the way through') { expect(ForkCaller.start).to be :forked }
-  end
-
-  describe 'a fork by caller path' do
-    def forking?(path) = Spec::SpawnGuard.forking_user?(path)
-
-    it('lets shell fork') { expect(forking?('dude/shell.rb')).to be true }
-    it('refuses launcher') { expect(forking?('pomo/launcher.rb')).to be false }
-    it('refuses another file') { expect(forking?('pomo/state.rb')).to be false }
-  end
-
-  it('keeps system private') { expect(private?(:system)).to be true }
 end
