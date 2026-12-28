@@ -14,7 +14,7 @@ describe Dude::Helpers::Notes::CallerSection do
   let(:named) { %w[@ wren ⑂ sprig todo] }
   let(:jobs) { [] }
   let(:painted) { "\e[38;2;0;0;0;48;2;22;163;74mwren ⑂ sprig\e[0m\n- call\n" }
-  let(:ask) { "No local for moth: ask dude to add your row.\n" }
+  let(:ask) { "failed: No local for moth: ask dude to add your row.\n" }
   let(:roster) do
     { 'wren ⑂ sprig' => { 'parent' => 'wren', 'fork' => 'sprig' } }
   end

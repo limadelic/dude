@@ -26,8 +26,8 @@ module Dude
 
       def print_local(words)
         file = path(words)
-        missing = "no local at #{Homes.tilde(file)}"
-        unreadable = "cannot read #{Homes.tilde(file)}"
+        missing = "failed: no local at #{Homes.tilde(file)}"
+        unreadable = "failed: cannot read #{Homes.tilde(file)}"
         Document.new(file, missing, unreadable).run(words)
       end
 
@@ -43,7 +43,7 @@ module Dude
         name = own.name || default_name(words)
         abort Local::Block::NO_SESSION unless name
         file = own.name ? own.path : Local::Resolver.path_of(name)
-        file || abort(Local::Block.missing(name))
+        file || abort("failed: #{Local::Block.missing(name)}")
       end
 
       def default_name(words)

@@ -34,7 +34,7 @@ module Dude
         def refusal
           return Grammar::SentenceHelp.line(bare.word) if bare.unknown_word?
 
-          "#{bare.word} takes no name"
+          "failed: #{bare.word} takes no name"
         end
 
         def named_local?

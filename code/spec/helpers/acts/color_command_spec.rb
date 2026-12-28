@@ -236,9 +236,10 @@ describe Dude::Helpers::Acts::ColorCommand do
 
     context 'with no dude in the set' do
       let(:here) { [] }
+      let(:default) { Dude::Grammar::Name::DEFAULT }
 
       it 'aborts with no dude named the default' do
-        expect_abort("failed: no dude named dude\n") { run }
+        expect_abort("failed: no dude named #{default}\n") { run }
       end
     end
   end

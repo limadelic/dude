@@ -14,14 +14,14 @@ describe Dude::Texts::LocalFile do
   let(:cwd_hook) { '{"cwd":"/tmp"}' }
   let(:event_hook) { '{"hook_event_name":"SessionStart"}' }
   let(:big_hook) { hook.chop + ',"pad":"' + ('x' * 200_000) + '"}' }
-  let(:no_local) { 'no local at ~/lanes/walter/CLAUDE.local.md' }
-  let(:cannot_read) { 'cannot read ~/lanes/walter/CLAUDE.local.md' }
-  let(:no_file) { 'no local at /fixture/dude/CLAUDE.local.md' }
-  let(:cannot_file) { 'cannot read /fixture/dude/CLAUDE.local.md' }
-  let(:no_elsewhere) { 'no local at /elsewhere/walter/CLAUDE.local.md' }
-  let(:unread) { 'cannot read /elsewhere/walter/CLAUDE.local.md' }
+  let(:no_local) { 'failed: no local at ~/lanes/walter/CLAUDE.local.md' }
+  let(:cannot_read) { 'failed: cannot read ~/lanes/walter/CLAUDE.local.md' }
+  let(:no_file) { 'failed: no local at /fixture/dude/CLAUDE.local.md' }
+  let(:cannot_file) { 'failed: cannot read /fixture/dude/CLAUDE.local.md' }
+  let(:no_elsewhere) { 'failed: no local at /elsewhere/walter/CLAUDE.local.md' }
+  let(:unread) { 'failed: cannot read /elsewhere/walter/CLAUDE.local.md' }
   let(:none) { "failed: run this in a dude's session, with ! in front" }
-  let(:unnamed) { 'No local for dude: ask dude to add your row.' }
+  let(:unnamed) { 'failed: No local for dude: ask dude to add your row.' }
 
   before do
     stub(Dude::Helpers).registry { :registry }

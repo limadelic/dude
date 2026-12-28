@@ -11,8 +11,8 @@ module Dude
       end
 
       def run(words)
-        missing = 'no global CLAUDE.md'
-        unreadable = 'cannot read the global CLAUDE.md'
+        missing = 'failed: no global CLAUDE.md'
+        unreadable = 'failed: cannot read the global CLAUDE.md'
         Document.new(@path, missing, unreadable).run(words)
       end
 

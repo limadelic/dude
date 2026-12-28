@@ -57,7 +57,7 @@ Feature: Cat prints the local files the caller reads
   Scenario: A caller with a row and no local file gets the ask from cat
     * > dude cat
       """
-      No local for dusk: ask dude to add your row.
+      failed: No local for dusk: ask dude to add your row.
       """
 
   @dude:sprig
@@ -108,7 +108,7 @@ Feature: Cat prints the local files the caller reads
   Scenario: After a set cat is refused, not sent
     * > dude dom fig fork sprig cat
       """
-      cat takes no name
+      failed: cat takes no name
       """
 
   @dude:sprig

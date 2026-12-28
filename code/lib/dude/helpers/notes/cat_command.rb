@@ -48,7 +48,7 @@ module Dude
         def own_local
           name = own.name
           path = own.path
-          abort Dude::Local::Block.missing(name) unless path &&
+          abort "failed: #{Dude::Local::Block.missing(name)}" unless path &&
             File.exist?(path)
 
           print Dude::Local::Text.read(path)

@@ -74,7 +74,7 @@ Feature: Local prints the local of this session, or one section of it
   @roster:sprigless @dude:sprig
   Scenario: Local with no local file says so
     * > dude local
-      | no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
+      | failed: no local at ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
 
   @roster:bloom @dude:sprig
   Scenario: Local shows its New section and its todo
@@ -158,7 +158,7 @@ Feature: Local prints the local of this session, or one section of it
   @roster:roled
   Scenario: A dude name before local with no local says so
     * > dude fig.dash local
-      | no local at ~/fig/.claude/silos/dash/CLAUDE.local.md |
+      | failed: no local at ~/fig/.claude/silos/dash/CLAUDE.local.md |
 
   @roster:forkshort @dude:lark
   Scenario: A command word before todo is the caller's section, not a fork's

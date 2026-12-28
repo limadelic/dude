@@ -156,15 +156,15 @@ describe Dude::Helpers::Entry::SentenceCommand do
 
     {
       'a command word after a name' =>
-        [%w[@ dew help], 'help takes no name'],
+        [%w[@ dew help], 'failed: help takes no name'],
       'a lone command word after a name' =>
-        [%w[@ dew tcr], 'tcr takes no name'],
+        [%w[@ dew tcr], 'failed: tcr takes no name'],
       'a lone command word after a set' =>
-        [%w[loops recap], 'recap takes no name'],
+        [%w[loops recap], 'failed: recap takes no name'],
       'a lone bar after a set' =>
-        [%w[loops bar], 'bar takes no name'],
+        [%w[loops bar], 'failed: bar takes no name'],
       'bar with a known word after a set' =>
-        [%w[loops bar brain], 'bar takes no name']
+        [%w[loops bar brain], 'failed: bar takes no name']
     }.each do |name, (sentence, text)|
       context "when #{name}" do
         let(:words) { sentence }

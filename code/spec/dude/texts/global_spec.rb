@@ -8,8 +8,8 @@ describe Dude::Texts::Global do
   let(:claude_path) { '/fixture/home/.claude/CLAUDE.md' }
   let(:document) { Object.new }
   let(:sut) { described_class.new(path) }
-  let(:missing) { 'no global CLAUDE.md' }
-  let(:unreadable) { 'cannot read the global CLAUDE.md' }
+  let(:missing) { 'failed: no global CLAUDE.md' }
+  let(:unreadable) { 'failed: cannot read the global CLAUDE.md' }
 
   describe '#run' do
     context 'with no words' do

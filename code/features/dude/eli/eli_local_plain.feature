@@ -14,4 +14,4 @@ Feature: Dude lints the local of dude in a plain shell with eli
   @roster:plainless
   Scenario: Eli local with no local file says so
     * > dude eli local
-      | no local at ~/fig/.claude/silos/dude/CLAUDE.local.md |
+      | failed: no local at ~/fig/.claude/silos/dude/CLAUDE.local.md |

@@ -92,4 +92,4 @@ Feature: Global prints the global CLAUDE.md, or one section of it
   @roster:checked
   Scenario: No global file says so
     * > dude global
-      | no global CLAUDE.md |
+      | failed: no global CLAUDE.md |
