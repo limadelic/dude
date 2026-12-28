@@ -4,8 +4,7 @@ require_relative '../../../lib/dude/dudes/home'
 describe Dude::Dudes::Home do
   include RR::DSL
 
-  let(:sut) { described_class.new(folder, 'fig', 'robin', **roles) }
-  let(:roles) { { files: } }
+  let(:sut) { described_class.new(folder, 'fig', 'robin') }
   let(:folder) { '/fixture/fig' }
   let(:claude_dir) { "#{folder}/.claude" }
   let(:dudes) { "#{claude_dir}/dudes" }
@@ -15,7 +14,6 @@ describe Dude::Dudes::Home do
   let(:local_md) { "#{path}/CLAUDE.local.md" }
   let(:claude) { "You are robin, a solo of fig.\n" }
   let(:local) { "# robin\n" }
-  let(:files) { Object.new }
   let(:silos_there) { false }
   let(:home_there) { false }
   let(:claude_there) { false }
@@ -140,7 +138,7 @@ describe Dude::Dudes::Home do
   end
 
   describe 'make with no dom' do
-    let(:sut) { described_class.new(folder, nil, 'finch', **roles) }
+    let(:sut) { described_class.new(folder, nil, 'finch') }
     let(:path) { "#{dudes}/finch" }
     let(:silos) { "#{claude_dir}/silos/finch" }
 

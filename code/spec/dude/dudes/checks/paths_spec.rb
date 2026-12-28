@@ -6,7 +6,6 @@ describe Dude::Dudes::Checks::Paths do
 
   let(:agents) { Object.new }
   let(:resolver) { Object.new }
-  let(:files) { Object.new }
   let(:resolved) { Object.new }
   let(:path) { '/fixture/gnat/CLAUDE.local.md' }
   let(:there) { true }
@@ -14,7 +13,7 @@ describe Dude::Dudes::Checks::Paths do
   let(:rows) { [row] }
   let(:input) { row }
   let(:sut) do
-    described_class.new(agents: agents, resolver: resolver, files: files)
+    described_class.new(agents: agents, resolver: resolver)
   end
 
   before do

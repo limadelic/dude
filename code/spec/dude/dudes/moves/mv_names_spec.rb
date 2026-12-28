@@ -4,7 +4,6 @@ require_relative '../../../../lib/dude/dudes/moves/mv_names'
 describe Dude::Dudes::Moves::MvNames do
   include RR::DSL
 
-  let(:files) { Object.new }
   let(:home) { '/h' }
   let(:md) { '/h/CLAUDE.md' }
   let(:local) { '/h/CLAUDE.local.md' }
@@ -12,8 +11,8 @@ describe Dude::Dudes::Moves::MvNames do
   let(:texts) { { md => "You are otter.\n", local => "# otter\n" } }
   let(:unreadable) { nil }
   let(:new_name) { 'wren' }
-  let(:sut) { described_class.new(home, 'otter', new_name, files:) }
-  let(:none) { described_class.new(nil, 'otter', 'wren', files:) }
+  let(:sut) { described_class.new(home, 'otter', new_name) }
+  let(:none) { described_class.new(nil, 'otter', 'wren') }
 
   before do
     [md, local].each do |path|

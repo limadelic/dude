@@ -23,9 +23,7 @@ describe Dude::Dudes::Home do
   end
 
   describe 'discard' do
-    let(:sut) { described_class.new(folder, nil, 'walter', **roles) }
-    let(:roles) { { files: } }
-    let(:files) { Object.new }
+    let(:sut) { described_class.new(folder, nil, 'walter') }
     let(:home_there) { false }
     let(:md_there) { false }
     let(:local_there) { false }

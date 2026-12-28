@@ -15,18 +15,13 @@ module Dude
                                'go in it, and in no other CLAUDE.local.md.'
         }.freeze
 
-        def initialize(
-          path,
-          registry = Transcript::DudeRegistry.path,
-          files: Files
-        )
+        def initialize(path, registry = Transcript::DudeRegistry.path)
           @path = File.expand_path(path)
           @registry = registry
-          @files = files
         end
 
         def call
-          return unless @files.exist?(@path)
+          return unless Files.exist?(@path)
           return Terminal.puts(stranger) unless home?
 
           Terminal.puts(format(LABELS.fetch(File.basename(@path)), @path))
@@ -42,7 +37,7 @@ module Dude
         end
 
         def text
-          return @files.read(@path) unless @files.size(@path) > LIMIT
+          return Files.read(@path) unless Files.size(@path) > LIMIT
 
           "Read #{@path} now, all of it, before you do anything else."
         end
@@ -54,7 +49,7 @@ module Dude
         end
 
         def rows
-          text = @files.found(@registry, encoding: Encoding::UTF_8)
+          text = Files.found(@registry, encoding: Encoding::UTF_8)
           return {} unless text
 
           Roster::Shape.new(JSON.parse(text)).call.fetch('dudes', {})

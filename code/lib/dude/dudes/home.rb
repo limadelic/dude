@@ -4,9 +4,8 @@ require_relative '../files'
 module Dude
   module Dudes
     class Home
-      def initialize(folder, dom, name, files: Files)
+      def initialize(folder, dom, name)
         @folder, @dom, @name = folder, dom, name
-        @files = files
         @made = {}
         @new = {}
       end
@@ -14,7 +13,7 @@ module Dude
       def self.there?(path) = Files.exist?(path)
 
       def path
-        Homes.existing(@folder, @name, files: @files)
+        Homes.existing(@folder, @name, files: Files)
       end
 
       def self.files(name, dom)
@@ -25,16 +24,16 @@ module Dude
       def make
         @made = missing
         @new = Home.files(@name, @dom).reject { |file, _| there?(file) }
-        @files.mkdir_p(path)
+        Files.mkdir_p(path)
         @new.each { write(_1, _2) }
       end
 
       def discard
-        return unless @files.exist?(path)
+        return unless Files.exist?(path)
         return drop_new unless @made[:home]
 
-        @files.mv(path, @files.mktmpdir)
-        made_dirs.each { @files.rmdir(_1) if @files.empty?(_1) }
+        Files.mv(path, Files.mktmpdir)
+        made_dirs.each { Files.rmdir(_1) if Files.empty?(_1) }
       end
 
       def parent = File.dirname(path)
@@ -43,8 +42,8 @@ module Dude
 
       def missing
         {
-          claude: !@files.exist?(claude), parent: !@files.directory?(parent),
-          home: !@files.exist?(path)
+          claude: !Files.exist?(claude), parent: !Files.directory?(parent),
+          home: !Files.exist?(path)
         }
       end
 
@@ -52,14 +51,14 @@ module Dude
         [(parent if @made[:parent]), (claude if @made[:claude])].compact
       end
 
-      def there?(file) = @files.exist?(File.join(path, file))
+      def there?(file) = Files.exist?(File.join(path, file))
 
-      def drop_new = @new.each_key { @files.delete(File.join(path, _1)) }
+      def drop_new = @new.each_key { Files.delete(File.join(path, _1)) }
 
       def claude = File.join(@folder, '.claude')
 
       def write(file, text)
-        @files.write(File.join(path, file), text)
+        Files.write(File.join(path, file), text)
       end
     end
   end

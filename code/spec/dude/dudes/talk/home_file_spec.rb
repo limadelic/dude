@@ -7,7 +7,6 @@ describe Dude::Dudes::Talk::HomeFile do
   let(:home) { '/h/fig' }
   let(:path) { "#{home}/CLAUDE.md" }
   let(:registry) { '/h/roster.json' }
-  let(:files) { Object.new }
   let(:rows) do
     { 'ann' => { 'home' => '/h/ann' }, 'fig' => { 'home' => home } }
   end
@@ -21,7 +20,7 @@ describe Dude::Dudes::Talk::HomeFile do
     "not a dude of this machine: #{home}; " \
       'open claude there and answer the trust prompt'
   end
-  let(:sut) { described_class.new(path, registry, files:) }
+  let(:sut) { described_class.new(path, registry) }
 
   before do
     stub(files).exist?(path) { exists }
@@ -42,7 +41,7 @@ describe Dude::Dudes::Talk::HomeFile do
 
     context 'when the path has a dot folder' do
       let(:sut) do
-        described_class.new("#{home}/./CLAUDE.md", registry, files:)
+        described_class.new("#{home}/./CLAUDE.md", registry)
       end
 
       it('prints the path line, then the file') { sut.call }
@@ -73,7 +72,7 @@ describe Dude::Dudes::Talk::HomeFile do
     end
 
     context 'with the default registry' do
-      let(:sut) { described_class.new(path, files:) }
+      let(:sut) { described_class.new(path) }
 
       before { mock(Dude::Transcript::DudeRegistry).path { registry } }
 

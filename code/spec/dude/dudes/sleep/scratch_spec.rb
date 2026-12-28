@@ -21,9 +21,8 @@ describe Dude::Dudes::Sleep::Scratch do
   let(:vault_to) { "#{target}/vault" }
   let(:link) { "#{parked}/latest" }
   let(:link_to) { "#{target}/latest" }
-  let(:files) { Object.new }
   let(:stat) { Object.new }
-  let(:sut) { described_class.new(job, home:, base:, files:) }
+  let(:sut) { described_class.new(job, home:, base:) }
 
   def entry(path, directory: false)
     node = Object.new
@@ -323,7 +322,7 @@ describe Dude::Dudes::Sleep::Scratch do
   end
 
   describe 'the base' do
-    let(:sut) { described_class.new(job, home:, files:) }
+    let(:sut) { described_class.new(job, home:) }
 
     before do
       mock(env).fetch('DUDE_SCRATCH', '/tmp/dude/off') { '/tmp/dude/off' }
@@ -339,7 +338,7 @@ describe Dude::Dudes::Sleep::Scratch do
 
   describe 'the defaults' do
     context 'with the default home' do
-      let(:sut) { described_class.new(job, base:, files:) }
+      let(:sut) { described_class.new(job, base:) }
 
       before do
         mock(env).home { home }

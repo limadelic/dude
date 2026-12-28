@@ -4,12 +4,11 @@ require_relative '../../../../../lib/dude/dudes/moves/relocate/merge'
 describe Dude::Dudes::Moves::Relocate::Merge, '#call' do
   include RR::DSL
 
-  let(:files) { Object.new }
   let(:notice) do
     'both had CLAUDE.local.md: the old one is CLAUDE.local.md.bak'
   end
 
-  let(:sut) { described_class.new('fig', 'dude/plum', files:) }
+  let(:sut) { described_class.new('fig', 'dude/plum') }
 
   context 'when both homes have the local' do
     before do
