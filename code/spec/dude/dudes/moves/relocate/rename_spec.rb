@@ -46,7 +46,7 @@ module Dude
           end
           let(:locals_out) { written[locals_path] }
 
-          before { store(files) }
+          before { store(Files) }
 
           def store(fs)
             stub(fs).exist? { |path| disk.key?(path) }
@@ -63,7 +63,7 @@ module Dude
           end
 
           def decode(path, opts)
-            disk.fetch(path) { raise files.gone }.dup.force_encoding(
+            disk.fetch(path) { raise Files::Gone }.dup.force_encoding(
               opts.fetch(:encoding, locale)
             )
           end
@@ -160,7 +160,7 @@ module Dude
           end
 
           describe 'call' do
-            before { mock(files).mv(home, target) }
+            before { mock(Files).mv(home, target) }
 
             it('moves the folder') { written }
 
@@ -291,7 +291,7 @@ module Dude
               let(:locale) { Encoding.find('BINARY') }
 
               before do
-                mock(files).read(locals_path, encoding: 'UTF-8') { locals }
+                mock(Files).read(locals_path, encoding: 'UTF-8') { locals }
               end
 
               it('reads Locals as UTF-8') do
@@ -302,7 +302,7 @@ module Dude
 
           describe 'call before the folder moves' do
             before do
-              mock(files).mv(home, target) do
+              mock(Files).mv(home, target) do
                 expect(disk[locals_path]).to eq(locals_want)
               end
             end
@@ -311,7 +311,7 @@ module Dude
           end
 
           describe 'call without a folder move' do
-            before { dont_allow(files).mv }
+            before { dont_allow(Files).mv }
 
             context 'under a parent that is not silos' do
               let(:home) { '/fixture/fig/otter' }

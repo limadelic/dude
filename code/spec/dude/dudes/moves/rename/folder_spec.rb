@@ -31,13 +31,13 @@ module Dude
           end
 
           context 'with a home not on disk' do
-            before { stub(files).exist?('/h/otter') { false } }
+            before { stub(Files).exist?('/h/otter') { false } }
 
             it_behaves_like 'a folder with nothing to do'
           end
 
           context 'with a home on disk' do
-            before { stub(files).exist?('/h/otter') { true } }
+            before { stub(Files).exist?('/h/otter') { true } }
 
             context 'that calls Relocate::Rename' do
               before do
@@ -58,7 +58,7 @@ module Dude
               end
 
               context 'that moves' do
-                before { stub(files).exist?('/h/wren') { taken } }
+                before { stub(Files).exist?('/h/wren') { taken } }
 
                 it('has the homes of Relocate::Rename') do
                   expect(sut.homes).to eq(homes)

@@ -7,7 +7,6 @@ module Dude
   module Dudes
     module Lists
       describe List do
-        let(:backgrounds) { palette }
         let(:sut) do
           described_class.new(
             agents, store, registry, jobs, struck: struck, assignment: places
@@ -769,12 +768,16 @@ module Dude
           end
           let(:lines) { sut.call.split("\n") }
 
-          let(:one) { "  \e[38;2;0;0;0;#{backgrounds['green']}mrec.one\e[0m" }
+          let(:prefix) { "  \e[38;2;0;0;0;" }
+          let(:one) do
+            "#{prefix}#{SessionColors::BACKGROUNDS['green']}mrec.one\e[0m"
+          end
           let(:gone) do
-            "  \e[38;2;0;0;0;#{backgrounds['purple']}m\e[2;9mrec.gone\e[0m"
+            "#{prefix}#{SessionColors::BACKGROUNDS['purple']}m" \
+            "\e[2;9mrec.gone\e[0m"
           end
           let(:fresh) do
-            "  \e[38;2;0;0;0;#{backgrounds['cyan']}m\e[1mrec.new\e[0m"
+            "#{prefix}#{SessionColors::BACKGROUNDS['cyan']}m\e[1mrec.new\e[0m"
           end
 
           it('paints a live row') { expect(lines).to include(one) }
@@ -1042,7 +1045,9 @@ module Dude
             end
             let(:job_list) { [{ color: 'green', sessionId: 's1' }] }
 
-            let(:green) { "🎳 \e[38;2;0;0;0;#{backgrounds['green']}mbeta\e[0m" }
+            let(:green) do
+              "🎳 \e[38;2;0;0;0;#{SessionColors::BACKGROUNDS['green']}mbeta\e[0m"
+            end
 
             it('prints it on its color') { expect(beta_dons).to eq(green) }
           end

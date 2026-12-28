@@ -10,14 +10,14 @@ module Dude
           let(:path) { '/wren/CLAUDE.md' }
 
           before do
-            stub(files).file?(path) { true }
-            stub(files).binread(path) { "You are wren, a solo of fig.\nkeep".b }
+            stub(Files).file?(path) { true }
+            stub(Files).binread(path) { "You are wren, a solo of fig.\nkeep".b }
           end
 
           describe 'a CLAUDE.md that cannot be written' do
             before do
-              stub(files).binwrite { raise files.refused }
-              mock(terminal).puts("left: #{path}")
+              stub(Files).binwrite { raise Files::Refused }
+              mock(Terminal).puts("left: #{path}")
             end
 
             it('says that it is left and raises nothing') { sut.call }
@@ -27,8 +27,8 @@ module Dude
             let(:text) { "You are wren, a solo of plum.\nkeep" }
 
             before do
-              mock(files).binwrite(path, text.b)
-              dont_allow(terminal).puts
+              mock(Files).binwrite(path, text.b)
+              dont_allow(Terminal).puts
             end
 
             it('prints nothing') { sut.call }

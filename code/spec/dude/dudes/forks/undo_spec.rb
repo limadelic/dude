@@ -7,7 +7,6 @@ module Dude
       describe Undo do
         let(:sut) { described_class.new(*items) }
         let(:items) { [Object.new, Object.new] }
-        let(:hush) { Hush }
         let(:error) { RuntimeError.new('boom') }
         let(:failed) { sut.call { raise error } }
 
@@ -17,7 +16,7 @@ module Dude
           end
 
           context 'when nothing fails' do
-            before { dont_allow(hush).each }
+            before { dont_allow(Hush).each }
 
             it('drops nothing') { sut.call { 'done' } }
           end
@@ -25,8 +24,8 @@ module Dude
 
         context 'when the work fails' do
           before do
-            stub(hush).quiet
-            stub(hush).each(items)
+            stub(Hush).quiet
+            stub(Hush).each(items)
           end
 
           it 'returns the same error' do
@@ -44,8 +43,8 @@ module Dude
 
         context 'when the items are dropped' do
           before do
-            stub(hush).each(items) { |all, &drop| all.each(&drop) }
-            mock(hush).quiet.ordered
+            stub(Hush).each(items) { |all, &drop| all.each(&drop) }
+            mock(Hush).quiet.ordered
             items.each { |item| mock(item).drop.ordered }
           end
 
@@ -54,8 +53,8 @@ module Dude
 
         context 'when the undo fails' do
           before do
-            stub(hush).quiet
-            stub(hush).each { raise 'stuck' }
+            stub(Hush).quiet
+            stub(Hush).each { raise 'stuck' }
           end
 
           it 'raises the error of the undo' do

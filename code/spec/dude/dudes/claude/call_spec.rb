@@ -17,12 +17,10 @@ module Dude
         let(:err) { '' }
         let(:sut) { described_class.new }
         let(:result) { sut.run('stop', '1a2b3c4d', chdir: folder) }
-        let(:failed) { Failed }
-        let(:missing) { Missing }
-        let(:gone) { raise_error(failed, "no folder #{folder}") }
-        let(:no_room) { raise_error(failed, 'no room') }
-        let(:slow) { raise_error(failed, 'warning: slow start') }
-        let(:full) { raise_error(failed, 'full ⑂') }
+        let(:gone) { raise_error(Failed, "no folder #{folder}") }
+        let(:no_room) { raise_error(Failed, 'no room') }
+        let(:slow) { raise_error(Failed, 'warning: slow start') }
+        let(:full) { raise_error(Failed, 'full ⑂') }
         let(:spawned) { [out, err, status] }
 
         before do
@@ -78,7 +76,7 @@ module Dude
         context 'when claude is not on the PATH' do
           let(:spawned) { nil }
 
-          it('raises Missing') { expect { result }.to raise_error(missing) }
+          it('raises Missing') { expect { result }.to raise_error(Missing) }
         end
 
         context 'when claude fails' do
@@ -86,7 +84,7 @@ module Dude
           let(:out) { "starting\nno room\n" }
           let(:error) do
             result
-          rescue failed => e
+          rescue Failed => e
             e
           end
 

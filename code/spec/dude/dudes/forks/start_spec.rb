@@ -16,7 +16,6 @@ module Dude
         let(:job) { '1a2b3c4d' }
         let(:session) { '1f23195b-1111-4222-8333-444455556666' }
         let(:state) { "#{user}/.claude/jobs/#{job}/state.json" }
-        let(:failed) { Claude.failed }
         let(:stored) { { 'sessionId' => session } }
         let(:prompt) do
           'You are otter ⑂ kit now, a fork of otter. The open work ' \
@@ -36,7 +35,7 @@ module Dude
         before do
           stub(parent).id { 'o1' }
           stub(parent).name { 'otter' }
-          stub(env).home { user }
+          stub(Env).home { user }
           stub(ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
           stub(Files).json(state) { stored }
           stub(Sleep).id { launcher }
@@ -67,7 +66,7 @@ module Dude
             before { stub(Files).json(state) { nil } }
 
             it 'raises that the job has no state' do
-              expect { sut.call }.to raise_error(failed, text)
+              expect { sut.call }.to raise_error(Claude::Failed, text)
             end
           end
         end

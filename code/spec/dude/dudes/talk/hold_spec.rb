@@ -28,8 +28,8 @@ module Dude
         end
 
         context 'with the jobs given' do
-          before { stub(env).claude { '/fixture/.claude' } }
-          before { mock(files).text(path) { state } }
+          before { stub(Env).claude { '/fixture/.claude' } }
+          before { mock(Files).text(path) { state } }
 
           it('holds when the dude has no prompts') do
             expect(sut.held?).to be true
@@ -125,7 +125,7 @@ module Dude
         end
 
         context 'without one live row' do
-          before { dont_allow(files).text }
+          before { dont_allow(Files).text }
 
           context 'when there is no live row' do
             let(:rows) { [] }

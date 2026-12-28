@@ -74,8 +74,6 @@ module Dude
           "#{init}\n#{reply_lines}"
         end
 
-        def failed = Claude.failed
-
         def expect_raise(*args)
           expect { sut.call }.to raise_error(*args)
         end
@@ -83,7 +81,7 @@ module Dude
         describe 'call' do
           before do
             stub(Loops).agents.with_no_args { agents }
-            stub(env).claude { '/fixture/.claude' }
+            stub(Env).claude { '/fixture/.claude' }
             stub(Claude).run(*run_args) { outcome }
           end
 
@@ -100,7 +98,7 @@ module Dude
           context 'when no live row exists' do
             let(:outcome) { sender('default') }
 
-            before { dont_allow(files).text }
+            before { dont_allow(Files).text }
 
             it('sends') { expect(sut.call).to eq(:sent) }
           end
@@ -109,7 +107,7 @@ module Dude
             let(:outcome) { sender('default') }
             let(:rows) { [live_row] }
 
-            before { mock(files).text(path) { skip_state } }
+            before { mock(Files).text(path) { skip_state } }
 
             it('holds the text') { expect(sut.call).to eq(:held) }
           end
@@ -118,7 +116,7 @@ module Dude
             let(:outcome) { sender('default') }
             let(:rows) { [live_row] }
 
-            before { mock(files).text(path) { nil } }
+            before { mock(Files).text(path) { nil } }
 
             it('sends the text') { expect(sut.call).to eq(:sent) }
           end
@@ -131,7 +129,7 @@ module Dude
               let(:outcome) { sender('default') }
               let(:rows) { ids.map { |id| live_row.merge('id' => id) } }
 
-              before { dont_allow(files).text }
+              before { dont_allow(Files).text }
 
               it('sends the text') { expect(sut.call).to eq(:sent) }
             end
@@ -150,7 +148,7 @@ module Dude
             let(:outcome) { sender('default') }
             let(:rows) { [live_row] }
 
-            before { stub(files).text(path) { plain_state } }
+            before { stub(Files).text(path) { plain_state } }
 
             it('sends the text') { expect(sut.call).to eq(:sent) }
           end
@@ -168,92 +166,97 @@ module Dude
           context 'when haiku changed the text' do
             let(:outcome) { reply_lines(msg: 'other') }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when there is no call' do
             let(:outcome) { reply_lines(calls: 0) }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when there are two calls' do
             let(:outcome) { reply_lines(calls: 2) }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when the tool is not SendMessage' do
             let(:outcome) { reply_lines(tool: 'Bash') }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when the result is for another call' do
             let(:outcome) { reply_lines(result_id: 'c2') }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when the target is wrong' do
             let(:outcome) { reply_lines(name: 'other') }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when the result is not a success' do
             let(:outcome) { reply_lines(ok: false) }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when a line is broken JSON' do
             let(:outcome) { '{not json' }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when claude fails with a plain line' do
-            let(:outcome) { raise failed, 'no login' }
+            let(:outcome) { raise Claude::Failed, 'no login' }
 
-            it('raises the last line') { expect_raise(failed, 'no login') }
+            it('raises the last line') do
+              expect_raise(Claude::Failed, 'no login')
+            end
           end
 
           context 'when claude fails with a result line' do
             let(:outcome) do
               text = JSON.generate(type: 'result', result: "Not logged in\nx")
-              raise failed, text
+              raise Claude::Failed, text
             end
 
-            it('raises the result') { expect_raise(failed, 'Not logged in') }
+            it('raises the result') do
+              expect_raise(Claude::Failed, 'Not logged in')
+            end
           end
 
           context 'when the result starts with a blank line' do
             let(:outcome) do
               text = JSON.generate(type: 'result', result: "\nNot logged in")
-              raise failed, text
+              raise Claude::Failed, text
             end
 
             it('raises the first line') do
-              expect_raise(failed, 'Not logged in')
+              expect_raise(Claude::Failed, 'Not logged in')
             end
           end
 
           context 'when the JSON has no result' do
             let(:outcome) do
-              raise failed, JSON.generate(type: 'result', subtype: 'error')
+              text = JSON.generate(type: 'result', subtype: 'error')
+              raise Claude::Failed, text
             end
 
             it('says the words did not arrive') do
-              expect_raise(failed, not_arrived)
+              expect_raise(Claude::Failed, not_arrived)
             end
           end
 
           context 'when the JSON is a broken half' do
-            let(:outcome) { raise failed, '{"type":"result","resu' }
+            let(:outcome) { raise Claude::Failed, '{"type":"result","resu' }
 
             it('says the words did not arrive') do
-              expect_raise(failed, not_arrived)
+              expect_raise(Claude::Failed, not_arrived)
             end
           end
 
@@ -267,14 +270,14 @@ module Dude
             let(:name) { 'nobody' }
             let(:outcome) { reply_lines(name: 'nobody', ok: false) }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when the call goes to another name' do
             let(:name) { 'nobody' }
             let(:outcome) { reply_lines(name: 'wren') }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when the tool result content is a plain string' do
@@ -298,7 +301,7 @@ module Dude
           context 'when the result has no success key' do
             let(:outcome) { reply_lines(content: JSON.generate(done: true)) }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when a refusal quotes success true' do
@@ -310,7 +313,7 @@ module Dude
               )
             end
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when a text part is a refusal quoting success true' do
@@ -321,7 +324,7 @@ module Dude
               reply_lines(content: [{ type: 'text', text: refusal }])
             end
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when a text part is prose with success true in it' do
@@ -331,13 +334,13 @@ module Dude
               )
             end
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when the result is marked is_error' do
             let(:outcome) { reply_lines(error: true) }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when the output has blank lines around the reply' do
@@ -349,21 +352,21 @@ module Dude
           context 'when no line is JSON' do
             let(:outcome) { 'warning only' }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
 
           context 'when the output is empty' do
             let(:outcome) { '' }
 
             it('says the words did not arrive') do
-              expect_raise(failed, not_arrived)
+              expect_raise(Claude::Failed, not_arrived)
             end
           end
 
           context 'when the right call has no result' do
             let(:outcome) { reply_lines(result: false) }
 
-            it('fails') { expect_raise(failed) }
+            it('fails') { expect_raise(Claude::Failed) }
           end
         end
       end

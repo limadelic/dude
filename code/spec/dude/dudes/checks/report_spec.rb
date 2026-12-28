@@ -42,15 +42,15 @@ module Dude
         let(:no_local) { 'no local: a session at ~ has no local by rule' }
 
         before do
-          stub(env).home { home }
+          stub(Env).home { home }
           stub(Loops).agents { agents }
           mock(agents).rows('--all') { rows }
           stub(Local).resolver { resolver }
           stub(resolver).path { path }
           stub(resolver).parent { parent }
           stub(resolver).indexed_key(parent) { key }
-          stub(files).exist?(anything) { false }
-          stub(files).exist?(path) { exists }
+          stub(Files).exist?(anything) { false }
+          stub(Files).exist?(path) { exists }
           stub(Sleep).parked { parked }
           stub(parked).read { parked_rows }
           stub(EliArgv).new(roster) { eli_argv }
@@ -205,7 +205,7 @@ module Dude
           context 'when the home file has an x suffix and is not stat' do
             let(:path) { '/fixture/home/CLAUDE.local.x.md' }
 
-            before { dont_allow(files).exist?(path) }
+            before { dont_allow(Files).exist?(path) }
 
             it('does not stat the x suffix file') { sut.call }
           end

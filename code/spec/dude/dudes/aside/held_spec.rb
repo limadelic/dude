@@ -63,7 +63,7 @@ module Dude
           let(:path) { '/fig/dude' }
           let(:there) { true }
 
-          before { stub(files).exist?(path) { there } }
+          before { stub(Files).exist?(path) { there } }
 
           it('is taken by another live session') { expect(taken).to be(true) }
 

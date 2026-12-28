@@ -14,20 +14,20 @@ module Dude
 
           context 'when both homes have the local' do
             before do
-              stub(files).exist?('fig') { true }
-              stub(files).exist?('dude/plum') { true }
-              stub(files).exist?('dude/plum/CLAUDE.local.md') { true }
-              stub(files).directory?('fig/CLAUDE.local.md') { false }
-              stub(files).children('fig') { ['CLAUDE.local.md'] }
-              stub(files).empty?('fig') { true }
+              stub(Files).exist?('fig') { true }
+              stub(Files).exist?('dude/plum') { true }
+              stub(Files).exist?('dude/plum/CLAUDE.local.md') { true }
+              stub(Files).directory?('fig/CLAUDE.local.md') { false }
+              stub(Files).children('fig') { ['CLAUDE.local.md'] }
+              stub(Files).empty?('fig') { true }
               mock(Bak).aside(
                 'dude/plum/CLAUDE.local.md'
               ) { 'dude/plum/CLAUDE.local.md.bak' }.ordered
-              mock(files).mv(
+              mock(Files).mv(
                 'fig/CLAUDE.local.md', 'dude/plum/CLAUDE.local.md'
               ).ordered
-              mock(files).rmdir('fig')
-              mock(terminal).puts(notice)
+              mock(Files).rmdir('fig')
+              mock(Terminal).puts(notice)
             end
 
             it('keeps the old local as a bak and moves the new one in') do
@@ -41,21 +41,21 @@ module Dude
             'when both homes have a folder and only the old one has a file'
           ) do
             before do
-              stub(files).exist?('fig') { true }
-              stub(files).exist?('dude/plum') { true }
-              stub(files).exist?('dude/plum/notes') { true }
-              stub(files).exist?('dude/plum/new.md') { false }
-              stub(files).directory?('fig/notes') { true }
-              stub(files).symlink?('fig/notes') { false }
-              stub(files).directory?('dude/plum/notes') { true }
-              stub(files).symlink?('dude/plum/notes') { false }
-              stub(files).children('fig') { ['notes', 'new.md'] }
-              stub(files).children('fig/notes') { [] }
-              stub(files).empty?('fig/notes') { true }
-              stub(files).empty?('fig') { true }
-              mock(files).mv('fig/new.md', 'dude/plum/new.md')
-              mock(files).rmdir('fig/notes')
-              mock(files).rmdir('fig')
+              stub(Files).exist?('fig') { true }
+              stub(Files).exist?('dude/plum') { true }
+              stub(Files).exist?('dude/plum/notes') { true }
+              stub(Files).exist?('dude/plum/new.md') { false }
+              stub(Files).directory?('fig/notes') { true }
+              stub(Files).symlink?('fig/notes') { false }
+              stub(Files).directory?('dude/plum/notes') { true }
+              stub(Files).symlink?('dude/plum/notes') { false }
+              stub(Files).children('fig') { ['notes', 'new.md'] }
+              stub(Files).children('fig/notes') { [] }
+              stub(Files).empty?('fig/notes') { true }
+              stub(Files).empty?('fig') { true }
+              mock(Files).mv('fig/new.md', 'dude/plum/new.md')
+              mock(Files).rmdir('fig/notes')
+              mock(Files).rmdir('fig')
             end
 
             it('merges the folder and moves the name the new home lacks') do
@@ -65,22 +65,22 @@ module Dude
 
           context 'when the old home has a link to a folder' do
             before do
-              stub(files).exist?('fig') { true }
-              stub(files).exist?('dude/plum') { true }
-              stub(files).exist?('dude/plum/skills') { true }
-              stub(files).directory?('dude/plum/skills') { true }
-              stub(files).directory?('fig/skills') { true }
-              stub(files).symlink?('fig/skills') { true }
-              stub(files).children('fig') { ['skills'] }
-              stub(files).empty?('fig') { true }
+              stub(Files).exist?('fig') { true }
+              stub(Files).exist?('dude/plum') { true }
+              stub(Files).exist?('dude/plum/skills') { true }
+              stub(Files).directory?('dude/plum/skills') { true }
+              stub(Files).directory?('fig/skills') { true }
+              stub(Files).symlink?('fig/skills') { true }
+              stub(Files).children('fig') { ['skills'] }
+              stub(Files).empty?('fig') { true }
               mock(Bak).free(
                 'dude/plum/skills'
               ) { 'dude/plum/skills.bak' }
-              dont_allow(files).children('fig/skills')
-              dont_allow(files).rmdir('fig/skills')
-              mock(files).mv('fig/skills', 'dude/plum/skills.bak')
-              mock(files).rmdir('fig')
-              mock(terminal).puts('both had skills: the old one is skills.bak')
+              dont_allow(Files).children('fig/skills')
+              dont_allow(Files).rmdir('fig/skills')
+              mock(Files).mv('fig/skills', 'dude/plum/skills.bak')
+              mock(Files).rmdir('fig')
+              mock(Terminal).puts('both had skills: the old one is skills.bak')
             end
 
             it('moves the link aside and leaves its target alone') { sut.call }
@@ -88,10 +88,10 @@ module Dude
 
           context 'when only the old home is there' do
             before do
-              stub(files).exist?('fig') { true }
-              stub(files).exist?('dude/plum') { false }
-              mock(files).mkdir_p('dude').ordered
-              mock(files).mv('fig', 'dude/plum').ordered
+              stub(Files).exist?('fig') { true }
+              stub(Files).exist?('dude/plum') { false }
+              mock(Files).mkdir_p('dude').ordered
+              mock(Files).mv('fig', 'dude/plum').ordered
             end
 
             it('moves the old home to the new one') { sut.call }
@@ -132,9 +132,9 @@ module Dude
 
           context 'when the old home is not there' do
             before do
-              stub(files).exist?('fig') { false }
-              dont_allow(files).mkdir_p
-              dont_allow(files).mv
+              stub(Files).exist?('fig') { false }
+              dont_allow(Files).mkdir_p
+              dont_allow(Files).mv
             end
 
             it('does nothing when the old home is not there') { sut.call }

@@ -172,17 +172,15 @@ module Dude
           end
 
           context 'the merge raises' do
-            let(:failure) { files.refused }
-
             before do
               stub(merger_class).new(old, new) { merger }
-              mock(merger).call { raise failure }
+              mock(merger).call { raise Files::Refused }
               dont_allow(parked).rename
               dont_allow(roster).rehome
             end
 
             it('leaves the rows') do
-              expect { move.call }.to raise_error(failure)
+              expect { move.call }.to raise_error(Files::Refused)
             end
           end
 

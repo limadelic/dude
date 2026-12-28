@@ -5,7 +5,7 @@ module Dude
   module Dudes
     module Lists
       describe Strays do
-        before { stub(files).realpath { |path| path.to_str } }
+        before { stub(Files).realpath { |path| path.to_str } }
 
         def row(id, name = 'finch', cwd = '/fig')
           { 'name' => name, 'sessionId' => id, 'state' => 'idle', 'cwd' => cwd }
@@ -55,7 +55,7 @@ module Dude
           let(:rows) { [row('one', 'finch', '/away')] }
           let(:jobs) { [job('one', '/link')] }
 
-          before { stub(files).realpath('/link') { '/real' } }
+          before { stub(Files).realpath('/link') { '/real' } }
 
           it 'has no stray for a job whose link is a dom' do
             expect(strays(rows, jobs, ['/real'])).to eq []
@@ -65,7 +65,7 @@ module Dude
         context 'with a folder that is gone' do
           let(:gone) { [row('one', 'finch', '/gone')] }
 
-          before { stub(files).realpath('/gone') { raise files.gone } }
+          before { stub(Files).realpath('/gone') { raise Files::Gone } }
 
           it 'compares a gone folder by its text' do
             expect(strays(gone, [], ['/gone'])).to eq []
@@ -75,7 +75,7 @@ module Dude
         context 'with a link that is no dom' do
           let(:rows) { [row('one', 'finch', '/link')] }
 
-          before { stub(files).realpath('/link') { '/real' } }
+          before { stub(Files).realpath('/link') { '/real' } }
 
           it 'prints the cwd of a stray as given, not as its real folder' do
             expect(strays(rows)).to eq [stray('one', '/link')]

@@ -15,7 +15,7 @@ module Dude
         end
 
         def term(kind, name = nil)
-          filter_of(kind, name, false)
+          Filters::Filter.new(kind, name, false)
         end
 
         def refusal = described_class.new(terms, registry).refuse

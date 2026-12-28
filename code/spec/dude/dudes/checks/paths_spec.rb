@@ -21,7 +21,7 @@ module Dude
           stub(agents).rows('--all') { rows }
           stub(resolver).new(input, nil) { resolved }
           stub(resolved).path { path }
-          stub(files).exist?('/fixture/gnat/CLAUDE.local.md') { there }
+          stub(Files).exist?('/fixture/gnat/CLAUDE.local.md') { there }
         end
 
         context 'when claude lists the dude' do

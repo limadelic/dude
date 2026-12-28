@@ -17,9 +17,9 @@ module Dude
 
         before do
           [md, local].each do |path|
-            stub(files).exist?(path) { texts.key?(path) }
-            stub(files).read(path, encoding: 'UTF-8') do
-              raise files.refused if path == unreadable
+            stub(Files).exist?(path) { texts.key?(path) }
+            stub(Files).read(path, encoding: 'UTF-8') do
+              raise Files::Refused if path == unreadable
 
               texts[path]
             end
@@ -30,8 +30,8 @@ module Dude
 
         context 'with the old name on both files' do
           before do
-            mock(files).write(md, "You are wren.\n")
-            mock(files).write(local, "# wren\n")
+            mock(Files).write(md, "You are wren.\n")
+            mock(Files).write(local, "# wren\n")
           end
 
           it('gives the first line of each file the new name') { sut.call }
@@ -40,7 +40,7 @@ module Dude
         context 'with a first line that a person changed' do
           let(:texts) { { md => "You are otter, a fan.\n" } }
 
-          before { dont_allow(files).write }
+          before { dont_allow(Files).write }
 
           it('keeps a first line that a person changed') { sut.call }
         end
@@ -49,7 +49,7 @@ module Dude
           let(:texts) { { local => "# otter\n\n## Locals\n\n- otter: x\n" } }
 
           before do
-            mock(files).write(local, "# wren\n\n## Locals\n\n- otter: x\n")
+            mock(Files).write(local, "# wren\n\n## Locals\n\n- otter: x\n")
           end
 
           it('keeps the old name further down') { sut.call }
@@ -58,7 +58,7 @@ module Dude
         context 'with no newline after the first line' do
           let(:texts) { { md => "You are otter.\nmore" } }
 
-          before { mock(files).write(md, "You are wren.\nmore") }
+          before { mock(Files).write(md, "You are wren.\nmore") }
 
           it('keeps the end of a file that has no newline') { sut.call }
         end
@@ -66,7 +66,7 @@ module Dude
         context 'with a first line that has no newline' do
           let(:texts) { { md => 'You are otter.' } }
 
-          before { dont_allow(files).write }
+          before { dont_allow(Files).write }
 
           it('keeps a first line with no newline') { sut.call }
         end
@@ -74,7 +74,7 @@ module Dude
         context 'with no local file' do
           let(:texts) { { md => "You are otter.\n" } }
 
-          before { mock(files).write(md, "You are wren.\n") }
+          before { mock(Files).write(md, "You are wren.\n") }
 
           it('is no error when a file is missing') { sut.call }
         end
@@ -82,7 +82,7 @@ module Dude
         context 'with a name that starts with the old name' do
           let(:texts) { { md => "You are otter2.\n", local => "# otter2\n" } }
 
-          before { dont_allow(files).write }
+          before { dont_allow(Files).write }
 
           it('keeps a name that starts with the old name') { sut.call }
         end
@@ -90,16 +90,16 @@ module Dude
         context 'with a dom in the first line' do
           let(:texts) { { md => "You are otter, a solo of fig.\n" } }
 
-          before { mock(files).write(md, "You are wren, a solo of fig.\n") }
+          before { mock(Files).write(md, "You are wren, a solo of fig.\n") }
 
           it('keeps the dom of a dude in the first line') { sut.call }
         end
 
         context 'with a file it can not write' do
           before do
-            mock(files).write(md, "You are wren.\n") { raise files.refused }
-            mock(files).write(local, "# wren\n")
-            mock(terminal).puts(left)
+            mock(Files).write(md, "You are wren.\n") { raise Files::Refused }
+            mock(Files).write(local, "# wren\n")
+            mock(Terminal).puts(left)
           end
 
           it('prints a file it can not write') { sut.call }
@@ -109,8 +109,8 @@ module Dude
           let(:unreadable) { md }
 
           before do
-            mock(files).write(local, "# wren\n")
-            mock(terminal).puts(left)
+            mock(Files).write(local, "# wren\n")
+            mock(Terminal).puts(left)
           end
 
           it('prints a file it can not read') { sut.call }
@@ -122,8 +122,8 @@ module Dude
           end
 
           before do
-            mock(files).write(local, "# wren\n")
-            mock(terminal).puts(left)
+            mock(Files).write(local, "# wren\n")
+            mock(Terminal).puts(left)
           end
 
           it('keeps a file that is not UTF-8') { sut.call }
@@ -133,7 +133,7 @@ module Dude
           let(:texts) { { md => "You are otter.\n" } }
           let(:new_name) { 'josé' }
 
-          before { mock(files).write(md, "You are josé.\n") }
+          before { mock(Files).write(md, "You are josé.\n") }
 
           it('reads and writes UTF-8') { sut.call }
         end

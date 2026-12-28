@@ -17,18 +17,18 @@ module Dude
           stub(Local).the_resolver { resolver }
           stub(resolver).path_of('otter ⑂ kit', known: true) { resolved }
           stub(Files).directory?('/fixture/home') { folder }
-          stub(files).exist?(path) { there }
+          stub(Files).exist?(path) { there }
         end
 
         describe '#make' do
           context 'when the local is missing' do
-            before { mock(files).write(path, text) }
+            before { mock(Files).write(path, text) }
 
             it('writes the first line of the local') { sut.make }
           end
 
           context 'when nothing is written' do
-            before { dont_allow(files).write(path, text) }
+            before { dont_allow(Files).write(path, text) }
 
             context 'when the local is there' do
               let(:there) { true }
@@ -58,13 +58,13 @@ module Dude
 
         describe '#drop' do
           before do
-            stub(files).write(path, text)
-            stub(files).mktmpdir { '/fixture/tmp' }
+            stub(Files).write(path, text)
+            stub(Files).mktmpdir { '/fixture/tmp' }
           end
 
           context 'when make wrote the file' do
             before do
-              mock(files).mv(path, '/fixture/tmp')
+              mock(Files).mv(path, '/fixture/tmp')
               sut.make
             end
 
@@ -72,7 +72,7 @@ module Dude
           end
 
           context 'when nothing is moved' do
-            before { dont_allow(files).mv(path, '/fixture/tmp') }
+            before { dont_allow(Files).mv(path, '/fixture/tmp') }
 
             it 'moves nothing if make wrote nothing' do
               sut.drop

@@ -63,10 +63,10 @@ module Dude
         let(:written) { title_line + name_line }
 
         before do
-          stub(env).home { home }
-          globs.each { |pattern, paths| stub(files).glob(pattern) { paths } }
-          texts.each { |path, text| stub(files).read(path) { text } }
-          stub(files).symlink?(transcript) { link }
+          stub(Env).home { home }
+          globs.each { |pattern, paths| stub(Files).glob(pattern) { paths } }
+          texts.each { |path, text| stub(Files).read(path) { text } }
+          stub(Files).symlink?(transcript) { link }
         end
 
         context 'with a job' do
@@ -80,7 +80,7 @@ module Dude
           describe 'job' do
             let(:moved_flags) { ['--add-dir', plum] }
 
-            before { stub(files).write(transcript, written, mode: 'a') { 0 } }
+            before { stub(Files).write(transcript, written, mode: 'a') { 0 } }
 
             context 'with the flags of the session' do
               it('gives the job the new name and the --name value') { sut.call }
@@ -126,7 +126,7 @@ module Dude
               let(:flags) { ['--add-dir', fig_link] }
               let(:wanted_flags) { moved_flags }
 
-              before { stub(files).identical?(fig_link, fig) { true } }
+              before { stub(Files).identical?(fig_link, fig) { true } }
 
               it('moves a linked home') { sut.call }
             end
@@ -136,7 +136,7 @@ module Dude
               let(:flags) { ['--add-dir', fig, '--add-dir', oak] }
               let(:wanted_flags) { ['--add-dir', plum, '--add-dir', oak] }
 
-              before { stub(files).identical?(oak, fig) { false } }
+              before { stub(Files).identical?(oak, fig) { false } }
 
               it('changes only the home') { sut.call }
             end
@@ -173,7 +173,7 @@ module Dude
 
           describe 'session' do
             before do
-              stub(files).write(transcript, written, mode: 'a') { 0 }
+              stub(Files).write(transcript, written, mode: 'a') { 0 }
               dont_allow(Job).state_file(other_file)
             end
 
@@ -187,7 +187,7 @@ module Dude
             end
 
             before do
-              stub(files).write(transcript, written, mode: 'a') { 0 }
+              stub(Files).write(transcript, written, mode: 'a') { 0 }
               mock(Job).state_file(other_file) { other_state }
               mock(other_state).merge(named)
             end
@@ -197,7 +197,7 @@ module Dude
 
           describe 'transcript' do
             context 'with the name lines' do
-              before { mock(files).write(transcript, written, mode: 'a') }
+              before { mock(Files).write(transcript, written, mode: 'a') }
 
               it('appends the custom title and the agent name once') do
                 sut.call
@@ -209,7 +209,7 @@ module Dude
                 described_class.new(id, new_name, homes, agents, lines: false)
               end
 
-              before { dont_allow(files).write }
+              before { dont_allow(Files).write }
 
               it('renames the session only') { sut.call }
             end
@@ -220,7 +220,7 @@ module Dude
               let(:wanted_flags) { ['--agent', 'dew'] }
               let(:written) { title_line + name_line + setting_line }
 
-              before { mock(files).write(transcript, written, mode: 'a') }
+              before { mock(Files).write(transcript, written, mode: 'a') }
 
               it('appends the agent setting too') { sut.call }
             end
@@ -230,7 +230,7 @@ module Dude
               let(:job_changes) { named }
               let(:agents) { { old_name => 'dew' } }
 
-              before { mock(files).write(transcript, written, mode: 'a') }
+              before { mock(Files).write(transcript, written, mode: 'a') }
 
               it('appends no agent setting for a job without flags') do
                 sut.call
@@ -246,7 +246,7 @@ module Dude
                 }
               end
 
-              before { mock(files).write(transcript, written, mode: 'a') }
+              before { mock(Files).write(transcript, written, mode: 'a') }
 
               it('appends the name lines') { sut.call }
             end
@@ -254,7 +254,7 @@ module Dude
             context 'when it is a symlink' do
               let(:link) { true }
 
-              before { dont_allow(files).write }
+              before { dont_allow(Files).write }
 
               it('appends nothing') { sut.call }
             end
@@ -277,14 +277,14 @@ module Dude
           end
 
           context 'the session' do
-            before { stub(files).write(transcript, written, mode: 'a') { 0 } }
+            before { stub(Files).write(transcript, written, mode: 'a') { 0 } }
 
             it('renames a jobless session') { sut.call }
             it('changes no job') { sut.call }
           end
 
           context 'the transcript' do
-            before { mock(files).write(transcript, written, mode: 'a') }
+            before { mock(Files).write(transcript, written, mode: 'a') }
 
             it('appends the name lines without an agent setting') { sut.call }
           end
@@ -309,7 +309,7 @@ module Dude
           end
 
           before do
-            dont_allow(files).write
+            dont_allow(Files).write
             dont_allow(Job).state_file
           end
 

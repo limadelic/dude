@@ -70,7 +70,7 @@ module Dude
             let(:flags) { ['--add-dir', same] }
             let(:want) { ['--add-dir', plum] }
 
-            before { stub(files).identical?(same, fig) { true } }
+            before { stub(Files).identical?(same, fig) { true } }
 
             it 'gives the same folder the new path' do
               expect(gives).to eq(want)

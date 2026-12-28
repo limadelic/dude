@@ -26,11 +26,11 @@ module Dude
         let(:sut) { described_class.new(path, registry) }
 
         before do
-          stub(files).exist?(path) { exists }
-          stub(files).size(path) { text.bytesize }
-          stub(files).read(path) { text }
-          stub(files).found(registry, encoding: 'UTF-8') { roster }
-          lines.each { mock(terminal).puts(_1) }
+          stub(Files).exist?(path) { exists }
+          stub(Files).size(path) { text.bytesize }
+          stub(Files).read(path) { text }
+          stub(Files).found(registry, encoding: 'UTF-8') { roster }
+          lines.each { mock(Terminal).puts(_1) }
         end
 
         context 'when the folder is the home of a roster row' do
@@ -133,7 +133,7 @@ module Dude
           let(:exists) { false }
           let(:lines) { [] }
 
-          before { dont_allow(terminal).puts }
+          before { dont_allow(Terminal).puts }
 
           it('prints nothing') { sut.call }
         end
@@ -144,7 +144,7 @@ module Dude
 
           before do
             mock(Files).exist?(path) { false }
-            dont_allow(terminal).puts
+            dont_allow(Terminal).puts
           end
 
           it('prints nothing') { sut.call }

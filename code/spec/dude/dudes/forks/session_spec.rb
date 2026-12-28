@@ -11,7 +11,6 @@ module Dude
         let(:jobs) { Object.new }
         let(:start) { Object.new }
         let(:waiter) { Object.new }
-        let(:failed) { Claude.failed }
         let(:no_own) { 'otter ⑂ kit got no own session' }
         let(:no_log) { 'the session did not start' }
         let(:sut) { described_class.new('otter ⑂ kit', dude, registry) }
@@ -44,13 +43,15 @@ module Dude
           context 'when there is no folder' do
             let(:folder) { nil }
 
-            it { expect { sut.start }.to raise_error(failed, 'no folder') }
+            it do
+              expect { sut.start }.to raise_error(Claude::Failed, 'no folder')
+            end
           end
 
           context 'when the session is the one of the parent' do
             let(:id) { 'o1' }
 
-            it { expect { sut.start }.to raise_error(failed, no_own) }
+            it { expect { sut.start }.to raise_error(Claude::Failed, no_own) }
           end
         end
 
@@ -78,7 +79,9 @@ module Dude
           context 'when the transcript is not there' do
             before { stub(waiter).call { false } }
 
-            it { expect { sut.wait('k9') }.to raise_error(failed, no_log) }
+            it do
+              expect { sut.wait('k9') }.to raise_error(Claude::Failed, no_log)
+            end
           end
 
           context 'when the transcript is there' do

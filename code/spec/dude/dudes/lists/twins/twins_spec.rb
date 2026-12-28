@@ -11,7 +11,7 @@ module Dude
         let(:label) { '/fig' }
 
         before do
-          stub(files).realpath { |path| path }
+          stub(Files).realpath { |path| path }
           registry = Object.new
           stub(registry).doms { { 'fig' => { 'label' => label } } }
           stub(Helpers::Registry).loaded { registry }
@@ -48,7 +48,7 @@ module Dude
         end
 
         context 'with no sessions' do
-          before { mock(terminal).puts(json([], [])) }
+          before { mock(Terminal).puts(json([], [])) }
 
           it('prints no twins and no strays with no sessions') { sut.run }
         end
@@ -56,7 +56,7 @@ module Dude
         context 'with two sessions of one name' do
           let(:rows) { [row('one'), row('two')] }
 
-          before { mock(terminal).puts(json([twin], [])) }
+          before { mock(Terminal).puts(json([twin], [])) }
 
           it('prints the twin with both sessions') { sut.run }
         end
@@ -64,7 +64,7 @@ module Dude
         context 'with one session in two rows' do
           let(:rows) { [row('one'), row('one')] }
 
-          before { mock(terminal).puts(json([], [])) }
+          before { mock(Terminal).puts(json([], [])) }
 
           it('is empty') { sut.run }
         end
@@ -72,7 +72,7 @@ module Dude
         context 'with a session out of each dom' do
           let(:rows) { [row('one', 'finch', '/away')] }
 
-          before { mock(terminal).puts(json([], [stray('one', '/away')])) }
+          before { mock(Terminal).puts(json([], [stray('one', '/away')])) }
 
           it('prints the stray as JSON') { sut.run }
         end
@@ -81,7 +81,7 @@ module Dude
           let(:label) { '~/dom/fig' }
           let(:rows) { [row('one', 'finch', "#{Spec.home.dir}/dom/fig")] }
 
-          before { mock(terminal).puts(json([], [])) }
+          before { mock(Terminal).puts(json([], [])) }
 
           it('has no stray for a session in that dom') { sut.run }
         end
@@ -91,9 +91,9 @@ module Dude
           let(:rows) { [row('one', 'finch', '/real')] }
 
           before do
-            stub(files).realpath('/link') { '/real' }
-            stub(files).realpath('/real') { '/real' }
-            mock(terminal).puts(json([], []))
+            stub(Files).realpath('/link') { '/real' }
+            stub(Files).realpath('/real') { '/real' }
+            mock(Terminal).puts(json([], []))
           end
 
           it('has no stray for a session in the real folder') { sut.run }
@@ -104,8 +104,8 @@ module Dude
           let(:rows) { [row('one', 'finch', '/gone')] }
 
           before do
-            stub(files).realpath('/gone') { raise files.gone }
-            mock(terminal).puts(json([], []))
+            stub(Files).realpath('/gone') { raise Files::Gone }
+            mock(Terminal).puts(json([], []))
           end
 
           it('still has no stray for a session in that dom') { sut.run }
@@ -114,7 +114,7 @@ module Dude
         context 'without claude' do
           let(:rows) { raise Claude.missing }
 
-          before { mock(terminal).abort(failed) { raise SystemExit } }
+          before { mock(Terminal).abort(failed) { raise SystemExit } }
 
           it('says on stderr when claude is missing') { status }
         end

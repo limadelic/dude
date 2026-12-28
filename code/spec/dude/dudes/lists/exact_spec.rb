@@ -152,7 +152,7 @@ module Dude
         end
 
         describe 'a dude' do
-          let(:type) { named_type }
+          let(:type) { Filters::NAMED }
 
           context 'an unknown name' do
             let(:text) { 'no dude named gecko' }

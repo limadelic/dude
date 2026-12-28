@@ -14,7 +14,7 @@ module Dude
         let(:minus_words) { sut.minus.map(&:filters) }
 
         def term(kind, name = nil, minus = false)
-          filter_of(kind, name, minus)
+          Filters::Filter.new(kind, name, minus)
         end
 
         def minus(kind, name = nil) = term(kind, name, true)

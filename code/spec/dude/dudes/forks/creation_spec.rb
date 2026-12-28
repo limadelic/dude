@@ -38,8 +38,8 @@ module Dude
             mock(row).seat('k9').ordered
             mock(session).wait('k9').ordered
             mock(look).call('k9').ordered
-            mock(terminal).puts('made: otter ⑂ kit').ordered
-            dont_allow(terminal).warn
+            mock(Terminal).puts('made: otter ⑂ kit').ordered
+            dont_allow(Terminal).warn
           end
 
           it('runs the steps in their order') { sut.call }
@@ -57,7 +57,7 @@ module Dude
           before { stub(undo).call { error } }
 
           describe 'the failed line' do
-            before { mock(terminal).warn('otter ⑂ kit: no paint') }
+            before { mock(Terminal).warn('otter ⑂ kit: no paint') }
 
             it('prints the failed line') { sut.call }
           end
@@ -74,8 +74,8 @@ module Dude
             let(:error) { SignalException.new('TERM') }
 
             before do
-              mock(terminal).warn('interrupted')
-              mock(terminal).exit(1) { raise SystemExit }
+              mock(Terminal).warn('interrupted')
+              mock(Terminal).exit(1) { raise SystemExit }
             end
 
             it('prints the interrupted line and exits 1') { status }
@@ -117,7 +117,7 @@ module Dude
             mock(row).seat('k9').ordered
             mock(session).wait('k9').ordered
             mock(look).call('k9').ordered
-            mock(terminal).puts('made: otter ⑂ kit').ordered
+            mock(Terminal).puts('made: otter ⑂ kit').ordered
           end
 
           it 'makes the fork from its parts and the look' do
