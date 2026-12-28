@@ -41,7 +41,7 @@ module Dude
 
     def refuse(words)
       bad = (words - @state.names - SWITCHES).first
-      abort(bad && words.size < 3 ? "no piece named #{bad}" : USAGE)
+      abort(bad && words.size < 3 ? "failed: no piece named #{bad}" : USAGE)
     end
 
     def show?(words)

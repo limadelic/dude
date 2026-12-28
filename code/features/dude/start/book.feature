@@ -46,9 +46,9 @@ Feature: Part 1 of the book, one chapter after another
     * > dude bar on
       | bar is on |
     * > dude bar
-      | no bar yet for dude |
+      | failed: no bar yet for dude |
     * > dude bar brain
-      | no bar yet for dude |
+      | failed: no bar yet for dude |
     * > dude bar brain off
       | brain is off |
     * > dude bar brain on

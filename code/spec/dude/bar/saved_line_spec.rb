@@ -28,7 +28,7 @@ describe Dude::Bar::Show do
   let(:who) { 'this session' }
   let(:shown) { "context dir\n" }
   let(:brain) { "nothing to show for brain\n" }
-  let(:missing) { 'no bar yet for this session' }
+  let(:missing) { 'failed: no bar yet for this session' }
 
   before do
     stub(state).enabled { %w[context dir] }
@@ -71,7 +71,7 @@ describe Dude::Bar::Show do
 
       context 'when the session is the dude' do
         let(:who) { 'dude' }
-        let(:missing) { 'no bar yet for dude' }
+        let(:missing) { 'failed: no bar yet for dude' }
 
         it 'aborts with no bar for dude' do
           expect { sut.run([]) }.to raise_error(SystemExit, missing)

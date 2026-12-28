@@ -171,7 +171,7 @@ Feature: Hooks on and off
   @settings:notjson
   Scenario: Settings that are not valid JSON change nothing
     * > dude hooks on
-      | settings.json is not valid JSON |
+      | failed: settings.json is not valid JSON |
     * > cat ~/.claude/settings.json
       """
       { "theme": "dark",

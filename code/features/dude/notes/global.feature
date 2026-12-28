@@ -83,11 +83,11 @@ Feature: Global prints the global CLAUDE.md, or one section of it
 
   Scenario: A part in more than one heading names them all
     * > dude global plan
-      | more than one section named plan: PLAN MODE, Plan mode notes |
+      | failed: more than one section named plan: PLAN MODE, Plan mode notes |
 
   Scenario: A name with no heading says so
     * > dude global nothing
-      | no section named nothing |
+      | failed: no section named nothing |
 
   @roster:checked
   Scenario: No global file says so

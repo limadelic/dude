@@ -40,7 +40,7 @@ module Dude
 
       def draw(names)
         saved = @snapshot.read(@session.id)
-        abort "no bar yet for #{@session.who}" unless saved
+        abort "failed: no bar yet for #{@session.who}" unless saved
 
         @runner.new(
           saved['input'], window: saved['window'],

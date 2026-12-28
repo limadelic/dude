@@ -77,7 +77,7 @@ module Dude
           return path if path
           raise Unknown, "failed: #{@name} is off" if roster.key?(@name)
 
-          raise Unknown, "failed: no job named #{@name}"
+          raise Unknown, "failed: no dude named #{@name}"
         end
 
         def roster = Transcript::DudeRegistry.new.tap(&:load).roster

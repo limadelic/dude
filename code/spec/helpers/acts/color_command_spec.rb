@@ -238,7 +238,7 @@ describe Dude::Helpers::Acts::ColorCommand do
       let(:here) { [] }
 
       it 'aborts with no dude named the default' do
-        expect_abort("no dude named #{Dude::Grammar::Name::DEFAULT}\n") { run }
+        expect_abort("failed: no dude named dude\n") { run }
       end
     end
   end

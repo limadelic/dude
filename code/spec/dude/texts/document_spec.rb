@@ -9,9 +9,9 @@ describe Dude::Texts::Document do
   let(:content) { text }
   let(:text) { "# Local\n\n## Riley\n\nkeep it\n\n## Todo\n\n- one\n" }
   let(:riley) { "## Riley\n\nkeep it\n" }
-  let(:no_nope) { 'no section named nope' }
+  let(:no_nope) { 'failed: no section named nope' }
   let(:cannot) { 'cannot read' }
-  let(:no_riley) { 'no section named riley' }
+  let(:no_riley) { 'failed: no section named riley' }
   let(:sut) { described_class.new(file, 'no local', cannot) }
 
   before do
@@ -60,7 +60,7 @@ describe Dude::Texts::Document do
 
   context 'with two sections that match' do
     let(:text) { "## Rules\n\n## Rulers\n" }
-    let(:both) { 'more than one section named rule: Rules, Rulers' }
+    let(:both) { 'failed: more than one section named rule: Rules, Rulers' }
 
     it('aborts on two') { run_with(%w[rule]).to raise_error(SystemExit, both) }
     it('finds none of two') { expect(found(%w[rule])).to be false }
@@ -130,7 +130,7 @@ describe Dude::Texts::Document do
 
   context 'with a bad byte in a title' do
     let(:content) { "## Rule\xFF\n\n## Rules\n".b }
-    let(:bad) { "more than one section named rule: Rule\uFFFD, Rules" }
+    let(:bad) { "failed: more than one section named rule: Rule\uFFFD, Rules" }
 
     it('replaces a bad byte') { expect(aborted(%w[rule])).to eq bad }
   end
@@ -186,7 +186,7 @@ describe Dude::Texts::Document do
 
   context 'with text after the closing mark' do
     let(:text) { "```\n```ruby\n# not a heading\n```\n" }
-    let(:missing) { 'no section named not a heading' }
+    let(:missing) { 'failed: no section named not a heading' }
 
     it('does not close the fence') { exits(%w[not a heading], missing) }
   end

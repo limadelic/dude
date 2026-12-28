@@ -331,7 +331,7 @@ describe Dude::Dom::Jobs::Move do
 
   describe 'unknown job name' do
     let(:name) { 'nobody' }
-    let(:text) { 'failed: no job named nobody' }
+    let(:text) { 'failed: no dude named nobody' }
 
     before do
       files[state_path] = JSON.generate(state.merge('name' => 'other'))

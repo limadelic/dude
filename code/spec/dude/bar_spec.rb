@@ -13,7 +13,7 @@ describe Dude::Bar do
       state: state, switch: switch, pieces: pieces, show: show
     )
   end
-  let(:unknown) { raise_error(SystemExit, 'no piece named nope') }
+  let(:unknown) { raise_error(SystemExit, 'failed: no piece named nope') }
   let(:refused) do
     raise_error(SystemExit, usage).and output("#{usage}\n").to_stderr
   end

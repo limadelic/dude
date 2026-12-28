@@ -41,8 +41,8 @@ Feature: Dude loops
     Examples:
       | line          | out                  |
       | loops nobody  | failed: no dude named nobody |
-      | loops rm nope | no loop nope         |
-      | loops rm 9    | no loop 9            |
+      | loops rm nope | failed: no loop nope         |
+      | loops rm 9    | failed: no loop 9            |
       | loops stopp   | failed: no dude named stopp  |
 
   Scenario: Loops rm names each loop it removes

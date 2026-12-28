@@ -111,7 +111,9 @@ describe Dude::Bar::Switch do
 
     context 'with another status line' do
       let(:settings) { { 'statusLine' => other } }
-      let(:stop) { raise_error(SystemExit, 'another status line is there') }
+      let(:stop) do
+        raise_error(SystemExit, 'failed: another status line is there')
+      end
 
       it('does not go on') { expect { sut.on }.to stop }
       it('does not go off') { expect { sut.off }.to stop }
@@ -120,7 +122,9 @@ describe Dude::Bar::Switch do
 
     context 'with settings that are not valid' do
       let(:settings) { nil }
-      let(:stop) { raise_error(SystemExit, 'settings.json is not valid JSON') }
+      let(:stop) do
+        raise_error(SystemExit, 'failed: settings.json is not valid JSON')
+      end
 
       it('does not go on') { expect { sut.on }.to stop }
       it('does not go off') { expect { sut.off }.to stop }

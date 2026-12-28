@@ -110,13 +110,15 @@ describe Dude::Bar::Show do
 
   context 'with no saved bar' do
     let(:saved) { nil }
-    let(:stop) { raise_error(SystemExit, 'no bar yet for this session') }
+    let(:stop) do
+      raise_error(SystemExit, 'failed: no bar yet for this session')
+    end
 
     it('says whose bar') { expect { sut.run(%w[context]) }.to stop }
 
     context 'when it is the bar of dude' do
       let(:who) { 'dude' }
-      let(:stop) { raise_error(SystemExit, 'no bar yet for dude') }
+      let(:stop) { raise_error(SystemExit, 'failed: no bar yet for dude') }
 
       it('says dude') { expect { sut.run(%w[context]) }.to stop }
     end

@@ -50,7 +50,7 @@ Feature: Local prints the local of this session, or one section of it
   @dude:sprig
   Scenario: Local with a section that is not there says so
     * > dude local nothing
-      | no section named nothing |
+      | failed: no section named nothing |
 
   @roster:plainlocal
   Scenario: Local with no words in a plain shell fails with no session
