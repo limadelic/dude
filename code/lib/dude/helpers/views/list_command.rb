@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../filters'
 require_relative '../../grammar/sentence'
 require_relative 'list_rows'
@@ -19,7 +20,7 @@ module Dude
         end
 
         def list
-          puts source.call(narrowed)
+          Terminal.puts source.call(narrowed)
         end
 
         def off
@@ -51,7 +52,7 @@ module Dude
         end
 
         def clear(found, numbers)
-          exit 1 unless source.clear(found, numbers)
+          Terminal.exit 1 unless source.clear(found, numbers)
         end
       end
     end

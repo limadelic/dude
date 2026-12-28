@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../dom/store'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/lists/list'
@@ -13,7 +14,7 @@ module Dude
 
         def call
           Dude::Dom::Store.new(@registry).verify!(name)
-          puts Dude::Dudes::Lists::List.new.dons(name)
+          Terminal.puts Dude::Dudes::Lists::List.new.dons(name)
         end
 
         private

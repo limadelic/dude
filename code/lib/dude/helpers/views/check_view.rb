@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../grammar/sentence'
 require_relative '../../dudes/checks/report'
 
@@ -12,8 +13,8 @@ module Dude
 
         def call
           report = Dude::Dudes::Checks::Report.new(name, @registry.roster)
-          puts report.call
-          exit 1 unless report.ok?
+          Terminal.puts report.call
+          Terminal.exit 1 unless report.ok?
         end
 
         private

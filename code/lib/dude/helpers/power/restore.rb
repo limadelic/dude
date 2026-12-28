@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../dudes/aside'
 require_relative '../../dudes/roster'
 require_relative 'only_dom'
@@ -33,8 +34,9 @@ module Dude
         end
 
         def report(results)
-          results.each { |result| puts back_line(result) }
-          exit 1 if results.any? { |_name, status, _value| status == :failed }
+          results.each { |result| Terminal.puts back_line(result) }
+          failed = results.any? { |_name, status, _value| status == :failed }
+          Terminal.exit 1 if failed
         end
 
         def back_line((name, status, value))

@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../grammar/sentence'
 require_relative '../../loops/agents'
 require_relative '../../dom/store'
@@ -18,7 +19,7 @@ module Dude
         def call
           return usage unless minus_forks?
 
-          puts list.dons(minus: options.map { { forks: true } })
+          Terminal.puts list.dons(minus: options.map { { forks: true } })
         end
 
         private

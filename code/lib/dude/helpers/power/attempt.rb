@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../dudes/claude'
 
 module Dude
@@ -8,7 +9,7 @@ module Dude
           yield
           true
         rescue Dude::Dudes::Claude::Failed => e
-          puts message(name, e)
+          Terminal.puts message(name, e)
           false
         end
 
@@ -25,7 +26,7 @@ module Dude
         def self.line(name) = "#{name} has no session"
 
         def self.no_session(name)
-          puts line(name)
+          Terminal.puts line(name)
           false
         end
       end

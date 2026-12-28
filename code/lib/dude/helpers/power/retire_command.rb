@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../dudes/sleep/park'
 require_relative '../../dudes/roster'
 require_relative 'attempt'
@@ -26,13 +27,13 @@ module Dude
         private
 
         def print_struck(names)
-          names.each { |name| puts "removed: #{name}" }
+          names.each { |name| Terminal.puts "removed: #{name}" }
         end
 
         def remove_dude(name, id)
           park(name, id)
           mark(name, id)
-          puts "removed: #{name}"
+          Terminal.puts "removed: #{name}"
         end
 
         def park(name, id)
@@ -50,7 +51,7 @@ module Dude
           results = targets.map do |dude|
             Attempt.call(dude.name) { yield dude }
           end
-          exit 1 if results.include?(false)
+          Terminal.exit 1 if results.include?(false)
         end
       end
     end

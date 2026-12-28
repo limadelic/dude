@@ -1,3 +1,4 @@
+require_relative '../../terminal'
 require_relative '../../grammar/sentence'
 require_relative '../../dom/list'
 require_relative '../../dom/selection'
@@ -22,7 +23,7 @@ module Dude
           return usage unless @sentence.command == 'list' && dom_terms?
 
           text = dom_list.call
-          puts text unless text.empty?
+          Terminal.puts text unless text.empty?
         end
 
         private
