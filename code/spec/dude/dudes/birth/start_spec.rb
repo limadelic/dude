@@ -35,7 +35,7 @@ describe Dude::Dudes::Birth::Start do
 
   before do
     stub(Dude::Env).bin { '/fixture/bin/dude' }
-    stub(Dir).home { user }
+    stub(env).home { user }
     stub(Dude::Shell).folder?(folder) { true }
     stub(status).success? { ok }
     stub(Dude::Files).json(state) { stored }

@@ -59,7 +59,7 @@ describe Dude::Dudes::Moves::SessionRename do
   let(:written) { title_line + name_line }
 
   before do
-    stub(Dir).home { home }
+    stub(env).home { home }
     globs.each { |pattern, paths| stub(files).glob(pattern) { paths } }
     texts.each { |path, text| stub(files).read(path) { text } }
     stub(files).symlink?(transcript) { link }

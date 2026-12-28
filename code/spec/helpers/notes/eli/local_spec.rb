@@ -83,7 +83,7 @@ describe Dude::Helpers::Notes::Eli::Local do
         let(:message) { 'no local at ~/fig/CLAUDE.local.md' }
 
         before do
-          stub(Dir).home { '/fixture' }
+          stub(env).home { '/fixture' }
           stub(files).exist?(path) { false }
           mock(terminal).abort(message) { raise SystemExit.new(1, message) }
         end

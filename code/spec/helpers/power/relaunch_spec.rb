@@ -14,7 +14,7 @@ describe Dude::Helpers::Power::Relaunch do
 
   before do
     stub(Dude::Dudes::Sleep::Parked).new { parked }
-    stub(Dir).home { '/fixture' }
+    stub(env).home { '/fixture' }
     stub(status).success? { true }
     stub(Dude::Shell).capture2('claude', 'agents', '--json') do
       [JSON.generate(live.map { |row| row.merge('pid' => 4242) }), status]

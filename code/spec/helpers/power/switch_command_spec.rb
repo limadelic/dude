@@ -39,7 +39,7 @@ describe Dude::Helpers::Power::SwitchCommand do
   end
 
   before do
-    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { caller_id }
+    stub(env).session { caller_id }
     stub(Dude::Helpers::Target::Targets).new(words, registry) { targets }
     stub(targets).call { dudes }
   end

@@ -13,7 +13,7 @@ describe Dude::Dudes::Locator do
   let(:folders) { [] }
 
   before do
-    stub(Dir).home { user }
+    stub(env).home { user }
     stub(files).exist?(anything) { false }
     stub(files).directory?(anything) { false }
     folders.each { |path| stub(files).directory?(path) { true } }

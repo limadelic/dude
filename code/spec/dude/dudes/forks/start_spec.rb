@@ -31,7 +31,7 @@ describe Dude::Dudes::Forks::Start do
   before do
     stub(parent).id { 'o1' }
     stub(parent).name { 'otter' }
-    stub(Dir).home { user }
+    stub(env).home { user }
     stub(Dude::Dudes::ResumeFlags).flags('otter ⑂ kit', registry, 'o1') { skip }
     stub(Dude::Files).json(state) { stored }
   end

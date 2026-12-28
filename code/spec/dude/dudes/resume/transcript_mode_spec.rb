@@ -21,7 +21,7 @@ describe Dude::Dudes::Resume::TranscriptMode do
   let(:permission) { Object.new }
   let(:sut) { described_class.new(session, disk: disk, permission: permission) }
 
-  before { stub(Dir).home.with_no_args { home } }
+  before { stub(env).home.with_no_args { home } }
 
   context 'when the transcript is there' do
     let(:transcripts) { [older] }

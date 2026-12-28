@@ -10,7 +10,7 @@ describe Dude::Dudes::Birth::TranscriptFile do
   let(:found) { [] }
 
   before do
-    stub(Dir).home { home }
+    stub(env).home { home }
     stub(files).glob("#{home}/.claude/projects/*/#{id}.jsonl") { found }
   end
 

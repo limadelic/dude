@@ -99,7 +99,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:keep) { Object.new }
 
     before do
-      stub(Dir).home { '/fixture' }
+      stub(env).home { '/fixture' }
       mock(Dude::Dudes::Sleep::Run::Keep)
         .new('/fixture/.claude/jobs/1a2b3c4d/state.json') { keep }
       mock(keep).restore(parked_row)
@@ -119,7 +119,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:scratch) { Object.new }
 
     before do
-      stub(Dir).home { '/fixture' }
+      stub(env).home { '/fixture' }
       stub(Dude::Dudes::Sleep::Run::Keep).new(anything) { keep }
       stub(keep).restore
       mock(Dude::Dudes::Sleep::Scratch).new('7f1a2b30') { scratch }
@@ -429,7 +429,7 @@ describe Dude::Dudes::Sleep::Wake do
     let(:pattern) { "/fixture/.claude/projects/*/#{session}.jsonl" }
 
     before do
-      stub(Dir).home { '/fixture' }
+      stub(env).home { '/fixture' }
       stub(files).glob(pattern) { [jsonl] }
       stub(files).mtime(jsonl) { Time.at(0) }
       stub(Dude::Transcript::PermissionMode).new(jsonl) { reader }

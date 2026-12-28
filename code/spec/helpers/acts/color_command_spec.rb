@@ -59,7 +59,7 @@ describe Dude::Helpers::Acts::ColorCommand do
     let(:words) { %w[color] }
 
     before do
-      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+      stub(env).session { 'sid' }
       stub(Dude::Dudes::Paint).job_of('sid') { job }
       dont_allow(Dude::Dudes::Paint).new
       dont_allow(Dude::Helpers::Selection).new
@@ -94,7 +94,7 @@ describe Dude::Helpers::Acts::ColorCommand do
     let(:words) { %w[color red] }
 
     before do
-      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+      stub(env).session { 'sid' }
       stub(Dude::Dudes::Paint).job_of('sid') { job }
       mock(Dude::Dudes::Paint).new('sid', 'red') { painter(true) }
     end
@@ -216,7 +216,7 @@ describe Dude::Helpers::Acts::ColorCommand do
     let(:here) { [ann] }
 
     before do
-      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
+      stub(env).session { nil }
       stub(Dude::Dudes::Paint).job_of('sid') { job }
       dont_allow(Dude::Dudes::Paint).job_of(nil)
       stub(targets).call { here }
@@ -251,7 +251,7 @@ describe Dude::Helpers::Acts::ColorCommand do
 
   describe 'outside a session' do
     before do
-      stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { nil }
+      stub(env).session { nil }
       dont_allow(Dude::Helpers::Target::Targets).new
       dont_allow(Dude::Helpers::Selection).new
     end
@@ -260,7 +260,6 @@ describe Dude::Helpers::Acts::ColorCommand do
       let(:words) { %w[idol color] }
 
       before do
-        stub(ENV).[]('COLUMNS') { nil }
         mock(terminal).warn(Dude::Helpers::Usage::TEXT)
         mock(terminal).exit(1) { raise SystemExit.new(1) }
       end

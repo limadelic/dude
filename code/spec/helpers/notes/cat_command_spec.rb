@@ -103,8 +103,8 @@ describe Dude::Helpers::Notes::CatCommand do
       end
 
       before do
-        stub(Dir).home { '/home/fig' }
-        stub(Dir).pwd { cwd }
+        stub(env).home { '/home/fig' }
+        stub(env).here { cwd }
         stub(files).file? { |file| texts.key?(file) }
         stub(Dude::Local::Text).read { |file| texts.fetch(file) }
       end

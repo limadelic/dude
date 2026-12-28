@@ -399,7 +399,7 @@ describe Dude::Dudes::Birth::Creation do
       let(:row) { { 'id' => id, 'type' => 'solo', 'home' => path } }
 
       before do
-        stub(Dir).pwd { walter }
+        stub(env).here { walter }
         stub(Dude::Homes).start(walter) { '/plum' }
         starts
         dont_allow(kit).place
@@ -436,7 +436,7 @@ describe Dude::Dudes::Birth::Creation do
       let(:dom) { nil }
 
       before do
-        stub(Dir).pwd { '/plum/.claude/dudes/walter' }
+        stub(env).here { '/plum/.claude/dudes/walter' }
         mock(Dude::Homes).start('/plum/.claude/dudes/walter') { '/plum' }
       end
 

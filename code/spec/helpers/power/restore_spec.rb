@@ -16,7 +16,7 @@ describe Dude::Helpers::Power::Restore do
   let(:results) { [['otter', :ok, nil]] }
 
   before do
-    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'g1' }
+    stub(env).session { 'g1' }
     mock(Dude::Dudes::Aside).takeover(registry, words).ordered
     mock(registry).retired { retired }.ordered
     stub(Dude::Helpers::Power::Pending).new(words, retired, 'g1') { pending }

@@ -252,7 +252,7 @@ describe Dude::Helpers::Notes::RecapCommand do
 
     before do
       stub(stdin).read { input }
-      mock(Dir).home { '/fixture' }
+      mock(env).home { '/fixture' }
       mock(block_class).new(data, '/fixture/.claude') { block }
       mock(recap).new(data, block) { line }
       stub(line).call { local }
@@ -281,7 +281,7 @@ describe Dude::Helpers::Notes::RecapCommand do
 
     context 'with the user home' do
       before do
-        mock(Dir).home { '/fixture' }
+        mock(env).home { '/fixture' }
         mock(block_class).new(data, '/fixture/.claude') { block }
         mock(recap).new(data, block) { line }
         stub(line).call { local }

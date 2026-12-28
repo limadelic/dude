@@ -326,7 +326,7 @@ describe Dude::Dudes::Sleep::Scratch do
     let(:sut) { described_class.new(job, home:, files:) }
 
     before do
-      mock(ENV).fetch('DUDE_SCRATCH', '/tmp/dude/off') { '/tmp/dude/off' }
+      mock(env).fetch('DUDE_SCRATCH', '/tmp/dude/off') { '/tmp/dude/off' }
       stub(files).directory?(tmp) { true }
       stub(files).empty?(tmp) { false }
       stub(files).directory?('/tmp/dude/off/1a2b3c4d') { false }
@@ -342,7 +342,7 @@ describe Dude::Dudes::Sleep::Scratch do
       let(:sut) { described_class.new(job, base:, files:) }
 
       before do
-        mock(Dir).home { home }
+        mock(env).home { home }
         stub(files).directory?(parked) { false }
         stub(files).directory?(old) { false }
       end

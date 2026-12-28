@@ -16,7 +16,7 @@ describe Dude::Dudes::Sleep::Restore do
   let(:state_path) { '/fixture/.claude/jobs/1a2b3c4d/state.json' }
 
   before do
-    stub(Dir).home { '/fixture' }
+    stub(env).home { '/fixture' }
     stub(parked).read { rows }
   end
 

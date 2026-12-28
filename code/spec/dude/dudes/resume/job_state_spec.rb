@@ -24,7 +24,7 @@ describe Dude::Dudes::Resume::JobState do
   let(:sut) { described_class.new(session, disk: disk, finder: finder) }
 
   before do
-    stub(Dir).home.with_no_args { home }
+    stub(env).home.with_no_args { home }
     stub(finder).session(session) { id_found || resume_found }
   end
 

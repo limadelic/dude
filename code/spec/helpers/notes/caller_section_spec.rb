@@ -43,7 +43,7 @@ describe Dude::Helpers::Notes::CallerSection do
       let(:jobs) { [{ sessionId: 'sid', color: 'green' }] }
 
       before do
-        stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { 'sid' }
+        stub(env).session { 'sid' }
         mock(terminal).puts(painted)
       end
 

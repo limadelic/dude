@@ -41,7 +41,7 @@ describe Dude::Dudes::Checks::Report do
   let(:no_local) { 'no local: a session at ~ has no local by rule' }
 
   before do
-    stub(Dir).home { home }
+    stub(env).home { home }
     stub(Dude::Loops::Agents).new { agents }
     mock(agents).rows('--all') { rows }
     stub(Dude::Local::Resolver).new { resolver }

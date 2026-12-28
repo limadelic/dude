@@ -31,7 +31,7 @@ describe Dude::Helpers::Target::Targets do
   let(:wanted) { [move.new('wren', 'w1', 'fig')] }
 
   before do
-    stub(ENV).[]('CLAUDE_CODE_SESSION_ID') { session }
+    stub(env).session { session }
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
     stub(selection).all_names.with_no_args { names }
     stub(Dude::Loops::Agents).new.with_no_args { agents }

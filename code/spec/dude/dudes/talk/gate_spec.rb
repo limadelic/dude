@@ -99,7 +99,7 @@ describe Dude::Dudes::Talk::Gate do
 
     before do
       mock(Dude::Minion::Desk).new(nil) { desk }
-      mock(desk).name(ENV['CLAUDE_CODE_SESSION_ID']) { caller_name }
+      mock(desk).name(env.session) { caller_name }
     end
 
     context 'when the receiver has from' do

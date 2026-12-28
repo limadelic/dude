@@ -71,7 +71,7 @@ describe Dude::Helpers::Notes::LocalNamed do
 
     context 'when the local is under the home folder' do
       before do
-        stub(Dir).home { '/fig' }
+        stub(env).home { '/fig' }
         stub(files).file?(path) { false }
       end
 
