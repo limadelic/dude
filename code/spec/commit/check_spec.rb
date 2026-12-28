@@ -1,0 +1,76 @@
+require_relative '../spec_helper'
+require_relative '../../lib/dude/commit/check'
+
+describe Dude::Commit::Check, '#pass?' do
+  include RR::DSL
+
+  let(:shell) { Object.new }
+  let(:status) { Object.new }
+  let(:command) { %w[rspec spec/foo_spec.rb] }
+  let(:failed) { 'failed: cannot run rspec spec/foo_spec.rb' }
+  let(:text) { "1 failure\n" }
+  let(:sut) { described_class.new(command, shell: shell) }
+  let(:run) { sut.pass? }
+
+  before do
+    @stdout = $stdout
+    @stderr = $stderr
+    $stdout = StringIO.new
+    $stderr = StringIO.new
+  end
+
+  after do
+    $stdout = @stdout
+    $stderr = @stderr
+  end
+
+  def quietly
+    sut.pass?
+  rescue SystemExit
+  end
+
+  context 'when the command exits 0' do
+    let(:text) { "1 example, 0 failures\n" }
+
+    before do
+      mock(shell).capture2e(*command) { [text, status] }
+      stub(status).success? { true }
+      stub(status).exitstatus { 0 }
+    end
+
+    it('passes') { expect(run).to eq true }
+    it('prints nothing') { expect { run }.not_to output.to_stdout }
+  end
+
+  context 'when the command exits 1' do
+    before do
+      mock(shell).capture2e(*command) { [text, status] }
+      stub(status).success? { false }
+      stub(status).exitstatus { 1 }
+    end
+
+    it('fails') { expect(run).to eq false }
+    it('prints the output') { expect { run }.to output(text).to_stdout }
+  end
+
+  context 'when the command cannot start' do
+    before { mock(shell).capture2e(*command) { raise Errno::ENOENT } }
+
+    it('aborts on ENOENT') { expect { run }.to raise_error(SystemExit, failed) }
+  end
+
+  context 'when the exit status is 127' do
+    let(:text) { "rspec: command not found\n" }
+
+    before do
+      mock(shell).capture2e(*command) { [text, status] }
+      stub(status).success? { false }
+      stub(status).exitstatus { 127 }
+    end
+
+    it('aborts on 127') { expect { run }.to raise_error(SystemExit, failed) }
+    it('prints the output before the failure') do
+      expect { quietly }.to output(text).to_stdout
+    end
+  end
+end
