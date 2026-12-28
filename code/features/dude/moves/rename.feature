@@ -140,3 +140,10 @@ Feature: Mv gives a dude a new name
         otter ⑂ dew
         wren ⑂ fix
       """
+
+  @roster:clearing
+  Scenario: A cleared dude is renamed by the session of now
+    * > dude lark mv robin
+      | lark is robin now |
+    * > cat ~/.claude/jobs/7d3e9a10/state.json
+      | "name": "robin" |

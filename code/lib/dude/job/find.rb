@@ -3,6 +3,10 @@ require 'json'
 module Dude
   module Job
     class Find
+      def self.session(id)
+        new('sessionId', id).call || new('resumeSessionId', id).call
+      end
+
       def initialize(key, value)
         @key = key
         @value = value

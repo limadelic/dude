@@ -151,6 +151,18 @@ describe Dude::Dudes::Moves::SessionRename do
 
         it('gives the job no respawnFlags') { sut.call }
       end
+
+      context 'with only a resume session id' do
+        let(:job_state) do
+          {
+            'resumeSessionId' => id,
+            'name' => old_name,
+            'respawnFlags' => flags
+          }
+        end
+
+        it('finds the job by its resume session id') { sut.call }
+      end
     end
 
     describe 'session' do

@@ -62,8 +62,7 @@ module Dude
         end
 
         def job_path(row)
-          Job::Find.new('sessionId', row['sessionId']).call ||
-            Job::Find.new('resumeSessionId', row['sessionId']).call
+          Job::Find.session(row['sessionId'])
         end
 
         def busy?(row, job)

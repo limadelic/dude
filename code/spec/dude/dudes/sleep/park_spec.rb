@@ -43,8 +43,6 @@ describe Dude::Dudes::Sleep::Park do
   let(:parked) { Object.new }
   let(:seat) { Object.new }
   let(:agents) { Object.new }
-  let(:by_session) { Object.new }
-  let(:by_resume) { Object.new }
   let(:scratch_job) { Object.new }
   let(:keeper) { Object.new }
   let(:claude) { Dude::Dudes::Claude }
@@ -55,10 +53,7 @@ describe Dude::Dudes::Sleep::Park do
     stub(agents).rows.with_no_args { live }
     stub(agents).rows('--all') { all }
     stub(Dude::Job::State).read(state_path) { state_file }
-    stub(Dude::Job::Find).new('sessionId', session) { by_session }
-    stub(by_session).call { found }
-    stub(Dude::Job::Find).new('resumeSessionId', session) { by_resume }
-    stub(by_resume).call { resumed }
+    stub(Dude::Job::Find).session(session) { found || resumed }
     stub(Dude::Dudes::Sleep::Scratch).new(job) { scratch_job }
     stub(Dude::Dudes::Sleep::Run::Keep).new(state_path) { keeper }
     stub(keeper).snapshot(state_file) { snapshot }
@@ -244,8 +239,7 @@ describe Dude::Dudes::Sleep::Park do
     end
 
     before do
-      stub(Dude::Job::Find).new('sessionId', later) { by_session }
-      stub(Dude::Job::Find).new('resumeSessionId', later) { by_resume }
+      stub(Dude::Job::Find).session(later) { found || resumed }
       park_all(id: later)
     end
 
@@ -335,8 +329,7 @@ describe Dude::Dudes::Sleep::Park do
     let(:all) { [row.except('pid'), stopped_row] }
 
     before do
-      stub(Dude::Job::Find).new('sessionId', later) { by_session }
-      stub(Dude::Job::Find).new('resumeSessionId', later) { by_resume }
+      stub(Dude::Job::Find).session(later) { found || resumed }
       stub(Dude::Dudes::Sleep::Scratch).new(session[0, 8]) { scratch_job }
       mock(parked).save(
         'robin', later, cwd, nil, { 'job' => session[0, 8] }

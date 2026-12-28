@@ -86,4 +86,40 @@ describe Dude::Job::Find do
 
     it('finds the next job') { expect(sut.call).to eq(path('kent')) }
   end
+
+  describe '.session' do
+    let(:found) { described_class.session(id) }
+    let(:jobs) do
+      {
+        'a-resume' => '{"resumeSessionId":"sid-2"}',
+        'nag' => '{"name":"nag","sessionId":"sid-1"}',
+        'kent' => '{"name":"kent","sessionId":"sid-2"}',
+        'elle' => '{"name":"elle","resumeSessionId":"sid-3"}'
+      }
+    end
+
+    context 'by session id' do
+      let(:id) { 'sid-1' }
+
+      it('finds the job by session id') { expect(found).to eq(path('nag')) }
+    end
+
+    context 'by resume session id' do
+      let(:id) { 'sid-3' }
+
+      it('finds the job by resume id') { expect(found).to eq(path('elle')) }
+    end
+
+    context 'when two jobs fit' do
+      let(:id) { 'sid-2' }
+
+      it('prefers the session id match') { expect(found).to eq(path('kent')) }
+    end
+
+    context 'when no job has the session' do
+      let(:id) { 'sid-9' }
+
+      it('finds no job for an unknown session') { expect(found).to be_nil }
+    end
+  end
 end

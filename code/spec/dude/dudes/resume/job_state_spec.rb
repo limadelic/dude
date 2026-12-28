@@ -20,19 +20,12 @@ describe Dude::Dudes::Resume::JobState do
       stub(files).file?(own_path) { present }
     end
   end
-  let(:by_id) do
-    Object.new.tap { |lookup| stub(lookup).call { id_found } }
-  end
-  let(:by_resume) do
-    Object.new.tap { |lookup| stub(lookup).call { resume_found } }
-  end
   let(:finder) { Object.new }
   let(:sut) { described_class.new(session, disk: disk, finder: finder) }
 
   before do
     stub(Dir).home.with_no_args { home }
-    stub(finder).new('sessionId', session) { by_id }
-    stub(finder).new('resumeSessionId', session) { by_resume }
+    stub(finder).session(session) { id_found || resume_found }
   end
 
   context 'when the job has respawn flags' do
@@ -148,11 +141,10 @@ describe Dude::Dudes::Resume::JobState do
   end
 
   context 'when it is made with a session and no finder' do
-    let(:id_found) { job_path }
     let(:no_finder) { described_class.new(session, disk: disk) }
 
     before do
-      mock(Dude::Job::Find).new('sessionId', session) { by_id }
+      mock(Dude::Job::Find).session(session) { job_path }
       stub(disk).read(job_path) { json }
     end
 
