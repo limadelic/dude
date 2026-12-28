@@ -21,10 +21,10 @@ module Dude
         end
 
         def result(out, err, status)
-          out.force_encoding(Encoding::UTF_8)
+          out.force_encoding('UTF-8')
           return out if status.success?
 
-          err.force_encoding(Encoding::UTF_8)
+          err.force_encoding('UTF-8')
           raise Failed.new(last(err.empty? ? out : err), all: out + err)
         end
 

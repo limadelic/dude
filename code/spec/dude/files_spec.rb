@@ -171,6 +171,12 @@ describe Dude::Files do
     it('gives the parsed JSON') { expect(sut.data('{"a":1}')).to eq(data) }
   end
 
+  describe '.digest' do
+    let(:hex) { Digest::SHA1.hexdigest('plum') }
+
+    it('gives the hex digest') { expect(sut.digest('plum')).to eq(hex) }
+  end
+
   describe '.entries' do
     context 'when there is no folder' do
       before { stub(Dir).children('/fixture') { raise Errno::ENOENT } }

@@ -22,6 +22,8 @@ require_relative '../pomo/pomo'
 require_relative '../pomo/command'
 
 module Dude
+  def self.helpers = Helpers
+
   module Helpers
     def self.cli = Cli
 

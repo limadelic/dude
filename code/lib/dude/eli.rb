@@ -15,6 +15,11 @@ module Dude
       ::Eli::CLI.new(argv).run
     end
 
+    def self.sections(name)
+      require 'eli/template'
+      ::Eli::Template.sections(name)
+    end
+
     def self.local(argv)
       out = StringIO.new
       code = Terminal.swap(out) { lint(argv) }

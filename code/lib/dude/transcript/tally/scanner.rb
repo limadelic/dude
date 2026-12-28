@@ -35,7 +35,7 @@ module Dude
 
           offset = offset_of(@cache.file_state(path), stat.size)
           process(path, read_from(path, offset), offset, stat.mtime.to_i)
-        rescue Errno::ENOENT
+        rescue Files.gone
         end
 
         def too_old?(stat)

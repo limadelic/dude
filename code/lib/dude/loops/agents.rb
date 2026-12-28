@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../dudes/claude/missing'
+require_relative '../files'
 require_relative '../shell'
 
 module Dude
@@ -19,7 +20,7 @@ module Dude
       def parsed(*flags)
         out = capture(*flags)
         JSON.parse(out)
-      rescue JSON::ParserError
+      rescue Files.broken
         raise Dudes.missing, line(out)
       end
 

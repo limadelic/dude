@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 require_relative '../lib/dude/launch/boot'
 
-Dude::Launch::Boot.new(ARGV).run do
+Dude.launch.boot.new(ARGV).run do
   require_relative '../lib/dude/helpers/cli'
-  Dude::Helpers::Cli
+  Dude.helpers.cli
 end

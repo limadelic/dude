@@ -3,7 +3,11 @@ require_relative '../dudes/claude/missing'
 require_relative '../terminal'
 
 module Dude
+  def self.launch = Launch
+
   module Launch
+    def self.boot = Boot
+
     class Boot
       def initialize(argv, encoding: Encoding)
         @argv = argv

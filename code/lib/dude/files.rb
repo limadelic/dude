@@ -1,3 +1,4 @@
+require 'digest'
 require 'forwardable'
 require 'json'
 require 'fileutils'
@@ -66,6 +67,8 @@ module Dude
     rescue JSON::ParserError
       nil
     end
+
+    def self.digest(text) = Digest(:SHA1).hexdigest(text)
 
     def self.entries(dir)
       children(dir)

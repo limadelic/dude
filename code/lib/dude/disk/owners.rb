@@ -32,7 +32,7 @@ module Dude
       def read(path)
         state = Job.state.read("#{path}/state.json")
         [state.slice('sessionId', 'resumeSessionId').transform_keys(&:to_sym)]
-      rescue JSON::ParserError, SystemCallError
+      rescue Files.broken, SystemCallError
         []
       end
     end

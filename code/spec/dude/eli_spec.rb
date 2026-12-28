@@ -31,6 +31,15 @@ describe Dude::Eli do
     it('gives back the answer of the cli') { expect(lint).to eq(1) }
   end
 
+  describe '.sections' do
+    let(:sections) { described_class.sections('local') }
+
+    before { require 'eli/template' }
+    before { stub(::Eli::Template).sections('local') { ['Gig'] } }
+
+    it('gives the template sections') { expect(sections).to eq(['Gig']) }
+  end
+
   describe '.argv' do
     it 'is local with the word and the file' do
       expect(described_class.argv(file, ['gig'])).to eq(argv)

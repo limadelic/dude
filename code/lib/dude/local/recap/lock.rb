@@ -1,4 +1,3 @@
-require 'digest'
 require_relative '../../env'
 require_relative '../../files'
 
@@ -12,7 +11,7 @@ module Dude
 
         def self.key(local)
           folder = File.join(Env.claude, 'dude', 'locks')
-          digest = Digest::SHA1.hexdigest(real(local))
+          digest = Files.digest(real(local))
           File.join(folder, "#{digest}.lock")
         end
 

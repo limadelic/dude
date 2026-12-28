@@ -1,6 +1,20 @@
 inherit_gem:
   elint: rubocop.yml
 
+inherit_mode:
+  merge:
+    - Outside
+
+Eli/Colons:
+  Enabled: true
+  Include:
+    - lib/**/*.rb
+    - bin/**/*
+  Outside:
+    - Eli
+    - Cronex
+    - Thor
+
 Eli/StepList:
   File: features/step_definitions/dude_steps.rb
 
@@ -67,4 +81,7 @@ Eli/Port:
       - lib/dude/status_line/spend/http.rb
     random:
       - lib/dude/pomo/dice.rb
+    gems:
+      - lib/dude/eli.rb
+      - lib/dude/loops/period.rb
 

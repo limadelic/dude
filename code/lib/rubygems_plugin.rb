@@ -5,7 +5,7 @@ module RubygemsPlugin
 
     begin
       require_relative 'dude/uninstall'
-      Dude::Uninstall.run
+      Dude.uninstall.run
     rescue StandardError, ScriptError => e
       warn "dude uninstall: #{e.message.lines.first.to_s.strip}"
     end
