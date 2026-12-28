@@ -96,6 +96,10 @@ describe Dude::Helpers::Cli do
     it('prints the dom list') { shown.to output("alpha 2\n").to_stdout }
   end
 
+  describe '#edit' do
+    it('gives usage') { run(:edit, %w[task]).to raise_error(quit).and usage }
+  end
+
   describe 'Thor usage errors' do
     it('exits 1 with no deprecation warning') do
       start(%w[pomo extra]).to raise_error(quit).and pomo_unknown

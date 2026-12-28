@@ -23,8 +23,7 @@ RSpec.describe Dude::Grammar::SentenceHelp do
   end
   let(:trans_line) { 'dude transcript  # Manage transcripts' }
   let(:local_line) do
-    'dude local [SECTION|KEY WORDS]  # ' \
-      'Print the local or one section; KEY WORDS writes a line'
+    'dude local [SECTION]  # Print the local or one section'
   end
   let(:recap_line) do
     'dude recap  # Before a compact, save what you typed in ' \

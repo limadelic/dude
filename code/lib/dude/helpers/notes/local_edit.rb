@@ -1,5 +1,5 @@
 require_relative '../../grammar/sentence'
-require_relative '../../local/key_write'
+require_relative '../../local/key_edit'
 require_relative '../../local/gate/refusal'
 require_relative '../../local/block'
 require_relative '../../homes'
@@ -12,7 +12,7 @@ require_relative '../selection'
 module Dude
   module Helpers
     module Notes
-      class LocalWrite
+      class LocalEdit
         RILEY = 'only the human writes the riley'
 
         def initialize(words, registry, own: CallerLocal.new(registry))
@@ -29,15 +29,14 @@ module Dude
           abort Local::Block::NO_SESSION unless name
           raise Dude::Refusal, refusal if refused?
 
-          write
+          Local::KeyEdit.new(path, key, value).call
         end
 
         private
 
-        def write
-          Local::KeyWrite.new(path, key, text).call
-          puts "- #{key}: #{text}"
-        end
+        def value = cut? ? nil : text
+
+        def cut? = @sentence.words.size == 3 && @sentence.words.last == 'off'
 
         def check_name
           raise Dude::Refusal, "no dude named #{named_word}" if named? && !name

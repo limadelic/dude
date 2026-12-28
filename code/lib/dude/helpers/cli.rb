@@ -77,9 +77,11 @@ module Dude
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
       def global(*words) = Dude::Texts::Global.new.run(words)
 
-      desc "local [SECTION|KEY WORDS]",
-        "Print the local or one section; KEY WORDS writes a line"
+      desc "local [SECTION]", "Print the local or one section"
       def local(*words) = Dude::Texts::LocalFile.new.run(words)
+
+      desc "edit KEY [WORDS|off]", "Write a line of your local; off cuts it"
+      def edit(*) = abort(Usage::TEXT)
 
       desc "bar [PIECE...] [on|off]",
         "Print the bar or pieces: brain, usage or models; " \

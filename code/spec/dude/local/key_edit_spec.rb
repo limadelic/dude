@@ -1,11 +1,12 @@
 require_relative '../../spec_helper'
-require_relative '../../../lib/dude/local/key_write'
+require_relative '../../../lib/dude/local/key_edit'
 
-describe Dude::Local::KeyWrite do
+describe Dude::Local::KeyEdit do
   include RR::DSL
 
-  let(:sut) { described_class.new(file, 'role', 'nest', lock: locks) }
+  let(:sut) { described_class.new(file, 'role', words, lock: locks) }
   let(:run) { sut.call }
+  let(:words) { 'nest' }
   let(:file) { '/fixture/silo/CLAUDE.local.md' }
   let(:locks) { Object.new }
   let(:lock) { Object.new }
@@ -33,6 +34,17 @@ describe Dude::Local::KeyWrite do
     end
 
     it('writes nothing') { run }
+  end
+
+  context 'when the key is cut' do
+    let(:words) { nil }
+
+    before do
+      stub(File).read(file) { "- role: old\n" }
+      mock(File).write(file, '')
+    end
+
+    it('removes the line') { run }
   end
 
   context 'when the file cannot be read' do

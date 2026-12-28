@@ -6,7 +6,7 @@ require_relative '../refusal'
 
 module Dude
   module Local
-    class KeyWrite
+    class KeyEdit
       def initialize(path, key, words, lock: Recap::Lock)
         @path = path
         @key = key

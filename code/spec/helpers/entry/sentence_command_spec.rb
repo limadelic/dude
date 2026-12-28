@@ -369,37 +369,37 @@ describe Dude::Helpers::Entry::SentenceCommand do
     end
   end
 
-  describe 'local with a key' do
+  describe 'edit of a key' do
     let(:write) { Object.new }
 
     context 'when a name comes first' do
-      let(:words) { %w[@ walter local role nest] }
+      let(:words) { %w[@ walter edit role nest] }
 
       before do
-        mock(Dude::Helpers::Notes::LocalWrite).new(words, registry) { write }
+        mock(Dude::Helpers::Notes::LocalEdit).new(words, registry) { write }
         mock(write).call
         guard
       end
 
-      it('writes the key of that name') { sut.call }
+      it('edits the key of that name') { sut.call }
     end
 
     context 'when no name comes' do
-      let(:words) { %w[local role nest] }
+      let(:words) { %w[edit role nest] }
 
       before do
-        mock(Dude::Helpers::Notes::LocalWrite).new(words, registry) { write }
+        mock(Dude::Helpers::Notes::LocalEdit).new(words, registry) { write }
         mock(write).call
         guard
       end
 
-      it('writes the key of the caller') { sut.call }
+      it('edits the key of the caller') { sut.call }
     end
 
     context 'when a dom comes before the key' do
-      let(:words) { %w[dom xvcd local role nest] }
+      let(:words) { %w[dom xvcd edit role nest] }
 
-      it('is not a local write') { expect(sut).not_to be_local_write }
+      it('is not an edit') { expect(sut).not_to be_edit }
     end
   end
 end

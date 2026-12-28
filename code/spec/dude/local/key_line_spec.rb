@@ -45,4 +45,20 @@ describe Dude::Local::KeyLine do
 
     it('adds a Todo section at the end') { expect(sut.call).to eq(result) }
   end
+
+  context 'when the key is cut' do
+    let(:sut) { described_class.new(text, 'role', nil) }
+    let(:text) { "# silo\n- role: old\n## Todo\n- dew: d\n" }
+    let(:result) { "# silo\n## Todo\n- dew: d\n" }
+
+    it('removes the line of the key') { expect(sut.call).to eq(result) }
+  end
+
+  context 'when the key to cut is not there' do
+    let(:sut) { described_class.new(text, 'role', nil) }
+    let(:text) { "## Todo\n- dew: d\n" }
+    let(:miss) { 'failed: No line for role to cut' }
+
+    it('refuses') { expect { sut.call }.to raise_error(Dude::Refusal, miss) }
+  end
 end
