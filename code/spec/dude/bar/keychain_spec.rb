@@ -154,7 +154,7 @@ module Dude
           end
 
           context 'with a checkpoint that raises' do
-            let(:day) { raise StandardError }
+            let(:day) { raise files.broken }
 
             it('has no spend') { expect(sut.get).to be_nil }
           end
@@ -214,7 +214,9 @@ module Dude
             mock(token).fetch.with_no_args { 'abc' }
             stub(cache).fetch.with_no_args { { spend: 12.5, limit: nil } }
             stub(checkpoint).read.with_no_args { day }
-            stub(checkpoint).write(**saved_day) { raise StandardError }
+            stub(checkpoint).write(**saved_day) do
+              raise SystemCallError, 'no space'
+            end
           end
 
           it('still shows the month spend') do
