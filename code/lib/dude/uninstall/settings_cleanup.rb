@@ -1,7 +1,7 @@
 require_relative '../settings/settings_file'
 require_relative '../settings/settings_record'
 require_relative '../settings/recorded_hooks'
-require_relative 'backup'
+require_relative '../files'
 
 module Dude
   class Uninstall
@@ -14,12 +14,10 @@ module Dude
         'edited or not recorded'.freeze
 
       def initialize(path, record_path, folder,
-        file: Settings.file(path), backup: Backup.new,
-        record: Settings.file(record_path))
+        file: Settings.file(path), record: Settings.file(record_path))
         @path = path
         @folder = folder
         @file = file
-        @backup = backup
         @record = record.read || {}
       end
 
@@ -51,7 +49,7 @@ module Dude
       end
 
       def write(left)
-        @backup.copy(@path, File.join(@folder, 'settings.json'))
+        Files.cp(@path, File.join(@folder, 'settings.json'))
         @file.write(left)
       end
 

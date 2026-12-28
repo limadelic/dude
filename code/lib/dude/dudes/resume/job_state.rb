@@ -1,4 +1,3 @@
-require_relative 'disk'
 require_relative '../../env'
 require_relative '../../files'
 require_relative '../../job/find'
@@ -7,16 +6,15 @@ module Dude
   module Dudes
     module Resume
       class JobState
-        def initialize(session, disk: Disk.new, finder: Job.find_class)
+        def initialize(session, finder: Job.find_class)
           @session = session
-          @disk = disk
           @finder = finder
         end
 
         def broken?
           return false if job_path
 
-          @disk.file?(own_path) && !parsed?(own_path)
+          Files.file?(own_path) && !parsed?(own_path)
         end
 
         def flags
@@ -35,11 +33,11 @@ module Dude
         end
 
         def read_job(path)
-          Files.data(path && @disk.read(path))
+          Files.data(path && Files.text(path))
         end
 
         def parsed?(path)
-          !Files.data(@disk.read(path)).nil?
+          !Files.data(Files.text(path)).nil?
         end
       end
     end

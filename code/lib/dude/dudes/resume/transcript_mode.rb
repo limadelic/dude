@@ -1,15 +1,13 @@
-require_relative 'disk'
 require_relative '../../env'
+require_relative '../../files'
 require_relative '../../transcript/permission_mode'
 
 module Dude
   module Dudes
     module Resume
       class TranscriptMode
-        def initialize(session, disk: Disk.new,
-          permission: Transcript.permission)
+        def initialize(session, permission: Transcript.permission)
           @session = session
-          @disk = disk
           @permission = permission
         end
 
@@ -21,12 +19,12 @@ module Dude
         private
 
         def newest
-          @disk.glob("#{Env.claude}/projects/*/#{@session}.jsonl")
+          Files.glob("#{Env.claude}/projects/*/#{@session}.jsonl")
             .max_by { mtime(_1) }
         end
 
         def mtime(path)
-          @disk.mtime(path)
+          Files.mtime(path)
         rescue SystemCallError
           Time.at(0)
         end

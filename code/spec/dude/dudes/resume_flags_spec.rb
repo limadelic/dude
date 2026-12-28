@@ -11,15 +11,6 @@ module Dude
       end
       let(:names) { %w[CLAUDE.md CLAUDE.local.md] }
       let(:present) { names }
-      let(:disk) do
-        Object.new.tap do |disk_double|
-          names.each do |name|
-            stub(disk_double).file?("#{home}/#{name}") do
-              present.include?(name)
-            end
-          end
-        end
-      end
       let(:local_only) { ['CLAUDE.local.md'] }
       let(:session) { '1f23195b-1111-4222-8333-444455556666' }
       let(:flag_text) { '--dangerously-skip-permissions' }
@@ -34,7 +25,11 @@ module Dude
       end
       let(:default_run) { described_class.flags('robin', registry, session) }
 
-      before { stub(Resume).disk.with_no_args { disk } }
+      before do
+        names.each do |name|
+          stub(files).file?("#{home}/#{name}") { present.include?(name) }
+        end
+      end
 
       context 'when both files are there' do
         before do

@@ -6,12 +6,11 @@ module Dude
     describe SettingsCleanup do
       let(:file) { Object.new }
       let(:record) { Object.new }
-      let(:backup) { Object.new }
       let(:path) { '/s/settings.json' }
       let(:copy) { '/f/settings.json' }
       let(:sut) do
         described_class.new(
-          path, 'record', '/f', file: file, backup: backup, record: record
+          path, 'record', '/f', file: file, record: record
         )
       end
       let(:result) { sut.run }
@@ -88,7 +87,7 @@ module Dude
 
       context 'with the record of the statusLine and the hook line' do
         before do
-          mock(backup).copy(path, copy).ordered
+          mock(files).cp(path, copy).ordered
           mock(file).write({ 'theme' => 'dark' }).ordered
         end
 
@@ -109,7 +108,7 @@ module Dude
         end
 
         before do
-          mock(backup).copy(path, copy)
+          mock(files).cp(path, copy)
           mock(file).write(left_hooks)
         end
 
@@ -131,7 +130,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('keeps the null and changes nothing') { expect(result).to eq([]) }
@@ -143,7 +142,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('keeps it and says so') { expect(result).to eq(both) }
@@ -156,7 +155,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('keeps it and says so') { expect(result).to eq([hooks_note]) }
@@ -185,7 +184,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('leaves it and says read-only') { expect(result).to eq([read_only]) }
@@ -199,7 +198,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('says so and changes nothing') { expect(result).to eq([invalid]) }
@@ -223,7 +222,7 @@ module Dude
         end
 
         before do
-          mock(backup).copy(path, copy).ordered
+          mock(files).cp(path, copy).ordered
           mock(file).write(own_settings).ordered
         end
 
@@ -236,7 +235,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('says both') { expect(result).to eq(both) }
@@ -254,7 +253,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('says hook') { expect(result).to eq([hooks_note]) }
@@ -278,7 +277,7 @@ module Dude
         end
 
         before do
-          mock(backup).copy(path, copy).ordered
+          mock(files).cp(path, copy).ordered
           mock(file).write({ 'theme' => 'dark' }).ordered
         end
 
@@ -300,7 +299,7 @@ module Dude
         let(:recorded) { on_record }
 
         before do
-          mock(backup).copy(path, copy).ordered
+          mock(files).cp(path, copy).ordered
           mock(file).write({ 'theme' => 'dark' }).ordered
         end
 
@@ -338,7 +337,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('keeps them, says the hook') { expect(result).to eq([hooks_note]) }
@@ -351,7 +350,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('takes the null hooks as no groups') { expect(result).to eq([]) }
@@ -364,7 +363,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('takes a null event as no groups') { expect(result).to eq([]) }
@@ -381,7 +380,7 @@ module Dude
         before do
           dont_allow(file).write
 
-          dont_allow(backup).copy
+          dont_allow(files).cp
         end
 
         it('changes nothing and says nothing') { expect(result).to eq([]) }
@@ -390,7 +389,7 @@ module Dude
       context 'with the file made from the path' do
         let(:sut) do
           described_class.new(
-            path, 'record', '/f', backup: backup, record: record
+            path, 'record', '/f', record: record
           )
         end
 
@@ -401,22 +400,12 @@ module Dude
 
       context 'with the record made from the record path' do
         let(:sut) do
-          described_class.new(path, 'record', '/f', file: file, backup: backup)
+          described_class.new(path, 'record', '/f', file: file)
         end
 
         before { mock(Settings).file('record') { record } }
 
         it('reads the record of the record path') { expect(kept).to be true }
-      end
-
-      context 'with the backup made by default' do
-        let(:sut) do
-          described_class.new(path, 'record', '/f', file: file, record: record)
-        end
-
-        before { mock(Backup).new { backup } }
-
-        it('makes the backup of the default') { expect(kept).to be true }
       end
     end
   end

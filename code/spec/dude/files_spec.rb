@@ -172,6 +172,24 @@ module Dude
       it('gives the call to FileUtils') { sut.mv('/a', '/b') }
     end
 
+    describe '.cp' do
+      before { mock(FileUtils).cp('/a', '/b') { :copied } }
+
+      it('gives the copy') { expect(sut.cp('/a', '/b')).to eq(:copied) }
+    end
+
+    describe '.mtime' do
+      before { mock(File).mtime('/a') { :time } }
+
+      it('gives the time') { expect(sut.mtime('/a')).to eq(:time) }
+    end
+
+    describe '.file?' do
+      before { mock(File).file?('/a') { true } }
+
+      it('asks File for a file') { expect(sut.file?('/a')).to be true }
+    end
+
     describe '.data' do
       it('gives nil for no text') { expect(sut.data(nil)).to be_nil }
 

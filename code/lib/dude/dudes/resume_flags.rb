@@ -1,5 +1,5 @@
 require_relative 'birth/start'
-require_relative 'resume/disk'
+require_relative '../files'
 require_relative 'resume/skip_flag'
 require_relative '../local/session'
 require_relative '../transcript/dude_registry'
@@ -14,7 +14,7 @@ module Dude
 
       def self.settings(name, registry)
         home, files = home_of(name, registry)
-        files = existing(home, files, Resume.disk)
+        files = existing(home, files)
         return [] if files.empty?
 
         ['--settings', Birth.start.settings(home, files)]
@@ -27,10 +27,10 @@ module Dude
         [registry.known_rows.dig(row['parent'], 'home'), ['CLAUDE.md']]
       end
 
-      def self.existing(home, files, disk)
+      def self.existing(home, files)
         return [] unless home
 
-        files.select { |file| disk.file?(File.join(home, file)) }
+        files.select { |file| Files.file?(File.join(home, file)) }
       end
 
       def self.loaded
