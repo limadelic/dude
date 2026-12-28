@@ -26,6 +26,11 @@ Eli/Port:
     - clock
     - terminal
     - disk
+    - home
+    - env
+    - processes
+    - network
+    - random
   Adapters:
     commands:
       - lib/dude/shell.rb
@@ -44,4 +49,22 @@ Eli/Port:
       - lib/spec/home.rb
       - lib/spec/home_guard.rb
       - lib/spec/path/host.rb
+    home:
+      - lib/dude/env.rb
+      - lib/spec/home_guard.rb
+    env:
+      - lib/dude/env.rb
+      - lib/cuke.rb
+      - lib/spec/home.rb
+      - lib/spec/home_guard.rb
+      - lib/spec/path/guard.rb
+    processes:
+      - lib/dude/shell.rb
+      - lib/dude/files.rb
+      - lib/spec/home.rb
+      - lib/spec/path/host.rb
+    network:
+      - lib/dude/status_line/spend/http.rb
+    random:
+      - lib/dude/pomo/dice.rb
 
