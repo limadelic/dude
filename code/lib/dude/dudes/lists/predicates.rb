@@ -49,7 +49,7 @@ module Dude
         end
 
         def of_branch(owner, dom, groups)
-          Dom.parent_of.parent(owner) == dom &&
+          Dom.branch.parent(owner) == dom &&
             groups.any? { |group| Dom.branch.fork_named?(owner, group) }
         end
 

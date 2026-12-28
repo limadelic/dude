@@ -4,9 +4,12 @@ require 'dude/launch/program'
 module Dude
   module Launch
     describe Program do
-      let(:sut) { described_class.new(gems: '/gems') }
+      let(:sut) { described_class.new }
 
-      before { stub(env)['PATH'] { '/lane:/bowling' } }
+      before do
+        stub(env)['PATH'] { '/lane:/bowling' }
+        stub(env).gems { '/gems' }
+      end
 
       describe '#find' do
         let(:found) { sut.find('xvcd') }

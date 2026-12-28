@@ -14,6 +14,8 @@ module Dude
 
     def self.here = Dir.pwd
 
+    def self.gems = Gem.bindir
+
     def self.claude = "#{home}/.claude"
 
     def self.session = ENV['CLAUDE_CODE_SESSION_ID']

@@ -64,7 +64,7 @@ module Dude
       end
 
       def fork_dom
-        store.open!(Dom.parent.parent(dom_words))
+        store.open!(Dom.store_class.parent(dom_words))
         Dom.fork_maker(dom_words, @registry).call
       end
 

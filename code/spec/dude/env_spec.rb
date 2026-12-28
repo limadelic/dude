@@ -48,6 +48,12 @@ module Dude
         it('is the working folder') { expect(sut.here).to eq '/dom/fig' }
       end
 
+      describe 'gems' do
+        before { stub(Gem).bindir { '/gems' } }
+
+        it('is the bin folder of the gems') { expect(sut.gems).to eq '/gems' }
+      end
+
       describe 'claude' do
         before { stub(Dir).home { '/h' } }
 

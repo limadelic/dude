@@ -6,7 +6,7 @@ require_relative '../files'
 module Dude
   module Launch
     class Program
-      def initialize(gems: Gem.bindir)
+      def initialize(gems: Env.gems)
         @dirs = [*Env['PATH'].split(':'), gems]
       end
 
