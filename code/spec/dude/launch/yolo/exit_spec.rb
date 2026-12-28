@@ -4,16 +4,16 @@ require 'dude/launch/yolo'
 describe Dude::Launch::Yolo, 'resume and exit' do
   include RR::DSL
 
-  let(:env) { { 'SHELL' => '/usr/bin/fish' } }
-  let(:sh) { Object.new }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:agents) { ['claude', 'agents', '--dangerously-skip-permissions'] }
   let(:continue) { 'u have been restarted continue if needed' }
   let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', continue] }
-  let(:sut) { described_class.new(env: env, sh: sh) }
+  let(:sut) { described_class.new }
 
   before do
     mock(files).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
+    stub(env)['SSH_CONNECTION'] { nil }
+    stub(env)['SHELL'] { '/usr/bin/fish' }
   end
 
   def exit_status
@@ -24,13 +24,13 @@ describe Dude::Launch::Yolo, 'resume and exit' do
   end
 
   context 'when claude starts' do
-    before { mock(sh).run(flag, *agents) { true } }
+    before { mock(Dude::Shell).run(flag, *agents) { true } }
 
     context 'when the flag is left once' do
       before do
         mock(files).file?('/t/restart') { true }.ordered
         mock(files).delete('/t/restart').ordered
-        mock(sh).run(flag, *resume) { true }.ordered
+        mock(Dude::Shell).run(flag, *resume) { true }.ordered
         mock(files).file?('/t/restart') { false }.ordered
       end
 
@@ -43,10 +43,10 @@ describe Dude::Launch::Yolo, 'resume and exit' do
       before do
         mock(files).file?('/t/restart') { true }.ordered
         mock(files).delete('/t/restart').ordered
-        mock(sh).run(flag, *resume) { true }.ordered
+        mock(Dude::Shell).run(flag, *resume) { true }.ordered
         mock(files).file?('/t/restart') { true }.ordered
         mock(files).delete('/t/restart').ordered
-        mock(sh).run(flag, *resume) { true }.ordered
+        mock(Dude::Shell).run(flag, *resume) { true }.ordered
         mock(files).file?('/t/restart') { false }.ordered
       end
 
@@ -60,7 +60,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
         mock(Dude::Launch::ExitCode).of(anything) { 3 }
         mock(files).file?('/t/restart') { true }.ordered
         mock(files).delete('/t/restart').ordered
-        mock(sh).run(flag, *resume) { false }.ordered
+        mock(Dude::Shell).run(flag, *resume) { false }.ordered
         mock(files).file?('/t/restart') { false }.ordered
       end
 
@@ -80,7 +80,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
 
   context 'when claude cannot start' do
     before do
-      mock(sh).run(flag, *agents) { nil }
+      mock(Dude::Shell).run(flag, *agents) { nil }
       mock(terminal).warn('command not found: claude')
     end
 
@@ -94,7 +94,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
   context 'when claude fails' do
     before do
       mock(Dude::Launch::ExitCode).of(anything) { 3 }
-      mock(sh).run(flag, *agents) { false }
+      mock(Dude::Shell).run(flag, *agents) { false }
     end
 
     context 'when no restart is asked' do
@@ -114,7 +114,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
       before do
         mock(files).file?('/t/restart') { true }.ordered
         mock(files).delete('/t/restart').ordered
-        mock(sh).run(flag, *resume) { true }.ordered
+        mock(Dude::Shell).run(flag, *resume) { true }.ordered
         mock(files).file?('/t/restart') { false }.ordered
       end
 
@@ -127,7 +127,7 @@ describe Dude::Launch::Yolo, 'resume and exit' do
   context 'when claude is killed' do
     before do
       mock(Dude::Launch::ExitCode).of(anything) { 143 }
-      mock(sh).run(flag, *agents) { false }
+      mock(Dude::Shell).run(flag, *agents) { false }
       mock(files).file?('/t/restart') { false }
     end
 

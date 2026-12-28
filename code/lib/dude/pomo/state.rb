@@ -4,12 +4,8 @@ require_relative '../files'
 module Dude
   module Pomo
     class State
-      def initialize(env: Env)
-        @env = env
-      end
-
       def status_path
-        @env.fetch('POMO_STATUS_FILE', '/tmp/pomo.status')
+        Env.fetch('POMO_STATUS_FILE', '/tmp/pomo.status')
       end
 
       def lock_path

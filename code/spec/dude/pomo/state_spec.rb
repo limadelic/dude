@@ -4,10 +4,14 @@ require 'dude/pomo/state'
 describe Dude::Pomo::State do
   include RR::DSL
 
-  let(:env) { { 'POMO_STATUS_FILE' => '/x/pomo.status' } }
-  let(:sut) { described_class.new(env: env) }
+  let(:fetched) { '/x/pomo.status' }
+  let(:sut) { described_class.new }
   let(:status) { '/x/pomo.status' }
   let(:lock) { '/x/pomo.lock' }
+
+  before do
+    stub(env).fetch('POMO_STATUS_FILE', '/tmp/pomo.status') { fetched }
+  end
 
   it 'reads the status file from POMO_STATUS_FILE' do
     expect(sut.status_path).to eq(status)
@@ -18,7 +22,7 @@ describe Dude::Pomo::State do
   end
 
   context 'with no POMO_STATUS_FILE' do
-    let(:env) { {} }
+    let(:fetched) { '/tmp/pomo.status' }
 
     it 'defaults the status file to /tmp/pomo.status' do
       expect(sut.status_path).to eq('/tmp/pomo.status')

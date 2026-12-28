@@ -6,9 +6,8 @@ require_relative '../files'
 module Dude
   module Launch
     class Program
-      def initialize(path: Env['PATH'], gems: Gem.bindir, shell: Shell)
+      def initialize(path: Env['PATH'], gems: Gem.bindir)
         @dirs = [*path.split(':'), gems]
-        @shell = shell
       end
 
       def find(name)
@@ -16,19 +15,19 @@ module Dude
       end
 
       def run(file)
-        pid = @shell.launch([file, file])
+        pid = Shell.launch([file, file])
         ExitCode.of(finish(pid))
       end
 
       private
 
       def finish(pid)
-        @shell.wait(pid)
+        Shell.wait(pid)
       rescue SignalException => error
         raise if error.is_a?(Interrupt)
 
-        @shell.kill(Signal.signame(error.signo), pid)
-        @shell.wait(pid)
+        Shell.kill(Signal.signame(error.signo), pid)
+        Shell.wait(pid)
       end
     end
   end

@@ -12,10 +12,8 @@ module Dude
       RESUME = "claude #{SKIP} " \
                '-c "u have been restarted continue if needed"'
 
-      def initialize(env: Env, sh: Shell)
-        @env = env
-        @sh = sh
-        @shell = YoloShell.new(env)
+      def initialize
+        @shell = YoloShell.new(Env)
       end
 
       def run
@@ -36,11 +34,11 @@ module Dude
       end
 
       def unlock
-        return if @env['SSH_CONNECTION'].to_s.empty?
-        return unless @env['KEYCHAIN_UNLOCKED'].to_s.empty?
+        return if Env['SSH_CONNECTION'].to_s.empty?
+        return unless Env['KEYCHAIN_UNLOCKED'].to_s.empty?
 
-        @sh.run('security', 'unlock-keychain', keychain)
-        @env['KEYCHAIN_UNLOCKED'] = 'true'
+        Shell.run('security', 'unlock-keychain', keychain)
+        Env['KEYCHAIN_UNLOCKED'] = 'true'
       end
 
       def keychain
@@ -48,7 +46,7 @@ module Dude
       end
 
       def agents
-        started = @sh.run(
+        started = Shell.run(
           { 'DUDE_RESTART' => @flag },
           'claude', 'agents', SKIP
         )
@@ -71,7 +69,7 @@ module Dude
 
       def resume
         Files.delete(@flag)
-        started = @sh.run(
+        started = Shell.run(
           { 'DUDE_RESTART' => @flag },
           *@shell.argv(RESUME)
         )

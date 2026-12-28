@@ -4,18 +4,16 @@ require 'dude/launch/yolo'
 describe Dude::Launch::Yolo, '#run' do
   include RR::DSL
 
-  let(:env) { {} }
-  let(:sh) { Object.new }
   let(:flag) { { 'DUDE_RESTART' => '/t/restart' } }
   let(:note) { 'u have been restarted continue if needed' }
   let(:agents) { %w[claude agents --dangerously-skip-permissions] }
   let(:resume) { ['claude', '--dangerously-skip-permissions', '-c', note] }
-  let(:sut) do
-    described_class.new(env: env, sh: sh)
-  end
+  let(:sut) { described_class.new }
 
   before do
     mock(files).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
+    stub(env)['SSH_CONNECTION'] { nil }
+    stub(env)['SHELL'] { nil }
   end
 
   def exit_status
@@ -27,8 +25,9 @@ describe Dude::Launch::Yolo, '#run' do
 
   context 'when claude starts' do
     before do
-      mock(sh).run(flag, *agents) { true }
+      mock(Dude::Shell).run(flag, *agents) { true }
       mock(files).file?('/t/restart') { false }
+      dont_allow(env).[]=('DUDE_RESTART', anything)
     end
 
     it('runs claude agents with the skip flag') do
@@ -36,7 +35,7 @@ describe Dude::Launch::Yolo, '#run' do
     end
 
     it('does not set DUDE_RESTART in ENV') do
-      expect { exit_status }.not_to change { env.key?('DUDE_RESTART') }
+      exit_status
     end
 
     it('gives claude the flag path in DUDE_RESTART') do
@@ -57,10 +56,10 @@ describe Dude::Launch::Yolo, '#run' do
 
   context 'when the flag is left by a run' do
     before do
-      mock(sh).run(flag, *agents) { true }.ordered
+      mock(Dude::Shell).run(flag, *agents) { true }.ordered
       mock(files).file?('/t/restart') { true }.ordered
       mock(files).delete('/t/restart').once.ordered
-      mock(sh).run(flag, *resume) { true }.ordered
+      mock(Dude::Shell).run(flag, *resume) { true }.ordered
       mock(files).file?('/t/restart') { false }.ordered
     end
 

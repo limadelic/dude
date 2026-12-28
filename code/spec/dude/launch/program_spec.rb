@@ -4,9 +4,8 @@ require 'dude/launch/program'
 describe Dude::Launch::Program do
   include RR::DSL
 
-  let(:shell) { Object.new }
   let(:places) { { path: '/lane:/bowling', gems: '/gems' } }
-  let(:sut) { described_class.new(**places, shell:) }
+  let(:sut) { described_class.new(**places) }
 
   describe '#find' do
     let(:found) { sut.find('xvcd') }
@@ -44,13 +43,13 @@ describe Dude::Launch::Program do
     let(:run) { sut.run(file) }
 
     before do
-      mock(shell).launch([file, file]) { 7 }
+      mock(Dude::Shell).launch([file, file]) { 7 }
       stub(status).signaled? { false }
       stub(status).exitstatus { 3 }
     end
 
     context 'when it ends on its own' do
-      before { mock(shell).wait(7) { status } }
+      before { mock(Dude::Shell).wait(7) { status } }
 
       it('gives its status') { expect(run).to eq 3 }
     end
@@ -58,9 +57,9 @@ describe Dude::Launch::Program do
     %w[TERM HUP].each do |sig|
       context "when #{sig} comes while it waits" do
         before do
-          mock(shell).wait(7) { raise SignalException, sig }.ordered
-          mock(shell).kill(sig, 7).ordered
-          mock(shell).wait(7) { status }.ordered
+          mock(Dude::Shell).wait(7) { raise SignalException, sig }.ordered
+          mock(Dude::Shell).kill(sig, 7).ordered
+          mock(Dude::Shell).wait(7) { status }.ordered
         end
 
         it("sends #{sig} on to the child with its pid") { run }
@@ -70,8 +69,8 @@ describe Dude::Launch::Program do
 
     context 'when INT comes while it waits' do
       before do
-        mock(shell).wait(7) { raise Interrupt }
-        dont_allow(shell).kill.with_any_args
+        mock(Dude::Shell).wait(7) { raise Interrupt }
+        dont_allow(Dude::Shell).kill.with_any_args
       end
 
       it('lets Interrupt go up') { expect { run }.to raise_error(Interrupt) }
@@ -79,9 +78,9 @@ describe Dude::Launch::Program do
 
     context 'when a second signal comes while it winds down' do
       before do
-        mock(shell).wait(7) { raise SignalException, 'TERM' }.ordered
-        mock(shell).kill('TERM', 7).ordered
-        mock(shell).wait(7) { raise SignalException, 'HUP' }.ordered
+        mock(Dude::Shell).wait(7) { raise SignalException, 'TERM' }.ordered
+        mock(Dude::Shell).kill('TERM', 7).ordered
+        mock(Dude::Shell).wait(7) { raise SignalException, 'HUP' }.ordered
       end
 
       it('lets it go up') { expect { run }.to raise_error(SignalException) }
