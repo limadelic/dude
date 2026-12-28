@@ -10,13 +10,14 @@ describe Dude::Dudes::Address do
   let(:rows) { [{ 'sessionId' => id, 'messagingSocketPath' => socket }] }
   let(:lister) { Object.new }
   let(:named) { Object.new }
+  let(:label) { 'dune' }
 
   before do
     stub(Dude::Local::Session).home { claude }
     stub(Dude::Local::Session).new(nil, claude) { lister }
     stub(lister).rows { rows }
     stub(Dude::Local::Session).new(id, claude) { named }
-    stub(named).name { 'dune' }
+    stub(named).name { label }
   end
 
   def call(to) = described_class.call(to)
@@ -30,7 +31,7 @@ describe Dude::Dudes::Address do
   it('keeps an unknown socket path') { expect(call('uds:/x')).to eq('uds:/x') }
 
   context 'when the session has no name' do
-    before { stub(named).name { nil } }
+    let(:label) { nil }
 
     it('keeps the socket path') { expect(call(socket)).to eq(socket) }
   end

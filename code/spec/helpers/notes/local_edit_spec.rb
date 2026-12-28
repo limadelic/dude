@@ -153,6 +153,21 @@ describe Dude::Helpers::Notes::LocalEdit do
     it('says missing') { expect { run }.to raise_error(refusal, missing) }
   end
 
+  context 'when the name has no path' do
+    let(:words) { %w[@ fig edit role nest] }
+
+    before do
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).dude_names { ['fig'] }
+      stub(own).name { nil }
+      stub(Dude::Local::Resolver).path_of('fig') { nil }
+      dont_allow(Dude::Local::Text).exist?
+      dont_allow(Dude::Local::Key::KeyEdit).new
+    end
+
+    it('says missing') { expect { run }.to raise_error(refusal, missing) }
+  end
+
   context 'when the named dude is unknown' do
     let(:words) { %w[@ ghost edit role nest] }
 
