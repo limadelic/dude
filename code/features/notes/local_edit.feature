@@ -83,7 +83,9 @@ Feature: Edit writes or cuts a key line in the local of a dude
   @roster:whoami @dude:sprig
   Scenario: A caller that names another dude is refused with its own local
     * > dude heron edit dew is down
-      | you can only write your own local: ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md |
+      """
+      you can only write your own local: ~/fig/.claude/silos/lark/CLAUDE.local.sprig.md
+      """
 
   @roster:roled
   Scenario: A plain shell writes the local of another dude
@@ -92,22 +94,37 @@ Feature: Edit writes or cuts a key line in the local of a dude
   @roster:whoami @dude:sprig
   Scenario: The riley is refused for a caller
     * > dude edit riley is down
-      | only the human writes the riley |
+      """
+      only the human writes the riley
+      """
 
   @roster:whoami @dude:sprig
   Scenario: The riley is refused for a cut too
     * > dude edit riley off
-      | only the human writes the riley |
+      """
+      only the human writes the riley
+      """
 
   @roster:plainlocal
   Scenario: A key with words in a plain shell with no name fails with no session
     * > dude edit role nest
-      | run this in a dude's session, with ! in front |
+      """
+      run this in a dude's session, with ! in front
+      """
+
+  @roster:sent
+  Scenario: A key with words after a name that is no dude is refused with that name
+    * > dude dew edit is down
+      """
+      no dude named dew
+      """
 
   @roster:roled
   Scenario: A dude with no local file is refused with the missing text
     * > dude fig.dash edit role nest
-      | No local for fig.dash: ask dude to add your row. |
+      """
+      No local for fig.dash: ask dude to add your row.
+      """
 
   @roster:reader
   Scenario: A named dude gets a key with words in its own local
