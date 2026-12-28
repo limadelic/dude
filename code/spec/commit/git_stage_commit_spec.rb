@@ -5,6 +5,15 @@ describe Dude::Commit::GitStageCommit, '#execute' do
   include RR::DSL
 
   let(:shell) { Object.new }
+  let(:failed) { 'failed: cannot commit foo.rb' }
+  let(:run) { sut.execute }
+
+  before do
+    @stderr = $stderr
+    $stderr = StringIO.new
+  end
+
+  after { $stderr = @stderr }
 
   context 'with single file' do
     let(:sut) { described_class.new(%w[lib/foo.rb], shell: shell) }
@@ -33,6 +42,32 @@ describe Dude::Commit::GitStageCommit, '#execute' do
     end
 
     it('stages both files then commits them in the order given') { sut.execute }
+  end
+
+  context 'when git add fails' do
+    let(:sut) { described_class.new(%w[lib/foo.rb], shell: shell) }
+
+    before do
+      mock(shell).system('git', 'add', '--', 'lib/foo.rb') { false }
+      dont_allow(shell).system(
+        'git', 'commit', '-m', 'TCR: foo.rb', '--', 'lib/foo.rb'
+      )
+    end
+
+    it('aborts on add') { expect { run }.to raise_error(SystemExit, failed) }
+  end
+
+  context 'when git commit fails' do
+    let(:sut) { described_class.new(%w[lib/foo.rb], shell: shell) }
+
+    before do
+      mock(shell).system('git', 'add', '--', 'lib/foo.rb') { true }.ordered
+      mock(shell).system(
+        'git', 'commit', '-m', 'TCR: foo.rb', '--', 'lib/foo.rb'
+      ) { false }.ordered
+    end
+
+    it('aborts on commit') { expect { run }.to raise_error(SystemExit, failed) }
   end
 
   context 'with no shell given' do

@@ -4,12 +4,11 @@ require_relative '../../lib/dude/commit/check'
 describe Dude::Commit::Check, '#pass?' do
   include RR::DSL
 
-  let(:shell) { Object.new }
   let(:status) { Object.new }
   let(:command) { %w[rspec spec/foo_spec.rb] }
   let(:failed) { 'failed: cannot run rspec spec/foo_spec.rb' }
   let(:text) { "1 failure\n" }
-  let(:sut) { described_class.new(command, shell: shell) }
+  let(:sut) { described_class.new(command) }
   let(:run) { sut.pass? }
 
   before do
@@ -33,8 +32,7 @@ describe Dude::Commit::Check, '#pass?' do
     let(:text) { "1 example, 0 failures\n" }
 
     before do
-      mock(shell).capture2e(*command) { [text, status] }
-      stub(status).success? { true }
+      mock(Open3).capture2e(*command) { [text, status] }
       stub(status).exitstatus { 0 }
     end
 
@@ -44,8 +42,7 @@ describe Dude::Commit::Check, '#pass?' do
 
   context 'when the command exits 1' do
     before do
-      mock(shell).capture2e(*command) { [text, status] }
-      stub(status).success? { false }
+      mock(Open3).capture2e(*command) { [text, status] }
       stub(status).exitstatus { 1 }
     end
 
@@ -54,21 +51,48 @@ describe Dude::Commit::Check, '#pass?' do
   end
 
   context 'when the command cannot start' do
-    before { mock(shell).capture2e(*command) { raise Errno::ENOENT } }
+    before { mock(Open3).capture2e(*command) { raise Errno::ENOENT } }
 
     it('aborts on ENOENT') { expect { run }.to raise_error(SystemExit, failed) }
+  end
+
+  context 'when the exit status is 2' do
+    let(:text) { "usage error\n" }
+
+    before do
+      mock(Open3).capture2e(*command) { [text, status] }
+      stub(status).exitstatus { 2 }
+    end
+
+    it('aborts on 2') { expect { run }.to raise_error(SystemExit, failed) }
+    it('prints the output before the failure') do
+      expect { quietly }.to output(text).to_stdout
+    end
   end
 
   context 'when the exit status is 127' do
     let(:text) { "rspec: command not found\n" }
 
     before do
-      mock(shell).capture2e(*command) { [text, status] }
-      stub(status).success? { false }
+      mock(Open3).capture2e(*command) { [text, status] }
       stub(status).exitstatus { 127 }
     end
 
     it('aborts on 127') { expect { run }.to raise_error(SystemExit, failed) }
+    it('prints the output before the failure') do
+      expect { quietly }.to output(text).to_stdout
+    end
+  end
+
+  context 'when the command is killed by a signal' do
+    let(:text) { "Terminated\n" }
+
+    before do
+      mock(Open3).capture2e(*command) { [text, status] }
+      stub(status).exitstatus { nil }
+    end
+
+    it('aborts on nil') { expect { run }.to raise_error(SystemExit, failed) }
     it('prints the output before the failure') do
       expect { quietly }.to output(text).to_stdout
     end

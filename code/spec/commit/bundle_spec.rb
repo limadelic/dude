@@ -5,7 +5,9 @@ describe Dude::Commit::Bundle, '#prefix' do
   include RR::DSL
 
   let(:folder) { Object.new }
-  let(:sut) { described_class.new(folder: folder) }
+  let(:sut) { described_class.new }
+
+  before { mock(Pathname).pwd { folder } }
 
   def dir(found)
     file = Object.new
