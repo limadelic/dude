@@ -92,10 +92,10 @@ module Dude
       describe 'the route of transcript help' do
         let(:transcript) { TranscriptCommand }
 
-        before { mock(transcript).help(is_a(Thor::Shell::Basic), true) }
+        before { mock(transcript).help(shell, true) }
 
         it 'routes transcript help to help' do
-          cli.start(%w[transcript help])
+          cli.start(%w[transcript help], shell: shell)
         end
       end
 

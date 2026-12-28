@@ -10,65 +10,19 @@ Eli/Colons:
   Include:
     - lib/**/*.rb
     - bin/**/*
-    - spec/dude/bar/**/*.rb
-    - spec/commit/**/*.rb
-    - spec/path/**/*.rb
-    - spec/ship/**/*.rb
-    - spec/status_line/**/*.rb
-    - spec/dude/uninstall/**/*.rb
-    - spec/dude/dudes/aside/**/*.rb
-    - spec/dude/dudes/birth/**/*.rb
-    - spec/dude/dudes/checks/**/*.rb
-    - spec/dude/dudes/lists/**/*.rb
-    - spec/dude/dudes/*.rb
-    - spec/dude/dudes/claude/**/*.rb
-    - spec/dude/dudes/forks/**/*.rb
-    - spec/dude/dudes/moves/**/*.rb
-    - spec/dude/dudes/resume/**/*.rb
-    - spec/dude/dudes/roster/**/*.rb
-    - spec/dude/dudes/sleep/**/*.rb
-    - spec/dude/dudes/talk/**/*.rb
-    - spec/transcript/**/*.rb
-    - spec/dude/status_line/*_spec.rb
-    - spec/dude/dom/**/*.rb
-    - spec/dude/grammar/**/*.rb
-    - spec/dude/helpers/**/*.rb
-    - spec/dude/disk/**/*.rb
-    - spec/dude/hooks/**/*.rb
-    - spec/dude/job/**/*.rb
-    - spec/dude/launch/**/*.rb
-    - spec/dude/loops/**/*.rb
-    - spec/dude/pomo/**/*.rb
-    - spec/dude/texts/**/*.rb
-    - spec/dude/minion/**/*.rb
-    - spec/dude/settings/**/*.rb
-    - spec/dude/local/**/*.rb
-    - spec/new_names_spec.rb
-    - spec/open_check_spec.rb
-    - spec/screen_text_spec.rb
-    - spec/ship_spec.rb
-    - spec/helpers/book_shell_spec.rb
-    - spec/helpers/caller_local_spec.rb
-    - spec/helpers/cli_spec.rb
-    - spec/helpers/command_spec.rb
-    - spec/helpers/fork_named_spec.rb
-    - spec/helpers/lookup_spec.rb
-    - spec/helpers/new_command_spec.rb
-    - spec/helpers/removed_forks_spec.rb
-    - spec/helpers/selection_spec.rb
-    - spec/helpers/sets_spec.rb
-    - spec/helpers/targets_spec.rb
-    - spec/helpers/transcript_command_spec.rb
-    - spec/helpers/whole_shell_spec.rb
-    - spec/helpers/entry/**/*.rb
-    - spec/helpers/notes/**/*.rb
-    - spec/helpers/power/**/*.rb
-    - spec/helpers/views/**/*.rb
-    - spec/helpers/acts/**/*.rb
+    - spec/**/*.rb
   Outside:
     - Eli
     - Cronex
     - Thor
+    - File
+    - Errno
+    - Gem
+    - Net
+    - Digest
+    - JSON
+    - Timeout
+    - RR
 
 Eli/StepList:
   File: features/step_definitions/dude_steps.rb
@@ -106,37 +60,49 @@ Eli/Port:
       - lib/spec/home_guard.rb
       - lib/spec/spawn_guard.rb
       - lib/spec/path/host.rb
+      - spec/spawn_guard_spec.rb
     clock:
       - lib/dude/clock.rb
+      - spec/dude/clock_spec.rb
     terminal:
       - lib/dude/terminal.rb
       - lib/rubygems_plugin.rb
       - lib/spec/helpers.rb
       - lib/spec/path/guard.rb
+      - spec/dude/terminal_spec.rb
+      - spec/rubygems_plugin_spec.rb
     disk:
       - lib/dude/files.rb
       - lib/spec/home.rb
       - lib/spec/home_guard.rb
       - lib/spec/path/host.rb
+      - spec/dude/files_spec.rb
     home:
       - lib/dude/env.rb
       - lib/spec/home_guard.rb
+      - spec/home_spec.rb
+      - spec/spec_helper.rb
     env:
       - lib/dude/env.rb
       - lib/cuke.rb
       - lib/spec/home.rb
       - lib/spec/home_guard.rb
       - lib/spec/path/guard.rb
+      - spec/dude/env_spec.rb
     processes:
       - lib/dude/shell.rb
       - lib/dude/files.rb
       - lib/spec/home.rb
       - lib/spec/path/host.rb
+      - spec/dude/shell_spec.rb
     network:
       - lib/dude/status_line/spend/http.rb
+      - spec/dude/status_line/spend/http_spec.rb
     random:
       - lib/dude/pomo/dice.rb
     gems:
       - lib/dude/eli.rb
       - lib/dude/loops/period.rb
+      - spec/dude/eli_spec.rb
+      - spec/gemspec_spec.rb
 
