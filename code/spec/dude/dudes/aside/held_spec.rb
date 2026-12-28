@@ -54,9 +54,8 @@ describe Dude::Dudes::Aside::Held do
   end
 
   describe '#taken?' do
-    let(:taken) { sut.taken?('dude', path, files) }
+    let(:taken) { sut.taken?('dude', path) }
     let(:path) { '/fig/dude' }
-    let(:files) { Object.new }
     let(:there) { true }
 
     before { stub(files).exist?(path) { there } }
@@ -87,16 +86,6 @@ describe Dude::Dudes::Aside::Held do
       let(:state) { 'stopped' }
 
       it('is free') { expect(taken).to be(false) }
-    end
-
-    context 'when no files are given' do
-      let(:id) { 'd1' }
-
-      before { mock(Dude::Files).exist?('/plum/dude') { true } }
-
-      it('asks the disk') do
-        expect(sut.taken?('dude', '/plum/dude')).to be(true)
-      end
     end
   end
 

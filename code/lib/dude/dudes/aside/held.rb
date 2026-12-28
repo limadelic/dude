@@ -20,9 +20,9 @@ module Dude
           end
         end
 
-        def taken?(name, path, files = Files)
+        def taken?(name, path)
           held?(name) ||
-            (files.exist?(path) && path != removed(name, 'home'))
+            (Files.exist?(path) && path != removed(name, 'home'))
         end
 
         def hidden?(row)
