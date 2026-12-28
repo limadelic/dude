@@ -51,7 +51,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/layer"
           cp "$RUNNER_TEMP/duder.gem" "$RUNNER_TEMP/layer/duder.gem"
           cp "$RUNNER_TEMP/elint.gem" "$RUNNER_TEMP/layer/elint.gem"
-          printf '%s\n' 'FROM xvcd' 'COPY duder.gem /tmp/duder.gem' 'COPY elint.gem /tmp/elint.gem' 'RUN gem uninstall duder --all --executables --ignore-dependencies && gem install --local --no-document --force --bindir /usr/local/bin /tmp/elint.gem /tmp/duder.gem' > "$RUNNER_TEMP/layer/Dockerfile"
+          printf '%s\n' 'FROM xvcd' 'COPY duder.gem /tmp/duder.gem' 'COPY elint.gem /tmp/elint.gem' 'RUN gem uninstall duder --all --executables --ignore-dependencies --bindir /usr/local/bin && gem install --local --no-document --force --bindir /usr/local/bin /tmp/elint.gem /tmp/duder.gem' > "$RUNNER_TEMP/layer/Dockerfile"
           docker build -t xvcd-real "$RUNNER_TEMP/layer"
 
       - name: Run the real Claude with no login
@@ -66,7 +66,7 @@ jobs:
           claude --version
           cd "$HOME/work/fig"
           echo "== step 1: undo of dude new"
-          dude new fig > "$HOME/new.out" 2>&1
+          timeout 60 dude new fig > "$HOME/new.out" 2>&1
           code=$?
           cat "$HOME/new.out"
           echo "exit $code"
@@ -99,14 +99,14 @@ jobs:
           if grep -q '"fig"' "$HOME/agents1.json"; then
             cd "$HOME/work"
             start=$(date +%s)
-            dude new plum
+            timeout 60 dude new plum
             echo "exit $?"
             echo "seconds $(( $(date +%s) - start ))"
-            dude plum mv oak
+            timeout 60 dude plum mv oak
             echo "exit $?"
             timeout 30 claude agents --all --json
             echo "exit $?"
-            dude oak rm
+            timeout 60 dude oak rm
             echo "exit $?"
             timeout 30 claude agents --all --json
             echo "exit $?"
