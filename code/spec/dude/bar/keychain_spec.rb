@@ -72,9 +72,9 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   before do
     stub(env).[]('TERMINAL_EMULATOR') { nil }
     stub(Date).today.with_no_args { Date.new(2026, 6, 15) }
+    stub(env).key?('DUDE_NO_KEYCHAIN') { false }
   end
 
-  let(:env_vars) { {} }
   let(:cache) { Object.new }
   let(:checkpoint) { Object.new }
   let(:day) { {} }
@@ -85,7 +85,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
       days_left: 16
     }
   end
-  let(:sut) { described_class.new(env: env_vars, cache:, checkpoint:) }
+  let(:sut) { described_class.new(cache:, checkpoint:) }
   let(:token) { Dude::StatusLine::Spend::AnthropicToken }
   let(:client) { Dude::StatusLine::Spend::AnthropicSpendClient }
 
@@ -94,10 +94,10 @@ describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
   end
 
   describe 'under DUDE_NO_KEYCHAIN' do
-    let(:env_vars) { { 'DUDE_NO_KEYCHAIN' => '1' } }
     let(:expected) { ['🌞 $0.00', '🌛 $12.50'] }
 
     before do
+      stub(env).key?('DUDE_NO_KEYCHAIN') { true }
       stub(cache).saved.with_no_args { saved }
       stub(checkpoint).read.with_no_args { day }
       stub(checkpoint).write
