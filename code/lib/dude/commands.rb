@@ -2,6 +2,8 @@ require_relative 'table'
 require_relative 'local/body'
 
 module Dude
+  def self.commands = Commands
+
   module Commands
     def self.commands = COMMANDS
     def self.list = LIST

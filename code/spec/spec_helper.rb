@@ -30,6 +30,7 @@ require_relative '../lib/spec/helpers'
 
 RSpec.configure do |config|
   config.include RR::DSL
+  config.extend Spec.helpers
 
   # rspec-expectations config goes here. You can use an alternate
   # assertion/expectation library such as wrong or the stdlib/minitest

@@ -3,6 +3,8 @@ require_relative '../filters'
 require_relative 'one_value'
 
 module Dude
+  def self.grammar = Grammar
+
   module Grammar
     def self.filters = Sentence.filters
     def self.sentence(...) = Sentence.new(...)

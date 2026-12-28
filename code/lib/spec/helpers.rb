@@ -6,9 +6,12 @@ module Spec
 
   module Helpers
     def clock = Dude.clock
+    def commands = Dude.commands
     def env = Dude.env
     def files = Dude.files
     def filter_of(...) = Dude.filters.filter(...)
+    def filters = Dude.filters
+    def grammar = Dude.grammar
     def terminal = Dude.terminal
     def usage = Dude.usage
     def palette = Dude.backgrounds
