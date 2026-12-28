@@ -11,12 +11,12 @@ describe Dude::Dudes::Hush do
 
     context 'when the old handlers are DEFAULT' do
       before do
-        mock(Signal).trap('HUP') { 'DEFAULT' }
-        mock(Signal).trap('TERM') { 'DEFAULT' }
-        mock(Signal).trap('INT') { 'DEFAULT' }
-        mock(Signal).trap('HUP', 'DEFAULT')
-        mock(Signal).trap('TERM', 'DEFAULT')
-        mock(Signal).trap('INT', 'DEFAULT')
+        mock(Dude::Shell).trap('HUP') { 'DEFAULT' }
+        mock(Dude::Shell).trap('TERM') { 'DEFAULT' }
+        mock(Dude::Shell).trap('INT') { 'DEFAULT' }
+        mock(Dude::Shell).trap('HUP', 'DEFAULT')
+        mock(Dude::Shell).trap('TERM', 'DEFAULT')
+        mock(Dude::Shell).trap('INT', 'DEFAULT')
       end
 
       it('returns the value of the block') { expect(hush.run { 1 }).to eq(1) }
@@ -27,12 +27,12 @@ describe Dude::Dudes::Hush do
       let(:handler) { :upcase.to_proc }
 
       before do
-        mock(Signal).trap('HUP') { handler }
-        mock(Signal).trap('TERM') { handler }
-        mock(Signal).trap('INT') { handler }
-        mock(Signal).trap('HUP', handler)
-        mock(Signal).trap('TERM', handler)
-        mock(Signal).trap('INT', handler)
+        mock(Dude::Shell).trap('HUP') { handler }
+        mock(Dude::Shell).trap('TERM') { handler }
+        mock(Dude::Shell).trap('INT') { handler }
+        mock(Dude::Shell).trap('HUP', handler)
+        mock(Dude::Shell).trap('TERM', handler)
+        mock(Dude::Shell).trap('INT', handler)
       end
 
       it('gives back the same proc') { hush.run {} }
@@ -40,12 +40,12 @@ describe Dude::Dudes::Hush do
 
     context 'when the old handlers are IGNORE' do
       before do
-        mock(Signal).trap('HUP') { 'IGNORE' }
-        mock(Signal).trap('TERM') { 'IGNORE' }
-        mock(Signal).trap('INT') { 'IGNORE' }
-        mock(Signal).trap('HUP', 'IGNORE').times(2)
-        mock(Signal).trap('TERM', 'IGNORE').times(2)
-        mock(Signal).trap('INT', 'IGNORE').times(2)
+        mock(Dude::Shell).trap('HUP') { 'IGNORE' }
+        mock(Dude::Shell).trap('TERM') { 'IGNORE' }
+        mock(Dude::Shell).trap('INT') { 'IGNORE' }
+        mock(Dude::Shell).trap('HUP', 'IGNORE').times(2)
+        mock(Dude::Shell).trap('TERM', 'IGNORE').times(2)
+        mock(Dude::Shell).trap('INT', 'IGNORE').times(2)
       end
 
       it('keeps IGNORE after the run') { hush.run {} }
@@ -54,8 +54,8 @@ describe Dude::Dudes::Hush do
 
   describe '.set' do
     before do
-      mock(Signal).trap('HUP') { 'IGNORE' }
-      mock(Signal).trap('HUP', 'IGNORE')
+      mock(Dude::Shell).trap('HUP') { 'IGNORE' }
+      mock(Dude::Shell).trap('HUP', 'IGNORE')
     end
 
     it('ignored stays ignored') { expect(hush.set('HUP')).to eq('IGNORE') }
@@ -64,10 +64,10 @@ describe Dude::Dudes::Hush do
   describe '.set handler' do
     context 'when INT comes' do
       before do
-        mock(Signal).trap('INT') { |&handler| handler.call }
-        mock(Signal).trap('HUP') {}
-        mock(Signal).trap('TERM') {}
-        mock(Signal).trap('INT') {}
+        mock(Dude::Shell).trap('INT') { |&handler| handler.call }
+        mock(Dude::Shell).trap('HUP') {}
+        mock(Dude::Shell).trap('TERM') {}
+        mock(Dude::Shell).trap('INT') {}
       end
 
       it('fires its own INT as Interrupt') do
@@ -77,10 +77,10 @@ describe Dude::Dudes::Hush do
 
     context 'when TERM comes' do
       before do
-        mock(Signal).trap('TERM') { |&handler| handler.call }
-        mock(Signal).trap('HUP') {}
-        mock(Signal).trap('TERM') {}
-        mock(Signal).trap('INT') {}
+        mock(Dude::Shell).trap('TERM') { |&handler| handler.call }
+        mock(Dude::Shell).trap('HUP') {}
+        mock(Dude::Shell).trap('TERM') {}
+        mock(Dude::Shell).trap('INT') {}
       end
 
       it('fires its own TERM, not INT') do
@@ -90,10 +90,10 @@ describe Dude::Dudes::Hush do
 
     context 'when HUP comes' do
       before do
-        mock(Signal).trap('HUP') { |&handler| handler.call }
-        mock(Signal).trap('TERM') {}
-        mock(Signal).trap('INT') {}
-        mock(Signal).trap('HUP') {}
+        mock(Dude::Shell).trap('HUP') { |&handler| handler.call }
+        mock(Dude::Shell).trap('TERM') {}
+        mock(Dude::Shell).trap('INT') {}
+        mock(Dude::Shell).trap('HUP') {}
       end
 
       it('fires its own HUP, not TERM') do
@@ -104,9 +104,9 @@ describe Dude::Dudes::Hush do
 
   describe '.quiet' do
     before do
-      mock(Signal).trap('HUP') { |&handler| handler.call }
-      mock(Signal).trap('TERM') {}
-      mock(Signal).trap('INT') {}
+      mock(Dude::Shell).trap('HUP') { |&handler| handler.call }
+      mock(Dude::Shell).trap('TERM') {}
+      mock(Dude::Shell).trap('INT') {}
     end
 
     it('ignores a second signal') { expect(hush.quiet).to eq(%w[HUP TERM INT]) }
@@ -114,9 +114,9 @@ describe Dude::Dudes::Hush do
 
   describe '.fire' do
     before do
-      mock(Signal).trap('HUP') {}
-      mock(Signal).trap('TERM') {}
-      mock(Signal).trap('INT') {}
+      mock(Dude::Shell).trap('HUP') {}
+      mock(Dude::Shell).trap('TERM') {}
+      mock(Dude::Shell).trap('INT') {}
     end
 
     def int_fire = hush.fire('INT')

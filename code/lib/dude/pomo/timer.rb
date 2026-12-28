@@ -1,4 +1,5 @@
 require_relative '../terminal'
+require_relative '../shell'
 require_relative 'state'
 require_relative 'phase'
 require_relative 'running'
@@ -29,7 +30,7 @@ module Dude
       private
 
       def work(phase, ready)
-        @state.lock(Process.pid)
+        @state.lock(Shell.pid)
         @chain.write(phase)
         ready.call
         @chain.run(phase)

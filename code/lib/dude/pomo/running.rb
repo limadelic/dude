@@ -9,14 +9,15 @@ module Dude
       PROCESS = /timer\.sh|dude pomo timer/
       FIELDS = 'pid=,pgid=,command='
 
-      def initialize(state: State.new, own: Process.getpgrp)
+      def initialize(state: State.new, own: Shell.group)
         @state = state
         @own = own
       end
 
       def stop
         pid = @state.locked_pid.to_i
-        term(target(ps(pid))) if pid > 1
+        aim = target(ps(pid)) if pid > 1
+        Shell.stop(aim) if aim
       end
 
       def target(line)
@@ -29,12 +30,6 @@ module Dude
       end
 
       private
-
-      def term(aim)
-        Process.kill('TERM', aim) if aim
-      rescue Errno::ESRCH
-        nil
-      end
 
       def ps(pid)
         capture2('ps', '-p', pid.to_s, '-o', FIELDS).first

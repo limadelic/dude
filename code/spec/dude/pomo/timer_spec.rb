@@ -11,6 +11,7 @@ describe Dude::Pomo::Timer do
   let(:chain) { Object.new }
   let(:launcher) { Object.new }
   let(:running) { Object.new }
+  let(:pid) { 42 }
   let(:shown) { 'pomo started: 25 min (work)' }
   let(:flagged) { 'pomo started: 25 min (work) -sound -msg' }
   let(:sut) do
@@ -20,6 +21,7 @@ describe Dude::Pomo::Timer do
   before do
     stub(phase).minutes { 25 }
     stub(phase).label { 'work' }
+    stub(Dude::Shell).pid { pid }
     stub(ready).call { calls << :ready }
     stub(Dude::Pomo::Running).new(state: state) { running }
     stub(running).stop { calls << :running }
@@ -40,7 +42,7 @@ describe Dude::Pomo::Timer do
       [
         :running,
         :start,
-        [:lock, Process.pid],
+        [:lock, pid],
         [:write, phase],
         :ready,
         [:run, phase]

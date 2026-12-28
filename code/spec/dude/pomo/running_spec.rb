@@ -31,21 +31,15 @@ describe Dude::Pomo::Running do
   end
 
   context 'with the target of the lock alive' do
-    before { mock(Process).kill('TERM', -123) }
+    before { mock(Dude::Shell).stop(-123) }
 
     it('sends TERM to the target of the lock') { sut.stop }
-  end
-
-  context 'with the pid ended before the signal' do
-    before { mock(Process).kill('TERM', -123) { raise Errno::ESRCH } }
-
-    it('takes no error') { expect { sut.stop }.not_to raise_error }
   end
 
   context 'with no process in the read of ps' do
     let(:ps_out) { '' }
 
-    before { dont_allow(Process).kill }
+    before { dont_allow(Dude::Shell).stop }
 
     it('gives nil when ps finds no process') { expect(sut.stop).to be_nil }
   end

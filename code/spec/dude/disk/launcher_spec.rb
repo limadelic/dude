@@ -20,7 +20,7 @@ describe Dude::Disk::Launcher do
     before do
       stub(lock).start.yields
       mock(Dude::Shell).launch(*command, **options) { 7 }
-      mock(Process).detach(7)
+      mock(Dude::Shell).detach(7)
     end
 
     it('starts one in the background') { launcher.start }

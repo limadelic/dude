@@ -162,6 +162,69 @@ describe Dude::Shell do
     end
   end
 
+  describe '.pid' do
+    before { mock(Process).pid { 7 } }
+
+    it('gives the pid') { expect(sut.pid).to eq 7 }
+  end
+
+  describe '.group' do
+    before { mock(Process).getpgrp { 8 } }
+
+    it('gives the group') { expect(sut.group).to eq 8 }
+  end
+
+  describe '.detach' do
+    before { mock(Process).detach(7) }
+
+    it('detaches the pid') { sut.detach(7) }
+  end
+
+  describe '.trap' do
+    before { mock(Signal).trap('TERM', 'IGNORE') }
+
+    it('sets the handler') { sut.trap('TERM', 'IGNORE') }
+  end
+
+  describe '.stop' do
+    context 'when the process is there' do
+      before { mock(Process).kill('TERM', 7) }
+
+      it('sends TERM') { sut.stop(7) }
+    end
+
+    context 'when the pid ended before the signal' do
+      before { mock(Process).kill('TERM', 7) { raise Errno::ESRCH } }
+
+      it('takes no error') { expect { sut.stop(7) }.not_to raise_error }
+      it('gives nil') { expect(sut.stop(7)).to be_nil }
+    end
+  end
+
+  describe '.background' do
+    let(:calls) { [] }
+    let(:reader) { Object.new }
+    let(:writer) { Object.new }
+
+    before do
+      stub(Process).fork { 42 }
+      mock(sut).detach(42)
+      stub(IO).pipe { [reader, writer] }
+      stub(writer).close { calls << :close }
+      stub(reader).read { calls << :read }
+    end
+
+    it('detaches the process it forks') { sut.background('name') { nil } }
+
+    context 'when it starts' do
+      before { sut.background('name') { nil } }
+
+      it('closes its end before it waits') do
+        expect(calls).to eq %i[close read]
+      end
+    end
+  end
+
   describe '.drain' do
     let(:io) { Object.new }
     let(:drain) { sut.drain(io) }
