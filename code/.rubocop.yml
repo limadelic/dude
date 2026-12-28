@@ -18,6 +18,7 @@ Eli/Colons:
     - spec/dude/dudes/aside/**/*.rb
     - spec/dude/dudes/birth/**/*.rb
     - spec/dude/dudes/checks/**/*.rb
+    - spec/dude/dom/**/*.rb
   Outside:
     - Eli
     - Cronex

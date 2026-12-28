@@ -1,37 +1,41 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dom/folder'
 
-describe Dude::Dom::Folder do
-  let(:sut) { described_class.new }
+module Dude
+  module Dom
+    describe Folder do
+      let(:sut) { described_class.new }
 
-  describe '#path' do
-    before { stub(env).here { '/fixture/zulu' } }
+      describe '#path' do
+        before { stub(env).here { '/fixture/zulu' } }
 
-    it('is where you are') { expect(sut.path).to eq('/fixture/zulu') }
-  end
+        it('is where you are') { expect(sut.path).to eq('/fixture/zulu') }
+      end
 
-  describe '#link' do
-    let(:links) { [%w[/fixture/zulu zulu], ['zulu', 'zulu  🦓']] }
+      describe '#link' do
+        let(:links) { [%w[/fixture/zulu zulu], ['zulu', 'zulu  🦓']] }
 
-    before do
-      stub(env).home { '/h' }
-      mock(files).mkdir_p('/h/dom').ordered
-      mock(files).symlink('/fixture/zulu', '/h/dom/zulu').ordered
-      mock(files).symlink('zulu', '/h/dom/zulu  🦓').ordered
+        before do
+          stub(env).home { '/h' }
+          mock(files).mkdir_p('/h/dom').ordered
+          mock(files).symlink('/fixture/zulu', '/h/dom/zulu').ordered
+          mock(files).symlink('zulu', '/h/dom/zulu  🦓').ordered
+        end
+
+        it('makes the dom folder, then each link') { sut.link(links) }
+      end
+
+      describe '#link of a fork' do
+        before do
+          stub(env).home { '/h' }
+          stub(files).mkdir_p
+          mock(files).symlink('fig', '/h/dom/fig ⑂ feat')
+        end
+
+        let(:fork) { 'fig ⑂ feat' }
+
+        it('makes the fork link on the disk') { sut.link([['fig', fork]]) }
+      end
     end
-
-    it('makes the dom folder, then each link') { sut.link(links) }
-  end
-
-  describe '#link of a fork' do
-    before do
-      stub(env).home { '/h' }
-      stub(files).mkdir_p
-      mock(files).symlink('fig', '/h/dom/fig ⑂ feat')
-    end
-
-    let(:fork) { 'fig ⑂ feat' }
-
-    it('makes the fork link on the disk') { sut.link([['fig', fork]]) }
   end
 end

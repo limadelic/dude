@@ -1,76 +1,80 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/dom/retirement'
 
-describe Dude::Dom::Retirement do
-  let(:sut) { described_class.new(name, registry) }
-  let(:name) { 'zulu' }
-  let(:registry) { Object.new }
-  let(:roster) { Object.new }
-  let(:doms) { { 'zulu' => { 'label' => '~/dom/zulu  🦓' } } }
-
-  before do
-    stub(registry).doms { doms }
-    stub(Dude::Dudes::Roster).new { roster }
-  end
-
-  describe '#remove' do
-    before do
-      mock(roster).remove('doms', 'zulu')
-      mock(terminal).puts('removed: 🦓 zulu')
-    end
-
-    it('marks the dom, then prints it') { sut.remove }
-  end
-
-  describe '#restore' do
-    context 'when the dom is marked' do
-      let(:doms) do
-        { 'zulu' => { 'label' => '~/dom/zulu🦓', 'removed' => true } }
-      end
+module Dude
+  module Dom
+    describe Retirement do
+      let(:sut) { described_class.new(name, registry) }
+      let(:name) { 'zulu' }
+      let(:registry) { Object.new }
+      let(:roster) { Object.new }
+      let(:doms) { { 'zulu' => { 'label' => '~/dom/zulu  🦓' } } }
 
       before do
-        mock(roster).restore('doms', 'zulu')
-        mock(terminal).puts('back: 🦓 zulu')
+        stub(registry).doms { doms }
+        stub(Dudes).roster { roster }
       end
 
-      it('unmarks the dom, then prints it') { sut.restore }
-    end
+      describe '#remove' do
+        before do
+          mock(roster).remove('doms', 'zulu')
+          mock(terminal).puts('removed: 🦓 zulu')
+        end
 
-    context 'when the dom is not marked' do
-      before do
-        dont_allow(roster).restore
-        dont_allow(terminal).puts
+        it('marks the dom, then prints it') { sut.remove }
       end
 
-      it('prints nothing') { sut.restore }
-    end
-  end
+      describe '#restore' do
+        context 'when the dom is marked' do
+          let(:doms) do
+            { 'zulu' => { 'label' => '~/dom/zulu🦓', 'removed' => true } }
+          end
 
-  describe 'a fork with no icon of its own' do
-    let(:name) { 'fig ⑂ feat' }
-    let(:doms) do
-      {
-        'fig' => { 'label' => '~/dom/fig  🔴' },
-        'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat', 'removed' => true }
-      }
-    end
+          before do
+            mock(roster).restore('doms', 'zulu')
+            mock(terminal).puts('back: 🦓 zulu')
+          end
 
-    describe '#remove' do
-      before do
-        mock(roster).remove('doms', 'fig ⑂ feat')
-        mock(terminal).puts('removed: fig ⑂ feat')
+          it('unmarks the dom, then prints it') { sut.restore }
+        end
+
+        context 'when the dom is not marked' do
+          before do
+            dont_allow(roster).restore
+            dont_allow(terminal).puts
+          end
+
+          it('prints nothing') { sut.restore }
+        end
       end
 
-      it('prints the removed fork with no icon') { sut.remove }
-    end
+      describe 'a fork with no icon of its own' do
+        let(:name) { 'fig ⑂ feat' }
+        let(:doms) do
+          {
+            'fig' => { 'label' => '~/dom/fig  🔴' },
+            'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat', 'removed' => true }
+          }
+        end
 
-    describe '#restore' do
-      before do
-        mock(roster).restore('doms', 'fig ⑂ feat')
-        mock(terminal).puts('back: fig ⑂ feat')
+        describe '#remove' do
+          before do
+            mock(roster).remove('doms', 'fig ⑂ feat')
+            mock(terminal).puts('removed: fig ⑂ feat')
+          end
+
+          it('prints the removed fork with no icon') { sut.remove }
+        end
+
+        describe '#restore' do
+          before do
+            mock(roster).restore('doms', 'fig ⑂ feat')
+            mock(terminal).puts('back: fig ⑂ feat')
+          end
+
+          it('prints the restored fork with no icon') { sut.restore }
+        end
       end
-
-      it('prints the restored fork with no icon') { sut.restore }
     end
   end
 end
