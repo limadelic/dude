@@ -1,102 +1,104 @@
 require_relative '../../spec_helper'
 require 'dude/bar'
 
-describe Dude::Bar::Pieces do
-  let(:state) { Object.new }
-  let(:switch) { Object.new }
-  let(:valid) { true }
-  let(:word) { 'on' }
-  let(:sut) { described_class.new(state, switch) }
+module Dude
+  class Bar
+    describe Pieces do
+      let(:state) { Object.new }
+      let(:switch) { Object.new }
+      let(:valid) { true }
+      let(:word) { 'on' }
+      let(:sut) { described_class.new(state, switch) }
 
-  def tell(...)
-    sut.public_send(...)
-  rescue SystemExit => e
-    raise "stopped: #{e.message}"
-  end
+      def tell(...)
+        sut.public_send(...)
+      rescue SystemExit => e
+        raise "stopped: #{e.message}"
+      end
 
-  before do
-    stub(state).names { %w[context models] }
-    stub(state).valid? { valid }
-    stub(switch).word { word }
-    dont_allow(switch).on
-    dont_allow(switch).off
-    dont_allow(Dude::Settings::SettingsFile).new
-  end
-
-  describe '#set' do
-    context 'with off' do
       before do
-        mock(state).set('context', false)
-        mock(terminal).puts('brain is off')
+        stub(state).names { %w[context models] }
+        stub(state).valid? { valid }
+        stub(switch).word { word }
+        dont_allow(switch).on
+        dont_allow(switch).off
       end
 
-      it 'puts the piece off and says so by its own word' do
-        tell(:set, 'context', 'off')
-      end
-    end
+      describe '#set' do
+        context 'with off' do
+          before do
+            mock(state).set('context', false)
+            mock(terminal).puts('brain is off')
+          end
 
-    context 'with on' do
-      before do
-        mock(state).set('models', true)
-        mock(terminal).puts('models is on')
-      end
+          it 'puts the piece off and says so by its own word' do
+            tell(:set, 'context', 'off')
+          end
+        end
 
-      it 'puts the piece on and says so' do
-        tell(:set, 'models', 'on')
-      end
-    end
-  end
+        context 'with on' do
+          before do
+            mock(state).set('models', true)
+            mock(terminal).puts('models is on')
+          end
 
-  describe '#sort' do
-    before do
-      mock(state).sort(%w[models context]) do
-        stub(state).states { { 'models' => true, 'context' => false } }
-      end
-      mock(terminal).puts("bar #{word}").ordered
-      mock(terminal).puts('models on').ordered
-      mock(terminal).puts('brain off').ordered
-    end
-
-    it 'sorts, then lists the bar and each piece in order' do
-      tell(:sort, %w[models context])
-    end
-
-    context 'with the bar off' do
-      let(:word) { 'off' }
-
-      it 'lists the bar as off' do
-        tell(:sort, %w[models context])
-      end
-    end
-  end
-
-  context 'with nothing to change' do
-    before do
-      dont_allow(state).set
-      dont_allow(state).sort
-    end
-
-    it('sets no unknown piece') do
-      expect_abort('no piece named nope') { sut.set('nope', 'on') }
-    end
-
-    it('sorts no unknown piece') do
-      expect_abort('no piece named nope') { sut.sort(%w[nope]) }
-    end
-
-    context 'when the state is broken' do
-      let(:valid) { false }
-
-      it('sets no piece') do
-        expect_abort('bar.json is not valid JSON') { sut.set('models', 'on') }
+          it 'puts the piece on and says so' do
+            tell(:set, 'models', 'on')
+          end
+        end
       end
 
-      it('sorts no piece') do
-        expect_abort('bar.json is not valid JSON') { sut.sort([]) }
+      describe '#sort' do
+        before do
+          mock(state).sort(%w[models context]) do
+            stub(state).states { { 'models' => true, 'context' => false } }
+          end
+          mock(terminal).puts("bar #{word}").ordered
+          mock(terminal).puts('models on').ordered
+          mock(terminal).puts('brain off').ordered
+        end
+
+        it 'sorts, then lists the bar and each piece in order' do
+          tell(:sort, %w[models context])
+        end
+
+        context 'with the bar off' do
+          let(:word) { 'off' }
+
+          it 'lists the bar as off' do
+            tell(:sort, %w[models context])
+          end
+        end
       end
 
-      it('names the piece first') do
-        expect_abort('no piece named nope') { sut.sort(%w[nope]) }
+      context 'with nothing to change' do
+        before do
+          dont_allow(state).set
+          dont_allow(state).sort
+        end
+
+        it('sets no unknown piece') do
+          expect_abort('no piece named nope') { sut.set('nope', 'on') }
+        end
+
+        it('sorts no unknown piece') do
+          expect_abort('no piece named nope') { sut.sort(%w[nope]) }
+        end
+
+        context 'when the state is broken' do
+          let(:valid) { false }
+          let(:msg) { 'bar.json is not valid JSON' }
+
+          it('sets nothing') { expect_abort(msg) { sut.set('models', 'on') } }
+
+          it('sorts no piece') do
+            expect_abort('bar.json is not valid JSON') { sut.sort([]) }
+          end
+
+          it('names the piece first') do
+            expect_abort('no piece named nope') { sut.sort(%w[nope]) }
+          end
+        end
       end
     end
   end

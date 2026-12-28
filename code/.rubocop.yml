@@ -10,6 +10,7 @@ Eli/Colons:
   Include:
     - lib/**/*.rb
     - bin/**/*
+    - spec/dude/bar/**/*.rb
   Outside:
     - Eli
     - Cronex
