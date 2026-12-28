@@ -59,7 +59,7 @@ module Dude
 
       def dude_file?
         @resolver.dude_dir &&
-          path == File.join(@resolver.dude_dir, Resolver::ROOT)
+          path == File.join(@resolver.dude_dir, Resolver.root)
       end
 
       def missing

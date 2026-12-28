@@ -90,7 +90,7 @@ module Dude
       def don_local
         return if fork || base.empty? || listed?
 
-        File.join(home, ROOT) if Dom::Don.new(home).name == base
+        File.join(home, ROOT) if Dom.don(home).name == base
       end
 
       def owner
@@ -120,7 +120,7 @@ module Dude
         home if indexed_key
       end
 
-      def search = Dudes::Locator.new(home, base)
+      def search = Dudes.locator(home, base)
 
       def locate
         owner_index || indexed([name], root) || fork_local ||

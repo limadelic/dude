@@ -40,7 +40,7 @@ module Dude
       def order(body) = "#{fresh?(body.lines) ? MERGE : 'Tidy'} #{ORDER}"
 
       def fresh?(lines)
-        lines[Key::Section.new(lines, HEADING, '##').body]
+        lines[Key.section(lines, HEADING, '##').body]
           .any? { |line| !line.strip.empty? }
       end
     end

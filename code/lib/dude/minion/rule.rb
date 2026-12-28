@@ -28,8 +28,8 @@ module Dude
         return unless data['tool_name'] == 'SendMessage'
 
         input = data['tool_input']
-        to = Dudes::Address.call(input['to'])
-        Dudes::Talk::Gate.new(name, to, text(input)).reason
+        to = Dudes.address.call(input['to'])
+        Dudes.gate(name, to, text(input)).reason
       end
 
       def text(input) = input['message'] || input['content']

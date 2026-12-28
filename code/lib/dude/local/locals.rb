@@ -31,11 +31,11 @@ module Dude
       end
 
       def path
-        File.join(folder, Resolver::ROOT)
+        File.join(folder, Resolver.root)
       end
 
       def replaced(lines)
-        section = Key::Section.new(lines, Index::HEADING)
+        section = Key.section(lines, Index.heading)
         return [*block, *lines] unless section.start
 
         lines[section.start...section.stop] = block

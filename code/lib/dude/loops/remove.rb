@@ -27,7 +27,7 @@ module Dude
 
       def send_delete(row)
         kind = nil
-        sent = Helpers::Power::Attempt.call(row[0]) { kind = message(row).call }
+        sent = Helpers.attempt.call(row[0]) { kind = message(row).call }
         return false unless sent
 
         announce(row, kind)
@@ -37,7 +37,7 @@ module Dude
       def announce(row, kind)
         text = "remove #{row[1]} #{Line.first(row[2])}"
         Terminal.puts Line.fit(
-          Dude::Helpers::Acts::MessageCommand.sent(
+          Helpers.message.sent(
             row[0], text,
             kind
           )
@@ -45,7 +45,7 @@ module Dude
       end
 
       def message(row)
-        Dude::Dudes::Talk::Message.new(
+        Dudes.message(
           row[0],
           "run CronDelete with id #{row[3]}"
         )

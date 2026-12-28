@@ -8,7 +8,7 @@ module Dude
     class Global
       FILE = 'CLAUDE.md'
 
-      def initialize(path = File.join(Local::Session.home, FILE))
+      def initialize(path = File.join(Local.the_session.home, FILE))
         @path = path
       end
 

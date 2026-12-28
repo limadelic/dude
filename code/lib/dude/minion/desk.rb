@@ -14,13 +14,13 @@ module Dude
     def self.desk(...) = Desk.new(...)
 
     class Desk
-      def initialize(asked, home = Dude::Local::Session.home)
+      def initialize(asked, home = Local.the_session.home)
         @asked = asked
         @home = home
       end
 
       def name(id)
-        session = Dude::Local::Session.new(id, @home)
+        session = Local.session(id, @home)
         Target.new(@asked, session, roster, parked).name
       end
 
@@ -51,15 +51,15 @@ module Dude
       private
 
       def roster
-        Transcript::DudeRegistry.new(File.join(@home, 'dude', 'roster.json'))
+        Transcript.registry(File.join(@home, 'dude', 'roster.json'))
       end
 
       def parked
-        Dudes::Sleep::Parked.new(File.join(@home, 'dude', 'off.json'))
+        Dudes.parked(File.join(@home, 'dude', 'off.json'))
       end
 
       def settings
-        Settings::SettingsFile.new(File.join(@home, 'dude', 'settings.json'))
+        Settings.file(File.join(@home, 'dude', 'settings.json'))
       end
     end
   end

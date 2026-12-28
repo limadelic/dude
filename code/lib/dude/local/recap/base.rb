@@ -4,7 +4,7 @@ module Dude
   module Local
     module Recap
       class Base
-        def initialize(session, file = Dude::StatusLine::StatusFile)
+        def initialize(session, file = StatusLine.status_file)
           @session = session
           @file = file
         end

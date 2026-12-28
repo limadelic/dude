@@ -24,7 +24,7 @@ module Dude
       def clear(found, numbers)
         NagRemove.new(found).call(numbers).each { |line| Terminal.puts line }
         true
-      rescue NagRemove::Error => e
+      rescue NagRemove.error => e
         Terminal.warn e.message
         false
       end

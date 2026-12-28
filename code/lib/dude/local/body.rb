@@ -28,7 +28,7 @@ module Dude
         return [] unless @path
 
         text = Text.read(@path).lines
-        body = text[Key::Section.new(text, @heading, LEVEL, DEPTH).body]
+        body = text[Key.section(text, @heading, LEVEL, DEPTH).body]
         trim(trim(body).reverse).reverse
       end
 

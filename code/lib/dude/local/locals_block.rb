@@ -13,7 +13,7 @@ module Dude
       def lines
         return [] if rows.empty?
 
-        ["## #{Index::HEADING}\n", "\n", *rows, "\n"]
+        ["## #{Index.heading}\n", "\n", *rows, "\n"]
       end
 
       private

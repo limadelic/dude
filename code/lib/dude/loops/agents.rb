@@ -20,7 +20,7 @@ module Dude
         out = capture(*flags)
         JSON.parse(out)
       rescue JSON::ParserError
-        raise Dudes::Claude::Missing, line(out)
+        raise Dudes.missing, line(out)
       end
 
       def capture(*flags)
@@ -29,7 +29,7 @@ module Dude
           '--json'
         ).first
       rescue Errno::ENOENT
-        raise Dudes::Claude::Missing
+        raise Dudes.missing
       end
 
       def line(out)

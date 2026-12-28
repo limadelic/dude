@@ -14,13 +14,13 @@ module Dude
     def self.local_file(...) = LocalFile.new(...)
 
     class LocalFile
-      def initialize(input = Dude::Bar::Input.new)
+      def initialize(input = Bar.input)
         @input = input
       end
 
       def run(words)
         text = words.empty? ? @input.read : ''
-        return Helpers::Notes::RecapCommand.recap(text) if hook?(text)
+        return Helpers.recap.recap(text) if hook?(text)
 
         print_local(words)
       end
@@ -42,15 +42,15 @@ module Dude
       end
 
       def path(words)
-        own = Helpers::CallerLocal.new(Helpers::Registry.loaded)
+        own = Helpers.caller_local(Helpers.registry.loaded)
         name = own.name || default_name(words)
-        Terminal.abort Local::Block::NO_SESSION unless name
-        file = own.name ? own.path : Local::Resolver.path_of(name)
-        file || Terminal.abort(Local::Block.missing(name))
+        Terminal.abort Local.no_session unless name
+        file = own.name ? own.path : Local.the_resolver.path_of(name)
+        file || Terminal.abort(Local.block_class.missing(name))
       end
 
       def default_name(words)
-        Grammar::SectionName.default unless words.empty?
+        Grammar.base_section.default unless words.empty?
       end
     end
   end

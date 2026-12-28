@@ -28,7 +28,7 @@ module Dude
 
       def clear(found, numbers)
         !@remove.new(found).call(numbers).include?(false)
-      rescue Remove::Error => e
+      rescue Remove.error => e
         Terminal.warn e.message
         false
       end

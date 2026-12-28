@@ -33,7 +33,7 @@ module Dude
 
         def merged(text, rows)
           lines = terminated(text.lines)
-          section = Key::Section.new(lines, HEADING, LEVEL)
+          section = Key.section(lines, HEADING, LEVEL)
           return appended(lines, rows) unless section.start
 
           lines.insert(section_end(lines, section), *rows)

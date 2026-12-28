@@ -13,7 +13,7 @@ module Dude
       def self.key_edit(...) = KeyEdit.new(...)
 
       class KeyEdit
-        def initialize(path, key, words, lock: Recap::Lock)
+        def initialize(path, key, words, lock: Recap.lock)
           @path = path
           @key = key
           @words = words

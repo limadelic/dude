@@ -21,7 +21,7 @@ module Dude
 
       def initialize(text)
         @lines = text.lines
-        @section = Key::Section.new(@lines, HEADING)
+        @section = Key.section(@lines, HEADING)
       end
 
       def rows

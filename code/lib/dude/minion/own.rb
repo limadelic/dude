@@ -6,7 +6,7 @@ module Dude
     class Own
       TOOLS = %w[Edit Write Read].freeze
 
-      def initialize(name, resolver = Dude::Local::Resolver)
+      def initialize(name, resolver = Local.the_resolver)
         @name = name
         @resolver = resolver
       end

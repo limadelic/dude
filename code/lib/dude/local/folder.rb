@@ -30,7 +30,7 @@ module Dude
       private
 
       def owner
-        Dude::Dudes::Parentage.new(roster).parent(@name) || @name
+        Dudes.parentage(roster).parent(@name) || @name
       end
 
       def exist?(dir)
@@ -65,7 +65,7 @@ module Dude
       def don?(owner, row)
         return false unless row['dom']
 
-        Dude::Dom::DonName.new(row['dom'], registry).call == owner
+        Dom.don_name(row['dom'], registry).call == owner
       end
 
       def dude(dom, name)
@@ -81,7 +81,7 @@ module Dude
       end
 
       def registry
-        @registry ||= Dude::Transcript::DudeRegistry.new.tap(&:load)
+        @registry ||= Transcript.registry.tap(&:load)
       end
     end
   end
