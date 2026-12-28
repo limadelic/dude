@@ -98,6 +98,7 @@ describe Dude::Dudes::Sleep::Wake do
 
     before do
       stub(env).home { '/fixture' }
+      stub(files).exist?('/fixture/.claude/jobs/1a2b3c4d/state.json') { true }
       mock(Dude::Dudes::Sleep::Run::Keep)
         .new('/fixture/.claude/jobs/1a2b3c4d/state.json') { keep }
       mock(keep).restore(parked_row)
@@ -118,6 +119,7 @@ describe Dude::Dudes::Sleep::Wake do
 
     before do
       stub(env).home { '/fixture' }
+      stub(files).exist?('/fixture/.claude/jobs/1a2b3c4d/state.json') { true }
       stub(Dude::Dudes::Sleep::Run::Keep).new(anything) { keep }
       stub(keep).restore
       mock(Dude::Dudes::Sleep::Scratch).new('7f1a2b30') { scratch }
