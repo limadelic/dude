@@ -111,7 +111,7 @@ module Dude
       def family_of(model)
         return unless model.is_a?(String)
 
-        Dude::Transcript::ModelFamilies::ALL
+        ModelFamilies.all
           .map(&:first).find { model.include?(_1) }
       end
 

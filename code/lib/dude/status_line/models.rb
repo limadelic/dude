@@ -101,14 +101,14 @@ module Dude
       end
 
       def model_emoji(model_name)
-        Dude::Transcript::ModelFamilies::ALL
+        Transcript.all
           .find { |family_name, _emoji| family_name == model_name }
           &.[](1)
       end
 
       def current
         model_id = @session.dig('model', 'id') || ''
-        Dude::Transcript::ModelFamilies::ALL
+        Transcript.all
           .find { |family_name, _emoji| model_id.include?(family_name) }
           &.[](0)
       end

@@ -4,7 +4,7 @@ module Dude
   module Pomo
     class Order
       FLAGS = %w[-sound -msg]
-      KNOWN = FLAGS + Phase::MINUTES.keys
+      KNOWN = FLAGS + Phase.minutes.keys
       USAGE = 'Usage: dude pomo [work|break|long break] [-sound] [-msg]'
       attr_reader :flags, :label
 

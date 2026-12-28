@@ -8,7 +8,7 @@ module Dude
     def self.pomo(...) = Pomo.new(...)
 
     class Pomo
-      include Dude::StatusLine::Format
+      include StatusLine.style
 
       POMO_TYPES = {
         'long break' => [900, '🍏', :green],

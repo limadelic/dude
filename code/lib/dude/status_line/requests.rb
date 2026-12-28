@@ -11,7 +11,7 @@ module Dude
       end
 
       def tick
-        @state = Dude::Transcript::RequestCounter.new.advance(@path, @state)
+        @state = Transcript.requests.advance(@path, @state)
         counts
       end
 

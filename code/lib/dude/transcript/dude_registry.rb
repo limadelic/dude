@@ -78,7 +78,7 @@ module Dude
       end
 
       def parentage
-        Dudes::Parentage.new(@all)
+        Dudes.parentage(@all)
       end
 
       def dude_id(name)
@@ -94,7 +94,7 @@ module Dude
       private
 
       def assign(raw)
-        data = Dudes::Roster::Shape.new(raw).call
+        data = Dudes.shape(raw).call
         @all = data.dig('dudes') || {}
         @all_doms = data.dig('doms') || {}
         @roster, @removed_rows = views(@all)
@@ -102,7 +102,7 @@ module Dude
       end
 
       def views(dudes)
-        owner = Dudes::Parentage.new(dudes)
+        owner = Dudes.parentage(dudes)
         gone, kept = dudes.partition { |name, row| gone?(row, owner.dom(name)) }
         [kept.to_h, gone.to_h]
       end

@@ -13,7 +13,7 @@ module Dude
         DEFAULT_CACHE_PATH = '~/.claude/dude/usage_cache.json'
 
         def initialize(session_data, window:, cache: nil, registry: nil,
-          staleness: Dude::Transcript::CacheStalenessChecker.new(
+          staleness: Transcript.staleness(
             File.expand_path(DEFAULT_CACHE_PATH)
           ))
           @session = session_data
@@ -49,7 +49,7 @@ module Dude
 
         def current_dude
           @current_dude ||=
-            Dude::Transcript::CurrentDude.new(registry).call(
+            Transcript.current_dude(registry).call(
               session_name: @session['session_name'],
               customTitle: @session['customTitle'],
               agentName: @session['agentName']
@@ -59,11 +59,11 @@ module Dude
         protected
 
         def registry
-          @registry ||= Dude::Transcript::DudeRegistry.new.tap(&:load)
+          @registry ||= Transcript.registry.tap(&:load)
         end
 
         def dude_usage
-          @dude_usage ||= Dude::Transcript::DudeUsage.new(
+          @dude_usage ||= Transcript.dude_usage(
             cache_store, dude_map, @window
           )
         end
@@ -71,7 +71,7 @@ module Dude
         private
 
         def cache_store
-          @cache ||= Dude::Transcript::Tally::CacheStore.new.load(price_table)
+          @cache ||= Transcript.cache_store.load(price_table)
         end
 
         def price_table
@@ -95,7 +95,7 @@ module Dude
         end
 
         def band_color(ratio, active_count)
-          Dude::Transcript::Band.new(ratio, active_count).color
+          Transcript.band(ratio, active_count).color
         end
       end
     end

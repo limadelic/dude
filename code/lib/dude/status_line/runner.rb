@@ -17,8 +17,8 @@ module Dude
       include Format
 
       def initialize(json_input,
-        window: Env[Tokens::Percentage::WINDOW], log: nil, models: nil,
-        bars: BarSnapshot, bar: Dude::Bar::State.new,
+        window: Env[Tokens.window], log: nil, models: nil,
+        bars: BarSnapshot, bar: Bar.state,
         sections: SectionBuilder)
         @json = json_input
         @session = (JSON.parse(json_input) rescue no_session)
@@ -61,7 +61,7 @@ module Dude
       end
 
       def context
-        @context ||= Tokens::Base.new(
+        @context ||= Tokens.base(
           @session, percentage, @log || saved('log')
         )
       end
@@ -86,7 +86,7 @@ module Dude
       end
 
       def percentage
-        Tokens::Percentage.new(@session, @window)
+        Tokens.percentage(@session, @window)
       end
 
       def context_pct

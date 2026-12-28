@@ -20,7 +20,7 @@ module Dude
       private
 
       def model_family(model)
-        Dude::Transcript::ModelFamilies::ALL
+        Transcript.all
           .find { |family_name, _emoji| model.include?(family_name) }
           &.[](0)
       end

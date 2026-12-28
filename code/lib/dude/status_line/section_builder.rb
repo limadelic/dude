@@ -15,9 +15,9 @@ module Dude
       def self.pieces = PIECES
 
       def initialize(session, context_pct, base_pct, counts,
-        account: Account.new(session), sun: Bands::SunBand,
-        week: Bands::WeekBand, list: DudeList,
-        spend: Spend::EnterpriseSpendProvider)
+        account: Account.new(session), sun: Bands.sun_band,
+        week: Bands.week_band, list: DudeList,
+        spend: Spend.enterprise)
         @session = session
         @context_pct, @base_pct, @counts = context_pct, base_pct, counts
         @account, @sun, @week = account, sun, week
@@ -61,7 +61,7 @@ module Dude
       end
 
       def pomo
-        Dude::Pomo::Pomo.new.to_s
+        Pomo.pomo.to_s
       end
 
       def models

@@ -5,7 +5,7 @@ require_relative 'account'
 module Dude
   module StatusLine
     class AccountBand
-      include Dude::Helpers::Json
+      include Helpers.json
 
       def initialize(account)
         @account = account
