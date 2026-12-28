@@ -29,7 +29,7 @@ module Dude
             return Terminal.abort(Grammar::SentenceHelp.line('recap'))
           end
 
-          RecapCommand.recap(Terminal.input.read, Env.home)
+          RecapCommand.recap(Terminal.input.read)
         rescue StandardError then nil
         end
 
@@ -42,9 +42,9 @@ module Dude
           Terminal.exit 2
         end
 
-        def self.recap(text, home = Env.home)
+        def self.recap(text)
           data = hook_data(text)
-          show(data, home) if data
+          show(data, Env.home) if data
         rescue StandardError then nil
         end
 

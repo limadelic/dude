@@ -2,7 +2,7 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/tokens/percentage'
 
 describe Dude::StatusLine::Tokens::Percentage do
-  let(:sut) { described_class.new(session) }
+  let(:sut) { described_class.new(session, env_window) }
   let(:env_window) { nil }
   let(:window_size) { nil }
   let(:input_tokens) { nil }
@@ -14,12 +14,6 @@ describe Dude::StatusLine::Tokens::Percentage do
     ctx['context_window_size'] = window_size if window_size
     ctx['used_percentage'] = used_percent if used_percent
     { 'context_window' => ctx }
-  end
-
-  before do
-    stub(env).[] do |key|
-      key == 'CLAUDE_CODE_AUTO_COMPACT_WINDOW' ? env_window : nil
-    end
   end
 
   describe '#value with the env window of 100_000' do
@@ -132,7 +126,7 @@ describe Dude::StatusLine::Tokens::Percentage do
   end
 
   describe '#value with no context window' do
-    let(:bare) { described_class.new({}) }
+    let(:bare) { described_class.new({}, nil) }
 
     it('shows 0 with no context window') { expect(bare.value).to eq(0) }
   end

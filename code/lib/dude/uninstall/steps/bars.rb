@@ -14,11 +14,9 @@ module Dude
         ].map(&:sort).freeze
         FILE = /\A(.+)\.json(\.tmp\.\d+)?\z/
 
-        def initialize(
-          home, folder, shell: Shell, mover: Mover
-        )
+        def initialize(home, folder, mover: Mover)
           @dir, @folder = [home, folder].map { File.join(_1, 'dude', 'bars') }
-          @shell, @mover = shell, mover
+          @mover = mover
         end
 
         def run
@@ -63,7 +61,7 @@ module Dude
         end
 
         def git_names
-          out, _err, status = @shell.capture3(
+          out, _err, status = Shell.capture3(
             'git', '-C', @dir, 'ls-files', '--', '.'
           )
           return out.lines.map(&:chomp) if status.success?
