@@ -1,4 +1,5 @@
 require_relative '../shell'
+require_relative '../terminal'
 
 module Dude
   module Commit
@@ -29,7 +30,7 @@ module Dude
       end
 
       def fail_commit
-        abort "cannot commit #{names}"
+        Terminal.abort "cannot commit #{names}"
       end
     end
   end

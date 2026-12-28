@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative '../helpers/power/attempt'
 require_relative '../helpers/acts/message_command'
 require_relative '../dudes/talk/message'
@@ -33,7 +34,7 @@ module Dude
 
       def announce(row, kind)
         text = "remove #{row[1]} #{Line.first(row[2])}"
-        puts Line.fit(
+        Terminal.puts Line.fit(
           Dude::Helpers::Acts::MessageCommand.sent(
             row[0], text,
             kind

@@ -1,4 +1,4 @@
-require 'thor/shell/terminal'
+require_relative '../terminal'
 
 module Dude
   module Loops
@@ -26,7 +26,7 @@ module Dude
       end
 
       def self.width
-        Thor::Shell::Terminal.terminal_width if $stdout.tty?
+        Terminal.width
       end
     end
   end

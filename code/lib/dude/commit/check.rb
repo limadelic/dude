@@ -1,4 +1,5 @@
 require_relative '../shell'
+require_relative '../terminal'
 
 module Dude
   module Commit
@@ -12,7 +13,7 @@ module Dude
       def pass?
         output, status = result
         code = status.exitstatus
-        print output unless code == 0
+        Terminal.print output unless code == 0
         cannot_run unless [0, 1].include?(code)
         code == 0
       end
@@ -26,7 +27,7 @@ module Dude
       end
 
       def cannot_run
-        abort "cannot run #{@command.join(' ')}"
+        Terminal.abort "cannot run #{@command.join(' ')}"
       end
     end
   end

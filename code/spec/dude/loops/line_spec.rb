@@ -11,10 +11,7 @@ describe Dude::Loops::Line do
   end
 
   describe '.fit in a terminal' do
-    before do
-      stub($stdout).tty? { true }
-      stub(Thor::Shell::Terminal).terminal_width { 4 }
-    end
+    before { stub(terminal).width { 4 } }
 
     it 'cuts the line to the width of the terminal' do
       expect(described_class.fit('ping pong')).to eq('ping')
@@ -37,10 +34,7 @@ describe Dude::Loops::Line do
     let(:row) { '1  reef.kelp  Every 10 minutes  check the tide' }
     let(:cut) { '1  reef.kelp  Every 10 minutes' }
 
-    before do
-      stub($stdout).tty? { true }
-      stub(Thor::Shell::Terminal).terminal_width { 30 }
-    end
+    before { stub(terminal).width { 30 } }
 
     it('cuts a loop row') { expect(described_class.fit(row)).to eq(cut) }
   end
@@ -48,10 +42,7 @@ describe Dude::Loops::Line do
   describe '.fit with no terminal' do
     let(:line) { 'ping pong ping pong' }
 
-    before do
-      stub($stdout).tty? { false }
-      stub(Thor::Shell::Terminal).terminal_width { 4 }
-    end
+    before { stub(terminal).width { nil } }
 
     it 'leaves the line whole' do
       expect(described_class.fit(line)).to eq(line)

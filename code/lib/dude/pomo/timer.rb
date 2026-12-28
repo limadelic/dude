@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative 'state'
 require_relative 'phase'
 require_relative 'running'
@@ -10,7 +11,7 @@ module Dude
     class Timer
       def initialize(
         state: State.new, alert: Alert.new,
-        launcher: Launcher.new, out: $stdout,
+        launcher: Launcher.new, out: Terminal.output,
         chain: Chain.new(alert: alert, state: state)
       )
         @state = state

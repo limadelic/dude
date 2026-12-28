@@ -1,4 +1,5 @@
 require_relative '../local/body'
+require_relative '../terminal'
 
 module Dude
   module Grammar
@@ -44,9 +45,9 @@ module Dude
         yolo new ls on off mv rm bar global local eli hooks recap
       ]
 
-      def start(args = ARGV, config = {})
+      def start(args = Terminal.args, config = {})
         text = Dude::Grammar::SentenceHelp.text(args)
-        text ? puts(text) : super
+        text ? Terminal.puts(text) : super
       end
 
       def self.text(args)

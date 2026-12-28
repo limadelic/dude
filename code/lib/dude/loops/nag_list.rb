@@ -1,6 +1,7 @@
 require 'json'
 require 'time'
 require_relative '../clock'
+require_relative '../terminal'
 require_relative 'agents'
 require_relative 'nag_remove'
 
@@ -19,10 +20,10 @@ module Dude
       end
 
       def clear(found, numbers)
-        NagRemove.new(found).call(numbers).each { |line| puts line }
+        NagRemove.new(found).call(numbers).each { |line| Terminal.puts line }
         true
       rescue NagRemove::Error => e
-        warn e.message
+        Terminal.warn e.message
         false
       end
 

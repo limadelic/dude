@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative 'timer'
 require_relative 'alert'
 require_relative 'order'
@@ -7,7 +8,7 @@ module Dude
     class Command
       def run(words)
         order = Order.new(words)
-        abort order.error if order.unknown
+        Terminal.abort order.error if order.unknown
         Timer.new(alert: Alert.new(order.flags)).on(order.phase, order.flags)
       end
     end

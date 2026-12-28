@@ -1,3 +1,5 @@
+require_relative '../terminal'
+
 module Dude
   module Pomo
     class Launcher
@@ -16,7 +18,7 @@ module Dude
         detach
         work.call(-> { writer.close })
       ensure
-        exit!(0)
+        Terminal.exit!(0)
       end
 
       def detach
@@ -26,9 +28,7 @@ module Dude
       end
 
       def silence
-        STDIN.reopen(File::NULL)
-        STDOUT.reopen(File::NULL, 'w')
-        STDERR.reopen(File::NULL, 'w')
+        Terminal.silence
       end
     end
   end

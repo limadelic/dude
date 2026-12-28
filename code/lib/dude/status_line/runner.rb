@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../terminal'
 require_relative 'format'
 require_relative 'tokens/base'
 require_relative 'tokens/percentage'
@@ -27,7 +28,7 @@ module Dude
         @bars.save(
           @session, @json, @window, context.state, models: requests.state
         )
-        puts line
+        Terminal.puts line
       rescue StandardError => e
         handle_error(e)
       end
@@ -72,13 +73,13 @@ module Dude
       end
 
       def no_session
-        warn "Error parsing JSON: #{$!.message}"
+        Terminal.warn "Error parsing JSON: #{$!.message}"
         {}
       end
 
       def handle_error(e)
-        warn "Error: #{e.message}"
-        puts "🧠 [ERROR: #{e.class}]"
+        Terminal.warn "Error: #{e.message}"
+        Terminal.puts "🧠 [ERROR: #{e.class}]"
       end
 
       def percentage

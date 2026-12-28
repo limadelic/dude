@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative 'agents'
 require_relative 'jobs'
 require_relative 'line'
@@ -28,7 +29,7 @@ module Dude
       def clear(found, numbers)
         !@remove.new(found).call(numbers).include?(false)
       rescue Remove::Error => e
-        warn e.message
+        Terminal.warn e.message
         false
       end
 

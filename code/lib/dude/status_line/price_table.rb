@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative '../transcript/model_families'
 require_relative 'rate_file'
 
@@ -23,7 +24,7 @@ module Dude
       end
 
       def fallback(model)
-        warn "Unknown model: #{model}"
+        Terminal.warn "Unknown model: #{model}"
         @rates['opus']
       end
 

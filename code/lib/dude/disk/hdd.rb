@@ -1,3 +1,4 @@
+require_relative '../terminal'
 require_relative 'launcher'
 require_relative 'measured'
 require_relative 'report'
@@ -11,7 +12,7 @@ module Dude
       end
 
       def run
-        puts(@measured ? Report.new(@measured) : 'no measurement yet')
+        Terminal.puts(@measured ? Report.new(@measured) : 'no measurement yet')
         @launcher.start
       end
     end
