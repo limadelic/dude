@@ -1,5 +1,5 @@
-require_relative '../spec_helper'
-require_relative "../../lib/dude/commit/git_stage_commit"
+require_relative '../../spec_helper'
+require_relative "../../../lib/dude/commit/git_stage_commit"
 
 module Dude
   module Commit

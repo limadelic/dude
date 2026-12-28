@@ -1,5 +1,5 @@
-require_relative '../spec_helper'
-require_relative '../../lib/dude/commit/platform_detector'
+require_relative '../../spec_helper'
+require_relative '../../../lib/dude/commit/platform_detector'
 
 module Dude
   module Commit
