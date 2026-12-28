@@ -25,11 +25,7 @@ require_relative '../pomo/pomo'
 require_relative '../pomo/command'
 
 module Dude
-  def self.helpers = Helpers
-
   module Helpers
-    def self.cli = Cli
-
     class Cli < Command
       extend Entry.sentence
       extend Grammar.help
