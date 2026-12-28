@@ -1,85 +1,93 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/forks/local_copy'
 
-describe Dude::Dudes::Forks::LocalCopy do
-  let(:sut) { described_class.new('otter ⑂ kit') }
-  let(:path) { '/fixture/home/CLAUDE.local.kit.md' }
-  let(:resolved) { path }
-  let(:folder) { true }
-  let(:there) { false }
-  let(:text) { "# otter ⑂ kit\n" }
+module Dude
+  module Dudes
+    module Forks
+      describe LocalCopy do
+        let(:sut) { described_class.new('otter ⑂ kit') }
+        let(:path) { '/fixture/home/CLAUDE.local.kit.md' }
+        let(:resolved) { path }
+        let(:resolver) { Object.new }
+        let(:folder) { true }
+        let(:there) { false }
+        let(:text) { "# otter ⑂ kit\n" }
 
-  before do
-    stub(Dude::Local::Resolver).path_of('otter ⑂ kit', known: true) { resolved }
-    stub(Dude::Files).directory?('/fixture/home') { folder }
-    stub(files).exist?(path) { there }
-  end
-
-  describe '#make' do
-    context 'when the local is missing' do
-      before { mock(files).write(path, text) }
-
-      it('writes the first line of the local') { sut.make }
-    end
-
-    context 'when nothing is written' do
-      before { dont_allow(files).write(path, text) }
-
-      context 'when the local is there' do
-        let(:there) { true }
-
-        it 'keeps it' do
-          sut.make
+        before do
+          stub(Local).the_resolver { resolver }
+          stub(resolver).path_of('otter ⑂ kit', known: true) { resolved }
+          stub(Files).directory?('/fixture/home') { folder }
+          stub(files).exist?(path) { there }
         end
-      end
 
-      context 'when there is no path' do
-        let(:resolved) { nil }
+        describe '#make' do
+          context 'when the local is missing' do
+            before { mock(files).write(path, text) }
 
-        it 'makes nothing' do
-          sut.make
+            it('writes the first line of the local') { sut.make }
+          end
+
+          context 'when nothing is written' do
+            before { dont_allow(files).write(path, text) }
+
+            context 'when the local is there' do
+              let(:there) { true }
+
+              it 'keeps it' do
+                sut.make
+              end
+            end
+
+            context 'when there is no path' do
+              let(:resolved) { nil }
+
+              it 'makes nothing' do
+                sut.make
+              end
+            end
+
+            context 'when there is no folder' do
+              let(:folder) { false }
+
+              it 'makes nothing' do
+                sut.make
+              end
+            end
+          end
         end
-      end
 
-      context 'when there is no folder' do
-        let(:folder) { false }
+        describe '#drop' do
+          before do
+            stub(files).write(path, text)
+            stub(files).mktmpdir { '/fixture/tmp' }
+          end
 
-        it 'makes nothing' do
-          sut.make
-        end
-      end
-    end
-  end
+          context 'when make wrote the file' do
+            before do
+              mock(files).mv(path, '/fixture/tmp')
+              sut.make
+            end
 
-  describe '#drop' do
-    before do
-      stub(files).write(path, text)
-      stub(files).mktmpdir { '/fixture/tmp' }
-    end
+            it('moves the file that make wrote') { sut.drop }
+          end
 
-    context 'when make wrote the file' do
-      before do
-        mock(files).mv(path, '/fixture/tmp')
-        sut.make
-      end
+          context 'when nothing is moved' do
+            before { dont_allow(files).mv(path, '/fixture/tmp') }
 
-      it('moves the file that make wrote') { sut.drop }
-    end
+            it 'moves nothing if make wrote nothing' do
+              sut.drop
+            end
 
-    context 'when nothing is moved' do
-      before { dont_allow(files).mv(path, '/fixture/tmp') }
+            context 'when the local was there' do
+              let(:there) { true }
 
-      it 'moves nothing if make wrote nothing' do
-        sut.drop
-      end
+              before { sut.make }
 
-      context 'when the local was there' do
-        let(:there) { true }
-
-        before { sut.make }
-
-        it 'moves nothing' do
-          sut.drop
+              it 'moves nothing' do
+                sut.drop
+              end
+            end
+          end
         end
       end
     end

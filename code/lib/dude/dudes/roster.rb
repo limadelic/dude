@@ -10,9 +10,11 @@ module Dude
     def self.roster(...) = Roster.new(...)
 
     class Roster
+      def self.cores(...) = Cores.new(...)
+
       def initialize(
         path = Transcript.the_registry.path,
-        store: Store.new(path), cores: Cores.new, lock: Lock.new(path)
+        store: Store.new(path), cores: self.class.cores, lock: Lock.new(path)
       )
         @store = store
         @cores = cores
