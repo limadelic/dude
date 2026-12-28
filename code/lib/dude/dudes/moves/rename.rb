@@ -4,6 +4,7 @@ require_relative 'rename/known'
 require_relative 'rename/plan'
 require_relative 'rename/steps'
 require_relative '../../settings/settings_record'
+require_relative '../../terminal'
 
 module Dude
   module Dudes
@@ -56,7 +57,7 @@ module Dude
         end
 
         def announce
-          family.lines.each { |line| puts line }
+          family.lines.each { |line| Terminal.puts line }
         end
 
         def taken?(name)
@@ -68,8 +69,8 @@ module Dude
         end
 
         def failed(text)
-          puts text
-          exit 1
+          Terminal.puts text
+          Terminal.exit 1
         end
       end
     end

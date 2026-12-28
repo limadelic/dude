@@ -1,6 +1,7 @@
 require_relative '../claude/missing'
 require_relative '../hush'
 require_relative '../../homes'
+require_relative '../../terminal'
 require_relative 'kit'
 require_relative 'start'
 
@@ -69,7 +70,7 @@ module Dude
 
           paint if @color
           place
-          puts "made: #{@name}"
+          Terminal.puts "made: #{@name}"
         end
 
         def place = @dom && @kit.place(@dom['name'], @name)
@@ -111,8 +112,8 @@ module Dude
         def refuse = failed("#{@name} is there already")
 
         def failed(text)
-          puts text
-          exit 1
+          Terminal.puts text
+          Terminal.exit 1
         end
       end
     end

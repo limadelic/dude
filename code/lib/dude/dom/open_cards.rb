@@ -1,6 +1,7 @@
 require 'json'
 require_relative '../homes'
 require_relative '../shell'
+require_relative '../terminal'
 
 module Dude
   module Dom
@@ -18,7 +19,7 @@ module Dude
       end
 
       def call
-        abort "no folder at #{Homes.tilde(@folder)}" unless folder?
+        Terminal.abort "no folder at #{Homes.tilde(@folder)}" unless folder?
 
         cards = read
         return 'no cards' if cards.empty?
@@ -32,9 +33,11 @@ module Dude
         out, err, status = capture3(*COMMAND, chdir: @folder)
         return JSON.parse(out) if status.success?
 
-        abort "cannot read the cards of #{@dom}: #{err.lines.first.to_s.strip}"
+        Terminal.abort(
+          "cannot read the cards of #{@dom}: #{err.lines.first.to_s.strip}"
+        )
       rescue Errno::ENOENT
-        abort 'cannot run gh'
+        Terminal.abort 'cannot run gh'
       end
 
       def folder? = File.directory?(@folder)

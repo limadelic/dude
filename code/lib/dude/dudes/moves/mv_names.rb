@@ -1,5 +1,6 @@
 require_relative 'rename'
 require_relative '../../transcript/dude_registry'
+require_relative '../../terminal'
 
 module Dude
   module Dudes
@@ -47,12 +48,12 @@ module Dude
 
           change(path, file)
         rescue SystemCallError
-          puts "left: #{path}"
+          Terminal.puts "left: #{path}"
         end
 
         def change(path, file)
           text = @files.read(path, encoding: 'UTF-8')
-          return puts("left: #{path}") unless text.valid_encoding?
+          return Terminal.puts("left: #{path}") unless text.valid_encoding?
 
           changed = text.sub(FIRST[file]) { first_line(file, $~) }
           @files.write(path, changed) unless changed == text

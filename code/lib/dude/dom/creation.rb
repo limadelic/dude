@@ -1,6 +1,7 @@
 require_relative 'folder'
 require_relative 'store'
 require_relative '../dudes/roster'
+require_relative '../terminal'
 
 module Dude
   module Dom
@@ -30,7 +31,7 @@ module Dude
       def make
         @folder.link(links)
         @roster.add('doms', @name, row)
-        puts "made: #{Store.header({ 'emoji' => @emoji }, @name)}"
+        Terminal.puts "made: #{Store.header({ 'emoji' => @emoji }, @name)}"
       end
 
       def links
@@ -44,8 +45,8 @@ module Dude
       def label = "~/dom/#{@name}  #{@emoji}"
 
       def failed(text)
-        puts text
-        exit 1
+        Terminal.puts text
+        Terminal.exit 1
       end
     end
   end

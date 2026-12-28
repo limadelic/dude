@@ -1,5 +1,6 @@
 require 'fileutils'
 require_relative '../bak'
+require_relative '../../../terminal'
 
 module Dude
   module Dudes
@@ -49,7 +50,9 @@ module Dude
             name = File.basename(to)
             bak = name == LOCAL ? Bak.aside(to) : Bak.free(to)
             @moves.mv(from, name == LOCAL ? to : bak)
-            puts "both had #{name}: the old one is #{File.basename(bak)}"
+            Terminal.puts(
+              "both had #{name}: the old one is #{File.basename(bak)}"
+            )
           end
         end
       end

@@ -2,6 +2,7 @@ require_relative '../claude'
 require_relative 'local'
 require_relative 'look'
 require_relative 'row'
+require_relative '../../terminal'
 require_relative 'session'
 require_relative '../hush'
 require_relative 'undo'
@@ -36,7 +37,7 @@ module Dude
           @row.hold
           @local.make
           settle(@session.start)
-          puts "made: #{@name}"
+          Terminal.puts "made: #{@name}"
         end
 
         def settle(id)
@@ -49,8 +50,8 @@ module Dude
           return true unless error
           raise error if error.is_a?(Claude::Missing)
 
-          warn failed(error)
-          error.is_a?(SignalException) ? exit(1) : false
+          Terminal.warn failed(error)
+          error.is_a?(SignalException) ? Terminal.exit(1) : false
         end
 
         def failed(error)

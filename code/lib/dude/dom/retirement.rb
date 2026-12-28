@@ -1,5 +1,6 @@
 require_relative '../dudes/roster'
 require_relative 'store'
+require_relative '../terminal'
 
 module Dude
   module Dom
@@ -11,14 +12,14 @@ module Dude
 
       def remove
         Dude::Dudes::Roster.new.remove('doms', @name)
-        puts "removed: #{text}"
+        Terminal.puts "removed: #{text}"
       end
 
       def restore
         return unless marked?
 
         Dude::Dudes::Roster.new.restore('doms', @name)
-        puts "back: #{text}"
+        Terminal.puts "back: #{text}"
       end
 
       private

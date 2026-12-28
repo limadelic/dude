@@ -1,6 +1,7 @@
 require 'json'
 require_relative '../../transcript/dude_registry'
 require_relative '../roster/shape'
+require_relative '../../terminal'
 
 module Dude
   module Dudes
@@ -25,10 +26,10 @@ module Dude
 
         def call
           return unless @files.exist?(@path)
-          return puts(stranger) unless home?
+          return Terminal.puts(stranger) unless home?
 
-          puts(format(LABELS.fetch(File.basename(@path)), @path))
-          puts(text)
+          Terminal.puts(format(LABELS.fetch(File.basename(@path)), @path))
+          Terminal.puts(text)
         end
 
         private

@@ -1,5 +1,6 @@
 require_relative '../../home'
 require_relative '../mv_names'
+require_relative '../../../terminal'
 
 module Dude
   module Dudes
@@ -25,7 +26,7 @@ module Dude
             text = @files.binread(path)
             rewrite(text) if text.start_with?(line(@old))
           rescue SystemCallError
-            puts "left: #{path}"
+            Terminal.puts "left: #{path}"
           end
 
           private

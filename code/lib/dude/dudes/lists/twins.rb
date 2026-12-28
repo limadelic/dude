@@ -5,6 +5,7 @@ require_relative '../../uninstall/real_path'
 require_relative '../../loops/agents'
 require_relative 'strays'
 require_relative 'twin_groups'
+require_relative '../../terminal'
 
 module Dude
   module Dudes
@@ -13,12 +14,12 @@ module Dude
         def run
           rows = Loops::Agents.new.rows('--all')
           jobs = Job::Reader.new.call
-          puts JSON.pretty_generate(
+          Terminal.puts JSON.pretty_generate(
             twins: TwinGroups.new(rows, jobs).call,
             strays: Strays.new(rows, jobs, doms).call
           )
         rescue Claude::Missing => e
-          abort e.message
+          Terminal.abort e.message
         end
 
         private

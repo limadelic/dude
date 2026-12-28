@@ -1,5 +1,6 @@
 require_relative '../../loops/agents'
 require_relative '../../shell'
+require_relative '../../terminal'
 
 module Dude
   module Dudes
@@ -9,7 +10,7 @@ module Dude
           'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil
         }.freeze
 
-        def self.terminal?(input = $stdin, output = $stdout)
+        def self.terminal?(input = Terminal.input, output = Terminal.output)
           input.tty? && output.tty?
         end
 
