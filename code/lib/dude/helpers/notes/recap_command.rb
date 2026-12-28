@@ -11,7 +11,7 @@ require_relative '../../files'
 
 module Dude
   module Helpers
-    def self.recap(...) = Notes.recap(...)
+    def self.recap = Notes.recap
 
     module Notes
       def self.recap = RecapCommand

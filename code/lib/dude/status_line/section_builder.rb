@@ -9,7 +9,7 @@ require_relative 'dude_list'
 
 module Dude
   module StatusLine
-    def self.pieces(...) = SectionBuilder.pieces(...)
+    def self.pieces = SectionBuilder.pieces
 
     class SectionBuilder
       def self.pieces = PIECES

@@ -1,6 +1,6 @@
 module Dude
   module Dom
-    def self.rank(...) = Jobs.rank(...)
+    def self.rank = Jobs.rank
 
     module Jobs
       def self.rank = Rank

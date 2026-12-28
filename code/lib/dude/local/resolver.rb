@@ -10,10 +10,10 @@ require_relative '../dudes/locator'
 
 module Dude
   module Local
-    def self.fork_mark(...) = Resolver.fork_mark(...)
+    def self.fork_mark = Resolver.fork_mark
     def self.resolver(...) = Resolver.new(...)
     def self.the_resolver = Resolver
-    def self.root(...) = Resolver.root(...)
+    def self.root = Resolver.root
 
     class Resolver
       def self.fork_mark = FORK

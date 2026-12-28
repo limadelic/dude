@@ -2,7 +2,7 @@ require_relative '../commands'
 
 module Dude
   module Grammar
-    def self.number(...) = CommandShapes.number(...)
+    def self.number = CommandShapes.number
 
     class CommandShapes
       def self.number = NUMBER

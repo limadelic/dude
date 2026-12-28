@@ -3,7 +3,7 @@ require_relative '../../claude'
 module Dude
   module Dudes
     module Sleep
-      def self.id(...) = Run.id(...)
+      def self.id = Run.id
 
       module Run
         def self.id = Id

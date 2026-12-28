@@ -7,7 +7,7 @@ require_relative '../dudes/paint'
 module Dude
   module Grammar
     def self.default_name = DefaultName
-    def self.target(...) = DefaultName.target(...)
+    def self.target = DefaultName.target
 
     module DefaultName
       def self.target = TARGET

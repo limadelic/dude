@@ -5,7 +5,7 @@ require_relative '../../files'
 
 module Dude
   module Dudes
-    def self.names_class(...) = Moves.names_class(...)
+    def self.names_class = Moves.names_class
 
     module Moves
       def self.mv_names(...) = MvNames.new(...)

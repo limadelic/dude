@@ -1,7 +1,7 @@
 module Dude
   module Local
     def self.section(...) = Key.section(...)
-    def self.the_section(...) = Key.the_section(...)
+    def self.the_section = Key.the_section
 
     module Key
       def self.section(...) = Section.new(...)

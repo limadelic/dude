@@ -4,7 +4,7 @@ require_relative 'one_value'
 
 module Dude
   module Grammar
-    def self.filters(...) = Sentence.filters(...)
+    def self.filters = Sentence.filters
     def self.sentence(...) = Sentence.new(...)
     def self.the_sentence = Sentence
 

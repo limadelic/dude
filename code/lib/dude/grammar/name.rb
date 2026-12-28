@@ -3,9 +3,9 @@ require_relative '../filters'
 
 module Dude
   module Grammar
-    def self.default(...) = Name.default(...)
+    def self.default = Name.default
     def self.name_class = Name
-    def self.single(...) = Name.single(...)
+    def self.single = Name.single
 
     module Name
       def self.default = DEFAULT

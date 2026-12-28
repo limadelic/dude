@@ -6,7 +6,7 @@ module Dude
   module Local
     def self.block(...) = Block.new(...)
     def self.block_class = Block
-    def self.no_session(...) = Block.no_session(...)
+    def self.no_session = Block.no_session
 
     class Block
       def self.no_session = NO_SESSION

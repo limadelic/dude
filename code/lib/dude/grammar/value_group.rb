@@ -2,7 +2,7 @@ require_relative '../dudes/paint'
 
 module Dude
   module Grammar
-    def self.patterns(...) = ValueGroup.patterns(...)
+    def self.patterns = ValueGroup.patterns
 
     class ValueGroup
       def self.patterns = PATTERNS

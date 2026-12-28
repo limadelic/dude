@@ -4,7 +4,7 @@ module Dude
   module StatusLine
     module Tokens
       def self.percentage(...) = Percentage.new(...)
-      def self.window(...) = Percentage.window(...)
+      def self.window = Percentage.window
 
       class Percentage
         include Format

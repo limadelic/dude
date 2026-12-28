@@ -6,11 +6,11 @@ require_relative 'restore'
 
 module Dude
   module Dudes
-    def self.limit(...) = Sleep.limit(...)
+    def self.limit = Sleep.limit
     def self.revive(...) = Sleep.revive(...)
 
     module Sleep
-      def self.limit(...) = Revive.limit(...)
+      def self.limit = Revive.limit
       def self.revive(...) = Revive.new(...)
 
       class Revive

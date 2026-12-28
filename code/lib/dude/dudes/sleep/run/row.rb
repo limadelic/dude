@@ -3,7 +3,7 @@ require_relative '../../claude'
 module Dude
   module Dudes
     module Sleep
-      def self.row(...) = Run.row(...)
+      def self.row = Run.row
 
       module Run
         def self.row = Row

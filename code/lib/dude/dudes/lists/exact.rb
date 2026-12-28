@@ -6,7 +6,7 @@ require_relative '../../refusal'
 module Dude
   module Dudes
     def self.exact(...) = Lists.exact(...)
-    def self.exact_class(...) = Lists.exact_class(...)
+    def self.exact_class = Lists.exact_class
 
     module Lists
       def self.exact(...) = Exact.new(...)

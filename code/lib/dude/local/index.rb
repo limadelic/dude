@@ -2,9 +2,9 @@ require_relative 'key/section'
 
 module Dude
   module Local
-    def self.heading(...) = Index.heading(...)
+    def self.heading = Index.heading
     def self.index = Index
-    def self.row(...) = Index.row(...)
+    def self.row = Index.row
 
     class Index
       def self.heading = HEADING

@@ -5,7 +5,7 @@ require_relative 'branch'
 module Dude
   module Dom
     def self.parent = Store
-    def self.removed(...) = Store.removed(...)
+    def self.removed = Store.removed
     def self.store(...) = Store.new(...)
     def self.store_class = Store
 

@@ -1,6 +1,6 @@
 module Dude
   module Pomo
-    def self.minutes(...) = Phase.minutes(...)
+    def self.minutes = Phase.minutes
 
     class Phase
       def self.minutes = MINUTES

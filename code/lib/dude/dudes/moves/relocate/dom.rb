@@ -5,10 +5,10 @@ require_relative '../../../files'
 
 module Dude
   module Dudes
-    def self.dom(...) = Moves.dom(...)
+    def self.dom = Moves.dom
 
     module Moves
-      def self.dom(...) = Relocate.dom(...)
+      def self.dom = Relocate.dom
 
       module Relocate
         def self.dom = Dom

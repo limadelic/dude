@@ -9,7 +9,7 @@ require_relative '../parentage'
 module Dude
   module Dudes
     def self.gate(...) = Talk.gate(...)
-    def self.gate_class(...) = Talk.gate_class(...)
+    def self.gate_class = Talk.gate_class
 
     module Talk
       def self.gate(...) = Gate.new(...)
