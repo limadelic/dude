@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/bar'
 
 describe Dude::Bar::Session do
-  include RR::DSL
-
   let(:targets) { Object.new }
   let(:registry) { Object.new }
   let(:sut) { described_class.new(env: env_vars, targets: targets) }

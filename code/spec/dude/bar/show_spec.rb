@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/bar'
 
 describe Dude::Bar::Show do
-  include RR::DSL
-
   let(:state) { Object.new.tap { |s| stub(s).enabled { enabled } } }
   let(:snapshot) { Object.new }
   let(:runner) { Object.new }

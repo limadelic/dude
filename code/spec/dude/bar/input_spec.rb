@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/bar'
 
 describe Dude::Bar::Input do
-  include RR::DSL
-
   let(:io) { Object.new }
   let(:tty) { false }
   let(:sut) { described_class.new(io) }

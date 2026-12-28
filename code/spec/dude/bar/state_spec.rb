@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/bar/state'
 
 describe Dude::Bar::State do
-  include RR::DSL
-
   let(:path) { '/h/dude/bar.json' }
   let(:dir) { '/h/dude' }
   let(:store) { Object.new }

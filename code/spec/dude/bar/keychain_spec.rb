@@ -5,8 +5,6 @@ require 'dude/status_line/spend/anthropic_token'
 require 'dude/status_line/spend/anthropic_spend_client'
 
 describe Dude::StatusLine::SectionBuilder do
-  include RR::DSL
-
   let(:session) { {} }
   let(:account) { Object.new }
   let(:provider) { Object.new }
@@ -71,8 +69,6 @@ describe Dude::StatusLine::SectionBuilder do
 end
 
 describe Dude::StatusLine::Spend::EnterpriseSpendProvider do
-  include RR::DSL
-
   before do
     stub(env).[]('TERMINAL_EMULATOR') { nil }
     stub(Date).today.with_no_args { Date.new(2026, 6, 15) }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/bar'
 
 describe Dude::Bar::Switch do
-  include RR::DSL
-
   let(:command) { '/opt/tools/dude bar' }
   let(:state) { Object.new }
   let(:file) { Object.new }

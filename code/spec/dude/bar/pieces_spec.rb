@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/bar'
 
 describe Dude::Bar::Pieces do
-  include RR::DSL
-
   let(:state) { Object.new }
   let(:switch) { Object.new }
   let(:valid) { true }

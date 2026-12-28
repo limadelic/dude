@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/bar/show'
 
 describe Dude::Bar::Show do
-  include RR::DSL
-
   let(:sut) do
     described_class.new(
       state, snapshot: bars, input: input, session: session, runner: runner
