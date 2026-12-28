@@ -16,12 +16,14 @@ module Dude
 
       def who = @env[KEY] ? 'this session' : 'dude'
 
+      def of(name) = find([Filters::NAMED, name]).id
+
       private
 
-      def dude
-        @targets.new(
-          Grammar::DefaultName::TARGET, Helpers.registry, takeover: false
-        ).call.first
+      def dude = find(Grammar::DefaultName::TARGET)
+
+      def find(words)
+        @targets.new(words, Helpers.registry, takeover: false).call.first
       end
     end
   end

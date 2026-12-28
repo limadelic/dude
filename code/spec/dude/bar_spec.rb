@@ -48,6 +48,12 @@ describe Dude::Bar do
     expect { sut.run(%w[brain nope]) }.to unknown
   end
 
+  context 'with a name' do
+    before { mock(show).named('lark') { :named } }
+
+    it('shows the bar of the name') { expect(sut.named('lark')).to eq :named }
+  end
+
   context 'with a word for each part' do
     before do
       stub(show).run([]) { :bar }

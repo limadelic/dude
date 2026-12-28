@@ -81,11 +81,20 @@ module Dude
 
         def rewrite(args, registry)
           args = Dude::Grammar::ForkLast.call(args)
-          swap(args) ||
+          swap(args) || bar_name(args, registry) ||
             Dude::Grammar::SectionName.new(args, registry).call ||
             Dude::Grammar::SwitchName.rewrite(
               args, registry, commands.keys, typed, switches
             )
+        end
+
+        def bar_name(args, registry)
+          word, *rest = args
+          name = rest.join(' ')
+          return unless word == 'bar' && registry.roster.key?(name)
+          return if Dude::Bar::WORDS.include?(name)
+
+          [Filters::NAMED, name, word]
         end
 
         def swap(args)

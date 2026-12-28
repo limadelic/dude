@@ -28,6 +28,19 @@ describe Dude::Bar::Session do
 
     it('is dude') { expect(sut.who).to eq 'dude' }
 
+    context 'with the id of a name' do
+      before do
+        mock(Dude::Helpers).registry { registry }
+        mock(targets)
+          .new([Dude::Filters::NAMED, 'lark'], registry, takeover: false) do
+            found
+          end
+        stub(found).call { [target('lark')] }
+      end
+
+      it('has the id of lark') { expect(sut.of('lark')).to eq 'lark-sid' }
+    end
+
     context 'with a look for dude that takes no removed one over' do
       before do
         dont_allow(Dude::Dudes::Aside).takeover

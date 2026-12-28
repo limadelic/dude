@@ -1,5 +1,7 @@
+require 'json'
 require_relative '../status_line/runner'
 require_relative '../status_line/bar_snapshot'
+require_relative '../loops/agents'
 require_relative 'input'
 require_relative 'session'
 require_relative 'state'
@@ -24,7 +26,18 @@ module Dude
         piece(words.first)
       end
 
+      def named(name)
+        return puts("#{name} is off") unless live.include?(name)
+
+        saved = @snapshot.read(@session.of(name))
+        abort "failed: no bar yet for #{name}" unless saved
+
+        puts paint(with_sun(saved), @state.enabled)
+      end
+
       private
+
+      def live = Loops::Agents.new.rows.map { |row| row['name'] }
 
       def whole
         input = @input.read
@@ -42,10 +55,23 @@ module Dude
         saved = @snapshot.read(@session.id)
         abort "failed: no bar yet for #{@session.who}" unless saved
 
+        paint(saved, names)
+      end
+
+      def paint(saved, names)
         @runner.new(
           saved['input'], window: saved['window'],
           log: saved['log'], models: saved['models']
         ).draw(names)
+      end
+
+      def with_sun(saved)
+        own = @snapshot.read(@session.id)
+        return saved unless own
+
+        input = JSON.parse(saved['input'])
+        input['rate_limits'] = JSON.parse(own['input'])['rate_limits']
+        saved.merge('input' => JSON.generate(input))
       end
     end
   end

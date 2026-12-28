@@ -12,3 +12,24 @@ describe Dude::Helpers::Cli, '.help' do
 
   it('says the sentence commands') { help.to output(line).to_stdout }
 end
+
+describe Dude::Helpers::Cli, '.checked' do
+  include RR::DSL
+
+  let(:registry) { Object.new }
+  let(:args) { %w[bar lark] }
+  let(:named) { [Dude::Filters::NAMED, 'lark', 'bar'] }
+  let(:sut) { described_class.checked(args, registry) }
+
+  before { stub(registry).roster { { 'lark' => {} } } }
+
+  it('puts a dude name first after bar') { expect(sut).to eq named }
+
+  context 'when a dude is named like a bar piece' do
+    let(:args) { %w[bar usage] }
+
+    before { stub(registry).roster { { 'usage' => {} } } }
+
+    it('keeps the piece usage') { expect(sut).to eq %w[bar usage] }
+  end
+end

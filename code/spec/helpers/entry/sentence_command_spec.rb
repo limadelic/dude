@@ -162,9 +162,13 @@ describe Dude::Helpers::Entry::SentenceCommand do
       'a lone command word after a set' =>
         [%w[loops recap], 'failed: recap takes no name'],
       'a lone bar after a set' =>
-        [%w[loops bar], 'failed: bar takes no name'],
+        [%w[loops bar], 'failed: bar takes one name'],
       'bar with a known word after a set' =>
-        [%w[loops bar brain], 'failed: bar takes no name']
+        [%w[loops bar brain], 'failed: bar takes one name'],
+      'bar with a known word after a name' =>
+        [%w[@ lark bar brain], 'failed: bar brain takes no name'],
+      'bar after a set and a name' =>
+        [%w[loops @ lark bar], 'failed: bar takes one name']
     }.each do |name, (sentence, text)|
       context "when #{name}" do
         let(:words) { sentence }
@@ -228,6 +232,22 @@ describe Dude::Helpers::Entry::SentenceCommand do
         it('prints the usage') { expect { quiet }.to output(text).to_stderr }
       end
     end
+  end
+
+  describe 'bar of a name' do
+    let(:bar) { Object.new }
+    let(:selection) { Object.new }
+    let(:words) { %w[@ lark bar] }
+
+    before do
+      stub(Dude::Helpers::Selection).new(words, registry) { selection }
+      stub(selection).dude_names { %w[lark] }
+      mock(Dude::Bar).new { bar }
+      mock(bar).named('lark')
+      guard
+    end
+
+    it('shows the bar of the name') { sut.call }
   end
 
   describe 'local of a name' do

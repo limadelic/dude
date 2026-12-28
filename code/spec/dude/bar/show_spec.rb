@@ -9,6 +9,7 @@ describe Dude::Bar::Show do
   let(:runner) { Object.new }
   let(:input) { Object.new }
   let(:session) { Object.new }
+  let(:agents) { Object.new }
   let(:line) { Object.new }
   let(:bar) { output("BAR\n").to_stdout }
   let(:none) { output("nothing to show for brain\n").to_stdout }
@@ -170,6 +171,93 @@ describe Dude::Bar::Show do
     end
 
     it('reads the input of the status line') { expect(sut.run([])).to eq :ran }
+  end
+
+  context 'with the bar of a name' do
+    let(:lark_input) do
+      '{"context_window":{"used_percentage":75},' \
+        '"rate_limits":{"five_hour":{"used_percentage":90}}}'
+    end
+    let(:sun_input) do
+      '{"context_window":{"used_percentage":75},' \
+        '"rate_limits":{"five_hour":{"used_percentage":41}}}'
+    end
+    let(:caller_input) do
+      '{"rate_limits":{"five_hour":' \
+        '{"used_percentage":41}}}'
+    end
+    let(:lark) { saved_of(lark_input) }
+
+    def saved_of(input)
+      { 'input' => input, 'window' => 'win', 'log' => 'log', 'models' => 'mod' }
+    end
+
+    let(:live_rows) { [{ 'name' => 'lark' }] }
+
+    def named(name = 'lark')
+      sut.named(name)
+    rescue SystemExit => e
+      e.message
+    end
+
+    before do
+      stub(session).of('lark') { 'lark-sid' }
+      stub(snapshot).read('lark-sid') { lark }
+      stub(Dude::Loops::Agents).new { agents }
+      stub(agents).rows { live_rows }
+      stub(line).draw(%w[context models]) { 'BAR' }
+    end
+
+    context 'with an off name' do
+      let(:off) { output("fox is off\n").to_stdout }
+
+      before do
+        dont_allow(session).of('fox')
+        dont_allow(snapshot).read.with_any_args
+      end
+
+      it('says it is off') { expect { named('fox') }.to off }
+    end
+
+    context 'with a live name that has no bar yet' do
+      let(:live_rows) { [{ 'name' => 'lark' }, { 'name' => 'owl' }] }
+      let(:refusal) { 'failed: no bar yet for owl' }
+
+      before do
+        stub(session).of('owl') { 'owl-sid' }
+        stub(snapshot).read('owl-sid') { nil }
+      end
+
+      it('says no bar yet') { expect(named('owl')).to eq refusal }
+    end
+
+    context 'with the sun and moon of the caller' do
+      let(:saved) { saved_of(caller_input) }
+
+      before do
+        mock(runner)
+          .new(sun_input, window: 'win', log: 'log', models: 'mod') { line }
+      end
+
+      it('draws the sun of the caller') { expect { named }.to bar }
+    end
+
+    context 'with no bar of the caller' do
+      let(:saved) { nil }
+
+      before do
+        mock(runner)
+          .new(lark_input, window: 'win', log: 'log', models: 'mod') { line }
+      end
+
+      it('keeps the sun and moon of the name') { expect { named }.to bar }
+    end
+
+    context 'with no bar of the name' do
+      let(:lark) { nil }
+
+      it('says whose bar') { expect(named).to eq 'failed: no bar yet for lark' }
+    end
   end
 
   context 'with the default session' do

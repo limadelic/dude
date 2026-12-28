@@ -28,6 +28,8 @@ module Dude
       dispatch(words.map { State.name_of(_1) })
     end
 
+    def named(name) = @show.named(name)
+
     private
 
     def dispatch(words)

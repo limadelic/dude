@@ -11,9 +11,9 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | line                 | out                             |
       | dew help             | failed: help takes no name      |
       | dew tree             | failed: tree takes no name      |
-      | dew bar brain        | failed: bar takes no name       |
-      | dew bar off          | failed: bar takes no name       |
-      | dew bar on           | failed: bar takes no name       |
+      | dew bar brain        | failed: bar brain takes no name |
+      | dew bar off          | failed: bar off takes no name   |
+      | dew bar on           | failed: bar on takes no name    |
       | dew global shortcuts | failed: global takes no name    |
       | dew local riley      | failed: local takes no name     |
       | dew pomo break       | failed: pomo takes no name      |
