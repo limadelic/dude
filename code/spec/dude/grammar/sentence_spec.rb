@@ -279,8 +279,7 @@ describe Dude::Grammar::Sentence do
     end
 
     [
-      ['cores', described_class::Filter.new('cores', nil, false)],
-      ['core oak', described_class::Filter.new('core', 'oak', false)],
+      ['solos', described_class::Filter.new('solos', nil, false)],
       ['idol kent', described_class::Filter.new('idol', 'kent', false)],
       ['solo fern', described_class::Filter.new('solo', 'fern', false)],
       ['don rec', described_class::Filter.new('don', 'rec', false)],
@@ -293,8 +292,8 @@ describe Dude::Grammar::Sentence do
   describe '.filter_words' do
     let(:sut) { described_class }
     let(:listed) do
-      'doms dons ls cores solos idols forks nags loops color ' \
-        'NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME'
+      'doms dons ls solos idols forks nags loops color ' \
+        'NAME solo NAME idol NAME fork NAME dom NAME don NAME'
     end
 
     it 'lists each filter, with NAME where it takes one' do

@@ -37,6 +37,6 @@ Feature: Mv takes a move only with a new name
       | sentence       | output                               |
       | kiwi mv rob-in | Usage: dude FILTERS [COMMAND]        |
       | kiwi mv robin* | Usage: dude FILTERS [COMMAND]        |
-      | kiwi mv core   | failed: core is a command, use @core |
+      | kiwi mv idol   | failed: idol is a command, use @idol |
       | kiwi mv off    | failed: off is a command, use @off   |
       | kiwi mv -rm    | Usage: dude FILTERS [COMMAND]        |

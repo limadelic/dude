@@ -96,7 +96,7 @@ Feature: New makes a dude with no dom when there is no dom to pick
       | word   | message                                |
       | rob-in | Usage: dude FILTERS [COMMAND]          |
       | robin* | Usage: dude FILTERS [COMMAND]          |
-      | core   | failed: core is a command, use @core   |
+      | idol   | failed: idol is a command, use @idol   |
       | off    | failed: off is a command, use @off     |
 
   @roster:freenew @dude:wren

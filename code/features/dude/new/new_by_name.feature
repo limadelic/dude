@@ -48,7 +48,6 @@ Feature: New makes a dude in the dom of its caller
 
     Examples:
       | word |
-      | core |
       | idol |
       | don  |
       | off  |

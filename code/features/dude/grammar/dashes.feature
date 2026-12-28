@@ -15,7 +15,7 @@ Feature: No dude command takes an option
       | dudes --help   |
       | ls --help      |
       | dew --help     |
-      | cores --help   |
+      | idols --help   |
       | on --help      |
       | rm --help      |
       | ls --limit 3    |

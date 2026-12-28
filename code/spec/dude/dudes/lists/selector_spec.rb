@@ -32,29 +32,29 @@ describe Dude::Dudes::Lists::Selector do
   end
 
   context 'when two names of one type are given' do
-    let(:terms) { [term('core', 'oak'), term('core', 'fern')] }
+    let(:terms) { [term('solo', 'oak'), term('solo', 'fern')] }
 
     it('is contradictory') { expect(sut.contradictory?).to be true }
     it('keeps the first name') { expect(sut.named).to eq('oak') }
   end
 
   context 'when two different types are given' do
-    let(:terms) { [term('cores'), term('idols')] }
+    let(:terms) { [term('solos'), term('idols')] }
 
     it('is contradictory') { expect(sut.contradictory?).to be true }
-    it('keeps the first type') { expect(sut.type).to eq('core') }
+    it('keeps the first type') { expect(sut.type).to eq('solo') }
   end
 
   context 'when a type is followed by a word that is no plural' do
-    let(:terms) { [term('cores'), term('ls')] }
+    let(:terms) { [term('solos'), term('ls')] }
 
     it('is not contradictory') { expect(sut.contradictory?).to be false }
   end
 
   context 'when forks are given with a type' do
-    let(:terms) { [term('forks'), term('cores')] }
+    let(:terms) { [term('forks'), term('solos')] }
 
-    it('keeps the type') { expect(sut.type).to eq('core') }
+    it('keeps the type') { expect(sut.type).to eq('solo') }
     it('keeps the forks filter') { expect(sut.forks?).to be true }
   end
 
@@ -169,7 +169,7 @@ describe Dude::Dudes::Lists::Selector do
     it('is filtered by the don alone') { expect(sut.filtered?).to be true }
   end
 
-  %w[core solo].each do |type|
+  %w[idol solo].each do |type|
     context "when a #{type} name follows forks" do
       let(:terms) { [term('forks'), term(type, 'oak')] }
       let(:expected) { [[type, 'oak']] }
@@ -188,7 +188,7 @@ describe Dude::Dudes::Lists::Selector do
   end
 
   context 'when two names of different types are given' do
-    let(:terms) { [term('core', 'oak'), term('solo', 'fern')] }
+    let(:terms) { [term('idol', 'oak'), term('solo', 'fern')] }
 
     it('is contradictory') { expect(sut.contradictory?).to be true }
     it('is filtered by the names') { expect(sut.filtered?).to be true }

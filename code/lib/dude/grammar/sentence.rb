@@ -8,9 +8,9 @@ module Dude
       SHAPES = CommandShapes.new
       FILTERS = {
         'doms' => false, 'dons' => false,
-        'ls' => false, 'cores' => false, 'solos' => false, 'idols' => false,
+        'ls' => false, 'solos' => false, 'idols' => false,
         'forks' => false,
-        Filters::NAMED => true, 'core' => true, 'solo' => true, 'idol' => true,
+        Filters::NAMED => true, 'solo' => true, 'idol' => true,
         'fork' => true, 'dom' => true, 'don' => true
       }
 

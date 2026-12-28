@@ -31,7 +31,7 @@ Feature: Help shows the commands and the words of a sentence
         dude version         # Print the version of dude
 
       Sentence: dude FILTERS [COMMAND]
-      Sentence filters: doms dons ls cores solos idols forks nags loops color NAME core NAME solo NAME idol NAME fork NAME dom NAME don NAME
+      Sentence filters: doms dons ls solos idols forks nags loops color NAME solo NAME idol NAME fork NAME dom NAME don NAME
       Sentence commands: on off sort eli -rm rm color mv timeout new role gig plan cat locals riley todo plans cards rules todos
       """
 
@@ -44,11 +44,9 @@ Feature: Help shows the commands and the words of a sentence
       | ls     | dude ls  # List your dudes                                                                             |
       | dom    | dude dom NAME [COMMAND]  # List the dudes of a dom                                                     |
       | dons   | dude dons  # List each dom with its don                                                                |
-      | cores  | dude cores [COMMAND]  # List the core dudes                                                            |
       | solos  | dude solos [COMMAND]  # List the solo dudes                                                            |
       | idols  | dude idols [COMMAND]  # List the idol dudes                                                            |
       | forks  | dude forks [COMMAND]  # List the forks                                                                 |
-      | core   | dude core NAME [COMMAND]  # Show the core with that name                                               |
       | solo   | dude solo NAME [COMMAND]  # Show the solo with that name                                               |
       | idol   | dude idol NAME [COMMAND]  # Show the idol with that name                                               |
       | fork   | dude fork NAME [COMMAND]  # Show the forks with that name                                              |
@@ -64,7 +62,7 @@ Feature: Help shows the commands and the words of a sentence
       | mv     | dude NAME mv NEW  # Give a dude a new name                                                             |
       | timeout | dude [NAME] timeout [MINUTES]  # Show or set the time limit of a minion                               |
       | new    | dude new [NAME] [color COLOR]  # Make a dude in this folder and start him                              |
-      | role   | dude FILTERS role  # Print the role line of idols and cores                                            |
+      | role   | dude FILTERS role  # Print the role line of idols and dons                                            |
       | gig    | dude FILTERS gig  # Print the gig line of solos                                                        |
       | cat    | dude cat [SECTION]  # Print your local, or each CLAUDE.md                                              |
       | riley  | dude [NAME] riley  # Print the riley of a dude                                                         |

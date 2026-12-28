@@ -7,11 +7,9 @@ module Dude
         'ls' => ['ls', 'List your dudes'],
         'dom' => ['dom NAME [COMMAND]', 'List the dudes of a dom'],
         'dons' => ['dons', 'List each dom with its don'],
-        'cores' => ['cores [COMMAND]', 'List the core dudes'],
         'solos' => ['solos [COMMAND]', 'List the solo dudes'],
         'idols' => ['idols [COMMAND]', 'List the idol dudes'],
         'forks' => ['forks [COMMAND]', 'List the forks'],
-        'core' => ['core NAME [COMMAND]', 'Show the core with that name'],
         'solo' => ['solo NAME [COMMAND]', 'Show the solo with that name'],
         'idol' => ['idol NAME [COMMAND]', 'Show the idol with that name'],
         'fork' => ['fork NAME [COMMAND]', 'Show the forks with that name'],
@@ -33,7 +31,7 @@ module Dude
         'new' => [
           'new [NAME] [color COLOR]', 'Make a dude in this folder and start him'
         ],
-        'role' => ['FILTERS role', 'Print the role line of idols and cores'],
+        'role' => ['FILTERS role', 'Print the role line of idols and dons'],
         'gig' => ['FILTERS gig', 'Print the gig line of solos'],
         'cat' => ['cat [SECTION]', 'Print your local, or each CLAUDE.md'],
         'minion' => ['minion [NAME]', 'Hook: a dude sends the minion'],

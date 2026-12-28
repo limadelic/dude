@@ -25,9 +25,9 @@ Feature: Dude idols by name or role
       | fig |
       | fig.finch ⑂ sprig |
 
-  Scenario: A core role does not match an idol role
-    * > dude core finch
-      | no core named finch |
+  Scenario: A solo role does not match an idol role
+    * > dude solo finch
+      | no solo named finch |
 
   Scenario: An unknown idol role fails
     * > dude idol gecko

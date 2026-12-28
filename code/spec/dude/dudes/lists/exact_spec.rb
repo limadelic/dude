@@ -57,29 +57,9 @@ describe Dude::Dudes::Lists::Exact do
 
       it('aborts') { expect(refusal('sprig').message).to eq text }
     end
-  end
-
-  describe 'core' do
-    let(:type) { 'core' }
-
-    context 'by its exact name' do
-      it('passes') { expect(verify('oak')).to be_nil }
-    end
-
-    context 'an idol name given for another type' do
-      let(:text) { 'failed: no core named rec.kent' }
-
-      it('aborts') { expect(refusal('rec.kent').message).to eq text }
-    end
-
-    context 'a role' do
-      let(:text) { 'failed: no core named kent' }
-
-      it('aborts') { expect(refusal('kent').message).to eq text }
-    end
 
     context 'a solo name' do
-      let(:text) { 'failed: no core named fern' }
+      let(:text) { 'failed: no idol named fern' }
 
       it('aborts') { expect(refusal('fern').message).to eq text }
     end
@@ -90,6 +70,18 @@ describe Dude::Dudes::Lists::Exact do
 
     context 'by its exact name' do
       it('passes') { expect(verify('fern')).to be_nil }
+    end
+
+    context 'an idol name given for another type' do
+      let(:text) { 'failed: no solo named rec.kent' }
+
+      it('aborts') { expect(refusal('rec.kent').message).to eq text }
+    end
+
+    context 'a role' do
+      let(:text) { 'failed: no solo named kent' }
+
+      it('aborts') { expect(refusal('kent').message).to eq text }
     end
 
     context 'an unknown name' do

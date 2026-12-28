@@ -5,8 +5,8 @@ module Dude
   module Dudes
     module Lists
       class Selector
-        NAMED = %w[core idol solo]
-        PLURALS = { 'cores' => 'core', 'idols' => 'idol', 'solos' => 'solo' }
+        NAMED = %w[idol solo]
+        PLURALS = { 'idols' => 'idol', 'solos' => 'solo' }
 
         attr_reader :dudes, :globs, :fork_globs, :doms, :dons, :filters,
           :checks, :minus, :groups

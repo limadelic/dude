@@ -300,7 +300,6 @@ describe Dude::Helpers::NewCommand do
 
   [
     %w[new fork kit],
-    %w[new solo robin core fig],
     %w[new solo robin],
     %w[new solo robin dom fig dom oak],
     %w[new solo robin -dom fig],

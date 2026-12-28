@@ -235,7 +235,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
 
     {
       'after a name' => %w[@ walter local],
-      'after a name beside a filter' => %w[@ walter cores local]
+      'after a name beside a filter' => %w[@ walter solos local]
     }.each do |name, sentence|
       context "when local comes #{name}" do
         let(:words) { sentence }
