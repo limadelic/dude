@@ -30,4 +30,10 @@ describe Dude::Minion::Target do
   it('is not another dude') { expect(target('reed', 'dude')).to be_nil }
   it('is not the asked dude') { expect(target(nil, 'reed')).to be_nil }
   it('is any asked name') { expect(target('bee', 'bee')).to eq 'bee' }
+
+  context 'with no name' do
+    before { dont_allow(roster).load }
+
+    it('is nobody without asking the roster') { expect(target(nil)).to be_nil }
+  end
 end
