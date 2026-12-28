@@ -40,6 +40,8 @@ Eli/Colons:
     - spec/dude/loops/**/*.rb
     - spec/dude/pomo/**/*.rb
     - spec/dude/texts/**/*.rb
+    - spec/dude/minion/**/*.rb
+    - spec/dude/settings/**/*.rb
     - spec/helpers/book_shell_spec.rb
     - spec/helpers/caller_local_spec.rb
     - spec/helpers/cli_spec.rb

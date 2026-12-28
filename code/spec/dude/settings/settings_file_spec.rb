@@ -1,155 +1,165 @@
 require_relative '../../spec_helper'
 require 'dude/settings/settings_file'
 
-describe Dude::Settings::SettingsFile do
-  let(:path) { '/h/settings.json' }
-  let(:target) { '/h/real.json' }
-  let(:swap) { Object.new }
-  let(:sut) { described_class.new(path, swap: swap) }
-  let(:data) { { 'theme' => 'dark', 'env' => { 'A' => '1' } } }
-  let(:body) do
-    <<~JSON
-      {
-        "theme": "dark",
-        "env": {
-          "A": "1"
-        }
-      }
-    JSON
-  end
-  let(:stat) { Object.new }
-  let(:one) { "{\n  \"a\": 1\n}\n" }
-  let(:exists) { true }
-
-  describe '#read' do
-    let(:raw) { '{}' }
-
-    before { stub(files).exist?(path) { exists } }
-
-    context 'with no file' do
-      let(:exists) { false }
-
-      before { dont_allow(files).read(path) }
-
-      it('is an empty object') { expect(sut.read).to eq({}) }
-    end
-
-    context 'with a file' do
-      before { stub(files).read(path) { raw } }
-
-      context 'that cannot be read' do
-        let(:raw) { raise Errno::EACCES, path }
-
-        it('raises') { expect { sut.read }.to raise_error(Errno::EACCES) }
+module Dude
+  module Settings
+    describe SettingsFile do
+      let(:path) { '/h/settings.json' }
+      let(:target) { '/h/real.json' }
+      let(:swap) { Object.new }
+      let(:sut) { described_class.new(path, swap: swap) }
+      let(:data) { { 'theme' => 'dark', 'env' => { 'A' => '1' } } }
+      let(:body) do
+        <<~JSON
+          {
+            "theme": "dark",
+            "env": {
+              "A": "1"
+            }
+          }
+        JSON
       end
+      let(:stat) { Object.new }
+      let(:one) { "{\n  \"a\": 1\n}\n" }
+      let(:exists) { true }
 
-      context 'that is not valid JSON' do
-        let(:raw) { '{ "a": ' }
+      describe '#read' do
+        let(:raw) { '{}' }
 
-        before do
-          dont_allow(files).write(path, '{}')
-          dont_allow(swap).write
+        before { stub(files).exist?(path) { exists } }
+
+        context 'with no file' do
+          let(:exists) { false }
+
+          before { dont_allow(files).read(path) }
+
+          it('is an empty object') { expect(sut.read).to eq({}) }
         end
 
-        it('is nil') { expect(sut.read).to be_nil }
+        context 'with a file' do
+          before { stub(files).read(path) { raw } }
 
-        it('keeps bytes') { sut.read }
+          context 'that cannot be read' do
+            let(:raw) { raise files.refused, path }
+
+            it('raises') { expect { sut.read }.to raise_error(files.refused) }
+          end
+
+          context 'that is not valid JSON' do
+            let(:raw) { '{ "a": ' }
+
+            before do
+              dont_allow(files).write(path, '{}')
+              dont_allow(swap).write
+            end
+
+            it('is nil') { expect(sut.read).to be_nil }
+
+            it('keeps bytes') { sut.read }
+          end
+
+          context 'that is not an object' do
+            let(:raw) { '[1, 2]' }
+
+            it('is nil') { expect(sut.read).to be_nil }
+          end
+
+          context 'with keys in a row' do
+            let(:raw) { '{"b": 1, "a": 2}' }
+
+            it('keeps the keys in order') do
+              expect(sut.read.keys).to eq(%w[b a])
+            end
+          end
+        end
       end
 
-      context 'that is not an object' do
-        let(:raw) { '[1, 2]' }
+      describe '#write' do
+        before { stub(files).exist?(path) { exists } }
 
-        it('is nil') { expect(sut.read).to be_nil }
+        context 'with a new file' do
+          let(:exists) { false }
+
+          before { mock(swap).write(path, body, anything) }
+
+          it('writes two space JSON with a newline at the end') do
+            sut.write(data)
+          end
+        end
+
+        context 'with a new file and its mode' do
+          let(:exists) { false }
+
+          before { mock(swap).write(path, one, 0o644) }
+
+          it('makes a new file readable as 0644') { sut.write('a' => 1) }
+        end
+
+        context 'with an existing file' do
+          before do
+            stub(files).realpath(path) { path }
+            stub(files).stat(path) { stat }
+            stub(stat).mode { 0o100600 }
+            mock(swap).write(path, one, 0o600)
+          end
+
+          it('keeps the mode of an existing file') { sut.write('a' => 1) }
+        end
+
+        context 'with an existing file that has a special bit in its mode' do
+          before do
+            stub(files).realpath(path) { path }
+            stub(files).stat(path) { stat }
+            stub(stat).mode { 0o104644 }
+            mock(swap).write(path, one, 0o4644)
+          end
+
+          it('keeps the special bit of an existing file') do
+            sut.write('a' => 1)
+          end
+        end
+
+        context 'with a symlink' do
+          before do
+            stub(files).realpath(path) { target }
+            stub(files).exist?(target) { true }
+            stub(files).stat(target) { stat }
+            stub(stat).mode { 0o100644 }
+            mock(swap).write(target, one, 0o644)
+          end
+
+          it('keeps a symlink and changes its target') { sut.write('a' => 1) }
+        end
       end
 
-      context 'with keys in a row' do
-        let(:raw) { '{"b": 1, "a": 2}' }
+      describe '#writable?' do
+        before { mock(files).writable?(path) { true } }
 
-        it('keeps the keys in order') { expect(sut.read.keys).to eq(%w[b a]) }
-      end
-    end
-  end
-
-  describe '#write' do
-    before { stub(files).exist?(path) { exists } }
-
-    context 'with a new file' do
-      let(:exists) { false }
-
-      before { mock(swap).write(path, body, anything) }
-
-      it('writes two space JSON with a newline at the end') { sut.write(data) }
-    end
-
-    context 'with a new file and its mode' do
-      let(:exists) { false }
-
-      before { mock(swap).write(path, one, 0o644) }
-
-      it('makes a new file readable as 0644') { sut.write('a' => 1) }
-    end
-
-    context 'with an existing file' do
-      before do
-        stub(files).realpath(path) { path }
-        stub(files).stat(path) { stat }
-        stub(stat).mode { 0o100600 }
-        mock(swap).write(path, one, 0o600)
+        it('asks the files') { expect(sut.writable?).to be(true) }
       end
 
-      it('keeps the mode of an existing file') { sut.write('a' => 1) }
-    end
+      context 'with the default files' do
+        let(:sut) { described_class.new(path, swap: swap) }
 
-    context 'with an existing file that has a special bit in its mode' do
-      before do
-        stub(files).realpath(path) { path }
-        stub(files).stat(path) { stat }
-        stub(stat).mode { 0o104644 }
-        mock(swap).write(path, one, 0o4644)
+        before do
+          stub(Files).exist?(path) { true }
+          stub(Files).read(path) { '[1]' }
+        end
+
+        it('reads the file with File') { expect(sut.read).to be_nil }
       end
 
-      it('keeps the special bit of an existing file') { sut.write('a' => 1) }
-    end
+      context 'with the default swap' do
+        let(:sut) { described_class.new(path) }
 
-    context 'with a symlink' do
-      before do
-        stub(files).realpath(path) { target }
-        stub(files).exist?(target) { true }
-        stub(files).stat(target) { stat }
-        stub(stat).mode { 0o100644 }
-        mock(swap).write(target, one, 0o644)
+        before do
+          stub(Swap).new.with_no_args { swap }
+          stub(files).exist?(path) { false }
+          mock(swap).write(path, body, 0o644)
+        end
+
+        it('writes through a Swap by default') { sut.write(data) }
       end
-
-      it('keeps a symlink and changes its target') { sut.write('a' => 1) }
     end
-  end
-
-  describe '#writable?' do
-    before { mock(files).writable?(path) { true } }
-
-    it('asks the files') { expect(sut.writable?).to be(true) }
-  end
-
-  context 'with the default files' do
-    let(:sut) { described_class.new(path, swap: swap) }
-
-    before do
-      stub(Dude::Files).exist?(path) { true }
-      stub(Dude::Files).read(path) { '[1]' }
-    end
-
-    it('reads the file with File') { expect(sut.read).to be_nil }
-  end
-
-  context 'with the default swap' do
-    let(:sut) { described_class.new(path) }
-
-    before do
-      stub(Dude::Settings::Swap).new.with_no_args { swap }
-      stub(files).exist?(path) { false }
-      mock(swap).write(path, body, 0o644)
-    end
-
-    it('writes through a Swap by default') { sut.write(data) }
   end
 end
