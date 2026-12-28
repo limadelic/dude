@@ -1,6 +1,5 @@
 require_relative '../files'
 require_relative '../job/find'
-require_relative '../job/state'
 
 module Dude
   module Disk
@@ -30,10 +29,8 @@ module Dude
       end
 
       def read(path)
-        state = Job.state.read("#{path}/state.json")
+        state = Files.data(Files.text("#{path}/state.json")) || {}
         [state.slice('sessionId', 'resumeSessionId').transform_keys(&:to_sym)]
-      rescue Files.broken, SystemCallError
-        []
       end
     end
   end
