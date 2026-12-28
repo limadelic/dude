@@ -10,6 +10,8 @@ module Spec
     def files = Dude.files
     def filter_of(...) = Dude.filters.filter(...)
     def terminal = Dude.terminal
+    def palette = Dude.backgrounds
+    def named_type = Dude.filters.named
 
     def strip(s)
       s.gsub(/\e\[[0-9;]*m/, '')

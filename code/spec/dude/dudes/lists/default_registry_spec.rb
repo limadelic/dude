@@ -1,41 +1,47 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/dudes/lists/list'
 
-describe Dude::Dudes::Lists::List do
-  let(:real) { Object.new }
-  let(:agents) { Object.new }
-  let(:store) { Object.new }
-  let(:jobs) { Object.new }
+module Dude
+  module Dudes
+    module Lists
+      describe List do
+        let(:real) { Object.new }
+        let(:agents) { Object.new }
+        let(:store) { Object.new }
+        let(:jobs) { Object.new }
 
-  before do
-    mock(Dude::Transcript::DudeRegistry).new { real }
-    mock(real).load
-  end
+        before do
+          mock(Transcript).registry { real }
+          mock(real).load
+        end
 
-  it('loads a DudeRegistry') { described_class.new(agents, store) }
+        it('loads a DudeRegistry') { described_class.new(agents, store) }
 
-  context 'when the agents are left out' do
-    before do
-      mock(Dude::Loops::Agents).new { agents }
-      mock(Dude::Dom::Store).new { store }
-      mock(Dude::Job::Reader).new { jobs }
+        context 'when the agents are left out' do
+          before do
+            mock(Loops).agents { agents }
+            mock(Dom).store { store }
+            mock(Job).reader { jobs }
+          end
+
+          it('loads the Agents') { described_class.new }
+        end
+
+        context 'when the store is left out' do
+          before do
+            mock(Dom).store { store }
+            mock(Job).reader { jobs }
+          end
+
+          it('loads the Store') { described_class.new(agents) }
+        end
+
+        context 'when the jobs are left out' do
+          before { mock(Job).reader { jobs } }
+
+          it('loads the Reader') { described_class.new(agents, store) }
+        end
+      end
     end
-
-    it('loads the Agents') { described_class.new }
-  end
-
-  context 'when the store is left out' do
-    before do
-      mock(Dude::Dom::Store).new { store }
-      mock(Dude::Job::Reader).new { jobs }
-    end
-
-    it('loads the Store') { described_class.new(agents) }
-  end
-
-  context 'when the jobs are left out' do
-    before { mock(Dude::Job::Reader).new { jobs } }
-
-    it('loads the Reader') { described_class.new(agents, store) }
   end
 end
