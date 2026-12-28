@@ -64,52 +64,57 @@ describe Dude::Dudes::Lists::List do
   let(:agents) { Object.new }
   let(:jobs) { Object.new }
   let(:store) { Object.new }
+  let(:registry) { Object.new }
   let(:sut) { described_class.new(agents, store, registry, jobs, struck:) }
   let(:counts) { sut.counts }
 
   before do
     stub(jobs).call { [] }
     stub(store).load { [{ 'name' => 'plum' }] }
+    stub(registry).all_doms { {} }
+    stub(registry).doms { {} }
+    stub(registry).load
   end
 
   context 'with a removed fork between a kept fork and its parent' do
-    let(:silos) do
+    let(:roster) do
       {
         'oak' => { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' },
-        'oak ⑂ mid' => {
-          'id' => 'm1', 'parent' => 'oak', 'fork' => 'mid',
-          'dom' => 'plum', 'removed' => true
-        },
         'oak ⑂ mid ⑂ fig' => {
           'id' => 'f1', 'parent' => 'oak ⑂ mid', 'fork' => 'fig'
         }
       }
     end
-    let(:registry) do
-      Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
-    end
-    let(:source) do
-      Object.new.tap do |double|
-        stub(double).read { { 'silos' => silos, 'doms' => {} } }
-      end
+    let(:removed_rows) do
+      {
+        'oak ⑂ mid' => {
+          'id' => 'm1', 'parent' => 'oak', 'fork' => 'mid',
+          'dom' => 'plum', 'removed' => true
+        }
+      }
     end
     let(:struck) { true }
     let(:want) { { 'plum' => 3 } }
 
-    before { stub(agents).rows { [] } }
+    before do
+      stub(registry).roster { roster }
+      stub(registry).known_rows { roster.merge(removed_rows) }
+      stub(agents).rows { [] }
+    end
 
     it('counts a fork under a removed fork') { expect(counts).to eq(want) }
   end
 
   context 'with a live kept fork under a removed parent' do
-    let(:silos) { OAK_SILOS }
-    let(:registry) do
-      Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
+    let(:roster) do
+      { 'oak ⑂ fig' => { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' } }
     end
-    let(:source) do
-      Object.new.tap do |double|
-        stub(double).read { { 'silos' => silos, 'doms' => {} } }
-      end
+    let(:removed_rows) do
+      {
+        'oak' => {
+          'id' => 'o1', 'type' => 'core', 'dom' => 'plum', 'removed' => true
+        }
+      }
     end
     let(:struck) { false }
     let(:live) do
@@ -117,26 +122,25 @@ describe Dude::Dudes::Lists::List do
     end
     let(:want) { { 'plum' => 2 } }
 
-    before { stub(agents).rows { live } }
+    before do
+      stub(registry).roster { roster }
+      stub(registry).plain_roster { roster.merge(removed_rows) }
+      stub(agents).rows { live }
+    end
 
     it('counts a live fork under removed parent') { expect(counts).to eq(want) }
   end
 end
 
 describe Dude::Helpers::CallerLocal do
-  let(:silos) { OAK_SILOS }
-  let(:registry) do
-    Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
-  end
-  let(:source) do
-    Object.new.tap do |double|
-      stub(double).read { { 'silos' => silos, 'doms' => {} } }
-    end
-  end
+  let(:registry) { Object.new }
+  let(:parentage) { Object.new }
   let(:session) { Object.new }
   let(:dom) { described_class.new(registry).dom }
 
   before do
+    stub(registry).parentage { parentage }
+    stub(parentage).dom('oak ⑂ fig') { 'plum' }
     stub(Dude::Local::Session).current { session }
     stub(session).name { 'oak ⑂ fig' }
   end
@@ -145,21 +149,20 @@ describe Dude::Helpers::CallerLocal do
 end
 
 describe Dude::Helpers::Target::KnownTarget do
-  let(:silos) { OAK_SILOS }
-  let(:registry) do
-    Dude::Transcript::DudeRegistry.new('roster.json', source:).tap(&:load)
-  end
-  let(:source) do
-    Object.new.tap do |double|
-      stub(double).read { { 'silos' => silos, 'doms' => {} } }
-    end
-  end
+  let(:registry) { Object.new }
+  let(:parentage) { Object.new }
+  let(:row) { { 'id' => 'f1', 'parent' => 'oak', 'fork' => 'fig' } }
   let(:lookup) { Object.new }
   let(:sut) { described_class.new(lookup, registry.parentage) }
   let(:target) { sut.of('oak ⑂ fig', registry.roster['oak ⑂ fig']) }
   let(:pair) { [target.id, target.dom] }
 
-  before { stub(lookup).id { 'live1' } }
+  before do
+    stub(registry).roster { { 'oak ⑂ fig' => row } }
+    stub(registry).parentage { parentage }
+    stub(parentage).dom('oak ⑂ fig') { 'plum' }
+    stub(lookup).id { 'live1' }
+  end
 
   it('gives id and dom of a kept fork') { expect(pair).to eq(%w[live1 plum]) }
 end

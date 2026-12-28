@@ -131,15 +131,13 @@ describe Dude::Pomo::Pomo do
       it('takes the time from the clock') { expect(unclocked.to_s).to be_nil }
     end
   end
-end
 
-describe 'a render' do
-  let(:state) { Object.new }
-  let(:red) { "\e[31m🍅 ███░░░░░░\e[0m" }
-  let(:sut) { Dude::Pomo::Pomo.new(state: state) }
+  describe 'a render' do
+    let(:reading) { ['default', now + 1020, 1] }
+    let(:red) { "\e[31m🍅 ███░░░░░░\e[0m" }
 
-  before { stub(state).read { ['default', 1_001_020, 1] } }
-  before { mock(clock).now { Time.at(1_000_000) } }
+    before { mock(clock).now { Time.at(now) } }
 
-  it('reads the clock once') { expect(sut.to_s).to eq(red) }
+    it('reads the clock once') { expect(sut.to_s).to eq(red) }
+  end
 end
