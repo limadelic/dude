@@ -24,6 +24,7 @@ Eli/Port:
   Ports:
     - commands
     - clock
+    - terminal
   Adapters:
     commands:
       - lib/dude/shell.rb
@@ -32,4 +33,9 @@ Eli/Port:
       - lib/spec/path/host.rb
     clock:
       - lib/dude/clock.rb
+    terminal:
+      - lib/dude/terminal.rb
+      - lib/rubygems_plugin.rb
+      - lib/spec/helpers.rb
+      - lib/spec/path/guard.rb
 
