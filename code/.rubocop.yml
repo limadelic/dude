@@ -36,6 +36,7 @@ Eli/Colons:
     - spec/dude/disk/**/*.rb
     - spec/dude/hooks/**/*.rb
     - spec/dude/job/**/*.rb
+    - spec/dude/launch/**/*.rb
     - spec/dude/loops/**/*.rb
     - spec/dude/pomo/**/*.rb
     - spec/dude/texts/**/*.rb
@@ -43,12 +44,15 @@ Eli/Colons:
     - spec/helpers/caller_local_spec.rb
     - spec/helpers/cli_spec.rb
     - spec/helpers/command_spec.rb
+    - spec/helpers/fork_named_spec.rb
     - spec/helpers/lookup_spec.rb
     - spec/helpers/new_command_spec.rb
     - spec/helpers/removed_forks_spec.rb
     - spec/helpers/selection_spec.rb
+    - spec/helpers/sets_spec.rb
     - spec/helpers/targets_spec.rb
     - spec/helpers/transcript_command_spec.rb
+    - spec/helpers/whole_shell_spec.rb
     - spec/helpers/entry/**/*.rb
     - spec/helpers/notes/**/*.rb
     - spec/helpers/power/**/*.rb
