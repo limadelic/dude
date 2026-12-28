@@ -4,7 +4,7 @@ require_relative '../loops/agents'
 module Dude
   module Dudes
     class FreshJobs
-      def self.live = Loops::Agents.new.rows('--all')
+      def self.live = Loops.agents.rows('--all')
 
       def self.ids = live.map { |row| row['id'] }
 
@@ -21,7 +21,7 @@ module Dude
 
       def fresh
         self.class.live.select { |row| mine?(row) }.map { |row| row['id'] }
-      rescue Claude::Missing
+      rescue Claude.missing
         []
       end
 
@@ -29,7 +29,7 @@ module Dude
 
       def quietly(*arguments)
         Claude.run(*arguments)
-      rescue Claude::Failed, Claude::Missing
+      rescue Claude.failed, Claude.missing
         nil
       end
     end

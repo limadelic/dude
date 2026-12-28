@@ -15,19 +15,19 @@ module Dude
       end
 
       def free
-        return Grammar::Name::DEFAULT if free?(Grammar::Name::DEFAULT)
+        return Grammar.default if free?(Grammar.default)
 
         (1..).lazy
-          .map { |n| "#{Grammar::Name::DEFAULT}#{n}" }
+          .map { |n| "#{Grammar.default}#{n}" }
           .find { |name| free?(name) }
       end
 
-      def twin(name) = Birth::NameTaken.new(name, @registry, @rows).stored
+      def twin(name) = Birth.name_taken(name, @registry, @rows).stored
 
       def taken?(n)
         return Aside.taken?(n, @registry, @rows, home_of(n)) if removed?(n)
 
-        Birth::NameTaken.new(n, @registry, @rows).call ||
+        Birth.name_taken(n, @registry, @rows).call ||
           @homes.there?(home_of(n).path)
       end
 

@@ -16,7 +16,7 @@ module Dude
       def self.job_of(session_id)
         return unless session_id
 
-        Dude::Job::Find.among(Dude::Job::Reader.new.call, session_id)
+        Job.find_class.among(Job.reader.call, session_id)
       end
 
       def initialize(session_id, color)
@@ -28,7 +28,7 @@ module Dude
         job = self.class.job_of(@session_id)
         return false unless job
 
-        change(Dude::Job::StateFile.new("#{job[:dir]}/state.json"))
+        change(Job.state_file("#{job[:dir]}/state.json"))
         true
       end
 

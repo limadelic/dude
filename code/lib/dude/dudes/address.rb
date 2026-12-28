@@ -7,7 +7,7 @@ module Dude
     class Address
       REF = / \[[^\]]*\]\z/
 
-      def self.call(to) = new(to, Dude::Local::Session.home).call
+      def self.call(to) = new(to, Local.the_session.home).call
 
       def initialize(to, claude)
         @to = to
@@ -22,7 +22,7 @@ module Dude
       private
 
       def find
-        Dude::Local::Session.new(nil, @claude).rows.find { |row| match?(row) }
+        Local.session(nil, @claude).rows.find { |row| match?(row) }
       end
 
       def match?(row)
@@ -35,7 +35,7 @@ module Dude
       end
 
       def name_of(row)
-        Dude::Local::Session.new(row['sessionId'], @claude).name || @to
+        Local.session(row['sessionId'], @claude).name || @to
       end
     end
   end

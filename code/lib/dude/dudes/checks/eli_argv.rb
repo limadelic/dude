@@ -14,7 +14,7 @@ module Dude
         end
 
         def call(name, path)
-          Dude::Eli.argv(path, @parentage.local_word(name))
+          Dude.eli.argv(path, @parentage.local_word(name))
         end
       end
     end

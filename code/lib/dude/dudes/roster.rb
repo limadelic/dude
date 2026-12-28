@@ -11,7 +11,7 @@ module Dude
 
     class Roster
       def initialize(
-        path = Transcript::DudeRegistry.path,
+        path = Transcript.the_registry.path,
         store: Store.new(path), cores: Cores.new, lock: Lock.new(path)
       )
         @store = store

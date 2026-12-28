@@ -11,30 +11,30 @@ module Dude
       class Kit
         Named = Struct.new(:name)
 
-        def initialize(registry, settings: Settings::SettingsRecord.new)
+        def initialize(registry, settings: Settings.record)
           @registry = registry
           @settings = settings
         end
 
-        def live = Loops::Agents.new.rows('--all')
+        def live = Loops.agents.rows('--all')
 
         def taken?(name, live)
-          Birth::NameTaken.new(name, @registry, live).call
+          Birth.name_taken(name, @registry, live).call
         end
 
         def there?(path) = Files.exist?(path)
 
         def move(name, free)
-          rename = Moves::Rename.new(
+          rename = Moves.rename(
             [Named.new(name)], free, @registry, settings: @settings
           )
           rename.shared_home?.tap { rename.call }
         end
 
-        def home(name) = Moves::MvNames.removed_home(name)
+        def home(name) = Moves.names_class.removed_home(name)
 
         def retitle(home, name, free)
-          Moves::MvNames.new(home, name, free).call
+          Moves.mv_names(home, name, free).call
         end
 
         def mark_was(free, name) = Roster.new.mark_was(free, name)

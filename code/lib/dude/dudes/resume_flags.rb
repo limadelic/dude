@@ -8,21 +8,21 @@ module Dude
   module Dudes
     module ResumeFlags
       def self.flags(name, registry, session,
-        skip: Resume::SkipFlag.new(session))
+        skip: Resume.skip_flag(session))
         settings(name, registry) + skip.call
       end
 
       def self.settings(name, registry)
         home, files = home_of(name, registry)
-        files = existing(home, files, Resume::Disk.new)
+        files = existing(home, files, Resume.disk)
         return [] if files.empty?
 
-        ['--settings', Birth::Start.settings(home, files)]
+        ['--settings', Birth.start.settings(home, files)]
       end
 
       def self.home_of(name, registry)
         row = registry.known_rows.fetch(name, {})
-        return [row['home'], Birth::Start::FILES] unless row['parent']
+        return [row['home'], Birth.files] unless row['parent']
 
         [registry.known_rows.dig(row['parent'], 'home'), ['CLAUDE.md']]
       end
@@ -34,7 +34,7 @@ module Dude
       end
 
       def self.loaded
-        Transcript::DudeRegistry.new.tap(&:load)
+        Transcript.registry.tap(&:load)
       end
     end
   end

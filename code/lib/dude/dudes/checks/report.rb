@@ -78,10 +78,10 @@ module Dude
           "#{parent_file}:#{resolver.line(row, parent_dir)}"
         end
 
-        def parent_file = File.join(parent_dir, Local::Resolver::ROOT)
+        def parent_file = File.join(parent_dir, Local.root)
 
         def parked?
-          Sleep::Parked.new.read.key?(@name)
+          Sleep.parked.read.key?(@name)
         end
 
         def bad_rows
@@ -89,7 +89,7 @@ module Dude
         end
 
         def fork
-          @name[Local::Resolver::FORK, 1]
+          @name[Local.fork_mark, 1]
         end
 
         def path
@@ -109,13 +109,13 @@ module Dude
         end
 
         def rows
-          @rows ||= Loops::Agents.new.rows('--all').select do |candidate|
+          @rows ||= Loops.agents.rows('--all').select do |candidate|
             candidate['name'] == @name
           end
         end
 
         def resolver
-          @resolver ||= Local::Resolver.new(input, Env.claude)
+          @resolver ||= Local.resolver(input, Env.claude)
         end
 
         def input

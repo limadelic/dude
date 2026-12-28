@@ -24,9 +24,9 @@ module Dude
         end
 
         def wait(id)
-          return if Birth::TranscriptWait.new(id).call
+          return if Birth.log_wait(id).call
 
-          raise Claude::Failed, 'the session did not start'
+          raise Claude.failed, 'the session did not start'
         end
 
         def drop = @jobs.drop
@@ -34,14 +34,14 @@ module Dude
         private
 
         def folder
-          home = Birth::StartFolder.of(@dude.name, @dude.dom, @registry)
-          raise Claude::Failed, 'no folder' unless home
+          home = Birth.start_folder.of(@dude.name, @dude.dom, @registry)
+          raise Claude.failed, 'no folder' unless home
 
           File.expand_path(home)
         end
 
         def fail_same
-          raise Claude::Failed, "#{@name} got no own session"
+          raise Claude.failed, "#{@name} got no own session"
         end
       end
     end

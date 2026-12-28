@@ -42,7 +42,7 @@ module Dude
           index && @arguments[index + 1]
         end
 
-        def rows = Loops::Agents.new.rows('--all')
+        def rows = Loops.agents.rows('--all')
       end
     end
   end

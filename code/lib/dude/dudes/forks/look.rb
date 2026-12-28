@@ -12,7 +12,7 @@ module Dude
         def call(id)
           color = Paint.job_of(@dude.id)&.dig(:color)
           Paint.new(id, color).call if color
-          Dom::Jobs::Sort.new(@dude.dom).call if @dude.dom
+          Dom.sort(@dude.dom).call if @dude.dom
         end
       end
     end

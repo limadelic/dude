@@ -10,7 +10,7 @@ module Dude
         end
 
         def make
-          path = Dude::Local::Resolver.path_of(@name, known: true)
+          path = Local.the_resolver.path_of(@name, known: true)
           return unless path && Files.directory?(File.dirname(path))
           return if Files.exist?(path)
 

@@ -25,7 +25,7 @@ module Dude
 
         private
 
-        def checked = @checked ||= Dude::Eli.check(@argv)
+        def checked = @checked ||= Dude.eli.check(@argv)
       end
     end
   end

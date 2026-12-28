@@ -28,9 +28,9 @@ module Dude
 
         def fork? = Parentage.new(@registry.roster).fork?(@dude.name)
 
-        def session? = @dude.id && Birth::TranscriptFile.new(@dude.id).exist?
+        def session? = @dude.id && Birth.log_file(@dude.id).exist?
 
-        def taken? = Birth::NameTaken.new(@name, @registry, @live).call
+        def taken? = Birth.name_taken(@name, @registry, @live).call
       end
     end
   end

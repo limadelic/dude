@@ -19,7 +19,7 @@ module Dude
         end
 
         def choice(dom, folder)
-          live = Loops::Agents.new.rows('--all')
+          live = Loops.agents.rows('--all')
           Choice.new(@registry, live, dom, folder)
         end
 
@@ -42,8 +42,8 @@ module Dude
         def paint(id, color) = Paint.new(id, color).call
 
         def place(dom, name)
-          Dom::Jobs::Move.new(dom, name).call
-          Dom::Jobs::Sort.new(dom).call
+          Dom.move(dom, name).call
+          Dom.sort(dom).call
         end
       end
     end

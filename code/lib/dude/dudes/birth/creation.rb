@@ -71,7 +71,7 @@ module Dude
 
         def finish
           written = @kit.written?(@id)
-          raise Start::Failed, 'the session did not start' unless written
+          raise Start.failed, 'the session did not start' unless written
 
           paint if @color
           place
@@ -83,12 +83,12 @@ module Dude
         def paint
           return if @kit.paint(@id, @color)
 
-          raise Start::Failed, "#{@name} has no session"
+          raise Start.failed, "#{@name} has no session"
         end
 
         def quit(error)
           undo
-          raise error if error.is_a?(Claude::Missing)
+          raise error if error.is_a?(Claude.missing)
 
           failed(error.is_a?(SignalException) ? 'interrupted' : error.message)
         end

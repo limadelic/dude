@@ -17,7 +17,7 @@ module Dude
         def self.files = FILES
         def self.skip = SKIP
 
-        Failed = Claude::Failed
+        Failed = Claude.failed
 
         PROMPT = 'Say your name and your job in one line.'
         SKIP = '--dangerously-skip-permissions'
@@ -30,7 +30,7 @@ module Dude
         end
 
         def call
-          session(Sleep::Run::Id.launch(*command, chdir: @folder))
+          session(Sleep.id.launch(*command, chdir: @folder))
         end
 
         private

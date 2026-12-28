@@ -52,7 +52,7 @@ module Dude
 
         def finish(error)
           return true unless error
-          raise error if error.is_a?(Claude::Missing)
+          raise error if error.is_a?(Claude.missing)
 
           Terminal.warn failed(error)
           error.is_a?(SignalException) ? Terminal.exit(1) : false
