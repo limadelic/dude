@@ -22,10 +22,18 @@ module Dude
     end
 
     describe '.timeout' do
-      before { mock(Timeout).timeout(2) { :done } }
+      it('runs the block and gives its value') do
+        expect(described_class.timeout(2) { :value }).to eq(:value)
+      end
 
-      it('gives Timeout.timeout') do
-        expect(described_class.timeout(2) { 1 }).to eq(:done)
+      context 'when the time is over' do
+        before { mock(Timeout).timeout(2) { raise Timeout::Error } }
+
+        let(:timed) { described_class.timeout(2) { 1 } }
+
+        it('raises Timeout::Error to the caller') do
+          expect { timed }.to raise_error(Timeout::Error)
+        end
       end
     end
   end
