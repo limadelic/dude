@@ -4,9 +4,8 @@ require_relative '../../../lib/dude/minion'
 describe Dude::Minion::Definitions do
   include RR::DSL
 
-  let(:files) { Object.new }
   let(:cwd) { '/fixture/work' }
-  let(:sut) { described_class.new('/fixture/.claude', cwd, files) }
+  let(:sut) { described_class.new('/fixture/.claude', cwd) }
   let(:home) { '/fixture/.claude/agents/walter.md' }
   let(:project) { '/fixture/work/.claude/agents/walter.md' }
   let(:found) { [] }
@@ -55,18 +54,4 @@ describe Dude::Minion::Definitions do
 
     it('is not known') { expect(text).to be_nil }
   end
-end
-
-describe Dude::Minion::Definitions, 'with the default files' do
-  include RR::DSL
-
-  let(:project) { '/w/.claude/agents/walter.md' }
-  let(:text) { described_class.new('/h/.claude', '/w').text('walter') }
-
-  before do
-    mock(Dude::Files).exist?(project) { true }
-    mock(Dude::Files).text(project) { 'of the project' }
-  end
-
-  it('is the file of the project') { expect(text).to eq 'of the project' }
 end

@@ -1,10 +1,11 @@
+require_relative '../files'
+
 module Dude
   class Uninstall
     class Leftover
-      def initialize(home, notes, files)
+      def initialize(home, notes)
         @home = home
         @notes = notes
-        @files = files
       end
 
       def run(rows)
@@ -17,7 +18,7 @@ module Dude
 
       def children(dir)
         path = File.join(@home, dir)
-        @files.directory?(path) ? @files.children(path) : []
+        Files.directory?(path) ? Files.children(path) : []
       end
     end
   end

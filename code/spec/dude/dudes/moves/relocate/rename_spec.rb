@@ -2,9 +2,8 @@ require_relative '../../../../spec_helper'
 require_relative '../../../../../lib/dude/dudes/moves/relocate/rename'
 
 describe Dude::Dudes::Moves::Relocate::Rename do
-  let(:sut) { described_class.new(home, names, shared, files) }
+  let(:sut) { described_class.new(home, names, shared) }
   let(:shared) { false }
-  let(:files) { Object.new }
   let(:home) { '/fixture/fig/.claude/silos/otter' }
   let(:target) { '/fixture/fig/.claude/silos/wren' }
   let(:names) do
@@ -303,18 +302,5 @@ describe Dude::Dudes::Moves::Relocate::Rename do
 
       it('renames both rows') { expect(locals_out).to eq(locals_want) }
     end
-  end
-
-  describe 'call with the default Files' do
-    let(:sut) { described_class.new(home, names) }
-
-    before do
-      store(Dude::Files)
-      mock(Dude::Files).mv(home, target)
-    end
-
-    it('moves the folder') { written }
-
-    it('writes the agent file') { expect(agent_out).to eq(agent_want) }
   end
 end

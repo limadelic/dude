@@ -4,8 +4,7 @@ require_relative '../../../lib/dude/dom/folder'
 describe Dude::Dom::Folder do
   include RR::DSL
 
-  let(:sut) { described_class.new(files) }
-  let(:files) { Object.new }
+  let(:sut) { described_class.new }
 
   describe '#path' do
     before { stub(env).here { '/fixture/zulu' } }
@@ -26,29 +25,15 @@ describe Dude::Dom::Folder do
     it('makes the dom folder, then each link') { sut.link(links) }
   end
 
-  context 'with the real folders' do
-    let(:sut) { described_class.new }
-
-    describe '#link' do
-      before do
-        stub(env).home { '/h' }
-        stub(Dude::Files).mkdir_p
-        mock(Dude::Files).symlink('fig', '/h/dom/fig')
-      end
-
-      it('makes the link on the disk') { sut.link([%w[fig fig]]) }
+  describe '#link of a fork' do
+    before do
+      stub(env).home { '/h' }
+      stub(files).mkdir_p
+      mock(files).symlink('fig', '/h/dom/fig ⑂ feat')
     end
 
-    describe '#link of a fork' do
-      before do
-        stub(env).home { '/h' }
-        stub(Dude::Files).mkdir_p
-        mock(Dude::Files).symlink('fig', '/h/dom/fig ⑂ feat')
-      end
+    let(:fork) { 'fig ⑂ feat' }
 
-      let(:fork) { 'fig ⑂ feat' }
-
-      it('makes the fork link on the disk') { sut.link([['fig', fork]]) }
-    end
+    it('makes the fork link on the disk') { sut.link([['fig', fork]]) }
   end
 end

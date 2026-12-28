@@ -8,7 +8,7 @@ module Dude
     class Dudes
       class Stay
         def initialize(
-          shape = Shape.new(Files), jobs = Jobs.new, git = GitCheck.new
+          shape = Shape.new, jobs = Jobs.new, git = GitCheck.new
         )
           @shape = shape
           @jobs = jobs

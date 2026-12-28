@@ -5,8 +5,7 @@ require 'dude/uninstall/mover'
 describe Dude::Uninstall::Steps::Rest do
   include RR::DSL
 
-  let(:sut) { described_class.new('/h', files) }
-  let(:files) { Object.new }
+  let(:sut) { described_class.new('/h') }
   let(:exist) { true }
 
   before { stub(files).directory?('/h/dude') { exist } }

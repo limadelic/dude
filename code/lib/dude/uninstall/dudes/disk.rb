@@ -5,17 +5,16 @@ module Dude
   class Uninstall
     class Dudes
       class Disk
-        def initialize(home, folder, mover = Mover, files = Files)
+        def initialize(home, folder, mover = Mover)
           @top = File.join(home, 'dudes')
           @folder = folder
           @mover = mover
-          @files = files
         end
 
-        def linked? = @files.symlink?(@top)
+        def linked? = Files.symlink?(@top)
 
         def absent?(home)
-          !home.empty? && !@files.exist?(home) && !@files.symlink?(home)
+          !home.empty? && !Files.exist?(home) && !Files.symlink?(home)
         end
 
         def move(name, home)
@@ -23,7 +22,7 @@ module Dude
         end
 
         def tidy
-          @files.rmdir(@top) if @files.directory?(@top) && @files.empty?(@top)
+          Files.rmdir(@top) if Files.directory?(@top) && Files.empty?(@top)
         end
       end
     end

@@ -4,9 +4,8 @@ require 'dude/uninstall/leftover'
 describe Dude::Uninstall::Leftover do
   include RR::DSL
 
-  let(:sut) { described_class.new('/h', notes, files) }
+  let(:sut) { described_class.new('/h', notes) }
   let(:notes) { [] }
-  let(:files) { Object.new }
   let(:dudes) { %w[notes.json mine ann] }
   let(:tree) { { '/h/dudes' => dudes, '/h/silos' => ['old'] } }
   let(:left) { sut.run('ann' => {}) }
@@ -41,7 +40,7 @@ describe Dude::Uninstall::Leftover do
   end
 
   context 'with nothing on the disk' do
-    let(:sut) { described_class.new('/no/such', notes, files) }
+    let(:sut) { described_class.new('/no/such', notes) }
 
     before { stub(files).directory? { false } }
 

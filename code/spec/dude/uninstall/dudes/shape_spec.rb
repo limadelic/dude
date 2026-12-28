@@ -4,8 +4,7 @@ require 'dude/uninstall/dudes'
 describe Dude::Uninstall::Dudes::Shape do
   include RR::DSL
 
-  let(:sut) { described_class.new(files, texts) }
-  let(:files) { Object.new }
+  let(:sut) { described_class.new(texts) }
   let(:texts) { Object.new }
   let(:text) { Object.new }
   let(:name) { 'ann' }
@@ -86,20 +85,8 @@ describe Dude::Uninstall::Dudes::Shape do
     it('says so') { expect(reason).to eq('no home in the roster') }
   end
 
-  context 'with the real disk' do
-    let(:sut) { described_class.new(Dude::Files) }
-    let(:home) { '/no/such/.claude/dudes/ann' }
-
-    before do
-      mock(Dude::Files).symlink?(home) { false }
-      mock(Dude::Files).directory?(home) { false }
-    end
-
-    it('finds no folder') { expect(reason).to eq('not a folder') }
-  end
-
   context 'with the real text' do
-    let(:sut) { described_class.new(files) }
+    let(:sut) { described_class.new }
 
     before { stub(Dude::Uninstall::OwnText).new(home, name, 'fig') { text } }
 

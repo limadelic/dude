@@ -4,14 +4,13 @@ require_relative '../../../../../lib/dude/dudes/moves/relocate/dom'
 describe Dude::Dudes::Moves::Relocate::Dom do
   let(:home) { '/h' }
   let(:path) { '/h/CLAUDE.md' }
-  let(:files) { Object.new }
   let(:name) { 'otter' }
   let(:old) { 'fig' }
   let(:to) { 'plum' }
   let(:exists) { true }
   let(:text) { "You are otter, a solo of fig.\nkeep me\n" }
   let(:out) { "You are otter, a solo of plum.\nkeep me\n" }
-  let(:sut) { described_class.new(name, old, to, home, files) }
+  let(:sut) { described_class.new(name, old, to, home) }
 
   before do
     stub(files).file?(path) { exists }
@@ -165,7 +164,7 @@ describe Dude::Dudes::Moves::Relocate::Dom do
     it('writes the first line that Home.files gives for each dom') { move }
   end
 
-  context 'with a dude from the roster on the default Files' do
+  context 'with a dude from the roster' do
     let(:dude) { Object.new }
     let(:out) { "You are otter, a solo of plum.\nkeep me\n" }
 
@@ -173,9 +172,7 @@ describe Dude::Dudes::Moves::Relocate::Dom do
       stub(dude).name { 'otter' }
       stub(dude).dom { 'fig' }
       stub(Dude::Dudes::Moves::MvNames).home_of('otter') { home }
-      mock(Dude::Files).file?(path) { true }
-      mock(Dude::Files).binread(path) { text }
-      mock(Dude::Files).binwrite(path, out)
+      mock(files).binwrite(path, out)
     end
 
     it('writes the file') { described_class.move(dude, 'plum') }

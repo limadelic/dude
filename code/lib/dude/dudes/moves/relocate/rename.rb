@@ -12,11 +12,10 @@ module Dude
           FRONTMATTER = /\A---\n.*?\n---\n/m
           NAME_LINE = /^name: .*$/
 
-          def initialize(home, names, shared = false, files = Files)
+          def initialize(home, names, shared = false)
             @home = home
             @names = names
             @shared = shared
-            @files = files
           end
 
           def homes
@@ -30,7 +29,7 @@ module Dude
           def call
             agents.each { |old, new| rename_agent(old, new) }
             edit_local
-            homes.each { |from, to| @files.mv(from, to) }
+            homes.each { |from, to| Files.mv(from, to) }
           end
 
           private
@@ -71,14 +70,14 @@ module Dude
           end
 
           def agent_names
-            names = old_names.select { |name| @files.exist?(agent_path(name)) }
+            names = old_names.select { |name| Files.exist?(agent_path(name)) }
             names.to_h { |name| [name, new_for(name)] }
           end
 
           def rename_agent(old, new)
             path = agent_path(new)
-            @files.rename(agent_path(old), path)
-            @files.write(path, rename_front(read(path), new))
+            Files.rename(agent_path(old), path)
+            Files.write(path, rename_front(read(path), new))
           end
 
           def rename_front(text, name)
@@ -89,9 +88,9 @@ module Dude
 
           def edit_local
             path = File.join(@home, 'CLAUDE.local.md')
-            return unless @files.exist?(path)
+            return unless Files.exist?(path)
 
-            @files.write(path, rename_rows(read(path)))
+            Files.write(path, rename_rows(read(path)))
           end
 
           def rename_rows(text)
@@ -123,7 +122,7 @@ module Dude
           end
 
           def row_path(path)
-            return path unless moves? && @files.identical?(
+            return path unless moves? && Files.identical?(
               File.dirname(path),
               @home
             )
@@ -131,7 +130,7 @@ module Dude
             File.join(folder_path, File.basename(path))
           end
 
-          def read(path) = @files.read(path, encoding: 'UTF-8')
+          def read(path) = Files.read(path, encoding: 'UTF-8')
         end
       end
     end

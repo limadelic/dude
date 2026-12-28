@@ -12,10 +12,9 @@ require_relative 'target'
 module Dude
   class Minion
     class Desk
-      def initialize(asked, home = Dude::Local::Session.home, files = Files)
+      def initialize(asked, home = Dude::Local::Session.home)
         @asked = asked
         @home = home
-        @files = files
       end
 
       def name(id)
@@ -42,7 +41,7 @@ module Dude
 
       def log(transcript, agent)
         base = File.join(transcript.delete_suffix('.jsonl'), 'subagents')
-        @files.foreach(File.join(base, "agent-#{agent}.jsonl")).to_a
+        Files.foreach(File.join(base, "agent-#{agent}.jsonl")).to_a
       rescue Errno::ENOENT
         []
       end

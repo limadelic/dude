@@ -6,10 +6,9 @@ module Dude
     module Sleep
       module Run
         class Keep
-          def initialize(path, state = Job::StateFile.new(path), files = Files)
+          def initialize(path, state = Job::StateFile.new(path))
             @dir = File.dirname(path)
             @state = state
-            @files = files
           end
 
           def snapshot(job)
@@ -23,7 +22,7 @@ module Dude
 
           def restore(row)
             @state.merge(changes(row))
-            @files.write(order_path, row['order']) if row['order']
+            Files.write(order_path, row['order']) if row['order']
           end
 
           private
@@ -37,7 +36,7 @@ module Dude
           end
 
           def order
-            @files.read(order_path) if @files.exist?(order_path)
+            Files.read(order_path) if Files.exist?(order_path)
           end
 
           def order_path

@@ -8,11 +8,10 @@ module Dude
     class Steps
       class Parked
         def initialize(
-          home, folder, names, files = Files, mover = Mover,
-          git = GitCheck.new
+          home, folder, names, mover = Mover, git = GitCheck.new
         )
           @dude, @folder, @names = File.join(home, 'dude'), folder, names
-          @files, @mover, @git = files, mover, git
+          @mover, @git = mover, git
         end
 
         def run
@@ -31,7 +30,7 @@ module Dude
         def tracked? = @git.tracked?(off_json)
 
         def read
-          JSON.parse(@files.read(off_json, encoding: 'UTF-8'))
+          JSON.parse(Files.read(off_json, encoding: 'UTF-8'))
         rescue JSON::ParserError, SystemCallError
           nil
         end
@@ -47,16 +46,16 @@ module Dude
         def sessions
           return [] unless real?(off)
 
-          @files.children(off).each { remove(File.join(off, _1)) }
-          names = @files.children(off).sort
+          Files.children(off).each { remove(File.join(off, _1)) }
+          names = Files.children(off).sort
           remove(off)
           names.map { "dude/off/#{_1} (session files)" }
         end
 
-        def real?(dir) = @files.directory?(dir) && !@files.symlink?(dir)
+        def real?(dir) = Files.directory?(dir) && !Files.symlink?(dir)
 
         def remove(dir)
-          @files.rmdir(dir) if real?(dir) && @files.empty?(dir)
+          Files.rmdir(dir) if real?(dir) && Files.empty?(dir)
         end
       end
     end

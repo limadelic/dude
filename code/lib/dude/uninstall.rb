@@ -12,14 +12,13 @@ module Dude
       new(Steps.new(Local::Session.home, File.join(Env.home, 'dom'))).run
     end
 
-    def initialize(steps, files = Files)
+    def initialize(steps)
       @steps = steps
-      @files = files
       @notes = []
     end
 
     def run
-      folder = @files.mktmpdir('dude_uninstall')
+      folder = Files.mktmpdir('dude_uninstall')
       guarded(folder)
       Terminal.puts "dude state went to #{folder}"
       Terminal.puts line

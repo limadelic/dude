@@ -10,21 +10,20 @@ module Dude
         class Dom
           def self.move(dude, dom)
             home = MvNames.home_of(dude.name)
-            new(dude.name, dude.dom, dom, home, Files).call
+            new(dude.name, dude.dom, dom, home).call
           end
 
-          def initialize(name, old, new, home, files)
+          def initialize(name, old, new, home)
             @name = name
             @old = old
             @new = new
             @home = home
-            @files = files
           end
 
           def call
-            return unless @home && @files.file?(path)
+            return unless @home && Files.file?(path)
 
-            text = @files.binread(path)
+            text = Files.binread(path)
             rewrite(text) if text.start_with?(line(@old))
           rescue SystemCallError
             Terminal.puts "left: #{path}"
@@ -33,7 +32,7 @@ module Dude
           private
 
           def rewrite(text)
-            @files.binwrite(path, line(@new) + text.delete_prefix(line(@old)))
+            Files.binwrite(path, line(@new) + text.delete_prefix(line(@old)))
           end
 
           def path = File.join(@home, 'CLAUDE.md')

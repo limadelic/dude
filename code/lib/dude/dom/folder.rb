@@ -4,15 +4,11 @@ require_relative '../files'
 module Dude
   module Dom
     class Folder
-      def initialize(files = Files)
-        @files = files
-      end
-
       def path = Env.here
 
       def link(links)
-        @files.mkdir_p(dir)
-        links.each { @files.symlink(_1, File.join(dir, _2)) }
+        Files.mkdir_p(dir)
+        links.each { Files.symlink(_1, File.join(dir, _2)) }
       end
 
       private

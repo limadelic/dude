@@ -3,15 +3,14 @@ require_relative '../files'
 module Dude
   class Minion
     class Definitions
-      def initialize(home, cwd = nil, files = Files)
+      def initialize(home, cwd = nil)
         @home = home
         @cwd = cwd
-        @files = files
       end
 
       def text(name)
-        path = paths(name).find { @files.exist?(_1) }
-        path ? @files.text(path) : ''
+        path = paths(name).find { Files.exist?(_1) }
+        path ? Files.text(path) : ''
       end
 
       private

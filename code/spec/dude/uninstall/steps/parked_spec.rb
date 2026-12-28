@@ -4,10 +4,9 @@ require 'dude/uninstall/steps/parked'
 describe Dude::Uninstall::Steps::Parked do
   include RR::DSL
 
-  let(:sut) { described_class.new('/h', '/f', names, files, mover, git) }
+  let(:sut) { described_class.new('/h', '/f', names, mover, git) }
   let(:result) { sut.run }
   let(:names) { ['ann'] }
-  let(:files) { Object.new }
   let(:mover) { Object.new }
   let(:git) { Object.new }
   let(:text) { '{"ann":{}}' }
@@ -220,39 +219,8 @@ describe Dude::Uninstall::Steps::Parked do
   end
 
   context 'with the real objects of the defaults' do
-    context 'with Files that read a file of the user' do
-      let(:sut) { described_class.new('/h', '/f', names) }
-
-      before do
-        mock(Dude::Files).read('/h/dude/off.json', encoding: 'UTF-8') do
-          '{"mine":1}'
-        end
-        stub(Dude::Files).directory?('/h/dude/off') { false }
-        stub(Dude::Uninstall::GitCheck).new { git }
-      end
-
-      it('names nothing') { expect(result).to eq [] }
-    end
-
-    context 'with Files that find an empty off folder' do
-      let(:sut) { described_class.new('/h', '/f', names) }
-
-      before do
-        stub(Dude::Files).read('/h/dude/off.json', encoding: 'UTF-8') do
-          '{"mine":1}'
-        end
-        stub(Dude::Files).directory?(off) { true }
-        stub(Dude::Files).symlink?(off) { false }
-        stub(Dude::Files).children(off) { [] }
-        stub(Dude::Files).empty?(off) { true }
-        mock(Dude::Files).rmdir(off)
-      end
-
-      it('removes it') { expect(result).to eq [] }
-    end
-
     context 'with a Mover that moves off.json' do
-      let(:sut) { described_class.new('/h', '/f', names, files) }
+      let(:sut) { described_class.new('/h', '/f', names) }
 
       before do
         stub(Dude::Uninstall::GitCheck).new { git }
@@ -264,7 +232,7 @@ describe Dude::Uninstall::Steps::Parked do
     end
 
     context 'with a GitCheck that says git tracks off.json' do
-      let(:sut) { described_class.new('/h', '/f', names, files) }
+      let(:sut) { described_class.new('/h', '/f', names) }
       let(:tracked) { true }
 
       before do

@@ -4,9 +4,8 @@ require_relative '../../../lib/dude/minion'
 describe Dude::Minion::Desk do
   include RR::DSL
 
-  let(:files) { Object.new }
   let(:asked) { nil }
-  let(:sut) { described_class.new(asked, '/h', files) }
+  let(:sut) { described_class.new(asked, '/h') }
 
   describe '#log' do
     let(:file) { '/t/sid/subagents/agent-a1.jsonl' }
@@ -130,16 +129,5 @@ describe Dude::Minion::Desk do
     it('has the own local') { expect(sut.own('reed')).to eq :own }
     it('has the path') { expect(sut.path('x', '/w')).to eq :path }
     it('has the agents') { expect(sut.definitions('/w')).to eq :agents }
-  end
-
-  describe 'the default files' do
-    include RR::DSL
-
-    let(:file) { '/t/sid/subagents/agent-a1.jsonl' }
-    let(:log) { described_class.new(nil, '/h').log('/t/sid.jsonl', 'a1') }
-
-    before { mock(Dude::Files).foreach(file) { %w[a b] } }
-
-    it('has its lines off the disk') { expect(log).to eq %w[a b] }
   end
 end
