@@ -70,13 +70,18 @@ Feature: Dude types
       | moss |
       | fern |
 
+  @roster:busy
   Scenario: A solo name lists only that solo
-    * > dude solo fern
-      | moss |
-      | fern |
+    * > dude solo otter
+      """
+      🎳 plum
+        otter
+      """
 
   @roster:figforks
   Scenario: Forks of a solo name list only that solo's forks
     * > dude forks solo otter
-      | 🔴 fig |
-      | otter ⑂ feat |
+      """
+      🔴 fig
+        otter ⑂ feat
+      """
