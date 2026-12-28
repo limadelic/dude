@@ -751,9 +751,14 @@ module Dude
 
       describe 'default sources' do
         let(:args) { [words, registry] }
+        let!(:real) { filters.sources }
 
         before do
           stub(Filters).sources { sources }
+        end
+
+        it('reads the real nags source') do
+          expect(real['nags'].class.name).to eq 'Dude::Loops::NagList'
         end
 
         context 'when the loops filter is given' do

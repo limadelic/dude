@@ -129,7 +129,9 @@ module Dude
 
         context 'when a path fails to resolve with a system error' do
           before do
-            stub(files).realpath { raise SystemCallError, 'Not a directory' }
+            stub(files).realpath do
+              raise SystemCallError.new('Not a directory', 20)
+            end
           end
 
           let(:cwd) { '/home/user/dom/beta/src' }

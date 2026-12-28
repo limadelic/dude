@@ -215,7 +215,7 @@ module Dude
             stub(cache).fetch.with_no_args { { spend: 12.5, limit: nil } }
             stub(checkpoint).read.with_no_args { day }
             stub(checkpoint).write(**saved_day) do
-              raise SystemCallError, 'no space'
+              raise SystemCallError.new('no space', 28)
             end
           end
 

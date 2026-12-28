@@ -89,7 +89,10 @@ module Dude
           [
             ['the job state is an array', TypeError],
             ['a session file is an array', TypeError],
-            ['a session entry is a directory', SystemCallError],
+            [
+              'a session entry is a directory',
+              SystemCallError.new('Is a directory', 21)
+            ],
             ['a local row names a missing user', ArgumentError]
           ].each do |label, error|
             context "when #{label}" do

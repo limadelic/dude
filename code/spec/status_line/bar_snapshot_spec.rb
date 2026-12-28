@@ -38,7 +38,7 @@ module Dude
 
           before do
             stub(files).save('/bars/abc-123.json', snapshot) do
-              raise SystemCallError, 'Not a directory'
+              raise SystemCallError.new('Not a directory', 20)
             end
           end
 
