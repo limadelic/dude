@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/commit/tcr'
 
 describe Dude::Commit::Tcr do
-  include RR::DSL
-
   let(:files) { %w[file.rb] }
   let(:sut) { described_class.new(files) }
   let(:tests_runner) { Object.new }

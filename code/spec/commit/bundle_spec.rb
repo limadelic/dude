@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/commit/bundle'
 
 describe Dude::Commit::Bundle, '#prefix' do
-  include RR::DSL
-
   let(:folder) { Object.new }
   let(:sut) { described_class.new }
 

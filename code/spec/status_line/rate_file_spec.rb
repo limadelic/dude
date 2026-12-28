@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/rate_file'
 
 describe Dude::StatusLine::RateFile do
-  include RR::DSL
-
   let(:path) { Dude::StatusLine::RateFile::PATH }
   let(:data) { { 'opus' => { 'input' => 5 } } }
   let(:read) { described_class.new.read }

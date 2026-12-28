@@ -2,7 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/format'
 
 describe Dude::StatusLine::Format do
-  include RR::DSL
   include Dude::StatusLine::Format
 
   let(:fmt) { described_class }

@@ -4,8 +4,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/permission_mode'
 
 describe Dude::Transcript::PermissionMode do
-  include RR::DSL
-
   subject(:got) { described_class.new(path).call }
 
   let(:path) { '/log/session.jsonl' }

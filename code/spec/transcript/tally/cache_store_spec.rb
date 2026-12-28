@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/transcript/tally/cache_store'
 require_relative '../../../lib/dude/transcript/tally/cache'
 
 describe Dude::Transcript::Tally::CacheStore do
-  include RR::DSL
-
   let(:path) { '/home/user/.claude/dude/usage_cache.json' }
   let(:home_file) { "#{Spec::Home.dir}/.claude/dude/usage_cache.json" }
   let(:fresh) { { version: 2, files: {}, windows: {} } }

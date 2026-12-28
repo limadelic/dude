@@ -1,8 +1,6 @@
 require_relative '../lib/new_names'
 
 describe NewNames do
-  include RR::DSL
-
   let(:fresh) { 'Method new_long_name has 3 words; the limit is 2.' }
   let(:fresh_line) { "lib/a.rb:3 #{fresh}" }
   let(:stale) { 'Method old_long_name has 3 words; the limit is 2.' }

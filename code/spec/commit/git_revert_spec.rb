@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative "../../lib/dude/commit/git_revert"
 
 describe Dude::Commit::GitRevert, '#execute' do
-  include RR::DSL
-
   context 'with single file' do
     let(:sut) { described_class.new(%w[lib/foo.rb]) }
 

@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative "../../lib/dude/commit/git_stage_commit"
 
 describe Dude::Commit::GitStageCommit, '#execute' do
-  include RR::DSL
-
   let(:failed) { 'cannot commit foo.rb' }
   let(:run) { sut.execute }
 

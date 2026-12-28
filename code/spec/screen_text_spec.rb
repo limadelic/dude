@@ -1,8 +1,6 @@
 require_relative '../features/support/run/screen_text'
 
 RSpec.describe ScreenText do
-  include RR::DSL
-
   let(:sut) { Object.new.extend(ScreenText) }
   let(:pomo) { {} }
   let(:names) { Spec::OpenCheck::NAMES }

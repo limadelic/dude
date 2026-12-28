@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative "../../lib/dude/commit/tests_runner"
 
 describe Dude::Commit::TestsRunner, '#pass?' do
-  include RR::DSL
-
   let(:check) { Object.new }
   let(:bundle) { Object.new }
   let(:files) { %w[spec/foo_spec.rb] }

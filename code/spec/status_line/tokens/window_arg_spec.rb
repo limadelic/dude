@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/tokens/percentage'
 
 describe Dude::StatusLine::Tokens::Percentage, 'window argument' do
-  include RR::DSL
-
   let(:session) { { 'context_window' => { 'total_input_tokens' => 63_650 } } }
   let(:env_window) { nil }
   let(:argued) { described_class.new(session, '100000') }

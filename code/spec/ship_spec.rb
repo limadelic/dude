@@ -1,8 +1,6 @@
 require_relative '../lib/ship'
 
 describe Ship do
-  include RR::DSL
-
   let(:sha) { 'abc123' }
   let(:host) { 'host' }
   let(:path) { 'builds.txt' }

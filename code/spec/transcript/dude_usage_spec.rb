@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/dude_usage'
 
 describe Dude::Transcript::DudeUsage do
-  include RR::DSL
-
   let(:cache) do
     Object.new.tap do |d|
       stub(d).cost(window, 'session_a') { 6 }

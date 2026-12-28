@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/bands/sun_band'
 
 describe Dude::StatusLine::Bands::SunBand do
-  include RR::DSL
-
   let(:sut) { described_class.new(session, **parts) }
   let(:parts) { { cache: cache, registry: registry, staleness: staleness } }
   let(:session) { { 'session_name' => 'walter' } }

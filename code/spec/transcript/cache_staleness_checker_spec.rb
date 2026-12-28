@@ -3,7 +3,6 @@ require_relative '../../lib/dude/transcript/cache_staleness_checker'
 require_relative '../../lib/dude/transcript/tally/cache'
 
 describe Dude::Transcript::CacheStalenessChecker do
-  include RR::DSL
   let(:sut) { described_class.new(cache_path) }
 
   let(:cache_path) { '/home/user/.claude/dude/usage_cache.json' }

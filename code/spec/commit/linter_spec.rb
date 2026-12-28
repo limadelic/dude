@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require 'dude/commit/linter'
 
 describe Dude::Commit::Linter, '#pass?' do
-  include RR::DSL
-
   let(:check) { Object.new }
   let(:bundle) { Object.new }
   let(:files) { %w[lib/foo.rb] }

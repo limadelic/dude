@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/context'
 
 describe Dude::StatusLine::Context do
-  include RR::DSL
-
   before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
   def bar(pct, base)

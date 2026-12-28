@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/commit/check'
 
 describe Dude::Commit::Check, '#pass?' do
-  include RR::DSL
-
   let(:status) { Object.new }
   let(:command) { %w[rspec spec/foo_spec.rb] }
   let(:failed) { 'cannot run rspec spec/foo_spec.rb' }

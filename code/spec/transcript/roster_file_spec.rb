@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/roster_file'
 
 describe Dude::Transcript::RosterFile do
-  include RR::DSL
-
   let(:path) { '/roster/silos.json' }
   let(:sut) { described_class.new(path) }
   let(:text) { '{"silos": {"alpha": {"id": "uuid-alpha"}}}' }

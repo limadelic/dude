@@ -1,6 +1,4 @@
 RSpec.describe Spec::Path::Guard do
-  include RR::DSL
-
   def kernel_abort(message, &action)
     expect do
       expect { action.call }.to raise_error(SystemExit) do |error|

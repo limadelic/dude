@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/transcript/tally/scanner'
 
 describe Dude::Transcript::Tally::Scanner do
-  include RR::DSL
-
   let(:sut) { described_class.new(usage:, extractor:) }
   let(:usage) { Object.new }
   let(:extractor) { Object.new }

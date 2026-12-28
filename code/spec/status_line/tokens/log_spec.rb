@@ -3,8 +3,6 @@ require_relative '../../../lib/dude/status_line/tokens/log'
 require 'stringio'
 
 describe Dude::StatusLine::Tokens::Log do
-  include RR::DSL
-
   let(:path) { '/h/session.jsonl' }
   let(:text) { +'' }
   let(:sut) { described_class.new(path) }

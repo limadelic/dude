@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/runner'
 
 describe Dude::StatusLine::Runner, 'saved log' do
-  include RR::DSL
-
   let(:session) do
     { 'session_id' => 'sid', 'context_window' => { 'used_percentage' => 43 } }
   end

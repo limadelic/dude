@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/section_builder'
 
 describe Dude::StatusLine::SectionBuilder, 'spend on an API key account' do
-  include RR::DSL
-
   let(:sut) do
     described_class.new(
       session, nil, 0, {}, account: account, sun: sun, week: week, spend: spend

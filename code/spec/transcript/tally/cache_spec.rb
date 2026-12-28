@@ -3,7 +3,6 @@ require 'json'
 require_relative '../../../lib/dude/transcript/tally/cache'
 
 describe Dude::Transcript::Tally::Cache do
-  include RR::DSL
   let(:sut) { described_class.new(price_table) }
 
   let(:price_table) { Object.new }

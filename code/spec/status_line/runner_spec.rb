@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/runner'
 
 describe Dude::StatusLine::Runner do
-  include RR::DSL
-
   let(:bars) { Object.new }
   let(:bar) { Object.new }
   let(:sections) { Object.new }
@@ -292,8 +290,6 @@ describe Dude::StatusLine::Runner do
 end
 
 describe Dude::StatusLine::Runner, 'context build' do
-  include RR::DSL
-
   let(:input) { { 'context_window' => { 'used_percentage' => 10 } } }
   let(:bars) { Object.new }
   let(:bar) { Object.new }

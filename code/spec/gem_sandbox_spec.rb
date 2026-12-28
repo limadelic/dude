@@ -1,8 +1,6 @@
 require_relative '../features/support/run/gem_sandbox'
 
 RSpec.describe GemSandbox do
-  include RR::DSL
-
   let(:env) { { 'LANG' => 'C' } }
   let(:ok) { Object.new }
   let(:failed) { Object.new }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/tokens/percentage'
 
 describe Dude::StatusLine::Tokens::Percentage do
-  include RR::DSL
-
   let(:sut) { described_class.new(session) }
   let(:env_window) { nil }
   let(:window_size) { nil }

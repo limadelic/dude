@@ -1,6 +1,4 @@
 RSpec.describe Spec::Path::Host do
-  include RR::DSL
-
   let(:host) { Spec::Path::Host }
   let(:env) { { 'HOME' => '/h' } }
 

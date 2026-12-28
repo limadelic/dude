@@ -26,8 +26,6 @@ RSpec.describe Spec::OpenCheck do
   it('refuses no opener') { refuse(nil) }
 
   describe '.run' do
-    include RR::DSL
-
     let(:env) { { 'PATH' => '/false' } }
     let(:flags) { ['-l'] }
     let(:probe) { 'command -v open xdg-open' }

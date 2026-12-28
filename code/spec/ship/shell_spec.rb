@@ -1,8 +1,6 @@
 require_relative '../../lib/ship'
 
 describe Ship::Shell do
-  include RR::DSL
-
   let(:shell) { Object.new }
   let(:sut) { described_class.new('host', shell: shell) }
   let(:link) { Ship::Shell::LINK }

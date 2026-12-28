@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/tokens/base'
 
 describe Dude::StatusLine::Tokens::Base do
-  include RR::DSL
-
   let(:path) { '/fixture/session.jsonl' }
   let(:session) { { 'transcript_path' => path } }
   let(:log) { Object.new }

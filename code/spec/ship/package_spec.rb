@@ -1,8 +1,6 @@
 require_relative '../../lib/ship'
 
 describe Ship::Package do
-  include RR::DSL
-
   let(:shell) { Object.new }
   let(:sut) { described_class.new('abc123', shell) }
   let(:folder) { '/x' }

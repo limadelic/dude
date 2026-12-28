@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/requests'
 
 describe Dude::StatusLine::Requests do
-  include RR::DSL
-
   let(:path) { '/log/session.jsonl' }
   let(:session) { { 'transcript_path' => path } }
   let(:counter) { Object.new }

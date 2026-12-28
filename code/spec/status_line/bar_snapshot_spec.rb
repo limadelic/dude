@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/bar_snapshot'
 
 describe Dude::StatusLine::BarSnapshot, '.save' do
-  include RR::DSL
-
   let(:session) { { 'session_id' => 'abc-123' } }
   let(:models) { { 'counts' => { 'opus' => 2 } } }
   let(:args) { [session, '{"a":1}', 180_000, { 'turns' => 2 }, '/bars'] }
@@ -78,8 +76,6 @@ describe Dude::StatusLine::BarSnapshot, '.save' do
 end
 
 describe Dude::StatusLine::BarSnapshot, '.read' do
-  include RR::DSL
-
   let(:read) { described_class.read('abc-123', '/bars') }
 
   context 'with a saved session' do

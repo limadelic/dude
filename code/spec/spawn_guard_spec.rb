@@ -88,8 +88,6 @@ SPAWN_LETS = [
 ]
 
 describe Spec::SpawnGuard do
-  include RR::DSL
-
   let(:through) { Spec::Through.new }
 
   before { Spec::SpawnGuard.through = through }

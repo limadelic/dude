@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/dude_registry'
 
 describe Dude::Transcript::DudeRegistry do
-  include RR::DSL
-
   let(:file) { stub!.read.with_no_args { data }.subject }
   let(:sut) { described_class.new(source: file) }
   let(:reg) { sut.tap(&:load) }

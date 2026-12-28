@@ -1,8 +1,6 @@
 require 'etc'
 
 RSpec.describe Spec::Home do
-  include RR::DSL
-
   let(:made) { '/spec/made/up' }
   let(:env) { { 'ZDOTDIR' => 'made-up' } }
   let(:real) { Etc.getpwuid.dir }

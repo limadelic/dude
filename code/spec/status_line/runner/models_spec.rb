@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require 'dude/status_line/runner'
 
 describe Dude::StatusLine::Runner, 'models' do
-  include RR::DSL
-
   let(:session) do
     {
       'session_id' => 'sid', 'context_window' => {}, 'rate_limits' => {},

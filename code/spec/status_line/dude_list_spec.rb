@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/dude_list'
 
 describe Dude::StatusLine::DudeList do
-  include RR::DSL
-
   let(:yellow) { Dude::StatusLine::Format::COLORS[:bg_yellow] }
   let(:red) { Dude::StatusLine::Format::COLORS[:bg_red] }
   let(:reset) { Dude::StatusLine::Format::COLORS[:reset] }

@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/runner'
 
 describe Dude::StatusLine::Runner, '#draw' do
-  include RR::DSL
-
   let(:input) do
     { 'session_id' => 'sid', 'context_window' => { 'used_percentage' => 30 } }
   end

@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/current_dude'
 
 describe Dude::Transcript::CurrentDude do
-  include RR::DSL
-
   let(:registry) { Object.new }
   let(:ids) do
     {

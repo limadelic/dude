@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/status_file'
 
 describe Dude::StatusLine::StatusFile do
-  include RR::DSL
-
   let(:dir) { '/fixture/dude' }
   let(:path) { '/fixture/dude/status.json' }
   let(:temp) { "#{path}.tmp.#{Process.pid}" }

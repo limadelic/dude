@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/request_counter'
 
 describe Dude::Transcript::RequestCounter do
-  include RR::DSL
-
   let(:path) { '/log/session.jsonl' }
   let(:glob) { '/log/session/subagents/agent-*.jsonl' }
   let(:agent) { '/log/session/subagents/agent-1.jsonl' }

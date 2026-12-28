@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/section_builder'
 
 describe Dude::StatusLine::SectionBuilder, 'limits' do
-  include RR::DSL
-
   before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
   let(:sut) do

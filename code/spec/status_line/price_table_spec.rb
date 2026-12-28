@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/status_line/price_table'
 
 describe Dude::StatusLine::PriceTable do
-  include RR::DSL
-
   let(:rates) do
     {
       'opus' => {

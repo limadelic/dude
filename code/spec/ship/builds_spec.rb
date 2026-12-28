@@ -1,8 +1,6 @@
 require_relative '../../lib/ship'
 
 describe Ship::Builds do
-  include RR::DSL
-
   let(:sut) { described_class.new('builds.txt') }
   let(:here) { true }
   let(:rows) { ['1 aaa', '2 bbb'] }

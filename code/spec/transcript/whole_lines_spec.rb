@@ -3,8 +3,6 @@ require_relative '../../lib/dude/transcript/whole_lines'
 require 'stringio'
 
 describe Dude::Transcript::WholeLines do
-  include RR::DSL
-
   let(:reader) { Object.new.extend(described_class) }
   let(:path) { '/log/log.jsonl' }
   let(:io) { StringIO.new(text) }

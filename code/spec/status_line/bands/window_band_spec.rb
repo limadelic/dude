@@ -2,8 +2,6 @@ require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/bands/window_band'
 
 describe Dude::StatusLine::Bands::WindowBand do
-  include RR::DSL
-
   let(:sut) do
     described_class.new(
       session_data, window: '5h', cache: cache, registry: registry,

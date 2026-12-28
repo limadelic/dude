@@ -2,8 +2,6 @@ require_relative '../spec_helper'
 require_relative '../../lib/dude/transcript/log_disk'
 
 describe Dude::Transcript::LogDisk do
-  include RR::DSL
-
   let(:sut) { described_class.new }
   let(:log) { '/log/session.jsonl' }
 
