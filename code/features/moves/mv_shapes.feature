@@ -20,7 +20,7 @@ Feature: Mv takes a move only with a new name
   Scenario: Mv of a name to itself changes nothing
     * > dude kiwi mv kiwi
       """
-      failed: kiwi is there already
+      kiwi is there already
       """
     * > dude dom plum
       | ~kiwi |
@@ -34,9 +34,9 @@ Feature: Mv takes a move only with a new name
       | ~kiwi |
 
     Examples:
-      | sentence       | output                               |
-      | kiwi mv rob-in | Usage: dude FILTERS [COMMAND]        |
-      | kiwi mv robin* | Usage: dude FILTERS [COMMAND]        |
-      | kiwi mv idol   | failed: idol is a command, use @idol |
-      | kiwi mv off    | failed: off is a command, use @off   |
-      | kiwi mv -rm    | Usage: dude FILTERS [COMMAND]        |
+      | sentence       | output                        |
+      | kiwi mv rob-in | Usage: dude FILTERS [COMMAND] |
+      | kiwi mv robin* | Usage: dude FILTERS [COMMAND] |
+      | kiwi mv idol   | idol is a command, use @idol  |
+      | kiwi mv off    | off is a command, use @off    |
+      | kiwi mv -rm    | Usage: dude FILTERS [COMMAND] |

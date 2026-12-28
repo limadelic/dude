@@ -17,7 +17,7 @@ describe Dude::Helpers::Acts::MoveCommand do
     before { stub(crew).open!('plum') }
 
     it 'tells of the name' do
-      expect { sut.call }.to raise_error(Dude::Refusal, 'failed: pine is in')
+      expect { sut.call }.to raise_error(Dude::Refusal, 'pine is in')
     end
   end
 
@@ -25,7 +25,7 @@ describe Dude::Helpers::Acts::MoveCommand do
     before { stub(crew).open!('plum') { raise Dude::Refusal, 'no plum' } }
 
     it 'tells of the dom' do
-      expect { sut.call }.to raise_error(Dude::Refusal, 'failed: no plum')
+      expect { sut.call }.to raise_error(Dude::Refusal, 'no plum')
     end
   end
 end

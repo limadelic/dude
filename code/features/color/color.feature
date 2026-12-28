@@ -80,7 +80,7 @@ Feature: Dude color paints dudes
   Scenario: A dude with no session is named
     * > dude dom fig idols color green
       """
-      failed: no session: fig.lark
+      fig.lark has no session
       fig
         fig.finch
         fig.finch ⑂ egret
@@ -106,7 +106,7 @@ Feature: Dude color paints dudes
   Scenario: Color names the dude with no session
     * > dude ls -color color green
       """
-      failed: no session: fig.lark
+      fig.lark has no session
       fig
         fig.lark
       """
@@ -127,7 +127,7 @@ Feature: Dude color paints dudes
   Scenario Outline: A set that is everybody is refused
     * > dude <words>
       """
-      failed: that means more than one dude: name one
+      that means more than one dude: name one
       """
     * > dude dom plum
       """

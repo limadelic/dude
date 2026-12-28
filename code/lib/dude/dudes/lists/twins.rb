@@ -18,7 +18,7 @@ module Dude
             strays: Strays.new(rows, jobs, doms).call
           )
         rescue Claude::Missing => e
-          abort "failed: #{e.message}"
+          abort e.message
         end
 
         private

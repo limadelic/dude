@@ -24,7 +24,7 @@ module Dude
       rescue Refusal => e
         @shell.abort e.message
       rescue Dudes::Claude::Missing => e
-        @shell.abort "failed: #{e.message}"
+        @shell.abort e.message
       end
 
       def words = @argv.map { |arg| arg.dup.force_encoding(Encoding::UTF_8) }

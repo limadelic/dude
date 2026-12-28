@@ -139,21 +139,21 @@ describe Dude::Loops::Remove do
 
     describe 'rm 1 9' do
       let(:numbers) { [1, 9] }
-      let(:text) { 'failed: no loop 9' }
+      let(:text) { 'no loop 9' }
 
       it('raises') { expect { sut.call(numbers) }.to raise_error(error, text) }
     end
 
     describe 'rm 1 nope' do
       let(:numbers) { [1, 'nope'] }
-      let(:text) { 'failed: no loop nope' }
+      let(:text) { 'no loop nope' }
 
       it('raises') { expect { sut.call(numbers) }.to raise_error(error, text) }
     end
 
     describe 'rm 1 0' do
       let(:numbers) { [1, 0] }
-      let(:text) { 'failed: no loop 0' }
+      let(:text) { 'no loop 0' }
 
       it('raises') { expect { sut.call(numbers) }.to raise_error(error, text) }
     end

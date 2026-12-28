@@ -36,7 +36,7 @@ describe Dude::Dudes::Birth::Creation do
   let(:ended) { raise_error(SystemExit) { expect(_1.status).to eq(1) } }
   let(:made) { output("made: robin\n").to_stdout }
 
-  def fails(text) = ended.and(output("failed: #{text}\n").to_stdout)
+  def fails(text) = ended.and(output("#{text}\n").to_stdout)
 
   before do
     stub(registry).removed { removed }
@@ -280,7 +280,7 @@ describe Dude::Dudes::Birth::Creation do
       end
 
       context 'when the paint fails' do
-        let(:text) { 'robin: no session' }
+        let(:text) { 'robin has no session' }
 
         before do
           mock(kit).paint(id, 'orange') { false }.ordered
@@ -489,7 +489,7 @@ describe Dude::Dudes::Birth::Creation, 'when call asks for the choice' do
   let(:dom) { { 'name' => 'fig', 'path' => folder } }
   let(:kit) { Object.new }
   let(:choice) { Object.new }
-  let(:failed) { output("failed: robin is there already\n").to_stdout }
+  let(:failed) { output("robin is there already\n").to_stdout }
   let(:quits) { raise_error(SystemExit).and(failed) }
 
   before do

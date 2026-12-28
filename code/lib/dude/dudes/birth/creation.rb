@@ -77,7 +77,7 @@ module Dude
         def paint
           return if @kit.paint(@id, @color)
 
-          raise Start::Failed, "#{@name}: no session"
+          raise Start::Failed, "#{@name} has no session"
         end
 
         def quit(error)
@@ -111,7 +111,7 @@ module Dude
         def refuse = failed("#{@name} is there already")
 
         def failed(text)
-          puts "failed: #{text}"
+          puts text
           exit 1
         end
       end

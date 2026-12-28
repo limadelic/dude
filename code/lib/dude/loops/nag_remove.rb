@@ -20,7 +20,7 @@ module Dude
 
       def row_for(number)
         row = number.is_a?(Integer) && number.positive? && @rows[number - 1]
-        row ? row : raise(Error, "failed: no nag #{number}")
+        row ? row : raise(Error, "no nag #{number}")
       end
 
       def clear(path)

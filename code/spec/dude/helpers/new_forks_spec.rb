@@ -29,7 +29,7 @@ describe Dude::Helpers::NewForks do
     let(:words) { 'otter is a fork' }
 
     it 'prints the refusal' do
-      expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
+      expect { sut.call }.to output("otter is a fork\n").to_stderr
     end
 
     context 'with a quiet screen' do
@@ -81,7 +81,7 @@ describe Dude::Helpers::NewForks do
         before { stub(creation).call { true } }
 
         it 'prints the refusal of the refused dude' do
-          expect { sut.call }.to output("failed: otter is a fork\n").to_stderr
+          expect { sut.call }.to output("otter is a fork\n").to_stderr
         end
 
         context 'with a quiet screen' do

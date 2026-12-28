@@ -57,7 +57,7 @@ describe Dude::Local::KeyLine do
   context 'when the key to cut is not there' do
     let(:sut) { described_class.new(text, 'role', nil) }
     let(:text) { "## Todo\n- dew: d\n" }
-    let(:miss) { 'failed: No line for role to cut' }
+    let(:miss) { 'No line for role to cut' }
 
     it('refuses') { expect { sut.call }.to raise_error(Dude::Refusal, miss) }
   end

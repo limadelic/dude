@@ -4,7 +4,7 @@ require_relative "../../lib/dude/commit/git_stage_commit"
 describe Dude::Commit::GitStageCommit, '#execute' do
   include RR::DSL
 
-  let(:failed) { 'failed: cannot commit foo.rb' }
+  let(:failed) { 'cannot commit foo.rb' }
   let(:run) { sut.execute }
 
   before do

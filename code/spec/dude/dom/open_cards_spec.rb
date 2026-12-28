@@ -5,7 +5,7 @@ describe Dude::Dom::OpenCards do
   include RR::DSL
 
   let(:folder) { '/h/w' }
-  let(:sut) { described_class.new(folder) }
+  let(:sut) { described_class.new(folder, 'fig') }
   let(:args) do
     %w[gh issue list --state open --limit 1000 --json number,title,body]
   end
@@ -85,7 +85,7 @@ describe Dude::Dom::OpenCards do
       stub(Open3).capture3(*args, chdir: folder) { raise Errno::ENOENT }
     end
 
-    it('says gh cannot run') { abort_of("failed: cannot run gh\n") }
+    it('says gh cannot run') { abort_of("cannot run gh\n") }
   end
 
   context 'with no folder' do
@@ -93,7 +93,7 @@ describe Dude::Dom::OpenCards do
 
     before { dont_allow(Open3).capture3(*args, chdir: folder) }
 
-    it('says no folder at the path') { abort_of("failed: no folder at /h/w\n") }
+    it('says no folder at the path') { abort_of("no folder at /h/w\n") }
   end
 
   context 'when gh fails' do
@@ -102,6 +102,6 @@ describe Dude::Dom::OpenCards do
       mock(Open3).capture3(*args, chdir: folder) { ['', err, failed] }
     end
 
-    it('says the first line of gh') { abort_of("failed: no repo\n") }
+    it('one line of gh') { abort_of("cannot read the cards of fig: no repo\n") }
   end
 end

@@ -66,7 +66,7 @@ describe Dude::Helpers::Power::Restore do
           [['otter', :failed, 'otter: boom'], ['gull', :ok, nil]]
         end
 
-        let(:text) { "failed: otter: boom\nback: gull\n" }
+        let(:text) { "otter: boom\nback: gull\n" }
 
         it('prints both lines') { expect { quiet }.to output(text).to_stdout }
 

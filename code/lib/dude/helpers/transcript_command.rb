@@ -4,7 +4,7 @@ module Dude
   module Helpers
     class TranscriptCommand < Command
       def self.handle_no_command_error(*)
-        abort('failed: transcript takes no name')
+        abort('transcript takes no name')
       end
 
       def initialize(args = [], opts = {}, config = {}, files: File, dirs: Dir,

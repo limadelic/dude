@@ -27,7 +27,7 @@ Feature: Move a dude to another dom
 
   Scenario: An unknown dude fails with its name
     * > dude gecko mv plum
-      | failed: no dude named gecko |
+      | no dude named gecko |
 
   Scenario: A forked dom with the folder of its parent is a new place
     * > dude wren mv fig ⑂ feat
@@ -54,7 +54,7 @@ Feature: Move a dude to another dom
   @roster:offfork
   Scenario: An off fork stops the move before any write
     * > dude wren mv plum
-      | failed: wren ⑂ dew is off |
+      | wren ⑂ dew is off |
     * > dude dom fig
       """
       🔴 fig
@@ -64,7 +64,7 @@ Feature: Move a dude to another dom
   @roster:switched
   Scenario: An off dude stops the move before any write
     * > dude wren mv elm
-      | failed: wren is off |
+      | wren is off |
     * > dude dom plum
       """
       🎳 plum
@@ -96,7 +96,7 @@ Feature: Move a dude to another dom
 
   Scenario: A dom that does not exist changes nothing
     * > dude wren mv dom gecko
-      | failed: unknown dom: gecko |
+      | unknown dom: gecko |
     * > dude dom fig
       """
       🔴 fig
@@ -106,17 +106,17 @@ Feature: Move a dude to another dom
 
   Scenario: A dude cannot move into a removed dom
     * > dude dom fig rm
-      | removed: 🔴 fig |
-      | removed: wren |
+      | removed: 🔴 fig      |
+      | removed: wren       |
       | removed: wren ⑂ dew |
     * > dude wren mv dom fig
-      | failed: dom fig is removed |
+      | dom fig is removed |
     * > dude dom fig
       | wren |
 
   Scenario Outline: Move refuses a set that is everybody and moves nothing
     * > dude <words>
-      | failed: that means more than one dude: name one |
+      | that means more than one dude: name one |
     * > dude dom fig
       | wren |
     * > dude dom plum

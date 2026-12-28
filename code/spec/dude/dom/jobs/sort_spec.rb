@@ -123,7 +123,7 @@ describe Dude::Dom::Jobs::Sort do
   end
 
   describe 'dom with no label' do
-    let(:label) { raise unknown, 'failed: no label for zoo' }
+    let(:label) { raise unknown, 'no label for zoo' }
 
     before { dont_allow(File).write }
 

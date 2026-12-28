@@ -54,9 +54,9 @@ module Dude
         end
 
         def failed(error)
-          return 'failed: interrupted' if error.is_a?(SignalException)
+          return 'interrupted' if error.is_a?(SignalException)
 
-          "failed: #{@name}: #{error.message}"
+          "#{@name}: #{error.message}"
         end
       end
     end

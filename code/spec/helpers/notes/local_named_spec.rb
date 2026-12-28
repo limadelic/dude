@@ -10,7 +10,7 @@ describe Dude::Helpers::Notes::LocalNamed do
   let(:selection) { Object.new }
   let(:document) { Object.new }
   let(:path) { '/fig/ox/CLAUDE.local.md' }
-  let(:missing) { 'failed: no local at /fig/ox/CLAUDE.local.md' }
+  let(:missing) { 'no local at /fig/ox/CLAUDE.local.md' }
 
   before do
     stub(Dude::Helpers::Selection).new(words, registry) { selection }
@@ -34,7 +34,7 @@ describe Dude::Helpers::Notes::LocalNamed do
       let(:second) { Object.new }
       let(:texts) { Dude::Texts::Document }
       let(:fig_path) { '/fig/fig/CLAUDE.local.md' }
-      let(:fig_missing) { 'failed: no local at /fig/fig/CLAUDE.local.md' }
+      let(:fig_missing) { 'no local at /fig/fig/CLAUDE.local.md' }
 
       before do
         stub(selection).dude_names { %w[ox fig] }
@@ -76,7 +76,7 @@ describe Dude::Helpers::Notes::LocalNamed do
       end
 
       it 'shows the path of the missing local with a tilde' do
-        expect_abort("failed: no local at ~/ox/CLAUDE.local.md\n") { sut.call }
+        expect_abort("no local at ~/ox/CLAUDE.local.md\n") { sut.call }
       end
     end
   end

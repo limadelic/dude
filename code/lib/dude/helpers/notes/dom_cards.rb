@@ -14,7 +14,7 @@ module Dude
           store = Dude::Dom::Store.new(@registry)
           store.verify!(@name)
           path = store.load.find { _1['name'] == @name }['path']
-          puts Dude::Dom::OpenCards.new(path).call
+          puts Dude::Dom::OpenCards.new(path, @name).call
         end
       end
     end

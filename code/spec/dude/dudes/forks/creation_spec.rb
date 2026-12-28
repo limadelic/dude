@@ -56,7 +56,7 @@ describe Dude::Dudes::Forks::Creation do
     before { stub(undo).call { error } }
 
     it 'prints the failed line' do
-      expect { sut.call }.to output("failed: otter ⑂ kit: no paint\n").to_stderr
+      expect { sut.call }.to output("otter ⑂ kit: no paint\n").to_stderr
     end
 
     context 'with a quiet screen' do
@@ -70,7 +70,7 @@ describe Dude::Dudes::Forks::Creation do
     context 'when it was stopped by a signal' do
       let(:error) { SignalException.new('TERM') }
 
-      before { mock(Warning).warn("failed: interrupted\n", category: nil) }
+      before { mock(Warning).warn("interrupted\n", category: nil) }
 
       it 'prints the interrupted line and exits 1' do
         expect { sut.call }.to raise_error(exited)

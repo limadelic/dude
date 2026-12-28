@@ -15,7 +15,7 @@ module Dude
 
         def call
           return "#{@dude.name} is a fork" if fork?
-          return "no session: #{@dude.name}" unless session?
+          return "#{@dude.name} has no session" unless session?
 
           "#{@name} is there already" if taken?
         end

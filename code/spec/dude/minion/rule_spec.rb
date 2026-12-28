@@ -49,7 +49,7 @@ describe Dude::Minion::Rule do
     context 'when the talk is refused' do
       let(:talk_reason) { 'only dew talks to sage, send it to dew' }
 
-      it('fails the talk') { expect(reason).to eq "failed: #{talk_reason}" }
+      it('fails the talk') { expect(reason).to eq "#{talk_reason}" }
     end
   end
 
@@ -185,7 +185,7 @@ describe Dude::Minion::Rule do
       context 'when the talk is refused' do
         let(:talk_reason) { 'only dew talks to sage, send it to dew' }
 
-        it('fails the talk') { expect(reason).to eq "failed: #{talk_reason}" }
+        it('fails the talk') { expect(reason).to eq "#{talk_reason}" }
       end
     end
 

@@ -27,10 +27,10 @@ module Dude
       end
 
       def named(name, *names)
-        abort "failed: #{name} is off" unless live.include?(name)
+        abort "#{name} is off" unless live.include?(name)
 
         saved = @snapshot.read(@session.of(name))
-        abort "failed: no bar yet for #{name}" unless saved
+        abort "no bar yet for #{name}" unless saved
 
         drawn = paint(with_sun(saved), names.empty? ? @state.enabled : names)
         say(drawn, names)
@@ -57,7 +57,7 @@ module Dude
 
       def draw(names)
         saved = @snapshot.read(@session.id)
-        abort "failed: no bar yet for #{@session.who}" unless saved
+        abort "no bar yet for #{@session.who}" unless saved
 
         paint(saved, names)
       end

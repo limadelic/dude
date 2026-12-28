@@ -13,8 +13,8 @@ describe Dude::Helpers::Acts::TimeoutCommand do
   let(:timeout) { nil }
   let(:line) { "5 default\n" }
   let(:usage) { "#{Dude::Helpers::Usage::TEXT}\n" }
-  let(:no_dude) { 'failed: no dude named gecko' }
-  let(:no_dom) { 'failed: unknown dom: gecko' }
+  let(:no_dude) { 'no dude named gecko' }
+  let(:no_dom) { 'unknown dom: gecko' }
 
   def status
     run

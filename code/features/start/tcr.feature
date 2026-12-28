@@ -3,7 +3,7 @@ Feature: Tcr says why it cannot run
 
   Scenario Outline: Tcr refuses in one line, for <words>
     * > dude <words>
-      | failed: <text> |
+      | <text> |
 
     Examples:
       | words             | text                                                  |

@@ -126,7 +126,7 @@ describe Dude::Dudes::Sleep::Stop do
       let(:row) { { 'name' => 'robin', 'sessionId' => session, 'pid' => 4242 } }
 
       it('raises no session before it stops') do
-        expect { sut.call }.to raise_error(failed, 'no session')
+        expect { sut.call }.to raise_error(failed, 'robin has no session')
       end
     end
   end

@@ -7,7 +7,7 @@ describe Dude::Grammar::AtName do
 
   def refuse(word)
     dont_allow(Dude::Dudes::Claude).run(anything, anything)
-    must_refuse("failed: #{word} is a command, use @#{word}\n") do
+    must_refuse("#{word} is a command, use @#{word}\n") do
       described_class.new(['new', word], %w[yolo]).special
     end
   end

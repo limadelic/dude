@@ -5,7 +5,7 @@ Feature: Dude lints the local of this session with eli inside dude
   Scenario: Eli local prints each fault of the local of this session
     * > dude eli local
       | local/shape "## Plans" must come right after "## Riley" |
-      | local/keyed must be "- <key>: <words>" |
+      | local/keyed must be "- <key>: <words>"                  |
 
   @roster:tidy @dude:dusk
   Scenario: Eli local prints nothing when the local of this session is clean
@@ -14,7 +14,7 @@ Feature: Dude lints the local of this session with eli inside dude
   @dude:dusk
   Scenario: Eli local says where the local should be when the file is not there
     * > dude eli local
-      | failed: no local at ~/fig/.claude/silos/dusk/CLAUDE.local.md |
+      | no local at ~/fig/.claude/silos/dusk/CLAUDE.local.md |
 
   Scenario: Eli local with a set in front shows what ls eli shows
     * > dude ls eli local

@@ -20,7 +20,7 @@ module Dude
 
         def show(name)
           path = Dude::Local::Resolver.path_of(name)
-          missing = "failed: no local at #{Homes.tilde(path)}"
+          missing = "no local at #{Homes.tilde(path)}"
           Dude::Texts::Document.new(path, missing, missing).run([])
         end
       end

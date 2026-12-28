@@ -4,7 +4,7 @@ Feature: New leaves nothing when it fails
   Scenario: A failed new can be tried again
     * > dude new robin
       """
-      failed: the job did not start
+      the job did not start
       """
     * > dude ls
     * > dude new robin

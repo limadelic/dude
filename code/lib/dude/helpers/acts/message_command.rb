@@ -71,7 +71,7 @@ module Dude
         end
 
         def refused(reason)
-          puts "failed: #{reason}"
+          puts reason
           false
         end
 

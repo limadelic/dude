@@ -68,7 +68,7 @@ module Dude
         end
 
         def failed(text)
-          puts "failed: #{text}"
+          puts text
           exit 1
         end
       end

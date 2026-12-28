@@ -18,13 +18,13 @@ Feature: Rm takes a removed dude out of ls for good
       | removed: heron |
     * > dude dom fig
       | otter |
-      | reed |
+      | reed  |
 
   @roster:strikefork
   Scenario: Rm takes a removed dude and its removed fork out of ls
     * > dude ls
       | ~walter |
-      | reed |
+      | reed    |
     * > dude walter rm
       | removed: walter |
     * > dude ls
@@ -47,7 +47,7 @@ Feature: Rm takes a removed dude out of ls for good
     * > dude walter rm
       | removed: walter |
     * > dude walter rm
-      | failed: no dude named walter |
+      | no dude named walter |
 
   @roster:retired
   Scenario: A second rm takes a struck dude out of ls for good

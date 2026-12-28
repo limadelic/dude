@@ -44,7 +44,7 @@ module Dude
       def label = "~/dom/#{@name}  #{@emoji}"
 
       def failed(text)
-        puts "failed: #{text}"
+        puts text
         exit 1
       end
     end

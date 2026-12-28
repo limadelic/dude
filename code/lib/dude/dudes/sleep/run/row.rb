@@ -6,7 +6,7 @@ module Dude
       module Run
         module Row
           def self.find(rows, session, name)
-            refuse(of(rows, name))
+            refuse(name, of(rows, name))
             return unless session
 
             rows.find { |row| row['sessionId'] == session } ||
@@ -22,11 +22,11 @@ module Dude
             job&.dig('sessionId') || id
           end
 
-          def self.refuse(jobs)
+          def self.refuse(name, jobs)
             return if jobs.size < 2
 
             ids = jobs.map { |job| job['id'] }.join(', ')
-            raise Claude::Busy, "#{jobs.size} sessions: #{ids}"
+            raise Claude::Busy, "#{name} has #{jobs.size} sessions: #{ids}"
           end
         end
       end

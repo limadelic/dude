@@ -19,7 +19,7 @@ describe Dude::Dudes::Lists::Named do
 
   def refusal = described_class.new(terms, registry).refuse
 
-  def refuses(name) = raise_error(Dude::Refusal, "failed: #{name} is a fork")
+  def refuses(name) = raise_error(Dude::Refusal, "#{name} is a fork")
 
   context 'with a live fork named in full' do
     let(:terms) { [term('@', 'oak ⑂ live')] }

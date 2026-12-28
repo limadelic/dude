@@ -10,7 +10,7 @@ Feature: A plain name is a dude
     * > dude otter new fork kit
       | made: otter ⑂ kit |
     * > dude otter new fork kit
-      | failed: otter ⑂ kit is there already |
+      | otter ⑂ kit is there already |
 
   @roster:figforks
   Scenario: A plain name after a dom takes only that name

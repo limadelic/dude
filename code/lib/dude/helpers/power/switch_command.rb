@@ -98,7 +98,7 @@ module Dude
           return "#{name} is on already" if status == :on
           return "on: #{name}" if status == :launched
 
-          "failed: #{value}"
+          value
         end
 
         def caller?(dude) = dude.id == ENV['CLAUDE_CODE_SESSION_ID']

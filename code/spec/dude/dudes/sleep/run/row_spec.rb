@@ -53,7 +53,8 @@ describe Dude::Dudes::Sleep::Run::Row do
       before { fig['name'] = 'wren' }
 
       it 'refuses and names both' do
-        expect { found }.to raise_error(busy, '2 sessions: 7f1a2b31, 7f1a2b30')
+        expect { found }
+          .to raise_error(busy, 'wren has 2 sessions: 7f1a2b31, 7f1a2b30')
       end
     end
 

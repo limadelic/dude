@@ -12,7 +12,7 @@ describe Dude::Helpers::Acts::MoveCommand do
     Dude::Helpers::Target::MoveTarget.new('pine', 'id-reed', 'fig')
   end
   let(:dudes) { [reed] }
-  let(:fork_off) { [Dude::Dom::Unknown, 'failed: crow is off'] }
+  let(:fork_off) { [Dude::Dom::Unknown, 'crow is off'] }
   let(:taken) { [Dude::Refusal, 'pine is there already'] }
   let(:stop) { raise_error(SystemExit) }
   let(:warning) { output("#{Dude::Helpers::Usage::TEXT}\n").to_stderr }
@@ -63,7 +63,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       dont_allow(crew).check
     end
 
-    it_behaves_like 'a refusal', "failed: unknown dom: #{dom}"
+    it_behaves_like 'a refusal', "unknown dom: #{dom}"
   end
 
   shared_examples 'a rename to a taken name' do
@@ -71,7 +71,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       mock(crew).free!(dudes, 'pine') { raise(*taken) }
     end
 
-    it_behaves_like 'a refusal', 'failed: pine is there already'
+    it_behaves_like 'a refusal', 'pine is there already'
   end
 
   describe 'mv X' do
@@ -153,7 +153,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       dont_allow(crew).check
     end
 
-    it_behaves_like 'a refusal', 'failed: mv needs a name'
+    it_behaves_like 'a refusal', 'mv needs a name'
   end
 
   describe 'mv X for everybody' do
@@ -167,7 +167,7 @@ describe Dude::Helpers::Acts::MoveCommand do
     end
 
     it_behaves_like(
-      'a refusal', 'failed: that means more than one dude: name one'
+      'a refusal', 'that means more than one dude: name one'
     )
   end
 

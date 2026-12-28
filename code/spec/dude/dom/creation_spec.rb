@@ -85,7 +85,7 @@ describe Dude::Dom::Creation do
     context 'when the roster has the dom' do
       let(:doms) { { 'zulu' => { 'label' => '~/dom/zulu' } } }
       let(:ended) { raise_error(SystemExit) { expect(_1.status).to eq(1) } }
-      let(:said) { output("failed: zulu is there already\n").to_stdout }
+      let(:said) { output("zulu is there already\n").to_stdout }
 
       before do
         dont_allow(folder).link

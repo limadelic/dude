@@ -20,7 +20,7 @@ module Dude
         private
 
         def start(name, id, folder)
-          return [name, :failed, "no session: #{name}"] unless id
+          return [name, :failed, "#{name} has no session"] unless id
 
           job = Dude::Dudes::Sleep::Wake.new(name, id, folder).call
           [name, job ? :launched : :on, job]
@@ -30,6 +30,7 @@ module Dude
 
         def failure(name, error)
           return error.message if error.is_a?(Dude::Dudes::Claude::NoState)
+          return error.message if error.is_a?(Dude::Dudes::Claude::Named)
 
           "#{name}: #{error.message}"
         end

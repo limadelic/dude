@@ -64,7 +64,7 @@ module Dude
         def verify
           return if Birth::TranscriptFile.new(@session).exist?
 
-          raise Claude::Failed, 'no session to bring back'
+          raise Claude::Named, "#{@name} has no session to bring back"
         end
 
         def registry = @registry ||= ResumeFlags.loaded

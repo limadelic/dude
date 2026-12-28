@@ -6,7 +6,7 @@ describe Dude::Dudes::Lists::Twins do
 
   let(:sut) { described_class.new }
   let(:rows) { [] }
-  let(:failed) { 'failed: claude is not on PATH' }
+  let(:failed) { 'claude is not on PATH' }
   let(:label) { '/fig' }
 
   before do

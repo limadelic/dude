@@ -29,8 +29,7 @@ module Dude
 
         input = data['tool_input']
         to = Dudes::Address.call(input['to'])
-        reason = Dudes::Talk::Gate.new(name, to, text(input)).reason
-        "failed: #{reason}" if reason
+        Dudes::Talk::Gate.new(name, to, text(input)).reason
       end
 
       def text(input) = input['message'] || input['content']

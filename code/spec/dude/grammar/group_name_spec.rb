@@ -54,7 +54,7 @@ describe Dude::Grammar::GroupName do
   context 'with a role that is more than one dude' do
     let(:got) { sut.named(%w[maple]) }
     let(:text) do
-      'failed: more than one dude named maple: fig.maple, pear.maple'
+      'more than one dude named maple: fig.maple, pear.maple'
     end
 
     it('refuses') { expect { got }.to raise_error(Dude::Refusal, text) }
@@ -62,7 +62,7 @@ describe Dude::Grammar::GroupName do
 
   context 'with a role no dude has' do
     let(:got) { sut.named(%w[nope]) }
-    let(:text) { 'failed: no dude named nope' }
+    let(:text) { 'no dude named nope' }
 
     it('refuses') { expect { got }.to raise_error(Dude::Refusal, text) }
   end

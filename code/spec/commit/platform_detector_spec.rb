@@ -3,10 +3,10 @@ require_relative '../../lib/dude/commit/platform_detector'
 
 describe Dude::Commit::PlatformDetector do
   let(:unknown) do
-    "failed: TCR only supports .rb, .ex, .exs, .cs, .ts, .js files\n"
+    "TCR only supports .rb, .ex, .exs, .cs, .ts, .js files\n"
   end
-  let(:mixed) { "failed: TCR files must be the same platform\n" }
-  let(:empty) { "failed: TCR requires at least one file\n" }
+  let(:mixed) { "TCR files must be the same platform\n" }
+  let(:empty) { "TCR requires at least one file\n" }
 
   def detect(files)
     described_class.detect(files)

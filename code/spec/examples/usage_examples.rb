@@ -23,6 +23,6 @@ end
 
 shared_examples 'the name needed' do |verb|
   it 'says the verb needs a name to stderr and exits 1' do
-    must_refuse("failed: #{verb} needs a name\n") { sut.call }
+    must_refuse("#{verb} needs a name\n") { sut.call }
   end
 end

@@ -38,7 +38,7 @@ describe Dude::Helpers::Notes::Eli::Local do
     end
 
     context 'when the local file is missing' do
-      let(:message) { 'failed: no local at /fixture/wasp/CLAUDE.local.md' }
+      let(:message) { 'no local at /fixture/wasp/CLAUDE.local.md' }
 
       before do
         stub(File).exist?(path) { false }
@@ -52,7 +52,7 @@ describe Dude::Helpers::Notes::Eli::Local do
 
     context 'when the session has no roster row' do
       let(:path) { nil }
-      let(:message) { 'failed: No local: ask dude.' }
+      let(:message) { 'No local: ask dude.' }
 
       before do
         stub(Dude::Local::Block).missing(name) { 'No local: ask dude.' }
@@ -80,7 +80,7 @@ describe Dude::Helpers::Notes::Eli::Local do
 
       context 'when the local file is missing under the home' do
         let(:path) { '/fixture/fig/CLAUDE.local.md' }
-        let(:message) { 'failed: no local at ~/fig/CLAUDE.local.md' }
+        let(:message) { 'no local at ~/fig/CLAUDE.local.md' }
 
         before do
           stub(Dir).home { '/fixture' }
@@ -95,7 +95,7 @@ describe Dude::Helpers::Notes::Eli::Local do
 
       context 'when the dude has no roster row' do
         let(:path) { nil }
-        let(:message) { 'failed: no dude named dude' }
+        let(:message) { 'no dude named dude' }
 
         before { mock($stderr).write(message, "\n") }
 

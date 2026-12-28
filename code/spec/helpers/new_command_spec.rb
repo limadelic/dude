@@ -329,7 +329,7 @@ describe Dude::Helpers::NewCommand do
   context 'when a fork is named in the set' do
     let(:words) { %w[@ dew new fork kit] }
     let(:named) { Object.new }
-    let(:refusal) { 'failed: dew is a fork' }
+    let(:refusal) { 'dew is a fork' }
 
     before do
       mock(Dude::Dudes::Lists::Named).new(anything, registry) { named }

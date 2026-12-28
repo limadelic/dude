@@ -39,7 +39,7 @@ describe Dude::Helpers::Notes::PlanCommand do
     context 'with an id that no plan names' do
       let(:id) { 'nope' }
       let(:path) { nil }
-      let(:message) { 'failed: no plan named nope' }
+      let(:message) { 'no plan named nope' }
 
       it 'aborts with no plan named the id' do
         expect { sut.call }.to raise_error(SystemExit, message)
@@ -82,7 +82,7 @@ describe Dude::Helpers::Notes::PlanCommand do
     context 'with a file that is not there' do
       let(:there) { false }
       let(:path) { File.expand_path('~/.claude/plans/matrix.md') }
-      let(:message) { 'failed: no file at ~/.claude/plans/matrix.md' }
+      let(:message) { 'no file at ~/.claude/plans/matrix.md' }
 
       it 'aborts with the file shown with a tilde' do
         expect { sut.call }.to raise_error(SystemExit, message)
@@ -111,7 +111,7 @@ describe Dude::Helpers::Notes::PlanCommand do
       end
 
       context 'with no file for one of them' do
-        let(:out) { "LANA\n# how\nfailed: no file at #{mars_path}\n" }
+        let(:out) { "LANA\n# how\nno file at #{mars_path}\n" }
 
         before { stub(File).file?(mars_path) { false } }
 

@@ -49,7 +49,7 @@ describe Dude::Dom::ForkCreation do
     context 'when the name is there already' do
       let(:doms) { { 'fig ⑂ feat' => { 'label' => '~/dom/fig ⑂ feat' } } }
       let(:ended) { raise_error(SystemExit) { expect(_1.status).to eq(1) } }
-      let(:said) { output("failed: fig ⑂ feat is there already\n").to_stdout }
+      let(:said) { output("fig ⑂ feat is there already\n").to_stdout }
 
       before do
         dont_allow(folder).link

@@ -44,13 +44,13 @@ describe Dude::Dudes::Forks::Refusal do
     context 'when the dude has no id' do
       let(:id) { nil }
 
-      it { expect(sut.call).to eq('no session: otter') }
+      it { expect(sut.call).to eq('otter has no session') }
     end
 
     context 'when the transcript of the dude is not there' do
       let(:transcript) { false }
 
-      it { expect(sut.call).to eq('no session: otter') }
+      it { expect(sut.call).to eq('otter has no session') }
     end
 
     context 'when the name of the fork is taken' do
@@ -77,7 +77,7 @@ describe Dude::Dudes::Forks::Refusal do
       let(:id) { nil }
       let(:taken) { true }
 
-      it { expect(sut.call).to eq('no session: otter') }
+      it { expect(sut.call).to eq('otter has no session') }
     end
   end
 end

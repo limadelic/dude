@@ -6,7 +6,7 @@ Feature: A fork that did not start leaves nothing
       """
       🔴 fig
         ~otter
-      failed: otter ⑂ kit: the job did not start
+      otter ⑂ kit: the job did not start
       """
     * > cat ~/fig/.claude/silos/otter/CLAUDE.local.md
       """

@@ -29,7 +29,7 @@ module Dude
           return found.first if found.size < 2
 
           ids = found.map { |row| row['id'] }.join(', ')
-          raise Claude::Failed, "#{found.size} sessions: #{ids}"
+          raise Claude::Named, "#{@name} has #{found.size} sessions: #{ids}"
         end
       end
     end

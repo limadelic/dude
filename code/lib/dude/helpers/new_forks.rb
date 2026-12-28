@@ -29,7 +29,7 @@ module Dude
       end
 
       def failed(words)
-        warn "failed: #{words}"
+        warn words
         false
       end
     end

@@ -78,7 +78,7 @@ describe Dude::Helpers::Power::Relaunch do
   context 'when the dude has no session id' do
     let(:targets) { [['otter', nil, folder]] }
     let(:revive) { Object.new }
-    let(:expected) { [['otter', :failed, 'no session: otter']] }
+    let(:expected) { [['otter', :failed, 'otter has no session']] }
 
     before do
       stub(Dude::Dudes::Sleep::Revive).new({}) { revive }

@@ -28,8 +28,8 @@ describe Dude::Dom::Store do
   let(:forks) { ['fig', 'oak', 'fig ⑂ feat', 'fig ⑂ dew'] }
   let(:ordered) { ['fig', 'fig ⑂ dew', 'fig ⑂ feat', 'oak'] }
   let(:orphans) { ['oak', 'fig ⑂ feat', 'dew'] }
-  let(:gone) { 'failed: dom elm is removed' }
-  let(:unknown) { 'failed: unknown dom: x' }
+  let(:gone) { 'dom elm is removed' }
+  let(:unknown) { 'unknown dom: x' }
 
   before do
     stub(registry).load

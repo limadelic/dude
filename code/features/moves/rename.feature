@@ -69,7 +69,7 @@ Feature: Mv gives a dude a new name
 
   Scenario Outline: A name that is taken changes nothing
     * > dude otter mv <name>
-      | failed: |
+      |        |
       | <name> |
     * > dude dom fig
       """
@@ -83,15 +83,15 @@ Feature: Mv gives a dude a new name
       """
 
     Examples:
-      | name   |
-      | reed   |
-      | finch  |
-      | heron  |
-      | lark   |
+      | name  |
+      | reed  |
+      | finch |
+      | heron |
+      | lark  |
 
   Scenario: A set of more than one dude gets no new name
     * > dude dom plum mv wren
-      | failed: one name for 2 dudes |
+      | one name for 2 dudes |
     * > dude dom plum
       """
       🎳 plum
@@ -116,7 +116,7 @@ Feature: Mv gives a dude a new name
   @roster:forkmv
   Scenario: A live fork keeps its session when its parent gets a new name
     * > dude wren mv moss
-      | wren is moss now |
+      | wren is moss now             |
       | wren ⑂ fix is moss ⑂ fix now |
     * > dude forks
       """
@@ -129,7 +129,7 @@ Feature: Mv gives a dude a new name
   @roster:forkmv
   Scenario: A live fork comes back with its parent's old name
     * > dude wren mv moss
-      | wren is moss now |
+      | wren is moss now             |
       | wren ⑂ fix is moss ⑂ fix now |
     * > dude moss mv wren
       | moss is wren now |

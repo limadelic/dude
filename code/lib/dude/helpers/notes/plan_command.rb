@@ -16,7 +16,7 @@ module Dude
           return usage unless plan_id
 
           found = owners.to_h { [_1, PlanFile.new(_1, plan_id).path] }.compact
-          abort "failed: no plan named #{plan_id}" if found.empty?
+          abort "no plan named #{plan_id}" if found.empty?
           found.each { |owner, file| show(owner, file) }
         end
 
@@ -32,7 +32,7 @@ module Dude
         end
 
         def fail_file(file)
-          message = "failed: no file at #{Homes.tilde(file)}"
+          message = "no file at #{Homes.tilde(file)}"
           alone? ? abort(message) : puts(message)
         end
 

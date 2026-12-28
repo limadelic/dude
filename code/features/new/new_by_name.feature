@@ -25,7 +25,7 @@ Feature: New makes a dude in the dom of its caller
 
   Scenario Outline: A taken name fails and makes nothing
     * > dude new <name>
-      | failed: <name> is there already |
+      | <name> is there already |
 
     Examples:
       | name  |
@@ -44,7 +44,7 @@ Feature: New makes a dude in the dom of its caller
 
   Scenario Outline: A command word is refused with the @ form
     * > dude new <word>
-      | failed: <word> is a command, use @<word> |
+      | <word> is a command, use @<word> |
 
     Examples:
       | word |
@@ -70,13 +70,13 @@ Feature: New makes a dude in the dom of its caller
 
   Scenario: A taken name in other letters fails with the name of the roster
     * > dude new OTTER
-      | failed: otter is there already |
+      | otter is there already |
 
   Scenario: A default dude name that is taken fails
     * > dude new
       | made: dude |
     * > dude new dude
-      | failed: dude is there already |
+      | dude is there already |
 
   Scenario Outline: A color in the same sentence still makes the dude
     * > dude <sentence>
@@ -118,7 +118,7 @@ Feature: New makes a dude in the dom of its caller
       | robin |
     * > cat ~/.claude/jobs/*/state.json
       | "color":"orange" |
-      | "cwd":"~/elm" |
+      | "cwd":"~/elm"    |
     * > ls ~/elm/.claude/dudes
       | robin |
     * > ls ~/.claude/jobs/*

@@ -16,12 +16,12 @@ describe Dude::Helpers::Cli do
   let(:usage_start) { output(/\AUsage: dude FILTERS \[COMMAND\]/).to_stderr }
   let(:pomo_unknown) do
     output(
-      "failed: pomo does not know extra\n" \
+      "pomo does not know extra\n" \
       "Usage: dude pomo [work|break|long break] [-sound] [-msg]\n"
     ).to_stderr
   end
   let(:widgets) { "zulu\n  alpha.widget\n  beta.widget\n" }
-  let(:no_bogus) { "failed: no dude named bogus\n" }
+  let(:no_bogus) { "no dude named bogus\n" }
   let(:keys) { described_class.commands.keys }
   let(:command_list) { keys + described_class.map.keys }
   let(:help_text) { /Sentence: dude FILTERS \[COMMAND\]/ }

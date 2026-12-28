@@ -53,7 +53,7 @@ module Dude
           ).call.first
         end
 
-        def no_dude = "failed: no dude named #{Dude::Grammar::Name::DEFAULT}"
+        def no_dude = "no dude named #{Dude::Grammar::Name::DEFAULT}"
 
         def paint_dudes
           needs_one(@sentence.terms) unless unpainted?

@@ -6,7 +6,7 @@ describe Dude::Commit::Check, '#pass?' do
 
   let(:status) { Object.new }
   let(:command) { %w[rspec spec/foo_spec.rb] }
-  let(:failed) { 'failed: cannot run rspec spec/foo_spec.rb' }
+  let(:failed) { 'cannot run rspec spec/foo_spec.rb' }
   let(:text) { "1 failure\n" }
   let(:sut) { described_class.new(command) }
   let(:run) { sut.pass? }

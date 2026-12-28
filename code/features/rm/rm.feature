@@ -8,7 +8,7 @@ Feature: Rm takes dudes out, and -rm brings them back
       | ~otter |
     * > dude dom plum
       | ~otter |
-      | heron |
+      | heron  |
 
   Scenario: -rm brings the dude back
     * > dude otter rm
@@ -46,7 +46,7 @@ Feature: Rm takes dudes out, and -rm brings them back
 
   Scenario: A dude that does not stop fails and shows struck
     * > dude gull rm
-      | failed: gull: Could not stop gull |
+      | gull: Could not stop gull |
     * > dude dom plum
       | ~gull |
       | heron |
@@ -56,7 +56,7 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude otter rm
       | removed: otter |
     * > dude otter -rm
-      | failed: otter: not live after 60 s, state no session |
+      | otter: not live after 60 s, state no session |
     * > dude ls otter
       """
       🎳 plum
@@ -66,7 +66,7 @@ Feature: Rm takes dudes out, and -rm brings them back
   @roster:busy
   Scenario: Rm does not take out a busy dude
     * > dude heron rm
-      | failed: heron: busy, try again when the work is done |
+      | heron is busy, try again when the work is done |
     * > dude dom plum
       """
       🎳 plum
@@ -108,38 +108,38 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude dom elm rm
       | removed: elm.fern |
     * > dude ls
-      | ~elm |
+      | ~elm      |
       | ~elm.fern |
-      | heron |
+      | heron     |
 
   Scenario: Rm after a dom shows the dom struck in every list
     * > dude dom elm rm
-      | removed: 🌳 elm |
-      | removed: elm |
+      | removed: 🌳 elm    |
+      | removed: elm      |
       | removed: elm.fern |
     * > dude ls
-      | ~🌳 elm |
-      | ~elm |
+      | ~🌳 elm    |
+      | ~elm      |
       | ~elm.fern |
-      | heron |
+      | heron     |
     * > dude doms
       """
       🎳 plum 6
       ~🌳 elm  2
       """
     * > dude dom elm
-      | ~🌳 elm |
-      | ~elm |
+      | ~🌳 elm    |
+      | ~elm      |
       | ~elm.fern |
 
   Scenario: A dom that is not in the roster is unknown
     * > dude dom gecko
-      | failed: unknown dom: gecko |
+      | unknown dom: gecko |
 
   Scenario: -rm on the dom brings its dudes back on
     * > dude dom elm rm
-      | removed: 🌳 elm |
-      | removed: elm |
+      | removed: 🌳 elm    |
+      | removed: elm      |
       | removed: elm.fern |
     * > dude dom elm -rm
       | back: 🌳 elm |
@@ -176,11 +176,11 @@ Feature: Rm takes dudes out, and -rm brings them back
 
   Scenario: Rm with an unknown name fails
     * > dude gecko rm
-      | failed: no dude named gecko |
+      | no dude named gecko |
 
   Scenario Outline: Rm refuses a set that is everybody and takes nothing out
     * > dude <words>
-      | failed: that means more than one dude: name one |
+      | that means more than one dude: name one |
     * > dude ls otter
       """
       🎳 plum
@@ -200,7 +200,7 @@ Feature: Rm takes dudes out, and -rm brings them back
     * > dude otter rm
       | removed: otter |
     * > dude <words>
-      | failed: that means more than one dude: name one |
+      | that means more than one dude: name one |
     * > dude ls otter
       | ~otter |
 

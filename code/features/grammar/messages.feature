@@ -14,12 +14,12 @@ Feature: Words after a set are a message to its dudes
 
   Scenario: When one dude does not get it, the others do
     * > dude gull heron hi there
-      | failed: gull: no answer from gull |
+      | gull: no answer from gull  |
       | “hi there” → sent to heron |
 
   Scenario: A message to all dudes is too wide
     * > dude ls hi there
-      | failed: that means more than one dude: name one |
+      | that means more than one dude: name one |
 
   Scenario: Words with no set show the usage
     * > dude hi there
@@ -39,7 +39,7 @@ Feature: Words after a set are a message to its dudes
   Scenario: Words that do not arrive are a failure
     * > dude heron hi there
       """
-      failed: heron: the words did not arrive
+      heron: the words did not arrive
       """
 
   @claude:held @jobs:heron_yolo

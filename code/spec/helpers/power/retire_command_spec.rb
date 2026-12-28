@@ -17,7 +17,7 @@ describe Dude::Helpers::Power::RetireCommand do
   let(:gull) { Dude::Helpers::Target::MoveTarget.new('gull', 'g1', 'plum') }
   let(:gull_park) { Object.new }
   let(:fork) { 'otter ⑂ fig' }
-  let(:both) { "failed: otter: no room\nremoved: gull\n" }
+  let(:both) { "otter: no room\nremoved: gull\n" }
 
   def remove
     sut.remove
@@ -204,7 +204,7 @@ describe Dude::Helpers::Power::RetireCommand do
       end
 
       context 'when the park of the dude is busy' do
-        let(:busy) { 'busy, try again when the work is done' }
+        let(:busy) { 'otter is busy, try again when the work is done' }
 
         before do
           stub(targets).call { dudes }
@@ -218,7 +218,7 @@ describe Dude::Helpers::Power::RetireCommand do
         end
 
         it 'prints the failure' do
-          expect { exit_status }.to output("failed: otter: #{busy}\n").to_stdout
+          expect { exit_status }.to output("#{busy}\n").to_stdout
         end
 
         it 'exits 1' do

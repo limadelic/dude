@@ -153,7 +153,7 @@ describe Dude::Dudes::Sleep::Wake do
 
   context 'when the session has no transcript' do
     let(:exists) { false }
-    let(:text) { 'no session to bring back' }
+    let(:text) { 'robin has no session to bring back' }
 
     before { dont_allow(Dude::Launch::Child).capture3 }
 
@@ -312,7 +312,7 @@ describe Dude::Dudes::Sleep::Wake do
       ]
     end
 
-    let(:message) { '2 sessions: aaaa1111, bbbb2222' }
+    let(:message) { 'robin has 2 sessions: aaaa1111, bbbb2222' }
 
     before { dont_allow(Dude::Launch::Child).capture3 }
 

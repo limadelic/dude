@@ -141,7 +141,7 @@ describe Dude::Dudes::Sleep::Unpark do
 
   context 'when the session has no transcript' do
     let(:found) { false }
-    let(:text) { 'no session to bring back' }
+    let(:text) { 'robin has no session to bring back' }
 
     before do
       dont_allow(Dude::Launch::Child).capture3

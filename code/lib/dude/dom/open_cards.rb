@@ -10,12 +10,13 @@ module Dude
       ].freeze
       OWNER = /^(?:\*\*)?Owner:(?:\*\*)? `@?([^`]+)`/
 
-      def initialize(folder)
+      def initialize(folder, dom)
         @folder = folder
+        @dom = dom
       end
 
       def call
-        abort "failed: no folder at #{Homes.tilde(@folder)}" unless folder?
+        abort "no folder at #{Homes.tilde(@folder)}" unless folder?
 
         cards = read
         return 'no cards' if cards.empty?
@@ -27,11 +28,11 @@ module Dude
 
       def read
         out, err, status = Open3.capture3(*COMMAND, chdir: @folder)
-        abort "failed: #{err.lines.first.to_s.strip}" unless status.success?
+        return JSON.parse(out) if status.success?
 
-        JSON.parse(out)
+        abort "cannot read the cards of #{@dom}: #{err.lines.first.to_s.strip}"
       rescue Errno::ENOENT
-        abort 'failed: cannot run gh'
+        abort 'cannot run gh'
       end
 
       def folder? = File.directory?(@folder)

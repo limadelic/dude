@@ -1,4 +1,5 @@
 require_relative 'claude/failed'
+require_relative 'claude/named'
 require_relative 'claude/busy'
 require_relative 'claude/missing'
 require_relative 'claude/ask'

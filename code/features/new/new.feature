@@ -12,7 +12,7 @@ Feature: New makes a dude
 
   Scenario: A dude that is there fails and does not change
     * > dude new solo otter dom fig
-      | failed: otter is there already |
+      | otter is there already |
     * > dude dom fig
       """
       🔴 fig
@@ -44,4 +44,4 @@ Feature: New makes a dude
       removed: fig.heron
       """
     * > dude new solo robin dom fig
-      | failed: dom fig is removed |
+      | dom fig is removed |

@@ -58,28 +58,28 @@ describe Dude::Loops::NagRemove do
 
     context 'past the last row' do
       let(:numbers) { [1, 9] }
-      let(:text) { 'failed: no nag 9' }
+      let(:text) { 'no nag 9' }
 
       it('raises for nag 9') { expect { go }.to raise_error(error, text) }
     end
 
     context 'at zero' do
       let(:numbers) { [0] }
-      let(:text) { 'failed: no nag 0' }
+      let(:text) { 'no nag 0' }
 
       it('raises for nag 0') { expect { go }.to raise_error(error, text) }
     end
 
     context 'not a number' do
       let(:numbers) { ['x'] }
-      let(:text) { 'failed: no nag x' }
+      let(:text) { 'no nag x' }
 
       it('raises for nag x') { expect { go }.to raise_error(error, text) }
     end
 
     context 'negative' do
       let(:numbers) { [-1] }
-      let(:text) { 'failed: no nag -1' }
+      let(:text) { 'no nag -1' }
 
       it('raises for nag -1') { expect { go }.to raise_error(error, text) }
     end

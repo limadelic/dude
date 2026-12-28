@@ -11,7 +11,7 @@ describe Dude::Helpers::Views::DonView do
   let(:store) { Object.new }
   let(:dude_list) { Object.new }
   let(:refusal) { Dude::Refusal }
-  let(:failure) { 'failed: unknown dom: zulu' }
+  let(:failure) { 'unknown dom: zulu' }
   let(:row) { "plum\n" }
 
   before do

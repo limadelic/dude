@@ -72,7 +72,7 @@ describe Dude::Grammar::SwitchName do
       ['mv', 'sage'] => %w[mv sage],
       ['mv', 'kiwi'] => %w[mv kiwi],
       ['mv', 'kiwi', 'fig'] => %w[@ kiwi mv fig],
-      ['mv', 'zed', 'dom', 'fig'] => 'failed: no dude named zed',
+      ['mv', 'zed', 'dom', 'fig'] => 'no dude named zed',
       ['birch', 'mv', 'fig', 'dom', 'fog'] =>
         ['@', 'lime.birch', 'mv', 'fig', 'dom', 'fog'],
       ['kiwi', 'rm', 'the', 'file'] => %w[kiwi rm the file],
@@ -95,7 +95,7 @@ describe Dude::Grammar::SwitchName do
     let(:removed) { { 'heron ⑂ pear' => {} } }
     let(:args) { %w[pear on] }
     let(:text) do
-      'failed: more than one dude named pear: heron ⑂ pear, heron ⑂ pear'
+      'more than one dude named pear: heron ⑂ pear, heron ⑂ pear'
     end
 
     it('aborts with more than') { expect(rewrite(args)).to eq(text) }
@@ -153,7 +153,7 @@ describe Dude::Grammar::SwitchName do
       'finds it among the removed dudes' =>
         [%w[egret -rm], %w[@ wren.egret -rm]],
       'does not find a kept dude' =>
-        [%w[kiwi -rm], 'failed: no dude named kiwi'],
+        [%w[kiwi -rm], 'no dude named kiwi'],
       'names a removed dude with a word' => [%w[egret on], %w[@ wren.egret on]]
     }.each do |name, (args, expected)|
       it(name) { expect(rewrite(args)).to eq(expected) }
@@ -163,11 +163,11 @@ describe Dude::Grammar::SwitchName do
   {
     'one role is more than one dude' => [
       %w[maple on],
-      'failed: more than one dude named maple: fig.maple, pear.maple'
+      'more than one dude named maple: fig.maple, pear.maple'
     ],
-    'no dude has the name' => [%w[gecko on], 'failed: no dude named gecko'],
+    'no dude has the name' => [%w[gecko on], 'no dude named gecko'],
     'the mv word is a command' =>
-      [%w[mv mv], 'failed: mv is a command, use @mv']
+      [%w[mv mv], 'mv is a command, use @mv']
   }.each do |name, (args, text)|
     it("aborts when #{name}") { expect(rewrite(args)).to eq(text) }
   end
@@ -284,7 +284,7 @@ describe Dude::Grammar::SwitchName do
     let(:removed) { { 'lime.birch' => {} } }
     let(:args) { %w[birch on] }
     let(:text) do
-      'failed: more than one dude named birch: lime.birch, lime.birch'
+      'more than one dude named birch: lime.birch, lime.birch'
     end
 
     it('aborts with more than') { expect(rewrite(args)).to eq(text) }

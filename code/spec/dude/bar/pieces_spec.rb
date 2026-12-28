@@ -9,8 +9,8 @@ describe Dude::Bar::Pieces do
   let(:valid) { true }
   let(:word) { 'on' }
   let(:sut) { described_class.new(state, switch) }
-  let(:unknown) { raise_error(SystemExit, 'failed: no piece named nope') }
-  let(:broken) { raise_error(SystemExit, 'failed: bar.json is not valid JSON') }
+  let(:unknown) { raise_error(SystemExit, 'no piece named nope') }
+  let(:broken) { raise_error(SystemExit, 'bar.json is not valid JSON') }
 
   def tell(...)
     sut.public_send(...)

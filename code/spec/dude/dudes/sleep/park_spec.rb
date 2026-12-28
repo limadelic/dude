@@ -256,7 +256,7 @@ describe Dude::Dudes::Sleep::Park do
 
     it('raises that it is busy') { expect(error).to be_a(busy) }
 
-    let(:words) { 'busy, try again when the work is done' }
+    let(:words) { 'robin is busy, try again when the work is done' }
 
     it('says it is busy') { expect(error.message).to eq(words) }
   end
@@ -290,7 +290,7 @@ describe Dude::Dudes::Sleep::Park do
       dont_allow(claude).run
     end
 
-    let(:words) { 'busy, try again when the work is done' }
+    let(:words) { 'robin is busy, try again when the work is done' }
 
     it('says busy for a live sub') { expect(error.message).to eq(words) }
   end
@@ -508,15 +508,16 @@ describe Dude::Dudes::Sleep::Park do
     end
 
     it('raises that it has no session') do
-      expect(caught).to eq([failed, 'no session'])
+      expect(caught).to eq([Dude::Dudes::Claude::Named, 'robin has no session'])
     end
 
     context 'with a block' do
       let(:result) { sut.call { yielded.call } }
+      let(:text) { 'robin has no session' }
 
       before { dont_allow(yielded).call }
 
-      it('raises before yield') { expect(error.message).to eq('no session') }
+      it('raises before yield') { expect(error.message).to eq(text) }
     end
   end
 

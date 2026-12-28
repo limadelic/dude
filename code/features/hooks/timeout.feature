@@ -95,9 +95,9 @@ Feature: The time of a minion
 
     Examples:
       | words                | line                          |
-      | gecko timeout 5      | failed: no dude named gecko   |
-      | timeout gecko        | failed: no dude named gecko   |
-      | dom gecko timeout 5  | failed: unknown dom: gecko    |
+      | gecko timeout 5      | no dude named gecko           |
+      | timeout gecko        | no dude named gecko           |
+      | dom gecko timeout 5  | unknown dom: gecko            |
       | otter timeout 0      | Usage: dude FILTERS [COMMAND] |
       | otter timeout five   | Usage: dude FILTERS [COMMAND] |
       | dom fig timeout 0    | Usage: dude FILTERS [COMMAND] |

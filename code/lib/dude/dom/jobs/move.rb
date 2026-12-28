@@ -75,9 +75,9 @@ module Dude
 
           path = Dude::Job::Find.new('name', @name).call
           return path if path
-          raise Unknown, "failed: #{@name} is off" if roster.key?(@name)
+          raise Unknown, "#{@name} is off" if roster.key?(@name)
 
-          raise Unknown, "failed: no dude named #{@name}"
+          raise Unknown, "no dude named #{@name}"
         end
 
         def roster = Transcript::DudeRegistry.new.tap(&:load).roster
@@ -94,7 +94,7 @@ module Dude
           source = Dir.glob("#{claude}/projects/*/#{id}.jsonl").find do |path|
             !File.symlink?(path)
           end
-          raise Unknown, "failed: no transcript for #{id}" unless source
+          raise Unknown, "no transcript for #{id}" unless source
 
           source
         end

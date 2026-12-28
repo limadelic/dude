@@ -21,7 +21,7 @@ describe Dude::Helpers::TranscriptCommand do
   let(:sut) { described_class.new(files:, dirs:, scanner: -> { scanner }) }
   let(:done) { "scan complete\n" }
   let(:failed) { "scan error: Permission denied\n" }
-  let(:name_error) { "failed: transcript takes no name\n" }
+  let(:name_error) { "transcript takes no name\n" }
   let(:desc) { /^Scan transcripts and update usage cache$/ }
   let(:dew) { described_class.start(%w[dew]) }
 

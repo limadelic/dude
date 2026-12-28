@@ -24,7 +24,7 @@ module Dude
       end
 
       def cannot_run
-        abort "failed: cannot run #{@command.join(' ')}"
+        abort "cannot run #{@command.join(' ')}"
       end
     end
   end

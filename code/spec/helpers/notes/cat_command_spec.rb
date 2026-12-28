@@ -13,7 +13,7 @@ describe Dude::Helpers::Notes::CatCommand do
   let(:roster) { { 'wren' => { 'dom' => 'fig', 'type' => 'solo' } } }
   let(:local) { '/home/fig/.claude/silos/wren/CLAUDE.local.md' }
   let(:path) { local }
-  let(:ask) { "failed: No local for wren: ask dude to add your row.\n" }
+  let(:ask) { "No local for wren: ask dude to add your row.\n" }
   let(:text) { "# wren\n\n## Rules\n" }
 
   before do

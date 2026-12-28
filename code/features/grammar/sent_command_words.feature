@@ -8,20 +8,20 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       """
 
     Examples:
-      | line                 | out                                 |
-      | dew help             | failed: help takes no name          |
-      | dew tree             | failed: tree takes no name          |
-      | dew bar brain off    | failed: bar brain off takes no name |
-      | dew bar off          | failed: bar off takes no name       |
-      | dew bar on           | failed: bar on takes no name        |
-      | dew global shortcuts | failed: global takes no name        |
-      | dew local riley      | failed: local takes no name         |
-      | dew pomo break       | failed: pomo takes no name          |
-      | dew pomo long break  | failed: pomo takes no name          |
-      | dew help ls          | failed: help takes no name          |
-      | dew home_file x      | failed: home_file takes no name     |
-      | dew hooks            | failed: hooks takes no name         |
-      | dew tcr              | failed: tcr takes no name           |
+      | line                 | out                         |
+      | dew help             | help takes no name          |
+      | dew tree             | tree takes no name          |
+      | dew bar brain off    | bar brain off takes no name |
+      | dew bar off          | bar off takes no name       |
+      | dew bar on           | bar on takes no name        |
+      | dew global shortcuts | global takes no name        |
+      | dew local riley      | local takes no name         |
+      | dew pomo break       | pomo takes no name          |
+      | dew pomo long break  | pomo takes no name          |
+      | dew help ls          | help takes no name          |
+      | dew home_file x      | home_file takes no name     |
+      | dew hooks            | hooks takes no name         |
+      | dew tcr              | tcr takes no name           |
 
   Scenario Outline: Free text that starts with a command word is sent to dew, for <line>
     * > dude <line>
@@ -38,7 +38,7 @@ Feature: A command word after a dude's name is never sent to the dude as a messa
       | dew bar is empty, look     | bar is empty, look     |
       | dew bar is closed          | bar is closed          |
       | dew global warming         | global warming         |
-      | dew global warming report   | global warming report   |
+      | dew global warming report  | global warming report  |
       | dew pomo is closed         | pomo is closed         |
       | dew home_file is closed    | home_file is closed    |
       | dew tree is slow           | tree is slow           |

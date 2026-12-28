@@ -11,14 +11,14 @@ Feature: dude bar PIECE PIECE prints only these pieces, in the order typed
   Scenario: dude bar brain foo names the word that is no piece
     * > dude bar brain foo
       """
-      failed: no piece named foo
+      no piece named foo
       """
 
   @roster:barred
   Scenario: dude bar brain usage foo names the word that is no piece after pieces
     * > dude bar brain usage foo
       """
-      failed: no piece named foo
+      no piece named foo
       """
 
   @roster:barnamed
@@ -46,14 +46,14 @@ Feature: dude bar PIECE PIECE prints only these pieces, in the order typed
   Scenario: dude lark bar brain foo names the word that is no piece after a piece
     * > dude lark bar brain foo
       """
-      failed: no piece named foo
+      no piece named foo
       """
 
   @roster:barnamed
   Scenario Outline: dude lark <words> is refused for a switch or sort
     * > dude lark <words>
       """
-      failed: <out> takes no name
+      <out> takes no name
       """
 
     Examples:
@@ -67,7 +67,7 @@ Feature: dude bar PIECE PIECE prints only these pieces, in the order typed
   Scenario: A refused name bar off leaves the bar as it was
     * > dude lark bar off
       """
-      failed: bar off takes no name
+      bar off takes no name
       """
     * > dude lark bar
       """

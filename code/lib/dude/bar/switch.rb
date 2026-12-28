@@ -43,11 +43,11 @@ module Dude
 
       private
 
-      def read = @file.read || abort('failed: settings.json is not valid JSON')
+      def read = @file.read || abort('settings.json is not valid JSON')
 
       def allowed
         settings = read
-        abort('failed: another status line is there') if entry(settings).other?
+        abort('another status line is there') if entry(settings).other?
         settings
       end
 

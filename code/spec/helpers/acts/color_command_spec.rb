@@ -13,8 +13,8 @@ describe Dude::Helpers::Acts::ColorCommand do
   let(:calls) { [] }
   let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
   let(:green) { "  \e[38;2;0;0;0;48;2;22;163;74mgreen\e[0m\n" }
-  let(:lost) { "failed: no session: lark\n" }
-  let(:refusal) { "failed: run this in a dude's session, with ! in front\n" }
+  let(:lost) { "lark has no session\n" }
+  let(:refusal) { "run this in a dude's session, with ! in front\n" }
   let(:order) { [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]] }
   let(:paints) { { 'l1' => true, 'f1' => true } }
   let(:dudes) do
@@ -180,7 +180,7 @@ describe Dude::Helpers::Acts::ColorCommand do
 
   describe 'when the set is everybody' do
     let(:everyone) { described_class.new(%w[ls color green], registry) }
-    let(:refusal) { 'failed: that means more than one dude: name one' }
+    let(:refusal) { 'that means more than one dude: name one' }
 
     before do
       dont_allow(Dude::Helpers::Target::Targets).new
@@ -230,7 +230,7 @@ describe Dude::Helpers::Acts::ColorCommand do
       let(:job) { nil }
 
       it 'aborts with the line of the holder' do
-        expect_abort("failed: no session: ann\n") { run }
+        expect_abort("ann has no session\n") { run }
       end
     end
 
@@ -239,7 +239,7 @@ describe Dude::Helpers::Acts::ColorCommand do
       let(:default) { Dude::Grammar::Name::DEFAULT }
 
       it 'aborts with no dude named the default' do
-        expect_abort("failed: no dude named #{default}\n") { run }
+        expect_abort("no dude named #{default}\n") { run }
       end
     end
   end

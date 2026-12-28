@@ -8,7 +8,7 @@ describe Dude::Helpers::NewCommand do
   let(:registry) { Object.new }
   let(:parentage) { Object.new }
   let(:fork) { 'oak ⑂ gone' }
-  let(:line) { "failed: #{fork} is a fork" }
+  let(:line) { "#{fork} is a fork" }
   let(:words) { ['@', 'oak ⑂ gone', 'new', 'fork', 'feat'] }
   let(:oak) { { 'id' => 'o1', 'type' => 'core', 'dom' => 'plum' } }
   let(:gone) do

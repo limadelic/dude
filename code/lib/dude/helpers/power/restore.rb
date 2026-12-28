@@ -38,7 +38,7 @@ module Dude
         end
 
         def back_line((name, status, value))
-          return "failed: #{value}" if status == :failed
+          return value if status == :failed
 
           "back: #{name}"
         end

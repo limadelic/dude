@@ -24,7 +24,7 @@ describe Dude::Helpers::Acts::MessageCommand do
   let(:reed_sent) { "“please push your work” → sent to elm.reed\n" }
   let(:fern_held) { "“please push your work” → held by elm.fern\n" }
   let(:fern_off) { "elm.fern is off\n" }
-  let(:fern_failed) { "failed: elm.fern: no answer\n" }
+  let(:fern_failed) { "elm.fern: no answer\n" }
   let(:both_sent) { "#{fern_sent}#{reed_sent}" }
   let(:off_sent) { "#{fern_off}#{reed_sent}" }
   let(:held_sent) { "#{fern_held}#{reed_sent}" }
@@ -36,7 +36,7 @@ describe Dude::Helpers::Acts::MessageCommand do
   let(:none_exit) { raise_error(quit).and output(none_off).to_stdout }
   let(:failed_exit) { raise_error(quit).and output(failed_sent).to_stdout }
   let(:silent_exit) { raise_error(SystemExit).and output('').to_stdout }
-  let(:wide) { "failed: that means more than one dude: name one\n" }
+  let(:wide) { "that means more than one dude: name one\n" }
   let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
   let(:usage_exit) { raise_error(quit).and output(usage).to_stderr }
 
@@ -95,7 +95,7 @@ describe Dude::Helpers::Acts::MessageCommand do
 
     context 'when the gate refuses a dude' do
       let(:reason) { 'only elm talks to fern' }
-      let(:refused) { "failed: #{reason}\n" }
+      let(:refused) { "#{reason}\n" }
       let(:refused_exit) do
         raise_error(quit).and output("#{refused}#{reed_sent}").to_stdout
       end
@@ -172,7 +172,7 @@ describe Dude::Helpers::Acts::MessageCommand do
       it('prints nothing and sends nothing') { run.to silent_exit }
 
       it('names the unknown dude on stderr and exits 1') do
-        must_refuse("failed: no dude named gecko\n") { sut.call }
+        must_refuse("no dude named gecko\n") { sut.call }
       end
     end
 

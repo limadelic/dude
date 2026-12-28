@@ -4,7 +4,7 @@ Feature: A command with subcommands takes no name
   Scenario Outline: A name after <word> is refused
     * > dude <word> dew
       """
-      failed: <word> takes no name
+      <word> takes no name
       """
 
     Examples:

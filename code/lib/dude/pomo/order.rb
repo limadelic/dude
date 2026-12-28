@@ -22,7 +22,7 @@ module Dude
       end
 
       def error
-        "failed: pomo does not know #{unknown}\n#{USAGE}"
+        "pomo does not know #{unknown}\n#{USAGE}"
       end
     end
   end

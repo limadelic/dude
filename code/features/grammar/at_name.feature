@@ -30,7 +30,7 @@ Feature: A word with @ is always a dude, never a command or a filter word
 
   Scenario: Mv to a command word is refused
     * > dude mv walter rm
-      | failed: rm is a command, use @rm |
+      | rm is a command, use @rm |
 
   Scenario: Mv to @wren renames walter to wren
     * > dude mv walter @wren
@@ -61,12 +61,12 @@ Feature: A word with @ is always a dude, never a command or a filter word
 
     Examples:
       | line        | out                  |
-      | -rm walter  | failed: no dude named walter |
-      | -rm @walter | failed: no dude named walter |
+      | -rm walter  | no dude named walter |
+      | -rm @walter | no dude named walter |
 
   Scenario: A command word is never a dude
     * > dude ls rm
-      | failed: that means more than one dude: name one |
+      | that means more than one dude: name one |
 
   Scenario Outline: A bad name shows the usage, for <line>
     * > dude <line>

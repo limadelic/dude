@@ -83,7 +83,7 @@ describe Dude::Helpers::Acts::Crew do
 
   describe '#free!' do
     let(:clash) { { class: Dude::Refusal, message: text, status: 1 } }
-    let(:text) { 'failed: wren1 is there already' }
+    let(:text) { 'wren1 is there already' }
     let(:error) { raise_error(an_object_having_attributes(clash)) }
     let(:refusal) { error.and output('').to_stdout }
     let(:aside) { [%w[wren wren1]] }

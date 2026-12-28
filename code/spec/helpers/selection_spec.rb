@@ -167,7 +167,7 @@ describe Dude::Helpers::Selection do
       end
 
       it 'aborts, a live name with the mark and no roster row is no fork' do
-        must_refuse("failed: no fork named moss\n") { sut.call }
+        must_refuse("no fork named moss\n") { sut.call }
       end
     end
 
@@ -175,7 +175,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[fork oak] }
 
       it 'exits 1 naming the fork' do
-        must_refuse("failed: no fork named oak\n") { sut.call }
+        must_refuse("no fork named oak\n") { sut.call }
       end
     end
 
@@ -508,7 +508,7 @@ describe Dude::Helpers::Selection do
           before { stub(dude_list).blocks { [] } }
 
           it 'names it as no dude, as for a name not known' do
-            must_refuse("failed: no dude named otter\n") { sut.all_names }
+            must_refuse("no dude named otter\n") { sut.all_names }
           end
         end
 
@@ -516,7 +516,7 @@ describe Dude::Helpers::Selection do
           before { stub(dude_list).blocks { [['plum', [['otter', 'x']]]] } }
 
           it 'refuses the removed dude even when the list has its row' do
-            must_refuse("failed: no dude named otter\n") { sut.all_names }
+            must_refuse("no dude named otter\n") { sut.all_names }
           end
         end
       end
@@ -526,7 +526,7 @@ describe Dude::Helpers::Selection do
       let(:words) { %w[@ nope] }
 
       it 'exits 1 naming the dude' do
-        must_refuse("failed: no dude named nope\n") { sut.call }
+        must_refuse("no dude named nope\n") { sut.call }
       end
     end
 

@@ -13,10 +13,10 @@ describe Dude::Helpers::Notes::LocalEdit do
   let(:path) { '/fig/ox/CLAUDE.local.md' }
   let(:fig) { '/fig/fig/CLAUDE.local.md' }
   let(:refusal) { Dude::Refusal }
-  let(:riley) { 'failed: only the human writes the riley' }
-  let(:own_only) { "failed: you can only write your own local: #{path}" }
-  let(:missing) { 'failed: No local for fig: ask dude to add your row.' }
-  let(:unknown) { 'failed: no dude named ghost' }
+  let(:riley) { 'only the human writes the riley' }
+  let(:own_only) { "you can only write your own local: #{path}" }
+  let(:missing) { 'No local for fig: ask dude to add your row.' }
+  let(:unknown) { 'no dude named ghost' }
   let(:session) { Dude::Local::Block::NO_SESSION }
 
   context 'when the key is the riley' do

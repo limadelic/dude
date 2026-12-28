@@ -8,15 +8,21 @@ module Dude
           yield
           true
         rescue Dude::Dudes::Claude::Failed => e
-          puts "failed: #{name}: #{e.message}"
+          puts message(name, e)
           false
+        end
+
+        def self.message(name, error)
+          return error.message if error.is_a?(Dude::Dudes::Claude::Named)
+
+          "#{name}: #{error.message}"
         end
 
         def self.found(name, found)
           found ? true : no_session(name)
         end
 
-        def self.line(name) = "failed: no session: #{name}"
+        def self.line(name) = "#{name} has no session"
 
         def self.no_session(name)
           puts line(name)

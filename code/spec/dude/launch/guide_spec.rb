@@ -29,7 +29,7 @@ describe Dude::Launch::Guide do
   end
 
   context 'when there is no xvcd' do
-    let(:missing) { 'failed: no xvcd, run gem install xvcd' }
+    let(:missing) { 'no xvcd, run gem install xvcd' }
 
     before { stub(program).find { nil } }
 

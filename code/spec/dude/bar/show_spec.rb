@@ -129,14 +129,14 @@ describe Dude::Bar::Show do
   context 'with no saved bar' do
     let(:saved) { nil }
     let(:stop) do
-      raise_error(SystemExit, 'failed: no bar yet for this session')
+      raise_error(SystemExit, 'no bar yet for this session')
     end
 
     it('says whose bar') { expect { sut.run(%w[context]) }.to stop }
 
     context 'when it is the bar of dude' do
       let(:who) { 'dude' }
-      let(:stop) { raise_error(SystemExit, 'failed: no bar yet for dude') }
+      let(:stop) { raise_error(SystemExit, 'no bar yet for dude') }
 
       it('says dude') { expect { sut.run(%w[context]) }.to stop }
     end
@@ -231,12 +231,12 @@ describe Dude::Bar::Show do
         dont_allow(snapshot).read.with_any_args
       end
 
-      it('refuses it') { expect(named('fox')).to eq 'failed: fox is off' }
+      it('refuses it') { expect(named('fox')).to eq 'fox is off' }
     end
 
     context 'with a live name that has no bar yet' do
       let(:live_rows) { [{ 'name' => 'lark' }, { 'name' => 'owl' }] }
-      let(:refusal) { 'failed: no bar yet for owl' }
+      let(:refusal) { 'no bar yet for owl' }
 
       before do
         stub(session).of('owl') { 'owl-sid' }
@@ -271,7 +271,7 @@ describe Dude::Bar::Show do
     context 'with no bar of the name' do
       let(:lark) { nil }
 
-      it('says whose bar') { expect(named).to eq 'failed: no bar yet for lark' }
+      it('says whose bar') { expect(named).to eq 'no bar yet for lark' }
     end
 
     context 'with a caller bar that has no rate limits' do

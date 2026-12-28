@@ -266,7 +266,7 @@ describe Dude::Loops::NagList do
       [['sonos', '1h', 'stuck', "#{jobs}/a1b2c3d4/state.json", false]]
     }
     let(:attach) { "nags: 1 waits on a prompt, attach to answer\n" }
-    let(:error) { 'failed: no nag 9' }
+    let(:error) { 'no nag 9' }
     let(:prints_error) { output("#{error}\n").to_stderr }
 
     before { stub(Dude::Loops::NagRemove).new(picked) { remover } }

@@ -8,7 +8,7 @@ describe Dude::Helpers::Notes::DomCards do
   let(:registry) { Object.new }
   let(:store) { Object.new }
   let(:cards) { Object.new }
-  let(:text) { 'failed: unknown dom: walter' }
+  let(:text) { 'unknown dom: walter' }
 
   before do
     stub(Dude::Dom::Store).new(registry) { store }
@@ -18,7 +18,7 @@ describe Dude::Helpers::Notes::DomCards do
   context 'with a known dom' do
     before do
       mock(store).verify!('walter')
-      mock(Dude::Dom::OpenCards).new('/w') { cards }
+      mock(Dude::Dom::OpenCards).new('/w', 'walter') { cards }
       mock(cards).call { '- #171: todos, code' }
     end
 

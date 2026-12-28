@@ -13,14 +13,14 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
       | bar is on |
     * > cat ~/.claude/settings.json
       | "theme": "dark", |
-      | dude bar", |
+      | dude bar",       |
 
   @settings:old_path_theme
   Scenario: Bar on replaces an old dude bar
     * > dude bar on
       | bar is on |
     * > cat ~/.claude/settings.json
-      | dude bar", |
+      | dude bar",           |
       | "refreshInterval": 5 |
 
   @settings:our_bar
@@ -31,14 +31,14 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
   @settings:other_bar
   Scenario: Another status line stays
     * > dude bar on
-      | failed: another status line is there |
+      | another status line is there |
     * > cat ~/.claude/settings.json
       | "command": "/usr/local/bin/other status_line" |
 
   @settings:broken_theme
   Scenario: Broken settings stay as they are
     * > dude bar on
-      | failed: settings.json is not valid JSON |
+      | settings.json is not valid JSON |
     * > cat ~/.claude/settings.json
       | { "theme": "dark", |
 
@@ -47,12 +47,12 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
     * > dude bar off
       | bar is off |
     * > cat ~/.claude/settings.json
-      | { |
+      | {                |
       | "theme": "dark", |
-      | "env": { |
-      | "CLAUDE_X": "1" |
-      | } |
-      | } |
+      | "env": {         |
+      | "CLAUDE_X": "1"  |
+      | }                |
+      | }                |
 
   @settings:theme_env
   Scenario: Bar on and off gives the same settings back
@@ -78,7 +78,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
   @settings:other_bar
   Scenario: Bar off leaves another status line
     * > dude bar off
-      | failed: another status line is there |
+      | another status line is there |
     * > cat ~/.claude/settings.json
       | "command": "/usr/local/bin/other status_line" |
 
@@ -98,7 +98,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
 
   Scenario: An unknown piece says so
     * > dude bar nope on
-      | failed: no piece named nope |
+      | no piece named nope |
 
   Scenario: Sort lists the pieces
     * > dude bar sort
@@ -153,7 +153,7 @@ Feature: Bar on and off put the dude bar in and out of the Claude Code status li
   Scenario Outline: A word that is no piece is named, for <line>
     * > dude <line>
       """
-      failed: no piece named nope
+      no piece named nope
       """
 
     Examples:

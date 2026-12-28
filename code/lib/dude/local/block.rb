@@ -6,7 +6,7 @@ module Dude
   module Local
     class Block
       PARENT = "Your parent's local is not yours."
-      NO_SESSION = "failed: run this in a dude's session, with ! in front"
+      NO_SESSION = "run this in a dude's session, with ! in front"
 
       def self.missing(name) = "No local for #{name}: ask dude to add your row."
 

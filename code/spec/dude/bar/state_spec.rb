@@ -247,7 +247,7 @@ describe Dude::Bar::State do
 
   describe '.no_piece' do
     let(:refusal) { described_class.no_piece('context') }
-    let(:want) { 'failed: no piece named brain' }
+    let(:want) { 'no piece named brain' }
 
     it('names a piece by its shown word') { expect(refusal).to eq(want) }
   end

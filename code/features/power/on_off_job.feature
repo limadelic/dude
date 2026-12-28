@@ -10,5 +10,5 @@ Feature: On starts an off dude by its job
   Scenario: Two off jobs found by name only start nothing
     * > dude jay ⑂ dusk on
       """
-      failed: jay ⑂ dusk: 2 sessions: 7f1a2b2e, 7f1a2b2f
+      jay ⑂ dusk has 2 sessions: 7f1a2b2e, 7f1a2b2f
       """

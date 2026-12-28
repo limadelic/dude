@@ -25,7 +25,7 @@ module Dude
       end
 
       def fail_commit
-        abort "failed: cannot commit #{names}"
+        abort "cannot commit #{names}"
       end
     end
   end

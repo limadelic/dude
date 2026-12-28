@@ -93,7 +93,7 @@ describe Dude::Launch::Boot do
     before do
       mock(encoding).default_external = Encoding::UTF_8
       mock(cli).start(['walter']) { raise Dude::Refusal, 'name one' }
-      mock(shell).abort('failed: name one')
+      mock(shell).abort('name one')
     end
 
     it('aborts with the text of a Refusal') { boot }
@@ -103,7 +103,7 @@ describe Dude::Launch::Boot do
     before do
       mock(encoding).default_external = Encoding::UTF_8
       mock(cli).start(['walter']) { raise Dude::Dudes::Claude::Missing }
-      mock(shell).abort('failed: claude is not on PATH')
+      mock(shell).abort('claude is not on PATH')
     end
 
     it('aborts with the text of Claude::Missing') { boot }

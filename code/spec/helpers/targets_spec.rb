@@ -50,7 +50,7 @@ describe Dude::Helpers::Target::Targets do
   def called = found.map(&:name)
 
   def refused(name)
-    raise_error(SystemExit, "failed: more than one dude named #{name}")
+    raise_error(SystemExit, "more than one dude named #{name}")
   end
 
   def stub_doms = doms.each { |name, dom| stub(parentage).dom(name) { dom } }

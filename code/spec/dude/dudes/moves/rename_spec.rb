@@ -29,7 +29,7 @@ describe Dude::Dudes::Moves::Rename do
   let(:blocked) { false }
   let(:shared) { false }
   let(:taken_name) { 'wren' }
-  let(:failure) { "failed: #{taken_name} is there already\n" }
+  let(:failure) { "#{taken_name} is there already\n" }
   let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
   let(:moves) do
     [
@@ -75,14 +75,14 @@ describe Dude::Dudes::Moves::Rename do
           Dude::Helpers::Target::MoveTarget.new('dew', 'd1', 'fig')
         ]
       end
-      let(:failure) { "failed: one name for 2 dudes\n" }
+      let(:failure) { "one name for 2 dudes\n" }
 
       it_behaves_like 'a refusal'
     end
 
     context 'with no dude' do
       let(:dudes) { [] }
-      let(:failure) { "failed: one name for 0 dudes\n" }
+      let(:failure) { "one name for 0 dudes\n" }
 
       it_behaves_like 'a refusal'
     end

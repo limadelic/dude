@@ -10,7 +10,7 @@ describe Dude::Local::KeyEdit do
   let(:file) { '/fixture/silo/CLAUDE.local.md' }
   let(:locks) { Object.new }
   let(:lock) { Object.new }
-  let(:cannot) { "failed: cannot read #{file}" }
+  let(:cannot) { "cannot read #{file}" }
 
   before do
     stub(locks).key(file) { '/locks/silo.lock' }

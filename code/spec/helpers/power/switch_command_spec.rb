@@ -63,7 +63,7 @@ describe Dude::Helpers::Power::SwitchCommand do
 
   context 'when off has no filter' do
     let(:words) { %w[off] }
-    let(:refusal) { raise_error(Dude::Refusal, 'failed: off needs a name') }
+    let(:refusal) { raise_error(Dude::Refusal, 'off needs a name') }
 
     it('refuses with the name needed') { expect { sut.targets }.to refusal }
   end
@@ -121,7 +121,7 @@ describe Dude::Helpers::Power::SwitchCommand do
 
     context 'when the caller has no job' do
       let(:dudes) { [gull] }
-      let(:text) { "failed: gull: no job\n" }
+      let(:text) { "gull: no job\n" }
       let(:gull_parked) { failing }
 
       before { stub(failing).call { raise oops, 'no job' } }
@@ -131,7 +131,7 @@ describe Dude::Helpers::Power::SwitchCommand do
 
     context 'when the stop of one dude fails' do
       let(:dudes) { [gull, otter] }
-      let(:text) { "failed: gull: no room\noff: otter\n" }
+      let(:text) { "gull: no room\noff: otter\n" }
       let(:gull_parked) { failing }
 
       before do
@@ -172,7 +172,7 @@ describe Dude::Helpers::Power::SwitchCommand do
 
     context 'when the job of the dude has no state' do
       let(:failed) { { 'otter' => 'the session did not start' } }
-      let(:text) { "failed: the session did not start\n" }
+      let(:text) { "the session did not start\n" }
 
       before { launch({ 'otter' => 'job1' }) }
 
@@ -181,7 +181,7 @@ describe Dude::Helpers::Power::SwitchCommand do
 
     context 'when the dude does not come up in time' do
       let(:revived) { { 'otter' => 'idle' } }
-      let(:text) { "failed: otter: not live after 60 s, state idle\n" }
+      let(:text) { "otter: not live after 60 s, state idle\n" }
 
       before { launch({ 'otter' => 'job1' }) }
 
@@ -192,7 +192,7 @@ describe Dude::Helpers::Power::SwitchCommand do
       let(:dudes) do
         [Dude::Helpers::Target::MoveTarget.new('otter', nil, 'plum')]
       end
-      let(:text) { "failed: no session: otter\n" }
+      let(:text) { "otter has no session\n" }
 
       before do
         dont_allow(wakes).new
@@ -206,7 +206,7 @@ describe Dude::Helpers::Power::SwitchCommand do
       let(:dudes) do
         [Dude::Helpers::Target::MoveTarget.new('otter', 's1', nil)]
       end
-      let(:text) { "failed: otter: no folder\n" }
+      let(:text) { "otter: no folder\n" }
 
       before do
         stub(starts).of('otter', nil, registry) { nil }
@@ -220,7 +220,7 @@ describe Dude::Helpers::Power::SwitchCommand do
 
     context 'when the wake of one dude fails' do
       let(:dudes) { [gull, otter] }
-      let(:text) { "failed: gull: no room\non: otter\n" }
+      let(:text) { "gull: no room\non: otter\n" }
 
       before do
         stub(starts).of('gull', 'plum', registry) { folder }
@@ -234,7 +234,7 @@ describe Dude::Helpers::Power::SwitchCommand do
 
     context 'when the gate refuses the dude' do
       let(:reason) { 'only dew talks to otter, send it to dew' }
-      let(:text) { "failed: #{reason}\n" }
+      let(:text) { "#{reason}\n" }
 
       before do
         stub(Dude::Dudes::Talk::Gate).check('otter', nil, registry) { reason }
@@ -248,7 +248,7 @@ describe Dude::Helpers::Power::SwitchCommand do
     context 'when the gate refuses one of two dudes' do
       let(:dudes) { [gull, otter] }
       let(:reason) { 'only dew talks to gull, send it to dew' }
-      let(:text) { "failed: #{reason}\non: otter\n" }
+      let(:text) { "#{reason}\non: otter\n" }
 
       before do
         stub(Dude::Dudes::Talk::Gate).check('gull', nil, registry) { reason }

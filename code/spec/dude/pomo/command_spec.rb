@@ -35,7 +35,7 @@ describe Dude::Pomo::Command do
   end
 
   context 'with an unknown word' do
-    let(:error) { /failed: pomo does not know gecko/ }
+    let(:error) { /pomo does not know gecko/ }
 
     before { dont_allow(timer).on(anything, anything) }
 

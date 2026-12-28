@@ -5,7 +5,7 @@ describe Dude::Helpers::Power::Attempt do
   include RR::DSL
 
   let(:sut) { described_class }
-  let(:line) { 'failed: no session: otter' }
+  let(:line) { 'otter has no session' }
 
   describe '.call' do
     context 'when the block runs' do
@@ -18,7 +18,7 @@ describe Dude::Helpers::Power::Attempt do
       let(:failed) { Dude::Dudes::Claude::Failed }
       let(:result) { sut.call('otter') { raise failed, 'no room' } }
 
-      before { mock($stdout).puts('failed: otter: no room') }
+      before { mock($stdout).puts('otter: no room') }
 
       it('prints the failure and returns false') { expect(result).to eq false }
     end
