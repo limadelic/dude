@@ -18,14 +18,14 @@ module Dude
 
       context 'with a session id' do
         context 'when it is saved' do
-          before { mock(files).save('/bars/abc-123.json', snapshot) }
+          before { mock(Files).save('/bars/abc-123.json', snapshot) }
 
           it('writes the snapshot under the session id') { save }
         end
 
         context 'when models are given' do
           before do
-            mock(files).save(
+            mock(Files).save(
               '/bars/abc-123.json', snapshot.merge('models' => models)
             )
           end
@@ -37,7 +37,7 @@ module Dude
           let(:saved) { save }
 
           before do
-            stub(files).save('/bars/abc-123.json', snapshot) do
+            stub(Files).save('/bars/abc-123.json', snapshot) do
               raise SystemCallError.new('Not a directory', 20)
             end
           end
@@ -49,7 +49,7 @@ module Dude
       context 'with a session id that has a dot' do
         let(:session) { { 'session_id' => '../x' } }
 
-        before { dont_allow(files).save }
+        before { dont_allow(Files).save }
 
         it('writes nothing') { save }
       end
@@ -57,7 +57,7 @@ module Dude
       context 'with a session id that is no string' do
         let(:session) { { 'session_id' => 7 } }
 
-        before { dont_allow(files).save }
+        before { dont_allow(Files).save }
 
         it('writes nothing') { save }
       end
@@ -65,7 +65,7 @@ module Dude
       context 'without a session' do
         let(:session) { nil }
 
-        before { dont_allow(files).save }
+        before { dont_allow(Files).save }
 
         it('writes nothing') { save }
       end
@@ -86,7 +86,7 @@ module Dude
       let(:file) { '/bars/abc-123.json' }
 
       def text_is(text)
-        stub(files).text(file, encoding: 'UTF-8') { text }
+        stub(Files).text(file, encoding: 'UTF-8') { text }
       end
 
       context 'with a saved session' do
@@ -132,7 +132,7 @@ module Dude
       context 'with an invalid id' do
         let(:read) { described_class.read('../x', '/bars') }
 
-        before { dont_allow(files).text }
+        before { dont_allow(Files).text }
 
         it('reads nothing') { expect(read).to be_nil }
       end

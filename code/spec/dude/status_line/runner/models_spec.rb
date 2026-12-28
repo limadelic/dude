@@ -185,7 +185,7 @@ module Dude
 
         before do
           mock(bars).save(session, json, nil, {}, models: state)
-          mock(terminal).puts('🎭')
+          mock(Terminal).puts('🎭')
         end
 
         it('saves the models state of the tick') { sut.run }
@@ -199,7 +199,7 @@ module Dude
         before do
           stub(bar).enabled { %w[context] }
           mock(bars).save(session, json, nil, {}, models: state)
-          mock(terminal).puts('🎭')
+          mock(Terminal).puts('🎭')
         end
 
         it('keeps the saved models state when the models piece is off') do

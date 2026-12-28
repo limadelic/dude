@@ -13,7 +13,7 @@ module Dude
 
       before do
         stub(account).email { email }
-        stub(files).read(map_json, encoding: 'UTF-8') { text }
+        stub(Files).read(map_json, encoding: 'UTF-8') { text }
       end
 
       it('returns the emoji of the key') { expect(sut.call).to eq('🐹') }
@@ -45,7 +45,7 @@ module Dude
       end
 
       context 'without a map file' do
-        let(:text) { raise files.gone, map_json }
+        let(:text) { raise Files::Gone, map_json }
 
         it('returns nil') { expect(sut.call).to be_nil }
       end

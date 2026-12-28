@@ -38,7 +38,7 @@ module Dude
       end
 
       context 'with the pieces on' do
-        before { mock(terminal).puts('🧠 🎭') }
+        before { mock(Terminal).puts('🧠 🎭') }
 
         it('joins the pieces with a space') { sut.run }
 
@@ -55,7 +55,7 @@ module Dude
         before do
           stub(bar).enabled { [] }
           stub(builder).build([]) { [] }
-          mock(terminal).puts('')
+          mock(Terminal).puts('')
         end
 
         it('draws an empty line') { sut.run }
@@ -69,7 +69,7 @@ module Dude
         before do
           stub(sections).new({}, 0, 30, {}) { builder }
           stub(Account).new({}) { account }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('draws an empty session') { sut.run }
@@ -88,8 +88,8 @@ module Dude
         before do
           stub(sections).new({}, 0, 30, {}) { builder }
           stub(Account).new({}) { account }
-          mock(terminal).puts('🧠 🎭')
-          mock(terminal).warn(warning)
+          mock(Terminal).puts('🧠 🎭')
+          mock(Terminal).warn(warning)
         end
 
         it('draws the bar with no session') { sut.run }
@@ -107,9 +107,9 @@ module Dude
         end
 
         before do
-          stub(env).[]('CLAUDE_CODE_AUTO_COMPACT_WINDOW') { '250000' }
+          stub(Env).[]('CLAUDE_CODE_AUTO_COMPACT_WINDOW') { '250000' }
           stub(sections).new(input, 59, 30, {}) { builder }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('sizes the context by the window') { sut.run }
@@ -120,7 +120,7 @@ module Dude
 
         before do
           mock(sections).new(input, 9, 30, {}) { builder }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('draws the 9% context') { sut.run }
@@ -129,8 +129,8 @@ module Dude
       context 'when a piece fails' do
         before do
           stub(builder).build { raise 'boom' }
-          mock(terminal).warn('Error: boom')
-          mock(terminal).puts('🧠 [ERROR: RuntimeError]')
+          mock(Terminal).warn('Error: boom')
+          mock(Terminal).puts('🧠 [ERROR: RuntimeError]')
         end
 
         it('rescues any standard error') do
@@ -145,7 +145,7 @@ module Dude
       context 'when the account is subscribed with models' do
         before do
           mock(requests).tick { {} }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('ticks the requests') { sut.run }
@@ -155,7 +155,7 @@ module Dude
         before do
           stub(bar).enabled { %w[context usage] }
           dont_allow(requests).tick
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('counts without a tick') { sut.run }
@@ -176,7 +176,7 @@ module Dude
         before do
           stub(account).subscription? { false }
           dont_allow(requests).tick
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('counts without a tick') { sut.run }
@@ -193,7 +193,7 @@ module Dude
         before do
           stub(bars).read('sid') { { 'log' => { 'tokens' => 5 } } }
           mock(Tokens).base(input, anything, { 'tokens' => 5 }) { context }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('draws the saved context') { sut.run }
@@ -202,7 +202,7 @@ module Dude
       context 'when the saved state is not a hash' do
         let(:saved) { ['log'] }
 
-        before { mock(terminal).puts('🧠 🎭') }
+        before { mock(Terminal).puts('🧠 🎭') }
 
         it('ignores the saved state') { sut.run }
       end
@@ -218,7 +218,7 @@ module Dude
 
         before do
           mock(Tokens).base(input, anything, { 'tokens' => 1 }) { context }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('prefers the log given') { sut.run }
@@ -229,7 +229,7 @@ module Dude
 
         before do
           mock(Requests).new(input, { 'x' => 1 }) { requests }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('starts with the saved models') { sut.run }
@@ -246,7 +246,7 @@ module Dude
 
         before do
           mock(Requests).new(input, { 'y' => 2 }) { requests }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('prefers the models given') { sut.run }
@@ -260,7 +260,7 @@ module Dude
         before do
           stub(BarSnapshot).read { nil }
           stub(BarSnapshot).save { nil }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('draws the line with no snapshot') { sut.run }
@@ -275,7 +275,7 @@ module Dude
           stub(Bar).state { bar }
           stub(bar).enabled { %w[usage] }
           mock(builder).build(%w[usage]) { %w[🧠 🎭] }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('builds the pieces it enables') { sut.run }
@@ -288,7 +288,7 @@ module Dude
 
         before do
           stub(SectionBuilder).new { builder }
-          mock(terminal).puts('🧠 🎭')
+          mock(Terminal).puts('🧠 🎭')
         end
 
         it('draws the line with that builder') { sut.run }
@@ -321,7 +321,7 @@ module Dude
         stub(context).tick { 30 }
         stub(context).state { {} }
         mock(Tokens).base(input, anything, nil) { context }
-        mock(terminal).puts('🧠 🎭')
+        mock(Terminal).puts('🧠 🎭')
       end
 
       it('builds the context once') { sut.run }

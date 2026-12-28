@@ -31,10 +31,10 @@ module Dude
       let(:sut) { described_class.new(input, bars:, bar:) }
 
       before do
-        stub(env).[]('CLAUDE_CODE_AUTO_COMPACT_WINDOW') { nil }
-        stub(env).[]('TERMINAL_EMULATOR') { nil }
-        stub(env).key?('DUDE_NO_KEYCHAIN') { false }
-        stub(clock).today.with_no_args { today }
+        stub(Env).[]('CLAUDE_CODE_AUTO_COMPACT_WINDOW') { nil }
+        stub(Env).[]('TERMINAL_EMULATOR') { nil }
+        stub(Env).key?('DUDE_NO_KEYCHAIN') { false }
+        stub(Clock).today.with_no_args { today }
         stub(bar).enabled.with_no_args { %w[usage] }
         stub(bars).read(nil) { nil }
         stub(bars).save(
@@ -67,9 +67,12 @@ module Dude
           dont_allow(provider).new.with_no_args
         end
 
-        let(:paint) { ink_colors }
-        let(:sun) { "#{paint[:green]}🌞 ██░░░░░░░#{paint[:reset]}" }
-        let(:moon) { "#{paint[:green]}🌛 █░░░░░░░░#{paint[:reset]}" }
+        let(:sun) do
+          "#{Format::COLORS[:green]}🌞 ██░░░░░░░#{Format::COLORS[:reset]}"
+        end
+        let(:moon) do
+          "#{Format::COLORS[:green]}🌛 █░░░░░░░░#{Format::COLORS[:reset]}"
+        end
         let(:shown) { "#{sun} #{moon}\n" }
 
         it('shows the sun and moon bars') { expect(output).to eq(shown) }

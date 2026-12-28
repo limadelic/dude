@@ -4,17 +4,16 @@ require_relative '../../../lib/dude/status_line/context'
 module Dude
   module StatusLine
     describe Context do
-      let(:colors) { ink_colors }
       let(:terminal) { nil }
 
-      before { stub(env).[]('TERMINAL_EMULATOR') { terminal } }
+      before { stub(Env).[]('TERMINAL_EMULATOR') { terminal } }
 
       def output_at(pct, base = 0)
         described_class.new(pct, base).to_s
       end
 
       def painted(color, cells)
-        "#{colors[color]}🧠 #{cells}#{colors[:reset]}"
+        "#{Format::COLORS[color]}🧠 #{cells}#{Format::COLORS[:reset]}"
       end
 
       describe '#to_s' do

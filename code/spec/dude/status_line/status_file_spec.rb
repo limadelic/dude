@@ -11,7 +11,7 @@ module Dude
       let(:text) { '{"base":10}' }
 
       describe '.load' do
-        before { stub(files).read(path, encoding: 'UTF-8') { text } }
+        before { stub(Files).read(path, encoding: 'UTF-8') { text } }
 
         it 'returns the stored status' do
           expect(described_class.load(dir)).to eq('base' => 10)
@@ -19,7 +19,7 @@ module Dude
 
         context 'with no file' do
           before do
-            stub(files).read(path, encoding: 'UTF-8') { raise files.gone }
+            stub(Files).read(path, encoding: 'UTF-8') { raise Files::Gone }
           end
 
           it 'returns an empty status' do
@@ -37,7 +37,7 @@ module Dude
       end
 
       describe '.home' do
-        before { stub(env).home { '/fixture/home' } }
+        before { stub(Env).home { '/fixture/home' } }
 
         it 'returns the claude folder of the user' do
           expect(described_class.home).to eq('/fixture/home/.claude')
@@ -46,8 +46,8 @@ module Dude
 
       describe '.save writes the temp file' do
         before do
-          mock(files).write(temp, '{"base":10}')
-          stub(files).rename(anything, anything)
+          mock(Files).write(temp, '{"base":10}')
+          stub(Files).rename(anything, anything)
         end
 
         it 'writes the status as JSON to a temp file' do
@@ -57,8 +57,8 @@ module Dude
 
       describe '.save renames the temp file' do
         before do
-          mock(files).rename(temp, path)
-          stub(files).write(anything, anything)
+          mock(Files).rename(temp, path)
+          stub(Files).write(anything, anything)
         end
 
         it 'renames the temp file onto the status file' do

@@ -4,7 +4,7 @@ require_relative '../../../../lib/dude/status_line/section_builder'
 module Dude
   module StatusLine
     describe SectionBuilder, 'bands' do
-      before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
+      before { stub(Env).[]('TERMINAL_EMULATOR') { nil } }
 
       let(:sut) do
         described_class.new(
@@ -21,15 +21,18 @@ module Dude
       let(:hours) { Object.new }
       let(:days) { Object.new }
       let(:colors) { [nil, nil] }
-      let(:paint) { ink_colors }
 
       let(:cells) { '████░░░░░' }
 
-      def plain(emoji) = "#{paint[:green]}#{emoji} #{cells}#{paint[:reset]}"
+      def plain(emoji)
+        "#{Format::COLORS[:green]}#{emoji} #{cells}#{Format::COLORS[:reset]}"
+      end
 
-      def bars = "#{paint[:green]}#{cells}#{paint[:reset]}"
+      def bars = "#{Format::COLORS[:green]}#{cells}#{Format::COLORS[:reset]}"
 
-      def banded(bg, emoji) = "#{paint[bg]}#{emoji} #{paint[:reset]}#{bars}"
+      def banded(bg, emoji)
+        "#{Format::COLORS[bg]}#{emoji} #{Format::COLORS[:reset]}#{bars}"
+      end
 
       before do
         stub(account).subscription? { true }
@@ -70,7 +73,9 @@ module Dude
       context 'without a five hour window' do
         let(:limits) { { 'seven_day' => use } }
 
-        let(:empty_sun) { "#{paint[:green]}🌞 #{'░' * 9}#{paint[:reset]}" }
+        let(:empty_sun) do
+          "#{Format::COLORS[:green]}🌞 #{'░' * 9}#{Format::COLORS[:reset]}"
+        end
 
         before { dont_allow(sun).new(session) }
 

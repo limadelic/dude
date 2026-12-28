@@ -63,15 +63,15 @@ module Dude
         def tokens_of(from = {}) = sut.advance(from)['tokens']
 
         before do
-          stub(files).file?(path) { true }
-          stub(files).size(path) { text.bytesize }
-          stub(files).open(path, 'rb') do |&block|
+          stub(Files).file?(path) { true }
+          stub(Files).size(path) { text.bytesize }
+          stub(Files).open(path, 'rb') do |&block|
             block.call(StringIO.new(text))
           end
         end
 
         context 'without a log' do
-          before { dont_allow(files).file? }
+          before { dont_allow(Files).file? }
 
           it('keeps the state') { expect(none.advance(kept)).to eq(kept) }
         end
@@ -220,7 +220,7 @@ module Dude
           context 'when a request is appended' do
             before do
               text << usage(20)
-              mock(files).open(path, 'rb') do |&block|
+              mock(Files).open(path, 'rb') do |&block|
                 block.call(StringIO.new(text))
               end
             end
@@ -294,7 +294,7 @@ module Dude
         end
 
         context 'with a missing file' do
-          before { mock(files).file?(path) { false } }
+          before { mock(Files).file?(path) { false } }
 
           it('keeps the state') { expect(sut.advance({})).to eq({}) }
         end

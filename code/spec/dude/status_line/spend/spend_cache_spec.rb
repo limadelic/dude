@@ -31,16 +31,16 @@ module Dude
         end
 
         before do
-          stub(clock).now { now }
-          stub(files).read(path) { text }
+          stub(Clock).now { now }
+          stub(Files).read(path) { text }
         end
 
         describe '#fetch' do
           context 'with a fresh cache' do
             let(:usage) { sut.fetch { raise 'asked' } }
 
-            before { stub(files).write }
-            after { received(files).write.with_any_args.times(0).call }
+            before { stub(Files).write }
+            after { received(Files).write.with_any_args.times(0).call }
 
             it('returns the cached value') { expect(usage).to eq cache_value }
           end
@@ -52,8 +52,8 @@ module Dude
             end
             let(:no_limit) { { spend: 25.5, limit: nil } }
 
-            before { stub(files).write }
-            after { received(files).write.with_any_args.times(0).call }
+            before { stub(Files).write }
+            after { received(Files).write.with_any_args.times(0).call }
 
             it('reads the missing limit as nil') do
               expect(usage).to eq no_limit
@@ -63,7 +63,7 @@ module Dude
           context 'with a cache exactly 300 seconds old' do
             let(:age) { 300 }
 
-            before { mock(files).write(path, written(35.75, 250.0)) }
+            before { mock(Files).write(path, written(35.75, 250.0)) }
 
             it('a cache 300 seconds old is stale') { expect(usage).to eq live }
           end
@@ -71,7 +71,7 @@ module Dude
           context 'with a stale cache' do
             let(:age) { 400 }
 
-            before { mock(files).write(path, written(35.75, 250.0)) }
+            before { mock(Files).write(path, written(35.75, 250.0)) }
 
             it('a stale cache gives the live value') do
               expect(usage).to eq live
@@ -90,26 +90,26 @@ module Dude
             end
             let(:usage) { sut.fetch { nil } }
 
-            before { mock(files).write(path, written(20.0, 250)) }
+            before { mock(Files).write(path, written(20.0, 250)) }
 
             it('keeps the last good value') { expect(usage).to eq old_value }
             it('saves the old spend') { usage }
           end
 
           context 'when the cache file is missing' do
-            let(:text) { raise files.gone }
+            let(:text) { raise Files::Gone }
 
-            before { mock(files).write(path, written(35.75, 250.0)) }
+            before { mock(Files).write(path, written(35.75, 250.0)) }
 
             it('no cache file reads live') { expect(usage).to eq live }
             it('no cache: saves') { usage }
           end
 
           context 'with no cache and a failed call' do
-            let(:text) { raise files.gone }
+            let(:text) { raise Files::Gone }
             let(:usage) { sut.fetch { nil } }
 
-            before { mock(files).write(path, written(nil, nil)) }
+            before { mock(Files).write(path, written(nil, nil)) }
 
             it('has no value') { expect(usage).to eq empty }
             it('saves an empty spend') { usage }
@@ -121,8 +121,8 @@ module Dude
             let(:twice) { 2.times { sut.fetch { work.run } } }
 
             before do
-              stub(files).read(path) { disk.last || raise(files.gone) }
-              stub(files).write(path, anything) { |_, data| disk << data }
+              stub(Files).read(path) { disk.last || raise(Files::Gone) }
+              stub(Files).write(path, anything) { |_, data| disk << data }
               mock(work).run { nil }.once
             end
 
@@ -132,7 +132,7 @@ module Dude
           context 'with a cache that is not JSON' do
             let(:text) { 'invalid json' }
 
-            before { mock(files).write(path, written(35.75, 250.0)) }
+            before { mock(Files).write(path, written(35.75, 250.0)) }
 
             it('a cache that is not JSON reads live') do
               expect(usage).to eq live
@@ -143,8 +143,8 @@ module Dude
             let(:age) { 400 }
 
             before do
-              mock(files).write(path, written(35.75, 250.0)) do
-                raise files.refused
+              mock(Files).write(path, written(35.75, 250.0)) do
+                raise Files::Refused
               end
             end
 
@@ -157,8 +157,8 @@ module Dude
             let(:age) { 400 }
 
             before do
-              stub(env).claude { '/fixture/.claude' }
-              mock(files).write(path, written(35.75, 250.0))
+              stub(Env).claude { '/fixture/.claude' }
+              mock(Files).write(path, written(35.75, 250.0))
             end
 
             it('saves once to the home folder') { usage }
@@ -170,8 +170,8 @@ module Dude
             let(:home) { '/fixture/.claude/.spend-cache.json' }
 
             before do
-              stub(env).claude { '/fixture/.claude' }
-              mock(files).write(home, written(35.75, 250.0))
+              stub(Env).claude { '/fixture/.claude' }
+              mock(Files).write(home, written(35.75, 250.0))
             end
 
             it('writes to the home folder') { expect(usage).to eq live }
@@ -181,7 +181,7 @@ module Dude
             let(:sut) { described_class.new(path) }
 
             before do
-              mock(Files).read(path) { raise files.gone }
+              mock(Files).read(path) { raise Files::Gone }
               mock(Files).write(path, written(35.75, 250.0))
             end
 
@@ -199,7 +199,7 @@ module Dude
           end
 
           context 'when the cache file is missing for saved' do
-            let(:text) { raise files.gone }
+            let(:text) { raise Files::Gone }
 
             it('has nothing') { expect(sut.saved).to be_nil }
           end

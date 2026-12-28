@@ -79,7 +79,7 @@ module Dude
         it('prices fractions') { expect(sut.cost(opus, halves)).to eq(15.0) }
 
         context 'with an unknown model' do
-          before { mock(terminal).warn("Unknown model: #{unknown}") }
+          before { mock(Terminal).warn("Unknown model: #{unknown}") }
 
           it('uses opus for unknown') do
             expect(sut.cost(unknown, both)).to eq 30.0

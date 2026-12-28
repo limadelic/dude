@@ -19,8 +19,8 @@ module Dude
         let(:lock) { { month_spend_at_day_start: 500, days_left: 16 } }
 
         before do
-          stub(files).read(path) do
-            raise files.gone if file.nil?
+          stub(Files).read(path) do
+            raise Files::Gone if file.nil?
 
             text
           end
@@ -78,16 +78,16 @@ module Dude
           subject(:write_now) { sut.write(spent: 10, date: '2026-06-03') }
 
           def saves(data)
-            mock(files).write(tmp, JSON.generate(data))
-            mock(files).rename(tmp, path)
+            mock(Files).write(tmp, JSON.generate(data))
+            mock(Files).rename(tmp, path)
           end
 
           context 'with no file' do
             let(:wanted) { { 'spent' => 10, 'date' => '2026-06-03' } }
 
             before do
-              mock(files).write(tmp, JSON.generate(wanted)).ordered
-              mock(files).rename(tmp, path).ordered
+              mock(Files).write(tmp, JSON.generate(wanted)).ordered
+              mock(Files).rename(tmp, path).ordered
             end
 
             it('writes to tmp, then renames') { write_now }
@@ -175,7 +175,7 @@ module Dude
             subject(:write_now) { sut.write(spent: 5, date: '2026-06-03') }
 
             before do
-              stub(env).home { '/home/dude' }
+              stub(Env).home { '/home/dude' }
               saves(wanted)
             end
 

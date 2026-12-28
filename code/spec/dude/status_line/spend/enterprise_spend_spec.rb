@@ -5,7 +5,7 @@ module Dude
   module StatusLine
     module Spend
       describe EnterpriseSpend do
-        before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
+        before { stub(Env).[]('TERMINAL_EMULATOR') { nil } }
 
         let(:sut) do
           described_class.new(month, today, checkpoint, limit, rates: rates)
@@ -26,8 +26,8 @@ module Dude
         end
 
         before do
-          stub(clock).now { now }
-          stub(clock).today { Date.new(2026, 6, 15) }
+          stub(Clock).now { now }
+          stub(Clock).today { Date.new(2026, 6, 15) }
         end
 
         describe '#daily_bar' do
@@ -152,9 +152,9 @@ module Dude
             let(:bars) { [50.0, 60.0].map { |month| spend(month).daily_bar } }
 
             before do
-              stub(env).home { '/home/dude' }
-              stub(files).exist?(path) { texts.key?(path) }
-              stub(files).read(path) { texts[path] }
+              stub(Env).home { '/home/dude' }
+              stub(Files).exist?(path) { texts.key?(path) }
+              stub(Files).read(path) { texts[path] }
             end
 
             def spend(month)
@@ -164,8 +164,8 @@ module Dude
             context 'with no saved lock' do
               before do
                 dont_allow(rates).new.with_any_args
-                dont_allow(files).write.with_any_args
-                dont_allow(files).rename.with_any_args
+                dont_allow(Files).write.with_any_args
+                dont_allow(Files).rename.with_any_args
               end
 
               it('shows nothing in both') { expect(bars).to eq([nil, nil]) }
@@ -269,9 +269,12 @@ module Dude
           let(:sut) { default_sut }
           let(:month) { 50.0 }
           let(:limit) { 175.0 }
-          let(:paint) { ink_colors }
-          let(:green_moon) { "#{paint[:green]}🌛 ███░░░░░░#{paint[:reset]}" }
-          let(:red_sun) { "#{paint[:red]}🌞 █████████#{paint[:reset]}" }
+          let(:green_moon) do
+            "#{Format::COLORS[:green]}🌛 ███░░░░░░#{Format::COLORS[:reset]}"
+          end
+          let(:red_sun) do
+            "#{Format::COLORS[:red]}🌞 █████████#{Format::COLORS[:reset]}"
+          end
 
           before do
             stub(checkpoint).read { locked }
@@ -286,14 +289,18 @@ module Dude
 
           context 'when the pace of the day is medium' do
             let(:today) { 7.5 }
-            let(:yellow_sun) { "#{paint[:yellow]}🌞 ███████░░#{paint[:reset]}" }
+            let(:yellow_sun) do
+              "#{Format::COLORS[:yellow]}🌞 ███████░░#{Format::COLORS[:reset]}"
+            end
 
             it('is a yellow sun') { expect(sut.daily_bar).to eq(yellow_sun) }
           end
 
           context 'when the pace of the month is medium' do
             let(:month) { 140.0 }
-            let(:yellow_moon) { "#{paint[:yellow]}🌛 ███████░░#{paint[:reset]}" }
+            let(:yellow_moon) do
+              "#{Format::COLORS[:yellow]}🌛 ███████░░#{Format::COLORS[:reset]}"
+            end
 
             it('is a yellow moon') do
               expect(sut.monthly_bar).to eq(yellow_moon)
@@ -302,8 +309,12 @@ module Dude
 
           context 'with a limit of 250' do
             let(:limit) { 250.0 }
-            let(:moon) { "#{paint[:green]}🌛 ██░░░░░░░#{paint[:reset]}" }
-            let(:sun) { "#{paint[:green]}🌞 ████░░░░░#{paint[:reset]}" }
+            let(:moon) do
+              "#{Format::COLORS[:green]}🌛 ██░░░░░░░#{Format::COLORS[:reset]}"
+            end
+            let(:sun) do
+              "#{Format::COLORS[:green]}🌞 ████░░░░░#{Format::COLORS[:reset]}"
+            end
 
             before { locked[:days_left] = 10 }
 

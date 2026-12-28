@@ -25,14 +25,13 @@ module Dude
         describe '#fetch_usage' do
           let(:cache) { Object.new }
           let(:client) { Object.new }
-          let(:client_class) { AnthropicSpendClient }
           let(:usage) { { spend: 40.0, limit: 200.0 } }
           let(:sut) { described_class.new(cache:, checkpoint:) }
           let(:fetched) { sut.send(:fetch_usage, 'test_token') }
 
           before do
             stub(cache).fetch.with_no_args { |&block| block.call }
-            mock(client_class).new('test_token') { client }
+            mock(AnthropicSpendClient).new('test_token') { client }
             stub(client).fetch.with_no_args { usage }
           end
 
@@ -47,7 +46,7 @@ module Dude
           let(:bar) { sut.get.monthly_bar }
 
           before do
-            stub(env).key?('DUDE_NO_KEYCHAIN') { true }
+            stub(Env).key?('DUDE_NO_KEYCHAIN') { true }
             stub(checkpoint).read.with_no_args { {} }
             dont_allow(AnthropicToken).fetch
             mock(cache).saved.with_no_args { { spend: 40.0, limit: nil } }
@@ -84,7 +83,7 @@ module Dude
           let(:bar) { sut.get.monthly_bar }
 
           before do
-            mock(env).key?('DUDE_NO_KEYCHAIN') { true }
+            mock(Env).key?('DUDE_NO_KEYCHAIN') { true }
             mock(cache).saved.with_no_args { { spend: 40.0, limit: nil } }
             stub(checkpoint).read.with_no_args { {} }
             dont_allow(AnthropicToken).fetch
@@ -111,8 +110,8 @@ module Dude
           end
 
           before do
-            stub(env).key?('DUDE_NO_KEYCHAIN') { false }
-            stub(clock).today.with_no_args { Date.new(2026, 6, 15) }
+            stub(Env).key?('DUDE_NO_KEYCHAIN') { false }
+            stub(Clock).today.with_no_args { Date.new(2026, 6, 15) }
             stub(AnthropicToken).fetch.with_no_args do
               'test_token'
             end
@@ -158,8 +157,8 @@ module Dude
             let(:expected) { "\e[38;5;226m🌞 ████████░\e[0m" }
 
             before do
-              stub(env).[]('TERMINAL_EMULATOR') { nil }
-              stub(clock).now.with_no_args { Time.new(2026, 6, 15, 12) }
+              stub(Env).[]('TERMINAL_EMULATOR') { nil }
+              stub(Clock).now.with_no_args { Time.new(2026, 6, 15, 12) }
             end
 
             let(:bar) { sut.get.daily_bar }

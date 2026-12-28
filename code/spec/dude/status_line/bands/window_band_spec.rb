@@ -152,7 +152,7 @@ module Dude
             let(:path) { '/fixture/.claude/dude/usage_cache.json' }
 
             before do
-              stub(env).claude { '/fixture/.claude' }
+              stub(Env).claude { '/fixture/.claude' }
               mock(Transcript).staleness(path) { staleness }
             end
 

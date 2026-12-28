@@ -9,7 +9,7 @@ module Dude
       let(:sut) { described_class.new(session) }
 
       def text_is(text)
-        stub(files).text(path, encoding: 'UTF-8') { text }
+        stub(Files).text(path, encoding: 'UTF-8') { text }
       end
 
       def reads(data)
@@ -51,7 +51,7 @@ module Dude
 
         context 'with a file that has bad encoding' do
           before do
-            stub(files).text(path, encoding: 'UTF-8') { "\xFF{" }
+            stub(Files).text(path, encoding: 'UTF-8') { "\xFF{" }
           end
 
           it('is nil when the encoding is bad') { expect(email).to be_nil }
@@ -84,7 +84,7 @@ module Dude
         context 'with rate_limits it does not read the file' do
           let(:session) { { 'rate_limits' => { 'five_hour' => {} } } }
 
-          before { dont_allow(files).new }
+          before { dont_allow(Files).new }
 
           it('is a subscription') { expect(subscribed).to be true }
         end

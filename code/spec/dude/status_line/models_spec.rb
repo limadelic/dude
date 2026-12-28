@@ -4,7 +4,7 @@ require_relative '../../../lib/dude/status_line/models'
 module Dude
   module StatusLine
     describe Models do
-      before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
+      before { stub(Env).[]('TERMINAL_EMULATOR') { nil } }
 
       let(:sut) { described_class.new(session, counts, account) }
       let(:session) { { 'model' => { 'id' => model } } }

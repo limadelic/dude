@@ -4,7 +4,7 @@ require_relative '../../../../lib/dude/status_line/section_builder'
 module Dude
   module StatusLine
     describe SectionBuilder, 'dudes' do
-      before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
+      before { stub(Env).[]('TERMINAL_EMULATOR') { nil } }
 
       let(:sut) do
         described_class.new(
@@ -21,11 +21,10 @@ module Dude
       let(:band) { Object.new }
       let(:dudes) { Object.new }
       let(:data) { %w[usage registry] }
-      let(:paint) { ink_colors }
       let(:hot) { '🧙' }
 
       def quiet(emoji)
-        "#{paint[:green]}#{emoji} #{'░' * 9}#{paint[:reset]}"
+        "#{Format::COLORS[:green]}#{emoji} #{'░' * 9}#{Format::COLORS[:reset]}"
       end
 
       before do

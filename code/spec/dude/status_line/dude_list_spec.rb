@@ -4,9 +4,9 @@ require_relative '../../../lib/dude/status_line/dude_list'
 module Dude
   module StatusLine
     describe DudeList do
-      let(:yellow) { ink_colors[:bg_yellow] }
-      let(:red) { ink_colors[:bg_red] }
-      let(:reset) { ink_colors[:reset] }
+      let(:yellow) { Format::COLORS[:bg_yellow] }
+      let(:red) { Format::COLORS[:bg_red] }
+      let(:reset) { Format::COLORS[:reset] }
       let(:dudes) do
         { 'dude-1' => [10, 1.0], 'dude-2' => [10, 1.0], 'dude-3' => [10, 1.0] }
       end

@@ -35,7 +35,7 @@ module Dude
 
         describe '#fetch' do
           context 'with a credentials file' do
-            before { stub(files).read(path) { json } }
+            before { stub(Files).read(path) { json } }
 
             it('the credentials file token') do
               expect(token).to eq 'file_token'
@@ -43,7 +43,7 @@ module Dude
           end
 
           context 'with a file that raises Interrupt' do
-            before { stub(files).read(path) { raise Interrupt } }
+            before { stub(Files).read(path) { raise Interrupt } }
 
             it('file raises Interrupt') do
               expect { token }.to raise_error(Interrupt)
@@ -51,7 +51,7 @@ module Dude
           end
 
           context 'with no file' do
-            before { mock(files).read(path) { raise files.gone } }
+            before { mock(Files).read(path) { raise Files::Gone } }
 
             context 'with a failed keychain' do
               before { key_fails }
@@ -112,7 +112,7 @@ module Dude
             'a file of no token' => '{}'
           }.each do |name, text|
             context "with #{name}" do
-              before { stub(files).read(path) { text } }
+              before { stub(Files).read(path) { text } }
 
               context 'with a failed keychain' do
                 before { key_fails }
@@ -134,7 +134,7 @@ module Dude
         describe '.fetch' do
           context 'with the credentials file of the home' do
             before do
-              mock(files).read(home) { json }
+              mock(Files).read(home) { json }
               stub(Shell).capture3 { ['', '', status] }
             end
 
@@ -143,7 +143,7 @@ module Dude
 
           context 'with no file and a keychain token' do
             before do
-              mock(files).read(home) { raise files.gone }
+              mock(Files).read(home) { raise Files::Gone }
               stub(status).success? { true }
               mock(Shell).capture3(*keychain) do
                 [keychain_out, '', status]
