@@ -6,8 +6,6 @@ require_relative 'platform_detector'
 
 module Dude
   module Commit
-    def self.tcr(...) = Tcr.new(...)
-
     class Tcr
       def initialize(files)
         @files = files

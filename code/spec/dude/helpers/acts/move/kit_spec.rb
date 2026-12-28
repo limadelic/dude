@@ -33,7 +33,7 @@ module Dude
 
         describe '#sort' do
           before do
-            mock(Dom).sort('plum') { job }
+            mock(Dom::Jobs::Sort).new('plum') { job }
             mock(job).call { :done }
           end
 

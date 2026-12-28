@@ -10,6 +10,8 @@ module Dude
       class SortCommand
         include Usage
 
+        Sort = Dom::Jobs::Sort
+
         def self.shapes = [[]]
 
         def initialize(words, registry)
@@ -27,7 +29,7 @@ module Dude
         private
 
         def sort(dom)
-          Dom.sort(dom).call
+          Sort.new(dom).call
           Terminal.puts "sorted: #{dom}"
         end
 

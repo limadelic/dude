@@ -9,13 +9,7 @@ require_relative 'label'
 
 module Dude
   module Dom
-    def self.move(...) = Jobs.move(...)
-    def self.move_class = Jobs.move_class
-
     module Jobs
-      def self.move(...) = Move.new(...)
-      def self.move_class = Move
-
       class Move
         def initialize(dom, name, place: nil, job: nil)
           @dom = dom

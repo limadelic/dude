@@ -23,7 +23,7 @@ module Dude
             before do
               mock(Paint).new('k9', 'blue') { paint }
               mock(paint).call.ordered
-              mock(Dom).sort('fig') { sorter }
+              mock(Dom::Jobs::Sort).new('fig') { sorter }
               mock(sorter).call.ordered
             end
 
@@ -35,7 +35,7 @@ module Dude
 
             before do
               dont_allow(Paint).new
-              mock(Dom).sort('fig') { sorter }
+              mock(Dom::Jobs::Sort).new('fig') { sorter }
               mock(sorter).call
             end
 
@@ -47,7 +47,7 @@ module Dude
 
             before do
               dont_allow(Paint).new
-              mock(Dom).sort('fig') { sorter }
+              mock(Dom::Jobs::Sort).new('fig') { sorter }
               mock(sorter).call
             end
 
@@ -60,7 +60,7 @@ module Dude
             before do
               mock(Paint).new('k9', 'blue') { paint }
               mock(paint).call
-              dont_allow(Dom).sort
+              dont_allow(Dom::Jobs::Sort).new
             end
 
             it { sut.call('k9') }

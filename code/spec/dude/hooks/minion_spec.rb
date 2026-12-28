@@ -123,7 +123,7 @@ module Dude
       before do
         mock(Minion::Desk).new('dune.sage') { desk }
         mock(Minion::Rule).new(desk) { rule }
-        stub(Disk).launcher { launcher }
+        stub(Disk::Launcher).new { launcher }
         stub(launcher).start
         stub($stdin).tty? { false }
         stub($stdin).wait_readable(1) { true }
@@ -142,7 +142,7 @@ module Dude
       before do
         mock(Minion::Desk).new('dune.sage') { desk }
         mock(Minion::Rule).new(desk) { rule }
-        stub(Disk).launcher { launcher }
+        stub(Disk::Launcher).new { launcher }
         stub(launcher).start
         stub(input).read { '{}' }
         stub(rule).reason({}) { 'why' }

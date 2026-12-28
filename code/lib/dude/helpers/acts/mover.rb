@@ -6,8 +6,10 @@ module Dude
   module Helpers
     module Acts
       class Mover
+        Move = Dom::Jobs::Move
+
         def initialize(
-          dom, registry, jobs: Dom.move_class,
+          dom, registry, jobs: Move,
           roster: Dudes.roster,
           homes: Dudes.dom
         )

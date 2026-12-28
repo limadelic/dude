@@ -33,14 +33,14 @@ module Dude
           context 'when sort has no filter' do
             let(:words) { %w[sort] }
 
-            before { dont_allow(Dom).sort }
+            before { dont_allow(Dom::Jobs::Sort).new }
 
             it_behaves_like 'the usage'
           end
 
           context 'when the dudes are of one dom' do
             before do
-              mock(Dom).sort('fig') { sorter }
+              mock(Dom::Jobs::Sort).new('fig') { sorter }
               mock(sorter).call
               mock(terminal).puts('sorted: fig')
             end
@@ -57,8 +57,8 @@ module Dude
             end
 
             before do
-              mock(Dom).sort('fig') { sorter }
-              mock(Dom).sort('plum') { sorter }
+              mock(Dom::Jobs::Sort).new('fig') { sorter }
+              mock(Dom::Jobs::Sort).new('plum') { sorter }
               mock(sorter).call.twice
               mock(terminal).puts('sorted: fig').ordered
               mock(terminal).puts('sorted: plum').ordered
@@ -76,7 +76,7 @@ module Dude
             end
 
             before do
-              mock(Dom).sort('fig') { sorter }
+              mock(Dom::Jobs::Sort).new('fig') { sorter }
               mock(sorter).call
               mock(terminal).puts('sorted: fig')
             end
@@ -87,7 +87,7 @@ module Dude
           context 'when the set is empty' do
             let(:dudes) { [] }
 
-            before { dont_allow(Dom).sort }
+            before { dont_allow(Dom::Jobs::Sort).new }
 
             it('sorts nothing') { run }
           end

@@ -20,6 +20,8 @@ module Dude
       def self.list_class = List
 
       class List
+        Rank = Dom::Jobs::Rank
+
         EVERY = Keep.new([])
 
         def initialize(
@@ -109,7 +111,7 @@ module Dude
         def dom_lines(dom, rows, placed, kept)
           live = live_pairs(placed, dom['name'])
           (roster_rows(dom['name'], rows, kept) + live)
-            .sort_by { |key, _| Dom.rank.of(key, @crew.dons.don(dom)) }
+            .sort_by { |key, _| Rank.of(key, @crew.dons.don(dom)) }
         end
 
         def roster_rows(dom, rows, kept)

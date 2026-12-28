@@ -72,7 +72,7 @@ module Dude
 
       describe '#tcr' do
         before do
-          stub(Commit).tcr { tcr_instance }
+          stub(Commit::Tcr).new { tcr_instance }
           stub(tcr_instance).run { true }
         end
 
@@ -91,7 +91,7 @@ module Dude
         let(:files) { %w[lib/foo.rb] }
 
         before do
-          mock(Commit).tcr(files) { tcr_instance }
+          mock(Commit::Tcr).new(files) { tcr_instance }
           stub(tcr_instance).run { true }
         end
 
@@ -221,7 +221,7 @@ module Dude
       end
 
       describe 'hdd' do
-        before { mock(Disk).hdd.mock!.run }
+        before { mock(Disk::Hdd).new.mock!.run }
 
         it('runs the report') { cli(%w[hdd]) }
       end

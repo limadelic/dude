@@ -87,8 +87,8 @@ module Dude
           let(:sorter) { Object.new }
 
           before do
-            stub(Dom).move('fig', 'robin') { role }
-            stub(Dom).sort('fig') { sorter }
+            stub(Dom::Jobs::Move).new('fig', 'robin') { role }
+            stub(Dom::Jobs::Sort).new('fig') { sorter }
             mock(role).call.ordered
             mock(sorter).call.ordered
           end

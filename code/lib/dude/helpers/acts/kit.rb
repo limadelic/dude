@@ -13,6 +13,8 @@ module Dude
   module Helpers
     module Acts
       class Kit
+        Sort = Dom::Jobs::Sort
+
         def initialize(words)
           @words = words
         end
@@ -47,7 +49,7 @@ module Dude
 
         def family(dom, registry) = Family.new(dom, registry)
 
-        def sort(dom) = Dom.sort(dom).call
+        def sort(dom) = Sort.new(dom).call
 
         def registry = Transcript.registry.tap(&:load)
       end

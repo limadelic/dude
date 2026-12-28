@@ -14,6 +14,9 @@ module Dude
   module Dudes
     module Birth
       class Kit
+        Move = Dom::Jobs::Move
+        Sort = Dom::Jobs::Sort
+
         def initialize(registry)
           @registry = registry
         end
@@ -42,8 +45,8 @@ module Dude
         def paint(id, color) = Paint.new(id, color).call
 
         def place(dom, name)
-          Dom.move(dom, name).call
-          Dom.sort(dom).call
+          Move.new(dom, name).call
+          Sort.new(dom).call
         end
       end
     end

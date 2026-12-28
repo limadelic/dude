@@ -7,7 +7,6 @@ module Dude
   module Helpers
     module Acts
       describe Mover do
-        let(:dom) { Dom }
         let(:sut) { described_class.new('plum', registry, **roles) }
         let(:roles) { { jobs: jobs, roster: roster, homes: homes } }
         let(:registry) { Object.new }
@@ -44,10 +43,12 @@ module Dude
 
           context 'with the roles of a real move' do
             let(:roles) { {} }
-            let(:jobs) { dom.move_class }
             let(:homes) { dudes_module.dom }
 
-            before { stub(Dudes).roster { roster } }
+            before do
+              stub(Dom::Jobs::Move).new('plum', 'wren') { job }
+              stub(Dudes).roster { roster }
+            end
 
             it_behaves_like 'a move with a row'
           end

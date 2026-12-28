@@ -7,9 +7,11 @@ require_relative 'minion/rule'
 
 module Dude
   class Minion
+    include Disk
+
     def initialize(
       name, input = Bar.input, rule = Rule.new(Desk.new(name)),
-      launcher = Disk.launcher
+      launcher = Launcher.new
     )
       @input = input
       @rule = rule

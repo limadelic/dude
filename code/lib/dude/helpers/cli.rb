@@ -13,6 +13,7 @@ require_relative '../bar'
 require_relative '../hooks'
 require_relative '../env'
 require_relative '../disk/hdd'
+require_relative '../commit/tcr'
 require_relative '../texts/global'
 require_relative '../launch/no_worktree'
 require_relative '../texts/local_file'
@@ -30,6 +31,9 @@ module Dude
     class Cli < Command
       extend Entry.sentence
       extend Grammar.help
+      include Commit
+      include Disk
+
       PomoCommand = Pomo::Command
 
       def self.exit_on_failure? = true
@@ -53,8 +57,7 @@ module Dude
 
       desc "tcr FILES", "Test && commit || revert"
       def tcr(*files)
-        require_relative '../commit/tcr'
-        result = Commit.tcr(files).run
+        result = Tcr.new(files).run
         Terminal.exit(result ? 0 : 1)
       end
 
@@ -77,7 +80,7 @@ module Dude
       def version = Terminal.puts(Env.version)
 
       desc "hdd", "Show the size of the dude and tmp folders"
-      def hdd = Disk.hdd.run
+      def hdd = Hdd.new.run
 
       desc "global [SECTION]", "Print the global CLAUDE.md or one section of it"
       def global(*words) = Texts.global.run(words)
