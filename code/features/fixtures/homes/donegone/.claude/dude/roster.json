@@ -1,0 +1,17 @@
+{
+  "silos": {
+    "wren": {
+      "id": "7e7e7e7e-2000-4000-8000-000000003001",
+      "emoji": "🪨",
+      "dom": "plum",
+      "type": "solo",
+      "home": "$HOME/plum/.claude/silos/wren"
+    }
+  },
+  "doms": {
+    "plum": {
+      "label": "$HOME/dom/plum  🎳",
+      "path": "$HOME/plum"
+    }
+  }
+}

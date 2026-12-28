@@ -366,6 +366,42 @@ describe Dude::Dudes::Sleep::Park do
     it('parks a live session that is done') { expect(result).to be(true) }
   end
 
+  context 'when the session is done and has no pid' do
+    let(:live) { [] }
+    let(:all) { [row.except('pid').merge('state' => 'done')] }
+
+    before do
+      dont_allow(claude).run('stop', job)
+      remove_only(all.first)
+    end
+
+    it('parks a done session without a stop') { expect(result).to be(true) }
+  end
+
+  context 'when two done sessions with no pid share the name' do
+    let(:live) { [] }
+    let(:other) do
+      row.except('pid').merge(
+        'sessionId' => later, 'id' => '9e8d7c6b', 'state' => 'done'
+      )
+    end
+    let(:all) { [other, row.except('pid').merge('state' => 'done')] }
+
+    before do
+      dont_allow(claude).run('stop', job)
+      remove_only(all.last)
+    end
+
+    it('parks the done session of this id') { expect(result).to be(true) }
+  end
+
+  context 'when asked if a done session with no pid is live' do
+    let(:live) { [] }
+    let(:all) { [row.except('pid').merge('state' => 'done')] }
+
+    it('is live') { expect(sut.live?).to be(true) }
+  end
+
   context 'when asked if the session is live' do
     let(:live) { [row] }
 
