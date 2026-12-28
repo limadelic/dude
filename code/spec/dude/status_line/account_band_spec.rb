@@ -13,7 +13,7 @@ describe Dude::StatusLine::AccountBand do
 
   before do
     stub(account).email { email }
-    stub(File).read(map_json, encoding: Encoding::UTF_8) { text }
+    stub(files).read(map_json, encoding: Encoding::UTF_8) { text }
   end
 
   it('returns the emoji of the key') { expect(sut.call).to eq('🐹') }

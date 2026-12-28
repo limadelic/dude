@@ -155,8 +155,8 @@ describe Dude::StatusLine::Spend::SpendCache do
       let(:sut) { described_class.new(path) }
 
       before do
-        mock(File).read(path) { raise Errno::ENOENT }
-        mock(File).write(path, written(35.75, 250.0))
+        mock(Dude::Files).read(path) { raise Errno::ENOENT }
+        mock(Dude::Files).write(path, written(35.75, 250.0))
       end
 
       it('asks the real files') { expect(sut.fetch { live }).to eq live }

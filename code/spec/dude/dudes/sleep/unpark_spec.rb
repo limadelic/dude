@@ -52,7 +52,7 @@ describe Dude::Dudes::Sleep::Unpark do
     stub(Dude::Dudes::Resume::SkipFlag).new(session) { skip_flag }
     stub(Dude::Shell).folder?(cwd) { exists }
     stub(Dude::Shell).capture3 { [out, err, status] }
-    stub(File).file? { |file| disk.include?(file) }
+    stub(files).file? { |file| disk.include?(file) }
   end
 
   context 'when the saved row has no flags' do

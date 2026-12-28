@@ -115,7 +115,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
 
     context 'with the credentials file of the home' do
       before do
-        mock(File).read(home) { json }
+        mock(files).read(home) { json }
         stub(Dude::Shell).capture3 { ['', '', status] }
       end
 
@@ -124,7 +124,7 @@ describe Dude::StatusLine::Spend::AnthropicToken do
 
     context 'with no file and a keychain token' do
       before do
-        mock(File).read(home) { raise Errno::ENOENT }
+        mock(files).read(home) { raise Errno::ENOENT }
         stub(status).success? { true }
         mock(Dude::Shell).capture3(*keychain) do
           [keychain_out, '', status]

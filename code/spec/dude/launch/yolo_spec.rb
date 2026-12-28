@@ -49,9 +49,10 @@ describe Dude::Launch::Yolo, 'the defaults' do
     let(:yolo) { described_class.new(env: {}, sh: sh) }
 
     before do
-      mock(Dir).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
-      mock(File).join('/t', 'restart') { '/t/restart' }
-      mock(File).file?('/t/restart') { false }
+      mock(Dude::Files).mktmpdir('dude') do |&block|
+        block ? block.call('/t') : '/t'
+      end
+      mock(Dude::Files).file?('/t/restart') { false }
       mock(sh).run(flag, *agents) { true }
     end
 

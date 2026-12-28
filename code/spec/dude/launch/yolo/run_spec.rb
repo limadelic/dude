@@ -17,7 +17,6 @@ describe Dude::Launch::Yolo, '#run' do
 
   before do
     mock(files).mktmpdir('dude') { |&block| block ? block.call('/t') : '/t' }
-    mock(File).join('/t', 'restart') { '/t/restart' }
   end
 
   def exit_status

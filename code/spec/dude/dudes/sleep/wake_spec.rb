@@ -59,7 +59,7 @@ describe Dude::Dudes::Sleep::Wake do
 
   before do
     stub(Dude::Dudes::Birth::TranscriptFile).new(session) { transcript }
-    stub(Dir).exist? { |path| !gone.include?(path) }
+    stub(files).directory? { |path| !gone.include?(path) }
     stub(Dude::Env).bin { bin }
     stub(Dude::Shell).capture2('claude', 'agents', '--json') do
       [JSON.generate(live), '', status]
@@ -68,7 +68,7 @@ describe Dude::Dudes::Sleep::Wake do
       [JSON.generate(all), '', status]
     end
     stub(Dude::Shell).capture3 { [out, err, status] }
-    stub(File).file? { |path| disk.include?(path) }
+    stub(files).file? { |path| disk.include?(path) }
     stub(Dude::Job::Find).new(anything, anything) { no_job }
   end
 
@@ -410,7 +410,7 @@ describe Dude::Dudes::Sleep::Wake do
 
     before do
       stub(Dude::Job::Find).session(session) { job_path }
-      stub(File).read(job_path) do
+      stub(files).read(job_path) do
         JSON.generate('respawnFlags' => [skip])
       end
       mock(Dude::Shell).capture3(
@@ -430,8 +430,8 @@ describe Dude::Dudes::Sleep::Wake do
 
     before do
       stub(Dir).home { '/fixture' }
-      stub(Dir).glob(pattern) { [jsonl] }
-      stub(File).mtime(jsonl) { Time.at(0) }
+      stub(files).glob(pattern) { [jsonl] }
+      stub(files).mtime(jsonl) { Time.at(0) }
       stub(Dude::Transcript::PermissionMode).new(jsonl) { reader }
       mock(Dude::Shell).capture3(
         *start, '--settings', settings, skip, chdir: folder

@@ -124,8 +124,8 @@ describe Dude::Helpers::TranscriptCommand do
       stub_store
       stub_scanner
       stub(Dude::Env).home { '/fixture' }
-      mock(Dir).glob(jsonl) { paths }
-      mock(File).exist?(lock) { false }
+      mock(Dude::Files).glob(jsonl) { paths }
+      mock(Dude::Files).exist?(lock) { false }
       mock(terminal).puts(done)
     end
 

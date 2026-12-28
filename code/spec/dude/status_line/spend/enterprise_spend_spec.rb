@@ -134,13 +134,13 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
     context 'when the month rises between two reads' do
       let(:path) { '/home/dude/.claude/status.json' }
-      let(:files) { {} }
+      let(:texts) { {} }
       let(:bars) { [50.0, 60.0].map { |month| spend(month).daily_bar } }
 
       before do
         stub(Dir).home { '/home/dude' }
-        stub(File).exist?(path) { files.key?(path) }
-        stub(File).read(path) { files[path] }
+        stub(files).exist?(path) { texts.key?(path) }
+        stub(files).read(path) { texts[path] }
       end
 
       def spend(month)
@@ -152,8 +152,8 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
       context 'with no saved lock' do
         before do
           dont_allow(rates).new.with_any_args
-          dont_allow(File).write.with_any_args
-          dont_allow(File).rename.with_any_args
+          dont_allow(files).write.with_any_args
+          dont_allow(files).rename.with_any_args
         end
 
         it('shows nothing in both') { expect(bars).to eq([nil, nil]) }
@@ -163,7 +163,7 @@ describe Dude::StatusLine::Spend::EnterpriseSpend do
 
       context 'with a saved lock' do
         before do
-          files[path] = JSON.generate(locked)
+          texts[path] = JSON.generate(locked)
           mock(rates).new(used_pct: used, emoji: '🌞', **day) { '🌞 bar' }
             .times(2)
         end

@@ -259,7 +259,7 @@ describe Dude::Bar::State do
         mock(files).delete(path)
       end
 
-      it('removes the file with File') { sut.forget }
+      it('removes the file with files') { sut.forget }
     end
 
     context 'with the default tools' do
@@ -270,7 +270,7 @@ describe Dude::Bar::State do
         stub(store).write({ 'pieces' => { 'models' => false } })
       end
 
-      it('makes the folder with FileUtils') { sut.set('models', false) }
+      it('makes the folder with files') { sut.set('models', false) }
     end
 
     context 'with the default store' do

@@ -17,7 +17,7 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
   let(:lock) { { month_spend_at_day_start: 500, days_left: 16 } }
 
   before do
-    stub(File).read(path) do
+    stub(files).read(path) do
       raise Errno::ENOENT if file.nil?
 
       text
@@ -76,16 +76,16 @@ describe Dude::StatusLine::Spend::DailyCheckpoint do
     subject(:write_now) { sut.write(spent: 10, date: '2026-06-03') }
 
     def saves(data)
-      mock(File).write(tmp, JSON.generate(data))
-      mock(File).rename(tmp, path)
+      mock(files).write(tmp, JSON.generate(data))
+      mock(files).rename(tmp, path)
     end
 
     context 'with no file' do
       let(:wanted) { { 'spent' => 10, 'date' => '2026-06-03' } }
 
       before do
-        mock(File).write(tmp, JSON.generate(wanted)).ordered
-        mock(File).rename(tmp, path).ordered
+        mock(files).write(tmp, JSON.generate(wanted)).ordered
+        mock(files).rename(tmp, path).ordered
       end
 
       it('writes to tmp, then renames') { write_now }

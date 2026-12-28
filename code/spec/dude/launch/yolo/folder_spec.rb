@@ -20,7 +20,6 @@ describe Dude::Launch::Yolo, 'the private folder' do
 
   before do
     mock(files).mktmpdir('dude') { |&block| in_folder(&block) }
-    mock(File).join('/t', 'restart') { '/t/restart' }
     mock(folder).open.ordered
   end
 

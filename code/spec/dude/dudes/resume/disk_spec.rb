@@ -17,13 +17,13 @@ describe Dude::Dudes::Resume::Disk do
   it('lists the matching files') { expect(sut.glob(pattern)).to eq([file]) }
 
   context 'when the file has a text' do
-    before { stub(File).read(file) { 'text' } }
+    before { stub(files).read(file) { 'text' } }
 
     it('reads the text of a file') { expect(sut.read(file)).to eq('text') }
   end
 
   context 'when the file has a time' do
-    before { stub(File).mtime(file) { Time.at(7) } }
+    before { stub(files).mtime(file) { Time.at(7) } }
 
     it('gives its mtime') { expect(sut.mtime(file)).to eq(Time.at(7)) }
   end
