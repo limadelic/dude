@@ -54,7 +54,7 @@ describe Dude::Helpers::TranscriptCommand do
       stub(Dude::StatusLine::PriceTable).new.with_no_args { price }
       stub(Dude::Transcript::Tally::CacheStore).new.with_no_args { store }
       mock(store).load(price) { cache }
-      mock(files).expand_path('~/.claude/**/*.jsonl') { jsonl }
+      mock(files).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
       mock(files).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
       mock(dirs).glob(jsonl) { paths }
       mock(files).exist?(lock) { held }
@@ -122,7 +122,7 @@ describe Dude::Helpers::TranscriptCommand do
     before do
       stub_store
       stub_scanner
-      stub(File).expand_path('~/.claude/**/*.jsonl') { jsonl }
+      stub(File).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
       stub(File).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
       stub(dirs).glob(jsonl) { paths }
       mock(File).exist?(lock) { false }
@@ -137,7 +137,7 @@ describe Dude::Helpers::TranscriptCommand do
     before do
       stub_store
       stub_scanner
-      stub(files).expand_path('~/.claude/**/*.jsonl') { jsonl }
+      stub(files).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
       stub(files).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
       stub(files).exist?(lock) { false }
       mock(Dir).glob(jsonl) { paths }
@@ -152,7 +152,7 @@ describe Dude::Helpers::TranscriptCommand do
     before do
       stub_store
       stub_scanner
-      stub(files).expand_path('~/.claude/**/*.jsonl') { jsonl }
+      stub(files).expand_path('~/.claude/projects/**/*.jsonl') { jsonl }
       stub(files).expand_path('~/.claude/dude/usage_cache.json.lock') { lock }
       stub(files).exist?(lock) { false }
       stub(dirs).glob(jsonl) { paths }

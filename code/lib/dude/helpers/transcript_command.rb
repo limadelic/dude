@@ -53,7 +53,7 @@ module Dude
 
       def save_scan(cache)
         scanner = @scanner.call
-        paths = @dirs.glob(@files.expand_path('~/.claude/**/*.jsonl'))
+        paths = @dirs.glob(@files.expand_path('~/.claude/projects/**/*.jsonl'))
         scanner.scan(cache, paths, ['5h', '7d'])
         Dude::Transcript::Tally::CacheStore.new.save(cache)
         puts "scan complete"

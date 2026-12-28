@@ -6,11 +6,14 @@ module Dude
   module Transcript
     module Tally
       class Scanner
+        MAX_AGE = 7 * 24 * 3600
+
         def initialize(files: File, usage: TranscriptUsage.new,
-          extractor: SessionIdExtractor.new)
+          extractor: SessionIdExtractor.new, clock: Time)
           @files = files
           @usage = usage
           @extractor = extractor
+          @clock = clock
         end
 
         def scan(cache, paths, windows)
@@ -24,16 +27,20 @@ module Dude
 
         def scan_file(path)
           stat = @files.stat(path)
-          return if should_skip?(path, stat)
+          return if too_old?(stat) || should_skip?(path, stat)
 
           offset = offset_of(@cache.file_state(path), stat.size)
-          process(path, read_from(path, offset), offset, stat.mtime.to_f)
+          process(path, read_from(path, offset), offset, stat.mtime.to_i)
         rescue Errno::ENOENT
+        end
+
+        def too_old?(stat)
+          @clock.now - stat.mtime > MAX_AGE
         end
 
         def should_skip?(path, stat)
           cached = @cache.file_state(path)
-          cached && cached[0] == stat.mtime.to_f
+          cached && cached == [stat.mtime.to_i, stat.size]
         end
 
         def process(path, content, start_offset, mtime)

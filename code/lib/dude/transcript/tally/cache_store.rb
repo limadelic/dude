@@ -18,7 +18,7 @@ module Dude
           cache = Cache.new(price_table)
           cache.from_h(read)
           cache
-        rescue StandardError
+        rescue JSON::ParserError, SystemCallError
           Cache.new(price_table)
         end
 

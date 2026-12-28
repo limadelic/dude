@@ -47,12 +47,15 @@ module Dude
 
         def to_h
           {
+            version: 2,
             files: @files.dup,
             windows: windows_dump
           }
         end
 
         def from_h(hash_data)
+          return unless hash_data['version'] == 2
+
           @files = hash_data['files'].dup
           @windows = windows_load(hash_data['windows'])
         end
