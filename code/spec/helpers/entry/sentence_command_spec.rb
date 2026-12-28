@@ -64,8 +64,11 @@ describe Dude::Helpers::Entry::SentenceCommand do
   let(:registry) { Object.new }
   let(:actions) { Dude::Commands::COMMANDS }
 
-  before { $stderr = StringIO.new }
-  after { $stderr = STDERR }
+  before do
+    stub(terminal).warn
+    stub(terminal).exit { |status| raise SystemExit.new(status) }
+    stub(terminal).abort { |message| raise SystemExit.new(1, message) }
+  end
 
   def guard(*except)
     (ROUTES.values - except).each { dont_allow(_1).new }
@@ -93,10 +96,11 @@ describe Dude::Helpers::Entry::SentenceCommand do
       mock(list).call
       guard(Dude::Helpers::Views::ShowCommand)
       dont_allow(Dude::Helpers::Notes::LocalNamed).new
+      dont_allow(terminal).warn
     end
 
     it('calls the list command') { sut.call }
-    it('prints nothing') { expect { sut.call }.to output('').to_stderr }
+    it('prints nothing') { sut.call }
   end
 
   describe 'dom cards' do
@@ -153,7 +157,7 @@ describe Dude::Helpers::Entry::SentenceCommand do
   end
 
   describe '#call' do
-    let(:text) { "#{Dude::Helpers::Usage::TEXT}\n" }
+    let(:text) { Dude::Helpers::Usage::TEXT }
 
     context 'when the sentence is dude otter rm' do
       let(:words) { %w[@ otter rm] }
@@ -257,11 +261,12 @@ describe Dude::Helpers::Entry::SentenceCommand do
 
         before do
           dont_allow(Dude::Dudes::Talk::Message).new
+          mock(terminal).warn(text)
           guard
         end
 
         it('exits 1') { expect(exit_error.status).to eq 1 }
-        it('prints the usage') { expect { quiet }.to output(text).to_stderr }
+        it('prints the usage') { quiet }
       end
     end
   end

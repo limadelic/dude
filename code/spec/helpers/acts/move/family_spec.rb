@@ -60,12 +60,15 @@ describe Dude::Helpers::Acts::Family do
   describe 'the print of a move' do
     let(:dom) { 'fig' }
     let(:sut) { described_class.new('fig ⑂ feat', registry, mover) }
+    let(:printer) { Object.new }
 
-    before { stub(mover).move }
-
-    it('goes to stdout') do
-      expect { sut.move(heron) }.to output(line).to_stdout
+    before do
+      stub(mover).move
+      mock(terminal).output { printer }
+      mock(printer).puts('moved heron: dom/fig🔴 → dom/fig🔴⑂feat')
     end
+
+    it('goes to stdout') { sut.move(heron) }
   end
 
   describe 'a dude with no dom' do

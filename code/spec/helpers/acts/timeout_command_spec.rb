@@ -11,8 +11,7 @@ describe Dude::Helpers::Acts::TimeoutCommand do
   let(:store) { Object.new }
   let(:parentage) { Object.new }
   let(:timeout) { nil }
-  let(:line) { "5 default\n" }
-  let(:usage) { "#{Dude::Helpers::Usage::TEXT}\n" }
+  let(:line) { '5 default' }
   let(:no_dude) { 'no dude named gecko' }
   let(:no_dom) { 'unknown dom: gecko' }
 
@@ -32,77 +31,87 @@ describe Dude::Helpers::Acts::TimeoutCommand do
   describe 'with no name and no number' do
     let(:words) { %w[timeout] }
 
-    before { dont_allow(record).set_timeout(anything) }
+    before do
+      dont_allow(record).set_timeout(anything)
+      mock(terminal).puts(line)
+    end
 
-    it('prints the default') { expect { run }.to output(line).to_stdout }
+    it('prints the default') { run }
 
     context 'with a default set' do
       let(:timeout) { { 'default' => 7 } }
-      let(:line) { "7 default\n" }
+      let(:line) { '7 default' }
 
-      it('prints the set default') { expect { run }.to output(line).to_stdout }
+      it('prints the set default') { run }
     end
   end
 
   describe 'with a number and no name' do
     let(:words) { %w[timeout 7] }
-    let(:line) { "7 default\n" }
+    let(:line) { '7 default' }
 
-    before { mock(record).set_timeout({ 'default' => 7 }) }
+    before do
+      mock(record).set_timeout({ 'default' => 7 })
+      mock(terminal).puts(line)
+    end
 
-    it('sets the default') { expect { run }.to output(line).to_stdout }
+    it('sets the default') { run }
   end
 
   describe 'with a dom' do
     let(:words) { %w[dom fig timeout] }
     let(:timeout) { { 'doms' => { 'fig' => 10 } } }
-    let(:line) { "10 dom fig\n" }
+    let(:line) { '10 dom fig' }
 
     before do
       stub(Dude::Dom::Store).new(registry) { store }
       stub(store).verify!('fig')
       dont_allow(record).set_timeout(anything)
+      mock(terminal).puts(line)
     end
 
-    it('prints the dom time') { expect { run }.to output(line).to_stdout }
+    it('prints the dom time') { run }
   end
 
   describe 'with a number and a dom' do
     let(:words) { %w[dom fig timeout 10] }
-    let(:line) { "10 dom fig\n" }
+    let(:line) { '10 dom fig' }
 
     before do
       stub(Dude::Dom::Store).new(registry) { store }
       stub(store).verify!('fig')
       mock(record).set_timeout({ 'doms' => { 'fig' => 10 } })
+      mock(terminal).puts(line)
     end
 
-    it('sets the time of the dom') { expect { run }.to output(line).to_stdout }
+    it('sets the time of the dom') { run }
   end
 
   describe 'with a dude' do
     let(:words) { %w[@ otter timeout] }
     let(:timeout) { { 'dudes' => { 'otter' => 3 } } }
-    let(:line) { "3 otter\n" }
+    let(:line) { '3 otter' }
 
     before do
       stub(registry).load
       dont_allow(record).set_timeout(anything)
+      mock(terminal).puts(line)
     end
 
-    it('prints the dude time') { expect { run }.to output(line).to_stdout }
+    it('prints the dude time') { run }
   end
 
   describe 'with a number and a dude' do
     let(:words) { %w[@ otter timeout 3] }
-    let(:line) { "3 otter\n" }
+    let(:line) { '3 otter' }
 
     before do
       stub(registry).load
       mock(record).set_timeout({ 'dudes' => { 'otter' => 3 } })
+      mock(terminal).puts(line)
     end
 
-    it('sets the time of the dude') { expect { run }.to output(line).to_stdout }
+    it('sets the time of the dude') { run }
   end
 
   describe 'with a dude of no dom' do
@@ -112,52 +121,62 @@ describe Dude::Helpers::Acts::TimeoutCommand do
       stub(registry).load
       stub(parentage).dom('crow') { nil }
       dont_allow(record).set_timeout(anything)
+      mock(terminal).puts(line)
     end
 
-    it('prints the default') { expect { run }.to output(line).to_stdout }
+    it('prints the default') { run }
   end
 
   describe 'with a dude that has no time of its own' do
     let(:words) { %w[@ otter timeout] }
     let(:timeout) { { 'doms' => { 'fig' => 10 } } }
-    let(:line) { "10 dom fig\n" }
+    let(:line) { '10 dom fig' }
 
     before do
       stub(registry).load
       dont_allow(record).set_timeout(anything)
+      mock(terminal).puts(line)
     end
 
-    it('takes the dom time') { expect { run }.to output(line).to_stdout }
+    it('takes the dom time') { run }
   end
 
   describe 'with a number and a dude that has other times' do
     let(:words) { %w[@ otter timeout 3] }
     let(:timeout) { { 'dudes' => { 'crow' => 4 } } }
     let(:kept) { { 'dudes' => { 'crow' => 4, 'otter' => 3 } } }
-    let(:line) { "3 otter\n" }
+    let(:line) { '3 otter' }
 
     before do
       stub(registry).load
       mock(record).set_timeout(kept)
+      mock(terminal).puts(line)
     end
 
-    it('keeps the other times') { expect { run }.to output(line).to_stdout }
+    it('keeps the other times') { run }
   end
 
   describe 'with a dude and the roster' do
     let(:words) { %w[@ otter timeout] }
 
-    before { mock(registry).load }
+    before do
+      mock(registry).load
+      mock(terminal).puts(line)
+    end
 
-    it('loads the roster') { expect { run }.to output(line).to_stdout }
+    it('loads the roster') { run }
   end
 
   describe 'with two names' do
     let(:words) { %w[@ otter @ crow timeout] }
 
-    before { dont_allow(record).set_timeout(anything) }
+    before do
+      dont_allow(record).set_timeout(anything)
+      mock(terminal).warn(Dude::Helpers::Usage::TEXT)
+      mock(terminal).exit(1) { raise SystemExit }
+    end
 
-    it('is the usage') { expect { status }.to output(usage).to_stderr }
+    it('is the usage') { status }
   end
 
   describe 'with a dude that is not named' do
@@ -186,8 +205,12 @@ describe Dude::Helpers::Acts::TimeoutCommand do
   describe 'with a list filter' do
     let(:words) { %w[ls timeout 5] }
 
-    before { dont_allow(record).set_timeout(anything) }
+    before do
+      dont_allow(record).set_timeout(anything)
+      mock(terminal).warn(Dude::Helpers::Usage::TEXT)
+      mock(terminal).exit(1) { raise SystemExit }
+    end
 
-    it('is the usage') { expect { status }.to output(usage).to_stderr }
+    it('is the usage') { status }
   end
 end

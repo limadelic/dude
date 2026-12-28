@@ -38,18 +38,16 @@ describe Dude::Helpers::Acts::SortCommand do
     end
 
     context 'when the dudes are of one dom' do
-      let(:sorted) { "sorted: fig\n" }
-
       before do
         mock(Dude::Dom::Jobs::Sort).new('fig') { sorter }
         mock(sorter).call
+        mock(terminal).puts('sorted: fig')
       end
 
-      it('sorts the dom') { expect { run }.to output(sorted).to_stdout }
+      it('sorts the dom') { run }
     end
 
     context 'when the set has dudes of two doms' do
-      let(:sorted) { "sorted: fig\nsorted: plum\n" }
       let(:dudes) do
         [
           Dude::Helpers::Target::MoveTarget.new('wren', 'w1', 'fig'),
@@ -61,13 +59,14 @@ describe Dude::Helpers::Acts::SortCommand do
         mock(Dude::Dom::Jobs::Sort).new('fig') { sorter }
         mock(Dude::Dom::Jobs::Sort).new('plum') { sorter }
         mock(sorter).call.twice
+        mock(terminal).puts('sorted: fig')
+        mock(terminal).puts('sorted: plum')
       end
 
-      it('sorts each dom') { expect { run }.to output(sorted).to_stdout }
+      it('sorts each dom') { run }
     end
 
     context 'when a dude has no dom' do
-      let(:sorted) { "sorted: fig\n" }
       let(:dudes) do
         [
           Dude::Helpers::Target::MoveTarget.new('wren', 'w1', nil),
@@ -78,9 +77,10 @@ describe Dude::Helpers::Acts::SortCommand do
       before do
         mock(Dude::Dom::Jobs::Sort).new('fig') { sorter }
         mock(sorter).call
+        mock(terminal).puts('sorted: fig')
       end
 
-      it('sorts the other dom') { expect { run }.to output(sorted).to_stdout }
+      it('sorts the other dom') { run }
     end
 
     context 'when the set is empty' do

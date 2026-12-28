@@ -5,12 +5,16 @@ describe Dude::Helpers::Cli, '.help' do
   include RR::DSL
 
   let(:shell) { Thor::Shell::Basic.new }
-  let(:line) { /^Sentence commands: sing$/ }
-  let(:help) { expect { described_class.help(shell) } }
+  let(:help) { described_class.help(shell) }
 
-  before { mock(Dude::Grammar::Sentence).verbs.with_no_args { 'sing' } }
+  before do
+    mock(Dude::Grammar::Sentence).verbs.with_no_args { 'sing' }
+    stub(shell).print_table
+    stub(shell).say
+    mock(shell).say('Sentence commands: sing')
+  end
 
-  it('says the sentence commands') { help.to output(line).to_stdout }
+  it('says the sentence commands') { help }
 end
 
 describe Dude::Helpers::Cli, '.checked' do

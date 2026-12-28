@@ -1,5 +1,6 @@
 require_relative '../../../spec_helper'
 require_relative '../../../../lib/dude/helpers/acts/crew'
+require_relative '../../../../lib/dude/terminal'
 
 describe Dude::Helpers::Acts::Crew do
   include RR::DSL
@@ -85,10 +86,10 @@ describe Dude::Helpers::Acts::Crew do
     let(:clash) { { class: Dude::Refusal, message: text, status: 1 } }
     let(:text) { 'wren1 is there already' }
     let(:error) { raise_error(an_object_having_attributes(clash)) }
-    let(:refusal) { error.and output('').to_stdout }
     let(:aside) { [%w[wren wren1]] }
 
     before do
+      dont_allow(terminal).puts
       stub(kit).aside(:old) { aside }
       mock(kit).free!([wren], 'wren1', :old)
       dont_allow(kit).takeover
@@ -100,7 +101,7 @@ describe Dude::Helpers::Acts::Crew do
     end
 
     it 'refuses the name that the takeover gives, with no print or write' do
-      expect { sut.free!([wren], 'wren1') }.to refusal
+      expect { sut.free!([wren], 'wren1') }.to error
     end
 
     context 'when the name is free' do
@@ -111,11 +112,12 @@ describe Dude::Helpers::Acts::Crew do
   end
 
   describe '#rename' do
-    before { mock(kit).rename([wren], 'pine', :old) { :done } }
-
-    it('prints nothing') do
-      expect { sut.rename([wren], 'pine') }.not_to output.to_stdout
+    before do
+      dont_allow(terminal).puts
+      mock(kit).rename([wren], 'pine', :old) { :done }
     end
+
+    it('prints nothing') { sut.rename([wren], 'pine') }
   end
 
   describe '#check' do

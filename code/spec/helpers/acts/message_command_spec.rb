@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/acts/message_command'
+require_relative '../../../lib/dude/terminal'
 
 describe Dude::Helpers::Acts::MessageCommand do
   include RR::DSL
@@ -20,25 +21,20 @@ describe Dude::Helpers::Acts::MessageCommand do
       Dude::Helpers::Target::MoveTarget.new('elm.reed', 'r1', 'elm')
     ]
   end
-  let(:fern_sent) { "“please push your work” → sent to elm.fern\n" }
-  let(:reed_sent) { "“please push your work” → sent to elm.reed\n" }
-  let(:fern_held) { "“please push your work” → held by elm.fern\n" }
-  let(:fern_off) { "elm.fern is off\n" }
-  let(:fern_failed) { "elm.fern: no answer\n" }
-  let(:both_sent) { "#{fern_sent}#{reed_sent}" }
-  let(:off_sent) { "#{fern_off}#{reed_sent}" }
-  let(:held_sent) { "#{fern_held}#{reed_sent}" }
-  let(:failed_sent) { "#{fern_failed}#{reed_sent}" }
-  let(:none_off) { "elm.fern is off\nelm.reed is off\n" }
-  let(:zero) { "0 dudes\n" }
-  let(:zero_exit) { raise_error(quit).and output(zero).to_stdout }
+  let(:fern_sent) { '“please push your work” → sent to elm.fern' }
+  let(:reed_sent) { '“please push your work” → sent to elm.reed' }
+  let(:fern_held) { '“please push your work” → held by elm.fern' }
+  let(:fern_off) { 'elm.fern is off' }
+  let(:reed_off) { 'elm.reed is off' }
+  let(:fern_failed) { 'elm.fern: no answer' }
   let(:quit) { an_object_having_attributes(class: SystemExit, status: 1) }
-  let(:none_exit) { raise_error(quit).and output(none_off).to_stdout }
-  let(:failed_exit) { raise_error(quit).and output(failed_sent).to_stdout }
-  let(:silent_exit) { raise_error(SystemExit).and output('').to_stdout }
+  let(:zero_exit) { raise_error(quit) }
+  let(:none_exit) { raise_error(quit) }
+  let(:failed_exit) { raise_error(quit) }
+  let(:refused_exit) { raise_error(quit) }
+  let(:silent_exit) { raise_error(SystemExit) }
   let(:wide) { "that means more than one dude: name one\n" }
-  let(:usage) { "Usage: dude FILTERS [COMMAND]\n" }
-  let(:usage_exit) { raise_error(quit).and output(usage).to_stderr }
+  let(:usage_exit) { raise_error(quit) }
 
   def run = expect { sut.call }
 
@@ -46,10 +42,6 @@ describe Dude::Helpers::Acts::MessageCommand do
     sut.call
   rescue SystemExit => e
     e
-  end
-
-  def says(text)
-    expect { expect(quiet).to be_nil }.to output(text).to_stdout
   end
 
   before do
@@ -69,11 +61,13 @@ describe Dude::Helpers::Acts::MessageCommand do
       before do
         mock(Dude::Dudes::Talk::Message).new('elm.fern', text) { fern }.ordered
         mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }.ordered
+        mock(terminal).puts(fern_sent)
+        mock(terminal).puts(reed_sent)
       end
 
       it('sends the text to each dude in order') { expect(quiet).to be_nil }
 
-      it('says each dude that got it') { says(both_sent) }
+      it('says each dude that got it') { expect(quiet).to be_nil }
     end
 
     context 'when a dude is not live' do
@@ -82,27 +76,32 @@ describe Dude::Helpers::Acts::MessageCommand do
       before do
         dont_allow(Dude::Dudes::Talk::Message).new('elm.fern', text)
         mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }
+        mock(terminal).puts(fern_off)
+        mock(terminal).puts(reed_sent)
       end
 
-      it('says it is off, sends the rest') { says(off_sent) }
+      it('says it is off, sends the rest') { expect(quiet).to be_nil }
     end
 
     context 'when a dude is held' do
-      before { stub(fern).call { :held } }
+      before do
+        stub(fern).call { :held }
+        mock(terminal).puts(fern_held)
+        mock(terminal).puts(reed_sent)
+      end
 
-      it('says held by and exits 0') { says(held_sent) }
+      it('says held by and exits 0') { expect(quiet).to be_nil }
     end
 
     context 'when the gate refuses a dude' do
       let(:reason) { 'only elm talks to fern' }
-      let(:refused) { "#{reason}\n" }
-      let(:refused_exit) do
-        raise_error(quit).and output("#{refused}#{reed_sent}").to_stdout
-      end
 
       before do
         stub(gate).check('elm.fern', text, registry) { reason }
         dont_allow(Dude::Dudes::Talk::Message).new('elm.fern', text)
+        mock(terminal).puts(reason)
+        mock(terminal).puts(reed_sent)
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
       end
 
       it('says why, sends the rest and exits 1') { run.to refused_exit }
@@ -111,7 +110,12 @@ describe Dude::Helpers::Acts::MessageCommand do
     context 'when no dude is live' do
       let(:live) { [] }
 
-      before { dont_allow(Dude::Dudes::Talk::Message).new }
+      before do
+        dont_allow(Dude::Dudes::Talk::Message).new
+        mock(terminal).puts(fern_off)
+        mock(terminal).puts(reed_off)
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
+      end
 
       it('says each is off and exits 1') { run.to none_exit }
     end
@@ -120,6 +124,11 @@ describe Dude::Helpers::Acts::MessageCommand do
       let(:words) { %w[dom elm hi] }
       let(:dudes) { [] }
 
+      before do
+        mock(terminal).puts('0 dudes')
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
+      end
+
       it('prints 0 dudes and exits 1') { run.to zero_exit }
     end
 
@@ -127,12 +136,22 @@ describe Dude::Helpers::Acts::MessageCommand do
       let(:words) { %w[loops how are you] }
       let(:dudes) { [] }
 
+      before do
+        mock(terminal).puts('0 dudes')
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
+      end
+
       it('prints 0 dudes and exits 1') { run.to zero_exit }
     end
 
     context 'when the words are a nags filter and nobody is found' do
       let(:words) { %w[nags how are you] }
       let(:dudes) { [] }
+
+      before do
+        mock(terminal).puts('0 dudes')
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
+      end
 
       it('prints 0 dudes and exits 1') { run.to zero_exit }
     end
@@ -142,6 +161,9 @@ describe Dude::Helpers::Acts::MessageCommand do
         stub(fern).call { raise Dude::Dudes::Claude::Failed, 'no answer' }
         mock(Dude::Dudes::Talk::Message).new('elm.fern', text) { fern }
         mock(Dude::Dudes::Talk::Message).new('elm.reed', text) { reed }
+        mock(terminal).puts(fern_failed)
+        mock(terminal).puts(reed_sent)
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
       end
 
       it('prints the failure and the rest, exits 1') { run.to failed_exit }
@@ -151,12 +173,22 @@ describe Dude::Helpers::Acts::MessageCommand do
       let(:words) { %w[ls -color hi] }
       let(:dudes) { [] }
 
+      before do
+        mock(terminal).puts('0 dudes')
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
+      end
+
       it('is a message to the set') { run.to zero_exit }
     end
 
     context 'when a ls word is taken out of the set' do
       let(:words) { %w[ls -ls hi] }
       let(:dudes) { [] }
+
+      before do
+        mock(terminal).puts('0 dudes')
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
+      end
 
       it('is a message to the empty set') { run.to zero_exit }
     end
@@ -166,6 +198,7 @@ describe Dude::Helpers::Acts::MessageCommand do
 
       before do
         dont_allow(Dude::Dudes::Talk::Message).new
+        dont_allow(terminal).puts
         stub(targets).call { raise Dude::Refusal, 'no dude named gecko' }
       end
 
@@ -187,7 +220,11 @@ describe Dude::Helpers::Acts::MessageCommand do
     context 'when there is no filter' do
       let(:words) { %w[hi there] }
 
-      before { dont_allow(Dude::Dudes::Talk::Message).new }
+      before do
+        dont_allow(Dude::Dudes::Talk::Message).new
+        mock(terminal).warn(Dude::Helpers::Usage::TEXT)
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
+      end
 
       it('prints the usage and exits 1') { run.to usage_exit }
     end

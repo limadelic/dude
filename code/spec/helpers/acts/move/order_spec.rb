@@ -15,23 +15,22 @@ describe Dude::Helpers::Acts::MoveCommand do
   let(:fork_off) { [Dude::Dom::Unknown, 'crow is off'] }
   let(:taken) { [Dude::Refusal, 'pine is there already'] }
   let(:stop) { raise_error(SystemExit) }
-  let(:warning) { output("#{Dude::Helpers::Usage::TEXT}\n").to_stderr }
 
   before { stub(crew).dudes { dudes } }
 
   shared_examples 'a refusal' do |text|
     let(:error) { { class: Dude::Refusal, message: text, status: 1 } }
     let(:refusal) { raise_error(an_object_having_attributes(error)) }
-    let(:quiet) { output('').to_stdout }
 
     before do
+      dont_allow(terminal).puts
       dont_allow(crew).takeover
       dont_allow(crew).rename
       dont_allow(crew).rehome
       dont_allow(crew).move
     end
 
-    it('stops quietly') { expect { sut.call }.to refusal.and quiet }
+    it('stops quietly') { expect { sut.call }.to refusal }
   end
 
   shared_examples 'a move to' do |dom|
@@ -218,6 +217,8 @@ describe Dude::Helpers::Acts::MoveCommand do
 
     before do
       stub(crew).known?('pine dom') { false }
+      mock(terminal).warn(Dude::Helpers::Usage::TEXT)
+      mock(terminal).exit(1) { raise SystemExit }
       dont_allow(crew).open!
       dont_allow(crew).free!
       dont_allow(crew).check
@@ -227,7 +228,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       dont_allow(crew).move
     end
 
-    it('stops at usage') { expect { expect { sut.call }.to stop }.to warning }
+    it('stops at usage') { expect { sut.call }.to stop }
   end
 
   describe 'mv four words with dom in the second place' do
@@ -235,6 +236,8 @@ describe Dude::Helpers::Acts::MoveCommand do
 
     before do
       stub(crew).known?('pine dom plum extra') { false }
+      mock(terminal).warn(Dude::Helpers::Usage::TEXT)
+      mock(terminal).exit(1) { raise SystemExit }
       dont_allow(crew).open!
       dont_allow(crew).free!
       dont_allow(crew).check
@@ -244,7 +247,7 @@ describe Dude::Helpers::Acts::MoveCommand do
       dont_allow(crew).move
     end
 
-    it('stops at usage') { expect { expect { sut.call }.to stop }.to warning }
+    it('stops at usage') { expect { sut.call }.to stop }
   end
 
   describe 'a plain rename' do

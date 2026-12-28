@@ -1,5 +1,6 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/acts/color_command'
+require_relative '../../../lib/dude/terminal'
 
 describe Dude::Helpers::Acts::ColorCommand do
   include RR::DSL
@@ -12,8 +13,8 @@ describe Dude::Helpers::Acts::ColorCommand do
   let(:selection) { Object.new }
   let(:calls) { [] }
   let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: 'green' } }
-  let(:green) { "  \e[38;2;0;0;0;48;2;22;163;74mgreen\e[0m\n" }
-  let(:lost) { "lark has no session\n" }
+  let(:green) { "  \e[38;2;0;0;0;48;2;22;163;74mgreen\e[0m" }
+  let(:lost) { 'lark has no session' }
   let(:refusal) { "run this in a dude's session, with ! in front\n" }
   let(:order) { [[:paint, 'l1', 'green'], [:paint, 'f1', 'green'], [:list]] }
   let(:paints) { { 'l1' => true, 'f1' => true } }
@@ -52,13 +53,7 @@ describe Dude::Helpers::Acts::ColorCommand do
     error.status
   end
 
-  def status
-    out = $stdout
-    $stdout = StringIO.new
-    shown
-  ensure
-    $stdout = out
-  end
+  def status = shown
 
   describe 'without a filter' do
     let(:words) { %w[color] }
@@ -70,20 +65,20 @@ describe Dude::Helpers::Acts::ColorCommand do
       dont_allow(Dude::Helpers::Selection).new
     end
 
-    it 'prints the color of the caller' do
-      expect { run }.to output(green).to_stdout
-    end
+    context 'when the caller has a color' do
+      before { mock(terminal).puts(green) }
 
-    it 'paints nothing and lists nothing' do
-      run
+      it('prints the color of the caller') { run }
+
+      it('paints nothing and lists nothing') { run }
     end
 
     context 'when the caller has no color key' do
       let(:job) { { sessionId: 'sid', resumeSessionId: nil, color: nil } }
 
-      it 'prints default' do
-        expect { run }.to output("  default\n").to_stdout
-      end
+      before { mock(terminal).puts('  default') }
+
+      it('prints default') { run }
     end
 
     context 'when the caller has no session' do
@@ -136,9 +131,12 @@ describe Dude::Helpers::Acts::ColorCommand do
     context 'when a dude has no session before a good one' do
       let(:paints) { { 'l1' => false, 'f1' => true } }
 
-      it 'names the dude' do
-        expect { shown }.to output(lost).to_stdout
+      before do
+        mock(terminal).puts(lost)
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
       end
+
+      it('names the dude') { shown }
 
       it 'exits 1' do
         expect(status).to eq 1
@@ -152,6 +150,11 @@ describe Dude::Helpers::Acts::ColorCommand do
     context 'when a dude has no id' do
       let(:dudes) do
         [Dude::Helpers::Target::MoveTarget.new('lark', nil, 'fig')]
+      end
+
+      before do
+        mock(terminal).puts(lost)
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
       end
 
       it 'paints nothing, then lists the set' do
@@ -222,8 +225,10 @@ describe Dude::Helpers::Acts::ColorCommand do
       dont_allow(Dude::Dudes::Aside).takeover
     end
 
-    it 'reads the live holder and takes no removed dude over' do
-      expect { run }.to output(green).to_stdout
+    context 'when the holder has a session' do
+      before { mock(terminal).puts(green) }
+
+      it('reads the live holder and takes no removed dude over') { run }
     end
 
     context 'when the holder has no session' do
@@ -254,11 +259,13 @@ describe Dude::Helpers::Acts::ColorCommand do
     context 'with a set and no color' do
       let(:words) { %w[idol color] }
 
-      before { stub(ENV).[]('COLUMNS') { nil } }
-
-      it 'shows the usage' do
-        expect { status }.to output(/Usage/).to_stderr
+      before do
+        stub(ENV).[]('COLUMNS') { nil }
+        mock(terminal).warn(Dude::Helpers::Usage::TEXT)
+        mock(terminal).exit(1) { raise SystemExit.new(1) }
       end
+
+      it('shows the usage') { status }
     end
 
     context 'with a color' do
