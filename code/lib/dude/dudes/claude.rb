@@ -8,7 +8,11 @@ require_relative 'claude/start'
 require_relative '../shell'
 
 module Dude
+  def self.dudes = Dudes
+
   module Dudes
+    def self.claude = Claude
+
     class Claude
       UNSET = { 'ANTHROPIC_MODEL' => nil, 'CLAUDE_CODE_SUBAGENT_MODEL' => nil }
 

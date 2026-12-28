@@ -16,7 +16,7 @@ module Dude
       def self.wake(...) = Wake.new(...)
 
       class Wake
-        def initialize(name, session, folder, parked = Parked.new,
+        def initialize(name, session, folder, parked = Dudes.parked,
           registry = nil)
           @name = name
           @session = session

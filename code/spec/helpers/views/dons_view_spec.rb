@@ -1,51 +1,57 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/views/dons_view'
 
-describe Dude::Helpers::Views::DonsView do
-  let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[dons] }
-  let(:registry) { Object.new }
-  let(:dude_list) { Object.new }
+module Dude
+  module Helpers
+    module Views
+      describe DonsView do
+        let(:sut) { described_class.new(words, registry) }
+        let(:words) { %w[dons] }
+        let(:registry) { Object.new }
+        let(:dude_list) { Object.new }
 
-  before do
-    stub(Dude::Dudes::Lists::List).new { dude_list }
-    stub(dude_list).dons(minus: []) { 'plum' }
-  end
+        before do
+          stub(Dudes).list { dude_list }
+          stub(dude_list).dons(minus: []) { 'plum' }
+        end
 
-  def run
-    sut.call
-  rescue SystemExit
-    nil
-  end
+        def run
+          sut.call
+        rescue SystemExit
+          nil
+        end
 
-  def exit_one = having_attributes(status: 1)
+        def exit_one = having_attributes(status: 1)
 
-  describe '#call' do
-    context 'when no word is given' do
-      before { mock(terminal).puts('plum') }
+        describe '#call' do
+          context 'when no word is given' do
+            before { mock(terminal).puts('plum') }
 
-      it('prints the dons') { sut.call }
-    end
+            it('prints the dons') { sut.call }
+          end
 
-    context 'when a bare minus fork is given' do
-      let(:words) { %w[dons -fork] }
+          context 'when a bare minus fork is given' do
+            let(:words) { %w[dons -fork] }
 
-      before do
-        stub(dude_list).dons(minus: [{ forks: true }]) { 'alpha' }
-        mock(terminal).puts('alpha')
+            before do
+              stub(dude_list).dons(minus: [{ forks: true }]) { 'alpha' }
+              mock(terminal).puts('alpha')
+            end
+
+            it('prints the dons without the fork rows') { sut.call }
+          end
+
+          context 'when a word is no minus fork' do
+            let(:words) { %w[dons -nags] }
+
+            before { mock(terminal).warn(usage.text) }
+
+            it('prints the usage to stderr') { run }
+
+            it('exits 1') { expect { sut.call }.to raise_error(exit_one) }
+          end
+        end
       end
-
-      it('prints the dons without the fork rows') { sut.call }
-    end
-
-    context 'when a word is no minus fork' do
-      let(:words) { %w[dons -nags] }
-
-      before { mock(terminal).warn(Dude::Helpers::Usage::TEXT) }
-
-      it('prints the usage to stderr') { run }
-
-      it('exits 1') { expect { sut.call }.to raise_error(exit_one) }
     end
   end
 end

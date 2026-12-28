@@ -1,94 +1,100 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/helpers/power/drop_struck'
 
-describe Dude::Helpers::Power::DropStruck do
-  let(:sut) { described_class.new(words, registry) }
-  let(:words) { %w[@ walter rm] }
-  let(:registry) { Object.new }
-  let(:known) { Object.new }
-  let(:roster) { Object.new }
-  let(:forks) { {} }
-  let(:hidden) { ['walter'] }
+module Dude
+  module Helpers
+    module Power
+      describe DropStruck do
+        let(:sut) { described_class.new(words, registry) }
+        let(:words) { %w[@ walter rm] }
+        let(:registry) { Object.new }
+        let(:known) { Object.new }
+        let(:roster) { Object.new }
+        let(:forks) { {} }
+        let(:hidden) { ['walter'] }
 
-  before do
-    stub(registry).removed_rows { forks }
-    stub(Dude::Dudes::Lists::Known).new(registry) { known }
-    stub(known).hidden { hidden }
-    stub(Dude::Dudes::Roster).new { roster }
-  end
+        before do
+          stub(registry).removed_rows { forks }
+          stub(Dudes).known(registry) { known }
+          stub(known).hidden { hidden }
+          stub(Dudes).roster { roster }
+        end
 
-  describe '#call' do
-    context 'when the words name a struck dude' do
-      before { mock(roster).drop('dudes', 'walter') }
+        describe '#call' do
+          context 'when the words name a struck dude' do
+            before { mock(roster).drop('dudes', 'walter') }
 
-      it 'drops the dude for good and returns its name' do
-        expect(sut.call).to eq ['walter']
-      end
-    end
+            it 'drops the dude for good and returns its name' do
+              expect(sut.call).to eq ['walter']
+            end
+          end
 
-    context 'when the struck dude has a removed fork' do
-      let(:forks) { { 'walter ⑂ dew' => { 'parent' => 'walter' } } }
+          context 'when the struck dude has a removed fork' do
+            let(:forks) { { 'walter ⑂ dew' => { 'parent' => 'walter' } } }
 
-      before do
-        mock(roster).drop('dudes', 'walter ⑂ dew').ordered
-        mock(roster).drop('dudes', 'walter').ordered
-      end
+            before do
+              mock(roster).drop('dudes', 'walter ⑂ dew').ordered
+              mock(roster).drop('dudes', 'walter').ordered
+            end
 
-      it 'drops the fork before the dude' do
-        expect(sut.call).to eq ['walter']
-      end
-    end
+            it 'drops the fork before the dude' do
+              expect(sut.call).to eq ['walter']
+            end
+          end
 
-    context 'when a removed fork belongs to another dude' do
-      let(:forks) { { 'reed ⑂ dew' => { 'parent' => 'reed' } } }
+          context 'when a removed fork belongs to another dude' do
+            let(:forks) { { 'reed ⑂ dew' => { 'parent' => 'reed' } } }
 
-      before do
-        stub(roster).drop
-        dont_allow(roster).drop('dudes', 'reed ⑂ dew')
-      end
+            before do
+              stub(roster).drop
+              dont_allow(roster).drop('dudes', 'reed ⑂ dew')
+            end
 
-      it 'leaves that fork in the roster' do
-        expect(sut.call).to eq ['walter']
-      end
-    end
+            it 'leaves that fork in the roster' do
+              expect(sut.call).to eq ['walter']
+            end
+          end
 
-    context 'when the name has a live session' do
-      let(:hidden) { [] }
+          context 'when the name has a live session' do
+            let(:hidden) { [] }
 
-      before { dont_allow(roster).drop }
+            before { dont_allow(roster).drop }
 
-      it 'drops nothing and returns nothing' do
-        expect(sut.call).to be_nil
-      end
-    end
+            it 'drops nothing and returns nothing' do
+              expect(sut.call).to be_nil
+            end
+          end
 
-    context 'when the words mix a struck dude with a live one' do
-      let(:words) { %w[@ walter kent rm] }
+          context 'when the words mix a struck dude with a live one' do
+            let(:words) { %w[@ walter kent rm] }
 
-      before { dont_allow(roster).drop }
+            before { dont_allow(roster).drop }
 
-      it 'drops nothing and leaves the set to the refusal' do
-        expect(sut.call).to be_nil
-      end
-    end
+            it 'drops nothing and leaves the set to the refusal' do
+              expect(sut.call).to be_nil
+            end
+          end
 
-    context 'when a glob comes beside the struck dude' do
-      let(:words) { %w[@ walter *zz* rm] }
+          context 'when a glob comes beside the struck dude' do
+            let(:words) { %w[@ walter *zz* rm] }
 
-      before { dont_allow(roster).drop }
+            before { dont_allow(roster).drop }
 
-      it 'drops nothing and returns nothing' do
-        expect(sut.call).to be_nil
-      end
-    end
+            it 'drops nothing and returns nothing' do
+              expect(sut.call).to be_nil
+            end
+          end
 
-    context 'when no name is given' do
-      let(:words) { %w[rm] }
+          context 'when no name is given' do
+            let(:words) { %w[rm] }
 
-      before { dont_allow(roster).drop }
+            before { dont_allow(roster).drop }
 
-      it 'drops nothing and returns nothing' do
-        expect(sut.call).to be_nil
+            it 'drops nothing and returns nothing' do
+              expect(sut.call).to be_nil
+            end
+          end
+        end
       end
     end
   end

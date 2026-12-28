@@ -18,6 +18,7 @@ module Spec
     def usage = Dude.usage
     def palette = Dude.backgrounds
     def named_type = Dude.filters.named
+    def claude_class = Dude.dudes.claude
 
     def strip(s)
       s.gsub(/\e\[[0-9;]*m/, '')
