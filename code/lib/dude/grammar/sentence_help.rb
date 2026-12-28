@@ -3,6 +3,8 @@ require_relative '../terminal'
 
 module Dude
   module Grammar
+    def self.help = SentenceHelp
+
     module SentenceHelp
       LINES = {
         'ls' => ['ls', 'List your dudes'],

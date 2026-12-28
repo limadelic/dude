@@ -23,6 +23,8 @@ require_relative '../pomo/command'
 
 module Dude
   module Helpers
+    def self.cli = Cli
+
     class Cli < Command
       extend Entry::SentenceEntry
       extend Grammar::SentenceHelp

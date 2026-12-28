@@ -13,6 +13,8 @@ require_relative '../registry'
 module Dude
   module Helpers
     module Entry
+      def self.sentence = SentenceEntry
+
       module SentenceEntry
         include Usage
 

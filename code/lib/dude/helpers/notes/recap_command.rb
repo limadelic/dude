@@ -11,7 +11,11 @@ require_relative '../../files'
 
 module Dude
   module Helpers
+    def self.recap(...) = Notes.recap(...)
+
     module Notes
+      def self.recap = RecapCommand
+
       class RecapCommand < Command
         default_task :line
 

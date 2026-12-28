@@ -2,7 +2,11 @@ require_relative '../commands'
 
 module Dude
   module Grammar
+    def self.number(...) = CommandShapes.number(...)
+
     class CommandShapes
+      def self.number = NUMBER
+
       NUMBER = /\A\d+\z/
       JOIN = '⑂'
 

@@ -5,6 +5,8 @@ require_relative '../refusal'
 module Dude
   module Grammar
     class LeadingName
+      def self.verbs = VERBS
+
       VERBS = %w[on off rm -rm mv color timeout]
       FORK = '⑂'
       KEYWORDS = Sentence::FILTERS.select { |_, takes| takes }.keys

@@ -6,6 +6,8 @@ require_relative 'list_rows'
 module Dude
   module Helpers
     module Views
+      def self.list_command(...) = ListCommand.new(...)
+
       class ListCommand
         def initialize(words, registry)
           @words = words

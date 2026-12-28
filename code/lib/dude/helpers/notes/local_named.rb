@@ -6,6 +6,8 @@ require_relative '../selection'
 module Dude
   module Helpers
     module Notes
+      def self.local_named(...) = LocalNamed.new(...)
+
       class LocalNamed
         def initialize(words, registry)
           @words = words

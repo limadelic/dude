@@ -1,5 +1,7 @@
 module Dude
   module Grammar
+    def self.fork_last = ForkLast
+
     class ForkLast
       def self.call(args)
         words = args.flat_map(&:split)

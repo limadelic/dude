@@ -12,6 +12,8 @@ require_relative 'value_group'
 
 module Dude
   module Grammar
+    def self.switch_name = SwitchName
+
     class SwitchName
       WORDS = LeadingName::VERBS
       GROUPS = ['mv', *ValueGroup::PATTERNS.keys]

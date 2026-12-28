@@ -4,7 +4,14 @@ require_relative 'one_value'
 
 module Dude
   module Grammar
+    def self.filters(...) = Sentence.filters(...)
+    def self.sentence(...) = Sentence.new(...)
+    def self.the_sentence = Sentence
+
     class Sentence
+      def self.filters = FILTERS
+      def self.minus = MINUS
+
       SHAPES = CommandShapes.new
       FILTERS = {
         'doms' => false, 'dons' => false,
@@ -40,10 +47,8 @@ module Dude
       end
 
       def self.filter_words
-        [*plain_words, *Filters::SETS.words, *named_words].join(' ')
+        [*FILTERS.reject { _2 }.keys, *Filters::SETS.words, *named_words] * ' '
       end
-
-      def self.plain_words = FILTERS.reject { |_, takes| takes }.keys
 
       def self.named_words
         FILTERS.select { _2 }.keys.map { "#{_1} NAME".delete_prefix('@ ') }

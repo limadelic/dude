@@ -3,7 +3,11 @@ require_relative '../../dudes/claude'
 
 module Dude
   module Helpers
+    def self.attempt(...) = Power.attempt(...)
+
     module Power
+      def self.attempt = Attempt
+
       module Attempt
         def self.call(name)
           yield

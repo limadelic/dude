@@ -4,6 +4,8 @@ require_relative '../dudes/parentage'
 
 module Dude
   module Helpers
+    def self.caller_local(...) = CallerLocal.new(...)
+
     class CallerLocal
       def initialize(registry)
         @registry = registry

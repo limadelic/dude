@@ -8,6 +8,9 @@ require_relative 'sentence'
 
 module Dude
   module Grammar
+    def self.base_section = SectionName
+    def self.section_name(...) = SectionName.new(...)
+
     class SectionName
       VERBS = [*Local::Body.words, 'plan']
 

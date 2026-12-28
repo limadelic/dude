@@ -5,6 +5,8 @@ require_relative '../refusal'
 module Dude
   module Helpers
     module Usage
+      def self.text = TEXT
+
       TEXT = 'Usage: dude FILTERS [COMMAND]'
 
       def usage

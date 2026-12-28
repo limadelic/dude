@@ -13,6 +13,8 @@ require_relative '../../terminal'
 module Dude
   module Helpers
     module Notes
+      def self.local_edit(...) = LocalEdit.new(...)
+
       class LocalEdit
         RILEY = 'only the human writes the riley'
 
