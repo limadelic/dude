@@ -227,6 +227,22 @@ describe Dude::Dom::Jobs::Move do
     it('moves nothing') { sut.call }
   end
 
+  describe 'a cleared job' do
+    before do
+      stub_files
+      files[state_path] = JSON.pretty_generate(
+        state.merge('sessionId' => 'old9', 'resumeSessionId' => id)
+      )
+      stub(FileUtils).mkdir_p
+      stub(File).symlink
+      stub(live_file).merge
+      mock(FileUtils).mv(source, linked)
+      mock(job_file).merge(moved_state)
+    end
+
+    it('moves the log of the session of now, not the first one') { sut.call }
+  end
+
   describe 'with a place' do
     let(:place) { "#{label}/den" }
     let(:placed_state) do

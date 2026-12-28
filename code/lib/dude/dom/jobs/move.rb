@@ -36,7 +36,8 @@ module Dude
         end
 
         def session_id(state_path)
-          JSON.parse(File.read(state_path))['sessionId']
+          json = JSON.parse(File.read(state_path))
+          json['resumeSessionId'] || json['sessionId']
         end
 
         def moving?(label, id)
