@@ -1,3 +1,4 @@
+require_relative '../../job/find'
 require_relative '../../uninstall/real_path'
 
 module Dude
@@ -22,7 +23,7 @@ module Dude
         private
 
         def job(row)
-          @jobs.find { |job| job[:sessionId] == row['sessionId'] }
+          Dude::Job::Find.among(@jobs, row['sessionId'])
         end
       end
     end

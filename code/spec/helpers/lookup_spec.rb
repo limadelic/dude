@@ -1,5 +1,7 @@
 require_relative '../spec_helper'
 require_relative '../../lib/dude/helpers/lookup'
+require_relative '../../lib/dude/job/find'
+require_relative '../../lib/dude/job/state'
 
 describe Dude::Helpers::Lookup do
   include RR::DSL
@@ -12,6 +14,7 @@ describe Dude::Helpers::Lookup do
   before do
     stub(Dude::Dudes::Sleep::Parked).new { parked }
     stub(parked).read { { 'wren' => { 'id' => 'o1' } } }
+    stub(Dude::Job::Find).session(anything) { nil }
   end
 
   describe '#id' do
@@ -64,6 +67,36 @@ describe Dude::Helpers::Lookup do
       before { stub(parked).read { {} } }
 
       it 'gives the roster id' do
+        expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w1'
+      end
+    end
+
+    context 'when the job of the row has a resume session' do
+      let(:rows) { [] }
+
+      before do
+        stub(parked).read { {} }
+        stub(Dude::Job::Find).session('w1') { '/jobs/w1/state.json' }
+        stub(Dude::Job::State).read('/jobs/w1/state.json') do
+          { 'resumeSessionId' => 'w2' }
+        end
+      end
+
+      it 'gives the resume session of the job' do
+        expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w2'
+      end
+    end
+
+    context 'when the job of the row has no resume session' do
+      let(:rows) { [] }
+
+      before do
+        stub(parked).read { {} }
+        stub(Dude::Job::Find).session('w1') { '/jobs/w1/state.json' }
+        stub(Dude::Job::State).read('/jobs/w1/state.json') { {} }
+      end
+
+      it 'gives the id of the row' do
         expect(sut.id('wren', { 'id' => 'w1' })).to eq 'w1'
       end
     end

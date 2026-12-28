@@ -7,6 +7,11 @@ module Dude
         new('sessionId', id).call || new('resumeSessionId', id).call
       end
 
+      def self.among(jobs, id)
+        jobs.find { |job| job[:sessionId] == id } ||
+          jobs.find { |job| job[:resumeSessionId] == id }
+      end
+
       def initialize(key, value)
         @key = key
         @value = value

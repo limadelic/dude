@@ -1,4 +1,6 @@
 require_relative '../dudes/sleep/parked'
+require_relative '../job/find'
+require_relative '../job/state'
 
 module Dude
   module Helpers
@@ -10,10 +12,18 @@ module Dude
       def id(name, row)
         return row['id'] if row['removed']
 
-        live(name, row['id']) || parked(name) || row['id'] || stopped(name)
+        live(name, row['id']) || parked(name) || resumed(row['id']) ||
+          stopped(name)
       end
 
       private
+
+      def resumed(id)
+        path = Dude::Job::Find.session(id)
+        return id unless path
+
+        Dude::Job::State.read(path)['resumeSessionId'] || id
+      end
 
       def live(name, roster)
         hit = pick(live_rows(name), roster)

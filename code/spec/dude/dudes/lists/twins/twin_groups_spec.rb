@@ -35,6 +35,12 @@ describe Dude::Dudes::Lists::TwinGroups do
     expect(colors([{ sessionId: 'two', color: 'red' }])).to eq [nil, 'red']
   end
 
+  context 'with a job found by its resume session' do
+    let(:jobs) { [{ sessionId: 'old', resumeSessionId: 'two', color: 'red' }] }
+
+    it('gives the color of the job') { expect(colors(jobs)).to eq [nil, 'red'] }
+  end
+
   it 'has no twins for one session in two rows' do
     expect(groups([row('one'), row('one')])).to eq []
   end

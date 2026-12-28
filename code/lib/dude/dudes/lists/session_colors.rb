@@ -1,5 +1,6 @@
 require_relative '../sleep/parked'
 require_relative '../../dom/store'
+require_relative '../../job/find'
 
 module Dude
   module Dudes
@@ -65,12 +66,8 @@ module Dude
         def color(session_id)
           return unless session_id
 
-          name = @jobs.find { |item| matches?(item, session_id) }&.dig(:color)
+          name = Dude::Job::Find.among(@jobs, session_id)&.dig(:color)
           name if BACKGROUNDS.key?(name)
-        end
-
-        def matches?(job, session_id)
-          [job[:sessionId], job[:resumeSessionId]].include?(session_id)
         end
       end
     end

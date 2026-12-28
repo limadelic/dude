@@ -1,3 +1,5 @@
+require_relative '../../job/find'
+
 module Dude
   module Dudes
     module Lists
@@ -24,7 +26,7 @@ module Dude
         end
 
         def job(row)
-          @jobs.find { |job| job[:sessionId] == row['sessionId'] }
+          Dude::Job::Find.among(@jobs, row['sessionId'])
         end
       end
     end
