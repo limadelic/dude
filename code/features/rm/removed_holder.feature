@@ -12,7 +12,7 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       """
       {
         "doms": {},
-        "silos": {
+        "dudes": {
           "dude2": {
             "id": "7f1a2b60-3000-4000-8000-000000003000",
             "type": "solo",
@@ -35,7 +35,7 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       """
       {
         "doms": {},
-        "silos": {
+        "dudes": {
           "dude2": {
             "id": "7f1a2b60-3000-4000-8000-000000003000",
             "type": "solo",
@@ -62,7 +62,7 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       """
       {
         "doms": {},
-        "silos": {
+        "dudes": {
           "dude2": {
             "id": "7f1a2b60-3000-4000-8000-000000003000",
             "type": "solo",
@@ -87,7 +87,7 @@ Feature: A removed dude keeps its row when the live dude of its name gets a comm
       """
       {
         "doms": {},
-        "silos": {
+        "dudes": {
           "dude2": {
             "id": "7f1a2b60-3000-4000-8000-000000003000",
             "type": "solo",

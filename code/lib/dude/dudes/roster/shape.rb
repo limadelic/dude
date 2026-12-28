@@ -9,7 +9,7 @@ module Dude
         def call
           return @data unless @data.is_a?(Hash)
 
-          @data.transform_keys { _1 == 'dudes' ? 'silos' : _1 }
+          @data.transform_keys { _1 == 'silos' ? 'dudes' : _1 }
         end
       end
     end

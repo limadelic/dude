@@ -32,7 +32,7 @@ Feature: Rm takes a removed dude out of ls for good
     * > cat ~/.claude/dude/roster.json
       """
       {
-        "silos": {
+        "dudes": {
           "reed": {
             "id": "7f1a2b80-3000-4000-8000-000000003020",
             "type": "solo"

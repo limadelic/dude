@@ -43,7 +43,7 @@ module Dude
         end
 
         def mark(name, id)
-          Dude::Dudes::Roster.new.remove('silos', name, id)
+          Dude::Dudes::Roster.new.remove('dudes', name, id)
         end
 
         def run(targets)

@@ -60,7 +60,7 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(targets).call { dudes }
           stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           mock(park).call.ordered
-          mock(writer).remove('silos', 'otter', 'o1').ordered
+          mock(writer).remove('dudes', 'otter', 'o1').ordered
         end
 
         it 'parks the dude, then marks it, then prints it' do
@@ -81,12 +81,12 @@ describe Dude::Helpers::Power::RetireCommand do
         end
       end
 
-      context 'when the dude is marked in the silos group' do
+      context 'when the dude is marked in the dudes group' do
         before do
           stub(targets).call { dudes }
           stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           stub(park).call
-          mock(writer).remove('silos', 'otter', 'o1')
+          mock(writer).remove('dudes', 'otter', 'o1')
         end
 
         it 'marks the dude by its own id and prints it' do
@@ -99,7 +99,7 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(targets).call { dudes }
           stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           stub(park).call { nil }
-          mock(writer).remove('silos', 'otter', 'o1')
+          mock(writer).remove('dudes', 'otter', 'o1')
         end
 
         it 'marks the dude and prints it' do
@@ -117,7 +117,7 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(targets).call { dudes }
           mock(Dude::Dudes::Sleep::Park).new(kit, nil, dead: true) { park }
           stub(park).call
-          mock(writer).remove('silos', kit, nil)
+          mock(writer).remove('dudes', kit, nil)
         end
 
         it 'marks the fork removed and prints it' do
@@ -160,7 +160,7 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(writer).remove
           stub(registry).roster { { fork => { 'id' => 'd1' } } }
           dont_allow(Dude::Dudes::Sleep::Park).new(fork, anything, anything)
-          dont_allow(writer).remove('silos', fork, anything)
+          dont_allow(writer).remove('dudes', fork, anything)
         end
 
         it 'parks and marks only the named dude' do
@@ -183,7 +183,7 @@ describe Dude::Helpers::Power::RetireCommand do
         end
 
         context 'when it marks the failed dude' do
-          before { mock(writer).remove('silos', 'otter', 'o1') }
+          before { mock(writer).remove('dudes', 'otter', 'o1') }
 
           it 'marks the failed dude' do
             exit_status
@@ -191,7 +191,7 @@ describe Dude::Helpers::Power::RetireCommand do
         end
 
         context 'when it gives the next dude its turn' do
-          before { mock(writer).remove('silos', 'gull', 'g1') }
+          before { mock(writer).remove('dudes', 'gull', 'g1') }
 
           it 'prints the failure, then the next dude' do
             expect { exit_status }.to output(both).to_stdout
@@ -241,7 +241,7 @@ describe Dude::Helpers::Power::RetireCommand do
             end
             mock(retirement).remove.ordered
             mock(park).call.ordered
-            mock(writer).remove('silos', 'otter', 'o1').ordered
+            mock(writer).remove('dudes', 'otter', 'o1').ordered
           end
 
           it 'marks the dom before the dudes' do
@@ -268,7 +268,7 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           stub(park).call
           dont_allow(Dude::Dom::Retirement).new
-          mock(writer).remove('silos', 'otter', 'o1')
+          mock(writer).remove('dudes', 'otter', 'o1')
         end
 
         it 'removes the dude and leaves the dom row as it is' do
@@ -284,7 +284,7 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           stub(park).call
           dont_allow(Dude::Dom::Retirement).new
-          mock(writer).remove('silos', 'otter', 'o1')
+          mock(writer).remove('dudes', 'otter', 'o1')
         end
 
         it 'removes the dude and leaves the dom row as it is' do
@@ -300,7 +300,7 @@ describe Dude::Helpers::Power::RetireCommand do
           stub(Dude::Dudes::Sleep::Park).new('otter', 'o1', dead: true) { park }
           stub(park).call
           dont_allow(Dude::Dom::Retirement).new
-          mock(writer).remove('silos', 'otter', 'o1')
+          mock(writer).remove('dudes', 'otter', 'o1')
         end
 
         it 'removes the dude and leaves the dom row as it is' do

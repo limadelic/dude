@@ -45,7 +45,7 @@ describe Dude::Uninstall::RosterFile do
       stub(files).exist?(path) { true }
       stub(lock).hold { |&work| work.call }
       stub(files).read(path) { text }
-      mock(store).write({ 'silos' => { 'b' => {} }, 'doms' => {} })
+      mock(store).write({ 'dudes' => { 'b' => {} }, 'doms' => {} })
     end
 
     it('writes the roster without the gone dude') { sut.run(['a'], []) }

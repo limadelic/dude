@@ -189,7 +189,7 @@ describe Dude::Uninstall::RosterFile do
 
     before do
       dont_allow(Dude::Uninstall::Mover).move(path, copy)
-      mock(store).write({ 'silos' => {}, 'doms' => {}, 'x' => ['y'] })
+      mock(store).write({ 'dudes' => {}, 'doms' => {}, 'x' => ['y'] })
     end
 
     it('cuts the row and keeps the key') { expect(sut.run(['a'], [])).to eq [] }
@@ -217,7 +217,7 @@ describe Dude::Uninstall::RosterFile do
     context 'when it runs' do
       let(:left) do
         {
-          'silos' => { 'b' => { 'x' => 1 }, 'c' => {} },
+          'dudes' => { 'b' => { 'x' => 1 }, 'c' => {} },
           'doms' => { 'e' => {} }
         }
       end
@@ -234,7 +234,7 @@ describe Dude::Uninstall::RosterFile do
       { 'silos' => { 'a' => {} }, 'doms' => { 'd' => {} }, 'x' => 'keep' }
     end
 
-    before { mock(store).write({ 'silos' => {}, 'doms' => {}, 'x' => 'keep' }) }
+    before { mock(store).write({ 'dudes' => {}, 'doms' => {}, 'x' => 'keep' }) }
 
     it('keeps the other top key') { expect(sut.run(['a'], ['d'])).to eq [] }
   end
@@ -243,7 +243,7 @@ describe Dude::Uninstall::RosterFile do
     reads
     let(:roster) { { 'silos' => { 'a' => {} }, 'doms' => { 'd' => {} } } }
 
-    before { mock(store).write({ 'silos' => {}, 'doms' => { 'd' => {} } }) }
+    before { mock(store).write({ 'dudes' => {}, 'doms' => { 'd' => {} } }) }
 
     it('cuts the row and keeps the dom') { expect(sut.run(['a'], [])).to eq [] }
   end
@@ -287,7 +287,7 @@ describe Dude::Uninstall::RosterFile do
     before do
       dont_allow(tools).cp(path, copy)
       dont_allow(tools).mkdir_p('/f/dude')
-      mock(store).write({ 'silos' => { 'b' => {} }, 'doms' => {} })
+      mock(store).write({ 'dudes' => { 'b' => {} }, 'doms' => {} })
     end
 
     it('has no note when it cuts') { expect(sut.run(['a'], [])).to eq [] }
@@ -297,7 +297,7 @@ describe Dude::Uninstall::RosterFile do
     reads
     let(:stuck) { "#{name} (cannot write)" }
 
-    let(:left) { { 'silos' => { 'b' => {} }, 'doms' => {} } }
+    let(:left) { { 'dudes' => { 'b' => {} }, 'doms' => {} } }
 
     before do
       mock(store).write(left) { raise Errno::EACCES }
@@ -311,7 +311,7 @@ describe Dude::Uninstall::RosterFile do
     reads
     let(:stuck) { "#{name} (cannot write)" }
 
-    let(:left) { { 'silos' => { 'b' => {} }, 'doms' => {} } }
+    let(:left) { { 'dudes' => { 'b' => {} }, 'doms' => {} } }
 
     before do
       mock(store).write(left) { raise Errno::ENOSPC }

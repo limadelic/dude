@@ -50,9 +50,9 @@ module Dude
       end
 
       def mark_was(name, was)
-        write('silos', [name]) do |data|
-          row = data['silos'].delete(name)
-          data['silos'][name] = row.merge('was' => was)
+        write('dudes', [name]) do |data|
+          row = data['dudes'].delete(name)
+          data['dudes'][name] = row.merge('was' => was)
         end
       end
 
@@ -78,7 +78,7 @@ module Dude
       end
 
       def rename(names, homes)
-        write('silos', [*names.keys, *names.values]) do |data|
+        write('dudes', [*names.keys, *names.values]) do |data|
           Renamer.new(names, homes).call(data)
         end
       end

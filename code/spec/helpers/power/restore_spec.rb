@@ -26,7 +26,7 @@ describe Dude::Helpers::Power::Restore do
 
   def mock_unmarks
     targets.each do |name, _id, _folder|
-      mock(writer).restore('silos', name).ordered
+      mock(writer).restore('dudes', name).ordered
     end
     mock(Dude::Helpers::Power::Relaunch).new(targets) { relaunch }.ordered
     stub(relaunch).call { results }

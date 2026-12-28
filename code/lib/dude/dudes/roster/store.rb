@@ -14,7 +14,7 @@ module Dude
         def read
           Shape.new(JSON.load_file(@path)).call
         rescue Errno::ENOENT
-          { 'doms' => {}, 'silos' => {} }
+          { 'doms' => {}, 'dudes' => {} }
         end
 
         def save(data)

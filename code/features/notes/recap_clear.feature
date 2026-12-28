@@ -9,7 +9,7 @@ Feature: Recap after a clear
     * > cat ~/.claude/dude/roster.json
       """
       {
-        "silos": {
+        "dudes": {
           "lark": {
             "id": "7d3e9a10-4000-4000-8000-000000000002",
             "emoji": "🪨",
@@ -36,7 +36,7 @@ Feature: Recap after a clear
     * > cat ~/.claude/dude/roster.json
       """
       {
-        "silos": {
+        "dudes": {
           "lark": {
             "id": "7d3e9a10-4000-4000-8000-000000000002",
             "emoji": "🪨",

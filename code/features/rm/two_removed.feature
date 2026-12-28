@@ -20,7 +20,7 @@ Feature: -rm brings back the last of two removed dudes of one name
       """
       {
         "doms": {},
-        "silos": {
+        "dudes": {
           "dude1": {
             "id": "7f1a2b62-3000-4000-8000-000000003002",
             "type": "solo",

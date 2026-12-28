@@ -91,7 +91,7 @@ module Dude
 
       def assign(raw)
         data = Dudes::Roster::Shape.new(raw).call
-        @all = data.dig('silos') || {}
+        @all = data.dig('dudes') || {}
         @all_doms = data.dig('doms') || {}
         @roster, @removed_rows = views(@all)
         @doms = @all_doms.reject { |_, row| row['removed'] }

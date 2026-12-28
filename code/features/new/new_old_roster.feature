@@ -8,7 +8,7 @@ Feature: New writes into the old roster file when only that one is there
     * > cat ~/dude/silos/silo/.claude/skills/silo/silos.json
       """
       {
-        "silos": {
+        "dudes": {
           "wren": {
             "id": "7f1a2b3c-0601-4000-8000-000000000601",
             "emoji": "🐦",

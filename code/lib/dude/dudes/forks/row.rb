@@ -10,11 +10,11 @@ module Dude
           @suffix = suffix
         end
 
-        def hold = Roster.new.add('silos', @name, row(nil))
+        def hold = Roster.new.add('dudes', @name, row(nil))
 
-        def seat(id) = Roster.new.add('silos', @name, row(id))
+        def seat(id) = Roster.new.add('dudes', @name, row(id))
 
-        def drop = Roster.new.drop('silos', @name)
+        def drop = Roster.new.drop('dudes', @name)
 
         private
 

@@ -21,7 +21,7 @@ describe Dude::Helpers::Power::DropStruck do
 
   describe '#call' do
     context 'when the words name a struck dude' do
-      before { mock(roster).drop('silos', 'walter') }
+      before { mock(roster).drop('dudes', 'walter') }
 
       it 'drops the dude for good and returns its name' do
         expect(sut.call).to eq ['walter']
@@ -32,8 +32,8 @@ describe Dude::Helpers::Power::DropStruck do
       let(:forks) { { 'walter ⑂ dew' => { 'parent' => 'walter' } } }
 
       before do
-        mock(roster).drop('silos', 'walter ⑂ dew').ordered
-        mock(roster).drop('silos', 'walter').ordered
+        mock(roster).drop('dudes', 'walter ⑂ dew').ordered
+        mock(roster).drop('dudes', 'walter').ordered
       end
 
       it 'drops the fork before the dude' do
@@ -46,7 +46,7 @@ describe Dude::Helpers::Power::DropStruck do
 
       before do
         stub(roster).drop
-        dont_allow(roster).drop('silos', 'reed ⑂ dew')
+        dont_allow(roster).drop('dudes', 'reed ⑂ dew')
       end
 
       it 'leaves that fork in the roster' do

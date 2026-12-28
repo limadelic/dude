@@ -14,7 +14,7 @@ describe Dude::Local::Recap::Seat do
     stub(Dude::Local::Session).new('new', '/fig') { current }
     stub(Dude::Local::Session).new('old', '/fig') { previous }
     stub(current).name { 'silo' }
-    stub(roster).row('silos', 'silo') { row }
+    stub(roster).row('dudes', 'silo') { row }
   end
 
   describe '#call' do
@@ -24,7 +24,7 @@ describe Dude::Local::Recap::Seat do
       before { stub(previous).live? { false } }
 
       context 'when the row has the id of a session that is gone' do
-        it('sets the id') { mock(roster).reseat('silos', 'silo', 'new') }
+        it('sets the id') { mock(roster).reseat('dudes', 'silo', 'new') }
       end
 
       context 'when the row has the id of this session' do

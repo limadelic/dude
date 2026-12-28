@@ -30,8 +30,8 @@ module Dude
         def hidden = Dude::Dudes::Lists::Known.new(@registry).hidden
 
         def drop(name)
-          forks(name).each { |fork| roster.drop('silos', fork) }
-          roster.drop('silos', name)
+          forks(name).each { |fork| roster.drop('dudes', fork) }
+          roster.drop('dudes', name)
         end
 
         def forks(name)

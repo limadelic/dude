@@ -4,17 +4,23 @@ require_relative '../../../../lib/dude/dudes/roster/shape'
 describe Dude::Dudes::Roster::Shape do
   let(:sut) { described_class.new(data) }
 
-  describe 'with the silos key' do
+  describe 'with the old silos key' do
     let(:data) { { 'silos' => { 'oak' => {} }, 'doms' => {} } }
+    let(:rows) { { 'dudes' => { 'oak' => {} }, 'doms' => {} } }
 
-    it('keeps the rows under silos') { expect(sut.call).to eq(data) }
+    it('gives the rows under dudes') { expect(sut.call).to eq(rows) }
   end
 
   describe 'with the dudes key' do
     let(:data) { { 'dudes' => { 'oak' => {} }, 'doms' => {} } }
-    let(:rows) { { 'silos' => { 'oak' => {} }, 'doms' => {} } }
 
-    it('gives the rows under silos') { expect(sut.call).to eq(rows) }
+    it('keeps the rows under dudes') { expect(sut.call).to eq(data) }
+  end
+
+  describe 'with neither key' do
+    let(:data) { { 'doms' => {} } }
+
+    it('keeps the roster as it is') { expect(sut.call).to eq(data) }
   end
 
   describe 'with a list' do

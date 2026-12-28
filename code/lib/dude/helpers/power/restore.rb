@@ -29,7 +29,7 @@ module Dude
         end
 
         def unmark(name)
-          Dude::Dudes::Roster.new.restore('silos', name)
+          Dude::Dudes::Roster.new.restore('dudes', name)
         end
 
         def report(results)

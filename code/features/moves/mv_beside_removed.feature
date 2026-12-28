@@ -16,7 +16,7 @@ Feature: Mv of a live dude sets the removed dude of its name aside
     * > cat ~/.claude/dude/roster.json
       """
       {
-        "silos": {
+        "dudes": {
           "walter1": {
             "id": "7f1a2b70-3000-4000-8000-000000003010",
             "type": "solo",
@@ -45,7 +45,7 @@ Feature: Mv of a live dude sets the removed dude of its name aside
     * > cat ~/.claude/dude/roster.json
       """
       {
-        "silos": {
+        "dudes": {
           "walter1": {
             "id": "7f1a2b70-3000-4000-8000-000000003010",
             "type": "solo",
@@ -77,7 +77,7 @@ Feature: Mv of a live dude sets the removed dude of its name aside
     * > cat ~/.claude/dude/roster.json
       """
       {
-        "silos": {
+        "dudes": {
           "walter1 ⑂ dew": {
             "id": "7f1a2b72-3000-4000-8000-000000003012",
             "type": "solo",

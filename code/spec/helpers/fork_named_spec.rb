@@ -20,10 +20,10 @@ describe Dude::Helpers::NewCommand do
   let(:live) do
     { 'id' => 'l1', 'parent' => 'oak', 'fork' => 'live', 'dom' => 'plum' }
   end
-  let(:silos) { { 'oak' => oak, 'oak ⑂ gone' => gone } }
+  let(:dudes) { { 'oak' => oak, 'oak ⑂ gone' => gone } }
 
   before do
-    stub(registry).known_rows { silos }
+    stub(registry).known_rows { dudes }
     stub(registry).parentage { parentage }
     stub(parentage).fork?('oak ⑂ gone') { true }
     stub(parentage).fork?('oak ⑂ live') { true }
@@ -56,7 +56,7 @@ describe Dude::Helpers::NewCommand do
   context 'a live fork by full name, before the listing' do
     let(:fork) { 'oak ⑂ live' }
     let(:words) { ['@', 'oak ⑂ live', 'new', 'fork', 'feat'] }
-    let(:silos) { { 'oak' => oak, 'oak ⑂ live' => live } }
+    let(:dudes) { { 'oak' => oak, 'oak ⑂ live' => live } }
 
     it_behaves_like 'a refused fork'
   end
@@ -70,7 +70,7 @@ describe Dude::Helpers::NewCommand do
   context 'a live fork named by suffix' do
     let(:fork) { 'oak ⑂ live' }
     let(:words) { ['fork', 'live', 'new', 'fork', 'feat'] }
-    let(:silos) { { 'oak' => oak, 'oak ⑂ live' => live } }
+    let(:dudes) { { 'oak' => oak, 'oak ⑂ live' => live } }
 
     it_behaves_like 'a refused fork'
   end
@@ -78,7 +78,7 @@ describe Dude::Helpers::NewCommand do
   context 'a live fork named by suffix beside a removed fork' do
     let(:fork) { 'oak ⑂ live' }
     let(:words) { ['fork', 'live', 'new', 'fork', 'feat'] }
-    let(:silos) { { 'oak' => oak, 'oak ⑂ gone' => gone, 'oak ⑂ live' => live } }
+    let(:dudes) { { 'oak' => oak, 'oak ⑂ gone' => gone, 'oak ⑂ live' => live } }
 
     it_behaves_like 'a refused fork'
   end
@@ -86,7 +86,7 @@ describe Dude::Helpers::NewCommand do
   context 'two forks named in one command' do
     let(:fork) { 'oak ⑂ live' }
     let(:words) { ['fork', 'gone', 'fork', 'live', 'new', 'fork', 'feat'] }
-    let(:silos) { { 'oak' => oak, 'oak ⑂ live' => live, 'oak ⑂ gone' => gone } }
+    let(:dudes) { { 'oak' => oak, 'oak ⑂ live' => live, 'oak ⑂ gone' => gone } }
 
     it('names the live fork first') { expect(refusal.message).to eq line }
   end

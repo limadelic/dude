@@ -13,7 +13,7 @@ module Dude
       def state = read('disk.json')
 
       def dudes
-        Dudes::Roster::Shape.new(read('roster.json')).call.fetch('silos', {})
+        Dudes::Roster::Shape.new(read('roster.json')).call.fetch('dudes', {})
       end
 
       def save(state) = replace('disk.json', JSON.pretty_generate(state))

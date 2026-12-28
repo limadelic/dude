@@ -13,7 +13,7 @@ describe Dude::Dudes::Roster do
   let(:fig) { { 'id' => 'f1' } }
   let(:oak) { { 'id' => 'o1' } }
   let(:otter) { { 'id' => 'ot1' } }
-  let(:data) { { 'silos' => { 'fig' => fig, 'oak' => oak }, 'doms' => {} } }
+  let(:data) { { 'dudes' => { 'fig' => fig, 'oak' => oak }, 'doms' => {} } }
 
   def locked_out
     stub(lock).hold
@@ -36,11 +36,11 @@ describe Dude::Dudes::Roster do
   context 'when the lock does not run the work' do
     before { locked_out }
 
-    it('saves nothing when a row is removed') { sut.remove('silos', 'fig') }
+    it('saves nothing when a row is removed') { sut.remove('dudes', 'fig') }
   end
 
   context 'when the lock does not run the drop' do
-    let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
+    let(:data) { { 'dudes' => { 'fig' => fig }, 'doms' => {} } }
 
     before do
       stub(lock).hold
@@ -48,19 +48,19 @@ describe Dude::Dudes::Roster do
       dont_allow(store).discard
     end
 
-    it('discards nothing without the lock') { sut.drop('silos', 'fig') }
+    it('discards nothing without the lock') { sut.drop('dudes', 'fig') }
   end
 
   context 'when the lock does not run the claim' do
     before { locked_out }
 
-    it('reads nothing when a name is claimed') { sut.claim('silos', 'a', {}) }
+    it('reads nothing when a name is claimed') { sut.claim('dudes', 'a', {}) }
   end
 
   context 'when the lock runs the work' do
     let(:gone) { { 'id' => 'f1', 'removed' => true } }
     let(:removed) do
-      { 'silos' => { 'fig' => gone, 'oak' => oak }, 'doms' => {} }
+      { 'dudes' => { 'fig' => gone, 'oak' => oak }, 'doms' => {} }
     end
 
     before do
@@ -69,14 +69,14 @@ describe Dude::Dudes::Roster do
       cores_follow
     end
 
-    after { sut.remove('silos', 'fig') }
+    after { sut.remove('dudes', 'fig') }
 
     it('saves the removed row') { mock(store).save(removed) }
   end
 
   context 'when the lock runs the claim' do
     let(:rows) { { 'fig' => fig, 'oak' => oak, 'otter' => otter } }
-    let(:added) { { 'silos' => rows, 'doms' => {} } }
+    let(:added) { { 'dudes' => rows, 'doms' => {} } }
 
     before do
       mock(lock).hold { |&work| work.call }
@@ -84,34 +84,34 @@ describe Dude::Dudes::Roster do
       cores_follow
     end
 
-    after { sut.claim('silos', 'otter', otter) }
+    after { sut.claim('dudes', 'otter', otter) }
 
     it('saves the new row') { mock(store).save(added) }
   end
 
   context 'when the row is gone when the lock comes' do
-    let(:reads) { [data, { 'silos' => { 'oak' => oak }, 'doms' => {} }] }
+    let(:reads) { [data, { 'dudes' => { 'oak' => oak }, 'doms' => {} }] }
 
     before do
       runs_lock
       stub(store).read { reads.shift }
     end
 
-    after { sut.drop('silos', 'fig') }
+    after { sut.drop('dudes', 'fig') }
 
     it('saves nothing') { dont_allow(store).save }
     it('discards nothing') { dont_allow(store).discard }
   end
 
   context 'when the last row is dropped' do
-    let(:data) { { 'silos' => { 'fig' => fig }, 'doms' => {} } }
+    let(:data) { { 'dudes' => { 'fig' => fig }, 'doms' => {} } }
 
     before do
       runs_lock
       reads_data
     end
 
-    after { sut.drop('silos', 'fig') }
+    after { sut.drop('dudes', 'fig') }
 
     it('discards the file') { mock(store).discard }
   end

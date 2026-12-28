@@ -19,7 +19,7 @@ module Dude
           return unless fork?
 
           local? ? move_local : make
-          Roster.new.unfork('silos', @new, home.path)
+          Roster.new.unfork('dudes', @new, home.path)
         end
 
         private

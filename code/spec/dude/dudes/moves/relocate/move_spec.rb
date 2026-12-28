@@ -41,7 +41,7 @@ describe Dude::Dudes::Moves::Relocate::Move do
 
   def stub_parked = stub(parked).rename(same, homes, {})
 
-  def stub_roster = stub(roster).rehome('silos', group, new)
+  def stub_roster = stub(roster).rehome('dudes', group, new)
 
   def stub_renames
     stub(sessions).new('one', 'otter', homes, {}, lines: false) { session }
@@ -81,7 +81,7 @@ describe Dude::Dudes::Moves::Relocate::Move do
 
   context 'a live dude with a home outside its dom, roster' do
     before do
-      mock(roster).rehome('silos', group, new)
+      mock(roster).rehome('dudes', group, new)
       stub_merge
       stub_parked
       stub_renames
@@ -126,7 +126,7 @@ describe Dude::Dudes::Moves::Relocate::Move do
       mock(merger_class).new(old, new) { merger }
       mock(merger).call
       mock(parked).rename(same, homes, {})
-      mock(roster).rehome('silos', group, new)
+      mock(roster).rehome('dudes', group, new)
       session_call('one', 'otter')
       session_call('two', 'otter ⑂ dew')
       mock(session).call.twice

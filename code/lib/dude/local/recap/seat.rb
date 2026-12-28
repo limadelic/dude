@@ -13,8 +13,8 @@ module Dude
 
         def call
           name = Session.new(@id, @claude).name
-          row = @roster.row('silos', name)
-          @roster.reseat('silos', name, @id) if row && moved?(row)
+          row = @roster.row('dudes', name)
+          @roster.reseat('dudes', name, @id) if row && moved?(row)
         end
 
         private

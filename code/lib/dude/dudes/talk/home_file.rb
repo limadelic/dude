@@ -53,7 +53,7 @@ module Dude
 
         def rows
           data = JSON.parse(@files.read(@registry, encoding: Encoding::UTF_8))
-          Roster::Shape.new(data).call.fetch('silos', {})
+          Roster::Shape.new(data).call.fetch('dudes', {})
         rescue Errno::ENOENT
           {}
         end
