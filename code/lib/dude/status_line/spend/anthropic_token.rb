@@ -6,6 +6,8 @@ require_relative '../../shell'
 module Dude
   module StatusLine
     module Spend
+      def self.token = AnthropicToken
+
       class AnthropicToken
         def self.fetch = new.fetch
 

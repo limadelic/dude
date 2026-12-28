@@ -14,6 +14,7 @@ Eli/Colons:
     - spec/commit/**/*.rb
     - spec/path/**/*.rb
     - spec/ship/**/*.rb
+    - spec/status_line/**/*.rb
     - spec/dude/uninstall/**/*.rb
     - spec/dude/dudes/aside/**/*.rb
     - spec/dude/dudes/birth/**/*.rb

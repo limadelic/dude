@@ -87,7 +87,7 @@ module Dude
         end
 
         def token_value
-          AnthropicToken.fetch
+          Spend.token.fetch
         end
 
         def fetch_usage(token)

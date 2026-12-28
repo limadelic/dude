@@ -1,6 +1,8 @@
 require_relative '../env'
 
 module Dude
+  def self.status_line = StatusLine
+
   module StatusLine
     def self.style = Format
 

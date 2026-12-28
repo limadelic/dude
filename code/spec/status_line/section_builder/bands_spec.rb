@@ -1,89 +1,97 @@
 require_relative '../../spec_helper'
 require_relative '../../../lib/dude/status_line/section_builder'
 
-describe Dude::StatusLine::SectionBuilder, 'bands' do
-  before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
+module Dude
+  module StatusLine
+    describe SectionBuilder, 'bands' do
+      before { stub(env).[]('TERMINAL_EMULATOR') { nil } }
 
-  let(:sut) do
-    described_class.new(
-      session, nil, 0, {}, account: account, sun: sun, week: week
-    )
-  end
-  let(:usage) { sut.build(%w[usage]).compact }
-  let(:session) { { 'rate_limits' => limits } }
-  let(:limits) { { 'five_hour' => use, 'seven_day' => use } }
-  let(:use) { { 'used_percentage' => 41 } }
-  let(:account) { Object.new }
-  let(:sun) { Object.new }
-  let(:week) { Object.new }
-  let(:hours) { Object.new }
-  let(:days) { Object.new }
-  let(:colors) { [nil, nil] }
-  let(:paint) { Dude::StatusLine::Format::COLORS }
+      let(:sut) do
+        described_class.new(
+          session, nil, 0, {}, account: account, sun: sun, week: week
+        )
+      end
+      let(:usage) { sut.build(%w[usage]).compact }
+      let(:session) { { 'rate_limits' => limits } }
+      let(:limits) { { 'five_hour' => use, 'seven_day' => use } }
+      let(:use) { { 'used_percentage' => 41 } }
+      let(:account) { Object.new }
+      let(:sun) { Object.new }
+      let(:week) { Object.new }
+      let(:hours) { Object.new }
+      let(:days) { Object.new }
+      let(:colors) { [nil, nil] }
+      let(:paint) { ink_colors }
 
-  let(:cells) { '████░░░░░' }
+      let(:cells) { '████░░░░░' }
 
-  def plain(emoji) = "#{paint[:green]}#{emoji} #{cells}#{paint[:reset]}"
+      def plain(emoji) = "#{paint[:green]}#{emoji} #{cells}#{paint[:reset]}"
 
-  def bars = "#{paint[:green]}#{cells}#{paint[:reset]}"
+      def bars = "#{paint[:green]}#{cells}#{paint[:reset]}"
 
-  def banded(bg, emoji) = "#{paint[bg]}#{emoji} #{paint[:reset]}#{bars}"
+      def banded(bg, emoji) = "#{paint[bg]}#{emoji} #{paint[:reset]}#{bars}"
 
-  before do
-    stub(account).subscription? { true }
-    stub(account).enterprise? { false }
-    stub(sun).new(session) { hours }
-    stub(week).new(session) { days }
-    stub(hours).call { colors[0] }
-    stub(days).call { colors[1] }
-    stub(hours).list_data { nil }
-  end
+      before do
+        stub(account).subscription? { true }
+        stub(account).enterprise? { false }
+        stub(sun).new(session) { hours }
+        stub(week).new(session) { days }
+        stub(hours).call { colors[0] }
+        stub(days).call { colors[1] }
+        stub(hours).list_data { nil }
+      end
 
-  it('has a plain sun') { expect(usage[0]).to eq(plain('🌞')) }
-  it('has a plain moon') { expect(usage[1]).to eq(plain('🌛')) }
+      it('has a plain sun') { expect(usage[0]).to eq(plain('🌞')) }
+      it('has a plain moon') { expect(usage[1]).to eq(plain('🌛')) }
 
-  context 'when the hours are yellow' do
-    let(:colors) { [:yellow, nil] }
+      context 'when the hours are yellow' do
+        let(:colors) { [:yellow, nil] }
 
-    it('paints the sun') { expect(usage[0]).to eq(banded(:bg_yellow, '🌞')) }
-    it('leaves the moon') { expect(usage[1]).to eq(plain('🌛')) }
-  end
+        it('paints the sun') { expect(usage[0]).to eq(banded(:bg_yellow, '🌞')) }
+        it('leaves the moon') { expect(usage[1]).to eq(plain('🌛')) }
+      end
 
-  context 'when the days are yellow' do
-    let(:colors) { [nil, :yellow] }
+      context 'when the days are yellow' do
+        let(:colors) { [nil, :yellow] }
 
-    it('leaves the sun') { expect(usage[0]).to eq(plain('🌞')) }
-    it('paints the moon') { expect(usage[1]).to eq(banded(:bg_yellow, '🌛')) }
-  end
+        it('leaves the sun') { expect(usage[0]).to eq(plain('🌞')) }
+        it('paints the moon') do
+          expect(usage[1]).to eq(banded(:bg_yellow, '🌛'))
+        end
+      end
 
-  context 'when both are red' do
-    let(:colors) { %i[red red] }
+      context 'when both are red' do
+        let(:colors) { %i[red red] }
 
-    it('paints the sun') { expect(usage[0]).to eq(banded(:bg_red, '🌞')) }
-    it('paints the moon') { expect(usage[1]).to eq(banded(:bg_red, '🌛')) }
-  end
+        it('paints the sun') { expect(usage[0]).to eq(banded(:bg_red, '🌞')) }
+        it('paints the moon') { expect(usage[1]).to eq(banded(:bg_red, '🌛')) }
+      end
 
-  context 'without a five hour window' do
-    let(:limits) { { 'seven_day' => use } }
+      context 'without a five hour window' do
+        let(:limits) { { 'seven_day' => use } }
 
-    let(:empty_sun) { "#{paint[:green]}🌞 #{'░' * 9}#{paint[:reset]}" }
+        let(:empty_sun) { "#{paint[:green]}🌞 #{'░' * 9}#{paint[:reset]}" }
 
-    before { dont_allow(sun).new(session) }
+        before { dont_allow(sun).new(session) }
 
-    it('makes no sun band') { expect(usage[0]).to eq(empty_sun) }
-  end
+        it('makes no sun band') { expect(usage[0]).to eq(empty_sun) }
+      end
 
-  context 'without parts' do
-    let(:sut) { described_class.new(session, nil, 0, {}) }
-    let(:colors) { %i[red yellow] }
-    let(:want) { banded(:bg_red, '🌞') + banded(:bg_yellow, '🌛') }
+      context 'without parts' do
+        let(:sut) { described_class.new(session, nil, 0, {}) }
+        let(:colors) { %i[red yellow] }
+        let(:want) { banded(:bg_red, '🌞') + banded(:bg_yellow, '🌛') }
 
-    before do
-      mock(Dude::StatusLine::Account).new(session) { account }
-      mock(Dude::StatusLine::Bands::SunBand).new(session) { hours }
-      mock(Dude::StatusLine::Bands::WeekBand).new(session) { days }
+        before do
+          stub(Bands).sun_band { sun }
+          stub(Bands).week_band { week }
+          mock(Account).new(session) { account }
+          mock(sun).new(session) { hours }
+          mock(week).new(session) { days }
+        end
+
+        it('asks the real bands') { expect(usage.join).to eq(want) }
+      end
     end
-
-    it('asks the real bands') { expect(usage.join).to eq(want) }
   end
 end
