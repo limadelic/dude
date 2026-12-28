@@ -17,7 +17,7 @@ module Dude
         'doms' => false, 'dons' => false,
         'ls' => false, 'solos' => false, 'idols' => false,
         'forks' => false,
-        Filters::NAMED => true, 'solo' => true, 'idol' => true,
+        Filters.named => true, 'solo' => true, 'idol' => true,
         'fork' => true, 'dom' => true, 'don' => true
       }
 
@@ -43,11 +43,11 @@ module Dude
       def self.edit?(words) = words.first == 'edit' && words.size > 2
 
       def self.known?(word)
-        FILTERS.key?(word) || Filters::SETS.key?(word) || SHAPES.command?(word)
+        FILTERS.key?(word) || Filters.sets.key?(word) || SHAPES.command?(word)
       end
 
       def self.filter_words
-        [*FILTERS.reject { _2 }.keys, *Filters::SETS.words, *named_words] * ' '
+        [*FILTERS.reject { _2 }.keys, *Filters.sets.words, *named_words] * ' '
       end
 
       def self.named_words
@@ -76,7 +76,7 @@ module Dude
         return verb_first(words) if verb_start?(words)
 
         filters, rest = take_filters(words)
-        return [filters, Commands::LIST, []] if rest.empty?
+        return [filters, Commands.list, []] if rest.empty?
         return [filters, rest.first, rest[1..]] if command_form?(filters, rest)
 
         fallback(filters, rest)
@@ -89,7 +89,7 @@ module Dude
       def fallback(filters, rest)
         return [[], 'usage', []] if usage?(filters, rest)
 
-        [filters, Commands::MESSAGE, rest]
+        [filters, Commands.message, rest]
       end
 
       def usage?(filters, rest)
@@ -144,7 +144,7 @@ module Dude
         [words.take(used).join(' '), used]
       end
 
-      def plain?(word) = FILTERS[word] == false || Filters::SETS.key?(word)
+      def plain?(word) = FILTERS[word] == false || Filters.sets.key?(word)
     end
   end
 end

@@ -13,7 +13,7 @@ module Dude
       def self.target = TARGET
 
       ANYWHERE = %w[on -rm]
-      TARGET = [Filters::NAMED, Name::DEFAULT].freeze
+      TARGET = [Filters.named, Name.default].freeze
 
       def self.words(sentence, words)
         return words unless names?(sentence)
@@ -46,7 +46,7 @@ module Dude
 
       def self.color_pick?(args)
         args.size == 2 && args.first == 'color' &&
-          Dudes::Paint::COLOR.match?(args[1])
+          Dudes.color.match?(args[1])
       end
 
       def self.shell? = Env.session.nil?

@@ -8,7 +8,7 @@ module Dude
       def self.patterns = PATTERNS
 
       PATTERNS = {
-        'color' => Dudes::Paint::COLOR,
+        'color' => Dudes.color,
         'timeout' => /\A(off|[1-9]\d*)\z/
       }
 

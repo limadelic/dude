@@ -10,7 +10,7 @@ module Dude
       NUMBER = /\A\d+\z/
       JOIN = '⑂'
 
-      def initialize(commands = Commands::COMMANDS)
+      def initialize(commands = Commands.commands)
         @commands = commands
       end
 

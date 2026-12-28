@@ -22,7 +22,7 @@ module Dude
 
       def plain_word?(word)
         !Sentence.known?(word) && !word.include?('*') &&
-          !word.match?(Sentence::MINUS) && !word.match?(CommandShapes::NUMBER)
+          !word.match?(Sentence.minus) && !word.match?(CommandShapes.number)
       end
 
       def role(word)

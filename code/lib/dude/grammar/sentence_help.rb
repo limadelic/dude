@@ -74,7 +74,7 @@ module Dude
         end
       end
 
-      def self.section?(word) = Local::Body.words.include?(word)
+      def self.section?(word) = Local.body_class.words.include?(word)
 
       def self.section(word) = ["[NAME] #{word}", "Print the #{word} of a dude"]
 
@@ -82,8 +82,8 @@ module Dude
         return LINES[word] if LINES.key?(word)
         return section(word) if section?(word)
 
-        name = Dude::Helpers::Cli.map.fetch(word, word).to_s.tr('-', '_')
-        command = Dude::Helpers::Cli.all_commands[name]
+        name = Helpers.cli.map.fetch(word, word).to_s.tr('-', '_')
+        command = Helpers.cli.all_commands[name]
         [command.usage, command.description] if command
       end
     end

@@ -9,8 +9,8 @@ module Dude
 
       def usage?
         verb, word = @rest
-        @rest.size == 2 && ValueGroup::PATTERNS.key?(verb) &&
-          !word.match?(ValueGroup::PATTERNS[verb])
+        @rest.size == 2 && ValueGroup.patterns.key?(verb) &&
+          !word.match?(ValueGroup.patterns[verb])
       end
     end
   end

@@ -9,8 +9,8 @@ module Dude
 
       VERBS = %w[on off rm -rm mv color timeout]
       FORK = '⑂'
-      KEYWORDS = Sentence::FILTERS.select { |_, takes| takes }.keys
-      WORDS = Sentence::FILTERS.keys - %w[forks]
+      KEYWORDS = Sentence.filters.select { |_, takes| takes }.keys
+      WORDS = Sentence.filters.keys - %w[forks]
 
       def initialize(args, commands, pool)
         @args = args
@@ -59,7 +59,7 @@ module Dude
       end
 
       def named(span, used)
-        [[Filters::NAMED, *span], used, :name]
+        [[Filters.named, *span], used, :name]
       end
 
       def keyword(words)

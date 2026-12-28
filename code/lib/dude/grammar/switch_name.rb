@@ -15,12 +15,12 @@ module Dude
     def self.switch_name = SwitchName
 
     class SwitchName
-      WORDS = LeadingName::VERBS
-      GROUPS = ['mv', *ValueGroup::PATTERNS.keys]
+      WORDS = LeadingName.verbs
+      GROUPS = ['mv', *ValueGroup.patterns.keys]
       REMOVED = '-rm'
 
       def self.rewrite(args, registry, commands, typed, switches)
-        pool = -> { Dudes::Lists::Known.pool(registry) + registry.removed }
+        pool = -> { Dudes.known_class.pool(registry) + registry.removed }
         leads = LeadingName.new(args, typed, pool).call
         new(leads, registry, commands, switches).call
       end
@@ -61,9 +61,9 @@ module Dude
 
       def named_args(group, word, rest)
         name = GroupName.new(
-          word == REMOVED ? Dudes::Aside.names(@registry) : pool
+          word == REMOVED ? Dudes.aside.names(@registry) : pool
         ).named(@at.strip(group), marked: @at.marked?(group))
-        return [Filters::NAMED, *name.split(' '), word, *rest] if name
+        return [Filters.named, *name.split(' '), word, *rest] if name
         return [*rest, word, *group] if front_dom?(word, rest)
 
         group.size > 1 && @at.marked?(group) ? usage : @args
@@ -73,7 +73,7 @@ module Dude
         word == 'mv' && words.first == 'mv' && dom_name?(rest)
 
       def pool = @pool ||=
-                   Dudes::Lists::Known.new(@registry).pool + @registry.removed
+                   Dudes.known(@registry).pool + @registry.removed
 
       def command?
         word = words.first
@@ -99,7 +99,7 @@ module Dude
       def group_of(word, before, after)
         return mv_at(before, after) if word == 'mv'
 
-        ValueGroup.new(word, ValueGroup::PATTERNS[word]).call(before, after)
+        ValueGroup.new(word, ValueGroup.patterns[word]).call(before, after)
       end
 
       def mv_group(before, after)
@@ -125,14 +125,14 @@ module Dude
 
       def dude_set?(group)
         sentence = Sentence.new(group)
-        sentence.command == Commands::LIST &&
+        sentence.command == Commands.list &&
           sentence.terms.any? { |term| dude?(term) }
       end
 
       def dude?(term)
         return false unless term.name
 
-        parentage = Dudes::Parentage.new(@registry.roster)
+        parentage = Dudes.parentage(@registry.roster)
         @registry.roster.any? do |name, _row|
           [name, parentage.dom(name), name.split('.').first].include?(term.name)
         end

@@ -12,8 +12,8 @@ module Dude
       def self.single = SINGLE
 
       DEFAULT = 'dude'
-      TAKES = Sentence::FILTERS.select { |_, takes| takes }.keys
-      KEYWORDS = [*TAKES, *Filters::SETS.words]
+      TAKES = Sentence.filters.select { |_, takes| takes }.keys
+      KEYWORDS = [*TAKES, *Filters.sets.words]
       FORK = ' ⑂ '
       SINGLE = /\A(?!(?:#{KEYWORDS.join('|')})\z)[^\s⑂*@-]+\z/
 

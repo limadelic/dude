@@ -12,7 +12,7 @@ module Dude
     def self.section_name(...) = SectionName.new(...)
 
     class SectionName
-      VERBS = [*Local::Body.words, 'plan']
+      VERBS = [*Local.body_class.words, 'plan']
 
       def initialize(args, registry)
         @words = args.flat_map(&:split) - ['cat']
@@ -22,7 +22,7 @@ module Dude
       def call
         return unless verb && name
 
-        [Filters::NAMED, *name.split, verb, *id_words]
+        [Filters.named, *name.split, verb, *id_words]
       end
 
       private
@@ -33,7 +33,7 @@ module Dude
 
       def default = self.class.default
 
-      def self.default = (Name::DEFAULT if Env.session.nil?)
+      def self.default = (Name.default if Env.session.nil?)
 
       def group
         left = @words.dup
@@ -65,7 +65,7 @@ module Dude
 
       def short_taken?
         @registry.doms.key?(group.first) ||
-          Helpers::Cli.all_commands.key?(group.first)
+          Helpers.cli.all_commands.key?(group.first)
       end
 
       def ending_in(word)
