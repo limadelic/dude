@@ -22,6 +22,14 @@ module Dude
         end
       end
 
+      def without(kind, name)
+        case kind
+        when :dude then @timeout.merge('dudes' => dudes.except(name))
+        when :dom then @timeout.merge('doms' => doms.except(name))
+        when :default then @timeout.except('default')
+        end
+      end
+
       def renamed(old, new)
         return @timeout unless dudes.key?(old)
 

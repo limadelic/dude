@@ -5,7 +5,7 @@ module Dude
     class ValueGroup
       PATTERNS = {
         'color' => Dudes::Paint::COLOR,
-        'timeout' => /\A[1-9]\d*\z/
+        'timeout' => /\A(off|[1-9]\d*)\z/
       }
 
       def initialize(verb, pattern)

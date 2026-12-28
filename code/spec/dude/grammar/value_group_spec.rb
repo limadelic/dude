@@ -43,6 +43,12 @@ describe Dude::Grammar::ValueGroup do
       'a minute alone has no name' => [[], %w[5], nil],
       'a name and a minute after the verb' => [
         [], %w[kiwi 5], [%w[kiwi], 'timeout', %w[5]]
+      ],
+      'a name before takes off after' => [
+        %w[kiwi], %w[off], [%w[kiwi], 'timeout', %w[off]]
+      ],
+      'a name and off after the verb' => [
+        [], %w[kiwi off], [%w[kiwi], 'timeout', %w[off]]
       ]
     }.each do |name, (before, after, expected)|
       it(name) { expect(timed.call(before, after)).to eq(expected) }

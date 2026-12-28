@@ -71,6 +71,41 @@ describe Dude::Minion::Limits do
     end
   end
 
+  describe '#without' do
+    subject(:left) { described_class.new(timeout).without(kind, name) }
+
+    context 'with a dude that has a time' do
+      let(:kind) { :dude }
+      let(:name) { 'otter' }
+      let(:expected) { timeout.merge('dudes' => {}) }
+
+      it('takes the time of the dude away') { expect(left).to eq expected }
+    end
+
+    context 'with a dom that has a time' do
+      let(:kind) { :dom }
+      let(:name) { 'fig' }
+      let(:expected) { timeout.merge('doms' => {}) }
+
+      it('takes the time of the dom away') { expect(left).to eq expected }
+    end
+
+    context 'with the default' do
+      let(:kind) { :default }
+      let(:name) { nil }
+      let(:expected) { timeout.except('default') }
+
+      it('takes the default away') { expect(left).to eq expected }
+    end
+
+    context 'with a dude of no time' do
+      let(:kind) { :dude }
+      let(:name) { 'crow' }
+
+      it('is the same') { expect(left).to eq timeout }
+    end
+  end
+
   describe '#with' do
     subject(:changed) { described_class.new(timeout).with(kind, name, 9) }
 

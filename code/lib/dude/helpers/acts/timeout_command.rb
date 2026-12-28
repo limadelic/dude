@@ -58,13 +58,20 @@ module Dude
           @registry.known.include?(name)
         end
 
-        def timeout_now(kind, name)
-          return @record.timeout unless minutes
+        def off? = @sentence.words.first == 'off'
 
-          limits = Minion::Limits.new(@record.timeout)
-          timeout = limits.with(kind, name, minutes)
+        def timeout_now(kind, name)
+          return @record.timeout unless off? || minutes
+
+          timeout = change(Minion::Limits.new(@record.timeout), kind, name)
           @record.set_timeout(timeout)
           timeout
+        end
+
+        def change(limits, kind, name)
+          return limits.without(kind, name) if off?
+
+          limits.with(kind, name, minutes)
         end
 
         def line(limits, kind, name)
