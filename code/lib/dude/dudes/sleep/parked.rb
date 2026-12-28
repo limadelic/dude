@@ -57,7 +57,7 @@ module Dude
           row = moved_paths(row, homes)
           return row unless row.key?('flags')
 
-          flags = Moves::RenamedFlags.new(new, homes, agents).call(row['flags'])
+          flags = Moves.new_flags(new, homes, agents).call(row['flags'])
           row.merge('flags' => flags)
         end
 

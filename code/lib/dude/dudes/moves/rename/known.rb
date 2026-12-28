@@ -12,16 +12,16 @@ module Dude
           def initialize(registry)
             @registry = registry
             @rows = registry.retired.known_rows
-            @live = Loops::Agents.new.rows('--all')
+            @live = Loops.agents.rows('--all')
           end
 
           def id(name)
             row = @rows.fetch(name, {})
-            Helpers::Lookup.new(@live).id(name, row)
+            Helpers.lookup(@live).id(name, row)
           end
 
           def taken?(name, dude)
-            Birth::NameTaken.new(name, @registry, others(dude)).call
+            Birth.name_taken(name, @registry, others(dude)).call
           end
 
           private

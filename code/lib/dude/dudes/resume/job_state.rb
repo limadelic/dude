@@ -7,7 +7,7 @@ module Dude
   module Dudes
     module Resume
       class JobState
-        def initialize(session, disk: Disk.new, finder: Job::Find)
+        def initialize(session, disk: Disk.new, finder: Job.find_class)
           @session = session
           @disk = disk
           @finder = finder

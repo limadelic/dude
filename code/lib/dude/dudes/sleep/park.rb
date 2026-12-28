@@ -24,7 +24,7 @@ module Dude
           @parked = parked
           @seat = seat
           @dead = dead
-          @agents = Loops::Agents.new
+          @agents = Loops.agents
         end
 
         def live?
@@ -41,7 +41,7 @@ module Dude
         private
 
         def live
-          Run::Row.find(@agents.rows, @session, @name) || stopped || corpse
+          Run.row.find(@agents.rows, @session, @name) || stopped || corpse
         end
 
         def corpse
@@ -71,7 +71,7 @@ module Dude
         end
 
         def job_path(row)
-          Job::Find.session(row['sessionId'])
+          Job.find_class.session(row['sessionId'])
         end
 
         def busy?(row, job)
@@ -84,7 +84,7 @@ module Dude
         end
 
         def park(row, path, &announce)
-          job = path && Job::State.read(path)
+          job = path && Job.state.read(path)
           check(row, job)
           yield if block_given?
           save(row, job, path)
@@ -99,15 +99,15 @@ module Dude
         end
 
         def keep(path, job)
-          path ? Run::Keep.new(path).snapshot(job) : {}
+          path ? Run.keep(path).snapshot(job) : {}
         end
 
         def check(row, job)
-          raise Claude::Named, "#{@name} has no session" unless row['id']
+          raise Claude.named, "#{@name} has no session" unless row['id']
           return unless busy?(row, job)
 
           text = "#{@name} is busy, try again when the work is done"
-          raise Claude::Busy, text
+          raise Claude.busy, text
         end
 
         def remove(row)
@@ -126,7 +126,7 @@ module Dude
         def move(job)
           Scratch.new(job).park
         rescue SystemCallError => e
-          raise Claude::Failed, e.message
+          raise Claude.failed, e.message
         end
 
         def flags(job)

@@ -24,14 +24,14 @@ module Dude
         end
 
         def self.home_of(name)
-          Dude::Transcript::DudeRegistry.new.tap(&:load).roster.dig(
+          Transcript.registry.tap(&:load).roster.dig(
             name,
             'home'
           )
         end
 
         def self.removed_home(name)
-          registry = Dude::Transcript::DudeRegistry.new.tap(&:load)
+          registry = Transcript.registry.tap(&:load)
           registry.removed_rows.dig(name, 'home')
         end
 

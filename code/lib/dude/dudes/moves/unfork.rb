@@ -50,7 +50,7 @@ module Dude
 
         def local
           parent = @registry.roster.dig(@row['parent'], 'home')
-          @local ||= Local::Resolver.fork_path(parent, @row['fork'])
+          @local ||= Local.the_resolver.fork_path(parent, @row['fork'])
         end
       end
     end

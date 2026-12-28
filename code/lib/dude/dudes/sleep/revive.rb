@@ -20,7 +20,7 @@ module Dude
         STEP = 0.5
 
         def initialize(
-          launches, parked: Parked.new, agents: Loops::Agents.new
+          launches, parked: Parked.new, agents: Loops.agents
         )
           @launches = launches
           @parked = parked
@@ -57,7 +57,7 @@ module Dude
 
         def revive(name, job)
           Restore.new(name, job, @parked).call
-        rescue Claude::Failed => e
+        rescue Claude.failed => e
           failed[name] = e.message
         end
 

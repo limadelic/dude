@@ -55,20 +55,20 @@ module Dude
         end
 
         def resume
-          raise Claude::Failed, 'no folder' unless @folder
+          raise Claude.failed, 'no folder' unless @folder
 
           folder = File.expand_path(@folder)
           verify
-          Run::Id.launch(
+          Run.id.launch(
             '--bg', '--name', @name, '--resume', @session,
             *ResumeFlags.flags(@name, registry, @session), chdir: folder
           )
         end
 
         def verify
-          return if Birth::TranscriptFile.new(@session).exist?
+          return if Birth.log_file(@session).exist?
 
-          raise Claude::Named, "#{@name} has no session to bring back"
+          raise Claude.named, "#{@name} has no session to bring back"
         end
 
         def registry = @registry ||= ResumeFlags.loaded

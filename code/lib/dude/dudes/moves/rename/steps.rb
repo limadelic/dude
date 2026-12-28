@@ -18,7 +18,7 @@ module Dude
           private
 
           def park(names, homes, agents)
-            Sleep::Parked.new.rename(names, homes, agents)
+            Sleep.parked.rename(names, homes, agents)
           end
 
           def session(id, new, homes, agents)

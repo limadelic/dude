@@ -60,7 +60,7 @@ module Dude
           end
 
           def marked?(name)
-            name.start_with?("#{@name}#{Parentage::MARK}")
+            name.start_with?("#{@name}#{Parentage.mark}")
           end
 
           def all_names

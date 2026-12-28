@@ -27,7 +27,7 @@ module Dude
           def move
             return unless @home && Files.exist?(@home)
 
-            @move ||= Relocate::Rename.new(@home, @names, @shared)
+            @move ||= Relocate.rename(@home, @names, @shared)
           end
         end
       end

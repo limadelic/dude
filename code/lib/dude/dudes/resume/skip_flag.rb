@@ -19,7 +19,7 @@ module Dude
         end
 
         def call
-          skip? ? [Birth::Start::SKIP] : []
+          skip? ? [Birth.skip] : []
         end
 
         private
@@ -35,7 +35,7 @@ module Dude
         end
 
         def skip_words?(flags)
-          flags.include?(Birth::Start::SKIP) || bypass?(flags)
+          flags.include?(Birth.skip) || bypass?(flags)
         end
 
         def bypass?(flags)

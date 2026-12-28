@@ -7,7 +7,7 @@ module Dude
     module Resume
       class TranscriptMode
         def initialize(session, disk: Disk.new,
-          permission: Transcript::PermissionMode)
+          permission: Transcript.permission)
           @session = session
           @disk = disk
           @permission = permission

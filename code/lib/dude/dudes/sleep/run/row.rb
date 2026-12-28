@@ -30,7 +30,7 @@ module Dude
             return if jobs.size < 2
 
             ids = jobs.map { |job| job['id'] }.join(', ')
-            raise Claude::Busy, "#{name} has #{jobs.size} sessions: #{ids}"
+            raise Claude.busy, "#{name} has #{jobs.size} sessions: #{ids}"
           end
         end
       end

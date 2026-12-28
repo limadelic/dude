@@ -14,7 +14,7 @@ module Dude
         def call
           row = live
           return unless row
-          raise Claude::Named, "#{@name} has no session" unless row['id']
+          raise Claude.named, "#{@name} has no session" unless row['id']
 
           yield if block_given?
           Claude.run('stop', row['id'])
@@ -23,7 +23,7 @@ module Dude
         private
 
         def live
-          Run::Row.find(Loops::Agents.new.rows, @session, @name)
+          Run.row.find(Loops.agents.rows, @session, @name)
         end
       end
     end

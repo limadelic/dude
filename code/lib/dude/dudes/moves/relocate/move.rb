@@ -17,7 +17,7 @@ module Dude
         class Move
           def initialize(
             name, dom, registry, merge: Merge,
-            parked: Sleep::Parked.new, roster: Roster.new, rename: SessionRename
+            parked: Sleep.parked, roster: Roster.new, rename: SessionRename
           )
             @name = name
             @dom_path = registry.doms.dig(dom, 'path')

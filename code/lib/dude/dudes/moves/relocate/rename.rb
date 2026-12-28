@@ -97,15 +97,15 @@ module Dude
 
           def rename_rows(text)
             lines = text.lines
-            section = Local::Key::Section.new(lines, Local::Index::HEADING)
+            section = Local.section(lines, Local.heading)
             section.body.each { |i| lines[i] = rename_row(lines[i]) }
             lines.join
           end
 
           def rename_row(line)
-            line.sub(Local::Index::ROW) do
+            line.sub(Local.row) do
               name, path = $1, $2
-              next $& unless Local::Index.local?(path)
+              next $& unless Local.index.local?(path)
 
               "- #{row_name(name)}: #{row_path(path)}"
             end
@@ -120,7 +120,7 @@ module Dude
           end
 
           def last_fork(name)
-            name.split(Parentage::MARK).last
+            name.split(Parentage.mark).last
           end
 
           def row_path(path)

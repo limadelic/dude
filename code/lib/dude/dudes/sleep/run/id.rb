@@ -15,7 +15,7 @@ module Dude
 
           def self.launch(*arguments, chdir:)
             out = Claude.start(*arguments, chdir: chdir)
-            parse(out) || raise(Claude::Failed, 'claude gave no job id')
+            parse(out) || raise(Claude.failed, 'claude gave no job id')
           end
         end
       end

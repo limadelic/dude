@@ -31,12 +31,12 @@ module Dude
           return {} unless job
 
           json = JSON.parse(Files.read(job))
-          Dude::Job::StateFile.new(job).merge(job_fields(json))
+          Job.state_file(job).merge(job_fields(json))
           json
         end
 
         def job_path
-          Dude::Job::Find.session(@id)
+          Job.find_class.session(@id)
         end
 
         def job_fields(json)
@@ -48,7 +48,7 @@ module Dude
 
         def retitle
           sessions.each do |path|
-            Dude::Job::StateFile.new(path).merge(name_fields)
+            Job.state_file(path).merge(name_fields)
           end
         end
 
