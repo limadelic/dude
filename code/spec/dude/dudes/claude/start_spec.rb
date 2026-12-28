@@ -11,9 +11,7 @@ module Dude
         let(:folder) { '/fixture/dom/fig' }
         let(:arguments) { ['--bg', '--name', 'robin'] }
         let(:refusal) { 'Workspace not trusted. Run `claude` once.' }
-        let(:failed) { Failed }
-        let(:failure) { failed.new(refusal, all: "starting\n#{refusal}\n") }
-        let(:reply) { raise failure }
+        let(:reply) { raise Failed, refusal }
         let(:terminal) { true }
         let(:sut) { described_class.new(call, ask) }
         let(:result) { sut.run(*arguments, chdir: folder) }
@@ -46,7 +44,7 @@ module Dude
             let(:terminal) { false }
 
             it 'raises the refusal' do
-              expect { result }.to raise_error(failed, refusal)
+              expect { result }.to raise_error(Failed, refusal)
             end
           end
         end
@@ -58,18 +56,18 @@ module Dude
             'once interactively.'
           end
           let(:yolo) { 'run `dude yolo` first' }
-          let(:failure) { failed.new(disclaimer, all: "#{disclaimer}\n") }
+          let(:reply) { raise Failed, disclaimer }
 
           it 'raises the yolo hint without asking' do
-            expect { result }.to raise_error(failed, yolo)
+            expect { result }.to raise_error(Failed, yolo)
           end
         end
 
         context 'when claude fails for another reason on a terminal' do
-          let(:failure) { failed.new('no room') }
+          let(:reply) { raise Failed, 'no room' }
 
           it 'raises it without asking' do
-            expect { result }.to raise_error(failed, 'no room')
+            expect { result }.to raise_error(Failed, 'no room')
           end
         end
       end
