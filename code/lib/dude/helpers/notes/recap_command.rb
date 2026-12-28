@@ -2,6 +2,7 @@ require_relative '../command'
 require 'json'
 require_relative '../../local/block'
 require_relative '../../local/recap/line'
+require_relative '../../local/recap/seat'
 require_relative '../../local/gate/guard'
 require_relative '../../grammar/sentence_help'
 
@@ -53,6 +54,10 @@ module Dude
           block = Dude::Local::Block.new(data, "#{home}/.claude")
           text = Dude::Local::Recap::Line.new(data, block).call
           puts text unless text.to_s.empty?
+          seat = Dude::Local::Recap::Seat.new(
+            data['session_id'], claude: "#{home}/.claude"
+          )
+          seat.call
         end
 
         private

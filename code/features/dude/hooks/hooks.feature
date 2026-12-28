@@ -19,7 +19,7 @@ Feature: Hooks on and off
       | hooks are on already |
     * > grep -c command ~/.claude/settings.json
       """
-      6
+      8
       """
 
   @settings:hooksonoff
@@ -109,6 +109,7 @@ Feature: Hooks on and off
     * > grep matcher ~/.claude/settings.json
       """
               "matcher": "compact",
+              "matcher": "clear",
       """
 
   @settings:recappair
@@ -133,6 +134,15 @@ Feature: Hooks on and off
           "SessionStart": [
             {
               "matcher": "startup|resume|compact",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "current recap"
+                }
+              ]
+            },
+            {
+              "matcher": "clear",
               "hooks": [
                 {
                   "type": "command",

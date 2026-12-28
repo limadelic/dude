@@ -16,6 +16,8 @@ module Dude
         session_name || job_name
       end
 
+      def live? = !session_row.nil?
+
       private
 
       def session_name

@@ -19,7 +19,8 @@ describe Dude::Hooks::Groups do
   let(:events) { %w[PreToolUse PreCompact SessionStart] }
   let(:bare) { { 'hooks' => [recap] } }
   let(:compact) { { 'matcher' => 'compact', 'hooks' => [recap] } }
-  let(:placed) { all_hooks([minion_group], [bare], [compact]) }
+  let(:clear) { { 'matcher' => 'clear', 'hooks' => [recap] } }
+  let(:placed) { all_hooks([minion_group], [bare], [compact, clear]) }
 
   def all_hooks(*lists) = { 'hooks' => events.zip(lists).to_h }
 
@@ -76,6 +77,12 @@ describe Dude::Hooks::Groups do
           'SessionStart' => [
             {
               'matcher' => 'compact',
+              'hooks' => [
+                { 'type' => 'command', 'command' => '/opt/tools/dude recap' }
+              ]
+            },
+            {
+              'matcher' => 'clear',
               'hooks' => [
                 { 'type' => 'command', 'command' => '/opt/tools/dude recap' }
               ]
@@ -150,22 +157,22 @@ describe Dude::Hooks::Groups do
 
     def pre_compact(*list) = place('PreCompact', *list)
 
-    it('aims an old line') { expect(start(wide_old)).to eq([wide_new]) }
+    it('aims an old line') { expect(start(wide_old)).to eq([wide_new, clear]) }
 
     it 'keeps the first line of a pair' do
-      expect(start(wide_old, exact)).to eq([wide_new])
+      expect(start(wide_old, exact)).to eq([wide_new, clear])
     end
 
     it 'keeps the line of the user' do
-      expect(start(wide_old, shared)).to eq([wide_new, rest])
+      expect(start(wide_old, shared)).to eq([wide_new, rest, clear])
     end
 
     it 'keeps a line that does not cover the event' do
-      expect(start(startup)).to eq([startup, compact])
+      expect(start(startup)).to eq([startup, compact, clear])
     end
 
     it 'does not take the timeout of a startup recap' do
-      expect(start(slow_startup)).to eq([slow_startup, compact])
+      expect(start(slow_startup)).to eq([slow_startup, compact, clear])
     end
 
     it('changes nothing again') { expect(sut.place(once)).to eq(once) }
@@ -207,7 +214,7 @@ describe Dude::Hooks::Groups do
     end
 
     it 'adds the compact recap after the line of the user' do
-      expect(place('SessionStart', mine)).to eq([mine, compact])
+      expect(place('SessionStart', mine)).to eq([mine, compact, clear])
     end
 
     it 'makes a manual recap bare' do

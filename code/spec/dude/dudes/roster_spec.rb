@@ -300,6 +300,28 @@ describe Dude::Dudes::Roster do
     it('follows no core') { mock(cores).follow(data, 'silos', []) }
   end
 
+  describe '#row' do
+    it('takes the row') { expect(sut.row('silos', 'fig')).to eq(fig) }
+  end
+
+  describe '#reseat' do
+    let(:reseated) { rows('fig' => { 'id' => 'f2' }, 'oak' => oak) }
+
+    before { stub_write }
+    after { sut.reseat('silos', 'fig', 'f2') }
+
+    it('sets the id of the row') { mock(store).save(reseated) }
+    it('follows its core') { mock(cores).follow(data, 'silos', ['fig']) }
+
+    context 'when the row has another key' do
+      let(:fig) { { 'id' => 'f1', 'home' => '/old' } }
+      let(:moved) { { 'id' => 'f2', 'home' => '/old' } }
+      let(:reseated) { rows('fig' => moved, 'oak' => oak) }
+
+      it('keeps the other key of the row') { mock(store).save(reseated) }
+    end
+  end
+
   describe '#rename' do
     let(:oak) { { 'id' => 'o1', 'home' => '/old' } }
     let(:bark) { { 'id' => 'o1', 'home' => '/new' } }

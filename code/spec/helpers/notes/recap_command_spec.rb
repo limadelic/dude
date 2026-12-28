@@ -132,13 +132,22 @@ describe Dude::Helpers::Notes::RecapCommand do
   end
 
   context 'with the local stack stubbed' do
-    before { stub(stdin).read { input } }
+    let(:seat_class) { Dude::Local::Recap::Seat }
+    let(:seat) { Object.new }
+
+    before do
+      stub(stdin).read { input }
+      stub(seat_class).new(anything, claude: anything) { seat }
+      stub(seat).call
+    end
 
     context 'when the line is built' do
       before do
         mock(block_class).new(data, '/fixture/.claude') { block }
         mock(recap).new(data, block) { line }
         stub(line).call { local }
+        mock(seat_class).new('sid', claude: '/fixture/.claude') { seat }
+        mock(seat).call
       end
 
       it('prints the line') { expect { run }.to output(shown).to_stdout }
